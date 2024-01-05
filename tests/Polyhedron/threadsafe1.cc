@@ -1,6 +1,6 @@
 /* Tests library thread safety.
    Copyright (C) 2014-2016 Enea Zaffanella <enea.zaffanella@unipr.it>
-   Copyright (C) 2016-2016 BUGSENG srl (http://bugseng.com)
+   Copyright (C) 2010-2024 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
 
