@@ -100,9 +100,10 @@ namespace Parma_Polyhedra_Library {
 
 // Note: __attribute__((weak)) does not work on 64-bit Cygwin.
 // See https://trac.sagemath.org/ticket/16152 and links therein.
-// It also does not work on 64-bit MinGW.
+// It also does not work on MinGW.
 #if PPL_CXX_SUPPORTS_ATTRIBUTE_WEAK \
-  && !((defined(__CYGWIN__) || defined(__MINGW32__))&& defined(__x86_64__))
+  && !(defined(__CYGWIN__) && defined(__x86_64__)) \
+  && !defined(__MINGW32__)
 #define PPL_WEAK_NORETURN __attribute__((weak, noreturn))
 #else
 #define PPL_WEAK_NORETURN __attribute__((noreturn))
