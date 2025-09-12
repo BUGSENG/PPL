@@ -607,13 +607,13 @@ for (Constraint_System::const_iterator i = cs.begin(),
 // NOTE: This is not an inner class of Constraint_System, so Constraint can
 // declare that this class is his friend without including this file
 // (the .types.hh file suffices).
-class Parma_Polyhedra_Library::Constraint_System_const_iterator
-  : public std::iterator<std::forward_iterator_tag,
-                         Constraint,
-                         std::ptrdiff_t,
-                         const Constraint*,
-                         const Constraint&> {
+class Parma_Polyhedra_Library::Constraint_System_const_iterator {
 public:
+  typedef std::forward_iterator_tag iterator_category;
+  typedef Constraint value_type;
+  typedef std::ptrdiff_t difference_type;
+  typedef const Constraint* pointer;
+  typedef const Constraint& reference;
   //! Default constructor.
   Constraint_System_const_iterator();
 

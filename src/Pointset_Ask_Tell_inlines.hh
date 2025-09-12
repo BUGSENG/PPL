@@ -34,6 +34,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "NNC_Polyhedron_defs.hh"
 #include <algorithm>
 #include <deque>
+#include <functional>
 
 namespace Parma_Polyhedra_Library {
 
@@ -121,7 +122,7 @@ Pointset_Ask_Tell<PSET>::intersection_assign(const Pointset_Ask_Tell& y) {
   Pointset_Ask_Tell& x = *this;
   x.pairwise_apply_assign
     (y,
-     Det_PSET::lift_op_assign(std::mem_fun_ref(&PSET::intersection_assign)));
+     Det_PSET::lift_op_assign(std::mem_fn(&PSET::intersection_assign)));
 }
 
 template <typename PSET>
@@ -130,7 +131,7 @@ Pointset_Ask_Tell<PSET>::time_elapse_assign(const Pointset_Ask_Tell& y) {
   Pointset_Ask_Tell& x = *this;
   x.pairwise_apply_assign
     (y,
-     Det_PSET::lift_op_assign(std::mem_fun_ref(&PSET::time_elapse_assign)));
+     Det_PSET::lift_op_assign(std::mem_fn(&PSET::time_elapse_assign)));
 }
 
 template <typename PSET>

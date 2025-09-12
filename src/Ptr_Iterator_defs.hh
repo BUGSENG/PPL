@@ -65,16 +65,13 @@ Ptr_Iterator<P> operator+(typename Ptr_Iterator<P>::difference_type m,
 //! A class to define STL const and non-const iterators from pointer types.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename P>
-class Parma_Polyhedra_Library::Implementation::Ptr_Iterator
-  : public std::iterator<typename std::iterator_traits<P>::iterator_category,
-                         typename std::iterator_traits<P>::value_type,
-                         typename std::iterator_traits<P>::difference_type,
-                         typename std::iterator_traits<P>::pointer,
-                         typename std::iterator_traits<P>::reference> {
+class Parma_Polyhedra_Library::Implementation::Ptr_Iterator {
 public:
+  typedef typename std::iterator_traits<P>::iterator_category iterator_category;
+  typedef typename std::iterator_traits<P>::value_type value_type;
   typedef typename std::iterator_traits<P>::difference_type difference_type;
-  typedef typename std::iterator_traits<P>::reference reference;
   typedef typename std::iterator_traits<P>::pointer pointer;
+  typedef typename std::iterator_traits<P>::reference reference;
 
   //! Default constructor: no guarantees.
   Ptr_Iterator();

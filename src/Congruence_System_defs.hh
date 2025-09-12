@@ -247,13 +247,14 @@ public:
     cout << *i << endl;
     \endcode
   */
-  class const_iterator
-    : public std::iterator<std::forward_iterator_tag,
-                           Congruence,
-                           std::ptrdiff_t,
-                           const Congruence*,
-                           const Congruence&> {
+  class const_iterator {
   public:
+    typedef std::forward_iterator_tag iterator_category;
+    typedef Congruence value_type;
+    typedef std::ptrdiff_t difference_type;
+    typedef const Congruence* pointer;
+    typedef const Congruence& reference;
+
     //! Default constructor.
     const_iterator();
 

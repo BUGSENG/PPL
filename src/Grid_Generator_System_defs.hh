@@ -275,13 +275,13 @@ public:
   copy(ggs.begin(), ggs.end(), ostream_iterator<Grid_Generator>(cout, "\n"));
     \endcode
   */
-  class const_iterator
-    : public std::iterator<std::forward_iterator_tag,
-                           Grid_Generator,
-                           std::ptrdiff_t,
-                           const Grid_Generator*,
-                           const Grid_Generator&> {
+  class const_iterator {
   public:
+    typedef std::forward_iterator_tag iterator_category;
+    typedef Grid_Generator value_type;
+    typedef std::ptrdiff_t difference_type;
+    typedef const Grid_Generator* pointer;
+    typedef const Grid_Generator& reference;
     //! Default constructor.
     const_iterator();
 

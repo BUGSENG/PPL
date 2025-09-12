@@ -677,13 +677,13 @@ const Generator_System& gs = ph.generators();
 copy(gs.begin(), gs.end(), ostream_iterator<Generator>(cout, "\n"));
     \endcode
 */
-class Parma_Polyhedra_Library::Generator_System_const_iterator
-  : public std::iterator<std::forward_iterator_tag,
-        Generator,
-        std::ptrdiff_t,
-        const Generator*,
-        const Generator&> {
+class Parma_Polyhedra_Library::Generator_System_const_iterator {
 public:
+  typedef std::forward_iterator_tag iterator_category;
+  typedef Generator value_type;
+  typedef std::ptrdiff_t difference_type;
+  typedef const Generator* pointer;
+  typedef const Generator& reference;
   //! Default constructor.
   Generator_System_const_iterator();
 
