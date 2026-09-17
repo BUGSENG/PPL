@@ -25,12 +25,12 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_assert_hh 1
 
 // The PPL_UNREACHABLE_MSG macro flags a program point as unreachable.
-// Argument `msg__' is added to output when assertions are turned on.
+// Argument `msg_' is added to output when assertions are turned on.
 #if defined(NDEBUG)
-#define PPL_UNREACHABLE_MSG(msg__) Parma_Polyhedra_Library::ppl_unreachable()
+#define PPL_UNREACHABLE_MSG(msg_) Parma_Polyhedra_Library::ppl_unreachable()
 #else
-#define PPL_UNREACHABLE_MSG(msg__) Parma_Polyhedra_Library:: \
-  ppl_unreachable_msg(msg__, __FILE__, __LINE__, __func__)
+#define PPL_UNREACHABLE_MSG(msg_) Parma_Polyhedra_Library:: \
+  ppl_unreachable_msg(msg_, __FILE__, __LINE__, __func__)
 #endif
 
 // The PPL_UNREACHABLE macro flags a program point as unreachable.
@@ -39,16 +39,16 @@ site: http://bugseng.com/products/ppl/ . */
 // The PPL_ASSERTION_FAILED macro is used to output a message after
 // an assertion failure and then cause program termination.
 // (It is meant to be used only when assertions are turned on.)
-#define PPL_ASSERTION_FAILED(msg__) Parma_Polyhedra_Library:: \
-  ppl_assertion_failed(msg__, __FILE__, __LINE__, __func__)
+#define PPL_ASSERTION_FAILED(msg_) Parma_Polyhedra_Library:: \
+  ppl_assertion_failed(msg_, __FILE__, __LINE__, __func__)
 
 // Helper macro PPL_ASSERT_IMPL_: do not use it directly.
 #if defined(NDEBUG)
-#define PPL_ASSERT_IMPL_(cond__) ((void) 0)
+#define PPL_ASSERT_IMPL_(cond_) ((void) 0)
 #else
 #define PPL_STRING_(s) #s
-#define PPL_ASSERT_IMPL_(cond__) \
-  ((cond__) ? (void) 0 : PPL_ASSERTION_FAILED(PPL_STRING_(cond__)))
+#define PPL_ASSERT_IMPL_(cond_) \
+  ((cond_) ? (void) 0 : PPL_ASSERTION_FAILED(PPL_STRING_(cond_)))
 #endif
 
 
@@ -56,21 +56,21 @@ site: http://bugseng.com/products/ppl/ . */
 // Note: flag does not affect code built with NDEBUG defined.
 #define PPL_DEBUG_PPL_ASSERT 1
 
-// The PPL_ASSERT macro states that Boolean condition cond__ should hold.
+// The PPL_ASSERT macro states that Boolean condition cond_ should hold.
 // This is meant to replace uses of C assert().
 #if defined(NDEBUG) || (!PPL_DEBUG_PPL_ASSERT)
-#define PPL_ASSERT(cond__) PPL_ASSERT_IMPL_(cond__)
+#define PPL_ASSERT(cond_) PPL_ASSERT_IMPL_(cond_)
 #else
 // Note: here we have assertions enabled and PPL_DEBUG_PPL_ASSERT is 1.
 // Check if the call to PPL_ASSERT should be replaced by PPL_ASSERT_HEAVY
 // (i.e., if the former may interfere with computational weights).
-#define PPL_ASSERT(cond__)                                        \
+#define PPL_ASSERT(cond_)                                         \
   do {                                                            \
     typedef Parma_Polyhedra_Library::Weightwatch_Traits W_Traits; \
-    W_Traits::Threshold old_weight__ = W_Traits::weight;          \
-    PPL_ASSERT_IMPL_(cond__);                                     \
-    PPL_ASSERT_IMPL_(old_weight__ == W_Traits::weight             \
-                     && ("PPL_ASSERT_HEAVY has to be used here" != 0)); \
+    W_Traits::Threshold old_weight_ = W_Traits::weight;           \
+    PPL_ASSERT_IMPL_(cond_);                                      \
+    PPL_ASSERT_IMPL_(old_weight_ == W_Traits::weight              \
+                     && "PPL_ASSERT_HEAVY has to be used here");  \
   } while (false)
 #endif // !defined(NDEBUG) && PPL_DEBUG_PPL_ASSERT
 
@@ -78,12 +78,12 @@ site: http://bugseng.com/products/ppl/ . */
 // Macro PPL_ASSERT_HEAVY is meant to be used when the evaluation of
 // the assertion may change computational weights (via WEIGHT_ADD).
 #if defined(NDEBUG)
-#define PPL_ASSERT_HEAVY(cond__) PPL_ASSERT_IMPL_(cond__)
+#define PPL_ASSERT_HEAVY(cond_) PPL_ASSERT_IMPL_(cond_)
 #else
-#define PPL_ASSERT_HEAVY(cond__)                                \
+#define PPL_ASSERT_HEAVY(cond_)                                 \
   do {                                                          \
     Parma_Polyhedra_Library::In_Assert guard;                   \
-    PPL_ASSERT_IMPL_(cond__);                                   \
+    PPL_ASSERT_IMPL_(cond_);                                    \
   } while (false)
 #endif // !defined(NDEBUG)
 
@@ -92,8 +92,8 @@ site: http://bugseng.com/products/ppl/ . */
 // PPL_ASSERT (resp., PPL_ASSERT_HEAVY) when the condition is assumed to
 // hold but it is not under library control (typically, it depends on
 // user provided input).
-#define PPL_EXPECT(cond__) PPL_ASSERT(cond__)
-#define PPL_EXPECT_HEAVY(cond__) PPL_ASSERT_HEAVY(cond__)
+#define PPL_EXPECT(cond_) PPL_ASSERT(cond_)
+#define PPL_EXPECT_HEAVY(cond_) PPL_ASSERT_HEAVY(cond_)
 
 
 namespace Parma_Polyhedra_Library {
