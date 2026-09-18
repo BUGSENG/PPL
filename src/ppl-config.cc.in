@@ -132,7 +132,8 @@ unsigned num_required_items = 0;
 const char* program_name = nullptr;
 
 void
-fatal(const char* format, ...) __attribute__((__noreturn__));
+fatal(const char* format, ...)
+  __attribute__((__noreturn__, __format__(__printf__, 1, 2)));
 
 void
 fatal(const char* format, ...) {
