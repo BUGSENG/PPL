@@ -101,7 +101,7 @@ site: http://bugseng.com/products/ppl/ . */
   test01_DO_CONSTR_WRD_DOUBLE(CONSTR, WRD);                     \
   test01_DO_CONSTR_WRD_LONG_DOUBLE(CONSTR, WRD)
 
-bool
+static bool
 test01() {
   test01_DO_CLASS(Variable);
   test01_DO_CLASS(Variables_Set);

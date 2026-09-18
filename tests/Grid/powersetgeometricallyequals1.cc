@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 
 
-bool
+static bool
 test01() {
   Variable x(0);
   Variable y(1);
@@ -50,7 +50,7 @@ test01() {
   return ps.geometrically_equals(qs);
 }
 
-bool
+static bool
 test02() {
   Variable x(0);
   Variable y(1);
@@ -76,7 +76,7 @@ test02() {
   return !ps.geometrically_equals(qs);
 }
 
-bool
+static bool
 test03() {
   Variable x(0);
   Variable y(1);

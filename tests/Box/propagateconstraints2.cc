@@ -352,7 +352,7 @@ propagate_edges(Box<T>& box, const Edge* edges, unsigned n) {
 
 } // namespace
 
-bool test01() {
+static bool test01() {
   Rational_Box qbox1(126);
 
   qbox1.add_constraint(Variable(0) >= 100000);
@@ -395,7 +395,7 @@ bool test01() {
   return ok;
 }
 
-bool test02() {
+static bool test02() {
   Rational_Box qbox1(3);
 
   qbox1.add_constraint(Variable(0) <= 0);
@@ -421,7 +421,7 @@ bool test02() {
   return ok;
 }
 
-bool test03() {
+static bool test03() {
   Rational_Box qbox1(3);
 
   qbox1.add_constraint(Variable(0) >= 0);

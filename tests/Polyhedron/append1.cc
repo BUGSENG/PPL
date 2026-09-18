@@ -36,7 +36,7 @@ shift_rename_add(const C_Polyhedron& p,
 
 } // namespace
 
-bool
+static bool
 test01() {
   Variable A(0);
   Variable B(1);

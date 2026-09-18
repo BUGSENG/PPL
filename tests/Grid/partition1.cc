@@ -31,7 +31,7 @@ site: http://bugseng.com/products/ppl/ . */
   is added, as a set of new disjuncts, to the powerset \p r.
 */
 #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-void
+static void
 partition_aux(const Congruence& c,
               Grid& qq,
               Pointset_Powerset<Grid>& r) {
@@ -53,7 +53,7 @@ partition_aux(const Congruence& c,
 }
 
 /*! \relates Pointset_Powerset */
-std::pair<Grid, Pointset_Powerset<Grid> >
+static std::pair<Grid, Pointset_Powerset<Grid> >
 partition(const Grid& p, const Grid& q) {
   Pointset_Powerset<Grid> r(p.space_dimension(), EMPTY);
   Grid qq = q;
@@ -64,7 +64,7 @@ partition(const Grid& p, const Grid& q) {
   return std::pair<Grid, Pointset_Powerset<Grid> >(qq, r);
 }
 
-bool
+static bool
 test01() {
   Variable x(0);
   Variable y(1);

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 
 
-bool
+static bool
 test01() {
   Variable x(0);
   Variable y(1);
@@ -71,7 +71,7 @@ test01() {
   return ok;
 }
 
-bool
+static bool
 test02() {
   Variable x(0);
   Variable y(1);
@@ -101,7 +101,7 @@ test02() {
   return i->pointset() == known_gr;
 }
 
-bool
+static bool
 test03() {
   Variable x(0);
   Variable y(1);
@@ -127,7 +127,7 @@ test03() {
   return ps.begin() == ps.end();
 }
 
-bool
+static bool
 test04() {
   Variable x(0);
   Variable y(1);
@@ -157,7 +157,7 @@ test04() {
   return i->pointset() == known_gr;
 }
 
-bool
+static bool
 test05() {
   Variable x(0);
   Variable y(1);
@@ -179,7 +179,7 @@ test05() {
   return ps.begin() == ps.end();
 }
 
-bool
+static bool
 test06() {
   Variable x(0);
   Variable y(1);
@@ -204,7 +204,7 @@ test06() {
   return i->pointset() == known_gr;
 }
 
-bool
+static bool
 test07() {
   Variable x(0);
   Variable y(1);
@@ -229,7 +229,7 @@ test07() {
   return i->pointset() == known_gr;
 }
 
-bool
+static bool
 test08() {
   Variable x(0);
   Variable y(1);
@@ -276,7 +276,7 @@ test08() {
   return ok;
 }
 
-bool
+static bool
 test09() {
   Variable x(0);
   Variable y(1);

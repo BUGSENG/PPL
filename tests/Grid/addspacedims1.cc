@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 
 // From congruences, adding to both congruences and generators.
-bool
+static bool
 test01() {
   Variable A(0);
   Variable C(2);
@@ -52,7 +52,7 @@ test01() {
 }
 
 // An empty grid.
-bool
+static bool
 test02() {
   Grid gr(2, EMPTY);
 
@@ -70,7 +70,7 @@ test02() {
 }
 
 // A universe grid.
-bool
+static bool
 test03() {
   Grid gr(1);
 
@@ -88,7 +88,7 @@ test03() {
 }
 
 // From generators.
-bool
+static bool
 test04() {
   Variable A(0);
   Variable B(1);
@@ -121,7 +121,7 @@ test04() {
 
 // From congruences, where dimensions are only added to the grid's
 // congruence system.
-bool
+static bool
 test05() {
   Variable A(0);
   Variable C(2);
@@ -152,7 +152,7 @@ test05() {
 }
 
 // Space dimension exception.
-bool
+static bool
 test06() {
   Grid gr(10);
 
@@ -169,7 +169,7 @@ test06() {
 }
 
 // Zero dimension universe grid.
-bool
+static bool
 test07() {
   Grid gr(0);
 
@@ -187,7 +187,7 @@ test07() {
 }
 
 // Add to a grid which has minimized congruences.
-bool
+static bool
 test08() {
   Variable A(0);
 
@@ -212,7 +212,7 @@ test08() {
 
 // Add to a grid which has out of date congruences and minimized
 // generators.
-bool
+static bool
 test09() {
   Variable A(0);
   Variable B(1);
@@ -241,7 +241,7 @@ test09() {
 }
 
 // From congruences.
-bool
+static bool
 test10() {
   Variable A(0);
   Variable C(2);
@@ -272,7 +272,7 @@ test10() {
 }
 
 // Empty grid.
-bool
+static bool
 test11() {
   Grid gr(2, EMPTY);
 
@@ -290,7 +290,7 @@ test11() {
 }
 
 // Universe grid, compared to congruences.
-bool
+static bool
 test12() {
   Grid gr(1);
 
@@ -319,7 +319,7 @@ test12() {
 }
 
 // Universe grid, compared to generators.
-bool
+static bool
 test13() {
   Grid gr(1);
 
@@ -344,7 +344,7 @@ test13() {
 }
 
 // From generators.
-bool
+static bool
 test14() {
   Variable A(0);
   Variable B(1);
@@ -380,7 +380,7 @@ test14() {
 
 // From generators, where dimensions are only added to the grid's
 // generator system.
-bool
+static bool
 test15() {
   Variable A(0);
   Variable B(1);
@@ -418,7 +418,7 @@ test15() {
 }
 
 // Space dimension exception.
-bool
+static bool
 test16() {
   Grid gr(10);
 
@@ -435,7 +435,7 @@ test16() {
 }
 
 // Zero dimension universe grid.
-bool
+static bool
 test17() {
   Grid gr(0);
 
@@ -453,7 +453,7 @@ test17() {
 }
 
 // Add to a grid which has minimized congruences.
-bool
+static bool
 test18() {
   Variable A(0);
   Variable B(1);
@@ -481,7 +481,7 @@ test18() {
 
 // Add to a grid which has out of date congruences and minimized
 // generators.
-bool
+static bool
 test19() {
   Variable A(0);
   Variable B(1);

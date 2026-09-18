@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 // grid1.cc also tests add_grid_generator.
 
 // One dimension.
-bool
+static bool
 test01() {
   Variable A(0);
 
@@ -47,7 +47,7 @@ test01() {
 }
 
 // Two dimensions.
-bool
+static bool
 test02() {
   Variable A(0);
   Variable B(1);
@@ -70,7 +70,7 @@ test02() {
 
 // Add many generators to grid of two dimensions.
 
-bool
+static bool
 test03() {
   Variable A(0);
   Variable B(1);
@@ -96,7 +96,7 @@ test03() {
 }
 
 // Add generators where one has a divisor.
-bool
+static bool
 test04() {
   Variable A(0);
   Variable B(1);
@@ -124,7 +124,7 @@ test04() {
 }
 
 // Add generators to a grid of a higher space dimension.
-bool
+static bool
 test05() {
   Variable A(0);
   Variable B(1);
@@ -152,7 +152,7 @@ test05() {
 }
 
 // Add a generator to a universe grid.
-bool
+static bool
 test06() {
   Variable A(0);
   Variable B(1);
@@ -176,7 +176,7 @@ test06() {
 }
 
 // adding a generator with a divisor to a grid of many generators.
-bool
+static bool
 test07() {
   Variable A(0);
   Variable B(1);
@@ -205,7 +205,7 @@ test07() {
 }
 
 // Space dimension exception.
-bool
+static bool
 test08() {
   Variable A(0);
   Variable C(2);
@@ -225,7 +225,7 @@ test08() {
 }
 
 // Zero dimensions empty.
-bool
+static bool
 test09() {
   Grid gr(0, EMPTY);
 
@@ -243,7 +243,7 @@ test09() {
 }
 
 // Zero dimension universe.
-bool
+static bool
 test10() {
   Grid gr(0);
 
@@ -261,7 +261,7 @@ test10() {
 }
 
 // Space dimension exception.
-bool
+static bool
 test11() {
   Variable A(0);
 
@@ -280,7 +280,7 @@ test11() {
 }
 
 // Try add parameter to empty grid.
-bool
+static bool
 test12() {
   Grid gr(2, EMPTY);
 
@@ -297,7 +297,7 @@ test12() {
 }
 
 // Try add parameter to zero dimension empty grid.
-bool
+static bool
 test13() {
   Grid gr(0, EMPTY);
 

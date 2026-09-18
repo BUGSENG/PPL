@@ -23,7 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 
-bool
+static bool
 test01() {
   Variable x(0);
   Variable y(1);
@@ -60,7 +60,7 @@ test01() {
   return finite_partition;
 }
 
-bool
+static bool
 test02() {
   Variable x(0);
   Variable y(1);

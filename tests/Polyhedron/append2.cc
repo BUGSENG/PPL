@@ -110,7 +110,7 @@ fix_point(C_Polyhedron& start, C_Polyhedron& induct, C_Polyhedron& finish,
 
 } // namespace
 
-bool
+static bool
 test01() {
   C_Polyhedron start;
   C_Polyhedron induct;

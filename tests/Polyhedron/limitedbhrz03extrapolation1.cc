@@ -23,7 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 
-bool
+static bool
 test01() {
   Variable A(0);
   Variable B(1);
