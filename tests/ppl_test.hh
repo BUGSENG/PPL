@@ -1175,8 +1175,16 @@ print_function(const Parma_Polyhedra_Library::Partial_Function& function,
 
 // These using directive and declaration are just to avoid the
 // corresponding namespace qualifications in all the tests.
+// This private test header deliberately imports the test vocabulary.
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wheader-hygiene"
+#endif
 using namespace Parma_Polyhedra_Library;
 using namespace Parma_Polyhedra_Library::Test;
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif
 using std::endl;
 
 #endif // !defined(PPL_ppl_test_hh)
