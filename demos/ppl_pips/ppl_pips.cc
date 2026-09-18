@@ -548,6 +548,7 @@ bool print_timings = false;
 bool verbose = false;
 const char* check_file_name = nullptr;
 
+[[noreturn]]
 static void
 fatal(const char* format, ...) {
   va_list ap;
