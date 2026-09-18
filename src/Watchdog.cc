@@ -129,7 +129,10 @@ PPL::Watchdog::set_timer(const Implementation::Watchdog::Time& time) {
   }
   last_time_requested = time;
   signal_once.it_value.tv_sec = time.seconds();
-  signal_once.it_value.tv_usec = time.microseconds();
+  // Time keeps the microsecond component in [0, 1000000).
+  assert(time.microseconds() >= 0 && time.microseconds() < 1000000);
+  signal_once.it_value.tv_usec
+    = static_cast<decltype(signal_once.it_value.tv_usec)>(time.microseconds());
   my_setitimer(THE_TIMER, &signal_once, nullptr);
 }
 
