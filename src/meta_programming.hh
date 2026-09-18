@@ -118,7 +118,7 @@ struct Compile_Time_Check<true> {
 
 #define PPL_COMPILE_TIME_CHECK_NAME(suffix) compile_time_check_ ## suffix
 #define PPL_COMPILE_TIME_CHECK_AUX(e, suffix)                           \
-  enum anonymous_enum_compile_time_check_ ## suffix {                   \
+  enum {                                                              \
     /* If e evaluates to false, then the sizeof cannot be compiled. */  \
     PPL_COMPILE_TIME_CHECK_NAME(suffix)                                 \
       = sizeof(Parma_Polyhedra_Library::Compile_Time_Check<(e)>)        \
