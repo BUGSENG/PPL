@@ -57,8 +57,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e)) {
     construct(*p);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&e)) {
-    construct(*p);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e)) {
+    construct(*sparse_p);
   }
   else {
     // Add implementations for other derived classes here.
@@ -75,8 +75,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e)) {
     construct(*p, space_dim);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&e)) {
-    construct(*p, space_dim);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e)) {
+    construct(*sparse_p, space_dim);
   }
   else {
     // Add implementations for other derived classes here.
@@ -901,8 +901,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     linear_combine(*p, v);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    linear_combine(*p, v);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    linear_combine(*sparse_p, v);
   }
   else {
     // Add implementations for new derived classes here.
@@ -921,8 +921,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     linear_combine(*p, c1, c2);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    linear_combine(*p, c1, c2);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    linear_combine(*sparse_p, c1, c2);
   }
   else {
     // Add implementations for new derived classes here.
@@ -941,8 +941,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     linear_combine_lax(*p, c1, c2);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    linear_combine_lax(*p, c1, c2);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    linear_combine_lax(*sparse_p, c1, c2);
   }
   else {
     // Add implementations for new derived classes here.
@@ -959,8 +959,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     return is_equal_to(*p);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    return is_equal_to(*p);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    return is_equal_to(*sparse_p);
   }
   else {
     // Add implementations for new derived classes here.
@@ -978,8 +978,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     return operator+=(*p);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    return operator+=(*p);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    return operator+=(*sparse_p);
   }
   else {
     // Add implementations for new derived classes here.
@@ -997,8 +997,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     return operator-=(*p);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    return operator-=(*p);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    return operator-=(*sparse_p);
   }
   else {
     // Add implementations for new derived classes here.
@@ -1017,8 +1017,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     add_mul_assign(factor, *p);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    add_mul_assign(factor, *p);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    add_mul_assign(factor, *sparse_p);
   }
   else {
     // Add implementations for new derived classes here.
@@ -1036,8 +1036,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     sub_mul_assign(factor, *p);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    sub_mul_assign(factor, *p);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    sub_mul_assign(factor, *sparse_p);
   }
   else {
     // Add implementations for new derived classes here.
@@ -1054,8 +1054,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     linear_combine(*p, i);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    linear_combine(*p, i);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    linear_combine(*sparse_p, i);
   }
   else {
     // Add implementations for new derived classes here.
@@ -1075,8 +1075,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     linear_combine(*p, c1, c2, start, end);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    linear_combine(*p, c1, c2, start, end);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    linear_combine(*sparse_p, c1, c2, start, end);
   }
   else {
     // Add implementations for new derived classes here.
@@ -1096,8 +1096,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     linear_combine_lax(*p, c1, c2, start, end);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    linear_combine_lax(*p, c1, c2, start, end);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    linear_combine_lax(*sparse_p, c1, c2, start, end);
   }
   else {
     // Add implementations for new derived classes here.
@@ -1114,8 +1114,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     return compare(*p);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    return compare(*p);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    return compare(*sparse_p);
   }
   else {
     // Add implementations for new derived classes here.
@@ -1151,8 +1151,8 @@ Linear_Expression_Impl<Row>::construct(const Linear_Expression_Interface& y,
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     return construct(*p, space_dim);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    return construct(*p, space_dim);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    return construct(*sparse_p, space_dim);
   }
   else {
     // Add implementations for new derived classes here.
@@ -1171,8 +1171,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     scalar_product_assign(result, *p, start, end);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    scalar_product_assign(result, *p, start, end);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    scalar_product_assign(result, *sparse_p, start, end);
   }
   else {
     // Add implementations for new derived classes here.
@@ -1190,8 +1190,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     return scalar_product_sign(*p, start, end);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    return scalar_product_sign(*p, start, end);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    return scalar_product_sign(*sparse_p, start, end);
   }
   else {
     // Add implementations for new derived classes here.
@@ -1210,8 +1210,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     return is_equal_to(*p, start, end);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    return is_equal_to(*p, start, end);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    return is_equal_to(*sparse_p, start, end);
   }
   else {
     // Add implementations for new derived classes here.
@@ -1232,8 +1232,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     return is_equal_to(*p, c1, c2, start, end);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    return is_equal_to(*p, c1, c2, start, end);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    return is_equal_to(*sparse_p, c1, c2, start, end);
   }
   else {
     // Add implementations for new derived classes here.
@@ -1252,8 +1252,8 @@ Linear_Expression_Impl<Row>
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
     return have_a_common_variable(*p, first, last);
   }
-  else if (const Sparse_Ptr p = dynamic_cast<Sparse_Ptr>(&y)) {
-    return have_a_common_variable(*p, first, last);
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+    return have_a_common_variable(*sparse_p, first, last);
   }
   else {
     // Add implementations for new derived classes here.
