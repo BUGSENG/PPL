@@ -1429,14 +1429,16 @@ mul_2exp_signed_int(Type& to, const Type x, unsigned int exp,
                     Rounding_Dir dir) {
   if (x < 0) {
     if (!To_Policy::check_overflow) {
-      to = x * (Type(1) << exp);
+      to = static_cast<Type>(x * (Type(1) << exp));
       return V_EQ;
     }
     if (exp >= sizeof_to_bits(sizeof(Type))) {
       return set_neg_overflow_int<To_Policy>(to, dir);
     }
     typedef typename C_Integer<Type>::other_type UType;
-    UType mask = UType(-1) << (sizeof_to_bits(sizeof(Type)) - exp - 1);
+    UType mask
+      = static_cast<UType>(UType(-1)
+                           << (sizeof_to_bits(sizeof(Type)) - exp - 1));
     UType ux = x;
     if ((ux & mask) != mask) {
       return set_neg_overflow_int<To_Policy>(to, dir);
@@ -1450,7 +1452,7 @@ mul_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   }
   else {
     if (!To_Policy::check_overflow) {
-      to = x << exp;
+      to = static_cast<Type>(x << exp);
       return V_EQ;
     }
     if (exp >= sizeof_to_bits(sizeof(Type)) - 1) {
@@ -1463,7 +1465,7 @@ mul_2exp_signed_int(Type& to, const Type x, unsigned int exp,
     if (x > Extended_Int<To_Policy, Type>::max >> exp) {
       return set_pos_overflow_int<To_Policy>(to, dir);
     }
-    to = x << exp;
+    to = static_cast<Type>(x << exp);
   }
   return V_EQ;
 }

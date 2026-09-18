@@ -63,6 +63,32 @@ test_modulo() {
   return true;
 }
 
+// Preserve exact negative powers of two, overflow reporting and both
+// rounding directions when native division discards low bits.
+template <typename Type>
+bool
+test_shifts() {
+  const Type min = std::numeric_limits<Type>::min();
+  const Type max = std::numeric_limits<Type>::max();
+  const unsigned int exp
+    = static_cast<unsigned int>(std::numeric_limits<Type>::digits);
+  Type to;
+  return mul_2exp_assign_r(to, Type(-1), exp, ROUND_DOWN) == V_EQ
+    && to == min
+    && mul_2exp_assign_r(to, Type(1), exp, ROUND_DOWN) == V_GT_SUP
+    && to == max
+    && mul_2exp_assign_r(to, min, 0, ROUND_DOWN) == V_EQ
+    && to == min
+    && div_2exp_assign_r(to, min, exp, ROUND_DOWN) == V_EQ
+    && to == -1
+    && div_2exp_assign_r(to, max, exp, ROUND_DOWN) == V_GT
+    && to == 0
+    && div_2exp_assign_r(to, Type(-1), 1, ROUND_DOWN) == V_GT
+    && to == -1
+    && div_2exp_assign_r(to, Type(-1), 1, ROUND_UP) == V_LT
+    && to == 0;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -71,4 +97,9 @@ BEGIN_MAIN
   DO_TEST(test_modulo<int>);
   DO_TEST(test_modulo<long>);
   DO_TEST(test_modulo<long long>);
+  DO_TEST(test_shifts<signed char>);
+  DO_TEST(test_shifts<short>);
+  DO_TEST(test_shifts<int>);
+  DO_TEST(test_shifts<long>);
+  DO_TEST(test_shifts<long long>);
 END_MAIN
