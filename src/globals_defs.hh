@@ -246,6 +246,10 @@ public:
 */
 class Throwable {
 public:
+  Throwable() = default;
+  Throwable(const Throwable&) = default;
+  Throwable& operator=(const Throwable&) = default;
+
   //! Throws the user defined exception object.
   virtual void throw_me() const = 0;
 
