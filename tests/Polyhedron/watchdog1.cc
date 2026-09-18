@@ -94,8 +94,6 @@ timed_compute_open_hypercube_generators(dimension_type dimension, int csecs) {
     nout << "unexpected unknown exception caught" << endl;
     exit(1);
   }
-  // Should never get here.
-  return false;
 }
 
 } // namespace

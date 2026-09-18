@@ -108,8 +108,6 @@ bool test01() {
     nout << endl << e.what() << endl;
     return false;
   }
-  // Should never get here.
-  return false;
 }
 
 bool test02() {
@@ -174,8 +172,6 @@ bool test02() {
     nout << endl << e.what() << endl;
     return true;
   }
-  // Should never get here.
-  return false;
 }
 
 bool test03() {
@@ -212,8 +208,6 @@ bool test03() {
     nout << endl << e.what() << endl;
     return true;
   }
-  // Should never get here.
-  return false;
 }
 
 } // namespace

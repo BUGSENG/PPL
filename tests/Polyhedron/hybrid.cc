@@ -161,7 +161,6 @@ test01() {
     // Add invariant constraint for l3.
     ph3.add_constraint(x < 2);
   }
-  return false;
 }
 
 // The Fischer protocol example where we make the exclusion variable
@@ -339,7 +338,6 @@ test02() {
 
     ph0_prev = ph0;
   }
-  return true;
 }
 
 // The Scheduler example using the Polyhedron domain.
@@ -518,7 +516,6 @@ test03() {
     ph_t1_prev = ph_t1;
     ph_t2_prev = ph_t2;
   }
-  return false;
 }
 
 // Additional procedures needed for the Scheduler example using powersets.
@@ -852,7 +849,6 @@ test04() {
     ph_t2_prev = ph_t2;
   }
 
-  return false;
 }
 
 } // namespace

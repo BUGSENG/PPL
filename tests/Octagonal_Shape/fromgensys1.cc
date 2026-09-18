@@ -62,7 +62,6 @@ test02() {
     // It is an error if the wrong exception is thrown.
     return false;
   }
-  return false;
 }
 
 bool

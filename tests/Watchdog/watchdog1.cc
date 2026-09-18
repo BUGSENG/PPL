@@ -67,7 +67,6 @@ test01() {
     return false;
   }
   // Should never get here.
-  return false;
 }
 
 
