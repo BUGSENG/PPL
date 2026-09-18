@@ -91,12 +91,25 @@ site: http://bugseng.com/products/ppl/ . */
 #undef PPL_COMPILE_TIME_CHECK_AUX
 #undef PPL_COMPILE_TIME_CHECK_NAME
 
+// Restoring this standard compatibility macro necessarily uses its
+// reserved name.  Keep reserved-name diagnostics enabled elsewhere.
+#ifdef __clang__
+# if __has_warning("-Wreserved-macro-identifier")
+#  pragma clang diagnostic push
+#  pragma clang diagnostic ignored "-Wreserved-macro-identifier"
+# endif
+#endif
 #ifdef __STDC_LIMIT_MACROS
 # undef __STDC_LIMIT_MACROS
 #endif
 #ifdef PPL_SAVE_STDC_LIMIT_MACROS
 # define __STDC_LIMIT_MACROS PPL_SAVE_STDC_LIMIT_MACROS
 # undef PPL_SAVE_STDC_LIMIT_MACROS
+#endif
+#ifdef __clang__
+# if __has_warning("-Wreserved-macro-identifier")
+#  pragma clang diagnostic pop
+# endif
 #endif
 
 #ifdef PPL_SAVE_NDEBUG
