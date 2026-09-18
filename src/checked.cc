@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 #include "checked_defs.hh"
 #include "C_Integer.hh"
+#include <vector>
 
 namespace Parma_Polyhedra_Library {
 
@@ -528,7 +529,8 @@ std::string float_mpq_to_string(mpq_class& q) {
   else {
     bufsize += 3;
   }
-  char buf[bufsize];
+  std::vector<char> buffer(bufsize);
+  char* const buf = &buffer[0];
   mpz_get_str(buf, 10, n);
   if (decimals != 0) {
     const size_t len = strlen(buf);
