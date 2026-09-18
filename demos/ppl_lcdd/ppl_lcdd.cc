@@ -727,7 +727,8 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
   // rows.  We will accept that as valid input and compute the number
   // of rows ourselves.
   bool has_num_rows = false;
-  unsigned num_rows;
+  // The PPL input path ignores this value while the row count is unknown.
+  unsigned num_rows = 0;
   if (!guarded_read(in, s)) {
     error("missing number of rows");
   }
