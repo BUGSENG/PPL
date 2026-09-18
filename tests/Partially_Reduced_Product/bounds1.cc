@@ -217,13 +217,14 @@ test10() {
   bool max;
   bool min;
 
-  bool ok = prp.maximize(le, max_n, max_d, max)
-    && prp.minimize(le, min_n, min_d, min)
-    && prp.maximize(le, max_n, max_d, max, pnt_max)
-    && prp.minimize(le, min_n, min_d, min, pnt_min);
+  if (!prp.maximize(le, max_n, max_d, max)
+      || !prp.minimize(le, min_n, min_d, min)
+      || !prp.maximize(le, max_n, max_d, max, pnt_max)
+      || !prp.minimize(le, min_n, min_d, min, pnt_min)) {
+    return false;
+  }
 
-  ok = ok
-    && max && min && max_n == 5 && max_d == 3 && min_n == 5 && min_d == 3
+  bool ok = max && min && max_n == 5 && max_d == 3 && min_n == 5 && min_d == 3
     && pnt_max == known_pnt && pnt_min == known_pnt;
 
   print_generator(pnt_max, "*** max point ***");
@@ -264,13 +265,14 @@ test11() {
   bool max;
   bool min;
 
-  bool ok = prp.maximize(le, max_n, max_d, max)
-    && prp.minimize(le, min_n, min_d, min)
-    && prp.maximize(le, max_n, max_d, max, pnt_max)
-    && prp.minimize(le, min_n, min_d, min, pnt_min);
+  if (!prp.maximize(le, max_n, max_d, max)
+      || !prp.minimize(le, min_n, min_d, min)
+      || !prp.maximize(le, max_n, max_d, max, pnt_max)
+      || !prp.minimize(le, min_n, min_d, min, pnt_min)) {
+    return false;
+  }
 
-  ok = ok
-    && max && min && max_n == 1 && max_d == 1 && min_n == 1 && min_d == 1
+  bool ok = max && min && max_n == 1 && max_d == 1 && min_n == 1 && min_d == 1
     && pnt_max == pnt_min;
 
   print_generator(pnt_max, "*** maximum point ***");
@@ -348,15 +350,17 @@ test13() {
   bool max;
   bool min;
 
-  bool ok = prp.maximize(le, max_n, max_d, max)
-    && prp.minimize(le, min_n, min_d, min)
-    && prp.maximize(le, max_n, max_d, max, pnt_max)
-    && prp.minimize(le, min_n, min_d, min, pnt_min);
+  if (!prp.maximize(le, max_n, max_d, max)
+      || !prp.minimize(le, min_n, min_d, min)
+      || !prp.maximize(le, max_n, max_d, max, pnt_max)
+      || !prp.minimize(le, min_n, min_d, min, pnt_min)) {
+    return false;
+  }
 
 #if NNC_Poly_Class
-  ok = ok && !max && !min;
+  bool ok = !max && !min;
 #else
-  ok = ok && max && min;
+  bool ok = max && min;
 #endif
 
   ok = ok && max_n == 1 && max_d == 1 && min_n == 0 && min_d == 1;
