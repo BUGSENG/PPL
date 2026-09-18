@@ -320,7 +320,7 @@ test09() {
     // compatible.
     bds2.BHMZ05_widening_assign(bds1);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

@@ -133,7 +133,7 @@ test05() {
     Coefficient d = 0;
     box.affine_preimage(x, x + 1, d);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -157,7 +157,7 @@ test06() {
     // greater than the space dimension of the box.
     box.affine_preimage(y, z);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

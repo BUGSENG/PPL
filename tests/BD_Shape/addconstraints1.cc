@@ -65,7 +65,7 @@ test02() {
     bds.add_constraint(x <= 0);
     bds.add_constraint(y < 0);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -89,7 +89,7 @@ test03() {
     bds.add_constraint(x <= 0);
     bds.add_constraint(y - x + z >= 0);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -114,7 +114,7 @@ test04() {
     cs.insert(x - y >= 0);
     bds.add_constraints(cs);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -136,7 +136,7 @@ test05() {
     // of the polyhedron.
     bds.add_constraint(y >= 0);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -161,7 +161,7 @@ test06() {
     cs.insert(x - y == 0);
     bds.add_constraints(cs);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

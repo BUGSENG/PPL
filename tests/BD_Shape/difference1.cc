@@ -256,7 +256,7 @@ test08() {
     // this method to two polyhedra of different dimensions.
     bds1.difference_assign(bds2);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

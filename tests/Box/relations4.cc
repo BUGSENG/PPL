@@ -434,7 +434,7 @@ test19() {
    Poly_Con_Relation rel = box.relation_with((A + B %= 1) / 9);
    (void) rel;
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

@@ -115,7 +115,7 @@ test03() {
   try {
     (void) bds.constrains(A);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     return true;
   }
   catch (...) {

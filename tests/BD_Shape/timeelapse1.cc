@@ -186,7 +186,7 @@ test06() {
     // method to two polyhedra that are not dimension-compatible.
     bds1.time_elapse_assign(bds2);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

@@ -403,7 +403,7 @@ test11() {
     // greater than the space dimension of the BDS.
     bds.minimize(LE, num, den, included, g);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -434,7 +434,7 @@ test12() {
     // greater than the space dimension of the BDS.
     bds.maximize(LE, num, den, included, g);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

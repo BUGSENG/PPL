@@ -414,7 +414,7 @@ test13() {
     // greater than the box's space dimension.
     box.bounded_affine_preimage(y, x, z);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -439,7 +439,7 @@ test14() {
     // greater than the box's space dimension.
     box.bounded_affine_preimage(y, z, x);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -464,7 +464,7 @@ test15() {
     Coefficient d = 0;
     box.bounded_affine_preimage(x, Linear_Expression(0), x + 1, d);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -488,7 +488,7 @@ test16() {
     // the polyhedron.
     box.bounded_affine_preimage(y, x + 1, Linear_Expression(8));
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

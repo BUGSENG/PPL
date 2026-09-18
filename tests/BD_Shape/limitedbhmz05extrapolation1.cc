@@ -440,7 +440,7 @@ test10() {
     // is not dimension-compatible with the two polyhedra.
     bds2.limited_BHMZ05_extrapolation_assign(bds1, cs);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -466,7 +466,7 @@ test11() {
     // dimension-compatible.
     bds2.limited_BHMZ05_extrapolation_assign(bds1, cs);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -500,7 +500,7 @@ test12() {
     // has a strict-inequality.
     bds2.limited_BHMZ05_extrapolation_assign(bds1, cs);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

@@ -334,7 +334,7 @@ test12() {
     Coefficient d = 0;
     bds.affine_image(x, coeff1, d);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -358,7 +358,7 @@ test13() {
     // the polyhedron.
     bds.affine_image(y, x + 1);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -384,7 +384,7 @@ test14() {
     // space of the polyhedron.
     bds.affine_image(y, x + z + 1);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -413,7 +413,7 @@ test15() {
     Coefficient d = 0;
     bds.affine_image(x, coeff1, d);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

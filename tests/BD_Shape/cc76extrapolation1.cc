@@ -441,7 +441,7 @@ test11() {
     // dimension-compatible.
     bds2.CC76_extrapolation_assign(bds1);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -462,7 +462,7 @@ test12() {
     // compatible.
     bds2.CC76_extrapolation_assign(bds1);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

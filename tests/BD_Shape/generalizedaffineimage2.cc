@@ -361,7 +361,7 @@ test13() {
     // to use a strict relation symbol.
     bds.generalized_affine_image(x, LESS_THAN, x + 1);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -384,7 +384,7 @@ test14() {
     // to use a strict relation symbol.
     bds.generalized_affine_image(x, GREATER_THAN, x + 1);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -409,7 +409,7 @@ test15() {
     Coefficient d = 0;
     bds.generalized_affine_image(x, LESS_OR_EQUAL, x + 1, d);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -434,7 +434,7 @@ test16() {
     // greater than the BDS's space dimension.
     bds.generalized_affine_image(y, GREATER_OR_EQUAL, z);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -460,7 +460,7 @@ test17() {
 
     bds.generalized_affine_image(A + B, GREATER_OR_EQUAL, B + C);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -485,7 +485,7 @@ test18() {
     // does not appear in the BDS.
     bds.generalized_affine_image(B + C, LESS_OR_EQUAL, A + 1);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

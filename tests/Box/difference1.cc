@@ -430,7 +430,7 @@ test13() {
     // this method to two boxes of different dimensions.
     box1.difference_assign(box2);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

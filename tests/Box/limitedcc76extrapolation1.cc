@@ -228,7 +228,7 @@ test07() {
     // dimension-compatible.
     box2.limited_CC76_extrapolation_assign(box1, cs);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -261,7 +261,7 @@ test08() {
     // is not dimension-compatible with the two polyhedra.
     box2.limited_CC76_extrapolation_assign(box1, cs);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

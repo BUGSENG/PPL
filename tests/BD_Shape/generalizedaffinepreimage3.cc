@@ -80,7 +80,7 @@ test02() {
 
     bds.generalized_affine_preimage(A + B, GREATER_OR_EQUAL, B + C);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -105,7 +105,7 @@ test03() {
     // does not appear in the BDS.
     bds.generalized_affine_preimage(B + C, LESS_OR_EQUAL, A + 1);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -129,7 +129,7 @@ test04() {
     // it is illegal to use a strict relation symbol.
     bds.generalized_affine_preimage(A + B, GREATER_THAN, B + C);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -153,7 +153,7 @@ test05() {
     // it is illegal to use a strict relation symbol.
     bds.generalized_affine_preimage(B + C, LESS_THAN, A + 1);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

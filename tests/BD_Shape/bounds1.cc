@@ -193,7 +193,7 @@ test09() {
     // greater than the space dimension of the BDS.
     bds.bounds_from_below(z);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -218,7 +218,7 @@ test10() {
     // greater than the space dimension of the BDS.
     bds.bounds_from_above(z);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

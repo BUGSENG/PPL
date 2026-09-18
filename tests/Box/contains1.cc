@@ -102,7 +102,7 @@ test04() {
     // dimension-compatible.
     box1.contains(box2);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

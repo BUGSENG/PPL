@@ -116,7 +116,7 @@ test03() {
   try {
     (void) box.constrains(A);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     return true;
   }
   catch (...) {

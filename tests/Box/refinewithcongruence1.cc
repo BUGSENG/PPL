@@ -153,7 +153,7 @@ test06() {
     box1.refine_with_congruence(x %= 0);
     box1.refine_with_congruence(y - x + z %= 0);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -175,7 +175,7 @@ test07() {
     // of the box.
     box.refine_with_congruence((y %= 0) / 0);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

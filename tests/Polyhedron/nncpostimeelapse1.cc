@@ -257,7 +257,7 @@ test08() {
     ph1.positive_time_elapse_assign(ph2);
     print_generators(ph1, "*** ph1_positive_time_elapse_assign(ph2) ***");
   }
-  catch (std::invalid_argument& e)
+  catch (std::invalid_argument&)
   {
     known_result=true;
   }

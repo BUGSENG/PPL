@@ -311,7 +311,7 @@ test13() {
     box1.refine_with_congruence(x %= 0);
     box1.refine_with_congruence(y - x + z %= 0);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -336,7 +336,7 @@ test14() {
     cgs.insert(x - y %= 0);
     box.refine_with_congruences(cgs);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -358,7 +358,7 @@ test15() {
     // of the box.
     box.refine_with_congruence((y %= 0) / 0);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

@@ -196,7 +196,7 @@ test06() {
     // dimension-compatible.
     bds2.CC76_narrowing_assign(bds1);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

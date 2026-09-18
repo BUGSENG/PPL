@@ -175,7 +175,7 @@ test05() {
     // this method to two polyhedra of different dimensions.
     bds1.upper_bound_assign(bds2);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -200,7 +200,7 @@ test06() {
     // to apply the method to two polyhedra of different dimensions.
     bds1.upper_bound_assign(bds2);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

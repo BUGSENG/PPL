@@ -524,7 +524,7 @@ bool
     // greater than the box's space dimension.
     box.generalized_affine_image(B, EQUAL, C);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -549,7 +549,7 @@ test19() {
     // greater than the box's space dimension.
     box.generalized_affine_image(C + 1, GREATER_THAN, B);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -574,7 +574,7 @@ test20() {
     // the denominator equal to zero.
     box.generalized_affine_image(C, GREATER_OR_EQUAL, B, 0);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

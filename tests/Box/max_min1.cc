@@ -393,7 +393,7 @@ test11() {
     // greater than the space dimension of the BOXS.
     box.minimize(le, num, den, included, g);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -423,7 +423,7 @@ test12() {
     // greater than the space dimension of the BOXS.
     box.maximize(le, num, den, included, g);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

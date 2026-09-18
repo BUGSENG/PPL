@@ -186,7 +186,7 @@ test06() {
     // dimension-compatible.
     box1.time_elapse_assign(box2);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

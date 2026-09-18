@@ -42,7 +42,7 @@ test01() {
     Poly_Con_Relation rel = bds.relation_with(C - B <= 2);
     (void) rel;
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -84,7 +84,7 @@ test03() {
     Poly_Gen_Relation rel = bds.relation_with(ray(C));
     (void) rel;
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

@@ -74,7 +74,7 @@ test02() {
     box.refine_with_constraint(x <= 0);
     box.refine_with_constraint(y - x + z >= 0);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -99,7 +99,7 @@ test03() {
     cs.insert(x - y >= 0);
     box.refine_with_constraints(cs);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -121,7 +121,7 @@ test04() {
     // of the polyhedron.
     box.refine_with_constraint(y >= 0);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -146,7 +146,7 @@ test05() {
     cs.insert(x - y == 0);
     box.refine_with_constraints(cs);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

@@ -234,7 +234,7 @@ test08() {
     // a variable that is not in the space of the polyhedron.
     box.remove_higher_space_dimensions(7);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -268,7 +268,7 @@ test09() {
     // so that a dimension-incompatibility exception is obtained.
     box.remove_space_dimensions(to_be_removed);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }

@@ -440,7 +440,7 @@ test13() {
     // dimension-compatible.
     bds2.limited_CC76_extrapolation_assign(bds1, cs);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -475,7 +475,7 @@ test14() {
     // is not dimension-compatible with the two polyhedra.
     bds2.limited_CC76_extrapolation_assign(bds1, cs);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
@@ -509,7 +509,7 @@ test15() {
     // in which there is a strict inequality.
     bds2.limited_CC76_extrapolation_assign(bds1, cs);
   }
-  catch (std::invalid_argument& e) {
+  catch (std::invalid_argument&) {
     nout << "std::invalid_argument: " << endl;
     return true;
   }
