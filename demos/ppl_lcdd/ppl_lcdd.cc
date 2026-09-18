@@ -409,6 +409,7 @@ limit_virtual_memory(const unsigned long) {
 
 #endif // !PPL_HAVE_DECL_RLIMIT_AS
 
+#ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
 static void
 timeout(const int) {
   try {
@@ -429,6 +430,7 @@ timeout(const int) {
 
   exit(0);
 }
+#endif // defined(PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME)
 
 void
 process_options(const int argc, char* const argv[]) {
