@@ -66,6 +66,7 @@ int                                                      \
 main() try {                                             \
   set_handlers();                                        \
   bool succeeded = false;                                \
+  (void) succeeded;                                       \
   bool overflow = false;                                 \
   (void) overflow;                                       \
   std::list<std::string> failed_tests;                   \
