@@ -258,7 +258,7 @@ public:
   PIP_PolyLib_Parser(): PIP_Parser() {
   }
 
-  virtual bool read(std::istream& in) {
+  bool read(std::istream& in) override {
     std::string line;
 
     PPL::dimension_type num_ctx_rows;
@@ -339,7 +339,7 @@ public:
     : PIP_Parser(), comment() {
   }
 
-  virtual bool read(std::istream& in) {
+  bool read(std::istream& in) override {
     if (!expect(in, '(')) {
       return false;
     }
