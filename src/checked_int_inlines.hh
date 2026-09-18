@@ -641,7 +641,7 @@ inline Result
 assign_signed_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
   if (sizeof(To) <= sizeof(signed long)) {
     if (!To_Policy::check_overflow) {
-      to = from.get_si();
+      to = static_cast<To>(from.get_si());
       return V_EQ;
     }
     if (from.fits_slong_p()) {
@@ -652,7 +652,7 @@ assign_signed_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
       if (PPL_GT_SILENT(v, (Extended_Int<To_Policy, To>::max))) {
         return set_pos_overflow_int<To_Policy>(to, dir);
       }
-      to = v;
+      to = static_cast<To>(v);
       return V_EQ;
     }
   }
