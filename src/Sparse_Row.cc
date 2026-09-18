@@ -32,8 +32,8 @@ namespace {
 class Sparse_Row_from_Dense_Row_helper_iterator {
 public:
   Sparse_Row_from_Dense_Row_helper_iterator(const PPL::Dense_Row& r,
-                                            PPL::dimension_type sz)
-    : row(r), sz(sz), idx(0) {
+                                            PPL::dimension_type size)
+    : row(r), sz(size), idx(0) {
     if (row.size() != 0 && row[0] == 0) {
       ++(*this);
     }
