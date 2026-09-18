@@ -311,6 +311,9 @@ public:
   //! Copy constructor.
   Artificial_Parameter(const Artificial_Parameter& y);
 
+  //! Copy assignment operator.
+  Artificial_Parameter& operator=(const Artificial_Parameter&) = default;
+
   //! Returns the normalized (i.e., positive) denominator.
   Coefficient_traits::const_reference denominator() const;
 
