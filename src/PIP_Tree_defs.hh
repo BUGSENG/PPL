@@ -364,19 +364,19 @@ public:
   explicit PIP_Solution_Node(const PIP_Problem* owner);
 
   //! Returns a pointer to a dynamically-allocated copy of \p *this.
-  virtual PIP_Tree_Node* clone() const;
+  virtual PIP_Tree_Node* clone() const override;
 
   //! Destructor.
-  virtual ~PIP_Solution_Node();
+  virtual ~PIP_Solution_Node() override;
 
   //! Returns \c true if and only if \p *this is well formed.
-  virtual bool OK() const;
+  virtual bool OK() const override;
 
   //! Returns \p this.
-  virtual const PIP_Solution_Node* as_solution() const;
+  virtual const PIP_Solution_Node* as_solution() const override;
 
   //! Returns 0, since \p this is not a decision node.
-  virtual const PIP_Decision_Node* as_decision() const;
+  virtual const PIP_Decision_Node* as_decision() const override;
 
   /*! \brief
     Returns a parametric expression for the values of problem variable \p var.
@@ -404,9 +404,9 @@ public:
   bool ascii_load(std::istream& is);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
-  virtual memory_size_type total_memory_in_bytes() const;
+  virtual memory_size_type total_memory_in_bytes() const override;
   //! Returns the size in bytes of the memory managed by \p *this.
-  virtual memory_size_type external_memory_in_bytes() const;
+  virtual memory_size_type external_memory_in_bytes() const override;
 
 private:
   //! The type for parametric simplex tableau.
@@ -636,20 +636,20 @@ protected:
   friend bool PIP_Problem::ascii_load(std::istream& s);
 
   //! Sets the pointer to the PIP_Problem owning object.
-  virtual void set_owner(const PIP_Problem* owner);
+  virtual void set_owner(const PIP_Problem* owner) override;
 
   /*! \brief
     Returns \c true if and only if all the nodes in the subtree
     rooted in \p *this is owned by \p *pip.
   */
-  virtual bool check_ownership(const PIP_Problem* owner) const;
+  virtual bool check_ownership(const PIP_Problem* owner) const override;
 
   //! Implements pure virtual method PIP_Tree_Node::update_tableau.
   virtual void update_tableau(const PIP_Problem& pip,
                               dimension_type external_space_dim,
                               dimension_type first_pending_constraint,
                               const Constraint_Sequence& input_cs,
-                              const Variables_Set& parameters);
+                              const Variables_Set& parameters) override;
 
   /*! \brief
     Update the solution values.
@@ -670,7 +670,7 @@ protected:
                                const Matrix<Row>& context,
                                const Variables_Set& params,
                                dimension_type space_dim,
-                               int indent_level);
+                               int indent_level) override;
 
   /*! \brief
     Generate a Gomory cut using non-integer tableau row \p index.
@@ -700,7 +700,7 @@ protected:
   //! Prints on \p s the tree rooted in \p *this.
   virtual void print_tree(std::ostream& s, int indent,
                           const std::vector<bool>& pip_dim_is_param,
-                          dimension_type first_art_dim) const;
+                          dimension_type first_art_dim) const override;
 
 }; // class PIP_Solution_Node
 
@@ -709,19 +709,19 @@ protected:
 class PIP_Decision_Node : public PIP_Tree_Node {
 public:
   //! Returns a pointer to a dynamically-allocated copy of \p *this.
-  virtual PIP_Tree_Node* clone() const;
+  virtual PIP_Tree_Node* clone() const override;
 
   //! Destructor.
-  virtual ~PIP_Decision_Node();
+  virtual ~PIP_Decision_Node() override;
 
   //! Returns \c true if and only if \p *this is well formed.
-  virtual bool OK() const;
+  virtual bool OK() const override;
 
   //! Returns \p this.
-  virtual const PIP_Decision_Node* as_decision() const;
+  virtual const PIP_Decision_Node* as_decision() const override;
 
   //! Returns 0, since \p this is not a solution node.
-  virtual const PIP_Solution_Node* as_solution() const;
+  virtual const PIP_Solution_Node* as_solution() const override;
 
   //! Returns a const pointer to the \p b (true or false) branch of \p *this.
   const PIP_Tree_Node* child_node(bool b) const;
@@ -740,9 +740,9 @@ public:
   bool ascii_load(std::istream& s);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
-  virtual memory_size_type total_memory_in_bytes() const;
+  virtual memory_size_type total_memory_in_bytes() const override;
   //! Returns the size in bytes of the memory managed by \p *this.
-  virtual memory_size_type external_memory_in_bytes() const;
+  virtual memory_size_type external_memory_in_bytes() const override;
 
 private:
   // PIP_Solution_Node is allowed to use the constructor and methods.
@@ -784,13 +784,13 @@ private:
                              PIP_Tree_Node* tcp);
 
   //! Sets the pointer to the PIP_Problem owning object.
-  virtual void set_owner(const PIP_Problem* owner);
+  virtual void set_owner(const PIP_Problem* owner) override;
 
   /*! \brief
     Returns \c true if and only if all the nodes in the subtree
     rooted in \p *this is owned by \p *pip.
   */
-  virtual bool check_ownership(const PIP_Problem* owner) const;
+  virtual bool check_ownership(const PIP_Problem* owner) const override;
 
 protected:
   //! Copy constructor.
@@ -801,7 +801,7 @@ protected:
                               dimension_type external_space_dim,
                               dimension_type first_pending_constraint,
                               const Constraint_Sequence& input_cs,
-                              const Variables_Set& parameters);
+                              const Variables_Set& parameters) override;
 
   //! Implements pure virtual method PIP_Tree_Node::solve.
   virtual PIP_Tree_Node* solve(const PIP_Problem& pip,
@@ -809,12 +809,12 @@ protected:
                                const Matrix<Row>& context,
                                const Variables_Set& params,
                                dimension_type space_dim,
-                               int indent_level);
+                               int indent_level) override;
 
   //! Prints on \p s the tree rooted in \p *this.
   virtual void print_tree(std::ostream& s, int indent,
                           const std::vector<bool>& pip_dim_is_param,
-                          dimension_type first_art_dim) const;
+                          dimension_type first_art_dim) const override;
 
 }; // class PIP_Decision_Node
 

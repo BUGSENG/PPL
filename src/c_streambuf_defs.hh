@@ -35,7 +35,7 @@ public:
   c_streambuf();
 
   //! Destructor.
-  virtual ~c_streambuf();
+  virtual ~c_streambuf() override;
 
 protected:
   /*! \brief
@@ -44,7 +44,7 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
-  virtual int_type underflow();
+  virtual int_type underflow() override;
 
   /*! \brief
     In case of underflow, gets a character and advances the next pointer.
@@ -52,7 +52,7 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
-  virtual int_type uflow();
+  virtual int_type uflow() override;
 
   /*! \brief
     Gets a sequence of characters.
@@ -60,7 +60,7 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
-  virtual std::streamsize xsgetn(char_type* s, std::streamsize n);
+  virtual std::streamsize xsgetn(char_type* s, std::streamsize n) override;
 
   /*! \brief
     Puts character back in case of backup underflow.
@@ -68,7 +68,7 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.4.
   */
-  virtual int_type pbackfail(int_type c = traits_type::eof());
+  virtual int_type pbackfail(int_type c = traits_type::eof()) override;
 
   /*! \brief
     Writes a sequence of characters.
@@ -76,21 +76,22 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.5.
   */
-  virtual std::streamsize xsputn(const char_type* s, std::streamsize n);
+  virtual std::streamsize
+  xsputn(const char_type* s, std::streamsize n) override;
 
   /*! \brief
     Writes a character in case of overflow.
 
     Specified by ISO/IEC 14882:1998: 27.5.2.4.5.
   */
-  virtual int_type overflow(int_type c);
+  virtual int_type overflow(int_type c) override;
 
   /*! \brief
     Synchronizes the stream buffer.
 
     Specified by ISO/IEC 14882:1998: 27.5.2.4.2.
   */
-  virtual int sync();
+  virtual int sync() override;
 
 private:
   //! Character type of the streambuf.

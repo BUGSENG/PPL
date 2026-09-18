@@ -68,7 +68,7 @@ public:
     Does its job: installs the flag onto the holder, if a flag with
     an higher priority has not already been installed.
   */
-  virtual void act() const;
+  virtual void act() const override;
 
 private:
   // Declare holder as reference to volatile pointer to const Flag_Base.
@@ -84,7 +84,7 @@ public:
   Handler_Function(void (* const function)());
 
   //! Does its job: calls the embedded function.
-  virtual void act() const;
+  virtual void act() const override;
 
 private:
   //! Pointer to the embedded function.
