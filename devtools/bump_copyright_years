@@ -1,8 +1,48 @@
 #!/bin/bash
-temp_file=`mktemp /tmp/bump_copyright_years.XXXXXXXXXX` || exit 1
-find . -type f -print0 | while read -d $'\0' file
-do
-  sed -e "s/Copyright (C) 2010-2025 BUGSENG srl/Copyright (C) 2010-2025 BUGSENG srl/g" <"${file}" >"${temp_file}"
-  chmod --reference="${file}" "${temp_file}"
-  mv -f "${temp_file}" "${file}"
-done
+set -e
+export LC_ALL=C
+
+from_year=${1:-2025}
+to_year=${2:-2026}
+if [[ $# -gt 2 || ! $from_year =~ ^[0-9]{4}$
+      || ! $to_year =~ ^[0-9]{4}$ || $to_year < $from_year ]]; then
+  printf 'Usage: %s [from-year [to-year]]\n' "$0" >&2
+  exit 1
+fi
+
+file_list=$(mktemp "${TMPDIR:-/tmp}/bump_copyright_years.XXXXXXXXXX")
+temp_file=
+cleanup() {
+  rm -f "$file_list"
+  if [[ -n $temp_file ]]; then
+    rm -f "$temp_file"
+  fi
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+# Snapshot the file list before creating temporary files, and never touch
+# version-control metadata, including a linked worktree's .git file.
+find . \( -name .git -o -name .hg -o -name .svn \) -prune \
+  -o -type f -print0 > "$file_list"
+while IFS= read -r -d '' file; do
+  if grep -Iq "Copyright.*${from_year} BUGSENG srl" "$file"; then
+    temp_file=$(mktemp "${file}.XXXXXXXXXX")
+    # cp -p preserves permissions on both BSD and GNU systems.
+    cp -p "$file" "$temp_file"
+    # Keep plain, roff-escaped and TeX year-range separators intact.
+    sed -E '/Copyright/s/(2010(-|--|\\-))'"$from_year"'( BUGSENG srl)/\1'"$to_year"'\3/g' \
+      "$file" > "$temp_file"
+    if cmp -s "$file" "$temp_file"; then
+      rm -f "$temp_file"
+    else
+      mv -f "$temp_file" "$file"
+    fi
+    temp_file=
+  else
+    status=$?
+    if [[ $status -ne 1 ]]; then
+      exit "$status"
+    fi
+  fi
+done < "$file_list"
