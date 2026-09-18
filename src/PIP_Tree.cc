@@ -1753,8 +1753,8 @@ PIP_Solution_Node::Tableau::scale(Coefficient_traits::const_reference ratio) {
 
 bool
 PIP_Solution_Node::Tableau
-::is_better_pivot(const std::vector<dimension_type>& mapping,
-                  const std::vector<bool>& basis,
+::is_better_pivot(const std::vector<dimension_type>& var_mapping,
+                  const std::vector<bool>& var_basis,
                   const dimension_type row_0,
                   const dimension_type col_0,
                   const dimension_type row_1,
@@ -1834,7 +1834,7 @@ PIP_Solution_Node::Tableau
 
  end_loop:
   return (j_mismatch != num_params)
-    && column_lower(s, mapping, basis, s_0, col_0, s_1, col_1, *j0, *j1);
+    && column_lower(s, var_mapping, var_basis, s_0, col_0, s_1, col_1, *j0, *j1);
 }
 
 void
