@@ -40,11 +40,11 @@ compute_open_hypercube_generators(dimension_type dimension) {
 class Timeout : virtual public std::exception,
                 public Parma_Polyhedra_Library::Throwable {
 public:
-  const char* what() const throw() {
+  const char* what() const throw() override {
     return "timeout in watchdog1.cc";
   }
 
-  void throw_me() const {
+  void throw_me() const override {
     throw *this;
   }
 

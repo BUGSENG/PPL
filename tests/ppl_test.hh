@@ -399,7 +399,7 @@ check_noisy(const char*
 template<typename CharT, typename Traits = std::char_traits<CharT> >
 class nullbuf : public std::basic_streambuf<CharT, Traits> {
 protected:
-  virtual typename Traits::int_type overflow(typename Traits::int_type c) {
+  typename Traits::int_type overflow(typename Traits::int_type c) override {
     return Traits::not_eof(c);
   }
 };

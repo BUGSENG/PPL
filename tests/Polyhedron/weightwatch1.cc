@@ -33,11 +33,11 @@ class Deterministic_Timeout
   : virtual public std::exception,
     public Parma_Polyhedra_Library::Throwable {
 public:
-  const char* what() const throw() {
+  const char* what() const throw() override {
     return "deterministic timeout in weightwatch1.cc";
   }
 
-  void throw_me() const {
+  void throw_me() const override {
     throw *this;
   }
 
