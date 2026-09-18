@@ -295,7 +295,7 @@ Grid_Generator::external_memory_in_bytes() const {
 
 inline const Grid_Generator&
 Grid_Generator::zero_dim_point() {
-  PPL_ASSERT(zero_dim_point_p != 0);
+  PPL_ASSERT(zero_dim_point_p != nullptr);
   return *zero_dim_point_p;
 }
 

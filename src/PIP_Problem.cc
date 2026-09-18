@@ -441,7 +441,7 @@ PPL::PIP_Problem::ascii_dump(std::ostream& s) const {
   }
   else {
     const PIP_Solution_Node* const sol = current_solution->as_solution();
-    PPL_ASSERT(sol != 0);
+    PPL_ASSERT(sol != nullptr);
     s << "SOLUTION\n";
     sol->ascii_dump(s);
   }

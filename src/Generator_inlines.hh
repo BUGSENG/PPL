@@ -373,13 +373,13 @@ Generator::strong_normalize() {
 
 inline const Generator&
 Generator::zero_dim_point() {
-  PPL_ASSERT(zero_dim_point_p != 0);
+  PPL_ASSERT(zero_dim_point_p != nullptr);
   return *zero_dim_point_p;
 }
 
 inline const Generator&
 Generator::zero_dim_closure_point() {
-  PPL_ASSERT(zero_dim_closure_point_p != 0);
+  PPL_ASSERT(zero_dim_closure_point_p != nullptr);
   return *zero_dim_closure_point_p;
 }
 

@@ -46,7 +46,7 @@ PPL_TLS size_t PPL::Polyhedron::simplify_num_saturators_size = 0;
 
 void
 PPL::Polyhedron::initialize() {
-  PPL_ASSERT(simplify_num_saturators_p == 0);
+  PPL_ASSERT(simplify_num_saturators_p == nullptr);
   PPL_ASSERT(simplify_num_saturators_size == 0);
   simplify_num_saturators_p = new dimension_type[simplify_num_saturators_size];
 }

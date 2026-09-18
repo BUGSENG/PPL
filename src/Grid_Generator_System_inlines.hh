@@ -123,7 +123,7 @@ Grid_Generator_System::space_dimension() const {
 
 inline const Grid_Generator_System&
 Grid_Generator_System::zero_dim_univ() {
-  PPL_ASSERT(zero_dim_univ_p != 0);
+  PPL_ASSERT(zero_dim_univ_p != nullptr);
   return *zero_dim_univ_p;
 }
 

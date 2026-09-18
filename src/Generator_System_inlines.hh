@@ -381,7 +381,7 @@ Generator_System::end() const {
 
 inline const Generator_System&
 Generator_System::zero_dim_univ() {
-  PPL_ASSERT(zero_dim_univ_p != 0);
+  PPL_ASSERT(zero_dim_univ_p != nullptr);
   return *zero_dim_univ_p;
 }
 

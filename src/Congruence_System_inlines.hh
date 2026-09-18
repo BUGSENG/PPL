@@ -163,7 +163,7 @@ Congruence_System::clear() {
 
 inline const Congruence_System&
 Congruence_System::zero_dim_empty() {
-  PPL_ASSERT(zero_dim_empty_p != 0);
+  PPL_ASSERT(zero_dim_empty_p != nullptr);
   return *zero_dim_empty_p;
 }
 

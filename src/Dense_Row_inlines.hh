@@ -200,14 +200,14 @@ Dense_Row::operator=(const Dense_Row& y) {
 
 inline Coefficient&
 Dense_Row::operator[](const dimension_type k) {
-  PPL_ASSERT(impl.vec != 0);
+  PPL_ASSERT(impl.vec != nullptr);
   PPL_ASSERT(k < size());
   return impl.vec[k];
 }
 
 inline Coefficient_traits::const_reference
 Dense_Row::operator[](const dimension_type k) const {
-  PPL_ASSERT(impl.vec != 0);
+  PPL_ASSERT(impl.vec != nullptr);
   PPL_ASSERT(k < size());
   return impl.vec[k];
 }

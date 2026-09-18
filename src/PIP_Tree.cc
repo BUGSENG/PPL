@@ -1429,7 +1429,7 @@ PIP_Decision_Node::solve(const PIP_Problem& pip,
 #else
   PPL_USED(indent_level);
 #endif
-  PPL_ASSERT(true_child != 0);
+  PPL_ASSERT(true_child != nullptr);
   Matrix<Row> context_true(context);
   Variables_Set all_params(params);
   const dimension_type num_art_params = artificial_parameters.size();
@@ -3771,7 +3771,7 @@ PIP_Tree_Node::external_memory_in_bytes() const {
 memory_size_type
 PIP_Decision_Node::external_memory_in_bytes() const {
   memory_size_type n = PIP_Tree_Node::external_memory_in_bytes();
-  PPL_ASSERT(true_child != 0);
+  PPL_ASSERT(true_child != nullptr);
   n += true_child->total_memory_in_bytes();
   if (false_child != nullptr) {
     n += false_child->total_memory_in_bytes();
@@ -3885,7 +3885,7 @@ PIP_Decision_Node::print_tree(std::ostream& s, const int indent,
   const dimension_type child_first_art_dim
     = first_art_dim + art_parameter_count();
 
-  PPL_ASSERT(true_child != 0);
+  PPL_ASSERT(true_child != nullptr);
   true_child->print_tree(s, indent+1, pip_dim_is_param, child_first_art_dim);
 
   indent_and_print(s, indent, "else\n");

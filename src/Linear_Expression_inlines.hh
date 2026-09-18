@@ -99,7 +99,7 @@ Linear_Expression::all_homogeneous_terms_are_zero() const {
 
 inline const Linear_Expression&
 Linear_Expression::zero() {
-  PPL_ASSERT(zero_p != 0);
+  PPL_ASSERT(zero_p != nullptr);
   return *zero_p;
 }
 

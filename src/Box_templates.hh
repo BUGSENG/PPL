@@ -1782,7 +1782,7 @@ Box<ITV>::wrap_assign(const Variables_Set& vars,
     return;
   }
 
-  PPL_ASSERT(cs_p != 0);
+  PPL_ASSERT(cs_p != nullptr);
   const Constraint_System& cs = *cs_p;
   // A map associating interval constraints to variable indexes.
   typedef std::map<dimension_type, std::vector<const Constraint*> > map_type;

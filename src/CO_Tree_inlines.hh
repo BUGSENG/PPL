@@ -30,7 +30,7 @@ namespace Parma_Polyhedra_Library {
 
 inline dimension_type
 CO_Tree::dfs_index(const const_iterator itr) const {
-  PPL_ASSERT(itr.current_index != 0);
+  PPL_ASSERT(itr.current_index != nullptr);
   PPL_ASSERT(itr.current_index >= indexes + 1);
   PPL_ASSERT(itr.current_index <= indexes + reserved_size);
   const std::ptrdiff_t index = itr.current_index - indexes;
@@ -39,7 +39,7 @@ CO_Tree::dfs_index(const const_iterator itr) const {
 
 inline dimension_type
 CO_Tree::dfs_index(const iterator itr) const {
-  PPL_ASSERT(itr.current_index != 0);
+  PPL_ASSERT(itr.current_index != nullptr);
   PPL_ASSERT(itr.current_index >= indexes + 1);
   PPL_ASSERT(itr.current_index <= indexes + reserved_size);
   const std::ptrdiff_t index = itr.current_index - indexes;
@@ -455,8 +455,8 @@ CO_Tree::const_iterator::operator=(const iterator& itr2) {
 
 inline CO_Tree::const_iterator&
 CO_Tree::const_iterator::operator++() {
-  PPL_ASSERT(current_index != 0);
-  PPL_ASSERT(current_data != 0);
+  PPL_ASSERT(current_index != nullptr);
+  PPL_ASSERT(current_data != nullptr);
 #if PPL_CO_TREE_EXTRA_DEBUG
   PPL_ASSERT(current_index != &(tree->indexes[tree->reserved_size + 1]));
 #endif
@@ -472,8 +472,8 @@ CO_Tree::const_iterator::operator++() {
 
 inline CO_Tree::const_iterator&
 CO_Tree::const_iterator::operator--() {
-  PPL_ASSERT(current_index != 0);
-  PPL_ASSERT(current_data != 0);
+  PPL_ASSERT(current_index != nullptr);
+  PPL_ASSERT(current_data != nullptr);
   --current_index;
   --current_data;
   while (*current_index == unused_index) {
@@ -500,8 +500,8 @@ CO_Tree::const_iterator::operator--(int) {
 
 inline Coefficient_traits::const_reference
 CO_Tree::const_iterator::operator*() const {
-  PPL_ASSERT(current_index != 0);
-  PPL_ASSERT(current_data != 0);
+  PPL_ASSERT(current_index != nullptr);
+  PPL_ASSERT(current_data != nullptr);
   PPL_ASSERT(OK());
 #if PPL_CO_TREE_EXTRA_DEBUG
   PPL_ASSERT(current_index != &(tree->indexes[tree->reserved_size + 1]));
@@ -511,8 +511,8 @@ CO_Tree::const_iterator::operator*() const {
 
 inline dimension_type
 CO_Tree::const_iterator::index() const {
-  PPL_ASSERT(current_index != 0);
-  PPL_ASSERT(current_data != 0);
+  PPL_ASSERT(current_index != nullptr);
+  PPL_ASSERT(current_data != nullptr);
   PPL_ASSERT(OK());
 #if PPL_CO_TREE_EXTRA_DEBUG
   PPL_ASSERT(current_index != &(tree->indexes[tree->reserved_size + 1]));
@@ -618,8 +618,8 @@ CO_Tree::iterator::operator=(const iterator& itr2) {
 
 inline CO_Tree::iterator&
 CO_Tree::iterator::operator++() {
-  PPL_ASSERT(current_index != 0);
-  PPL_ASSERT(current_data != 0);
+  PPL_ASSERT(current_index != nullptr);
+  PPL_ASSERT(current_data != nullptr);
 #if PPL_CO_TREE_EXTRA_DEBUG
   PPL_ASSERT(current_index != &(tree->indexes[tree->reserved_size + 1]));
 #endif
@@ -636,8 +636,8 @@ CO_Tree::iterator::operator++() {
 
 inline CO_Tree::iterator&
 CO_Tree::iterator::operator--() {
-  PPL_ASSERT(current_index != 0);
-  PPL_ASSERT(current_data != 0);
+  PPL_ASSERT(current_index != nullptr);
+  PPL_ASSERT(current_data != nullptr);
   --current_index;
   --current_data;
   while (*current_index == unused_index) {
@@ -665,8 +665,8 @@ CO_Tree::iterator::operator--(int) {
 
 inline CO_Tree::data_type&
 CO_Tree::iterator::operator*() {
-  PPL_ASSERT(current_index != 0);
-  PPL_ASSERT(current_data != 0);
+  PPL_ASSERT(current_index != nullptr);
+  PPL_ASSERT(current_data != nullptr);
   PPL_ASSERT(OK());
 #if PPL_CO_TREE_EXTRA_DEBUG
   PPL_ASSERT(current_index != &(tree->indexes[tree->reserved_size + 1]));
@@ -676,8 +676,8 @@ CO_Tree::iterator::operator*() {
 
 inline Coefficient_traits::const_reference
 CO_Tree::iterator::operator*() const {
-  PPL_ASSERT(current_index != 0);
-  PPL_ASSERT(current_data != 0);
+  PPL_ASSERT(current_index != nullptr);
+  PPL_ASSERT(current_data != nullptr);
   PPL_ASSERT(OK());
 #if PPL_CO_TREE_EXTRA_DEBUG
   PPL_ASSERT(current_index != &(tree->indexes[tree->reserved_size + 1]));
@@ -687,8 +687,8 @@ CO_Tree::iterator::operator*() const {
 
 inline dimension_type
 CO_Tree::iterator::index() const {
-  PPL_ASSERT(current_index != 0);
-  PPL_ASSERT(current_data != 0);
+  PPL_ASSERT(current_index != nullptr);
+  PPL_ASSERT(current_data != nullptr);
   PPL_ASSERT(OK());
 #if PPL_CO_TREE_EXTRA_DEBUG
   PPL_ASSERT(current_index != &(tree->indexes[tree->reserved_size + 1]));

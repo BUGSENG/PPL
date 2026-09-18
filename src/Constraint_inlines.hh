@@ -538,25 +538,25 @@ operator<(const Linear_Expression& e, Coefficient_traits::const_reference n) {
 
 inline const Constraint&
 Constraint::zero_dim_false() {
-  PPL_ASSERT(zero_dim_false_p != 0);
+  PPL_ASSERT(zero_dim_false_p != nullptr);
   return *zero_dim_false_p;
 }
 
 inline const Constraint&
 Constraint::zero_dim_positivity() {
-  PPL_ASSERT(zero_dim_positivity_p != 0);
+  PPL_ASSERT(zero_dim_positivity_p != nullptr);
   return *zero_dim_positivity_p;
 }
 
 inline const Constraint&
 Constraint::epsilon_geq_zero() {
-  PPL_ASSERT(epsilon_geq_zero_p != 0);
+  PPL_ASSERT(epsilon_geq_zero_p != nullptr);
   return *epsilon_geq_zero_p;
 }
 
 inline const Constraint&
 Constraint::epsilon_leq_one() {
-  PPL_ASSERT(epsilon_leq_one_p != 0);
+  PPL_ASSERT(epsilon_leq_one_p != nullptr);
   return *epsilon_leq_one_p;
 }
 

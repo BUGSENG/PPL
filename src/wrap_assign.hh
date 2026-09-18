@@ -358,7 +358,7 @@ wrap_assign(PSET& pointset,
       pointset.m_swap(hull);
     }
     else if (wrap_individually || !collective_wrap_too_complex) {
-      PPL_ASSERT(!wrap_individually || cs_p != 0);
+      PPL_ASSERT(!wrap_individually || cs_p != nullptr);
       dimensions_to_be_translated.insert(x);
       translations
         .push_back(Wrap_Dim_Translations(x, first_quadrant, last_quadrant));
@@ -367,7 +367,7 @@ wrap_assign(PSET& pointset,
 
   if (!translations.empty()) {
     if (wrap_individually) {
-      PPL_ASSERT(cs_p != 0);
+      PPL_ASSERT(cs_p != nullptr);
       wrap_assign_ind(pointset, dimensions_to_be_translated,
                       translations.begin(), translations.end(),
                       w, min_value, max_value, *cs_p, l_n, l_d);

@@ -113,7 +113,7 @@ PPL::Dense_Row::resize(const dimension_type new_size,
 
     Coefficient* const new_vec = impl.coeff_allocator.allocate(new_capacity);
 
-    PPL_ASSERT(impl.vec != 0);
+    PPL_ASSERT(impl.vec != nullptr);
 
 #if defined(__GNUC__) && !defined(__INTEL_COMPILER)     \
   && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)

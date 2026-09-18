@@ -1338,7 +1338,7 @@ Linear_Expression_Impl<Row>::const_iterator
 ::operator==(const const_iterator_interface& x) const {
   const const_iterator* const p = dynamic_cast<const const_iterator*>(&x);
   // Comparing iterators belonging to different rows is forbidden.
-  PPL_ASSERT(p != 0);
+  PPL_ASSERT(p != nullptr);
   PPL_ASSERT(row == p->row);
   return itr == p->itr;
 }
