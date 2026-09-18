@@ -1,6 +1,6 @@
 /* Declarations for thread safety.
    Copyright (C) 2014-2016 Maxim Gaina <maxim.gaina@studenti.unipr.it>
-   Copyright (C) 2010-2025 BUGSENG srl (http://bugseng.com)
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
 

@@ -1,5 +1,5 @@
 dnl Configure narrowly scoped Clang warning workarounds.
-dnl Copyright (C) 2010-2025 BUGSENG srl (http://bugseng.com)
+dnl Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 dnl
 dnl This file is part of the Parma Polyhedra Library (PPL).
 dnl

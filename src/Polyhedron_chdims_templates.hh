@@ -1,7 +1,7 @@
 /* Polyhedron class implementation (non-inline template operators that
    may change the dimension of the vector space).
    Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
-   Copyright (C) 2010-2025 BUGSENG srl (http://bugseng.com)
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
 
