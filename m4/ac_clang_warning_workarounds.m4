@@ -23,6 +23,7 @@ dnl site: http://bugseng.com/products/ppl/ .
 dnl AC_CLANG_WARNING_WORKAROUNDS(LANGUAGE, FLAGS-VARIABLE)
 AC_DEFUN([AC_CLANG_WARNING_WORKAROUNDS],
 [
+AC_REQUIRE([AC_PROG_GREP])
 AC_LANG_PUSH([$1])
 
 # PPL intentionally uses exhaustive enum switches and switches over the
@@ -39,6 +40,42 @@ AC_MSG_RESULT([$ppl_clang_switch_default])
 if test x"$ppl_clang_switch_default" = xyes
 then
   AS_VAR_APPEND([$2], [" -Wno-switch-default"])
+fi
+
+# Some Apple Clang drivers add /usr/local/include themselves, then warn
+# that this is unsafe for cross-compilation even in a native macOS build.
+# Disable this diagnostic only when that compiler actually triggers it
+# while compiling a trivial native program.  Cross builds and other
+# compilers retain the diagnostic, and older Clang versions are supported.
+if test x"$cross_compiling" = xno && test x"$build" = x"$host"
+then
+  AC_MSG_CHECKING([whether native Apple $1 Clang needs the system-directory warning workaround])
+  AS_VAR_COPY([ppl_save_warning_flags], [$2])
+  AS_VAR_APPEND([$2], [" -Werror=unknown-warning-option -Wno-poison-system-directories"])
+  ppl_clang_poison_system_directories=no
+  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#if !defined(__apple_build_version__) \
+    || !defined(__ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__)
+# error This workaround is only for Apple Clang targeting macOS.
+#endif
+]], [])],
+  [
+    AS_VAR_COPY([$2], [ppl_save_warning_flags])
+    AS_VAR_APPEND([$2], [" -fdiagnostics-show-option -Werror=poison-system-directories"])
+    AC_COMPILE_IFELSE([AC_LANG_PROGRAM([], [])], [],
+      [
+        if $GREP 'poison-system-directories' conftest.err >/dev/null 2>&1
+        then
+          ppl_clang_poison_system_directories=yes
+        fi
+      ])
+  ])
+  AS_VAR_COPY([$2], [ppl_save_warning_flags])
+  AC_MSG_RESULT([$ppl_clang_poison_system_directories])
+  if test x"$ppl_clang_poison_system_directories" = xyes
+  then
+    AS_VAR_APPEND([$2], [" -Wno-poison-system-directories"])
+  fi
 fi
 
 AC_LANG_POP([$1])
