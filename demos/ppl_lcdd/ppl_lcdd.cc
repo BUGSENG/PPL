@@ -236,6 +236,9 @@ bool verbose = false;
 const char* check_file_name = nullptr;
 
 [[noreturn]]
+#if defined(__GNUC__)
+__attribute__((format(printf, 1, 2)))
+#endif
 void
 fatal(const char* format, ...) {
   va_list ap;
@@ -315,6 +318,9 @@ output() {
 }
 
 [[noreturn]]
+#if defined(__GNUC__)
+__attribute__((format(printf, 1, 2)))
+#endif
 void
 error(const char* format, ...) {
   va_list ap;
@@ -326,6 +332,9 @@ error(const char* format, ...) {
   exit(1);
 }
 
+#if defined(__GNUC__)
+__attribute__((format(printf, 1, 2)))
+#endif
 void
 warning(const char* format, ...) {
   va_list ap;

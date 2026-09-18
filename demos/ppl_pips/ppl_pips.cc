@@ -548,7 +548,11 @@ bool print_timings = false;
 bool verbose = false;
 const char* check_file_name = nullptr;
 
+// Check callers and the forwarded format string as printf-style arguments.
 [[noreturn]]
+#if defined(__GNUC__)
+__attribute__((format(printf, 1, 2)))
+#endif
 static void
 fatal(const char* format, ...) {
   va_list ap;
