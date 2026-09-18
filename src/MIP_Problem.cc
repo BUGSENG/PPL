@@ -978,7 +978,7 @@ PPL::MIP_Problem::process_pending_constraints() {
 
 namespace {
 
-// NOTE: the following two `assign' helper functions are needed to
+// NOTE: the following `assign' helper function is needed to
 // handle the assignment of a Coefficient to a double in method
 //     MIP_Problem::steepest_edge_float_entering_index().
 // We cannot use assign_r(double, Coefficient, Rounding_Dir) as it would
@@ -987,15 +987,12 @@ namespace {
 // rounding mode would be set to ROUND_IGNORE).
 
 inline void
-assign(double& d, const mpz_class& c) {
+assign(double& d, PPL::Coefficient_traits::const_reference c) {
+#ifdef PPL_GMP_INTEGERS
   d = c.get_d();
-}
-
-template <typename T, typename Policy>
-inline void
-assign(double& d,
-       const Parma_Polyhedra_Library::Checked_Number<T, Policy>& c) {
-  d = raw_value(c);
+#else
+  d = static_cast<double>(raw_value(c));
+#endif
 }
 
 } // namespace
