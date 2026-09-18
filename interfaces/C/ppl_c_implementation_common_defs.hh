@@ -102,9 +102,7 @@ private:
 
 class timeout_exception : public Parma_Polyhedra_Library::Throwable {
 public:
-  void throw_me() const {
-    throw *this;
-  }
+  void throw_me() const override;
   int priority() const {
     return 0;
   }
@@ -115,9 +113,7 @@ void reset_timeout();
 class deterministic_timeout_exception
   : public Parma_Polyhedra_Library::Throwable {
 public:
-  void throw_me() const {
-    throw *this;
-  }
+  void throw_me() const override;
   int priority() const {
     return 0;
   }

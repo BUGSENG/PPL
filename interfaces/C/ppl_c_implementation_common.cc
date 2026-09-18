@@ -33,6 +33,16 @@ namespace C {
 
 PPL_C_TLS error_handler_type user_error_handler = nullptr;
 
+void
+timeout_exception::throw_me() const {
+  throw *this;
+}
+
+void
+deterministic_timeout_exception::throw_me() const {
+  throw *this;
+}
+
 static const char*
 c_variable_default_output_function(ppl_dimension_type var) {
 #if PPL_SIZEOF_SIZE_T == PPL_SIZEOF_INT
