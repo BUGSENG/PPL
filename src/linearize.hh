@@ -106,7 +106,7 @@ namespace Parma_Polyhedra_Library {
   error computed by function <CODE>compute_absolute_error</CODE>.
 */
 template <typename Target, typename FP_Interval_Type>
-static bool
+inline bool
 add_linearize(const Binary_Operator<Target>& bop_expr,
               const FP_Oracle<Target,FP_Interval_Type>& oracle,
               const std::map<dimension_type, Linear_Form<FP_Interval_Type> >&
@@ -220,7 +220,7 @@ add_linearize(const Binary_Operator<Target>& bop_expr,
   error computed by function <CODE>compute_absolute_error</CODE>.
 */
 template <typename Target, typename FP_Interval_Type>
-static bool
+inline bool
 sub_linearize(const Binary_Operator<Target>& bop_expr,
               const FP_Oracle<Target,FP_Interval_Type>& oracle,
               const std::map<dimension_type, Linear_Form<FP_Interval_Type> >& lf_store,
@@ -362,7 +362,7 @@ sub_linearize(const Binary_Operator<Target>& bop_expr,
   operands must be intervalized in order to obtain the most precise result.
 */
 template <typename Target, typename FP_Interval_Type>
-static bool
+inline bool
 mul_linearize(const Binary_Operator<Target>& bop_expr,
               const FP_Oracle<Target,FP_Interval_Type>& oracle,
               const std::map<dimension_type, Linear_Form<FP_Interval_Type> >& lf_store,
@@ -556,7 +556,7 @@ mul_linearize(const Binary_Operator<Target>& bop_expr,
   <CODE>compute_absolute_error</CODE>.
 */
 template <typename Target, typename FP_Interval_Type>
-static bool
+inline bool
 div_linearize(const Binary_Operator<Target>& bop_expr,
               const FP_Oracle<Target,FP_Interval_Type>& oracle,
               const std::map<dimension_type, Linear_Form<FP_Interval_Type> >& lf_store,
@@ -631,7 +631,7 @@ div_linearize(const Binary_Operator<Target>& bop_expr,
   The modified linear form.
 */
 template <typename Target, typename FP_Interval_Type>
-static bool
+inline bool
 cast_linearize(const Cast_Operator<Target>& cast_expr,
                const FP_Oracle<Target,FP_Interval_Type>& oracle,
                const std::map<dimension_type, Linear_Form<FP_Interval_Type> >& lf_store,
