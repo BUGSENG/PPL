@@ -45,18 +45,6 @@ deterministic_timeout_exception::throw_me() const {
 
 static const char*
 c_variable_default_output_function(ppl_dimension_type var) {
-#if PPL_SIZEOF_SIZE_T == PPL_SIZEOF_INT
-# define FORMAT "%u"
-# define CONVERSION (unsigned)
-#elif PPL_SIZEOF_SIZE_T == PPL_SIZEOF_LONG
-# define FORMAT "%lu"
-# define CONVERSION (unsigned long)
-#elif PPL_SIZEOF_SIZE_T == PPL_SIZEOF_LONG_LONG
-# define FORMAT "%llu"
-# define CONVERSION (unsigned long long)
-#else
-# error "Unsupported definition for `size_t'."
-#endif
   // On a 64-bits architecture, `var' will not be more than 2^64-1,
   // (2^64-1)/26 is written with 18 decimal digits, plus one letter,
   // plus one terminator makes 20.
@@ -66,7 +54,7 @@ c_variable_default_output_function(ppl_dimension_type var) {
   static PPL_C_TLS char buffer[20];
   buffer[0] = static_cast<char>('A' + var % 26);
   if (ppl_dimension_type i = var / 26) {
-    int r = sprintf(buffer+1, FORMAT, CONVERSION i);
+    int r = snprintf(buffer+1, sizeof(buffer)-1, "%zu", i);
     if (r < 0)
       return nullptr;
     else if (r >= 19) {
