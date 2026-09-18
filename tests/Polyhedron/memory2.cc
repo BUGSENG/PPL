@@ -69,6 +69,12 @@ fail_if_leaked() {
   }
 }
 
+extern "C" {
+  void* cxx_malloc(size_t size);
+  void cxx_free(void* p, size_t size);
+  void* cxx_realloc(void* p, size_t old_size, size_t new_size);
+}
+
 extern "C" void*
 cxx_malloc(size_t size) {
   if (mallocated >= malloc_threshold) {
@@ -233,6 +239,8 @@ test3() {
     catch (const std::overflow_error&) {        \
     }                                           \
   } while (false)
+
+extern "C" void ppl_set_GMP_memory_allocation_functions();
 
 extern "C" void
 ppl_set_GMP_memory_allocation_functions() {
