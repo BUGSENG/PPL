@@ -231,7 +231,8 @@ test07() {
   // this used to recompute the row capacity based on row size,
   // without actually increasing the capacity of the rows,
   // leading to an inconsistent state.
-  ph1 = ph1;
+  const C_Polyhedron& same_ph = ph1;
+  ph1 = same_ph;
 
   return ph1.OK();
 }
