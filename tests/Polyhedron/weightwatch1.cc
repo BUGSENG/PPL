@@ -40,10 +40,6 @@ public:
   void throw_me() const override {
     throw *this;
   }
-
-  int priority() const {
-    return 0;
-  }
 };
 
 void too_fat() {
