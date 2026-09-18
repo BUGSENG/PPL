@@ -144,7 +144,7 @@ random_polytope(C_Polyhedron& ph,
 #else
       // FIXME: this is a temporary workaround for machines
       // where we cannot control the FPU.
-      mpz_class z = coordinate[i]*1000000.0;
+      mpz_class z = static_cast<double>(coordinate[i])*1000000.0;
       le += Variable(i)*Coefficient(z);
 #endif
     }
