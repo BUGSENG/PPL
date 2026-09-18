@@ -1304,11 +1304,11 @@ PPL::Polyhedron::strongly_minimize_constraints() const {
       // The objective function is `epsilon'.
       lp.set_objective_function(Variable(x.space_dim));
       lp.set_optimization_mode(MAXIMIZATION);
-      const MIP_Problem_Status status = lp.solve();
-      PPL_ASSERT(status != UNFEASIBLE_MIP_PROBLEM);
+      const MIP_Problem_Status lp_status = lp.solve();
+      PPL_ASSERT(lp_status != UNFEASIBLE_MIP_PROBLEM);
       // If the epsilon dimension is actually unbounded,
       // then add the eps_leq_one constraint.
-      if (status == UNBOUNDED_MIP_PROBLEM) {
+      if (lp_status == UNBOUNDED_MIP_PROBLEM) {
         cs.insert(Constraint::epsilon_leq_one());
       }
     }

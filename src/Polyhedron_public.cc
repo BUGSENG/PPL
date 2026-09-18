@@ -2411,8 +2411,8 @@ PPL::Polyhedron::simplify_using_context_assign(const Polyhedron& y) {
             throw;
           }
         }
-        const MIP_Problem_Status status = lp.solve();
-        switch (status) {
+        const MIP_Problem_Status lp_status = lp.solve();
+        switch (lp_status) {
         case UNFEASIBLE_MIP_PROBLEM:
           break;
         case OPTIMIZED_MIP_PROBLEM:
