@@ -799,7 +799,7 @@ main(int argc, char* argv[]) try {
 
 //  POLYHEDRON_TYPE ph;
 //  Representation rep = read_polyhedron(input(), ph);
-  std::auto_ptr<PIP_Parser> parser;
+  std::unique_ptr<PIP_Parser> parser;
   if (piplib_format) {
     parser.reset(new PIP_PipLib_Parser);
   }
@@ -820,7 +820,7 @@ main(int argc, char* argv[]) try {
     parser->output_solution_tree(*output_stream_p);
   }
   else {
-    std::auto_ptr<PPL::PIP_Problem> pip_p;
+    std::unique_ptr<PPL::PIP_Problem> pip_p;
     // Perform a time benchmark loop executing the resolution several times.
     for (long i = 0; i < loop_iterations; ++i) {
       pip_p.reset(new PPL::PIP_Problem(pip));
