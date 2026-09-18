@@ -639,13 +639,6 @@ struct compatibility_check_find_pivot_in_set_data {
   // We cache cost and value to avoid calling get() multiple times.
   Coefficient cost;
   Coefficient value;
-  bool operator==(const compatibility_check_find_pivot_in_set_data& x) const {
-    return row_index == x.row_index;
-  }
-  // Needed by std::vector to sort the values.
-  bool operator<(const compatibility_check_find_pivot_in_set_data& x) const {
-    return row_index < x.row_index;
-  }
 };
 
 void
