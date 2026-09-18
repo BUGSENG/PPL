@@ -29,6 +29,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
 template <typename F>
 struct My_Interval {
 
@@ -192,6 +194,8 @@ test05() {
   nout << "x = " << x << endl;
   return true;
 }
+
+#endif // Any supported native floating-point type.
 
 } // namespace
 
