@@ -48,12 +48,6 @@ public:
     return *this;
   }
 
-  Sparse_Row_from_Dense_Row_helper_iterator operator++(int) {
-    Sparse_Row_from_Dense_Row_helper_iterator tmp = *this;
-    ++(*this);
-    return tmp;
-  }
-
   PPL::Coefficient_traits::const_reference
   operator*() const {
     PPL_ASSERT(idx < sz);
@@ -64,17 +58,6 @@ public:
   index() const {
     PPL_ASSERT(idx < sz);
     return idx;
-  }
-
-  bool
-  operator==(const Sparse_Row_from_Dense_Row_helper_iterator& itr) const {
-    PPL_ASSERT(&row == &(itr.row));
-    return idx == itr.idx;
-  }
-
-  bool
-  operator!=(const Sparse_Row_from_Dense_Row_helper_iterator& itr) const {
-    return !(*this == itr);
   }
 
 private:
