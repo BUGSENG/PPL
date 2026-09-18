@@ -23,6 +23,44 @@ dnl site: http://bugseng.com/products/ppl/ .
 
 AC_DEFUN([AC_CHECK_GMP],
 [
+# GMP headers are external to PPL.  Use system-header search paths when
+# both configured compilers support them, since extra_includes is shared
+# by C and C++ compilations.  Keep -I for other compilers.
+AC_CACHE_CHECK([whether the C and C++ compilers support -isystem],
+  [ppl_cv_c_cxx_isystem],
+[
+  ppl_save_CPPFLAGS="$CPPFLAGS"
+  AS_MKDIR_P([conftest.gmp-include])
+  echo '/* System-header search path probe. */' \
+    > conftest.gmp-include/ppl-gmp-system-header.h
+  CPPFLAGS="$CPPFLAGS -isystem conftest.gmp-include"
+  ppl_cv_c_cxx_isystem=no
+  AC_LANG_PUSH([C])
+  AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+#include <ppl-gmp-system-header.h>
+int main(void) { return 0; }
+]])], [ppl_cv_c_cxx_isystem=yes])
+  AC_LANG_POP([C])
+  if test x"$ppl_cv_c_cxx_isystem" = xyes
+  then
+    AC_LANG_PUSH([C++])
+    AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+#include <ppl-gmp-system-header.h>
+int main() { return 0; }
+]])], [], [ppl_cv_c_cxx_isystem=no])
+    AC_LANG_POP([C++])
+  fi
+  CPPFLAGS="$ppl_save_CPPFLAGS"
+  rm -f conftest.gmp-include/ppl-gmp-system-header.h
+  rmdir conftest.gmp-include
+])
+if test x"$ppl_cv_c_cxx_isystem" = xyes
+then
+  gmp_include_flag="-isystem "
+else
+  gmp_include_flag="-I"
+fi
+
 AC_ARG_WITH(gmp,
   AS_HELP_STRING([--with-gmp=DIR],
 		 [search for libgmp/libgmpxx in DIR/include and DIR/lib]))
@@ -37,14 +75,14 @@ AC_ARG_WITH(gmp-lib,
 
 if test -n "$with_gmp"
 then
-  gmp_include_options="-I$with_gmp/include"
+  gmp_include_options="${gmp_include_flag}$with_gmp/include"
   gmp_library_paths="$with_gmp/lib"
   gmp_library_options="-L$gmp_library_paths"
 fi
 
 if test -n "$with_gmp_include"
 then
-  gmp_include_options="-I$with_gmp_include"
+  gmp_include_options="${gmp_include_flag}$with_gmp_include"
 fi
 
 if test -n "$with_gmp_lib"
@@ -65,7 +103,7 @@ AC_ARG_WITH(gmp-build,
     AC_MSG_ERROR([cannot use --with-gmp-build and other --with-gmp* options together])
   else
     gmp_srcdir=`echo @abs_srcdir@ | $gmp_build_dir/config.status --file=-`
-    gmp_include_options="-I$gmp_build_dir -I$gmp_build_dir/tune -I$gmp_srcdir"
+    gmp_include_options="${gmp_include_flag}$gmp_build_dir ${gmp_include_flag}$gmp_build_dir/tune ${gmp_include_flag}$gmp_srcdir"
     gmp_libs="$gmp_build_dir/libgmp.la $gmp_build_dir/libgmpxx.la"
   fi)
 
