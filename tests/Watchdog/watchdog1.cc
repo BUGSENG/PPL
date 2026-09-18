@@ -39,7 +39,7 @@ test01() {
     bool ok;
     {
       Watchdog w(csecs, do_interrupt);
-      nout << ((float) csecs)/100.0 << " seconds watchdog" << endl;
+      nout << static_cast<double>(csecs)/100.0 << " seconds watchdog" << endl;
 
       nout << "starting iteration... " << std::flush;
       for (unsigned long i = 0; i < 1000000000; ++i) {
