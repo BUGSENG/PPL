@@ -70,6 +70,11 @@ public:
     typedef value_type* pointer;
     typedef Coefficient_traits::const_reference reference;
 
+    const_iterator_interface() = default;
+    const_iterator_interface(const const_iterator_interface&) = default;
+    const_iterator_interface&
+    operator=(const const_iterator_interface&) = default;
+
     //! Returns a copy of *this.
     //! This returns a pointer to dynamic-allocated memory. The caller has the
     //! duty to free the memory when it's not needed anymore.
