@@ -59,7 +59,7 @@ aux1_test01(unsigned n) {
   }
 
   if (n >= p.size()) {
-    unsigned new_size = p.size();
+    std::vector<C_Polyhedron>::size_type new_size = p.size();
     while (n >= new_size)
       new_size *= 2;
     p.resize(new_size);
@@ -289,7 +289,7 @@ aux1_test04(unsigned n) {
   }
 
   if (n >= p.size()) {
-    unsigned new_size = p.size();
+    std::vector<C_Polyhedron>::size_type new_size = p.size();
     while (n >= new_size)
       new_size *= 2;
     p.resize(new_size);
