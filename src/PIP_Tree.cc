@@ -94,6 +94,10 @@ public:
     : c(coeff) {
   }
 
+  // Row implementations may omit this callback.
+#if defined(__GNUC__)
+  __attribute__((unused))
+#endif
   void
   operator()(Coefficient& x, Coefficient_traits::const_reference y) const {
     x = y;
@@ -125,6 +129,10 @@ struct Sub_Assign_Helper1 {
 }; // struct Sub_Assign_Helper1
 
 struct Sub_Assign_Helper2 {
+  // Row implementations may omit this callback.
+#if defined(__GNUC__)
+  __attribute__((unused))
+#endif
   void
   operator()(Coefficient& x, Coefficient_traits::const_reference y) const {
     x = y;
