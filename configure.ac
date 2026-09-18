@@ -1636,6 +1636,7 @@ then
   elif test x"$CLANG" = xyes
   then
     CFLAGS="$CFLAGS -Weverything -Wno-exit-time-destructors -Wno-global-constructors -Wno-documentation -Wno-missing-noreturn -Wno-covered-switch-default -Wno-unreachable-code -Wno-c++98-compat-pedantic -Wno-switch-enum -Wno-sign-conversion -Wno-c++98-compat -Wno-padded -Wno-disabled-macro-expansion -Wno-c++11-long-long -Wno-zero-length-array -Wno-documentation-unknown-command"
+    AC_CLANG_WARNING_WORKAROUNDS([C], [CFLAGS])
   else
     CFLAGS="$CFLAGS -W -Wall -Wno-type-limits"
   fi
@@ -1648,6 +1649,7 @@ then
   elif test x"$CLANGXX" = xyes
   then
     CXXFLAGS="$CXXFLAGS -Weverything -Wno-exit-time-destructors -Wno-global-constructors -Wno-documentation -Wno-missing-noreturn -Wno-covered-switch-default -Wno-unreachable-code -Wno-c++98-compat-pedantic -Wno-switch-enum -Wno-sign-conversion -Wno-c++98-compat -Wno-padded -Wno-disabled-macro-expansion -Wno-c++11-long-long -Wno-zero-length-array -Wno-documentation-unknown-command"
+    AC_CLANG_WARNING_WORKAROUNDS([C++], [CXXFLAGS])
   else
     CXXFLAGS="$CXXFLAGS -W -Wall -Wno-type-limits"
   fi
