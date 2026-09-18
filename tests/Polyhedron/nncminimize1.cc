@@ -297,10 +297,10 @@ test05() {
   NNC_Polyhedron copy_ph1(ph1);
 
   const Constraint_System& ph1_cs = ph1.constraints();
-  const int num_constraints = std::distance(ph1_cs.begin(), ph1_cs.end());
+  const auto num_constraints = std::distance(ph1_cs.begin(), ph1_cs.end());
 
   const Constraint_System& ph1_min_cs = ph1.minimized_constraints();
-  const int num_minimized_constraints = std::distance(ph1_min_cs.begin(),
+  const auto num_minimized_constraints = std::distance(ph1_min_cs.begin(),
                                                       ph1_min_cs.end());
 
   print_constraints(ph1, "*** after ph1.minimized_constraints() ***");
