@@ -254,7 +254,6 @@ PPL::PIP_Problem::solve() const {
 
   // We should not be here!
   PPL_UNREACHABLE;
-  return UNFEASIBLE_PIP_PROBLEM;
 }
 
 PPL::PIP_Tree

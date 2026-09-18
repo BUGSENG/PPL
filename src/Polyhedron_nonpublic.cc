@@ -1189,7 +1189,6 @@ PPL::Polyhedron::strongly_minimize_constraints() const {
     case Generator::LINE:
       // Found a line with index i >= n_lines !
       PPL_UNREACHABLE;
-      break;
     }
   }
   const Bit_Row

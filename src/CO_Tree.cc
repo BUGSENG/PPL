@@ -1200,7 +1200,6 @@ PPL::CO_Tree::move_data_from(CO_Tree& tree) {
 
     default:
       PPL_UNREACHABLE;
-      break;
 #endif
     }
 

@@ -160,7 +160,6 @@ PPL::Linear_Expression::Linear_Expression(const Variable v,
     break;
   default:
     PPL_UNREACHABLE;
-    break;
   }
 }
 

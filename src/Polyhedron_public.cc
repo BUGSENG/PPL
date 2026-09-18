@@ -1502,7 +1502,6 @@ PPL::Polyhedron::add_generator(const Generator& g) {
         break;
       case Generator::CLOSURE_POINT:
         PPL_UNREACHABLE;
-        break;
       }
     }
 
@@ -2430,7 +2429,6 @@ PPL::Polyhedron::simplify_using_context_assign(const Polyhedron& y) {
           break;
         default:
           PPL_UNREACHABLE;
-          break;
         }
         Polyhedron result_ph(x.topology(), x.space_dim, UNIVERSE);
         result_ph.add_constraints(result_cs);
@@ -3187,7 +3185,6 @@ generalized_affine_image(const Variable var,
   default:
     // The EQUAL and NOT_EQUAL cases have been already dealt with.
     PPL_UNREACHABLE;
-    break;
   }
   PPL_ASSERT_HEAVY(OK());
 }
@@ -3254,7 +3251,6 @@ generalized_affine_preimage(const Variable var,
   default:
     // The EQUAL and NOT_EQUAL cases have been already dealt with.
     PPL_UNREACHABLE;
-    return;
   }
 
   // Check whether the preimage of this affine relation can be easily
@@ -3295,7 +3291,6 @@ generalized_affine_preimage(const Variable var,
   default:
     // The EQUAL and NOT_EQUAL cases have been already dealt with.
     PPL_UNREACHABLE;
-    break;
   }
   unconstrain(var);
   PPL_ASSERT_HEAVY(OK());
@@ -3363,7 +3358,6 @@ PPL::Polyhedron::generalized_affine_image(const Linear_Expression& lhs,
     case NOT_EQUAL:
       // The NOT_EQUAL case has been already dealt with.
       PPL_UNREACHABLE;
-      break;
     }
     return;
   }
@@ -3415,7 +3409,6 @@ PPL::Polyhedron::generalized_affine_image(const Linear_Expression& lhs,
       case NOT_EQUAL:
         // The NOT_EQUAL case has been already dealt with.
         PPL_UNREACHABLE;
-        break;
       }
     }
     // Remove the temporarily added dimension.
@@ -3455,7 +3448,6 @@ PPL::Polyhedron::generalized_affine_image(const Linear_Expression& lhs,
     case NOT_EQUAL:
       // The NOT_EQUAL case has been already dealt with.
       PPL_UNREACHABLE;
-      break;
     }
   }
   PPL_ASSERT_HEAVY(OK());
@@ -3554,7 +3546,6 @@ PPL::Polyhedron::generalized_affine_preimage(const Linear_Expression& lhs,
       case NOT_EQUAL:
         // The NOT_EQUAL case has been already dealt with.
         PPL_UNREACHABLE;
-        break;
       }
     }
     // Remove the temporarily added dimension.
@@ -3585,7 +3576,6 @@ PPL::Polyhedron::generalized_affine_preimage(const Linear_Expression& lhs,
     case NOT_EQUAL:
       // The NOT_EQUAL case has been already dealt with.
       PPL_UNREACHABLE;
-      break;
     }
     // Any image of an empty polyhedron is empty.
     // Note: DO check for emptiness here, as we will add lines.

@@ -397,7 +397,6 @@ column_lower(const Matrix<PIP_Tree_Node::Row>& tableau,
   }
   // This point should be unreachable.
   PPL_UNREACHABLE;
-  return false;
 }
 
 /* Find the column j in revised simplex tableau such that
@@ -2422,7 +2421,6 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
 
   // This point should be unreachable.
   PPL_UNREACHABLE;
-  return false;
 }
 
 void
@@ -3474,7 +3472,6 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
 
   // This point should be unreachable.
   PPL_UNREACHABLE;
-  return nullptr;
 }
 
 void
