@@ -30,7 +30,6 @@ public:
   Test_Congruence(Congruence cg) : Congruence(cg) {}
   Test_Congruence(Constraint c) : Congruence(c) {}
   void strong_normalize() { Congruence::strong_normalize(); }
-  void normalize() { Congruence::normalize(); }
 };
 
 // Negative inhomogeneous term.
