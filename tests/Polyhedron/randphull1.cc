@@ -131,7 +131,7 @@ random_polytope(C_Polyhedron& ph,
   for (unsigned n = num_points; n > 0; --n) {
     // Compute n-1 random angles.
     for (unsigned i = dimension-1; i-- > 0; )
-      theta[i] = 2.0*M_PI*static_cast<double>(rand())/RAND_MAX;
+      theta[i] = static_cast<float>(2.0*M_PI*static_cast<double>(rand())/RAND_MAX);
     // Compute float coordinates.
     for (unsigned i = dimension; i-- > 0; )
       coordinate[i] = radius;
