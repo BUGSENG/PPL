@@ -10315,8 +10315,11 @@ EOF
 	# Don't allow lazy linking, it breaks C++ global constructors
 	# But is supposedly fixed on 10.4 or later (yay!).
 	if test CXX = "$tagname"; then
-	  case ${MACOSX_DEPLOYMENT_TARGET-10.0} in
-	    10.[0123])
+	  case $host,${MACOSX_DEPLOYMENT_TARGET-10.0} in
+	    aarch64-*,* | arm64-*,*)
+	      # ARM macOS targets are newer than the affected 10.0-10.3 loaders.
+	    ;;
+	    *,10.[0123])
 	      func_append compile_command " $wl-bind_at_load"
 	      func_append finalize_command " $wl-bind_at_load"
 	    ;;
