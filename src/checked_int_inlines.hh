@@ -1525,7 +1525,11 @@ umod_2exp_signed_int(Type& to, const Type x, unsigned int exp,
     to = x;
   }
   else {
-    to = x & ((Type(1) << exp) - 1);
+    // Build the mask unsigned: exp may select the sign bit of Type.
+    typedef typename C_Integer<Type>::other_type UType;
+    const UType mask = static_cast<UType>((UType(1) << exp) - 1);
+    // exp is smaller than the width of Type, so the result is representable.
+    to = static_cast<Type>(static_cast<UType>(x) & mask);
   }
   return V_EQ;
 }

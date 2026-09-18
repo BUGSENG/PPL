@@ -88,6 +88,7 @@ boundedaffinepreimage1 \
 boundedbhrz03extrapolation1 \
 boundedh79extrapolation1 \
 bounds1 \
+checkedint1 \
 cnncconversion1 \
 concatenate1 \
 congruences1 \
@@ -393,6 +394,8 @@ minconstraints2_SOURCES = minconstraints2.cc
 
 mingenerators1_SOURCES = mingenerators1.cc
 mingenerators2_SOURCES = mingenerators2.cc
+
+checkedint1_SOURCES = checkedint1.cc
 
 numberinput1_SOURCES = numberinput1.cc
 
