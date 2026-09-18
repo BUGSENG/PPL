@@ -100,7 +100,7 @@ test05() {
   Variable B(1);
 
   Product prp(2);
-#if Box_Class
+#if defined(Box_Class) && Box_Class
   prp.refine_with_constraint(A >= 1);
   prp.refine_with_constraint(A <= 1);
   prp.refine_with_constraint(B >= 1);
@@ -243,7 +243,7 @@ test11() {
   Variable B(1);
 
   Product prp(2);
-#if Box_Class
+#if defined(Box_Class) && Box_Class
   prp.refine_with_constraint(A >= 2);
   prp.refine_with_constraint(A <= 2);
   prp.refine_with_constraint(B >= 1);
@@ -322,11 +322,11 @@ test13() {
 
   Product prp(2);
 
-#if NNC_Poly_Class
+#if defined(NNC_Poly_Class) && NNC_Poly_Class
   prp.refine_with_constraint(A - B > 0);
   prp.refine_with_constraint(A - B < 1);
 #else
-#if !Box_Class
+#if !defined(Box_Class) || !Box_Class
   prp.refine_with_constraint(A - B >= 0);
   prp.refine_with_constraint(A - B <= 1);
 #else
@@ -357,7 +357,7 @@ test13() {
     return false;
   }
 
-#if NNC_Poly_Class
+#if defined(NNC_Poly_Class) && NNC_Poly_Class
   bool ok = !max && !min;
 #else
   bool ok = max && min;
@@ -373,7 +373,7 @@ test13() {
   return ok;
 }
 
-#if !Box_Class
+#if !defined(Box_Class) || !Box_Class
 // Non-empty product. bounded_affine_image/3
 bool
 test14() {
@@ -677,7 +677,7 @@ BEGIN_MAIN
   DO_TEST(test11);
   DO_TEST(test12);
   DO_TEST(test13);
-#if !Box_Class
+#if !defined(Box_Class) || !Box_Class
   DO_TEST(test14);
   DO_TEST(test15);
   DO_TEST(test16);

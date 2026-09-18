@@ -23,7 +23,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 
-#if PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+#if defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS) \
+    && PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Partitions the grid \p qq according to the congruence \p c.
 /*! \relates Parma_Polyhedra_Library::Pointset_Powerset
   On exit, the intersection of \p qq and congruence \p c is stored
