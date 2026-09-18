@@ -208,7 +208,7 @@ struct option long_options[] = {
 };
 #endif
 
-  static const char* usage_string
+  static const char usage_string[]
   = "Usage: %s [OPTION]...\n"
 "Displays information, in various formats, about an installation\n"
 "of the Parma Polyhedra Library.\n\n"
