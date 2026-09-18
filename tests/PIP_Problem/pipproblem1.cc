@@ -62,14 +62,16 @@ test02() {
   Variable m(3);
   Variables_Set params(n, m);
 
-  Constraint_System cs;
-  cs.insert(3*j >= -2*i+8);
-  cs.insert(j <= 4*i - 4);
-  cs.insert(j <= m);
-  //cs.insert(j >= 0);
-  cs.insert(i <= n);
+  Constraint_System problem_constraints;
+  problem_constraints.insert(3*j >= -2*i+8);
+  problem_constraints.insert(j <= 4*i - 4);
+  problem_constraints.insert(j <= m);
+  //problem_constraints.insert(j >= 0);
+  problem_constraints.insert(i <= n);
 
-  PIP_Problem pip(cs.space_dimension(), cs.begin(), cs.end(), params);
+  PIP_Problem pip(problem_constraints.space_dimension(),
+                  problem_constraints.begin(), problem_constraints.end(),
+                  params);
 
   bool ok = (pip.solve() == OPTIMIZED_PIP_PROBLEM);
   if (ok) {

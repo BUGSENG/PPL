@@ -49,12 +49,12 @@ test01() {
       gr = Grid(dim, EMPTY);
       print_generators(gr, "*** gr ***");
 
-      Grid gr_copy(0);
-      gr_copy = gr;
+      Grid empty_copy(0);
+      empty_copy = gr;
 
-      Grid known_gr(dim, EMPTY);
-      ok &= (gr_copy == known_gr);
-      print_generators(gr_copy, "*** gr_copy ***");
+      Grid known_empty(dim, EMPTY);
+      ok &= (empty_copy == known_empty);
+      print_generators(empty_copy, "*** empty_copy ***");
     }
   }
 
@@ -83,11 +83,11 @@ test02() {
       gr = Grid(dim, EMPTY);
       print_generators(gr, "*** gr ***");
 
-      Grid gr_copy(gr);
+      Grid empty_copy(gr);
 
-      Grid known_gr(dim, EMPTY);
-      ok &= (gr_copy == known_gr);
-      print_generators(gr_copy, "*** gr_copy ***");
+      Grid known_empty(dim, EMPTY);
+      ok &= (empty_copy == known_empty);
+      print_generators(empty_copy, "*** empty_copy ***");
     }
   }
 
