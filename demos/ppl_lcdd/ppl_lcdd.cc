@@ -444,7 +444,6 @@ process_options(const int argc, char* const argv[]) {
     case 'h':
       usage(argv[0]);
       exit(0);
-      break;
 
 #ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
 
@@ -493,7 +492,6 @@ process_options(const int argc, char* const argv[]) {
     case 'V':
       fprintf(stdout, "%s\n", PPL_VERSION);
       exit(0);
-      break;
 
 #if !MULTI_THREADED
     case 'c':

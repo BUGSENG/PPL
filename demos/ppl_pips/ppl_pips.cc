@@ -676,7 +676,6 @@ process_options(const int argc, char* const argv[]) {
     case 'h':
       fprintf(stdout, usage_string, argv[0]);
       exit(0);
-      break;
 
     case 'R':
       {
@@ -726,7 +725,6 @@ process_options(const int argc, char* const argv[]) {
     case 'V':
       fprintf(stdout, "%s\n", PPL_VERSION);
       exit(0);
-      break;
 
     case 'c':
       check_file_name = optarg;

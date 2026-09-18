@@ -271,7 +271,6 @@ struct option long_options[] = {
     case 'h':
       fprintf(stdout, usage_string, argv[0]);
       exit(0);
-      break;
 
       // --format
     case 'F':
