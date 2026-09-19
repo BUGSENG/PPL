@@ -490,6 +490,9 @@ Interval<To_Boundary, To_Info>
         return I_EMPTY;
       }
       if (eq(LOWER, lower(), info(), LOWER, f_lower(x), f_info(x))) {
+        if (is_singleton()) {
+          return assign(EMPTY);
+        }
         remove_inf();
       }
       if (eq(UPPER, upper(), info(), UPPER, f_upper(x), f_info(x))) {

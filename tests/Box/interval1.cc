@@ -275,6 +275,34 @@ test08() {
   return ok && both_empty.OK() && both_empty.is_empty();
 }
 
+struct Closed_Rational_Interval_Info_Policy : Rational_Interval_Info_Policy {
+  const_bool_nodef(store_open, false);
+};
+
+typedef Interval_Info_Bitset<unsigned int,
+                           Closed_Rational_Interval_Info_Policy>
+Closed_Rational_Interval_Info;
+typedef Interval<mpq_class, Closed_Rational_Interval_Info>
+Closed_Rational_Interval;
+
+template <typename I>
+bool
+test09() {
+  const I one(mpq_class(1));
+  I same(one);
+  same.refine_existential(NOT_EQUAL, one);
+  nout << "{1} != {1}: " << same << endl;
+  bool ok = same.OK() && same.is_empty();
+
+  I scalar(one);
+  scalar.refine_existential(NOT_EQUAL, mpq_class(1));
+  ok = ok && scalar.OK() && scalar.is_empty();
+
+  I alias(one);
+  alias.refine_existential(NOT_EQUAL, alias);
+  return ok && alias.OK() && alias.is_empty();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -306,5 +334,7 @@ BEGIN_MAIN
   DO_TEST(test06);
   DO_TEST(test07);
   DO_TEST(test08);
+  DO_TEST(test09<Rational_Interval>);
+  DO_TEST(test09<Closed_Rational_Interval>);
 
 END_MAIN
