@@ -1143,6 +1143,35 @@ set_mpq_t_from_double(mpq_t q, double d) {
 #endif
 }
 
+#ifndef NDEBUG
+static void
+check_solution(ppl_const_Constraint_System_t constraints,
+               ppl_const_Generator_t solution, ppl_dimension_type dimension) {
+  ppl_Polyhedron_t singleton;
+  ppl_Constraint_System_const_iterator_t i, end;
+  ppl_const_Constraint_t constraint;
+  int relation;
+
+  /* Check each constraint against the single solution point: constructing
+     the whole feasible polyhedron can require exponentially many generators. */
+  ppl_new_C_Polyhedron_from_space_dimension(&singleton, dimension, 1);
+  ppl_Polyhedron_add_generator(singleton, solution);
+  ppl_new_Constraint_System_const_iterator(&i);
+  ppl_new_Constraint_System_const_iterator(&end);
+  ppl_Constraint_System_begin(constraints, i);
+  ppl_Constraint_System_end(constraints, end);
+  while (!ppl_Constraint_System_const_iterator_equal_test(i, end)) {
+    ppl_Constraint_System_const_iterator_dereference(i, &constraint);
+    relation = ppl_Polyhedron_relation_with_Constraint(singleton, constraint);
+    assert(relation >= 0 && (relation & PPL_POLY_CON_RELATION_IS_INCLUDED) != 0);
+    ppl_Constraint_System_const_iterator_increment(i);
+  }
+  ppl_delete_Constraint_System_const_iterator(i);
+  ppl_delete_Constraint_System_const_iterator(end);
+  ppl_delete_Polyhedron(singleton);
+}
+#endif /* !defined(NDEBUG) */
+
 static void
 process_args(void* vp) {
   args_t* args;
@@ -1209,15 +1238,7 @@ process_args(void* vp) {
       }
     }
 #ifndef NDEBUG
-    {
-      ppl_Polyhedron_t ph;
-      unsigned int relation;
-      ppl_new_C_Polyhedron_recycle_Constraint_System(&ph, ppl_cs_copy);
-      ppl_delete_Constraint_System(ppl_cs_copy);
-      relation = ppl_Polyhedron_relation_with_Generator(ph, optimum_location);
-      ppl_delete_Polyhedron(ph);
-      assert(relation == PPL_POLY_GEN_RELATION_SUBSUMES);
-    }
+    check_solution(ppl_cs_copy, optimum_location, args->dimension);
 #endif
     maybe_check_results(args, PPL_MIP_PROBLEM_STATUS_OPTIMIZED,
                         mpq_get_d(optimum));
@@ -1232,6 +1253,9 @@ process_args(void* vp) {
   ppl_delete_Coefficient(optimum_d);
   ppl_delete_Coefficient(optimum_n);
   ppl_delete_Generator(optimum_location);
+#ifndef NDEBUG
+  ppl_delete_Constraint_System(ppl_cs_copy);
+#endif /* !defined(NDEBUG) */
 
   /* Release args_t resources. */
   ppl_delete_Constraint_System(args->ppl_cs);
