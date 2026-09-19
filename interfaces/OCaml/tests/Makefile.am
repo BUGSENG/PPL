@@ -32,8 +32,9 @@ CHECKER =
 
 endif !VALGRIND_TESTS_ENABLED
 
-TESTS_ENVIRONMENT = \
-	$(LIBTOOL) --mode=execute $(PPL_DLOPEN) $(CHECKER)
+TESTS_ENVIRONMENT = $(CHECKER)
+
+LOG_COMPILER = $(LIBTOOL) --mode=execute $(PPL_DLOPEN)
 
 interface_generator_files = \
 ppl_interface_generator_ocaml_test_ml.m4 \
