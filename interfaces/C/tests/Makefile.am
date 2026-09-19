@@ -89,6 +89,7 @@ TESTS = \
 formatted_output \
 polyhedra \
 domains \
+powersets \
 pip_test \
 watchdog1 \
 weightwatch1
@@ -113,6 +114,9 @@ nodist_EXTRA_polyhedra_SOURCES = dummy.cc
 
 domains_SOURCES = domains.c
 nodist_EXTRA_domains_SOURCES = dummy.cc
+
+powersets_SOURCES = powersets.c
+nodist_EXTRA_powersets_SOURCES = dummy.cc
 
 pip_test_SOURCES = \
 pip_test.c
