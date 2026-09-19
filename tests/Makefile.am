@@ -50,6 +50,7 @@ libppl_tests.a \
 
 noinst_HEADERS = \
 ppl_test.hh \
+throw_on_allocation.hh \
 Random_Number_Generator_defs.hh \
 Random_Number_Generator_inlines.hh \
 Random_Number_Generator_types.hh

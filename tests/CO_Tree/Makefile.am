@@ -50,7 +50,8 @@ $(top_builddir)/src/libppl.la \
 @extra_libraries@
 
 TESTS = \
-cotree1
+cotree1 \
+memory1
 
 XFAIL_TESTS =
 
@@ -61,6 +62,7 @@ BUGS =
 #
 
 cotree1_SOURCES = cotree1.cc
+memory1_SOURCES = memory1.cc
 
 check_PROGRAMS = \
 $(TESTS) \

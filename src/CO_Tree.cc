@@ -616,13 +616,14 @@ PPL::CO_Tree::init(const dimension_type n) {
     const dimension_type new_reserved_size
       = (static_cast<dimension_type>(1) << new_max_depth) - 1;
     // If this throws, *this will be the empty tree.
-    indexes = new dimension_type[new_reserved_size + 2];
     try {
+      indexes = new dimension_type[new_reserved_size + 2];
       data = data_allocator.allocate(new_reserved_size + 1);
     }
     catch (...) {
       delete[] indexes;
       indexes = nullptr;
+      refresh_cached_iterators();
       PPL_ASSERT(OK());
       throw;
     }
