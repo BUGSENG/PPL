@@ -44,6 +44,7 @@ ac_cxx_limit_memory.m4 \
 ac_cxx_long_double_binary_format.m4 \
 ac_cxx_plain_char_is_signed.m4 \
 ac_cxx_proper_long_double.m4 \
+ac_mcdc_coverage.m4 \
 ac_prog_jar.m4 \
 ac_prog_java.m4 \
 ac_prog_javac.m4 \

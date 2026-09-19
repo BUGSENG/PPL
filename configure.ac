@@ -341,6 +341,32 @@ no)
   ;;
 esac
 
+AC_ARG_ENABLE(mcdc-coverage,
+  AS_HELP_STRING([--enable-mcdc-coverage],
+                 [compile for LLVM branch and MC/DC test coverage]),
+  [], [enable_mcdc_coverage=no])
+case "$enable_mcdc_coverage" in
+yes)
+  if test x"$enable_coverage" = xyes \
+      || test x"$enable_profiling" = xyes \
+      || test x"$enable_valgrind_tests" = xyes
+  then
+    AC_MSG_ERROR([--enable-mcdc-coverage cannot be combined with --enable-coverage, --enable-profiling, or --enable-valgrind-tests])
+  fi
+  if test x"$cross_compiling" != xno
+  then
+    AC_MSG_ERROR([--enable-mcdc-coverage requires a native build to verify profile generation and reporting])
+  fi
+  ;;
+no)
+  ;;
+*)
+  AC_MSG_ERROR([bad value $enable_mcdc_coverage for --enable-mcdc-coverage, needs yes or no])
+  ;;
+esac
+AM_CONDITIONAL(MCDC_COVERAGE_ENABLED,
+               test x"$enable_mcdc_coverage" = xyes)
+
 enableval=no
 AC_MSG_CHECKING([whether to enable checking of run-time assertions])
 AC_ARG_ENABLE(assertions,
@@ -1655,6 +1681,10 @@ fi
 
 # Check if the C++ compiler supports C++11 features.
 AC_CHECK_CXX11
+
+# Instrument only after the other compiler checks, so their executions do
+# not leave coverage profiles behind.  Check the final effective flags.
+PPL_CHECK_MCDC_COVERAGE
 
 AC_SUBST(LIBEXT, [$libext])
 AC_SUBST(SHREXT, [$shrext_cmds])
