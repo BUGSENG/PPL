@@ -209,21 +209,88 @@ PPL_PROTO((ppl_const_@CLASS@_t ph, ppl_dimension_type* m));
 
 ')
 
-m4_define(`ppl_@CLASS@_get_@CLASS_REPRESENT@s_code',
-`/*! \relates ppl_@CLASS@_tag */
+m4_define(`ppl_@CLASS@_get_@CLASS_REPRESENT@s_code', `')
+m4_define(`ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s_code', `')
+
+m4_define(`ppl_@CLASS@_get_@BORROWED_REPRESENT@s_code',
+`/*! \relates ppl_@CLASS@_tag \brief
+  Writes at \p pcs a borrowed read-only handle to the @BORROWED_REPRESENT@ system
+  stored in \p ph. No system is copied by this accessor.
+
+  The caller must not modify or delete the returned system. Keep \p ph
+  and its owners alive; another operation on \p ph (including a const
+  query) may invalidate the system or its iterators and elements.
+  Reading and traversing the returned system is permitted. To retain it
+  across operations on \p ph first use
+  ppl_new_@!BORROWED_REPRESENT@_System_from_@!BORROWED_REPRESENT@_System.
+  On failure \p *pcs is unchanged.
+  See \ref C_Borrowed_Domain_Systems for the complete lifetime contract.
+*/
 int
-ppl_@CLASS@_get_@CLASS_REPRESENT@s
+ppl_@CLASS@_get_@BORROWED_REPRESENT@s
 PPL_PROTO((ppl_const_@CLASS@_t ph,
-           ppl_const_@!CLASS_REPRESENT@_System_t* pcs));
+           ppl_const_@!BORROWED_REPRESENT@_System_t* pcs));
 
 ')
 
-m4_define(`ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s_code',
-`/*! \relates ppl_@CLASS@_tag */
+m4_define(`ppl_@CLASS@_get_minimized_@BORROWED_REPRESENT@s_code',
+`/*! \relates ppl_@CLASS@_tag \brief
+  Writes at \p pcs a borrowed read-only handle to the minimized @BORROWED_REPRESENT@ system
+  stored in \p ph. No system is copied by this accessor.
+
+  The caller must not modify or delete the returned system. Keep \p ph
+  and its owners alive; another operation on \p ph (including a const
+  query) may invalidate the system or its iterators and elements.
+  Reading and traversing the returned system is permitted. To retain it
+  across operations on \p ph first use
+  ppl_new_@!BORROWED_REPRESENT@_System_from_@!BORROWED_REPRESENT@_System.
+  On failure \p *pcs is unchanged.
+  See \ref C_Borrowed_Domain_Systems for the complete lifetime contract.
+*/
 int
-ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s
+ppl_@CLASS@_get_minimized_@BORROWED_REPRESENT@s
 PPL_PROTO((ppl_const_@CLASS@_t ph,
-           ppl_const_@!CLASS_REPRESENT@_System_t* pcs));
+           ppl_const_@!BORROWED_REPRESENT@_System_t* pcs));
+
+')
+
+m4_define(`ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@_code',
+`/*! \relates ppl_@CLASS@_tag \brief
+  Constructs the @OWNED_REPRESENT@ system computed from \p ph and writes
+  its caller-owned handle at \p pcs.
+
+  The new system is independent of \p ph and remains valid after \p ph
+  is changed or deleted. The caller must release it with
+  ppl_delete_@!OWNED_REPRESENT@_System. Construction transfers the computed
+  storage without an additional deep copy in the C wrapper.
+  On failure \p *pcs is unchanged and no ownership is transferred.
+  See \ref C_Computed_Domain_Systems for the mathematical meaning (which
+  may be an approximation) and \ref C_Handle_Ownership for lifetime rules.
+*/
+int
+ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@
+PPL_PROTO((ppl_@!OWNED_REPRESENT@_System_t* pcs,
+           ppl_const_@CLASS@_t ph));
+
+')
+
+m4_define(`ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@_minimized_code',
+`/*! \relates ppl_@CLASS@_tag \brief
+  Constructs the minimized @OWNED_REPRESENT@ system computed from \p ph and writes
+  its caller-owned handle at \p pcs.
+
+  The new system is independent of \p ph and remains valid after \p ph
+  is changed or deleted. The caller must release it with
+  ppl_delete_@!OWNED_REPRESENT@_System. Construction transfers the computed
+  storage without an additional deep copy in the C wrapper.
+  On failure \p *pcs is unchanged and no ownership is transferred.
+  See \ref C_Computed_Domain_Systems for the mathematical meaning (which
+  may be an approximation) and \ref C_Handle_Ownership for lifetime rules.
+*/
+int
+ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@_minimized
+PPL_PROTO((ppl_@!OWNED_REPRESENT@_System_t* pcs,
+           ppl_const_@CLASS@_t ph));
 
 ')
 
@@ -742,12 +809,16 @@ m4_define(`ppl_new_@CLASS@_iterator_code',
 PPL_TYPE_DECLARATION(@CLASS@_iterator)
 PPL_TYPE_DECLARATION(@CLASS@_const_iterator)
 
-/*! \relates ppl_@CLASS@_iterator_tag */
+/*! \relates ppl_@CLASS@_iterator_tag
+  See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+*/
 int
 ppl_new_@CLASS@_iterator
 PPL_PROTO((ppl_@CLASS@_iterator_t* pit));
 
-/*! \relates ppl_@CLASS@_const_iterator_tag */
+/*! \relates ppl_@CLASS@_const_iterator_tag
+  See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+*/
 int
 ppl_new_@CLASS@_const_iterator
 PPL_PROTO((ppl_@CLASS@_const_iterator_t* pit));
@@ -755,13 +826,17 @@ PPL_PROTO((ppl_@CLASS@_const_iterator_t* pit));
 ')
 
 m4_define(`ppl_new_@CLASS@_iterator_from_iterator_code',
-`/*! \relates ppl_@CLASS@_iterator_tag */
+`/*! \relates ppl_@CLASS@_iterator_tag
+  See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+*/
 int
 ppl_new_@CLASS@_iterator_from_iterator
 PPL_PROTO((ppl_@CLASS@_iterator_t* px,
            ppl_const_@CLASS@_iterator_t y));
 
-/*! \relates ppl_@CLASS@_const_iterator_tag */
+/*! \relates ppl_@CLASS@_const_iterator_tag
+  See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+*/
 int
 ppl_new_@CLASS@_const_iterator_from_const_iterator
 PPL_PROTO((ppl_@CLASS@_const_iterator_t* px,
@@ -770,13 +845,17 @@ PPL_PROTO((ppl_@CLASS@_const_iterator_t* px,
 ')
 
 m4_define(`ppl_@CLASS@_iterator_equals_iterator_code',
-`/*! \relates ppl_@CLASS@_iterator_tag */
+`/*! \relates ppl_@CLASS@_iterator_tag
+  See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+*/
 int
 ppl_@CLASS@_iterator_equal_test
 PPL_PROTO((ppl_const_@CLASS@_iterator_t x,
            ppl_const_@CLASS@_iterator_t y));
 
-/*! \relates ppl_@CLASS@_const_iterator_tag */
+/*! \relates ppl_@CLASS@_const_iterator_tag
+  See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+*/
 int
 ppl_@CLASS@_const_iterator_equal_test
 PPL_PROTO((ppl_const_@CLASS@_const_iterator_t x,
@@ -785,13 +864,17 @@ PPL_PROTO((ppl_const_@CLASS@_const_iterator_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@BEGINEND@_iterator_code',
-`/*! \relates ppl_@CLASS@_iterator_tag */
+`/*! \relates ppl_@CLASS@_iterator_tag
+  See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+*/
 int
 ppl_@CLASS@_iterator_@BEGINEND@
 PPL_PROTO((ppl_@CLASS@_t ps,
            ppl_@CLASS@_iterator_t psit));
 
-/*! \relates ppl_@CLASS@_const_iterator_tag */
+/*! \relates ppl_@CLASS@_const_iterator_tag
+  See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+*/
 int
 ppl_@CLASS@_const_iterator_@BEGINEND@
 PPL_PROTO((ppl_const_@CLASS@_t ps,
@@ -800,12 +883,16 @@ PPL_PROTO((ppl_const_@CLASS@_t ps,
 ')
 
 m4_define(`ppl_delete_@CLASS@_iterator_code',
-`/*! \relates ppl_@CLASS@_iterator_tag */
+`/*! \relates ppl_@CLASS@_iterator_tag
+  See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+*/
 int
 ppl_delete_@CLASS@_iterator
 PPL_PROTO((ppl_const_@CLASS@_iterator_t psit));
 
-/*! \relates ppl_@CLASS@_const_iterator_tag */
+/*! \relates ppl_@CLASS@_const_iterator_tag
+  See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+*/
 int
 ppl_delete_@CLASS@_const_iterator
 PPL_PROTO((ppl_const_@CLASS@_const_iterator_t psit));
@@ -813,12 +900,16 @@ PPL_PROTO((ppl_const_@CLASS@_const_iterator_t psit));
 ')
 
 m4_define(`ppl_@CLASS@_@INCDEC@_iterator_code',
-`/*! \relates ppl_@CLASS@_iterator_tag */
+`/*! \relates ppl_@CLASS@_iterator_tag
+  See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+*/
 int
 ppl_@CLASS@_iterator_@INCDEC@
 PPL_PROTO((ppl_@CLASS@_iterator_t psit));
 
-/*! \relates ppl_@CLASS@_const_iterator_tag */
+/*! \relates ppl_@CLASS@_const_iterator_tag
+  See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+*/
 int
 ppl_@CLASS@_const_iterator_@INCDEC@
 PPL_PROTO((ppl_@CLASS@_const_iterator_t psit));
@@ -855,13 +946,25 @@ PPL_PROTO((ppl_@CLASS@_t ps,
 ')
 
 m4_define(`ppl_@CLASS@_get_disjunct_code',
-`/*! \relates ppl_@CLASS@_iterator_tag */
+`/*! \relates ppl_@CLASS@_iterator_tag \brief
+  Writes at \p d a borrowed read-only handle to the disjunct at \p ps.
+  The iterator must be valid and dereferenceable. The result belongs to
+  the powerset and must not be modified or deleted. On failure \p *d is
+  unchanged. See \ref C_Powerset_Iterators for permitted traversal and
+  owner-dependent invalidation rules.
+*/
 int
 ppl_@CLASS@_iterator_dereference
 PPL_PROTO((ppl_const_@CLASS@_iterator_t ps,
            ppl_const_@DISJUNCT@_t* d));
 
-/*! \relates ppl_@CLASS@_const_iterator_tag */
+/*! \relates ppl_@CLASS@_const_iterator_tag \brief
+  Writes at \p d a borrowed read-only handle to the disjunct at \p ps.
+  The iterator must be valid and dereferenceable. The result belongs to
+  the powerset and must not be modified or deleted. On failure \p *d is
+  unchanged. See \ref C_Powerset_Iterators for permitted traversal and
+  owner-dependent invalidation rules.
+*/
 int
 ppl_@CLASS@_const_iterator_dereference
 PPL_PROTO((ppl_const_@CLASS@_const_iterator_t ps,

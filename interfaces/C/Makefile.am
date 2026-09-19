@@ -75,9 +75,10 @@ C_interface.dox
 #	    1.0			    4:0:0 (was not updated by mistake)
 #	    1.1			    4:0:0 (was not updated by mistake)
 #	    1.2			    4:0:0 (was not updated by mistake)
-#	    1.3			    5:0:0
+#	    1.3pre1 (before the system ownership correction)  5:0:0
+#	    1.3			    6:0:0
 
-LIBPPL_C_LT_CURRENT =  5
+LIBPPL_C_LT_CURRENT =  6
 LIBPPL_C_LT_REVISION = 0
 LIBPPL_C_LT_AGE =      0
 

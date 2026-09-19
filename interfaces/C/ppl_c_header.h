@@ -70,7 +70,9 @@ For instance, a function with an argument having type
 <code>ppl_MIP_Problem_t</code> will expect a valid MIP_Problem object,
 previously initialized by calling, e.g., <code>ppl_new_MIP_Problem</code>.
 If that is not the case (e.g., if a null pointer is passed in),
-the behavior is undefined.
+the behavior is undefined.  Returned handles can be owned or borrowed;
+constness alone does not specify ownership.  See \ref C_Handle_Ownership
+for ownership, lifetime and iterator requirements.
 
 The PPL's C interface is initialized by means of the
 <CODE>ppl_initialize</CODE> function.  This function must
@@ -135,6 +137,207 @@ you will need to install
 <A HREF="http://www.gnu.org/software/glpk/">GLPK</A> (the GNU Linear
 Programming Kit): this is used to read linear programs in MPS format.
 */ /* \mainpage */
+
+
+/*! \page C_Handle_Ownership Handle Ownership and Lifetimes
+
+\section C_Owned_And_Borrowed_Handles Owned and Borrowed Handles
+
+A handle returned by a <CODE>ppl_new_*</CODE> function denotes a new object
+owned by the caller.  The caller must eventually release it exactly once
+using the matching <CODE>ppl_delete_*</CODE> function.  Copying a handle
+value does not copy its object or create another ownership obligation.
+Deleting an object invalidates all handles, iterators and references to
+that object and its parts.  Only caller-owned objects may be deleted;
+this restriction also applies to deletion functions accepting const handles.
+
+A borrowed handle denotes part of another object, its owner.  The caller
+must not delete or modify the borrowed object, including by casting away
+constness or passing it to an assignment, recycling or ASCII-load function.
+The owner, and every owner above it, must remain alive and valid throughout
+use of the handle.  The individual accessor specifies which operations
+invalidate the borrow.  No reference counting or lifetime tracking is
+performed.  A const handle can also refer to an independently owned object:
+constness describes permitted access, not ownership.
+
+Output addresses must be non-null and writable.  Unless explicitly stated
+otherwise, a handle output parameter receives a handle value; it does not
+receive an assignment to, or delete, any object previously referenced by
+that value.  Keep another handle to any previously owned object or delete
+it first.  Check the return status before using an output.  An accessor
+returning a null handle documents when this occurs; a null handle must
+never be passed as an object to another PPL function.
+
+When a function promises to leave an output unchanged on failure, that
+promise concerns the output handle value.  It does not extend the lifetime
+of an earlier borrowed result across an operation that may invalidate it.
+
+\section C_Borrowed_Domain_Systems Borrowed Domain Systems
+
+Polyhedron constraint and generator getters, and Grid congruence and grid
+generator getters, return borrowed systems without copying them.  This
+applies to both ordinary and minimized getters.  The domain object owns
+the system and must remain alive.  Treat any subsequent operation taking
+the domain object as an argument as invalidating the system handle and
+its iterators and elements, even when the argument is const: lazy
+computation can reorganize the representation.  An enclosing owner, such
+as a powerset containing the domain object, must also remain valid.
+
+This rule does not prohibit reading the borrowed system or its elements.
+System inspection, creating begin/end iterators, comparing and advancing
+those iterators, and reading the elements do not invalidate the borrow.
+Complete those operations before calling another operation on the domain
+or its enclosing owner.  For example, this fragment requires no system
+copy.  It assumes a valid polyhedron handle <CODE>ph</CODE> and aborts on
+error; <CODE>abort</CODE> is declared in <CODE>&lt;stdlib.h&gt;</CODE>.
+\code
+#define CHECK(call) do { if ((call) < 0) abort(); } while (0)
+ppl_const_Constraint_System_t cs;
+ppl_Constraint_System_const_iterator_t i, end;
+ppl_const_Constraint_t c;
+CHECK(ppl_Polyhedron_get_constraints(ph, &cs));
+CHECK(ppl_new_Constraint_System_const_iterator(&i));
+CHECK(ppl_new_Constraint_System_const_iterator(&end));
+CHECK(ppl_Constraint_System_begin(cs, i));
+CHECK(ppl_Constraint_System_end(cs, end));
+for (;;) {
+  int equal = ppl_Constraint_System_const_iterator_equal_test(i, end);
+  CHECK(equal);
+  if (equal)
+    break;
+  CHECK(ppl_Constraint_System_const_iterator_dereference(i, &c));
+  // Read c here, without operating on ph.
+  CHECK(ppl_Constraint_System_const_iterator_increment(i));
+}
+CHECK(ppl_delete_Constraint_System_const_iterator(end));
+CHECK(ppl_delete_Constraint_System_const_iterator(i));
+// Do not delete cs or c: they are borrowed from ph.
+#undef CHECK
+\endcode
+
+If the system must survive another operation on its owner, make an
+independent copy while the borrow is still valid, for example with
+<CODE>ppl_new_Constraint_System_from_Constraint_System</CODE>.
+The caller then owns that copy.  A copy is optional when the borrowed
+lifetime is sufficient.
+
+Domains that compute a system by value instead provide constructors such
+as <CODE>ppl_new_Constraint_System_from_Rational_Box</CODE>.  Their output
+is caller-owned and independent of the source, including after source
+modification or deletion.  These constructors leave the output handle
+unchanged on failure.  They do not return borrowed handles.
+
+\section C_Computed_Domain_Systems Computed Domain Systems
+
+The constructor name specifies the resulting system and the source domain;
+the suffix <CODE>_minimized</CODE> requests its minimized representation.
+The mathematical meaning is the same as that of the corresponding C++
+accessor:
+- Constraint systems constructed from boxes, BD shapes and octagonal
+  shapes define the source set.
+- Constraint systems constructed from a Grid contain equalities satisfied
+  by the grid and have its affine dimension.  They need not define the
+  grid exactly: proper congruences cannot be expressed by these equalities.
+- Congruence systems constructed from polyhedra, boxes, BD shapes and
+  octagonal shapes contain equalities satisfied by the source.  They are
+  an overapproximation in general, since inequalities are not retained.
+
+The change in ownership does not change these mathematical operations.
+An independently owned result is not necessarily an exact representation
+of its source in a different abstract domain.
+
+\section C_System_Iterators System Iterators and Elements
+
+System iterator objects are owned by the caller, but their positions and
+the elements obtained by dereferencing them borrow from the system.
+Creating or copying an iterator does not copy or extend the lifetime of
+the system.  A newly constructed default iterator must be assigned a valid
+position, for example by a system's begin/end functions, before comparison,
+increment or dereference.  Compare only iterators into the same system;
+never increment or dereference the past-the-end iterator.
+
+Destroying, assigning to or modifying a system invalidates its iterators
+and borrowed element handles.  If the system itself is borrowed, its
+owner's invalidation rules also apply.  Read-only system and element
+inspection and ordinary iterator traversal do not invalidate them.
+Incrementing, assigning to or deleting an iterator does not destroy the
+element to which it previously referred.  An iterator whose position is
+invalid may still be deleted or assigned a new valid position; it must
+not be compared, advanced or dereferenced while invalid.
+
+\section C_Powerset_Iterators Powerset Iterators and Disjuncts
+
+Powerset iterators are caller-owned objects whose positions borrow from
+the powerset.  Initialize them with begin/end or by copying a valid
+iterator.  Compare only positions in the same powerset.  Never dereference
+or increment end, or decrement begin; decrementing end requires a nonempty
+powerset.  Iterators do not extend the powerset's lifetime.
+
+Dereferencing either kind of iterator returns a read-only disjunct owned
+by the powerset.  Do not modify or delete that disjunct.  Keep the powerset
+and its enclosing owners alive and valid.  Apart from obtaining begin/end
+positions and ordinary iterator traversal, any operation on the powerset
+or an enclosing owner may invalidate its iterator positions and borrowed
+disjuncts, including const operations.  A modifier that returns an iterator
+specifies its new valid position.  Invalid iterator objects may still be
+deleted or assigned a new valid position.
+
+Inspecting a disjunct is permitted.  Its own borrowed systems obey
+\ref C_Borrowed_Domain_Systems, so finish inspecting such a system before
+another operation on the disjunct.  For an independent domain object,
+use the corresponding domain copy constructor while the disjunct is valid.
+Copying, advancing or deleting an iterator does not delete its disjunct.
+
+\section C_MIP_Borrowed_Handles Borrowed MIP Problem Data
+
+The constraint and objective-function accessors borrow from the MIP
+problem.  Their results are non-null on success, must not be modified
+or deleted, and remain valid while the problem is alive and unmodified.
+Read-only inspection of the problem, and solving it, do not invalidate
+these input-data views.  Assignment, clearing, ASCII loading and other
+modifications to the problem may invalidate them.
+
+Feasible-point and optimizing-point accessors borrow the problem's cached
+point.  Besides problem modification or deletion, operations that compute
+a solution may invalidate that view: is_satisfiable, solve, feasible_point,
+optimizing_point and optimal_value.  Read the point, or copy it with
+<CODE>ppl_new_Generator_from_Generator</CODE>, before the next such call.
+Ordinary point inspection and objective-function evaluation on the point
+are permitted.  A successful point accessor produces a non-null handle;
+an unavailable point is reported as an error, leaving the output unchanged.
+
+\section C_PIP_Borrowed_Handles Borrowed PIP Problem Data and Solution Trees
+
+A constraint obtained from a PIP problem is borrowed from that problem.
+It is non-null on success and remains valid while the problem is alive
+and unmodified.  Read-only inspection and solving do not invalidate these
+input constraints; modifications such as adding constraints, assignment,
+clearing and ASCII loading may invalidate them.
+
+Solution roots, child nodes, node constraints, parametric expressions and
+artificial parameters are borrowed parts of the originating PIP problem's
+solution tree.  None may be modified or deleted by the caller.  All depend
+on the continued validity of the problem and its solution tree.  Treat
+problem modification or deletion, and subsequent solution-computing calls
+(is_satisfiable, solve, solution or optimizing_solution), as invalidating
+the tree and all handles and iterator positions derived from it.
+
+Read-only tree traversal does not invalidate these handles: node type
+queries and conversions, child access, constraint inspection, artificial
+parameter iteration and parametric-value access may be freely combined.
+In particular, querying another variable's parametric value does not
+invalidate previously returned expressions.  Read-only problem metadata
+queries such as space_dimension and number_of_constraints are also safe.
+Independent copies of constraint systems and linear expressions may be
+made using their existing copy constructors while the borrow is valid.
+Artificial-parameter iterators follow the same position and lifetime rules
+as \ref C_System_Iterators, with the node's sequence as their container.
+
+The solution accessors return a null root when no solution exists.  A
+node type conversion returns null when the node is not of the requested
+type; child access returns null for an absent branch.  These are successful
+results, not error return codes.  Test the returned handle before using it.
+*/
 
 /*
   For some reason, GMP up to and including version 4.1.3 requires
@@ -1320,6 +1523,10 @@ PPL_PROTO((ppl_const_Constraint_System_t cs));
 /*! \relates ppl_Constraint_System_tag \brief
   Assigns to \p cit a const iterator "pointing" to the beginning of
   the constraint system \p cs.
+
+  The iterator object must already have been constructed.  This function
+  borrows from the system without extending its lifetime and does not
+  invalidate other iterators; see \ref C_System_Iterators.
 */
 int
 ppl_Constraint_System_begin
@@ -1329,6 +1536,10 @@ PPL_PROTO((ppl_const_Constraint_System_t cs,
 /*! \relates ppl_Constraint_System_tag \brief
   Assigns to \p cit a const iterator "pointing" past the end of the
   constraint system \p cs.
+
+  The iterator object must already have been constructed.  This function
+  borrows from the system without extending its lifetime and does not
+  invalidate other iterators; see \ref C_System_Iterators.
 */
 int
 ppl_Constraint_System_end
@@ -1412,6 +1623,12 @@ PPL_PROTO((ppl_const_Constraint_System_const_iterator_t cit));
 /*! \relates ppl_Constraint_System_const_iterator_tag \brief
   Dereference \p cit writing a const handle to the resulting
   constraint at address \p pc.
+
+  The iterator must refer to an element, not the end of the system.
+  The result is borrowed from the system, is non-null on success and must
+  not be modified or deleted.  Its lifetime follows the system and its
+  owners, not the iterator object; see \ref C_System_Iterators.
+  On failure, the output handle is unchanged.
 */
 int
 ppl_Constraint_System_const_iterator_dereference
@@ -1625,6 +1842,10 @@ PPL_PROTO((ppl_const_Generator_System_t gs));
 /*! \relates ppl_Generator_System_tag \brief
   Assigns to \p git a const iterator "pointing" to the beginning of
   the generator system \p gs.
+
+  The iterator object must already have been constructed.  This function
+  borrows from the system without extending its lifetime and does not
+  invalidate other iterators; see \ref C_System_Iterators.
 */
 int
 ppl_Generator_System_begin
@@ -1634,6 +1855,10 @@ PPL_PROTO((ppl_const_Generator_System_t gs,
 /*! \relates ppl_Generator_System_tag \brief
   Assigns to \p git a const iterator "pointing" past the end of the
   generator system \p gs.
+
+  The iterator object must already have been constructed.  This function
+  borrows from the system without extending its lifetime and does not
+  invalidate other iterators; see \ref C_System_Iterators.
 */
 int
 ppl_Generator_System_end
@@ -1717,6 +1942,12 @@ PPL_PROTO((ppl_const_Generator_System_const_iterator_t git));
 /*! \relates ppl_Generator_System_const_iterator_tag \brief
   Dereference \p git writing a const handle to the resulting
   generator at address \p pg.
+
+  The iterator must refer to an element, not the end of the system.
+  The result is borrowed from the system, is non-null on success and must
+  not be modified or deleted.  Its lifetime follows the system and its
+  owners, not the iterator object; see \ref C_System_Iterators.
+  On failure, the output handle is unchanged.
 */
 int
 ppl_Generator_System_const_iterator_dereference
@@ -1912,6 +2143,10 @@ PPL_PROTO((ppl_const_Congruence_System_t cs));
 /*! \relates ppl_Congruence_System_tag \brief
   Assigns to \p cit a const iterator "pointing" to the beginning of
   the congruence system \p cs.
+
+  The iterator object must already have been constructed.  This function
+  borrows from the system without extending its lifetime and does not
+  invalidate other iterators; see \ref C_System_Iterators.
 */
 int
 ppl_Congruence_System_begin
@@ -1921,6 +2156,10 @@ PPL_PROTO((ppl_const_Congruence_System_t cs,
 /*! \relates ppl_Congruence_System_tag \brief
   Assigns to \p cit a const iterator "pointing" past the end of the
   congruence system \p cs.
+
+  The iterator object must already have been constructed.  This function
+  borrows from the system without extending its lifetime and does not
+  invalidate other iterators; see \ref C_System_Iterators.
 */
 int
 ppl_Congruence_System_end
@@ -2004,6 +2243,12 @@ PPL_PROTO((ppl_const_Congruence_System_const_iterator_t cit));
 /*! \relates ppl_Congruence_System_const_iterator_tag \brief
   Dereference \p cit writing a const handle to the resulting
   congruence at address \p pc.
+
+  The iterator must refer to an element, not the end of the system.
+  The result is borrowed from the system, is non-null on success and must
+  not be modified or deleted.  Its lifetime follows the system and its
+  owners, not the iterator object; see \ref C_System_Iterators.
+  On failure, the output handle is unchanged.
 */
 int
 ppl_Congruence_System_const_iterator_dereference
@@ -2213,6 +2458,10 @@ PPL_PROTO((ppl_const_Grid_Generator_System_t gs));
 /*! \relates ppl_Grid_Generator_System_tag \brief
   Assigns to \p git a const iterator "pointing" to the beginning of
   the grid generator system \p gs.
+
+  The iterator object must already have been constructed.  This function
+  borrows from the system without extending its lifetime and does not
+  invalidate other iterators; see \ref C_System_Iterators.
 */
 int
 ppl_Grid_Generator_System_begin
@@ -2222,6 +2471,10 @@ PPL_PROTO((ppl_const_Grid_Generator_System_t gs,
 /*! \relates ppl_Grid_Generator_System_tag \brief
   Assigns to \p git a const iterator "pointing" past the end of the
   grid generator system \p gs.
+
+  The iterator object must already have been constructed.  This function
+  borrows from the system without extending its lifetime and does not
+  invalidate other iterators; see \ref C_System_Iterators.
 */
 int
 ppl_Grid_Generator_System_end
@@ -2306,6 +2559,12 @@ PPL_PROTO((ppl_const_Grid_Generator_System_const_iterator_t git));
 /*! \relates ppl_Grid_Generator_System_const_iterator_tag \brief
   Dereference \p git writing a const handle to the resulting
   grid generator at address \p pg.
+
+  The iterator must refer to an element, not the end of the system.
+  The result is borrowed from the system, is non-null on success and must
+  not be modified or deleted.  Its lifetime follows the system and its
+  owners, not the iterator object; see \ref C_System_Iterators.
+  On failure, the output handle is unchanged.
 */
 int
 ppl_Grid_Generator_System_const_iterator_dereference
@@ -2625,7 +2884,12 @@ ppl_MIP_Problem_number_of_constraints PPL_PROTO((ppl_const_MIP_Problem_t mip,
 
 /*! \relates ppl_MIP_Problem_tag \brief
   Writes at address \p pc a const handle to the \p i-th constraint
-  defining the feasible region of the MIP problem \p mip
+  defining the feasible region of the MIP problem \p mip.
+
+  The index must be smaller than the number of constraints in \p mip.
+  The non-null result is borrowed from \p mip and must not be modified
+  or deleted; see \ref C_MIP_Borrowed_Handles for invalidation rules.
+  On failure, \p *pc is unchanged.
 */
 int
 ppl_MIP_Problem_constraint_at_index PPL_PROTO((ppl_const_MIP_Problem_t mip,
@@ -2635,6 +2899,10 @@ ppl_MIP_Problem_constraint_at_index PPL_PROTO((ppl_const_MIP_Problem_t mip,
 /*! \relates ppl_MIP_Problem_tag \brief
   Writes a const handle to the linear expression defining the
   objective function of the MIP problem \p mip at address \p ple.
+
+  The non-null result is borrowed from \p mip and must not be modified
+  or deleted; see \ref C_MIP_Borrowed_Handles for invalidation rules.
+  On failure, \p *ple is unchanged.
 */
 int
 ppl_MIP_Problem_objective_function
@@ -2761,6 +3029,12 @@ PPL_PROTO((ppl_const_MIP_Problem_t mip, ppl_const_Generator_t g,
 /*! \relates ppl_MIP_Problem_tag \brief
   Writes a const handle to a feasible point for the MIP problem \p mip
   at address \p pg.
+
+  The non-null result is borrowed from \p mip and must not be modified
+  or deleted.  Further solution-computing calls may invalidate it, even
+  if \p mip is const; see \ref C_MIP_Borrowed_Handles.
+  If no feasible point exists, an error is returned.
+  On failure, \p *pg is unchanged.
 */
 int
 ppl_MIP_Problem_feasible_point PPL_PROTO((ppl_const_MIP_Problem_t mip,
@@ -2769,6 +3043,12 @@ ppl_MIP_Problem_feasible_point PPL_PROTO((ppl_const_MIP_Problem_t mip,
 /*! \relates ppl_MIP_Problem_tag \brief
   Writes a const handle to an optimizing point for the MIP problem \p mip
   at address \p pg.
+
+  The non-null result is borrowed from \p mip and must not be modified
+  or deleted.  Further solution-computing calls may invalidate it, even
+  if \p mip is const; see \ref C_MIP_Borrowed_Handles.
+  If no optimizing point exists, an error is returned.
+  On failure, \p *pg is unchanged.
 */
 int
 ppl_MIP_Problem_optimizing_point PPL_PROTO((ppl_const_MIP_Problem_t mip,
@@ -2924,7 +3204,12 @@ ppl_PIP_Problem_number_of_constraints PPL_PROTO((ppl_const_PIP_Problem_t pip,
 
 /*! \relates ppl_PIP_Problem_tag \brief
   Writes at address \p pc a const handle to the \p i-th constraint
-  defining the feasible region of the PIP problem \p pip
+  defining the feasible region of the PIP problem \p pip.
+
+  The index must be smaller than the number of constraints in \p pip.
+  The non-null result is borrowed from \p pip and must not be modified
+  or deleted; see \ref C_PIP_Borrowed_Handles for invalidation rules.
+  On failure, \p *pc is unchanged.
 */
 int
 ppl_PIP_Problem_constraint_at_index PPL_PROTO((ppl_const_PIP_Problem_t pip,
@@ -3048,6 +3333,12 @@ ppl_PIP_Problem_solve PPL_PROTO((ppl_const_PIP_Problem_t pip));
 
 /*! \relates ppl_PIP_Problem_tag \brief
   Writes to \p pip_tree a solution for \p pip, if it exists.
+
+  Writes a null handle if no solution exists.  A non-null result is
+  borrowed from \p pip; neither it nor any part of its tree may be
+  modified or deleted.  Traversal is permitted while the tree remains
+  valid; see \ref C_PIP_Borrowed_Handles for invalidation rules.
+  On failure, \p *pip_tree is unchanged.
 */
 int
 ppl_PIP_Problem_solution PPL_PROTO((ppl_const_PIP_Problem_t pip,
@@ -3055,6 +3346,12 @@ ppl_PIP_Problem_solution PPL_PROTO((ppl_const_PIP_Problem_t pip,
 
 /*! \relates ppl_PIP_Problem_tag \brief
   Writes to \p pip_tree an optimizing solution for \p pip, if it exists.
+
+  Writes a null handle if no solution exists.  A non-null result is
+  borrowed from \p pip; neither it nor any part of its tree may be
+  modified or deleted.  Traversal is permitted while the tree remains
+  valid; see \ref C_PIP_Borrowed_Handles for invalidation rules.
+  On failure, \p *pip_tree is unchanged.
 */
 int
 ppl_PIP_Problem_optimizing_solution
@@ -3086,6 +3383,12 @@ PPL_PROTO((ppl_PIP_Problem_t pip, int value));
 /*! \relates ppl_PIP_Tree_Node_tag \brief
   Writes to \p dpip_tree the solution node if \p spip_tree is
   a solution node, and 0 otherwise.
+
+  The input must be non-null.  A non-null output aliases the input node
+  and is borrowed from the same PIP problem, without extending its
+  lifetime; see \ref C_PIP_Borrowed_Handles.  This conversion does not
+  invalidate other borrowed tree handles.  On failure, \p *dpip_tree
+  is unchanged.
 */
 int
 ppl_PIP_Tree_Node_as_solution
@@ -3095,6 +3398,12 @@ PPL_PROTO((ppl_const_PIP_Tree_Node_t spip_tree,
 /*! \relates ppl_PIP_Tree_Node_tag \brief
   Writes to \p dpip_tree the decision node if \p spip_tree
   is a decision node, and 0 otherwise.
+
+  The input must be non-null.  A non-null output aliases the input node
+  and is borrowed from the same PIP problem, without extending its
+  lifetime; see \ref C_PIP_Borrowed_Handles.  This conversion does not
+  invalidate other borrowed tree handles.  On failure, \p *dpip_tree
+  is unchanged.
 */
 int
 ppl_PIP_Tree_Node_as_decision
@@ -3104,6 +3413,11 @@ PPL_PROTO((ppl_const_PIP_Tree_Node_t spip_tree,
 /*! \relates ppl_PIP_Tree_Node_tag \brief
   Writes to \p pcs the local system of parameter constraints
   at the pip tree node \p pip_tree.
+
+  The non-null result is borrowed from \p pip_tree and ultimately from
+  its PIP problem.  It must not be modified or deleted; read-only
+  inspection and iteration are permitted.  See \ref C_PIP_Borrowed_Handles
+  for invalidation rules.  On failure, \p *pcs is unchanged.
 */
 int
 ppl_PIP_Tree_Node_get_constraints
@@ -3130,6 +3444,11 @@ PPL_PROTO((ppl_const_PIP_Tree_Node_t pip_tree,
 /*! \relates ppl_PIP_Tree_Node_tag \brief
   Assigns to \p pit a const iterator "pointing" to the beginning of
   the artificial parameter sequence in the pip tree node \p pip_tree.
+
+  The iterator object must already have been constructed.  Its position
+  borrows from \p pip_tree without extending its lifetime.  Obtaining
+  begin/end iterators does not invalidate other tree views or iterators;
+  see \ref C_PIP_Borrowed_Handles and \ref C_System_Iterators.
 */
 int
 ppl_PIP_Tree_Node_begin
@@ -3139,6 +3458,11 @@ PPL_PROTO((ppl_const_PIP_Tree_Node_t pip_tree,
 /*! \relates ppl_PIP_Tree_Node_tag \brief
   Assigns to \p pit a const iterator "pointing" to the end of
   the artificial parameter sequence in the pip tree node \p pip_tree.
+
+  The iterator object must already have been constructed.  Its position
+  borrows from \p pip_tree without extending its lifetime.  Obtaining
+  begin/end iterators does not invalidate other tree views or iterators;
+  see \ref C_PIP_Borrowed_Handles and \ref C_System_Iterators.
 */
 int
 ppl_PIP_Tree_Node_end
@@ -3172,6 +3496,12 @@ ppl_PIP_Solution_Node_OK(ppl_const_PIP_Solution_Node_t pip_sol);
   \return PPL_ERROR_INVALID_ARGUMENT
   Returned if \p var is dimension-incompatible with \p *this
   or if \p var is a problem parameter.
+
+  The non-null result is borrowed from \p pip_sol and ultimately from
+  its PIP problem, and must not be modified or deleted.  Other read-only
+  tree queries, including parametric-value queries for other variables,
+  do not invalidate it; see \ref C_PIP_Borrowed_Handles.
+  On failure, \p *le is unchanged.
 */
 int
 ppl_PIP_Solution_Node_get_parametric_values
@@ -3190,6 +3520,12 @@ ppl_PIP_Decision_Node_OK(ppl_const_PIP_Decision_Node_t pip_dec);
 /*! \relates ppl_PIP_Decision_Node_tag \brief
   Writes to \p pip_tree a const pointer to either the true branch
   (if \p b is not zero) or the false branch (if \p b is zero) of \p pip_dec.
+
+  Writes a null handle if the branch is absent.  A non-null result is
+  borrowed from the same PIP problem as \p pip_dec, and must not be
+  modified or deleted.  This access does not invalidate other tree
+  views; see \ref C_PIP_Borrowed_Handles.  On failure, \p *pip_tree
+  is unchanged.
 */
 int
 ppl_PIP_Decision_Node_get_child_node
@@ -3276,6 +3612,13 @@ PPL_PROTO((ppl_const_Artificial_Parameter_Sequence_const_iterator_t apit));
 /*! \relates ppl_Artificial_Parameter_Sequence_const_iterator_tag \brief
   Dereference \p apit writing a const handle to the resulting
   artificial parameter at address \p pap.
+
+  The iterator must refer to an element, not the end of the sequence.
+  The non-null result is borrowed from the node's artificial-parameter
+  sequence and ultimately from its PIP problem; it must not be modified
+  or deleted.  Its lifetime does not depend on the iterator object;
+  see \ref C_PIP_Borrowed_Handles and \ref C_System_Iterators.
+  On failure, \p *pap is unchanged.
 */
 int
 ppl_Artificial_Parameter_Sequence_const_iterator_dereference

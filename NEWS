@@ -15,13 +15,32 @@ NEWS for version 1.3  (released date to be decided)
 New and Changed Features
 ========================
 
-o  TBW
+o  The C interface distinguishes borrowed domain systems from independent,
+   caller-owned systems.  Polyhedron constraint/generator getters and Grid
+   congruence/grid-generator getters retain their names and avoid copying.
+   Their ownership and invalidation contracts, and those of iterator,
+   MIP and PIP views, are now documented explicitly.
+
+   Getters for systems computed by value have been replaced by constructors:
+   Polyhedron congruences, Grid constraints, and Box, BD_Shape and
+   Octagonal_Shape constraints and congruences.  For example, replace
+     ppl_Rational_Box_get_constraints(box, &cs)
+   with
+     ppl_new_Constraint_System_from_Rational_Box(&cs, box)
+   using a non-const output handle, and eventually release the result with
+   ppl_delete_Constraint_System(cs).  Minimized forms use the constructor
+   suffix _minimized.  Congruence-system constructors follow the same rule
+   and use ppl_delete_Congruence_System.  The result is independent of the
+   source.  This is an intentional C API and ABI break: recompile clients
+   against the new header and update calls and cleanup accordingly.
 
 
 Bugfixes
 ========
 
-o  TBW
+o  Fixed C interface getters that returned addresses of destroyed temporary
+   systems.  The replacement constructors return independently owned
+   systems without an additional deep copy of the computed result.
 
 
 --------------------------------------------------------------------------

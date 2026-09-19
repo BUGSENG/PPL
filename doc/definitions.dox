@@ -2961,8 +2961,14 @@ by replacing the second line of code with the following:
 \code
 Generator_System gs = ph.generators();
 \endcode
-The same observations, modulo syntactic sugar, apply to the operators
-defined in the C interface of the library.
+The same observations, modulo syntactic sugar, apply to borrowed handles
+returned by the C interface.  Reading a borrowed system, traversing its
+iterators and reading its elements are permitted without copying, provided
+no intervening operation invalidates the owning domain or any enclosing
+owner.  The C interface distinguishes these borrowed getters from
+constructors that return independent, caller-owned systems.  Each C
+accessor documents ownership and invalidation; a const handle alone does
+not imply either ownership or an unlimited lifetime.
 
 \section bibliography Bibliography
 

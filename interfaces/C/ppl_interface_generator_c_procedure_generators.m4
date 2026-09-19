@@ -29,6 +29,19 @@ m4_include(`ppl_interface_generator_common_procedure_generators.m4')
 m4_include(`ppl_interface_generator_common.m4')
 m4_include(`ppl_interface_generator_common_dat.m4')
 
+dnl A C handle can borrow only an actual system stored in the domain.
+dnl Computed systems instead need a constructor transferring ownership.
+dnl Keep this distinction local to the C interface: other languages
+dnl already consume their representation results before returning.
+m4_define(`m4_borrowed_represent_replacements', `NONE')
+m4_define(`m4_Polyhedron_borrowed_represent_replacements',
+          `constraint, generator')
+m4_define(`m4_Grid_borrowed_represent_replacements',
+          `congruence, grid_generator')
+m4_define(`m4_owned_represent_replacements', `constraint, congruence')
+m4_define(`m4_Polyhedron_owned_represent_replacements', `congruence')
+m4_define(`m4_Grid_owned_represent_replacements', `constraint')
+
 dnl m4_procedure_list
 dnl This is the main procedure for generating the C code.
 dnl
@@ -39,6 +52,10 @@ dnl The <name> must be exactly as written here.
 m4_define(`m4_procedure_list',
   `m4_echo_unquoted(ppl_new_@CLASS@_iterator +pointset_powerset,
 `m4_common_procedure_list',
+ppl_@CLASS@_get_@BORROWED_REPRESENT@s +simple,
+ppl_@CLASS@_get_minimized_@BORROWED_REPRESENT@s +simple,
+ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@ +simple,
+ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@_minimized +simple,
 ppl_new_@TOPOLOGY@@CLASS@_recycle_@BUILD_REPRESENT@s +simple,
 ppl_assign_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@ +simple,
 ppl_@CLASS@_add_recycled_@CLASS_REPRESENT@s +simple,

@@ -358,34 +358,64 @@ ppl_Polyhedron_relation_with_Congruence
 /*! \relates ppl_Polyhedron_tag \brief
   Writes a const handle to the constraint system defining the
   polyhedron \p ph at address \p pcs.
+
+  The non-null result is borrowed from \p ph, without copying, and must
+  not be modified or deleted.  It remains valid only while \p ph and
+  its owners are alive and until the next operation on \p ph or an
+  enclosing owner, including const operations.  Inspecting the system
+  and traversing its elements is permitted; see \ref C_Borrowed_Domain_Systems.
+  For an independent copy, use ppl_new_Constraint_System_from_Constraint_System
+  before the borrowed handle is invalidated.  On failure, \p *pcs is
+  unchanged.
 */
 int
 ppl_Polyhedron_get_constraints
 (ppl_const_Polyhedron_t ph, ppl_const_Constraint_System_t* pcs);
 
 /*! \relates ppl_Polyhedron_tag \brief
-  Writes at address \p pcs a const handle to a system of congruences
-  approximating the polyhedron \p ph.
+  Builds an independent system of congruences approximating
+  the polyhedron \p ph and writes its handle at address \p pcs.
+
+  On success, the result is owned by the caller and must be released
+  with ppl_delete_Congruence_System.  Modifying or deleting \p ph does
+  not affect it.  On failure, \p *pcs is unchanged and no ownership
+  is transferred.  Both \p ph and the writable output address \p pcs
+  must be valid throughout the call; see \ref C_Handle_Ownership.
 */
 int
-ppl_Polyhedron_get_congruences
-(ppl_const_Polyhedron_t ph, ppl_const_Congruence_System_t* pcs);
+ppl_new_Congruence_System_from_Polyhedron
+(ppl_Congruence_System_t* pcs, ppl_const_Polyhedron_t ph);
 
 /*! \relates ppl_Polyhedron_tag \brief
   Writes a const handle to the minimized constraint system defining the
   polyhedron \p ph at address \p pcs.
+
+  The non-null result is borrowed from \p ph, without copying, and must
+  not be modified or deleted.  It remains valid only while \p ph and
+  its owners are alive and until the next operation on \p ph or an
+  enclosing owner, including const operations.  Inspecting the system
+  and traversing its elements is permitted; see \ref C_Borrowed_Domain_Systems.
+  For an independent copy, use ppl_new_Constraint_System_from_Constraint_System
+  before the borrowed handle is invalidated.  On failure, \p *pcs is
+  unchanged.
 */
 int
 ppl_Polyhedron_get_minimized_constraints
 (ppl_const_Polyhedron_t ph, ppl_const_Constraint_System_t* pcs);
 
 /*! \relates ppl_Polyhedron_tag \brief
-  Writes at address \p pcs a const handle to a system of minimized
-  congruences approximating the polyhedron \p ph.
+  Builds an independent system of minimized congruences approximating
+  the polyhedron \p ph and writes its handle at address \p pcs.
+
+  On success, the result is owned by the caller and must be released
+  with ppl_delete_Congruence_System.  Modifying or deleting \p ph does
+  not affect it.  On failure, \p *pcs is unchanged and no ownership
+  is transferred.  Both \p ph and the writable output address \p pcs
+  must be valid throughout the call; see \ref C_Handle_Ownership.
 */
 int
-ppl_Polyhedron_get_minimized_congruences
-(ppl_const_Polyhedron_t ph, ppl_const_Congruence_System_t* pcs);
+ppl_new_Congruence_System_from_Polyhedron_minimized
+(ppl_Congruence_System_t* pcs, ppl_const_Polyhedron_t ph);
 
 /*! \relates ppl_Polyhedron_tag \brief
   Returns a positive integer if \p ph is empty; returns 0 if \p ph is
@@ -1170,6 +1200,15 @@ ppl_new_NNC_Polyhedron_recycle_Generator_System
 /*! \relates ppl_Polyhedron_tag \brief
   Writes a const handle to the generator system defining the
   polyhedron \p ph at address \p pgs.
+
+  The non-null result is borrowed from \p ph, without copying, and must
+  not be modified or deleted.  It remains valid only while \p ph and
+  its owners are alive and until the next operation on \p ph or an
+  enclosing owner, including const operations.  Inspecting the system
+  and traversing its elements is permitted; see \ref C_Borrowed_Domain_Systems.
+  For an independent copy, use ppl_new_Generator_System_from_Generator_System
+  before the borrowed handle is invalidated.  On failure, \p *pgs is
+  unchanged.
 */
 int
 ppl_Polyhedron_get_generators
@@ -1178,6 +1217,15 @@ ppl_Polyhedron_get_generators
 /*! \relates ppl_Polyhedron_tag \brief
   Writes a const handle to the minimized generator system defining the
   polyhedron \p ph at address \p pgs.
+
+  The non-null result is borrowed from \p ph, without copying, and must
+  not be modified or deleted.  It remains valid only while \p ph and
+  its owners are alive and until the next operation on \p ph or an
+  enclosing owner, including const operations.  Inspecting the system
+  and traversing its elements is permitted; see \ref C_Borrowed_Domain_Systems.
+  For an independent copy, use ppl_new_Generator_System_from_Generator_System
+  before the borrowed handle is invalidated.  On failure, \p *pgs is
+  unchanged.
 */
 int
 ppl_Polyhedron_get_minimized_generators
@@ -1602,10 +1650,17 @@ ppl_delete_Pointset_Powerset_C_Polyhedron_const_iterator
   of the disjuncts they point to.
 
   \warning
-  On exit, the disjunct \p d is still owned by the powerset object:
-  any function call on the owning powerset object may invalidate it.
-  Moreover, \p d should \b not be deleted directly: its resources will
-  be released when deleting the owning powerset.
+  The iterator must refer to a disjunct, not the end of the powerset.
+  The non-null result is borrowed from the powerset and must not be
+  modified or deleted.  It remains valid only while the powerset and
+  its owners are alive and until another operation on an owning object,
+  including const operations, may invalidate it.  Obtaining begin/end
+  iterators and ordinary iterator traversal do not invalidate it.
+  Read-only inspection of the disjunct is permitted, subject to the
+  lifetime rules of any handles borrowed in turn from that disjunct;
+  see \ref C_Borrowed_Domain_Systems.  Copy the disjunct with the matching
+  ppl_new_C_Polyhedron_from_C_Polyhedron constructor if an independent
+  lifetime is needed.  On failure, \p *d is unchanged.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_iterator_dereference
@@ -1617,10 +1672,17 @@ ppl_Pointset_Powerset_C_Polyhedron_iterator_dereference
   at address \p d.
 
   \warning
-  On exit, the disjunct \p d is still owned by the powerset object:
-  any function call on the owning powerset object may invalidate it.
-  Moreover, \p d should \b not be deleted directly: its resources will
-  be released when deleting the owning powerset.
+  The iterator must refer to a disjunct, not the end of the powerset.
+  The non-null result is borrowed from the powerset and must not be
+  modified or deleted.  It remains valid only while the powerset and
+  its owners are alive and until another operation on an owning object,
+  including const operations, may invalidate it.  Obtaining begin/end
+  iterators and ordinary iterator traversal do not invalidate it.
+  Read-only inspection of the disjunct is permitted, subject to the
+  lifetime rules of any handles borrowed in turn from that disjunct;
+  see \ref C_Borrowed_Domain_Systems.  Copy the disjunct with the matching
+  ppl_new_C_Polyhedron_from_C_Polyhedron constructor if an independent
+  lifetime is needed.  On failure, \p *d is unchanged.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_const_iterator_dereference

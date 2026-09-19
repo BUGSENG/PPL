@@ -148,28 +148,71 @@ CATCH_ALL
 
 ')
 
-m4_define(`ppl_@CLASS@_get_@CLASS_REPRESENT@s_code',
+dnl The language-independent getter schemas are replaced by the C-specific
+dnl borrowed getters and owned constructors below.
+m4_define(`ppl_@CLASS@_get_@CLASS_REPRESENT@s_code', `')
+m4_define(`ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s_code', `')
+
+m4_define(`ppl_@CLASS@_get_@BORROWED_REPRESENT@s_code',
 `int
-ppl_@CLASS@_get_@CLASS_REPRESENT@s
+ppl_@CLASS@_get_@BORROWED_REPRESENT@s
 (ppl_const_@CLASS@_t ph,
- ppl_const_@!CLASS_REPRESENT@_System_t* pcs) try {
+ ppl_const_@!BORROWED_REPRESENT@_System_t* pcs) try {
   const @CPP_CLASS@& pph = *to_const(ph);
-  const @!CLASS_REPRESENT@_System& cs = pph.@CLASS_REPRESENT@s();
-  *pcs = to_const(&cs);
+  static_assert(std::is_lvalue_reference<decltype(pph.@BORROWED_REPRESENT@s())>::value,
+                "a borrowed system must outlive its accessor");
+  *pcs = to_const(&pph.@BORROWED_REPRESENT@s());
   return 0;
 }
 CATCH_ALL
 
 ')
 
-m4_define(`ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s_code',
+m4_define(`ppl_@CLASS@_get_minimized_@BORROWED_REPRESENT@s_code',
 `int
-ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s
+ppl_@CLASS@_get_minimized_@BORROWED_REPRESENT@s
 (ppl_const_@CLASS@_t ph,
- ppl_const_@!CLASS_REPRESENT@_System_t* pcs) try {
+ ppl_const_@!BORROWED_REPRESENT@_System_t* pcs) try {
   const @CPP_CLASS@& pph = *to_const(ph);
-  const @!CLASS_REPRESENT@_System& cs = pph.minimized_@CLASS_REPRESENT@s();
-  *pcs = to_const(&cs);
+  static_assert(std::is_lvalue_reference<decltype(pph.minimized_@BORROWED_REPRESENT@s())>::value,
+                "a borrowed system must outlive its accessor");
+  *pcs = to_const(&pph.minimized_@BORROWED_REPRESENT@s());
+  return 0;
+}
+CATCH_ALL
+
+')
+
+m4_define(`ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@_code',
+`int
+ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@
+(ppl_@!OWNED_REPRESENT@_System_t* pcs,
+ ppl_const_@CLASS@_t ph) try {
+  const @CPP_CLASS@& pph = *to_const(ph);
+  std::unique_ptr<@!OWNED_REPRESENT@_System>
+    cs(new @!OWNED_REPRESENT@_System);
+  @!OWNED_REPRESENT@_System result = pph.@OWNED_REPRESENT@s();
+  // Transfer the computed storage without a second deep copy (also in C++11).
+  cs->m_swap(result);
+  *pcs = to_nonconst(cs.release());
+  return 0;
+}
+CATCH_ALL
+
+')
+
+m4_define(`ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@_minimized_code',
+`int
+ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@_minimized
+(ppl_@!OWNED_REPRESENT@_System_t* pcs,
+ ppl_const_@CLASS@_t ph) try {
+  const @CPP_CLASS@& pph = *to_const(ph);
+  std::unique_ptr<@!OWNED_REPRESENT@_System>
+    cs(new @!OWNED_REPRESENT@_System);
+  @!OWNED_REPRESENT@_System result = pph.minimized_@OWNED_REPRESENT@s();
+  // Transfer the computed storage without a second deep copy (also in C++11).
+  cs->m_swap(result);
+  *pcs = to_nonconst(cs.release());
   return 0;
 }
 CATCH_ALL
