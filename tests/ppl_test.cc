@@ -30,11 +30,13 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+#if __cplusplus < 201703L
 void
 unexpected_exception_handler() {
   std::cerr << "unexpected exception thrown" << std::endl;
   exit(1);
 }
+#endif
 
 void
 uncaught_exception_handler() {
@@ -183,7 +185,9 @@ set_handlers() {
   }
 #endif // PPL_HAVE_DECL_SIGACTION
 
+#if __cplusplus < 201703L
   std::set_unexpected(unexpected_exception_handler);
+#endif
   std::set_terminate(uncaught_exception_handler);
 }
 
