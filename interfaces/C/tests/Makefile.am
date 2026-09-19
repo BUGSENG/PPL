@@ -88,6 +88,7 @@ $(top_builddir)/interfaces/C/libppl_c.la \
 TESTS = \
 formatted_output \
 polyhedra \
+domains \
 pip_test \
 watchdog1 \
 weightwatch1
@@ -109,6 +110,9 @@ dummy.cc
 
 polyhedra_SOURCES = polyhedra.c
 nodist_EXTRA_polyhedra_SOURCES = dummy.cc
+
+domains_SOURCES = domains.c
+nodist_EXTRA_domains_SOURCES = dummy.cc
 
 pip_test_SOURCES = \
 pip_test.c
