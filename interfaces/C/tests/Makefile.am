@@ -90,6 +90,7 @@ formatted_output \
 polyhedra \
 domains \
 ownership \
+partitions \
 powersets \
 pip_test \
 watchdog1 \
@@ -118,6 +119,9 @@ nodist_EXTRA_domains_SOURCES = dummy.cc
 
 ownership_SOURCES = ownership.c
 nodist_EXTRA_ownership_SOURCES = dummy.cc
+
+partitions_SOURCES = partitions.c
+nodist_EXTRA_partitions_SOURCES = dummy.cc
 
 powersets_SOURCES = powersets.c
 nodist_EXTRA_powersets_SOURCES = dummy.cc

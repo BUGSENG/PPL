@@ -118,7 +118,21 @@ PPL_PROTO((ppl_const_@CLASS@_t pset_before,
 
 m4_define(`ppl_@CLASS@_linear_@PARTITION@_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  Partitions \p y with respect to \p x.  On success|COMMA| writes newly allocated|COMMA|
+  caller-owned objects to \p p_inters and \p p_rest: their intersection
+  and a powerset whose disjuncts are pairwise disjoint and disjoint from
+  \p x.  The union of both results equals \p y.  Both results remain valid
+  after either input is changed or deleted.  Delete them using
+  ppl_delete_@CLASS@() and ppl_delete_Pointset_Powerset_NNC_Polyhedron()|COMMA|
+  respectively.
+
+  The inputs must have equal space dimensions and|COMMA| for polyhedra|COMMA| the same
+  topology; otherwise returns PPL_ERROR_INVALID_ARGUMENT.  The intersection
+  has the same topology as the inputs.  Both output pointers must be valid
+  writable addresses that do not overlap.  On failure|COMMA| both outputs are
+  unchanged and no ownership is transferred.
+*/
 int
 ppl_@CLASS@_linear_@PARTITION@
 PPL_PROTO((ppl_const_@CLASS@_t x,
@@ -130,7 +144,22 @@ PPL_PROTO((ppl_const_@CLASS@_t x,
 
 m4_define(`ppl_@CLASS@_approximate_@PARTITION@_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  Partitions \p y with respect to \p x when a finite partition exists.
+  On success|COMMA| writes newly allocated|COMMA| caller-owned objects to \p p_inters
+  and \p p_rest|COMMA| and writes 1 or 0 to \p p_finite.  The first result is
+  the intersection of the inputs.  If \p *p_finite is 1|COMMA| the second result
+  has pairwise disjoint disjuncts disjoint from \p x|COMMA| and the union of
+  both results equals \p y.  Otherwise|COMMA| the second result contains a
+  single disjunct equal to \p y.
+
+  Both results remain valid after either input is changed or deleted.
+  Delete them using ppl_delete_@CLASS@() and
+  ppl_delete_Pointset_Powerset_Grid()|COMMA| respectively.  The inputs must have
+  equal space dimensions; otherwise returns PPL_ERROR_INVALID_ARGUMENT.
+  All output pointers must be valid writable addresses that do not overlap.
+  On failure|COMMA| all three outputs are unchanged and no ownership is transferred.
+*/
 int
 ppl_@CLASS@_approximate_@PARTITION@
 PPL_PROTO((ppl_const_@CLASS@_t x,

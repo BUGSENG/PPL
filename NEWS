@@ -42,6 +42,11 @@ o  Fixed C interface getters that returned addresses of destroyed temporary
    systems.  The replacement constructors return independently owned
    systems without an additional deep copy of the computed result.
 
+o  Fixed C interface partition functions returning addresses of local
+   objects.  Successful calls now transfer ownership of both independent
+   results to the caller; both must be released with their corresponding
+   deletion functions.  Failed calls leave output parameters unchanged.
+
 
 --------------------------------------------------------------------------
 NEWS for version 1.2  (released on February 11, 2016)

@@ -1251,26 +1251,47 @@ CATCH_ALL
 
 m4_define(`m4_linear_partition_for_polyhedron_domains',
 `dnl
- if (Interfaces::is_necessarily_closed_for_interfaces(*to_const(x))) {
+  const bool x_closed
+    = Interfaces::is_necessarily_closed_for_interfaces(*to_const(x));
+  if (x_closed
+      != Interfaces::is_necessarily_closed_for_interfaces(*to_const(y))) {
+    throw std::invalid_argument("ppl_@CLASS@_linear_partition: "
+                                "incompatible topologies");
+  }
+  if (to_const(x)->space_dimension() != to_const(y)->space_dimension()) {
+    throw std::invalid_argument("ppl_@CLASS@_linear_partition: "
+                                "incompatible space dimensions");
+  }
+  if (x_closed) {
     const C_@CPP_CLASS@& xx
       = static_cast<const C_@CPP_CLASS@&>(*to_const(x));
     const C_@CPP_CLASS@& yy
       = static_cast<const C_@CPP_CLASS@&>(*to_const(y));
     std::pair<C_@CPP_CLASS@|COMMA| Pointset_Powerset<NNC_Polyhedron> >
       r = linear_partition(xx, yy);
-    *p_inters = to_nonconst(&r.first);
-    *p_rest = to_nonconst(&r.second);
- }
- else {
-    const C_@CPP_CLASS@& xx
-      = static_cast<const C_@CPP_CLASS@&>(*to_const(x));
-    const C_@CPP_CLASS@& yy
-      = static_cast<const C_@CPP_CLASS@&>(*to_const(y));
-    std::pair<C_@CPP_CLASS@|COMMA| Pointset_Powerset<NNC_Polyhedron> >
+    std::unique_ptr<C_@CPP_CLASS@> inters(new C_@CPP_CLASS@(0, EMPTY));
+    std::unique_ptr<Pointset_Powerset<NNC_Polyhedron> >
+      rest(new Pointset_Powerset<NNC_Polyhedron>(0, EMPTY));
+    inters->m_swap(r.first);
+    rest->m_swap(r.second);
+    *p_inters = to_nonconst(inters.release());
+    *p_rest = to_nonconst(rest.release());
+  }
+  else {
+    const NNC_@CPP_CLASS@& xx
+      = static_cast<const NNC_@CPP_CLASS@&>(*to_const(x));
+    const NNC_@CPP_CLASS@& yy
+      = static_cast<const NNC_@CPP_CLASS@&>(*to_const(y));
+    std::pair<NNC_@CPP_CLASS@|COMMA| Pointset_Powerset<NNC_Polyhedron> >
       r = linear_partition(xx, yy);
-    *p_inters = to_nonconst(&r.first);
-    *p_rest = to_nonconst(&r.second);
-}
+    std::unique_ptr<NNC_@CPP_CLASS@> inters(new NNC_@CPP_CLASS@(0, EMPTY));
+    std::unique_ptr<Pointset_Powerset<NNC_Polyhedron> >
+      rest(new Pointset_Powerset<NNC_Polyhedron>(0, EMPTY));
+    inters->m_swap(r.first);
+    rest->m_swap(r.second);
+    *p_inters = to_nonconst(inters.release());
+    *p_rest = to_nonconst(rest.release());
+  }
   return 0;
 
 ')
@@ -1281,10 +1302,19 @@ m4_define(`m4_linear_partition_for_non_polyhedron_domains',
       = static_cast<const @CPP_CLASS@&>(*to_const(x));
     const @CPP_CLASS@& yy
       = static_cast<const @CPP_CLASS@&>(*to_const(y));
+    if (xx.space_dimension() != yy.space_dimension()) {
+      throw std::invalid_argument("ppl_@CLASS@_linear_partition: "
+                                  "incompatible space dimensions");
+    }
     std::pair<@CPP_CLASS@|COMMA| Pointset_Powerset<NNC_Polyhedron> >
       r = linear_partition(xx, yy);
-    *p_inters = to_nonconst(&r.first);
-    *p_rest = to_nonconst(&r.second);
+    std::unique_ptr<@CPP_CLASS@> inters(new @CPP_CLASS@(0, EMPTY));
+    std::unique_ptr<Pointset_Powerset<NNC_Polyhedron> >
+      rest(new Pointset_Powerset<NNC_Polyhedron>(0, EMPTY));
+    inters->m_swap(r.first);
+    rest->m_swap(r.second);
+    *p_inters = to_nonconst(inters.release());
+    *p_rest = to_nonconst(rest.release());
   return 0;
 
 ')
@@ -1302,11 +1332,20 @@ ppl_@CLASS@_approximate_@PARTITION@
       = static_cast<const @CPP_CLASS@&>(*to_const(x));
     const @CPP_CLASS@& yy
       = static_cast<const @CPP_CLASS@&>(*to_const(y));
+    if (xx.space_dimension() != yy.space_dimension()) {
+      throw std::invalid_argument("ppl_@CLASS@_approximate_partition: "
+                                  "incompatible space dimensions");
+    }
     bool finite;
     std::pair<@CPP_CLASS@|COMMA| Pointset_Powerset<Grid> >
       r = approximate_partition(xx, yy, finite);
-    *p_inters = to_nonconst(&r.first);
-    *p_rest = to_nonconst(&r.second);
+    std::unique_ptr<@CPP_CLASS@> inters(new @CPP_CLASS@(0, EMPTY));
+    std::unique_ptr<Pointset_Powerset<Grid> >
+      rest(new Pointset_Powerset<Grid>(0, EMPTY));
+    inters->m_swap(r.first);
+    rest->m_swap(r.second);
+    *p_inters = to_nonconst(inters.release());
+    *p_rest = to_nonconst(rest.release());
     *p_finite = finite ? 1 : 0;
   return 0;
 }
