@@ -76,10 +76,39 @@ README.alpha \
 README.arm \
 README.configure \
 README.solaris \
-STANDARDS
+STANDARDS \
+devtools/coverage
 
 DISTCLEANFILES = \
 ppl-config.h
 
 distcleancheck_listfiles = \
   find -type f -exec sh -c 'test -f $(srcdir)/{} || echo {}' ';'
+
+# The recursive make keeps the caller's parallelism through the jobserver.
+.PHONY: coverage coverage-report coverage-clean
+if MCDC_COVERAGE_ENABLED
+coverage_environment = \
+  PPL_COVERAGE_DIR="$(abs_builddir)/coverage" \
+  LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)"
+
+coverage:
+	+$(coverage_environment) $(SHELL) "$(abs_srcdir)/devtools/coverage" \
+	  run "$(abs_builddir)" "$(abs_srcdir)" $(MAKE) $(AM_MAKEFLAGS)
+
+coverage-report:
+	$(coverage_environment) $(SHELL) "$(abs_srcdir)/devtools/coverage" \
+	  report "$(abs_builddir)" "$(abs_srcdir)"
+
+else !MCDC_COVERAGE_ENABLED
+coverage coverage-report:
+	@echo 'Configure with --enable-mcdc-coverage to use this target.' >&2
+	@exit 1
+endif !MCDC_COVERAGE_ENABLED
+
+# Also allow cleanup after reconfiguring with coverage disabled.
+coverage-clean:
+	$(SHELL) "$(abs_srcdir)/devtools/coverage" \
+	  clean "$(abs_builddir)" "$(abs_srcdir)"
+
+distclean-local: coverage-clean

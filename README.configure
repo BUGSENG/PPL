@@ -19,6 +19,7 @@ Contents
  8. Configuring for Debugging
  9. Programs that Come with the Library
 10. Using the Git Sources
+11. Measuring MC/DC and Branch Coverage
 
 
 1. The Standard Thing (configure, make, make install)
@@ -483,6 +484,96 @@ Automake and Libtool installed.  After a `git clone' or `git pull'
 you should run the `autoreconf' command.  In case you have fiddled
 around with some of the configuration files, or if you have problems
 you cannot explain otherwise, use `autoreconf -f'.
+
+
+11. Measuring MC/DC and Branch Coverage
+---------------------------------------
+
+The optional LLVM source-based coverage build measures MC/DC (modified
+condition/decision coverage), branches, regions, lines, functions and
+function instantiations.  It requires C and C++ compilers supporting
+`-fprofile-instr-generate -fcoverage-mapping -fcoverage-mcdc', together
+with compatible `llvm-profdata' and `llvm-cov' tools.  Select all four
+tools from the same LLVM installation.  Configure checks both compilers
+by compiling, linking and executing a small program, then verifying its
+branch and MC/DC report.  Unsupported or incompatible tools cause
+configuration to fail.  This option currently requires a native build.
+
+Use a fresh, separate build directory.  For example, replacing
+/path/to/llvm and /path/to/ppl with the appropriate installation and
+source paths:
+
+  $ mkdir ppl-coverage
+  $ cd ppl-coverage
+  $ CC=/path/to/llvm/bin/clang CXX=/path/to/llvm/bin/clang++ \
+      CXXFLAGS=-std=c++11 \
+      LLVM_COV=/path/to/llvm/bin/llvm-cov \
+      LLVM_PROFDATA=/path/to/llvm/bin/llvm-profdata \
+      /path/to/ppl/configure --enable-mcdc-coverage \
+        --enable-check=thorough --enable-interfaces='c c++' \
+        --enable-assertions --disable-optimization
+  $ make -j14 coverage
+
+Add the usual GMP and other configuration options as needed.  Choose
+the job count for the machine.  Select C++11 explicitly with newer LLVM
+installations, whose default language mode and standard library may
+omit std::set_unexpected, which the test harness uses.  Assertions and
+optimization retain their ordinary configure meanings; the example
+enables assertions and disables optimization explicitly.  Run `make
+clean' before changing instrumentation or compiler flags in an existing
+build directory.  The coverage option cannot be
+combined with gcov coverage (`--enable-coverage'), profiling
+(`--enable-profiling'), or Valgrind testing.  With coverage disabled,
+LLVM's coverage tools are not required.
+
+`make coverage' builds and runs the configured `make check' suite with
+the requested parallelism.  It starts with fresh profile data, saves
+the numeric-type test executables before their runners delete them,
+and includes coverage mappings from the built libraries and demos.
+Run the complete suite without overriding TESTS, SUBDIRS or the numeric
+instances when establishing a baseline.  The existing test runners
+choose the numeric instances supported by the configured build.
+
+Results are written beneath the build directory's `coverage' directory:
+
+  summary.txt       Per-file and total coverage for the original src files.
+  html/index.html   Annotated source, branches, MC/DC and instantiations.
+  coverage.json     LLVM's machine-readable coverage export.
+
+The original-source report excludes test drivers and external libraries.
+Coverage attributed to the generated src/ppl.hh header is reported
+separately in generated-header-summary.txt, generated-header-html/ and
+generated-header-coverage.json.  This keeps the generated header from
+being counted a second time in the original-source summary.  Template
+coverage describes the instantiations present in the instrumented
+programs, not every possible template instantiation.  LLVM's JSON export
+filters file data and totals to the selected sources; its function
+metadata can also include functions from other files.
+
+The output also retains the profiles, binary mappings, configure log
+and tool versions needed to inspect the run.  A failed test or a
+collection/reporting error makes the target fail; incomplete runs must
+not be used as baselines.  Each new `make coverage' replaces the previous
+coverage output, so save reports elsewhere before running it again.
+`make coverage-report' regenerates reports from a completed collection
+without rerunning tests.  Keep the original and generated source files
+available and unchanged while inspecting or regenerating annotated
+reports.  `make coverage-clean' removes the output; `make distclean'
+also removes it.
+
+Save the source revision with any baseline, and compare coverage using
+the same toolchain and configuration.  Compiler warnings about
+expressions excluded from MC/DC instrumentation must be reviewed:
+successful configuration verifies basic capability, not that
+every expression in PPL can be instrumented.  No minimum coverage
+percentage is enforced.  First establish a baseline and examine the
+uncovered decisions before adding tests or choosing a threshold.
+
+LLVM's source-based coverage and llvm-cov manuals describe the reports
+and their limitations:
+
+  https://clang.llvm.org/docs/SourceBasedCodeCoverage.html
+  https://llvm.org/docs/CommandGuide/llvm-cov.html
 
 
 --------
