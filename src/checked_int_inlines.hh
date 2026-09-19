@@ -952,7 +952,7 @@ template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 neg_int_larger(Type& to, const Type x, Rounding_Dir dir) {
   typename Larger<Type>::type_for_neg l = x;
-  l = -l;
+  l = static_cast<typename Larger<Type>::type_for_neg>(-l);
   return assign<To_Policy, To_Policy>(to, l, dir);
 }
 
@@ -993,7 +993,7 @@ neg_signed_int(Type& to, const Type from, Rounding_Dir dir) {
               (from < -Extended_Int<To_Policy, Type>::max))) {
     return set_pos_overflow_int<To_Policy>(to, dir);
   }
-  to = -from;
+  to = static_cast<Type>(-from);
   return V_EQ;
 }
 
