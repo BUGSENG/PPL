@@ -479,11 +479,16 @@ whether the version of PPL you have built has been miscompiled.
 10. Using the Git Sources
 -------------------------
 
-If you use the Git sources, then you need recent versions of Autoconf
-Automake and Libtool installed.  After a `git clone' or `git pull'
-you should run the `autoreconf' command.  In case you have fiddled
-around with some of the configuration files, or if you have problems
-you cannot explain otherwise, use `autoreconf -f'.
+If you use the Git sources, then you need recent versions of Autoconf,
+Automake and Libtool installed.  After a `git clone' or `git pull',
+run `autoreconf' to regenerate the configuration and build files.
+Use `autoreconf -f' to regenerate them regardless of their timestamps.
+
+To also refresh the bundled auxiliary scripts and Libtool macros from
+the installed tools, use `autoreconf -fi'.  The `-i' option installs
+auxiliary files; `-f' replaces existing copies as well.  This can change
+tracked files.  It does not upgrade the installed Autoconf, Automake
+or Libtool programs.
 
 
 11. Measuring MC/DC and Branch Coverage
