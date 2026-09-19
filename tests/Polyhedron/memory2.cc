@@ -95,9 +95,9 @@ cxx_malloc(size_t size) {
 
 extern "C" void
 cxx_free(void* p, size_t) {
-  free(p);
   if (!before_main)
-    vnout << "freed " << p << endl;
+    vnout << "freeing " << p << endl;
+  free(p);
   ++freed;
 }
 
@@ -137,7 +137,7 @@ cxx_realloc(void* q, size_t old_size, size_t new_size) {
   void* p = realloc(q, new_size);
   if (p != nullptr || new_size == 0) {
     if (!before_main)
-      vnout << "reallocated " << old_size << " @ " << q
+      vnout << "reallocated " << old_size
             << " up to " << new_size << " @ " << p
             << endl;
     ++reallocated;
