@@ -280,10 +280,10 @@ check-local: pl_check_test clpq_test clpq2_test ppl_prolog_generated_test
 pl_check_test: swi_pl_check.pl ../tests/pl_check.pl $(EXPECTED_PCHK)
 	cp -f $(srcdir)/../tests/pl_check.pl .
 	echo "ensure_loaded('$(srcdir)/swi_pl_check'). main." > script_pchk
-	$(LIBTOOL) --mode=execute \
+	$(CHECKER) $(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_swiprolog.la \
-                $(CHECKER) ./ppl_pl < script_pchk
+                ./ppl_pl < script_pchk
 	rm -f pl_check.pl
 	diff -u --ignore-all-space $(EXPECTED_PCHK) obtained_pchk
 
@@ -291,27 +291,27 @@ $(CLPQ_TESTS):
 	cp -f $(srcdir)/../tests/$@ .
 
 clpq_test: pl_clpq ../tests/script_clpq $(EXPECTED_CLPQ) $(CLPQ_TESTS)
-	$(LIBTOOL) --mode=execute \
+	$(CHECKER) $(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_swiprolog.la \
-		$(CHECKER) ./pl_clpq <$(srcdir)/../tests/script_clpq >obtained_clpq
+		./pl_clpq <$(srcdir)/../tests/script_clpq >obtained_clpq
 	diff -u --ignore-all-space $(EXPECTED_CLPQ) obtained_clpq
 
 clpq2_test: pl_clpq2 ../tests/script_clpq2 $(EXPECTED_CLPQ2) $(CLPQ_TESTS)
-	$(LIBTOOL) --mode=execute \
+	$(CHECKER) $(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_swiprolog.la \
-		$(CHECKER) ./pl_clpq2 <$(srcdir)/../tests/script_clpq2 >obtained_clpq2
+		./pl_clpq2 <$(srcdir)/../tests/script_clpq2 >obtained_clpq2
 	diff -u --ignore-all-space $(EXPECTED_CLPQ2) obtained_clpq2
 
 ppl_prolog_generated_test: swi_prolog_generated_test.pl ../tests/ppl_prolog_generated_test_main.pl ../tests/ppl_prolog_generated_test_common.pl ../tests/expected_pgt
 	cp -f $(srcdir)/../tests/ppl_prolog_generated_test_common.pl .
 	cp -f ../tests/ppl_prolog_generated_test_main.pl .
 	echo "ensure_loaded('$(srcdir)/swi_prolog_generated_test'). main." > script_pgt
-	$(LIBTOOL) --mode=execute \
+	$(CHECKER) $(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_swiprolog.la \
-                $(CHECKER) ./ppl_pl <script_pgt
+                ./ppl_pl <script_pgt
 	rm -f ppl_prolog_generated_test_common.pl
 	rm -f ppl_prolog_generated_test_main.pl
 	diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
