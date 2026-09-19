@@ -90,6 +90,7 @@ formatted_output \
 polyhedra \
 domains \
 ownership \
+ownership_allocations \
 partitions \
 powersets \
 pip_test \
@@ -119,6 +120,15 @@ nodist_EXTRA_domains_SOURCES = dummy.cc
 
 ownership_SOURCES = ownership.c
 nodist_EXTRA_ownership_SOURCES = dummy.cc
+
+ownership_allocations_SOURCES = ownership_allocations.cc
+ownership_allocations_CPPFLAGS = $(AM_CPPFLAGS) \
+-I$(top_builddir)/src -I$(top_srcdir)/interfaces
+ownership_allocations_LDADD = \
+libppl_c_tests.a \
+$(top_builddir)/interfaces/C/libppl_c.la \
+$(top_builddir)/src/libppl.la \
+@extra_libraries@
 
 partitions_SOURCES = partitions.c
 nodist_EXTRA_partitions_SOURCES = dummy.cc
