@@ -37,7 +37,12 @@ TESTS_ENVIRONMENT = $(CHECKER)
 AM_CPPFLAGS = \
 -I$(top_builddir)/interfaces/C \
 @extra_includes@ \
-@debug_flag@
+@debug_flag@ \
+$(domain_cppflags)
+
+# Test only the domain wrappers selected by --enable-instantiations.
+domain_cppflags = `echo '@required_instantiations_c_cxx_objects@' | \
+$(SED) -e 's/ppl_c_/-DPPL_TEST_/g' -e 's/\.lo//g'`
 
 if GCC
 
@@ -82,6 +87,7 @@ $(top_builddir)/interfaces/C/libppl_c.la \
 
 TESTS = \
 formatted_output \
+polyhedra \
 pip_test \
 watchdog1 \
 weightwatch1
@@ -100,6 +106,9 @@ print_to_buffer.c
 # FIXME: why isn't enough to do this for libppl_c_tests.a?
 nodist_EXTRA_formatted_output_SOURCES = \
 dummy.cc
+
+polyhedra_SOURCES = polyhedra.c
+nodist_EXTRA_polyhedra_SOURCES = dummy.cc
 
 pip_test_SOURCES = \
 pip_test.c
