@@ -912,6 +912,11 @@ AC_CHECK_TYPES([int_fast16_t,int_fast32_t,int_fast64_t,uint_fast16_t,uint_fast32
 AC_TYPE_UINTPTR_T
 
 
+# Enable coverage before Libtool discovers the C++ runtime dependencies.
+# The profiling runtime must precede the standard libraries when linking.
+PPL_CHECK_MCDC_COVERAGE
+
+
 # Libtool.
 LT_PREREQ([1.5.24])
 LT_INIT([dlopen,win32-dll])
@@ -1696,10 +1701,6 @@ fi
 
 # Check if the C++ compiler supports C++11 features.
 AC_CHECK_CXX11
-
-# Instrument only after the other compiler checks, so their executions do
-# not leave coverage profiles behind.  Check the final effective flags.
-PPL_CHECK_MCDC_COVERAGE
 
 AC_SUBST(LIBEXT, [$libext])
 AC_SUBST(SHREXT, [$shrext_cmds])
