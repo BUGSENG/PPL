@@ -95,7 +95,46 @@ test02() {
 return i->pointset() == known_gr;
 }
 
+static bool
+test03() {
+  Grid p(2);
+  p.add_constraint(Variable(0) == 1);
+  p.add_constraint(Variable(1) == 2);
+  const Grid q(2);
+  bool finite_partition;
+
+  // Partitioning the universe by the first equality is already nonfinite.
+  // The second equality must nevertheless occur in the intersection.
+  const std::pair<Grid, Pointset_Powerset<Grid> > result
+    = approximate_partition(p, q, finite_partition);
+  return !finite_partition
+    && result.first == p
+    && result.second.size() == 1
+    && result.second.begin()->pointset() == q;
+}
+
+static bool
+test04() {
+  Grid p(2);
+  p.add_constraint(Variable(0) == 1);
+  p.add_constraint(Variable(1) == 2);
+  Grid q(2);
+  q.add_constraint(Variable(1) == 3);
+  bool finite_partition;
+
+  // The first equality alone requires a nonfinite partition, but the
+  // remaining equality makes the inputs disjoint: q is the whole rest.
+  const std::pair<Grid, Pointset_Powerset<Grid> > result
+    = approximate_partition(p, q, finite_partition);
+  return finite_partition
+    && result.first.is_empty()
+    && result.second.size() == 1
+    && result.second.begin()->pointset() == q;
+}
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
+  DO_TEST(test03);
+  DO_TEST(test04);
 END_MAIN

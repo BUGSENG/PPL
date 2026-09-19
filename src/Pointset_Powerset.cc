@@ -203,7 +203,11 @@ PPL::approximate_partition(const Grid& p, const Grid& q,
          p_congruences_end = p_congruences.end();
          i != p_congruences_end; ++i) {
     if (!approximate_partition_aux(*i, gr, r)) {
-      finite_partition = false;
+      // The remaining congruences still contribute to the intersection,
+      // even when this congruence prevented a finite partition of the rest.
+      gr.intersection_assign(p);
+      // If the full intersection is empty, q itself is a finite partition.
+      finite_partition = gr.is_empty();
       const Pointset_Powerset<Grid> s(q);
       return std::make_pair(gr, s);
     }
