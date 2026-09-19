@@ -2020,12 +2020,14 @@ ppl_new_MIP_Problem(Prolog_term_ref t_nd,
   try {
     Constraint_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
-    while (Prolog_is_cons(t_clist)) {
-      Prolog_get_cons(t_clist, c, t_clist);
+    Prolog_term_ref t_clist_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_clist_tail, t_clist);
+    while (Prolog_is_cons(t_clist_tail)) {
+      Prolog_get_cons(t_clist_tail, c, t_clist_tail);
       cs.insert(build_constraint(c, where));
     }
     // Check the list is properly terminated.
-    check_nil_terminating(t_clist, where);
+    check_nil_terminating(t_clist_tail, where);
 
     const Linear_Expression le = build_linear_expression(t_le_expr, where);
     Prolog_atom opt = term_to_optimization_mode(t_opt, where);
@@ -2221,13 +2223,15 @@ ppl_MIP_Problem_add_to_integer_space_dimensions(Prolog_term_ref t_mip,
     Variables_Set i_vars;
     Prolog_term_ref v = Prolog_new_term_ref();
 
-    while (Prolog_is_cons(t_vlist)) {
-      Prolog_get_cons(t_vlist, v, t_vlist);
+    Prolog_term_ref t_vlist_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_vlist_tail, t_vlist);
+    while (Prolog_is_cons(t_vlist_tail)) {
+      Prolog_get_cons(t_vlist_tail, v, t_vlist_tail);
       i_vars.insert(term_to_Variable(v, where).id());
     }
 
     // Check the list is properly terminated.
-    check_nil_terminating(t_vlist, where);
+    check_nil_terminating(t_vlist_tail, where);
 
     mip->add_to_integer_space_dimensions(i_vars);
     return PROLOG_SUCCESS;
@@ -2257,13 +2261,15 @@ ppl_MIP_Problem_add_constraints(Prolog_term_ref t_mip,
     Constraint_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
 
-    while (Prolog_is_cons(t_clist)) {
-      Prolog_get_cons(t_clist, c, t_clist);
+    Prolog_term_ref t_clist_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_clist_tail, t_clist);
+    while (Prolog_is_cons(t_clist_tail)) {
+      Prolog_get_cons(t_clist_tail, c, t_clist_tail);
       cs.insert(build_constraint(c, where));
     }
 
     // Check the list is properly terminated.
-    check_nil_terminating(t_clist, where);
+    check_nil_terminating(t_clist_tail, where);
 
     mip->add_constraints(cs);
     return PROLOG_SUCCESS;
@@ -2518,21 +2524,25 @@ ppl_new_PIP_Problem(Prolog_term_ref t_dim,
     dimension_type dim = term_to_unsigned<dimension_type>(t_dim, where);
     Constraint_System cs;
     Prolog_term_ref t_c = Prolog_new_term_ref();
-    while (Prolog_is_cons(t_cs)) {
-      Prolog_get_cons(t_cs, t_c, t_cs);
+    Prolog_term_ref t_cs_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_cs_tail, t_cs);
+    while (Prolog_is_cons(t_cs_tail)) {
+      Prolog_get_cons(t_cs_tail, t_c, t_cs_tail);
       cs.insert(build_constraint(t_c, where));
     }
     // Check the list is properly terminated.
-    check_nil_terminating(t_cs, where);
+    check_nil_terminating(t_cs_tail, where);
 
     Variables_Set params;
     Prolog_term_ref t_par = Prolog_new_term_ref();
-    while (Prolog_is_cons(t_params)) {
-      Prolog_get_cons(t_params, t_par, t_params);
+    Prolog_term_ref t_params_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_params_tail, t_params);
+    while (Prolog_is_cons(t_params_tail)) {
+      Prolog_get_cons(t_params_tail, t_par, t_params_tail);
       params.insert(term_to_Variable(t_par, where).id());
     }
     // Check the list is properly terminated.
-    check_nil_terminating(t_params, where);
+    check_nil_terminating(t_params_tail, where);
 
     PIP_Problem* pip = new PIP_Problem(dim, cs.begin(), cs.end(), params);
     Prolog_term_ref tmp = Prolog_new_term_ref();
@@ -2690,13 +2700,15 @@ ppl_PIP_Problem_add_to_parameter_space_dimensions(Prolog_term_ref t_pip,
     Variables_Set params;
     Prolog_term_ref v = Prolog_new_term_ref();
 
-    while (Prolog_is_cons(t_vlist)) {
-      Prolog_get_cons(t_vlist, v, t_vlist);
+    Prolog_term_ref t_vlist_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_vlist_tail, t_vlist);
+    while (Prolog_is_cons(t_vlist_tail)) {
+      Prolog_get_cons(t_vlist_tail, v, t_vlist_tail);
       params.insert(term_to_Variable(v, where).id());
     }
 
     // Check the list is properly terminated.
-    check_nil_terminating(t_vlist, where);
+    check_nil_terminating(t_vlist_tail, where);
 
     pip->add_to_parameter_space_dimensions(params);
     return PROLOG_SUCCESS;
@@ -2726,13 +2738,15 @@ ppl_PIP_Problem_add_constraints(Prolog_term_ref t_pip,
     Constraint_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
 
-    while (Prolog_is_cons(t_clist)) {
-      Prolog_get_cons(t_clist, c, t_clist);
+    Prolog_term_ref t_clist_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_clist_tail, t_clist);
+    while (Prolog_is_cons(t_clist_tail)) {
+      Prolog_get_cons(t_clist_tail, c, t_clist_tail);
       cs.insert(build_constraint(c, where));
     }
 
     // Check the list is properly terminated.
-    check_nil_terminating(t_clist, where);
+    check_nil_terminating(t_clist_tail, where);
 
     pip->add_constraints(cs);
     return PROLOG_SUCCESS;

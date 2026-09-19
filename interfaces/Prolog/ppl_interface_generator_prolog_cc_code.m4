@@ -140,13 +140,15 @@ m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s_code',
     @!BUILD_REPRESENT@_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
 
-    while (Prolog_is_cons(t_clist)) {
-      Prolog_get_cons(t_clist, c, t_clist);
+    Prolog_term_ref t_clist_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_clist_tail, t_clist);
+    while (Prolog_is_cons(t_clist_tail)) {
+      Prolog_get_cons(t_clist_tail, c, t_clist_tail);
       cs.insert(build_@BUILD_REPRESENT@(c, where));
     }
 
     // Check the list is properly terminated.
-    check_nil_terminating(t_clist, where);
+    check_nil_terminating(t_clist_tail, where);
 
     @TOPOLOGY@@CPP_CLASS@* ph;
     ph = new @TOPOLOGY@@CPP_CLASS@(cs@RECYCLE@);
@@ -757,13 +759,15 @@ m4_define(`ppl_@CLASS@_unconstrain_space_dimensions_code',
     PPL_CHECK(ph);
     Variables_Set unconstrain_variables;
     Prolog_term_ref v = Prolog_new_term_ref();
-    while (Prolog_is_cons(t_vlist)) {
-      Prolog_get_cons(t_vlist, v, t_vlist);
+    Prolog_term_ref t_vlist_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_vlist_tail, t_vlist);
+    while (Prolog_is_cons(t_vlist_tail)) {
+      Prolog_get_cons(t_vlist_tail, v, t_vlist_tail);
       unconstrain_variables.insert(term_to_Variable(v, where).id());
     }
 
     // Check the list is properly terminated.
-    check_nil_terminating(t_vlist, where);
+    check_nil_terminating(t_vlist_tail, where);
     ph->unconstrain(unconstrain_variables);
     return PROLOG_SUCCESS;
   }
@@ -987,13 +991,15 @@ m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@s_code',
     @!CLASS_REPRESENT@_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
 
-    while (Prolog_is_cons(t_clist)) {
-      Prolog_get_cons(t_clist, c, t_clist);
+    Prolog_term_ref t_clist_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_clist_tail, t_clist);
+    while (Prolog_is_cons(t_clist_tail)) {
+      Prolog_get_cons(t_clist_tail, c, t_clist_tail);
       cs.insert(build_@CLASS_REPRESENT@(c, where));
     }
 
     // Check the list is properly terminated.
-    check_nil_terminating(t_clist, where);
+    check_nil_terminating(t_clist_tail, where);
 
     ph->add_@CLASS_REPRESENT@s(cs);
     return PROLOG_SUCCESS;
@@ -1014,13 +1020,15 @@ m4_define(`ppl_@CLASS@_refine_with_@REFINE_REPRESENT@s_code',
     @!REFINE_REPRESENT@_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
 
-    while (Prolog_is_cons(t_clist)) {
-      Prolog_get_cons(t_clist, c, t_clist);
+    Prolog_term_ref t_clist_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_clist_tail, t_clist);
+    while (Prolog_is_cons(t_clist_tail)) {
+      Prolog_get_cons(t_clist_tail, c, t_clist_tail);
       cs.insert(build_@REFINE_REPRESENT@(c, where));
     }
 
     // Check the list is properly terminated.
-    check_nil_terminating(t_clist, where);
+    check_nil_terminating(t_clist_tail, where);
 
     ph->refine_with_@REFINE_REPRESENT@s(cs);
     return PROLOG_SUCCESS;
@@ -1770,13 +1778,15 @@ m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_with_to
     @!CONSTRAINER@_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
 
-    while (Prolog_is_cons(t_clist)) {
-      Prolog_get_cons(t_clist, c, t_clist);
+    Prolog_term_ref t_clist_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_clist_tail, t_clist);
+    while (Prolog_is_cons(t_clist_tail)) {
+      Prolog_get_cons(t_clist_tail, c, t_clist_tail);
       cs.insert(build_@CONSTRAINER@(c, where));
     }
 
     // Check the list is properly terminated.
-    check_nil_terminating(t_clist, where);
+    check_nil_terminating(t_clist_tail, where);
 
     unsigned t = term_to_unsigned<unsigned>(t_ti, where);
     lhs->@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign(*rhs, cs, &t);
@@ -1801,13 +1811,15 @@ m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_code',
     @!CONSTRAINER@_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
 
-    while (Prolog_is_cons(t_clist)) {
-      Prolog_get_cons(t_clist, c, t_clist);
+    Prolog_term_ref t_clist_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_clist_tail, t_clist);
+    while (Prolog_is_cons(t_clist_tail)) {
+      Prolog_get_cons(t_clist_tail, c, t_clist_tail);
       cs.insert(build_@CONSTRAINER@(c, where));
     }
 
     // Check the list is properly terminated.
-    check_nil_terminating(t_clist, where);
+    check_nil_terminating(t_clist_tail, where);
 
     lhs->@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign(*rhs, cs, nullptr);
     return PROLOG_SUCCESS;
@@ -1844,13 +1856,15 @@ m4_define(`ppl_@CLASS@_remove_space_dimensions_code',
     PPL_CHECK(ph);
     Variables_Set dead_variables;
     Prolog_term_ref v = Prolog_new_term_ref();
-    while (Prolog_is_cons(t_vlist)) {
-      Prolog_get_cons(t_vlist, v, t_vlist);
+    Prolog_term_ref t_vlist_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_vlist_tail, t_vlist);
+    while (Prolog_is_cons(t_vlist_tail)) {
+      Prolog_get_cons(t_vlist_tail, v, t_vlist_tail);
       dead_variables.insert(term_to_Variable(v, where).id());
     }
 
     // Check the list is properly terminated.
-    check_nil_terminating(t_vlist, where);
+    check_nil_terminating(t_vlist_tail, where);
 
     ph->remove_space_dimensions(dead_variables);
     return PROLOG_SUCCESS;
@@ -1904,13 +1918,15 @@ m4_define(`ppl_@CLASS@_fold_space_dimensions_code',
     PPL_CHECK(ph);
     Variables_Set fold_variables;
     Prolog_term_ref v = Prolog_new_term_ref();
-    while (Prolog_is_cons(t_vlist)) {
-      Prolog_get_cons(t_vlist, v, t_vlist);
+    Prolog_term_ref t_vlist_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_vlist_tail, t_vlist);
+    while (Prolog_is_cons(t_vlist_tail)) {
+      Prolog_get_cons(t_vlist_tail, v, t_vlist_tail);
       fold_variables.insert(term_to_Variable(v, where).id());
     }
 
     // Check the list is properly terminated.
-    check_nil_terminating(t_vlist, where);
+    check_nil_terminating(t_vlist_tail, where);
 
     ph->fold_space_dimensions(fold_variables, term_to_Variable(t_v, where));
     return PROLOG_SUCCESS;
@@ -1931,8 +1947,10 @@ m4_define(`ppl_@CLASS@_map_space_dimensions_code',
     PPL_CHECK(ph);
     Partial_Function pfunc;
     Prolog_term_ref t_pair = Prolog_new_term_ref();
-    while (Prolog_is_cons(t_pfunc)) {
-      Prolog_get_cons(t_pfunc, t_pair, t_pfunc);
+    Prolog_term_ref t_pfunc_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_pfunc_tail, t_pfunc);
+    while (Prolog_is_cons(t_pfunc_tail)) {
+      Prolog_get_cons(t_pfunc_tail, t_pair, t_pfunc_tail);
       Prolog_atom functor;
       size_t arity;
       Prolog_get_compound_name_arity(t_pair, &functor, &arity);
@@ -1950,7 +1968,7 @@ m4_define(`ppl_@CLASS@_map_space_dimensions_code',
     }
 
     // Check the list is properly terminated.
-    check_nil_terminating(t_pfunc, where);
+    check_nil_terminating(t_pfunc_tail, where);
 
     ph->map_space_dimensions(pfunc);
     return PROLOG_SUCCESS;
@@ -1995,13 +2013,15 @@ m4_define(`ppl_@CLASS@_drop_some_non_integer_points_2_code',
     PPL_CHECK(ph);
     Variables_Set variables;
     Prolog_term_ref v = Prolog_new_term_ref();
-    while (Prolog_is_cons(t_vlist)) {
-      Prolog_get_cons(t_vlist, v, t_vlist);
+    Prolog_term_ref t_vlist_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_vlist_tail, t_vlist);
+    while (Prolog_is_cons(t_vlist_tail)) {
+      Prolog_get_cons(t_vlist_tail, v, t_vlist_tail);
       variables.insert(term_to_Variable(v, where).id());
     }
 
     // Check the list is properly terminated.
-    check_nil_terminating(t_vlist, where);
+    check_nil_terminating(t_vlist_tail, where);
 
     Prolog_atom p_cc = term_to_complexity_class(t_cc, where);
     Complexity_Class cc;
@@ -2070,12 +2090,14 @@ m4_define(`ppl_@CLASS@_wrap_assign_code',
 
     Variables_Set vars;
     Prolog_term_ref v = Prolog_new_term_ref();
-    while (Prolog_is_cons(t_vars)) {
-      Prolog_get_cons(t_vars, v, t_vars);
+    Prolog_term_ref t_vars_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_vars_tail, t_vars);
+    while (Prolog_is_cons(t_vars_tail)) {
+      Prolog_get_cons(t_vars_tail, v, t_vars_tail);
       vars.insert(term_to_Variable(v, where).id());
     }
     // Check the list is properly terminated.
-    check_nil_terminating(t_vars, where);
+    check_nil_terminating(t_vars_tail, where);
 
     Prolog_atom p_w = term_to_bounded_integer_type_width(t_w, where);
     Bounded_Integer_Type_Width w;
@@ -2107,12 +2129,14 @@ m4_define(`ppl_@CLASS@_wrap_assign_code',
 
     Constraint_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
-    while (Prolog_is_cons(t_cs)) {
-      Prolog_get_cons(t_cs, c, t_cs);
+    Prolog_term_ref t_cs_tail = Prolog_new_term_ref();
+    Prolog_put_term(t_cs_tail, t_cs);
+    while (Prolog_is_cons(t_cs_tail)) {
+      Prolog_get_cons(t_cs_tail, c, t_cs_tail);
       cs.insert(build_constraint(c, where));
     }
     // Check the list is properly terminated.
-    check_nil_terminating(t_cs, where);
+    check_nil_terminating(t_cs_tail, where);
 
     unsigned complexity = term_to_unsigned<unsigned>(t_complexity, where);
 

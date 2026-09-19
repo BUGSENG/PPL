@@ -815,11 +815,16 @@ add_cons :-
   add_cons(nnc, [A > 1, B >= 0, 4*A + B - 2*C > 5], [A < 0]).
 
 add_cons(T, CS, CS1) :-
+  copy_term(CS, OriginalCS),
+  copy_term(CS1, OriginalCS1),
   clean_ppl_new_Polyhedron_from_space_dimension(T, 3, universe, P),
   ppl_Polyhedron_add_constraints(P, CS),
+  CS == OriginalCS,
   clean_ppl_new_Polyhedron_from_constraints(T, CS, P1),
+  CS == OriginalCS,
   ppl_Polyhedron_equals_Polyhedron(P, P1),
   ppl_Polyhedron_add_constraints(P, CS1),
+  CS1 == OriginalCS1,
   ppl_Polyhedron_is_empty(P),
   !,
   ppl_delete_Polyhedron(P),
