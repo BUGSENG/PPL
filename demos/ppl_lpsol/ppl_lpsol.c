@@ -1370,7 +1370,9 @@ prepare_args(const char* file_name) {
   glp_mpscp glpk_mpscp;
   int num_integer_variables;
   ppl_dimension_type* integer_variables;
-  struct timeval saved_ru_utime;
+#ifdef PPL_LPSOL_SUPPORTS_TIMINGS
+  struct timeval saved_ru_utime = { 0, 0 };
+#endif /* defined(PPL_LPSOL_SUPPORTS_TIMINGS) */
   args_t* args;
 
   set_output_file(file_name);
@@ -1579,7 +1581,9 @@ prepare_args(const char* file_name) {
   args->num_integer_variables = num_integer_variables;
   args->integer_variables = integer_variables;
   mpz_init_set(args->den_lcm, den_lcm);
+#ifdef PPL_LPSOL_SUPPORTS_TIMINGS
   args->saved_ru_utime = saved_ru_utime;
+#endif /* defined(PPL_LPSOL_SUPPORTS_TIMINGS) */
 
   mpz_clear(den_lcm);
 
