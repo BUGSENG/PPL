@@ -55,7 +55,7 @@ Binary_Operator<C_Expr>
 }
 
 inline
-Binary_Operator<C_Expr>::~Binary_Operator<C_Expr>() {
+Binary_Operator<C_Expr>::~Binary_Operator() {
 }
 
 inline Concrete_Expression_Type
@@ -89,7 +89,7 @@ Unary_Operator<C_Expr>
 }
 
 inline
-Unary_Operator<C_Expr>::~Unary_Operator<C_Expr>() {
+Unary_Operator<C_Expr>::~Unary_Operator() {
 }
 
 inline Concrete_Expression_Type
@@ -116,7 +116,7 @@ Cast_Operator(const Concrete_Expression_Type type,
 }
 
 inline
-Cast_Operator<C_Expr>::~Cast_Operator<C_Expr>() {
+Cast_Operator<C_Expr>::~Cast_Operator() {
 }
 
 inline Concrete_Expression_Type
@@ -138,7 +138,7 @@ Integer_Constant(Concrete_Expression_Type type,
 }
 
 inline
-Integer_Constant<C_Expr>::~Integer_Constant<C_Expr>() {
+Integer_Constant<C_Expr>::~Integer_Constant() {
 }
 
 inline
@@ -151,7 +151,7 @@ Floating_Point_Constant(const char* value_string,
 }
 
 inline
-Floating_Point_Constant<C_Expr>::~Floating_Point_Constant<C_Expr>() {
+Floating_Point_Constant<C_Expr>::~Floating_Point_Constant() {
   delete[] value;
 }
 
@@ -172,7 +172,7 @@ Approximable_Reference(Concrete_Expression_Type type,
 }
 
 inline
-Approximable_Reference<C_Expr>::~Approximable_Reference<C_Expr>() {
+Approximable_Reference<C_Expr>::~Approximable_Reference() {
 }
 
 inline Concrete_Expression_Type

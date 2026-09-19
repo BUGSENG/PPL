@@ -42,7 +42,7 @@ template <>
 class Concrete_Expression<C_Expr> : public Concrete_Expression_Common<C_Expr> {
 public:
   //! Builds a concrete expression of the given kind.
-  Concrete_Expression<C_Expr>(Concrete_Expression_Type type, C_Expr_Kind KIND);
+  Concrete_Expression(Concrete_Expression_Type type, C_Expr_Kind KIND);
 
   //! Returns the type of \* this.
   Concrete_Expression_Type type() const;
@@ -62,13 +62,13 @@ class Binary_Operator<C_Expr> : public Concrete_Expression<C_Expr>,
                                 public Binary_Operator_Common<C_Expr> {
 public:
   //! Constructor from operator, lhs and rhs.
-  Binary_Operator<C_Expr>(Concrete_Expression_Type type,
-                          Concrete_Expression_BOP binary_operator,
-                          const Concrete_Expression<C_Expr>* left_hand_side,
-                          const Concrete_Expression<C_Expr>* right_hand_side);
+  Binary_Operator(Concrete_Expression_Type type,
+                  Concrete_Expression_BOP binary_operator,
+                  const Concrete_Expression<C_Expr>* left_hand_side,
+                  const Concrete_Expression<C_Expr>* right_hand_side);
 
   //! Do-nothing destructor.
-  ~Binary_Operator<C_Expr>();
+  ~Binary_Operator();
 
   //! Returns the type of \p *this.
   Concrete_Expression_Type type() const;
@@ -116,12 +116,12 @@ class Unary_Operator<C_Expr> : public Concrete_Expression<C_Expr>,
                                public Unary_Operator_Common<C_Expr> {
 public:
   //! Constructor from operator and argument.
-  Unary_Operator<C_Expr>(Concrete_Expression_Type type,
-                         Concrete_Expression_UOP unary_operator,
-                         const Concrete_Expression<C_Expr>* argument);
+  Unary_Operator(Concrete_Expression_Type type,
+                 Concrete_Expression_UOP unary_operator,
+                 const Concrete_Expression<C_Expr>* argument);
 
   //! Do-nothing destructor.
-  ~Unary_Operator<C_Expr>();
+  ~Unary_Operator();
 
   //! Returns the type of \p *this.
   Concrete_Expression_Type type() const;
@@ -157,11 +157,11 @@ class Cast_Operator<C_Expr>
     public Cast_Operator_Common<C_Expr> {
 public:
   //! Constructor from cast type and argument.
-  Cast_Operator<C_Expr>(Concrete_Expression_Type type,
-                        const Concrete_Expression<C_Expr>* ar);
+  Cast_Operator(Concrete_Expression_Type type,
+                const Concrete_Expression<C_Expr>* ar);
 
   //! Do-nothing destructor.
-  ~Cast_Operator<C_Expr>();
+  ~Cast_Operator();
 
   //! Returns the type of \p *this.
   Concrete_Expression_Type type() const;
@@ -182,11 +182,11 @@ class Integer_Constant<C_Expr>
     public Integer_Constant_Common<C_Expr> {
 public:
   //! Constructor from type and value.
-  Integer_Constant<C_Expr>(Concrete_Expression_Type type,
-                  const Integer_Interval& val);
+  Integer_Constant(Concrete_Expression_Type type,
+                   const Integer_Interval& val);
 
   //! Do-nothing destructor.
-  ~Integer_Constant<C_Expr>();
+  ~Integer_Constant();
 
   //! Returns the type of \p *this.
   Concrete_Expression_Type type() const;
@@ -204,11 +204,11 @@ class Floating_Point_Constant<C_Expr>
     public Floating_Point_Constant_Common<C_Expr> {
 public:
   //! Constructor from value.
-  Floating_Point_Constant<C_Expr>(const char* value_string,
-                                  unsigned int string_size);
+  Floating_Point_Constant(const char* value_string,
+                          unsigned int string_size);
 
   //! Do-nothing destructor.
-  ~Floating_Point_Constant<C_Expr>();
+  ~Floating_Point_Constant();
 
   //! Returns the type of \p *this.
   Concrete_Expression_Type type() const;
@@ -227,12 +227,12 @@ class Approximable_Reference<C_Expr>
     public Approximable_Reference_Common<C_Expr> {
 public:
   //! Builds a reference to the entity having the given index.
-  Approximable_Reference<C_Expr>(Concrete_Expression_Type type,
-                                 const Integer_Interval& val,
-                                 dimension_type index);
+  Approximable_Reference(Concrete_Expression_Type type,
+                         const Integer_Interval& val,
+                         dimension_type index);
 
   //! Do-nothing destructor.
-  ~Approximable_Reference<C_Expr>();
+  ~Approximable_Reference();
 
   //! Returns the type of \p *this.
   Concrete_Expression_Type type() const;

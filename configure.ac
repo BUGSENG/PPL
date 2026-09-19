@@ -132,6 +132,13 @@ AC_ARG_WITH(cxx,
   AS_HELP_STRING([--with-cxx=XXX], [use XXX as the C++ compiler]),
   CXX=$with_cxx)
 
+# Read additional C++ flags before selecting the language standard, so
+# compiler and library checks use the same options as the build.
+AC_ARG_WITH(cxxflags,
+  AS_HELP_STRING([--with-cxxflags=XXX],
+                 [add XXX to the options for the C++ compiler]),
+  CXXFLAGS="$CXXFLAGS $with_cxxflags")
+
 # Checks for programs.
 
 # Note that AC_PROG_CC must precede the first use of $GCC and AC_PROG_CXX
@@ -209,6 +216,10 @@ save_CXXFLAGS="$CXXFLAGS"
 AC_PROG_CXX
 CXXFLAGS="$save_CXXFLAGS"
 
+# Select C++17 explicitly, including when the compiler defaults to a newer
+# standard or user-supplied flags select a different one.
+PPL_REQUIRE_CXX17
+
 # The Intel C++ compiler masquerades as g++, but we want to know.
 if test x"$GXX" = xyes
 then
@@ -253,7 +264,7 @@ then
   AC_MSG_CHECKING([whether we are actually using llvm-g++])
   AC_LANG_PUSH(C++)
   save_CXXFLAGS="$CXXFLAGS"
-  CXXFLAGS="-fplugin-arg-dragonegg-emit-ir -S"
+  CXXFLAGS="$ppl_cxx17_flag -fplugin-arg-dragonegg-emit-ir -S"
   AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
 int main() {
   return 0;
@@ -273,6 +284,15 @@ AC_PROG_FGREP
 AC_PROG_EGREP
 AC_PROG_SED
 AC_PROG_CXXCPP
+# Autoconf's preprocessor checks do not use CXXFLAGS.
+CXXCPP="$CXXCPP $ppl_cxx17_flag"
+AC_LANG_PUSH(C++)
+AC_PREPROC_IFELSE([AC_LANG_SOURCE([[
+#if __cplusplus != 201703L
+#error C++17 language mode is required
+#endif
+]])], [], [AC_MSG_ERROR([the C++ preprocessor must support C++17 (see config.log)])])
+AC_LANG_POP(C++)
 AC_PROG_MAKE_SET
 AC_PROG_INSTALL
 
@@ -634,7 +654,7 @@ if test x"$enable_thread_safe" = xyes
 then
   AC_DEFINE(PPL_THREAD_SAFE, 1, [The library is (conditionally) thread safe when this is defined.])
   CFLAGS="$CFLAGS -pthread"
-  CXXFLAGS="$CXXFLAGS -std=c++11 -pthread"
+  CXXFLAGS="$CXXFLAGS -pthread"
   extra_libraries="${extra_libraries} -pthread"
 fi
 
@@ -801,12 +821,6 @@ AC_ARG_WITH(cflags,
   AS_HELP_STRING([--with-cflags=XXX],
                  [add XXX to the options for the C compiler]),
   CFLAGS="$CFLAGS $with_cflags")
-
-# Allow additions to C++ compilation flags.
-AC_ARG_WITH(cxxflags,
-  AS_HELP_STRING([--with-cxxflags=XXX],
-                 [add XXX to the options for the C++ compiler]),
-  CXXFLAGS="$CXXFLAGS $with_cxxflags")
 
 # Checks for C typedefs, structures, compiler and architecture characteristics.
 AC_LANG(C)
@@ -1698,9 +1712,6 @@ then
     CXXFLAGS="$CXXFLAGS -W -Wall -Wno-type-limits"
   fi
 fi
-
-# Check if the C++ compiler supports C++11 features.
-AC_CHECK_CXX11
 
 AC_SUBST(LIBEXT, [$libext])
 AC_SUBST(SHREXT, [$shrext_cmds])

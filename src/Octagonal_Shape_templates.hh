@@ -47,12 +47,13 @@ Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
   const dimension_type num_dimensions = ph.space_dimension();
 
   if (ph.marked_empty()) {
-    *this = Octagonal_Shape(num_dimensions, EMPTY);
+    Octagonal_Shape tmp(num_dimensions, EMPTY);
+    m_swap(tmp);
     return;
   }
 
   if (num_dimensions == 0) {
-    *this = Octagonal_Shape(num_dimensions, UNIVERSE);
+    // The initial state already represents the zero-dimensional universe.
     return;
   }
 
@@ -60,7 +61,8 @@ Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
   // or when the process has polynomial complexity.
   if (complexity == ANY_COMPLEXITY
       || (!ph.has_pending_constraints() && ph.generators_are_up_to_date())) {
-    *this = Octagonal_Shape(ph.generators());
+    Octagonal_Shape tmp(ph.generators());
+    m_swap(tmp);
     return;
   }
 
@@ -1103,9 +1105,11 @@ Octagonal_Shape<T>::minimized_congruences() const {
     // we have a unary equality constraint.
     {
       const Variable x(i/2);
-      const N& c_ii_i = matrix[i + 1][i];
+      const auto m_ii = matrix[i + 1];
+      const N& c_ii_i = m_ii[i];
 #ifndef NDEBUG
-      const N& c_i_ii = matrix[i][i + 1];
+      const auto m_i = matrix[i];
+      const N& c_i_ii = m_i[i + 1];
       PPL_ASSERT(is_additive_inverse(c_i_ii, c_ii_i));
 #endif
       numer_denom(c_ii_i, numer, denom);
@@ -1118,10 +1122,12 @@ Octagonal_Shape<T>::minimized_congruences() const {
     // `i' does not belong to the singular equivalence class.
     // we have a binary equality constraint.
     {
-      const N& c_i_li = matrix[i][lead_i];
+      const auto m_i = matrix[i];
+      const N& c_i_li = m_i[lead_i];
 #ifndef NDEBUG
       using namespace Implementation::Octagonal_Shapes;
-      const N& c_ii_lii = matrix[i + 1][coherent_index(lead_i)];
+      const auto m_ii = matrix[i + 1];
+      const N& c_ii_lii = m_ii[coherent_index(lead_i)];
       PPL_ASSERT(is_additive_inverse(c_ii_lii, c_i_li));
 #endif
       const Variable x(lead_i/2);
@@ -1610,7 +1616,8 @@ Octagonal_Shape<T>::is_strong_coherent() const {
     for (dimension_type j = matrix.row_size(i); j-- > 0; ) {
       // Note: on the main diagonal only PLUS_INFINITY can occur.
       if (i != j) {
-        const N& m_cj_j = matrix[coherent_index(j)][j];
+        const auto m_cj = matrix[coherent_index(j)];
+        const N& m_cj_j = m_cj[j];
         if (!is_plus_infinity(m_i_ci)
             && !is_plus_infinity(m_cj_j)) {
           // Compute (m_i_ci + m_cj_j)/2 into `semi_sum',
@@ -2707,7 +2714,8 @@ Octagonal_Shape<T>::strong_coherence_assign() {
       for (dimension_type j = 0, rs_i = i_iter.row_size();
            j < rs_i; ++j) {
         if (i != j) {
-          const N& x_cj_j = matrix[coherent_index(j)][j];
+          const auto x_cj = matrix[coherent_index(j)];
+          const N& x_cj_j = x_cj[j];
           if (!is_plus_infinity(x_cj_j)) {
             add_assign_r(semi_sum, x_i_ci, x_cj_j, ROUND_UP);
             div_2exp_assign_r(semi_sum, semi_sum, 1, ROUND_UP);
@@ -2726,7 +2734,8 @@ Octagonal_Shape<T>::tight_coherence_would_make_empty() const {
   PPL_ASSERT(marked_strongly_closed());
   for (dimension_type i = 0; i < 2*space_dim; i += 2) {
     const dimension_type ci = i + 1;
-    const N& mat_i_ci = matrix[i][ci];
+    const auto mat_i = matrix[i];
+    const N& mat_i_ci = mat_i[ci];
     if (!is_plus_infinity(mat_i_ci)
         // Check for oddness of `mat_i_ci'.
         && !is_even(mat_i_ci)

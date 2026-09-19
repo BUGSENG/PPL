@@ -134,6 +134,12 @@ library.  These switches are
   --with-cflags=XXX       add XXX to the options for the C compiler
   --with-cxxflags=XXX     add XXX to the options for the C++ compiler
 
+PPL requires C++17.  The configure script checks for a compiler option
+that selects C++17 and uses it for C++ configuration checks and builds,
+including thread-safe builds.  This option takes precedence over
+language-standard options in `CXXFLAGS' and `--with-cxxflags'.  Compilers
+that cannot provide C++17 are rejected during configuration.
+
 Among other things, the ability to specify the C and C++ compilation
 flags allows you to use special compilation options ---such as
 `-fno-threadsafe-statics'--- that, while not safe for general use,
@@ -142,42 +148,13 @@ may be adequate for your particular application.
 Let us take the occasion to stress, once again, the fact that you
 must use exactly the same C++ compiler to compile the C++ interface of GMP,
 the PPL and your application, if it uses the C++ interface of the PPL.
-It should be noted that no version of GCC prior to 4.0.3 is known to
-reliably compile PPL 0.10.
+For example, if you have installed a C++17-capable toolchain and built
+GMP with it, select that toolchain and GMP installation together:
 
-Here is an example of a configuration that uses the Intel C/C++ compiler
-version 11.1.x.  Assuming you have configured GMP with a command like
-
-  CC=icc CXX=icpc /path/to/gmp-5.0.1/configure --enable-cxx \
-    --prefix=/opt/intel/Compiler/11.1/072 \
-    --libdir=/opt/intel/Compiler/11.1/072/lib/intel64
-
-you can configure the PPL with a command like
-
-  /path/to/ppl-x.y/configure --with-cxx=icpc --with-cc=icc \
-    --with-cxxflags=-pch \
-    --with-gmp=/opt/intel/Compiler/11.1/072
-
-Notice that the `--with-cxxflags' option is not essential here and is
-only included to show how extra compiler options can be passed to the
-configure script.
-
-As another example, here is how you can compile the PPL with
-Comeau C/C++ 4.3.10.1.  First configure GMP with a command like
-
-  CXX=como /path/to/gmp-5.0.1/configure --enable-cxx \
-    --disable-shared --prefix=/opt/comeau/local
-
-Then you can configure the PPL with a command like
-
-  /path/to/ppl/configure --with-cc="como --c" --with-cxx="como -tused" \
-    --with-cxxflags="-g++ --remarks --long_long \
-    --display_error_number --diag_suppress 340,401,679" \
-    --disable-shared --with-gmp=/opt/comeau/local
-
-Notice the use of the option `--disable-shared' both in the configuration
-of GMP and the configuration of the PPL.  This is due to the fact that
-Comeau C/C++ 4.3.10.1 does not support shared libraries.
+  /path/to/ppl/configure \
+    --with-cc=/path/to/toolchain/bin/cc \
+    --with-cxx=/path/to/toolchain/bin/c++ \
+    --with-gmp=/path/to/gmp
 
 
 4. Enabling the Use of Alternative Coefficient Types
@@ -511,7 +488,6 @@ source paths:
   $ mkdir ppl-coverage
   $ cd ppl-coverage
   $ CC=/path/to/llvm/bin/clang CXX=/path/to/llvm/bin/clang++ \
-      CXXFLAGS=-std=c++11 \
       LLVM_COV=/path/to/llvm/bin/llvm-cov \
       LLVM_PROFDATA=/path/to/llvm/bin/llvm-profdata \
       /path/to/ppl/configure --enable-mcdc-coverage \
@@ -520,15 +496,14 @@ source paths:
   $ make -j14 coverage
 
 Add the usual GMP and other configuration options as needed.  Choose
-the job count for the machine.  Select C++11 explicitly with newer LLVM
-installations, whose default language mode and standard library may
-omit std::set_unexpected, which the test harness uses.  Assertions and
-optimization retain their ordinary configure meanings; the example
-enables assertions and disables optimization explicitly.  Run `make
-clean' before changing instrumentation or compiler flags in an existing
-build directory.  The coverage option cannot be
-combined with gcov coverage (`--enable-coverage'), profiling
-(`--enable-profiling'), or Valgrind testing.  With coverage disabled,
+the job count for the machine.  C++17 is selected automatically, as in
+ordinary builds.  Assertions and optimization retain their ordinary
+configure meanings; the example enables assertions and disables
+optimization explicitly.  Run `make clean' before changing
+instrumentation or compiler flags in an existing build directory.
+The coverage option cannot be combined with gcov coverage
+(`--enable-coverage'), profiling (`--enable-profiling'), or Valgrind
+testing.  With coverage disabled,
 LLVM's coverage tools are not required.
 
 `make coverage' builds and runs the configured `make check' suite with

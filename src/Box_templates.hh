@@ -330,7 +330,8 @@ Box<ITV>::Box(const Octagonal_Shape<T>& oct, Complexity_Class)
     const dimension_type cii = ii + 1;
 
     // Set the upper bound.
-    const Coeff& twice_ub = oct.matrix[cii][ii];
+    const auto oct_cii = oct.matrix[cii];
+    const Coeff& twice_ub = oct_cii[ii];
     if (!is_plus_infinity(twice_ub)) {
       assign_r(upper_bound, twice_ub, ROUND_NOT_NEEDED);
       div_2exp_assign_r(upper_bound, upper_bound, 1, ROUND_NOT_NEEDED);
@@ -338,7 +339,8 @@ Box<ITV>::Box(const Octagonal_Shape<T>& oct, Complexity_Class)
     }
 
     // Set the lower bound.
-    const Coeff& twice_lb = oct.matrix[ii][cii];
+    const auto oct_ii = oct.matrix[ii];
+    const Coeff& twice_lb = oct_ii[cii];
     if (!is_plus_infinity(twice_lb)) {
       assign_r(lower_bound, twice_lb, ROUND_NOT_NEEDED);
       neg_assign_r(lower_bound, lower_bound, ROUND_NOT_NEEDED);
