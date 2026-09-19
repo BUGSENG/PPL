@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <cmath>
 #include <limits>
 
 namespace {
@@ -87,6 +88,68 @@ test_shifts() {
     && to == 0;
 }
 
+// Check both the result relation and the value, including preservation of
+// the destination when an overflowing result cannot be represented.
+template <typename To, typename From>
+bool
+check_float_conversion(From from, Rounding_Dir dir,
+                       Result expected_result, To expected) {
+  To to = 42;
+  const Result result = assign_r(to, from, dir);
+  if (result != expected_result || to != expected) {
+    nout << "floating conversion: integer digits="
+         << std::numeric_limits<To>::digits
+         << ", floating digits=" << std::numeric_limits<From>::digits
+         << ", from=" << from << ", rounding=" << dir
+         << ", expected=" << +expected << ", actual=" << +to
+         << ", expected result=" << expected_result
+         << ", actual result=" << result << endl;
+    return false;
+  }
+  return true;
+}
+
+// Integer maxima may round outward when converted to floating point.
+// Check the first overflowing power of two and the adjacent integer
+// inside the range, as well as signed minima and negative overflow.
+template <typename To, typename From>
+bool
+test_float_int_boundaries() {
+  const To min = std::numeric_limits<To>::min();
+  const To max = std::numeric_limits<To>::max();
+  const From upper = std::ldexp(From(1), std::numeric_limits<To>::digits);
+  const From inside = std::floor(std::nextafter(upper, From(0)));
+  if (!check_float_conversion(upper, ROUND_DOWN, V_GT_SUP, max)
+      || !check_float_conversion(inside, ROUND_DOWN, V_EQ,
+                                static_cast<To>(inside))
+      || !check_float_conversion(upper, ROUND_IGNORE,
+                                V_LT_PLUS_INFINITY | V_UNREPRESENTABLE,
+                                To(42)))
+    return false;
+  if (std::numeric_limits<To>::is_signed) {
+    const From below = std::nextafter(-upper,
+                                      -std::numeric_limits<From>::infinity());
+    return check_float_conversion(-upper, ROUND_DOWN, V_EQ, min)
+      && check_float_conversion(below, ROUND_UP, V_LT_INF, min);
+  }
+  return check_float_conversion(From(-1), ROUND_UP, V_LT_INF, To(0));
+}
+
+template <typename From>
+bool
+test_float_conversions() {
+  return test_float_int_boundaries<signed char, From>()
+    && test_float_int_boundaries<unsigned char, From>()
+    && test_float_int_boundaries<short, From>()
+    && test_float_int_boundaries<unsigned short, From>()
+    && test_float_int_boundaries<int, From>()
+    && test_float_int_boundaries<unsigned int, From>()
+    && test_float_int_boundaries<long, From>()
+    && test_float_int_boundaries<unsigned long, From>()
+    && test_float_int_boundaries<long long, From>()
+    && test_float_int_boundaries<unsigned long long, From>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -100,4 +163,10 @@ BEGIN_MAIN
   DO_TEST(test_shifts<int>);
   DO_TEST(test_shifts<long>);
   DO_TEST(test_shifts<long long>);
+#if PPL_SUPPORTED_FLOAT
+  DO_TEST(test_float_conversions<float>);
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  DO_TEST(test_float_conversions<double>);
+#endif
 END_MAIN
