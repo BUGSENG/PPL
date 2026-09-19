@@ -1080,8 +1080,8 @@ assign_mpq_numeric_float(mpq_class& to, const long double from) {
     neg = true;
     n = -n;
   }
-  const long double mult = static_cast<long double>(ULONG_MAX) + 1.0L;
   const unsigned int bits = sizeof(unsigned long) * CHAR_BIT;
+  const long double mult = std::ldexp(1.0L, static_cast<int>(bits));
   while (true) {
     n *= mult;
     exp -= bits;
