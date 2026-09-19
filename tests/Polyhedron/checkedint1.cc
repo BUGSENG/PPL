@@ -150,6 +150,79 @@ test_float_conversions() {
     && test_float_int_boundaries<unsigned long long, From>();
 }
 
+// Use GMP floor/ceiling as an oracle, avoiding native arithmetic on values
+// that may overflow. An unrepresentable result has no value to compare.
+template <typename Type>
+bool
+check_integer_result(const mpq_class& exact, Rounding_Dir dir,
+                     Result result, Type computed) {
+  mpz_class lower, upper, rounded;
+  assign_r(lower, std::numeric_limits<Type>::min(), ROUND_NOT_NEEDED);
+  assign_r(upper, std::numeric_limits<Type>::max(), ROUND_NOT_NEEDED);
+  if (round_down(dir))
+    mpz_fdiv_q(rounded.get_mpz_t(), exact.get_num_mpz_t(),
+               exact.get_den_mpz_t());
+  else
+    mpz_cdiv_q(rounded.get_mpz_t(), exact.get_num_mpz_t(),
+               exact.get_den_mpz_t());
+
+  Result expected_result;
+  if (rounded < lower) {
+    expected_result = round_up(dir)
+      ? V_LT_INF : V_GT_MINUS_INFINITY | V_UNREPRESENTABLE;
+    rounded = lower;
+  }
+  else if (rounded > upper) {
+    expected_result = round_down(dir)
+      ? V_GT_SUP : V_LT_PLUS_INFINITY | V_UNREPRESENTABLE;
+    rounded = upper;
+  }
+  else
+    expected_result = exact == rounded ? V_EQ
+      : (exact > rounded ? V_GT : V_LT);
+
+  mpz_class actual;
+  assign_r(actual, computed, ROUND_NOT_NEEDED);
+  if (result != expected_result
+      || ((expected_result & V_UNREPRESENTABLE) == 0 && actual != rounded)) {
+    nout << "integer arithmetic: digits=" << std::numeric_limits<Type>::digits
+         << ", signed=" << std::numeric_limits<Type>::is_signed
+         << ", exact=" << exact << ", rounding=" << dir
+         << ", expected=" << rounded << ", actual=" << actual
+         << ", expected result=" << expected_result
+         << ", actual result=" << result << endl;
+    return false;
+  }
+  return true;
+}
+
+// Conversion can overflow when rounding a fractional remainder even if
+// its truncated integer part fits: test both ends and both directions.
+template <typename Type>
+bool
+test_rational_int_boundaries() {
+  mpz_class min, max;
+  assign_r(min, std::numeric_limits<Type>::min(), ROUND_NOT_NEEDED);
+  assign_r(max, std::numeric_limits<Type>::max(), ROUND_NOT_NEEDED);
+  const mpq_class half(1, 2);
+  const mpq_class values[] = {
+    min - 3*half, min - half, min, min + half,
+    -half, 0, half, max - half, max, max + half, max + 3*half
+  };
+  const Rounding_Dir directions[] = {
+    ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION
+  };
+  for (const mpq_class& value : values) {
+    for (Rounding_Dir dir : directions) {
+      Type to = 42;
+      const Result result = assign_r(to, value, dir);
+      if (!check_integer_result(value, dir, result, to))
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -172,4 +245,14 @@ BEGIN_MAIN
 #if PPL_SUPPORTED_LONG_DOUBLE
   DO_TEST(test_float_conversions<long double>);
 #endif
+  DO_TEST(test_rational_int_boundaries<signed char>);
+  DO_TEST(test_rational_int_boundaries<unsigned char>);
+  DO_TEST(test_rational_int_boundaries<short>);
+  DO_TEST(test_rational_int_boundaries<unsigned short>);
+  DO_TEST(test_rational_int_boundaries<int>);
+  DO_TEST(test_rational_int_boundaries<unsigned int>);
+  DO_TEST(test_rational_int_boundaries<long>);
+  DO_TEST(test_rational_int_boundaries<unsigned long>);
+  DO_TEST(test_rational_int_boundaries<long long>);
+  DO_TEST(test_rational_int_boundaries<unsigned long long>);
 END_MAIN
