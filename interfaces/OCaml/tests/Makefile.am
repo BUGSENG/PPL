@@ -62,6 +62,7 @@ OCAMLC_COMPILE_FLAGS = \
 -I @mlgmp_dir@ -I .. -ccopt -g -ccopt -Wno-write-strings
 
 OCAMLC_LINK_FLAGS = \
+-ccopt "$(AM_CXXFLAGS) $(CXXFLAGS) $(LDFLAGS)" \
 -cclib -lmlgmp -cclib -lmpfr \
 `echo " $(extra_libraries) " | $(SED) -e "s/ -R[^ ]*//g" -e "s/ -/ -cclib -/g"`
 
