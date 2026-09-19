@@ -37,7 +37,8 @@ endif !VALGRIND_TESTS_ENABLED
 SWI_CFLI_FILES = swi_cfli.hh
 
 SWI_UNIT_TESTS = \
-swi_term_tests.pl
+swi_term_tests.pl \
+swi_domain_tests.pl
 
 EXTRA_DIST = \
 ppl_interface_generator_swiprolog_cc.m4 \
