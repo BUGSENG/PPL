@@ -223,6 +223,48 @@ test_rational_int_boundaries() {
   return true;
 }
 
+// Cover all sign combinations, cancellation, zero, and overflow next to
+// native bounds. GMP computes the exact answers without native overflow.
+template <typename Type>
+bool
+test_signed_arithmetic() {
+  const Type values[] = {
+    std::numeric_limits<Type>::min(), -2, -1, 0, 1, 2,
+    std::numeric_limits<Type>::max()
+  };
+  const Rounding_Dir directions[] = {
+    ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION
+  };
+  for (Type x : values) {
+    for (Type y : values) {
+      mpz_class gx, gy;
+      assign_r(gx, x, ROUND_NOT_NEEDED);
+      assign_r(gy, y, ROUND_NOT_NEEDED);
+      for (Rounding_Dir dir : directions) {
+        Type to = 42;
+        Result result = add_assign_r(to, x, y, dir);
+        if (!check_integer_result(mpq_class(gx + gy), dir, result, to)) {
+          nout << "addition: " << gx << ", " << gy << endl;
+          return false;
+        }
+        to = 42;
+        result = sub_assign_r(to, x, y, dir);
+        if (!check_integer_result(mpq_class(gx - gy), dir, result, to)) {
+          nout << "subtraction: " << gx << ", " << gy << endl;
+          return false;
+        }
+        to = 42;
+        result = mul_assign_r(to, x, y, dir);
+        if (!check_integer_result(mpq_class(gx * gy), dir, result, to)) {
+          nout << "multiplication: " << gx << ", " << gy << endl;
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -255,4 +297,9 @@ BEGIN_MAIN
   DO_TEST(test_rational_int_boundaries<unsigned long>);
   DO_TEST(test_rational_int_boundaries<long long>);
   DO_TEST(test_rational_int_boundaries<unsigned long long>);
+  DO_TEST(test_signed_arithmetic<signed char>);
+  DO_TEST(test_signed_arithmetic<short>);
+  DO_TEST(test_signed_arithmetic<int>);
+  DO_TEST(test_signed_arithmetic<long>);
+  DO_TEST(test_signed_arithmetic<long long>);
 END_MAIN
