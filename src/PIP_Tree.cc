@@ -1853,7 +1853,9 @@ PIP_Tree_Node::ascii_load(std::istream& s) {
   if (!(s >> str) || str != "constraints_") {
     return false;
   }
-  constraints_.ascii_load(s);
+  if (!constraints_.ascii_load(s)) {
+    return false;
+  }
 
   if (!(s >> str) || str != "artificial_parameters(") {
     return false;

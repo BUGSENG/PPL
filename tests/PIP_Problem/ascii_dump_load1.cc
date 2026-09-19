@@ -382,6 +382,37 @@ test11() {
   return ok;
 }
 
+bool
+test12() {
+  PIP_Problem pip(1);
+  pip.solve();
+
+  std::stringstream dump;
+  pip.ascii_dump(dump);
+  string serialized = dump.str();
+
+  PIP_Problem valid;
+  if (!valid.ascii_load(dump) || !valid.OK()) {
+    return false;
+  }
+
+  const string constraints_header = "constraints_\n";
+  const string::size_type begin = serialized.find(constraints_header);
+  const string::size_type end
+    = serialized.find("artificial_parameters(", begin);
+  if (begin == string::npos || end == string::npos) {
+    return false;
+  }
+
+  // Constraint_System::ascii_load() rejects this token without setting failbit.
+  // Loading the containing solution node must propagate that rejection.
+  serialized.replace(begin + constraints_header.size(),
+                     end - begin - constraints_header.size(), "invalid\n");
+  std::istringstream malformed(serialized);
+  PIP_Problem rejected;
+  return !rejected.ascii_load(malformed);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -396,4 +427,5 @@ BEGIN_MAIN
   DO_TEST_F8(test09);
   DO_TEST(test10);
   DO_TEST_F8(test11);
+  DO_TEST(test12);
 END_MAIN
