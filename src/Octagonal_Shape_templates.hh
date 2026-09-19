@@ -2560,12 +2560,6 @@ Octagonal_Shape<T>::strong_closure_assign() const {
   const row_iterator m_begin = x.matrix.row_begin();
   const row_iterator m_end = x.matrix.row_end();
 
-  // Fill the main diagonal with zeros.
-  for (row_iterator i = m_begin; i != m_end; ++i) {
-    PPL_ASSERT(is_plus_infinity((*i)[i.index()]));
-    assign_r((*i)[i.index()], 0, ROUND_NOT_NEEDED);
-  }
-
   // This algorithm is given by two steps: the first one is a simple
   // adaptation of the `shortest-path closure' using the Floyd-Warshall
   // algorithm; the second one is the `strong-coherence' algorithm.
@@ -2586,6 +2580,13 @@ Octagonal_Shape<T>::strong_closure_assign() const {
   row_reference x_ck;
   row_reference x_i;
   row_reference x_ci;
+
+  // Acquire the temporary storage before changing the diagonal: an
+  // allocation failure must leave the octagon ready for another closure.
+  for (row_iterator i = m_begin; i != m_end; ++i) {
+    PPL_ASSERT(is_plus_infinity((*i)[i.index()]));
+    assign_r((*i)[i.index()], 0, ROUND_NOT_NEEDED);
+  }
 
   // Since the index `j' of the inner loop will go from 0 up to `i',
   // the three nested loops have to be executed twice.
