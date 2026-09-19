@@ -1479,7 +1479,7 @@ term_to_control_parameter_name(Prolog_term_ref t, const char* where) {
   if (Prolog_is_atom(t)) {
     Prolog_atom name;
     if (Prolog_get_atom_name(t, &name)
-        && (name == a_pricing || name == a_cutting_strategy))
+        && name == a_pricing)
       return name;
   }
   throw not_a_control_parameter_name(t, where);
@@ -1503,9 +1503,7 @@ term_to_control_parameter_value(Prolog_term_ref t, const char* where) {
     if (Prolog_get_atom_name(t, &name)
         && (name == a_pricing_steepest_edge_float
             || name == a_pricing_steepest_edge_exact
-            || name == a_pricing_textbook
-            || name == a_cutting_strategy_first
-            || name == a_cutting_strategy_deepest))
+            || name == a_pricing_textbook))
       return name;
   }
   throw not_a_control_parameter_value(t, where);
