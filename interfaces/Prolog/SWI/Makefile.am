@@ -36,6 +36,9 @@ endif !VALGRIND_TESTS_ENABLED
 
 SWI_CFLI_FILES = swi_cfli.hh
 
+SWI_UNIT_TESTS = \
+swi_term_tests.pl
+
 EXTRA_DIST = \
 ppl_interface_generator_swiprolog_cc.m4 \
 $(SWI_CFLI_FILES) \
@@ -44,6 +47,8 @@ pl_clpq.cc \
 pl_clpq.pl \
 swi_pl_check.pl \
 swi_prolog_generated_test.pl \
+swi_test_driver.pl \
+$(SWI_UNIT_TESTS) \
 README.swiprolog
 
 AM_CPPFLAGS = \
@@ -275,7 +280,19 @@ EXPECTED_PCHK = $(srcdir)/../tests/expected_pchk_$(COEFFICIENT_MNEMONIC)
 
 endif !ASSERTIONS_ENABLED
 
-check-local: pl_check_test clpq_test clpq2_test ppl_prolog_generated_test
+check-local: pl_check_test clpq_test clpq2_test ppl_prolog_generated_test swi_unit_tests
+
+.PHONY: swi_unit_tests
+
+swi_unit_tests: swi_test_driver.pl $(SWI_UNIT_TESTS) ppl_pl$(EXEEXT)
+	set --; for test in $(SWI_UNIT_TESTS); do \
+	  set -- "$$@" "$(srcdir)/$$test"; \
+	done; \
+	$(CHECKER) $(LIBTOOL) --mode=execute \
+		-dlopen ../../../src/libppl.la \
+		-dlopen libppl_swiprolog.la \
+		./ppl_pl -q -f none -s "$(srcdir)/swi_test_driver.pl" \
+		-t '(swi_run_tests -> halt(0); halt(1))' -- "$$@"
 
 pl_check_test: swi_pl_check.pl ../tests/pl_check.pl $(EXPECTED_PCHK)
 	cp -f $(srcdir)/../tests/pl_check.pl .
