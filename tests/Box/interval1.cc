@@ -195,6 +195,86 @@ test05() {
 
 #endif // Any supported native floating-point type.
 
+bool
+test06() {
+  Rational_Interval closed(mpq_class(0));
+  closed.join_assign(mpq_class(2));
+  Rational_Interval lower_open(closed);
+  const Rational_Interval zero(mpq_class(0));
+  lower_open.refine_existential(NOT_EQUAL, zero);
+  nout << "[0, 2] != {0}: " << lower_open << endl;
+  bool ok = lower_open.OK()
+    && lower_open.lower() == 0 && lower_open.upper() == 2
+    && lower_open.lower_is_open() && !lower_open.upper_is_open()
+    && !lower_open.contains(mpq_class(0))
+    && lower_open.contains(mpq_class(1, 2))
+    && lower_open.contains(mpq_class(2));
+
+  Rational_Interval upper_open(closed);
+  upper_open.refine_existential(NOT_EQUAL, mpq_class(2));
+  nout << "[0, 2] != {2}: " << upper_open << endl;
+  ok = ok && upper_open.OK()
+    && upper_open.lower() == 0 && upper_open.upper() == 2
+    && !upper_open.lower_is_open() && upper_open.upper_is_open()
+    && upper_open.contains(mpq_class(0))
+    && upper_open.contains(mpq_class(3, 2))
+    && !upper_open.contains(mpq_class(2));
+
+  // Removing an endpoint which is already excluded changes nothing.
+  const Rational_Interval known_lower(lower_open);
+  const Rational_Interval known_upper(upper_open);
+  lower_open.refine_existential(NOT_EQUAL, zero);
+  upper_open.refine_existential(NOT_EQUAL, mpq_class(2));
+  return ok && lower_open == known_lower && upper_open == known_upper;
+}
+
+bool
+test07() {
+  Rational_Interval closed(mpq_class(0));
+  closed.join_assign(mpq_class(2));
+  Rational_Interval interior(closed);
+  interior.refine_existential(NOT_EQUAL, Rational_Interval(mpq_class(1)));
+  nout << "[0, 2] != {1}: " << interior << endl;
+  // An interval cannot express the hole left by removing an interior point.
+  bool ok = interior.OK() && interior == closed
+    && interior.contains(mpq_class(1));
+
+  Rational_Interval outside(closed);
+  outside.refine_existential(NOT_EQUAL, Rational_Interval(mpq_class(3)));
+  ok = ok && outside.OK() && outside == closed;
+
+  const Rational_Interval one(mpq_class(1));
+  Rational_Interval distinct(one);
+  distinct.refine_existential(NOT_EQUAL, Rational_Interval(mpq_class(2)));
+  ok = ok && distinct.OK() && distinct == one;
+
+  // Each left-hand value has a distinct witness in a nonsingleton right side.
+  Rational_Interval witnesses(mpq_class(1));
+  witnesses.join_assign(mpq_class(2));
+  Rational_Interval singleton(one);
+  singleton.refine_existential(NOT_EQUAL, witnesses);
+  nout << "{1} != [1, 2]: " << singleton << endl;
+  return ok && singleton.OK() && singleton == one;
+}
+
+bool
+test08() {
+  const Rational_Interval empty(EMPTY);
+  const Rational_Interval one(mpq_class(1));
+  Rational_Interval no_witness(one);
+  no_witness.refine_existential(NOT_EQUAL, empty);
+  nout << "{1} != empty: " << no_witness << endl;
+  bool ok = no_witness.OK() && no_witness.is_empty();
+
+  Rational_Interval no_values(empty);
+  no_values.refine_existential(NOT_EQUAL, one);
+  ok = ok && no_values.OK() && no_values.is_empty();
+
+  Rational_Interval both_empty(empty);
+  both_empty.refine_existential(NOT_EQUAL, empty);
+  return ok && both_empty.OK() && both_empty.is_empty();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -222,5 +302,9 @@ BEGIN_MAIN
   DO_TEST(test04<long double>);
   DO_TEST(test05<long double>);
 #endif // PPL_SUPPORTED_LONG_DOUBLE
+
+  DO_TEST(test06);
+  DO_TEST(test07);
+  DO_TEST(test08);
 
 END_MAIN
