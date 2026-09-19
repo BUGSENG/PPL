@@ -332,6 +332,56 @@ test10() {
   return ok;
 }
 
+bool
+test11() {
+  Variable i(0);
+  Variable j(1);
+  Variable n(2);
+  Variable m(3);
+  Constraint_System cs;
+  cs.insert(3*j >= -2*i + 8);
+  cs.insert(j <= 4*i - 4);
+  cs.insert(j <= m);
+  cs.insert(i <= n);
+
+  PIP_Problem original(cs.space_dimension(), cs.begin(), cs.end(),
+                       Variables_Set(n, m));
+  (void) original.solve();
+  // Populate the solution expressions as well as the decision tree.
+  original.print_solution(nout);
+  std::ostringstream out;
+  original.ascii_dump(out);
+  const string valid = out.str();
+
+  PIP_Problem restored;
+  std::istringstream in(valid);
+  if (!restored.ascii_load(in)) {
+    return false;
+  }
+  std::ostringstream roundtrip;
+  restored.ascii_dump(roundtrip);
+  if (roundtrip.str() != valid) {
+    return false;
+  }
+
+  // Start at the tree, so similarly named fields of PIP_Problem do not
+  // accidentally stand in for the node and tableau fields being tested.
+  const string::size_type tree = valid.find("current_solution:");
+  const char* const tokens[] = {
+    "constraints_\n", "artificial_parameters(", " )\n",
+    "\ntrue_child:", "\nfalse_child:",
+    "\ntableau\n", "\ndenominator ", "\nvariables ", "\nparameters ",
+    "\nbasis ", "\nmapping ", "\nvar_row ", "\nvar_column ",
+    "\nspecial_equality_row ", "\nbig_dimension ", "\nsign ",
+    "\nsolution ", "\nsolution_valid "
+  };
+  bool ok = true;
+  for (const char* token : tokens) {
+    ok &= check_ascii_token_errors<PIP_Problem>(valid, token, tree);
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -345,4 +395,5 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST_F8(test09);
   DO_TEST(test10);
+  DO_TEST_F8(test11);
 END_MAIN
