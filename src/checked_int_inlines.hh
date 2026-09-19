@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cerrno>
 #include <cstdlib>
 #include <climits>
+#include <cmath>
 #include <string>
 
 #if !PPL_HAVE_DECL_STRTOLL
@@ -563,7 +564,7 @@ assign_int_float(To& to, const From from, Rounding_Dir dir) {
     to = from;
     return V_LGE;
   }
-  From i_from = rint(from);
+  From i_from = std::rint(from);
   to = i_from;
   if (from == i_from) {
     return V_EQ;

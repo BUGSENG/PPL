@@ -169,4 +169,7 @@ BEGIN_MAIN
 #if PPL_SUPPORTED_DOUBLE
   DO_TEST(test_float_conversions<double>);
 #endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  DO_TEST(test_float_conversions<long double>);
+#endif
 END_MAIN
