@@ -278,6 +278,60 @@ test09() {
   return ok;
 }
 
+// Exercise failed extraction and an unexpected token separately: both are
+// malformed input, but they take different paths through the token checks.
+template <typename T>
+bool
+check_ascii_token_errors(const string& valid, const char* token,
+                         string::size_type start = 0) {
+  const string::size_type pos = valid.find(token, start);
+  if (pos == string::npos) {
+    std::cerr << "Missing test fixture token: " << token << endl;
+    return false;
+  }
+
+  std::istringstream truncated(valid.substr(0, pos));
+  T truncated_value;
+  if (truncated_value.ascii_load(truncated)) {
+    std::cerr << "Accepted input truncated before: " << token << endl;
+    return false;
+  }
+
+  string malformed(valid);
+  malformed.replace(pos, string(token).size(), " unexpected_token ");
+  std::istringstream corrupted(malformed);
+  T corrupted_value;
+  if (corrupted_value.ascii_load(corrupted)) {
+    std::cerr << "Accepted unexpected token instead of: " << token << endl;
+    return false;
+  }
+  return true;
+}
+
+bool
+test10() {
+  typedef PIP_Tree_Node::Artificial_Parameter Art_Param;
+  const Art_Param original(3*Variable(0) + 8, 5);
+  std::ostringstream out;
+  original.ascii_dump(out);
+  const string valid = out.str();
+
+  // Keep a successful control for the dump used by the negative cases.
+  Art_Param restored;
+  std::istringstream in(valid);
+  if (!restored.ascii_load(in) || restored != original) {
+    return false;
+  }
+
+  bool ok = check_ascii_token_errors<Art_Param>(valid,
+                                               "artificial_parameter");
+  ok &= check_ascii_token_errors<Art_Param>(valid, "size");
+  ok &= check_ascii_token_errors<Art_Param>(valid, "/");
+  // The denominator must also be present and parse as a coefficient.
+  ok &= check_ascii_token_errors<Art_Param>(valid, "5", valid.find('/'));
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -290,4 +344,5 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST_F8(test09);
+  DO_TEST(test10);
 END_MAIN
