@@ -1344,7 +1344,7 @@ set_output_file(const char* file_name) {
   /* In single threaded mode, output name does not depend on input name. */
   (void) file_name;
   if (output_argument) {
-    output_file = fopen(output_argument, "w");
+    output_file = fopen(output_argument, "a");
     if (output_file == NULL)
       fatal("cannot open output file `%s'", output_argument);
   }
