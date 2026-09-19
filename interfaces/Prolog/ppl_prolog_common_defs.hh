@@ -535,6 +535,9 @@ handle_exception(const deterministic_timeout_exception&);
   catch (const not_unsigned_integer& e) { \
     handle_exception(e); \
   } \
+  catch (const not_a_boolean& e) { \
+    handle_exception(e); \
+  } \
   catch (const non_linear& e) { \
     handle_exception(e); \
   } \
