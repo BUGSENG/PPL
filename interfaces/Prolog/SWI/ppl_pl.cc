@@ -29,7 +29,8 @@ main(int argc, char **argv) {
   PL_action(PL_GMP_SET_ALLOC_FUNCTIONS, FALSE);
 #endif
 
-  putenv("SWI_HOME_DIR=" SWI_PROLOG_BASE);
+  static char swi_home_dir[] = "SWI_HOME_DIR=" SWI_PROLOG_BASE;
+  putenv(swi_home_dir);
   if (!PL_initialise(argc, argv))
     PL_halt(1);
 
