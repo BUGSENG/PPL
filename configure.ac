@@ -556,18 +556,33 @@ then
   then
     OPT_FLAGS="$OPT_FLAGS -fp-model strict -fp-speculation off"
   else
-    # -frounding-math is not yet supported in clang++ or llvm-g++.
     if test x"$CLANGXX" = xyes || test x"$LLVM_GXX" = xyes
     then
       if test x"$use_fpmath" = xyes
       then
-        AC_MSG_WARN([CANNOT RELY ON DIRECTED ROUNDING:
+        # Honor both directed rounding and floating-point exception flags.
+        # Older LLVM compilers and some targets do not support strict mode.
+        AC_LANG_PUSH(C++)
+        AC_MSG_CHECKING([whether the C++ compiler supports strict floating-point semantics])
+        save_CXXFLAGS="$CXXFLAGS"
+        CXXFLAGS="$COMP_FLAGS $OPT_FLAGS -ffp-model=strict $save_CXXFLAGS -Werror"
+        AC_COMPILE_IFELSE([AC_LANG_PROGRAM([], [[
+          volatile double numerator = 1.0;
+          volatile double denominator = 3.0;
+          return numerator / denominator < 0.0;
+        ]])],
+          [AC_MSG_RESULT(yes)
+           CXXFLAGS="-ffp-model=strict $save_CXXFLAGS"],
+          [AC_MSG_RESULT(no)
+           CXXFLAGS="$save_CXXFLAGS"
+           AC_MSG_WARN([CANNOT RELY ON DIRECTED ROUNDING:
 *** DISABLED ALL ABSTRACTIONS BASED ON MACHINE FLOATING-POINT NUMBERS.
-*** A compiler has been detected that does not provide support for
-*** -frounding-math (or any other option with the same semantics).
+*** The C++ compiler does not support strict floating-point semantics
+*** for the selected target and compilation options.
 *** Hence, we cannot rely on floating-point computations to happen
 *** in agreement with the rounding direction(s) used by the PPL.])
-        use_fpmath=no
+           use_fpmath=no])
+        AC_LANG_POP(C++)
       fi
     else
       OPT_FLAGS="$OPT_FLAGS -frounding-math"
