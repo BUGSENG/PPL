@@ -887,6 +887,18 @@ add_constraints(ppl_Linear_Expression_t ppl_le,
   }
 }
 
+static void
+print_problem_status(const args_t* args, const char* status) {
+  if (verbosity >= 1) {
+#ifdef PPL_LPSOL_MULTI_THREADED
+    fprintf(args->output_file, "%s problem %s.\n",
+            status, args->input_file_name);
+#else /* !defined(PPL_LPSOL_MULTI_THREADED) */
+    fprintf(args->output_file, "%s problem.\n", status);
+#endif /* !defined(PPL_LPSOL_MULTI_THREADED) */
+  }
+}
+
 static int
 solve_with_generators(args_t* args,
                       ppl_Coefficient_t optimum_n,
@@ -928,17 +940,13 @@ solve_with_generators(args_t* args,
 #endif /* defined(PPL_LPSOL_SUPPORTS_TIMINGS) */
 
   if (empty) {
-    if (verbosity >= 1)
-      fprintf(output_file, "Unfeasible problem %s.\n",
-              args->input_file_name);
+    print_problem_status(args, "Unfeasible");
     maybe_check_results(args, PPL_MIP_PROBLEM_STATUS_UNFEASIBLE, 0.0);
     goto exit;
   }
 
   if (!empty && no_optimization) {
-    if (verbosity >= 1)
-      fprintf(output_file, "Feasible problem %s.\n",
-              args->input_file_name);
+    print_problem_status(args, "Feasible");
     /* Kludge: let's pass PPL_MIP_PROBLEM_STATUS_OPTIMIZED,
        to let work `maybe_check_results'. */
     maybe_check_results(args, PPL_MIP_PROBLEM_STATUS_OPTIMIZED, 0.0);
@@ -963,9 +971,7 @@ solve_with_generators(args_t* args,
 #endif /* defined(PPL_LPSOL_SUPPORTS_TIMINGS) */
 
   if (unbounded) {
-    if (verbosity >= 1)
-      fprintf(output_file, "Unbounded problem %s.\n",
-              args->input_file_name);
+    print_problem_status(args, "Unbounded");
     maybe_check_results(args, PPL_MIP_PROBLEM_STATUS_UNBOUNDED, 0.0);
     goto exit;
   }
@@ -1092,25 +1098,19 @@ solve_with_simplex(args_t* args,
 
   if ((no_optimization && !satisfiable)
       || (!no_optimization && status == PPL_MIP_PROBLEM_STATUS_UNFEASIBLE)) {
-    if (verbosity >= 1)
-      fprintf(output_file, "Unfeasible problem %s.\n",
-              args->input_file_name);
+    print_problem_status(args, "Unfeasible");
     maybe_check_results(args, status, 0.0);
     goto exit;
   }
   else if (no_optimization && satisfiable) {
-    if (verbosity >= 1)
-      fprintf(output_file, "Feasible problem %s\n",
-              args->input_file_name);
+    print_problem_status(args, "Feasible");
     /* Kludge: let's pass PPL_MIP_PROBLEM_STATUS_OPTIMIZED,
        to let work `maybe_check_results'. */
     maybe_check_results(args, PPL_MIP_PROBLEM_STATUS_OPTIMIZED, 0.0);
     goto exit;
   }
   else if (status == PPL_MIP_PROBLEM_STATUS_UNBOUNDED) {
-    if (verbosity >= 1)
-      fprintf(output_file, "Unbounded problem %s\n",
-              args->input_file_name);
+    print_problem_status(args, "Unbounded");
     maybe_check_results(args, status, 0.0);
     goto exit;
   }
