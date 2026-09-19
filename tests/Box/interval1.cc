@@ -302,6 +302,114 @@ test09() {
   alias.refine_existential(NOT_EQUAL, alias);
   return ok && alias.OK() && alias.is_empty();
 }
+template <typename I>
+bool
+test10() {
+  const I one(mpq_class(1));
+  I same(one);
+  same.refine_universal(NOT_EQUAL, one);
+  nout << "{1} != {1}: " << same << endl;
+  bool ok = same.OK() && same.is_empty();
+
+  I scalar(one);
+  scalar.refine_universal(NOT_EQUAL, mpq_class(1));
+  ok = ok && scalar.OK() && scalar.is_empty();
+
+  I alias(one);
+  alias.refine_universal(NOT_EQUAL, alias);
+  return ok && alias.OK() && alias.is_empty();
+}
+
+bool
+test11() {
+  Rational_Interval closed(mpq_class(0));
+  closed.join_assign(mpq_class(2));
+  Rational_Interval same(closed);
+  same.refine_universal(NOT_EQUAL, closed);
+  nout << "[0, 2] universally != [0, 2]: " << same << endl;
+  bool ok = same.OK() && same.is_empty();
+
+  Rational_Interval containing(mpq_class(-1));
+  containing.join_assign(mpq_class(3));
+  Rational_Interval inside(closed);
+  inside.refine_universal(NOT_EQUAL, containing);
+  ok = ok && inside.OK() && inside.is_empty();
+
+  closed.refine_universal(NOT_EQUAL, closed);
+  return ok && closed.OK() && closed.is_empty();
+}
+
+bool
+test12() {
+  Rational_Interval closed(mpq_class(0));
+  closed.join_assign(mpq_class(3));
+  Rational_Interval left(mpq_class(-1));
+  left.join_assign(mpq_class(1));
+  Rational_Interval right(mpq_class(2));
+  right.join_assign(mpq_class(4));
+
+  Rational_Interval lower_open(closed);
+  lower_open.refine_universal(NOT_EQUAL, left);
+  nout << "[0, 3] universally != [-1, 1]: " << lower_open << endl;
+  bool ok = lower_open.OK()
+    && lower_open.lower() == 1 && lower_open.upper() == 3
+    && lower_open.lower_is_open() && !lower_open.upper_is_open()
+    && !lower_open.contains(mpq_class(1))
+    && lower_open.contains(mpq_class(3));
+
+  Rational_Interval upper_open(closed);
+  upper_open.refine_universal(NOT_EQUAL, right);
+  nout << "[0, 3] universally != [2, 4]: " << upper_open << endl;
+  ok = ok && upper_open.OK()
+    && upper_open.lower() == 0 && upper_open.upper() == 2
+    && !upper_open.lower_is_open() && upper_open.upper_is_open()
+    && upper_open.contains(mpq_class(0))
+    && !upper_open.contains(mpq_class(2));
+
+  // An excluded right-hand endpoint remains in the difference.
+  left.remove_sup();
+  right.remove_inf();
+  Rational_Interval lower_closed(closed);
+  lower_closed.refine_universal(NOT_EQUAL, left);
+  ok = ok && lower_closed.OK()
+    && lower_closed.lower() == 1 && lower_closed.upper() == 3
+    && !lower_closed.lower_is_open() && !lower_closed.upper_is_open()
+    && lower_closed.contains(mpq_class(1));
+
+  Rational_Interval upper_closed(closed);
+  upper_closed.refine_universal(NOT_EQUAL, right);
+  return ok && upper_closed.OK()
+    && upper_closed.lower() == 0 && upper_closed.upper() == 2
+    && !upper_closed.lower_is_open() && !upper_closed.upper_is_open()
+    && upper_closed.contains(mpq_class(2));
+}
+
+bool
+test13() {
+  Rational_Interval closed(mpq_class(0));
+  closed.join_assign(mpq_class(3));
+  Rational_Interval interior(mpq_class(1));
+  interior.join_assign(mpq_class(2));
+  Rational_Interval hole(closed);
+  hole.refine_universal(NOT_EQUAL, interior);
+  // Both end pieces survive: their interval hull is the original interval.
+  bool ok = hole.OK() && hole == closed;
+
+  Rational_Interval disjoint(mpq_class(4));
+  disjoint.join_assign(mpq_class(5));
+  Rational_Interval outside(closed);
+  outside.refine_universal(NOT_EQUAL, disjoint);
+  ok = ok && outside.OK() && outside == closed;
+
+  const Rational_Interval empty(EMPTY);
+  Rational_Interval no_restriction(closed);
+  no_restriction.refine_universal(NOT_EQUAL, empty);
+  ok = ok && no_restriction.OK() && no_restriction == closed;
+
+  Rational_Interval no_values(empty);
+  no_values.refine_universal(NOT_EQUAL, closed);
+  return ok && no_values.OK() && no_values.is_empty();
+}
 
 } // namespace
 
@@ -336,5 +444,10 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09<Rational_Interval>);
   DO_TEST(test09<Closed_Rational_Interval>);
+  DO_TEST(test10<Rational_Interval>);
+  DO_TEST(test10<Closed_Rational_Interval>);
+  DO_TEST(test11);
+  DO_TEST(test12);
+  DO_TEST(test13);
 
 END_MAIN

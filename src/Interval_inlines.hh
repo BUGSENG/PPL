@@ -570,18 +570,10 @@ Interval<To_Boundary, To_Info>::refine_universal(Relation_Symbol rel,
     }
     return intersect_assign(x);
   case NOT_EQUAL:
-    {
-      if (check_empty_arg(*this)) {
-        return I_EMPTY;
-      }
-      if (eq(LOWER, lower(), info(), LOWER, f_lower(x), f_info(x))) {
-        remove_inf();
-      }
-      if (eq(UPPER, upper(), info(), UPPER, f_upper(x), f_info(x))) {
-        remove_sup();
-      }
-      return I_ANY;
+    if (check_empty_arg(*this)) {
+      return I_EMPTY;
     }
+    return difference_assign(x);
   default:
     PPL_UNREACHABLE;
     return I_EMPTY;
