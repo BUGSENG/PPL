@@ -128,7 +128,8 @@ dnl are defined.
 m4_init_cplusplus_classes_aux(1, m4_subst_comma($@))`'dnl
 dnl Then the components are parsed and their entities are
 dnl defined by additional macros.
-m4_init_all_cplusplus_class_components(1)`'dnl
+m4_ifelse(m4_num_classes, 0, ,
+  `m4_init_all_cplusplus_class_components(1)')`'dnl
 ')
 
 dnl m4_subst_comma(String1, String2,...)

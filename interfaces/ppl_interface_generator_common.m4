@@ -81,8 +81,10 @@ dnl except for auxiliary macros, labelled as "LOCAL".
 dnl m4_forloop(Iteration_Var, From_Value, To_Value, Loop_Body)
 dnl
 dnl Code copied from m4 documentation.
+dnl Empty ranges do not expand Loop_Body.
 m4_define(`m4_forloop',
-  `m4_pushdef(`$1', `$2')_m4_forloop(`$1', `$2', `$3', `$4')m4_popdef(`$1')')
+  `m4_ifelse(m4_eval(`$2 <= $3'), 1,
+    `m4_pushdef(`$1', `$2')_m4_forloop(`$1', `$2', `$3', `$4')m4_popdef(`$1')')')
 m4_define(`_m4_forloop',
   `$4`'m4_ifelse($1, `$3', ,
     `m4_define(`$1', m4_incr($1))_m4_forloop(`$1', `$2', `$3', `$4')')')

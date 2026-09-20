@@ -54,10 +54,17 @@ interfaced_boxes.hh \
 marked_pointers.hh
 
 EXTRA_DIST = \
+check_instantiations \
 ppl_interface_generator_common.m4 \
 ppl_interface_generator_common_dat.m4 \
 ppl_interface_generator_common_procedure_generators.m4 \
 ppl_interface_generator_copyright
+
+check-local:
+	if test -n "$(C_SUBDIR)$(JAVA_SUBDIR)$(OCAML_SUBDIR)$(PROLOG_SUBDIR)"; then \
+	  $(SHELL) "$(srcdir)/check_instantiations" \
+	    "$(top_srcdir)" "$(top_builddir)" "$(M4)"; \
+	fi
 
 CLEANFILES = \
 ppl_interface_instantiations.m4

@@ -293,6 +293,10 @@ obtained by omitting the argument, i.e., with the configure option
 
   --enable-instantiations
 
+The special value `none' omits all numerical-domain instantiations from
+the selected non-C++ interfaces, while retaining their basic objects and
+operations.  It does not restrict the C++ interface.
+
 Note that the stand-alone `Polyhedron' instantiation must be specified
 without any topology `C_' or `NNC_' as they are added automatically
 and both the domains `C_Polyhedron' and `NNC_Polyhedron' will be
