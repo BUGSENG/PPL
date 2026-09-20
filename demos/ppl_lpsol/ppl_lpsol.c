@@ -573,6 +573,10 @@ print_clock(FILE* f, struct timeval* saved_ru_utime) {
       csecs = ((current_usecs - saved_usecs) + 5000) / 10000;
       secs = current_secs - saved_secs;
     }
+    if (csecs == 100) {
+      ++secs;
+      csecs = 0;
+    }
     assert(csecs >= 0 && csecs < 100 && secs >= 0);
     fprintf(f, "%d.%.2d", secs, csecs);
   }

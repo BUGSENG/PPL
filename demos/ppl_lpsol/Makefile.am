@@ -74,6 +74,16 @@ $(top_builddir)/interfaces/C/libppl_c.la \
 $(top_builddir)/src/libppl.la \
 @extra_libraries@
 
+check_PROGRAMS = timings1 timings1_noassert
+TESTS = $(check_PROGRAMS)
+timings1_SOURCES = timings1.c dummy.cc
+timings1_CFLAGS = $(ppl_lpsol_CFLAGS)
+timings1_LDADD = $(ppl_lpsol_LDADD)
+timings1_noassert_SOURCES = $(timings1_SOURCES)
+timings1_noassert_CFLAGS = $(ppl_lpsol_CFLAGS)
+timings1_noassert_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_LPSOL_TEST_NDEBUG
+timings1_noassert_LDADD = $(ppl_lpsol_LDADD)
+
 noinst_LIBRARIES = libglpk_set_d_eps.a
 libglpk_set_d_eps_a_SOURCES = \
 glpk_set_d_eps.c
