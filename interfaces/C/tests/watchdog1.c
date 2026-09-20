@@ -24,6 +24,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include <stdarg.h>
 #include <stdio.h>
 
+#ifdef PPL_TEST_Polyhedron
+
 static const char* program_name = 0;
 
 static void
@@ -145,3 +147,11 @@ main(int argc, char **argv) {
   return 0;
 }
 
+#else
+
+int
+main(void) {
+  return 77;
+}
+
+#endif /* defined(PPL_TEST_Polyhedron) */

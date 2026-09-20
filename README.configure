@@ -298,6 +298,14 @@ without any topology `C_' or `NNC_' as they are added automatically
 and both the domains `C_Polyhedron' and `NNC_Polyhedron' will be
 generated.
 
+In the C interface, functions that compute all affine ranking functions
+require the `Polyhedron' instantiation for their output objects.  They are
+generated only when `Polyhedron' is selected, along with the input domain.
+Termination tests and functions that compute one affine ranking function
+remain available without `Polyhedron'.
+The `ppl_lpsol' demo also requires this instantiation; use
+`--disable-ppl_lpsol' when omitting it.
+
 
 6. Configuring for Optimized Performance
 ----------------------------------------

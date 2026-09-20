@@ -170,5 +170,16 @@ check_PROGRAMS = $(TESTS) $(BUGS)
 
 BUGS =
 
+EXTRA_DIST = check_domain_dependencies
+
+# Pass the compiler and its flags as separate arguments, as for a normal
+# compilation, so the script also works with compiler wrappers.
+# Each case supplies its own PPL headers instead of the configured domains.
+check-local:
+	$(SHELL) "$(srcdir)/check_domain_dependencies" \
+	  "$(top_srcdir)" "$(top_builddir)" "$(M4)" \
+	  $(CC) $(DEFS) $(DEFAULT_INCLUDES) @extra_includes@ $(CPPFLAGS) \
+	  $(AM_CFLAGS) $(CFLAGS)
+
 $(top_builddir)/interfaces/C/libppl_c.la:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces/C libppl_c.la

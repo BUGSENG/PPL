@@ -42,6 +42,11 @@ m4_define(`m4_owned_represent_replacements', `constraint, congruence')
 m4_define(`m4_Polyhedron_owned_represent_replacements', `congruence')
 m4_define(`m4_Grid_owned_represent_replacements', `constraint')
 
+dnl All-ranking functions write their results into a Polyhedron supplied
+dnl by the caller, so they require the Polyhedron C interface as well.
+m4_define(`m4_requires_polyhedron',
+          `m4_ifelse(m4_get_interface_name_counter(`Polyhedron'), `', `-all')')
+
 dnl m4_procedure_list
 dnl This is the main procedure for generating the C code.
 dnl
@@ -61,9 +66,9 @@ ppl_assign_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@ +simple,
 ppl_@CLASS@_add_recycled_@CLASS_REPRESENT@s +simple,
 ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@ +simple,
 ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@ +simple,
-ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@ +simple,
+ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@ +simple m4_requires_polyhedron,
 ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2 +simple,
 ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2 +simple,
-ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2 +simple,
+ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2 +simple m4_requires_polyhedron,
 )
 ')
