@@ -215,14 +215,12 @@ Java_Class_Cache::clear_cache(JNIEnv* env) {
 
 Java_TLS_Cache::Java_TLS_Cache() {
   // Variable_Stringifier.
-  Variable_Stringifier = nullptr;
   Variable_Stringifier_stringify_ID = nullptr;
   current_stringifier = nullptr;
 }
 
 void
 Java_TLS_Cache::clear_Variable_Stringifier_data(JNIEnv* env) {
-  delete_global_ref(env, cached_TLSs.Variable_Stringifier);
   cached_TLSs.Variable_Stringifier_stringify_ID = nullptr;
   delete_global_ref(env, cached_TLSs.current_stringifier);
 }
@@ -239,10 +237,10 @@ Java_TLS_Cache::set_Variable_Stringifier_data(JNIEnv* env,
   jmethodID mID = env->GetMethodID(vs_class, "stringify",
                                    "(J)Ljava/lang/String;");
   CHECK_RESULT_ASSERT(env, mID);
+  env->DeleteLocalRef(vs_class);
   jobject vs = (jobject) env->NewGlobalRef(j_stringifier);
   CHECK_RESULT_ASSERT(env, vs);
-  // Update cache with values computed for j_stringifier.
-  Variable_Stringifier = vs_class;
+  // This global reference also keeps the class and its method ID alive.
   cached_TLSs.Variable_Stringifier_stringify_ID = mID;
   cached_TLSs.current_stringifier = vs;
 }

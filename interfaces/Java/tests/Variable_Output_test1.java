@@ -80,6 +80,21 @@ public class Variable_Output_test1 {
         return ok;
     }
 
+    public static boolean test02() {
+        Variable A = new Variable(0);
+        // Replace a stringifier after the native setter has returned, then
+        // clear it twice. Cached JNI references must survive these calls.
+        for (int i = 0; i < 10; ++i) {
+            String prefix = "replacement_" + i + "_";
+            Variable.setStringifier(new Custom_Variable_Stringifier(prefix));
+            if (!A.toString().equals(prefix + "0"))
+                return false;
+        }
+        Variable.setStringifier(null);
+        Variable.setStringifier(null);
+        return A.toString().equals("A");
+    }
+
     public static void main(String[] args) {
         Parma_Polyhedra_Library.initialize_library();
         boolean test_result_ok =

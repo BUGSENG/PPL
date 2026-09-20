@@ -413,7 +413,6 @@ struct Java_FMID_Cache {
 //! A cache for thread-specific values.
 struct Java_TLS_Cache {
   // Variable_Stringifier.
-  jclass Variable_Stringifier;
   jmethodID Variable_Stringifier_stringify_ID;
   jobject current_stringifier;
 
