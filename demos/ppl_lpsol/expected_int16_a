@@ -1,5 +1,5 @@
 *** ./ppl_lpsol -s -p1 -oobtained -n  egout.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -n  ex1.mps
 Feasible problem.
 *** ./ppl_lpsol -s -p1 -oobtained -n  lseu.mps
@@ -40,9 +40,9 @@ Optimum location:
 x1 = 0
 x2 = 0
 *** ./ppl_lpsol -s -p1 -oobtained -r -m adlittle.mps
-PPL error code -6: Negative overflow.
+PPL error code -6: Positive overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -M adlittle.mps
-PPL error code -6: Negative overflow.
+PPL error code -6: Positive overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -m afiro.mps
 PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -M afiro.mps
@@ -56,9 +56,9 @@ PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -M blend.mps
 PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -m egout.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -M egout.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -m ex1.mps
 Optimum value: -3.75
 Optimum location:
@@ -176,8 +176,8 @@ PPL error code -6: Positive overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -n mas74.mps
 PPL error code -6: Positive overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -m -c0.0000273 modglob.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -M -c0.0290 modglob.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -n modglob.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
