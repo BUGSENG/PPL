@@ -23,6 +23,8 @@ SUBDIRS = examples
 
 EXTRA_DIST = \
 ppl_lpsol.c \
+check_output \
+check_output_test \
 expected_mpz \
 expected_mpz_a \
 expected_int8 \
@@ -75,7 +77,7 @@ $(top_builddir)/src/libppl.la \
 @extra_libraries@
 
 check_PROGRAMS = timings1 timings1_noassert
-TESTS = $(check_PROGRAMS)
+TESTS = $(check_PROGRAMS) check_output_test
 timings1_SOURCES = timings1.c dummy.cc
 timings1_CFLAGS = $(ppl_lpsol_CFLAGS)
 timings1_LDADD = $(ppl_lpsol_LDADD)
@@ -191,54 +193,6 @@ ex12.mps \
 mas74.mps \
 modglob.mps
 
-if HOST_OS_CYGWIN
-
-DIFF_COMMAND = \
-$(EGREP) "^Optimum value: " $(srcdir)/$(EXPECTED) >expected_optima \
-&& $(EGREP) "^Optimum value: " obtained >obtained_optima \
-&& diff -u expected_optima obtained_optima
-
-else !HOST_OS_CYGWIN
-
-if HOST_OS_DARWIN
-
-DIFF_COMMAND = \
-$(EGREP) "^Optimum value: " $(srcdir)/$(EXPECTED) >expected_optima \
-&& $(EGREP) "^Optimum value: " obtained >obtained_optima \
-&& diff -u expected_optima obtained_optima
-
-else !HOST_OS_DARWIN
-
-if HOST_OS_SOLARIS
-
-DIFF_COMMAND = \
-$(EGREP) "^Optimum value: " $(srcdir)/$(EXPECTED) \
-| $(SED) -e "s/^Optimum value: \(-*[0-9\.][0-9\.][0-9\.][0-9\.][0-9\.][0-9\.][0-9\.][0-9\.][0-9\.]\)[0-9]*$/Optimum value: \1/g" >expected_optima \
-&& $(EGREP) "^Optimum value: " obtained \
-| $(SED) -e "s/^Optimum value: \(-*[0-9\.][0-9\.][0-9\.][0-9\.][0-9\.][0-9\.][0-9\\.][0-9\.][0-9\.]\)[0-9]*$/Optimum value: \1/g" >obtained_optima \
-&& diff -u expected_optima obtained_optima
-
-else !HOST_OS_SOLARIS
-
-if HOST_OS_MINGW
-
-DIFF_COMMAND = \
-tr -d '\015' <obtained \
-| sed -e "s/ppl_lpsol.exe/ppl_lpsol/g" -e "s/1e+012/1e+12/g" \
-| diff $(srcdir)/$(EXPECTED) -
-
-else !HOST_OS_MINGW
-
-DIFF_COMMAND = diff -u $(srcdir)/$(EXPECTED) obtained
-
-endif !HOST_OS_MINGW
-
-endif !HOST_OS_SOLARIS
-
-endif !HOST_OS_DARWIN
-
-endif !HOST_OS_CYGWIN
-
 # NOTE: use exact steepest-edge pricing (-p1) instead float-based one.
 # This has an efficiency penalty, but it guarantees deterministic
 # results across different architectures.
@@ -247,23 +201,28 @@ SIMPLEX_NOCHECK = ./ppl_lpsol$(EXEEXT) -s -p1 -oobtained
 ECHO_SIMPLEX = echo "***" $(SIMPLEX)
 ECHO_SIMPLEX_NOCHECK = echo "***" $(SIMPLEX_NOCHECK)
 
+# Save the status even for an expected bounded-coefficient overflow.
+RECORD_STATUS = status=$$?; echo $$status >>obtained_status || exit 1
+
 check-local: ppl_lpsol$(EXEEXT)
-	echo $(ECHO_N) "$(ECHO_C)" >obtained
+	: >obtained
+	: >obtained_status
 	echo $(LP_PROBLEMS) >lp_problems
 	echo $(INDIVIDUALLY_CHECKED_PROBLEMS) >individually_checked_problems
-	export LC_ALL=C; \
 	echo $(TOUGH_EXAMPLES_FOR_BB_SATISFIABILITY) >tough_examples
-	-for path in $(srcdir)/examples/*.mps; \
+	export LC_ALL=C; \
+	for path in $(srcdir)/examples/*.mps; \
 	do \
 	  file=`basename $$path`; \
 	  $(FGREP) $$file lp_problems >/dev/null 2>&1 && continue; \
 	  $(FGREP) $$file individually_checked_problems >/dev/null 2>&1 && continue; \
 	  $(FGREP) $$file tough_examples >/dev/null 2>&1 && continue; \
 	  $(ECHO_SIMPLEX) "-n $$m $$file" >>obtained; \
-	  $(SIMPLEX) -n $$path >/dev/null; \
+	  $(SIMPLEX) -n $$path >/dev/null; $(RECORD_STATUS); \
 	done
 	echo $(TOUGH_EXAMPLES_FOR_BB_OPTIMALITY) >tough_examples
-	-for path in $(srcdir)/examples/*.mps; \
+	export LC_ALL=C; \
+	for path in $(srcdir)/examples/*.mps; \
 	do \
 	  file=`basename $$path`; \
 	  $(FGREP) $$file lp_problems >/dev/null 2>&1 && continue; \
@@ -272,12 +231,13 @@ check-local: ppl_lpsol$(EXEEXT)
 	  for m in -m -M; \
 	  do \
 	    $(ECHO_SIMPLEX) "$$m $$file" >>obtained; \
-	    $(SIMPLEX) $$m $$path >/dev/null; \
+	    $(SIMPLEX) $$m $$path >/dev/null; $(RECORD_STATUS); \
 	  done \
 	done
 	echo $(TOUGH_EXAMPLES_FOR_SIMPLEX) >tough_examples
 	echo $(DO_NOT_OUTPUT_OPTIMUM_LOCATION_PROBLEMS) >do_not_output_location
-	-for path in $(srcdir)/examples/*.mps; \
+	export LC_ALL=C; \
+	for path in $(srcdir)/examples/*.mps; \
 	do \
 	 file=`basename $$path`; \
 	 $(FGREP) $$file individually_checked_problems >/dev/null 2>&1 && continue; \
@@ -287,44 +247,46 @@ check-local: ppl_lpsol$(EXEEXT)
 	 for m in -m -M; \
 	 do \
 	    $(ECHO_SIMPLEX) "-r $$m $$file" >>obtained; \
-	    $(SIMPLEX) -r $$verbosity $$m $$path >/dev/null; \
+	    $(SIMPLEX) -r $$verbosity $$m $$path >/dev/null; $(RECORD_STATUS); \
 	  done \
 	done
 	echo $(TOUGH_EXAMPLES_FOR_ENUM) >tough_examples
-	-for path in $(srcdir)/examples/*.mps; \
+	export LC_ALL=C; \
+	for path in $(srcdir)/examples/*.mps; \
 	do \
 	  file=`basename $$path`; \
 	  $(FGREP) $$file individually_checked_problems >/dev/null 2>&1 && continue; \
 	  $(FGREP) $$file tough_examples >/dev/null 2>&1 && continue; \
 	  echo "*** ppl_lpsol -e -r $$m -oobtained $$file" >>obtained; \
-	  ./ppl_lpsol$(EXEEXT) -e -r $(CHECK_OPTION) $$m -oobtained $$path >/dev/null; \
+	  ./ppl_lpsol$(EXEEXT) -e -r $(CHECK_OPTION) $$m -oobtained $$path >/dev/null; $(RECORD_STATUS); \
 	done
 	$(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.00000000518 boeing1.mps" >>obtained
-	-$(SIMPLEX_NOCHECK) -r -m -c0.00000000518 $(srcdir)/examples/boeing1.mps >/dev/null
+	LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.00000000518 $(srcdir)/examples/boeing1.mps >/dev/null; $(RECORD_STATUS)
 	$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.0000000105 boeing1.mps" >>obtained
-	-$(SIMPLEX_NOCHECK) -r -M -c0.0000000105 $(srcdir)/examples/boeing1.mps $$m >/dev/null
+	LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.0000000105 $(srcdir)/examples/boeing1.mps $$m >/dev/null; $(RECORD_STATUS)
 	$(ECHO_SIMPLEX) "-n boeing1.mps" >>obtained
-	-$(SIMPLEX) -n $(srcdir)/examples/boeing1.mps >/dev/null
+	LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/boeing1.mps >/dev/null; $(RECORD_STATUS)
 	$(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.00000000863 boeing2.mps" >>obtained
-	-$(SIMPLEX_NOCHECK) -r -m -c0.00000000863 $(srcdir)/examples/boeing2.mps >/dev/null
+	LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.00000000863 $(srcdir)/examples/boeing2.mps >/dev/null; $(RECORD_STATUS)
 	$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.00000000213 boeing2.mps" >>obtained
-	-$(SIMPLEX_NOCHECK) -r -M -c0.00000000213 $(srcdir)/examples/boeing2.mps $$m >/dev/null
+	LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.00000000213 $(srcdir)/examples/boeing2.mps $$m >/dev/null; $(RECORD_STATUS)
 	$(ECHO_SIMPLEX) "-n boeing2.mps" >>obtained
-	-$(SIMPLEX) -n $(srcdir)/examples/boeing2.mps >/dev/null
+	LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/boeing2.mps >/dev/null; $(RECORD_STATUS)
 
 	$(ECHO_SIMPLEX) "-r -m mas74.mps" >>obtained
-	-$(SIMPLEX) -r -m $(srcdir)/examples/mas74.mps >/dev/null
+	LC_ALL=C $(SIMPLEX) -r -m $(srcdir)/examples/mas74.mps >/dev/null; $(RECORD_STATUS)
 	$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.000123 mas74.mps" >>obtained
-	-$(SIMPLEX_NOCHECK) -r -M -c0.000123 $(srcdir)/examples/mas74.mps $$m >/dev/null
+	LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.000123 $(srcdir)/examples/mas74.mps $$m >/dev/null; $(RECORD_STATUS)
 	$(ECHO_SIMPLEX) "-n mas74.mps" >>obtained
-	-$(SIMPLEX) -n $(srcdir)/examples/mas74.mps >/dev/null
+	LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/mas74.mps >/dev/null; $(RECORD_STATUS)
 	$(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.0000273 modglob.mps" >>obtained
-	-$(SIMPLEX_NOCHECK) -r -m -c0.0000273 $(srcdir)/examples/modglob.mps >/dev/null
+	LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.0000273 $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
 	$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.0290 modglob.mps" >>obtained
-	-$(SIMPLEX_NOCHECK) -r -M -c0.0290 $(srcdir)/examples/modglob.mps >/dev/null
+	LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.0290 $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
 	$(ECHO_SIMPLEX) "-n modglob.mps" >>obtained
-	-$(SIMPLEX) -n $(srcdir)/examples/modglob.mps >/dev/null
-	$(DIFF_COMMAND)
+	LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
+	AWK="$(AWK)" SED="$(SED)" $(SHELL) $(srcdir)/check_output \
+	  $(srcdir)/$(EXPECTED) obtained obtained_status "$(host_os)"
 
 endif HAVE_GLPK
 endif BUILD_C_INTERFACE
@@ -332,10 +294,12 @@ endif BUILD_C_INTERFACE
 MOSTLYCLEANFILES = \
 individually_checked_problems \
 do_not_output_location \
-expected_optima \
 lp_problems \
 obtained \
-obtained_optima \
+obtained_status \
+obtained_status.expected \
+obtained.normalized \
+obtained.expected-normalized \
 tough_examples
 
 $(top_builddir)/interfaces/C/libppl_c.la:
