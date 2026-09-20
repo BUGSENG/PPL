@@ -84,8 +84,12 @@ DB_Row_Impl_Handler<T>::Impl::shrink(dimension_type new_size) {
 #endif
   // We assume construction was done "forward".
   // We thus perform destruction "backward".
-  for (dimension_type i = old_size; i-- > new_size; ) {
-    vec_[i].~T();
+  if (old_size > new_size) {
+    T* i = vec_ + old_size;
+    const T* end = vec_ + new_size;
+    do {
+      (--i)->~T();
+    } while (i != end);
   }
 }
 
