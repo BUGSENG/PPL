@@ -36,6 +36,11 @@ Watchdog
 
 AM_CPPFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
 
+TESTS = fpu1
+check_PROGRAMS = $(TESTS)
+fpu1_SOURCES = fpu1.cc
+fpu1_LDADD = $(top_builddir)/src/libppl.la @extra_libraries@
+
 check_LIBRARIES = libppl_tests.a
 
 libppl_tests_a_SOURCES = \

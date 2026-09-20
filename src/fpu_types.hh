@@ -19,8 +19,10 @@ PURPOSE. */
 
 namespace Parma_Polyhedra_Library {
 
-enum fpu_rounding_direction_type {};
-enum fpu_rounding_control_word_type {};
+// These types carry platform-defined values, not a fixed set of enumerators.
+// A fixed underlying type makes every hardware rounding encoding representable.
+enum fpu_rounding_direction_type : unsigned int {};
+enum fpu_rounding_control_word_type : unsigned int {};
 
 } // namespace Parma_Polyhedra_Library
 
