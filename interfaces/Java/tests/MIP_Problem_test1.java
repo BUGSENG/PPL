@@ -84,7 +84,7 @@ public class MIP_Problem_test1 {
         C_Polyhedron mip2_ph = new C_Polyhedron(3,
                                                 Degenerate_Element.UNIVERSE);
         mip2_ph.add_constraints(mip1_constraints);
-        ok = ok && new Boolean(mip2_ph.equals(ph1));
+        ok = ok && mip2_ph.equals(ph1);
         if (!ok)
           return false;
 
