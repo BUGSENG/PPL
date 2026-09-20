@@ -379,7 +379,8 @@ CO_Tree::const_iterator::const_iterator()
 
 inline
 CO_Tree::const_iterator::const_iterator(const CO_Tree& tree1)
-  : current_index(&(tree1.indexes[1])), current_data(&(tree1.data[1])) {
+  : current_index(tree1.indexes ? tree1.indexes + 1 : nullptr),
+    current_data(tree1.data ? tree1.data + 1 : nullptr) {
 #if PPL_CO_TREE_EXTRA_DEBUG
   tree = &tree1;
 #endif
@@ -395,7 +396,8 @@ CO_Tree::const_iterator::const_iterator(const CO_Tree& tree1)
 inline
 CO_Tree::const_iterator::const_iterator(const CO_Tree& tree1,
                                         const dimension_type i)
-  : current_index(&(tree1.indexes[i])), current_data(&(tree1.data[i])) {
+  : current_index(tree1.indexes ? tree1.indexes + i : nullptr),
+    current_data(tree1.data ? tree1.data + i : nullptr) {
 #if PPL_CO_TREE_EXTRA_DEBUG
   tree = &tree1;
 #endif
@@ -543,7 +545,8 @@ CO_Tree::iterator::iterator()
 
 inline
 CO_Tree::iterator::iterator(CO_Tree& tree1)
-  : current_index(&(tree1.indexes[1])), current_data(&(tree1.data[1])) {
+  : current_index(tree1.indexes ? tree1.indexes + 1 : nullptr),
+    current_data(tree1.data ? tree1.data + 1 : nullptr) {
 #if PPL_CO_TREE_EXTRA_DEBUG
   tree = &tree1;
 #endif
@@ -558,7 +561,8 @@ CO_Tree::iterator::iterator(CO_Tree& tree1)
 
 inline
 CO_Tree::iterator::iterator(CO_Tree& tree1, const dimension_type i)
-  : current_index(&(tree1.indexes[i])), current_data(&(tree1.data[i])) {
+  : current_index(tree1.indexes ? tree1.indexes + i : nullptr),
+    current_data(tree1.data ? tree1.data + i : nullptr) {
 #if PPL_CO_TREE_EXTRA_DEBUG
   tree = &tree1;
 #endif

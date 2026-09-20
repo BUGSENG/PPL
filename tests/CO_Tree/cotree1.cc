@@ -30,6 +30,18 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
+has_empty_iterators(CO_Tree& tree) {
+  const CO_Tree& const_tree = tree;
+  const CO_Tree::iterator begin = tree.begin();
+  const CO_Tree::const_iterator converted_begin = begin;
+  return tree.empty() && tree.size() == 0
+    && begin == tree.end() && !(begin != tree.end())
+    && const_tree.begin() == const_tree.end()
+    && const_tree.cbegin() == const_tree.cend()
+    && converted_begin == const_tree.cend();
+}
+
+bool
 test01() {
 
   CO_Tree tree;
@@ -37,7 +49,7 @@ test01() {
   for (CO_Tree::iterator i = tree.begin(), i_end = tree.end(); i != i_end; ++i)
     ;
 
-  return true;
+  return has_empty_iterators(tree);
 }
 
 bool
@@ -2459,6 +2471,48 @@ test16() {
   return true;
 }
 
+bool
+test17() {
+  CO_Tree empty;
+  CO_Tree copy(empty);
+  if (!has_empty_iterators(copy))
+    return false;
+
+  CO_Tree tree;
+  tree.insert(3, 5);
+  tree = empty;
+  if (!has_empty_iterators(tree))
+    return false;
+
+  tree.m_swap(copy);
+  if (!has_empty_iterators(tree) || !has_empty_iterators(copy))
+    return false;
+
+  tree.insert(3, 5);
+  tree.m_swap(copy);
+  if (!has_empty_iterators(tree) || copy.size() != 1
+      || copy.begin().index() != 3 || *copy.begin() != 5)
+    return false;
+
+  copy.clear();
+  if (!has_empty_iterators(copy))
+    return false;
+
+  // Reusing a cleared tree must give traversable iterators again.
+  copy.insert(7, 11);
+  CO_Tree::iterator i = copy.begin();
+  CO_Tree::const_iterator ci = copy.cbegin();
+  if (i.index() != 7 || *i != 11 || ci.index() != 7 || *ci != 11)
+    return false;
+  if (++i != copy.end() || ++ci != copy.cend())
+    return false;
+  if ((--i).index() != 7 || (--ci).index() != 7)
+    return false;
+
+  copy.erase(7);
+  return has_empty_iterators(copy);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -2478,6 +2532,7 @@ BEGIN_MAIN
   DO_TEST(test14);
   DO_TEST(test15);
   DO_TEST(test16);
+  DO_TEST(test17);
 END_MAIN
 
 #else // !PPL_USE_SPARSE_MATRIX

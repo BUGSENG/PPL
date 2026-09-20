@@ -1324,8 +1324,7 @@ PPL::CO_Tree::const_iterator::OK() const {
   }
   else
     if (tree->reserved_size == 0) {
-      if (current_index != 1 + static_cast<dimension_type*>(0)
-          || current_data != 1 + static_cast<data_type*>(0)) {
+      if (current_index != nullptr || current_data != nullptr) {
         return false;
       }
     }
@@ -1366,8 +1365,7 @@ PPL::CO_Tree::iterator::OK() const {
   }
   else
     if (tree->reserved_size == 0) {
-      if (current_index != 1 + static_cast<dimension_type*>(0)
-          || current_data != 1 + static_cast<data_type*>(0)) {
+      if (current_index != nullptr || current_data != nullptr) {
         return false;
       }
     }
