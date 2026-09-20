@@ -77,7 +77,8 @@ README.arm \
 README.configure \
 README.solaris \
 STANDARDS \
-devtools/coverage
+devtools/coverage \
+devtools/check_coverage
 
 DISTCLEANFILES = \
 ppl-config.h
@@ -91,6 +92,17 @@ if MCDC_COVERAGE_ENABLED
 coverage_environment = \
   PPL_COVERAGE_DIR="$(abs_builddir)/coverage" \
   LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)"
+
+# Keep fixture profiles separate from any enclosing coverage collection.
+check-local:
+	LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)" \
+	  $(SHELL) "$(abs_srcdir)/devtools/check_coverage" \
+	  "$(abs_srcdir)" "$(abs_builddir)" c \
+	  $(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS)
+	LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)" \
+	  $(SHELL) "$(abs_srcdir)/devtools/check_coverage" \
+	  "$(abs_srcdir)" "$(abs_builddir)" c++ \
+	  $(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS)
 
 coverage:
 	+$(coverage_environment) $(SHELL) "$(abs_srcdir)/devtools/coverage" \

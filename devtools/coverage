@@ -228,7 +228,10 @@ find "$coverage_dir/raw" -type f -name '*.profraw' -print \
   >"$coverage_dir/profiles.list"
 sort -o "$coverage_dir/profiles.list" "$coverage_dir/profiles.list"
 test -s "$coverage_dir/profiles.list" || die 'the test run produced no profiles'
-"$LLVM_PROFDATA" merge -sparse --failure-mode=any \
+# Keep zero-count records for subsequent merges: different interfaces can
+# use the same linkage name with different function hashes.  Dropping a
+# record can make LLVM omit its mapping when another implementation executes.
+"$LLVM_PROFDATA" merge --failure-mode=any \
   --input-files="$coverage_dir/profiles.list" \
   -o "$coverage_dir/coverage.profdata"
 find "$coverage_dir/objects" -type f -name object -print \

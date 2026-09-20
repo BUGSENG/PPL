@@ -522,6 +522,9 @@ LLVM's coverage tools are not required.
 the requested parallelism.  It starts with fresh profile data, saves
 the numeric-type test executables before their runners delete them,
 and includes coverage mappings from the built libraries and demos.
+Profile merging retains zero-count records.  These distinguish unexecuted
+implementations sharing a linkage name, preserving their coverage totals
+when profiles from further test runs are combined.
 Run the complete suite without overriding TESTS, SUBDIRS or the numeric
 instances when establishing a baseline.  The existing test runners
 choose the numeric instances supported by the configured build.
@@ -548,7 +551,11 @@ collection/reporting error makes the target fail; incomplete runs must
 not be used as baselines.  Each new `make coverage' replaces the previous
 coverage output, so save reports elsewhere before running it again.
 `make coverage-report' regenerates reports from a completed collection
-without rerunning tests.  Keep the original and generated source files
+without rerunning tests.  It merges the saved raw profiles again, recovering
+zero-count records omitted by earlier sparse merging.  To correct comparisons
+built from an older sparse profile, regenerate that profile from its raw
+files and repeat the comparison.
+Keep the original and generated source files
 available and unchanged while inspecting or regenerating annotated
 reports.  `make coverage-clean' removes the output; `make distclean'
 also removes it.
