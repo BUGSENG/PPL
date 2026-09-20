@@ -46,12 +46,24 @@ test01() {
     catch (const std::bad_alloc&) {
       caught = true;
     }
+    const long remaining = Test_Allocation::countdown;
     Test_Allocation::countdown = -1;
-    if (!caught || !is_expected_singleton(source))
+    if (!caught) {
+      nout << "copy construction: allocation failure not caught; countdown="
+           << n << ", remaining=" << remaining << endl;
       return false;
+    }
+    if (!is_expected_singleton(source)) {
+      nout << "copy construction: source changed after allocation failure "
+           << n << endl;
+      return false;
+    }
     CO_Tree copy(source);
-    if (!is_expected_singleton(copy))
+    if (!is_expected_singleton(copy)) {
+      nout << "copy construction: retry failed after allocation failure "
+           << n << endl;
       return false;
+    }
   }
   return true;
 }
@@ -71,16 +83,28 @@ test02() {
     catch (const std::bad_alloc&) {
       caught = true;
     }
+    const long remaining = Test_Allocation::countdown;
     Test_Allocation::countdown = -1;
+    if (!caught) {
+      nout << "copy assignment: allocation failure not caught; countdown="
+           << n << ", remaining=" << remaining << endl;
+      return false;
+    }
     // Assignment may clear the target, but must preserve a valid empty
     // tree, including both its cached end iterators.
-    if (!caught || !is_expected_singleton(source) || !target.empty()
+    if (!is_expected_singleton(source) || !target.empty()
         || target.begin() != target.end()
-        || target.cbegin() != target.cend())
+        || target.cbegin() != target.cend()) {
+      nout << "copy assignment: invalid tree after allocation failure "
+           << n << endl;
       return false;
+    }
     target = source;
-    if (!is_expected_singleton(target))
+    if (!is_expected_singleton(target)) {
+      nout << "copy assignment: retry failed after allocation failure "
+           << n << endl;
       return false;
+    }
   }
   return true;
 }

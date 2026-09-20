@@ -19,6 +19,8 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: http://bugseng.com/products/ppl/ .
 
+AUTOMAKE_OPTIONS = subdir-objects
+
 if VALGRIND_TESTS_ENABLED
 
 CHECKER = \
@@ -62,7 +64,11 @@ BUGS =
 #
 
 cotree1_SOURCES = cotree1.cc
-memory1_SOURCES = memory1.cc
+# Keep the allocation sites in the executable: some shared-library
+# linkers (including AIX) do not interpose its replacement operator new.
+memory1_SOURCES = memory1.cc $(top_srcdir)/src/CO_Tree.cc
+# Use test-specific objects instead of sharing the library's object.
+memory1_CPPFLAGS = $(AM_CPPFLAGS)
 
 check_PROGRAMS = \
 $(TESTS) \
