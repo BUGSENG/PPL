@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
+#include <inttypes.h>
 
 /* Exercise both assertion modes, independently of the library configuration. */
 #undef NDEBUG
@@ -117,9 +118,28 @@ main(void) {
   };
   size_t i;
   int ok = 1;
+  struct timeval start = { 0, 0 };
+  struct timeval finish = { INT_MAX, 995000 };
+  char expected[64];
   for (i = 0; i < sizeof(cases)/sizeof(cases[0]); ++i)
     if (!check_time(cases[i].start, cases[i].finish, cases[i].expected))
       ok = 0;
+
+  /* Rounding must not overflow an int even when time_t has that width. */
+  snprintf(expected, sizeof(expected), "%" PRIuMAX ".00",
+           (uintmax_t) INT_MAX + 1);
+  if (!check_time(start, finish, expected))
+    ok = 0;
+
+  /* Also exercise elapsed whole seconds that cannot be represented by int. */
+  if (sizeof(time_t) > sizeof(int)) {
+    finish.tv_sec = (time_t) ((uintmax_t) INT_MAX + 1);
+    finish.tv_usec = 530000;
+    snprintf(expected, sizeof(expected), "%" PRIuMAX ".53",
+             (uintmax_t) INT_MAX + 1);
+    if (!check_time(start, finish, expected))
+      ok = 0;
+  }
   return ok ? 0 : 1;
 }
 

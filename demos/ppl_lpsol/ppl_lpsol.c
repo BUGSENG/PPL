@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <stdio.h>
 #include <assert.h>
 #include <limits.h>
+#include <inttypes.h>
 #include <time.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -563,22 +564,25 @@ print_clock(FILE* f, struct timeval* saved_ru_utime) {
     time_t current_usecs = rsg.ru_utime.tv_usec;
     time_t saved_secs = saved_ru_utime->tv_sec;
     time_t saved_usecs = saved_ru_utime->tv_usec;
-    int secs;
+    uintmax_t secs;
     int csecs;
+    assert(current_secs >= saved_secs);
+    secs = (uintmax_t) current_secs - (uintmax_t) saved_secs;
     if (current_usecs < saved_usecs) {
-      csecs = (((1000000 + current_usecs) - saved_usecs) + 5000) / 10000;
-      secs = (current_secs - saved_secs) -1;
+      csecs = (int) ((((1000000 + current_usecs) - saved_usecs) + 5000)
+                     / 10000);
+      assert(secs > 0);
+      --secs;
     }
     else {
-      csecs = ((current_usecs - saved_usecs) + 5000) / 10000;
-      secs = current_secs - saved_secs;
+      csecs = (int) (((current_usecs - saved_usecs) + 5000) / 10000);
     }
     if (csecs == 100) {
       ++secs;
       csecs = 0;
     }
-    assert(csecs >= 0 && csecs < 100 && secs >= 0);
-    fprintf(f, "%d.%.2d", secs, csecs);
+    assert(csecs >= 0 && csecs < 100);
+    fprintf(f, "%" PRIuMAX ".%.2d", secs, csecs);
   }
 }
 
