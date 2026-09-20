@@ -245,9 +245,13 @@ information is given in a README.* file.  Presently we have:
   README.swiprolog,
   README.yap.
 
-For the Java interface, the `--with-java=DIR' configure option allows
-to select the Java SDK root directory.  We have tested the Java interface
-with the Java SE Development Kit 6 and OpenJDK 1.6.
+The Java interface requires a JDK with `javac -h' support (JDK 8 or later)
+and its JNI development headers. Configure checks native header generation
+and whether the selected C++ compiler can use those headers. The obsolete
+`javah' tool is not required. Use `--with-java=DIR' or `JAVA_HOME' to select
+the JDK root directory; otherwise configure uses the Java tools on PATH
+(or the JDK selected by `/usr/libexec/java_home' on macOS). `JNIFLAGS' can
+be used to specify additional include paths for the JNI headers.
 
 For the OCaml interface, the `--with-mlgmp=DIR' configure option allows
 to specify the installation directory of the ML GMP package (which allows

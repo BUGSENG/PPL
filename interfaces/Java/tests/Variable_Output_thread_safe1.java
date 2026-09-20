@@ -51,7 +51,7 @@ public class Variable_Output_thread_safe1 {
 
             // For debugging purposes, increase chances that another
             // thread is sheduled *after* setting the stringifier.
-            yield();
+            Thread.yield();
 
             Variable A = new Variable(0);
             Variable B = new Variable(1);

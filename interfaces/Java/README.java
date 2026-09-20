@@ -10,9 +10,10 @@
 # implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 # PURPOSE.
 
-The Java interface of the Parma Polyhedra Library has been tested
-with both Sun's JDK 6 (http://java.sun.com/javase/downloads/)
-and the open-source OpenJDK 6 (http://openjdk.java.net/).
+The Java interface requires a JDK with `javac -h' support (JDK 8 or later)
+and its JNI development headers. Java classes and native headers are
+generated together by javac; the obsolete javah tool is not needed.
+Select a JDK with configure's `--with-java=DIR' option or JAVA_HOME.
 
 The Java interface provides the `parma_polyhedra_library' package:
 after installing the Parma Polyhedra Library in <PPL prefix>,

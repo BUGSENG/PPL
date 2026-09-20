@@ -1135,23 +1135,18 @@ AM_CONDITIONAL(BUILD_C_INTERFACE, test x$build_c_interface = xyes)
 # Checks for systems for which the interface is enabled.
 
 # Allow to specify the Java SDK installation directory.
+AC_ARG_VAR([JAVA_HOME], [Java SDK installation directory])
 AC_ARG_WITH(java,
   AS_HELP_STRING([--with-java=DIR], [use the Java SDK installed in DIR]),
-  java_dir=$with_java)
+  java_dir=$with_java,
+  java_dir=$JAVA_HOME)
 
 case "${host_os}" in
-# On Darwin the JDK, if present, is installed in /Library/Java/Home .
+# Ask macOS for the selected JDK when no installation was specified.
 darwin*)
-  if test "x$java_dir" = x
+  if test "x$java_dir" = x && test -x /usr/libexec/java_home
   then
-    java_dir="/Library/Java/Home"
-  fi
-  ;;
-# On modern Fedora systems the JDK is usually in /usr/lib/jvm/java .
-linux*)
-  if test "x$java_dir" = x
-  then
-    java_dir="/usr/lib/jvm/java"
+    java_dir=`/usr/libexec/java_home 2>/dev/null`
   fi
   ;;
 *)
@@ -1171,7 +1166,7 @@ then
   AC_PROG_JAVAC
   AC_PROG_JAVA
   AC_PROG_JAR
-  AC_PROG_JAVAH
+  PPL_CHECK_JNI
 
   ac_save_CPPFLAGS="$CPPFLAGS"
   CPPFLAGS="$CPPFLAGS $JNIFLAGS"
@@ -1202,8 +1197,9 @@ fi
 if test x${java_interface_enabled} = xyes \
 && test "x$JAVA" != xno \
 && test "x$ac_cv_javac_supports_enums" != xno \
+&& test "x$ac_cv_prog_java_works" = xyes \
 && test "x$JAR" != xno \
-&& test "x$JAVAH" != xno \
+&& test "x$ppl_jni_available" = xyes \
 && test x${ac_jlong_can_contain_pointers} = xyes
 then
   build_java_interface=yes
@@ -1523,7 +1519,6 @@ bool valid = ${instantiation}::valid_instantiation();
   required_instantiations_java_source_names=`echo "${required_instantiations_canonical_names}" | sed -e 's/^Polyhedron/Polyhedron@C_Polyhedron@NNC_Polyhedron/g' -e 's/@Polyhedron/@Polyhedron@C_Polyhedron@NNC_Polyhedron/g' -e 's/@Pointset_Powerset_Polyhedron/@Pointset_Powerset_C_Polyhedron@Pointset_Powerset_NNC_Polyhedron/g' -e 's/^Pointset_Powerset_Polyhedron/Pointset_Powerset_C_Polyhedron@Pointset_Powerset_NNC_Polyhedron/g' | sed -e 's/Pointset_Powerset_[[a-zA-Z0-9_]]*/&@&_Iterator/g'`
   required_instantiations_java_sources=`echo "${required_instantiations_java_source_names}" | sed -e 's/@/.java /g' -e 's/$/.java/g'`
   required_instantiations_java_classes=`echo "${required_instantiations_java_sources}" | sed -e 's/\.java/.class/g'`
-  required_instantiations_java_cxx_headers=`echo "${required_instantiations_java_sources}" | sed -e 's/\([[^. ]]*\)\.java/parma_polyhedra_library.\1/g'`
   required_instantiations_java_cxx_headers_sources=`echo "${required_instantiations_java_sources}" | sed -e 's/\([[^. ]]*\)\.java/parma_polyhedra_library_\1.h/g'`
   required_instantiations_java_cxx_objects=`echo "${required_instantiations_canonical_names}" | sed -e 's/@/.lo /g' -e 's/$/.lo/g' | sed -e 's/\([[^. ]]*\)\.lo/ppl_java_\1.lo/g'`
   required_instantiations_java_cxx_sources=`echo "${required_instantiations_java_cxx_objects}" | sed -e 's/\([[^. ]]*\)\.lo/\1.cc/g'`
@@ -1730,7 +1725,6 @@ AC_SUBST(required_instantiations_prolog_cxx_objects)
 AC_SUBST(required_instantiations_prolog_generated_test_sources)
 AC_SUBST(required_instantiations_java_sources)
 AC_SUBST(required_instantiations_java_classes)
-AC_SUBST(required_instantiations_java_cxx_headers)
 # FIXME: rename headers_sources into sources.
 AC_SUBST(required_instantiations_java_cxx_headers_sources)
 AC_SUBST(required_instantiations_java_cxx_sources)

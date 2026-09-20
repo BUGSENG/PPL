@@ -32,6 +32,7 @@ ac_check_classpath.m4 \
 ac_check_cxx17.m4 \
 ac_check_fpu_control.m4 \
 ac_check_gmp.m4 \
+ac_check_jni.m4 \
 ac_check_sicstus_prolog.m4 \
 ac_check_swi_prolog.m4 \
 ac_check_xsb_prolog.m4 \
@@ -49,7 +50,6 @@ ac_mcdc_coverage.m4 \
 ac_prog_jar.m4 \
 ac_prog_java.m4 \
 ac_prog_javac.m4 \
-ac_prog_javah.m4 \
 ac_text_md5sum.m4 \
 ac_use_libtool.m4 \
 libtool.m4 \
