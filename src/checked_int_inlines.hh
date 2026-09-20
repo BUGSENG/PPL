@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cstdlib>
 #include <climits>
 #include <cmath>
+#include <limits>
 #include <string>
 
 #if !PPL_HAVE_DECL_STRTOLL
@@ -548,12 +549,25 @@ assign_int_float(To& to, const From from, Rounding_Dir dir) {
   else if (is_pinf<From_Policy>(from)) {
     return assign_special<To_Policy>(to, VC_PLUS_INFINITY, dir);
   }
-  // Round the bounds inward so their conversions cannot admit an
-  // out-of-range floating-point value.
   From min;
   From max;
-  assign_r(min, static_cast<To>(Extended_Int<To_Policy, To>::min), ROUND_UP);
-  assign_r(max, static_cast<To>(Extended_Int<To_Policy, To>::max), ROUND_DOWN);
+  if (std::numeric_limits<From>::radix == 2) {
+    // Round the integer bounds inward before converting them, so that
+    // both conversions are exact regardless of the FPU rounding mode.
+    // In particular, a rounded-up maximum must not admit 2^digits.
+    const int digits = std::numeric_limits<To>::digits;
+    const int precision = std::numeric_limits<From>::digits;
+    const unsigned int shift = (digits > precision) ? digits - precision : 0;
+    const To quantum = static_cast<To>(To(1) << shift);
+    const To imin = Extended_Int<To_Policy, To>::min;
+    const To imax = Extended_Int<To_Policy, To>::max;
+    min = static_cast<From>(imin - imin % quantum);
+    max = static_cast<From>(imax - imax % quantum);
+  }
+  else {
+    assign_r(min, static_cast<To>(Extended_Int<To_Policy, To>::min), ROUND_UP);
+    assign_r(max, static_cast<To>(Extended_Int<To_Policy, To>::max), ROUND_DOWN);
+  }
   if (CHECK_P(To_Policy::check_overflow, from < min)) {
     return set_neg_overflow_int<To_Policy>(to, dir);
   }
@@ -653,13 +667,20 @@ assign_signed_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
         to = 0;
         return V_EQ;
       }
-      To v;
+      typedef typename C_Integer<To>::other_type Unsigned;
+      Unsigned v;
       mpz_export(&v, nullptr, -1, sizeof(To), 0, 0, m);
-      if (v >= 0) {
-        if (::sgn(from) < 0) {
-          return neg<To_Policy, To_Policy>(to, v, dir);
+      if (::sgn(from) < 0) {
+        const Unsigned limit
+          = Unsigned(0) - static_cast<Unsigned>(Extended_Int<To_Policy, To>::min);
+        if (v <= limit) {
+          // The magnitude of the minimum signed integer does not fit in To.
+          to = -static_cast<To>(v - 1) - 1;
+          return V_EQ;
         }
-        to = v;
+      }
+      else if (v <= static_cast<Unsigned>(Extended_Int<To_Policy, To>::max)) {
+        to = static_cast<To>(v);
         return V_EQ;
       }
     }

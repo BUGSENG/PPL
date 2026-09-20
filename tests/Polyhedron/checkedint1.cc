@@ -129,10 +129,23 @@ test_float_int_boundaries() {
   if (std::numeric_limits<To>::is_signed) {
     const From below = std::nextafter(-upper,
                                       -std::numeric_limits<From>::infinity());
-    return check_float_conversion(-upper, ROUND_DOWN, V_EQ, min)
-      && check_float_conversion(below, ROUND_UP, V_LT_INF, min);
+    if (!check_float_conversion(-upper, ROUND_DOWN, V_EQ, min)
+        || !check_float_conversion(below, ROUND_UP, V_LT_INF, min))
+      return false;
   }
-  return check_float_conversion(From(-1), ROUND_UP, V_LT_INF, To(0));
+  else if (!check_float_conversion(From(-1), ROUND_UP, V_LT_INF, To(0)))
+    return false;
+
+  // Reserved endpoints must also be excluded when their inward bounds
+  // are not exactly representable in the floating-point type.
+  Checked_Number<To, Extended_Number_Policy> extended;
+  if (assign_r(extended, upper, ROUND_DOWN) != V_GT_SUP
+      || extended.raw_value()
+         != max - (std::numeric_limits<To>::is_signed ? 1 : 3))
+    return false;
+  return !std::numeric_limits<To>::is_signed
+    || (assign_r(extended, -upper, ROUND_UP) == V_LT_INF
+        && extended.raw_value() == min + 2);
 }
 
 template <typename From>
@@ -223,6 +236,45 @@ test_rational_int_boundaries() {
   return true;
 }
 
+// Exercise both directions independently: the minimum signed integer has
+// a magnitude that only fits in the corresponding unsigned type.
+template <typename Type>
+bool
+test_gmp_int_boundaries() {
+  const Type min = std::numeric_limits<Type>::min();
+  const Type max = std::numeric_limits<Type>::max();
+  const Type values[] = {min, static_cast<Type>(min + 1), -1, 0, 1, max};
+  mpz_class limit = 1;
+  mpz_mul_2exp(limit.get_mpz_t(), limit.get_mpz_t(),
+               std::numeric_limits<Type>::digits);
+  const mpz_class expected[] = {-limit, -limit + 1, -1, 0, 1, limit - 1};
+  for (unsigned int i = 0; i < sizeof(values) / sizeof(values[0]); ++i) {
+    mpz_class integer;
+    mpq_class rational;
+    Type to = 42;
+    if (assign_r(integer, values[i], ROUND_NOT_NEEDED) != V_EQ
+        || integer != expected[i]
+        || assign_r(rational, values[i], ROUND_NOT_NEEDED) != V_EQ
+        || rational != expected[i]
+        || assign_r(to, expected[i], ROUND_DOWN) != V_EQ
+        || to != values[i]) {
+      nout << "GMP conversion: digits=" << std::numeric_limits<Type>::digits
+           << ", expected=" << expected[i] << ", integer=" << integer
+           << ", rational=" << rational << ", actual=" << +to << endl;
+      return false;
+    }
+  }
+
+  // Extended numbers reserve native endpoints for infinities and NaN.
+  Checked_Number<Type, Extended_Number_Policy> extended;
+  return assign_r(extended, expected[0], ROUND_UP) == V_LT_INF
+    && extended.raw_value() == min + 2
+    && assign_r(extended, expected[1], ROUND_UP) == V_LT_INF
+    && extended.raw_value() == min + 2
+    && assign_r(extended, expected[5], ROUND_DOWN) == V_GT_SUP
+    && extended.raw_value() == max - 1;
+}
+
 // Cover all sign combinations, cancellation, zero, and overflow next to
 // native bounds. GMP computes the exact answers without native overflow.
 template <typename Type>
@@ -297,6 +349,11 @@ BEGIN_MAIN
   DO_TEST(test_rational_int_boundaries<unsigned long>);
   DO_TEST(test_rational_int_boundaries<long long>);
   DO_TEST(test_rational_int_boundaries<unsigned long long>);
+  DO_TEST(test_gmp_int_boundaries<signed char>);
+  DO_TEST(test_gmp_int_boundaries<short>);
+  DO_TEST(test_gmp_int_boundaries<int>);
+  DO_TEST(test_gmp_int_boundaries<long>);
+  DO_TEST(test_gmp_int_boundaries<long long>);
   DO_TEST(test_signed_arithmetic<signed char>);
   DO_TEST(test_signed_arithmetic<short>);
   DO_TEST(test_signed_arithmetic<int>);

@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_checked_mpz_inlines_hh
 #define PPL_checked_mpz_inlines_hh 1
 
+#include "C_Integer.hh"
 #include <sstream>
 
 namespace Parma_Polyhedra_Library {
@@ -253,7 +254,8 @@ assign_mpz_signed_int(mpz_class& to, const From from, Rounding_Dir) {
       mpz_import(m, 1, 1, sizeof(From), 0, 0, &from);
     }
     else {
-      From n = -from;
+      typedef typename C_Integer<From>::other_type Unsigned;
+      const Unsigned n = Unsigned(0) - static_cast<Unsigned>(from);
       mpz_import(m, 1, 1, sizeof(From), 0, 0, &n);
       mpz_neg(m, m);
     }
