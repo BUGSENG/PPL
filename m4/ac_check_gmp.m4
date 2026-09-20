@@ -120,7 +120,7 @@ LIBS="$LIBS $gmp_library_options"
 
 AC_LANG_PUSH(C++)
 
-AC_MSG_CHECKING([for the GMP library version 4.1.3 or above])
+AC_MSG_CHECKING([for the GMP library version 6.2 or above])
 AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <gmpxx.h>
 #include <climits>
@@ -128,8 +128,8 @@ AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <sstream>
 #include <iostream>
 
-#if __GNU_MP_VERSION < 4 || (__GNU_MP_VERSION == 4 && __GNU_MP_VERSION_MINOR < 1) || (__GNU_MP_VERSION == 4 && __GNU_MP_VERSION_MINOR == 1 && __GNU_MP_VERSION_PATCHLEVEL < 3)
-#GMP version 4.1.3 or higher is required
+#if __GNU_MP_VERSION < 6 || (__GNU_MP_VERSION == 6 && __GNU_MP_VERSION_MINOR < 2)
+#error GMP version 6.2 or higher is required
 #endif
 
 #ifndef BITS_PER_MP_LIMB
@@ -141,14 +141,8 @@ main() {
   std::string header_version;
   {
     std::ostringstream s(header_version);
-    s << __GNU_MP_VERSION << "." << __GNU_MP_VERSION_MINOR;
-    // Starting from GMP version 4.3.0, the gmp_version variable
-    // always contains three parts.  In previous versions the
-    // patchlevel was omitted if it was 0.
-    if (__GNU_MP_VERSION_PATCHLEVEL != 0
-        || __GNU_MP_VERSION > 4
-        || (__GNU_MP_VERSION == 4 && __GNU_MP_VERSION_MINOR >= 3))
-      s << "." << __GNU_MP_VERSION_PATCHLEVEL;
+    s << __GNU_MP_VERSION << "." << __GNU_MP_VERSION_MINOR
+      << "." << __GNU_MP_VERSION_PATCHLEVEL;
     header_version = s.str();
   }
 
@@ -182,19 +176,20 @@ main() {
   ac_cv_have_gmp=yes,
   AC_MSG_RESULT(no)
   ac_cv_have_gmp=no,
-  AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+  AC_LINK_IFELSE([AC_LANG_SOURCE([[
 #include <gmpxx.h>
 
-#if __GNU_MP_VERSION < 4 || (__GNU_MP_VERSION == 4 && __GNU_MP_VERSION_MINOR < 1) || (__GNU_MP_VERSION == 4 && __GNU_MP_VERSION_MINOR == 1 && __GNU_MP_VERSION_PATCHLEVEL < 3)
-#GMP version 4.1.3 or higher is required
+#if __GNU_MP_VERSION < 6 || (__GNU_MP_VERSION == 6 && __GNU_MP_VERSION_MINOR < 2)
+#error GMP version 6.2 or higher is required
 #endif
 
 int
 main() {
+  mpz_class n("3141592653589793238462643383279502884");
   return 0;
 }
 ]])],
-    AC_MSG_RESULT(yes)
+    AC_MSG_RESULT([yes (assuming compatible target library)])
     ac_cv_have_gmp=yes,
     AC_MSG_RESULT(no)
     ac_cv_have_gmp=no))

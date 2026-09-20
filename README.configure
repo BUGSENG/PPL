@@ -62,12 +62,16 @@ installation process are discussed in the following sections.
 
 In order to use this version of the PPL you must make sure that:
 
-(1) GMP version 4.1.3 or later is installed on your system;
+(1) GMP version 6.2 or later is installed on your system;
 (2) that this version was compiled with the C++ interface enabled;
 (3) that this C++ interface was compiled with the same compiler
     version with which you will compile the PPL;
 (4) that your C and C++ compilers and your linker will find _that_
     version of GMP and not others that may be present in your system.
+
+When cross-compiling, configure checks the header version and whether
+a GMP program can be linked, but cannot run the library-version check.
+You must ensure that the target library matches the headers.
 
 Some binary distributions of GMP may contain a version that was compiled
 with the C++ interface disabled, or compiled with a C++ compiler

@@ -947,7 +947,7 @@ AC_USE_LIBTOOL
 AC_CHECK_GMP
 if test x"$have_gmp" = xno
 then
-  AC_MSG_ERROR([Cannot find GMP version 4.1.3 or higher.
+  AC_MSG_ERROR([Cannot find GMP version 6.2 or higher.
 GMP is the GNU Multi-Precision library:
 see http://www.swox.com/gmp/ for more information.
 When compiling the GMP library, do not forget to enable the C++ interface:
