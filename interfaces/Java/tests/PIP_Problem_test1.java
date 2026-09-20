@@ -466,6 +466,24 @@ public class PIP_Problem_test1 {
       return true;
     }
 
+    public static boolean test05() {
+        PIP_Problem pip = new PIP_Problem(1);
+        try {
+            PIP_Solution_Node solution = pip.solution().as_solution();
+            // Truncating this identifier to 32 bits would select variable 0.
+            try {
+                solution.parametric_values(new Variable(0x100000000L));
+                return false;
+            }
+            catch (Invalid_Argument_Exception e) {
+                return true;
+            }
+        }
+        finally {
+            pip.free();
+        }
+    }
+
     public static void main(String[] args) {
         Parma_Polyhedra_Library.initialize_library();
         boolean test_result_ok =

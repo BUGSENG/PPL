@@ -95,6 +95,40 @@ public class Variable_Output_test1 {
         return A.toString().equals("A");
     }
 
+    public static boolean test03() {
+        PIP_Problem pip = new PIP_Problem(0);
+        Variable.setStringifier(new Custom_Variable_Stringifier("wide_"));
+        try {
+            // These identifiers fit in dimension_type on 32-bit hosts too.
+            long[] ids = { 0x7fffffffL, 0x80000000L };
+            for (long id : ids)
+                if (!new Variable(id).toString().equals("wide_" + id))
+                    return false;
+
+            long id = 0x100000001L;
+            if (pip.max_space_dimension() > id) {
+                // Exercise the upper half of the Java long on 64-bit hosts.
+                if (!new Variable(id).toString().equals("wide_" + id))
+                    return false;
+            }
+            else {
+                // A narrow native dimension must reject, not truncate, it.
+                try {
+                    new Variable(id).toString();
+                    return false;
+                }
+                catch (Invalid_Argument_Exception e) {
+                    // Expected: id cannot be represented by dimension_type.
+                }
+            }
+            return true;
+        }
+        finally {
+            Variable.setStringifier(null);
+            pip.free();
+        }
+    }
+
     public static void main(String[] args) {
         Parma_Polyhedra_Library.initialize_library();
         boolean test_result_ok =

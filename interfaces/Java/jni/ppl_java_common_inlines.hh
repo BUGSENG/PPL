@@ -189,7 +189,8 @@ build_linear_expression(JNIEnv* env, const R& r) {
 
 inline Variable
 build_cxx_variable(JNIEnv* env, jobject j_var) {
-  return Variable(env->GetIntField(j_var, cached_FMIDs.Variable_varid_ID));
+  return Variable(jtype_to_unsigned<dimension_type>
+                  (env->GetLongField(j_var, cached_FMIDs.Variable_varid_ID)));
 }
 
 inline jobject

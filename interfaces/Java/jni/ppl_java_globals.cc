@@ -1294,11 +1294,15 @@ Java_parma_1polyhedra_1library_MIP_1Problem_ascii_1dump
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Variable_toString
 (JNIEnv* env, jobject j_this) {
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-  Variable ppl_var = build_cxx_variable(env, j_this);
-  std::ostringstream s;
-  s << ppl_var;
-  return env->NewStringUTF(s.str().c_str());
+  try {
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    Variable ppl_var = build_cxx_variable(env, j_this);
+    std::ostringstream s;
+    s << ppl_var;
+    return env->NewStringUTF(s.str().c_str());
+  }
+  CATCH_ALL;
+  return 0;
 }
 
 JNIEXPORT void JNICALL
@@ -2109,10 +2113,14 @@ Java_parma_1polyhedra_1library_PIP_1Decision_1Node_child_1node
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Solution_1Node_parametric_1values
 (JNIEnv* env, jobject j_this, jobject j_var) {
-  PIP_Solution_Node* pip
-    = reinterpret_cast<PIP_Solution_Node*>(get_ptr(env, j_this));
-  Variable v = build_cxx_variable(env, j_var);
-  return build_linear_expression(env, pip->parametric_values(v));
+  try {
+    PIP_Solution_Node* pip
+      = reinterpret_cast<PIP_Solution_Node*>(get_ptr(env, j_this));
+    Variable v = build_cxx_variable(env, j_var);
+    return build_linear_expression(env, pip->parametric_values(v));
+  }
+  CATCH_ALL;
+  return 0;
 }
 
 JNIEXPORT void JNICALL
