@@ -575,11 +575,11 @@ assign_int_float(To& to, const From from, Rounding_Dir dir) {
     return set_pos_overflow_int<To_Policy>(to, dir);
   }
   if (round_not_requested(dir)) {
-    to = from;
+    to = static_cast<To>(from);
     return V_LGE;
   }
   From i_from = std::rint(from);
-  to = i_from;
+  to = static_cast<To>(i_from);
   if (from == i_from) {
     return V_EQ;
   }
@@ -642,7 +642,7 @@ PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned long long, long double)
 template <typename To_Policy, typename From_Policy, typename To>
 inline Result
 assign_signed_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
-  if (sizeof(To) <= sizeof(signed long)) {
+  if constexpr (sizeof(To) <= sizeof(signed long)) {
     if (!To_Policy::check_overflow) {
       to = static_cast<To>(from.get_si());
       return V_EQ;
@@ -1305,7 +1305,7 @@ div_2exp_signed_int(Type& to, const Type x, unsigned int exp,
     }
     typedef typename C_Integer<Type>::other_type UType;
     UType ux = x;
-    ux = -ux;
+    ux = static_cast<UType>(-ux);
     to = ~Type(~-(ux >> exp));
     if (round_not_requested(dir)) {
       return V_LE;

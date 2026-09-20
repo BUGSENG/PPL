@@ -221,7 +221,7 @@ assign_special_float(T& v, Result_Class c, Rounding_Dir) {
     v = HUGE_VAL;
     return V_EQ_PLUS_INFINITY;
   case VC_NAN:
-    v = PPL_NAN;
+    v = static_cast<T>(PPL_NAN);
     return V_NAN;
   default:
     PPL_UNREACHABLE;
@@ -795,12 +795,12 @@ inline Result
 assign_float_int_inexact(To& to, const From from, Rounding_Dir dir) {
   prepare_inexact<To_Policy>(dir);
   if (fpu_direct_rounding(dir)) {
-    to = from;
+    to = static_cast<To>(from);
   }
   else {
     fpu_rounding_control_word_type old
       = fpu_save_rounding_direction(round_fpu_dir(dir));
-    to = from;
+    to = static_cast<To>(from);
     limit_precision(to);
     fpu_restore_rounding_direction(old);
   }
@@ -810,7 +810,7 @@ assign_float_int_inexact(To& to, const From from, Rounding_Dir dir) {
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_float_int(To& to, const From from, Rounding_Dir dir) {
-  if (sizeof_to_bits(sizeof(From)) > Float<To>::Binary::MANTISSA_BITS) {
+  if constexpr (sizeof_to_bits(sizeof(From)) > Float<To>::Binary::MANTISSA_BITS) {
     return assign_float_int_inexact<To_Policy, From_Policy>(to, from, dir);
   }
   else {
