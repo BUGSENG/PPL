@@ -1,5 +1,5 @@
 #!/bin/sh
-# Check that coverage collection preserves unexecuted same-name functions.
+# Check that coverage collection preserves dormant and archived functions.
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 #
 # This file is part of the Parma Polyhedra Library (PPL).
@@ -105,13 +105,54 @@ EOF
   "$program"
 done
 
-# Exercise the production merge and report path with all three profiles and
-# archived executables, including its response-file handling of paths.
+# An archive can contain translation units without any coverage mapping.
+# Keep such a member before mapped code that is never pulled into a program:
+# passing the archive directly to LLVM can silently omit the dormant code.
+cat >"$work_dir/src/archive_dormant.cc" <<'EOF'
+int coverage_archive_dormant(int, int, int);
+
+int
+coverage_archive_dormant(int a, int b, int c) {
+  if (a && b && c)
+    return 1;
+  return 0;
+}
+EOF
+printf 'typedef int coverage_archive_empty;\n' >"$work_dir/archive_empty.cc"
+"$@" -x "$language" -c "$work_dir/src/archive_dormant.cc" \
+  -o "$work_dir/archive_dormant.o"
+"$@" -x "$language" -c "$work_dir/archive_empty.cc" \
+  -o "$work_dir/archive_empty.o"
+# Also exercise an unmapped member as the first positional report input.
+mkdir "$PPL_COVERAGE_DIR/objects/000_mixed_archive"
+"${AR:-ar}" crs "$work_dir/mixed.a" \
+  "$work_dir/archive_empty.o" "$work_dir/archive_dormant.o"
+cp "$work_dir/mixed.a" "$PPL_COVERAGE_DIR/objects/000_mixed_archive/object"
+rm "$work_dir/mixed.a" "$work_dir/archive_empty.o"
+
+# Exercise the production merge and report path with all three profiles,
+# archived executables, and the mixed static archive, including response-file
+# handling of paths.  Only the frozen archive copy is available to collection.
 if ! /bin/sh "$source_dir/devtools/coverage" report "$work_dir" "$work_dir" \
     >"$work_dir/report.log" 2>&1; then
   cat "$work_dir/report.log" >&2
   fail 'report generation failed'
 fi
+
+# Compare every exported mapping and counter with the mapped member alone.
+# Require a real, uncovered function so missing code cannot make this pass.
+"$LLVM_COV" export "$work_dir/archive_dormant.o" \
+  "-instr-profile=$PPL_COVERAGE_DIR/coverage.profdata" --skip-functions \
+  "$work_dir/src/archive_dormant.cc" >"$work_dir/archive.expected.json"
+grep '"functions":{"count":1,"covered":0,' \
+  "$work_dir/archive.expected.json" >/dev/null \
+  || fail 'static archive fixture has no uncovered function'
+grep 'archive_dormant.cc' "$PPL_COVERAGE_DIR/coverage.json" >/dev/null \
+  || fail 'production report omitted dormant static archive code'
+"$LLVM_COV" export "@$PPL_COVERAGE_DIR/objects.rsp" --skip-functions \
+  "$work_dir/src/archive_dormant.cc" >"$work_dir/archive.actual.json"
+cmp "$work_dir/archive.expected.json" "$work_dir/archive.actual.json" \
+  || fail 'dormant static archive coverage changed after collection'
 
 # A coverage baseline must also remain usable when combined with a later
 # run.  Dropping all-zero records here would make a later same-name positive

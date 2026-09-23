@@ -21,7 +21,13 @@ site: http://bugseng.com/products/ppl/ . */
 
 :- initialization(main).
 
-eat_eol.
+eat_eol :-
+    % Leave the next response intact if read_term/2 consumed the newline.
+    (peek_code(user_input, 10) ->
+        get_code(user_input, _EOL)
+    ;
+        true
+    ).
 
 main :-
     ppl_initialize,

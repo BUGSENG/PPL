@@ -238,6 +238,49 @@ find "$coverage_dir/objects" -type f -name object -print \
   >"$coverage_dir/objects.list"
 sort -o "$coverage_dir/objects.list" "$coverage_dir/objects.list"
 test -s "$coverage_dir/objects.list" || die 'no coverage mappings were collected'
+# LLVM can discard an entire static archive when one member has no coverage
+# mappings.  Expand the preserved archive, including code never linked into a
+# test, so such a member cannot hide its instrumented neighbours.  Use numeric
+# output names rather than trusting archive member names as filesystem paths.
+: "${AR:=ar}"
+rm -rf "$coverage_dir/archive-members"
+mkdir "$coverage_dir/archive-members"
+: >"$coverage_dir/report-objects.list"
+archive_number=0
+while IFS= read -r object; do
+  magic=$(od -An -tx1 -N8 "$object" | tr -d ' \n')
+  if test "$magic" != 213c617263683e0a; then
+    printf '%s\n' "$object" >>"$coverage_dir/report-objects.list"
+    continue
+  fi
+  archive_number=$((archive_number + 1))
+  member_dir=$coverage_dir/archive-members/$archive_number
+  mkdir "$member_dir"
+  printf '%s\n' "$object" >"$member_dir/origin"
+  "$AR" t "$object" >"$member_dir/members.list" \
+    || die "could not list coverage archive: $object"
+  # ar p does not distinguish members with the same name on every platform.
+  # Fail explicitly rather than silently dropping or concatenating mappings.
+  sort "$member_dir/members.list" | uniq -d >"$member_dir/duplicates.list"
+  test ! -s "$member_dir/duplicates.list" \
+    || die "duplicate member names in coverage archive: $object"
+  member_number=0
+  while IFS= read -r member; do
+    case $member in
+      ''|-*) die "unsupported member name in coverage archive: $object" ;;
+    esac
+    member_number=$((member_number + 1))
+    member_object=$member_dir/member.$member_number
+    "$AR" p "$object" "$member" >"$member_object" \
+      || die "could not read coverage archive member: $member"
+    touch -r "$object" "$member_object"
+    if native_object "$member_object"; then
+      printf '%s\n' "$member_object" >>"$coverage_dir/report-objects.list"
+    fi
+  done <"$member_dir/members.list"
+done <"$coverage_dir/objects.list"
+test -s "$coverage_dir/report-objects.list" \
+  || die 'no coverage mapping objects were found'
 {
   first=yes
   while IFS= read -r object; do
@@ -247,7 +290,7 @@ test -s "$coverage_dir/objects.list" || die 'no coverage mappings were collected
     else
       response_arg "-object=$object"
     fi
-  done <"$coverage_dir/objects.list"
+  done <"$coverage_dir/report-objects.list"
   response_arg "-instr-profile=$coverage_dir/coverage.profdata"
 } >"$coverage_dir/objects.rsp"
 

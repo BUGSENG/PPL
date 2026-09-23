@@ -91,15 +91,15 @@ distcleancheck_listfiles = \
 if MCDC_COVERAGE_ENABLED
 coverage_environment = \
   PPL_COVERAGE_DIR="$(abs_builddir)/coverage" \
-  LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)"
+  LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)" AR="$(AR)"
 
 # Keep fixture profiles separate from any enclosing coverage collection.
 check-local:
-	LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)" \
+	LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)" AR="$(AR)" \
 	  $(SHELL) "$(abs_srcdir)/devtools/check_coverage" \
 	  "$(abs_srcdir)" "$(abs_builddir)" c \
 	  $(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS)
-	LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)" \
+	LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)" AR="$(AR)" \
 	  $(SHELL) "$(abs_srcdir)/devtools/check_coverage" \
 	  "$(abs_srcdir)" "$(abs_builddir)" c++ \
 	  $(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS)
