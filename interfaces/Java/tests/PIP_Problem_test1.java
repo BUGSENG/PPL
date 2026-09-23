@@ -21,6 +21,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 import parma_polyhedra_library.*;
+import parma_polyhedra_library.IO;
 
 public class PIP_Problem_test1 {
     static {
