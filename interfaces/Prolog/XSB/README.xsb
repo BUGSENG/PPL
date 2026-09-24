@@ -1,0 +1,70 @@
+# Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+# Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+#
+# This file is free software; as a special exception the author gives
+# unlimited permission to copy and/or distribute it, with or without
+# modifications, as long as this notice is preserved.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
+# implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+# PURPOSE.
+
+The XSB interface to the Parma Polyhedra Library (PPL) is loaded as a
+native foreign module by the XSB interpreter.
+
+
+Configuring and Checking the XSB Interface
+-------------------------------------------
+
+Put the directory containing the XSB command `xsb' on PATH before
+configuring the PPL.  XSB must include its foreign-interface headers
+and support compiling and loading native foreign modules.  For a Git
+checkout of the PPL, first generate the configuration files as described
+in README.configure.
+
+Use a separate build directory, replacing the paths below with your
+XSB, PPL source and GMP locations:
+
+  $ export PATH="/path/to/xsb/bin:$PATH"
+  $ mkdir ppl-xsb-build
+  $ cd ppl-xsb-build
+  $ /path/to/ppl/configure --enable-interfaces=xsb_prolog \
+      --with-gmp=/path/to/gmp --disable-static \
+      --disable-documentation --disable-ppl_lpsol --disable-ppl_lcdd
+  $ make
+  $ make -C interfaces/Prolog check
+
+The usual compiler and linker options, including the configured GMP
+include and library paths, are passed to XSB's foreign-module build.
+Select compatible C and C++ compilers and GMP as described in
+README.configure.  The checks above run the hand-written predicate
+checker, the generated interface tests and both CLP(Q) suites.
+
+On macOS, configure selects the native XSB executable from its
+configuration directory when available.  This preserves the dynamic
+library search path set by Libtool for loading the uninstalled PPL;
+XSB's shell launcher can lose this environment setting.
+
+
+Validated Configuration
+-------------------------
+
+The build and checks above passed on macOS ARM64 with single-threaded
+XSB 5.0.0, built from the `git-origin' branch of
+
+  https://git.code.sf.net/p/xsb/code
+
+at commit 254fe29bd56e7891e584c53688f5836bfed45dde.  The validation used
+GMP 6.3.0 and retained all 13 default interface instantiations.  The
+hand-written checker, complete generated suite and both CLP(Q) suites
+matched their expected output.
+
+The upstream XSB build failed to produce its optional shared library
+for embedding XSB in another program.  The XSB runtime and ordinary
+foreign modules built successfully, and that embedding library was
+not needed to build and load the PPL module.
+
+This validation covers the PPL build directory.  The installed PPL
+layout, older or multithreaded XSB versions, Ubuntu and Windows were
+not validated.

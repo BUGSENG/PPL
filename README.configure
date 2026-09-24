@@ -247,6 +247,7 @@ information is given in a README.* file.  Presently we have:
   README.ocaml,
   README.gprolog,
   README.swiprolog,
+  README.xsb,
   README.yap.
 
 The Java interface requires a JDK with `javac -h' support (JDK 8 or later)

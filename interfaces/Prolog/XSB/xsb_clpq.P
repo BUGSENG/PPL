@@ -44,7 +44,13 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "clpq.pl"
 
-eat_eol.
+eat_eol :-
+    % Leave the next response intact if read_term/2 consumed the newline.
+    (peek_code(user_input, 10) ->
+        get_code(user_input, _EOL)
+    ;
+        true
+    ).
 
 main :-
     common_main.

@@ -31,7 +31,8 @@ $(XSB_CFLI_FILES) \
 xsb_clpq.P \
 xsb_clpq2.P \
 xsb_pl_check.P \
-ppl_interface_generator_xsb_prolog_generated_test_P.m4
+ppl_interface_generator_xsb_prolog_generated_test_P.m4 \
+README.xsb
 
 interface_generator_dependencies = \
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \
@@ -62,7 +63,7 @@ xsb_prolog_generated_test.P: $(interface_generator_dependencies) ppl_interface_g
 AM_CPPFLAGS = \
 -I$(top_srcdir)/interfaces \
 -I$(top_srcdir)/interfaces/Prolog \
--I$(top_buildir)/interfaces/Prolog \
+-I$(top_builddir)/interfaces/Prolog \
 -I$(top_builddir)/src \
 $(XSB_PROLOG_INCLUDE_OPTIONS) \
 @extra_includes@
@@ -179,17 +180,20 @@ $(NO_UNDEFINED_FLAG) \
 
 pkgdata_DATA = ppl_xsb.xwam
 
-ppl_xsb.xwam: ppl_xsb.H ppl_xsb.cc libppl_xsb.la
+ppl_xsb.xwam: ppl_xsb.H ppl_xsb.cc libppl_xsb.la Makefile
+	rm -f $@ ppl_xsb.so ppl_xsb.dylib ppl_xsb.dll
 	cp -f ppl_xsb.cc ppl_xsb.c
-	echo "consult(ppl_xsb," \
+	echo "catch((consult(ppl_xsb," \
 	  "[cc('$(CXX)'), cc_opts('$(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) " \
-	    "$(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -fPIC " \
-	    "-L.libs -lppl_xsb" \
-	    "-L../../../src/.libs')])." \
+	    "$(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -fPIC'), " \
+	    "ld_opts('$(AM_LDFLAGS) $(LDFLAGS) -L.libs -lppl_xsb " \
+	    "-L$(top_builddir)/src/.libs -lppl @extra_libraries@ $(LIBS)')]) " \
+	    "-> halt(0); halt(1)), Error, (writeln(Error), halt(1)))." \
 		| $(LIBTOOL) --mode=execute \
 			-dlopen ../../../src/libppl.la \
-			xsb
+			"$(XSB_PROLOG)" || { rm -f $@; exit 1; }
 	rm -f ppl_xsb.c
+	test -f $@
 
 CLPQ_TESTS_NONSTRICT = \
 ack.clpq \
@@ -232,7 +236,7 @@ check-local: libppl_xsb.la xsb_clpq.P ../tests/clpq.pl ../tests/script_clpq xsb_
 	rm -f xsb_clpq.xwam
 	$(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
-		xsb xsb_clpq \
+		"$(XSB_PROLOG)" xsb_clpq \
 			<$(srcdir)/../tests/script_clpq >obtained_clpq
 	rm -f clpq.pl
 	if [ $(abs_srcdir) != `pwd` ]; then \
@@ -246,7 +250,7 @@ check-local: libppl_xsb.la xsb_clpq.P ../tests/clpq.pl ../tests/script_clpq xsb_
 	rm -f xsb_clpq2.xwam
 	$(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
-		xsb xsb_clpq2 \
+		"$(XSB_PROLOG)" xsb_clpq2 \
 			<$(srcdir)/../tests/script_clpq2 >obtained_clpq2
 	rm -f clpq2.pl
 	if [ $(abs_srcdir) != `pwd` ]; then \
@@ -262,7 +266,7 @@ pl_check_test: libppl_xsb.la ppl_xsb.xwam xsb_pl_check.P ../tests/pl_check.pl
 	rm -f xsb_pl_check.xwam
 	$(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
-		xsb xsb_pl_check \
+		"$(XSB_PROLOG)" xsb_pl_check \
 			>obtained_pchk
 	rm -f pl_check.pl
 	if [ $(abs_srcdir) != `pwd` ]; then \
@@ -276,7 +280,7 @@ ppl_prolog_generated_test: libppl_xsb.la ppl_xsb.xwam xsb_prolog_generated_test.
 	rm -f xsb_prolog_generated_test.xwam
 	$(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
-		xsb xsb_prolog_generated_test \
+		"$(XSB_PROLOG)" xsb_prolog_generated_test \
 			>obtained_pgt
 	rm -f ppl_prolog_generated_test_common.pl
 	rm -f ppl_prolog_generated_test_main.pl
@@ -287,11 +291,12 @@ CLEANFILES = \
 ppl_xsb.H \
 ppl_xsb.hh \
 ppl_xsb.cc \
+ppl_xsb.c \
 xsb_prolog_generated_test.P
 
 MOSTLYCLEANFILES = \
 @required_instantiations_prolog_cxx_objects@ \
-ppl_xsb.xwam ppl_xsb.so \
+ppl_xsb.xwam ppl_xsb.so ppl_xsb.dylib ppl_xsb.dll \
 xsb_efli.lo xsb_efli.o \
 xsb_clpq.xwam xsb_clpq2.xwam xsb_pl_check.xwam xsb_prolog_generated_test.xwam \
 $(CLPQ_TESTS) obtained_clpq obtained_clpq2 obtained_pchk obtained_pgt

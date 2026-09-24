@@ -32,27 +32,7 @@ m4_divert`'dnl
 m4_include(`ppl_interface_generator_copyright')
 */
 
-:- compiler_options([xpp_on]).
-:- import xpp_include_dir/1 from parse.
-:- assert(xpp_include_dir('.')).
-
-#include "ppl_prolog_generated_test_main.pl"
-#include "ppl_prolog_generated_test_common.pl"
-m4_divert(-1)
-
-m4_pushdef(`m4_one_class_code', `dnl
-m4_replace_all_patterns($1,
-  `#includeSPACE"../tests/ppl_prolog_generated_test_'`'m4_interface_class$1`'`.pl"
-')`'dnl
-')`'dnl
-dnl
-dnl -----------------------------------------------------------------
-dnl Generate #include declarations for all the classes.
-dnl -----------------------------------------------------------------
-dnl
-m4_divert
-m4_patsubst(m4_patsubst(m4_all_code, ` ', `'), SPACE, ` ')`'dnl
-m4_popdef(`m4_one_class_code')`'dnl
+:- include('ppl_prolog_generated_test_main.pl').
 
 :- import append/3, length/2, member/2 from basics.
 :- import
@@ -64,7 +44,6 @@ m4_divert(1)
 prolog_system('XSB').
 
 discontiguous(_).
-include(_).
 
 main :-
     (check_all ->
