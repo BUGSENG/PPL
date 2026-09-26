@@ -35,6 +35,8 @@ endif !VALGRIND_TESTS_ENABLED
 
 TESTS_ENVIRONMENT = $(CHECKER)
 
+include $(top_srcdir)/tests/test_driver.am
+
 noinst_HEADERS = \
 partially_reduced_product_test.hh
 

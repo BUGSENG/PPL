@@ -34,6 +34,8 @@ endif !VALGRIND_TESTS_ENABLED
 
 TESTS_ENVIRONMENT = $(CHECKER)
 
+include $(top_srcdir)/tests/test_driver.am
+
 LOG_COMPILER = $(LIBTOOL) --mode=execute $(PPL_DLOPEN)
 
 interface_generator_files = \

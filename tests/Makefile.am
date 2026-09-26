@@ -36,8 +36,10 @@ Watchdog
 
 AM_CPPFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
 
-TESTS = fpu1
-check_PROGRAMS = $(TESTS)
+include $(top_srcdir)/tests/test_driver.am
+
+TESTS = fpu1 check_noisy_driver
+check_PROGRAMS = fpu1
 fpu1_SOURCES = fpu1.cc
 fpu1_LDADD = $(top_builddir)/src/libppl.la @extra_libraries@
 
@@ -60,4 +62,5 @@ Random_Number_Generator_defs.hh \
 Random_Number_Generator_inlines.hh \
 Random_Number_Generator_types.hh
 
-EXTRA_DIST = valgrind_suppressions
+EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
+  $(top_srcdir)/test-driver

@@ -19,8 +19,30 @@ to them; we simply keep adding new tests to the test suite and, once
 in, they stay there forever.  Despite any defects, they serve this
 purpose well.
 
-On the other hand, in order to get an idea of how to use the PPL,
-several new users have found it convenient to take one of these test
+Running the tests and reading their output
+-----------------------------------------
+
+Run `make check' from the build directory to run all tests, or from a
+test subdirectory to run that suite alone.  To display diagnostic output,
+use `PPL_NOISY_TESTS=1 make check'; `PPL_VERY_NOISY_TESTS=1' enables the
+additional diagnostics provided by some tests.
+
+Suites using Automake's parallel test driver save each test's output in
+its `.log' file.  When either noisy flag is set, that output is also
+printed after the test completes.  Without the flags, the terminal shows
+only the usual test results.  Tests run directly, and suites using the
+serial driver, print enabled diagnostics as they run.
+
+After a failure, save the suite's `test-suite.log' and the individual
+`.log' files before rerunning: `make check' replaces them.  For example,
+failures in the Powerset suite are collected in
+`tests/Powerset/test-suite.log' relative to the top-level build directory.
+
+Using a test as an example
+-------------------------
+
+In order to get an idea of how to use the PPL, several new users have
+found it convenient to take one of these test
 programs, change it a bit, and then try to compile it.  If you want to
 do something similar, here is some advice that may help you get
 something working and completely self-contained in a matter of

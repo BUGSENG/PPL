@@ -1,0 +1,9 @@
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+# This file is part of the Parma Polyhedra Library (PPL).
+# Distributed under the GNU Affero General Public License, version 3 only.
+
+# Preserve Automake's logs and result handling, while making the PPL noisy
+# flags visible on the terminal after each test completes.
+LOG_DRIVER = $(SHELL) $(top_srcdir)/tests/ppl_test_driver \
+  $(SHELL) $(top_srcdir)/test-driver
+TEST_LOG_DRIVER = $(LOG_DRIVER)
