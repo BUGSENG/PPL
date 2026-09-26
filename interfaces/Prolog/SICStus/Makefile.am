@@ -24,6 +24,7 @@ AUTOMAKE_OPTIONS = -Wno-unsupported
 SICSTUS_CFLI_FILES = sicstus_cfli.h sicstus_cfli.ic sicstus_cfli.cc
 
 EXTRA_DIST = \
+README.sicstus \
 ppl_interface_generator_sicstus_sd_cc.m4 \
 $(SICSTUS_CFLI_FILES) \
 ppl_sicstus.pl \
@@ -34,7 +35,7 @@ sp_prolog_generated_test.pl
 AM_CPPFLAGS = \
 -I$(top_srcdir)/interfaces \
 -I$(top_srcdir)/interfaces/Prolog \
--I$(top_buildir)/interfaces/Prolog \
+-I$(top_builddir)/interfaces/Prolog \
 -I$(top_builddir)/src \
 $(SICSTUS_PROLOG_INCLUDE_OPTIONS) \
 @extra_includes@
@@ -54,33 +55,46 @@ ppl_sicstus_sd.cc: $(interface_generator_dependencies)
            $(srcdir)/ppl_interface_generator_sicstus_sd_cc.m4 > $@
 
 bin_PROGRAMS = ppl_sicstus
-ppl_sicstus_SOURCES =
+ppl_sicstus_SOURCES = sicstus_boot.c
+ppl_sicstus_CPPFLAGS = \
+$(AM_CPPFLAGS) \
+-DPPL_SICSTUS_RUNTIME_DIR='"$(SICSTUS_RUNTIME_DIR)"'
 
+noinst_LTLIBRARIES = libppl_sicstus.la
+sicstusdatadir = $(pkglibdir)
 
 if ENABLE_SHARED
 
-pkgdata_DATA = ppl_sicstus.pl ppl_sicstus.s.o
+sicstusdata_DATA = ppl_sicstus.pl ppl_sicstus.s.o
 
-ppl_sicstus.so: ppl_sicstus.pl $(top_builddir)/src/libppl.la libppl_sicstus.la
-	$(LIBTOOL) --mode=link --tag=CXX \
-		splfr --cflag="$(AM_CPPFLAGS)" -o $@ \
-			$(srcdir)/ppl_sicstus.pl \
-			libppl_sicstus.la \
-			@extra_libraries@
+noinst_LTLIBRARIES += libppl_sicstus_dynamic.la
+pkglib_LTLIBRARIES = ppl_sicstus.la
+ppl_sicstus_la_SOURCES =
+nodist_ppl_sicstus_la_SOURCES = ppl_sicstus_shared_glue.c
+ppl_sicstus_la_CPPFLAGS = $(libppl_sicstus_dynamic_la_CPPFLAGS)
+ppl_sicstus_la_LIBADD = libppl_sicstus_dynamic.la
+ppl_sicstus_la_LINK = $(CXXLINK) $(ppl_sicstus_la_LDFLAGS)
+ppl_sicstus_la_LDFLAGS = \
+-module \
+-avoid-version \
+-shrext $(SICSTUS_FOREIGN_RESOURCE_SUFFIX) \
+-rpath $(pkglibdir)
 
-#			@required_instantiations_prolog_cxx_objects@
+all-local: ppl_sicstus$(SICSTUS_FOREIGN_RESOURCE_SUFFIX)
 
-install-data-local: ppl_sicstus.so
-	$(LIBTOOL) --mode=install $(INSTALL) $(INSTALL_STRIP_FLAG) \
-	    ppl_sicstus.so $(DESTDIR)$(pkglibdir)/ppl_sicstus.so
+ppl_sicstus$(SICSTUS_FOREIGN_RESOURCE_SUFFIX): ppl_sicstus.la
+	rm -f $@
+	$(LN_S) .libs/$@ $@
+
+ppl_sicstus_shared_glue.c: ppl_sicstus.pl Makefile
+	"$(SICSTUS_SPLFR)" --nocompile --namebase=ppl_sicstus_shared \
+		$(srcdir)/ppl_sicstus.pl
 
 else !ENABLE_SHARED
 
-pkgdata_DATA = ppl_sicstus.pl
+sicstusdata_DATA = ppl_sicstus.pl
 
 endif !ENABLE_SHARED
-
-noinst_LTLIBRARIES = libppl_sicstus.la
 
 libppl_sicstus_la_SOURCES = \
 ppl_prolog_sysdep.hh \
@@ -187,18 +201,47 @@ $(NO_UNDEFINED_FLAG) \
 -module \
 -avoid-version
 
-ppl_sicstus$(EXEEXT): ppl_sicstus.s.o $(top_builddir)/src/libppl.la
+if ENABLE_SHARED
+
+# SICStus uses different API dispatch tables for prelinked and dynamically
+# loaded resources, so every interface object needs a separate dynamic build.
+libppl_sicstus_dynamic_la_CPPFLAGS = \
+$(AM_CPPFLAGS) \
+-DSPDLL=1 \
+-DSP_RESNAME=ppl_0x5Fsicstus
+
+libppl_sicstus_dynamic_la_SOURCES = $(libppl_sicstus_la_SOURCES)
+nodist_libppl_sicstus_dynamic_la_SOURCES = $(nodist_libppl_sicstus_la_SOURCES)
+nodist_EXTRA_libppl_sicstus_dynamic_la_SOURCES = $(nodist_EXTRA_libppl_sicstus_la_SOURCES)
+
+libppl_sicstus_dynamic_la_LIBADD = \
+$(SICSTUS_DYNAMIC_DOMAIN_OBJECTS) \
+$(top_builddir)/src/libppl.la \
+@extra_libraries@
+
+libppl_sicstus_dynamic_la_DEPENDENCIES = $(SICSTUS_DYNAMIC_DOMAIN_OBJECTS)
+libppl_sicstus_dynamic_la_LDFLAGS = $(libppl_sicstus_la_LDFLAGS)
+
+endif ENABLE_SHARED
+
+# Configure selects the SICStus runtime linkage separately from PPL's
+# shared/static selection and arranges lookup of the installed boot files.
+ppl_sicstus$(EXEEXT): $(ppl_sicstus_OBJECTS) ppl_sicstus.s.o $(top_builddir)/src/libppl.la Makefile
 	$(LIBTOOL) --mode=link --tag=CXX \
-		spld --main=prolog \
-			--cflag=`echo '$(AM_CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS)' | tr " " ","` \
+		"$(SICSTUS_SPLD)" $(SICSTUS_TOOL_CXX_OPTIONS) \
+			$(SICSTUS_SPLD_RUNTIME_OPTIONS) --development --main=prolog --userhook \
+			--cflag="$(AM_CPPFLAGS) $(CPPFLAGS) $(CFLAGS)" \
 			--resources=ppl_sicstus.s.o -o $@ \
+			$(ppl_sicstus_OBJECTS) \
 			$(top_builddir)/src/libppl.la \
-			@extra_libraries@
+			$(AM_LDFLAGS) $(LDFLAGS) @extra_libraries@ $(LIBS)
 
 if ENABLE_STATIC
 
-ppl_sicstus.s.o: ppl_sicstus.pl libppl_sicstus.la
-	splfr --static --cflag="$(AM_CPPFLAGS)" -o $@ \
+ppl_sicstus.s.o: ppl_sicstus.pl libppl_sicstus.la Makefile
+	"$(SICSTUS_SPLFR)" $(SICSTUS_TOOL_CXX_OPTIONS) --static \
+		--namebase=ppl_sicstus_static \
+		--cflag="$(AM_CPPFLAGS) $(CPPFLAGS) $(CFLAGS)" -o $@ \
 		$(srcdir)/ppl_sicstus.pl \
 		ppl_sicstus_sd.o \
 		sicstus_efli.o \
@@ -207,8 +250,10 @@ ppl_sicstus.s.o: ppl_sicstus.pl libppl_sicstus.la
 
 else !ENABLE_STATIC
 
-ppl_sicstus.s.o: ppl_sicstus.pl libppl_sicstus.la
-	splfr --cflag="$(AM_CPPFLAGS)" -o $@ \
+ppl_sicstus.s.o: ppl_sicstus.pl libppl_sicstus.la Makefile
+	"$(SICSTUS_SPLFR)" $(SICSTUS_TOOL_CXX_OPTIONS) --static \
+		--namebase=ppl_sicstus_static \
+		--cflag="$(AM_CPPFLAGS) $(CPPFLAGS) $(CFLAGS)" -o $@ \
 		$(srcdir)/ppl_sicstus.pl \
 		.libs/ppl_sicstus_sd.o \
 		.libs/sicstus_efli.o \
@@ -295,11 +340,14 @@ ppl_prolog_generated_test: ppl_sicstus ppl_sicstus.pl sp_prolog_generated_test.p
 	diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
 
 CLEANFILES = \
-ppl_sicstus_sd.cc
+ppl_sicstus_sd.cc \
+ppl_sicstus_static_glue.c ppl_sicstus_static_glue.h \
+ppl_sicstus_shared_glue.c ppl_sicstus_shared_glue.h
 
 MOSTLYCLEANFILES = \
 @required_instantiations_prolog_cxx_objects@ \
-ppl_sicstus.s.o ppl_sicstus.so \
+$(SICSTUS_DYNAMIC_DOMAIN_OBJECTS) \
+ppl_sicstus.s.o ppl_sicstus$(SICSTUS_FOREIGN_RESOURCE_SUFFIX) \
 $(CLPQ_TESTS) \
 obtained_clpq obtained_clpq2 obtained_pchk obtained_pgt
 

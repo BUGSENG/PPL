@@ -67,6 +67,9 @@ PCFLI_DECLSPEC int
 Prolog_put_long(Prolog_term_ref t, long i);
 
 PCFLI_DECLSPEC int
+Prolog_put_nil(Prolog_term_ref t);
+
+PCFLI_DECLSPEC int
 Prolog_put_atom_chars(Prolog_term_ref t, const char* s);
 
 PCFLI_DECLSPEC int
@@ -122,20 +125,23 @@ PCFLI_DECLSPEC int
 Prolog_is_cons(Prolog_term_ref t);
 
 PCFLI_DECLSPEC int
-Prolog_get_long(Prolog_term_ref t, long& v);
+Prolog_get_long(Prolog_term_ref t, long* v);
 
 PCFLI_DECLSPEC int
-Prolog_get_address(Prolog_term_ref t, void*& p);
+Prolog_get_address(Prolog_term_ref t, void** p);
 
 PCFLI_DECLSPEC int
-Prolog_get_atom_name(Prolog_term_ref t, Prolog_atom& name);
+Prolog_get_atom_name(Prolog_term_ref t, Prolog_atom* name);
 
 PCFLI_DECLSPEC int
 Prolog_get_compound_name_arity(Prolog_term_ref t,
-                               Prolog_atom& name, size_t* arity);
+                               Prolog_atom* name, size_t* arity);
 
 PCFLI_DECLSPEC int
 Prolog_get_arg(int i, Prolog_term_ref t, Prolog_term_ref a);
+
+PCFLI_DECLSPEC int
+Prolog_get_nil(Prolog_term_ref t);
 
 PCFLI_DECLSPEC int
 Prolog_get_cons(Prolog_term_ref c, Prolog_term_ref h, Prolog_term_ref t);
