@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
+#include <vector>
 
 namespace {
 
@@ -806,6 +808,151 @@ test26() {
   return ok;
 }
 
+Coefficient
+evaluate_pip_expression(const Linear_Expression& expression,
+                        const std::vector<Coefficient>& values) {
+  Coefficient result = expression.inhomogeneous_term();
+  for (auto i = expression.begin(), end = expression.end(); i != end; ++i) {
+    result += *i * values.at(i.variable().id());
+  }
+  return result;
+}
+
+bool
+evaluate_pip_tree(const PIP_Tree_Node* node, std::vector<Coefficient> values,
+                  std::array<Coefficient, 2>& answer) {
+  if (node == nullptr) {
+    return false;
+  }
+  // Artificial parameters follow the original dimensions and those introduced
+  // by ancestors.  Their positive denominators specify mathematical floors.
+  for (auto i = node->art_parameter_begin(), end = node->art_parameter_end();
+       i != end; ++i) {
+    const Coefficient numerator = evaluate_pip_expression(*i, values);
+    const Coefficient& denominator = i->denominator();
+    Coefficient quotient = numerator / denominator;
+    if (numerator < 0 && numerator % denominator != 0) {
+      --quotient;
+    }
+    values.push_back(quotient);
+  }
+  bool guard = true;
+  const Constraint_System& constraints = node->constraints();
+  for (auto i = constraints.begin(), end = constraints.end(); i != end; ++i) {
+    const Coefficient value
+      = evaluate_pip_expression(Linear_Expression(i->expression()), values);
+    if (i->is_equality() ? value != 0
+                        : (i->is_strict_inequality() ? value <= 0 : value < 0)) {
+      guard = false;
+      break;
+    }
+  }
+  if (const PIP_Decision_Node* decision = node->as_decision()) {
+    return evaluate_pip_tree(decision->child_node(guard), values, answer);
+  }
+  if (!guard) {
+    return false;
+  }
+  const PIP_Solution_Node* solution = node->as_solution();
+  if (solution == nullptr) {
+    throw std::runtime_error("unknown PIP node kind");
+  }
+  answer[0]
+    = evaluate_pip_expression(solution->parametric_values(Variable(0)), values);
+  answer[1]
+    = evaluate_pip_expression(solution->parametric_values(Variable(1)), values);
+  return true;
+}
+
+bool
+check_pivot_strategies(bool reverse) {
+  const Variable x(0), y(1), p(2), q(3);
+  const std::array<Constraint, 3> rows
+    = {{2*x + y >= p, x + 2*y >= q, x + y <= 6}};
+  for (bool maximum : {false, true}) {
+    PIP_Problem problem(4);
+    problem.add_to_parameter_space_dimensions(Variables_Set(p, q));
+    problem.set_control_parameter(
+      maximum ? PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN
+              : PIP_Problem::PIVOT_ROW_STRATEGY_FIRST);
+    if (reverse) {
+      for (auto i = rows.rbegin(), end = rows.rend(); i != end; ++i) {
+        problem.add_constraint(*i);
+      }
+    }
+    else {
+      for (const Constraint& row : rows) {
+        problem.add_constraint(row);
+      }
+    }
+    problem.add_constraint(p <= 12);
+    problem.add_constraint(q <= 12);
+    if (problem.solve() != OPTIMIZED_PIP_PROBLEM
+        || problem.solution() == nullptr || !problem.solution()->OK()) {
+      return false;
+    }
+    int feasible_count = 0;
+    int infeasible_count = 0;
+    for (int pv = 0; pv <= 12; ++pv) {
+      for (int qv = 0; qv <= 12; ++qv) {
+        bool expected = false;
+        int expected_x = 0, expected_y = 0;
+        // PIP variables are nonnegative integers.  Thus x+y <= 6 makes
+        // this enumeration complete; its order selects the lexical minimum.
+        for (int xv = 0; xv <= 6 && !expected; ++xv) {
+          for (int yv = 0; yv <= 6 - xv; ++yv) {
+            if (2*xv + yv >= pv && xv + 2*yv >= qv) {
+              expected = true;
+              expected_x = xv;
+              expected_y = yv;
+              break;
+            }
+          }
+        }
+        if (expected) {
+          ++feasible_count;
+        }
+        else {
+          ++infeasible_count;
+        }
+        std::vector<Coefficient> values(4);
+        values.at(p.id()) = pv;
+        values.at(q.id()) = qv;
+        std::array<Coefficient, 2> answer;
+        const bool feasible
+          = evaluate_pip_tree(problem.solution(), values, answer);
+        if (feasible != expected
+            || (feasible
+                && (answer[0] != expected_x || answer[1] != expected_y))) {
+          nout << "pivot mismatch: reverse " << reverse << ", maximum "
+               << maximum << ", p " << pv << ", q " << qv
+               << ", expected " << expected << " (" << expected_x << ','
+               << expected_y << "), got " << feasible << " (" << answer[0]
+               << ',' << answer[1] << ')' << endl;
+          return false;
+        }
+      }
+    }
+    nout << "pivot oracle: reverse " << reverse << ", maximum " << maximum
+         << ", feasible " << feasible_count << ", infeasible "
+         << infeasible_count << endl;
+    if (feasible_count == 0 || infeasible_count == 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test27() {
+  return check_pivot_strategies(false);
+}
+
+bool
+test28() {
+  return check_pivot_strategies(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -835,4 +982,6 @@ BEGIN_MAIN
   DO_TEST(test24);
   DO_TEST(test25);
   DO_TEST(test26);
+  DO_TEST(test27);
+  DO_TEST(test28);
 END_MAIN
