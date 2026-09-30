@@ -1,0 +1,162 @@
+/* Test dense row assignment and storage management.
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include "ppl_test.hh"
+#include "throw_on_allocation.hh"
+#include <array>
+#include <vector>
+
+namespace {
+
+Coefficient
+coefficient(int value) {
+  Coefficient result = value;
+#if PPL_COEFFICIENT_BITS == 0
+  // Exercise ownership of allocated limbs, not just zero coefficients.
+  mpz_mul_2exp(result.get_mpz_t(), result.get_mpz_t(), 256);
+#endif
+  return result;
+}
+
+template <typename Row>
+bool
+has_values(const Row& row, const std::vector<Coefficient>& expected) {
+  if (!row.OK() || row.size() != expected.size())
+    return false;
+  for (dimension_type i = 0; i != row.size(); ++i) {
+    if (row[i] != expected[i])
+      return false;
+  }
+  return true;
+}
+
+bool
+has_capacity(const Dense_Row& row, dimension_type expected) {
+  memory_size_type coefficient_memory = 0;
+  for (dimension_type i = 0; i != row.size(); ++i)
+    coefficient_memory += external_memory_in_bytes(row[i]);
+  return row.external_memory_in_bytes()
+    == expected * sizeof(Coefficient) + coefficient_memory;
+}
+
+bool
+test01() {
+  struct Assignment {
+    dimension_type size;
+    dimension_type capacity;
+    dimension_type source_size;
+  };
+  const std::array<Assignment, 12> cases = {{
+    {0, 0, 0}, {0, 4, 0}, {0, 4, 3}, {0, 0, 5},
+    {1, 1, 1}, {2, 2, 2}, {2, 5, 2}, {5, 5, 2},
+    {5, 8, 3}, {2, 5, 5}, {2, 2, 5}, {5, 8, 0}
+  }};
+  for (const Assignment& c : cases) {
+    for (unsigned pattern = 0; pattern != 3; ++pattern) {
+      Dense_Row target(c.size, c.capacity);
+      for (dimension_type i = 0; i != c.size; ++i)
+        target[i] = coefficient(23 - static_cast<int>(i));
+      Coefficient* const old_first = c.size != 0 ? &target[0] : nullptr;
+      Sparse_Row source(c.source_size);
+      std::vector<Coefficient> expected(c.source_size);
+      dimension_type stored = 0;
+      for (dimension_type i = 0; i != c.source_size; ++i) {
+        if (pattern == 2 || (pattern == 1 && i % 2 == 0)) {
+          const int value = static_cast<int>(i) + 1;
+          expected[i] = coefficient(i % 2 == 0 ? value : -value);
+          source[i] = expected[i];
+          ++stored;
+        }
+      }
+      // Existing storage needs no C++ allocation.  Otherwise exactly one
+      // backing allocation suffices; copying GMP limbs uses GMP's allocator.
+      const long allocations = c.source_size > c.capacity ? 1 : 0;
+      Test_Allocation::countdown = allocations;
+      Dense_Row* assigned;
+      try {
+        assigned = &(target = source);
+      }
+      catch (...) {
+        Test_Allocation::countdown = -1;
+        throw;
+      }
+      const long remaining = Test_Allocation::countdown;
+      Test_Allocation::countdown = -1;
+      const dimension_type capacity
+        = c.source_size > c.capacity ? c.source_size : c.capacity;
+      const bool reused = c.size == 0 || c.source_size == 0
+        || c.source_size > c.capacity || old_first == &target[0];
+      const bool ok = assigned == &target && remaining == 0 && reused
+        && has_values(target, expected) && has_capacity(target, capacity)
+        && has_values(source, expected)
+        && source.num_stored_elements() == stored;
+      nout << "dense assignment: size " << c.size << ", capacity "
+           << c.capacity << ", source size " << c.source_size
+           << ", pattern " << pattern << endl;
+      if (!ok)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+test02() {
+  // Fail the C++ backing allocation; no GMP allocation hook is involved.
+  const std::array<dimension_type, 2> sizes = {{2, 0}};
+  for (dimension_type size : sizes) {
+    Dense_Row target(size, size);
+    std::vector<Coefficient> old_values(size);
+    for (dimension_type i = 0; i != size; ++i)
+      target[i] = old_values[i] = coefficient(11 + static_cast<int>(i));
+    Coefficient* const old_first = size != 0 ? &target[0] : nullptr;
+    Sparse_Row source(5);
+    std::vector<Coefficient> expected(5);
+    expected[1] = source[1] = coefficient(7);
+    expected[4] = source[4] = coefficient(-3);
+    bool caught = false;
+    Test_Allocation::countdown = 0;
+    try {
+      target = source;
+    }
+    catch (const std::bad_alloc&) {
+      caught = true;
+    }
+    const long remaining = Test_Allocation::countdown;
+    Test_Allocation::countdown = -1;
+    nout << "dense assignment allocation failure: size " << size << endl;
+    if (!caught || remaining != -1 || !has_values(target, old_values)
+        || !has_capacity(target, size) || !has_values(source, expected)
+        || source.num_stored_elements() != 2
+        || (size != 0 && old_first != &target[0]))
+      return false;
+    target = source;
+    if (!has_values(target, expected) || !has_values(source, expected))
+      return false;
+  }
+  return true;
+}
+
+} // namespace
+
+BEGIN_MAIN
+  DO_TEST(test01);
+  DO_TEST(test02);
+END_MAIN

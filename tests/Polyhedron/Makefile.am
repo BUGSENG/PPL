@@ -96,6 +96,7 @@ constrains1 \
 constraints1 \
 contains1 contains2 \
 containsintegerpoint1 \
+denserow1 \
 disjoint1 disjoint2 \
 dropsomenonintegerpoints1 dropsomenonintegerpoints2 \
 dualhypercubes \
@@ -308,6 +309,11 @@ contains1_SOURCES = contains1.cc
 contains2_SOURCES = contains2.cc
 
 containsintegerpoint1_SOURCES = containsintegerpoint1.cc
+
+# Keep the allocation site in the executable for linkers that do not
+# interpose its replacement operator new in a shared library (including AIX).
+denserow1_SOURCES = denserow1.cc $(top_srcdir)/src/Dense_Row.cc
+denserow1_CPPFLAGS = $(AM_CPPFLAGS)
 
 disjoint1_SOURCES = disjoint1.cc
 disjoint2_SOURCES = disjoint2.cc

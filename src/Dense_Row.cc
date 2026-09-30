@@ -291,13 +291,13 @@ PPL::Dense_Row::operator=(const Sparse_Row& row) {
     Sparse_Row::const_iterator itr = row.begin();
     const Sparse_Row::const_iterator itr_end = row.end();
     for (dimension_type i = 0; i < impl.size; ++i) {
-      // Computes (*this)[impl.size] = row[impl.size].
+      // Assign the coefficients that remain after shrinking.
       if (itr != itr_end && itr.index() == i) {
-        impl.vec[impl.size] = *itr;
+        impl.vec[i] = *itr;
         ++itr;
       }
       else {
-        impl.vec[impl.size] = Coefficient_zero();
+        impl.vec[i] = Coefficient_zero();
       }
     }
   }
@@ -308,12 +308,12 @@ PPL::Dense_Row::operator=(const Sparse_Row& row) {
       const Sparse_Row::const_iterator itr_end = row.end();
       for (dimension_type i = 0; i < impl.size; ++i) {
         // The following code is equivalent to (*this)[i] = row[i].
-        if (itr != itr_end && itr.index() == impl.size) {
-          new(&impl.vec[impl.size]) Coefficient(*itr);
+        if (itr != itr_end && itr.index() == i) {
+          impl.vec[i] = *itr;
           ++itr;
         }
         else {
-          new(&impl.vec[impl.size]) Coefficient();
+          impl.vec[i] = Coefficient_zero();
         }
       }
       // Construct the additional elements.
@@ -329,9 +329,9 @@ PPL::Dense_Row::operator=(const Sparse_Row& row) {
       }
     }
     else {
-      // Reallocation is required.
-      destroy();
-      init(row);
+      // Reallocation is required.  Preserve the old row if it fails.
+      Dense_Row tmp(row);
+      m_swap(tmp);
     }
   }
   PPL_ASSERT(size() == row.size());
