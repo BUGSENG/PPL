@@ -963,12 +963,17 @@ add --enable-cxx to the configuration options.])
   fi
 fi
 
+# Probe the GMP headers selected above, including nonstandard installations.
+ppl_gmp_members_save_CPPFLAGS="$CPPFLAGS"
+CPPFLAGS="$CPPFLAGS $gmp_include_options"
+gmp_has_changed=no
 AC_CHECK_MEMBERS([__mpz_struct._mp_alloc,
                   __mpz_struct._mp_size,
                   __mpz_struct._mp_d],
                  ,
-                 gmp_has_changes=yes,
+                 gmp_has_changed=yes,
                  [#include <gmp.h>])
+CPPFLAGS="$ppl_gmp_members_save_CPPFLAGS"
 
 if test x"$gmp_has_changed" = xyes
 then
