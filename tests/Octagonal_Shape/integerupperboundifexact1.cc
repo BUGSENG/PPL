@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 
 namespace {
 
@@ -441,6 +442,135 @@ test13() {
   return ok;
 }
 
+bool
+test14() {
+  const Variable x(0);
+  const Variable y(1);
+  const std::array<Linear_Expression, 4> directions = {{x, y, x + y, x - y}};
+  const std::array<int, 4> bounds[] = {
+    {0, 1, 0, 1}, {1, 2, 1, 2}, {-2, -1, -2, -1},
+    {1, 1, 0, 0}, {0, 0, 1, 1}, {-2, 2, -1, 1},
+    {-3, -1, 0, 2}, {-1, 3, -2, 0}
+  };
+  const Octagonal_Shape<mpz_class> empty(2, EMPTY);
+  unsigned row = 0;
+  for (const auto& b : bounds) {
+    Octagonal_Shape<mpz_class> original(2);
+    original.add_constraint(x >= -2);
+    original.add_constraint(x <= 2);
+    original.add_constraint(y >= -2);
+    original.add_constraint(y <= 2);
+    original.add_constraint(x + y >= b[0]);
+    original.add_constraint(x + y <= b[1]);
+    original.add_constraint(x - y >= b[2]);
+    original.add_constraint(x - y <= b[3]);
+
+    // Bagnara, Hill and Zaffanella, "An Improved Tight Closure Algorithm
+    // for Integer Octagonal Constraints", VMCAI 2008, Theorems 2 and 3.
+    // Tight closure gives the best octagonal bounds of the integer
+    // solutions.  Compute these independently by exhaustive enumeration,
+    // rather than by reproducing the graph algorithm or its rounding.
+    bool has_point = false;
+    std::array<int, 4> minima = {{0, 0, 0, 0}};
+    std::array<int, 4> maxima = {{0, 0, 0, 0}};
+    for (int vx = -2; vx <= 2; ++vx) {
+      for (int vy = -2; vy <= 2; ++vy) {
+        if (vx + vy < b[0] || vx + vy > b[1]
+            || vx - vy < b[2] || vx - vy > b[3])
+          continue;
+        const std::array<int, 4> values = {{vx, vy, vx + vy, vx - vy}};
+        for (unsigned j = 0; j < 4; ++j) {
+          if (!has_point || values[j] < minima[j])
+            minima[j] = values[j];
+          if (!has_point || values[j] > maxima[j])
+            maxima[j] = values[j];
+        }
+        has_point = true;
+      }
+    }
+    Octagonal_Shape<mpz_class> expected(2, has_point ? UNIVERSE : EMPTY);
+    if (has_point) {
+      for (unsigned j = 0; j < 4; ++j) {
+        expected.add_constraint(directions[j] >= minima[j]);
+        expected.add_constraint(directions[j] <= maxima[j]);
+      }
+    }
+
+    // Joining with empty invokes tight closure, in either operand order.
+    Octagonal_Shape<mpz_class> forward(original);
+    Octagonal_Shape<mpz_class> reverse(empty);
+    if (!forward.integer_upper_bound_assign_if_exact(empty)
+        || forward != expected
+        || !reverse.integer_upper_bound_assign_if_exact(original)
+        || reverse != expected
+        // Tight closure must also be idempotent.
+        || !forward.integer_upper_bound_assign_if_exact(empty)
+        || forward != expected) {
+      nout << "Wrong enumerated integer hull for bounds row " << row << endl;
+      return false;
+    }
+    ++row;
+  }
+  return true;
+}
+
+bool
+test15() {
+  const Variable x(0);
+  const Variable y(1);
+  Octagonal_Shape<mpz_class> target(2);
+  target.add_constraint(x + y >= 1);
+  target.add_constraint(x + y <= 2);
+  target.add_constraint(x - y >= 1);
+  target.add_constraint(x - y <= 2);
+  Octagonal_Shape<mpz_class> expected(2);
+  expected.add_constraint(x >= 1);
+  expected.add_constraint(x <= 2);
+  expected.add_constraint(y == 0);
+
+  for (unsigned i = 0; i < 2; ++i) {
+    Octagonal_Shape<mpz_class> no_integer_points(2);
+    if (i == 0) {
+      // Rationally nonempty, but x = y = 1/2 is not integral.
+      no_integer_points.add_constraint(x + y == 1);
+      no_integer_points.add_constraint(x - y == 0);
+    }
+    else {
+      // Rationally empty, but not yet closed: detect the contradiction
+      // during the join rather than passing an already marked empty.
+      no_integer_points.add_constraint(x + y <= 0);
+      no_integer_points.add_constraint(x + y >= 1);
+    }
+    Octagonal_Shape<mpz_class> forward(target);
+    Octagonal_Shape<mpz_class> reverse(no_integer_points);
+    if (!forward.integer_upper_bound_assign_if_exact(no_integer_points)
+        || forward != expected
+        || !reverse.integer_upper_bound_assign_if_exact(target)
+        || reverse != expected) {
+      nout << "Wrong join with integer-infeasible operand " << i << endl;
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test16() {
+  const Variable x(0);
+  const Variable y(1);
+  Octagonal_Shape<mpz_class> original(3);
+  original.add_constraint(2*x <= 1);
+  original.add_constraint(2*y >= 3);
+  Octagonal_Shape<mpz_class> expected(3);
+  expected.add_constraint(x <= 0);
+  expected.add_constraint(y >= 2);
+  const Octagonal_Shape<mpz_class> empty(3, EMPTY);
+  // Positive and negative odd unary bounds tighten in opposite
+  // directions.  The opposite bounds and the third variable stay free.
+  return original.integer_upper_bound_assign_if_exact(empty)
+    && original == expected;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -457,4 +587,7 @@ BEGIN_MAIN
   DO_TEST(test11);
   DO_TEST(test12);
   DO_TEST(test13);
+  DO_TEST(test14);
+  DO_TEST(test15);
+  DO_TEST(test16);
 END_MAIN
