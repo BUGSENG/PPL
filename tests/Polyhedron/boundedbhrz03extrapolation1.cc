@@ -89,7 +89,7 @@ test01() {
       // extrapolations (used as widenings here) allow to obtain the
       // desired postfixpoint for this example.  Both the H79 and the
       // BHRZ03 bounded extrapolation operators do achieve this result.
-      ph.bounded_H79_extrapolation_assign(old_ph, up_to_constraints, &tokens);
+      ph.bounded_BHRZ03_extrapolation_assign(old_ph, up_to_constraints, &tokens);
     }
 
     C_Polyhedron known_result(3);

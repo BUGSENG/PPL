@@ -534,7 +534,7 @@ nnc_boundedaffinepreimage1_SOURCES = boundedaffinepreimage1.cc
 nnc_boundedaffinepreimage1_CXXFLAGS = $(DERIVED_CXXFLAGS)
 
 nnc_boundedbhrz03extrapolation1_SOURCES = boundedbhrz03extrapolation1.cc
-nnc_boundedvhrz03extrapolation1_CXXFLAGS = $(DERIVED_CXXFLAGS)
+nnc_boundedbhrz03extrapolation1_CXXFLAGS = $(DERIVED_CXXFLAGS)
 
 nnc_boundedh79extrapolation1_SOURCES = boundedh79extrapolation1.cc
 nnc_boundedh79extrapolation1_CXXFLAGS = $(DERIVED_CXXFLAGS)
