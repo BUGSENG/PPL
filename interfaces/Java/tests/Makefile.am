@@ -57,14 +57,8 @@ if ENABLE_SHARED
 check_JAVA = \
 ppl_java_generated_tests.java \
 Test_Executor.java \
-C_Polyhedron_test1.java \
-NNC_Polyhedron_test1.java \
-MIP_Problem_test1.java \
-PIP_Problem_test1.java \
 Parma_Polyhedra_Library_test1.java \
-Parma_Polyhedra_Library_test2.java \
 Custom_Variable_Stringifier.java \
-Variable_Output_test1.java \
 Variable_Output_thread_safe1.java \
 PPL_Test.java
 
@@ -97,13 +91,23 @@ endif !THREAD_SAFE
 
 check-local: ppl_java_generated_tests.java check_thread_safety
 	$(java_test_environment) ppl_java_generated_tests
-	$(java_test_environment) C_Polyhedron_test1
-	$(java_test_environment) NNC_Polyhedron_test1
-	$(java_test_environment) MIP_Problem_test1
-	$(java_test_environment) PIP_Problem_test1
 	$(java_test_environment) Parma_Polyhedra_Library_test1
-	$(java_test_environment) Parma_Polyhedra_Library_test2
-	$(java_test_environment) Variable_Output_test1
+	@case " @required_instantiations_java_sources@ " in \
+	*" Polyhedron.java "*) \
+	  $(JAVAC) $(JAVACFLAGS) -d . \
+	    $(srcdir)/C_Polyhedron_test1.java \
+	    $(srcdir)/NNC_Polyhedron_test1.java \
+	    $(srcdir)/MIP_Problem_test1.java \
+	    $(srcdir)/PIP_Problem_test1.java \
+	    $(srcdir)/Variable_Output_test1.java \
+	    $(srcdir)/Parma_Polyhedra_Library_test2.java \
+	  && $(java_test_environment) C_Polyhedron_test1 \
+	  && $(java_test_environment) NNC_Polyhedron_test1 \
+	  && $(java_test_environment) MIP_Problem_test1 \
+	  && $(java_test_environment) PIP_Problem_test1 \
+	  && $(java_test_environment) Variable_Output_test1 \
+	  && $(java_test_environment) Parma_Polyhedra_Library_test2 ;; \
+	esac
 
 CLEANFILES = \
 ppl_java_generated_tests.java

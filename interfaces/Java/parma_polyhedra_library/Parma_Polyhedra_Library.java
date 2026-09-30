@@ -79,6 +79,13 @@ site: http://bugseng.com/products/ppl/ . */
     only enable a subset of these domains (if you need a different
     set of domains, see configuration option
     <CODE>--enable-instantiations</CODE>).
+    The <CODE>Termination</CODE> methods for computing all affine ranking
+    functions or quasi-ranking functions require the <CODE>Polyhedron</CODE>
+    instantiation, since their results are polyhedra. When it is not selected,
+    those methods are omitted; termination tests and methods computing one
+    ranking function remain available for the selected simple domains.
+    With <CODE>--enable-instantiations=none</CODE>, the domain-independent
+    classes remain available and <CODE>Termination</CODE> has no methods.
     - The simple domains are:
       - convex polyhedra, which consist of C_Polyhedron and
         NNC_Polyhedron;<BR>

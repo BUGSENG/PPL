@@ -48,9 +48,6 @@ m4_include(`ppl_interface_generator_copyright')`'dnl
 */
 
 `#'include "ppl_java_common_defs.hh"
-`#'include "parma_polyhedra_library_Termination.h"
-`#'include "parma_polyhedra_library_C_Polyhedron.h"
-`#'include "parma_polyhedra_library_NNC_Polyhedron.h"
 using namespace Parma_Polyhedra_Library;
 using namespace Parma_Polyhedra_Library::Interfaces::Java;
 

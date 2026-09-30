@@ -1427,6 +1427,9 @@ m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
 ___END_OF_FILE___
 ___BEGIN_OF_FILE___ ppl_java_Termination.cc << ___END_OF_FILE___
 
+// javac -h emits this header only when Termination has native methods.
+`#'include "parma_polyhedra_library_Termination.h"
+
 JNIEXPORT jboolean JNICALL
 Java_parma_1polyhedra_1library_Termination_termination_1test_1@TERMINATION_ID@_1@TOPOLOGY@1@CLASS@
 (JNIEnv* env, jclass, jobject j_p) {
