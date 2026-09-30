@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 #include <limits>
 
 namespace {
@@ -590,6 +591,85 @@ test20() {
   return ok;
 }
 
+bool
+test21() {
+  const Variable w(0);
+  const Variable v(1);
+  const Variable z(2);
+  // The target has correlated coordinates on both sides of its matrix
+  // position, as well as a trailing unconstrained coordinate.  All three
+  // correlated coordinates are unbounded, so unary bounds cannot recover
+  // the sum and difference bounds required in the preimage.
+  TOctagonal_Shape postcondition(4);
+  postcondition.add_constraint(v - w == 1);
+  postcondition.add_constraint(v + z == 3);
+  const std::array<Relation_Symbol, 2> relations
+    = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
+  const std::array<int, 2> denominators = {{2, -2}};
+  const std::array<bool, 2> expression_forms = {{false, true}};
+  for (const Relation_Symbol rel : relations) {
+    Octagonal_Shape<mpq_class> expected(4);
+    expected.add_constraint(w + z == 2);
+    // Substituting v_post = w + 1 in v_post rel -v_pre + 3
+    // gives v_pre + w rel 2, equivalently v_pre - z rel 0.
+    if (rel == LESS_OR_EQUAL) {
+      expected.add_constraint(v + w <= 2);
+      expected.add_constraint(v - z <= 0);
+    }
+    else {
+      expected.add_constraint(v + w >= 2);
+      expected.add_constraint(v - z >= 0);
+    }
+    C_Polyhedron expected_polyhedron(4);
+    expected_polyhedron.add_constraints(expected.constraints());
+    for (const int denominator : denominators) {
+      // Keep post-state coordinates and introduce an independent old
+      // target.  Intersect with the relation, then project the post target
+      // away; no affine image or preimage operation is used by this oracle.
+      C_Polyhedron reference(4);
+      reference.add_constraints(postcondition.constraints());
+      const Variable old_v(4);
+      reference.add_space_dimensions_and_embed(1);
+      const Linear_Expression lhs = denominator*v;
+      const Linear_Expression rhs = denominator*(-old_v + 3);
+      const bool use_less = (rel == LESS_OR_EQUAL) == (denominator > 0);
+      reference.add_constraint(use_less ? lhs <= rhs : lhs >= rhs);
+      Partial_Function mapping;
+      for (dimension_type i = 0; i != 5; ++i) {
+        mapping.insert(i, i == v.id() ? old_v.id()
+                          : i == old_v.id() ? v.id() : i);
+      }
+      reference.map_space_dimensions(mapping);
+      reference.remove_higher_space_dimensions(4);
+      if (reference != expected_polyhedron) {
+        return false;
+      }
+      for (const bool expression_form : expression_forms) {
+        TOctagonal_Shape actual(postcondition);
+        if (expression_form) {
+          actual.generalized_affine_preimage
+            (denominator*v, use_less ? LESS_OR_EQUAL : GREATER_OR_EQUAL,
+             denominator*(-v + 3));
+        }
+        else {
+          actual.generalized_affine_preimage
+            (v, rel, denominator*(-v + 3), denominator);
+        }
+        nout << "reflected preimage: relation " << rel
+             << ", denominator " << denominator
+             << ", expression form " << expression_form << "\n";
+        print_constraints(actual, "*** reflected preimage ***");
+        C_Polyhedron actual_polyhedron(4);
+        actual_polyhedron.add_constraints(actual.constraints());
+        if (actual_polyhedron != reference) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -613,4 +693,5 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(test21);
 END_MAIN
