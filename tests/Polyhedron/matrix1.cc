@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include "files.hh"
+#include "throw_on_allocation.hh"
 
 #include <fstream>
 #include <vector>
@@ -352,6 +353,47 @@ dense_row_matches(const Dense_Row& row,
 }
 
 bool
+test07() {
+  // Exercise insertion both with reallocation and within spare capacity.
+  // Cover overlapping, adjacent and separated source/destination ranges,
+  // insertion at either end, and zero-position shifts that leave objects alone.
+  const dimension_type capacities[] = { 8, 32 };
+  const dimension_type counts[] = { 0, 1, 3, 8, 13 };
+  const dimension_type positions[] = { 0, 1, 3, 7, 8 };
+  for (const dimension_type capacity : capacities) {
+    for (const dimension_type n : counts) {
+      for (const dimension_type i : positions) {
+        Dense_Row row(8, capacity);
+        std::vector<Coefficient> values;
+        std::vector<const void*> limbs;
+        for (unsigned k = 0; k != 8; ++k) {
+          row[k] = relocation_value(k);
+          values.push_back(row[k]);
+          limbs.push_back(coefficient_limbs(row[k]));
+        }
+        values.insert(values.begin() + i, n, Coefficient_zero());
+        limbs.insert(limbs.begin() + i, n, nullptr);
+        row.add_zeroes_and_shift(n, i);
+        if (!dense_row_matches(row, values, limbs))
+          return false;
+      }
+    }
+  }
+
+  // Empty rows can have either no allocation or reserved storage.
+  const dimension_type empty_capacities[] = { 0, 16 };
+  for (const dimension_type capacity : empty_capacities) {
+    Dense_Row empty(0, capacity);
+    empty.add_zeroes_and_shift(0, 0);
+    empty.add_zeroes_and_shift(3, 0);
+    if (!dense_row_matches(empty, std::vector<Coefficient>(3),
+                           std::vector<const void*>(3, nullptr)))
+      return false;
+  }
+  return true;
+}
+
+bool
 test08() {
   Dense_Row row(8);
   std::vector<Coefficient> values;
@@ -405,6 +447,81 @@ test08() {
                            std::vector<const void*>(4, nullptr));
 }
 
+bool
+test09() {
+  Dense_Row original(80);
+  for (unsigned k = 0; k != 80; ++k)
+    original[k] = relocation_value(k);
+  Dense_Row copy(original);
+  Dense_Row truncated(original, 41, 43);
+
+  // Copies own independent limbs.  Relocation, mutation and destruction of
+  // the original must not change them.
+  original.add_zeroes_and_shift(3, 0);
+  copy.add_zeroes_and_shift(1, 50);
+  truncated.resize(50);
+  original.resize(0, 0);
+  for (unsigned k = 0; k != 80; ++k) {
+    const dimension_type copy_index = k < 50 ? k : k + 1;
+    if (copy[copy_index] != relocation_value(k)
+        || (k < 41 && truncated[k] != relocation_value(k)))
+      return false;
+  }
+  if (copy[50] != 0)
+    return false;
+  for (dimension_type k = 41; k != truncated.size(); ++k)
+    if (truncated[k] != 0)
+      return false;
+  truncated[1] = 9;
+  return copy[1] == relocation_value(1);
+}
+
+bool
+test10() {
+  // Failure of the backing allocation must leave existing coefficients owned
+  // by the row, including when resize has already discarded a suffix.
+  for (unsigned operation = 0; operation != 4; ++operation) {
+    Dense_Row row(8);
+    std::vector<Coefficient> values;
+    std::vector<const void*> limbs;
+    for (unsigned k = 0; k != 8; ++k) {
+      row[k] = relocation_value(k);
+      values.push_back(row[k]);
+      limbs.push_back(coefficient_limbs(row[k]));
+    }
+    if (operation == 2) {
+      values.resize(5);
+      limbs.resize(5);
+    }
+    bool caught = false;
+    Test_Allocation::countdown = 0;
+    try {
+      switch (operation) {
+      case 0: row.resize(16); break;
+      case 1: row.resize(8, 16); break;
+      case 2: row.resize(5, 6); break;
+      case 3: row.add_zeroes_and_shift(3, 3); break;
+      }
+    }
+    catch (const std::bad_alloc&) {
+      caught = true;
+    }
+    Test_Allocation::countdown = -1;
+    if (!caught || !dense_row_matches(row, values, limbs)) {
+      nout << "Dense row allocation failure recovery failed for operation "
+           << operation << endl;
+      return false;
+    }
+    // Retry a relocation and reuse the surviving coefficients.
+    row.add_zeroes_and_shift(3, 1);
+    values.insert(values.begin() + 1, 3, Coefficient_zero());
+    limbs.insert(limbs.begin() + 1, 3, nullptr);
+    if (!dense_row_matches(row, values, limbs))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -414,5 +531,8 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(test05);
   DO_TEST(test06);
+  DO_TEST(test07);
   DO_TEST(test08);
+  DO_TEST(test09);
+  DO_TEST(test10);
 END_MAIN

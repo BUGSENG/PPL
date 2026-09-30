@@ -227,6 +227,85 @@ test3() {
 }
 
 
+void
+test4() {
+#if PPL_COEFFICIENT_BITS == 0
+  nout << "test4()" << endl;
+  // Reallocation constructs the zeroes before transferring any ownership;
+  // an in-place shift consumes the source slots before reconstructing them.
+  const dimension_type capacities[] = { 8, 32 };
+  for (const dimension_type capacity : capacities) {
+    // GMP can optimize constant-zero construction to allocation-free init.
+    // Measure the library's actual behavior before injecting failures.
+    reset_allocators(ULONG_MAX, ULONG_MAX);
+    unsigned long allocations;
+    {
+      Dense_Row row(8, capacity);
+      for (dimension_type i = 0; i != row.size(); ++i)
+        row[i] = i + 1;
+      const unsigned long before = mallocated;
+      row.add_zeroes_and_shift(3, 3);
+      allocations = mallocated - before;
+    }
+    fail_if_leaked();
+    // Each of GMP 6.3's three zero constructors either allocates one limb
+    // or uses allocation-free initialization.
+    if (allocations != 0 && allocations != 3) {
+      nout << "Unexpected GMP zero-construction allocation count: "
+           << allocations << endl;
+      exit(1);
+    }
+    nout << "Dense row insertion with capacity " << capacity << " uses "
+         << allocations << " GMP allocations." << endl;
+    for (unsigned long failure = 0; failure <= allocations; ++failure) {
+      reset_allocators(ULONG_MAX, ULONG_MAX);
+      {
+        Dense_Row row(8, capacity);
+        for (dimension_type i = 0; i != row.size(); ++i)
+          row[i] = i + 1;
+        malloc_threshold = mallocated + failure;
+        bool caught = false;
+        try {
+          row.add_zeroes_and_shift(3, 3);
+        }
+        catch (const std::bad_alloc&) {
+          caught = true;
+        }
+        malloc_threshold = ULONG_MAX;
+        const bool expect_failure = failure < allocations;
+        const dimension_type expected_size
+          = !expect_failure ? 11 : capacity == 8 ? 8 : 3 + failure;
+        if (caught != expect_failure
+            || row.size() != expected_size || !row.OK()) {
+          nout << "Dense row insertion failed to recover from GMP allocation "
+               << failure << " with capacity " << capacity << endl;
+          exit(1);
+        }
+        for (dimension_type i = 0; i != row.size(); ++i) {
+          const dimension_type expected
+            = expect_failure ? (capacity == 8 || i < 3 ? i + 1 : 0)
+                             : (i < 3 ? i + 1 : i < 6 ? 0 : i - 2);
+          if (row[i] != expected) {
+            nout << "Dense row insertion changed the retained prefix." << endl;
+            exit(1);
+          }
+        }
+        // Reconstruct the discarded suffix, including any consumed slots.
+        row.resize(12);
+        for (dimension_type i = expected_size; i != row.size(); ++i) {
+          if (row[i] != 0) {
+            nout << "Dense row storage could not be reused after failure."
+                 << endl;
+            exit(1);
+          }
+        }
+      }
+      fail_if_leaked();
+    }
+  }
+#endif // PPL_COEFFICIENT_BITS == 0
+}
+
 } // namespace
 
 #define IGNORE_OVERFLOWS(fun)                   \
@@ -260,6 +339,7 @@ main() TRY {
   IGNORE_OVERFLOWS(test1());
   IGNORE_OVERFLOWS(test2());
   IGNORE_OVERFLOWS(test3());
+  IGNORE_OVERFLOWS(test4());
 
   return 0;
 }

@@ -170,21 +170,12 @@ PPL::Dense_Row::add_zeroes_and_shift(const dimension_type n,
       throw;
     }
 
-#if defined(__GNUC__) && !defined(__INTEL_COMPILER)     \
-  && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wclass-memaccess"
-#endif
-
-    // Raw-copy the coefficients.
-    memcpy(new_row.impl.vec, impl.vec, sizeof(Coefficient) * i);
-    memcpy(&(new_row.impl.vec[i + n]), &impl.vec[i],
-           sizeof(Coefficient) * (impl.size - i));
-
-#if defined(__GNUC__) && !defined(__INTEL_COMPILER) \
-  && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
-#pragma GCC diagnostic pop
-#endif
+    // Transfer ownership of the existing coefficients without copying limbs.
+    if (impl.vec != nullptr) {
+      relocate_coefficients(new_row.impl.vec, impl.vec, i);
+      relocate_coefficients(new_row.impl.vec + i + n, impl.vec + i,
+                            impl.size - i);
+    }
 
     using std::swap;
     swap(impl.vec, new_row.impl.vec);
@@ -193,39 +184,33 @@ PPL::Dense_Row::add_zeroes_and_shift(const dimension_type n,
     // *this now owns all coefficients, including the newly-added zeroes.
     impl.size = new_size;
 
-    // The old vec will be de-allocated at the end of this block.
+    // The old vec contains only consumed coefficients.  new_row has size 0,
+    // so its destructor deallocates that storage without destroying them.
 
   }
   else {
 
-#if defined(__GNUC__) && !defined(__INTEL_COMPILER)     \
-  && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wclass-memaccess"
-#endif
+    if (impl.vec == nullptr) {
+      return;
+    }
 
-    memmove(&impl.vec[n + i], &impl.vec[i], sizeof(Coefficient)
-            * (impl.size - i));
-
-#if defined(__GNUC__) && !defined(__INTEL_COMPILER) \
-  && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
-#pragma GCC diagnostic pop
-#endif
+    relocate_coefficients_right(impl.vec + i, impl.size - i, n);
 
     impl.size = i;
     const dimension_type target_size = impl.size + n;
     PPL_ASSERT(target_size == i + n);
     try {
-      // Construct n zeroes where the moved elements resided.
+      // Reconstruct the consumed source slots and construct any extra zeroes.
       while (impl.size != target_size) {
         new(&impl.vec[impl.size]) Coefficient(0);
         ++impl.size;
       }
       impl.size = new_size;
     } catch (...) {
-      // impl.vec[impl.size]..impl.vec[target_size-1] are still unconstructed,
-      // but impl.vec[target_size]..impl.vec[new_size] are constructed,
-      // because the memmove() moved already-constructed objects.
+      // The remaining gap contains consumed or unconstructed coefficients;
+      // only the relocated coefficients in [target_size, new_size) must be
+      // destroyed.  The row retains its prefix and the zeroes constructed
+      // before the exception.
 
       // NOTE: This loop can't throw, because destructors must not throw.
       for (dimension_type j = target_size; j < new_size; ++j) {

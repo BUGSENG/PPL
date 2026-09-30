@@ -54,6 +54,15 @@ relocate_coefficients(Coefficient* to, Coefficient* from,
   std::memcpy(to, from, sizeof(Coefficient) * count);
 }
 
+// Shift count coefficients right within one allocation, allowing overlap.
+// Both ranges must fit in the allocation, even with zero count or shift.
+// The pointer must designate valid storage, as required by memmove.
+inline void
+relocate_coefficients_right(Coefficient* from, std::size_t count,
+                            std::size_t shift) noexcept {
+  std::memmove(from + shift, from, sizeof(Coefficient) * count);
+}
+
 #if defined(__GNUC__) && !defined(__INTEL_COMPILER) \
   && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
 #pragma GCC diagnostic pop
