@@ -300,6 +300,8 @@ public class Parma_Polyhedra_Library {
       after \p csecs centiseconds have elapsed since the call to
       the timeout setting function, by throwing a
       <CODE>Timeout_Exception</CODE> object.
+      Timeouts are also checked while constructing Java constraint,
+      generator, grid-generator and congruence systems from native results.
       Otherwise, if the computation completes without being interrupted,
       then the timeout should be reset by calling
       <CODE>reset_timeout()</CODE>.
