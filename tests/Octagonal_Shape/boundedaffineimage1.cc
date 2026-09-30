@@ -829,6 +829,19 @@ test24() {
   return check_bounded_image(input, v, a - b + c - d + 5,
                              Linear_Expression(8), 1, expected, ENCLOSURE);
 }
+
+bool
+test25() {
+  // A dimension-valid relation cannot add states to an empty input.
+  const Variable a(0);
+  const Variable v(1);
+  const Variable b(2);
+  const TOctagonal_Shape input(3, EMPTY);
+  const Octagonal_Shape<mpq_class> expected(3, EMPTY);
+  return check_bounded_image(input, v, -2*(a - b + 1),
+                             -2*(a - b + 3), -2, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -856,4 +869,5 @@ BEGIN_MAIN
   DO_TEST(test22);
   DO_TEST(test23);
   DO_TEST(test24);
+  DO_TEST(test25);
 END_MAIN
