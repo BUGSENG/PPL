@@ -25,7 +25,11 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 typedef NNC_Polyhedron Poly;
 
+#ifdef REVERSED_TESTS
+typedef Domain_Product<Grid, Poly>::Shape_Preserving_Product SHPProduct;
+#else
 typedef Domain_Product<Poly, Grid>::Shape_Preserving_Product SHPProduct;
+#endif
 namespace {
 
 // Shape_Preserving_Reduction with non-strict constraints and
