@@ -1827,12 +1827,22 @@ PIP_Solution_Node::Tableau
         j_mismatch = j1.index();
         goto end_loop;
       }
+      ++j1;
     }
   }
 
  end_loop:
-  return (j_mismatch != num_params)
-    && column_lower(s, var_mapping, var_basis, s_0, col_0, s_1, col_1, *j0, *j1);
+  if (j_mismatch == num_params) {
+    return false;
+  }
+  // A sparse row may omit the mismatching column: its iterator is then
+  // either at a later column or at end.  Use zero in both cases.
+  Coefficient_traits::const_reference cst_0
+    = (j0 != j0_end && j0.index() == j_mismatch) ? *j0 : Coefficient_zero();
+  Coefficient_traits::const_reference cst_1
+    = (j1 != j1_end && j1.index() == j_mismatch) ? *j1 : Coefficient_zero();
+  return column_lower(s, var_mapping, var_basis,
+                      s_0, col_0, s_1, col_1, cst_0, cst_1);
 }
 
 void

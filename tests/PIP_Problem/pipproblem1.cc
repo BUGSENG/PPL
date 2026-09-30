@@ -818,9 +818,10 @@ evaluate_pip_expression(const Linear_Expression& expression,
   return result;
 }
 
+template <std::size_t Num_Variables>
 bool
 evaluate_pip_tree(const PIP_Tree_Node* node, std::vector<Coefficient> values,
-                  std::array<Coefficient, 2>& answer) {
+                  std::array<Coefficient, Num_Variables>& answer) {
   if (node == nullptr) {
     return false;
   }
@@ -857,10 +858,10 @@ evaluate_pip_tree(const PIP_Tree_Node* node, std::vector<Coefficient> values,
   if (solution == nullptr) {
     throw std::runtime_error("unknown PIP node kind");
   }
-  answer[0]
-    = evaluate_pip_expression(solution->parametric_values(Variable(0)), values);
-  answer[1]
-    = evaluate_pip_expression(solution->parametric_values(Variable(1)), values);
+  for (dimension_type i = 0; i != Num_Variables; ++i) {
+    answer.at(i)
+      = evaluate_pip_expression(solution->parametric_values(Variable(i)), values);
+  }
   return true;
 }
 
@@ -953,6 +954,101 @@ test28() {
   return check_pivot_strategies(true);
 }
 
+bool
+check_sparse_pivot_rows(int offset, int parameter_min) {
+  const Variable w(0), x(1), y(2), p(3), q(4);
+  for (bool reverse : {false, true}) {
+    for (bool maximum : {false, true}) {
+      PIP_Problem problem(5);
+      problem.add_to_parameter_space_dimensions(Variables_Set(p, q));
+      problem.set_control_parameter(
+        maximum ? PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN
+                : PIP_Problem::PIVOT_ROW_STRATEGY_FIRST);
+      // The independent leading row and disjoint parameter supports exercise
+      // sparse pivot comparisons with zero factors and exhausted iterators.
+      problem.add_constraint(w <= 1);
+      if (reverse) {
+        problem.add_constraint(y >= q + offset);
+        problem.add_constraint(x >= p + offset);
+      }
+      else {
+        problem.add_constraint(x >= p + offset);
+        problem.add_constraint(y >= q + offset);
+      }
+      problem.add_constraint(x + y <= 6);
+      if (parameter_min != 0) {
+        problem.add_constraint(p >= parameter_min);
+        problem.add_constraint(q >= parameter_min);
+      }
+      problem.add_constraint(p <= 3);
+      problem.add_constraint(q <= 3);
+      nout << "sparse pivot solve: offset " << offset << ", reverse "
+           << reverse << ", maximum " << maximum << endl;
+      if (problem.solve() != OPTIMIZED_PIP_PROBLEM
+          || problem.solution() == nullptr || !problem.solution()->OK()) {
+        return false;
+      }
+      int feasible_count = 0;
+      int infeasible_count = 0;
+      for (int pv = parameter_min; pv <= 3; ++pv) {
+        for (int qv = parameter_min; qv <= 3; ++qv) {
+          bool expected = false;
+          std::array<Coefficient, 3> expected_answer;
+          // All variables are nonnegative.  The bounds w<=1 and x+y<=6
+          // make the lexical enumeration complete, including infeasibility.
+          for (int wv = 0; wv <= 1 && !expected; ++wv) {
+            for (int xv = 0; xv <= 6 && !expected; ++xv) {
+              for (int yv = 0; yv <= 6 - xv; ++yv) {
+                if (xv >= pv + offset && yv >= qv + offset) {
+                  expected = true;
+                  expected_answer = {{wv, xv, yv}};
+                  break;
+                }
+              }
+            }
+          }
+          if (expected) {
+            ++feasible_count;
+          }
+          else {
+            ++infeasible_count;
+          }
+          std::vector<Coefficient> values(5);
+          values.at(p.id()) = pv;
+          values.at(q.id()) = qv;
+          std::array<Coefficient, 3> answer;
+          const bool feasible
+            = evaluate_pip_tree(problem.solution(), values, answer);
+          if (feasible != expected || (feasible && answer != expected_answer)) {
+            nout << "sparse pivot mismatch: p " << pv << ", q " << qv
+                 << ", expected " << expected << ", got " << feasible
+                 << endl;
+            return false;
+          }
+        }
+      }
+      nout << "sparse pivot oracle: offset " << offset << ", reverse "
+           << reverse << ", maximum " << maximum << ", feasible "
+           << feasible_count << ", infeasible " << infeasible_count << endl;
+      if (feasible_count != (offset == 1 ? 13 : 9)
+          || infeasible_count != (offset == 1 ? 3 : 0)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test29() {
+  return check_sparse_pivot_rows(1, 0);
+}
+
+bool
+test30() {
+  return check_sparse_pivot_rows(0, 1);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -984,4 +1080,6 @@ BEGIN_MAIN
   DO_TEST(test26);
   DO_TEST(test27);
   DO_TEST(test28);
+  DO_TEST(test29);
+  DO_TEST(test30);
 END_MAIN
