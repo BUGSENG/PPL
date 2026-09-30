@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 
 namespace {
 
@@ -563,6 +564,285 @@ test20() {
   return ok;
 }
 
+// Compute the exact relation image with a fresh coordinate, then optimize
+// each unary/difference form independently to check the proposed BD hull.
+// Copy before extracting constraints, so the oracle does not close the
+// representation on which the tested operation runs.
+bool
+check_variable_image(const TBD_Shape& input, const Variable var,
+                     const Relation_Symbol rel,
+                     const Linear_Expression& expr, const int denominator,
+                     const C_Polyhedron& expected,
+                     const C_Polyhedron* envelope = nullptr) {
+  using namespace IO_Operators;
+  TBD_Shape result(input);
+  const dimension_type dim = input.space_dimension();
+  C_Polyhedron reference(dim);
+  reference.add_constraints(input.constraints());
+  reference.add_space_dimensions_and_embed(1);
+  const Variable fresh(dim);
+  if ((rel == LESS_OR_EQUAL) == (denominator > 0)) {
+    reference.add_constraint(denominator*fresh <= expr);
+  }
+  else {
+    reference.add_constraint(denominator*fresh >= expr);
+  }
+  Partial_Function swap;
+  for (dimension_type i = 0; i < dim; ++i) {
+    swap.insert(i, i == var.id() ? dim : i);
+  }
+  swap.insert(dim, var.id());
+  reference.map_space_dimensions(swap);
+  reference.remove_higher_space_dimensions(dim);
+
+  C_Polyhedron hull(dim, reference.is_empty() ? EMPTY : UNIVERSE);
+  if (!reference.is_empty()) {
+    // Index dim denotes the constant zero, giving unary forms as well.
+    for (dimension_type i = 0; i <= dim; ++i) {
+      for (dimension_type j = 0; j <= dim; ++j) {
+        if (i == j) {
+          continue;
+        }
+        Linear_Expression form;
+        if (i < dim) {
+          form += Variable(i);
+        }
+        if (j < dim) {
+          form -= Variable(j);
+        }
+        Coefficient numerator;
+        Coefficient divisor;
+        bool attained;
+        if (reference.maximize(form, numerator, divisor, attained)) {
+          hull.add_constraint(divisor*form <= numerator);
+        }
+      }
+    }
+  }
+
+  result.generalized_affine_image(var, rel, expr, denominator);
+  C_Polyhedron actual(dim);
+  actual.add_constraints(result.constraints());
+  const bool hull_ok = hull == expected;
+  const bool sound = actual.contains(reference);
+  const bool precise = envelope != nullptr
+    ? envelope->contains(actual) : actual == expected;
+  nout << "variable image: " << var
+       << (rel == LESS_OR_EQUAL ? " <= (" : " >= (") << expr
+       << ")/" << denominator << endl;
+  if (!hull_ok || !sound || !precise) {
+    nout << "hull_ok = " << hull_ok << ", sound = " << sound
+         << ", precise = " << precise << endl;
+    print_constraints(input, "*** input ***");
+    print_constraints(reference, "*** exact relation image ***");
+    print_constraints(hull, "*** independently optimized BD hull ***");
+    print_constraints(expected, "*** expected BD hull ***");
+    print_constraints(result, "*** computed image ***");
+    if (envelope != nullptr) {
+      print_constraints(*envelope, "*** precision envelope ***");
+    }
+    return false;
+  }
+  return true;
+}
+
+bool
+test21() {
+  const Variable v(0), w(1), z(2);
+  struct Case {
+    int coefficient;
+    bool old_target;
+  };
+  const std::array<Case, 4> cases = {{{1, false}, {1, true},
+                                    {-1, false}, {2, false}}};
+  const std::array<Relation_Symbol, 2> relations
+    = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
+  const std::array<int, 2> denominators = {{1, -2}};
+  for (const Case& c : cases) {
+    for (const Relation_Symbol rel : relations) {
+      for (const int d : denominators) {
+        TBD_Shape input(3);
+        input.add_constraint(z >= 0);
+        input.add_constraint(z <= 2);
+        if (!c.old_target && c.coefficient == 1) {
+          input.minimized_constraints();
+        }
+        C_Polyhedron expected(3);
+        expected.add_constraint(z >= 0);
+        expected.add_constraint(z <= 2);
+        // Only the slope +1 in the untouched free variable admits a
+        // finite difference bound: max(2z+1)=5, min(2z+1)=1.
+        // The other slopes make every target difference unbounded;
+        // an overwritten free contributor disappears on projection.
+        if (!c.old_target && c.coefficient == 1) {
+          if (rel == LESS_OR_EQUAL) {
+            expected.add_constraint(v - w <= 5);
+          }
+          else {
+            expected.add_constraint(v - w >= 1);
+          }
+        }
+        const Variable contributor = c.old_target ? v : w;
+        const Linear_Expression expr
+          = d*(c.coefficient*contributor + 2*z + 1);
+        if (!check_variable_image(input, v, rel, expr, d, expected)) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test22() {
+  const Variable v(0), x(1), y(2);
+  const std::array<int, 2> signs = {{1, -1}};
+  const std::array<Relation_Symbol, 2> relations
+    = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
+  for (const int sign : signs) {
+    for (const Relation_Symbol rel : relations) {
+      for (const int denominator_sign : signs) {
+        TBD_Shape input(3);
+        input.add_constraint(x >= 0);
+        input.add_constraint(x <= 2);
+        input.add_constraint(y >= 0);
+        input.add_constraint(y <= 2);
+        C_Polyhedron expected(3);
+        expected.add_constraint(x >= 0);
+        expected.add_constraint(x <= 2);
+        expected.add_constraint(y >= 0);
+        expected.add_constraint(y <= 2);
+        // For f=(sign*x+3y+2)/2, extrema of f, f-x and f-y
+        // occur at box corners.  All BD bounds are integral even
+        // though the normalized coefficients include 1/2 and 3/2.
+        if (rel == LESS_OR_EQUAL) {
+          expected.add_constraint(v <= (sign > 0 ? 5 : 4));
+          expected.add_constraint(v - x <= 4);
+          expected.add_constraint(v - y <= (sign > 0 ? 3 : 2));
+        }
+        else {
+          expected.add_constraint(v >= (sign > 0 ? 1 : 0));
+          expected.add_constraint(x - v <= (sign > 0 ? 0 : 2));
+          expected.add_constraint(y - v <= (sign > 0 ? -1 : 0));
+        }
+        const Linear_Expression expr
+          = denominator_sign*(sign*x + 3*y + 2);
+        if (!check_variable_image(input, v, rel, expr,
+                                  2*denominator_sign, expected)) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test23() {
+  const Variable v(0), a(1), b(2);
+  const std::array<Relation_Symbol, 2> relations
+    = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
+  const std::array<bool, 2> minimize = {{false, true}};
+  for (const Relation_Symbol rel : relations) {
+    for (const bool reduced : minimize) {
+      TBD_Shape input(3);
+      input.add_constraint(a - b == 0);
+      input.add_constraint(v - a <= 7);
+      if (reduced) {
+        input.minimized_constraints();
+      }
+      C_Polyhedron envelope(3);
+      envelope.add_constraint(a - b == 0);
+      C_Polyhedron expected(envelope);
+      if (rel == LESS_OR_EQUAL) {
+        expected.add_constraint(v <= 3);
+      }
+      else {
+        expected.add_constraint(v >= 3);
+      }
+      // a-b is exactly zero although each contributor is unbounded.
+      // The general approximation need not discover this cancellation;
+      // require soundness and preservation of the untouched equality.
+      if (!check_variable_image(input, v, rel, a - b + 3, 1,
+                                expected, &envelope)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test24() {
+  const Variable v(0), w(1), z(2);
+  const std::array<Relation_Symbol, 2> relations
+    = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
+  const std::array<bool, 2> choices = {{false, true}};
+  for (const Relation_Symbol rel : relations) {
+    for (const bool needed_bound : choices) {
+      for (const bool reduced : choices) {
+        TBD_Shape input(3);
+        input.add_constraint(w - z == 2);
+        const bool lower_bound = (rel == LESS_OR_EQUAL) == needed_bound;
+        if (lower_bound) {
+          input.add_constraint(w >= 0);
+        }
+        else {
+          input.add_constraint(w <= 2);
+        }
+        C_Polyhedron expected(3);
+        expected.add_constraint(w - z == 2);
+        expected.add_constraint(lower_bound ? w >= 0 : w <= 2);
+        if (needed_bound) {
+          // Reflection needs the opposite bound on w.  With only that
+          // bound, all finite target differences follow by closure.
+          expected.add_constraint(rel == LESS_OR_EQUAL ? v <= 1 : v >= -1);
+        }
+        if (reduced) {
+          input.minimized_constraints();
+        }
+        if (!check_variable_image(input, v, rel, 2*w - 2, -2, expected)) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test25() {
+  const Variable v(0), w(1), z(2);
+  const std::array<Relation_Symbol, 2> relations
+    = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
+  const std::array<bool, 2> minimize = {{false, true}};
+  for (const Relation_Symbol rel : relations) {
+    for (const bool reduced : minimize) {
+      TBD_Shape input(3);
+      input.add_constraint(v - w == 2);
+      input.add_constraint(w - z == 3);
+      input.add_constraint(z >= 0);
+      input.add_constraint(z <= 2);
+      if (reduced) {
+        input.minimized_constraints();
+      }
+      C_Polyhedron expected(3);
+      expected.add_constraint(w - z == 3);
+      expected.add_constraint(z >= 0);
+      expected.add_constraint(z <= 2);
+      // The old target is w+2, so v' rel old(v)-1 is exactly
+      // v' rel w+1.  Closure must retain the consequences through z.
+      expected.add_constraint(rel == LESS_OR_EQUAL
+                              ? v - w <= 1 : v - w >= 1);
+      if (!check_variable_image(input, v, rel, -2*v + 2, -2, expected)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -586,4 +866,9 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(test21);
+  DO_TEST(test22);
+  DO_TEST(test23);
+  DO_TEST(test24);
+  DO_TEST(test25);
 END_MAIN
