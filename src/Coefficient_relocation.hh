@@ -30,9 +30,10 @@ namespace Parma_Polyhedra_Library {
 // Destination-only slots must be uninitialized or previously consumed
 // storage.  Source-only slots are consumed: do not access or destroy their
 // old values; reconstruct them or release their storage without destruction.
-// These legacy byte transfers have a potential C++ object-lifetime risk
-// for GMP coefficients; see README.gmp-relocation.  Bounded coefficients
-// retain their existing representation transfers as well.
+// Stock GMP retains the existing byte transfers.  Their C++ object-lifetime
+// assumptions pose a potential portability risk; no resulting incorrect
+// behavior has been reproduced.  See README.gmp-relocation.  Bounded
+// coefficients retain their existing representation transfers as well.
 
 #if defined(__GNUC__) && !defined(__INTEL_COMPILER) \
   && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
@@ -43,7 +44,11 @@ namespace Parma_Polyhedra_Library {
 // Transfer one coefficient to a distinct destination slot.
 inline void
 relocate_coefficient(Coefficient* to, Coefficient* from) noexcept {
+#if defined(PPL_GMP_INTEGERS) && PPL_GMPXX_MPZ_RELOCATION
+  Coefficient::relocate_into(to, from);
+#else
   std::memcpy(to, from, sizeof(Coefficient));
+#endif
 }
 
 // Transfer count coefficients between disjoint ranges.  Both pointers must
@@ -51,7 +56,11 @@ relocate_coefficient(Coefficient* to, Coefficient* from) noexcept {
 inline void
 relocate_coefficients(Coefficient* to, Coefficient* from,
                       std::size_t count) noexcept {
+#if defined(PPL_GMP_INTEGERS) && PPL_GMPXX_MPZ_RELOCATION
+  Coefficient::relocate_range(to, from, count);
+#else
   std::memcpy(to, from, sizeof(Coefficient) * count);
+#endif
 }
 
 // Shift count coefficients right within one allocation, allowing overlap.
@@ -60,7 +69,11 @@ relocate_coefficients(Coefficient* to, Coefficient* from,
 inline void
 relocate_coefficients_right(Coefficient* from, std::size_t count,
                             std::size_t shift) noexcept {
+#if defined(PPL_GMP_INTEGERS) && PPL_GMPXX_MPZ_RELOCATION
+  Coefficient::relocate_shift_right(from, count, shift);
+#else
   std::memmove(from + shift, from, sizeof(Coefficient) * count);
+#endif
 }
 
 #if defined(__GNUC__) && !defined(__INTEL_COMPILER) \

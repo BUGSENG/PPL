@@ -5,8 +5,8 @@ Optional GMP integer relocation extension
 ========================================
 
 PPL requires GMP 6.3.0 or later, with its C++ interface enabled.
-Both stock GMP and patched GMP can be built and selected as dependencies.
-Using these new operations in PPL requires the corresponding integration.
+Both stock GMP and patched GMP are supported.  Configure automatically
+detects the optional extension; no additional PPL option is needed.
 
 Why the patch is desirable
 -------------------------
@@ -33,6 +33,11 @@ without copying limb contents, resetting consumed sources or allocating
 additional memory.  Normal GMP copy, move and destruction contracts remain
 unchanged.
 
+PPL uses these operations when available.  Otherwise it retains its existing
+transfers and configure warns when GMP coefficients are selected.  There
+is no slower move-and-destroy fallback or run-time check on each transfer.
+Bounded coefficients retain their existing transfers without this warning.
+
 Source slots outside the destination range are consumed: they must not be
 read, assigned to or destroyed.  Reconstruct them or release their storage
 without those destructors.  Overlapping slots remain live and receive their
@@ -43,7 +48,7 @@ these low-level operations.  Their slots must not be base-class subobjects.
 Even for empty ranges or zero shifts, these operations require valid
 storage pointers and ranges, as do memcpy and memmove.  Null pointers
 are not accepted.  This avoids adding redundant checks to each transfer;
-callers must handle empty unallocated storage before calling the operations.
+PPL handles empty unallocated rows before calling the operations.
 
 Bulk relocation expresses the destination lifetimes with placement
 constructors.  Optimizing compilers can eliminate the empty construction
@@ -56,7 +61,7 @@ Building a patched dependency
 
 patches/gmp-6.3.0-relocation.patch targets the official GMP 6.3.0 release.
 It is a proposal, not an accepted GMP release feature.  Do not apply it to
-other releases.
+other releases.  PPL checks later releases for the actual capability.
 The official archive is https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz,
 with SHA256:
 
@@ -102,6 +107,17 @@ The patch changes mpz_class's definition even though its layout is unchanged.
 Rebuild libgmpxx, PPL and relevant C++ clients/dependencies with consistent
 headers.  Privately shadowing gmpxx.h while retaining stock C++ binaries is
 not a valid substitute for a coherent installation.
+
+Configure checks the header feature revision, operation signatures and
+matching versioned libgmpxx marker using compilation and linking.  These
+checks also work when cross-compiling and add no call to PPL's relocation
+paths.  Stock header plus stock library succeeds with the warning; matching
+patched components enable the extension.  Mixed installations are errors.
+
+PPL records the selected mode in its generated public header.  Client
+compilation fails if its GMP header disagrees, in either direction,
+including when PPL uses bounded coefficients.  Use the matching header or
+rebuild PPL.  Do not override the recorded macro to bypass this check.
 
 The marker cannot certify arbitrary third-party binaries or a different
 library selected later by the runtime loader.  Clean, consistent builds

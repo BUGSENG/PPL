@@ -107,22 +107,18 @@ AC_ARG_WITH(gmp-build,
 
 gmp_library_options="$gmp_library_options $gmp_libs"
 
-if test -n "$with_gmp_build"
-then
-  ac_save_CXX="$CXX"
-  CXX="libtool --mode=link --tag=CXX $CXX"
-fi
-
 ac_save_CPPFLAGS="$CPPFLAGS"
 CPPFLAGS="$CPPFLAGS $gmp_include_options"
 ac_save_LIBS="$LIBS"
 LIBS="$LIBS $gmp_library_options"
 
+# AC_USE_LIBTOOL already wraps link probes, including non-installed .la
+# files.  Keep CXX unchanged so compile-only header probes also work.
 AC_LANG_PUSH(C++)
 
 AC_MSG_CHECKING([for the GMP library version 6.3.0 or above])
 AC_RUN_IFELSE([AC_LANG_SOURCE([[
-#include <gmpxx.h>
+#include <gmp.h>
 #include <climits>
 #include <string>
 #include <sstream>
@@ -150,7 +146,7 @@ main() {
 
   if (header_version != library_version) {
     std::cerr
-      << "GMP header (gmpxx.h) and library (ligmpxx.*) version mismatch:\n"
+      << "GMP header (gmp.h) and library (libgmp.*) version mismatch:\n"
       << "header gives " << header_version << ";\n"
       << "library gives " << library_version << "." << std::endl;
     return 1;
@@ -159,7 +155,7 @@ main() {
   if (sizeof(mp_limb_t)*CHAR_BIT != BITS_PER_MP_LIMB
       || BITS_PER_MP_LIMB != mp_bits_per_limb) {
     std::cerr
-      << "GMP header (gmpxx.h) and library (ligmpxx.*) bits-per-limb mismatch:\n"
+      << "GMP header (gmp.h) and library (libgmp.*) bits-per-limb mismatch:\n"
       << "header gives " << BITS_PER_MP_LIMB << ";\n"
       << "library gives " << mp_bits_per_limb << ".\n"
       << "This probably means you are on a bi-arch system and\n"
@@ -168,7 +164,9 @@ main() {
     return 1;
   }
 
-  mpz_class n("3141592653589793238462643383279502884");
+  mpz_t n;
+  mpz_init_set_str(n, "3141592653589793238462643383279502884", 10);
+  mpz_clear(n);
   return 0;
 }
 ]])],
@@ -177,7 +175,7 @@ main() {
   AC_MSG_RESULT(no)
   ac_cv_have_gmp=no,
   AC_LINK_IFELSE([AC_LANG_SOURCE([[
-#include <gmpxx.h>
+#include <gmp.h>
 
 #if __GNU_MP_VERSION < 6 || (__GNU_MP_VERSION == 6 && __GNU_MP_VERSION_MINOR < 3)
 #error GMP version 6.3.0 or higher is required
@@ -185,7 +183,9 @@ main() {
 
 int
 main() {
-  mpz_class n("3141592653589793238462643383279502884");
+  mpz_t n;
+  mpz_init_set_str(n, "3141592653589793238462643383279502884", 10);
+  mpz_clear(n);
   return 0;
 }
 ]])],
@@ -199,7 +199,98 @@ have_gmp=${ac_cv_have_gmp}
 if test x"$ac_cv_have_gmp" = xyes
 then
 
-AC_CHECK_SIZEOF(mp_limb_t, , [#include <gmpxx.h>])
+# Do not execute a program using the C++ class definition until the header
+# and library agree about relocation.  The exception probe below exercises
+# the C++ interface after these consistency checks.
+AC_CHECK_SIZEOF(mp_limb_t, , [#include <gmp.h>])
+
+AC_MSG_CHECKING([whether GMP headers provide integer relocation revision 2])
+AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+#include <gmpxx.h>
+#if !defined(__GMPXX_HAVE_MPZ_RELOCATION) || __GMPXX_HAVE_MPZ_RELOCATION != 2
+#error Integer relocation revision 2 is unavailable
+#endif
+]])], [gmp_relocation_header=yes], [gmp_relocation_header=no])
+AC_MSG_RESULT([$gmp_relocation_header])
+
+if test x"$gmp_relocation_header" = xyes
+then
+  AC_MSG_CHECKING([for the consuming GMP integer relocation operations])
+  AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+#include <gmpxx.h>
+#include <cstddef>
+#include <type_traits>
+typedef mpz_class* (*scalar_type)(mpz_class*, mpz_class*) noexcept;
+typedef void (*range_type)(mpz_class*, mpz_class*, std::size_t) noexcept;
+typedef void (*shift_type)(mpz_class*, std::size_t, std::size_t) noexcept;
+static_assert(std::is_same<decltype(&mpz_class::relocate_into),
+                           scalar_type>::value, "scalar relocation signature");
+static_assert(std::is_same<decltype(&mpz_class::relocate_range),
+                           range_type>::value, "range relocation signature");
+static_assert(std::is_same<decltype(&mpz_class::relocate_shift_right),
+                           shift_type>::value, "right shift signature");
+static_assert(std::is_same<decltype(&mpz_class::relocate_shift_left),
+                           shift_type>::value, "left shift signature");
+]])], [AC_MSG_RESULT([yes])],
+    [AC_MSG_RESULT([no])
+     AC_MSG_ERROR([GMP advertises integer relocation revision 2 but its API is incompatible.
+See README.gmp-relocation for the supported patch and installation instructions.])])
+else
+  AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+#include <gmpxx.h>
+#if defined(__GMPXX_HAVE_MPZ_RELOCATION) && __GMPXX_HAVE_MPZ_RELOCATION != 0
+#error Unsupported integer relocation revision
+#endif
+]])], [],
+    [AC_MSG_ERROR([The selected GMP header has an unsupported integer relocation extension.
+See README.gmp-relocation for the supported patch and installation instructions.])])
+fi
+
+# Check the selected C++ library independently of the header.  The external
+# call cannot disappear during linking and is never executed by configure.
+AC_MSG_CHECKING([whether libgmpxx provides integer relocation revision 2])
+AC_LINK_IFELSE([AC_LANG_PROGRAM([[
+#include <gmp.h>
+extern "C" __GMP_DECLSPEC_XX void __gmpxx_mpz_relocation_v2(void);
+]], [[__gmpxx_mpz_relocation_v2();]])],
+  [gmp_relocation_library=yes], [gmp_relocation_library=no])
+AC_MSG_RESULT([$gmp_relocation_library])
+
+if test x"$gmp_relocation_library" = xno
+then
+  # Do not mistake the superseded experimental extension for stock GMP.
+  AC_LINK_IFELSE([AC_LANG_PROGRAM([[
+#include <gmp.h>
+extern "C" __GMP_DECLSPEC_XX void __gmpxx_mpz_relocation_v1(void);
+]], [[__gmpxx_mpz_relocation_v1();]])],
+    [AC_MSG_ERROR([The selected libgmpxx has an obsolete integer relocation extension.
+Use matching stock GMP, or rebuild with the patch in README.gmp-relocation.])],
+    [])
+fi
+
+if test x"$gmp_relocation_header" != x"$gmp_relocation_library"
+then
+  AC_MSG_ERROR([GMP headers and libgmpxx disagree about the integer relocation extension.
+Use matching stock headers and libraries, or rebuild and select patched GMP.
+See README.gmp-relocation for installation instructions.])
+fi
+
+if test x"$gmp_relocation_header" = xyes
+then
+  gmp_relocation=2
+else
+  gmp_relocation=0
+  if test x"$coefficient_kind" = xunbounded
+  then
+    AC_MSG_WARN([GMP lacks the optional integer-relocation extension.
+PPL will use its existing coefficient relocation.  Its C++ object-lifetime
+assumptions pose a potential portability risk, including undefined behavior.
+No incorrect behavior attributable to these transfers has been reproduced.
+See README.gmp-relocation for the patch and installation instructions.])
+  fi
+fi
+AC_DEFINE_UNQUOTED(PPL_GMPXX_MPZ_RELOCATION, $gmp_relocation,
+  [GMP integer relocation extension revision used to build PPL; 0 if absent.])
 
 AC_MSG_CHECKING([whether GMP has been compiled with support for exceptions])
 AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -255,8 +346,4 @@ AC_LANG_POP(C++)
 LIBS="$ac_save_LIBS"
 CPPFLAGS="$ac_save_CPPFLAGS"
 
-if test -n "$with_gmp_build"
-then
-  CXX="$ac_save_CXX"
-fi
 ])

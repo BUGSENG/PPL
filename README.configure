@@ -73,6 +73,14 @@ When cross-compiling, configure checks the header version and whether
 a GMP program can be linked, but cannot run the library-version check.
 You must ensure that the target library matches the headers.
 
+PPL supports stock GMP and GMP with the optional consuming integer
+relocation extension, which improves portability by making coefficient
+object lifetimes explicit.  Configure detects this automatically and warns
+about a potential C++ object-lifetime portability risk when the extension
+is absent.  The source distribution includes a patch for GMP 6.3.0.
+See README.gmp-relocation for the rationale, potential risks, build
+instructions and requirements for consistent headers and libraries.
+
 Some binary distributions of GMP may contain a version that was compiled
 with the C++ interface disabled, or compiled with a C++ compiler
 implementing a different ABI than the compiler you will use to compile

@@ -26,6 +26,18 @@ site: http://bugseng.com/products/ppl/ . */
 #include <gmpxx.h>
 #include <limits>
 
+// Keep the GMP class definition and public inline code consistent with the
+// headers used to build PPL, including when bounded coefficients are selected.
+#if PPL_GMPXX_MPZ_RELOCATION
+#if !defined(__GMPXX_HAVE_MPZ_RELOCATION) || __GMPXX_HAVE_MPZ_RELOCATION != 2
+#error "PPL requires the relocation-enabled GMP header used to build it; see README.gmp-relocation."
+#endif
+#else
+#if defined(__GMPXX_HAVE_MPZ_RELOCATION) && __GMPXX_HAVE_MPZ_RELOCATION != 0
+#error "PPL was built with stock GMP; use matching headers or rebuild PPL; see README.gmp-relocation."
+#endif
+#endif
+
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Swaps \p x with \p y.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)

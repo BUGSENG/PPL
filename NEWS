@@ -17,6 +17,13 @@ New and Changed Features
 
 o  GMP version 6.3.0 or later is now required.
 
+o  PPL can use an optional GMP integer relocation extension to improve
+   portability by making coefficient object lifetimes explicit, without
+   copying integer limbs.  A patch for GMP 6.3.0 is included.  Stock GMP
+   remains supported, with a configure warning about a potential C++
+   object-lifetime portability risk.  No incorrect behavior attributable
+   to the existing relocation has been reproduced.  See README.gmp-relocation.
+
 o  The C interface distinguishes borrowed domain systems from independent,
    caller-owned systems.  Polyhedron constraint/generator getters and Grid
    congruence/grid-generator getters retain their names and avoid copying.
