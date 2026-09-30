@@ -2513,6 +2513,88 @@ test17() {
   return has_empty_iterators(copy);
 }
 
+bool
+test18() {
+  // Exercise growth, compaction, redistribution, erasure paths and shrinking
+  // with independently owned coefficients. Surviving values must retain
+  // their GMP limb buffers: even a correct but unnecessary deep copy fails
+  // this check. The middle phases reuse holes while other values stay live.
+  const unsigned count = 257;
+  std::vector<Coefficient> values(count);
+  for (unsigned k = 0; k != count; ++k) {
+    if (k % 5 == 0)
+      continue;
+    values[k] = k % 61 + 1;
+#if PPL_COEFFICIENT_BITS == 0
+    mpz_mul_2exp(values[k].get_mpz_t(), values[k].get_mpz_t(), 1024 + 17*k);
+#endif
+    if (k % 2 != 0)
+      neg_assign(values[k]);
+  }
+
+  for (unsigned order = 0; order != 3; ++order) {
+    CO_Tree tree;
+    std::vector<bool> present(count, false);
+    unsigned expected_size = 0;
+#if PPL_COEFFICIENT_BITS == 0
+    std::vector<const mp_limb_t*> limbs(count, nullptr);
+#endif
+    for (unsigned phase = 0; phase != 4; ++phase) {
+      const bool inserting = phase % 2 == 0;
+      for (unsigned n = 0; n != count; ++n) {
+        const unsigned k = inserting
+          ? (order == 0 ? n : order == 1 ? count - 1 - n : (97*n) % count)
+          : (order == 0 ? (53*n) % count : order == 1 ? n : count - 1 - n);
+        if ((phase == 1 || phase == 2) && k % 2 != 0)
+          continue;
+        if (inserting) {
+          tree.insert(k, values[k]);
+#if PPL_COEFFICIENT_BITS == 0
+          Coefficient& value = *tree.bisect(k);
+          if (values[k] == 0) {
+            // Also transfer zeros that still own a previously allocated
+            // buffer; checking only nonzero values would miss these owners.
+            value = values[k + 1];
+            value = 0;
+          }
+          limbs[k] = mpz_limbs_read(value.get_mpz_t());
+#endif
+          ++expected_size;
+        }
+        else {
+          tree.erase(k);
+          --expected_size;
+        }
+        present[k] = inserting;
+
+        CO_Tree::const_iterator i = tree.begin();
+        for (unsigned j = 0; j != count; ++j) {
+          if (!present[j])
+            continue;
+          if (i == tree.end() || i.index() != j || *i != values[j]) {
+            nout << "value changed during relocation: order=" << order
+                 << ", phase=" << phase << ", key=" << k << endl;
+            return false;
+          }
+#if PPL_COEFFICIENT_BITS == 0
+          if (mpz_limbs_read((*i).get_mpz_t()) != limbs[j]) {
+            nout << "limb buffer changed during relocation: order=" << order
+                 << ", phase=" << phase << ", key=" << k << endl;
+            return false;
+          }
+#endif
+          ++i;
+        }
+        if (i != tree.end() || tree.size() != expected_size)
+          return false;
+      }
+    }
+    if (!has_empty_iterators(tree))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -2533,6 +2615,7 @@ BEGIN_MAIN
   DO_TEST(test15);
   DO_TEST(test16);
   DO_TEST(test17);
+  DO_TEST(test18);
 END_MAIN
 
 #else // !PPL_USE_SPARSE_MATRIX

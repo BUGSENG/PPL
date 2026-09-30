@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_CO_Tree_inlines_hh
 #define PPL_CO_Tree_inlines_hh 1
 
+#include "Coefficient_relocation.hh"
 #include <cstddef>
 
 namespace Parma_Polyhedra_Library {
@@ -343,29 +344,8 @@ CO_Tree::refresh_cached_iterators() {
 }
 
 inline void
-CO_Tree::move_data_element(data_type& to, data_type& from) {
-
-#if defined(__GNUC__) && !defined(__INTEL_COMPILER)     \
-  && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wclass-memaccess"
-#endif
-
-  /*
-    The following code is equivalent (but slower):
-
-    <CODE>
-      new(&to) data_type(from);
-      from.~data_type();
-    </CODE>
-  */
-  std::memcpy(&to, &from, sizeof(data_type));
-
-#if defined(__GNUC__) && !defined(__INTEL_COMPILER) \
-  && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
-#pragma GCC diagnostic pop
-#endif
-
+CO_Tree::move_data_element(data_type* to, data_type* from) noexcept {
+  relocate_coefficient(to, from);
 }
 
 inline

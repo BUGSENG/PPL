@@ -224,6 +224,7 @@ checked_numeric_limits.hh \
 $(COEFFICIENT_DEFS_INCLUDE_FILES) \
 Coefficient_defs.hh \
 Coefficient_inlines.hh \
+Coefficient_relocation.hh \
 stdiobuf_defs.hh \
 stdiobuf_inlines.hh \
 c_streambuf_defs.hh \

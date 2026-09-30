@@ -109,11 +109,91 @@ test02() {
   return true;
 }
 
+bool
+test03() {
+  // Both growth and shrinking allocate the two new backing arrays before
+  // consuming any coefficient. Failure at either allocation must preserve
+  // every value and its owner, and leave the operation safe to retry.
+  Coefficient values[] = { 5, -7, 11 };
+#if PPL_COEFFICIENT_BITS == 0
+  for (unsigned k = 0; k != 3; ++k)
+    mpz_mul_2exp(values[k].get_mpz_t(), values[k].get_mpz_t(), 1024 + 17*k);
+#endif
+  for (unsigned growing = 0; growing != 2; ++growing) {
+    const unsigned original_size = growing ? 2 : 3;
+    for (long n = 0; n != 2; ++n) {
+      CO_Tree tree;
+#if PPL_COEFFICIENT_BITS == 0
+      const mp_limb_t* limbs[3];
+#endif
+      for (unsigned k = 0; k != original_size; ++k) {
+        tree.insert(2*k + 1, values[k]);
+#if PPL_COEFFICIENT_BITS == 0
+        limbs[k] = mpz_limbs_read((*tree.bisect(2*k + 1)).get_mpz_t());
+#endif
+      }
+      bool caught = false;
+      Test_Allocation::countdown = n;
+      try {
+        if (growing)
+          tree.insert(5, values[2]);
+        else
+          tree.erase(5);
+      }
+      catch (const std::bad_alloc&) {
+        caught = true;
+      }
+      const long remaining = Test_Allocation::countdown;
+      Test_Allocation::countdown = -1;
+      if (!caught) {
+        nout << "tree rebuild: allocation failure not caught; growing="
+             << growing << ", countdown=" << n
+             << ", remaining=" << remaining << endl;
+        return false;
+      }
+      if (tree.size() != original_size)
+        return false;
+      CO_Tree::const_iterator i = tree.begin();
+      for (unsigned k = 0; k != original_size; ++k, ++i) {
+        if (i == tree.end() || i.index() != 2*k + 1 || *i != values[k])
+          return false;
+#if PPL_COEFFICIENT_BITS == 0
+        if (mpz_limbs_read((*i).get_mpz_t()) != limbs[k])
+          return false;
+#endif
+      }
+      if (i != tree.end())
+        return false;
+
+      if (growing)
+        tree.insert(5, values[2]);
+      else
+        tree.erase(5);
+      const unsigned final_size = growing ? 3 : 2;
+      if (tree.size() != final_size)
+        return false;
+      i = tree.begin();
+      for (unsigned k = 0; k != final_size; ++k, ++i) {
+        if (i == tree.end() || i.index() != 2*k + 1 || *i != values[k])
+          return false;
+#if PPL_COEFFICIENT_BITS == 0
+        if (k < 2 && mpz_limbs_read((*i).get_mpz_t()) != limbs[k])
+          return false;
+#endif
+      }
+      if (i != tree.end())
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
+  DO_TEST(test03);
 END_MAIN
 
 #else

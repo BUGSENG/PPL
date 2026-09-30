@@ -1,0 +1,56 @@
+/* Consuming relocation of coefficient objects.
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#ifndef PPL_Coefficient_relocation_hh
+#define PPL_Coefficient_relocation_hh 1
+
+#include "Coefficient_defs.hh"
+#include <cstddef>
+#include <cstring>
+
+namespace Parma_Polyhedra_Library {
+
+// Destination-only slots must be uninitialized or previously consumed
+// storage.  Source-only slots are consumed: do not access or destroy their
+// old values; reconstruct them or release their storage without destruction.
+// These legacy byte transfers have a potential C++ object-lifetime risk
+// for GMP coefficients; see README.gmp-relocation.  Bounded coefficients
+// retain their existing representation transfers as well.
+
+#if defined(__GNUC__) && !defined(__INTEL_COMPILER) \
+  && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wclass-memaccess"
+#endif
+
+// Transfer one coefficient to a distinct destination slot.
+inline void
+relocate_coefficient(Coefficient* to, Coefficient* from) noexcept {
+  std::memcpy(to, from, sizeof(Coefficient));
+}
+
+#if defined(__GNUC__) && !defined(__INTEL_COMPILER) \
+  && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
+#pragma GCC diagnostic pop
+#endif
+
+} // namespace Parma_Polyhedra_Library
+
+#endif // !defined(PPL_Coefficient_relocation_hh)

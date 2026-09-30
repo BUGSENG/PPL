@@ -1228,23 +1228,24 @@ private:
   */
   static dimension_type count_used_in_subtree(tree_iterator itr);
 
-  //! Moves the value of \p from in \p to .
+  //! Relocates the coefficient at \p from into the storage at \p to.
   /*!
     \param from
-    It must be a valid value.
+    It must point to a valid, unconsumed coefficient.
 
     \param to
-    It must be a non-constructed chunk of memory.
+    It must point to suitably aligned storage for a coefficient, distinct
+    from \p from. The destination must be unconstructed or previously
+    consumed storage.
 
-    After the move, \p from becomes a non-constructed chunk of memory and
-    \p to gets the value previously stored by \p from.
+    The destination takes ownership of the source value without copying
+    GMP limbs. The source is consumed: it must not be accessed or destroyed.
+    Its storage may only be reused by constructing another coefficient in
+    it, or released without invoking its destructor.
 
-    The implementation of this method assumes that data_type values do not
-    keep pointers to themselves nor to their fields.
-
-    This method takes \f$O(1)\f$ time.
+    This method takes \f$O(1)\f$ time and does not allocate or throw.
   */
-  static void move_data_element(data_type& to, data_type& from);
+  static void move_data_element(data_type* to, data_type* from) noexcept;
 
   //! The maximum density of used nodes.
   /*!

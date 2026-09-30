@@ -537,10 +537,12 @@ PPL::CO_Tree::erase(tree_iterator itr) {
 
   const dimension_type deleted_key = itr.index();
   const tree_iterator deleted_node = itr;
+  // Destroy the erased value once. Each relocation below consumes its
+  // source and leaves a hole for the next step, without destroying it.
   (*itr).~data_type();
   while (true) {
     dimension_type& current_key  = itr.index();
-    data_type&      current_data = *itr;
+    data_type* const current_data = data + itr.dfs_index();
     if (itr.is_leaf()) {
       break;
     }
@@ -565,7 +567,7 @@ PPL::CO_Tree::erase(tree_iterator itr) {
     }
     using std::swap;
     swap(current_key, itr.index());
-    move_data_element(current_data, *itr);
+    move_data_element(current_data, data + itr.dfs_index());
   }
 
   PPL_ASSERT(itr.index() != unused_index);
@@ -841,7 +843,7 @@ PPL::CO_Tree::rebuild_bigger_tree() {
   for (dimension_type i = 1, j = 2; i <= reserved_size; ++i, ++j) {
     new_indexes[j] = indexes[i];
     if (indexes[i] != unused_index) {
-      move_data_element(new_data[j], data[i]);
+      move_data_element(new_data + j, data + i);
     }
     ++j;
     new_indexes[j] = unused_index;
@@ -996,7 +998,7 @@ PPL::CO_Tree
           PPL_ASSERT(*first_unused_index == unused_index);
           *first_unused_index = *last_index_in_subtree;
           *last_index_in_subtree = unused_index;
-          move_data_element(*first_unused_data, *last_data_in_subtree);
+          move_data_element(first_unused_data, last_data_in_subtree);
         }
         --last_index_in_subtree;
         --last_data_in_subtree;
@@ -1016,7 +1018,7 @@ PPL::CO_Tree
       PPL_ASSERT(*first_unused_index == unused_index);
       *first_unused_index = *last_index_in_subtree;
       *last_index_in_subtree = unused_index;
-      move_data_element(*first_unused_data, *last_data_in_subtree);
+      move_data_element(first_unused_data, last_data_in_subtree);
     }
     --last_index_in_subtree;
     --last_data_in_subtree;
@@ -1091,7 +1093,7 @@ PPL::CO_Tree::redistribute_elements_in_subtree(const dimension_type root_index,
           PPL_ASSERT(indexes[top_i] == unused_index);
           indexes[top_i] = indexes[last_used];
           indexes[last_used] = unused_index;
-          move_data_element(data[top_i], data[last_used]);
+          move_data_element(data + top_i, data + last_used);
         }
         ++last_used;
       }
@@ -1213,7 +1215,7 @@ PPL::CO_Tree::move_data_from(CO_Tree& tree) {
         PPL_ASSERT(tree.indexes[source_index] != unused_index);
         root.index() = tree.indexes[source_index];
         tree.indexes[source_index] = unused_index;
-        move_data_element(*root, tree.data[source_index]);
+        move_data_element(data + root.dfs_index(), tree.data + source_index);
         PPL_ASSERT(source_index <= tree.reserved_size);
         ++source_index;
         while (tree.indexes[source_index] == unused_index) {
