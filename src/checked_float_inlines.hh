@@ -1005,6 +1005,12 @@ add_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   else if (fpu_inverse_rounding(dir)) {
     to = multiply_add(-x, y, -to);
     limit_precision(to);
+#if defined(__clang__) && defined(__aarch64__)
+    // Keep rounding before negation: Clang can otherwise fold the negation
+    // into the FMA and change directed rounding on AArch64.
+    // See also https://github.com/llvm/llvm-project/issues/188554.
+    __asm__ __volatile__ ("" : "+w" (to));
+#endif
     to = -to;
   }
   else {
@@ -1040,6 +1046,10 @@ sub_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   else if (fpu_inverse_rounding(dir)) {
     to = multiply_add(x, y, -to);
     limit_precision(to);
+#if defined(__clang__) && defined(__aarch64__)
+    // Keep rounding before negation, as in add_mul_float().
+    __asm__ __volatile__ ("" : "+w" (to));
+#endif
     to = -to;
   }
   else {

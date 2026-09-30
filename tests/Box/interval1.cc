@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <complex>
 #include <cmath>
 #include <cstdio>
+#include <limits>
 
 namespace {
 
@@ -411,6 +412,52 @@ test13() {
   return ok && no_values.OK() && no_values.is_empty();
 }
 
+template <typename F>
+bool
+test14() {
+  const F epsilon = std::numeric_limits<F>::epsilon();
+  const F u = 1 + epsilon;
+  mpq_class eps;
+  assign_r(eps, epsilon, ROUND_IGNORE);
+  const mpq_class exact_square = (1 + eps)*(1 + eps);
+  // epsilon^2 lies strictly between zero and one ulp at 1 + 2*epsilon.
+  const mpq_class positive_down = 1 + 2*eps;
+  const mpq_class positive_up = 1 + 3*eps;
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    for (bool subtract : {false, true}) {
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
+        F result = 0;
+        const F x = (subtract ? -sign : sign)*u;
+        if (subtract) {
+          sub_mul_assign_r(result, x, u, dir);
+        }
+        else {
+          add_mul_assign_r(result, x, u, dir);
+        }
+        mpq_class actual;
+        assign_r(actual, result, ROUND_IGNORE);
+        mpq_class expected;
+        if (sign > 0) {
+          expected = (dir == ROUND_DOWN) ? positive_down : positive_up;
+        }
+        else {
+          expected = -((dir == ROUND_DOWN) ? positive_up : positive_down);
+        }
+        const mpq_class exact = sign*exact_square;
+        const bool enclosed
+          = (dir == ROUND_DOWN) ? actual <= exact : actual >= exact;
+        nout << "fused rounding: digits " << std::numeric_limits<F>::digits
+             << ", sign " << sign << ", subtract " << subtract
+             << ", direction " << dir << ": " << actual
+             << " (expected " << expected << ")" << endl;
+        ok = (actual == expected) && enclosed && ok;
+      }
+    }
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -421,6 +468,7 @@ BEGIN_MAIN
   DO_TEST(test03<float>);
   DO_TEST(test04<float>);
   DO_TEST(test05<float>);
+  DO_TEST(test14<float>);
 #endif // PPL_SUPPORTED_FLOAT
 
 #if PPL_SUPPORTED_DOUBLE
@@ -429,6 +477,7 @@ BEGIN_MAIN
   DO_TEST(test03<double>);
   DO_TEST(test04<double>);
   DO_TEST(test05<double>);
+  DO_TEST(test14<double>);
 #endif // PPL_SUPPORTED_DOUBLE
 
 #if PPL_SUPPORTED_LONG_DOUBLE
@@ -437,6 +486,7 @@ BEGIN_MAIN
   DO_TEST(test03<long double>);
   DO_TEST(test04<long double>);
   DO_TEST(test05<long double>);
+  DO_TEST(test14<long double>);
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 
   DO_TEST(test06);
