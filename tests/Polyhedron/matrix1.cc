@@ -522,6 +522,79 @@ test10() {
   return true;
 }
 
+bool
+test11() {
+  Matrix<Dense_Row> dense(3, 5);
+  Matrix<Sparse_Row> sparse(3, 5);
+  std::vector<std::vector<Coefficient> > values(3);
+  std::vector<std::vector<const void*> > limbs(3);
+  std::vector<const Coefficient*> storage;
+  for (dimension_type row = 0; row != 3; ++row) {
+    storage.push_back(&dense[row][0]);
+    for (dimension_type column = 0; column != 5; ++column) {
+      dense[row][column]
+        = relocation_value(static_cast<unsigned>(5 * row + column));
+      sparse[row][column] = dense[row][column];
+      values[row].push_back(dense[row][column]);
+      limbs[row].push_back(coefficient_limbs(dense[row][column]));
+    }
+  }
+
+  // Remove middle, first, last and sole remaining columns.  Vector erasure
+  // supplies an independent value oracle; the sparse matrix is an additional
+  // check that both row representations implement the same operation.
+  for (const dimension_type column : { 2, 0, 2, 1, 0 }) {
+    Test_Allocation::countdown = 0;
+    try {
+      dense.remove_column(column);
+    }
+    catch (...) {
+      Test_Allocation::countdown = -1;
+      throw;
+    }
+    Test_Allocation::countdown = -1;
+    sparse.remove_column(column);
+    for (dimension_type row = 0; row != 3; ++row) {
+      values[row].erase(values[row].begin() + column);
+      limbs[row].erase(limbs[row].begin() + column);
+      if (!dense_row_matches(dense[row], values[row], limbs[row])
+          || (dense.num_columns() != 0
+              && &dense[row][0] != storage[row]))
+        return false;
+      for (dimension_type k = 0; k != dense.num_columns(); ++k) {
+        if (sparse[row][k] != values[row][k])
+          return false;
+      }
+    }
+    if (!dense.OK() || !sparse.OK()
+        || dense.num_columns() != values[0].size()
+        || sparse.num_columns() != dense.num_columns())
+      return false;
+  }
+
+  // Removing every coefficient must preserve capacity and leave storage
+  // reusable, including for rows whose removed coefficients owned GMP limbs.
+  Test_Allocation::countdown = 0;
+  try {
+    dense.add_zero_columns(5, 0);
+  }
+  catch (...) {
+    Test_Allocation::countdown = -1;
+    throw;
+  }
+  Test_Allocation::countdown = -1;
+  for (dimension_type row = 0; row != 3; ++row) {
+    if (&dense[row][0] != storage[row]
+        || !dense_row_matches(dense[row], std::vector<Coefficient>(5),
+                              std::vector<const void*>(5, nullptr)))
+      return false;
+  }
+
+  Matrix<Dense_Row> no_rows(0, 1);
+  no_rows.remove_column(0);
+  return no_rows.num_rows() == 0 && no_rows.num_columns() == 0 && no_rows.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -535,4 +608,5 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(test11);
 END_MAIN

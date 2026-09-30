@@ -221,6 +221,19 @@ Dense_Row::swap_coefficients(iterator i, iterator j) {
 }
 
 inline void
+Dense_Row::delete_element_and_shift(const dimension_type i) {
+  PPL_ASSERT(i < size());
+  const dimension_type new_size = size() - 1;
+  // Move the removed coefficient to the end, preserving ownership of all
+  // retained coefficients, and then destroy it.
+  using std::swap;
+  for (dimension_type j = i; j < new_size; ++j) {
+    swap(impl.vec[j], impl.vec[j + 1]);
+  }
+  shrink(new_size);
+}
+
+inline void
 Dense_Row::reset(const dimension_type i) {
   (*this)[i] = 0;
 }

@@ -124,6 +124,15 @@ public:
   */
   void add_zeroes_and_shift(dimension_type n, dimension_type i);
 
+  //! Removes the element at index \p i and shifts later elements to the left.
+  /*!
+    It is assumed that \p i is less than size().
+    The size decreases by one; the capacity is unchanged.
+    The existing coefficient storage is reused.
+    Existing iterators are invalidated.
+  */
+  void delete_element_and_shift(dimension_type i);
+
   //! Expands the row to size \p new_size.
   /*!
     Adds new positions to the implementation of the row
