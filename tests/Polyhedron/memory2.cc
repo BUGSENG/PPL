@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <new>
 #include <cstdlib>
 #include <limits>
+#include <stdexcept>
 
 // If GMP does not support exceptions the test is pointless.
 #if !PPL_GMP_SUPPORTS_EXCEPTIONS
@@ -167,6 +168,7 @@ test1() {
   catch (...) {
     nout << "exception different from std::bad_alloc caught" << endl;
     fail_if_leaked();
+    throw;
   }
 }
 
@@ -174,6 +176,15 @@ enum Threshold { Malloc, Realloc };
 
 void
 test_every_allocation(const dimension_type d, const Threshold threshold) {
+  // Keep large coefficients to exercise GMP allocations and reallocations.
+  // Use a unit multiplier for bounded coefficients: the point coordinates
+  // are powers of this value, so a representable larger value could overflow
+  // in the chains of dimension 5 and 10.
+#if PPL_COEFFICIENT_BITS == 0
+  const unsigned long multiplier = ULONG_MAX;
+#else
+  const unsigned long multiplier = 1;
+#endif
   // Run once without checking so as to allow for the allocation of
   // statically allocated coefficients.
   bool dry_run = true;
@@ -190,11 +201,25 @@ test_every_allocation(const dimension_type d, const Threshold threshold) {
       reset_allocators(ULONG_MAX, k);
     try {
       C_Polyhedron ph(d);
-      ph.add_constraint(Variable(0) == ULONG_MAX);
+      ph.add_constraint(Variable(0) == multiplier);
       for (dimension_type i = 1; i < d; ++i)
-        ph.add_constraint(Variable(i) == ULONG_MAX*Variable(i-1));
+        ph.add_constraint(Variable(i) == multiplier*Variable(i-1));
 
-      (void) ph.minimized_generators();
+      const Generator_System& gs = ph.minimized_generators();
+#if PPL_COEFFICIENT_BITS != 0
+      // Check that the bounded fixture completed with its exact singleton.
+      Generator_System::const_iterator i = gs.begin();
+      if (i == gs.end() || !i->is_point() || i->divisor() != 1)
+        throw std::runtime_error("Unexpected bounded allocation-test point.");
+      for (dimension_type j = 0; j < d; ++j)
+        if (i->coefficient(Variable(j)) != 1)
+          throw std::runtime_error("Incorrect bounded allocation-test point.");
+      if (++i != gs.end())
+        throw std::runtime_error("Extra bounded allocation-test generator.");
+      nout << "Verified bounded singleton in dimension " << d << endl;
+#else
+      (void) gs;
+#endif
     }
     catch (const std::bad_alloc&) {
       nout << "std::bad_alloc caught" << endl;
@@ -205,7 +230,7 @@ test_every_allocation(const dimension_type d, const Threshold threshold) {
     catch (...) {
       nout << "exception different from std::bad_alloc caught" << endl;
       fail_if_leaked();
-      // Notice that we do not go ahead if we did not catch a bad_alloc.
+      throw;
     }
     if (dry_run) {
       dry_run = false;
@@ -308,15 +333,6 @@ test4() {
 
 } // namespace
 
-#define IGNORE_OVERFLOWS(fun)                   \
-  do {                                          \
-    try {                                       \
-      fun;                                      \
-    }                                           \
-    catch (const std::overflow_error&) {        \
-    }                                           \
-  } while (false)
-
 extern "C" void ppl_set_GMP_memory_allocation_functions();
 
 extern "C" void
@@ -334,12 +350,10 @@ main() TRY {
 
   set_handlers();
 
-  // The point of this test is to detect memory leaks.
-  // So we plainly ignore overflow exceptions.
-  IGNORE_OVERFLOWS(test1());
-  IGNORE_OVERFLOWS(test2());
-  IGNORE_OVERFLOWS(test3());
-  IGNORE_OVERFLOWS(test4());
+  test1();
+  test2();
+  test3();
+  test4();
 
   return 0;
 }
