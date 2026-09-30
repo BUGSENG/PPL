@@ -745,6 +745,90 @@ test21() {
   }
   return true;
 }
+
+bool
+test22() {
+  // One unbounded contributor can still give an octagonal difference or
+  // sum bound.  z = 0 attains the lower bound, and the upper bound is
+  // attainable for every z in [0, 2].  All other forms involving v or w
+  // are unbounded, so the stated octagon is the exact octagonal hull.
+  const std::array<dimension_type, 2> target_ids = {{0, 2}};
+  const std::array<int, 2> signs = {{-1, 1}};
+  const std::array<int, 2> denominators = {{2, -2}};
+  for (const dimension_type target_id : target_ids) {
+    const Variable v(target_id);
+    const Variable w(2 - target_id);
+    const Variable z(1);
+    TOctagonal_Shape input(3);
+    input.add_constraint(v - w == 1);
+    input.add_constraint(z >= 0);
+    input.add_constraint(z <= 2);
+    for (const int sign : signs) {
+      Octagonal_Shape<mpq_class> expected(3);
+      expected.add_constraint(z >= 0);
+      expected.add_constraint(z <= 2);
+      expected.add_constraint(v - sign*w >= 1);
+      expected.add_constraint(v - sign*w <= 6);
+      for (const int d : denominators) {
+        if (!check_bounded_image(input, v, d*(sign*w + 2*z + 1),
+                                 d*(sign*w + 6), d, expected,
+                                 EXACT_OCTAGONAL_HULL)) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test23() {
+  const Variable v(0);
+  const Variable z(1);
+  const Variable w(2);
+  TOctagonal_Shape input(3);
+  input.add_constraint(z >= 0);
+  input.add_constraint(z <= 2);
+  Octagonal_Shape<mpq_class> expected(input);
+  const std::array<int, 2> signs = {{-1, 1}};
+  for (const int sign : signs) {
+    // An unbounded old target can realize every new target value.
+    if (!check_bounded_image(input, v, sign*v + 2*z + 1,
+                             sign*v + 2*z + 3, 1, expected)) {
+      return false;
+    }
+    // With slope +/-2, all octagonal forms involving v or w are
+    // unbounded.  Only the bounds on z belong to the octagonal hull.
+    if (!check_bounded_image(input, v, 2*sign*w + 2*z + 1,
+                             2*sign*w + 2*z + 3, 1, expected,
+                             EXACT_OCTAGONAL_HULL)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test24() {
+  const Variable a(0);
+  const Variable b(1);
+  const Variable c(2);
+  const Variable d(3);
+  const Variable v(4);
+  TOctagonal_Shape input(5);
+  input.add_constraint(a == b);
+  input.add_constraint(c == d);
+
+  // Correlations cancel four individually unbounded contributors.
+  // The exact image restricts v to [5, 8] and must be contained in the
+  // result.  An approximation need not discover the cancellation, but
+  // must retain the upper bound and the equalities between coordinates
+  // that were not overwritten.
+  Octagonal_Shape<mpq_class> expected(input);
+  expected.add_constraint(v <= 8);
+  return check_bounded_image(input, v, a - b + c - d + 5,
+                             Linear_Expression(8), 1, expected, ENCLOSURE);
+}
 } // namespace
 
 BEGIN_MAIN
@@ -769,4 +853,7 @@ BEGIN_MAIN
   DO_TEST(test19);
   DO_TEST(test20);
   DO_TEST(test21);
+  DO_TEST(test22);
+  DO_TEST(test23);
+  DO_TEST(test24);
 END_MAIN
