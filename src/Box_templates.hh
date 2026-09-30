@@ -2826,7 +2826,9 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (x_i.lower_is_open()) {
             open = T_YES;
           }
-          r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_UP);
+          // A lower numerator bound gives an upper bound after division
+          // by the negative coefficient a_k.
+          r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_DOWN);
           if (propagate_constraint_check_result(r, open)) {
             goto maybe_refine_upper_2;
           }

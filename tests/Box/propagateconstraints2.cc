@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <limits>
 
 namespace {
 
@@ -445,8 +446,46 @@ static bool test03() {
   return ok;
 }
 
+template <typename F>
+bool test04() {
+  const Variable x(0), y(1);
+  mpq_class epsilon;
+  assign_r(epsilon, std::numeric_limits<F>::epsilon(), ROUND_IGNORE);
+  const mpq_class y_value = 1 + epsilon;
+  // y = 1 + epsilon is exactly representable, but 3*y is halfway between
+  // adjacent floating-point values at 3.  The upper bound on x must contain
+  // the exact endpoint -3*y after division by x's negative coefficient.
+  Rational_Box exact(2);
+  exact.set_interval(y, Rational_Interval(y_value));
+  Box<Interval<F, Floating_Real_Open_Interval_Info> > box(exact);
+  box.propagate_constraint(x + 3*y <= 0);
+  const mpq_class exact_bound = -3*y_value;
+  Rational_Interval exact_upper(UNIVERSE);
+  exact_upper.refine_existential(LESS_OR_EQUAL, exact_bound);
+  exact.set_interval(x, exact_upper);
+
+  const mpq_class rounded_bound = -3 - 2*epsilon;
+  Rational_Interval rounded_upper(UNIVERSE);
+  rounded_upper.refine_existential(LESS_OR_EQUAL, rounded_bound);
+  Rational_Box envelope(exact);
+  envelope.set_interval(x, rounded_upper);
+  const Rational_Box actual(box);
+  print_constraints(actual, "*** negative-contributor upper bound ***");
+  print_constraints(exact, "*** exact rational bound ***");
+  return actual.contains(exact) && envelope.contains(actual);
+}
+
 BEGIN_MAIN
   DO_TEST_F32(test01);
   DO_TEST_F16(test02);
   DO_TEST_F16(test03);
+#if PPL_SUPPORTED_FLOAT
+  DO_TEST(test04<float>);
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  DO_TEST(test04<double>);
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  DO_TEST(test04<long double>);
+#endif
 END_MAIN
