@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include "throw_on_allocation.hh"
+#include <algorithm>
 #include <array>
 #include <vector>
 
@@ -154,9 +155,91 @@ test02() {
   return true;
 }
 
+bool
+check_resize(dimension_type old_size, dimension_type old_capacity,
+             dimension_type new_size, dimension_type new_capacity) {
+  Dense_Row row(old_size, old_capacity);
+  std::vector<Coefficient> expected(old_size);
+#if PPL_COEFFICIENT_BITS == 0
+  std::vector<const mp_limb_t*> limbs(old_size);
+#endif
+  for (dimension_type i = 0; i != old_size; ++i) {
+    const int value = static_cast<int>(i) + 1;
+    row[i] = expected[i] = coefficient(i % 2 == 0 ? value : -value);
+#if PPL_COEFFICIENT_BITS == 0
+    limbs[i] = mpz_limbs_read(row[i].get_mpz_t());
+#endif
+  }
+  Coefficient* const old_first = old_size != 0 ? &row[0] : nullptr;
+  expected.resize(new_size);
+  nout << "dense resize: size " << old_size << ", capacity " << old_capacity
+       << " -> size " << new_size << ", capacity " << new_capacity << endl;
+  const long allocations = new_capacity != 0 && new_capacity != old_capacity;
+  Test_Allocation::countdown = allocations;
+  try {
+    row.resize(new_size, new_capacity);
+  }
+  catch (...) {
+    Test_Allocation::countdown = -1;
+    throw;
+  }
+  const long remaining = Test_Allocation::countdown;
+  Test_Allocation::countdown = -1;
+  if (remaining != 0 || !has_values(row, expected)
+      || !has_capacity(row, new_capacity)
+      || (old_capacity == new_capacity && old_size != 0 && new_size != 0
+          && old_first != &row[0]))
+    return false;
+#if PPL_COEFFICIENT_BITS == 0
+  // A capacity change transfers retained coefficients without copying limbs.
+  for (dimension_type i = 0; i != std::min(old_size, new_size); ++i) {
+    if (mpz_limbs_read(row[i].get_mpz_t()) != limbs[i])
+      return false;
+  }
+#endif
+  // Erased values must not reappear when the row grows within its capacity.
+  const dimension_type kept = new_size / 2;
+  row.resize(kept, new_capacity);
+  row.resize(new_size, new_capacity);
+  for (dimension_type i = kept; i != new_size; ++i)
+    expected[i] = 0;
+  return has_values(row, expected) && has_capacity(row, new_capacity);
+}
+
+bool
+test_resizes(bool same_capacity) {
+  const std::array<dimension_type, 5> old_capacities = {{0, 1, 2, 4, 8}};
+  const std::array<dimension_type, 6> new_capacities = {{0, 1, 2, 4, 6, 8}};
+  for (dimension_type old_capacity : old_capacities) {
+    for (dimension_type old_size = 0; old_size <= old_capacity; ++old_size) {
+      for (dimension_type new_capacity : new_capacities) {
+        if ((old_capacity == new_capacity) != same_capacity)
+          continue;
+        for (dimension_type new_size = 0; new_size <= new_capacity; ++new_size) {
+          if (!check_resize(old_size, old_capacity, new_size, new_capacity))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test03() {
+  return test_resizes(true);
+}
+
+bool
+test04() {
+  return test_resizes(false);
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
+  DO_TEST(test03);
+  DO_TEST(test04);
 END_MAIN

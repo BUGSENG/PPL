@@ -95,9 +95,9 @@ PPL::Dense_Row::resize(const dimension_type new_size,
 
   if (new_capacity < capacity()) {
 
-    shrink(new_size);
-
-    PPL_ASSERT(impl.size == new_size);
+    if (new_size < size()) {
+      shrink(new_size);
+    }
 
     Coefficient* const new_vec = impl.coeff_allocator.allocate(new_capacity);
 
@@ -124,10 +124,11 @@ PPL::Dense_Row::resize(const dimension_type new_size,
 
       impl.vec = new_vec;
       impl.capacity = new_capacity;
-
-      resize(new_size);
     }
   }
+
+  // Size and capacity may change independently, or capacity may stay fixed.
+  resize(new_size);
 
   PPL_ASSERT(size() == new_size);
   PPL_ASSERT(capacity() == new_capacity);
