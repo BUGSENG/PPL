@@ -32,6 +32,23 @@ typedef Domain_Product<Poly, Grid>::Congruences_Product CGProduct;
 #endif
 namespace {
 
+// Check the documented reduction result against independent domain
+// elements, without reducing another product to obtain the oracle.
+bool
+check_components(const CGProduct& cgp,
+                 const Poly& known_poly, const Grid& known_grid) {
+#ifdef REVERSED_TESTS
+  const Poly& poly = cgp.domain2();
+  const Grid& grid = cgp.domain1();
+#else
+  const Poly& poly = cgp.domain1();
+  const Grid& grid = cgp.domain2();
+#endif
+  print_constraints(poly, "*** reduced polyhedron ***");
+  print_congruences(grid, "*** reduced grid ***");
+  return cgp.OK() && poly == known_poly && grid == known_grid;
+}
+
 // Congruences_Reduction with non-strict constraints and
 // equality found. Positive coefficients.
 bool
@@ -269,6 +286,76 @@ test07() {
   return ok;
 }
 
+// A congruence denotes the hyperplanes A = 1 + 3*k for integral k
+// (BagnaraDHMZ05TR, Section 2.3).  Neither adjacent hyperplane meets
+// this open interval, so both product components must become empty.
+bool
+test08() {
+  Variable A(0);
+  CGProduct cgp(1);
+  cgp.refine_with_constraint(A > -2);
+  cgp.refine_with_constraint(A < 1);
+  cgp.refine_with_congruence((A %= 1) / 3);
+
+  const Poly known_poly(1, EMPTY);
+  const Grid known_grid(1, EMPTY);
+  return check_components(cgp, known_poly, known_grid);
+}
+
+// Of the three hyperplanes at -2, 1 and 4, the strict bounds exclude
+// exactly the two endpoints.  The reduction must share A = 1 with
+// both components, including when their order is reversed.
+bool
+test09() {
+  Variable A(0);
+  CGProduct cgp(1);
+  cgp.refine_with_constraint(A > -2);
+  cgp.refine_with_constraint(A < 4);
+  cgp.refine_with_congruence((A %= 1) / 3);
+
+  Poly known_poly(1);
+  known_poly.add_constraint(A == 1);
+  Grid known_grid(1);
+  known_grid.add_congruence((A == 1) / 0);
+  return check_components(cgp, known_poly, known_grid);
+}
+
+// Closing the same endpoints admits three hyperplanes.  Congruences
+// reduction must then retain the interval and the original grid;
+// it must not select a single plane or replace the grid by an equality.
+bool
+test10() {
+  Variable A(0);
+  CGProduct cgp(1);
+  cgp.refine_with_constraint(A >= -2);
+  cgp.refine_with_constraint(A <= 4);
+  cgp.refine_with_congruence((A %= 1) / 3);
+
+  Poly known_poly(1);
+  known_poly.add_constraint(A >= -2);
+  known_poly.add_constraint(A <= 4);
+  Grid known_grid(1);
+  known_grid.add_congruence((A %= 1) / 3);
+  return check_components(cgp, known_poly, known_grid);
+}
+
+// Rational grid points must not be rounded to integers: the solutions
+// are A = (1 + 3*k)/2, and only 1/2 lies strictly between -1 and 2.
+bool
+test11() {
+  Variable A(0);
+  CGProduct cgp(1);
+  cgp.refine_with_constraint(A > -1);
+  cgp.refine_with_constraint(A < 2);
+  cgp.refine_with_congruence((2*A %= 1) / 3);
+
+  Poly known_poly(1);
+  known_poly.add_constraint(2*A == 1);
+  Grid known_grid(1);
+  known_grid.add_congruence((2*A == 1) / 0);
+  return check_components(cgp, known_poly, known_grid);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -279,4 +366,8 @@ BEGIN_MAIN
   DO_TEST(test05);
   DO_TEST(test06);
   DO_TEST(test07);
+  DO_TEST(test08);
+  DO_TEST(test09);
+  DO_TEST(test10);
+  DO_TEST(test11);
 END_MAIN

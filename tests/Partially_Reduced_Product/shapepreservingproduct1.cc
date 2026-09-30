@@ -144,6 +144,38 @@ test04() {
   return ok;
 }
 
+// The rational congruence 2*A = 1 (mod 3) gives the points
+// ..., -5/2, -1, 1/2, 2, 7/2, ... (BagnaraDHMZ05TR, Section 2.3).
+// Inside (-2, 3) the extreme points are -1 and 2.  Shape-preserving
+// reduction tightens the interval to those bounds and retains the grid.
+bool
+test05() {
+  Variable A(0);
+  SHPProduct shpp(1);
+  shpp.refine_with_constraint(A > -2);
+  shpp.refine_with_constraint(A < 3);
+  shpp.refine_with_congruence((2*A %= 1) / 3);
+
+  Poly known_poly(1);
+  known_poly.add_constraint(A >= -1);
+  known_poly.add_constraint(A <= 2);
+  Grid known_grid(1);
+  known_grid.add_congruence((2*A %= 1) / 3);
+
+  // Compare the individual components with independent oracles, not
+  // another product that would invoke the same reduction procedure.
+#ifdef REVERSED_TESTS
+  const Poly& poly = shpp.domain2();
+  const Grid& grid = shpp.domain1();
+#else
+  const Poly& poly = shpp.domain1();
+  const Grid& grid = shpp.domain2();
+#endif
+  print_constraints(poly, "*** reduced polyhedron ***");
+  print_congruences(grid, "*** reduced grid ***");
+  return shpp.OK() && poly == known_poly && grid == known_grid;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -151,4 +183,5 @@ BEGIN_MAIN
   DO_TEST(test02);
   DO_TEST(test03);
   DO_TEST(test04);
+  DO_TEST(test05);
 END_MAIN
