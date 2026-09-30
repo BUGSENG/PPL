@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <type_traits>
 
 namespace {
 
@@ -807,6 +808,144 @@ test23() {
   return ok;
 }
 
+// Common boundary points can disappear under H79 widening.  Definition 13
+// of BagnaraHRZ05SCP combines the two tilted facets meeting at the origin,
+// retaining the strip's lower boundary.  The corresponding NNC examples
+// require a strict lower bound (possibly obtained by another heuristic).
+// The extra coordinates test an affine hull
+// equality and an unconstrained line without changing the planar geometry.
+template <typename PH>
+bool
+check_combined_facets(const bool strict, const bool embedded,
+                      const bool from_generators) {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  const dimension_type dim = embedded ? 4 : 2;
+  PH previous(dim);
+  previous.add_constraint(strict ? B - A > 0 : B - A >= 0);
+  previous.add_constraint(B + A >= 0);
+  previous.add_constraint(B <= 1);
+  PH current(dim);
+  current.add_constraint(strict ? 2*B - A > 0 : 2*B - A >= 0);
+  current.add_constraint(2*B + A >= 0);
+  current.add_constraint(B <= 1);
+  PH expected(dim);
+  expected.add_constraint(strict ? B > 0 : B >= 0);
+  expected.add_constraint(B <= 1);
+  PH h79_expected(dim);
+  h79_expected.add_constraint(B <= 1);
+  if (embedded) {
+    previous.add_constraint(C == 0);
+    current.add_constraint(C == 0);
+    expected.add_constraint(C == 0);
+    h79_expected.add_constraint(C == 0);
+  }
+  if (from_generators) {
+    previous = PH(previous.minimized_generators());
+    current = PH(current.minimized_generators());
+  }
+  const PH previous_copy(previous);
+  const PH current_copy(current);
+  PH standard(current);
+  standard.H79_widening_assign(previous);
+  current.BHRZ03_widening_assign(previous);
+  const bool ok = current_copy.contains(previous_copy)
+    && previous == previous_copy && current.contains(current_copy)
+    && standard == h79_expected && current == expected
+    && current != standard;
+  print_constraints(current, "*** widening by combining tilted facets ***");
+  return ok;
+}
+
+bool
+test24() {
+  bool ok = true;
+  for (unsigned embedded = 0; embedded != 2; ++embedded) {
+    for (unsigned generators = 0; generators != 2; ++generators) {
+      ok &= check_combined_facets<C_Polyhedron>(false, embedded, generators);
+      ok &= check_combined_facets<NNC_Polyhedron>(true, embedded, generators);
+    }
+  }
+  return ok;
+}
+
+// Each old axis vertex saturates only one discarded facet of the larger
+// pentagon.  Keeping those singleton facets recovers the triangle bounded
+// by the axes and A+B<=3; H79 retains only the diagonal upper bound.
+template <typename PH>
+bool
+check_singleton_facets(const bool strict) {
+  Variable A(0);
+  Variable B(1);
+  PH previous(2);
+  previous.add_constraint(strict ? A < 2 : A <= 2);
+  previous.add_constraint(strict ? B < 2 : B <= 2);
+  previous.add_constraint(strict ? A + B > 2 : A + B >= 2);
+  previous.add_constraint(A + B <= 3);
+  PH current(2);
+  current.add_constraint(strict ? A > 0 : A >= 0);
+  current.add_constraint(strict ? B > 0 : B >= 0);
+  current.add_constraint(2*A <= 5);
+  current.add_constraint(2*B <= 5);
+  current.add_constraint(A + B <= 3);
+  PH expected(2);
+  expected.add_constraint(strict ? A > 0 : A >= 0);
+  expected.add_constraint(strict ? B > 0 : B >= 0);
+  expected.add_constraint(A + B <= 3);
+  PH h79_expected(2);
+  h79_expected.add_constraint(A + B <= 3);
+  const PH previous_copy(previous);
+  const PH current_copy(current);
+  PH standard(current);
+  standard.H79_widening_assign(previous);
+  current.BHRZ03_widening_assign(previous);
+  const bool ok = current_copy.contains(previous_copy)
+    && previous == previous_copy && current.contains(current_copy)
+    && standard == h79_expected && standard.contains(current)
+    && (std::is_same<PH, NNC_Polyhedron>::value || current == expected);
+  // For NNC shapes, internal epsilon constraints can prevent this
+  // heuristic from retaining the axis bounds.  Check soundness and the
+  // common diagonal bound without requiring today's precision loss.
+  print_constraints(current, "*** widening with singleton boundary facets ***");
+  return ok;
+}
+
+bool
+test25() {
+  bool ok = check_singleton_facets<C_Polyhedron>(false);
+  ok &= check_singleton_facets<NNC_Polyhedron>(true);
+  return ok;
+}
+
+// The three old vertices remain vertices of a surrounding hexagon.
+// Combining the incident facets gives another bounded triangle: its
+// certificate has the same dimensions and three facets/vertices as the
+// previous triangle, so it cannot certify convergence.  The new outward
+// points then give evolution rays spanning the plane.  Widening must not
+// return the bounded intermediate triangle merely because it improves H79.
+bool
+test26() {
+  Variable A(0);
+  Variable B(1);
+  Generator_System old_gs;
+  old_gs.insert(point(0*B));
+  old_gs.insert(point(4*A));
+  old_gs.insert(point(4*B));
+  C_Polyhedron previous(old_gs);
+  Generator_System new_gs(old_gs);
+  new_gs.insert(point(2*A - B));
+  new_gs.insert(point(3*A + 3*B));
+  new_gs.insert(point(-A + 2*B));
+  C_Polyhedron current(new_gs);
+  const C_Polyhedron previous_copy(previous);
+  const C_Polyhedron current_copy(current);
+  current.BHRZ03_widening_assign(previous);
+  print_constraints(current, "*** widening after non-stabilizing combination ***");
+  return current_copy.contains(previous_copy)
+    && previous == previous_copy && current.is_universe();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -833,4 +972,7 @@ BEGIN_MAIN
   DO_TEST(test21);
   DO_TEST(test22);
   DO_TEST(test23);
+  DO_TEST(test24);
+  DO_TEST(test25);
+  DO_TEST(test26);
 END_MAIN
