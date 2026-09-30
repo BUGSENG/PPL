@@ -156,6 +156,62 @@ public class Linear_Expression_test1 {
         return true;
     }
 
+    public static boolean test06() {
+        final Constraint constraint = lower_bound(
+            new Linear_Expression_Variable(new Variable(0)));
+        // Fail in the initial hasNext(), next(), or the later hasNext(),
+        // after one constraint has already been converted successfully.
+        for (int stage = 0; stage != 3; ++stage) {
+            final int failure_stage = stage;
+            final int[] callbacks = { 0 };
+            final RuntimeException failure
+                = new RuntimeException("Iterator callback " + stage);
+            Constraint_System constraints = new Constraint_System() {
+                public java.util.Iterator<Constraint> iterator() {
+                    return new java.util.Iterator<Constraint>() {
+                        private boolean delivered = false;
+
+                        public boolean hasNext() {
+                            ++callbacks[0];
+                            if (failure_stage == 0
+                                || (failure_stage == 2 && delivered))
+                                throw failure;
+                            return !delivered;
+                        }
+
+                        public Constraint next() {
+                            ++callbacks[0];
+                            if (failure_stage == 1)
+                                throw failure;
+                            delivered = true;
+                            return constraint;
+                        }
+
+                        public void remove() {
+                            throw new UnsupportedOperationException();
+                        }
+                    };
+                }
+            };
+            MIP_Problem mip = new MIP_Problem(1);
+            try {
+                try {
+                    mip.add_constraints(constraints);
+                    return false;
+                }
+                catch (RuntimeException e) {
+                    if (e != failure || callbacks[0] != stage + 1
+                        || !mip.constraints().isEmpty())
+                        return false;
+                }
+            }
+            finally {
+                mip.free();
+            }
+        }
+        return true;
+    }
+
     public static void main(String[] args) {
         Parma_Polyhedra_Library.initialize_library();
         boolean ok = Test_Executor.executeTests(Linear_Expression_test1.class);

@@ -245,13 +245,13 @@ build_cxx_system(JNIEnv* env, jobject j_iterable, Elem_Builder build_cxx_elem) {
   System cxx_sys;
   jobject j_element;
   jboolean has_next_value = env->CallBooleanMethod(j_iter, has_next_mID);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   while (has_next_value) {
     j_element = env->CallObjectMethod(j_iter, next_mID);
-    CHECK_EXCEPTION_ASSERT(env);
+    CHECK_EXCEPTION_THROW(env);
     cxx_sys.insert(build_cxx_elem(env, j_element));
     has_next_value = env->CallBooleanMethod(j_iter, has_next_mID);
-    CHECK_EXCEPTION_ASSERT(env);
+    CHECK_EXCEPTION_THROW(env);
   }
   return cxx_sys;
 }

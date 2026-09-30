@@ -221,7 +221,7 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_build_1cpp_1object__JLparma_1
   jint j_degenerate_element_int
     = env->CallIntMethod(j_degenerate_element,
                          cached_FMIDs.Degenerate_Element_ordinal_ID);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   @TOPOLOGY@@CPP_CLASS@* this_ptr;
   switch (j_degenerate_element_int) {
   case 0:
@@ -264,7 +264,7 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_build_1cpp_1object__Lparma_1p
   jint j_complexity_int
     = env->CallIntMethod(j_complexity,
                          cached_FMIDs.Complexity_Class_ordinal_ID);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   @TOPOLOGY@@CPP_CLASS@* this_ptr;
   switch (j_complexity_int) {
   case 0:
@@ -1192,7 +1192,7 @@ JNIEXPORT void JNICALL Java_parma_1polyhedra_1library_@1CLASS@_drop_1some_1non_1
   jint j_complexity_int
     = env->CallIntMethod(j_complexity,
                          cached_FMIDs.Complexity_Class_ordinal_ID);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   switch (j_complexity_int) {
   case 0:
     this_ptr->drop_some_non_integer_points(POLYNOMIAL_COMPLEXITY);
@@ -1222,7 +1222,7 @@ JNIEXPORT void JNICALL Java_parma_1polyhedra_1library_@1CLASS@_drop_1some_1non_1
   jint j_complexity_int
     = env->CallIntMethod(j_complexity,
                          cached_FMIDs.Complexity_Class_ordinal_ID);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   switch (j_complexity_int) {
   case 0:
     this_ptr->drop_some_non_integer_points(v_set, POLYNOMIAL_COMPLEXITY);

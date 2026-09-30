@@ -454,7 +454,7 @@ bool_to_j_boolean_class(JNIEnv* env, const bool value) {
   jobject ret = env->CallStaticObjectMethod(cached_classes.Boolean,
                                             cached_FMIDs.Boolean_valueOf_ID,
                                             static_cast<jboolean>(value));
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   return ret;
 }
 
@@ -486,7 +486,7 @@ j_int_to_j_integer(JNIEnv* env, jint jint_value) {
 jint
 j_integer_to_j_int(JNIEnv* env, jobject j_integer) {
   jint ret = env->CallIntMethod(j_integer, cached_FMIDs.Integer_intValue_ID);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   return ret;
 }
 
@@ -503,12 +503,13 @@ build_cxx_variables_set(JNIEnv* env, jobject j_v_set) {
   Variables_Set v_set;
   jobject j_variable;
   jboolean has_next_value = env->CallBooleanMethod(j_iter, has_next_ID);
+  CHECK_EXCEPTION_THROW(env);
   while (has_next_value) {
     j_variable = env->CallObjectMethod(j_iter, next_ID);
-    CHECK_EXCEPTION_ASSERT(env);
+    CHECK_EXCEPTION_THROW(env);
     v_set.insert(build_cxx_variable(env, j_variable));
     has_next_value = env->CallBooleanMethod(j_iter, has_next_ID);
-    CHECK_EXCEPTION_ASSERT(env);
+    CHECK_EXCEPTION_THROW(env);
   }
   return v_set;
 }
@@ -534,7 +535,7 @@ Bounded_Integer_Type_Overflow
 build_cxx_bounded_overflow(JNIEnv* env, jobject j_bounded_overflow) {
   jint bounded_overflow
     = env->CallIntMethod(j_bounded_overflow, cached_FMIDs.Bounded_Integer_Type_Overflow_ordinal_ID);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   switch (bounded_overflow) {
   case 0:
     return OVERFLOW_WRAPS;
@@ -551,7 +552,7 @@ Bounded_Integer_Type_Representation
 build_cxx_bounded_rep(JNIEnv* env, jobject j_bounded_rep) {
   jint bounded_rep
     = env->CallIntMethod(j_bounded_rep, cached_FMIDs.Bounded_Integer_Type_Representation_ordinal_ID);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   switch (bounded_rep) {
   case 0:
     return UNSIGNED;
@@ -566,7 +567,7 @@ Bounded_Integer_Type_Width
 build_cxx_bounded_width(JNIEnv* env, jobject j_bounded_width) {
   jint bounded_width
     = env->CallIntMethod(j_bounded_width, cached_FMIDs.Bounded_Integer_Type_Width_ordinal_ID);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   switch (bounded_width) {
   case 0:
     return BITS_8;
@@ -587,7 +588,7 @@ Relation_Symbol
 build_cxx_relsym(JNIEnv* env, jobject j_relsym) {
   jint rel_sym
     = env->CallIntMethod(j_relsym, cached_FMIDs.Relation_Symbol_ordinal_ID);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   switch (rel_sym) {
   case 0:
     return LESS_THAN;
@@ -610,7 +611,7 @@ Optimization_Mode
 build_cxx_optimization_mode(JNIEnv* env, jobject j_opt_mode) {
   jint opt_mode
     = env->CallIntMethod(j_opt_mode, cached_FMIDs.Optimization_Mode_ordinal_ID);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   switch (opt_mode) {
   case 0:
     return MINIMIZATION;
@@ -680,7 +681,7 @@ build_cxx_control_parameter_name(JNIEnv* env, jobject j_cp_name) {
     = env->GetMethodID(cp_name_class, "ordinal", "()I");
   CHECK_RESULT_ASSERT(env, cp_name_ordinal_id);
   jint cp_name = env->CallIntMethod(j_cp_name, cp_name_ordinal_id);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   if (cp_name == 0)
     return MIP_Problem::PRICING;
   else
@@ -712,7 +713,7 @@ build_cxx_control_parameter_value(JNIEnv* env, jobject j_cp_value) {
     = env->GetMethodID(cp_value_class, "ordinal", "()I");
   CHECK_RESULT_ASSERT(env, cp_value_ordinal_id);
   jint cp_value = env->CallIntMethod(j_cp_value, cp_value_ordinal_id);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   switch (cp_value) {
   case 0:
     return MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT;
@@ -759,7 +760,7 @@ build_cxx_pip_problem_control_parameter_name(JNIEnv* env, jobject j_cp_name) {
     = env->GetMethodID(cp_name_class, "ordinal", "()I");
   CHECK_RESULT_ASSERT(env, cp_name_ordinal_id);
   jint cp_name = env->CallIntMethod(j_cp_name, cp_name_ordinal_id);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   switch (cp_name) {
   case 0:
     return PIP_Problem::CUTTING_STRATEGY;
@@ -804,7 +805,7 @@ build_cxx_pip_problem_control_parameter_value(JNIEnv* env, jobject j_cp_value) {
     = env->GetMethodID(cp_value_class, "ordinal", "()I");
   CHECK_RESULT_ASSERT(env, cp_value_ordinal_id);
   jint cp_value = env->CallIntMethod(j_cp_value, cp_value_ordinal_id);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   switch (cp_value) {
   case 0:
     return PIP_Problem::CUTTING_STRATEGY_FIRST;
@@ -865,7 +866,7 @@ build_cxx_constraint(JNIEnv* env, jobject j_constraint) {
   Linear_Expression second_le = build_cxx_linear_expression(env, rhs_value);
   jint rel_sym
     = env->CallIntMethod(kind, cached_FMIDs.Relation_Symbol_ordinal_ID);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   switch (rel_sym) {
   case 0:
     return Constraint(first_le < second_le);
@@ -951,7 +952,7 @@ build_cxx_generator(JNIEnv* env, jobject j_generator) {
   jint generator_type_ordinal
     = env->CallIntMethod(generator_type,
                          cached_FMIDs.Generator_Type_ordinal_ID);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   switch (generator_type_ordinal) {
   case 0:
     return line(build_cxx_linear_expression(env, j_le));
@@ -985,7 +986,7 @@ build_cxx_grid_generator(JNIEnv* env, jobject j_grid_generator) {
   jint grid_generator_type_ordinal
     = env->CallIntMethod(grid_generator_type,
                          cached_FMIDs.Grid_Generator_Type_ordinal_ID);
-  CHECK_EXCEPTION_ASSERT(env);
+  CHECK_EXCEPTION_THROW(env);
   switch (grid_generator_type_ordinal) {
   case 0:
     return grid_line(build_cxx_linear_expression(env, j_le));
