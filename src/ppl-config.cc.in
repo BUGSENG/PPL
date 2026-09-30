@@ -700,7 +700,8 @@ main(int argc, char* argv[]) try {
       s += "-lppl";
       if (required_interface == C)
         s += " -lppl_c";
-      s += " -lgmpxx -lgmp";
+      // Use the GMP installation selected when PPL was configured.
+      s += " @extra_libraries@";
     }
     portray("LDFLAGS", s);
   }

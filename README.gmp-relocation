@@ -89,6 +89,12 @@ Do not ignore rejected patch hunks or silently overwrite system headers.
 Configure PPL with its existing --with-gmp=/absolute/path/to/gmp-relocation
 option.  Ensure the runtime loader also selects that installation.
 
+The alternative --with-gmp-build option selects an uninstalled GMP build.
+In that case, ppl-config preserves the selected Libtool .la library paths;
+link clients through Libtool while using that uninstalled dependency.
+Use an installed private prefix with --with-gmp for ordinary compiler
+link flags.
+
 Consistency checks and their limits
 ----------------------------------
 
