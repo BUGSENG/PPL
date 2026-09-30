@@ -727,6 +727,86 @@ test20() {
   return ok;
 }
 
+// The stable case of widening with tokens in Section 7 of
+// BagnaraHRZ05SCP must preserve the token budget, including when the
+// inputs have different constraint representations.
+bool
+test21() {
+  Variable A(0);
+
+  C_Polyhedron previous(1);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 1);
+  C_Polyhedron current(previous);
+  current.add_constraint(2*A >= 0);
+  current.add_constraint(A <= 2);
+
+  unsigned tokens = 2;
+  current.BHRZ03_widening_assign(previous, &tokens);
+
+  bool ok = current == previous && tokens == 2;
+  print_constraints(current, "*** stable widening with tokens ***");
+  nout << "*** remaining tokens: " << tokens << " ***" << endl;
+  return ok;
+}
+
+// Increasing the affine dimension is stabilizing for the BHRZ03
+// certificate (Definition 11 of BagnaraHRZ05SCP).  The exact interval
+// can therefore be retained without spending a token, even though the
+// arguments differ.
+bool
+test22() {
+  Variable A(0);
+
+  C_Polyhedron previous(1);
+  previous.add_constraint(A == 0);
+  C_Polyhedron current(1);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 1);
+  const C_Polyhedron known_result(current);
+
+  unsigned tokens = 2;
+  current.BHRZ03_widening_assign(previous, &tokens);
+
+  bool ok = current == known_result && tokens == 2;
+  print_constraints(current, "*** precise dimension-increasing widening ***");
+  nout << "*** remaining tokens: " << tokens << " ***" << endl;
+  return ok;
+}
+
+// Expanding intervals have the same certificate.  The last token keeps
+// the first upper bound; the next widening must produce the half-line
+// with the unchanged lower bound.  See BagnaraHRZ05SCP, Section 7.
+bool
+test23() {
+  Variable A(0);
+
+  C_Polyhedron previous(1);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 1);
+  C_Polyhedron current(1);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 2);
+  const C_Polyhedron first_expected(current);
+
+  unsigned tokens = 1;
+  current.BHRZ03_widening_assign(previous, &tokens);
+  bool ok = current == first_expected && tokens == 0;
+
+  previous = current;
+  current = C_Polyhedron(1);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 3);
+  current.BHRZ03_widening_assign(previous, &tokens);
+
+  C_Polyhedron known_result(1);
+  known_result.add_constraint(A >= 0);
+  ok = ok && current == known_result && tokens == 0;
+  print_constraints(current, "*** widening after the last token ***");
+  nout << "*** remaining tokens: " << tokens << " ***" << endl;
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -750,4 +830,7 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(test21);
+  DO_TEST(test22);
+  DO_TEST(test23);
 END_MAIN

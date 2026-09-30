@@ -55,8 +55,43 @@ test01() {
   return ok;
 }
 
+// Section 7 of BagnaraHRZ05SCP: delaying a widening consumes a token
+// only when it avoids precision loss.  When the last token has been
+// spent, widening the upper endpoint must preserve the strict lower
+// boundary, rather than introducing zero into the result.
+bool
+test02() {
+  Variable A(0);
+
+  NNC_Polyhedron previous(1);
+  previous.add_constraint(A > 0);
+  previous.add_constraint(A <= 1);
+  NNC_Polyhedron current(1);
+  current.add_constraint(A > 0);
+  current.add_constraint(A <= 2);
+  const NNC_Polyhedron first_expected(current);
+
+  unsigned tokens = 1;
+  current.H79_widening_assign(previous, &tokens);
+  bool ok = current == first_expected && tokens == 0;
+
+  previous = current;
+  current = NNC_Polyhedron(1);
+  current.add_constraint(A > 0);
+  current.add_constraint(A <= 3);
+  current.H79_widening_assign(previous, &tokens);
+
+  NNC_Polyhedron known_result(1);
+  known_result.add_constraint(A > 0);
+  ok = ok && current == known_result && tokens == 0;
+  print_constraints(current, "*** NNC widening after the last token ***");
+  nout << "*** remaining tokens: " << tokens << " ***" << endl;
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
+  DO_TEST(test02);
 END_MAIN

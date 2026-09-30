@@ -231,6 +231,129 @@ test07() {
   return ok;
 }
 
+// Widening with tokens preserves the budget when no precision is lost;
+// see Section 7 of BagnaraHRZ05SCP.  Redundant constraints must not turn
+// this stable step into a token-consuming step.
+bool
+test08() {
+  Variable A(0);
+
+  C_Polyhedron previous(1);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 1);
+
+  C_Polyhedron current(previous);
+  current.add_constraint(2*A >= 0);
+  current.add_constraint(A <= 2);
+
+  unsigned tokens = 2;
+  current.H79_widening_assign(previous, &tokens);
+
+  bool ok = current == previous && tokens == 2;
+  print_constraints(current, "*** stable widening with tokens ***");
+  nout << "*** remaining tokens: " << tokens << " ***" << endl;
+  return ok;
+}
+
+// The first expanding interval spends the last token to retain its upper
+// bound.  The next step must discard that bound, without underflowing the
+// counter.  The lower bound zero is stable throughout.
+bool
+test09() {
+  Variable A(0);
+
+  C_Polyhedron previous(1);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 1);
+  C_Polyhedron current(1);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 2);
+  const C_Polyhedron first_expected(current);
+
+  unsigned tokens = 1;
+  current.H79_widening_assign(previous, &tokens);
+  bool ok = current == first_expected && tokens == 0;
+
+  previous = current;
+  current = C_Polyhedron(1);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 3);
+  current.H79_widening_assign(previous, &tokens);
+
+  C_Polyhedron known_result(1);
+  known_result.add_constraint(A >= 0);
+  ok = ok && current == known_result && tokens == 0;
+  print_constraints(current, "*** widening after the last token ***");
+  nout << "*** remaining tokens: " << tokens << " ***" << endl;
+  return ok;
+}
+
+// A generator-defined half-line is already the exact widening of the
+// previous interval.  This exercises the generator-based computation
+// without spending a token merely because the arguments differ.
+bool
+test10() {
+  Variable A(0);
+
+  C_Polyhedron previous(1);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 1);
+
+  Generator_System gs;
+  gs.insert(point());
+  gs.insert(ray(A));
+  C_Polyhedron current(gs);
+
+  unsigned tokens = 2;
+  current.H79_widening_assign(previous, &tokens);
+
+  C_Polyhedron known_result(1);
+  known_result.add_constraint(A >= 0);
+  bool ok = current == known_result && tokens == 2;
+  print_constraints(current, "*** precise generator-based widening ***");
+  nout << "*** remaining tokens: " << tokens << " ***" << endl;
+  return ok;
+}
+
+// Repeat the loss-of-precision decision with a generator-defined input:
+// no constraint query may precede the widening, since that would bypass
+// the generator-based computation.
+bool
+test11() {
+  Variable A(0);
+
+  C_Polyhedron previous(1);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 1);
+
+  Generator_System gs;
+  gs.insert(point());
+  gs.insert(point(2*A));
+  C_Polyhedron current(gs);
+
+  unsigned tokens = 1;
+  current.H79_widening_assign(previous, &tokens);
+
+  C_Polyhedron first_expected(1);
+  first_expected.add_constraint(A >= 0);
+  first_expected.add_constraint(A <= 2);
+  bool ok = current == first_expected && tokens == 0;
+
+  previous = current;
+  gs.clear();
+  gs.insert(point());
+  gs.insert(point(3*A));
+  current = C_Polyhedron(gs);
+  current.H79_widening_assign(previous, &tokens);
+
+  C_Polyhedron known_result(1);
+  known_result.add_constraint(A >= 0);
+  ok = ok && current == known_result && tokens == 0;
+  print_constraints(current, "*** generator-based widening after last token ***");
+  nout << "*** remaining tokens: " << tokens << " ***" << endl;
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -241,4 +364,8 @@ BEGIN_MAIN
   DO_TEST(test05);
   DO_TEST(test06);
   DO_TEST(test07);
+  DO_TEST(test08);
+  DO_TEST(test09);
+  DO_TEST(test10);
+  DO_TEST(test11);
 END_MAIN
