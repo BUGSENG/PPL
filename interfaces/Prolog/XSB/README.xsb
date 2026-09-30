@@ -45,32 +45,3 @@ On macOS, configure selects the native XSB executable from its
 configuration directory when available.  This preserves the dynamic
 library search path set by Libtool for loading the uninstalled PPL;
 XSB's shell launcher can lose this environment setting.
-
-
-Validated Configurations
-------------------------
-
-The build and checks above passed on macOS ARM64 with single-threaded
-XSB 5.0.0, built from the `git-origin' branch of
-
-  https://git.code.sf.net/p/xsb/code
-
-at commit 254fe29bd56e7891e584c53688f5836bfed45dde.  The validation used
-GMP 6.3.0 and retained all 13 default interface instantiations.  The
-hand-written checker, complete generated suite and both CLP(Q) suites
-matched their expected output.
-
-On macOS, the upstream XSB build failed to produce its optional shared
-library for embedding XSB in another program.  The XSB runtime and ordinary
-foreign modules built successfully, and that embedding library was
-not needed to build and load the PPL module.
-
-The same XSB revision and all four PPL/XSB suites also passed on
-Ubuntu 24.04.5 LTS x86_64 with GCC 13.3.0 and system GMP 6.3.0.
-All 13 default interface instantiations were retained.  The committed
-PPL implementation required no further changes for Linux.  XSB's
-runtime and optional embedding shared library both built successfully.
-
-These validations cover the PPL build directory.  The installed PPL
-layout, older or multithreaded XSB versions, and Windows were not
-validated.

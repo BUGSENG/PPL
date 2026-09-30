@@ -31,7 +31,7 @@ m4_define(`m4_expanded_procedure_schema', `m4_ifelse($4, 0, , `COMMA
 
 m4_divert`'dnl
 /* Ciao Prolog interface: Ciao Prolog part for checking all predicates.
-m4_include(`../../../../ppl/interfaces/ppl_interface_generator_copyright')
+m4_include(`ppl_interface_generator_copyright')
 */
 
 :- module(_, [main/0], []).

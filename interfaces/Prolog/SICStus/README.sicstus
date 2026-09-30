@@ -52,7 +52,7 @@ own compiler configuration.
 On macOS, use compilers and an SDK from the same Xcode or Command Line
 Tools installation.  Set DEVELOPER_DIR and SDKROOT consistently when
 necessary.  Configure queries SICStus for its native foreign-resource
-suffix; for SICStus 4.10.1 on macOS this is `.bundle'.
+suffix.
 
 The prelinked interpreter uses the static SICStus runtime on macOS, so
 the SICStus installation must include its `libsprt*.a' archive.  This
@@ -91,24 +91,3 @@ Use the corresponding directory if configure was given a custom
 Static and dynamic foreign resources use separate interface objects.
 SICStus requires different API dispatch settings for a resource
 prelinked into an interpreter and a resource loaded dynamically.
-
-
-Validated Configuration
------------------------
-
-SICStus Prolog 4.10.1 passed validation on macOS 27.0 ARM64 with
-Apple Clang 21, the matching Command Line Tools SDK, and GMP 6.3.0.
-All 13 default PPL domain instantiations were retained.
-
-Both the default shared/static PPL configuration and a fresh
-`--disable-static' build passed all four suites through the prelinked
-interpreter.  The same four suites also passed through the ordinary
-SICStus interpreter loading the native module in each build.
-
-Installation into a temporary prefix was checked with the shared-only
-build.  Both the installed prelinked interpreter and the installed
-native module passed the hand-written predicate checker without
-additional dynamic-library search-path settings.
-
-Older SICStus versions, Linux and Windows were not validated in this
-check.

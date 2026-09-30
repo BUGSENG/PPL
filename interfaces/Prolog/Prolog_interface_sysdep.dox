@@ -22,46 +22,24 @@ site: http://bugseng.com/products/ppl/ . */
 /*! \page PI_SD_Features Prolog Interface System-Dependent Features
 
 \anchor CIAO_Prolog
-<H2>CIAO Prolog</H2>
+<H2>Ciao Prolog</H2>
 
-The Ciao Prolog interface to the PPL is available
-both as ``PPL enhanced'' Ciao Prolog interpreter
-and as a library that can be linked to Ciao Prolog programs.
-Only Ciao Prolog versions 1.10 `#5 and later are supported.'
+The Ciao Prolog interface to the PPL is an importable Prolog module
+backed by shared libraries.  Configure with
+<CODE>--enable-interfaces=ciao_prolog</CODE> and leave shared libraries
+enabled.  See <CODE>interfaces/Prolog/Ciao/README.ciao</CODE> for build
+and usage instructions.
 
-So that it can be used with the Ciao Prolog PPL interface, the
-Ciao Prolog installation must be configured with the
-<CODE>--disable-regs</CODE> option.
-
-<H3>The <CODE>ppl_ciao</CODE> Executable</H3>
-
-If an appropriate version of Ciao Prolog is installed on the machine
-on which you compiled the library, the command <CODE>make install</CODE>
-will install the executable <CODE>ppl_ciao</CODE> in the directory
-<CODE>prefix/bin</CODE>.
-The <CODE>ppl_ciao</CODE> executable is simply the Ciao Prolog
-interpreter with the Parma Polyhedra Library linked in.
-The only thing you should do to use the library is to
-call <CODE>ppl_initialize/0</CODE> before any other PPL predicate
-and to call <CODE>ppl_finalize/0</CODE> when you are done with the
-library.
-
-<H3>Linking the Library To Ciao Prolog Programs</H3>
-
-In order to allow linking Ciao Prolog programs to the PPL,
-the following files are installed in the directory
-<CODE>prefix/lib/ppl</CODE>:
-<CODE>ppl_ciao.pl</CODE> contains the required foreign declarations;
-<CODE>libppl_ciao.*</CODE> contain the executable code for the
-Ciao Prolog interface in various formats (static library, shared library,
-libtool library).
-If your Ciao Prolog program is constituted by, say, <CODE>source1.pl</CODE>
-and <CODE>source2.pl</CODE> and you want to create the executable
-<CODE>myprog</CODE>, your compilation command may look like
+The command <CODE>make install</CODE> installs the module and its native
+foreign interface in <CODE>prefix/lib/ppl</CODE> (or the corresponding
+directory if a custom <CODE>--libdir</CODE> was selected).
+Import it in your Ciao program with:
 \code
-ciaoc -o myprog prefix/lib/ppl/ppl_ciao.pl ciao_pl_check.pl \
-  -L '-Lprefix/lib/ppl -lppl_ciao -Lprefix/lib -lppl -lgmpxx -lgmp -lstdc++'
+:- use_module('/path/to/prefix/lib/ppl/ppl_ciao').
 \endcode
+Compile your program with <CODE>ciaoc -o myprog myprog.pl</CODE>.
+Call <CODE>ppl_initialize/0</CODE> before other PPL predicates and
+<CODE>ppl_finalize/0</CODE> when finished.
 
 \anchor GNU_Prolog
 <H2>GNU Prolog</H2>

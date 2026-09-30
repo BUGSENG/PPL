@@ -253,6 +253,7 @@ information is given in a README.* file.  Presently we have:
 
   README.java,
   README.ocaml,
+  README.ciao,
   README.gprolog,
   README.sicstus,
   README.swiprolog,

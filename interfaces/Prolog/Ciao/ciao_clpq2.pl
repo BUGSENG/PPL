@@ -21,10 +21,11 @@ site: http://bugseng.com/products/ppl/ . */
 
 :- module(_, [main/0], []).
 :- use_module(library(debugger)).
-:- use_module(library(dynamic)).
+:- use_package([dynamic, hiord]).
 :- use_module(library(iso_misc)).
 :- use_module(library(lists)).
-:- use_module(library(prolog_sys)).
+:- use_module(engine(runtime_control)).
+:- use_module(library(streams)).
 :- use_module(library(read)).
 :- use_module(library(sort)).
 :- use_module(library(write)).
@@ -38,6 +39,8 @@ site: http://bugseng.com/products/ppl/ . */
         ppl_delete_Polyhedron/1,
         ppl_Polyhedron_space_dimension/2,
         ppl_Polyhedron_get_constraints/2,
+        ppl_Polyhedron_add_constraints/2,
+        ppl_Polyhedron_is_empty/1,
         ppl_Polyhedron_add_space_dimensions_and_embed/2,
         ppl_Polyhedron_remove_space_dimensions/2,
         ppl_Polyhedron_remove_higher_space_dimensions/2

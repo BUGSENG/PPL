@@ -37,7 +37,7 @@ if ENABLE_SHARED
 AM_CPPFLAGS = \
 -I$(top_srcdir)/interfaces \
 -I$(top_srcdir)/interfaces/Prolog \
--I$(top_buildir)/interfaces/Prolog \
+-I$(top_builddir)/interfaces/Prolog \
 -I$(top_builddir)/src \
 $(CIAO_PROLOG_INCLUDE_OPTIONS) \
 @extra_includes@
@@ -159,64 +159,102 @@ $(NO_UNDEFINED_FLAG) \
 -shared \
 -avoid-version
 
-pkgdata_DATA = ppl_ciao.po
+# Keep the complete foreign module together.  Ciao checks its generated
+# sources and objects even when a compiled foreign library is available.
+ciaodatadir = $(pkglibdir)
+ciao_generated_module_files = \
+ppl_ciao.itf \
+ppl_ciao_$(CIAO_PLATFORM)_glue.c \
+ppl_ciao_$(CIAO_PLATFORM)_glue.o \
+ppl_ciao_$(CIAO_PLATFORM).a \
+ppl_ciao_$(CIAO_PLATFORM)$(CIAO_SO_EXT)
 
-ppl_ciao.pl: $(interface_generator_dependencies)
+nodist_ciaodata_DATA = \
+ppl_ciao.pl \
+ppl_ciao.po \
+$(ciao_generated_module_files)
+
+# Preserve their build order so importing the installed module does not
+# attempt to regenerate files in a possibly read-only installation.
+install-data-hook:
+	@for file in $(nodist_ciaodata_DATA); do \
+	  touch -r "$$file" "$(DESTDIR)$(ciaodatadir)/$$file" || exit 1; \
+	done
+
+$(ciao_generated_module_files): ppl_ciao.po
+	test -f $@
+
+ppl_ciao.pl: $(interface_generator_dependencies) Makefile
 	$(M4) --prefix-builtin -I../.. -I$(srcdir)/.. -I$(srcdir)/../.. \
+           -Dm4_ciao_library_dir='$(pkglibdir)' \
+           -Dm4_ciao_needs_rpath='@CIAO_NEEDS_RPATH@' \
            $(srcdir)/ppl_interface_generator_ciao_pl.m4 > $@
 
 ciao_prolog_generated_test.pl: $(interface_generator_dependencies)
 	$(M4) --prefix-builtin -I../.. -I$(srcdir)/.. -I$(srcdir)/../.. \
            $(srcdir)/ppl_interface_generator_ciao_prolog_generated_test_pl.m4 > $@
 
-ppl_ciao.po: .libs/libppl_ciao.so ppl_ciao.pl
-	ciaoc -c ppl_ciao.pl
+ppl_ciao.po: libppl_ciao.la ppl_ciao.pl Makefile
+	rm -f ppl_ciao.po ppl_ciao.itf ppl_ciao_$(CIAO_PLATFORM)$(CIAO_SO_EXT)
+	"$(CIAOC)" -c ppl_ciao.pl
+	test -f ppl_ciao.po
+	test -f ppl_ciao_$(CIAO_PLATFORM)$(CIAO_SO_EXT)
 
+# Build native test executables (-S) so that their startup does not invoke
+# /bin/sh, which removes DYLD_LIBRARY_PATH on macOS.
 # All the invocations of `ciaoc' to build `ciao_pl_check', `ciao_clpq',
 # `ciao_clpq2' and 'ciao_prolog_generated_test' will try to build
-# identical glue files (e.g., `ppl_ciao_LINUXi86.so').
+# identical platform-specific glue files.
 # On parallel builds, this may cause errors.
 # This is why we make `ciao_clpq' and `ciao_clpq2' depend on `ciao_pl_check':
 # building the latter will build the glue files once and for all;  after
 # that, `ciao_clpq' and `ciao_clpq2' can be built in parallel.
-ciao_pl_check: .libs/libppl_ciao.so ppl_ciao.po ciao_pl_check.pl ../tests/pl_check.pl
+ciao_pl_check: libppl_ciao.la ppl_ciao.po ciao_pl_check.pl ../tests/pl_check.pl
 	if [ $(abs_srcdir) != `pwd` ]; then \
 	  cp -f $(srcdir)/ciao_pl_check.pl .; \
 	fi
 	cp -f $(srcdir)/../tests/pl_check.pl .
-	ciaoc -o $@ ciao_pl_check.pl
+	rm -f $@
+	"$(CIAOC)" -S -o $@ ciao_pl_check.pl
+	test -f $@
 	if [ $(abs_srcdir) != `pwd` ]; then \
 	  rm -f ciao_pl_check.pl; \
 	fi
 	rm -f pl_check.pl
 
-ciao_clpq: .libs/libppl_ciao.so ppl_ciao.po ciao_clpq.pl ../tests/clpq.pl | ciao_pl_check
+ciao_clpq: libppl_ciao.la ppl_ciao.po ciao_clpq.pl ../tests/clpq.pl | ciao_pl_check
 	if [ $(abs_srcdir) != `pwd` ]; then \
 	  cp -f $(srcdir)/ciao_clpq.pl .; \
 	fi
 	cp -f $(srcdir)/../tests/clpq.pl .
-	ciaoc -o $@ ciao_clpq.pl
+	rm -f $@
+	"$(CIAOC)" -S -o $@ ciao_clpq.pl
+	test -f $@
 	if [ $(abs_srcdir) != `pwd` ]; then \
 	  rm -f ciao_clpq.pl; \
 	fi
 	rm -f clpq.pl
 
-ciao_clpq2: .libs/libppl_ciao.so ppl_ciao.po ciao_clpq.pl ../tests/clpq2.pl | ciao_pl_check
+ciao_clpq2: libppl_ciao.la ppl_ciao.po ciao_clpq2.pl ../tests/clpq2.pl | ciao_pl_check
 	if [ $(abs_srcdir) != `pwd` ]; then \
 	  cp -f $(srcdir)/ciao_clpq2.pl .; \
 	fi
 	cp -f $(srcdir)/../tests/clpq2.pl .
-	ciaoc -o $@ ciao_clpq2.pl
+	rm -f $@
+	"$(CIAOC)" -S -o $@ ciao_clpq2.pl
+	test -f $@
 	if [ $(abs_srcdir) != `pwd` ]; then \
 	  rm -f ciao_clpq2.pl; \
 	fi
 	rm -f clpq2.pl
 
 
-ciao_prolog_generated_test: .libs/libppl_ciao.so ppl_ciao.po ciao_prolog_generated_test.pl ../tests/ppl_prolog_generated_test_main.pl | ciao_pl_check
+ciao_prolog_generated_test: libppl_ciao.la ppl_ciao.po ciao_prolog_generated_test.pl ../tests/ppl_prolog_generated_test_main.pl | ciao_pl_check
 	cp -f $(srcdir)/../tests/ppl_prolog_generated_test_common.pl .
 	cp -f ../tests/ppl_prolog_generated_test_main.pl .
-	ciaoc -o $@ ciao_prolog_generated_test.pl
+	rm -f $@
+	"$(CIAOC)" -S -o $@ ciao_prolog_generated_test.pl
+	test -f $@
 	rm -f ppl_prolog_generated_test_common.pl
 	rm -f ppl_prolog_generated_test_main.pl
 
@@ -250,9 +288,9 @@ EXPECTED_PCHK = $(srcdir)/../tests/expected_pchk_$(COEFFICIENT_MNEMONIC)
 
 endif !ASSERTIONS_ENABLED
 
-check-local: ppl_prolog_generated_test
+check-local: pl_check_test clpq_test clpq2_test ppl_prolog_generated_test
 
-pl_check_test: ciao_pl_check$(EXEEXT) .libs/libppl_ciao.so $(EXPECTED_PCHK)
+pl_check_test: ciao_pl_check$(EXEEXT) libppl_ciao.la $(EXPECTED_PCHK)
 	$(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_ciao.la \
@@ -263,7 +301,7 @@ pl_check_test: ciao_pl_check$(EXEEXT) .libs/libppl_ciao.so $(EXPECTED_PCHK)
 $(CLPQ_TESTS):
 	cp -f $(srcdir)/../tests/$@ .
 
-clpq_test: ciao_clpq$(EXEEXT) .libs/libppl_ciao.so ../tests/script_clpq $(EXPECTED_CLPQ) $(CLPQ_TESTS)
+clpq_test: ciao_clpq$(EXEEXT) libppl_ciao.la ../tests/script_clpq $(EXPECTED_CLPQ) $(CLPQ_TESTS)
 	GLOBALSTKSIZE=1000000 \
 	$(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
@@ -272,7 +310,7 @@ clpq_test: ciao_clpq$(EXEEXT) .libs/libppl_ciao.so ../tests/script_clpq $(EXPECT
 			<$(srcdir)/../tests/script_clpq >obtained_clpq
 	diff -u --ignore-all-space $(EXPECTED_CLPQ) obtained_clpq
 
-clpq2_test: ciao_clpq2$(EXEEXT) .libs/libppl_ciao.so ../tests/script_clpq2 $(EXPECTED_CLPQ2) $(CLPQ_TESTS)
+clpq2_test: ciao_clpq2$(EXEEXT) libppl_ciao.la ../tests/script_clpq2 $(EXPECTED_CLPQ2) $(CLPQ_TESTS)
 	GLOBALSTKSIZE=100000 \
 	$(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
@@ -281,7 +319,7 @@ clpq2_test: ciao_clpq2$(EXEEXT) .libs/libppl_ciao.so ../tests/script_clpq2 $(EXP
 			<$(srcdir)/../tests/script_clpq2 >obtained_clpq2
 	diff -u --ignore-all-space $(EXPECTED_CLPQ2) obtained_clpq2
 
-ppl_prolog_generated_test: ciao_prolog_generated_test$(EXEEXT) .libs/libppl_ciao.so ../tests/expected_pgt
+ppl_prolog_generated_test: ciao_prolog_generated_test$(EXEEXT) libppl_ciao.la ../tests/expected_pgt
 	$(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_ciao.la \
@@ -296,7 +334,7 @@ ppl_ciao.pl
 
 MOSTLYCLEANFILES = \
 @required_instantiations_prolog_cxx_objects@ \
-*.itf *.po *.c *.so \
+*.itf *.po *.c *.so *.dylib *.a \
 ciao_clpq ciao_clpq2 ciao_pl_check ciao_prolog_generated_test \
 obtained_clpq obtained_clpq2 obtained_pchk obtained_pgt \
 $(CLPQ_TESTS)
@@ -309,7 +347,3 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 # makefile.
 $(nodist_EXTRA_libppl_ciao_la_SOURCES):
 ../tests/ppl_prolog_generated_test_main.pl:
-
-# FIXME: the dependencies from .libs/libppl_ciao.so in this Makefile.am
-# are probably all wrong.
-.libs/libppl_ciao.so: libppl_ciao.la
