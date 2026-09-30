@@ -695,20 +695,10 @@ test20() {
     expected.add_constraint(w >= -2);
     expected.add_constraint(w <= 2);
     expected.add_constraint(v - sign*w >= sign + 1);
-    if (sign > 0) {
-      expected.add_constraint(v - w <= 4);
-    }
-    else {
-      // For reflection, require the unary bounds and the lower sum
-      // bound as a precision floor.  Computing the exact upper sum
-      // bound v + w <= 2 is not required by the transformer's contract.
-      expected.add_constraint(v >= -2);
-      expected.add_constraint(v <= 4);
-    }
+    expected.add_constraint(v - sign*w <= sign + 3);
     for (const int d : denominators) {
       if (!check_bounded_image(input, v, d*(sign*v + 1),
-                               d*(sign*v + 3), d, expected,
-                               sign > 0 ? EXACT_IMAGE : ENCLOSURE)) {
+                               d*(sign*v + 3), d, expected)) {
         return false;
       }
     }
@@ -842,6 +832,41 @@ test25() {
                              -2*(a - b + 3), -2, expected);
 }
 
+bool
+test26() {
+  const Variable w(0);
+  const Variable v(1);
+  const Variable z(2);
+  // All three variables are unbounded; the fourth stays unconstrained.
+  TOctagonal_Shape input(4);
+  input.add_constraint(v - w == 1);
+  input.add_constraint(v + z == 3);
+  const std::array<std::array<int, 2>, 3> intervals
+    = {{{{-3, -1}}, {{2, 2}}, {{3, 1}}}};
+  const std::array<int, 2> denominators = {{3, -3}};
+  for (const auto& interval : intervals) {
+    const int lower = interval[0];
+    const int upper = interval[1];
+    Octagonal_Shape<mpq_class> expected(4, lower > upper ? EMPTY : UNIVERSE);
+    if (lower <= upper) {
+      // Substitution of the old equalities gives the exact reflected
+      // band, including a singleton offset.  Reversed bounds are empty.
+      expected.add_constraint(w + z == 2);
+      expected.add_constraint(v + w >= lower - 1);
+      expected.add_constraint(v + w <= upper - 1);
+      expected.add_constraint(v - z >= lower - 3);
+      expected.add_constraint(v - z <= upper - 3);
+    }
+    for (const int d : denominators) {
+      if (!check_bounded_image(input, v, d*(-v + lower),
+                               d*(-v + upper), d, expected)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -870,4 +895,5 @@ BEGIN_MAIN
   DO_TEST(test23);
   DO_TEST(test24);
   DO_TEST(test25);
+  DO_TEST(test26);
 END_MAIN
