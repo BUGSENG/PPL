@@ -676,6 +676,75 @@ test19() {
   }
   return true;
 }
+
+bool
+test20() {
+  const Variable v(0);
+  const Variable w(1);
+  // Keep a trailing unconstrained dimension as well as the old v = w + 1.
+  TOctagonal_Shape input(3);
+  input.add_constraint(v - w == 1);
+  input.add_constraint(w >= -2);
+  input.add_constraint(w <= 2);
+  const std::array<int, 2> signs = {{-1, 1}};
+  const std::array<int, 2> denominators = {{2, -2}};
+  for (const int sign : signs) {
+    // Substituting the old v = w + 1 gives the band with bounds
+    // sign + 1 and sign + 3 on v - sign*w.
+    Octagonal_Shape<mpq_class> expected(3);
+    expected.add_constraint(w >= -2);
+    expected.add_constraint(w <= 2);
+    expected.add_constraint(v - sign*w >= sign + 1);
+    if (sign > 0) {
+      expected.add_constraint(v - w <= 4);
+    }
+    else {
+      // For reflection, require the unary bounds and the lower sum
+      // bound as a precision floor.  Computing the exact upper sum
+      // bound v + w <= 2 is not required by the transformer's contract.
+      expected.add_constraint(v >= -2);
+      expected.add_constraint(v <= 4);
+    }
+    for (const int d : denominators) {
+      if (!check_bounded_image(input, v, d*(sign*v + 1),
+                               d*(sign*v + 3), d, expected,
+                               sign > 0 ? EXACT_IMAGE : ENCLOSURE)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test21() {
+  const Variable p(0);
+  const Variable v(1);
+  const Variable q(2);
+  TOctagonal_Shape input(3);
+  input.add_constraint(p >= -2);
+  input.add_constraint(p <= 2);
+  input.add_constraint(q >= -2);
+  input.add_constraint(q <= 2);
+  input.add_constraint(p - q >= -1);
+  input.add_constraint(p - q <= 1);
+
+  // The independent interval estimate (3*(-2) - 2 + 2)/2 = -3
+  // is a precision floor, not the best bound for this correlated input.
+  // The exact relation image must still be contained in the result.
+  Octagonal_Shape<mpq_class> expected(input);
+  expected.add_constraint(v >= -3);
+  expected.add_constraint(v <= 6);
+  const std::array<int, 2> signs = {{-1, 1}};
+  for (const int sign : signs) {
+    if (!check_bounded_image(input, v, sign*(3*p - q + 2),
+                             Linear_Expression(sign*12), sign*2,
+                             expected, ENCLOSURE)) {
+      return false;
+    }
+  }
+  return true;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -698,4 +767,6 @@ BEGIN_MAIN
   DO_TEST(test17);
   DO_TEST(test18);
   DO_TEST(test19);
+  DO_TEST(test20);
+  DO_TEST(test21);
 END_MAIN
