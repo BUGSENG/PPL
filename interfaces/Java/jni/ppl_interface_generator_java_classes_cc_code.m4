@@ -1431,7 +1431,7 @@ ___BEGIN_OF_FILE___ ppl_java_Termination.cc << ___END_OF_FILE___
 `#'include "parma_polyhedra_library_Termination.h"
 
 JNIEXPORT jboolean JNICALL
-Java_parma_1polyhedra_1library_Termination_termination_1test_1@TERMINATION_ID@_1@TOPOLOGY@1@CLASS@
+Java_parma_1polyhedra_1library_Termination_termination_1test_1@TERMINATION_ID@_1@1TOPOLOGY@@1CLASS@
 (JNIEnv* env, jclass, jobject j_p) {
   try {
     @TOPOLOGY@@CPP_CLASS@* p_ptr
@@ -1450,7 +1450,7 @@ ___END_OF_FILE___
 ___BEGIN_OF_FILE___ ppl_java_Termination.cc << ___END_OF_FILE___
 
 JNIEXPORT jboolean JNICALL
-Java_parma_1polyhedra_1library_Termination_termination_1test_1@TERMINATION_ID@_1@TOPOLOGY@1@CLASS@_12
+Java_parma_1polyhedra_1library_Termination_termination_1test_1@TERMINATION_ID@_1@1TOPOLOGY@@1CLASS@_12
 (JNIEnv* env, jclass, jobject j_p_before, jobject j_p_after) {
   try {
     @TOPOLOGY@@CPP_CLASS@* p_ptr_before
@@ -1471,7 +1471,7 @@ ___END_OF_FILE___
 ___BEGIN_OF_FILE___ ppl_java_Termination.cc << ___END_OF_FILE___
 
 JNIEXPORT jboolean JNICALL
-Java_parma_1polyhedra_1library_Termination_one_1affine_1ranking_1function_1@TERMINATION_ID@_1@TOPOLOGY@1@CLASS@
+Java_parma_1polyhedra_1library_Termination_one_1affine_1ranking_1function_1@TERMINATION_ID@_1@1TOPOLOGY@@1CLASS@
 (JNIEnv* env, jclass, jobject j_p, jobject j_g) {
   try {
     @TOPOLOGY@@CPP_CLASS@* p_ptr
@@ -1496,7 +1496,7 @@ ___END_OF_FILE___
 ___BEGIN_OF_FILE___ ppl_java_Termination.cc << ___END_OF_FILE___
 
 JNIEXPORT jboolean JNICALL
-Java_parma_1polyhedra_1library_Termination_one_1affine_1ranking_1function_1@TERMINATION_ID@_1@TOPOLOGY@1@CLASS@_12
+Java_parma_1polyhedra_1library_Termination_one_1affine_1ranking_1function_1@TERMINATION_ID@_1@1TOPOLOGY@@1CLASS@_12
 (JNIEnv* env, jclass, jobject j_p_before, jobject j_p_after, jobject j_g) {
   try {
     @TOPOLOGY@@CPP_CLASS@* p_ptr_before
@@ -1523,7 +1523,7 @@ ___END_OF_FILE___
 ___BEGIN_OF_FILE___ ppl_java_Termination.cc << ___END_OF_FILE___
 
 JNIEXPORT void JNICALL
-Java_parma_1polyhedra_1library_Termination_all_1affine_1ranking_1functions_1@TERMINATION_ID@_1@TOPOLOGY@1@CLASS@
+Java_parma_1polyhedra_1library_Termination_all_1affine_1ranking_1functions_1@TERMINATION_ID@_1@1TOPOLOGY@@1CLASS@
 (JNIEnv* env, jclass, jobject j_p, jobject j_ph) {
   try {
     @TOPOLOGY@@CPP_CLASS@* p_ptr
@@ -1543,7 +1543,7 @@ ___END_OF_FILE___
 ___BEGIN_OF_FILE___ ppl_java_Termination.cc << ___END_OF_FILE___
 
 JNIEXPORT void JNICALL
-Java_parma_1polyhedra_1library_Termination_all_1affine_1ranking_1functions_1@TERMINATION_ID@_1@TOPOLOGY@1@CLASS@_12
+Java_parma_1polyhedra_1library_Termination_all_1affine_1ranking_1functions_1@TERMINATION_ID@_1@1TOPOLOGY@@1CLASS@_12
 (JNIEnv* env, jclass, jobject j_p_before, jobject j_p_after, jobject j_ph) {
   try {
     @TOPOLOGY@@CPP_CLASS@* p_ptr_before
@@ -1565,7 +1565,7 @@ ___END_OF_FILE___
 ___BEGIN_OF_FILE___ ppl_java_Termination.cc << ___END_OF_FILE___
 
 JNIEXPORT void JNICALL
-Java_parma_1polyhedra_1library_Termination_all_1affine_1quasi_1ranking_1functions_1MS_1@TOPOLOGY@1@CLASS@
+Java_parma_1polyhedra_1library_Termination_all_1affine_1quasi_1ranking_1functions_1MS_1@1TOPOLOGY@@1CLASS@
 (JNIEnv* env, jclass, jobject j_p,
  jobject j_ph_decreasing, jobject j_ph_bounded) {
   try {
@@ -1588,7 +1588,7 @@ ___END_OF_FILE___
 ___BEGIN_OF_FILE___ ppl_java_Termination.cc << ___END_OF_FILE___
 
 JNIEXPORT void JNICALL
-Java_parma_1polyhedra_1library_Termination_all_1affine_1quasi_1ranking_1functions_1MS_1@TOPOLOGY@1@CLASS@_12
+Java_parma_1polyhedra_1library_Termination_all_1affine_1quasi_1ranking_1functions_1MS_1@1TOPOLOGY@@1CLASS@_12
 (JNIEnv* env, jclass, jobject j_p_before, jobject j_p_after,
  jobject j_ph_decreasing, jobject j_ph_bounded) {
   try {
