@@ -385,6 +385,7 @@ process_options(int argc, char* argv[]) {
     case 'c':
       check_results = 1;
       if (optarg) {
+        errno = 0;
         d = strtod(optarg, &endptr);
         if (*endptr || errno == ERANGE || d < 0.0)
           fatal("only a non-negative floating point number can `-c'");
@@ -434,7 +435,7 @@ process_options(int argc, char* argv[]) {
 
     case 'R':
       l = strtol(optarg, &endptr, 10);
-      if (*endptr || l < 0)
+      if (endptr == optarg || *endptr || l < 0)
         fatal("a non-negative integer must follow `-R'");
       else if (((unsigned long) l) > ULONG_MAX/(1024*1024))
         max_bytes_of_virtual_memory = ULONG_MAX;
