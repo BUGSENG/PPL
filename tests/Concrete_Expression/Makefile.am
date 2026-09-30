@@ -133,7 +133,11 @@ print_check_PROGRAMS:
 	echo $(check_PROGRAMS)
 
 print_INSTANCES:
+if THOROUGH_MAKE_CHECK
 	echo $(INSTANCES)
+else
+	@set -- $(INSTANCES); echo "$$1"
+endif
 
 
 #

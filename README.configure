@@ -451,6 +451,15 @@ We are not able to make a similar guarantee for other interfaces because
 the corresponding language implementations (e.g., OCaml and SWI-Prolog)
 purposely do not deallocate all memory on exit.
 
+The `--enable-check=quick' option runs each C++ test program once, using
+the default numeric instance in suites that support multiple instances.
+Box, BD_Shape and Octagonal_Shape use rational arithmetic;
+Concrete_Expression uses the first supported floating-point format.
+The `--enable-check=thorough' option repeats these suites for all supported
+numeric instances.  Other suites, including the foreign interfaces and
+demos, are unchanged.  Git sources default to `thorough'; distribution
+archives default to `quick'.  Use `thorough' for coverage measurements.
+
 In order to assess the coverage of the PPL test suite, the
 `--enable-coverage' configure option is provided.  This causes instrumented
 code to be used in conjunction with the `gcov' coverage testing tool.
