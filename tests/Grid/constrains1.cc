@@ -1,0 +1,225 @@
+/* Test Grid::constrains().
+   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include "ppl_test.hh"
+#include <array>
+
+namespace {
+
+bool
+check_queries(const Grid& input, const std::array<bool, 3>& expected) {
+  dimension_type dimension = 0;
+  for (const bool constrained : expected) {
+    const Variable var(dimension++);
+    // Each query sees the original representation.  In particular, do
+    // not print, compare or minimize the grid before querying it.
+    Grid actual(input);
+    const bool answer = actual.constrains(var);
+    Grid original(input);
+    Grid forgotten(input);
+    forgotten.unconstrain(var);
+    // Apart from the specified empty-grid convention, constraining a
+    // coordinate means that forgetting it changes the represented set.
+    const bool forgetting_ok = original.is_empty()
+      ? answer : answer == (forgotten != original);
+    const bool unchanged = actual == original;
+    nout << "constrains variable " << var.id() << ": " << answer
+         << ", expected " << constrained << endl;
+    if (answer != constrained || !forgetting_ok || !unchanged) {
+      nout << "forgetting_ok = " << forgetting_ok
+           << ", unchanged = " << unchanged << endl;
+      print_congruences(original, "*** grid ***");
+      print_congruences(forgotten, "*** after forgetting variable ***");
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+check_representations(const Grid_Generator_System& gs,
+                      const Congruence_System& cs,
+                      const std::array<bool, 3>& expected) {
+  enum class Form {
+    GENERATORS, CONGRUENCES, MINIMAL_GENERATORS, MINIMAL_CONGRUENCES, BOTH
+  };
+  const std::array<Form, 5> forms
+    = {{Form::GENERATORS, Form::CONGRUENCES, Form::MINIMAL_GENERATORS,
+        Form::MINIMAL_CONGRUENCES, Form::BOTH}};
+  for (const Form form : forms) {
+    const bool from_congruences = form == Form::CONGRUENCES
+      || form == Form::MINIMAL_CONGRUENCES;
+    Grid input = from_congruences ? Grid(cs) : Grid(gs);
+    if (form == Form::MINIMAL_GENERATORS) {
+      input.minimized_grid_generators();
+    }
+    else if (form == Form::MINIMAL_CONGRUENCES) {
+      input.minimized_congruences();
+    }
+    else if (form == Form::BOTH) {
+      input.congruences();
+    }
+    nout << "representation " << static_cast<unsigned>(form) << endl;
+    if (!check_queries(input, expected)) {
+      return false;
+    }
+    // Verify the independently supplied descriptions agree, but only
+    // after all queries have tested this representation.
+    if (input != Grid(cs)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test01() {
+  const Variable x(0), y(1), z(2);
+  const std::array<int, 3> numerators = {{1, -2, 3}};
+  const std::array<dimension_type, 3> axes = {{0, 1, 2}};
+  for (const dimension_type axis : axes) {
+    Grid_Generator_System gs;
+    gs.insert(grid_point(x - 2*y + 3*z, 2));
+    gs.insert(grid_line(-3*Variable(axis)));
+    Congruence_System cs;
+    cs.set_space_dimension(3);
+    std::array<bool, 3> expected = {{true, true, true}};
+    expected[axis] = false;
+    for (const dimension_type i : axes) {
+      if (i != axis) {
+        cs.insert((2*Variable(i) %= numerators[i]) / 0);
+      }
+    }
+    // All real displacements in the selected axis are possible.  The
+    // other two coordinates stay fixed at the shifted rational point.
+    if (!check_representations(gs, cs, expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test02() {
+  const Variable x(0), y(1), z(2);
+  Grid_Generator_System plane;
+  plane.insert(grid_point(3*z, 2));
+  plane.insert(grid_line(x + y));
+  plane.insert(grid_line(x - 2*y));
+  Congruence_System plane_cs;
+  plane_cs.insert((2*z %= 3) / 0);
+  // Neither supplied line is an axis, but their real span frees x,y.
+  if (!check_representations(plane, plane_cs, {{false, false, true}})) {
+    return false;
+  }
+
+  Grid_Generator_System universe;
+  universe.insert(grid_point(x - 2*y + 3*z, 2));
+  universe.insert(grid_line(x + y));
+  universe.insert(grid_line(y + z));
+  universe.insert(grid_line(x + z));
+  Congruence_System universe_cs;
+  universe_cs.set_space_dimension(3);
+  // These three independent lines span the whole three-dimensional space.
+  return check_representations(universe, universe_cs,
+                               {{false, false, false}});
+}
+
+bool
+test03() {
+  const Variable x(0), y(1), z(2);
+  Grid_Generator_System diagonal;
+  diagonal.insert(grid_point(x - 2*y + 3*z, 2));
+  diagonal.insert(grid_line(x + y + z));
+  Congruence_System diagonal_cs;
+  diagonal_cs.insert((2*x - 2*y %= 3) / 0);
+  diagonal_cs.insert((2*z - 2*y %= 5) / 0);
+  // Every coordinate is unbounded, but changing any one alone violates
+  // a difference equality: all three coordinates are constrained.
+  if (!check_representations(diagonal, diagonal_cs, {{true, true, true}})) {
+    return false;
+  }
+
+  Grid_Generator_System periodic;
+  periodic.insert(grid_point(-x + 2*y + 3*z, 2));
+  periodic.insert(parameter(3*x, 2));
+  periodic.insert(grid_line(-2*y));
+  Congruence_System periodic_cs;
+  periodic_cs.insert((2*x %= -1) / 3);
+  periodic_cs.insert((2*z %= 3) / 0);
+  // x=-1/2+3k/2 is unbounded but periodic; y is genuinely free and
+  // z is fixed.  A parameter must not be mistaken for a line.
+  return check_representations(periodic, periodic_cs, {{true, false, true}});
+}
+
+bool
+test04() {
+  const Variable x(0), y(1), z(2);
+  Grid_Generator_System point;
+  point.insert(grid_point(x - 2*y + 3*z, 2));
+  if (!check_queries(Grid(point), {{true, true, true}})
+      || !check_queries(Grid(3, EMPTY), {{true, true, true}})
+      || !check_queries(Grid(3), {{false, false, false}})) {
+    return false;
+  }
+  Grid inconsistent(3);
+  inconsistent.add_congruence((x %= 0) / 2);
+  inconsistent.add_congruence((x %= 1) / 2);
+  // Discover emptiness through congruence minimization, without querying
+  // is_empty() first.  Even coordinates absent from the input congruences
+  // are constrained by the empty-grid convention.
+  return check_queries(inconsistent, {{true, true, true}});
+}
+
+bool
+test05() {
+  const std::array<dimension_type, 2> dimensions = {{0, 3}};
+  const std::array<Degenerate_Element, 2> kinds = {{EMPTY, UNIVERSE}};
+  for (const dimension_type dim : dimensions) {
+    for (const Degenerate_Element kind : kinds) {
+      Grid input(dim, kind);
+      try {
+        input.constrains(Variable(dim));
+        return false;
+      }
+      catch (const std::invalid_argument&) {
+        nout << "rejected variable " << dim << endl;
+        if (input != Grid(dim, kind)) {
+          return false;
+        }
+      }
+      catch (...) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+} // namespace
+
+BEGIN_MAIN
+  DO_TEST(test01);
+  DO_TEST(test02);
+  DO_TEST(test03);
+  DO_TEST(test04);
+  DO_TEST(test05);
+END_MAIN

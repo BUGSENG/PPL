@@ -709,6 +709,12 @@ public:
     Returns <CODE>true</CODE> if and only if \p var is constrained in
     \p *this.
 
+    A nonempty grid leaves \p var unconstrained if every point remains
+    in the grid when the coordinate corresponding to \p var is changed
+    arbitrarily while all other coordinates are held fixed.  Thus, an
+    unbounded but periodic coordinate is still constrained.  The empty
+    grid constrains every variable in its space dimension.
+
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
   */

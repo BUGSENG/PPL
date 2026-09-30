@@ -74,6 +74,7 @@ concatenate1 \
 congruence1 \
 congruences1 \
 congruences2 \
+constrains1 \
 constraints1 \
 contains1 \
 containsintegerpoint1 \
@@ -179,6 +180,8 @@ congruence1_SOURCES = congruence1.cc
 
 congruences1_SOURCES = congruences1.cc
 congruences2_SOURCES = congruences2.cc
+
+constrains1_SOURCES = constrains1.cc
 
 constraints1_SOURCES = constraints1.cc
 
