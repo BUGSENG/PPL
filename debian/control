@@ -3,12 +3,12 @@ Section: libs
 Priority: optional
 Maintainer: PPL developers <ppl-devel@cs.unipr.it>
 Standards-Version: 3.6.1
-Build-Depends: debhelper (>= 4), binutils, g++, libgmp-dev (>= 2:6.2), autoconf, automake1.9, libtool, doxygen, graphviz, glpk, tetex-bin, tetex-extra, xpdf-utils, gs-gpl
+Build-Depends: debhelper (>= 4), binutils, g++, libgmp-dev (>= 2:6.3.0), autoconf, automake1.9, libtool, doxygen, graphviz, glpk, tetex-bin, tetex-extra, xpdf-utils, gs-gpl
 Build-Conflicts: automake1.4
 
 Package: libppl
 Architecture: any
-Depends: libgmp10 (>= 2:6.2), libgmpxx4ldbl (>= 2:6.2)
+Depends: libgmp10 (>= 2:6.3.0), libgmpxx4ldbl (>= 2:6.3.0)
 Description: Parma Polyhedra Library: base package
  The Parma Polyhedra Library (PPL) is a C++ library for the
  manipulation of (not necessarily closed) convex polyhedra and other
@@ -26,7 +26,7 @@ Package: libppl-dev
 Architecture: any
 Section: libdevel
 Depends: libppl, graphviz
-Recommends: libgmp-dev (>= 2:6.2)
+Recommends: libgmp-dev (>= 2:6.3.0)
 Suggests: libgmp10-doc
 Description: Parma Polyhedra Library: C++ interface
  The Parma Polyhedra Library (PPL) is a C++ library for the

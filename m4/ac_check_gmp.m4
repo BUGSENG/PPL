@@ -120,7 +120,7 @@ LIBS="$LIBS $gmp_library_options"
 
 AC_LANG_PUSH(C++)
 
-AC_MSG_CHECKING([for the GMP library version 6.2 or above])
+AC_MSG_CHECKING([for the GMP library version 6.3.0 or above])
 AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <gmpxx.h>
 #include <climits>
@@ -128,8 +128,8 @@ AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <sstream>
 #include <iostream>
 
-#if __GNU_MP_VERSION < 6 || (__GNU_MP_VERSION == 6 && __GNU_MP_VERSION_MINOR < 2)
-#error GMP version 6.2 or higher is required
+#if __GNU_MP_VERSION < 6 || (__GNU_MP_VERSION == 6 && __GNU_MP_VERSION_MINOR < 3)
+#error GMP version 6.3.0 or higher is required
 #endif
 
 #ifndef BITS_PER_MP_LIMB
@@ -179,8 +179,8 @@ main() {
   AC_LINK_IFELSE([AC_LANG_SOURCE([[
 #include <gmpxx.h>
 
-#if __GNU_MP_VERSION < 6 || (__GNU_MP_VERSION == 6 && __GNU_MP_VERSION_MINOR < 2)
-#error GMP version 6.2 or higher is required
+#if __GNU_MP_VERSION < 6 || (__GNU_MP_VERSION == 6 && __GNU_MP_VERSION_MINOR < 3)
+#error GMP version 6.3.0 or higher is required
 #endif
 
 int

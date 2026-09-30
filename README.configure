@@ -62,7 +62,7 @@ installation process are discussed in the following sections.
 
 In order to use this version of the PPL you must make sure that:
 
-(1) GMP version 6.2 or later is installed on your system;
+(1) GMP version 6.3.0 or later is installed on your system;
 (2) that this version was compiled with the C++ interface enabled;
 (3) that this C++ interface was compiled with the same compiler
     version with which you will compile the PPL;

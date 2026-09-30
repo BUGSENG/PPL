@@ -15,7 +15,7 @@ NEWS for version 1.3  (released date to be decided)
 New and Changed Features
 ========================
 
-o  GMP version 6.2 or later is now required.
+o  GMP version 6.3.0 or later is now required.
 
 o  The C interface distinguishes borrowed domain systems from independent,
    caller-owned systems.  Polyhedron constraint/generator getters and Grid
