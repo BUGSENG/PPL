@@ -113,9 +113,17 @@ CO_Tree::CO_Tree(Iterator i, const dimension_type n) {
     else {
       if (top_n == 1) {
         PPL_ASSERT(root.index() == unused_index);
-        root.index() = i.index();
-        new(&(*root)) data_type(*i);
-        ++i;
+        try {
+          const dimension_type key = i.index();
+          new(&(*root)) data_type(*i);
+          // Mark the slot live only after construction has succeeded.
+          root.index() = key;
+          ++i;
+        }
+        catch (...) {
+          destroy();
+          throw;
+        }
         --stack_first_empty;
       }
       else {

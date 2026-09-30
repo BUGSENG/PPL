@@ -1,4 +1,4 @@
-/* Test CO_Tree recovery when either backing allocation fails.
+/* Test CO_Tree recovery from allocation and range-construction failures.
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include "throw_on_allocation.hh"
+#include <array>
 
 #if PPL_USE_SPARSE_MATRIX
 
@@ -188,12 +189,127 @@ test03() {
   return true;
 }
 
+
+// These iterator operations may throw without relying on GMP allocation hooks.
+struct Iterator_Failure {};
+
+class Throwing_Iterator {
+public:
+  typedef std::input_iterator_tag iterator_category;
+  typedef Coefficient value_type;
+  typedef std::ptrdiff_t difference_type;
+  typedef const Coefficient* pointer;
+  typedef const Coefficient& reference;
+  enum Operation { READ_INDEX, DEREFERENCE, INCREMENT };
+
+  Throwing_Iterator(const std::array<Coefficient, 7>& values,
+                    Operation operation,
+                    dimension_type failure)
+    : values_(&values), position_(0), operation_(operation), failure_(failure) {
+  }
+
+  dimension_type index() const {
+    fail(READ_INDEX);
+    return 2*position_ + 1;
+  }
+
+  reference operator*() const {
+    fail(DEREFERENCE);
+    return values_->at(position_);
+  }
+
+  // Complete the input-iterator interface, including operations not used
+  // by the range constructor.
+  [[maybe_unused]] pointer operator->() const {
+    return &operator*();
+  }
+
+  Throwing_Iterator& operator++() {
+    fail(INCREMENT);
+    ++position_;
+    return *this;
+  }
+
+  [[maybe_unused]] Throwing_Iterator operator++(int) {
+    Throwing_Iterator previous(*this);
+    ++*this;
+    return previous;
+  }
+
+  bool operator==(const Throwing_Iterator& other) const {
+    return values_ == other.values_ && position_ == other.position_;
+  }
+
+  [[maybe_unused]] bool operator!=(const Throwing_Iterator& other) const {
+    return !(*this == other);
+  }
+
+private:
+  void fail(Operation operation) const {
+    if (operation_ == operation && position_ == failure_)
+      throw Iterator_Failure();
+  }
+
+  const std::array<Coefficient, 7>* values_;
+  dimension_type position_;
+  Operation operation_;
+  dimension_type failure_;
+};
+
+bool
+test04() {
+  std::array<Coefficient, 7> values = {{5, -7, 11, -13, 17, -19, 23}};
+#if PPL_COEFFICIENT_BITS == 0
+  for (unsigned k = 0; k != 7; ++k)
+    mpz_mul_2exp(values[k].get_mpz_t(), values[k].get_mpz_t(), 1024 + 17*k);
+#endif
+  const dimension_type sizes[] = {0, 1, 2, 3, 7};
+  const Throwing_Iterator::Operation operations[] = {
+    Throwing_Iterator::READ_INDEX,
+    Throwing_Iterator::DEREFERENCE,
+    Throwing_Iterator::INCREMENT
+  };
+  for (dimension_type n : sizes) {
+    // Warm up any diagnostic/cache state before checking allocation balance.
+    {
+      CO_Tree tree(Throwing_Iterator(values, operations[0], n), n);
+      CO_Tree::const_iterator i = tree.begin();
+      for (dimension_type k = 0; k != n; ++k, ++i)
+        if (i == tree.end() || i.index() != 2*k + 1 || *i != values[k])
+          return false;
+      if (tree.size() != n || i != tree.end())
+        return false;
+    }
+    for (Throwing_Iterator::Operation operation : operations) {
+      for (dimension_type failure = 0; failure != n; ++failure) {
+        const long before = Test_Allocation::outstanding;
+        bool caught = false;
+        try {
+          CO_Tree tree(Throwing_Iterator(values, operation, failure), n);
+        }
+        catch (const Iterator_Failure&) {
+          caught = true;
+        }
+        const long after = Test_Allocation::outstanding;
+        if (!caught || before != after) {
+          nout << "range construction: n=" << n
+               << ", operation=" << operation << ", failure=" << failure
+               << ", outstanding delta=" << after - before << endl;
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
   DO_TEST(test03);
+  DO_TEST(test04);
 END_MAIN
 
 #else

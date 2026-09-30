@@ -27,6 +27,8 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Test_Allocation {
 // A negative value disables injection; zero fails the next allocation.
 static long countdown = -1;
+// Successful allocations still owned through these replacement operators.
+static long outstanding = 0;
 }
 
 void*
@@ -38,6 +40,7 @@ operator new(std::size_t size) {
   void* p = std::malloc(size != 0 ? size : 1);
   if (p == nullptr)
     throw std::bad_alloc();
+  ++Test_Allocation::outstanding;
   return p;
 }
 
@@ -48,6 +51,8 @@ __attribute__((__noinline__))
 #endif
 void
 operator delete(void* p) noexcept {
+  if (p != nullptr)
+    --Test_Allocation::outstanding;
   std::free(p);
 }
 
