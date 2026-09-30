@@ -308,6 +308,103 @@ test06() {
 }
 
 
+Coefficient
+relocation_value(const unsigned k) {
+  Coefficient value = 0;
+  if (k % 5 != 0) {
+    value = k % 61 + 1;
+#if PPL_COEFFICIENT_BITS == 0
+    mpz_mul_2exp(value.get_mpz_t(), value.get_mpz_t(), 1024 + 17*k);
+#endif
+    if (k % 2 != 0)
+      neg_assign(value);
+  }
+  return value;
+}
+
+const void*
+coefficient_limbs(const Coefficient& value) {
+#if PPL_COEFFICIENT_BITS == 0
+  return value == 0 ? nullptr : mpz_limbs_read(value.get_mpz_t());
+#else
+  (void) value;
+  return nullptr;
+#endif
+}
+
+bool
+dense_row_matches(const Dense_Row& row,
+                  const std::vector<Coefficient>& values,
+                  const std::vector<const void*>& limbs) {
+  if (row.size() != values.size() || !row.OK()) {
+    nout << "Invalid relocated row size or invariants." << endl;
+    return false;
+  }
+  for (dimension_type k = 0; k != row.size(); ++k) {
+    if (row[k] != values[k]
+        || (limbs[k] != nullptr && coefficient_limbs(row[k]) != limbs[k])) {
+      nout << "Relocation changed coefficient " << k
+           << " or copied its limb allocation." << endl;
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test08() {
+  Dense_Row row(8);
+  std::vector<Coefficient> values;
+  std::vector<const void*> limbs;
+  for (unsigned k = 0; k != 8; ++k) {
+    row[k] = relocation_value(k);
+    values.push_back(row[k]);
+    limbs.push_back(coefficient_limbs(row[k]));
+  }
+
+  // Reallocate through each resize overload, discard live coefficients,
+  // and then reuse storage that held destroyed coefficients.
+  row.resize(16);
+  values.resize(16);
+  limbs.resize(16, nullptr);
+  if (!dense_row_matches(row, values, limbs))
+    return false;
+
+  row.resize(10, 12);
+  values.resize(10);
+  limbs.resize(10);
+  if (!dense_row_matches(row, values, limbs))
+    return false;
+
+  row.resize(8, 24);
+  values.resize(8);
+  limbs.resize(8);
+  if (!dense_row_matches(row, values, limbs))
+    return false;
+
+  row.resize(18, 32);
+  values.resize(18);
+  limbs.resize(18, nullptr);
+  if (!dense_row_matches(row, values, limbs))
+    return false;
+
+  row.resize(5);
+  values.resize(5);
+  limbs.resize(5);
+  row.expand_within_capacity(12);
+  values.resize(12);
+  limbs.resize(12, nullptr);
+  if (!dense_row_matches(row, values, limbs))
+    return false;
+
+  row.resize(0, 0);
+  if (row.size() != 0 || !row.OK())
+    return false;
+  row.resize(4);
+  return dense_row_matches(row, std::vector<Coefficient>(4),
+                           std::vector<const void*>(4, nullptr));
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -317,4 +414,5 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(test05);
   DO_TEST(test06);
+  DO_TEST(test08);
 END_MAIN

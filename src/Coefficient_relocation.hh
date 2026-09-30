@@ -46,6 +46,14 @@ relocate_coefficient(Coefficient* to, Coefficient* from) noexcept {
   std::memcpy(to, from, sizeof(Coefficient));
 }
 
+// Transfer count coefficients between disjoint ranges.  Both pointers must
+// designate valid storage, even when count is zero, as required by memcpy.
+inline void
+relocate_coefficients(Coefficient* to, Coefficient* from,
+                      std::size_t count) noexcept {
+  std::memcpy(to, from, sizeof(Coefficient) * count);
+}
+
 #if defined(__GNUC__) && !defined(__INTEL_COMPILER) \
   && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
 #pragma GCC diagnostic pop

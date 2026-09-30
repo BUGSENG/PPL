@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 #include "Dense_Row_defs.hh"
 #include "Coefficient_defs.hh"
+#include "Coefficient_relocation.hh"
 #include "assertions.hh"
 #include "Sparse_Row_defs.hh"
 #include <iostream>
@@ -55,18 +56,7 @@ PPL::Dense_Row::resize(const dimension_type new_size) {
 
       if (impl.vec != nullptr) {
 
-#if defined(__GNUC__) && !defined(__INTEL_COMPILER)     \
-  && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wclass-memaccess"
-#endif
-
-        memcpy(new_vec, impl.vec, sizeof(Coefficient) * impl.size);
-
-#if defined(__GNUC__) && !defined(__INTEL_COMPILER) \
-  && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
-#pragma GCC diagnostic pop
-#endif
+        relocate_coefficients(new_vec, impl.vec, impl.size);
 
         impl.coeff_allocator.deallocate(impl.vec, impl.capacity);
       }
@@ -113,18 +103,7 @@ PPL::Dense_Row::resize(const dimension_type new_size,
 
     PPL_ASSERT(impl.vec != nullptr);
 
-#if defined(__GNUC__) && !defined(__INTEL_COMPILER)     \
-  && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wclass-memaccess"
-#endif
-
-    memcpy(new_vec, impl.vec, sizeof(Coefficient) * impl.size);
-
-#if defined(__GNUC__) && !defined(__INTEL_COMPILER) \
-  && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
-#pragma GCC diagnostic pop
-#endif
+    relocate_coefficients(new_vec, impl.vec, impl.size);
 
     impl.coeff_allocator.deallocate(impl.vec, impl.capacity);
 
@@ -138,18 +117,7 @@ PPL::Dense_Row::resize(const dimension_type new_size,
 
       if (impl.vec != nullptr) {
 
-#if defined(__GNUC__) && !defined(__INTEL_COMPILER)     \
-  && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wclass-memaccess"
-#endif
-
-        memcpy(new_vec, impl.vec, sizeof(Coefficient) * impl.size);
-
-#if defined(__GNUC__) && !defined(__INTEL_COMPILER) \
-  && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
-#pragma GCC diagnostic pop
-#endif
+        relocate_coefficients(new_vec, impl.vec, impl.size);
 
         impl.coeff_allocator.deallocate(impl.vec, impl.capacity);
       }
