@@ -437,12 +437,14 @@ PPL::Polyhedron
     if ((g.is_point() && closed) || (g.is_closure_point() && !closed)) {
       // If in `H79.con_sys' there is already an inequality constraint
       // saturating this point, then there is no need to produce another
-      // constraint.
+      // constraint.  For NNC polyhedra, disregard the internal epsilon
+      // bounds: they do not define the boundary of the represented set.
       bool lies_on_the_boundary_of_H79 = false;
       const Constraint_System& H79_cs = H79.con_sys;
       for (dimension_type j = H79_cs.num_rows(); j-- > 0; ) {
         const Constraint& c = H79_cs[j];
-        if (c.is_inequality() && Scalar_Products::sign(c, g) == 0) {
+        if (c.is_inequality() && Scalar_Products::sign(c, g) == 0
+            && (closed || !c.is_tautological())) {
           lies_on_the_boundary_of_H79 = true;
           break;
         }
@@ -452,11 +454,13 @@ PPL::Polyhedron
       }
 
       // Consider all the constraints in `x_minus_H79_cs'
-      // that are saturated by the point `g'.
+      // that are saturated by the point `g'.  Internal epsilon bounds
+      // must not count as facets to be combined.
       combining_cs.clear();
       for (dimension_type j = x_minus_H79_cs_num_rows; j-- > 0; ) {
         const Constraint& c = x_minus_H79_cs[j];
-        if (Scalar_Products::sign(c, g) == 0) {
+        if (Scalar_Products::sign(c, g) == 0
+            && (closed || !c.is_tautological())) {
           combining_cs.insert(c);
         }
       }

@@ -20,7 +20,6 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
-#include <type_traits>
 
 namespace {
 
@@ -810,8 +809,8 @@ test23() {
 
 // Common boundary points can disappear under H79 widening.  Definition 13
 // of BagnaraHRZ05SCP combines the two tilted facets meeting at the origin,
-// retaining the strip's lower boundary.  The corresponding NNC examples
-// require a strict lower bound (possibly obtained by another heuristic).
+// retaining the strip's lower boundary.  Combining a strict and a
+// non-strict facet must retain a strict lower bound in the NNC examples.
 // The extra coordinates test an affine hull
 // equality and an unconstrained line without changing the planar geometry.
 template <typename PH>
@@ -875,7 +874,7 @@ test24() {
 // by the axes and A+B<=3; H79 retains only the diagonal upper bound.
 template <typename PH>
 bool
-check_singleton_facets(const bool strict) {
+check_singleton_facets(const bool strict, const bool from_generators) {
   Variable A(0);
   Variable B(1);
   PH previous(2);
@@ -895,6 +894,10 @@ check_singleton_facets(const bool strict) {
   expected.add_constraint(A + B <= 3);
   PH h79_expected(2);
   h79_expected.add_constraint(A + B <= 3);
+  if (from_generators) {
+    previous = PH(previous.minimized_generators());
+    current = PH(current.minimized_generators());
+  }
   const PH previous_copy(previous);
   const PH current_copy(current);
   PH standard(current);
@@ -903,18 +906,18 @@ check_singleton_facets(const bool strict) {
   const bool ok = current_copy.contains(previous_copy)
     && previous == previous_copy && current.contains(current_copy)
     && standard == h79_expected && standard.contains(current)
-    && (std::is_same<PH, NNC_Polyhedron>::value || current == expected);
-  // For NNC shapes, internal epsilon constraints can prevent this
-  // heuristic from retaining the axis bounds.  Check soundness and the
-  // common diagonal bound without requiring today's precision loss.
+    && current == expected;
   print_constraints(current, "*** widening with singleton boundary facets ***");
   return ok;
 }
 
 bool
 test25() {
-  bool ok = check_singleton_facets<C_Polyhedron>(false);
-  ok &= check_singleton_facets<NNC_Polyhedron>(true);
+  bool ok = true;
+  for (unsigned generators = 0; generators != 2; ++generators) {
+    ok &= check_singleton_facets<C_Polyhedron>(false, generators);
+    ok &= check_singleton_facets<NNC_Polyhedron>(true, generators);
+  }
   return ok;
 }
 
@@ -946,6 +949,43 @@ test26() {
     && previous == previous_copy && current.is_universe();
 }
 
+bool
+test27() {
+  Variable A(0);
+  Variable B(1);
+  for (unsigned strict = 0; strict != 2; ++strict) {
+    NNC_Polyhedron previous(2);
+    previous.add_constraint(A >= 0);
+    previous.add_constraint(strict ? B > 0 : B >= 0);
+    previous.add_constraint(A + B <= 1);
+    NNC_Polyhedron current(2);
+    current.add_constraint(strict ? B > 0 : B >= 0);
+    current.add_constraint(A + B >= 0);
+    current.add_constraint(2*A + B <= 4);
+    current.add_constraint(-A + 2*B <= 3);
+    NNC_Polyhedron expected(2);
+    expected.add_constraint(strict ? B > 0 : B >= 0);
+    const NNC_Polyhedron previous_copy(previous);
+    const NNC_Polyhedron current_copy(current);
+    NNC_Polyhedron standard(current);
+    standard.H79_widening_assign(previous);
+    current.BHRZ03_widening_assign(previous);
+    // The origin saturates the discarded A+B>=0, but is already on
+    // H79's genuine boundary B=0, even when B>0 excludes that boundary.
+    // It must not retain the extra facet.  The other old vertices give
+    // no new facets, and evolution rays span the plane before intersecting
+    // H79.  The result is exactly the halfplane, not the smaller wedge.
+    print_constraints(current, "*** widening on a genuine H79 boundary ***");
+    if (!current_copy.contains(previous_copy) || previous != previous_copy
+        || !current.contains(current_copy) || standard != expected
+        || current != expected) {
+      print_constraints(expected, "*** expected halfplane ***");
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -975,4 +1015,5 @@ BEGIN_MAIN
   DO_TEST(test24);
   DO_TEST(test25);
   DO_TEST(test26);
+  DO_TEST(test27);
 END_MAIN
