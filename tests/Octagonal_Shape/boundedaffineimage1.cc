@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 
 namespace {
 
@@ -576,6 +577,105 @@ test18() {
   return false;
 }
 
+enum Expected_Result {
+  EXACT_IMAGE,
+  EXACT_OCTAGONAL_HULL,
+  ENCLOSURE
+};
+
+// Build the concrete image from the old/new-state relation, independently
+// of the affine transformers.  Only the target needs a fresh coordinate:
+// the other coordinates have the same value before and after the update.
+bool
+check_bounded_image(const TOctagonal_Shape& input, const Variable var,
+                    const Linear_Expression& lb,
+                    const Linear_Expression& ub, const int denominator,
+                    const Octagonal_Shape<mpq_class>& expected,
+                    const Expected_Result expectation = EXACT_IMAGE) {
+  const dimension_type dim = input.space_dimension();
+  C_Polyhedron reference(dim);
+  reference.add_constraints(input.constraints());
+  reference.add_space_dimensions_and_embed(1);
+  const Variable fresh(dim);
+  if (denominator > 0) {
+    reference.add_constraint(denominator*fresh >= lb);
+    reference.add_constraint(denominator*fresh <= ub);
+  }
+  else {
+    reference.add_constraint(denominator*fresh <= lb);
+    reference.add_constraint(denominator*fresh >= ub);
+  }
+  Partial_Function swap;
+  for (dimension_type i = 0; i < dim; ++i) {
+    swap.insert(i, i == var.id() ? dim : i);
+  }
+  swap.insert(dim, var.id());
+  reference.map_space_dimensions(swap);
+  reference.remove_higher_space_dimensions(dim);
+
+  TOctagonal_Shape result(input);
+  result.bounded_affine_image(var, lb, ub, denominator);
+  C_Polyhedron result_poly(dim);
+  result_poly.add_constraints(result.constraints());
+  C_Polyhedron expected_poly(dim);
+  expected_poly.add_constraints(expected.constraints());
+  const bool reference_ok = expectation == EXACT_IMAGE
+    ? reference == expected_poly : expected_poly.contains(reference);
+  const bool sound = result_poly.contains(reference);
+  const bool precise = expectation == ENCLOSURE
+    ? expected_poly.contains(result_poly)
+    : Octagonal_Shape<mpq_class>(result) == expected;
+
+  using IO_Operators::operator<<;
+  nout << "bounded image of variable " << var.id()
+       << ": [" << lb << ", " << ub << "] / " << denominator << endl;
+  if (!reference_ok || !sound || !precise) {
+    nout << "reference_ok = " << reference_ok
+         << ", sound = " << sound << ", precise = " << precise << endl;
+    print_constraints(input, "*** input ***");
+    print_constraints(reference, "*** exact relation image ***");
+    print_constraints(result, "*** computed image ***");
+    print_constraints(expected, "*** expected image or enclosure ***");
+    return false;
+  }
+  return true;
+}
+
+bool
+test19() {
+  // Overwriting v forgets v = w + 1, while preserving the correlation
+  // between w and z.  Both new bounds are exactly octagonal.
+  const std::array<dimension_type, 2> target_ids = {{0, 2}};
+  const std::array<int, 2> signs = {{-1, 1}};
+  const std::array<int, 2> denominators = {{1, -2}};
+  for (const dimension_type target_id : target_ids) {
+    const Variable v(target_id);
+    const Variable w(2 - target_id);
+    const Variable z(1);
+    TOctagonal_Shape input(3);
+    input.add_constraint(v - w == 1);
+    input.add_constraint(w >= -2);
+    input.add_constraint(w <= 2);
+    input.add_constraint(z - w >= 1);
+    input.add_constraint(z - w <= 3);
+    for (const int sign : signs) {
+      Octagonal_Shape<mpq_class> expected(3);
+      expected.add_constraint(w >= -2);
+      expected.add_constraint(w <= 2);
+      expected.add_constraint(z - w >= 1);
+      expected.add_constraint(z - w <= 3);
+      expected.add_constraint(v - sign*w >= 1);
+      expected.add_constraint(v - sign*w <= 3);
+      for (const int d : denominators) {
+        if (!check_bounded_image(input, v, d*(sign*w + 1),
+                                 d*(sign*w + 3), d, expected)) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -597,4 +697,5 @@ BEGIN_MAIN
   DO_TEST(test16);
   DO_TEST(test17);
   DO_TEST(test18);
+  DO_TEST(test19);
 END_MAIN
