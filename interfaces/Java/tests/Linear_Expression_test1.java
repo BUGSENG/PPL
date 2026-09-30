@@ -1,0 +1,149 @@
+/* Test Java callbacks used to convert linear expressions.
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+import parma_polyhedra_library.*;
+
+public class Linear_Expression_test1 {
+    static {
+        System.loadLibrary("ppl_java");
+    }
+
+    // Preserve the supplied argument across Constraint's Java-side clone.
+    // Its id() callback must be reached while converting the expression in JNI.
+    private static class Callback_Expression extends Linear_Expression_Variable {
+        Callback_Expression(Variable variable) {
+            super(new Variable(0));
+            arg = variable;
+        }
+
+        public Callback_Expression clone() {
+            return new Callback_Expression(arg);
+        }
+    }
+
+    private static Constraint lower_bound(Linear_Expression expression) {
+        return new Constraint(expression, Relation_Symbol.GREATER_OR_EQUAL,
+            new Linear_Expression_Coefficient(new Coefficient(0)));
+    }
+
+    public static boolean test01() {
+        MIP_Problem mip = new MIP_Problem(1);
+        try {
+            Linear_Expression expression
+                = new Linear_Expression_Variable(new Variable(0));
+            mip.add_constraint(lower_bound(expression));
+            return !expression.is_zero() && mip.constraints().size() == 1;
+        }
+        finally {
+            mip.free();
+        }
+    }
+
+    public static boolean test02() {
+        final RuntimeException failure = new RuntimeException("Variable callback");
+        Variable variable = new Variable(0) {
+            public long id() {
+                throw failure;
+            }
+        };
+        Constraint constraint = new Constraint(new Callback_Expression(variable),
+            Relation_Symbol.GREATER_OR_EQUAL,
+            new Linear_Expression_Variable(new Variable(1)));
+        MIP_Problem mip = new MIP_Problem(2);
+        try {
+            try {
+                mip.add_constraint(constraint);
+                return false;
+            }
+            catch (RuntimeException e) {
+                // The native operation must neither replace the exception nor
+                // modify the problem after the failed argument conversion.
+                return e == failure && mip.constraints().isEmpty();
+            }
+        }
+        finally {
+            mip.free();
+        }
+    }
+
+    private static Object[] printable_objects(Linear_Expression expression) {
+        Constraint constraint = lower_bound(expression);
+        Generator generator = Generator.line(expression);
+        Grid_Generator grid_generator = Grid_Generator.grid_line(expression);
+        Congruence congruence = new Congruence(expression,
+            new Linear_Expression_Coefficient(new Coefficient(0)),
+            new Coefficient(2));
+        Artificial_Parameter parameter
+            = new Artificial_Parameter(expression, new Coefficient(2));
+        Constraint_System constraints = new Constraint_System();
+        constraints.add(constraint);
+        Generator_System generators = new Generator_System();
+        generators.add(generator);
+        Grid_Generator_System grid_generators = new Grid_Generator_System();
+        grid_generators.add(grid_generator);
+        Congruence_System congruences = new Congruence_System();
+        congruences.add(congruence);
+        return new Object[] { expression, constraint, generator, grid_generator,
+            congruence, parameter, constraints, generators, grid_generators,
+            congruences };
+    }
+
+    public static boolean test04() {
+        Linear_Expression expression = new Callback_Expression(new Variable(0));
+        for (Object object : printable_objects(expression)) {
+            PPL_Test.println_if_noisy("Normal toString: "
+                                      + object.getClass().getSimpleName());
+            String output = object.toString();
+            if (output == null || output.isEmpty())
+                return false;
+        }
+        return true;
+    }
+
+    public static boolean test05() {
+        final RuntimeException failure = new RuntimeException("Printing callback");
+        Variable variable = new Variable(0) {
+            public long id() {
+                throw failure;
+            }
+        };
+        Linear_Expression expression = new Callback_Expression(variable);
+        for (Object object : printable_objects(expression)) {
+            PPL_Test.println_if_noisy("Throwing toString: "
+                                      + object.getClass().getSimpleName());
+            try {
+                object.toString();
+                return false;
+            }
+            catch (RuntimeException e) {
+                if (e != failure)
+                    return false;
+            }
+        }
+        return true;
+    }
+
+    public static void main(String[] args) {
+        Parma_Polyhedra_Library.initialize_library();
+        boolean ok = Test_Executor.executeTests(Linear_Expression_test1.class);
+        Parma_Polyhedra_Library.finalize_library();
+        System.exit(ok ? 0 : 1);
+    }
+}

@@ -1325,11 +1325,15 @@ Java_parma_1polyhedra_1library_Variable_setStringifier
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Linear_1Expression_toString
 (JNIEnv* env, jobject j_this) {
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-  Linear_Expression ppl_le = build_cxx_linear_expression(env, j_this);
-  std::ostringstream s;
-  s << ppl_le;
-  return env->NewStringUTF(s.str().c_str());
+  try {
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    Linear_Expression ppl_le = build_cxx_linear_expression(env, j_this);
+    std::ostringstream s;
+    s << ppl_le;
+    return env->NewStringUTF(s.str().c_str());
+  }
+  CATCH_ALL;
+  return 0;
 }
 
 JNIEXPORT jstring JNICALL
@@ -1348,11 +1352,15 @@ Java_parma_1polyhedra_1library_Linear_1Expression_ascii_1dump
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Generator_toString
 (JNIEnv* env, jobject g) {
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-  std::ostringstream s;
-  Generator ppl_g = build_cxx_generator(env, g);
-  s << ppl_g;
-  return env->NewStringUTF(s.str().c_str());
+  try {
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    std::ostringstream s;
+    Generator ppl_g = build_cxx_generator(env, g);
+    s << ppl_g;
+    return env->NewStringUTF(s.str().c_str());
+  }
+  CATCH_ALL;
+  return 0;
 }
 
 JNIEXPORT jstring JNICALL
@@ -1371,11 +1379,15 @@ Java_parma_1polyhedra_1library_Generator_ascii_1dump
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Constraint_toString
 (JNIEnv* env, jobject c) {
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-  std::ostringstream s;
-  Constraint ppl_c = build_cxx_constraint(env, c);
-  s << ppl_c;
-  return env->NewStringUTF(s.str().c_str());
+  try {
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    std::ostringstream s;
+    Constraint ppl_c = build_cxx_constraint(env, c);
+    s << ppl_c;
+    return env->NewStringUTF(s.str().c_str());
+  }
+  CATCH_ALL;
+  return 0;
 }
 
 JNIEXPORT jstring JNICALL
@@ -1394,11 +1406,15 @@ Java_parma_1polyhedra_1library_Constraint_ascii_1dump
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Grid_1Generator_toString
 (JNIEnv* env, jobject g) {
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-  std::ostringstream s;
-  Grid_Generator ppl_g = build_cxx_grid_generator(env, g);
-  s << ppl_g;
-  return env->NewStringUTF(s.str().c_str());
+  try {
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    std::ostringstream s;
+    Grid_Generator ppl_g = build_cxx_grid_generator(env, g);
+    s << ppl_g;
+    return env->NewStringUTF(s.str().c_str());
+  }
+  CATCH_ALL;
+  return 0;
 }
 
 JNIEXPORT jstring JNICALL
@@ -1417,11 +1433,15 @@ Java_parma_1polyhedra_1library_Grid_1Generator_ascii_1dump
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Congruence_toString
 (JNIEnv* env, jobject g) {
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-  std::ostringstream s;
-  Congruence ppl_g = build_cxx_congruence(env, g);
-  s << ppl_g;
-  return env->NewStringUTF(s.str().c_str());
+  try {
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    std::ostringstream s;
+    Congruence ppl_g = build_cxx_congruence(env, g);
+    s << ppl_g;
+    return env->NewStringUTF(s.str().c_str());
+  }
+  CATCH_ALL;
+  return 0;
 }
 
 JNIEXPORT jstring JNICALL
@@ -1440,11 +1460,15 @@ Java_parma_1polyhedra_1library_Congruence_ascii_1dump
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Grid_1Generator_1System_toString
 (JNIEnv* env, jobject ggs) {
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-  std::ostringstream s;
-  Grid_Generator_System ppl_ggs = build_cxx_grid_generator_system(env, ggs);
-  s << ppl_ggs;
-  return env->NewStringUTF(s.str().c_str());
+  try {
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    std::ostringstream s;
+    Grid_Generator_System ppl_ggs = build_cxx_grid_generator_system(env, ggs);
+    s << ppl_ggs;
+    return env->NewStringUTF(s.str().c_str());
+  }
+  CATCH_ALL;
+  return 0;
 }
 
 JNIEXPORT jstring JNICALL
@@ -1463,11 +1487,15 @@ Java_parma_1polyhedra_1library_Grid_1Generator_1System_ascii_1dump
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Generator_1System_toString
 (JNIEnv* env, jobject gs) {
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-  std::ostringstream s;
-  Generator_System ppl_gs = build_cxx_generator_system(env, gs);
-  s << ppl_gs;
-  return env->NewStringUTF(s.str().c_str());
+  try {
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    std::ostringstream s;
+    Generator_System ppl_gs = build_cxx_generator_system(env, gs);
+    s << ppl_gs;
+    return env->NewStringUTF(s.str().c_str());
+  }
+  CATCH_ALL;
+  return 0;
 }
 
 JNIEXPORT jstring JNICALL
@@ -1486,11 +1514,15 @@ Java_parma_1polyhedra_1library_Generator_1System_ascii_1dump
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Constraint_1System_toString
 (JNIEnv* env, jobject cs) {
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-  std::ostringstream s;
-  Constraint_System ppl_cs = build_cxx_constraint_system(env, cs);
-  s << ppl_cs;
-  return env->NewStringUTF(s.str().c_str());
+  try {
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    std::ostringstream s;
+    Constraint_System ppl_cs = build_cxx_constraint_system(env, cs);
+    s << ppl_cs;
+    return env->NewStringUTF(s.str().c_str());
+  }
+  CATCH_ALL;
+  return 0;
 }
 
 
@@ -1510,11 +1542,15 @@ Java_parma_1polyhedra_1library_Constraint_1System_ascii_1dump
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Congruence_1System_toString
 (JNIEnv* env, jobject cgs) {
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-  std::ostringstream s;
-  Congruence_System ppl_cgs = build_cxx_congruence_system(env, cgs);
-  s << ppl_cgs;
-  return env->NewStringUTF(s.str().c_str());
+  try {
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    std::ostringstream s;
+    Congruence_System ppl_cgs = build_cxx_congruence_system(env, cgs);
+    s << ppl_cgs;
+    return env->NewStringUTF(s.str().c_str());
+  }
+  CATCH_ALL;
+  return 0;
 }
 
 JNIEXPORT jstring JNICALL
@@ -2160,12 +2196,16 @@ Java_parma_1polyhedra_1library_Artificial_1Parameter_ascii_1dump
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Artificial_1Parameter_toString
 (JNIEnv* env, jobject j_this) {
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-  std::ostringstream s;
-  PIP_Tree_Node::Artificial_Parameter ppl_art
-    = build_cxx_artificial_parameter(env, j_this);
-  s << ppl_art;
-  return env->NewStringUTF(s.str().c_str());
+  try {
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    std::ostringstream s;
+    PIP_Tree_Node::Artificial_Parameter ppl_art
+      = build_cxx_artificial_parameter(env, j_this);
+    s << ppl_art;
+    return env->NewStringUTF(s.str().c_str());
+  }
+  CATCH_ALL;
+  return 0;
 }
 
 JNIEXPORT void JNICALL
