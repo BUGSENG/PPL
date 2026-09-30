@@ -439,7 +439,7 @@ process_options(int argc, char* argv[]) {
       else if (((unsigned long) l) > ULONG_MAX/(1024*1024))
         max_bytes_of_virtual_memory = ULONG_MAX;
       else
-        max_bytes_of_virtual_memory = l*1024*1024;
+        max_bytes_of_virtual_memory = (unsigned long) l*1024*1024;
       break;
 
     case 'o':

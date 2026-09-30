@@ -76,8 +76,11 @@ $(top_builddir)/interfaces/C/libppl_c.la \
 $(top_builddir)/src/libppl.la \
 @extra_libraries@
 
-check_PROGRAMS = timings1 timings1_noassert
+check_PROGRAMS = timings1 timings1_noassert memory1
 TESTS = $(check_PROGRAMS) check_output_test
+memory1_SOURCES = memory1.c dummy.cc
+memory1_CFLAGS = $(ppl_lpsol_CFLAGS)
+memory1_LDADD = $(ppl_lpsol_LDADD)
 timings1_SOURCES = timings1.c dummy.cc
 timings1_CFLAGS = $(ppl_lpsol_CFLAGS)
 timings1_LDADD = $(ppl_lpsol_LDADD)
