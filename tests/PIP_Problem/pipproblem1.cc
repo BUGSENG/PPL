@@ -1049,6 +1049,76 @@ test30() {
   return check_sparse_pivot_rows(0, 1);
 }
 
+bool
+test31() {
+  const Variable x(0), y(1), p(2), q(3);
+  for (bool maximum : {false, true}) {
+    PIP_Problem problem(4);
+    problem.add_to_parameter_space_dimensions(Variables_Set(p, q));
+    problem.set_control_parameter(
+      maximum ? PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN
+              : PIP_Problem::PIVOT_ROW_STRATEGY_FIRST);
+    problem.add_constraint(x >= q);
+    problem.add_constraint(x + y >= p);
+    problem.add_constraint(x + y <= 6);
+    problem.add_constraint(p >= 1);
+    problem.add_constraint(q >= 1);
+    problem.add_constraint(p <= 3);
+    problem.add_constraint(q <= 3);
+    if (problem.solve() != OPTIMIZED_PIP_PROBLEM
+        || problem.solution() == nullptr || !problem.solution()->OK()) {
+      return false;
+    }
+    if (maximum) {
+      // The row-first comparison encounters q in the x>=q row before p
+      // in the x+y>=p row.  It chooses the x+y>=p pivot first, producing
+      // the p-q>=0 guard.  A column-first comparison reverses this guard,
+      // although both trees describe the same optimal solutions.
+      const PIP_Decision_Node* root = problem.solution()->as_decision();
+      if (root == nullptr || root->art_parameter_count() != 0) {
+        return false;
+      }
+      const Constraint_System& guards = root->constraints();
+      if (std::distance(guards.begin(), guards.end()) != 1) {
+        return false;
+      }
+      const Constraint& guard = *guards.begin();
+      if (!guard.is_inequality() || guard.coefficient(p) != 1
+          || guard.coefficient(q) != -1 || guard.inhomogeneous_term() != 0) {
+        print_constraints(guards, "*** unexpected pivot-priority guard ***");
+        return false;
+      }
+    }
+    for (int pv = 1; pv <= 3; ++pv) {
+      for (int qv = 1; qv <= 3; ++qv) {
+        bool expected = false;
+        std::array<Coefficient, 2> expected_answer;
+        // Nonnegativity and x+y<=6 bound this complete lexical enumeration.
+        for (int xv = 0; xv <= 6 && !expected; ++xv) {
+          for (int yv = 0; yv <= 6 - xv; ++yv) {
+            if (xv >= qv && xv + yv >= pv) {
+              expected = true;
+              expected_answer = {{xv, yv}};
+              break;
+            }
+          }
+        }
+        std::vector<Coefficient> values(4);
+        values.at(p.id()) = pv;
+        values.at(q.id()) = qv;
+        std::array<Coefficient, 2> answer;
+        if (!expected || !evaluate_pip_tree(problem.solution(), values, answer)
+            || answer != expected_answer) {
+          return false;
+        }
+      }
+    }
+    nout << "pivot-priority oracle: maximum " << maximum
+         << ", checked 9" << endl;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1082,4 +1152,5 @@ BEGIN_MAIN
   DO_TEST(test28);
   DO_TEST(test29);
   DO_TEST(test30);
+  DO_TEST(test31);
 END_MAIN

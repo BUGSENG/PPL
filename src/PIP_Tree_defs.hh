@@ -442,12 +442,14 @@ private:
     /*! \brief
       Compares two pivot row and column pairs before pivoting.
 
-      The algorithm searches the first (ie, leftmost) column \f$k\f$ in
-      parameter matrix for which the \f$c=s_{*j}\frac{t_{ik}}{s_{ij}}\f$
-      and \f$c'=s_{*j'}\frac{t_{i'k}}{s_{i'j'}}\f$ columns are different,
-      where \f$s_{*j}\f$ denotes the \f$j\f$<sup>th</sup> column from the
-      \f$s\f$ matrix and \f$s_{*j'}\f$ is the \f$j'\f$<sup>th</sup> column
-      of \f$s\f$.
+      For each parameter column \f$k\f$, consider the columns
+      \f$c=s_{*j}\frac{t_{ik}}{s_{ij}}\f$ and
+      \f$c'=s_{*j'}\frac{t_{i'k}}{s_{i'j'}}\f$, where \f$s_{*j}\f$ and
+      \f$s_{*j'}\f$ denote columns of the stored \f$s\f$ matrix.
+      To choose \f$k\f$, scan stored tableau rows in order and, within each
+      row, scan parameter columns from left to right. Stop at the first
+      entry where \f$c\f$ and \f$c'\f$ differ. An earlier tableau row
+      therefore takes priority over an earlier parameter column.
 
       \f$c\f$ is the computed column that would be subtracted to column
       \f$k\f$ in parameter matrix if pivoting is done using the \f$(i,j)\f$
@@ -456,13 +458,18 @@ private:
       \f$k\f$ in parameter matrix if pivoting is done using the
       \f$(i',j')\f$ row and column pair.
 
-      The test is true if the computed \f$-c\f$ column is lexicographically
-      bigger than the \f$-c'\f$ column. Due to the column ordering in the
-      parameter matrix of the tableau, leftmost search will enforce solution
-      increase with respect to the following priority order:
+      Within each stored tableau row, the parameter columns are considered
+      in this order:
        - the constant term
        - the coefficients for the original parameters
-       - the coefficients for the oldest artificial parameters.
+       - the coefficients for the artificial parameters in introduction order.
+
+      For the selected \f$k\f$, compare the full columns in the variable
+      order represented by \p mapping, restoring the implicit identity rows
+      using \p mapping and \p basis. The test is true if \f$c\f$ is
+      lexicographically bigger than \f$c'\f$ (equivalently, \f$-c\f$ is
+      smaller than \f$-c'\f$).
+      If no stored entry differs, the test is false.
 
       \return
       \c true if pivot row and column pair \f$(i,j)\f$ is more

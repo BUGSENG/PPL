@@ -725,7 +725,15 @@ public:
 
     //! Choose the first row with negative parameter sign.
     PIVOT_ROW_STRATEGY_FIRST,
-    //! Choose a row that generates a lexicographically maximal pivot column.
+    /*! \brief
+      Choose a row using lexicographic pivot-column comparisons.
+
+      This heuristic scans stored tableau rows first and parameter columns
+      within each row. The first difference between two candidate pivot
+      updates selects the parameter column to compare lexicographically.
+      Within each row, the constant term precedes the original parameters
+      and then the artificial parameters in order of introduction.
+    */
     PIVOT_ROW_STRATEGY_MAX_COLUMN,
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
