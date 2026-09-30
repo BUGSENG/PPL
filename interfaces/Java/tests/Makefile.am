@@ -72,6 +72,7 @@ PPL_DLOPEN = -dlopen ../../../src/libppl.la
 java_test_environment = \
 $(LIBTOOL) --mode=execute $(PPL_DLOPEN) $(PWL_DLOPEN) \
 	$(JAVA) -classpath .:../ppl_java.jar \
+		-Dppl.thread_safe=$(java_test_thread_safe) \
 		-Djava.library.path=../jni/.libs
 
 ppl_java_generated_tests.java: $(interface_generator_dependencies)
@@ -82,10 +83,14 @@ ppl_java_generated_tests.java: $(interface_generator_dependencies)
 
 if THREAD_SAFE
 
+java_test_thread_safe = true
+
 check_thread_safety:
 	$(java_test_environment) Variable_Output_thread_safe1
 
 else !THREAD_SAFE
+
+java_test_thread_safe = false
 
 check_thread_safety:
 

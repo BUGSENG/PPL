@@ -37,6 +37,13 @@ public class Parma_Polyhedra_Library_test2 {
     // This code tests the timeout functions.
     public static boolean test01() {
         int csecs = 50;
+        if (Boolean.getBoolean("ppl.thread_safe")) {
+            boolean set_rejected = rejects_timeout_operation(
+                () -> Parma_Polyhedra_Library.set_timeout(csecs));
+            boolean reset_rejected = rejects_timeout_operation(
+                () -> Parma_Polyhedra_Library.reset_timeout());
+            return set_rejected && reset_rejected;
+        }
         int max_dimension = 20;
         return timed_compute_open_hypercube_generators(csecs, max_dimension);
     }
@@ -44,9 +51,28 @@ public class Parma_Polyhedra_Library_test2 {
     // This code tests the deterministic timeout functions.
     public static boolean test02() {
         int weight = 2000;
+        if (Boolean.getBoolean("ppl.thread_safe")) {
+            boolean set_rejected = rejects_timeout_operation(
+                () -> Parma_Polyhedra_Library.set_deterministic_timeout(weight, 0));
+            boolean reset_rejected = rejects_timeout_operation(
+                () -> Parma_Polyhedra_Library.reset_deterministic_timeout());
+            return set_rejected && reset_rejected;
+        }
         int max_dimension = 20;
         return weighted_compute_open_hypercube_generators(weight,
                                                           max_dimension);
+    }
+
+    private static boolean rejects_timeout_operation(Runnable operation) {
+        try {
+            operation.run();
+        } catch (Logic_Error_Exception e) {
+            PPL_Test.println_if_noisy("Expected unsupported timeout operation:");
+            PPL_Test.println_if_noisy(e.getMessage());
+            return true;
+        }
+        PPL_Test.println_if_noisy("Unsupported timeout operation was accepted!");
+        return false;
     }
 
     public static boolean test03() {
