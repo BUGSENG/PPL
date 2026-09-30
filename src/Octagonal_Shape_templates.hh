@@ -6157,12 +6157,26 @@ Octagonal_Shape<T>
             }
             else {
               // Here `w_coeff == -denominator'.
-              // `expr' is of the form: -a*var + b.
-              N& m_v_cv = matrix[n_var][n_var + 1];
+              // For v' <= -v + b/denominator, each old bound
+              // -v +/- w <= c gives v' +/- w <= c + b/denominator.
+              // Read each old bound before forgetting its direction.
+              row_iterator m_iter = m_begin + n_var;
+              row_reference m_v = *m_iter;
+              row_reference m_cv = *(++m_iter);
+              for (dimension_type k = n_var; k-- > 0; ) {
+                add_assign_r(m_cv[k], m_v[k], d, ROUND_UP);
+                assign_r(m_v[k], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              for (++m_iter; m_iter != m_end; ++m_iter) {
+                row_reference m_i = *m_iter;
+                add_assign_r(m_i[n_var], m_i[n_var + 1], d, ROUND_UP);
+                assign_r(m_i[n_var + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              // Unary bounds encode twice the target variable.
+              N& m_v_cv = m_v[n_var + 1];
               mul_2exp_assign_r(d, d, 1, ROUND_UP);
-              add_assign_r(matrix[n_var + 1][n_var], m_v_cv, d, ROUND_UP);
+              add_assign_r(m_cv[n_var], m_v_cv, d, ROUND_UP);
               assign_r(m_v_cv, PLUS_INFINITY, ROUND_NOT_NEEDED);
-              forget_binary_octagonal_constraints(var_id);
             }
           }
           else {
@@ -6228,12 +6242,26 @@ Octagonal_Shape<T>
             }
             else {
               // Here `w_coeff == -denominator'.
-              // `expr' is of the form: -a*var + b.
-              N& m_cv_v = matrix[n_var + 1][n_var];
+              // For v' >= -v + b/denominator, each old bound
+              // v +/- w <= c gives -v' +/- w <= c - b/denominator.
+              // Here `d' approximates -b/denominator from above.
+              row_iterator m_iter = m_begin + n_var;
+              row_reference m_v = *m_iter;
+              row_reference m_cv = *(++m_iter);
+              for (dimension_type k = n_var; k-- > 0; ) {
+                add_assign_r(m_v[k], m_cv[k], d, ROUND_UP);
+                assign_r(m_cv[k], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              for (++m_iter; m_iter != m_end; ++m_iter) {
+                row_reference m_i = *m_iter;
+                add_assign_r(m_i[n_var + 1], m_i[n_var], d, ROUND_UP);
+                assign_r(m_i[n_var], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              // Unary bounds encode twice the target variable.
+              N& m_cv_v = m_cv[n_var];
               mul_2exp_assign_r(d, d, 1, ROUND_UP);
-              add_assign_r(matrix[n_var][n_var + 1], m_cv_v, d, ROUND_UP);
+              add_assign_r(m_v[n_var + 1], m_cv_v, d, ROUND_UP);
               assign_r(m_cv_v, PLUS_INFINITY, ROUND_NOT_NEEDED);
-              forget_binary_octagonal_constraints(var_id);
             }
           }
           else {

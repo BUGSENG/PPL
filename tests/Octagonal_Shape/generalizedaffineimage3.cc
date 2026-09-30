@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 
 namespace {
 
@@ -565,6 +566,251 @@ test20() {
   return ok;
 }
 
+// Compare with the old/new-state relation, without using a polyhedral
+// affine transformer.  Copy first: extracting input constraints must not
+// close the representation on which the tested operation will run.
+bool
+check_reflected_image(const TOctagonal_Shape& input, const Variable var,
+                      const Relation_Symbol rel, const int numerator,
+                      const int denominator, const C_Polyhedron& expected,
+                      const C_Polyhedron* envelope = nullptr) {
+  TOctagonal_Shape result(input);
+  const dimension_type dim = input.space_dimension();
+  C_Polyhedron reference(dim);
+  reference.add_constraints(input.constraints());
+  reference.add_space_dimensions_and_embed(1);
+  const Variable fresh(dim);
+  const Linear_Expression rhs = -denominator*var + numerator;
+  if ((rel == LESS_OR_EQUAL) == (denominator > 0)) {
+    reference.add_constraint(denominator*fresh <= rhs);
+  }
+  else {
+    reference.add_constraint(denominator*fresh >= rhs);
+  }
+  Partial_Function swap;
+  for (dimension_type i = 0; i < dim; ++i) {
+    swap.insert(i, i == var.id() ? dim : i);
+  }
+  swap.insert(dim, var.id());
+  reference.map_space_dimensions(swap);
+  reference.remove_higher_space_dimensions(dim);
+
+  result.generalized_affine_image(var, rel, rhs, denominator);
+  C_Polyhedron actual(dim);
+  actual.add_constraints(result.constraints());
+  const bool reference_ok = reference == expected;
+  const bool sound = actual.contains(reference);
+  const bool precise = envelope != nullptr
+    ? envelope->contains(actual) : actual == expected;
+  nout << "reflected image of variable " << var.id()
+       << (rel == LESS_OR_EQUAL ? " <= -old + " : " >= -old + ")
+       << numerator << "/" << denominator << endl;
+  if (!reference_ok || !sound || !precise) {
+    nout << "reference_ok = " << reference_ok << ", sound = " << sound
+         << ", precise = " << precise << endl;
+    print_constraints(input, "*** input ***");
+    print_constraints(reference, "*** exact relation image ***");
+    print_constraints(result, "*** computed image ***");
+    print_constraints(expected, "*** expected exact image ***");
+    if (envelope != nullptr) {
+      print_constraints(*envelope, "*** precision envelope ***");
+    }
+    return false;
+  }
+  return true;
+}
+
+bool
+test21() {
+  const std::array<dimension_type, 3> targets = {{0, 1, 2}};
+  const std::array<Relation_Symbol, 2> relations
+    = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
+  for (const dimension_type target : targets) {
+    const Variable v(target);
+    const Variable w((target + 1) % 3);
+    const Variable z((target + 2) % 3);
+    const int offset = static_cast<int>(target) - 1;
+    for (const Relation_Symbol rel : relations) {
+      TOctagonal_Shape input(3);
+      input.add_constraint(v - w == 1);
+      input.add_constraint(w - z == 2);
+      // Test both an already closed input and inputs needing closure.
+      if (target == 1) {
+        input.minimized_constraints();
+      }
+      // Eliminating old v = w + 1 leaves one sum bound and w = z + 2.
+      // None of these three coordinates has a unary bound.
+      C_Polyhedron expected(3);
+      expected.add_constraint(w - z == 2);
+      if (rel == LESS_OR_EQUAL) {
+        expected.add_constraint(v + w <= offset - 1);
+      }
+      else {
+        expected.add_constraint(v + w >= offset - 1);
+      }
+      const int d = rel == LESS_OR_EQUAL ? 2 : -2;
+      if (!check_reflected_image(input, v, rel, d*offset, d, expected)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test22() {
+  const Variable v(0);
+  const Variable w(1);
+  struct Case {
+    bool old_lower;
+    int other_sign;
+    Relation_Symbol rel;
+    int offset;
+  };
+  const std::array<Case, 4> cases = {{{true, 1, LESS_OR_EQUAL, 2},
+                                    {true, -1, GREATER_OR_EQUAL, -2},
+                                    {false, -1, GREATER_OR_EQUAL, 0},
+                                    {false, 1, LESS_OR_EQUAL, 1}}};
+  for (const Case& c : cases) {
+    TOctagonal_Shape input(2);
+    input.add_constraint(w >= 0);
+    if (c.old_lower) {
+      input.add_constraint(v + c.other_sign*w >= 1);
+    }
+    else {
+      input.add_constraint(v + c.other_sign*w <= 1);
+    }
+    C_Polyhedron expected(2);
+    expected.add_constraint(w >= 0);
+    // Only the source bound in the opposite direction survives reflection.
+    // Otherwise the unbounded old target permits every new target value.
+    if (c.old_lower && c.rel == LESS_OR_EQUAL) {
+      expected.add_constraint(v - c.other_sign*w <= c.offset - 1);
+    }
+    else if (!c.old_lower && c.rel == GREATER_OR_EQUAL) {
+      expected.add_constraint(v - c.other_sign*w >= c.offset - 1);
+    }
+    if (!check_reflected_image(input, v, c.rel, -c.offset, -1, expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test23() {
+  const Variable v(0);
+  TOctagonal_Shape input(1);
+  input.add_constraint(v >= -2);
+  input.add_constraint(v <= 3);
+  const std::array<Relation_Symbol, 2> relations
+    = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
+  for (const Relation_Symbol rel : relations) {
+    C_Polyhedron expected(1);
+    if (rel == LESS_OR_EQUAL) {
+      expected.add_constraint(v <= 5);
+    }
+    else {
+      expected.add_constraint(v >= 0);
+    }
+    if (!check_reflected_image(input, v, rel, 3, 1, expected)) {
+      return false;
+    }
+    const TOctagonal_Shape empty(3, EMPTY);
+    const C_Polyhedron expected_empty(3, EMPTY);
+    if (!check_reflected_image(empty, Variable(1), rel, -3, -1,
+                               expected_empty)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test24() {
+  const Variable v(0);
+  const Variable w(1);
+  TOctagonal_Shape input(2);
+  input.add_constraint(v - w == 1);
+  const std::array<int, 3> denominators = {{2, 3, -3}};
+  const std::array<Relation_Symbol, 2> relations
+    = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
+  typedef TOctagonal_Shape::coefficient_type_base Base;
+  for (const int d : denominators) {
+    // The exact sum bound is c - 1, with c = 1/d.
+    const int positive_d = d > 0 ? d : -d;
+    const int bound = d > 0 ? 1 - d : d - 1;
+    for (const Relation_Symbol rel : relations) {
+      C_Polyhedron expected(2);
+      C_Polyhedron envelope(2);
+      if (rel == LESS_OR_EQUAL) {
+        expected.add_constraint(positive_d*(v + w) <= bound);
+      }
+      else {
+        expected.add_constraint(positive_d*(v + w) >= bound);
+      }
+      if (std::numeric_limits<Base>::is_integer) {
+        // Rounding the offset outward to an integer loses less than one.
+        if (rel == LESS_OR_EQUAL) {
+          envelope.add_constraint(v + w <= (d > 0 ? 0 : -1));
+        }
+        else {
+          envelope.add_constraint(v + w >= (d > 0 ? -1 : -2));
+        }
+      }
+      else if (!std::numeric_limits<Base>::is_exact && positive_d == 3) {
+        // For these small thirds, 1/1024 is a conservative error ceiling
+        // even for float.  Sound containment also checks rounding direction.
+        if (rel == LESS_OR_EQUAL) {
+          envelope.add_constraint(1024*positive_d*(v + w)
+                                  <= 1024*bound + positive_d);
+        }
+        else {
+          envelope.add_constraint(1024*positive_d*(v + w)
+                                  >= 1024*bound - positive_d);
+        }
+      }
+      else {
+        // Rational coefficients and binary floating halves are exact here.
+        envelope = expected;
+      }
+      if (!check_reflected_image(input, v, rel, 1, d, expected, &envelope)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test25() {
+  const Variable v(0);
+  const Variable w(1);
+  TOctagonal_Shape input(2);
+  input.add_constraint(v - w == 60);
+  input.add_constraint(w >= -1);
+  input.add_constraint(w <= 1);
+  // The doubled offset 200 overflows an int8_t matrix coefficient, but
+  // the reflected sum bound 100 - 60 = 40 remains representable.
+  const std::array<Relation_Symbol, 2> relations
+    = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
+  for (const Relation_Symbol rel : relations) {
+    C_Polyhedron expected(2);
+    expected.add_constraint(w >= -1);
+    expected.add_constraint(w <= 1);
+    if (rel == LESS_OR_EQUAL) {
+      expected.add_constraint(v + w <= 40);
+    }
+    else {
+      expected.add_constraint(v + w >= 40);
+    }
+    if (!check_reflected_image(input, v, rel, 100, 1, expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -588,4 +834,9 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(test21);
+  DO_TEST(test22);
+  DO_TEST(test23);
+  DO_TEST(test24);
+  DO_TEST(test25);
 END_MAIN
