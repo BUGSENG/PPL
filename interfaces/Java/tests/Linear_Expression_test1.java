@@ -83,6 +83,22 @@ public class Linear_Expression_test1 {
         }
     }
 
+    public static boolean test03() {
+        Variable variable = new Variable(0) {
+            public long id() {
+                return -1;
+            }
+        };
+        Linear_Expression expression = new Callback_Expression(variable);
+        try {
+            expression.is_zero();
+            return false;
+        }
+        catch (Invalid_Argument_Exception e) {
+            return true;
+        }
+    }
+
     private static Object[] printable_objects(Linear_Expression expression) {
         Constraint constraint = lower_bound(expression);
         Generator generator = Generator.line(expression);

@@ -892,7 +892,7 @@ build_cxx_linear_expression(JNIEnv* env, jobject j_le) {
     jmethodID mID = cached_FMIDs.Linear_Expression_Variable_var_id_ID;
     jlong var_id = env->CallLongMethod(j_le, mID);
     CHECK_EXCEPTION_THROW(env);
-    return Linear_Expression(Variable(var_id));
+    return Linear_Expression(Variable(jtype_to_unsigned<dimension_type>(var_id)));
   }
   // LE_Coefficient
   if (env->IsAssignableFrom(current_class,
