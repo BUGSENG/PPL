@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 
 namespace {
 
@@ -492,6 +493,275 @@ test18() {
   return false;
 }
 
+bool
+check_expression_image(const TBD_Shape& input,
+                       const Linear_Expression& lhs,
+                       const Relation_Symbol rel,
+                       const Linear_Expression& rhs,
+                       const BD_Shape<mpq_class>& exact_image,
+                       const BD_Shape<mpq_class>* envelope = nullptr) {
+  using namespace Parma_Polyhedra_Library::IO_Operators;
+  const dimension_type dim = input.space_dimension();
+  TBD_Shape actual(input);
+  // The first coordinates describe the old state; the second describe
+  // the new state.  Only variables occurring in lhs may change.
+  C_Polyhedron reference(dim);
+  reference.add_constraints(input.constraints());
+  reference.add_space_dimensions_and_embed(dim);
+  Linear_Expression new_lhs(lhs.inhomogeneous_term());
+  Variables_Set updated;
+  for (Linear_Expression::const_iterator i = lhs.begin(),
+       i_end = lhs.end(); i != i_end; ++i) {
+    const dimension_type id = i.variable().id();
+    new_lhs += *i * Variable(dim + id);
+    updated.insert(i.variable());
+  }
+  Variables_Set old_coordinates;
+  for (dimension_type i = 0; i != dim; ++i) {
+    if (updated.find(i) == updated.end()) {
+      reference.add_constraint(Variable(dim + i) == Variable(i));
+    }
+    old_coordinates.insert(Variable(i));
+  }
+  if (rel == LESS_OR_EQUAL) {
+    reference.add_constraint(new_lhs <= rhs);
+  }
+  else if (rel == GREATER_OR_EQUAL) {
+    reference.add_constraint(new_lhs >= rhs);
+  }
+  else {
+    reference.add_constraint(new_lhs == rhs);
+  }
+  // Existential projection is independent of every affine transformer.
+  reference.remove_space_dimensions(old_coordinates);
+  C_Polyhedron expected(dim);
+  expected.add_constraints(exact_image.constraints());
+  const bool reference_ok = reference == expected;
+
+  actual.generalized_affine_image(lhs, rel, rhs);
+  C_Polyhedron result(dim);
+  result.add_constraints(actual.constraints());
+  bool precision_ok = result == expected;
+  if (envelope != nullptr) {
+    C_Polyhedron ceiling(dim);
+    ceiling.add_constraints(envelope->constraints());
+    precision_ok = ceiling.contains(result);
+  }
+  const bool sound = result.contains(reference);
+  nout << "expression image: " << lhs << " relation " << rel
+       << " " << rhs << "\n";
+  print_constraints(actual, "*** expression image ***");
+  if (!reference_ok || !sound || !precision_ok) {
+    nout << "reference_ok = " << reference_ok << ", sound = " << sound
+         << ", precision_ok = " << precision_ok << "\n";
+    return false;
+  }
+  return true;
+}
+
+bool
+test19() {
+  const Variable w(0);
+  const Variable v(2);
+  const Variable z(3);
+  TBD_Shape input(5);
+  input.add_constraint(v - w == -2);
+  input.add_constraint(w >= -2);
+  input.add_constraint(w <= 2);
+  input.add_constraint(z - w == 2);
+  const std::array<Relation_Symbol, 3> relations
+    = {{LESS_OR_EQUAL, EQUAL, GREATER_OR_EQUAL}};
+  for (const Relation_Symbol rel : relations) {
+    BD_Shape<mpq_class> expected(5);
+    expected.add_constraint(w >= -2);
+    expected.add_constraint(w <= 2);
+    expected.add_constraint(z - w == 2);
+    // -2*v' + 3 rel -2*w + 1 reverses the inequality when
+    // solving for v'.  The old v-w == -2 must be forgotten.
+    if (rel == LESS_OR_EQUAL) {
+      expected.add_constraint(v - w >= 1);
+    }
+    else if (rel == GREATER_OR_EQUAL) {
+      expected.add_constraint(v - w <= 1);
+    }
+    else {
+      expected.add_constraint(v - w == 1);
+    }
+    if (!check_expression_image(input, -2*v + 3, rel, -2*w + 1,
+                                expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test20() {
+  const Variable x(0);
+  const Variable w(1);
+  const Variable y(2);
+  const Variable z(3);
+  TBD_Shape input(5);
+  input.add_constraint(x - w == 4);
+  input.add_constraint(y - w == 2);
+  input.add_constraint(z - w == 2);
+  input.add_constraint(w >= -2);
+  input.add_constraint(w <= 2);
+  const std::array<Relation_Symbol, 3> relations
+    = {{LESS_OR_EQUAL, EQUAL, GREATER_OR_EQUAL}};
+  const std::array<bool, 2> minimized = {{false, true}};
+  for (const bool minimize : minimized) {
+    TBD_Shape represented(input);
+    if (minimize) {
+      represented.minimized_constraints();
+    }
+    for (const Relation_Symbol rel : relations) {
+      BD_Shape<mpq_class> expected(5);
+      expected.add_constraint(z - w == 2);
+      expected.add_constraint(w >= -2);
+      expected.add_constraint(w <= 2);
+      // Both x and y are updated: their old individual correlations
+      // disappear, leaving precisely x'-y' rel 2 and untouched bounds.
+      if (rel == LESS_OR_EQUAL) {
+        expected.add_constraint(x - y <= 2);
+      }
+      else if (rel == GREATER_OR_EQUAL) {
+        expected.add_constraint(x - y >= 2);
+      }
+      else {
+        expected.add_constraint(x - y == 2);
+      }
+      if (!check_expression_image(represented, 2*x - 2*y + 3, rel,
+                                  Linear_Expression(7), expected)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test21() {
+  const Variable x(0);
+  const Variable w(1);
+  const Variable y(2);
+  const Variable z(3);
+  TBD_Shape input(5);
+  input.add_constraint(x - w == 4);
+  input.add_constraint(y - w == 2);
+  input.add_constraint(z - w == 2);
+  input.add_constraint(w >= -2);
+  input.add_constraint(w <= 2);
+  BD_Shape<mpq_class> envelope(5);
+  envelope.add_constraint(z - w == 2);
+  envelope.add_constraint(w >= -2);
+  envelope.add_constraint(w <= 2);
+
+  // The RHS uses old coordinates even when both updated variables occur
+  // there.  Since old x-y == 2, the exact new difference is 3.  Treating
+  // both sides as new coordinates would instead produce an empty set.
+  BD_Shape<mpq_class> expected(envelope);
+  expected.add_constraint(x - y == 3);
+  if (!check_expression_image(input, x - y, EQUAL, x - y + 1,
+                              expected, &envelope)) {
+    return false;
+  }
+  // Partial overlap: old x-w == 4, so the exact new difference is >= 4.
+  expected = envelope;
+  expected.add_constraint(x - y >= 4);
+  if (!check_expression_image(input, x - y, GREATER_OR_EQUAL, x - w,
+                              expected, &envelope)) {
+    return false;
+  }
+  // Disjoint nonconstant RHS: z-w == 2 gives new x-y <= 2.  In all
+  // three cases the implementation may omit this derived constraint,
+  // but must preserve the full projection on untouched coordinates.
+  expected = envelope;
+  expected.add_constraint(x - y <= 2);
+  return check_expression_image(input, x - y, LESS_OR_EQUAL, z - w,
+                                expected, &envelope);
+}
+
+bool
+test22() {
+  const Variable w(0);
+  const Variable x(1);
+  const Variable y(2);
+  TBD_Shape input(4);
+  input.add_constraint(x - w == 2);
+  input.add_constraint(y - w == -1);
+  input.add_constraint(w >= 0);
+  input.add_constraint(w <= 4);
+  const std::array<Relation_Symbol, 3> relations
+    = {{LESS_OR_EQUAL, EQUAL, GREATER_OR_EQUAL}};
+  for (const Relation_Symbol rel : relations) {
+    // A constant LHS updates no coordinate: this is the guard 6 rel 2*x,
+    // equivalently 1 rel w, with all the old correlations retained.
+    BD_Shape<mpq_class> expected(input);
+    if (rel == LESS_OR_EQUAL) {
+      expected.add_constraint(w >= 1);
+    }
+    else if (rel == GREATER_OR_EQUAL) {
+      expected.add_constraint(w <= 1);
+    }
+    else {
+      expected.add_constraint(w == 1);
+    }
+    if (!check_expression_image(input, Linear_Expression(6), rel, 2*x,
+                                expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test23() {
+  const TBD_Shape universe(0);
+  const TBD_Shape empty(0, EMPTY);
+  const BD_Shape<mpq_class> universe_result(0);
+  const BD_Shape<mpq_class> empty_result(0, EMPTY);
+  if (!check_expression_image(universe, Linear_Expression(0), LESS_OR_EQUAL,
+                              Linear_Expression(0), universe_result)
+      || !check_expression_image(universe, Linear_Expression(1), LESS_OR_EQUAL,
+                                 Linear_Expression(0), empty_result)
+      || !check_expression_image(empty, Linear_Expression(0), LESS_OR_EQUAL,
+                                 Linear_Expression(0), empty_result)) {
+    return false;
+  }
+  const TBD_Shape positive_dim_empty(4, EMPTY);
+  const BD_Shape<mpq_class> positive_dim_result(4, EMPTY);
+  return check_expression_image(positive_dim_empty, Variable(0) - Variable(2),
+                                EQUAL, Variable(1), positive_dim_result);
+}
+
+bool
+test24() {
+  const Variable x(0);
+  const Variable y(1);
+  TBD_Shape input(2);
+  input.add_constraint(x - y == 2);
+  const std::array<Relation_Symbol, 3> rejected
+    = {{LESS_THAN, GREATER_THAN, NOT_EQUAL}};
+  for (const Relation_Symbol rel : rejected) {
+    TBD_Shape actual(input);
+    try {
+      actual.generalized_affine_image(x - y, rel, x + 1);
+      return false;
+    }
+    catch (const std::invalid_argument&) {
+      if (actual != input) {
+        return false;
+      }
+      nout << "rejected expression relation " << rel << "\n";
+    }
+    catch (...) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -513,4 +783,10 @@ BEGIN_MAIN
   DO_TEST(test16);
   DO_TEST(test17);
   DO_TEST(test18);
+  DO_TEST(test19);
+  DO_TEST(test20);
+  DO_TEST(test21);
+  DO_TEST(test22);
+  DO_TEST(test23);
+  DO_TEST(test24);
 END_MAIN
