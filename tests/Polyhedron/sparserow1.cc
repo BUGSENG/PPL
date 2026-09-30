@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #if PPL_USE_SPARSE_MATRIX
 
 #include <vector>
+#include <array>
 #include <algorithm>
 #include <set>
 
@@ -603,6 +604,151 @@ test10() {
   return true;
 }
 
+template <typename Row>
+bool
+check_row_values(const Row& row, const std::vector<Coefficient>& expected) {
+  if (row.size() != expected.size() || !row.OK())
+    return false;
+  for (dimension_type i = 0; i < row.size(); ++i) {
+    if (row[i] != expected[i]) {
+      nout << "coefficient " << i << ": expected " << expected[i]
+           << ", obtained " << row[i] << endl;
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+check_sparse_values(const Sparse_Row& row,
+                    const std::vector<Coefficient>& expected) {
+  if (!check_row_values(row, expected))
+    return false;
+  // Cancellation must remove the stored element, not leave an explicit zero.
+  dimension_type nonzero = 0;
+  for (dimension_type i = 0; i < expected.size(); ++i) {
+    if (expected[i] != 0)
+      ++nonzero;
+  }
+  return row.num_stored_elements() == nonzero;
+}
+
+bool
+check_mixed_combination(const std::vector<Coefficient>& x_values,
+                        const std::vector<Coefficient>& y_values,
+                        Coefficient_traits::const_reference c1,
+                        Coefficient_traits::const_reference c2,
+                        dimension_type start, dimension_type end,
+                        bool ranged) {
+  const dimension_type size = x_values.size();
+  Dense_Row dense_x(size);
+  Dense_Row dense_y(size);
+  Sparse_Row sparse_x(size);
+  Sparse_Row sparse_y(size);
+  for (dimension_type i = 0; i < size; ++i) {
+    dense_x[i] = x_values[i];
+    dense_y[i] = y_values[i];
+    if (x_values[i] != 0)
+      sparse_x[i] = x_values[i];
+    if (y_values[i] != 0)
+      sparse_y[i] = y_values[i];
+  }
+
+  // Compute the answer directly from saved coefficients, independently of
+  // either row representation or any of the linear_combine overloads.
+  std::vector<Coefficient> expected(x_values);
+  for (dimension_type i = start; i < end; ++i)
+    expected[i] = c1 * x_values[i] + c2 * y_values[i];
+
+  if (ranged) {
+    linear_combine(sparse_x, dense_y, c1, c2, start, end);
+    linear_combine(dense_x, sparse_y, c1, c2, start, end);
+  }
+  else {
+    linear_combine(sparse_x, dense_y, c1, c2);
+    linear_combine(dense_x, sparse_y, c1, c2);
+  }
+
+  // Comparing every coefficient checks the unchanged prefix and suffix too.
+  // Both source rows, including their sparse support, must be preserved.
+  const bool ok = check_sparse_values(sparse_x, expected)
+    && check_row_values(dense_x, expected)
+    && check_row_values(dense_y, y_values)
+    && check_sparse_values(sparse_y, y_values);
+  if (!ok)
+    nout << "mixed linear combination: c1=" << c1 << ", c2=" << c2
+         << ", size=" << size << ", range=[" << start << ", " << end
+         << "), ranged=" << ranged << endl;
+  return ok;
+}
+
+bool
+test_mixed_combinations(bool ranged) {
+  const int scalars[] = {1, -1, 2, -3};
+  const dimension_type sizes[] = {0, 1, 8};
+  const std::array<std::array<int, 8>, 5> x_patterns = {{
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {-2, 1, 3, -1, 2, 0, 0, 1},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 1, 0, 1, -2, 0, 3, 1},
+    {1, -2, 3, 1, -2, 3, 1, -2}
+  }};
+  const std::array<std::array<int, 8>, 5> y_patterns = {{
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0},
+    {-1, 2, 0, -3, 1, 0, 2, -1},
+    {0, 0, 1, -1, 1, -2, 0, -1},
+    {-1, 2, -3, -1, 2, -3, -1, 2}
+  }};
+  const dimension_type num_patterns = x_patterns.size();
+
+  for (int c1_value : scalars) {
+    const Coefficient c1 = c1_value;
+    for (int c2_value : scalars) {
+      const Coefficient c2 = c2_value;
+      for (dimension_type p = 0; p < num_patterns; ++p) {
+        for (dimension_type size : sizes) {
+          std::vector<Coefficient> x_values(size);
+          std::vector<Coefficient> y_values(size);
+          for (dimension_type i = 0; i < size; ++i) {
+            // Opposite pattern entries cancel for every scalar pair.
+            // The patterns also exercise missing entries, insertions,
+            // retained entries, and cancellation of the entire support.
+            x_values[i] = c2 * x_patterns[p][i];
+            y_values[i] = c1 * y_patterns[p][i];
+          }
+          if (!ranged) {
+            if (!check_mixed_combination(x_values, y_values, c1, c2,
+                                         0, size, false))
+              return false;
+            continue;
+          }
+          // Include every empty, singleton, prefix, suffix and interior
+          // range, as well as the whole row.
+          for (dimension_type start = 0; start <= size; ++start) {
+            for (dimension_type end = start; end <= size; ++end) {
+              if (!check_mixed_combination(x_values, y_values, c1, c2,
+                                           start, end, true))
+                return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test11() {
+  return test_mixed_combinations(false);
+}
+
+bool
+test12() {
+  return test_mixed_combinations(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -616,6 +762,8 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(test11);
+  DO_TEST(test12);
 END_MAIN
 
 #else // !PPL_USE_SPARSE_MATRIX
