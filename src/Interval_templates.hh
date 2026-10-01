@@ -406,7 +406,6 @@ template <typename Boundary, typename Info>
 template <typename From>
 typename Enable_If<Is_Interval<From>::value, bool>::type
 Interval<Boundary, Info>::simplify_using_context_assign(const From& y) {
-  // FIXME: the following code wrongly assumes that intervals are closed
   if (lt(UPPER, upper(), info(), LOWER, f_lower(y), f_info(y))) {
     lower_extend();
     return false;
@@ -417,12 +416,12 @@ Interval<Boundary, Info>::simplify_using_context_assign(const From& y) {
   }
   // Weakening the upper bound.
   if (!upper_is_boundary_infinity() && !y.upper_is_boundary_infinity()
-      && y.upper() <= upper()) {
+      && ge(UPPER, upper(), info(), UPPER, f_upper(y), f_info(y))) {
     upper_extend();
   }
   // Weakening the lower bound.
   if (!lower_is_boundary_infinity() && !y.lower_is_boundary_infinity()
-      && y.lower() >= lower()) {
+      && le(LOWER, lower(), info(), LOWER, f_lower(y), f_info(y))) {
     lower_extend();
   }
   return true;

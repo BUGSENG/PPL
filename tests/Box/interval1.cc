@@ -458,6 +458,125 @@ test14() {
   return ok;
 }
 
+template <typename ITV>
+ITV
+context_interval(int lower, int upper, bool lower_open, bool upper_open) {
+  ITV result;
+  result.build(i_constraint(lower_open ? GREATER_THAN : GREATER_OR_EQUAL,
+                            lower),
+               i_constraint(upper_open ? LESS_THAN : LESS_OR_EQUAL, upper));
+  return result;
+}
+
+template <typename ITV, typename From>
+bool
+check_interval_context(const ITV& input, const From& context,
+                       const Rational_Interval& expected_meet) {
+  ITV result(input);
+  const bool nonempty = result.simplify_using_context_assign(context);
+  Rational_Interval meet(result);
+  meet.intersect_assign(context);
+  nout << "interval context: " << input << " with " << context
+       << " -> " << result << "; meet " << meet << endl;
+  return result.OK() && result.contains(input)
+    && nonempty == !expected_meet.is_empty() && meet == expected_meet;
+}
+
+bool
+test15() {
+  typedef TBox::interval_type ITV;
+  bool ok = true;
+  // At an equal numeric endpoint, a closed context cannot replace a
+  // strict bound.  The expected meets below are given directly by the
+  // tighter numeric endpoint and the disjunction of its strictness flags.
+  for (bool lower : {false, true}) {
+    for (bool half_line : {false, true}) {
+      for (bool input_open : {false, true}) {
+        for (bool context_open : {false, true}) {
+          ITV input = lower
+            ? context_interval<ITV>(-2, 0, input_open, false)
+            : context_interval<ITV>(0, 2, false, input_open);
+          ITV context = lower
+            ? context_interval<ITV>(-2, -1, context_open, false)
+            : context_interval<ITV>(1, 2, false, context_open);
+          Rational_Interval expected = lower
+            ? context_interval<Rational_Interval>(-2, -1,
+                                                  input_open || context_open,
+                                                  false)
+            : context_interval<Rational_Interval>(1, 2, false,
+                                                  input_open || context_open);
+          if (half_line) {
+            if (lower) {
+              input.upper_extend();
+              context.upper_extend();
+              expected.upper_extend();
+            }
+            else {
+              input.lower_extend();
+              context.lower_extend();
+              expected.lower_extend();
+            }
+          }
+          ok = check_interval_context(input, context, expected) && ok;
+        }
+      }
+    }
+    // The From interval can use a different boundary type or info policy.
+    const ITV input = lower
+      ? context_interval<ITV>(-2, 0, true, false)
+      : context_interval<ITV>(0, 2, false, true);
+    const Rational_Interval context = lower
+      ? context_interval<Rational_Interval>(-2, -1, false, false)
+      : context_interval<Rational_Interval>(1, 2, false, false);
+    const Rational_Interval expected = lower
+      ? context_interval<Rational_Interval>(-2, -1, true, false)
+      : context_interval<Rational_Interval>(1, 2, false, true);
+    ok = check_interval_context(input, context, expected) && ok;
+#if PPL_SUPPORTED_DOUBLE
+    ok = check_interval_context(Rational_Interval(input), db_r_oc(context),
+                                expected) && ok;
+#endif
+  }
+  return ok;
+}
+
+bool
+test16() {
+  typedef TBox::interval_type ITV;
+  bool ok = true;
+  for (bool left_open : {false, true}) {
+    for (bool right_open : {false, true}) {
+      const ITV left = context_interval<ITV>(0, 1, false, left_open);
+      const ITV right = context_interval<ITV>(1, 2, right_open, false);
+      // Touching intervals meet only when both touching endpoints belong.
+      const Rational_Interval expected
+        = left_open || right_open ? Rational_Interval(EMPTY)
+                                  : Rational_Interval(mpq_class(1));
+      ok = check_interval_context(left, right, expected) && ok;
+      ok = check_interval_context(right, left, expected) && ok;
+    }
+  }
+  const ITV left = context_interval<ITV>(0, 1, false, false);
+  const ITV right = context_interval<ITV>(2, 3, false, false);
+  const Rational_Interval empty(EMPTY);
+  ok = check_interval_context(left, right, empty) && ok;
+  ok = check_interval_context(right, left, empty) && ok;
+
+  // Preserve the original context before testing a self-aliasing call.
+  for (bool open : {false, true}) {
+    ITV result = context_interval<ITV>(-1, 2, open, open);
+    const Rational_Interval original(result);
+    const bool nonempty = result.simplify_using_context_assign(result);
+    Rational_Interval meet(result);
+    meet.intersect_assign(original);
+    nout << "interval context self: " << original << " -> " << result
+         << "; meet " << meet << endl;
+    ok = result.OK() && result.contains(original) && nonempty
+      && meet == original && ok;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -499,5 +618,7 @@ BEGIN_MAIN
   DO_TEST(test11);
   DO_TEST(test12);
   DO_TEST(test13);
+  DO_TEST(test15);
+  DO_TEST(test16);
 
 END_MAIN
