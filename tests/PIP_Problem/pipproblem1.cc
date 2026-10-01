@@ -1119,6 +1119,142 @@ test31() {
   return true;
 }
 
+template <typename Predicate>
+bool
+check_bounded_pivot_model(const std::array<Constraint, 3>& inequalities,
+                          const Predicate& satisfies, int expected_feasible) {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  const std::array<Constraint, 4> rows
+    = {{inequalities[0], inequalities[1], inequalities[2], x + y + z <= 5}};
+  for (bool reverse : {false, true}) {
+    for (bool maximum : {false, true}) {
+      PIP_Problem problem(5);
+      problem.add_to_parameter_space_dimensions(Variables_Set(p, q));
+      problem.set_control_parameter(
+        maximum ? PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN
+                : PIP_Problem::PIVOT_ROW_STRATEGY_FIRST);
+      if (reverse) {
+        for (auto i = rows.rbegin(), end = rows.rend(); i != end; ++i) {
+          problem.add_constraint(*i);
+        }
+      }
+      else {
+        for (const Constraint& row : rows) {
+          problem.add_constraint(row);
+        }
+      }
+      problem.add_constraint(p >= 1);
+      problem.add_constraint(p <= 4);
+      problem.add_constraint(q >= 1);
+      problem.add_constraint(q <= 4);
+      if (problem.solve() != OPTIMIZED_PIP_PROBLEM
+          || problem.solution() == nullptr || !problem.solution()->OK()) {
+        return false;
+      }
+      int feasible_count = 0;
+      for (int pv = 1; pv <= 4; ++pv) {
+        for (int qv = 1; qv <= 4; ++qv) {
+          bool expected = false;
+          std::array<Coefficient, 3> expected_answer;
+          // Nonnegative integer variables and x+y+z<=5 make this lexical
+          // enumeration complete.  The predicate uses ordinary arithmetic,
+          // independently of the solver's constraints and pivot choices.
+          for (int xv = 0; xv <= 5 && !expected; ++xv) {
+            for (int yv = 0; yv <= 5 - xv && !expected; ++yv) {
+              for (int zv = 0; zv <= 5 - xv - yv; ++zv) {
+                if (satisfies(xv, yv, zv, pv, qv)) {
+                  expected = true;
+                  expected_answer = {{xv, yv, zv}};
+                  break;
+                }
+              }
+            }
+          }
+          feasible_count += expected;
+          std::vector<Coefficient> values(5);
+          values.at(p.id()) = pv;
+          values.at(q.id()) = qv;
+          std::array<Coefficient, 3> answer;
+          const bool feasible
+            = evaluate_pip_tree(problem.solution(), values, answer);
+          if (feasible != expected || (feasible && answer != expected_answer)) {
+            nout << "bounded pivot mismatch: reverse " << reverse
+                 << ", maximum " << maximum << ", p " << pv << ", q " << qv
+                 << ", expected " << expected << ", got " << feasible << endl;
+            return false;
+          }
+        }
+      }
+      nout << "bounded pivot oracle: reverse " << reverse << ", maximum "
+           << maximum << ", feasible " << feasible_count << ", infeasible "
+           << 16 - feasible_count << endl;
+      if (feasible_count != expected_feasible) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test32() {
+  const Variable x(0), y(1), p(3), q(4);
+  // Proportional rows give equal pivot ratios, including odd p where the
+  // integer optimum requires rounding up.
+  return check_bounded_pivot_model(
+    {{2*x >= p, 4*x >= 2*p, y >= q}},
+    [](int xv, int yv, int, int pv, int qv) {
+      return 2*xv >= pv && 4*xv >= 2*pv && yv >= qv;
+    }, 14);
+}
+
+bool
+test33() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  // Independent lower bounds compare distinct columns after a pivot.
+  return check_bounded_pivot_model(
+    {{x >= p, y >= q, z >= p + q}},
+    [](int xv, int yv, int zv, int pv, int qv) {
+      return xv >= pv && yv >= qv && zv >= pv + qv;
+    }, 1);
+}
+
+bool
+test34() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  // Overlapping columns and parameter supports exercise a trailing zero
+  // entry during the sparse parameter comparison.
+  return check_bounded_pivot_model(
+    {{x + y >= p, x + z >= q, y + z >= p + q}},
+    [](int xv, int yv, int zv, int pv, int qv) {
+      return xv + yv >= pv && xv + zv >= qv && yv + zv >= pv + qv;
+    }, 10);
+}
+
+bool
+test35() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  // The shared x column and distinct constants exercise comparisons through
+  // nonbasic rows.  Every parameter pair in this family is feasible.
+  return check_bounded_pivot_model(
+    {{x >= p, x + y >= q, x + z >= q + 1}},
+    [](int xv, int yv, int zv, int pv, int qv) {
+      return xv >= pv && xv + yv >= qv && xv + zv >= qv + 1;
+    }, 16);
+}
+
+bool
+test36() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  // Coupled lower bounds compare a cancelled parameter coefficient against
+  // an implicit sparse zero, then continue past a zero ratio.
+  return check_bounded_pivot_model(
+    {{x - y - z >= p, y >= q, z >= p}},
+    [](int xv, int yv, int zv, int pv, int qv) {
+      return xv - yv - zv >= pv && yv >= qv && zv >= pv;
+    }, 1);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1153,4 +1289,9 @@ BEGIN_MAIN
   DO_TEST(test29);
   DO_TEST(test30);
   DO_TEST(test31);
+  DO_TEST(test32);
+  DO_TEST(test33);
+  DO_TEST(test34);
+  DO_TEST(test35);
+  DO_TEST(test36);
 END_MAIN
