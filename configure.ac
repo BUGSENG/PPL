@@ -1506,6 +1506,27 @@ bool valid = ${instantiation}::valid_instantiation();
     then
       AC_MSG_ERROR([invalid instantiation ${instantiation}])
     fi
+    if test x$build_java_interface = xyes
+    then
+      case "${instantiation}" in
+      Pointset_Powerset\<*\>)
+        # Java constructors and iterators expose the disjunct class.
+        java_disjunct=`echo "${instantiation}" | sed -e 's/^Pointset_Powerset<//' -e 's/>$//' -e 's/ *$//'`
+        case "${java_disjunct}" in
+        C_Polyhedron | NNC_Polyhedron)
+          java_disjunct=Polyhedron
+          ;;
+        esac
+        case "@${required_instantiations}@" in
+        *"@${java_disjunct}@"*)
+          ;;
+        *)
+          AC_MSG_ERROR([Java instantiation ${instantiation} requires ${java_disjunct} in --enable-instantiations])
+          ;;
+        esac
+        ;;
+      esac
+    fi
   done
   CPPFLAGS="$ac_save_CPPFLAGS"
   required_instantiations_canonical_names=`echo "${required_instantiations}" | sed -e 's/> //g' -e 's/>//g' -e 's/[[< ,]]/_/g'`

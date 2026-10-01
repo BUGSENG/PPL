@@ -321,6 +321,14 @@ without any topology `C_' or `NNC_' as they are added automatically
 and both the domains `C_Polyhedron' and `NNC_Polyhedron' will be
 generated.
 
+For the Java interface, selecting `Pointset_Powerset<T>' also requires
+selecting its disjunct domain `T': constructors, `add_disjunct' and
+iterator access use that Java class.  For example, use
+`--enable-instantiations=Grid@Pointset_Powerset<Grid>'.  For either
+`Pointset_Powerset<C_Polyhedron>' or `Pointset_Powerset<NNC_Polyhedron>',
+select `Polyhedron' as the disjunct domain.  Configure reports an error
+if a required Java disjunct class is missing.
+
 In the C interface, functions that compute all affine ranking functions
 require the `Polyhedron' instantiation for their output objects.  They are
 generated only when `Polyhedron' is selected, along with the input domain.
