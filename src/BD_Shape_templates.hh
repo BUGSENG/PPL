@@ -381,17 +381,18 @@ BD_Shape<T>::minimized_congruences() const {
   PPL_DIRTY_TEMP_COEFFICIENT(numer);
   PPL_DIRTY_TEMP_COEFFICIENT(denom);
 
-  // Compute leader information.
-  std::vector<dimension_type> leaders;
-  compute_leaders(leaders);
+  // Use certified predecessor equalities: rounded entries relating a
+  // variable directly to its leader need not express an equality.
+  std::vector<dimension_type> predecessors;
+  compute_predecessors(predecessors);
 
   // Go through the non-leaders to generate equality constraints.
   const DB_Row<N>& dbm_0 = dbm[0];
   for (dimension_type i = 1; i <= space_dim; ++i) {
-    const dimension_type leader = leaders[i];
-    if (i != leader) {
-      // Generate the constraint relating `i' and its leader.
-      if (leader == 0) {
+    const dimension_type predecessor = predecessors[i];
+    if (i != predecessor) {
+      // Generate the constraint relating `i' and its predecessor.
+      if (predecessor == 0) {
         // A unary equality has to be generated.
         PPL_ASSERT(!is_plus_infinity(dbm_0[i]));
         numer_denom(dbm_0[i], numer, denom);
@@ -399,9 +400,9 @@ BD_Shape<T>::minimized_congruences() const {
       }
       else {
         // A binary equality has to be generated.
-        PPL_ASSERT(!is_plus_infinity(dbm[i][leader]));
-        numer_denom(dbm[i][leader], numer, denom);
-        cgs.insert(denom*Variable(leader-1) - denom*Variable(i-1) == numer);
+        PPL_ASSERT(!is_plus_infinity(dbm[i][predecessor]));
+        numer_denom(dbm[i][predecessor], numer, denom);
+        cgs.insert(denom*Variable(predecessor-1) - denom*Variable(i-1) == numer);
       }
     }
   }
@@ -6662,20 +6663,21 @@ BD_Shape<T>::minimized_constraints() const {
   PPL_DIRTY_TEMP_COEFFICIENT(numer);
   PPL_DIRTY_TEMP_COEFFICIENT(denom);
 
-  // Compute leader information.
-  std::vector<dimension_type> leaders;
-  compute_leaders(leaders);
+  // Use certified predecessor equalities: rounded entries relating a
+  // variable directly to its leader need not express an equality.
+  std::vector<dimension_type> predecessors;
+  compute_predecessors(predecessors);
   std::vector<dimension_type> leader_indices;
-  compute_leader_indices(leaders, leader_indices);
+  compute_leader_indices(predecessors, leader_indices);
   const dimension_type num_leaders = leader_indices.size();
 
   // Go through the non-leaders to generate equality constraints.
   const DB_Row<N>& dbm_0 = dbm[0];
   for (dimension_type i = 1; i <= space_dim; ++i) {
-    const dimension_type leader = leaders[i];
-    if (i != leader) {
-      // Generate the constraint relating `i' and its leader.
-      if (leader == 0) {
+    const dimension_type predecessor = predecessors[i];
+    if (i != predecessor) {
+      // Generate the constraint relating `i' and its predecessor.
+      if (predecessor == 0) {
         // A unary equality has to be generated.
         PPL_ASSERT(!is_plus_infinity(dbm_0[i]));
         numer_denom(dbm_0[i], numer, denom);
@@ -6683,9 +6685,9 @@ BD_Shape<T>::minimized_constraints() const {
       }
       else {
         // A binary equality has to be generated.
-        PPL_ASSERT(!is_plus_infinity(dbm[i][leader]));
-        numer_denom(dbm[i][leader], numer, denom);
-        cs.insert(denom*Variable(leader-1) - denom*Variable(i-1) == numer);
+        PPL_ASSERT(!is_plus_infinity(dbm[i][predecessor]));
+        numer_denom(dbm[i][predecessor], numer, denom);
+        cs.insert(denom*Variable(predecessor-1) - denom*Variable(i-1) == numer);
       }
     }
   }
