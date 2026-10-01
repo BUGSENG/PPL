@@ -1282,6 +1282,20 @@ test38() {
     }, 6);
 }
 
+bool
+test39() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  // After x=p+y, the reconstructed x row contains the y column but not
+  // the z column.  The two insertion orders exercise both orientations
+  // of a column comparison with only one nonzero reconstructed entry.
+  return check_bounded_pivot_model(
+    {{x - y >= p, -x + 2*y >= q - 4, -x + 2*z >= q - 4}},
+    [](int xv, int yv, int zv, int pv, int qv) {
+      return xv - yv >= pv && -xv + 2*yv >= qv - 4
+        && -xv + 2*zv >= qv - 4;
+    }, 8);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1323,4 +1337,5 @@ BEGIN_MAIN
   DO_TEST(test36);
   DO_TEST(test37);
   DO_TEST(test38);
+  DO_TEST(test39);
 END_MAIN
