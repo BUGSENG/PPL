@@ -420,6 +420,245 @@ test15() {
   return false;
 }
 
+// Compute a translation by relating separate old and new coordinates and
+// projecting out the old state.  No affine transformer is used by the oracle.
+bool
+check_translation(const TBD_Shape& input, Variable var,
+                  Coefficient_traits::const_reference numerator,
+                  Coefficient_traits::const_reference denominator,
+                  const C_Polyhedron& expected,
+                  const C_Polyhedron& envelope,
+                  bool preimage = false) {
+  using namespace Parma_Polyhedra_Library::IO_Operators;
+  TBD_Shape actual(input);
+  const TBD_Shape oracle_input(input);
+  const dimension_type dim = input.space_dimension();
+  C_Polyhedron reference(oracle_input);
+  reference.add_space_dimensions_and_embed(dim);
+  Variables_Set old_variables;
+  for (dimension_type i = 0; i < dim; ++i) {
+    const Variable before(i), after(dim + i);
+    old_variables.insert(before);
+    if (i != var.id()) {
+      reference.add_constraint(after == before);
+    }
+  }
+  Coefficient relation_constant(numerator);
+  if (preimage) {
+    relation_constant = -relation_constant;
+  }
+  reference.add_constraint(denominator*Variable(dim + var.id())
+                           == denominator*var + relation_constant);
+  reference.remove_space_dimensions(old_variables);
+
+  if (preimage) {
+    actual.affine_preimage(var, denominator*var + numerator, denominator);
+  }
+  else {
+    actual.affine_image(var, denominator*var + numerator, denominator);
+  }
+  const bool state_ok = actual.space_dimension() == dim && actual.OK();
+  const C_Polyhedron result(actual);
+  const C_Polyhedron reduced(actual.minimized_constraints());
+  const bool reference_ok = reference == expected;
+  const bool sound = result.contains(reference);
+  const bool precise = envelope.contains(result);
+  const bool reduction_ok = reduced == result;
+  const bool ok = state_ok && reference_ok && sound && precise
+    && reduction_ok && actual.OK();
+  nout << (preimage ? "translation preimage oracle: "
+                    : "translation image oracle: ")
+       << var << " += (" << numerator
+       << ")/(" << denominator << ")\n";
+  if (!ok) {
+    nout << "state_ok = " << state_ok << ", reference_ok = " << reference_ok
+         << ", sound = " << sound << ", precise = " << precise
+         << ", reduction_ok = " << reduction_ok << "\n";
+    print_constraints(reference, "*** projected image ***");
+    print_constraints(result, "*** computed image ***");
+    print_constraints(expected, "*** hand-derived image ***");
+    print_constraints(envelope, "*** precision envelope ***");
+    print_constraints(reduced, "*** reduced image ***");
+  }
+  return ok;
+}
+
+bool
+test16() {
+  const bool bounded_integer
+    = std::numeric_limits<TBD_Shape::coefficient_type>::is_integer
+      && std::numeric_limits<TBD_Shape::coefficient_type>::is_bounded;
+  if (bounded_integer
+      && std::numeric_limits<TBD_Shape::coefficient_type>::digits < 24) {
+    return true;
+  }
+  const Variable A(0), C(1);
+  Coefficient k = 1;
+  // Exact arithmetic uses the float boundary as an integral control.
+  const int exponent
+    = std::numeric_limits<TBD_Shape::coefficient_type>::is_exact
+      ? 24 : std::numeric_limits<TBD_Shape::coefficient_type>::digits;
+  k <<= exponent;
+  for (const int sign : {1, -1}) {
+    for (const int denominator : {1, -2}) {
+      TBD_Shape input(2);
+      input.add_constraint(sign*C <= k);
+      input.add_constraint(sign*(A - C) <= 1);
+      if (denominator == 1) {
+        if (input.is_empty()) {
+          return false;
+        }
+      }
+      else {
+        input.minimized_constraints();
+      }
+      C_Polyhedron expected(2);
+      expected.add_constraint(sign*C <= k);
+      expected.add_constraint(sign*(A - C) <= 1 - k);
+      // For float k=2^24, for double k=2^53.  Initial closure rounds
+      // sign*A <= k+1 to k+2.  Translating that unary bound gives 2,
+      // but the exact translated relational bound implies sign*A <= 1.
+      if (!check_translation(input, A, -sign*denominator*k, denominator,
+                             expected, expected)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test17() {
+  if (!(std::numeric_limits<TBD_Shape::coefficient_type>::is_integer
+        && std::numeric_limits<TBD_Shape::coefficient_type>::is_bounded)) {
+    return true;
+  }
+  const Variable A(0), C(1);
+  Coefficient k = 1;
+  k <<= std::numeric_limits<TBD_Shape::coefficient_type>::digits - 1;
+  for (const int sign : {1, -1}) {
+    TBD_Shape input(2);
+    input.add_constraint(sign*C <= -k);
+    input.add_constraint(sign*(A - C) <= k);
+    input.minimized_constraints();
+    C_Polyhedron expected(2);
+    expected.add_constraint(sign*C <= -k);
+    expected.add_constraint(sign*(A - C) <= 2*k);
+    C_Polyhedron envelope(2);
+    envelope.add_constraint(sign*C <= -k);
+    envelope.add_constraint(sign*A <= k);
+    // The translated difference bound 2*k overflows.  The finite unary
+    // bound sign*A <= k must survive recomputation of redundant entries.
+    const int denominator = sign == 1 ? 1 : -2;
+    if (!check_translation(input, A, sign*denominator*k, denominator,
+                           expected, envelope)) {
+      return false;
+    }
+    TBD_Shape initially_overflowed(2);
+    initially_overflowed.add_constraint(sign*C <= k);
+    initially_overflowed.add_constraint(sign*(A - C) <= k);
+    if (initially_overflowed.is_empty()) {
+      return false;
+    }
+    expected = C_Polyhedron(2);
+    expected.add_constraint(sign*C <= k);
+    expected.add_constraint(sign*(A - C) <= 0);
+    // Initial closure loses sign*A <= 2*k to overflow.  Translation
+    // makes sign*A <= k representable, so closure must be recomputed.
+    if (!check_translation(initially_overflowed, A, -sign*denominator*k,
+                           denominator, expected, expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test18() {
+  const Variable A(0), C(1);
+  for (const int denominator : {2, -2}) {
+    TBD_Shape input(2);
+    input.add_constraint(A == 0);
+    input.add_constraint(C == 1);
+    input.minimized_constraints();
+    C_Polyhedron expected(2);
+    expected.add_constraint(denominator*A == 1);
+    expected.add_constraint(C == 1);
+    C_Polyhedron envelope(expected);
+    if (std::numeric_limits<TBD_Shape::coefficient_type>::is_integer) {
+      envelope = C_Polyhedron(2);
+      envelope.add_constraint(C == 1);
+      envelope.add_constraint(A >= (denominator > 0 ? 0 : -1));
+      envelope.add_constraint(A <= (denominator > 0 ? 1 : 0));
+    }
+    // Rounding a half-unit offset for an integer coefficient type
+    // destroys zero-weight cycles and can invalidate the old reduction.
+    // The untouched coordinate C must remain fixed at 1.
+    if (!check_translation(input, A, 1, denominator, expected, envelope)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test19() {
+  const Variable A(0), C(1);
+  for (const Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+    const TBD_Shape input(2, kind);
+    const C_Polyhedron expected(2, kind);
+    if (!check_translation(input, A, 1, -1, expected, expected)) {
+      return false;
+    }
+  }
+  TBD_Shape input(2);
+  input.add_constraint(A - C == 1);
+  input.add_constraint(C >= 0);
+  input.add_constraint(C <= 2);
+  input.minimized_constraints();
+  C_Polyhedron unchanged(2);
+  unchanged.add_constraint(A - C == 1);
+  unchanged.add_constraint(C >= 0);
+  unchanged.add_constraint(C <= 2);
+  // The identity preserves the already-reduced representation.
+  if (!check_translation(input, A, 0, -2, unchanged, unchanged)) {
+    return false;
+  }
+  for (const bool preimage : {false, true}) {
+    C_Polyhedron expected(2);
+    expected.add_constraint(A - C == (preimage ? -1 : 3));
+    expected.add_constraint(C >= 0);
+    expected.add_constraint(C <= 2);
+    // Exact integral controls exercise the rational and mpz fast paths.
+    // The preimage delegates to the inverse translation A := A-2.
+    if (!check_translation(input, A, -6, -3, expected, expected, preimage)) {
+      return false;
+    }
+  }
+
+  // The self-preimage overload delegates to affine_image(), so it must
+  // also repair rounded closure.  Small bounded integers use an exactly
+  // representable control instead of skipping this delegation entirely.
+  const bool bounded_integer
+    = std::numeric_limits<TBD_Shape::coefficient_type>::is_integer
+      && std::numeric_limits<TBD_Shape::coefficient_type>::is_bounded;
+  const int exponent = bounded_integer
+    ? 2 : (has_exact_coefficient_type(input)
+           ? 24 : std::numeric_limits<TBD_Shape::coefficient_type>::digits);
+  Coefficient k = 1;
+  k <<= exponent;
+  TBD_Shape rounded(2);
+  rounded.add_constraint(C <= k);
+  rounded.add_constraint(A - C <= 1);
+  if (rounded.is_empty()) {
+    return false;
+  }
+  C_Polyhedron expected(2);
+  expected.add_constraint(C <= k);
+  expected.add_constraint(A - C <= 1 - k);
+  return check_translation(rounded, A, -2*k, -2, expected, expected, true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -438,4 +677,8 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(test15);
+  DO_TEST(test16);
+  DO_TEST(test17);
+  DO_TEST(test18);
+  DO_TEST(test19);
 END_MAIN

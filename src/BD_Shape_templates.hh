@@ -4113,7 +4113,54 @@ BD_Shape<T>::affine_image(const Variable var,
               N& dbm_iv = dbm[i][v];
               add_assign_r(dbm_iv, dbm_iv, d, ROUND_UP);
             }
-            // Both shortest-path closure and reduction are preserved.
+            // Rounding and overflow can invalidate shortest-path closure.
+            if (!std::numeric_limits<T>::is_exact
+                || std::numeric_limits<T>::is_bounded) {
+              // The two rounded offsets sum to a nonnegative value, so
+              // paths through `v' cannot tighten bounds on other variables.
+              // Check paths starting or ending at `v' before discarding
+              // closure, avoiding unconditional cubic recomputation.
+              bool closure_preserved = true;
+              PPL_DIRTY_TEMP(N, sum);
+              for (dimension_type i = space_dim + 1;
+                   i-- > 0 && closure_preserved; ) {
+                if (i == v) {
+                  continue;
+                }
+                for (dimension_type j = space_dim + 1; j-- > 0; ) {
+                  if (j == v || j == i) {
+                    continue;
+                  }
+                  // Paths ending at or starting at `v'.
+                  add_assign_r(sum, dbm[i][j], dbm[j][v], ROUND_UP);
+                  if (sum < dbm[i][v]) {
+                    closure_preserved = false;
+                    break;
+                  }
+                  add_assign_r(sum, dbm[v][i], dbm[i][j], ROUND_UP);
+                  if (sum < dbm[v][j]) {
+                    closure_preserved = false;
+                    break;
+                  }
+                }
+              }
+              if (!closure_preserved) {
+                reset_shortest_path_closed();
+              }
+              else {
+                // Even a closed translation may change which bounds
+                // are redundant or belong to zero-equivalence classes.
+                reset_shortest_path_reduced();
+              }
+            }
+            else if (std::numeric_limits<T>::is_integer
+                     && marked_shortest_path_reduced()
+                     && !is_additive_inverse(c, d)) {
+              // Unbounded integer arithmetic preserves closure, but a
+              // fractional translation can split zero-equivalence classes
+              // and invalidate the cached reduction.
+              reset_shortest_path_reduced();
+            }
           }
         }
         else {
