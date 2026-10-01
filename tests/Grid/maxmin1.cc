@@ -574,6 +574,69 @@ test14() {
   return ok;
 }
 
+// Affine objectives on rational points, including both representations.
+bool
+test15() {
+  Variable A(0);
+  Grid from_generators(1, EMPTY);
+  from_generators.add_grid_generator(grid_point(A, 2));
+  Grid from_constraints(1);
+  from_constraints.add_constraint(2*A == 1);
+  const Grid grids[] = {from_generators, from_constraints};
+  struct Test_Case {
+    Linear_Expression expr;
+    int n;
+    int d;
+  };
+  const Test_Case cases[] = {
+    {A + 1, 3, 2}, {A - 1, -1, 2}, {-3*A - 2, -7, 2},
+    {Linear_Expression(5), 5, 1}, {A, 1, 2}, {2*A + 1, 2, 1},
+    {Linear_Expression(0), 0, 1}
+  };
+  bool ok = true;
+  for (const Grid& gr : grids) {
+    for (const Test_Case& test_case : cases) {
+      ok = check_constant_extrema(gr, test_case.expr,
+                                  test_case.n, test_case.d) && ok;
+    }
+  }
+  Grid negative(1, EMPTY);
+  negative.add_grid_generator(grid_point(-2*A, 3));
+  ok = check_constant_extrema(negative, A - 1, -5, 3) && ok;
+  Grid integer(1, EMPTY);
+  integer.add_grid_generator(grid_point(A));
+  ok = check_constant_extrema(integer, A + 1, 2, 1) && ok;
+  return ok;
+}
+
+// Constant objectives on non-singleton grids and failure controls.
+bool
+test16() {
+  Variable A(0);
+  Variable B(1);
+  Grid line(2, EMPTY);
+  line.add_grid_generator(grid_point(A, 4));
+  line.add_grid_generator(grid_line(3*A + 2*B));
+  Grid line_from_constraints(2);
+  line_from_constraints.add_constraint(4*A - 6*B == 1);
+  const Grid lines[] = {line, line_from_constraints};
+  bool ok = true;
+  for (const Grid& gr : lines) {
+    ok = check_constant_extrema(gr, 2*A - 3*B + 5, 11, 2) && ok;
+    ok = check_constant_extrema(gr, 2*A - 3*B - 5, -9, 2) && ok;
+    ok = check_constant_extrema(gr, 2*A - 3*B, 1, 2) && ok;
+    ok = check_failed_extrema(gr, A + 1) && ok;
+  }
+  Grid discrete(2, EMPTY);
+  discrete.add_grid_generator(grid_point(A, 2));
+  discrete.add_grid_generator(parameter(B, 3));
+  ok = check_constant_extrema(discrete, 3*A + 2, 7, 2) && ok;
+  ok = check_failed_extrema(discrete, B + 1) && ok;
+  ok = check_constant_extrema(Grid(2), Linear_Expression(-7), -7, 1) && ok;
+  ok = check_failed_extrema(Grid(2, EMPTY), Linear_Expression(5)) && ok;
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -591,4 +654,6 @@ BEGIN_MAIN
   DO_TEST(test12);
   DO_TEST(test13);
   DO_TEST(test14);
+  DO_TEST(test15);
+  DO_TEST(test16);
 END_MAIN
