@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 
 namespace {
 
@@ -463,6 +464,166 @@ test16() {
 }
 
 
+// Build the relation with a fresh target coordinate, then existentially
+// remove the old target.  No affine transformer is used by the oracle.
+// An exact result is required only where it is representable; otherwise
+// the envelope records bounds that must survive the approximation.
+bool
+check_bounded_image(const TBD_Shape& input, const Variable var,
+                    const Linear_Expression& lower,
+                    const Linear_Expression& upper, const int denominator,
+                    const C_Polyhedron& envelope, const bool exact) {
+  using namespace Parma_Polyhedra_Library::IO_Operators;
+  TBD_Shape result(input);
+  const dimension_type dim = input.space_dimension();
+  C_Polyhedron reference(dim);
+  reference.add_constraints(input.constraints());
+  reference.add_space_dimensions_and_embed(1);
+  const Variable fresh(dim);
+  if (denominator > 0) {
+    reference.add_constraint(denominator*fresh >= lower);
+    reference.add_constraint(denominator*fresh <= upper);
+  }
+  else {
+    reference.add_constraint(denominator*fresh <= lower);
+    reference.add_constraint(denominator*fresh >= upper);
+  }
+  Partial_Function swap;
+  for (dimension_type i = 0; i < dim; ++i) {
+    swap.insert(i, i == var.id() ? dim : i);
+  }
+  swap.insert(dim, var.id());
+  reference.map_space_dimensions(swap);
+  reference.remove_higher_space_dimensions(dim);
+
+  result.bounded_affine_image(var, lower, upper, denominator);
+  C_Polyhedron actual(dim);
+  actual.add_constraints(result.constraints());
+  const bool reference_ok = exact ? reference == envelope
+                                  : envelope.contains(reference);
+  const bool sound = actual.contains(reference);
+  const bool precise = envelope.contains(actual);
+  const bool ok = result.space_dimension() == dim && result.OK()
+    && reference_ok && sound && precise;
+  nout << "bounded image oracle: (" << lower << ")/" << denominator
+       << " <= " << var << "' <= (" << upper << ")/"
+       << denominator << "\n";
+  if (!ok) {
+    nout << "reference_ok = " << reference_ok << ", sound = " << sound
+         << ", precise = " << precise << "\n";
+    print_constraints(input, "*** input ***");
+    print_constraints(reference, "*** exact relation image ***");
+    print_constraints(result, "*** computed image ***");
+    print_constraints(envelope, "*** expected precision envelope ***");
+  }
+  return ok;
+}
+
+bool
+test17() {
+  const Variable v(0), w(1), z(2);
+  const std::array<int, 2> denominators = {{1, -2}};
+  for (const int d : denominators) {
+    TBD_Shape self(3);
+    self.add_constraint(v >= 0);
+    self.add_constraint(v <= 2);
+    self.add_constraint(w >= 3);
+    self.add_constraint(w <= 5);
+    self.add_constraint(z - w == 1);
+    C_Polyhedron self_expected(3);
+    self_expected.add_constraint(v >= -2);
+    self_expected.add_constraint(v <= 2);
+    self_expected.add_constraint(w >= 3);
+    self_expected.add_constraint(w <= 5);
+    self_expected.add_constraint(z - w == 1);
+    // The upper bound refers to old v, which needs a temporary dimension.
+    // The union of [-v, -v+2] for old v in [0,2] is exactly [-2,2].
+    if (!check_bounded_image(self, v, -d*v, d*(-v + 2), d,
+                             self_expected, true)) {
+      return false;
+    }
+    for (const bool lower_bounded : {false, true}) {
+      TBD_Shape other(3);
+      other.add_constraint(v - w == 4);
+      other.add_constraint(w <= 2);
+      other.add_constraint(z - w == 1);
+      C_Polyhedron envelope(3);
+      envelope.add_constraint(w <= 2);
+      envelope.add_constraint(z - w == 1);
+      envelope.add_constraint(v >= -4);
+      if (lower_bounded) {
+        other.add_constraint(w >= 0);
+        envelope.add_constraint(w >= 0);
+        envelope.add_constraint(v <= 2);
+      }
+      // v' + w <= 2 is not a difference constraint.  A finite lower
+      // bound on w permits v' <= 2; otherwise no unary upper bound exists.
+      if (!check_bounded_image(other, v, Linear_Expression(-4*d),
+                               d*(-w + 2), d, envelope, false)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test18() {
+  const Variable v(0), w(1), z(2);
+  struct Case {
+    int coefficient;
+    bool old_target;
+  };
+  const std::array<Case, 4> cases
+    = {{{1, false}, {1, true}, {-1, false}, {2, false}}};
+  for (const Case& c : cases) {
+    TBD_Shape input(3);
+    input.add_constraint(z >= 0);
+    input.add_constraint(z <= 2);
+    C_Polyhedron envelope(3);
+    envelope.add_constraint(z >= 0);
+    envelope.add_constraint(z <= 2);
+    if (!c.old_target && c.coefficient == 1) {
+      // The only free contributor is w with coefficient +1.  Although
+      // v'-w depends on z, its extrema -1 and 5 are difference bounds.
+      envelope.add_constraint(v - w >= -1);
+      envelope.add_constraint(v - w <= 5);
+    }
+    // Other slopes have no finite v'-w bound.  When the free contributor
+    // is old v, projection removes it and leaves exactly the z bounds.
+    const Variable contributor = c.old_target ? v : w;
+    const Linear_Expression middle = c.coefficient*contributor + 2*z;
+    for (const int d : {1, -2}) {
+      if (!check_bounded_image(input, v, d*(middle - 1),
+                               d*(middle + 1), d, envelope, c.old_target)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test19() {
+  const Variable v(0), w(1), y(2), z(3);
+  TBD_Shape input(4);
+  input.add_constraint(z >= 0);
+  input.add_constraint(z <= 2);
+  C_Polyhedron envelope(4);
+  envelope.add_constraint(z >= 0);
+  envelope.add_constraint(z <= 2);
+  envelope.add_constraint(v >= -4);
+  // Two free contributors prevent a unary or difference upper bound.
+  // The representable lower bound and the untouched bounds must survive.
+  if (!check_bounded_image(input, v, Linear_Expression(-4),
+                           w - y - 2*z + 1, 1, envelope, false)) {
+    return false;
+  }
+  const TBD_Shape empty(4, EMPTY);
+  const C_Polyhedron empty_expected(4, EMPTY);
+  return check_bounded_image(empty, v, -v, -v + 2, 1,
+                             empty_expected, true);
+}
 
 } // namespace
 
@@ -483,4 +644,7 @@ BEGIN_MAIN
   DO_TEST(test14);
   DO_TEST(test15);
   DO_TEST(test16);
+  DO_TEST(test17);
+  DO_TEST(test18);
+  DO_TEST(test19);
 END_MAIN
