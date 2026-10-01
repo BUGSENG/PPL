@@ -71,11 +71,9 @@ test02() {
 
   print_constraints(box2, "*** box2 ***");
 
-  // NOTE: this is the result computed when using the current heuristics.
-  // It turns out that the current heuristics is not smart enough to see
-  // that constraint y <= 2 is not really needed.
+  // The half-line y <= 2 alone keeps the meet empty: the context has
+  // y >= 6, so the other coordinate can be forgotten.
   TBox known_result(2);
-  known_result.add_constraint(x <= 2);
   known_result.add_constraint(y <= 2);
 
   bool ok = !box1.simplify_using_context_assign(box2);
@@ -289,11 +287,96 @@ test09() {
   return ok;
 }
 
+// Compare the original and simplified meets exactly, without prescribing
+// the simplification heuristic.  Keep raw copies before constructing the
+// oracle, since converting a box can update its cached emptiness state.
+bool
+check_context(const TBox& input, const TBox& context,
+              const Rational_Box* expected = nullptr, bool alias = false) {
+  TBox actual(input);
+  TBox actual_context(context);
+  const NNC_Polyhedron original(input);
+  const NNC_Polyhedron saved_context(context);
+  NNC_Polyhedron original_meet(original);
+  original_meet.intersection_assign(saved_context);
+
+  const bool intersects
+    = actual.simplify_using_context_assign(alias ? actual : actual_context);
+  const NNC_Polyhedron simplified(actual);
+  NNC_Polyhedron simplified_meet(simplified);
+  simplified_meet.intersection_assign(saved_context);
+  nout << "context meet oracle: dimension=" << input.space_dimension()
+       << ", alias=" << alias << '\n';
+  print_constraints(actual, "*** simplified box ***");
+  return simplified_meet == original_meet
+    && simplified.contains(original)
+    && (intersects || original_meet.is_empty())
+    && (!expected || simplified == NNC_Polyhedron(*expected));
+}
+
+bool
+test10() {
+  // Every other coordinate overlaps but retains a bound until the
+  // separating coordinate is found.  Its retained half-line alone must
+  // prove disjointness, whether it is first, intermediate, or last.
+  for (dimension_type separating = 0; separating < 3; ++separating) {
+    for (bool context_above : {false, true}) {
+      TBox input(3);
+      TBox context(3);
+      for (dimension_type i = 0; i < 3; ++i) {
+        const Variable v(i);
+        input.add_constraint(v >= 0);
+        input.add_constraint(v <= 2);
+        if (i == separating) {
+          context.add_constraint(v >= (context_above ? 6 : -8));
+          context.add_constraint(v <= (context_above ? 8 : -6));
+        }
+        else {
+          context.add_constraint(v >= 1);
+          context.add_constraint(v <= 3);
+        }
+      }
+      Rational_Box expected(3);
+      const Variable v(separating);
+      expected.add_constraint(context_above ? v <= 2 : v >= 0);
+      if (!check_context(input, context, &expected)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test11() {
+  // Empty and zero-dimensional operands use earlier paths: the index fix
+  // must preserve their meet and return-value contract too.
+  for (unsigned dim : {0U, 3U}) {
+    for (Degenerate_Element input_kind : {EMPTY, UNIVERSE}) {
+      for (Degenerate_Element context_kind : {EMPTY, UNIVERSE}) {
+        if (!check_context(TBox(dim, input_kind), TBox(dim, context_kind))) {
+          return false;
+        }
+      }
+    }
+  }
+  const Variable B(1);
+  TBox context(3);
+  context.add_constraint(B >= 0);
+  context.add_constraint(B <= 2);
+  // This bounded context exercises searching for a separating interval
+  // when the input is empty, without demanding a precision improvement.
+  if (!check_context(TBox(3, EMPTY), context)) {
+    return false;
+  }
+  return check_context(context, context, nullptr, true);
+}
+
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F(test01);
-  DO_TEST_F(test02);
+  DO_TEST(test01);
+  DO_TEST(test02);
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST(test05);
@@ -301,4 +384,6 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(test10);
+  DO_TEST(test11);
 END_MAIN

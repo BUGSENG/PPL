@@ -2138,7 +2138,7 @@ Box<ITV>::simplify_using_context_assign(const Box& y) {
       PPL_ASSERT(!x.seq[i].is_empty());
       // The intersection of `x' and `y' is empty due to the i-th interval:
       // reset other intervals to UNIVERSE.
-      for (dimension_type j = num_dims; j-- > i; ) {
+      for (dimension_type j = num_dims; j-- > i + 1; ) {
         x.seq[j].assign(UNIVERSE);
       }
       for (dimension_type j = i; j-- > 0; ) {
