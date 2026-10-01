@@ -176,6 +176,53 @@ test05() {
   return shpp.OK() && poly == known_poly && grid == known_grid;
 }
 
+// Both components are nonempty, but no even integer lies strictly
+// between 0 and 2.  Congruence reduction must empty both components.
+bool
+test06() {
+  Variable A(0);
+  Poly poly(2);
+  poly.add_constraint(A > 0);
+  poly.add_constraint(A < 2);
+  Grid grid(2);
+  grid.add_congruence((A %= 0) / 2);
+  if (poly.is_empty() || grid.is_empty()) {
+    return false;
+  }
+
+  SHPProduct shpp(2);
+  shpp.refine_with_constraints(poly.constraints());
+  shpp.refine_with_congruences(grid.congruences());
+  return shpp.is_empty()
+    && shpp.domain1().is_empty() && shpp.domain2().is_empty()
+    && shpp.domain1().space_dimension() == 2
+    && shpp.domain2().space_dimension() == 2 && shpp.OK();
+}
+
+// A nonconstant expression has no discrete frequency in the universe
+// grid.  It cannot tighten this halfspace, so both components stay as is.
+bool
+test07() {
+  Variable A(0);
+  Variable B(1);
+  Poly known_poly(2);
+  known_poly.add_constraint(3*A - 2*B > 1);
+  const Grid known_grid(2);
+
+  SHPProduct shpp(2);
+  shpp.refine_with_constraints(known_poly.constraints());
+#ifdef REVERSED_TESTS
+  const Poly& poly = shpp.domain2();
+  const Grid& grid = shpp.domain1();
+#else
+  const Poly& poly = shpp.domain1();
+  const Grid& grid = shpp.domain2();
+#endif
+  print_constraints(poly, "*** unchanged halfspace ***");
+  print_congruences(grid, "*** unchanged universe grid ***");
+  return poly == known_poly && grid == known_grid && shpp.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -184,4 +231,6 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST(test05);
+  DO_TEST(test06);
+  DO_TEST(test07);
 END_MAIN
