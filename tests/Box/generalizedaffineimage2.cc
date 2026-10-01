@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 
 namespace {
 
@@ -581,6 +582,113 @@ test20() {
   return false;
 }
 
+Constraint
+multi_lhs_relation(const Linear_Expression& lhs, Relation_Symbol rel,
+                   const Linear_Expression& rhs) {
+  switch (rel) {
+  case LESS_THAN:
+    return lhs < rhs;
+  case LESS_OR_EQUAL:
+    return lhs <= rhs;
+  case GREATER_OR_EQUAL:
+    return lhs >= rhs;
+  case GREATER_THAN:
+    return lhs > rhs;
+  default:
+    return lhs == rhs;
+  }
+}
+
+bool
+check_multi_lhs_image(const TBox& input, const Linear_Expression& lhs,
+                      Relation_Symbol rel, const Linear_Expression& rhs,
+                      const Rational_Box& expected) {
+  const dimension_type dim = input.space_dimension();
+  NNC_Polyhedron exact(input);
+  exact.add_space_dimensions_and_embed(dim);
+  Linear_Expression new_lhs(lhs.inhomogeneous_term());
+  Variables_Set old_variables;
+  for (dimension_type i = 0; i < dim; ++i) {
+    const Variable old_var(i), new_var(dim + i);
+    old_variables.insert(old_var);
+    const Coefficient& coefficient = lhs.coefficient(old_var);
+    if (coefficient == 0) {
+      exact.add_constraint(new_var == old_var);
+    }
+    else {
+      new_lhs += coefficient * new_var;
+    }
+  }
+  // Build the old/new relation explicitly, then project away the old state.
+  // In particular, RHS occurrences of updated variables retain old values.
+  exact.add_constraint(multi_lhs_relation(new_lhs, rel, rhs));
+  exact.remove_space_dimensions(old_variables);
+  const Rational_Box exact_hull(exact);
+  TBox actual(input);
+  actual.generalized_affine_image(lhs, rel, rhs);
+  nout << "multiple-LHS image oracle: relation=" << rel
+       << ", dimension=" << dim << '\n';
+  print_constraints(actual, "*** actual image ***");
+  print_constraints(expected, "*** expected interval hull ***");
+  return exact_hull == expected
+    && NNC_Polyhedron(actual) == NNC_Polyhedron(expected);
+}
+
+bool
+test21() {
+  const Variable A(0), B(1), C(2);
+  TBox input(3);
+  input.add_constraint(A == 0);
+  input.add_constraint(B == 0);
+  input.add_constraint(C == 0);
+  // The exact image is A+B+C=0.  Every coordinate can be arbitrary by
+  // choosing another coordinate as its negative, so its box hull is universe.
+  const Rational_Box expected(3);
+  for (Representation representation : {DENSE, SPARSE}) {
+    const Linear_Expression lhs(A + B + C, representation);
+    if (!check_multi_lhs_image(input, lhs, EQUAL, Linear_Expression(0),
+                              expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test22() {
+  const Variable A(0), B(1), C(2), D(3), E(4), F(5), G(6), H(7);
+  Constraint_System unchanged;
+  unchanged.insert(B >= -2);
+  unchanged.insert(B <= 3);
+  unchanged.insert(D == 4);
+  unchanged.insert(F <= 1);
+  unchanged.insert(H == 9);
+  TBox input(8);
+  input.add_constraints(unchanged);
+  input.add_constraint(A == 0);
+  input.add_constraint(C == 1);
+  input.add_constraint(E == 2);
+  input.add_constraint(G == 3);
+  // Four nonzero LHS coefficients overwrite A,C,E,G.  Any one of these
+  // can take any value, since another can satisfy each relation; B,D,F,H
+  // keep their old bounds.  The RHS deliberately overlaps the updated set.
+  Rational_Box expected(8);
+  expected.add_constraints(unchanged);
+  const std::array<Relation_Symbol, 5> relations = {{
+    LESS_THAN, LESS_OR_EQUAL, EQUAL, GREATER_OR_EQUAL, GREATER_THAN
+  }};
+  for (Representation representation : {DENSE, SPARSE}) {
+    const Linear_Expression lhs(A - 2*C + 3*E - G + 5, representation);
+    const Linear_Expression rhs(2*A - C + G + B - 7, representation);
+    for (Relation_Symbol rel : relations) {
+      if (!check_multi_lhs_image(input, lhs, rel, rhs, expected)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -604,4 +712,6 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(test21);
+  DO_TEST(test22);
 END_MAIN

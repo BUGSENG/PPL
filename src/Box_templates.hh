@@ -3842,11 +3842,12 @@ Box<ITV>
       // we cannot have any information about the dimensions in the lhs.
       ITV& seq_var = seq[has_var_id];
       seq_var.assign(UNIVERSE);
-      // Since all but the highest dimension with non-zero coefficient
-      // in the lhs have been set unbounded, it remains to set the
-      // highest dimension in the lhs unbounded.
-      ITV& seq_i = seq[other_var];
-      seq_i.assign(UNIVERSE);
+      // Clear every other nonzero dimension.  Expression indices include
+      // the inhomogeneous term at index zero.
+      for (dimension_type i = other_var + 1; i <= has_var_id;
+           i = lhs.first_nonzero(i + 1, has_var_id + 1)) {
+        seq[i - 1].assign(UNIVERSE);
+      }
       PPL_ASSERT(OK());
       return;
     }
