@@ -498,6 +498,82 @@ test13() {
   return ok;
 }
 
+// Check all four overloads without prescribing a particular witness.
+bool
+check_constant_extrema(const Grid& gr, const Linear_Expression& expr,
+                       Coefficient_traits::const_reference expected_n,
+                       Coefficient_traits::const_reference expected_d) {
+  bool ok = true;
+  for (unsigned mode = 0; mode != 4; ++mode) {
+    Coefficient n = 17;
+    Coefficient d = 19;
+    bool attained = false;
+    Generator g(point());
+    const bool result
+      = mode == 0 ? gr.maximize(expr, n, d, attained)
+      : mode == 1 ? gr.minimize(expr, n, d, attained)
+      : mode == 2 ? gr.maximize(expr, n, d, attained, g)
+                  : gr.minimize(expr, n, d, attained, g);
+    bool correct = result && attained && d > 0
+      && n*expected_d == expected_n*d;
+    if (result && mode >= 2) {
+      correct = correct && g.is_point()
+        && gr.relation_with(g).implies(Poly_Gen_Relation::subsumes());
+      if (g.is_point()) {
+        Coefficient value = expr.inhomogeneous_term()*g.divisor();
+        for (dimension_type i = 0; i < expr.space_dimension(); ++i) {
+          value += expr.coefficient(Variable(i))*g.coefficient(Variable(i));
+        }
+        correct = correct
+          && value*expected_d == expected_n*g.divisor();
+      }
+    }
+    nout << "constant extrema: " << expr << ", overload " << mode
+         << ", value " << n << '/' << d << ", attained " << attained
+         << ", correct " << correct << endl;
+    ok = correct && ok;
+  }
+  return ok && gr.OK();
+}
+
+bool
+check_failed_extrema(const Grid& gr, const Linear_Expression& expr) {
+  bool ok = true;
+  const Generator sentinel = point(23*Variable(0));
+  for (unsigned mode = 0; mode != 4; ++mode) {
+    Coefficient n = 17;
+    Coefficient d = 19;
+    bool attained = true;
+    Generator g(sentinel);
+    const bool result
+      = mode == 0 ? gr.maximize(expr, n, d, attained)
+      : mode == 1 ? gr.minimize(expr, n, d, attained)
+      : mode == 2 ? gr.maximize(expr, n, d, attained, g)
+                  : gr.minimize(expr, n, d, attained, g);
+    const bool correct = !result && n == 17 && d == 19 && attained
+      && g == sentinel;
+    nout << "failed extrema: " << expr << ", overload " << mode
+         << ", outputs unchanged " << correct << endl;
+    ok = correct && ok;
+  }
+  return ok && gr.OK();
+}
+
+// Constant objectives retain their value in zero dimensions.
+bool
+test14() {
+  const Grid universe(0);
+  const Grid empty(0, EMPTY);
+  const int constants[] = {-7, 0, 5};
+  bool ok = true;
+  for (int value : constants) {
+    const Linear_Expression expr(value);
+    ok = check_constant_extrema(universe, expr, value, 1) && ok;
+    ok = check_failed_extrema(empty, expr) && ok;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -514,4 +590,5 @@ BEGIN_MAIN
   DO_TEST(test11);
   DO_TEST(test12);
   DO_TEST(test13);
+  DO_TEST(test14);
 END_MAIN
