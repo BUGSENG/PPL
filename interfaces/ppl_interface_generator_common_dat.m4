@@ -614,7 +614,9 @@ m4_all_friends(interface, no_topology)`'dnl
 m4_define(`m4_b_friend_replacements',`m4_all_friends(cplusplus)')
 
 m4_define(`m4_all_friends', `dnl
-m4_patsubst(m4_all_friends_aux($1, $2), `|COMMA|', `, ')`'dnl
+dnl The first selected class may be skipped because it is a powerset or product.
+m4_patsubst(m4_patsubst(m4_all_friends_aux($1, $2),
+                       `^|COMMA|', `'), `|COMMA|', `, ')`'dnl
 ')
 m4_define(`m4_all_friends_aux', `dnl
 m4_forloop(m4_ind, 1, m4_num_classes, `dnl
