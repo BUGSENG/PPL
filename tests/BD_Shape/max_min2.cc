@@ -422,6 +422,112 @@ test10() {
 }
 
 
+// Use exactly representable point coordinates to isolate objective arithmetic.
+// The denominator divides scale, so the expected objective value is integral.
+bool
+check_large_objective(bool difference, int value, const Coefficient& scale,
+                      const Coefficient& offset, unsigned denominator = 1) {
+  const Variable A(0), B(1);
+  Constraint_System original;
+  original.insert(denominator*A == value);
+  original.insert(B == 0);
+  const C_Polyhedron reference(original);
+  TBD_Shape actual(original);
+  const Linear_Expression term
+    = difference ? Linear_Expression(A-B) : Linear_Expression(A);
+  const Linear_Expression objective = scale*term+offset;
+  Coefficient expected = scale*value;
+  exact_div_assign(expected, expected, Coefficient(denominator));
+  expected += offset;
+
+  Coefficient rn, rd;
+  bool reference_maximum = false;
+  const bool reference_ok
+    = reference.maximize(objective, rn, rd, reference_maximum)
+    && reference_maximum && rn == expected*rd;
+
+  Coefficient n, d, ln, ld, wn, wd, lwn, lwd;
+  bool maximum = false, minimum = false;
+  bool witness_maximum = false, witness_minimum = false;
+  Generator upper_witness = point(), lower_witness = point();
+  const bool upper = actual.maximize(objective, n, d, maximum);
+  const bool lower = actual.minimize(objective, ln, ld, minimum);
+  const bool scalar_ok = upper && lower && maximum && minimum
+    && d == 1 && ld == 1 && n == expected && ln == expected;
+  const bool witness_upper
+    = actual.maximize(objective, wn, wd, witness_maximum, upper_witness);
+  const bool witness_lower
+    = actual.minimize(objective, lwn, lwd, witness_minimum, lower_witness);
+  const bool witness_ok = witness_upper && witness_lower
+    && witness_maximum && witness_minimum
+    && wn == expected*wd && lwn == expected*lwd
+    && reference.relation_with(upper_witness)
+         .implies(Poly_Gen_Relation::subsumes())
+    && reference.relation_with(lower_witness)
+         .implies(Poly_Gen_Relation::subsumes());
+  nout << "difference=" << difference << ", value=" << value
+       << '/' << denominator
+       << ", scale=" << scale << ", offset=" << offset
+       << ", expected=" << expected << ", reference_ok=" << reference_ok
+       << ", scalar_ok=" << scalar_ok << ", witness_ok=" << witness_ok
+       << '\n';
+  return reference_ok && scalar_ok && witness_ok && actual.OK();
+}
+
+Coefficient
+large_objective_coefficient() {
+  typedef TBD_Shape::coefficient_type Coeff;
+  const int exponent = std::numeric_limits<Coeff>::is_bounded
+    ? std::numeric_limits<Coeff>::digits : 80;
+  Coefficient k = 1;
+  k <<= exponent;
+  return k+1;
+}
+
+bool
+test11() {
+  const Coefficient k = large_objective_coefficient();
+  bool ok = true;
+  for (int difference = 0; difference != 2; ++difference)
+    for (int value = -1; value <= 1; value += 2) {
+      // A positive rounded coefficient times a negative bound can produce
+      // an unsafe upper bound. The mirrored case gives an unsafe lower bound.
+      ok = check_large_objective(difference, value, k, 0) && ok;
+      // The large terms cancel to -value, even when neither term fits the
+      // matrix coefficient type. Exercise the opposite objective direction.
+      ok = check_large_objective(difference, value, -k, value*(k-1)) && ok;
+    }
+  return ok;
+}
+
+bool
+test12() {
+  const Coefficient k = large_objective_coefficient();
+  bool ok = true;
+  for (int difference = 0; difference != 2; ++difference)
+    for (int value = -1; value <= 1; value += 2)
+      // Isolate conversion of the constant: the coefficient is exactly 1.
+      ok = check_large_objective(difference, value, 1, value*k) && ok;
+  return ok;
+}
+
+bool
+test13() {
+  typedef TBD_Shape::coefficient_type Coeff;
+  if (std::numeric_limits<Coeff>::is_integer)
+    return true;
+
+  // Both coefficients cancel the exactly represented denominator 2. The
+  // larger one also requires exact objective arithmetic for floating types.
+  const Coefficient k = large_objective_coefficient();
+  bool ok = true;
+  for (int value = -1; value <= 1; value += 2) {
+    ok = check_large_objective(false, value, 2, 0, 2) && ok;
+    ok = check_large_objective(false, value, 2*k, 0, 2) && ok;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -435,4 +541,7 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(test11);
+  DO_TEST(test12);
+  DO_TEST(test13);
 END_MAIN

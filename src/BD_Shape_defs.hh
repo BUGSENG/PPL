@@ -645,28 +645,39 @@ public:
   bool bounds_from_below(const Linear_Expression& expr) const;
 
   /*! \brief
-    Returns <CODE>true</CODE> if and only if \p *this is not empty
-    and \p expr is bounded from above in \p *this, in which case
-    the supremum value is computed.
+    Attempts to compute the supremum of \p expr in \p *this.
+    Returns <CODE>true</CODE> when \p *this is not empty and a finite
+    upper bound is obtained, subject to the approximation guarantees below.
 
     \param expr
     The linear expression to be maximized subject to \p *this;
 
     \param sup_n
-    The numerator of the supremum value;
+    The numerator of the computed upper bound on the supremum;
 
     \param sup_d
-    The denominator of the supremum value;
+    The denominator of the computed upper bound on the supremum;
 
     \param maximum
-    <CODE>true</CODE> if and only if the supremum is also the maximum value.
+    <CODE>true</CODE> if and only if the actual supremum is also the maximum
+    value; this does not certify that an approximate bound is attained.
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
 
-    If \p *this is empty or \p expr is not bounded from above,
+    If \p *this is empty, \p expr is not bounded from above,
+    or overflow during closure prevents boundedness from being detected,
     <CODE>false</CODE> is returned and \p sup_n, \p sup_d
     and \p maximum are left untouched.
+
+    The result is exact for unbounded exact coefficient types.
+    For coefficient types whose arithmetic can round or overflow, this
+    overload uses the computed closure approximation for bounded-difference
+    expressions. The returned value may then be an upper approximation of
+    the supremum, and overflow may prevent boundedness from being detected.
+    The \p maximum flag refers to attainment of the actual supremum,
+    not necessarily of its approximation. The overload returning a witness
+    optimizes the represented constraint system using exact arithmetic.
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum) const;
@@ -704,28 +715,39 @@ public:
                 Generator& g) const;
 
   /*! \brief
-    Returns <CODE>true</CODE> if and only if \p *this is not empty
-    and \p expr is bounded from below in \p *this, in which case
-    the infimum value is computed.
+    Attempts to compute the infimum of \p expr in \p *this.
+    Returns <CODE>true</CODE> when \p *this is not empty and a finite
+    lower bound is obtained, subject to the approximation guarantees below.
 
     \param expr
     The linear expression to be minimized subject to \p *this;
 
     \param inf_n
-    The numerator of the infimum value;
+    The numerator of the computed lower bound on the infimum;
 
     \param inf_d
-    The denominator of the infimum value;
+    The denominator of the computed lower bound on the infimum;
 
     \param minimum
-    <CODE>true</CODE> if and only if the infimum is also the minimum value.
+    <CODE>true</CODE> if and only if the actual infimum is also the minimum
+    value; this does not certify that an approximate bound is attained.
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
 
-    If \p *this is empty or \p expr is not bounded from below,
+    If \p *this is empty, \p expr is not bounded from below,
+    or overflow during closure prevents boundedness from being detected,
     <CODE>false</CODE> is returned and \p inf_n, \p inf_d
     and \p minimum are left untouched.
+
+    The result is exact for unbounded exact coefficient types.
+    For coefficient types whose arithmetic can round or overflow, this
+    overload uses the computed closure approximation for bounded-difference
+    expressions. The returned value may then be a lower approximation of
+    the infimum, and overflow may prevent boundedness from being detected.
+    The \p minimum flag refers to attainment of the actual infimum,
+    not necessarily of its approximation. The overload returning a witness
+    optimizes the represented constraint system using exact arithmetic.
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum) const;

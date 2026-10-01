@@ -1309,6 +1309,43 @@ BD_Shape<T>::max_min(const Linear_Expression& expr,
     // Select the cell to be checked.
     const N& x = (coeff < 0) ? dbm[i][j] : dbm[j][i];
     if (!is_plus_infinity(x)) {
+      if (!std::numeric_limits<coefficient_type_base>::is_exact
+          || std::numeric_limits<coefficient_type_base>::is_bounded) {
+        // Apply the objective exactly to the cached bound. Rounding a
+        // positive coefficient upward is unsound when the bound is negative;
+        // evaluation in a bounded coefficient type can also overflow.
+        PPL_DIRTY_TEMP_COEFFICIENT(numer);
+        PPL_DIRTY_TEMP_COEFFICIENT(denom);
+        if (std::numeric_limits<coefficient_type_base>::is_integer) {
+          assign_r(numer, x, ROUND_NOT_NEEDED);
+          denom = 1;
+        }
+        else {
+          numer_denom(x, numer, denom);
+        }
+        PPL_ASSERT(i != 0);
+        const Coefficient& coeff_i = expr.get(Variable(i - 1));
+        if (coeff_i > 0) {
+          numer *= coeff_i;
+        }
+        else {
+          numer *= -coeff_i;
+        }
+        if (!maximize) {
+          neg_assign(numer);
+        }
+        if (denom == 1) {
+          numer += expr.inhomogeneous_term();
+          ext_n = numer;
+          ext_d = 1;
+        }
+        else {
+          add_mul_assign(numer, expr.inhomogeneous_term(), denom);
+          normalize2(numer, denom, ext_n, ext_d);
+        }
+        included = true;
+        return true;
+      }
       // Compute the maximize/minimize of `expr'.
       PPL_DIRTY_TEMP(N, d);
       const Coefficient& b = expr.inhomogeneous_term();
