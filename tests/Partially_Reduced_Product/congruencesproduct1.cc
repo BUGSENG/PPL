@@ -356,6 +356,55 @@ test11() {
   return check_components(cgp, known_poly, known_grid);
 }
 
+// A half-open interval of width twice the modulus retains two grid
+// hyperplanes: {-2,1} in [-2,4), or {1,4} in (-2,4].  Neither case
+// justifies replacing the congruence by a single equality.
+bool
+test12() {
+  Variable A(0);
+  for (unsigned lower_open = 0; lower_open != 2; ++lower_open) {
+    const Constraint lower = lower_open ? A > -2 : A >= -2;
+    const Constraint upper = lower_open ? A <= 4 : A < 4;
+    CGProduct cgp(1);
+    cgp.refine_with_constraint(lower);
+    cgp.refine_with_constraint(upper);
+    cgp.refine_with_congruence((A %= 1) / 3);
+
+    Poly known_poly(1);
+    known_poly.add_constraint(lower);
+    known_poly.add_constraint(upper);
+    Grid known_grid(1);
+    known_grid.add_congruence((A %= 1) / 3);
+    if (!check_components(cgp, known_poly, known_grid)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// A one-sided bound leaves infinitely many of the planes A = 1+3*k.
+// Congruences reduction must retain both components, including when
+// maximization succeeds but minimization is unbounded.
+bool
+test13() {
+  Variable A(0);
+  for (unsigned upper_bound = 0; upper_bound != 2; ++upper_bound) {
+    const Constraint bound = upper_bound ? A <= 4 : A >= -2;
+    CGProduct cgp(1);
+    cgp.refine_with_constraint(bound);
+    cgp.refine_with_congruence((A %= 1) / 3);
+
+    Poly known_poly(1);
+    known_poly.add_constraint(bound);
+    Grid known_grid(1);
+    known_grid.add_congruence((A %= 1) / 3);
+    if (!check_components(cgp, known_poly, known_grid)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -370,4 +419,6 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(test12);
+  DO_TEST(test13);
 END_MAIN
