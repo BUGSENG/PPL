@@ -369,6 +369,68 @@ test12() {
   return check_context_simplification(TBD_Shape(2, EMPTY), TBD_Shape(2));
 }
 
+bool
+test13() {
+  const Variable A(0);
+  const Variable B(1);
+  typedef TBD_Shape::coefficient_type N;
+  // GMP types have no finite maximum: a large finite bound is the control.
+  mpq_class limit = 1024;
+  if (std::numeric_limits<N>::is_bounded)
+    assign_r(limit, std::numeric_limits<N>::max(), ROUND_NOT_NEEDED);
+  if (std::numeric_limits<Coefficient>::is_bounded
+      && limit > std::numeric_limits<Coefficient>::max()) {
+    nout << "context boundary unavailable in bounded Coefficient type\n";
+    return true;
+  }
+  Coefficient bound;
+  assign_r(bound, limit, ROUND_NOT_NEEDED);
+  for (int sign : {-1, 1}) {
+    TBD_Shape context(1);
+    context.add_constraint(sign*A <= bound);
+    TBD_Shape x(1, EMPTY);
+    const TBD_Shape saved_context(context);
+    if (context.is_empty() || !context.OK())
+      return false;
+    const bool result = x.simplify_using_context_assign(context);
+    nout << "context maximum: sign=" << sign << "\n";
+    if (result || !x.OK() || context != saved_context
+        || (std::numeric_limits<N>::is_bounded && !x.is_empty()))
+      return false;
+    NNC_Polyhedron intersection(x);
+    intersection.intersection_assign(NNC_Polyhedron(context));
+    if (!intersection.is_empty())
+      return false;
+
+    // Negative finite extrema still allow the opposite bound, as do
+    // finite values halfway to the positive maximum.
+    TBD_Shape negative(1);
+    negative.add_constraint(sign*A <= -bound);
+    if (!check_context_simplification(TBD_Shape(1, EMPTY), negative))
+      return false;
+    TBD_Shape below(2);
+    below.add_constraint(sign*(A - B) <= bound/2);
+    if (!check_context_simplification(TBD_Shape(2, EMPTY), below))
+      return false;
+  }
+  return true;
+}
+
+bool
+test14() {
+  // A finite positive unsigned bound has no finite negative opposite.
+  const Variable A(0);
+  BD_Shape<uint8_t> context(1);
+  context.add_constraint(A <= 2);
+  const BD_Shape<uint8_t> saved_context(context);
+  BD_Shape<uint8_t> x(1, EMPTY);
+  if (context.is_empty() || !context.OK())
+    return false;
+  const bool result = x.simplify_using_context_assign(context);
+  nout << "context unsigned opposite bound\n";
+  return !result && x.is_empty() && x.OK() && context == saved_context;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -384,4 +446,6 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(test13);
+  DO_TEST(test14);
 END_MAIN

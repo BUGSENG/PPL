@@ -2573,6 +2573,7 @@ BD_Shape<T>::simplify_using_context_assign(const BD_Shape& y) {
   x.shortest_path_closure_assign();
   if (x.marked_empty()) {
     // Search for a constraint of `y' that is not a tautology.
+    // Check finite representability below before replacing x.
     dimension_type i;
     dimension_type j;
     // Prefer unary constraints.
@@ -2580,18 +2581,12 @@ BD_Shape<T>::simplify_using_context_assign(const BD_Shape& y) {
     const DB_Row<N>& y_dbm_0 = y.dbm[0];
     for (j = 1; j <= dim; ++j) {
       if (!is_plus_infinity(y_dbm_0[j])) {
-        // FIXME: if N is a float or bounded integer type, then
-        // we also need to check that we are actually able to construct
-        // a constraint inconsistent with respect to this one.
         goto found;
       }
     }
     j = 0;
     for (i = 1; i <= dim; ++i) {
       if (!is_plus_infinity(y.dbm[i][0])) {
-        // FIXME: if N is a float or bounded integer type, then
-        // we also need to check that we are actually able to construct
-        // a constraint inconsistent with respect to this one.
         goto found;
       }
     }
@@ -2600,9 +2595,6 @@ BD_Shape<T>::simplify_using_context_assign(const BD_Shape& y) {
       const DB_Row<N>& y_dbm_i = y.dbm[i];
       for (j = 1; j <= dim; ++j) {
         if (!is_plus_infinity(y_dbm_i[j])) {
-          // FIXME: if N is a float or bounded integer type, then
-          // we also need to check that we are actually able to construct
-          // a constraint inconsistent with respect to this one.
           goto found;
         }
       }
@@ -2614,13 +2606,21 @@ BD_Shape<T>::simplify_using_context_assign(const BD_Shape& y) {
   found:
     // Found: build a new BDS contradicting the constraint found.
     PPL_ASSERT(i <= dim && j <= dim && (i > 0 || j > 0));
-    BD_Shape<T> res(dim, UNIVERSE);
     PPL_DIRTY_TEMP(N, tmp);
     assign_r(tmp, 1, ROUND_UP);
     add_assign_r(tmp, tmp, y.dbm[i][j], ROUND_UP);
-    PPL_ASSERT(!is_plus_infinity(tmp));
-    // CHECKME: round down is really meant.
-    neg_assign_r(res.dbm[j][i], tmp, ROUND_DOWN);
+    // If a stricter opposite bound is not representable, keep x empty.
+    if (is_plus_infinity(tmp)) {
+      return false;
+    }
+    // Round down to preserve the strict contradiction.
+    neg_assign_r(tmp, tmp, ROUND_DOWN);
+    // Unsigned numeric types may not represent the opposite bound.
+    if (is_minus_infinity(tmp)) {
+      return false;
+    }
+    BD_Shape<T> res(dim, UNIVERSE);
+    swap(res.dbm[j][i], tmp);
     x.m_swap(res);
     return false;
   }

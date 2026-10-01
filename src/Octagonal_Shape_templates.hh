@@ -3334,19 +3334,15 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
   x.strong_closure_assign();
   if (x.marked_empty()) {
     // Search for a constraint of `y' that is not a tautology.
+    // Check finite representability below before replacing x.
     dimension_type i;
     dimension_type j;
     // Prefer unary constraints.
     for (i = 0; i < 2*dim; i += 2) {
-      // FIXME: if N is a float or bounded integer type, then
-      // we also need to check that we are actually able to construct
-      // a constraint inconsistent with respect to this one.
-      // Use something like !is_maximal()?
       if (!is_plus_infinity(y.matrix_at(i, i + 1))) {
         j = i + 1;
         goto found;
       }
-      // Use something like !is_maximal()?
       if (!is_plus_infinity(y.matrix_at(i + 1, i))) {
         j = i;
         ++i;
@@ -3357,7 +3353,6 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
     // TODO: use better iteration scheme.
     for (i = 2; i < 2*dim; ++i) {
       for (j = 0; j < i; ++j) {
-        // Use something like !is_maximal()?
         if (!is_plus_infinity(y.matrix_at(i, j))) {
           goto found;
         }
@@ -3371,14 +3366,21 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
   found:
     // Found: build a new OS contradicting the constraint found.
     PPL_ASSERT(i < 2*dim && j < 2*dim && i != j);
-    Octagonal_Shape<T> res(dim, UNIVERSE);
-    // FIXME: compute a proper contradicting constraint.
     PPL_DIRTY_TEMP(N, tmp);
     assign_r(tmp, 1, ROUND_UP);
     add_assign_r(tmp, tmp, y.matrix_at(i, j), ROUND_UP);
-    // CHECKME: round down is really meant.
-    neg_assign_r(res.matrix_at(j, i), tmp, ROUND_DOWN);
-    PPL_ASSERT(!is_plus_infinity(res.matrix_at(j, i)));
+    // If a stricter opposite bound is not representable, keep x empty.
+    if (is_plus_infinity(tmp)) {
+      return false;
+    }
+    // Round down to preserve the strict contradiction.
+    neg_assign_r(tmp, tmp, ROUND_DOWN);
+    // Unsigned numeric types may not represent the opposite bound.
+    if (is_minus_infinity(tmp)) {
+      return false;
+    }
+    Octagonal_Shape<T> res(dim, UNIVERSE);
+    swap(res.matrix_at(j, i), tmp);
     x.m_swap(res);
     return false;
   }
