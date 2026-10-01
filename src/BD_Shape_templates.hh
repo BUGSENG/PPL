@@ -326,7 +326,234 @@ BD_Shape<T>::BD_Shape(const Polyhedron& ph, const Complexity_Class complexity)
 
 template <typename T>
 dimension_type
+BD_Shape<T>::compute_affine_hull(Congruence_System* cgs) const {
+  shortest_path_closure_assign();
+  const dimension_type space_dim = space_dimension();
+  if (marked_empty()) {
+    if (cgs != nullptr) {
+      cgs->insert(Congruence::zero_dim_false());
+    }
+    return 0;
+  }
+  if (space_dim == 0) {
+    return 0;
+  }
+  const dimension_type size = space_dim + 1;
+  if (cgs == nullptr) {
+    // Certified opposite unary bounds fix every coordinate. The shape is
+    // then a singleton or empty; both have affine dimension zero. This
+    // does not certify consistency and cannot shortcut congruence export.
+    bool all_coordinates_fixed = true;
+    for (dimension_type i = 1; i < size; ++i) {
+      if (!is_additive_inverse(dbm[0][i], dbm[i][0])) {
+        all_coordinates_fixed = false;
+        break;
+      }
+    }
+    if (all_coordinates_fixed) {
+      return 0;
+    }
+  }
+
+  // For an exactly closed matrix, column minima (including zero) form a
+  // feasible potential. Check this candidate without assuming that rounded
+  // closure was exact. All its entries are finite and nonpositive.
+  PPL_DIRTY_TEMP(N, zero);
+  assign_r(zero, 0, ROUND_NOT_NEEDED);
+  std::vector<N> potential(size, zero);
+  bool origin_is_strictly_feasible = true;
+  for (dimension_type i = 0; i < size; ++i) {
+    for (dimension_type j = 0; j < size; ++j) {
+      const N& dbm_i_j = dbm[i][j];
+      if (dbm_i_j <= zero) {
+        origin_is_strictly_feasible = false;
+        min_assign(potential[j], dbm_i_j);
+      }
+    }
+  }
+  // Positive finite bounds are strictly satisfied by the origin. Testing
+  // this while finding column minima avoids further work on common boxes.
+  if (origin_is_strictly_feasible) {
+    return space_dim;
+  }
+  bool native_potential = true;
+  PPL_DIRTY_TEMP(N, bound);
+  for (dimension_type i = 0; native_potential && i < size; ++i) {
+    for (dimension_type j = 0; j < size; ++j) {
+      const N& dbm_i_j = dbm[i][j];
+      if (is_plus_infinity(dbm_i_j)) {
+        continue;
+      }
+      // Since dbm_i_j is representable, rounding the difference upward
+      // preserves the truth of this feasibility comparison.
+      sub_assign_r(bound, potential[j], potential[i], ROUND_UP);
+      if (bound > dbm_i_j) {
+        native_potential = false;
+        break;
+      }
+    }
+  }
+
+  std::vector<mpq_class> exact_potential;
+  PPL_DIRTY_TEMP(mpq_class, edge);
+  PPL_DIRTY_TEMP(mpq_class, candidate);
+  if (!native_potential) {
+    exact_potential.resize(size);
+    for (dimension_type i = 0; i < size; ++i) {
+      assign_r(exact_potential[i], potential[i], ROUND_NOT_NEEDED);
+    }
+    bool changed = false;
+    // Bellman-Ford relaxation reads the original matrix directly. Arbitrary
+    // finite initial potentials correspond to edges from a fresh source.
+    // After size-1 complete passes every simple path is represented; an
+    // improvement on the next pass proves a negative cycle. In-place
+    // updates can only accelerate propagation. No rational matrix is built.
+    for (dimension_type pass = 0; pass < size; ++pass) {
+      changed = false;
+      for (dimension_type i = 0; i < size; ++i) {
+        for (dimension_type j = 0; j < size; ++j) {
+          if (is_plus_infinity(dbm[i][j])) {
+            continue;
+          }
+          assign_r(candidate, dbm[i][j], ROUND_NOT_NEEDED);
+          candidate += exact_potential[i];
+          if (candidate < exact_potential[j]) {
+            exact_potential[j] = candidate;
+            changed = true;
+          }
+        }
+      }
+      if (!changed) {
+        break;
+      }
+    }
+    if (changed) {
+      if (cgs != nullptr) {
+        cgs->insert(Congruence::zero_dim_false());
+      }
+      return 0;
+    }
+  }
+
+  // Feasibility makes every reduced edge weight nonnegative. An equality
+  // holds between two nodes exactly when they lie in the same strongly
+  // connected component of the zero reduced-weight graph. This detects
+  // zero cycles even when rounded closure did not expose opposite pairs.
+  const auto zero_edge = [&](dimension_type i, dimension_type j) {
+    const N& dbm_i_j = dbm[i][j];
+    if (is_plus_infinity(dbm_i_j)) {
+      return false;
+    }
+    if (native_potential) {
+      // Feasibility already proves potential[j] <= potential[i]+dbm_i_j.
+      // Equality to its upward rounding is therefore an exact tightness
+      // test; no strict floating-point result flag or negation is needed.
+      add_assign_r(bound, potential[i], dbm_i_j, ROUND_UP);
+      return bound == potential[j];
+    }
+    assign_r(edge, dbm_i_j, ROUND_NOT_NEEDED);
+    candidate = exact_potential[j] - exact_potential[i];
+    return candidate == edge;
+  };
+
+  // Two iterative depth-first traversals compute components with linear
+  // workspace. Adjacency is read from the matrix, not copied into a graph.
+  std::vector<bool> seen(size, false);
+  std::vector<dimension_type> next(size, 0);
+  std::vector<dimension_type> stack;
+  std::vector<dimension_type> finish;
+  stack.reserve(size);
+  finish.reserve(size);
+  for (dimension_type start = 0; start < size; ++start) {
+    if (seen[start]) {
+      continue;
+    }
+    seen[start] = true;
+    stack.push_back(start);
+    while (!stack.empty()) {
+      const dimension_type i = stack.back();
+      dimension_type j = next[i];
+      while (j < size && (seen[j] || !zero_edge(i, j))) {
+        ++j;
+      }
+      if (j == size) {
+        finish.push_back(i);
+        stack.pop_back();
+      }
+      else {
+        next[i] = j + 1;
+        seen[j] = true;
+        stack.push_back(j);
+      }
+    }
+  }
+  std::vector<dimension_type> component(size, size);
+  std::vector<dimension_type> leaders;
+  leaders.reserve(size);
+  for (dimension_type order = size; order-- > 0; ) {
+    const dimension_type start = finish[order];
+    if (component[start] != size) {
+      continue;
+    }
+    const dimension_type id = leaders.size();
+    leaders.push_back(start);
+    component[start] = id;
+    stack.push_back(start);
+    while (!stack.empty()) {
+      const dimension_type i = stack.back();
+      stack.pop_back();
+      if (i < leaders[id]) {
+        leaders[id] = i;
+      }
+      for (dimension_type j = 0; j < size; ++j) {
+        if (component[j] == size && zero_edge(j, i)) {
+          component[j] = id;
+          stack.push_back(j);
+        }
+      }
+    }
+  }
+  // Node zero is the constant node; its component has no free parameter.
+  const dimension_type affine_dim = leaders.size() - 1;
+  if (cgs == nullptr) {
+    return affine_dim;
+  }
+
+  PPL_DIRTY_TEMP_COEFFICIENT(numer);
+  PPL_DIRTY_TEMP_COEFFICIENT(denom);
+  for (dimension_type i = 1; i < size; ++i) {
+    const dimension_type leader = leaders[component[i]];
+    if (i == leader) {
+      continue;
+    }
+    // The exact difference of potentials is the fixed offset. It need not
+    // be representable in the matrix's coefficient type.
+    if (native_potential) {
+      assign_r(candidate, potential[i], ROUND_NOT_NEEDED);
+      assign_r(edge, potential[leader], ROUND_NOT_NEEDED);
+      candidate -= edge;
+    }
+    else {
+      candidate = exact_potential[i] - exact_potential[leader];
+    }
+    numer_denom(candidate, numer, denom);
+    if (leader == 0) {
+      cgs->insert(denom*Variable(i - 1) == numer);
+    }
+    else {
+      cgs->insert(denom*(Variable(i - 1) - Variable(leader - 1)) == numer);
+    }
+  }
+  return affine_dim;
+}
+
+template <typename T>
+dimension_type
 BD_Shape<T>::affine_dimension() const {
+  if (!std::numeric_limits<coefficient_type_base>::is_exact
+      || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    return compute_affine_hull(nullptr);
+  }
   const dimension_type space_dim = space_dimension();
   // A zero-space-dim shape always has affine dimension zero.
   if (space_dim == 0) {
@@ -359,6 +586,12 @@ BD_Shape<T>::affine_dimension() const {
 template <typename T>
 Congruence_System
 BD_Shape<T>::minimized_congruences() const {
+  if (!std::numeric_limits<coefficient_type_base>::is_exact
+      || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    Congruence_System cgs(space_dimension());
+    compute_affine_hull(&cgs);
+    return cgs;
+  }
   // Shortest-path closure is necessary to detect emptiness
   // and all (possibly implicit) equalities.
   shortest_path_closure_assign();

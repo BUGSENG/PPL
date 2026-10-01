@@ -2352,6 +2352,17 @@ private:
   void get_limiting_shape(const Constraint_System& cs,
                           BD_Shape& limiting_shape) const;
 
+  /*! \brief
+    Computes the exact affine dimension and optionally its equality basis.
+
+    If \p cgs is not null, it points to an empty congruence system with the
+    same space dimension as \p *this, into which the basis is inserted.
+    Additional workspace is linear in the space dimension. Exact arithmetic
+    is used only when a native feasible potential cannot be certified, and
+    when exporting potentially nonrepresentable offsets.
+  */
+  dimension_type compute_affine_hull(Congruence_System* cgs) const;
+
   //! Compute the (zero-equivalence classes) predecessor relation.
   /*!
     It is assumed that the BDS is not empty and shortest-path closed.

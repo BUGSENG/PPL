@@ -286,6 +286,258 @@ test11() {
   return affine_dim == 0;
 }
 
+bool
+check_equality_hull(const char* fixture, dimension_type space_dim,
+                    const Constraint_System& original,
+                    const Constraint_System& hull_constraints,
+                    dimension_type known_affine_dim,
+                    Degenerate_Element kind = UNIVERSE) {
+  C_Polyhedron reference(space_dim, kind), expected_hull(space_dim, kind);
+  reference.add_constraints(original);
+  expected_hull.add_constraints(hull_constraints);
+  TBD_Shape actual(space_dim, kind);
+  actual.add_constraints(original);
+
+  // The independent oracle uses the original constraints and the
+  // mathematically expected equalities, not the BD closure algorithm.
+  const bool oracle_ok = reference.affine_dimension() == known_affine_dim
+    && expected_hull.affine_dimension() == known_affine_dim
+    && expected_hull.contains(reference);
+  const dimension_type affine_dim = actual.affine_dimension();
+  const C_Polyhedron exported_hull(actual.minimized_congruences());
+  const C_Polyhedron alias_hull(actual.congruences());
+  const bool valid = exported_hull.contains(reference);
+  const bool complete = exported_hull == expected_hull;
+  const bool rank_ok = affine_dim == known_affine_dim
+    && exported_hull.affine_dimension() == known_affine_dim;
+  // Use only the full constraint export: constraint minimization is a
+  // separate operation and is not needed to assess either rank query.
+  const bool same_set = C_Polyhedron(actual.constraints()) == reference;
+  const bool alias_ok = alias_hull == exported_hull;
+  const bool state_ok = actual.OK();
+  nout << fixture << ": expected affine dimension=" << known_affine_dim
+       << ", actual=" << affine_dim << ", oracle_ok=" << oracle_ok
+       << ", valid=" << valid << ", complete=" << complete
+       << ", rank_ok=" << rank_ok << ", same_set=" << same_set
+       << ", alias_ok=" << alias_ok << ", state_ok=" << state_ok << '\n';
+  if (!complete || !rank_ok)
+    print_constraints(original, "*** rank fixture ***");
+  return oracle_ok && valid && complete && rank_ok && same_set && alias_ok
+    && state_ok;
+}
+
+void
+equality_chain_constants(Coefficient& large, Coefficient& small) {
+  typedef TBD_Shape::coefficient_type Coeff;
+  const bool bounded_integer = std::numeric_limits<Coeff>::is_integer
+    && std::numeric_limits<Coeff>::is_bounded;
+  const int exponent = bounded_integer
+    ? std::numeric_limits<Coeff>::digits - 1
+    : (!std::numeric_limits<Coeff>::is_exact
+       ? std::numeric_limits<Coeff>::digits : 25);
+  large = 1;
+  large <<= exponent;
+  small = bounded_integer ? large : Coefficient(1);
+}
+
+bool
+test12() {
+  Coefficient large, small;
+  equality_chain_constants(large, small);
+  const int orders[6][3]
+    = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2},
+       {1, 2, 0}, {2, 0, 1}, {2, 1, 0}};
+  bool ok = true;
+  for (const auto& order : orders) {
+    const Variable A(order[0]), B(order[1]);
+    const Variable C(order[2]);
+    for (int large_sign = -1; large_sign <= 1; large_sign += 2)
+      for (int small_sign = -1; small_sign <= 1; small_sign += 2) {
+        Constraint_System chain;
+        chain.insert(A-B == large_sign*large);
+        chain.insert(B-C == small_sign*small);
+        // The two original equalities are exact, even when their sum
+        // cannot be stored exactly in a single matrix entry.
+        ok = check_equality_hull("chain", 3, chain, chain, 1) && ok;
+      }
+  }
+  return ok;
+}
+
+bool
+test13() {
+  Coefficient large, small;
+  equality_chain_constants(large, small);
+  const int orders[2][3] = {{0, 1, 2}, {0, 2, 1}};
+  bool ok = true;
+  for (const auto& order : orders) {
+    const Variable A(order[0]), B(order[1]);
+    const Variable C(order[2]), D(3);
+    for (int sign = -1; sign <= 1; sign += 2) {
+      Constraint_System chain;
+      chain.insert(A-B == sign*large);
+      chain.insert(B-C == sign*small);
+      Constraint_System anchor(chain);
+      anchor.insert(C == 0);
+      ok = check_equality_hull("anchored chain", 3, anchor, anchor, 0) && ok;
+      Constraint_System mixed(chain);
+      mixed.insert(D >= -1);
+      mixed.insert(D <= 2);
+      // Bounding the independent coordinate leaves it free in the hull.
+      ok = check_equality_hull("partial equality class", 4, mixed, chain, 2)
+        && ok;
+    }
+  }
+  return ok;
+}
+
+bool
+test14() {
+  Coefficient large, small;
+  equality_chain_constants(large, small);
+  const int orders[3][4] = {{0, 1, 2, 3}, {1, 0, 2, 3}, {0, 2, 1, 3}};
+  typedef TBD_Shape::coefficient_type Coeff;
+  bool ok = true;
+  for (const auto& order : orders) {
+    const Variable A(order[0]), B(order[1]);
+    const Variable C(order[2]), D(order[3]);
+    for (int sign = -1; sign <= 1; sign += 2)
+      for (int negative_cycle = 0; negative_cycle != 2; ++negative_cycle) {
+        const Coefficient k = negative_cycle
+          && !std::numeric_limits<Coeff>::is_exact
+          ? Coefficient(2*large) : large;
+        Constraint_System cycle, hull;
+        cycle.insert(sign*(A-B) <= k);
+        cycle.insert(sign*(B-C) <= small);
+        cycle.insert(sign*(C-D) <= -k);
+        cycle.insert(sign*(D-A) <= -small-negative_cycle);
+        hull.insert(sign*(A-B) == k);
+        hull.insert(sign*(B-C) == small);
+        hull.insert(sign*(C-D) == -k);
+        hull.insert(sign*(D-A) == -small-negative_cycle);
+        // If the bounds sum to zero, every nonnegative slack is zero:
+        // all four inequalities are equalities. A negative sum is empty.
+        // Rounded closure need not reveal all these equalities directly.
+        ok = check_equality_hull(negative_cycle ? "negative cycle" : "zero cycle",
+                                4, cycle, hull, negative_cycle ? 0 : 1) && ok;
+      }
+  }
+  return ok;
+}
+
+bool
+test15() {
+  Constraint_System none;
+  bool ok = true;
+  for (dimension_type dim = 0; dim <= 3; dim += 3) {
+    ok = check_equality_hull("empty", dim, none, none, 0, EMPTY) && ok;
+    ok = check_equality_hull("universe", dim, none, none, dim) && ok;
+  }
+  const Variable A(0), B(1), C(2);
+  Constraint_System box;
+  box.insert(A >= -1);
+  box.insert(A <= 1);
+  box.insert(B >= -1);
+  box.insert(B <= 1);
+  box.insert(C >= -1);
+  box.insert(C <= 1);
+  ok = check_equality_hull("full-dimensional box", 3, box, none, 3) && ok;
+  Constraint_System equality;
+  equality.insert(A-B == 1);
+  Constraint_System strip(equality);
+  strip.insert(C >= 0);
+  strip.insert(C <= 2);
+  ok = check_equality_hull("small partial equality class", 3, strip, equality, 2)
+    && ok;
+  return ok;
+}
+
+bool
+test16() {
+  Coefficient large, small;
+  equality_chain_constants(large, small);
+  typedef TBD_Shape::coefficient_type Coeff;
+  const bool bounded_integer = std::numeric_limits<Coeff>::is_integer
+    && std::numeric_limits<Coeff>::is_bounded;
+  if (!std::numeric_limits<Coeff>::is_exact)
+    large *= 2;
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (int sign = -1; sign <= 1; sign += 2)
+    for (int mode = 0; mode != 4; ++mode) {
+      Constraint_System input;
+      input.insert(A == sign*large);
+      Coefficient b = -sign*large;
+      if (mode == 3)
+        b = sign*large;
+      else if (mode == 2 && !bounded_integer)
+        b = -sign;
+      input.insert(B == b);
+      if (mode == 1) {
+        input.insert(C >= 0);
+        input.insert(C <= 2);
+      }
+      else
+        input.insert(C == 3);
+      if (mode == 2)
+        input.insert(sign*(A-B) <= large);
+      if (mode == 3)
+        input.insert(A-B <= -1);
+      Constraint_System hull(input);
+      if (mode == 1) {
+        hull.clear();
+        hull.insert(A == sign*large);
+        hull.insert(B == -sign*large);
+      }
+      // Opposite unary bounds can fix every coordinate even when another
+      // inequality makes the represented set empty. Both have rank zero,
+      // but the exported equality hull must distinguish them.
+      ok = check_equality_hull("fixed coordinates", 3, input, hull,
+                               mode == 1 ? 1 : 0) && ok;
+    }
+  return ok;
+}
+
+bool
+test17() {
+  typedef TBD_Shape::coefficient_type Coeff;
+  if (std::numeric_limits<Coeff>::is_exact)
+    return true;
+  const Variable A(0), B(1), C(2), D(3);
+  Coefficient denominator = 1;
+  denominator <<= std::numeric_limits<Coeff>::digits + 2;
+  Constraint_System input;
+  input.insert(B-A == 1);
+  input.insert(C-A == 1);
+  input.insert(D-A == 1);
+  input.insert(denominator*(B-C) <= -1);
+  TBD_Shape actual(input);
+  // Projection can preserve the closed flag while leaving a zero-offset
+  // equality forest contradicted by another, very small, stored bound.
+  actual.remove_space_dimensions(Variables_Set(A));
+  const C_Polyhedron reference(actual.constraints());
+  const dimension_type affine_dim = actual.affine_dimension();
+  const C_Polyhedron hull(actual.minimized_congruences());
+  const C_Polyhedron alias_hull(actual.congruences());
+  return reference.is_empty() && affine_dim == 0 && hull.is_empty()
+    && alias_hull.is_empty() && actual.OK();
+}
+
+bool
+test18() {
+  Coefficient large, small;
+  equality_chain_constants(large, small);
+  const Variable A(0), B(1);
+  Constraint_System hull;
+  hull.insert(A-B == -small);
+  Constraint_System input(hull);
+  input.insert(B <= -large);
+  // The implied upper bound on A need not fit the coefficient type. In
+  // the exact tight-edge graph, the constant node then reaches this
+  // equality component through B, although A is its representative.
+  return check_equality_hull("bounded equality ray", 2, input, hull, 1);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -300,6 +552,11 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(test12);
+  DO_TEST(test13);
+  DO_TEST(test14);
+  DO_TEST(test15);
+  DO_TEST(test16);
+  DO_TEST(test17);
+  DO_TEST(test18);
 END_MAIN
-
-
