@@ -406,6 +406,9 @@ template <typename Boundary, typename Info>
 template <typename From>
 typename Enable_If<Is_Interval<From>::value, bool>::type
 Interval<Boundary, Info>::simplify_using_context_assign(const From& y) {
+  if (check_empty_arg(*this) || check_empty_arg(y)) {
+    return false;
+  }
   if (lt(UPPER, upper(), info(), LOWER, f_lower(y), f_info(y))) {
     lower_extend();
     return false;

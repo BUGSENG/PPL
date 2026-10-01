@@ -577,6 +577,62 @@ test16() {
   return ok;
 }
 
+template <typename ITV, typename From>
+bool
+check_empty_interval_context(const ITV& input, const From& context) {
+  ITV result(input);
+  const From original_context(context);
+  const bool nonempty = result.simplify_using_context_assign(context);
+  Rational_Interval meet(result);
+  meet.intersect_assign(context);
+  nout << "interval empty context: " << input << " with " << context
+       << " -> " << result << "; nonempty " << nonempty << endl;
+  return result.OK() && !nonempty && result.contains(input)
+    && context == original_context && meet.is_empty();
+}
+
+bool
+test17() {
+  typedef TBox::interval_type ITV;
+  const ITV empty(EMPTY);
+  const ITV universe(UNIVERSE);
+  const ITV bounded = context_interval<ITV>(0, 1, false, false);
+  bool ok = check_empty_interval_context(empty, bounded);
+  ok = check_empty_interval_context(bounded, empty) && ok;
+  ok = check_empty_interval_context(empty, universe) && ok;
+  ok = check_empty_interval_context(universe, empty) && ok;
+  ok = check_empty_interval_context(empty, empty) && ok;
+
+  const Rational_Interval rational_empty(EMPTY);
+  const Rational_Interval rational_bounded
+    = context_interval<Rational_Interval>(0, 1, false, false);
+  ok = check_interval_context(bounded, universe, rational_bounded) && ok;
+  ok = check_interval_context(universe, bounded, rational_bounded) && ok;
+  ok = check_empty_interval_context(rational_empty, bounded) && ok;
+  ok = check_empty_interval_context(bounded, rational_empty) && ok;
+  ok = check_empty_interval_context(rational_bounded, empty) && ok;
+  ok = check_empty_interval_context(empty, rational_bounded) && ok;
+
+#if PPL_SUPPORTED_DOUBLE
+  // This policy disallows empty values: only the other operand is empty.
+  typedef My_Interval<double>::interval_type Nonempty_Interval;
+  const Nonempty_Interval nonempty
+    = context_interval<Nonempty_Interval>(0, 1, false, false);
+  ok = check_empty_interval_context(nonempty, rational_empty) && ok;
+  ok = check_empty_interval_context(rational_empty, nonempty) && ok;
+#endif
+
+  ITV alias(EMPTY);
+  const Rational_Interval original(alias);
+  const bool intersects_itself = alias.simplify_using_context_assign(alias);
+  Rational_Interval meet(alias);
+  meet.intersect_assign(original);
+  nout << "interval empty context self: " << alias
+       << "; nonempty " << intersects_itself << endl;
+  return alias.OK() && alias.contains(original) && meet.is_empty()
+    && !intersects_itself && ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -620,5 +676,6 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test15);
   DO_TEST(test16);
+  DO_TEST(test17);
 
 END_MAIN
