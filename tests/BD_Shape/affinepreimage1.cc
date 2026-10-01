@@ -61,8 +61,8 @@ test02() {
 
   bds.affine_preimage(A, B-1);
 
-  BD_Shape<mpq_class> known_result(2);
-  known_result.add_constraint(B >= 0);
+  // A' = B - 1 cannot satisfy A' - B >= 3.
+  BD_Shape<mpq_class> known_result(2, EMPTY);
 
   bool ok = check_result(bds, known_result);
 
@@ -431,6 +431,287 @@ test16() {
   return ok;
 }
 
+// Relate distinct post-state and pre-state coordinates, then eliminate
+// the post-state.  Neither the oracle nor the hand-derived expectations
+// uses an affine image or preimage operation.
+bool
+check_unit_preimage(const TBD_Shape& post, Variable var, Variable source,
+                    int constant, int denominator,
+                    const C_Polyhedron& expected,
+                    const C_Polyhedron& envelope) {
+  using namespace Parma_Polyhedra_Library::IO_Operators;
+  // Preserve the input's closure/reduction state: conversion to a
+  // polyhedron may close its argument, so convert a separate copy.
+  TBD_Shape actual(post);
+  const TBD_Shape oracle_input(post);
+  const dimension_type dim = post.space_dimension();
+  C_Polyhedron reference(oracle_input);
+  reference.add_space_dimensions_and_embed(dim);
+  Variables_Set post_variables;
+  for (dimension_type i = 0; i < dim; ++i) {
+    const Variable after(i), before(dim + i);
+    post_variables.insert(after);
+    if (i != var.id()) {
+      reference.add_constraint(after == before);
+    }
+  }
+  reference.add_constraint(denominator*var
+                           == denominator*Variable(dim + source.id())
+                              + constant);
+  reference.remove_space_dimensions(post_variables);
+
+  actual.affine_preimage(var, denominator*source + constant, denominator);
+  const bool state_ok = actual.space_dimension() == dim && actual.OK();
+  const Constraint_System before_reduction(actual.constraints());
+  const C_Polyhedron result(actual);
+  C_Polyhedron reduced(dim);
+  reduced.add_constraints(actual.minimized_constraints());
+  const bool reference_ok = reference == expected;
+  const bool sound = result.contains(reference);
+  const bool precise = envelope.contains(result);
+  // With inexact coefficients, reduction can discard a bound whose
+  // implication relies on rounded arithmetic.  Its exported polyhedron
+  // can then be slightly larger; still require soundness and the same
+  // precision envelope.  Exact coefficients must preserve the full set.
+  const bool reduction_ok = has_exact_coefficient_type(actual)
+    ? reduced == result
+    : reduced.contains(result) && envelope.contains(reduced);
+  const bool final_ok = actual.OK();
+  const bool ok = state_ok && reference_ok && sound && precise
+    && reduction_ok && final_ok;
+  nout << "unit preimage oracle: " << var << "' = " << source
+       << " + (" << constant << ")/(" << denominator << ")\n";
+  if (!ok) {
+    nout << "reference_ok = " << reference_ok << ", sound = " << sound
+         << ", precise = " << precise << ", state_ok = " << state_ok
+         << ", reduction_ok = " << reduction_ok << ", final_ok = " << final_ok
+         << "\n";
+    nout << "*** raw result constraints ***\n" << before_reduction
+         << "\n";
+    print_constraints(post, "*** post-state ***");
+    print_constraints(reference, "*** projected preimage ***");
+    print_constraints(expected, "*** hand-derived preimage ***");
+    print_constraints(result, "*** computed preimage ***");
+    print_constraints(reduced, "*** reduced preimage ***");
+    print_constraints(envelope, "*** precision envelope ***");
+  }
+  return ok;
+}
+
+bool
+test17() {
+  const Variable C(2), D(3);
+  for (const dimension_type target : {0, 1}) {
+    const Variable A(target), B(1 - target);
+    TBD_Shape post(4);
+    post.add_constraint(A >= 1);
+    post.add_constraint(A <= 5);
+    post.add_constraint(B >= -10);
+    post.add_constraint(B <= 10);
+    post.add_constraint(A - C >= -2);
+    post.add_constraint(A - C <= 3);
+    post.add_constraint(C - D == 1);
+    for (const int denominator : {1, -3, 2}) {
+      const int offset = denominator == 2 ? 0 : 2;
+      C_Polyhedron expected(4);
+      expected.add_constraint(B >= 1 - offset);
+      expected.add_constraint(B <= 5 - offset);
+      expected.add_constraint(B - C >= -2 - offset);
+      expected.add_constraint(B - C <= 3 - offset);
+      expected.add_constraint(C - D == 1);
+      // A' = B + offset transfers both orientations of unary and
+      // relational bounds to B, retaining C-D and leaving old A free.
+      // Include the zero-offset path, which needs no rounded arithmetic.
+      if (!check_unit_preimage(post, A, B, offset*denominator, denominator,
+                               expected, expected)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test18() {
+  const Variable A(0), B(1), C(2);
+  for (int test_case = 0; test_case != 8; ++test_case) {
+    TBD_Shape post(3);
+    post.add_constraint(C >= 0);
+    post.add_constraint(C <= 1);
+    switch (test_case) {
+    case 0:
+      // Substitution contradicts an upper bound on A'-B.
+      post.add_constraint(A - B <= 1);
+      break;
+    case 1:
+      // Substitution contradicts the opposite matrix orientation.
+      post.add_constraint(B - A <= -3);
+      break;
+    case 2:
+      // Closure must expose the inconsistent A'-B <= 1 bound.
+      post.add_constraint(A - C <= 1);
+      post.add_constraint(C - B <= 0);
+      break;
+    case 3:
+      // A tight, consistent A'-B bound becomes a tautology.
+      post.add_constraint(A - B == 2);
+      break;
+    case 4:
+      // A' = B + 3/2 cannot satisfy 0 <= A'-B <= 1.  Check
+      // consistency before rounding the offset for integer coefficients.
+      post.add_constraint(A - B >= 0);
+      post.add_constraint(A - B <= 1);
+      break;
+    case 5:
+      post.add_constraint(B - A <= 0);
+      break;
+    case 6:
+      // The zero-offset path must also test both orientations.
+      post.add_constraint(A - B <= -1);
+      break;
+    default:
+      post.add_constraint(B - A <= -1);
+      break;
+    }
+    C_Polyhedron expected(3, test_case == 3 ? UNIVERSE : EMPTY);
+    if (test_case == 3) {
+      expected.add_constraint(C >= 0);
+      expected.add_constraint(C <= 1);
+    }
+    const int denominator = test_case >= 4 || test_case % 2 != 0 ? -2 : 1;
+    const int constant = test_case >= 6 ? 0
+      : (test_case == 4 ? -3 : (test_case == 5 ? 1 : 2*denominator));
+    if (!check_unit_preimage(post, A, B, constant, denominator,
+                             expected, expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test19() {
+  const Variable A(0), B(1), C(2), D(3);
+  TBD_Shape post(4);
+  post.add_constraint(A >= 1);
+  post.add_constraint(A <= 4);
+  post.add_constraint(B >= -4);
+  post.add_constraint(B <= 5);
+  post.add_constraint(A - C >= -1);
+  post.add_constraint(A - C <= 2);
+  post.add_constraint(C - D == 2);
+  for (const int denominator : {3, -2}) {
+    C_Polyhedron expected(4);
+    expected.add_constraint(C - D == 2);
+    if (denominator == 3) {
+      // A' = B + 1/3.
+      expected.add_constraint(3*B >= 2);
+      expected.add_constraint(3*B <= 11);
+      expected.add_constraint(3*(B - C) >= -4);
+      expected.add_constraint(3*(B - C) <= 5);
+    }
+    else {
+      // A' = B - 1/2.
+      expected.add_constraint(2*B >= 3);
+      expected.add_constraint(2*B <= 9);
+      expected.add_constraint(2*(B - C) >= -1);
+      expected.add_constraint(2*(B - C) <= 5);
+    }
+    C_Polyhedron envelope(expected);
+    if (std::numeric_limits<TBD_Shape::coefficient_type>::is_integer) {
+      // Integer coefficient types round each fractional difference bound
+      // outwards.  The tight rounded bounds are all small integers.
+      envelope = C_Polyhedron(4);
+      envelope.add_constraint(C - D == 2);
+      envelope.add_constraint(B >= (denominator == 3 ? 0 : 1));
+      envelope.add_constraint(B <= (denominator == 3 ? 4 : 5));
+      envelope.add_constraint(B - C >= (denominator == 3 ? -2 : -1));
+      envelope.add_constraint(B - C <= (denominator == 3 ? 2 : 3));
+    }
+    else if (denominator == 3 && !has_exact_coefficient_type(post)) {
+      // Binary floating point cannot represent thirds.  Allow a small
+      // rational error while still requiring sound outward rounding.
+      envelope = C_Polyhedron(4);
+      envelope.add_constraint(C - D == 2);
+      envelope.add_constraint(3072*B >= 2047);
+      envelope.add_constraint(3072*B <= 11265);
+      envelope.add_constraint(3072*(B - C) >= -4097);
+      envelope.add_constraint(3072*(B - C) <= 5121);
+    }
+    if (!check_unit_preimage(post, A, B, 1, denominator,
+                             expected, envelope)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test20() {
+  const Variable A(0), B(1), C(2);
+  for (const Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+    const TBD_Shape post(3, kind);
+    const C_Polyhedron expected(3, kind);
+    if (!check_unit_preimage(post, A, B, 2, 1, expected, expected)) {
+      return false;
+    }
+  }
+  // Overflow in the rounded translation of an unconstrained target
+  // must neither restrict the source nor lose untouched relationships.
+  TBD_Shape unbounded_target(3);
+  unbounded_target.add_constraint(B - C == 1);
+  C_Polyhedron unbounded_expected(3);
+  unbounded_expected.add_constraint(B - C == 1);
+  if (!check_unit_preimage(unbounded_target, A, B, 512, 1,
+                           unbounded_expected, unbounded_expected)) {
+    return false;
+  }
+  for (int state = 0; state != 3; ++state) {
+    TBD_Shape post(3);
+    post.add_constraint(A >= 1);
+    post.add_constraint(A <= 3);
+    post.add_constraint(B - C == 1);
+    if (state == 1) {
+      // Force shortest-path closure before the operation.
+      if (post.is_empty()) {
+        return false;
+      }
+    }
+    else if (state == 2) {
+      // Exercise cached shortest-path reduction as well as closure.
+      post.minimized_constraints();
+    }
+    C_Polyhedron expected(3);
+    expected.add_constraint(B >= 0);
+    expected.add_constraint(B <= 2);
+    expected.add_constraint(B - C == 1);
+    if (!check_unit_preimage(post, A, B, 1, 1, expected, expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test21() {
+  if (std::numeric_limits<TBD_Shape::coefficient_type>::is_bounded
+      && std::numeric_limits<TBD_Shape::coefficient_type>::digits < 24) {
+    return true;
+  }
+  const Variable A(0), B(1), C(2);
+  TBD_Shape post(3);
+  post.add_constraint(C <= 16777216);
+  post.add_constraint(A - C <= 1);
+  C_Polyhedron expected(3);
+  expected.add_constraint(C <= 16777216);
+  expected.add_constraint(B - C <= -16777215);
+  // Float closure rounds the implied A <= 2^24+1 bound to 2^24+2.
+  // Translating that row alone gives B <= 2, whereas the transferred
+  // relational bound and C <= 2^24 imply B <= 1.  Re-establish closure
+  // rather than assuming that translation preserves the cached state.
+  return check_unit_preimage(post, A, B, 16777216, 1, expected, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -450,4 +731,9 @@ BEGIN_MAIN
   DO_TEST(test14);
   DO_TEST(test15);
   DO_TEST(test16);
+  DO_TEST(test17);
+  DO_TEST(test18);
+  DO_TEST(test19);
+  DO_TEST(test20);
+  DO_TEST(test21);
 END_MAIN

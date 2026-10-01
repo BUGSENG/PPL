@@ -5199,12 +5199,82 @@ BD_Shape<T>::affine_preimage(const Variable var,
       }
       else {
         // `expr == a*w + b', where `w != v'.
+        bool transferred_bounds_dominate = false;
+        if (a == denominator) {
+          // Substitute `w + b/denominator' for post-state `v'.  Constraints
+          // between v and w become scalar consistency checks; all other
+          // constraints on v become constraints on w.
+          transferred_bounds_dominate = true;
+          if (b == 0) {
+            if (dbm[j][v] < 0 || dbm[v][j] < 0) {
+              set_empty();
+              return;
+            }
+            for (dimension_type i = space_dim + 1; i-- > 0; ) {
+              if (i != v && i != j) {
+                if (transferred_bounds_dominate
+                    && (dbm[i][j] < dbm[i][v] || dbm[j][i] < dbm[v][i])) {
+                  transferred_bounds_dominate = false;
+                }
+                add_dbm_constraint(i, j, dbm[i][v]);
+                add_dbm_constraint(j, i, dbm[v][i]);
+              }
+            }
+          }
+          else {
+            // Translation preserves closed rows only if subsequent
+            // additions are exact and cannot overflow.
+            transferred_bounds_dominate = std::numeric_limits<T>::is_exact
+              && !std::numeric_limits<T>::is_bounded;
+            // Check consistency before rounding the translation: even
+            // a fractional offset can contradict an integral bound.
+            PPL_DIRTY_TEMP(mpq_class, offset);
+            assign_r(offset.get_num(), b, ROUND_NOT_NEEDED);
+            assign_r(offset.get_den(), denominator, ROUND_NOT_NEEDED);
+            offset.canonicalize();
+            if (!is_plus_infinity(dbm[j][v]) && !(offset <= dbm[j][v])) {
+              set_empty();
+              return;
+            }
+            PPL_DIRTY_TEMP(N, c);
+            assign_r(c, offset, ROUND_UP);
+            neg_assign_r(offset, offset, ROUND_NOT_NEEDED);
+            if (!is_plus_infinity(dbm[v][j]) && !(offset <= dbm[v][j])) {
+              set_empty();
+              return;
+            }
+            PPL_DIRTY_TEMP(N, minus_c);
+            assign_r(minus_c, offset, ROUND_UP);
+            PPL_DIRTY_TEMP(N, sum);
+            for (dimension_type i = space_dim + 1; i-- > 0; ) {
+              if (i != v && i != j) {
+                add_assign_r(sum, dbm[i][v], minus_c, ROUND_UP);
+                if (transferred_bounds_dominate && dbm[i][j] < sum) {
+                  transferred_bounds_dominate = false;
+                }
+                add_dbm_constraint(i, j, sum);
+                add_assign_r(sum, dbm[v][i], c, ROUND_UP);
+                if (transferred_bounds_dominate && dbm[j][i] < sum) {
+                  transferred_bounds_dominate = false;
+                }
+                add_dbm_constraint(j, i, sum);
+              }
+            }
+          }
+        }
         // Remove all constraints on `var'.
         forget_all_dbm_constraints(v);
-        // Shortest-path closure is preserved, but not reduction.
+        if (transferred_bounds_dominate) {
+          // The result is a projection with the old v row/column renamed
+          // to w (and possibly translated): no closure pass is needed.
+          set_shortest_path_closed();
+        }
+        // Forgetting preserves closure, but not reduction.  Any new
+        // constraints affect only w, so incremental closure suffices.
         if (marked_shortest_path_reduced()) {
           reset_shortest_path_reduced();
         }
+        incremental_shortest_path_closure_assign(Variable(j - 1));
         PPL_ASSERT(OK());
       }
       return;

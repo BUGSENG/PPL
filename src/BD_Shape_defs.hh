@@ -1249,6 +1249,12 @@ public:
     of \p *this under the function mapping variable \p var into the
     affine expression specified by \p expr and \p denominator.
 
+    For assignments of the form \f$\mathrm{var} := w + c\f$, where
+    \f$w\f$ is a different variable, constraints on the post-state value
+    of \p var are substituted into constraints on the pre-state value
+    of \f$w\f$, with outward rounding when required by the coefficient
+    type. The pre-state value of \p var is unconstrained.
+
     \param var
     The variable to which the affine expression is substituted.
 

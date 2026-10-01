@@ -587,8 +587,7 @@ check_negative_lhs_preimage(const TBD_Shape& post,
                             const Linear_Expression& lhs,
                             Relation_Symbol rel,
                             const Linear_Expression& rhs,
-                            const C_Polyhedron& expected,
-                            bool require_exact = true) {
+                            const C_Polyhedron& expected) {
   TBD_Shape actual(post);
   const dimension_type dim = post.space_dimension();
   C_Polyhedron exact(post);
@@ -621,7 +620,7 @@ check_negative_lhs_preimage(const TBD_Shape& post,
   print_constraints(expected, "*** hand-derived preimage ***");
   const C_Polyhedron result(actual);
   return exact == expected && actual.space_dimension() == dim && actual.OK()
-    && result.contains(exact) && (!require_exact || result == exact);
+    && result == exact;
 }
 
 bool
@@ -677,11 +676,10 @@ test22() {
     expected.add_constraint(C - B == 1);
     expected.add_constraint(B >= (rel == LESS_OR_EQUAL ? -4 : -2));
     expected.add_constraint(B <= (rel == GREATER_OR_EQUAL ? 4 : 0));
-    // Equality delegates to the non-invertible affine preimage, which can
-    // lose bounds on B even though the exact preimage is representable.
-    // Check soundness without requiring that particular precision loss.
+    // Equality delegates to a positive unit-slope affine preimage and
+    // preserves these representable difference bounds exactly.
     if (!check_negative_lhs_preimage(post, -2*A + 8, rel,
-                                    -2*B + 2, expected, rel != EQUAL)) {
+                                    -2*B + 2, expected)) {
       return false;
     }
   }
