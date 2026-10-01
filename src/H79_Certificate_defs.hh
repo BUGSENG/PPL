@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "H79_Certificate_types.hh"
 #include "Polyhedron_types.hh"
 #include "globals_types.hh"
+#include "meta_programming.hh"
 #include <vector>
 
 //! A convergence certificate for the H79 widening operator.
@@ -40,8 +41,14 @@ public:
   //! Default constructor.
   H79_Certificate();
 
-  //! Constructor: computes the certificate for \p ph.
-  template <typename PH>
+  /*! \brief
+    Computes the certificate for an element \p ph of another domain.
+    Its constraints must be convertible to a necessarily closed polyhedron:
+    they must not contain strict inequalities.
+  */
+  template <typename PH,
+            typename = typename Enable_If<
+              !Is_Same_Or_Derived<Polyhedron, PH>::value, void>::type>
   H79_Certificate(const PH& ph);
 
   //! Constructor: computes the certificate for \p ph.
@@ -65,9 +72,13 @@ public:
   */
   int compare(const H79_Certificate& y) const;
 
-  //! Compares \p *this with the certificate for polyhedron \p ph.
+  /*! \brief
+    Compares \p *this with the certificate for an element \p ph of another
+    domain, whose constraints must not contain strict inequalities.
+  */
   template <typename PH>
-  int compare(const PH& ph) const;
+  typename Enable_If<!Is_Same_Or_Derived<Polyhedron, PH>::value, int>::type
+  compare(const PH& ph) const;
 
   //! Compares \p *this with the certificate for polyhedron \p ph.
   int compare(const Polyhedron& ph) const;

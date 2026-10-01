@@ -49,7 +49,7 @@ H79_Certificate::Compare::operator()(const H79_Certificate& x,
   return x.compare(y) == 1;
 }
 
-template <typename PH>
+template <typename PH, typename>
 inline
 H79_Certificate::H79_Certificate(const PH& ph)
   : affine_dim(0), num_constraints(0) {
@@ -59,7 +59,7 @@ H79_Certificate::H79_Certificate(const PH& ph)
 }
 
 template <typename PH>
-inline int
+inline typename Enable_If<!Is_Same_Or_Derived<Polyhedron, PH>::value, int>::type
 H79_Certificate::compare(const PH& ph) const {
   return this->compare(Polyhedron(NECESSARILY_CLOSED, ph.constraints()));
 }

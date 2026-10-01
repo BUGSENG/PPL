@@ -707,6 +707,56 @@ test09() {
     && T2.geometrically_covers(T1);
 }
 
+// Concrete polyhedra must use the same certificate calculation as their
+// Polyhedron base, without converting strict constraints to closed ones.
+bool
+test10() {
+  Variable X(0);
+  NNC_Polyhedron open(1);
+  open.add_constraint(X > 0);
+  const Polyhedron& open_base = open;
+  H79_Certificate open_cert(open);
+  H79_Certificate open_base_cert(open_base);
+  if (open_cert.compare(open_base_cert) != 0
+      || open_cert.compare(open) != 0
+      || open_cert.compare(open_base) != 0) {
+    return false;
+  }
+
+  C_Polyhedron closed(1);
+  closed.add_constraint(X >= 0);
+  const Polyhedron& closed_base = closed;
+  H79_Certificate closed_cert(closed);
+  H79_Certificate closed_base_cert(closed_base);
+  return closed_cert.compare(closed_base_cert) == 0
+    && closed_cert.compare(closed) == 0
+    && closed_cert.compare(closed_base) == 0;
+}
+
+// Moving a strict lower bound makes H79 discard it.  The powerset
+// widening must therefore reach the universe and then remain stable.
+bool
+test11() {
+  Variable X(0);
+  NNC_Polyhedron previous(1);
+  previous.add_constraint(X > 1);
+  NNC_Polyhedron current(1);
+  current.add_constraint(X > 0);
+  Pointset_Powerset<NNC_Polyhedron> old(previous);
+  Pointset_Powerset<NNC_Polyhedron> result(current);
+  const Pointset_Powerset<NNC_Polyhedron> input(result);
+  const Pointset_Powerset<NNC_Polyhedron> universe(1);
+  result.BHZ03_widening_assign<H79_Certificate>
+    (old, widen_fun_ref(&Polyhedron::H79_widening_assign));
+  if (result != universe || !result.geometrically_covers(input)
+      || !result.geometrically_covers(old)) {
+    return false;
+  }
+  result.BHZ03_widening_assign<H79_Certificate>
+    (universe, widen_fun_ref(&Polyhedron::H79_widening_assign));
+  return result == universe;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -719,4 +769,6 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST_F8(test09);
+  DO_TEST(test10);
+  DO_TEST(test11);
 END_MAIN
