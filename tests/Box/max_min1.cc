@@ -734,6 +734,61 @@ test20() {
   return ok;
 }
 
+// Coordinates absent from the objective still need a feasible value in
+// the returned witness, including when their intervals exclude zero.
+bool
+test21() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Variable E(4);
+  Variable F(5);
+  Variable G(6);
+
+  TBox box(8);
+  box.add_constraint(2*A >= 1);
+  box.add_constraint(2*A <= 3);
+  // Closed lower endpoint, excluding zero.
+  box.add_constraint(4*B >= 1);
+  box.add_constraint(4*B <= 3);
+  // Open lower endpoint and closed upper endpoint.
+  box.add_constraint(4*C > 1);
+  box.add_constraint(4*C <= 3);
+  // Two open finite endpoints.
+  box.add_constraint(4*D > 1);
+  box.add_constraint(4*D < 3);
+  // Half-lines excluding zero, with open and closed endpoints.
+  box.add_constraint(4*E > 1);
+  box.add_constraint(4*F <= -1);
+  box.add_constraint(4*G < -1);
+  // The last coordinate is unconstrained and may be zero.
+  const Linear_Expression expr(2*A + 3);
+
+  print_constraints(box, "*** box ***");
+  for (unsigned direction = 0; direction != 2; ++direction) {
+    const bool maximize = direction != 0;
+    Coefficient num;
+    Coefficient den;
+    bool included = false;
+    Generator g(point());
+    const bool success = maximize
+      ? box.maximize(expr, num, den, included, g)
+      : box.minimize(expr, num, den, included, g);
+    nout << (maximize ? "maximum" : "minimum") << " witness: ";
+    print_generator(g);
+    nout << endl;
+    const int expected = maximize ? 6 : 4;
+    if (!success || !included || den <= 0 || num != expected*den
+        || !g.is_point()
+        || !box.relation_with(g).implies(Poly_Gen_Relation::subsumes())
+        || (2*g.coefficient(A) + 3*g.divisor())*den != num*g.divisor()) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -757,4 +812,5 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(test21);
 END_MAIN
