@@ -19,7 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifdef REVERSED_TEST
+// The makefile's reversed variant swaps the test's chosen default order.
+#if defined(REVERSED_TEST) != defined(REVERSED_TESTS)
 #define DOMAIN1 DOMAIN2x
 #define DOMAIN2 DOMAIN1x
 #else

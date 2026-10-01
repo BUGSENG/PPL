@@ -25,12 +25,18 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 typedef NNC_Polyhedron Poly;
 
+#ifdef REVERSED_TESTS
+typedef Domain_Product<Grid, Poly>::Constraints_Product PolyGrid;
+typedef Domain_Product<TBox, Poly>::Constraints_Product PolyBox;
+typedef Domain_Product<TBox, Grid>::Constraints_Product GridBox;
+#else
 typedef Domain_Product<Poly, Grid>::Constraints_Product PolyGrid;
 typedef Domain_Product<Poly, TBox>::Constraints_Product PolyBox;
+typedef Domain_Product<Grid, TBox>::Constraints_Product GridBox;
+#endif
 #if 0
 typedef Domain_Product<Affine_Space, TBox>::Constraints_Product AffBox;
 #endif
-typedef Domain_Product<Grid, TBox>::Constraints_Product GridBox;
 
 namespace {
 
