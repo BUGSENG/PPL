@@ -7036,8 +7036,12 @@ BD_Shape<T>::OK() const {
       return false;
     }
   }
-  // Check whether the shortest-path closure information is legal.
-  if (marked_shortest_path_closed()) {
+  // Recomputing closure is an idempotence check only for unbounded exact
+  // arithmetic.  Rounding or saturation can make another pass tighter
+  // without changing the represented shape.
+  if (std::numeric_limits<coefficient_type_base>::is_exact
+      && !std::numeric_limits<coefficient_type_base>::is_bounded
+      && marked_shortest_path_closed()) {
     BD_Shape x = *this;
     x.reset_shortest_path_closed();
     x.shortest_path_closure_assign();

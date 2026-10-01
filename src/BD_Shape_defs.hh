@@ -329,6 +329,11 @@ void compute_leader_indices(const std::vector<dimension_type>& predecessor,
   The user interface for BDSs is meant to be as similar as possible to
   the one developed for the polyhedron class C_Polyhedron.
 
+  For coefficient types whose arithmetic can round or overflow,
+  shortest-path closure is computed using outward approximations.
+  This computation need not be idempotent: another application may
+  tighten derived bounds without changing the represented shape.
+
   The domain of BD shapes <EM>optimally supports</EM>:
     - tautological and inconsistent constraints and congruences;
     - bounded difference constraints;
@@ -868,6 +873,10 @@ public:
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this satisfies
     all its invariants.
+
+    Closure idempotence is checked only for unbounded exact coefficient
+    types; rounding and saturation can make this check fail for valid
+    closure approximations.
   */
   bool OK() const;
 
@@ -1967,6 +1976,9 @@ private:
   /*! \brief
     Returns <CODE>true</CODE> if the system of bounded differences
     is known to be shortest-path closed.
+
+    For coefficient types whose arithmetic can round or overflow, this
+    records the computed closure approximation, which need not be idempotent.
 
     The return value <CODE>false</CODE> does not necessarily
     implies that <CODE>this->dbm</CODE> is not shortest-path closed.

@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 
 namespace {
 
@@ -589,10 +590,106 @@ test03() {
   }
 }
 
+bool
+check_rounded_closure_state(const std::array<int, 3>& order,
+                            int sign, const Coefficient& k,
+                            bool bounded_integer) {
+  const Variable A(order[0]), B(order[1]), C(order[2]);
+  const Coefficient c_bound = bounded_integer ? k : Coefficient(2);
+  const Coefficient difference = bounded_integer ? -k : Coefficient(-k+2);
+  Constraint_System original;
+  original.insert(sign*C <= c_bound);
+  original.insert(sign*(B-A) <= difference);
+  original.insert(sign*B >= k);
+  const C_Polyhedron reference(original);
+  const Linear_Expression objective = sign*(C-A);
+  const Coefficient exact = c_bound-k+difference;
+
+  // The original inequalities give sign*A >= k-difference and
+  // sign*C <= c_bound, with both endpoints simultaneously attainable.
+  Coefficient rn, rd;
+  bool attained = false;
+  Generator rg = point();
+  if (!reference.maximize(objective, rn, rd, attained, rg)
+      || !attained || rn != exact*rd)
+    return false;
+
+  TBD_Shape actual(original);
+  if (!actual.OK() || actual.is_empty())
+    return false;
+  const bool state_ok = actual.OK();
+  const Constraint_System full = actual.constraints();
+  const bool exact_set = C_Polyhedron(full) == reference;
+
+  // Rounded closure may give conservative bounds for these unit-coefficient
+  // objectives. The overload returning a witness solves the exact problem.
+  Coefficient n, d, ln, ld, wn, wd;
+  bool maximum = false, minimum = false, witness_maximum = false;
+  const bool upper = actual.maximize(objective, n, d, maximum);
+  const bool lower = actual.minimize(-objective, ln, ld, minimum);
+  const bool sound = upper && lower && maximum && minimum && d > 0 && ld > 0
+    && n >= exact*d && ln <= -exact*ld;
+  Generator witness = point();
+  const bool witness_ok = actual.maximize(objective, wn, wd, witness_maximum,
+                                          witness)
+    && witness_maximum && wn == exact*wd
+    && reference.relation_with(witness).implies(Poly_Gen_Relation::subsumes());
+  typedef TBD_Shape::coefficient_type Coeff;
+  const bool exact_coefficients = std::numeric_limits<Coeff>::is_exact
+    && !std::numeric_limits<Coeff>::is_bounded;
+  const bool exact_control = !exact_coefficients
+    || (upper && lower && n == exact*d && ln == -exact*ld);
+  const bool query_state_ok = actual.OK();
+
+  // A fresh approximation pass may tighten cached entries. It must preserve
+  // the mathematical set here, and its status must remain legal.
+  TBD_Shape rebuilt(full);
+  const bool rebuilt_ok = !rebuilt.is_empty() && rebuilt.OK()
+    && C_Polyhedron(rebuilt.constraints()) == reference;
+  nout << "order=" << order[0] << order[1] << order[2]
+       << ", sign=" << sign << ", k=" << k
+       << ", state_ok=" << state_ok << ", exact_set=" << exact_set
+       << ", sound=" << sound << ", witness_ok=" << witness_ok
+       << ", exact_control=" << exact_control
+       << ", query_state_ok=" << query_state_ok
+       << ", rebuilt_ok=" << rebuilt_ok << '\n';
+  return state_ok && exact_set && sound && witness_ok && exact_control
+    && query_state_ok && rebuilt_ok;
+}
+
+bool
+test04() {
+  typedef TBD_Shape::coefficient_type Coeff;
+  const bool bounded_integer = std::numeric_limits<Coeff>::is_integer
+    && std::numeric_limits<Coeff>::is_bounded;
+  Coefficient k = 4;
+  if (bounded_integer) {
+    k = 1;
+    k <<= std::numeric_limits<Coeff>::digits - 1;
+  }
+  else if (!std::numeric_limits<Coeff>::is_exact) {
+    k = 1;
+    k <<= std::numeric_limits<Coeff>::digits + 1;
+  }
+
+  // Intermediate bounds round at a significand boundary, or overflow for
+  // bounded integers. Neither case requires Floyd-Warshall to be idempotent.
+  const std::array<std::array<int, 3>, 6> orders
+    = {{{0, 1, 2}, {0, 2, 1}, {1, 0, 2},
+        {1, 2, 0}, {2, 0, 1}, {2, 1, 0}}};
+  bool ok = true;
+  for (const auto& order : orders)
+    for (int sign = -1; sign <= 1; sign += 2)
+      ok = check_rounded_closure_state(order, sign, k, bounded_integer)
+        && ok;
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST_F32(test01);
   DO_TEST_MAY_OVERFLOW_IF_INEXACT(test02, TBD_Shape);
   DO_TEST(test03);
+  DO_TEST(test04);
 END_MAIN
