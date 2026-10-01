@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 #include <limits>
 
 namespace {
@@ -452,6 +453,153 @@ test15() {
   return ok;
 }
 
+Constraint
+relation(const Linear_Expression& lhs, Relation_Symbol rel,
+         const Linear_Expression& rhs) {
+  switch (rel) {
+  case LESS_THAN:
+    return lhs < rhs;
+  case LESS_OR_EQUAL:
+    return lhs <= rhs;
+  case GREATER_OR_EQUAL:
+    return lhs >= rhs;
+  case GREATER_THAN:
+    return lhs > rhs;
+  default:
+    return lhs == rhs;
+  }
+}
+
+// These cases have no updated variable in expr.  Keep its post-state
+// coordinate while adding the relation, then project it away and leave
+// the fresh old-state coordinate unconstrained.
+bool
+check_preimage(const TBox& input, Variable var, Relation_Symbol rel,
+               const Linear_Expression& expr, int denominator,
+               const NNC_Polyhedron& expected) {
+  const dimension_type dim = input.space_dimension();
+  NNC_Polyhedron exact(input);
+  exact.add_space_dimensions_and_embed(1);
+  if (denominator > 0) {
+    exact.add_constraint(relation(denominator*var, rel, expr));
+  }
+  else {
+    exact.add_constraint(relation(expr, rel, denominator*var));
+  }
+  Partial_Function swap;
+  for (dimension_type i = 0; i < dim; ++i)
+    swap.insert(i, i == var.id() ? dim : i);
+  swap.insert(dim, var.id());
+  exact.map_space_dimensions(swap);
+  exact.remove_higher_space_dimensions(dim);
+
+  TBox actual(input);
+  actual.generalized_affine_preimage(var, rel, expr, denominator);
+  const NNC_Polyhedron result(actual);
+  nout << "noninvertible preimage: relation=" << rel
+       << ", denominator=" << denominator << '\n';
+  print_constraints(result, "*** result ***");
+  print_constraints(expected, "*** expected ***");
+  return exact == expected && result == expected;
+}
+
+bool
+test16() {
+  const Variable A(0), B(1), C(2);
+  struct Case {
+    Relation_Symbol rel;
+    int denominator;
+    int coefficient;
+    int offset;
+    bool open;
+    Relation_Symbol expected_rel;
+    int expected_numerator;
+  };
+  // A' ranges over [1/2, 3/2], or its open counterpart.  Substitute
+  // the relevant endpoint in A' rel (coefficient*B + offset)/denominator;
+  // the last two fields state the resulting bound on 2*B explicitly.
+  const std::array<Case, 15> cases = {{
+    {LESS_OR_EQUAL,     1,  1,  3, false, GREATER_OR_EQUAL, -5},
+    {LESS_THAN,         1,  1, -3, false, GREATER_THAN,      7},
+    {GREATER_OR_EQUAL,  1,  1, -3, false, LESS_OR_EQUAL,     9},
+    {GREATER_THAN,      1,  1,  3, false, LESS_THAN,        -3},
+    {LESS_OR_EQUAL,    -3, -1,  3, false, GREATER_OR_EQUAL,  9},
+    {LESS_THAN,        -3, -1,  3, false, GREATER_THAN,      9},
+    {GREATER_OR_EQUAL, -3, -1,  3, false, LESS_OR_EQUAL,    15},
+    {GREATER_THAN,     -3, -1,  3, false, LESS_THAN,       15},
+    {LESS_OR_EQUAL,     1,  1,  3, true,  GREATER_THAN,     -5},
+    {GREATER_OR_EQUAL,  1,  1, -3, true,  LESS_THAN,         9},
+    {LESS_OR_EQUAL,    -3, -1,  3, true,  GREATER_THAN,      9},
+    {GREATER_OR_EQUAL, -3, -1,  3, true,  LESS_THAN,        15},
+    {LESS_OR_EQUAL,     1,  1,  0, false, GREATER_OR_EQUAL,  1},
+    {LESS_OR_EQUAL,     3,  1,  3, false, GREATER_OR_EQUAL, -3},
+    {GREATER_OR_EQUAL,  3,  1, -3, false, LESS_OR_EQUAL,    15}
+  }};
+  for (const Case& c : cases) {
+    TBox input(3);
+    input.add_constraint(c.open ? 2*A > 1 : 2*A >= 1);
+    input.add_constraint(c.open ? 2*A < 3 : 2*A <= 3);
+    input.add_constraint(C == 2);
+    NNC_Polyhedron expected(3);
+    expected.add_constraint(C == 2);
+    expected.add_constraint(relation(2*B, c.expected_rel,
+                                     Linear_Expression(c.expected_numerator)));
+    if (!check_preimage(input, A, c.rel, c.coefficient*B + c.offset,
+                        c.denominator, expected))
+      return false;
+  }
+  return true;
+}
+
+bool
+test17() {
+  const Variable A(0), B(1), C(2);
+  const std::array<Relation_Symbol, 4> relations = {{
+    LESS_THAN, LESS_OR_EQUAL, GREATER_OR_EQUAL, GREATER_THAN
+  }};
+  for (Relation_Symbol rel : relations) {
+    for (int denominator : {-1, 1}) {
+      TBox input(3);
+      input.add_constraint(rel == LESS_THAN || rel == LESS_OR_EQUAL
+                           ? A <= 1 : A >= 1);
+      input.add_constraint(B >= -1);
+      input.add_constraint(B <= 1);
+      input.add_constraint(C == 2);
+      // The relevant endpoint of A' is unbounded: every allowed B has
+      // a suitable post-state A', regardless of the denominator sign.
+      NNC_Polyhedron expected(3);
+      expected.add_constraint(B >= -1);
+      expected.add_constraint(B <= 1);
+      expected.add_constraint(C == 2);
+      if (!check_preimage(input, A, rel, B + 3, denominator, expected))
+        return false;
+    }
+  }
+  const TBox empty(3, EMPTY);
+  const NNC_Polyhedron expected(3, EMPTY);
+  return check_preimage(empty, A, LESS_OR_EQUAL, B + 3, 1, expected)
+    && check_preimage(empty, A, GREATER_OR_EQUAL, B - 3, -1, expected);
+}
+
+bool
+test18() {
+  const Variable B(1);
+  const std::array<Relation_Symbol, 4> relations = {{
+    LESS_THAN, LESS_OR_EQUAL, GREATER_OR_EQUAL, GREATER_THAN
+  }};
+  TBox input(2);
+  input.add_constraint(B == 1);
+  for (Relation_Symbol rel : relations) {
+    // The only post-state value is the constant RHS itself: strict
+    // relations have empty preimages, and nonstrict relations forget B.
+    const bool strict = rel == LESS_THAN || rel == GREATER_THAN;
+    const NNC_Polyhedron expected(2, strict ? EMPTY : UNIVERSE);
+    if (!check_preimage(input, B, rel, Linear_Expression(1), 1, expected))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -470,4 +618,7 @@ DO_TEST(test12);
 DO_TEST(test13);
 DO_TEST(test14);
 DO_TEST_F8_MAY_OVERFLOW_IF_INEXACT(test15, TBox);
+DO_TEST(test16);
+DO_TEST(test17);
+DO_TEST(test18);
 END_MAIN
