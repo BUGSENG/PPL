@@ -238,6 +238,174 @@ test07() {
   return ok;
 }
 
+// Check both overloads against a hand-derived bound.  The witness need not
+// have a particular representation, but must attain the objective in the
+// supplied exact polyhedron (or its closure for an unattained bound).
+template <typename P>
+bool
+check_extremum(const P& prp, const Linear_Expression& expr, bool maximize,
+               Coefficient_traits::const_reference expected_n,
+               Coefficient_traits::const_reference expected_d,
+               bool expected_attained, const NNC_Polyhedron& exact) {
+  Coefficient n;
+  Coefficient d;
+  bool attained;
+  Generator g(point());
+  bool ok = maximize ? prp.maximize(expr, n, d, attained)
+                     : prp.minimize(expr, n, d, attained);
+  if (!ok || d <= 0 || n*expected_d != expected_n*d
+      || attained != expected_attained) {
+    return false;
+  }
+  ok = maximize ? prp.maximize(expr, n, d, attained, g)
+                : prp.minimize(expr, n, d, attained, g);
+  if (!ok || d <= 0 || n*expected_d != expected_n*d
+      || attained != expected_attained
+      || g.is_point() != expected_attained
+      || !exact.relation_with(g).implies(Poly_Gen_Relation::subsumes())) {
+    return false;
+  }
+  Coefficient value = expr.inhomogeneous_term()*g.divisor();
+  for (dimension_type i = 0; i < expr.space_dimension(); ++i) {
+    value += expr.coefficient(Variable(i))*g.coefficient(Variable(i));
+  }
+  print_generator(g, "*** extremum witness ***");
+  return value*expected_d == expected_n*g.divisor();
+}
+
+template <typename P>
+bool
+check_band(const NNC_Polyhedron& band, bool attained) {
+  Variable A(0);
+  Variable B(1);
+  P prp(band);
+  // A,B >= 0 and A+B has bounds 1/2 and 4/3, possibly open.
+  // The box alone gives bounds 0 and 8/3; the polyhedron is tighter.
+  return check_extremum(prp, A+B, false, 1, 2, attained, band)
+    && check_extremum(prp, A+B, true, 4, 3, attained, band)
+    && check_extremum(prp, -A-B, false, -4, 3, attained, band)
+    && check_extremum(prp, -A-B, true, -1, 2, attained, band);
+}
+
+bool
+test08() {
+  Variable A(0);
+  Variable B(1);
+  NNC_Polyhedron band(2);
+  band.add_constraint(A >= 0);
+  band.add_constraint(B >= 0);
+  band.add_constraint(2*A + 2*B >= 1);
+  band.add_constraint(3*A + 3*B <= 4);
+  typedef Domain_Product<Rational_Box, NNC_Polyhedron>
+    ::Constraints_Product Box_Poly;
+  typedef Domain_Product<NNC_Polyhedron, Rational_Box>
+    ::Constraints_Product Poly_Box;
+  if (!check_band<Box_Poly>(band, true)
+      || !check_band<Poly_Box>(band, true)) {
+    return false;
+  }
+  band.add_constraint(2*A + 2*B > 1);
+  band.add_constraint(3*A + 3*B < 4);
+  return check_band<Box_Poly>(band, false) && check_band<Poly_Box>(band, false);
+}
+
+template <typename P>
+bool
+check_interval(const NNC_Polyhedron& interval,
+               bool lower_closed, bool upper_closed) {
+  Variable A(0);
+  P prp(interval);
+  return check_extremum(prp, A, false, -1, 2, lower_closed, interval)
+    && check_extremum(prp, A, true, 4, 3, upper_closed, interval);
+}
+
+// A closed component and an NNC component give equal numerical bounds.
+// An open endpoint excludes attainment, whichever component comes first.
+bool
+test09() {
+  Variable A(0);
+  typedef Domain_Product<C_Polyhedron, NNC_Polyhedron>
+    ::Direct_Product Closed_Open;
+  typedef Domain_Product<NNC_Polyhedron, C_Polyhedron>
+    ::Direct_Product Open_Closed;
+  for (unsigned endpoints = 0; endpoints != 4; ++endpoints) {
+    const bool lower_closed = (endpoints & 1) != 0;
+    const bool upper_closed = (endpoints & 2) != 0;
+    NNC_Polyhedron interval(1);
+    interval.add_constraint(lower_closed ? 2*A >= -1 : 2*A > -1);
+    interval.add_constraint(upper_closed ? 3*A <= 4 : 3*A < 4);
+    if (!check_interval<Closed_Open>(interval, lower_closed, upper_closed)
+        || !check_interval<Open_Closed>(interval, lower_closed, upper_closed)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+template <typename P>
+bool
+check_no_extrema(const P& prp) {
+  Variable A(0);
+  Coefficient n = 7;
+  Coefficient d = 11;
+  bool attained = true;
+  const Generator original = point(3*A, 2);
+  Generator g(original);
+  return !prp.maximize(A, n, d, attained)
+    && !prp.maximize(A, n, d, attained, g)
+    && !prp.minimize(A, n, d, attained)
+    && !prp.minimize(A, n, d, attained, g)
+    && n == 7 && d == 11 && attained && g == original;
+}
+
+// Both empty and unbounded inputs leave every output argument untouched.
+bool
+test10() {
+  typedef Domain_Product<Rational_Box, NNC_Polyhedron>
+    ::Constraints_Product Box_Poly;
+  typedef Domain_Product<NNC_Polyhedron, Rational_Box>
+    ::Constraints_Product Poly_Box;
+  return check_no_extrema(Box_Poly(1, EMPTY))
+    && check_no_extrema(Poly_Box(1, EMPTY))
+    && check_no_extrema(Box_Poly(1))
+    && check_no_extrema(Poly_Box(1));
+}
+
+// The componentwise result need not optimize their intersection: the
+// polyhedron [0,3] has supremum 3, while the even grid is unbounded.
+// Their intersection is {0,2}, so the reported witness is not in the grid.
+template <typename P>
+bool
+check_component_bound() {
+  Variable A(0);
+  P prp(1);
+  prp.refine_with_constraint(A >= 0);
+  prp.refine_with_constraint(A <= 3);
+  prp.refine_with_congruence((A %= 0) / 2);
+  NNC_Polyhedron interval(1);
+  interval.add_constraint(A >= 0);
+  interval.add_constraint(A <= 3);
+  Grid even(1);
+  even.add_congruence((A %= 0) / 2);
+  Coefficient n;
+  Coefficient d;
+  bool attained;
+  Generator g(point());
+  return check_extremum(prp, A, true, 3, 1, true, interval)
+    && check_extremum(prp, A, false, 0, 1, true, interval)
+    && prp.maximize(A, n, d, attained, g)
+    && !even.relation_with(g).implies(Poly_Gen_Relation::subsumes());
+}
+
+bool
+test11() {
+  typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product Poly_Grid;
+  typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product Grid_Poly;
+  return check_component_bound<Poly_Grid>()
+    && check_component_bound<Grid_Poly>()
+    && check_no_extrema(Grid_Poly(1));
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -248,4 +416,8 @@ BEGIN_MAIN
   DO_TEST(test05);
   DO_TEST(test06);
   DO_TEST(test07);
+  DO_TEST(test08);
+  DO_TEST(test09);
+  DO_TEST(test10);
+  DO_TEST(test11);
 END_MAIN

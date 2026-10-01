@@ -516,6 +516,15 @@ m4_define(`ppl_@CLASS@_@MAXMIN@_constpoly_doc',
   with the atom \c true and|COMMA| otherwise|COMMA| unified with
   the atom \c false.</EM>
 
+  For partially reduced products|COMMA| the componentwise contract of
+  <CODE>Partially_Reduced_Product::@MAXMIN@imize()</CODE> applies instead.
+  The predicate succeeds if neither reduced component is empty and at least
+  one supplies a bound in this direction.  It returns the strongest available
+  component bound|COMMA| which need not be the optimum of the intersection.
+  \c Boolean describes attainment in the component supplying that bound;
+  for equal bounds it is \c false if either component does not attain it.
+  A \c true value does not establish attainment in the intersection.
+
 ')
 
 m4_define(`ppl_@CLASS@_@MAXMIN@_with_point_constpoly_doc',
@@ -531,6 +540,16 @@ m4_define(`ppl_@CLASS@_@MAXMIN@_with_point_constpoly_doc',
   If the @B_MAXMIN@ is also the @MAXMIN@imum|COMMA| \c Boolean is unified
   with the atom \c true and|COMMA| otherwise|COMMA| unified with the
   atom \c false.</EM>
+
+  For partially reduced products|COMMA| the componentwise contract of
+  <CODE>Partially_Reduced_Product::@MAXMIN@imize()</CODE> applies instead.
+  The predicate succeeds if neither reduced component is empty and at least
+  one supplies a bound in this direction.  It returns the strongest available
+  component bound|COMMA| which need not be the optimum of the intersection.
+  \c Boolean and \c Point describe attainment in the component supplying
+  that bound or its closure|COMMA| with a nonattaining component preferred
+  for equal bounds.  The point need not satisfy the other component|COMMA|
+  and a \c true Boolean does not establish attainment in the intersection.
 
 ')
 

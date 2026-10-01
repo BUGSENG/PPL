@@ -262,7 +262,9 @@ Partially_Reduced_Product<D1, D2, R>
     return true;
   }
   // If both d1 and d2 are bounded from above, then use the minimum values.
-  if (sup2_d * sup1_n >= sup1_d * sup2_n) {
+  // For equal bounds, prefer a component where the bound is not attained.
+  if (maximum2 ? sup2_d * sup1_n <= sup1_d * sup2_n
+               : sup2_d * sup1_n < sup1_d * sup2_n) {
     sup_n = sup1_n;
     sup_d = sup1_d;
     maximum = maximum1;
@@ -315,8 +317,10 @@ Partially_Reduced_Product<D1, D2, R>
     minimum = minimum1;
     return true;
   }
-  // If both d1 and d2 are bounded from below, then use the minimum values.
-  if (inf2_d * inf1_n <= inf1_d * inf2_n) {
+  // If both d1 and d2 are bounded from below, then use the maximum values.
+  // For equal bounds, prefer a component where the bound is not attained.
+  if (minimum2 ? inf2_d * inf1_n >= inf1_d * inf2_n
+               : inf2_d * inf1_n > inf1_d * inf2_n) {
     inf_n = inf1_n;
     inf_d = inf1_d;
     minimum = minimum1;
@@ -375,7 +379,9 @@ Partially_Reduced_Product<D1, D2, R>
     return true;
   }
   // If both d1 and d2 are bounded from above, then use the minimum values.
-  if (sup2_d * sup1_n >= sup1_d * sup2_n) {
+  // For equal bounds, prefer a component where the bound is not attained.
+  if (maximum2 ? sup2_d * sup1_n <= sup1_d * sup2_n
+               : sup2_d * sup1_n < sup1_d * sup2_n) {
     sup_n = sup1_n;
     sup_d = sup1_d;
     maximum = maximum1;
@@ -435,8 +441,10 @@ Partially_Reduced_Product<D1, D2, R>
     g = g1;
     return true;
   }
-  // If both d1 and d2 are bounded from below, then use the minimum values.
-  if (inf2_d * inf1_n <= inf1_d * inf2_n) {
+  // If both d1 and d2 are bounded from below, then use the maximum values.
+  // For equal bounds, prefer a component where the bound is not attained.
+  if (minimum2 ? inf2_d * inf1_n >= inf1_d * inf2_n
+               : inf2_d * inf1_n > inf1_d * inf2_n) {
     inf_n = inf1_n;
     inf_d = inf1_d;
     minimum = minimum1;

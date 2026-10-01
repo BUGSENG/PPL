@@ -776,118 +776,144 @@ public:
   bool bounds_from_below(const Linear_Expression& expr) const;
 
   /*! \brief
-    Returns <CODE>true</CODE> if and only if \p *this is not empty and
-    \p expr is bounded from above in \p *this, in which case the
-    supremum value is computed.
+    Computes an upper bound for \p expr from the reduced components.
+    Returns <CODE>false</CODE> if either component is empty or neither
+    component bounds \p expr from above.  Otherwise, returns
+    <CODE>true</CODE> and the smaller of their available supremum values.
+
+    Success does not establish that the components' intersection is nonempty,
+    and the bound need not be its supremum.
+    For example, the constraints product of the interval \f$[0,3]\f$ and
+    the even integers gives the bound 3, although their intersection is
+    \f$\{0,2\}\f$.
 
     \param expr
     The linear expression to be maximized subject to \p *this;
 
     \param sup_n
-    The numerator of the supremum value;
+    The numerator of the computed upper bound;
 
     \param sup_d
-    The denominator of the supremum value;
+    The denominator of the computed upper bound;
 
     \param maximum
-    <CODE>true</CODE> if the supremum value can be reached in \p this.
+    Whether the bound is attained in the component supplying it.
+    If both components give the same bound, the flag is set to
+    <CODE>false</CODE> if either component does not attain it.
+    A <CODE>true</CODE> value does not imply attainment in the intersection.
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
 
-    If \p *this is empty or \p expr is not bounded by \p *this,
-    <CODE>false</CODE> is returned and \p sup_n, \p sup_d and \p
-    maximum are left untouched.
+    If <CODE>false</CODE> is returned, \p sup_n, \p sup_d and
+    \p maximum are left untouched.
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum) const;
 
   /*! \brief
-    Returns <CODE>true</CODE> if and only if \p *this is not empty and
-    \p expr is bounded from above in \p *this, in which case the
-    supremum value and a point where \p expr reaches it are computed.
+    Computes an upper bound for \p expr and a witness from the reduced
+    components.  Returns <CODE>false</CODE> if either component is empty
+    or neither component bounds \p expr from above.  Otherwise, returns
+    <CODE>true</CODE> and the smaller of their available supremum values.
+    Success does not establish that the components' intersection is nonempty,
+    and the bound need not be its supremum.
 
     \param expr
     The linear expression to be maximized subject to \p *this;
 
     \param sup_n
-    The numerator of the supremum value;
+    The numerator of the computed upper bound;
 
     \param sup_d
-    The denominator of the supremum value;
+    The denominator of the computed upper bound;
 
     \param maximum
-    <CODE>true</CODE> if the supremum value can be reached in \p this.
+    Whether the bound is attained in the component supplying it.
+    If both components give the same bound, a component that does not
+    attain it is preferred.  A <CODE>true</CODE> value does not imply
+    attainment in the intersection.
 
     \param g
-    When maximization succeeds, will be assigned the point or
-    closure point where \p expr reaches its supremum value.
+    When maximization succeeds, will be assigned a point or closure
+    point attaining the bound in the component supplying it or its
+    closure.  It need not satisfy the other component.
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
 
-    If \p *this is empty or \p expr is not bounded by \p *this,
-    <CODE>false</CODE> is returned and \p sup_n, \p sup_d, \p maximum
-    and \p g are left untouched.
+    If <CODE>false</CODE> is returned, \p sup_n, \p sup_d,
+    \p maximum and \p g are left untouched.
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum,
                 Generator& g) const;
 
   /*! \brief
-    Returns <CODE>true</CODE> if and only if \p *this is not empty and
-    \p expr is bounded from below i \p *this, in which case the
-    infimum value is computed.
+    Computes a lower bound for \p expr from the reduced components.
+    Returns <CODE>false</CODE> if either component is empty or neither
+    component bounds \p expr from below.  Otherwise, returns
+    <CODE>true</CODE> and the larger of their available infimum values.
+    Success does not establish that the components' intersection is nonempty,
+    and the bound need not be its infimum.
 
     \param expr
     The linear expression to be minimized subject to \p *this;
 
     \param inf_n
-    The numerator of the infimum value;
+    The numerator of the computed lower bound;
 
     \param inf_d
-    The denominator of the infimum value;
+    The denominator of the computed lower bound;
 
     \param minimum
-    <CODE>true</CODE> if the infimum value can be reached in \p this.
+    Whether the bound is attained in the component supplying it.
+    If both components give the same bound, the flag is set to
+    <CODE>false</CODE> if either component does not attain it.
+    A <CODE>true</CODE> value does not imply attainment in the intersection.
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
 
-    If \p *this is empty or \p expr is not bounded from below,
-    <CODE>false</CODE> is returned and \p inf_n, \p inf_d
+    If <CODE>false</CODE> is returned, \p inf_n, \p inf_d
     and \p minimum are left untouched.
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum) const;
 
   /*! \brief
-    Returns <CODE>true</CODE> if and only if \p *this is not empty and
-    \p expr is bounded from below in \p *this, in which case the
-    infimum value and a point where \p expr reaches it are computed.
+    Computes a lower bound for \p expr and a witness from the reduced
+    components.  Returns <CODE>false</CODE> if either component is empty
+    or neither component bounds \p expr from below.  Otherwise, returns
+    <CODE>true</CODE> and the larger of their available infimum values.
+    Success does not establish that the components' intersection is nonempty,
+    and the bound need not be its infimum.
 
     \param expr
     The linear expression to be minimized subject to \p *this;
 
     \param inf_n
-    The numerator of the infimum value;
+    The numerator of the computed lower bound;
 
     \param inf_d
-    The denominator of the infimum value;
+    The denominator of the computed lower bound;
 
     \param minimum
-    <CODE>true</CODE> if the infimum value can be reached in \p this.
+    Whether the bound is attained in the component supplying it.
+    If both components give the same bound, a component that does not
+    attain it is preferred.  A <CODE>true</CODE> value does not imply
+    attainment in the intersection.
 
     \param g
-    When minimization succeeds, will be assigned the point or closure
-    point where \p expr reaches its infimum value.
+    When minimization succeeds, will be assigned a point or closure
+    point attaining the bound in the component supplying it or its
+    closure.  It need not satisfy the other component.
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
 
-    If \p *this is empty or \p expr is not bounded from below,
-    <CODE>false</CODE> is returned and \p inf_n, \p inf_d, \p minimum
-    and \p point are left untouched.
+    If <CODE>false</CODE> is returned, \p inf_n, \p inf_d,
+    \p minimum and \p g are left untouched.
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum,
