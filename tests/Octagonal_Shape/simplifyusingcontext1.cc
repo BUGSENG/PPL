@@ -469,6 +469,102 @@ test15() {
   return !result && x.is_empty() && x.OK() && context == saved_context;
 }
 
+bool
+test16() {
+  // Both signs of unary and binary bounds exercise the stored matrix
+  // entries and their coherent mirrors. An unused middle dimension keeps
+  // this independent of accidental redundancy marks in one dimension.
+  const Variable A(0);
+  const Variable B(2);
+  const TOctagonal_Shape context(3);
+  for (dimension_type variable : {0U, 2U}) {
+    for (int sign : {-1, 1}) {
+      TOctagonal_Shape x(3);
+      x.add_constraint(sign*Variable(variable) <= 1);
+      if (!check_context_simplification(x, context))
+        return false;
+    }
+  }
+  for (int sign_a : {-1, 1}) {
+    for (int sign_b : {-1, 1}) {
+      TOctagonal_Shape x(3);
+      x.add_constraint(sign_a*A + sign_b*B <= 1);
+      if (!check_context_simplification(x, context))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+test17() {
+  // With the universe as context, the exact intersection is the input:
+  // all directions of a single equality must remain necessary.
+  const Variable A(0);
+  const Variable B(1);
+  const TOctagonal_Shape context(4);
+  TOctagonal_Shape unary(4);
+  unary.add_constraint(A == 1);
+  TOctagonal_Shape binary(4);
+  binary.add_constraint(A - B == 1);
+  if (!check_context_simplification(unary, context)
+      || !check_context_simplification(binary, context))
+    return false;
+  return true;
+}
+
+bool
+test18() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  const Variable D(3);
+  // Two independent equality classes and a proper bound force the
+  // simplifier to finish one class before processing another and its bound.
+  // The context implies both directions, or only one direction, of the
+  // first equality. Its dependent variable is not an inequality leader.
+  for (int sign : {-1, 1}) {
+    for (int direction : {-1, 0, 1}) {
+      TOctagonal_Shape x(4);
+      x.add_constraint(A - sign*B == 1);
+      x.add_constraint(C - D == 2);
+      x.add_constraint(D >= 0);
+      TOctagonal_Shape context(4);
+      if (direction == 0)
+        context.add_constraint(A - sign*B == 1);
+      else
+        context.add_constraint(direction*(A - sign*B - 1) >= 0);
+      if (!check_context_simplification(x, context))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+test19() {
+  const Variable A(0);
+  for (dimension_type dim : {1U, 2U}) {
+    TOctagonal_Shape x(dim);
+    x.add_constraint(A >= 0);
+    TOctagonal_Shape context(3 - dim);
+    context.add_constraint(A <= 1);
+    const TOctagonal_Shape saved_x(x);
+    const TOctagonal_Shape saved_context(context);
+    bool rejected = false;
+    try {
+      x.simplify_using_context_assign(context);
+    }
+    catch (const std::invalid_argument&) {
+      rejected = true;
+    }
+    nout << "context dimension mismatch: " << dim << "\n";
+    if (!rejected || x != saved_x || context != saved_context)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -487,4 +583,8 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(test15);
+  DO_TEST(test16);
+  DO_TEST(test17);
+  DO_TEST(test18);
+  DO_TEST(test19);
 END_MAIN

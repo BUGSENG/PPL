@@ -3517,21 +3517,25 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
   // Finally go through the (proper) inequality constraints:
   // both indices i and j should be leaders.
   // FIXME: improve iteration scheme (are we doing twice the work?)
+  using namespace Implementation::Octagonal_Shapes;
   for (dimension_type i = 0; i < 2*dim; ++i) {
     if (i != x_leaders[i]) {
       continue;
     }
     const Bit_Row& x_non_redundant_i = x_non_redundant[i];
+    const dimension_type row_size = OR_Matrix<N>::row_size(i);
+    const dimension_type ci = coherent_index(i);
     for (dimension_type j = 0; j < 2*dim; ++j) {
       if (j != x_leaders[j]) {
         continue;
       }
-      if (i >= j) {
+      // Match the coherent storage lookup used by matrix_at().
+      if (j < row_size) {
         if (!x_non_redundant_i[j]) {
           continue;
         }
       }
-      else if (!x_non_redundant[j][i]) {
+      else if (!x_non_redundant[coherent_index(j)][ci]) {
         continue;
       }
       N& yy_i_j = yy.matrix_at(i, j);
