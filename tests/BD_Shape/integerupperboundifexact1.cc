@@ -369,6 +369,36 @@ test11() {
   return ok;
 }
 
+
+bool
+test12() {
+  const Variable A(0), B(1), C(2), D(3);
+  BD_Shape<int8_t> empty(4);
+  empty.add_constraint(A-C <= 64);
+  empty.add_constraint(C-B <= 64);
+  empty.add_constraint(B-D <= -64);
+  empty.add_constraint(D-A <= -65);
+  // These four bounds sum to -1. Native closure can miss the contradiction
+  // after bounded arithmetic overflows; exact reduction must discover it.
+  if (!C_Polyhedron(empty).is_empty())
+    return false;
+  BD_Shape<int8_t> nonempty(4);
+  nonempty.add_constraint(A >= 0);
+  nonempty.add_constraint(A <= 1);
+  nonempty.add_constraint(B-C == 2);
+  const C_Polyhedron expected(nonempty);
+  for (bool reverse : {false, true}) {
+    BD_Shape<int8_t> x(reverse ? nonempty : empty);
+    const BD_Shape<int8_t> y(reverse ? empty : nonempty);
+    if (!x.integer_upper_bound_assign_if_exact(y) || !x.OK()
+        || C_Polyhedron(x) != expected)
+      return false;
+  }
+  BD_Shape<int8_t> both(empty);
+  return both.integer_upper_bound_assign_if_exact(empty) && both.OK()
+    && C_Polyhedron(both).is_empty();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -383,4 +413,5 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(test12);
 END_MAIN

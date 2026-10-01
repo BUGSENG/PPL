@@ -41,6 +41,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include <sstream>
 #include <stdexcept>
 #include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -325,42 +328,20 @@ BD_Shape<T>::BD_Shape(const Polyhedron& ph, const Complexity_Class complexity)
 }
 
 template <typename T>
-dimension_type
-BD_Shape<T>::compute_affine_hull(Congruence_System* cgs) const {
-  shortest_path_closure_assign();
-  const dimension_type space_dim = space_dimension();
-  if (marked_empty()) {
-    if (cgs != nullptr) {
-      cgs->insert(Congruence::zero_dim_false());
-    }
-    return 0;
-  }
-  if (space_dim == 0) {
-    return 0;
-  }
-  const dimension_type size = space_dim + 1;
-  if (cgs == nullptr) {
-    // Certified opposite unary bounds fix every coordinate. The shape is
-    // then a singleton or empty; both have affine dimension zero. This
-    // does not certify consistency and cannot shortcut congruence export.
-    bool all_coordinates_fixed = true;
-    for (dimension_type i = 1; i < size; ++i) {
-      if (!is_additive_inverse(dbm[0][i], dbm[i][0])) {
-        all_coordinates_fixed = false;
-        break;
-      }
-    }
-    if (all_coordinates_fixed) {
-      return 0;
-    }
-  }
-
+bool
+BD_Shape<T>::compute_affine_hull_analysis(Affine_Hull_Analysis& analysis) const {
+  const dimension_type size = space_dimension() + 1;
+  analysis.strict_origin = false;
+  analysis.exact_potential.clear();
+  analysis.component.clear();
+  analysis.leaders.clear();
   // For an exactly closed matrix, column minima (including zero) form a
   // feasible potential. Check this candidate without assuming that rounded
   // closure was exact. All its entries are finite and nonpositive.
   PPL_DIRTY_TEMP(N, zero);
   assign_r(zero, 0, ROUND_NOT_NEEDED);
-  std::vector<N> potential(size, zero);
+  analysis.potential.assign(size, zero);
+  std::vector<N>& potential = analysis.potential;
   bool origin_is_strictly_feasible = true;
   for (dimension_type i = 0; i < size; ++i) {
     for (dimension_type j = 0; j < size; ++j) {
@@ -374,9 +355,12 @@ BD_Shape<T>::compute_affine_hull(Congruence_System* cgs) const {
   // Positive finite bounds are strictly satisfied by the origin. Testing
   // this while finding column minima avoids further work on common boxes.
   if (origin_is_strictly_feasible) {
-    return space_dim;
+    analysis.strict_origin = true;
+    analysis.native_potential = true;
+    return true;
   }
-  bool native_potential = true;
+  bool& native_potential = analysis.native_potential;
+  native_potential = true;
   PPL_DIRTY_TEMP(N, bound);
   for (dimension_type i = 0; native_potential && i < size; ++i) {
     for (dimension_type j = 0; j < size; ++j) {
@@ -394,11 +378,11 @@ BD_Shape<T>::compute_affine_hull(Congruence_System* cgs) const {
     }
   }
 
-  std::vector<mpq_class> exact_potential;
+  std::vector<mpq_class>& exact_potential = analysis.exact_potential;
   PPL_DIRTY_TEMP(mpq_class, edge);
   PPL_DIRTY_TEMP(mpq_class, candidate);
   if (!native_potential) {
-    exact_potential.resize(size);
+    analysis.exact_potential.resize(size);
     for (dimension_type i = 0; i < size; ++i) {
       assign_r(exact_potential[i], potential[i], ROUND_NOT_NEEDED);
     }
@@ -428,10 +412,7 @@ BD_Shape<T>::compute_affine_hull(Congruence_System* cgs) const {
       }
     }
     if (changed) {
-      if (cgs != nullptr) {
-        cgs->insert(Congruence::zero_dim_false());
-      }
-      return 0;
+      return false;
     }
   }
 
@@ -487,16 +468,17 @@ BD_Shape<T>::compute_affine_hull(Congruence_System* cgs) const {
       }
     }
   }
-  std::vector<dimension_type> component(size, size);
-  std::vector<dimension_type> leaders;
-  leaders.reserve(size);
+  analysis.component.assign(size, size);
+  std::vector<dimension_type>& component = analysis.component;
+  analysis.leaders.reserve(size);
+  std::vector<dimension_type>& leaders = analysis.leaders;
   for (dimension_type order = size; order-- > 0; ) {
     const dimension_type start = finish[order];
     if (component[start] != size) {
       continue;
     }
     const dimension_type id = leaders.size();
-    leaders.push_back(start);
+    analysis.leaders.push_back(start);
     component[start] = id;
     stack.push_back(start);
     while (!stack.empty()) {
@@ -513,6 +495,76 @@ BD_Shape<T>::compute_affine_hull(Congruence_System* cgs) const {
       }
     }
   }
+  return true;
+}
+
+template <typename T>
+void
+BD_Shape<T>::complete_affine_hull_analysis(Affine_Hull_Analysis& analysis) const {
+  const dimension_type n = space_dimension() + 1;
+  if (analysis.strict_origin) {
+    analysis.component.resize(n);
+    analysis.leaders.resize(n);
+    for (dimension_type i = 0; i < n; ++i) {
+      analysis.component[i] = analysis.leaders[i] = i;
+    }
+  }
+  if (analysis.native_potential && analysis.exact_potential.size() != n) {
+    analysis.exact_potential.resize(n);
+    for (dimension_type i = 0; i < n; ++i) {
+      assign_r(analysis.exact_potential[i], analysis.potential[i], ROUND_NOT_NEEDED);
+    }
+  }
+}
+
+template <typename T>
+dimension_type
+BD_Shape<T>::compute_affine_hull(Congruence_System* cgs) const {
+  shortest_path_closure_assign();
+  const dimension_type space_dim = space_dimension();
+  if (marked_empty()) {
+    if (cgs != nullptr) {
+      cgs->insert(Congruence::zero_dim_false());
+    }
+    return 0;
+  }
+  if (space_dim == 0) {
+    return 0;
+  }
+  const dimension_type size = space_dim + 1;
+  if (cgs == nullptr) {
+    // Certified opposite unary bounds fix every coordinate. The shape is
+    // then a singleton or empty; both have affine dimension zero. This
+    // does not certify consistency and cannot shortcut congruence export.
+    bool all_coordinates_fixed = true;
+    for (dimension_type i = 1; i < size; ++i) {
+      if (!is_additive_inverse(dbm[0][i], dbm[i][0])) {
+        all_coordinates_fixed = false;
+        break;
+      }
+    }
+    if (all_coordinates_fixed) {
+      return 0;
+    }
+  }
+
+  Affine_Hull_Analysis analysis;
+  if (!compute_affine_hull_analysis(analysis)) {
+    if (cgs != nullptr) {
+      cgs->insert(Congruence::zero_dim_false());
+    }
+    return 0;
+  }
+  if (analysis.strict_origin) {
+    return space_dim;
+  }
+  const std::vector<dimension_type>& component = analysis.component;
+  const std::vector<dimension_type>& leaders = analysis.leaders;
+  const std::vector<N>& potential = analysis.potential;
+  const std::vector<mpq_class>& exact_potential = analysis.exact_potential;
+  const bool native_potential = analysis.native_potential;
+  PPL_DIRTY_TEMP(mpq_class, edge);
+  PPL_DIRTY_TEMP(mpq_class, candidate);
   // Node zero is the constant node; its component has no free parameter.
   const dimension_type affine_dim = leaders.size() - 1;
   if (cgs == nullptr) {
@@ -1262,6 +1314,11 @@ BD_Shape<T>::is_shortest_path_reduced() const {
   // of the redundant constraints, then it cannot be reduced.
   if (!marked_shortest_path_reduced()) {
     return false;
+  }
+
+  if (!std::numeric_limits<coefficient_type_base>::is_exact
+      || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    return is_rounded_reduction_valid();
   }
 
   const BD_Shape x_copy = *this;
@@ -2336,6 +2393,46 @@ BD_Shape<T>::shortest_path_reduction_assign() const {
   if (marked_empty()) {
     return;
   }
+  if (!std::numeric_limits<coefficient_type_base>::is_exact
+      || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    BD_Shape<T>& x = const_cast<BD_Shape<T>&>(*this);
+    const int intervals = interval_constraints_status();
+    if (intervals < 0) {
+      x.set_empty();
+      return;
+    }
+    Bit_Matrix redundancy(space_dim + 1, space_dim + 1);
+    if (intervals > 0) {
+      for (dimension_type i = 0; i <= space_dim; ++i) {
+        for (dimension_type j = 0; j <= space_dim; ++j) {
+          redundancy[i].set(j);
+        }
+      }
+      for (dimension_type i = 1; i <= space_dim; ++i) {
+        if (!is_plus_infinity(dbm[0][i])) {
+          redundancy[0].clear(i);
+        }
+        if (!is_plus_infinity(dbm[i][0])) {
+          redundancy[i].clear(0);
+        }
+      }
+    }
+    else {
+      Affine_Hull_Analysis analysis;
+      if (!compute_affine_hull_analysis(analysis)) {
+        x.set_empty();
+        return;
+      }
+      complete_affine_hull_analysis(analysis);
+      compute_rounded_redundancy(analysis.exact_potential, analysis.component,
+                                analysis.leaders, redundancy);
+    }
+    using std::swap;
+    swap(x.redundancy_dbm, redundancy);
+    x.set_shortest_path_reduced();
+    PPL_ASSERT(is_shortest_path_reduced());
+    return;
+  }
   // Step 1: compute zero-equivalence classes.
   // Variables corresponding to indices `i' and `j' are zero-equivalent
   // if they lie on a zero-weight loop; since the matrix is shortest-path
@@ -2507,6 +2604,17 @@ BD_Shape<T>::BFT00_upper_bound_assign_if_exact(const BD_Shape& y) {
   Constraint_System y_cs_removed;
   x.shortest_path_reduction_assign();
   y.shortest_path_reduction_assign();
+  if (!std::numeric_limits<coefficient_type_base>::is_exact
+      || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    // Exact reduction can detect a negative cycle missed by rounded closure.
+    if (x.marked_empty()) {
+      *this = y;
+      return true;
+    }
+    if (y.marked_empty()) {
+      return true;
+    }
+  }
   for (dimension_type i = x_space_dim + 1; i-- > 0; ) {
     const Bit_Row& x_red_i = x.redundancy_dbm[i];
     const Bit_Row& y_red_i = y.redundancy_dbm[i];
@@ -2666,6 +2774,17 @@ BD_Shape<T>::BHZ09_upper_bound_assign_if_exact(const BD_Shape& y) {
   // Here both `x' and `y' are known to be non-empty.
   x.shortest_path_reduction_assign();
   y.shortest_path_reduction_assign();
+  if (!std::numeric_limits<coefficient_type_base>::is_exact
+      || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    // Exact reduction can detect a negative cycle missed by rounded closure.
+    if (x.marked_empty()) {
+      *this = y;
+      return true;
+    }
+    if (y.marked_empty()) {
+      return true;
+    }
+  }
   PPL_ASSERT(x.marked_shortest_path_closed());
   PPL_ASSERT(y.marked_shortest_path_closed());
   // Pre-compute the upper bound of `x' and `y'.
@@ -2842,6 +2961,10 @@ BD_Shape<T>::simplify_using_context_assign(const BD_Shape& y) {
 
   // Filter away the case where `x' is empty.
   x.shortest_path_closure_assign();
+  if (!std::numeric_limits<coefficient_type_base>::is_exact
+      || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    x.shortest_path_reduction_assign();
+  }
   if (x.marked_empty()) {
     // Search for a constraint of `y' that is not a tautology.
     // Check finite representability below before replacing x.
@@ -2921,6 +3044,50 @@ BD_Shape<T>::simplify_using_context_assign(const BD_Shape& y) {
   BD_Shape<T> res(dim, UNIVERSE);
   // ... and we will count them too.
   dimension_type res_num_non_redundant = 0;
+
+  if (!std::numeric_limits<coefficient_type_base>::is_exact
+      || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    // Add equality edges first so the context can supply bounds on any
+    // equivalent variable. Retain the selected native edges themselves:
+    // rounded leader substitutions need not define the same set.
+    Affine_Hull_Analysis analysis;
+    const bool consistent = x.compute_affine_hull_analysis(analysis);
+    PPL_ASSERT(consistent);
+    (void) consistent;
+    for (unsigned phase = 0; phase < 2; ++phase) {
+      for (dimension_type i = 0; i <= dim; ++i) {
+        for (dimension_type j = 0; j <= dim; ++j) {
+          const bool equality = !analysis.strict_origin
+            && analysis.component[i] == analysis.component[j];
+          if (equality != (phase == 0) || x.redundancy_dbm[i][j]
+              || x.dbm[i][j] >= yy.dbm[i][j]) {
+            continue;
+          }
+          res.dbm[i][j] = x.dbm[i][j];
+          ++res_num_non_redundant;
+          yy.dbm[i][j] = x.dbm[i][j];
+          yy.reset_shortest_path_closed();
+          const Variable var(((i > 0) ? i : j) - 1);
+          yy.incremental_shortest_path_closure_assign(var);
+          if (target.contains(yy)) {
+            if (res_num_non_redundant < x_num_non_redundant) {
+              res.reset_shortest_path_closed();
+              x.m_swap(res);
+            }
+            return bool_result;
+          }
+        }
+      }
+    }
+    // All selected constraints have now been added or were already implied
+    // by the context. The exact mask proves the target has been reached,
+    // even when approximate closure did not recognize it in the early test.
+    if (res_num_non_redundant < x_num_non_redundant) {
+      res.reset_shortest_path_closed();
+      x.m_swap(res);
+    }
+    return bool_result;
+  }
 
   // Compute leader information for `x'.
   std::vector<dimension_type> x_leaders;
@@ -6874,8 +7041,720 @@ BD_Shape<T>::constraints() const {
 }
 
 template <typename T>
+int
+BD_Shape<T>::interval_constraints_status() const {
+  const dimension_type n = space_dimension() + 1;
+  PPL_DIRTY_TEMP(N, bound);
+  for (dimension_type i = 1; i < n; ++i) {
+    if (!is_plus_infinity(dbm[0][i]) && !is_plus_infinity(dbm[i][0])) {
+      neg_assign_r(bound, dbm[i][0], ROUND_UP);
+      if (bound > dbm[0][i]) {
+        return -1;
+      }
+    }
+  }
+  for (dimension_type i = 1; i < n; ++i) {
+    for (dimension_type j = 1; j < n; ++j) {
+      if (i == j || is_plus_infinity(dbm[i][j])) {
+        continue;
+      }
+      if (is_plus_infinity(dbm[i][0]) || is_plus_infinity(dbm[0][j])) {
+        return 0;
+      }
+      add_assign_r(bound, dbm[i][0], dbm[0][j], ROUND_UP);
+      if (bound > dbm[i][j]) {
+        return 0;
+      }
+    }
+  }
+  return 1;
+}
+
+template <typename T>
+void
+BD_Shape<T>::compute_rounded_redundancy(
+  const std::vector<mpq_class>& h, const std::vector<dimension_type>& component,
+  const std::vector<dimension_type>& leaders, Bit_Matrix& red) const {
+  const dimension_type n = space_dimension() + 1, k = leaders.size();
+  for (dimension_type i = 0; i < n; ++i) {
+    for (dimension_type j = 0; j < n; ++j) {
+      red[i].set(j);
+    }
+  }
+  PPL_DIRTY_TEMP(mpq_class, edge);
+  PPL_DIRTY_TEMP(mpq_class, temp);
+  const auto tight = [&](dimension_type i, dimension_type j) {
+    if (is_plus_infinity(dbm[i][j])) {
+      return false;
+    }
+    assign_r(edge, dbm[i][j], ROUND_NOT_NEEDED);
+    temp = h[j] - h[i];
+    return temp == edge;
+  };
+  std::vector<bool> seen(n, false);
+  std::vector<dimension_type> stack;
+  stack.reserve(n);
+  std::vector<std::pair<dimension_type, dimension_type>> zero_arcs;
+  zero_arcs.reserve(2 * n);
+  const auto keep_zero = [&](dimension_type i, dimension_type j) {
+    if (red[i][j]) {
+      red[i].clear(j);
+      zero_arcs.push_back(std::make_pair(i, j));
+    }
+  };
+  for (dimension_type c = 0; c < k; ++c) {
+    for (unsigned reverse = 0; reverse != 2; ++reverse) {
+      std::fill(seen.begin(), seen.end(), false);
+      const dimension_type root = leaders[c];
+      seen[root] = true;
+      stack.push_back(root);
+      while (!stack.empty()) {
+        const dimension_type i = stack.back();
+        stack.pop_back();
+        for (dimension_type j = 0; j < n; ++j) {
+          if (component[j] == c && !seen[j]
+              && (reverse ? tight(j, i) : tight(i, j))) {
+            seen[j] = true;
+            stack.push_back(j);
+            if (reverse) {
+              keep_zero(j, i);
+            }
+            else {
+              keep_zero(i, j);
+            }
+          }
+        }
+      }
+    }
+  }
+  // Candidate union has at most 2(n-k) arcs. Sparse reachability prunes it.
+  std::vector<std::vector<dimension_type>> adjacency(n);
+  for (dimension_type a = 0; a < zero_arcs.size(); ++a) {
+    adjacency[zero_arcs[a].first].push_back(a);
+  }
+  for (dimension_type a = 0; a < zero_arcs.size(); ++a) {
+    const dimension_type source = zero_arcs[a].first,
+                         target = zero_arcs[a].second;
+    red[source].set(target);
+    std::fill(seen.begin(), seen.end(), false);
+    stack.clear();
+    stack.push_back(source);
+    seen[source] = true;
+    while (!stack.empty() && !seen[target]) {
+      const dimension_type i = stack.back();
+      stack.pop_back();
+      for (dimension_type b : adjacency[i]) {
+        const dimension_type j = zero_arcs[b].second;
+        if (!red[i][j] && !seen[j]) {
+          seen[j] = true;
+          stack.push_back(j);
+        }
+      }
+    }
+    if (!seen[target]) {
+      red[source].clear(target);
+    }
+  }
+
+  // Certify an interval quotient using actual native unary bounds. The
+  // SCC equalities already imply all within-component matrix entries.
+  bool interval_quotient = true;
+  PPL_DIRTY_TEMP(N, native_bound);
+  for (dimension_type i = 1; interval_quotient && i < n; ++i) {
+    for (dimension_type j = 1; j < n; ++j) {
+      if (component[i] == component[j] || is_plus_infinity(dbm[i][j])) {
+        continue;
+      }
+      if (is_plus_infinity(dbm[i][0]) || is_plus_infinity(dbm[0][j])) {
+        interval_quotient = false;
+        break;
+      }
+      add_assign_r(native_bound, dbm[i][0], dbm[0][j], ROUND_UP);
+      if (native_bound > dbm[i][j]) {
+        interval_quotient = false;
+        break;
+      }
+    }
+  }
+  if (interval_quotient) {
+    const dimension_type anchor = component[0];
+    std::vector<mpq_class> lower(k), upper(k);
+    std::vector<bool> have_lower(k, false), have_upper(k, false);
+    std::vector<dimension_type> lower_node(k), upper_node(k);
+    for (dimension_type i = 1; i < n; ++i) {
+      const dimension_type c = component[i];
+      if (c == anchor) {
+        continue;
+      }
+      if (!is_plus_infinity(dbm[0][i])) {
+        assign_r(temp, dbm[0][i], ROUND_NOT_NEEDED);
+        temp += h[0];
+        temp -= h[i];
+        if (!have_upper[c] || temp < upper[c]) {
+          have_upper[c] = true;
+          upper[c] = temp;
+          upper_node[c] = i;
+        }
+      }
+      if (!is_plus_infinity(dbm[i][0])) {
+        assign_r(temp, dbm[i][0], ROUND_NOT_NEEDED);
+        temp += h[i];
+        temp -= h[0];
+        if (!have_lower[c] || temp < lower[c]) {
+          have_lower[c] = true;
+          lower[c] = temp;
+          lower_node[c] = i;
+        }
+      }
+    }
+    for (dimension_type c = 0; c < k; ++c) {
+      if (have_upper[c]) {
+        red[0].clear(upper_node[c]);
+      }
+      if (have_lower[c]) {
+        red[lower_node[c]].clear(0);
+      }
+    }
+    return;
+  }
+
+  // Run the same exact graph algorithm with either certified scaled int64
+  // coefficients or unrestricted rationals. Both use linear workspace.
+  const auto reduce_sources = [&](const auto& potential,
+                                  const auto& read_weight) {
+    typedef typename std::decay<decltype(potential)>::type Potential;
+    typedef typename Potential::value_type Exact;
+    std::vector<Exact> direct(k), distance(n);
+    std::vector<bool> direct_finite(k), distance_finite(n), settled(n),
+      redundant(k);
+    std::vector<dimension_type> direct_i(k), direct_j(k);
+    Exact cost, candidate, ceiling;
+    for (dimension_type source = 0; source < k; ++source) {
+      std::fill(direct_finite.begin(), direct_finite.end(), false);
+      dimension_type outgoing = 0;
+      for (dimension_type i = 0; i < n; ++i) {
+        if (component[i] == source) {
+          for (dimension_type j = 0; j < n; ++j) {
+            const dimension_type target = component[j];
+            if (target == source || is_plus_infinity(dbm[i][j])) {
+              continue;
+            }
+            read_weight(cost, i, j);
+            cost += potential[i];
+            cost -= potential[j];
+            if (!direct_finite[target] || cost < direct[target]) {
+              if (!direct_finite[target]) {
+                ++outgoing;
+              }
+              direct_finite[target] = true;
+              direct[target] = cost;
+              direct_i[target] = i;
+              direct_j[target] = j;
+            }
+          }
+        }
+      }
+      if (!outgoing) {
+        continue;
+      }
+      if (outgoing == 1) {
+        for (dimension_type target = 0; target < k; ++target) {
+          if (direct_finite[target]) {
+            red[direct_i[target]].clear(direct_j[target]);
+          }
+        }
+        continue;
+      }
+      ceiling = 0;
+      for (dimension_type target = 0; target < k; ++target) {
+        if (direct_finite[target] && direct[target] > ceiling) {
+          ceiling = direct[target];
+        }
+      }
+      std::fill(distance_finite.begin(), distance_finite.end(), false);
+      std::fill(settled.begin(), settled.end(), false);
+      std::fill(redundant.begin(), redundant.end(), false);
+      for (dimension_type i = 0; i < n; ++i) {
+        if (component[i] == source) {
+          distance[i] = 0;
+          distance_finite[i] = true;
+        }
+      }
+      for (dimension_type step = 0; step < n; ++step) {
+        dimension_type i = n;
+        for (dimension_type j = 0; j < n; ++j) {
+          if (!settled[j] && distance_finite[j]
+              && (i == n || distance[j] < distance[i])) {
+            i = j;
+          }
+        }
+        if (i == n) {
+          break;
+        }
+        settled[i] = true;
+        for (dimension_type j = 0; j < n; ++j) {
+          if (is_plus_infinity(dbm[i][j])) {
+            continue;
+          }
+          const dimension_type target = component[j];
+          const bool witness = component[i] != source && target != source
+                               && target != component[i]
+                               && direct_finite[target] && !redundant[target];
+          if (settled[j] && !witness) {
+            continue;
+          }
+          read_weight(candidate, i, j);
+          candidate += potential[i];
+          candidate -= potential[j];
+          candidate += distance[i];
+          // Nonnegative reduced costs make paths above the largest direct
+          // cost irrelevant to all redundancy decisions for this source.
+          // Even a settled target may acquire a later zero-cost witness.
+          if (witness && candidate <= direct[target]) {
+            redundant[target] = true;
+          }
+          if (!settled[j] && candidate <= ceiling
+              && (!distance_finite[j] || candidate < distance[j])) {
+            distance[j] = candidate;
+            distance_finite[j] = true;
+          }
+        }
+      }
+      for (dimension_type target = 0; target < k; ++target) {
+        if (direct_finite[target] && !redundant[target]) {
+          red[direct_i[target]].clear(direct_j[target]);
+        }
+      }
+    }
+  };
+  // Binary native bounds admit a common exact dyadic scale. Certify a
+  // small enough range before changing any cross-component mask bit.
+  if constexpr ((std::is_floating_point<coefficient_type_base>::value
+                 && std::numeric_limits<coefficient_type_base>::radix == 2)
+                || (std::numeric_limits<coefficient_type_base>::is_integer
+                    && std::numeric_limits<coefficient_type_base>::is_bounded
+                    && std::numeric_limits<coefficient_type_base>::is_signed
+                    && std::numeric_limits<coefficient_type_base>::digits
+                         <= 63)) {
+    const bool scaled_done = [&]() {
+      int shift = 0;
+      if constexpr (std::is_floating_point<coefficient_type_base>::value) {
+        for (dimension_type i = 0; i < n; ++i) {
+          for (dimension_type j = 0; j < n; ++j) {
+            if (is_plus_infinity(dbm[i][j]) || dbm[i][j] == 0) {
+              continue;
+            }
+            // For finite x, floor(x) <= x, so this tests integrality exactly.
+            if (std::floor(dbm[i][j].raw_value()) >= dbm[i][j].raw_value()) {
+              continue;
+            }
+            int exponent;
+            std::frexp(dbm[i][j].raw_value(), &exponent);
+            shift =
+              std::max(shift, std::numeric_limits<coefficient_type_base>::digits
+                                - exponent);
+          }
+        }
+      }
+      for (dimension_type i = 0; i < n; ++i) {
+        // Exact potentials are dyadic for binary floating and integer bounds.
+        if (mpz_popcount(h[i].get_den_mpz_t()) != 1) {
+          return false;
+        }
+        const size_t denominator_bits =
+          mpz_sizeinbase(h[i].get_den_mpz_t(), 2) - 1;
+        if (denominator_bits
+            > static_cast<size_t>(std::numeric_limits<int>::max())) {
+          return false;
+        }
+        shift = std::max(shift, static_cast<int>(denominator_bits));
+      }
+      if constexpr (!std::is_floating_point<coefficient_type_base>::value) {
+        if (shift != 0) {
+          return false;
+        }
+      }
+      const int64_t limit = INT64_C(1) << 60;
+      for (dimension_type i = 0; i < n; ++i) {
+        for (dimension_type j = 0; j < n; ++j) {
+          if (is_plus_infinity(dbm[i][j]) || dbm[i][j] == 0) {
+            continue;
+          }
+          if constexpr (std::is_floating_point<coefficient_type_base>::value) {
+            int exponent;
+            std::frexp(dbm[i][j].raw_value(), &exponent);
+            if (exponent > 60 - shift) {
+              return false;
+            }
+          }
+          else {
+            const int64_t value = dbm[i][j].raw_value();
+            if (value <= -limit || value >= limit) {
+              return false;
+            }
+          }
+        }
+      }
+      std::vector<int64_t> ih(n);
+      PPL_DIRTY_TEMP(mpq_class, scaled);
+      PPL_DIRTY_TEMP(mpz_class, limitz);
+      limitz = 1;
+      limitz <<= 60;
+      for (dimension_type i = 0; i < n; ++i) {
+        mpq_mul_2exp(scaled.get_mpq_t(), h[i].get_mpq_t(), shift);
+        if (scaled >= limitz || scaled <= -limitz) {
+          return false;
+        }
+        assign_r(ih[i], scaled, ROUND_NOT_NEEDED);
+      }
+      coefficient_type_base factor = 1;
+      bool multiply_scale = false;
+      if constexpr (std::is_floating_point<coefficient_type_base>::value) {
+        multiply_scale =
+          shift < std::numeric_limits<coefficient_type_base>::max_exponent;
+        if (multiply_scale) {
+          factor = std::ldexp(coefficient_type_base(1), shift);
+        }
+      }
+      const auto read_scaled_weight = [&](int64_t& out, dimension_type i,
+                                          dimension_type j) {
+        if constexpr (std::is_floating_point<coefficient_type_base>::value) {
+          out = static_cast<int64_t>(
+            multiply_scale ? dbm[i][j].raw_value() * factor
+                           : std::ldexp(dbm[i][j].raw_value(), shift));
+        }
+        else {
+          out = static_cast<int64_t>(dbm[i][j].raw_value());
+        }
+      };
+      // Each certified input magnitude is <2^60. Reduced costs <3*2^60,
+      // and the distance ceiling is no larger. All intermediate signed
+      // additions therefore have magnitude <6*2^60 < INT64_MAX.
+      reduce_sources(ih, read_scaled_weight);
+      return true;
+    }();
+    if (scaled_done) {
+      return;
+    }
+  }
+
+  const auto read_exact_weight = [&](mpq_class& out, dimension_type i,
+                                     dimension_type j) {
+    assign_r(out, dbm[i][j], ROUND_NOT_NEEDED);
+  };
+  reduce_sources(h, read_exact_weight);
+}
+
+template <typename T>
+Constraint_System
+BD_Shape<T>::rounded_minimized_constraints() const {
+  shortest_path_closure_assign();
+  const dimension_type dim = space_dimension(), n = dim + 1;
+  Constraint_System cs;
+  cs.set_space_dimension(dim);
+  BD_Shape<T>& self = const_cast<BD_Shape<T>&>(*this);
+  if (marked_empty()) {
+    cs.insert(Constraint::zero_dim_false());
+    return cs;
+  }
+  if (dim == 0) {
+    return cs;
+  }
+  PPL_DIRTY_TEMP_COEFFICIENT(numer);
+  PPL_DIRTY_TEMP_COEFFICIENT(denom);
+  const auto emit = [&](dimension_type i, dimension_type j, bool equality) {
+    numer_denom(dbm[i][j], numer, denom);
+    Linear_Expression expression;
+    if (j > 0) {
+      expression += denom * Variable(j - 1);
+    }
+    if (i > 0) {
+      expression -= denom * Variable(i - 1);
+    }
+    if (equality) {
+      cs.insert(expression == numer);
+    }
+    else {
+      cs.insert(expression <= numer);
+    }
+  };
+  const int intervals = interval_constraints_status();
+  if (intervals < 0) {
+    self.set_empty();
+    cs.insert(Constraint::zero_dim_false());
+    return cs;
+  }
+  if (intervals > 0) {
+    if (!marked_shortest_path_reduced()) {
+      Bit_Matrix red(n, n);
+      for (dimension_type i = 0; i < n; ++i) {
+        for (dimension_type j = 0; j < n; ++j) {
+          red[i].set(j);
+        }
+      }
+      for (dimension_type i = 1; i < n; ++i) {
+        if (!is_plus_infinity(dbm[0][i])) {
+          red[0].clear(i);
+        }
+        if (!is_plus_infinity(dbm[i][0])) {
+          red[i].clear(0);
+        }
+      }
+      using std::swap;
+      swap(self.redundancy_dbm, red);
+      self.set_shortest_path_reduced();
+      PPL_ASSERT(is_shortest_path_reduced());
+    }
+    for (dimension_type i = 1; i < n; ++i) {
+      if (is_additive_inverse(dbm[0][i], dbm[i][0])) {
+        emit(0, i, true);
+      }
+      else {
+        if (!is_plus_infinity(dbm[0][i])) {
+          emit(0, i, false);
+        }
+        if (!is_plus_infinity(dbm[i][0])) {
+          emit(i, 0, false);
+        }
+      }
+    }
+    return cs;
+  }
+  Affine_Hull_Analysis analysis;
+  if (!compute_affine_hull_analysis(analysis)) {
+    self.set_empty();
+    cs.insert(Constraint::zero_dim_false());
+    return cs;
+  }
+  complete_affine_hull_analysis(analysis);
+  const std::vector<mpq_class>& h = analysis.exact_potential;
+  const std::vector<dimension_type>& component = analysis.component;
+  const std::vector<dimension_type>& leaders = analysis.leaders;
+  if (!marked_shortest_path_reduced()) {
+    Bit_Matrix red(n, n);
+    compute_rounded_redundancy(h, component, leaders, red);
+    using std::swap;
+    swap(self.redundancy_dbm, red);
+    self.set_shortest_path_reduced();
+    PPL_ASSERT(is_shortest_path_reduced());
+  }
+  PPL_DIRTY_TEMP(mpq_class, offset);
+  for (dimension_type i = 1; i < n; ++i) {
+    const dimension_type leader = leaders[component[i]];
+    if (i == leader) {
+      continue;
+    }
+    offset = h[i] - h[leader];
+    numer_denom(offset, numer, denom);
+    Linear_Expression expression = denom * Variable(i - 1);
+    if (leader > 0) {
+      expression -= denom * Variable(leader - 1);
+    }
+    cs.insert(expression == numer);
+  }
+  for (dimension_type i = 0; i < n; ++i) {
+    for (dimension_type j = 0; j < n; ++j) {
+      if (component[i] != component[j] && !redundancy_dbm[i][j]) {
+        emit(i, j, false);
+      }
+    }
+  }
+  return cs;
+}
+
+template <typename T>
+bool
+BD_Shape<T>::is_rounded_reduction_valid() const {
+  const dimension_type n = space_dimension() + 1;
+  if (!marked_shortest_path_closed()
+      || redundancy_dbm.num_rows() != n
+      || redundancy_dbm.num_columns() != n) {
+    return false;
+  }
+  Affine_Hull_Analysis analysis;
+  if (!compute_affine_hull_analysis(analysis)) {
+    return false;
+  }
+  complete_affine_hull_analysis(analysis);
+  const std::vector<mpq_class>& h = analysis.exact_potential;
+  const std::vector<dimension_type>& component = analysis.component;
+  const std::vector<dimension_type>& leaders = analysis.leaders;
+  const dimension_type k = leaders.size();
+  PPL_DIRTY_TEMP(mpq_class, weight);
+  PPL_DIRTY_TEMP(mpq_class, candidate);
+  // Every selected within-component edge must be tight. An infinite or
+  // diagonal entry cannot belong to an irredundant representation.
+  for (dimension_type i = 0; i < n; ++i) {
+    for (dimension_type j = 0; j < n; ++j) {
+      if (redundancy_dbm[i][j]) {
+        continue;
+      }
+      if (i == j || is_plus_infinity(dbm[i][j])) {
+        return false;
+      }
+      if (component[i] == component[j]) {
+        assign_r(weight, dbm[i][j], ROUND_NOT_NEEDED);
+        candidate = h[j] - h[i];
+        if (candidate != weight) {
+          return false;
+        }
+      }
+    }
+  }
+  std::vector<bool> seen(n, false);
+  std::vector<dimension_type> stack;
+  stack.reserve(n);
+  // Scan the selected graph itself, independently of the producer's trees.
+  const auto reach = [&](dimension_type source, dimension_type target,
+                         dimension_type skip_i, dimension_type skip_j,
+                         bool reverse) {
+    std::fill(seen.begin(), seen.end(), false);
+    stack.clear();
+    stack.push_back(source);
+    seen[source] = true;
+    while (!stack.empty()) {
+      const dimension_type i = stack.back();
+      stack.pop_back();
+      for (dimension_type j = 0; j < n; ++j) {
+        const dimension_type from = reverse ? j : i;
+        const dimension_type to = reverse ? i : j;
+        if (!seen[j] && component[j] == component[source]
+            && !(from == skip_i && to == skip_j)
+            && !redundancy_dbm[from][to]) {
+          seen[j] = true;
+          stack.push_back(j);
+        }
+      }
+    }
+    return target < n && seen[target];
+  };
+  for (dimension_type c = 0; c < k; ++c) {
+    for (unsigned reverse = 0; reverse < 2; ++reverse) {
+      reach(leaders[c], n, n, n, reverse != 0);
+      for (dimension_type i = 0; i < n; ++i) {
+        if (component[i] == c && !seen[i]) {
+          return false;
+        }
+      }
+    }
+  }
+  for (dimension_type i = 0; i < n; ++i) {
+    for (dimension_type j = 0; j < n; ++j) {
+      if (component[i] == component[j] && !redundancy_dbm[i][j]
+          && reach(i, j, i, j, false)) {
+        return false;
+      }
+    }
+  }
+
+  std::vector<mpq_class> direct(k), distance(n);
+  std::vector<bool> direct_finite(k), finite(n), settled(n);
+  for (dimension_type source = 0; source < k; ++source) {
+    std::fill(direct_finite.begin(), direct_finite.end(), false);
+    // Two selected arcs between the same components cannot both be needed.
+    for (dimension_type i = 0; i < n; ++i) {
+      if (component[i] != source) {
+        continue;
+      }
+      for (dimension_type j = 0; j < n; ++j) {
+        const dimension_type target = component[j];
+        if (target == source || redundancy_dbm[i][j]) {
+          continue;
+        }
+        if (direct_finite[target]) {
+          return false;
+        }
+        direct_finite[target] = true;
+        assign_r(direct[target], dbm[i][j], ROUND_NOT_NEEDED);
+        direct[target] += h[i];
+        direct[target] -= h[j];
+      }
+    }
+    std::fill(finite.begin(), finite.end(), false);
+    std::fill(settled.begin(), settled.end(), false);
+    for (dimension_type i = 0; i < n; ++i) {
+      if (component[i] == source) {
+        finite[i] = true;
+        distance[i] = 0;
+      }
+    }
+    // Exact shortest paths use only selected edges, not the full matrix
+    // used by the producer. This checks the mask's represented set.
+    for (dimension_type step = 0; step < n; ++step) {
+      dimension_type i = n;
+      for (dimension_type j = 0; j < n; ++j) {
+        if (!settled[j] && finite[j]
+            && (i == n || distance[j] < distance[i])) {
+          i = j;
+        }
+      }
+      if (i == n) {
+        break;
+      }
+      settled[i] = true;
+      for (dimension_type j = 0; j < n; ++j) {
+        if (settled[j] || redundancy_dbm[i][j]) {
+          continue;
+        }
+        assign_r(candidate, dbm[i][j], ROUND_NOT_NEEDED);
+        candidate += h[i];
+        candidate -= h[j];
+        candidate += distance[i];
+        if (!finite[j] || candidate < distance[j]) {
+          finite[j] = true;
+          distance[j] = candidate;
+        }
+      }
+    }
+    // The selected graph must imply every original outgoing constraint.
+    for (dimension_type i = 0; i < n; ++i) {
+      if (component[i] != source) {
+        continue;
+      }
+      for (dimension_type j = 0; j < n; ++j) {
+        if (is_plus_infinity(dbm[i][j])) {
+          continue;
+        }
+        assign_r(weight, dbm[i][j], ROUND_NOT_NEEDED);
+        weight += h[i];
+        weight -= h[j];
+        if (!finite[j] || distance[j] > weight) {
+          return false;
+        }
+      }
+    }
+    // No selected intercomponent arc may have an alternative path. A path
+    // using that same arc and returning would require a zero quotient cycle.
+    for (dimension_type i = 0; i < n; ++i) {
+      if (component[i] == source || !finite[i]) {
+        continue;
+      }
+      for (dimension_type j = 0; j < n; ++j) {
+        const dimension_type target = component[j];
+        if (target == source || target == component[i]
+            || !direct_finite[target] || redundancy_dbm[i][j]) {
+          continue;
+        }
+        assign_r(candidate, dbm[i][j], ROUND_NOT_NEEDED);
+        candidate += h[i];
+        candidate -= h[j];
+        candidate += distance[i];
+        if (candidate <= direct[target]) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
 Constraint_System
 BD_Shape<T>::minimized_constraints() const {
+  if (!std::numeric_limits<coefficient_type_base>::is_exact
+      || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    return rounded_minimized_constraints();
+  }
   shortest_path_reduction_assign();
   const dimension_type space_dim = space_dimension();
   Constraint_System cs;
@@ -7257,6 +8136,13 @@ BD_Shape<T>::ascii_load(std::istream& s) {
   if (!redundancy_dbm.ascii_load(s)) {
     return false;
   }
+  // Reduction is cached data: legacy rounded masks used stronger closure
+  // assumptions than the current native-edge invariant.
+  if (!std::numeric_limits<coefficient_type_base>::is_exact
+      || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    reset_shortest_path_reduced();
+  }
+
   return true;
 }
 
@@ -7326,10 +8212,10 @@ BD_Shape<T>::OK() const {
     }
   }
 
-  // The following tests might result in false alarms when using floating
-  // point coefficients: they are only meaningful if the coefficient type
-  // base is exact (since otherwise shortest-path closure is approximated).
-  if (std::numeric_limits<coefficient_type_base>::is_exact) {
+  // Exact unbounded matrices retain their canonical reduction check.
+  // Rounded matrices use the selected graph's exact semantic invariant.
+  if (std::numeric_limits<coefficient_type_base>::is_exact
+      && !std::numeric_limits<coefficient_type_base>::is_bounded) {
 
     // Check whether the shortest-path reduction information is legal.
     if (marked_shortest_path_reduced()) {
@@ -7358,6 +8244,10 @@ BD_Shape<T>::OK() const {
         return false;
       }
     }
+  }
+
+  else if (marked_shortest_path_reduced() && !is_shortest_path_reduced()) {
+    return false;
   }
 
   // All checks passed.

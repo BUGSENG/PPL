@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <sstream>
 
 #include "files.hh"
 #include <string>
@@ -233,6 +234,80 @@ test06() {
   return ok;
 }
 
+
+bool
+test07() {
+  typedef TBD_Shape::coefficient_type N;
+  const Variable A(0), B(1), C(2);
+  Coefficient large = 4, small = 1;
+  if (!std::numeric_limits<N>::is_exact) {
+    large = 1;
+    large <<= std::numeric_limits<N>::digits;
+  }
+  else if (std::numeric_limits<N>::is_bounded) {
+    large = 1;
+    large <<= std::numeric_limits<N>::digits - 1;
+    small = large;
+  }
+  for (int sign : {-1, 1}) {
+    Constraint_System input;
+    input.insert(A-C == sign*large);
+    input.insert(C-B == sign*small);
+    TBD_Shape original(3);
+    original.add_constraints(input);
+    C_Polyhedron expected(3);
+    expected.add_constraints(input);
+    (void)original.minimized_constraints();
+    std::stringstream stream;
+    original.ascii_dump(stream);
+    TBD_Shape loaded;
+    if (!loaded.ascii_load(stream) || !loaded.OK())
+      return false;
+    // A serialized reduction mask is only a cache. Loading must preserve
+    // the native shape, and subsequent exports must recompute it safely.
+    const C_Polyhedron raw(loaded);
+    const C_Polyhedron minimized(loaded.minimized_constraints());
+    const C_Polyhedron repeated(loaded.minimized_constraints());
+    if (raw != expected || minimized != expected || repeated != expected
+        || C_Polyhedron(loaded) != expected || !loaded.OK())
+      return false;
+  }
+  return true;
+}
+
+
+bool
+test08() {
+  // Produced by BD_Shape<float>::minimized_constraints() and ascii_dump()
+  // before native-edge reduction. The native matrix defines the chain,
+  // but its legacy reduced mask discards an essential equality edge.
+  std::istringstream stream(
+    "-ZE -EM  +SPC +SPR \n"
+    "4 \n"
+    "+inf +inf +inf +inf \n"
+    "+inf +inf 16777218 16777216 \n"
+    "+inf -16777216 +inf -1 \n"
+    "+inf -16777216 1 +inf \n"
+    "\n"
+    "4 x 4\n"
+    "1 1 1 1 \n"
+    "1 1 0 1 \n"
+    "1 0 1 0 \n"
+    "1 1 0 1 \n");
+  BD_Shape<float> loaded;
+  if (!loaded.ascii_load(stream) || !loaded.OK())
+    return false;
+  const Variable A(0), B(1), C(2);
+  C_Polyhedron expected(3);
+  expected.add_constraint(A-C == -16777216);
+  expected.add_constraint(C-B == -1);
+  const C_Polyhedron original(loaded);
+  const C_Polyhedron minimized(loaded.minimized_constraints());
+  const C_Polyhedron repeated(loaded.minimized_constraints());
+  return original == expected && minimized == expected && repeated == expected
+    && C_Polyhedron(loaded) == expected && loaded.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -242,4 +317,6 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(test05);
   DO_TEST(test06);
+  DO_TEST(test07);
+  DO_TEST(test08);
 END_MAIN

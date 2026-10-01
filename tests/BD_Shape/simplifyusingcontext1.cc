@@ -28,7 +28,6 @@ namespace {
 bool
 check_context_simplification(TBD_Shape x, const TBD_Shape& y,
                              bool self = false) {
-  const TBD_Shape saved_context(y);
   const NNC_Polyhedron before(x);
   const NNC_Polyhedron context(y);
   NNC_Polyhedron expected(before);
@@ -42,7 +41,7 @@ check_context_simplification(TBD_Shape x, const TBD_Shape& y,
   nout << "context simplification: self=" << self
        << ", result=" << result << "\n";
   // The documented implication is false => empty intersection.
-  return x.OK() && (self || y == saved_context)
+  return x.OK() && (self || NNC_Polyhedron(y) == context)
     && simplified.contains(before) && actual == expected
     && (result || expected.is_empty());
 }
@@ -502,6 +501,89 @@ test17() {
   return true;
 }
 
+
+bool
+test18() {
+  typedef TBD_Shape::coefficient_type N;
+  Coefficient large = 4, small = 1;
+  if (!std::numeric_limits<N>::is_exact) {
+    large = 1;
+    large <<= std::numeric_limits<N>::digits;
+  }
+  else if (std::numeric_limits<N>::is_bounded) {
+    large = 1;
+    large <<= std::numeric_limits<N>::digits - 1;
+    small = large;
+  }
+  const Variable A(0), B(1), C(2);
+  for (int sign : {-1, 1}) {
+    TBD_Shape x(3);
+    x.add_constraint(A-C == sign*large);
+    x.add_constraint(C-B == sign*small);
+    for (int mode : {0, 1, 2}) {
+      TBD_Shape context(3);
+      if (mode == 1)
+        context.add_constraint(C-B == sign*small);
+      else if (mode == 2)
+        context.add_constraint(sign*(C-B) <= 0);
+      // The universe needs every equality edge; the other contexts imply
+      // one equality or contradict it. Compare the exact intersections.
+      if (!check_context_simplification(x, context))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+test19() {
+  typedef TBD_Shape::coefficient_type N;
+  if (std::numeric_limits<N>::is_integer)
+    return true;
+  const Variable B(0), C(1), D(2);
+  Coefficient denominator = 1;
+  denominator <<= std::numeric_limits<N>::is_exact
+    ? 53 : std::numeric_limits<N>::digits;
+  Coefficient numerator = (2*denominator)/3;
+  if (numerator % 2 == 0)
+    ++numerator;
+  for (int sign : {-1, 1}) {
+    TBD_Shape x(3);
+    x.add_constraint(C-D == sign*2);
+    x.add_constraint(sign*denominator*(B-D) >= numerator);
+    TBD_Shape context(3);
+    context.add_constraint(C-D == sign*2);
+    // The essential proper bound uses a nonleader. The context supplies
+    // only its equality, so the exact lower bound must still be present.
+    if (!check_context_simplification(x, context))
+      return false;
+  }
+  return true;
+}
+
+bool
+test20() {
+  typedef TBD_Shape::coefficient_type N;
+  if (std::numeric_limits<N>::is_exact)
+    return true;
+  const Variable A(0), B(1), C(2), D(3);
+  Coefficient denominator = 1;
+  denominator <<= std::numeric_limits<N>::digits + 2;
+  TBD_Shape x(4);
+  x.add_constraint(B-A == 1);
+  x.add_constraint(C-A == 1);
+  x.add_constraint(D-A == 1);
+  x.add_constraint(denominator*(B-C) <= -1);
+  x.remove_space_dimensions(Variables_Set(A));
+  const C_Polyhedron original(x);
+  if (!original.is_empty())
+    return false;
+  TBD_Shape context(3);
+  context.add_constraint(Variable(0) <= 0);
+  return check_context_simplification(x, context)
+    && check_context_simplification(context, x);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -522,4 +604,7 @@ BEGIN_MAIN
   DO_TEST(test15);
   DO_TEST(test16);
   DO_TEST(test17);
+  DO_TEST(test18);
+  DO_TEST(test19);
+  DO_TEST(test20);
 END_MAIN

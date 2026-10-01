@@ -357,6 +357,42 @@ test11() {
   return ok;
 }
 
+
+bool
+test12() {
+  typedef TBD_Shape::coefficient_type N;
+  if (std::numeric_limits<N>::is_exact)
+    return true;
+  const Variable A(0), B(1), C(2), D(3);
+  Coefficient denominator = 1;
+  denominator <<= std::numeric_limits<N>::digits + 2;
+  TBD_Shape empty(4);
+  empty.add_constraint(B-A == 1);
+  empty.add_constraint(C-A == 1);
+  empty.add_constraint(D-A == 1);
+  empty.add_constraint(denominator*(B-C) <= -1);
+  empty.remove_space_dimensions(Variables_Set(A));
+  if (!C_Polyhedron(empty).is_empty())
+    return false;
+  TBD_Shape nonempty(3);
+  nonempty.add_constraint(Variable(0) >= 0);
+  nonempty.add_constraint(Variable(0) <= 1);
+  nonempty.add_constraint(Variable(1)-Variable(2) == 2);
+  const C_Polyhedron expected(nonempty);
+  // Exact reduction may discover emptiness only after the initial native
+  // closure checks. Exercise each operand, and then both operands empty.
+  for (bool reverse : {false, true}) {
+    TBD_Shape x(reverse ? nonempty : empty);
+    const TBD_Shape y(reverse ? empty : nonempty);
+    if (!x.upper_bound_assign_if_exact(y) || !x.OK()
+        || C_Polyhedron(x) != expected)
+      return false;
+  }
+  TBD_Shape both(empty);
+  return both.upper_bound_assign_if_exact(empty) && both.OK()
+    && C_Polyhedron(both).is_empty();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -371,4 +407,5 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(test12);
 END_MAIN

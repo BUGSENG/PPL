@@ -2041,6 +2041,10 @@ private:
     Assigns to <CODE>this->dbm</CODE> its shortest-path closure and
     records into <CODE>this->redundancy_dbm</CODE> which of the entries
     in <CODE>this->dbm</CODE> are redundant.
+
+    For rounded or bounded coefficient types, the entries with a cleared
+    redundancy bit form an irredundant system defining the exact same set
+    as the native matrix. They need not connect zero-equivalence leaders.
   */
   void shortest_path_reduction_assign() const;
 
@@ -2362,6 +2366,37 @@ private:
     when exporting potentially nonrepresentable offsets.
   */
   dimension_type compute_affine_hull(Congruence_System* cgs) const;
+
+  //! Transient exact affine-hull information for rounded coefficient types.
+  struct Affine_Hull_Analysis {
+    std::vector<N> potential;
+    std::vector<mpq_class> exact_potential;
+    std::vector<dimension_type> component;
+    std::vector<dimension_type> leaders;
+    bool native_potential;
+    bool strict_origin;
+  };
+
+  //! Analyze a closed matrix, returning false if its constraints are inconsistent.
+  bool compute_affine_hull_analysis(Affine_Hull_Analysis& analysis) const;
+
+  //! Materialize components and exact potentials when reduction needs them.
+  void complete_affine_hull_analysis(Affine_Hull_Analysis& analysis) const;
+
+  //! Return -1 for inconsistent unary bounds, 1 for an interval system, else 0.
+  int interval_constraints_status() const;
+
+  //! Select an irredundant system of original native matrix entries.
+  void compute_rounded_redundancy(const std::vector<mpq_class>& potential,
+                                 const std::vector<dimension_type>& component,
+                                 const std::vector<dimension_type>& leaders,
+                                 Bit_Matrix& redundancy) const;
+
+  //! Export the exact represented set using the rounded reduction invariant.
+  Constraint_System rounded_minimized_constraints() const;
+
+  //! Independently check equivalence and irredundancy of the selected graph.
+  bool is_rounded_reduction_valid() const;
 
   //! Compute the (zero-equivalence classes) predecessor relation.
   /*!

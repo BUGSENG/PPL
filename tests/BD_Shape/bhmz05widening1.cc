@@ -327,6 +327,46 @@ test09() {
   return false;
 }
 
+
+bool
+test10() {
+  typedef TBD_Shape::coefficient_type N;
+  Coefficient large = 4, small = 1;
+  if (!std::numeric_limits<N>::is_exact) {
+    large = 1;
+    large <<= std::numeric_limits<N>::digits;
+  }
+  else if (std::numeric_limits<N>::is_bounded) {
+    large = 1;
+    large <<= std::numeric_limits<N>::digits - 1;
+    small = large;
+  }
+  const Variable A(0), B(1), C(2);
+  for (int sign : {-1, 1}) {
+    Constraint_System equalities;
+    equalities.insert(A-C == sign*large);
+    equalities.insert(C-B == sign*small);
+    TBD_Shape previous(3), current(3);
+    previous.add_constraints(equalities);
+    current.add_constraints(equalities);
+    previous.add_constraint(B <= 0);
+    current.add_constraint(B <= 1);
+    const C_Polyhedron before(current);
+    C_Polyhedron expected(3);
+    expected.add_constraints(equalities);
+    current.BHMZ05_widening_assign(previous);
+    const C_Polyhedron widened(current);
+    // The only changing direction is the common translation of the
+    // equality component. Drop its unstable upper bound, retain its hull.
+    if (!current.OK() || !widened.contains(before) || widened != expected)
+      return false;
+    current.BHMZ05_widening_assign(current);
+    if (!current.OK() || C_Polyhedron(current) != expected)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -339,4 +379,5 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(test10);
 END_MAIN
