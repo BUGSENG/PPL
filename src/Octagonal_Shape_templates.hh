@@ -3370,7 +3370,7 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
 
   found:
     // Found: build a new OS contradicting the constraint found.
-    PPL_ASSERT(i < dim && j < dim && i != j);
+    PPL_ASSERT(i < 2*dim && j < 2*dim && i != j);
     Octagonal_Shape<T> res(dim, UNIVERSE);
     // FIXME: compute a proper contradicting constraint.
     PPL_DIRTY_TEMP(N, tmp);

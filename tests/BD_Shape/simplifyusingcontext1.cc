@@ -350,6 +350,25 @@ test11() {
     && check_context_simplification(universe, universe);
 }
 
+bool
+test12() {
+  const Variable A(0);
+  const Variable B(1);
+  // Both unary directions, then binary-only contexts, exercise the search
+  // for a constraint contradicting an empty input.
+  for (int sign : {-1, 1}) {
+    TBD_Shape unary(1);
+    unary.add_constraint(sign*A <= 2);
+    if (!check_context_simplification(TBD_Shape(1, EMPTY), unary))
+      return false;
+    TBD_Shape binary(2);
+    binary.add_constraint(sign*(A - B) <= 2);
+    if (!check_context_simplification(TBD_Shape(2, EMPTY), binary))
+      return false;
+  }
+  return check_context_simplification(TBD_Shape(2, EMPTY), TBD_Shape(2));
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -364,4 +383,5 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(test12);
 END_MAIN

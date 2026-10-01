@@ -383,6 +383,29 @@ test12() {
     && check_context_simplification(universe, universe);
 }
 
+bool
+test13() {
+  const Variable A(0);
+  const Variable B(1);
+  // Both unary directions, then binary-only contexts, exercise the search
+  // for a constraint contradicting an empty input.
+  for (int sign : {-1, 1}) {
+    TOctagonal_Shape unary(1);
+    unary.add_constraint(sign*A <= 2);
+    if (!check_context_simplification(TOctagonal_Shape(1, EMPTY), unary))
+      return false;
+    TOctagonal_Shape binary(2);
+    binary.add_constraint(sign*(A - B) <= 2);
+    if (!check_context_simplification(TOctagonal_Shape(2, EMPTY), binary))
+      return false;
+    TOctagonal_Shape sum(2);
+    sum.add_constraint(sign*(A + B) <= 2);
+    if (!check_context_simplification(TOctagonal_Shape(2, EMPTY), sum))
+      return false;
+  }
+  return check_context_simplification(TOctagonal_Shape(2, EMPTY), TOctagonal_Shape(2));
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -398,4 +421,5 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(test13);
 END_MAIN
