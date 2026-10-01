@@ -431,6 +431,77 @@ test14() {
   return !result && x.is_empty() && x.OK() && context == saved_context;
 }
 
+bool
+test15() {
+  // With the universe as context, the exact intersection is the input:
+  // all directions of a single equality must remain necessary.
+  const Variable A(0);
+  const Variable B(1);
+  const TBD_Shape context(4);
+  TBD_Shape unary(4);
+  unary.add_constraint(A == 1);
+  TBD_Shape binary(4);
+  binary.add_constraint(A - B == 1);
+  if (!check_context_simplification(unary, context)
+      || !check_context_simplification(binary, context))
+    return false;
+  TBD_Shape inequality(4);
+  inequality.add_constraint(A >= 1);
+  if (!check_context_simplification(inequality, context))
+    return false;
+  return true;
+}
+
+bool
+test16() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  const Variable D(3);
+  // Two independent equality classes and a proper bound force the
+  // simplifier to finish one class before processing another and its bound.
+  // The context implies both directions, or only one direction, of the
+  // first equality. Its dependent variable is not an inequality leader.
+  for (int direction : {-1, 0, 1}) {
+    TBD_Shape x(4);
+    x.add_constraint(A - B == 1);
+    x.add_constraint(C - D == 2);
+    x.add_constraint(D >= 0);
+    TBD_Shape context(4);
+    if (direction == 0)
+      context.add_constraint(A - B == 1);
+    else
+      context.add_constraint(direction*(A - B - 1) >= 0);
+    if (!check_context_simplification(x, context))
+      return false;
+  }
+  return true;
+}
+
+bool
+test17() {
+  const Variable A(0);
+  for (dimension_type dim : {1U, 2U}) {
+    TBD_Shape x(dim);
+    x.add_constraint(A >= 0);
+    TBD_Shape context(3 - dim);
+    context.add_constraint(A <= 1);
+    const TBD_Shape saved_x(x);
+    const TBD_Shape saved_context(context);
+    bool rejected = false;
+    try {
+      x.simplify_using_context_assign(context);
+    }
+    catch (const std::invalid_argument&) {
+      rejected = true;
+    }
+    nout << "context dimension mismatch: " << dim << "\n";
+    if (!rejected || x != saved_x || context != saved_context)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -448,4 +519,7 @@ BEGIN_MAIN
   DO_TEST(test12);
   DO_TEST(test13);
   DO_TEST(test14);
+  DO_TEST(test15);
+  DO_TEST(test16);
+  DO_TEST(test17);
 END_MAIN
