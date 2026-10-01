@@ -1255,6 +1255,33 @@ test36() {
     }, 1);
 }
 
+bool
+test37() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  // Only the first row initially needs a pivot.  Substituting x=p+y+z
+  // makes the other rows y-z>=p+q-4 and z-y>=p+q-4.  Comparing their
+  // pivots gives equal ratios in the reconstructed row for x.
+  return check_bounded_pivot_model(
+    {{x - y - z >= p, -x + 2*y >= q - 4, -x + 2*z >= q - 4}},
+    [](int xv, int yv, int zv, int pv, int qv) {
+      return xv - yv - zv >= pv && -xv + 2*yv >= qv - 4
+        && -xv + 2*zv >= qv - 4;
+    }, 6);
+}
+
+bool
+test38() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  // Changing the last coefficient breaks the ratio equality, while both
+  // competing columns still occur in the reconstructed row for x.
+  return check_bounded_pivot_model(
+    {{x - y - z >= p, -x + 2*y >= q - 4, -x + 3*z >= q - 4}},
+    [](int xv, int yv, int zv, int pv, int qv) {
+      return xv - yv - zv >= pv && -xv + 2*yv >= qv - 4
+        && -xv + 3*zv >= qv - 4;
+    }, 6);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1294,4 +1321,6 @@ BEGIN_MAIN
   DO_TEST(test34);
   DO_TEST(test35);
   DO_TEST(test36);
+  DO_TEST(test37);
+  DO_TEST(test38);
 END_MAIN
