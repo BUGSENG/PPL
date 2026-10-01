@@ -383,8 +383,11 @@ public:
     <CODE>true</CODE> if and only if the supremum is also the maximum value;
 
     \param g
-    When maximization succeeds, will be assigned the point or
-    closure point where \p expr reaches its supremum value.
+    When maximization succeeds, will be assigned a point or closure
+    point returned by a disjunct yielding the selected supremum value.
+    Among disjuncts yielding the same value, a witness from one reporting
+    attainment is preferred.  The witness has the guarantees provided
+    by the underlying pointset domain.
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
@@ -443,8 +446,11 @@ public:
     <CODE>true</CODE> if and only if the infimum is also the minimum value;
 
     \param g
-    When minimization succeeds, will be assigned a point or
-    closure point where \p expr reaches its infimum value.
+    When minimization succeeds, will be assigned a point or closure
+    point returned by a disjunct yielding the selected infimum value.
+    Among disjuncts yielding the same value, a witness from one reporting
+    attainment is preferred.  The witness has the guarantees provided
+    by the underlying pointset domain.
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.

@@ -385,7 +385,7 @@ test08() {
 }
 
 // Check both overloads against a hand-derived optimum.  The attainment flag
-// describes the whole union; the witness may be a point or a closure point.
+// describes the whole union; an attained NNC optimum must have a point witness.
 bool
 check_extremum(const Pointset_Powerset<NNC_Polyhedron>& ps,
                const Linear_Expression& expr, bool maximize,
@@ -407,7 +407,8 @@ check_extremum(const Pointset_Powerset<NNC_Polyhedron>& ps,
                 : ps.minimize(expr, n, d, attained, g);
   if (!ok || d <= 0 || n*expected_d != expected_n*d
       || attained != expected_attained
-      || !(g.is_point() || g.is_closure_point())) {
+      || !(g.is_point() || g.is_closure_point())
+      || (expected_attained && !g.is_point())) {
     return false;
   }
 
@@ -460,8 +461,8 @@ test09() {
 }
 
 // Equal rational optima, with every combination of endpoint inclusion.
-// In particular, a later closure-point witness may accompany an attained
-// optimum: the interface does not require a feasible witness in this case.
+// An attaining point must be selected whether its disjunct comes before or
+// after a disjunct with an equal but unattained optimum.
 bool
 test10() {
   Variable x(0);
