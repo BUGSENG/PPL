@@ -580,6 +580,123 @@ test20() {
   return ok;
 }
 
+// Relate distinct post-state and pre-state coordinates, then eliminate the
+// post-state.  The oracle uses no affine image or preimage operation.
+bool
+check_negative_lhs_preimage(const TBD_Shape& post,
+                            const Linear_Expression& lhs,
+                            Relation_Symbol rel,
+                            const Linear_Expression& rhs,
+                            const C_Polyhedron& expected,
+                            bool require_exact = true) {
+  TBD_Shape actual(post);
+  const dimension_type dim = post.space_dimension();
+  C_Polyhedron exact(post);
+  exact.add_space_dimensions_and_embed(dim);
+  Linear_Expression old_rhs(rhs.inhomogeneous_term());
+  Variables_Set post_variables;
+  for (dimension_type i = 0; i < dim; ++i) {
+    const Variable after(i), before(dim + i);
+    post_variables.insert(after);
+    old_rhs += rhs.coefficient(after)*before;
+    if (lhs.coefficient(after) == 0) {
+      exact.add_constraint(after == before);
+    }
+  }
+  if (rel == LESS_OR_EQUAL) {
+    exact.add_constraint(lhs <= old_rhs);
+  }
+  else if (rel == GREATER_OR_EQUAL) {
+    exact.add_constraint(lhs >= old_rhs);
+  }
+  else {
+    exact.add_constraint(lhs == old_rhs);
+  }
+  exact.remove_space_dimensions(post_variables);
+
+  actual.generalized_affine_preimage(lhs, rel, rhs);
+  nout << "negative lhs preimage: relation=" << rel << '\n';
+  print_constraints(actual, "*** computed preimage ***");
+  print_constraints(exact, "*** projected preimage ***");
+  print_constraints(expected, "*** hand-derived preimage ***");
+  const C_Polyhedron result(actual);
+  return exact == expected && actual.space_dimension() == dim && actual.OK()
+    && result.contains(exact) && (!require_exact || result == exact);
+}
+
+bool
+test21() {
+  const Variable A(0), B(1), C(2);
+  TBD_Shape post(3);
+  post.add_constraint(A >= 1);
+  post.add_constraint(A <= 3);
+  post.add_constraint(B >= -4);
+  post.add_constraint(B <= 4);
+  post.add_constraint(C - B == 1);
+
+  // All exact bounds below are integral and representable by every
+  // configured coefficient type.
+  // -2*A' + 8 rel sign*2*A + 2.  Both signs overlap the overwritten
+  // variable, and exercise both signs of the inverse denominator after
+  // the expression overload reverses the inequality for its negative lhs.
+  for (int sign : {-1, 1}) {
+    for (Relation_Symbol rel : {LESS_OR_EQUAL, GREATER_OR_EQUAL, EQUAL}) {
+      C_Polyhedron expected(3);
+      expected.add_constraint(B >= -4);
+      expected.add_constraint(B <= 4);
+      expected.add_constraint(C - B == 1);
+      if (rel != GREATER_OR_EQUAL) {
+        expected.add_constraint(sign*A >= 0);
+      }
+      if (rel != LESS_OR_EQUAL) {
+        expected.add_constraint(sign*A <= 2);
+      }
+      if (!check_negative_lhs_preimage(post, -2*A + 8, rel,
+                                      sign*2*A + 2, expected)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test22() {
+  const Variable A(0), B(1), C(2);
+  TBD_Shape post(3);
+  post.add_constraint(A >= 1);
+  post.add_constraint(A <= 3);
+  post.add_constraint(B >= -4);
+  post.add_constraint(B <= 4);
+  post.add_constraint(C - B == 1);
+
+  // -2*A' + 8 rel -2*B + 2: A is absent from the rhs and must be
+  // forgotten, while B and C retain their relation in the pre-state.
+  for (Relation_Symbol rel : {LESS_OR_EQUAL, GREATER_OR_EQUAL, EQUAL}) {
+    C_Polyhedron expected(3);
+    expected.add_constraint(C - B == 1);
+    expected.add_constraint(B >= (rel == LESS_OR_EQUAL ? -4 : -2));
+    expected.add_constraint(B <= (rel == GREATER_OR_EQUAL ? 4 : 0));
+    // Equality delegates to the non-invertible affine preimage, which can
+    // lose bounds on B even though the exact preimage is representable.
+    // Check soundness without requiring that particular precision loss.
+    if (!check_negative_lhs_preimage(post, -2*A + 8, rel,
+                                    -2*B + 2, expected, rel != EQUAL)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test23() {
+  const Variable A(0), B(1);
+  const TBD_Shape post(3, EMPTY);
+  const C_Polyhedron expected(3, EMPTY);
+  return check_negative_lhs_preimage(post, -2*A + 8, LESS_OR_EQUAL,
+                                     -2*B + 2, expected);
+}
+
 } // namespace
 
 
@@ -605,4 +722,7 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(test21);
+  DO_TEST(test22);
+  DO_TEST(test23);
 END_MAIN
