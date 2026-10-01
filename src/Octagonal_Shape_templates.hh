@@ -3323,9 +3323,11 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
   // Filter away the case where `x' contains `y'
   // (this subsumes the case when `y' is empty).
   if (x.contains(y)) {
+    // `y' is closed here; save the result before swapping in case x == y.
+    const bool bool_result = !y.marked_empty();
     Octagonal_Shape<T> res(dim, UNIVERSE);
     x.m_swap(res);
-    return false;
+    return bool_result;
   }
 
   // Filter away the case where `x' is empty.

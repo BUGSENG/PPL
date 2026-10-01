@@ -23,6 +23,30 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+// Compare exact intersections, independently of the simplification algorithm.
+// When self is true, the saved context is the original value of x.
+bool
+check_context_simplification(TBD_Shape x, const TBD_Shape& y,
+                             bool self = false) {
+  const TBD_Shape saved_context(y);
+  const NNC_Polyhedron before(x);
+  const NNC_Polyhedron context(y);
+  NNC_Polyhedron expected(before);
+  expected.intersection_assign(context);
+
+  const bool result = self ? x.simplify_using_context_assign(x)
+                           : x.simplify_using_context_assign(y);
+  const NNC_Polyhedron simplified(x);
+  NNC_Polyhedron actual(simplified);
+  actual.intersection_assign(context);
+  nout << "context simplification: self=" << self
+       << ", result=" << result << "\n";
+  // The documented implication is false => empty intersection.
+  return x.OK() && (self || y == saved_context)
+    && simplified.contains(before) && actual == expected
+    && (result || expected.is_empty());
+}
+
 bool
 test01() {
   Variable x(0);
@@ -289,6 +313,43 @@ test09() {
   return ok;
 }
 
+bool
+test10() {
+  const Variable A(0);
+  TBD_Shape universe(1);
+  TBD_Shape interval(1);
+  interval.add_constraint(A >= 0);
+  interval.add_constraint(A <= 6);
+  TBD_Shape smaller(1);
+  smaller.add_constraint(A >= 0);
+  smaller.add_constraint(A <= 5);
+  TBD_Shape singleton(1);
+  singleton.add_constraint(A == 0);
+  const TBD_Shape empty(1, EMPTY);
+  return check_context_simplification(universe, singleton)
+    && check_context_simplification(interval, smaller)
+    && check_context_simplification(interval, interval)
+    && check_context_simplification(interval, empty)
+    && check_context_simplification(empty, empty);
+}
+
+bool
+test11() {
+  for (dimension_type dim = 0; dim != 2; ++dim) {
+    const TBD_Shape empty(dim, EMPTY);
+    const TBD_Shape universe(dim, UNIVERSE);
+    if (!check_context_simplification(empty, empty, true)
+        || !check_context_simplification(universe, universe, true))
+      return false;
+  }
+  const TBD_Shape empty(0, EMPTY);
+  const TBD_Shape universe(0, UNIVERSE);
+  return check_context_simplification(empty, empty)
+    && check_context_simplification(empty, universe)
+    && check_context_simplification(universe, empty)
+    && check_context_simplification(universe, universe);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -301,4 +362,6 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(test10);
+  DO_TEST(test11);
 END_MAIN
