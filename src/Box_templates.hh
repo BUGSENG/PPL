@@ -4034,23 +4034,23 @@ Box<ITV>::generalized_affine_preimage(const Linear_Expression& lhs,
   dimension_type lhs_space_dim = lhs.space_dimension();
   const dimension_type space_dim = space_dimension();
   if (space_dim < lhs_space_dim) {
-    throw_dimension_incompatible("generalized_affine_image(e1, r, e2)",
+    throw_dimension_incompatible("generalized_affine_preimage(e1, r, e2)",
                                  "e1", lhs);
   }
   // The dimension of `rhs' should not be greater than the dimension
   // of `*this'.
   const dimension_type rhs_space_dim = rhs.space_dimension();
   if (space_dim < rhs_space_dim) {
-    throw_dimension_incompatible("generalized_affine_image(e1, r, e2)",
+    throw_dimension_incompatible("generalized_affine_preimage(e1, r, e2)",
                                  "e2", rhs);
   }
 
   // The relation symbol cannot be a disequality.
   if (relsym == NOT_EQUAL) {
-    throw_invalid_argument("generalized_affine_image(e1, r, e2)",
+    throw_invalid_argument("generalized_affine_preimage(e1, r, e2)",
                            "r is the disequality relation symbol");
   }
-  // Any image of an empty box is empty.
+  // Any preimage of an empty box is empty.
   if (marked_empty()) {
     return;
   }
@@ -4059,16 +4059,33 @@ Box<ITV>::generalized_affine_preimage(const Linear_Expression& lhs,
   // to generalized_affine_image/3.
   Linear_Expression revised_lhs = lhs;
   Linear_Expression revised_rhs = rhs;
+  bool needs_forgetting = false;
   for (Linear_Expression::const_iterator i = lhs.begin(),
          i_end = lhs.end(); i != i_end; ++i) {
     const Variable var = i.variable();
     PPL_DIRTY_TEMP_COEFFICIENT(tmp);
+    const Coefficient& rhs_coeff = rhs.coefficient(var);
+    if (rhs_coeff == 0) {
+      needs_forgetting = true;
+    }
     tmp = *i;
-    tmp += rhs.coefficient(var);
+    tmp += rhs_coeff;
     sub_mul_assign(revised_rhs, tmp, var);
     sub_mul_assign(revised_lhs, tmp, var);
   }
   generalized_affine_image(revised_lhs, relsym, revised_rhs);
+  // A variable present only in the original lhs disappears from revised_lhs:
+  // the inverse image above still keeps its post-state interval.  Forget it
+  // only after using that interval in the relation, preserving empty results.
+  if (needs_forgetting) {
+    for (Linear_Expression::const_iterator i = lhs.begin(),
+           i_end = lhs.end(); i != i_end; ++i) {
+      const Variable var = i.variable();
+      if (rhs.coefficient(var) == 0) {
+        unconstrain(var);
+      }
+    }
+  }
   PPL_ASSERT(OK());
 }
 

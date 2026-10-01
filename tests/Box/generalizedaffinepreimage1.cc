@@ -600,6 +600,215 @@ test18() {
   return true;
 }
 
+// Build the old/new relation directly: the first dim coordinates are the
+// post-state, and fresh coordinates represent the pre-state.  Only variables
+// absent from lhs must agree in the two states.  Project away the post-state
+// without using either generalized affine transformer as an oracle.
+bool
+check_expression_preimage(const TBox& input, const Linear_Expression& lhs,
+                          Relation_Symbol rel, const Linear_Expression& rhs,
+                          const Rational_Box& expected) {
+  TBox actual(input);
+  const dimension_type dim = input.space_dimension();
+  NNC_Polyhedron exact(input);
+  exact.add_space_dimensions_and_embed(dim);
+  Linear_Expression old_rhs(rhs.inhomogeneous_term());
+  Variables_Set post_variables;
+  for (dimension_type i = 0; i < dim; ++i) {
+    const Variable post(i), old(dim + i);
+    post_variables.insert(post);
+    old_rhs += rhs.coefficient(post)*old;
+    if (lhs.coefficient(post) == 0) {
+      exact.add_constraint(post == old);
+    }
+  }
+  exact.add_constraint(relation(lhs, rel, old_rhs));
+  exact.remove_space_dimensions(post_variables);
+
+  actual.generalized_affine_preimage(lhs, rel, rhs);
+  nout << "expression preimage oracle: relation=" << rel
+       << ", dimension=" << dim << '\n';
+  print_constraints(actual, "*** actual preimage ***");
+  print_constraints(expected, "*** expected interval hull ***");
+  return Rational_Box(exact) == expected
+    && NNC_Polyhedron(actual) == NNC_Polyhedron(expected);
+}
+
+bool
+test19() {
+  const Variable A(0), B(1), C(2), D(3);
+  TBox input(3);
+  input.add_constraint(A == 1);
+  input.add_constraint(B == 2);
+  input.add_constraint(C == -1);
+  Rational_Box expected(3);
+  expected.add_constraint(B == 2);
+  expected.add_constraint(C == -1);
+  struct Case {
+    Relation_Symbol rel;
+    int offset;
+  };
+  // The post-state expression 3*A'-1 is 2.  Each chosen RHS satisfies
+  // the relation, independently of old A, which must therefore be free.
+  const std::array<Case, 5> cases = {{
+    {LESS_THAN, 1}, {LESS_OR_EQUAL, 1}, {EQUAL, 0},
+    {GREATER_OR_EQUAL, -1}, {GREATER_THAN, -1}
+  }};
+  for (const Case& c : cases) {
+    if (!check_expression_preimage(input, 3*A - 1, c.rel, B + c.offset,
+                                   expected)) {
+      return false;
+    }
+  }
+  // All three updated variables are absent from the RHS; none may retain
+  // its post-state bound, including an intermediate or the last variable.
+  TBox multiple(4);
+  multiple.add_constraint(A == 1);
+  multiple.add_constraint(B == 2);
+  multiple.add_constraint(C == 3);
+  multiple.add_constraint(D == 2);
+  Rational_Box multiple_expected(4);
+  multiple_expected.add_constraint(D == 2);
+  return check_expression_preimage(multiple, A + 2*B - C, EQUAL,
+                                   Linear_Expression(D), multiple_expected);
+}
+
+bool
+test20() {
+  const Variable A(0), B(1), C(2), D(3);
+  TBox input(4);
+  input.add_constraint(A == 1);
+  input.add_constraint(B == 3);
+  input.add_constraint(C == 2);
+  input.add_constraint(D == -1);
+  const std::array<Relation_Symbol, 5> relations = {{
+    LESS_THAN, LESS_OR_EQUAL, EQUAL, GREATER_OR_EQUAL, GREATER_THAN
+  }};
+  for (Relation_Symbol rel : relations) {
+    // 2*A'-C'+1 is 1, so 1 rel -2*C+3 reduces to C rel 1.
+    // Old A is free; B and D are unchanged.
+    Rational_Box expected(4);
+    expected.add_constraint(B == 3);
+    expected.add_constraint(D == -1);
+    expected.add_constraint(relation(C, rel, Linear_Expression(1)));
+    if (!check_expression_preimage(input, 2*A - C + 1, rel, -2*C + B,
+                                   expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test21() {
+  const Variable A(0), B(1), C(2);
+  TBox input(3);
+  input.add_constraint(A == 1);
+  input.add_constraint(B == 2);
+  input.add_constraint(2*C > -1);
+  input.add_constraint(2*C < 3);
+  Rational_Box expected(3);
+  expected.add_constraint(2*C > -1);
+  expected.add_constraint(2*C < 3);
+  // The exact preimage has A-B=3.  Either coordinate can be arbitrary,
+  // so the box hull forgets A and B and preserves the open interval of C.
+  for (Representation representation : {DENSE, SPARSE}) {
+    const Linear_Expression lhs(A + B, representation);
+    const Linear_Expression rhs(A - B, representation);
+    if (!check_expression_preimage(input, lhs, EQUAL, rhs, expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test22() {
+  const Variable A(0), B(1);
+  const Rational_Box empty(2, EMPTY);
+  const TBox marked_empty(2, EMPTY);
+  if (!check_expression_preimage(marked_empty, Linear_Expression(A), EQUAL,
+                                 Linear_Expression(B), empty)) {
+    return false;
+  }
+  TBox latent_empty(2);
+  latent_empty.set_interval(A, TBox::interval_type(EMPTY));
+  if (!check_expression_preimage(latent_empty, Linear_Expression(A), EQUAL,
+                                 Linear_Expression(0), empty)) {
+    return false;
+  }
+  TBox contradiction(2);
+  contradiction.add_constraint(A == 1);
+  // No post-state satisfies A'=0.  Forgetting old A must not erase the
+  // contradiction produced while enforcing that relation.
+  if (!check_expression_preimage(contradiction, Linear_Expression(A), EQUAL,
+                                 Linear_Expression(0), empty)) {
+    return false;
+  }
+  const TBox zero_dim(0);
+  return check_expression_preimage(zero_dim, Linear_Expression(1), LESS_THAN,
+                                   Linear_Expression(2), Rational_Box(0))
+    && check_expression_preimage(zero_dim, Linear_Expression(2), LESS_THAN,
+                                 Linear_Expression(1), Rational_Box(0, EMPTY));
+}
+
+bool
+test23() {
+  const Variable A(0), B(1);
+  TBox input(2);
+  input.add_constraint(A >= 0);
+  input.add_constraint(A <= 2);
+  input.add_constraint(B == 3);
+  const std::array<Relation_Symbol, 5> relations = {{
+    LESS_THAN, LESS_OR_EQUAL, EQUAL, GREATER_OR_EQUAL, GREATER_THAN
+  }};
+  // A constant lhs updates no variable: this is ordinary filtering by
+  // 1 rel A, with both original interval endpoints retained as applicable.
+  for (Relation_Symbol rel : relations) {
+    Rational_Box expected(2);
+    expected.add_constraint(A >= 0);
+    expected.add_constraint(A <= 2);
+    expected.add_constraint(B == 3);
+    expected.add_constraint(relation(Linear_Expression(1), rel, A));
+    if (!check_expression_preimage(input, Linear_Expression(1), rel,
+                                   Linear_Expression(A), expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test24() {
+  const Variable A(0), B(1);
+  struct Case {
+    Linear_Expression lhs;
+    Relation_Symbol rel;
+    Linear_Expression rhs;
+  };
+  const std::array<Case, 3> cases = {{
+    {Linear_Expression(B), EQUAL, Linear_Expression(A)},
+    {Linear_Expression(A), EQUAL, Linear_Expression(B)},
+    {Linear_Expression(A), NOT_EQUAL, Linear_Expression(0)}
+  }};
+  for (const Case& c : cases) {
+    TBox actual(1);
+    actual.add_constraint(A == 2);
+    const TBox before(actual);
+    try {
+      actual.generalized_affine_preimage(c.lhs, c.rel, c.rhs);
+      return false;
+    }
+    catch (const std::invalid_argument& e) {
+      nout << "expression preimage rejection: " << e.what() << '\n';
+      if (actual != before) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -621,4 +830,10 @@ DO_TEST_F8_MAY_OVERFLOW_IF_INEXACT(test15, TBox);
 DO_TEST(test16);
 DO_TEST(test17);
 DO_TEST(test18);
+DO_TEST(test19);
+DO_TEST(test20);
+DO_TEST(test21);
+DO_TEST(test22);
+DO_TEST(test23);
+DO_TEST(test24);
 END_MAIN
