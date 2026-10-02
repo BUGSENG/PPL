@@ -31,6 +31,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Poly_Con_Relation_defs.hh"
 #include "Poly_Gen_Relation_defs.hh"
 #include "MIP_Problem_defs.hh"
+#include "Shape_Congruence_Queries.hh"
 #include "Variables_Set_defs.hh"
 #include "Bit_Row_defs.hh"
 #include "Temp_defs.hh"
@@ -1794,6 +1795,93 @@ BD_Shape<T>::relation_with(const Congruence& cg) const {
       return Poly_Con_Relation::saturates()
         && Poly_Con_Relation::is_included();
     }
+  }
+
+  if (!std::numeric_limits<coefficient_type_base>::is_exact
+      || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    using namespace Implementation::Shape_Congruence_Queries;
+    Linear_Expression le(cg.expression());
+    const Coefficient& modulus = cg.modulus();
+    dimension_type axis = 0;
+    for (; axis < le.space_dimension(); ++axis) {
+      if (le.coefficient(Variable(axis)) != 0) {
+        break;
+      }
+    }
+    if (axis < le.space_dimension()
+        && le.inhomogeneous_term() % modulus == 0) {
+      bool origin = true;
+      bool positive = true;
+      bool negative = true;
+      const dimension_type size = space_dim + 1;
+      for (dimension_type i = 0;
+           i < size && origin && (positive || negative); ++i) {
+        for (dimension_type j = 0; j < size; ++j) {
+          const int sign = sgn(dbm[i][j]);
+          if (sign < 0) {
+            origin = false;
+            break;
+          }
+          if (sign == 0) {
+            const int derivative = (j == axis + 1) - (i == axis + 1);
+            if (derivative > 0) {
+              positive = false;
+            }
+            if (derivative < 0) {
+              negative = false;
+            }
+          }
+        }
+      }
+      // The origin lies on a congruent hyperplane. A permitted small axis
+      // step supplies noncongruent points: positive bounds allow a small
+      // enough step, and zero bounds were checked without rounding.
+      if (origin && (positive || negative)) {
+        return Poly_Con_Relation::strictly_intersects();
+      }
+    }
+
+    const Constraint c(le <= 0);
+    dimension_type num_vars = 0;
+    dimension_type i = 0;
+    dimension_type j = 0;
+    PPL_DIRTY_TEMP_COEFFICIENT(coeff);
+    if (!BD_Shape_Helpers
+        ::extract_bounded_difference(c, num_vars, i, j, coeff)) {
+      return mip_relation(*this, le, modulus);
+    }
+    // BD closure certifies nonemptiness even when its bounds are rounded.
+    if (num_vars == 0) {
+      return constant_relation(le.inhomogeneous_term(), modulus);
+    }
+    PPL_DIRTY_TEMP_COEFFICIENT(min_numer);
+    PPL_DIRTY_TEMP_COEFFICIENT(min_denom);
+    PPL_DIRTY_TEMP_COEFFICIENT(max_numer);
+    PPL_DIRTY_TEMP_COEFFICIENT(max_denom);
+    const auto get_bound = [&](dimension_type row,
+                               dimension_type column) -> const N& {
+      return dbm[row][column];
+    };
+    bool included;
+    if (minimize(le, min_numer, min_denom, included)
+        && maximize(le, max_numer, max_denom, included)) {
+      const Poly_Con_Relation relation
+        = bounded_relation(min_numer, min_denom, max_numer, max_denom, modulus);
+      // An outer interval certifies disjointness or a single congruent
+      // value, but does not by itself certify strict intersection.
+      if (relation != Poly_Con_Relation::strictly_intersects()
+          || cached_bounds_attained<false, N>(space_dim + 1, get_bound, i, j)) {
+        return relation;
+      }
+    }
+    PPL_DIRTY_TEMP_COEFFICIENT(magnitude);
+    magnitude = le.coefficient(Variable(i - 1));
+    if (magnitude < 0) {
+      neg_assign(magnitude);
+    }
+    return graph_relation<false>(space_dim + 1, get_bound, num_vars,
+                                  coeff < 0 ? i : j, coeff < 0 ? j : i,
+                                  magnitude, le.inhomogeneous_term(), modulus);
   }
 
   // Find the lower bound for a hyperplane with direction

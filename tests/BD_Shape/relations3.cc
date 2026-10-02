@@ -551,6 +551,228 @@ test23() {
   return ok;
 }
 
+
+// Cached bounds may be weaker than the exact image of the represented set.
+// The polyhedron oracle uses linear optimization only.
+bool
+check_cached_congruence(const Constraint_System& cs,
+                        const Linear_Expression& expression,
+                        const Coefficient& lower, const Coefficient& upper,
+                        unsigned denominator, const Congruence& cg,
+                        const Poly_Con_Relation& expected) {
+  const C_Polyhedron reference(cs);
+  TBD_Shape actual(cs);
+  const Poly_Con_Relation result = actual.relation_with(cg);
+  Coefficient ln, ld, un, ud;
+  bool minimum = false, maximum = false;
+  const bool oracle_ok
+    = reference.minimize(expression, ln, ld, minimum)
+      && reference.maximize(expression, un, ud, maximum)
+      && minimum && maximum
+      && ln*denominator == lower*ld && un*denominator == upper*ud;
+  // Querying the relation must preserve the entire represented set.
+  const bool geometry_ok = C_Polyhedron(actual.constraints()) == reference;
+  using namespace IO_Operators;
+  nout << "exact range=[" << lower << ',' << upper << "]/" << denominator
+       << ", congruence=" << cg << ", relation=" << result
+       << ", expected=" << expected << ", oracle_ok=" << oracle_ok
+       << ", geometry_ok=" << geometry_ok << '\n';
+  return oracle_ok && geometry_ok && result == expected;
+}
+
+bool
+test24() {
+  typedef TBD_Shape::coefficient_type Coeff;
+  const bool bounded_integer = std::numeric_limits<Coeff>::is_integer
+    && std::numeric_limits<Coeff>::is_bounded;
+  const int exponent = std::numeric_limits<Coeff>::is_bounded
+    ? std::numeric_limits<Coeff>::digits - (bounded_integer ? 1 : 0) : 24;
+  Coefficient k = 1;
+  k <<= exponent;
+  const Coefficient step = bounded_integer ? k : Coefficient(1);
+  const Coefficient value = k+step;
+  const Variable A(0), B(1), C(2);
+  const Poly_Con_Relation included = Poly_Con_Relation::is_included()
+    && Poly_Con_Relation::saturates();
+  bool ok = true;
+  for (int sign = -1; sign <= 1; sign += 2) {
+    // The individual differences are exact, while their sum can round or
+    // overflow. Negating the direction also exercises canonicalization.
+    const Linear_Expression expression = sign*(A-C);
+    Constraint_System point_cs;
+    point_cs.insert(A-B == sign*k);
+    point_cs.insert(B-C == sign*step);
+    ok = check_cached_congruence(point_cs, expression, value, value, 1,
+                                 (expression %= value+1) / 2,
+                                 Poly_Con_Relation::is_disjoint()) && ok;
+    ok = check_cached_congruence(point_cs, expression, value, value, 1,
+                                 (expression %= value) / 2, included) && ok;
+
+    Constraint_System interval_cs;
+    interval_cs.insert(A-B == sign*k);
+    interval_cs.insert(sign*(B-C) >= step);
+    interval_cs.insert(sign*(B-C) <= step+1);
+    // The image [value,value+1] touches one congruent hyperplane and also
+    // contains noncongruent points, so this is a genuine intersection.
+    ok = check_cached_congruence(interval_cs, expression, value, value+1, 1,
+                                 (expression %= value) / 2,
+                                 Poly_Con_Relation::strictly_intersects()) && ok;
+  }
+  return ok;
+}
+
+
+// Check a hand-derived one-dimensional image using exact linear optimization.
+// This also covers empty images and missing lower or upper bounds, without
+// using the polyhedron's proper-congruence classification as an oracle.
+bool
+check_congruence_projection(const char* label, const Constraint_System& cs,
+                            const Linear_Expression& expression,
+                            const C_Polyhedron& expected_image,
+                            const Congruence& cg,
+                            const Poly_Con_Relation& expected) {
+  TBD_Shape actual(cs);
+  const C_Polyhedron reference(actual.constraints());
+  const bool represented_ok = reference == C_Polyhedron(cs);
+  C_Polyhedron image(1, reference.is_empty() ? EMPTY : UNIVERSE);
+  bool extrema_ok = true;
+  if (!reference.is_empty()) {
+    Coefficient n, d;
+    bool attained = false;
+    const Variable X(0);
+    if (reference.minimize(expression, n, d, attained)) {
+      image.add_constraint(d*X >= n);
+      extrema_ok = attained;
+    }
+    if (reference.maximize(expression, n, d, attained)) {
+      image.add_constraint(d*X <= n);
+      extrema_ok = attained && extrema_ok;
+    }
+  }
+  const bool image_ok = image == expected_image;
+  const Poly_Con_Relation result = actual.relation_with(cg);
+  const bool geometry_ok = C_Polyhedron(actual.constraints()) == reference;
+  using namespace IO_Operators;
+  nout << label << ": relation=" << result << ", expected=" << expected
+       << ", represented_ok=" << represented_ok << ", image_ok=" << image_ok
+       << ", extrema_ok=" << extrema_ok << ", geometry_ok=" << geometry_ok
+       << '\n';
+  return represented_ok && image_ok && extrema_ok && geometry_ok
+    && result == expected;
+}
+
+bool
+test25() {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  const Congruence cg = (A %= 0) / 3;
+  const Poly_Con_Relation included = Poly_Con_Relation::is_included()
+    && Poly_Con_Relation::saturates();
+  const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
+  bool ok = true;
+  for (int sign = -1; sign <= 1; sign += 2) {
+    Constraint_System cs;
+    cs.insert(sign*A >= 0);
+    C_Polyhedron image(1);
+    image.add_constraint(sign*A >= 0);
+    // Exactly one axis direction from the origin stays in this half-line.
+    ok = check_congruence_projection("one axis direction", cs, A, image,
+                                     cg, intersects) && ok;
+  }
+  Constraint_System fixed;
+  fixed.set_space_dimension(2);
+  fixed.insert(A == 0);
+  C_Polyhedron point_image(1);
+  point_image.add_constraint(A == 0);
+  ok = check_congruence_projection("both axis directions blocked", fixed, A,
+                                   point_image, cg, included) && ok;
+  fixed.insert(B >= 1);
+  // A blocked objective axis does not make the origin feasible: another
+  // coordinate still has a strictly positive lower bound.
+  ok = check_congruence_projection("blocked axis, translated set", fixed, A,
+                                   point_image, cg, included) && ok;
+  C_Polyhedron ray_image(1);
+  ray_image.add_constraint(A >= 2);
+  const Linear_Expression non_native = A+2*B;
+  ok = check_congruence_projection("non-native unbounded image", fixed,
+                                   non_native, ray_image,
+                                   (non_native %= 0) / 3, intersects) && ok;
+  Constraint_System free_axis;
+  free_axis.insert(B >= 1);
+  const C_Polyhedron line_image(1);
+  ok = check_congruence_projection("unbounded native image", free_axis, A,
+                                   line_image, cg, intersects) && ok;
+  Constraint_System translated;
+  translated.insert(A >= 1);
+  translated.insert(A <= 2);
+  translated.insert(B >= 3);
+  translated.insert(B <= 4);
+  C_Polyhedron unary_image(1);
+  unary_image.add_constraint(A >= 1);
+  unary_image.add_constraint(A <= 2);
+  // The origin is infeasible; a congruent endpoint witnesses intersection.
+  ok = check_congruence_projection("translated unary endpoint", translated,
+                                   A, unary_image, (A %= 2) / 3,
+                                   intersects) && ok;
+  C_Polyhedron binary_image(1);
+  binary_image.add_constraint(A >= -3);
+  binary_image.add_constraint(A <= -1);
+  // Neither the center of this box nor its origin lies on this layer.
+  ok = check_congruence_projection("translated binary endpoint", translated,
+                                   A-B, binary_image,
+                                   (A-B %= -1) / 5,
+                                   intersects) && ok;
+  translated.insert(A == 1);
+  C_Polyhedron fixed_image(1);
+  fixed_image.add_constraint(A == 1);
+  ok = check_congruence_projection("translated endpoint inclusion", translated,
+                                   A, fixed_image, (A %= 1) / 3,
+                                   included) && ok;
+
+  typedef TBD_Shape::coefficient_type Coeff;
+  if (!(std::numeric_limits<Coeff>::is_integer
+        && std::numeric_limits<Coeff>::is_bounded)) {
+    Coefficient k = 1;
+    k <<= std::numeric_limits<Coeff>::is_bounded
+      ? std::numeric_limits<Coeff>::digits+1 : 25;
+    Constraint_System cycle;
+    cycle.set_space_dimension(5);
+    cycle.insert(A-D <= k);
+    cycle.insert(B-A <= 1);
+    cycle.insert(C-B <= -k);
+    cycle.insert(D-C <= -2);
+    const C_Polyhedron empty_image(1, EMPTY);
+    const Poly_Con_Relation empty_relation
+      = included && Poly_Con_Relation::is_disjoint();
+    // The objective's free coordinate is disconnected from this negative
+    // cycle. Feasibility must be checked globally, also for general objectives.
+    ok = check_congruence_projection("disconnected negative cycle", cycle, E,
+                                     empty_image, (E %= 0) / 3,
+                                     empty_relation) && ok;
+    const Linear_Expression general = A+2*E;
+    ok = check_congruence_projection("non-native empty image", cycle, general,
+                                     empty_image, (general %= 0) / 3,
+                                     empty_relation) && ok;
+    for (int residue = 0; residue <= 1; ++residue)
+      ok = check_congruence_projection("constant empty image", cycle,
+                                       Linear_Expression(0), empty_image,
+                                       (Linear_Expression(0) %= residue) / 3,
+                                       empty_relation) && ok;
+
+    Constraint_System feasible;
+    feasible.set_space_dimension(5);
+    feasible.insert(A-D <= k);
+    feasible.insert(B-A <= 1);
+    feasible.insert(C-B <= -k);
+    feasible.insert(D-C <= -1);
+    // Increasing the last bound by one removes the contradiction exactly;
+    // the independent coordinate still has every real value available.
+    ok = check_congruence_projection("feasible zero cycle", feasible, E,
+                                     line_image, (E %= 0) / 3,
+                                     intersects) && ok;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -577,4 +799,6 @@ BEGIN_MAIN
   DO_TEST(test21);
   DO_TEST(test22);
   DO_TEST(test23);
+  DO_TEST(test24);
+  DO_TEST(test25);
 END_MAIN

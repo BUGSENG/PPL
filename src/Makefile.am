@@ -365,6 +365,7 @@ DB_Row_templates.hh \
 DB_Matrix_defs.hh \
 DB_Matrix_inlines.hh \
 DB_Matrix_templates.hh \
+Shape_Congruence_Queries.hh \
 BD_Shape_defs.hh \
 BDS_Status_inlines.hh \
 BD_Shape_inlines.hh \

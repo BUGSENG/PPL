@@ -29,6 +29,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Interval_defs.hh"
 #include "Linear_Form_defs.hh"
 #include "meta_programming.hh"
+#include "Shape_Congruence_Queries.hh"
 #include "assertions.hh"
 #include <vector>
 #include <deque>
@@ -1957,6 +1958,111 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
       return Poly_Con_Relation::saturates()
         && Poly_Con_Relation::is_included();
     }
+  }
+
+  if (!std::numeric_limits<coefficient_type_base>::is_exact
+      || std::numeric_limits<coefficient_type_base>::is_bounded
+      || std::numeric_limits<coefficient_type_base>::is_integer) {
+    using namespace Implementation::Shape_Congruence_Queries;
+    Linear_Expression le(cg.expression());
+    const Coefficient& modulus = cg.modulus();
+    dimension_type axis = 0;
+    for (; axis < le.space_dimension(); ++axis) {
+      if (le.coefficient(Variable(axis)) != 0) {
+        break;
+      }
+    }
+    const bool try_axis = axis < le.space_dimension()
+      && le.inhomogeneous_term() % modulus == 0;
+    const bool exact_feasibility
+      = std::numeric_limits<coefficient_type_base>::is_exact
+      && !std::numeric_limits<coefficient_type_base>::is_bounded;
+    bool origin = false;
+    bool positive = true;
+    bool negative = true;
+    if (!exact_feasibility || try_axis) {
+      origin = true;
+      for (dimension_type i = 0; i < 2*space_dim && origin; ++i) {
+        const auto row = matrix[i];
+        for (dimension_type j = 0, end = matrix.row_size(i); j < end; ++j) {
+          const int sign = sgn(row[j]);
+          if (sign < 0) {
+            origin = false;
+            break;
+          }
+          if (sign == 0 && try_axis) {
+            const int di = i/2 == axis ? (i%2 == 0 ? 1 : -1) : 0;
+            const int dj = j/2 == axis ? (j%2 == 0 ? 1 : -1) : 0;
+            if (dj > di) {
+              positive = false;
+            }
+            if (dj < di) {
+              negative = false;
+            }
+          }
+        }
+      }
+    }
+    // Stored coherent counterparts have the same directional derivative.
+    // Positive bounds admit a small axis step; zero bounds forbid exactly
+    // those signs whose derivative is positive. No point is rounded here.
+    if (origin && try_axis && (positive || negative)) {
+      return Poly_Con_Relation::strictly_intersects();
+    }
+
+    const Constraint c(le <= 0);
+    dimension_type num_vars = 0;
+    dimension_type i = 0;
+    dimension_type j = 0;
+    PPL_DIRTY_TEMP_COEFFICIENT(coeff);
+    PPL_DIRTY_TEMP_COEFFICIENT(term);
+    if (!Octagonal_Shape_Helper
+        ::extract_octagonal_difference(c, c.space_dimension(), num_vars,
+                                        i, j, coeff, term)) {
+      return mip_relation(*this, le, modulus);
+    }
+    const auto get_bound = [&](dimension_type row,
+                               dimension_type column) -> const N& {
+      return matrix_at(row, column);
+    };
+    bool bounded = false;
+    Poly_Con_Relation relation = Poly_Con_Relation::strictly_intersects();
+    if (num_vars == 0) {
+      relation = constant_relation(le.inhomogeneous_term(), modulus);
+    }
+    else {
+      PPL_DIRTY_TEMP_COEFFICIENT(min_numer);
+      PPL_DIRTY_TEMP_COEFFICIENT(min_denom);
+      PPL_DIRTY_TEMP_COEFFICIENT(max_numer);
+      PPL_DIRTY_TEMP_COEFFICIENT(max_denom);
+      bool included;
+      if (minimize(le, min_numer, min_denom, included)
+          && maximize(le, max_numer, max_denom, included)) {
+        bounded = true;
+        relation = bounded_relation(min_numer, min_denom, max_numer, max_denom,
+                                     modulus);
+      }
+    }
+    // Exact integral Floyd-Warshall detects emptiness, although subsequent
+    // half-sums can round. Other types need an actual feasibility certificate
+    // before an outer interval can determine the complete relation. Only
+    // attempt the native certificate when it can avoid the exact fallback.
+    if (relation != Poly_Con_Relation::strictly_intersects()
+        && (exact_feasibility || origin
+            || has_feasible_potential<N>(2*space_dim, get_bound))) {
+      return Poly_Con_Relation(relation);
+    }
+    if (bounded && cached_bounds_attained<true, N>(2*space_dim, get_bound, i, j)) {
+      return Poly_Con_Relation(relation);
+    }
+    PPL_DIRTY_TEMP_COEFFICIENT(magnitude);
+    magnitude = num_vars == 0 ? Coefficient_one()
+      : le.coefficient(Variable(i/2));
+    if (magnitude < 0) {
+      neg_assign(magnitude);
+    }
+    return graph_relation<true>(2*space_dim, get_bound, num_vars, i, j,
+                                 magnitude, le.inhomogeneous_term(), modulus);
   }
 
   // Find the lower bound for a hyperplane with direction
