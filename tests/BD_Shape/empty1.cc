@@ -193,6 +193,195 @@ test05() {
   return !empty;
 }
 
+
+// Compare the Boolean query before asking an exact domain any questions.
+// In particular, do not let reduction discover emptiness on its behalf.
+bool
+check_feasibility(TBD_Shape& actual, const C_Polyhedron& expected) {
+  const bool empty = actual.is_empty();
+  const bool repeated = actual.is_empty();
+  const bool same_set = C_Polyhedron(actual.constraints()) == expected;
+  nout << "empty=" << empty << ", expected=" << expected.is_empty()
+       << ", repeated=" << repeated << ", same_set=" << same_set << '\n';
+  return empty == expected.is_empty() && repeated == empty && same_set
+    && actual.OK();
+}
+
+bool
+test06() {
+  const Variable A(0), B(1), C(2), D(3);
+  typedef TBD_Shape::coefficient_type N;
+  Coefficient scale = 1;
+  if (!std::numeric_limits<N>::is_exact)
+    scale <<= std::numeric_limits<N>::digits + 2;
+  else if (!std::numeric_limits<N>::is_integer)
+    scale = 4;
+
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    Constraint_System input;
+    input.insert(B-A == sign);
+    input.insert(C-A == sign);
+    input.insert(D-A == sign);
+    TBD_Shape cached(4);
+    cached.add_constraints(input);
+    C_Polyhedron expected(4);
+    expected.add_constraints(input);
+    ok = check_feasibility(cached, expected) && ok;
+    // The equality component entails B=C. A tiny negative bound is
+    // inconsistent even when adding it to the unit bounds rounds away.
+    const Constraint contradiction = sign*scale*(B-C) <= -1;
+    cached.add_constraint(contradiction);
+    expected.add_constraint(contradiction);
+    input.insert(contradiction);
+    TBD_Shape fresh(4);
+    fresh.add_constraints(input);
+    TBD_Shape projected(fresh);
+    ok = check_feasibility(fresh, expected) && ok;
+    ok = expected.is_empty() && check_feasibility(cached, expected) && ok;
+    projected.remove_space_dimensions(Variables_Set(A));
+    expected.remove_space_dimensions(Variables_Set(A));
+    ok = check_feasibility(projected, expected) && ok;
+  }
+  return ok;
+}
+
+bool
+test07() {
+  const Variable A(0), B(1), C(2), D(3);
+  typedef TBD_Shape::coefficient_type N;
+  Coefficient k = 4;
+  if (std::numeric_limits<N>::is_integer
+      && std::numeric_limits<N>::is_bounded) {
+    k = 1;
+    k <<= std::numeric_limits<N>::digits - 1;
+  }
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    Constraint_System input;
+    input.insert(sign*(A-C) <= k);
+    input.insert(sign*(C-B) <= k);
+    input.insert(sign*(B-D) <= -k);
+    input.insert(sign*(D-A) <= -k);
+    TBD_Shape cached(4);
+    cached.add_constraints(input);
+    C_Polyhedron expected(4);
+    expected.add_constraints(input);
+    ok = !expected.is_empty() && check_feasibility(cached, expected) && ok;
+    // Each edge is representable; summing all four strengthened inequalities
+    // gives 0 <= -1. Native intermediate sums can overflow bounded integers.
+    const Constraint contradiction = sign*(D-A) <= -k-1;
+    cached.add_constraint(contradiction);
+    expected.add_constraint(contradiction);
+    input.insert(contradiction);
+    TBD_Shape fresh(4);
+    fresh.add_constraints(input);
+    TBD_Shape projected(fresh);
+    ok = check_feasibility(fresh, expected) && ok;
+    ok = expected.is_empty() && check_feasibility(cached, expected) && ok;
+    projected.remove_space_dimensions(Variables_Set(D));
+    expected.remove_space_dimensions(Variables_Set(D));
+    ok = check_feasibility(projected, expected) && ok;
+  }
+  return ok;
+}
+
+bool
+test08() {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  typedef TBD_Shape::coefficient_type N;
+  const bool bounded_integer = std::numeric_limits<N>::is_integer
+    && std::numeric_limits<N>::is_bounded;
+  Coefficient k = 4, scale = 1;
+  if (bounded_integer) {
+    k = 1;
+    k <<= std::numeric_limits<N>::digits - 1;
+  }
+  else if (!std::numeric_limits<N>::is_exact)
+    scale <<= std::numeric_limits<N>::digits + 2;
+  else if (!std::numeric_limits<N>::is_integer)
+    scale = 4;
+
+  bool ok = true;
+  for (int excess : {0, 1}) {
+    Constraint_System input;
+    if (bounded_integer) {
+      input.insert(A-C <= k);
+      input.insert(C-B <= k);
+      input.insert(B-D <= -k);
+      input.insert(D-E <= -k-excess);
+    }
+    else {
+      input.insert(B-A == 1);
+      input.insert(C-A == 1);
+      input.insert(D-A == 1);
+      input.insert(scale*(B-E) <= -excess);
+    }
+    TBD_Shape actual(5);
+    actual.add_constraints(input);
+    C_Polyhedron expected(5);
+    expected.add_constraints(input);
+    ok = !expected.is_empty() && check_feasibility(actual, expected) && ok;
+    // Merging E with the target closes the cycle. This public operation
+    // exercises the incremental closure path after a unit substitution.
+    const Variable target = bounded_integer ? A : C;
+    actual.affine_preimage(E, target);
+    expected.affine_preimage(E, target);
+    ok = (expected.is_empty() == (excess != 0))
+      && check_feasibility(actual, expected) && ok;
+  }
+  return ok;
+}
+
+
+bool
+test09() {
+  const Variable A(0), B(1);
+  typedef TBD_Shape::coefficient_type N;
+  Coefficient denominator = 1;
+  denominator <<= 12;
+  Coefficient k = 4;
+  if (!std::numeric_limits<N>::is_exact) {
+    k = 1;
+    k <<= std::numeric_limits<N>::digits + 7;
+  }
+  Constraint_System input;
+  input.insert(denominator*A >= -1);
+  input.insert(denominator*A <= 1);
+  input.insert(denominator*B >= denominator*k-1);
+  input.insert(denominator*B <= denominator*k+1);
+  const C_Polyhedron original(input);
+  if (!original.relation_with(point(k*B))
+        .implies(Poly_Gen_Relation::subsumes()))
+    return false;
+
+  C_Polyhedron expected(2);
+  if (std::numeric_limits<N>::is_integer) {
+    expected.add_constraint(A >= -1);
+    expected.add_constraint(A <= 1);
+    expected.add_constraint(B >= k-1);
+    expected.add_constraint(B <= k+1);
+  }
+  else {
+    expected.add_constraint(denominator*A >= -1);
+    expected.add_constraint(denominator*A <= 1);
+    if (std::numeric_limits<N>::is_exact) {
+      expected.add_constraint(denominator*B >= denominator*k-1);
+      expected.add_constraint(denominator*B <= denominator*k+1);
+    }
+    else {
+      // The adjacent floating values below and above 2^(digits+7)
+      // differ from it by 128 and 256, respectively.
+      expected.add_constraint(B >= k-128);
+      expected.add_constraint(B <= k+256);
+    }
+  }
+  TBD_Shape actual(input);
+  // Widely separated magnitudes must remain feasible: a poor choice of
+  // floating potential cannot establish inconsistency of this box.
+  return check_feasibility(actual, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -201,5 +390,9 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST(test05);
+  DO_TEST(test06);
+  DO_TEST(test07);
+  DO_TEST(test08);
+  DO_TEST(test09);
 END_MAIN
 

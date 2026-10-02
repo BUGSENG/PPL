@@ -2001,6 +2001,7 @@ private:
 
     For coefficient types whose arithmetic can round or overflow, this
     records the computed closure approximation, which need not be idempotent.
+    A closed system is nevertheless known to be exactly feasible.
 
     The return value <CODE>false</CODE> does not necessarily
     implies that <CODE>this->dbm</CODE> is not shortest-path closed.
@@ -2376,6 +2377,14 @@ private:
     bool native_potential;
     bool strict_origin;
   };
+
+  /*! \brief
+    Certify feasibility and construct a potential, without computing components.
+
+    The matrix's main diagonal must contain PLUS_INFINITY. This reads the
+    stored bounds without computing closure or changing cached status.
+  */
+  bool compute_feasible_potential(Affine_Hull_Analysis& analysis) const;
 
   //! Analyze a closed matrix, returning false if its constraints are inconsistent.
   bool compute_affine_hull_analysis(Affine_Hull_Analysis& analysis) const;

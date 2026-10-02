@@ -33,8 +33,8 @@ site: http://bugseng.com/products/ppl/ . */
     vector space \f$\Rset^0 = \{\cdot\}\f$;
   - <EM>empty</EM>: the BDS is the empty set;
   - <EM>shortest-path closed</EM>: the BDS is represented by a shortest-path
-    closed system of bounded differences, so that all the constraints are
-    as tight as possible;
+    closed, feasible system of bounded differences. With rounded or bounded
+    coefficients the computed bounds need not be exactly tight;
   - <EM>shortest-path reduced</EM>: the BDS is represented by a shortest-path
     closed system of bounded differences and each constraint in such a system
     is marked as being either redundant or non-redundant.

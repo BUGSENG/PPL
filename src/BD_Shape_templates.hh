@@ -329,7 +329,7 @@ BD_Shape<T>::BD_Shape(const Polyhedron& ph, const Complexity_Class complexity)
 
 template <typename T>
 bool
-BD_Shape<T>::compute_affine_hull_analysis(Affine_Hull_Analysis& analysis) const {
+BD_Shape<T>::compute_feasible_potential(Affine_Hull_Analysis& analysis) const {
   const dimension_type size = space_dimension() + 1;
   analysis.strict_origin = false;
   analysis.exact_potential.clear();
@@ -359,30 +359,52 @@ BD_Shape<T>::compute_affine_hull_analysis(Affine_Hull_Analysis& analysis) const 
     analysis.native_potential = true;
     return true;
   }
-  bool& native_potential = analysis.native_potential;
-  native_potential = true;
+  // Zero column minima prove that the origin satisfies every stored bound.
+  // Zero bounds still require component analysis for affine-hull queries.
+  if (std::all_of(potential.begin(), potential.end(),
+                  [&zero](const N& value) { return value == zero; })) {
+    analysis.native_potential = true;
+    return true;
+  }
   PPL_DIRTY_TEMP(N, bound);
-  for (dimension_type i = 0; native_potential && i < size; ++i) {
-    for (dimension_type j = 0; j < size; ++j) {
-      const N& dbm_i_j = dbm[i][j];
-      if (is_plus_infinity(dbm_i_j)) {
-        continue;
-      }
-      // Since dbm_i_j is representable, rounding the difference upward
-      // preserves the truth of this feasibility comparison.
-      sub_assign_r(bound, potential[j], potential[i], ROUND_UP);
-      if (bound > dbm_i_j) {
-        native_potential = false;
-        break;
+  const auto is_feasible = [&]() {
+    for (dimension_type i = 0; i < size; ++i) {
+      for (dimension_type j = 0; j < size; ++j) {
+        const N& dbm_i_j = dbm[i][j];
+        if (is_plus_infinity(dbm_i_j)) {
+          continue;
+        }
+        // Since dbm_i_j is representable, rounding the difference upward
+        // preserves the truth of this feasibility comparison.
+        sub_assign_r(bound, potential[j], potential[i], ROUND_UP);
+        if (bound > dbm_i_j) {
+          return false;
+        }
       }
     }
+    return true;
+  };
+  bool& native_potential = analysis.native_potential;
+  native_potential = is_feasible();
+  if (!native_potential) {
+    // Unary upper bounds avoid a large common shift in narrow translated
+    // boxes. Certify this alternative before using exact arithmetic.
+    assign_r(potential[0], 0, ROUND_NOT_NEEDED);
+    for (dimension_type j = 1; j < size; ++j) {
+      if (is_plus_infinity(dbm[0][j])) {
+        assign_r(potential[j], 0, ROUND_NOT_NEEDED);
+      }
+      else {
+        assign_r(potential[j], dbm[0][j], ROUND_NOT_NEEDED);
+      }
+    }
+    native_potential = is_feasible();
   }
 
-  std::vector<mpq_class>& exact_potential = analysis.exact_potential;
-  PPL_DIRTY_TEMP(mpq_class, edge);
-  PPL_DIRTY_TEMP(mpq_class, candidate);
   if (!native_potential) {
+    PPL_DIRTY_TEMP(mpq_class, candidate);
     analysis.exact_potential.resize(size);
+    std::vector<mpq_class>& exact_potential = analysis.exact_potential;
     for (dimension_type i = 0; i < size; ++i) {
       assign_r(exact_potential[i], potential[i], ROUND_NOT_NEEDED);
     }
@@ -415,6 +437,26 @@ BD_Shape<T>::compute_affine_hull_analysis(Affine_Hull_Analysis& analysis) const 
       return false;
     }
   }
+
+  return true;
+}
+
+template <typename T>
+bool
+BD_Shape<T>::compute_affine_hull_analysis(Affine_Hull_Analysis& analysis) const {
+  if (!compute_feasible_potential(analysis)) {
+    return false;
+  }
+  if (analysis.strict_origin) {
+    return true;
+  }
+  const dimension_type size = space_dimension() + 1;
+  const std::vector<N>& potential = analysis.potential;
+  const std::vector<mpq_class>& exact_potential = analysis.exact_potential;
+  const bool native_potential = analysis.native_potential;
+  PPL_DIRTY_TEMP(N, bound);
+  PPL_DIRTY_TEMP(mpq_class, edge);
+  PPL_DIRTY_TEMP(mpq_class, candidate);
 
   // Feasibility makes every reduced edge weight nonnegative. An equality
   // holds between two nodes exactly when they lie in the same strongly
@@ -2243,8 +2285,8 @@ BD_Shape<T>::shortest_path_closure_assign() const {
     }
   }
 
-  // Check for emptiness: the BDS is empty if and only if there is a
-  // negative value on the main diagonal of `dbm'.
+  // A negative diagonal entry proves emptiness. For rounded or bounded
+  // arithmetic, a zero diagonal does not establish feasibility.
   for (dimension_type h = num_dimensions + 1; h-- > 0; ) {
     N& x_dbm_hh = x.dbm[h][h];
     if (sgn(x_dbm_hh) < 0) {
@@ -2258,7 +2300,16 @@ BD_Shape<T>::shortest_path_closure_assign() const {
     }
   }
 
-  // The BDS is not empty and it is now shortest-path closed.
+  // Rounded closure can miss a negative cycle. Certify feasibility before
+  // caching nonemptiness; repeated closure queries keep their constant cost.
+  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    Affine_Hull_Analysis analysis;
+    if (!compute_feasible_potential(analysis)) {
+      x.set_empty();
+      return;
+    }
+  }
   x.set_shortest_path_closed();
 }
 
@@ -2355,8 +2406,8 @@ BD_Shape<T>::incremental_shortest_path_closure_assign(Variable var) const {
     }
   }
 
-  // Check for emptiness: the BDS is empty if and only if there is a
-  // negative value on the main diagonal of `dbm'.
+  // A negative diagonal entry proves emptiness. For rounded or bounded
+  // arithmetic, a zero diagonal does not establish feasibility.
   for (dimension_type h = num_dimensions + 1; h-- > 0; ) {
     N& x_dbm_hh = x.dbm[h][h];
     if (sgn(x_dbm_hh) < 0) {
@@ -2370,7 +2421,16 @@ BD_Shape<T>::incremental_shortest_path_closure_assign(Variable var) const {
     }
   }
 
-  // The BDS is not empty and it is now shortest-path closed.
+  // Rounded closure can miss a negative cycle. Certify feasibility before
+  // caching nonemptiness; repeated closure queries keep their constant cost.
+  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    Affine_Hull_Analysis analysis;
+    if (!compute_feasible_potential(analysis)) {
+      x.set_empty();
+      return;
+    }
+  }
   x.set_shortest_path_closed();
 }
 
@@ -2604,17 +2664,6 @@ BD_Shape<T>::BFT00_upper_bound_assign_if_exact(const BD_Shape& y) {
   Constraint_System y_cs_removed;
   x.shortest_path_reduction_assign();
   y.shortest_path_reduction_assign();
-  if (!std::numeric_limits<coefficient_type_base>::is_exact
-      || std::numeric_limits<coefficient_type_base>::is_bounded) {
-    // Exact reduction can detect a negative cycle missed by rounded closure.
-    if (x.marked_empty()) {
-      *this = y;
-      return true;
-    }
-    if (y.marked_empty()) {
-      return true;
-    }
-  }
   for (dimension_type i = x_space_dim + 1; i-- > 0; ) {
     const Bit_Row& x_red_i = x.redundancy_dbm[i];
     const Bit_Row& y_red_i = y.redundancy_dbm[i];
@@ -2774,17 +2823,6 @@ BD_Shape<T>::BHZ09_upper_bound_assign_if_exact(const BD_Shape& y) {
   // Here both `x' and `y' are known to be non-empty.
   x.shortest_path_reduction_assign();
   y.shortest_path_reduction_assign();
-  if (!std::numeric_limits<coefficient_type_base>::is_exact
-      || std::numeric_limits<coefficient_type_base>::is_bounded) {
-    // Exact reduction can detect a negative cycle missed by rounded closure.
-    if (x.marked_empty()) {
-      *this = y;
-      return true;
-    }
-    if (y.marked_empty()) {
-      return true;
-    }
-  }
   PPL_ASSERT(x.marked_shortest_path_closed());
   PPL_ASSERT(y.marked_shortest_path_closed());
   // Pre-compute the upper bound of `x' and `y'.
@@ -2961,10 +2999,6 @@ BD_Shape<T>::simplify_using_context_assign(const BD_Shape& y) {
 
   // Filter away the case where `x' is empty.
   x.shortest_path_closure_assign();
-  if (!std::numeric_limits<coefficient_type_base>::is_exact
-      || std::numeric_limits<coefficient_type_base>::is_bounded) {
-    x.shortest_path_reduction_assign();
-  }
   if (x.marked_empty()) {
     // Search for a constraint of `y' that is not a tautology.
     // Check finite representability below before replacing x.
@@ -8141,6 +8175,13 @@ BD_Shape<T>::ascii_load(std::istream& s) {
   if (!std::numeric_limits<coefficient_type_base>::is_exact
       || std::numeric_limits<coefficient_type_base>::is_bounded) {
     reset_shortest_path_reduced();
+    // A legacy closed cache does not certify exact feasibility.
+    if (marked_shortest_path_closed()) {
+      Affine_Hull_Analysis analysis;
+      if (!compute_feasible_potential(analysis)) {
+        set_empty();
+      }
+    }
   }
 
   return true;

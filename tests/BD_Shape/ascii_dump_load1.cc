@@ -308,6 +308,69 @@ test08() {
     && C_Polyhedron(loaded) == expected && loaded.OK();
 }
 
+
+template <typename T>
+bool
+check_legacy_empty_cache(const char* dump, const Constraint_System& input) {
+  std::istringstream stream(dump);
+  BD_Shape<T> loaded;
+  if (!loaded.ascii_load(stream))
+    return false;
+  // A legacy +SPC flag says only that the rounded closure pass ran. It does
+  // not certify feasibility of the native constraints stored in that dump.
+  BD_Shape<T> projected(loaded);
+  const bool empty = loaded.is_empty();
+  const bool repeated = loaded.is_empty();
+  const bool oracle_empty = C_Polyhedron(input).is_empty();
+  projected.remove_space_dimensions(Variables_Set(Variable(0)));
+  nout << "legacy empty=" << empty << ", repeated=" << repeated
+       << ", projected=" << projected.is_empty() << '\n';
+  return oracle_empty && empty && repeated && projected.is_empty()
+    && C_Polyhedron(loaded.constraints()).is_empty() && loaded.OK()
+    && projected.OK();
+}
+
+bool
+test09() {
+  // These are unmodified dumps produced through the public is_empty() and
+  // ascii_dump() methods before exact feasibility certification was added.
+  const Variable A(0), B(1), C(2), D(3);
+  Coefficient k = 1;
+  k <<= 24;
+  Constraint_System floating_input;
+  floating_input.insert(C-A <= k);
+  floating_input.insert(B-C <= 1);
+  floating_input.insert(D-B <= -k);
+  floating_input.insert(A-D <= -2);
+  const bool floating_ok = check_legacy_empty_cache<float>(
+    "-ZE -EM  +SPC -SPR \n"
+    "5 \n"
+    "+inf +inf +inf +inf +inf \n"
+    "+inf +inf 16777218 16777216 2 \n"
+    "+inf -16777218 +inf -2 -16777216 \n"
+    "+inf -16777216 1 +inf -16777215 \n"
+    "+inf -2 16777216 16777214 +inf \n"
+    "\n"
+    "0 x 0\n", floating_input);
+
+  Constraint_System bounded_input;
+  bounded_input.insert(A-C <= 64);
+  bounded_input.insert(C-B <= 64);
+  bounded_input.insert(B-D <= -64);
+  bounded_input.insert(D-A <= -65);
+  const bool bounded_ok = check_legacy_empty_cache<int8_t>(
+    "-ZE -EM  +SPC -SPR \n"
+    "5 \n"
+    "+inf +inf +inf +inf +inf \n"
+    "+inf +inf -126 -62 -65 \n"
+    "+inf +inf +inf 64 +inf \n"
+    "+inf 64 -62 +inf -1 \n"
+    "+inf +inf -64 0 +inf \n"
+    "\n"
+    "0 x 0\n", bounded_input);
+  return floating_ok && bounded_ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -319,4 +382,5 @@ BEGIN_MAIN
   DO_TEST(test06);
   DO_TEST(test07);
   DO_TEST(test08);
+  DO_TEST(test09);
 END_MAIN
