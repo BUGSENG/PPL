@@ -1911,6 +1911,15 @@ Octagonal_Shape<T>::max_min(const Linear_Expression& expr,
       return true;
     }
   }
+  else if (expr.all_homogeneous_terms_are_zero()) {
+    // A constant objective is attained at the origin of the universe.
+    ext_n = expr.inhomogeneous_term();
+    ext_d = 1;
+    included = true;
+    g = point();
+    g.set_space_dimension(space_dim);
+    return true;
+  }
   // The `expr' is unbounded.
   return false;
 }

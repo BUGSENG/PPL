@@ -665,6 +665,139 @@ test18() {
   return ok;
 }
 
+
+// Compare both overloads without assuming which feasible point is returned.
+bool
+check_constant_optimum(const TOctagonal_Shape& shape,
+                       const Linear_Expression& objective,
+                       const Coefficient& value) {
+  C_Polyhedron reference(shape.space_dimension(), UNIVERSE);
+  reference.add_constraints(shape.constraints());
+  bool ok = true;
+  for (unsigned direction = 0; direction != 2; ++direction) {
+    Coefficient sn = 17, sd = 19, wn = 37, wd = 41;
+    bool scalar_included = false, witness_included = false;
+    Generator witness = point(13*Variable(0) - 7*Variable(1), 5);
+    const bool scalar_ok = direction == 0
+      ? shape.maximize(objective, sn, sd, scalar_included)
+      : shape.minimize(objective, sn, sd, scalar_included);
+    const bool witness_ok = direction == 0
+      ? shape.maximize(objective, wn, wd, witness_included, witness)
+      : shape.minimize(objective, wn, wd, witness_included, witness);
+    const bool point_ok = witness_ok && witness.is_point()
+      && witness.space_dimension() == shape.space_dimension()
+      && reference.relation_with(witness)
+           .implies(Poly_Gen_Relation::subsumes());
+    bool value_ok = false;
+    if (point_ok) {
+      Coefficient numerator
+        = objective.inhomogeneous_term()*witness.divisor();
+      for (dimension_type i = 0; i < objective.space_dimension(); ++i)
+        add_mul_assign(numerator, objective.coefficient(Variable(i)),
+                       witness.coefficient(Variable(i)));
+      value_ok = numerator*wd == wn*witness.divisor();
+    }
+    const bool result_ok = scalar_ok && witness_ok
+      && scalar_included && witness_included
+      && sn == value && sd == 1 && wn == value && wd == 1
+      && point_ok && value_ok;
+    nout << "dimension=" << shape.space_dimension()
+         << ", objective_dimension=" << objective.space_dimension()
+         << ", constant=" << value << ", direction=" << direction
+         << ", scalar=" << scalar_ok << ", witness=" << witness_ok
+         << ", point_ok=" << point_ok << ", value_ok=" << value_ok << '\n';
+    ok = result_ok && ok;
+  }
+  return ok;
+}
+
+bool
+test19() {
+  bool ok = true;
+  for (unsigned kind = 0; kind != 3; ++kind) {
+    const dimension_type dim = kind == 0 ? 0 : 3;
+    const TOctagonal_Shape universe(dim);
+    for (int value = -42; value <= 42; value += 42) {
+      Linear_Expression objective(value);
+      if (kind == 2)
+        objective.set_space_dimension(dim);
+      ok = check_constant_optimum(universe, objective, value) && ok;
+    }
+  }
+  Coefficient large = 1;
+  large <<= 80;
+  ++large;
+  Linear_Expression objective(large);
+  objective.set_space_dimension(3);
+  ok = check_constant_optimum(TOctagonal_Shape(3), objective, large) && ok;
+
+  // A constant on a constrained shape still needs a feasible witness;
+  // the origin is unsuitable here.
+  TOctagonal_Shape constrained(3);
+  constrained.add_constraint(Variable(0) >= 1);
+  ok = check_constant_optimum(constrained, Linear_Expression(0), 0) && ok;
+  return ok;
+}
+
+bool
+check_optimization_failure(const TOctagonal_Shape& shape,
+                           const Linear_Expression& objective,
+                           bool dimension_error = false) {
+  bool ok = true;
+  for (unsigned kind = 0; kind != 4; ++kind) {
+    // Each overload sees the original lazy state independently.
+    const TOctagonal_Shape actual(shape);
+    const bool with_witness = kind % 2 != 0;
+    const Coefficient initial_n = with_witness ? 37 : 17;
+    const Coefficient initial_d = with_witness ? 41 : 19;
+    Coefficient n = initial_n, d = initial_d;
+    const bool initial_included = !with_witness;
+    bool included = initial_included;
+    const Generator initial = point(13*Variable(0) - 7*Variable(1), 5);
+    Generator witness(initial);
+    bool rejected = false;
+    try {
+      const bool result = kind < 2
+        ? (with_witness ? actual.maximize(objective, n, d, included, witness)
+                        : actual.maximize(objective, n, d, included))
+        : (with_witness ? actual.minimize(objective, n, d, included, witness)
+                        : actual.minimize(objective, n, d, included));
+      rejected = !result && !dimension_error;
+    }
+    catch (const std::invalid_argument&) {
+      rejected = dimension_error;
+    }
+    const bool unchanged = n == initial_n && d == initial_d
+      && included == initial_included && witness == initial
+      && witness.space_dimension() == initial.space_dimension();
+    nout << "dimension=" << shape.space_dimension()
+         << ", kind=" << kind << ", dimension_error=" << dimension_error
+         << ", rejected=" << rejected << ", unchanged=" << unchanged << '\n';
+    ok = rejected && unchanged && ok;
+  }
+  return ok;
+}
+
+bool
+test20() {
+  const Variable A(0), B(1);
+  bool ok = check_optimization_failure(TOctagonal_Shape(0, EMPTY),
+                                       Linear_Expression(42));
+  ok = check_optimization_failure(TOctagonal_Shape(3, EMPTY),
+                                  Linear_Expression(-42)) && ok;
+  TOctagonal_Shape inconsistent(3);
+  inconsistent.add_constraint(A >= 1);
+  inconsistent.add_constraint(A <= 0);
+  ok = check_optimization_failure(inconsistent, Linear_Expression(0)) && ok;
+  ok = check_optimization_failure(TOctagonal_Shape(3), A+2*B) && ok;
+
+  // A syntactically constant expression can still have an invalid dimension.
+  Linear_Expression oversized(42);
+  oversized.set_space_dimension(4);
+  ok = check_optimization_failure(TOctagonal_Shape(3), oversized, true) && ok;
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -686,4 +819,6 @@ BEGIN_MAIN
   DO_TEST(test16);
   DO_TEST(test17);
   DO_TEST(test18);
+  DO_TEST(test19);
+  DO_TEST(test20);
 END_MAIN
