@@ -1781,8 +1781,51 @@ Octagonal_Shape<T>::max_min(const Linear_Expression& expr,
     // Select the cell to be checked.
     typename OR_Matrix<N>::const_row_iterator i_iter = matrix.row_begin() + i;
     typename OR_Matrix<N>::const_row_reference_type m_i = *i_iter;
-    PPL_DIRTY_TEMP(N, d);
     if (!is_plus_infinity(m_i[j])) {
+      if (!std::numeric_limits<coefficient_type_base>::is_exact
+          || std::numeric_limits<coefficient_type_base>::is_bounded
+          || (std::numeric_limits<coefficient_type_base>::is_integer
+              && num_vars == 1)) {
+        // Apply the objective exactly to the cached bound. Rounding a
+        // positive coefficient upward is unsound when the bound is negative;
+        // evaluation in a bounded coefficient type can also overflow.
+        // Unary cells bound twice the variable: halve exactly, even when
+        // an integral cell contains an odd bound.
+        PPL_DIRTY_TEMP_COEFFICIENT(numer);
+        PPL_DIRTY_TEMP_COEFFICIENT(denom);
+        if (std::numeric_limits<coefficient_type_base>::is_integer) {
+          assign_r(numer, m_i[j], ROUND_NOT_NEEDED);
+          denom = 1;
+        }
+        else {
+          numer_denom(m_i[j], numer, denom);
+        }
+        if (num_vars == 1) {
+          denom *= 2;
+        }
+        const Coefficient& coeff_i = expr.coefficient(Variable(i/2));
+        if (coeff_i > 0) {
+          numer *= coeff_i;
+        }
+        else {
+          numer *= -coeff_i;
+        }
+        if (!maximize) {
+          neg_assign(numer);
+        }
+        if (denom == 1) {
+          numer += expr.inhomogeneous_term();
+          ext_n = numer;
+          ext_d = 1;
+        }
+        else {
+          add_mul_assign(numer, expr.inhomogeneous_term(), denom);
+          normalize2(numer, denom, ext_n, ext_d);
+        }
+        included = true;
+        return true;
+      }
+      PPL_DIRTY_TEMP(N, d);
       const Coefficient& b = expr.inhomogeneous_term();
       PPL_DIRTY_TEMP_COEFFICIENT(minus_b);
       neg_assign(minus_b, b);

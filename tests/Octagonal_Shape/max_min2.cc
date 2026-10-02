@@ -296,6 +296,134 @@ test07() {
   return ok_max && ok_min;
 }
 
+
+bool
+witness_value_is(const Linear_Expression& objective, const Generator& g,
+                 const Coefficient& numerator, const Coefficient& denominator) {
+  Coefficient value = objective.inhomogeneous_term()*g.divisor();
+  for (dimension_type i = 0; i < objective.space_dimension(); ++i)
+    add_mul_assign(value, objective.coefficient(Variable(i)),
+                   g.coefficient(Variable(i)));
+  return value*denominator == numerator*g.divisor();
+}
+
+// Keep all input bounds exactly representable, so these checks isolate
+// objective evaluation from approximation of the octagon itself.
+bool
+check_large_objective(int other_sign, int value, const Coefficient& scale,
+                      const Coefficient& offset, unsigned denominator = 1,
+                      int width = 0) {
+  const Variable A(0), B(1);
+  const Linear_Expression term
+    = other_sign == 0 ? Linear_Expression(A)
+                      : Linear_Expression(A+other_sign*B);
+  Constraint_System original;
+  original.insert(denominator*term >= value);
+  original.insert(denominator*term <= value+width);
+  if (other_sign != 0)
+    original.insert(B == 0);
+  const C_Polyhedron reference(original);
+  TOctagonal_Shape actual(original);
+  const Linear_Expression objective = scale*term+offset;
+  const Coefficient expected_upper
+    = scale*(scale > 0 ? value+width : value) + offset*denominator;
+  const Coefficient expected_lower
+    = scale*(scale > 0 ? value : value+width) + offset*denominator;
+
+  Coefficient rn, rd, rln, rld;
+  bool reference_maximum = false, reference_minimum = false;
+  const bool reference_ok
+    = reference.maximize(objective, rn, rd, reference_maximum)
+    && reference_maximum && rn*denominator == expected_upper*rd
+    && reference.minimize(objective, rln, rld, reference_minimum)
+    && reference_minimum && rln*denominator == expected_lower*rld
+    && C_Polyhedron(actual.constraints()) == reference;
+
+  Coefficient n, d, ln, ld, wn, wd, lwn, lwd;
+  bool maximum = false, minimum = false;
+  bool witness_maximum = false, witness_minimum = false;
+  Generator upper_witness = point(), lower_witness = point();
+  const bool upper = actual.maximize(objective, n, d, maximum);
+  const bool lower = actual.minimize(objective, ln, ld, minimum);
+  const bool scalar_ok = upper && lower && maximum && minimum
+    && n == rn && d == rd && ln == rln && ld == rld;
+  const bool witness_upper
+    = actual.maximize(objective, wn, wd, witness_maximum, upper_witness);
+  const bool witness_lower
+    = actual.minimize(objective, lwn, lwd, witness_minimum, lower_witness);
+  const bool witness_ok = witness_upper && witness_lower
+    && witness_maximum && witness_minimum
+    && wn*rd == rn*wd && lwn*rld == rln*lwd
+    && witness_value_is(objective, upper_witness, rn, rd)
+    && witness_value_is(objective, lower_witness, rln, rld)
+    && reference.relation_with(upper_witness)
+         .implies(Poly_Gen_Relation::subsumes())
+    && reference.relation_with(lower_witness)
+         .implies(Poly_Gen_Relation::subsumes());
+  nout << "other_sign=" << other_sign << ", value=" << value
+       << '/' << denominator << ", width=" << width
+       << ", scale=" << scale << ", offset=" << offset
+       << ", expected=" << rn << '/' << rd
+       << ", upper=" << n << '/' << d << ", lower=" << ln << '/' << ld
+       << ", reference_ok=" << reference_ok << ", scalar_ok=" << scalar_ok
+       << ", witness_ok=" << witness_ok << '\n';
+  return reference_ok && scalar_ok && witness_ok && actual.OK();
+}
+
+Coefficient
+large_objective_coefficient() {
+  typedef TOctagonal_Shape::coefficient_type Coeff;
+  const int exponent = std::numeric_limits<Coeff>::is_bounded
+    ? std::numeric_limits<Coeff>::digits : 80;
+  Coefficient k = 1;
+  k <<= exponent;
+  return k+1;
+}
+
+bool
+test08() {
+  const Coefficient k = large_objective_coefficient();
+  bool ok = true;
+  for (int other_sign = -1; other_sign <= 1; ++other_sign)
+    for (int value = -1; value <= 1; value += 2) {
+      // A rounded positive coefficient times a negative bound can give an
+      // unsafe upper bound. The mirrored case gives an unsafe lower bound.
+      ok = check_large_objective(other_sign, value, k, 0) && ok;
+      // Large terms cancel even when neither fits the matrix coefficient
+      // type. Negating the scale also selects the opposite matrix cell.
+      ok = check_large_objective(other_sign, value, -k, value*(k-1)) && ok;
+    }
+  return ok;
+}
+
+bool
+test09() {
+  const Coefficient k = large_objective_coefficient();
+  bool ok = true;
+  for (int other_sign = -1; other_sign <= 1; ++other_sign)
+    for (int value = -1; value <= 1; value += 2)
+      // Isolate conversion of the constant: the coefficient is exactly 1.
+      ok = check_large_objective(other_sign, value, 1, value*k) && ok;
+  return ok;
+}
+
+bool
+test10() {
+  const Coefficient k = large_objective_coefficient();
+  bool ok = true;
+  for (int value = -1; value <= 1; value += 2) {
+    // Unary matrix bounds are doubled. Odd bounds remain exact even for
+    // integer storage, and must not be rounded before applying the scale.
+    ok = check_large_objective(0, value, 1, 0, 2) && ok;
+    ok = check_large_objective(0, value, -2, 1, 2) && ok;
+    ok = check_large_objective(0, value, 2*k, -value*(k-1), 2) && ok;
+  }
+  // Distinct half-integral endpoints check both directions independently.
+  ok = check_large_objective(0, -1, 3, 1, 2, 4) && ok;
+  ok = check_large_objective(0, -1, -3, 1, 2, 4) && ok;
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -306,4 +434,7 @@ BEGIN_MAIN
   DO_TEST(test05);
   DO_TEST(test06);
   DO_TEST(test07);
+  DO_TEST(test08);
+  DO_TEST(test09);
+  DO_TEST(test10);
 END_MAIN
