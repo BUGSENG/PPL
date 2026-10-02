@@ -1971,6 +1971,9 @@ private:
 
     The return value <CODE>false</CODE> does not necessarily
     implies that \c this->matrix is not strongly closed.
+
+    Rounded or saturated closure is approximate, but a closed matrix
+    is nevertheless known to be exactly feasible.
   */
   bool marked_strongly_closed() const;
 
@@ -2198,6 +2201,15 @@ private:
   //! Applies the strong-coherence step to \c this->matrix.
   void strong_coherence_assign();
 
+  //! Checks feasibility when native closure can round or saturate.
+  /*!
+    The main diagonal must contain PLUS_INFINITY. Native potentials
+    certify common cases; exact graph relaxation detects hidden negative
+    cycles when this certificate fails. Unbounded exact types need no
+    further check after shortest-path closure.
+  */
+  void check_rounded_feasibility();
+
   //! Assigns to \c this->matrix its tight closure.
   /*!
     \note
@@ -2217,7 +2229,9 @@ private:
     modified by adding constraints affecting variable \p var. If this
     assumption is not satisfied, i.e., if a non-redundant constraint not
     affecting variable \p var has been added, the behavior is undefined.
-    Worst-case complexity is \f$O(n^2)\f$.
+    Worst-case complexity is \f$O(n^2)\f$ for unbounded exact coefficient
+    types. Rounded or bounded types can require an exact feasibility check
+    with worst-case complexity \f$O(n^3)\f$ and \f$O(n)\f$ temporary space.
   */
   void incremental_strong_closure_assign(Variable var) const;
 

@@ -1974,13 +1974,10 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
     }
     const bool try_axis = axis < le.space_dimension()
       && le.inhomogeneous_term() % modulus == 0;
-    const bool exact_feasibility
-      = std::numeric_limits<coefficient_type_base>::is_exact
-      && !std::numeric_limits<coefficient_type_base>::is_bounded;
     bool origin = false;
     bool positive = true;
     bool negative = true;
-    if (!exact_feasibility || try_axis) {
+    if (try_axis) {
       origin = true;
       for (dimension_type i = 0; i < 2*space_dim && origin; ++i) {
         const auto row = matrix[i];
@@ -2043,13 +2040,10 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
                                      modulus);
       }
     }
-    // Exact integral Floyd-Warshall detects emptiness, although subsequent
-    // half-sums can round. Other types need an actual feasibility certificate
-    // before an outer interval can determine the complete relation. Only
-    // attempt the native certificate when it can avoid the exact fallback.
-    if (relation != Poly_Con_Relation::strictly_intersects()
-        && (exact_feasibility || origin
-            || has_feasible_potential<N>(2*space_dim, get_bound))) {
+    // Closure certifies nonemptiness even when its bounds are rounded.
+    // An outer interval decides disjointness or a single congruent value;
+    // strict intersection still requires attainable endpoints.
+    if (relation != Poly_Con_Relation::strictly_intersects()) {
       return Poly_Con_Relation(relation);
     }
     if (bounded && cached_bounds_attained<true, N>(2*space_dim, get_bound, i, j)) {
@@ -2827,8 +2821,8 @@ Octagonal_Shape<T>::strong_closure_assign() const {
     }
   }
 
-  // Check for emptiness: the octagon is empty if and only if there is a
-  // negative value in the main diagonal.
+  // A negative diagonal entry proves emptiness. Rounded or saturated
+  // arithmetic can hide a negative cycle behind zero diagonal entries.
   for (row_iterator i = m_begin; i != m_end; ++i) {
     N& x_i_i = (*i)[i.index()];
     if (sgn(x_i_i) < 0) {
@@ -2844,8 +2838,34 @@ Octagonal_Shape<T>::strong_closure_assign() const {
 
   // Step 2: we enforce the strong coherence.
   x.strong_coherence_assign();
+  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    x.check_rounded_feasibility();
+    if (x.marked_empty()) {
+      return;
+    }
+  }
   // The octagon is not empty and it is now strongly closed.
   x.set_strongly_closed();
+}
+
+template <typename T>
+void
+Octagonal_Shape<T>::check_rounded_feasibility() {
+  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    using namespace Implementation::Shape_Congruence_Queries;
+    const auto get_bound = [&](dimension_type row,
+                               dimension_type column) -> const N& {
+      return matrix_at(row, column);
+    };
+    const dimension_type size = matrix.num_rows();
+    if (!has_feasible_potential<N>(size, get_bound)) {
+      if (!exact_feasible_potential(size, get_bound).feasible) {
+        set_empty();
+      }
+    }
+  }
 }
 
 template <typename T>
@@ -3059,8 +3079,8 @@ Octagonal_Shape<T>
     }
   }
 
-  // Check for emptiness: the octagon is empty if and only if there is a
-  // negative value on the main diagonal.
+  // A negative diagonal entry proves emptiness. Rounded or saturated
+  // arithmetic can hide a negative cycle behind zero diagonal entries.
   for (row_iterator i = m_begin; i != m_end; ++i) {
     N& x_i_i = (*i)[i.index()];
     if (sgn(x_i_i) < 0) {
@@ -3076,6 +3096,13 @@ Octagonal_Shape<T>
 
   // Step 3: we enforce the strong coherence.
   x.strong_coherence_assign();
+  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    x.check_rounded_feasibility();
+    if (x.marked_empty()) {
+      return;
+    }
+  }
   // The octagon is not empty and it is now strongly closed.
   x.set_strongly_closed();
 }
@@ -8579,6 +8606,19 @@ Octagonal_Shape<T>::ascii_load(std::istream& s) {
 
   if (!matrix.ascii_load(s)) {
     return false;
+  }
+
+  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    if (marked_strongly_closed() && !marked_empty()) {
+      // Older dumps can cache an approximate closure that missed emptiness.
+      // Reset first so an allocation failure leaves a retryable state.
+      reset_strongly_closed();
+      check_rounded_feasibility();
+      if (!marked_empty()) {
+        set_strongly_closed();
+      }
+    }
   }
 
   PPL_ASSERT(OK());

@@ -120,10 +120,207 @@ test03() {
   return empty && !empty1;
 }
 
+// Every direct bound in these systems is representable.  Their four bounds
+// add up to last+1, even when rounded intermediate paths lose the unit.
+Coefficient
+cycle_scale() {
+  using Coeff = TOctagonal_Shape::coefficient_type;
+  Coefficient k = 1;
+  const int exponent
+    = !std::numeric_limits<Coeff>::is_exact
+      ? std::numeric_limits<Coeff>::digits+1
+      : (std::numeric_limits<Coeff>::is_bounded ? 2 : 25);
+  k <<= exponent;
+  return k;
+}
+
+Constraint_System
+cycle_constraints(int last) {
+  const Variable A(0), B(1), C(2), D(3);
+  const Coefficient k = cycle_scale();
+  Constraint_System cs;
+  cs.insert(A-D <= k);
+  cs.insert(B-A <= 1);
+  cs.insert(C-B <= -k);
+  cs.insert(D-C <= last);
+  return cs;
+}
+
+bool
+check_empty_set(TOctagonal_Shape& oct,
+                const C_Polyhedron& expected,
+                const char* label) {
+  const bool empty = oct.is_empty();
+  const bool expected_empty = expected.is_empty();
+  const bool same_set = C_Polyhedron(oct.constraints()) == expected;
+  const bool repeated = oct.is_empty() == expected_empty;
+  nout << label << ": empty=" << empty
+       << ", expected=" << expected_empty
+       << ", same set=" << same_set << endl;
+  return empty == expected_empty && same_set && repeated;
+}
+
+bool
+test04() {
+  bool ok = true;
+  for (int last = -2; last <= 0; ++last) {
+    const Constraint_System cs = cycle_constraints(last);
+    const C_Polyhedron expected(cs);
+    TOctagonal_Shape oct(cs);
+    // last=-2 is inconsistent; -1 is its feasible boundary and 0 has slack.
+    ok &= expected.is_empty() == (last == -2);
+    ok &= check_empty_set(oct, expected, "four-edge cycle");
+    TOctagonal_Shape copy(oct);
+    ok &= check_empty_set(copy, expected, "copied cycle");
+  }
+  return ok;
+}
+
+bool
+test05() {
+  const Variable C(2), D(3);
+  const Constraint_System feasible = cycle_constraints(-1);
+  const C_Polyhedron feasible_exact(feasible);
+  TOctagonal_Shape oct(feasible);
+  bool ok = check_empty_set(oct, feasible_exact, "cached feasible cycle");
+
+  oct.add_constraint(D-C <= -2);
+  const C_Polyhedron empty_exact(cycle_constraints(-2));
+  ok &= check_empty_set(oct, empty_exact, "refined cached cycle");
+  return ok;
+}
+
+bool
+test06() {
+  const Variable A(0);
+  const Constraint_System cs = cycle_constraints(-2);
+  bool ok = true;
+  {
+    TOctagonal_Shape oct(cs);
+    oct.unconstrain(A);
+    const C_Polyhedron expected(4, EMPTY);
+    ok &= check_empty_set(oct, expected, "unconstrained empty cycle");
+  }
+  {
+    TOctagonal_Shape oct(cs);
+    oct.remove_higher_space_dimensions(2);
+    const C_Polyhedron expected(2, EMPTY);
+    ok &= check_empty_set(oct, expected, "projected empty cycle");
+  }
+  {
+    TOctagonal_Shape oct(cs);
+    oct.add_space_dimensions_and_embed(2);
+    const C_Polyhedron expected(6, EMPTY);
+    ok &= check_empty_set(oct, expected, "embedded empty cycle");
+  }
+  {
+    TOctagonal_Shape oct(cs);
+    oct.affine_image(A, A+1);
+    const C_Polyhedron expected(4, EMPTY);
+    ok &= check_empty_set(oct, expected, "translated empty cycle");
+  }
+  return ok;
+}
+
+bool
+test07() {
+  const Variable C(2), D(3), E(4);
+  bool ok = true;
+  for (int last = -2; last <= -1; ++last) {
+    Constraint_System cs = cycle_constraints(last);
+    cs.insert(E == 0);
+    TOctagonal_Shape oct(cs);
+    C_Polyhedron expected(cs);
+    // Relations to a different coordinate force incremental closure after
+    // both affine transformers without altering the cycle constraints.
+    oct.affine_image(E, D+1);
+    expected.affine_image(E, D+1);
+    ok &= check_empty_set(oct, expected, "incremental affine closure");
+    oct.generalized_affine_image(E, LESS_OR_EQUAL, C+1);
+    expected.generalized_affine_image(E, LESS_OR_EQUAL, C+1);
+    ok &= check_empty_set(oct, expected, "incremental generalized closure");
+  }
+  return ok;
+}
+
+bool
+test08() {
+  using Coeff = TOctagonal_Shape::coefficient_type;
+  if (!(std::numeric_limits<Coeff>::is_integer
+        && std::numeric_limits<Coeff>::is_bounded))
+    return true;
+
+  Coefficient q = 1;
+  q <<= std::numeric_limits<Coeff>::digits-1;
+  bool ok = true;
+  for (int slack = -1; slack <= 1; ++slack) {
+    Constraint_System cs;
+    // The twelve direct bounds are all finite in the selected type.
+    // Positive and negative intermediate sums overflow, hiding sum=-1.
+    for (dimension_type i = 0; i < 6; ++i)
+      cs.insert(Variable(i)-Variable(i+1) <= q);
+    for (dimension_type i = 6; i < 11; ++i)
+      cs.insert(Variable(i)-Variable(i+1) <= -q);
+    cs.insert(Variable(11)-Variable(0) <= -q+slack);
+    const C_Polyhedron expected(cs);
+    TOctagonal_Shape oct(cs);
+    ok &= expected.is_empty() == (slack == -1);
+    ok &= check_empty_set(oct, expected, "bounded overflow cycle");
+  }
+  return ok;
+}
+
+bool
+test09() {
+  using Coeff = TOctagonal_Shape::coefficient_type;
+  if (std::numeric_limits<Coeff>::is_exact)
+    return true;
+
+  const Coefficient k = cycle_scale();
+  // This is the coherent matrix emitted by the old floating closure for
+  // the inconsistent four-edge cycle, including its cached +SC flag.
+  // Construct it directly so that the test survives repairing that closure.
+  std::stringstream legacy;
+  legacy << "space_dim 4\n-ZE -EM +SC\n4\n"
+         << "+inf +inf\n+inf +inf\n"
+         << "-2 +inf +inf +inf\n+inf 1 +inf +inf\n"
+         << k-2 << " +inf " << k << " +inf +inf +inf\n"
+         << "+inf " << -k+2 << " +inf " << -k << " +inf +inf\n"
+         << k << " +inf " << k+4
+         << " +inf 2 +inf +inf +inf\n"
+         << "+inf " << -k << " +inf " << -k
+         << " +inf -2 +inf +inf\n";
+  TOctagonal_Shape loaded;
+  if (!loaded.ascii_load(legacy))
+    return false;
+  const C_Polyhedron empty_exact(cycle_constraints(-2));
+  bool ok = check_empty_set(loaded, empty_exact, "legacy cached empty cycle");
+
+  for (int last = -1; last <= 0; ++last) {
+    const Constraint_System cs = cycle_constraints(last);
+    TOctagonal_Shape oct(cs);
+    const C_Polyhedron expected(cs);
+    ok &= check_empty_set(oct, expected, "serialized feasible cycle");
+    std::stringstream data;
+    oct.ascii_dump(data);
+    TOctagonal_Shape roundtrip;
+    if (!roundtrip.ascii_load(data))
+      return false;
+    ok &= check_empty_set(roundtrip, expected, "reloaded feasible cycle");
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
   DO_TEST(test03);
+  DO_TEST(test04);
+  DO_TEST(test05);
+  DO_TEST(test06);
+  DO_TEST(test07);
+  DO_TEST(test08);
+  DO_TEST(test09);
 END_MAIN

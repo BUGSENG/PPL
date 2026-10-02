@@ -1,4 +1,4 @@
-/* Exact proper-congruence queries for difference-constraint graphs.
+/* Exact feasibility and proper-congruence queries for difference graphs.
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -76,14 +76,20 @@ template <typename N, typename Get_Bound>
 bool
 has_feasible_potential(dimension_type size, const Get_Bound& get_bound) {
   std::vector<N> potential(size);
+  bool origin = true;
   for (dimension_type j = 0; j < size; ++j) {
     assign_r(potential[j], 0, ROUND_NOT_NEEDED);
     for (dimension_type i = 0; i < size; ++i) {
       const N& bound = get_bound(i, j);
       if (bound < potential[j]) {
         potential[j] = bound;
+        origin = false;
       }
     }
+  }
+  // Nonnegative bounds are all satisfied by the origin.
+  if (origin) {
+    return true;
   }
   PPL_DIRTY_TEMP(N, difference);
   for (dimension_type i = 0; i < size; ++i) {
@@ -213,13 +219,16 @@ mip_relation(const Shape& shape, const Linear_Expression& expr,
 // The getter reads the native matrix without copying it. Its diagonal is
 // stored as +infinity and denotes zero-length paths. Bellman-Ford also checks
 // components unrelated to the queried expression for negative cycles.
-template <bool octagonal, typename Get_Bound>
-Poly_Con_Relation
-graph_relation(dimension_type size, const Get_Bound& get_bound,
-               dimension_type num_vars, dimension_type from, dimension_type to,
-               const Coefficient& magnitude, const Coefficient& constant,
-               const Coefficient& modulus) {
-  std::vector<mpq_class> potential(size);
+struct Exact_Feasibility {
+  std::vector<mpq_class> potential;
+  bool feasible;
+};
+
+template <typename Get_Bound>
+Exact_Feasibility
+exact_feasible_potential(dimension_type size, const Get_Bound& get_bound) {
+  Exact_Feasibility result = {std::vector<mpq_class>(size), false};
+  std::vector<mpq_class>& potential = result.potential;
   PPL_DIRTY_TEMP(mpq_class, weight);
   PPL_DIRTY_TEMP(mpq_class, candidate);
   const auto get_edge = [&](dimension_type i, dimension_type j) {
@@ -250,12 +259,34 @@ graph_relation(dimension_type size, const Get_Bound& get_bound,
   }
   // Starting with zero potentials adds a super-source reaching every node.
   // An improvement on the size-th full pass proves a negative cycle.
-  if (changed) {
+  result.feasible = !changed;
+  return result;
+}
+
+template <bool octagonal, typename Get_Bound>
+Poly_Con_Relation
+graph_relation(dimension_type size, const Get_Bound& get_bound,
+               dimension_type num_vars, dimension_type from, dimension_type to,
+               const Coefficient& magnitude, const Coefficient& constant,
+               const Coefficient& modulus) {
+  Exact_Feasibility feasibility = exact_feasible_potential(size, get_bound);
+  if (!feasibility.feasible) {
     return empty_relation();
   }
+  const std::vector<mpq_class>& potential = feasibility.potential;
   if (num_vars == 0) {
     return constant_relation(constant, modulus);
   }
+
+  PPL_DIRTY_TEMP(mpq_class, weight);
+  PPL_DIRTY_TEMP(mpq_class, candidate);
+  const auto get_edge = [&](dimension_type i, dimension_type j) {
+    if (i == j || is_plus_infinity(get_bound(i, j))) {
+      return false;
+    }
+    assign_r(weight, get_bound(i, j), ROUND_NOT_NEEDED);
+    return true;
+  };
 
   struct Distances {
     std::vector<mpq_class> value;
