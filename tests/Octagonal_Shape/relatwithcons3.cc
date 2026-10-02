@@ -481,6 +481,121 @@ test20() {
   return rel == known_result;
 }
 
+
+// The bounds and expected relations below are exact. Use only linear
+// optimization on the reference polyhedron, not its congruence query.
+bool
+check_congruence_interval(int lower, int upper, unsigned denominator,
+                          int scale, int residue, unsigned modulus,
+                          const Poly_Con_Relation& expected,
+                          bool difference = false) {
+  const Variable A(0), B(1);
+  const Linear_Expression term
+    = difference ? Linear_Expression(A-B) : Linear_Expression(A);
+  Constraint_System cs;
+  cs.insert(denominator*term >= lower);
+  cs.insert(denominator*term <= upper);
+  const C_Polyhedron reference(cs);
+  TOctagonal_Shape actual(cs);
+  const Congruence cg = (scale*term %= residue) / modulus;
+  const Poly_Con_Relation result = actual.relation_with(cg);
+  Coefficient ln, ld, un, ud;
+  bool minimum = false, maximum = false;
+  const bool reference_ok = reference.minimize(term, ln, ld, minimum)
+    && reference.maximize(term, un, ud, maximum) && minimum && maximum
+    && ln*denominator == lower*ld && un*denominator == upper*ud
+    && C_Polyhedron(actual.constraints()) == reference;
+  using namespace IO_Operators;
+  nout << "interval=[" << lower << ',' << upper << "]/" << denominator
+       << ", scale=" << scale << ", residue=" << residue
+       << ", modulus=" << modulus << ", difference=" << difference
+       << ", relation=" << result << ", expected=" << expected
+       << ", reference_ok=" << reference_ok << '\n';
+  return reference_ok && result == expected && actual.OK();
+}
+
+bool
+test21() {
+  const Poly_Con_Relation included = Poly_Con_Relation::is_included()
+    && Poly_Con_Relation::saturates();
+  bool ok = true;
+  for (int value = -3; value <= 3; value += 3) {
+    // Inclusion on negative, zero and positive lattice hyperplanes, for
+    // unary points and lines with a fixed difference.
+    ok = check_congruence_interval(value, value, 1, 1, 0, 3,
+                                    included) && ok;
+    ok = check_congruence_interval(value, value, 1, -2, 0, 6,
+                                    included, true) && ok;
+  }
+  ok = check_congruence_interval(-2, -2, 1, 2, 2, 6, included) && ok;
+  ok = check_congruence_interval(4, 4, 1, 1, 1, 3, included) && ok;
+  return ok;
+}
+
+bool
+test22() {
+  const Poly_Con_Relation disjoint = Poly_Con_Relation::is_disjoint();
+  const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
+  bool ok = true;
+  for (int sign = -1; sign <= 1; sign += 2) {
+    // [3,4] touches a multiple of 3; [4,5] lies between two multiples.
+    const int touching_lower = sign < 0 ? -4 : 3;
+    const int touching_upper = sign < 0 ? -3 : 4;
+    const int gap_lower = sign < 0 ? -5 : 4;
+    const int gap_upper = sign < 0 ? -4 : 5;
+    ok = check_congruence_interval(touching_lower, touching_upper, 1,
+                                    1, 0, 3, intersects) && ok;
+    ok = check_congruence_interval(gap_lower, gap_upper, 1,
+                                    1, 0, 3, disjoint) && ok;
+    ok = check_congruence_interval(sign, sign, 1,
+                                    1, 0, 3, disjoint) && ok;
+  }
+  ok = check_congruence_interval(-1, 1, 1, 1, 0, 3, intersects) && ok;
+  {
+    // These half-integral bounds are represented exactly.
+    ok = check_congruence_interval(-1, 1, 2, 1, 0, 1, intersects) && ok;
+    ok = check_congruence_interval(1, 1, 2, 1, 0, 1, disjoint) && ok;
+    ok = check_congruence_interval(1, 1, 2, 2, 1, 3,
+                                    Poly_Con_Relation::is_included()
+                                    && Poly_Con_Relation::saturates()) && ok;
+  }
+  return ok;
+}
+
+bool
+test23() {
+  const Variable A(0), B(1);
+  const Congruence cg = (A %= 0) / 3;
+  const Poly_Con_Relation included = Poly_Con_Relation::is_included()
+    && Poly_Con_Relation::saturates();
+  const Poly_Con_Relation disjoint = Poly_Con_Relation::is_disjoint();
+  const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
+  bool ok = TOctagonal_Shape(1).relation_with(cg) == intersects;
+  for (dimension_type dim = 0; dim <= 1; ++dim) {
+    const TOctagonal_Shape universe(dim), empty(dim, EMPTY);
+    const Congruence tautology = (Linear_Expression(0) %= 0) / 3;
+    const Congruence inconsistent = (Linear_Expression(0) %= 1) / 3;
+    ok = universe.relation_with(tautology) == included && ok;
+    ok = universe.relation_with(inconsistent) == disjoint && ok;
+    ok = empty.relation_with(tautology) == (included && disjoint) && ok;
+  }
+  TOctagonal_Shape shape(1);
+  shape.add_constraint(A >= 1);
+  ok = shape.relation_with(cg) == intersects && ok;
+  shape.add_constraint(A <= 0);
+  ok = shape.relation_with(cg) == (included && disjoint) && ok;
+  TOctagonal_Shape point_shape(1);
+  point_shape.add_constraint(A == 0);
+  ok = point_shape.relation_with((A %= 0) / 0) == included && ok;
+  try {
+    point_shape.relation_with((B %= 0) / 3);
+    return false;
+  }
+  catch (const std::invalid_argument&) {
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -504,4 +619,7 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(test21);
+  DO_TEST(test22);
+  DO_TEST(test23);
 END_MAIN

@@ -1993,7 +1993,7 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
   PPL_DIRTY_TEMP_COEFFICIENT(signed_distance);
 
   // Find the position value for the hyperplane that satisfies the congruence
-  // and is above the lower bound for the shape.
+  // and is at or above the lower bound for the shape.
   PPL_DIRTY_TEMP_COEFFICIENT(min_value);
   min_value = min_numer / min_denom;
   const Coefficient& modulus = cg.modulus();
@@ -2003,25 +2003,21 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
     min_value += modulus;
   }
 
-  // Find the position value for the hyperplane that satisfies the congruence
-  // and is below the upper bound for the shape.
-  PPL_DIRTY_TEMP_COEFFICIENT(max_value);
-  max_value = max_numer / max_denom;
-  signed_distance = max_value % modulus;
-  max_value += signed_distance;
-  if (max_value * max_denom > max_numer) {
-    max_value -= modulus;
-  }
-
-  // If the upper bound value is less than the lower bound value,
-  // then there is an empty intersection with the congruence;
-  // otherwise it will strictly intersect.
-  if (max_value < min_value) {
+  // Compare the first congruent value at or above the lower bound with
+  // the upper bound.  No congruent value lies in the interval if it is
+  // above the upper bound.
+  PPL_DIRTY_TEMP_COEFFICIENT(scaled_value);
+  scaled_value = min_value * max_denom;
+  if (scaled_value > max_numer) {
     return Poly_Con_Relation::is_disjoint();
   }
-  else {
-    return Poly_Con_Relation::strictly_intersects();
+  // Equal endpoints at this congruent value place the entire shape
+  // in a single congruent hyperplane.
+  if (scaled_value == max_numer && min_value * min_denom == min_numer) {
+    return Poly_Con_Relation::saturates()
+      && Poly_Con_Relation::is_included();
   }
+  return Poly_Con_Relation::strictly_intersects();
 }
 
 template <typename T>
