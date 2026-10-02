@@ -566,10 +566,16 @@ public:
 
   /*! \brief
     Returns the relations holding between the polyhedron \p *this
-    and the congruence \p c.
+    and the congruence \p cg.
+
+    For a proper congruence with a nonconstant expression, a nonempty
+    polyhedron is included if and only if it lies in a single hyperplane
+    satisfying the congruence; the relation then also includes
+    Poly_Con_Relation::saturates(). An excluded closure point satisfying the
+    congruence does not establish an intersection.
 
     \exception std::invalid_argument
-    Thrown if \p *this and congruence \p c are dimension-incompatible.
+    Thrown if \p *this and congruence \p cg are dimension-incompatible.
   */
   Poly_Con_Relation relation_with(const Congruence& cg) const;
 

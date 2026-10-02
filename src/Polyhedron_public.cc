@@ -316,18 +316,32 @@ PPL::Polyhedron::relation_with(const Congruence& cg) const {
       && Poly_Con_Relation::is_included()
       && Poly_Con_Relation::is_disjoint();
   }
-  // Build the equality corresponding to the congruence (ignoring the modulus).
+  // Keep the congruence expression unnormalized: an equality constraint may
+  // divide its coefficients by a common factor, changing its value at a point.
   Linear_Expression expr(cg.expression());
-  const Constraint c(expr == 0);
 
   // The polyhedron is non-empty so that there exists a point.
-  // For an arbitrary generator point, compute the scalar product with
-  // the equality.
+  // For an arbitrary generator point, compute the numerator of the value of
+  // the congruence expression, retaining the generator's divisor.
+  const Coefficient& modulus = cg.modulus();
   PPL_DIRTY_TEMP_COEFFICIENT(sp_point);
+  PPL_DIRTY_TEMP_COEFFICIENT(signed_remainder);
   for (Generator_System::const_iterator gs_i = gen_sys.begin(),
          gs_end = gen_sys.end(); gs_i != gs_end; ++gs_i) {
     if (gs_i->is_point()) {
-      Scalar_Products::assign(sp_point, c, *gs_i);
+      Scalar_Products::assign(sp_point, expr, gs_i->expr);
+      const Coefficient& divisor = gs_i->divisor();
+      if (divisor == 1) {
+        signed_remainder = sp_point % modulus;
+        sp_point -= signed_remainder;
+      }
+      else {
+        PPL_DIRTY_TEMP_COEFFICIENT(scaled_modulus);
+        scaled_modulus = modulus*divisor;
+        signed_remainder = sp_point % scaled_modulus;
+        sp_point -= signed_remainder;
+        exact_div_assign(sp_point, sp_point, divisor);
+      }
       expr -= sp_point;
       break;
     }
@@ -336,50 +350,44 @@ PPL::Polyhedron::relation_with(const Congruence& cg) const {
   // Find two hyperplanes that satisfy the congruence and are near to
   // the generating point (so that the point lies on or between these
   // two hyperplanes).
-  // Then use the relations between the polyhedron and the halfspaces
-  // corresponding to the hyperplanes to determine the result.
+  // Then classify the generators against these neighboring hyperplanes.
+  // Attained boundary points intersect, while excluded closure points at
+  // the boundary do not.
 
-  // Compute the distance from the point to an hyperplane.
-  const Coefficient& modulus = cg.modulus();
-  PPL_DIRTY_TEMP_COEFFICIENT(signed_distance);
-  signed_distance = sp_point % modulus;
-  if (signed_distance == 0) {
+  if (signed_remainder == 0) {
     // The point is lying on the hyperplane.
     return relation_with(expr == 0);
   }
-  else {
-    // The point is not lying on the hyperplane.
-    expr += signed_distance;
-  }
-  // Build first halfspace constraint.
-  const bool positive = (signed_distance > 0);
-  const Constraint first_halfspace = positive ? (expr >= 0) : (expr <= 0);
-
-  const Poly_Con_Relation first_rels = relation_with(first_halfspace);
-  PPL_ASSERT(!first_rels.implies(Poly_Con_Relation::saturates())
-             && !first_rels.implies(Poly_Con_Relation::is_disjoint()));
-  if (first_rels.implies(Poly_Con_Relation::strictly_intersects())) {
-    return Poly_Con_Relation::strictly_intersects();
-  }
-
-  // Build second halfspace.
-  if (positive) {
-    expr -= modulus;
-  }
-  else {
+  // Orient the two neighboring congruence layers as expr == 0 and
+  // expr == modulus, with the selected point strictly between them.
+  if (signed_remainder < 0) {
     expr += modulus;
   }
-  const Constraint second_halfspace = positive ? (expr <= 0) : (expr >= 0);
-
-  PPL_ASSERT(first_rels == Poly_Con_Relation::is_included());
-  const Poly_Con_Relation second_rels = relation_with(second_halfspace);
-  PPL_ASSERT(!second_rels.implies(Poly_Con_Relation::saturates())
-             && !second_rels.implies(Poly_Con_Relation::is_disjoint()));
-  if (second_rels.implies(Poly_Con_Relation::strictly_intersects())) {
-    return Poly_Con_Relation::strictly_intersects();
+  PPL_DIRTY_TEMP_COEFFICIENT(scaled_modulus);
+  for (dimension_type i = gen_sys.num_rows(); i-- > 0; ) {
+    const Generator& g = gen_sys[i];
+    Scalar_Products::assign(sp_point, expr, g.expr);
+    if (g.is_line_or_ray()) {
+      if (sp_point != 0) {
+        return Poly_Con_Relation::strictly_intersects();
+      }
+    }
+    else {
+      const bool is_point = g.is_point();
+      if (sp_point < 0 || (is_point && sp_point == 0)) {
+        return Poly_Con_Relation::strictly_intersects();
+      }
+      const Coefficient* upper = &modulus;
+      const Coefficient& divisor = g.divisor();
+      if (divisor != 1) {
+        scaled_modulus = modulus*divisor;
+        upper = &scaled_modulus;
+      }
+      if (sp_point > *upper || (is_point && sp_point == *upper)) {
+        return Poly_Con_Relation::strictly_intersects();
+      }
+    }
   }
-
-  PPL_ASSERT(second_rels == Poly_Con_Relation::is_included());
   return Poly_Con_Relation::is_disjoint();
 }
 
