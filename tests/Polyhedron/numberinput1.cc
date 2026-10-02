@@ -1,4 +1,4 @@
-/* Test number input.
+/* Test number input and output.
    Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
@@ -331,6 +331,74 @@ test14() {
   return aux_test(LARGE_NUM, LARGE_NUM, "", V_EQ);
 }
 
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+template <typename T>
+bool
+test_floating_roundtrip() {
+  struct Example {
+    long numerator;
+    unsigned long denominator;
+    const char* decimal;
+  };
+  const Example examples[] = {
+    {-1, 8, "-0.125"},
+    {-1, 16, "-0.0625"},
+    {-1, 67108864, "-0.00000001490116119384765625"},
+    {-3, 2, "-1.5"},
+    {-17, 1, "-17"},
+    {1, 16, "0.0625"},
+    {1, 67108864, "0.00000001490116119384765625"},
+    {3, 2, "1.5"},
+    {0, 1, "0"}
+  };
+  bool ok = true;
+  for (const auto& example : examples) {
+    const mpq_class expected(example.numerator, example.denominator);
+    Checked_Number<T, Test_Extended_Number_Policy> value;
+    assign_r(value, expected, ROUND_NOT_NEEDED);
+    std::ostringstream output;
+    output << value;
+    std::istringstream stream(output.str() + " tail");
+    Checked_Number<T, Test_Extended_Number_Policy> parsed;
+    const Result result = input(parsed, stream, ROUND_UP);
+    std::string residual;
+    std::getline(stream, residual);
+    bool exact = false;
+    if (result != V_CVT_STR_UNK && result != V_NAN) {
+      mpq_class actual;
+      assign_r(actual, parsed, ROUND_NOT_NEEDED);
+      exact = actual == expected;
+    }
+    const bool canonical = output.str() == example.decimal;
+    nout << "digits=" << std::numeric_limits<T>::digits
+         << ", expected=" << example.decimal << ", actual=" << output.str()
+         << ", exact=" << exact << ", residual=" << residual << '\n';
+    ok = canonical && exact && residual == " tail" && ok;
+  }
+  return ok;
+}
+
+#endif
+
+// Floating output must keep the sign before any leading fractional zeroes,
+// and the input parser must consume precisely the resulting decimal token.
+bool
+test15() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = test_floating_roundtrip<float>() && ok;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  ok = test_floating_roundtrip<double>() && ok;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = test_floating_roundtrip<long double>() && ok;
+#endif
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -348,4 +416,5 @@ BEGIN_MAIN
   DO_TEST(test12);
   DO_TEST(test13);
   DO_TEST(test14);
+  DO_TEST(test15);
 END_MAIN

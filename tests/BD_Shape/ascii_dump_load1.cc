@@ -371,6 +371,45 @@ test09() {
   return floating_ok && bounded_ok;
 }
 
+
+bool
+test10() {
+  typedef TBD_Shape::coefficient_type N;
+  const Variable A(0), B(1);
+  struct Example {
+    long numerator;
+    unsigned long denominator;
+  };
+  const Example examples[] = {
+    {-1, 16}, {-1, 67108864}, {-17, 1}, {0, 1}, {17, 1}
+  };
+  bool ok = true;
+  for (const auto& example : examples) {
+    // Integral coefficient types cannot represent the fractional fixtures.
+    if (std::numeric_limits<N>::is_integer && example.denominator != 1)
+      continue;
+    const Coefficient numerator(example.numerator);
+    const Coefficient denominator(example.denominator);
+    Constraint_System input;
+    input.insert(denominator*A == numerator);
+    input.insert(B == 0);
+    const C_Polyhedron expected(input);
+    TBD_Shape original(input);
+    if (original.is_empty() || C_Polyhedron(original.constraints()) != expected)
+      return false;
+    std::stringstream stream;
+    original.ascii_dump(stream);
+    TBD_Shape loaded;
+    const bool parsed = loaded.ascii_load(stream);
+    const bool exact = parsed && !loaded.is_empty()
+      && C_Polyhedron(loaded.constraints()) == expected && loaded.OK();
+    nout << "point coordinate=" << numerator << '/' << denominator
+         << ", parsed=" << parsed << ", exact=" << exact << '\n';
+    ok = exact && ok;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -383,4 +422,5 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(test10);
 END_MAIN
