@@ -619,6 +619,14 @@ public:
   Constraint_System constraints() const;
 
   //! Returns a minimized system of constraints defining \p *this.
+  /*!
+    When arithmetic can round, including integer halving, exact graph
+    traversal may be needed. Its worst-case complexity is \f$O(n^4)\f$
+    time, with \f$O(n)\f$ rational temporary storage and \f$O(n^2)\f$
+    bits for entry selection. A native integer certificate may additionally
+    use \f$O(n^2)\f$ temporary integer storage. Here \f$n\f$ is the
+    space dimension.
+  */
   Constraint_System minimized_constraints() const;
 
   //! Returns a system of (equality) congruences satisfied by \p *this.
@@ -2141,6 +2149,51 @@ private:
   */
   void get_limiting_octagon(const Constraint_System& cs,
                             Octagonal_Shape& limiting_octagon) const;
+  //! Certify that native unary bounds imply every stored binary bound.
+  bool native_box_certificate() const;
+
+  //! Certify a strict coherent point chosen from unary midpoints.
+  bool native_interior_certificate() const;
+
+  //! Certify a complete system of native equality components.
+  bool native_affine_certificate(
+    std::vector<dimension_type>* certified_leaders = nullptr) const;
+
+  //! Certify nonsingular affine components using original inverse edges.
+  bool native_affine_forest_certificate(
+    Congruence_System* cgs, dimension_type& affine_dim,
+    std::vector<Bit_Row>* non_redundant = nullptr) const;
+
+  //! Certify exact closure with inward native path approximations.
+  bool native_exact_closure_certificate() const;
+
+  //! Transient affine-hull information; no rational matrix is materialized.
+  struct Rounded_Affine_Analysis {
+    std::vector<N> potential;
+    std::vector<mpq_class> exact_potential;
+    std::vector<dimension_type> component;
+    std::vector<dimension_type> leaders;
+    bool native;
+  };
+
+  void compute_rounded_affine_analysis(Rounded_Affine_Analysis& analysis) const;
+
+  dimension_type rounded_affine_hull(Congruence_System* cgs) const;
+
+  bool rounded_entry_implied(const std::vector<Bit_Row>& retained,
+                             const std::vector<mpq_class>& potential,
+                             dimension_type source, dimension_type target) const;
+
+  //! Select original native entries with exact retained-graph implications.
+  /*!
+    Worst-case time is \f$O(n^4)\f$, using \f$O(n)\f$ rational
+    temporary storage and the quadratic entry-selection mask.
+  */
+  void compute_rounded_non_redundant_entries(
+    std::vector<Bit_Row>& retained) const;
+
+  bool is_rounded_reduction_valid(std::vector<Bit_Row> retained) const;
+
   //! Compute the (zero-equivalence classes) successor relation.
   /*!
     It is assumed that the octagon is not empty and strongly closed.
@@ -2171,6 +2224,14 @@ private:
     moreover, argument \p non_redundant is assumed to be empty.
   */
   void non_redundant_matrix_entries(std::vector<Bit_Row>& non_redundant) const;
+
+  //! Select strict original facets using exact native integer closure.
+  /*!
+    The mask changes only when an exact set-preserving and irredundancy
+    certificate succeeds. Equality classes or native integer overflow
+    require another reduction path.
+  */
+  bool native_strict_reduction_certificate(std::vector<Bit_Row>& mask) const;
 
   //! Removes the redundant constraints from \c this->matrix.
   void strong_reduction_assign() const;

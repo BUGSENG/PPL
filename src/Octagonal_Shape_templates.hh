@@ -32,6 +32,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Shape_Congruence_Queries.hh"
 #include "assertions.hh"
 #include <vector>
+#include <cstdint>
+#include <cmath>
+#include <type_traits>
 #include <deque>
 #include <string>
 #include <iostream>
@@ -1014,8 +1017,746 @@ Octagonal_Shape<T>::refine_no_check(const Constraint& c) {
 }
 
 template <typename T>
+bool
+Octagonal_Shape<T>::native_box_certificate() const {
+  PPL_ASSERT(!marked_empty());
+  // Exact inverse unaries fix a unique rational point. The caller has
+  // certified nonemptiness, so every remaining bound holds at that point.
+  const dimension_type size = matrix.num_rows();
+  bool point = true;
+  for (dimension_type i = 0; i < size; i += 2) {
+    const N& first = matrix_at(i, i ^ 1);
+    const N& second = matrix_at(i ^ 1, i);
+    if (is_plus_infinity(first) || is_plus_infinity(second)
+        || !is_additive_inverse(first, second)) {
+      point = false;
+      break;
+    }
+  }
+  if (point) {
+    return true;
+  }
+  // Unary constraints alone suffice if their outward half-sums imply
+  // every finite stored binary constraint. Missing binary bounds impose
+  // no condition, so their targets need not be exactly representable.
+  PPL_DIRTY_TEMP(N, half_sum);
+  for (dimension_type i = 0; i < size; ++i) {
+    const N& upper = matrix_at(i, i ^ 1);
+    for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+      const N& bound = matrix_at(i, j);
+      if (i == j || j == (i ^ 1) || is_plus_infinity(bound)) {
+        continue;
+      }
+      const N& lower = matrix_at(j ^ 1, j);
+      if (is_plus_infinity(upper) || is_plus_infinity(lower)) {
+        return false;
+      }
+      add_assign_r(half_sum, upper, lower, ROUND_UP);
+      div_2exp_assign_r(half_sum, half_sum, 1, ROUND_UP);
+      if (is_plus_infinity(half_sum) || is_minus_infinity(half_sum)
+          || half_sum > bound) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+Octagonal_Shape<T>::native_interior_certificate() const {
+  const dimension_type size = matrix.num_rows();
+  // Missing or fixed unary bounds reject this candidate before
+  // allocation.
+  for (dimension_type i = 0; i < size; i += 2) {
+    const N& first = matrix_at(i, i ^ 1);
+    const N& second = matrix_at(i ^ 1, i);
+    if (is_plus_infinity(first) || is_plus_infinity(second)
+        || is_additive_inverse(first, second)) {
+      return false;
+    }
+  }
+  if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                && std::numeric_limits<coefficient_type_base>::is_bounded
+                && std::numeric_limits<coefficient_type_base>::radix == 2
+                && std::numeric_limits<coefficient_type_base>::digits <= 60) {
+    // A quarter-scaled point also represents fractional integer midpoints.
+    // Bounds have at most 60 binary value bits, so differences and
+    // fourfold bounds fit signed 64 bits even for unsigned coefficients.
+    std::vector<std::int64_t> point(size);
+    std::int64_t first = 0, second = 0;
+    for (dimension_type i = 0; i < size; i += 2) {
+      assign_r(first, matrix_at(i ^ 1, i), ROUND_NOT_NEEDED);
+      assign_r(second, matrix_at(i, i ^ 1), ROUND_NOT_NEEDED);
+      point[i] = first - second;
+      point[i ^ 1] = -point[i];
+    }
+    for (dimension_type i = 0; i < size; ++i) {
+      for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+        const N& bound = matrix_at(i, j);
+        if (i != j && !is_plus_infinity(bound)) {
+          assign_r(first, bound, ROUND_NOT_NEEDED);
+          if (point[j] - point[i] >= 4 * first) {
+            return false;
+          }
+        }
+      }
+    }
+    return true;
+  }
+  std::vector<N> point(size);
+  for (dimension_type i = 0; i < size; i += 2) {
+    // Rounding only chooses a candidate; the following strict inequalities
+    // certify an actual coherent point independently of that rounding.
+    sub_assign_r(point[i], matrix_at(i ^ 1, i), matrix_at(i, i ^ 1),
+                 ROUND_UP);
+    div_2exp_assign_r(point[i], point[i], 2, ROUND_UP);
+    neg_assign_r(point[i ^ 1], point[i], ROUND_UP);
+    if (is_plus_infinity(point[i]) || is_minus_infinity(point[i])
+        || is_plus_infinity(point[i ^ 1]) || is_minus_infinity(point[i ^ 1])
+        || !is_additive_inverse(point[i], point[i ^ 1])) {
+      return false;
+    }
+  }
+  if constexpr (std::is_floating_point<coefficient_type_base>::value
+                && std::numeric_limits<coefficient_type_base>::is_iec559) {
+    // Under strict floating semantics, every standard rounding mode is
+    // monotone and fixes a representable bound: fl(difference)<b implies
+    // the exact difference<b. Unordered comparisons cannot certify it.
+    for (dimension_type i = 0; i < size; ++i) {
+      for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+        const N& bound = matrix_at(i, j);
+        if (i != j
+            && !(raw_value(point[j]) - raw_value(point[i])
+                 < raw_value(bound))) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+  PPL_DIRTY_TEMP(N, difference);
+  for (dimension_type i = 0; i < size; ++i) {
+    for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+      const N& bound = matrix_at(i, j);
+      if (i == j || is_plus_infinity(bound)) {
+        continue;
+      }
+      sub_assign_r(difference, point[j], point[i], ROUND_UP);
+      if (is_plus_infinity(difference) || is_minus_infinity(difference)
+          || !(difference < bound)) {
+        return false;
+      }
+    }
+  }
+  // Coherence gives the identical strict test for each mirrored edge.
+  return true;
+}
+
+template <typename T>
+bool
+Octagonal_Shape<T>::native_affine_certificate(
+  std::vector<dimension_type>* certified_leaders) const {
+  const dimension_type size = matrix.num_rows();
+  std::vector<dimension_type> leaders(size);
+  for (dimension_type i = 0; i < size; ++i) {
+    dimension_type leader = i;
+    for (dimension_type j = 0; j < i; ++j) {
+      const N& bound = matrix_at(i, j);
+      const N& reverse = matrix_at(j, i);
+      const bool finite = !is_plus_infinity(bound);
+      if (finite != !is_plus_infinity(reverse)) {
+        return false;
+      }
+      if (finite) {
+        if (!is_additive_inverse(bound, reverse)) {
+          return false;
+        }
+        if (leader == i) {
+          // The first finite predecessor must be the complete class's
+          // smallest member. Earlier infinite cells exclude earlier classes.
+          if (leaders[j] != j) {
+            return false;
+          }
+          leader = j;
+        }
+        else if (leaders[j] != leader) {
+          return false;
+        }
+      }
+      else if (leaders[j] == leader) {
+        return false;
+      }
+    }
+    leaders[i] = leader;
+  }
+  dimension_type singular_classes = 0;
+  for (dimension_type i = 0; i < size; ++i) {
+    const dimension_type leader = leaders[i];
+    // Coherence must pair whole classes, not just individual edges.
+    if (leaders[i ^ 1] != leaders[leader ^ 1]) {
+      return false;
+    }
+    if (i == leader && leaders[i ^ 1] == leader) {
+      if (++singular_classes > 1) {
+        return false;
+      }
+    }
+  }
+  // Nonemptiness makes all equality offsets consistent. Within each
+  // complete class every path has its exact native endpoint bound;
+  // between classes there is no finite constraint. At most one singular
+  // class is exactly the legacy reduction invariant.
+  if (certified_leaders != nullptr) {
+    certified_leaders->swap(leaders);
+  }
+  return true;
+}
+
+template <typename T>
+bool
+Octagonal_Shape<T>::native_exact_closure_certificate() const {
+  // A downward approximation is sufficient for an exact triangle or
+  // strong-coherence inequality. Infinity cannot certify a finite path,
+  // including finite paths whose native addition overflows upward.
+  const dimension_type size = matrix.num_rows();
+  PPL_DIRTY_TEMP(N, path);
+  for (dimension_type i = 0; i < size; ++i) {
+    for (dimension_type j = 0; j < size; ++j) {
+      if (i == j) {
+        continue;
+      }
+      const N& bound = matrix_at(i, j);
+      const N& unary_i = matrix_at(i, i ^ 1);
+      const N& unary_j = matrix_at(j ^ 1, j);
+      if (!is_plus_infinity(unary_i) && !is_plus_infinity(unary_j)) {
+        if (is_plus_infinity(bound)) {
+          return false;
+        }
+        add_assign_r(path, unary_i, unary_j, ROUND_DOWN);
+        div_2exp_assign_r(path, path, 1, ROUND_DOWN);
+        if (is_plus_infinity(path) || is_minus_infinity(path)
+            || bound > path) {
+          return false;
+        }
+      }
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_exact
+                    && !std::numeric_limits<coefficient_type_base>::is_bounded
+                    && std::numeric_limits<coefficient_type_base>::is_integer) {
+        // Exact unbounded integer closure satisfies triangle inequalities.
+        // Integer half-sums still require the preceding certificate.
+        continue;
+      }
+      for (dimension_type k = 0; k < size; ++k) {
+        if (k == i || k == j) {
+          continue;
+        }
+        const N& first = matrix_at(i, k);
+        const N& second = matrix_at(k, j);
+        if (is_plus_infinity(first) || is_plus_infinity(second)) {
+          continue;
+        }
+        if (is_plus_infinity(bound)) {
+          return false;
+        }
+        add_assign_r(path, first, second, ROUND_DOWN);
+        if (is_plus_infinity(path) || is_minus_infinity(path)
+            || bound > path) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
+void
+Octagonal_Shape<T>
+::compute_rounded_affine_analysis(Rounded_Affine_Analysis& analysis) const {
+  const dimension_type size = matrix.num_rows();
+  analysis.native = true;
+  std::vector<N>& potential = analysis.potential;
+  potential.resize(size);
+  for (dimension_type j = 0; j < size; ++j) {
+    assign_r(potential[j], 0, ROUND_NOT_NEEDED);
+    for (dimension_type i = 0; i < size; ++i) {
+      min_assign(potential[j], matrix_at(i, j));
+    }
+    if (is_plus_infinity(potential[j]) || is_minus_infinity(potential[j])) {
+      analysis.native = false;
+    }
+  }
+  PPL_DIRTY_TEMP(N, difference);
+  for (dimension_type i = 0; analysis.native && i < size; ++i) {
+    for (dimension_type j = 0; j < size; ++j) {
+      const N& bound = matrix_at(i, j);
+      if (i == j || is_plus_infinity(bound)) {
+        continue;
+      }
+      sub_assign_r(difference, potential[j], potential[i], ROUND_UP);
+      if (is_plus_infinity(difference) || is_minus_infinity(difference)
+          || difference > bound) {
+        analysis.native = false;
+        break;
+      }
+    }
+  }
+  if (!analysis.native) {
+    using namespace Implementation::Shape_Congruence_Queries;
+    const auto get_bound = [&](dimension_type i,
+                               dimension_type j) -> const N& {
+      return matrix_at(i, j);
+    };
+    Exact_Feasibility exact = exact_feasible_potential(size, get_bound);
+    // The caller has closed the shape and certified nonemptiness.
+    PPL_ASSERT(exact.feasible);
+    analysis.exact_potential.swap(exact.potential);
+  }
+
+  // Feasibility makes all reduced edge weights nonnegative. The SCCs of
+  // exactly tight edges identify fixed signed-node differences, including
+  // zero cycles that rounded closure did not expose as opposite bounds.
+  PPL_DIRTY_TEMP(N, sum);
+  PPL_DIRTY_TEMP(mpq_class, edge);
+  PPL_DIRTY_TEMP(mpq_class, offset);
+  const auto tight = [&](dimension_type i, dimension_type j) {
+    const N& bound = matrix_at(i, j);
+    if (i == j || is_plus_infinity(bound)) {
+      return false;
+    }
+    if (analysis.native) {
+      // The exact sum is >= potential[j]. Upward rounding equals this
+      // representable endpoint only when the exact sum also equals it.
+      add_assign_r(sum, potential[i], bound, ROUND_UP);
+      return sum == potential[j];
+    }
+    assign_r(edge, bound, ROUND_NOT_NEEDED);
+    offset = analysis.exact_potential[j] - analysis.exact_potential[i];
+    return edge == offset;
+  };
+  std::vector<bool> seen(size, false);
+  std::vector<dimension_type> next(size, 0), stack, finish;
+  stack.reserve(size);
+  finish.reserve(size);
+  for (dimension_type start = 0; start < size; ++start) {
+    if (seen[start]) {
+      continue;
+    }
+    seen[start] = true;
+    stack.push_back(start);
+    while (!stack.empty()) {
+      const dimension_type i = stack.back();
+      dimension_type j = next[i];
+      while (j < size && (seen[j] || !tight(i, j))) {
+        ++j;
+      }
+      if (j == size) {
+        finish.push_back(i);
+        stack.pop_back();
+      }
+      else {
+        next[i] = j + 1;
+        seen[j] = true;
+        stack.push_back(j);
+      }
+    }
+  }
+  analysis.component.assign(size, size);
+  for (dimension_type order = size; order-- > 0;) {
+    const dimension_type start = finish[order];
+    if (analysis.component[start] != size) {
+      continue;
+    }
+    const dimension_type id = analysis.leaders.size();
+    analysis.leaders.push_back(start);
+    analysis.component[start] = id;
+    stack.push_back(start);
+    while (!stack.empty()) {
+      const dimension_type i = stack.back();
+      stack.pop_back();
+      if (i < analysis.leaders[id]) {
+        analysis.leaders[id] = i;
+      }
+      for (dimension_type j = 0; j < size; ++j) {
+        if (analysis.component[j] == size && tight(j, i)) {
+          analysis.component[j] = id;
+          stack.push_back(j);
+        }
+      }
+    }
+  }
+}
+
+template <typename T>
+bool
+Octagonal_Shape<T>::native_affine_forest_certificate(
+  Congruence_System* cgs, dimension_type& affine_dim,
+  std::vector<Bit_Row>* non_redundant) const {
+  const dimension_type size = matrix.num_rows();
+  // This shortcut handles nonsingular components only. Fixed coordinates
+  // and cross-component inequalities retain the general tight-edge analysis.
+  for (dimension_type i = 0; i < size; ++i) {
+    if (!is_plus_infinity(matrix_at(i, i ^ 1))) {
+      return false;
+    }
+  }
+  const bool need_parent = cgs != nullptr || non_redundant != nullptr;
+  std::vector<dimension_type> parent(need_parent ? size : 0);
+  std::vector<dimension_type> leaders(size);
+  for (dimension_type i = 0; i < size; ++i) {
+    leaders[i] = i;
+    if (need_parent) {
+      parent[i] = i;
+    }
+    for (dimension_type j = 0; j < i; ++j) {
+      const N& bound = matrix_at(i, j);
+      if (!is_plus_infinity(bound)
+          && is_additive_inverse(bound, matrix_at(j, i))) {
+        if (need_parent) {
+          parent[i] = j;
+        }
+        leaders[i] = leaders[j];
+        break;
+      }
+    }
+  }
+  dimension_type free_components = 0;
+  for (dimension_type i = 0; i < size; ++i) {
+    const dimension_type leader = leaders[i];
+    const dimension_type mate = leaders[i ^ 1];
+    if (mate == leader || mate != leaders[leader ^ 1]) {
+      return false;
+    }
+    if (i == leader && leader < mate) {
+      ++free_components;
+    }
+    for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+      if (i != j && !is_plus_infinity(matrix_at(i, j))
+          && leader != leaders[j]) {
+        return false;
+      }
+    }
+  }
+  // Each parent is an actual native equality. All remaining constraints
+  // stay within its component and nonemptiness proves their consistency.
+  // Emit one forest per complementary pair, using original edge offsets.
+  if (cgs != nullptr) {
+    PPL_DIRTY_TEMP_COEFFICIENT(numer);
+    PPL_DIRTY_TEMP_COEFFICIENT(denom);
+    for (dimension_type i = 0; i < size; ++i) {
+      const dimension_type predecessor = parent[i];
+      if (i == predecessor || leaders[i] > leaders[i ^ 1]) {
+        continue;
+      }
+      numer_denom(matrix_at(i, predecessor), numer, denom);
+      Linear_Expression equation = denom * Variable(predecessor / 2);
+      if (predecessor % 2 != 0) {
+        equation = -equation;
+      }
+      if (i % 2 == 0) {
+        equation -= denom * Variable(i / 2);
+      }
+      else {
+        equation += denom * Variable(i / 2);
+      }
+      cgs->insert(equation == numer);
+    }
+  }
+  if (non_redundant != nullptr) {
+    std::vector<Bit_Row> selected(size);
+    for (dimension_type i = 0; i < size; ++i) {
+      if (parent[i] != i && leaders[i] < leaders[i ^ 1]) {
+        // Both physical bounds are original inverse directions of one
+        // independent tree equality; each is necessary after the cut.
+        selected[i].set(parent[i]);
+        selected[i ^ 1].set(parent[i] ^ 1);
+      }
+    }
+    non_redundant->swap(selected);
+  }
+  affine_dim = free_components;
+  return true;
+}
+
+template <typename T>
+dimension_type
+Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
+  strong_closure_assign();
+  if (marked_empty()) {
+    if (cgs != nullptr) {
+      cgs->insert(Congruence::zero_dim_false());
+    }
+    return 0;
+  }
+  if (space_dim == 0) {
+    return 0;
+  }
+  // Strictly positive finite bounds make the origin an interior point.
+  bool origin_interior = true;
+  for (dimension_type i = 0; i < 2 * space_dim && origin_interior; ++i) {
+    for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+      const N& bound = matrix_at(i, j);
+      if (i != j && !is_plus_infinity(bound) && !(bound > 0)) {
+        origin_interior = false;
+        break;
+      }
+    }
+  }
+  if (origin_interior) {
+    return space_dim;
+  }
+  if (native_interior_certificate()) {
+    return space_dim;
+  }
+  PPL_DIRTY_TEMP_COEFFICIENT(numer);
+  PPL_DIRTY_TEMP_COEFFICIENT(denom);
+  if (native_box_certificate()) {
+    dimension_type free_coordinates = space_dim;
+    for (dimension_type i = 0; i < 2 * space_dim; i += 2) {
+      if (is_additive_inverse(matrix_at(i, i + 1), matrix_at(i + 1, i))) {
+        --free_coordinates;
+        if (cgs != nullptr) {
+          numer_denom(matrix_at(i + 1, i), numer, denom);
+          denom *= 2;
+          cgs->insert(denom * Variable(i / 2) == numer);
+        }
+      }
+    }
+    return free_coordinates;
+  }
+  dimension_type forest_dimension;
+  if (native_affine_forest_certificate(cgs, forest_dimension)) {
+    return forest_dimension;
+  }
+  std::vector<dimension_type> leaders;
+  if (native_affine_certificate(&leaders)) {
+    dimension_type free_coordinates = 0;
+    for (dimension_type i = 0; i < 2 * space_dim; i += 2) {
+      const dimension_type leader = leaders[i];
+      if (leader == i && leaders[i + 1] == i + 1) {
+        ++free_coordinates;
+      }
+      if (cgs == nullptr) {
+        continue;
+      }
+      if (leader == leaders[i + 1]) {
+        numer_denom(matrix_at(i + 1, i), numer, denom);
+        denom *= 2;
+        cgs->insert(denom * Variable(i / 2) == numer);
+      }
+      else if (leader != i) {
+        numer_denom(matrix_at(i, leader), numer, denom);
+        if (leader % 2 == 0) {
+          cgs->insert(denom * Variable(leader / 2)
+                      - denom * Variable(i / 2) == numer);
+        }
+        else {
+          cgs->insert(denom * Variable(leader / 2)
+                      + denom * Variable(i / 2) + numer == 0);
+        }
+      }
+    }
+    return free_coordinates;
+  }
+  Rounded_Affine_Analysis analysis;
+  compute_rounded_affine_analysis(analysis);
+  const std::vector<dimension_type>& component = analysis.component;
+  dimension_type free_coordinates = 0;
+  PPL_DIRTY_TEMP(mpq_class, offset);
+  PPL_DIRTY_TEMP(mpq_class, term);
+  const auto difference = [&](dimension_type i, dimension_type j) {
+    if (analysis.native) {
+      assign_r(offset, analysis.potential[i], ROUND_NOT_NEEDED);
+      assign_r(term, analysis.potential[j], ROUND_NOT_NEEDED);
+      offset -= term;
+    }
+    else {
+      offset = analysis.exact_potential[i] - analysis.exact_potential[j];
+    }
+  };
+  for (dimension_type i = 0; i < 2 * space_dim; i += 2) {
+    const dimension_type c = component[i];
+    if (c == component[i + 1]) {
+      // Multiple distinct singular components are possible after rounded
+      // closure. Each fixes its own original coordinates independently.
+      if (cgs != nullptr) {
+        difference(i, i + 1);
+        offset /= 2;
+        numer_denom(offset, numer, denom);
+        cgs->insert(denom * Variable(i / 2) == numer);
+      }
+      continue;
+    }
+    const dimension_type leader = analysis.leaders[c];
+    if (leader / 2 == i / 2) {
+      ++free_coordinates;
+      continue;
+    }
+    if (cgs != nullptr) {
+      difference(i, leader);
+      numer_denom(offset, numer, denom);
+      Linear_Expression expr = denom * Variable(i / 2);
+      if (leader % 2 == 0) {
+        expr -= denom * Variable(leader / 2);
+      }
+      else {
+        expr += denom * Variable(leader / 2);
+      }
+      cgs->insert(expr == numer);
+    }
+  }
+  return free_coordinates;
+}
+
+template <typename T>
+bool
+Octagonal_Shape<T>::rounded_entry_implied(
+  const std::vector<Bit_Row>& retained, const std::vector<mpq_class>& potential,
+  dimension_type source, dimension_type target) const {
+  const dimension_type size = matrix.num_rows();
+  const auto kept = [&](dimension_type i, dimension_type j) {
+    if (j < OR_Matrix<N>::row_size(i)) {
+      return retained[i][j];
+    }
+    return retained[j ^ 1][i ^ 1];
+  };
+  std::vector<mpq_class> distance(size), key(size);
+  std::vector<bool> finite(size), settled(size);
+  PPL_DIRTY_TEMP(mpq_class, candidate);
+  const auto shortest_paths = [&](dimension_type from) {
+    std::fill(finite.begin(), finite.end(), false);
+    std::fill(settled.begin(), settled.end(), false);
+    finite[from] = true;
+    distance[from] = 0;
+    key[from] = -potential[from];
+    for (dimension_type step = 0; step < size; ++step) {
+      dimension_type best = size;
+      for (dimension_type i = 0; i < size; ++i) {
+        if (finite[i] && !settled[i]
+            && (best == size || key[i] < key[best])) {
+          best = i;
+        }
+      }
+      if (best == size) {
+        break;
+      }
+      settled[best] = true;
+      for (dimension_type j = 0; j < size; ++j) {
+        if (settled[j] || best == j || !kept(best, j)
+            || is_plus_infinity(matrix_at(best, j))) {
+          continue;
+        }
+        assign_r(candidate, matrix_at(best, j), ROUND_NOT_NEEDED);
+        candidate += distance[best];
+        if (!finite[j] || candidate < distance[j]) {
+          finite[j] = true;
+          distance[j] = candidate;
+          // Feasible potentials make reduced weights nonnegative. The
+          // key d-h orders actual distances without reweighting each edge.
+          key[j] = candidate - potential[j];
+        }
+      }
+    }
+  };
+  PPL_DIRTY_TEMP(mpq_class, bound);
+  PPL_DIRTY_TEMP(mpq_class, unary);
+  assign_r(bound, matrix_at(source, target), ROUND_NOT_NEEDED);
+  shortest_paths(source);
+  if (finite[target]) {
+    if (distance[target] <= bound) {
+      return true;
+    }
+  }
+  if (!finite[source ^ 1]) {
+    return false;
+  }
+  unary = distance[source ^ 1];
+  const dimension_type coherent_target = target ^ 1;
+  shortest_paths(coherent_target);
+  if (!finite[target]) {
+    return false;
+  }
+  candidate = distance[target] + unary;
+  bound *= 2;
+  return candidate <= bound;
+}
+
+template <typename T>
+void
+Octagonal_Shape<T>::compute_rounded_non_redundant_entries(
+  std::vector<Bit_Row>& retained) const {
+  const dimension_type size = matrix.num_rows();
+  retained.resize(size);
+  for (dimension_type i = 0; i < size; ++i) {
+    for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+      if (i != j && !is_plus_infinity(matrix[i][j])) {
+        retained[i].set(j);
+      }
+    }
+  }
+  using namespace Implementation::Shape_Congruence_Queries;
+  const auto get_bound = [&](dimension_type i,
+                             dimension_type j) -> const N& {
+    return matrix_at(i, j);
+  };
+  Exact_Feasibility exact = exact_feasible_potential(size, get_bound);
+  PPL_ASSERT(exact.feasible);
+  // A bound indispensable at its turn remains indispensable after
+  // deleting other bounds. Greedy certified deletion is irredundant.
+  for (dimension_type i = 0; i < size; ++i) {
+    for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+      if (retained[i][j]) {
+        retained[i].clear(j);
+        if (!rounded_entry_implied(retained, exact.potential, i, j)) {
+          retained[i].set(j);
+        }
+      }
+    }
+  }
+}
+
+template <typename T>
+bool
+Octagonal_Shape<T>::is_rounded_reduction_valid(
+  std::vector<Bit_Row> retained) const {
+  using namespace Implementation::Shape_Congruence_Queries;
+  const dimension_type size = matrix.num_rows();
+  const auto get_bound = [&](dimension_type i,
+                             dimension_type j) -> const N& {
+    return matrix_at(i, j);
+  };
+  Exact_Feasibility exact = exact_feasible_potential(size, get_bound);
+  if (!exact.feasible) {
+    return false;
+  }
+  for (dimension_type i = 0; i < size; ++i) {
+    for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+      if (i == j || is_plus_infinity(matrix[i][j])) {
+        continue;
+      }
+      const bool keep = retained[i][j];
+      retained[i].clear(j);
+      const bool implied =
+        rounded_entry_implied(retained, exact.potential, i, j);
+      if (keep) {
+        retained[i].set(j);
+      }
+      if (keep == implied) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
 dimension_type
 Octagonal_Shape<T>::affine_dimension() const {
+  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    return rounded_affine_hull(nullptr);
+  }
   const dimension_type n_rows = matrix.num_rows();
   // A zero-space-dim shape always has affine dimension zero.
   if (n_rows == 0) {
@@ -1052,6 +1793,12 @@ Octagonal_Shape<T>::affine_dimension() const {
 template <typename T>
 Congruence_System
 Octagonal_Shape<T>::minimized_congruences() const {
+  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                || std::numeric_limits<coefficient_type_base>::is_bounded) {
+    Congruence_System cgs(space_dim);
+    rounded_affine_hull(&cgs);
+    return cgs;
+  }
   // Strong closure is necessary to detect emptiness
   // and all (possibly implicit) equalities.
   strong_closure_assign();
@@ -1638,6 +2385,22 @@ Octagonal_Shape<T>::is_strong_coherent() const {
 template <typename T>
 bool
 Octagonal_Shape<T>::is_strongly_reduced() const {
+  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                || std::numeric_limits<coefficient_type_base>::is_bounded
+                || std::numeric_limits<coefficient_type_base>::is_integer) {
+    if (marked_empty()) {
+      return true;
+    }
+    std::vector<Bit_Row> retained(matrix.num_rows());
+    for (dimension_type i = 0; i < matrix.num_rows(); ++i) {
+      for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+        if (i != j && !is_plus_infinity(matrix[i][j])) {
+          retained[i].set(j);
+        }
+      }
+    }
+    return is_rounded_reduction_valid(retained);
+  }
   // This method is only used in assertions: efficiency is not a must.
 
   // An empty octagon is already transitively reduced.
@@ -3223,26 +3986,483 @@ Octagonal_Shape<T>::strong_reduction_assign() const {
 
   // Throw away redundant constraints.
   Octagonal_Shape<T>& x = const_cast<Octagonal_Shape<T>&>(*this);
+  const auto remove_redundant = [&]() {
+    typename OR_Matrix<N>::element_iterator x_i = x.matrix.element_begin();
+    for (dimension_type i = 0; i < 2 * space_dim; ++i) {
+      const Bit_Row& non_red_i = non_red[i];
+      for (dimension_type j = 0,
+             j_end = OR_Matrix<N>::row_size(i); j < j_end; ++j, ++x_i) {
+        if (!non_red_i[j]) {
+          assign_r(*x_i, PLUS_INFINITY, ROUND_NOT_NEEDED);
+        }
+      }
+    }
+    x.reset_strongly_closed();
+  };
 #ifndef NDEBUG
-  const Octagonal_Shape x_copy_before(x);
+  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                || std::numeric_limits<coefficient_type_base>::is_bounded
+                || std::numeric_limits<coefficient_type_base>::is_integer) {
+    PPL_ASSERT(is_rounded_reduction_valid(non_red));
+    remove_redundant();
+  }
+  else {
+    const Octagonal_Shape x_copy_before(x);
+    remove_redundant();
+    const Octagonal_Shape x_copy_after(x);
+    PPL_ASSERT(x_copy_before == x_copy_after);
+    PPL_ASSERT(x.is_strongly_reduced());
+  }
+  PPL_ASSERT(x.OK());
+#else
+  remove_redundant();
 #endif
-  typename OR_Matrix<N>::element_iterator x_i = x.matrix.element_begin();
-  for (dimension_type i = 0; i < 2 * space_dim; ++i) {
-    const Bit_Row& non_red_i = non_red[i];
-    for (dimension_type j = 0,
-           j_end = OR_Matrix<N>::row_size(i); j < j_end; ++j, ++x_i) {
-      if (!non_red_i[j]) {
-        assign_r(*x_i, PLUS_INFINITY, ROUND_NOT_NEEDED);
+}
+
+template <typename T>
+bool
+Octagonal_Shape<T>::native_strict_reduction_certificate(
+  std::vector<Bit_Row>& result) const {
+#if defined(__SIZEOF_INT128__)
+  // Extended floating mantissas need a wider common dyadic scale. Other
+  // coefficient types retain the ordinary 64-bit hardware path.
+  constexpr bool wide_word =
+    !std::numeric_limits<coefficient_type_base>::is_integer
+    && std::numeric_limits<coefficient_type_base>::digits > 53
+    && std::numeric_limits<__int128_t>::is_specialized
+    && std::numeric_limits<__uint128_t>::is_specialized;
+  using Word =
+    typename std::conditional<wide_word, __int128_t, std::int64_t>::type;
+  using UnsignedWord =
+    typename std::conditional<wide_word, __uint128_t, std::uint64_t>::type;
+#else
+  using Word = std::int64_t;
+  using UnsignedWord = std::uint64_t;
+#endif
+  constexpr unsigned word_bits = std::numeric_limits<UnsignedWord>::digits;
+  const dimension_type size = matrix.num_rows();
+  if (size == 0) {
+    return false;
+  }
+  // Reject directly visible equality classes before allocating the exact
+  // strong matrix. Hidden zero classes are checked after exact closure.
+  for (dimension_type i = 0; i < size; ++i) {
+    for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+      if (i != j && !is_plus_infinity(matrix_at(i, j))
+          && is_additive_inverse(matrix_at(i, j), matrix_at(j, i))) {
+        return false;
       }
     }
   }
-  x.reset_strongly_closed();
-#ifndef NDEBUG
-  const Octagonal_Shape x_copy_after(x);
-  PPL_ASSERT(x_copy_before == x_copy_after);
-  PPL_ASSERT(x.is_strongly_reduced());
-  PPL_ASSERT(x.OK());
-#endif
+  // The full temporary matrices can exceed the packed matrix capacity.
+  if (size > std::vector<Word>().max_size() / size) {
+    return false;
+  }
+  // Exact ordinary distances of the original graph at one dyadic scale.
+  const std::size_t entries = std::size_t(size) * size;
+  const Word infinity = std::numeric_limits<Word>::max();
+  std::vector<Word> lower(entries, infinity);
+  // Convert each packed finite bound exactly once. Coherent logical entries
+  // share the cached value; the numerator and denominator exponent suffice
+  // to determine a common binary scale without a rational matrix.
+  std::vector<std::size_t> physical_offsets(std::size_t(size) + 1, 0);
+  for (dimension_type i = 0; i < size; ++i) {
+    const std::size_t row_size = OR_Matrix<N>::row_size(i);
+    if (row_size > std::vector<Word>().max_size()
+                     - physical_offsets[i]
+        || row_size > std::vector<mp_bitcnt_t>().max_size()
+                        - physical_offsets[i]) {
+      return false;
+    }
+    physical_offsets[i + 1] = physical_offsets[i] + row_size;
+  }
+  std::vector<Word> physical_bounds(physical_offsets[size]);
+  std::vector<mp_bitcnt_t> exponents(physical_offsets[size]);
+  mp_bitcnt_t scale = 0;
+  PPL_DIRTY_TEMP(mpq_class, exact_bound);
+  const UnsignedWord positive_limit =
+    static_cast<UnsignedWord>(std::numeric_limits<Word>::max());
+  const auto signed_magnitude = [&](UnsignedWord magnitude, bool negative) {
+    if (negative && magnitude == positive_limit + 1) {
+      return std::numeric_limits<Word>::min();
+    }
+    const Word value = static_cast<Word>(magnitude);
+    return negative ? -value : value;
+  };
+  for (dimension_type i = 0; i < size; ++i) {
+    for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+      const N& bound = matrix_at(i, j);
+      if (i == j || is_plus_infinity(bound)) {
+        continue;
+      }
+      const std::size_t index = physical_offsets[i] + j;
+      if constexpr (std::is_floating_point<coefficient_type_base>::value
+                    && std::numeric_limits<coefficient_type_base>::radix == 2
+                    && std::numeric_limits<coefficient_type_base>::digits > 53
+                    && std::numeric_limits<coefficient_type_base>::digits <= 64) {
+        // Native floating scalar conversion.
+        const auto convert_bound = [&](const N& value_bound,
+                                       Word& numerator_value,
+                                       mp_bitcnt_t& denominator_exponent) {
+          using F = coefficient_type_base;
+          const F value = raw_value(value_bound);
+          if (!std::isfinite(value)) {
+            return false;
+          }
+          if (value == 0) {
+            numerator_value = 0;
+            denominator_exponent = 0;
+            return true;
+          }
+          const bool negative = value < 0;
+          const F absolute = negative ? -value : value;
+          int exponent = 0;
+          const F mantissa = std::frexp(absolute, &exponent);
+          const F significand =
+            std::ldexp(mantissa, std::numeric_limits<F>::digits);
+          // Both operations are exact. Check the unsigned cast's open bound.
+          if (!(significand > 0 && significand < static_cast<F>(0x1p64L))) {
+            return false;
+          }
+          std::uint64_t native_magnitude =
+            static_cast<std::uint64_t>(significand);
+          if (native_magnitude == 0) {
+            return false;
+          }
+          const unsigned zeros = Implementation::first_one(native_magnitude);
+          native_magnitude >>= zeros;
+          // Promote before any shift or comparison at the selected word width.
+          UnsignedWord magnitude = static_cast<UnsignedWord>(native_magnitude);
+          if (std::int64_t(exponent) < std::numeric_limits<std::int64_t>::min()
+                                        + std::numeric_limits<F>::digits) {
+            return false;
+          }
+          const std::int64_t power = std::int64_t(exponent)
+            - std::numeric_limits<F>::digits + std::int64_t(zeros);
+          const UnsignedWord limit = positive_limit + unsigned(negative);
+          if (power >= 0) {
+            if (power >= word_bits || magnitude > (limit >> unsigned(power))) {
+              return false;
+            }
+            magnitude <<= unsigned(power);
+            denominator_exponent = 0;
+          }
+          else {
+            const std::uint64_t denominator_power = std::uint64_t(0)
+              - static_cast<std::uint64_t>(power);
+            if (denominator_power > std::numeric_limits<mp_bitcnt_t>::max()) {
+              return false;
+            }
+            denominator_exponent = static_cast<mp_bitcnt_t>(denominator_power);
+          }
+          if (magnitude > limit) {
+            return false;
+          }
+          numerator_value = signed_magnitude(magnitude, negative);
+          return true;
+        };
+        if (!convert_bound(bound, physical_bounds[index], exponents[index])) {
+          return false;
+        }
+      }
+      else {
+        assign_r(exact_bound, bound, ROUND_NOT_NEEDED);
+        mpz_srcptr denominator = mpq_denref(exact_bound.get_mpq_t());
+        if (mpz_popcount(denominator) != 1) {
+          return false;
+        }
+        mpz_srcptr numerator = mpq_numref(exact_bound.get_mpq_t());
+        if (mpz_sizeinbase(numerator, 2) > word_bits) {
+          return false;
+        }
+        UnsignedWord magnitude = 0;
+        size_t words = 0;
+        mpz_export(&magnitude, &words, 1, sizeof(magnitude), 0, 0, numerator);
+        const bool negative = mpz_sgn(numerator) < 0;
+        if (words > 1 || magnitude > positive_limit + unsigned(negative)) {
+          return false;
+        }
+        physical_bounds[index] = signed_magnitude(magnitude, negative);
+        exponents[index] = mpz_scan1(denominator, 0);
+      }
+      scale = std::max(scale, exponents[index]);
+    }
+  }
+  // Every shift is unsigned and guarded before execution. In particular,
+  // neither signed negation of the minimum word value nor a shift by the
+  // word width is evaluated.
+  for (dimension_type i = 0; i < size; ++i) {
+    for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+      if (i == j || is_plus_infinity(matrix_at(i, j))) {
+        continue;
+      }
+      const std::size_t index = physical_offsets[i] + j;
+      const Word value = physical_bounds[index];
+      const bool negative = value < 0;
+      UnsignedWord magnitude = negative
+        ? UnsignedWord(0) - static_cast<UnsignedWord>(value)
+        : static_cast<UnsignedWord>(value);
+      const mp_bitcnt_t shift = scale - exponents[index];
+      const UnsignedWord limit = positive_limit + unsigned(negative);
+      if (magnitude != 0) {
+        if (shift >= word_bits || magnitude > (limit >> shift)) {
+          return false;
+        }
+        magnitude <<= shift;
+      }
+      physical_bounds[index] = signed_magnitude(magnitude, negative);
+      // The maximum word value is reserved for infinity, including in
+      // unretained bounds.
+      if (physical_bounds[index] == infinity) {
+        return false;
+      }
+    }
+  }
+  const auto cached_bound = [&](dimension_type i, dimension_type j) {
+    if (j < OR_Matrix<N>::row_size(i)) {
+      return physical_bounds[physical_offsets[i] + j];
+    }
+    return physical_bounds[physical_offsets[j ^ 1] + (i ^ 1)];
+  };
+  const auto checked_sum = [](Word a, Word b, Word& sum_result) {
+    const Word max = std::numeric_limits<Word>::max();
+    const Word min = std::numeric_limits<Word>::min();
+    if ((b > 0 && a > max - b) || (b < 0 && a < min - b)) {
+      return false;
+    }
+    sum_result = a + b;
+    // A finite sum equal to the sentinel must take the exact fallback.
+    return sum_result != max;
+  };
+  const auto pos = [size](dimension_type i, dimension_type j) {
+    return std::size_t(i) * size + j;
+  };
+  for (dimension_type i = 0; i < size; ++i) {
+    for (dimension_type j = 0; j < size; ++j) {
+      const std::size_t index = pos(i, j);
+      if (i == j) {
+        lower[index] = 0;
+      }
+      else if (!is_plus_infinity(matrix_at(i, j))) {
+        lower[index] = cached_bound(i, j);
+      }
+    }
+  }
+  // A complete graph permits a branch-free inner loop after range and
+  // exact feasibility checks. Direct reverse edges bound every shortest path.
+  const Word hot_limit = (infinity - 1) / 2;
+  bool complete_bounded = true;
+  for (const Word bound : lower) {
+    if (bound > hot_limit || bound < -hot_limit) {
+      complete_bounded = false;
+      break;
+    }
+  }
+  if (complete_bounded) {
+    std::vector<Word> potential(size, 0);
+    for (dimension_type i = 0; i < size; ++i) {
+      const Word* const row_i = &lower[pos(i, 0)];
+      for (dimension_type j = 0; j < size; ++j) {
+        potential[j] = std::min(potential[j], row_i[j]);
+      }
+    }
+    for (dimension_type i = 0; i < size && complete_bounded; ++i) {
+      const Word* const row_i = &lower[pos(i, 0)];
+      for (dimension_type j = 0; j < size; ++j) {
+        // Both potentials lie in [-hot_limit,0], so subtraction fits.
+        if (potential[j] - potential[i] > row_i[j]) {
+          complete_bounded = false;
+          break;
+        }
+      }
+    }
+  }
+  if (complete_bounded) {
+    // A single physical triangle pass can both certify exact native strong
+    // closure and select its facets, avoiding a second full Floyd closure.
+    std::vector<Bit_Row> canonical_mask(size);
+    bool canonical = true;
+    for (dimension_type i = 0; i < size && canonical; ++i) {
+      for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+        if (i == j) {
+          continue;
+        }
+        const Word bound = lower[pos(i, j)];
+        if (bound + lower[pos(j, i)] <= 0) {
+          canonical = false;
+          break;
+        }
+        bool essential = true;
+        if (j != (i ^ 1)) {
+          const Word half = lower[pos(i, i ^ 1)]
+                                    + lower[pos(j ^ 1, j)];
+          if (half < bound + bound) {
+            canonical = false;
+            break;
+          }
+          essential = half != bound + bound;
+        }
+        for (dimension_type k = 0; k < size; ++k) {
+          if (k == i || k == j) {
+            continue;
+          }
+          const Word path = lower[pos(i, k)] + lower[pos(k, j)];
+          if (path < bound) {
+            canonical = false;
+            break;
+          }
+          if (path == bound) {
+            essential = false;
+          }
+        }
+        if (!canonical) {
+          break;
+        }
+        if (essential) {
+          canonical_mask[i].set(j);
+        }
+      }
+    }
+    if (canonical) {
+      result.swap(canonical_mask);
+      return true;
+    }
+  }
+  if (complete_bounded) {
+    for (dimension_type k = 0; k < size; ++k) {
+      const Word* const row_k = &lower[pos(k, 0)];
+      if (row_k[k] < 0) {
+        return false;
+      }
+      for (dimension_type i = 0; i < size; ++i) {
+        Word* const row_i = &lower[pos(i, 0)];
+        const Word left = row_i[k];
+        for (dimension_type j = 0; j < size; ++j) {
+          const Word sum = left + row_k[j];
+          row_i[j] = std::min(row_i[j], sum);
+        }
+      }
+    }
+  }
+  else {
+    for (dimension_type k = 0; k < size; ++k) {
+      const Word* const row_k = &lower[pos(k, 0)];
+      if (row_k[k] < 0) {
+        return false;
+      }
+      for (dimension_type i = 0; i < size; ++i) {
+        Word* const row_i = &lower[pos(i, 0)];
+        const Word left = row_i[k];
+        if (left == infinity) {
+          continue;
+        }
+        const Word low = left < 0
+          ? std::numeric_limits<Word>::min() - left
+          : std::numeric_limits<Word>::min();
+        const Word high = left > 0 ? infinity - left : infinity;
+        for (dimension_type j = 0; j < size; ++j) {
+          const Word right = row_k[j];
+          if (right == infinity) {
+            continue;
+          }
+          // Limits include signed overflow and the reserved infinity sentinel.
+          if (right < low || right >= high) {
+            return false;
+          }
+          const Word sum = left + right;
+          if (sum < row_i[j]) {
+            row_i[j] = sum;
+          }
+        }
+      }
+    }
+  }
+  // Build the exact strong matrix at twice the common dyadic scale.
+  // Snapshot ordinary unary distances before overwriting ordinary cells.
+  std::vector<Word> unary(size);
+  for (dimension_type i = 0; i < size; ++i) {
+    unary[i] = lower[pos(i, i ^ 1)];
+  }
+  for (dimension_type i = 0; i < size; ++i) {
+    for (dimension_type j = 0; j < size; ++j) {
+      Word strong = infinity;
+      if (lower[pos(i, j)] != infinity
+          && !checked_sum(lower[pos(i, j)], lower[pos(i, j)], strong)) {
+        return false;
+      }
+      if (unary[i] != infinity && unary[j ^ 1] != infinity) {
+        Word half_sum;
+        if (!checked_sum(unary[i], unary[j ^ 1], half_sum)) {
+          return false;
+        }
+        if (half_sum < strong) {
+          strong = half_sum;
+        }
+      }
+      lower[pos(i, j)] = strong;
+    }
+  }
+  for (dimension_type i = 0; i < size; ++i) {
+    if (lower[pos(i, i)] < 0) {
+      return false;
+    }
+    for (dimension_type j = 0; j < i; ++j) {
+      if (lower[pos(i, j)] != infinity && lower[pos(j, i)] != infinity) {
+        Word cycle;
+        if (!checked_sum(lower[pos(i, j)], lower[pos(j, i)], cycle)
+            || cycle <= 0) {
+          return false;
+        }
+      }
+    }
+  }
+  // Without zero classes the octagon is full-dimensional. Strict triangle
+  // and strong-half margins identify exactly its original facet bounds.
+  std::vector<Bit_Row> selected(size);
+  for (dimension_type i = 0; i < size; ++i) {
+    for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+      if (i == j || is_plus_infinity(matrix_at(i, j))) {
+        continue;
+      }
+      const Word canonical = lower[pos(i, j)];
+      Word original;
+      if (!checked_sum(cached_bound(i, j), cached_bound(i, j), original)) {
+        return false;
+      }
+      if (original != canonical) {
+        continue;
+      }
+      if (j != (i ^ 1) && unary[i] != infinity && unary[j ^ 1] != infinity) {
+        Word half_sum;
+        if (!checked_sum(unary[i], unary[j ^ 1], half_sum)) {
+          return false;
+        }
+        if (half_sum <= canonical) {
+          continue;
+        }
+      }
+      bool essential = true;
+      for (dimension_type k = 0; k < size; ++k) {
+        if (k == i || k == j || lower[pos(i, k)] == infinity
+            || lower[pos(k, j)] == infinity) {
+          continue;
+        }
+        Word path;
+        if (!checked_sum(lower[pos(i, k)], lower[pos(k, j)], path)) {
+          return false;
+        }
+        if (path <= canonical) {
+          essential = false;
+          break;
+        }
+      }
+      if (essential) {
+        selected[i].set(j);
+      }
+    }
+  }
+  result.swap(selected);
+  return true;
 }
 
 template <typename T>
@@ -3252,6 +4472,44 @@ Octagonal_Shape<T>
   // Private method: the caller has to ensure the following.
   PPL_ASSERT(space_dim > 0 && !marked_empty() && marked_strongly_closed());
   PPL_ASSERT(non_redundant.empty());
+
+  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                || std::numeric_limits<coefficient_type_base>::is_bounded
+                || std::numeric_limits<coefficient_type_base>::is_integer) {
+    if (native_box_certificate()) {
+      non_redundant.resize(2 * space_dim);
+      for (dimension_type i = 0; i < 2 * space_dim; ++i) {
+        if (!is_plus_infinity(matrix_at(i, i ^ 1))) {
+          non_redundant[i].set(i ^ 1);
+        }
+      }
+      return;
+    }
+    if (!native_affine_certificate()) {
+      dimension_type forest_dimension;
+      if (native_affine_forest_certificate(nullptr, forest_dimension,
+                                           &non_redundant)) {
+        return;
+      }
+      constexpr bool unbounded_exact =
+        std::numeric_limits<coefficient_type_base>::is_exact
+        && !std::numeric_limits<coefficient_type_base>::is_bounded;
+      if constexpr (!unbounded_exact) {
+        if (native_strict_reduction_certificate(non_redundant)) {
+          return;
+        }
+      }
+      if (!native_exact_closure_certificate()) {
+        if constexpr (unbounded_exact) {
+          if (native_strict_reduction_certificate(non_redundant)) {
+            return;
+          }
+        }
+        compute_rounded_non_redundant_entries(non_redundant);
+        return;
+      }
+    }
+  }
 
   // Initialize `non_redundant' as if it was an OR_Matrix of booleans
   // (initially set to false).
