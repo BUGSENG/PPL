@@ -542,6 +542,67 @@ run_test09() {
 
 template <typename T>
 bool
+run_test10() {
+  const Variable A(0), B(1);
+  // Missing unary bounds must not turn a proper, unbounded set into an
+  // affine equality. The third coordinate is completely unconstrained.
+  Constraint_System partial;
+  partial.insert(A >= 1);
+  partial.insert(A <= 2);
+  partial.insert(A-B <= 1);
+  bool ok = check_exports<T>(3, partial);
+
+  // A finite interval combined with an equality has dimension one, even
+  // though each coordinate separately has distinct finite endpoints.
+  Constraint_System line;
+  line.insert(A >= 0);
+  line.insert(A <= 1);
+  line.insert(A-B == 1);
+  ok = check_exports<T>(2, line) && ok;
+
+  // Integer bounds also represent fractional interior points.
+  Constraint_System unit_box;
+  unit_box.insert(A >= 0);
+  unit_box.insert(A <= 1);
+  unit_box.insert(B >= -2);
+  unit_box.insert(B <= -1);
+  ok = check_exports<T>(2, unit_box) && ok;
+
+  typedef typename Octagonal_Shape<T>::coefficient_type N;
+  if (!std::numeric_limits<N>::is_integer) {
+    // These exactly representable dyadic intervals remain full dimensional
+    // although neither contains an integer or a quarter-integer point.
+    Constraint_System narrow;
+    narrow.insert(64*A >= 1);
+    narrow.insert(64*A <= 2);
+    narrow.insert(64*B >= -6);
+    narrow.insert(64*B <= -4);
+    ok = check_exports<T>(2, narrow) && ok;
+  }
+  if (std::numeric_limits<N>::digits >= 53
+      || (std::numeric_limits<N>::is_exact
+          && !std::numeric_limits<N>::is_bounded)) {
+    // Large opposite coordinates require accurate sums and differences.
+    // Translating their centers by one must preserve their dimension and
+    // the exact represented intervals on either side of the large value.
+    Coefficient large = 1;
+    large <<= 50;
+    for (int offset : {-1, 0, 1}) {
+      const Coefficient center = large + offset;
+      Constraint_System translated;
+      translated.insert(A >= center-1);
+      translated.insert(A <= center+1);
+      translated.insert(B >= -center-1);
+      translated.insert(B <= -center+1);
+      ok = check_exports<T>(2, translated) && ok;
+    }
+  }
+  return ok;
+}
+
+
+template <typename T>
+bool
 run_numeric_group(unsigned group) {
   switch (group) {
   case 4:
@@ -556,6 +617,8 @@ run_numeric_group(unsigned group) {
     return run_test08<T>();
   case 9:
     return run_test09<T>();
+  case 10:
+    return run_test10<T>();
   default:
     return false;
   }
@@ -606,6 +669,11 @@ bool
 test09() {
   return run_all_numeric_types(9);
 }
+
+bool
+test10() {
+  return run_all_numeric_types(10);
+}
 } // namespace
 
 BEGIN_MAIN
@@ -618,4 +686,5 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(test10);
 END_MAIN

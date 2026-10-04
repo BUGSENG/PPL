@@ -1497,7 +1497,18 @@ Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
   for (dimension_type i = 0; i < 2 * space_dim && origin_interior; ++i) {
     for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
       const N& bound = matrix_at(i, j);
-      if (i != j && !is_plus_infinity(bound) && !(bound > 0)) {
+      if constexpr (std::is_floating_point<coefficient_type_base>::value
+                    && std::numeric_limits<coefficient_type_base>::is_iec559
+                    && std::numeric_limits<coefficient_type_base>::digits
+                         <= 64) {
+        // Primitive IEEE comparison accepts +infinity without invoking
+        // Checked_Number's mixed-policy comparison preconditions.
+        if (i != j && !(raw_value(bound) > 0)) {
+          origin_interior = false;
+          break;
+        }
+      }
+      else if (i != j && !is_plus_infinity(bound) && !(bound > 0)) {
         origin_interior = false;
         break;
       }
