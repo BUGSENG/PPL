@@ -1613,13 +1613,28 @@ template <typename T>
 bool
 Octagonal_Shape<T>::rounded_entry_implied(
   const std::vector<Bit_Row>& retained, const std::vector<mpq_class>& potential,
-  dimension_type source, dimension_type target) const {
+  dimension_type source, dimension_type target,
+  const Octagonal_Shape* context) const {
   const dimension_type size = matrix.num_rows();
   const auto kept = [&](dimension_type i, dimension_type j) {
     if (j < OR_Matrix<N>::row_size(i)) {
       return retained[i][j];
     }
     return retained[j ^ 1][i ^ 1];
+  };
+  const auto get_bound = [&](dimension_type i, dimension_type j) -> const N& {
+    const N& own = matrix_at(i, j);
+    if (context != nullptr) {
+      const N& contextual = context->matrix_at(i, j);
+      if (!kept(i, j) || contextual < own) {
+        return contextual;
+      }
+    }
+    return own;
+  };
+  const auto have_edge = [&](dimension_type i, dimension_type j) {
+    return i != j && (kept(i, j) || context != nullptr)
+      && !is_plus_infinity(get_bound(i, j));
   };
   std::vector<mpq_class> distance(size), key(size);
   std::vector<bool> finite(size), settled(size);
@@ -1643,11 +1658,10 @@ Octagonal_Shape<T>::rounded_entry_implied(
       }
       settled[best] = true;
       for (dimension_type j = 0; j < size; ++j) {
-        if (settled[j] || best == j || !kept(best, j)
-            || is_plus_infinity(matrix_at(best, j))) {
+        if (settled[j] || !have_edge(best, j)) {
           continue;
         }
-        assign_r(candidate, matrix_at(best, j), ROUND_NOT_NEEDED);
+        assign_r(candidate, get_bound(best, j), ROUND_NOT_NEEDED);
         candidate += distance[best];
         if (!finite[j] || candidate < distance[j]) {
           finite[j] = true;
@@ -1708,7 +1722,7 @@ Octagonal_Shape<T>::compute_rounded_non_redundant_entries(
     for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
       if (retained[i][j]) {
         retained[i].clear(j);
-        if (!rounded_entry_implied(retained, exact.potential, i, j)) {
+        if (!rounded_entry_implied(retained, exact.potential, i, j, nullptr)) {
           retained[i].set(j);
         }
       }
@@ -1738,7 +1752,7 @@ Octagonal_Shape<T>::is_rounded_reduction_valid(
       const bool keep = retained[i][j];
       retained[i].clear(j);
       const bool implied =
-        rounded_entry_implied(retained, exact.potential, i, j);
+        rounded_entry_implied(retained, exact.potential, i, j, nullptr);
       if (keep) {
         retained[i].set(j);
       }
@@ -1747,6 +1761,64 @@ Octagonal_Shape<T>::is_rounded_reduction_valid(
       }
     }
   }
+  return true;
+}
+
+template <typename T>
+bool
+Octagonal_Shape<T>::rounded_simplify_using_context_assign(
+  const Octagonal_Shape& context, const bool box) {
+  Octagonal_Shape target(*this);
+  target.intersection_assign(context);
+  const bool intersects = !target.is_empty();
+  if (box) {
+    // Every binary bound of this shape follows from its unary bounds.
+    // Drop a unary bound only when the context's own cell implies it.
+    // This preserves the meet even if the context is not itself a box.
+    for (dimension_type i = 0; i < matrix.num_rows(); ++i) {
+      for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+        if (j != (i ^ 1) || matrix[i][j] >= context.matrix[i][j]) {
+          assign_r(matrix[i][j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+        }
+      }
+    }
+    reset_strongly_closed();
+    return intersects;
+  }
+  if (!intersects) {
+    // Keeping the original shape preserves its empty intersection.
+    return false;
+  }
+  using namespace Implementation::Shape_Congruence_Queries;
+  const dimension_type size = matrix.num_rows();
+  const auto get_bound = [&](dimension_type i,
+                             dimension_type j) -> const N& {
+    return target.matrix_at(i, j);
+  };
+  Exact_Feasibility exact = exact_feasible_potential(size, get_bound);
+  PPL_ASSERT(exact.feasible);
+  std::vector<Bit_Row> retained;
+  non_redundant_matrix_entries(retained);
+  for (dimension_type i = 0; i < size; ++i) {
+    for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+      if (retained[i][j]) {
+        retained[i].clear(j);
+        if (context.matrix[i][j] > matrix[i][j]
+            && !rounded_entry_implied(retained, exact.potential, i, j,
+                                      &context)) {
+          retained[i].set(j);
+        }
+      }
+    }
+  }
+  for (dimension_type i = 0; i < size; ++i) {
+    for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+      if (!retained[i][j]) {
+        assign_r(matrix[i][j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+      }
+    }
+  }
+  reset_strongly_closed();
   return true;
 }
 
@@ -4824,6 +4896,16 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
     return false;
   }
 
+  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                || std::numeric_limits<coefficient_type_base>::is_bounded
+                || std::numeric_limits<coefficient_type_base>::is_integer) {
+    const bool box = native_box_certificate() && y.native_box_certificate();
+    if (box || (!native_affine_certificate()
+                && !native_exact_closure_certificate())) {
+      return rounded_simplify_using_context_assign(y, box);
+    }
+  }
+
   // Here `x' and `y' are not empty and strongly closed;
   // also, `x' does not contain `y'.
   // Let `target' be the intersection of `x' and `y'.
@@ -4998,7 +5080,19 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
       }
     }
   }
-  // This point should be unreachable.
+  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                || std::numeric_limits<coefficient_type_base>::is_bounded
+                || std::numeric_limits<coefficient_type_base>::is_integer) {
+    // All bounds of a complete original-X basis have been considered.
+    // Rounded YY caches can miss the sufficient native containment test,
+    // but YY and target now represent the same exact intersection.
+    if (res_num_non_redundant < x_num_non_redundant) {
+      res.reset_strongly_closed();
+      x.m_swap(res);
+    }
+    return bool_result;
+  }
+  // This point should be unreachable for unbounded rational arithmetic.
   PPL_UNREACHABLE;
   return false;
 }

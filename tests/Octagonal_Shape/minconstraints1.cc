@@ -465,6 +465,81 @@ run_test08() {
 }
 
 
+// Reduction also supplies native bounds to these core consumers. Compare
+// represented sets directly, without invoking another octagon query as oracle.
+template <typename T>
+bool
+check_context_export_consumer(Octagonal_Shape<T> x,
+                              const Octagonal_Shape<T>& context) {
+  const C_Polyhedron before(x.constraints()), saved_context(context.constraints());
+  C_Polyhedron expected(before);
+  expected.intersection_assign(saved_context);
+  const bool result = x.simplify_using_context_assign(context);
+  const C_Polyhedron simplified(x.constraints());
+  C_Polyhedron actual(simplified);
+  actual.intersection_assign(saved_context);
+  return simplified.contains(before) && actual == expected
+    && C_Polyhedron(context.constraints()) == saved_context
+    && (result || expected.is_empty());
+}
+
+template <typename T>
+bool
+check_widening_export_consumer(Octagonal_Shape<T> x,
+                               const Octagonal_Shape<T>& previous) {
+  const C_Polyhedron before(x.constraints()), old(previous.constraints());
+  if (!before.contains(old)) {
+    return false;
+  }
+  x.BHMZ05_widening_assign(previous);
+  const C_Polyhedron result(x.constraints());
+  return result.contains(before) && result.contains(old)
+    && C_Polyhedron(previous.constraints()) == old;
+}
+
+template <typename T>
+bool
+run_test09() {
+  const Variable A(0), B(1), C(2), D(3);
+  Coefficient large, small;
+  chain_offsets<T>(large, small);
+  Octagonal_Shape<T> chain(3);
+  chain.add_constraint(A-B == large);
+  chain.add_constraint(B-C == small);
+  Octagonal_Shape<T> context(3);
+  context.add_constraint(C >= 0);
+  bool ok = check_context_export_consumer(chain, context);
+  Octagonal_Shape<T> disjoint(chain), negative(3);
+  disjoint.add_constraint(C >= 0);
+  negative.add_constraint(C <= -1);
+  ok = check_context_export_consumer(disjoint, negative) && ok;
+
+  Octagonal_Shape<T> larger(chain), smaller(chain);
+  larger.add_constraint(C >= -1);
+  larger.add_constraint(C <= 3);
+  smaller.add_constraint(C >= 0);
+  smaller.add_constraint(C <= 2);
+  ok = check_widening_export_consumer(larger, smaller) && ok;
+
+  typedef typename Octagonal_Shape<T>::coefficient_type N;
+  Coefficient denominator = 1, numerator = 1;
+  if (!std::numeric_limits<N>::is_integer) {
+    denominator <<= std::numeric_limits<N>::is_exact
+      ? 53 : std::numeric_limits<N>::digits;
+    numerator = (2*denominator)/3;
+    if (numerator % 2 == 0) {
+      ++numerator;
+    }
+  }
+  Octagonal_Shape<T> nonleader(4), dyadic_context(4);
+  nonleader.add_constraint(C-D == -2);
+  nonleader.add_constraint(-denominator*(B+D) >= numerator);
+  dyadic_context.add_constraint(B >= 0);
+  dyadic_context.add_constraint(D <= 3);
+  return check_context_export_consumer(nonleader, dyadic_context) && ok;
+}
+
+
 template <typename T>
 bool
 run_numeric_group(unsigned group) {
@@ -479,6 +554,8 @@ run_numeric_group(unsigned group) {
     return run_test07<T>();
   case 8:
     return run_test08<T>();
+  case 9:
+    return run_test09<T>();
   default:
     return false;
   }
@@ -525,6 +602,10 @@ test08() {
   return run_all_numeric_types(8);
 }
 
+bool
+test09() {
+  return run_all_numeric_types(9);
+}
 } // namespace
 
 BEGIN_MAIN
@@ -536,4 +617,5 @@ BEGIN_MAIN
   DO_TEST(test06);
   DO_TEST(test07);
   DO_TEST(test08);
+  DO_TEST(test09);
 END_MAIN

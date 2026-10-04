@@ -1213,6 +1213,13 @@ public:
     "meet-preserving simplification" of \p *this with respect to \p y.
     If \c false is returned, then the intersection is empty.
 
+    When arithmetic can round, including integer halving, exact graph
+    traversal may be needed. Its worst-case complexity is \f$O(n^4)\f$
+    time, with \f$O(n)\f$ rational temporary storage and \f$O(n^2)\f$
+    bits for entry selection. A native integer certificate may additionally
+    use \f$O(n^2)\f$ temporary integer storage. Here \f$n\f$ is the
+    space dimension.
+
     \exception std::invalid_argument
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
@@ -2182,7 +2189,8 @@ private:
 
   bool rounded_entry_implied(const std::vector<Bit_Row>& retained,
                              const std::vector<mpq_class>& potential,
-                             dimension_type source, dimension_type target) const;
+                             dimension_type source, dimension_type target,
+                             const Octagonal_Shape* context) const;
 
   //! Select original native entries with exact retained-graph implications.
   /*!
@@ -2193,6 +2201,9 @@ private:
     std::vector<Bit_Row>& retained) const;
 
   bool is_rounded_reduction_valid(std::vector<Bit_Row> retained) const;
+
+  bool rounded_simplify_using_context_assign(const Octagonal_Shape& context,
+                                             bool box);
 
   //! Compute the (zero-equivalence classes) successor relation.
   /*!
