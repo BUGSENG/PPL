@@ -34,6 +34,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <vector>
 #include <cstdint>
 #include <cmath>
+#include <cstring>
 #include <type_traits>
 #include <deque>
 #include <string>
@@ -1064,6 +1065,114 @@ Octagonal_Shape<T>::native_box_certificate() const {
 
 template <typename T>
 bool
+Octagonal_Shape<T>::native_quarter_grid_certificate(
+  const std::vector<N>& point) const {
+#if PPL_SUPPORTED_DOUBLE
+  if constexpr (std::is_floating_point<coefficient_type_base>::value
+                && std::numeric_limits<coefficient_type_base>::is_iec559
+                && std::numeric_limits<coefficient_type_base>::radix == 2
+                && std::numeric_limits<coefficient_type_base>::digits > 64) {
+    if constexpr (std::is_same<typename Float<coefficient_type_base>::Binary,
+                               float_ieee754_quad>::value
+                  && std::is_same<typename Float<double>::Binary,
+                                  float_ieee754_double>::value
+                  && std::numeric_limits<double>::is_iec559
+                  && std::numeric_limits<double>::radix == 2
+                  && std::numeric_limits<double>::digits == 53
+                  && sizeof(coefficient_type_base)
+                       == sizeof(float_ieee754_quad)
+                  && sizeof(double) == sizeof(float_ieee754_double)) {
+      const dimension_type size = matrix.num_rows();
+      std::vector<double> approximate(size);
+      for (dimension_type i = 0; i < size; i += 2) {
+        const auto value = raw_value(point[i]);
+        // The gate rejects unordered values and makes narrowing safe.
+        if (!(value >= -0x1p50 && value <= 0x1p50)) {
+          return false;
+        }
+        const double candidate = static_cast<double>(value);
+        approximate[i] = std::round(4 * candidate) * 0.25;
+        approximate[i ^ 1] = -approximate[i];
+      }
+      for (dimension_type i = 0; i < size; ++i) {
+        for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+          if (i == j) {
+            continue;
+          }
+          // Quarter-scaled coordinates have magnitude at most 2^52.
+          // Their differences have magnitude at most 2^53, so this
+          // subtraction is exact in binary64 under every FE mode.
+          const double difference_value = approximate[j] - approximate[i];
+          float_ieee754_double difference;
+          std::memcpy(&difference, &difference_value, sizeof(difference));
+          const std::uint32_t difference_high = difference.msp;
+          const std::uint32_t difference_low = difference.lsp;
+          const std::uint32_t exponent = (difference_high >> 20) & 0x7ff;
+          std::uint64_t high = 0, low = 0;
+          if ((difference_high & ~float_ieee754_double::MSP_SGN_MASK) != 0
+              || difference_low != 0) {
+            // Nonzero grid differences are normal, finite and >=1/4.
+            // Refuse any other encoding rather than silently certify it.
+            if (exponent == 0 || exponent == 0x7ff) {
+              return false;
+            }
+            // Widen exactly: rebias the normal exponent, preserve all
+            // 52 fraction bits and fill the remaining 60 bits with zero.
+            high = (std::uint64_t(difference_high
+                                 & float_ieee754_double::MSP_SGN_MASK)
+                    << 32)
+              | (std::uint64_t(exponent + 15360) << 48)
+              | (std::uint64_t(difference_high & 0xfffff) << 28)
+              | (std::uint64_t(difference_low) >> 4);
+            low = std::uint64_t(difference_low & 0xf) << 60;
+          }
+          // Either signed zero above is normalized to the same zero.
+          const auto& bound_value = raw_value(matrix_at(i, j));
+          float_ieee754_quad bound;
+          std::memcpy(&bound, &bound_value, sizeof(bound));
+          const std::uint64_t bound_high = bound.msp;
+          const std::uint64_t bound_low = bound.lsp;
+          const std::uint64_t sign = float_ieee754_quad::MSP_SGN_MASK;
+          const std::uint64_t magnitude = high & ~sign;
+          const std::uint64_t bound_magnitude = bound_high & ~sign;
+          // Both high-fraction and low-fraction NaNs must be rejected.
+          // The two exact infinity encodings remain valid comparisons.
+          if (bound_magnitude > float_ieee754_quad::MSP_POS_INF
+              || (bound_magnitude == float_ieee754_quad::MSP_POS_INF
+                  && bound_low != 0)) {
+            return false;
+          }
+          const bool negative = (high & sign) != 0;
+          const bool bound_negative = (bound_high & sign) != 0
+            && (bound_magnitude != 0 || bound_low != 0);
+          if (negative != bound_negative) {
+            if (!negative) {
+              return false;
+            }
+          }
+          else if (negative) {
+            // Magnitude ordering reverses for two negative numbers.
+            if (!(magnitude > bound_magnitude
+                  || (magnitude == bound_magnitude && low > bound_low))) {
+              return false;
+            }
+          }
+          else if (!(magnitude < bound_magnitude
+                     || (magnitude == bound_magnitude && low < bound_low))) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+  }
+#endif
+  (void) point;
+  return false;
+}
+
+template <typename T>
+bool
 Octagonal_Shape<T>::native_interior_certificate() const {
   const dimension_type size = matrix.num_rows();
   // Missing or fixed unary bounds reject this candidate before
@@ -1118,6 +1227,27 @@ Octagonal_Shape<T>::native_interior_certificate() const {
       return false;
     }
   }
+#if PPL_SUPPORTED_DOUBLE
+  if constexpr (std::is_floating_point<coefficient_type_base>::value
+                && std::numeric_limits<coefficient_type_base>::is_iec559
+                && std::numeric_limits<coefficient_type_base>::radix == 2
+                && std::numeric_limits<coefficient_type_base>::digits > 64) {
+    if constexpr (std::is_same<typename Float<coefficient_type_base>::Binary,
+                               float_ieee754_quad>::value
+                  && std::is_same<typename Float<double>::Binary,
+                                  float_ieee754_double>::value
+                  && std::numeric_limits<double>::is_iec559
+                  && std::numeric_limits<double>::radix == 2
+                  && std::numeric_limits<double>::digits == 53
+                  && sizeof(coefficient_type_base)
+                       == sizeof(float_ieee754_quad)
+                  && sizeof(double) == sizeof(float_ieee754_double)) {
+      if (native_quarter_grid_certificate(point)) {
+        return true;
+      }
+    }
+  }
+#endif
   if constexpr (std::is_floating_point<coefficient_type_base>::value
                 && std::numeric_limits<coefficient_type_base>::is_iec559) {
     // Under strict floating semantics, every standard rounding mode is

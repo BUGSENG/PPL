@@ -2159,6 +2159,9 @@ private:
   //! Certify that native unary bounds imply every stored binary bound.
   bool native_box_certificate() const;
 
+  //! Certify a strict coherent point on a binary64 quarter grid.
+  bool native_quarter_grid_certificate(const std::vector<N>& point) const;
+
   //! Certify a strict coherent point chosen from unary midpoints.
   bool native_interior_certificate() const;
 
