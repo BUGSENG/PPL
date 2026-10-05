@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
+#include <iterator>
 
 namespace {
 
@@ -50,8 +52,198 @@ test01() {
   return ok;
 }
 
+// Check the contract without choosing a particular simplified constraint basis.
+// For self-aliasing, the context of the meet is the saved original polyhedron.
+bool
+check_simplification(const char* label, NNC_Polyhedron& actual,
+                     NNC_Polyhedron& context,
+                     const NNC_Polyhedron& expected_meet) {
+  const NNC_Polyhedron original(actual), saved_context(context);
+  const bool self_alias = &actual == &context;
+  const dimension_type dimension = original.space_dimension();
+  NNC_Polyhedron original_meet(original);
+  original_meet.intersection_assign(saved_context);
+  const bool returned = actual.simplify_using_context_assign(context);
+  const bool valid = actual.OK() && context.OK();
+  const bool dimensions_ok = actual.space_dimension() == dimension
+    && context.space_dimension() == dimension
+    && expected_meet.space_dimension() == dimension;
+  const bool context_ok = self_alias || context == saved_context;
+  // Intersection, equality and containment with these saved NNC operands
+  // also check topology compatibility through the public interface.
+  NNC_Polyhedron simplified_meet(actual);
+  simplified_meet.intersection_assign(saved_context);
+  const bool meet_ok = original_meet == expected_meet
+    && simplified_meet == expected_meet;
+  const bool enlargement_ok = actual.contains(original);
+  const Constraint_System& original_cs = original.minimized_constraints();
+  const Constraint_System& simplified_cs = actual.minimized_constraints();
+  const auto original_count
+    = std::distance(original_cs.begin(), original_cs.end());
+  const auto simplified_count
+    = std::distance(simplified_cs.begin(), simplified_cs.end());
+  const bool count_ok = simplified_count <= original_count;
+  // An empty meet need not cause false; false must imply an empty meet.
+  const bool return_ok = returned || expected_meet.is_empty();
+  nout << label << ": returned=" << returned << ", meet_ok=" << meet_ok
+       << ", enlargement_ok=" << enlargement_ok
+       << ", context_ok=" << context_ok << ", dimensions_ok=" << dimensions_ok
+       << ", valid=" << valid
+       << ", constraints=" << original_count << " -> " << simplified_count
+       << '\n';
+  return valid && dimensions_ok && context_ok && meet_ok
+    && enlargement_ok && count_ok && return_ok;
+}
+
+bool
+test02() {
+  const Variable A(0);
+  const std::array<Constraint, 3> contexts = {{A == 0, A >= 0, A > 0}};
+  const std::array<const char*, 3> labels
+    = {{"empty input, equality context", "empty input, nonstrict context",
+        "empty input, strict context"}};
+  const NNC_Polyhedron empty(2, EMPTY);
+  bool ok = true;
+  for (unsigned i = 0; i < contexts.size(); ++i) {
+    NNC_Polyhedron actual(empty), context(2);
+    context.add_constraint(contexts[i]);
+    ok = check_simplification(labels[i], actual, context, empty) && ok;
+  }
+  NNC_Polyhedron actual(empty), universe(2);
+  return check_simplification("empty input, universe context", actual,
+                              universe, empty) && ok;
+}
+
+bool
+test03() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron context(2);
+  context.add_constraint(A > 0);
+  context.add_constraint(B > 0);
+  context.add_constraint(A+B < 3);
+  NNC_Polyhedron actual(2);
+  actual.add_constraint(A >= 2);
+  actual.add_constraint(B >= 2);
+  // Either lower bound alone admits positive epsilon in the open simplex;
+  // both together are infeasible, independently of their insertion order.
+  NNC_Polyhedron only_a(context), only_b(context);
+  only_a.add_constraint(A >= 2);
+  only_b.add_constraint(B >= 2);
+  return !only_a.is_empty() && !only_b.is_empty()
+    && check_simplification("positive epsilon then infeasible", actual,
+                             context, NNC_Polyhedron(2, EMPTY));
+}
+
+bool
+test04() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron context(2);
+  context.add_constraint(A >= 0);
+  context.add_constraint(B >= 0);
+  context.add_constraint(A+B <= 1);
+  NNC_Polyhedron actual(2);
+  actual.add_constraint(2*A >= 1);
+  actual.add_constraint(2*B > 1);
+  // The closed relaxation meets at (1/2,1/2); the strict bound excludes it.
+  NNC_Polyhedron relaxation(actual), boundary(2);
+  relaxation.topological_closure_assign();
+  relaxation.intersection_assign(context);
+  boundary.add_constraint(2*A == 1);
+  boundary.add_constraint(2*B == 1);
+  return relaxation == boundary
+    && check_simplification("excluded touching boundary", actual, context,
+                             NNC_Polyhedron(2, EMPTY));
+}
+
+bool
+test05() {
+  const Variable A(0), B(1);
+  const NNC_Polyhedron empty(2, EMPTY);
+  NNC_Polyhedron halfspace(2), outside(2);
+  halfspace.add_constraint(A > 0);
+  outside.add_constraint(A == -1);
+  outside.add_constraint(B == 0);
+  // The free B coordinate supplies a line; the open halfspace also has a
+  // ray, an interior point and a closure point at its excluded boundary.
+  bool ok = check_simplification("equality outside open halfspace", outside,
+                                 halfspace, empty);
+  NNC_Polyhedron strip(2), beyond(2);
+  strip.add_constraint(A > 0);
+  strip.add_constraint(A < 1);
+  beyond.add_constraint(A == 2);
+  beyond.add_constraint(B == 0);
+  ok = check_simplification("equality outside open strip", beyond, strip,
+                            empty) && ok;
+  NNC_Polyhedron touching(2);
+  touching.add_constraint(A >= 1);
+  // A closure point can saturate this nonstrict bound while no point meets it.
+  return check_simplification("nonstrict bound at open strip closure", touching,
+                              strip, empty) && ok;
+}
+
+bool
+test06() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron actual(2), context(2), expected(2);
+  actual.add_constraint(A <= 0);
+  actual.add_constraint(B > 0);
+  context.add_constraint(A >= 0);
+  context.add_constraint(B >= 0);
+  expected.add_constraint(A == 0);
+  expected.add_constraint(B > 0);
+  bool ok = check_simplification("masked equality and strict boundary", actual,
+                                 context, expected);
+  NNC_Polyhedron equality(2), positive(2), equal_meet(2);
+  equality.add_constraint(A == B);
+  equality.add_constraint(B > 0);
+  positive.add_constraint(B >= 1);
+  equal_meet.add_constraint(A == B);
+  equal_meet.add_constraint(B >= 1);
+  return check_simplification("independent equality, redundant strict bound",
+                              equality, positive, equal_meet) && ok;
+}
+
+bool
+test07() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron actual(2);
+  actual.add_constraint(A > 0);
+  actual.add_constraint(B > 0);
+  actual.add_constraint(A+B < 3);
+  const NNC_Polyhedron expected(actual);
+  return check_simplification("strict self-context", actual, actual, expected);
+}
+
+bool
+test08() {
+  const Variable A(0);
+  NNC_Polyhedron original(2), contained(2);
+  original.add_constraint(A > 0);
+  original.add_constraint(A < 3);
+  contained.add_constraint(A >= 1);
+  contained.add_constraint(A <= 2);
+  NNC_Polyhedron actual(original);
+  const NNC_Polyhedron expected(contained);
+  bool ok = check_simplification("contained context", actual, contained,
+                                 expected);
+  actual = original;
+  NNC_Polyhedron universe(2);
+  ok = check_simplification("universe context", actual, universe, original)
+    && ok;
+  actual = original;
+  NNC_Polyhedron empty(2, EMPTY);
+  return check_simplification("empty context", actual, empty, empty) && ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
+  DO_TEST(test02);
+  DO_TEST(test03);
+  DO_TEST(test04);
+  DO_TEST(test05);
+  DO_TEST(test06);
+  DO_TEST(test07);
+  DO_TEST(test08);
 END_MAIN
