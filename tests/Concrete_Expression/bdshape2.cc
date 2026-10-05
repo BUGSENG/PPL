@@ -596,6 +596,75 @@ general_refine_unary_bounds() {
   return ok;
 }
 
+// Finite integer boxes make these support bounds exactly representable.
+// The reflected cases check the corresponding lower and reversed pair bounds.
+bool
+check_multi_right_refinement(bool constant_left, bool reflected) {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  const dimension_type dim = constant_left ? 2 : 3;
+  FP_BD_Shape input(dim);
+  C_Polyhedron expected(dim);
+  for (dimension_type i = 0; i != dim; ++i) {
+    const Variable coordinate(i);
+    const int bound = constant_left ? 2 : (i == 0 ? 4 : 1);
+    const int lower = reflected ? -bound : 0;
+    const int upper = reflected ? 0 : bound;
+    input.add_constraint(coordinate >= lower);
+    input.add_constraint(coordinate <= upper);
+    expected.add_constraint(coordinate >= lower);
+    expected.add_constraint(coordinate <= upper);
+  }
+  FP_Linear_Form left(constant_left ? Linear_Expression(3)
+                                   : Linear_Expression(A));
+  FP_Linear_Form right(constant_left ? A + B : B + C);
+  if (reflected) {
+    if (!constant_left) {
+      left.negate();
+    }
+    right.negate();
+  }
+  if (constant_left) {
+    // 3<=A+B in [0,2]^2 has the exact BD abstraction [1,2]^2.
+    expected.add_constraint(reflected ? A <= -1 : A >= 1);
+    expected.add_constraint(reflected ? B <= -1 : B >= 1);
+  }
+  else {
+    // A<=B+C gives A<=2, A-B<=1 and A-C<=1 in this box.
+    expected.add_constraint(reflected ? A >= -2 : A <= 2);
+    expected.add_constraint(reflected ? B - A <= 1 : A - B <= 1);
+    expected.add_constraint(reflected ? C - A <= 1 : A - C <= 1);
+  }
+  const FP_BD_Shape saved_input(input);
+  const FP_Linear_Form saved_left(left);
+  const FP_Linear_Form saved_right(right);
+  FP_BD_Shape result(input);
+  result.refine_with_linear_form_inequality(left, right);
+  nout << (constant_left ? "constant left" : "unit left")
+       << (reflected ? ", negative right coefficients\n"
+                     : ", positive right coefficients\n");
+  print_constraints(result, "*** multiple right variables ***");
+  print_constraints(expected, "*** exact support-bound oracle ***");
+  return result.OK() && result.space_dimension() == dim
+    && expected.OK() && expected.space_dimension() == dim
+    && C_Polyhedron(result) == expected
+    && input.OK() && input.space_dimension() == dim && input == saved_input
+    && left.OK() && right.OK()
+    && left.space_dimension() == saved_left.space_dimension()
+    && right.space_dimension() == saved_right.space_dimension()
+    && left == saved_left && right == saved_right;
+}
+
+bool
+multi_right_refinement() {
+  bool ok = check_multi_right_refinement(false, false);
+  ok &= check_multi_right_refinement(false, true);
+  ok &= check_multi_right_refinement(true, false);
+  ok &= check_multi_right_refinement(true, true);
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -614,4 +683,5 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(general_refine_unary_bounds);
+  DO_TEST(multi_right_refinement);
 END_MAIN

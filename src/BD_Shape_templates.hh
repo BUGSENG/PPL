@@ -5281,7 +5281,8 @@ void BD_Shape<T>::refine_with_linear_form_inequality(
       PPL_ASSERT(OK());
       return;
     }
-    else if (right_w_coeff == 1 || right_w_coeff == -1) {
+    else if (right_t == 1
+             && (right_w_coeff == 1 || right_w_coeff == -1)) {
       left_inhomogeneous_refine(right_t, right_w_id, left, right);
       PPL_ASSERT(OK());
       return;
@@ -5289,7 +5290,9 @@ void BD_Shape<T>::refine_with_linear_form_inequality(
   }
   else if (left_t == 1) {
     if (left_w_coeff == 1 || left_w_coeff == -1) {
-      if (right_t == 0 || (right_w_coeff == 1 || right_w_coeff == -1)) {
+      if (right_t == 0
+          || (right_t == 1
+              && (right_w_coeff == 1 || right_w_coeff == -1))) {
         left_one_var_refine(left_w_id, right_t, right_w_id, left, right);
         PPL_ASSERT(OK());
         return;
