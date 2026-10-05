@@ -107,8 +107,9 @@ has_feasible_potential(dimension_type size, const Get_Bound& get_bound) {
   return true;
 }
 
+// The caller supplies a nonempty closed cache, strongly closed for octagons.
 // Both native endpoints are exact when a feasible potential attains each.
-// Rounded construction is only a candidate: all inequalities are certified.
+// Rounded construction is only a candidate: its inequalities are certified.
 template <bool octagonal, typename N, typename Get_Bound>
 bool
 cached_bounds_attained(dimension_type size, const Get_Bound& get_bound,
@@ -151,15 +152,22 @@ cached_bounds_attained(dimension_type size, const Get_Bound& get_bound,
         return false;
       }
     }
-    for (dimension_type i = 0; i < size; ++i) {
-      for (dimension_type j = 0; j < size; ++j) {
-        const N& edge = bound(i, j);
-        if (i == j || is_plus_infinity(edge)) {
-          continue;
-        }
-        sub_assign_r(difference, potential[j], potential[i], ROUND_UP);
-        if (difference > edge) {
-          return false;
+    // Exact unbounded integer octagons retain triangle inequalities after
+    // upward-rounded strengthening. Each shifted row is therefore feasible,
+    // as is their pointwise minimum. Other types still need certification.
+    if constexpr (!octagonal || !std::numeric_limits<N>::is_exact
+                  || std::numeric_limits<N>::is_bounded
+                  || !std::numeric_limits<N>::is_integer) {
+      for (dimension_type i = 0; i < size; ++i) {
+        for (dimension_type j = 0; j < size; ++j) {
+          const N& edge = bound(i, j);
+          if (i == j || is_plus_infinity(edge)) {
+            continue;
+          }
+          sub_assign_r(difference, potential[j], potential[i], ROUND_UP);
+          if (difference > edge) {
+            return false;
+          }
         }
       }
     }

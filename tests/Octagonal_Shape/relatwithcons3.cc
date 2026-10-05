@@ -968,6 +968,156 @@ test27() {
   return ok;
 }
 
+// Integral coefficients still describe rational points. Use exact linear
+// optimization and GMP ceiling division to classify the image independently
+// of the shape's cached endpoints and congruence-query helpers.
+bool
+check_integer_cached_congruence(const char* label,
+                                Octagonal_Shape<mpz_class>& actual,
+                                const Congruence& cg,
+                                const Poly_Con_Relation& expected) {
+  const C_Polyhedron reference(actual.constraints());
+  const Linear_Expression expression(cg.expression());
+  Coefficient ln, ld, un, ud;
+  bool minimum = false, maximum = false;
+  if (!reference.minimize(expression, ln, ld, minimum)
+      || !reference.maximize(expression, un, ud, maximum)
+      || !minimum || !maximum)
+    return false;
+  mpq_class lower, upper, denominator, modulus;
+  assign_r(lower, ln, ROUND_NOT_NEEDED);
+  assign_r(denominator, ld, ROUND_NOT_NEEDED);
+  lower /= denominator;
+  assign_r(upper, un, ROUND_NOT_NEEDED);
+  assign_r(denominator, ud, ROUND_NOT_NEEDED);
+  upper /= denominator;
+  assign_r(modulus, cg.modulus(), ROUND_NOT_NEEDED);
+  const mpq_class quotient = lower/modulus;
+  mpz_class index;
+  mpz_cdiv_q(index.get_mpz_t(), quotient.get_num_mpz_t(),
+             quotient.get_den_mpz_t());
+  const mpq_class first = index*modulus;
+  Poly_Con_Relation oracle = Poly_Con_Relation::strictly_intersects();
+  if (first > upper)
+    oracle = Poly_Con_Relation::is_disjoint();
+  else if (lower == upper)
+    oracle = Poly_Con_Relation::is_included()
+      && Poly_Con_Relation::saturates();
+  const Poly_Con_Relation result = actual.relation_with(cg);
+  const bool stable = actual.relation_with(cg) == result;
+  const bool geometry_ok = C_Polyhedron(actual.constraints()) == reference;
+  using namespace IO_Operators;
+  nout << label << ": relation=" << result << ", oracle=" << oracle
+       << ", expected=" << expected << ", stable=" << stable
+       << ", geometry_ok=" << geometry_ok << '\n';
+  return result == oracle && oracle == expected && stable && geometry_ok
+    && actual.OK();
+}
+
+bool
+test28() {
+  // This group exercises integer storage even in the default rational build.
+  typedef Octagonal_Shape<mpz_class> Integer_Octagon;
+  const Variable A(0), B(1), C(2);
+  const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
+  Constraint_System box;
+  box.insert(A >= 1);
+  box.insert(A <= 3);
+  box.insert(B >= 2);
+  box.insert(B <= 4);
+  Integer_Octagon even(box);
+  const Congruence cg = (A+B %= 6) / 7;
+  bool ok = check_integer_cached_congruence("even unary bounds", even, cg,
+                                           intersects);
+
+  Constraint_System odd;
+  odd.insert(2*A >= 3);
+  odd.insert(2*A <= 7);
+  odd.insert(2*B >= 5);
+  odd.insert(2*B <= 9);
+  Integer_Octagon half_box(odd);
+  ok = check_integer_cached_congruence("odd unary bounds", half_box,
+                                       (A+B %= 7) / 9, intersects) && ok;
+
+  Coefficient k = 4;
+  if (!std::numeric_limits<Coefficient>::is_bounded)
+    k <<= 170;
+  Constraint_System large;
+  large.insert(A >= -k-3);
+  large.insert(A <= -k-1);
+  large.insert(B >= -2);
+  large.insert(B <= -1);
+  Integer_Octagon negative(large);
+  ok = check_integer_cached_congruence("negative multilimb bounds", negative,
+                                       (A+B %= -k-3) / 7, intersects) && ok;
+
+  Constraint_System half_point;
+  half_point.insert(2*A == 1);
+  half_point.insert(B == 0);
+  Integer_Octagon point_shape(half_point);
+  // The rounded binary endpoint is unattainable: retain exact fallback.
+  ok = check_integer_cached_congruence("half-point", point_shape,
+                                       (A+B %= 0) / 1,
+                                       Poly_Con_Relation::is_disjoint()) && ok;
+
+  Integer_Octagon translated(box);
+  translated.affine_image(A, 2*A+1, 2);
+  ok = check_integer_cached_congruence("rational self-translation", translated,
+                                       (A+B %= 6) / 9, intersects) && ok;
+
+  Generator_System gs;
+  gs.insert(point(3*A+5*B, 2));
+  gs.insert(point(7*A+9*B, 2));
+  Integer_Octagon generated(gs);
+  ok = check_integer_cached_congruence("generator support bounds", generated,
+                                       (A+B %= 7) / 9, intersects) && ok;
+  Integer_Octagon optimized(C_Polyhedron(odd), SIMPLEX_COMPLEXITY);
+  ok = check_integer_cached_congruence("polyhedron support bounds", optimized,
+                                       (A+B %= 7) / 9, intersects) && ok;
+
+  Integer_Octagon joined(box), other(box);
+  other.affine_image(A, A+2);
+  other.affine_image(B, B+2);
+  joined.upper_bound_assign(other);
+  Partial_Function mapping;
+  mapping.insert(0, 1);
+  mapping.insert(1, 0);
+  joined.map_space_dimensions(mapping);
+  ok = check_integer_cached_congruence("closed join and permutation", joined,
+                                       (A+B %= 8) / 12, intersects) && ok;
+
+  Constraint_System three_dimensional(box);
+  three_dimensional.insert(C >= 5);
+  three_dimensional.insert(C <= 6);
+  Integer_Octagon folded(three_dimensional);
+  Variables_Set removed;
+  removed.insert(C);
+  folded.fold_space_dimensions(removed, A);
+  ok = check_integer_cached_congruence("fold and projection", folded,
+                                       (A+B %= 8) / 11, intersects) && ok;
+
+  Integer_Octagon incremental(box);
+  incremental.affine_image(A, B+1);
+  ok = check_integer_cached_congruence("incremental closure", incremental,
+                                       (A+B %= 8) / 11, intersects) && ok;
+
+  std::stringstream stream;
+  // The first check closed 'even', so this also loads a cached closure flag.
+  even.ascii_dump(stream);
+  Integer_Octagon loaded;
+  if (!loaded.ascii_load(stream))
+    return false;
+  ok = check_integer_cached_congruence("integer dump roundtrip", loaded,
+                                       cg, intersects) && ok;
+
+  Integer_Octagon disconnected(box);
+  disconnected.add_space_dimensions_and_embed(1);
+  // A free component prevents a finite row potential: retain graph fallback.
+  ok = check_integer_cached_congruence("disconnected free coordinate",
+                                       disconnected, cg, intersects) && ok;
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -998,4 +1148,5 @@ BEGIN_MAIN
   DO_TEST(test25);
   DO_TEST(test26);
   DO_TEST(test27);
+  DO_TEST(test28);
 END_MAIN
