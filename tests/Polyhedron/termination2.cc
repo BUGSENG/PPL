@@ -472,6 +472,55 @@ ms_quasi_open_half_step() {
            before, after, decreasing, bounded);
 }
 
+bool
+ms_quasi_strict_bounded_step() {
+  const Variable a(0);
+  const Variable c(1);
+  // 0 < x < 1/2, x'=x-1/4.  Its exact decrease is a/4, while
+  // nonnegative values require c>=0 and the endpoint value a/2+c>=0.
+  // The old-coordinate upper bound prevents the surjectivity shortcut;
+  // strict feasibility must allow arbitrarily small positive margins.
+  NNC_Polyhedron before(1);
+  before.add_constraint(a > 0);
+  NNC_Polyhedron after(2);
+  after.add_constraint(2*c < 1);
+  after.add_constraint(4*a == 4*c - 1);
+  C_Polyhedron decreasing(2);
+  decreasing.add_constraint(a >= 4);
+  C_Polyhedron bounded(2);
+  bounded.add_constraint(c >= 0);
+  bounded.add_constraint(a + 2*c >= 0);
+  C_Polyhedron ranking(2);
+  ranking.add_constraint(a >= 4);
+  ranking.add_constraint(c >= 0);
+  return check_ms_quasi_spaces<NNC_Polyhedron>("strict bounded step",
+           before, after, decreasing, bounded, &ranking);
+}
+
+bool
+ms_quasi_strict_two_sided_step() {
+  const Variable a(0);
+  const Variable c(1);
+  // x>=1, x-1<x'<x-1/2: positive decrease has infimum a/2.
+  // Both strict rows use x', so their feasible positive margins must
+  // be established together, without imposing a fixed unit margin.
+  NNC_Polyhedron before(1);
+  before.add_constraint(a >= 1);
+  NNC_Polyhedron after(2);
+  after.add_constraint(a > c - 1);
+  after.add_constraint(2*a < 2*c - 1);
+  C_Polyhedron decreasing(2);
+  decreasing.add_constraint(a >= 2);
+  C_Polyhedron bounded(2);
+  bounded.add_constraint(a >= 0);
+  bounded.add_constraint(a + c >= 0);
+  C_Polyhedron ranking(2);
+  ranking.add_constraint(a >= 2);
+  ranking.add_constraint(a + c >= 0);
+  return check_ms_quasi_spaces<NNC_Polyhedron>("strict two-sided step",
+           before, after, decreasing, bounded, &ranking);
+}
+
 template <typename PH>
 bool
 check_ms_quasi_empty_transitions() {
@@ -520,6 +569,28 @@ ms_quasi_empty_transitions() {
   bool ok = check_ms_quasi_empty_transitions<C_Polyhedron>();
   ok &= check_ms_quasi_empty_transitions<NNC_Polyhedron>();
 
+  // The strict constraint makes the joint relation empty even though
+  // closing the operands separately would admit old x=0.
+  NNC_Polyhedron before(1);
+  before.add_constraint(Variable(0) > 0);
+  NNC_Polyhedron after(2);
+  after.add_constraint(Variable(1) <= 0);
+  const C_Polyhedron universe(2);
+  ok &= check_ms_quasi_spaces<NNC_Polyhedron>("strictly incompatible operands",
+           before, after, universe, universe, &universe);
+
+  // Here even the weak relaxation is infeasible, as opposed to the
+  // preceding strict boundary whose closure admitted old x=0.
+  before.add_constraint(Variable(0) > 1);
+  ok &= check_ms_quasi_spaces<NNC_Polyhedron>("strict incompatible closure",
+           before, after, universe, universe, &universe);
+  // Strictness can also come solely from the second operand.
+  before = NNC_Polyhedron(1);
+  before.add_constraint(Variable(0) <= 0);
+  after = NNC_Polyhedron(2);
+  after.add_constraint(Variable(1) > 0);
+  ok &= check_ms_quasi_spaces<NNC_Polyhedron>("strict after operand",
+           before, after, universe, universe, &universe);
   return ok;
 }
 
@@ -615,6 +686,8 @@ BEGIN_MAIN
   DO_TEST(test14);
   DO_TEST(ms_quasi_closed_spaces);
   DO_TEST(ms_quasi_open_half_step);
+  DO_TEST(ms_quasi_strict_bounded_step);
+  DO_TEST(ms_quasi_strict_two_sided_step);
   DO_TEST(ms_quasi_empty_transitions);
   DO_TEST(ms_quasi_zero_dimensions);
   DO_TEST(ms_quasi_dimension_errors);

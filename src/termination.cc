@@ -89,6 +89,12 @@ assign_all_inequalities_approximation(const C_Polyhedron& ph,
   }
 }
 
+bool
+strict_constraints_are_satisfiable(const Constraint_System& cs) {
+  PPL_ASSERT(cs.has_strict_inequalities());
+  return !NNC_Polyhedron(cs).is_empty();
+}
+
 /*! \brief
   Fill the constraint system(s) for the application of the
   Mesnard and Serebrenik improved termination tests.

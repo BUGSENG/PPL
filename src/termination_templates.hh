@@ -192,6 +192,9 @@ after_constraints_are_surjective_MS(const Constraint_System& cs,
   return true;
 }
 
+bool
+strict_constraints_are_satisfiable(const Constraint_System& cs);
+
 template <typename PSET>
 inline void
 assign_all_inequalities_approximation(const PSET& pset,
@@ -270,6 +273,32 @@ Termination_Helpers
   const Constraint_System& after = pset_after.minimized_constraints();
   const bool transition_is_nonempty = Implementation::Termination
     ::after_constraints_are_surjective_MS(after, pset_before.space_dimension());
+  if (!transition_is_nonempty
+      && (before.has_strict_inequalities() || after.has_strict_inequalities())) {
+    // Relaxing the operands separately can turn an empty intersection
+    // into a nonempty relation.  Keep strict constraints until feasibility
+    // of their conjunction has been established.
+    cs = before;
+    cs.shift_space_dimensions(Variable(0), before.space_dimension());
+    for (Constraint_System::const_iterator i = after.begin(),
+           end = after.end(); i != end; ++i) {
+      cs.insert(*i);
+    }
+    if (!Implementation::Termination::strict_constraints_are_satisfiable(cs)) {
+      const dimension_type dim = cs.space_dimension();
+      cs.clear();
+      cs.insert(Linear_Expression::zero() >= 1);
+      cs.set_space_dimension(dim);
+      return false;
+    }
+    else {
+      Constraint_System exact_cs;
+      swap(exact_cs, cs);
+      Implementation::Termination
+        ::assign_all_inequalities_approximation(exact_cs, cs);
+    }
+    return true;
+  }
   Implementation::Termination
     ::assign_all_inequalities_approximation(before, cs);
   cs.shift_space_dimensions(Variable(0), cs.space_dimension());
