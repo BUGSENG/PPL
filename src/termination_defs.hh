@@ -53,6 +53,11 @@ public:
   assign_all_inequalities_approximation(const PSET& pset_before,
                                         const PSET& pset_after,
                                         Constraint_System& cs);
+  // Return true only when the joined transition is known to be nonempty.
+  template <typename PSET>
+  static bool
+  assign_all_inequalities_approximation_preserving_emptiness
+    (const PSET& pset_before, const PSET& pset_after, Constraint_System& cs);
 }; // class Termination_Helpers
 
 //! \name Functions for the Synthesis of Linear Rankings
@@ -258,6 +263,7 @@ one_affine_ranking_function_MS_2(const PSET& pset_before,
   The variables \f$ \mu_0, \mu_1, \ldots, \mu_n \f$
   correspond to the space dimensions of \p mu_space
   \f$ n, 0, \ldots, n-1 \f$, respectively.
+  If the transition relation is empty, \p mu_space is the universe.
   An empty \p mu_space means that no normalized affine ranking function
   exists.  This is inconclusive for termination, even for an exact input.
 */
@@ -310,6 +316,8 @@ all_affine_ranking_functions_MS(const PSET& pset, C_Polyhedron& mu_space);
   \f$ n, 0, \ldots, n-1 \f$, respectively.
   The transition relation is the conjunction of the constraints from
   both inputs, with the before coordinates shifted as specified above.
+  For non-strict input constraints, an empty relation yields the universe
+  in \p mu_space, including when neither input is empty.
   An empty \p mu_space means that no normalized affine ranking function
   exists.  This is inconclusive for termination, even for exact inputs.
 */
@@ -362,6 +370,7 @@ all_affine_ranking_functions_MS_2(const PSET& pset_before,
   correspond to the space dimensions \f$ n, 0, \ldots, n-1 \f$, respectively.
   The rational transition relation is described by the constraints returned
   by \p pset.
+  If it is empty, both output spaces are the universe.
   The zero affine function always belongs to
   \p bounded_mu_space.  The intersection of the two outputs is the space
   of normalized affine ranking functions.  An empty intersection means
@@ -427,6 +436,8 @@ all_affine_quasi_ranking_functions_MS(const PSET& pset,
   The rational transition relation is the conjunction of the constraints
   returned by both inputs' minimized_constraints(), with the before
   coordinates shifted as specified above.
+  For non-strict input constraints, an empty relation yields the universe
+  in both output spaces, including when neither input is empty.
   The zero affine function always belongs to
   \p bounded_mu_space.  The intersection of the two outputs is the space
   of normalized affine ranking functions.  An empty intersection means

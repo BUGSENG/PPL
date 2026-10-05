@@ -474,6 +474,57 @@ ms_quasi_open_half_step() {
 
 template <typename PH>
 bool
+check_ms_quasi_empty_transitions() {
+  const C_Polyhedron universe(2);
+  PH before(1, EMPTY);
+  PH after(2);
+  bool ok = check_ms_quasi_spaces<PH>("empty before", before, after,
+                                      universe, universe, &universe);
+  before = PH(1);
+  after = PH(2, EMPTY);
+  ok &= check_ms_quasi_spaces<PH>("empty after", before, after,
+                                  universe, universe, &universe);
+
+  // Each operand is nonempty, but their combined transition is empty.
+  before.add_constraint(Variable(0) >= 1);
+  after = PH(2);
+  after.add_constraint(Variable(1) <= 0);
+  ok &= !before.is_empty() && !after.is_empty();
+  ok &= check_ms_quasi_spaces<PH>("incompatible operands", before, after,
+                                  universe, universe, &universe);
+
+  // Projected D may contain zero through combinations of rays even when
+  // its generator system does not contain a point at zero.
+  after.add_constraint(Variable(0) == Variable(1));
+  ok &= !after.is_empty();
+  ok &= check_ms_quasi_spaces<PH>("incompatible identity", before, after,
+                                  universe, universe, &universe);
+
+  // Both bounds use the same new coordinate; each admits every old x
+  // separately, but together they contradict x>=1.  The free y also
+  // detects a spurious bounded-space restriction from the empty input.
+  before = PH(2);
+  before.add_constraint(Variable(0) >= 1);
+  after = PH(4);
+  after.add_constraint(Variable(0) >= Variable(2));
+  after.add_constraint(Variable(0) <= 0);
+  after.add_constraint(Variable(1) == Variable(3));
+  const C_Polyhedron universe3(3);
+  ok &= check_ms_quasi_spaces<PH>("incompatible repeated new coordinate",
+           before, after, universe3, universe3, &universe3);
+  return ok;
+}
+
+bool
+ms_quasi_empty_transitions() {
+  bool ok = check_ms_quasi_empty_transitions<C_Polyhedron>();
+  ok &= check_ms_quasi_empty_transitions<NNC_Polyhedron>();
+
+  return ok;
+}
+
+template <typename PH>
+bool
 check_ms_quasi_zero_dimensions() {
   PH before(0);
   PH after(0);
@@ -564,6 +615,7 @@ BEGIN_MAIN
   DO_TEST(test14);
   DO_TEST(ms_quasi_closed_spaces);
   DO_TEST(ms_quasi_open_half_step);
+  DO_TEST(ms_quasi_empty_transitions);
   DO_TEST(ms_quasi_zero_dimensions);
   DO_TEST(ms_quasi_dimension_errors);
 END_MAIN

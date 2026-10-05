@@ -508,9 +508,29 @@ one_affine_ranking_function_MS(const Constraint_System& cs, Generator& mu) {
   return true;
 }
 
+static bool
+origin_satisfies_constraints_MS(const Constraint_System& cs) {
+  PPL_ASSERT(!cs.has_strict_inequalities());
+  for (Constraint_System::const_iterator i = cs.begin(),
+         end = cs.end(); i != end; ++i) {
+    Coefficient_traits::const_reference constant = i->inhomogeneous_term();
+    if (i->is_equality() ? constant != 0 : constant < 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
 void
 all_affine_ranking_functions_MS(const Constraint_System& cs,
                                 C_Polyhedron& mu_space) {
+  all_affine_ranking_functions_MS(cs, mu_space, false);
+}
+
+void
+all_affine_ranking_functions_MS(const Constraint_System& cs,
+                                C_Polyhedron& mu_space,
+                                bool transition_is_nonempty) {
   Constraint_System cs_out1;
   Constraint_System cs_out2;
   fill_constraint_systems_MS(cs, cs_out1, cs_out2);
@@ -540,6 +560,13 @@ all_affine_ranking_functions_MS(const Constraint_System& cs,
 #endif
 
   ph1.intersection_assign(ph2);
+  // Zero is always in the nonnegative component.  It can also satisfy
+  // unit decrease only when the input inequalities are inconsistent.
+  // The intersection already has up-to-date (possibly pending) constraints.
+  if (!transition_is_nonempty
+      && origin_satisfies_constraints_MS(ph1.constraints())) {
+    ph1 = C_Polyhedron(n + 1, UNIVERSE);
+  }
 
 #if PRINT_DEBUG_INFO
   std::cout << "*** intersection ***" << std::endl;
@@ -552,19 +579,70 @@ all_affine_ranking_functions_MS(const Constraint_System& cs,
   mu_space.m_swap(ph1);
 }
 
+static bool
+contains_origin_MS(const C_Polyhedron& ph) {
+  if (ph.space_dimension() != 0) {
+    // Projection has already computed generators.  A strictly positive
+    // or negative first coordinate excludes zero without converting them
+    // back to constraints.  Lines and rays must preserve that sign.
+    bool positive = true;
+    bool negative = true;
+    for (Generator_System::const_iterator i = ph.generators().begin(),
+           end = ph.generators().end(); i != end; ++i) {
+      const int sign = sgn(i->coefficient(Variable(0)));
+      if (i->is_line()) {
+        positive &= sign == 0;
+        negative &= sign == 0;
+      }
+      else if (i->is_ray()) {
+        positive &= sign >= 0;
+        negative &= sign <= 0;
+      }
+      else {
+        positive &= sign > 0;
+        negative &= sign < 0;
+      }
+      if (!positive && !negative) {
+        break;
+      }
+    }
+    if (positive || negative) {
+      return false;
+    }
+  }
+  return origin_satisfies_constraints_MS(ph.constraints());
+}
+
 void
 all_affine_quasi_ranking_functions_MS(const Constraint_System& cs,
                                       C_Polyhedron& decreasing_mu_space,
                                       C_Polyhedron& bounded_mu_space) {
+  all_affine_quasi_ranking_functions_MS(cs, decreasing_mu_space,
+                                        bounded_mu_space, false);
+}
+
+void
+all_affine_quasi_ranking_functions_MS(const Constraint_System& cs,
+                                      C_Polyhedron& decreasing_mu_space,
+                                      C_Polyhedron& bounded_mu_space,
+                                      bool transition_is_nonempty) {
   Constraint_System cs_out1;
   Constraint_System cs_out2;
   fill_constraint_systems_MS(cs, cs_out1, cs_out2);
 
   C_Polyhedron ph1(cs_out1);
-  C_Polyhedron ph2(cs_out2);
   const dimension_type n = cs.space_dimension() / 2;
   ph1.remove_higher_space_dimensions(n);
+  // At zero slope, the decreasing component is precisely a Farkas
+  // infeasibility certificate.  On an empty relation every affine
+  // function satisfies both obligations, including unconstrained slopes.
+  if (!transition_is_nonempty && contains_origin_MS(ph1)) {
+    decreasing_mu_space = C_Polyhedron(n + 1, UNIVERSE);
+    bounded_mu_space = C_Polyhedron(n + 1, UNIVERSE);
+    return;
+  }
   ph1.add_space_dimensions_and_embed(1);
+  C_Polyhedron ph2(cs_out2);
   ph2.remove_higher_space_dimensions(n+1);
 
 #if PRINT_DEBUG_INFO

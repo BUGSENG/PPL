@@ -30,6 +30,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "NNC_Polyhedron_defs.hh"
 
 #include <stdexcept>
+#include <vector>
 
 #define PRINT_DEBUG_INFO 0
 
@@ -159,6 +160,38 @@ void
 assign_all_inequalities_approximation(const Constraint_System& cs_in,
                                       Constraint_System& cs_out);
 
+// Sufficient certificate that every old tuple admits a new tuple.
+// Distinct single-variable rows can be solved independently, including
+// strict inequalities; the iterator omits tautologies.
+inline bool
+after_constraints_are_surjective_MS(const Constraint_System& cs,
+                                     dimension_type n) {
+  std::vector<bool> used(n, false);
+  for (Constraint_System::const_iterator i = cs.begin(),
+         end = cs.end(); i != end; ++i) {
+    dimension_type pivot = n;
+    for (Constraint::expr_type::const_iterator j = i->expression().begin(),
+           j_end = i->expression().end(); j != j_end; ++j) {
+      const dimension_type v = j.variable().id();
+      if (v >= n) {
+        break;
+      }
+      if (*j == 0) {
+        continue;
+      }
+      if (pivot != n) {
+        return false;
+      }
+      pivot = v;
+    }
+    if (pivot == n || used[pivot]) {
+      return false;
+    }
+    used[pivot] = true;
+  }
+  return true;
+}
+
 template <typename PSET>
 inline void
 assign_all_inequalities_approximation(const PSET& pset,
@@ -170,6 +203,7 @@ template <>
 void
 assign_all_inequalities_approximation(const C_Polyhedron& ph,
                                       Constraint_System& cs);
+
 
 bool
 termination_test_MS(const Constraint_System& cs);
@@ -183,9 +217,20 @@ all_affine_ranking_functions_MS(const Constraint_System& cs,
                                 C_Polyhedron& mu_space);
 
 void
+all_affine_ranking_functions_MS(const Constraint_System& cs,
+                                C_Polyhedron& mu_space,
+                                bool transition_is_nonempty);
+
+void
 all_affine_quasi_ranking_functions_MS(const Constraint_System& cs,
                                       C_Polyhedron& decreasing_mu_space,
                                       C_Polyhedron& bounded_mu_space);
+
+void
+all_affine_quasi_ranking_functions_MS(const Constraint_System& cs,
+                                      C_Polyhedron& decreasing_mu_space,
+                                      C_Polyhedron& bounded_mu_space,
+                                      bool transition_is_nonempty);
 
 bool
 termination_test_PR(const Constraint_System& cs_before,
@@ -215,6 +260,29 @@ all_affine_ranking_functions_PR_original(const Constraint_System& cs,
 } // namespace Termination
 
 } // namespace Implementation
+
+template <typename PSET>
+bool
+Termination_Helpers
+::assign_all_inequalities_approximation_preserving_emptiness
+  (const PSET& pset_before, const PSET& pset_after, Constraint_System& cs) {
+  const Constraint_System& before = pset_before.minimized_constraints();
+  const Constraint_System& after = pset_after.minimized_constraints();
+  const bool transition_is_nonempty = Implementation::Termination
+    ::after_constraints_are_surjective_MS(after, pset_before.space_dimension());
+  Implementation::Termination
+    ::assign_all_inequalities_approximation(before, cs);
+  cs.shift_space_dimensions(Variable(0), cs.space_dimension());
+  Constraint_System cs_after;
+  Implementation::Termination
+    ::assign_all_inequalities_approximation(after, cs_after);
+  // FIXME: provide an "append" for constraint systems.
+  for (Constraint_System::const_iterator i = cs_after.begin(),
+         cs_after_end = cs_after.end(); i != cs_after_end; ++i) {
+    cs.insert(*i);
+  }
+  return transition_is_nonempty;
+}
 
 template <typename PSET>
 void
@@ -335,7 +403,7 @@ all_affine_ranking_functions_MS(const PSET& pset, C_Polyhedron& mu_space) {
   using namespace Implementation::Termination;
   Constraint_System cs;
   assign_all_inequalities_approximation(pset, cs);
-  all_affine_ranking_functions_MS(cs, mu_space);
+  all_affine_ranking_functions_MS(cs, mu_space, true);
 }
 
 template <typename PSET>
@@ -362,9 +430,10 @@ all_affine_ranking_functions_MS_2(const PSET& pset_before,
 
   using namespace Implementation::Termination;
   Constraint_System cs;
-  Termination_Helpers
-    ::assign_all_inequalities_approximation(pset_before, pset_after, cs);
-  all_affine_ranking_functions_MS(cs, mu_space);
+  const bool transition_is_nonempty = Termination_Helpers
+    ::assign_all_inequalities_approximation_preserving_emptiness
+      (pset_before, pset_after, cs);
+  all_affine_ranking_functions_MS(cs, mu_space, transition_is_nonempty);
 }
 
 template <typename PSET>
@@ -393,7 +462,8 @@ all_affine_quasi_ranking_functions_MS(const PSET& pset,
   assign_all_inequalities_approximation(pset, cs);
   all_affine_quasi_ranking_functions_MS(cs,
                                         decreasing_mu_space,
-                                        bounded_mu_space);
+                                        bounded_mu_space,
+                                        true);
 }
 
 template <typename PSET>
@@ -422,11 +492,13 @@ all_affine_quasi_ranking_functions_MS_2(const PSET& pset_before,
 
   using namespace Implementation::Termination;
   Constraint_System cs;
-  Termination_Helpers
-    ::assign_all_inequalities_approximation(pset_before, pset_after, cs);
+  const bool transition_is_nonempty = Termination_Helpers
+    ::assign_all_inequalities_approximation_preserving_emptiness
+      (pset_before, pset_after, cs);
   all_affine_quasi_ranking_functions_MS(cs,
                                         decreasing_mu_space,
-                                        bounded_mu_space);
+                                        bounded_mu_space,
+                                        transition_is_nonempty);
 }
 
 template <typename PSET>
