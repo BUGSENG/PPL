@@ -437,8 +437,8 @@ float_ieee754_quad::inf_sign() const {
 
 inline bool
 float_ieee754_quad::is_nan() const {
-  return (msp & ~MSP_SGN_MASK) == MSP_POS_INF
-    && lsp != LSP_INF;
+  return (msp & MSP_POS_INF) == MSP_POS_INF
+    && ((msp & ~(MSP_SGN_MASK | MSP_POS_INF)) != 0 || lsp != LSP_INF);
 }
 
 inline int

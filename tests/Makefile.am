@@ -38,10 +38,13 @@ AM_CPPFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
 
 include $(top_srcdir)/tests/test_driver.am
 
-TESTS = fpu1 check_noisy_driver
-check_PROGRAMS = fpu1
+TESTS = fpu1 float1 check_noisy_driver
+check_PROGRAMS = fpu1 float1
 fpu1_SOURCES = fpu1.cc
 fpu1_LDADD = $(top_builddir)/src/libppl.la @extra_libraries@
+
+float1_SOURCES = float1.cc
+float1_LDADD = libppl_tests.a $(top_builddir)/src/libppl.la @extra_libraries@
 
 check_LIBRARIES = libppl_tests.a
 

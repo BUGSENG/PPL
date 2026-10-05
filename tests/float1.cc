@@ -1,0 +1,290 @@
+/* Test floating-point format classification.
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include "ppl_test.hh"
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <limits>
+#include <type_traits>
+
+namespace {
+
+struct Quad_Case {
+  uint64_t high;
+  uint64_t low;
+  bool nan;
+  int infinity;
+  int zero;
+};
+
+// Positive encodings; each case also runs with the sign bit set.
+const Quad_Case quad_cases[] = {
+  {UINT64_C(0), UINT64_C(0), false, 0, 1},
+  {UINT64_C(0x7fff000000000000), UINT64_C(0), false, 1, 0},
+  {UINT64_C(0x3fff000000000000), UINT64_C(0), false, 0, 0},
+  {UINT64_C(0), UINT64_C(1), false, 0, 0},
+  {UINT64_C(0x7ffeffffffffffff), UINT64_C(0xffffffffffffffff),
+    false, 0, 0},
+  {UINT64_C(0x7fff000000000000), UINT64_C(1), true, 0, 0},
+  {UINT64_C(0x7fff000000000001), UINT64_C(0), true, 0, 0},
+  {UINT64_C(0x7fff800000000000), UINT64_C(0), true, 0, 0},
+  {UINT64_C(0x7fff000000000001), UINT64_C(1), true, 0, 0},
+  {UINT64_C(0x7fff800000000000), UINT64_C(1), true, 0, 0}
+};
+
+float_ieee754_quad
+quad_encoding(const Quad_Case& input, bool negative) {
+  float_ieee754_quad value;
+  value.msp = input.high
+    | (negative ? float_ieee754_quad::MSP_SGN_MASK : UINT64_C(0));
+  value.lsp = input.low;
+  return value;
+}
+
+bool
+check_quad(const float_ieee754_quad& value, bool nan, int infinity,
+           int zero) {
+  const bool ok = value.is_nan() == nan
+    && value.inf_sign() == infinity && value.zero_sign() == zero;
+  if (!ok) {
+    nout << "quad classification: high=" << value.msp
+         << ", low=" << value.lsp << ", expected NaN=" << nan
+         << ", infinity=" << infinity << ", zero=" << zero << endl;
+  }
+  return ok;
+}
+
+bool
+test01() {
+  bool ok = true;
+  for (const Quad_Case& input : quad_cases) {
+    for (bool negative : {false, true}) {
+      const int sign = negative ? -1 : 1;
+      ok = check_quad(quad_encoding(input, negative), input.nan,
+                      sign * input.infinity, sign * input.zero) && ok;
+    }
+  }
+  return ok;
+}
+
+bool
+test02() {
+  // Every fraction bit can distinguish a NaN from an infinity. This also
+  // covers the quiet bit and signalling payloads in either fraction word.
+  bool ok = true;
+  for (unsigned bit = 0; bit < float_ieee754_quad::MANTISSA_BITS; ++bit) {
+    Quad_Case input = {float_ieee754_quad::MSP_POS_INF,
+                       UINT64_C(0), true, 0, 0};
+    if (bit < 64) {
+      input.low = UINT64_C(1) << bit;
+    }
+    else {
+      input.high |= UINT64_C(1) << (bit - 64);
+    }
+    for (bool negative : {false, true}) {
+      ok = check_quad(quad_encoding(input, negative), true, 0, 0) && ok;
+    }
+  }
+  return ok;
+}
+
+template <typename T>
+bool
+check_native_transfer(T value, bool nan, Result classification,
+                      const char* text, const mpq_class& expected = 0) {
+  // The old classifier must fail before either conversion path sees a NaN.
+  if (nan && !Checked::is_nan_float<Extended_Number_Policy>(value)) {
+    return false;
+  }
+  Checked_Number<T, Extended_Number_Policy> source;
+  source.raw_value() = value;
+  std::ostringstream direct, public_output;
+  const Result written = Checked::output_float<Extended_Number_Policy>
+    (direct, value, Numeric_Format(), ROUND_IGNORE);
+  public_output << source;
+  Checked_Number<mpq_class, Extended_Number_Policy> assigned;
+  const Result result = Checked::assign_mpq_float
+    <Extended_Number_Policy, Extended_Number_Policy>
+      (assigned.raw_value(), value, ROUND_IGNORE);
+  bool converted;
+  if (nan) {
+    converted = result == (V_NAN | V_UNREPRESENTABLE) && is_not_a_number(assigned)
+      && assigned.classify() == V_NAN;
+  }
+  else if (classification == V_EQ_MINUS_INFINITY
+           || classification == V_EQ_PLUS_INFINITY) {
+    converted = result == classification
+      && assigned.classify() == classification && !is_not_a_number(assigned);
+  }
+  else {
+    converted = result == V_EQ && assigned.raw_value() == expected
+      && assigned.classify() == classification && !is_not_a_number(assigned);
+  }
+  const bool ok = written == V_EQ && direct.str() == text
+    && public_output.str() == text && converted;
+  if (!ok) {
+    nout << "native output or rational assignment: type=" << typeid(T).name()
+         << ", expected output=" << text << ", result=" << result << endl;
+  }
+  return ok;
+}
+
+template <typename T>
+bool
+check_native(T value, bool nan, Result classification) {
+  const bool infinity = classification == V_EQ_MINUS_INFINITY
+    || classification == V_EQ_PLUS_INFINITY;
+  const Result nan_only = nan ? V_NAN : V_LGE;
+  const Result infinity_only = infinity ? classification : V_LGE;
+  const Result sign_only = nan ? V_NAN
+    : classification == V_EQ_MINUS_INFINITY ? V_LT
+    : classification == V_EQ_PLUS_INFINITY ? V_GT : classification;
+  // Initialize the stored representation directly: the ordinary checked
+  // constructor intentionally rejects a NaN rather than storing it.
+  Checked_Number<T, Extended_Number_Policy> checked;
+  checked.raw_value() = value;
+  const bool ok = std::isnan(value) == nan && std::isinf(value) == infinity
+    && Checked::is_nan_float<Extended_Number_Policy>(value) == nan
+    && Checked::classify_float<Extended_Number_Policy>(value, true, true, true)
+         == classification
+    && Checked::classify_float<Extended_Number_Policy>(value, true, false, false)
+         == nan_only
+    && Checked::classify_float<Extended_Number_Policy>(value, false, true, false)
+         == infinity_only
+    && Checked::classify_float<Extended_Number_Policy>(value, false, false, true)
+         == sign_only
+    && Checked::classify_float<Extended_Number_Policy>(value, false, false, false)
+         == V_LGE
+    && is_not_a_number(checked) == nan && checked.classify() == classification;
+  if (!ok) {
+    nout << "native classification: type=" << typeid(T).name()
+         << ", expected NaN=" << nan << ", result=" << classification
+         << endl;
+    return false;
+  }
+  return !nan || check_native_transfer(value, true, V_NAN, "nan");
+}
+
+template <typename T>
+bool
+check_native_limits() {
+  bool ok = check_native(T(0), false, V_EQ);
+  ok = check_native(-T(0), false, V_EQ) && ok;
+  for (T positive : {T(1), std::numeric_limits<T>::min(),
+                     std::numeric_limits<T>::max()}) {
+    ok = check_native(positive, false, V_GT) && ok;
+    ok = check_native(-positive, false, V_LT) && ok;
+  }
+  if constexpr (std::numeric_limits<T>::has_denorm == std::denorm_present) {
+    const T denormal = std::numeric_limits<T>::denorm_min();
+    ok = check_native(denormal, false, V_GT) && ok;
+    ok = check_native(-denormal, false, V_LT) && ok;
+  }
+  if constexpr (std::numeric_limits<T>::has_infinity) {
+    const T infinity = std::numeric_limits<T>::infinity();
+    ok = check_native(infinity, false, V_EQ_PLUS_INFINITY) && ok;
+    ok = check_native(-infinity, false, V_EQ_MINUS_INFINITY) && ok;
+    ok = check_native_transfer(infinity, false, V_EQ_PLUS_INFINITY, "+inf")
+      && ok;
+    ok = check_native_transfer(-infinity, false, V_EQ_MINUS_INFINITY, "-inf")
+      && ok;
+  }
+  if constexpr (std::numeric_limits<T>::has_quiet_NaN) {
+    const T nan = std::numeric_limits<T>::quiet_NaN();
+    ok = check_native(nan, true, V_NAN) && ok;
+    ok = check_native(-nan, true, V_NAN) && ok;
+  }
+  ok = check_native_transfer(T(0), false, V_EQ, "0") && ok;
+  ok = check_native_transfer(-T(0), false, V_EQ, "0") && ok;
+  ok = check_native_transfer(T(1.5), false, V_GT, "1.5", mpq_class(3, 2)) && ok;
+  return check_native_transfer(T(-1.5), false, V_LT, "-1.5", mpq_class(-3, 2))
+    && ok;
+}
+
+bool
+test03() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = check_native_limits<float>() && ok;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  ok = check_native_limits<double>() && ok;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = check_native_limits<long double>() && ok;
+#endif
+  return ok;
+}
+
+template <typename T>
+bool
+check_native_quad() {
+  if constexpr (std::is_same<typename Float<T>::Binary,
+                             float_ieee754_quad>::value
+                && sizeof(T) == sizeof(float_ieee754_quad)) {
+    bool ok = true;
+    for (const Quad_Case& input : quad_cases) {
+      for (bool negative : {false, true}) {
+        float_ieee754_quad encoding = quad_encoding(input, negative);
+        // Keep native NaNs quiet: signalling encodings are classified
+        // directly through unsigned POD fields in test01 and test02.
+        if (input.nan) {
+          encoding.msp |= UINT64_C(0x0000800000000000);
+        }
+        T value;
+        // Use the configured endian-aware POD without reading a union's
+        // inactive member.
+        std::memcpy(&value, &encoding, sizeof(value));
+        const Result classification = input.nan ? V_NAN
+          : input.infinity != 0
+            ? (negative ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY)
+          : input.zero != 0 ? V_EQ : (negative ? V_LT : V_GT);
+        ok = check_native(value, input.nan, classification) && ok;
+      }
+    }
+    return ok;
+  }
+  return true;
+}
+
+bool
+test04() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = check_native_quad<float>() && ok;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  ok = check_native_quad<double>() && ok;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = check_native_quad<long double>() && ok;
+#endif
+  return ok;
+}
+
+} // namespace
+
+BEGIN_MAIN
+  DO_TEST(test01);
+  DO_TEST(test02);
+  DO_TEST(test03);
+  DO_TEST(test04);
+END_MAIN
