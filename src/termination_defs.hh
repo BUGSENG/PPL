@@ -82,10 +82,9 @@ public:
   \return
   <CODE>true</CODE> if any loop approximated by \p pset definitely
   terminates; <CODE>false</CODE> if the test is inconclusive.
-  However, if \p pset <EM>precisely</EM> characterizes the effect
-  of the loop body onto the loop-relevant program variables,
-  then <CODE>true</CODE> is returned <EM>if and only if</EM>
-  the loop terminates.
+  Failure to find an affine ranking function is inconclusive even when
+  the input precisely describes the loop: termination may require a
+  different kind of ranking function.
 */
 template <typename PSET>
 bool
@@ -122,12 +121,11 @@ termination_test_MS(const PSET& pset);
   to different space dimensions in \p pset_before and \p pset_after.
 
   \return
-  <CODE>true</CODE> if any loop approximated by \p pset definitely
-  terminates; <CODE>false</CODE> if the test is inconclusive.
-  However, if \p pset_before and \p pset_after <EM>precisely</EM>
-  characterize the effect of the loop body onto the loop-relevant
-  program variables, then <CODE>true</CODE> is returned
-  <EM>if and only if</EM> the loop terminates.
+  <CODE>true</CODE> if any loop approximated by \p pset_before and
+  \p pset_after definitely terminates; <CODE>false</CODE> if the test is inconclusive.
+  Failure to find an affine ranking function is inconclusive even when
+  the inputs precisely describe the loop: termination may require a
+  different kind of ranking function.
 */
 template <typename PSET>
 bool
@@ -166,10 +164,9 @@ termination_test_MS_2(const PSET& pset_before, const PSET& pset_after);
   \return
   <CODE>true</CODE> if any loop approximated by \p pset definitely
   terminates; <CODE>false</CODE> if the test is inconclusive.
-  However, if \p pset <EM>precisely</EM> characterizes the effect
-  of the loop body onto the loop-relevant program variables,
-  then <CODE>true</CODE> is returned <EM>if and only if</EM>
-  the loop terminates.
+  Failure to find an affine ranking function is inconclusive even when
+  the input precisely describes the loop: termination may require a
+  different kind of ranking function.
 */
 template <typename PSET>
 bool
@@ -215,12 +212,11 @@ one_affine_ranking_function_MS(const PSET& pset, Generator& mu);
   respectively.
 
   \return
-  <CODE>true</CODE> if any loop approximated by \p pset definitely
-  terminates; <CODE>false</CODE> if the test is inconclusive.
-  However, if \p pset_before and \p pset_after <EM>precisely</EM>
-  characterize the effect of the loop body onto the loop-relevant
-  program variables, then <CODE>true</CODE> is returned
-  <EM>if and only if</EM> the loop terminates.
+  <CODE>true</CODE> if any loop approximated by \p pset_before and
+  \p pset_after definitely terminates; <CODE>false</CODE> if the test is inconclusive.
+  Failure to find an affine ranking function is inconclusive even when
+  the inputs precisely describe the loop: termination may require a
+  different kind of ranking function.
 */
 template <typename PSET>
 bool
@@ -251,8 +247,10 @@ one_affine_ranking_function_MS_2(const PSET& pset_before,
 
   \param mu_space
   This is assigned a closed polyhedron of space dimension \f$ n+1 \f$
-  representing the space of all the affine ranking functions for the loops
-  that are precisely characterized by \p pset.
+  representing all normalized affine ranking functions for the rational
+  transition relation described by the constraints returned by \p pset.
+  A normalized ranking function satisfies \f$ f(x)-f(x') \geq 1 \f$
+  and \f$ f(x) \geq 0 \f$ for every transition.
   These ranking functions are of the form
   \f$ \mu_0 + \sum_{i=1}^n \mu_i x_i \f$
   where \f$ \mu_0, \mu_1, \ldots, \mu_n \f$ identify any point of the
@@ -260,11 +258,8 @@ one_affine_ranking_function_MS_2(const PSET& pset_before,
   The variables \f$ \mu_0, \mu_1, \ldots, \mu_n \f$
   correspond to the space dimensions of \p mu_space
   \f$ n, 0, \ldots, n-1 \f$, respectively.
-  When \p mu_space is empty, it means that the test is inconclusive.
-  However, if \p pset <EM>precisely</EM> characterizes the effect
-  of the loop body onto the loop-relevant program variables,
-  then \p mu_space is empty <EM>if and only if</EM>
-  the loop does <EM>not</EM> terminate.
+  An empty \p mu_space means that no normalized affine ranking function
+  exists.  This is inconclusive for termination, even for an exact input.
 */
 template <typename PSET>
 void
@@ -302,8 +297,10 @@ all_affine_ranking_functions_MS(const PSET& pset, C_Polyhedron& mu_space);
 
   \param mu_space
   This is assigned a closed polyhedron of space dimension \f$ n+1 \f$
-  representing the space of all the affine ranking functions for the loops
-  that are precisely characterized by \p pset.
+  representing all normalized affine ranking functions for the rational
+  transition relation described by the two inputs' minimized_constraints().
+  A normalized ranking function satisfies \f$ f(x)-f(x') \geq 1 \f$
+  and \f$ f(x) \geq 0 \f$ for every transition.
   These ranking functions are of the form
   \f$ \mu_0 + \sum_{i=1}^n \mu_i x_i \f$
   where \f$ \mu_0, \mu_1, \ldots, \mu_n \f$ identify any point of the
@@ -311,11 +308,10 @@ all_affine_ranking_functions_MS(const PSET& pset, C_Polyhedron& mu_space);
   The variables \f$ \mu_0, \mu_1, \ldots, \mu_n \f$
   correspond to the space dimensions of \p mu_space
   \f$ n, 0, \ldots, n-1 \f$, respectively.
-  When \p mu_space is empty, it means that the test is inconclusive.
-  However, if \p pset_before and \p pset_after <EM>precisely</EM>
-  characterize the effect of the loop body onto the loop-relevant
-  program variables, then \p mu_space is empty <EM>if and only if</EM>
-  the loop does <EM>not</EM> terminate.
+  The transition relation is the conjunction of the constraints from
+  both inputs, with the before coordinates shifted as specified above.
+  An empty \p mu_space means that no normalized affine ranking function
+  exists.  This is inconclusive for termination, even for exact inputs.
 */
 template <typename PSET>
 void
@@ -347,13 +343,16 @@ all_affine_ranking_functions_MS_2(const PSET& pset_before,
 
   \param decreasing_mu_space
   This is assigned a closed polyhedron of space dimension \f$ n+1 \f$
-  representing the space of all the decreasing affine functions
-  for the loops that are precisely characterized by \p pset.
+  representing all affine functions satisfying
+  \f$ f(x)-f(x') \geq 1 \f$ on every transition described by the
+  input constraints.  The additive constant is unrestricted.
 
   \param bounded_mu_space
   This is assigned a closed polyhedron of space dimension \f$ n+1 \f$
-  representing the space of all the lower bounded affine functions
-  for the loops that are precisely characterized by \p pset.
+  representing all affine functions satisfying \f$ f(x) \geq 0 \f$
+  before every transition described by the input constraints.
+  This is the normalized nonnegative component, rather than the space of
+  all functions with an arbitrary finite lower bound.
 
   These quasi-ranking functions are of the form
   \f$ \mu_0 + \sum_{i=1}^n \mu_i x_i \f$
@@ -361,13 +360,13 @@ all_affine_ranking_functions_MS_2(const PSET& pset_before,
   \p decreasing_mu_space and \p bounded_mu_space polyhedrons.
   The variables \f$ \mu_0, \mu_1, \ldots, \mu_n \f$
   correspond to the space dimensions \f$ n, 0, \ldots, n-1 \f$, respectively.
-  When \p decreasing_mu_space (resp., \p bounded_mu_space) is empty,
-  it means that the test is inconclusive.
-  However, if \p pset <EM>precisely</EM> characterizes the effect
-  of the loop body onto the loop-relevant program variables,
-  then \p decreasing_mu_space (resp., \p bounded_mu_space) will be empty
-  <EM>if and only if</EM> there is no decreasing (resp., lower bounded)
-  affine function, so that the loop does not terminate.
+  The rational transition relation is described by the constraints returned
+  by \p pset.
+  The zero affine function always belongs to
+  \p bounded_mu_space.  The intersection of the two outputs is the space
+  of normalized affine ranking functions.  An empty intersection means
+  that no such function exists; it does not prove nontermination.
+  The two output parameters must refer to distinct objects.
 */
 template <typename PSET>
 void
@@ -408,13 +407,16 @@ all_affine_quasi_ranking_functions_MS(const PSET& pset,
 
   \param decreasing_mu_space
   This is assigned a closed polyhedron of space dimension \f$ n+1 \f$
-  representing the space of all the decreasing affine functions
-  for the loops that are precisely characterized by \p pset.
+  representing all affine functions satisfying
+  \f$ f(x)-f(x') \geq 1 \f$ on every transition described by the
+  input constraints.  The additive constant is unrestricted.
 
   \param bounded_mu_space
   This is assigned a closed polyhedron of space dimension \f$ n+1 \f$
-  representing the space of all the lower bounded affine functions
-  for the loops that are precisely characterized by \p pset.
+  representing all affine functions satisfying \f$ f(x) \geq 0 \f$
+  before every transition described by the input constraints.
+  This is the normalized nonnegative component, rather than the space of
+  all functions with an arbitrary finite lower bound.
 
   These ranking functions are of the form
   \f$ \mu_0 + \sum_{i=1}^n \mu_i x_i \f$
@@ -422,13 +424,14 @@ all_affine_quasi_ranking_functions_MS(const PSET& pset,
   \p decreasing_mu_space and \p bounded_mu_space polyhedrons.
   The variables \f$ \mu_0, \mu_1, \ldots, \mu_n \f$
   correspond to the space dimensions \f$ n, 0, \ldots, n-1 \f$, respectively.
-  When \p decreasing_mu_space (resp., \p bounded_mu_space) is empty,
-  it means that the test is inconclusive.
-  However, if \p pset_before and \p pset_after <EM>precisely</EM>
-  characterize the effect of the loop body onto the loop-relevant
-  program variables, then \p decreasing_mu_space (resp., \p bounded_mu_space)
-  will be empty <EM>if and only if</EM> there is no decreasing
-  (resp., lower bounded) affine function, so that the loop does not terminate.
+  The rational transition relation is the conjunction of the constraints
+  returned by both inputs' minimized_constraints(), with the before
+  coordinates shifted as specified above.
+  The zero affine function always belongs to
+  \p bounded_mu_space.  The intersection of the two outputs is the space
+  of normalized affine ranking functions.  An empty intersection means
+  that no such function exists; it does not prove nontermination.
+  The two output parameters must refer to distinct objects.
 */
 template <typename PSET>
 void
@@ -473,17 +476,23 @@ one_affine_ranking_function_PR_2(const PSET& pset_before,
                                  Generator& mu);
 
 /*! \ingroup PPL_CXX_interface \brief
-  Like all_affine_ranking_functions_MS() but using the method by Podelski
+  Computes the affine ranking function space using the method by Podelski
   and Rybalchenko \ref BMPZ10 "[BMPZ10]".
+  The functions have a uniformly positive decrease and a finite lower bound;
+  the unit decrease and nonnegative normalization of the MS space are not
+  required.  The additive constant is unrestricted.
 */
 template <typename PSET>
 void
 all_affine_ranking_functions_PR(const PSET& pset, NNC_Polyhedron& mu_space);
 
 /*! \ingroup PPL_CXX_interface \brief
-  Like all_affine_ranking_functions_MS_2() but using an alternative
-  formalization of the method by Podelski and Rybalchenko
+  Computes the affine ranking function space for two inputs using an
+  alternative formalization of the method by Podelski and Rybalchenko
   \ref BMPZ10 "[BMPZ10]".
+  The functions have a uniformly positive decrease and a finite lower bound;
+  the unit decrease and nonnegative normalization of the MS space are not
+  required.  The additive constant is unrestricted.
 */
 template <typename PSET>
 void

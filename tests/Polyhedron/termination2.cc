@@ -301,6 +301,250 @@ test14() {
   return check_pr_space(before, after, expected);
 }
 
+// For f(x) = mu*x+c, MS returns D: f(x)-f(x') >= 1 and B: f(x) >= 0
+// independently.  Expected spaces below follow by substitution and by the
+// endpoints and unbounded directions of the guard, without another API oracle.
+template <typename PH>
+bool
+check_ms_quasi_spaces(const char* name, const PH& before, const PH& after,
+                      const C_Polyhedron& expected_d,
+                      const C_Polyhedron& expected_b,
+                      const C_Polyhedron* expected_ranking = nullptr) {
+  const PH saved_before(before);
+  const PH saved_after(after);
+  PH joint(before.space_dimension());
+  joint.concatenate_assign(before);
+  joint.intersection_assign(after);
+  const PH saved_joint(joint);
+  bool ok = true;
+  for (unsigned single = 0; single != 2; ++single) {
+    // Both outputs must replace their previous dimensions and contents.
+    C_Polyhedron decreasing(0, EMPTY);
+    C_Polyhedron bounded(expected_b.space_dimension() + 1, EMPTY);
+    if (single != 0) {
+      all_affine_quasi_ranking_functions_MS(joint, decreasing, bounded);
+    }
+    else {
+      all_affine_quasi_ranking_functions_MS_2(before, after,
+                                             decreasing, bounded);
+    }
+    nout << name << (single != 0 ? ", single\n" : ", split\n");
+    print_constraints(decreasing, "*** decreasing coefficients ***");
+    print_constraints(bounded, "*** nonnegative coefficients ***");
+    ok &= decreasing.OK() && bounded.OK()
+      && decreasing.space_dimension() == expected_d.space_dimension()
+      && bounded.space_dimension() == expected_b.space_dimension()
+      && decreasing == expected_d && bounded == expected_b;
+
+    if (expected_ranking != nullptr) {
+      C_Polyhedron intersection(decreasing);
+      intersection.intersection_assign(bounded);
+      C_Polyhedron ranking(0, EMPTY);
+      if (single != 0) {
+        all_affine_ranking_functions_MS(joint, ranking);
+      }
+      else {
+        all_affine_ranking_functions_MS_2(before, after, ranking);
+      }
+      ok &= intersection == *expected_ranking
+        && ranking.OK()
+        && ranking.space_dimension() == expected_ranking->space_dimension()
+        && ranking == *expected_ranking;
+    }
+    ok &= before.OK() && after.OK() && joint.OK()
+      && before == saved_before && after == saved_after && joint == saved_joint;
+  }
+  return ok;
+}
+
+bool
+ms_quasi_closed_spaces() {
+  const Variable a(0);
+  const Variable b(1);
+  const Variable c(2);
+  const Variable old_x(1);
+  bool ok = true;
+
+  // x >= 1, x' = x-1: decrease = a; minimum value = a+c.
+  C_Polyhedron before(1);
+  before.add_constraint(a >= 1);
+  C_Polyhedron after(2);
+  after.add_constraint(a == old_x - 1);
+  C_Polyhedron decreasing(2);
+  decreasing.add_constraint(a >= 1);
+  C_Polyhedron bounded(2);
+  bounded.add_constraint(a >= 0);
+  bounded.add_constraint(a + b >= 0);
+  C_Polyhedron ranking(2);
+  ranking.add_constraint(a >= 1);
+  ranking.add_constraint(a + b >= 0);
+  ok &= check_ms_quasi_spaces<C_Polyhedron>("guarded countdown",
+           before, after, decreasing, bounded, &ranking);
+
+  // Without a guard, B requires a=0.  D and B are nonempty but disjoint.
+  before = C_Polyhedron(1);
+  bounded = C_Polyhedron(2);
+  bounded.add_constraint(a == 0);
+  bounded.add_constraint(b >= 0);
+  ranking = C_Polyhedron(2, EMPTY);
+  ok &= check_ms_quasi_spaces<C_Polyhedron>("unguarded countdown",
+           before, after, decreasing, bounded, &ranking);
+
+  // x >= 0, x'=x: no unit decrease is possible, but zero belongs to B.
+  before.add_constraint(a >= 0);
+  after = C_Polyhedron(2);
+  after.add_constraint(a == old_x);
+  decreasing = C_Polyhedron(2, EMPTY);
+  bounded = C_Polyhedron(2);
+  bounded.add_constraint(a >= 0);
+  bounded.add_constraint(b >= 0);
+  ok &= check_ms_quasi_spaces<C_Polyhedron>("guarded identity",
+           before, after, decreasing, bounded);
+
+  // x <= -1, x'=x+1: decrease = -a; nonnegative values require
+  // a <= 0 and endpoint value -a+c >= 0.
+  before = C_Polyhedron(1);
+  before.add_constraint(a <= -1);
+  after = C_Polyhedron(2);
+  after.add_constraint(a == old_x + 1);
+  decreasing = C_Polyhedron(2);
+  decreasing.add_constraint(a <= -1);
+  bounded = C_Polyhedron(2);
+  bounded.add_constraint(a <= 0);
+  bounded.add_constraint(-a + b >= 0);
+  ok &= check_ms_quasi_spaces<C_Polyhedron>("reversed countdown",
+           before, after, decreasing, bounded);
+
+  // x >= 1, y=2*x+3; (x',y')=(x-1,y-2).
+  // f=(a+2*b)*x+3*b+c, so its minimum is a+5*b+c.
+  before = C_Polyhedron(2);
+  before.add_constraint(a >= 1);
+  before.add_constraint(b == 2*a + 3);
+  after = C_Polyhedron(4);
+  after.add_constraint(a == Variable(2) - 1);
+  after.add_constraint(b == Variable(3) - 2);
+  decreasing = C_Polyhedron(3);
+  decreasing.add_constraint(a + 2*b >= 1);
+  bounded = C_Polyhedron(3);
+  bounded.add_constraint(a + 2*b >= 0);
+  bounded.add_constraint(a + 5*b + c >= 0);
+  ok &= check_ms_quasi_spaces<C_Polyhedron>("coupled coordinates",
+           before, after, decreasing, bounded);
+
+  // x >= 0, y free; x'=x+y, y'=y-1.  The decrease is b-a*y,
+  // while nonnegative values require b=0, a>=0, c>=0.
+  // Yet x_k=x_0+k*y_0-k*(k-1)/2 eventually becomes negative: absence
+  // of an affine ranking certificate does not establish nontermination.
+  before = C_Polyhedron(2);
+  before.add_constraint(a >= 0);
+  after = C_Polyhedron(4);
+  after.add_constraint(a == Variable(2) + Variable(3));
+  after.add_constraint(b == Variable(3) - 1);
+  decreasing = C_Polyhedron(3);
+  decreasing.add_constraint(a == 0);
+  decreasing.add_constraint(b >= 1);
+  bounded = C_Polyhedron(3);
+  bounded.add_constraint(a >= 0);
+  bounded.add_constraint(b == 0);
+  bounded.add_constraint(c >= 0);
+  ranking = C_Polyhedron(3, EMPTY);
+  ok &= check_ms_quasi_spaces<C_Polyhedron>("terminating triangular loop",
+           before, after, decreasing, bounded, &ranking);
+  return ok;
+}
+
+bool
+ms_quasi_open_half_step() {
+  const Variable a(0);
+  const Variable c(1);
+  // x > 1, x'=x-1/2: decrease = a/2.  Continuity requires the
+  // nonnegative infimum a+c at the excluded endpoint x=1 too.
+  NNC_Polyhedron before(1);
+  before.add_constraint(a > 1);
+  NNC_Polyhedron after(2);
+  after.add_constraint(2*a == 2*c - 1);
+  C_Polyhedron decreasing(2);
+  decreasing.add_constraint(a >= 2);
+  C_Polyhedron bounded(2);
+  bounded.add_constraint(a >= 0);
+  bounded.add_constraint(a + c >= 0);
+  return check_ms_quasi_spaces<NNC_Polyhedron>("open half step",
+           before, after, decreasing, bounded);
+}
+
+template <typename PH>
+bool
+check_ms_quasi_zero_dimensions() {
+  PH before(0);
+  PH after(0);
+  const C_Polyhedron decreasing(1, EMPTY);
+  C_Polyhedron bounded(1);
+  bounded.add_constraint(Variable(0) >= 0);
+  bool ok = check_ms_quasi_spaces<PH>("nonempty zero dimensions",
+                                      before, after, decreasing, bounded);
+  after = PH(0, EMPTY);
+  const C_Polyhedron universe(1);
+  ok &= check_ms_quasi_spaces<PH>("empty zero dimensions", before, after,
+                                  universe, universe, &universe);
+  return ok;
+}
+
+bool
+ms_quasi_zero_dimensions() {
+  bool ok = check_ms_quasi_zero_dimensions<C_Polyhedron>();
+  ok &= check_ms_quasi_zero_dimensions<NNC_Polyhedron>();
+  return ok;
+}
+
+template <typename PH>
+bool
+check_ms_quasi_dimension_error(const PH& before, const PH& after,
+                               bool single) {
+  const PH saved_before(before);
+  const PH saved_after(after);
+  C_Polyhedron decreasing(2);
+  decreasing.add_constraint(Variable(0) == 17);
+  C_Polyhedron bounded(3, EMPTY);
+  const C_Polyhedron saved_d(decreasing);
+  const C_Polyhedron saved_b(bounded);
+  bool caught = false;
+  try {
+    if (single) {
+      all_affine_quasi_ranking_functions_MS(before, decreasing, bounded);
+    }
+    else {
+      all_affine_quasi_ranking_functions_MS_2(before, after,
+                                             decreasing, bounded);
+    }
+  }
+  catch (const std::invalid_argument& e) {
+    nout << "invalid_argument: " << e.what() << "\n";
+    caught = true;
+  }
+  return caught && decreasing.OK() && bounded.OK()
+    && decreasing == saved_d && bounded == saved_b
+    && before.OK() && after.OK()
+    && before == saved_before && after == saved_after;
+}
+
+template <typename PH>
+bool
+check_ms_quasi_dimension_errors() {
+  // Validation must precede either empty shortcut and retain both outputs.
+  bool ok = check_ms_quasi_dimension_error(PH(1), PH(0), true);
+  ok &= check_ms_quasi_dimension_error(PH(3, EMPTY), PH(0), true);
+  ok &= check_ms_quasi_dimension_error(PH(1), PH(3), false);
+  ok &= check_ms_quasi_dimension_error(PH(2, EMPTY), PH(2), false);
+  return ok;
+}
+
+bool
+ms_quasi_dimension_errors() {
+  bool ok = check_ms_quasi_dimension_errors<C_Polyhedron>();
+  ok &= check_ms_quasi_dimension_errors<NNC_Polyhedron>();
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -318,4 +562,8 @@ BEGIN_MAIN
   DO_TEST(test12);
   DO_TEST(test13);
   DO_TEST(test14);
+  DO_TEST(ms_quasi_closed_spaces);
+  DO_TEST(ms_quasi_open_half_step);
+  DO_TEST(ms_quasi_zero_dimensions);
+  DO_TEST(ms_quasi_dimension_errors);
 END_MAIN
