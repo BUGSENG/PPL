@@ -5620,7 +5620,7 @@ BD_Shape<T>
   }
 
   // Finally, update the unary constraints.
-  for (dimension_type v = 0; v < max_w_id; ++v) {
+  for (dimension_type v = 0; v <= max_w_id; ++v) {
     const FP_Interval_Type& lv_coefficient =
       left.coefficient(Variable(v));
     const FP_Interval_Type& rv_coefficient =

@@ -392,6 +392,7 @@ test10() {
   known_result.add_constraint(-B + A <= 17);
   known_result.add_constraint(A <= 19);
   known_result.add_constraint(-A <= 15);
+  known_result.add_constraint(-B <= 15);
   print_constraints(known_result, "*** known_result ***");
 
   bool ok = (bd1 == known_result);
@@ -549,6 +550,52 @@ test14() {
   return ok1 && ok2;
 }
 
+// These singleton coefficients and bounds are exactly representable.
+// Cancelling one occurrence of v gives v<=1 or v>=1, which are BD constraints.
+bool
+check_general_unary_refinement(const Variable v, bool lower) {
+  FP_BD_Shape input(4);
+  C_Polyhedron expected(4);
+  for (dimension_type i = 0; i != 4; ++i) {
+    const Variable coordinate(i);
+    input.add_constraint(coordinate >= 0);
+    input.add_constraint(coordinate <= 4);
+    expected.add_constraint(coordinate >= 0);
+    expected.add_constraint(coordinate <= 4);
+  }
+  const FP_BD_Shape saved_input(input);
+  const FP_Linear_Form left(lower ? v + 1 : 2*v);
+  const FP_Linear_Form right(lower ? 2*v : v + 1);
+  const FP_Linear_Form saved_left(left);
+  const FP_Linear_Form saved_right(right);
+  if (lower) {
+    expected.add_constraint(v >= 1);
+  }
+  else {
+    expected.add_constraint(v <= 1);
+  }
+
+  FP_BD_Shape result(input);
+  result.refine_with_linear_form_inequality(left, right);
+  print_constraints(result, "*** general unary refinement ***");
+  print_constraints(expected, "*** exact cancellation oracle ***");
+  return result.OK() && result.space_dimension() == 4
+    && C_Polyhedron(result) == expected
+    && input.OK() && input == saved_input
+    && left.OK() && right.OK()
+    && left == saved_left && right == saved_right;
+}
+
+bool
+general_refine_unary_bounds() {
+  // D is the highest active coordinate; preceding A/B/C coefficients vanish.
+  bool ok = check_general_unary_refinement(Variable(3), false);
+  ok &= check_general_unary_refinement(Variable(3), true);
+  // Index zero is still a variable in a 4D domain, not a 0D abstract state.
+  ok &= check_general_unary_refinement(Variable(0), false);
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -566,4 +613,5 @@ BEGIN_MAIN
   DO_TEST(test12);
   DO_TEST(test13);
   DO_TEST(test14);
+  DO_TEST(general_refine_unary_bounds);
 END_MAIN
