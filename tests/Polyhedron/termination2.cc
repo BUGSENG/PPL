@@ -453,6 +453,73 @@ ms_quasi_closed_spaces() {
   return ok;
 }
 
+template <typename PH>
+bool
+check_ms_quasi_generator_directions() {
+  const Variable a(0);
+  const Variable b(1);
+  const Variable c(2);
+
+  // x<=-1, x'=x+1, old x<=-2: the actual guard is x<=-2.
+  // For f(x)=a*x+b, decrease=-a and the minimum value is -2*a+b.
+  PH before(1);
+  before.add_constraint(a <= -1);
+  PH after(2);
+  after.add_constraint(a == b + 1);
+  after.add_constraint(b <= -2);
+  C_Polyhedron decreasing(2);
+  decreasing.add_constraint(a <= -1);
+  C_Polyhedron bounded(2);
+  bounded.add_constraint(a <= 0);
+  bounded.add_constraint(-2*a + b >= 0);
+  C_Polyhedron ranking(2);
+  ranking.add_constraint(a <= -1);
+  ranking.add_constraint(-2*a + b >= 0);
+  bool ok = check_ms_quasi_spaces<PH>("reversed countdown with old guard",
+             before, after, decreasing, bounded, &ranking);
+
+  // x>=1, y free; x'=x-1, y'=y-1, old x>=2.
+  // Decrease=a+b.  Nonnegative values for every y require b=0;
+  // their minimum is 2*a+c.  D has slope lineality direction (1,-1).
+  before = PH(2);
+  before.add_constraint(a >= 1);
+  after = PH(4);
+  after.add_constraint(a == Variable(2) - 1);
+  after.add_constraint(b == Variable(3) - 1);
+  after.add_constraint(Variable(2) >= 2);
+  decreasing = C_Polyhedron(3);
+  decreasing.add_constraint(a + b >= 1);
+  bounded = C_Polyhedron(3);
+  bounded.add_constraint(b == 0);
+  bounded.add_constraint(a >= 0);
+  bounded.add_constraint(2*a + c >= 0);
+  ranking = C_Polyhedron(3);
+  ranking.add_constraint(b == 0);
+  ranking.add_constraint(a >= 1);
+  ranking.add_constraint(2*a + c >= 0);
+  ok &= check_ms_quasi_spaces<PH>("simultaneous decrement with old guard",
+           before, after, decreasing, bounded, &ranking);
+
+  // Keeping y fixed changes decrease to a.  D has lineality direction
+  // (0,1); the guard and the nonnegative and full spaces are unchanged.
+  after = PH(4);
+  after.add_constraint(a == Variable(2) - 1);
+  after.add_constraint(b == Variable(3));
+  after.add_constraint(Variable(2) >= 2);
+  decreasing = C_Polyhedron(3);
+  decreasing.add_constraint(a >= 1);
+  ok &= check_ms_quasi_spaces<PH>("stationary second coordinate with old guard",
+           before, after, decreasing, bounded, &ranking);
+  return ok;
+}
+
+bool
+ms_quasi_generator_directions() {
+  bool ok = check_ms_quasi_generator_directions<C_Polyhedron>();
+  ok &= check_ms_quasi_generator_directions<NNC_Polyhedron>();
+  return ok;
+}
+
 bool
 ms_quasi_open_half_step() {
   const Variable a(0);
@@ -685,6 +752,7 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(ms_quasi_closed_spaces);
+  DO_TEST(ms_quasi_generator_directions);
   DO_TEST(ms_quasi_open_half_step);
   DO_TEST(ms_quasi_strict_bounded_step);
   DO_TEST(ms_quasi_strict_two_sided_step);
