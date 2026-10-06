@@ -47,7 +47,7 @@ relocate_coefficient(Coefficient* to, Coefficient* from) noexcept {
 #if defined(PPL_GMP_INTEGERS) && PPL_GMPXX_MPZ_RELOCATION
   Coefficient::relocate_into(to, from);
 #else
-  std::memcpy(to, from, sizeof(Coefficient));
+  std::memcpy(static_cast<void*>(to), from, sizeof(Coefficient));
 #endif
 }
 
@@ -59,7 +59,7 @@ relocate_coefficients(Coefficient* to, Coefficient* from,
 #if defined(PPL_GMP_INTEGERS) && PPL_GMPXX_MPZ_RELOCATION
   Coefficient::relocate_range(to, from, count);
 #else
-  std::memcpy(to, from, sizeof(Coefficient) * count);
+  std::memcpy(static_cast<void*>(to), from, sizeof(Coefficient) * count);
 #endif
 }
 
@@ -72,7 +72,8 @@ relocate_coefficients_right(Coefficient* from, std::size_t count,
 #if defined(PPL_GMP_INTEGERS) && PPL_GMPXX_MPZ_RELOCATION
   Coefficient::relocate_shift_right(from, count, shift);
 #else
-  std::memmove(from + shift, from, sizeof(Coefficient) * count);
+  std::memmove(static_cast<void*>(from + shift), from,
+               sizeof(Coefficient) * count);
 #endif
 }
 
