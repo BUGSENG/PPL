@@ -429,7 +429,7 @@ test14() {
     for (bool subtract : {false, true}) {
       for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
         F result = 0;
-        const F x = (subtract ? -sign : sign)*u;
+        const F x = static_cast<F>(subtract ? -sign : sign)*u;
         if (subtract) {
           sub_mul_assign_r(result, x, u, dir);
         }
