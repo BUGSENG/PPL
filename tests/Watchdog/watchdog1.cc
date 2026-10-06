@@ -68,9 +68,41 @@ test01() {
   // Should never get here.
 }
 
+bool
+test02() {
+  typedef Parma_Polyhedra_Library::Implementation::Watchdog::Time Time;
+  const Time intervals[] = {
+    Time(), Time(1), Time(2), Time(0, 999999), Time(1, 0),
+    Time(1, 1), Time(0, 1000001), Time(120), Time(2, 0)
+  };
+  // Independent exact durations in microseconds; include a normalized
+  // interval and equal-second intervals with different fractional parts.
+  const long durations[] = {
+    0, 10000, 20000, 999999, 1000000, 1000001, 1000001, 1200000, 2000000
+  };
+  const size_t count = sizeof(intervals) / sizeof(intervals[0]);
+  bool ok = true;
+  for (size_t i = 0; i != count; ++i) {
+    for (size_t j = 0; j != count; ++j) {
+      const Time& x = intervals[i];
+      const Time& y = intervals[j];
+      const long a = durations[i];
+      const long b = durations[j];
+      ok &= (x == y) == (a == b);
+      ok &= (x != y) == (a != b);
+      ok &= (x < y) == (a < b);
+      ok &= (x <= y) == (a <= b);
+      ok &= (x > y) == (a > b);
+      ok &= (x >= y) == (a >= b);
+    }
+  }
+  return ok;
+}
+
 
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
+  DO_TEST(test02);
 END_MAIN
