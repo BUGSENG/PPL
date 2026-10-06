@@ -52,7 +52,7 @@ error_handler(enum ppl_enum_error_code code,
     fprintf(stderr, "PPL error code %d: %s\n", code, description);
 }
 
-void
+static void
 open_hypercube(int dimension, ppl_Polyhedron_t ph) {
   int i;
   mpz_t z_one;
@@ -95,7 +95,7 @@ open_hypercube(int dimension, ppl_Polyhedron_t ph) {
   mpz_clear(z_one);
 }
 
-void
+static void
 weighted_compute_open_hypercube_generators(unsigned long weight,
                                            int max_dimension) {
   int i;
