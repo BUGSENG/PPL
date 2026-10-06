@@ -334,6 +334,7 @@ wrap_assign(PSET& pointset,
           full_range_bounds.insert(min_value <= y);
           full_range_bounds.insert(y <= max_value);
         }
+        goto set_full_range;
       }
     }
 

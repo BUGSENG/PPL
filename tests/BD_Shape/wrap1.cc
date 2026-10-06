@@ -110,9 +110,80 @@ test02() {
   return ok;
 }
 
+template <typename PSET>
+bool
+check_collective_wrap(dimension_type dim, unsigned threshold,
+                      bool precise, bool guarded) {
+  const Variable A(0);
+  const Variable B(1);
+  C_Polyhedron initial(dim);
+  initial.add_constraint(A >= 254);
+  initial.add_constraint(A <= 258);
+  for (dimension_type v = 1; v < dim; ++v)
+    initial.add_constraint(Variable(v) == A);
+  const PSET source(initial);
+  PSET result(source);
+  const Variables_Set vars(A, Variable(dim-1));
+  const Variables_Set saved_vars(vars);
+  Constraint_System guard;
+  if (guarded)
+    guard.insert(A <= B);
+  const Constraint_System saved_guard(guard);
+
+  // Wrapped diagonal points at 254,255,0,1,2 have hull [0,255].
+  // A cumulative-limit fallback forgets every coordinate needing wrap.
+  C_Polyhedron oracle(dim);
+  for (dimension_type v = 0; v < dim; ++v) {
+    oracle.add_constraint(Variable(v) >= 0);
+    oracle.add_constraint(Variable(v) <= 255);
+    if (precise && v != 0)
+      oracle.add_constraint(Variable(v) == A);
+  }
+  if (guarded)
+    oracle.add_constraint(A <= B);
+  const PSET expected(oracle);
+  Generator origin = point();
+  origin.set_space_dimension(dim);
+
+  result.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS,
+                     guarded ? &guard : nullptr, threshold, false);
+  bool ok = result.OK() && result.space_dimension() == dim
+    && expected.OK() && expected.space_dimension() == dim
+    && result == expected && C_Polyhedron(result) == oracle
+    && result.relation_with(origin).implies(Poly_Gen_Relation::subsumes())
+    && source.OK() && C_Polyhedron(source) == initial
+    && vars == saved_vars && guard == saved_guard;
+  print_constraints(result, "*** collective wrapping result ***");
+  print_constraints(expected, "*** expected collective wrapping ***");
+  return ok;
+}
+
+bool
+collective_wrap_threshold() {
+  typedef TBD_Shape PSET;
+  typedef PSET::coefficient_type_base T;
+  // The shared range guard also includes doubled octagonal bounds.
+  if (std::numeric_limits<T>::is_bounded
+      && (std::numeric_limits<T>::max() < 516
+          || (!std::numeric_limits<T>::is_iec559
+              && std::numeric_limits<T>::min() > -516))) {
+    nout << "Skipping collective wrap: coefficient range is too small."
+         << std::endl;
+    return true;
+  }
+  bool ok = true;
+  ok &= check_collective_wrap<PSET>(2, 3, false, false);
+  ok &= check_collective_wrap<PSET>(2, 4, true, false);
+  // B crosses the limit; C is a later coordinate. The guard is valid.
+  ok &= check_collective_wrap<PSET>(3, 3, false, true);
+  ok &= check_collective_wrap<PSET>(3, 8, true, true);
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST_F8(test01);
   DO_TEST_F8(test02);
+  DO_TEST_F8(collective_wrap_threshold);
 END_MAIN
