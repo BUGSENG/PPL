@@ -19,12 +19,14 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
+#include "config.h"
 #include "ppl_c_test.h"
 #include <stdlib.h>
 #include <stdarg.h>
 #include <stdio.h>
 
-#ifdef PPL_TEST_Polyhedron
+#if defined(PPL_TEST_Polyhedron) \
+  && HAVE_DECL_SETITIMER && HAVE_DECL_SIGACTION && !defined(PPL_THREAD_SAFE)
 
 static const char* program_name = 0;
 
@@ -50,15 +52,9 @@ error_handler(enum ppl_enum_error_code code,
               const char* description) {
   if (check_noisy() || check_very_noisy())
     fprintf(stderr, "PPL error code %d: %s\n", code, description);
-#if !PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
-  /* If Watchdog objects are not supported, a logic error will occur:
-     this is normal. */
-  if (code == PPL_ERROR_LOGIC_ERROR)
-    my_exit(0);
-#endif /* !PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED */
 }
 
-void
+static void
 open_hypercube(int dimension, ppl_Polyhedron_t ph) {
   int i;
   mpz_t z_one;
@@ -101,7 +97,7 @@ open_hypercube(int dimension, ppl_Polyhedron_t ph) {
   mpz_clear(z_one);
 }
 
-void
+static void
 timed_compute_open_hypercube_generators(int csecs, int max_dimension) {
   int i;
   int result;
@@ -111,19 +107,24 @@ timed_compute_open_hypercube_generators(int csecs, int max_dimension) {
   for (i = 0; i <= max_dimension; ++i) {
     ppl_new_NNC_Polyhedron_from_space_dimension(&ph, i, 0);
     open_hypercube(i, ph);
-    ppl_set_timeout(csecs);
+    result = ppl_set_timeout(csecs);
+    if (result != 0)
+      fatal("cannot set timeout at dimension %d: error %d", i, result);
     result = ppl_Polyhedron_get_generators(ph, &gs);
-    ppl_reset_timeout();
-    ppl_delete_Polyhedron(ph);
+    if (ppl_reset_timeout() != 0)
+      fatal("cannot reset timeout at dimension %d", i);
+    if (ppl_delete_Polyhedron(ph) != 0)
+      fatal("cannot delete polyhedron at dimension %d", i);
     if (result == PPL_TIMEOUT_EXCEPTION)
       /* Timeout expired */
       return;
     else if (result != 0)
       /* Unexpected error */
-      exit(1);
+      fatal("cannot obtain generators at dimension %d: error %d", i, result);
   }
   /* Should not reach this point */
-  exit(1);
+  fatal("no timeout while computing generators through dimension %d",
+        max_dimension);
 }
 
 int
@@ -154,4 +155,4 @@ main(void) {
   return 77;
 }
 
-#endif /* defined(PPL_TEST_Polyhedron) */
+#endif /* Polyhedra and timeouts are supported. */
