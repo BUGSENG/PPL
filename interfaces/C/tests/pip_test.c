@@ -158,7 +158,7 @@ display_solution(ppl_const_PIP_Tree_Node_t node,
                  const ppl_dimension_type params[]) {
   ppl_dimension_type* vars;
   ppl_dimension_type i, j, k, dim;
-  vars = malloc(n_vars*sizeof(ppl_dimension_type));
+  vars = (ppl_dimension_type*) malloc(n_vars*sizeof(ppl_dimension_type));
   dim = n_vars+n_params;
 
   /* Construct the array of variable space indices. This requires the
