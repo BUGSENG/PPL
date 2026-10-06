@@ -338,7 +338,7 @@ assign_float_float_exact(To& to, const From from, Rounding_Dir) {
   if (To_Policy::check_fpu_nan_result && is_nan<From_Policy>(from)) {
     return assign_special<To_Policy>(to, VC_NAN, ROUND_IGNORE);
   }
-  to = from;
+  to = static_cast<To>(from);
   return V_EQ;
 }
 
@@ -350,11 +350,11 @@ assign_float_float_inexact(To& to, const From from, Rounding_Dir dir) {
   }
   prepare_inexact<To_Policy>(dir);
   if (fpu_direct_rounding(dir)) {
-    to = from;
+    to = static_cast<To>(from);
   }
   else if (fpu_inverse_rounding(dir)) {
     From tmp = -from;
-    to = tmp;
+    to = static_cast<To>(tmp);
     limit_precision(to);
     to = -to;
   }
@@ -362,7 +362,7 @@ assign_float_float_inexact(To& to, const From from, Rounding_Dir dir) {
     fpu_rounding_control_word_type old
       = fpu_save_rounding_direction(round_fpu_dir(dir));
     limit_precision(from);
-    to = from;
+    to = static_cast<To>(from);
     limit_precision(to);
     fpu_restore_rounding_direction(old);
   }

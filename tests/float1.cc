@@ -280,6 +280,85 @@ test04() {
   return ok;
 }
 
+#if PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_DOUBLE && PPL_CAN_CONTROL_FPU
+
+bool
+check_native_narrowing(double source, float lower, float upper,
+                       bool exact = false) {
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+      for (bool strict : {false, true}) {
+#if !PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
+        if (strict) {
+          continue;
+        }
+#endif
+        const Rounding_Dir dir = strict
+          ? direction | ROUND_STRICT_RELATION : direction;
+        const float expected = sign > 0
+          ? (direction == ROUND_DOWN ? lower : upper)
+          : -(direction == ROUND_DOWN ? upper : lower);
+        const Result expected_relation = strict
+          ? (exact ? V_EQ : direction == ROUND_UP ? V_LT : V_GT)
+          : (direction == ROUND_UP ? V_LE : V_GE);
+        const auto saved = fpu_get_rounding_direction();
+        float actual = 0;
+        const Result result = assign_r(actual, sign*source, dir);
+        const bool restored = fpu_get_rounding_direction() == saved;
+        ok = equal(actual, expected)
+          && std::signbit(actual) == std::signbit(expected)
+          && result == expected_relation && restored && ok;
+        nout << "native narrowing: " << sign*source << ", direction "
+             << dir << ", result " << actual << ", relation " << result
+             << ", restored " << restored << endl;
+      }
+    }
+  }
+  return ok;
+}
+
+#endif
+
+bool
+native_narrowing_rounding() {
+#if PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_DOUBLE && PPL_CAN_CONTROL_FPU
+  if constexpr (std::numeric_limits<float>::radix == 2
+                && std::numeric_limits<double>::radix == 2
+                && std::numeric_limits<double>::digits
+                     > std::numeric_limits<float>::digits) {
+    const auto saved = fpu_get_rounding_direction();
+    fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
+    const float epsilon = std::numeric_limits<float>::epsilon();
+    // These endpoints and their midpoint are exact in the source type.
+    bool ok = check_native_narrowing(1 + static_cast<double>(epsilon)/2,
+                                     1.0f, 1.0f + epsilon);
+    ok = check_native_narrowing(1.5, 1.5f, 1.5f, true) && ok;
+    if constexpr (std::numeric_limits<float>::has_denorm == std::denorm_present
+                  && std::numeric_limits<double>::min_exponent
+                       < std::numeric_limits<float>::min_exponent
+                           - std::numeric_limits<float>::digits) {
+      const float tiny = std::numeric_limits<float>::denorm_min();
+      ok = check_native_narrowing(static_cast<double>(tiny)/2, 0.0f, tiny)
+        && ok;
+    }
+    if constexpr (std::numeric_limits<float>::has_infinity
+                  && std::numeric_limits<double>::max_exponent
+                       > std::numeric_limits<float>::max_exponent) {
+      const float largest = std::numeric_limits<float>::max();
+      ok = check_native_narrowing(2*static_cast<double>(largest), largest,
+                                 std::numeric_limits<float>::infinity()) && ok;
+    }
+    double widened = 0;
+    ok = assign_r(widened, 1.5f, ROUND_CHECK) == V_EQ
+      && equal(widened, 1.5) && ok;
+    fpu_set_rounding_direction(saved);
+    return fpu_get_rounding_direction() == saved && ok;
+  }
+#endif
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -287,4 +366,5 @@ BEGIN_MAIN
   DO_TEST(test02);
   DO_TEST(test03);
   DO_TEST(test04);
+  DO_TEST(native_narrowing_rounding);
 END_MAIN
