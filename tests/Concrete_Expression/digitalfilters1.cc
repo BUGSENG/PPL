@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
-class Test_Oracle : public FP_Oracle<C_Expr,FP_Interval> {
+class Test_Oracle final : public FP_Oracle<C_Expr,FP_Interval> {
 public:
   Test_Oracle() : int_store(0) {}
 

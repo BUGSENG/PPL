@@ -385,6 +385,11 @@ unsigned int msb_position(unsigned long long v);
   as ECLAIR in order to provide to the PPL the necessary information
   for performing the analysis of floating point computations.
 
+  PPL operations borrow an oracle by const reference for the duration
+  of the call and do not retain it or take ownership. The caller must
+  keep the concrete oracle alive throughout the call and destroy it
+  through its concrete type, never through an FP_Oracle pointer.
+
   \par Template type parameters
 
   - The class template parameter \p Target specifies the implementation
@@ -449,6 +454,9 @@ public:
           const Approximable_Reference<Target>& expr,
           std::set<dimension_type>& result) const = 0;
 
+protected:
+  // Only concrete implementations own and destroy oracle objects.
+  ~FP_Oracle() = default;
 };
 
 /* FIXME: some of the following  documentation should probably be

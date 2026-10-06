@@ -21,10 +21,12 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include "C_Expr_defs.hh"
+#include <memory>
+#include <type_traits>
 
 namespace {
 
-class Test_Oracle : public FP_Oracle<C_Expr,FP_Interval> {
+class Test_Oracle final : public FP_Oracle<C_Expr,FP_Interval> {
 public:
   Test_Oracle() : int_store(0) {}
 
@@ -66,6 +68,9 @@ public:
 
   FP_Interval_Abstract_Store int_store;
 };
+
+static_assert(!std::is_destructible<FP_Oracle<C_Expr, FP_Interval>>::value,
+              "Oracle ownership must remain with the concrete implementation.");
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 Concrete_Expression_Type FP_Type =
@@ -309,6 +314,26 @@ test09() {
   return ok;
 }
 
+// The caller owns the oracle across a real borrowed-interface operation.
+bool
+oracle_borrowed_lifetime() {
+  bool destroyed = false;
+  auto delete_oracle = [&destroyed](Test_Oracle* oracle) {
+    delete oracle;
+    destroyed = true;
+  };
+  std::unique_ptr<Test_Oracle, decltype(delete_oracle)>
+    owner(new Test_Oracle(), delete_oracle);
+  const FP_Oracle<C_Expr, FP_Interval>& borrowed = *owner;
+  Floating_Point_Constant<C_Expr> constant("3", 2);
+  FP_Linear_Form result;
+  const bool ok
+    = linearize(constant, borrowed, FP_Linear_Form_Abstract_Store(), result)
+      && result == FP_Linear_Form(FP_Interval(3)) && !destroyed;
+  owner.reset();
+  return ok && destroyed;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -321,4 +346,5 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(oracle_borrowed_lifetime);
 END_MAIN
