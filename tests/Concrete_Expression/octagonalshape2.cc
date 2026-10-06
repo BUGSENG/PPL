@@ -505,6 +505,55 @@ sparse_interval_refinement() {
   return ok;
 }
 
+// A constant left form and sparse interval coefficients on the right.
+bool
+right_sparse_interval_refinement() {
+  const Variable A(0);
+  const Variable C(2);
+  const Variable D(3);
+  C_Polyhedron box(4);
+  for (dimension_type i = 0; i != 4; ++i) {
+    const Variable coordinate(i);
+    box.add_constraint(coordinate >= -4);
+    box.add_constraint(coordinate <= 0);
+  }
+  const FP_Octagonal_Shape input(box);
+  C_Polyhedron expected(box);
+  expected.add_constraint(A + D >= -3);
+  const FP_Octagonal_Shape fp_expected(expected);
+
+  FP_Interval left_constant(-2);
+  left_constant.join_assign(0);
+  const FP_Linear_Form left(left_constant);
+  FP_Interval right_constant(-1);
+  right_constant.join_assign(1);
+  FP_Interval coefficient(0);
+  coefficient.join_assign(1);
+  FP_Linear_Form right(A + D);
+  right += coefficient * FP_Linear_Form(C);
+  right += right_constant;
+  const FP_Linear_Form saved_left(left);
+  const FP_Linear_Form saved_right(right);
+  FP_Octagonal_Shape result(input);
+  result.refine_with_linear_form_inequality(left, right);
+
+  // Since C<=0, every selection implies A+D>=-3.  The endpoints -2,
+  // 1 and coefficient 0 admit every point satisfying this bound.
+  print_constraints(result, "*** [-2,0]<=A+D+[0,1]*C+[-1,1] ***");
+  print_constraints(expected, "*** exact union oracle ***");
+  return box.OK() && box.space_dimension() == 4
+    && result.OK() && result.space_dimension() == 4
+    && expected.OK() && expected.space_dimension() == 4
+    && fp_expected.OK() && fp_expected.space_dimension() == 4
+    && result == fp_expected && C_Polyhedron(result) == expected
+    && input.OK() && input.space_dimension() == 4
+    && C_Polyhedron(input) == box
+    && left.OK() && right.OK()
+    && left.space_dimension() == 0 && right.space_dimension() == 4
+    && saved_left.space_dimension() == 0 && saved_right.space_dimension() == 4
+    && left == saved_left && right == saved_right;
+}
+
 } //namespace
 
 BEGIN_MAIN
@@ -520,4 +569,5 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(sparse_interval_refinement);
+  DO_TEST(right_sparse_interval_refinement);
 END_MAIN
