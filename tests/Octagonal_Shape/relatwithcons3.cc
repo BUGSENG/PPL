@@ -1118,6 +1118,46 @@ test28() {
   return ok;
 }
 
+bool
+test29() {
+  typedef TOctagonal_Shape::coefficient_type Coeff;
+  Coefficient k = 4;
+  if (std::numeric_limits<Coeff>::is_bounded
+      && !std::numeric_limits<Coeff>::is_integer) {
+    const int digits = std::numeric_limits<Coeff>::digits;
+    if constexpr (std::numeric_limits<Coefficient>::is_bounded) {
+      // Leave room for doubled endpoints in a bounded library Coefficient.
+      if (digits >= std::numeric_limits<Coefficient>::digits-1)
+        return true;
+    }
+    k = 1;
+    k <<= digits;
+    k += 2;
+  }
+  const Variable A(0), B(1);
+  const Linear_Expression difference = A-B;
+  Constraint_System half_point;
+  half_point.insert(2*A == k);
+  half_point.insert(2*B == 1);
+  C_Polyhedron image(1);
+  image.add_constraint(2*A == k-1);
+  // The negative higher-index coefficient needs magnitude normalization.
+  // Rounded binary bounds can contain integers, but the exact difference
+  // remains the half-integer (k-1)/2 retained by the doubled unary bounds.
+  bool ok = check_congruence_projection("signed half-point, disjoint",
+                                        half_point, difference, image,
+                                        (difference %= 0) / 1,
+                                        Poly_Con_Relation::is_disjoint());
+  C_Polyhedron doubled_image(1);
+  doubled_image.add_constraint(A == k-1);
+  const Poly_Con_Relation included = Poly_Con_Relation::is_included()
+    && Poly_Con_Relation::saturates();
+  ok = check_congruence_projection("signed half-point, included",
+                                   half_point, 2*difference, doubled_image,
+                                   (2*difference %= k-1) / 3, included) && ok;
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1149,4 +1189,5 @@ BEGIN_MAIN
   DO_TEST(test26);
   DO_TEST(test27);
   DO_TEST(test28);
+  DO_TEST(test29);
 END_MAIN
