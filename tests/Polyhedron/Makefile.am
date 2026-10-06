@@ -312,7 +312,7 @@ containsintegerpoint1_SOURCES = containsintegerpoint1.cc
 
 # Keep the allocation site in the executable for linkers that do not
 # interpose its replacement operator new in a shared library (including AIX).
-denserow1_SOURCES = denserow1.cc $(top_srcdir)/src/Dense_Row.cc
+denserow1_SOURCES = denserow1.cc denserow1_dense_row.cc
 denserow1_CPPFLAGS = $(AM_CPPFLAGS)
 
 disjoint1_SOURCES = disjoint1.cc
