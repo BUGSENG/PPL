@@ -770,7 +770,7 @@ nnc_open_interval(int lower, int upper) {
 
 NNC_Powerset
 nnc_pair(const NNC_Polyhedron& first, const NNC_Polyhedron& second) {
-  NNC_Powerset result(1, EMPTY);
+  NNC_Powerset result(first.space_dimension(), EMPTY);
   result.add_disjunct(first);
   result.add_disjunct(second);
   return result;
@@ -783,6 +783,8 @@ check_nnc_h79_widening(NNC_Powerset& current,
   previous.omega_reduce();
   current.omega_reduce();
   if (previous.size() != 2 || current.size() == 0
+      || previous.space_dimension() != current.space_dimension()
+      || current.space_dimension() != expected.space_dimension()
       || !previous.definitely_entails(current))
     return false;
   const NNC_Powerset old_input(previous);
@@ -792,7 +794,7 @@ check_nnc_h79_widening(NNC_Powerset& current,
   const Variable X(0);
   const Generator origin = point(0*X);
   return current.OK() && previous.OK() && previous == old_input
-    && current.space_dimension() == 1
+    && current.space_dimension() == expected.space_dimension()
     && current.geometrically_equals(expected)
     && current.geometrically_covers(current_input)
     && current.geometrically_covers(previous)
@@ -897,6 +899,51 @@ nnc_h79_mixed_affine_certificates() {
   return true;
 }
 
+// Hull progress can retain the current strict bounds or require
+// component widening when the number of hull facets increases.
+bool
+nnc_h79_hull_progress() {
+  const Variable X(0);
+  const Variable Y(1);
+  for (unsigned growing_facets = 0; growing_facets != 2; ++growing_facets) {
+    NNC_Polyhedron first(2);
+    first.add_constraint(X > 0);
+    first.add_constraint(X < 1);
+    NNC_Polyhedron second(2);
+    second.add_constraint(X > 2);
+    second.add_constraint(X < 3);
+    NNC_Polyhedron current(2);
+    current.add_constraint(Y > -1);
+    current.add_constraint(Y < 1 + growing_facets);
+    if (growing_facets) {
+      first.add_constraint(Y > 0);
+      first.add_constraint(Y < 1);
+      second.add_constraint(Y > 0);
+      second.add_constraint(Y < 1);
+      current.add_constraint(X > -1);
+      current.add_constraint(X < 4);
+      current.add_constraint(X + Y < 5);
+    }
+    else {
+      first.add_constraint(Y == 0);
+      second.add_constraint(Y == 0);
+      current.add_constraint(X > 0);
+      current.add_constraint(X < 3);
+    }
+    const NNC_Powerset previous(nnc_pair(first, second));
+    // Increasing affine dimension retains the rectangle. Increasing
+    // the facet count forces H79 to discard every moved component bound.
+    const NNC_Powerset expected
+      = growing_facets ? NNC_Powerset(2) : NNC_Powerset(current);
+    NNC_Powerset result(current);
+    nout << "NNC/H79 hull progress, growing facets = "
+         << growing_facets << endl;
+    if (!check_nnc_h79_widening(result, previous, expected))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -914,4 +961,5 @@ BEGIN_MAIN
   DO_TEST(nnc_h79_multiset_stabilization);
   DO_TEST(nnc_h79_multiset_nonstabilization);
   DO_TEST(nnc_h79_mixed_affine_certificates);
+  DO_TEST(nnc_h79_hull_progress);
 END_MAIN
