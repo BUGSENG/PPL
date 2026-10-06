@@ -26,8 +26,6 @@ namespace {
 
 class Test_Oracle final : public FP_Oracle<C_Expr,FP_Interval> {
 public:
-  Test_Oracle() : int_store(0) {}
-
   Test_Oracle(FP_Interval_Abstract_Store init) : int_store(init) {}
 
   bool get_interval(dimension_type dim, FP_Interval& result) const override {
