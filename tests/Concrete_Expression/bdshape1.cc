@@ -35,7 +35,7 @@ test01() {
   try {
       bd1.affine_form_image(A, l);
   }
-  catch(std::invalid_argument& e) {
+  catch(std::invalid_argument&) {
     nout << "bd1_space_dim < lf_space_dim" << endl;
     ok1 = true;
   }
@@ -46,7 +46,7 @@ test01() {
   try {
     bd2.affine_form_image(B, l);
   }
-  catch(std::invalid_argument& e) {
+  catch(std::invalid_argument&) {
     nout << "space_dim < var_id + 1" << endl;
     bd2.affine_form_image(A, l);
     Constraint_System cs(A < A);
