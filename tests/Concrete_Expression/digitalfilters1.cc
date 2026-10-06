@@ -30,19 +30,19 @@ public:
 
   Test_Oracle(FP_Interval_Abstract_Store init) : int_store(init) {}
 
-  bool get_interval(dimension_type dim, FP_Interval& result) const {
+  bool get_interval(dimension_type dim, FP_Interval& result) const override {
     result = int_store.get_interval(Variable(dim));
     return true;
   }
 
   bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>& expr,
-                             FP_Interval& result) const {
+                             FP_Interval& result) const override {
     result = FP_Interval((const char *)expr.value);
     return true;
   }
 
   bool get_integer_expr_value(const Concrete_Expression<C_Expr>& expr,
-                              FP_Interval& result) const {
+                              FP_Interval& result) const override {
     if (expr.kind() == INT_CON) {
       const Integer_Constant<C_Expr>* ic_expr =
         reinterpret_cast< const Integer_Constant<C_Expr>* >(&expr);
@@ -59,7 +59,7 @@ public:
 
   bool get_associated_dimensions(
        const Approximable_Reference<C_Expr>& expr,
-       std::set<dimension_type>& result) const {
+       std::set<dimension_type>& result) const override {
     result = expr.dimensions;
     return true;
   }
