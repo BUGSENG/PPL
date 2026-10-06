@@ -606,6 +606,78 @@ mixed_sparse_interval_refinement() {
     && left == saved_left && right == saved_right;
 }
 
+bool
+check_sign_dispatch_refinement(const C_Polyhedron& box,
+                              const C_Polyhedron& expected,
+                              const FP_Linear_Form& left,
+                              const FP_Linear_Form& right,
+                              dimension_type left_dimension,
+                              dimension_type right_dimension,
+                              const char* label) {
+  const FP_Octagonal_Shape input(box);
+  const FP_Octagonal_Shape fp_expected(expected);
+  const FP_Linear_Form saved_left(left);
+  const FP_Linear_Form saved_right(right);
+  FP_Octagonal_Shape result(input);
+  result.refine_with_linear_form_inequality(left, right);
+  print_constraints(result, label);
+  print_constraints(expected, "*** exact geometric oracle ***");
+  return box.OK() && box.space_dimension() == 4
+    && expected.OK() && expected.space_dimension() == 4
+    && result.OK() && result.space_dimension() == 4
+    && fp_expected.OK() && fp_expected.space_dimension() == 4
+    && result == fp_expected && C_Polyhedron(result) == expected
+    && input.OK() && input.space_dimension() == 4
+    && C_Polyhedron(input) == box
+    && left.OK() && right.OK()
+    && left.space_dimension() == left_dimension
+    && right.space_dimension() == right_dimension
+    && saved_left.space_dimension() == left_dimension
+    && saved_right.space_dimension() == right_dimension
+    && left == saved_left && right == saved_right;
+}
+
+// Negative identity, same-variable doubling, and generic zero boundaries.
+bool
+sign_dispatch_refinement() {
+  const Variable A(0);
+  C_Polyhedron negative_box(4);
+  C_Polyhedron positive_box(4);
+  for (dimension_type i = 0; i != 4; ++i) {
+    const Variable coordinate(i);
+    negative_box.add_constraint(coordinate >= -4);
+    negative_box.add_constraint(coordinate <= 0);
+    positive_box.add_constraint(coordinate >= 0);
+    positive_box.add_constraint(coordinate <= 4);
+  }
+  C_Polyhedron doubled(negative_box);
+  doubled.add_constraint(A >= -1);
+  C_Polyhedron upper_zero(positive_box);
+  upper_zero.add_constraint(A == 0);
+  C_Polyhedron lower_zero(negative_box);
+  lower_zero.add_constraint(A == 0);
+
+  const FP_Linear_Form minus_A(-A);
+  const FP_Linear_Form A_plus_two(A + 2);
+  const FP_Linear_Form twice_A(2*A);
+  const FP_Linear_Form zero;
+  bool ok = check_sign_dispatch_refinement(negative_box, negative_box,
+                                          minus_A, minus_A, 1, 1,
+                                          "*** -A<=-A ***");
+  // Opposite signs on one variable give -2*A<=2, hence A>=-1.
+  ok &= check_sign_dispatch_refinement(negative_box, doubled,
+                                      minus_A, A_plus_two, 1, 1,
+                                      "*** -A<=A+2 ***");
+  // On these boxes the generic supports of -A and A are both zero.
+  ok &= check_sign_dispatch_refinement(positive_box, upper_zero,
+                                      twice_A, zero, 1, 0,
+                                      "*** 2*A<=0 ***");
+  ok &= check_sign_dispatch_refinement(negative_box, lower_zero,
+                                      zero, twice_A, 0, 1,
+                                      "*** 0<=2*A ***");
+  return ok;
+}
+
 } //namespace
 
 BEGIN_MAIN
@@ -623,4 +695,5 @@ BEGIN_MAIN
   DO_TEST(sparse_interval_refinement);
   DO_TEST(right_sparse_interval_refinement);
   DO_TEST(mixed_sparse_interval_refinement);
+  DO_TEST(sign_dispatch_refinement);
 END_MAIN
