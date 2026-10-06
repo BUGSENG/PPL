@@ -216,8 +216,6 @@ test05() {
   bool ok3 = tmp0.contains(store.get_interval(B));
 
   return ok1 && ok2 && ok3;
-
-  return ok1;
 }
 
 } // namespace
