@@ -20,14 +20,15 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <csignal>
 
 namespace {
 
-volatile bool interrupt = false;
+volatile std::sig_atomic_t interrupt = 0;
 
 void
 do_interrupt() {
-  interrupt = true;
+  interrupt = 1;
 }
 
 bool
@@ -52,7 +53,7 @@ test01() {
     done:
       ;
     }
-    interrupt = false;
+    interrupt = 0;
     return ok;
   }
 #if !PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
