@@ -163,7 +163,9 @@ display_solution(ppl_const_PIP_Tree_Node_t node,
 
   /* Construct the array of variable space indices. This requires the
      params array to be sorted in ascending order. */
-  for (i = 0, j = 0, k = 0; i < dim; ++i) {
+  j = 0;
+  k = 0;
+  for (i = 0; i < dim; ++i) {
     if (k == n_params || i < params[k])
       vars[j++] = i;
     else
