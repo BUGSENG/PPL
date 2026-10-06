@@ -665,6 +665,36 @@ multi_right_refinement() {
   return ok;
 }
 
+// In [0,2], 4<=2*A forces A=2; all coefficients and bounds are exact.
+bool
+constant_left_nonunit_refinement() {
+  const Variable A(0);
+  FP_BD_Shape input(1);
+  input.add_constraint(A >= 0);
+  input.add_constraint(A <= 2);
+  const FP_BD_Shape saved_input(input);
+  const FP_Linear_Form left(Linear_Expression(4));
+  const FP_Linear_Form right(2*A);
+  const FP_Linear_Form saved_left(left);
+  const FP_Linear_Form saved_right(right);
+  C_Polyhedron expected(1);
+  expected.add_constraint(A == 2);
+
+  FP_BD_Shape result(input);
+  result.refine_with_linear_form_inequality(left, right);
+  print_constraints(result, "*** constant left, nonunit right ***");
+  print_constraints(expected, "*** exact singleton oracle ***");
+  return result.OK() && result.space_dimension() == 1
+    && expected.OK() && expected.space_dimension() == 1
+    && C_Polyhedron(result) == expected
+    && input.OK() && input.space_dimension() == 1 && input == saved_input
+    && left.OK() && right.OK()
+    && left.space_dimension() == 0 && right.space_dimension() == 1
+    && left.space_dimension() == saved_left.space_dimension()
+    && right.space_dimension() == saved_right.space_dimension()
+    && left == saved_left && right == saved_right;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -684,4 +714,5 @@ BEGIN_MAIN
   DO_TEST(test14);
   DO_TEST(general_refine_unary_bounds);
   DO_TEST(multi_right_refinement);
+  DO_TEST(constant_left_nonunit_refinement);
 END_MAIN
