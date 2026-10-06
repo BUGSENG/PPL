@@ -33,6 +33,11 @@ my_exit(int status) {
   exit(status);
 }
 
+#if defined(__GNUC__)
+static void fatal(const char* format, ...)
+  __attribute__((__format__(__printf__, 1, 2)));
+#endif
+
 static void
 fatal(const char* format, ...) {
   va_list ap;
