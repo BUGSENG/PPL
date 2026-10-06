@@ -24,6 +24,29 @@ AC_DEFUN([AC_CLANG_WARNING_WORKAROUNDS],
 AC_REQUIRE([AC_PROG_GREP])
 AC_LANG_PUSH([$1])
 
+# Exact floating-point equality is intentional in PPL's numerical domains.
+# NRVO diagnostics concern cheap iterator/flag return values, and allocator
+# wrapper diagnostics advise annotating our intentional custom operator new.
+# These are not correctness checks.  Keep the other -Weverything diagnostics,
+# and probe these options for compatibility with older Clang versions.
+m4_if([$1], [C++],
+  [ppl_clang_advisory_warnings="float-equal nrvo allocator-wrappers"],
+  [ppl_clang_advisory_warnings="float-equal"])
+for ppl_clang_warning in $ppl_clang_advisory_warnings
+do
+  AC_MSG_CHECKING([whether $1 Clang supports -Wno-$ppl_clang_warning])
+  AS_VAR_COPY([ppl_save_warning_flags], [$2])
+  AS_VAR_APPEND([$2], [" -Werror=unknown-warning-option -Wno-$ppl_clang_warning"])
+  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([], [])],
+    [ppl_clang_advisory_supported=yes], [ppl_clang_advisory_supported=no])
+  AS_VAR_COPY([$2], [ppl_save_warning_flags])
+  AC_MSG_RESULT([$ppl_clang_advisory_supported])
+  if test x"$ppl_clang_advisory_supported" = xyes
+  then
+    AS_VAR_APPEND([$2], [" -Wno-$ppl_clang_warning"])
+  fi
+done
+
 # PPL intentionally uses exhaustive enum switches and switches over the
 # three possible results of a sign comparison.  Requiring a default in
 # these switches is unhelpful; retain -Wswitch to catch missing enum cases.
