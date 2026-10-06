@@ -603,6 +603,32 @@ run_test10() {
 
 template <typename T>
 bool
+run_test11() {
+  const Variable A(0), B(1);
+  Constraint_System trapezoid;
+  trapezoid.insert(A >= 0);
+  trapezoid.insert(2*A <= 1);
+  trapezoid.insert(A <= B);
+  trapezoid.insert(B <= 1);
+  trapezoid.insert(B >= 0);
+  Octagonal_Shape<T> actual(2);
+  actual.add_constraints(trapezoid);
+
+  // B >= 0 is implied by A >= 0 and A <= B. The half-integer upper bound
+  // on A can round cached binary bounds outward with integer storage;
+  // minimized exports must still describe these four exact vertices.
+  Generator_System vertices;
+  vertices.insert(point(0*A + 0*B));
+  vertices.insert(point(A+B, 2));
+  vertices.insert(point(A+2*B, 2));
+  vertices.insert(point(B));
+  const C_Polyhedron expected(vertices);
+  return check_exports<T>(actual, expected);
+}
+
+
+template <typename T>
+bool
 run_numeric_group(unsigned group) {
   switch (group) {
   case 4:
@@ -619,6 +645,8 @@ run_numeric_group(unsigned group) {
     return run_test09<T>();
   case 10:
     return run_test10<T>();
+  case 11:
+    return run_test11<T>();
   default:
     return false;
   }
@@ -674,6 +702,11 @@ bool
 test10() {
   return run_all_numeric_types(10);
 }
+
+bool
+test11() {
+  return run_all_numeric_types(11);
+}
 } // namespace
 
 BEGIN_MAIN
@@ -687,4 +720,5 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(test11);
 END_MAIN
