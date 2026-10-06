@@ -39,7 +39,7 @@ public:
 
   bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>& expr,
                              FP_Interval& result) const override {
-    result = FP_Interval((const char *)expr.value);
+    result = FP_Interval(static_cast<const char*>(expr.value));
     return true;
   }
 
