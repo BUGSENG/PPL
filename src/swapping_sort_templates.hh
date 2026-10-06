@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_swapping_sort_templates_hh
 #define PPL_swapping_sort_templates_hh 1
 
+#include "globals_defs.hh"
 #include <vector>
 #include <algorithm>
 
@@ -108,6 +109,7 @@ indirect_sort_and_unique(typename Sort_Comparer::size_type num_elems,
   typedef typename Sort_Comparer::size_type index_type;
   // `iv' is a vector of indices for the portion of rows to be sorted.
   PPL_ASSERT(num_elems >= 2);
+  maybe_abandon();
   std::vector<index_type> iv;
   iv.reserve(num_elems);
   for (index_type i = 0, i_end = num_elems; i != i_end; ++i) {
@@ -119,7 +121,20 @@ indirect_sort_and_unique(typename Sort_Comparer::size_type num_elems,
   Iter iv_end = iv.end();
 
   // Sort `iv' by comparing the rows indexed by its elements.
-  std::sort(iv_begin, iv_end, sort_cmp);
+  // Only the private index vector changes here, so cancellation preserves
+  // the indexed rows and any associated saturation matrix.  Share the
+  // countdown across comparator copies and amortize the cancellation check.
+  unsigned int comparisons_until_check = 1024;
+  std::sort(iv_begin, iv_end,
+            [&sort_cmp, &comparisons_until_check](index_type i, index_type j) {
+              if (--comparisons_until_check == 0) {
+                comparisons_until_check = 1024;
+                maybe_abandon();
+              }
+              return sort_cmp(i, j);
+            });
+  // Check again before the first mutation of the indexed containers.
+  maybe_abandon();
 
   // Swap the indexed rows according to `iv':
   // for each index `i', the element that should be placed in
