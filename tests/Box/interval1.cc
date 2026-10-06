@@ -99,7 +99,7 @@ polynomial_evaluate(const std::vector<N>& P,
                     std::complex<N>& P_x) {
   // Note: the coefficient of the leading term is implicitly 1.
   P_x = std::complex<N>(N(1), N(0));
-  for (int i = P.size(); i >= 1; --i)
+  for (auto i = P.size(); i != 0; --i)
     P_x = P_x*x + P[i-1];
 }
 
@@ -109,32 +109,33 @@ template <typename N>
 void
 solve(const std::vector<N>& P,
       std::vector<std::complex<N> >& roots) {
-  const int degree = P.size();
-  if (degree < 1)
+  using size_type = typename std::vector<N>::size_type;
+  const size_type degree = P.size();
+  if (degree == 0)
     throw std::invalid_argument("the polynomial must have degree at least 1");
 
   // Initial estimates are given by roots of unity.
-  std::vector<std::complex<N> > x(5);
-  double theta = 2*M_PI/degree;
-  for (int i = 0; i < degree; ++i) {
+  std::vector<std::complex<N> > x(degree);
+  double theta = 2*M_PI/static_cast<double>(degree);
+  for (size_type i = 0; i < degree; ++i) {
     // Many libm implementations only work with round-to-nearest.
     // See, e.g, http://sources.redhat.com/bugzilla/show_bug.cgi?id=3976
     restore_pre_PPL_rounding();
-    N cos_i_theta = N(cos(i*theta));
-    N sin_i_theta = N(sin(i*theta));
+    N cos_i_theta = N(cos(static_cast<double>(i)*theta));
+    N sin_i_theta = N(sin(static_cast<double>(i)*theta));
     set_rounding_for_PPL();
 
     x[i] = std::complex<N>(cos_i_theta, sin_i_theta);
   }
 
   for (int iteration = 0; iteration < 50; ++iteration) {
-    for (int i = 0; i < degree; ++i)
+    for (size_type i = 0; i < degree; ++i)
       nout << "x[" << i << "] = " << x[i] << endl;
-    for (int i = 0; i < degree; ++i) {
+    for (size_type i = 0; i < degree; ++i) {
       std::complex<N> P_x_i;
       polynomial_evaluate(P, x[i], P_x_i);
       std::complex<N> d(N(1), N(0));
-      for (int j = 0; j < degree; ++j)
+      for (size_type j = 0; j < degree; ++j)
         if (i != j)
           d *= (x[i] - x[j]);
       P_x_i /= d;
@@ -142,7 +143,7 @@ solve(const std::vector<N>& P,
     }
   }
   roots.resize(degree+1);
-  for (int i = 0; i < degree; ++i)
+  for (size_type i = 0; i < degree; ++i)
     roots[i] = x[i];
 }
 
