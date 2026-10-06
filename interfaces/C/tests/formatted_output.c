@@ -28,7 +28,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define DIMENSION 100
 
 int
-main() {
+main(void) {
   int i;
   mpz_t z;
   ppl_Coefficient_t coeff;
