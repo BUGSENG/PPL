@@ -454,6 +454,110 @@ test15() {
   return ok;
 }
 
+// Keep old v free and use a separate coordinate for v' in the exact oracle.
+// Existential projection uses no affine image or preimage implementation.
+bool
+check_noninvertible_preimage(bool post_lower, Relation_Symbol rel,
+                            const Linear_Expression& rhs,
+                            const C_Polyhedron& expected,
+                            int d, bool minimize_first, int divisor = 1) {
+  const Variable v(0), z(1), after(3);
+  TBD_Shape post(3);
+  post.add_constraint(z == 1);
+  post.add_constraint(post_lower ? v >= 4 : v <= 4);
+  C_Polyhedron literal_post(3);
+  literal_post.add_constraint(z == 1);
+  literal_post.add_constraint(post_lower ? v >= 4 : v <= 4);
+  TBD_Shape actual(post);
+  if (minimize_first) {
+    const Constraint_System minimized = actual.minimized_constraints();
+    C_Polyhedron exported(3);
+    exported.add_constraints(minimized);
+    if (exported != literal_post)
+      return false;
+  }
+
+  C_Polyhedron projected(4);
+  projected.add_constraint(z == 1);
+  projected.add_constraint(post_lower ? after >= 4 : after <= 4);
+  projected.add_constraint(rel == LESS_OR_EQUAL ? divisor*after <= rhs
+                                              : divisor*after >= rhs);
+  projected.remove_higher_space_dimensions(3);
+
+  const Linear_Expression expr = d*rhs;
+  const Linear_Expression saved_expr(expr);
+  const Coefficient denominator(d*divisor), saved_denominator(denominator);
+  actual.generalized_affine_preimage(v, rel, expr, denominator);
+  const C_Polyhedron result(actual);
+  const C_Polyhedron unchanged_post(post);
+  const bool ok = actual.space_dimension() == 3 && actual.OK()
+    && projected.space_dimension() == 3 && projected.OK()
+    && expected.space_dimension() == 3 && expected.OK()
+    && result == projected && projected == expected
+    && unchanged_post == literal_post && post.space_dimension() == 3 && post.OK()
+    && expr.space_dimension() == rhs.space_dimension()
+    && expr.coefficient(v) == 0 && expr.is_equal_to(saved_expr)
+    && denominator == saved_denominator;
+  nout << "noninvertible preimage: post_lower=" << post_lower
+       << ", relation=" << rel << ", denominator=" << d*divisor
+       << ", divisor=" << divisor
+       << ", minimized=" << minimize_first << '\n';
+  print_constraints(actual, "*** computed preimage ***");
+  if (!ok) {
+    print_constraints(projected, "*** projected preimage ***");
+    print_constraints(expected, "*** hand-derived preimage ***");
+  }
+  return ok;
+}
+
+bool
+noninvertible_triangular_preimages() {
+  const Variable z(1), w(2);
+  const Linear_Expression triangular = w + 2*z + 1;
+  if (triangular.space_dimension() != 3)
+    return false;
+  C_Polyhedron free_preimage(3);
+  free_preimage.add_constraint(z == 1);
+  C_Polyhedron lower_preimage(free_preimage);
+  lower_preimage.add_constraint(w >= 1);
+  C_Polyhedron upper_preimage(free_preimage);
+  upper_preimage.add_constraint(w <= 1);
+  bool ok = true;
+  for (int d : {2, -2}) {
+    for (bool minimized : {false, true}) {
+      // A witness v' between 4 and w+3 imposes the indicated bound on w.
+      ok &= check_noninvertible_preimage(true, LESS_OR_EQUAL, triangular,
+                                         lower_preimage, d, minimized);
+      ok &= check_noninvertible_preimage(false, GREATER_OR_EQUAL, triangular,
+                                         upper_preimage, d, minimized);
+      // The same-direction pairs admit a witness arbitrarily far away.
+      ok &= check_noninvertible_preimage(false, LESS_OR_EQUAL, triangular,
+                                         free_preimage, d, minimized);
+      ok &= check_noninvertible_preimage(true, GREATER_OR_EQUAL, triangular,
+                                         free_preimage, d, minimized);
+      // Fixed z makes the tight bound 4 and slack bounds 5 and 3 redundant.
+      // Exercise both deduction directions with coefficient ratios 2 and 1/2.
+      for (int divisor : {1, 2}) {
+        const Linear_Expression tight = divisor == 1 ? 2*z + 2 : z + 7;
+        const Linear_Expression upper = divisor == 1 ? 2*z + 3 : z + 9;
+        const Linear_Expression lower = divisor == 1 ? 2*z + 1 : z + 5;
+        if (tight.space_dimension() != 2 || upper.space_dimension() != 2
+            || lower.space_dimension() != 2)
+          return false;
+        ok &= check_noninvertible_preimage(false, LESS_OR_EQUAL, tight,
+                                           free_preimage, d, minimized, divisor);
+        ok &= check_noninvertible_preimage(true, GREATER_OR_EQUAL, tight,
+                                           free_preimage, d, minimized, divisor);
+        ok &= check_noninvertible_preimage(false, LESS_OR_EQUAL, upper,
+                                           free_preimage, d, minimized, divisor);
+        ok &= check_noninvertible_preimage(true, GREATER_OR_EQUAL, lower,
+                                           free_preimage, d, minimized, divisor);
+      }
+    }
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -472,4 +576,5 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(test15);
+  DO_TEST(noninvertible_triangular_preimages);
 END_MAIN

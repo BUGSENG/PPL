@@ -3999,7 +3999,8 @@ BD_Shape<T>
     PPL_ASSERT(expr_u > 0);
     if (expr_u >= sc_denom) {
       // Deducing `v - u <= ub_v - ub_u'.
-      sub_assign_r(dbm[u_dim][v], ub_v, dbm_0[u_dim], ROUND_UP);
+      sub_assign_r(up_approx, ub_v, dbm_0[u_dim], ROUND_UP);
+      add_dbm_constraint(u_dim, v, up_approx);
     }
     else {
       DB_Row<N>& dbm_u = dbm[u_dim];
@@ -4021,7 +4022,8 @@ BD_Shape<T>
         sub_mul_assign_r(minus_lb_u, q, ub_u, ROUND_NOT_NEEDED);
         assign_r(up_approx, minus_lb_u, ROUND_UP);
         // Deducing `v - u <= ub_v - (q * ub_u + (1-q) * lb_u)'.
-        add_assign_r(dbm_u[v], ub_v, up_approx, ROUND_UP);
+        add_assign_r(up_approx, ub_v, up_approx, ROUND_UP);
+        add_dbm_constraint(u_dim, v, up_approx);
       }
     }
   }
@@ -4048,7 +4050,6 @@ BD_Shape<T>
   PPL_DIRTY_TEMP(mpq_class, mpq_sc_denom);
   assign_r(mpq_sc_denom, sc_denom, ROUND_NOT_NEEDED);
   DB_Row<N>& dbm_0 = dbm[0];
-  DB_Row<N>& dbm_v = dbm[v];
   // Speculative allocation of temporaries to be used in the following loop.
   PPL_DIRTY_TEMP(mpq_class, ub_u);
   PPL_DIRTY_TEMP(mpq_class, q);
@@ -4070,7 +4071,8 @@ BD_Shape<T>
     if (expr_u >= sc_denom) {
       // Deducing `u - v <= lb_u - lb_v',
       // i.e., `u - v <= (-lb_v) - (-lb_u)'.
-      sub_assign_r(dbm_v[u_dim], minus_lb_v, dbm[u_dim][0], ROUND_UP);
+      sub_assign_r(up_approx, minus_lb_v, dbm[u_dim][0], ROUND_UP);
+      add_dbm_constraint(v, u_dim, up_approx);
     }
     else {
       const N& dbm_0u = dbm_0[u_dim];
@@ -4091,7 +4093,8 @@ BD_Shape<T>
         sub_mul_assign_r(ub_u, q, minus_lb_u, ROUND_NOT_NEEDED);
         assign_r(up_approx, ub_u, ROUND_UP);
         // Deducing `u - v <= (q*lb_u + (1-q)*ub_u) - lb_v'.
-        add_assign_r(dbm_v[u_dim], up_approx, minus_lb_v, ROUND_UP);
+        add_assign_r(up_approx, up_approx, minus_lb_v, ROUND_UP);
+        add_dbm_constraint(v, u_dim, up_approx);
       }
     }
   }
