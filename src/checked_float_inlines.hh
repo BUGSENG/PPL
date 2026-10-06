@@ -696,7 +696,7 @@ smod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
     return assign_nan<To_Policy>(to, V_INF_MOD);
   }
   PPL_ASSERT(exp < sizeof_to_bits(sizeof(unsigned long long)));
-  Type m = 1ULL << exp;
+  Type m = Type(1ULL << exp);
   rem_float<To_Policy, From_Policy, Float_2exp>(to, x, m, ROUND_IGNORE);
   Type m2 = m / 2;
   if (to < -m2) {
@@ -718,7 +718,7 @@ umod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
     return assign_nan<To_Policy>(to, V_INF_MOD);
   }
   PPL_ASSERT(exp < sizeof_to_bits(sizeof(unsigned long long)));
-  Type m = 1ULL << exp;
+  Type m = Type(1ULL << exp);
   rem_float<To_Policy, From_Policy, Float_2exp>(to, x, m, ROUND_IGNORE);
   if (to < 0) {
     return add_float<To_Policy, From_Policy, Float_2exp>(to, to, m, dir);
@@ -891,7 +891,7 @@ assign_float_mpz(T& to, const mpz_class& from, Rounding_Dir dir) {
     mpz_mul_2exp(mantissa, from_z, Float<T>::Binary::MANTISSA_BITS - exponent);
   }
   Float<T> f;
-  f.u.binary.build(sign < 0, mantissa, static_cast<long>(exponent));
+  f.u.binary.build(sign < 0, mantissa, static_cast<int>(exponent));
   mpz_clear(mantissa);
   to = f.value();
   if (meaningful_bits > Float<T>::Binary::MANTISSA_BITS) {
@@ -978,7 +978,7 @@ assign_float_mpq(T& to, const mpq_class& from, Rounding_Dir dir) {
     exponent = Float<T>::Binary::EXPONENT_MIN - 1;
   }
   Float<T> f;
-  f.u.binary.build(sign < 0, mantissa, exponent);
+  f.u.binary.build(sign < 0, mantissa, static_cast<int>(exponent));
   mpz_clear(mantissa);
   to = f.value();
   if (inexact) {
