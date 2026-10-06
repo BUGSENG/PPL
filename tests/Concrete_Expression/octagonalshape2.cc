@@ -554,6 +554,58 @@ right_sparse_interval_refinement() {
     && left == saved_left && right == saved_right;
 }
 
+// Sparse interval coefficients on both sides of the relation.
+bool
+mixed_sparse_interval_refinement() {
+  const Variable A(0);
+  const Variable C(2);
+  const Variable D(3);
+  C_Polyhedron box(4);
+  for (dimension_type i = 0; i != 4; ++i) {
+    const Variable coordinate(i);
+    box.add_constraint(coordinate >= 0);
+    box.add_constraint(coordinate <= 4);
+  }
+  const FP_Octagonal_Shape input(box);
+  C_Polyhedron expected(box);
+  expected.add_constraint(A - C <= 3);
+  const FP_Octagonal_Shape fp_expected(expected);
+
+  FP_Interval left_constant(-1);
+  left_constant.join_assign(1);
+  FP_Interval right_constant(0);
+  right_constant.join_assign(2);
+  FP_Interval coefficient(0);
+  coefficient.join_assign(1);
+  FP_Linear_Form left(A);
+  left += coefficient * FP_Linear_Form(D);
+  left += left_constant;
+  FP_Linear_Form right(C);
+  right *= coefficient;
+  right += right_constant;
+  const FP_Linear_Form saved_left(left);
+  const FP_Linear_Form saved_right(right);
+  FP_Octagonal_Shape result(input);
+  result.refine_with_linear_form_inequality(left, right);
+
+  // Nonnegative C and D imply A-C<=3 for every selection.  Choosing
+  // coefficients 0 on D and 1 on C, and constants -1 and 2, is sufficient.
+  print_constraints(result,
+                    "*** A+[0,1]*D+[-1,1]<=[0,1]*C+[0,2] ***");
+  print_constraints(expected, "*** exact union oracle ***");
+  return box.OK() && box.space_dimension() == 4
+    && result.OK() && result.space_dimension() == 4
+    && expected.OK() && expected.space_dimension() == 4
+    && fp_expected.OK() && fp_expected.space_dimension() == 4
+    && result == fp_expected && C_Polyhedron(result) == expected
+    && input.OK() && input.space_dimension() == 4
+    && C_Polyhedron(input) == box
+    && left.OK() && right.OK()
+    && left.space_dimension() == 4 && right.space_dimension() == 3
+    && saved_left.space_dimension() == 4 && saved_right.space_dimension() == 3
+    && left == saved_left && right == saved_right;
+}
+
 } //namespace
 
 BEGIN_MAIN
@@ -570,4 +622,5 @@ BEGIN_MAIN
   DO_TEST(test11);
   DO_TEST(sparse_interval_refinement);
   DO_TEST(right_sparse_interval_refinement);
+  DO_TEST(mixed_sparse_interval_refinement);
 END_MAIN
