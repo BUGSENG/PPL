@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "meta_programming.hh"
 #include "C_Integer.hh"
 #include "assertions.hh"
+#include <type_traits>
 
 /*! \brief
   Performs the test <CODE>a < b</CODE> avoiding the warning about the
@@ -475,21 +476,42 @@ inline typename Enable_If<(Safe_Int_Comparison<T1, T2>::value
                            || Safe_Conversion<T1, T2>::value
                            || Safe_Conversion<T2, T1>::value), bool>::type
 lt(const T1& x, const T2& y) {
-  return x < y;
+  if constexpr (std::is_floating_point<T1>::value
+                && std::is_floating_point<T2>::value) {
+    using Common = std::common_type_t<T1, T2>;
+    return static_cast<Common>(x) < static_cast<Common>(y);
+  }
+  else {
+    return x < y;
+  }
 }
 template <typename T1, typename T2>
 inline typename Enable_If<(Safe_Int_Comparison<T1, T2>::value
                            || Safe_Conversion<T1, T2>::value
                            || Safe_Conversion<T2, T1>::value), bool>::type
 le(const T1& x, const T2& y) {
-  return x <= y;
+  if constexpr (std::is_floating_point<T1>::value
+                && std::is_floating_point<T2>::value) {
+    using Common = std::common_type_t<T1, T2>;
+    return static_cast<Common>(x) <= static_cast<Common>(y);
+  }
+  else {
+    return x <= y;
+  }
 }
 template <typename T1, typename T2>
 inline typename Enable_If<(Safe_Int_Comparison<T1, T2>::value
                            || Safe_Conversion<T1, T2>::value
                            || Safe_Conversion<T2, T1>::value), bool>::type
 eq(const T1& x, const T2& y) {
-  return x == y;
+  if constexpr (std::is_floating_point<T1>::value
+                && std::is_floating_point<T2>::value) {
+    using Common = std::common_type_t<T1, T2>;
+    return static_cast<Common>(x) == static_cast<Common>(y);
+  }
+  else {
+    return x == y;
+  }
 }
 
 template <typename S, typename U>

@@ -359,6 +359,54 @@ native_narrowing_rounding() {
   return true;
 }
 
+template <typename T1, typename T2>
+bool
+check_mixed_float_comparison(T1 x, T2 y, int relation) {
+  // Relation 2 denotes unordered operands.
+  const bool ordered = relation != 2;
+  return equal(x, y) == (relation == 0)
+    && equal(y, x) == (relation == 0)
+    && less_than(x, y) == (ordered && relation < 0)
+    && less_than(y, x) == (ordered && relation > 0)
+    && less_or_equal(x, y) == (ordered && relation <= 0)
+    && less_or_equal(y, x) == (ordered && relation >= 0);
+}
+
+bool
+mixed_native_float_comparisons() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_DOUBLE
+  if constexpr (std::numeric_limits<double>::digits
+                  > std::numeric_limits<float>::digits) {
+    const double halfway = 1 + static_cast<double>(
+      std::numeric_limits<float>::epsilon())/2;
+    // Narrowing the double operand would incorrectly make these equal.
+    ok = check_mixed_float_comparison(1.0f, halfway, -1) && ok;
+    ok = check_mixed_float_comparison(-1.0f, -halfway, 1) && ok;
+  }
+  ok = check_mixed_float_comparison(1.5f, 1.5, 0) && ok;
+  ok = check_mixed_float_comparison(-0.0f, 0.0, 0) && ok;
+  if constexpr (std::numeric_limits<float>::has_infinity
+                && std::numeric_limits<double>::has_infinity) {
+    const float f = std::numeric_limits<float>::infinity();
+    const double d = std::numeric_limits<double>::infinity();
+    ok = check_mixed_float_comparison(f, d, 0) && ok;
+    ok = check_mixed_float_comparison(-f, d, -1) && ok;
+  }
+  if constexpr (std::numeric_limits<double>::has_quiet_NaN) {
+    ok = check_mixed_float_comparison(1.0f,
+      std::numeric_limits<double>::quiet_NaN(), 2) && ok;
+  }
+#endif
+#if PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_LONG_DOUBLE
+  ok = check_mixed_float_comparison(1.5f, 1.25L, 1) && ok;
+#endif
+#if PPL_SUPPORTED_DOUBLE && PPL_SUPPORTED_LONG_DOUBLE
+  ok = check_mixed_float_comparison(1.5, 1.25L, 1) && ok;
+#endif
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -367,4 +415,5 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST(native_narrowing_rounding);
+  DO_TEST(mixed_native_float_comparisons);
 END_MAIN
