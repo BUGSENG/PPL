@@ -146,6 +146,29 @@ copy_solved_integer() {
   return ok;
 }
 
+// Contradictory bounds stay infeasible after the named source is destroyed.
+bool
+copy_infeasible_continuous() {
+  const Variable A(0);
+  Constraint_System constraints;
+  constraints.insert(A >= 1);
+  constraints.insert(A <= 0);
+  const Variables_Set continuous;
+  std::unique_ptr<MIP_Problem> owner(
+    new MIP_Problem(1, constraints, 3*A + 1, MAXIMIZATION));
+  MIP_Problem& source = *owner;
+  if (source.solve() != UNFEASIBLE_MIP_PROBLEM
+      || !check_copy_metadata(source, constraints, continuous)) {
+    return false;
+  }
+  MIP_Problem copy(source);
+  owner.reset();
+  return check_copy_metadata(copy, constraints, continuous)
+    && !copy.is_satisfiable()
+    && copy.solve() == UNFEASIBLE_MIP_PROBLEM
+    && check_copy_metadata(copy, constraints, continuous);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -153,4 +176,5 @@ BEGIN_MAIN
   DO_TEST(test02);
   DO_TEST(copy_pending_continuous);
   DO_TEST(copy_solved_integer);
+  DO_TEST(copy_infeasible_continuous);
 END_MAIN
