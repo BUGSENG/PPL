@@ -757,6 +757,146 @@ test11() {
   return result == universe;
 }
 
+typedef Pointset_Powerset<NNC_Polyhedron> NNC_Powerset;
+
+NNC_Polyhedron
+nnc_open_interval(int lower, int upper) {
+  const Variable X(0);
+  NNC_Polyhedron interval(1);
+  interval.add_constraint(X > lower);
+  interval.add_constraint(X < upper);
+  return interval;
+}
+
+NNC_Powerset
+nnc_pair(const NNC_Polyhedron& first, const NNC_Polyhedron& second) {
+  NNC_Powerset result(1, EMPTY);
+  result.add_disjunct(first);
+  result.add_disjunct(second);
+  return result;
+}
+
+bool
+check_nnc_h79_widening(NNC_Powerset& current,
+                      const NNC_Powerset& previous,
+                      const NNC_Powerset& expected) {
+  previous.omega_reduce();
+  current.omega_reduce();
+  if (previous.size() != 2 || current.size() == 0
+      || !previous.definitely_entails(current))
+    return false;
+  const NNC_Powerset old_input(previous);
+  const NNC_Powerset current_input(current);
+  current.BHZ03_widening_assign<H79_Certificate>
+    (previous, widen_fun_ref(&Polyhedron::H79_widening_assign));
+  const Variable X(0);
+  const Generator origin = point(0*X);
+  return current.OK() && previous.OK() && previous == old_input
+    && current.space_dimension() == 1
+    && current.geometrically_equals(expected)
+    && current.geometrically_covers(current_input)
+    && current.geometrically_covers(previous)
+    && current.relation_with(origin).implies(Poly_Gen_Relation::subsumes())
+       == expected.relation_with(origin).implies(Poly_Gen_Relation::subsumes());
+}
+
+// Certificate progress can retain strict bounds even when merging
+// disjoint intervals fills the gap between the previous disjuncts.
+bool
+nnc_h79_multiset_stabilization() {
+  const Variable X(0);
+  for (unsigned unbounded = 0; unbounded != 2; ++unbounded) {
+    NNC_Polyhedron second(1);
+    second.add_constraint(X > 2);
+    NNC_Polyhedron current(1);
+    current.add_constraint(X > 0);
+    if (!unbounded) {
+      second.add_constraint(X < 3);
+      current.add_constraint(X < 3);
+    }
+
+    const NNC_Powerset previous(nnc_pair(nnc_open_interval(0, 1), second));
+    const NNC_Powerset expected(current);
+    NNC_Powerset result(expected);
+    // The old and current hull certificates agree. For bounded intervals,
+    // multiplicity decreases from two to one. For the unbounded case,
+    // the current ray's certificate precedes the old interval's one.
+    nout << "NNC/H79 stabilization, unbounded = " << unbounded << endl;
+    if (!check_nnc_h79_widening(result, previous, expected))
+      return false;
+  }
+  return true;
+}
+
+// Equal or increasing multiplicity does not certify progress. Moving
+// endpoints invokes H79; an extra separated interval forces the hull.
+bool
+nnc_h79_multiset_nonstabilization() {
+  const Variable X(0);
+  for (unsigned growing = 0; growing != 2; ++growing) {
+    const NNC_Powerset previous
+      = nnc_pair(nnc_open_interval(0, 1),
+                 nnc_open_interval(growing ? 4 : 2, growing ? 5 : 3));
+    NNC_Powerset result(previous);
+    NNC_Polyhedron bound(1);
+    bound.add_constraint(X > 0);
+    if (growing) {
+      result.add_disjunct(nnc_open_interval(2, 3));
+      bound.add_constraint(X < 5);
+    }
+    else {
+      result = nnc_pair(nnc_open_interval(0, 2), nnc_open_interval(2, 4));
+    }
+    // Equal counts: the widened components reduce to (0,+infinity).
+    // Increasing counts: gaps prevent exact joins, yielding (0,5).
+    const NNC_Powerset expected(bound);
+    nout << "NNC/H79 nonstabilization, growing = " << growing << endl;
+    if (!check_nnc_h79_widening(result, previous, expected))
+      return false;
+  }
+  return true;
+}
+
+// Exercise both directions of a change in disjunct affine dimension,
+// while the hull certificates still agree.
+bool
+nnc_h79_mixed_affine_certificates() {
+  const Variable X(0);
+  for (unsigned growing_dimension = 0; growing_dimension != 2;
+       ++growing_dimension) {
+    NNC_Powerset previous(1, EMPTY);
+    NNC_Powerset result(1, EMPTY);
+    NNC_Powerset expected(1, EMPTY);
+    if (growing_dimension) {
+      NNC_Polyhedron first(1);
+      first.add_constraint(X == 1);
+      NNC_Polyhedron second(1);
+      second.add_constraint(X == 3);
+      previous = nnc_pair(first, second);
+      result.add_disjunct(nnc_open_interval(0, 4));
+      expected = NNC_Powerset(1);
+    }
+    else {
+      previous = nnc_pair(nnc_open_interval(0, 1), nnc_open_interval(2, 3));
+      result = previous;
+      NNC_Polyhedron isolated(1);
+      isolated.add_constraint(X == 4);
+      result.add_disjunct(isolated);
+      // The new tail is (4,+infinity); the isolated point closes its
+      // endpoint. The two original gaps must remain in the result.
+      expected = previous;
+      NNC_Polyhedron tail(1);
+      tail.add_constraint(X >= 4);
+      expected.add_disjunct(tail);
+    }
+    nout << "NNC/H79 mixed affine dimension, growing = "
+         << growing_dimension << endl;
+    if (!check_nnc_h79_widening(result, previous, expected))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -771,4 +911,7 @@ BEGIN_MAIN
   DO_TEST_F8(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(nnc_h79_multiset_stabilization);
+  DO_TEST(nnc_h79_multiset_nonstabilization);
+  DO_TEST(nnc_h79_mixed_affine_certificates);
 END_MAIN
