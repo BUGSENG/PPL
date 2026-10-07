@@ -1547,6 +1547,59 @@ test34() {
     && failed_dispatch_rearm<true>(true);
 }
 
+void
+time_overflow_abort(int) {
+  // This abort is raised synchronously by direct modeled arithmetic.
+  _exit(Test_Allocation::countdown == 0 ? 85 : 86);
+}
+
+bool
+fatal_time_overflow(int operation) {
+  std::cout.flush();
+  std::cerr.flush();
+  const pid_t child = fork();
+  if (child == -1)
+    return check(false, "cannot fork the time-overflow control");
+  if (child == 0) {
+    std::set_terminate([]() { _exit(87); });
+    if (std::signal(SIGABRT, time_overflow_abort) == SIG_ERR)
+      _exit(88);
+    using Watchdog_Test_Library::Implementation::Watchdog::Time;
+    Fail_Allocation allocation(0);
+    try {
+      if (operation == 0) {
+        const Time normalized(LONG_MAX, 1000000);
+        (void) normalized;
+      }
+      else if (operation == 1) {
+        const Time sum = Time(LONG_MAX, 0) + Time(1, 0);
+        (void) sum;
+      }
+      else {
+        const Time sum = Time(LONG_MAX, 999999) + Time(0, 1);
+        (void) sum;
+      }
+    }
+    catch (...) {
+      _exit(89);
+    }
+    _exit(90);
+  }
+  int status;
+  pid_t waited;
+  do {
+    waited = waitpid(child, &status, 0);
+  } while (waited == -1 && errno == EINTR);
+  return check(waited == child && WIFEXITED(status) && WEXITSTATUS(status) == 85,
+               "unrepresentable time did not abort without allocation");
+}
+
+bool
+test35() {
+  return fatal_time_overflow(0) && fatal_time_overflow(1)
+    && fatal_time_overflow(2);
+}
+
 } // namespace
 
 int
@@ -1558,7 +1611,7 @@ main(int argc, char** argv) {
     test06, test07, test08, test09, test10,
     test11, test12, test13, test14, test15, test16, test17, test18, test19,
     test20, test21, test22, test23, test24, test25, test26, test27,
-    test28, test29, test30, test31, test32, test33, test34
+    test28, test29, test30, test31, test32, test33, test34, test35
   };
   const int count = static_cast<int>(sizeof(tests) / sizeof(tests[0]));
   int selected = 0;

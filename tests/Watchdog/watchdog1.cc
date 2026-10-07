@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <chrono>
+#include <climits>
 #include <csignal>
 #include <optional>
 
@@ -102,6 +103,45 @@ test02() {
       ok &= (x >= y) == (a >= b);
     }
   }
+  const Time maximum(LONG_MAX, 999999);
+  const Time whole_maximum(LONG_MAX, 0);
+  const Time normalized(LONG_MAX - 1, 1000000);
+  ok &= maximum.OK() && normalized == whole_maximum;
+  ok &= Time(0, LONG_MAX)
+    == Time(LONG_MAX / 1000000, LONG_MAX % 1000000);
+  ok &= Time(LONG_MAX - LONG_MAX / 1000000, LONG_MAX)
+    == Time(LONG_MAX, LONG_MAX % 1000000);
+  const Time centiseconds(LONG_MAX);
+  ok &= centiseconds.seconds() == LONG_MAX / 100;
+  ok &= centiseconds.microseconds() == (LONG_MAX % 100) * 10000;
+
+  // Compare large intervals without converting them to a scalar duration,
+  // which could itself overflow. The ranks include equal normalized values.
+  const Time large[] = {
+    Time(LONG_MAX - 1, 999999), whole_maximum, normalized, maximum
+  };
+  const int ranks[] = { 0, 1, 1, 2 };
+  for (size_t i = 0; i != 4; ++i) {
+    for (size_t j = 0; j != 4; ++j) {
+      ok &= (large[i] == large[j]) == (ranks[i] == ranks[j]);
+      ok &= (large[i] != large[j]) == (ranks[i] != ranks[j]);
+      ok &= (large[i] < large[j]) == (ranks[i] < ranks[j]);
+      ok &= (large[i] <= large[j]) == (ranks[i] <= ranks[j]);
+      ok &= (large[i] > large[j]) == (ranks[i] > ranks[j]);
+      ok &= (large[i] >= large[j]) == (ranks[i] >= ranks[j]);
+    }
+  }
+  ok &= Time(LONG_MAX - 1, 999999) + Time(0, 1) == whole_maximum;
+  ok &= whole_maximum + Time(0, 999999) == maximum;
+  ok &= maximum + Time() == maximum;
+  Time self(LONG_MAX / 2, 500000);
+  ok &= &(self += self) == &self && self == whole_maximum;
+  ok &= &(self -= self) == &self && self == Time();
+  ok &= maximum - Time(0, 999999) == whole_maximum;
+  ok &= whole_maximum - Time(0, 999999) == Time(LONG_MAX - 1, 1);
+  ok &= Time() - maximum == Time();
+  ok &= Time(0, 999999) - whole_maximum == Time();
+  ok &= Time(LONG_MAX, 999998) - maximum == Time();
   return ok;
 }
 

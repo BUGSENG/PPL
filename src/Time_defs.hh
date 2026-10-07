@@ -69,16 +69,28 @@ Time operator-(const Time& x, const Time& y);
 
 } // namespace Parma_Polyhedra_Library
 
-//! A class for representing and manipulating positive time intervals.
+/*! \brief
+  A class for representing and manipulating nonnegative time intervals.
+
+  The largest representable interval has LONG_MAX seconds and 999999
+  microseconds. Normalization or addition that would exceed this interval
+  calls std::abort, without constructing an exception: these operations
+  can be used from the watchdog signal handler.
+*/
 class Parma_Polyhedra_Library::Implementation::Watchdog::Time {
 public:
   //! Zero seconds.
   Time();
 
-  //! Constructor taking a number of centiseconds.
+  //! Constructor taking a nonnegative number of centiseconds.
   explicit Time(long centisecs);
 
-  //! Constructor with seconds and microseconds.
+  /*! \brief
+    Constructor with nonnegative seconds and microseconds.
+
+    Normalizes microseconds into seconds. Calls std::abort if the resulting
+    interval is not representable.
+  */
   Time(long s, long m);
 
   /*! \brief
@@ -89,11 +101,11 @@ public:
 
   /*! \brief
     Returns the number of microseconds that, when added to the number
-    of seconds returned by seconds(), give the represent time interval.
+    of seconds returned by seconds(), give the represented time interval.
   */
   long microseconds() const;
 
-  //! Adds \p y to \p *this.
+  //! Adds \p y to \p *this; calls std::abort if the sum is not representable.
   Time& operator+=(const Time& y);
 
   /*! \brief

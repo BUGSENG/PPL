@@ -26,5 +26,5 @@ namespace PPL = Parma_Polyhedra_Library;
 
 bool
 PPL::Implementation::Watchdog::Time::OK() const {
-  return microsecs < USECS_PER_SEC;
+  return secs >= 0 && microsecs >= 0 && microsecs < USECS_PER_SEC;
 }

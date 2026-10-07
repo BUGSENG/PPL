@@ -23,6 +23,8 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_Time_inlines_hh 1
 
 #include <cassert>
+#include <climits>
+#include <cstdlib>
 
 namespace Parma_Polyhedra_Library {
 
@@ -48,7 +50,11 @@ Time::Time(long s, long m)
   : secs(s),
     microsecs(m) {
   if (microsecs >= USECS_PER_SEC) {
-    secs += microsecs / USECS_PER_SEC;
+    const long whole_seconds = microsecs / USECS_PER_SEC;
+    if (secs > LONG_MAX - whole_seconds) {
+      std::abort();
+    }
+    secs += whole_seconds;
     microsecs %= USECS_PER_SEC;
   }
   assert(OK());
@@ -66,11 +72,14 @@ Time::microseconds() const {
 
 inline Time&
 Time::operator+=(const Time& y) {
-  long r_secs = secs + y.secs;
   long r_microsecs = microsecs + y.microsecs;
-  if (r_microsecs >= USECS_PER_SEC) {
-    ++r_secs;
-    r_microsecs %= USECS_PER_SEC;
+  const long carry = (r_microsecs >= USECS_PER_SEC);
+  if (secs > LONG_MAX - y.secs - carry) {
+    std::abort();
+  }
+  const long r_secs = secs + y.secs + carry;
+  if (carry != 0) {
+    r_microsecs -= USECS_PER_SEC;
   }
   secs = r_secs;
   microsecs = r_microsecs;
@@ -80,15 +89,16 @@ Time::operator+=(const Time& y) {
 
 inline Time&
 Time::operator-=(const Time& y) {
+  if (secs < y.secs || (secs == y.secs && microsecs < y.microsecs)) {
+    secs = 0;
+    microsecs = 0;
+    return *this;
+  }
   long r_secs = secs - y.secs;
   long r_microsecs = microsecs - y.microsecs;
   if (r_microsecs < 0) {
     --r_secs;
     r_microsecs += USECS_PER_SEC;
-  }
-  if (r_secs < 0) {
-    r_secs = 0;
-    r_microsecs = 0;
   }
   secs = r_secs;
   microsecs = r_microsecs;
