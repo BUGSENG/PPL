@@ -732,7 +732,10 @@ private:
   friend class Parma_Polyhedra_Library::Topology_Adjusted_Scalar_Product_Assign;
   friend class Parma_Polyhedra_Library::Generator_System;
   friend class Parma_Polyhedra_Library::Generator_System_const_iterator;
-  // FIXME: the following friend declaration should be avoided.
+  // Polyhedron's double-description algorithms jointly update expressions,
+  // topology and epsilon coordinates while restoring normalization.
+  // Keep that algebra internal instead of exposing partially normalized
+  // generator mutation through the public interface.
   friend class Parma_Polyhedra_Library::Polyhedron;
   // This is for access to Linear_Expression in `insert'.
   friend class Parma_Polyhedra_Library::Grid_Generator_System;

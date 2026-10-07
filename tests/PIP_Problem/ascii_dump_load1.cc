@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "files.hh"
 #include <string>
 #include <fstream>
+#include <climits>
 
 using std::string;
 using std::fstream;
@@ -446,6 +447,126 @@ test13() {
     && node->external_memory_in_bytes() == after;
 }
 
+bool
+test14() {
+  // Before solving, changing the parameter set changes only its node storage.
+  PIP_Problem pip(130);
+  const memory_size_type empty_storage = pip.external_memory_in_bytes();
+  Variables_Set parameters;
+  const dimension_type indexes[] = {0, 8, 63, 64, 129};
+  for (dimension_type index : indexes) {
+    parameters.insert(Variable(index));
+    pip.add_to_parameter_space_dimensions(Variables_Set(Variable(index)));
+    if (pip.external_memory_in_bytes()
+        != empty_storage + parameters.external_memory_in_bytes()) {
+      return false;
+    }
+  }
+  const memory_size_type full_storage = pip.external_memory_in_bytes();
+  pip.add_to_parameter_space_dimensions(parameters);
+  return pip.external_memory_in_bytes() == full_storage;
+}
+
+bool
+test15() {
+  PIP_Problem empty;
+  if (empty.solve() != OPTIMIZED_PIP_PROBLEM) {
+    return false;
+  }
+  const memory_size_type empty_storage
+    = empty.solution()->external_memory_in_bytes();
+  const dimension_type dimensions[] = {1, 7, 8, 9, 63, 64, 65, 127, 128, 129};
+  for (dimension_type dimension : dimensions) {
+    PIP_Problem pip(dimension);
+    if (pip.solve() != OPTIMIZED_PIP_PROBLEM
+        || pip.solution()->as_solution() == nullptr) {
+      return false;
+    }
+    // With no constraints or parameters, only the basis and two index
+    // vectors allocate storage.  Use this STL's capacity growth policy,
+    // rather than assuming a particular packed word size or vector growth.
+    std::vector<bool> packed;
+    std::vector<dimension_type> indexes;
+    for (dimension_type i = 0; i != dimension; ++i) {
+      packed.push_back(true);
+      indexes.push_back(i);
+    }
+    const memory_size_type packed_bytes
+      = (packed.capacity() + CHAR_BIT - 1) / CHAR_BIT;
+    const memory_size_type index_bytes
+      = 2*indexes.capacity()*sizeof(dimension_type);
+    if (pip.solution()->external_memory_in_bytes()
+        != empty_storage + packed_bytes + index_bytes) {
+      nout << "incorrect packed basis storage at dimension " << dimension
+           << endl;
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test16() {
+  typedef PIP_Tree_Node::Artificial_Parameter Art_Param;
+  const Variable p(0);
+  const Linear_Expression numerators[] = {
+    Linear_Expression(0), Linear_Expression(6*p + 4),
+    Linear_Expression(6*p + 9), Linear_Expression(-6*p - 9),
+    Linear_Expression(6*p + 9), Linear_Expression(p + 1)
+  };
+  const int denominators[] = {7, 2, 15, -15, 7, -1};
+  const Linear_Expression expected_numerators[] = {
+    Linear_Expression(0), Linear_Expression(3*p + 2),
+    Linear_Expression(2*p + 3), Linear_Expression(2*p + 3),
+    Linear_Expression(6*p + 9), Linear_Expression(-p - 1)
+  };
+  const int expected_denominators[] = {1, 1, 5, 5, 7, 1};
+  for (unsigned i = 0; i != 6; ++i) {
+    const Art_Param parameter(numerators[i], denominators[i]);
+    if (!parameter.OK()
+        || parameter.denominator() != expected_denominators[i]
+        || !parameter.is_equal_to(expected_numerators[i])) {
+      return false;
+    }
+  }
+  try {
+    const Art_Param invalid(p, 0);
+    return false;
+  }
+  catch (const std::invalid_argument&) {
+    return true;
+  }
+}
+
+bool
+test17() {
+  typedef PIP_Tree_Node::Artificial_Parameter Art_Param;
+  const Variable p(0);
+  const Art_Param canonical(2*p + 4, 3);
+  std::ostringstream out;
+  canonical.ascii_dump(out);
+  string serialized = out.str();
+  const string::size_type denominator = serialized.rfind(" / 3");
+  if (denominator == string::npos) {
+    return false;
+  }
+  serialized.replace(denominator, 4, " / 2");
+  Art_Param restored;
+  std::istringstream in(serialized);
+  if (!restored.ascii_load(in) || !restored.OK()
+      || restored.denominator() != 2
+      || !restored.is_equal_to(Linear_Expression(2*p + 4))) {
+    return false;
+  }
+  // Loading must preserve this valid, reducible ratio verbatim.  A fresh
+  // constructor normalizes the same ratio instead, without changing it.
+  const Art_Param normalized(2*p + 4, 2);
+  std::ostringstream roundtrip;
+  restored.ascii_dump(roundtrip);
+  return roundtrip.str() == serialized && normalized.denominator() == 1
+    && normalized.is_equal_to(Linear_Expression(p + 2));
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -462,4 +583,8 @@ BEGIN_MAIN
   DO_TEST_F8(test11);
   DO_TEST(test12);
   DO_TEST(test13);
+  DO_TEST(test14);
+  DO_TEST(test15);
+  DO_TEST(test16);
+  DO_TEST(test17);
 END_MAIN

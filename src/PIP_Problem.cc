@@ -769,8 +769,8 @@ PPL::PIP_Problem::external_memory_in_bytes() const {
          i_end = input_cs.end(); i != i_end; ++i) {
     n += (i->external_memory_in_bytes());
   }
-  // FIXME: Adding the external memory for `parameters'.
-  n += parameters.size() * sizeof(dimension_type);
+  // Use the same set-node storage estimate as Variables_Set.
+  n += parameters.external_memory_in_bytes();
 
   return n;
 }

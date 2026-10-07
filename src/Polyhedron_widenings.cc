@@ -80,7 +80,10 @@ PPL::Polyhedron
          && y.constraints_are_minimized()
          && y.generators_are_up_to_date());
 
-  // FIXME: this is a workaround for NNC polyhedra.
+  // Saturation matching below must use constraints without epsilon-redundant
+  // strict inequalities.  Ordinary NNC minimization only minimizes the
+  // homogenized cone; strongly minimize, then refresh the generator system
+  // to obtain the corresponding polyhedral double description.
   if (!y.is_necessarily_closed()) {
     // Force strong minimization of constraints.
     y.strongly_minimize_constraints();

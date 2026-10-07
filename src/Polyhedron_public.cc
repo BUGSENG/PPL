@@ -701,8 +701,9 @@ PPL::Polyhedron::contains_integer_point() const {
           // Here the normalized inhomogeneous term is rational:
           // the constraint has to be tightened.
 #ifndef NDEBUG
-          // `homogeneous_gcd' does not divide `inhomogeneous'.
-          // FIXME: add a divisibility test for Coefficient.
+          // Normalization makes the constant coprime to the homogeneous
+          // GCD.  Check that stronger invariant, rather than just
+          // nondivisibility: the rational below relies on canonical form.
           gcd_assign(gcd, homogeneous_gcd, inhomogeneous);
           PPL_ASSERT(gcd == 1);
 #endif

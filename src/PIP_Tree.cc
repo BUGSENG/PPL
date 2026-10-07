@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "PIP_Tree_defs.hh"
 #include "PIP_Problem_defs.hh"
 #include <algorithm>
+#include <climits>
 #include <memory>
 #include <map>
 
@@ -955,13 +956,17 @@ PIP_Tree_Node::Artificial_Parameter
 ::Artificial_Parameter(const Linear_Expression& expr,
                        Coefficient_traits::const_reference d)
   : Linear_Expression(expr), denom(d) {
+  normalize_parameter();
+}
+
+void
+PIP_Tree_Node::Artificial_Parameter::normalize_parameter() {
   if (denom == 0) {
     throw std::invalid_argument("PIP_Tree_Node::Artificial_Parameter(e, d): "
                                 "denominator d is zero.");
   }
 
-  // Normalize if needed.
-  // FIXME: Provide a proper normalization helper.
+  // Normalize the numerator and denominator together, preserving their ratio.
   Linear_Expression& param_expr = *this;
   if (denom < 0) {
     neg_assign(denom);
@@ -1048,6 +1053,8 @@ PIP_Tree_Node::Artificial_Parameter::ascii_load(std::istream& s) {
   if (!(s >> denom)) {
     return false;
   }
+  // Preserve the serialized representation, including any common factor.
+  // Constructor normalization is deliberately not applied when loading.
   PPL_ASSERT(OK());
   return true;
 }
@@ -3803,8 +3810,9 @@ memory_size_type
 PIP_Solution_Node::external_memory_in_bytes() const {
   memory_size_type n = PIP_Tree_Node::external_memory_in_bytes();
   n += tableau.external_memory_in_bytes();
-  // FIXME: size of std::vector<bool> ?
-  n += basis.capacity() * sizeof(bool);
+  // vector<bool> capacity counts packed bits, not bool-sized objects.
+  // Round up to bytes without overflowing capacity + CHAR_BIT - 1.
+  n += basis.capacity() / CHAR_BIT + (basis.capacity() % CHAR_BIT != 0);
   n += sizeof(dimension_type)
     * (mapping.capacity() + var_row.capacity() + var_column.capacity());
   n += sign.capacity() * sizeof(Row_Sign);

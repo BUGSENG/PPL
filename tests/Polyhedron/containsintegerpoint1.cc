@@ -161,6 +161,35 @@ test07() {
   return contains;
 }
 
+bool
+test08() {
+  const Variable x(0);
+  const int lower[] = {-3, 3, -5};
+  const int upper[] = {-1, 5, -3};
+  const bool expected[] = {false, true, true};
+  for (unsigned i = 0; i != 3; ++i) {
+    C_Polyhedron ph(1);
+    ph.add_constraint(4*x >= lower[i]);
+    ph.add_constraint(4*x <= upper[i]);
+    // Each constant is coprime to four.  These fractional bounds exercise
+    // canonical rational tightening, including negative constants.
+    if (ph.contains_integer_point() != expected[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test09() {
+  const Variable x(0), y(1);
+  C_Polyhedron ph(2);
+  ph.add_constraint(6*x + 10*y == 7);
+  // Every integer value of the left side is even, although the polyhedron
+  // is nonempty over the rationals.
+  return !ph.is_empty() && !ph.contains_integer_point();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -171,4 +200,6 @@ BEGIN_MAIN
   DO_TEST(test05);
   DO_TEST(test06);
   DO_TEST(test07);
+  DO_TEST(test08);
+  DO_TEST(test09);
 END_MAIN

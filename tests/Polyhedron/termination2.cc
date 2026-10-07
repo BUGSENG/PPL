@@ -734,6 +734,88 @@ ms_quasi_dimension_errors() {
   return ok;
 }
 
+template <typename PH>
+bool
+check_appended_transition(bool strict) {
+  const Variable x(0), y(1), old_x(3), old_y(4);
+  PH before(3);
+  before.add_constraint(strict ? x > 1 : x >= 1);
+  before.add_constraint(y == 0);
+  PH after(6);
+  after.add_constraint(x == old_x - 1);
+  after.add_constraint(y == old_y);
+
+  C_Polyhedron expected(6);
+  expected.add_constraint(old_x >= 1);
+  expected.add_constraint(old_y == 0);
+  expected.add_constraint(x == old_x - 1);
+  expected.add_constraint(y == old_y);
+  Constraint_System ordinary;
+  Termination_Helpers::assign_all_inequalities_approximation
+    (before, after, ordinary);
+  Constraint_System preserving;
+  const bool known_nonempty = Termination_Helpers
+    ::assign_all_inequalities_approximation_preserving_emptiness
+      (before, after, preserving);
+  if (!known_nonempty || ordinary.space_dimension() != 6
+      || preserving.space_dimension() != 6
+      || ordinary.has_strict_inequalities() || ordinary.has_equalities()
+      || preserving.has_strict_inequalities() || preserving.has_equalities()
+      || C_Polyhedron(ordinary) != expected
+      || C_Polyhedron(preserving) != expected) {
+    return false;
+  }
+
+  // Tautological after systems must retain the shifted before dimensions,
+  // and an inconsistent before system must still make the joint relation empty.
+  const PH unconstrained_after(6);
+  const PH empty_before(3, EMPTY);
+  Constraint_System inconsistent;
+  Termination_Helpers::assign_all_inequalities_approximation
+    (empty_before, unconstrained_after, inconsistent);
+  if (inconsistent.space_dimension() != 6
+      || !C_Polyhedron(inconsistent).is_empty()) {
+    return false;
+  }
+
+  // Relaxing a strict before guard rebuilds a closed constraint system;
+  // copying a non-strict NNC after guard retains its epsilon dimension.
+  // Bulk insertion must reconcile these two internal representations.
+  PH guarded_after(6);
+  guarded_after.add_constraint(x >= 0);
+  Constraint_System mixed_topology;
+  Termination_Helpers::assign_all_inequalities_approximation
+    (before, guarded_after, mixed_topology);
+  C_Polyhedron mixed_expected(6);
+  mixed_expected.add_constraint(old_x >= 1);
+  mixed_expected.add_constraint(old_y == 0);
+  mixed_expected.add_constraint(x >= 0);
+  if (mixed_topology.space_dimension() != 6
+      || C_Polyhedron(mixed_topology) != mixed_expected) {
+    return false;
+  }
+  Constraint_System mixed_preserving;
+  const bool mixed_nonempty = Termination_Helpers
+    ::assign_all_inequalities_approximation_preserving_emptiness
+      (before, guarded_after, mixed_preserving);
+  if (!mixed_nonempty || mixed_preserving.space_dimension() != 6
+      || C_Polyhedron(mixed_preserving) != mixed_expected) {
+    return false;
+  }
+
+  const PH zero_before(0), zero_after(0);
+  Constraint_System zero;
+  Termination_Helpers::assign_all_inequalities_approximation
+    (zero_before, zero_after, zero);
+  return zero.space_dimension() == 0 && C_Polyhedron(zero).is_universe();
+}
+
+bool
+appended_transition_systems() {
+  return check_appended_transition<C_Polyhedron>(false)
+    && check_appended_transition<NNC_Polyhedron>(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -759,4 +841,5 @@ BEGIN_MAIN
   DO_TEST(ms_quasi_empty_transitions);
   DO_TEST(ms_quasi_zero_dimensions);
   DO_TEST(ms_quasi_dimension_errors);
+  DO_TEST(appended_transition_systems);
 END_MAIN

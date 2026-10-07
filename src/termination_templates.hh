@@ -305,11 +305,13 @@ Termination_Helpers
   Constraint_System cs_after;
   Implementation::Termination
     ::assign_all_inequalities_approximation(after, cs_after);
-  // FIXME: provide an "append" for constraint systems.
-  for (Constraint_System::const_iterator i = cs_after.begin(),
-         cs_after_end = cs_after.end(); i != cs_after_end; ++i) {
-    cs.insert(*i);
-  }
+  // The approximation contains no strict constraints, but a copied NNC
+  // system may retain its epsilon column.  Match the destination topology
+  // before recycling rows; only the redundant epsilon representation changes.
+  cs_after.adjust_topology_and_space_dimension(cs.topology(),
+                                              cs.space_dimension());
+  // Both systems now have matching topology/dimensions and no pending rows.
+  cs.insert(cs_after, Recycle_Input());
   return transition_is_nonempty;
 }
 
@@ -325,11 +327,13 @@ Termination_Helpers
   Constraint_System cs_after;
   Implementation::Termination
     ::assign_all_inequalities_approximation(pset_after, cs_after);
-  // FIXME: provide an "append" for constraint systems.
-  for (Constraint_System::const_iterator i = cs_after.begin(),
-         cs_after_end = cs_after.end(); i != cs_after_end; ++i) {
-    cs.insert(*i);
-  }
+  // The approximation contains no strict constraints, but a copied NNC
+  // system may retain its epsilon column.  Match the destination topology
+  // before recycling rows; only the redundant epsilon representation changes.
+  cs_after.adjust_topology_and_space_dimension(cs.topology(),
+                                              cs.space_dimension());
+  // Both systems now have matching topology/dimensions and no pending rows.
+  cs.insert(cs_after, Recycle_Input());
 }
 
 template <typename PSET>

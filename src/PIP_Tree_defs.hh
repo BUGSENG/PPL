@@ -333,6 +333,10 @@ public:
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+
+    Loading preserves the stored numerator and positive denominator,
+    including any common factor, rather than applying constructor
+    normalization.
   */
   bool ascii_load(std::istream& s);
 
@@ -345,6 +349,9 @@ public:
   bool OK() const;
 
 private:
+  //! Normalizes the numerator and denominator together during construction.
+  void normalize_parameter();
+
   //! The normalized (i.e., positive) denominator.
   Coefficient denom;
 }; // class PIP_Tree_Node::Artificial_Parameter

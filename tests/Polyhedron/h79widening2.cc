@@ -89,9 +89,101 @@ test02() {
   return ok;
 }
 
+bool
+test03() {
+  const Variable x(0), y(1);
+  Generator_System generators;
+  generators.insert(closure_point(0*x + 0*y));
+  generators.insert(closure_point(2*x));
+  generators.insert(closure_point(2*y));
+  generators.insert(point(x + y, 2));
+  generators.insert(point(x + y, 3));
+  NNC_Polyhedron previous_from_generators(generators);
+  NNC_Polyhedron previous_from_constraints(2);
+  previous_from_constraints.add_constraint(x > 0);
+  previous_from_constraints.add_constraint(y > 0);
+  previous_from_constraints.add_constraint(x + y < 2);
+  // Redundant strict inequalities must not affect the widening result.
+  previous_from_constraints.add_constraint(x + y > 0);
+  previous_from_constraints.add_constraint(2*x + y > 0);
+  if (previous_from_generators != previous_from_constraints) {
+    return false;
+  }
+
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(x > 0);
+  expected.add_constraint(y > 0);
+  for (unsigned form = 0; form != 2; ++form) {
+    NNC_Polyhedron previous(form == 0 ? previous_from_constraints
+                                     : previous_from_generators);
+    NNC_Polyhedron current(2);
+    current.add_constraint(x > 0);
+    current.add_constraint(y > 0);
+    current.add_constraint(x + y < 3);
+    const NNC_Polyhedron before_widening(current);
+    current.H79_widening_assign(previous);
+    if (!current.OK() || current != expected
+        || !current.contains(previous) || !current.contains(before_widening)
+        || current.relation_with(point()).implies(Poly_Gen_Relation::subsumes())) {
+      return false;
+    }
+    NNC_Polyhedron stable(current);
+    stable.H79_widening_assign(current);
+    if (stable != expected) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test04() {
+  const Variable x(0), y(1);
+  Generator_System generators;
+  generators.insert(point(x + y, 4));
+  generators.insert(point(7*x + y, 4));
+  generators.insert(point(x + 7*y, 4));
+  NNC_Polyhedron previous_from_generators(generators);
+  NNC_Polyhedron previous_from_constraints(2);
+  previous_from_constraints.add_constraint(4*x >= 1);
+  previous_from_constraints.add_constraint(4*y >= 1);
+  previous_from_constraints.add_constraint(x + y <= 2);
+  // These strict guards hold throughout the closed triangle but restrict
+  // its homogenized cone (for example, x > 0 restricts epsilon at x = 1/4).
+  previous_from_constraints.add_constraint(x > 0);
+  previous_from_constraints.add_constraint(y > 0);
+  previous_from_constraints.add_constraint(x + y < 3);
+  // Compare copies so the operands retain their distinct representations.
+  if (NNC_Polyhedron(previous_from_generators)
+      != NNC_Polyhedron(previous_from_constraints)) {
+    return false;
+  }
+
+  const NNC_Polyhedron expected(2);
+  for (unsigned form = 0; form != 2; ++form) {
+    NNC_Polyhedron previous(form == 0 ? previous_from_constraints
+                                     : previous_from_generators);
+    NNC_Polyhedron current(2);
+    current.add_constraint(x > 0);
+    current.add_constraint(y > 0);
+    current.add_constraint(x + y < 3);
+    // Every geometric facet moved.  Epsilon-redundant guards in the old
+    // representation must not be mistaken for unchanged facets.
+    current.H79_widening_assign(previous);
+    if (!current.OK() || current != expected
+        || !current.relation_with(point())
+                   .implies(Poly_Gen_Relation::subsumes())) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
+  DO_TEST(test03);
+  DO_TEST(test04);
 END_MAIN
