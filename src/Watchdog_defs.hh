@@ -56,6 +56,14 @@ struct Watchdog_Traits {
   Failed construction releases its handler and does not leave a pending
   watchdog event; existing watchdogs remain usable.
 
+  Each kernel timer request is limited to one day (86400 seconds).
+  Longer durations retain their full deadlines and are scheduled through
+  intermediate checkpoints; a checkpoint alone does not invoke a handler
+  whose deadline has not been reached. This conservative request limit
+  avoids extreme platform-specific timer conversions. It does not guarantee
+  that every platform accepts such a request, nor remove timer resolution
+  and signal-delivery delays.
+
   A signal left pending by an earlier timer is ignored when the current
   timer can be read and is still armed. A valid remaining interval has
   nonnegative seconds representable by long and nonnegative microseconds,

@@ -1839,6 +1839,366 @@ test38() {
     && unavailable_stale_snapshot<true>();
 }
 
+// Long logical deadlines are reached through bounded physical checkpoints.
+// Advance only a few one-day arms, keeping the model's centisecond clock
+// representable even when long has 32 bits. Never fire LONG_MAX itself.
+const long timer_chunk = 86400L * 100;
+
+bool
+chunk_clock_room() {
+  return check(Timer::now >= 0 && Timer::now <= LONG_MAX - 3 * timer_chunk - 20,
+               "the bounded timer fixture has exhausted its clock range");
+}
+
+template <bool Flag_Handler>
+bool
+chunk_boundary(long duration) {
+  if (!chunk_clock_room())
+    return false;
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  callback_context = true;
+  const long start = Timer::now;
+  {
+    auto current = make_watchdog<Flag_Handler>(duration, holder, flag);
+    const long first_arm = duration > timer_chunk ? timer_chunk : duration;
+    // Check before advancing: the old full-duration implementation must
+    // fail cleanly, without overflowing the independent model clock.
+    if (!check(Timer::remaining(first_arm),
+               "the boundary duration armed the wrong physical interval"))
+      return false;
+    long remaining = duration;
+    while (remaining > timer_chunk) {
+      Timer::fire();
+      remaining -= timer_chunk;
+      if (!check(new_interrupts == 0 && holder == nullptr
+                   && Timer::now == start + duration - remaining
+                   && Timer::remaining(remaining > timer_chunk
+                                         ? timer_chunk : remaining),
+                 "a physical checkpoint expired the logical deadline early"))
+        return false;
+    }
+    Timer::fire();
+    if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+               "the boundary event did not expire exactly once")
+        || !check(Timer::now == start + duration
+                    && (Flag_Handler || new_time == start + duration),
+                  "the boundary event expired at the wrong time"))
+      return false;
+  }
+  return check(Timer::remaining(0) && callback_context,
+               "the boundary event retained a timer or changed callback context");
+}
+
+template <bool Flag_Handler>
+bool
+huge_pending_duration() {
+  if (!chunk_clock_room())
+    return false;
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  const long before = Timer::allocations();
+  const long start = Timer::now;
+  {
+    auto current = make_watchdog<Flag_Handler>(LONG_MAX, holder, flag);
+    for (int checkpoint = 0; checkpoint != 2; ++checkpoint) {
+      if (!check(Timer::remaining(timer_chunk),
+                 "the huge duration armed an unbounded physical interval"))
+        return false;
+      Timer::clobber_get_errno = true;
+      Timer::clobber_set_errno = true;
+      errno = EDOM;
+      bool allocation_free;
+      {
+        Fail_Allocation failure(0);
+        Timer::fire();
+        allocation_free = Test_Allocation::countdown == 0;
+      }
+      if (!check(allocation_free && errno == EDOM
+                   && !Timer::clobber_get_errno && !Timer::clobber_set_errno,
+                 "a huge-duration checkpoint allocated or changed errno")
+          || !check(new_interrupts == 0 && holder == nullptr
+                      && Timer::now == start + (checkpoint + 1) * timer_chunk,
+                    "a checkpoint expired the huge logical deadline"))
+        return false;
+    }
+  }
+  return check(Timer::remaining(0) && Timer::allocations() == before
+                 && new_interrupts == 0 && holder == nullptr,
+               "huge-duration cancellation retained its timer or handler")
+    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+}
+
+bool
+test39() {
+  return warm_up()
+    && chunk_boundary<false>(timer_chunk - 1)
+    && chunk_boundary<true>(timer_chunk - 1)
+    && chunk_boundary<false>(timer_chunk)
+    && chunk_boundary<true>(timer_chunk)
+    && chunk_boundary<false>(timer_chunk + 1)
+    && chunk_boundary<true>(timer_chunk + 1)
+    && chunk_boundary<false>(2 * timer_chunk + 1)
+    && chunk_boundary<true>(2 * timer_chunk + 1)
+    && huge_pending_duration<false>() && huge_pending_duration<true>();
+}
+
+enum class Chunk_Insertion { earlier, equal, later };
+
+template <bool Flag_Handler>
+bool
+chunk_insertion(Chunk_Insertion order) {
+  if (!chunk_clock_room())
+    return false;
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  callback_context = true;
+  const long start = Timer::now;
+  {
+    Watchdog first(timer_chunk + 5, existing_interrupt);
+    if (!check(Timer::remaining(timer_chunk),
+               "the insertion fixture armed an unbounded interval"))
+      return false;
+    std::optional<Watchdog> huge;
+    huge.emplace(LONG_MAX, existing_interrupt);
+    Timer::elapse(timer_chunk - 3);
+    const long duration = order == Chunk_Insertion::earlier ? 2
+      : order == Chunk_Insertion::equal ? timer_chunk + 2 : timer_chunk + 7;
+    auto inserted = make_watchdog<Flag_Handler>(duration, holder, flag);
+    if (!check(Timer::remaining(order == Chunk_Insertion::earlier
+                                 ? 2 : timer_chunk - 3),
+               "insertion changed the physical checkpoint incorrectly"))
+      return false;
+    Timer::fire();
+    if (order == Chunk_Insertion::earlier) {
+      if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+                 "the earlier event did not expire")
+          || !check(existing_interrupts == 0 && Timer::now == start + 5
+                      && (Flag_Handler || new_time == start + 5)
+                      && Timer::remaining(timer_chunk),
+                    "the earlier event changed the original deadline"))
+        return false;
+    }
+    else {
+      if (!check(new_interrupts == 0 && holder == nullptr
+                   && existing_interrupts == 0
+                   && Timer::now == start + timer_chunk && Timer::remaining(5),
+                 "a checkpoint expired an equal or later event early"))
+        return false;
+    }
+    Timer::fire();
+    const bool later = order == Chunk_Insertion::later;
+    if (!check(existing_interrupts == 1
+                 && existing_time == start + timer_chunk + 5,
+               "the original event missed its logical deadline")
+        || !check(Flag_Handler ? holder == (later ? nullptr : &flag)
+                              : new_interrupts == (later ? 0 : 1),
+                  "equal or later insertion changed callback ordering")
+        || !check(order != Chunk_Insertion::equal || Flag_Handler
+                    || new_time == start + timer_chunk + 5,
+                  "the equal event missed the original event's deadline")
+        || !check(Timer::remaining(later ? 5 : timer_chunk),
+                  "the insertion lost its later physical checkpoint"))
+      return false;
+    if (later) {
+      Timer::fire();
+      if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+                 "the later event did not expire")
+          || !check(Timer::now == start + timer_chunk + 10
+                      && (Flag_Handler || new_time == Timer::now),
+                    "the later event missed its logical deadline"))
+        return false;
+    }
+    huge.reset();
+  }
+  return check(existing_interrupts == 1 && Timer::remaining(0)
+                 && callback_context,
+               "insertion expired the huge sentinel or retained a timer");
+}
+
+bool
+test40() {
+  return chunk_insertion<false>(Chunk_Insertion::earlier)
+    && chunk_insertion<true>(Chunk_Insertion::earlier)
+    && chunk_insertion<false>(Chunk_Insertion::equal)
+    && chunk_insertion<true>(Chunk_Insertion::equal)
+    && chunk_insertion<false>(Chunk_Insertion::later)
+    && chunk_insertion<true>(Chunk_Insertion::later);
+}
+
+template <bool Flag_Handler>
+bool
+retained_chunk(bool fail_read) {
+  if (!chunk_clock_room())
+    return false;
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  const long start = Timer::now;
+  {
+    std::optional<Watchdog> first;
+    make_optional_watchdog<Flag_Handler>(first, timer_chunk + 2, holder, flag);
+    Watchdog later(timer_chunk + 7, existing_interrupt);
+    if (!check(Timer::remaining(timer_chunk),
+               "the cancellation fixture armed an unbounded interval"))
+      return false;
+    Timer::elapse(timer_chunk - 1);
+    Timer::fail_get = fail_read;
+    Timer::fail_set = !fail_read;
+    first.reset();
+    if (!check(!Timer::fail_get && !Timer::fail_set
+                 && Timer::remaining(timer_chunk - 1),
+               "failed cancellation did not retain its physical checkpoint"))
+      return false;
+    Timer::fire();
+    if (!check(new_interrupts == 0 && holder == nullptr
+                 && existing_interrupts == 0 && Timer::remaining(7)
+                 && Timer::now == start + timer_chunk,
+               "the retained checkpoint corrupted the successor deadline"))
+      return false;
+    Timer::fire();
+  }
+  return check(existing_interrupts == 1
+                 && existing_time == start + timer_chunk + 7
+                 && new_interrupts == 0 && holder == nullptr
+                 && Timer::remaining(0),
+               "checkpoint cancellation lost a successor or invoked a cancelled event");
+}
+
+template <bool Flag_Handler>
+bool
+masked_chunk(bool coalesce) {
+  if (!chunk_clock_room())
+    return false;
+  Flag flag;
+  const Flag* volatile cancelled_holder = nullptr;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  callback_context = true;
+  const long start = Timer::now;
+  {
+    std::optional<Watchdog> first;
+    make_optional_watchdog<Flag_Handler>(first, timer_chunk + 2,
+                                        cancelled_holder, flag);
+    Watchdog later(timer_chunk + 7, existing_interrupt);
+    if (!check(Timer::remaining(timer_chunk),
+               "the masked fixture armed an unbounded interval"))
+      return false;
+    Caller_Mask mask(Timer::signum);
+    Timer::expire();
+    first.reset();
+    if (!check(Timer::remaining(7),
+               "masked cancellation did not publish the consumed chunk"))
+      return false;
+    auto replacement = make_watchdog<Flag_Handler>(2, holder, flag);
+    if (!check(Timer::remaining(2) && Timer::queued_signal,
+               "the masked replacement lost its arm or old notification"))
+      return false;
+    if (coalesce)
+      Timer::expire();
+    Timer::clobber_get_errno = true;
+    errno = EDOM;
+    bool allocation_free;
+    {
+      Fail_Allocation failure(0);
+      mask.restore();
+      allocation_free = Test_Allocation::countdown == 0;
+    }
+    if (!check(allocation_free && errno == EDOM && !Timer::clobber_get_errno
+                 && !Timer::queued_signal && cancelled_holder == nullptr
+                 && existing_interrupts == 0,
+               "masked chunk delivery allocated, changed errno or ran a cancelled event"))
+      return false;
+    if (!coalesce) {
+      if (!check(new_interrupts == 0 && holder == nullptr && Timer::remaining(2),
+                 "the old chunk notification expired its replacement early"))
+        return false;
+      Timer::fire();
+    }
+    if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+               "the masked replacement did not expire exactly once")
+        || !check(Timer::now == start + timer_chunk + 2
+                    && (Flag_Handler || new_time == Timer::now)
+                    && Timer::remaining(5),
+                  "masked chunk accounting changed a logical deadline"))
+      return false;
+    Timer::fire();
+  }
+  return check(existing_interrupts == 1
+                 && existing_time == start + timer_chunk + 7
+                 && Timer::remaining(0) && callback_context,
+               "masked chunk delivery lost its successor or callback context");
+}
+
+template <bool Flag_Handler>
+bool
+deferred_chunk() {
+  if (!chunk_clock_room())
+    return false;
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  const long start = Timer::now;
+  {
+    auto first = make_watchdog<Flag_Handler>(timer_chunk + 3, holder, flag);
+    Watchdog later(timer_chunk + 8, existing_interrupt);
+    if (!check(Timer::remaining(timer_chunk),
+               "the deferred fixture armed an unbounded interval"))
+      return false;
+    {
+      Legacy_Critical_State critical(true);
+      Timer::clobber_set_errno = true;
+      errno = EDOM;
+      bool allocation_free;
+      {
+        Fail_Allocation failure(0);
+        Timer::fire();
+        allocation_free = Test_Allocation::countdown == 0;
+      }
+      if (!check(allocation_free && errno == EDOM && !Timer::clobber_set_errno
+                   && Timer::remaining(1) && new_interrupts == 0
+                   && holder == nullptr && existing_interrupts == 0,
+                 "deferred chunk delivery lost its short physical arm"))
+        return false;
+    }
+    Timer::fire();
+    if (!check(Timer::now == start + timer_chunk + 1 && Timer::remaining(2)
+                 && new_interrupts == 0 && holder == nullptr
+                 && existing_interrupts == 0,
+               "deferral lost the consumed chunk's elapsed time"))
+      return false;
+    Timer::fire();
+    if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+               "the deferred first event did not expire")
+        || !check(Timer::now == start + timer_chunk + 3
+                    && (Flag_Handler || new_time == Timer::now)
+                    && existing_interrupts == 0 && Timer::remaining(5),
+                  "deferral changed the first or later logical deadline"))
+      return false;
+    Timer::fire();
+  }
+  return check(existing_interrupts == 1
+                 && existing_time == start + timer_chunk + 8
+                 && Timer::remaining(0),
+               "the deferred chunk lost its later event");
+}
+
+bool
+test41() {
+  return retained_chunk<false>(true) && retained_chunk<true>(true)
+    && retained_chunk<false>(false) && retained_chunk<true>(false)
+    && masked_chunk<false>(false) && masked_chunk<true>(false)
+    && masked_chunk<false>(true) && masked_chunk<true>(true)
+    && deferred_chunk<false>() && deferred_chunk<true>();
+}
+
 } // namespace
 
 int
@@ -1851,7 +2211,7 @@ main(int argc, char** argv) {
     test11, test12, test13, test14, test15, test16, test17, test18, test19,
     test20, test21, test22, test23, test24, test25, test26, test27,
     test28, test29, test30, test31, test32, test33, test34, test35,
-    test36, test37, test38
+    test36, test37, test38, test39, test40, test41
   };
   const int count = static_cast<int>(sizeof(tests) / sizeof(tests[0]));
   int selected = 0;

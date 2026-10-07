@@ -84,6 +84,9 @@ volatile bool PPL::Watchdog::in_critical_section = false;
 
 namespace {
 
+// Avoid extreme kernel timer conversions by using bounded checkpoints.
+constexpr long maximum_timer_seconds = 24L * 60 * 60;
+
 void
 throw_syscall_error(const char* syscall_name, int error = errno) {
   throw std::runtime_error(std::string(syscall_name) + ": " + strerror(error));
@@ -122,14 +125,27 @@ my_setitimer(int which,
 }
 
 bool
-try_setitimer(const PPL::Implementation::Watchdog::Time& time) noexcept {
+try_setitimer(const PPL::Implementation::Watchdog::Time& time,
+              PPL::Implementation::Watchdog::Time& armed_time) noexcept {
+  using PPL::Implementation::Watchdog::Time;
+  const bool capped = time.seconds() >= maximum_timer_seconds;
   itimerval timer = {};
-  timer.it_value.tv_sec = time.seconds();
+  timer.it_value.tv_sec = capped ? maximum_timer_seconds : time.seconds();
   // Time keeps the microsecond component in [0, 1000000).
   assert(time.microseconds() >= 0 && time.microseconds() < 1000000);
   timer.it_value.tv_usec
-    = static_cast<decltype(timer.it_value.tv_usec)>(time.microseconds());
-  return setitimer(THE_TIMER, &timer, nullptr) == 0;
+    = capped ? 0
+      : static_cast<decltype(timer.it_value.tv_usec)>(time.microseconds());
+  if (setitimer(THE_TIMER, &timer, nullptr) != 0) {
+    return false;
+  }
+  if (capped) {
+    armed_time = Time(maximum_timer_seconds, 0);
+  }
+  else {
+    armed_time = time;
+  }
+  return true;
 }
 
 void
@@ -176,19 +192,14 @@ PPL::Watchdog::set_timer(const Implementation::Watchdog::Time& time) {
   if (time.seconds() == 0 && time.microseconds() == 0) {
     throw std::runtime_error("PPL internal error");
   }
-  if (!try_setitimer(time)) {
+  if (!try_setitimer(time, last_time_requested)) {
     throw_syscall_error("setitimer");
   }
-  last_time_requested = time;
 }
 
 bool
 PPL::Watchdog::try_set_timer(const Implementation::Watchdog::Time& time) noexcept {
-  if (!try_setitimer(time)) {
-    return false;
-  }
-  last_time_requested = time;
-  return true;
+  return try_setitimer(time, last_time_requested);
 }
 
 void

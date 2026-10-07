@@ -245,6 +245,82 @@ test03() {
 #endif // PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
 }
 
+#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+
+struct Timeout_Flag {
+  int priority() const {
+    return 0;
+  }
+};
+
+bool
+bounded_native_timer(int timer, long maximum_seconds) {
+  itimerval status = {};
+  if (getitimer(timer, &status) != 0)
+    return false;
+  return status.it_value.tv_sec >= 0
+    && status.it_value.tv_sec <= maximum_seconds
+    && status.it_value.tv_usec >= 0 && status.it_value.tv_usec < 1000000
+    && (status.it_value.tv_sec != 0 || status.it_value.tv_usec != 0);
+}
+
+template <bool Flag_Handler>
+bool
+native_huge_timeout(int timer) {
+  // Kernel timer resolution can round an arm upward. This checks a small
+  // allowance around the one-day policy; the model checks exact intervals.
+  Timer_Signal_Mask cleanup(timer);
+  Timeout_Flag flag;
+  const Timeout_Flag* volatile holder = nullptr;
+  const Timeout_Flag* volatile short_holder = nullptr;
+  interrupt = 0;
+  {
+    std::optional<Watchdog> huge;
+    if constexpr (Flag_Handler)
+      huge.emplace(LONG_MAX, holder, flag);
+    else
+      huge.emplace(LONG_MAX, do_interrupt);
+    if (!bounded_native_timer(timer, 86401)) {
+      nout << "huge timeout did not arm a bounded canonical timer" << endl;
+      return false;
+    }
+    {
+      std::optional<Watchdog> shorter;
+      if constexpr (Flag_Handler)
+        shorter.emplace(6000, short_holder, flag);
+      else
+        shorter.emplace(6000, do_interrupt);
+      if (!bounded_native_timer(timer, 61)) {
+        nout << "short timeout did not replace the huge timeout's arm" << endl;
+        return false;
+      }
+    }
+    if (!bounded_native_timer(timer, 86401)) {
+      nout << "short cancellation lost the huge timeout's bounded arm" << endl;
+      return false;
+    }
+  }
+  itimerval status = {};
+  return getitimer(timer, &status) == 0
+    && status.it_value.tv_sec == 0 && status.it_value.tv_usec == 0
+    && interrupt == 0 && holder == nullptr && short_holder == nullptr;
+}
+
+#endif // PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+
+bool
+test04() {
+#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+#if defined(__CYGWIN__) || defined(__gnu_hurd__) || defined(PPL_PROFILING)
+  const int timer = ITIMER_REAL;
+#else // !defined(__CYGWIN__) && !defined(__gnu_hurd__) && !defined(PPL_PROFILING)
+  const int timer = ITIMER_PROF;
+#endif // defined(__CYGWIN__) || defined(__gnu_hurd__) || defined(PPL_PROFILING)
+  return native_huge_timeout<false>(timer) && native_huge_timeout<true>(timer);
+#else // !PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+  return true;
+#endif // PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+}
 
 } // namespace
 
@@ -252,4 +328,5 @@ BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
   DO_TEST(test03);
+  DO_TEST(test04);
 END_MAIN
