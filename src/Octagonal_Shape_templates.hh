@@ -9802,7 +9802,8 @@ Octagonal_Shape<T>
     const dimension_type cii = ii + 1;
 
     // Set the upper bound.
-    const N& twice_ub = matrix[cii][ii];
+    const auto upper_row = matrix[cii];
+    const N& twice_ub = upper_row[ii];
     if (!is_plus_infinity(twice_ub)) {
       assign_r(ub, twice_ub, ROUND_NOT_NEEDED);
       div_2exp_assign_r(ub, ub, 1, ROUND_UP);
@@ -9814,7 +9815,8 @@ Octagonal_Shape<T>
     }
 
     // Set the lower bound.
-    const N& twice_lb = matrix[ii][cii];
+    const auto lower_row = matrix[ii];
+    const N& twice_lb = lower_row[cii];
     if (!is_plus_infinity(twice_lb)) {
       assign_r(lb, twice_lb, ROUND_NOT_NEEDED);
       neg_assign_r(lb, lb, ROUND_NOT_NEEDED);
