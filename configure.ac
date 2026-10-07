@@ -132,8 +132,13 @@ AC_ARG_WITH(cxx,
   AS_HELP_STRING([--with-cxx=XXX], [use XXX as the C++ compiler]),
   CXX=$with_cxx)
 
-# Read additional C++ flags before selecting the language standard, so
-# compiler and library checks use the same options as the build.
+# Read additional flags before compiler capability checks, so the checks
+# use the same options as the build.
+AC_ARG_WITH(cflags,
+  AS_HELP_STRING([--with-cflags=XXX],
+                 [add XXX to the options for the C compiler]),
+  CFLAGS="$CFLAGS $with_cflags")
+
 AC_ARG_WITH(cxxflags,
   AS_HELP_STRING([--with-cxxflags=XXX],
                  [add XXX to the options for the C++ compiler]),
@@ -149,6 +154,22 @@ AC_PROG_CC
 CFLAGS="$save_CFLAGS"
 
 AM_CONDITIONAL(GCC, test x"$GCC" = xyes)
+
+# Intel LLVM uses Clang's GNU-compatible interface.  Its optimized C main
+# also needs to preserve subnormal values when calling the C++ library.
+if test x"$GCC" = xyes
+then
+  AC_MSG_CHECKING([whether the C compiler is Intel LLVM])
+  AC_LANG_PUSH(C)
+  AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+#ifndef __INTEL_LLVM_COMPILER
+# error This is not the Intel LLVM compiler.
+#endif
+]])],
+    [ICX=yes], [ICX=no])
+  AC_MSG_RESULT([$ICX])
+  AC_LANG_POP(C)
+fi
 
 # The clang compiler masquerades as gcc, but we want to know.
 if test x"$GCC" = xyes
@@ -566,6 +587,37 @@ then
   fi
 fi
 
+# Intel's default optimized C main enables flush-to-zero for the whole
+# process, including strict C++ code called through the C interface.
+# Keep C arithmetic optimizations, but prevent this startup mode change.
+if test x"$ICX" = xyes && test x"$use_fpmath" = xyes
+then
+  AC_LANG_PUSH(C)
+  AC_MSG_CHECKING([whether Intel LLVM C supports preserving subnormal values])
+  save_CFLAGS="$CFLAGS"
+  CFLAGS="$COMP_FLAGS $OPT_FLAGS -no-ftz $save_CFLAGS -Werror"
+  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([], [])],
+    [AC_MSG_RESULT(yes)],
+    [AC_MSG_RESULT(no)
+     AC_MSG_ERROR([Intel LLVM C must support -no-ftz for machine floating-point abstractions])])
+  AC_MSG_CHECKING([whether Intel LLVM C preserves gradual underflow])
+  AC_RUN_IFELSE([AC_LANG_PROGRAM([[#include <float.h>]], [[
+    volatile float f = FLT_MIN, f_two = 2.0F;
+    volatile double d = DBL_MIN, d_two = 2.0;
+    volatile long double l = LDBL_MIN, l_two = 2.0L;
+    volatile float f_half = f / f_two;
+    volatile double d_half = d / d_two;
+    volatile long double l_half = l / l_two;
+    return f_half == 0.0F || d_half == 0.0 || l_half == 0.0L;
+  ]])],
+    [AC_MSG_RESULT(yes)],
+    [AC_MSG_RESULT(no)
+     AC_MSG_ERROR([Intel LLVM C options enable flush-to-zero; remove options overriding -no-ftz])],
+    [AC_MSG_RESULT([assuming yes for cross compilation])])
+  CFLAGS="-no-ftz $save_CFLAGS"
+  AC_LANG_POP(C)
+fi
+
 enableval=no
 AC_MSG_CHECKING([whether to use precompiled headers])
 AC_ARG_ENABLE(pch,
@@ -771,12 +823,6 @@ then
   AC_DEFINE(PPL_COEFFICIENT_BITS, 0)
   AC_DEFINE(PPL_GMP_INTEGERS, 1, [Defined if the integral type to be used for coefficients is GMP's one.])
 fi
-
-# Allow additions to C compilation flags.
-AC_ARG_WITH(cflags,
-  AS_HELP_STRING([--with-cflags=XXX],
-                 [add XXX to the options for the C compiler]),
-  CFLAGS="$CFLAGS $with_cflags")
 
 # Checks for C typedefs, structures, compiler and architecture characteristics.
 AC_LANG(C)

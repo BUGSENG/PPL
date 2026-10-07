@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
+#include "fpu_gradual_underflow.hh"
 #include "fpu_defs.hh"
 #include <iostream>
 
@@ -141,6 +142,8 @@ test04() {
 
 int
 main() {
+  // Observe startup flags before a backend can change the control word.
+  const bool gradual = check_supported_gradual_underflow();
   fpu_initialize_control_functions();
   const bool set_get = test01();
   const bool save_restore = test02();
@@ -152,9 +155,9 @@ main() {
 #if defined(PPL_fpu_c99_inlines_hh) && PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
   inexact = test04();
 #endif
-  if (set_get && save_restore && nested && inexact)
+  if (gradual && set_get && save_restore && nested && inexact)
     return 0;
-  std::cerr << "FPU tests: set/get=" << set_get
+  std::cerr << "FPU tests: gradual=" << gradual << ", set/get=" << set_get
             << ", save/restore=" << save_restore
             << ", nested=" << nested << ", inexact=" << inexact << std::endl;
   return 1;
@@ -164,7 +167,7 @@ main() {
 
 int
 main() {
-  return 0;
+  return check_supported_gradual_underflow() ? 0 : 1;
 }
 
 #endif // !PPL_CAN_CONTROL_FPU

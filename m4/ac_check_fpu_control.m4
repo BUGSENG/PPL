@@ -35,6 +35,7 @@ main() {
 #elif defined(HAVE_FENV_H)
 
 # include <fenv.h>
+# include <limits>
 
 # if !defined(FE_UPWARD) || !defined(FE_DOWNWARD)
 
@@ -55,6 +56,21 @@ volatile long double nl1 = -13, pl1 = 13, l2 = 17;
      double nd[2], pd[2];
 long double nl[2], pl[2];
 
+template <typename T>
+bool
+ppl_check_gradual_underflow() {
+  if (std::numeric_limits<T>::has_denorm != std::denorm_present)
+    return true;
+  volatile T normal = std::numeric_limits<T>::min();
+  volatile T two = 2;
+  volatile T subnormal = normal / two;
+  if (subnormal == 0)
+    return false;
+  volatile T denominator = subnormal;
+  volatile T quotient = subnormal / denominator;
+  return quotient == 1;
+}
+
 int
 ppl_check_function() {
   int r = 0;
@@ -64,6 +80,10 @@ ppl_check_function() {
     r |= 2;
   if (nl[0] == nl[1] || pl[0] == pl[1] || -nl[0] != pl[1] || -nl[1] != pl[0])
     r |= 4;
+  if (!ppl_check_gradual_underflow<float>()
+      || !ppl_check_gradual_underflow<double>()
+      || !ppl_check_gradual_underflow<long double>())
+    r |= 8;
   return r;
 }
 

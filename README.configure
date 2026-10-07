@@ -169,6 +169,44 @@ GMP with it, select that toolchain and GMP installation together:
     --with-cxx=/path/to/toolchain/bin/c++ \
     --with-gmp=/path/to/gmp
 
+Intel LLVM C/C++ Compilers
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use `icx' for C and `icpx' for C++ on Linux.  Current Intel LLVM compilers
+use Clang's language and diagnostic interface; the obsolete Intel Classic
+(`icc'/`icpc') and Comeau compilers are no longer supported.  Intel oneAPI
+DPC++/C++ Compiler 2026.1.1 is the tested Intel LLVM baseline.  Configure
+uses capability checks rather than assuming support from the version number.
+After setting up the Intel compiler environment, select the drivers with
+
+  CC=icx CXX=icpx /path/to/ppl/configure --with-gmp=/path/to/gmp
+
+No SYCL compilation is needed: do not add `-fsycl' or use the deprecated
+`dpcpp' driver.  Intel LLVM uses GNU libstdc++ on Linux; its selected GCC
+headers and C++ runtime must be compatible with GMP and the application.
+
+Intel's optimized defaults permit floating-point transformations and enable
+flush-to-zero for subnormal values.  For machine floating-point abstractions,
+configure selects the probed Clang `-ffp-model=strict' option for C++ and
+`-no-ftz' for Intel C.  The latter prevents an optimized C main from enabling
+flush-to-zero for the entire process, including the C++ PPL library.
+Ordinary optimization remains enabled.
+
+Applications using PPL's machine floating-point abstractions must preserve
+directed rounding, floating-point exception flags and gradual underflow.
+Compile Intel C++ consumers with `-ffp-model=strict', and compile an Intel C
+main with `-no-ftz' (or strict mode).  `-no-ftz' prevents compiler-generated
+startup code from enabling FTZ/DAZ; it does not clear modes already set by
+other application code.  Do not override these requirements with fast-math
+or flush-to-zero options, or change the floating-point environment to such
+modes while using these abstractions.
+
+For MC/DC coverage, use the compiler's compatible `llvm-cov' and
+`llvm-profdata' tools.  They can be located using `icx --print-prog-name=llvm-cov'
+and `icx --print-prog-name=llvm-profdata', then selected with `LLVM_COV' and
+`LLVM_PROFDATA'.  Configure verifies coverage generation and reporting for
+both C and C++; see the coverage instructions below.
+
 
 4. Enabling the Use of Alternative Coefficient Types
 ----------------------------------------------------

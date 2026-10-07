@@ -38,10 +38,14 @@ AM_CPPFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
 
 include $(top_srcdir)/tests/test_driver.am
 
-TESTS = fpu1 float1 check_noisy_driver
-check_PROGRAMS = fpu1 float1
+TESTS = fpu1 fpu_c_main float1 check_noisy_driver
+check_PROGRAMS = fpu1 fpu_c_main float1
 fpu1_SOURCES = fpu1.cc
 fpu1_LDADD = $(top_builddir)/src/libppl.la @extra_libraries@
+
+fpu_c_main_SOURCES = fpu_c_main.c fpu_c_helper.cc
+# Keep library initialization from changing the startup floating-point flags.
+fpu_c_main_LDADD =
 
 float1_SOURCES = float1.cc
 float1_LDADD = libppl_tests.a $(top_builddir)/src/libppl.la @extra_libraries@
@@ -59,6 +63,7 @@ libppl_tests.a \
 @extra_libraries@
 
 noinst_HEADERS = \
+fpu_gradual_underflow.hh \
 ppl_test.hh \
 throw_on_allocation.hh \
 Random_Number_Generator_defs.hh \
