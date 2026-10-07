@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <future>
 #include <thread>
 
 namespace {
@@ -87,9 +88,123 @@ test02() {
   return ok;
 }
 
+#if !defined(NDEBUG) || !PPL_PROFILE_ADD_WEIGHT
+
+// Another thread's work must not change the calling thread's weight.
+bool
+test03() {
+  const Weightwatch_Traits::Threshold before = Weightwatch_Traits::get();
+  std::future<bool> worker = std::async(std::launch::async, []() {
+    Thread_Init thread_init;
+    const Weightwatch_Traits::Threshold start = Weightwatch_Traits::get();
+    WEIGHT_ADD(5);
+    WEIGHT_ADD_MUL(3, 4);
+    return Weightwatch_Traits::get() == start + 17;
+  });
+  const bool worker_ok = worker.get();
+  const bool isolated = Weightwatch_Traits::get() == before;
+  const Weightwatch_Traits::Threshold start = Weightwatch_Traits::get();
+  WEIGHT_ADD(7);
+  return worker_ok && isolated && Weightwatch_Traits::get() == start + 7;
+}
+
+#endif // !defined(NDEBUG) || !PPL_PROFILE_ADD_WEIGHT
+
+#ifndef NDEBUG
+
+// Always unblock the worker before destruction of its async future, also
+// when waiting for readiness propagates an initialization exception.
+class Release_Worker {
+public:
+  explicit Release_Worker(std::promise<void>& release) : release_(release) {
+  }
+  ~Release_Worker() {
+    release_.set_value();
+  }
+  Release_Worker(const Release_Worker&) = delete;
+  Release_Worker& operator=(const Release_Worker&) = delete;
+private:
+  std::promise<void>& release_;
+};
+
+// An assertion in another thread must not suppress ordinary accounting.
+bool
+test04() {
+  std::promise<void> entered;
+  std::future<void> ready = entered.get_future();
+  std::promise<void> release;
+  std::future<void> released = release.get_future();
+  std::future<bool> worker = std::async(std::launch::async,
+    [notify_ready = std::move(entered),
+     wait_release = std::move(released)]() mutable {
+      std::promise<void> notify(std::move(notify_ready));
+      Thread_Init thread_init;
+      const Weightwatch_Traits::Threshold before = Weightwatch_Traits::get();
+      In_Assert guard;
+      notify.set_value();
+      wait_release.wait();
+      WEIGHT_ADD(13);
+      return In_Assert::asserting() && Weightwatch_Traits::get() == before;
+    });
+  bool isolated;
+  {
+    Release_Worker release_worker(release);
+    ready.get();
+    const Weightwatch_Traits::Threshold before = Weightwatch_Traits::get();
+    const bool outside_assertion = !In_Assert::asserting();
+    WEIGHT_ADD(11);
+    isolated = outside_assertion && Weightwatch_Traits::get() == before + 11;
+  }
+  const bool worker_ok = worker.get();
+  return isolated && worker_ok && !In_Assert::asserting();
+}
+
+// Nested assertion guards and exception unwinding must restore accounting.
+bool
+test05() {
+  const Weightwatch_Traits::Threshold before = Weightwatch_Traits::get();
+  bool ok = !In_Assert::asserting();
+  {
+    In_Assert outer;
+    ok = In_Assert::asserting() && ok;
+    WEIGHT_ADD(5);
+    {
+      In_Assert inner;
+      WEIGHT_ADD_MUL(3, 4);
+      ok = In_Assert::asserting() && Weightwatch_Traits::get() == before && ok;
+    }
+    WEIGHT_ADD(7);
+    ok = In_Assert::asserting() && Weightwatch_Traits::get() == before && ok;
+  }
+  ok = !In_Assert::asserting() && Weightwatch_Traits::get() == before && ok;
+
+  struct Assertion_Exception {
+  };
+  try {
+    In_Assert outer;
+    In_Assert inner;
+    WEIGHT_ADD(17);
+    throw Assertion_Exception();
+  }
+  catch (const Assertion_Exception&) {
+  }
+  ok = !In_Assert::asserting() && Weightwatch_Traits::get() == before && ok;
+  WEIGHT_ADD_MUL(2, 3);
+  return ok && Weightwatch_Traits::get() == before + 6;
+}
+
+#endif // !defined(NDEBUG)
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
+#if !defined(NDEBUG) || !PPL_PROFILE_ADD_WEIGHT
+  DO_TEST(test03);
+#endif
+#ifndef NDEBUG
+  DO_TEST(test04);
+  DO_TEST(test05);
+#endif
 END_MAIN

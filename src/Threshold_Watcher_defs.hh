@@ -33,6 +33,14 @@ site: http://bugseng.com/products/ppl/ . */
   \tparam Traits
   A class to set data types and functions for the threshold handling.
   See \c Parma_Polyhedra_Library::Weightwatch_Traits for an example.
+
+  \note
+  Watchers using the same Traits share their pending threshold queue.
+  Construction, destruction and threshold checks must not run
+  concurrently. When using Weightwatch_Traits, while any watcher exists,
+  all PPL computations and watcher operations must take place in the
+  thread that constructed it; other threads must not use the PPL during
+  this interval.
 */
 template <typename Traits>
 class Parma_Polyhedra_Library::Threshold_Watcher {

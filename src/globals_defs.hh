@@ -168,9 +168,15 @@ compute_capacity(dimension_type requested_size,
   This abstract base class should be instantiated by those users
   willing to provide a polynomial upper bound to the time spent
   by any invocation of a library operator.
+
+  In a thread-safe build, computational weight is local to each thread.
+  The threshold queue and its checking function are shared, however.
+  While a Threshold_Watcher using these traits exists, all PPL
+  computations and watcher operations must take place in the thread
+  that constructed it; other threads must not use the PPL during this
+  interval.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-// FIXME: current implementation is not thread-safe.
 struct Weightwatch_Traits {
   //! The type used to specify thresholds for computational weight.
   typedef unsigned long long Threshold;
@@ -179,6 +185,10 @@ struct Weightwatch_Traits {
   typedef unsigned long long Delta;
 
   //! Returns the current computational weight.
+  /*!
+    In a thread-safe build, the returned reference denotes the calling
+    thread's weight. Use it only in that thread, before the thread exits.
+  */
   static const Threshold& get();
 
   //! Compares the two weights \p a and \p b.
@@ -201,14 +211,15 @@ struct Weightwatch_Traits {
   //! Sets \p threshold to be \p delta units bigger than the current weight.
   static void from_delta(Threshold& threshold, const Delta& delta);
 
-  //! The current computational weight.
-  static Threshold weight;
+  //! The current computational weight, per thread in a thread-safe build.
+  static PPL_TLS Threshold weight;
 
   /*! \brief
     A pointer to the function that has to be called when checking
     the reaching of thresholds.
 
-    The pointer can be null if no thresholds are set.
+    This pointer is shared by all threads. It can be null if no
+    thresholds are set.
   */
   static void (*check_function)(void);
 };
@@ -216,11 +227,10 @@ struct Weightwatch_Traits {
 
 #ifndef NDEBUG
 
-// FIXME: current implementation is not thread-safe.
 class In_Assert {
 private:
-  //! Non zero during evaluation of PPL_ASSERT expression.
-  static unsigned int count;
+  //! Nonzero during evaluation of assertions in the calling thread.
+  static PPL_TLS unsigned int count;
 public:
   In_Assert() {
     ++count;
