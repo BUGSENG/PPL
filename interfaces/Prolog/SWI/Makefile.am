@@ -226,11 +226,22 @@ endif HOST_OS_CYGWIN
 # directory.
 if ENABLE_STATIC
 
+LIBPPL_SWIPROLOG_LINK_LIBRARY = libppl_swiprolog.la
 LIBPPL_SWIPROLOG_LINK_OPTIONS = .libs/libppl_swiprolog.a
 
 else !ENABLE_STATIC
 
-LIBPPL_SWIPROLOG_LINK_OPTIONS = -L.libs -lppl_swiprolog
+# A loadable module cannot be linked into an executable on every platform.
+# Reuse its existing PIC objects in a private archive for the test drivers.
+check_LTLIBRARIES = libppl_swiprolog_test.la
+libppl_swiprolog_test_la_SOURCES =
+libppl_swiprolog_test_la_LIBADD = \
+$(libppl_swiprolog_la_OBJECTS) \
+@required_instantiations_prolog_cxx_objects@
+libppl_swiprolog_test_la_DEPENDENCIES = libppl_swiprolog.la
+
+LIBPPL_SWIPROLOG_LINK_LIBRARY = libppl_swiprolog_test.la
+LIBPPL_SWIPROLOG_LINK_OPTIONS = .libs/libppl_swiprolog_test.a
 
 endif !ENABLE_STATIC
 
@@ -244,14 +255,14 @@ ppl_pl_SOURCES = ppl_pl.cc
 
 
 # Use spaces as swipl-ld option separators, preserving slashes in paths.
-ppl_pl$(EXEEXT): libppl_swiprolog.la ppl_pl.o
+ppl_pl$(EXEEXT): $(LIBPPL_SWIPROLOG_LINK_LIBRARY) ppl_pl.o
 	$(SWI_PROLOG_LD) -pl $(SWI_PROLOG) -cc "$(CC)" -c++ "$(CXX)" -ld "$(CXX)" \
 		"-ld-options $(AM_CXXFLAGS) $(CXXFLAGS)" \
 		-o $@ $(LIBPPL_SWIPROLOG_LINK_OPTIONS) ppl_pl.o \
 		-L$(top_builddir)/src/.libs \
 		-lppl @extra_libraries@ $(EXTRA_LINK_OPTIONS)
 
-pl_clpq$(EXEEXT): libppl_swiprolog.la pl_clpq.o pl_clpq.pl ../tests/clpq.pl
+pl_clpq$(EXEEXT): $(LIBPPL_SWIPROLOG_LINK_LIBRARY) pl_clpq.o pl_clpq.pl ../tests/clpq.pl
 	$(SWI_PROLOG_LD) -pl $(SWI_PROLOG) -cc "$(CC)" -c++ "$(CXX)" -ld "$(CXX)" \
 		"-ld-options $(AM_CXXFLAGS) $(CXXFLAGS)" \
 		-o $@ $(LIBPPL_SWIPROLOG_LINK_OPTIONS) pl_clpq.o \
@@ -260,7 +271,7 @@ pl_clpq$(EXEEXT): libppl_swiprolog.la pl_clpq.o pl_clpq.pl ../tests/clpq.pl
 		-lppl @extra_libraries@ $(EXTRA_LINK_OPTIONS)
 
 
-pl_clpq2$(EXEEXT): libppl_swiprolog.la pl_clpq.o pl_clpq.pl ../tests/clpq2.pl
+pl_clpq2$(EXEEXT): $(LIBPPL_SWIPROLOG_LINK_LIBRARY) pl_clpq.o pl_clpq.pl ../tests/clpq2.pl
 	$(SWI_PROLOG_LD) -pl $(SWI_PROLOG) -cc "$(CC)" -c++ "$(CXX)" -ld "$(CXX)" \
 		"-ld-options $(AM_CXXFLAGS) $(CXXFLAGS)" \
 		-o $@ $(LIBPPL_SWIPROLOG_LINK_OPTIONS) pl_clpq.o \
