@@ -43,6 +43,9 @@ int signum = 0;
 bool fail_get = false;
 bool fail_set = false;
 unsigned int fire_before_get = 0;
+bool queued_signal = false;
+bool in_handler = false;
+bool clobber_get_errno = false;
 unsigned int get_calls = 0;
 unsigned int set_calls = 0;
 long allocations_at_failure = 0;
@@ -59,7 +62,7 @@ void fire();
 int
 get(int, itimerval* result) {
   ++get_calls;
-  while (fire_before_get != 0) {
+  while (!in_handler && fire_before_get != 0) {
     --fire_before_get;
     fire();
   }
@@ -70,6 +73,10 @@ get(int, itimerval* result) {
     return -1;
   }
   *result = value;
+  if (clobber_get_errno) {
+    clobber_get_errno = false;
+    errno = ERANGE;
+  }
   return 0;
 }
 
@@ -84,6 +91,7 @@ set(int, const itimerval* next, itimerval* previous) {
   }
   if (previous != nullptr)
     *previous = value;
+  // Stop/rearm does not consume an already queued notification.
   value = *next;
   return 0;
 }
@@ -111,9 +119,26 @@ elapse(long remaining_csecs) {
 }
 
 void
-fire() {
+expire() {
   elapse(0);
+  queued_signal = true;
+}
+
+void
+deliver() {
+  // sigaction blocks its own signal while the handler is running.
+  if (!queued_signal || in_handler)
+    return;
+  queued_signal = false;
+  in_handler = true;
   handler(signum);
+  in_handler = false;
+}
+
+void
+fire() {
+  expire();
+  deliver();
 }
 } // namespace Timer
 
@@ -852,6 +877,112 @@ test19() {
     && deferred_cancellation<true>(7, 1, 3);
 }
 
+// Code review found that a notification queued by an earlier physical
+// expiration can be delivered after a successful stop or rearm. Cases20/21
+// reproduce early callback invocation in the pre-repair implementation.
+template <bool Flag_Handler>
+bool
+stale_notification(bool retime, bool coalesce) {
+  Flag flag;
+  const Flag* volatile old_holder = nullptr;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  std::optional<Watchdog> old;
+  make_optional_watchdog<Flag_Handler>(old, 10, old_holder, flag);
+  std::optional<Watchdog> current;
+  if (retime)
+    make_optional_watchdog<Flag_Handler>(current, 20, holder, flag);
+  Timer::expire();
+  old.reset();
+  if (!retime)
+    make_optional_watchdog<Flag_Handler>(current, 20, holder, flag);
+  const long expected_interval = retime ? 10 : 20;
+  if (!check(Timer::queued_signal, "timer stop consumed a queued notification")
+      || !check(Timer::remaining(expected_interval),
+                "replacement armed the wrong interval"))
+    return false;
+  if (coalesce)
+    Timer::expire();
+  errno = EDOM;
+  Timer::clobber_get_errno = !coalesce;
+  Timer::deliver();
+  const int after_delivery = errno;
+  if (!check(after_delivery == EDOM, "timer sampling changed errno")
+      || !check(!Timer::queued_signal, "delivery retained the queued signal")
+      || !check(old_holder == nullptr, "old notification installed a cancelled flag"))
+    return false;
+  if (!coalesce) {
+    if (!check(new_interrupts == 0 && holder == nullptr,
+               "old notification invoked a future handler")
+        || !check(Timer::remaining(expected_interval),
+                  "old notification changed the physical timer"))
+      return false;
+    Timer::fire();
+  }
+  return check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+               "current expiration did not invoke its handler exactly once")
+    && check(old_holder == nullptr, "current expiration installed a cancelled flag")
+    && check(Timer::remaining(0), "current expiration retained an active timer");
+}
+
+bool
+test20() {
+  // Repeated stale deliveries come from successive timer generations;
+  // a one-shot expiration itself can leave only one pending instance.
+  return stale_notification<false>(false, false)
+    && stale_notification<true>(false, false)
+    && stale_notification<false>(false, false)
+    && stale_notification<true>(false, false);
+}
+
+bool
+test21() {
+  return stale_notification<false>(true, false)
+    && stale_notification<true>(true, false)
+    && stale_notification<false>(true, false)
+    && stale_notification<true>(true, false);
+}
+
+bool
+test22() {
+  // The old and current expirations coalesce into a single pending signal.
+  // Sampling zero must still allow the current event to expire once.
+  return stale_notification<false>(false, true)
+    && stale_notification<true>(false, true)
+    && stale_notification<false>(true, true)
+    && stale_notification<true>(true, true);
+}
+
+template <bool Flag_Handler>
+bool
+sample_expiration(bool fail_read) {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  {
+    auto current = make_watchdog<Flag_Handler>(5, holder, flag);
+    errno = EDOM;
+    Timer::fail_get = fail_read;
+    Timer::clobber_get_errno = !fail_read;
+    Timer::fire();
+    const int after_expiration = errno;
+    if (!check(!Timer::fail_get && !Timer::clobber_get_errno,
+               "expiration did not sample the physical timer")
+        || !check(after_expiration == EDOM, "expiration sampling changed errno")
+        || !check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+                  "timer-read failure lost a genuine expiration"))
+      return false;
+  }
+  return check(Timer::remaining(0), "expiration sampling left an active timer")
+    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+}
+
+bool
+test23() {
+  return sample_expiration<false>(false) && sample_expiration<true>(false)
+    && sample_expiration<false>(true) && sample_expiration<true>(true);
+}
+
 } // namespace
 
 int
@@ -860,7 +991,8 @@ main(int argc, char** argv) {
   bool (*const tests[])() = {
     test01, test02, test03, test04, test05,
     test06, test07, test08, test09, test10,
-    test11, test12, test13, test14, test15, test16, test17, test18, test19
+    test11, test12, test13, test14, test15, test16, test17, test18, test19,
+    test20, test21, test22, test23
   };
   const int count = static_cast<int>(sizeof(tests) / sizeof(tests[0]));
   int selected = 0;

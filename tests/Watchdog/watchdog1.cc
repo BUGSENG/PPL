@@ -20,7 +20,13 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <chrono>
 #include <csignal>
+#include <optional>
+
+#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+#include <sys/time.h>
+#endif // PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
 
 namespace {
 
@@ -99,10 +105,111 @@ test02() {
   return ok;
 }
 
+#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+
+class Timer_Signal_Mask {
+public:
+  explicit Timer_Signal_Mask(int timer_kind)
+    : previous(), timer(timer_kind), active(false) {
+  }
+
+  ~Timer_Signal_Mask() {
+    // Even the old faulty handler can mark a still-armed replacement
+    // expired, so its destructor alone need not stop the physical timer.
+    itimerval stopped = {};
+    setitimer(timer, &stopped, nullptr);
+    restore();
+  }
+
+  bool block(int signal_number) {
+    sigset_t mask;
+    sigemptyset(&mask);
+    sigaddset(&mask, signal_number);
+    active = sigprocmask(SIG_BLOCK, &mask, &previous) == 0;
+    return active;
+  }
+
+  bool restore() {
+    if (active) {
+      if (sigprocmask(SIG_SETMASK, &previous, nullptr) != 0)
+        return false;
+      active = false;
+    }
+    return true;
+  }
+
+private:
+  sigset_t previous;
+  int timer;
+  bool active;
+};
+
+#endif // PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+
+bool
+test03() {
+#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+#if defined(__CYGWIN__) || defined(__gnu_hurd__) || defined(PPL_PROFILING)
+  const int timer = ITIMER_REAL;
+  const int timer_signal = SIGALRM;
+#else // !defined(__CYGWIN__) && !defined(__gnu_hurd__) && !defined(PPL_PROFILING)
+  const int timer = ITIMER_PROF;
+  const int timer_signal = SIGPROF;
+#endif // defined(__CYGWIN__) || defined(__gnu_hurd__) || defined(PPL_PROFILING)
+  interrupt = 0;
+  // Code review identified stale timer notifications after cancellation.
+  // Blocking delivery makes the old signal genuinely pending in the kernel.
+  // Before delivery is enabled, failure cleanup destroys the watchdogs
+  // and disarms the physical timer before restoring the original mask.
+  Timer_Signal_Mask mask(timer);
+  if (!mask.block(timer_signal))
+    return false;
+  std::optional<Watchdog> old;
+  std::optional<Watchdog> replacement;
+  old.emplace(1, do_interrupt);
+  const auto limit = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+  bool notification_pending = false;
+  do {
+    sigset_t pending;
+    if (sigpending(&pending) != 0)
+      return false;
+    if (sigismember(&pending, timer_signal) == 1) {
+      notification_pending = true;
+      break;
+    }
+  } while (std::chrono::steady_clock::now() < limit);
+  if (!notification_pending) {
+    nout << "watchdog signal did not become pending" << endl;
+    return false;
+  }
+  old.reset();
+  replacement.emplace(6000, do_interrupt);
+  if (!mask.restore())
+    return false;
+  sigset_t pending;
+  if (sigpending(&pending) != 0 || sigismember(&pending, timer_signal) != 0) {
+    nout << "old watchdog notification was not delivered" << endl;
+    return false;
+  }
+  itimerval status = {};
+  if (getitimer(timer, &status) != 0)
+    return false;
+  const bool still_armed
+    = status.it_value.tv_sec != 0 || status.it_value.tv_usec != 0;
+  const bool ok = still_armed && interrupt == 0;
+  if (!ok)
+    nout << "old notification interrupted an armed replacement" << endl;
+  return ok;
+#else // !PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+  return true;
+#endif // PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+}
+
 
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
+  DO_TEST(test03);
 END_MAIN

@@ -144,6 +144,17 @@ PPL::Watchdog::stop_timer() {
 
 void
 PPL::Watchdog::handle_timeout(int) {
+  // Replacing a timer does not retract a signal that is already pending.
+  // An old notification must not advance a newly armed timer's time base.
+  itimerval timer_status;
+  const int saved_errno = errno;
+  const int result = getitimer(THE_TIMER, &timer_status);
+  errno = saved_errno;
+  if (result == 0
+      && (timer_status.it_value.tv_sec != 0
+          || timer_status.it_value.tv_usec != 0)) {
+    return;
+  }
   if (in_critical_section) {
     reschedule();
   }

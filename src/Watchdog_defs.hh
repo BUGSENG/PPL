@@ -54,6 +54,11 @@ struct Watchdog_Traits {
   Construction can also throw if allocation or a timer system call fails.
   Failed construction releases its handler and does not leave a pending
   watchdog event; existing watchdogs remain usable.
+
+  A signal left pending by an earlier timer is ignored when the current
+  timer can be read and is still armed. If that read fails, the signal is
+  processed as a timeout; suppression of delayed notifications requires
+  a successful timer-state read.
 */
 class Watchdog {
 public:
