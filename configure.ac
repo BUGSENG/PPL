@@ -1221,6 +1221,14 @@ AC_ARG_WITH(mlgmp,
   mlgmp_dir=$with_mlgmp,
   mlgmp_dir=+gmp)
 
+AC_ARG_WITH(mpfr-lib,
+  AS_HELP_STRING([--with-mpfr-lib=DIR],
+                 [search for the OCaml/MLGMP MPFR library in DIR]),
+  [case "$withval" in
+     yes | no) AC_MSG_ERROR([--with-mpfr-lib requires a directory]);;
+     *) OCAML_MPFR_LIBS="-L$withval";;
+   esac])
+
 # Checks for OCaml.
 if test x${ocaml_interface_enabled} = xyes
 then
@@ -1262,8 +1270,26 @@ AM_CONDITIONAL(HAVE_OCAMLOPT, test x$ocamlopt_gmp = xyes)
 if test x${ocaml_interface_enabled} = xyes \
 && (test x$ocamlc_gmp = xyes || test x$ocamlopt_gmp = xyes)
 then
-  build_ocaml_interface=yes
+  AC_LANG_PUSH([C])
+  ppl_save_LIBS="$LIBS"
+  LIBS="$OCAML_MPFR_LIBS -lmpfr $gmp_library_options $LIBS"
+  AC_MSG_CHECKING([for the OCaml/MLGMP MPFR library])
+  AC_LINK_IFELSE([AC_LANG_PROGRAM(
+    [[const char* mpfr_get_version(void);]],
+    [[return mpfr_get_version() == 0;]])],
+    [AC_MSG_RESULT(yes)
+     build_ocaml_interface=yes],
+    [AC_MSG_RESULT(no)
+     case "${enable_interfaces-not_specified}" in
+       not_specified | all)
+         AC_MSG_WARN([disabling the OCaml interface: cannot link MPFR; use --with-mpfr-lib=DIR]);;
+       *) AC_MSG_ERROR([the requested OCaml interface requires MPFR; use --with-mpfr-lib=DIR]);;
+     esac])
+  LIBS="$ppl_save_LIBS"
+  AC_LANG_POP([C])
 fi
+OCAML_MPFR_LIBS="$OCAML_MPFR_LIBS -lmpfr"
+AC_SUBST(OCAML_MPFR_LIBS)
 AM_CONDITIONAL(BUILD_OCAML_INTERFACE, test x$build_ocaml_interface = xyes)
 
 # Checks for Ciao Prolog.

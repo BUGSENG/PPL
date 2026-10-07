@@ -16,6 +16,14 @@ OCaml version 3.09 or higher and the MLGMP wrapper to the GMP library
 MLGMP, by default, requires the MPFR library (http://www.mpfr.org/) in
 addition to GMP.
 
+Use `--with-mlgmp=DIR' to select the installed MLGMP directory.  If
+MPFR is outside the compiler's library search path, also pass
+`--with-mpfr-lib=DIR', where DIR contains the MPFR library.  For
+example, a Homebrew installation may require
+`--with-mpfr-lib=/opt/homebrew/opt/mpfr/lib'.  Configuration checks
+that MPFR links before enabling the OCaml interface, and uses the
+same path when building its bytecode and native libraries and tests.
+
 In order to install MLGMP you should make sure that GMP_INCLUDES and
 GMP_LIBDIR are correctly set (these variables are defined at the
 beginning of Makefile in the MLGMP's root directory).  A `make'

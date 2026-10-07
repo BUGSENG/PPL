@@ -65,8 +65,8 @@ OCAMLC_COMPILE_FLAGS = \
 
 OCAMLC_LINK_FLAGS = \
 -ccopt "$(AM_CXXFLAGS) $(CXXFLAGS) $(LDFLAGS)" \
--cclib -lmlgmp -cclib -lmpfr \
-`echo " $(extra_libraries) " | $(SED) -e "s/ -R[^ ]*//g" -e "s/ -/ -cclib -/g"`
+-cclib -lmlgmp \
+`echo " @OCAML_MPFR_LIBS@ $(extra_libraries) " | $(SED) -e "s/ -R[^ ]*//g" -e "s/ -/ -cclib -/g"`
 
 OCAMLOPT_ENV = $(OCAMLC_ENV)
 OCAMLOPT_COMPILE_FLAGS = $(OCAMLC_COMPILE_FLAGS)

@@ -160,7 +160,7 @@ OCAMLC_COMPILE_FLAGS = \
 -I @mlgmp_dir@ -I .. -ccopt -g -ccopt -Wno-write-strings
 
 OCAMLC_LINK_FLAGS = \
-`echo " $(extra_libraries) " | $(SED) -e "s/ -R[^ ]*//g" -e "s/ -/ -cclib -/g"`
+`echo " @OCAML_MPFR_LIBS@ $(extra_libraries) " | $(SED) -e "s/ -R[^ ]*//g" -e "s/ -/ -cclib -/g"`
 
 OCAMLOPT_ENV = $(OCAMLC_ENV)
 OCAMLOPT_COMPILE_FLAGS = $(OCAMLC_COMPILE_FLAGS)
