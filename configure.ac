@@ -1309,17 +1309,11 @@ AM_CONDITIONAL(BUILD_CIAO_PROLOG_INTERFACE,
 # Checks for GNU Prolog.
 if test x${gnu_prolog_interface_enabled} = xyes
 then
-  AC_CHECK_PROG(GNU_PROLOG, gprolog, gprolog)
-  if test x"$GNU_PROLOG" = xgprolog
-  then
-    AC_CHECK_HEADER(gprolog.h,
-                    [],
-                    GNU_PROLOG="")
-  fi
+  AC_CHECK_GNU_PROLOG
 fi
 
 if test x${gnu_prolog_interface_enabled} = xyes \
-&& test x$GNU_PROLOG = xgprolog
+&& test x$have_gnu_prolog = xyes
 then
   build_gnu_prolog_interface=yes
 fi

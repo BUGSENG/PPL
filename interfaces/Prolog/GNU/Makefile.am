@@ -32,11 +32,15 @@ gnu_prolog_generated_test.pl \
 README.gprolog
 
 AM_CPPFLAGS = \
+@GNU_PROLOG_CPPFLAGS@ \
 -I$(top_srcdir)/interfaces \
 -I$(top_srcdir)/interfaces/Prolog \
--I$(top_buildir)/interfaces/Prolog \
+-I$(top_builddir)/interfaces/Prolog \
 -I$(top_builddir)/src \
 @extra_includes@
+
+# Apply GNU Prolog's register ABI also to separately compiled foreign code.
+AM_CXXFLAGS = @GNU_PROLOG_CXXFLAGS@
 
 interface_generator_dependencies = \
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \
@@ -182,18 +186,18 @@ endif !ENABLE_STATIC
 # Search the build tree before user paths, which may contain another PPL.
 # Pass configured linker flags also when linking via gplc.
 ppl_gprolog$(EXEEXT): libppl_gprolog.la ppl_gprolog.pl
-	gplc --c-compiler $(CXX) -o $@ \
+	"$(GPLC)" --c-compiler "$(CXX)" -o $@ \
 		ppl_gprolog.pl $(LIBPPL_GPROLOG) \
 		-L '$(AM_CXXFLAGS) $(CXXFLAGS) -L$(top_builddir)/src/.libs $(AM_LDFLAGS) $(LDFLAGS) -lppl -lgmpxx -lgmp'
 
 gp_clpq: libppl_gprolog.la ppl_gprolog.pl gp_clpq.pl ../tests/clpq.pl
-	gplc --c-compiler $(CXX) -o $@ \
+	"$(GPLC)" --c-compiler "$(CXX)" -o $@ \
 		ppl_gprolog.pl $(srcdir)/gp_clpq.pl \
 		$(srcdir)/../tests/clpq.pl $(LIBPPL_GPROLOG) \
 		-L '$(AM_CXXFLAGS) $(CXXFLAGS) -L$(top_builddir)/src/.libs $(AM_LDFLAGS) $(LDFLAGS) -lppl -lgmpxx -lgmp'
 
 gp_clpq2: libppl_gprolog.la ppl_gprolog.pl gp_clpq.pl ../tests/clpq2.pl
-	gplc --c-compiler $(CXX) -o $@ \
+	"$(GPLC)" --c-compiler "$(CXX)" -o $@ \
 		ppl_gprolog.pl $(srcdir)/gp_clpq.pl \
 		$(srcdir)/../tests/clpq2.pl $(LIBPPL_GPROLOG) \
 		-L '$(AM_CXXFLAGS) $(CXXFLAGS) -L$(top_builddir)/src/.libs $(AM_LDFLAGS) $(LDFLAGS) -lppl -lgmpxx -lgmp'

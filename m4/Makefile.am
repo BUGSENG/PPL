@@ -32,6 +32,7 @@ ac_check_classpath.m4 \
 ac_check_cxx17.m4 \
 ac_check_fpu_control.m4 \
 ac_check_gmp.m4 \
+ac_check_gnu_prolog.m4 \
 ac_check_jni.m4 \
 ac_check_sicstus_prolog.m4 \
 ac_check_swi_prolog.m4 \
