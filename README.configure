@@ -103,9 +103,9 @@ use the intended compiler with the intended options.  See the file
 `INSTALL.autoconf' in the GMP distribution for more on this subject.
 
 If you want to use the PPL ability to recover from out-of-memory
-situations, you should use a version of GMP compiled with GCC (which
-implies you should then compile also the PPL with GCC) using the
-`-fexceptions' option.  To build such a version, you can use the
+situations, you should use a version of GMP compiled with exception
+support, using a compatible C++ ABI.  GCC, Clang and Intel LLVM provide
+the `-fexceptions' option.  To build such a version, you can use the
 `CPPFLAGS' environment variable, so that it contains (among possibly
 other compiler options) `-fexceptions'.  Again, see `INSTALL.autoconf'
 in the GMP distribution for more on using environment variables to
@@ -158,8 +158,9 @@ flags allows you to use special compilation options ---such as
 may be adequate for your particular application.
 
 Let us take the occasion to stress, once again, the fact that you
-must use exactly the same C++ compiler to compile the C++ interface of GMP,
-the PPL and your application, if it uses the C++ interface of the PPL.
+must use a compatible C++ ABI and runtime library for the C++ interface of
+GMP, the PPL and your application, if it uses the C++ interface of the PPL.
+Using the same compiler and options is one way to ensure compatibility.
 For example, if you have installed a C++17-capable toolchain and built
 GMP with it, select that toolchain and GMP installation together:
 

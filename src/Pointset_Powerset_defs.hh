@@ -1402,16 +1402,6 @@ template <typename PSET>
 bool
 check_containment(const PSET& ph, const Pointset_Powerset<PSET>& ps);
 
-// CHECKME: according to the Intel compiler, the declaration of the
-// following specialization (of the class template parameter) should come
-// before the declaration of the corresponding full specialization
-// (where the member template parameter is specialized too).
-template <>
-template <typename QH>
-Pointset_Powerset<NNC_Polyhedron>
-::Pointset_Powerset(const Pointset_Powerset<QH>& y,
-                    Complexity_Class);
-
 // Non-inline full specializations should be declared here
 // so as to inhibit multiple instantiations of the generic template.
 template <>

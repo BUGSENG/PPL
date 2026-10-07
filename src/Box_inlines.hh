@@ -610,8 +610,7 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                             const Box<ITV>& x,
                             const Box<ITV>& y,
                             const Rounding_Dir dir) {
-  // FIXME: the following qualification is only to work around a bug
-  // in the Intel C/C++ compiler version 10.1.x.
+  // Exclude unrelated domain overloads from argument-dependent lookup.
   return Parma_Polyhedra_Library
     ::rectilinear_distance_assign<To, To, ITV>(r, x, y, dir);
 }
@@ -651,8 +650,7 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                           const Box<ITV>& x,
                           const Box<ITV>& y,
                           const Rounding_Dir dir) {
-  // FIXME: the following qualification is only to work around a bug
-  // in the Intel C/C++ compiler version 10.1.x.
+  // Exclude unrelated domain overloads from argument-dependent lookup.
   return Parma_Polyhedra_Library
     ::euclidean_distance_assign<To, To, ITV>(r, x, y, dir);
 }
@@ -692,8 +690,7 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                            const Box<ITV>& x,
                            const Box<ITV>& y,
                            const Rounding_Dir dir) {
-  // FIXME: the following qualification is only to work around a bug
-  // in the Intel C/C++ compiler version 10.1.x.
+  // Exclude unrelated domain overloads from argument-dependent lookup.
   return Parma_Polyhedra_Library
     ::l_infinity_distance_assign<To, To, ITV>(r, x, y, dir);
 }

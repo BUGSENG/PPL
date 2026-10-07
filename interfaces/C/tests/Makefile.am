@@ -55,16 +55,7 @@ AM_CFLAGS = -pedantic -std=gnu89
 
 else !HOST_OS_MINGW
 
-if ICC
-
-AM_CFLAGS = -std=c89
-
-else !ICC
-
 AM_CFLAGS = -pedantic -std=c89
-
-endif !ICC
-
 endif !HOST_OS_MINGW
 
 endif GCC

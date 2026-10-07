@@ -45,7 +45,7 @@ namespace Parma_Polyhedra_Library {
 template <typename T>
 inline void
 PPL_CC_FLUSH(const T& x) {
-#if defined(__GNUC__) || defined(__INTEL_COMPILER)
+#if defined(__GNUC__)
   __asm__ __volatile__ ("" : "+m" (const_cast<T&>(x)));
 #else
   // FIXME: is it possible to achieve the same effect in a portable way?

@@ -80,7 +80,7 @@ fpu_check_inexact();
 
 #if PPL_CAN_CONTROL_FPU
 
-#if defined(__i386__) && (defined(__GNUC__) || defined(__INTEL_COMPILER))
+#if defined(__i386__) && defined(__GNUC__)
 #include "fpu-ia32_inlines.hh"
 #elif defined(PPL_HAVE_IEEEFP_H)                                        \
   && (defined(__sparc)                                                  \

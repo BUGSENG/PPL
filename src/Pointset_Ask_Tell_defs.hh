@@ -453,24 +453,6 @@ namespace Parma_Polyhedra_Library {
 template <typename PSET>
 void swap(Pointset_Ask_Tell<PSET>& x, Pointset_Ask_Tell<PSET>& y);
 
-// CHECKME: according to the Intel compiler, the declaration of the
-// following specialization (of the class template parameter) should come
-// before the declaration of the corresponding full specialization
-// (where the member template parameter is specialized too).
-template <>
-template <typename QH>
-Pointset_Ask_Tell<NNC_Polyhedron>
-::Pointset_Ask_Tell(const Pointset_Ask_Tell<QH>& y);
-
-// CHECKME: according to the Intel compiler, the declaration of the
-// following specialization (of the class template parameter) should come
-// before the declaration of the corresponding full specialization
-// (where the member template parameter is specialized too).
-template <>
-template <typename QH>
-Pointset_Ask_Tell<C_Polyhedron>
-::Pointset_Ask_Tell(const Pointset_Ask_Tell<QH>& y);
-
 // Non-inline full specializations should be declared here
 // so as to inhibit multiple instantiations of the generic template.
 template <>

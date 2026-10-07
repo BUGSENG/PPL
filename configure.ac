@@ -150,27 +150,6 @@ CFLAGS="$save_CFLAGS"
 
 AM_CONDITIONAL(GCC, test x"$GCC" = xyes)
 
-# The Intel C compiler masquerades as gcc, but we want to know.
-if test x"$GCC" = xyes
-then
-  AC_MSG_CHECKING([whether we are actually using the Intel C compiler])
-  AC_LANG_PUSH(C)
-  AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
-#ifndef __INTEL_COMPILER
-choke me
-#endif
-]])],
-  AC_MSG_RESULT(yes)
-  ICC=yes,
-  AC_MSG_RESULT(no)
-  ICC=no,
-  AC_MSG_RESULT(no)
-  ICC=no)
-  AC_LANG_POP(C)
-fi
-
-AM_CONDITIONAL(ICC, test x"$ICC" = xyes)
-
 # The clang compiler masquerades as gcc, but we want to know.
 if test x"$GCC" = xyes
 then
@@ -219,25 +198,6 @@ CXXFLAGS="$save_CXXFLAGS"
 # Select C++17 explicitly, including when the compiler defaults to a newer
 # standard or user-supplied flags select a different one.
 PPL_REQUIRE_CXX17
-
-# The Intel C++ compiler masquerades as g++, but we want to know.
-if test x"$GXX" = xyes
-then
-  AC_MSG_CHECKING([whether we are actually using the Intel C++ compiler])
-  AC_LANG_PUSH(C++)
-  AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
-#ifndef __INTEL_COMPILER
-choke me
-#endif
-]])],
-  AC_MSG_RESULT(yes)
-  ICPC=yes,
-  AC_MSG_RESULT(no)
-  ICPC=no,
-  AC_MSG_RESULT(no)
-  ICPC=no)
-  AC_LANG_POP(C++)
-fi
 
 # The clang++ compiler masquerades as g++, but we want to know.
 if test x"$GXX" = xyes
@@ -572,41 +532,37 @@ fi
 # floating point rounding behavior.
 if test x"$GXX" = xyes
 then
-  if test x"$ICPC" = xyes
+  if test x"$CLANGXX" = xyes || test x"$LLVM_GXX" = xyes
   then
-    OPT_FLAGS="$OPT_FLAGS -fp-model strict -fp-speculation off"
-  else
-    if test x"$CLANGXX" = xyes || test x"$LLVM_GXX" = xyes
+    if test x"$use_fpmath" = xyes
     then
-      if test x"$use_fpmath" = xyes
-      then
-        # Honor both directed rounding and floating-point exception flags.
-        # Older LLVM compilers and some targets do not support strict mode.
-        AC_LANG_PUSH(C++)
-        AC_MSG_CHECKING([whether the C++ compiler supports strict floating-point semantics])
-        save_CXXFLAGS="$CXXFLAGS"
-        CXXFLAGS="$COMP_FLAGS $OPT_FLAGS -ffp-model=strict $save_CXXFLAGS -Werror"
-        AC_COMPILE_IFELSE([AC_LANG_PROGRAM([], [[
-          volatile double numerator = 1.0;
-          volatile double denominator = 3.0;
-          return numerator / denominator < 0.0;
-        ]])],
-          [AC_MSG_RESULT(yes)
-           CXXFLAGS="-ffp-model=strict $save_CXXFLAGS"],
-          [AC_MSG_RESULT(no)
-           CXXFLAGS="$save_CXXFLAGS"
-           AC_MSG_WARN([CANNOT RELY ON DIRECTED ROUNDING:
+      # Honor both directed rounding and floating-point exception flags.
+      # This also selects the required semantics with Intel's Clang frontend.
+      # Older LLVM compilers and some targets do not support strict mode.
+      AC_LANG_PUSH(C++)
+      AC_MSG_CHECKING([whether the C++ compiler supports strict floating-point semantics])
+      save_CXXFLAGS="$CXXFLAGS"
+      CXXFLAGS="$COMP_FLAGS $OPT_FLAGS -ffp-model=strict $save_CXXFLAGS -Werror"
+      AC_COMPILE_IFELSE([AC_LANG_PROGRAM([], [[
+        volatile double numerator = 1.0;
+        volatile double denominator = 3.0;
+        return numerator / denominator < 0.0;
+      ]])],
+        [AC_MSG_RESULT(yes)
+         CXXFLAGS="-ffp-model=strict $save_CXXFLAGS"],
+        [AC_MSG_RESULT(no)
+         CXXFLAGS="$save_CXXFLAGS"
+         AC_MSG_WARN([CANNOT RELY ON DIRECTED ROUNDING:
 *** DISABLED ALL ABSTRACTIONS BASED ON MACHINE FLOATING-POINT NUMBERS.
 *** The C++ compiler does not support strict floating-point semantics
 *** for the selected target and compilation options.
 *** Hence, we cannot rely on floating-point computations to happen
 *** in agreement with the rounding direction(s) used by the PPL.])
-           use_fpmath=no])
-        AC_LANG_POP(C++)
-      fi
-    else
-      OPT_FLAGS="$OPT_FLAGS -frounding-math"
+         use_fpmath=no])
+      AC_LANG_POP(C++)
     fi
+  else
+    OPT_FLAGS="$OPT_FLAGS -frounding-math"
   fi
 fi
 
@@ -1704,15 +1660,12 @@ AC_CXX_SUPPORTS_LIMITING_MEMORY
 # Checks for library functions.
 # Nothing for the time being.
 
-# If we are using GCC or clang the Intel C/C++ compiler we want to compile
+# If we are using GCC or Clang (including Intel LLVM), we want to compile
 # with lots of warnings enabled, but we still want to disable some warnings
 # that give rise to false positives.
 if test x"$GCC" = xyes
 then
-  if test x"$ICC" = xyes
-  then
-    CFLAGS="$CFLAGS -w2 -wd161,177,193,279,383,444,981,1098,1188,1418,1419,1572"
-  elif test x"$CLANG" = xyes
+  if test x"$CLANG" = xyes
   then
     CFLAGS="$CFLAGS -Weverything -Wno-exit-time-destructors -Wno-global-constructors -Wno-documentation -Wno-missing-noreturn -Wno-covered-switch-default -Wno-unreachable-code -Wno-c++98-compat-pedantic -Wno-switch-enum -Wno-sign-conversion -Wno-c++98-compat -Wno-padded -Wno-disabled-macro-expansion -Wno-c++11-long-long -Wno-zero-length-array -Wno-documentation-unknown-command"
     AC_CLANG_WARNING_WORKAROUNDS([C], [CFLAGS])
@@ -1722,10 +1675,7 @@ then
 fi
 if test x"$GXX" = xyes
 then
-  if test x"$ICPC" = xyes
-  then
-    CXXFLAGS="$CXXFLAGS -w2 -wd161,177,193,279,383,444,981,1098,1188,1418,1419,1572"
-  elif test x"$CLANGXX" = xyes
+  if test x"$CLANGXX" = xyes
   then
     CXXFLAGS="$CXXFLAGS -Weverything -Wno-exit-time-destructors -Wno-global-constructors -Wno-documentation -Wno-missing-noreturn -Wno-covered-switch-default -Wno-unreachable-code -Wno-c++98-compat-pedantic -Wno-switch-enum -Wno-sign-conversion -Wno-c++98-compat -Wno-padded -Wno-disabled-macro-expansion -Wno-c++11-long-long -Wno-zero-length-array -Wno-documentation-unknown-command"
     AC_CLANG_WARNING_WORKAROUNDS([C++], [CXXFLAGS])
@@ -1821,7 +1771,7 @@ then
   AC_MSG_WARN([CANNOT PROPAGATE EXCEPTIONS BACK FROM GMP:
 *** MEMORY EXHAUSTION MAY RESULT IN ABRUPT TERMINATION.
 *** This is OK, if you do not plan to use the bounded memory capabilities
-*** offered by the PPL.  Otherwise, if you are using GCC or the Intel C/C++
+*** offered by the PPL.  Otherwise, if you are using GCC, Clang or Intel LLVM
 *** compiler, please make sure you use a version of GMP compiled with the
 *** `-fexceptions' compiler option.
 *** To build such a version, you can configure GMP as follows:

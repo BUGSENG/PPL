@@ -28,7 +28,7 @@ AC_LANG_PUSH(C++)
 
 AC_MSG_CHECKING([whether the IEEE inexact flag is supported in C++])
 AC_RUN_IFELSE([AC_LANG_SOURCE([[
-#if defined(__i386__) && (defined(__GNUC__) || defined(__INTEL_COMPILER))
+#if defined(__i386__) && defined(__GNUC__)
 
 int
 main() {

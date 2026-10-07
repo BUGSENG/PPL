@@ -22,8 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 
 #if PPL_CAN_CONTROL_FPU && defined(PPL_FPMATH_MAY_USE_SSE) \
-  && defined(__i386__) \
-  && (defined(__GNUC__) || defined(__INTEL_COMPILER))
+  && defined(__i386__) && defined(__GNUC__)
 
 #include "fpu_defs.hh"
 #include <csetjmp>
@@ -71,5 +70,4 @@ detect_sse_unit() {
 } // namespace Parma_Polyhedra_Library
 
 #endif // PPL_CAN_CONTROL_FPU && defined(PPL_FPMATH_MAY_USE_SSE)
-       // && defined(__i386__)
-       // && (defined(__GNUC__) || defined(__INTEL_COMPILER))
+       // && defined(__i386__) && defined(__GNUC__)

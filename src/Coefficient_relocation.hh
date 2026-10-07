@@ -35,7 +35,7 @@ namespace Parma_Polyhedra_Library {
 // behavior has been reproduced.  See README.gmp-relocation.  Bounded
 // coefficients retain their existing representation transfers as well.
 
-#if defined(__GNUC__) && !defined(__INTEL_COMPILER) \
+#if defined(__GNUC__) && !defined(__clang__) \
   && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wclass-memaccess"
@@ -77,7 +77,7 @@ relocate_coefficients_right(Coefficient* from, std::size_t count,
 #endif
 }
 
-#if defined(__GNUC__) && !defined(__INTEL_COMPILER) \
+#if defined(__GNUC__) && !defined(__clang__) \
   && (((__GNUC__ * 100) + __GNUC_MINOR__) >= 800)
 #pragma GCC diagnostic pop
 #endif

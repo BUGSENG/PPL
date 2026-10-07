@@ -83,7 +83,7 @@ inline long double
 round_to_integer(long double x) {
   return rint(x);
 }
-#elif defined(__i386__) && (defined(__GNUC__) || defined(__INTEL_COMPILER))
+#elif defined(__i386__) && defined(__GNUC__)
 // On Cygwin, we have proper long doubles but rintl() is not defined:
 // luckily, one machine instruction is enough to save the day.
 inline long double
