@@ -616,6 +616,10 @@ ppl_set_error_handler PPL_PROTO((void (*h)(enum ppl_enum_error_code code,
   The number of centiseconds sometimes after which a timeout will occur;
   it must be strictly greater than zero.
 
+  \return
+  <code>PPL_ERROR_LOGIC_ERROR</code> if the library was configured with
+  <code>--enable-thread-safe</code>, where this timeout is not supported.
+
   Computations taking exponential time will be interrupted some time
   after \p csecs centiseconds have elapsed since the call to
   the timeout setting function. If the computation is interrupted that
@@ -639,8 +643,11 @@ ppl_reset_timeout PPL_PROTO((void));
   an exponential amount of time.
 
   \return
-  <CODE>PPL_ERROR_INVALID_ARGUMENT</CODE> if \p unscaled_weight is zero
-  or if the computed weight threshold exceeds the maximum allowed value.
+  <code>PPL_ERROR_LOGIC_ERROR</code> if the library was configured with
+  <code>--enable-thread-safe</code>, where deterministic timeouts are not
+  supported; otherwise, <CODE>PPL_ERROR_INVALID_ARGUMENT</CODE> if
+  \p unscaled_weight is zero or if the computed weight threshold exceeds
+  the maximum allowed value.
 
   \param unscaled_weight
   The unscaled maximum computational weight; it has to be non-zero.
