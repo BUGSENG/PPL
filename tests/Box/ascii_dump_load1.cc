@@ -34,6 +34,15 @@ namespace {
 const char* my_file = "ascii_dump_load1.dat";
 
 bool
+find_token(std::istream& f, const char* token, const char* alternative = nullptr) {
+  string str;
+  while (f >> str)
+    if (str == token || (alternative != nullptr && str == alternative))
+      return true;
+  return false;
+}
+
+bool
 test01() {
   Variable A(0);
   Variable B(1);
@@ -48,10 +57,9 @@ test01() {
   close(f);
 
   open(f, my_file, ios_base::in | ios_base::out);
-  string str;
-  do
-    f >> str;
-  while (str != "-EUP");
+  // Refinement can leave the box certified nonempty: both states are valid.
+  if (!find_token(f, "-EUP", "+EUP"))
+    return false;
   f.seekp(0, ios_base::cur);
   f << " A";
   close(f);
@@ -79,10 +87,8 @@ test02() {
   close(f);
 
   open(f, my_file, ios_base::in | ios_base::out);
-  string str;
-  do
-    f >> str;
-  while (str != "-EM");
+  if (!find_token(f, "-EM"))
+    return false;
   f.seekp(0, ios_base::cur);
   f << "A";
   close(f);
@@ -110,10 +116,8 @@ test03() {
   close(f);
 
   open(f, my_file, ios_base::in | ios_base::out);
-  string str;
-  do
-    f >> str;
-  while (str != "-UN");
+  if (!find_token(f, "-UN"))
+    return false;
   f.seekp(0, ios_base::cur);
   f << "A";
   close(f);
@@ -143,10 +147,8 @@ test04() {
   close(f);
 
   open(f, my_file, ios_base::in | ios_base::out);
-  string str;
-  do
-    f >> str;
-  while (str != "lower");
+  if (!find_token(f, "lower"))
+    return false;
   f.seekp(0, ios_base::cur);
   f << "Z(";
   close(f);
@@ -240,6 +242,21 @@ test06() {
   return ok;
 }
 
+bool
+test07() {
+  // A changed or truncated dump must fail the fixture instead of hanging.
+  std::istringstream certified("+EUP -EM");
+  std::istringstream uncertified("-EUP");
+  std::istringstream missing("+EUP -EM -UN");
+  std::istringstream truncated("+EU");
+  std::istringstream empty;
+  return find_token(certified, "-EUP", "+EUP")
+    && find_token(uncertified, "-EUP", "+EUP")
+    && !find_token(missing, "lower")
+    && !find_token(truncated, "-EUP", "+EUP")
+    && !find_token(empty, "lower");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -249,4 +266,5 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(test05);
   DO_TEST(test06);
+  DO_TEST(test07);
 END_MAIN
