@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Bit_Row_defs.hh"
 #include "assertions.hh"
 #include "C_Integer.hh"
+#include <algorithm>
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -162,9 +163,17 @@ PPL::Bit_Row::operator[](const unsigned long k) const {
 
 void
 PPL::Bit_Row::set_until(unsigned long k) {
-  // FIXME, TODO: this is an inefficient implementation.
-  while (k-- > 0) {
-    mpz_setbit(vec, k);
+  if (k == 0) {
+    return;
+  }
+  // Extend and normalize through GMP before filling the low limbs.  This
+  // preserves higher bits and avoids a separate temporary mask allocation.
+  mpz_setbit(vec, k - 1);
+  const unsigned long full_limbs = k / GMP_NUMB_BITS;
+  std::fill_n(vec->_mp_d, full_limbs, GMP_NUMB_MASK);
+  const unsigned long remaining = k % GMP_NUMB_BITS;
+  if (remaining != 0) {
+    vec->_mp_d[full_limbs] |= (static_cast<mp_limb_t>(1) << remaining) - 1;
   }
 }
 

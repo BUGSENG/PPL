@@ -1,0 +1,66 @@
+/* Test bulk bit prefixes and preservation of higher bits.
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include "ppl_test.hh"
+#include <climits>
+
+namespace {
+bool prefix_and_high_bits() {
+  const unsigned long limb = GMP_NUMB_BITS;
+  for (unsigned long k : {0UL, 1UL, limb-1, limb, limb+1,
+                          2*limb-1, 2*limb, 2*limb+1, 4097UL}) {
+    Bit_Row actual, expected;
+    for (unsigned long high : {k, k+1, k+limb, k+2*limb+3}) {
+      actual.set(high);
+      expected.set(high);
+    }
+    actual.set_until(k);
+    for (unsigned long bit = 0; bit < k; ++bit)
+      expected.set(bit);
+    if (actual != expected || !actual[k] || !actual[k+2*limb+3])
+      return false;
+    actual.set_until(k);
+    if (actual != expected)
+      return false;
+  }
+  Bit_Row row;
+  row.set_until(0);
+  return row.first() == ULONG_MAX;
+}
+
+bool repeated_growth() {
+  Bit_Row actual, expected;
+  for (unsigned long k = 1; k <= 1025; k += 7) {
+    actual.set_until(k);
+    for (unsigned long bit = 0; bit < k; ++bit)
+      expected.set(bit);
+    if (actual != expected || actual[k])
+      return false;
+  }
+  actual.clear_from(17);
+  expected.clear_from(17);
+  actual.set_until(3);
+  return actual == expected;
+}
+}
+BEGIN_MAIN
+  DO_TEST(prefix_and_high_bits);
+  DO_TEST(repeated_growth);
+END_MAIN

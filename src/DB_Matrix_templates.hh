@@ -102,7 +102,9 @@ DB_Matrix<T>::grow(const dimension_type new_n_rows) {
       // Copy the old rows.
       ++i;
       while (i-- > 0) {
-        // FIXME: copying may be unnecessarily costly.
+        // Larger contiguous storage is required: swapping the old allocation
+        // cannot grow it.  Copy first so construction failure leaves the
+        // entire source matrix intact until the final matrix swap.
         DB_Row<T> new_row(rows[i],
                           new_matrix.row_size,
                           new_matrix.row_capacity);
@@ -128,7 +130,9 @@ DB_Matrix<T>::grow(const dimension_type new_n_rows) {
       const dimension_type new_row_capacity
         = compute_capacity(new_n_rows, max_num_columns());
       for (dimension_type i = old_n_rows; i-- > 0; ) {
-        // FIXME: copying may be unnecessarily costly.
+        // Construct the larger row before replacing its old allocation.
+        // Coefficient movement need not be nonthrowing, so preserve the
+        // existing row if its replacement cannot be fully constructed.
         DB_Row<T> new_row(rows[i], new_n_rows, new_row_capacity);
         swap(rows[i], new_row);
       }
