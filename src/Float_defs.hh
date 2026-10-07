@@ -462,6 +462,37 @@ protected:
 */
 bool is_less_precise_than(Floating_Point_Format f1, Floating_Point_Format f2);
 
+namespace Implementation {
+
+// The generic descriptor contract requires only these three fields and
+// retains its historical radix powers, including custom decimal formats.
+template <typename Format>
+struct Floating_Point_Error_Parameters {
+  static const int ABSOLUTE_EXPONENT
+    = 1 - Format::EXPONENT_BIAS - static_cast<int>(Format::MANTISSA_BITS);
+  static const int RELATIVE_EXPONENT
+    = -static_cast<int>(Format::MANTISSA_BITS);
+};
+
+// Normalized IBM HFP has a nonhidden hexadecimal leading digit and no
+// gradual underflow.  Both widths have minimum 16^-65.  With p fraction
+// digits, a one-ulp relative bound is 16^(1-p): p is 6 or 14, not 24 or 56.
+// See IBM z/Architecture Principles of Operation, HFP representation and
+// HFP-Exponent-Underflow Exception, and the HLASM normalized value ranges.
+template <>
+struct Floating_Point_Error_Parameters<float_ibm_single> {
+  static const int ABSOLUTE_EXPONENT = -65;
+  static const int RELATIVE_EXPONENT = -5;
+};
+
+template <>
+struct Floating_Point_Error_Parameters<float_ibm_double> {
+  static const int ABSOLUTE_EXPONENT = -65;
+  static const int RELATIVE_EXPONENT = -13;
+};
+
+} // namespace Implementation
+
 /*! \brief \relates Float
   Computes the absolute error of floating point computations.
 
@@ -479,8 +510,12 @@ bool is_less_precise_than(Floating_Point_Format f1, Floating_Point_Format f2);
   Thrown if \p analyzed_format is unsupported, including IBM_DOUBLE.
 
   \return The interval \f$[-\omega, \omega]\f$ where \f$\omega\f$ is the
-  smallest non-zero positive number in the less precise floating point
-  format between the analyzer format and the analyzed format.
+  absolute rounding-error radius for the analyzed format, increased when
+  necessary to the analyzer's smallest positive subnormal.  For IEEE binary
+  formats the analyzed radius is the smallest positive subnormal.  For
+  normalized IBM hexadecimal arithmetic it is the smallest positive normal,
+  \f$16^{-65}\f$, covering a result flushed to zero when the
+  exponent-underflow interruption is disabled (mask bit zero).
 */
 template <typename FP_Interval_Type>
 const FP_Interval_Type&

@@ -57,6 +57,7 @@ C_Expr \
 affineformcontracts1 \
 floatingcontracts1 \
 legacyarithmetic1 \
+ibmroundoff1 \
 linearform1 \
 linearize \
 digitalfilters1 \
@@ -154,6 +155,8 @@ affineformcontracts1_SOURCES = affineformcontracts1.cc
 floatingcontracts1_SOURCES = floatingcontracts1.cc
 
 legacyarithmetic1_SOURCES = legacyarithmetic1.cc
+
+ibmroundoff1_SOURCES = ibmroundoff1.cc
 
 bdshape1_SOURCES = bdshape1.cc
 

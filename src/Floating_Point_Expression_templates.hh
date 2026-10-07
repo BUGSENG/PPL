@@ -34,9 +34,10 @@ Floating_Point_Expression<FP_Interval_Type, FP_Format>
 ::relative_error(const FP_Linear_Form& lf, FP_Linear_Form& result) {
 
   FP_Interval_Type error_propagator;
-  boundary_type lb = -pow(FP_Format::BASE,
-  -static_cast<typename Floating_Point_Expression<FP_Interval_Type, FP_Format>
-  ::boundary_type>(FP_Format::MANTISSA_BITS));
+  const boundary_type lb = static_cast<boundary_type>(
+    -pow(FP_Format::BASE,
+         static_cast<boundary_type>(Implementation::Floating_Point_Error_Parameters
+                                   <FP_Format>::RELATIVE_EXPONENT)));
   error_propagator.build(i_constraint(GREATER_OR_EQUAL, lb),
                          i_constraint(LESS_OR_EQUAL, -lb));
 
@@ -92,7 +93,8 @@ FP_Interval_Type
 Floating_Point_Expression<FP_Interval_Type, FP_Format>
 ::compute_absolute_error() {
   return Implementation::absolute_error_interval<FP_Interval_Type>
-    (FP_Format::BASE, FP_Format::EXPONENT_BIAS, FP_Format::MANTISSA_BITS);
+    (FP_Format::BASE, Implementation::Floating_Point_Error_Parameters<FP_Format>
+                     ::ABSOLUTE_EXPONENT);
 }
 
 } // namespace Parma_Polyhedra_Library

@@ -72,8 +72,9 @@ mpq_class exact(Boundary value) {
 template <typename Format, typename ITV>
 bool cached_error() {
   typedef typename ITV::boundary_type Boundary;
-  const int exponent = static_cast<int>(msb_position(Format::BASE))
-    * (1 - Format::EXPONENT_BIAS - static_cast<int>(Format::MANTISSA_BITS));
+  const int exponent = std::is_same<Format, float_ibm_single>::value
+    ? -260 : static_cast<int>(msb_position(Format::BASE))
+      * (1 - Format::EXPONENT_BIAS - static_cast<int>(Format::MANTISSA_BITS));
   const mpq_class minimum = exact(std::numeric_limits<Boundary>::denorm_min());
   const mpq_class error = std::max(binary_power(exponent), minimum);
   const ITV& first = compute_absolute_error<ITV>(Format::floating_point_format);
@@ -271,10 +272,10 @@ bool multiplication_contracts() {
 bool legacy_descriptors() {
   typedef FP_Interval::boundary_type Boundary;
   // The IBM double descriptor has no floating_point_format field. Its
-  // legacy error must still instantiate and enclose the exact radix power.
+  // legacy error must still instantiate and cover normalized underflow.
   const FP_Interval& ibm
     = Floating_Point_Expression<FP_Interval, float_ibm_double>::absolute_error;
-  const mpq_class error = std::max(binary_power(-476),
+  const mpq_class error = std::max(binary_power(-260),
     exact(std::numeric_limits<Boundary>::denorm_min()));
   const FP_Interval& decimal
     = Floating_Point_Expression<FP_Interval, Decimal_Format>::absolute_error;

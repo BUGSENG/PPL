@@ -351,14 +351,17 @@ public:
     \f[
     \varepsilon_{\mathbf{f}}\left([a, b]+\sum_{v \in \cV}[a_{v}, b_{v}]v\right)
     \defeq
-    (\textrm{max}(|a|, |b|) \amifp [-\beta^{-\textrm{p}}, \beta^{-\textrm{p}}])
+    (\textrm{max}(|a|, |b|) \amifp [-u, u])
     +
     \sum_{v \in \cV}(\textrm{max}(|a_{v}|,|b_{v}|)
     \amifp
-    [-\beta^{-\textrm{p}}, \beta^{-\textrm{p}}])v
+    [-u, u])v
     \f]
-    where p is the fraction size in bits for the format \f$\mathbf{f}\f$ and
-    \f$\beta\f$ the base.
+    where \f$u\f$ bounds the relative rounding error for the format
+    \f$\mathbf{f}\f$.  For the built-in binary formats,
+    \f$u=2^{-p}\f$, where p excludes the leading significand bit.  For
+    normalized IBM hexadecimal formats with p hexadecimal fraction digits,
+    \f$u=16^{1-p}\f$ (p is 6 for short and 14 for long precision).
 
     The result is undefined if \p T is not the type of an interval with
     floating point boundaries.

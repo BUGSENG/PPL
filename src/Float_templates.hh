@@ -32,14 +32,10 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
-// Keep the legacy descriptor contract: only radix, bias and mantissa bits
-// are required, including descriptors without a Floating_Point_Format tag.
 template <typename FP_Interval_Type>
 FP_Interval_Type
-absolute_error_interval(unsigned base, int exponent_bias,
-                        unsigned mantissa_bits) {
+absolute_error_interval(unsigned base, int exponent) {
   typedef typename FP_Interval_Type::boundary_type Boundary;
-  const int exponent = 1 - exponent_bias - static_cast<int>(mantissa_bits);
   Boundary omega;
   if (base != 0 && (base & (base - 1)) == 0) {
     // Binary and hexadecimal radices have exact power-of-two errors.
@@ -80,8 +76,7 @@ const FP_Interval_Type& compute_absolute_error(
   FP_Interval_Type* to_compute = nullptr;
   // Get the necessary information on the analyzed's format.
   unsigned int f_base;
-  int f_exponent_bias;
-  unsigned int f_mantissa_bits;
+  int f_absolute_exponent;
   switch (analyzed_format) {
     case IEEE754_HALF:
       if (initialized[IEEE754_HALF]) {
@@ -89,8 +84,9 @@ const FP_Interval_Type& compute_absolute_error(
       }
       to_compute = &ieee754_half_result;
       f_base = float_ieee754_half::BASE;
-      f_exponent_bias = float_ieee754_half::EXPONENT_BIAS;
-      f_mantissa_bits = float_ieee754_half::MANTISSA_BITS;
+      f_absolute_exponent
+        = Implementation::Floating_Point_Error_Parameters<float_ieee754_half>
+          ::ABSOLUTE_EXPONENT;
       break;
     case IEEE754_SINGLE:
       if (initialized[IEEE754_SINGLE]) {
@@ -99,8 +95,9 @@ const FP_Interval_Type& compute_absolute_error(
 
       to_compute = &ieee754_single_result;
       f_base = float_ieee754_single::BASE;
-      f_exponent_bias = float_ieee754_single::EXPONENT_BIAS;
-      f_mantissa_bits = float_ieee754_single::MANTISSA_BITS;
+      f_absolute_exponent
+        = Implementation::Floating_Point_Error_Parameters<float_ieee754_single>
+          ::ABSOLUTE_EXPONENT;
       break;
     case IEEE754_DOUBLE:
       if (initialized[IEEE754_DOUBLE]) {
@@ -109,8 +106,9 @@ const FP_Interval_Type& compute_absolute_error(
 
       to_compute = &ieee754_double_result;
       f_base = float_ieee754_double::BASE;
-      f_exponent_bias = float_ieee754_double::EXPONENT_BIAS;
-      f_mantissa_bits = float_ieee754_double::MANTISSA_BITS;
+      f_absolute_exponent
+        = Implementation::Floating_Point_Error_Parameters<float_ieee754_double>
+          ::ABSOLUTE_EXPONENT;
       break;
     case IBM_SINGLE:
       if (initialized[IBM_SINGLE]) {
@@ -119,8 +117,9 @@ const FP_Interval_Type& compute_absolute_error(
 
       to_compute = &ibm_single_result;
       f_base = float_ibm_single::BASE;
-      f_exponent_bias = float_ibm_single::EXPONENT_BIAS;
-      f_mantissa_bits = float_ibm_single::MANTISSA_BITS;
+      f_absolute_exponent
+        = Implementation::Floating_Point_Error_Parameters<float_ibm_single>
+          ::ABSOLUTE_EXPONENT;
       break;
     case IEEE754_QUAD:
       if (initialized[IEEE754_QUAD]) {
@@ -129,8 +128,9 @@ const FP_Interval_Type& compute_absolute_error(
 
       to_compute = &ieee754_quad_result;
       f_base = float_ieee754_quad::BASE;
-      f_exponent_bias = float_ieee754_quad::EXPONENT_BIAS;
-      f_mantissa_bits = float_ieee754_quad::MANTISSA_BITS;
+      f_absolute_exponent
+        = Implementation::Floating_Point_Error_Parameters<float_ieee754_quad>
+          ::ABSOLUTE_EXPONENT;
       break;
     case INTEL_DOUBLE_EXTENDED:
       if (initialized[INTEL_DOUBLE_EXTENDED]) {
@@ -139,8 +139,9 @@ const FP_Interval_Type& compute_absolute_error(
 
       to_compute = &intel_double_extended_result;
       f_base = float_intel_double_extended::BASE;
-      f_exponent_bias = float_intel_double_extended::EXPONENT_BIAS;
-      f_mantissa_bits = float_intel_double_extended::MANTISSA_BITS;
+      f_absolute_exponent
+        = Implementation::Floating_Point_Error_Parameters<float_intel_double_extended>
+          ::ABSOLUTE_EXPONENT;
       break;
     default:
       throw std::invalid_argument("compute_absolute_error(): "
@@ -150,7 +151,7 @@ const FP_Interval_Type& compute_absolute_error(
   PPL_ASSERT(to_compute != nullptr);
 
   *to_compute = Implementation::absolute_error_interval<FP_Interval_Type>
-    (f_base, f_exponent_bias, f_mantissa_bits);
+    (f_base, f_absolute_exponent);
   initialized[analyzed_format] = true;
   return *to_compute;
 }

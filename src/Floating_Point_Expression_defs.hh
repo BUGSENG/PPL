@@ -117,8 +117,13 @@ public:
     Absolute error.
 
     Represents the interval \f$[-\omega, \omega]\f$ where \f$\omega\f$ is the
-    smallest non-zero positive number in the less precise floating point
-    format between the analyzer format and the analyzed format.
+    absolute rounding-error radius for the analyzed format, increased when
+    necessary to the analyzer's smallest positive subnormal.  Built-in binary
+    formats use their smallest positive subnormal; normalized IBM hexadecimal
+    formats use \f$16^{-65}\f$, covering underflow to zero when the
+    exponent-underflow interruption is disabled (mask bit zero).
+    Custom three-field format descriptors retain the historical radius
+    \f$\beta^{1-b-p}\f$, where b is EXPONENT_BIAS and p is MANTISSA_BITS.
 
   */
   static PPL_TLS FP_Interval_Type absolute_error;
@@ -151,14 +156,17 @@ public:
     \f[
     \varepsilon_{\mathbf{f}}\left([a, b]+\sum_{v \in \cV}[a_{v}, b_{v}]v\right)
     \defeq
-    (\textrm{max}(|a|, |b|) \amifp [-\beta^{-\textrm{p}}, \beta^{-\textrm{p}}])
+    (\textrm{max}(|a|, |b|) \amifp [-u, u])
     +
     \sum_{v \in \cV}(\textrm{max}(|a_{v}|,|b_{v}|)
     \amifp
-    [-\beta^{-\textrm{p}}, \beta^{-\textrm{p}}])v
+    [-u, u])v
     \f]
-    where p is the fraction size in bits for the format \f$\mathbf{f}\f$ and
-    \f$\beta\f$ the base.
+    where \f$u\f$ bounds the relative rounding error for the format
+    \f$\mathbf{f}\f$.  For the built-in binary formats,
+    \f$u=2^{-p}\f$, where p excludes the leading significand bit.  For
+    normalized IBM hexadecimal formats with p hexadecimal fraction digits,
+    \f$u=16^{1-p}\f$ (p is 6 for short and 14 for long precision).
   */
   static void relative_error(const FP_Linear_Form& lf,
                              FP_Linear_Form& result);

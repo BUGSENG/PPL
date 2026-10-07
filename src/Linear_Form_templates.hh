@@ -418,31 +418,43 @@ Linear_Form<C>::relative_error(
 
   // Get the necessary information on the analyzed's format.
   unsigned int f_base;
-  unsigned int f_mantissa_bits;
+  int f_relative_exponent;
   switch (analyzed_format) {
     case IEEE754_HALF:
       f_base = float_ieee754_half::BASE;
-      f_mantissa_bits = float_ieee754_half::MANTISSA_BITS;
+      f_relative_exponent
+        = Implementation::Floating_Point_Error_Parameters<float_ieee754_half>
+          ::RELATIVE_EXPONENT;
       break;
     case IEEE754_SINGLE:
       f_base = float_ieee754_single::BASE;
-      f_mantissa_bits = float_ieee754_single::MANTISSA_BITS;
+      f_relative_exponent
+        = Implementation::Floating_Point_Error_Parameters<float_ieee754_single>
+          ::RELATIVE_EXPONENT;
       break;
     case IEEE754_DOUBLE:
       f_base = float_ieee754_double::BASE;
-      f_mantissa_bits = float_ieee754_double::MANTISSA_BITS;
+      f_relative_exponent
+        = Implementation::Floating_Point_Error_Parameters<float_ieee754_double>
+          ::RELATIVE_EXPONENT;
       break;
     case IBM_SINGLE:
       f_base = float_ibm_single::BASE;
-      f_mantissa_bits = float_ibm_single::MANTISSA_BITS;
+      f_relative_exponent
+        = Implementation::Floating_Point_Error_Parameters<float_ibm_single>
+          ::RELATIVE_EXPONENT;
       break;
     case IEEE754_QUAD:
       f_base = float_ieee754_quad::BASE;
-      f_mantissa_bits = float_ieee754_quad::MANTISSA_BITS;
+      f_relative_exponent
+        = Implementation::Floating_Point_Error_Parameters<float_ieee754_quad>
+          ::RELATIVE_EXPONENT;
       break;
     case INTEL_DOUBLE_EXTENDED:
       f_base = float_intel_double_extended::BASE;
-      f_mantissa_bits = float_intel_double_extended::MANTISSA_BITS;
+      f_relative_exponent
+        = Implementation::Floating_Point_Error_Parameters<float_intel_double_extended>
+          ::RELATIVE_EXPONENT;
       break;
     default:
       PPL_UNREACHABLE;
@@ -451,8 +463,8 @@ Linear_Form<C>::relative_error(
 
   C error_propagator;
   // We assume that f_base is a power of 2.
-  unsigned int u_power = msb_position(f_base) * f_mantissa_bits;
-  int neg_power = -static_cast<int>(u_power);
+  const int neg_power = static_cast<int>(msb_position(f_base))
+    * f_relative_exponent;
   analyzer_format lb = static_cast<analyzer_format>(ldexp(1.0, neg_power));
 
   error_propagator.build(i_constraint(GREATER_OR_EQUAL, -lb),
