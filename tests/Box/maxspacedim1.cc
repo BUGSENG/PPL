@@ -50,8 +50,24 @@ test01() {
   return true;
 }
 
+bool
+test02() {
+  const dimension_type common = max_space_dimension();
+  // All built-in domain limits bound the common advertised dimension. A Box
+  // using a user-defined interval must consult its own specialization.
+  return common <= Rational_Box::max_space_dimension()
+    && common <= Box<Integer_Interval>::max_space_dimension()
+    && common <= Box<fl_r_oc>::max_space_dimension()
+    && common <= Box<db_r_oc>::max_space_dimension()
+    && common <= Box<ld_r_oc>::max_space_dimension()
+    && common <= C_Polyhedron::max_space_dimension()
+    && common <= NNC_Polyhedron::max_space_dimension()
+    && common <= Grid::max_space_dimension();
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
+  DO_TEST(test02);
 END_MAIN

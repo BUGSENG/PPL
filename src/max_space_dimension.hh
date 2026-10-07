@@ -27,13 +27,21 @@ site: http://bugseng.com/products/ppl/ . */
 #include "NNC_Polyhedron_defs.hh"
 #include "Grid_defs.hh"
 #include "Rational_Box.hh"
+#include "Integer_Interval.hh"
 #include "BD_Shape_defs.hh"
 #include "Octagonal_Shape_defs.hh"
 #include <algorithm>
 
 namespace Parma_Polyhedra_Library {
 
-//! Returns the maximum space dimension this library can handle.
+/*! \brief
+  Returns a space dimension supported by the library's built-in domains,
+  including Rational_Box and Box<Integer_Interval>.
+
+  For a Box using another interval policy, use that Box's own
+  max_space_dimension(): its vector storage limit depends on the interval
+  type, which user-defined policies can make arbitrarily large.
+*/
 inline dimension_type
 max_space_dimension() {
   // Note: we assume that the powerset and the ask-and-tell construction
@@ -45,8 +53,8 @@ max_space_dimension() {
     d = std::min(d, C_Polyhedron::max_space_dimension());
     d = std::min(d, NNC_Polyhedron::max_space_dimension());
     d = std::min(d, Grid::max_space_dimension());
-    // FIXME: what about all other boxes?
     d = std::min(d, Rational_Box::max_space_dimension());
+    d = std::min(d, Box<Integer_Interval>::max_space_dimension());
     d = std::min(d, BD_Shape<int8_t>::max_space_dimension());
     d = std::min(d, BD_Shape<int16_t>::max_space_dimension());
     d = std::min(d, BD_Shape<int32_t>::max_space_dimension());

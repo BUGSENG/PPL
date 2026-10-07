@@ -444,11 +444,17 @@ Box<ITV>
   PPL_ASSERT(!marked_empty());
   PPL_ASSERT(var_id < space_dimension());
   PPL_ASSERT(denom != 0);
-  refine_interval_no_check(seq[var_id], type, numer, denom);
-  // FIXME: do check the value returned and set `empty' and
-  // `empty_up_to_date' as appropriate.
-  // This has to be done after reimplementation of intervals.
-  reset_empty_up_to_date();
+  const I_Result result
+    = refine_interval_no_check(seq[var_id], type, numer, denom);
+  if ((result & I_ANY) == I_EMPTY) {
+    set_empty();
+  }
+  else if ((result & I_EMPTY) != 0 || (result & I_NOT_EMPTY) == 0) {
+    // An unknown result invalidates a previous nonempty certificate.
+    reset_empty_up_to_date();
+  }
+  // A certified nonempty component preserves an existing certificate for
+  // the whole box, but cannot certify other, previously unchecked components.
   PPL_ASSERT(OK());
 }
 

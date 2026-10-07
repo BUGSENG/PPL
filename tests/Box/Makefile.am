@@ -92,7 +92,7 @@ generalizedaffineimage1 generalizedaffineimage2 \
 generalizedaffinepreimage1 \
 geomcovers1 \
 intersection1 \
-interval1 \
+interval1 intervalcontracts1 \
 limitedcc76extrapolation1 \
 mapspacedims1 \
 max_min1 \
@@ -114,7 +114,7 @@ unconstrain1 \
 universe1 \
 upperbound1 \
 upperboundifexact1 \
-wrap1 \
+wrap1 wraplimits1 \
 writebox1
 
 DERIVED_TESTS = \
@@ -330,3 +330,7 @@ $(top_builddir)/tests/libppl_tests.a:
 
 $(top_builddir)/src/libppl.la:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+
+intervalcontracts1_SOURCES = intervalcontracts1.cc
+
+wraplimits1_SOURCES = wraplimits1.cc

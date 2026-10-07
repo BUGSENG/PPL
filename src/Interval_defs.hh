@@ -632,11 +632,13 @@ public:
                           || Is_Interval<From2>::value)), I_Result>::type
   join_assign(const From1& x, const From2& y);
 
+  //! Intersects with \p x, returning I_EMPTY or I_NOT_EMPTY for the result.
   template <typename From>
   typename Enable_If<Is_Singleton<From>::value
                      || Is_Interval<From>::value, I_Result>::type
   intersect_assign(const From& x);
 
+  //! Intersects \p x with \p y, returning I_EMPTY or I_NOT_EMPTY for the result.
   template <typename From1, typename From2>
   typename Enable_If<((Is_Singleton<From1>::value
                        || Is_Interval<From1>::value)
@@ -686,7 +688,18 @@ public:
 
   /*! \brief
     Assigns to \p *this an interval having empty intersection with \p y.
-    The assigned interval should be as large as possible.
+    An empty context yields universe. Otherwise the left complement
+    component is preferred, then the right, with inward-rounded endpoints
+    and policy-supported openness. Maximality is relative to intervals
+    representable by the policy: exact cutoffs use complementary openness,
+    and closed-only integer/floating point cutoffs use the adjacent
+    representable boundary when an exact endpoint must be excluded.
+
+    Dense closed-only rational policies need a strict interior cutoff at a
+    closed context endpoint: no inclusion-maximal representable cutoff
+    exists. In that case the cutoff is moved inward by one. If neither
+    component can be represented as nonempty, the result is empty; the
+    interval policy must permit that result. The argument may alias \p *this.
   */
   template <typename From>
   typename Enable_If<Is_Interval<From>::value, void>::type

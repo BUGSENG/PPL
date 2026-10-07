@@ -40,25 +40,70 @@ site: http://bugseng.com/products/ppl/ . */
 #include <vector>
 #include <map>
 #include <iostream>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
+
+namespace Implementation {
+
+namespace Boxes {
+
+template <typename ITV>
+struct Universe_Fill_Is_Safe : public False {
+};
+
+template <typename Boundary, typename T, typename Policy>
+struct Universe_Fill_Is_Safe
+  <Interval<Boundary, Interval_Info_Bitset<T, Policy> > >
+  : public Bool<std::is_floating_point<Boundary>::value
+                && std::is_integral<T>::value
+                && !Interval_Info_Bitset<T, Policy>::store_special
+                && std::is_trivially_copy_constructible
+                     <Interval<Boundary,
+                               Interval_Info_Bitset<T, Policy> > >::value> {
+};
+
+template <typename ITV>
+std::vector<ITV>
+make_sequence(dimension_type n, Degenerate_Element kind = UNIVERSE) {
+  if (n == 0 || kind != UNIVERSE) {
+    return std::vector<ITV>(n);
+  }
+  if constexpr (Universe_Fill_Is_Safe<ITV>::value) {
+    // Native endpoints and the known bitset metadata are initialized here.
+    // Special-bound policies can leave endpoint storage unused, while custom
+    // Info constructors can have per-element state that fill would duplicate.
+    return std::vector<ITV>(n, ITV(UNIVERSE));
+  }
+  else {
+    // GMP fill copies allocate endpoint storage; measured default/assign
+    // construction is cheaper and also preserves custom ITV semantics.
+    std::vector<ITV> result(n);
+    for (dimension_type i = n; i-- > 0; ) {
+      result[i].assign(UNIVERSE);
+    }
+    return result;
+  }
+}
+
+} // namespace Boxes
+
+} // namespace Implementation
 
 template <typename ITV>
 inline
 Box<ITV>::Box(dimension_type num_dimensions, Degenerate_Element kind)
-  : seq(check_space_dimension_overflow(num_dimensions,
+  : seq(Implementation::Boxes::make_sequence<ITV>(
+        check_space_dimension_overflow(num_dimensions,
                                        max_space_dimension(),
                                        "PPL::Box::",
                                        "Box(n, k)",
                                        "n exceeds the maximum "
-                                       "allowed space dimension")),
+                                       "allowed space dimension"), kind)),
     status() {
   // In a box that is marked empty the intervals are completely
   // meaningless: we exploit this by avoiding their initialization.
   if (kind == UNIVERSE) {
-    for (dimension_type i = num_dimensions; i-- > 0; ) {
-      seq[i].assign(UNIVERSE);
-    }
     set_empty_up_to_date();
   }
   else {
@@ -70,34 +115,28 @@ Box<ITV>::Box(dimension_type num_dimensions, Degenerate_Element kind)
 template <typename ITV>
 inline
 Box<ITV>::Box(const Constraint_System& cs)
-  : seq(check_space_dimension_overflow(cs.space_dimension(),
+  : seq(Implementation::Boxes::make_sequence<ITV>(
+        check_space_dimension_overflow(cs.space_dimension(),
                                        max_space_dimension(),
                                        "PPL::Box::",
                                        "Box(cs)",
                                        "cs exceeds the maximum "
-                                       "allowed space dimension")),
+                                       "allowed space dimension"))),
     status() {
-  // FIXME: check whether we can avoid the double initialization.
-  for (dimension_type i = cs.space_dimension(); i-- > 0; ) {
-    seq[i].assign(UNIVERSE);
-  }
   add_constraints_no_check(cs);
 }
 
 template <typename ITV>
 inline
 Box<ITV>::Box(const Congruence_System& cgs)
-  : seq(check_space_dimension_overflow(cgs.space_dimension(),
+  : seq(Implementation::Boxes::make_sequence<ITV>(
+        check_space_dimension_overflow(cgs.space_dimension(),
                                        max_space_dimension(),
                                        "PPL::Box::",
                                        "Box(cgs)",
                                        "cgs exceeds the maximum "
-                                       "allowed space dimension")),
+                                       "allowed space dimension"))),
     status() {
-  // FIXME: check whether we can avoid the double initialization.
-  for (dimension_type i = cgs.space_dimension(); i-- > 0; ) {
-    seq[i].assign(UNIVERSE);
-  }
   add_congruences_no_check(cgs);
 }
 
@@ -387,7 +426,9 @@ Box<ITV>::Box(const Polyhedron& ph, const Complexity_Class complexity)
   PPL_ASSERT(ph.constraints_are_up_to_date());
 
   if (complexity == POLYNOMIAL_COMPLEXITY) {
-    // FIXME: is there a way to avoid this initialization?
+    // Only this fallback needs universe coordinates. The generator and
+    // optimization paths initialize them from actual bounds; keep this
+    // initialization delayed instead of doing it for every conversion.
     for (dimension_type i = space_dim; i-- > 0; ) {
       seq[i].assign(UNIVERSE);
     }
@@ -889,7 +930,9 @@ Box<ITV>::relation_with(const Congruence& cg) const {
     const Coefficient& cg_i = *i;
     const Variable v = i.variable();
     assign_r(m, cg_i, ROUND_NOT_NEEDED);
-    // FIXME: an add_mul_assign() method would come handy here.
+    // Reuse GMP endpoint storage across terms. Scalar add_mul creates a
+    // fresh product; interval multiplication also handles sign, openness
+    // and unbounded endpoints, which a scalar replacement would lose.
     t.build(seq[v.id()].lower_constraint(), seq[v.id()].upper_constraint());
     t *= m;
     r += t;
@@ -907,9 +950,15 @@ Box<ITV>::relation_with(const Congruence& cg) const {
   PPL_DIRTY_TEMP_COEFFICIENT(v);
   mod = cg.modulus();
   v = cg.inhomogeneous_term() % mod;
-  assign_r(lower, r.lower(), ROUND_DOWN);
+  assign_r(lower, r.lower(), ROUND_UP);
   v -= ((lower / mod) * mod);
   if (v + lower > 0) {
+    v -= mod;
+  }
+  // The first lattice value can equal an excluded integral lower endpoint.
+  // In that case its successor, rather than the excluded value, determines
+  // whether the congruence meets the interval.
+  if (v + lower == 0 && r.lower_is_open() && equal(r.lower(), lower)) {
     v -= mod;
   }
   return interval_relation(r, Constraint::EQUALITY, v);
@@ -996,7 +1045,8 @@ Box<ITV>::relation_with(const Constraint& c) const {
           i != i_end; ++i) {
       assign_r(m, *i, ROUND_NOT_NEEDED);
       const Variable v = i.variable();
-      // FIXME: an add_mul_assign() method would come handy here.
+      // Keep the reusable interval product: it preserves endpoint sign,
+      // openness and infinities, while reusing allocated GMP storage.
       t.build(seq[v.id()].lower_constraint(), seq[v.id()].upper_constraint());
       t *= m;
       r += t;
@@ -1717,20 +1767,22 @@ Box<ITV>::wrap_assign(const Variables_Set& vars,
     return;
   }
 
-  // FIXME: temporarily (ab-) using Coefficient.
   // Set `min_value' and `max_value' to the minimum and maximum values
-  // a variable of width `w' and signedness `s' can take.
-  PPL_DIRTY_TEMP_COEFFICIENT(min_value);
-  PPL_DIRTY_TEMP_COEFFICIENT(max_value);
+  // a variable of width `w' and representation `r' can take. These limits
+  // must be unbounded even when the library's Coefficient is checked.
+  PPL_DIRTY_TEMP(mpz_class, min_value);
+  PPL_DIRTY_TEMP(mpz_class, max_value);
   if (r == UNSIGNED) {
     min_value = 0;
-    mul_2exp_assign(max_value, Coefficient_one(), w);
+    mpz_set_ui(max_value.get_mpz_t(), 1);
+    mpz_mul_2exp(max_value.get_mpz_t(), max_value.get_mpz_t(), w);
     --max_value;
   }
   else {
     PPL_ASSERT(r == SIGNED_2_COMPLEMENT);
-    mul_2exp_assign(max_value, Coefficient_one(), w-1);
-    neg_assign(min_value, max_value);
+    mpz_set_ui(max_value.get_mpz_t(), 1);
+    mpz_mul_2exp(max_value.get_mpz_t(), max_value.get_mpz_t(), w-1);
+    mpz_neg(min_value.get_mpz_t(), max_value.get_mpz_t());
     --max_value;
   }
 
@@ -1738,8 +1790,8 @@ Box<ITV>::wrap_assign(const Variables_Set& vars,
   PPL_DIRTY_TEMP(ITV, integer_quadrant_itv);
   PPL_DIRTY_TEMP(ITV, rational_quadrant_itv);
   {
-    I_Constraint<Coefficient> lower = i_constraint(GREATER_OR_EQUAL, min_value);
-    I_Constraint<Coefficient> upper = i_constraint(LESS_OR_EQUAL, max_value);
+    I_Constraint<mpz_class> lower = i_constraint(GREATER_OR_EQUAL, min_value);
+    I_Constraint<mpz_class> upper = i_constraint(LESS_OR_EQUAL, max_value);
     integer_quadrant_itv.build(lower, upper);
     // The rational quadrant is only needed if overflow is undefined.
     if (o == OVERFLOW_UNDEFINED) {
@@ -1919,12 +1971,20 @@ Box<ITV>::intersection_assign(const Box& y) {
     return;
   }
 
-  // FIXME: here we may conditionally exploit a capability of the
-  // underlying interval to eagerly detect empty results.
   reset_empty_up_to_date();
 
+  bool definitely_nonempty = true;
   for (dimension_type k = space_dim; k-- > 0; ) {
-    x.seq[k].intersect_assign(y.seq[k]);
+    const I_Result result = x.seq[k].intersect_assign(y.seq[k]);
+    if ((result & I_ANY) == I_EMPTY) {
+      x.set_empty();
+      return;
+    }
+    definitely_nonempty = definitely_nonempty
+      && (result & I_EMPTY) == 0 && (result & I_NOT_EMPTY) != 0;
+  }
+  if (definitely_nonempty) {
+    x.set_nonempty();
   }
 
   PPL_ASSERT(x.OK());

@@ -23,6 +23,8 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_Interval_templates_hh 1
 
 #include <algorithm>
+#include <cmath>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -433,8 +435,138 @@ Interval<Boundary, Info>::simplify_using_context_assign(const From& y) {
 template <typename Boundary, typename Info>
 template <typename From>
 typename Enable_If<Is_Interval<From>::value, void>::type
-Interval<Boundary, Info>::empty_intersection_assign(const From&) {
-  // FIXME: write me.
+Interval<Boundary, Info>::empty_intersection_assign(const From& y) {
+  PPL_ASSERT(f_OK(y));
+  if (f_is_empty(y)) {
+    assign(UNIVERSE);
+    return;
+  }
+
+  // Build separately so that y can alias *this. Prefer the left component
+  // when both components of the complement are representable.
+  for (bool left : {true, false}) {
+    const Boundary_Type source_type = left ? LOWER : UPPER;
+    const Boundary_Type target_type = left ? UPPER : LOWER;
+    const auto& source_cut = left ? f_lower(y) : f_upper(y);
+    const auto& source_info = f_info(y);
+    const bool source_open = is_open(source_type, source_cut, source_info);
+    Interval candidate(UNIVERSE);
+    const auto commit_candidate = [&]() {
+      // This is a same-policy copy, including reverse infinity payloads.
+      // Do not reconvert those through outward boundary adjustment, or read
+      // unused native endpoint storage under metadata-encoded infinities.
+      if (!Info::store_special
+          || !candidate.info().get_boundary_property(LOWER, SPECIAL)) {
+        lower() = candidate.lower();
+      }
+      if (!Info::store_special
+          || !candidate.info().get_boundary_property(UPPER, SPECIAL)) {
+        upper() = candidate.upper();
+      }
+      info() = candidate.info();
+      PPL_ASSERT(OK());
+    };
+    const auto assign_infinite_singleton = [&]() {
+      if constexpr (!Info::store_special && Info::may_contain_infinity
+                    && std::numeric_limits<Boundary>::has_infinity) {
+        if (left) {
+          candidate.assign(MINUS_INFINITY);
+        }
+        else {
+          candidate.assign(PLUS_INFINITY);
+        }
+        if (!candidate.is_empty() && candidate.is_disjoint_from(y)) {
+          commit_candidate();
+          return true;
+        }
+      }
+      return false;
+    };
+    if (is_boundary_infinity(source_type, source_cut, source_info)) {
+      // The only value beyond an open infinite endpoint is that infinity
+      // itself, for policies which include and can represent it.
+      if (source_open && assign_infinite_singleton()) {
+        return;
+      }
+      continue;
+    }
+
+    const bool reverse_infinity
+      = left ? Boundary_NS::is_plus_infinity(source_type, source_cut,
+                                             source_info)
+             : Boundary_NS::is_minus_infinity(source_type, source_cut,
+                                              source_info);
+    if (reverse_infinity && !Info::may_contain_infinity) {
+      // A context consisting solely of infinity cannot meet a real interval.
+      assign(UNIVERSE);
+      return;
+    }
+
+    Boundary& cut = left ? candidate.upper() : candidate.lower();
+    candidate.info().clear_boundary_properties(target_type);
+    // Complement endpoints require inward rounding: outward rounding could
+    // introduce context values, especially across different boundary types.
+    const Rounding_Dir direction = left ? ROUND_DOWN : ROUND_UP;
+    const Result converted
+      = assign_r(cut, source_cut, direction | ROUND_STRICT_RELATION);
+    if (!result_representable(converted) || is_not_a_number(cut)) {
+      if (assign_infinite_singleton()) {
+        return;
+      }
+      continue;
+    }
+    const bool same_cut
+      = eq(target_type, cut, SCALAR_INFO,
+           source_type, source_cut, SCALAR_INFO);
+    const bool needs_open = same_cut && !source_open;
+    if (needs_open && Info::store_open) {
+      candidate.info().set_boundary_property(target_type, OPEN);
+    }
+    else if (needs_open
+             && !is_open(target_type, cut, candidate.info())) {
+      typedef typename std::remove_cv<typename std::remove_reference
+        <decltype(Native_Checked_From_Wrapper<Boundary>::raw_value(cut))>
+          ::type>::type Raw_Boundary;
+      Result stepped;
+      if constexpr (std::is_floating_point<Raw_Boundary>::value) {
+        const Raw_Boundary raw
+          = Native_Checked_From_Wrapper<Boundary>::raw_value(cut);
+        const Raw_Boundary toward = left
+          ? -std::numeric_limits<Raw_Boundary>::infinity()
+          : std::numeric_limits<Raw_Boundary>::infinity();
+        stepped = assign_r(cut, std::nextafter(raw, toward), ROUND_NOT_NEEDED);
+      }
+      else {
+        // Integer endpoints have an immediate predecessor/successor.
+        // Dense closed-only rational policies have no maximal cutoff;
+        // moving by one is a deterministic safe interior approximation.
+        if (left) {
+          stepped = sub_assign_r(cut, cut, Boundary(1), direction);
+        }
+        else {
+          stepped = add_assign_r(cut, cut, Boundary(1), direction);
+        }
+      }
+      if (!result_representable(stepped) || result_overflow(stepped) != 0) {
+        // An extended checked integer can reserve the next payload for
+        // infinity. Although finite stepping overflowed, that singleton
+        // remains a representable complement of a finite context endpoint.
+        if (assign_infinite_singleton()) {
+          return;
+        }
+        continue;
+      }
+    }
+    if (!Info::may_contain_infinity
+        && (left ? Parma_Polyhedra_Library::is_minus_infinity(cut)
+                 : Parma_Polyhedra_Library::is_plus_infinity(cut))) {
+      continue;
+    }
+    if (!candidate.is_empty() && candidate.is_disjoint_from(y)) {
+      commit_candidate();
+      return;
+    }
+  }
   assign(EMPTY);
 }
 

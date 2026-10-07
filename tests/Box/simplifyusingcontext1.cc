@@ -372,6 +372,19 @@ test11() {
   return check_context(context, context, nullptr, true);
 }
 
+bool
+test12() {
+  // Enlarge an empty input in a bounded context by retaining only a maximal
+  // separating half-line. The other coordinates can become unconstrained.
+  const Variable B(1);
+  TBox context(3), result(3, EMPTY), expected(3);
+  context.add_constraint(B >= 0);
+  context.add_constraint(B <= 2);
+  expected.add_constraint(B < 0);
+  return !result.simplify_using_context_assign(context)
+    && !result.is_empty() && result == expected && result.is_disjoint_from(context);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -386,4 +399,5 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(test12);
 END_MAIN

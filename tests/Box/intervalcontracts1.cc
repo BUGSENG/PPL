@@ -1,0 +1,457 @@
+/* Test interval complement/intersection and Box status/construction contracts.
+   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include "ppl_test.hh"
+#include <cmath>
+#include <limits>
+#include <sstream>
+#include <type_traits>
+
+namespace {
+
+struct Closed_Rational_Policy : Rational_Interval_Info_Policy {
+  static constexpr bool store_open = false;
+};
+struct Native_Closed_Policy : Closed_Rational_Policy {
+  static constexpr bool store_special = false;
+};
+struct Native_Open_Policy : Rational_Interval_Info_Policy {
+  static constexpr bool store_special = false;
+};
+struct Extended_Open_Policy : Native_Open_Policy {
+  static constexpr bool may_contain_infinity = true;
+};
+struct Extended_Integer_Number_Policy
+  : Checked_Number_Transparent_Policy<signed char> {
+  static constexpr bool has_infinity = true;
+  static constexpr bool has_nan = true;
+  static constexpr bool check_overflow = true;
+};
+struct Extended_Integer_Info_Policy : Native_Closed_Policy {
+  static constexpr bool may_contain_infinity = true;
+};
+#if PPL_SUPPORTED_DOUBLE
+unsigned next_info_identity;
+unsigned next_info_assignment;
+struct Per_Element_Info : Interval_Info_Bitset<unsigned, Native_Open_Policy> {
+  unsigned identity;
+  unsigned assignment_serial = 0;
+  Per_Element_Info() : identity(++next_info_identity) {}
+  void clear() {
+    Interval_Info_Bitset<unsigned, Native_Open_Policy>::clear();
+    assignment_serial = ++next_info_assignment;
+  }
+};
+#endif
+using Closed_Rational = Interval<mpq_class,
+  Interval_Info_Bitset<unsigned, Closed_Rational_Policy>>;
+using Native_Integer = Interval<int,
+  Interval_Info_Bitset<unsigned, Native_Closed_Policy>>;
+
+// A custom interval may deliberately defer its emptiness result. Its default
+// construction also differs from UNIVERSE, so constructors must initialize it.
+struct Lazy_Interval : Rational_Interval {
+  Lazy_Interval() : Rational_Interval(EMPTY) {}
+  explicit Lazy_Interval(Degenerate_Element k) : Rational_Interval(k) {}
+  template <typename C> I_Result add_constraint(const C& c) {
+    Rational_Interval::add_constraint(c);
+    return I_ANY;
+  }
+  I_Result intersect_assign(const Lazy_Interval& y) {
+    Rational_Interval::intersect_assign(static_cast<const Rational_Interval&>(y));
+    return I_ANY;
+  }
+};
+
+template <typename ITV>
+ITV bounded(int lo, int hi, bool open_lo = false, bool open_hi = false) {
+  ITV result;
+  result.build(i_constraint(open_lo ? GREATER_THAN : GREATER_OR_EQUAL, lo),
+               i_constraint(open_hi ? LESS_THAN : LESS_OR_EQUAL, hi));
+  return result;
+}
+
+template <typename ITV>
+bool known_empty_status(const Box<ITV>& box, bool known, bool empty = false) {
+  std::ostringstream dump;
+  box.ascii_dump(dump);
+  const std::string prefix = known ? "+EUP" : "-EUP";
+  const std::string flag = empty ? " +EM " : " -EM ";
+  return dump.str().find(prefix) == 0
+    && (!known || dump.str().find(flag) != std::string::npos);
+}
+
+bool test01() {
+  for (bool open_lo : {false, true}) {
+    for (bool open_hi : {false, true}) {
+      const Rational_Interval context = bounded<Rational_Interval>(0, 2,
+                                                                  open_lo, open_hi);
+      Rational_Interval result(EMPTY);
+      result.empty_intersection_assign(context);
+      if (!result.OK() || result.is_empty() || !result.lower_is_boundary_infinity()
+          || result.upper() != 0 || result.upper_is_open() == open_lo
+          || !result.is_disjoint_from(context)) return false;
+      Rational_Interval alias(context);
+      alias.empty_intersection_assign(alias);
+      if (alias != result) return false;
+    }
+  }
+  Rational_Interval result(EMPTY);
+  result.empty_intersection_assign(Rational_Interval(EMPTY));
+  if (!result.is_universe()) return false;
+  result.empty_intersection_assign(Rational_Interval(UNIVERSE));
+  if (!result.is_empty()) return false;
+  Rational_Interval left(UNIVERSE);
+  left.add_constraint(i_constraint(LESS_OR_EQUAL, 3));
+  result.empty_intersection_assign(left);
+  if (!result.upper_is_boundary_infinity() || result.lower() != 3
+      || !result.lower_is_open() || !result.is_disjoint_from(left)) return false;
+  // Dense closed-only rationals have no greatest representable strict cutoff.
+  // The deterministic interior approximation stays disjoint.
+  Closed_Rational closed(EMPTY);
+  const auto context = bounded<Closed_Rational>(0, 2);
+  closed.empty_intersection_assign(context);
+  if (closed.is_empty() || closed.upper() != -1
+      || !closed.is_disjoint_from(context)) return false;
+  Integer_Interval integral(EMPTY);
+  integral.empty_intersection_assign(bounded<Integer_Interval>(0, 2));
+  return !integral.is_empty() && integral.upper() == -1
+    && integral.lower_is_boundary_infinity();
+}
+
+bool test02() {
+  // The bounded endpoint domain has no predecessor at its minimum. Try the
+  // right component before concluding that no disjoint interval exists.
+  const int least = std::numeric_limits<int>::min();
+  const int greatest = std::numeric_limits<int>::max();
+  Native_Integer context = bounded<Native_Integer>(least, 0);
+  Native_Integer result(EMPTY);
+  result.empty_intersection_assign(context);
+  if (result.is_empty() || result.lower() != 1 || result.upper() != greatest
+      || !result.is_disjoint_from(context)) return false;
+  result.empty_intersection_assign(Native_Integer(UNIVERSE));
+  return result.is_empty();
+}
+
+template <typename F>
+bool floating_complement() {
+  using Closed = Interval<F, Interval_Info_Bitset<unsigned, Native_Closed_Policy>>;
+  using Open = Interval<F, Interval_Info_Bitset<unsigned, Native_Open_Policy>>;
+  using Extended = Interval<F, Interval_Info_Bitset<unsigned, Extended_Open_Policy>>;
+  const auto context = bounded<Closed>(0, 2);
+  Closed result(EMPTY);
+  result.empty_intersection_assign(context);
+  const F preceding = std::nextafter(F(0), -std::numeric_limits<F>::infinity());
+  if (result.is_empty() || result.upper() != preceding
+      || result.upper_is_open() || !result.is_disjoint_from(context)) return false;
+  Rational_Interval rational;
+  mpq_class one_third(1, 3), one(1);
+  rational.build(i_constraint(GREATER_OR_EQUAL, one_third),
+                 i_constraint(LESS_OR_EQUAL, one));
+  result.empty_intersection_assign(rational);
+  mpq_class actual;
+  assign_r(actual, result.upper(), ROUND_IGNORE);
+  if (result.is_empty() || actual >= mpq_class(1, 3)
+      || !result.is_disjoint_from(rational)) return false;
+  Open open(EMPTY);
+  open.empty_intersection_assign(rational);
+  if (open.is_empty() || !open.is_disjoint_from(rational)) return false;
+  // Inward conversion must retain a finite extreme when the rational cutoff
+  // exceeds the endpoint format, rather than manufacture an overlapping ray.
+  mpz_class magnitude(1);
+  mpz_mul_2exp(magnitude.get_mpz_t(), magnitude.get_mpz_t(),
+               std::numeric_limits<F>::max_exponent + 32);
+  mpq_class huge(magnitude), negative_huge = -huge;
+  Rational_Interval above(UNIVERSE), below(UNIVERSE);
+  above.add_constraint(i_constraint(GREATER_OR_EQUAL, huge));
+  below.add_constraint(i_constraint(LESS_OR_EQUAL, negative_huge));
+  result.empty_intersection_assign(above);
+  if (result.is_empty() || result.upper() != std::numeric_limits<F>::max()
+      || !result.is_disjoint_from(above)) return false;
+  result.empty_intersection_assign(below);
+  if (result.is_empty() || result.lower() != -std::numeric_limits<F>::max()
+      || !result.is_disjoint_from(below)) return false;
+  // Infinity belongs to the extended policy. An open -infinity boundary
+  // excludes just that singleton from an otherwise unbounded context.
+  Extended extended_context(UNIVERSE);
+  extended_context.remove_inf();
+  Extended extended(EMPTY);
+  extended.empty_intersection_assign(extended_context);
+  if (extended.is_empty() || !extended.is_singleton()
+      || !extended.contains(-std::numeric_limits<F>::infinity())
+      || !extended.is_disjoint_from(extended_context)) return false;
+  Extended plus(std::numeric_limits<F>::infinity());
+  open.empty_intersection_assign(plus);
+  if (!open.is_universe() || !open.is_disjoint_from(plus)) return false;
+  return true;
+}
+
+bool test03() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = floating_complement<float>() && ok;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  ok = floating_complement<double>() && ok;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = floating_complement<long double>() && ok;
+#endif
+  return ok;
+}
+
+template <typename ITV>
+bool intersection_results() {
+  const ITV left = bounded<ITV>(0, 1);
+  const ITV right = bounded<ITV>(2, 3);
+  ITV result(left);
+  if (result.intersect_assign(right) != I_EMPTY || !result.is_empty()) return false;
+  if (result.intersect_assign(left, right) != I_EMPTY || !result.is_empty()) return false;
+  result.assign(UNIVERSE);
+  if (result.intersect_assign(left) != I_NOT_EMPTY || result != left) return false;
+  result.assign(UNIVERSE);
+  if (result.intersect_assign(result, left) != I_NOT_EMPTY || result != left) return false;
+  result.assign(EMPTY);
+  if (result.intersect_assign(result, left) != I_EMPTY || !result.is_empty()) return false;
+  if (result.intersect_assign(left, left) != I_NOT_EMPTY || result != left) return false;
+  ITV touching = bounded<ITV>(1, 2);
+  if (result.intersect_assign(left, touching) != I_NOT_EMPTY || !result.is_singleton())
+    return false;
+  return result.intersect_assign(ITV(EMPTY)) == I_EMPTY && result.is_empty();
+}
+
+bool test04() {
+  if (!intersection_results<Rational_Interval>()
+      || !intersection_results<Closed_Rational>()
+      || !intersection_results<Integer_Interval>()
+      || !intersection_results<Native_Integer>()) return false;
+  Rational_Interval left = bounded<Rational_Interval>(0, 1, false, true);
+  Rational_Interval right = bounded<Rational_Interval>(1, 2);
+  Rational_Interval result(UNIVERSE);
+  if (result.intersect_assign(left, right) != I_EMPTY || !result.is_empty()) return false;
+#if PPL_SUPPORTED_DOUBLE
+  using FP = Interval<double, Interval_Info_Bitset<unsigned, Native_Open_Policy>>;
+  if (!intersection_results<FP>()) return false;
+  // Distinct rational endpoints round to a representable singleton. Report
+  // the actual resulting interval, rather than the ideal intersection.
+  Rational_Interval a(mpq_class(1, 3));
+  mpq_class nearby = mpq_class(1, 3) + mpq_class("1/1000000000000000000");
+  Rational_Interval b(nearby);
+  FP rounded(EMPTY);
+  const I_Result r = rounded.intersect_assign(a, b);
+  if (r != (rounded.is_empty() ? I_EMPTY : I_NOT_EMPTY)) return false;
+#endif
+  return true;
+}
+
+bool test05() {
+  const Variable A(0), B(1);
+  Rational_Box box(2);
+  box.set_interval(B, Rational_Interval(EMPTY));
+  if (!known_empty_status(box, false)) return false;
+  box.add_constraint(A >= 0);
+  if (!known_empty_status(box, false) || !box.is_empty()) return false;
+  Rational_Box nonempty(2), other(2);
+  nonempty.add_constraint(A >= 0);
+  other.add_constraint(A <= 2);
+  nonempty.intersection_assign(other);
+  if (!known_empty_status(nonempty, true) || nonempty.is_empty()) return false;
+  other.add_constraint(A < 0);
+  nonempty.intersection_assign(other);
+  if (!known_empty_status(nonempty, true, true) || !nonempty.is_empty()) return false;
+  Box<Lazy_Interval> lazy(2), context(2);
+  if (!lazy.is_universe()) return false;
+  lazy.intersection_assign(context);
+  if (!known_empty_status(lazy, false) || lazy.is_empty()) return false;
+  lazy.add_constraint(A >= 0);
+  if (!known_empty_status(lazy, false) || lazy.is_empty()) return false;
+  lazy.set_interval(B, Lazy_Interval(EMPTY));
+  lazy.add_constraint(A <= 2);
+  return !known_empty_status(lazy, true) && lazy.is_empty();
+}
+
+bool test06() {
+  Rational_Interval_Info info;
+  using namespace Boundary_NS;
+  using namespace Interval_NS;
+  for (Boundary_Type side : {LOWER, UPPER}) {
+    if (info.get_boundary_property(side, SPECIAL)
+        || info.get_boundary_property(side, OPEN)) return false;
+  }
+  if (info.get_interval_property(CARDINALITY_IS)
+      || info.get_interval_property(CARDINALITY_0)
+      || info.get_interval_property(CARDINALITY_1)) return false;
+  info.set_boundary_property(LOWER, OPEN);
+  info.set_interval_property(CARDINALITY_IS);
+  info.set_interval_property(CARDINALITY_1);
+  if (!info.get_boundary_property(LOWER, OPEN)
+      || info.get_boundary_property(UPPER, OPEN)
+      || info.get_boundary_property(LOWER, SPECIAL)
+      || info.get_interval_property(CARDINALITY_0)) return false;
+  info.clear_boundary_properties(LOWER);
+  if (info.get_boundary_property(LOWER, OPEN)
+      || !info.get_interval_property(CARDINALITY_1)) return false;
+  info.clear();
+  return !info.get_interval_property(CARDINALITY_IS)
+    && !info.get_interval_property(CARDINALITY_1);
+}
+
+bool test07() {
+  const Variable A(0), B(1);
+  for (unsigned dimension : {0U, 1U, 3U, 32U}) {
+    if (!Rational_Box(dimension).is_universe()
+        || !Rational_Box(dimension, EMPTY).is_empty()
+        || !Box<Integer_Interval>(dimension).is_universe()
+        || !Box<Lazy_Interval>(dimension).is_universe()
+        || !Box<Native_Integer>(dimension).is_universe()) return false;
+  }
+#if PPL_SUPPORTED_DOUBLE
+  // Trivial copying does not prove that an opaque Info constructor may be
+  // replaced by copies of one prototype: its per-element state can differ.
+  using Per_Element_Interval = Interval<double, Per_Element_Info>;
+  Box<Per_Element_Interval> per_element(3);
+  if (!per_element.is_universe()
+      || per_element.get_interval(A).info().identity
+           == per_element.get_interval(B).info().identity
+      // Existing constructors initialize components in reverse order.
+      || per_element.get_interval(A).info().assignment_serial
+           <= per_element.get_interval(B).info().assignment_serial) return false;
+#endif
+  Constraint_System cs;
+  cs.insert(A >= 0);
+  cs.insert(B <= 2);
+  Box<Lazy_Interval> custom(cs);
+  if (custom.is_empty() || custom.space_dimension() != 2
+      || custom.get_interval(A).lower() != 0
+      || custom.get_interval(B).upper() != 2) return false;
+  Congruence_System cgs;
+  cgs.insert((A %= 0) / 0);
+  Box<Lazy_Interval> equality(cgs);
+  if (equality.is_empty() || !equality.get_interval(A).is_singleton()
+      || equality.get_interval(A).lower() != 0) return false;
+  cgs.insert((B %= 0) / 2);
+  bool invalid = false;
+  try { Box<Lazy_Interval> unsupported(cgs); }
+  catch (const std::invalid_argument&) { invalid = true; }
+  if (!invalid) return false;
+  bool overflow = false;
+  try { Box<Lazy_Interval> huge(Box<Lazy_Interval>::max_space_dimension() + 1); }
+  catch (const std::length_error&) { overflow = true; }
+  return overflow;
+}
+
+bool test08() {
+  const Variable A(0), B(1);
+  for (bool open : {false, true}) {
+    for (bool unbounded : {false, true}) {
+      Rational_Box box(2);
+      box.set_interval(A, bounded<Rational_Interval>(-1, 2, open, open));
+      if (!unbounded) box.set_interval(B, bounded<Rational_Interval>(0, 3));
+      const NNC_Polyhedron oracle(box);
+      for (int a : {-2, -1, 1, 2}) {
+        for (int b : {-2, -1, 1, 2}) {
+          const Linear_Expression expr = a*A + b*B;
+          for (int rhs : {-4, 0, 4}) {
+            for (const Constraint& c : {expr >= rhs, expr > rhs, expr == rhs}) {
+              if (box.relation_with(c) != oracle.relation_with(c)) return false;
+            }
+            const Congruence cg = (expr %= rhs) / 3;
+            if (box.relation_with(cg) != oracle.relation_with(cg)) return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool test09() {
+  const Variable A(0), B(1);
+  mpq_class lo(1, 3), hi(4, 3);
+  Rational_Interval fractional;
+  fractional.build(i_constraint(GREATER_OR_EQUAL, lo),
+                   i_constraint(LESS_OR_EQUAL, hi));
+  Rational_Box box(2);
+  box.set_interval(A, fractional);
+  box.set_interval(B, Rational_Interval(mpq_class(0)));
+  NNC_Polyhedron oracle(box);
+  for (int a : {-1, 1}) {
+    for (int b : {-1, 1}) {
+      const Congruence cg = (a*A + b*B %= 0) / 1;
+      if (box.relation_with(cg) != oracle.relation_with(cg)
+          || box.relation_with(cg) != Poly_Con_Relation::strictly_intersects())
+        return false;
+    }
+  }
+  // The only lattice point is exactly the upper endpoint; openness decides
+  // whether it belongs, without letting the excluded lower endpoint decide.
+  for (bool open_hi : {false, true}) {
+    box.set_interval(A, bounded<Rational_Interval>(0, 1, true, open_hi));
+    oracle = NNC_Polyhedron(box);
+    for (int a : {-1, 1}) {
+      for (int b : {-1, 1}) {
+        const Congruence cg = (a*A + b*B %= a) / 2;
+        const auto expected = open_hi ? Poly_Con_Relation::is_disjoint()
+                                      : Poly_Con_Relation::strictly_intersects();
+        if (box.relation_with(cg) != oracle.relation_with(cg)
+            || box.relation_with(cg) != expected) return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool test10() {
+  using Boundary = Checked_Number<signed char, Extended_Integer_Number_Policy>;
+  using ITV = Interval<Boundary,
+    Interval_Info_Bitset<unsigned, Extended_Integer_Info_Policy>>;
+  for (bool left : {false, true}) {
+    const Boundary cut = left ? std::numeric_limits<Boundary>::min()
+                              : std::numeric_limits<Boundary>::max();
+    ITV context(UNIVERSE), result(EMPTY);
+    context.add_constraint(i_constraint(left ? GREATER_OR_EQUAL : LESS_OR_EQUAL, cut));
+    result.empty_intersection_assign(context);
+    Boundary infinity;
+    if (left) assign_r(infinity, MINUS_INFINITY, ROUND_NOT_NEEDED);
+    else assign_r(infinity, PLUS_INFINITY, ROUND_NOT_NEEDED);
+    if (result.is_empty() || !result.is_singleton()
+        || !result.contains(infinity) || !result.is_disjoint_from(context)) return false;
+    ITV alias(context);
+    alias.empty_intersection_assign(alias);
+    if (alias != result) return false;
+  }
+  return true;
+}
+
+} // namespace
+
+BEGIN_MAIN
+  DO_TEST(test01);
+  DO_TEST(test02);
+  DO_TEST(test03);
+  DO_TEST(test04);
+  DO_TEST(test05);
+  DO_TEST(test06);
+  DO_TEST(test07);
+  DO_TEST(test08);
+  DO_TEST(test09);
+  DO_TEST(test10);
+END_MAIN

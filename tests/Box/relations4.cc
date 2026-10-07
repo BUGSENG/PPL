@@ -195,9 +195,12 @@ test08() {
   using namespace IO_Operators;
   nout << "box.relation_with(2*B - 3*A  %= 1) == " << rel << endl;
 
-  Poly_Con_Relation known_result = Poly_Con_Relation::is_disjoint();
+  // The expression ranges over (0, 2), which contains the lattice value 1.
+  // The excluded lower endpoint 0 must not decide the whole relation.
+  Poly_Con_Relation known_result = Poly_Con_Relation::strictly_intersects();
 
-  return rel == known_result;
+  return rel == known_result
+    && rel == NNC_Polyhedron(box).relation_with(2*B - 3*A %= 1);
 }
 
 bool

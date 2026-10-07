@@ -181,8 +181,9 @@ public:
   const_int_nodef(next_bit, cardinality_1_bit + (cache_singleton ? 1 : 0));
 
   Interval_Info_Bitset() {
-    // FIXME: would we have speed benefits with uninitialized info?
-    // (Dirty_Temp)
+    // Boundary/property setters read-modify-write this bitset. Even a dirty
+    // temporary needs an initialized word before its first partial update;
+    // leaving it uninitialized would read indeterminate flags.
     clear();
   }
 

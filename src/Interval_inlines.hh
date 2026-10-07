@@ -331,7 +331,7 @@ Interval<To_Boundary, To_Info>::intersect_assign(const From& x) {
   max_assign(LOWER, lower(), info(), LOWER, f_lower(x), f_info(x));
   min_assign(UPPER, upper(), info(), UPPER, f_upper(x), f_info(x));
   PPL_ASSERT(OK());
-  return I_ANY;
+  return is_empty() ? I_EMPTY : I_NOT_EMPTY;
 }
 
 template <typename To_Boundary, typename To_Info>
@@ -354,7 +354,7 @@ Interval<To_Boundary, To_Info>::intersect_assign(const From1& x,
              UPPER, f_upper(y), f_info(y));
   assign_or_swap(info(), to_info);
   PPL_ASSERT(OK());
-  return I_NOT_EMPTY;
+  return is_empty() ? I_EMPTY : I_NOT_EMPTY;
 }
 
 template <typename To_Boundary, typename To_Info>
