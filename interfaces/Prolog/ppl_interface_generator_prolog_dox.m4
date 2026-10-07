@@ -23,7 +23,9 @@ dnl
 dnl For the most up-to-date information see the Parma Polyhedra Library
 dnl site: http://bugseng.com/products/ppl/ .
 
-dnl FIXME: This should be in the main m4 generator file.
+dnl This is the standalone documentation entry point. Its procedure and
+dnl category setup differs from the source/header generators, so it owns
+dnl these includes and the class initialization needed for each category.
 
 dnl -----------------------------------------------------------------
 dnl Include the needed m4 files.

@@ -698,8 +698,9 @@ m4_define(`m4_Polyhedron_a_widen_replacements', `BHRZ03, H79')
 m4_define(`m4_BD_Shape_a_widen_replacements', `H79, H79')
 m4_define(`m4_Octagonal_Shape_a_widen_replacements', `H79')
 m4_define(`m4_Grid_a_widen_replacements', `Grid, Grid')
-dnl FIXME: This is not in the C++ box domain and will fail if used.
-m4_define(`m4_box_a_widen_replacements', `CC76')
+dnl Box has CC76 widening but no convergence certificate for BHZ03.
+dnl Keep the certificate capability empty and the powerset box exclusion.
+m4_define(`m4_box_a_widen_replacements', `')
 
 dnl ---------------------------------------------------------------------
 dnl pattern == extrapolation
@@ -800,7 +801,10 @@ m4_define(`m4_disjunct_widen_replacements',
   `m4_echo_unquoted(m4_`'m4_remove_topology(m4_class_body_kind$1)`'_widen_replacements)')
 
 m4_define(`m4_a_disjunct_widen_replacements',
-  `m4_echo_unquoted(m4_`'m4_remove_topology(m4_class_body_kind$1)`'_a_widen_replacements)')
+  `m4_ifelse(m4_arg_counter(m4_class_body_kind$1, m4_box_group), `',
+    `m4_echo_unquoted(m4_`'m4_remove_topology(m4_class_body_kind$1)`'_a_widen_replacements)',
+    `m4_errprint(`Box domains do not provide a BHZ03 widening certificate.
+')m4_m4exit(1)')')
 
 dnl ---------------------------------------------------------------------
 dnl pattern == disjunct_extrapolation

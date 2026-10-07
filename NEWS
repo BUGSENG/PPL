@@ -54,6 +54,11 @@ o  The C interface distinguishes borrowed domain systems from independent,
 Bugfixes
 ========
 
+o  Restored the declared C function
+   ppl_new_Linear_Expression_from_Grid_Generator.  The resulting expression
+   owns a copy of the generator's numerator.  C grid-generator construction
+   now also applies the supplied divisor to parameters, as documented.
+
 o  Fixed C interface getters that returned addresses of destroyed temporary
    systems.  The replacement constructors return independently owned
    systems without an additional deep copy of the computed result.

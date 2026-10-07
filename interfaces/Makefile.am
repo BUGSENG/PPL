@@ -55,6 +55,7 @@ marked_pointers.hh
 
 EXTRA_DIST = \
 check_instantiations \
+check_generator_capabilities \
 ppl_interface_generator_common.m4 \
 ppl_interface_generator_common_dat.m4 \
 ppl_interface_generator_common_procedure_generators.m4 \
@@ -63,6 +64,8 @@ ppl_interface_generator_copyright
 check-local:
 	if test -n "$(C_SUBDIR)$(JAVA_SUBDIR)$(OCAML_SUBDIR)$(PROLOG_SUBDIR)"; then \
 	  $(SHELL) "$(srcdir)/check_instantiations" \
+	    "$(top_srcdir)" "$(top_builddir)" "$(M4)" && \
+	  $(SHELL) "$(srcdir)/check_generator_capabilities" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)"; \
 	fi
 

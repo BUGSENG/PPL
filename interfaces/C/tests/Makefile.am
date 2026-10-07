@@ -80,6 +80,7 @@ $(top_builddir)/interfaces/C/libppl_c.la \
 
 TESTS = \
 formatted_output \
+grid_generator_expression \
 polyhedra \
 domains \
 ownership \
@@ -104,6 +105,9 @@ print_to_buffer.c
 # FIXME: why isn't enough to do this for libppl_c_tests.a?
 nodist_EXTRA_formatted_output_SOURCES = \
 dummy.cc
+
+grid_generator_expression_SOURCES = grid_generator_expression.c
+nodist_EXTRA_grid_generator_expression_SOURCES = dummy.cc
 
 polyhedra_SOURCES = polyhedra.c
 nodist_EXTRA_polyhedra_SOURCES = dummy.cc

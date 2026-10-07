@@ -1,0 +1,131 @@
+#!/bin/sh
+# Check Java token filtering and powerset widening capabilities.
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+#
+# This file is part of the Parma Polyhedra Library (PPL).
+#
+# The PPL is free software; you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation; version 3 of the License only.
+#
+# The PPL is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+# FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+# License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program; if not, see <https://www.gnu.org/licenses/>.
+#
+# For the most up-to-date information see the Parma Polyhedra Library
+# site: http://bugseng.com/products/ppl/ .
+
+set -eu
+source_dir=$(cd "$1" && pwd)
+build_dir=$(cd "$2" && pwd)
+m4=$3
+work_dir=$build_dir/interfaces/check-capabilities.$$
+umask 077
+mkdir "$work_dir"
+trap 'rm -rf "$work_dir"' 0
+trap 'exit 1' 1 2 3 15
+
+generate() {
+  (cd "$case_dir" && "$m4" --prefix-builtin \
+    -I"$source_dir/interfaces" -I"$source_dir/interfaces/C" \
+    -I"$source_dir/interfaces/Java" \
+    -I"$source_dir/interfaces/Java/parma_polyhedra_library" \
+    -I"$source_dir/interfaces/Java/jni" \
+    -I"$source_dir/interfaces/Prolog" "$1") \
+    >"$case_dir/output" 2>"$case_dir/diagnostics"
+}
+
+generate_checked() {
+  if ! generate "$1" || test -s "$case_dir/diagnostics"; then
+    cat "$case_dir/diagnostics" >&2
+    exit 1
+  fi
+}
+
+cat >"$work_dir/java-schemas.m4" <<'EOF'
+m4_define(`dnl', `m4_dnl')m4_dnl
+m4_divert(-1)m4_dnl
+m4_include(`ppl_interface_generator_java_procedure_generators.m4')
+m4_initialize_all
+m4_divert(0)m4_dnl
+COMMON_BEGIN
+m4_common_procedure_list
+COMMON_END
+JAVA_BEGIN
+m4_procedure_list
+JAVA_END
+EOF
+
+for selection in none Grid powersets; do
+  case_dir=$work_dir/$selection
+  mkdir "$case_dir"
+  case $selection in
+    none) classes=; cpp_classes= ;;
+    Grid) classes=Grid; cpp_classes=Grid ;;
+    powersets)
+      classes='Polyhedron@Grid@Rational_Box@Pointset_Powerset_C_Polyhedron@Pointset_Powerset_NNC_Polyhedron@Pointset_Powerset_Grid@Pointset_Powerset_Rational_Box'
+      cpp_classes='Polyhedron@Grid@Rational_Box@Pointset_Powerset<C_Polyhedron>@Pointset_Powerset<NNC_Polyhedron>@Pointset_Powerset<Grid>@Pointset_Powerset<Rational_Box>' ;;
+  esac
+  printf '%s\n' \
+    "m4_define(\`m4_interface_classes_names', \`$classes')" \
+    "m4_define(\`m4_cplusplus_classes_names', \`$cpp_classes')" \
+    >"$case_dir/ppl_interface_instantiations.m4"
+  generate_checked "$work_dir/java-schemas.m4"
+  sed -n '/^COMMON_BEGIN$/,/^COMMON_END$/p' "$case_dir/output" \
+    >"$case_dir/common"
+  sed -n '/^JAVA_BEGIN$/,/^JAVA_END$/p' "$case_dir/output" \
+    >"$case_dir/java"
+  grep '_with_tokens/' "$case_dir/common" >/dev/null
+  if grep '_with_tokens/' "$case_dir/java" >/dev/null; then
+    echo 'Java retained separate token schemas' >&2
+    exit 1
+  fi
+  for schema in \
+    'ppl_@CLASS@_@WIDEN@_widening_assign/2' \
+    'ppl_@CLASS@_widening_assign/2' \
+    'ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign/3' \
+    'ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign/2'; do
+    grep -F "$schema" "$case_dir/java" >/dev/null
+  done
+  for generator in \
+    Prolog/ppl_interface_generator_prolog_hh_files.m4 \
+    Prolog/ppl_interface_generator_prolog_cc_files.m4 \
+    Prolog/ppl_interface_generator_prolog_dox.m4; do
+    generate_checked "$source_dir/interfaces/$generator"
+    if grep 'BHZ03_.*_widening_assign_with_tokens' "$case_dir/output" >/dev/null; then
+      echo 'Prolog generated unsupported BHZ03 token predicates' >&2
+      exit 1
+    fi
+    if test "$selection" = powersets; then
+      grep 'Pointset_Powerset_C_Polyhedron' "$case_dir/output" >/dev/null
+      grep 'Pointset_Powerset_NNC_Polyhedron' "$case_dir/output" >/dev/null
+      grep 'Pointset_Powerset_Grid' "$case_dir/output" >/dev/null
+      grep 'Pointset_Powerset_Rational_Box' "$case_dir/output" >/dev/null
+    fi
+  done
+  echo "Generator capabilities: $selection passed"
+done
+
+# Force a certificate substitution that normal schemas exclude. This must
+# fail explicitly rather than inventing a nonexistent CC76_Certificate.
+cat >"$work_dir/unsupported-box.m4" <<'EOF'
+m4_define(`dnl', `m4_dnl')m4_dnl
+m4_divert(-1)m4_dnl
+m4_include(`ppl_interface_generator_java_procedure_generators.m4')
+m4_initialize_all
+m4_divert(0)m4_dnl
+m4_replace_one_pattern_in_string(
+  m4_get_interface_name_counter(`Pointset_Powerset_Rational_Box'),
+  `@A_DISJUNCT_WIDEN@_Certificate', `disjunct_widen')
+EOF
+if generate "$work_dir/unsupported-box.m4"; then
+  echo 'Unsupported Box certificate substitution unexpectedly succeeded' >&2
+  exit 1
+fi
+grep -F 'Box domains do not provide a BHZ03 widening certificate.' \
+  "$case_dir/diagnostics" >/dev/null
+echo 'Generator capabilities: unsupported Box certificate rejected'

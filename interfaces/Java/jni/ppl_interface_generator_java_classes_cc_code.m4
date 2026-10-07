@@ -23,15 +23,6 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ .
 
-FIXME: Find a way to avoid having these dummy macros.
-No code is needed for these procedure schemas in the Java interface
-as the tokens argument for widening and extrapolation is optional.
-
-m4_define(`ppl_@CLASS@_@WIDEN@_widening_assign_with_tokens_code', `')
-m4_define(`ppl_@CLASS@_widening_assign_with_tokens_code', `')
-m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_with_tokens_code', `')
-m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_with_tokens_code', `')
-
 Define here as empty any known schematic method macros for which
 the definition is not yet implemented.
 

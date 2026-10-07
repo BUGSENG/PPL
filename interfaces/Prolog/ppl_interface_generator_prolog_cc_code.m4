@@ -1667,33 +1667,6 @@ m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_narrowing_assign_code',
 ')
 
 
-dnl FIXME: This code is redundant as there is no options for tokens
-dnl        in the current C++ code.
-m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_with_tokens_code',
-  `extern "C" Prolog_foreign_return_type
-  ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_with_tokens(
-                                                                                      Prolog_term_ref t_lhs, Prolog_term_ref t_rhs,
-                                                                                      Prolog_term_ref t_ti, Prolog_term_ref t_to) {
-  static const char* where = "ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_with_tokens/4";
-  try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    PPL_CHECK(lhs);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(rhs);
-
-    unsigned t = term_to_unsigned<unsigned>(t_ti, where);
-    lhs->BHZ03_widening_assign<@A_DISJUNCT_WIDEN@_Certificate>
-      (*rhs,
-       widen_fun_ref(&@DISJUNCT_TOPOLOGY@@A_DISJUNCT@::@DISJUNCT_WIDEN@_widening_assign),
-       &t);
-    if (unify_long(t_to, t))
-      return PROLOG_SUCCESS;
-  }
-  CATCH_ALL;
-}
-
-')
-
 m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_code',
   `extern "C" Prolog_foreign_return_type
 

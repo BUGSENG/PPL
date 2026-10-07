@@ -29,6 +29,12 @@ m4_include(`ppl_interface_generator_common_procedure_generators.m4')
 m4_include(`ppl_interface_generator_common.m4')
 m4_include(`ppl_interface_generator_common_dat.m4')
 
+dnl Java emits optional-token overloads from the token-free schemas.
+dnl Filter the separate token schemas once for declarations, JNI and tests.
+m4_define(`m4_java_common_procedure_list',
+`m4_patsubst(m4_defn(`m4_common_procedure_list'),
+  `ppl_[^,]*_with_tokens/[^,]*,', `')')
+
 dnl m4_procedure_list
 dnl This class extends the m4_common_procedure_list
 dnl and all procedures common to the all the interfaces should go there.
@@ -38,7 +44,7 @@ dnl in the ppl_interface_generator_*_code.m4 file.
 dnl The <name> must be exactly as written here.
 
 m4_define(`m4_procedure_list',
-`m4_echo_unquoted(`m4_common_procedure_list',
+`m4_echo_unquoted(`m4_java_common_procedure_list',
 ppl_free_@CLASS@/1 +all,
 ppl_@CLASS@_hashcode/2 +all,
 ppl_@CLASS@_string/1 +all,

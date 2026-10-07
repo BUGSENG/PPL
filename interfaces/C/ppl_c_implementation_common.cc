@@ -1601,7 +1601,7 @@ ppl_new_Grid_Generator(ppl_Grid_Generator_t* pg,
     ppg = new Grid_Generator(Grid_Generator::grid_line(lle));
     break;
   case PPL_GRID_GENERATOR_TYPE_PARAMETER:
-    ppg = new Grid_Generator(Grid_Generator::parameter(lle));
+    ppg = new Grid_Generator(Grid_Generator::parameter(lle, dd));
     break;
   case PPL_GRID_GENERATOR_TYPE_POINT:
     ppg = new Grid_Generator(Grid_Generator::grid_point(lle, dd));
@@ -1698,16 +1698,15 @@ ppl_Grid_Generator_OK(ppl_const_Grid_Generator_t g) try {
 }
 CATCH_ALL
 
-// FIXME: to be restored soon.
-// int
-// ppl_new_Linear_Expression_from_Grid_Generator
-// (ppl_Linear_Expression_t* ple,
-//  ppl_const_Grid_Generator_t g) try {
-//   const Grid_Generator& gg = *to_const(g);
-//   *ple = to_nonconst(new Linear_Expression(gg));
-//   return 0;
-// }
-// CATCH_ALL
+int
+ppl_new_Linear_Expression_from_Grid_Generator
+(ppl_Linear_Expression_t* ple,
+ ppl_const_Grid_Generator_t g) try {
+  const Grid_Generator& gg = *to_const(g);
+  *ple = to_nonconst(new Linear_Expression(gg.expression()));
+  return 0;
+}
+CATCH_ALL
 
 /* Interface for Grid_Generator_System. */
 
