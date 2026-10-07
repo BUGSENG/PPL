@@ -326,6 +326,10 @@ ppl_set_deterministic_timeout(unsigned long unscaled_weight,
   // FIXME: this implementation of timeouts is not thread-safe.
   // In case a deterministic timeout was already set.
   reset_deterministic_timeout();
+  if (unscaled_weight == 0) {
+    throw std::invalid_argument("PPL::ppl_set_deterministic_timeout(u, s):\n"
+                                "u must be greater than zero.");
+  }
   static timeout_exception e;
   typedef Parma_Polyhedra_Library::Weightwatch_Traits Traits;
   p_deterministic_timeout_object

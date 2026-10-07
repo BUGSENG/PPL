@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "config.h"
 #include "ppl_c_test.h"
+#include <limits.h>
 #include <stdlib.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -137,6 +138,18 @@ weighted_compute_open_hypercube_generators(unsigned long weight,
         max_dimension);
 }
 
+static void
+invalid_deterministic_timeout(unsigned long weight, unsigned scale) {
+  int status = ppl_set_deterministic_timeout(weight, scale);
+  if (status != PPL_ERROR_INVALID_ARGUMENT)
+    fatal("deterministic timeout (%lu, %u): error %d instead of %d",
+          weight, scale, status, PPL_ERROR_INVALID_ARGUMENT);
+  status = ppl_reset_deterministic_timeout();
+  if (status != 0)
+    fatal("cannot reset deterministic timeout after invalid input: error %d",
+          status);
+}
+
 int
 main(int argc, char **argv) {
   program_name = argv[0];
@@ -151,6 +164,10 @@ main(int argc, char **argv) {
 
   if (ppl_set_error_handler(error_handler) < 0)
     fatal("cannot install the custom error handler");
+
+  invalid_deterministic_timeout(0, 0);
+  invalid_deterministic_timeout(0, UINT_MAX);
+  invalid_deterministic_timeout(1, UINT_MAX);
 
   weighted_compute_open_hypercube_generators(1000, 20);
 
