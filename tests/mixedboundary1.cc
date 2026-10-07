@@ -25,6 +25,9 @@ mpq_class exact_value(T value) {
     return mpq_class(negative ? -integer : integer);
   }
   else {
+    if (!std::isfinite(value)) {
+      throw std::invalid_argument("Nonfinite input to finite-value oracle.");
+    }
     if (value == 0) {
       return 0;
     }
@@ -65,10 +68,21 @@ template <typename I, typename F>
 bool mixed_pair() {
   const I integers[] = {I(0), I(1), I(2), std::numeric_limits<I>::min(),
                          std::numeric_limits<I>::max()};
-  std::vector<F> floats = {F(0), -F(0), F(0.5), F(-0.5), F(1), F(-1),
-    std::numeric_limits<F>::min(), -std::numeric_limits<F>::min(),
-    std::numeric_limits<F>::denorm_min(),
-    std::numeric_limits<F>::max(), -std::numeric_limits<F>::max()};
+  // Populate at runtime: GCC 12 on aarch64 misemits constant tables
+  // containing double denorm_min(), also corrupting adjacent table data.
+  std::vector<F> floats;
+  floats.reserve(23);
+  floats.push_back(F(0));
+  floats.push_back(-F(0));
+  floats.push_back(F(0.5));
+  floats.push_back(F(-0.5));
+  floats.push_back(F(1));
+  floats.push_back(F(-1));
+  floats.push_back(std::numeric_limits<F>::min());
+  floats.push_back(-std::numeric_limits<F>::min());
+  floats.push_back(std::numeric_limits<F>::denorm_min());
+  floats.push_back(std::numeric_limits<F>::max());
+  floats.push_back(-std::numeric_limits<F>::max());
   for (int exponent : {std::numeric_limits<F>::digits,
                         std::numeric_limits<I>::digits}) {
     const F power = std::ldexp(F(1), exponent);
@@ -130,9 +144,18 @@ bool gmp_mixed_pair() {
   mpz_class huge(1);
   huge <<= 2000;
   const G numbers[] = {G(0), G(1), G(-1), G(huge), G(-huge)};
-  const F values[] = {F(0), -F(0), F(0.5), F(-0.5), F(1)/F(3),
-    std::numeric_limits<F>::min(), std::numeric_limits<F>::denorm_min(),
-    std::numeric_limits<F>::max(), -std::numeric_limits<F>::max()};
+  // Avoid the same GCC constant-table issue as in mixed_pair().
+  std::vector<F> values;
+  values.reserve(9);
+  values.push_back(F(0));
+  values.push_back(-F(0));
+  values.push_back(F(0.5));
+  values.push_back(F(-0.5));
+  values.push_back(F(1)/F(3));
+  values.push_back(std::numeric_limits<F>::min());
+  values.push_back(std::numeric_limits<F>::denorm_min());
+  values.push_back(std::numeric_limits<F>::max());
+  values.push_back(-std::numeric_limits<F>::max());
   for (const G& number : numbers) {
     const mpq_class qg = exact_value(number);
     for (F value : values) {
@@ -166,6 +189,36 @@ bool gmp_mixed_pair() {
       && less_than(fraction, above) && !less_or_equal(above, fraction);
   }
   return true;
+}
+
+template <typename F>
+bool finite_oracle_for_float() {
+  for (F value : {std::numeric_limits<F>::quiet_NaN(),
+                   std::numeric_limits<F>::infinity(),
+                   -std::numeric_limits<F>::infinity()}) {
+    try {
+      exact_value(value);
+    }
+    catch (const std::invalid_argument&) {
+      continue;
+    }
+    return false;
+  }
+  return true;
+}
+
+bool finite_oracle() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = ok && finite_oracle_for_float<float>();
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = ok && finite_oracle_for_float<double>();
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = ok && finite_oracle_for_float<long double>();
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
 }
 
 bool mixed_comparisons() {
@@ -348,6 +401,7 @@ bool boundary_dispatch() {
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(finite_oracle);
   DO_TEST(mixed_comparisons);
   DO_TEST(boundary_dispatch);
   DO_TEST(gmp_division_aliases);
