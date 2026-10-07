@@ -1,4 +1,4 @@
-/* Test legacy sum and division expression instantiation and enclosures.
+/* Test legacy arithmetic and cast expression instantiation and enclosures.
    Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -58,6 +58,47 @@ bool sums() {
   return true;
 }
 
+bool differences() {
+  const Box<ITV> store(0);
+  const std::map<dimension_type, Form> symbolic;
+  for (int first : {-3, 0, 3}) {
+    for (int second : {-2, 0, 2}) {
+      const Boundary first_value = static_cast<Boundary>(first);
+      const Boundary second_value = static_cast<Boundary>(second);
+      Difference_Floating_Point_Expression<ITV, Descriptor> expression(
+        new Constant(first_value, first_value),
+        new Constant(second_value, second_value));
+      Form result;
+      if (!expression.linearize(store, symbolic, result)
+          || !encloses(result, mpq_class(first - second))) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool casts() {
+  const Box<ITV> store(0);
+  const std::map<dimension_type, Form> symbolic;
+  for (int numerator : {-3, -1, 0, 1, 3}) {
+    const Boundary value = static_cast<Boundary>(numerator)/2;
+    Cast_Floating_Point_Expression<ITV, Descriptor> expression(
+      new Constant(value, value));
+    Form result;
+    if (!expression.linearize(store, symbolic, result)
+        || !encloses(result, mpq_class(numerator, 2))) {
+      return false;
+    }
+  }
+  Cast_Floating_Point_Expression<ITV, Descriptor> expression(
+    new Constant(Boundary(-1.5), Boundary(2.5)));
+  Form result;
+  return expression.linearize(store, symbolic, result)
+    && encloses(result, mpq_class(-3, 2))
+    && encloses(result, mpq_class(5, 2));
+}
+
 bool divisions() {
   const Box<ITV> store(0);
   const std::map<dimension_type, Form> symbolic;
@@ -92,5 +133,7 @@ bool divisions() {
 
 BEGIN_MAIN
   DO_TEST(sums);
+  DO_TEST(differences);
+  DO_TEST(casts);
   DO_TEST(divisions);
 END_MAIN
