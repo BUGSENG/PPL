@@ -29,8 +29,10 @@ typename Threshold_Watcher<Traits>::TW_Pending_List::iterator
 Threshold_Watcher<Traits>::add_threshold(typename Traits::Threshold threshold,
                                          const TW_Handler& handler,
                                          bool& expired_flag) {
+  typename TW_Pending_List::iterator position
+    = init.pending.insert(threshold, handler, expired_flag);
   Traits::check_function = Threshold_Watcher::check;
-  return init.pending.insert(threshold, handler, expired_flag);
+  return position;
 }
 
 template <typename Traits>

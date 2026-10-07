@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_Threshold_Watcher_inlines_hh 1
 
 #include "Handler_defs.hh"
+#include <memory>
 #include <stdexcept>
 
 namespace Parma_Polyhedra_Library {
@@ -37,6 +38,7 @@ Threshold_Watcher<Traits>
     handler(*new
             Implementation::Watchdog::Handler_Flag<Flag_Base, Flag>(holder,
                                                                     flag)) {
+  std::unique_ptr<const TW_Handler> handler_owner(&handler);
   typename Traits::Threshold threshold;
   Traits::from_delta(threshold, delta);
   if (!Traits::less_than(Traits::get(), threshold)) {
@@ -44,6 +46,7 @@ Threshold_Watcher<Traits>
                                 " threshold already reached");
   }
   pending_position = add_threshold(threshold, handler, expired);
+  handler_owner.release();
 }
 
 template <typename Traits>
@@ -52,6 +55,7 @@ Threshold_Watcher<Traits>
 ::Threshold_Watcher(const typename Traits::Delta& delta, void (*function)())
   : expired(false),
     handler(*new Implementation::Watchdog::Handler_Function(function)) {
+  std::unique_ptr<const TW_Handler> handler_owner(&handler);
   typename Traits::Threshold threshold;
   Traits::from_delta(threshold, delta);
   if (!Traits::less_than(Traits::get(), threshold)) {
@@ -59,6 +63,7 @@ Threshold_Watcher<Traits>
                                 " threshold already reached");
   }
   pending_position = add_threshold(threshold, handler, expired);
+  handler_owner.release();
 }
 
 } // namespace Parma_Polyhedra_Library

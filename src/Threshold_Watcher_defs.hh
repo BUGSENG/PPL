@@ -33,6 +33,11 @@ site: http://bugseng.com/products/ppl/ . */
   \tparam Traits
   A class to set data types and functions for the threshold handling.
   See \c Parma_Polyhedra_Library::Weightwatch_Traits for an example.
+  The Threshold type must have nonthrowing copy construction, assignment
+  and destruction, and Traits::less_than must not throw.
+
+  If construction throws, the handler is released and existing pending
+  watchers and their checking function are unchanged.
 
   \note
   Watchers using the same Traits share their pending threshold queue.
