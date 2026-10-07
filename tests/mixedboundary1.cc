@@ -1,0 +1,354 @@
+/* Test mixed comparisons and checked interval boundary dispatch.
+   Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+Distributed under the GNU Affero General Public License, version 3 only. */
+
+#include "ppl_test.hh"
+#include <cmath>
+#include <cfenv>
+#include <limits>
+#include <type_traits>
+#include <vector>
+
+namespace {
+
+template <typename T>
+mpq_class exact_value(T value) {
+  if constexpr (std::is_integral<T>::value) {
+    using U = typename std::make_unsigned<T>::type;
+    const bool negative = std::is_signed<T>::value && value < 0;
+    const U magnitude = negative ? U(0) - static_cast<U>(value)
+                                 : static_cast<U>(value);
+    mpz_class integer;
+    mpz_import(integer.get_mpz_t(), 1, 1, sizeof(U), 0, 0, &magnitude);
+    return mpq_class(negative ? -integer : integer);
+  }
+  else {
+    if (value == 0) {
+      return 0;
+    }
+    const bool negative = value < 0;
+    int exponent;
+    T fraction = std::frexp(negative ? -value : value, &exponent);
+    mpz_class bits(0);
+    const int digits = std::numeric_limits<T>::digits;
+    for (int i = 0; i != digits; ++i) {
+      bits <<= 1;
+      fraction *= 2;
+      if (fraction >= 1) {
+        ++bits;
+        fraction -= 1;
+      }
+    }
+    mpq_class result(negative ? -bits : bits);
+    if (exponent >= digits) {
+      result.get_num() <<= static_cast<unsigned>(exponent - digits);
+    }
+    else {
+      result.get_den() <<= static_cast<unsigned>(digits - exponent);
+    }
+    result.canonicalize();
+    return result;
+  }
+}
+
+mpq_class exact_value(const mpz_class& value) { return mpq_class(value); }
+mpq_class exact_value(const mpq_class& value) { return value; }
+
+template <typename T, typename P>
+mpq_class exact_value(const Checked_Number<T, P>& value) {
+  return exact_value(value.raw_value());
+}
+
+template <typename I, typename F>
+bool mixed_pair() {
+  const I integers[] = {I(0), I(1), I(2), std::numeric_limits<I>::min(),
+                         std::numeric_limits<I>::max()};
+  std::vector<F> floats = {F(0), -F(0), F(0.5), F(-0.5), F(1), F(-1),
+    std::numeric_limits<F>::min(), -std::numeric_limits<F>::min(),
+    std::numeric_limits<F>::denorm_min(),
+    std::numeric_limits<F>::max(), -std::numeric_limits<F>::max()};
+  for (int exponent : {std::numeric_limits<F>::digits,
+                        std::numeric_limits<I>::digits}) {
+    const F power = std::ldexp(F(1), exponent);
+    for (F value : {power, std::nextafter(power, F(0)),
+                    std::nextafter(power, std::numeric_limits<F>::infinity())}) {
+      floats.push_back(value);
+      floats.push_back(-value);
+    }
+  }
+  for (I integer : integers) {
+    for (F value : floats) {
+      const mpq_class qi = exact_value(integer);
+      const mpq_class qf = exact_value(value);
+      const auto saved = fpu_get_rounding_direction();
+      if (equal(integer, value) != (qi == qf)
+          || equal(value, integer) != (qf == qi)
+          || less_than(integer, value) != (qi < qf)
+          || less_than(value, integer) != (qf < qi)
+          || less_or_equal(integer, value) != (qi <= qf)
+          || less_or_equal(value, integer) != (qf <= qi)
+          || fpu_get_rounding_direction() != saved) {
+        nout << "mixed comparison mismatch: integer=" << qi
+             << ", floating=" << qf << endl;
+        return false;
+      }
+    }
+    const F inf = std::numeric_limits<F>::infinity();
+    const F nan = std::numeric_limits<F>::quiet_NaN();
+    using IP = Checked_Number_Transparent_Policy<I>;
+    using FP = Checked_Number_Transparent_Policy<F>;
+    if (equal(integer, inf) || equal(integer, -inf)
+        || !less_than(integer, inf) || less_than(integer, -inf)
+        || !less_or_equal(integer, inf) || less_or_equal(integer, -inf)
+        || less_than(inf, integer) || !less_than(-inf, integer)
+        || less_or_equal(inf, integer) || !less_or_equal(-inf, integer)
+        || equal(integer, nan) || equal(nan, integer)
+        || less_than(integer, nan) || less_than(nan, integer)
+        || less_or_equal(integer, nan) || less_or_equal(nan, integer)
+        || Checked::cmp_generic<IP, FP>(integer, nan) != VR_EMPTY
+        || Checked::cmp_generic<FP, IP>(nan, integer) != VR_EMPTY) {
+      nout << "mixed special-value mismatch" << endl;
+      return false;
+    }
+  }
+  return true;
+}
+
+template <typename F>
+bool mixed_for_float() {
+  return mixed_pair<signed char, F>() && mixed_pair<unsigned char, F>()
+    && mixed_pair<short, F>() && mixed_pair<unsigned short, F>()
+    && mixed_pair<int, F>() && mixed_pair<unsigned int, F>()
+    && mixed_pair<long, F>() && mixed_pair<unsigned long, F>()
+    && mixed_pair<long long, F>() && mixed_pair<unsigned long long, F>();
+}
+
+template <typename F, typename G>
+bool gmp_mixed_pair() {
+  mpz_class huge(1);
+  huge <<= 2000;
+  const G numbers[] = {G(0), G(1), G(-1), G(huge), G(-huge)};
+  const F values[] = {F(0), -F(0), F(0.5), F(-0.5), F(1)/F(3),
+    std::numeric_limits<F>::min(), std::numeric_limits<F>::denorm_min(),
+    std::numeric_limits<F>::max(), -std::numeric_limits<F>::max()};
+  for (const G& number : numbers) {
+    const mpq_class qg = exact_value(number);
+    for (F value : values) {
+      const mpq_class qf = exact_value(value);
+      if (equal(number, value) != (qg == qf)
+          || equal(value, number) != (qf == qg)
+          || less_than(number, value) != (qg < qf)
+          || less_than(value, number) != (qf < qg)
+          || less_or_equal(number, value) != (qg <= qf)
+          || less_or_equal(value, number) != (qf <= qg)) {
+        return false;
+      }
+    }
+    const F inf = std::numeric_limits<F>::infinity();
+    const F nan = std::numeric_limits<F>::quiet_NaN();
+    if (equal(number, nan) || equal(nan, number)
+        || less_than(number, nan) || less_than(nan, number)
+        || less_or_equal(number, nan) || less_or_equal(nan, number)
+        || !less_than(number, inf) || !less_or_equal(number, inf)
+        || less_than(number, -inf) || less_or_equal(number, -inf)
+        || less_than(inf, number) || less_or_equal(inf, number)
+        || !less_than(-inf, number) || !less_or_equal(-inf, number)) {
+      return false;
+    }
+  }
+  // An exact rational fraction also exercises the retained, noninteger path.
+  if constexpr (std::is_same<G, mpq_class>::value) {
+    const mpq_class fraction(1, 3);
+    const F above = F(1)/F(3);
+    return !equal(above, fraction) && !equal(fraction, above)
+      && less_than(fraction, above) && !less_or_equal(above, fraction);
+  }
+  return true;
+}
+
+bool mixed_comparisons() {
+  // Directed native arithmetic follows the library's upward FPU convention.
+  const auto saved = fpu_get_rounding_direction();
+  fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = ok && mixed_for_float<float>()
+    && gmp_mixed_pair<float, mpz_class>() && gmp_mixed_pair<float, mpq_class>();
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  ok = ok && mixed_for_float<double>()
+    && gmp_mixed_pair<double, mpz_class>() && gmp_mixed_pair<double, mpq_class>();
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = ok && mixed_for_float<long double>()
+    && gmp_mixed_pair<long double, mpz_class>()
+    && gmp_mixed_pair<long double, mpq_class>();
+#endif
+  // Generic checked conversions use FE_INEXACT as scratch state, but leave
+  // the rounding direction and unrelated exceptions intact.
+  std::feclearexcept(FE_ALL_EXCEPT);
+  std::feraiseexcept(FE_INVALID);
+#if PPL_SUPPORTED_FLOAT
+  const long long value = (1LL << 24) + 1;
+  const float rounded = std::ldexp(1.0f, 24);
+  ok = ok && !equal(rounded, value) && less_or_equal(rounded, value)
+    && (std::fetestexcept(FE_INVALID) != 0)
+    && fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP);
+#endif
+  std::feclearexcept(FE_ALL_EXCEPT);
+  fpu_set_rounding_direction(saved);
+  return ok;
+}
+
+template <typename T>
+bool finite_boundaries() {
+  using namespace Boundary_NS;
+  for (Boundary_Type side : {LOWER, UPPER}) {
+    for (int operation : {0, 1, 2, 3}) {
+      const Boundary_Type second_side = operation == 1
+        ? (side == LOWER ? UPPER : LOWER) : side;
+      for (bool open1 : {false, true}) {
+        for (bool open2 : {false, true}) {
+          for (int alias : {0, 1, 2}) {
+            T x, y, separate;
+            assign_r(x, 7, ROUND_NOT_NEEDED);
+            assign_r(y, 3, ROUND_NOT_NEEDED);
+            assign_r(separate, 0, ROUND_NOT_NEEDED);
+            Rational_Interval_Info xi, yi, info;
+            xi.clear(); yi.clear(); info.clear();
+            xi.set_boundary_property(side, OPEN, open1);
+            yi.set_boundary_property(second_side, OPEN, open2);
+            T& to = alias == 1 ? x : alias == 2 ? y : separate;
+            Rational_Interval_Info& ti = alias == 1 ? xi : alias == 2 ? yi : info;
+            mpq_class expected;
+            if (operation == 0) expected = 10;
+            else if (operation == 1) expected = 4;
+            else if (operation == 2) expected = 21;
+            else expected = mpq_class(7, 3);
+            Result r;
+            if (operation == 0) {
+              r = Boundary_NS::add_assign(side, to, ti, side, x, xi,
+                                           second_side, y, yi);
+            }
+            else if (operation == 1) {
+              r = Boundary_NS::sub_assign(side, to, ti, side, x, xi,
+                                           second_side, y, yi);
+            }
+            else if (operation == 2) {
+              r = Boundary_NS::mul_assign(side, to, ti, side, x, xi,
+                                           second_side, y, yi);
+            }
+            else {
+              r = Boundary_NS::div_assign(side, to, ti, side, x, xi,
+                                           second_side, y, yi);
+            }
+            const mpq_class actual = exact_value(to);
+            const bool inexact = actual != expected;
+            if ((side == LOWER && actual > expected)
+                || (side == UPPER && actual < expected)
+                || ti.get_boundary_property(side, SPECIAL)
+                || ti.get_boundary_property(side, OPEN)
+                     != (open1 || open2 || inexact)
+                || ((result_relation(r) & (actual < expected ? VR_GT
+                       : actual > expected ? VR_LT : VR_EQ)) == 0)) {
+              nout << "finite boundary mismatch: op=" << operation
+                   << ", side=" << side << ", alias=" << alias
+                   << ", actual=" << actual << ", expected=" << expected
+                   << ", open=" << ti.get_boundary_property(side, OPEN)
+                   << ", r=" << r << ", type=" << typeid(T).name() << endl;
+              return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool gmp_division_aliases() {
+  for (long numerator : {-7, -6, 6, 7}) {
+    for (long denominator : {-3, 3}) {
+      mpq_class exact(numerator, denominator);
+      exact.canonicalize();
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP,
+                               ROUND_DOWN | ROUND_STRICT_RELATION,
+                               ROUND_UP | ROUND_STRICT_RELATION}) {
+        for (int alias : {0, 1, 2}) {
+          mpz_class x(numerator), y(denominator), separate;
+          mpz_class& to = alias == 1 ? x : alias == 2 ? y : separate;
+          const Result r = div_assign_r(to, x, y, dir);
+          const mpq_class actual(to);
+          const Result_Relation truth = actual < exact ? VR_GT
+            : actual > exact ? VR_LT : VR_EQ;
+          if ((result_relation(r) & truth) == 0
+              || (round_down(dir) && actual > exact)
+              || (round_up(dir) && actual < exact)
+              || (round_strict_relation(dir) && result_relation(r) != truth)) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool boundary_dispatch() {
+  using namespace Boundary_NS;
+  using Small = Checked_Number<signed char, Check_Overflow_Policy<signed char>>;
+  if (!finite_boundaries<int>() || !finite_boundaries<Small>()
+      || !finite_boundaries<mpz_class>() || !finite_boundaries<mpq_class>()) {
+    return false;
+  }
+#if PPL_SUPPORTED_FLOAT
+  if (!finite_boundaries<float>()) return false;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  if (!finite_boundaries<double>()) return false;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!finite_boundaries<long double>()) return false;
+#endif
+  // Finite operands may overflow the destination: the checked policy still
+  // supplies a directed finite bound or an open, unbounded endpoint.
+  for (Boundary_Type side : {LOWER, UPPER}) {
+    for (int operation : {0, 2}) {
+      Small x, y, to;
+      assign_r(x, 120, ROUND_NOT_NEEDED);
+      assign_r(y, operation == 0 ? 20 : 2, ROUND_NOT_NEEDED);
+      Rational_Interval_Info xi, yi, ti;
+      xi.clear(); yi.clear(); ti.clear();
+      const Result r = operation == 0
+        ? Boundary_NS::add_assign(side, to, ti, side, x, xi, side, y, yi)
+        : Boundary_NS::mul_assign(side, to, ti, side, x, xi, side, y, yi);
+      if (!ti.get_boundary_property(side, OPEN)
+          || ti.get_boundary_property(side, SPECIAL) != (side == UPPER)
+          || (side == LOWER && (to.raw_value() != 127 || r != V_GT))) {
+        return false;
+      }
+    }
+    // Metadata-encoded infinity is separate from the payload (which stays 7).
+    mpq_class x(7), y(3), to;
+    Rational_Interval_Info xi, yi, ti;
+    xi.clear(); yi.clear(); ti.clear();
+    xi.set_boundary_property(side, SPECIAL);
+    xi.set_boundary_property(side, OPEN);
+    Boundary_NS::add_assign(side, to, ti, side, x, xi, side, y, yi);
+    if (!ti.get_boundary_property(side, SPECIAL)
+        || !ti.get_boundary_property(side, OPEN)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+} // namespace
+
+BEGIN_MAIN
+  DO_TEST(mixed_comparisons);
+  DO_TEST(boundary_dispatch);
+  DO_TEST(gmp_division_aliases);
+END_MAIN

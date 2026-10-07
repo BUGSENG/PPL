@@ -587,25 +587,55 @@ div_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return result_relation<To_Policy>(dir);
 }
 
+template <typename From>
+inline void
+assign_mpq_numeric_float(mpq_class& to, const From from);
+
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
 idiv_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   Type temp;
-  // The inexact check is useless
-  dir = round_dir(dir);
-  Result r = div<To_Policy, From1_Policy, From2_Policy>(temp, x, y, dir);
+  // A nonintegral rounded quotient cannot cross an integer boundary:
+  // all integers in that precision range are representable. Its truncation
+  // is therefore exact, without consulting the FPU inexact flag.
+  Result r = div<To_Policy, From1_Policy, From2_Policy>
+    (temp, x, y, round_dir(dir));
   if (result_class(r) != VC_NORMAL) {
     to = temp;
     return r;
   }
   Result r1 = trunc<To_Policy, To_Policy>(to, temp, ROUND_NOT_NEEDED);
   PPL_ASSERT(r1 == V_EQ);
-  if (r == V_EQ || to != temp) {
+  if (r == V_EQ || (to != temp && std::isfinite(temp))) {
     return r1;
   }
-  // FIXME: Prove that it is impossible to return a strict relation
-  return (dir == ROUND_UP) ? V_LE : V_GE;
+  if (std::isfinite(x) && std::isfinite(y) && y != 0) {
+    // Rounding can land on an integer even when the exact quotient lies
+    // just below or above it. Truncate the exact ratio in this ambiguous
+    // case, then round that integer, rather than truncating a rounded ratio.
+    PPL_DIRTY_TEMP(mpq_class, numerator);
+    PPL_DIRTY_TEMP(mpq_class, denominator);
+    assign_mpq_numeric_float(numerator, x);
+    assign_mpq_numeric_float(denominator, y);
+    numerator /= denominator;
+    PPL_DIRTY_TEMP(mpz_class, integer);
+    mpz_tdiv_q(integer.get_mpz_t(), numerator.get_num().get_mpz_t(),
+                numerator.get_den().get_mpz_t());
+    if (mpz_sgn(integer.get_mpz_t()) == 0) {
+      // Rational integers do not encode the native quotient's signed zero.
+      to = std::copysign(Type(0), temp);
+      return V_EQ;
+    }
+    return assign<To_Policy, Checked_Number_Transparent_Policy<mpz_class>>
+      (to, integer, dir);
+  }
+  // The nonfinite path retains the division's directed bound. Delegated
+  // rounding supplies no direction from which to infer an inequality.
+  if (round_not_requested(dir)) {
+    return V_LGE;
+  }
+  return round_up(dir) ? V_LE : V_GE;
 }
 
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
@@ -987,6 +1017,19 @@ assign_float_mpq(T& to, const mpq_class& from, Rounding_Dir dir) {
   return V_EQ;
 }
 
+template <typename From1_Policy, typename From2_Policy, typename Type>
+inline int
+infinite_product_sign_float(const Type x, const Type y) {
+  // Classify only a genuine infinite factor. A separately rounded finite
+  // product could overflow even though a fused accumulation is finite.
+  // Ordered comparisons exclude both zero and NaN as the other factor.
+  if ((is_inf_float<From1_Policy>(x) && (y < 0 || y > 0))
+      || (is_inf_float<From2_Policy>(y) && (x < 0 || x > 0))) {
+    return (x < 0) != (y < 0) ? -1 : 1;
+  }
+  return 0;
+}
+
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -997,7 +1040,11 @@ add_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
           (y == 0 && is_inf_float<From1_Policy>(x)))) {
     return assign_nan<To_Policy>(to, V_INF_MUL_ZERO);
   }
-  // FIXME: missing check_inf_add_inf
+  if (To_Policy::check_inf_add_inf && is_inf_float<To_Policy>(to)
+      && infinite_product_sign_float<From1_Policy, From2_Policy>(x, y)
+         == (to < 0 ? 1 : -1)) {
+    return assign_nan<To_Policy>(to, V_INF_ADD_INF);
+  }
   prepare_inexact<To_Policy>(dir);
   if (fpu_direct_rounding(dir)) {
     to = multiply_add(x, y, to);
@@ -1038,7 +1085,11 @@ sub_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
           (y == 0 && is_inf_float<From1_Policy>(x)))) {
     return assign_nan<To_Policy>(to, V_INF_MUL_ZERO);
   }
-  // FIXME: missing check_inf_add_inf
+  if (To_Policy::check_inf_sub_inf && is_inf_float<To_Policy>(to)
+      && infinite_product_sign_float<From1_Policy, From2_Policy>(x, y)
+         == (to < 0 ? -1 : 1)) {
+    return assign_nan<To_Policy>(to, V_INF_SUB_INF);
+  }
   prepare_inexact<To_Policy>(dir);
   if (fpu_direct_rounding(dir)) {
     to = multiply_add(x, -y, to);
@@ -1194,6 +1245,7 @@ PPL_SPECIALIZE_ADD(add_float, float, float, float)
 PPL_SPECIALIZE_SUB(sub_float, float, float, float)
 PPL_SPECIALIZE_MUL(mul_float, float, float, float)
 PPL_SPECIALIZE_DIV(div_float, float, float, float)
+PPL_SPECIALIZE_IDIV(idiv_float, float, float, float)
 PPL_SPECIALIZE_REM(rem_float, float, float, float)
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_float, float, float)
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_float, float, float)
@@ -1243,6 +1295,7 @@ PPL_SPECIALIZE_ADD(add_float, double, double, double)
 PPL_SPECIALIZE_SUB(sub_float, double, double, double)
 PPL_SPECIALIZE_MUL(mul_float, double, double, double)
 PPL_SPECIALIZE_DIV(div_float, double, double, double)
+PPL_SPECIALIZE_IDIV(idiv_float, double, double, double)
 PPL_SPECIALIZE_REM(rem_float, double, double, double)
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_float, double, double)
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_float, double, double)
@@ -1292,6 +1345,7 @@ PPL_SPECIALIZE_ADD(add_float, long double, long double, long double)
 PPL_SPECIALIZE_SUB(sub_float, long double, long double, long double)
 PPL_SPECIALIZE_MUL(mul_float, long double, long double, long double)
 PPL_SPECIALIZE_DIV(div_float, long double, long double, long double)
+PPL_SPECIALIZE_IDIV(idiv_float, long double, long double, long double)
 PPL_SPECIALIZE_REM(rem_float, long double, long double, long double)
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_float, long double, long double)
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_float, long double, long double)

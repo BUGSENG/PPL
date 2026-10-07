@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "meta_programming.hh"
 #include "C_Integer.hh"
 #include "assertions.hh"
+#include <cmath>
 #include <type_traits>
 
 /*! \brief
@@ -485,6 +486,22 @@ lt(const T1& x, const T2& y) {
     return static_cast<Common>(x) < static_cast<Common>(y);
   }
   else {
+    // GMP comparisons convert a floating operand to an exact rational;
+    // GMP cannot perform that conversion for NaN or infinity.
+    if constexpr (std::is_floating_point<T1>::value
+                  && (std::is_same<T2, mpq_class>::value
+                      || std::is_same<T2, mpz_class>::value)) {
+      if (!std::isfinite(x)) {
+        return x < 0;
+      }
+    }
+    else if constexpr (std::is_floating_point<T2>::value
+                       && (std::is_same<T1, mpq_class>::value
+                           || std::is_same<T1, mpz_class>::value)) {
+      if (!std::isfinite(y)) {
+        return y > 0;
+      }
+    }
     return x < y;
   }
 }
@@ -499,6 +516,20 @@ le(const T1& x, const T2& y) {
     return static_cast<Common>(x) <= static_cast<Common>(y);
   }
   else {
+    if constexpr (std::is_floating_point<T1>::value
+                  && (std::is_same<T2, mpq_class>::value
+                      || std::is_same<T2, mpz_class>::value)) {
+      if (!std::isfinite(x)) {
+        return x < 0;
+      }
+    }
+    else if constexpr (std::is_floating_point<T2>::value
+                       && (std::is_same<T1, mpq_class>::value
+                           || std::is_same<T1, mpz_class>::value)) {
+      if (!std::isfinite(y)) {
+        return y > 0;
+      }
+    }
     return x <= y;
   }
 }
@@ -513,6 +544,20 @@ eq(const T1& x, const T2& y) {
     return static_cast<Common>(x) == static_cast<Common>(y);
   }
   else {
+    if constexpr (std::is_floating_point<T1>::value
+                  && (std::is_same<T2, mpq_class>::value
+                      || std::is_same<T2, mpz_class>::value)) {
+      if (!std::isfinite(x)) {
+        return false;
+      }
+    }
+    else if constexpr (std::is_floating_point<T2>::value
+                       && (std::is_same<T1, mpq_class>::value
+                           || std::is_same<T1, mpz_class>::value)) {
+      if (!std::isfinite(y)) {
+        return false;
+      }
+    }
     return x == y;
   }
 }
@@ -570,12 +615,23 @@ inline typename Enable_If<(!Safe_Conversion<T1, T2>::value
                            && !Safe_Conversion<T2, T1>::value
                            && (!C_Integer<T1>::value || !C_Integer<T2>::value)), bool>::type
 eq(const T1& x, const T2& y) {
+  if constexpr (std::is_floating_point<T1>::value && C_Integer<T2>::value) {
+    T1 rounded;
+    assign_r(rounded, y, ROUND_UP);
+    T2 back;
+    // The checked conversion back guards integer range limits. It also
+    // determines exactness without an FPU flag that an optimizer may lose
+    // by reusing the same integer-to-floating conversion.
+    const Result r = assign_r(back, rounded, ROUND_CHECK);
+    return r == V_EQ && back == y && x == rounded;
+  }
   PPL_DIRTY_TEMP(T1, tmp);
   Result r = assign_r(tmp, y, ROUND_CHECK);
-  // FIXME: We can do this also without fpu inexact check using a
-  // conversion back and forth and then testing equality.  We should
-  // code this in checked_float_inlines.hh, probably it's faster also
-  // if fpu supports inexact check.
+  // Safe type pairs use the direct comparisons above. Here a lossy
+  // conversion may overflow, underflow or encounter a special value.
+  // An unchecked conversion back can be undefined for integer targets;
+  // retain the checked exactness result rather than assuming a universal
+  // round-trip test for these remaining type pairs.
   PPL_ASSERT(r != V_LE && r != V_GE && r != V_LGE);
   return r == V_EQ && x == tmp;
 }
@@ -588,7 +644,9 @@ lt(const T1& x, const T2& y) {
   PPL_DIRTY_TEMP(T1, tmp);
   Result r = assign_r(tmp, y, ROUND_UP);
   if (!result_representable(r)) {
-    return true;
+    // Positive overflow or infinity is above every representable x.
+    // Negative infinity and unordered NaN do not satisfy this comparison.
+    return result_class(r) == VC_PLUS_INFINITY;
   }
   switch (result_relation(r)) {
   case VR_EQ:
@@ -606,15 +664,31 @@ Enable_If<(!Safe_Conversion<T1, T2>::value
            && !Safe_Conversion<T2, T1>::value
            && (!C_Integer<T1>::value || !C_Integer<T2>::value)), bool>::type
 le(const T1& x, const T2& y) {
+  if constexpr (std::is_floating_point<T1>::value && C_Integer<T2>::value) {
+    T1 rounded;
+    assign_r(rounded, y, ROUND_UP);
+    // There is no representable floating value between y and its upward
+    // rounding. A smaller x is therefore <= y; equality needs exactness.
+    // NaN fails both ordered tests, without any conversion back.
+    if (x < rounded) {
+      return true;
+    }
+    if (x != rounded) {
+      return false;
+    }
+    T2 back;
+    const Result r = assign_r(back, rounded, ROUND_CHECK);
+    return r == V_EQ && back == y;
+  }
   PPL_DIRTY_TEMP(T1, tmp);
   Result r = assign_r(tmp, y, (ROUND_UP | ROUND_STRICT_RELATION));
-  // FIXME: We can do this also without fpu inexact check using a
-  // conversion back and forth and then testing equality.  We should
-  // code this in checked_float_inlines.hh, probably it's faster also
-  // if fpu supports inexact check.
+  // This needs the strict relation of the upward conversion, not just
+  // equality of a round trip. Overflow and special values also require
+  // checked handling. Keep the generic path until a particular type pair
+  // has a proved, measured alternative; safe pairs already compare directly.
   PPL_ASSERT(r != V_LE && r != V_GE && r != V_LGE);
   if (!result_representable(r)) {
-    return true;
+    return result_class(r) == VC_PLUS_INFINITY;
   }
   switch (result_relation(r)) {
   case VR_EQ:
@@ -657,6 +731,9 @@ template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline Result_Relation
 cmp_generic(const Type1& x, const Type2& y) {
+  if (is_nan<Policy1>(x) || is_nan<Policy2>(y)) {
+    return VR_EMPTY;
+  }
   if (lt(y, x)) {
     return VR_GT;
   }

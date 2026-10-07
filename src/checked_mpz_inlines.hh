@@ -428,10 +428,13 @@ div_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
     mpz_cdiv_q(to.get_mpz_t(), n, d);
     return V_LE;
   }
+  // Compute exactness before writing: the destination may alias either
+  // operand, and the directed quotient may itself divide the divisor.
+  const bool exact = round_strict_relation(dir) && mpz_divisible_p(n, d) != 0;
   if (round_down(dir)) {
     mpz_fdiv_q(to.get_mpz_t(), n, d);
     if (round_strict_relation(dir)) {
-      return (mpz_divisible_p(n, d) != 0) ? V_EQ : V_GT;
+      return exact ? V_EQ : V_GT;
     }
     return V_GE;
   }
@@ -439,7 +442,7 @@ div_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
     PPL_ASSERT(round_up(dir));
     mpz_cdiv_q(to.get_mpz_t(), n, d);
     if (round_strict_relation(dir)) {
-      return (mpz_divisible_p(n, d) != 0) ? V_EQ : V_LT;
+      return exact ? V_EQ : V_LT;
     }
     return V_LE;
   }

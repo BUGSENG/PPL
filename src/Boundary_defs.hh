@@ -632,7 +632,11 @@ add_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   should_shrink = (normal_is_open(type1, x1, info1)
                    || normal_is_open(type2, x2, info2));
   bool check = (To_Info::check_inexact || (!should_shrink && To_Info::store_open));
-  // FIXME: extended handling is not needed
+  // Keep checked policy dispatch. These tests recognize the interval-side
+  // infinity, not every special value a boundary type/policy can encode.
+  // Native floating and finite-only GMP policies eliminate the generic
+  // extended checks already; bypassing the wrapper for other policies also
+  // requires preserving their special values, overflow rules and aliases.
   Result r = add_assign_r(to, x1, x2, round_dir_check(to_type, check));
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
@@ -657,7 +661,7 @@ sub_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   should_shrink = (normal_is_open(type1, x1, info1)
                    || normal_is_open(type2, x2, info2));
   bool check = (To_Info::check_inexact || (!should_shrink && To_Info::store_open));
-  // FIXME: extended handling is not needed
+  // Preserve checked policy dispatch, as for addition above.
   Result r = sub_assign_r(to, x1, x2, round_dir_check(to_type, check));
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
@@ -682,7 +686,7 @@ mul_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
                    || normal_is_open(type2, x2, info2));
   bool check = (To_Info::check_inexact || (!should_shrink && To_Info::store_open));
   PPL_ASSERT(x1 != Constant<0>::value && x2 != Constant<0>::value);
-  // FIXME: extended handling is not needed
+  // Preserve checked policy dispatch, as for addition above.
   Result r = mul_assign_r(to, x1, x2, round_dir_check(to_type, check));
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
@@ -736,7 +740,7 @@ div_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
                    || normal_is_open(type2, x2, info2));
   bool check = (To_Info::check_inexact || (!should_shrink && To_Info::store_open));
   PPL_ASSERT(x1 != Constant<0>::value && x2 != Constant<0>::value);
-  // FIXME: extended handling is not needed
+  // Preserve checked policy dispatch, as for addition above.
   Result r = div_assign_r(to, x1, x2, round_dir_check(to_type, check));
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
