@@ -165,4 +165,4 @@ main(void) {
   return 77;
 }
 
-#endif /* Polyhedra and deterministic timeouts are supported. */
+#endif /* defined(PPL_TEST_Polyhedron) && !defined(PPL_THREAD_SAFE) */
