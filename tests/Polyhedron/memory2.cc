@@ -40,6 +40,11 @@ namespace {
 
 bool before_main;
 
+void
+disable_allocator_logging() {
+  before_main = true;
+}
+
 unsigned long mallocated = 0;
 unsigned long reallocated = 0;
 unsigned long freed = 0;
@@ -77,7 +82,8 @@ extern "C" {
 extern "C" void*
 cxx_malloc(size_t size) {
   if (mallocated >= malloc_threshold) {
-    nout << "std::bad_alloc thrown from cxx_malloc()" << endl;
+    if (!before_main)
+      nout << "std::bad_alloc thrown from cxx_malloc()" << endl;
     throw std::bad_alloc();
   }
 
@@ -89,8 +95,9 @@ cxx_malloc(size_t size) {
     return p;
   }
 
-  nout << "malloc() returned 0: std::bad_alloc thrown from cxx_malloc()"
-       << endl;
+  if (!before_main)
+    nout << "malloc() returned 0: std::bad_alloc thrown from cxx_malloc()"
+         << endl;
   throw std::bad_alloc();
 }
 
@@ -123,8 +130,9 @@ cxx_realloc(void* q, size_t old_size, size_t new_size) {
       return p;
     }
 
-    nout << "malloc() returned 0: std::bad_alloc thrown from cxx_malloc()"
-         << endl;
+    if (!before_main)
+      nout << "malloc() returned 0: std::bad_alloc thrown from cxx_malloc()"
+           << endl;
     throw std::bad_alloc();
   }
 
@@ -145,8 +153,9 @@ cxx_realloc(void* q, size_t old_size, size_t new_size) {
     return p;
   }
 
-  nout << "malloc() returned 0: std::bad_alloc thrown from cxx_malloc()"
-       << endl;
+  if (!before_main)
+    nout << "malloc() returned 0: std::bad_alloc thrown from cxx_malloc()"
+         << endl;
   throw std::bad_alloc();
 }
 
@@ -346,6 +355,10 @@ ppl_set_GMP_memory_allocation_functions() {
 
 int
 main() TRY {
+  // Exit callbacks run in reverse registration order.  Disable diagnostics
+  // before nout and vnout are destroyed, including exit() and exception paths.
+  if (std::atexit(disable_allocator_logging) != 0)
+    throw std::runtime_error("Cannot register allocator logging cleanup.");
   before_main = false;
 
   set_handlers();
