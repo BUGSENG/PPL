@@ -918,7 +918,18 @@ AC_CHECK_DECLS([ffs],
 #endif
                ])
 AC_CHECK_DECLS([getenv,strtof,strtod,strtold,strtoll,strtoull], , , [#include <cstdlib>])
-AC_CHECK_DECLS([fma,fmaf,fmal,rintf,rintl], , , [#include <cmath>])
+AC_CHECK_DECLS([fmaf,fmal,rintf,rintl], , , [#include <cmath>])
+# Select the double overload: C++ math headers can expose an overload set.
+AC_CACHE_CHECK([whether double fma is declared], [ppl_cv_have_decl_fma],
+  [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <cmath>]], [[
+     double (*ppl_fma)(double, double, double) = &::fma;
+     (void) ppl_fma;
+   ]])],
+   [ppl_cv_have_decl_fma=yes], [ppl_cv_have_decl_fma=no])])
+AS_IF([test x$ppl_cv_have_decl_fma = xyes],
+  [AC_DEFINE([HAVE_DECL_FMA], [1],
+             [Define to 1 if double fma is declared, and to 0 otherwise.])],
+  [AC_DEFINE([HAVE_DECL_FMA], [0])])
 
 # Checks for the availability of "fast" integral types.
 AC_CHECK_TYPES([int_fast16_t,int_fast32_t,int_fast64_t,uint_fast16_t,uint_fast32_t,uint_fast64_t])
