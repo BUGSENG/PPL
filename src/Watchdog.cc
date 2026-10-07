@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <csignal>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <cerrno>
 #include <string>
@@ -88,10 +89,27 @@ throw_syscall_error(const char* syscall_name, int error = errno) {
   throw std::runtime_error(std::string(syscall_name) + ": " + strerror(error));
 }
 
+template <typename Interval>
+bool
+valid_timer_interval(const Interval& interval) noexcept {
+  if (interval.tv_sec < 0
+      || interval.tv_usec < 0 || interval.tv_usec >= 1000000) {
+    return false;
+  }
+  if constexpr (std::numeric_limits<decltype(interval.tv_sec)>::digits
+                > std::numeric_limits<long>::digits) {
+    return interval.tv_sec <= std::numeric_limits<long>::max();
+  }
+  return true;
+}
+
 void
 my_getitimer(int which, struct itimerval* value) {
   if (getitimer(which, value) != 0) {
     throw_syscall_error("getitimer");
+  }
+  if (!valid_timer_interval(value->it_value)) {
+    throw std::runtime_error("getitimer returned an invalid timer interval");
   }
 }
 
@@ -188,7 +206,7 @@ PPL::Watchdog::handle_timeout(int) {
   const int saved_errno = errno;
   const int result = getitimer(THE_TIMER, &timer_status);
   errno = saved_errno;
-  if (result == 0
+  if (result == 0 && valid_timer_interval(timer_status.it_value)
       && (timer_status.it_value.tv_sec != 0
           || timer_status.it_value.tv_usec != 0)) {
     return;

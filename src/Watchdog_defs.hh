@@ -57,9 +57,17 @@ struct Watchdog_Traits {
   watchdog event; existing watchdogs remain usable.
 
   A signal left pending by an earlier timer is ignored when the current
-  timer can be read and is still armed. If that read fails, the signal is
-  processed as a timeout; suppression of delayed notifications requires
-  a successful timer-state read.
+  timer can be read and is still armed. A valid remaining interval has
+  nonnegative seconds representable by long and nonnegative microseconds,
+  with fewer than 1000000 microseconds.
+  If that read fails or returns an invalid interval, the signal is processed
+  as a timeout; suppression of delayed notifications requires a valid
+  timer-state read. This fallback cannot preserve the deadline of a still
+  armed replacement timer when the notification is stale.
+
+  Construction throws std::runtime_error if a successful timer-state read
+  returns an invalid interval. Cancellation treats such a read like a syscall
+  failure, retaining the old timer as a checkpoint for the remaining events.
 
   The facility reserves its process interval timer and signal: SIGPROF
   (ITIMER_PROF), or SIGALRM (ITIMER_REAL) on Cygwin, GNU Hurd and profiling

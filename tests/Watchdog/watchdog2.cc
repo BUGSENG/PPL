@@ -51,6 +51,10 @@ bool queued_signal = false;
 bool in_handler = false;
 bool clobber_get_errno = false;
 bool clobber_set_errno = false;
+enum class Malformed_Get {
+  none, negative_seconds, negative_microseconds, large_microseconds
+};
+Malformed_Get malformed_get = Malformed_Get::none;
 bool expire_after_set = false;
 bool deliver_after_get = false;
 bool deliver_before_block = false;
@@ -127,6 +131,21 @@ get(int, itimerval* result) {
     return -1;
   }
   *result = value;
+  // Corrupt only the successful read's snapshot, never the physical timer.
+  switch (malformed_get) {
+  case Malformed_Get::negative_seconds:
+    result->it_value.tv_sec = -1;
+    break;
+  case Malformed_Get::negative_microseconds:
+    result->it_value.tv_usec = -1;
+    break;
+  case Malformed_Get::large_microseconds:
+    result->it_value.tv_usec = 1000000;
+    break;
+  case Malformed_Get::none:
+    break;
+  }
+  malformed_get = Malformed_Get::none;
   if (deliver_after_get && !in_handler) {
     deliver_after_get = false;
     deliver();
@@ -1600,6 +1619,226 @@ test35() {
     && fatal_time_overflow(2);
 }
 
+const Timer::Malformed_Get malformed_values[] = {
+  Timer::Malformed_Get::negative_seconds,
+  Timer::Malformed_Get::negative_microseconds,
+  Timer::Malformed_Get::large_microseconds
+};
+
+bool
+valid_upper_fraction() {
+  Caller_Mask mask(Timer::signum);
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  std::optional<Watchdog> old;
+  old.emplace(5, new_interrupt);
+  Timer::expire();
+  old.reset();
+  {
+    Watchdog current(100, existing_interrupt);
+    // One microsecond elapses on the valid new physical timer. This
+    // boundary check does not use the centisecond callback-time oracle.
+    Timer::value.it_value.tv_sec = 0;
+    Timer::value.it_value.tv_usec = 999999;
+    mask.restore();
+    Watchdog later(200, existing_interrupt);
+    if (!check(new_interrupts == 0 && existing_interrupts == 0
+                 && Timer::value.it_value.tv_sec == 0
+                 && Timer::value.it_value.tv_usec == 999999,
+               "a valid upper fractional snapshot was rejected or changed"))
+      return false;
+  }
+  return check(Timer::remaining(0), "valid snapshot retained an active timer");
+}
+
+template <bool Flag_Handler>
+bool
+malformed_registration(Timer::Malformed_Get kind) {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  const long start = Timer::now;
+  {
+    Watchdog first(10, existing_interrupt);
+    Timer::elapse(7);
+    const long before = Timer::allocations();
+    const unsigned int sets = Timer::set_calls;
+    Timer::malformed_get = kind;
+    bool rejected = false;
+    try {
+      auto invalid = make_watchdog<Flag_Handler>(2, holder, flag);
+    }
+    catch (const std::runtime_error& error) {
+      rejected = std::strcmp(error.what(),
+                             "getitimer returned an invalid timer interval") == 0;
+    }
+    if (!check(rejected && Timer::malformed_get == Timer::Malformed_Get::none,
+               "malformed read did not reject the new registration")
+        || !check(Timer::allocations() == before && holder == nullptr,
+                  "malformed read retained the rejected handler")
+        || !check(Timer::remaining(7) && Timer::set_calls == sets,
+                  "malformed read changed the existing timer"))
+      return false;
+    auto second = make_watchdog<Flag_Handler>(2, holder, flag);
+    Timer::fire();
+    if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+               "registration did not recover after a malformed read")
+        || !check(existing_interrupts == 0 && Timer::remaining(5),
+                  "registration retry changed the original deadline"))
+      return false;
+    Timer::fire();
+  }
+  return check(existing_interrupts == 1 && existing_time == start + 10,
+               "malformed read or retry lost the original expiration")
+    && check(Timer::remaining(0), "malformed registration retained a timer");
+}
+
+bool
+test36() {
+  if (!warm_up() || !valid_upper_fraction())
+    return false;
+  for (const auto kind : malformed_values) {
+    if (!malformed_registration<false>(kind)
+        || !malformed_registration<true>(kind))
+      return false;
+  }
+  return true;
+}
+
+template <bool Flag_Handler>
+bool
+malformed_cancellation(Timer::Malformed_Get kind) {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  const long start = Timer::now;
+  {
+    std::optional<Watchdog> first;
+    make_optional_watchdog<Flag_Handler>(first, 5, holder, flag);
+    Watchdog later(10, existing_interrupt);
+    Timer::elapse(2);
+    const unsigned int sets = Timer::set_calls;
+    Timer::malformed_get = kind;
+    first.reset();
+    if (!check(Timer::malformed_get == Timer::Malformed_Get::none
+                 && Timer::remaining(2) && Timer::set_calls == sets,
+               "malformed cancellation did not retain the old checkpoint"))
+      return false;
+    Timer::fire();
+    if (!check(new_interrupts == 0 && holder == nullptr
+                 && existing_interrupts == 0 && Timer::remaining(5),
+               "retained checkpoint invoked a cancelled or future handler"))
+      return false;
+    Timer::fire();
+  }
+  return check(new_interrupts == 0 && holder == nullptr
+                 && existing_interrupts == 1 && existing_time == start + 10,
+               "malformed cancellation lost the later deadline")
+    && check(Timer::remaining(0), "malformed cancellation retained a timer");
+}
+
+bool
+test37() {
+  for (const auto kind : malformed_values) {
+    if (!malformed_cancellation<false>(kind)
+        || !malformed_cancellation<true>(kind))
+      return false;
+  }
+  return true;
+}
+
+template <bool Flag_Handler>
+bool
+malformed_expiration(Timer::Malformed_Get kind, bool survivor) {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  callback_context = true;
+  {
+    auto first = make_watchdog<Flag_Handler>(5, holder, flag);
+    std::optional<Watchdog> later;
+    if (survivor)
+      later.emplace(10, existing_interrupt);
+    Timer::malformed_get = kind;
+    Timer::clobber_get_errno = true;
+    Timer::clobber_set_errno = survivor;
+    clobber_callback_errno = !Flag_Handler;
+    errno = EDOM;
+    bool allocation_free;
+    {
+      Fail_Allocation failure(0);
+      Timer::fire();
+      allocation_free = Test_Allocation::countdown == 0;
+    }
+    if (!check(allocation_free && errno == EDOM
+                 && Timer::malformed_get == Timer::Malformed_Get::none
+                 && !Timer::clobber_get_errno && !Timer::clobber_set_errno
+                 && !clobber_callback_errno,
+               "malformed signal read allocated or failed to preserve errno")
+        || !check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+                  "malformed signal read lost a genuine expiration")
+        || !check(existing_interrupts == 0 && Timer::remaining(survivor ? 5 : 0),
+                  "malformed signal read lost its later event"))
+      return false;
+    if (survivor)
+      Timer::fire();
+  }
+  return check(existing_interrupts == (survivor ? 1 : 0) && callback_context,
+               "malformed signal read changed callback context or delivery")
+    && check(Timer::remaining(0), "malformed expiration retained a timer");
+}
+
+template <bool Flag_Handler>
+bool
+unavailable_stale_snapshot() {
+  Caller_Mask mask(Timer::signum);
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  std::optional<Watchdog> old;
+  old.emplace(5, new_interrupt);
+  Timer::expire();
+  old.reset();
+  auto current = make_watchdog<Flag_Handler>(20, holder, flag);
+  Timer::malformed_get = Timer::Malformed_Get::negative_seconds;
+  Timer::clobber_get_errno = true;
+  errno = EDOM;
+  bool allocation_free;
+  {
+    Fail_Allocation failure(0);
+    mask.restore();
+    allocation_free = Test_Allocation::countdown == 0;
+  }
+  // An unusable snapshot follows the existing failed-read policy. With an
+  // old notification, that fallback can invoke a future handler early;
+  // it cannot promise the timing guarantees of a valid positive snapshot.
+  const bool ok = allocation_free && errno == EDOM
+    && Timer::malformed_get == Timer::Malformed_Get::none
+    && !Timer::clobber_get_errno && Timer::remaining(20)
+    && (Flag_Handler ? holder == &flag : new_interrupts == 1);
+  // Delivery never clears the new physical timer, even when the fallback
+  // has marked its event expired. Explicitly disarm it for fixture cleanup.
+  itimerval stopped = {};
+  Timer::set(0, &stopped, nullptr);
+  return check(ok, "unavailable stale snapshot did not follow failed-read policy");
+}
+
+bool
+test38() {
+  for (const auto kind : malformed_values) {
+    if (!malformed_expiration<false>(kind, false)
+        || !malformed_expiration<true>(kind, false)
+        || !malformed_expiration<false>(kind, true)
+        || !malformed_expiration<true>(kind, true))
+      return false;
+  }
+  return unavailable_stale_snapshot<false>()
+    && unavailable_stale_snapshot<true>();
+}
+
 } // namespace
 
 int
@@ -1611,7 +1850,8 @@ main(int argc, char** argv) {
     test06, test07, test08, test09, test10,
     test11, test12, test13, test14, test15, test16, test17, test18, test19,
     test20, test21, test22, test23, test24, test25, test26, test27,
-    test28, test29, test30, test31, test32, test33, test34, test35
+    test28, test29, test30, test31, test32, test33, test34, test35,
+    test36, test37, test38
   };
   const int count = static_cast<int>(sizeof(tests) / sizeof(tests[0]));
   int selected = 0;
