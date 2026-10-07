@@ -65,7 +65,7 @@ itimerval PPL::Watchdog::current_timer_status;
 // Pass this to setitimer().
 itimerval PPL::Watchdog::signal_once;
 
-// Last time value we set the timer to.
+// Elapsed time from time_so_far to the currently armed timeout.
 PPL::Implementation::Watchdog::Time PPL::Watchdog::last_time_requested;
 
 // Records the time elapsed since last fresh start.
@@ -151,11 +151,11 @@ PPL::Watchdog::handle_timeout(int) {
     time_so_far += last_time_requested;
     if (!pending.empty()) {
       WD_Pending_List::iterator i = pending.begin();
-      do {
+      while (i != pending.end() && i->deadline() <= time_so_far) {
         i->handler().act();
         i->expired_flag() = true;
         i = pending.erase(i);
-      } while (i != pending.end() && i->deadline() <= time_so_far);
+      }
       if (pending.empty()) {
         alarm_clock_running = false;
       }
@@ -219,30 +219,38 @@ PPL::Watchdog::new_watchdog_event(long csecs,
 }
 
 void
-PPL::Watchdog::remove_watchdog_event(WD_Pending_List::iterator position) {
+PPL::Watchdog::remove_watchdog_event(WD_Pending_List::iterator position) noexcept {
   using namespace Implementation::Watchdog;
   assert(!pending.empty());
-  if (position == pending.begin()) {
-    WD_Pending_List::iterator next = position;
-    ++next;
-    if (next != pending.end()) {
-      const Time first_deadline(position->deadline());
-      Time next_deadline(next->deadline());
-      if (first_deadline != next_deadline) {
-        Time time_to_shoot;
-        get_timer(time_to_shoot);
-        Time elapsed_time(last_time_requested);
-        elapsed_time -= time_to_shoot;
-        time_so_far += elapsed_time;
-        next_deadline -= first_deadline;
-        time_to_shoot += next_deadline;
-        set_timer(time_to_shoot);
+  try {
+    if (position == pending.begin()) {
+      WD_Pending_List::iterator next = position;
+      ++next;
+      if (next != pending.end()) {
+        if (position->deadline() != next->deadline()) {
+          Time time_to_shoot;
+          get_timer(time_to_shoot);
+          Time current_time(time_so_far);
+          current_time += last_time_requested - time_to_shoot;
+          // An earlier failed cancellation may have retained a timer
+          // whose deadline differs from the first pending event.
+          Time next_interval(next->deadline() - current_time);
+          if (next_interval == Time(0)) {
+            next_interval = reschedule_time;
+          }
+          set_timer(next_interval);
+          time_so_far = current_time;
+        }
+      }
+      else {
+        stop_timer();
+        alarm_clock_running = false;
       }
     }
-    else {
-      stop_timer();
-      alarm_clock_running = false;
-    }
+  }
+  catch (...) {
+    // Retain the old timer and its bookkeeping. Its timeout is a
+    // checkpoint which will process only events that are actually due.
   }
   pending.erase(position);
 }

@@ -66,8 +66,14 @@ public:
   */
   Watchdog(long csecs, void (* const function)());
 
-  //! Destructor.
-  ~Watchdog();
+  /*! \brief
+    Cancels this watchdog's pending event and releases its handler.
+
+    Cancellation does not throw if a timer system call fails. In that case,
+    the previously armed timer is retained as a checkpoint for any remaining
+    watchdogs; their handlers are invoked only when their deadlines are due.
+  */
+  ~Watchdog() noexcept;
 
 #if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION
 
@@ -103,7 +109,8 @@ private:
   // Pass this to setitimer().
   static itimerval signal_once;
 
-  // Last time value we set the timer to.
+  // Elapsed time from time_so_far to the currently armed timeout.
+  // Includes earlier timeouts deferred while in a critical section.
   static Implementation::Watchdog::Time last_time_requested;
 
   //! Sets the timer value to \p time.
@@ -134,7 +141,7 @@ private:
                      bool& expired_flag);
 
   //! Handles the removal of the watchdog event referred by \p position.
-  void remove_watchdog_event(WD_Pending_List::iterator position);
+  void remove_watchdog_event(WD_Pending_List::iterator position) noexcept;
 
   //! Whether the alarm clock is running.
   static volatile bool alarm_clock_running;

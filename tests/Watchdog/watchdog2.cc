@@ -1,4 +1,4 @@
-/* Deterministic tests for Watchdog construction failures.
+/* Deterministic tests for Watchdog construction and cancellation failures.
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include "throw_on_allocation.hh"
@@ -41,6 +42,9 @@ void (*handler)(int) = nullptr;
 int signum = 0;
 bool fail_get = false;
 bool fail_set = false;
+unsigned int fire_before_get = 0;
+unsigned int get_calls = 0;
+unsigned int set_calls = 0;
 long allocations_at_failure = 0;
 
 long
@@ -50,8 +54,15 @@ allocations() {
   return static_cast<const volatile long&>(Test_Allocation::outstanding);
 }
 
+void fire();
+
 int
 get(int, itimerval* result) {
+  ++get_calls;
+  while (fire_before_get != 0) {
+    --fire_before_get;
+    fire();
+  }
   if (fail_get) {
     fail_get = false;
     allocations_at_failure = allocations();
@@ -64,6 +75,7 @@ get(int, itimerval* result) {
 
 int
 set(int, const itimerval* next, itimerval* previous) {
+  ++set_calls;
   if (fail_set) {
     fail_set = false;
     allocations_at_failure = allocations();
@@ -169,6 +181,16 @@ make_watchdog(long csecs, const Flag* volatile& holder, Flag& flag) {
     return Watchdog(csecs, holder, flag);
   else
     return Watchdog(csecs, new_interrupt);
+}
+
+template <bool Flag_Handler>
+void
+make_optional_watchdog(std::optional<Watchdog>& watchdog, long csecs,
+                       const Flag* volatile& holder, Flag& flag) {
+  if constexpr (Flag_Handler)
+    watchdog.emplace(csecs, holder, flag);
+  else
+    watchdog.emplace(csecs, new_interrupt);
 }
 
 template <bool Flag_Handler>
@@ -492,6 +514,344 @@ test10() {
     && equal_deadlines<false>() && equal_deadlines<true>();
 }
 
+// Code review found that timer-call failures during destruction escaped
+// the nonthrowing destructor. The cancellation failure cases reproduce that
+// termination in the pre-repair implementation and check the recovery paths.
+template <bool Flag_Handler>
+bool
+failed_last_stop(bool replace_before_expiration, long replacement_duration) {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  const long before = Timer::allocations();
+  {
+    auto watchdog = make_watchdog<Flag_Handler>(5, holder, flag);
+    Timer::fail_set = true;
+  }
+  if (!check(!Timer::fail_set, "last cancellation did not attempt timer stop")
+      || !check(Timer::allocations() == before,
+                "failed last cancellation retained its handler")
+      || !check(Timer::remaining(5), "failed stop changed the timer")
+      || !check(new_interrupts == 0 && holder == nullptr,
+                "cancellation invoked its handler"))
+    return false;
+  if (replace_before_expiration) {
+    // An empty pending queue can still have the cancelled event's timer.
+    // A new deadline must be measured from this registration, whether it
+    // precedes or follows the old remaining interval.
+    auto replacement
+      = make_watchdog<Flag_Handler>(replacement_duration, holder, flag);
+    const bool old_checkpoint = replacement_duration > 5;
+    if (!check(Timer::remaining(old_checkpoint ? 5 : replacement_duration),
+               "replacement armed the wrong interval"))
+      return false;
+    Timer::fire();
+    if (old_checkpoint) {
+      if (!check(new_interrupts == 0 && holder == nullptr,
+                 "old expiration invoked the replacement early")
+          || !check(Timer::remaining(replacement_duration - 5),
+                    "old expiration changed the replacement deadline"))
+        return false;
+      Timer::fire();
+    }
+    if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+               "replacement did not expire at its deadline"))
+      return false;
+  }
+  else {
+    Timer::fire();
+    if (!check(Timer::remaining(0), "stale expiration rearmed an empty queue")
+        || !check(new_interrupts == 0 && holder == nullptr,
+                  "stale expiration invoked a cancelled handler"))
+      return false;
+  }
+  return retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+}
+
+bool
+test11() {
+  return warm_up()
+    && failed_last_stop<false>(false, 0)
+    && failed_last_stop<true>(false, 0)
+    && failed_last_stop<false>(true, 2)
+    && failed_last_stop<true>(true, 2)
+    && failed_last_stop<false>(true, 20)
+    && failed_last_stop<true>(true, 20);
+}
+
+template <bool Flag_Handler>
+bool
+failed_first_cancellation(bool fail_read) {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  {
+    std::optional<Watchdog> first;
+    make_optional_watchdog<Flag_Handler>(first, 10, holder, flag);
+    Watchdog later(20, existing_interrupt);
+    Timer::elapse(7);
+    const long before = Timer::allocations();
+    Timer::fail_get = fail_read;
+    Timer::fail_set = !fail_read;
+    first.reset();
+    if (!check(!Timer::fail_get && !Timer::fail_set,
+               "cancellation did not consume the timer failure")
+        || !check(Timer::allocations() == before - 1,
+                  "failed cancellation retained its handler")
+        || !check(Timer::remaining(7),
+                  "failed cancellation changed the old timer"))
+      return false;
+    Timer::fire();
+    if (!check(new_interrupts == 0 && holder == nullptr,
+               "old expiration invoked a cancelled handler")
+        || !check(existing_interrupts == 0,
+                  "old expiration invoked a later handler early")
+        || !check(Timer::remaining(10),
+                  "old expiration changed the later deadline"))
+      return false;
+    Timer::fire();
+  }
+  return check(existing_interrupts == 1,
+               "later watcher did not expire at its deadline")
+    && check(Timer::remaining(0), "later watcher left an active timer")
+    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+}
+
+bool
+test12() {
+  return failed_first_cancellation<false>(true)
+    && failed_first_cancellation<true>(true);
+}
+
+bool
+test13() {
+  return failed_first_cancellation<false>(false)
+    && failed_first_cancellation<true>(false);
+}
+
+template <bool Flag_Handler>
+bool
+cancel_without_timer_change(bool equal_deadline) {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  {
+    std::optional<Watchdog> cancelled;
+    Watchdog retained(10, existing_interrupt);
+    // A newly inserted equal deadline precedes the existing event, so
+    // this covers first-event removal with an equal-deadline successor.
+    make_optional_watchdog<Flag_Handler>(cancelled,
+                                        equal_deadline ? 10 : 20, holder, flag);
+    const unsigned int gets_before = Timer::get_calls;
+    const unsigned int sets_before = Timer::set_calls;
+    const long allocations_before = Timer::allocations();
+    cancelled.reset();
+    if (!check(Timer::get_calls == gets_before
+                 && Timer::set_calls == sets_before,
+               "non-earliest cancellation called a timer syscall")
+        || !check(Timer::allocations() == allocations_before - 1,
+                  "non-earliest cancellation retained its handler")
+        || !check(Timer::remaining(10),
+                  "non-earliest cancellation changed the deadline"))
+      return false;
+    Timer::fire();
+  }
+  return check(existing_interrupts == 1,
+               "retained watcher did not expire")
+    && check(new_interrupts == 0 && holder == nullptr,
+             "non-earliest cancellation invoked its handler")
+    && check(Timer::remaining(0), "retained watcher left an active timer");
+}
+
+bool
+test14() {
+  return cancel_without_timer_change<false>(false)
+    && cancel_without_timer_change<true>(false)
+    && cancel_without_timer_change<false>(true)
+    && cancel_without_timer_change<true>(true);
+}
+
+template <bool Flag_Handler>
+bool
+chained_cancellation(bool fail_second_read) {
+  Flag flag;
+  const Flag* volatile first_holder = nullptr;
+  const Flag* volatile second_holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  {
+    std::optional<Watchdog> first;
+    std::optional<Watchdog> second;
+    make_optional_watchdog<Flag_Handler>(first, 5, first_holder, flag);
+    make_optional_watchdog<Flag_Handler>(second, 10, second_holder, flag);
+    Watchdog later(15, existing_interrupt);
+    Timer::fail_get = true;
+    first.reset();
+    if (!check(!Timer::fail_get, "first cancellation did not read the timer"))
+      return false;
+    Timer::elapse(2);
+    Timer::fail_get = fail_second_read;
+    second.reset();
+    if (!check(!Timer::fail_get,
+               "second cancellation did not consume the timer failure")
+        || !check(Timer::remaining(fail_second_read ? 2 : 12),
+                  "chained cancellation changed the later deadline"))
+      return false;
+    if (fail_second_read) {
+      Timer::fire();
+      if (!check(existing_interrupts == 0 && new_interrupts == 0
+                   && first_holder == nullptr && second_holder == nullptr,
+                 "old expiration invoked a cancelled or future handler")
+          || !check(Timer::remaining(10),
+                    "repeated read failure changed the later deadline"))
+        return false;
+    }
+    Timer::fire();
+  }
+  return check(existing_interrupts == 1,
+               "later watcher did not expire after chained cancellation")
+    && check(new_interrupts == 0
+               && first_holder == nullptr && second_holder == nullptr,
+             "chained cancellation invoked a cancelled handler")
+    && check(Timer::remaining(0), "chained cancellation left an active timer")
+    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+}
+
+bool
+test15() {
+  return chained_cancellation<false>(false)
+    && chained_cancellation<true>(false)
+    && chained_cancellation<false>(true)
+    && chained_cancellation<true>(true);
+}
+
+template <bool Flag_Handler>
+bool
+failed_stop_while_unwinding() {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  const long before = Timer::allocations();
+  bool caught = false;
+  try {
+    auto watchdog = make_watchdog<Flag_Handler>(5, holder, flag);
+    Timer::fail_set = true;
+    throw 7;
+  }
+  catch (int value) {
+    caught = value == 7;
+  }
+  if (!check(caught, "failed stop lost the original exception")
+      || !check(!Timer::fail_set, "unwinding did not attempt timer stop")
+      || !check(Timer::allocations() == before,
+                "failed stop during unwinding retained its handler"))
+    return false;
+  Timer::fire();
+  return check(new_interrupts == 0 && holder == nullptr,
+               "stale expiration invoked a handler destroyed during unwinding")
+    && check(Timer::remaining(0), "unwinding left an active timer")
+    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+}
+
+bool
+test16() {
+  return warm_up() && failed_stop_while_unwinding<false>()
+    && failed_stop_while_unwinding<true>();
+}
+
+template <bool Flag_Handler>
+bool
+deferred_cancellation(unsigned int deferrals, long first_interval,
+                      long second_interval) {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  {
+    std::optional<Watchdog> first;
+    make_optional_watchdog<Flag_Handler>(first, 10, holder, flag);
+    Watchdog second(15, existing_interrupt);
+    Watchdog later(20, new_interrupt);
+    // Deliver the first alarm inside cancellation's critical section,
+    // just before reading the timer. Its elapsed span must survive the
+    // short deferrals used while the pending queue is being changed.
+    Timer::fire_before_get = deferrals;
+    first.reset();
+    if (!check(!Timer::fire_before_get,
+               "cancellation did not read the timer")
+        || !check(Timer::remaining(first_interval),
+                  "deferred cancellation changed the second deadline")
+        || !check(existing_interrupts == 0 && new_interrupts == 0
+                    && holder == nullptr,
+                  "critical-section alarm invoked a handler"))
+      return false;
+    Timer::fire();
+    if (!check(existing_interrupts == 1 && new_interrupts == 0,
+               "second watchdog did not expire after cancellation")
+        || !check(Timer::remaining(second_interval),
+                  "deferred cancellation changed the later deadline"))
+      return false;
+    Timer::fire();
+  }
+  return check(existing_interrupts == 1 && new_interrupts == 1
+                 && holder == nullptr,
+               "deferred cancellation lost an event or invoked its handler")
+    && check(Timer::remaining(0), "deferral left an active timer")
+    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+}
+
+bool
+test17() {
+  return deferred_cancellation<false>(1, 5, 5)
+    && deferred_cancellation<true>(1, 5, 5);
+}
+
+template <bool Flag_Handler>
+bool
+failed_error_allocation() {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  std::optional<Watchdog> watchdog;
+  make_optional_watchdog<Flag_Handler>(watchdog, 5, holder, flag);
+  const long before = Timer::allocations();
+  bool allocation_failed = false;
+  {
+    // Error-message construction can itself fail. Cancellation must also
+    // remove the event and release its handler on this exception path.
+    Fail_Allocation failure(0);
+    Timer::fail_set = true;
+    watchdog.reset();
+    allocation_failed = Test_Allocation::countdown < 0;
+  }
+  if (!check(allocation_failed, "error reporting did not attempt allocation")
+      || !check(!Timer::fail_set, "cancellation did not attempt timer stop")
+      || !check(Timer::allocations() == before - 1,
+                "failed error reporting retained its handler"))
+    return false;
+  Timer::fire();
+  return check(new_interrupts == 0 && holder == nullptr,
+               "stale expiration invoked the failed-error handler")
+    && check(Timer::remaining(0), "failed error reporting left an active timer")
+    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+}
+
+bool
+test18() {
+  return failed_error_allocation<false>() && failed_error_allocation<true>();
+}
+
+bool
+test19() {
+  // At the seventh deferral 16 centiseconds have elapsed, so the second
+  // deadline at 15 is already due. Arm the short reschedule interval;
+  // its alarm at 17 must leave three centiseconds until the last event.
+  return deferred_cancellation<false>(7, 1, 3)
+    && deferred_cancellation<true>(7, 1, 3);
+}
+
 } // namespace
 
 int
@@ -499,7 +859,8 @@ main(int argc, char** argv) {
   Watchdog::initialize();
   bool (*const tests[])() = {
     test01, test02, test03, test04, test05,
-    test06, test07, test08, test09, test10
+    test06, test07, test08, test09, test10,
+    test11, test12, test13, test14, test15, test16, test17, test18, test19
   };
   const int count = static_cast<int>(sizeof(tests) / sizeof(tests[0]));
   int selected = 0;

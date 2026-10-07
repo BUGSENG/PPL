@@ -79,18 +79,23 @@ Watchdog::Watchdog(long csecs, void (* const function)())
 }
 
 inline
-Watchdog::~Watchdog() {
+Watchdog::~Watchdog() noexcept {
   if (!expired) {
+    const bool was_in_critical_section = in_critical_section;
     in_critical_section = true;
     remove_watchdog_event(pending_position);
-    in_critical_section = false;
+    in_critical_section = was_in_critical_section;
   }
   delete &handler;
 }
 
 inline void
 Watchdog::reschedule() {
+  const Implementation::Watchdog::Time elapsed(last_time_requested);
   set_timer(reschedule_time);
+  // The interrupted timeout still contributes to elapsed time when the
+  // deferred signal can finally process the pending events.
+  last_time_requested += elapsed;
 }
 
 #else // !(PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION)
@@ -110,7 +115,7 @@ Watchdog::Watchdog(long /* csecs */, void (* /* function */)()) {
 }
 
 inline
-Watchdog::~Watchdog() {
+Watchdog::~Watchdog() noexcept {
 }
 
 #endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION
