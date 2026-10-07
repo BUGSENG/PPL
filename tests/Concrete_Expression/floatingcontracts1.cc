@@ -1,0 +1,450 @@
+/* Test floating error caches, multiplication policies and symbolic joins.
+   Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+Distributed under the GNU Affero General Public License, version 3 only. */
+
+#include "ppl_test.hh"
+#include "C_Expr_defs.hh"
+#include <cfenv>
+#include <cmath>
+#include <limits>
+#include <type_traits>
+
+namespace {
+
+struct Tracked_Interval_Policy : Floating_Real_Open_Interval_Info_Policy {
+  const_bool_nodef(check_inexact, true);
+};
+
+typedef Interval_Info_Bitset<unsigned long, Tracked_Interval_Policy>
+  Tracked_Interval_Info;
+typedef Interval_Info_Bitset<unsigned,
+                            Floating_Real_Closed_Interval_Info_Policy>
+  Closed_Interval_Info;
+
+struct Closed_Extended_Interval_Policy
+  : Floating_Real_Closed_Interval_Info_Policy {
+  const_bool_nodef(may_contain_infinity, true);
+};
+typedef Interval_Info_Bitset<unsigned, Closed_Extended_Interval_Policy>
+  Closed_Extended_Interval_Info;
+
+template <typename Format>
+struct Three_Field_Format {
+  static const unsigned BASE = Format::BASE;
+  static const int EXPONENT_BIAS = Format::EXPONENT_BIAS;
+  static const unsigned MANTISSA_BITS = Format::MANTISSA_BITS;
+};
+
+struct Decimal_Format {
+  static const unsigned BASE = 10;
+  static const int EXPONENT_BIAS = 1;
+  static const unsigned MANTISSA_BITS = 1;
+};
+
+template <typename ITV>
+ITV interval(typename ITV::boundary_type lower,
+             typename ITV::boundary_type upper) {
+  ITV result(lower);
+  result.join_assign(upper);
+  return result;
+}
+
+mpq_class binary_power(int exponent) {
+  mpq_class result(1);
+  if (exponent < 0) {
+    result.get_den() <<= static_cast<unsigned>(-exponent);
+  }
+  else {
+    result.get_num() <<= static_cast<unsigned>(exponent);
+  }
+  return result;
+}
+
+template <typename Boundary>
+mpq_class exact(Boundary value) {
+  mpq_class result;
+  Checked::assign_mpq_numeric_float(result, value);
+  return result;
+}
+
+template <typename Format, typename ITV>
+bool cached_error() {
+  typedef typename ITV::boundary_type Boundary;
+  const int exponent = static_cast<int>(msb_position(Format::BASE))
+    * (1 - Format::EXPONENT_BIAS - static_cast<int>(Format::MANTISSA_BITS));
+  const mpq_class minimum = exact(std::numeric_limits<Boundary>::denorm_min());
+  const mpq_class error = std::max(binary_power(exponent), minimum);
+  const ITV& first = compute_absolute_error<ITV>(Format::floating_point_format);
+  const ITV& legacy
+    = Floating_Point_Expression<ITV, Format>::absolute_error;
+  const ITV saved(first);
+  if (!first.OK() || !first.is_bounded() || first.is_empty()
+      || first.lower() >= 0 || first.upper() <= 0
+      || exact(first.lower()) != -error || exact(first.upper()) != error
+      || first.lower_is_open() || first.upper_is_open()
+      || !legacy.OK() || legacy != first) {
+    return false;
+  }
+  for (unsigned i = 0; i != 4; ++i) {
+    const ITV& repeated
+      = compute_absolute_error<ITV>(Format::floating_point_format);
+    if (&repeated != &first || repeated != saved) {
+      return false;
+    }
+  }
+  return true;
+}
+
+template <typename ITV>
+bool every_cached_format() {
+  return cached_error<float_ieee754_half, ITV>()
+    && cached_error<float_ieee754_single, ITV>()
+    && cached_error<float_ieee754_double, ITV>()
+    && cached_error<float_ibm_single, ITV>()
+    && cached_error<float_ieee754_quad, ITV>()
+    && cached_error<float_intel_double_extended, ITV>();
+}
+
+bool cache_contracts() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok &= every_cached_format<fl_r_oc>()
+    && every_cached_format<Interval<float, Closed_Interval_Info>>()
+    && every_cached_format<Interval<float, Tracked_Interval_Info>>();
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  ok &= every_cached_format<db_r_oc>()
+    && every_cached_format<Interval<double, Closed_Interval_Info>>()
+    && every_cached_format<Interval<double, Tracked_Interval_Info>>();
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok &= every_cached_format<ld_r_oc>()
+    && every_cached_format<Interval<long double, Closed_Interval_Info>>()
+    && every_cached_format<Interval<long double, Tracked_Interval_Info>>();
+#endif
+  return ok;
+}
+
+template <typename ITV>
+class Oracle final : public FP_Oracle<C_Expr, ITV> {
+public:
+  Box<ITV> store;
+  Oracle() : store(2) {}
+  bool get_interval(dimension_type dim, ITV& result) const override {
+    result = store.get_interval(Variable(dim));
+    return true;
+  }
+  bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>&,
+                             ITV&) const override {
+    return false;
+  }
+  bool get_integer_expr_value(const Concrete_Expression<C_Expr>&,
+                              ITV&) const override {
+    return false;
+  }
+  bool get_associated_dimensions(const Approximable_Reference<C_Expr>& expr,
+                                std::set<dimension_type>& result) const override {
+    result = expr.dimensions;
+    return true;
+  }
+};
+
+template <typename ITV>
+bool encloses_product(const Linear_Form<ITV>& form,
+                      typename ITV::boundary_type x,
+                      typename ITV::boundary_type y) {
+  // Evaluate the returned affine form over an exact rational point.  This
+  // avoids using interval arithmetic itself as the enclosure oracle.
+  mpq_class lower = exact(form.inhomogeneous_term().lower());
+  mpq_class upper = exact(form.inhomogeneous_term().upper());
+  const mpq_class values[] = {exact(x), exact(y)};
+  for (unsigned i = 0; i != 2; ++i) {
+    const ITV& coefficient = form.coefficient(Variable(i));
+    const mpq_class a = exact(coefficient.lower()) * values[i];
+    const mpq_class b = exact(coefficient.upper()) * values[i];
+    lower += std::min(a, b);
+    upper += std::max(a, b);
+  }
+  const mpq_class product = values[0]*values[1];
+  return lower <= product && product <= upper;
+}
+
+template <typename ITV>
+bool multiplication_apis() {
+  typedef typename ITV::boundary_type Boundary;
+  typedef std::conditional_t<ANALYZED_FP_FORMAT == IEEE754_SINGLE,
+    float_ieee754_single,
+    std::conditional_t<ANALYZED_FP_FORMAT == IEEE754_DOUBLE,
+      float_ieee754_double, float_ieee754_quad>> Format;
+  static_assert(Format::floating_point_format == ANALYZED_FP_FORMAT,
+                "Unsupported test analyzed format");
+  typedef Linear_Form<ITV> Form;
+  const auto rounding = fpu_get_rounding_direction();
+  const Boundary maximum = std::numeric_limits<Boundary>::max();
+  const ITV narrow = interval<ITV>(Boundary(-0.5), Boundary(0.5));
+  const ITV wide = interval<ITV>(-maximum, maximum);
+  const ITV small = interval<ITV>(Boundary(-2), Boundary(3));
+  const ITV unit(1);
+  bool first = false;
+  if (!Implementation::select_multiplication_operand(wide, narrow, first)
+      || first
+      || !Implementation::select_multiplication_operand(narrow, wide, first)
+      || !first
+      || !Implementation::select_multiplication_operand(wide, wide, first)
+      || !first
+      || !Implementation::select_multiplication_operand(small, small, first)
+      || !first
+      || !Implementation::select_multiplication_operand(ITV(UNIVERSE), unit,
+                                                       first)
+      || first
+      || !Implementation::select_multiplication_operand(unit, ITV(UNIVERSE),
+                                                       first)
+      || !first
+      || Implementation::select_multiplication_operand(ITV(UNIVERSE),
+                                                       ITV(UNIVERSE), first)) {
+    return false;
+  }
+  const Concrete_Expression_Type type
+    = Concrete_Expression_Type::floating_point(Format::floating_point_format);
+  const Integer_Interval zero(mpz_class(0));
+  const Approximable_Reference<C_Expr> x(type, zero, 0), y(type, zero, 1);
+  const Binary_Operator<C_Expr> expression(type, Binary_Operator<C_Expr>::MUL,
+                                          &x, &y);
+  const std::map<dimension_type, Form> symbolic;
+  for (unsigned reverse = 0; reverse != 2; ++reverse) {
+    Oracle<ITV> oracle;
+    oracle.store.set_interval(Variable(reverse), wide);
+    oracle.store.set_interval(Variable(1-reverse), narrow);
+    Form concrete_result, legacy_result;
+    typedef Three_Field_Format<Format> Legacy_Format;
+    Multiplication_Floating_Point_Expression<ITV, Legacy_Format> legacy(
+      new Variable_Floating_Point_Expression<ITV, Legacy_Format>(0),
+      new Variable_Floating_Point_Expression<ITV, Legacy_Format>(1));
+    if (!linearize(expression, oracle, symbolic, concrete_result)
+        || !legacy.linearize(oracle.store, symbolic, legacy_result)) {
+      return false;
+    }
+    for (Boundary extreme : {-maximum, Boundary(0), maximum}) {
+      for (Boundary coefficient : {Boundary(-0.5), Boundary(0), Boundary(0.5)}) {
+        const Boundary xv = reverse ? coefficient : extreme;
+        const Boundary yv = reverse ? extreme : coefficient;
+        if (!encloses_product(concrete_result, xv, yv)
+            || !encloses_product(legacy_result, xv, yv)) {
+          return false;
+        }
+      }
+    }
+  }
+  return fpu_get_rounding_direction() == rounding;
+}
+
+bool multiplication_contracts() {
+  typedef FP_Interval::boundary_type Boundary;
+  typedef Interval<Boundary, Closed_Interval_Info> Finite_Interval;
+  const Boundary maximum = std::numeric_limits<Boundary>::max();
+  bool first = false;
+  // A full-width subtraction would overflow before it could be inspected
+  // under this finite-only policy; half-width comparison must remain valid.
+  std::feclearexcept(FE_OVERFLOW);
+  if (!Implementation::select_multiplication_operand(
+        interval<Finite_Interval>(-maximum, maximum),
+        interval<Finite_Interval>(Boundary(-1), Boundary(1)), first)
+      || first || std::fetestexcept(FE_OVERFLOW)) {
+    return false;
+  }
+  return multiplication_apis<FP_Interval>()
+    && multiplication_apis<Interval<Boundary, Closed_Extended_Interval_Info>>()
+    && multiplication_apis<Interval<Boundary, Tracked_Interval_Info>>();
+}
+
+bool legacy_descriptors() {
+  typedef FP_Interval::boundary_type Boundary;
+  // The IBM double descriptor has no floating_point_format field. Its
+  // legacy error must still instantiate and enclose the exact radix power.
+  const FP_Interval& ibm
+    = Floating_Point_Expression<FP_Interval, float_ibm_double>::absolute_error;
+  const mpq_class error = std::max(binary_power(-476),
+    exact(std::numeric_limits<Boundary>::denorm_min()));
+  const FP_Interval& decimal
+    = Floating_Point_Expression<FP_Interval, Decimal_Format>::absolute_error;
+  // Nonbinary descriptors keep their pow calculation as well as the
+  // documented three-field interface.
+  const Boundary tenth = std::pow(Boundary(10), Boundary(-1));
+  return ibm.OK() && ibm.is_bounded()
+    && exact(ibm.lower()) == -error && exact(ibm.upper()) == error
+    && decimal.OK() && decimal.is_bounded()
+    && decimal.lower() == -tenth && decimal.upper() == tenth;
+}
+
+template <typename Poly, typename ITV>
+bool midpoint_image(typename ITV::boundary_type lower,
+                    typename ITV::boundary_type upper,
+                    int value, bool exact_image, bool open = false) {
+  const Variable x(0), y(1);
+  Poly actual(2);
+  actual.add_constraint(x == value);
+  Linear_Form<ITV> form(x);
+  ITV coefficient = interval<ITV>(lower, upper);
+  // Force singleton/emptiness caches to be populated before the arithmetic.
+  if (!coefficient.OK() || coefficient.is_empty()) {
+    return false;
+  }
+  coefficient.is_singleton();
+  if (open) {
+    coefficient.remove_inf();
+    coefficient.remove_sup();
+  }
+  form *= coefficient;
+  const auto rounding = fpu_get_rounding_direction();
+  actual.affine_form_image(y, form);
+  const mpq_class a = exact(lower)*value;
+  const mpq_class b = exact(upper)*value;
+  const mpq_class lo = std::min(a, b), hi = std::max(a, b);
+  Poly expected(2);
+  expected.add_constraint(x == value);
+  if (open && ITV::info_type::store_open
+      && std::is_same<Poly, NNC_Polyhedron>::value) {
+    expected.add_constraint(Coefficient(lo.get_den())*y
+                            > Coefficient(lo.get_num()));
+    expected.add_constraint(Coefficient(hi.get_den())*y
+                            < Coefficient(hi.get_num()));
+  }
+  else {
+    expected.add_constraint(Coefficient(lo.get_den())*y
+                            >= Coefficient(lo.get_num()));
+    expected.add_constraint(Coefficient(hi.get_den())*y
+                            <= Coefficient(hi.get_num()));
+  }
+  if (!actual.OK() || !actual.contains(expected)
+      || (exact_image && actual != expected)
+      || fpu_get_rounding_direction() != rounding) {
+    nout << "midpoint image failed: " << lower << ", " << upper
+         << ", x=" << value << ", exact=" << exact_image << endl;
+    print_constraints(actual, "actual midpoint image");
+    print_constraints(expected, "rational oracle");
+    return false;
+  }
+  return true;
+}
+
+template <typename Poly, typename ITV>
+bool midpoint_policy() {
+  typedef typename ITV::boundary_type Boundary;
+  if (!midpoint_image<Poly, ITV>(Boundary(-2), Boundary(3), -1, false)
+      || !midpoint_image<Poly, ITV>(Boundary(1), Boundary(2), 1, true)
+      || !midpoint_image<Poly, ITV>(Boundary(1), Boundary(3), -1,
+                                   false, true)) {
+    return false;
+  }
+  if constexpr (std::numeric_limits<Coefficient>::is_bounded) {
+    // The exact endpoint numerators/denominators below require GMP
+    // coefficients; bounded builds still exercise ordinary dyadic cases.
+    return true;
+  }
+  else {
+    const Boundary maximum = std::numeric_limits<Boundary>::max();
+    const Boundary tiny = std::numeric_limits<Boundary>::denorm_min();
+    const Boundary adjacent = std::nextafter(Boundary(1), Boundary(2));
+    return midpoint_image<Poly, ITV>(Boundary(1), adjacent, 1, false)
+      && midpoint_image<Poly, ITV>(-adjacent, Boundary(-1), -1, false)
+      && midpoint_image<Poly, ITV>(maximum, maximum, 1, true)
+      && midpoint_image<Poly, ITV>(-maximum, maximum, 0, true)
+      && midpoint_image<Poly, ITV>(-maximum, maximum, 1, false)
+      && midpoint_image<Poly, ITV>(tiny, tiny, 1, true)
+      && midpoint_image<Poly, ITV>(-tiny, tiny, -1, false);
+  }
+}
+
+template <typename Poly>
+bool midpoint_domain() {
+  typedef FP_Interval::boundary_type Boundary;
+  return midpoint_policy<Poly, FP_Interval>()
+    && midpoint_policy<Poly, Interval<Boundary, Tracked_Interval_Info>>()
+    && midpoint_policy<Poly,
+                       Interval<Boundary, Closed_Extended_Interval_Info>>();
+}
+
+bool midpoint_contracts() {
+  return midpoint_domain<C_Polyhedron>()
+    && midpoint_domain<NNC_Polyhedron>();
+}
+
+template <typename Poly>
+bool polyhedral_preconditions() {
+  const Variable x(0), y(1);
+  for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+    const Poly input(1, kind);
+    for (bool invalid_form : {false, true}) {
+      Poly actual(input);
+      try {
+        actual.affine_form_image(invalid_form ? x : y,
+                                 FP_Linear_Form(invalid_form ? y : x));
+        return false;
+      }
+      catch (const std::invalid_argument&) {
+        if (!actual.OK() || actual != input) {
+          return false;
+        }
+      }
+    }
+  }
+  Poly actual(2);
+  actual.add_constraint(y == 7);
+  actual.affine_form_image(x, FP_Linear_Form(FP_Interval(UNIVERSE)));
+  if (!actual.OK() || !actual.is_universe()) {
+    return false;
+  }
+  actual.add_constraint(y == 7);
+  FP_Linear_Form uncertain(x);
+  uncertain *= interval<FP_Interval>(-1, 1);
+  actual.affine_form_image(x, uncertain);
+  return actual.OK() && actual.is_universe();
+}
+
+bool midpoint_preconditions() {
+  return polyhedral_preconditions<C_Polyhedron>()
+    && polyhedral_preconditions<NNC_Polyhedron>();
+}
+
+bool complete_store_join() {
+  const Variable x(0), y(1), z(2);
+  FP_Linear_Form_Abstract_Store left, right;
+  left[0] = FP_Linear_Form(x);
+  left[3] = FP_Linear_Form(y);
+  left[8] = FP_Linear_Form(FP_Interval(4));
+  left[100000] = FP_Linear_Form(z);
+  right[0] = left[0];
+  right[3] = FP_Linear_Form(z);
+  right[8] = left[8];
+  right[900000] = FP_Linear_Form(x);
+  FP_Linear_Form_Abstract_Store expected;
+  expected[0] = left[0];
+  expected[8] = left[8];
+  FP_Linear_Form_Abstract_Store swapped(right);
+  upper_bound_assign(swapped, left);
+  upper_bound_assign(left, right);
+  if (left != expected || swapped != expected) {
+    return false;
+  }
+  upper_bound_assign(left, left);
+  if (left != expected) {
+    return false;
+  }
+  const FP_Linear_Form_Abstract_Store empty;
+  upper_bound_assign(left, empty);
+  upper_bound_assign(left, right);
+  return left.empty();
+}
+
+} // namespace
+
+BEGIN_MAIN
+  DO_TEST(cache_contracts);
+  DO_TEST(multiplication_contracts);
+  DO_TEST(legacy_descriptors);
+  DO_TEST(midpoint_contracts);
+  DO_TEST(midpoint_preconditions);
+  DO_TEST(complete_store_join);
+END_MAIN

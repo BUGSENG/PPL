@@ -29,12 +29,42 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+namespace Implementation {
+
+// Keep the legacy descriptor contract: only radix, bias and mantissa bits
+// are required, including descriptors without a Floating_Point_Format tag.
+template <typename FP_Interval_Type>
+FP_Interval_Type
+absolute_error_interval(unsigned base, int exponent_bias,
+                        unsigned mantissa_bits) {
+  typedef typename FP_Interval_Type::boundary_type Boundary;
+  const int exponent = 1 - exponent_bias - static_cast<int>(mantissa_bits);
+  Boundary omega;
+  if (base != 0 && (base & (base - 1)) == 0) {
+    // Binary and hexadecimal radices have exact power-of-two errors.
+    omega = std::ldexp(static_cast<Boundary>(1),
+                       static_cast<int>(msb_position(base))*exponent);
+  }
+  else {
+    // Other custom descriptor radices retain the legacy pow computation.
+    omega = std::pow(static_cast<Boundary>(base),
+                     static_cast<Boundary>(exponent));
+  }
+  omega = std::max(omega, std::numeric_limits<Boundary>::denorm_min());
+  // Construct the bounded result directly: build(constraint, constraint)
+  // temporarily creates UNIVERSE, which some interval policies forbid.
+  FP_Interval_Type result(-omega);
+  result.join_assign(omega);
+  return result;
+}
+
+} // namespace Implementation
+
 template <typename FP_Interval_Type>
 const FP_Interval_Type& compute_absolute_error(
                         const Floating_Point_Format analyzed_format) {
-  typedef typename FP_Interval_Type::boundary_type analyzer_format;
-
-  // FIXME: check if initializing caches with EMPTY is better.
+  // Explicit flags avoid interval comparisons on warm lookups and also
+  // support policies that forbid EMPTY.  Zero only initializes storage.
   static PPL_TLS const FP_Interval_Type ZERO_INTERVAL = FP_Interval_Type(0);
   // Cached results for each different analyzed format.
   static PPL_TLS FP_Interval_Type ieee754_half_result = ZERO_INTERVAL;
@@ -44,6 +74,8 @@ const FP_Interval_Type& compute_absolute_error(
   static PPL_TLS FP_Interval_Type ieee754_quad_result = ZERO_INTERVAL;
   static PPL_TLS FP_Interval_Type intel_double_extended_result = ZERO_INTERVAL;
 
+  static PPL_TLS bool initialized[IBM_SINGLE + 1] = {};
+
   FP_Interval_Type* to_compute = nullptr;
   // Get the necessary information on the analyzed's format.
   unsigned int f_base;
@@ -51,7 +83,7 @@ const FP_Interval_Type& compute_absolute_error(
   unsigned int f_mantissa_bits;
   switch (analyzed_format) {
     case IEEE754_HALF:
-      if (ieee754_half_result != ZERO_INTERVAL) {
+      if (initialized[IEEE754_HALF]) {
         return ieee754_half_result;
       }
       to_compute = &ieee754_half_result;
@@ -60,7 +92,7 @@ const FP_Interval_Type& compute_absolute_error(
       f_mantissa_bits = float_ieee754_half::MANTISSA_BITS;
       break;
     case IEEE754_SINGLE:
-      if (ieee754_single_result != ZERO_INTERVAL) {
+      if (initialized[IEEE754_SINGLE]) {
         return ieee754_single_result;
       }
 
@@ -70,7 +102,7 @@ const FP_Interval_Type& compute_absolute_error(
       f_mantissa_bits = float_ieee754_single::MANTISSA_BITS;
       break;
     case IEEE754_DOUBLE:
-      if (ieee754_double_result != ZERO_INTERVAL) {
+      if (initialized[IEEE754_DOUBLE]) {
         return ieee754_double_result;
       }
 
@@ -80,7 +112,7 @@ const FP_Interval_Type& compute_absolute_error(
       f_mantissa_bits = float_ieee754_double::MANTISSA_BITS;
       break;
     case IBM_SINGLE:
-      if (ibm_single_result != ZERO_INTERVAL) {
+      if (initialized[IBM_SINGLE]) {
         return ibm_single_result;
       }
 
@@ -90,7 +122,7 @@ const FP_Interval_Type& compute_absolute_error(
       f_mantissa_bits = float_ibm_single::MANTISSA_BITS;
       break;
     case IEEE754_QUAD:
-      if (ieee754_quad_result != ZERO_INTERVAL) {
+      if (initialized[IEEE754_QUAD]) {
         return ieee754_quad_result;
       }
 
@@ -100,7 +132,7 @@ const FP_Interval_Type& compute_absolute_error(
       f_mantissa_bits = float_ieee754_quad::MANTISSA_BITS;
       break;
     case INTEL_DOUBLE_EXTENDED:
-      if (intel_double_extended_result != ZERO_INTERVAL) {
+      if (initialized[INTEL_DOUBLE_EXTENDED]) {
         return intel_double_extended_result;
       }
 
@@ -116,15 +148,9 @@ const FP_Interval_Type& compute_absolute_error(
 
   PPL_ASSERT(to_compute != nullptr);
 
-  // We assume that f_base is a power of 2.
-  analyzer_format omega;
-  int power = static_cast<int>(msb_position(f_base))
-    * ((1 - f_exponent_bias) - static_cast<int>(f_mantissa_bits));
-  omega = std::max(static_cast<analyzer_format>(ldexp(1.0, power)),
-                   std::numeric_limits<analyzer_format>::denorm_min());
-
-  to_compute->build(i_constraint(GREATER_OR_EQUAL, -omega),
-                    i_constraint(LESS_OR_EQUAL, omega));
+  *to_compute = Implementation::absolute_error_interval<FP_Interval_Type>
+    (f_base, f_exponent_bias, f_mantissa_bits);
+  initialized[analyzed_format] = true;
   return *to_compute;
 }
 
@@ -145,8 +171,9 @@ discard_occurrences(std::map<dimension_type,
   }
 }
 
-/* FIXME: improve efficiency by adding the list of potentially conflicting
-   variables as an argument. */
+// Neither store records which keys changed, and a missing right-hand key
+// must also invalidate the left-hand form.  Scan every left-hand key so
+// joining arbitrary stores cannot retain an unproved symbolic equality.
 template <typename FP_Interval_Type>
 void upper_bound_assign(std::map<dimension_type,
                                  Linear_Form<FP_Interval_Type> >& ls1,
@@ -168,6 +195,55 @@ void upper_bound_assign(std::map<dimension_type,
     }
   }
 }
+
+namespace Implementation {
+
+// Select a bounded operand for intervalization.  Widths are heuristics:
+// compute outward half-width enclosures through interval arithmetic, avoiding
+// overflowing full-width subtraction even for policies that forbid infinity.
+// Compare finite upper bounds; if both full widths exceed the boundary range,
+// or they tie, choose the first operand.
+template <typename FP_Interval_Type>
+bool
+select_multiplication_operand(const FP_Interval_Type& first,
+                              const FP_Interval_Type& second,
+                              bool& intervalize_first) {
+  if (!first.is_bounded()) {
+    intervalize_first = false;
+    return second.is_bounded();
+  }
+  intervalize_first = true;
+  if (!second.is_bounded() || first.is_empty() || second.is_empty()) {
+    return true;
+  }
+  typedef typename FP_Interval_Type::boundary_type Boundary;
+  const FP_Interval_Type half(static_cast<Boundary>(0.5));
+  const auto half_width = [&half](const FP_Interval_Type& operand) {
+    FP_Interval_Type upper(operand.upper());
+    upper *= half;
+    FP_Interval_Type lower(operand.lower());
+    lower *= half;
+    upper -= lower;
+    return upper;
+  };
+  const FP_Interval_Type first_width = half_width(first);
+  const FP_Interval_Type second_width = half_width(second);
+  FP_Interval_Type largest_half_width(std::numeric_limits<Boundary>::max());
+  largest_half_width *= half;
+  const bool first_representable = first_width.is_bounded()
+    && first_width.upper() <= largest_half_width.lower();
+  const bool second_representable = second_width.is_bounded()
+    && second_width.upper() <= largest_half_width.lower();
+  if (first_representable && second_representable) {
+    intervalize_first = first_width.upper() <= second_width.upper();
+  }
+  else if (first_representable != second_representable) {
+    intervalize_first = first_representable;
+  }
+  return true;
+}
+
+} // namespace Implementation
 
 } // namespace Parma_Polyhedra_Library
 

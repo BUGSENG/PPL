@@ -61,45 +61,22 @@ bool Multiplication_Floating_Point_Expression<FP_Interval_Type, FP_Format>
   this->intervalize(linearized_second_operand, int_store,
                     intervalized_second_operand);
 
-  // FIXME: we are not sure that what we do here is policy-proof.
-  if (intervalized_first_operand.is_bounded()) {
-    if (intervalized_second_operand.is_bounded()) {
-      boundary_type first_interval_size
-        = intervalized_first_operand.upper()
-        - intervalized_first_operand.lower();
-      boundary_type second_interval_size
-        = intervalized_second_operand.upper()
-        - intervalized_second_operand.lower();
-      if (first_interval_size <= second_interval_size) {
-        intervalize_first = true;
-      }
-      else {
-        intervalize_first = false;
-      }
-    }
-    else {
-      intervalize_first = true;
-    }
-  }
-  else {
-    if (intervalized_second_operand.is_bounded()) {
-      intervalize_first = false;
-    }
-    else {
-      return false;
-    }
+  if (!Implementation::select_multiplication_operand
+        (intervalized_first_operand, intervalized_second_operand,
+         intervalize_first)) {
+    return false;
   }
 
   // Here we do the actual computation.
   // For optimizing, we store the relative error directly into result.
   if (intervalize_first) {
-    relative_error(linearized_second_operand, result);
+    this->relative_error(linearized_second_operand, result);
     linearized_second_operand *= intervalized_first_operand;
     result *= intervalized_first_operand;
     result += linearized_second_operand;
   }
   else {
-    relative_error(linearized_first_operand, result);
+    this->relative_error(linearized_first_operand, result);
     linearized_first_operand *= intervalized_second_operand;
     result *= intervalized_second_operand;
     result += linearized_first_operand;

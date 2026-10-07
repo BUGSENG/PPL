@@ -367,7 +367,6 @@ mul_linearize(const Binary_Operator<Target>& bop_expr,
               Linear_Form<FP_Interval_Type>& result) {
   PPL_ASSERT(bop_expr.binary_operator() == Binary_Operator<Target>::MUL);
 
-  typedef typename FP_Interval_Type::boundary_type analyzer_format;
   typedef Linear_Form<FP_Interval_Type> FP_Linear_Form;
 
   /*
@@ -405,33 +404,10 @@ mul_linearize(const Binary_Operator<Target>& bop_expr,
     return false;
   }
 
-  // FIXME: we are not sure that what we do here is policy-proof.
-  if (intervalized_first_operand.is_bounded()) {
-    if (intervalized_second_operand.is_bounded()) {
-      analyzer_format first_interval_size
-        = intervalized_first_operand.upper()
-        - intervalized_first_operand.lower();
-      analyzer_format second_interval_size
-        = intervalized_second_operand.upper()
-        - intervalized_second_operand.lower();
-      if (first_interval_size <= second_interval_size) {
-        intervalize_first = true;
-      }
-      else {
-        intervalize_first = false;
-      }
-    }
-    else {
-      intervalize_first = true;
-    }
-  }
-  else {
-    if (intervalized_second_operand.is_bounded()) {
-      intervalize_first = false;
-    }
-    else {
-      return false;
-    }
+  if (!Implementation::select_multiplication_operand
+        (intervalized_first_operand, intervalized_second_operand,
+         intervalize_first)) {
+    return false;
   }
 
   // Here we do the actual computation.

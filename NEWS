@@ -54,6 +54,25 @@ o  The C interface distinguishes borrowed domain systems from independent,
 Bugfixes
 ========
 
+o  Checked floating-point multiply-accumulate operations now classify
+   incompatible infinities when the corresponding policy checks are enabled.
+   Native floating-point integer division is available through the checked
+   public interface and handles quotients that round across integer boundaries.
+
+o  Interval intersection reports the actual emptiness of its result, allowing
+   boxes to update their emptiness status immediately.  Disjoint interval
+   simplification now constructs representable complement components.
+
+o  Polyhedral affine-form approximation now accounts for midpoint rounding
+   and avoids unchecked endpoint sums and differences.
+
+o  Mixed checked comparisons now preserve unordered NaN semantics.  Box
+   congruence relations correctly locate lattice points after open or
+   fractional lower bounds.
+
+o  Directed GMP integer division preserves strict result relations when
+   the destination aliases either operand.
+
 o  Restored the declared C function
    ppl_new_Linear_Expression_from_Grid_Generator.  The resulting expression
    owns a copy of the generator's numerator.  C grid-generator construction

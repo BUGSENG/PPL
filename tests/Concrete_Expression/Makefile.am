@@ -55,6 +55,7 @@ $(top_builddir)/src/libppl.la \
 ALL_TESTS = \
 C_Expr \
 affineformcontracts1 \
+floatingcontracts1 \
 linearform1 \
 linearize \
 digitalfilters1 \
@@ -148,6 +149,8 @@ endif
 C_Expr_SOURCES = C_Expr_defs.hh C_Expr_inlines.hh C_Expr.cc
 
 affineformcontracts1_SOURCES = affineformcontracts1.cc
+
+floatingcontracts1_SOURCES = floatingcontracts1.cc
 
 bdshape1_SOURCES = bdshape1.cc
 

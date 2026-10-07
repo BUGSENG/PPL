@@ -443,10 +443,7 @@ Polyhedron
   Box<FP_Interval_Type> box(*this);
 
   result = FP_Linear_Form(lf.inhomogeneous_term());
-  // FIXME: this may not be policy-neutral.
-  const FP_Interval_Type aux_divisor1(static_cast<FP_Format>(0.5));
-  FP_Interval_Type aux_divisor2(aux_divisor1);
-  aux_divisor2.lower() = static_cast<FP_Format>(-0.5);
+  const FP_Interval_Type half(static_cast<FP_Format>(0.5));
 
   for (dimension_type i = 0; i < lf_dimension; ++i) {
     Variable curr_var(i);
@@ -456,14 +453,24 @@ Polyhedron
     FP_Format curr_ub = curr_coeff.upper();
     if (curr_lb != 0 || curr_ub != 0) {
       const FP_Interval_Type& curr_int = box.get_interval(curr_var);
-      FP_Interval_Type curr_addend(curr_ub - curr_lb);
-      curr_addend *= aux_divisor2;
+      // Half-scale before summing to avoid midpoint overflow.  Choose a
+      // representable center from the outward midpoint enclosure, keeping
+      // the central coefficient singleton for integer-expression conversion.
+      FP_Interval_Type midpoint(curr_lb);
+      midpoint *= half;
+      FP_Interval_Type upper_half(curr_ub);
+      upper_half *= half;
+      midpoint += upper_half;
+      const FP_Interval_Type center(midpoint.lower());
+      // [lb, ub] = center + ([lb, ub] - center).  Computing the residual
+      // through interval arithmetic also encloses midpoint rounding errors
+      // and preserves open-boundary and cache bookkeeping.
+      FP_Interval_Type curr_addend(curr_coeff);
+      curr_addend -= center;
       curr_addend *= curr_int;
       result += curr_addend;
-      curr_addend = FP_Interval_Type(curr_lb + curr_ub);
-      curr_addend *= aux_divisor1;
       FP_Linear_Form curr_addend_lf(curr_var);
-      curr_addend_lf *= curr_addend;
+      curr_addend_lf *= center;
       result += curr_addend_lf;
     }
   }

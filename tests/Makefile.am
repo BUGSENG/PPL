@@ -39,9 +39,15 @@ AM_CPPFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
 include $(top_srcdir)/tests/test_driver.am
 
 TESTS = fpu1 fpu_c_main float1 coefficient1 longdouble1 \
-  ocaml_integer_conversion1 ocaml_integer_conversion32 check_noisy_driver
+  ocaml_integer_conversion1 ocaml_integer_conversion32 \
+  bitrowprefix1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
+  swi_coefficient_conversion1 \
+  swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 longdouble1 \
-  ocaml_integer_conversion1 ocaml_integer_conversion32
+  ocaml_integer_conversion1 ocaml_integer_conversion32 \
+  bitrowprefix1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
+  swi_coefficient_conversion1 \
+  swi_coefficient_conversion_legacy
 fpu1_SOURCES = fpu1.cc
 fpu1_LDADD = $(top_builddir)/src/libppl.la @extra_libraries@
 
@@ -66,6 +72,20 @@ ocaml_integer_conversion32_SOURCES = ocaml_integer_conversion1.cc
 ocaml_integer_conversion32_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_OCAML_TEST_BITS=32
 ocaml_integer_conversion32_LDADD = \
   libppl_tests.a $(top_builddir)/src/libppl.la @extra_libraries@
+
+bitrowprefix1_SOURCES = bitrowprefix1.cc
+bitrowprefix1_LDADD = $(float1_LDADD)
+dbmatrixgrowth1_SOURCES = dbmatrixgrowth1.cc
+dbmatrixgrowth1_LDADD = $(float1_LDADD)
+floatingarithmetic1_SOURCES = floatingarithmetic1.cc
+floatingarithmetic1_LDADD = $(float1_LDADD)
+mixedboundary1_SOURCES = mixedboundary1.cc
+mixedboundary1_LDADD = $(float1_LDADD)
+swi_coefficient_conversion1_SOURCES = swi_coefficient_conversion1.cc
+swi_coefficient_conversion1_LDADD = $(float1_LDADD)
+swi_coefficient_conversion_legacy_SOURCES = swi_coefficient_conversion1.cc
+swi_coefficient_conversion_legacy_CPPFLAGS = $(AM_CPPFLAGS) -DPLVERSION=50799
+swi_coefficient_conversion_legacy_LDADD = $(float1_LDADD)
 
 check_LIBRARIES = libppl_tests.a
 
