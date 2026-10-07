@@ -409,7 +409,14 @@ that are included with all instantiations of the Prolog interfaces.
    some time after <CODE>Csecs</CODE> centiseconds after that call.
    If the computation is interrupted that way, the current timeout
    exception atom will be thrown.
-   <CODE>Csecs</CODE> must be strictly greater than zero.</EM>
+   <CODE>Csecs</CODE> must be strictly greater than zero and must not exceed
+   either <CODE>UINT_MAX</CODE> or <CODE>LONG_MAX</CODE>, the limits of the
+   underlying C++ unsigned and long types. When watchdog timers are
+   supported, an invalid-argument exception is thrown if this range is
+   exceeded. If watchdog timers are unavailable, a logic-error exception
+   is thrown when attempting to set a timeout within the unsigned range.
+   Setting a timeout cancels any previously set timeout, including when
+   the replacement fails.</EM>
 
 <P><CODE> ppl_reset_timeout </CODE><BR>
 

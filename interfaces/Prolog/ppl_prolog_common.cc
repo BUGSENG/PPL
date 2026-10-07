@@ -1893,8 +1893,14 @@ ppl_set_timeout(Prolog_term_ref t_csecs) {
     reset_timeout();
     static timeout_exception e;
     unsigned csecs = term_to_unsigned<unsigned>(t_csecs, "ppl_set_timeout/1");
+#if UINT_MAX > LONG_MAX && PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+    if (csecs > static_cast<unsigned>(LONG_MAX)) {
+      throw Prolog_unsigned_out_of_range(t_csecs, "ppl_set_timeout/1",
+                                        LONG_MAX);
+    }
+#endif // UINT_MAX > LONG_MAX && PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
     p_timeout_object =
-      new Parma_Polyhedra_Library::Watchdog(csecs,
+      new Parma_Polyhedra_Library::Watchdog(static_cast<long>(csecs),
                                             abandon_expensive_computations,
                                             e);
     return PROLOG_SUCCESS;

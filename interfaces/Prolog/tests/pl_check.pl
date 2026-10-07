@@ -2718,9 +2718,26 @@ exception_prolog(2, _) :-
   must_catch(ppl_new_C_Polyhedron_from_generators([point('$VAR'(-1))], _),
              ppl_invalid_argument).
 
-%% TEST: not_unsigned_integer
+%% TEST: timeout_arguments
 exception_prolog(3, _) :-
-    must_catch(ppl_set_timeout(-1), ppl_invalid_argument).
+  must_catch(ppl_set_timeout(-1), ppl_invalid_argument),
+  catch((ppl_set_timeout(100), Supported = true),
+        ppl_logic_error(_), Supported = false),
+  ppl_reset_timeout,
+  (Supported == true ->
+    must_catch(ppl_set_timeout(0), cpp_error),
+    ppl_reset_timeout,
+    ((pl_check_prolog_flag(bounded, false),
+      \+ ppl_Coefficient_is_bounded) ->
+      timeout_range_boundaries
+    ;
+      true
+    ),
+    ppl_set_timeout(100),
+    ppl_reset_timeout
+  ;
+    true
+  ).
 
 %% TEST: not_unsigned_integer
 exception_prolog(4, _) :-
@@ -2860,6 +2877,34 @@ exception_prolog(13, _) :-
 exception_prolog(14, _) :-
   must_catch(ppl_PIP_Problem_space_dimension(_, _N), ppl_invalid_argument),
   must_catch(ppl_PIP_Problem_constraints(p, []), ppl_invalid_argument).
+
+timeout_range_boundaries :-
+  Huge is 1 << 128,
+  catch(ppl_set_timeout(Huge),
+        ppl_invalid_argument(found(Huge),
+                             expected(unsigned_integer_less_or_equal(Candidate)),
+                             where('ppl_set_timeout/1')),
+        Caught = true),
+  ppl_reset_timeout,
+  Caught == true,
+  integer(Candidate), Candidate > 0, Candidate < Huge,
+  catch((ppl_set_timeout(Candidate), Maximum = Candidate),
+        ppl_invalid_argument(found(Candidate),
+                             expected(unsigned_integer_less_or_equal(Bound)),
+                             where('ppl_set_timeout/1')),
+        (integer(Bound), Bound > 0, Bound < Candidate, Maximum = Bound)),
+  ppl_reset_timeout,
+  ppl_set_timeout(Maximum),
+  Above is Maximum + 1,
+  catch(ppl_set_timeout(Above),
+        ppl_invalid_argument(found(Above),
+                             expected(unsigned_integer_less_or_equal(Maximum)),
+                             where('ppl_set_timeout/1')),
+        Rejected = true),
+  Rejected == true,
+  ppl_reset_timeout,
+  ppl_set_timeout(Maximum),
+  ppl_reset_timeout.
 
 % exception_sys_prolog(+N, +V) checks exceptions thrown by Prolog interfaces
 % that are dependent on a specific Prolog system.
