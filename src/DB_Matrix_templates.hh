@@ -51,7 +51,7 @@ DB_Matrix<T>::DB_Matrix(const DB_Matrix<U>& y)
 
 template <typename T>
 void
-DB_Matrix<T>::grow(const dimension_type new_n_rows) {
+DB_Matrix<T>::grow(const dimension_type new_n_rows) try {
   const dimension_type old_n_rows = rows.size();
   PPL_ASSERT(new_n_rows >= old_n_rows);
 
@@ -142,10 +142,18 @@ DB_Matrix<T>::grow(const dimension_type new_n_rows) {
     row_size = new_n_rows;
   }
 }
+catch (...) {
+  // Discard new rows and any partially constructed columns of the old rows.
+  rows.resize(row_size);
+  for (dimension_type i = row_size; i-- > 0; ) {
+    rows[i].shrink(row_size);
+  }
+  throw;
+}
 
 template <typename T>
 void
-DB_Matrix<T>::resize_no_copy(const dimension_type new_n_rows) {
+DB_Matrix<T>::resize_no_copy(const dimension_type new_n_rows) try {
   dimension_type old_n_rows = rows.size();
 
   if (new_n_rows > old_n_rows) {
@@ -221,6 +229,14 @@ DB_Matrix<T>::resize_no_copy(const dimension_type new_n_rows) {
   }
   // DB_Rows have grown or shrunk.
   row_size = new_n_rows;
+}
+catch (...) {
+  // Discard new rows and any partially constructed columns of the old rows.
+  rows.resize(row_size);
+  for (dimension_type i = row_size; i-- > 0; ) {
+    rows[i].shrink(row_size);
+  }
+  throw;
 }
 
 template <typename T>
