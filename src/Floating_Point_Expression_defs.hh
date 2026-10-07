@@ -123,7 +123,9 @@ public:
   */
   static PPL_TLS FP_Interval_Type absolute_error;
 
-  // FIXME: this may not be the best place for them.
+  // These public helpers serve the format-specific expression hierarchy.
+  // Keep their entry points here; the oracle-based analysis interface
+  // provides corresponding operations through Linear_Form.
   /*! \brief
     Verifies if a given linear form overflows.
     \param lf The linear form to verify.

@@ -616,7 +616,15 @@ m4_define(`ppl_@CLASS@_drop_disjunct_code',
 `dnl
 ___END_OF_FILE___
 ___BEGIN_OF_FILE___ @CLASS@.java << ___END_OF_FILE___
-  public native void drop_disjunct(@CLASS@_Iterator itr);
+  /**
+   * Drops the disjunct referred to by <code>itr</code> and updates it
+   * to the following disjunct or to the end iterator if it was last.
+   * The iterator must refer to a disjunct of this powerset. Other iterators
+   * to the dropped disjunct become invalid. Views of that disjunct must
+   * not be used afterwards.
+   * Returns the same iterator object as <code>itr</code> after advancing it.
+   */
+  public native @CLASS@_Iterator drop_disjunct(@CLASS@_Iterator itr);
 
 ')
 

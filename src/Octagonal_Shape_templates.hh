@@ -4105,8 +4105,6 @@ Octagonal_Shape<T>
     typename OR_Matrix<N>::const_row_reference_type m_ci
       = (i % 2 != 0) ? *(i_iter-1) : *(i_iter + 1);
     for (dimension_type j = 0; j < i; ++j) {
-      // FIXME: what is the following, commented-out for?
-    //for (dimension_type j = i; j-- > 0; ) {
       using namespace Implementation::Octagonal_Shapes;
       dimension_type cj = coherent_index(j);
       if (is_additive_inverse(m_ci[cj], m_i[j])) {
@@ -9840,7 +9838,8 @@ Octagonal_Shape<T>
     if (!is_plus_infinity(twice_ub)) {
       assign_r(ub, twice_ub, ROUND_NOT_NEEDED);
       div_2exp_assign_r(ub, ub, 1, ROUND_UP);
-      // FIXME: passing a raw value may not be general enough.
+      // The destination contract takes the native coefficient type T.
+      // Unwrap only after computing the outward-rounded bound.
       if (!dest.restrict_upper(i, ub.raw_value())) {
         return;
       }
@@ -9852,7 +9851,7 @@ Octagonal_Shape<T>
       assign_r(lb, twice_lb, ROUND_NOT_NEEDED);
       neg_assign_r(lb, lb, ROUND_NOT_NEEDED);
       div_2exp_assign_r(lb, lb, 1, ROUND_DOWN);
-      // FIXME: passing a raw value may not be general enough.
+      // As for upper bounds, export the outward-rounded native value.
       if (!dest.restrict_lower(i, lb.raw_value())) {
         return;
       }

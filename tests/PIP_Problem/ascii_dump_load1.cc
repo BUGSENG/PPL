@@ -413,6 +413,39 @@ test12() {
   return !rejected.ascii_load(malformed);
 }
 
+bool
+test13() {
+  const Variable x(0), y(1), p(2), q(3);
+  Constraint_System cs;
+  cs.insert(x >= p);
+  cs.insert(y >= q + 2);
+  PIP_Problem pip(4, cs.begin(), cs.end(), Variables_Set(p, q));
+  if (pip.solve() != OPTIMIZED_PIP_PROBLEM || pip.solution() == nullptr) {
+    return false;
+  }
+  const PIP_Solution_Node* node = pip.solution()->as_solution();
+  if (node == nullptr) {
+    return false;
+  }
+
+  // Parametric expressions are a lazy cache.  Materializing it must count
+  // both the vector's elements and their separately allocated storage.
+  const memory_size_type before = node->external_memory_in_bytes();
+  const Linear_Expression& x_value = node->parametric_values(x);
+  const Linear_Expression& y_value = node->parametric_values(y);
+  if (!x_value.is_equal_to(Linear_Expression(p))
+      || !y_value.is_equal_to(Linear_Expression(q + 2))) {
+    return false;
+  }
+  const memory_size_type expression_storage
+    = x_value.external_memory_in_bytes() + y_value.external_memory_in_bytes();
+  const memory_size_type after = node->external_memory_in_bytes();
+  return expression_storage != 0
+    && after >= before + 2*sizeof(Linear_Expression) + expression_storage
+    && node->total_memory_in_bytes() == sizeof(*node) + after
+    && node->external_memory_in_bytes() == after;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -428,4 +461,5 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST_F8(test11);
   DO_TEST(test12);
+  DO_TEST(test13);
 END_MAIN

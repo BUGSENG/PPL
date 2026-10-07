@@ -17,6 +17,13 @@ New and Changed Features
 
 o  GMP version 6.3.0 or later is now required.
 
+o  The Java powerset drop_disjunct method now returns the same iterator
+   object supplied by the caller, advanced to the following disjunct or
+   the end iterator.  Existing statement-style source calls remain valid;
+   callers can also use itr = powerset.drop_disjunct(itr).  Recompile Java
+   clients against the updated interface: the changed return type changes
+   the JVM method descriptor and is not compatible with old client bytecode.
+
 o  PPL can use an optional GMP integer relocation extension to improve
    portability by making coefficient object lifetimes explicit, without
    copying integer limbs.  A patch for GMP 6.3.0 is included.  Stock GMP

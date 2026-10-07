@@ -79,6 +79,23 @@ nested=m4_forloop(`i', 1, 2, `m4_forloop(`i', 2, 3, `[i]')[i]')
 restored=i
 EOF
 
+cat >"$work_dir/documentation-names.m4" <<'EOF'
+m4_define(`dnl', `m4_dnl')m4_dnl
+m4_divert(-1)m4_dnl
+m4_include(`ppl_interface_generator_prolog_dox.m4')
+m4_divert(0)m4_dnl
+DOCUMENTATION_NAMES_BEGIN
+c=m4_PPL_domain2text(`C_Polyhedron')
+nnc=m4_PPL_domain2text(`NNC_Polyhedron')
+grid=m4_plural(m4_PPL_domain2text(`Grid'))
+box=m4_plural(m4_PPL_domain2text(`Rational_Box'))
+octagons=m4_plural(m4_PPL_domain2text(`Octagonal_Shape'))
+c_powerset=m4_PPL_domain2text(`Pointset_Powerset_C_Polyhedron')
+nnc_powerset=m4_PPL_domain2text(`Pointset_Powerset_NNC_Polyhedron')
+c_powersets=m4_plural(m4_PPL_domain2text(`Pointset_Powerset_C_Polyhedron'))
+DOCUMENTATION_NAMES_END
+EOF
+
 for selection in none Grid Polyhedron@Grid; do
   case_dir=$work_dir/$selection
   mkdir "$case_dir"
@@ -105,6 +122,25 @@ EOF
   if ! cmp "$case_dir/expected" "$case_dir/output"; then
     cat "$case_dir/output" >&2
     fail "class initialization or loop helpers returned unexpected output"
+  fi
+
+  generate "$work_dir/documentation-names.m4"
+  sed -n '/^DOCUMENTATION_NAMES_BEGIN$/,/^DOCUMENTATION_NAMES_END$/p' \
+    "$case_dir/output" \
+    | sed '1d; $d; s/=[[:space:]]*/=/' >"$case_dir/names"
+  cat >"$case_dir/expected" <<'EOF'
+c=c polyhedron
+nnc=nnc polyhedron
+grid=grids
+box=rational boxes
+octagons=octagonal shapes
+c_powerset=pointset powerset of C polyhedra
+nnc_powerset=pointset powerset of NNC polyhedra
+c_powersets=pointset powersets of C polyhedra
+EOF
+  if ! cmp "$case_dir/expected" "$case_dir/names"; then
+    cat "$case_dir/output" >&2
+    fail "documentation domain names returned unexpected output"
   fi
 
   while read -r generator grid_pattern; do

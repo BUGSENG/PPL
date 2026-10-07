@@ -138,8 +138,8 @@ m4_all_simple_categories($1)`'dnl
 ')
 
 dnl -----------------------------------------------------------------
-dnl FIXME: Some experimental macros for text processing to try
-dnl and make the documentation a bit more grammatically correct!
+dnl Convert generated domain identifiers to singular and plural names
+dnl used in the interface documentation.
 dnl -----------------------------------------------------------------
 
 dnl m4_underscore_to_space(String)
@@ -149,7 +149,8 @@ dnl Example: m4_underscore_to_space(`xyz_abc') ==> xyz abc
 m4_define(`m4_underscore_to_space', `m4_translit(`$1', `_', ` ')')
 
 dnl Changes an underscore to space and upper to lower case
-dnl It also tries to change a powerset name into English!
+dnl Render the C and NNC polyhedron suffixes of powerset names as
+dnl "of C polyhedra" and "of NNC polyhedra", respectively.
 m4_define(`m4_PPL_domain2text', `dnl
   m4_patsubst(m4_patsubst(m4_downcase(m4_underscore_to_space($1)),
                            ` c polyhedron', ` of C polyhedra'),

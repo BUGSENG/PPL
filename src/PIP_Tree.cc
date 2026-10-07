@@ -2955,10 +2955,10 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           continue;
         }
 
-        // FIXME: the following comment does not make sense.
-        // NOTE: This is a Coefficient& instead of a
-        // Coefficient_traits::const_reference, because scale() may silently
-        // modify it.
+        // Keep a const Coefficient& so that subsequent products observe
+        // changes to this entry made by tableau.scale().  The traits'
+        // const_reference is a value for some bounded coefficient types
+        // and would instead retain the entry's value before scaling.
         const Coefficient& s_i_pj = *s_i_pj_itr;
 
         if (s_i_pj == 0) {
@@ -3808,7 +3808,7 @@ PIP_Solution_Node::external_memory_in_bytes() const {
   n += sizeof(dimension_type)
     * (mapping.capacity() + var_row.capacity() + var_column.capacity());
   n += sign.capacity() * sizeof(Row_Sign);
-  // FIXME: Adding the external memory for `solution'.
+  // Count both solution vector storage and each expression's allocations.
   n += solution.capacity() * sizeof(Linear_Expression);
   for (std::vector<Linear_Expression>::const_iterator
          i = solution.begin(), i_end = solution.end();

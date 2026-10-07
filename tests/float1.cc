@@ -407,6 +407,22 @@ mixed_native_float_comparisons() {
   return ok;
 }
 
+// Format/error calculations use a zero-based bit position for nonzero inputs.
+bool
+most_significant_bit_positions() {
+  const unsigned bits = std::numeric_limits<unsigned long long>::digits;
+  for (unsigned bit = 0; bit < bits; ++bit) {
+    const unsigned long long power = 1ULL << bit;
+    if (msb_position(power) != bit
+        || (bit > 0 && msb_position(power - 1) != bit - 1)
+        || (bit > 0 && msb_position(power + 1) != bit)) {
+      return false;
+    }
+  }
+  return msb_position(std::numeric_limits<unsigned long long>::max())
+    == bits - 1;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -416,4 +432,5 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(native_narrowing_rounding);
   DO_TEST(mixed_native_float_comparisons);
+  DO_TEST(most_significant_bit_positions);
 END_MAIN

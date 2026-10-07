@@ -67,15 +67,26 @@ ppl_Prolog_sysdep_init();
 void
 ppl_Prolog_sysdep_deinit();
 
-// FIXME: write the documentation.
+/*!
+  Assigns the integer value referenced by \p t to \p n.
+  The term referenced by \p t must be a Prolog integer.
+  For SWI-Prolog 5.8.0 and later, returns the result of PL_get_mpz.
+  With older versions, returns 1 on completion.
+*/
 int
 Prolog_get_Coefficient(Prolog_term_ref t, Coefficient& n);
 
-// FIXME: write the documentation.
+/*!
+  Unifies the term referenced by \p t with the Prolog integer having
+  value \p n. Returns the result of PL_unify_mpz.
+*/
 int
 Prolog_unify_Coefficient(Prolog_term_ref t, const Coefficient& n);
 
-// FIXME: write the documentation.
+/*!
+  Sets the term referenced by \p t to a fresh variable, then unifies it
+  with the Prolog integer having value \p n. Returns the unification result.
+*/
 int
 Prolog_put_Coefficient(Prolog_term_ref t, const Coefficient& n);
 

@@ -38,14 +38,17 @@ Bounded_Integer_Coefficient_Policy::handle_result(Result r) {
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
 inline Coefficient_traits::const_reference
 Coefficient_zero() {
-  // FIXME: is there a way to avoid this static variable?
+  // The return trait is a reference for 64-bit bounded coefficients.
+  // Static storage keeps that reference valid for the calling thread;
+  // smaller coefficient types copy the value through the same interface.
   static PPL_TLS Coefficient zero(0);
   return zero;
 }
 
 inline Coefficient_traits::const_reference
 Coefficient_one() {
-  // FIXME: is there a way to avoid this static variable?
+  // As for Coefficient_zero(), reference-returning traits require storage
+  // that outlives the call, while value-returning traits copy this constant.
   static PPL_TLS Coefficient one(1);
   return one;
 }

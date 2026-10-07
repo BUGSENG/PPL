@@ -1226,7 +1226,6 @@ Box<ITV>::max_min(const Linear_Expression& expr,
     case 0:
       // If 0 belongs to the interval, choose it
       // (and directly proceed to the next iteration).
-      // FIXME: name qualification issue.
       if (seq_i.contains(0)) {
         continue;
       }
@@ -1306,7 +1305,6 @@ Box<ITV>::contains(const Box& y) const {
   }
 
   for (dimension_type k = x.seq.size(); k-- > 0; ) {
-    // FIXME: fix this name qualification issue.
     if (!x.seq[k].contains(y.seq[k])) {
       return false;
     }
@@ -1330,7 +1328,6 @@ Box<ITV>::is_disjoint_from(const Box& y) const {
   }
 
   for (dimension_type k = x.seq.size(); k-- > 0; ) {
-    // FIXME: fix this name qualification issue.
     if (x.seq[k].is_disjoint_from(y.seq[k])) {
       return true;
     }
@@ -1737,7 +1734,7 @@ Box<ITV>::wrap_assign(const Variables_Set& vars,
     --max_value;
   }
 
-  // FIXME: Build the (integer) quadrant interval.
+  // Build the integer quadrant interval.
   PPL_DIRTY_TEMP(ITV, integer_quadrant_itv);
   PPL_DIRTY_TEMP(ITV, rational_quadrant_itv);
   {

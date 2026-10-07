@@ -363,11 +363,12 @@ public:
 };
 #endif
 
-// FIXME: is this the right place for this function?
+// Shared by the floating-point format and rounding-error computations.
+// Keep this bit helper with its consumers; it is an implementation detail.
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
   If \p v is nonzero, returns the position of the most significant bit
-  in \p a.
+  in \p v, counting from zero.
 
   The behavior is undefined if \p v is zero.
 */
@@ -384,6 +385,9 @@ unsigned int msb_position(unsigned long long v);
   keep the concrete oracle alive throughout the call and destroy it
   through its concrete type, never through an FP_Oracle pointer.
 
+  Queries accept const expressions and are callable through a const
+  oracle. They return approximations through the output arguments.
+
   \par Template type parameters
 
   - The class template parameter \p Target specifies the implementation
@@ -395,11 +399,6 @@ unsigned int msb_position(unsigned long long v);
 template <typename Target, typename FP_Interval_Type>
 class FP_Oracle {
 public:
-  /*
-    FIXME: the const qualifiers on expressions may raise CLANG
-    compatibility issues. It may be necessary to omit them.
-  */
-
   /*! \brief
     Asks the external analyzer for an interval that correctly
     approximates the floating point entity referenced by \p dim.
@@ -453,8 +452,9 @@ protected:
   ~FP_Oracle() = default;
 };
 
-/* FIXME: some of the following  documentation should probably be
-   under PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS */
+// These utilities form part of the floating-point analysis interface, so
+// their contracts remain in the public documentation. The bit helper
+// above is documented only with implementation details enabled.
 
 /*! \brief \relates Float
   Returns <CODE>true</CODE> if and only if there is some floating point
@@ -504,8 +504,8 @@ affine_form_image(std::map<dimension_type,
                   const Linear_Form<FP_Interval_Type>& lf);
 
 /*! \brief \relates Linear_Form
-  Discards from \p ls1 all linear forms but those that are associated
-  to the same variable in \p ls2.
+  Discards from \p ls1 all linear forms except those that are equal
+  to the form associated to the same variable in \p ls2.
 */
 template <typename FP_Interval_Type>
 void

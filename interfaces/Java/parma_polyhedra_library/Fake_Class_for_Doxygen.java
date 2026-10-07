@@ -1221,12 +1221,15 @@ public class Pointset_Powerset_C_Polyhedron extends PPL_Object {
     //! Adds to \p this a copy of disjunct \p d.
     public native void add_disjunct(C_Polyhedron d);
 
-    // FIXME: this method needs correction, as it returns nothing.
     /*! \brief
-      Drops from \p this the disjunct referred by \p iter; returns an
-      iterator referring to the disjunct following the dropped one.
+      Drops from \p this the disjunct referred by \p iter and updates
+      \p iter to refer to the following disjunct, or to the end iterator
+      if the dropped disjunct was last. Returns the same iterator object
+      as \p iter. The supplied iterator must refer to a disjunct of
+      \p this. Other iterators to the dropped disjunct become invalid;
+      views of that disjunct must not be used afterwards.
     */
-    public native void
+    public native Pointset_Powerset_C_Polyhedron_Iterator
         drop_disjunct(Pointset_Powerset_C_Polyhedron_Iterator iter);
 
 

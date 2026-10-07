@@ -1296,6 +1296,20 @@ test39() {
     }, 8);
 }
 
+bool
+test40() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  // The nonunit x pivot has a constant and two parameter coefficients.
+  // Eliminating x from the next row can rescale the tableau while its
+  // parameter columns are still being updated.  Subsequent products must
+  // observe the scaled coefficient instead of an earlier value snapshot.
+  return check_bounded_pivot_model(
+    {{2*x >= p + q + 1, x + y >= p + q - 1, z >= 1}},
+    [](int xv, int yv, int zv, int pv, int qv) {
+      return 2*xv >= pv + qv + 1 && xv + yv >= pv + qv - 1 && zv >= 1;
+    }, 10);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1338,4 +1352,5 @@ BEGIN_MAIN
   DO_TEST(test37);
   DO_TEST(test38);
   DO_TEST(test39);
+  DO_TEST(test40);
 END_MAIN

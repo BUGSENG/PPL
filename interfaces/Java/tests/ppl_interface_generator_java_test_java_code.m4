@@ -861,8 +861,37 @@ m4_define(`ppl_@CLASS@_drop_disjunct_code',
     PPL_Test.print_if_noisy("Testing drop_disjunct: ");
     @TOPOLOGY@@CLASS@ gd = new @TOPOLOGY@@CLASS@(@CONSTRAINER@s1);
     @TOPOLOGY@@CLASS@_Iterator it_gd = gd.begin_iterator();
+    @DISJUNCT_TOPOLOGY@@DISJUNCT@ disjunct
+        = new @DISJUNCT_TOPOLOGY@@DISJUNCT@(@CONSTRAINER@s1);
+    gd.add_disjunct(disjunct);
+    long previous_size = gd.size();
+    @TOPOLOGY@@CLASS@_Iterator alias = it_gd;
+    @TOPOLOGY@@CLASS@_Iterator surviving = new @TOPOLOGY@@CLASS@_Iterator(it_gd);
+    surviving.next();
+    @TOPOLOGY@@CLASS@_Iterator result = gd.drop_disjunct(it_gd);
+    @TOPOLOGY@@CLASS@_Iterator begin = gd.begin_iterator();
+    @TOPOLOGY@@CLASS@_Iterator end = gd.end_iterator();
+    boolean advanced = result == it_gd && result == alias
+        && gd.size() == previous_size - 1
+        && it_gd.equals(begin)
+        && alias.equals(surviving)
+        && !it_gd.equals(end)
+        && it_gd.get_disjunct().OK() && surviving.get_disjunct().OK();
+    begin.free();
+    surviving.free();
+    it_gd = gd.drop_disjunct(it_gd);
+    boolean reached_end = advanced && gd.OK() && gd.size() == 0
+        && it_gd == alias
+        && it_gd.equals(end);
+    gd.add_disjunct(disjunct);
+    it_gd.free();
+    it_gd = gd.begin_iterator();
     gd.drop_disjunct(it_gd);
-    report_success_or_failure(gd.OK());
+    report_success_or_failure(reached_end && gd.OK() && gd.size() == 0
+        && it_gd.equals(end));
+    it_gd.free();
+    end.free();
+    disjunct.free();
     gd.free();
 }
 

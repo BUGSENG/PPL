@@ -167,10 +167,65 @@ test03() {
   return ps.OK();
 }
 
+bool
+test04() {
+  typedef Determinate<C_Polyhedron> Disjunct;
+  typedef Powerset<Disjunct> PSET;
+
+  PSET empty;
+  if (!empty.OK() || !empty.OK(true)) {
+    return false;
+  }
+
+  // The generic powerset can retain a bottom disjunct until reduction.
+  PSET ps(Disjunct(C_Polyhedron(1, EMPTY)));
+  ps.add_disjunct(Disjunct(C_Polyhedron(1, UNIVERSE)));
+  if (!ps.OK() || !ps.OK(false) || ps.OK(true)) {
+    return false;
+  }
+
+  ps.omega_reduce();
+  return ps.size() == 1 && ps.OK() && ps.OK(true);
+}
+
+bool
+test05() {
+  typedef Determinate<C_Polyhedron> Disjunct;
+  Powerset<Disjunct> ps(Disjunct(C_Polyhedron(1, EMPTY)));
+  ps.omega_reduce();
+  // Disallowing bottom disjuncts does not disallow the bottom powerset.
+  return ps.empty() && ps.OK() && ps.OK(true);
+}
+
+class Reduction_Check_Powerset : public Powerset<FCAIBVP> {
+public:
+  void claim_omega_reduced() {
+    reduced = true;
+  }
+};
+
+bool
+test06() {
+  Reduction_Check_Powerset ps;
+  ps.add_disjunct(FCAIBVP(Variable(0)));
+  ps.add_disjunct(FCAIBVP(Variable(0)));
+  if (!ps.OK() || !ps.OK(true)) {
+    return false;
+  }
+
+  // The invariant checker must detect a false reduction claim, regardless
+  // of whether bottom disjuncts are allowed.
+  ps.claim_omega_reduced();
+  return !ps.OK() && !ps.OK(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
   DO_TEST(test03);
+  DO_TEST(test04);
+  DO_TEST(test05);
+  DO_TEST(test06);
 END_MAIN

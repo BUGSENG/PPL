@@ -64,15 +64,34 @@ ppl_Prolog_sysdep_init();
 void
 ppl_Prolog_sysdep_deinit();
 
-// FIXME: write the documentation.
+/*!
+  Assigns the integer value referenced by \p t to \p n.
+  The term referenced by \p t must be a Prolog integer.
+  Returns 1 on completion.
+*/
 int
 Prolog_get_Coefficient(Prolog_term_ref t, Coefficient& n);
 
-// FIXME: write the documentation.
+/*!
+  Unifies the term referenced by \p t with the Prolog integer having
+  value \p n. Returns nonzero if the integer can be constructed and unified with
+  \p t, and zero otherwise.
+
+  \exception PPL_integer_out_of_range
+  Thrown if \p n cannot be represented by a C++ long.
+*/
 int
 Prolog_unify_Coefficient(Prolog_term_ref t, const Coefficient& n);
 
-// FIXME: write the documentation.
+/*!
+  Sets the variable referenced by \p t to the Prolog integer with value
+  \p n. The term referenced by \p t must be a variable.
+  Returns nonzero on success and zero if the integer cannot be represented
+  by XSB.
+
+  \exception PPL_integer_out_of_range
+  Thrown if \p n cannot be represented by a C++ long.
+*/
 int
 Prolog_put_Coefficient(Prolog_term_ref& t, const Coefficient& n);
 

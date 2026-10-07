@@ -210,7 +210,16 @@ public:
   memory_size_type external_memory_in_bytes() const;
 
   //! Checks if all the invariants are satisfied.
-  // FIXME: document and perhaps use an enum instead of a bool.
+  /*!
+    Checks each disjunct's invariants and verifies omega-reduction when
+    \p *this claims to be omega-reduced.
+
+    \param disallow_bottom
+    If <CODE>true</CODE>, also requires that no disjunct is a bottom element.
+    The default, <CODE>false</CODE>, allows bottom disjuncts in a powerset
+    that does not claim to be omega-reduced.  An empty powerset is valid
+    with either value of this parameter.
+  */
   bool OK(bool disallow_bottom = false) const;
 
   //@} // Member Functions that Do Not Modify the Powerset Object

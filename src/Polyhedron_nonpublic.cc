@@ -2312,8 +2312,9 @@ PPL::Polyhedron::drop_some_non_integer_points(const Variables_Set* vars_p,
         c.set_epsilon_coefficient(0);
         Linear_Expression& e = c.expr;
         e.set_inhomogeneous_term(e.inhomogeneous_term() - 1);
-        // Enforce normalization.
-        // FIXME: is this really necessary?
+        // Changing the constant may introduce a common factor.  Normalize
+        // it away: the tightening below assumes that a nontrivial GCD of
+        // homogeneous coefficients cannot divide the constant term.
         e.normalize();
         PPL_ASSERT(c.OK());
         changed = true;

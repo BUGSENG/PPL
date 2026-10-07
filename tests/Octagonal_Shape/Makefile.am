@@ -81,6 +81,7 @@ disjoint1 \
 dropsomenonintegerpoints1 \
 empty1 \
 expandspacedim1 \
+exportintervalconstraints1 \
 frequency1 \
 foldspacedims1 \
 frombdshape1 \
@@ -229,6 +230,8 @@ dropsomenonintegerpoints1_SOURCES = dropsomenonintegerpoints1.cc
 empty1_SOURCES = empty1.cc
 
 expandspacedim1_SOURCES = expandspacedim1.cc
+
+exportintervalconstraints1_SOURCES = exportintervalconstraints1.cc
 
 foldspacedims1_SOURCES = foldspacedims1.cc
 

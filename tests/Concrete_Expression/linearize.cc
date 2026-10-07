@@ -314,6 +314,161 @@ test09() {
   return ok;
 }
 
+// Every query is usable through a const oracle with const expressions.
+bool
+const_oracle_queries() {
+  FP_Interval_Abstract_Store intervals(1);
+  intervals.set_interval(Variable(0), FP_Interval(4));
+  const Test_Oracle oracle(intervals);
+  const FP_Oracle<C_Expr, FP_Interval>& borrowed = oracle;
+  const Floating_Point_Constant<C_Expr> fp_constant("3", 2);
+  const Integer_Constant<C_Expr> integer_constant(
+    Concrete_Expression_Type::bounded_integer(BITS_32, UNSIGNED,
+                                              OVERFLOW_WRAPS),
+    Int_Interval(mpz_class(1)));
+  const Approximable_Reference<C_Expr> reference(
+    FP_Type, Int_Interval(mpz_class(0)), 0);
+  FP_Interval interval;
+  std::set<dimension_type> dimensions;
+  if (!borrowed.get_interval(0, interval) || interval != FP_Interval(4)
+      || !borrowed.get_fp_constant_value(fp_constant, interval)
+      || interval != FP_Interval(3)
+      || !borrowed.get_integer_expr_value(integer_constant, interval)
+      || interval != FP_Interval(1)
+      || !borrowed.get_associated_dimensions(reference, dimensions)
+      || dimensions != std::set<dimension_type>{0}) {
+    return false;
+  }
+
+  const Cast_Operator<C_Expr> cast(FP_Type, &integer_constant);
+  FP_Linear_Form result;
+  return linearize(fp_constant, borrowed, FP_Linear_Form_Abstract_Store(),
+                   result)
+    && result == FP_Linear_Form(FP_Interval(3))
+    && linearize(cast, borrowed, FP_Linear_Form_Abstract_Store(), result)
+    && result == FP_Linear_Form(FP_Interval(1));
+}
+
+// A caller-owned map need not contain only forms with bounded coefficients.
+bool
+caller_store_unbounded_forms() {
+  const Variable A(0);
+  const Approximable_Reference<C_Expr> reference(
+    FP_Type, Int_Interval(mpz_class(0)), 0);
+  const Test_Oracle oracle;
+  FP_Linear_Form_Abstract_Store store;
+  FP_Linear_Form result;
+  const FP_Linear_Form bounded = FP_Linear_Form(A) + FP_Interval(2);
+  store[0] = bounded;
+  if (!linearize(reference, oracle, store, result) || result != bounded) {
+    return false;
+  }
+
+  const FP_Interval unbounded(UNIVERSE);
+  const FP_Linear_Form unbounded_constant(unbounded);
+  FP_Linear_Form unbounded_coefficient(A);
+  unbounded_coefficient *= unbounded;
+  if (!unbounded_constant.overflows() || !unbounded_coefficient.overflows()
+      || !unbounded_coefficient.inhomogeneous_term().is_bounded()) {
+    return false;
+  }
+  for (const FP_Linear_Form& form : {unbounded_constant,
+                                    unbounded_coefficient}) {
+    store[0] = form;
+    if (linearize(reference, oracle, store, result)
+        || result != form || store[0] != form) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Both expression interfaces keep their public helpers' existing semantics.
+bool
+floating_expression_helpers() {
+  typedef Floating_Point_Expression<FP_Interval, float_ieee754_single>
+    Expression;
+  const Variable A(0);
+  FP_Interval constant(-2);
+  constant.join_assign(3);
+  FP_Interval coefficient(-1);
+  coefficient.join_assign(2);
+  FP_Linear_Form form(A);
+  form *= coefficient;
+  form += constant;
+  if (Expression::overflows(form) || form.overflows()) {
+    return false;
+  }
+  const FP_Linear_Form unbounded_constant{FP_Interval(UNIVERSE)};
+  FP_Linear_Form unbounded_coefficient(A);
+  unbounded_coefficient *= FP_Interval(UNIVERSE);
+  if (!Expression::overflows(unbounded_constant)
+      || !Expression::overflows(unbounded_coefficient)) {
+    return false;
+  }
+
+  // Single precision has 23 fraction bits: max(abs(c))*[-2^-23, 2^-23].
+  const FP_Interval::boundary_type unit
+    = std::ldexp(FP_Interval::boundary_type(1), -23);
+  FP_Interval constant_error(-3*unit);
+  constant_error.join_assign(3*unit);
+  FP_Interval coefficient_error(-2*unit);
+  coefficient_error.join_assign(2*unit);
+  FP_Linear_Form expected_error(A);
+  expected_error *= coefficient_error;
+  expected_error += constant_error;
+  FP_Linear_Form actual_error;
+  Expression::relative_error(form, actual_error);
+  if (actual_error != expected_error) {
+    return false;
+  }
+  form.relative_error(IEEE754_SINGLE, actual_error);
+  if (actual_error != expected_error) {
+    return false;
+  }
+
+  FP_Interval value(4);
+  value.join_assign(5);
+  FP_Interval_Abstract_Store intervals(1);
+  intervals.set_interval(A, value);
+  FP_Interval expected(-7);
+  expected.join_assign(13);
+  FP_Interval actual;
+  Expression::intervalize(form, intervals, actual);
+  return actual == expected
+    && form.intervalize(Test_Oracle(intervals), actual) && actual == expected;
+}
+
+// Joining stores keeps equal forms as well as equal variable associations.
+bool
+linear_form_store_helpers() {
+  const Variable A(0);
+  const Variable B(1);
+  FP_Linear_Form_Abstract_Store store;
+  store[0] = FP_Linear_Form(A);
+  store[1] = FP_Linear_Form(A) + FP_Interval(1);
+  store[2] = FP_Linear_Form(B);
+  store[3] = FP_Linear_Form(FP_Interval(5));
+  const FP_Linear_Form assigned = FP_Linear_Form(B) + FP_Interval(2);
+  affine_form_image(store, A, assigned);
+  if (store.size() != 3 || store[0] != assigned || store.count(1) != 0) {
+    return false;
+  }
+  discard_occurrences(store, B);
+  if (store.size() != 1 || store[3] != FP_Linear_Form(FP_Interval(5))) {
+    return false;
+  }
+
+  store[0] = assigned;
+  store[1] = FP_Linear_Form(A);
+  FP_Linear_Form_Abstract_Store other;
+  other[0] = assigned;
+  other[1] = FP_Linear_Form(A) + FP_Interval(1);
+  other[2] = FP_Linear_Form(B);
+  upper_bound_assign(store, other);
+  return store.size() == 1 && store[0] == assigned && other.size() == 3;
+}
+
 // The caller owns the oracle across a real borrowed-interface operation.
 bool
 oracle_borrowed_lifetime() {
@@ -346,5 +501,9 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(const_oracle_queries);
+  DO_TEST(caller_store_unbounded_forms);
+  DO_TEST(floating_expression_helpers);
+  DO_TEST(linear_form_store_helpers);
   DO_TEST(oracle_borrowed_lifetime);
 END_MAIN
