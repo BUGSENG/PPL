@@ -1773,6 +1773,17 @@ AC_SUBST(LIBEXT, [$libext])
 AC_SUBST(SHREXT, [$shrext_cmds])
 AC_SUBST(extra_includes)
 AC_SUBST(extra_libraries)
+# gplc invokes the linker directly, which cannot consume libtool .la files.
+GNU_PROLOG_LIBS=""
+for ppl_library in $extra_libraries
+do
+  case "$ppl_library" in
+    "$gmp_build_dir/libgmp.la") ppl_library="-L$gmp_build_dir/.libs -lgmpxx -lgmp";;
+    "$gmp_build_dir/libgmpxx.la") continue;;
+  esac
+  GNU_PROLOG_LIBS="$GNU_PROLOG_LIBS $ppl_library"
+done
+AC_SUBST(GNU_PROLOG_LIBS)
 AC_SUBST(debug_flag)
 AC_SUBST(coefficient_mnemonic)
 AC_SUBST(required_instantiations)

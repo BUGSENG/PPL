@@ -188,19 +188,19 @@ endif !ENABLE_STATIC
 ppl_gprolog$(EXEEXT): libppl_gprolog.la ppl_gprolog.pl
 	"$(GPLC)" --c-compiler "$(CXX)" -o $@ \
 		ppl_gprolog.pl $(LIBPPL_GPROLOG) \
-		-L '$(AM_CXXFLAGS) $(CXXFLAGS) -L$(top_builddir)/src/.libs $(AM_LDFLAGS) $(LDFLAGS) -lppl -lgmpxx -lgmp'
+		-L '$(AM_CXXFLAGS) $(CXXFLAGS) -L$(top_builddir)/src/.libs $(AM_LDFLAGS) $(LDFLAGS) -lppl @GNU_PROLOG_LIBS@'
 
 gp_clpq: libppl_gprolog.la ppl_gprolog.pl gp_clpq.pl ../tests/clpq.pl
 	"$(GPLC)" --c-compiler "$(CXX)" -o $@ \
 		ppl_gprolog.pl $(srcdir)/gp_clpq.pl \
 		$(srcdir)/../tests/clpq.pl $(LIBPPL_GPROLOG) \
-		-L '$(AM_CXXFLAGS) $(CXXFLAGS) -L$(top_builddir)/src/.libs $(AM_LDFLAGS) $(LDFLAGS) -lppl -lgmpxx -lgmp'
+		-L '$(AM_CXXFLAGS) $(CXXFLAGS) -L$(top_builddir)/src/.libs $(AM_LDFLAGS) $(LDFLAGS) -lppl @GNU_PROLOG_LIBS@'
 
 gp_clpq2: libppl_gprolog.la ppl_gprolog.pl gp_clpq.pl ../tests/clpq2.pl
 	"$(GPLC)" --c-compiler "$(CXX)" -o $@ \
 		ppl_gprolog.pl $(srcdir)/gp_clpq.pl \
 		$(srcdir)/../tests/clpq2.pl $(LIBPPL_GPROLOG) \
-		-L '$(AM_CXXFLAGS) $(CXXFLAGS) -L$(top_builddir)/src/.libs $(AM_LDFLAGS) $(LDFLAGS) -lppl -lgmpxx -lgmp'
+		-L '$(AM_CXXFLAGS) $(CXXFLAGS) -L$(top_builddir)/src/.libs $(AM_LDFLAGS) $(LDFLAGS) -lppl @GNU_PROLOG_LIBS@'
 
 CLPQ_TESTS_NONSTRICT = \
 ack.clpq \

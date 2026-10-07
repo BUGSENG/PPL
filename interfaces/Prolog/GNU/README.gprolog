@@ -36,6 +36,10 @@ Use a compatible C++ compiler or a GNU Prolog installation built with
 `--disable-regs'.  For example, Intel LLVM cannot reserve all four
 registers required by a register-enabled x86-64 GNU Prolog runtime.
 
+Use the usual `--with-gmp', `--with-gmp-lib' or `--with-gmp-build'
+configure option when GMP is outside the compiler's library search
+path.  These paths are also passed to the GNU Prolog linker.
+
 
 The `ppl_gprolog' Executable
 ----------------------------
