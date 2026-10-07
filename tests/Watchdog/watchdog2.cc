@@ -50,6 +50,7 @@ bool fail_set = false;
 bool queued_signal = false;
 bool in_handler = false;
 bool clobber_get_errno = false;
+bool clobber_set_errno = false;
 bool expire_after_set = false;
 bool deliver_after_get = false;
 bool deliver_before_block = false;
@@ -155,6 +156,10 @@ set(int, const itimerval* next, itimerval* previous) {
     expire_after_set = false;
     fire();
   }
+  if (clobber_set_errno) {
+    clobber_set_errno = false;
+    errno = ERANGE;
+  }
   return 0;
 }
 
@@ -244,12 +249,17 @@ volatile std::sig_atomic_t existing_interrupts = 0;
 long new_time = -1;
 long existing_time = -1;
 bool callback_context = true;
+bool clobber_callback_errno = false;
 
 void
 new_interrupt() {
   callback_context &= Timer::in_handler && Timer::blocked(Timer::signum);
   new_time = Timer::now;
   ++new_interrupts;
+  if (clobber_callback_errno) {
+    clobber_callback_errno = false;
+    errno = ERANGE;
+  }
 }
 
 void
@@ -1350,6 +1360,193 @@ test31() {
     && fatal_mask_failure<true>(Fatal_Mask_Failure::unwinding_restore);
 }
 
+// Returning from a signal handler must preserve the interrupted code's
+// errno, including changes made by a legal callback or a successful rearm.
+template <bool Flag_Handler>
+bool
+dispatch_errno(bool survivor) {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  callback_context = true;
+  {
+    auto first = make_watchdog<Flag_Handler>(5, holder, flag);
+    std::optional<Watchdog> later;
+    if (survivor)
+      later.emplace(10, existing_interrupt);
+    Timer::clobber_set_errno = survivor;
+    clobber_callback_errno = !Flag_Handler;
+    errno = EDOM;
+    Timer::fire();
+    if (!check(errno == EDOM, "dispatch changed the interrupted code's errno")
+        || !check(!Timer::clobber_set_errno && !clobber_callback_errno,
+                  "dispatch did not exercise the requested errno changes")
+        || !check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+                  "dispatch did not invoke the due handler exactly once")
+        || !check(existing_interrupts == 0 && Timer::remaining(survivor ? 5 : 0),
+                  "dispatch changed the next event's deadline"))
+      return false;
+    if (survivor)
+      Timer::fire();
+  }
+  return check(existing_interrupts == (survivor ? 1 : 0) && callback_context,
+               "dispatch lost an event or changed callback context")
+    && check(Timer::remaining(0), "dispatch retained an unexpected timer");
+}
+
+bool
+test32() {
+  return dispatch_errno<false>(false) && dispatch_errno<true>(false)
+    && dispatch_errno<false>(true) && dispatch_errno<true>(true);
+}
+
+// Access checking does not apply to explicit template-instantiation
+// arguments. This narrow fixture exercises the retained private critical
+// branch without changing production visibility or adding a production hook.
+struct Critical_Access {
+  using type = volatile bool*;
+  friend type critical_flag(Critical_Access);
+};
+
+template <typename Tag, typename Tag::type Address>
+struct Private_Access {
+  friend typename Tag::type critical_flag(Tag) {
+    return Address;
+  }
+};
+
+template struct Private_Access<Critical_Access,
+                              &Watchdog::in_critical_section>;
+
+class Legacy_Critical_State {
+public:
+  explicit Legacy_Critical_State(bool enable)
+    : flag(critical_flag(Critical_Access{})), previous(*flag) {
+    if (enable)
+      *flag = true;
+  }
+
+  ~Legacy_Critical_State() {
+    *flag = previous;
+  }
+
+private:
+  volatile bool* const flag;
+  const bool previous;
+};
+
+bool abort_flag_handler = false;
+bool abort_first_due = false;
+const Flag* volatile* abort_holder = nullptr;
+const Flag* abort_flag = nullptr;
+
+void
+dispatch_abort(int) {
+  // abort raises this signal synchronously. Only observe the prepared
+  // single-threaded model state and exit, avoiding a core file.
+  const bool first_due = abort_flag_handler ? *abort_holder == abort_flag
+                                           : new_interrupts == 1;
+  const bool ok = !Timer::fail_set && Test_Allocation::countdown == 0
+    && existing_interrupts == 0 && first_due == abort_first_due;
+  _exit(ok ? 78 : 81);
+}
+
+template <bool Flag_Handler>
+bool
+failed_dispatch_rearm(bool legacy_critical) {
+  std::cout.flush();
+  std::cerr.flush();
+  const pid_t child = fork();
+  if (child == -1)
+    return check(false, "cannot fork the dispatcher-failure control");
+  if (child == 0) {
+    std::set_terminate([]() { _exit(79); });
+    if (std::signal(SIGABRT, dispatch_abort) == SIG_ERR)
+      _exit(82);
+    Flag flag;
+    const Flag* volatile holder = nullptr;
+    new_interrupts = 0;
+    existing_interrupts = 0;
+    auto first = make_watchdog<Flag_Handler>(5, holder, flag);
+    Watchdog later(10, existing_interrupt);
+    abort_flag_handler = Flag_Handler;
+    abort_first_due = !legacy_critical;
+    abort_holder = &holder;
+    abort_flag = &flag;
+    Legacy_Critical_State critical(legacy_critical);
+    // Normal transactions mask this signal, making their old critical
+    // reschedule branch unreachable. The compatibility fixture deliberately
+    // prepares that private state with the model signal unblocked, then
+    // expires one genuinely armed one-shot timer. No callback reenters PPL.
+    if (Timer::blocked(Timer::signum) || !Timer::remaining(5))
+      _exit(83);
+    Fail_Allocation allocation(0);
+    Timer::fail_set = true;
+    try {
+      Timer::fire();
+    }
+    catch (...) {
+      _exit(80);
+    }
+    _exit(84);
+  }
+  int status;
+  pid_t waited;
+  do {
+    waited = waitpid(child, &status, 0);
+  } while (waited == -1 && errno == EINTR);
+  return check(waited == child && WIFEXITED(status) && WEXITSTATUS(status) == 78,
+               "signal-side rearm failure did not abort without allocation");
+}
+
+bool
+test33() {
+  return failed_dispatch_rearm<false>(false)
+    && failed_dispatch_rearm<true>(false);
+}
+
+template <bool Flag_Handler>
+bool
+legacy_dispatch_rearm() {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  {
+    auto first = make_watchdog<Flag_Handler>(5, holder, flag);
+    Watchdog later(10, existing_interrupt);
+    {
+      Legacy_Critical_State critical(true);
+      Timer::clobber_set_errno = true;
+      errno = EDOM;
+      Timer::fire();
+      if (!check(errno == EDOM && !Timer::clobber_set_errno,
+                 "legacy reschedule changed errno or did not rearm")
+          || !check(Timer::remaining(1) && holder == nullptr
+                      && new_interrupts == 0 && existing_interrupts == 0,
+                    "legacy reschedule invoked a handler or lost its interval"))
+        return false;
+    }
+    Timer::fire();
+    if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+               "the deferred first event did not expire")
+        || !check(Timer::remaining(4),
+                  "legacy reschedule changed the later deadline"))
+      return false;
+    Timer::fire();
+  }
+  return check(existing_interrupts == 1 && Timer::remaining(0),
+               "legacy reschedule lost the later event");
+}
+
+bool
+test34() {
+  return legacy_dispatch_rearm<false>() && legacy_dispatch_rearm<true>()
+    && failed_dispatch_rearm<false>(true)
+    && failed_dispatch_rearm<true>(true);
+}
+
 } // namespace
 
 int
@@ -1361,7 +1558,7 @@ main(int argc, char** argv) {
     test06, test07, test08, test09, test10,
     test11, test12, test13, test14, test15, test16, test17, test18, test19,
     test20, test21, test22, test23, test24, test25, test26, test27,
-    test28, test29, test30, test31
+    test28, test29, test30, test31, test32, test33, test34
   };
   const int count = static_cast<int>(sizeof(tests) / sizeof(tests[0]));
   int selected = 0;

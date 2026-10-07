@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_Watchdog_inlines_hh 1
 
 #include "Handler_defs.hh"
+#include <cstdlib>
 #include <memory>
 #include <stdexcept>
 
@@ -95,7 +96,9 @@ Watchdog::~Watchdog() noexcept {
 inline void
 Watchdog::reschedule() {
   const Implementation::Watchdog::Time elapsed(last_time_requested);
-  set_timer(reschedule_time);
+  if (!try_set_timer(reschedule_time)) {
+    std::abort();
+  }
   // The interrupted timeout still contributes to elapsed time when the
   // deferred signal can finally process the pending events.
   last_time_requested += elapsed;

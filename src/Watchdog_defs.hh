@@ -78,6 +78,12 @@ struct Watchdog_Traits {
   Failure to block the signal throws during construction. Failure to block
   it during cancellation, or to restore the mask, calls std::terminate:
   continuing could access inconsistent state or leave timeouts blocked.
+
+  Failure to rearm the timer from the signal handler calls std::abort:
+  pending watchdogs can no longer be reliably scheduled, and reporting the
+  error by constructing or throwing a C++ exception is unsafe in this context.
+  When timeout dispatch returns, it preserves the interrupted code's errno,
+  including when a callback or successful timer call changes it.
 */
 class Watchdog {
 public:
@@ -151,6 +157,10 @@ private:
 
   //! Sets the timer value to \p time.
   static void set_timer(const Implementation::Watchdog::Time& time);
+
+  //! Attempts to arm a nonzero timer, publishing its span only on success.
+  static bool
+  try_set_timer(const Implementation::Watchdog::Time& time) noexcept;
 
   //! Stops the timer.
   static void stop_timer();

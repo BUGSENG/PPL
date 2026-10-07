@@ -103,6 +103,17 @@ my_setitimer(int which,
   }
 }
 
+bool
+try_setitimer(const PPL::Implementation::Watchdog::Time& time) noexcept {
+  itimerval timer = {};
+  timer.it_value.tv_sec = time.seconds();
+  // Time keeps the microsecond component in [0, 1000000).
+  assert(time.microseconds() >= 0 && time.microseconds() < 1000000);
+  timer.it_value.tv_usec
+    = static_cast<decltype(timer.it_value.tv_usec)>(time.microseconds());
+  return setitimer(THE_TIMER, &timer, nullptr) == 0;
+}
+
 void
 my_sigaction(int signum,
              const struct sigaction* act, struct sigaction* old_action) {
@@ -147,14 +158,19 @@ PPL::Watchdog::set_timer(const Implementation::Watchdog::Time& time) {
   if (time.seconds() == 0 && time.microseconds() == 0) {
     throw std::runtime_error("PPL internal error");
   }
-  itimerval timer = {};
-  timer.it_value.tv_sec = time.seconds();
-  // Time keeps the microsecond component in [0, 1000000).
-  assert(time.microseconds() >= 0 && time.microseconds() < 1000000);
-  timer.it_value.tv_usec
-    = static_cast<decltype(timer.it_value.tv_usec)>(time.microseconds());
-  my_setitimer(THE_TIMER, &timer, nullptr);
+  if (!try_setitimer(time)) {
+    throw_syscall_error("setitimer");
+  }
   last_time_requested = time;
+}
+
+bool
+PPL::Watchdog::try_set_timer(const Implementation::Watchdog::Time& time) noexcept {
+  if (!try_setitimer(time)) {
+    return false;
+  }
+  last_time_requested = time;
+  return true;
 }
 
 void
@@ -193,13 +209,18 @@ PPL::Watchdog::handle_timeout(int) {
         alarm_clock_running = false;
       }
       else {
-        set_timer((*pending.begin()).deadline() - time_so_far);
+        if (!try_set_timer((*pending.begin()).deadline() - time_so_far)) {
+          // Pending watchdogs can no longer be reliably scheduled. Do
+          // not construct or throw an exception from the signal handler.
+          std::abort();
+        }
       }
     }
     else {
       alarm_clock_running = false;
     }
   }
+  errno = saved_errno;
 }
 
 void
