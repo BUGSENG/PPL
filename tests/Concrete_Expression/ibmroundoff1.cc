@@ -6,6 +6,7 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 
 #include "ppl_test.hh"
 #include "C_Expr_defs.hh"
+#include <array>
 
 namespace {
 
@@ -88,7 +89,7 @@ bool encloses(const Form& form, const mpq_class& x, const mpq_class& y,
   }
   mpq_class lower = exact(form.inhomogeneous_term().lower());
   mpq_class upper = exact(form.inhomogeneous_term().upper());
-  const mpq_class values[] = {x, y};
+  const std::array<mpq_class, 2> values = {{x, y}};
   for (unsigned i = 0; i != 2; ++i) {
     const ITV& coefficient = form.coefficient(Variable(i));
     const mpq_class a = exact(coefficient.lower()) * values[i];
