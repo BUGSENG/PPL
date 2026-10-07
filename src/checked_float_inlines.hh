@@ -24,6 +24,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "compiler.hh"
 #include <cmath>
+#include <limits>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -596,11 +598,12 @@ template <typename To_Policy, typename From1_Policy, typename From2_Policy,
 inline Result
 idiv_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   Type temp;
-  // A nonintegral rounded quotient cannot cross an integer boundary:
-  // all integers in that precision range are representable. Its truncation
-  // is therefore exact, without consulting the FPU inexact flag.
+  // Round the quotient toward zero before truncating it. The caller's
+  // direction applies to the integer result, not to this intermediate ratio.
+  const Rounding_Dir quotient_dir = std::signbit(x) != std::signbit(y)
+    ? ROUND_UP : ROUND_DOWN;
   Result r = div<To_Policy, From1_Policy, From2_Policy>
-    (temp, x, y, round_dir(dir));
+    (temp, x, y, quotient_dir);
   if (result_class(r) != VC_NORMAL) {
     to = temp;
     return r;
@@ -610,10 +613,35 @@ idiv_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   if (r == V_EQ || (to != temp && std::isfinite(temp))) {
     return r1;
   }
+  constexpr Type exact_integer_limit
+    = Type(2) / std::numeric_limits<Type>::epsilon();
+  // Below 2^p every integer is representable. Rounding toward zero cannot
+  // cross an integer boundary away from zero, so truncation remains exact
+  // even when the rounded quotient is integral. An infinite divisor's
+  // zero quotient retains the nonfinite path's delegated relation.
+  if (std::fabs(temp) < exact_integer_limit
+      && (temp != 0 || std::isfinite(y))) {
+    return r1;
+  }
   if (std::isfinite(x) && std::isfinite(y) && y != 0) {
-    // Rounding can land on an integer even when the exact quotient lies
-    // just below or above it. Truncate the exact ratio in this ambiguous
-    // case, then round that integer, rather than truncating a rounded ratio.
+#if (PPL_HAVE_DECL_FMAF || PPL_HAVE_DECL_FMA || PPL_HAVE_DECL_FMAL) \
+  && !defined(__alpha) && !defined(__FreeBSD__)
+    if constexpr ((PPL_HAVE_DECL_FMAF && std::is_same<Type, float>::value)
+                  || (PPL_HAVE_DECL_FMA && std::is_same<Type, double>::value)
+                  || (PPL_HAVE_DECL_FMAL
+                      && std::is_same<Type, long double>::value)) {
+      // Here temp is integral. Both x and the exact product temp*y are
+      // integer multiples of the smallest subnormal value: a nonzero
+      // fused residual cannot underflow to zero, even for subnormal y.
+      // Only a fused operation proves equality; a rounded product does not.
+      if (std::isfinite(temp) && std::fma(-temp, y, x) == 0) {
+        return V_EQ;
+      }
+    }
+#endif // (PPL_HAVE_DECL_FMAF || PPL_HAVE_DECL_FMA || PPL_HAVE_DECL_FMAL) && !defined(__alpha) && !defined(__FreeBSD__)
+    // Larger rounded quotients can differ from the exact integer quotient.
+    // Truncate the exact ratio, then round that integer in the caller's
+    // direction, rather than truncating a rounded ratio.
     PPL_DIRTY_TEMP(mpq_class, numerator);
     PPL_DIRTY_TEMP(mpq_class, denominator);
     assign_mpq_numeric_float(numerator, x);

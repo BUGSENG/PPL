@@ -5,6 +5,7 @@ This file is part of the Parma Polyhedra Library (PPL).
 Distributed under the GNU Affero General Public License, version 3 only. */
 
 #include "ppl_test.hh"
+#include <cfenv>
 #include <cmath>
 #include <limits>
 #include <vector>
@@ -267,10 +268,21 @@ bool check_divisions() {
   const T largest = std::numeric_limits<T>::max();
   const T smallest = std::numeric_limits<T>::min();
   const T denormal = std::numeric_limits<T>::denorm_min();
+  const T integer_spacing = std::ldexp(T(1), std::numeric_limits<T>::digits);
+  const T below_spacing = std::nextafter(integer_spacing, T(0));
+  const T above_spacing = std::nextafter(integer_spacing,
+                                       std::numeric_limits<T>::infinity());
+  const T below_one = std::nextafter(T(1), T(0));
   for (int sign : {-1, 1}) {
     for (const auto& pair : {std::pair<T, T>(T(6), T(3)), {T(7), T(3)},
                              {T(1), T(3)}, {T(0), T(3)}, {-T(0), T(3)},
                              {near_three, near_one},
+                             {integer_spacing, T(1)}, {largest, T(1)},
+                             {below_spacing, T(1)}, {above_spacing, T(1)},
+                             {below_spacing, near_one},
+                             {integer_spacing, near_one},
+                             {integer_spacing, below_one},
+                             {above_spacing, near_one},
                              {largest, T(3)}, {largest, smallest},
                              {smallest, largest}}) {
       if (!check_integer_division(T(sign)*pair.first, pair.second)
@@ -280,6 +292,9 @@ bool check_divisions() {
     }
     if (denormal != 0
         && (!check_integer_division(T(sign)*denormal, T(3))
+            || !check_integer_division(T(sign)*T(6)*denormal, T(3)*denormal)
+            || !check_integer_division(T(sign)*T(7)*denormal, T(3)*denormal)
+            || !check_integer_division(T(sign)*smallest, denormal)
             || !check_integer_division(T(sign)*largest, denormal))) {
       return false;
     }
@@ -301,13 +316,16 @@ bool check_divisions() {
         || !std::isnan(output)) {
       return false;
     }
-    Checked::idiv_float<Policy, Policy, Policy>(output, T(1), infinity, dir);
-    if (output != 0) {
+    const Result nonfinite_relation = round_not_requested(dir) ? V_LGE
+      : round_up(dir) ? V_LE : V_GE;
+    if (Checked::idiv_float<Policy, Policy, Policy>
+          (output, T(1), infinity, dir) != nonfinite_relation || output != 0) {
       return false;
     }
     for (int sign : {-1, 1}) {
-      Checked::idiv_float<Policy, Policy, Policy>(output, T(sign)*infinity, T(1), dir);
-      if (!std::isinf(output) || std::signbit(output) != (sign < 0)) {
+      if (Checked::idiv_float<Policy, Policy, Policy>
+            (output, T(sign)*infinity, T(1), dir) != nonfinite_relation
+          || !std::isinf(output) || std::signbit(output) != (sign < 0)) {
         return false;
       }
     }
@@ -358,9 +376,108 @@ bool integer_divisions() {
   return result;
 }
 
+void* (*original_allocate)(size_t);
+void* (*original_reallocate)(void*, size_t, size_t);
+void (*original_free)(void*, size_t);
+unsigned long allocation_calls;
+
+void* counted_allocate(size_t bytes) {
+  ++allocation_calls;
+  return original_allocate(bytes);
+}
+
+void* counted_reallocate(void* address, size_t old_bytes, size_t new_bytes) {
+  ++allocation_calls;
+  return original_reallocate(address, old_bytes, new_bytes);
+}
+
+class Count_GMP_Allocations {
+public:
+  Count_GMP_Allocations() {
+    mp_get_memory_functions(&original_allocate, &original_reallocate,
+                           &original_free);
+    // Delegate to the existing allocator family, including for objects that
+    // outlive this scope. Restore all callbacks before test stream teardown.
+    mp_set_memory_functions(counted_allocate, counted_reallocate, original_free);
+  }
+  ~Count_GMP_Allocations() {
+    mp_set_memory_functions(original_allocate, original_reallocate, original_free);
+  }
+};
+
+template <typename T>
+bool check_integer_division_allocations() {
+  typedef Arithmetic_Policy<T, true, true> Policy;
+  Count_GMP_Allocations count;
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
+                           ROUND_DOWN | ROUND_STRICT_RELATION,
+                           ROUND_UP | ROUND_STRICT_RELATION}) {
+    for (bool checked : {false, true}) {
+      for (T numerator : {T(6), T(-6), T(0), -T(0)}) {
+        volatile T dividend = numerator;
+        volatile T divisor = 3;
+        T output;
+        Result result;
+        const auto call = [&]() {
+          if (checked) {
+            Checked_Number<T, Policy> value;
+            result = idiv_assign_r(value, T(dividend), T(divisor), dir);
+            output = value.raw_value();
+          }
+          else {
+            result = idiv_assign_r(output, T(dividend), T(divisor), dir);
+          }
+        };
+        call();
+        allocation_calls = 0;
+        for (unsigned i = 0; i != 100; ++i) {
+          call();
+        }
+        if (output != numerator / T(3)
+            || std::signbit(output) != std::signbit(numerator)) {
+          nout << "integer division allocation check value mismatch: dir="
+               << dir << ", checked=" << checked << endl;
+          return false;
+        }
+        if (allocation_calls != 0 || result != V_EQ) {
+          nout << "integer division allocated: " << allocation_calls << endl;
+          return false;
+        }
+#if PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
+        if (checked && numerator != 0 && round_strict_relation(dir)) {
+          std::feraiseexcept(FE_INEXACT);
+          call();
+          if (result != V_EQ) {
+            nout << "integer division inexact flag mismatch: dir=" << dir
+                 << ", result=" << result << endl;
+            return false;
+          }
+        }
+#endif // PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
+      }
+    }
+  }
+  return true;
+}
+
+bool integer_division_allocations() {
+  bool result = true;
+#if PPL_SUPPORTED_FLOAT
+  result = result && check_integer_division_allocations<float>();
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  result = result && check_integer_division_allocations<double>();
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  result = result && check_integer_division_allocations<long double>();
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return result;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(floating_accumulations);
   DO_TEST(integer_divisions);
+  DO_TEST(integer_division_allocations);
 END_MAIN
