@@ -593,17 +593,79 @@ template <typename From>
 inline void
 assign_mpq_numeric_float(mpq_class& to, const From from);
 
+// The operands are finite, y is nonzero, and temp is integral or overflowed.
+// The wrapper has already truncated temp into to, so to equals temp.
+// Keep ambiguous quotients out of the wrapper to preserve fast-path inlining
+// and avoid reserving the exact arithmetic's stack storage on that path.
+template <typename To_Policy, typename From1_Policy, typename From2_Policy,
+          typename Type>
+#if defined(__GNUC__)
+__attribute__((noinline))
+#endif // defined(__GNUC__)
+Result
+idiv_float_integral(Type& to, const Type x, const Type y, Type temp,
+                    Rounding_Dir dir) {
+  constexpr Type exact_integer_limit
+    = Type(2) / std::numeric_limits<Type>::epsilon();
+  // Below 2^p every integer is representable. Rounding toward zero cannot
+  // cross an integer boundary away from zero, so truncation remains exact
+  // even when the rounded quotient is integral.
+  if (std::fabs(temp) < exact_integer_limit) {
+    const bool negative = std::signbit(x) != std::signbit(y);
+    const Rounding_Dir quotient_dir = negative ? ROUND_UP : ROUND_DOWN;
+    // Repeat the division unless its requested direction is toward zero.
+    if (round_dir(dir) != quotient_dir) {
+      (void) div_float<To_Policy, From1_Policy, From2_Policy>
+        (temp, x, y, quotient_dir);
+      return trunc<To_Policy, To_Policy>(to, temp, ROUND_NOT_NEEDED);
+    }
+    return V_EQ;
+  }
+#if (PPL_HAVE_DECL_FMAF || PPL_HAVE_DECL_FMA || PPL_HAVE_DECL_FMAL) \
+  && !defined(__alpha) && !defined(__FreeBSD__)
+  if constexpr ((PPL_HAVE_DECL_FMAF && std::is_same<Type, float>::value)
+                || (PPL_HAVE_DECL_FMA && std::is_same<Type, double>::value)
+                || (PPL_HAVE_DECL_FMAL
+                    && std::is_same<Type, long double>::value)) {
+    // Here temp is integral. Both x and the exact product temp*y are
+    // integer multiples of the smallest subnormal value: a nonzero
+    // fused residual cannot underflow to zero, even for subnormal y.
+    // Only a fused operation proves equality; a rounded product does not.
+    if (std::isfinite(temp) && std::fma(-temp, y, x) == 0) {
+      return V_EQ;
+    }
+  }
+#endif // (PPL_HAVE_DECL_FMAF || PPL_HAVE_DECL_FMA || PPL_HAVE_DECL_FMAL) && !defined(__alpha) && !defined(__FreeBSD__)
+  // Larger rounded quotients can differ from the exact integer quotient.
+  // Truncate the exact ratio, then round that integer in the caller's
+  // direction, rather than truncating a rounded ratio.
+  PPL_DIRTY_TEMP(mpq_class, numerator);
+  PPL_DIRTY_TEMP(mpq_class, denominator);
+  assign_mpq_numeric_float(numerator, x);
+  assign_mpq_numeric_float(denominator, y);
+  numerator /= denominator;
+  PPL_DIRTY_TEMP(mpz_class, integer);
+  mpz_tdiv_q(integer.get_mpz_t(), numerator.get_num().get_mpz_t(),
+              numerator.get_den().get_mpz_t());
+  if (mpz_sgn(integer.get_mpz_t()) == 0) {
+    // Rational integers do not encode the native quotient's signed zero.
+    to = std::copysign(Type(0), temp);
+    return V_EQ;
+  }
+  return assign<To_Policy, Checked_Number_Transparent_Policy<mpz_class>>
+    (to, integer, dir);
+}
+
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
 idiv_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   Type temp;
-  // Round the quotient toward zero before truncating it. The caller's
-  // direction applies to the integer result, not to this intermediate ratio.
-  const Rounding_Dir quotient_dir = std::signbit(x) != std::signbit(y)
-    ? ROUND_UP : ROUND_DOWN;
+  // A nonintegral rounded quotient cannot cross an integer boundary:
+  // all integers in that precision range are representable. Its truncation
+  // is therefore exact, without consulting the FPU inexact flag.
   Result r = div<To_Policy, From1_Policy, From2_Policy>
-    (temp, x, y, quotient_dir);
+    (temp, x, y, round_dir(dir));
   if (result_class(r) != VC_NORMAL) {
     to = temp;
     return r;
@@ -613,50 +675,9 @@ idiv_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   if (r == V_EQ || (to != temp && std::isfinite(temp))) {
     return r1;
   }
-  constexpr Type exact_integer_limit
-    = Type(2) / std::numeric_limits<Type>::epsilon();
-  // Below 2^p every integer is representable. Rounding toward zero cannot
-  // cross an integer boundary away from zero, so truncation remains exact
-  // even when the rounded quotient is integral. An infinite divisor's
-  // zero quotient retains the nonfinite path's delegated relation.
-  if (std::fabs(temp) < exact_integer_limit
-      && (temp != 0 || std::isfinite(y))) {
-    return r1;
-  }
   if (std::isfinite(x) && std::isfinite(y) && y != 0) {
-#if (PPL_HAVE_DECL_FMAF || PPL_HAVE_DECL_FMA || PPL_HAVE_DECL_FMAL) \
-  && !defined(__alpha) && !defined(__FreeBSD__)
-    if constexpr ((PPL_HAVE_DECL_FMAF && std::is_same<Type, float>::value)
-                  || (PPL_HAVE_DECL_FMA && std::is_same<Type, double>::value)
-                  || (PPL_HAVE_DECL_FMAL
-                      && std::is_same<Type, long double>::value)) {
-      // Here temp is integral. Both x and the exact product temp*y are
-      // integer multiples of the smallest subnormal value: a nonzero
-      // fused residual cannot underflow to zero, even for subnormal y.
-      // Only a fused operation proves equality; a rounded product does not.
-      if (std::isfinite(temp) && std::fma(-temp, y, x) == 0) {
-        return V_EQ;
-      }
-    }
-#endif // (PPL_HAVE_DECL_FMAF || PPL_HAVE_DECL_FMA || PPL_HAVE_DECL_FMAL) && !defined(__alpha) && !defined(__FreeBSD__)
-    // Larger rounded quotients can differ from the exact integer quotient.
-    // Truncate the exact ratio, then round that integer in the caller's
-    // direction, rather than truncating a rounded ratio.
-    PPL_DIRTY_TEMP(mpq_class, numerator);
-    PPL_DIRTY_TEMP(mpq_class, denominator);
-    assign_mpq_numeric_float(numerator, x);
-    assign_mpq_numeric_float(denominator, y);
-    numerator /= denominator;
-    PPL_DIRTY_TEMP(mpz_class, integer);
-    mpz_tdiv_q(integer.get_mpz_t(), numerator.get_num().get_mpz_t(),
-                numerator.get_den().get_mpz_t());
-    if (mpz_sgn(integer.get_mpz_t()) == 0) {
-      // Rational integers do not encode the native quotient's signed zero.
-      to = std::copysign(Type(0), temp);
-      return V_EQ;
-    }
-    return assign<To_Policy, Checked_Number_Transparent_Policy<mpz_class>>
-      (to, integer, dir);
+    return idiv_float_integral<To_Policy, From1_Policy, From2_Policy>
+      (to, x, y, temp, dir);
   }
   // The nonfinite path retains the division's directed bound. Delegated
   // rounding supplies no direction from which to infer an inequality.
