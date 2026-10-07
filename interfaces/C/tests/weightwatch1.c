@@ -19,12 +19,13 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
+#include "config.h"
 #include "ppl_c_test.h"
 #include <stdlib.h>
 #include <stdarg.h>
 #include <stdio.h>
 
-#ifdef PPL_TEST_Polyhedron
+#if defined(PPL_TEST_Polyhedron) && !defined(PPL_THREAD_SAFE)
 
 static const char* program_name = 0;
 
@@ -105,25 +106,35 @@ weighted_compute_open_hypercube_generators(unsigned long weight,
                                            int max_dimension) {
   int i;
   int result;
+  int status;
   ppl_const_Generator_System_t gs;
   ppl_Polyhedron_t ph;
 
   for (i = 0; i <= max_dimension; ++i) {
     ppl_new_NNC_Polyhedron_from_space_dimension(&ph, i, 0);
     open_hypercube(i, ph);
-    ppl_set_deterministic_timeout(weight, 0);
+    status = ppl_set_deterministic_timeout(weight, 0);
+    if (status != 0)
+      fatal("cannot set deterministic timeout at dimension %d: error %d",
+            i, status);
     result = ppl_Polyhedron_get_generators(ph, &gs);
-    ppl_reset_deterministic_timeout();
-    ppl_delete_Polyhedron(ph);
+    status = ppl_reset_deterministic_timeout();
+    if (status != 0)
+      fatal("cannot reset deterministic timeout at dimension %d: error %d",
+            i, status);
+    status = ppl_delete_Polyhedron(ph);
+    if (status != 0)
+      fatal("cannot delete polyhedron at dimension %d: error %d", i, status);
     if (result == PPL_TIMEOUT_EXCEPTION)
       /* Deterministic timeout expired */
       return;
     else if (result != 0)
       /* Unexpected error */
-      exit(1);
+      fatal("cannot obtain generators at dimension %d: error %d", i, result);
   }
   /* Should not reach this point */
-  exit(1);
+  fatal("no deterministic timeout while computing generators through dimension %d",
+        max_dimension);
 }
 
 int
@@ -154,4 +165,4 @@ main(void) {
   return 77;
 }
 
-#endif /* defined(PPL_TEST_Polyhedron) */
+#endif /* Polyhedra and deterministic timeouts are supported. */
