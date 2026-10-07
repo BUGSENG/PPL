@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "Variable_defs.hh"
 #include "Linear_Form_defs.hh"
+#include <array>
 #include <cmath>
 
 namespace Parma_Polyhedra_Library {
@@ -74,7 +75,7 @@ const FP_Interval_Type& compute_absolute_error(
   static PPL_TLS FP_Interval_Type ieee754_quad_result = ZERO_INTERVAL;
   static PPL_TLS FP_Interval_Type intel_double_extended_result = ZERO_INTERVAL;
 
-  static PPL_TLS bool initialized[IBM_SINGLE + 1] = {};
+  static PPL_TLS std::array<bool, IBM_SINGLE + 1> initialized = {};
 
   FP_Interval_Type* to_compute = nullptr;
   // Get the necessary information on the analyzed's format.
@@ -142,8 +143,8 @@ const FP_Interval_Type& compute_absolute_error(
       f_mantissa_bits = float_intel_double_extended::MANTISSA_BITS;
       break;
     default:
-      PPL_UNREACHABLE;
-      break;
+      throw std::invalid_argument("compute_absolute_error(): "
+                                  "unsupported floating point format.");
   }
 
   PPL_ASSERT(to_compute != nullptr);

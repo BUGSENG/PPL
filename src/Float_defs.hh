@@ -472,7 +472,11 @@ bool is_less_precise_than(Floating_Point_Format f1, Floating_Point_Format f2);
   should have a floating point type.
 
   \param analyzed_format The floating point format used by the analyzed
-  program.
+  program: IEEE754_HALF, IEEE754_SINGLE, IEEE754_DOUBLE, IEEE754_QUAD,
+  INTEL_DOUBLE_EXTENDED or IBM_SINGLE.
+
+  \exception std::invalid_argument
+  Thrown if \p analyzed_format is unsupported, including IBM_DOUBLE.
 
   \return The interval \f$[-\omega, \omega]\f$ where \f$\omega\f$ is the
   smallest non-zero positive number in the less precise floating point

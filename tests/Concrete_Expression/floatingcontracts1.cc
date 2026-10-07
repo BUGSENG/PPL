@@ -99,6 +99,15 @@ bool cached_error() {
 
 template <typename ITV>
 bool every_cached_format() {
+  for (Floating_Point_Format unsupported : {IBM_DOUBLE,
+         static_cast<Floating_Point_Format>(IBM_DOUBLE + 1)}) {
+    try {
+      compute_absolute_error<ITV>(unsupported);
+      return false;
+    }
+    catch (const std::invalid_argument&) {
+    }
+  }
   return cached_error<float_ieee754_half, ITV>()
     && cached_error<float_ieee754_single, ITV>()
     && cached_error<float_ieee754_double, ITV>()
