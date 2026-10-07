@@ -71,6 +71,7 @@ ppl_Prolog_sysdep_deinit();
   Assigns the integer value referenced by \p t to \p n.
   The term referenced by \p t must be a Prolog integer.
   For SWI-Prolog 5.8.0 and later, returns the result of PL_get_mpz.
+  If extraction fails, returns zero and leaves \p n unchanged.
   With older versions, returns 1 on completion.
 */
 int

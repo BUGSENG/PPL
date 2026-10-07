@@ -35,7 +35,13 @@ generate() {
     -I"$source_dir/interfaces/Java" \
     -I"$source_dir/interfaces/Java/parma_polyhedra_library" \
     -I"$source_dir/interfaces/Java/jni" \
-    -I"$source_dir/interfaces/Prolog" "$1") \
+    -I"$source_dir/interfaces/Prolog" \
+    -I"$source_dir/interfaces/Prolog/Ciao" \
+    -I"$source_dir/interfaces/Prolog/GNU" \
+    -I"$source_dir/interfaces/Prolog/SICStus" \
+    -I"$source_dir/interfaces/Prolog/SWI" \
+    -I"$source_dir/interfaces/Prolog/XSB" \
+    -I"$source_dir/interfaces/Prolog/YAP" "$1") \
     >"$case_dir/output" 2>"$case_dir/diagnostics"
 }
 
@@ -105,6 +111,44 @@ for selection in none Grid powersets; do
       grep 'Pointset_Powerset_NNC_Polyhedron' "$case_dir/output" >/dev/null
       grep 'Pointset_Powerset_Grid' "$case_dir/output" >/dev/null
       grep 'Pointset_Powerset_Rational_Box' "$case_dir/output" >/dev/null
+      # Every powerset widening names its algorithm and disjunct widening;
+      # an unqualified default cannot supply a matching certificate.
+      if grep 'ppl_Pointset_Powerset_[A-Za-z0-9_]*_widening_assign' \
+          "$case_dir/output" | grep -v '_BHZ03_' >/dev/null; then
+        echo 'An implicit powerset widening default was generated' >&2
+        exit 1
+      fi
+      grep 'Pointset_Powerset_C_Polyhedron_BHZ03_H79_H79' \
+        "$case_dir/output" >/dev/null
+      grep 'Pointset_Powerset_NNC_Polyhedron_BGP99_H79' \
+        "$case_dir/output" >/dev/null
+    fi
+  done
+  # Execute the actual system wrapper generators for all six engines.
+  # Their shared delimiter must fully expand names and schema placeholders.
+  for generator in \
+    Ciao/ppl_interface_generator_ciao_pl.m4 \
+    GNU/ppl_interface_generator_gprolog_pl.m4 \
+    SICStus/ppl_interface_generator_sicstus_sd_cc.m4 \
+    SWI/ppl_interface_generator_swiprolog_cc.m4 \
+    XSB/ppl_interface_generator_xsb_hh.m4 \
+    YAP/ppl_interface_generator_yap_cc.m4; do
+    generate_checked "$source_dir/interfaces/Prolog/$generator"
+    if grep -E '@(CLASS|WIDEN|DISJUNCT|A_DISJUNCT|EXTRAPOLATION)' \
+        "$case_dir/output" >/dev/null; then
+      echo 'Unexpanded Prolog system schema delimiter' >&2
+      exit 1
+    fi
+    if test "$selection" = powersets; then
+      grep 'ppl_Pointset_Powerset_C_Polyhedron_BHZ03_H79_H79_widening_assign' \
+        "$case_dir/output" >/dev/null
+      grep 'ppl_Pointset_Powerset_NNC_Polyhedron_BGP99_H79_extrapolation_assign' \
+        "$case_dir/output" >/dev/null
+      if grep 'ppl_Pointset_Powerset_Rational_Box_BHZ03' \
+          "$case_dir/output" >/dev/null; then
+        echo 'Unsupported Box certificate in Prolog system wrapper' >&2
+        exit 1
+      fi
     fi
   done
   echo "Generator capabilities: $selection passed"

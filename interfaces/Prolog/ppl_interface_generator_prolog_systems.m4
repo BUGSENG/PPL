@@ -34,11 +34,8 @@ m4_define(`m4_separator', `m4_ifelse($1, `', `,', `$1')')`'dnl
 dnl
 dnl m4_pattern_delimiter(String)
 dnl
-dnl For the system files we use the macro names
-dnl where the patterns have no delimiters
-dnl FIXME The `@' is temporary.
-dnl This needs to be replaced by the empty string `'
-dnl when the dat.m4 and code.m4 files are changed.
+dnl The `@' delimiter is shared with the data and code schemas.  Keep it
+dnl here as well so system wrappers and predicates expand the same patterns.
 m4_define(`m4_pattern_delimiter', `@')`'dnl
 dnl
 dnl m4_term_sequence(Number of Iterations, String to be Repeated)

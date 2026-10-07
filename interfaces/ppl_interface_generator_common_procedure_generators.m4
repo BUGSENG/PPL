@@ -102,8 +102,9 @@ dnl
 ppl_@CLASS@_@WIDEN@_widening_assign_with_tokens/4 +simple,
 ppl_@CLASS@_@WIDEN@_widening_assign/2 *nofail +simple,
 dnl
-dnl FIXME: We do not have a default widening for the
-dnl        pointset_powerset domain.
+dnl Pointset powersets deliberately require an explicit disjunct widening
+dnl and, for BHZ03, its matching convergence certificate.  A shared default
+dnl cannot supply that domain-specific convergence contract.
 dnl
 ppl_@CLASS@_widening_assign_with_tokens/4 +simple +product,
 ppl_@CLASS@_widening_assign/2 *nofail +simple +product,
