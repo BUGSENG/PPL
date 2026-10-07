@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 /* Interface for Coefficient. */
 
 #include "ppl_c_implementation_common_defs.hh"
+#include <climits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -300,9 +301,16 @@ ppl_set_timeout(unsigned csecs) try {
   // FIXME: this implementation of timeouts is not thread-safe.
   // In case a timeout was already set.
   reset_timeout();
+#if UINT_MAX > LONG_MAX && PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+  if (csecs > static_cast<unsigned>(LONG_MAX)) {
+    throw std::invalid_argument("PPL::ppl_set_timeout(csecs):\n"
+                                "csecs must not exceed LONG_MAX.");
+  }
+#endif // UINT_MAX > LONG_MAX && PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
   static timeout_exception e;
   using Parma_Polyhedra_Library::Watchdog;
-  p_timeout_object = new Watchdog(csecs, abandon_expensive_computations, e);
+  p_timeout_object = new Watchdog(static_cast<long>(csecs),
+                                 abandon_expensive_computations, e);
   return 0;
 #endif // !defined(PPL_THREAD_SAFE)
 }

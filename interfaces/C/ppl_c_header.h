@@ -614,11 +614,17 @@ ppl_set_error_handler PPL_PROTO((void (*h)(enum ppl_enum_error_code code,
 
   \param csecs
   The number of centiseconds sometimes after which a timeout will occur;
-  it must be strictly greater than zero.
+  it must be strictly greater than zero and must not exceed either
+  <code>UINT_MAX</code> or <code>LONG_MAX</code>.
 
   \return
   <code>PPL_ERROR_LOGIC_ERROR</code> if the library was configured with
-  <code>--enable-thread-safe</code>, where this timeout is not supported.
+  <code>--enable-thread-safe</code> or watchdog timers are not supported;
+  otherwise, <code>PPL_ERROR_INVALID_ARGUMENT</code> if \p csecs is zero
+  or exceeds <code>LONG_MAX</code>.
+
+  Setting a timeout cancels any previously set timeout, including when
+  the replacement fails.
 
   Computations taking exponential time will be interrupted some time
   after \p csecs centiseconds have elapsed since the call to

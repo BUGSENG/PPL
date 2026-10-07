@@ -21,14 +21,20 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "config.h"
 #include "ppl_c_test.h"
+#include <limits.h>
 #include <stdlib.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <string.h>
 
 #if defined(PPL_TEST_Polyhedron) \
   && HAVE_DECL_SETITIMER && HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK && !defined(PPL_THREAD_SAFE)
 
+#include <sys/time.h>
+
 static const char* program_name = 0;
+static int last_error_code = 0;
+static int error_mentions_long_max = 0;
 
 static void
 my_exit(int status) {
@@ -55,8 +61,85 @@ fatal(const char* format, ...) {
 static void
 error_handler(enum ppl_enum_error_code code,
               const char* description) {
+  last_error_code = code;
+  error_mentions_long_max = strstr(description, "LONG_MAX") != 0;
   if (check_noisy() || check_very_noisy())
     fprintf(stderr, "PPL error code %d: %s\n", code, description);
+}
+
+static void
+check_timer(int expected_armed) {
+  struct itimerval timer;
+  int armed;
+#if defined(__CYGWIN__) || defined(__gnu_hurd__) || defined(PPL_PROFILING)
+  const int which = ITIMER_REAL;
+#else
+  const int which = ITIMER_PROF;
+#endif /* defined(__CYGWIN__) || defined(__gnu_hurd__) || defined(PPL_PROFILING) */
+  if (getitimer(which, &timer) != 0)
+    fatal("cannot inspect the timeout timer");
+  armed = timer.it_value.tv_sec != 0 || timer.it_value.tv_usec != 0;
+  if (armed != expected_armed)
+    fatal("timeout timer is %s; expected %s",
+          armed ? "armed" : "disarmed",
+          expected_armed ? "armed" : "disarmed");
+}
+
+static void
+valid_timeout(unsigned csecs) {
+  int status = ppl_set_timeout(csecs);
+  if (status != 0)
+    fatal("cannot set timeout %u: error %d", csecs, status);
+  check_timer(1);
+  status = ppl_reset_timeout();
+  if (status != 0)
+    fatal("cannot reset timeout %u: error %d", csecs, status);
+  check_timer(0);
+}
+
+static void
+invalid_timeout(unsigned csecs, int expect_long_max) {
+  int status;
+  last_error_code = 0;
+  error_mentions_long_max = 0;
+  status = ppl_set_timeout(csecs);
+  if (status != PPL_ERROR_INVALID_ARGUMENT
+      || last_error_code != PPL_ERROR_INVALID_ARGUMENT)
+    fatal("timeout %u: error %d (handler %d) instead of %d",
+          csecs, status, last_error_code, PPL_ERROR_INVALID_ARGUMENT);
+  if (expect_long_max && !error_mentions_long_max)
+    fatal("timeout %u: error description does not identify LONG_MAX", csecs);
+  /* Failed replacement must have cancelled the previously installed timeout. */
+  check_timer(0);
+  if (ppl_reset_timeout() != 0)
+    fatal("cannot reset timeout after invalid input");
+}
+
+static void
+timeout_boundaries(void) {
+#if UINT_MAX > LONG_MAX
+  const unsigned maximum = (unsigned) LONG_MAX;
+#else
+  const unsigned maximum = UINT_MAX;
+#endif /* UINT_MAX > LONG_MAX */
+  valid_timeout(maximum);
+  if (ppl_set_timeout(maximum) != 0)
+    fatal("cannot set timeout before testing failed replacement");
+  check_timer(1);
+  invalid_timeout(0, 0);
+#if UINT_MAX > LONG_MAX
+  if (ppl_set_timeout(maximum) != 0)
+    fatal("cannot set timeout before testing the LONG_MAX bound");
+  check_timer(1);
+  invalid_timeout(maximum + 1U, 1);
+  if (ppl_set_timeout(maximum) != 0)
+    fatal("cannot set timeout before testing UINT_MAX");
+  check_timer(1);
+  invalid_timeout(UINT_MAX, 1);
+#else
+  valid_timeout(UINT_MAX);
+#endif /* UINT_MAX > LONG_MAX */
+  valid_timeout(maximum);
 }
 
 static void
@@ -147,6 +230,7 @@ main(int argc, char **argv) {
   if (ppl_set_error_handler(error_handler) < 0)
     fatal("cannot install the custom error handler");
 
+  timeout_boundaries();
   timed_compute_open_hypercube_generators(200, 20);
 
   ppl_finalize();
