@@ -205,6 +205,11 @@ struct Weightwatch_Traits {
 
     \param scale
     The scaling to be applied to \p unscaled.
+
+    If \p unscaled is zero, the result is zero for every value of \p scale.
+
+    \exception std::invalid_argument
+    Thrown if the scaled value cannot be represented by \c Delta.
   */
   static Delta compute_delta(unsigned long unscaled, unsigned scale);
 
