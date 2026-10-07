@@ -1694,6 +1694,25 @@ AC_CHECK_DECLS([setitimer], [], [], [[
 
 AC_CHECK_DECLS([sigaction], , , [#include <csignal>])
 
+# Watchdog transactions require a signal mask that is specified for threads.
+ppl_saved_sigmask_LIBS="$LIBS"
+AC_SEARCH_LIBS([pthread_sigmask], [pthread], [
+  AC_CHECK_DECL([pthread_sigmask], [
+    AC_DEFINE([PPL_HAVE_PTHREAD_SIGMASK], [1],
+              [Define to 1 if pthread_sigmask is declared and linkable.])
+    AS_IF([test "x$ac_cv_search_pthread_sigmask" != "xnone required"], [
+      extra_libraries="${extra_libraries}${extra_libraries:+ }${ac_cv_search_pthread_sigmask}"
+    ])
+  ], [
+    LIBS="$ppl_saved_sigmask_LIBS"
+    AC_DEFINE([PPL_HAVE_PTHREAD_SIGMASK], [0],
+              [Define to 1 if pthread_sigmask is declared and linkable.])
+  ], [[#include <csignal>]])
+], [
+  AC_DEFINE([PPL_HAVE_PTHREAD_SIGMASK], [0],
+            [Define to 1 if pthread_sigmask is declared and linkable.])
+])
+
 # Checks for typedefs, structures, and compiler characteristics.
 AC_CHECK_TYPES([timeval])
 AC_CHECK_TYPES([siginfo_t], [], [], [[

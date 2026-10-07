@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <stdio.h>
 
 #if defined(PPL_TEST_Polyhedron) \
-  && HAVE_DECL_SETITIMER && HAVE_DECL_SIGACTION && !defined(PPL_THREAD_SAFE)
+  && HAVE_DECL_SETITIMER && HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK && !defined(PPL_THREAD_SAFE)
 
 static const char* program_name = 0;
 
@@ -160,4 +160,4 @@ main(void) {
   return 77;
 }
 
-#endif /* Polyhedra and timeouts are supported. */
+#endif /* defined(PPL_TEST_Polyhedron) && HAVE_DECL_SETITIMER && HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK && !defined(PPL_THREAD_SAFE) */

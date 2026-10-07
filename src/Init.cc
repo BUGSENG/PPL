@@ -191,11 +191,11 @@ PPL::Init::Init() {
     // ... the GMP memory allocation functions are set, ...
     ppl_set_GMP_memory_allocation_functions();
 
-#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION
+#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
     // FIXME: current implementation is not thread-safe.
     // ... the Watchdog subsystem is initialized, ...
     Watchdog::Watchdog::initialize();
-#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION
+#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
 
     // Perform thread-specific initialization.
     Implementation::thread_initialize_aux();
@@ -208,11 +208,11 @@ PPL::Init::~Init() {
     // Perform thread-specific finalization.
     Implementation::thread_finalize_aux();
 
-#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION
+#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
     // FIXME: current implementation is not thread-safe.
     // ... the Watchdog subsystem is finalized, ...
     Watchdog::Watchdog::finalize();
-#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION
+#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
 
   }
 }

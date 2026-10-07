@@ -37,7 +37,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 //! Defined to 1 if PPL::Watchdog objects are supported, to 0 otherwise.
 #define PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED \
-  (PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION)
+  (PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK)
 
 #undef PPL_SPECIALIZE_ABS
 #undef PPL_SPECIALIZE_ADD

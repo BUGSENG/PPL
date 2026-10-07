@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Handler_types.hh"
 #include "Pending_List_defs.hh"
 #include <cassert>
+#include <csignal>
 #include <functional>
 
 #ifdef PPL_HAVE_SYS_TIME_H
@@ -59,6 +60,24 @@ struct Watchdog_Traits {
   timer can be read and is still armed. If that read fails, the signal is
   processed as a timeout; suppression of delayed notifications requires
   a successful timer-state read.
+
+  The facility reserves its process interval timer and signal: SIGPROF
+  (ITIMER_PROF), or SIGALRM (ITIMER_REAL) on Cygwin, GNU Hurd and profiling
+  builds. One thread must own all watchdogs and receive this signal; every
+  other thread must keep it blocked. This requirement also applies to a
+  library configured for thread safety. Callbacks run in signal-handler
+  context and must use only async-signal-safe operations. They must not
+  throw or construct or destroy watchdogs.
+
+  Construction and cancellation block the selected signal until queue and
+  timer updates are complete, restoring the caller's exact signal mask.
+  Delivery can be delayed while the operation runs; the relative timer does
+  not measure time after a masked one-shot expiration. Exact deadlines
+  across arbitrarily prolonged operations are not guaranteed.
+
+  Failure to block the signal throws during construction. Failure to block
+  it during cancellation, or to restore the mask, calls std::terminate:
+  continuing could access inconsistent state or leave timeouts blocked.
 */
 class Watchdog {
 public:
@@ -80,7 +99,7 @@ public:
   */
   ~Watchdog() noexcept;
 
-#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION
+#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
 
   //! Static class initialization.
   static void initialize();
@@ -88,6 +107,18 @@ public:
   static void finalize();
 
 private:
+  //! Blocks the timer signal for one queue/timer transaction.
+  class Signal_Mask {
+  public:
+    Signal_Mask();
+    ~Signal_Mask() noexcept;
+
+  private:
+    sigset_t previous_mask;
+    Signal_Mask(const Signal_Mask&) = delete;
+    Signal_Mask& operator=(const Signal_Mask&) = delete;
+  };
+
   //! Whether or not this watchdog has expired.
   bool expired;
 
@@ -156,7 +187,7 @@ private:
 
   friend void PPL_handle_timeout(int signum);
 
-#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION
+#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
 };
 
 } // namespace Parma_Polyhedra_Library

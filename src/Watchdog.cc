@@ -22,9 +22,10 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 #include "Watchdog_defs.hh"
 
-#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION
+#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
 
 #include <csignal>
+#include <exception>
 #include <iostream>
 #include <stdexcept>
 #include <cerrno>
@@ -83,8 +84,8 @@ volatile bool PPL::Watchdog::in_critical_section = false;
 namespace {
 
 void
-throw_syscall_error(const char* syscall_name) {
-  throw std::runtime_error(std::string(syscall_name) + ": " + strerror(errno));
+throw_syscall_error(const char* syscall_name, int error = errno) {
+  throw std::runtime_error(std::string(syscall_name) + ": " + strerror(error));
 }
 
 void
@@ -111,6 +112,27 @@ my_sigaction(int signum,
 }
 
 } // namespace
+
+PPL::Watchdog::Signal_Mask::Signal_Mask() {
+  const int saved_errno = errno;
+  sigset_t mask;
+  sigemptyset(&mask);
+  sigaddset(&mask, THE_SIGNAL);
+  const int error = pthread_sigmask(SIG_BLOCK, &mask, &previous_mask);
+  errno = saved_errno;
+  if (error != 0) {
+    throw_syscall_error("pthread_sigmask", error);
+  }
+}
+
+PPL::Watchdog::Signal_Mask::~Signal_Mask() noexcept {
+  const int saved_errno = errno;
+  const int error = pthread_sigmask(SIG_SETMASK, &previous_mask, nullptr);
+  errno = saved_errno;
+  if (error != 0) {
+    std::terminate();
+  }
+}
 
 void
 PPL::Watchdog::get_timer(Implementation::Watchdog::Time& time) {
@@ -288,4 +310,4 @@ void
 PPL::Watchdog::finalize() {
 }
 
-#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION
+#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK

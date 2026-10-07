@@ -28,7 +28,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
-#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION
+#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
 
 template <typename Flag_Base, typename Flag>
 Watchdog::Watchdog(long csecs,
@@ -43,6 +43,7 @@ Watchdog::Watchdog(long csecs,
     throw std::invalid_argument("Watchdog constructor called with a"
                                 " non-positive number of centiseconds");
   }
+  Signal_Mask mask;
   const bool was_in_critical_section = in_critical_section;
   in_critical_section = true;
   try {
@@ -65,6 +66,7 @@ Watchdog::Watchdog(long csecs, void (* const function)())
     throw std::invalid_argument("Watchdog constructor called with a"
                                 " non-positive number of centiseconds");
   }
+  Signal_Mask mask;
   const bool was_in_critical_section = in_critical_section;
   in_critical_section = true;
   try {
@@ -80,6 +82,7 @@ Watchdog::Watchdog(long csecs, void (* const function)())
 
 inline
 Watchdog::~Watchdog() noexcept {
+  Signal_Mask mask;
   if (!expired) {
     const bool was_in_critical_section = in_critical_section;
     in_critical_section = true;
@@ -98,27 +101,27 @@ Watchdog::reschedule() {
   last_time_requested += elapsed;
 }
 
-#else // !(PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION)
+#else // !(PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK)
 
 template <typename Flag_Base, typename Flag>
 Watchdog::Watchdog(long /* csecs */,
                    const Flag_Base* volatile& /* holder */,
                    Flag& /* flag */) {
   throw std::logic_error("PPL::Watchdog::Watchdog objects not supported:"
-                         " system does not provide setitimer()");
+                         " system lacks the required timer/signal operations");
 }
 
 inline
 Watchdog::Watchdog(long /* csecs */, void (* /* function */)()) {
   throw std::logic_error("PPL::Watchdog::Watchdog objects not supported:"
-                         " system does not provide setitimer()");
+                         " system lacks the required timer/signal operations");
 }
 
 inline
 Watchdog::~Watchdog() noexcept {
 }
 
-#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION
+#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
 
 } // namespace Parma_Polyhedra_Library
 

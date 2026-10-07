@@ -1,4 +1,4 @@
-/* Deterministic tests for Watchdog construction and cancellation failures.
+/* Deterministic tests for Watchdog timer and signal transactions.
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -24,15 +24,20 @@ site: http://bugseng.com/products/ppl/ . */
 #include <csignal>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <iostream>
 #include <optional>
 #include <stdexcept>
 #include <string>
 #include "throw_on_allocation.hh"
 
-#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION
+#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION \
+  && PPL_HAVE_PTHREAD_SIGMASK
 
+#include <pthread.h>
 #include <sys/time.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 namespace {
 
@@ -42,10 +47,17 @@ void (*handler)(int) = nullptr;
 int signum = 0;
 bool fail_get = false;
 bool fail_set = false;
-unsigned int fire_before_get = 0;
 bool queued_signal = false;
 bool in_handler = false;
 bool clobber_get_errno = false;
+bool expire_after_set = false;
+bool deliver_after_get = false;
+bool deliver_before_block = false;
+bool fail_block = false;
+bool fail_restore = false;
+sigset_t blocked_signals = {};
+long now = 0;
+unsigned int mask_calls = 0;
 unsigned int get_calls = 0;
 unsigned int set_calls = 0;
 long allocations_at_failure = 0;
@@ -58,14 +70,55 @@ allocations() {
 }
 
 void fire();
+void deliver();
+
+bool
+blocked(int signal_number) {
+  return sigismember(&blocked_signals, signal_number) == 1;
+}
+
+int
+mask(int how, const sigset_t* next, sigset_t* previous) {
+  ++mask_calls;
+  // pthread_sigmask returns an error number without changing errno.
+  if ((how == SIG_BLOCK && fail_block)
+      || (how == SIG_SETMASK && fail_restore)) {
+    fail_block = false;
+    fail_restore = false;
+    return EIO;
+  }
+  if (deliver_before_block && how == SIG_BLOCK) {
+    deliver_before_block = false;
+    deliver();
+  }
+  if (previous != nullptr)
+    *previous = blocked_signals;
+  if (next == nullptr)
+    return 0;
+  const int saved_errno = errno;
+  if (how == SIG_SETMASK)
+    blocked_signals = *next;
+  else if (how == SIG_BLOCK || how == SIG_UNBLOCK) {
+    for (int signal_number = 1; signal_number < NSIG; ++signal_number) {
+      if (sigismember(next, signal_number) == 1) {
+        if (how == SIG_BLOCK)
+          sigaddset(&blocked_signals, signal_number);
+        else
+          sigdelset(&blocked_signals, signal_number);
+      }
+    }
+  }
+  else
+    return EINVAL;
+  errno = saved_errno;
+  // Unblocking delivers a pending instance before returning to the caller.
+  deliver();
+  return 0;
+}
 
 int
 get(int, itimerval* result) {
   ++get_calls;
-  while (!in_handler && fire_before_get != 0) {
-    --fire_before_get;
-    fire();
-  }
   if (fail_get) {
     fail_get = false;
     allocations_at_failure = allocations();
@@ -73,6 +126,10 @@ get(int, itimerval* result) {
     return -1;
   }
   *result = value;
+  if (deliver_after_get && !in_handler) {
+    deliver_after_get = false;
+    deliver();
+  }
   if (clobber_get_errno) {
     clobber_get_errno = false;
     errno = ERANGE;
@@ -93,6 +150,11 @@ set(int, const itimerval* next, itimerval* previous) {
     *previous = value;
   // Stop/rearm does not consume an already queued notification.
   value = *next;
+  if (expire_after_set && !in_handler
+      && (value.it_value.tv_sec != 0 || value.it_value.tv_usec != 0)) {
+    expire_after_set = false;
+    fire();
+  }
   return 0;
 }
 
@@ -114,6 +176,9 @@ remaining(long csecs) {
 
 void
 elapse(long remaining_csecs) {
+  const long before = value.it_value.tv_sec * 100
+    + value.it_value.tv_usec / 10000;
+  now += before - remaining_csecs;
   value.it_value.tv_sec = remaining_csecs / 100;
   value.it_value.tv_usec = (remaining_csecs % 100) * 10000;
 }
@@ -127,12 +192,15 @@ expire() {
 void
 deliver() {
   // sigaction blocks its own signal while the handler is running.
-  if (!queued_signal || in_handler)
-    return;
-  queued_signal = false;
-  in_handler = true;
-  handler(signum);
-  in_handler = false;
+  while (queued_signal && !in_handler && !blocked(signum)) {
+    queued_signal = false;
+    const sigset_t previous = blocked_signals;
+    sigaddset(&blocked_signals, signum);
+    in_handler = true;
+    handler(signum);
+    in_handler = false;
+    blocked_signals = previous;
+  }
 }
 
 void
@@ -151,7 +219,9 @@ fire() {
 #define getitimer(which, result) Timer::get(which, result)
 #define setitimer(which, next, previous) Timer::set(which, next, previous)
 #define sigaction(signum, next, previous) Timer::action(signum, next, previous)
+#define pthread_sigmask(how, next, previous) Timer::mask(how, next, previous)
 #include "../../src/Watchdog.cc"
+#undef pthread_sigmask
 #undef sigaction
 #undef setitimer
 #undef getitimer
@@ -171,14 +241,21 @@ struct Flag {
 
 volatile std::sig_atomic_t new_interrupts = 0;
 volatile std::sig_atomic_t existing_interrupts = 0;
+long new_time = -1;
+long existing_time = -1;
+bool callback_context = true;
 
 void
 new_interrupt() {
+  callback_context &= Timer::in_handler && Timer::blocked(Timer::signum);
+  new_time = Timer::now;
   ++new_interrupts;
 }
 
 void
 existing_interrupt() {
+  callback_context &= Timer::in_handler && Timer::blocked(Timer::signum);
+  existing_time = Timer::now;
   ++existing_interrupts;
 }
 
@@ -188,6 +265,33 @@ check(bool condition, const char* description) {
     std::cerr << description << '\n';
   return condition;
 }
+
+class Caller_Mask {
+public:
+  explicit Caller_Mask(int signal_number) {
+    sigset_t requested;
+    sigemptyset(&requested);
+    sigaddset(&requested, signal_number);
+    if (Timer::mask(SIG_BLOCK, &requested, &previous) != 0)
+      throw std::runtime_error("cannot block the model signal");
+  }
+
+  ~Caller_Mask() {
+    restore();
+  }
+
+  void restore() {
+    if (active) {
+      active = false;
+      if (Timer::mask(SIG_SETMASK, &previous, nullptr) != 0)
+        std::terminate();
+    }
+  }
+
+private:
+  sigset_t previous;
+  bool active = true;
+};
 
 class Fail_Allocation {
 public:
@@ -786,10 +890,12 @@ test16() {
     && failed_stop_while_unwinding<true>();
 }
 
+// Code review found that a zero timer snapshot could be paired with a
+// newer span when its queued notification was delivered during cancellation.
+// This precision regression originated in the cancellation repair in commit 47fd944b3.
 template <bool Flag_Handler>
 bool
-deferred_cancellation(unsigned int deferrals, long first_interval,
-                      long second_interval) {
+queued_cancellation() {
   Flag flag;
   const Flag* volatile holder = nullptr;
   new_interrupts = 0;
@@ -799,38 +905,35 @@ deferred_cancellation(unsigned int deferrals, long first_interval,
     make_optional_watchdog<Flag_Handler>(first, 10, holder, flag);
     Watchdog second(15, existing_interrupt);
     Watchdog later(20, new_interrupt);
-    // Deliver the first alarm inside cancellation's critical section,
-    // just before reading the timer. Its elapsed span must survive the
-    // short deferrals used while the pending queue is being changed.
-    Timer::fire_before_get = deferrals;
+    Timer::expire();
+    Timer::deliver_after_get = true;
     first.reset();
-    if (!check(!Timer::fire_before_get,
-               "cancellation did not read the timer")
-        || !check(Timer::remaining(first_interval),
-                  "deferred cancellation changed the second deadline")
+    if (!check(!Timer::deliver_after_get,
+               "cancellation did not read the expired timer")
+        || !check(Timer::remaining(5),
+                  "queued cancellation changed the second deadline")
         || !check(existing_interrupts == 0 && new_interrupts == 0
                     && holder == nullptr,
-                  "critical-section alarm invoked a handler"))
+                  "queued alarm invoked a handler during cancellation"))
       return false;
     Timer::fire();
     if (!check(existing_interrupts == 1 && new_interrupts == 0,
                "second watchdog did not expire after cancellation")
-        || !check(Timer::remaining(second_interval),
-                  "deferred cancellation changed the later deadline"))
+        || !check(Timer::remaining(5),
+                  "queued cancellation changed the later deadline"))
       return false;
     Timer::fire();
   }
   return check(existing_interrupts == 1 && new_interrupts == 1
                  && holder == nullptr,
-               "deferred cancellation lost an event or invoked its handler")
-    && check(Timer::remaining(0), "deferral left an active timer")
+               "queued cancellation lost an event or invoked its handler")
+    && check(Timer::remaining(0), "cancellation left an active timer")
     && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
 bool
 test17() {
-  return deferred_cancellation<false>(1, 5, 5)
-    && deferred_cancellation<true>(1, 5, 5);
+  return queued_cancellation<false>() && queued_cancellation<true>();
 }
 
 template <bool Flag_Handler>
@@ -868,13 +971,43 @@ test18() {
   return failed_error_allocation<false>() && failed_error_allocation<true>();
 }
 
+template <bool Flag_Handler>
+bool
+preserved_caller_mask() {
+  Caller_Mask unrelated(SIGUSR1);
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  {
+    Watchdog first(10, existing_interrupt);
+    Caller_Mask blocked_timer(Timer::signum);
+    Timer::expire();
+    auto second = make_watchdog<Flag_Handler>(5, holder, flag);
+    if (!check(Timer::blocked(Timer::signum) && Timer::blocked(SIGUSR1),
+               "construction changed the caller's blocked signals")
+        || !check(Timer::queued_signal && existing_interrupts == 0
+                    && new_interrupts == 0 && holder == nullptr,
+                  "construction delivered the caller's blocked signal"))
+      return false;
+    blocked_timer.restore();
+    if (!check(!Timer::blocked(Timer::signum) && Timer::blocked(SIGUSR1),
+               "unblocking the timer changed an unrelated blocked signal")
+        || !check(existing_interrupts == 1 && Timer::remaining(5),
+                  "unblocking did not process the expired first event"))
+      return false;
+    Timer::fire();
+  }
+  return check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+               "preserving the caller mask lost the second event")
+    && check(Timer::remaining(0), "mask preservation left an active timer")
+    && check(!Timer::blocked(Timer::signum) && Timer::blocked(SIGUSR1),
+             "destruction changed the caller's blocked signals");
+}
+
 bool
 test19() {
-  // At the seventh deferral 16 centiseconds have elapsed, so the second
-  // deadline at 15 is already due. Arm the short reschedule interval;
-  // its alarm at 17 must leave three centiseconds until the last event.
-  return deferred_cancellation<false>(7, 1, 3)
-    && deferred_cancellation<true>(7, 1, 3);
+  return preserved_caller_mask<false>() && preserved_caller_mask<true>();
 }
 
 // Code review found that a notification queued by an earlier physical
@@ -883,6 +1016,7 @@ test19() {
 template <bool Flag_Handler>
 bool
 stale_notification(bool retime, bool coalesce) {
+  Caller_Mask caller_mask(Timer::signum);
   Flag flag;
   const Flag* volatile old_holder = nullptr;
   const Flag* volatile holder = nullptr;
@@ -905,7 +1039,7 @@ stale_notification(bool retime, bool coalesce) {
     Timer::expire();
   errno = EDOM;
   Timer::clobber_get_errno = !coalesce;
-  Timer::deliver();
+  caller_mask.restore();
   const int after_delivery = errno;
   if (!check(after_delivery == EDOM, "timer sampling changed errno")
       || !check(!Timer::queued_signal, "delivery retained the queued signal")
@@ -983,16 +1117,251 @@ test23() {
     && sample_expiration<false>(true) && sample_expiration<true>(true);
 }
 
+// A physical expiration between setitimer success and span publication
+// exposed a longstanding deadline error. The post-success publication
+// overwrite mechanism was introduced in commit 19684e925.
+template <bool Flag_Handler>
+bool
+publication_expiration() {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  callback_context = true;
+  const long start = Timer::now;
+  {
+    Watchdog first(10, existing_interrupt);
+    Timer::elapse(7);
+    Timer::expire_after_set = true;
+    auto second = make_watchdog<Flag_Handler>(2, holder, flag);
+    if (!check(!Timer::expire_after_set && Timer::now == start + 5,
+               "replacement did not expire before span publication")
+        || !check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+                  "unblocking did not process the replacement expiration")
+        || !check(existing_interrupts == 0 && Timer::remaining(5),
+                  "span publication changed the original deadline")
+        || !check(!Timer::blocked(Timer::signum) && callback_context,
+                  "expiration escaped the normal signal-handler context"))
+      return false;
+    Timer::fire();
+  }
+  return check(existing_interrupts == 1 && existing_time == start + 10,
+               "the original event did not expire at its deadline")
+    && check(Timer::remaining(0), "publication left an active timer")
+    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+}
+
+bool
+test24() {
+  return publication_expiration<false>() && publication_expiration<true>();
+}
+
+template <bool Flag_Handler>
+bool
+construction_failure_with_pending_expiration() {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  callback_context = true;
+  {
+    Watchdog first(10, existing_interrupt);
+    Timer::expire();
+    const long before = Timer::allocations();
+    Timer::fail_get = true;
+    bool caught = false;
+    try {
+      auto failed = make_watchdog<Flag_Handler>(2, holder, flag);
+    }
+    catch (const std::runtime_error&) {
+      caught = true;
+    }
+    if (!check(caught && !Timer::fail_get,
+               "failed construction did not report its timer read")
+        || !check(Timer::allocations() == before,
+                  "failed construction retained its handler")
+        || !check(existing_interrupts == 1 && new_interrupts == 0
+                    && holder == nullptr && !Timer::queued_signal,
+                  "failed construction lost or misdirected a pending expiration")
+        || !check(!Timer::blocked(Timer::signum) && callback_context,
+                  "failed construction did not restore signal delivery"))
+      return false;
+  }
+  return check(Timer::remaining(0), "failed construction left an active timer")
+    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+}
+
+bool
+test25() {
+  return warm_up() && construction_failure_with_pending_expiration<false>()
+    && construction_failure_with_pending_expiration<true>();
+}
+
+template <bool Flag_Handler>
+bool
+failed_constructor_block() {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  existing_interrupts = 0;
+  {
+    Watchdog first(10, existing_interrupt);
+    Timer::elapse(7);
+    const long before = Timer::allocations();
+    const unsigned int gets_before = Timer::get_calls;
+    const unsigned int sets_before = Timer::set_calls;
+    Timer::fail_block = true;
+    errno = EDOM;
+    bool caught = false;
+    try {
+      auto failed = make_watchdog<Flag_Handler>(2, holder, flag);
+    }
+    catch (const std::runtime_error& error) {
+      caught = std::strstr(error.what(), "pthread_sigmask") != nullptr
+        && std::strstr(error.what(), std::strerror(EIO)) != nullptr;
+    }
+    if (!check(caught && !Timer::fail_block,
+               "failed signal block did not report pthread_sigmask")
+        || !check(Timer::get_calls == gets_before
+                    && Timer::set_calls == sets_before,
+                  "failed signal block performed timer work")
+        || !check(Timer::allocations() == before,
+                  "failed signal block retained its handler")
+        || !check(!Timer::blocked(Timer::signum) && Timer::remaining(7)
+                    && holder == nullptr && new_interrupts == 0,
+                  "failed signal block changed the existing watcher"))
+      return false;
+    Timer::fire();
+  }
+  return check(existing_interrupts == 1 && Timer::remaining(0),
+               "signal block failure lost the existing expiration")
+    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+}
+
+bool
+test26() {
+  return warm_up() && failed_constructor_block<false>()
+    && failed_constructor_block<true>();
+}
+
+template <bool Flag_Handler>
+bool
+expiration_before_destructor_block() {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
+  new_interrupts = 0;
+  callback_context = true;
+  std::optional<Watchdog> watchdog;
+  make_optional_watchdog<Flag_Handler>(watchdog, 5, holder, flag);
+  Timer::expire();
+  // The handler can run immediately before the kernel applies the mask.
+  // The destructor must inspect expired only after blocking the signal.
+  Timer::deliver_before_block = true;
+  watchdog.reset();
+  return check(!Timer::deliver_before_block && !Timer::queued_signal,
+               "destruction did not encounter the queued expiration")
+    && check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+             "the pre-block expiration did not run exactly once")
+    && check(!Timer::blocked(Timer::signum) && callback_context,
+             "destruction changed signal delivery or callback context")
+    && check(Timer::remaining(0), "expired destruction left an active timer")
+    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+}
+
+bool
+test27() {
+  return expiration_before_destructor_block<false>()
+    && expiration_before_destructor_block<true>();
+}
+
+enum class Fatal_Mask_Failure {
+  destructor_block,
+  destructor_restore,
+  constructor_restore,
+  unwinding_restore
+};
+
+template <bool Flag_Handler>
+bool
+fatal_mask_failure(Fatal_Mask_Failure failure) {
+  // Fatal mask errors cannot safely continue a noexcept cancellation or
+  // leave the caller's mask changed. A child keeps this control isolated.
+  std::cout.flush();
+  std::cerr.flush();
+  const pid_t child = fork();
+  if (child == -1)
+    return check(false, "cannot fork the mask-failure control");
+  if (child == 0) {
+    std::set_terminate([]() { _exit(77); });
+    Flag flag;
+    const Flag* volatile holder = nullptr;
+    if (failure == Fatal_Mask_Failure::constructor_restore) {
+      Timer::fail_restore = true;
+      auto watchdog = make_watchdog<Flag_Handler>(5, holder, flag);
+    }
+    else if (failure == Fatal_Mask_Failure::unwinding_restore) {
+      Watchdog first(10, existing_interrupt);
+      Timer::fail_get = true;
+      Timer::fail_restore = true;
+      try {
+        auto watchdog = make_watchdog<Flag_Handler>(2, holder, flag);
+      }
+      catch (...) {
+        _exit(0);
+      }
+    }
+    else {
+      auto watchdog = make_watchdog<Flag_Handler>(5, holder, flag);
+      Timer::fail_block = failure == Fatal_Mask_Failure::destructor_block;
+      Timer::fail_restore = failure == Fatal_Mask_Failure::destructor_restore;
+    }
+    _exit(0);
+  }
+  int status;
+  pid_t waited;
+  do {
+    waited = waitpid(child, &status, 0);
+  } while (waited == -1 && errno == EINTR);
+  return check(waited == child && WIFEXITED(status) && WEXITSTATUS(status) == 77,
+               "an unsafe mask failure did not terminate its child");
+}
+
+bool
+test28() {
+  return fatal_mask_failure<false>(Fatal_Mask_Failure::destructor_block)
+    && fatal_mask_failure<true>(Fatal_Mask_Failure::destructor_block);
+}
+
+bool
+test29() {
+  return fatal_mask_failure<false>(Fatal_Mask_Failure::destructor_restore)
+    && fatal_mask_failure<true>(Fatal_Mask_Failure::destructor_restore);
+}
+
+bool
+test30() {
+  return fatal_mask_failure<false>(Fatal_Mask_Failure::constructor_restore)
+    && fatal_mask_failure<true>(Fatal_Mask_Failure::constructor_restore);
+}
+
+bool
+test31() {
+  return fatal_mask_failure<false>(Fatal_Mask_Failure::unwinding_restore)
+    && fatal_mask_failure<true>(Fatal_Mask_Failure::unwinding_restore);
+}
+
 } // namespace
 
 int
 main(int argc, char** argv) {
+  sigemptyset(&Timer::blocked_signals);
   Watchdog::initialize();
   bool (*const tests[])() = {
     test01, test02, test03, test04, test05,
     test06, test07, test08, test09, test10,
     test11, test12, test13, test14, test15, test16, test17, test18, test19,
-    test20, test21, test22, test23
+    test20, test21, test22, test23, test24, test25, test26, test27,
+    test28, test29, test30, test31
   };
   const int count = static_cast<int>(sizeof(tests) / sizeof(tests[0]));
   int selected = 0;
@@ -1016,11 +1385,11 @@ main(int argc, char** argv) {
   return 0;
 }
 
-#else // !PPL_HAVE_DECL_SETITIMER || !PPL_HAVE_DECL_SIGACTION
+#else // !(PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK)
 
 int
 main() {
   return 0;
 }
 
-#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION
+#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
