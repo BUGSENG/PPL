@@ -45,7 +45,16 @@ struct Watchdog_Traits {
   }
 };
 
-//! A watchdog timer.
+/*! \brief
+  A watchdog timer.
+
+  When watchdog timers are supported, both constructors require a positive
+  number of centiseconds and throw std::invalid_argument if the supplied
+  duration is not positive. Otherwise, construction throws std::logic_error.
+  Construction can also throw if allocation or a timer system call fails.
+  Failed construction releases its handler and does not leave a pending
+  watchdog event; existing watchdogs remain usable.
+*/
 class Watchdog {
 public:
   template <typename Flag_Base, typename Flag>

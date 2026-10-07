@@ -52,7 +52,8 @@ $(top_builddir)/src/libppl.la \
 EXTRA_DIST =
 
 TESTS = \
-watchdog1
+watchdog1 \
+watchdog2
 
 XFAIL_TESTS =
 
@@ -61,6 +62,10 @@ XFAIL_TESTS =
 #
 
 watchdog1_SOURCES = watchdog1.cc
+watchdog2_SOURCES = watchdog2.cc
+# The deterministic timer tests compile the implementation into an isolated
+# namespace and replace its system calls, without linking another copy.
+watchdog2_LDADD =
 
 check_PROGRAMS = $(TESTS)
 

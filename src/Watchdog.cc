@@ -125,13 +125,14 @@ PPL::Watchdog::set_timer(const Implementation::Watchdog::Time& time) {
   if (time.seconds() == 0 && time.microseconds() == 0) {
     throw std::runtime_error("PPL internal error");
   }
-  last_time_requested = time;
-  signal_once.it_value.tv_sec = time.seconds();
+  itimerval timer = {};
+  timer.it_value.tv_sec = time.seconds();
   // Time keeps the microsecond component in [0, 1000000).
   assert(time.microseconds() >= 0 && time.microseconds() < 1000000);
-  signal_once.it_value.tv_usec
-    = static_cast<decltype(signal_once.it_value.tv_usec)>(time.microseconds());
-  my_setitimer(THE_TIMER, &signal_once, nullptr);
+  timer.it_value.tv_usec
+    = static_cast<decltype(timer.it_value.tv_usec)>(time.microseconds());
+  my_setitimer(THE_TIMER, &timer, nullptr);
+  last_time_requested = time;
 }
 
 void
@@ -183,8 +184,14 @@ PPL::Watchdog::new_watchdog_event(long csecs,
   const Time deadline(csecs);
   if (!alarm_clock_running) {
     position = pending.insert(deadline, handler, expired_flag);
+    try {
+      set_timer(deadline);
+    }
+    catch (...) {
+      pending.erase(position);
+      throw;
+    }
     time_so_far = Time(0);
-    set_timer(deadline);
     alarm_clock_running = true;
   }
   else {
@@ -198,8 +205,14 @@ PPL::Watchdog::new_watchdog_event(long csecs,
     real_deadline += current_time;
     position = pending.insert(real_deadline, handler, expired_flag);
     if (deadline < time_to_shoot) {
+      try {
+        set_timer(deadline);
+      }
+      catch (...) {
+        pending.erase(position);
+        throw;
+      }
       time_so_far = current_time;
-      set_timer(deadline);
     }
   }
   return position;

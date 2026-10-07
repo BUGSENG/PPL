@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_Watchdog_inlines_hh 1
 
 #include "Handler_defs.hh"
+#include <memory>
 #include <stdexcept>
 
 namespace Parma_Polyhedra_Library {
@@ -37,26 +38,44 @@ Watchdog::Watchdog(long csecs,
     handler(*new
             Implementation::Watchdog::Handler_Flag<Flag_Base, Flag>(holder,
                                                                     flag)) {
-  if (csecs == 0) {
+  std::unique_ptr<const WD_Handler> handler_owner(&handler);
+  if (csecs <= 0) {
     throw std::invalid_argument("Watchdog constructor called with a"
                                 " non-positive number of centiseconds");
   }
+  const bool was_in_critical_section = in_critical_section;
   in_critical_section = true;
-  pending_position = new_watchdog_event(csecs, handler, expired);
-  in_critical_section = false;
+  try {
+    pending_position = new_watchdog_event(csecs, handler, expired);
+  }
+  catch (...) {
+    in_critical_section = was_in_critical_section;
+    throw;
+  }
+  handler_owner.release();
+  in_critical_section = was_in_critical_section;
 }
 
 inline
 Watchdog::Watchdog(long csecs, void (* const function)())
   : expired(false),
     handler(*new Implementation::Watchdog::Handler_Function(function)) {
-  if (csecs == 0) {
+  std::unique_ptr<const WD_Handler> handler_owner(&handler);
+  if (csecs <= 0) {
     throw std::invalid_argument("Watchdog constructor called with a"
                                 " non-positive number of centiseconds");
   }
+  const bool was_in_critical_section = in_critical_section;
   in_critical_section = true;
-  pending_position = new_watchdog_event(csecs, handler, expired);
-  in_critical_section = false;
+  try {
+    pending_position = new_watchdog_event(csecs, handler, expired);
+  }
+  catch (...) {
+    in_critical_section = was_in_critical_section;
+    throw;
+  }
+  handler_owner.release();
+  in_critical_section = was_in_critical_section;
 }
 
 inline
@@ -74,7 +93,7 @@ Watchdog::reschedule() {
   set_timer(reschedule_time);
 }
 
-#else // !PPL_HAVE_DECL_SETITIMER !! !PPL_HAVE_DECL_SIGACTION
+#else // !(PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION)
 
 template <typename Flag_Base, typename Flag>
 Watchdog::Watchdog(long /* csecs */,
@@ -94,7 +113,7 @@ inline
 Watchdog::~Watchdog() {
 }
 
-#endif // !PPL_HAVE_DECL_SETITIMER !! !PPL_HAVE_DECL_SIGACTION
+#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION
 
 } // namespace Parma_Polyhedra_Library
 
