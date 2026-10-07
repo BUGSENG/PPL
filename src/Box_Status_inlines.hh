@@ -39,13 +39,6 @@ Box<ITV>::Status::Status(const Status& y)
 }
 
 template <typename ITV>
-template <typename Other_ITV>
-inline
-Box<ITV>::Status::Status(const typename Box<Other_ITV>::Status& y)
-  : flags(y.flags) {
-}
-
-template <typename ITV>
 inline
 Box<ITV>::Status::Status()
   : flags(NONE) {

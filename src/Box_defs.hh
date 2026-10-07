@@ -1022,7 +1022,6 @@ public:
                     Coefficient_traits::const_reference denominator
                       = Coefficient_one());
 
-  // FIXME: To be completed.
   /*! \brief
     Assigns to \p *this the \ref affine_form_relation "affine form image"
     of \p *this under the function mapping variable \p var into the
@@ -1042,6 +1041,16 @@ public:
     This function is used in abstract interpretation to model an assignment
     of a value that is correctly overapproximated by \p lf to the
     floating point variable represented by \p var.
+
+    The boundary type of \c ITV must be a supported floating point type;
+    this requirement is checked when the method is instantiated. The
+    coefficients and inhomogeneous term of \p lf must be bounded intervals.
+    The expression is evaluated using interval arithmetic on the old
+    coordinate intervals, with outward rounding, and only the interval
+    for \p var is replaced. Dependencies between occurrences of variables
+    and between coordinates can therefore cause loss of precision.
+    An empty box remains empty. Dimension checks are performed even for
+    an empty box.
   */
   void affine_form_image(Variable var,
                          const Linear_Form<ITV>& lf);

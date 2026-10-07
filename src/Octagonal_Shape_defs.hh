@@ -1249,7 +1249,6 @@ public:
                     Coefficient_traits::const_reference  denominator
                     = Coefficient_one());
 
-  // FIXME: To be completed.
   /*! \brief
     Assigns to \p *this the \ref affine_form_relation "affine form image"
     of \p *this under the function mapping variable \p var into the
@@ -1269,6 +1268,15 @@ public:
     This function is used in abstract interpretation to model an assignment
     of a value that is correctly overapproximated by \p lf to the
     floating point variable represented by \p var.
+
+    \p T must be a supported floating point type; this requirement is
+    checked when the method is instantiated. The coefficients and
+    inhomogeneous term of \p lf must be bounded intervals. The result
+    overapproximates the affine form image using octagonal constraints and
+    outward-rounded arithmetic. It need not be the smallest such octagon:
+    interval coefficients and expressions outside the octagonal domain
+    can cause loss of precision. Other coordinates retain their old
+    values. An empty shape remains empty, after dimension checks.
   */
   template <typename Interval_Info>
   void affine_form_image(Variable var,
@@ -2021,12 +2029,6 @@ private:
   void linear_form_upper_bound(
                    const Linear_Form< Interval<T, Interval_Info> >& lf,
                    N& result) const;
-
-  // FIXME: this function is currently not used. Consider removing it.
-  static void interval_coefficient_upper_bound(const N& var_ub,
-                                               const N& minus_var_ub,
-                                               const N& int_ub, const N& int_lb,
-                                               N& result);
 
   /*! \brief
     Uses the constraint \p c to refine \p *this.

@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Constraint_System_inlines.hh"
 #include "C_Polyhedron_defs.hh"
 #include "NNC_Polyhedron_defs.hh"
+#include "Rational_Box.hh"
 #include "Variables_Set_defs.hh"
 #include <algorithm>
 #include <deque>
@@ -36,6 +37,48 @@ site: http://bugseng.com/products/ppl/ . */
 #include <stdexcept>
 
 namespace Parma_Polyhedra_Library {
+
+namespace Implementation {
+
+namespace Pointset_Powersets {
+
+// Preserve reduction only when converting a disjunct to NNC_Polyhedron is
+// known to preserve its represented set. Derived/custom domains must prove
+// this independently, even when their base class has an exact conversion.
+template <typename QH>
+struct NNC_Conversion_Is_Exact : public False {
+};
+
+template <>
+struct NNC_Conversion_Is_Exact<C_Polyhedron> : public True {
+};
+
+template <>
+struct NNC_Conversion_Is_Exact<NNC_Polyhedron> : public True {
+};
+
+// Rational_Box has no discrete restrictions. The NNC Box constructor copies
+// its rational endpoints and their openness exactly. Other interval policies
+// are deliberately not covered by this specialization.
+template <>
+struct NNC_Conversion_Is_Exact<Rational_Box> : public True {
+};
+
+// These NNC constructors import constraints(), which describes the entire
+// shape. For PPL's explicitly supported native/GMP coefficient types,
+// numer_denom exports finite bounds exactly; octagonal unary bounds keep
+// their factor of two in the integer constraint coefficient.
+template <typename T>
+struct NNC_Conversion_Is_Exact<BD_Shape<T> > : public Is_Native<T> {
+};
+
+template <typename T>
+struct NNC_Conversion_Is_Exact<Octagonal_Shape<T> > : public Is_Native<T> {
+};
+
+} // namespace Pointset_Powersets
+
+} // namespace Implementation
 
 template <typename PSET>
 void
@@ -66,16 +109,15 @@ Pointset_Powerset<NNC_Polyhedron>
                          (NNC_Polyhedron(i->pointset(), complexity)));
 
   }
-  // FIXME: If the domain elements can be represented _exactly_ as NNC
-  // polyhedra, then having x.reduced = y.reduced is correct. This is
-  // the case if the domains are both linear and convex which holds
-  // for all the currently supported instantiations except for
-  // Grids; for this reason the Grid specialization has a
-  // separate implementation.  For any non-linear or non-convex
-  // domains (e.g., a domain of Intervals with restrictions or a
-  // domain of circles) that may be supported in the future, the
-  // assignment x.reduced = y.reduced will be a bug.
-  x.reduced = y.reduced;
+  if constexpr (Implementation::Pointset_Powersets::
+                NNC_Conversion_Is_Exact<QH>::value) {
+    x.reduced = y.reduced;
+  }
+  else {
+    // An unproved conversion may make incomparable disjuncts comparable.
+    // Re-establish omega-reduction in the destination when it is needed.
+    x.reduced = false;
+  }
 
   PPL_ASSERT_HEAVY(x.OK());
 }

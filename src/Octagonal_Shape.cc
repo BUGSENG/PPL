@@ -77,8 +77,9 @@ PPL::Octagonal_Shape_Helper
 
   using std::swap;
 
-  // FIXME: The calling code expects c_first_var > c_second_var, when
-  // c_num_vars==2, but it shouldn't.
+  // Put the larger variable first so that the signed matrix indices below
+  // identify an entry in the stored half of the coherent OR_Matrix.
+  // Callers use direct row access and rely on this ordering.
   swap(c_first_var, c_second_var);
 
   // Make sure that `c' is indeed an octagonal difference,

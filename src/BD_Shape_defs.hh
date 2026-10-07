@@ -1253,7 +1253,6 @@ public:
                     Coefficient_traits::const_reference denominator
                     = Coefficient_one());
 
-  // FIXME: To be completed.
   /*! \brief
     Assigns to \p *this the \ref affine_form_relation "affine form image"
     of \p *this under the function mapping variable \p var into the
@@ -1269,6 +1268,15 @@ public:
     \exception std::invalid_argument
     Thrown if \p lf and \p *this are dimension-incompatible or if \p var
     is not a dimension of \p *this.
+
+    \p T must be a supported floating point type; this requirement is
+    checked when the method is instantiated. The coefficients and
+    inhomogeneous term of \p lf must be bounded intervals. The result
+    overapproximates the affine form image using bounded differences and
+    outward-rounded arithmetic. It need not be the smallest such shape:
+    interval coefficients and expressions outside the bounded-difference
+    domain can cause loss of precision. Other coordinates retain their
+    old values. An empty shape remains empty, after dimension checks.
   */
   template <typename Interval_Info>
   void affine_form_image(Variable var,

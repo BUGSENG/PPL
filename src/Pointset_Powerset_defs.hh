@@ -1305,10 +1305,9 @@ private:
   template <typename Cons_or_Congr>
   Poly_Con_Relation relation_with_aux(const Cons_or_Congr& c) const;
 
-  // FIXME: here it should be enough to befriend the template constructor
-  // template <typename QH>
-  // Pointset_Powerset(const Pointset_Powerset<QH>&),
-  // but, apparently, this cannot be done.
+  // Exact conversions to NNC_Polyhedron preserve the source's protected
+  // reduction flag.  Keep the NNC specialization's friendship so that this
+  // representation detail stays out of the public conversion interface.
   friend class Pointset_Powerset<NNC_Polyhedron>;
 };
 

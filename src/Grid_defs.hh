@@ -628,41 +628,44 @@ public:
   const Grid_Generator_System& minimized_grid_generators() const;
 
   //! Returns the relations holding between \p *this and \p cg.
-  /*
+  /*!
     \exception std::invalid_argument
     Thrown if \p *this and congruence \p cg are dimension-incompatible.
+
+    Poly_Con_Relation describes inclusion, disjointness, intersection and
+    saturation independently of the domain. Its historical name is kept
+    for API compatibility.
   */
-  // FIXME: Poly_Con_Relation seems to encode exactly what we want
-  // here.  We must find a new name for that class.  Temporarily,
-  // we keep using it without changing the name.
   Poly_Con_Relation relation_with(const Congruence& cg) const;
 
   //! Returns the relations holding between \p *this and \p g.
-  /*
+  /*!
     \exception std::invalid_argument
     Thrown if \p *this and generator \p g are dimension-incompatible.
+
+    Poly_Gen_Relation describes generator subsumption across domains;
+    its historical name does not restrict it to polyhedra.
   */
-  // FIXME: see the comment for Poly_Con_Relation above.
   Poly_Gen_Relation
   relation_with(const Grid_Generator& g) const;
 
   //! Returns the relations holding between \p *this and \p g.
-  /*
+  /*!
     \exception std::invalid_argument
     Thrown if \p *this and generator \p g are dimension-incompatible.
+
+    The domain-independent Poly_Gen_Relation type also applies to grids.
   */
-  // FIXME: see the comment for Poly_Con_Relation above.
   Poly_Gen_Relation
   relation_with(const Generator& g) const;
 
   //! Returns the relations holding between \p *this and \p c.
-  /*
+  /*!
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p c are dimension-incompatible.
+
+    The domain-independent Poly_Con_Relation type also applies to grids.
   */
-  // FIXME: Poly_Con_Relation seems to encode exactly what we want
-  // here.  We must find a new name for that class.  Temporarily,
-  // we keep using it without changing the name.
   Poly_Con_Relation relation_with(const Constraint& c) const;
 
   //! Returns \c true if and only if \p *this is an empty grid.

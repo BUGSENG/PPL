@@ -148,6 +148,40 @@ test05() {
   return ok;
 }
 
+
+// Different interval policies must rebuild status, including an empty
+// component whose emptiness has not yet been queried on the source box.
+bool
+test06() {
+  const Variable A(0);
+  Rational_Box lazy_empty(1);
+  lazy_empty.set_interval(A, Rational_Interval(EMPTY));
+  TBox converted_lazy(lazy_empty);
+  Rational_Box marked_empty(1, EMPTY);
+  TBox converted_marked(marked_empty);
+  if (!converted_lazy.OK() || !converted_lazy.is_empty()
+      || !converted_marked.OK() || !converted_marked.is_empty()) {
+    return false;
+  }
+  Rational_Box open(1);
+  open.add_constraint(A > 0);
+  open.add_constraint(A < 1);
+  TBox converted_open(open);
+  if (!converted_open.OK() || converted_open.is_empty()
+      || !Rational_Box(converted_open).contains(open)) {
+    return false;
+  }
+  for (Degenerate_Element kind : {UNIVERSE, EMPTY}) {
+    Rational_Box zero(0, kind);
+    TBox converted_zero(zero);
+    if (!converted_zero.OK() || converted_zero.space_dimension() != 0
+        || converted_zero.is_empty() != (kind == EMPTY)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -156,4 +190,5 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST_F64(test05);
+  DO_TEST(test06);
 END_MAIN

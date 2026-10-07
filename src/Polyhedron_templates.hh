@@ -486,7 +486,8 @@ Polyhedron::convert_to_integer_expression(
   PPL_DIRTY_TEMP_COEFFICIENT(lcm);
   lcm = 1;
   const FP_Interval_Type& b = lf.inhomogeneous_term();
-  // FIXME: are these checks numerator[i] != 0 really necessary?
+  // numer_denom canonicalizes zero to 0/1. Skipping its denominator does
+  // not change the LCM and avoids work for sparse linear forms.
   numer_denom(b.lower(), numerators[lf_dimension],
                          denominators[lf_dimension]);
   if (numerators[lf_dimension] != 0) {
@@ -536,7 +537,8 @@ Polyhedron::convert_to_integer_expressions(
   lcm = 1;
   const FP_Interval_Type& b = lf.inhomogeneous_term();
   numer_denom(b.lower(), numerators[lf_dimension], denominators[lf_dimension]);
-  // FIXME: are these checks numerator[i] != 0 really necessary?
+  // Zero has canonical denominator one: skip its LCM, scaling and
+  // insertion work, as for the single-expression conversion above.
   if (numerators[lf_dimension] != 0) {
       lcm_assign(lcm, lcm, denominators[lf_dimension]);
   }

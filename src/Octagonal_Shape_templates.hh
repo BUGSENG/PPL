@@ -7540,38 +7540,6 @@ linear_form_upper_bound(const Linear_Form< Interval<T, Interval_Info> >& lf,
 
 template <typename T>
 void
-Octagonal_Shape<T>::
-interval_coefficient_upper_bound(const N& var_ub, const N& minus_var_ub,
-                                 const N& int_ub, const N& int_lb,
-                                 N& result) {
-
-  // Check that T is a floating point type.
-  PPL_COMPILE_TIME_CHECK(!std::numeric_limits<T>::is_exact,
-                     "Octagonal_Shape<T>::interval_coefficient_upper_bound:"
-                     " T not a floating point type.");
-
-  // NOTE: we store the first comparison term directly into result.
-  PPL_DIRTY_TEMP(N, second_comparison_term);
-  PPL_DIRTY_TEMP(N, third_comparison_term);
-  PPL_DIRTY_TEMP(N, fourth_comparison_term);
-
-  assign_r(result, 0, ROUND_NOT_NEEDED);
-  assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-  assign_r(third_comparison_term, 0, ROUND_NOT_NEEDED);
-  assign_r(fourth_comparison_term, 0, ROUND_NOT_NEEDED);
-
-  add_mul_assign_r(result, var_ub, int_ub, ROUND_UP);
-  add_mul_assign_r(second_comparison_term, minus_var_ub, int_ub, ROUND_UP);
-  add_mul_assign_r(third_comparison_term, var_ub, int_lb, ROUND_UP);
-  add_mul_assign_r(fourth_comparison_term, minus_var_ub, int_lb, ROUND_UP);
-
-  assign_r(result, std::max(result, second_comparison_term), ROUND_NOT_NEEDED);
-  assign_r(result, std::max(result, third_comparison_term), ROUND_NOT_NEEDED);
-  assign_r(result, std::max(result, fourth_comparison_term), ROUND_NOT_NEEDED);
-}
-
-template <typename T>
-void
 Octagonal_Shape<T>::affine_preimage(const Variable var,
                                     const Linear_Expression& expr,
                                     Coefficient_traits::const_reference

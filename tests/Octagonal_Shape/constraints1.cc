@@ -353,6 +353,53 @@ test14() {
   return ok;
 }
 
+
+// Binary extraction must keep its signed indices in the stored coherent
+// matrix half regardless of coefficient signs or input variable order.
+bool
+test15() {
+  const Variable A(0), C(2);
+  for (int first_sign : {-1, 1}) {
+    for (int second_sign : {-1, 1}) {
+      const Linear_Expression expression = first_sign*A + second_sign*C;
+      for (bool equality : {false, true}) {
+        TOctagonal_Shape actual(3);
+        const Constraint constraint
+          = equality ? expression == 3 : expression <= 3;
+        actual.add_constraint(constraint);
+        C_Polyhedron expected(3);
+        expected.add_constraint(constraint);
+        if (!actual.OK() || C_Polyhedron(actual) != expected
+            || !actual.relation_with(constraint)
+                .implies(Poly_Con_Relation::is_included())) {
+          return false;
+        }
+        TOctagonal_Shape refined(3);
+        refined.refine_with_constraint(constraint);
+        if (!refined.OK() || C_Polyhedron(refined) != expected) {
+          return false;
+        }
+        const Constraint_System exported = actual.constraints();
+        const TOctagonal_Shape round_trip(exported);
+        if (!round_trip.OK() || round_trip != actual) {
+          return false;
+        }
+      }
+    }
+  }
+  // The unary case also occupies stored rows for either coefficient sign.
+  for (int sign : {-1, 1}) {
+    TOctagonal_Shape actual(3);
+    actual.add_constraint(sign*C <= 3);
+    C_Polyhedron expected(3);
+    expected.add_constraint(sign*C <= 3);
+    if (!actual.OK() || C_Polyhedron(actual) != expected) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -370,5 +417,6 @@ BEGIN_MAIN
   DO_TEST(test12);
   DO_TEST(test13);
   DO_TEST(test14);
+  DO_TEST(test15);
 END_MAIN
 

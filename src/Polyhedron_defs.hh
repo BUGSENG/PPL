@@ -1252,7 +1252,6 @@ public:
                     Coefficient_traits::const_reference denominator
                       = Coefficient_one());
 
-  // FIXME: To be completed.
   /*!
     Assigns to \p *this the
     \ref affine_form_relation "affine form image"
@@ -1264,7 +1263,7 @@ public:
 
     \param lf
     The linear form on intervals with floating point boundaries that
-    defines the affine expression(s). ALL of its coefficients MUST be bounded.
+    defines the affine expression(s).
 
     \exception std::invalid_argument
     Thrown if \p lf and \p *this are dimension-incompatible or if \p var is
@@ -1273,6 +1272,20 @@ public:
     This function is used in abstract interpretation to model an assignment
     of a value that is correctly overapproximated by \p lf to the
     floating point variable represented by \p var.
+
+    \p FP_Format must be a supported floating point type; this requirement
+    is checked when the method is instantiated. The receiver must be
+    nonempty: callers must exclude unreachable assignments before using
+    this method.
+
+    The result overapproximates the affine form image. Interval
+    coefficients are first overapproximated using coordinate bounds,
+    then converted to an integer expression for a bounded affine image;
+    this can lose precision compared with an exact affine transformation.
+    If a coefficient or the inhomogeneous term of \p lf, or of its
+    intermediate overapproximation, is unbounded, the result is universe
+    with the same dimension and topology. Otherwise only \p var changes
+    its value; the other coordinates retain their old values.
   */
   template <typename FP_Format, typename Interval_Info>
   void affine_form_image(Variable var,

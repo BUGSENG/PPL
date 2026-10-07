@@ -106,10 +106,10 @@ template <typename Other_ITV>
 inline
 Box<ITV>::Box(const Box<Other_ITV>& y, Complexity_Class)
   : seq(y.space_dimension()),
-    // FIXME: why the following does not work?
-    // status(y.status) {
     status() {
-  // FIXME: remove when the above is fixed.
+  // Reconstruct status rather than copying it across interval policies.
+  // Conversion can change which interval properties are known; only an
+  // already established empty box remains empty independently of rounding.
   if (y.marked_empty()) {
     set_empty();
   }
@@ -2538,7 +2538,6 @@ Box<ITV>::refine_no_check(const Congruence_System& cgs) {
   PPL_ASSERT(OK());
 }
 
-#if 1 // Alternative implementations for propagate_constraint_no_check.
 namespace Implementation {
 
 namespace Boxes {
@@ -2960,68 +2959,6 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
   }
 }
 
-#else // Alternative implementations for propagate_constraint_no_check.
-
-template <typename ITV>
-void
-Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
-  PPL_ASSERT(c.space_dimension() <= space_dimension());
-
-  dimension_type c_space_dim = c.space_dimension();
-  ITV k[c_space_dim];
-  ITV p[c_space_dim];
-  for (Constraint::expr_type::const_iterator i = c_e.begin(),
-        i_end = c_e.lower_bound(Variable(c_space_dim)); i != i_end; ++i) {
-    const Variable i_var = i.variable();
-    k[i_var.id()] = *i;
-    ITV& p_i = p[i_var.id()];
-    p_i = seq[i_var.id()];
-    p_i.mul_assign(p_i, k[i_var.id()]);
-  }
-  const Coefficient& inhomogeneous_term = c.inhomogeneous_term();
-  for (Constraint::expr_type::const_iterator i = c_e.begin(),
-        i_end = c_e.lower_bound(Variable(c_space_dim)); i != i_end; ++i) {
-    const Variable i_var = i.variable();
-    int sgn_coefficient_i = sgn(*i);
-    ITV q(inhomogeneous_term);
-    for (Constraint::expr_type::const_iterator j = c_e.begin(),
-          j_end = c_e.lower_bound(Variable(c_space_dim)); j != j_end; ++j) {
-      const Variable j_var = j.variable();
-      if (i_var == j_var) {
-        continue;
-      }
-      q.add_assign(q, p[j_var.id()]);
-    }
-    q.div_assign(q, k[i_var.id()]);
-    q.neg_assign(q);
-    Relation_Symbol rel;
-    switch (c.type()) {
-    case Constraint::EQUALITY:
-      rel = EQUAL;
-      break;
-    case Constraint::NONSTRICT_INEQUALITY:
-      rel = (sgn_coefficient_i > 0) ? GREATER_OR_EQUAL : LESS_OR_EQUAL;
-      break;
-    case Constraint::STRICT_INEQUALITY:
-      rel = (sgn_coefficient_i > 0) ? GREATER_THAN : LESS_THAN;
-      break;
-    }
-    seq[i_var.id()].add_constraint(i_constraint(rel, q));
-    // FIXME: could/should we exploit the return value of add_constraint
-    //        in case it is available?
-    // FIXME: should we instead be lazy and do not even bother about
-    //        the possibility the interval becomes empty apart from setting
-    //        empty_up_to_date = false?
-    if (seq[i_var.id()].is_empty()) {
-      set_empty();
-      break;
-    }
-  }
-
-  PPL_ASSERT(OK());
-}
-
-#endif // Alternative implementations for propagate_constraint_no_check.
 
 template <typename ITV>
 void

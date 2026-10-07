@@ -51,10 +51,6 @@ public:
   //! Assignment operator.
   Status& operator=(const Status& y) = default;
 
-  //! Copy constructor from a box of different type.
-  template <typename Other_ITV>
-  Status(const typename Box<Other_ITV>::Status& y);
-
   //! \name Test, remove or add an individual assertion from the conjunction.
   //@{
   bool test_empty_up_to_date() const;
