@@ -38,8 +38,10 @@ AM_CPPFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
 
 include $(top_srcdir)/tests/test_driver.am
 
-TESTS = fpu1 fpu_c_main float1 coefficient1 check_noisy_driver
-check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1
+TESTS = fpu1 fpu_c_main float1 coefficient1 longdouble1 \
+  ocaml_integer_conversion1 ocaml_integer_conversion32 check_noisy_driver
+check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 longdouble1 \
+  ocaml_integer_conversion1 ocaml_integer_conversion32
 fpu1_SOURCES = fpu1.cc
 fpu1_LDADD = $(top_builddir)/src/libppl.la @extra_libraries@
 
@@ -52,6 +54,18 @@ float1_LDADD = libppl_tests.a $(top_builddir)/src/libppl.la @extra_libraries@
 
 coefficient1_SOURCES = coefficient1.cc
 coefficient1_LDADD = libppl_tests.a $(top_builddir)/src/libppl.la @extra_libraries@
+
+longdouble1_SOURCES = longdouble1.cc
+longdouble1_LDADD = libppl_tests.a $(top_builddir)/src/libppl.la @extra_libraries@
+
+ocaml_integer_conversion1_SOURCES = ocaml_integer_conversion1.cc
+ocaml_integer_conversion1_LDADD = \
+  libppl_tests.a $(top_builddir)/src/libppl.la @extra_libraries@
+
+ocaml_integer_conversion32_SOURCES = ocaml_integer_conversion1.cc
+ocaml_integer_conversion32_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_OCAML_TEST_BITS=32
+ocaml_integer_conversion32_LDADD = \
+  libppl_tests.a $(top_builddir)/src/libppl.la @extra_libraries@
 
 check_LIBRARIES = libppl_tests.a
 
@@ -75,3 +89,29 @@ Random_Number_Generator_types.hh
 
 EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
   $(top_srcdir)/test-driver
+
+# Bad template arguments must be rejected even in release builds.  Build
+# the valid harness first so an unrelated setup error cannot pass this check.
+.PHONY: check-ocaml-unsigned-types
+check-local: check-ocaml-unsigned-types
+check-ocaml-unsigned-types: ocaml_integer_conversion1
+
+	@for mode in SIGNED FLOAT; do \
+	  if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) \
+	      $(AM_CXXFLAGS) $(CXXFLAGS) -DNDEBUG \
+	      -DPPL_OCAML_TEST_INVALID_$$mode \
+	      -c $(srcdir)/ocaml_integer_conversion1.cc \
+	      -o ocaml-invalid-$$mode.o > ocaml-invalid-$$mode.log 2>&1; then \
+	    cat ocaml-invalid-$$mode.log; \
+	    rm -f ocaml-invalid-$$mode.o; \
+	    exit 1; \
+	  fi; \
+	  if ! $(GREP) -q 'value_to_unsigned requires an unsigned integer type' \
+	      ocaml-invalid-$$mode.log; then \
+	    cat ocaml-invalid-$$mode.log; \
+	    exit 1; \
+	  fi; \
+	done
+
+CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
+  ocaml-invalid-SIGNED.log ocaml-invalid-FLOAT.log

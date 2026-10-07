@@ -29,10 +29,13 @@ site: http://bugseng.com/products/ppl/ . */
 #include <type_traits>
 
 /*! \brief
-  Performs the test <CODE>a < b</CODE> avoiding the warning about the
-  comparison being always false due to limited range of data type.
-  FIXME: we have not found a working solution. The GCC option
-  -Wno-type-limits suppresses the warning
+  Performs the ordinary comparisons <CODE>a < b</CODE> and
+  <CODE>a > b</CODE> used by integer range checks.
+
+  The legacy SILENT names do not imply local diagnostic suppression.
+  Configure supplies GCC's <CODE>-Wno-type-limits</CODE> for comparisons
+  whose outcome is fixed by the instantiated types' ranges. Keep their
+  ordinary comparison semantics independent of that warning policy.
 */
 #define PPL_LT_SILENT(a, b) ((a) < (b))
 #define PPL_GT_SILENT(a, b) ((a) > (b))

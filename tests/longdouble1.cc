@@ -1,0 +1,224 @@
+/* Test exact long-double to integer conversion and result relations.
+   Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+Distributed under the GNU Affero General Public License, version 3 only. */
+
+#include "ppl_test.hh"
+#include <cmath>
+#include <limits>
+
+namespace {
+
+#if PPL_SUPPORTED_LONG_DOUBLE
+
+mpq_class
+power_of_two(int exponent) {
+  mpq_class result(1);
+  if (exponent >= 0) {
+    result.get_num() <<= static_cast<unsigned>(exponent);
+  }
+  else {
+    result.get_den() <<= static_cast<unsigned>(-exponent);
+  }
+  return result;
+}
+
+bool
+check_conversion(long double source, const mpq_class& exact) {
+  const bool integer = exact.get_den() == 1;
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP,
+                           ROUND_DOWN | ROUND_STRICT_RELATION,
+                           ROUND_UP | ROUND_STRICT_RELATION,
+                           ROUND_IGNORE, ROUND_NOT_NEEDED}) {
+    // ROUND_NOT_NEEDED requires an integer source.
+    if (dir == ROUND_NOT_NEEDED && !integer) {
+      continue;
+    }
+    mpz_class expected;
+    Result relation;
+    if (dir == ROUND_IGNORE || dir == ROUND_NOT_NEEDED) {
+      mpz_tdiv_q(expected.get_mpz_t(), exact.get_num().get_mpz_t(),
+                 exact.get_den().get_mpz_t());
+      relation = V_LGE;
+    }
+    else {
+      const bool up = (dir & ROUND_DIR_MASK) == ROUND_UP;
+      if (up) {
+        mpz_cdiv_q(expected.get_mpz_t(), exact.get_num().get_mpz_t(),
+                   exact.get_den().get_mpz_t());
+      }
+      else {
+        mpz_fdiv_q(expected.get_mpz_t(), exact.get_num().get_mpz_t(),
+                   exact.get_den().get_mpz_t());
+      }
+      relation = (dir & ROUND_STRICT_RELATION) != 0
+        ? (integer ? V_EQ : up ? V_LT : V_GT) : up ? V_LE : V_GE;
+    }
+    mpz_class actual(99);
+#if PPL_CAN_CONTROL_FPU
+    const auto saved = fpu_get_rounding_direction();
+#endif
+    const Result result = Checked::assign_mpz_long_double
+      <Checked_Number_Transparent_Policy<mpz_class>,
+       Checked_Number_Transparent_Policy<long double>>(actual, source, dir);
+    if (actual != expected || result != relation) {
+      nout << "long double integer conversion: " << source << ", direction "
+           << dir << ", actual " << actual << "/" << result
+           << ", expected " << expected << "/" << relation << endl;
+      return false;
+    }
+#if PPL_CAN_CONTROL_FPU
+    if (fpu_get_rounding_direction() != saved) {
+      return false;
+    }
+#endif
+    actual = 99;
+    Result public_relation = relation;
+#ifdef DEBUG_ROUND_NOT_NEEDED
+    // The public debug wrapper verifies ROUND_NOT_NEEDED with ROUND_CHECK.
+    if (dir == ROUND_NOT_NEEDED) {
+      public_relation = V_EQ;
+    }
+#endif
+    const Result public_result = assign_r(actual, source, dir);
+    if (public_result != public_relation || actual != expected) {
+      nout << "public long double integer conversion: direction " << dir
+           << ", relation " << public_result << ", expected "
+           << public_relation << endl;
+      return false;
+    }
+  }
+  return true;
+}
+
+#endif
+
+bool
+finite_conversions() {
+#if PPL_SUPPORTED_LONG_DOUBLE
+  for (const auto& item : {std::pair<long double, mpq_class>(0.0L, 0),
+                           {-0.0L, 0}, {1.0L, 1}, {-1.0L, -1},
+                           {1.5L, mpq_class(3, 2)},
+                           {-1.5L, mpq_class(-3, 2)},
+                           {2.75L, mpq_class(11, 4)},
+                           {-2.75L, mpq_class(-11, 4)}}) {
+    if (!check_conversion(item.first, item.second)) {
+      return false;
+    }
+  }
+  if (std::numeric_limits<long double>::radix == 2) {
+    const int digits = std::numeric_limits<long double>::digits;
+    const int max_exp = std::numeric_limits<long double>::max_exponent;
+    const int min_exp = std::numeric_limits<long double>::min_exponent;
+    mpq_class largest((mpz_class(1) << digits) - 1);
+    largest *= power_of_two(max_exp - digits);
+    for (int sign : {-1, 1}) {
+      if (!check_conversion(sign*std::nextafter(1.0L, 2.0L),
+                            sign*(1 + power_of_two(1 - digits)))
+          || !check_conversion(sign*std::nextafter(1.0L, 0.0L),
+                               sign*(1 - power_of_two(-digits)))
+          || !check_conversion(sign*std::numeric_limits<long double>::max(),
+                               sign*largest)
+          || !check_conversion(sign*std::numeric_limits<long double>::min(),
+                               sign*power_of_two(min_exp - 1))) {
+        return false;
+      }
+      if (std::numeric_limits<long double>::has_denorm == std::denorm_present
+          && !check_conversion(
+               sign*std::numeric_limits<long double>::denorm_min(),
+               sign*power_of_two(min_exp - digits))) {
+        return false;
+      }
+    }
+  }
+#endif
+  return true;
+}
+
+bool
+special_conversions() {
+#if PPL_SUPPORTED_LONG_DOUBLE
+  typedef Checked_Number<mpz_class, Extended_Number_Policy> Extended_Integer;
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP,
+                           ROUND_DOWN | ROUND_STRICT_RELATION,
+                           ROUND_UP | ROUND_STRICT_RELATION,
+                           ROUND_IGNORE, ROUND_NOT_NEEDED}) {
+    if (std::numeric_limits<long double>::has_infinity) {
+      for (int sign : {-1, 1}) {
+        const long double source
+          = sign*std::numeric_limits<long double>::infinity();
+        const Result expected = sign < 0 ? V_EQ_MINUS_INFINITY
+                                         : V_EQ_PLUS_INFINITY;
+        Extended_Integer stored;
+        const Result result = Checked::assign_mpz_long_double
+          <Extended_Number_Policy, Extended_Number_Policy>
+            (stored.raw_value(), source, dir);
+        if (result != expected || stored.classify() != expected) {
+          return false;
+        }
+        mpz_class finite;
+        if (Checked::assign_mpz_long_double
+              <Checked_Number_Transparent_Policy<mpz_class>,
+               Extended_Number_Policy>(finite, source, dir)
+            != (expected | V_UNREPRESENTABLE)) {
+          return false;
+        }
+      }
+    }
+    if (std::numeric_limits<long double>::has_quiet_NaN) {
+      const long double source
+        = std::numeric_limits<long double>::quiet_NaN();
+      Extended_Integer stored;
+      if (Checked::assign_mpz_long_double
+            <Extended_Number_Policy, Extended_Number_Policy>
+              (stored.raw_value(), source, dir) != V_NAN
+          || !is_not_a_number(stored)) {
+        return false;
+      }
+      mpz_class finite;
+      if (Checked::assign_mpz_long_double
+            <Checked_Number_Transparent_Policy<mpz_class>,
+             Extended_Number_Policy>(finite, source, dir) != V_NAN) {
+        return false;
+      }
+    }
+  }
+#endif
+  return true;
+}
+
+template <typename T>
+bool
+check_limit_comparisons() {
+  const T low = std::numeric_limits<T>::min();
+  const T high = std::numeric_limits<T>::max();
+  const T zero = 0;
+  return !PPL_LT_SILENT(zero, low) && !PPL_GT_SILENT(zero, high)
+    && PPL_LT_SILENT(low, high) && PPL_GT_SILENT(high, low)
+    && !PPL_LT_SILENT(low, low) && !PPL_GT_SILENT(high, high);
+}
+
+bool
+integer_limit_comparisons() {
+  int left = 0, right = 1;
+  if (!PPL_LT_SILENT(++left, ++right) || left != 1 || right != 2) {
+    return false;
+  }
+  return check_limit_comparisons<int8_t>()
+    && check_limit_comparisons<uint8_t>()
+    && check_limit_comparisons<int16_t>()
+    && check_limit_comparisons<uint16_t>()
+    && check_limit_comparisons<int32_t>()
+    && check_limit_comparisons<uint32_t>()
+    && check_limit_comparisons<int64_t>()
+    && check_limit_comparisons<uint64_t>();
+}
+
+} // namespace
+
+BEGIN_MAIN
+  DO_TEST(finite_conversions);
+  DO_TEST(special_conversions);
+  DO_TEST(integer_limit_comparisons);
+END_MAIN

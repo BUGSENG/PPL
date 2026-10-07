@@ -331,15 +331,9 @@ assign_mpz_long_double(mpz_class& to, const From& from, Rounding_Dir dir) {
   else if (is_pinf<From_Policy>(from)) {
     return assign_special<To_Policy>(to, VC_PLUS_INFINITY, dir);
   }
-  // FIXME: this is an incredibly inefficient implementation!
-  std::stringstream ss;
-  output<From_Policy>(ss, from, Numeric_Format(), dir);
   PPL_DIRTY_TEMP(mpq_class, tmp);
-#ifndef NDEBUG
-  Result r =
-#endif
-    input_mpq(tmp, ss);
-  PPL_ASSERT(r == V_EQ);
+  // Preserve the exact binary value before applying integer rounding.
+  assign_mpq_numeric_float(tmp, from);
   return assign<To_Policy, From_Policy>(to, tmp, dir);
 }
 
