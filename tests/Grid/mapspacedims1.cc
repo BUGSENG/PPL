@@ -297,6 +297,134 @@ test09() {
   return ok;
 }
 
+// The zero-dimensional universe is unchanged by an empty mapping.
+bool
+test10() {
+  Partial_Function function;
+  Grid gr(0, UNIVERSE);
+
+  gr.map_space_dimensions(function);
+
+  Grid known_gr(0, UNIVERSE);
+  bool ok = gr.space_dimension() == 0 && gr.OK() && gr == known_gr;
+
+  print_congruences(gr, "*** zero-dimensional universe ***");
+
+  return ok;
+}
+
+// The zero-dimensional empty grid is unchanged by an empty mapping.
+bool
+test11() {
+  Partial_Function function;
+  Grid gr(0, EMPTY);
+
+  gr.map_space_dimensions(function);
+
+  Grid known_gr(0, EMPTY);
+  bool ok = gr.space_dimension() == 0 && gr.OK() && gr == known_gr;
+
+  print_congruences(gr, "*** zero-dimensional empty grid ***");
+
+  return ok;
+}
+
+// Removing all dimensions from a nonempty generator description.
+bool
+test12() {
+  Variable A(0);
+  Variable B(1);
+
+  Grid_Generator_System gs;
+  gs.insert(grid_point(A + 2*B, 2));
+  gs.insert(parameter(3*A, 2));
+  gs.insert(grid_line(B));
+  Grid gr(gs);
+  Partial_Function function;
+
+  gr.map_space_dimensions(function);
+
+  Grid known_gr(0, UNIVERSE);
+  bool ok = gr.space_dimension() == 0 && gr.OK() && gr == known_gr;
+
+  print_congruences(gr, "*** nonempty grid after removing all dimensions ***");
+
+  return ok;
+}
+
+// A feasible congruence description with generators still out of date.
+bool
+test13() {
+  Variable A(0);
+
+  Grid gr(1, UNIVERSE);
+  gr.add_congruence((A %= 0) / 2);
+  Partial_Function function;
+
+  // Do not query the grid before mapping: this must update its generators.
+  gr.map_space_dimensions(function);
+
+  Grid known_gr(0, UNIVERSE);
+  bool ok = gr.space_dimension() == 0 && gr.OK() && gr == known_gr;
+
+  print_congruences(gr, "*** feasible grid after removing all dimensions ***");
+
+  return ok;
+}
+
+// Contradictory congruences whose emptiness has not yet been detected.
+bool
+test14() {
+  Variable A(0);
+
+  Grid gr(1, UNIVERSE);
+  gr.add_congruence((A %= 0) / 2);
+  gr.add_congruence((A %= 1) / 2);
+  Partial_Function function;
+
+  // Do not query the grid before mapping: conversion must detect emptiness.
+  gr.map_space_dimensions(function);
+
+  Grid known_gr(0, EMPTY);
+  bool ok = gr.space_dimension() == 0 && gr.OK() && gr == known_gr;
+
+  print_congruences(gr,
+                    "*** contradictory grid after removing all dimensions ***");
+
+  return ok;
+}
+
+// A parameter wholly in a removed dimension disappears under projection.
+bool
+test15() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+
+  Grid_Generator_System gs;
+  gs.insert(grid_point(A + 2*B + 3*C, 2));
+  gs.insert(parameter(2*A, 2));
+  gs.insert(parameter(5*C, 2));
+  Grid gr(gs);
+
+  Partial_Function function;
+  function.insert(0, 1);
+  function.insert(1, 0);
+
+  gr.map_space_dimensions(function);
+
+  // The image is {(1, 1/2 + k) | k in Z}; the C parameter has no image.
+  Grid_Generator_System known_gs;
+  known_gs.insert(grid_point(2*A + B, 2));
+  known_gs.insert(parameter(B));
+  Grid known_gr(known_gs);
+  bool ok = gr.space_dimension() == 2 && gr.OK() && gr == known_gr;
+
+  print_generators(gr, "*** grid after projecting away a parameter ***");
+
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -309,4 +437,10 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(test10);
+  DO_TEST(test11);
+  DO_TEST(test12);
+  DO_TEST(test13);
+  DO_TEST(test14);
+  DO_TEST(test15);
 END_MAIN
