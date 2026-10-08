@@ -235,6 +235,95 @@ test04() {
   return test_resizes(false);
 }
 
+template <typename Row>
+bool
+has_expression_values(const Linear_Expression_Impl<Row>& expression,
+                      const std::vector<int>& expected) {
+  if (!expression.OK() || expression.space_dimension() + 1 != expected.size()
+      || expression.inhomogeneous_term() != expected[0])
+    return false;
+  for (dimension_type i = 1; i != expected.size(); ++i) {
+    if (expression.coefficient(Variable(i - 1)) != expected[i])
+      return false;
+  }
+  return true;
+}
+
+template <typename Row1, typename Row2>
+bool
+scaled_expression_equalities() {
+  struct Case {
+    // Index 0 is the constant term; the remaining entries are coefficients.
+    std::vector<int> left;
+    std::vector<int> right;
+    int left_scale;
+    int right_scale;
+    dimension_type start;
+    dimension_type end;
+    bool equal;
+  };
+  const std::array<Case, 12> cases = {{
+    {{0}, {0}, 3, -2, 0, 1, true},
+    {{2}, {3}, 3, 2, 0, 1, true},
+    {{2}, {3}, 2, 1, 0, 1, false},
+    {{2, -4}, {-3, 6}, 3, -2, 0, 2, true},
+    {{2, -4, 0, 6, -2}, {3, -6, 0, 9, -3}, 3, 2, 0, 5, true},
+    {{2, -4, 0, 6, -2}, {3, -6, 1, 9, -3}, 3, 2, 0, 5, false},
+    {{2, -4, 0, 6, -2}, {3, -6, 0, 9, -2}, 3, 2, 0, 5, false},
+    {{2, -4, 0, 6, -2}, {7, -6, 0, 9, 5}, 3, 2, 1, 4, true},
+    {{2, -4, 0, 6, -2}, {3, -6, 1, 9, -2}, 3, 2, 2, 2, true},
+    {{2, -4}, {0, 0}, 0, 2, 0, 2, true},
+    {{2, -4}, {2, -4}, 0, 2, 0, 2, false},
+    {{2, -4}, {3, 6}, 0, 0, 0, 2, true}
+  }};
+  unsigned int case_id = 0;
+  for (const Case& c : cases) {
+    // The comparison interval must be valid for both coefficient rows.
+    if (c.left.empty() || c.left.size() != c.right.size()
+        || c.start > c.end || c.end > c.left.size())
+      return false;
+    Linear_Expression_Impl<Row1> x;
+    Linear_Expression_Impl<Row2> y;
+    x.set_space_dimension(c.left.size() - 1);
+    y.set_space_dimension(c.right.size() - 1);
+    x.set_inhomogeneous_term(c.left[0]);
+    y.set_inhomogeneous_term(c.right[0]);
+    for (dimension_type i = 1; i != c.left.size(); ++i) {
+      x.set_coefficient(Variable(i - 1), c.left[i]);
+      y.set_coefficient(Variable(i - 1), c.right[i]);
+    }
+    const Coefficient c1 = c.left_scale;
+    const Coefficient c2 = c.right_scale;
+    const Coefficient one = 1;
+    const Linear_Expression_Impl<Row1> copy(x);
+    const Linear_Expression_Interface& y_interface = y;
+    // Literal weighted equality, its symmetric form, and interface dispatch
+    // must agree, regardless of explicit or implicit zero coefficients.
+    const bool ok = x.is_equal_to(y, c1, c2, c.start, c.end) == c.equal
+      && y.is_equal_to(x, c2, c1, c.start, c.end) == c.equal
+      && x.is_equal_to(y_interface, c1, c2, c.start, c.end) == c.equal
+      && x.is_equal_to(x, one, one, c.start, c.end)
+      && x.is_equal_to(copy, one, one, c.start, c.end)
+      && has_expression_values(x, c.left)
+      && has_expression_values(y, c.right)
+      && has_expression_values(copy, c.left);
+    nout << "scaled expression equality: representations "
+         << x.representation() << ", " << y.representation()
+         << ", case " << case_id++ << endl;
+    if (!ok)
+      return false;
+  }
+  return true;
+}
+
+bool
+test_proportional_equalities() {
+  return scaled_expression_equalities<Dense_Row, Dense_Row>()
+    && scaled_expression_equalities<Dense_Row, Sparse_Row>()
+    && scaled_expression_equalities<Sparse_Row, Dense_Row>()
+    && scaled_expression_equalities<Sparse_Row, Sparse_Row>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -242,4 +331,5 @@ BEGIN_MAIN
   DO_TEST(test02);
   DO_TEST(test03);
   DO_TEST(test04);
+  DO_TEST(test_proportional_equalities);
 END_MAIN
