@@ -943,6 +943,52 @@ textbook_pricing_unbounded() {
     && den > 0 && a >= 0 && b >= 0 && a - b <= den;
 }
 
+bool
+exact_pricing_competing_columns() {
+  const Variable A(0);
+  const Variable B(1);
+  Constraint_System cs;
+  cs.insert(A >= 0);
+  cs.insert(B >= 0);
+  cs.insert(2*A + B <= 5);
+  cs.insert(A + 2*B <= 4);
+
+  // Reverse the relative objective coefficients while retaining a unique
+  // optimum. Both improving columns are eligible for exact pricing.
+  for (unsigned i = 0; i != 2; ++i) {
+    const Linear_Expression cost = (i == 0) ? 3*A + 2*B : 2*A + 3*B;
+    const Coefficient expected_value = (i == 0) ? 8 : 7;
+    MIP_Problem mip(2, cs.begin(), cs.end(), cost, MAXIMIZATION);
+    mip.set_control_parameter(MIP_Problem::PRICING_STEEPEST_EDGE_EXACT);
+    if (!mip.OK()
+        || mip.get_control_parameter(MIP_Problem::PRICING)
+           != MIP_Problem::PRICING_STEEPEST_EDGE_EXACT
+        || mip.solve() != OPTIMIZED_MIP_PROBLEM)
+      return false;
+
+    // Multipliers (4, 1) and (1, 4) of the two upper bounds give
+    // 3*cost <= 24 and 3*cost <= 21, respectively. Positive multipliers
+    // require both bounds to be tight, giving the unique point (2, 1).
+    const Generator& optimum = mip.optimizing_point();
+    Coefficient num;
+    Coefficient den;
+    mip.optimal_value(num, den);
+    if (!mip.OK() || !optimum.OK() || !optimum.is_point()
+        || optimum.space_dimension() != 2
+        || optimum.divisor() != 1
+        || optimum.coefficient(A) != 2 || optimum.coefficient(B) != 1
+        || den <= 0 || num != expected_value*den)
+      return false;
+    mip.evaluate_objective_function(optimum, num, den);
+    if (den <= 0 || num != expected_value*den)
+      return false;
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    nout << "Exact pricing optimum = " << optimum
+         << "; value = " << num << "/" << den << endl;
+  }
+  return true;
+}
+
 }
 
 // namespace
@@ -960,4 +1006,5 @@ BEGIN_MAIN
   DO_TEST_F64(test10);
   DO_TEST(textbook_pricing_optimum);
   DO_TEST(textbook_pricing_unbounded);
+  DO_TEST(exact_pricing_competing_columns);
 END_MAIN
