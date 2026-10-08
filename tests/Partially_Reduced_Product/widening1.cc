@@ -320,6 +320,103 @@ grid_box_widening_history() {
   return direct && reverse_direct && smash && reverse_smash;
 }
 
+// The diagonal strip transfers the retained box endpoint to its other
+// variable.  Check the resulting lazy reduction over bounded steps.
+C_Polyhedron
+strip_polyhedron() {
+  const Variable A(0);
+  const Variable B(1);
+  C_Polyhedron poly(2);
+  poly.add_constraint(A >= 0);
+  poly.add_constraint(B >= 0);
+  poly.add_constraint(A - B <= 1);
+  poly.add_constraint(B - A <= 1);
+  return poly;
+}
+
+Rational_Box
+strip_box(int a_cap, int b_cap) {
+  const Variable A(0);
+  const Variable B(1);
+  Rational_Box box(2);
+  box.add_constraint(A >= 0);
+  box.add_constraint(B >= 0);
+  box.add_constraint(A <= a_cap);
+  box.add_constraint(B <= b_cap);
+  return box;
+}
+
+template <typename Product_Type, bool Reverse>
+bool
+strip_box_reduction_steps(const char* label) {
+  const Variable A(0);
+  const Variable B(1);
+  C_Polyhedron seed = strip_polyhedron();
+  seed.add_constraint(B <= 3);
+  Product_Type previous(seed);
+  if (component<C_Polyhedron, Reverse>(previous) != seed
+      || component<Rational_Box, !Reverse>(previous) != strip_box(4, 3)
+      || !previous.OK()) {
+    return false;
+  }
+  for (int cap = 4; cap <= 9; ++cap) {
+    C_Polyhedron input = strip_polyhedron();
+    input.add_constraint(A <= cap);
+    input.add_constraint(B <= cap);
+    Product_Type current(input);
+    if (component<C_Polyhedron, Reverse>(current) != input
+        || component<Rational_Box, !Reverse>(current) != strip_box(cap, cap)
+        || !current.OK() || !current.contains(previous)
+        || previous.contains(current)) {
+      return false;
+    }
+    const Product_Type saved_previous(previous);
+    const Product_Type saved_current(current);
+    current.widening_assign(previous);
+    // Check the lazy state before observing either component.
+    if (!current.OK()) {
+      return false;
+    }
+    const bool keep_a = (cap % 2 == 0);
+    C_Polyhedron expected_poly = strip_polyhedron();
+    if (keep_a) {
+      expected_poly.add_constraint(A <= cap);
+    }
+    else {
+      expected_poly.add_constraint(B <= cap);
+    }
+    const Rational_Box expected_box
+      = strip_box(keep_a ? cap : cap + 1, keep_a ? cap + 1 : cap);
+    const C_Polyhedron& poly = component<C_Polyhedron, Reverse>(current);
+    const Rational_Box& box = component<Rational_Box, !Reverse>(current);
+    nout << "product widening strip: " << label
+         << ", cap=" << cap << std::endl;
+    print_constraints(poly, "*** reduced strip ***");
+    print_constraints(box, "*** reduced strip box ***");
+    if (poly != expected_poly || box != expected_box || !current.OK()
+        || !current.contains(saved_current)
+        || !current.contains(saved_previous) || previous.contains(current)
+        || previous != saved_previous) {
+      return false;
+    }
+    previous = current;
+  }
+  return true;
+}
+
+bool
+strip_box_lazy_reduction() {
+  typedef Domain_Product<C_Polyhedron, Rational_Box>::Constraints_Product
+    Forward;
+  typedef Domain_Product<Rational_Box, C_Polyhedron>::Constraints_Product
+    Reverse;
+  const bool forward
+    = strip_box_reduction_steps<Forward, false>("polyhedron/box");
+  const bool reverse
+    = strip_box_reduction_steps<Reverse, true>("box/polyhedron");
+  return forward && reverse;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -327,4 +424,5 @@ BEGIN_MAIN
   DO_TEST(box_threshold_reduction_state);
   DO_TEST(grid_box_lazy_reduction);
   DO_TEST(grid_box_widening_history);
+  DO_TEST(strip_box_lazy_reduction);
 END_MAIN
