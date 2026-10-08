@@ -1363,24 +1363,35 @@ public:
 
   // TODO: Add a way to call other widenings.
 
-  // CHECKME: This may not be a real widening; it depends on the reduction
-  //          class R and the widening used.
-
   /*! \brief
-    Assigns to \p *this the result of computing the
-    "widening" between \p *this and \p y.
+    Applies the default widening of each component to \p *this and \p y.
 
-    This widening uses either the congruence or generator systems
-    depending on which of the systems describing x and y
-    are up to date and minimized.
+    Both operands are reduced before their components are widened.
+    The result is marked for lazy reduction: subsequent operations that
+    require reduction apply the configured reduction policy to the result.
+
+    For the direct and smash products, the component convergence guarantees
+    are preserved. For reductions that share information between components,
+    convergence of the component widenings does not guarantee convergence
+    of this operation. Reduction between iterations can restore bounds that
+    a component widening discarded, preventing stabilization. In such cases
+    this operation is a componentwise extrapolation.
+
+    To obtain convergence independently of a sharing reduction policy,
+    maintain a separate direct-product widening history and use reduced
+    copies for operations requiring information exchange. Do not apply a
+    sharing reduction to the widening history itself.
 
     \param y
-    A product that <EM>must</EM> be contained in \p *this;
+    A product whose reduced components <EM>must</EM> be contained in the
+    corresponding reduced components of \p *this, as checked by
+    <CODE>this->contains(y)</CODE>;
 
     \param tp
     An optional pointer to an unsigned variable storing the number of
     available tokens (to be used when applying the
     \ref Widening_with_Tokens "widening with tokens" delay technique).
+    Both component widenings use the same token budget.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.

@@ -94,7 +94,8 @@ spacedims1 \
 timeelapse1 \
 topclosed1 \
 topclosure1 \
-upperbound1
+upperbound1 \
+widening1
 
 REVERSED_TESTS = \
 reverse_constraints1 \
@@ -192,6 +193,8 @@ topclosed1_SOURCES = topclosed1.cc
 topclosure1_SOURCES = topclosure1.cc
 
 upperbound1_SOURCES = upperbound1.cc
+
+widening1_SOURCES = widening1.cc
 
 DERIVED_CXXFLAGS = -DREVERSED_TESTS $(AM_CXXFLAGS)
 

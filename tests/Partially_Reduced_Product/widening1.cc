@@ -1,4 +1,4 @@
-/* Test Product<NNC_Polyhedron, Grid>::widening().
+/* Test partially reduced product widening and reduction state.
    Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
@@ -78,30 +78,253 @@ test01() {
   return ok;
 }
 
+template <typename Domain, bool Second, typename Product_Type>
+const Domain&
+component(const Product_Type& p) {
+  if constexpr (Second) {
+    return p.domain2();
+  }
+  else {
+    return p.domain1();
+  }
+}
+
+// H79 widening drops the growing upper bound, whereas CC76 widening
+// retains its next threshold.  Reduction must share that threshold.
+template <typename Product_Type, bool Reverse>
+bool
+box_threshold_reduction(const char* label) {
+  const Variable A(0);
+  Product_Type previous(1);
+  previous.refine_with_constraint(A == 0);
+  Product_Type current(1);
+  current.refine_with_constraint(A >= 0);
+  current.refine_with_constraint(2*A <= 1);
+  if (!previous.OK() || !current.OK() || !current.contains(previous)) {
+    return false;
+  }
+  const Product_Type saved_previous(previous);
+  const Product_Type saved_current(current);
+  current.widening_assign(previous);
+  // Check the lazy state before any query can reduce the result.
+  if (!current.OK()) {
+    return false;
+  }
+  NNC_Polyhedron expected_poly(1);
+  expected_poly.add_constraint(A >= 0);
+  expected_poly.add_constraint(A <= 1);
+  Rational_Box expected_box(1);
+  expected_box.add_constraint(A >= 0);
+  expected_box.add_constraint(A <= 1);
+  const NNC_Polyhedron& poly
+    = component<NNC_Polyhedron, Reverse>(current);
+  const Rational_Box& box
+    = component<Rational_Box, !Reverse>(current);
+  nout << "product widening reduction: " << label << std::endl;
+  print_constraints(poly, "*** reduced polyhedron ***");
+  print_constraints(box, "*** reduced box ***");
+  return poly == expected_poly && box == expected_box && current.OK()
+    && current.contains(saved_current) && current.contains(saved_previous)
+    && previous == saved_previous;
+}
+
+bool
+box_threshold_reduction_state() {
+  typedef Domain_Product<NNC_Polyhedron, Rational_Box>::Constraints_Product
+    Forward;
+  typedef Domain_Product<Rational_Box, NNC_Polyhedron>::Constraints_Product
+    Reverse;
+  const bool forward
+    = box_threshold_reduction<Forward, false>("polyhedron/box");
+  const bool reverse
+    = box_threshold_reduction<Reverse, true>("box/polyhedron");
+  return forward && reverse;
+}
+
+Rational_Box
+bounded_box(int a_cap, int b_cap) {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Rational_Box box(3);
+  box.add_constraint(A >= 0);
+  box.add_constraint(B >= 0);
+  box.add_constraint(C >= -1);
+  box.add_constraint(C <= 1);
+  box.add_constraint(A <= a_cap);
+  box.add_constraint(B <= b_cap);
+  return box;
+}
+
+template <typename Product_Type>
+Product_Type
+bounded_product(int a_cap, int b_cap) {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Product_Type p(3);
+  p.refine_with_constraint(B - A - C == 0);
+  p.refine_with_constraints(bounded_box(a_cap, b_cap).constraints());
+  return p;
+}
+
+// Each bounded step discards one growing box endpoint.  The fixed grid
+// equality then transfers the retained endpoint to the other variable.
+// This checks lazy reduction and state preservation, not convergence.
+template <typename Product_Type, bool Reverse>
+bool
+grid_box_reduction_steps(const char* label) {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Grid expected_grid(3);
+  expected_grid.add_constraint(B - A - C == 0);
+  Product_Type previous = bounded_product<Product_Type>(4, 3);
+  if (component<Grid, Reverse>(previous) != expected_grid
+      || component<Rational_Box, !Reverse>(previous) != bounded_box(4, 3)
+      || !previous.OK()) {
+    return false;
+  }
+  for (int cap = 4; cap <= 9; ++cap) {
+    Product_Type current = bounded_product<Product_Type>(cap, cap);
+    if (component<Grid, Reverse>(current) != expected_grid
+        || component<Rational_Box, !Reverse>(current) != bounded_box(cap, cap)
+        || !current.OK() || !current.contains(previous)
+        || previous.contains(current)) {
+      return false;
+    }
+    const Product_Type saved_previous(previous);
+    const Product_Type saved_current(current);
+    current.widening_assign(previous);
+    if (!current.OK()) {
+      return false;
+    }
+    const bool keep_a = (cap % 2 == 0);
+    const Rational_Box expected_box
+      = bounded_box(keep_a ? cap : cap + 1, keep_a ? cap + 1 : cap);
+    const Grid& grid = component<Grid, Reverse>(current);
+    const Rational_Box& box = component<Rational_Box, !Reverse>(current);
+    nout << "product widening reduction: " << label
+         << ", cap=" << cap << std::endl;
+    print_constraints(box, "*** reduced box ***");
+    if (grid != expected_grid || box != expected_box || !current.OK()
+        || !current.contains(saved_current)
+        || !current.contains(saved_previous) || previous.contains(current)
+        || previous != saved_previous) {
+      return false;
+    }
+    previous = current;
+  }
+  return true;
+}
+
+bool
+grid_box_lazy_reduction() {
+  typedef Domain_Product<Grid, Rational_Box> Forward;
+  typedef Domain_Product<Rational_Box, Grid> Reverse;
+  const bool constraints
+    = grid_box_reduction_steps<Forward::Constraints_Product, false>
+      ("constraints grid/box");
+  const bool reverse_constraints
+    = grid_box_reduction_steps<Reverse::Constraints_Product, true>
+      ("constraints box/grid");
+  const bool congruences
+    = grid_box_reduction_steps<Forward::Congruences_Product, false>
+      ("congruences grid/box");
+  const bool reverse_congruences
+    = grid_box_reduction_steps<Reverse::Congruences_Product, true>
+      ("congruences box/grid");
+  const bool shape_preserving
+    = grid_box_reduction_steps<Forward::Shape_Preserving_Product, false>
+      ("shape preserving grid/box");
+  const bool reverse_shape_preserving
+    = grid_box_reduction_steps<Reverse::Shape_Preserving_Product, true>
+      ("shape preserving box/grid");
+  return constraints && reverse_constraints && congruences
+    && reverse_congruences && shape_preserving && reverse_shape_preserving;
+}
+
+// Retain the widening history without sharing information between its
+// components.  Join each finite input with that history before widening.
+template <typename Product_Type, bool Reverse>
+bool
+grid_box_history_steps(const char* label) {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Grid expected_grid(3);
+  expected_grid.add_constraint(B - A - C == 0);
+  Product_Type history = bounded_product<Product_Type>(4, 3);
+  if (component<Grid, Reverse>(history) != expected_grid
+      || component<Rational_Box, !Reverse>(history) != bounded_box(4, 3)
+      || !history.OK()) {
+    return false;
+  }
+  for (int cap = 4; cap <= 9; ++cap) {
+    Product_Type current = bounded_product<Product_Type>(cap, cap);
+    if (component<Grid, Reverse>(current) != expected_grid
+        || component<Rational_Box, !Reverse>(current) != bounded_box(cap, cap)
+        || !current.OK()) {
+      return false;
+    }
+    const Product_Type saved_input(current);
+    const Product_Type saved_history(history);
+    current.upper_bound_assign(history);
+    if (!current.OK() || !current.contains(history)
+        || !current.contains(saved_input)) {
+      return false;
+    }
+    current.widening_assign(history);
+    if (!current.OK()) {
+      return false;
+    }
+    Rational_Box expected_box(3);
+    expected_box.add_constraint(A >= 0);
+    expected_box.add_constraint(B >= 0);
+    expected_box.add_constraint(C >= -1);
+    expected_box.add_constraint(C <= 1);
+    if (cap == 4) {
+      expected_box.add_constraint(A <= 4);
+    }
+    const Grid& grid = component<Grid, Reverse>(current);
+    const Rational_Box& box = component<Rational_Box, !Reverse>(current);
+    nout << "product widening history: " << label
+         << ", cap=" << cap << std::endl;
+    print_constraints(box, "*** widening history box ***");
+    if (grid != expected_grid || box != expected_box || !current.OK()
+        || !current.contains(saved_input) || !current.contains(saved_history)
+        || history != saved_history || (cap >= 6 && current != history)) {
+      return false;
+    }
+    history = current;
+  }
+  return true;
+}
+
+bool
+grid_box_widening_history() {
+  typedef Domain_Product<Grid, Rational_Box> Forward;
+  typedef Domain_Product<Rational_Box, Grid> Reverse;
+  const bool direct
+    = grid_box_history_steps<Forward::Direct_Product, false>
+      ("direct grid/box");
+  const bool reverse_direct
+    = grid_box_history_steps<Reverse::Direct_Product, true>
+      ("direct box/grid");
+  const bool smash
+    = grid_box_history_steps<Forward::Smash_Product, false>
+      ("smash grid/box");
+  const bool reverse_smash
+    = grid_box_history_steps<Reverse::Smash_Product, true>
+      ("smash box/grid");
+  return direct && reverse_direct && smash && reverse_smash;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-#if C_Poly_Class
-  DO_TEST_F8A(test07);
-#else
-  DO_TEST(test07);
-#endif
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST_F8(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
+  DO_TEST(box_threshold_reduction_state);
+  DO_TEST(grid_box_lazy_reduction);
+  DO_TEST(grid_box_widening_history);
 END_MAIN

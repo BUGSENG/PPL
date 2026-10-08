@@ -565,13 +565,11 @@ inline void
 Partially_Reduced_Product<D1, D2, R>
 ::widening_assign(const Partially_Reduced_Product& y,
                   unsigned* tp) {
-  // FIXME(0.10.1): In general this is _NOT_ a widening since the reduction
-  //        may mean that the sequence does not satisfy the ascending
-  //        chain condition.
-  //        However, for the direct, smash and constraints product
-  //        it may be ok - but this still needs checking.
+  // Sharing information between the components can restore bounds discarded
+  // by widening; see the convergence qualification in the interface contract.
   reduce();
   y.reduce();
+  clear_reduced_flag();
   d1.widening_assign(y.d1, tp);
   d2.widening_assign(y.d2, tp);
 }
