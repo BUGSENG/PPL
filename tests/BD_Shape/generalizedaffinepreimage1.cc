@@ -558,6 +558,79 @@ noninvertible_triangular_preimages() {
   return ok;
 }
 
+bool
+noninvertible_signed_support_preimages() {
+  const Variable v(0), z(1), w(2), after(3);
+  const Linear_Expression rhs = w - 2*z + 4;
+  Constraint_System box;
+  box.insert(z >= 1);
+  box.insert(z <= 2);
+  box.insert(w >= 0);
+  box.insert(w <= 1);
+  bool ok = true;
+  for (int d : {1, -1}) {
+    for (unsigned int case_id = 0; case_id != 4; ++case_id) {
+      const bool lower_post = case_id < 2;
+      const Relation_Symbol rel = lower_post ? LESS_OR_EQUAL
+                                            : GREATER_OR_EQUAL;
+      const int bound = case_id == 0 || case_id == 2 ? 4
+                      : case_id == 1 ? 3 : 0;
+      TBD_Shape actual(3);
+      actual.add_constraints(box);
+      actual.add_constraint(lower_post ? v >= bound : v <= bound);
+
+      // Project the independent post-state variable from the exact relation.
+      C_Polyhedron projected(4);
+      projected.add_constraints(box);
+      projected.add_constraint(lower_post ? after >= bound : after <= bound);
+      projected.add_constraint(lower_post ? after <= rhs : after >= rhs);
+      projected.remove_higher_space_dimensions(3);
+
+      // On the box, rhs ranges from 0 at (z,w)=(2,0) to 3 at (1,1).
+      // The old value of v is free in all four preimages.
+      C_Polyhedron expected(3, case_id == 0 ? EMPTY : UNIVERSE);
+      if (case_id != 0) {
+        expected.add_constraints(box);
+        if (case_id == 1) {
+          expected.add_constraint(z == 1);
+          expected.add_constraint(w == 1);
+        }
+        else if (case_id == 3) {
+          expected.add_constraint(z == 2);
+          expected.add_constraint(w == 0);
+        }
+      }
+      // For case 2, choosing the post-state value 4 witnesses the whole box.
+      C_Polyhedron supported(expected);
+      if (case_id == 1 || case_id == 3) {
+        supported = C_Polyhedron(3);
+        supported.add_constraints(box);
+        supported.add_constraint(case_id == 1 ? w == 1 : w == 0);
+      }
+      // BD deduces the tight bound on w using the appropriate endpoint of z.
+      // It may retain less than the exact corner, or improve on this bound.
+      actual.generalized_affine_preimage(v, rel, d*rhs, Coefficient(d));
+      const C_Polyhedron result(actual);
+      const bool case_ok = actual.space_dimension() == 3 && actual.OK()
+        && projected.space_dimension() == 3 && projected.OK()
+        && expected.space_dimension() == 3 && expected.OK()
+        && supported.space_dimension() == 3 && supported.OK()
+        && result.contains(projected) && supported.contains(result)
+        && projected == expected;
+      nout << "signed-support preimage: case=" << case_id
+           << ", denominator=" << d << '\n';
+      print_constraints(actual, "*** computed preimage ***");
+      if (!case_ok) {
+        print_constraints(projected, "*** projected preimage ***");
+        print_constraints(expected, "*** hand-derived preimage ***");
+        print_constraints(supported, "*** required precision ***");
+      }
+      ok &= case_ok;
+    }
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -577,4 +650,5 @@ BEGIN_MAIN
   DO_TEST(test14);
   DO_TEST(test15);
   DO_TEST(noninvertible_triangular_preimages);
+  DO_TEST(noninvertible_signed_support_preimages);
 END_MAIN
