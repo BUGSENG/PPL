@@ -565,6 +565,77 @@ test19() {
   return true;
 }
 
+
+bool
+half_integer_trapezoid_context() {
+  const Variable A(0);
+  const Variable B(1);
+  // The native unary entry for A <= 1/2 is integral, while derived
+  // binary bounds can round outward with integer storage. Use literal
+  // rational generators to check the represented sets independently.
+  Generator_System vertices;
+  vertices.insert(point(0*A + 0*B));
+  vertices.insert(point(A + B, 2));
+  vertices.insert(point(A + 2*B, 2));
+  vertices.insert(point(B));
+  const C_Polyhedron original(vertices);
+
+  for (unsigned case_id = 0; case_id != 4; ++case_id) {
+    TOctagonal_Shape x(2);
+    x.add_constraint(A >= 0);
+    x.add_constraint(2*A <= 1);
+    x.add_constraint(A <= B);
+    x.add_constraint(B <= 1);
+
+    Constraint_System context_constraints;
+    Generator_System intersection_vertices;
+    if (case_id == 0) {
+      context_constraints.insert(A >= 0);
+      intersection_vertices = vertices;
+    }
+    else if (case_id == 1) {
+      context_constraints.insert(B >= 1);
+      intersection_vertices.insert(point(B));
+      intersection_vertices.insert(point(A + 2*B, 2));
+    }
+    else if (case_id == 2) {
+      context_constraints.insert(B <= 0);
+      intersection_vertices.insert(point(0*A + 0*B));
+    }
+    else {
+      context_constraints.insert(B <= -1);
+    }
+    TOctagonal_Shape native_context(2);
+    native_context.add_constraints(context_constraints);
+    const TOctagonal_Shape context(native_context);
+    const TOctagonal_Shape saved_context(context);
+    C_Polyhedron literal_context(2);
+    literal_context.add_constraints(context_constraints);
+    C_Polyhedron expected(2, EMPTY);
+    if (case_id != 3)
+      expected.add_generators(intersection_vertices);
+    if (C_Polyhedron(x) != original
+        || C_Polyhedron(context) != literal_context)
+      return false;
+
+    const bool result = x.simplify_using_context_assign(context);
+    nout << "octagonal half-integer context: case=" << case_id
+         << ", result=" << result << "\n";
+    if (x.space_dimension() != 2 || !x.OK()
+        || context.space_dimension() != 2 || !context.OK())
+      return false;
+    const C_Polyhedron simplified(x);
+    C_Polyhedron actual(simplified);
+    actual.intersection_assign(literal_context);
+    if (!simplified.contains(original) || actual != expected
+        || context != saved_context
+        || C_Polyhedron(context) != literal_context
+        || (!result && !expected.is_empty()))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -587,4 +658,5 @@ BEGIN_MAIN
   DO_TEST(test17);
   DO_TEST(test18);
   DO_TEST(test19);
+  DO_TEST(half_integer_trapezoid_context);
 END_MAIN
