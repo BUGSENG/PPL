@@ -139,6 +139,75 @@ test04() {
   return ok;
 }
 
+bool
+rational_equality_boundaries() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+
+  // The canonical rational policy retains exact open endpoints and infinity.
+  Rational_Box seed(3);
+  seed.add_constraint(B > 0);
+  seed.add_constraint(3*C >= 1);
+  seed.add_constraint(3*C < 5);
+  Rational_Box bounded(seed);
+  bounded.add_constraint(2*B <= 3);
+
+  const Constraint positive_equality(3*A - 2*B + C == 1);
+  Rational_Box positive(bounded);
+  positive.refine_with_constraint(positive_equality);
+  Rational_Box positive_expected(bounded);
+  positive_expected.add_constraint(9*A > -2);
+  positive_expected.add_constraint(9*A <= 11);
+
+  // A = (1 + 2*B - C)/3 has infimum -2/9, excluded by the open
+  // contributor endpoints, and maximum 11/9 at B=3/2, C=1/3.
+  // Every B,C in the input has an A witness, so neither interval changes.
+  NNC_Polyhedron positive_relation(3);
+  positive_relation.add_constraints(bounded.constraints());
+  positive_relation.add_constraint(positive_equality);
+  Coefficient num;
+  Coefficient den;
+  bool attained;
+  if (!positive.OK() || positive.space_dimension() != 3
+      || positive != positive_expected
+      || !positive_relation.minimize(A, num, den, attained)
+      || den <= 0 || 9*num != -2*den || attained
+      || !positive_relation.maximize(A, num, den, attained)
+      || den <= 0 || 9*num != 11*den || !attained)
+    return false;
+  print_constraints(positive, "*** positive rational equality ***");
+
+  const Constraint negative_equality(-3*A + 2*B - C == 1);
+  Rational_Box negative(seed);
+  negative.refine_with_constraint(negative_equality);
+  Rational_Box negative_expected(seed);
+  negative_expected.add_constraint(9*A > -8);
+
+  // A = (2*B - C - 1)/3 has excluded infimum -8/9; its upper
+  // bound is infinite because B has no upper bound. B and C are unchanged.
+  NNC_Polyhedron negative_relation(3);
+  negative_relation.add_constraints(seed.constraints());
+  negative_relation.add_constraint(negative_equality);
+  if (!negative.OK() || negative.space_dimension() != 3
+      || negative != negative_expected
+      || !negative_relation.minimize(A, num, den, attained)
+      || den <= 0 || 9*num != -8*den || attained
+      || negative_relation.maximize(A, num, den, attained))
+    return false;
+  print_constraints(negative, "*** negative rational equality ***");
+
+  // Pinning A to the excluded lower endpoint makes the first relation empty.
+  Rational_Box excluded(bounded);
+  excluded.add_constraint(9*A == -2);
+  excluded.refine_with_constraint(positive_equality);
+  positive_relation.add_constraint(9*A == -2);
+  const bool ok = excluded.OK() && excluded.space_dimension() == 3
+    && excluded.is_empty() && positive_relation.is_empty();
+  print_constraints(excluded, "*** excluded rational endpoint ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -146,4 +215,5 @@ BEGIN_MAIN
   DO_TEST(test02);
   DO_TEST(test03);
   DO_TEST(test04);
+  DO_TEST(rational_equality_boundaries);
 END_MAIN
