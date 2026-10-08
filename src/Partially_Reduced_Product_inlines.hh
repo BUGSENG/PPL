@@ -237,6 +237,7 @@ Partially_Reduced_Product<D1, D2, R>
 ::upper_bound_assign(const Partially_Reduced_Product& y) {
   reduce();
   y.reduce();
+  clear_reduced_flag();
   d1.upper_bound_assign(y.d1);
   d2.upper_bound_assign(y.d2);
 }
@@ -252,6 +253,7 @@ Partially_Reduced_Product<D1, D2, R>
   if (!ub_exact) {
     return false;
   }
+  clear_reduced_flag();
   ub_exact = d2.upper_bound_assign_if_exact(y.d2);
   if (!ub_exact) {
     return false;

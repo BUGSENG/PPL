@@ -1090,6 +1090,9 @@ public:
     Assigns to \p *this an upper bound of \p *this and \p y
     computed on the corresponding components.
 
+    Both operands are reduced before joining their components.
+    The result is marked for lazy reduction.
+
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
   */
@@ -1100,6 +1103,13 @@ public:
     computed on the corresponding components.
     If it is exact on each of the components of \p *this, <CODE>true</CODE>
     is returned, otherwise <CODE>false</CODE> is returned.
+
+    Both operands are reduced before joining their components.
+    If <CODE>false</CODE> is returned, the represented set is unchanged.
+    A component join can invalidate the reduction state, so subsequent
+    operations requiring reduction apply the configured reduction policy.
+    Exactness of both component joins does not in general establish that
+    their intersection is the union of the two input products.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
@@ -1646,10 +1656,11 @@ public:
   //@} // Miscellaneous Member Functions
 
   //! Reduce.
-  /*
+  /*!
     \return
-    <CODE>true</CODE> if and only if either of the resulting component
-    is strictly contained in the respective original.
+    <CODE>true</CODE> if the reduction policy is applied, or
+    <CODE>false</CODE> if the product is already marked as reduced.
+    Applying the policy can leave both components unchanged.
   */
   bool reduce() const;
 
