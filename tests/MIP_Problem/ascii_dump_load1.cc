@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "files.hh"
 #include <string>
 #include <fstream>
+#include <sstream>
 
 using std::string;
 using std::fstream;
@@ -398,6 +399,76 @@ test12() {
   return ok;
 }
 
+bool
+pricing_roundtrip(MIP_Problem::Control_Parameter_Value pricing,
+                  bool solved) {
+  const Variable A(0);
+  const Variable B(1);
+  Constraint_System cs;
+  cs.insert(A >= 0);
+  cs.insert(B >= 0);
+  cs.insert(2*A + B <= 5);
+  cs.insert(A + 2*B <= 4);
+
+  MIP_Problem original(2, cs.begin(), cs.end(), 3*A + 2*B, MAXIMIZATION);
+  original.set_control_parameter(pricing);
+  if (!original.OK()
+      || (solved && original.solve() != OPTIMIZED_MIP_PROBLEM))
+    return false;
+
+  std::stringstream saved;
+  original.ascii_dump(saved);
+  MIP_Problem restored;
+  if (restored.get_control_parameter(MIP_Problem::PRICING)
+      != MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT
+      || !restored.ascii_load(saved)
+      || !restored.OK()
+      || restored.get_control_parameter(MIP_Problem::PRICING) != pricing
+      || restored.space_dimension() != 2
+      || restored.optimization_mode() != MAXIMIZATION
+      || restored.solve() != OPTIMIZED_MIP_PROBLEM)
+    return false;
+
+  // Independently of the saved solver state, the bound
+  // 3*(3*A + 2*B) = 4*(2*A + B) + (A + 2*B) <= 24
+  // has positive multipliers. Its unique attaining point is (2, 1).
+  const Generator& optimum = restored.optimizing_point();
+  Coefficient num;
+  Coefficient den;
+  restored.optimal_value(num, den);
+  if (!restored.OK() || !optimum.OK() || !optimum.is_point()
+      || optimum.space_dimension() != 2 || optimum.divisor() != 1
+      || optimum.coefficient(A) != 2 || optimum.coefficient(B) != 1
+      || den <= 0 || num != 8*den)
+    return false;
+  restored.evaluate_objective_function(optimum, num, den);
+  using namespace Parma_Polyhedra_Library::IO_Operators;
+  nout << "Restored pricing optimum = " << optimum
+       << "; value = " << num << "/" << den << endl;
+  return den > 0 && num == 8*den
+    && restored.get_control_parameter(MIP_Problem::PRICING) == pricing;
+}
+
+bool
+exact_pricing_pending_roundtrip() {
+  return pricing_roundtrip(MIP_Problem::PRICING_STEEPEST_EDGE_EXACT, false);
+}
+
+bool
+exact_pricing_solved_roundtrip() {
+  return pricing_roundtrip(MIP_Problem::PRICING_STEEPEST_EDGE_EXACT, true);
+}
+
+bool
+textbook_pricing_pending_roundtrip() {
+  return pricing_roundtrip(MIP_Problem::PRICING_TEXTBOOK, false);
+}
+
+bool
+textbook_pricing_solved_roundtrip() {
+  return pricing_roundtrip(MIP_Problem::PRICING_TEXTBOOK, true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -413,4 +484,8 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(exact_pricing_pending_roundtrip);
+  DO_TEST(exact_pricing_solved_roundtrip);
+  DO_TEST(textbook_pricing_pending_roundtrip);
+  DO_TEST(textbook_pricing_solved_roundtrip);
 END_MAIN
