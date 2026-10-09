@@ -85,10 +85,72 @@ test03() {
   return ok;
 }
 
+
+bool
+check_closed_history(NNC_Polyhedron& actual,
+                      const NNC_Polyhedron& expected,
+                      bool expected_closed, const char* label) {
+  // Observe the pending history before equality or output can normalize it.
+  const bool closed = actual.is_topologically_closed();
+  const bool geometry = actual == expected;
+  const bool valid = actual.OK();
+  nout << label << ": closed=" << closed << ", geometry=" << geometry
+       << ", OK=" << valid << '\n';
+  return closed == expected_closed && geometry && valid;
+}
+
+bool
+test04() {
+  const Variable A(0);
+  Generator_System generators;
+  generators.insert(closure_point());
+  generators.insert(point(A, 2));
+  generators.insert(closure_point(A));
+  NNC_Polyhedron ph(generators);
+  (void) ph.minimized_generators();
+
+  NNC_Polyhedron expected_open(1);
+  expected_open.add_constraint(A > 0);
+  expected_open.add_constraint(A < 1);
+  bool ok = check_closed_history(ph, expected_open, false, "open interval");
+
+  (void) ph.minimized_generators();
+  ph.add_generator(point());
+  NNC_Polyhedron expected_half_open(1);
+  expected_half_open.add_constraint(A >= 0);
+  expected_half_open.add_constraint(A < 1);
+  ok = check_closed_history(ph, expected_half_open, false,
+                            "pending lower endpoint") && ok;
+
+  (void) ph.minimized_generators();
+  ph.add_generator(point(A));
+  NNC_Polyhedron expected_closed(1);
+  expected_closed.add_constraint(A >= 0);
+  expected_closed.add_constraint(A <= 1);
+  return check_closed_history(ph, expected_closed, true,
+                              "pending upper endpoint closes interval") && ok;
+}
+
+bool
+test05() {
+  const Variable A(0);
+  Constraint_System constraints;
+  constraints.insert(A > 0);
+  constraints.insert(A <= 0);
+  NNC_Polyhedron ph(constraints);
+  const NNC_Polyhedron expected(1, EMPTY);
+
+  // No point can satisfy both constraints; the empty set is closed.
+  return check_closed_history(ph, expected, true,
+                              "constraint-only latent empty shape");
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
   DO_TEST(test03);
+  DO_TEST(test04);
+  DO_TEST(test05);
 END_MAIN
