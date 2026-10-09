@@ -468,6 +468,98 @@ test21() {
   return rel == known_result;
 }
 
+// Exact mathematical support and recession tests for relational octagons.
+// Point/closure-point coordinates are rational. Rays need n*d <= 0;
+// lines need n*d == 0 for every defining inequality n*x <= c.
+bool
+check_relational_generator(const Constraint_System& cs,
+                           const Generator& g, bool subsumed,
+                           dimension_type space_dim) {
+  TOctagonal_Shape actual(space_dim);
+  actual.add_constraints(cs);
+  C_Polyhedron reference(space_dim);
+  reference.add_constraints(cs);
+  const Poly_Gen_Relation expected = subsumed
+    ? Poly_Gen_Relation::subsumes() : Poly_Gen_Relation::nothing();
+  const Poly_Gen_Relation result = actual.relation_with(g);
+  const bool geometry_ok
+    = C_Polyhedron(actual.constraints()) == reference;
+  using namespace IO_Operators;
+  nout << "relational generator: " << g
+       << ", result=" << result << ", expected=" << expected
+       << ", geometry_ok=" << geometry_ok << '\n';
+  return geometry_ok && result == expected
+    && reference.relation_with(g) == expected && actual.OK();
+}
+
+bool
+sum_equality_generators() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System cs;
+  cs.insert(A + B == 3);
+  bool ok = true;
+  // Nonzero equality offset must affect points but not recession directions.
+  ok = check_relational_generator(cs, point(3*A), true, 3) && ok;
+  ok = check_relational_generator(cs, point(A + 5*B, 2), true, 3) && ok;
+  ok = check_relational_generator(cs, closure_point(3*B), true, 3) && ok;
+  ok = check_relational_generator(cs, point(A + B), false, 3) && ok;
+  ok = check_relational_generator(cs, point(3*A + B), false, 3) && ok;
+  ok = check_relational_generator(cs, line(A - B), true, 3) && ok;
+  ok = check_relational_generator(cs, ray(B - A), true, 3) && ok;
+  ok = check_relational_generator(cs, line(A + B), false, 3) && ok;
+  ok = check_relational_generator(cs, ray(A + B), false, 3) && ok;
+  ok = check_relational_generator(cs, ray(-A - B), false, 3) && ok;
+  ok = check_relational_generator(cs, line(C), true, 3) && ok;
+  ok = check_relational_generator(cs, ray(-C), true, 3) && ok;
+  return ok;
+}
+
+bool
+oriented_halfspace_generators() {
+  const Variable A(0), B(1);
+  bool ok = true;
+  for (int a = -1; a <= 1; a += 2) {
+    for (int b = -1; b <= 1; b += 2) {
+      const Linear_Expression normal = a*A + b*B;
+      const Linear_Expression tangent = b*A - a*B;
+      Constraint_System cs;
+      cs.insert(normal <= 3);
+      // normal*(normal/2) = 1; boundary, inside and outside are 3, 2, 4.
+      ok = check_relational_generator(cs, point(3*normal, 2), true, 2) && ok;
+      ok = check_relational_generator(cs, closure_point(3*normal, 2), true, 2) && ok;
+      ok = check_relational_generator(cs, point(normal), true, 2) && ok;
+      ok = check_relational_generator(cs, point(2*normal), false, 2) && ok;
+      // The absent B coordinate is zero, so this boundary point has dimension 1.
+      ok = check_relational_generator(cs, point(3*a*A), true, 2) && ok;
+      ok = check_relational_generator(cs, line(tangent), true, 2) && ok;
+      ok = check_relational_generator(cs, ray(tangent), true, 2) && ok;
+      ok = check_relational_generator(cs, ray(-normal), true, 2) && ok;
+      ok = check_relational_generator(cs, ray(normal), false, 2) && ok;
+      ok = check_relational_generator(cs, line(normal), false, 2) && ok;
+    }
+  }
+  return ok;
+}
+
+bool
+sum_strip_generators() {
+  const Variable A(0), B(1);
+  Constraint_System cs;
+  cs.insert(A + B >= 1);
+  cs.insert(A + B <= 3);
+  bool ok = true;
+  ok = check_relational_generator(cs, point(A + B, 2), true, 2) && ok;
+  ok = check_relational_generator(cs, point(3*A + 3*B, 2), true, 2) && ok;
+  ok = check_relational_generator(cs, closure_point(A + B), true, 2) && ok;
+  ok = check_relational_generator(cs, point(), false, 2) && ok;
+  ok = check_relational_generator(cs, point(2*A + 2*B), false, 2) && ok;
+  ok = check_relational_generator(cs, line(A - B), true, 2) && ok;
+  ok = check_relational_generator(cs, ray(A - B), true, 2) && ok;
+  ok = check_relational_generator(cs, ray(A + B), false, 2) && ok;
+  ok = check_relational_generator(cs, ray(-A - B), false, 2) && ok;
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -492,4 +584,7 @@ BEGIN_MAIN
   DO_TEST(test19);
   DO_TEST(test20);
   DO_TEST(test21);
+  DO_TEST(sum_equality_generators);
+  DO_TEST(oriented_halfspace_generators);
+  DO_TEST(sum_strip_generators);
 END_MAIN
