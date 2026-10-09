@@ -564,6 +564,76 @@ floating_equality_propagation() {
   return ok;
 }
 
+bool
+floating_contributor_propagation() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  struct Case {
+    int coefficient;
+    int sign;
+    bool strict;
+    bool unbounded;
+  };
+  const std::array<Case, 7> cases = {{
+    { 5, 1, false, false }, { 5, 1, true, false },
+    { 4, 1, false, false }, { 4, 1, true, false },
+    { 5, -1, false, false }, { 4, -1, true, false },
+    { 5, 1, false, true }
+  }};
+  bool ok = true;
+  for (std::size_t i = 0; i < cases.size(); ++i) {
+    const Case& test = cases[i];
+    FP_Interval_Abstract_Store input(3);
+    input.add_constraint(B > -1);
+    if (!test.unbounded) {
+      input.add_constraint(B <= 2);
+    }
+    input.add_constraint(C >= 0);
+    input.add_constraint(C < 3);
+    const FP_Interval_Abstract_Store snapshot(input);
+    NNC_Polyhedron literal_input(3);
+    literal_input.add_constraint(B > -1);
+    if (!test.unbounded) {
+      literal_input.add_constraint(B <= 2);
+    }
+    literal_input.add_constraint(C >= 0);
+    literal_input.add_constraint(C < 3);
+    if (!input.OK() || NNC_Polyhedron(input) != literal_input) {
+      return false;
+    }
+    const Linear_Expression expression
+      = test.sign*test.coefficient*A - 2*B + 3*C;
+    const Constraint c = test.strict ? expression < 4 : expression <= 4;
+    const Constraint saved(c);
+    FP_Interval_Abstract_Store result(input);
+    result.propagate_constraint(c);
+
+    // The support of 4+2B-3C is 8, attained at B=2,C=0.
+    // With unbounded upper B every component projection is unchanged.
+    NNC_Polyhedron projection(literal_input);
+    NNC_Polyhedron envelope(literal_input);
+    if (!test.unbounded) {
+      const Linear_Expression functional = test.sign*test.coefficient*A;
+      projection.add_constraint(test.strict ? functional < 8 : functional <= 8);
+      envelope.add_constraint(test.sign*A <= 2);
+    }
+    // Dyadic cuts isolate endpoint openness; non-dyadic cuts use enclosure.
+    const bool geometry = propagation_geometry(result, input, projection,
+      envelope, test.unbounded || test.coefficient == 4);
+    const bool preserved = input == snapshot && input.OK() && c == saved;
+    nout << "floating contributor propagation: case=" << i
+         << " geometry=" << geometry << " preserved=" << preserved
+         << std::endl;
+    if (!geometry) {
+      print_constraints(result, "*** actual contributor propagation ***");
+      print_constraints(projection, "*** exact contributor projection ***");
+    }
+    ok = geometry && preserved && ok;
+  }
+  return ok;
+}
+
 
 } // namespace
 
@@ -575,4 +645,5 @@ BEGIN_MAIN
   DO_TEST(midpoint_preconditions);
   DO_TEST(complete_store_join);
   DO_TEST(floating_equality_propagation);
+  DO_TEST(floating_contributor_propagation);
 END_MAIN
