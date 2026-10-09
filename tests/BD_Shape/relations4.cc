@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 
 namespace {
 
@@ -411,6 +412,80 @@ test17() {
   return rel == known_result;
 }
 
+
+bool
+proper_congruence_functional_relations() {
+  const Variable A(0);
+  const Variable B(1);
+  const Poly_Con_Relation included = Poly_Con_Relation::is_included()
+    && Poly_Con_Relation::saturates();
+  const Poly_Con_Relation disjoint = Poly_Con_Relation::is_disjoint();
+  const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
+  Constraint_System segment_constraints(A - B == 1);
+  segment_constraints.insert(B >= 0);
+  segment_constraints.insert(B <= 2);
+  TBD_Shape segment(segment_constraints);
+  const TBD_Shape saved_segment(segment);
+  Generator_System endpoints;
+  endpoints.insert(point(A));
+  endpoints.insert(point(3*A + 2*B));
+  const C_Polyhedron literal_segment(endpoints);
+  if (segment.space_dimension() != 2 || !segment.OK()
+      || C_Polyhedron(segment) != literal_segment)
+    return false;
+
+  // A-B is fixed at 1. On this literal segment, 2*A-B = B+2
+  // takes every value in [2,4], including 3 but no value in 1+5*Z.
+  const std::array<Congruence, 4> queries = {{
+    (A - B %= 1) / 2, (A - B %= 0) / 2,
+    (2*A - B %= 0) / 3, (2*A - B %= 1) / 5
+  }};
+  const std::array<Poly_Con_Relation, 4> expected = {{
+    included, disjoint, intersects, disjoint
+  }};
+  for (unsigned i = 0; i != 4; ++i) {
+    const Poly_Con_Relation result = segment.relation_with(queries[i]);
+    using namespace IO_Operators;
+    nout << "BD congruence segment: case=" << i
+         << ", relation=" << result << ", expected=" << expected[i] << '\n';
+    if (result != expected[i] || segment.space_dimension() != 2
+        || !segment.OK() || segment != saved_segment
+        || C_Polyhedron(segment) != literal_segment)
+      return false;
+  }
+
+  Constraint_System strip_constraints(A - B >= 1);
+  strip_constraints.insert(A - B <= 3);
+  TBD_Shape strip(strip_constraints);
+  const TBD_Shape saved_strip(strip);
+  Generator_System strip_generators;
+  strip_generators.insert(point(A));
+  strip_generators.insert(point(3*A));
+  strip_generators.insert(line(A + B));
+  const C_Polyhedron literal_strip(strip_generators);
+  if (strip.space_dimension() != 2 || !strip.OK()
+      || C_Polyhedron(strip) != literal_strip)
+    return false;
+  // The exact image [1,3] misses 4*Z and meets 1+4*Z only at its
+  // lower endpoint; the rest of the strip is noncongruent.
+  const std::array<Congruence, 2> strip_queries = {{
+    (A - B %= 0) / 4, (A - B %= 1) / 4
+  }};
+  const std::array<Poly_Con_Relation, 2> strip_expected = {{ disjoint, intersects }};
+  for (unsigned i = 0; i != 2; ++i) {
+    const Poly_Con_Relation result = strip.relation_with(strip_queries[i]);
+    using namespace IO_Operators;
+    nout << "BD congruence strip: case=" << i
+         << ", relation=" << result
+         << ", expected=" << strip_expected[i] << '\n';
+    if (result != strip_expected[i] || strip.space_dimension() != 2
+        || !strip.OK() || strip != saved_strip
+        || C_Polyhedron(strip) != literal_strip)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -431,4 +506,5 @@ BEGIN_MAIN
   DO_TEST(test15);
   DO_TEST(test16);
   DO_TEST(test17);
+  DO_TEST(proper_congruence_functional_relations);
 END_MAIN
