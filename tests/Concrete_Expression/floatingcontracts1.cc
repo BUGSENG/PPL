@@ -634,6 +634,58 @@ floating_contributor_propagation() {
   return ok;
 }
 
+bool
+floating_overflow_propagation() {
+  typedef FP_Interval::boundary_type Boundary;
+  typedef Select_Temp_Boundary_Type<Boundary>::type Temporary;
+  const Variable A(0);
+  const Variable B(1);
+  FP_Interval_Abstract_Store input(2);
+  input.add_constraint(A >= -1);
+  input.add_constraint(A <= 1);
+  input.add_constraint(B == 0);
+  const FP_Interval_Abstract_Store snapshot(input);
+  NNC_Polyhedron literal_input(2);
+  literal_input.add_constraint(A >= -1);
+  literal_input.add_constraint(A <= 1);
+  literal_input.add_constraint(B == 0);
+  if (!input.OK() || NNC_Polyhedron(input) != literal_input) {
+    return false;
+  }
+  // Size this valid integer against the temporary format: float may promote.
+  const unsigned int exponent
+    = static_cast<unsigned int>(std::numeric_limits<Temporary>::max_exponent)
+      + 32U;
+  Coefficient huge = 1;
+  huge <<= exponent;
+  const std::array<int, 2> signs = {{ -1, 1 }};
+  bool ok = true;
+  for (unsigned int large = 0; large != 2; ++large) {
+    const Coefficient coefficient = large != 0 ? huge : Coefficient(4);
+    for (const int sign : signs) {
+      const Constraint c = sign*coefficient*A <= 1;
+      const Constraint saved(c);
+      FP_Interval_Abstract_Store result(input);
+      result.propagate_constraint(c);
+      // Exact slabs[-1,1/K] and[-1/K,1] include tiny feasible signed points.
+      NNC_Polyhedron projection(literal_input);
+      projection.add_constraint(sign*coefficient*A <= 1);
+      const bool geometry = propagation_geometry(result, input, projection,
+                                                 literal_input, large == 0);
+      const bool preserved = input == snapshot && input.OK() && c == saved;
+      nout << "floating overflow propagation: large=" << large
+           << " sign=" << sign << " temporary-exponent=" << exponent
+           << " geometry=" << geometry << " preserved=" << preserved
+           << std::endl;
+      if (!geometry) {
+        print_constraints(result, "*** actual overflow propagation ***");
+        print_constraints(projection, "*** exact overflow slab ***");
+      }
+      ok = geometry && preserved && ok;
+    }
+  }
+  return ok;
+}
 
 } // namespace
 
@@ -646,4 +698,5 @@ BEGIN_MAIN
   DO_TEST(complete_store_join);
   DO_TEST(floating_equality_propagation);
   DO_TEST(floating_contributor_propagation);
+  DO_TEST(floating_overflow_propagation);
 END_MAIN
