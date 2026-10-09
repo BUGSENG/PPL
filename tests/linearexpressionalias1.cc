@@ -163,8 +163,81 @@ debug_no_alias_contract() {
 #endif // !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
 }
 
+bool
+bounded_different_dimensions() {
+  // The unchanged implementation rejected this valid interval because
+  // it required the whole dense destination to be as large as the source.
+  const Variable A(0);
+  const Variable C(2);
+  for (bool lax : {false, true}) {
+    Linear_Expression_Impl<Dense_Row> x(Coefficient(3));
+    x.set_space_dimension(1);
+    x.set_coefficient(A, Coefficient(2));
+    Linear_Expression_Impl<Sparse_Row> y(Coefficient(4));
+    y.set_space_dimension(3);
+    y.set_coefficient(A, Coefficient(5));
+    y.set_coefficient(C, Coefficient(7));
+    if (lax) {
+      x.linear_combine_lax(y, Coefficient(2), Coefficient(3), 0, 2);
+    }
+    else {
+      x.linear_combine(y, Coefficient(2), Coefficient(3), 0, 2);
+    }
+    const bool ok = x.OK() && x.space_dimension() == 1
+      && x.inhomogeneous_term() == 18 && x.coefficient(A) == 19
+      && y.OK() && y.space_dimension() == 3
+      && y.inhomogeneous_term() == 4 && y.coefficient(A) == 5
+      && y.coefficient(C) == 7;
+    nout << "bounded distinct dimensions: lax=" << lax << "; checked=" << ok
+         << '\n';
+    if (!ok) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+bounded_sparse_intervals() {
+  // A bounded merge can finish at the interval's upper bound before either
+  // whole row ends. The old post-loop assertions rejected this valid case.
+  const Variable A(0);
+  const Variable C(2);
+  for (int c2 : {1, -1, 3}) {
+    for (bool lax : {false, true}) {
+      Linear_Expression_Impl<Sparse_Row> x(Coefficient(3));
+      x.set_space_dimension(3);
+      x.set_coefficient(C, Coefficient(7));
+      Linear_Expression_Impl<Sparse_Row> y(Coefficient(4));
+      y.set_space_dimension(3);
+      y.set_coefficient(A, Coefficient(5));
+      y.set_coefficient(C, Coefficient(11));
+      if (lax) {
+        x.linear_combine_lax(y, Coefficient(2), Coefficient(c2), 0, 2);
+      }
+      else {
+        x.linear_combine(y, Coefficient(2), Coefficient(c2), 0, 2);
+      }
+      const bool ok = x.OK() && x.space_dimension() == 3
+        && x.inhomogeneous_term() == 6 + 4*c2
+        && x.coefficient(A) == 5*c2 && x.coefficient(C) == 7
+        && y.OK() && y.space_dimension() == 3
+        && y.inhomogeneous_term() == 4 && y.coefficient(A) == 5
+        && y.coefficient(C) == 11;
+      nout << "bounded sparse interval: c2=" << c2 << "; lax=" << lax
+           << "; checked=" << ok << '\n';
+      if (!ok) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(debug_no_alias_contract);
+  DO_TEST(bounded_different_dimensions);
+  DO_TEST(bounded_sparse_intervals);
 END_MAIN
