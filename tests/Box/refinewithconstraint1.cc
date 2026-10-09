@@ -21,6 +21,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 
+#include <array>
+
 namespace {
 
 bool
@@ -208,6 +210,84 @@ rational_equality_boundaries() {
   return ok;
 }
 
+
+bool
+rational_strict_mixed_sign_propagation() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Rational_Box initial(3);
+  initial.add_constraint(B > -1);
+  initial.add_constraint(B <= 2);
+  initial.add_constraint(C >= 0);
+  initial.add_constraint(C < 3);
+  const Rational_Box input(initial);
+  const Rational_Box saved_input(input);
+
+  // The maximum of 4 + 2*B - 3*C is 8, attained at B=2,C=0.
+  // A is unrestricted, so every original B,C has an A witness: only
+  // A can tighten. Strictness excludes the endpoint; reflection reverses it.
+  const std::array<Constraint, 4> refinements = {{
+    5*A - 2*B + 3*C < 4, 5*A - 2*B + 3*C <= 4,
+    -5*A - 2*B + 3*C < 4, -5*A - 2*B + 3*C <= 4
+  }};
+  const std::array<Constraint, 4> endpoints = {{
+    5*A < 8, 5*A <= 8, 5*A > -8, 5*A >= -8
+  }};
+  for (unsigned case_id = 0; case_id != 4; ++case_id) {
+    Rational_Box actual(input);
+    actual.refine_with_constraint(refinements[case_id]);
+    Rational_Box expected(input);
+    expected.add_constraint(endpoints[case_id]);
+    NNC_Polyhedron relation(3);
+    relation.add_constraint(B > -1);
+    relation.add_constraint(B <= 2);
+    relation.add_constraint(C >= 0);
+    relation.add_constraint(C < 3);
+    relation.add_constraint(refinements[case_id]);
+    Coefficient num;
+    Coefficient den;
+    bool attained;
+    const bool reflected = case_id >= 2;
+    const bool bounded = reflected
+      ? relation.minimize(A, num, den, attained)
+      : relation.maximize(A, num, den, attained);
+    if (!actual.OK() || actual.space_dimension() != 3
+        || actual != expected || !bounded || den <= 0
+        || 5*num != (reflected ? -8 : 8)*den
+        || attained != (case_id % 2 == 1)
+        || (reflected ? relation.maximize(A, num, den, attained)
+                      : relation.minimize(A, num, den, attained)))
+      return false;
+    nout << "rational mixed-sign propagation: case=" << case_id << "\n";
+  }
+
+  // Without an upper B bound, 4 + 2*B - 3*C has no finite maximum.
+  // All three coordinate projections retain their original intervals.
+  Rational_Box unbounded(3);
+  unbounded.add_constraint(B > -1);
+  unbounded.add_constraint(C >= 0);
+  unbounded.add_constraint(C < 3);
+  const Rational_Box unbounded_expected(unbounded);
+  unbounded.refine_with_constraint(refinements[0]);
+  NNC_Polyhedron unbounded_relation(3);
+  unbounded_relation.add_constraint(B > -1);
+  unbounded_relation.add_constraint(C >= 0);
+  unbounded_relation.add_constraint(C < 3);
+  unbounded_relation.add_constraint(refinements[0]);
+  Coefficient num;
+  Coefficient den;
+  bool attained;
+  if (!unbounded.OK() || unbounded.space_dimension() != 3
+      || unbounded != unbounded_expected
+      || unbounded_relation.maximize(A, num, den, attained)
+      || unbounded_relation.minimize(A, num, den, attained)
+      || input != saved_input || !input.OK())
+    return false;
+  nout << "rational mixed-sign propagation: case=4\n";
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -216,4 +296,5 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST(rational_equality_boundaries);
+  DO_TEST(rational_strict_mixed_sign_propagation);
 END_MAIN
