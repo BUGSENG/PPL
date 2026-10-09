@@ -21,6 +21,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 
+#include <array>
+
 namespace {
 
 bool
@@ -378,6 +380,77 @@ test16() {
   return rel == known_result;
 }
 
+
+bool
+rational_open_endpoint_relations() {
+  const Variable A(0);
+  const Variable B(1);
+  Rational_Box initial(2);
+  initial.add_constraint(A > 0);
+  initial.add_constraint(A <= 1);
+  initial.add_constraint(B >= -1);
+  initial.add_constraint(B < 2);
+  const Rational_Box box(initial);
+  const Rational_Box saved_box(box);
+  const Linear_Expression expression(2*A - B);
+
+  // 2*A-B has range (-2,3]. The upper endpoint is attained at
+  // A=1,B=-1; the lower endpoint requires the excluded A=0,B=2.
+  NNC_Polyhedron literal(2);
+  literal.add_constraint(A > 0);
+  literal.add_constraint(A <= 1);
+  literal.add_constraint(B >= -1);
+  literal.add_constraint(B < 2);
+  Coefficient num;
+  Coefficient den;
+  bool attained;
+  if (!literal.minimize(expression, num, den, attained)
+      || den <= 0 || num != -2*den || attained
+      || !literal.maximize(expression, num, den, attained)
+      || den <= 0 || num != 3*den || !attained)
+    return false;
+
+  const std::array<Constraint, 7> queries = {{
+    expression <= 3, expression < 3, expression > 3,
+    expression > -2, expression <= -2,
+    expression == 3, expression == -2
+  }};
+  const std::array<Poly_Con_Relation, 7> expected = {{
+    Poly_Con_Relation::is_included(),
+    Poly_Con_Relation::strictly_intersects(),
+    Poly_Con_Relation::is_disjoint(),
+    Poly_Con_Relation::is_included(),
+    Poly_Con_Relation::is_disjoint(),
+    Poly_Con_Relation::strictly_intersects(),
+    Poly_Con_Relation::is_disjoint()
+  }};
+  // For equality, a single strict side supplies a violating witness;
+  // for the other queries these are their exact complementary halfspaces.
+  const std::array<Constraint, 7> violations = {{
+    expression > 3, expression >= 3, expression <= 3,
+    expression <= -2, expression > -2,
+    expression < 3, expression > -2
+  }};
+  const std::array<bool, 7> meets
+    = {{ true, true, false, true, false, true, false }};
+  const std::array<bool, 7> violates
+    = {{ false, true, true, false, true, true, true }};
+  for (unsigned case_id = 0; case_id != 7; ++case_id) {
+    NNC_Polyhedron meeting(literal);
+    meeting.add_constraint(queries[case_id]);
+    NNC_Polyhedron violating(literal);
+    violating.add_constraint(violations[case_id]);
+    if (meeting.is_empty() == meets[case_id]
+        || violating.is_empty() == violates[case_id]
+        || box.relation_with(queries[case_id]) != expected[case_id]
+        || box.space_dimension() != 2 || !box.OK()
+        || box != saved_box)
+      return false;
+    nout << "rational open-endpoint relation: case=" << case_id << "\n";
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -397,4 +470,5 @@ BEGIN_MAIN
   DO_TEST(test14);
   DO_TEST(test15);
   DO_TEST(test16);
+  DO_TEST(rational_open_endpoint_relations);
 END_MAIN
