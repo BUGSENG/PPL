@@ -92,6 +92,72 @@ test04() {
   return b0 && b1 && b2 && b3;
 }
 
+// A late universe disjunct absorbs the preceding proper components.
+template <typename PH>
+bool
+check_universe_disjunct_reduction() {
+  const Variable A(0);
+  PH point_shape(1);
+  point_shape.add_constraint(A == 0);
+  PH interval(1);
+  interval.add_constraint(A >= 2);
+  interval.add_constraint(A <= 3);
+  const PH universe(1);
+  Pointset_Powerset<PH> ps(1, EMPTY);
+  ps.add_disjunct(point_shape);
+  ps.add_disjunct(interval);
+  ps.add_disjunct(universe);
+  if (ps.size() != 3 || !ps.OK() || !ps.is_universe()) {
+    return false;
+  }
+
+  ps.omega_reduce();
+  const Pointset_Powerset<PH> known_result(1, UNIVERSE);
+  return ps.space_dimension() == 1 && ps.size() == 1 && ps.OK()
+    && ps == known_result && ps.is_universe();
+}
+
+bool
+universe_disjunct_reduction() {
+  return check_universe_disjunct_reduction<C_Polyhedron>()
+    && check_universe_disjunct_reduction<NNC_Polyhedron>();
+}
+
+// A contained point makes the representation unreduced, but stays proper.
+template <typename PH>
+bool
+check_proper_unreduced_disjunction() {
+  const Variable A(0);
+  PH point_shape(1);
+  point_shape.add_constraint(A == 0);
+  PH first_interval(1);
+  first_interval.add_constraint(A >= -1);
+  first_interval.add_constraint(A <= 1);
+  PH second_interval(1);
+  second_interval.add_constraint(A >= 2);
+  second_interval.add_constraint(A <= 3);
+  Pointset_Powerset<PH> ps(1, EMPTY);
+  ps.add_disjunct(point_shape);
+  ps.add_disjunct(first_interval);
+  ps.add_disjunct(second_interval);
+  if (ps.size() != 3 || !ps.OK() || ps.is_universe()) {
+    return false;
+  }
+
+  Pointset_Powerset<PH> known_result(1, EMPTY);
+  known_result.add_disjunct(first_interval);
+  known_result.add_disjunct(second_interval);
+  ps.omega_reduce();
+  return ps.space_dimension() == 1 && ps.size() == 2 && ps.OK()
+    && ps == known_result && !ps.is_universe();
+}
+
+bool
+proper_unreduced_disjunction() {
+  return check_proper_unreduced_disjunction<C_Polyhedron>()
+    && check_proper_unreduced_disjunction<NNC_Polyhedron>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -99,4 +165,6 @@ BEGIN_MAIN
   DO_TEST(test02);
   DO_TEST(test03);
   DO_TEST(test04);
+  DO_TEST(universe_disjunct_reduction);
+  DO_TEST(proper_unreduced_disjunction);
 END_MAIN
