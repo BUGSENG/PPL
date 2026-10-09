@@ -322,6 +322,123 @@ test09() {
   return false;
 }
 
+bool
+check_limited_result(const TOctagonal_Shape& result,
+                     const TOctagonal_Shape& previous,
+                     const TOctagonal_Shape& current,
+                     const C_Polyhedron& known_result) {
+  print_constraints(result, "*** limited BHMZ05 result ***");
+  print_constraints(known_result, "*** known_result ***");
+
+  return result.OK()
+    && known_result.OK()
+    && C_Polyhedron(result.constraints()) == known_result
+    && result.contains(previous)
+    && result.contains(current);
+}
+
+bool
+test_redundant_fractional_interval_limits() {
+  Variable A(0);
+
+  TOctagonal_Shape previous(1);
+  previous.add_constraint(A >= -1);
+  previous.add_constraint(2*A <= -1);
+
+  TOctagonal_Shape current(1);
+  current.add_constraint(A >= -1);
+  current.add_constraint(A <= 0);
+  const TOctagonal_Shape before(current);
+
+  Constraint_System limits;
+  limits.insert(4*A <= 1);
+  limits.insert(3*A <= 1);
+
+  C_Polyhedron known_result(1);
+  known_result.add_constraint(A >= -1);
+  // Unary storage bounds 2*A: integer coefficients round 2/4 up to 1.
+  typedef TOctagonal_Shape::coefficient_type_base Base;
+  if (std::numeric_limits<Base>::is_integer) {
+    known_result.add_constraint(2*A <= 1);
+  }
+  else {
+    known_result.add_constraint(4*A <= 1);
+  }
+
+  current.limited_BHMZ05_extrapolation_assign(previous, limits);
+  return check_limited_result(current, previous, before, known_result);
+}
+
+bool
+test_fractional_limits_with_stable_equality() {
+  Variable A(0);
+  Variable B(1);
+
+  TOctagonal_Shape previous(2);
+  previous.add_constraint(A == 0);
+  previous.add_constraint(B >= 0);
+  previous.add_constraint(B <= 3);
+
+  TOctagonal_Shape current(2);
+  current.add_constraint(A == 0);
+  current.add_constraint(B >= 0);
+  current.add_constraint(B <= 4);
+  const TOctagonal_Shape before(current);
+
+  Constraint_System limits;
+  limits.insert(4*A <= 1);
+  limits.insert(3*A <= 1);
+  limits.insert(-4*A <= 1);
+  limits.insert(-3*A <= 1);
+  limits.insert(B <= 5);
+
+  // Both signs of the fractional limits leave the affine equality intact.
+  C_Polyhedron known_result(2);
+  known_result.add_constraint(A == 0);
+  known_result.add_constraint(B >= 0);
+  known_result.add_constraint(B <= 5);
+
+  current.limited_BHMZ05_extrapolation_assign(previous, limits);
+  return check_limited_result(current, previous, before, known_result);
+}
+
+bool
+test_mixed_representable_limits() {
+  Variable A(0);
+  Variable B(1);
+
+  TOctagonal_Shape previous(2);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 3);
+  previous.add_constraint(B >= 0);
+  previous.add_constraint(B <= 5);
+
+  TOctagonal_Shape current(2);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 4);
+  current.add_constraint(B >= 0);
+  current.add_constraint(B <= 6);
+  const TOctagonal_Shape before(current);
+
+  Constraint_System limits;
+  limits.insert(A <= 5);
+  limits.insert(B <= 7);
+  limits.insert(A + B <= 10);
+  limits.insert(A + B <= 9);
+  limits.insert(A + B == 10);
+
+  // Only the first three limits hold throughout the current rectangle.
+  C_Polyhedron known_result(2);
+  known_result.add_constraint(A >= 0);
+  known_result.add_constraint(B >= 0);
+  known_result.add_constraint(A <= 5);
+  known_result.add_constraint(B <= 7);
+  known_result.add_constraint(A + B <= 10);
+
+  current.limited_BHMZ05_extrapolation_assign(previous, limits);
+  return check_limited_result(current, previous, before, known_result);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -334,5 +451,8 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(test_redundant_fractional_interval_limits);
+  DO_TEST(test_fractional_limits_with_stable_equality);
+  DO_TEST(test_mixed_representable_limits);
 END_MAIN
 
