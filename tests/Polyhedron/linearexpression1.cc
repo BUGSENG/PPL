@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 
 namespace {
 
@@ -127,10 +128,90 @@ test03() {
   return ok1 && ok2 && ok3;
 }
 
+
+using Expression_Coefficients = std::array<int, 7>;
+
+Linear_Expression
+literal_expression(const Expression_Coefficients& coefficients,
+                   int constant, dimension_type dimension, Representation r) {
+  Linear_Expression result(Coefficient(constant), r);
+  result.set_space_dimension(dimension);
+  for (dimension_type i = 0; i < dimension; ++i) {
+    result.set_coefficient(Variable(i), Coefficient(coefficients[i]));
+  }
+  return result;
+}
+
+bool
+has_literal_coefficients(const Linear_Expression& expression,
+                         const Expression_Coefficients& coefficients,
+                         int constant, dimension_type dimension,
+                         Representation r) {
+  if (!expression.OK() || expression.space_dimension() != dimension
+      || expression.representation() != r
+      || expression.inhomogeneous_term() != constant) {
+    return false;
+  }
+  for (dimension_type i = 0; i < dimension; ++i) {
+    if (expression.coefficient(Variable(i)) != coefficients[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+linear_combination_coefficients() {
+  // Zero terms, cancellation and scaling have literal coefficient oracles.
+  // The gaps distinguish stored sparse coefficients from dense zero slots.
+  const Expression_Coefficients x_coefficients = {{2, 0, -3, 0, 4, 0, 0}};
+  const Expression_Coefficients y_coefficients = {{0, 5, 0, -2, 0, 0, 7}};
+  struct Case {
+    Representation x_representation;
+    Representation y_representation;
+    int x_multiplier;
+    int y_multiplier;
+    Expression_Coefficients expected;
+    int constant;
+  };
+  const std::array<Case, 7> cases = {{
+    {DENSE, DENSE, 0, 0, {{0, 0, 0, 0, 0, 0, 0}}, 0},
+    {DENSE, SPARSE, 0, -2, {{0, -10, 0, 4, 0, 0, -14}}, -6},
+    {SPARSE, DENSE, -3, 0, {{-6, 0, 9, 0, -12, 0, 0}}, 15},
+    {SPARSE, SPARSE, 2, -3, {{4, -15, -6, 6, 8, 0, -21}}, -19},
+    {DENSE, DENSE, 2, -3, {{4, -15, -6, 6, 8, 0, -21}}, -19},
+    {DENSE, SPARSE, 2, -3, {{4, -15, -6, 6, 8, 0, -21}}, -19},
+    {SPARSE, DENSE, 2, -3, {{4, -15, -6, 6, 8, 0, -21}}, -19}
+  }};
+  bool ok = true;
+  unsigned index = 0;
+  for (const Case& c : cases) {
+    // The destination grows from dimension 5 to the source's dimension 7.
+    Linear_Expression x
+      = literal_expression(x_coefficients, -5, 5, c.x_representation);
+    const Linear_Expression y
+      = literal_expression(y_coefficients, 3, 7, c.y_representation);
+    x.linear_combine_lax(y, Coefficient(c.x_multiplier),
+                        Coefficient(c.y_multiplier));
+    const bool geometry
+      = has_literal_coefficients(x, c.expected, c.constant, 7,
+                                 c.x_representation);
+    const bool preserved
+      = has_literal_coefficients(y, y_coefficients, 3, 7,
+                                 c.y_representation);
+    nout << "linear combination: case=" << index++
+         << " alias=0 coefficients=" << geometry
+         << " preserved=" << preserved << endl;
+    ok &= geometry && preserved;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
   DO_TEST(test03);
+  DO_TEST(linear_combination_coefficients);
 END_MAIN
