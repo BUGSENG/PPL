@@ -62,8 +62,147 @@ test01() {
   return ok;
 }
 
+
+bool
+check_limited_h79_result(const TBD_Shape& result,
+                         const TBD_Shape& previous,
+                         const TBD_Shape& current,
+                         const C_Polyhedron& expected,
+                         const Constraint& original_limit,
+                         const Generator& outside_witness) {
+  const C_Polyhedron before(current.constraints());
+  const C_Polyhedron actual(result.constraints());
+  const bool input_satisfies = before.relation_with(original_limit)
+    .implies(Poly_Con_Relation::is_included());
+  const bool result_satisfies = actual.relation_with(original_limit)
+    .implies(Poly_Con_Relation::is_included());
+  const bool includes_witness = actual.relation_with(outside_witness)
+    .implies(Poly_Gen_Relation::subsumes());
+
+  print_constraints(result, "*** limited H79 result ***");
+  print_constraints(expected, "*** literal known_result ***");
+  nout << "input satisfies original limit: " << input_satisfies
+       << ", result satisfies it: " << result_satisfies
+       << ", includes outside witness: " << includes_witness << '\n';
+  return result.OK() && expected.OK() && actual == expected
+    && result.contains(previous) && result.contains(current)
+    && input_satisfies && !result_satisfies && includes_witness;
+}
+
+bool
+test02() {
+  const Variable A(0), B(1);
+  TBD_Shape previous(2);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 3);
+  previous.add_constraint(B >= 0);
+  previous.add_constraint(B <= 5);
+  TBD_Shape current(2);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 4);
+  current.add_constraint(B >= 0);
+  current.add_constraint(B <= 6);
+  const TBD_Shape before(current);
+
+  const Constraint original_limit(A + 2*B <= 16);
+  Constraint_System limits;
+  limits.insert(A <= 5);
+  limits.insert(B <= 7);
+  limits.insert(original_limit);
+  current.limited_H79_extrapolation_assign(previous, limits);
+
+  // The clipped polyhedron has extrema A=5, B=7, A-B=5, B-A=7.
+  // Its smallest BD hull is the rectangle, which includes (5,7).
+  C_Polyhedron expected(2);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(A <= 5);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(B <= 7);
+  return check_limited_h79_result(current, previous, before, expected,
+                                  original_limit, point(5*A + 7*B));
+}
+
+bool
+test03() {
+  const Variable A(0), B(1);
+  TBD_Shape previous(2);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 3);
+  previous.add_constraint(B >= 0);
+  previous.add_constraint(B <= 5);
+  TBD_Shape current(2);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 4);
+  current.add_constraint(B >= 0);
+  current.add_constraint(B <= 6);
+  const TBD_Shape before(current);
+
+  const Constraint original_limit(A + 2*B <= 16);
+  Constraint_System limits;
+  limits.insert(original_limit);
+  current.limited_H79_extrapolation_assign(previous, limits);
+
+  // The non-BD limit clips the widened quadrant to the triangle
+  // with vertices (0,0), (16,0), (0,8). Its BD hull keeps finite axis
+  // bounds, while A-B<=16 and B-A<=8 are redundant in the rectangle.
+  C_Polyhedron expected(2);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(A <= 16);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(B <= 8);
+  return check_limited_h79_result(current, previous, before, expected,
+                                  original_limit, point(16*A + 8*B));
+}
+
+bool
+rejects_invalid_h79_limit(const TBD_Shape& current,
+                           const TBD_Shape& previous,
+                           const Constraint_System& limits) {
+  TBD_Shape actual(current);
+  try {
+    actual.limited_H79_extrapolation_assign(previous, limits);
+  }
+  catch (const std::invalid_argument& e) {
+    nout << "expected invalid H79 input: " << e.what() << '\n';
+    return actual.OK() && actual == current;
+  }
+  return false;
+}
+
+bool
+test04() {
+  const Variable A(0), B(1), C(2);
+  TBD_Shape previous(2);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 3);
+  previous.add_constraint(B >= 0);
+  previous.add_constraint(B <= 5);
+  TBD_Shape current(2);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 4);
+  current.add_constraint(B >= 0);
+  current.add_constraint(B <= 6);
+
+  Constraint_System strict_limit;
+  strict_limit.insert(A > 0);
+  Constraint_System extra_dimension;
+  extra_dimension.insert(C <= 1);
+  Constraint_System valid_limit;
+  valid_limit.insert(A <= 5);
+  TBD_Shape wrong_previous(previous);
+  wrong_previous.add_space_dimensions_and_embed(1);
+
+  // All invalid calls must reject the input without changing its geometry.
+  return rejects_invalid_h79_limit(current, previous, strict_limit)
+    && rejects_invalid_h79_limit(current, previous, extra_dimension)
+    && rejects_invalid_h79_limit(current, wrong_previous, valid_limit);
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
+  DO_TEST(test02);
+  DO_TEST(test03);
+  DO_TEST(test04);
 END_MAIN
