@@ -6,6 +6,7 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 
 #include "ppl_test.hh"
 #include "C_Expr_defs.hh"
+#include <array>
 #include <cfenv>
 #include <cmath>
 #include <limits>
@@ -448,6 +449,122 @@ bool complete_store_join() {
   return left.empty();
 }
 
+// These oracles use literal rational geometry, including non-dyadic cuts.
+bool
+propagation_geometry(const FP_Interval_Abstract_Store& result,
+                     const FP_Interval_Abstract_Store& input,
+                     const NNC_Polyhedron& projection,
+                     const NNC_Polyhedron& envelope,
+                     bool exact_result) {
+  const dimension_type dim = input.space_dimension();
+  if (result.space_dimension() != dim || !result.OK()) {
+    return false;
+  }
+  const NNC_Polyhedron actual(result);
+  const NNC_Polyhedron original(input);
+  return actual.OK() && actual.space_dimension() == dim
+    && actual.contains(projection) && original.contains(actual)
+    && envelope.contains(actual) && (!exact_result || actual == projection);
+}
+
+bool
+floating_equality_propagation() {
+  const Variable A(0);
+  const Variable B(1);
+  FP_Interval_Abstract_Store input(2);
+  input.add_constraint(A >= -2);
+  input.add_constraint(A <= 2);
+  input.add_constraint(B == 0);
+  const FP_Interval_Abstract_Store snapshot(input);
+  NNC_Polyhedron literal_input(2);
+  literal_input.add_constraint(A >= -2);
+  literal_input.add_constraint(A <= 2);
+  literal_input.add_constraint(B == 0);
+  if (!input.OK() || NNC_Polyhedron(input) != literal_input) {
+    return false;
+  }
+
+  const std::array<int, 2> signs = {{ -1, 1 }};
+  const std::array<int, 2> numerators = {{ 1, 3 }};
+  bool ok = true;
+  for (const int sign : signs) {
+    for (const int numerator : numerators) {
+      const Constraint c = 3*sign*A + B == numerator;
+      const Constraint saved(c);
+      FP_Interval_Abstract_Store result(input);
+      result.propagate_constraint(c);
+
+      // B=0 leaves the unique exact point A=sign*numerator/3.
+      NNC_Polyhedron projection(2, EMPTY);
+      Generator vertex = point(sign*numerator*A, 3);
+      vertex.set_space_dimension(2);
+      projection.add_generator(vertex);
+      NNC_Polyhedron envelope(2);
+      envelope.add_constraint(B == 0);
+      if (sign > 0) {
+        envelope.add_constraint(A >= 0);
+        envelope.add_constraint(A <= 1);
+      }
+      else {
+        envelope.add_constraint(A >= -1);
+        envelope.add_constraint(A <= 0);
+      }
+      const bool geometry = propagation_geometry(result, input, projection,
+                                                  envelope, numerator == 3);
+      const bool preserved = input == snapshot && input.OK() && c == saved;
+      nout << "floating equality propagation: sign=" << sign
+           << " numerator=" << numerator << " geometry=" << geometry
+           << " preserved=" << preserved << std::endl;
+      if (!geometry) {
+        print_constraints(result, "*** actual equality propagation ***");
+        print_constraints(projection, "*** exact equality point ***");
+      }
+      ok = geometry && preserved && ok;
+    }
+  }
+  // A later negative coefficient must also divide an unfixed interval.
+  FP_Interval_Abstract_Store later_input(2);
+  later_input.add_constraint(A == 0);
+  later_input.add_constraint(B >= -2);
+  later_input.add_constraint(B <= 2);
+  const FP_Interval_Abstract_Store later_snapshot(later_input);
+  NNC_Polyhedron literal_later_input(2);
+  literal_later_input.add_constraint(A == 0);
+  literal_later_input.add_constraint(B >= -2);
+  literal_later_input.add_constraint(B <= 2);
+  if (!later_input.OK() || NNC_Polyhedron(later_input) != literal_later_input) {
+    return false;
+  }
+  for (const int numerator : numerators) {
+    const Constraint c = A - 3*B == numerator;
+    const Constraint saved(c);
+    FP_Interval_Abstract_Store result(later_input);
+    result.propagate_constraint(c);
+    NNC_Polyhedron projection(2, EMPTY);
+    Generator vertex = point(-numerator*B, 3);
+    vertex.set_space_dimension(2);
+    projection.add_generator(vertex);
+    NNC_Polyhedron envelope(2);
+    envelope.add_constraint(A == 0);
+    envelope.add_constraint(B >= -1);
+    envelope.add_constraint(B <= 0);
+    const bool geometry = propagation_geometry(result, later_input, projection,
+                                                envelope, numerator == 3);
+    const bool preserved = later_input == later_snapshot && later_input.OK()
+      && c == saved;
+    nout << "floating equality propagation: free-variable=B numerator="
+         << numerator << " geometry=" << geometry
+         << " preserved=" << preserved << std::endl;
+    if (!geometry) {
+      print_constraints(result, "*** actual later-negative equality ***");
+      print_constraints(projection, "*** exact later-negative equality point ***");
+    }
+    ok = geometry && preserved && ok;
+  }
+  return ok;
+}
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -457,4 +574,5 @@ BEGIN_MAIN
   DO_TEST(midpoint_contracts);
   DO_TEST(midpoint_preconditions);
   DO_TEST(complete_store_join);
+  DO_TEST(floating_equality_propagation);
 END_MAIN
