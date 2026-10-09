@@ -169,6 +169,80 @@ copy_infeasible_continuous() {
     && check_copy_metadata(copy, constraints, continuous);
 }
 
+// Invalid or repeated integer declarations preserve the literal cached optimum.
+bool
+integer_dimensions_preserve_solved_problem() {
+  const Variable A(0);
+  const Variable B(1);
+  Constraint_System constraints;
+  constraints.insert(A >= 0);
+  constraints.insert(2*A <= 5);
+  const Variables_Set continuous;
+  const Variables_Set integers(A);
+  MIP_Problem mip(1, constraints, 3*A + 1, MAXIMIZATION);
+  if (mip.solve() != OPTIMIZED_MIP_PROBLEM
+      || !check_copy_optimum(mip, 17, 2, point(5*A, 2))) {
+    return false;
+  }
+
+  mip.add_to_integer_space_dimensions(continuous);
+  bool rejected = false;
+  try {
+    mip.add_to_integer_space_dimensions(Variables_Set(B));
+  }
+  catch (const std::invalid_argument& e) {
+    nout << "invalid_argument: " << e.what() << endl << endl;
+    rejected = true;
+  }
+  if (!rejected || !check_copy_metadata(mip, constraints, continuous)
+      || !check_copy_optimum(mip, 17, 2, point(5*A, 2))) {
+    return false;
+  }
+
+  mip.add_to_integer_space_dimensions(integers);
+  if (mip.solve() != OPTIMIZED_MIP_PROBLEM
+      || !check_copy_metadata(mip, constraints, integers)
+      || !check_copy_optimum(mip, 7, 1, point(2*A))) {
+    return false;
+  }
+
+  mip.add_to_integer_space_dimensions(integers);
+  mip.add_to_integer_space_dimensions(continuous);
+  return check_copy_metadata(mip, constraints, integers)
+    && check_copy_optimum(mip, 7, 1, point(2*A));
+}
+
+// Adding integral variables or unconstrained dimensions cannot undo A>=1,A<=0.
+bool
+integer_dimensions_preserve_infeasibility() {
+  const Variable A(0);
+  const Variable B(1);
+  Constraint_System constraints;
+  constraints.insert(A >= 1);
+  constraints.insert(A <= 0);
+  MIP_Problem mip(1, constraints, 3*A + 1, MAXIMIZATION);
+  if (mip.solve() != UNFEASIBLE_MIP_PROBLEM || !mip.OK()) {
+    return false;
+  }
+
+  const Variables_Set integers(A);
+  mip.add_to_integer_space_dimensions(integers);
+  if (mip.integer_space_dimensions() != integers || !mip.OK()
+      || mip.is_satisfiable() || mip.solve() != UNFEASIBLE_MIP_PROBLEM) {
+    return false;
+  }
+
+  mip.add_space_dimensions_and_embed(1);
+  Variables_Set both_integers(A);
+  both_integers.insert(B);
+  mip.add_to_integer_space_dimensions(both_integers);
+  return mip.space_dimension() == 2
+    && mip.integer_space_dimensions() == both_integers
+    && mip.objective_function().is_equal_to(3*A + 1)
+    && mip.optimization_mode() == MAXIMIZATION && mip.OK()
+    && !mip.is_satisfiable() && mip.solve() == UNFEASIBLE_MIP_PROBLEM;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -177,4 +251,6 @@ BEGIN_MAIN
   DO_TEST(copy_pending_continuous);
   DO_TEST(copy_solved_integer);
   DO_TEST(copy_infeasible_continuous);
+  DO_TEST(integer_dimensions_preserve_solved_problem);
+  DO_TEST(integer_dimensions_preserve_infeasibility);
 END_MAIN
