@@ -107,10 +107,87 @@ test03() {
   return ok;
 }
 
+
+bool
+add_nnc_generator(C_Polyhedron& target, const NNC_Polyhedron& donor,
+                  Generator::Type kind) {
+  const Generator_System& generators = donor.minimized_generators();
+  for (Generator_System::const_iterator i = generators.begin(),
+         end = generators.end(); i != end; ++i) {
+    if (i->type() == kind) {
+      target.add_generator(*i);
+      return true;
+    }
+  }
+  return false;
+}
+
+bool
+test04() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron donor(2);
+  donor.add_constraint(3*A == 1);
+  donor.add_constraint(B == 0);
+  C_Polyhedron ph(2, EMPTY);
+  ph.add_generator(point());
+  (void) ph.minimized_generators();
+  const bool added = add_nnc_generator(ph, donor, Generator::POINT);
+
+  // Import the included point (1/3,0), preserving its rational divisor.
+  C_Polyhedron expected(2);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(3*A <= 1);
+  expected.add_constraint(B == 0);
+  const bool ok = added && ph == expected && ph.OK();
+  print_constraints(ph, "*** imported NNC point extends pending segment ***");
+  return ok;
+}
+
+bool
+test05() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron donor(2);
+  donor.add_constraint(A == B);
+  C_Polyhedron ph(2, EMPTY);
+  ph.add_generator(point());
+  (void) ph.minimized_generators();
+  const bool added = add_nnc_generator(ph, donor, Generator::LINE);
+
+  // Either orientation of the diagonal line spans exactly A == B.
+  C_Polyhedron expected(2);
+  expected.add_constraint(A == B);
+  const bool ok = added && ph == expected && ph.OK();
+  print_constraints(ph, "*** imported NNC line spans pending diagonal ***");
+  return ok;
+}
+
+bool
+test06() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron donor(2);
+  donor.add_constraint(A == 0);
+  donor.add_constraint(B >= 0);
+  C_Polyhedron ph(2, EMPTY);
+  ph.add_generator(point());
+  ph.add_generator(line(A));
+  (void) ph.minimized_generators();
+  const bool added = add_nnc_generator(ph, donor, Generator::RAY);
+
+  // A full horizontal line and the positive vertical ray give B >= 0.
+  C_Polyhedron expected(2);
+  expected.add_constraint(B >= 0);
+  const bool ok = added && ph == expected && ph.OK();
+  print_constraints(ph, "*** imported NNC ray extends pending half-plane ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
   DO_TEST(test03);
+  DO_TEST(test04);
+  DO_TEST(test05);
+  DO_TEST(test06);
 END_MAIN
