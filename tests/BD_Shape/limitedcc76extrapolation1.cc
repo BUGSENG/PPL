@@ -516,6 +516,78 @@ test15() {
   return false;
 }
 
+// A == 4 is not satisfied by the whole current interval, even though
+// its lower-bound direction is satisfied.
+bool
+test16() {
+  const Variable A(0);
+
+  TBD_Shape previous(1);
+  previous.add_constraint(A >= 4);
+  previous.add_constraint(A <= 5);
+  TBD_Shape current(1);
+  current.add_constraint(A >= 4);
+  current.add_constraint(A <= 6);
+  const C_Polyhedron before(current), old(previous);
+
+  Constraint_System cs;
+  cs.insert(A == 4);
+  cs.insert(A <= 7);
+  current.limited_CC76_extrapolation_assign(previous, cs);
+
+  C_Polyhedron expected(1);
+  expected.add_constraint(A >= 4);
+  expected.add_constraint(A <= 7);
+  const C_Polyhedron after(current);
+  print_constraints(current, "*** one-sided equality limit ***");
+  return current.OK() && after == expected
+    && after.contains(before) && after.contains(old);
+}
+
+// Selecting A <= 4 before A == 4 has already filled one direction of
+// the equality.  Reversing their order must give the same result.
+bool
+test17() {
+  const Variable A(0), B(1);
+  C_Polyhedron expected(2);
+  expected.add_constraint(A == 4);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(B <= 9);
+
+  for (unsigned order = 0; order != 2; ++order) {
+    TBD_Shape previous(2);
+    previous.add_constraint(A == 4);
+    previous.add_constraint(B >= 0);
+    previous.add_constraint(B <= 7);
+    TBD_Shape current(2);
+    current.add_constraint(A == 4);
+    current.add_constraint(B >= 0);
+    current.add_constraint(B <= 8);
+    const C_Polyhedron before(current), old(previous);
+
+    Constraint_System cs;
+    if (order == 0) {
+      cs.insert(A <= 4);
+      cs.insert(A == 4);
+    }
+    else {
+      cs.insert(A == 4);
+      cs.insert(A <= 4);
+    }
+    cs.insert(B <= 9);
+    // Both the growing B bound and the derived B - A bound exceed
+    // the last default stop point, so the selected limit restores 9.
+    current.limited_CC76_extrapolation_assign(previous, cs);
+    const C_Polyhedron after(current);
+    print_constraints(current, "*** partially selected equality limit ***");
+    if (!current.OK() || after != expected
+        || !after.contains(before) || !after.contains(old)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -534,4 +606,6 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(test15);
+  DO_TEST(test16);
+  DO_TEST(test17);
 END_MAIN
