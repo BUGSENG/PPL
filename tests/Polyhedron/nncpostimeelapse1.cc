@@ -409,6 +409,170 @@ test13() {
   return ok;
 }
 
+
+// Neither an inconsistent initial state nor inconsistent rates has a flow.
+bool
+latent_empty_positive_time_elapse() {
+  Variable A(0);
+  NNC_Polyhedron empty_initial(1, UNIVERSE);
+  empty_initial.add_constraint(A > 0);
+  empty_initial.add_constraint(A <= 0);
+  NNC_Polyhedron rate(1, EMPTY);
+  rate.add_generator(point(A));
+  empty_initial.positive_time_elapse_assign(rate);
+
+  NNC_Polyhedron initial(1, EMPTY);
+  initial.add_generator(point(A, 3));
+  NNC_Polyhedron empty_rate(1, UNIVERSE);
+  empty_rate.add_constraint(A > 0);
+  empty_rate.add_constraint(A <= 0);
+  initial.positive_time_elapse_assign(empty_rate);
+  const NNC_Polyhedron empty(1, EMPTY);
+  return empty_initial == empty && initial == empty
+    && empty_initial.OK() && initial.OK() && rate.OK() && empty_rate.OK();
+}
+
+// A zero velocity preserves an open rational segment, including its facets.
+bool
+zero_velocity_strict_segment() {
+  Variable A(0), B(1);
+  NNC_Polyhedron expected(2, UNIVERSE);
+  expected.add_constraint(A == B);
+  expected.add_constraint(3*A > 1);
+  expected.add_constraint(3*A < 2);
+  C_Polyhedron closed_zero(2, EMPTY);
+  closed_zero.add_generator(point());
+  NNC_Polyhedron open_topology_zero(2, EMPTY);
+  open_topology_zero.add_generator(point());
+  NNC_Polyhedron with_closed_rates(expected);
+  with_closed_rates.positive_time_elapse_assign(closed_zero);
+  NNC_Polyhedron with_nnc_rates(expected);
+  with_nnc_rates.positive_time_elapse_assign(open_topology_zero);
+
+  NNC_Polyhedron lower_endpoint(2, EMPTY);
+  lower_endpoint.add_generator(point(A + B, 3));
+  NNC_Polyhedron upper_endpoint(2, EMPTY);
+  upper_endpoint.add_generator(point(2*A + 2*B, 3));
+  return with_closed_rates == expected && with_nnc_rates == expected
+    && !with_closed_rates.contains(lower_endpoint)
+    && !with_closed_rates.contains(upper_endpoint)
+    && with_closed_rates.OK() && with_nnc_rates.OK()
+    && closed_zero.OK() && open_topology_zero.OK();
+}
+
+// Time is positive: the original point survives exactly when zero is a rate.
+bool
+zero_rate_controls_strict_endpoint() {
+  Variable A(0);
+  NNC_Polyhedron initial(1, EMPTY);
+  initial.add_generator(point(A, 3));
+  NNC_Polyhedron open_rates(1, UNIVERSE);
+  open_rates.add_constraint(A > -1);
+  open_rates.add_constraint(A < 0);
+  NNC_Polyhedron zero_included_rates(1, UNIVERSE);
+  zero_included_rates.add_constraint(A > -1);
+  zero_included_rates.add_constraint(A <= 0);
+  C_Polyhedron closed_rates(1, UNIVERSE);
+  closed_rates.add_constraint(A >= -1);
+  closed_rates.add_constraint(A <= 0);
+  NNC_Polyhedron open_result(initial);
+  open_result.positive_time_elapse_assign(open_rates);
+  NNC_Polyhedron included_result(initial);
+  included_result.positive_time_elapse_assign(zero_included_rates);
+  NNC_Polyhedron closed_result(initial);
+  closed_result.positive_time_elapse_assign(closed_rates);
+
+  NNC_Polyhedron expected_open(1, UNIVERSE);
+  expected_open.add_constraint(3*A < 1);
+  NNC_Polyhedron expected_closed(1, UNIVERSE);
+  expected_closed.add_constraint(3*A <= 1);
+  return open_result == expected_open && included_result == expected_closed
+    && closed_result == expected_closed && !open_result.contains(initial)
+    && included_result.contains(initial) && closed_result.contains(initial)
+    && open_result.OK() && included_result.OK() && closed_result.OK()
+    && open_rates.OK() && zero_included_rates.OK() && closed_rates.OK();
+}
+
+// A velocity line preserves the initial point's transverse affine equation.
+bool
+line_velocity_affine_invariant() {
+  Variable A(0), B(1);
+  NNC_Polyhedron initial(2, EMPTY);
+  initial.add_generator(point(3*A + 2*B, 6));
+  C_Polyhedron closed_rates(2, EMPTY);
+  closed_rates.add_generator(point());
+  closed_rates.add_generator(line(A + B));
+  NNC_Polyhedron nnc_rates(2, EMPTY);
+  nnc_rates.add_generator(point());
+  nnc_rates.add_generator(line(A + B));
+  NNC_Polyhedron closed_result(initial);
+  closed_result.positive_time_elapse_assign(closed_rates);
+  NNC_Polyhedron nnc_result(initial);
+  nnc_result.positive_time_elapse_assign(nnc_rates);
+  NNC_Polyhedron expected(2, UNIVERSE);
+  expected.add_constraint(6*A - 6*B == 1);
+  return closed_result == expected && nnc_result == expected
+    && closed_result.contains(initial) && nnc_result.contains(initial)
+    && closed_result.OK() && nnc_result.OK()
+    && closed_rates.OK() && nnc_rates.OK();
+}
+
+
+// C receivers compute the smallest closed approximation of positive flow.
+bool
+closed_positive_time_elapse_boundaries() {
+  Variable A(0), B(1);
+  C_Polyhedron start(2, EMPTY);
+  start.add_generator(point(3*A + 2*B, 6));
+  C_Polyhedron velocity(2, EMPTY);
+  velocity.add_generator(point(A + B));
+  C_Polyhedron closed_ray(start);
+  closed_ray.positive_time_elapse_assign(velocity);
+  NNC_Polyhedron open_ray(start);
+  open_ray.positive_time_elapse_assign(velocity);
+  C_Polyhedron expected_closed_ray(2, UNIVERSE);
+  expected_closed_ray.add_constraint(6*A - 6*B == 1);
+  expected_closed_ray.add_constraint(2*A >= 1);
+  NNC_Polyhedron expected_open_ray(2, UNIVERSE);
+  expected_open_ray.add_constraint(6*A - 6*B == 1);
+  expected_open_ray.add_constraint(2*A > 1);
+  NNC_Polyhedron nnc_start(2, EMPTY);
+  nnc_start.add_generator(point(3*A + 2*B, 6));
+  if (closed_ray != expected_closed_ray || open_ray != expected_open_ray
+      || !closed_ray.contains(start) || open_ray.contains(nnc_start)
+      || !closed_ray.OK() || !open_ray.OK()) {
+    return false;
+  }
+
+  C_Polyhedron origin(2, EMPTY);
+  origin.add_generator(point());
+  NNC_Polyhedron strict_rates(2, UNIVERSE);
+  strict_rates.add_constraint(A > 0);
+  strict_rates.add_constraint(B > 0);
+  C_Polyhedron closed_quadrant(origin);
+  closed_quadrant.positive_time_elapse_assign(strict_rates);
+  NNC_Polyhedron open_quadrant(origin);
+  open_quadrant.positive_time_elapse_assign(strict_rates);
+  C_Polyhedron expected_closed_quadrant(2, UNIVERSE);
+  expected_closed_quadrant.add_constraint(A >= 0);
+  expected_closed_quadrant.add_constraint(B >= 0);
+  NNC_Polyhedron expected_open_quadrant(2, UNIVERSE);
+  expected_open_quadrant.add_constraint(A > 0);
+  expected_open_quadrant.add_constraint(B > 0);
+  C_Polyhedron axis_point(2, EMPTY);
+  axis_point.add_generator(point(A));
+  NNC_Polyhedron nnc_origin(2, EMPTY);
+  nnc_origin.add_generator(point());
+  NNC_Polyhedron nnc_axis_point(2, EMPTY);
+  nnc_axis_point.add_generator(point(A));
+  return closed_quadrant == expected_closed_quadrant
+    && open_quadrant == expected_open_quadrant
+    && closed_quadrant.contains(origin) && closed_quadrant.contains(axis_point)
+    && !open_quadrant.contains(nnc_origin)
+    && !open_quadrant.contains(nnc_axis_point)
+    && closed_quadrant.OK() && open_quadrant.OK() && strict_rates.OK();
+}
+
 } // namespace
 
 
@@ -427,4 +591,9 @@ BEGIN_MAIN
   DO_TEST(test11);
   DO_TEST(test12);
   DO_TEST(test13);
+  DO_TEST(latent_empty_positive_time_elapse);
+  DO_TEST(zero_velocity_strict_segment);
+  DO_TEST(zero_rate_controls_strict_endpoint);
+  DO_TEST(line_velocity_affine_invariant);
+  DO_TEST(closed_positive_time_elapse_boundaries);
 END_MAIN
