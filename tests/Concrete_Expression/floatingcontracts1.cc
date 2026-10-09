@@ -743,6 +743,57 @@ floating_coupled_equality_propagation() {
   return ok;
 }
 
+bool
+floating_large_rhs_propagation() {
+  typedef FP_Interval::boundary_type Boundary;
+  typedef Select_Temp_Boundary_Type<Boundary>::type Temporary;
+  const Variable A(0);
+  const Variable B(1);
+  const unsigned int exponent
+    = static_cast<unsigned int>(std::numeric_limits<Temporary>::max_exponent)
+      + 32U;
+  Coefficient rhs = 1;
+  rhs <<= exponent;
+  const std::array<int, 2> signs = {{ -1, 1 }};
+  bool ok = true;
+  for (unsigned int equality = 0; equality != 2; ++equality) {
+    for (const int sign : signs) {
+      FP_Interval_Abstract_Store input(2);
+      input.add_constraint(sign*A >= 0);
+      input.add_constraint(B == 0);
+      const FP_Interval_Abstract_Store snapshot(input);
+      NNC_Polyhedron literal_input(2);
+      literal_input.add_constraint(sign*A >= 0);
+      literal_input.add_constraint(B == 0);
+      if (!input.OK() || NNC_Polyhedron(input) != literal_input) {
+        return false;
+      }
+      const Constraint c = equality != 0 ? A + B == sign*rhs
+                                        : sign*A + B <= rhs;
+      const Constraint saved(c);
+      FP_Interval_Abstract_Store result(input);
+      result.propagate_constraint(c);
+
+      // The exact singleton or slab is nonempty even beyond native range.
+      NNC_Polyhedron projection(literal_input);
+      projection.add_constraint(equality != 0 ? A == sign*rhs : sign*A <= rhs);
+      const bool geometry = propagation_geometry(result, input, projection,
+                                                  literal_input, false);
+      const bool preserved = input == snapshot && input.OK() && c == saved;
+      nout << "floating large rhs: equality=" << equality << " sign=" << sign
+           << " temporary-exponent=" << exponent
+           << " geometry=" << geometry << " preserved=" << preserved
+           << std::endl;
+      if (!geometry) {
+        print_constraints(result, "*** actual large RHS ***");
+        print_constraints(projection, "*** exact large-RHS projection ***");
+      }
+      ok = geometry && preserved && ok;
+    }
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -756,4 +807,5 @@ BEGIN_MAIN
   DO_TEST(floating_contributor_propagation);
   DO_TEST(floating_overflow_propagation);
   DO_TEST(floating_coupled_equality_propagation);
+  DO_TEST(floating_large_rhs_propagation);
 END_MAIN
