@@ -588,6 +588,59 @@ test17() {
   return true;
 }
 
+// The current rectangle satisfies this supplied limit, but its unequal
+// coefficients are outside the bounded-difference fragment.
+bool
+test_satisfied_non_fragment_limit() {
+  const Variable A(0), B(1);
+
+  TBD_Shape previous(2);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 3);
+  previous.add_constraint(B >= 0);
+  previous.add_constraint(B <= 5);
+  TBD_Shape current(2);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 4);
+  current.add_constraint(B >= 0);
+  current.add_constraint(B <= 6);
+  const C_Polyhedron before(current.constraints()), old(previous.constraints());
+
+  const Constraint non_fragment_limit(A + 2*B <= 16);
+  if (!before.contains(old)
+      || !before.relation_with(non_fragment_limit)
+          .implies(Poly_Con_Relation::is_included())) {
+    return false;
+  }
+  Constraint_System limits;
+  limits.insert(A <= 5);
+  limits.insert(B <= 7);
+  limits.insert(non_fragment_limit);
+  current.limited_CC76_extrapolation_assign(previous, limits);
+
+  C_Polyhedron expected(2);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(A <= 5);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(B <= 7);
+  const C_Polyhedron after(current.constraints());
+
+  // The result includes (5,7), where A + 2*B = 19 > 16.
+  const Generator corner(point(5*A + 7*B));
+  C_Polyhedron witness(2, EMPTY);
+  witness.add_generator(corner);
+  print_constraints(current, "*** satisfied non-fragment limit ***");
+  print_constraints(expected, "*** expected rectangle ***");
+  return current.OK() && previous.OK() && before.OK() && old.OK()
+    && after.OK() && expected.OK() && witness.OK()
+    && after == expected && after.contains(before) && after.contains(old)
+    && after.relation_with(corner).implies(Poly_Gen_Relation::subsumes())
+    && witness.relation_with(non_fragment_limit)
+         .implies(Poly_Con_Relation::is_disjoint())
+    && !after.relation_with(non_fragment_limit)
+          .implies(Poly_Con_Relation::is_included());
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -608,4 +661,5 @@ BEGIN_MAIN
   DO_TEST(test15);
   DO_TEST(test16);
   DO_TEST(test17);
+  DO_TEST(test_satisfied_non_fragment_limit);
 END_MAIN
