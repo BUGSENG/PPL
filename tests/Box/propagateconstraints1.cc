@@ -367,6 +367,91 @@ bounded_constraint_propagation() {
   return canonical && configured;
 }
 
+template <typename Box_Type>
+bool
+mixed_contradiction_propagation(const char* policy) {
+  const Variable A(0);
+  const Constraint contradiction = Linear_Expression(0) > 0;
+  const Constraint ordinary = A >= 0;
+  Box_Type interval(1);
+  interval.add_constraint(A >= 0);
+  interval.add_constraint(A <= 1);
+  const std::array<Box_Type, 2> inputs = {{ interval, Box_Type(1, EMPTY) }};
+  const Box_Type empty(1, EMPTY);
+
+  bool ok = true;
+  for (unsigned int order = 0; order != 2; ++order) {
+    Constraint_System cs;
+    if (order == 0) {
+      cs.insert(contradiction);
+      cs.insert(ordinary);
+    }
+    else {
+      cs.insert(ordinary);
+      cs.insert(contradiction);
+    }
+    const Constraint_System saved_system(cs);
+    unsigned int row = 0;
+    for (Constraint_System::const_iterator i = cs.begin(); i != cs.end(); ++i) {
+      // Record the actual public iteration order without requiring it as an
+      // interface contract: either order denotes the empty intersection.
+      nout << "mixed box row: policy=" << policy << " insertion=" << order
+           << " row=" << row << " constant=" << (i->coefficient(A) == 0)
+           << std::endl;
+      ++row;
+    }
+    for (std::size_t input = 0; input < inputs.size(); ++input) {
+      const Box_Type snapshot(inputs[input]);
+      Box_Type actual(inputs[input]);
+      actual.propagate_constraints(cs, 1);
+      // 0 > 0 is false at every point, independently of the other row.
+      const bool geometry = actual.is_empty() && actual == empty;
+      const bool invariants = row == 2 && actual.space_dimension() == 1
+        && actual.OK() && inputs[input] == snapshot && inputs[input].OK()
+        && cs == saved_system;
+      nout << "mixed box propagation: policy=" << policy
+           << " insertion=" << order << " input=" << input
+           << " geometry=" << geometry << " invariants=" << invariants
+           << std::endl;
+      ok = geometry && invariants && ok;
+    }
+  }
+
+  Box_Type initial(1);
+  initial.add_constraint(A >= -1);
+  initial.add_constraint(A <= 1);
+  const Box_Type snapshot(initial);
+  Box_Type nonnegative(1);
+  nonnegative.add_constraint(A >= 0);
+  nonnegative.add_constraint(A <= 1);
+  const std::array<Constraint, 2> controls = {{ ordinary, contradiction }};
+  const std::array<Box_Type, 2> expected = {{ nonnegative, empty }};
+  for (std::size_t control = 0; control < controls.size(); ++control) {
+    Constraint_System cs;
+    cs.insert(controls[control]);
+    const Constraint_System saved_system(cs);
+    Box_Type actual(initial);
+    actual.propagate_constraints(cs, 1);
+    const bool geometry = actual == expected[control];
+    const bool invariants = actual.space_dimension() == 1 && actual.OK()
+      && initial == snapshot && initial.OK() && cs == saved_system;
+    nout << "mixed box control: policy=" << policy << " case=" << control
+         << " geometry=" << geometry << " invariants=" << invariants
+         << std::endl;
+    ok = geometry && invariants && ok;
+  }
+  return ok;
+}
+
+bool
+mixed_system_contradictions() {
+  const bool canonical
+    = mixed_contradiction_propagation<Rational_Box>("canonical");
+  const bool configured
+    = mixed_contradiction_propagation<TBox>("configured");
+  return canonical && configured;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -375,4 +460,5 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(constant_constraint_propagation);
   DO_TEST(bounded_constraint_propagation);
+  DO_TEST(mixed_system_contradictions);
 END_MAIN

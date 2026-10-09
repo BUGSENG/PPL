@@ -3041,7 +3041,8 @@ Box<ITV>
     WEIGHT_BEGIN();
     ++num_iterations;
     copy = seq;
-    for (Constraint_System::const_iterator i = cs_begin; i != cs_end; ++i) {
+    for (Constraint_System::const_iterator i = cs_begin;
+         !marked_empty() && i != cs_end; ++i) {
       propagate_constraint_no_check(*i);
     }
 
