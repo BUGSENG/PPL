@@ -302,6 +302,61 @@ test11() {
   return ok;
 }
 
+// The post-state is nonempty, but its odd A - B cannot be congruent
+// modulo 2 to the even C.  Check emptiness before forgetting A and B.
+bool
+test12() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+
+  Grid gr(3);
+  gr.add_constraint(A - B == 1);
+  gr.add_congruence((C %= 0) / 2);
+  if (gr.is_empty()) {
+    return false;
+  }
+
+  gr.generalized_affine_preimage(A - B, EQUAL, C, 2);
+  Grid known_gr(3, EMPTY);
+  print_congruences(gr, "*** incompatible disjoint expression preimage ***");
+  return gr == known_gr && gr.space_dimension() == 3;
+}
+
+// The incompatible proper congruences have not yet been minimized.
+// Common variables require a temporary dimension, which must be removed
+// even when the intermediate grid is found to be empty.
+bool
+test13() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+
+  Grid gr(3);
+  gr.add_congruence((A %= 0) / 2);
+  gr.add_congruence((A %= 1) / 2);
+  gr.add_constraint(C == 5);
+
+  gr.generalized_affine_preimage(A + B, EQUAL, A - B, 3);
+  Grid known_gr(3, EMPTY);
+  print_congruences(gr, "*** lazy-empty common-variable preimage ***");
+  return gr == known_gr && gr.space_dimension() == 3;
+}
+
+// A marked empty grid stays empty without introducing a temporary
+// dimension for the common variable.
+bool
+test14() {
+  Variable A(0);
+  Variable B(1);
+
+  Grid gr(2, EMPTY);
+  gr.generalized_affine_preimage(A - B, EQUAL, A + B, -3);
+  Grid known_gr(2, EMPTY);
+  print_congruences(gr, "*** marked-empty expression preimage ***");
+  return gr == known_gr && gr.space_dimension() == 2;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -316,4 +371,7 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(test12);
+  DO_TEST(test13);
+  DO_TEST(test14);
 END_MAIN
