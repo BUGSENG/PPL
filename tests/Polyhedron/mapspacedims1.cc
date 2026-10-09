@@ -316,6 +316,174 @@ test09() {
   return ok;
 }
 
+bool
+test10() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Partial_Function projection;
+  projection.insert(0, 0);
+
+  for (unsigned order = 0; order != 2; ++order) {
+    Generator_System gs;
+    gs.insert(point());
+    if (order == 0) {
+      gs.insert(line(C));
+      gs.insert(ray(A));
+      gs.insert(ray(B));
+    }
+    else {
+      gs.insert(ray(B));
+      gs.insert(ray(A));
+      gs.insert(line(C));
+    }
+    C_Polyhedron ph(gs);
+    // The free C direction and the nonnegative B direction disappear.
+    ph.map_space_dimensions(projection);
+
+    bool ok = ph.space_dimension() == 1
+      && ph.relation_with(point()) == Poly_Gen_Relation::subsumes()
+      && ph.relation_with(point(A, 2)) == Poly_Gen_Relation::subsumes()
+      && ph.relation_with(point(-A)) == Poly_Gen_Relation::nothing()
+      && ph.relation_with(ray(A)) == Poly_Gen_Relation::subsumes()
+      && ph.relation_with(ray(-A)) == Poly_Gen_Relation::nothing();
+    C_Polyhedron known_result(1);
+    known_result.add_constraint(A >= 0);
+    ok = ok && ph == known_result && ph.OK();
+    print_constraints(ph, "*** projection of pure recession directions ***");
+    if (!ok) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test11() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Partial_Function projection;
+  projection.insert(0, 0);
+
+  for (unsigned order = 0; order != 2; ++order) {
+    Generator_System gs;
+    gs.insert(point());
+    if (order == 0) {
+      gs.insert(line(A + C));
+      gs.insert(ray(A));
+      gs.insert(ray(B));
+    }
+    else {
+      gs.insert(ray(B));
+      gs.insert(ray(A));
+      gs.insert(line(A + C));
+    }
+    C_Polyhedron ph(gs);
+    // Every A value has a witness on the line A+C, including negative A.
+    ph.map_space_dimensions(projection);
+
+    bool ok = ph.space_dimension() == 1
+      && ph.relation_with(point()) == Poly_Gen_Relation::subsumes()
+      && ph.relation_with(point(A)) == Poly_Gen_Relation::subsumes()
+      && ph.relation_with(point(-A)) == Poly_Gen_Relation::subsumes()
+      && ph.relation_with(line(A)) == Poly_Gen_Relation::subsumes();
+    C_Polyhedron known_result(1);
+    ok = ok && ph == known_result && ph.OK();
+    print_constraints(ph, "*** projection retaining a coupled line ***");
+    if (!ok) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test12() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Partial_Function projection;
+  projection.insert(0, 0);
+
+  for (unsigned order = 0; order != 2; ++order) {
+    Generator_System gs;
+    gs.insert(closure_point());
+    gs.insert(point(A));
+    if (order == 0) {
+      gs.insert(line(C));
+      gs.insert(ray(A));
+      gs.insert(ray(B));
+    }
+    else {
+      gs.insert(ray(B));
+      gs.insert(ray(A));
+      gs.insert(line(C));
+    }
+    NNC_Polyhedron ph(gs);
+    // A remains strictly positive: only its zero endpoint is a closure point.
+    ph.map_space_dimensions(projection);
+
+    bool ok = ph.space_dimension() == 1
+      && ph.relation_with(point()) == Poly_Gen_Relation::nothing()
+      && ph.relation_with(closure_point()) == Poly_Gen_Relation::subsumes()
+      && ph.relation_with(point(A, 2)) == Poly_Gen_Relation::subsumes()
+      && ph.relation_with(point(A)) == Poly_Gen_Relation::subsumes()
+      && ph.relation_with(point(-A)) == Poly_Gen_Relation::nothing();
+    NNC_Polyhedron known_result(1);
+    known_result.add_constraint(A > 0);
+    ok = ok && ph == known_result && ph.OK();
+    print_constraints(ph, "*** open endpoint after recession projection ***");
+    if (!ok) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test13() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Partial_Function projection;
+  projection.insert(0, 0);
+
+  for (unsigned order = 0; order != 2; ++order) {
+    Generator_System gs;
+    gs.insert(point(B));
+    gs.insert(point(A + 2*B, 3));
+    if (order == 0) {
+      gs.insert(line(C));
+      gs.insert(ray(B));
+    }
+    else {
+      gs.insert(ray(B));
+      gs.insert(line(C));
+    }
+    C_Polyhedron ph(gs);
+    // Neither recession direction changes A; its endpoint coordinates are
+    // exactly zero and one third, regardless of the eliminated B values.
+    ph.map_space_dimensions(projection);
+
+    bool ok = ph.space_dimension() == 1
+      && ph.relation_with(point()) == Poly_Gen_Relation::subsumes()
+      && ph.relation_with(point(A, 6)) == Poly_Gen_Relation::subsumes()
+      && ph.relation_with(point(A, 3)) == Poly_Gen_Relation::subsumes()
+      && ph.relation_with(point(2*A, 3)) == Poly_Gen_Relation::nothing()
+      && ph.relation_with(ray(A)) == Poly_Gen_Relation::nothing();
+    C_Polyhedron known_result(1);
+    known_result.add_constraint(A >= 0);
+    known_result.add_constraint(3*A <= 1);
+    ok = ok && ph == known_result && ph.is_bounded() && ph.OK();
+    print_constraints(ph, "*** bounded projection preserving point divisors ***");
+    if (!ok) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -333,4 +501,8 @@ BEGIN_MAIN
 #endif // !defined(DERIVED_TEST)
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(test10);
+  DO_TEST(test11);
+  DO_TEST(test12);
+  DO_TEST(test13);
 END_MAIN
