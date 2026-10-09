@@ -517,6 +517,25 @@ test19() {
   return ok;
 }
 
+// The incompatible proper congruences have not yet been minimized.
+// Forgetting the left hand side must not create points in an empty grid.
+bool
+test20() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+
+  Grid gr(3);
+  gr.add_congruence((A %= 0) / 2);
+  gr.add_congruence((A %= 1) / 2);
+  gr.add_constraint(C == 5);
+
+  gr.generalized_affine_image(1*B, EQUAL, C, 2);
+  Grid known_gr(3, EMPTY);
+  print_congruences(gr, "*** lazy-empty disjoint expression image ***");
+  return gr == known_gr && gr.space_dimension() == 3;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -539,4 +558,5 @@ BEGIN_MAIN
   DO_TEST(test17);
   DO_TEST(test18);
   DO_TEST(test19);
+  DO_TEST(test20);
 END_MAIN
