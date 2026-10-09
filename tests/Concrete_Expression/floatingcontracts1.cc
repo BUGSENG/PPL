@@ -687,6 +687,62 @@ floating_overflow_propagation() {
   return ok;
 }
 
+bool
+floating_coupled_equality_propagation() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  bool ok = true;
+  for (unsigned int test = 0; test != 3; ++test) {
+    FP_Interval_Abstract_Store input(3);
+    input.add_constraint(A == 0);
+    input.add_constraint(B >= -2);
+    input.add_constraint(B <= 2);
+    input.add_constraint(test == 0 ? C > 0 : C >= 0);
+    if (test != 2) {
+      input.add_constraint(test == 1 ? C < 1 : C <= 1);
+    }
+    const FP_Interval_Abstract_Store snapshot(input);
+    NNC_Polyhedron literal_input(3);
+    literal_input.add_constraint(A == 0);
+    literal_input.add_constraint(B >= -2);
+    literal_input.add_constraint(B <= 2);
+    literal_input.add_constraint(test == 0 ? C > 0 : C >= 0);
+    if (test != 2) {
+      literal_input.add_constraint(test == 1 ? C < 1 : C <= 1);
+    }
+    if (!input.OK() || NNC_Polyhedron(input) != literal_input) {
+      return false;
+    }
+    const Constraint c = A - 2*B - 2*C == 1;
+    const Constraint saved(c);
+    FP_Interval_Abstract_Store result(input);
+    result.propagate_constraint(c);
+
+    // B=-1/2-C. The unbounded case also has C<=3/2 from B>=-2.
+    NNC_Polyhedron projection(literal_input);
+    projection.add_constraint(test == 0 ? 2*B < -1 : 2*B <= -1);
+    if (test == 2) {
+      projection.add_constraint(2*C <= 3);
+    }
+    else {
+      projection.add_constraint(test == 1 ? 2*B > -3 : 2*B >= -3);
+    }
+    const bool geometry = propagation_geometry(result, input, projection,
+                                                literal_input, true);
+    const bool preserved = input == snapshot && input.OK() && c == saved;
+    nout << "floating coupled equality: case=" << test
+         << " geometry=" << geometry << " preserved=" << preserved
+         << std::endl;
+    if (!geometry) {
+      print_constraints(result, "*** actual coupled equality ***");
+      print_constraints(projection, "*** literal Cartesian projection ***");
+    }
+    ok = geometry && preserved && ok;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -699,4 +755,5 @@ BEGIN_MAIN
   DO_TEST(floating_equality_propagation);
   DO_TEST(floating_contributor_propagation);
   DO_TEST(floating_overflow_propagation);
+  DO_TEST(floating_coupled_equality_propagation);
 END_MAIN
