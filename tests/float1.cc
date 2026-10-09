@@ -571,6 +571,209 @@ invalid_checked_conversion_causes() {
   return ok;
 }
 
+#if PPL_CAN_CONTROL_FPU
+
+struct Integer_Conversion_FPU_Mode {
+  decltype(fpu_get_rounding_direction()) saved;
+  Integer_Conversion_FPU_Mode() : saved(fpu_get_rounding_direction()) {
+    fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
+  }
+  ~Integer_Conversion_FPU_Mode() {
+    fpu_set_rounding_direction(saved);
+  }
+};
+
+template <typename T>
+bool
+check_integer_conversion_bounds(T source, const mpz_class& lower,
+                                 const mpz_class& upper,
+                                 const mpz_class& truncated) {
+  const bool integral = lower == upper;
+  Checked_Number<T, Extended_Number_Policy> checked_source;
+  assign_r(checked_source, source, ROUND_NOT_NEEDED);
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP,
+                           ROUND_DOWN | ROUND_STRICT_RELATION,
+                           ROUND_UP | ROUND_STRICT_RELATION,
+                           ROUND_IGNORE, ROUND_NOT_NEEDED}) {
+    if (dir == ROUND_NOT_NEEDED && !integral) {
+      continue;
+    }
+    const mpz_class& expected = round_not_requested(dir) ? truncated
+      : round_up(dir) ? upper : lower;
+    const Result_Relation truth = integral ? VR_EQ
+      : expected == lower ? VR_GT : VR_LT;
+    for (int dispatch = 0; dispatch != 3; ++dispatch) {
+      const auto saved = fpu_get_rounding_direction();
+      mpz_class actual(99);
+      const Result r = dispatch == 0
+        ? Checked::assign_mpz_float<Check_Overflow_Policy<mpz_class>,
+                                   Extended_Number_Policy>(actual, source, dir)
+        : dispatch == 1 ? assign_r(actual, source, dir)
+                        : assign_r(actual, checked_source, dir);
+      if (actual != expected
+          || static_cast<unsigned>(r) > static_cast<unsigned>(V_LGE)
+          || (result_relation(r) & truth) == 0
+          || (round_strict_relation(dir) && result_relation(r) != truth)
+          || fpu_get_rounding_direction() != saved) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+finite_integer_conversions_for_type() {
+  if (!check_integer_conversion_bounds(T(0), 0, 0, 0)
+      || !check_integer_conversion_bounds(-T(0), 0, 0, 0)
+      || !check_integer_conversion_bounds(T(1.5), 1, 2, 1)
+      || !check_integer_conversion_bounds(T(-1.5), -2, -1, -1)
+      || !check_integer_conversion_bounds(T(2.75), 2, 3, 2)
+      || !check_integer_conversion_bounds(T(-2.75), -3, -2, -2)) {
+    return false;
+  }
+  if constexpr (std::numeric_limits<T>::radix == 2) {
+    const T below = std::nextafter(T(1), T(0));
+    const T above = std::nextafter(T(1), T(2));
+    const T normal = std::numeric_limits<T>::min();
+    if (!check_integer_conversion_bounds(below, 0, 1, 0)
+        || !check_integer_conversion_bounds(above, 1, 2, 1)
+        || !check_integer_conversion_bounds(-below, -1, 0, 0)
+        || !check_integer_conversion_bounds(-above, -2, -1, -1)
+        || !check_integer_conversion_bounds(normal, 0, 1, 0)
+        || !check_integer_conversion_bounds(-normal, -1, 0, 0)) {
+      return false;
+    }
+    if constexpr (std::numeric_limits<T>::has_denorm == std::denorm_present) {
+      const T tiny = std::numeric_limits<T>::denorm_min();
+      if (!check_integer_conversion_bounds(tiny, 0, 1, 0)
+          || !check_integer_conversion_bounds(-tiny, -1, 0, 0)) {
+        return false;
+      }
+    }
+    if constexpr (std::numeric_limits<T>::max_exponent
+                    >= std::numeric_limits<T>::digits) {
+      mpz_class largest = (mpz_class(1) << std::numeric_limits<T>::digits) - 1;
+      largest <<= static_cast<unsigned>(std::numeric_limits<T>::max_exponent
+                                        - std::numeric_limits<T>::digits);
+      if (!check_integer_conversion_bounds(std::numeric_limits<T>::max(),
+                                             largest, largest, largest)
+          || !check_integer_conversion_bounds(-std::numeric_limits<T>::max(),
+                                                -largest, -largest, -largest)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+#endif // PPL_CAN_CONTROL_FPU
+
+bool
+float_to_integer_literal_bounds() {
+#if PPL_CAN_CONTROL_FPU
+  const auto saved = fpu_get_rounding_direction();
+  bool ok = true;
+  {
+    Integer_Conversion_FPU_Mode mode;
+#if PPL_SUPPORTED_FLOAT
+    ok = finite_integer_conversions_for_type<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+    ok = finite_integer_conversions_for_type<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+  }
+  return fpu_get_rounding_direction() == saved && ok;
+#else // !PPL_CAN_CONTROL_FPU
+  return true;
+#endif // PPL_CAN_CONTROL_FPU
+}
+
+// A nonrepresentable or invalid result does not supply an integer value.
+// Check that the destination remains usable by assigning a fresh exact value.
+bool
+reuse_finite_integer(mpz_class& value) {
+  const mpz_class seven(7);
+  return assign_r(value, seven, ROUND_NOT_NEEDED) == V_EQ && value == seven;
+}
+
+template <typename T>
+bool
+nonfinite_integer_conversions_for_type() {
+  using Extended_Integer = Checked_Number<mpz_class, Extended_Number_Policy>;
+  Checked_Number<T, Extended_Number_Policy> source;
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP,
+                           ROUND_DOWN | ROUND_STRICT_RELATION,
+                           ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE}) {
+    if constexpr (std::numeric_limits<T>::has_infinity) {
+      for (int sign : {-1, 1}) {
+        const T infinity = T(sign)*std::numeric_limits<T>::infinity();
+        source.raw_value() = infinity;
+        const Result expected = sign < 0 ? V_EQ_MINUS_INFINITY
+                                         : V_EQ_PLUS_INFINITY;
+        Extended_Integer extended;
+        if (Checked::assign_mpz_float<Extended_Number_Policy,
+                                     Extended_Number_Policy>
+              (extended.raw_value(), infinity, dir) != expected
+            || extended.classify() != expected) {
+          return false;
+        }
+        Extended_Integer public_extended;
+        if (assign_r(public_extended, source, dir) != expected
+            || public_extended.classify() != expected) {
+          return false;
+        }
+        mpz_class finite(99);
+        if (Checked::assign_mpz_float<Check_Overflow_Policy<mpz_class>,
+                                     Extended_Number_Policy>
+              (finite, infinity, dir) != (expected | V_UNREPRESENTABLE)
+            || !reuse_finite_integer(finite)
+            || assign_r(finite, source, dir) != (expected | V_UNREPRESENTABLE)
+            || !reuse_finite_integer(finite)) {
+          return false;
+        }
+      }
+    }
+    if constexpr (std::numeric_limits<T>::has_quiet_NaN) {
+      const T nan = std::numeric_limits<T>::quiet_NaN();
+      source.raw_value() = nan;
+      Extended_Integer extended;
+      if (Checked::assign_mpz_float<Extended_Number_Policy,
+                                   Extended_Number_Policy>
+            (extended.raw_value(), nan, dir) != V_NAN
+          || !is_not_a_number(extended)) {
+        return false;
+      }
+      Extended_Integer public_extended;
+      mpz_class finite(99);
+      if (assign_r(public_extended, source, dir) != V_NAN
+          || !is_not_a_number(public_extended)
+          || Checked::assign_mpz_float<Check_Overflow_Policy<mpz_class>,
+                                       Extended_Number_Policy>
+               (finite, nan, dir) != V_NAN
+          || !reuse_finite_integer(finite)
+          || assign_r(finite, source, dir) != V_NAN
+          || !reuse_finite_integer(finite)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+float_to_integer_special_policies() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = nonfinite_integer_conversions_for_type<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = nonfinite_integer_conversions_for_type<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -584,4 +787,6 @@ BEGIN_MAIN
   DO_TEST(finite_checked_exception_causes);
   DO_TEST(nonfinite_checked_exception_causes);
   DO_TEST(invalid_checked_conversion_causes);
+  DO_TEST(float_to_integer_literal_bounds);
+  DO_TEST(float_to_integer_special_policies);
 END_MAIN
