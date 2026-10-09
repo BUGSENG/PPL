@@ -423,6 +423,154 @@ most_significant_bit_positions() {
     == bits - 1;
 }
 
+// Record the result produced by real operations before the normal policy
+// translates an invalid arithmetic cause into an exception.
+struct Trapping_Arithmetic_Policy : Extended_Number_Policy {
+  static const bool check_inf_add_inf = true;
+  static const bool check_inf_sub_inf = true;
+  static const bool check_inf_mul_zero = true;
+  static const bool check_div_zero = true;
+  static const bool check_inf_div_inf = true;
+  static const bool check_inf_mod = true;
+  static const bool check_sqrt_neg = true;
+  static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_IGNORE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_IGNORE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_FUNCTION = ROUND_IGNORE;
+  static Result last_result;
+
+  static void handle_result(Result r) {
+    last_result = r;
+    Extended_Number_Policy::handle_result(r);
+  }
+};
+
+Result Trapping_Arithmetic_Policy::last_result = V_EQ;
+
+template <typename Action>
+bool
+has_domain_cause(Action action, Result cause) {
+  Trapping_Arithmetic_Policy::last_result = V_EQ;
+  try {
+    action();
+  }
+  catch (const std::domain_error&) {
+    return Trapping_Arithmetic_Policy::last_result == cause;
+  }
+  catch (...) {
+  }
+  return false;
+}
+
+template <typename T>
+bool
+finite_exception_causes_for_type() {
+  using Number = Checked_Number<T, Trapping_Arithmetic_Policy>;
+  const Number twelve(T(12)), thirteen(T(13)), three(T(3)), zero(T(0));
+  const Number negative(T(-1)), four(T(4));
+  Number root;
+  sqrt_assign(root, four);
+  if (!equal((twelve/three).raw_value(), T(4))
+      || !equal((thirteen%three).raw_value(), T(1))
+      || !equal(root.raw_value(), T(2))) {
+    return false;
+  }
+  return has_domain_cause([&]() { (void) (twelve/zero); }, V_DIV_ZERO)
+    && has_domain_cause([&]() { (void) (thirteen%zero); }, V_MOD_ZERO)
+    && has_domain_cause([&]() { Number to; sqrt_assign(to, negative); },
+                        V_SQRT_NEG);
+}
+
+bool
+finite_checked_exception_causes() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = finite_exception_causes_for_type<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = finite_exception_causes_for_type<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+  return ok;
+}
+
+template <typename T>
+bool
+nonfinite_exception_causes_for_type() {
+  if constexpr (!std::numeric_limits<T>::has_infinity) {
+    return true;
+  }
+  using Number = Checked_Number<T, Trapping_Arithmetic_Policy>;
+  const Number positive(Plus_Infinity(), ROUND_IGNORE);
+  const Number negative(Minus_Infinity(), ROUND_IGNORE);
+  const Number zero(T(0)), three(T(3));
+  if (!is_plus_infinity(positive + three)) {
+    return false;
+  }
+  return has_domain_cause([&]() { (void) (positive + negative); },
+                          V_INF_ADD_INF)
+    && has_domain_cause([&]() { (void) (positive - positive); },
+                        V_INF_SUB_INF)
+    && has_domain_cause([&]() { (void) (positive/positive); },
+                        V_INF_DIV_INF)
+    && has_domain_cause([&]() { (void) (positive*zero); },
+                        V_INF_MUL_ZERO)
+    && has_domain_cause([&]() { (void) (positive%three); }, V_INF_MOD);
+}
+
+bool
+nonfinite_checked_exception_causes() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = nonfinite_exception_causes_for_type<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = nonfinite_exception_causes_for_type<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+  return ok;
+}
+
+template <typename T>
+bool
+invalid_conversion_causes_for_type() {
+  using Number = Checked_Number<T, Trapping_Arithmetic_Policy>;
+  const Number valid("12", ROUND_NOT_NEEDED);
+  if (!equal(valid.raw_value(), T(12))) {
+    return false;
+  }
+  if (!has_domain_cause([]() { (void) Number("bogus", ROUND_IGNORE); },
+                         V_CVT_STR_UNK)) {
+    return false;
+  }
+  if constexpr (std::numeric_limits<T>::has_quiet_NaN) {
+    Checked_Number<T, Extended_Number_Policy> source;
+    assign_r(source, Not_A_Number(), ROUND_IGNORE);
+    if (!has_domain_cause([&]() { (void) Number(source, ROUND_IGNORE); },
+                           V_NAN)) {
+      return false;
+    }
+    Number target(T(7));
+    if (!has_domain_cause([&]() { target = source; }, V_NAN)) {
+      return false;
+    }
+    target = T(7);
+    if (!equal(target.raw_value(), T(7))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+invalid_checked_conversion_causes() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = invalid_conversion_causes_for_type<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = invalid_conversion_causes_for_type<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -433,4 +581,7 @@ BEGIN_MAIN
   DO_TEST(native_narrowing_rounding);
   DO_TEST(mixed_native_float_comparisons);
   DO_TEST(most_significant_bit_positions);
+  DO_TEST(finite_checked_exception_causes);
+  DO_TEST(nonfinite_checked_exception_causes);
+  DO_TEST(invalid_checked_conversion_causes);
 END_MAIN

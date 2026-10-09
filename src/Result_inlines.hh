@@ -43,8 +43,8 @@ operator|(Result x, Result y) {
 /*! \ingroup PPL_CXX_interface */
 inline Result
 operator-(Result x, Result y) {
-  const Result y_neg = static_cast<Result>(~static_cast<unsigned>(y));
-  return x & y_neg;
+  const unsigned res = static_cast<unsigned>(x) & ~static_cast<unsigned>(y);
+  return static_cast<Result>(res);
 }
 
 /*! \ingroup PPL_CXX_interface */
