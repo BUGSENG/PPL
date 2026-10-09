@@ -1639,8 +1639,8 @@ public:
 
   /*! \brief
     Improves the result of the \ref BHMZ05_widening "BHMZ05-widening"
-    computation by also enforcing those constraints in \p cs that are
-    satisfied by all the points of \p *this.
+    computation using selected bounds from \p cs; see
+    \ref WR_Limited_Extrapolation "limiting-constraint selection".
 
     \param y
     An OS that <EM>must</EM> be contained in \p *this.
@@ -1675,8 +1675,8 @@ public:
 
   /*! \brief
     Improves the result of the \ref CC76_extrapolation "CC76-extrapolation"
-    computation by also enforcing those constraints in \p cs that are
-    satisfied by all the points of \p *this.
+    computation using selected bounds from \p cs; see
+    \ref WR_Limited_Extrapolation "limiting-constraint selection".
 
     \param y
     An OS that <EM>must</EM> be contained in \p *this.

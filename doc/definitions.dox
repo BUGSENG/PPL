@@ -1935,6 +1935,79 @@ and OSs, is not provided with a convergence guarantee and is therefore an
 extrapolation operator.
 
 
+\subsection WR_Limited_Extrapolation Limiting Constraints on Weakly Relational Shapes
+
+The limited CC76 and BHMZ05 extrapolation operators for BDSs and OSs
+improve the extrapolated shape using selected bounds derived from the
+additional constraint system. Selection uses the current shape
+before extrapolation. The bounds derive from the supplied constraints;
+they are not a promise to enforce
+every original constraint satisfied by that shape.
+
+The supplied constraint system must contain no strict inequalities;
+all five operators reject strict constraints with
+\c std::invalid_argument. Its space dimension must not exceed that of
+the current shape, and both operand shapes must have the same space
+dimension. These invalid inputs are rejected, rather than ignored.
+
+For BDSs, selection recognizes bounded-difference constraints, including
+scaled unary bounds and scaled differences with opposite coefficients
+of equal magnitude. Other constraint forms are ignored. An equality is
+used only if both of its normalized, outward-rounded inequalities are
+satisfied by the current shape.
+
+For OSs, selection recognizes octagonal inequalities, including scaled
+unary bounds and two-variable bounds whose coefficients have equal
+absolute magnitude. Equalities and constraints outside this fragment
+are ignored by these limited CC76 and BHMZ05 operators.
+
+The normalized bounds are rounded outward as required by the coefficient
+type and selected only if the resulting bounds are satisfied by the
+current shape. Consequently, even a selected bound may be weaker than
+the original constraint. Integral coefficient types describe bounds on
+real-valued points: they do not restrict the represented points to have
+integer coordinates.
+
+For example, let the previous and current shapes be the rectangles
+\f$[0,3]\times[0,5]\f$ and \f$[0,4]\times[0,6]\f$, and let the supplied
+constraints be \f$A\leq5\f$, \f$B\leq7\f$, and \f$A+2B\leq16\f$.
+The current rectangle satisfies all three. With rational coefficients,
+the limited CC76 and BHMZ05 operators return
+\f$[0,5]\times[0,7]\f$. The third constraint is outside both recognized
+fragments and is ignored. The result includes \f$(5,7)\f$, for which
+\f$A+2B=19>16\f$.
+
+Rounding can also relax a recognized constraint. For an OS with integral
+coefficients, consider the previous interval \f$[-1,-1/2]\f$, the current
+interval \f$[-1,0]\f$, and the limit \f$4A\leq1\f$. Unary octagonal
+storage bounds \f$2A\f$: the normalized threshold \f$1/2\f$ rounds
+outward to \f$1\f$. Limited BHMZ05 extrapolation therefore returns
+\f$[-1,1/2]\f$, which need not satisfy the original limit
+\f$A\leq1/4\f$.
+
+The limited H79 operator for BDSs uses a different construction. It first
+converts both operands to closed polyhedra, applies polyhedral limited
+H79 extrapolation with the supplied constraints, and converts that
+result back to a BDS. Constraints outside the bounded-difference
+fragment can influence this intermediate polyhedron; they are not simply
+ignored. The final conversion may lose their facets and round numerical
+bounds outward, so the returned BDS need not satisfy every original
+limiting constraint.
+
+For the same rectangles, supplying only \f$A+2B\leq16\f$ to limited H79
+first clips the widened nonnegative quadrant to the triangle with
+vertices \f$(0,0)\f$, \f$(16,0)\f$, and \f$(0,8)\f$. Its smallest
+containing BDS is \f$[0,16]\times[0,8]\f$: the possible difference bounds
+\f$A-B\leq16\f$ and \f$B-A\leq8\f$ are redundant in this rectangle.
+Thus the non-BD limit still supplies finite axis bounds, although the
+final BDS includes points that violate it. With all three limits above,
+the corresponding BDS is instead \f$[0,5]\times[0,7]\f$.
+
+These selection and conversion rules do not add a convergence guarantee
+to CC76 extrapolation. See \ref limited_extrapolation for the restrictions
+on limiting constraint systems when reasoning about convergence.
+
+
 \section sect_rational_grids Rational Grids
 
 In this section we introduce rational grids

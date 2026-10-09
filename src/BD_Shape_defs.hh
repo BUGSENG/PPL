@@ -1642,8 +1642,8 @@ public:
 
   /*! \brief
     Improves the result of the \ref BHMZ05_widening "BHMZ05-widening"
-    computation by also enforcing those constraints in \p cs that are
-    satisfied by all the points of \p *this.
+    computation using selected bounds from \p cs; see
+    \ref WR_Limited_Extrapolation "limiting-constraint selection".
 
     \param y
     A BDS that <EM>must</EM> be contained in \p *this.
@@ -1687,8 +1687,8 @@ public:
 
   /*! \brief
     Improves the result of the \ref CC76_extrapolation "CC76-extrapolation"
-    computation by also enforcing those constraints in \p cs that are
-    satisfied by all the points of \p *this.
+    computation using selected bounds from \p cs; see
+    \ref WR_Limited_Extrapolation "limiting-constraint selection".
 
     \param y
     A BDS that <EM>must</EM> be contained in \p *this.
@@ -1730,9 +1730,9 @@ public:
   void widening_assign(const BD_Shape& y, unsigned* tp = nullptr);
 
   /*! \brief
-    Improves the result of the \ref H79_widening "H79-widening"
-    computation by also enforcing those constraints in \p cs that are
-    satisfied by all the points of \p *this.
+    Computes the \ref H79_widening "H79-widening" limited extrapolation
+    on closed polyhedra using \p cs, then converts the result to a BDS;
+    see \ref WR_Limited_Extrapolation "limiting constraints and conversion".
 
     \param y
     A BDS that <EM>must</EM> be contained in \p *this.
