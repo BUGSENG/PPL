@@ -255,6 +255,70 @@ test12() {
   return ok;
 }
 
+
+// Recyclable equality systems retain their ambient dimension and exact set.
+bool
+recycled_constraint_geometry() {
+  Variable A(0), B(1), C(2);
+  Constraint_System equations;
+  equations.insert(A + B == 3);
+  equations.insert(B - C == 1);
+  Grid actual(equations, Recycle_Input());
+
+  Grid_Generator_System generators;
+  generators.insert(grid_point(2*A + B));
+  generators.insert(grid_line(-A + B + C));
+  Grid expected(generators);
+  if (actual.space_dimension() != 3 || actual != expected || !actual.OK()) {
+    return false;
+  }
+  actual.minimized_congruences();
+  actual.minimized_grid_generators();
+  if (actual != expected || !actual.OK()) {
+    return false;
+  }
+
+  Constraint_System contradiction;
+  contradiction.insert(A == 1);
+  contradiction.insert(A == 2);
+  contradiction.insert(C == 0);
+  Grid empty(contradiction, Recycle_Input());
+  return empty.space_dimension() == 3 && empty == Grid(3, EMPTY)
+    && empty.OK();
+}
+
+bool
+recycled_zero_dim_constraints() {
+  Constraint_System no_constraints;
+  Grid universe(no_constraints, Recycle_Input());
+  Constraint_System tautology(Linear_Expression(0) == 0);
+  Grid also_universe(tautology, Recycle_Input());
+  Constraint_System contradiction(Linear_Expression(0) == 1);
+  Grid empty(contradiction, Recycle_Input());
+  return universe.space_dimension() == 0
+    && universe == Grid(0, UNIVERSE) && universe.OK()
+    && also_universe.space_dimension() == 0
+    && also_universe == Grid(0, UNIVERSE) && also_universe.OK()
+    && empty.space_dimension() == 0 && empty == Grid(0, EMPTY) && empty.OK();
+}
+
+bool
+recycled_inequality_rejected() {
+  Variable A(0), B(1);
+  Constraint_System invalid;
+  invalid.insert(B == 2);
+  invalid.insert(A <= 1);
+  try {
+    Grid unexpected(invalid, Recycle_Input());
+  }
+  catch (const std::invalid_argument&) {
+    return true;
+  }
+  catch (...) {
+  }
+  return false;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -270,4 +334,7 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(recycled_constraint_geometry);
+  DO_TEST(recycled_zero_dim_constraints);
+  DO_TEST(recycled_inequality_rejected);
 END_MAIN
