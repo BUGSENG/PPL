@@ -515,6 +515,77 @@ test19() {
   return ok;
 }
 
+// The reflected unit slope admits sum bounds; slope -2 makes both
+// sums and differences with the free contributor unbounded.
+bool
+test_reflected_free_contributor() {
+  const Variable C(2);
+  for (const dimension_type target_id : {dimension_type(0), dimension_type(1)}) {
+    const Variable target(target_id), free_var(1 - target_id);
+    for (const int slope : {-1, -2}) {
+      C_Polyhedron expected(3);
+      expected.add_constraint(C >= -2);
+      expected.add_constraint(C <= 3);
+      if (slope == -1) {
+        expected.add_constraint(target + free_var >= -3);
+        expected.add_constraint(target + free_var <= 7);
+      }
+      for (const int denominator : {2, -2}) {
+        TOctagonal_Shape input(3);
+        input.add_constraint(target == 7);
+        input.add_constraint(C >= -2);
+        input.add_constraint(C <= 3);
+        C_Polyhedron reference(input.constraints());
+        const Linear_Expression expr
+          = denominator*(slope*free_var + 2*C + 1);
+        reference.affine_image(target, expr, denominator);
+        TOctagonal_Shape result(input);
+        result.affine_image(target, expr, denominator);
+        const C_Polyhedron after(result.constraints());
+        print_constraints(result, "*** reflected free-contributor image ***");
+        if (!input.OK() || !result.OK() || !reference.OK() || !after.OK()
+            || !expected.OK() || after != expected
+            || !after.contains(reference)
+            || !reference.relation_with(point(-3*target - 2*C))
+                 .implies(Poly_Gen_Relation::subsumes())
+            || !reference.relation_with(point(7*target + 3*C))
+                 .implies(Poly_Gen_Relation::subsumes())) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+// Three independent free contributors make every new target unary,
+// sum and difference bound unbounded; an unrelated equality survives.
+bool
+test_multiple_free_contributors() {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  C_Polyhedron expected(5);
+  expected.add_constraint(E == 3);
+
+  for (const int denominator : {1, -2}) {
+    TOctagonal_Shape input(5);
+    input.add_constraint(A == 7);
+    input.add_constraint(E == 3);
+    C_Polyhedron reference(input.constraints());
+    const Linear_Expression expr = denominator*(B + 2*C - D + E);
+    reference.affine_image(A, expr, denominator);
+    TOctagonal_Shape result(input);
+    result.affine_image(A, expr, denominator);
+    const C_Polyhedron after(result.constraints());
+    print_constraints(result, "*** several free-contributor image ***");
+    if (!input.OK() || !result.OK() || !reference.OK() || !after.OK()
+        || !expected.OK() || after != expected
+        || !after.contains(reference)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -537,4 +608,6 @@ BEGIN_MAIN
   DO_TEST(test17);
   DO_TEST(test18);
   DO_TEST(test19);
+  DO_TEST(test_reflected_free_contributor);
+  DO_TEST(test_multiple_free_contributors);
 END_MAIN
