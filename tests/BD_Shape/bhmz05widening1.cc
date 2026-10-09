@@ -367,6 +367,71 @@ test10() {
   return true;
 }
 
+
+bool
+test11() {
+  const Variable A(0), B(1);
+  TBD_Shape previous(2);
+  previous.add_constraint(A - B == 1);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 1);
+  TBD_Shape current(2);
+  current.add_constraint(A - B == 1);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 3);
+  const C_Polyhedron before(current), old(previous);
+
+  unsigned tokens = 2;
+  for (unsigned remaining : {1U, 0U}) {
+    current.BHMZ05_widening_assign(previous, &tokens);
+    if (tokens != remaining || !current.OK()
+        || C_Polyhedron(current) != before)
+      return false;
+  }
+
+  current.BHMZ05_widening_assign(previous, &tokens);
+  C_Polyhedron expected(2);
+  expected.add_constraint(A - B == 1);
+  expected.add_constraint(A >= 0);
+  const C_Polyhedron after(current);
+  // The translation grows after token exhaustion. Its stable lower
+  // bound and the correlated affine hull are retained.
+  print_constraints(current, "*** exhausted BHMZ05 tokens ***");
+  return tokens == 0 && current.OK() && after == expected
+    && after.contains(before) && after.contains(old);
+}
+
+bool
+test12() {
+  const Variable A(0), B(1);
+  TBD_Shape previous(2);
+  previous.add_constraint(A - B == 1);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 3);
+  const C_Polyhedron old(previous);
+
+  TBD_Shape unchanged(previous);
+  unsigned tokens = 2;
+  unchanged.BHMZ05_widening_assign(previous, &tokens);
+  if (tokens != 2 || !unchanged.OK() || C_Polyhedron(unchanged) != old)
+    return false;
+
+  TBD_Shape line(2);
+  line.add_constraint(A - B == 1);
+  TBD_Shape strip(2);
+  strip.add_constraint(A - B >= 0);
+  strip.add_constraint(A - B <= 2);
+  C_Polyhedron expected(2);
+  expected.add_constraint(A - B >= 0);
+  expected.add_constraint(A - B <= 2);
+  strip.BHMZ05_widening_assign(line, &tokens);
+  // An increase in affine dimension is already a widening step and
+  // does not spend a token intended to delay a loss of precision.
+  print_constraints(strip, "*** BHMZ05 affine dimension growth ***");
+  return tokens == 2 && strip.OK() && C_Polyhedron(strip) == expected
+    && expected.contains(C_Polyhedron(line));
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -380,4 +445,6 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(test11);
+  DO_TEST(test12);
 END_MAIN
