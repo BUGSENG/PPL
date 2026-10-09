@@ -21,6 +21,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 
+#include <array>
+
 namespace {
 
 bool
@@ -200,10 +202,76 @@ test03() {
   return ok;
 }
 
+bool
+constant_constraint_propagation() {
+  const Variable A(0);
+  TBox bounded(1);
+  bounded.add_constraint(A >= 0);
+  bounded.add_constraint(A <= 1);
+
+  const std::array<TBox, 4> inputs = {{
+    bounded, TBox(1, EMPTY), TBox(0, UNIVERSE), TBox(0, EMPTY)
+  }};
+  const std::array<Constraint, 9> constraints = {{
+    Linear_Expression(0) == 0,
+    Linear_Expression(0) == 1,
+    Linear_Expression(1) == 0,
+    Linear_Expression(0) >= 0,
+    Linear_Expression(0) > 0,
+    Linear_Expression(1) >= 0,
+    Linear_Expression(-1) >= 0,
+    Linear_Expression(1) > 0,
+    Linear_Expression(-1) > 0
+  }};
+  // These truth values are independent of the constraint classifiers.
+  const std::array<bool, 9> truths = {{
+    true, false, false, true, false, true, false, true, false
+  }};
+
+  bool ok = true;
+  for (std::size_t i = 0; i < inputs.size(); ++i) {
+    const TBox& input = inputs[i];
+    const TBox snapshot(input);
+    const dimension_type dim = input.space_dimension();
+    for (std::size_t j = 0; j < constraints.size(); ++j) {
+      const Constraint& c = constraints[j];
+      const Constraint saved_constraint(c);
+      const TBox expected = truths[j] ? input : TBox(dim, EMPTY);
+
+      TBox direct(input);
+      direct.propagate_constraint(c);
+      Constraint_System cs;
+      cs.insert(c);
+      const Constraint_System saved_system(cs);
+      TBox system(input);
+      system.propagate_constraints(cs, 1);
+      TBox refined(input);
+      refined.refine_with_constraint(c);
+
+      const bool direct_ok = direct == expected;
+      const bool system_ok = system == expected;
+      const bool refine_ok = refined == expected;
+      const bool invariants = direct.space_dimension() == dim
+        && system.space_dimension() == dim
+        && refined.space_dimension() == dim
+        && direct.OK() && system.OK() && refined.OK()
+        && input == snapshot && input.OK()
+        && c == saved_constraint && cs == saved_system;
+      nout << "constant box propagation: input=" << i << " case=" << j
+           << " direct=" << direct_ok << " system=" << system_ok
+           << " refine=" << refine_ok << " invariants=" << invariants
+           << std::endl;
+      ok = direct_ok && system_ok && refine_ok && invariants && ok;
+    }
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST_F8(test02);
   DO_TEST(test03);
+  DO_TEST(constant_constraint_propagation);
 END_MAIN

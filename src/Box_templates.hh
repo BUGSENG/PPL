@@ -2653,8 +2653,9 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
   if (last_k == c_space_dim + 1) {
     // Constraint c is trivial: check if it is inconsistent.
     if (c_inhomogeneous_term < 0
-        || (c_inhomogeneous_term == 0
-            && c_type != Constraint::NONSTRICT_INEQUALITY)) {
+        || (c_type == Constraint::EQUALITY && c_inhomogeneous_term != 0)
+        || (c_type == Constraint::STRICT_INEQUALITY
+            && c_inhomogeneous_term == 0)) {
       set_empty();
     }
     return;
