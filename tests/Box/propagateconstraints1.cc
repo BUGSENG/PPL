@@ -267,6 +267,106 @@ constant_constraint_propagation() {
   return ok;
 }
 
+template <typename Box_Type>
+bool
+bounded_propagation_history(const char* policy) {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+
+  Box_Type chain(3);
+  chain.add_constraint(C >= 0);
+  chain.add_constraint(C <= 1);
+  const Box_Type chain_input(chain);
+  Constraint_System chain_constraints;
+  chain_constraints.insert(A - B == 1);
+  chain_constraints.insert(B - C == 1);
+  const Constraint_System saved_chain_constraints(chain_constraints);
+
+  // The relational intersection is the segment from (2,1,0) to (3,2,1).
+  NNC_Polyhedron segment(3, EMPTY);
+  segment.add_generator(point(2*A + B));
+  segment.add_generator(point(3*A + 2*B + C));
+  Rational_Box projection(3);
+  projection.add_constraint(A >= 2);
+  projection.add_constraint(A <= 3);
+  projection.add_constraint(B >= 1);
+  projection.add_constraint(B <= 2);
+  projection.add_constraint(C >= 0);
+  projection.add_constraint(C <= 1);
+  Rational_Box first_envelope(3);
+  first_envelope.add_constraint(B >= 1);
+  first_envelope.add_constraint(B <= 2);
+  first_envelope.add_constraint(C >= 0);
+  first_envelope.add_constraint(C <= 1);
+
+  bool ok = true;
+  const std::array<dimension_type, 3> caps = {{ 1, 8, 8 }};
+  for (std::size_t i = 0; i < caps.size(); ++i) {
+    const Box_Type previous(chain);
+    chain.propagate_constraints(chain_constraints, caps[i]);
+    const Rational_Box actual(chain);
+    // B is bounded after one pass regardless of row order; A may need two.
+    const bool geometry = actual.contains(projection)
+      && NNC_Polyhedron(actual).contains(segment)
+      && previous.contains(chain)
+      && (i == 0 ? first_envelope.contains(actual) : actual == projection);
+    const bool invariants = chain.space_dimension() == 3 && chain.OK()
+      && chain_input.space_dimension() == 3 && chain_input.OK()
+      && chain_constraints == saved_chain_constraints;
+    nout << "bounded box chain: policy=" << policy << " stage=" << i
+         << " geometry=" << geometry << " invariants=" << invariants
+         << std::endl;
+    ok = geometry && invariants && ok;
+  }
+
+  Box_Type cycle(2);
+  cycle.add_constraint(A >= 0);
+  cycle.add_constraint(A <= 1);
+  cycle.add_constraint(B >= 0);
+  cycle.add_constraint(B <= 1);
+  const Box_Type cycle_input(cycle);
+  Constraint_System cycle_constraints;
+  cycle_constraints.insert(2*A <= B);
+  cycle_constraints.insert(2*B <= A);
+  const Constraint_System saved_cycle_constraints(cycle_constraints);
+  Rational_Box origin(2);
+  origin.add_constraint(A == 0);
+  origin.add_constraint(B == 0);
+
+  Coefficient denominator = 1;
+  // Each complete pass halves both upper bounds, independently of row order.
+  // Limit every call: exact rational bounds need not reach zero in finite time.
+  for (unsigned int i = 1; i <= 4; ++i) {
+    const Box_Type previous(cycle);
+    cycle.propagate_constraints(cycle_constraints, 1);
+    denominator *= 2;
+    Rational_Box envelope(2);
+    envelope.add_constraint(A >= 0);
+    envelope.add_constraint(denominator*A <= 1);
+    envelope.add_constraint(B >= 0);
+    envelope.add_constraint(denominator*B <= 1);
+    const Rational_Box actual(cycle);
+    const bool geometry = actual.contains(origin)
+      && envelope.contains(actual) && previous.contains(cycle);
+    const bool invariants = cycle.space_dimension() == 2 && cycle.OK()
+      && cycle_input.space_dimension() == 2 && cycle_input.OK()
+      && cycle_constraints == saved_cycle_constraints;
+    nout << "bounded box cycle: policy=" << policy << " step=" << i
+         << " geometry=" << geometry << " invariants=" << invariants
+         << std::endl;
+    ok = geometry && invariants && ok;
+  }
+  return ok;
+}
+
+bool
+bounded_constraint_propagation() {
+  const bool canonical = bounded_propagation_history<Rational_Box>("canonical");
+  const bool configured = bounded_propagation_history<TBox>("configured");
+  return canonical && configured;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -274,4 +374,5 @@ BEGIN_MAIN
   DO_TEST_F8(test02);
   DO_TEST(test03);
   DO_TEST(constant_constraint_propagation);
+  DO_TEST(bounded_constraint_propagation);
 END_MAIN
