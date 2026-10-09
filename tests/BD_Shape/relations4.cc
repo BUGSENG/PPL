@@ -536,6 +536,69 @@ correlated_polygon_boundary_relations() {
   return true;
 }
 
+
+bool
+wedge_and_strip_generator_relations() {
+  const Variable A(0);
+  const Variable B(1);
+  Constraint_System bounds(B >= 0);
+  bounds.insert(A - B >= 0);
+  bounds.insert(A - B <= 1);
+  TBD_Shape wedge(bounds);
+  const TBD_Shape saved_wedge(wedge);
+  Generator_System generators;
+  generators.insert(point(0*A + 0*B));
+  generators.insert(point(A));
+  generators.insert(ray(A + B));
+  const C_Polyhedron literal_wedge(generators);
+  if (wedge.space_dimension() != 2 || !wedge.OK()
+      || C_Polyhedron(wedge) != literal_wedge)
+    return false;
+
+  // Points satisfy B>=0 and 0<=A-B<=1. Recession directions must
+  // satisfy dB>=0 and dA=dB; a line also needs the opposite direction.
+  const std::array<Generator, 7> queries = {{
+    point(0*A + 0*B), point(2*A + B), point(B),
+    ray(A + B), ray(A), ray(B), line(A + B)
+  }};
+  const std::array<Poly_Gen_Relation, 7> expected = {{
+    Poly_Gen_Relation::subsumes(), Poly_Gen_Relation::subsumes(),
+    Poly_Gen_Relation::nothing(), Poly_Gen_Relation::subsumes(),
+    Poly_Gen_Relation::nothing(), Poly_Gen_Relation::nothing(),
+    Poly_Gen_Relation::nothing()
+  }};
+  for (unsigned i = 0; i != 7; ++i) {
+    const Poly_Gen_Relation result = wedge.relation_with(queries[i]);
+    using namespace IO_Operators;
+    nout << "BD wedge generator: case=" << i
+         << ", relation=" << result << ", expected=" << expected[i] << '\n';
+    if (result != expected[i] || wedge.space_dimension() != 2
+        || !wedge.OK() || wedge != saved_wedge
+        || C_Polyhedron(wedge) != literal_wedge)
+      return false;
+  }
+
+  Constraint_System strip_bounds(A - B >= 0);
+  strip_bounds.insert(A - B <= 1);
+  TBD_Shape strip(strip_bounds);
+  const TBD_Shape saved_strip(strip);
+  Generator_System strip_generators;
+  strip_generators.insert(point(0*A + 0*B));
+  strip_generators.insert(point(A));
+  strip_generators.insert(line(A + B));
+  const C_Polyhedron literal_strip(strip_generators);
+  if (strip.space_dimension() != 2 || !strip.OK()
+      || C_Polyhedron(strip) != literal_strip)
+    return false;
+  const Poly_Gen_Relation result = strip.relation_with(line(A + B));
+  using namespace IO_Operators;
+  nout << "BD strip generator: case=0, relation=" << result
+       << ", expected=" << Poly_Gen_Relation::subsumes() << '\n';
+  return result == Poly_Gen_Relation::subsumes()
+    && strip.space_dimension() == 2 && strip.OK()
+    && strip == saved_strip && C_Polyhedron(strip) == literal_strip;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -558,4 +621,5 @@ BEGIN_MAIN
   DO_TEST(test17);
   DO_TEST(proper_congruence_functional_relations);
   DO_TEST(correlated_polygon_boundary_relations);
+  DO_TEST(wedge_and_strip_generator_relations);
 END_MAIN
