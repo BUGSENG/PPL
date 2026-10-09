@@ -321,6 +321,61 @@ test12() {
   return ok;
 }
 
+bool
+lazy_time_elapse_operands() {
+  const Variable A(0), B(1);
+  const Grid empty(2, EMPTY);
+  bool ok = true;
+  for (unsigned int operand = 0; operand != 2; ++operand) {
+    Grid pending(2);
+    pending.add_congruence((A %= 0) / 2);
+    pending.add_congruence((A %= 1) / 2);
+    Grid point_grid(2, EMPTY);
+    point_grid.add_grid_generator(grid_point(A + B));
+    Grid receiver(operand == 0 ? pending : point_grid);
+    const Grid donor(operand == 0 ? point_grid : pending);
+    const Grid saved_donor(donor);
+    // Keep the contradiction pending until the operation under test.
+    receiver.time_elapse_assign(donor);
+    const Grid expected_donor(operand == 0 ? point_grid : empty);
+    const bool geometry = receiver == empty;
+    const bool preserved = donor == expected_donor && donor == saved_donor;
+    const bool invariants = receiver.space_dimension() == 2 && receiver.OK()
+      && donor.space_dimension() == 2 && donor.OK();
+    nout << "lazy grid time elapse: empty-operand=" << operand
+         << " geometry=" << geometry << " preserved=" << preserved
+         << " invariants=" << invariants << '\n';
+    ok = geometry && preserved && invariants && ok;
+  }
+
+  Grid receiver(2);
+  receiver.add_constraint(2*A == 1);
+  receiver.add_constraint(3*B == 1);
+  const Grid input(receiver);
+  Grid pending_donor(2);
+  pending_donor.add_constraint(3*A == 1);
+  pending_donor.add_constraint(2*B == -1);
+  const Grid donor(pending_donor);
+  const Grid saved_donor(donor);
+  // For singleton grids p and q, the exact result is p+Z*q.
+  Grid expected(2, EMPTY);
+  expected.add_grid_generator(grid_point(3*A + 2*B, 6));
+  expected.add_grid_generator(parameter(2*A - 3*B, 6));
+  receiver.time_elapse_assign(donor);
+  Grid expected_input(2, EMPTY);
+  expected_input.add_grid_generator(grid_point(3*A + 2*B, 6));
+  Grid expected_donor(2, EMPTY);
+  expected_donor.add_grid_generator(grid_point(2*A - 3*B, 6));
+  const bool geometry = receiver == expected;
+  const bool preserved = input == expected_input
+    && donor == expected_donor && donor == saved_donor;
+  const bool invariants = receiver.space_dimension() == 2 && receiver.OK()
+    && donor.space_dimension() == 2 && donor.OK();
+  nout << "lazy grid time elapse: fractional-points geometry=" << geometry
+       << " preserved=" << preserved << " invariants=" << invariants << '\n';
+  return geometry && preserved && invariants && ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -336,4 +391,5 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST_F8(test12);
+  DO_TEST(lazy_time_elapse_operands);
 END_MAIN
