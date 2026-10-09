@@ -794,6 +794,74 @@ floating_large_rhs_propagation() {
   return ok;
 }
 
+template <typename Boundary>
+Coefficient
+literal_binary_maximum() {
+  static_assert(std::numeric_limits<Boundary>::radix == 2,
+                "These configured floating boundaries are binary.");
+  Coefficient result = 1;
+  result <<= std::numeric_limits<Boundary>::digits;
+  --result;
+  result <<= std::numeric_limits<Boundary>::max_exponent
+    - std::numeric_limits<Boundary>::digits;
+  return result;
+}
+
+bool
+floating_finite_product_propagation() {
+  typedef FP_Interval::boundary_type Boundary;
+  typedef Select_Temp_Boundary_Type<Boundary>::type Temporary;
+  const Variable A(0);
+  const Variable B(1);
+  // Both inputs convert exactly: a single binary power and native maximum.
+  Coefficient coefficient = 1;
+  coefficient <<= std::numeric_limits<Temporary>::max_exponent - 2;
+  const Coefficient maximum = literal_binary_maximum<Boundary>();
+  const Coefficient product = coefficient*maximum;
+  const Coefficient temporary_maximum = literal_binary_maximum<Temporary>();
+  const bool coefficient_finite = coefficient <= temporary_maximum;
+  const bool product_overflows = product > temporary_maximum;
+  if (!coefficient_finite || !product_overflows) {
+    return false;
+  }
+  const std::array<int, 2> signs = {{ -1, 1 }};
+  bool ok = true;
+  for (const int sign : signs) {
+    FP_Interval_Abstract_Store input(2);
+    input.add_constraint(sign*A >= 0);
+    input.add_constraint(B == sign*maximum);
+    const FP_Interval_Abstract_Store snapshot(input);
+    NNC_Polyhedron literal_input(2);
+    literal_input.add_constraint(sign*A >= 0);
+    literal_input.add_constraint(B == sign*maximum);
+    if (!input.OK() || NNC_Polyhedron(input) != literal_input) {
+      return false;
+    }
+    const Constraint c = A - coefficient*B == 0;
+    const Constraint saved(c);
+    FP_Interval_Abstract_Store result(input);
+    result.propagate_constraint(c);
+
+    // A=K*B leaves a literal exact point; conservative overflow is allowed.
+    NNC_Polyhedron projection(2, EMPTY);
+    projection.add_generator(point(sign*product*A + sign*maximum*B));
+    const bool geometry = propagation_geometry(result, input, projection,
+                                                literal_input, false);
+    const bool preserved = input == snapshot && input.OK() && c == saved;
+    nout << "floating finite product: sign=" << sign
+         << " coefficient-finite=" << coefficient_finite
+         << " product-overflows=" << product_overflows
+         << " geometry=" << geometry << " preserved=" << preserved
+         << std::endl;
+    if (!geometry) {
+      print_constraints(result, "*** actual finite-input overflow ***");
+      print_constraints(projection, "*** exact product point ***");
+    }
+    ok = geometry && preserved && ok;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -808,4 +876,5 @@ BEGIN_MAIN
   DO_TEST(floating_overflow_propagation);
   DO_TEST(floating_coupled_equality_propagation);
   DO_TEST(floating_large_rhs_propagation);
+  DO_TEST(floating_finite_product_propagation);
 END_MAIN
