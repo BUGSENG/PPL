@@ -453,6 +453,37 @@ test22() {
   return ok;
 }
 
+
+// Swapping axes preserves divisors; a line may need its sign normalized.
+bool
+generator_coordinate_swaps() {
+  Variable A(0), B(1);
+  Grid_Generator point = grid_point(-2*A + 4*B, 3);
+  Grid_Generator step = parameter(-2*A + 4*B, 3);
+  Grid_Generator line = grid_line(-2*A + 4*B);
+  const Grid_Generator original_point(point);
+  const Grid_Generator original_step(step);
+  const Grid_Generator original_line(line);
+
+  point.swap_space_dimensions(A, B);
+  step.swap_space_dimensions(A, B);
+  line.swap_space_dimensions(A, B);
+  if (point != grid_point(4*A - 2*B, 3)
+      || step != parameter(4*A - 2*B, 3)
+      || line != grid_line(2*A - B)
+      || !point.OK() || !step.OK() || !line.OK()) {
+    return false;
+  }
+  point.swap_space_dimensions(A, B);
+  step.swap_space_dimensions(A, B);
+  line.swap_space_dimensions(A, B);
+  point.swap_space_dimensions(A, A);
+  step.swap_space_dimensions(B, B);
+  line.swap_space_dimensions(A, A);
+  return point == original_point && step == original_step
+    && line == original_line && point.OK() && step.OK() && line.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -478,4 +509,5 @@ BEGIN_MAIN
   DO_TEST(test20);
   DO_TEST(test21);
   DO_TEST(test22);
+  DO_TEST(generator_coordinate_swaps);
 END_MAIN
