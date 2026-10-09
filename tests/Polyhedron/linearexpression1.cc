@@ -207,6 +207,72 @@ linear_combination_coefficients() {
   return ok;
 }
 
+bool
+linear_expression_ordering() {
+  struct Case {
+    Expression_Coefficients x;
+    Expression_Coefficients y;
+    int x_constant;
+    int y_constant;
+    dimension_type x_dimension;
+    dimension_type y_dimension;
+    Representation x_representation;
+    Representation y_representation;
+    int expected;
+  };
+  // Homogeneous coefficients are compared from Variable(0) upward, before
+  // the constant. A homogeneous difference has magnitude 2, a constant
+  // difference magnitude 1. Trailing zero dimensions do not affect this order.
+  const std::array<Case, 9> cases = {{
+    {{{2, 0, -3, 0, 0, 0, 0}}, {{2, 0, -3, 0, 0, 0, 0}},
+      7, 7, 3, 3, DENSE, DENSE, 0},
+    {{{2, 0, -3, 0, 0, 0, 0}}, {{2, 0, -3, 0, 0, 0, 0}},
+      7, 7, 3, 3, DENSE, SPARSE, 0},
+    {{{2, 0, -3, 0, 0, 0, 0}}, {{2, 0, -3, 0, 0, 0, 0}},
+      7, 7, 3, 3, SPARSE, DENSE, 0},
+    {{{2, 0, -3, 0, 0, 0, 0}}, {{2, 0, -3, 0, 0, 0, 0}},
+      7, 7, 3, 3, SPARSE, SPARSE, 0},
+    {{{0, 0, -3, 0, 0, 0, 0}}, {{-1, 0, -3, 0, 0, 0, 0}},
+      -9, 9, 3, 3, SPARSE, DENSE, 2},
+    {{{2, 0, -3, 0, 0, 0, 0}}, {{2, 0, -2, 0, 0, 0, 0}},
+      9, -9, 3, 3, DENSE, SPARSE, -2},
+    {{{2, 0, 0, 0, 0, 0, 0}}, {{2, 0, 0, 0, 0, -4, 0}},
+      -9, 9, 1, 6, SPARSE, DENSE, 2},
+    {{{2, 0, -3, 0, 0, 0, 0}}, {{2, 0, -3, 0, 0, 0, 0}},
+      7, 7, 3, 6, DENSE, SPARSE, 0},
+    {{{2, 0, -3, 0, 0, 0, 0}}, {{2, 0, -3, 0, 0, 0, 0}},
+      8, 7, 5, 5, SPARSE, DENSE, 1}
+  }};
+  bool ok = true;
+  unsigned index = 0;
+  for (const Case& c : cases) {
+    const Linear_Expression x
+      = literal_expression(c.x, c.x_constant, c.x_dimension,
+                           c.x_representation);
+    const Linear_Expression y
+      = literal_expression(c.y, c.y_constant, c.y_dimension,
+                           c.y_representation);
+    const bool ordered
+      = compare(x, y) == c.expected && compare(y, x) == -c.expected
+        && compare(x, x) == 0 && compare(y, y) == 0;
+    // Equality includes the stored dimension; its positive controls use
+    // equally sized expressions in each of the four representation pairs.
+    const bool equal = c.expected == 0 && c.x_dimension == c.y_dimension;
+    const bool equality
+      = x.is_equal_to(y) == equal && y.is_equal_to(x) == equal;
+    const bool preserved
+      = has_literal_coefficients(x, c.x, c.x_constant, c.x_dimension,
+                                 c.x_representation)
+        && has_literal_coefficients(y, c.y, c.y_constant, c.y_dimension,
+                                    c.y_representation);
+    nout << "linear expression ordering: case=" << index++
+         << " ordered=" << ordered << " equality=" << equality
+         << " preserved=" << preserved << endl;
+    ok &= ordered && equality && preserved;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -214,4 +280,5 @@ BEGIN_MAIN
   DO_TEST(test02);
   DO_TEST(test03);
   DO_TEST(linear_combination_coefficients);
+  DO_TEST(linear_expression_ordering);
 END_MAIN
