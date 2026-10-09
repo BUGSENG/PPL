@@ -486,6 +486,56 @@ proper_congruence_functional_relations() {
   return true;
 }
 
+
+bool
+correlated_polygon_boundary_relations() {
+  const Variable A(0);
+  const Variable B(1);
+  Constraint_System bounds(B >= 0);
+  bounds.insert(A >= B);
+  bounds.insert(A <= 2);
+  bounds.insert(A - B <= 1);
+  TBD_Shape shape(bounds);
+  const TBD_Shape saved_shape(shape);
+  Generator_System vertices;
+  vertices.insert(point(0*A + 0*B));
+  vertices.insert(point(A));
+  vertices.insert(point(2*A + B));
+  vertices.insert(point(2*A + 2*B));
+  const C_Polyhedron literal_polygon(vertices);
+  if (shape.space_dimension() != 2 || !shape.OK()
+      || C_Polyhedron(shape) != literal_polygon)
+    return false;
+
+  // Values of 2*A-B at the four vertices are 0, 2, 3 and 2.
+  // Both extrema are attained, so a strict endpoint inequality
+  // excludes a genuine face without excluding the entire polygon.
+  const Linear_Expression expression = 2*A - B;
+  const std::array<Constraint, 6> queries = {{
+    expression >= 0, expression > 0, expression <= 3,
+    expression < 3, expression > 3, expression == 3
+  }};
+  const std::array<Poly_Con_Relation, 6> expected = {{
+    Poly_Con_Relation::is_included(),
+    Poly_Con_Relation::strictly_intersects(),
+    Poly_Con_Relation::is_included(),
+    Poly_Con_Relation::strictly_intersects(),
+    Poly_Con_Relation::is_disjoint(),
+    Poly_Con_Relation::strictly_intersects()
+  }};
+  for (unsigned i = 0; i != 6; ++i) {
+    const Poly_Con_Relation result = shape.relation_with(queries[i]);
+    using namespace IO_Operators;
+    nout << "BD polygon boundary: case=" << i
+         << ", relation=" << result << ", expected=" << expected[i] << '\n';
+    if (result != expected[i] || shape.space_dimension() != 2
+        || !shape.OK() || shape != saved_shape
+        || C_Polyhedron(shape) != literal_polygon)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -507,4 +557,5 @@ BEGIN_MAIN
   DO_TEST(test16);
   DO_TEST(test17);
   DO_TEST(proper_congruence_functional_relations);
+  DO_TEST(correlated_polygon_boundary_relations);
 END_MAIN
