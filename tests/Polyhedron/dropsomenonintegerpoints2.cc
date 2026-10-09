@@ -60,7 +60,7 @@ test02() {
   print_constraints(ph1, "*** ph1 ***");
   print_constraints(ph2, "*** ph2 ***");
 
-  NNC_Polyhedron known_result1(0, EMPTY);
+  NNC_Polyhedron known_result1(0, UNIVERSE);
   NNC_Polyhedron known_result2(ph2);
 
   ph1.drop_some_non_integer_points();

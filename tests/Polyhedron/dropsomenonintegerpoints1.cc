@@ -57,7 +57,7 @@ test02() {
   print_constraints(ph1, "*** ph1 ***");
   print_constraints(ph2, "*** ph2 ***");
 
-  C_Polyhedron known_result1(0, EMPTY);
+  C_Polyhedron known_result1(0, UNIVERSE);
   C_Polyhedron known_result2(ph2);
 
   ph1.drop_some_non_integer_points();
@@ -161,6 +161,38 @@ test06() {
   return ok;
 }
 
+// The empty coordinate tuple is an integer point. Tightening all zero
+// coordinates agrees with explicitly selecting no coordinates.
+bool
+test07() {
+  const Complexity_Class complexities[] = {
+    ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY
+  };
+  const C_Polyhedron known_result(0, UNIVERSE);
+  for (const Complexity_Class complexity : complexities) {
+    C_Polyhedron all_coordinates(0, UNIVERSE);
+    all_coordinates.drop_some_non_integer_points(complexity);
+    C_Polyhedron no_coordinates(0, UNIVERSE);
+    no_coordinates.drop_some_non_integer_points(Variables_Set(), complexity);
+    C_Polyhedron empty(0, EMPTY);
+    empty.drop_some_non_integer_points(complexity);
+    C_Polyhedron no_empty_coordinates(0, EMPTY);
+    no_empty_coordinates.drop_some_non_integer_points(Variables_Set(),
+                                                     complexity);
+    if (all_coordinates != known_result
+        || no_coordinates != known_result
+        || !all_coordinates.contains_integer_point()
+        || !no_coordinates.contains_integer_point()
+        || !empty.is_empty() || empty.contains_integer_point()
+        || !no_empty_coordinates.is_empty()
+        || no_empty_coordinates.contains_integer_point()
+        || !all_coordinates.OK() || !no_coordinates.OK()
+        || !empty.OK() || !no_empty_coordinates.OK())
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -170,4 +202,5 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(test05);
   DO_TEST(test06);
+  DO_TEST(test07);
 END_MAIN

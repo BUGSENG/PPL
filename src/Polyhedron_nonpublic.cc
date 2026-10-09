@@ -2240,7 +2240,6 @@ PPL::Polyhedron::drop_some_non_integer_points(const Variables_Set* vars_p,
   // A zero-dimensional, universe polyhedron has, by convention, an
   // integer point.
   if (space_dim == 0) {
-    set_empty();
     return;
   }
 
