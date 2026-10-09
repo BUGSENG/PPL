@@ -276,6 +276,56 @@ test10() {
   return ok;
 }
 
+bool
+check_cross_variable_unit_preimage(bool reflected) {
+  const Variable C(2);
+  const int sign = reflected ? -1 : 1;
+  const int offset = reflected ? 3 : 1;
+
+  for (const dimension_type target_id : {dimension_type(0), dimension_type(1)}) {
+    const Variable target(target_id), source(1 - target_id);
+    C_Polyhedron expected(3);
+    expected.add_constraint(source >= 0);
+    expected.add_constraint(source <= 2);
+    expected.add_constraint(C == 4);
+    for (const int denominator : {2, -2}) {
+      TOctagonal_Shape input(3);
+      input.add_constraint(source >= 0);
+      input.add_constraint(source <= 2);
+      input.add_constraint(target - sign*source == offset);
+      input.add_constraint(C == 4);
+      C_Polyhedron reference(input.constraints());
+      const Linear_Expression expr = denominator*(sign*source + offset);
+      reference.affine_preimage(target, expr, denominator);
+      TOctagonal_Shape result(input);
+      result.affine_preimage(target, expr, denominator);
+      const C_Polyhedron after(result.constraints());
+      print_constraints(result, "*** cross-variable unit preimage ***");
+      // The post-state equality becomes a tautology.  The old target
+      // is free, the source stays in [0,2], and C remains equal to 4.
+      if (!input.OK() || !result.OK() || !reference.OK() || !after.OK()
+          || !expected.OK() || reference != expected || after != expected
+          || !after.relation_with(point(-7*target + 4*C))
+               .implies(Poly_Gen_Relation::subsumes())
+          || !after.relation_with(point(7*target + 2*source + 4*C))
+               .implies(Poly_Gen_Relation::subsumes())) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+test_cross_variable_positive_unit_preimage() {
+  return check_cross_variable_unit_preimage(false);
+}
+
+bool
+test_cross_variable_negative_unit_preimage() {
+  return check_cross_variable_unit_preimage(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -289,4 +339,6 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(test_cross_variable_positive_unit_preimage);
+  DO_TEST(test_cross_variable_negative_unit_preimage);
 END_MAIN
