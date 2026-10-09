@@ -515,6 +515,83 @@ test16() {
 }
 
 
+// The right hand side has lower dimension than the overwritten variable.
+// C' = (A - 1)/2 modulo 3 and C' = 1 require A = 3 modulo 6.
+bool
+test17() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+
+  Grid known_gr(3, EMPTY);
+  known_gr.add_grid_generator(grid_point(3*A + 5*B));
+  known_gr.add_grid_generator(parameter(6*A));
+  known_gr.add_grid_generator(grid_line(C));
+
+  for (int sign = -1; sign <= 1; sign += 2) {
+    Grid gr(3);
+    gr.add_constraint(B == 5);
+    gr.add_constraint(C == 1);
+    gr.generalized_affine_preimage(C, EQUAL, A - 1, 2, sign*3);
+    print_congruences(gr, "*** lower-dimensional modular preimage ***");
+    if (gr != known_gr || gr.space_dimension() != 3) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// The input is nonempty, but C' = A/2 modulo 1 is incompatible with
+// an even A and C' = 1/2.  Forgetting C must not make the result nonempty.
+bool
+test18() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+
+  Grid gr(3);
+  gr.add_congruence((A %= 0) / 2);
+  gr.add_constraint(B == 5);
+  gr.add_constraint(2*C == 1);
+  if (gr.is_empty()) {
+    return false;
+  }
+
+  gr.generalized_affine_preimage(C, EQUAL, A, 2, -1);
+  Grid known_gr(3, EMPTY);
+  print_congruences(gr, "*** incompatible modular preimage ***");
+  return gr == known_gr && gr.space_dimension() == 3;
+}
+
+// The target is absent from a right hand side of greater dimension.
+// With D = 7, C' = (A + D - 1)/2 modulo 3 and C' = 1
+// require A = -4 modulo 6; B and D keep their fixed values.
+bool
+test19() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+
+  Grid known_gr(4, EMPTY);
+  known_gr.add_grid_generator(grid_point(-4*A + 5*B + 7*D));
+  known_gr.add_grid_generator(parameter(6*A));
+  known_gr.add_grid_generator(grid_line(C));
+
+  for (int sign = -1; sign <= 1; sign += 2) {
+    Grid gr(4);
+    gr.add_constraint(B == 5);
+    gr.add_constraint(C == 1);
+    gr.add_constraint(D == 7);
+    gr.generalized_affine_preimage(C, EQUAL, A + D - 1, 2, sign*3);
+    print_congruences(gr, "*** absent target in larger modular preimage ***");
+    if (gr != known_gr || gr.space_dimension() != 4) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 
@@ -535,4 +612,7 @@ BEGIN_MAIN
   DO_TEST(test14);
   DO_TEST(test15);
   DO_TEST(test16);
+  DO_TEST(test17);
+  DO_TEST(test18);
+  DO_TEST(test19);
 END_MAIN
