@@ -274,6 +274,71 @@ linear_expression_ordering() {
 }
 
 bool
+linear_combination_destination_tails() {
+  struct Case {
+    Expression_Coefficients x;
+    int x_constant;
+    dimension_type x_dimension;
+    Expression_Coefficients y;
+    int y_constant;
+    dimension_type y_dimension;
+    int c1;
+    int c2;
+    Expression_Coefficients expected;
+    int constant;
+  };
+  const std::array<Case, 3> cases = {{
+    // The existing implementation left A unscaled in this minimal example.
+    {{{1, 0, 0, 0, 0, 0, 0}}, 0, 1,
+      {{0, 0, 0, 0, 0, 0, 0}}, 3, 0, 2, 1,
+      {{2, 0, 0, 0, 0, 0, 0}}, 3},
+    // Scale a shared prefix and every destination-only coefficient.
+    {{{2, 0, -3, 0, 4, 0, 7}}, -5, 7,
+      {{1, 0, 0, 0, 0, 0, 0}}, 3, 1, -2, 3,
+      {{-1, 0, 6, 0, -8, 0, -14}}, 19},
+    // A zero multiplier also clears the destination-only tail.
+    {{{2, 0, -3, 0, 4, 0, 7}}, -5, 7,
+      {{0, 0, 0, 0, 0, 0, 0}}, 3, 0, 0, -2,
+      {{0, 0, 0, 0, 0, 0, 0}}, -6}
+  }};
+  const std::array<Representation, 2> representations = {{DENSE, SPARSE}};
+  bool ok = true;
+  unsigned index = 0;
+  for (const Case& c : cases) {
+    for (Representation x_representation : representations) {
+      for (Representation y_representation : representations) {
+        for (unsigned method = (c.c1 == 0 || c.c2 == 0 ? 1 : 0);
+             method < 2; ++method) {
+          Linear_Expression x
+            = literal_expression(c.x, c.x_constant, c.x_dimension,
+                                 x_representation);
+          const Linear_Expression y
+            = literal_expression(c.y, c.y_constant, c.y_dimension,
+                                 y_representation);
+          if (method == 0) {
+            x.linear_combine(y, Coefficient(c.c1), Coefficient(c.c2));
+          }
+          else {
+            x.linear_combine_lax(y, Coefficient(c.c1), Coefficient(c.c2));
+          }
+          const bool geometry
+            = has_literal_coefficients(x, c.expected, c.constant,
+                                       c.x_dimension, x_representation);
+          const bool preserved
+            = has_literal_coefficients(y, c.y, c.y_constant, c.y_dimension,
+                                       y_representation);
+          nout << "linear combination destination tail: case=" << index++
+               << " lax=" << method << " coefficients=" << geometry
+               << " preserved=" << preserved << endl;
+          ok &= geometry && preserved;
+        }
+      }
+    }
+  }
+  return ok;
+}
+
+bool
 linear_expression_self_assignments() {
   const Expression_Coefficients input = {{2, 0, -3, 4, 0, 0, 0}};
   const std::array<Representation, 2> representations = {{DENSE, SPARSE}};
@@ -393,6 +458,7 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(linear_combination_coefficients);
   DO_TEST(linear_expression_ordering);
+  DO_TEST(linear_combination_destination_tails);
   DO_TEST(linear_expression_self_assignments);
   DO_TEST(owned_scalar_arithmetic);
   DO_TEST(distinct_source_scalar_combination);

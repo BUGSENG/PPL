@@ -150,10 +150,17 @@ Linear_Expression_Impl<Row>
   PPL_EXPECT(!coefficient_is_owned(c2));
   PPL_ASSERT(c1 != 0);
   PPL_ASSERT(c2 != 0);
-  if (space_dimension() < y.space_dimension()) {
-    set_space_dimension(y.space_dimension());
+  const dimension_type x_space_dim = space_dimension();
+  const dimension_type y_space_dim = y.space_dimension();
+  if (x_space_dim != y_space_dim) {
+    if (x_space_dim < y_space_dim) {
+      set_space_dimension(y_space_dim);
+    }
+    else if (c1 != 1) {
+      mul_assign(c1, y_space_dim + 1, x_space_dim + 1);
+    }
   }
-  linear_combine(y, c1, c2, 0, y.space_dimension() + 1);
+  linear_combine(y, c1, c2, 0, y_space_dim + 1);
   PPL_ASSERT(OK());
 }
 
@@ -167,10 +174,17 @@ Linear_Expression_Impl<Row>
   PPL_EXPECT(static_cast<const void*>(this) != static_cast<const void*>(&y));
   PPL_EXPECT(!coefficient_is_owned(c1));
   PPL_EXPECT(!coefficient_is_owned(c2));
-  if (space_dimension() < y.space_dimension()) {
-    set_space_dimension(y.space_dimension());
+  const dimension_type x_space_dim = space_dimension();
+  const dimension_type y_space_dim = y.space_dimension();
+  if (x_space_dim != y_space_dim) {
+    if (x_space_dim < y_space_dim) {
+      set_space_dimension(y_space_dim);
+    }
+    else if (c1 != 1) {
+      mul_assign(c1, y_space_dim + 1, x_space_dim + 1);
+    }
   }
-  linear_combine_lax(y, c1, c2, 0, y.space_dimension() + 1);
+  linear_combine_lax(y, c1, c2, 0, y_space_dim + 1);
   PPL_ASSERT(OK());
 }
 
