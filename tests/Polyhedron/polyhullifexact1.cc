@@ -446,6 +446,85 @@ test11() {
   return ok;
 }
 
+
+// Opposing half-lines have the whole real line as their exact union.
+bool
+opposing_recession_rays() {
+  Variable A(0);
+  C_Polyhedron positive(1, EMPTY);
+  positive.add_generator(point());
+  positive.add_generator(ray(A));
+  C_Polyhedron negative(1, EMPTY);
+  negative.add_generator(point());
+  negative.add_generator(ray(-A));
+  const C_Polyhedron universe(1, UNIVERSE);
+  C_Polyhedron forward(positive);
+  const bool exact_forward = forward.upper_bound_assign_if_exact(negative);
+  C_Polyhedron reverse(negative);
+  const bool exact_reverse = reverse.upper_bound_assign_if_exact(positive);
+  return exact_forward && exact_reverse && forward == universe
+    && reverse == universe && forward.contains(positive)
+    && forward.contains(negative) && forward.OK() && reverse.OK()
+    && positive.OK() && negative.OK();
+}
+
+// Two included points have a midpoint outside this nonconvex union.
+bool
+halfplane_quadrant_nonconvex_union() {
+  Variable A(0), B(1);
+  C_Polyhedron upper(2, UNIVERSE);
+  upper.add_constraint(B >= 0);
+  C_Polyhedron lower_right(2, UNIVERSE);
+  lower_right.add_constraint(A >= 0);
+  lower_right.add_constraint(B <= 0);
+  const C_Polyhedron known_upper(upper);
+  const C_Polyhedron known_lower_right(lower_right);
+  C_Polyhedron forward(upper);
+  const bool exact_forward = forward.upper_bound_assign_if_exact(lower_right);
+  C_Polyhedron reverse(lower_right);
+  const bool exact_reverse = reverse.upper_bound_assign_if_exact(upper);
+
+  C_Polyhedron first(2, EMPTY);
+  first.add_generator(point(-2*A));
+  C_Polyhedron second(2, EMPTY);
+  second.add_generator(point(-2*B));
+  C_Polyhedron midpoint(2, EMPTY);
+  midpoint.add_generator(point(-A - B));
+  return !exact_forward && !exact_reverse && forward == known_upper
+    && reverse == known_lower_right && upper == known_upper
+    && lower_right == known_lower_right && upper.contains(first)
+    && lower_right.contains(second) && !upper.contains(midpoint)
+    && !lower_right.contains(midpoint) && forward.OK() && reverse.OK()
+    && upper.OK() && lower_right.OK();
+}
+
+// Discover inconsistent constraint-only operands during the hull query.
+bool
+latent_empty_exact_unions() {
+  Variable A(0);
+  C_Polyhedron expected(1, UNIVERSE);
+  expected.add_constraint(A >= 1);
+  expected.add_constraint(A <= 2);
+  C_Polyhedron empty_left(1, UNIVERSE);
+  empty_left.add_constraint(A >= 1);
+  empty_left.add_constraint(A <= 0);
+  C_Polyhedron interval_right(expected);
+  const bool exact_left
+    = empty_left.upper_bound_assign_if_exact(interval_right);
+
+  C_Polyhedron interval_left(expected);
+  C_Polyhedron empty_right(1, UNIVERSE);
+  empty_right.add_constraint(A >= 1);
+  empty_right.add_constraint(A <= 0);
+  const bool exact_right
+    = interval_left.upper_bound_assign_if_exact(empty_right);
+  return exact_left && exact_right && empty_left == expected
+    && interval_left == expected && interval_right == expected
+    && empty_right == C_Polyhedron(1, EMPTY)
+    && empty_left.OK() && interval_left.OK()
+    && interval_right.OK() && empty_right.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -460,4 +539,7 @@ BEGIN_MAIN
   DO_TEST_F8(test09);
   DO_TEST_F64(test10);
   DO_TEST(test11);
+  DO_TEST(opposing_recession_rays);
+  DO_TEST(halfplane_quadrant_nonconvex_union);
+  DO_TEST(latent_empty_exact_unions);
 END_MAIN
