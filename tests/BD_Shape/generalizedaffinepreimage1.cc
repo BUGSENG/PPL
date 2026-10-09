@@ -631,6 +631,85 @@ noninvertible_signed_support_preimages() {
   return ok;
 }
 
+bool
+noninvertible_free_contributor_preimages() {
+  const Variable A(0), B(1), C(2), after(3);
+  const std::array<int, 3> slopes = {{ 1, 2, -1 }};
+  bool ok = true;
+  for (unsigned int test = 0; test != 4; ++test) {
+    const bool two_free = test == 3;
+    const Linear_Expression rhs = two_free ? B + C + 1
+      : slopes[test]*B + C + 1;
+    // Multiplying numerator and denominator by the same nonzero value
+    // leaves the affine relation unchanged, including its direction.
+    const Coefficient denominator(test%2 == 0 ? 2 : -1);
+    const Linear_Expression expression = denominator*rhs;
+    const Linear_Expression saved_expression(expression);
+    const Coefficient saved_denominator(denominator);
+    for (unsigned int lower_post = 0; lower_post != 2; ++lower_post) {
+      const Relation_Symbol relation = lower_post != 0
+        ? LESS_OR_EQUAL : GREATER_OR_EQUAL;
+      TBD_Shape input(3);
+      input.add_constraint(lower_post != 0 ? A >= 0 : A <= 0);
+      if (!two_free) {
+        input.add_constraint(C >= 0);
+        input.add_constraint(C <= 2);
+      }
+      const TBD_Shape snapshot(input);
+      TBD_Shape result(input);
+
+      // Existence of a post-state A>=0 with A<=rhs means rhs>=0;
+      // existence of A<=0 with A>=rhs means rhs<=0. The old A is free.
+      C_Polyhedron expected(3);
+      if (!two_free) {
+        expected.add_constraint(C >= 0);
+        expected.add_constraint(C <= 2);
+      }
+      expected.add_constraint(lower_post != 0 ? rhs >= 0 : rhs <= 0);
+      C_Polyhedron projected(4);
+      if (!two_free) {
+        projected.add_constraint(C >= 0);
+        projected.add_constraint(C <= 2);
+      }
+      projected.add_constraint(lower_post != 0 ? after >= 0 : after <= 0);
+      projected.add_constraint(lower_post != 0 ? after <= rhs : after >= rhs);
+      projected.remove_higher_space_dimensions(3);
+
+      C_Polyhedron supported(3);
+      if (!two_free) {
+        supported.add_constraint(C >= 0);
+        supported.add_constraint(C <= 2);
+        if (test == 0) {
+          // B+C+1>=0 with C<=2 implies B>=-3; the reverse
+          // relation with C>=0 implies B<=-1. These bounds are native.
+          supported.add_constraint(lower_post != 0 ? B >= -3 : B <= -1);
+        }
+      }
+      // Other free slopes need not admit a native difference bound.
+      // Check sound enclosure rather than require an optimal abstraction.
+      result.generalized_affine_preimage(A, relation, expression, denominator);
+      const C_Polyhedron geometry(result);
+      const bool oracle = projected == expected && expected.OK();
+      const bool enclosure = geometry.contains(expected)
+        && supported.contains(geometry);
+      const bool preserved = input == snapshot && input.OK()
+        && expression.is_equal_to(saved_expression) && denominator == saved_denominator;
+      const bool invariants = result.space_dimension() == 3 && result.OK();
+      nout << "free-contributor preimage: case=" << test
+           << " lower-post=" << lower_post << " oracle=" << oracle
+           << " enclosure=" << enclosure << " preserved=" << preserved
+           << " invariants=" << invariants << '\n';
+      if (!enclosure) {
+        print_constraints(result, "*** actual free-contributor preimage ***");
+        print_constraints(expected, "*** exact eliminated halfspace ***");
+        print_constraints(supported, "*** required native bounds ***");
+      }
+      ok = oracle && enclosure && preserved && invariants && ok;
+    }
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -651,4 +730,5 @@ BEGIN_MAIN
   DO_TEST(test15);
   DO_TEST(noninvertible_triangular_preimages);
   DO_TEST(noninvertible_signed_support_preimages);
+  DO_TEST(noninvertible_free_contributor_preimages);
 END_MAIN
