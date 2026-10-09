@@ -659,6 +659,82 @@ test19() {
   return check_translation(rounded, A, -2*k, -2, expected, expected, true);
 }
 
+// A free contributor with unit coefficient leaves a finite difference
+// even though the new target has no unary bounds.
+bool
+test_unit_free_contributor() {
+  const Variable A(0), B(1), C(2);
+  C_Polyhedron expected(3);
+  expected.add_constraint(C >= -2);
+  expected.add_constraint(C <= 3);
+  expected.add_constraint(A - B >= -3);
+  expected.add_constraint(A - B <= 7);
+
+  for (const int denominator : {2, -2}) {
+    for (const bool reduced : {false, true}) {
+      TBD_Shape input(3);
+      input.add_constraint(A == 7);
+      input.add_constraint(C >= -2);
+      input.add_constraint(C <= 3);
+      if (reduced) {
+        input.minimized_constraints();
+      }
+      C_Polyhedron reference(input.constraints());
+      const Linear_Expression expr = denominator*(B + 2*C + 1);
+      reference.affine_image(A, expr, denominator);
+      TBD_Shape result(input);
+      result.affine_image(A, expr, denominator);
+      const C_Polyhedron after(result.constraints());
+      print_constraints(result, "*** unit free-contributor image ***");
+      // A' - B = 2*C + 1 ranges exactly from -3 to 7.
+      if (!input.OK() || !result.OK() || !reference.OK() || !after.OK()
+          || !expected.OK() || after != expected
+          || !after.contains(reference)
+          || !reference.relation_with(point(-3*A - 2*C))
+               .implies(Poly_Gen_Relation::subsumes())
+          || !reference.relation_with(point(7*A + 3*C))
+               .implies(Poly_Gen_Relation::subsumes())) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+// Once two independent free contributors have exhausted both bound
+// approximations, later positive and negative contributors stay free.
+bool
+test_multiple_free_contributors() {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  C_Polyhedron expected(5);
+  expected.add_constraint(E == 3);
+
+  for (const int denominator : {1, -2}) {
+    for (const bool reduced : {false, true}) {
+      TBD_Shape input(5);
+      input.add_constraint(A == 7);
+      input.add_constraint(E == 3);
+      if (reduced) {
+        input.minimized_constraints();
+      }
+      C_Polyhedron reference(input.constraints());
+      const Linear_Expression expr = denominator*(B + 2*C - D + E);
+      reference.affine_image(A, expr, denominator);
+      TBD_Shape result(input);
+      result.affine_image(A, expr, denominator);
+      const C_Polyhedron after(result.constraints());
+      print_constraints(result, "*** several free-contributor image ***");
+      // A' = B + 2*C - D + 3 has no finite unary or difference bound.
+      if (!input.OK() || !result.OK() || !reference.OK() || !after.OK()
+          || !expected.OK() || after != expected
+          || !after.contains(reference)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -681,4 +757,6 @@ BEGIN_MAIN
   DO_TEST(test17);
   DO_TEST(test18);
   DO_TEST(test19);
+  DO_TEST(test_unit_free_contributor);
+  DO_TEST(test_multiple_free_contributors);
 END_MAIN
