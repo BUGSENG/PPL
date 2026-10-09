@@ -273,6 +273,118 @@ linear_expression_ordering() {
   return ok;
 }
 
+bool
+linear_expression_self_assignments() {
+  const Expression_Coefficients input = {{2, 0, -3, 4, 0, 0, 0}};
+  const std::array<Representation, 2> representations = {{DENSE, SPARSE}};
+  bool ok = true;
+  for (Representation r : representations) {
+    Linear_Expression x = literal_expression(input, 5, 4, r);
+    x += x;
+    const bool added
+      = has_literal_coefficients(x, {{4, 0, -6, 8, 0, 0, 0}}, 10, 4, r);
+    nout << "linear expression self assignment: operation=+= coefficients="
+         << added << endl;
+    ok &= added;
+
+    x = literal_expression(input, 5, 4, r);
+    x -= x;
+    const bool subtracted
+      = has_literal_coefficients(x, {{0, 0, 0, 0, 0, 0, 0}}, 0, 4, r);
+    nout << "linear expression self assignment: operation=-= coefficients="
+         << subtracted << endl;
+    ok &= subtracted;
+  }
+  return ok;
+}
+
+bool
+owned_scalar_arithmetic() {
+  const std::array<Representation, 2> representations = {{DENSE, SPARSE}};
+  const Expression_Coefficients input = {{2, 3, 0, 0, 0, 0, 0}};
+  const Expression_Coefficients source = {{1, 1, 0, 0, 0, 0, 0}};
+  bool ok = true;
+  for (Representation r : representations) {
+    for (unsigned method = 0; method < 2; ++method) {
+      Linear_Expression x = literal_expression(input, 1, 2, r);
+      const Linear_Expression y = literal_expression(source, 1, 2, r);
+      // A Coefficient object owns its value even when initialized from an
+      // accessor. A const_reference would still be borrowed on some backends.
+      const Coefficient c1(x.coefficient(Variable(0)));
+      const Coefficient c2(x.inhomogeneous_term());
+      if (method == 0) {
+        x.linear_combine(y, c1, c2);
+      }
+      else {
+        x.linear_combine_lax(y, c1, c2);
+      }
+      const bool geometry
+        = has_literal_coefficients(x, {{5, 7, 0, 0, 0, 0, 0}}, 3, 2, r);
+      const bool preserved = has_literal_coefficients(y, source, 1, 2, r);
+      nout << "owned scalar arithmetic: operation=combine lax=" << method
+           << " coefficients=" << geometry << " preserved=" << preserved
+           << endl;
+      ok &= geometry && preserved;
+    }
+
+    Linear_Expression x = literal_expression(input, 2, 2, r);
+    const Coefficient multiplier(x.coefficient(Variable(0)));
+    x *= multiplier;
+    const bool multiplied
+      = has_literal_coefficients(x, {{4, 6, 0, 0, 0, 0, 0}}, 4, 2, r);
+    nout << "owned scalar arithmetic: operation=multiply coefficients="
+         << multiplied << endl;
+    ok &= multiplied;
+
+    x = literal_expression({{2, 4, 0, 0, 0, 0, 0}}, 6, 2, r);
+    const Coefficient divisor(x.coefficient(Variable(0)));
+    x /= divisor;
+    const bool divided
+      = has_literal_coefficients(x, {{1, 2, 0, 0, 0, 0, 0}}, 3, 2, r);
+    nout << "owned scalar arithmetic: operation=exact-divide coefficients="
+         << divided << endl;
+    ok &= divided;
+  }
+  return ok;
+}
+
+bool
+distinct_source_scalar_combination() {
+  const Expression_Coefficients input = {{2, 0, -3, 0, 0, 0, 0}};
+  const Expression_Coefficients source = {{3, 1, 0, 0, 0, 0, 2}};
+  const std::array<Representation, 2> representations = {{DENSE, SPARSE}};
+  bool ok = true;
+  for (Representation x_representation : representations) {
+    const Representation y_representation
+      = (x_representation == DENSE ? SPARSE : DENSE);
+    for (unsigned method = 0; method < 2; ++method) {
+      Linear_Expression x
+        = literal_expression(input, 1, 3, x_representation);
+      const Linear_Expression y
+        = literal_expression(source, 2, 7, y_representation);
+      // Borrowing from a distinct source is valid: mutating and growing x
+      // neither modifies y nor invalidates references into it.
+      Coefficient_traits::const_reference c2 = y.coefficient(Variable(0));
+      if (method == 0) {
+        x.linear_combine(y, Coefficient(2), c2);
+      }
+      else {
+        x.linear_combine_lax(y, Coefficient(2), c2);
+      }
+      const bool geometry
+        = has_literal_coefficients(x, {{13, 3, -6, 0, 0, 0, 6}}, 8, 7,
+                                   x_representation);
+      const bool preserved
+        = has_literal_coefficients(y, source, 2, 7, y_representation);
+      nout << "distinct source scalar combination: lax=" << method
+           << " coefficients=" << geometry << " preserved=" << preserved
+           << endl;
+      ok &= geometry && preserved;
+    }
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -281,4 +393,7 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(linear_combination_coefficients);
   DO_TEST(linear_expression_ordering);
+  DO_TEST(linear_expression_self_assignments);
+  DO_TEST(owned_scalar_arithmetic);
+  DO_TEST(distinct_source_scalar_combination);
 END_MAIN

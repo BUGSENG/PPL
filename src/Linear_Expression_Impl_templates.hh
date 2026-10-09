@@ -29,10 +29,31 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Generator_defs.hh"
 #include "Grid_Generator_defs.hh"
 #include "Congruence_defs.hh"
+#include <memory>
 #include <stdexcept>
 #include <iostream>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
+
+template <typename Row>
+inline bool
+Linear_Expression_Impl<Row>
+::coefficient_is_owned(const Coefficient& n) const {
+#if !defined(NDEBUG)
+  if constexpr (std::is_reference<Coefficient_traits::const_reference>::value) {
+    for (typename Row::const_iterator i = row.begin(), i_end = row.end();
+         i != i_end; ++i) {
+      if (std::addressof(*i) == std::addressof(n)) {
+        return true;
+      }
+    }
+  }
+#else
+  (void) n;
+#endif // !defined(NDEBUG)
+  return false;
+}
 
 template <typename Row>
 Linear_Expression_Impl<Row>
@@ -87,6 +108,7 @@ template <typename Row2>
 void
 Linear_Expression_Impl<Row>
 ::linear_combine(const Linear_Expression_Impl<Row2>& y, Variable i) {
+  PPL_EXPECT(static_cast<const void*>(this) != static_cast<const void*>(&y));
   PPL_ASSERT(space_dimension() == y.space_dimension());
   PPL_ASSERT(i.space_dimension() <= space_dimension());
   linear_combine(y, i.space_dimension());
@@ -97,6 +119,7 @@ template <typename Row2>
 void
 Linear_Expression_Impl<Row>
 ::linear_combine(const Linear_Expression_Impl<Row2>& y, dimension_type i) {
+  PPL_EXPECT(static_cast<const void*>(this) != static_cast<const void*>(&y));
   const Linear_Expression_Impl& x = *this;
   PPL_ASSERT(i < x.space_dimension() + 1);
   PPL_ASSERT(x.space_dimension() == y.space_dimension());
@@ -122,6 +145,9 @@ Linear_Expression_Impl<Row>
 ::linear_combine(const Linear_Expression_Impl<Row2>& y,
                  Coefficient_traits::const_reference c1,
                  Coefficient_traits::const_reference c2) {
+  PPL_EXPECT(static_cast<const void*>(this) != static_cast<const void*>(&y));
+  PPL_EXPECT(!coefficient_is_owned(c1));
+  PPL_EXPECT(!coefficient_is_owned(c2));
   PPL_ASSERT(c1 != 0);
   PPL_ASSERT(c2 != 0);
   if (space_dimension() < y.space_dimension()) {
@@ -138,6 +164,9 @@ Linear_Expression_Impl<Row>
 ::linear_combine_lax(const Linear_Expression_Impl<Row2>& y,
                      Coefficient_traits::const_reference c1,
                      Coefficient_traits::const_reference c2) {
+  PPL_EXPECT(static_cast<const void*>(this) != static_cast<const void*>(&y));
+  PPL_EXPECT(!coefficient_is_owned(c1));
+  PPL_EXPECT(!coefficient_is_owned(c2));
   if (space_dimension() < y.space_dimension()) {
     set_space_dimension(y.space_dimension());
   }
@@ -283,6 +312,14 @@ template <typename Row>
 template <typename Row2>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator+=(const Linear_Expression_Impl<Row2>& e) {
+  if (static_cast<const void*>(this) == static_cast<const void*>(&e)) {
+    for (typename Row::iterator i = row.begin(), i_end = row.end();
+         i != i_end; ++i) {
+      *i += *i;
+    }
+    PPL_ASSERT(OK());
+    return *this;
+  }
   linear_combine(e, Coefficient_one(), Coefficient_one());
   return *this;
 }
@@ -314,6 +351,11 @@ template <typename Row>
 template <typename Row2>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator-=(const Linear_Expression_Impl<Row2>& e2) {
+  if (static_cast<const void*>(this) == static_cast<const void*>(&e2)) {
+    row.clear();
+    PPL_ASSERT(OK());
+    return *this;
+  }
   linear_combine(e2, Coefficient_one(), -1);
   return *this;
 }
@@ -344,6 +386,7 @@ Linear_Expression_Impl<Row>::operator-=(const Variable v) {
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator*=(Coefficient_traits::const_reference n) {
+  PPL_EXPECT(!coefficient_is_owned(n));
   if (n == 0) {
     row.clear();
     PPL_ASSERT(OK());
@@ -361,6 +404,7 @@ Linear_Expression_Impl<Row>::operator*=(Coefficient_traits::const_reference n) {
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator/=(Coefficient_traits::const_reference n) {
+  PPL_EXPECT(!coefficient_is_owned(n));
   typename Row::iterator i = row.begin();
   const typename Row::iterator& i_end = row.end();
   while (i != i_end) {
@@ -392,6 +436,7 @@ template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::add_mul_assign(Coefficient_traits::const_reference n,
                                             const Variable v) {
+  PPL_EXPECT(!coefficient_is_owned(n));
   const dimension_type v_space_dim = v.space_dimension();
   if (v_space_dim > Linear_Expression_Impl<Row>::max_space_dimension()) {
     throw std::length_error("Linear_Expression_Impl& "
@@ -419,6 +464,7 @@ Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>
 ::sub_mul_assign(Coefficient_traits::const_reference n,
                  const Variable v) {
+  PPL_EXPECT(!coefficient_is_owned(n));
   const dimension_type v_space_dim = v.space_dimension();
   if (v_space_dim > Linear_Expression_Impl<Row>::max_space_dimension()) {
     throw std::length_error("Linear_Expression_Impl& "
@@ -446,6 +492,8 @@ void
 Linear_Expression_Impl<Row>
 ::add_mul_assign(Coefficient_traits::const_reference factor,
                  const Linear_Expression_Impl<Row2>& y) {
+  PPL_EXPECT(static_cast<const void*>(this) != static_cast<const void*>(&y));
+  PPL_EXPECT(!coefficient_is_owned(factor));
   if (factor != 0) {
     linear_combine(y, Coefficient_one(), factor);
   }
@@ -457,6 +505,8 @@ void
 Linear_Expression_Impl<Row>
 ::sub_mul_assign(Coefficient_traits::const_reference factor,
                  const Linear_Expression_Impl<Row2>& y) {
+  PPL_EXPECT(static_cast<const void*>(this) != static_cast<const void*>(&y));
+  PPL_EXPECT(!coefficient_is_owned(factor));
   if (factor != 0) {
     linear_combine(y, Coefficient_one(), -factor);
   }
@@ -542,6 +592,7 @@ void
 Linear_Expression_Impl<Row>
 ::exact_div_assign(Coefficient_traits::const_reference c,
                    dimension_type start, dimension_type end) {
+  PPL_EXPECT(!coefficient_is_owned(c));
   // NOTE: Since all coefficients in [start,end) are multiple of c,
   // each of the resulting coefficients will be nonzero iff the initial
   // coefficient was.
@@ -557,6 +608,7 @@ void
 Linear_Expression_Impl<Row>
 ::mul_assign(Coefficient_traits::const_reference c,
                    dimension_type start, dimension_type end) {
+  PPL_EXPECT(!coefficient_is_owned(c));
   if (c == 0) {
     typename Row::iterator i = row.lower_bound(start);
     const typename Row::iterator& i_end = row.end();
@@ -582,6 +634,9 @@ Linear_Expression_Impl<Row>
                  Coefficient_traits::const_reference c1,
                  Coefficient_traits::const_reference c2,
                  dimension_type start, dimension_type end) {
+  PPL_EXPECT(static_cast<const void*>(this) != static_cast<const void*>(&y));
+  PPL_EXPECT(!coefficient_is_owned(c1));
+  PPL_EXPECT(!coefficient_is_owned(c2));
   Parma_Polyhedra_Library::linear_combine(row, y.row, c1, c2, start, end);
   PPL_ASSERT(OK());
 }
@@ -594,6 +649,9 @@ Linear_Expression_Impl<Row>
                      Coefficient_traits::const_reference c1,
                      Coefficient_traits::const_reference c2,
                      dimension_type start, dimension_type end) {
+  PPL_EXPECT(static_cast<const void*>(this) != static_cast<const void*>(&y));
+  PPL_EXPECT(!coefficient_is_owned(c1));
+  PPL_EXPECT(!coefficient_is_owned(c2));
   PPL_ASSERT(start <= end);
   PPL_ASSERT(end <= row.size());
   PPL_ASSERT(end <= y.row.size());

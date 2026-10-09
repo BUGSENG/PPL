@@ -214,6 +214,8 @@ public:
   virtual void set_space_dimension(dimension_type n) override;
 
   //! Returns the coefficient of \p v in \p *this.
+  //! A returned reference is borrowed and remains valid until \p *this is
+  //! modified or destroyed.
   virtual Coefficient_traits::const_reference
   coefficient(Variable v) const override;
 
@@ -222,6 +224,8 @@ public:
                                Coefficient_traits::const_reference n) override;
 
   //! Returns the inhomogeneous term of \p *this.
+  //! A returned reference is borrowed and remains valid until \p *this is
+  //! modified or destroyed.
   virtual Coefficient_traits::const_reference
   inhomogeneous_term() const override;
 
@@ -242,19 +246,25 @@ public:
     the coefficient of variable \p v equal to \f$0\f$. Then it assigns
     the resulting expression to \p *this.
 
-    \p *this and \p y must have the same space dimension.
+    \p y must be distinct from \p *this and have the same space dimension.
   */
   virtual void
   linear_combine(const Linear_Expression_Interface& y, Variable v) override;
 
   //! Equivalent to <CODE>*this = *this * c1 + y * c2</CODE>, but assumes that
-  //! \p *this and \p y have the same space dimension.
+  //! c1 and c2 are not 0.
+  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
+  //! coefficients stored in \p *this.
+  //! The result has the maximum input space dimension.
   virtual void linear_combine(const Linear_Expression_Interface& y,
                               Coefficient_traits::const_reference c1,
                               Coefficient_traits::const_reference c2) override;
 
   //! Equivalent to <CODE>*this = *this * c1 + y * c2</CODE>.
   //! c1 and c2 may be 0.
+  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
+  //! coefficients stored in \p *this.
+  //! The result has the maximum input space dimension.
   virtual void
   linear_combine_lax(const Linear_Expression_Interface& y,
                      Coefficient_traits::const_reference c1,
@@ -369,24 +379,32 @@ public:
   virtual Linear_Expression_Impl&
   operator-=(const Linear_Expression_Interface& e2) override;
   virtual Linear_Expression_Impl& operator-=(const Variable v) override;
+  //! \p n must not refer to a coefficient stored in \p *this.
   virtual Linear_Expression_Impl&
   operator*=(Coefficient_traits::const_reference n) override;
+  //! \p n must not refer to a coefficient stored in \p *this.
   virtual Linear_Expression_Impl&
   operator/=(Coefficient_traits::const_reference n) override;
 
   virtual void negate() override;
 
+  //! \p n must not refer to a coefficient stored in \p *this.
   virtual Linear_Expression_Impl&
   add_mul_assign(Coefficient_traits::const_reference n,
                  const Variable v) override;
 
+  //! \p n must not refer to a coefficient stored in \p *this.
   virtual Linear_Expression_Impl&
   sub_mul_assign(Coefficient_traits::const_reference n,
                  const Variable v) override;
 
+  //! \p e2 must be distinct from \p *this; \p factor must not refer to
+  //! coefficients stored in \p *this.
   virtual void add_mul_assign(Coefficient_traits::const_reference factor,
                               const Linear_Expression_Interface& e2) override;
 
+  //! \p e2 must be distinct from \p *this; \p factor must not refer to
+  //! coefficients stored in \p *this.
   virtual void sub_mul_assign(Coefficient_traits::const_reference factor,
                               const Linear_Expression_Interface& e2) override;
 
@@ -450,6 +468,7 @@ public:
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
+  //! \p c must not refer to a coefficient stored in \p *this.
   virtual void
   exact_div_assign(Coefficient_traits::const_reference c, dimension_type start,
                    dimension_type end) override;
@@ -458,6 +477,7 @@ public:
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Equivalent to <CODE>(*this)[i] *= n</CODE>, for each i in [start, end).
+  //! \p n must not refer to a coefficient stored in \p *this.
   virtual void mul_assign(Coefficient_traits::const_reference n,
                           dimension_type start, dimension_type end) override;
 
@@ -477,7 +497,7 @@ public:
     the i-th coefficient equal to \f$0\f$. Then it assigns
     the resulting expression to \p *this.
 
-    \p *this and \p y must have the same space dimension.
+    \p y must be distinct from \p *this and have the same space dimension.
   */
   virtual void
   linear_combine(const Linear_Expression_Interface& y,
@@ -487,7 +507,10 @@ public:
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Equivalent to <CODE>(*this)[i] = (*this)[i] * c1 + y[i] * c2</CODE>,
-  //! for each i in [start, end).
+  //! for each i in [start, end). c1 and c2 must be nonzero.
+  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
+  //! coefficients stored in \p *this. The range must fit both expressions;
+  //! neither space dimension changes.
   virtual void
   linear_combine(const Linear_Expression_Interface& y,
                  Coefficient_traits::const_reference c1,
@@ -499,6 +522,9 @@ public:
   // Linear_Expression.
   //! Equivalent to <CODE>(*this)[i] = (*this)[i] * c1 + y[i] * c2</CODE>,
   //! for each i in [start, end). c1 and c2 may be zero.
+  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
+  //! coefficients stored in \p *this. The range must fit both expressions;
+  //! neither space dimension changes.
   virtual void
   linear_combine_lax(const Linear_Expression_Interface& y,
                      Coefficient_traits::const_reference c1,
@@ -615,13 +641,16 @@ public:
     the coefficient of variable \p v equal to \f$0\f$. Then it assigns
     the resulting expression to \p *this.
 
-    \p *this and \p y must have the same space dimension.
+    \p y must be distinct from \p *this and have the same space dimension.
   */
   template <typename Row2>
   void linear_combine(const Linear_Expression_Impl<Row2>& y, Variable v);
 
   //! Equivalent to <CODE>*this = *this * c1 + y * c2</CODE>, but assumes that
-  //! \p *this and \p y have the same space dimension.
+  //! c1 and c2 are not 0.
+  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
+  //! coefficients stored in \p *this.
+  //! The result has the maximum input space dimension.
   template <typename Row2>
   void linear_combine(const Linear_Expression_Impl<Row2>& y,
                       Coefficient_traits::const_reference c1,
@@ -629,6 +658,9 @@ public:
 
   //! Equivalent to <CODE>*this = *this * c1 + y * c2</CODE>.
   //! c1 and c2 may be 0.
+  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
+  //! coefficients stored in \p *this.
+  //! The result has the maximum input space dimension.
   template <typename Row2>
   void linear_combine_lax(const Linear_Expression_Impl<Row2>& y,
                           Coefficient_traits::const_reference c1,
@@ -644,16 +676,22 @@ public:
   template <typename Row2>
   Linear_Expression_Impl& operator-=(const Linear_Expression_Impl<Row2>& e2);
 
+  //! \p y must be distinct from \p *this; \p n must not refer to
+  //! coefficients stored in \p *this.
   template <typename Row2>
   Linear_Expression_Impl&
   sub_mul_assign(Coefficient_traits::const_reference n,
                  const Linear_Expression_Impl<Row2>& y,
                  dimension_type start, dimension_type end);
 
+  //! \p e2 must be distinct from \p *this; \p factor must not refer to
+  //! coefficients stored in \p *this.
   template <typename Row2>
   void add_mul_assign(Coefficient_traits::const_reference factor,
                       const Linear_Expression_Impl<Row2>& e2);
 
+  //! \p e2 must be distinct from \p *this; \p factor must not refer to
+  //! coefficients stored in \p *this.
   template <typename Row2>
   void sub_mul_assign(Coefficient_traits::const_reference factor,
                       const Linear_Expression_Impl<Row2>& e2);
@@ -671,13 +709,16 @@ public:
     the i-th coefficient equal to \f$0\f$. Then it assigns
     the resulting expression to \p *this.
 
-    \p *this and \p y must have the same space dimension.
+    \p y must be distinct from \p *this and have the same space dimension.
   */
   template <typename Row2>
   void linear_combine(const Linear_Expression_Impl<Row2>& y, dimension_type i);
 
   //! Equivalent to <CODE>(*this)[i] = (*this)[i] * c1 + y[i] * c2</CODE>,
-  //! for each i in [start, end).
+  //! for each i in [start, end). c1 and c2 must be nonzero.
+  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
+  //! coefficients stored in \p *this. The range must fit both expressions;
+  //! neither space dimension changes.
   template <typename Row2>
   void linear_combine(const Linear_Expression_Impl<Row2>& y,
                       Coefficient_traits::const_reference c1,
@@ -686,6 +727,9 @@ public:
 
   //! Equivalent to <CODE>(*this)[i] = (*this)[i] * c1 + y[i] * c2</CODE>,
   //! for each i in [start, end). c1 and c2 may be zero.
+  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
+  //! coefficients stored in \p *this. The range must fit both expressions;
+  //! neither space dimension changes.
   template <typename Row2>
   void linear_combine_lax(const Linear_Expression_Impl<Row2>& y,
                           Coefficient_traits::const_reference c1,
@@ -740,6 +784,9 @@ public:
                               Variable first, Variable last) const;
 
 private:
+
+  // Tests scalar ownership for assertion checks of aliasing preconditions.
+  bool coefficient_is_owned(const Coefficient& n) const;
 
   void construct(const Linear_Expression_Interface& e);
   void construct(const Linear_Expression_Interface& e,

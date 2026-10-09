@@ -174,11 +174,13 @@ Linear_Expression&
 operator-=(Linear_Expression& e, Coefficient_traits::const_reference n);
 
 //! Returns the linear expression \p n * \p e and assigns it to \p e.
+//! \p n must not refer to a coefficient stored in \p e.
 /*! \relates Linear_Expression */
 Linear_Expression&
 operator*=(Linear_Expression& e, Coefficient_traits::const_reference n);
 
-//! Returns the linear expression \p n / \p e and assigns it to \p e.
+//! Returns the linear expression \p e / \p n and assigns it to \p e.
+//! \p n must not refer to a coefficient stored in \p e.
 /*! \relates Linear_Expression */
 Linear_Expression&
 operator/=(Linear_Expression& e, Coefficient_traits::const_reference n);
@@ -189,24 +191,30 @@ void
 neg_assign(Linear_Expression& e);
 
 //! Returns the linear expression \p e + \p n * \p v and assigns it to \p e.
+//! \p n must not refer to a coefficient stored in \p e.
 /*! \relates Linear_Expression */
 Linear_Expression&
 add_mul_assign(Linear_Expression& e,
                Coefficient_traits::const_reference n, Variable v);
 
 //! Sums \p e2 multiplied by \p factor into \p e1.
+//! \p e2 must be distinct from \p e1; \p factor must not refer to a
+//! coefficient stored in \p e1.
 /*! \relates Linear_Expression */
 void add_mul_assign(Linear_Expression& e1,
                     Coefficient_traits::const_reference factor,
                     const Linear_Expression& e2);
 
 //! Subtracts \p e2 multiplied by \p factor from \p e1.
+//! \p e2 must be distinct from \p e1; \p factor must not refer to a
+//! coefficient stored in \p e1.
 /*! \relates Linear_Expression */
 void sub_mul_assign(Linear_Expression& e1,
                     Coefficient_traits::const_reference factor,
                     const Linear_Expression& e2);
 
 //! Returns the linear expression \p e - \p n * \p v and assigns it to \p e.
+//! \p n must not refer to a coefficient stored in \p e.
 /*! \relates Linear_Expression */
 Linear_Expression&
 sub_mul_assign(Linear_Expression& e,
@@ -264,6 +272,26 @@ std::ostream& operator<<(std::ostream& s, const Linear_Expression& e);
   in particular, the space dimension of a Variable <CODE>x</CODE>
   is defined as <CODE>x.id()+1</CODE>,
   whereas all the objects of the class Coefficient have space dimension zero.
+
+  \par Coefficient references and aliasing
+  Coefficient references returned by this class are borrowed. They remain
+  valid until the expression is modified or destroyed; changing its
+  representation or space dimension may also invalidate them.
+  Scalar multipliers and divisors passed to mutating operations must not
+  refer to coefficients stored in the expression being modified. Explicit
+  linear combinations also require a distinct source expression.
+  These preconditions are checked in assertion-enabled builds.
+  Ordinary expression addition and subtraction assignments permit both
+  operands to be the same expression.
+
+  When a multiplier comes from the expression being modified, first copy
+  it into an independent Coefficient:
+  \code
+  const Coefficient factor(e.coefficient(x));
+  e *= factor;
+  \endcode
+  Independent coefficients, including references obtained from a distinct
+  source expression that remains unchanged, need no such copy.
 
   \par Example
   The following code builds the linear expression \f$4x - 2y - z + 14\f$,
@@ -506,6 +534,8 @@ public:
   void set_space_dimension(dimension_type n);
 
   //! Returns the coefficient of \p v in \p *this.
+  //! A returned reference is borrowed and remains valid until \p *this is
+  //! modified or destroyed.
   Coefficient_traits::const_reference coefficient(Variable v) const;
 
   //! Sets the coefficient of \p v in \p *this to \p n.
@@ -513,6 +543,8 @@ public:
                        Coefficient_traits::const_reference n);
 
   //! Returns the inhomogeneous term of \p *this.
+  //! A returned reference is borrowed and remains valid until \p *this is
+  //! modified or destroyed.
   Coefficient_traits::const_reference inhomogeneous_term() const;
 
   //! Sets the inhomogeneous term of \p *this to \p n.
@@ -531,18 +563,24 @@ public:
     the coefficient of variable \p v equal to \f$0\f$. Then it assigns
     the resulting expression to \p *this.
 
-    \p *this and \p y must have the same space dimension.
+    \p y must be distinct from \p *this and have the same space dimension.
   */
   void linear_combine(const Linear_Expression& y, Variable v);
 
   //! Equivalent to <CODE>*this = *this * c1 + y * c2</CODE>, but assumes that
   //! c1 and c2 are not 0.
+  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
+  //! coefficients stored in \p *this.
+  //! The result has the maximum input space dimension.
   void linear_combine(const Linear_Expression& y,
                       Coefficient_traits::const_reference c1,
                       Coefficient_traits::const_reference c2);
 
   //! Equivalent to <CODE>*this = *this * c1 + y * c2</CODE>.
   //! c1 and c2 may be 0.
+  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
+  //! coefficients stored in \p *this.
+  //! The result has the maximum input space dimension.
   void linear_combine_lax(const Linear_Expression& y,
                           Coefficient_traits::const_reference c1,
                           Coefficient_traits::const_reference c2);
@@ -705,6 +743,7 @@ private:
   */
   Coefficient gcd(dimension_type start, dimension_type end) const;
 
+  //! \p c must not refer to a coefficient stored in \p *this.
   void exact_div_assign(Coefficient_traits::const_reference c,
                         dimension_type start, dimension_type end);
 
@@ -721,12 +760,15 @@ private:
     the i-th coefficient equal to \f$0\f$. Then it assigns
     the resulting expression to \p *this.
 
-    \p *this and \p y must have the same space dimension.
+    \p y must be distinct from \p *this and have the same space dimension.
   */
   void linear_combine(const Linear_Expression& y, dimension_type i);
 
   //! Equivalent to <CODE>(*this)[i] = (*this)[i] * c1 + y[i] * c2</CODE>,
   //! for each i in [start, end). It assumes that c1 and c2 are nonzero.
+  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
+  //! coefficients stored in \p *this. The range must fit both expressions;
+  //! neither space dimension changes.
   void linear_combine(const Linear_Expression& y,
                       Coefficient_traits::const_reference c1,
                       Coefficient_traits::const_reference c2,
@@ -734,12 +776,16 @@ private:
 
   //! Equivalent to <CODE>(*this)[i] = (*this)[i] * c1 + y[i] * c2</CODE>,
   //! for each i in [start, end). c1 and c2 may be zero.
+  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
+  //! coefficients stored in \p *this. The range must fit both expressions;
+  //! neither space dimension changes.
   void linear_combine_lax(const Linear_Expression& y,
                           Coefficient_traits::const_reference c1,
                           Coefficient_traits::const_reference c2,
                           dimension_type start, dimension_type end);
 
   //! Equivalent to <CODE>(*this)[i] *= n</CODE>, for each i in [start, end).
+  //! \p n must not refer to a coefficient stored in \p *this.
   void mul_assign(Coefficient_traits::const_reference n,
                   dimension_type start, dimension_type end);
 

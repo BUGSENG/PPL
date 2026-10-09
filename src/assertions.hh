@@ -110,7 +110,7 @@ namespace Parma_Polyhedra_Library {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Helper function causing program termination by calling \c abort.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-void ppl_unreachable() PPL_WEAK_NORETURN;
+[[noreturn]] void ppl_unreachable();
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
@@ -118,9 +118,9 @@ void ppl_unreachable() PPL_WEAK_NORETURN;
   termination by calling \c abort.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-void ppl_unreachable_msg(const char* msg,
+[[noreturn]] void ppl_unreachable_msg(const char* msg,
                          const char* file, unsigned int line,
-                         const char* function) PPL_WEAK_NORETURN;
+                         const char* function);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
@@ -128,9 +128,9 @@ void ppl_unreachable_msg(const char* msg,
   and causing program termination by calling \c abort.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-void ppl_assertion_failed(const char* assertion_text,
+[[noreturn]] void ppl_assertion_failed(const char* assertion_text,
                           const char* file, unsigned int line,
-                          const char* function) PPL_WEAK_NORETURN;
+                          const char* function);
 
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
