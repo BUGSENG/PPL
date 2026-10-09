@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <iterator>
 
 namespace {
 
@@ -469,6 +470,86 @@ test12() {
   return false;
 }
 
+
+bool
+test13() {
+  const Variable A(0), B(1);
+  typedef TBD_Shape::coefficient_type_base Base;
+  Base stop_points[] = { Base(0), Base(4), Base(8) };
+  Base* const stop_end = std::end(stop_points);
+
+  TBD_Shape previous(2);
+  previous.add_constraint(A - B == 1);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 1);
+  TBD_Shape current(2);
+  current.add_constraint(A - B == 1);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 3);
+  const C_Polyhedron before(current), old(previous);
+
+  // Tokens delay the loss of precision, rather than changing the stop
+  // points or the history supplied by the caller.
+  unsigned tokens = 2;
+  for (unsigned remaining : {1U, 0U}) {
+    current.CC76_extrapolation_assign(previous, stop_points, stop_end, &tokens);
+    if (tokens != remaining || !current.OK()
+        || C_Polyhedron(current) != before)
+      return false;
+  }
+
+  current.CC76_extrapolation_assign(previous, stop_points, stop_end, &tokens);
+  C_Polyhedron expected(2);
+  expected.add_constraint(A - B == 1);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(A <= 4);
+  const C_Polyhedron after(current);
+  print_constraints(current, "*** exhausted CC76 tokens ***");
+  return tokens == 0 && current.OK() && after == expected
+    && after.contains(before) && after.contains(old);
+}
+
+bool
+test14() {
+  const Variable A(0), B(1);
+  typedef TBD_Shape::coefficient_type_base Base;
+  Base stop_points[] = { Base(0), Base(2), Base(4) };
+  Base* const stop_end = std::end(stop_points);
+
+  TBD_Shape previous(2);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 1);
+  previous.add_constraint(B >= 0);
+  previous.add_constraint(B <= 1);
+  const C_Polyhedron old(previous);
+
+  // An exact result must not consume a delay token.
+  TBD_Shape unchanged(previous);
+  unsigned tokens = 2;
+  unchanged.CC76_extrapolation_assign(previous, stop_points, stop_end, &tokens);
+  if (tokens != 2 || !unchanged.OK() || C_Polyhedron(unchanged) != old)
+    return false;
+
+  TBD_Shape current(2);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 3);
+  current.add_constraint(B >= 0);
+  current.add_constraint(B <= 5);
+  const C_Polyhedron before(current);
+  tokens = 0;
+  current.CC76_extrapolation_assign(previous, stop_points, stop_end, &tokens);
+  C_Polyhedron expected(2);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(A <= 4);
+  expected.add_constraint(B >= 0);
+  const C_Polyhedron after(current);
+  // A reaches the next stop point. B has passed the last one, so its
+  // upper bound is dropped while both stable lower bounds survive.
+  print_constraints(current, "*** CC76 finite and exhausted stop points ***");
+  return tokens == 0 && current.OK() && after == expected
+    && after.contains(before) && after.contains(old);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -484,4 +565,6 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(test13);
+  DO_TEST(test14);
 END_MAIN
