@@ -741,6 +741,27 @@ upper_only_left_coefficient() {
   return check_sparse_interval_filter(input, left, right, expected);
 }
 
+bool
+upper_only_right_coefficient() {
+  const Variable A(0), D(3);
+  C_Polyhedron input(4);
+  input.add_constraint(A >= 0);
+  input.add_constraint(A <= 2);
+  input.add_constraint(D >= 1);
+  input.add_constraint(D <= 2);
+  const FP_Linear_Form left(A + 1);
+  FP_Linear_Form right(D);
+  right *= bounded_coefficient(0, 1);
+  C_Polyhedron expected(input);
+  // The largest c*D is D, so the exact feasible set is A-D<=-1.
+  expected.add_constraint(A - D <= -1);
+  return check_sparse_interval_filter(input, left, right, expected);
+}
+
+
+
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -762,4 +783,5 @@ BEGIN_MAIN
   DO_TEST(multi_right_refinement);
   DO_TEST(constant_left_nonunit_refinement);
   DO_TEST(upper_only_left_coefficient);
+  DO_TEST(upper_only_right_coefficient);
 END_MAIN
