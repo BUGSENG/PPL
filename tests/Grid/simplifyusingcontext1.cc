@@ -536,6 +536,23 @@ test19() {
   expected.add_constraint(6*C - 12*A == 1);
   return check_contextual_intersection(input, context, expected);
 }
+
+// The equality A=B conflicts with the fractional context's
+// A-B=-1/3.  The chosen simplification may vary, but its meet is empty.
+bool
+test20() {
+  const Variable A(0), B(1), C(2);
+  Grid context(3, EMPTY);
+  context.add_grid_generator(grid_point(A + 2*B, 3));
+  context.add_grid_generator(parameter(A + B, 2));
+  context.add_grid_generator(grid_line(C));
+  Grid input(3);
+  input.add_constraint(A == B);
+  input.add_congruence((C %= 1) / 2);
+  const Grid expected(3, EMPTY);
+  return check_contextual_intersection(input, context, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -558,4 +575,5 @@ BEGIN_MAIN
   DO_TEST(test17);
   DO_TEST(test18);
   DO_TEST(test19);
+  DO_TEST(test20);
 END_MAIN
