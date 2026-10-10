@@ -746,6 +746,34 @@ check_destructive_preimage(const Constraint_System& post, Variable target,
 }
 
 bool
+fixed_post_general_preimages() {
+  const Variable A(0), B(1), C(2), D(3);
+  Constraint_System frame;
+  frame.insert(B >= -2);
+  frame.insert(B <= 3);
+  frame.insert(D == 5);
+  Constraint_System post(frame);
+  post.insert(A == 3);
+  bool ok = true;
+  for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
+    const bool less = relation == LESS_OR_EQUAL;
+    C_Polyhedron literal(4);
+    literal.add_constraints(frame);
+    literal.add_constraint(less ? C + 2*B >= 2 : C + 2*B <= 2);
+    Constraint_System coarse(frame);
+    coarse.insert(less ? C >= -4 : C <= 6);
+    Constraint_System ideal(coarse);
+    ideal.insert(less ? C + B >= -1 : C + B <= 4);
+    // The old A is free: only its independent post-state value is fixed.
+    for (int d : {1, -1})
+      ok = check_destructive_preimage(post, A, relation,
+                                     d*(C + 2*B + 1), d,
+                                     literal, ideal, coarse) && ok;
+  }
+  return ok;
+}
+
+bool
 reflected_donor_preimages() {
   const Variable B(1);
   bool ok = true;
@@ -803,6 +831,138 @@ correlated_post_nonunit_preimages() {
   return ok;
 }
 
+bool
+fractional_preimage_overwrite_history() {
+  const Variable A(0), B(1), C(2), D(3);
+  Constraint_System frame;
+  frame.insert(B == 1);
+  frame.insert(D == 5);
+  Constraint_System post(frame);
+  post.insert(A >= 1);
+  post.insert(A <= 3);
+  bool ok = true;
+  for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
+    const bool less = relation == LESS_OR_EQUAL;
+    C_Polyhedron literal(4);
+    literal.add_constraints(frame);
+    literal.add_constraint(less ? 2*C >= 3 : 2*C <= 7);
+    Constraint_System ideal(frame), coarse(frame);
+    ideal.insert(less ? 2*C >= 3 : 2*C <= 7);
+    coarse.insert(less ? C >= 1 : C <= 4);
+    for (int d : {2, -2}) {
+      TOctagonal_Shape first(4);
+      const bool first_ok = check_destructive_preimage
+        (post, A, relation, (d/2)*(2*C + B - 2), d,
+         literal, ideal, coarse, &first);
+      // A second destructive preimage moves the retained C bound onto A.
+      // Its equality dispatch is affine_preimage, not private refine(EQUAL).
+      const TOctagonal_Shape snapshot(first);
+      const Constraint_System first_constraints = first.constraints();
+      const C_Polyhedron projected = project_destructive_preimage
+        (first_constraints, C, EQUAL, A + 1, Coefficient(1));
+      first.generalized_affine_preimage(C, EQUAL, A + 1);
+      TOctagonal_Shape final_ideal(4), final_coarse(4);
+      final_ideal.add_constraints(frame);
+      final_coarse.add_constraints(frame);
+      final_ideal.add_constraint(less ? 2*A >= 1 : 2*A <= 5);
+      // Keep the exact soundness check and mathematical ideal bound.
+      // Whether the noninvertible equality step retains that bound is a
+      // separate precision observation; the unaffected B,D frame is the
+      // mandatory outer envelope, accepting future precision improvements.
+      const bool history_sound = C_Polyhedron(first).contains(projected);
+      const bool history_enclosure = first.contains(final_ideal)
+        && final_coarse.contains(first);
+      const bool retained_ideal = final_ideal.contains(first);
+      const bool history_ok = first.space_dimension() == 4 && first.OK()
+        && history_sound && history_enclosure && snapshot.OK();
+      nout << "fractional overwrite history: relation=" << relation
+           << " denominator=" << d << " sound=" << history_sound
+           << " enclosure=" << history_enclosure
+           << " retained-ideal-bound=" << retained_ideal
+           << " valid=" << history_ok << '\n';
+      if (!history_ok)
+        print_constraints(first, "*** computed two-step preimage ***");
+      ok = first_ok && history_ok && ok;
+    }
+  }
+  return ok;
+}
+
+bool
+opposing_post_and_donor_ray_preimages() {
+  const Variable A(0), B(1), C(2), D(3);
+  bool ok = true;
+  for (bool lower_donor : {true, false}) {
+    Constraint_System frame;
+    frame.insert(B >= 0);
+    frame.insert(B <= 2);
+    frame.insert(D == 5);
+    frame.insert(lower_donor ? C >= 0 : C <= 0);
+    Constraint_System post(frame);
+    post.insert(lower_donor ? A <= -3 : A >= 9);
+    for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
+      // C+2B+1 is >=1 for the lower ray and <=5 for the upper ray.
+      // Opposing post bounds either contradict that range or admit all
+      // donors by choosing the independent post target far enough away.
+      const bool empty = lower_donor ? relation == GREATER_OR_EQUAL
+                                    : relation == LESS_OR_EQUAL;
+      C_Polyhedron literal(4, empty ? EMPTY : UNIVERSE);
+      Constraint_System envelope;
+      if (empty)
+        envelope.insert(Linear_Expression(0) == 1);
+      else {
+        literal.add_constraints(frame);
+        envelope = frame;
+      }
+      for (int d : {1, -1})
+        ok = check_destructive_preimage(post, A, relation,
+                                       d*(C + 2*B + 1), d,
+                                       literal, envelope, envelope) && ok;
+    }
+  }
+  return ok;
+}
+
+bool
+noninvertible_positive_donor_soundness() {
+  const Variable A(0), B(1), C(2), D(3);
+  Constraint_System frame;
+  frame.insert(B >= -2);
+  frame.insert(B <= 3);
+  frame.insert(D == 5);
+  Constraint_System post(frame);
+  post.insert(A == 3);
+  bool ok = true;
+  for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
+    const bool less = relation == LESS_OR_EQUAL;
+    C_Polyhedron literal(4);
+    literal.add_constraints(frame);
+    literal.add_constraint(less ? C + 2*B >= 2 : C + 2*B <= 2);
+    Constraint_System coarse(frame);
+    coarse.insert(less ? C >= -4 : C <= 6);
+    Constraint_System ideal(coarse);
+    ideal.insert(less ? C + B >= -1 : C + B <= 4);
+    // The old A is free: only its independent post-state value is fixed.
+    const Generator witness = less ? point(3*B - 3*C + 5*D)
+                                   : point(-2*B + 5*C + 5*D);
+    const bool exact_witness = literal.relation_with(witness)
+      .implies(Poly_Gen_Relation::subsumes());
+    for (int d : {1, -1}) {
+      TOctagonal_Shape result(4);
+      const bool computed = check_destructive_preimage
+        (post, A, relation, d*(C + 2*B + 1), d,
+         literal, ideal, coarse, &result);
+      const bool includes_witness = result.relation_with(witness)
+        .implies(Poly_Gen_Relation::subsumes());
+      nout << "explicit preimage witness: relation=" << relation
+           << " denominator=" << d << " exact=" << exact_witness
+           << " represented=" << includes_witness << '\n';
+      ok = computed && exact_witness && includes_witness && ok;
+    }
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -827,6 +987,10 @@ BEGIN_MAIN
   DO_TEST(test19);
   DO_TEST(test20);
   DO_TEST(test21);
+  DO_TEST(fixed_post_general_preimages);
   DO_TEST(reflected_donor_preimages);
   DO_TEST(correlated_post_nonunit_preimages);
+  DO_TEST(fractional_preimage_overwrite_history);
+  DO_TEST(opposing_post_and_donor_ray_preimages);
+  DO_TEST(noninvertible_positive_donor_soundness);
 END_MAIN

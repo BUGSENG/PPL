@@ -6773,7 +6773,7 @@ Octagonal_Shape<T>::refine(const Variable var,
               add_octagonal_constraint(n_var, pinf_ind, sum);
             }
             else {
-              add_octagonal_constraint(pinf_ind + 1, n_var, sum);
+              add_octagonal_constraint(pinf_ind + 1, n_var + 1, sum);
             }
           }
           else {
