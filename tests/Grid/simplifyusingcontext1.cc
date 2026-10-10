@@ -516,6 +516,26 @@ test18() {
   expected.add_congruence((3*A %= 4) / 9);
   return check_contextual_intersection(input, context, expected);
 }
+
+// The context parameter moves A and B together by an integer, whereas
+// the input requires even steps and also fixes C=A+B.
+bool
+test19() {
+  const Variable A(0), B(1), C(2);
+  Grid context(3, EMPTY);
+  context.add_grid_generator(grid_point(2*A + 3*B, 6));
+  context.add_grid_generator(parameter(A + B));
+  context.add_grid_generator(grid_line(C));
+  Grid input(3);
+  input.add_congruence((3*A %= 1) / 6);
+  input.add_congruence((2*B %= 1) / 4);
+  input.add_constraint(C == A + B);
+  Grid expected(3);
+  expected.add_congruence((3*A %= 1) / 6);
+  expected.add_constraint(6*B - 6*A == 1);
+  expected.add_constraint(6*C - 12*A == 1);
+  return check_contextual_intersection(input, context, expected);
+}
 } // namespace
 
 BEGIN_MAIN
@@ -537,4 +557,5 @@ BEGIN_MAIN
   DO_TEST(test16);
   DO_TEST(test17);
   DO_TEST(test18);
+  DO_TEST(test19);
 END_MAIN
