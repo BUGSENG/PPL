@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include "C_Expr_defs.hh"
 #include <memory>
+#include <cmath>
 #include <type_traits>
 
 namespace {
@@ -489,6 +490,200 @@ oracle_borrowed_lifetime() {
   return ok && destroyed;
 }
 
+
+// Unary signs preserve literal values without adding a rounding error.
+bool
+unary_constant_signs() {
+  const Floating_Point_Constant<C_Expr> half("0.5", 4);
+  const Unary_Operator<C_Expr> plus(FP_Type, Unary_Operator<C_Expr>::UPLUS,
+                                  &half);
+  const Unary_Operator<C_Expr> minus(FP_Type, Unary_Operator<C_Expr>::UMINUS,
+                                   &half);
+  const Unary_Operator<C_Expr> twice(FP_Type, Unary_Operator<C_Expr>::UMINUS,
+                                   &minus);
+  FP_Linear_Form result;
+  const Test_Oracle oracle;
+  const FP_Linear_Form_Abstract_Store store;
+  return linearize(plus, oracle, store, result)
+    && result == FP_Linear_Form(FP_Interval(0.5))
+    && linearize(minus, oracle, store, result)
+    && result == FP_Linear_Form(FP_Interval(-0.5))
+    && linearize(twice, oracle, store, result)
+    && result == FP_Linear_Form(FP_Interval(0.5));
+}
+
+// Negating a stored form changes each interval coefficient and constant.
+bool
+unary_stored_affine_forms() {
+  const Variable A(0), B(1);
+  const Approximable_Reference<C_Expr> ref(
+    FP_Type, Int_Interval(mpz_class(0)), 0);
+  FP_Interval constant(-2);
+  constant.join_assign(3);
+  FP_Linear_Form original(A);
+  original *= FP_Interval(2);
+  FP_Linear_Form second(B);
+  second *= FP_Interval(-0.5);
+  original += second;
+  original += constant;
+  FP_Linear_Form_Abstract_Store store;
+  store[0] = original;
+  const Unary_Operator<C_Expr> plus(FP_Type, Unary_Operator<C_Expr>::UPLUS,
+                                  &ref);
+  const Unary_Operator<C_Expr> minus(FP_Type, Unary_Operator<C_Expr>::UMINUS,
+                                   &ref);
+  FP_Linear_Form expected(A);
+  expected *= FP_Interval(-2);
+  second = FP_Linear_Form(B);
+  second *= FP_Interval(0.5);
+  expected += second;
+  FP_Interval negated_constant(-3);
+  negated_constant.join_assign(2);
+  expected += negated_constant;
+  FP_Linear_Form result;
+  const Test_Oracle oracle;
+  return linearize(plus, oracle, store, result) && result == original
+    && linearize(minus, oracle, store, result) && result == expected
+    && store.size() == 1 && store[0] == original;
+}
+
+// Same-format and widening casts of exact dyadics retain the literal form.
+bool
+same_and_wider_floating_casts() {
+  const Concrete_Expression_Type single
+    = Concrete_Expression_Type::floating_point(IEEE754_SINGLE);
+  const Concrete_Expression_Type double_type
+    = Concrete_Expression_Type::floating_point(IEEE754_DOUBLE);
+  Floating_Point_Constant<C_Expr> half("0.5", 4);
+  half.expr_type = single;
+  const Cast_Operator<C_Expr> same(single, &half);
+  const Cast_Operator<C_Expr> wider(double_type, &half);
+  FP_Linear_Form result;
+  const Test_Oracle oracle;
+  const FP_Linear_Form_Abstract_Store store;
+  if (!linearize(same, oracle, store, result)
+      || result != FP_Linear_Form(FP_Interval(0.5))
+      || !linearize(wider, oracle, store, result)
+      || result != FP_Linear_Form(FP_Interval(0.5))) {
+    return false;
+  }
+  Floating_Point_Constant<C_Expr> minus_one("-1", 3);
+  minus_one.expr_type = double_type;
+  const Cast_Operator<C_Expr> same_negative(double_type, &minus_one);
+  return linearize(same_negative, oracle, store, result)
+    && result == FP_Linear_Form(FP_Interval(-1));
+}
+
+// The two documented definitely safe narrowing constants are exact.
+bool
+narrowing_zero_and_one() {
+  const Concrete_Expression_Type single
+    = Concrete_Expression_Type::floating_point(IEEE754_SINGLE);
+  const Concrete_Expression_Type double_type
+    = Concrete_Expression_Type::floating_point(IEEE754_DOUBLE);
+  Floating_Point_Constant<C_Expr> zero("0", 2);
+  Floating_Point_Constant<C_Expr> one("1", 2);
+  zero.expr_type = double_type;
+  one.expr_type = double_type;
+  const Cast_Operator<C_Expr> cast_zero(single, &zero);
+  const Cast_Operator<C_Expr> cast_one(single, &one);
+  FP_Linear_Form result;
+  const Test_Oracle oracle;
+  const FP_Linear_Form_Abstract_Store store;
+  return linearize(cast_zero, oracle, store, result)
+    && result == FP_Linear_Form(FP_Interval(0))
+    && linearize(cast_one, oracle, store, result)
+    && result == FP_Linear_Form(FP_Interval(1));
+}
+
+// 1+2^-24 is the binary64 midpoint of adjacent binary32 numbers 1 and
+// 1+2^-23. The approximation must contain both directed rounding results;
+// it need not be the narrowest possible enclosure.
+bool
+narrowing_adjacent_binary32_enclosure() {
+  Floating_Point_Constant<C_Expr> midpoint("1.000000059604644775390625", 27);
+  midpoint.expr_type
+    = Concrete_Expression_Type::floating_point(IEEE754_DOUBLE);
+  const Cast_Operator<C_Expr> cast(
+    Concrete_Expression_Type::floating_point(IEEE754_SINGLE), &midpoint);
+  FP_Linear_Form result;
+  if (!linearize(cast, Test_Oracle(), FP_Linear_Form_Abstract_Store(), result)
+      || result.space_dimension() != 0) {
+    return false;
+  }
+  typedef FP_Interval::boundary_type Boundary;
+  const Boundary step = std::ldexp(Boundary(1), -23);
+  FP_Interval required(1);
+  required.join_assign(Boundary(1) + step);
+  FP_Interval outer(Boundary(1) - 8*step);
+  outer.join_assign(Boundary(1) + 8*step);
+  return result.inhomogeneous_term().contains(required)
+    && outer.contains(result.inhomogeneous_term())
+    && result.inhomogeneous_term().is_bounded();
+}
+
+class Selective_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
+public:
+  Selective_Oracle() : delegate(FP_Interval_Abstract_Store(2)) {
+    delegate.int_store.set_interval(Variable(0), FP_Interval(-2));
+    delegate.int_store.set_interval(Variable(1), FP_Interval(3));
+  }
+  bool get_interval(dimension_type dim, FP_Interval& result) const override {
+    return interval_available && delegate.get_interval(dim, result);
+  }
+  bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>& expr,
+                             FP_Interval& result) const override {
+    return delegate.get_fp_constant_value(expr, result);
+  }
+  bool get_integer_expr_value(const Concrete_Expression<C_Expr>& expr,
+                              FP_Interval& result) const override {
+    return delegate.get_integer_expr_value(expr, result);
+  }
+  bool get_associated_dimensions(const Approximable_Reference<C_Expr>& expr,
+                                 std::set<dimension_type>& result)
+    const override {
+    return dimensions_available
+      && delegate.get_associated_dimensions(expr, result);
+  }
+  Test_Oracle delegate;
+  bool interval_available = true;
+  bool dimensions_available = true;
+};
+
+// Missing reference information fails cleanly, without a result-payload
+// promise. Available independent dimensions contribute their interval hull.
+bool
+reference_information_and_hull() {
+  Selective_Oracle oracle;
+  Approximable_Reference<C_Expr> ref(FP_Type, Int_Interval(mpz_class(0)), 0);
+  ref.dimensions.insert(1);
+  FP_Linear_Form result;
+  const FP_Linear_Form_Abstract_Store store;
+  FP_Interval hull(-2);
+  hull.join_assign(3);
+  if (!linearize(ref, oracle, store, result)
+      || result != FP_Linear_Form(hull)) {
+    return false;
+  }
+  oracle.interval_available = false;
+  if (linearize(ref, oracle, store, result)) {
+    return false;
+  }
+  oracle.interval_available = true;
+  oracle.dimensions_available = false;
+  if (linearize(ref, oracle, store, result)) {
+    return false;
+  }
+  oracle.dimensions_available = true;
+  ref.dimensions.clear();
+  if (linearize(ref, oracle, store, result)) {
+    return false;
+  }
+  ref.dimensions.insert(1);
+  return linearize(ref, oracle, store, result)
+    && result == FP_Linear_Form(Variable(1)) && store.empty();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -506,4 +701,10 @@ BEGIN_MAIN
   DO_TEST(floating_expression_helpers);
   DO_TEST(linear_form_store_helpers);
   DO_TEST(oracle_borrowed_lifetime);
+  DO_TEST(unary_constant_signs);
+  DO_TEST(unary_stored_affine_forms);
+  DO_TEST(same_and_wider_floating_casts);
+  DO_TEST(narrowing_zero_and_one);
+  DO_TEST(narrowing_adjacent_binary32_enclosure);
+  DO_TEST(reference_information_and_hull);
 END_MAIN
