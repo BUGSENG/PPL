@@ -113,10 +113,59 @@ test03() {
   return ok;
 }
 
+
+// A' ranges over [1,3].  The strict relation has a solution precisely
+// when its right-hand side lies beyond the corresponding endpoint.
+bool
+test04() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron post(2);
+  post.add_constraint(A >= 1);
+  post.add_constraint(A <= 3);
+  post.add_constraint(B == 2);
+  bool ok = true;
+  for (int denominator : {2, -2}) {
+    for (Relation_Symbol symbol : {LESS_THAN, LESS_OR_EQUAL,
+                                  GREATER_OR_EQUAL, GREATER_THAN}) {
+      NNC_Polyhedron actual(post);
+      actual.generalized_affine_preimage(A, symbol, A + 1, denominator);
+      NNC_Polyhedron expected(2);
+      expected.add_constraint(B == 2);
+      if (denominator > 0) {
+        switch (symbol) {
+        case LESS_THAN: expected.add_constraint(A > 1); break;
+        case LESS_OR_EQUAL: expected.add_constraint(A >= 1); break;
+        case GREATER_OR_EQUAL: expected.add_constraint(A <= 5); break;
+        case GREATER_THAN: expected.add_constraint(A < 5); break;
+        default: return false;
+        }
+      }
+      else {
+        switch (symbol) {
+        case LESS_THAN: expected.add_constraint(A < -3); break;
+        case LESS_OR_EQUAL: expected.add_constraint(A <= -3); break;
+        case GREATER_OR_EQUAL: expected.add_constraint(A >= -7); break;
+        case GREATER_THAN: expected.add_constraint(A > -7); break;
+        default: return false;
+        }
+      }
+      const bool case_ok = actual == expected && actual.OK();
+      nout << "inverse relation " << static_cast<int>(symbol)
+           << ", denominator " << denominator << ": " << case_ok << "\n";
+      if (!case_ok) {
+        print_constraints(actual, "*** actual inverse preimage ***");
+        print_constraints(expected, "*** expected inverse preimage ***");
+      }
+      ok &= case_ok;
+    }
+  }
+  return ok;
+}
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
   DO_TEST_F8(test03);
+  DO_TEST(test04);
 END_MAIN
