@@ -256,6 +256,56 @@ checked_long_double_precision() {
   return true;
 }
 
+bool
+checked_long_double_special_destination_policies() {
+#if PPL_SUPPORTED_LONG_DOUBLE
+  Checked_Long_Double source;
+  Finite_Checked_Integer finite;
+  Extended_Checked_Integer extended;
+  if (std::numeric_limits<long double>::has_infinity) {
+    for (int sign : {-1, 1}) {
+      const Result expected = sign < 0 ? V_EQ_MINUS_INFINITY
+                                       : V_EQ_PLUS_INFINITY;
+      const Result source_result = sign < 0
+        ? assign_r(source, Minus_Infinity(), ROUND_IGNORE)
+        : assign_r(source, Plus_Infinity(), ROUND_IGNORE);
+      if (source_result != expected
+          || assign_r(extended, source, ROUND_IGNORE) != expected
+          || extended.classify() != expected
+          || assign_r(finite, source, ROUND_IGNORE)
+               != (expected | V_UNREPRESENTABLE)) {
+        return false;
+      }
+      // A reported unrepresentable result is not read as a numerical value.
+      // Explicitly assign a fresh finite source before inspecting the payload.
+      if (assign_r(source, 23.0L, ROUND_NOT_NEEDED) != V_EQ
+          || assign_r(finite, source, ROUND_DOWN | ROUND_STRICT_RELATION) != V_EQ
+          || finite.raw_value() != 23
+          || assign_r(extended, source, ROUND_DOWN | ROUND_STRICT_RELATION) != V_EQ
+          || extended.raw_value() != 23) {
+        return false;
+      }
+    }
+  }
+  if (std::numeric_limits<long double>::has_quiet_NaN) {
+    if (assign_r(source, Not_A_Number(), ROUND_IGNORE) != V_NAN
+        || assign_r(extended, source, ROUND_IGNORE) != V_NAN
+        || !is_not_a_number(extended)
+        || assign_r(finite, source, ROUND_IGNORE) != V_NAN) {
+      return false;
+    }
+    if (assign_r(source, -19.0L, ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(finite, source, ROUND_DOWN | ROUND_STRICT_RELATION) != V_EQ
+        || finite.raw_value() != -19
+        || assign_r(extended, source, ROUND_DOWN | ROUND_STRICT_RELATION) != V_EQ
+        || extended.raw_value() != -19) {
+      return false;
+    }
+  }
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -263,4 +313,5 @@ BEGIN_MAIN
   DO_TEST(special_conversions);
   DO_TEST(integer_limit_comparisons);
   DO_TEST(checked_long_double_precision);
+  DO_TEST(checked_long_double_special_destination_policies);
 END_MAIN
