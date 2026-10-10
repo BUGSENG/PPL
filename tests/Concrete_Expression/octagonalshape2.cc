@@ -1028,6 +1028,29 @@ staged_sparse_refinements() {
     && second_left.OK() && second_right.OK();
 }
 
+bool
+generalized_cancelled_equality() {
+  const Variable A(0);
+  const Variable C(2);
+  const Variable D(3);
+  const C_Polyhedron domain(4);
+  C_Polyhedron unary(domain);
+  unary.add_constraint(A == 2);
+  bool ok = check_literal_octagonal_filter(domain, unary, unary,
+                                          FP_Linear_Form(A + C + D),
+                                          FP_Linear_Form(C + D + 2),
+                                          "*** shared exact terms: A=2 ***",
+                                          true, EQUAL);
+  C_Polyhedron binary(domain);
+  binary.add_constraint(A + D == 2);
+  ok &= check_literal_octagonal_filter(domain, binary, binary,
+                                      FP_Linear_Form(A + C + D),
+                                      FP_Linear_Form(C + 2),
+                                      "*** shared exact C: A+D=2 ***",
+                                      true, EQUAL);
+  return ok;
+}
+
 } //namespace
 
 BEGIN_MAIN
@@ -1056,4 +1079,5 @@ BEGIN_MAIN
   DO_TEST(crossing_zero_right_hull);
   DO_TEST(quadrant_general_filters);
   DO_TEST(staged_sparse_refinements);
+  DO_TEST(generalized_cancelled_equality);
 END_MAIN
