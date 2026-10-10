@@ -375,6 +375,40 @@ incompatible_fractional_intersection() {
   return ok;
 }
 
+// Successive cuts restrict the same lattice index to multiples of 3 and 6.
+bool
+generator_congruence_intersection_history() {
+  Variable A(0);
+  Variable B(1);
+
+  Grid actual(2, EMPTY);
+  actual.add_grid_generator(grid_point(A + 3*B, 2));
+  actual.add_grid_generator(parameter(3*A + 2*B));
+  Grid first_cut(2);
+  first_cut.add_congruence((2*B %= 3) / 12);
+  const Grid saved_first_cut(first_cut);
+
+  Grid first_expected(2, EMPTY);
+  first_expected.add_grid_generator(grid_point(A + 3*B, 2));
+  first_expected.add_grid_generator(parameter(9*A + 6*B));
+  actual.intersection_assign(first_cut);
+  const bool first_ok = actual == first_expected && actual.OK();
+  const Grid copied_first(actual);
+
+  Grid second_cut(2);
+  second_cut.add_congruence((2*A %= 1) / 36);
+  const Grid saved_second_cut(second_cut);
+  Grid expected(2, EMPTY);
+  expected.add_grid_generator(grid_point(A + 3*B, 2));
+  expected.add_grid_generator(parameter(18*A + 12*B));
+  actual.intersection_assign(second_cut);
+
+  const bool ok = first_ok && actual == expected
+    && copied_first == first_expected && first_cut == saved_first_cut
+    && second_cut == saved_second_cut && actual.OK() && copied_first.OK();
+  print_generators(actual, "*** successive generator/congruence cuts ***");
+  return ok;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -391,4 +425,5 @@ BEGIN_MAIN
   DO_TEST(fractional_crt_intersection);
   DO_TEST(relational_fractional_intersection);
   DO_TEST(incompatible_fractional_intersection);
+  DO_TEST(generator_congruence_intersection_history);
 END_MAIN
