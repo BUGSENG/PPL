@@ -537,6 +537,54 @@ test20() {
 }
 
 
+// These are literal representatives of the signed eight-bit interval.
+// Wrapping subtracts a multiple of 256; impossible overflow discards
+// out-of-range values, while undefined overflow forgets their value.
+bool
+test21() {
+  const Variable A(0), B(1);
+  struct Case {
+    int value;
+    int wrapped;
+    bool in_range;
+  };
+  const Case cases[] = {{-129, 127, false}, {-128, -128, true},
+                        {127, 127, true}, {128, -128, false},
+                        {255, -1, false}, {256, 0, false},
+                        {-257, -1, false}, {-256, 0, false}};
+  bool ok = true;
+  for (const auto& c : cases) {
+    for (Bounded_Integer_Type_Overflow overflow :
+         {OVERFLOW_WRAPS, OVERFLOW_IMPOSSIBLE, OVERFLOW_UNDEFINED}) {
+      Grid actual(3);
+      actual.add_constraint(A == c.value);
+      actual.add_constraint(B == 2);
+      const Variables_Set vars(A);
+      actual.wrap_assign(vars, BITS_8, SIGNED_2_COMPLEMENT, overflow);
+      const bool empty = overflow == OVERFLOW_IMPOSSIBLE && !c.in_range;
+      Grid expected(3, empty ? EMPTY : UNIVERSE);
+      if (!empty) {
+        expected.add_constraint(B == 2);
+        if (overflow == OVERFLOW_WRAPS)
+          expected.add_constraint(A == c.wrapped);
+        else if (c.in_range)
+          expected.add_constraint(A == c.value);
+        else
+          expected.add_congruence(A %= 0);
+      }
+      const bool case_ok = actual == expected && actual.OK();
+      nout << "signed eight-bit constant " << c.value << ", overflow "
+           << static_cast<int>(overflow) << ": " << case_ok << "\n";
+      if (!case_ok) {
+        print_congruences(actual, "*** actual signed constant wrap ***");
+        print_congruences(expected, "*** expected signed constant wrap ***");
+      }
+      ok &= case_ok;
+    }
+  }
+  return ok;
+}
+
 // Wrapping A in (1,2,3)+Z(6,2,0)+R(0,0,1) adds the 256A period.
 // Thus B remains even and A-3B remains -5 modulo 256.
 bool
@@ -587,6 +635,38 @@ test23() {
   print_congruences(expected, "*** expected fractional relational wrap ***");
   return ok;
 }
+
+
+// A period of 256 has exactly one representative in either eight-bit
+// range.  The signed midpoint belongs to the negative half of that range.
+bool
+test24() {
+  const Variable A(0), B(1);
+  bool ok = true;
+  for (int value : {128, 255}) {
+    for (Bounded_Integer_Type_Representation representation :
+         {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+      Grid actual(3);
+      actual.add_congruence((A %= value) / 256);
+      actual.add_constraint(B == 2);
+      const Variables_Set vars(A);
+      actual.wrap_assign(vars, BITS_8, representation, OVERFLOW_WRAPS);
+      const int expected_value = representation == UNSIGNED ? value
+        : (value == 128 ? -128 : -1);
+      Grid expected(3);
+      expected.add_constraint(A == expected_value);
+      expected.add_constraint(B == 2);
+      const bool correct = actual == expected && actual.OK();
+      nout << "periodic value " << value << ", representation "
+           << static_cast<int>(representation) << ", expected "
+           << expected_value << ": " << correct << "\n";
+      print_congruences(actual, "*** actual periodic representative ***");
+      ok &= correct;
+    }
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -610,6 +690,8 @@ BEGIN_MAIN
   DO_TEST_F8(test18);
   DO_TEST_F8(test19);
   DO_TEST_F8(test20);
+  DO_TEST(test21);
   DO_TEST(test22);
   DO_TEST(test23);
+  DO_TEST(test24);
 END_MAIN

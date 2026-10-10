@@ -3013,9 +3013,12 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
           PPL_ASSERT(o == OVERFLOW_WRAPS);
           // The value v_n for `x' is wrapped modulo the 'wrap_frequency'.
           v_n %= wrap_frequency;
-          // `v_n' is the value closest to 0 and may be negative.
-          if (r == UNSIGNED && v_n < 0) {
+          // Move the remainder to the bounded integer type's range.
+          if (v_n < min_value) {
             v_n += wrap_frequency;
+          }
+          else if (v_n > max_value) {
+            v_n -= wrap_frequency;
           }
           unconstrain(x);
           add_constraint(x == v_n);
@@ -3048,6 +3051,12 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
         if (r == UNSIGNED && v_n < 0) {
           // `v_n' is the value closest to 0 and may be negative.
           v_n += f_n;
+        }
+        else if (o == OVERFLOW_WRAPS && v_n > max_value) {
+          v_n -= wrap_frequency;
+        }
+        else if (o == OVERFLOW_WRAPS && v_n < min_value) {
+          v_n += wrap_frequency;
         }
         unconstrain(x);
         add_constraint(x == v_n);
