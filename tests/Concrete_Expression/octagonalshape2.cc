@@ -998,6 +998,36 @@ quadrant_general_filters() {
   return ok;
 }
 
+bool
+staged_sparse_refinements() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  const Variable D(3);
+  C_Polyhedron domain(4);
+  for (const Variable coordinate : {A, B, C, D}) {
+    domain.add_constraint(coordinate >= 0);
+    domain.add_constraint(coordinate <= 4);
+  }
+  const FP_Octagonal_Shape input(domain);
+  FP_Octagonal_Shape result(input);
+  const FP_Linear_Form first_left(A + B + C);
+  const FP_Linear_Form first_right(B + 3);
+  const FP_Linear_Form second_left(A + C + D);
+  const FP_Linear_Form second_right(C + 1);
+  result.refine_with_linear_form_inequality(first_left, first_right);
+  // Do not query or normalize the first result before the second update.
+  result.refine_with_linear_form_inequality(second_left, second_right);
+  C_Polyhedron literal(domain);
+  literal.add_constraint(A + C <= 3);
+  literal.add_constraint(A + D <= 1);
+  print_constraints(result, "*** staged sparse filters without intervening closure ***");
+  return result.OK() && result.space_dimension() == 4
+    && C_Polyhedron(result) == literal && C_Polyhedron(input) == domain
+    && first_left.OK() && first_right.OK()
+    && second_left.OK() && second_right.OK();
+}
+
 } //namespace
 
 BEGIN_MAIN
@@ -1025,4 +1055,5 @@ BEGIN_MAIN
   DO_TEST(crossing_zero_left_hull);
   DO_TEST(crossing_zero_right_hull);
   DO_TEST(quadrant_general_filters);
+  DO_TEST(staged_sparse_refinements);
 END_MAIN
