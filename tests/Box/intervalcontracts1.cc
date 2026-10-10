@@ -567,6 +567,28 @@ bool interval_existential_cutoffs() {
   return true;
 }
 
+bool interval_universal_cutoffs() {
+  const auto source = bounded<Rational_Interval>(-3, 3);
+  for (bool lower_open : {false, true}) {
+    for (bool upper_open : {false, true}) {
+      const auto witnesses = bounded<Rational_Interval>(0, 2, lower_open, upper_open);
+      for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL,
+                                       GREATER_THAN, GREATER_OR_EQUAL}) {
+        auto actual = source;
+        actual.refine_universal(relation, witnesses);
+        const bool less = relation == LESS_THAN || relation == LESS_OR_EQUAL;
+        const bool strict = relation == LESS_THAN || relation == GREATER_THAN;
+        // Strict universal relations admit an unattained infimum/supremum.
+        const auto expected = less
+          ? bounded<Rational_Interval>(-3, 0, false, strict && !lower_open)
+          : bounded<Rational_Interval>(2, 3, strict && !upper_open, false);
+        if (!interval_matches(actual, expected) || witnesses.is_empty()) return false;
+      }
+    }
+  }
+  return true;
+}
+
 bool interval_quantified_equalities() {
   const auto source = bounded<Rational_Interval>(-3, 3);
   const auto singleton = bounded<Rational_Interval>(1, 1);
@@ -605,6 +627,120 @@ bool interval_quantifier_empty_sets() {
   return empty.is_empty() && empty.OK();
 }
 
+bool interval_unbounded_quantifiers() {
+  const auto source = bounded<Rational_Interval>(-3, 3);
+  Rational_Interval right(UNIVERSE), left(UNIVERSE);
+  right.add_constraint(i_constraint(GREATER_OR_EQUAL, 0));
+  left.add_constraint(i_constraint(LESS_OR_EQUAL, 0));
+  auto exists_right = source, exists_left = source;
+  exists_right.refine_existential(LESS_THAN, right);
+  exists_left.refine_existential(GREATER_THAN, left);
+  if (!interval_matches(exists_right, source)
+      || !interval_matches(exists_left, source)) return false;
+  auto all_right = source, all_left = source;
+  all_right.refine_universal(GREATER_OR_EQUAL, right);
+  all_left.refine_universal(LESS_OR_EQUAL, left);
+  if (!all_right.is_empty() || !all_right.OK()
+      || !all_left.is_empty() || !all_left.OK()) return false;
+  auto bounded_above = source, bounded_below = source;
+  bounded_above.refine_universal(LESS_THAN, right);
+  bounded_below.refine_universal(GREATER_THAN, left);
+  return interval_matches(bounded_above, bounded<Rational_Interval>(-3, 0, false, true))
+    && interval_matches(bounded_below, bounded<Rational_Interval>(0, 3, true, false));
+}
+
+
+// Private generic-policy checks. Native infinity payloads are used only with
+// store_special=false and a destination policy explicitly admitting infinity.
+struct Private_Extended_Closed_Policy : Native_Closed_Policy {
+  static constexpr bool may_contain_infinity = true;
+};
+template <typename Info_Policy>
+bool private_infinity_policy() {
+  using ITV = Interval<double, Interval_Info_Bitset<unsigned, Info_Policy>>;
+  const double infinity = std::numeric_limits<double>::infinity();
+  ITV finite(UNIVERSE);
+  finite.build(i_constraint(GREATER_OR_EQUAL, -3.0),
+               i_constraint(LESS_OR_EQUAL, 3.0));
+  for (double cutoff : {-infinity, infinity}) {
+    const ITV witnesses(cutoff);
+    for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL,
+                                     GREATER_THAN, GREATER_OR_EQUAL}) {
+      auto actual = finite;
+      actual.refine_universal(relation, witnesses);
+      const bool less = relation == LESS_THAN || relation == LESS_OR_EQUAL;
+      const bool unchanged = less ? cutoff > 0 : cutoff < 0;
+      if (!actual.OK() || (unchanged ? actual != finite : !actual.is_empty())) {
+        nout << "finite/infinity policy mismatch: cutoff=" << cutoff
+             << " relation=" << relation << " actual=" << actual << '\n';
+        return false;
+      }
+    }
+  }
+  for (double cutoff : {-infinity, infinity}) {
+    const ITV singleton(cutoff);
+    const bool positive = cutoff > 0;
+    auto strict = singleton, nonstrict = singleton;
+    strict.refine_universal(positive ? LESS_THAN : GREATER_THAN, singleton);
+    nonstrict.refine_universal(positive ? LESS_OR_EQUAL : GREATER_OR_EQUAL,
+                              singleton);
+    if (!strict.OK() || !strict.is_empty() || !nonstrict.OK()
+        || nonstrict != singleton) {
+      nout << "infinity singleton strict/nonstrict mismatch: cutoff=" << cutoff
+           << " strict=" << strict << " nonstrict=" << nonstrict << '\n';
+      return false;
+    }
+  }
+  // Closed-only policies correctly return the closed hull for nonsingleton
+  // half-lines; EMPTY above is still exact and representable for a singleton.
+  ITV positive_ray(UNIVERSE), negative_ray(UNIVERSE);
+  positive_ray.add_constraint(i_constraint(GREATER_OR_EQUAL, 0.0));
+  negative_ray.add_constraint(i_constraint(LESS_OR_EQUAL, 0.0));
+  auto less = positive_ray, greater = negative_ray;
+  less.refine_universal(LESS_THAN, ITV(infinity));
+  greater.refine_universal(GREATER_THAN, ITV(-infinity));
+  if constexpr (Info_Policy::store_open) {
+    positive_ray.info().set_boundary_property(UPPER, Boundary_NS::OPEN);
+    negative_ray.info().set_boundary_property(LOWER, Boundary_NS::OPEN);
+  }
+  if (!less.OK() || !greater.OK() || less != positive_ray
+      || greater != negative_ray) return false;
+  auto empty = ITV(EMPTY);
+  empty.refine_universal(LESS_THAN, ITV(infinity));
+  return empty.OK() && empty.is_empty();
+}
+bool private_open_infinity_policy() {
+#if PPL_SUPPORTED_DOUBLE
+  using ITV = Interval<double,
+    Interval_Info_Bitset<unsigned, Extended_Open_Policy>>;
+  const double infinity = std::numeric_limits<double>::infinity();
+  if (!private_infinity_policy<Extended_Open_Policy>()) return false;
+  // An unattained -infinity infimum permits the actual -infinity point for <;
+  // the dual unattained +infinity supremum permits +infinity for >.
+  for (bool less : {false, true}) {
+    ITV witnesses(UNIVERSE);
+    if (less) witnesses.build(i_constraint(GREATER_THAN, -infinity),
+                              i_constraint(LESS_OR_EQUAL, 0.0));
+    else witnesses.build(i_constraint(GREATER_OR_EQUAL, 0.0),
+                         i_constraint(LESS_THAN, infinity));
+    const ITV singleton(less ? -infinity : infinity);
+    auto actual = singleton;
+    actual.refine_universal(less ? LESS_THAN : GREATER_THAN, witnesses);
+    if (!actual.OK() || actual != singleton) return false;
+  }
+  return true;
+#else
+  return true;
+#endif
+}
+bool private_closed_infinity_policy() {
+#if PPL_SUPPORTED_DOUBLE
+  return private_infinity_policy<Private_Extended_Closed_Policy>();
+#else
+  return true;
+#endif
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -624,6 +760,10 @@ BEGIN_MAIN
   DO_TEST(interval_strict_containment);
   DO_TEST(interval_touching_disjointness);
   DO_TEST(interval_existential_cutoffs);
+  DO_TEST(interval_universal_cutoffs);
   DO_TEST(interval_quantified_equalities);
   DO_TEST(interval_quantifier_empty_sets);
+  DO_TEST(interval_unbounded_quantifiers);
+  DO_TEST(private_open_infinity_policy);
+  DO_TEST(private_closed_infinity_policy);
 END_MAIN

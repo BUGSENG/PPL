@@ -517,6 +517,54 @@ Interval<To_Boundary, To_Info>::refine_universal(Relation_Symbol rel,
   if (check_empty_arg(x)) {
     return combine(V_EQ, V_EQ);
   }
+  if (check_empty_arg(*this)) {
+    return I_EMPTY;
+  }
+  // A universal inequality uses the opposite endpoint of the witness set.
+  // Its infinity is encoded by that endpoint's information, not its payload.
+  const bool less = rel == LESS_THAN || rel == LESS_OR_EQUAL;
+  const bool greater = rel == GREATER_THAN || rel == GREATER_OR_EQUAL;
+  if (less || greater) {
+    const Boundary_Type side = less ? LOWER : UPPER;
+    const auto& cutoff = less ? f_lower(x) : f_upper(x);
+    const int sign = Boundary_NS::infinity_sign(side, cutoff, f_info(x));
+    if (sign != 0) {
+      const bool strict = rel == LESS_THAN || rel == GREATER_THAN;
+      if ((less && sign < 0) || (greater && sign > 0)) {
+        if (!To_Info::may_contain_infinity
+            || (strict && !is_open(side, cutoff, f_info(x)))) {
+          return assign(EMPTY);
+        }
+        Result boundary_result;
+        if (less) {
+          info().clear_boundary_properties(UPPER);
+          boundary_result = set_minus_infinity(UPPER, upper(), info());
+        }
+        else {
+          info().clear_boundary_properties(LOWER);
+          boundary_result = set_plus_infinity(LOWER, lower(), info());
+        }
+        PPL_USED(boundary_result);
+        return I_ANY;
+      }
+      if (strict) {
+        if (less && Boundary_NS::is_plus_infinity(UPPER, upper(), info())) {
+          if (is_singleton()) {
+            return assign(EMPTY);
+          }
+          remove_sup();
+        }
+        else if (greater
+                 && Boundary_NS::is_minus_infinity(LOWER, lower(), info())) {
+          if (is_singleton()) {
+            return assign(EMPTY);
+          }
+          remove_inf();
+        }
+      }
+      return I_ANY;
+    }
+  }
   switch (rel) {
   case LESS_THAN:
     {
@@ -525,7 +573,7 @@ Interval<To_Boundary, To_Info>::refine_universal(Relation_Symbol rel,
       }
       info().clear_boundary_properties(UPPER);
       Result ru = Boundary_NS::assign(UPPER, upper(), info(),
-                                      LOWER, f_lower(x), SCALAR_INFO,
+                                      UPPER, f_lower(x), SCALAR_INFO,
                                       !is_open(LOWER, f_lower(x), f_info(x)));
       PPL_USED(ru);
       return I_ANY;
@@ -537,7 +585,7 @@ Interval<To_Boundary, To_Info>::refine_universal(Relation_Symbol rel,
       }
       info().clear_boundary_properties(UPPER);
       Result ru = Boundary_NS::assign(UPPER, upper(), info(),
-                                      LOWER, f_lower(x), SCALAR_INFO);
+                                      UPPER, f_lower(x), SCALAR_INFO);
       PPL_USED(ru);
       return I_ANY;
     }
@@ -548,7 +596,7 @@ Interval<To_Boundary, To_Info>::refine_universal(Relation_Symbol rel,
       }
       info().clear_boundary_properties(LOWER);
       Result rl = Boundary_NS::assign(LOWER, lower(), info(),
-                                      UPPER, f_upper(x), SCALAR_INFO,
+                                      LOWER, f_upper(x), SCALAR_INFO,
                                       !is_open(UPPER, f_upper(x), f_info(x)));
       PPL_USED(rl);
       return I_ANY;
@@ -560,7 +608,7 @@ Interval<To_Boundary, To_Info>::refine_universal(Relation_Symbol rel,
       }
       info().clear_boundary_properties(LOWER);
       Result rl = Boundary_NS::assign(LOWER, lower(), info(),
-                                      UPPER, f_upper(x), SCALAR_INFO);
+                                      LOWER, f_upper(x), SCALAR_INFO);
       PPL_USED(rl);
       return I_ANY;
     }
