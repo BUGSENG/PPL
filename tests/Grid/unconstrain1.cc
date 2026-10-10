@@ -234,6 +234,28 @@ test10() {
   return false;
 }
 
+
+// Eliminating B leaves A+C=4/3+2Z: the projected parameter steps
+// are 2 and 6, and the continuous line has A+C=0.
+bool
+test11() {
+  const Variable A(0), B(1), C(2);
+  Grid actual(3, EMPTY);
+  actual.add_grid_generator(grid_point(A + 2*B + 3*C, 3));
+  actual.add_grid_generator(parameter(2*A + B));
+  actual.add_grid_generator(parameter(3*B + 6*C));
+  actual.add_grid_generator(grid_line(A - C));
+  actual.unconstrain(B);
+  Grid expected(3);
+  expected.add_congruence((3*A + 3*C %= 4) / 6);
+  bool ok = actual == expected && actual.OK();
+  print_congruences(actual, "*** after coupled rational projection ***");
+  // Eliminating C as well removes the final restriction on A.
+  actual.unconstrain(C);
+  const Grid universe(3);
+  ok &= actual == universe && actual.OK();
+  return ok;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -247,4 +269,5 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(test11);
 END_MAIN
