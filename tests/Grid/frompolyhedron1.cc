@@ -323,6 +323,44 @@ test12() {
   return ok;
 }
 
+
+// ANY_COMPLEXITY promises the affine hull.  Restricted complexities must
+// still contain it; these checks do not prescribe their precision.
+bool
+check_rational_affine_hull(const NNC_Polyhedron& ph, const Grid& expected) {
+  bool ok = true;
+  for (Complexity_Class complexity : {POLYNOMIAL_COMPLEXITY,
+                                      SIMPLEX_COMPLEXITY, ANY_COMPLEXITY}) {
+    const Grid actual(ph, complexity);
+    const bool case_ok = actual.space_dimension() == ph.space_dimension()
+      && actual.contains(expected) && actual.OK()
+      && (complexity != ANY_COMPLEXITY || actual == expected);
+    nout << "rational affine hull, complexity "
+         << static_cast<int>(complexity) << ": " << case_ok << "\n";
+    if (!case_ok) {
+      print_congruences(actual, "*** actual rational affine hull ***");
+      print_congruences(expected, "*** expected rational affine hull ***");
+    }
+    ok &= case_ok;
+  }
+  return ok;
+}
+
+// A rational anchor, a ray and a line span the plane 2A-3B+C=1.
+// The closure point lies in that plane and cannot create discreteness.
+bool
+test13() {
+  const Variable A(0), B(1), C(2);
+  Generator_System gs;
+  gs.insert(closure_point(C));
+  gs.insert(point(A, 2));
+  gs.insert(ray(3*A + 2*B));
+  gs.insert(line(A - 2*C));
+  const NNC_Polyhedron ph(gs);
+  Grid expected(3);
+  expected.add_constraint(2*A - 3*B + C == 1);
+  return check_rational_affine_hull(ph, expected);
+}
 } // namespace
 
 BEGIN_MAIN
@@ -338,4 +376,5 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(test13);
 END_MAIN
