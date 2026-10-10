@@ -904,6 +904,38 @@ negative_right_sparse_filter() {
                                        "*** negative right coefficient on C>=0 ***");
 }
 
+bool
+crossing_zero_left_hull() {
+  const Variable A(0);
+  const Variable C(2);
+  const Variable D(3);
+  C_Polyhedron domain(4);
+  for (const Variable coordinate : {A, C, D}) {
+    domain.add_constraint(coordinate >= 0);
+    domain.add_constraint(coordinate <= 4);
+  }
+  FP_Interval coefficient(-1);
+  coefficient.join_assign(1);
+  FP_Interval left_constant(-1);
+  left_constant.join_assign(1);
+  FP_Interval right_constant(0);
+  right_constant.join_assign(2);
+  FP_Linear_Form left(A + D);
+  left += coefficient * FP_Linear_Form(C);
+  left += left_constant;
+  const FP_Linear_Form right(right_constant);
+  // C>=0 makes coefficient -1 extremal. The union over all selections is
+  // the exact polyhedron A+D-C<=3, whose octagonal hull has these three cuts.
+  C_Polyhedron exact(domain);
+  exact.add_constraint(A + D - C <= 3);
+  C_Polyhedron literal(domain);
+  literal.add_constraint(A + D <= 7);
+  literal.add_constraint(A - C <= 3);
+  literal.add_constraint(D - C <= 3);
+  return check_literal_octagonal_filter(domain, literal, exact, left, right,
+                                       "*** crossing zero on the left: octagonal hull ***");
+}
+
 } //namespace
 
 BEGIN_MAIN
@@ -928,4 +960,5 @@ BEGIN_MAIN
   DO_TEST(right_endpoint_unary_filters);
   DO_TEST(negative_left_sparse_filter);
   DO_TEST(negative_right_sparse_filter);
+  DO_TEST(crossing_zero_left_hull);
 END_MAIN
