@@ -240,7 +240,8 @@ void swap(PIP_Problem& x, PIP_Problem& y);
   \par Spanning the solution tree
   A parameter assignment for a PIP problem binds each of the problem
   parameters to a non-negative integer value. After fixing a parameter
-  assignment, the ``spanning'' of the PIP problem solution tree refers
+  assignment that satisfies the initial context, the ``spanning'' of
+  the PIP problem solution tree refers
   to the process whereby the solution tree is navigated, starting from
   the root node: the value of artificial parameters is computed according
   to the parameter assignment and the node's constraints are evaluated,
@@ -250,6 +251,11 @@ void swap(PIP_Problem& x, PIP_Problem& y);
   with a parametric expression, which can be evaluated to a fixed value
   using the given parameter assignment and the computed values for
   artificial parameters.
+  The caller must first check that the parameter assignment satisfies
+  the initial context (including non-negativity). The solution tree is
+  computed under this assumption and may omit constraints implied by
+  that context; its guards and parametric values do not describe
+  assignments outside the initial context.
   \par
   The coding of the spanning process can be done as follows.
   First, the root of the PIP solution tree is retrieved:
