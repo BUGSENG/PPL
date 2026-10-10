@@ -450,6 +450,164 @@ test13() {
   return ok;
 }
 
+
+// The literal hull is independent of the exact-join decision.  A refused
+// exact join must preserve the receiver and the const operand.
+bool
+check_exact_join(const NNC_Polyhedron& left, const NNC_Polyhedron& right,
+                 bool exact, const NNC_Polyhedron& literal_hull) {
+  const NNC_Polyhedron saved_right(right);
+  NNC_Polyhedron actual(left);
+  const bool joined = actual.upper_bound_assign_if_exact(right);
+  NNC_Polyhedron ordinary(left);
+  ordinary.upper_bound_assign(right);
+  bool ok = joined == exact && ordinary == literal_hull
+    && actual == (exact ? literal_hull : left)
+    && right == saved_right && actual.OK() && ordinary.OK() && right.OK();
+  if (exact) {
+    Pointset_Powerset<NNC_Polyhedron> union_set(left.space_dimension(), EMPTY);
+    union_set.add_disjunct(left);
+    union_set.add_disjunct(right);
+    const Pointset_Powerset<NNC_Polyhedron> expected(literal_hull);
+    ok = union_set.geometrically_equals(expected) && ok;
+  }
+  return ok;
+}
+
+bool
+exact_affine_boundary_line() {
+  const Variable A(0), B(1);
+  Generator_System interior_gs;
+  interior_gs.insert(closure_point(A, 3));
+  interior_gs.insert(point(4*A, 3));
+  interior_gs.insert(ray(A));
+  interior_gs.insert(line(2*A + 3*B));
+  const NNC_Polyhedron interior(interior_gs);
+  Generator_System boundary_gs;
+  boundary_gs.insert(point(A, 3));
+  boundary_gs.insert(line(2*A + 3*B));
+  const NNC_Polyhedron boundary(boundary_gs);
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(3*A - 2*B >= 1);
+  // The complete affine boundary supplies every point missing from the
+  // strict halfspace; test both equality-filtering orientations.
+  return check_exact_join(interior, boundary, true, expected)
+    && check_exact_join(boundary, interior, true, expected);
+}
+
+bool
+partial_affine_boundary_ray() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron interior(2);
+  interior.add_constraint(3*A - 2*B > 1);
+  Generator_System boundary_gs;
+  boundary_gs.insert(point(A, 3));
+  boundary_gs.insert(ray(2*A + 3*B));
+  const NNC_Polyhedron boundary(boundary_gs);
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(3*A - 2*B >= 1);
+  // A proper part of this unbounded facet cannot be selected by a finite
+  // conjunction of ordinary strict/non-strict affine constraints.
+  NNC_Polyhedron missing(2, EMPTY);
+  missing.add_generator(point(-A - 3*B, 3));
+  const bool witness = expected.contains(missing)
+    && interior.is_disjoint_from(missing) && boundary.is_disjoint_from(missing);
+  return witness && check_exact_join(interior, boundary, false, expected)
+    && check_exact_join(boundary, interior, false, expected);
+}
+
+bool
+parallel_affine_lines_have_nonconvex_union() {
+  const Variable A(0), B(1);
+  Generator_System first_gs;
+  first_gs.insert(point(0*A + 0*B));
+  first_gs.insert(line(2*A + 3*B));
+  const NNC_Polyhedron first(first_gs);
+  Generator_System second_gs;
+  second_gs.insert(point(2*A, 3));
+  second_gs.insert(line(2*A + 3*B));
+  const NNC_Polyhedron second(second_gs);
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(3*A - 2*B >= 0);
+  expected.add_constraint(3*A - 2*B <= 2);
+  NNC_Polyhedron midpoint(2, EMPTY);
+  midpoint.add_generator(point(A, 3));
+  const bool witness = expected.contains(midpoint)
+    && first.is_disjoint_from(midpoint) && second.is_disjoint_from(midpoint);
+  return witness && check_exact_join(first, second, false, expected)
+    && check_exact_join(second, first, false, expected);
+}
+
+bool
+opposite_oblique_halfspaces_cover_universe() {
+  const Variable A(0), B(1);
+  Generator_System positive_gs;
+  positive_gs.insert(closure_point(A, 3));
+  positive_gs.insert(point(4*A, 3));
+  positive_gs.insert(ray(A));
+  positive_gs.insert(line(2*A + 3*B));
+  const NNC_Polyhedron positive(positive_gs);
+  Generator_System negative_gs;
+  negative_gs.insert(point(A, 3));
+  negative_gs.insert(ray(-A));
+  negative_gs.insert(line(2*A + 3*B));
+  const NNC_Polyhedron negative(negative_gs);
+  const NNC_Polyhedron expected(2);
+  return check_exact_join(positive, negative, true, expected)
+    && check_exact_join(negative, positive, true, expected);
+}
+
+bool
+punctured_affine_line_and_endpoint_repair() {
+  const Variable A(0), B(1);
+  Generator_System left_gs;
+  left_gs.insert(closure_point(-B, 3));
+  left_gs.insert(point(-2*A - 3*B, 3));
+  left_gs.insert(ray(-A - B));
+  NNC_Polyhedron left(left_gs);
+  Generator_System right_gs;
+  right_gs.insert(closure_point(-B, 3));
+  right_gs.insert(point(A, 3));
+  right_gs.insert(ray(A + B));
+  const NNC_Polyhedron right(right_gs);
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(3*A - 3*B == 1);
+  NNC_Polyhedron omitted(2, EMPTY);
+  omitted.add_generator(point(-B, 3));
+  bool ok = expected.contains(omitted) && left.is_disjoint_from(omitted)
+    && right.is_disjoint_from(omitted)
+    && check_exact_join(left, right, false, expected)
+    && check_exact_join(right, left, false, expected);
+  left.add_generator(point(-B, 3));
+  return check_exact_join(left, right, true, expected)
+    && check_exact_join(right, left, true, expected) && ok;
+}
+
+bool
+adjacent_sheared_slabs_with_shared_open_edges() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron left_constraints(2);
+  left_constraints.add_constraint(2*A - B > 0);
+  left_constraints.add_constraint(2*A - B < 1);
+  left_constraints.add_constraint(B > -1);
+  left_constraints.add_constraint(B < 2);
+  // The first operand comes back through its generator representation;
+  // the other retains its constraint construction history.
+  const NNC_Polyhedron left(left_constraints.generators());
+  NNC_Polyhedron right(2);
+  right.add_constraint(2*A - B >= 1);
+  right.add_constraint(2*A - B < 3);
+  right.add_constraint(B > -1);
+  right.add_constraint(B < 2);
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(2*A - B > 0);
+  expected.add_constraint(2*A - B < 3);
+  expected.add_constraint(B > -1);
+  expected.add_constraint(B < 2);
+  return check_exact_join(left, right, true, expected)
+    && check_exact_join(right, left, true, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -466,4 +624,10 @@ BEGIN_MAIN
   DO_TEST(test11);
   DO_TEST(test12);
   DO_TEST(test13);
+  DO_TEST(exact_affine_boundary_line);
+  DO_TEST(partial_affine_boundary_ray);
+  DO_TEST(parallel_affine_lines_have_nonconvex_union);
+  DO_TEST(opposite_oblique_halfspaces_cover_universe);
+  DO_TEST(punctured_affine_line_and_endpoint_repair);
+  DO_TEST(adjacent_sheared_slabs_with_shared_open_edges);
 END_MAIN
