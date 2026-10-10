@@ -313,6 +313,20 @@ unsigned_unbounded_upper_donor() {
     "*** unsigned_unbounded_upper_donor ***");
 }
 
+// Both equality directions turn the upper-unbounded donor into B in [2,9].
+bool
+unsigned_unbounded_equality_donor() {
+  const Variable A(0), B(1);
+  const Rational_Box input = unsigned_boundary_input({
+    A >= 0, A <= 10, B >= 2
+  });
+  Rational_Box literal(input);
+  literal.add_constraint(A >= 3);
+  literal.add_constraint(B <= 9);
+  return check_unsigned_boundary_refinement(input, A - B == 1, literal,
+    "*** unsigned_unbounded_equality_donor ***");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -330,4 +344,5 @@ BEGIN_MAIN
   DO_TEST(unsigned_negative_target_equality);
   DO_TEST(unsigned_unbounded_lower_donor);
   DO_TEST(unsigned_unbounded_upper_donor);
+  DO_TEST(unsigned_unbounded_equality_donor);
 END_MAIN
