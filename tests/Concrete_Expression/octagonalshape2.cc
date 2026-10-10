@@ -970,6 +970,34 @@ crossing_zero_right_hull() {
                                        "*** crossing zero on the right: octagonal hull ***");
 }
 
+bool
+quadrant_general_filters() {
+  const Variable A(0);
+  const Variable D(3);
+  bool ok = true;
+  for (int first_sign : {-1, 1}) {
+    for (int second_sign : {-1, 1}) {
+      C_Polyhedron domain(4);
+      domain.add_constraint(first_sign*A >= 0);
+      domain.add_constraint(first_sign*A <= 4);
+      domain.add_constraint(second_sign*D >= 0);
+      domain.add_constraint(second_sign*D <= 4);
+      const FP_Linear_Form left(2*first_sign*A + second_sign*D);
+      const FP_Linear_Form right;
+      // Both summands are nonnegative; their weighted sum can be <=0
+      // only at A=D=0. B and C remain free in every quadrant.
+      C_Polyhedron exact(domain);
+      exact.add_constraint(2*first_sign*A + second_sign*D <= 0);
+      C_Polyhedron literal(4);
+      literal.add_constraint(A == 0);
+      literal.add_constraint(D == 0);
+      ok &= check_literal_octagonal_filter(domain, literal, exact, left, right,
+                                          "*** generic weighted quadrant reaches A=D=0 ***");
+    }
+  }
+  return ok;
+}
+
 } //namespace
 
 BEGIN_MAIN
@@ -996,4 +1024,5 @@ BEGIN_MAIN
   DO_TEST(negative_right_sparse_filter);
   DO_TEST(crossing_zero_left_hull);
   DO_TEST(crossing_zero_right_hull);
+  DO_TEST(quadrant_general_filters);
 END_MAIN
