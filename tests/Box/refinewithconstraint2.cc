@@ -365,6 +365,20 @@ unsigned_sparse_lower_rounding() {
     "*** unsigned_sparse_lower_rounding ***");
 }
 
+// Both initially upper-unbounded coordinates become the closed interval [0,8].
+bool
+unsigned_unbounded_sum_equality() {
+  const Variable A(0), B(1);
+  const Rational_Box input = unsigned_boundary_input({
+    A >= 0, B >= 0
+  });
+  Rational_Box literal(input);
+  literal.add_constraint(A <= 8);
+  literal.add_constraint(B <= 8);
+  return check_unsigned_boundary_refinement(input, A + B == 8, literal,
+    "*** unsigned_unbounded_sum_equality ***");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -386,4 +400,5 @@ BEGIN_MAIN
   DO_TEST(unsigned_incompatible_refinement);
   DO_TEST(unsigned_sparse_upper_rounding);
   DO_TEST(unsigned_sparse_lower_rounding);
+  DO_TEST(unsigned_unbounded_sum_equality);
 END_MAIN
