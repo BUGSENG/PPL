@@ -414,6 +414,27 @@ impossible_overflow_refinement() {
   return true;
 }
 
+bool
+individual_guarded_diagonal_hull() {
+  if (!new_wrap_range_supported())
+    return true;
+  const Variable A(0), B(1);
+  C_Polyhedron input(2);
+  input.add_constraint(A >= 254);
+  input.add_constraint(A <= 258);
+  input.add_constraint(B == A);
+  Constraint_System guard;
+  guard.insert(A <= B);
+  C_Polyhedron expected(2);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(B <= 255);
+  expected.add_constraint(A <= B);
+  // Independent per-coordinate hulls lose the diagonal. Applying the
+  // guard during each translation retains precisely this triangle.
+  return check_wrap_geometry(input, Variables_Set(A, B), UNSIGNED,
+                             OVERFLOW_WRAPS, expected, &guard, 16, true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -429,4 +450,5 @@ BEGIN_MAIN
   DO_TEST(unbounded_upper_projection);
   DO_TEST(undefined_overflow_projection);
   DO_TEST(impossible_overflow_refinement);
+  DO_TEST(individual_guarded_diagonal_hull);
 END_MAIN
