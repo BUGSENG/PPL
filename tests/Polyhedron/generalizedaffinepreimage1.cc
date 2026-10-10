@@ -161,6 +161,57 @@ test04() {
   }
   return ok;
 }
+
+// When A does not occur on the right, existence of A' is an endpoint
+// condition on B, and the old value of A is unrestricted.
+bool
+test05() {
+  const Variable A(0), B(1);
+  Generator_System gs;
+  gs.insert(point(A - 6*B));
+  gs.insert(point(3*A - 6*B));
+  gs.insert(point(A + 8*B));
+  gs.insert(point(3*A + 8*B));
+  const NNC_Polyhedron post(gs);
+  bool ok = true;
+  for (int denominator : {2, -2}) {
+    for (Relation_Symbol symbol : {LESS_THAN, LESS_OR_EQUAL,
+                                  GREATER_OR_EQUAL, GREATER_THAN}) {
+      NNC_Polyhedron actual(post);
+      actual.generalized_affine_preimage(A, symbol, B, denominator);
+      NNC_Polyhedron expected(2);
+      expected.add_constraint(B >= -6);
+      expected.add_constraint(B <= 8);
+      if (denominator > 0) {
+        switch (symbol) {
+        case LESS_THAN: expected.add_constraint(B > 2); break;
+        case LESS_OR_EQUAL: expected.add_constraint(B >= 2); break;
+        case GREATER_OR_EQUAL: expected.add_constraint(B <= 6); break;
+        case GREATER_THAN: expected.add_constraint(B < 6); break;
+        default: return false;
+        }
+      }
+      else {
+        switch (symbol) {
+        case LESS_THAN: expected.add_constraint(B < -2); break;
+        case LESS_OR_EQUAL: expected.add_constraint(B <= -2); break;
+        case GREATER_OR_EQUAL: expected.add_constraint(B >= -6); break;
+        case GREATER_THAN: expected.add_constraint(B > -6); break;
+        default: return false;
+        }
+      }
+      const bool case_ok = actual == expected && actual.OK();
+      nout << "noninvertible relation " << static_cast<int>(symbol)
+           << ", denominator " << denominator << ": " << case_ok << "\n";
+      if (!case_ok) {
+        print_constraints(actual, "*** actual projected preimage ***");
+        print_constraints(expected, "*** expected projected preimage ***");
+      }
+      ok &= case_ok;
+    }
+  }
+  return ok;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -168,4 +219,5 @@ BEGIN_MAIN
   DO_TEST(test02);
   DO_TEST_F8(test03);
   DO_TEST(test04);
+  DO_TEST(test05);
 END_MAIN
