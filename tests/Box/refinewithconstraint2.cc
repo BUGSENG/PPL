@@ -180,6 +180,19 @@ unsigned_equality_rounding() {
     "*** unsigned_equality_rounding ***");
 }
 
+// A closed-only real interval includes its strict upper endpoint approximation.
+bool
+unsigned_strict_upper_boundary() {
+  const Variable A(0);
+  const Rational_Box input = unsigned_boundary_input({
+    A >= 0, A <= 10
+  });
+  Rational_Box literal(input);
+  literal.add_constraint(A <= 4);
+  return check_unsigned_boundary_refinement(input, A < 4, literal,
+    "*** unsigned_strict_upper_boundary ***");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -187,4 +200,5 @@ BEGIN_MAIN
   DO_TEST(unsigned_upper_rounding);
   DO_TEST(unsigned_lower_rounding);
   DO_TEST(unsigned_equality_rounding);
+  DO_TEST(unsigned_strict_upper_boundary);
 END_MAIN
