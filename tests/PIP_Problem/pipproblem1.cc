@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 #include <array>
 #include <vector>
 
@@ -1310,6 +1311,196 @@ test40() {
     }, 10);
 }
 
+
+// Evaluate public solution-tree expressions, without depending on the number
+// or position of decisions, cuts, or artificial parameters in the tree.
+bool
+check_residue_pair(PIP_Problem& problem, int nv, int mv,
+                   int expected_x, int expected_y,
+                   bool expected_feasible = true) {
+  const PIP_Tree tree = problem.optimizing_solution();
+  if (!problem.OK() || (tree != nullptr && !tree->OK())) {
+    return false;
+  }
+  std::vector<Coefficient> values(problem.space_dimension());
+  values.at(2) = nv;
+  if (values.size() == 4) {
+    values.at(3) = mv;
+  }
+  std::array<Coefficient, 2> answer = {{0, 0}};
+  const bool feasible = evaluate_pip_tree(tree, values, answer);
+  if (feasible != expected_feasible
+      || (feasible
+          && (answer.at(0) != expected_x || answer.at(1) != expected_y))) {
+    nout << "residue oracle: n=" << nv << ", m=" << mv
+         << ", expected " << expected_feasible << " (" << expected_x
+         << ',' << expected_y << "), got " << feasible;
+    if (feasible) {
+      nout << " (" << answer.at(0) << ',' << answer.at(1) << ')';
+    }
+    nout << endl;
+    return false;
+  }
+  return true;
+}
+
+int
+nonnegative_ceiling(int numerator, int denominator) {
+  return numerator <= 0 ? 0 : (numerator + denominator - 1) / denominator;
+}
+
+bool
+shared_ceiling_residues() {
+  const Variable x(0), y(1), n(2);
+  PIP_Problem problem(3);
+  problem.add_to_parameter_space_dimensions(Variables_Set(n));
+  problem.add_constraint(3*x >= n);
+  problem.add_constraint(3*y >= n);
+  bool ok = true;
+  for (int nv = 0; nv <= 12; ++nv) {
+    const int ceiling = (nv + 2) / 3;
+    ok &= check_residue_pair(problem, nv, 0, ceiling, ceiling);
+  }
+  return ok;
+}
+
+bool
+shifted_ceiling_residues() {
+  const Variable x(0), y(1), n(2);
+  PIP_Problem problem(3);
+  problem.add_to_parameter_space_dimensions(Variables_Set(n));
+  problem.add_constraint(3*x >= n + 1);
+  problem.add_constraint(3*y >= n + 4);
+  bool ok = true;
+  for (int nv = 0; nv <= 12; ++nv) {
+    const int first = (nv + 3) / 3;
+    ok &= check_residue_pair(problem, nv, 0, first, first + 1);
+  }
+  return ok;
+}
+
+bool
+zero_constant_divisibility() {
+  const Variable x(0), y(1), n(2);
+  PIP_Problem problem(3);
+  problem.add_to_parameter_space_dimensions(Variables_Set(n));
+  problem.add_constraint(3*x == n);
+  problem.add_constraint(3*y >= n);
+  bool ok = true;
+  for (int nv = 0; nv <= 12; ++nv) {
+    ok &= check_residue_pair(problem, nv, 0, nv / 3, nv / 3,
+                             nv % 3 == 0);
+  }
+  return ok;
+}
+
+bool
+lexical_parity_equation() {
+  const Variable x(0), y(1), n(2);
+  PIP_Problem problem(3);
+  problem.add_to_parameter_space_dimensions(Variables_Set(n));
+  problem.add_constraint(3*x + 2*y == n);
+  bool ok = true;
+  for (int nv = 0; nv <= 18; ++nv) {
+    // An even n admits x=0; an odd n requires the smallest odd x=1.
+    // The sole nonnegative integer exception is n=1.
+    const int first = nv % 2;
+    ok &= check_residue_pair(problem, nv, 0, first, (nv - 3*first) / 2,
+                             nv != 1);
+  }
+  return ok;
+}
+
+bool
+lexical_three_residue_equation() {
+  const Variable x(0), y(1), n(2);
+  PIP_Problem problem(3);
+  problem.add_to_parameter_space_dimensions(Variables_Set(n));
+  problem.add_constraint(2*x + 3*y == n);
+  bool ok = true;
+  for (int nv = 0; nv <= 18; ++nv) {
+    // 2*x == n (mod 3): the least residue is (2*n) mod 3.
+    const int first = (2*nv) % 3;
+    ok &= check_residue_pair(problem, nv, 0, first, (nv - 2*first) / 3,
+                             nv != 1);
+  }
+  return ok;
+}
+
+bool
+chained_exact_residues() {
+  const Variable x(0), y(1), n(2);
+  PIP_Problem problem(3);
+  problem.add_to_parameter_space_dimensions(Variables_Set(n));
+  problem.add_constraint(2*x == n);
+  problem.add_constraint(3*y == x);
+  bool ok = true;
+  for (int nv = 0; nv <= 18; ++nv) {
+    ok &= check_residue_pair(problem, nv, 0, nv / 2, nv / 6,
+                             nv % 6 == 0);
+  }
+  return ok;
+}
+
+bool
+capped_donor_lexical_choice() {
+  const Variable x(0), y(1), n(2), m(3);
+  PIP_Problem problem(4);
+  problem.add_to_parameter_space_dimensions(Variables_Set(n, m));
+  problem.add_constraint(2*x + 3*y >= n);
+  problem.add_constraint(y <= m);
+  bool ok = true;
+  for (int nv = 0; nv <= 18; ++nv) {
+    for (int mv = 0; mv <= 5; ++mv) {
+      // Minimizing x first uses the largest permitted donor y=m.
+      // Having fixed x, minimize y subject to the remaining lower bound.
+      const int first = nonnegative_ceiling(nv - 3*mv, 2);
+      const int second = nonnegative_ceiling(nv - 2*first, 3);
+      ok &= check_residue_pair(problem, nv, mv, first, second);
+    }
+  }
+  return ok;
+}
+
+bool
+shifted_zero_solution_regions() {
+  const Variable x(0), y(1), n(2);
+  PIP_Problem problem(3);
+  problem.add_to_parameter_space_dimensions(Variables_Set(n));
+  problem.add_constraint(3*x >= n - 4);
+  problem.add_constraint(3*y >= n - 1);
+  bool ok = true;
+  for (int nv = 0; nv <= 12; ++nv) {
+    ok &= check_residue_pair(problem, nv, 0,
+                             nonnegative_ceiling(nv - 4, 3),
+                             nonnegative_ceiling(nv - 1, 3));
+  }
+  return ok;
+}
+
+bool
+capped_donor_cut_strategies() {
+  const Variable x(0), y(1), n(2), m(3);
+  bool ok = true;
+  for (const auto strategy : {PIP_Problem::CUTTING_STRATEGY_FIRST,
+                              PIP_Problem::CUTTING_STRATEGY_DEEPEST,
+                              PIP_Problem::CUTTING_STRATEGY_ALL}) {
+    PIP_Problem problem(4);
+    problem.add_to_parameter_space_dimensions(Variables_Set(n, m));
+    problem.set_control_parameter(strategy);
+    problem.add_constraint(2*x + 3*y >= n + 1);
+    problem.add_constraint(y <= m);
+    for (int nv = 0; nv <= 12; ++nv) {
+      for (int mv = 0; mv <= 3; ++mv) {
+        const int first = nonnegative_ceiling(nv + 1 - 3*mv, 2);
+        const int second = nonnegative_ceiling(nv + 1 - 2*first, 3);
+        ok &= check_residue_pair(problem, nv, mv, first, second);
+      }
+    }
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1353,4 +1544,13 @@ BEGIN_MAIN
   DO_TEST(test38);
   DO_TEST(test39);
   DO_TEST(test40);
+  DO_TEST(shared_ceiling_residues);
+  DO_TEST(shifted_ceiling_residues);
+  DO_TEST(zero_constant_divisibility);
+  DO_TEST(lexical_parity_equation);
+  DO_TEST(lexical_three_residue_equation);
+  DO_TEST(chained_exact_residues);
+  DO_TEST(capped_donor_lexical_choice);
+  DO_TEST(shifted_zero_solution_regions);
+  DO_TEST(capped_donor_cut_strategies);
 END_MAIN
