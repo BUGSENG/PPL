@@ -150,6 +150,47 @@ test04() {
   }
   return ok;
 }
+
+// Bounds independent of the overwritten coordinate can overlap the
+// post interval everywhere, or miss it everywhere.  The former leaves
+// the old coordinate unrestricted; the latter has no preimage.
+bool
+test05() {
+  const Variable A(0), B(1);
+  Generator_System gs;
+  gs.insert(point());
+  gs.insert(point(2*A));
+  gs.insert(point(2*A + 2*B));
+  gs.insert(point(4*A + 2*B));
+  const C_Polyhedron post(gs);
+  bool ok = true;
+  for (bool disjoint : {false, true}) {
+    for (int denominator : {1, -2}) {
+      const int lower_offset = disjoint ? 3 : -1;
+      const int upper_offset = disjoint ? 4 : 1;
+      const Linear_Expression lower
+        = denominator*(B + lower_offset);
+      const Linear_Expression upper
+        = denominator*(B + upper_offset);
+      C_Polyhedron actual(post);
+      actual.bounded_affine_preimage(A, lower, upper, denominator);
+      C_Polyhedron expected(2, disjoint ? EMPTY : UNIVERSE);
+      if (!disjoint) {
+        expected.add_constraint(B >= 0);
+        expected.add_constraint(B <= 2);
+      }
+      const bool case_ok = actual == expected && actual.OK();
+      nout << "independent bounds, disjoint " << disjoint
+           << ", denominator " << denominator << ": " << case_ok << "\n";
+      if (!case_ok) {
+        print_constraints(actual, "*** actual independent bounded preimage ***");
+        print_constraints(expected, "*** expected independent bounded preimage ***");
+      }
+      ok &= case_ok;
+    }
+  }
+  return ok;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -157,4 +198,5 @@ BEGIN_MAIN
   DO_TEST_F8(test02);
   DO_TEST(test03);
   DO_TEST(test04);
+  DO_TEST(test05);
 END_MAIN
