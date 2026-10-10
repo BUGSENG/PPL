@@ -317,6 +317,74 @@ test_signed_arithmetic() {
   return true;
 }
 
+// Unknown numerical results have no finite payload contract. Check their
+// class and directed cause before asking the existing value oracle to
+// read a successfully represented finite result.
+template <typename Type>
+bool
+check_accumulator_result(
+  const Checked_Number<Type, Check_Overflow_Policy<Type>>& output,
+  const mpq_class& exact, Rounding_Dir dir, Result result) {
+  if (result_class(result) == VC_NAN) {
+    return false;
+  }
+  if (!result_representable(result)) {
+    mpz_class low, high;
+    assign_r(low, std::numeric_limits<Type>::min(), ROUND_NOT_NEEDED);
+    assign_r(high, std::numeric_limits<Type>::max(), ROUND_NOT_NEEDED);
+    return (round_down(dir) && exact < low
+            && result == (V_GT_MINUS_INFINITY | V_UNREPRESENTABLE))
+      || (round_up(dir) && exact > high
+          && result == (V_LT_PLUS_INFINITY | V_UNREPRESENTABLE));
+  }
+  return check_integer_result(exact, dir, result, output.raw_value());
+}
+
+// Keep the product representable to test the final accumulator operation
+// independently. GMP supplies exact answers at both native endpoints.
+template <typename Type>
+bool
+check_native_accumulator_bounds() {
+  using Number = Checked_Number<Type, Check_Overflow_Policy<Type>>;
+  const Type accumulators[] = {std::numeric_limits<Type>::min(), 0, 1,
+                                std::numeric_limits<Type>::max()};
+  const Type products[][2] = {{0, 7}, {1, 1}, {3, 4}};
+  for (Type accumulator : accumulators) {
+    for (const auto& [left, right] : products) {
+      mpz_class initial, x, y;
+      assign_r(initial, accumulator, ROUND_NOT_NEEDED);
+      assign_r(x, left, ROUND_NOT_NEEDED);
+      assign_r(y, right, ROUND_NOT_NEEDED);
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
+        for (bool subtract : {false, true}) {
+          Number output;
+          assign_r(output, accumulator, ROUND_NOT_NEEDED);
+          const Result result = subtract
+            ? sub_mul_assign_r(output, left, right, dir)
+            : add_mul_assign_r(output, left, right, dir);
+          const mpq_class exact = subtract ? mpq_class(initial - x*y)
+                                           : mpq_class(initial + x*y);
+          if (!check_accumulator_result(output, exact, dir, result)) {
+            nout << "native accumulator: subtract=" << subtract
+                 << ", initial=" << initial << ", operands=" << x << ", "
+                 << y << endl;
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+native_accumulator_bounds() {
+  return check_native_accumulator_bounds<signed char>()
+    && check_native_accumulator_bounds<unsigned char>()
+    && check_native_accumulator_bounds<long long>()
+    && check_native_accumulator_bounds<unsigned long long>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -359,4 +427,5 @@ BEGIN_MAIN
   DO_TEST(test_signed_arithmetic<int>);
   DO_TEST(test_signed_arithmetic<long>);
   DO_TEST(test_signed_arithmetic<long long>);
+  DO_TEST(native_accumulator_bounds);
 END_MAIN
