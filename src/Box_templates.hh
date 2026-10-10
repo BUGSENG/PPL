@@ -831,7 +831,20 @@ interval_relation(const ITV& i,
   else {
     // `c' is an upper bound.
     if (i.upper_is_boundary_infinity()) {
-      return Poly_Con_Relation::strictly_intersects();
+      PPL_ASSERT(!i.lower_is_boundary_infinity());
+      assign_r(bound_diff, i.lower(), ROUND_NOT_NEEDED);
+      sub_assign_r(bound_diff, bound_diff, bound, ROUND_NOT_NEEDED);
+      switch (sgn(bound_diff)) {
+      case 1:
+        return Poly_Con_Relation::is_disjoint();
+      case 0:
+        return (constraint_type == Constraint::STRICT_INEQUALITY
+                || i.lower_is_open())
+          ? Poly_Con_Relation::is_disjoint()
+          : Poly_Con_Relation::strictly_intersects();
+      case -1:
+        return Poly_Con_Relation::strictly_intersects();
+      }
     }
     else {
       assign_r(bound_diff, i.upper(), ROUND_NOT_NEEDED);
