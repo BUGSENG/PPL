@@ -145,6 +145,24 @@ constructor_diagonal_ray() {
   expected.add_constraint(B >= 0);
   return check_constructor_hull(source, expected);
 }
+
+bool
+constructor_cached_bounds() {
+  const Variable A(0), B(1);
+  C_Polyhedron source(3);
+  source.add_constraint(2*A - 2*B == 1);
+  source.add_constraint(B >= -2);
+  source.add_constraint(B <= 1);
+  Rational_BD_Shape expected(3);
+  expected.add_constraint(2*A - 2*B == 1);
+  expected.add_constraint(B >= -2);
+  expected.add_constraint(B <= 1);
+  bool ok = check_constructor_hull(source, expected);
+  source.minimized_constraints();
+  ok = check_constructor_hull(source, expected) && ok;
+  source.minimized_generators();
+  return check_constructor_hull(source, expected) && ok;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -154,4 +172,5 @@ BEGIN_MAIN
   DO_TEST(constructor_nnc_triangle_closure);
   DO_TEST(constructor_inconsistent_simplex);
   DO_TEST(constructor_diagonal_ray);
+  DO_TEST(constructor_cached_bounds);
 END_MAIN
