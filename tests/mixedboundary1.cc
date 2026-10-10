@@ -641,6 +641,53 @@ native_binary_scale_overflows() {
     && native_binary_scale_overflows_for_type<unsigned long long>();
 }
 
+template <typename T>
+bool
+native_binary_scale_division_for_type() {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  const unsigned width = std::numeric_limits<T>::digits
+                         + (std::numeric_limits<T>::is_signed ? 1 : 0);
+  mpz_class power(1);
+  power <<= width;
+  // At this exponent, every finite native input divided by the exact
+  // positive power lies strictly between -1 and 1.  Its directed integer
+  // results are therefore literal bounds, independent of native shifts.
+  for (T source : {std::numeric_limits<T>::min(), T(0),
+                    std::numeric_limits<T>::max()}) {
+    const mpq_class exact = exact_value(source)/mpq_class(power);
+    for (Rounding_Dir dir : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                             ROUND_UP | ROUND_STRICT_RELATION,
+                             ROUND_IGNORE}) {
+      Number output;
+      if (assign_r(output, T(7), ROUND_NOT_NEEDED) != V_EQ) {
+        return false;
+      }
+      const Result result = div_2exp_assign_r(output, source, width, dir);
+      const bool down = (dir & ROUND_DIR_MASK) == ROUND_DOWN;
+      const bool up = (dir & ROUND_DIR_MASK) == ROUND_UP;
+      const T expected = source == 0 ? T(0)
+        : down && exact < 0 ? T(-1) : up && exact > 0 ? T(1) : T(0);
+      const mpq_class actual = exact_value(output);
+      const Result_Relation truth = actual < exact ? VR_GT
+        : actual > exact ? VR_LT : VR_EQ;
+      if (output.raw_value() != expected
+          || (result_relation(result) & truth) == 0
+          || (round_strict_relation(dir) && result_relation(result) != truth)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+native_binary_scale_division() {
+  return native_binary_scale_division_for_type<signed char>()
+    && native_binary_scale_division_for_type<signed long long>()
+    && native_binary_scale_division_for_type<unsigned char>()
+    && native_binary_scale_division_for_type<unsigned long long>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -652,4 +699,5 @@ BEGIN_MAIN
   DO_TEST(native_unsigned_overflow_results);
   DO_TEST(native_integer_exception_policy);
   DO_TEST(native_binary_scale_overflows);
+  DO_TEST(native_binary_scale_division);
 END_MAIN
