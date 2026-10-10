@@ -1582,7 +1582,13 @@ sqrt_signed_int(Type& to, const Type from, Rounding_Dir dir) {
   if (CHECK_P(To_Policy::check_sqrt_neg, from < 0)) {
     return assign_nan<To_Policy>(to, V_SQRT_NEG);
   }
-  return sqrt_unsigned_int<To_Policy, From_Policy>(to, from, dir);
+  // The digit-by-digit algorithm needs the unsigned sign-bit intermediate.
+  typedef typename C_Integer<Type>::other_type UType;
+  UType u_to;
+  const Result r = sqrt_unsigned_int<To_Policy, From_Policy>(
+    u_to, static_cast<UType>(from), dir);
+  to = static_cast<Type>(u_to);
+  return r;
 }
 
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,

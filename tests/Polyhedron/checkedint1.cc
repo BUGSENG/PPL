@@ -317,6 +317,49 @@ test_signed_arithmetic() {
   return true;
 }
 
+// GMP's integer square root supplies independent floor and remainder
+// values; a nonzero remainder puts the exact root strictly between the
+// two consecutive integer bounds. No native square can overflow here.
+template <typename Type>
+bool
+check_native_square_roots() {
+  using Number = Checked_Number<Type, Check_Overflow_Policy<Type>>;
+  const Type values[] = {0, 1, 2, 3, 4, 8, 9, 15, 16, 17,
+                         std::numeric_limits<Type>::max()};
+  for (Type source : values) {
+    mpz_class exact, floor, remainder;
+    assign_r(exact, source, ROUND_NOT_NEEDED);
+    mpz_sqrtrem(floor.get_mpz_t(), remainder.get_mpz_t(), exact.get_mpz_t());
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
+                             ROUND_DOWN | ROUND_STRICT_RELATION,
+                             ROUND_UP | ROUND_STRICT_RELATION}) {
+      Number output;
+      const Result result = sqrt_assign_r(output, source, dir);
+      mpz_class actual;
+      assign_r(actual, output.raw_value(), ROUND_NOT_NEEDED);
+      const mpz_class expected = remainder == 0 || dir == ROUND_IGNORE
+        || round_down(dir) ? floor : mpz_class(floor + 1);
+      const Result relation = dir == ROUND_IGNORE ? V_GE
+        : remainder == 0 ? V_EQ : round_up(dir) ? V_LT : V_GT;
+      if (result != relation || actual != expected) {
+        nout << "native square root: source=" << exact << ", dir=" << dir
+             << ", actual=" << actual << "/" << result
+             << ", expected=" << expected << "/" << relation << endl;
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+native_square_root_bounds() {
+  return check_native_square_roots<signed char>()
+    && check_native_square_roots<unsigned char>()
+    && check_native_square_roots<long long>()
+    && check_native_square_roots<unsigned long long>();
+}
+
 // Unknown numerical results have no finite payload contract. Check their
 // class and directed cause before asking the existing value oracle to
 // read a successfully represented finite result.
@@ -470,6 +513,7 @@ BEGIN_MAIN
   DO_TEST(test_signed_arithmetic<int>);
   DO_TEST(test_signed_arithmetic<long>);
   DO_TEST(test_signed_arithmetic<long long>);
+  DO_TEST(native_square_root_bounds);
   DO_TEST(native_accumulator_bounds);
   DO_TEST(native_accumulator_unknown_causes);
 END_MAIN
