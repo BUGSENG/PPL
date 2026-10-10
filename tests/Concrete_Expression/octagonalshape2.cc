@@ -874,6 +874,36 @@ negative_left_sparse_filter() {
                                        "*** negative left coefficient on C<=0 ***");
 }
 
+bool
+negative_right_sparse_filter() {
+  const Variable A(0);
+  const Variable C(2);
+  const Variable D(3);
+  C_Polyhedron domain(4);
+  domain.add_constraint(A >= -4);
+  domain.add_constraint(A <= 0);
+  domain.add_constraint(D >= -4);
+  domain.add_constraint(D <= 0);
+  domain.add_constraint(C >= 0);
+  domain.add_constraint(C <= 4);
+  FP_Interval coefficient(-1);
+  coefficient.join_assign(0);
+  FP_Interval left_constant(-2);
+  left_constant.join_assign(0);
+  FP_Interval right_constant(-1);
+  right_constant.join_assign(1);
+  const FP_Linear_Form left(left_constant);
+  FP_Linear_Form right(A + D);
+  right += coefficient * FP_Linear_Form(C);
+  right += right_constant;
+  // [-1,0]*C is nonpositive. Selecting zero, -2 and 1 respectively admits
+  // exactly A+D>=-3; no other selection admits additional states.
+  C_Polyhedron literal(domain);
+  literal.add_constraint(A + D >= -3);
+  return check_literal_octagonal_filter(domain, literal, literal, left, right,
+                                       "*** negative right coefficient on C>=0 ***");
+}
+
 } //namespace
 
 BEGIN_MAIN
@@ -897,4 +927,5 @@ BEGIN_MAIN
   DO_TEST(coefficient_endpoint_unary_filters);
   DO_TEST(right_endpoint_unary_filters);
   DO_TEST(negative_left_sparse_filter);
+  DO_TEST(negative_right_sparse_filter);
 END_MAIN
