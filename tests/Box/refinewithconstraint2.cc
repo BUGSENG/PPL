@@ -286,6 +286,19 @@ unsigned_negative_target_equality() {
     "*** unsigned_negative_target_equality ***");
 }
 
+// A becomes bounded above; the negative lower bound on B requires -infinity in this policy.
+bool
+unsigned_unbounded_lower_donor() {
+  const Variable A(0), B(1);
+  const Rational_Box input = unsigned_boundary_input({
+    A >= 0, A <= 10, B <= 4
+  });
+  Rational_Box literal(input);
+  literal.add_constraint(A <= 5);
+  return check_unsigned_boundary_refinement(input, A - B <= 1, literal,
+    "*** unsigned_unbounded_lower_donor ***");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -301,4 +314,5 @@ BEGIN_MAIN
   DO_TEST(unsigned_difference_upper);
   DO_TEST(unsigned_mixed_equality_rounding);
   DO_TEST(unsigned_negative_target_equality);
+  DO_TEST(unsigned_unbounded_lower_donor);
 END_MAIN
