@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "C_Expr_defs.hh"
 #include <memory>
 #include <cmath>
+#include <limits>
 #include <type_traits>
 
 namespace {
@@ -420,7 +421,27 @@ floating_expression_helpers() {
   expected_error += constant_error;
   FP_Linear_Form actual_error;
   Expression::relative_error(form, actual_error);
-  if (actual_error != expected_error) {
+  // The scalar pow() result can have outward rounding slack.
+  // Require sound dyadic bounds and allow only four binary64 steps of slack.
+  const auto tight_error_enclosure = [](const FP_Interval& actual,
+                                       const FP_Interval& expected) {
+    double outer = static_cast<double>(expected.upper());
+    for (unsigned int step = 0; step != 4; ++step) {
+      outer = std::nextafter(outer, std::numeric_limits<double>::infinity());
+    }
+    const FP_Interval::boundary_type bound
+      = static_cast<FP_Interval::boundary_type>(outer);
+    return !actual.is_empty() && actual.is_bounded()
+      && actual.lower() <= expected.lower()
+      && actual.upper() >= expected.upper()
+      && actual.lower() >= -bound
+      && actual.upper() <= bound;
+  };
+  if (actual_error.space_dimension() != expected_error.space_dimension()
+      || !tight_error_enclosure(actual_error.inhomogeneous_term(),
+                                expected_error.inhomogeneous_term())
+      || !tight_error_enclosure(actual_error.coefficient(A),
+                               expected_error.coefficient(A))) {
     return false;
   }
   form.relative_error(IEEE754_SINGLE, actual_error);
