@@ -829,6 +829,41 @@ independent_interval_cancellation() {
   return check_sparse_interval_filter(input, left, right, expected);
 }
 
+bool
+sequential_sparse_interval_filters() {
+  const Variable A(0), B(1), C(2), D(3);
+  C_Polyhedron initial(4);
+  initial.add_constraint(A >= 0);
+  initial.add_constraint(A <= 1);
+  initial.add_constraint(B >= 0);
+  initial.add_constraint(B <= 3);
+  initial.add_constraint(C == 7);
+  initial.add_constraint(D >= 0);
+  initial.add_constraint(D <= 3);
+  FP_BD_Shape result(initial);
+  const FP_BD_Shape saved(result);
+  FP_Linear_Form left(A);
+  left *= bounded_coefficient(0, 1);
+  left += D;
+  const FP_Linear_Form right(B + 1);
+  const FP_Linear_Form saved_left(left);
+  const FP_Linear_Form saved_right(right);
+  result.refine_with_linear_form_inequality(left, right);
+  const FP_Linear_Form second_left(B);
+  const FP_Linear_Form second_right(D - 1);
+  result.refine_with_linear_form_inequality(second_left, second_right);
+  C_Polyhedron expected(initial);
+  // D-B<=1 followed by B-D<=-1 forces D=B+1, with B in [0,2].
+  expected.add_constraint(D - B == 1);
+  print_constraints(result, "*** sequential sparse filters ***");
+  print_constraints(expected, "*** exact equality oracle ***");
+  return result.OK() && result.space_dimension() == 4
+    && C_Polyhedron(result) == expected
+    && saved.OK() && C_Polyhedron(saved) == initial
+    && left == saved_left && right == saved_right
+    && left.OK() && right.OK() && second_left.OK() && second_right.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -854,4 +889,5 @@ BEGIN_MAIN
   DO_TEST(sparse_left_pair_filter);
   DO_TEST(sparse_right_pair_filter);
   DO_TEST(independent_interval_cancellation);
+  DO_TEST(sequential_sparse_interval_filters);
 END_MAIN
