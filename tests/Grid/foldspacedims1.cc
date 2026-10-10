@@ -379,6 +379,41 @@ test14() {
   return false;
 }
 
+// The folded period is gcd(6, 10, 3-1)=2, including the anchor difference.
+bool
+fold_anchor_difference_and_periods() {
+  Variable A(0);
+  Variable B(1);
+
+  Grid actual(2, EMPTY);
+  actual.add_grid_generator(grid_point(A + 3*B));
+  actual.add_grid_generator(parameter(6*A));
+  actual.add_grid_generator(parameter(10*B));
+  Variables_Set folded;
+  folded.insert(B);
+
+  Grid expected(1, EMPTY);
+  expected.add_grid_generator(grid_point(A));
+  expected.add_grid_generator(parameter(2*A));
+  actual.fold_space_dimensions(folded, A);
+
+  // Moving the second anchor by one changes the hull to all integers.
+  Grid changed_phase(2, EMPTY);
+  changed_phase.add_grid_generator(grid_point(A + 2*B));
+  changed_phase.add_grid_generator(parameter(6*A));
+  changed_phase.add_grid_generator(parameter(10*B));
+  Grid phase_expected(1, EMPTY);
+  phase_expected.add_grid_generator(grid_point(A));
+  phase_expected.add_grid_generator(parameter(A));
+  changed_phase.fold_space_dimensions(folded, A);
+
+  const bool ok = actual == expected && actual.space_dimension() == 1
+    && changed_phase == phase_expected && changed_phase.space_dimension() == 1
+    && actual.OK() && changed_phase.OK();
+  print_generators(actual, "*** folded anchor difference and periods ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -396,4 +431,5 @@ BEGIN_MAIN
   DO_TEST(test12);
   DO_TEST(test13);
   DO_TEST(test14);
+  DO_TEST(fold_anchor_difference_and_periods);
 END_MAIN
