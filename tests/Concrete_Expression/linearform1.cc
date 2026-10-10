@@ -20,6 +20,10 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "C_Expr_defs.hh"
+#include <cmath>
+#include <initializer_list>
+#include <set>
 #include <limits>
 
 namespace {
@@ -324,6 +328,203 @@ test10() {
   return lf.space_dimension() == 6;
 }
 
+
+
+FP_Interval
+bounded_coefficient(FP_Interval::boundary_type lower,
+                    FP_Interval::boundary_type upper) {
+  FP_Interval result(lower);
+  result.join_assign(upper);
+  return result;
+}
+
+bool
+literal_coefficient(const FP_Interval& actual,
+                    FP_Interval::boundary_type lower,
+                    FP_Interval::boundary_type upper) {
+  return actual.OK() && !actual.is_empty() && actual.is_bounded()
+    && actual.lower() == lower && actual.upper() == upper
+    && !actual.lower_is_open() && !actual.upper_is_open();
+}
+
+// The largest coefficient magnitude is 3 and the constant magnitude is 4.
+// These powers are literal relative-error units for the named FP formats.
+bool
+format_error_bounds(Floating_Point_Format format, int exponent) {
+  using Boundary = FP_Interval::boundary_type;
+  const Variable A(0);
+  const Variable B(1);
+  FP_Linear_Form form(A);
+  form *= bounded_coefficient(Boundary(-3), Boundary(2));
+  form += bounded_coefficient(Boundary(-1), Boundary(4));
+  FP_Linear_Form result(B);
+  result *= FP_Interval(Boundary(7));
+  result += FP_Interval(Boundary(9));
+  form.relative_error(format, result);
+  const Boundary unit = std::ldexp(Boundary(1), exponent);
+  return form.OK() && result.OK() && result.space_dimension() == 1
+    && literal_coefficient(result.coefficient(A), -3*unit, 3*unit)
+    && literal_coefficient(result.inhomogeneous_term(), -4*unit, 4*unit);
+}
+
+bool
+half_relative_error_bounds() {
+  // Binary16 has 11 significant bits, hence relative error at most 2^-10.
+  return format_error_bounds(IEEE754_HALF, -10);
+}
+
+bool
+ibm_relative_error_bounds() {
+  // A six-digit hexadecimal significand has the worst relative unit 16^-5.
+  return format_error_bounds(IBM_SINGLE, -20);
+}
+
+bool
+extended_relative_error_bounds() {
+  // The Intel extended significand has 64 bits, hence relative unit 2^-63.
+  return format_error_bounds(INTEL_DOUBLE_EXTENDED, -63);
+}
+
+class Affine_Interval_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
+public:
+  Box<FP_Interval> intervals;
+  std::set<dimension_type> unavailable;
+  explicit Affine_Interval_Oracle(dimension_type dimension)
+    : intervals(dimension) {}
+  bool get_interval(dimension_type dimension, FP_Interval& result)
+      const override {
+    if (unavailable.count(dimension) != 0
+        || dimension >= intervals.space_dimension()) {
+      return false;
+    }
+    result = intervals.get_interval(Variable(dimension));
+    return true;
+  }
+  bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>&,
+                             FP_Interval&) const override {
+    return false;
+  }
+  bool get_integer_expr_value(const Concrete_Expression<C_Expr>&,
+                              FP_Interval&) const override {
+    return false;
+  }
+  bool get_associated_dimensions(const Approximable_Reference<C_Expr>&,
+                                std::set<dimension_type>&) const override {
+    return false;
+  }
+};
+
+bool
+intervalize_signed_endpoints() {
+  using Boundary = FP_Interval::boundary_type;
+  const Variable A(0);
+  const Variable B(1);
+  Affine_Interval_Oracle oracle(2);
+  oracle.intervals.set_interval(A,
+    bounded_coefficient(Boundary(-2), Boundary(1)));
+  oracle.intervals.set_interval(B,
+    bounded_coefficient(Boundary(1), Boundary(3)));
+  FP_Linear_Form form(A);
+  form *= FP_Interval(Boundary(2));
+  form -= B;
+  form += FP_Interval(Boundary(-3));
+  FP_Interval result;
+  // The extrema of -3+2A-B are -10 at (-2,3) and -2 at (1,1).
+  return form.intervalize(oracle, result)
+    && literal_coefficient(result, Boundary(-10), Boundary(-2));
+}
+
+bool
+intervalize_uncertain_coefficients() {
+  using Boundary = FP_Interval::boundary_type;
+  const Variable A(0);
+  const Variable B(1);
+  Affine_Interval_Oracle oracle(2);
+  oracle.intervals.set_interval(A,
+    bounded_coefficient(Boundary(-2), Boundary(1)));
+  oracle.intervals.set_interval(B,
+    bounded_coefficient(Boundary(1), Boundary(4)));
+  FP_Linear_Form form(A);
+  form *= bounded_coefficient(Boundary(-2), Boundary(3));
+  FP_Linear_Form second(B);
+  second *= bounded_coefficient(Boundary(-3), Boundary(-1));
+  form += second;
+  form += bounded_coefficient(Boundary(-1), Boundary(2));
+  FP_Interval result;
+  // Independent products are [-6,4] and [-12,-1], plus [-1,2]: [-19,5].
+  return form.intervalize(oracle, result)
+    && literal_coefficient(result, Boundary(-19), Boundary(5));
+}
+
+bool
+intervalize_unavailable_coordinates() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  FP_Linear_Form form(A);
+  form += B;
+  form -= C;
+  const FP_Linear_Form saved(form);
+  for (const dimension_type missing : {dimension_type(0), dimension_type(2)}) {
+    Affine_Interval_Oracle oracle(3);
+    oracle.unavailable.insert(missing);
+    FP_Interval result(7);
+    // No value of result is promised after the oracle refuses information.
+    if (form.intervalize(oracle, result) || form != saved) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+coefficientwise_signed_division() {
+  using Boundary = FP_Interval::boundary_type;
+  const Variable A(0);
+  const Variable B(1);
+  FP_Linear_Form original(A);
+  original *= FP_Interval(Boundary(-4));
+  FP_Linear_Form second(B);
+  second *= FP_Interval(Boundary(8));
+  original += second;
+  original += bounded_coefficient(Boundary(2), Boundary(5));
+  FP_Linear_Form positive(original);
+  positive /= bounded_coefficient(Boundary(2), Boundary(4));
+  FP_Linear_Form negative(original);
+  negative /= bounded_coefficient(Boundary(-4), Boundary(-2));
+  return positive.OK() && negative.OK()
+    && literal_coefficient(positive.coefficient(A), Boundary(-2), Boundary(-1))
+    && literal_coefficient(positive.coefficient(B), Boundary(2), Boundary(4))
+    && literal_coefficient(positive.inhomogeneous_term(), Boundary(0.5),
+                           Boundary(2.5))
+    && literal_coefficient(negative.coefficient(A), Boundary(1), Boundary(2))
+    && literal_coefficient(negative.coefficient(B), Boundary(-4), Boundary(-2))
+    && literal_coefficient(negative.inhomogeneous_term(), Boundary(-2.5),
+                           Boundary(-0.5));
+}
+
+bool
+zero_tail_equality_histories() {
+  const Variable A(0);
+  const Variable C(2);
+  FP_Linear_Form short_form(A);
+  short_form += FP_Interval(1);
+  FP_Linear_Form long_form(short_form);
+  long_form += C;
+  long_form -= C;
+  if (short_form != long_form || long_form != short_form) {
+    return false;
+  }
+  long_form += C;
+  if (short_form == long_form || long_form == short_form) {
+    return false;
+  }
+  long_form -= C;
+  long_form += FP_Interval(1);
+  return short_form != long_form && long_form != short_form
+    && short_form.OK() && long_form.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -337,4 +538,12 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(half_relative_error_bounds);
+  DO_TEST(ibm_relative_error_bounds);
+  DO_TEST(extended_relative_error_bounds);
+  DO_TEST(intervalize_signed_endpoints);
+  DO_TEST(intervalize_uncertain_coefficients);
+  DO_TEST(intervalize_unavailable_coordinates);
+  DO_TEST(coefficientwise_signed_division);
+  DO_TEST(zero_tail_equality_histories);
 END_MAIN
