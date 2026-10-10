@@ -1189,10 +1189,10 @@ div_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
     return V_EQ;
   }
   Type m = x % y;
-  if (m < 0) {
+  if (m != 0 && ((m < 0) != (y < 0))) {
     return round_lt_int_no_overflow<To_Policy>(to, dir);
   }
-  else if (m > 0) {
+  else if (m != 0) {
     return round_gt_int_no_overflow<To_Policy>(to, dir);
   }
   else {

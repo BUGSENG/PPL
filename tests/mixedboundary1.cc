@@ -688,6 +688,46 @@ native_binary_scale_division() {
     && native_binary_scale_division_for_type<unsigned long long>();
 }
 
+struct Quotient_Case {
+  const char* name;
+  int numerator;
+  int denominator;
+  int lower;
+  int upper;
+};
+
+bool
+negative_divisor_rounding() {
+  bool ok = true;
+  for (const Quotient_Case& item : {
+       Quotient_Case{"negative/negative fraction", -7, -3, 2, 3},
+       Quotient_Case{"positive/negative fraction", 7, -3, -3, -2},
+       Quotient_Case{"negative/positive fraction control", -7, 3, -3, -2},
+       Quotient_Case{"positive/positive fraction control", 7, 3, 2, 3},
+       Quotient_Case{"negative/negative exact control", -6, -3, 2, 2},
+       Quotient_Case{"positive/negative exact control", 6, -3, -2, -2}}) {
+    for (Rounding_Dir dir : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                             ROUND_UP | ROUND_STRICT_RELATION}) {
+      int actual = 99;
+      const Result result = div_assign_r(actual, item.numerator,
+                                         item.denominator, dir);
+      const bool down = (dir & ROUND_DIR_MASK) == ROUND_DOWN;
+      const int expected = down ? item.lower : item.upper;
+      const Result expected_result = item.lower == item.upper ? V_EQ
+        : down ? V_GT : V_LT;
+      const bool match = actual == expected && result == expected_result;
+      nout << item.name << ": " << item.numerator << "/" << item.denominator
+           << (down ? " DOWN" : " UP") << ", actual=" << actual
+           << ", result=" << static_cast<unsigned>(result)
+           << ", expected=" << expected
+           << ", expected_result=" << static_cast<unsigned>(expected_result)
+           << ", match=" << match << endl;
+      ok = match && ok;
+    }
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -700,4 +740,5 @@ BEGIN_MAIN
   DO_TEST(native_integer_exception_policy);
   DO_TEST(native_binary_scale_overflows);
   DO_TEST(native_binary_scale_division);
+  DO_TEST(negative_divisor_rounding);
 END_MAIN
