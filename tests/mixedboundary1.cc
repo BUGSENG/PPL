@@ -8,6 +8,7 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 #include <cmath>
 #include <cfenv>
 #include <limits>
+#include <stdexcept>
 #include <type_traits>
 #include <vector>
 
@@ -520,6 +521,69 @@ native_unsigned_overflow_results() {
     && unsigned_overflow_results_for_output<unsigned long long, Large>();
 }
 
+// This test supplies the application policy explicitly.  Overflow detection
+// alone promises a Result, not that Check_Overflow_Policy itself throws.
+// These calls are sequential, so a single cause witness serves both types.
+Result integer_overflow_cause = V_EQ;
+
+template <typename T>
+struct Throwing_Integer_Overflow_Policy : Check_Overflow_Policy<T> {
+  static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_NOT_NEEDED;
+  static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_DOWN;
+  static constexpr Rounding_Dir ROUND_DEFAULT_FUNCTION = ROUND_DOWN;
+  static void handle_result(Result result) {
+    integer_overflow_cause = result;
+    if (result_overflow(result) != 0) {
+      throw_result_exception(result);
+    }
+  }
+};
+
+template <typename T, typename Action>
+bool
+has_integer_overflow_cause(Action action, Result expected) {
+  integer_overflow_cause = V_EQ;
+  try {
+    action();
+  }
+  catch (const std::overflow_error&) {
+    return integer_overflow_cause == expected;
+  }
+  catch (...) {
+  }
+  return false;
+}
+
+template <typename T>
+bool
+integer_operator_overflow_for_type() {
+  using Number = Checked_Number<T, Throwing_Integer_Overflow_Policy<T>>;
+  const Number high(std::numeric_limits<T>::max());
+  const Number low(std::numeric_limits<T>::min());
+  const Number one(T(1)), minus_one(T(-1));
+  if ((one + one).raw_value() != T(2)
+      || !has_integer_overflow_cause<T>([&]() { (void) (high + one); },
+                                        V_GT_SUP)
+      || !has_integer_overflow_cause<T>([&]() { (void) (low - one); },
+                              V_GT_MINUS_INFINITY | V_UNREPRESENTABLE)) {
+    return false;
+  }
+  // Negation and division overflow only when the signed range is asymmetric.
+  if (-exact_value(low) > exact_value(std::numeric_limits<T>::max())) {
+    return has_integer_overflow_cause<T>([&]() { (void) -low; }, V_GT_SUP)
+      && has_integer_overflow_cause<T>([&]() { (void) (low/minus_one); },
+                                       V_GT_SUP);
+  }
+  return (-low).raw_value() == std::numeric_limits<T>::max()
+    && (low/minus_one).raw_value() == std::numeric_limits<T>::max();
+}
+
+bool
+native_integer_exception_policy() {
+  return integer_operator_overflow_for_type<signed int>()
+    && integer_operator_overflow_for_type<signed long long>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -529,4 +593,5 @@ BEGIN_MAIN
   DO_TEST(gmp_division_aliases);
   DO_TEST(native_signed_overflow_results);
   DO_TEST(native_unsigned_overflow_results);
+  DO_TEST(native_integer_exception_policy);
 END_MAIN
