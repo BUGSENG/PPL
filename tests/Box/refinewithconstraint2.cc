@@ -393,6 +393,36 @@ unsigned_sparse_equality_gap() {
     "*** unsigned_sparse_equality_gap ***");
 }
 
+// The first box refinement forgets the equality correlation. The second
+// filter therefore acts on [0,6]x[0,6], not on the original diagonal segment.
+bool
+unsigned_sequential_box_filters() {
+  const Variable A(0), B(1), C(2);
+  const Rational_Box input = unsigned_boundary_input({
+    A >= 0, A <= 10, B >= 0, B <= 10, C == 2
+  });
+  Rational_Box first(input);
+  first.add_constraint(A <= 6);
+  first.add_constraint(B <= 6);
+  Rational_Box literal(first);
+  literal.add_constraint(B >= 3);
+  UILL_Box actual(input);
+  actual.refine_with_constraint(A + B == 6);
+  if (!actual.OK() || Rational_Box(actual) != first)
+    return false;
+  actual.refine_with_constraint(B - C >= 1);
+  // A=6,B=3 is admitted by the second box but not the initial equality.
+  NNC_Polyhedron witness(4, EMPTY);
+  witness.add_generator(point(6*A + 3*B + 2*C + 7*Variable(3)));
+  NNC_Polyhedron result(literal.constraints());
+  NNC_Polyhedron exact(input.constraints());
+  exact.add_constraint(A + B == 6);
+  print_constraints(actual, "*** sequential unsigned-boundary box filters ***");
+  return actual.OK() && actual.space_dimension() == 4
+    && Rational_Box(actual) == literal
+    && result.contains(witness) && !exact.contains(witness);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -416,4 +446,5 @@ BEGIN_MAIN
   DO_TEST(unsigned_sparse_lower_rounding);
   DO_TEST(unsigned_unbounded_sum_equality);
   DO_TEST(unsigned_sparse_equality_gap);
+  DO_TEST(unsigned_sequential_box_filters);
 END_MAIN
