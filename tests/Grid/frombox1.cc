@@ -67,9 +67,88 @@ test02() {
   return ok;
 }
 
+// Three rational singleton coordinates share the denominator 30;
+// the remaining coordinate spans a real line.
+bool
+rational_singleton_coordinates() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+
+  Box<rt_r_oc> box(4);
+  box.add_constraint(2*A == 1);
+  box.add_constraint(3*B == -2);
+  box.add_constraint(5*C == 7);
+  Grid gr(box);
+
+  Grid_Generator_System gs;
+  gs.insert(grid_point(15*A - 20*B + 42*C, 30));
+  gs.insert(grid_line(D));
+  Grid known_result(gs);
+
+  const bool ok = gr == known_result && gr.space_dimension() == 4
+    && gr.OK();
+  print_generators(gr, "*** rational singleton coordinates ***");
+  return ok;
+}
+
+// Every coordinate has an interval with positive width.  Its affine
+// hull is a real line, whether the bounds are strict or one-sided.
+bool
+interval_affine_hull() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+
+  Box<rt_r_oc> box(3);
+  box.add_constraint(A > -2);
+  box.add_constraint(A < 3);
+  box.add_constraint(B >= 7);
+  box.add_constraint(C <= -5);
+  Grid gr(box);
+
+  Grid known_result(3);
+  const bool ok = gr == known_result && gr.space_dimension() == 3
+    && gr.OK();
+  print_generators(gr, "*** interval affine hull ***");
+  return ok;
+}
+
+// R^0 consists of the empty tuple.  An empty box has no affine hull
+// points, including when emptiness follows from incompatible bounds.
+bool
+empty_and_zero_dimensional_boxes() {
+  Variable A(0);
+
+  Box<rt_r_oc> zero_universe(0);
+  Box<rt_r_oc> zero_empty(0, EMPTY);
+  Box<rt_r_oc> empty(3);
+  empty.add_constraint(A >= 2);
+  empty.add_constraint(A <= 1);
+
+  Grid gr_zero_universe(zero_universe);
+  Grid gr_zero_empty(zero_empty);
+  Grid gr_empty(empty);
+  Grid known_zero_universe(0);
+  Grid known_zero_empty(0, EMPTY);
+  Grid known_empty(3, EMPTY);
+
+  return gr_zero_universe == known_zero_universe
+    && gr_zero_empty == known_zero_empty
+    && gr_empty == known_empty
+    && gr_zero_universe.space_dimension() == 0
+    && gr_zero_empty.space_dimension() == 0
+    && gr_empty.space_dimension() == 3
+    && gr_zero_universe.OK() && gr_zero_empty.OK() && gr_empty.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
+  DO_TEST(rational_singleton_coordinates);
+  DO_TEST(interval_affine_hull);
+  DO_TEST(empty_and_zero_dimensional_boxes);
 END_MAIN
