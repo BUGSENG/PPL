@@ -886,6 +886,30 @@ upper_only_right_pair_coefficient() {
   return check_sparse_interval_filter(input, left, right, expected);
 }
 
+bool
+upper_only_two_right_variables() {
+  const Variable A(0), B(1), C(2), D(3);
+  C_Polyhedron input(4);
+  input.add_constraint(A >= 0);
+  input.add_constraint(A <= 1);
+  input.add_constraint(B >= 0);
+  input.add_constraint(B <= 1);
+  input.add_constraint(C == 7);
+  input.add_constraint(D >= 0);
+  input.add_constraint(D <= 3);
+  const FP_Linear_Form left(D);
+  FP_Linear_Form right(B);
+  right *= bounded_coefficient(0, 1);
+  right += A;
+  C_Polyhedron expected(input);
+  // max(A+c*B)=A+B. The exact triangle has D<=2, D-A<=1,
+  // D-B<=1; every other unary/difference support comes from the box.
+  expected.add_constraint(D <= 2);
+  expected.add_constraint(D - A <= 1);
+  expected.add_constraint(D - B <= 1);
+  return check_sparse_interval_filter(input, left, right, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -913,4 +937,5 @@ BEGIN_MAIN
   DO_TEST(independent_interval_cancellation);
   DO_TEST(sequential_sparse_interval_filters);
   DO_TEST(upper_only_right_pair_coefficient);
+  DO_TEST(upper_only_two_right_variables);
 END_MAIN
