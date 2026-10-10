@@ -215,10 +215,52 @@ integer_limit_comparisons() {
     && check_limit_comparisons<uint64_t>();
 }
 
+#if PPL_SUPPORTED_LONG_DOUBLE
+
+using Checked_Long_Double = Checked_Number<long double, Extended_Number_Policy>;
+using Finite_Checked_Integer = Checked_Number<mpz_class,
+                                               Check_Overflow_Policy<mpz_class>>;
+using Extended_Checked_Integer = Checked_Number<mpz_class, Extended_Number_Policy>;
+
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+
+bool
+checked_long_double_precision() {
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (std::numeric_limits<long double>::radix != 2) {
+    return true;
+  }
+  const long double adjacent = std::nextafter(1.0L, 2.0L);
+  const Checked_Long_Double source(adjacent, ROUND_NOT_NEEDED);
+  const mpq_class exact = 1 + power_of_two(
+                       1 - std::numeric_limits<long double>::digits);
+  Finite_Checked_Integer finite;
+  Extended_Checked_Integer extended;
+  if (!(exact > 1 && exact < 2)
+      || assign_r(finite, source, ROUND_DOWN | ROUND_STRICT_RELATION) != V_GT
+      || finite.raw_value() != 1
+      || assign_r(extended, source, ROUND_UP | ROUND_STRICT_RELATION) != V_LT
+      || extended.raw_value() != 2) {
+    return false;
+  }
+  // Reuse both destinations with a checked source of the opposite sign;
+  // the source retains the long-double value, including bits beyond double.
+  const Checked_Long_Double negative(-adjacent, ROUND_NOT_NEEDED);
+  if (assign_r(finite, negative, ROUND_UP | ROUND_STRICT_RELATION) != V_LT
+      || finite.raw_value() != -1
+      || assign_r(extended, negative, ROUND_DOWN | ROUND_STRICT_RELATION) != V_GT
+      || extended.raw_value() != -2) {
+    return false;
+  }
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(finite_conversions);
   DO_TEST(special_conversions);
   DO_TEST(integer_limit_comparisons);
+  DO_TEST(checked_long_double_precision);
 END_MAIN
