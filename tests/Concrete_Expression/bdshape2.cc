@@ -864,6 +864,28 @@ sequential_sparse_interval_filters() {
     && left.OK() && right.OK() && second_left.OK() && second_right.OK();
 }
 
+bool
+upper_only_right_pair_coefficient() {
+  const Variable A(0), B(1), C(2), D(3);
+  C_Polyhedron input(4);
+  input.add_constraint(A >= 0);
+  input.add_constraint(A <= 3);
+  input.add_constraint(B >= 0);
+  input.add_constraint(B <= 3);
+  input.add_constraint(C == 7);
+  input.add_constraint(D >= 0);
+  input.add_constraint(D <= 3);
+  const FP_Linear_Form left(A + D);
+  FP_Linear_Form right(B);
+  right *= bounded_coefficient(0, 1);
+  C_Polyhedron expected(input);
+  // Since B>=0, the union over c in [0,1] is A+D<=B. Its unary
+  // and difference supports are exactly A<=B and D<=B in this box.
+  expected.add_constraint(A <= B);
+  expected.add_constraint(D <= B);
+  return check_sparse_interval_filter(input, left, right, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -890,4 +912,5 @@ BEGIN_MAIN
   DO_TEST(sparse_right_pair_filter);
   DO_TEST(independent_interval_cancellation);
   DO_TEST(sequential_sparse_interval_filters);
+  DO_TEST(upper_only_right_pair_coefficient);
 END_MAIN
