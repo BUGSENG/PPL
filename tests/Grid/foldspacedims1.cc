@@ -414,6 +414,31 @@ fold_anchor_difference_and_periods() {
   return ok;
 }
 
+// The two offsets share A=1/3+2*k and differ by one whole unit.
+bool
+fold_correlated_fractional_offsets() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+
+  Grid actual(3);
+  actual.add_congruence((3*A %= 1) / 6);
+  actual.add_constraint(2*B - 2*A == 1);
+  actual.add_constraint(2*C - 2*A == 3);
+  Variables_Set folded;
+  folded.insert(C);
+
+  Grid expected(2, EMPTY);
+  expected.add_grid_generator(grid_point(2*A + 5*B, 6));
+  expected.add_grid_generator(parameter(2*A + 2*B));
+  expected.add_grid_generator(parameter(B));
+  actual.fold_space_dimensions(folded, B);
+
+  const bool ok = actual == expected && actual.space_dimension() == 2
+    && actual.OK();
+  print_generators(actual, "*** folded correlated rational offsets ***");
+  return ok;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -432,4 +457,5 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(fold_anchor_difference_and_periods);
+  DO_TEST(fold_correlated_fractional_offsets);
 END_MAIN
