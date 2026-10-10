@@ -361,6 +361,23 @@ test13() {
   expected.add_constraint(2*A - 3*B + C == 1);
   return check_rational_affine_hull(ph, expected);
 }
+
+// Removing the segment endpoints does not change its affine hull.
+// The unused C coordinate and rational fixed D coordinate are retained.
+bool
+test14() {
+  const Variable A(0), B(1), C(2), D(3);
+  Generator_System gs;
+  gs.insert(closure_point(5*A + 5*B + 21*D, 15));
+  gs.insert(closure_point(10*A + 10*B + 21*D, 15));
+  gs.insert(point(15*A + 15*B + 42*D, 30));
+  const NNC_Polyhedron ph(gs);
+  Grid expected(4);
+  expected.add_constraint(A == B);
+  expected.add_constraint(C == 0);
+  expected.add_constraint(5*D == 7);
+  return check_rational_affine_hull(ph, expected);
+}
 } // namespace
 
 BEGIN_MAIN
@@ -377,4 +394,5 @@ BEGIN_MAIN
   DO_TEST(test11);
   DO_TEST(test12);
   DO_TEST(test13);
+  DO_TEST(test14);
 END_MAIN
