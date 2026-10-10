@@ -352,6 +352,19 @@ unsigned_sparse_upper_rounding() {
     "*** unsigned_sparse_upper_rounding ***");
 }
 
+// The exact lower endpoint 5/3 rounds outward to 1; B and C are unchanged.
+bool
+unsigned_sparse_lower_rounding() {
+  const Variable A(0), B(1), C(2);
+  const Rational_Box input = unsigned_boundary_input({
+    A >= 0, A <= 10, B >= 2, B <= 4, C >= 0, C <= 10
+  });
+  Rational_Box literal(input);
+  literal.add_constraint(A >= 1);
+  return check_unsigned_boundary_refinement(input, 3*A - 2*B + C >= 11, literal,
+    "*** unsigned_sparse_lower_rounding ***");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -372,4 +385,5 @@ BEGIN_MAIN
   DO_TEST(unsigned_unbounded_equality_donor);
   DO_TEST(unsigned_incompatible_refinement);
   DO_TEST(unsigned_sparse_upper_rounding);
+  DO_TEST(unsigned_sparse_lower_rounding);
 END_MAIN
