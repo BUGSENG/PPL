@@ -286,12 +286,35 @@ test09() {
   Octagonal_Shape<mpq_class> known_result(3);
   known_result.add_constraint(B >= -2);
   known_result.add_constraint(B <= 14);
-  known_result.add_constraint(2*C <= 9);
-  known_result.add_constraint(2*(C - B) <= 13);
-  known_result.add_constraint(2*(B + C) <= 5);
+  known_result.add_constraint(2*C <= 17);
+  known_result.add_constraint(2*(C - B) <= 21);
+  known_result.add_constraint(2*(B + C) <= 45);
+
+  // Eliminating the post-state A gives -2 <= B <= 14, B + 2*C <= 15.
+  // The old A is free; A_post = 10 witnesses every point of this preimage.
+  C_Polyhedron exact_preimage(3);
+  exact_preimage.add_constraint(B >= -2);
+  exact_preimage.add_constraint(B <= 14);
+  exact_preimage.add_constraint(B + 2*C <= 15);
+  C_Polyhedron pre_witness(3);
+  pre_witness.add_constraint(B == -2);
+  pre_witness.add_constraint(C == 8);
+  C_Polyhedron post_witness(pre_witness);
+  post_witness.add_constraint(A == 10);
+  const C_Polyhedron postcondition(oct);
+  C_Polyhedron transfer(3);
+  transfer.add_constraint(2*A >= B + 2*C + 5);
 
   oct.generalized_affine_preimage(A, GREATER_OR_EQUAL, B + 2*C + 5, 2);
-  bool ok = check_result(oct, known_result);
+  const C_Polyhedron actual_preimage(oct);
+  const bool includes_exact = actual_preimage.contains(exact_preimage);
+  const bool witness_ok = !pre_witness.is_empty()
+    && !post_witness.is_empty()
+    && exact_preimage.contains(pre_witness)
+    && actual_preimage.contains(pre_witness)
+    && postcondition.contains(post_witness)
+    && transfer.contains(post_witness);
+  bool ok = check_result(oct, known_result) && includes_exact && witness_ok;
 
   print_constraints(oct,
                     "*** oct.generalized_affine_preimage(A, "
