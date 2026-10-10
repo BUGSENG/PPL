@@ -476,6 +476,46 @@ test17() {
   return ok;
 }
 
+
+// A simplification need not have a unique representation.  Test its
+// public meet-preservation and weakening properties against a literal
+// intersection, rather than prescribing the constraints it must retain.
+bool
+check_contextual_intersection(const Grid& input, const Grid& context,
+                              const Grid& expected) {
+  Grid actual(input);
+  const Grid saved_context(context);
+  const bool nonempty = actual.simplify_using_context_assign(context);
+  Grid meet(actual);
+  meet.intersection_assign(context);
+  const bool ok = actual.contains(input) && meet == expected
+    && (expected.is_empty() || nonempty) && context == saved_context
+    && actual.space_dimension() == input.space_dimension()
+    && actual.OK() && meet.OK();
+  if (!ok) {
+    print_congruences(actual, "*** actual contextual simplification ***");
+    print_congruences(meet, "*** actual preserved intersection ***");
+    print_congruences(expected, "*** expected preserved intersection ***");
+  }
+  return ok;
+}
+
+// The fractional context has A=1/3+k/2, B=2/3+k/2 and free C.
+// 2A-B=1 modulo 3 requires k=2 modulo 6.
+bool
+test18() {
+  const Variable A(0), B(1), C(2);
+  Grid context(3, EMPTY);
+  context.add_grid_generator(grid_point(A + 2*B, 3));
+  context.add_grid_generator(parameter(A + B, 2));
+  context.add_grid_generator(grid_line(C));
+  Grid input(3);
+  input.add_congruence((2*A - B %= 1) / 3);
+  Grid expected(3);
+  expected.add_constraint(3*A - 3*B == -1);
+  expected.add_congruence((3*A %= 4) / 9);
+  return check_contextual_intersection(input, context, expected);
+}
 } // namespace
 
 BEGIN_MAIN
@@ -496,4 +536,5 @@ BEGIN_MAIN
   DO_TEST(test15);
   DO_TEST(test16);
   DO_TEST(test17);
+  DO_TEST(test18);
 END_MAIN
