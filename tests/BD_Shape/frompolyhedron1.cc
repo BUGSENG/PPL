@@ -119,6 +119,19 @@ constructor_nnc_triangle_closure() {
   return simplex == expected && unrestricted == expected
     && polynomial.contains(expected);
 }
+
+bool
+constructor_inconsistent_simplex() {
+  const Variable A(0), B(1);
+  C_Polyhedron source(2);
+  source.add_constraint(2*A + B <= 0);
+  source.add_constraint(2*A + B >= 1);
+  // No individual constraint is inconsistent: infeasibility requires
+  // combining the two bounds.  Do not first populate the generator cache.
+  const Rational_BD_Shape simplex(source, SIMPLEX_COMPLEXITY);
+  const Rational_BD_Shape unrestricted(source, ANY_COMPLEXITY);
+  return simplex.is_empty() && unrestricted.is_empty();
+}
 } // namespace
 
 BEGIN_MAIN
@@ -126,4 +139,5 @@ BEGIN_MAIN
   DO_TEST(constructor_zero_dimension);
   DO_TEST(constructor_fractional_strip);
   DO_TEST(constructor_nnc_triangle_closure);
+  DO_TEST(constructor_inconsistent_simplex);
 END_MAIN
