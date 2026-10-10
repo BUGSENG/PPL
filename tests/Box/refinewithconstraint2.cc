@@ -232,6 +232,19 @@ unsigned_positive_sum_lower() {
     "*** unsigned_positive_sum_lower ***");
 }
 
+// The lower donor endpoint produces A>=5 without changing B.
+bool
+unsigned_difference_lower() {
+  const Variable A(0), B(1);
+  const Rational_Box input = unsigned_boundary_input({
+    A >= 0, A <= 12, B >= 2, B <= 4
+  });
+  Rational_Box literal(input);
+  literal.add_constraint(A >= 5);
+  return check_unsigned_boundary_refinement(input, A - B >= 3, literal,
+    "*** unsigned_difference_lower ***");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -243,4 +256,5 @@ BEGIN_MAIN
   DO_TEST(unsigned_strict_lower_boundary);
   DO_TEST(unsigned_positive_sum_upper);
   DO_TEST(unsigned_positive_sum_lower);
+  DO_TEST(unsigned_difference_lower);
 END_MAIN
