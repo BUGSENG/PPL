@@ -21,6 +21,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -552,6 +553,156 @@ test11() {
   return true;
 }
 
+
+// Closed disjuncts have attained extrema. Check both overloads and the
+// returned point against the literal rational optimum and actual union.
+bool
+check_closed_extremum(const Pointset_Powerset<C_Polyhedron>& ps,
+                      const Linear_Expression& expr, bool maximum,
+                      Coefficient_traits::const_reference expected_n,
+                      Coefficient_traits::const_reference expected_d) {
+  Coefficient n = 37;
+  Coefficient d = 11;
+  bool attained = false;
+  if (!(maximum ? ps.maximize(expr, n, d, attained)
+                : ps.minimize(expr, n, d, attained))
+      || d <= 0 || n*expected_d != expected_n*d || !attained) {
+    return false;
+  }
+  Generator g(point());
+  if (!(maximum ? ps.maximize(expr, n, d, attained, g)
+                : ps.minimize(expr, n, d, attained, g))
+      || d <= 0 || n*expected_d != expected_n*d || !attained
+      || !g.is_point()
+      || !ps.relation_with(g).implies(Poly_Gen_Relation::subsumes())) {
+    return false;
+  }
+  Coefficient value = expr.inhomogeneous_term()*g.divisor();
+  for (dimension_type i = 0; i < expr.space_dimension(); ++i) {
+    value += expr.coefficient(Variable(i))*g.coefficient(Variable(i));
+  }
+  return value*expected_d == expected_n*g.divisor() && ps.OK();
+}
+
+bool
+closed_rational_maximum_order() {
+  const Variable A(0), B(1);
+  C_Polyhedron a(2);
+  a.add_constraint(B == 0);
+  a.add_constraint(A >= -1);
+  a.add_constraint(3*A <= 1);
+  C_Polyhedron b(2);
+  b.add_constraint(B == 1);
+  b.add_constraint(A >= -2);
+  b.add_constraint(5*A <= 2);
+  for (const bool reverse : {false, true}) {
+    Pointset_Powerset<C_Polyhedron> ps(2, EMPTY);
+    ps.add_disjunct(reverse ? b : a);
+    ps.add_disjunct(reverse ? a : b);
+    ps.omega_reduce();
+    // 2/5>1/3, by cross multiplication 6>5.
+    if (ps.size() != 2 || !check_closed_extremum(ps, 3*A + 1, true, 11, 5)
+        || ps.size() != 2) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+closed_rational_minimum_order() {
+  const Variable A(0), B(1);
+  C_Polyhedron a(2);
+  a.add_constraint(B == 0);
+  a.add_constraint(3*A >= -2);
+  a.add_constraint(A <= 1);
+  C_Polyhedron b(2);
+  b.add_constraint(B == 1);
+  b.add_constraint(5*A >= -3);
+  b.add_constraint(A <= 2);
+  for (const bool reverse : {false, true}) {
+    Pointset_Powerset<C_Polyhedron> ps(2, EMPTY);
+    ps.add_disjunct(reverse ? b : a);
+    ps.add_disjunct(reverse ? a : b);
+    ps.omega_reduce();
+    // -2/3<-3/5, by cross multiplication -10<-9.
+    if (ps.size() != 2 || !check_closed_extremum(ps, 3*A - 1, false, -3, 1)
+        || ps.size() != 2) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+closed_equal_rational_optima() {
+  const Variable A(0), B(1);
+  C_Polyhedron a(2);
+  a.add_constraint(B == 0);
+  a.add_constraint(3*A >= -2);
+  a.add_constraint(3*A <= 7);
+  C_Polyhedron b(a);
+  b.unconstrain(B);
+  b.add_constraint(B == 1);
+  for (const bool reverse : {false, true}) {
+    Pointset_Powerset<C_Polyhedron> ps(2, EMPTY);
+    ps.add_disjunct(reverse ? b : a);
+    ps.add_disjunct(reverse ? a : b);
+    ps.omega_reduce();
+    if (ps.size() != 2 || !check_closed_extremum(ps, A, true, 7, 3)
+        || !check_closed_extremum(ps, A, false, -2, 3) || ps.size() != 2) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+check_closed_failure(const Pointset_Powerset<C_Polyhedron>& ps,
+                     const Linear_Expression& expr, bool maximum) {
+  const Variable A(0), B(1);
+  Coefficient n = 37;
+  Coefficient d = 11;
+  bool attained = false;
+  const Generator sentinel = point(2*A - 3*B, 5);
+  Generator g(sentinel);
+  const bool scalar = maximum ? ps.maximize(expr, n, d, attained)
+                             : ps.minimize(expr, n, d, attained);
+  if (scalar || n != 37 || d != 11 || attained) {
+    return false;
+  }
+  const bool witness = maximum ? ps.maximize(expr, n, d, attained, g)
+                              : ps.minimize(expr, n, d, attained, g);
+  return !witness && n == 37 && d == 11 && !attained
+    && g == sentinel && ps.OK();
+}
+
+bool
+closed_unbounded_disjunct_orders() {
+  const Variable A(0), B(1);
+  C_Polyhedron bounded(2);
+  bounded.add_constraint(B == 0);
+  bounded.add_constraint(A >= 0);
+  bounded.add_constraint(A <= 1);
+  for (const bool upper : {false, true}) {
+    C_Polyhedron unbounded(2);
+    unbounded.add_constraint(B == 1);
+    unbounded.add_constraint(upper ? A >= 2 : A <= -2);
+    for (const bool reverse : {false, true}) {
+      Pointset_Powerset<C_Polyhedron> ps(2, EMPTY);
+      ps.add_disjunct(reverse ? unbounded : bounded);
+      ps.add_disjunct(reverse ? bounded : unbounded);
+      ps.omega_reduce();
+      if (ps.size() != 2 || !check_closed_failure(ps, A, upper)
+          || !check_closed_extremum(ps, A, !upper, upper ? 0 : 1, 1)
+          || ps.size() != 2) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -566,4 +717,8 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(closed_rational_maximum_order);
+  DO_TEST(closed_rational_minimum_order);
+  DO_TEST(closed_equal_rational_optima);
+  DO_TEST(closed_unbounded_disjunct_orders);
 END_MAIN
