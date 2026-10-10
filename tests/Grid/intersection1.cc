@@ -351,6 +351,30 @@ relational_fractional_intersection() {
   return ok;
 }
 
+// The odd and even values of 2*A cannot meet, even with a common relation.
+bool
+incompatible_fractional_intersection() {
+  Variable A(0);
+  Variable B(1);
+
+  Grid left(2, EMPTY);
+  left.add_grid_generator(grid_point(A + 5*B, 2));
+  left.add_grid_generator(parameter(2*A + 2*B));
+  Grid right(2);
+  right.add_congruence((2*A %= 2) / 6);
+  right.add_constraint(B - A == 2);
+  const Grid saved_right(right);
+  const bool inputs_nonempty = !left.is_empty() && !right.is_empty();
+
+  left.intersection_assign(right);
+  const Grid expected(2, EMPTY);
+  const bool ok = inputs_nonempty && left == expected
+    && right == saved_right && left.space_dimension() == 2
+    && left.OK() && right.OK();
+  print_congruences(left, "*** incompatible half-integral residues ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -366,4 +390,5 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(fractional_crt_intersection);
   DO_TEST(relational_fractional_intersection);
+  DO_TEST(incompatible_fractional_intersection);
 END_MAIN
