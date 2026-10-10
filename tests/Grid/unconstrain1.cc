@@ -256,6 +256,30 @@ test11() {
   ok &= actual == universe && actual.OK();
   return ok;
 }
+
+// Projecting the lattice steps (2,0),(1,3) onto retained (B,D)
+// leaves D=4/5+3Z and 15B-5D=2+30Z.
+bool
+test12() {
+  const Variable A(0), B(1), C(2), D(3);
+  Grid actual(4, EMPTY);
+  actual.add_grid_generator(grid_point(A + 2*B + 3*C + 4*D, 5));
+  actual.add_grid_generator(parameter(3*A + 2*B + C));
+  actual.add_grid_generator(parameter(B + 3*D));
+  actual.add_grid_generator(grid_line(A - C));
+  Variables_Set vars;
+  vars.insert(A);
+  vars.insert(C);
+  actual.unconstrain(vars);
+  Grid expected(4);
+  expected.add_congruence((5*D %= 4) / 15);
+  expected.add_congruence((15*B - 5*D %= 2) / 30);
+  const bool ok = actual == expected && actual.space_dimension() == 4
+    && actual.OK();
+  print_congruences(actual, "*** after nonadjacent lattice projection ***");
+  print_congruences(expected, "*** expected retained lattice ***");
+  return ok;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -270,4 +294,5 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(test12);
 END_MAIN
