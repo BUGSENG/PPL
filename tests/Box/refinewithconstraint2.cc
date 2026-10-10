@@ -272,6 +272,20 @@ unsigned_mixed_equality_rounding() {
     "*** unsigned_mixed_equality_rounding ***");
 }
 
+// The negative target coefficient gives C=(A+B)/2 in [1,5].
+bool
+unsigned_negative_target_equality() {
+  const Variable A(0), B(1), C(2);
+  const Rational_Box input = unsigned_boundary_input({
+    A >= 1, A <= 5, B >= 1, B <= 5, C >= 0, C <= 10
+  });
+  Rational_Box literal(input);
+  literal.add_constraint(C >= 1);
+  literal.add_constraint(C <= 5);
+  return check_unsigned_boundary_refinement(input, A + B - 2*C == 0, literal,
+    "*** unsigned_negative_target_equality ***");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -286,4 +300,5 @@ BEGIN_MAIN
   DO_TEST(unsigned_difference_lower);
   DO_TEST(unsigned_difference_upper);
   DO_TEST(unsigned_mixed_equality_rounding);
+  DO_TEST(unsigned_negative_target_equality);
 END_MAIN
