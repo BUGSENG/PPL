@@ -86,9 +86,22 @@ constructor_zero_dimension() {
     && check_constructor_hull(NNC_Polyhedron(0, EMPTY),
                               Rational_BD_Shape(0, EMPTY));
 }
+
+bool
+constructor_fractional_strip() {
+  const Variable A(0), B(1);
+  C_Polyhedron source(3);
+  source.add_constraint(2*A - 2*B >= 1);
+  source.add_constraint(3*A - 3*B <= 4);
+  Rational_BD_Shape expected(3);
+  expected.add_constraint(2*A - 2*B >= 1);
+  expected.add_constraint(3*A - 3*B <= 4);
+  return check_constructor_hull(source, expected);
+}
 } // namespace
 
 BEGIN_MAIN
   DO_TEST_F8(test01);
   DO_TEST(constructor_zero_dimension);
+  DO_TEST(constructor_fractional_strip);
 END_MAIN
