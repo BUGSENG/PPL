@@ -385,6 +385,49 @@ native_accumulator_bounds() {
     && check_native_accumulator_bounds<unsigned long long>();
 }
 
+// Cancellation after an overflowing intermediate product may yield an
+// explicit unknown cause. Check that conservative diagnostic without
+// imposing it on an implementation able to supply a precise safe bound.
+template <typename Type>
+bool
+check_native_accumulator_unknown_causes() {
+  using Number = Checked_Number<Type, Check_Overflow_Policy<Type>>;
+  const Type low = std::numeric_limits<Type>::min();
+  const Type high = std::numeric_limits<Type>::max();
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
+    for (bool subtract : {false, true}) {
+      for (bool negative_product : {false, true}) {
+        const Type initial = negative_product ? high : low;
+        const Type operand = negative_product ? low : high;
+        mpz_class accumulator, product;
+        assign_r(accumulator, initial, ROUND_NOT_NEEDED);
+        assign_r(product, operand, ROUND_NOT_NEEDED);
+        product *= 2;
+        const mpq_class exact = subtract ? mpq_class(accumulator - product)
+                                         : mpq_class(accumulator + product);
+        Number output;
+        assign_r(output, initial, ROUND_NOT_NEEDED);
+        const Result result = subtract
+          ? sub_mul_assign_r(output, operand, Type(2), dir)
+          : add_mul_assign_r(output, operand, Type(2), dir);
+        const Result unknown = negative_product ? V_UNKNOWN_NEG_OVERFLOW
+                                                : V_UNKNOWN_POS_OVERFLOW;
+        if (result != unknown && result != (unknown | V_UNREPRESENTABLE)
+            && !check_accumulator_result(output, exact, dir, result)) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+native_accumulator_unknown_causes() {
+  return check_native_accumulator_unknown_causes<signed char>()
+    && check_native_accumulator_unknown_causes<long long>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -428,4 +471,5 @@ BEGIN_MAIN
   DO_TEST(test_signed_arithmetic<long>);
   DO_TEST(test_signed_arithmetic<long long>);
   DO_TEST(native_accumulator_bounds);
+  DO_TEST(native_accumulator_unknown_causes);
 END_MAIN
