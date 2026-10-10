@@ -784,6 +784,28 @@ sparse_left_pair_filter() {
   return check_sparse_interval_filter(input, left, right, expected);
 }
 
+bool
+sparse_right_pair_filter() {
+  const Variable A(0), B(1), C(2), D(3);
+  C_Polyhedron input(4);
+  input.add_constraint(A >= -1);
+  input.add_constraint(A <= 0);
+  input.add_constraint(B >= 0);
+  input.add_constraint(B <= 3);
+  input.add_constraint(C == 7);
+  input.add_constraint(D >= 0);
+  input.add_constraint(D <= 3);
+  const FP_Linear_Form left(B);
+  FP_Linear_Form right(A);
+  right *= bounded_coefficient(0, 1);
+  right += D;
+  right += FP_Interval(1);
+  C_Polyhedron expected(input);
+  // For A<=0 the largest right-hand value uses c=0; hence B-D<=1.
+  expected.add_constraint(B - D <= 1);
+  return check_sparse_interval_filter(input, left, right, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -807,4 +829,5 @@ BEGIN_MAIN
   DO_TEST(upper_only_left_coefficient);
   DO_TEST(upper_only_right_coefficient);
   DO_TEST(sparse_left_pair_filter);
+  DO_TEST(sparse_right_pair_filter);
 END_MAIN
