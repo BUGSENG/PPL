@@ -325,6 +325,32 @@ fractional_crt_intersection() {
   return ok;
 }
 
+// A half-integral residue combined with a shared integer period.
+bool
+relational_fractional_intersection() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+
+  Grid left(3);
+  left.add_congruence((2*A %= 1) / 4);
+  Grid right(3);
+  right.add_constraint(2*A - 2*B == 1);
+  right.add_congruence((B %= 0) / 6);
+  const Grid saved_right(right);
+
+  Grid expected(3, EMPTY);
+  expected.add_grid_generator(grid_point(A, 2));
+  expected.add_grid_generator(parameter(6*A + 6*B));
+  expected.add_grid_generator(grid_line(C));
+
+  left.intersection_assign(right);
+  const bool ok = left == expected && right == saved_right
+    && left.OK() && right.OK();
+  print_generators(left, "*** relational fractional intersection ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -339,4 +365,5 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(fractional_crt_intersection);
+  DO_TEST(relational_fractional_intersection);
 END_MAIN
