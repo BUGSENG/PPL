@@ -21,6 +21,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 
+#include <initializer_list>
+
 namespace {
 
 bool
@@ -437,6 +439,54 @@ test20() {
   return rel == known_result;
 }
 
+
+Rational_Box
+endpoint_relation_input(std::initializer_list<Constraint> bounds) {
+  Rational_Box input(4);
+  input.add_constraint(Variable(3) == 7);
+  for (const Constraint& bound : bounds)
+    input.add_constraint(bound);
+  return input;
+}
+
+bool
+check_endpoint_relation(const Rational_Box& input,
+                        const Constraint& query,
+                        const Poly_Con_Relation& literal) {
+  const Rational_Box rational(input);
+  const TBox configured(input);
+  // Query before printing or constraint extraction can update representation.
+  const Poly_Con_Relation rational_relation = rational.relation_with(query);
+  const Poly_Con_Relation configured_relation = configured.relation_with(query);
+  NNC_Polyhedron exact(4);
+  exact.add_constraints(input.constraints());
+  const Poly_Con_Relation polyhedral_relation = exact.relation_with(query);
+  print_constraints(configured, "*** dyadic endpoint relation input ***");
+  print_constraint(query, "*** endpoint relation query ***");
+  return rational.OK() && configured.OK() && exact.OK()
+    && rational.space_dimension() == 4 && configured.space_dimension() == 4
+    && rational_relation == literal && configured_relation == literal
+    && polyhedral_relation == literal
+    && rational == input && Rational_Box(configured) == input;
+}
+
+// The lower endpoint is excluded; every larger equality level meets the halfline.
+bool
+open_lower_halfline_equalities() {
+  const Variable A(0);
+  const Rational_Box input = endpoint_relation_input({
+    2*A > 1
+  });
+  bool ok = true;
+  ok &= check_endpoint_relation(input, 2*A == 1,
+    Poly_Con_Relation::is_disjoint());
+  ok &= check_endpoint_relation(input, 2*A == 3,
+    Poly_Con_Relation::strictly_intersects());
+  ok &= check_endpoint_relation(input, 2*A == -1,
+    Poly_Con_Relation::is_disjoint());
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -460,4 +510,5 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(open_lower_halfline_equalities);
 END_MAIN
