@@ -435,6 +435,27 @@ individual_guarded_diagonal_hull() {
                              OVERFLOW_WRAPS, expected, &guard, 16, true);
 }
 
+bool
+collective_guarded_offset_hull() {
+  if (!new_wrap_range_supported())
+    return true;
+  const Variable A(0), B(1);
+  C_Polyhedron input(2);
+  input.add_constraint(A >= 254);
+  input.add_constraint(A <= 258);
+  input.add_constraint(B == A + 1);
+  Constraint_System guard;
+  guard.insert(A <= B);
+  C_Polyhedron expected(2);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(A <= 254);
+  expected.add_constraint(B - A == 1);
+  // The guard discards only the wrap pair (255,0); the remaining
+  // translated points lie on B=A+1 and attain A=0 and A=254.
+  return check_wrap_geometry(input, Variables_Set(A, B), UNSIGNED,
+                             OVERFLOW_WRAPS, expected, &guard, 4, false);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -451,4 +472,5 @@ BEGIN_MAIN
   DO_TEST(undefined_overflow_projection);
   DO_TEST(impossible_overflow_refinement);
   DO_TEST(individual_guarded_diagonal_hull);
+  DO_TEST(collective_guarded_offset_hull);
 END_MAIN
