@@ -351,6 +351,26 @@ unbounded_lower_wrapping() {
   return true;
 }
 
+bool
+unbounded_upper_projection() {
+  if (!new_wrap_range_supported())
+    return true;
+  const Variable A(0), B(1);
+  C_Polyhedron input(2);
+  input.add_constraint(A >= 3);
+  input.add_constraint(B == A + 2);
+  C_Polyhedron expected(2);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(A <= 255);
+  expected.add_constraint(B >= 5);
+  for (const bool individually : {false, true})
+    if (!check_wrap_geometry(input, Variables_Set(A), UNSIGNED,
+                             OVERFLOW_WRAPS, expected, nullptr, 16,
+                             individually))
+      return false;
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -363,4 +383,5 @@ BEGIN_MAIN
   DO_TEST(signed_negative_boundary_hull);
   DO_TEST(unsigned_negative_translation);
   DO_TEST(unbounded_lower_wrapping);
+  DO_TEST(unbounded_upper_projection);
 END_MAIN
