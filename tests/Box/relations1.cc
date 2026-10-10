@@ -591,6 +591,25 @@ strict_open_upper_boundary() {
   return ok;
 }
 
+// At a closed upper endpoint, strictness removes just the boundary hyperplane.
+bool
+strict_closed_upper_boundary() {
+  const Variable A(0);
+  const Rational_Box input = endpoint_relation_input({
+    2*A <= -1
+  });
+  bool ok = true;
+  ok &= check_endpoint_relation(input, 2*A < -1,
+    Poly_Con_Relation::strictly_intersects());
+  ok &= check_endpoint_relation(input, 2*A <= -1,
+    Poly_Con_Relation::is_included());
+  ok &= check_endpoint_relation(input, 2*A > -1,
+    Poly_Con_Relation::is_disjoint());
+  ok &= check_endpoint_relation(input, 2*A >= -1,
+    Poly_Con_Relation::strictly_intersects());
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -621,4 +640,5 @@ BEGIN_MAIN
   DO_TEST(mixed_positive_endpoint_equalities);
   DO_TEST(mixed_negative_endpoint_equalities);
   DO_TEST(strict_open_upper_boundary);
+  DO_TEST(strict_closed_upper_boundary);
 END_MAIN
