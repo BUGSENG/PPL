@@ -56,8 +56,39 @@ test01() {
   return ok;
 }
 
+
+// Literal rational hulls distinguish exact conversion from conservative
+// complexity-limited conversion without using a second domain as the oracle.
+typedef BD_Shape<mpq_class> Rational_BD_Shape;
+
+bool
+check_constructor_hull(const Polyhedron& source,
+                       const Rational_BD_Shape& expected) {
+  bool ok = true;
+  for (Complexity_Class complexity : {POLYNOMIAL_COMPLEXITY,
+                                     SIMPLEX_COMPLEXITY, ANY_COMPLEXITY}) {
+    const Rational_BD_Shape actual(source, complexity);
+    const bool match = actual == expected;
+    print_constraints(actual, "*** converted rational BD shape ***");
+    ok = match && ok;
+  }
+  return ok;
+}
+
+bool
+constructor_zero_dimension() {
+  return check_constructor_hull(C_Polyhedron(0, UNIVERSE),
+                                Rational_BD_Shape(0, UNIVERSE))
+    && check_constructor_hull(C_Polyhedron(0, EMPTY),
+                              Rational_BD_Shape(0, EMPTY))
+    && check_constructor_hull(NNC_Polyhedron(0, UNIVERSE),
+                              Rational_BD_Shape(0, UNIVERSE))
+    && check_constructor_hull(NNC_Polyhedron(0, EMPTY),
+                              Rational_BD_Shape(0, EMPTY));
+}
 } // namespace
 
 BEGIN_MAIN
   DO_TEST_F8(test01);
+  DO_TEST(constructor_zero_dimension);
 END_MAIN
