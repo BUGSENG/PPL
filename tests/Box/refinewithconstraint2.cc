@@ -166,10 +166,25 @@ unsigned_lower_rounding() {
     "*** unsigned_lower_rounding ***");
 }
 
+// The nonintegral real singleton 7/2 is enclosed by [3,4].
+bool
+unsigned_equality_rounding() {
+  const Variable A(0);
+  const Rational_Box input = unsigned_boundary_input({
+    A >= 0, A <= 10
+  });
+  Rational_Box literal(input);
+  literal.add_constraint(A >= 3);
+  literal.add_constraint(A <= 4);
+  return check_unsigned_boundary_refinement(input, 2*A == 7, literal,
+    "*** unsigned_equality_rounding ***");
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(unsigned_upper_rounding);
   DO_TEST(unsigned_lower_rounding);
+  DO_TEST(unsigned_equality_rounding);
 END_MAIN
