@@ -1051,6 +1051,44 @@ generalized_cancelled_equality() {
   return ok;
 }
 
+bool
+generalized_strict_filters() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  const Variable D(3);
+  C_Polyhedron domain(4);
+  for (const Variable coordinate : {A, B, C, D}) {
+    domain.add_constraint(coordinate >= 0);
+    domain.add_constraint(coordinate <= 4);
+  }
+  const FP_Linear_Form left(A + C + D);
+  const FP_Linear_Form right(C + 2);
+  C_Polyhedron less(domain);
+  less.add_constraint(A + D <= 2);
+  C_Polyhedron greater(domain);
+  greater.add_constraint(A + D >= 2);
+  NNC_Polyhedron exact_less(domain);
+  exact_less.add_constraint(A + D < 2);
+  NNC_Polyhedron exact_greater(domain);
+  exact_greater.add_constraint(A + D > 2);
+  NNC_Polyhedron boundary(4, EMPTY);
+  boundary.add_generator(point(2*A));
+  // Strict comparisons deliberately use closed inequalities in octagons.
+  // The shared boundary is absent from both exact strict filters but present
+  // in both literal closed hulls; these are topology-compatible queries.
+  bool ok = !exact_less.contains(boundary) && !exact_greater.contains(boundary)
+    && C_Polyhedron(exact_less) == less
+    && C_Polyhedron(exact_greater) == greater;
+  ok &= check_literal_octagonal_filter(domain, less, less, left, right,
+                                      "*** generalized strict less closes its boundary ***",
+                                      true, LESS_THAN);
+  ok &= check_literal_octagonal_filter(domain, greater, greater, left, right,
+                                      "*** generalized strict greater closes its boundary ***",
+                                      true, GREATER_THAN);
+  return ok;
+}
+
 } //namespace
 
 BEGIN_MAIN
@@ -1080,4 +1118,5 @@ BEGIN_MAIN
   DO_TEST(quadrant_general_filters);
   DO_TEST(staged_sparse_refinements);
   DO_TEST(generalized_cancelled_equality);
+  DO_TEST(generalized_strict_filters);
 END_MAIN
