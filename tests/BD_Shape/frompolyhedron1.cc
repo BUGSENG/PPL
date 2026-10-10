@@ -163,6 +163,21 @@ constructor_cached_bounds() {
   source.minimized_generators();
   return check_constructor_hull(source, expected) && ok;
 }
+
+bool
+constructor_nnc_mixed_slice() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron source(2);
+  source.add_constraint(3*A > 1);
+  source.add_constraint(2*A < 3);
+  source.add_constraint(2*B == 1);
+  Rational_BD_Shape expected(2);
+  expected.add_constraint(3*A >= 1);
+  expected.add_constraint(2*A <= 3);
+  expected.add_constraint(2*B == 1);
+  return check_constructor_hull(source, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -173,4 +188,5 @@ BEGIN_MAIN
   DO_TEST(constructor_inconsistent_simplex);
   DO_TEST(constructor_diagonal_ray);
   DO_TEST(constructor_cached_bounds);
+  DO_TEST(constructor_nnc_mixed_slice);
 END_MAIN
