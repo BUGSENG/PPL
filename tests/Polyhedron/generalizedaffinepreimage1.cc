@@ -212,6 +212,49 @@ test05() {
   }
   return ok;
 }
+
+// The postcondition A'=B+1 cancels the preserved coordinate B from
+// A' rel (-A+B+1).  Both descriptions of that quotient have the same
+// literal half-space preimage, including its open or closed boundary.
+bool
+test06() {
+  const Variable A(0), B(1);
+  Generator_System gs;
+  gs.insert(point(A));
+  gs.insert(point(3*A + 2*B));
+  const NNC_Polyhedron post(gs);
+  bool ok = true;
+  for (int denominator : {1, -1}) {
+    const Linear_Expression expression
+      = denominator > 0 ? -A + B + 1 : A - B - 1;
+    for (Relation_Symbol symbol : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
+                                  GREATER_OR_EQUAL, GREATER_THAN}) {
+      NNC_Polyhedron actual(post);
+      actual.generalized_affine_preimage(A, symbol, expression, denominator);
+      NNC_Polyhedron expected(2);
+      expected.add_constraint(B >= 0);
+      expected.add_constraint(B <= 2);
+      switch (symbol) {
+      case LESS_THAN: expected.add_constraint(A < 0); break;
+      case LESS_OR_EQUAL: expected.add_constraint(A <= 0); break;
+      case EQUAL: expected.add_constraint(A == 0); break;
+      case GREATER_OR_EQUAL: expected.add_constraint(A >= 0); break;
+      case GREATER_THAN: expected.add_constraint(A > 0); break;
+      default: return false;
+      }
+      const bool case_ok = actual == expected && actual.OK();
+      nout << "coupled inverse relation " << static_cast<int>(symbol)
+           << ", denominator " << denominator << ": " << case_ok << "\n";
+      if (!case_ok) {
+        print_constraints(actual, "*** actual coupled preimage ***");
+        print_constraints(expected, "*** expected coupled preimage ***");
+      }
+      ok &= case_ok;
+    }
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -220,4 +263,5 @@ BEGIN_MAIN
   DO_TEST_F8(test03);
   DO_TEST(test04);
   DO_TEST(test05);
+  DO_TEST(test06);
 END_MAIN
