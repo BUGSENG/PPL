@@ -566,6 +566,27 @@ test22() {
   }
   return ok;
 }
+
+// Only A is wrapped: B may remain fractional.  Enforcing A's
+// integrality selects odd parameter indices; its 256 period then gives
+// B=3/2+2Z and 2B-4A=-1 modulo 1024.
+bool
+test23() {
+  const Variable A(0), B(1), C(2);
+  Grid actual(3, EMPTY);
+  actual.add_grid_generator(grid_point(A + B, 2));
+  actual.add_grid_generator(parameter(A + 2*B, 2));
+  actual.add_grid_generator(grid_line(C));
+  const Variables_Set vars(A);
+  actual.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS);
+  Grid expected(3);
+  expected.add_congruence((2*B %= 3) / 4);
+  expected.add_congruence((2*B - 4*A %= -1) / 1024);
+  const bool ok = actual == expected && actual.OK();
+  print_congruences(actual, "*** actual fractional relational wrap ***");
+  print_congruences(expected, "*** expected fractional relational wrap ***");
+  return ok;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -590,4 +611,5 @@ BEGIN_MAIN
   DO_TEST_F8(test19);
   DO_TEST_F8(test20);
   DO_TEST(test22);
+  DO_TEST(test23);
 END_MAIN
