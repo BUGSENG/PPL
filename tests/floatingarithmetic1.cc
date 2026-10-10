@@ -8,6 +8,8 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 #include <cfenv>
 #include <cmath>
 #include <limits>
+#include <initializer_list>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -474,10 +476,405 @@ bool integer_division_allocations() {
   return result;
 }
 
+
+// GMP-backed checked numbers handle infinities outside native FP arithmetic.
+// Every finite oracle below is a literal rational; error results are checked
+// without inspecting the payload of a failed operation.
+struct Extended_Arithmetic_Policy : Extended_Number_Policy {
+  static constexpr bool check_inf_add_inf = true;
+  static constexpr bool check_inf_sub_inf = true;
+  static constexpr bool check_inf_mul_zero = true;
+  static constexpr bool check_div_zero = true;
+  static constexpr bool check_inf_div_inf = true;
+  static constexpr bool check_sqrt_neg = true;
+};
+using Extended_Rational = Checked_Number<mpq_class, Extended_Arithmetic_Policy>;
+
+Extended_Rational extended_rational(int numerator, unsigned denominator = 1) {
+  return Extended_Rational(mpq_class(numerator, denominator), ROUND_NOT_NEEDED);
+}
+
+Extended_Rational extended_infinity(int sign) {
+  Extended_Rational result;
+  if (sign < 0)
+    assign_r(result, MINUS_INFINITY, ROUND_NOT_NEEDED);
+  else
+    assign_r(result, PLUS_INFINITY, ROUND_NOT_NEEDED);
+  return result;
+}
+
+Extended_Rational extended_nan() {
+  Extended_Rational result;
+  assign_r(result, NOT_A_NUMBER, ROUND_IGNORE);
+  return result;
+}
+
+bool extended_result(const Extended_Rational& actual, Result result,
+                     const Extended_Rational& expected, Result cause = V_EQ) {
+  if (result_class(cause) == VC_NAN) {
+    const bool ok = (result - V_UNREPRESENTABLE) == cause;
+    if (!ok) nout << "extended error: result=" << result
+                  << " expected cause=" << cause << '\n';
+    return ok;
+  }
+  // Only inspect a payload after a successful representable result.
+  const Result_Class expected_class = result_class(expected.classify());
+  const bool ok = result_class(result) == expected_class
+    && (result & V_UNREPRESENTABLE) == 0
+    && result_relation(result) == VR_EQ
+    && (expected_class == VC_NORMAL
+        ? actual.raw_value() == expected.raw_value()
+        : infinity_sign(actual) == infinity_sign(expected));
+  if (!ok) nout << "extended exact result: result=" << result
+                << " expected class=" << expected_class << '\n';
+  return ok;
+}
+
+template <typename Operation>
+bool extended_binary(Operation operation, const Extended_Rational& a,
+                     const Extended_Rational& b,
+                     const Extended_Rational& expected, Result cause = V_EQ) {
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+    Extended_Rational output = extended_rational(17, 5);
+    const Result result = operation(output, a, b, dir);
+    if (!extended_result(output, result, expected, cause)) return false;
+  }
+  return true;
+}
+
+template <typename Operation>
+bool extended_unary(Operation operation, const Extended_Rational& value,
+                    const Extended_Rational& expected, Result cause = V_EQ) {
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+    Extended_Rational output = extended_rational(17, 5);
+    const Result result = operation(output, value, dir);
+    if (!extended_result(output, result, expected, cause)) return false;
+  }
+  return true;
+}
+
+bool rational_extended_order() {
+  const auto negative = extended_rational(-7, 3);
+  const auto positive = extended_rational(7, 3);
+  const auto zero = extended_rational(0);
+  const auto minus = extended_infinity(-1), plus = extended_infinity(1);
+  const auto nan = extended_nan();
+  const std::vector<std::pair<Extended_Rational, int>> ordered{
+    {minus, -2}, {negative, -1}, {zero, 0}, {positive, 1}, {plus, 2}};
+  for (const auto& [a, left] : ordered) {
+    if (sgn(a) != (left > 0) - (left < 0)) return false;
+    Extended_Rational copy;
+    if (!extended_result(copy, assign_r(copy, a, ROUND_NOT_NEEDED), a)) return false;
+    for (const auto& [b, right] : ordered) {
+      if ((a < b) != (left < right) || (a <= b) != (left <= right)
+          || (a > b) != (left > right) || (a >= b) != (left >= right)
+          || (a == b) != (left == right) || (a != b) != (left != right))
+        return false;
+    }
+    if (a < nan || a <= nan || a > nan || a >= nan || a == nan
+        || nan < a || nan <= a || nan > a || nan >= a || nan == a
+        || !(a != nan) || !(nan != a)) return false;
+  }
+  Extended_Rational copy;
+  if (!extended_result(copy, assign_r(copy, nan, ROUND_IGNORE), nan, V_NAN)) return false;
+  return is_not_a_number(nan) && is_minus_infinity(minus)
+    && is_plus_infinity(plus) && infinity_sign(zero) == 0;
+}
+
+bool rational_extended_reflections() {
+  const auto negate = [](auto& out, const auto& x, Rounding_Dir dir) {
+    return neg_assign_r(out, x, dir);
+  };
+  const auto absolute = [](auto& out, const auto& x, Rounding_Dir dir) {
+    return abs_assign_r(out, x, dir);
+  };
+  for (int sign : {-1, 1}) {
+    const auto infinity = extended_infinity(sign);
+    if (!extended_unary(negate, infinity, extended_infinity(-sign))
+        || !extended_unary(absolute, infinity, extended_infinity(1))
+        || !extended_unary(negate, extended_rational(sign*7, 3),
+                           extended_rational(-sign*7, 3))
+        || !extended_unary(absolute, extended_rational(sign*7, 3),
+                           extended_rational(7, 3))) return false;
+  }
+  return extended_unary(negate, extended_nan(), extended_nan(), V_NAN)
+    && extended_unary(absolute, extended_nan(), extended_nan(), V_NAN);
+}
+
+bool rational_extended_integral_rounding() {
+  const auto floor_op = [](auto& out, const auto& x, Rounding_Dir dir) {
+    return floor_assign_r(out, x, dir);
+  };
+  const auto ceil_op = [](auto& out, const auto& x, Rounding_Dir dir) {
+    return ceil_assign_r(out, x, dir);
+  };
+  const auto trunc_op = [](auto& out, const auto& x, Rounding_Dir dir) {
+    return trunc_assign_r(out, x, dir);
+  };
+  if (!extended_unary(floor_op, extended_rational(7, 3), extended_rational(2))
+      || !extended_unary(floor_op, extended_rational(-7, 3), extended_rational(-3))
+      || !extended_unary(ceil_op, extended_rational(7, 3), extended_rational(3))
+      || !extended_unary(ceil_op, extended_rational(-7, 3), extended_rational(-2))
+      || !extended_unary(trunc_op, extended_rational(7, 3), extended_rational(2))
+      || !extended_unary(trunc_op, extended_rational(-7, 3), extended_rational(-2)))
+    return false;
+  for (int sign : {-1, 1}) {
+    const auto infinity = extended_infinity(sign);
+    if (!extended_unary(floor_op, infinity, infinity)
+        || !extended_unary(ceil_op, infinity, infinity)
+        || !extended_unary(trunc_op, infinity, infinity)) return false;
+  }
+  return extended_unary(floor_op, extended_nan(), extended_nan(), V_NAN)
+    && extended_unary(ceil_op, extended_nan(), extended_nan(), V_NAN)
+    && extended_unary(trunc_op, extended_nan(), extended_nan(), V_NAN);
+}
+
+bool rational_extended_addition() {
+  const auto add = [](auto& out, const auto& x, const auto& y, Rounding_Dir dir) {
+    return add_assign_r(out, x, y, dir);
+  };
+  const auto finite = extended_rational(-5, 7);
+  for (int sign : {-1, 1}) {
+    const auto infinity = extended_infinity(sign);
+    if (!extended_binary(add, infinity, finite, infinity)
+        || !extended_binary(add, finite, infinity, infinity)
+        || !extended_binary(add, infinity, infinity, infinity)
+        || !extended_binary(add, infinity, extended_infinity(-sign),
+                            extended_nan(), V_INF_ADD_INF)) return false;
+  }
+  return extended_binary(add, finite, extended_rational(3, 7), extended_rational(-2, 7))
+    && extended_binary(add, extended_nan(), finite, extended_nan(), V_NAN)
+    && extended_binary(add, finite, extended_nan(), extended_nan(), V_NAN);
+}
+
+bool rational_extended_subtraction() {
+  const auto subtract = [](auto& out, const auto& x, const auto& y, Rounding_Dir dir) {
+    return sub_assign_r(out, x, y, dir);
+  };
+  const auto finite = extended_rational(-5, 7);
+  for (int sign : {-1, 1}) {
+    const auto infinity = extended_infinity(sign);
+    if (!extended_binary(subtract, infinity, finite, infinity)
+        || !extended_binary(subtract, finite, infinity, extended_infinity(-sign))
+        || !extended_binary(subtract, infinity, extended_infinity(-sign), infinity)
+        || !extended_binary(subtract, infinity, infinity, extended_nan(),
+                            V_INF_SUB_INF)) return false;
+  }
+  return extended_binary(subtract, finite, extended_rational(3, 7), extended_rational(-8, 7))
+    && extended_binary(subtract, extended_nan(), finite, extended_nan(), V_NAN)
+    && extended_binary(subtract, finite, extended_nan(), extended_nan(), V_NAN);
+}
+
+bool rational_extended_products() {
+  const auto multiply = [](auto& out, const auto& x, const auto& y, Rounding_Dir dir) {
+    return mul_assign_r(out, x, y, dir);
+  };
+  for (int left_sign : {-1, 1}) {
+    const auto infinity = extended_infinity(left_sign);
+    for (int right_sign : {-1, 1}) {
+      const auto finite = extended_rational(right_sign*3, 7);
+      const auto product = extended_infinity(left_sign*right_sign);
+      if (!extended_binary(multiply, infinity, finite, product)
+          || !extended_binary(multiply, finite, infinity, product)
+          || !extended_binary(multiply, infinity, extended_infinity(right_sign), product))
+        return false;
+    }
+    if (!extended_binary(multiply, infinity, extended_rational(0),
+                         extended_nan(), V_INF_MUL_ZERO)
+        || !extended_binary(multiply, extended_rational(0), infinity,
+                            extended_nan(), V_INF_MUL_ZERO)) return false;
+  }
+  return extended_binary(multiply, extended_rational(-5, 7), extended_rational(3, 2),
+                         extended_rational(-15, 14))
+    && extended_binary(multiply, extended_nan(), extended_rational(2), extended_nan(), V_NAN)
+    && extended_binary(multiply, extended_rational(2), extended_nan(), extended_nan(), V_NAN);
+}
+
+bool rational_extended_quotients() {
+  const auto divide = [](auto& out, const auto& x, const auto& y, Rounding_Dir dir) {
+    return div_assign_r(out, x, y, dir);
+  };
+  for (int left_sign : {-1, 1}) {
+    for (int right_sign : {-1, 1}) {
+      const auto infinity = extended_infinity(left_sign);
+      const auto finite = extended_rational(right_sign*3, 7);
+      if (!extended_binary(divide, infinity, finite,
+                           extended_infinity(left_sign*right_sign))
+          || !extended_binary(divide, finite, infinity, extended_rational(0))) return false;
+    }
+  }
+  return extended_binary(divide, extended_rational(-5, 7), extended_rational(3, 2),
+                         extended_rational(-10, 21));
+}
+
+bool rational_extended_quotient_causes() {
+  const auto divide = [](auto& out, const auto& x, const auto& y, Rounding_Dir dir) {
+    return div_assign_r(out, x, y, dir);
+  };
+  for (int sign : {-1, 1}) {
+    const auto infinity = extended_infinity(sign);
+    for (int other_sign : {-1, 1})
+      if (!extended_binary(divide, infinity, extended_infinity(other_sign),
+                           extended_nan(), V_INF_DIV_INF)) return false;
+    if (!extended_binary(divide, infinity, extended_rational(0),
+                         extended_nan(), V_DIV_ZERO)) return false;
+  }
+  return extended_binary(divide, extended_rational(3), extended_rational(0),
+                         extended_nan(), V_DIV_ZERO)
+    && extended_binary(divide, extended_nan(), extended_rational(2), extended_nan(), V_NAN)
+    && extended_binary(divide, extended_rational(2), extended_nan(), extended_nan(), V_NAN);
+}
+
+bool rational_extended_integer_quotients() {
+  const auto divide = [](auto& out, const auto& x, const auto& y, Rounding_Dir dir) {
+    return idiv_assign_r(out, x, y, dir);
+  };
+  for (int left_sign : {-1, 1}) {
+    for (int right_sign : {-1, 1}) {
+      const int product_sign = left_sign*right_sign;
+      if (!extended_binary(divide, extended_rational(left_sign*7, 3),
+                           extended_rational(right_sign*2, 3), extended_rational(product_sign*3))
+          || !extended_binary(divide, extended_infinity(left_sign),
+                              extended_rational(right_sign*2, 3), extended_infinity(product_sign))
+          || !extended_binary(divide, extended_rational(left_sign*7, 3),
+                              extended_infinity(right_sign), extended_rational(0))
+          || !extended_binary(divide, extended_infinity(left_sign),
+                              extended_infinity(right_sign), extended_nan(), V_INF_DIV_INF))
+        return false;
+    }
+    if (!extended_binary(divide, extended_infinity(left_sign), extended_rational(0),
+                         extended_nan(), V_DIV_ZERO)) return false;
+  }
+  return extended_binary(divide, extended_nan(), extended_rational(2), extended_nan(), V_NAN)
+    && extended_binary(divide, extended_rational(2), extended_nan(), extended_nan(), V_NAN);
+}
+
+bool rational_extended_accumulations() {
+  for (bool subtract : {false, true}) {
+    const auto operation = [subtract](auto& out, const auto& x,
+                                     const auto& y, Rounding_Dir dir) {
+      return subtract ? sub_mul_assign_r(out, x, y, dir)
+                      : add_mul_assign_r(out, x, y, dir);
+    };
+    const std::pair<int, int> sign_choices[] = {
+      {-1, -1}, {-1, 1}, {1, -1}, {1, 1}};
+    for (const auto& [sign, factor_sign] : sign_choices) {
+      const auto infinity = extended_infinity(sign);
+      const auto term = extended_infinity((subtract ? -sign : sign)*factor_sign);
+      const auto opposite = extended_infinity((subtract ? sign : -sign)*factor_sign);
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+        for (bool swap_operands : {false, true}) {
+          Extended_Rational output = extended_rational(5, 7);
+          const auto finite = extended_rational(2*factor_sign);
+          const auto& left = swap_operands ? finite : infinity;
+          const auto& right = swap_operands ? infinity : finite;
+          if (!extended_result(output, operation(output, left, right, dir), term)) return false;
+          output = term;
+          if (!extended_result(output, operation(output, left, right, dir), term)) return false;
+          output = opposite;
+          const Result cause = subtract ? V_INF_SUB_INF : V_INF_ADD_INF;
+          if (!extended_result(output, operation(output, left, right, dir), extended_nan(), cause))
+            return false;
+          output = extended_rational(5, 7);
+          if (!extended_result(output, operation(output, infinity, extended_rational(0), dir),
+                               extended_nan(), V_INF_MUL_ZERO)) return false;
+        }
+        Extended_Rational output = infinity;
+        if (!extended_result(output, operation(output, extended_rational(2),
+                                              extended_rational(-3), dir), infinity)) return false;
+        output = extended_rational(5, 7);
+        if (!extended_result(output, operation(output, extended_rational(2),
+                                              extended_rational(-3), dir),
+                             extended_rational(subtract ? 47 : -37, 7))) return false;
+        for (int location : {0, 1, 2}) {
+          output = location == 0 ? extended_nan() : extended_rational(1);
+          const auto left = location == 1 ? extended_nan() : extended_rational(2);
+          const auto right = location == 2 ? extended_nan() : extended_rational(3);
+          if (!extended_result(output, operation(output, left, right, dir), extended_nan(), V_NAN))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool rational_extended_binary_scaling() {
+  for (unsigned power : {0U, 3U, 65U}) {
+    mpz_class scale(1);
+    mpz_mul_2exp(scale.get_mpz_t(), scale.get_mpz_t(), power);
+    const auto finite = extended_rational(-5, 7);
+    const mpq_class add_expected = mpq_class(-5, 7) + mpq_class(scale);
+    const mpq_class sub_expected = mpq_class(-5, 7) - mpq_class(scale);
+    const mpq_class mul_expected = mpq_class(-5, 7) * mpq_class(scale);
+    const mpq_class div_expected = mpq_class(-5, 7) / mpq_class(scale);
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+      Extended_Rational out;
+      if (!extended_result(out, add_2exp_assign_r(out, finite, power, dir),
+                           Extended_Rational(add_expected, ROUND_NOT_NEEDED))
+          || !extended_result(out, sub_2exp_assign_r(out, finite, power, dir),
+                              Extended_Rational(sub_expected, ROUND_NOT_NEEDED))
+          || !extended_result(out, mul_2exp_assign_r(out, finite, power, dir),
+                              Extended_Rational(mul_expected, ROUND_NOT_NEEDED))
+          || !extended_result(out, div_2exp_assign_r(out, finite, power, dir),
+                              Extended_Rational(div_expected, ROUND_NOT_NEEDED))) return false;
+      for (int sign : {-1, 1}) {
+        const auto infinity = extended_infinity(sign);
+        if (!extended_result(out, add_2exp_assign_r(out, infinity, power, dir), infinity)
+            || !extended_result(out, sub_2exp_assign_r(out, infinity, power, dir), infinity)
+            || !extended_result(out, mul_2exp_assign_r(out, infinity, power, dir), infinity)
+            || !extended_result(out, div_2exp_assign_r(out, infinity, power, dir), infinity)) return false;
+      }
+      const auto nan = extended_nan();
+      if (!extended_result(out, add_2exp_assign_r(out, nan, power, dir), nan, V_NAN)
+          || !extended_result(out, sub_2exp_assign_r(out, nan, power, dir), nan, V_NAN)
+          || !extended_result(out, mul_2exp_assign_r(out, nan, power, dir), nan, V_NAN)
+          || !extended_result(out, div_2exp_assign_r(out, nan, power, dir), nan, V_NAN)) return false;
+    }
+  }
+  return true;
+}
+
+bool rational_extended_square_roots() {
+  // Requested strict directions determine the relation exactly; ROUND_IGNORE
+  // permits a lazy relation containing equality.  The dyadic payload is still
+  // checked against the literal 3/2 in every case.
+  for (Rounding_Dir dir : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                           ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE}) {
+    auto output = extended_rational(17, 5);
+    const Result result = sqrt_assign_r(output, extended_rational(9, 4), dir);
+    const Result_Relation relation = result_relation(result);
+    const bool successful = result_class(result) == VC_NORMAL
+      && (result & V_UNREPRESENTABLE) == 0
+      && (dir == ROUND_IGNORE ? (relation & VR_EQ) != 0 : relation == VR_EQ);
+    if (!successful || output.raw_value() != mpq_class(3, 2)) return false;
+  }
+  const auto square_root = [](auto& out, const auto& x, Rounding_Dir dir) {
+    return sqrt_assign_r(out, x, dir);
+  };
+  return extended_unary(square_root, extended_rational(0), extended_rational(0))
+    && extended_unary(square_root, extended_infinity(1), extended_infinity(1))
+    && extended_unary(square_root, extended_infinity(-1), extended_nan(), V_SQRT_NEG)
+    && extended_unary(square_root, extended_rational(-1), extended_nan(), V_SQRT_NEG)
+    && extended_unary(square_root, extended_nan(), extended_nan(), V_NAN);
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(floating_accumulations);
   DO_TEST(integer_divisions);
   DO_TEST(integer_division_allocations);
+  DO_TEST(rational_extended_order);
+  DO_TEST(rational_extended_reflections);
+  DO_TEST(rational_extended_integral_rounding);
+  DO_TEST(rational_extended_addition);
+  DO_TEST(rational_extended_subtraction);
+  DO_TEST(rational_extended_products);
+  DO_TEST(rational_extended_quotients);
+  DO_TEST(rational_extended_quotient_causes);
+  DO_TEST(rational_extended_integer_quotients);
+  DO_TEST(rational_extended_accumulations);
+  DO_TEST(rational_extended_binary_scaling);
+  DO_TEST(rational_extended_square_roots);
 END_MAIN
