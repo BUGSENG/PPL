@@ -280,6 +280,29 @@ test12() {
   print_congruences(expected, "*** expected retained lattice ***");
   return ok;
 }
+
+// Existentially forgetting contradictory coordinates cannot turn an
+// empty grid into a nonempty cylinder.  No query minimizes the input first.
+bool
+test13() {
+  const Variable A(0), B(1), C(2);
+  Grid post(3);
+  post.add_constraint(A == B);
+  post.add_constraint(A - B == 1);
+  post.add_congruence((C %= 1) / 2);
+  Grid single(post);
+  Grid multiple(post);
+  single.unconstrain(A);
+  const Variables_Set vars(A, B);
+  multiple.unconstrain(vars);
+  const Grid expected(3, EMPTY);
+  const bool ok = single == expected && multiple == expected
+    && single.OK() && multiple.OK();
+  print_congruences(single, "*** single-variable latent-empty projection ***");
+  print_congruences(multiple, "*** set latent-empty projection ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -295,4 +318,5 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(test13);
 END_MAIN
