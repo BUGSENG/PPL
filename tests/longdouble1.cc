@@ -413,6 +413,65 @@ checked_long_double_exception_routing() {
   return true;
 }
 
+bool
+checked_long_double_rational_precision() {
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (std::numeric_limits<long double>::radix != 2) {
+    return true;
+  }
+  using Rational = Checked_Number<mpq_class, Extended_Number_Policy>;
+  const int digits = std::numeric_limits<long double>::digits;
+  const long double lower = std::nextafter(1.0L, 2.0L);
+  const long double upper = std::nextafter(lower, 2.0L);
+  const mpq_class exact_lower = 1 + power_of_two(1 - digits);
+  const mpq_class exact_upper = 1 + power_of_two(2 - digits);
+  const mpq_class midpoint = (exact_lower + exact_upper)/2;
+  for (int sign : {-1, 1}) {
+    const Checked_Long_Double native(sign*lower, ROUND_NOT_NEEDED);
+    Rational exact;
+#if PPL_CAN_CONTROL_FPU
+    const auto saved = fpu_get_rounding_direction();
+#endif // PPL_CAN_CONTROL_FPU
+    if (assign_r(exact, native, ROUND_NOT_NEEDED) != V_EQ
+        || exact.raw_value() != sign*exact_lower) {
+      return false;
+    }
+    // The midpoint is not representable in this native format.  Construct
+    // it exactly in GMP, then require the two adjacent directed results.
+    const mpq_class signed_midpoint = sign*midpoint;
+    const Rational between(signed_midpoint, ROUND_NOT_NEEDED);
+    Checked_Long_Double down, up;
+    const long double expected_down = sign < 0 ? -upper : lower;
+    const long double expected_up = sign < 0 ? -lower : upper;
+    if (assign_r(down, between, ROUND_DOWN | ROUND_STRICT_RELATION) != V_GT
+        || down.raw_value() != expected_down
+        || assign_r(up, between, ROUND_UP | ROUND_STRICT_RELATION) != V_LT
+        || up.raw_value() != expected_up) {
+      return false;
+    }
+    const mpq_class expected_lower_exact = sign < 0
+      ? mpq_class(-exact_upper) : exact_lower;
+    const mpq_class expected_upper_exact = sign < 0
+      ? mpq_class(-exact_lower) : exact_upper;
+    Rational lower_exact, upper_exact;
+    if (assign_r(lower_exact, down, ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(upper_exact, up, ROUND_NOT_NEEDED) != V_EQ
+        || lower_exact.raw_value() != expected_lower_exact
+        || upper_exact.raw_value() != expected_upper_exact
+        || !(lower_exact.raw_value() < signed_midpoint
+             && signed_midpoint < upper_exact.raw_value())) {
+      return false;
+    }
+#if PPL_CAN_CONTROL_FPU
+    if (fpu_get_rounding_direction() != saved) {
+      return false;
+    }
+#endif // PPL_CAN_CONTROL_FPU
+  }
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -422,4 +481,5 @@ BEGIN_MAIN
   DO_TEST(checked_long_double_precision);
   DO_TEST(checked_long_double_special_destination_policies);
   DO_TEST(checked_long_double_exception_routing);
+  DO_TEST(checked_long_double_rational_precision);
 END_MAIN
