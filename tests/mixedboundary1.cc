@@ -398,6 +398,128 @@ bool boundary_dispatch() {
   return true;
 }
 
+// Check_Overflow_Policy reports a Result; it does not install an exception
+// handler or implicit rounding mode.  Never evaluate an overflowing native
+// expression while constructing the independent mathematical expectations.
+template <typename T, typename Output>
+bool
+integer_result_matches(const Output& output, Result result,
+                       const mpq_class& exact, Rounding_Dir dir) {
+  const mpq_class low = exact_value(std::numeric_limits<T>::min());
+  const mpq_class high = exact_value(std::numeric_limits<T>::max());
+  const bool up = (dir & ROUND_DIR_MASK) == ROUND_UP;
+  const bool down = (dir & ROUND_DIR_MASK) == ROUND_DOWN;
+  if (exact < low) {
+    return up ? result == V_LT_INF && exact_value(output) == low
+              : result == (V_GT_MINUS_INFINITY | V_UNREPRESENTABLE);
+  }
+  if (exact > high) {
+    return down ? result == V_GT_SUP && exact_value(output) == high
+                : result == (V_LT_PLUS_INFINITY | V_UNREPRESENTABLE);
+  }
+  return result == V_EQ && exact_value(output) == exact;
+}
+
+template <typename T, typename Output>
+bool
+signed_overflow_results_for_output() {
+  const T high = std::numeric_limits<T>::max();
+  const T low = std::numeric_limits<T>::min();
+  const T one = 1;
+  const T minus_one = -1;
+  const mpq_class exact_high = exact_value(high);
+  const mpq_class exact_low = exact_value(low);
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
+                           ROUND_DOWN | ROUND_STRICT_RELATION,
+                           ROUND_UP | ROUND_STRICT_RELATION}) {
+    Output output;
+    if (assign_r(output, T(7), ROUND_NOT_NEEDED) != V_EQ
+        || !integer_result_matches<T>(output,
+          neg_assign_r(output, low, dir), -exact_low, dir)
+        || !integer_result_matches<T>(output,
+          div_assign_r(output, low, minus_one, dir), -exact_low, dir)
+        || !integer_result_matches<T>(output,
+          neg_assign_r(output, T(low + one), dir), -exact_low - 1, dir)) {
+      return false;
+    }
+    // The existing checkedint1 primitive table already checks native
+    // addition/subtraction.  Only add their checked-destination dispatch here.
+    if constexpr (Is_Checked<Output>::value) {
+      if (!integer_result_matches<T>(output,
+            add_assign_r(output, high, one, dir), exact_high + 1, dir)
+          || !integer_result_matches<T>(output,
+            add_assign_r(output, low, minus_one, dir), exact_low - 1, dir)
+          || !integer_result_matches<T>(output,
+            sub_assign_r(output, low, one, dir), exact_low - 1, dir)
+          || !integer_result_matches<T>(output,
+            add_assign_r(output, T(high - one), one, dir), exact_high, dir)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+signed_overflow_results_for_type() {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  return signed_overflow_results_for_output<T, T>()
+    && signed_overflow_results_for_output<T, Number>();
+}
+
+bool
+native_signed_overflow_results() {
+  // signed char normally uses a wider intermediate; long long exercises
+  // the checks that must avoid evaluating overflowing machine arithmetic.
+  return signed_overflow_results_for_type<signed char>()
+    && signed_overflow_results_for_type<signed int>()
+    && signed_overflow_results_for_type<signed long long>();
+}
+
+template <typename T, typename Output>
+bool
+unsigned_overflow_results_for_output() {
+  const T high = std::numeric_limits<T>::max();
+  const T one = 1;
+  const T zero = 0;
+  const mpq_class exact_high = exact_value(high);
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
+                           ROUND_DOWN | ROUND_STRICT_RELATION,
+                           ROUND_UP | ROUND_STRICT_RELATION}) {
+    Output output;
+    if (assign_r(output, T(7), ROUND_NOT_NEEDED) != V_EQ
+        || !integer_result_matches<T>(output,
+          add_assign_r(output, high, one, dir), exact_high + 1, dir)
+        || !integer_result_matches<T>(output,
+          sub_assign_r(output, zero, one, dir), mpq_class(-1), dir)
+        || !integer_result_matches<T>(output,
+          neg_assign_r(output, one, dir), mpq_class(-1), dir)
+        || !integer_result_matches<T>(output,
+          mul_assign_r(output, high, T(2), dir), 2*exact_high, dir)
+        || !integer_result_matches<T>(output,
+          neg_assign_r(output, zero, dir), mpq_class(0), dir)
+        || !integer_result_matches<T>(output,
+          add_assign_r(output, T(high - one), one, dir), exact_high, dir)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+native_unsigned_overflow_results() {
+  using Small = Checked_Number<unsigned char,
+                               Check_Overflow_Policy<unsigned char>>;
+  using Large = Checked_Number<unsigned long long,
+                               Check_Overflow_Policy<unsigned long long>>;
+  return unsigned_overflow_results_for_output<unsigned char, unsigned char>()
+    && unsigned_overflow_results_for_output<unsigned char, Small>()
+    && unsigned_overflow_results_for_output<unsigned long long,
+                                            unsigned long long>()
+    && unsigned_overflow_results_for_output<unsigned long long, Large>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -405,4 +527,6 @@ BEGIN_MAIN
   DO_TEST(mixed_comparisons);
   DO_TEST(boundary_dispatch);
   DO_TEST(gmp_division_aliases);
+  DO_TEST(native_signed_overflow_results);
+  DO_TEST(native_unsigned_overflow_results);
 END_MAIN
