@@ -700,6 +700,11 @@ public:
   memory_size_type external_memory_in_bytes() const;
 
   //! Swaps \p *this with \p y.
+  /*!
+    Solved trees are transferred without copying or allocating nodes.
+    Their nodes are visited to update ownership, so the cost is linear
+    in the total number of nodes in the two solution trees.
+  */
   void m_swap(PIP_Problem& y);
 
   //! Possible names for PIP_Problem control parameters.

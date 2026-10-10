@@ -451,6 +451,128 @@ solved_copy_with_independent_context() {
 }
 
 
+bool
+assignment_swap_and_clear_history() {
+  const Variable x(0), y(1), n(2);
+  PIP_Problem source(3);
+  source.add_to_parameter_space_dimensions(Variables_Set(n));
+  source.add_constraint(2*x == n);
+  source.add_constraint(3*y == x);
+  bool ok = check_history_values(source, {0, 0, 6}, {x, y}, {3, 1});
+  PIP_Problem assigned;
+  assigned = source;
+  PIP_Problem other(3);
+  other.add_to_parameter_space_dimensions(Variables_Set(n));
+  other.add_constraint(3*x >= n);
+  other.add_constraint(3*y >= n);
+  ok &= check_history_values(other, {0, 0, 5}, {x, y}, {2, 2});
+  swap(assigned, other);
+  for (int nv = 0; nv <= 12; ++nv) {
+    const int ceiling = (nv + 2) / 3;
+    ok &= check_history_values(assigned, {0, 0, nv}, {x, y},
+                               {ceiling, ceiling});
+    ok &= check_history_values(other, {0, 0, nv}, {x, y},
+                               {nv / 2, nv / 6}, nv % 6 == 0);
+    ok &= check_history_values(source, {0, 0, nv}, {x, y},
+                               {nv / 2, nv / 6}, nv % 6 == 0);
+  }
+  other.clear();
+  other.add_space_dimensions_and_embed(2, 1);
+  other.add_constraint(3*x >= n + 1);
+  other.add_constraint(3*y >= n + 4);
+  for (int nv = 0; nv <= 12; ++nv) {
+    const int first = (nv + 3) / 3;
+    ok &= check_history_values(other, {0, 0, nv}, {x, y},
+                               {first, first + 1});
+  }
+  return ok;
+}
+
+bool
+assignment_rebinds_solved_tree_owners() {
+  const Variable x(0), n(1);
+  PIP_Problem source(2);
+  source.add_to_parameter_space_dimensions(Variables_Set(n));
+  source.add_constraint(2*x == n);
+  bool ok = check_history_values(source, {0, 4}, {x}, {2});
+  PIP_Problem copy(source);
+  ok &= copy.OK();
+  ok &= check_history_values(copy, {0, 4}, {x}, {2});
+
+  PIP_Problem assigned(1);
+  assigned.add_constraint(x >= 7);
+  ok &= check_history_values(assigned, {0}, {x}, {7});
+  assigned = source;
+  // Check ownership before requesting a view that uses the stored owner.
+  if (!assigned.OK()) {
+    return false;
+  }
+  ok &= check_history_values(assigned, {0, 4}, {x}, {2});
+  ok &= check_history_values(assigned, {0, 3}, {x}, {1}, false);
+  ok &= check_history_values(source, {0, 4}, {x}, {2});
+
+  const PIP_Problem& same_problem = assigned;
+  assigned = same_problem;
+  if (!assigned.OK()) {
+    return false;
+  }
+  ok &= check_history_values(assigned, {0, 4}, {x}, {2});
+
+  PIP_Problem unsolved(1);
+  unsolved.add_constraint(x >= 5);
+  assigned = unsolved;
+  if (!assigned.OK()) {
+    return false;
+  }
+  ok &= check_history_values(assigned, {0}, {x}, {5});
+  return ok;
+}
+
+bool
+swap_rebinds_distinct_solved_tree_owners() {
+  const Variable x(0), y(1), p(2);
+  PIP_Problem first(2);
+  first.add_to_parameter_space_dimensions(Variables_Set(y));
+  first.add_constraint(2*x == y);
+  PIP_Problem second(3);
+  second.add_to_parameter_space_dimensions(Variables_Set(p));
+  second.add_constraint(x >= p + 1);
+  second.add_constraint(y >= 2*x + 1);
+  bool ok = check_history_values(first, {0, 4}, {x}, {2});
+  ok &= check_history_values(second, {0, 0, 2}, {x, y}, {3, 7});
+
+  swap(first, second);
+  if (!first.OK() || !second.OK()) {
+    return false;
+  }
+  ok &= first.space_dimension() == 3 && second.space_dimension() == 2;
+  ok &= check_history_values(first, {0, 0, 2}, {x, y}, {3, 7});
+  ok &= check_history_values(second, {0, 4}, {x}, {2});
+  ok &= check_history_values(second, {0, 3}, {x}, {1}, false);
+
+  swap(first, first);
+  if (!first.OK()) {
+    return false;
+  }
+  ok &= check_history_values(first, {0, 0, 2}, {x, y}, {3, 7});
+  swap(first, second);
+  if (!first.OK() || !second.OK()) {
+    return false;
+  }
+  ok &= check_history_values(first, {0, 4}, {x}, {2});
+  ok &= check_history_values(second, {0, 0, 2}, {x, y}, {3, 7});
+
+  PIP_Problem unsolved(1);
+  unsolved.add_constraint(x >= 9);
+  swap(second, unsolved);
+  if (!second.OK() || !unsolved.OK()) {
+    return false;
+  }
+  ok &= check_history_values(second, {0}, {x}, {9});
+  ok &= check_history_values(unsolved, {0, 0, 2}, {x, y}, {3, 7});
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -466,4 +588,7 @@ BEGIN_MAIN
   DO_TEST(context_prunes_residue_branches);
   DO_TEST(unsolved_copy_with_independent_cutoff);
   DO_TEST(solved_copy_with_independent_context);
+  DO_TEST(assignment_swap_and_clear_history);
+  DO_TEST(assignment_rebinds_solved_tree_owners);
+  DO_TEST(swap_rebinds_distinct_solved_tree_owners);
 END_MAIN
