@@ -386,6 +386,35 @@ sparse_fractional_projection() {
   return ok;
 }
 
+// Removed coordinates hide a line and two different integer periods.
+bool
+generator_projection_periods() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+
+  Grid actual(4, EMPTY);
+  actual.add_grid_generator(grid_point(A + 2*B + 3*C + 4*D, 3));
+  actual.add_grid_generator(parameter(2*A + 3*B + 6*C));
+  actual.add_grid_generator(parameter(3*A + 2*B + 4*D));
+  actual.add_grid_generator(grid_line(B));
+  Variables_Set removed;
+  removed.insert(B);
+  removed.insert(D);
+
+  // After renumbering, B=1+6*k and B-3*A=-9*j.
+  Grid expected(2);
+  expected.add_congruence((B %= 1) / 6);
+  expected.add_congruence((B - 3*A %= 0) / 9);
+  actual.remove_space_dimensions(removed);
+
+  const bool ok = actual == expected && actual.space_dimension() == 2
+    && actual.OK();
+  print_congruences(actual, "*** projected independent integer periods ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -402,4 +431,5 @@ BEGIN_MAIN
   DO_TEST(test11);
   DO_TEST(fractional_correlated_projection);
   DO_TEST(sparse_fractional_projection);
+  DO_TEST(generator_projection_periods);
 END_MAIN
