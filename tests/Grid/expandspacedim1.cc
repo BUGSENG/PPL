@@ -222,6 +222,26 @@ test09() {
   return false;
 }
 
+// With no other coordinates, the two copies choose their residues independently.
+bool
+independent_fractional_expansion() {
+  Variable A(0);
+  Variable B(1);
+
+  Grid actual(1);
+  actual.add_congruence((2*A %= 1) / 4);
+  Grid expected(2, EMPTY);
+  expected.add_grid_generator(grid_point(A + B, 2));
+  expected.add_grid_generator(parameter(2*A));
+  expected.add_grid_generator(parameter(2*B));
+  actual.expand_space_dimension(A, 1);
+
+  const bool ok = actual == expected && actual.space_dimension() == 2
+    && actual.OK();
+  print_generators(actual, "*** independent half-integral replicas ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -234,4 +254,5 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(independent_fractional_expansion);
 END_MAIN
