@@ -286,6 +286,30 @@ signed_positive_boundary_hull() {
   return true;
 }
 
+bool
+signed_negative_boundary_hull() {
+  if (!new_wrap_range_supported())
+    return true;
+  const Variable A(0), B(1);
+  C_Polyhedron input(2);
+  input.add_constraint(A >= -130);
+  input.add_constraint(A <= -127);
+  input.add_constraint(B == A + 130);
+  C_Polyhedron expected(2);
+  expected.add_constraint(A >= -128);
+  expected.add_constraint(A <= 127);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(B <= 3);
+  expected.add_constraint(A - B >= -130);
+  expected.add_constraint(A - B <= 126);
+  for (const bool individually : {false, true})
+    if (!check_wrap_geometry(input, Variables_Set(A), SIGNED_2_COMPLEMENT,
+                             OVERFLOW_WRAPS, expected, nullptr, 16,
+                             individually))
+      return false;
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -295,4 +319,5 @@ BEGIN_MAIN
   DO_TEST(signed_positive_translation);
   DO_TEST(signed_negative_translation);
   DO_TEST(signed_positive_boundary_hull);
+  DO_TEST(signed_negative_boundary_hull);
 END_MAIN
