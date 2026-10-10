@@ -379,6 +379,20 @@ unsigned_unbounded_sum_equality() {
     "*** unsigned_unbounded_sum_equality ***");
 }
 
+// The sparse equality encloses A in [3,7], leaving the missing B coordinate free.
+bool
+unsigned_sparse_equality_gap() {
+  const Variable A(0), C(2);
+  const Rational_Box input = unsigned_boundary_input({
+    A >= 0, A <= 10, C >= 2, C <= 4
+  });
+  Rational_Box literal(input);
+  literal.add_constraint(A >= 3);
+  literal.add_constraint(A <= 7);
+  return check_unsigned_boundary_refinement(input, 2*A - 3*C == 1, literal,
+    "*** unsigned_sparse_equality_gap ***");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -401,4 +415,5 @@ BEGIN_MAIN
   DO_TEST(unsigned_sparse_upper_rounding);
   DO_TEST(unsigned_sparse_lower_rounding);
   DO_TEST(unsigned_unbounded_sum_equality);
+  DO_TEST(unsigned_sparse_equality_gap);
 END_MAIN
