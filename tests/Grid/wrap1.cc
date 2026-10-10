@@ -770,6 +770,130 @@ fractional_period_controls() {
   return ok;
 }
 
+bool
+fractional_impossible_representatives() {
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (Bounded_Integer_Type_Representation representation :
+       {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    Grid actual(3);
+    actual.add_congruence((3*A %= 1) / 256);
+    actual.add_constraint(B == 2);
+    const Grid initial(actual);
+    actual.wrap_assign(Variables_Set(A), BITS_8, representation,
+                       OVERFLOW_IMPOSSIBLE);
+    Grid expected(3);
+    const int value = representation == UNSIGNED ? 171 : -85;
+    expected.add_constraint(A == value);
+    expected.add_constraint(B == 2);
+    const bool correct = initial.contains(expected)
+      && actual.contains(expected) && actual == expected && actual.OK();
+    nout << "fractional impossible, representation "
+         << static_cast<int>(representation) << ", expected " << value
+         << ": " << correct << "\n";
+    print_congruences(actual, "*** actual fractional impossible ***");
+    print_congruences(expected, "*** expected fractional impossible ***");
+    ok &= correct;
+  }
+  return ok;
+}
+
+bool
+half_range_impossible_retains_both_values() {
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (Bounded_Integer_Type_Representation representation :
+       {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    Grid actual(3);
+    actual.add_congruence((A %= 0) / 128);
+    actual.add_constraint(B == 2);
+    const Grid initial(actual);
+    Grid first(3);
+    first.add_constraint(A == 0);
+    first.add_constraint(B == 2);
+    Grid second(3);
+    const int second_value = representation == UNSIGNED ? 128 : -128;
+    second.add_constraint(A == second_value);
+    second.add_constraint(B == 2);
+    const bool valid_initial = initial.contains(first)
+      && initial.contains(second) && initial.OK();
+    actual.wrap_assign(Variables_Set(A), BITS_8, representation,
+                       OVERFLOW_IMPOSSIBLE);
+    // The documented Grid policy leaves a non-singleton projection unchanged.
+    const bool correct = valid_initial && actual.contains(first)
+      && actual.contains(second) && actual == initial && actual.OK();
+    nout << "half-range impossible, representation "
+         << static_cast<int>(representation) << ", valid values 0 and "
+         << second_value << ": " << correct << "\n";
+    print_congruences(actual, "*** actual half-range impossible ***");
+    ok &= correct;
+  }
+  return ok;
+}
+
+
+bool
+impossible_scalar_phase_counts() {
+  const Variable A(0), B(1), C(2);
+  struct Case {
+    int numerator;
+    int denominator;
+    int offset;
+    int unsigned_count;
+    int signed_count;
+    int unsigned_value;
+    int signed_value;
+  };
+  // Counts and singleton values are literal solutions of q*A = n modulo p.
+  // A count of two asks only that the documented non-singleton grid remains.
+  const Case cases[] = {
+    {200, 1, 1, 2, 1, 0, 1},
+    {200, 1, 100, 1, 2, 100, 0},
+    {512, 1, 300, 0, 0, 0, 0},
+    {512, 3, 1, 1, 0, 171, 0},
+    {512, 3, -1, 0, 0, 0, 0},
+    {64, 3, 1, 4, 4, 0, 0}
+  };
+  bool ok = true;
+  for (const Case& current : cases) {
+    for (Bounded_Integer_Type_Representation representation :
+         {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+      Grid actual(3);
+      actual.add_congruence((current.denominator*A %= current.offset)
+                            / current.numerator);
+      actual.add_constraint(B == 2);
+      const Grid initial(actual);
+      Grid expected(initial);
+      const int count = representation == UNSIGNED
+        ? current.unsigned_count : current.signed_count;
+      const int value = representation == UNSIGNED
+        ? current.unsigned_value : current.signed_value;
+      if (count == 0)
+        expected = Grid(3, EMPTY);
+      else if (count == 1) {
+        expected = Grid(3);
+        expected.add_constraint(A == value);
+        expected.add_constraint(B == 2);
+      }
+      else
+        expected.add_congruence((A %= 0) / 1);
+      actual.wrap_assign(Variables_Set(A), BITS_8, representation,
+                         OVERFLOW_IMPOSSIBLE);
+      const bool correct = actual.OK() && expected.OK()
+        && actual.space_dimension() == 3
+        && initial.contains(expected) && actual == expected;
+      nout << "impossible phase p=" << current.numerator
+           << ", q=" << current.denominator << ", n=" << current.offset
+           << ", representation=" << static_cast<int>(representation)
+           << ", count=" << count << ": " << correct << "\n";
+      print_congruences(actual, "*** actual scalar phase count ***");
+      print_congruences(expected, "*** expected scalar phase count ***");
+      ok &= correct;
+    }
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -799,4 +923,7 @@ BEGIN_MAIN
   DO_TEST(test24);
   DO_TEST(fractional_period_representatives);
   DO_TEST(fractional_period_controls);
+  DO_TEST(fractional_impossible_representatives);
+  DO_TEST(half_range_impossible_retains_both_values);
+  DO_TEST(impossible_scalar_phase_counts);
 END_MAIN

@@ -3039,13 +3039,46 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
         // congruence for `x'.
         add_congruence((x %= 0) / 1);
       }
+      if (o == OVERFLOW_IMPOSSIBLE) {
+        // A period at most half the range permits at least two values.
+        if (2*f_n <= wrap_frequency) {
+          continue;
+        }
+        if (f_d != 1) {
+          // Find an integral residue modulo the reduced integer period.
+          PPL_DIRTY_TEMP_COEFFICIENT(gcd);
+          PPL_DIRTY_TEMP_COEFFICIENT(inverse);
+          PPL_DIRTY_TEMP_COEFFICIENT(unused);
+          gcdext_assign(gcd, inverse, unused, f_d, f_n);
+          PPL_ASSERT(gcd == 1);
+          exact_div_assign(v_d, f_d, v_d);
+          v_n *= v_d;
+          v_n *= inverse;
+          v_n %= f_n;
+        }
+        PPL_DIRTY_TEMP_COEFFICIENT(first);
+        PPL_DIRTY_TEMP_COEFFICIENT(last);
+        first = min_value - v_n;
+        last = max_value - v_n;
+        div_assign_r(first, first, f_n, ROUND_UP);
+        div_assign_r(last, last, f_n, ROUND_DOWN);
+        if (first > last) {
+          set_empty();
+          return;
+        }
+        if (first == last) {
+          v_n += first * f_n;
+          unconstrain(x);
+          add_constraint(x == v_n);
+        }
+        continue;
+      }
       if (o == OVERFLOW_WRAPS && f_n != wrap_frequency) {
         // We know that `x' is not a constant, so, if overflow wraps,
         // `x' may wrap to a value modulo the `wrap_frequency'.
         add_grid_generator(parameter(wrap_frequency * x));
       }
-      else if ((o == OVERFLOW_IMPOSSIBLE && 2*f_n >= wrap_frequency)
-               || (f_n == wrap_frequency)) {
+      else {
         // In these cases, `x' can only take a unique (ie constant)
         // value.
         if (o == OVERFLOW_WRAPS && f_d != 1) {
@@ -3073,13 +3106,6 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
         }
         unconstrain(x);
         add_constraint(x == v_n);
-      }
-      else {
-        // If overflow is impossible but the grid frequency is less than
-        // half the wrap frequency, then there is more than one possible
-        // value for `x' in the range of the bounded integer type,
-        // so the grid is unchanged.
-        PPL_ASSERT(o == OVERFLOW_IMPOSSIBLE && 2*f_n < wrap_frequency);
       }
     }
     return;
