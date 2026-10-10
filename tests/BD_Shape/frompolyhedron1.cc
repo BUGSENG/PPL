@@ -98,10 +98,32 @@ constructor_fractional_strip() {
   expected.add_constraint(3*A - 3*B <= 4);
   return check_constructor_hull(source, expected);
 }
+
+bool
+constructor_nnc_triangle_closure() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron source(2);
+  source.add_constraint(A > 0);
+  source.add_constraint(B >= 0);
+  source.add_constraint(A + B < 3);
+  Rational_BD_Shape expected(2);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(A <= 3);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(B <= 3);
+  const Rational_BD_Shape simplex(source, SIMPLEX_COMPLEXITY);
+  const Rational_BD_Shape unrestricted(source, ANY_COMPLEXITY);
+  const Rational_BD_Shape polynomial(source, POLYNOMIAL_COMPLEXITY);
+  // The complexity-limited algorithm may ignore A+B<3.  Its result must
+  // contain the exact hull; it is not required to compute that hull.
+  return simplex == expected && unrestricted == expected
+    && polynomial.contains(expected);
+}
 } // namespace
 
 BEGIN_MAIN
   DO_TEST_F8(test01);
   DO_TEST(constructor_zero_dimension);
   DO_TEST(constructor_fractional_strip);
+  DO_TEST(constructor_nnc_triangle_closure);
 END_MAIN
