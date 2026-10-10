@@ -610,6 +610,27 @@ strict_closed_upper_boundary() {
   return ok;
 }
 
+// Every point has A=1/2, so both strict disjoint queries still saturate their hyperplane.
+bool
+singleton_strict_endpoint_saturation() {
+  const Variable A(0);
+  const Rational_Box input = endpoint_relation_input({
+    2*A == 1
+  });
+  bool ok = true;
+  ok &= check_endpoint_relation(input, 2*A > 1,
+    Poly_Con_Relation::is_disjoint() && Poly_Con_Relation::saturates());
+  ok &= check_endpoint_relation(input, 2*A < 1,
+    Poly_Con_Relation::is_disjoint() && Poly_Con_Relation::saturates());
+  ok &= check_endpoint_relation(input, 2*A >= 1,
+    Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates());
+  ok &= check_endpoint_relation(input, 2*A <= 1,
+    Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates());
+  ok &= check_endpoint_relation(input, 2*A == 1,
+    Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates());
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -641,4 +662,5 @@ BEGIN_MAIN
   DO_TEST(mixed_negative_endpoint_equalities);
   DO_TEST(strict_open_upper_boundary);
   DO_TEST(strict_closed_upper_boundary);
+  DO_TEST(singleton_strict_endpoint_saturation);
 END_MAIN
