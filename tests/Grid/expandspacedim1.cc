@@ -242,6 +242,27 @@ independent_fractional_expansion() {
   return ok;
 }
 
+// A shared rational context fixes both replicas to the same affine value.
+bool
+shared_context_fractional_expansion() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+
+  Grid actual(2);
+  actual.add_congruence((3*B %= 1) / 6);
+  actual.add_constraint(2*A - 4*B == 1);
+  Grid expected(3, EMPTY);
+  expected.add_grid_generator(grid_point(7*A + 2*B + 7*C, 6));
+  expected.add_grid_generator(parameter(4*A + 2*B + 4*C));
+  actual.expand_space_dimension(A, 1);
+
+  const bool ok = actual == expected && actual.space_dimension() == 3
+    && actual.OK();
+  print_generators(actual, "*** rational shared-context replicas ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -255,4 +276,5 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(independent_fractional_expansion);
+  DO_TEST(shared_context_fractional_expansion);
 END_MAIN
