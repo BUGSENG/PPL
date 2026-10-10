@@ -21,6 +21,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 
+#include <initializer_list>
+
 namespace {
 
 struct Unsigned_Integer_Closed_Interval_Info_Policy {
@@ -70,8 +72,90 @@ test01() {
   return ok;
 }
 
+
+// These intervals denote real values. Integral boundary storage and the
+// closed-only policy round lower endpoints down and upper endpoints up;
+// they do not impose an integer-point restriction on the represented set.
+Rational_Box
+unsigned_boundary_input(std::initializer_list<Constraint> bounds) {
+  Rational_Box input(4);
+  input.add_constraint(Variable(3) == 7);
+  for (const Constraint& bound : bounds)
+    input.add_constraint(bound);
+  return input;
+}
+
+bool
+check_unsigned_boundary_refinement(const Rational_Box& input,
+                                   const Constraint& refinement,
+                                   const Rational_Box& literal,
+                                   const char* label) {
+  const UILL_Box original(input);
+  UILL_Box actual(original);
+  // Apply the public operation before result conversion or printing.
+  actual.refine_with_constraint(refinement);
+  const bool valid = actual.OK() && actual.space_dimension() == 4;
+  const Rational_Box converted(actual);
+
+  // Independently optimize the exact real intersection. The literal bounds
+  // must be its smallest box with closed unsigned integral endpoints.
+  NNC_Polyhedron exact(4);
+  exact.add_constraints(input.constraints());
+  exact.add_constraint(refinement);
+  Rational_Box rounded(4);
+  if (exact.is_empty()) {
+    rounded = Rational_Box(4, EMPTY);
+  }
+  else {
+    Coefficient numerator;
+    Coefficient denominator;
+    Coefficient endpoint;
+    bool attained;
+    for (dimension_type i = 0; i != 4; ++i) {
+      const Variable coordinate(i);
+      if (exact.minimize(coordinate, numerator, denominator, attained)) {
+        if (denominator <= 0)
+          return false;
+        // A negative finite lower endpoint cannot be stored by this
+        // unsigned policy. Its least representable outer bound is -infinity.
+        if (numerator >= 0) {
+          endpoint = numerator / denominator;
+          rounded.add_constraint(coordinate >= endpoint);
+        }
+      }
+      if (exact.maximize(coordinate, numerator, denominator, attained)) {
+        if (denominator <= 0 || numerator < 0)
+          return false;
+        endpoint = numerator / denominator;
+        if (endpoint * denominator < numerator)
+          endpoint += 1;
+        rounded.add_constraint(coordinate <= endpoint);
+      }
+    }
+  }
+  print_constraints(actual, label);
+  print_constraints(literal, "*** literal closed unsigned-boundary box ***");
+  return valid && input.OK() && literal.OK() && exact.OK()
+    && converted == literal && rounded == literal
+    && Rational_Box(original) == input && literal.space_dimension() == 4;
+}
+
+// The real upper endpoint 7/2 rounds outward to 4.
+bool
+unsigned_upper_rounding() {
+  const Variable A(0);
+  const Rational_Box input = unsigned_boundary_input({
+    A >= 0, A <= 10
+  });
+  Rational_Box literal(input);
+  literal.add_constraint(A <= 4);
+  return check_unsigned_boundary_refinement(input, 2*A <= 7, literal,
+    "*** unsigned_upper_rounding ***");
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
+  DO_TEST(unsigned_upper_rounding);
 END_MAIN
