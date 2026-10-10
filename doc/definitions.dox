@@ -1251,6 +1251,9 @@ This operation has been proposed in \ref GDDetal04 "[GDDetal04]".
 \anchor affine_relation
 \subsection Images_and_Preimages_of_Affine_Transfer_Relations Images and Preimages of Affine Transfer Relations
 
+For the approximation contract of BDS and OS preimage operators, see
+\ref WR_Affine_Preimage_Precision.
+
 For each relation \f$\reld{\phi}{\Rset^n}{\Rset^m}\f$,
 we denote by \f$\phi(S) \sseq \Rset^m\f$ the <EM>image</EM>
 under \f$\phi\f$ of the set \f$S \sseq \Rset^n\f$; formally,
@@ -1362,6 +1365,9 @@ of polyhedra under restricted subclasses of space dimension preserving
 affine relations, as described in the following.
 
 \subsection Single_Update_Affine_Functions Single-Update Affine Functions.
+
+For the approximation contract of BDS and OS preimage operators, see
+\ref WR_Affine_Preimage_Precision.
 Given a primed variable \f$x'_k\f$ and an unprimed affine expression
 \f$\langle \vect{a}, \vect{x} \rangle + b\f$,
 the <EM>affine function</EM>
@@ -1457,6 +1463,9 @@ Observe that provided the coefficient \f$a_k\f$ of the considered variable
 in the affine expression is non-zero, the affine function is invertible.
 
 \subsection Single_Update_Bounded_Affine_Relations Single-Update Bounded Affine Relations.
+
+For the approximation contract of BDS and OS preimage operators, see
+\ref WR_Affine_Preimage_Precision.
 Given a primed variable \f$x'_k\f$ and
 two unprimed affine expressions
 \f$\mathrm{lb} = \langle \vect{a}, \vect{x} \rangle + b\f$ and
@@ -1504,6 +1513,9 @@ polyhedron \f$\cP\f$ under \f$\mathrm{lb} \leq x'_k \leq \mathrm{ub}\f$, where
 of \f$\mathrm{lf}\f$ respectively.
 
 \subsection Generalized_Affine_Relations Generalized Affine Relations.
+
+For the approximation contract of BDS and OS preimage operators, see
+\ref WR_Affine_Preimage_Precision.
 Similarly, the <EM>generalized affine relation</EM>
 \f$\phi = (\mathrm{lhs}' \relsym \mathrm{rhs})\f$, where
 \f$\mathrm{lhs} = \langle \vect{c}, \vect{x} \rangle + d\f$ and
@@ -1911,10 +1923,64 @@ by a lower degree of precision.
 For instance, the <EM>bds-difference</EM> and <EM>oct-difference</EM>
 operators return (the smallest) over-approximations of the set-theoretical
 difference operator on the corresponding domains.
-In the case of (generalized) images and preimages of affine relations,
-suitable (possibly not-optimal) over-approximations are computed when
-the considered relations cannot be precisely modeled by only using
-bounded differences or octagonal constraints.
+In the case of (generalized) images of affine relations, suitable
+(possibly not-optimal) over-approximations are computed when the considered
+relations cannot be precisely modeled by only using bounded differences
+or octagonal constraints. The precision of affine preimages is described
+in \ref WR_Affine_Preimage_Precision.
+
+\subsection WR_Affine_Preimage_Precision Approximation of Affine Preimages
+
+The exact preimage of the represented post-state set \f$S'\f$ under
+an affine relation
+\f$\phi\f$ is
+\f[
+  \{\vect{x} \in \Rset^n \mid
+      \exists \vect{x}' \in S': (\vect{x}, \vect{x}') \in \phi\}.
+\f]
+For a single-variable update, the other coordinates have equal pre-state
+and post-state values. An occurrence of the updated variable in the
+affine expression denotes its pre-state value; a constraint on that
+variable in \f$S'\f$ refers to its post-state value.
+
+The affine, generalized affine and bounded affine preimage operators on
+BDSs and OSs compute sound over-approximations of this set. Unless the
+method documents a stronger guarantee, the returned shape need not be
+the smallest BDS or OS containing the exact preimage. This limitation
+can apply even when the exact preimage is representable in the domain.
+Optimal support for individual bounded-difference or octagonal
+constraints does not by itself guarantee an optimal affine preimage.
+Outward rounding imposed by the coefficient type can cause further
+loss of precision.
+
+For example, consider coordinates \f$A\f$ and \f$C\f$, the postcondition
+\f$C \geq 3/2\f$, and the assignment
+\f$C' = A+1\f$ (with \f$A'=A\f$). The exact preimage is
+\f$A \geq 1/2\f$, with the pre-state value of \f$C\f$ unconstrained.
+The current \c Octagonal_Shape affine preimage implementation can discard
+the postcondition on \f$C\f$ in this distinct-variable assignment and
+return the universe, even with \c mpq_class coefficients. The same
+precision limitation applies when the assignment is passed to
+\c generalized_affine_preimage with the relation symbol \c EQUAL.
+The returned universe contains every exact predecessor, but is less
+precise than the representable preimage. This example records a current
+precision limitation; it does not require future implementations to
+retain that loss.
+
+Another example is the bounded assignment
+\f$C+2B+1 \leq A' \leq C+2B+5\f$ with postcondition
+\f$A'=3\f$ and \f$-2 \leq B \leq 3\f$.
+Its exact preimage has \f$-2 \leq C+2B \leq 2\f$, which implies
+\f$-8 \leq C \leq 6\f$.
+The current \c Octagonal_Shape bounded affine preimage can retain the
+lower scalar bound while losing the upper one. The result is still sound,
+but the individually representable scalar bounds need not both survive
+the approximation of the nonoctagonal transition relation.
+
+The stronger substitution guarantee documented for assignments of the
+form \f$\mathrm{var} := w+c\f$ in \c BD_Shape::affine_preimage still
+applies. In particular, a sound over-approximation does not permit
+excluding a valid predecessor in either domain.
 
 \subsection Widening_and_Extrapolation_Operators_on_WR_Shapes Widening and Extrapolation Operators on Weakly-Relational Shapes
 
