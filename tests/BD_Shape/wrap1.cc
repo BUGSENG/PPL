@@ -456,6 +456,32 @@ collective_guarded_offset_hull() {
                              OVERFLOW_WRAPS, expected, &guard, 4, false);
 }
 
+bool
+single_range_fallback_projection() {
+  if (!new_wrap_range_supported())
+    return true;
+  const Variable A(0), B(1), C(2);
+  C_Polyhedron input(3);
+  input.add_constraint(A >= 254);
+  input.add_constraint(A <= 258);
+  input.add_constraint(B == A + 1);
+  input.add_constraint(C == A + 2);
+  C_Polyhedron expected(3);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(A <= 255);
+  expected.add_constraint(B >= 255);
+  expected.add_constraint(B <= 259);
+  expected.add_constraint(C - B == 1);
+  // A crosses two quadrants, exceeding the per-coordinate threshold1.
+  // Forgetting A must preserve the complete projection on B and C.
+  for (const bool individually : {false, true})
+    if (!check_wrap_geometry(input, Variables_Set(A), UNSIGNED,
+                             OVERFLOW_WRAPS, expected, nullptr, 1,
+                             individually))
+      return false;
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -473,4 +499,5 @@ BEGIN_MAIN
   DO_TEST(impossible_overflow_refinement);
   DO_TEST(individual_guarded_diagonal_hull);
   DO_TEST(collective_guarded_offset_hull);
+  DO_TEST(single_range_fallback_projection);
 END_MAIN
