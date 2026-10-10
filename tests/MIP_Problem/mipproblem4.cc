@@ -508,6 +508,43 @@ mixed_bounded_unbounded_swap() {
     && check_branch_optimum(unbounded, 13, 2, point(4*A + B, 2));
 }
 
+// The integer coordinate is sign, so (sign, t), t >= 0 is an unbounded
+// feasible ray for maximizing B or minimizing -B. Reflect the slab so both
+// recursive sides can discover an integer feasible unbounded child.
+bool
+unbounded_fractional_anchor() {
+  const Variable A(0);
+  const Variable B(1);
+  const int signs[] = {-1, 1};
+  const Optimization_Mode modes[] = {MAXIMIZATION, MINIMIZATION};
+  for (const int sign : signs) {
+    for (const Optimization_Mode mode : modes) {
+      Constraint_System constraints;
+      constraints.insert(2*sign*A >= 1);
+      constraints.insert(2*sign*A <= 3);
+      constraints.insert(B >= 0);
+      const Linear_Expression objective
+        = mode == MAXIMIZATION ? Linear_Expression(B) : -B;
+      MIP_Problem mip(2, constraints, objective, mode);
+      mip.add_to_integer_space_dimensions(Variables_Set(A));
+      const MIP_Problem_Status status = mip.solve();
+      nout << "Fractional anchor sign " << sign << ", mode " << mode
+           << ": status " << status << endl;
+      if (status != UNBOUNDED_MIP_PROBLEM || !mip.OK()) {
+        return false;
+      }
+      const Generator& point = mip.feasible_point();
+      print_generator(point, "Fractional-root unbounded witness");
+      if (!point.OK() || !point.is_point()
+          || point.coefficient(A) != sign*point.divisor()
+          || point.coefficient(B) < 0 || !mip.is_satisfiable()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -529,4 +566,5 @@ BEGIN_MAIN
   DO_TEST(mixed_incremental_bounds_and_integrality);
   DO_TEST(copy_solved_mixed_rational);
   DO_TEST(mixed_bounded_unbounded_swap);
+  DO_TEST(unbounded_fractional_anchor);
 END_MAIN

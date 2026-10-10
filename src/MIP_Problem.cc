@@ -2102,8 +2102,11 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
               << (Variable(non_int_dim) <= tmp_coeff1)
               << "." << std::endl;
 #endif // PPL_NOISY_SIMPLEX
-    solve_mip(have_incumbent_solution, incumbent_solution_value,
-              incumbent_solution_point, mip_aux, i_vars);
+    if (solve_mip(have_incumbent_solution, incumbent_solution_value,
+                  incumbent_solution_point, mip_aux, i_vars)
+        == UNBOUNDED_MIP_PROBLEM) {
+      return UNBOUNDED_MIP_PROBLEM;
+    }
   }
   // TODO: change this when we will be able to remove constraints.
   mip.add_constraint(Variable(non_int_dim) >= tmp_coeff2);
@@ -2114,8 +2117,11 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
             << (Variable(non_int_dim) >= tmp_coeff2)
             << "." << std::endl;
 #endif // PPL_NOISY_SIMPLEX
-  solve_mip(have_incumbent_solution, incumbent_solution_value,
-            incumbent_solution_point, mip, i_vars);
+  if (solve_mip(have_incumbent_solution, incumbent_solution_value,
+                incumbent_solution_point, mip, i_vars)
+      == UNBOUNDED_MIP_PROBLEM) {
+    return UNBOUNDED_MIP_PROBLEM;
+  }
   return have_incumbent_solution ? mip_status : UNFEASIBLE_MIP_PROBLEM;
 }
 
