@@ -819,6 +819,31 @@ coefficient_endpoint_unary_filters() {
   return ok;
 }
 
+bool
+right_endpoint_unary_filters() {
+  const Variable A(0);
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    for (bool zero_endpoint : {false, true}) {
+      C_Polyhedron domain(4);
+      domain.add_constraint(sign*A >= 0);
+      domain.add_constraint(sign*A <= 4);
+      FP_Interval coefficient(sign);
+      coefficient.join_assign(static_cast<FP_Interval::boundary_type>
+                              (zero_endpoint ? 0 : 0.5*sign));
+      const FP_Linear_Form left(FP_Interval(1));
+      FP_Linear_Form right(A);
+      right *= coefficient;
+      C_Polyhedron literal(domain);
+      literal.add_constraint(sign*A >= 1);
+      ok &= check_literal_octagonal_filter(domain, literal, literal,
+                                          left, right,
+                                          "*** extremal right endpoint: +/-A>=1 ***");
+    }
+  }
+  return ok;
+}
+
 } //namespace
 
 BEGIN_MAIN
@@ -840,4 +865,5 @@ BEGIN_MAIN
   DO_TEST(cancelled_unary_filters);
   DO_TEST(cancelled_binary_filters);
   DO_TEST(coefficient_endpoint_unary_filters);
+  DO_TEST(right_endpoint_unary_filters);
 END_MAIN
