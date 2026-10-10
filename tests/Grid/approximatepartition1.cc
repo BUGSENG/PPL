@@ -212,10 +212,43 @@ fractional_three_coset_partition() {
      grid_point(-A, 2), grid_point(11*A, 2)});
 }
 
+// Complementary parity classes retain the affine relation and free C axis.
+static bool
+correlated_fractional_coset_partition() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+
+  Grid source(3);
+  source.add_congruence((2*A %= 1) / 2);
+  source.add_constraint(3*B - 3*A == 1);
+  Grid cut(3);
+  cut.add_congruence((2*A %= 1) / 4);
+  cut.add_constraint(3*B - 3*A == 1);
+  Grid expected(3, EMPTY);
+  expected.add_grid_generator(grid_point(3*A + 5*B, 6));
+  expected.add_grid_generator(parameter(2*A + 2*B));
+  expected.add_grid_generator(grid_line(C));
+
+  Grid remaining(3, EMPTY);
+  remaining.add_grid_generator(grid_point(9*A + 11*B, 6));
+  remaining.add_grid_generator(parameter(2*A + 2*B));
+  remaining.add_grid_generator(grid_line(C));
+  Pointset_Powerset<Grid> rest(3, EMPTY);
+  rest.add_disjunct(remaining);
+
+  return check_literal_partition(cut, source, expected, rest,
+    {grid_point(9*A + 11*B, 6),
+     grid_point(9*A + 11*B + 6*C, 6),
+     grid_point(9*A + 11*B - 6*C, 6),
+     grid_point(-3*A - B, 6), grid_point(21*A + 23*B, 6)});
+}
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST(fractional_three_coset_partition);
+  DO_TEST(correlated_fractional_coset_partition);
 END_MAIN
