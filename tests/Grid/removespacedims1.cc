@@ -357,6 +357,35 @@ fractional_correlated_projection() {
   return ok;
 }
 
+// Sparse removal renumbers the surviving A, C and E to A, B and C.
+bool
+sparse_fractional_projection() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Variable E(4);
+
+  Grid actual(5);
+  actual.add_congruence((2*A %= 1) / 4);
+  actual.add_constraint(B - A == 1);
+  actual.add_constraint(C - 3*A == -2);
+  actual.add_constraint(3*E - 3*C == 1);
+  Variables_Set removed;
+  removed.insert(B);
+  removed.insert(D);
+
+  Grid expected(3, EMPTY);
+  expected.add_grid_generator(grid_point(3*A - 3*B - C, 6));
+  expected.add_grid_generator(parameter(2*A + 6*B + 6*C));
+  actual.remove_space_dimensions(removed);
+
+  const bool ok = actual == expected && actual.space_dimension() == 3
+    && actual.OK();
+  print_generators(actual, "*** sparse rational projection ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -372,4 +401,5 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(fractional_correlated_projection);
+  DO_TEST(sparse_fractional_projection);
 END_MAIN
