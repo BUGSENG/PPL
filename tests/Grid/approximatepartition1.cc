@@ -244,6 +244,41 @@ correlated_fractional_coset_partition() {
      grid_point(-3*A - B, 6), grid_point(21*A + 23*B, 6)});
 }
 
+// Two independent parity cuts have index 4 in the original rational lattice.
+static bool
+independent_fractional_coset_partition() {
+  Variable A(0);
+  Variable B(1);
+
+  Grid source(2);
+  source.add_congruence((2*A %= 1) / 2);
+  source.add_congruence((3*B %= 1) / 3);
+  Grid cut(2);
+  cut.add_congruence((2*A %= 1) / 4);
+  cut.add_congruence((3*B %= 1) / 6);
+  Grid expected(2, EMPTY);
+  expected.add_grid_generator(grid_point(3*A + 2*B, 6));
+  expected.add_grid_generator(parameter(2*A));
+  expected.add_grid_generator(parameter(2*B));
+
+  // First exclude odd A indices, then odd B indices with an even A index.
+  Grid odd_a(2, EMPTY);
+  odd_a.add_grid_generator(grid_point(9*A + 2*B, 6));
+  odd_a.add_grid_generator(parameter(2*A));
+  odd_a.add_grid_generator(parameter(B));
+  Grid even_a_odd_b(2, EMPTY);
+  even_a_odd_b.add_grid_generator(grid_point(3*A + 8*B, 6));
+  even_a_odd_b.add_grid_generator(parameter(2*A));
+  even_a_odd_b.add_grid_generator(parameter(2*B));
+  Pointset_Powerset<Grid> rest(2, EMPTY);
+  rest.add_disjunct(odd_a);
+  rest.add_disjunct(even_a_odd_b);
+
+  return check_literal_partition(cut, source, expected, rest,
+    {grid_point(9*A + 2*B, 6), grid_point(3*A + 8*B, 6),
+     grid_point(-3*A + 2*B, 6), grid_point(3*A - 4*B, 6),
+     grid_point(9*A + 8*B, 6), grid_point(-3*A - 4*B, 6)});
+}
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -251,4 +286,5 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(fractional_three_coset_partition);
   DO_TEST(correlated_fractional_coset_partition);
+  DO_TEST(independent_fractional_coset_partition);
 END_MAIN
