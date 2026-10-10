@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 static bool
 test01() {
@@ -132,9 +133,89 @@ test04() {
     && result.second.begin()->pointset() == q;
 }
 
+// Compare with literal cosets and check the partition contract independently.
+static bool
+check_literal_partition(const Grid& cut, const Grid& source,
+                        const Grid& expected_intersection,
+                        const Pointset_Powerset<Grid>& expected_rest,
+                        std::initializer_list<Grid_Generator> witnesses) {
+  const Grid saved_cut(cut);
+  const Grid saved_source(source);
+  bool finite_partition = false;
+  const std::pair<Grid, Pointset_Powerset<Grid> > result
+    = approximate_partition(cut, source, finite_partition);
+  bool disjoint = true;
+  bool within_source = source.contains(result.first);
+  for (Pointset_Powerset<Grid>::const_iterator i = result.second.begin(),
+         end = result.second.end(); i != end; ++i) {
+    within_source = source.contains(i->pointset()) && within_source;
+    disjoint = i->pointset().is_disjoint_from(cut) && disjoint;
+    Pointset_Powerset<Grid>::const_iterator j = i;
+    for (++j; j != end; ++j)
+      disjoint = i->pointset().is_disjoint_from(j->pointset()) && disjoint;
+  }
+
+  // These checks use individual Grid containment, without repartitioning.
+  bool witnesses_ok = true;
+  for (const Grid_Generator& point_generator : witnesses) {
+    Grid point(source.space_dimension(), EMPTY);
+    point.add_grid_generator(point_generator);
+    bool in_actual_rest = false;
+    for (Pointset_Powerset<Grid>::const_iterator i = result.second.begin(),
+           end = result.second.end(); i != end; ++i)
+      in_actual_rest = i->pointset().contains(point) || in_actual_rest;
+    bool in_literal_rest = false;
+    for (Pointset_Powerset<Grid>::const_iterator i = expected_rest.begin(),
+           end = expected_rest.end(); i != end; ++i)
+      in_literal_rest = i->pointset().contains(point) || in_literal_rest;
+    witnesses_ok = !point.is_empty() && source.contains(point)
+      && cut.is_disjoint_from(point) && in_actual_rest && in_literal_rest
+      && witnesses_ok;
+  }
+
+  const bool ok = finite_partition && result.first == expected_intersection
+    && result.second.geometrically_equals(expected_rest)
+    && disjoint && within_source && witnesses_ok
+    && cut == saved_cut && source == saved_source
+    && result.first.OK() && result.second.OK() && cut.OK() && source.OK();
+  print_congruences(result.first, "*** literal coset intersection ***");
+  print_congruences(result.second, "*** literal complementary cosets ***");
+  return ok;
+}
+
+// Split 1/2+Z into its three residues modulo 3.
+static bool
+fractional_three_coset_partition() {
+  Variable A(0);
+
+  Grid source(1);
+  source.add_congruence((2*A %= 1) / 2);
+  Grid cut(1);
+  cut.add_congruence((2*A %= 1) / 6);
+  Grid expected(1, EMPTY);
+  expected.add_grid_generator(grid_point(A, 2));
+  expected.add_grid_generator(parameter(3*A));
+
+  Grid first_rest(1, EMPTY);
+  first_rest.add_grid_generator(grid_point(3*A, 2));
+  first_rest.add_grid_generator(parameter(3*A));
+  Grid second_rest(1, EMPTY);
+  second_rest.add_grid_generator(grid_point(5*A, 2));
+  second_rest.add_grid_generator(parameter(3*A));
+  Pointset_Powerset<Grid> rest(1, EMPTY);
+  rest.add_disjunct(first_rest);
+  rest.add_disjunct(second_rest);
+
+  return check_literal_partition(cut, source, expected, rest,
+    {grid_point(3*A, 2), grid_point(5*A, 2),
+     grid_point(-3*A, 2), grid_point(9*A, 2),
+     grid_point(-A, 2), grid_point(11*A, 2)});
+}
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
   DO_TEST(test03);
   DO_TEST(test04);
+  DO_TEST(fractional_three_coset_partition);
 END_MAIN
