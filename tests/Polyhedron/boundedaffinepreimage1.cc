@@ -114,10 +114,47 @@ test03() {
   return ok;
 }
 
+
+// The postcondition is 0<=B<=2, B<=A'<=B+2.  Intersecting that
+// interval with [(A+1)/2,(A+5)/2] gives -5<=A-2B<=3.
+bool
+test04() {
+  const Variable A(0), B(1);
+  Generator_System gs;
+  gs.insert(point());
+  gs.insert(point(2*A));
+  gs.insert(point(2*A + 2*B));
+  gs.insert(point(4*A + 2*B));
+  const C_Polyhedron post(gs);
+  C_Polyhedron expected(2);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(B <= 2);
+  expected.add_constraint(A - 2*B >= -5);
+  expected.add_constraint(A - 2*B <= 3);
+  bool ok = true;
+  for (int denominator : {2, -2}) {
+    C_Polyhedron actual(post);
+    const Linear_Expression lower
+      = denominator > 0 ? A + 1 : -A - 1;
+    const Linear_Expression upper
+      = denominator > 0 ? A + 5 : -A - 5;
+    actual.bounded_affine_preimage(A, lower, upper, denominator);
+    const bool case_ok = actual == expected && actual.OK();
+    nout << "mixed bounded preimage, denominator " << denominator
+         << ": " << case_ok << "\n";
+    if (!case_ok) {
+      print_constraints(actual, "*** actual mixed bounded preimage ***");
+      print_constraints(expected, "*** expected mixed bounded preimage ***");
+    }
+    ok &= case_ok;
+  }
+  return ok;
+}
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST_F8(test02);
   DO_TEST(test03);
+  DO_TEST(test04);
 END_MAIN
