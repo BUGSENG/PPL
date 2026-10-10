@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -547,6 +548,264 @@ test18() {
   return false;
 }
 
+
+// Keep the post target distinct from the old target.  Project only the
+// post target after adding both transition inequalities; no affine
+// transformer participates in the exact oracle.
+C_Polyhedron
+project_bounded_window(const Constraint_System& post, Variable target,
+                       const Linear_Expression& lb,
+                       const Linear_Expression& ub, int denominator) {
+  const Variable after(4);
+  C_Polyhedron exact(5);
+  for (const Constraint& c : post) {
+    Linear_Expression renamed(c.expression());
+    const Coefficient coefficient = c.coefficient(target);
+    renamed -= coefficient*target;
+    renamed += coefficient*after;
+    exact.add_constraint(c.is_equality() ? renamed == 0 : renamed >= 0);
+  }
+  const Linear_Expression lhs = denominator*after;
+  exact.add_constraint(denominator > 0 ? lhs >= lb : lhs <= lb);
+  exact.add_constraint(denominator > 0 ? lhs <= ub : lhs >= ub);
+  exact.remove_higher_space_dimensions(4);
+  return exact;
+}
+
+// A nonnative transfer may lose precision.  The exact literal precondition
+// must be enclosed, while the result must retain the independent frame and
+// the native precision controls.  A precision failure is distinct from
+// excluding concrete states; these envelopes accept more precise results.
+bool
+check_bounded_window(const Constraint_System& post, Variable target,
+                     const Linear_Expression& lb,
+                     const Linear_Expression& ub, int denominator,
+                     const C_Polyhedron& literal,
+                     const Constraint_System& envelope,
+                     bool require_empty = false,
+                     bool observe_precision_only = false) {
+  TOctagonal_Shape input(4);
+  input.add_constraints(post);
+  const TOctagonal_Shape snapshot(input);
+  TOctagonal_Shape actual(input);
+  const Linear_Expression saved_lb(lb), saved_ub(ub);
+  const Coefficient divisor(denominator), saved_divisor(divisor);
+  const C_Polyhedron exact
+    = project_bounded_window(post, target, lb, ub, denominator);
+  C_Polyhedron outer(4);
+  outer.add_constraints(envelope);
+  actual.bounded_affine_preimage(target, lb, ub, divisor);
+  const C_Polyhedron geometry(actual);
+  const bool oracle = exact == literal;
+  const bool sound = geometry.contains(exact);
+  const bool precise = outer.contains(geometry);
+  C_Polyhedron frame(4);
+  for (const Constraint& c : post)
+    if (c.coefficient(target) == 0)
+      frame.add_constraint(c);
+  const bool framed = frame.contains(geometry);
+  const bool retained = framed && (observe_precision_only || precise)
+    && (!require_empty || actual.is_empty());
+  const bool preserved = input == snapshot && input.OK()
+    && lb.is_equal_to(saved_lb) && ub.is_equal_to(saved_ub)
+    && divisor == saved_divisor;
+  const bool invariants = actual.space_dimension() == 4 && actual.OK();
+  nout << "bounded preimage window: target=" << target.id()
+       << " denominator=" << denominator << " oracle=" << oracle
+       << " sound=" << sound << " precision-observed=" << precise
+       << " frame-retained=" << framed
+       << " preserved=" << preserved << " invariants=" << invariants
+       << '\n';
+  if (!oracle || !sound || !retained) {
+    print_constraints(actual, "*** computed bounded preimage ***");
+    print_constraints(exact, "*** independent projected preimage ***");
+    print_constraints(literal, "*** literal precondition ***");
+    print_constraints(outer, "*** literal scalar precision envelope ***");
+    print_constraints(frame, "*** required unchanged frame ***");
+  }
+  return oracle && sound && retained && preserved && invariants;
+}
+
+enum Bounded_Window_Case {
+  CONSTANT_ENDPOINT,
+  CONSTANT_DISJOINT,
+  SHIFTED_DONOR,
+  REFLECTED_DONOR,
+  CROSSING_SLOPES,
+  GENERAL_DONOR_STRIP,
+  BOUNDED_NONUNIT_DONOR,
+  TWO_FREE_NONUNIT_DONORS,
+  COMMON_SELF_SLOPE,
+  OPPOSITE_SELF_SLOPES
+};
+
+bool
+bounded_window_case(Bounded_Window_Case kind) {
+  const Variable B(1);
+  bool ok = true;
+  for (bool target_first : {true, false}) {
+    const Variable A(target_first ? 0 : 3);
+    const Variable C(target_first ? 2 : 0);
+    const Variable D(target_first ? 3 : 2);
+    Constraint_System frame;
+    frame.insert(B >= -2);
+    frame.insert(B <= 3);
+    if (kind != TWO_FREE_NONUNIT_DONORS)
+      frame.insert(D == 5);
+    Constraint_System exact_conditions, envelope_conditions;
+    Linear_Expression lower, upper;
+    bool empty = false;
+    switch (kind) {
+    case CONSTANT_ENDPOINT:
+      // [1,3] meets the singleton post target at its upper endpoint.
+      lower = Linear_Expression(1);
+      upper = Linear_Expression(3);
+      break;
+    case CONSTANT_DISJOINT:
+      // No value in [4,6] can satisfy the post target A'=3.
+      lower = Linear_Expression(4);
+      upper = Linear_Expression(6);
+      empty = true;
+      break;
+    case SHIFTED_DONOR:
+      // C-1 <= 3 <= C+2 is equivalent to 1 <= C <= 4.
+      lower = C - 1;
+      upper = C + 2;
+      exact_conditions.insert(C >= 1);
+      exact_conditions.insert(C <= 4);
+      envelope_conditions = exact_conditions;
+      break;
+    case REFLECTED_DONOR:
+      // -C-1 <= 3 <= -C+2 gives -4 <= C <= -1.
+      lower = -C - 1;
+      upper = -C + 2;
+      exact_conditions.insert(C >= -4);
+      exact_conditions.insert(C <= -1);
+      envelope_conditions = exact_conditions;
+      break;
+    case CROSSING_SLOPES:
+      // C <= 3 <= 2C gives 3/2 <= C <= 3; the native
+      // unit-slope side alone guarantees the retained C<=3 bound.
+      lower = C;
+      upper = 2*C;
+      exact_conditions.insert(2*C >= 3);
+      exact_conditions.insert(C <= 3);
+      envelope_conditions.insert(C <= 3);
+      break;
+    case GENERAL_DONOR_STRIP:
+      // C+2B+1 <= 3 <= C+2B+5 gives -2 <= C+2B <= 2.
+      // B in [-2,3] implies -8 <= C <= 6 independently.
+      // This nonoctagonal transfer need not retain both scalar bounds;
+      // observe that precision separately from mandatory soundness.
+      lower = C + 2*B + 1;
+      upper = C + 2*B + 5;
+      exact_conditions.insert(C + 2*B >= -2);
+      exact_conditions.insert(C + 2*B <= 2);
+      envelope_conditions.insert(C >= -8);
+      envelope_conditions.insert(C <= 6);
+      break;
+    case BOUNDED_NONUNIT_DONOR:
+      // With B=1, overlap of [2C-1,2C+3] with post [1,3]
+      // is equivalent to -1 <= C <= 2.  Keep the original
+      // donor frame as the permitted nonoptimal outer envelope.
+      frame.insert(B == 1);
+      frame.insert(C >= -2);
+      frame.insert(C <= 4);
+      lower = 2*C + B - 2;
+      upper = 2*C + B + 2;
+      exact_conditions.insert(C >= -1);
+      exact_conditions.insert(C <= 2);
+      break;
+    case TWO_FREE_NONUNIT_DONORS:
+      // The strip -1 <= 2C-3D+B <= 3 has no additional
+      // finite unary or native unit-coefficient binary bound.
+      lower = 2*C - 3*D + B;
+      upper = 2*C - 3*D + B + 4;
+      exact_conditions.insert(2*C - 3*D + B >= -1);
+      exact_conditions.insert(2*C - 3*D + B <= 3);
+      break;
+    case COMMON_SELF_SLOPE:
+      // A+1 <= 3 <= A+3 gives 0 <= old A <= 2.
+      frame.insert(B == 1);
+      lower = A + B;
+      upper = A + B + 2;
+      exact_conditions.insert(A >= 0);
+      exact_conditions.insert(A <= 2);
+      envelope_conditions = exact_conditions;
+      break;
+    case OPPOSITE_SELF_SLOPES:
+      // 2A <= 3 <= -A+5 gives A<=3/2.  A<=2 is an
+      // independently justified envelope also usable by integer bounds.
+      frame.insert(B == 1);
+      lower = 2*A + B - 1;
+      upper = -A + B + 4;
+      exact_conditions.insert(2*A <= 3);
+      envelope_conditions.insert(A <= 2);
+      break;
+    }
+    Constraint_System post(frame), envelope(frame);
+    if (kind == BOUNDED_NONUNIT_DONOR) {
+      post.insert(A >= 1);
+      post.insert(A <= 3);
+    }
+    else
+      post.insert(A == 3);
+    for (const Constraint& c : envelope_conditions)
+      envelope.insert(c);
+    C_Polyhedron literal(4, empty ? EMPTY : UNIVERSE);
+    if (!empty) {
+      literal.add_constraints(frame);
+      literal.add_constraints(exact_conditions);
+    }
+    for (int d : {2, -2})
+      ok = check_bounded_window(post, A, d*lower, d*upper, d,
+                                literal, envelope, empty,
+                                kind == GENERAL_DONOR_STRIP) && ok;
+  }
+  return ok;
+}
+
+bool
+constant_endpoint_window() {
+  return bounded_window_case(CONSTANT_ENDPOINT);
+}
+bool
+constant_disjoint_window() {
+  return bounded_window_case(CONSTANT_DISJOINT);
+}
+bool
+shifted_free_donor_window() {
+  return bounded_window_case(SHIFTED_DONOR);
+}
+bool
+reflected_free_donor_window() {
+  return bounded_window_case(REFLECTED_DONOR);
+}
+bool
+crossing_nonunit_windows() {
+  return bounded_window_case(CROSSING_SLOPES);
+}
+bool
+general_donor_strip_window() {
+  return bounded_window_case(GENERAL_DONOR_STRIP);
+}
+bool
+bounded_nonunit_donor_window() {
+  return bounded_window_case(BOUNDED_NONUNIT_DONOR);
+}
+bool
+two_free_nonunit_donor_windows() {
+  return bounded_window_case(TWO_FREE_NONUNIT_DONORS);
+}
+bool
+common_self_slope_window() {
+  return bounded_window_case(COMMON_SELF_SLOPE);
+}
+bool
+opposite_self_slope_windows() {
+  return bounded_window_case(OPPOSITE_SELF_SLOPES);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -568,4 +827,14 @@ BEGIN_MAIN
   DO_TEST(test16);
   DO_TEST(test17);
   DO_TEST(test18);
+  DO_TEST(constant_endpoint_window);
+  DO_TEST(constant_disjoint_window);
+  DO_TEST(shifted_free_donor_window);
+  DO_TEST(reflected_free_donor_window);
+  DO_TEST(crossing_nonunit_windows);
+  DO_TEST(general_donor_strip_window);
+  DO_TEST(bounded_nonunit_donor_window);
+  DO_TEST(two_free_nonunit_donor_windows);
+  DO_TEST(common_self_slope_window);
+  DO_TEST(opposite_self_slope_windows);
 END_MAIN
