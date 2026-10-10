@@ -22,6 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <cmath>
 #include <limits>
+#include <initializer_list>
+#include <vector>
 #include <sstream>
 #include <type_traits>
 
@@ -441,6 +443,168 @@ bool test10() {
   return true;
 }
 
+
+// Endpoint and quantified-relation oracles use literal subsets of the real
+// line. They do not assume that an arbitrary interval operation is optimal.
+bool interval_matches(const Rational_Interval& actual,
+                      const Rational_Interval& expected) {
+  const bool ok = actual.OK() && actual == expected;
+  if (!ok) nout << "interval literal mismatch: actual=" << actual
+                << " expected=" << expected << '\n';
+  return ok;
+}
+
+bool interval_lower_extensions() {
+  auto value = bounded<Rational_Interval>(0, 4);
+  value.lower_extend(i_constraint(GREATER_THAN, -2));
+  if (!interval_matches(value, bounded<Rational_Interval>(-2, 4, true))) return false;
+  // At one cutoff, a closed lower endpoint is weaker than an open one.
+  value.lower_extend(i_constraint(GREATER_OR_EQUAL, -2));
+  if (!interval_matches(value, bounded<Rational_Interval>(-2, 4))) return false;
+  value.lower_extend(i_constraint(GREATER_THAN, -2));
+  value.lower_extend(i_constraint(GREATER_OR_EQUAL, 1));
+  if (!interval_matches(value, bounded<Rational_Interval>(-2, 4))) return false;
+  value.lower_extend(i_constraint(EQUAL, -3));
+  if (!interval_matches(value, bounded<Rational_Interval>(-3, 4))) return false;
+  value.lower_extend();
+  Rational_Interval half_line(UNIVERSE);
+  half_line.add_constraint(i_constraint(LESS_OR_EQUAL, 4));
+  return interval_matches(value, half_line);
+}
+
+bool interval_upper_extensions() {
+  auto value = bounded<Rational_Interval>(-4, 0);
+  value.upper_extend(i_constraint(LESS_THAN, 2));
+  if (!interval_matches(value, bounded<Rational_Interval>(-4, 2, false, true))) return false;
+  value.upper_extend(i_constraint(LESS_OR_EQUAL, 2));
+  if (!interval_matches(value, bounded<Rational_Interval>(-4, 2))) return false;
+  value.upper_extend(i_constraint(LESS_THAN, 2));
+  value.upper_extend(i_constraint(LESS_OR_EQUAL, -1));
+  if (!interval_matches(value, bounded<Rational_Interval>(-4, 2))) return false;
+  value.upper_extend(i_constraint(EQUAL, 3));
+  if (!interval_matches(value, bounded<Rational_Interval>(-4, 3))) return false;
+  value.upper_extend();
+  Rational_Interval half_line(UNIVERSE);
+  half_line.add_constraint(i_constraint(GREATER_OR_EQUAL, -4));
+  return interval_matches(value, half_line);
+}
+
+bool interval_threshold_bracketing() {
+  const std::vector<mpq_class> stops{mpq_class(-4), mpq_class(-2), mpq_class(0),
+                                   mpq_class(3), mpq_class(5)};
+  const auto previous = bounded<Rational_Interval>(-1, 1);
+  auto current = bounded<Rational_Interval>(-3, 4);
+  const auto snapshot = current;
+  current.CC76_widening_assign(previous, stops.begin(), stops.end());
+  if (!interval_matches(current, bounded<Rational_Interval>(-4, 5))
+      || !current.contains(snapshot) || !current.contains(previous)) return false;
+  // A current bound exactly on a stop is retained, rather than skipped.
+  current = bounded<Rational_Interval>(-2, 3);
+  current.CC76_widening_assign(previous, stops.begin(), stops.end());
+  return interval_matches(current, bounded<Rational_Interval>(-2, 3));
+}
+
+bool interval_strict_containment() {
+  const auto equal = bounded<Rational_Interval>(0, 2);
+  const auto lower_larger = bounded<Rational_Interval>(-1, 2);
+  const auto upper_larger = bounded<Rational_Interval>(0, 3);
+  const auto both_larger = bounded<Rational_Interval>(-1, 3);
+  const auto disjoint = bounded<Rational_Interval>(3, 4);
+  if (equal.strictly_contains(equal) || !lower_larger.strictly_contains(equal)
+      || !upper_larger.strictly_contains(equal) || !both_larger.strictly_contains(equal)
+      || equal.strictly_contains(lower_larger) || equal.strictly_contains(upper_larger)
+      || equal.strictly_contains(disjoint)) return false;
+  for (bool open_lower : {false, true}) {
+    for (bool open_upper : {false, true}) {
+      const auto inner = bounded<Rational_Interval>(0, 2, open_lower, open_upper);
+      if (!equal.contains(inner)
+          || equal.strictly_contains(inner) != (open_lower || open_upper)
+          || inner.strictly_contains(equal)) return false;
+    }
+  }
+  const Rational_Interval empty(EMPTY);
+  return equal.strictly_contains(empty) && equal.contains(empty)
+    && !empty.strictly_contains(equal) && !empty.strictly_contains(empty)
+    && !empty.contains(equal) && empty.contains(empty);
+}
+
+bool interval_touching_disjointness() {
+  for (bool open_left : {false, true}) {
+    for (bool open_right : {false, true}) {
+      const auto left = bounded<Rational_Interval>(-1, 0, false, open_left);
+      const auto right = bounded<Rational_Interval>(0, 1, open_right, false);
+      const bool disjoint = open_left || open_right;
+      if (left.is_disjoint_from(right) != disjoint
+          || right.is_disjoint_from(left) != disjoint) return false;
+    }
+  }
+  const auto left = bounded<Rational_Interval>(-2, -1);
+  const auto right = bounded<Rational_Interval>(1, 2);
+  const Rational_Interval empty(EMPTY);
+  return left.is_disjoint_from(right) && right.is_disjoint_from(left)
+    && left.is_disjoint_from(empty) && empty.is_disjoint_from(left)
+    && empty.is_disjoint_from(empty);
+}
+
+bool interval_existential_cutoffs() {
+  const auto source = bounded<Rational_Interval>(-3, 3);
+  for (bool lower_open : {false, true}) {
+    for (bool upper_open : {false, true}) {
+      const auto witnesses = bounded<Rational_Interval>(0, 2, lower_open, upper_open);
+      for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL,
+                                       GREATER_THAN, GREATER_OR_EQUAL}) {
+        auto actual = source;
+        actual.refine_existential(relation, witnesses);
+        const bool less = relation == LESS_THAN || relation == LESS_OR_EQUAL;
+        const bool strict = relation == LESS_THAN || relation == GREATER_THAN;
+        const auto expected = less
+          ? bounded<Rational_Interval>(-3, 2, false, strict || upper_open)
+          : bounded<Rational_Interval>(0, 3, strict || lower_open, false);
+        if (!interval_matches(actual, expected) || witnesses.is_empty()) return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool interval_quantified_equalities() {
+  const auto source = bounded<Rational_Interval>(-3, 3);
+  const auto singleton = bounded<Rational_Interval>(1, 1);
+  const auto multiple = bounded<Rational_Interval>(0, 2, true, false);
+  auto existential = source, universal = source;
+  existential.refine_existential(EQUAL, singleton);
+  universal.refine_universal(EQUAL, singleton);
+  if (!interval_matches(existential, singleton)
+      || !interval_matches(universal, singleton)) return false;
+  existential = source;
+  universal = source;
+  existential.refine_existential(EQUAL, multiple);
+  universal.refine_universal(EQUAL, multiple);
+  if (!interval_matches(existential, multiple)
+      || !universal.is_empty() || !universal.OK()) return false;
+  // Already separated universal/existential bounds leave the input intact.
+  auto low = bounded<Rational_Interval>(-3, -1);
+  auto high = bounded<Rational_Interval>(3, 5);
+  low.refine_universal(LESS_THAN, multiple);
+  high.refine_existential(GREATER_THAN, multiple);
+  return interval_matches(low, bounded<Rational_Interval>(-3, -1))
+    && interval_matches(high, bounded<Rational_Interval>(3, 5));
+}
+
+bool interval_quantifier_empty_sets() {
+  const auto source = bounded<Rational_Interval>(-3, 3);
+  const Rational_Interval empty(EMPTY);
+  for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
+                                   GREATER_OR_EQUAL, GREATER_THAN, NOT_EQUAL}) {
+    auto existential = source, universal = source;
+    existential.refine_existential(relation, empty);
+    universal.refine_universal(relation, empty);
+    if (!existential.is_empty() || !existential.OK()
+        || !interval_matches(universal, source)) return false;
+  }
+  return empty.is_empty() && empty.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -454,4 +618,12 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(interval_lower_extensions);
+  DO_TEST(interval_upper_extensions);
+  DO_TEST(interval_threshold_bracketing);
+  DO_TEST(interval_strict_containment);
+  DO_TEST(interval_touching_disjointness);
+  DO_TEST(interval_existential_cutoffs);
+  DO_TEST(interval_quantified_equalities);
+  DO_TEST(interval_quantifier_empty_sets);
 END_MAIN
