@@ -3048,6 +3048,19 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
                || (f_n == wrap_frequency)) {
         // In these cases, `x' can only take a unique (ie constant)
         // value.
+        if (o == OVERFLOW_WRAPS && f_d != 1) {
+          // Integer values satisfy f_d*x = v_n*(f_d/v_d) modulo f_n.
+          // The reduced frequency makes f_d invertible modulo f_n.
+          PPL_DIRTY_TEMP_COEFFICIENT(gcd);
+          PPL_DIRTY_TEMP_COEFFICIENT(inverse);
+          PPL_DIRTY_TEMP_COEFFICIENT(unused);
+          gcdext_assign(gcd, inverse, unused, f_d, f_n);
+          PPL_ASSERT(gcd == 1);
+          exact_div_assign(v_d, f_d, v_d);
+          v_n *= v_d;
+          v_n *= inverse;
+          v_n %= f_n;
+        }
         if (r == UNSIGNED && v_n < 0) {
           // `v_n' is the value closest to 0 and may be negative.
           v_n += f_n;

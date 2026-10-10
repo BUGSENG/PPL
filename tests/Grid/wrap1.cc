@@ -667,6 +667,109 @@ test24() {
   return ok;
 }
 
+// Integer input points of A=1/3+(256/3)Z form A=171+256Z.
+bool fractional_period_representatives() {
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (Bounded_Integer_Type_Representation representation :
+       {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    Grid actual(3, EMPTY);
+    actual.add_grid_generator(grid_point(A + 6*B, 3));
+    actual.add_grid_generator(parameter(256*A, 3));
+    actual.add_grid_generator(grid_line(C));
+    Grid initial(3);
+    initial.add_congruence((3*A %= 1) / 256);
+    initial.add_constraint(B == 2);
+    const bool valid_initial = actual == initial && actual.OK();
+    const Variables_Set vars(A);
+    actual.wrap_assign(vars, BITS_8, representation, OVERFLOW_WRAPS);
+    // Integer members require k=2 mod3 in (1+256*k)/3, giving171 mod256.
+    const int expected_value = representation == UNSIGNED ? 171 : -85;
+    Grid expected(3);
+    expected.add_constraint(A == expected_value);
+    expected.add_constraint(B == 2);
+    const bool correct = valid_initial && actual == expected && actual.OK();
+    nout << "fractional period, representation "
+         << static_cast<int>(representation) << ", expected "
+         << expected_value << ": " << correct << "\n";
+    print_congruences(actual, "*** actual fractional-period representative ***");
+    ok &= correct;
+  }
+  return ok;
+}
+
+// Exact integer residues for distinct reduced frequency/value denominators.
+bool
+fractional_period_controls() {
+  const Variable A(0), B(1), C(2);
+  struct Case {
+    int value_numerator;
+    int value_denominator;
+    int frequency_denominator;
+    int integral_rhs;
+    int unsigned_value;
+    int signed_value;
+  };
+  const Case cases[] = {{1, 5, 5, 1, 205, -51},
+                        {2, 5, 15, 6, 154, -102},
+                        {-1, 3, 3, -1, 85, 85},
+                        {2, 1, 3, 6, 2, 2}};
+  bool ok = true;
+  for (const auto& c : cases) {
+    for (Bounded_Integer_Type_Representation representation :
+         {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+      Grid actual(3, EMPTY);
+      actual.add_grid_generator
+        (grid_point(c.value_numerator*A + 2*c.value_denominator*B,
+                    c.value_denominator));
+      actual.add_grid_generator(parameter(256*A, c.frequency_denominator));
+      actual.add_grid_generator(grid_line(C));
+      Grid initial(3);
+      initial.add_congruence
+        ((c.frequency_denominator*A %= c.integral_rhs) / 256);
+      initial.add_constraint(B == 2);
+      const bool valid_initial = actual == initial && actual.OK();
+      actual.wrap_assign(Variables_Set(A), BITS_8, representation,
+                         OVERFLOW_WRAPS);
+      Grid expected(3);
+      const int expected_value = representation == UNSIGNED
+        ? c.unsigned_value : c.signed_value;
+      expected.add_constraint(A == expected_value);
+      expected.add_constraint(B == 2);
+      const bool correct = valid_initial && actual == expected && actual.OK();
+      nout << "fractional denominator " << c.frequency_denominator
+           << ", value " << c.value_numerator << "/"
+           << c.value_denominator << ", representation "
+           << static_cast<int>(representation) << ": " << correct << "\n";
+      if (!correct) {
+        print_congruences(actual, "*** actual fractional residue ***");
+        print_congruences(expected, "*** expected fractional residue ***");
+      }
+      ok &= correct;
+    }
+  }
+  // A=1/2+(256/3)Z contains no integer: 6A=3 modulo512 is impossible.
+  for (Bounded_Integer_Type_Representation representation :
+       {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    Grid actual(3, EMPTY);
+    actual.add_grid_generator(grid_point(A + 4*B, 2));
+    actual.add_grid_generator(parameter(256*A, 3));
+    actual.add_grid_generator(grid_line(C));
+    Grid initial(3);
+    initial.add_congruence((6*A %= 3) / 512);
+    initial.add_constraint(B == 2);
+    const bool valid_initial = actual == initial && actual.OK();
+    actual.wrap_assign(Variables_Set(A), BITS_8, representation,
+                       OVERFLOW_WRAPS);
+    const Grid expected(3, EMPTY);
+    const bool correct = valid_initial && actual == expected && actual.OK();
+    nout << "fractional period without integer members, representation "
+         << static_cast<int>(representation) << ": " << correct << "\n";
+    ok &= correct;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -694,4 +797,6 @@ BEGIN_MAIN
   DO_TEST(test22);
   DO_TEST(test23);
   DO_TEST(test24);
+  DO_TEST(fractional_period_representatives);
+  DO_TEST(fractional_period_controls);
 END_MAIN
