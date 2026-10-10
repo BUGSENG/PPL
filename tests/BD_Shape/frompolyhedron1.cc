@@ -132,6 +132,19 @@ constructor_inconsistent_simplex() {
   const Rational_BD_Shape unrestricted(source, ANY_COMPLEXITY);
   return simplex.is_empty() && unrestricted.is_empty();
 }
+
+bool
+constructor_diagonal_ray() {
+  const Variable A(0), B(1);
+  Generator_System generators;
+  generators.insert(point(A, 2));
+  generators.insert(ray(A + B));
+  const C_Polyhedron source(generators);
+  Rational_BD_Shape expected(2);
+  expected.add_constraint(2*A - 2*B == 1);
+  expected.add_constraint(B >= 0);
+  return check_constructor_hull(source, expected);
+}
 } // namespace
 
 BEGIN_MAIN
@@ -140,4 +153,5 @@ BEGIN_MAIN
   DO_TEST(constructor_fractional_strip);
   DO_TEST(constructor_nnc_triangle_closure);
   DO_TEST(constructor_inconsistent_simplex);
+  DO_TEST(constructor_diagonal_ray);
 END_MAIN
