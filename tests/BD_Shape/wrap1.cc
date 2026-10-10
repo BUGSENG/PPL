@@ -180,10 +180,72 @@ collective_wrap_threshold() {
   return ok;
 }
 
+// Keep every finite input, translation and resulting bound representable.
+// The 8-bit coefficient instance cannot represent an 8-bit wrapping range.
+bool
+new_wrap_range_supported() {
+  typedef TBD_Shape::coefficient_type_base T;
+  if (std::numeric_limits<T>::is_bounded
+      && (std::numeric_limits<T>::max() < 512
+          || std::numeric_limits<T>::lowest() > -512)) {
+    nout << "Skipping wrapping geometry: coefficient range is too small.\n";
+    return false;
+  }
+  return true;
+}
+
+bool
+check_wrap_geometry(const C_Polyhedron& initial,
+                    const Variables_Set& vars,
+                    Bounded_Integer_Type_Representation representation,
+                    Bounded_Integer_Type_Overflow overflow,
+                    const C_Polyhedron& expected,
+                    const Constraint_System* guard = nullptr,
+                    unsigned threshold = 16,
+                    bool individually = true) {
+  const TBD_Shape source(initial);
+  const TBD_Shape saved_source(source);
+  const Variables_Set saved_vars(vars);
+  const Constraint_System saved_guard(guard == nullptr
+                                      ? Constraint_System() : *guard);
+  TBD_Shape result(source);
+  result.wrap_assign(vars, BITS_8, representation, overflow,
+                     guard, threshold, individually);
+  print_constraints(result, "*** wrapping geometry ***");
+  print_constraints(expected, "*** literal wrapping oracle ***");
+  return result.OK() && result.space_dimension() == initial.space_dimension()
+    && C_Polyhedron(result) == expected
+    && source.OK() && source == saved_source
+    && C_Polyhedron(source) == initial && vars == saved_vars
+    && (guard == nullptr || *guard == saved_guard);
+}
+
+bool
+signed_positive_translation() {
+  if (!new_wrap_range_supported())
+    return true;
+  const Variable A(0), B(1);
+  C_Polyhedron input(2);
+  input.add_constraint(A >= 128);
+  input.add_constraint(A <= 130);
+  input.add_constraint(B == A - 129);
+  C_Polyhedron expected(2);
+  expected.add_constraint(B >= -1);
+  expected.add_constraint(B <= 1);
+  expected.add_constraint(A - B == -127);
+  for (const bool individually : {false, true})
+    if (!check_wrap_geometry(input, Variables_Set(A), SIGNED_2_COMPLEMENT,
+                             OVERFLOW_WRAPS, expected, nullptr, 16,
+                             individually))
+      return false;
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST_F8(test01);
   DO_TEST_F8(test02);
   DO_TEST_F8(collective_wrap_threshold);
+  DO_TEST(signed_positive_translation);
 END_MAIN
