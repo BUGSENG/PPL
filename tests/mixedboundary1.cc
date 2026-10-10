@@ -584,6 +584,63 @@ native_integer_exception_policy() {
     && integer_operator_overflow_for_type<signed long long>();
 }
 
+// Powers of two are formed in unbounded arithmetic: in particular, the
+// full-width power must never be evaluated as a native shift.
+template <typename T>
+bool
+native_binary_scale_overflows_for_type() {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  const unsigned width = std::numeric_limits<T>::digits
+                         + (std::numeric_limits<T>::is_signed ? 1 : 0);
+  const unsigned high_bit = width - 1;
+  const T low = std::numeric_limits<T>::min();
+  const T high = std::numeric_limits<T>::max();
+  mpz_class full_power(1), high_power(1);
+  full_power <<= width;
+  high_power <<= high_bit;
+  const mpq_class full(full_power), high_bit_value(high_power);
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
+                           ROUND_DOWN | ROUND_STRICT_RELATION,
+                           ROUND_UP | ROUND_STRICT_RELATION}) {
+    Number output;
+    if (assign_r(output, T(7), ROUND_NOT_NEEDED) != V_EQ
+        || !integer_result_matches<T>(output,
+             add_2exp_assign_r(output, T(0), width, dir), full, dir)
+        || !integer_result_matches<T>(output,
+             sub_2exp_assign_r(output, T(0), width, dir), -full, dir)
+        || !integer_result_matches<T>(output,
+             mul_2exp_assign_r(output, T(1), width, dir), full, dir)
+        || !integer_result_matches<T>(output,
+             mul_2exp_assign_r(output, T(0), width, dir), mpq_class(0), dir)
+        || !integer_result_matches<T>(output,
+             add_2exp_assign_r(output, low, high_bit, dir),
+             exact_value(low) + high_bit_value, dir)
+        || !integer_result_matches<T>(output,
+             sub_2exp_assign_r(output, high, high_bit, dir),
+             exact_value(high) - high_bit_value, dir)) {
+      return false;
+    }
+    if constexpr (std::numeric_limits<T>::is_signed) {
+      if (!integer_result_matches<T>(output,
+               mul_2exp_assign_r(output, T(-1), width, dir), -full, dir)
+          || !integer_result_matches<T>(output,
+               mul_2exp_assign_r(output, T(-1), high_bit, dir),
+               -high_bit_value, dir)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+native_binary_scale_overflows() {
+  return native_binary_scale_overflows_for_type<signed char>()
+    && native_binary_scale_overflows_for_type<signed long long>()
+    && native_binary_scale_overflows_for_type<unsigned char>()
+    && native_binary_scale_overflows_for_type<unsigned long long>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -594,4 +651,5 @@ BEGIN_MAIN
   DO_TEST(native_signed_overflow_results);
   DO_TEST(native_unsigned_overflow_results);
   DO_TEST(native_integer_exception_policy);
+  DO_TEST(native_binary_scale_overflows);
 END_MAIN
