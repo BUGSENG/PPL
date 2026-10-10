@@ -191,6 +191,42 @@ test05() {
   }
   return ok;
 }
+
+// Open post endpoints remain open after existential projection:
+// (B,B+2) intersects [A,A+1] iff -1<A-B<2.
+bool
+test06() {
+  const Variable A(0), B(1);
+  Generator_System gs;
+  gs.insert(closure_point());
+  gs.insert(closure_point(2*A));
+  gs.insert(closure_point(2*A + 2*B));
+  gs.insert(closure_point(4*A + 2*B));
+  gs.insert(point(A));
+  gs.insert(point(3*A + 2*B));
+  const NNC_Polyhedron post(gs);
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(B <= 2);
+  expected.add_constraint(A - B > -1);
+  expected.add_constraint(A - B < 2);
+  bool ok = true;
+  for (int denominator : {1, -1}) {
+    NNC_Polyhedron actual(post);
+    actual.bounded_affine_preimage(A, denominator*A,
+                                  denominator*(A + 1), denominator);
+    const bool case_ok = actual == expected && actual.OK();
+    nout << "open bounded preimage, denominator " << denominator
+         << ": " << case_ok << "\n";
+    if (!case_ok) {
+      print_constraints(actual, "*** actual open bounded preimage ***");
+      print_constraints(expected, "*** expected open bounded preimage ***");
+    }
+    ok &= case_ok;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -199,4 +235,5 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST(test05);
+  DO_TEST(test06);
 END_MAIN
