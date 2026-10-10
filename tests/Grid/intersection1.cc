@@ -298,6 +298,33 @@ test10() {
   return ok;
 }
 
+// The two half-integral progressions meet at 9/2 with period 6.
+bool
+fractional_crt_intersection() {
+  Variable A(0);
+
+  Grid left(1);
+  left.add_congruence((2*A %= 1) / 4);
+  const Grid saved_left(left);
+  Grid right(1);
+  right.add_congruence((2*A %= 3) / 6);
+  const Grid saved_right(right);
+
+  Grid_Generator_System generators;
+  generators.insert(grid_point(9*A, 2));
+  generators.insert(parameter(6*A));
+  const Grid expected(generators);
+
+  left.intersection_assign(right);
+  const bool right_preserved = right == saved_right;
+  right.intersection_assign(saved_left);
+  const bool ok = left == expected && right == expected
+    && right_preserved && saved_right.OK() && saved_left.OK()
+    && left.OK() && right.OK();
+  print_congruences(left, "*** fractional CRT intersection ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -311,4 +338,5 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(fractional_crt_intersection);
 END_MAIN
