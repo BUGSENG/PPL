@@ -331,6 +331,32 @@ test11() {
   return false;
 }
 
+// Eliminate the rational anchor C while retaining both lattice indices.
+bool
+fractional_correlated_projection() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+
+  Grid actual(3);
+  actual.add_congruence((3*C %= 1) / 6);
+  actual.add_constraint(2*A - 2*C == 1);
+  actual.add_congruence((B - 2*C %= 1) / 3);
+  Variables_Set removed;
+  removed.insert(C);
+
+  Grid expected(2, EMPTY);
+  expected.add_grid_generator(grid_point(5*A + 10*B, 6));
+  expected.add_grid_generator(parameter(2*A + 4*B));
+  expected.add_grid_generator(parameter(3*B));
+  actual.remove_space_dimensions(removed);
+
+  const bool ok = actual == expected && actual.space_dimension() == 2
+    && actual.OK();
+  print_generators(actual, "*** fractional correlated projection ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -345,4 +371,5 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(fractional_correlated_projection);
 END_MAIN
