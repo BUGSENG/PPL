@@ -7,6 +7,7 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 #include "ppl_test.hh"
 #include <cmath>
 #include <limits>
+#include <stdexcept>
 
 namespace {
 
@@ -306,6 +307,112 @@ checked_long_double_special_destination_policies() {
   return true;
 }
 
+#if PPL_SUPPORTED_LONG_DOUBLE
+
+struct Long_Double_Exception_Policy : Extended_Number_Policy {
+  static const bool check_div_zero = true;
+  static const bool check_inf_div_inf = true;
+  static const bool check_inf_mul_zero = true;
+  static const bool check_sqrt_neg = true;
+  static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_IGNORE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_IGNORE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_FUNCTION = ROUND_IGNORE;
+  static Result last_result;
+  static void handle_result(Result result) {
+    last_result = result;
+    Extended_Number_Policy::handle_result(result);
+  }
+};
+
+Result Long_Double_Exception_Policy::last_result = V_EQ;
+
+struct Finite_Integer_Exception_Policy : Check_Overflow_Policy<mpz_class> {
+  static Result last_result;
+  static void handle_result(Result result) {
+    last_result = result;
+    if (!result_representable(result) || result_class(result) == VC_NAN) {
+      throw_result_exception(result);
+    }
+  }
+};
+
+Result Finite_Integer_Exception_Policy::last_result = V_EQ;
+
+template <typename Policy, typename Exception, typename Action>
+bool
+has_long_double_policy_cause(Action action, Result expected) {
+  Policy::last_result = V_EQ;
+  try {
+    action();
+  }
+  catch (const Exception&) {
+    return Policy::last_result == expected;
+  }
+  catch (...) {
+  }
+  return false;
+}
+
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+
+bool
+checked_long_double_exception_routing() {
+#if PPL_SUPPORTED_LONG_DOUBLE
+  using Number = Checked_Number<long double, Long_Double_Exception_Policy>;
+  using Finite = Checked_Number<mpz_class, Finite_Integer_Exception_Policy>;
+  const Number twelve(12.0L), zero(0.0L), negative(-1.0L);
+  if (!has_long_double_policy_cause<Long_Double_Exception_Policy,
+                                   std::domain_error>(
+                       [&]() { (void) (twelve/zero); }, V_DIV_ZERO)
+      || !has_long_double_policy_cause<Long_Double_Exception_Policy,
+                                      std::domain_error>(
+                       [&]() { Number root; sqrt_assign(root, negative); },
+                       V_SQRT_NEG)) {
+    return false;
+  }
+  Checked_Long_Double source;
+  if (std::numeric_limits<long double>::has_infinity) {
+    const Number infinity(Plus_Infinity(), ROUND_IGNORE);
+    if (!has_long_double_policy_cause<Long_Double_Exception_Policy,
+                                     std::domain_error>(
+                        [&]() { (void) (infinity/infinity); }, V_INF_DIV_INF)
+        || !has_long_double_policy_cause<Long_Double_Exception_Policy,
+                                        std::domain_error>(
+                        [&]() { (void) (infinity*zero); }, V_INF_MUL_ZERO)) {
+      return false;
+    }
+    for (int sign : {-1, 1}) {
+      const Result expected = sign < 0 ? V_EQ_MINUS_INFINITY
+                                       : V_EQ_PLUS_INFINITY;
+      const Result created = sign < 0
+        ? assign_r(source, Minus_Infinity(), ROUND_IGNORE)
+        : assign_r(source, Plus_Infinity(), ROUND_IGNORE);
+      if (created != expected
+          || !has_long_double_policy_cause<Finite_Integer_Exception_Policy,
+                                          std::overflow_error>(
+                       [&]() { (void) Finite(source, ROUND_IGNORE); },
+                       expected | V_UNREPRESENTABLE)) {
+        return false;
+      }
+    }
+  }
+  if (std::numeric_limits<long double>::has_quiet_NaN
+      && (assign_r(source, Not_A_Number(), ROUND_IGNORE) != V_NAN
+          || !has_long_double_policy_cause<Finite_Integer_Exception_Policy,
+                                          std::domain_error>(
+                       [&]() { (void) Finite(source, ROUND_IGNORE); }, V_NAN))) {
+    return false;
+  }
+  // A later successful construction is a fresh object; this makes no
+  // promise about reading the payload of a failed conversion.
+  if (assign_r(source, 29.0L, ROUND_NOT_NEEDED) != V_EQ
+      || Finite(source, ROUND_DOWN | ROUND_STRICT_RELATION).raw_value() != 29) {
+    return false;
+  }
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -314,4 +421,5 @@ BEGIN_MAIN
   DO_TEST(integer_limit_comparisons);
   DO_TEST(checked_long_double_precision);
   DO_TEST(checked_long_double_special_destination_policies);
+  DO_TEST(checked_long_double_exception_routing);
 END_MAIN
