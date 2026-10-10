@@ -258,6 +258,20 @@ unsigned_difference_upper() {
     "*** unsigned_difference_upper ***");
 }
 
+// The exact A range [9/2,6] has the closed integral enclosure [4,6].
+bool
+unsigned_mixed_equality_rounding() {
+  const Variable A(0), B(1), C(2);
+  const Rational_Box input = unsigned_boundary_input({
+    A >= 0, A <= 20, B >= 2, B <= 4, C >= 1, C <= 2
+  });
+  Rational_Box literal(input);
+  literal.add_constraint(A >= 4);
+  literal.add_constraint(A <= 6);
+  return check_unsigned_boundary_refinement(input, 2*A - B + C == 9, literal,
+    "*** unsigned_mixed_equality_rounding ***");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -271,4 +285,5 @@ BEGIN_MAIN
   DO_TEST(unsigned_positive_sum_lower);
   DO_TEST(unsigned_difference_lower);
   DO_TEST(unsigned_difference_upper);
+  DO_TEST(unsigned_mixed_equality_rounding);
 END_MAIN
