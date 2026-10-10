@@ -206,6 +206,19 @@ unsigned_strict_lower_boundary() {
     "*** unsigned_strict_lower_boundary ***");
 }
 
+// The smallest B value 2 fixes the sharp upper bound A<=5.
+bool
+unsigned_positive_sum_upper() {
+  const Variable A(0), B(1);
+  const Rational_Box input = unsigned_boundary_input({
+    A >= 0, A <= 12, B >= 2, B <= 4
+  });
+  Rational_Box literal(input);
+  literal.add_constraint(A <= 5);
+  return check_unsigned_boundary_refinement(input, A + B <= 7, literal,
+    "*** unsigned_positive_sum_upper ***");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -215,4 +228,5 @@ BEGIN_MAIN
   DO_TEST(unsigned_equality_rounding);
   DO_TEST(unsigned_strict_upper_boundary);
   DO_TEST(unsigned_strict_lower_boundary);
+  DO_TEST(unsigned_positive_sum_upper);
 END_MAIN
