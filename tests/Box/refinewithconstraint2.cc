@@ -153,9 +153,23 @@ unsigned_upper_rounding() {
     "*** unsigned_upper_rounding ***");
 }
 
+// The real lower endpoint 7/2 rounds outward to 3.
+bool
+unsigned_lower_rounding() {
+  const Variable A(0);
+  const Rational_Box input = unsigned_boundary_input({
+    A >= 0, A <= 10
+  });
+  Rational_Box literal(input);
+  literal.add_constraint(A >= 3);
+  return check_unsigned_boundary_refinement(input, 2*A >= 7, literal,
+    "*** unsigned_lower_rounding ***");
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(unsigned_upper_rounding);
+  DO_TEST(unsigned_lower_rounding);
 END_MAIN
