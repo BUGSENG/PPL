@@ -327,6 +327,18 @@ unsigned_unbounded_equality_donor() {
     "*** unsigned_unbounded_equality_donor ***");
 }
 
+// The two disjoint ordered intervals admit no real witness for A>=B.
+bool
+unsigned_incompatible_refinement() {
+  const Variable A(0), B(1);
+  const Rational_Box input = unsigned_boundary_input({
+    A >= 1, A <= 2, B >= 4, B <= 5
+  });
+  const Rational_Box literal(4, EMPTY);
+  return check_unsigned_boundary_refinement(input, A - B >= 0, literal,
+    "*** unsigned_incompatible_refinement ***");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -345,4 +357,5 @@ BEGIN_MAIN
   DO_TEST(unsigned_unbounded_lower_donor);
   DO_TEST(unsigned_unbounded_upper_donor);
   DO_TEST(unsigned_unbounded_equality_donor);
+  DO_TEST(unsigned_incompatible_refinement);
 END_MAIN
