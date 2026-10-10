@@ -536,6 +536,36 @@ test20() {
   return ok;
 }
 
+
+// Wrapping A in (1,2,3)+Z(6,2,0)+R(0,0,1) adds the 256A period.
+// Thus B remains even and A-3B remains -5 modulo 256.
+bool
+test22() {
+  const Variable A(0), B(1), C(2);
+  Grid post(3, EMPTY);
+  post.add_grid_generator(grid_point(A + 2*B + 3*C));
+  post.add_grid_generator(parameter(6*A + 2*B));
+  post.add_grid_generator(grid_line(C));
+  Grid expected(3);
+  expected.add_congruence((B %= 0) / 2);
+  expected.add_congruence((A - 3*B %= -5) / 256);
+  bool ok = true;
+  for (Bounded_Integer_Type_Representation representation :
+       {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    Grid actual(post);
+    const Variables_Set vars(A);
+    actual.wrap_assign(vars, BITS_8, representation, OVERFLOW_WRAPS);
+    const bool case_ok = actual == expected && actual.OK();
+    nout << "relational period wrap, representation "
+         << static_cast<int>(representation) << ": " << case_ok << "\n";
+    if (!case_ok) {
+      print_congruences(actual, "*** actual relational wrap ***");
+      print_congruences(expected, "*** expected relational wrap ***");
+    }
+    ok &= case_ok;
+  }
+  return ok;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -559,4 +589,5 @@ BEGIN_MAIN
   DO_TEST_F8(test18);
   DO_TEST_F8(test19);
   DO_TEST_F8(test20);
+  DO_TEST(test22);
 END_MAIN
