@@ -378,6 +378,23 @@ test14() {
   expected.add_constraint(5*D == 7);
   return check_rational_affine_hull(ph, expected);
 }
+
+// A rational singleton has a zero-dimensional affine hull even though
+// its ambient vector space has four dimensions.
+bool
+test15() {
+  const Variable A(0), B(1), C(2), D(3);
+  Generator_System gs;
+  gs.insert(point(5*A - 7*B + 11*D, 30));
+  const NNC_Polyhedron ph(gs);
+  Grid expected(4);
+  expected.add_constraint(6*A == 1);
+  expected.add_constraint(30*B == -7);
+  expected.add_constraint(C == 0);
+  expected.add_constraint(30*D == 11);
+  return check_rational_affine_hull(ph, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -395,4 +412,5 @@ BEGIN_MAIN
   DO_TEST(test12);
   DO_TEST(test13);
   DO_TEST(test14);
+  DO_TEST(test15);
 END_MAIN
