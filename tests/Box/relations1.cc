@@ -631,6 +631,29 @@ singleton_strict_endpoint_saturation() {
   return ok;
 }
 
+// The bounded open interval excludes both equality and outward inequality boundaries.
+bool
+open_interval_boundary_ordering() {
+  const Variable A(0);
+  const Rational_Box input = endpoint_relation_input({
+    2*A > -3, 2*A < -1
+  });
+  bool ok = true;
+  ok &= check_endpoint_relation(input, 2*A < -1,
+    Poly_Con_Relation::is_included());
+  ok &= check_endpoint_relation(input, 2*A > -3,
+    Poly_Con_Relation::is_included());
+  ok &= check_endpoint_relation(input, 2*A >= -1,
+    Poly_Con_Relation::is_disjoint());
+  ok &= check_endpoint_relation(input, 2*A <= -3,
+    Poly_Con_Relation::is_disjoint());
+  ok &= check_endpoint_relation(input, 2*A == -1,
+    Poly_Con_Relation::is_disjoint());
+  ok &= check_endpoint_relation(input, 2*A == -3,
+    Poly_Con_Relation::is_disjoint());
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -663,4 +686,5 @@ BEGIN_MAIN
   DO_TEST(strict_open_upper_boundary);
   DO_TEST(strict_closed_upper_boundary);
   DO_TEST(singleton_strict_endpoint_saturation);
+  DO_TEST(open_interval_boundary_ordering);
 END_MAIN
