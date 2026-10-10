@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 #include <limits>
 
 namespace {
@@ -710,6 +711,250 @@ noninvertible_free_contributor_preimages() {
   return ok;
 }
 
+
+// Rename the post-state target to an independent highest dimension, add
+// the transition relation, then eliminate that dimension.  This exact
+// oracle uses no affine image or preimage operation.
+C_Polyhedron
+project_destructive_preimage(const Constraint_System& post, Variable target,
+                             Relation_Symbol relation,
+                             const Linear_Expression& expression,
+                             const Coefficient& denominator) {
+  const Variable after(4);
+  C_Polyhedron exact(5);
+  for (const Constraint& c : post) {
+    Linear_Expression renamed(c.expression());
+    const Coefficient coefficient = c.coefficient(target);
+    renamed -= coefficient*target;
+    renamed += coefficient*after;
+    exact.add_constraint(c.is_equality() ? renamed == 0 : renamed >= 0);
+  }
+  const Linear_Expression lhs = denominator*after;
+  if (relation == EQUAL)
+    exact.add_constraint(lhs == expression);
+  else {
+    const bool use_less = (relation == LESS_OR_EQUAL) == (denominator > 0);
+    exact.add_constraint(use_less ? lhs <= expression : lhs >= expression);
+  }
+  exact.remove_higher_space_dimensions(4);
+  return exact;
+}
+
+// Non-native halfspaces may admit a non-optimal approximation.  Require
+// exact soundness and two independently justified native envelopes rather
+// than equating the result with the current implementation's precision.
+bool
+check_destructive_preimage(const Constraint_System& post, Variable target,
+                          Relation_Symbol relation,
+                          const Linear_Expression& rhs, int divisor,
+                          const C_Polyhedron& literal,
+                          const Constraint_System& ideal,
+                          const Constraint_System& coarse,
+                          TBD_Shape* completed = nullptr) {
+  TBD_Shape input(4);
+  input.add_constraints(post);
+  const TBD_Shape snapshot(input);
+  TBD_Shape actual(input);
+  const Linear_Expression saved_rhs(rhs);
+  const Coefficient denominator(divisor), saved_denominator(denominator);
+  const C_Polyhedron projected
+    = project_destructive_preimage(post, target, relation, rhs, denominator);
+  TBD_Shape ideal_shape(4), coarse_shape(4);
+  ideal_shape.add_constraints(ideal);
+  coarse_shape.add_constraints(coarse);
+  actual.generalized_affine_preimage(target, relation, rhs, denominator);
+  const C_Polyhedron geometry(actual);
+  const bool oracle = projected == literal && literal.OK();
+  const bool enclosure = geometry.contains(projected)
+    && actual.contains(ideal_shape) && coarse_shape.contains(actual);
+  const bool preserved = input == snapshot && input.OK()
+    && rhs.is_equal_to(saved_rhs) && denominator == saved_denominator;
+  const bool invariants = actual.space_dimension() == 4 && actual.OK();
+  nout << "destructive preimage: target=" << target.id()
+       << " relation=" << relation << " denominator=" << denominator
+       << " oracle=" << oracle << " enclosure=" << enclosure
+       << " preserved=" << preserved << " invariants=" << invariants << '\n';
+  if (!oracle || !enclosure) {
+    print_constraints(actual, "*** computed destructive preimage ***");
+    print_constraints(projected, "*** independently projected preimage ***");
+    print_constraints(literal, "*** literal exact preimage ***");
+    print_constraints(coarse_shape, "*** required coarse envelope ***");
+  }
+  if (completed != nullptr)
+    *completed = actual;
+  return oracle && enclosure && preserved && invariants;
+}
+
+bool
+fixed_post_general_preimages() {
+  const Variable A(0), B(1), C(2), D(3);
+  Constraint_System frame;
+  frame.insert(B >= -2);
+  frame.insert(B <= 3);
+  frame.insert(D == 5);
+  Constraint_System post(frame);
+  post.insert(A == 3);
+  bool ok = true;
+  for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
+    const bool less = relation == LESS_OR_EQUAL;
+    C_Polyhedron literal(4);
+    literal.add_constraints(frame);
+    literal.add_constraint(less ? C + 2*B >= 2 : C + 2*B <= 2);
+    Constraint_System coarse(frame);
+    coarse.insert(less ? C >= -4 : C <= 6);
+    Constraint_System ideal(coarse);
+
+    // The old A is free: only its independent post-state value is fixed.
+    for (int d : {1, -1})
+      ok = check_destructive_preimage(post, A, relation,
+                                     d*(C + 2*B + 1), d,
+                                     literal, ideal, coarse) && ok;
+  }
+  return ok;
+}
+
+bool
+reflected_donor_preimages() {
+  const Variable B(1);
+  bool ok = true;
+  for (bool target_first : {true, false}) {
+    const Variable target(target_first ? 0 : 3);
+    const Variable donor(target_first ? 2 : 0);
+    const Variable frame_var(target_first ? 3 : 2);
+    Constraint_System frame;
+    frame.insert(B >= -2);
+    frame.insert(B <= 3);
+    frame.insert(frame_var == 5);
+    Constraint_System post(frame);
+    post.insert(target == 3);
+    for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
+      const bool less = relation == LESS_OR_EQUAL;
+      C_Polyhedron literal(4);
+      literal.add_constraints(frame);
+      literal.add_constraint(less ? donor <= 2*B - 2 : donor >= 2*B - 2);
+      Constraint_System ideal(frame);
+      ideal.insert(less ? donor <= 4 : donor >= -6);
+      ideal.insert(less ? donor - B <= 1 : donor - B >= -4);
+
+      Constraint_System coarse(frame);
+
+      for (int d : {1, -1})
+        ok = check_destructive_preimage(post, target, relation,
+                                       d*(-donor + 2*B + 1), d,
+                                       literal, ideal, coarse) && ok;
+    }
+  }
+  return ok;
+}
+
+bool
+correlated_post_nonunit_preimages() {
+  const Variable A(0), B(1), C(2), D(3);
+  Constraint_System frame;
+  frame.insert(B >= 0);
+  frame.insert(B <= 2);
+  Constraint_System post(frame);
+  post.insert(A - B == 2);
+  bool ok = true;
+  for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
+    const bool less = relation == LESS_OR_EQUAL;
+    C_Polyhedron literal(4);
+    literal.add_constraints(frame);
+    literal.add_constraint(less ? 2*C - 3*D >= 1 : 2*C - 3*D <= 1);
+    // Both donors are free.  The nonunit halfspace bounds no unary or
+    // native unit-coefficient pair, so its native hull is just the frame.
+    for (int d : {1, -1})
+      ok = check_destructive_preimage(post, A, relation,
+                                     d*(2*C - 3*D + B + 1), d,
+                                     literal, frame, frame) && ok;
+  }
+  return ok;
+}
+
+bool
+fractional_preimage_overwrite_history() {
+  const Variable A(0), B(1), C(2), D(3);
+  Constraint_System frame;
+  frame.insert(B == 1);
+  frame.insert(D == 5);
+  Constraint_System post(frame);
+  post.insert(A >= 1);
+  post.insert(A <= 3);
+  bool ok = true;
+  for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
+    const bool less = relation == LESS_OR_EQUAL;
+    C_Polyhedron literal(4);
+    literal.add_constraints(frame);
+    literal.add_constraint(less ? 2*C >= 3 : 2*C <= 7);
+    Constraint_System ideal(frame), coarse(frame);
+    ideal.insert(less ? 2*C >= 3 : 2*C <= 7);
+    coarse.insert(less ? C >= 1 : C <= 4);
+    for (int d : {2, -2}) {
+      TBD_Shape first(4);
+      const bool first_ok = check_destructive_preimage
+        (post, A, relation, (d/2)*(2*C + B - 2), d,
+         literal, ideal, coarse, &first);
+      // A second destructive preimage moves the retained C bound onto A.
+      // Its equality dispatch is affine_preimage, not private refine(EQUAL).
+      const TBD_Shape snapshot(first);
+      const Constraint_System first_constraints = first.constraints();
+      const C_Polyhedron projected = project_destructive_preimage
+        (first_constraints, C, EQUAL, A + 1, Coefficient(1));
+      first.generalized_affine_preimage(C, EQUAL, A + 1);
+      TBD_Shape final_ideal(4), final_coarse(4);
+      final_ideal.add_constraints(frame);
+      final_coarse.add_constraints(frame);
+      final_ideal.add_constraint(less ? 2*A >= 1 : 2*A <= 5);
+      final_coarse.add_constraint(less ? A >= 0 : A <= 3);
+      const bool history_ok = first.space_dimension() == 4 && first.OK()
+        && C_Polyhedron(first).contains(projected)
+        && first.contains(final_ideal) && final_coarse.contains(first)
+        && snapshot.OK();
+      nout << "fractional overwrite history: relation=" << relation
+           << " denominator=" << d << " valid=" << history_ok << '\n';
+      if (!history_ok)
+        print_constraints(first, "*** computed two-step preimage ***");
+      ok = first_ok && history_ok && ok;
+    }
+  }
+  return ok;
+}
+
+bool
+opposing_post_and_donor_ray_preimages() {
+  const Variable A(0), B(1), C(2), D(3);
+  bool ok = true;
+  for (bool lower_donor : {true, false}) {
+    Constraint_System frame;
+    frame.insert(B >= 0);
+    frame.insert(B <= 2);
+    frame.insert(D == 5);
+    frame.insert(lower_donor ? C >= 0 : C <= 0);
+    Constraint_System post(frame);
+    post.insert(lower_donor ? A <= -3 : A >= 9);
+    for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
+      // C+2B+1 is >=1 for the lower ray and <=5 for the upper ray.
+      // Opposing post bounds either contradict that range or admit all
+      // donors by choosing the independent post target far enough away.
+      const bool empty = lower_donor ? relation == GREATER_OR_EQUAL
+                                    : relation == LESS_OR_EQUAL;
+      C_Polyhedron literal(4, empty ? EMPTY : UNIVERSE);
+      Constraint_System envelope;
+      if (empty)
+        envelope.insert(Linear_Expression(0) == 1);
+      else {
+        literal.add_constraints(frame);
+        envelope = frame;
+      }
+      for (int d : {1, -1})
+        ok = check_destructive_preimage(post, A, relation,
+                                       d*(C + 2*B + 1), d,
+                                       literal, envelope, envelope) && ok;
+    }
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -731,4 +976,9 @@ BEGIN_MAIN
   DO_TEST(noninvertible_triangular_preimages);
   DO_TEST(noninvertible_signed_support_preimages);
   DO_TEST(noninvertible_free_contributor_preimages);
+  DO_TEST(fixed_post_general_preimages);
+  DO_TEST(reflected_donor_preimages);
+  DO_TEST(correlated_post_nonunit_preimages);
+  DO_TEST(fractional_preimage_overwrite_history);
+  DO_TEST(opposing_post_and_donor_ray_preimages);
 END_MAIN
