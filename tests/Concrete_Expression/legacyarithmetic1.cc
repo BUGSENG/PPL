@@ -6,6 +6,8 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 
 #include "ppl_test.hh"
 #include <type_traits>
+#include <initializer_list>
+#include <algorithm>
 
 namespace {
 
@@ -129,6 +131,141 @@ bool divisions() {
   return true;
 }
 
+
+
+using Legacy_Expression = Floating_Point_Expression<ITV, Descriptor>;
+using Quotient = Division_Floating_Point_Expression<ITV, Descriptor>;
+using Legacy_Variable = Variable_Floating_Point_Expression<ITV, Descriptor>;
+
+Legacy_Expression*
+unavailable_quotient() {
+  // A zero denominator cannot produce a finite affine linearization.
+  return new Quotient(new Constant(1, 1), new Constant(0, 0));
+}
+
+bool
+rejects_invalid_arithmetic(const Legacy_Expression& expression) {
+  const Box<ITV> store(0);
+  const std::map<dimension_type, Form> symbolic;
+  Form result(ITV(17));
+  // Result is unspecified on failure; inspect only the reported status.
+  return !expression.linearize(store, symbolic, result);
+}
+
+bool
+sum_rejects_left_zero_divisor() {
+  Sum_Floating_Point_Expression<ITV, Descriptor> expression(
+    unavailable_quotient(), new Constant(2, 2));
+  return rejects_invalid_arithmetic(expression);
+}
+
+bool
+sum_rejects_right_zero_divisor() {
+  Sum_Floating_Point_Expression<ITV, Descriptor> expression(
+    new Constant(2, 2), unavailable_quotient());
+  return rejects_invalid_arithmetic(expression);
+}
+
+bool
+difference_rejects_left_zero_divisor() {
+  Difference_Floating_Point_Expression<ITV, Descriptor> expression(
+    unavailable_quotient(), new Constant(2, 2));
+  return rejects_invalid_arithmetic(expression);
+}
+
+bool
+difference_rejects_right_zero_divisor() {
+  Difference_Floating_Point_Expression<ITV, Descriptor> expression(
+    new Constant(2, 2), unavailable_quotient());
+  return rejects_invalid_arithmetic(expression);
+}
+
+bool
+multiplication_rejects_left_zero_divisor() {
+  Multiplication_Floating_Point_Expression<ITV, Descriptor> expression(
+    unavailable_quotient(), new Constant(2, 2));
+  return rejects_invalid_arithmetic(expression);
+}
+
+bool
+multiplication_rejects_right_zero_divisor() {
+  Multiplication_Floating_Point_Expression<ITV, Descriptor> expression(
+    new Constant(2, 2), unavailable_quotient());
+  return rejects_invalid_arithmetic(expression);
+}
+
+bool
+division_rejects_invalid_numerator() {
+  Quotient expression(unavailable_quotient(), new Constant(2, 2));
+  return rejects_invalid_arithmetic(expression);
+}
+
+bool
+division_rejects_invalid_denominator() {
+  Quotient expression(new Constant(2, 2), unavailable_quotient());
+  return rejects_invalid_arithmetic(expression);
+}
+
+bool
+multiplication_unbounded_stores() {
+  const Box<ITV> store(2);
+  const std::map<dimension_type, Form> symbolic;
+  Multiplication_Floating_Point_Expression<ITV, Descriptor> expression(
+    new Legacy_Variable(0), new Legacy_Variable(1));
+  Form result(ITV(17));
+  // With both factors unbounded the supported interval-size strategy cannot
+  // obtain a finite affine result. No failed-result payload is examined.
+  return !expression.linearize(store, symbolic, result);
+}
+
+bool
+symbolic_variable_substitution() {
+  const Variable A(0);
+  const Variable B(1);
+  Box<ITV> store(2);
+  ITV a_range(Boundary(-1));
+  a_range.join_assign(Boundary(5));
+  ITV b_range(Boundary(-1));
+  b_range.join_assign(Boundary(2));
+  store.set_interval(A, a_range);
+  store.set_interval(B, b_range);
+  Form known_a(B);
+  known_a *= ITV(2);
+  known_a += ITV(1);
+  std::map<dimension_type, Form> symbolic;
+  symbolic.emplace(0, known_a);
+  Difference_Floating_Point_Expression<ITV, Descriptor> expression(
+    new Legacy_Variable(0), new Legacy_Variable(1));
+  Form result;
+  if (!expression.linearize(store, symbolic, result)
+      || !result.OK() || result.overflows()
+      || result.coefficient(A) != ITV(0)) {
+    return false;
+  }
+  // A=2B+1 makes A-B=B+1. Evaluate the returned enclosure at literal points
+  // in exact rationals rather than calling its intervalization helper.
+  for (const int b : {-1, 0, 2}) {
+    mpq_class lower = exact(result.inhomogeneous_term().lower());
+    mpq_class upper = exact(result.inhomogeneous_term().upper());
+    for (dimension_type i = 0; i != result.space_dimension(); ++i) {
+      mpq_class value(b);
+      if (i == 0) {
+        value = 2*b + 1;
+      }
+      const ITV& coefficient = result.coefficient(Variable(i));
+      const mpq_class first = exact(coefficient.lower())*value;
+      const mpq_class second = exact(coefficient.upper())*value;
+      lower += std::min(first, second);
+      upper += std::max(first, second);
+    }
+    const mpq_class expected(b + 1);
+    if (lower > expected || expected > upper) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -136,4 +273,14 @@ BEGIN_MAIN
   DO_TEST(differences);
   DO_TEST(casts);
   DO_TEST(divisions);
+  DO_TEST(sum_rejects_left_zero_divisor);
+  DO_TEST(sum_rejects_right_zero_divisor);
+  DO_TEST(difference_rejects_left_zero_divisor);
+  DO_TEST(difference_rejects_right_zero_divisor);
+  DO_TEST(multiplication_rejects_left_zero_divisor);
+  DO_TEST(multiplication_rejects_right_zero_divisor);
+  DO_TEST(division_rejects_invalid_numerator);
+  DO_TEST(division_rejects_invalid_denominator);
+  DO_TEST(multiplication_unbounded_stores);
+  DO_TEST(symbolic_variable_substitution);
 END_MAIN
