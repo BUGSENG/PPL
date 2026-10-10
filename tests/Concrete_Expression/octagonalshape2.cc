@@ -771,6 +771,29 @@ cancelled_unary_filters() {
   return ok;
 }
 
+bool
+cancelled_binary_filters() {
+  const Variable A(0);
+  const Variable C(2);
+  const Variable D(3);
+  const C_Polyhedron domain(4);
+  bool ok = true;
+  for (int first_sign : {-1, 1}) {
+    for (int second_sign : {-1, 1}) {
+      const FP_Linear_Form left(first_sign*A + second_sign*D + C);
+      const FP_Linear_Form right(C + 2);
+      C_Polyhedron literal(domain);
+      literal.add_constraint(first_sign*A + second_sign*D <= 2);
+      ok &= check_literal_octagonal_filter(domain, literal, literal,
+                                          left, right,
+                                          "*** shared free C: +/-A+/-D<=2 ***");
+    }
+  }
+  return ok;
+}
+
+// A unit endpoint is extremal because the sign of A is known. The other
+// endpoint is zero or a nonzero dyadic value; no uncertain values are shared.
 } //namespace
 
 BEGIN_MAIN
@@ -790,4 +813,5 @@ BEGIN_MAIN
   DO_TEST(mixed_sparse_interval_refinement);
   DO_TEST(sign_dispatch_refinement);
   DO_TEST(cancelled_unary_filters);
+  DO_TEST(cancelled_binary_filters);
 END_MAIN
