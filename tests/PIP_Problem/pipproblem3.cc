@@ -20,6 +20,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <vector>
+#include <stdexcept>
+#include <initializer_list>
 
 namespace {
 
@@ -167,6 +170,287 @@ test04() {
   return ok;
 }
 
+
+Coefficient
+history_expression_value(const Linear_Expression& expression,
+                         const std::vector<Coefficient>& values) {
+  Coefficient result = expression.inhomogeneous_term();
+  for (auto i = expression.begin(), end = expression.end(); i != end; ++i) {
+    result += *i * values.at(i.variable().id());
+  }
+  return result;
+}
+
+bool
+history_tree_values(const PIP_Tree_Node* node,
+                    std::vector<Coefficient> values,
+                    const std::vector<Variable>& variables,
+                    std::vector<Coefficient>& answer) {
+  if (node == nullptr) {
+    return false;
+  }
+  for (auto i = node->art_parameter_begin(), end = node->art_parameter_end();
+       i != end; ++i) {
+    const Coefficient numerator = history_expression_value(*i, values);
+    const Coefficient& denominator = i->denominator();
+    Coefficient quotient = numerator / denominator;
+    if (numerator < 0 && numerator % denominator != 0) {
+      --quotient;
+    }
+    values.push_back(quotient);
+  }
+  bool guard = true;
+  const Constraint_System& constraints = node->constraints();
+  for (auto i = constraints.begin(), end = constraints.end(); i != end; ++i) {
+    const Coefficient value
+      = history_expression_value(Linear_Expression(i->expression()), values);
+    if (i->is_equality() ? value != 0
+                        : (i->is_strict_inequality() ? value <= 0 : value < 0)) {
+      guard = false;
+      break;
+    }
+  }
+  if (const PIP_Decision_Node* decision = node->as_decision()) {
+    return history_tree_values(decision->child_node(guard), values,
+                               variables, answer);
+  }
+  if (!guard) {
+    return false;
+  }
+  const PIP_Solution_Node* solution = node->as_solution();
+  if (solution == nullptr) {
+    throw std::runtime_error("unknown PIP node kind");
+  }
+  auto output = answer.begin();
+  for (const Variable& variable : variables) {
+    *output = history_expression_value(
+      solution->parametric_values(variable), values);
+    ++output;
+  }
+  return true;
+}
+
+bool
+check_history_values(PIP_Problem& problem,
+                     std::initializer_list<int> input,
+                     std::initializer_list<Variable> variables,
+                     std::initializer_list<int> expected,
+                     bool expected_feasible = true) {
+  // The parameter assignment must satisfy the problem's initial context.
+  // The tree may omit guards already implied by that context.
+  // The borrowed root and its expressions are used only during this call.
+  // No view survives any subsequent constraint/dimension/problem mutation.
+  const PIP_Tree tree = problem.optimizing_solution();
+  if (!problem.OK() || (tree != nullptr && !tree->OK())
+      || input.size() != problem.space_dimension()
+      || variables.size() != expected.size()) {
+    return false;
+  }
+  std::vector<Coefficient> values;
+  for (const int value : input) {
+    values.push_back(Coefficient(value));
+  }
+  std::vector<Coefficient> answer(variables.size());
+  const bool feasible = history_tree_values(
+    tree, values, std::vector<Variable>(variables), answer);
+  bool ok = feasible == expected_feasible;
+  if (feasible) {
+    ok &= answer.size() == expected.size();
+    auto i = answer.begin();
+    for (const int value : expected) {
+      if (i == answer.end() || *i != value) {
+        ok = false;
+        break;
+      }
+      ++i;
+    }
+  }
+  if (!ok) {
+    nout << "history oracle: expected feasible=" << expected_feasible
+         << ", got " << feasible << ", input:";
+    for (const int value : input) {
+      nout << ' ' << value;
+    }
+    if (feasible) {
+      nout << ", actual:";
+      for (const Coefficient& value : answer) {
+        nout << ' ' << value;
+      }
+    }
+    nout << endl;
+  }
+  return ok;
+}
+
+bool
+pending_variable_becomes_parameter() {
+  const Variable x(0), y(1), n(2);
+  PIP_Problem problem(2);
+  problem.add_constraint(3*x >= 1);
+  problem.add_constraint(3*y >= 4);
+  bool ok = check_history_values(problem, {0, 0}, {x, y}, {1, 2});
+  // Only the newly appended, still unprocessed variable may become a
+  // parameter. Processed variables are explicitly rejected by the API.
+  problem.add_space_dimensions_and_embed(1, 0);
+  problem.add_to_parameter_space_dimensions(Variables_Set(n));
+  problem.add_constraint(3*x >= n + 1);
+  problem.add_constraint(3*y >= n + 4);
+  for (int nv = 0; nv <= 12; ++nv) {
+    const int first = (nv + 3) / 3;
+    ok &= check_history_values(problem, {0, 0, nv}, {x, y},
+                               {first, first + 1});
+  }
+  return ok;
+}
+
+bool
+incremental_shared_ceiling_rows() {
+  const Variable x(0), y(1), n(2);
+  PIP_Problem problem(3);
+  problem.add_to_parameter_space_dimensions(Variables_Set(n));
+  problem.add_constraint(3*x >= n);
+  bool ok = true;
+  for (int nv = 0; nv <= 12; ++nv) {
+    ok &= check_history_values(problem, {0, 0, nv}, {x, y},
+                               {(nv + 2) / 3, 0});
+  }
+  problem.add_constraint(3*y >= n);
+  for (int nv = 0; nv <= 12; ++nv) {
+    const int ceiling = (nv + 2) / 3;
+    ok &= check_history_values(problem, {0, 0, nv}, {x, y},
+                               {ceiling, ceiling});
+  }
+  return ok;
+}
+
+bool
+incremental_chained_divisibility() {
+  const Variable x(0), y(1), n(2);
+  PIP_Problem problem(3);
+  problem.add_to_parameter_space_dimensions(Variables_Set(n));
+  problem.add_constraint(2*x == n);
+  bool ok = true;
+  for (int nv = 0; nv <= 18; ++nv) {
+    ok &= check_history_values(problem, {0, 0, nv}, {x, y},
+                               {nv / 2, 0}, nv % 2 == 0);
+  }
+  problem.add_constraint(3*y == x);
+  for (int nv = 0; nv <= 18; ++nv) {
+    ok &= check_history_values(problem, {0, 0, nv}, {x, y},
+                               {nv / 2, nv / 6}, nv % 6 == 0);
+  }
+  return ok;
+}
+
+bool
+appended_parameter_after_ceiling_cuts() {
+  const Variable x(0), y(1), n(2), m(3);
+  PIP_Problem problem(3);
+  problem.add_to_parameter_space_dimensions(Variables_Set(n));
+  problem.add_constraint(3*x >= n + 1);
+  problem.add_constraint(3*y >= n + 4);
+  bool ok = check_history_values(problem, {0, 0, 5}, {x, y}, {2, 3});
+  problem.add_space_dimensions_and_embed(0, 1);
+  problem.add_constraint(3*y >= m + 4);
+  for (int nv = 0; nv <= 6; ++nv) {
+    for (int mv = 0; mv <= 6; ++mv) {
+      const int first = (nv + 3) / 3;
+      const int second = ((nv > mv ? nv : mv) + 6) / 3;
+      ok &= check_history_values(problem, {0, 0, nv, mv}, {x, y},
+                                 {first, second});
+    }
+  }
+  return ok;
+}
+
+bool
+appended_variable_after_ceiling_cuts() {
+  const Variable x(0), y(1), n(2), z(3);
+  PIP_Problem problem(3);
+  problem.add_to_parameter_space_dimensions(Variables_Set(n));
+  problem.add_constraint(3*x >= n);
+  problem.add_constraint(3*y >= n);
+  bool ok = check_history_values(problem, {0, 0, 5}, {x, y}, {2, 2});
+  problem.add_space_dimensions_and_embed(1, 0);
+  problem.add_constraint(3*z >= x + y + 1);
+  for (int nv = 0; nv <= 12; ++nv) {
+    const int ceiling = (nv + 2) / 3;
+    const int last = (2*ceiling + 3) / 3;
+    ok &= check_history_values(problem, {0, 0, nv, 0}, {x, y, z},
+                               {ceiling, ceiling, last});
+  }
+  return ok;
+}
+
+bool
+context_prunes_residue_branches() {
+  const Variable x(0), y(1), n(2);
+  PIP_Problem problem(3);
+  problem.add_to_parameter_space_dimensions(Variables_Set(n));
+  problem.add_constraint(3*x + 2*y == n);
+  bool ok = true;
+  for (int nv = 0; nv <= 12; ++nv) {
+    const int first = nv % 2;
+    ok &= check_history_values(problem, {0, 0, nv}, {x, y},
+                               {first, (nv - 3*first) / 2}, nv != 1);
+  }
+  problem.add_constraint(n >= 3);
+  for (int nv = 3; nv <= 12; ++nv) {
+    const int first = nv % 2;
+    ok &= check_history_values(problem, {0, 0, nv}, {x, y},
+                               {first, (nv - 3*first) / 2});
+  }
+  problem.add_constraint(n <= 8);
+  for (int nv = 3; nv <= 8; ++nv) {
+    const int first = nv % 2;
+    ok &= check_history_values(problem, {0, 0, nv}, {x, y},
+                               {first, (nv - 3*first) / 2});
+  }
+  return ok;
+}
+
+bool
+unsolved_copy_with_independent_cutoff() {
+  const Variable x(0), y(1), n(2);
+  PIP_Problem original(3);
+  original.add_to_parameter_space_dimensions(Variables_Set(n));
+  original.add_constraint(3*x >= n + 1);
+  original.add_constraint(3*y >= n + 4);
+  PIP_Problem restricted(original);
+  restricted.add_constraint(x <= 1);
+  bool ok = true;
+  for (int nv = 0; nv <= 8; ++nv) {
+    const int first = (nv + 3) / 3;
+    ok &= check_history_values(original, {0, 0, nv}, {x, y},
+                               {first, first + 1});
+    ok &= check_history_values(restricted, {0, 0, nv}, {x, y},
+                               {first, first + 1}, nv <= 2);
+  }
+  return ok;
+}
+
+bool
+solved_copy_with_independent_context() {
+  const Variable x(0), y(1), n(2);
+  PIP_Problem original(3);
+  original.add_to_parameter_space_dimensions(Variables_Set(n));
+  original.add_constraint(3*x + 2*y == n);
+  bool ok = check_history_values(original, {0, 0, 5}, {x, y}, {1, 1});
+  PIP_Problem snapshot(original);
+  original.add_constraint(n >= 4);
+  for (int nv = 0; nv <= 9; ++nv) {
+    const int first = nv % 2;
+    ok &= check_history_values(snapshot, {0, 0, nv}, {x, y},
+                               {first, (nv - 3*first) / 2}, nv != 1);
+    if (nv >= 4) {
+      ok &= check_history_values(original, {0, 0, nv}, {x, y},
+                                 {first, (nv - 3*first) / 2});
+    }
+  }
+  return ok;
+}
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -174,4 +458,12 @@ BEGIN_MAIN
   DO_TEST_F8(test02);
   DO_TEST_F8(test03);
   DO_TEST(test04);
+  DO_TEST(pending_variable_becomes_parameter);
+  DO_TEST(incremental_shared_ceiling_rows);
+  DO_TEST(incremental_chained_divisibility);
+  DO_TEST(appended_parameter_after_ceiling_cuts);
+  DO_TEST(appended_variable_after_ceiling_cuts);
+  DO_TEST(context_prunes_residue_branches);
+  DO_TEST(unsolved_copy_with_independent_cutoff);
+  DO_TEST(solved_copy_with_independent_context);
 END_MAIN
