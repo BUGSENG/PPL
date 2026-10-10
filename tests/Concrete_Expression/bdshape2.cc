@@ -762,6 +762,28 @@ upper_only_right_coefficient() {
 
 
 
+bool
+sparse_left_pair_filter() {
+  const Variable A(0), B(1), C(2), D(3);
+  C_Polyhedron input(4);
+  input.add_constraint(A >= 0);
+  input.add_constraint(A <= 3);
+  input.add_constraint(B >= 0);
+  input.add_constraint(B <= 3);
+  input.add_constraint(C == 7);
+  input.add_constraint(D >= 0);
+  input.add_constraint(D <= 1);
+  FP_Linear_Form left(D);
+  left *= bounded_coefficient(0, 1);
+  left += A;
+  const FP_Linear_Form right(B + 1);
+  C_Polyhedron expected(input);
+  // c=0 is the least left-hand value; D stays independent and C is
+  // absent from both forms. The exact relation is A-B<=1.
+  expected.add_constraint(A - B <= 1);
+  return check_sparse_interval_filter(input, left, right, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -784,4 +806,5 @@ BEGIN_MAIN
   DO_TEST(constant_left_nonunit_refinement);
   DO_TEST(upper_only_left_coefficient);
   DO_TEST(upper_only_right_coefficient);
+  DO_TEST(sparse_left_pair_filter);
 END_MAIN
