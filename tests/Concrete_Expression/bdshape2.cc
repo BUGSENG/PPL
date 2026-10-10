@@ -695,6 +695,52 @@ constant_left_nonunit_refinement() {
     && left == saved_left && right == saved_right;
 }
 
+FP_Interval
+bounded_coefficient(int lower, int upper) {
+  FP_Interval result(lower);
+  result.join_assign(upper);
+  return result;
+}
+
+bool
+check_sparse_interval_filter(const C_Polyhedron& initial,
+                             const FP_Linear_Form& left,
+                             const FP_Linear_Form& right,
+                             const C_Polyhedron& expected) {
+  const FP_BD_Shape input(initial);
+  const FP_BD_Shape saved_input(input);
+  const FP_Linear_Form saved_left(left);
+  const FP_Linear_Form saved_right(right);
+  FP_BD_Shape result(input);
+  result.refine_with_linear_form_inequality(left, right);
+  print_constraints(result, "*** sparse interval filter ***");
+  print_constraints(expected, "*** independent geometric oracle ***");
+  return result.OK() && result.space_dimension() == initial.space_dimension()
+    && C_Polyhedron(result) == expected
+    && input.OK() && input == saved_input
+    && C_Polyhedron(input) == initial
+    && left.OK() && right.OK()
+    && left == saved_left && right == saved_right;
+}
+
+bool
+upper_only_left_coefficient() {
+  const Variable A(0), D(3);
+  C_Polyhedron input(4);
+  input.add_constraint(A >= 0);
+  input.add_constraint(A <= 2);
+  input.add_constraint(D >= 1);
+  input.add_constraint(D <= 2);
+  FP_Linear_Form left(D);
+  left *= bounded_coefficient(0, 1);
+  left += FP_Interval(1);
+  const FP_Linear_Form right(A);
+  C_Polyhedron expected(input);
+  // For D>0, some c in [0,1] satisfies c*D+1<=A exactly when A>=1.
+  expected.add_constraint(A >= 1);
+  return check_sparse_interval_filter(input, left, right, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -715,4 +761,5 @@ BEGIN_MAIN
   DO_TEST(general_refine_unary_bounds);
   DO_TEST(multi_right_refinement);
   DO_TEST(constant_left_nonunit_refinement);
+  DO_TEST(upper_only_left_coefficient);
 END_MAIN
