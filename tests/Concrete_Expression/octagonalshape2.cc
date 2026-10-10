@@ -678,6 +678,99 @@ sign_dispatch_refinement() {
   return ok;
 }
 
+
+// Compare all unary and binary octagonal support directions using the exact
+// polyhedral optimizer, independently of interval and octagonal arithmetic.
+bool
+same_octagonal_supports(const C_Polyhedron& exact,
+                       const C_Polyhedron& literal) {
+  const dimension_type dim = exact.space_dimension();
+  if (literal.space_dimension() != dim || exact.is_empty()
+      || literal.is_empty() || !literal.contains(exact))
+    return false;
+  const auto same_support = [&](const Linear_Expression& expression) {
+    Coefficient exact_n, exact_d, literal_n, literal_d;
+    bool exact_attained, literal_attained;
+    const bool exact_bounded
+      = exact.maximize(expression, exact_n, exact_d, exact_attained);
+    const bool literal_bounded
+      = literal.maximize(expression, literal_n, literal_d, literal_attained);
+    return exact_bounded == literal_bounded
+      && (!exact_bounded
+          || (exact_n * literal_d == literal_n * exact_d
+              && exact_attained && literal_attained));
+  };
+  for (dimension_type i = 0; i != dim; ++i) {
+    const Variable first(i);
+    for (int first_sign : {-1, 1}) {
+      if (!same_support(first_sign * first))
+        return false;
+      for (dimension_type j = i + 1; j != dim; ++j) {
+        const Variable second(j);
+        for (int second_sign : {-1, 1})
+          if (!same_support(first_sign * first + second_sign * second))
+            return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+check_literal_octagonal_filter(const C_Polyhedron& domain,
+                               const C_Polyhedron& literal,
+                               const C_Polyhedron& exact,
+                               const FP_Linear_Form& left,
+                               const FP_Linear_Form& right,
+                               const char* label,
+                               bool generalized = false,
+                               Relation_Symbol relsym = LESS_OR_EQUAL) {
+  const FP_Octagonal_Shape input(domain);
+  const FP_Linear_Form saved_left(left);
+  const FP_Linear_Form saved_right(right);
+  FP_Octagonal_Shape result(input);
+  if (generalized)
+    result.generalized_refine_with_linear_form_inequality(left, right, relsym);
+  else
+    result.refine_with_linear_form_inequality(left, right);
+  // Run the filter before result queries or printing close its matrix.
+  const bool valid = result.OK() && result.space_dimension() == 4;
+  const C_Polyhedron actual(result);
+  print_constraints(result, label);
+  print_constraints(literal, "*** literal octagonal result ***");
+  return valid && actual == literal
+    && domain.OK() && literal.OK() && exact.OK()
+    && domain.space_dimension() == 4 && literal.space_dimension() == 4
+    && exact.space_dimension() == 4 && input.OK()
+    && C_Polyhedron(input) == domain
+    && left.OK() && right.OK() && left == saved_left && right == saved_right
+    && same_octagonal_supports(exact, literal);
+}
+
+// Only exact singleton coefficients are cancelled across the two arguments.
+bool
+cancelled_unary_filters() {
+  const Variable A(0);
+  const Variable D(3);
+  const C_Polyhedron domain(4);
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    const FP_Linear_Form expression(sign*A + D);
+    const FP_Linear_Form translated(D + 2);
+    C_Polyhedron upper(domain);
+    upper.add_constraint(sign*A <= 2);
+    ok &= check_literal_octagonal_filter(domain, upper, upper,
+                                        expression, translated,
+                                        "*** shared free D: +/-A<=2 ***");
+    C_Polyhedron lower(domain);
+    lower.add_constraint(sign*A >= 2);
+    ok &= check_literal_octagonal_filter(domain, lower, lower,
+                                        translated, expression,
+                                        "*** shared free D: +/-A>=2 ***");
+  }
+  return ok;
+}
+
 } //namespace
 
 BEGIN_MAIN
@@ -696,4 +789,5 @@ BEGIN_MAIN
   DO_TEST(right_sparse_interval_refinement);
   DO_TEST(mixed_sparse_interval_refinement);
   DO_TEST(sign_dispatch_refinement);
+  DO_TEST(cancelled_unary_filters);
 END_MAIN
