@@ -545,6 +545,55 @@ unbounded_fractional_anchor() {
   return true;
 }
 
+
+// New embedded coordinates have independent maxima B=1 and C=2/3, then C=0.
+bool
+mixed_dimension_extension() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Constraint_System constraints;
+  constraints.insert(A >= 0);
+  constraints.insert(2*A <= 5);
+  MIP_Problem mip(1, constraints, 3*A + 1, MAXIMIZATION);
+  mip.add_to_integer_space_dimensions(Variables_Set(A));
+  bool ok = check_branch_optimum(mip, 7, 1, point(2*A));
+  mip.add_space_dimensions_and_embed(2);
+  mip.add_constraint(B >= 0);
+  mip.add_constraint(2*B <= 3);
+  mip.add_constraint(C >= 0);
+  mip.add_constraint(3*C <= 2);
+  mip.add_to_integer_space_dimensions(Variables_Set(B));
+  if (!mip.OK()) {
+    return false;
+  }
+  mip.set_objective_function(3*A + 2*B + C);
+  ok &= mip.space_dimension() == 3
+    && check_branch_optimum(mip, 26, 3, point(6*A + 3*B + 2*C, 3));
+  mip.add_to_integer_space_dimensions(Variables_Set(C));
+  return ok && check_branch_optimum(mip, 8, 1, point(2*A + B + 0*C));
+}
+
+
+// A cached real optimum 3/2 is pending when A is then declared integral.
+bool
+pending_existing_integer_objective() {
+  const Variable A(0);
+  Constraint_System constraints;
+  constraints.insert(A >= 0);
+  constraints.insert(2*A <= 3);
+  MIP_Problem mip(1, constraints, A, MAXIMIZATION);
+  if (!check_branch_optimum(mip, 3, 2, point(3*A, 2))) {
+    return false;
+  }
+  mip.add_to_integer_space_dimensions(Variables_Set(A));
+  if (!mip.OK()) {
+    return false;
+  }
+  mip.set_objective_function(A + 1);
+  return check_branch_optimum(mip, 2, 1, point(A));
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -567,4 +616,6 @@ BEGIN_MAIN
   DO_TEST(copy_solved_mixed_rational);
   DO_TEST(mixed_bounded_unbounded_swap);
   DO_TEST(unbounded_fractional_anchor);
+  DO_TEST(mixed_dimension_extension);
+  DO_TEST(pending_existing_integer_objective);
 END_MAIN

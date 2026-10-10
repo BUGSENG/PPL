@@ -2414,7 +2414,7 @@ PPL::MIP_Problem::OK() const {
 
     // Check that every integer declared variable is really integer.
     // in the solution found.
-    if (!i_variables.empty()) {
+    if (status != PARTIALLY_SATISFIABLE && !i_variables.empty()) {
       PPL_DIRTY_TEMP_COEFFICIENT(gcd);
       // TODO: This can be optimized more, exploiting the (possible)
       // sparseness of last_generator, if the size of i_variables is expected
