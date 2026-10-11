@@ -495,6 +495,142 @@ test16() {
   return false;
 }
 
+
+// All new endpoints are dyadic, so each configured interval type represents
+// the independently calculated preimage exactly.
+bool
+literal_preimage_result(const TBox& actual, const Rational_Box& expected) {
+  print_constraints(actual, "*** bounded preimage ***");
+  print_constraints(expected, "*** independently calculated preimage ***");
+  return actual.OK() && Rational_Box(actual) == expected;
+}
+
+// [A+1,A+3] meets (2,+infinity) precisely when A+3 > 2.
+bool
+open_lower_halfline_translation() {
+  const Variable A(0), B(1);
+  TBox actual(2);
+  actual.add_constraint(A > 2);
+  actual.add_constraint(B >= -2);
+  actual.add_constraint(B <= 1);
+  actual.bounded_affine_preimage(A, A + 1, A + 3);
+  Rational_Box expected(2);
+  expected.add_constraint(A > -1);
+  expected.add_constraint(B >= -2);
+  expected.add_constraint(B <= 1);
+  return literal_preimage_result(actual, expected);
+}
+
+// [-2*A+1,-2*A+3] meets [2,+infinity) iff A <= 1/2.
+bool
+closed_lower_halfline_reflection() {
+  const Variable A(0), B(1);
+  TBox actual(2);
+  actual.add_constraint(A >= 2);
+  actual.add_constraint(B >= -2);
+  actual.add_constraint(B <= 1);
+  actual.bounded_affine_preimage(A, -2*A + 1, -2*A + 3);
+  Rational_Box expected(2);
+  expected.add_constraint(2*A <= 1);
+  expected.add_constraint(B >= -2);
+  expected.add_constraint(B <= 1);
+  return literal_preimage_result(actual, expected);
+}
+
+// [A-1,A+1] meets (-infinity,3/2) precisely when A < 5/2.
+bool
+open_upper_halfline_scaled_translation() {
+  const Variable A(0), B(1);
+  TBox actual(2);
+  actual.add_constraint(2*A < 3);
+  actual.add_constraint(B >= -2);
+  actual.add_constraint(B <= 1);
+  actual.bounded_affine_preimage(A, 2*A - 2, 2*A + 2, 2);
+  Rational_Box expected(2);
+  expected.add_constraint(2*A < 5);
+  expected.add_constraint(B >= -2);
+  expected.add_constraint(B <= 1);
+  return literal_preimage_result(actual, expected);
+}
+
+// The negative denominator gives [A+2,A+4], which meets
+// (-infinity,1/2] precisely when A <= -3/2.
+bool
+closed_upper_halfline_negative_denominator() {
+  const Variable A(0), B(1);
+  TBox actual(2);
+  actual.add_constraint(2*A <= 1);
+  actual.add_constraint(B >= -2);
+  actual.add_constraint(B <= 1);
+  actual.bounded_affine_preimage(A, -2*A - 4, -2*A - 8, -2);
+  Rational_Box expected(2);
+  expected.add_constraint(2*A <= -3);
+  expected.add_constraint(B >= -2);
+  expected.add_constraint(B <= 1);
+  return literal_preimage_result(actual, expected);
+}
+
+// With an unrestricted output coordinate, feasibility is just A-2 <= -A+2.
+bool
+unbounded_output_ordered_bounds() {
+  const Variable A(0), B(1);
+  TBox actual(2);
+  actual.add_constraint(B >= -2);
+  actual.add_constraint(B <= 1);
+  actual.bounded_affine_preimage(A, A - 2, -A + 2);
+  Rational_Box expected(2);
+  expected.add_constraint(A <= 2);
+  expected.add_constraint(B >= -2);
+  expected.add_constraint(B <= 1);
+  return literal_preimage_result(actual, expected);
+}
+
+// For denominator -1, the lower endpoint exceeds the upper one for every A.
+bool
+unbounded_output_reversed_negative_bounds() {
+  const Variable A(0), B(1);
+  TBox actual(2);
+  actual.add_constraint(B >= -2);
+  actual.add_constraint(B <= 1);
+  actual.bounded_affine_preimage(A, 2*A + 1, 2*A + 3, -1);
+  const Rational_Box expected(2, EMPTY);
+  return literal_preimage_result(actual, expected);
+}
+
+// A' = A+B, A' >= 0 and 0 <= B < 1 admit precisely A > -1.
+// Equality A=-1 would require the excluded supremum B=1.
+bool
+closed_output_excluded_rhs_supremum() {
+  const Variable A(0), B(1);
+  TBox actual(2);
+  actual.add_constraint(A >= 0);
+  actual.add_constraint(B >= 0);
+  actual.add_constraint(B < 1);
+  actual.bounded_affine_preimage(A, A + B, A + B);
+  Rational_Box expected(2);
+  expected.add_constraint(A > -1);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(B < 1);
+  return literal_preimage_result(actual, expected);
+}
+
+// A' = A+B, A' <= 0 and -1 < B <= 0 admit precisely A < 1.
+// Equality A=1 would require the excluded infimum B=-1.
+bool
+closed_output_excluded_rhs_infimum() {
+  const Variable A(0), B(1);
+  TBox actual(2);
+  actual.add_constraint(A <= 0);
+  actual.add_constraint(B > -1);
+  actual.add_constraint(B <= 0);
+  actual.bounded_affine_preimage(A, A + B, A + B);
+  Rational_Box expected(2);
+  expected.add_constraint(A < 1);
+  expected.add_constraint(B > -1);
+  expected.add_constraint(B <= 0);
+  return literal_preimage_result(actual, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -514,4 +650,12 @@ BEGIN_MAIN
   DO_TEST(test14);
   DO_TEST(test15);
   DO_TEST(test16);
+  DO_TEST(open_lower_halfline_translation);
+  DO_TEST(closed_lower_halfline_reflection);
+  DO_TEST(open_upper_halfline_scaled_translation);
+  DO_TEST(closed_upper_halfline_negative_denominator);
+  DO_TEST(unbounded_output_ordered_bounds);
+  DO_TEST(unbounded_output_reversed_negative_bounds);
+  DO_TEST(closed_output_excluded_rhs_supremum);
+  DO_TEST(closed_output_excluded_rhs_infimum);
 END_MAIN
