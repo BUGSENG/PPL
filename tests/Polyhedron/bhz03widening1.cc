@@ -944,6 +944,99 @@ nnc_h79_hull_progress() {
   return true;
 }
 
+
+typedef Pointset_Powerset<C_Polyhedron> Closed_Certificate_Set;
+
+bool
+check_bhrz_history_step(Closed_Certificate_Set& current,
+                       const Closed_Certificate_Set& previous,
+                       const Closed_Certificate_Set& expected) {
+  if (!current.OK() || !previous.OK()
+      || !previous.definitely_entails(current))
+    return false;
+  const Closed_Certificate_Set input(current);
+  const Closed_Certificate_Set old(previous);
+  current.BHZ03_widening_assign<BHRZ03_Certificate>
+    (previous, widen_fun_ref(&Polyhedron::H79_widening_assign));
+  using namespace IO_Operators;
+  nout << "BHRZ certificate history: " << current << endl
+       << "literal expected set: " << expected << endl;
+  return current.OK() && previous.OK()
+    && previous.geometrically_equals(old)
+    && current.geometrically_covers(input)
+    && current.geometrically_covers(previous)
+    && current.geometrically_equals(expected);
+}
+
+// Releasing A increases lineality without changing affine dimension.
+// Subsequent B growth removes one bound, then moving the remaining
+// bound reaches the universe. All three steps retain the prior set.
+bool
+lineality_strip_halfplane_universe_history() {
+  const Variable A(0);
+  const Variable B(1);
+  C_Polyhedron first(2);
+  first.add_constraint(A >= 0);
+  first.add_constraint(A <= 1);
+  first.add_constraint(B >= 0);
+  first.add_constraint(B <= 1);
+  C_Polyhedron second(first);
+  second.affine_image(A, A + 2);
+  Closed_Certificate_Set previous(first);
+  previous.add_disjunct(second);
+  C_Polyhedron strip(2);
+  strip.add_constraint(B >= 0);
+  strip.add_constraint(B <= 1);
+  Closed_Certificate_Set current(strip);
+  const Closed_Certificate_Set expected_strip(strip);
+  if (!check_bhrz_history_step(current, previous, expected_strip))
+    return false;
+  previous = current;
+  C_Polyhedron wider_strip(2);
+  wider_strip.add_constraint(B >= 0);
+  wider_strip.add_constraint(B <= 2);
+  current = Closed_Certificate_Set(wider_strip);
+  C_Polyhedron halfplane(2);
+  halfplane.add_constraint(B >= 0);
+  const Closed_Certificate_Set expected_halfplane(halfplane);
+  if (!check_bhrz_history_step(current, previous, expected_halfplane))
+    return false;
+  previous = current;
+  halfplane = C_Polyhedron(2);
+  halfplane.add_constraint(B >= -1);
+  current = Closed_Certificate_Set(halfplane);
+  const Closed_Certificate_Set universe(2);
+  if (!check_bhrz_history_step(current, previous, universe))
+    return false;
+  previous = current;
+  return check_bhrz_history_step(current, previous, universe);
+}
+
+// The old oblique cone has a non-axis ray. Enlarging it to the positive
+// quadrant changes its recession geometry without introducing lineality
+// or changing its affine dimension, and certificate progress retains it.
+bool
+oblique_cone_axis_ray_progress() {
+  const Variable A(0);
+  const Variable B(1);
+  C_Polyhedron cone(2);
+  cone.add_constraint(A >= 0);
+  cone.add_constraint(B >= A);
+  const Closed_Certificate_Set previous(cone);
+  C_Polyhedron quadrant(2);
+  quadrant.add_constraint(A >= 0);
+  quadrant.add_constraint(B >= 0);
+  Closed_Certificate_Set current(quadrant);
+  const Closed_Certificate_Set expected(quadrant);
+  if (!check_bhrz_history_step(current, previous, expected))
+    return false;
+  // Independent generator membership distinguishes the old cone from
+  // the new quadrant: (1,0) is newly admitted, (-1,0) remains excluded.
+  return current.relation_with(point(A)).implies(Poly_Gen_Relation::subsumes())
+    && !current.relation_with(point(-A))
+        .implies(Poly_Gen_Relation::subsumes());
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -962,4 +1055,6 @@ BEGIN_MAIN
   DO_TEST(nnc_h79_multiset_nonstabilization);
   DO_TEST(nnc_h79_mixed_affine_certificates);
   DO_TEST(nnc_h79_hull_progress);
+  DO_TEST(lineality_strip_halfplane_universe_history);
+  DO_TEST(oblique_cone_axis_ray_progress);
 END_MAIN
