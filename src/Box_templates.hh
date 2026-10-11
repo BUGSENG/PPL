@@ -2716,16 +2716,20 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (x_i.lower_is_boundary_infinity()) {
             goto maybe_refine_upper_1;
           }
-          r = assign_r(t_a, a_i, ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_1;
-          }
           r = assign_r(t_x, x_i.lower(), ROUND_DOWN);
           if (propagate_constraint_check_result(r, open)) {
             goto maybe_refine_upper_1;
           }
           if (x_i.lower_is_open()) {
             open = T_YES;
+          }
+          // A zero temporary endpoint removes this term; retain its openness.
+          if (t_x == 0) {
+            continue;
+          }
+          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_DOWN : ROUND_UP);
+          if (propagate_constraint_check_result(r, open)) {
+            goto maybe_refine_upper_1;
           }
           r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_DOWN);
           if (propagate_constraint_check_result(r, open)) {
@@ -2737,10 +2741,6 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (x_i.upper_is_boundary_infinity()) {
             goto maybe_refine_upper_1;
           }
-          r = assign_r(t_a, a_i, ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_1;
-          }
           r = assign_r(t_x, x_i.upper(), ROUND_UP);
           if (propagate_constraint_check_result(r, open)) {
             goto maybe_refine_upper_1;
@@ -2748,19 +2748,29 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (x_i.upper_is_open()) {
             open = T_YES;
           }
+          if (t_x == 0) {
+            continue;
+          }
+          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_DOWN : ROUND_UP);
+          if (propagate_constraint_check_result(r, open)) {
+            goto maybe_refine_upper_1;
+          }
           r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_DOWN);
           if (propagate_constraint_check_result(r, open)) {
             goto maybe_refine_upper_1;
           }
         }
       }
-      r = assign_r(t_a, a_k, ROUND_UP);
-      if (propagate_constraint_check_result(r, open)) {
-        goto maybe_refine_upper_1;
-      }
-      r = div_assign_r(t_bound, t_bound, t_a, ROUND_DOWN);
-      if (propagate_constraint_check_result(r, open)) {
-        goto maybe_refine_upper_1;
+      // A zero numerator is unaffected by coefficient rounding.
+      if (t_bound != 0) {
+        r = assign_r(t_a, a_k, t_bound < 0 ? ROUND_DOWN : ROUND_UP);
+        if (propagate_constraint_check_result(r, open)) {
+          goto maybe_refine_upper_1;
+        }
+        r = div_assign_r(t_bound, t_bound, t_a, ROUND_DOWN);
+        if (propagate_constraint_check_result(r, open)) {
+          goto maybe_refine_upper_1;
+        }
       }
 
       // Refine the lower bound of `seq[k]' with `t_bound'.
@@ -2801,16 +2811,19 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (x_i.upper_is_boundary_infinity()) {
             goto next_k;
           }
-          r = assign_r(t_a, a_i, ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
           r = assign_r(t_x, x_i.upper(), ROUND_UP);
           if (propagate_constraint_check_result(r, open)) {
             goto next_k;
           }
           if (x_i.upper_is_open()) {
             open = T_YES;
+          }
+          if (t_x == 0) {
+            continue;
+          }
+          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_UP : ROUND_DOWN);
+          if (propagate_constraint_check_result(r, open)) {
+            goto next_k;
           }
           r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_UP);
           if (propagate_constraint_check_result(r, open)) {
@@ -2822,10 +2835,6 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (x_i.lower_is_boundary_infinity()) {
             goto next_k;
           }
-          r = assign_r(t_a, a_i, ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
           r = assign_r(t_x, x_i.lower(), ROUND_DOWN);
           if (propagate_constraint_check_result(r, open)) {
             goto next_k;
@@ -2833,19 +2842,28 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (x_i.lower_is_open()) {
             open = T_YES;
           }
+          if (t_x == 0) {
+            continue;
+          }
+          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_UP : ROUND_DOWN);
+          if (propagate_constraint_check_result(r, open)) {
+            goto next_k;
+          }
           r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_UP);
           if (propagate_constraint_check_result(r, open)) {
             goto next_k;
           }
         }
       }
-      r = assign_r(t_a, a_k, ROUND_DOWN);
-      if (propagate_constraint_check_result(r, open)) {
-        goto next_k;
-      }
-      r = div_assign_r(t_bound, t_bound, t_a, ROUND_UP);
-      if (propagate_constraint_check_result(r, open)) {
-        goto next_k;
+      if (t_bound != 0) {
+        r = assign_r(t_a, a_k, t_bound < 0 ? ROUND_UP : ROUND_DOWN);
+        if (propagate_constraint_check_result(r, open)) {
+          goto next_k;
+        }
+        r = div_assign_r(t_bound, t_bound, t_a, ROUND_UP);
+        if (propagate_constraint_check_result(r, open)) {
+          goto next_k;
+        }
       }
 
       // Refine the upper bound of seq[k] with t_bound.
@@ -2885,16 +2903,19 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (x_i.lower_is_boundary_infinity()) {
             goto maybe_refine_upper_2;
           }
-          r = assign_r(t_a, a_i, ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_2;
-          }
           r = assign_r(t_x, x_i.lower(), ROUND_DOWN);
           if (propagate_constraint_check_result(r, open)) {
             goto maybe_refine_upper_2;
           }
           if (x_i.lower_is_open()) {
             open = T_YES;
+          }
+          if (t_x == 0) {
+            continue;
+          }
+          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_DOWN : ROUND_UP);
+          if (propagate_constraint_check_result(r, open)) {
+            goto maybe_refine_upper_2;
           }
           // A lower numerator bound gives an upper bound after division
           // by the negative coefficient a_k.
@@ -2908,10 +2929,6 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (x_i.upper_is_boundary_infinity()) {
             goto maybe_refine_upper_2;
           }
-          r = assign_r(t_a, a_i, ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_2;
-          }
           r = assign_r(t_x, x_i.upper(), ROUND_UP);
           if (propagate_constraint_check_result(r, open)) {
             goto maybe_refine_upper_2;
@@ -2919,19 +2936,28 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (x_i.upper_is_open()) {
             open = T_YES;
           }
+          if (t_x == 0) {
+            continue;
+          }
+          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_DOWN : ROUND_UP);
+          if (propagate_constraint_check_result(r, open)) {
+            goto maybe_refine_upper_2;
+          }
           r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_DOWN);
           if (propagate_constraint_check_result(r, open)) {
             goto maybe_refine_upper_2;
           }
         }
       }
-      r = assign_r(t_a, a_k, ROUND_UP);
-      if (propagate_constraint_check_result(r, open)) {
-        goto maybe_refine_upper_2;
-      }
-      r = div_assign_r(t_bound, t_bound, t_a, ROUND_UP);
-      if (propagate_constraint_check_result(r, open)) {
-        goto maybe_refine_upper_2;
+      if (t_bound != 0) {
+        r = assign_r(t_a, a_k, t_bound < 0 ? ROUND_UP : ROUND_DOWN);
+        if (propagate_constraint_check_result(r, open)) {
+          goto maybe_refine_upper_2;
+        }
+        r = div_assign_r(t_bound, t_bound, t_a, ROUND_UP);
+        if (propagate_constraint_check_result(r, open)) {
+          goto maybe_refine_upper_2;
+        }
       }
       // Refine the upper bound of seq[k] with t_bound.
       if (open == T_MAYBE
@@ -2971,16 +2997,19 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (x_i.upper_is_boundary_infinity()) {
             goto next_k;
           }
-          r = assign_r(t_a, a_i, ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
           r = assign_r(t_x, x_i.upper(), ROUND_UP);
           if (propagate_constraint_check_result(r, open)) {
             goto next_k;
           }
           if (x_i.upper_is_open()) {
             open = T_YES;
+          }
+          if (t_x == 0) {
+            continue;
+          }
+          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_UP : ROUND_DOWN);
+          if (propagate_constraint_check_result(r, open)) {
+            goto next_k;
           }
           r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_UP);
           if (propagate_constraint_check_result(r, open)) {
@@ -2992,10 +3021,6 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (x_i.lower_is_boundary_infinity()) {
             goto next_k;
           }
-          r = assign_r(t_a, a_i, ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
           r = assign_r(t_x, x_i.lower(), ROUND_DOWN);
           if (propagate_constraint_check_result(r, open)) {
             goto next_k;
@@ -3003,19 +3028,28 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (x_i.lower_is_open()) {
             open = T_YES;
           }
+          if (t_x == 0) {
+            continue;
+          }
+          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_UP : ROUND_DOWN);
+          if (propagate_constraint_check_result(r, open)) {
+            goto next_k;
+          }
           r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_UP);
           if (propagate_constraint_check_result(r, open)) {
             goto next_k;
           }
         }
       }
-      r = assign_r(t_a, a_k, ROUND_DOWN);
-      if (propagate_constraint_check_result(r, open)) {
-        goto next_k;
-      }
-      r = div_assign_r(t_bound, t_bound, t_a, ROUND_DOWN);
-      if (propagate_constraint_check_result(r, open)) {
-        goto next_k;
+      if (t_bound != 0) {
+        r = assign_r(t_a, a_k, t_bound < 0 ? ROUND_DOWN : ROUND_UP);
+        if (propagate_constraint_check_result(r, open)) {
+          goto next_k;
+        }
+        r = div_assign_r(t_bound, t_bound, t_a, ROUND_DOWN);
+        if (propagate_constraint_check_result(r, open)) {
+          goto next_k;
+        }
       }
 
       // Refine the lower bound of seq[k] with t_bound.
