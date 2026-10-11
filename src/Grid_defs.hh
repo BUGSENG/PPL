@@ -1779,7 +1779,10 @@ public:
     The new space dimensions will be those having the highest indexes
     in the new grid, which is characterized by a system of congruences
     in which the variables running through the new dimensions are all
-    constrained to be equal to 0.  For instance, when starting from
+    constrained to be equal to 0.  This also applies to a nonempty
+    zero-dimensional grid: the result is the origin in the new space.
+    An empty grid remains empty.
+    For instance, when starting from
     the grid \f$\cL \sseq \Rset^2\f$ and adding a third space
     dimension, the result will be the grid
     \f[

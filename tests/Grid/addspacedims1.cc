@@ -442,6 +442,10 @@ test17() {
   gr.add_space_dimensions_and_project(13);
 
   Grid known_gr(13);
+  // Project adds zero coordinates even from R^0, whose sole point is ().
+  for (dimension_type dim = 0; dim < 13; ++dim) {
+    known_gr.add_congruence((Variable(dim) %= 0) / 0);
+  }
 
   bool ok = (gr == known_gr);
 
@@ -508,6 +512,74 @@ test19() {
   return ok;
 }
 
+// Existential removal gives R^0; embedding and zero extension then differ.
+static bool
+zero_dimension_project_embed_empty_history() {
+  const Variable A(0), B(1);
+  Grid source(2);
+  source.add_congruence((2*A %= 1) / 0);
+  source.add_congruence((3*B %= -2) / 0);
+  const Grid saved(source);
+  source.remove_higher_space_dimensions(0);
+  const Grid zero_universe(0);
+  bool ok = source == zero_universe && source.OK();
+  source.add_space_dimensions_and_project(0);
+  source.add_space_dimensions_and_embed(0);
+  ok &= source == zero_universe;
+
+  Grid projected(source), embedded(source);
+  projected.add_space_dimensions_and_project(2);
+  embedded.add_space_dimensions_and_embed(2);
+  Grid origin(2);
+  origin.add_congruence((A %= 0) / 0);
+  origin.add_congruence((B %= 0) / 0);
+  const Grid universe(2);
+  Grid nonzero(2, EMPTY);
+  nonzero.add_grid_generator(grid_point(A - 2*B));
+  ok &= projected == origin && embedded == universe;
+  ok &= !projected.contains(nonzero) && embedded.contains(nonzero);
+
+  Grid empty_project(0, EMPTY), empty_embed(0, EMPTY);
+  empty_project.add_space_dimensions_and_project(0);
+  empty_embed.add_space_dimensions_and_embed(0);
+  const Grid zero_empty(0, EMPTY);
+  ok &= empty_project == zero_empty && empty_embed == zero_empty;
+  empty_project.add_space_dimensions_and_project(2);
+  empty_embed.add_space_dimensions_and_embed(2);
+  const Grid empty(2, EMPTY);
+  ok &= empty_project == empty && empty_embed == empty;
+
+  // The independent point is (1/2,-2/3), not a reconstructed output.
+  Grid original(2, EMPTY);
+  original.add_grid_generator(grid_point(3*A - 4*B, 6));
+  print_congruences(projected, "*** zero-dimensional project history ***");
+  print_congruences(embedded, "*** zero-dimensional embed history ***");
+  return ok && saved == original && saved.OK()
+    && projected.OK() && embedded.OK()
+    && empty_project.OK() && empty_embed.OK();
+}
+
+// Zero extension composes, and both histories must equal the literal origin.
+static bool
+zero_dimension_project_composition_literal_origin() {
+  const Variable A(0), B(1);
+  Grid direct(0), staged(0);
+  direct.add_space_dimensions_and_project(2);
+  staged.add_space_dimensions_and_project(1);
+  Grid one_origin(1);
+  one_origin.add_congruence((A %= 0) / 0);
+  const bool first_stage = staged == one_origin && staged.OK();
+  staged.add_space_dimensions_and_project(1);
+
+  Grid origin(2);
+  origin.add_congruence((A %= 0) / 0);
+  origin.add_congruence((B %= 0) / 0);
+  print_congruences(direct, "*** direct zero extension by two ***");
+  print_congruences(staged, "*** successive zero extensions by one ***");
+  return first_stage && direct == origin && staged == origin
+    && direct == staged && direct.OK() && staged.OK();
+}
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -528,4 +600,6 @@ BEGIN_MAIN
   DO_TEST(test17);
   DO_TEST(test18);
   DO_TEST(test19);
+  DO_TEST(zero_dimension_project_embed_empty_history);
+  DO_TEST(zero_dimension_project_composition_literal_origin);
 END_MAIN

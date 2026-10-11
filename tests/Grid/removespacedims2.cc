@@ -361,6 +361,40 @@ independent_suffix_directions_then_zero_extension() {
 
 // Removing every coordinate is existential projection; subsequent embedding
 // adds free coordinates whereas project adds zero coordinates.
+bool
+zero_dimension_projection_and_embedding_history() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Congruence_System cgs;
+  cgs.insert(3*A - 6*B == 1);
+  cgs.insert((2*B %= 1) / 4);
+  cgs.insert(5*C == -2);
+  Grid actual(cgs);
+  const Grid saved(actual);
+  actual.remove_higher_space_dimensions(0);
+  Grid zero_universe(0);
+  bool ok = actual == zero_universe && actual.space_dimension() == 0;
+  ok &= actual.OK();
+
+  Grid embedded(actual);
+  Grid projected(actual);
+  embedded.add_space_dimensions_and_embed(2);
+  projected.add_space_dimensions_and_project(2);
+  Grid expected_embed(2);
+  Grid expected_project(2);
+  expected_project.add_congruence((A %= 0) / 0);
+  expected_project.add_congruence((B %= 0) / 0);
+  Grid original(3);
+  original.add_congruence((3*A - 6*B %= 1) / 0);
+  original.add_congruence((2*B %= 1) / 4);
+  original.add_congruence((5*C %= -2) / 0);
+  ok &= embedded == expected_embed && projected == expected_project;
+  ok &= embedded.OK() && projected.OK() && saved == original && saved.OK();
+  print_congruences(embedded, "*** embedded zero-dimensional universe ***");
+  print_congruences(projected, "*** projected zero-dimensional universe ***");
+  return ok;
+}
 
 bool
 latent_inconsistent_phase_dimension_history() {
@@ -415,5 +449,6 @@ BEGIN_MAIN
   DO_TEST(minimized_fractional_singleton_suffix);
   DO_TEST(minimized_dependent_suffix);
   DO_TEST(independent_suffix_directions_then_zero_extension);
+  DO_TEST(zero_dimension_projection_and_embedding_history);
   DO_TEST(latent_inconsistent_phase_dimension_history);
 END_MAIN

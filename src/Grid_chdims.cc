@@ -172,8 +172,9 @@ PPL::Grid::add_space_dimensions_and_project(const dimension_type m) {
 
   if (space_dim == 0) {
     PPL_ASSERT(status.test_zero_dim_univ());
-    // Swap *this with a newly created `n'-dimensional universe grid.
-    Grid gr(m, UNIVERSE);
+    // Swap *this with a newly created `m'-dimensional origin grid.
+    Grid gr(m, EMPTY);
+    gr.add_grid_generator(grid_point());
     m_swap(gr);
     return;
   }
