@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
+#include <vector>
 
 namespace {
 
@@ -404,6 +406,178 @@ test12() {
   return ok;
 }
 
+
+
+// The reference union test uses ordinary polyhedra and complements of literal
+// facets. It does not reconstruct the signed graph exact-join criterion.
+bool
+continuous_join_oracle(const Constraint_System& left_cs,
+                       const Constraint_System& right_cs,
+                       const Constraint_System& hull_cs, bool exact) {
+  const C_Polyhedron left(left_cs), right(right_cs), hull(hull_cs);
+  C_Polyhedron convex_union(left);
+  convex_union.poly_hull_assign(right);
+  if (left.is_empty() || right.is_empty() || convex_union != hull)
+    return false;
+
+  std::vector<Constraint> outside_left, outside_right;
+  for (const Constraint& c : left_cs) {
+    const Linear_Expression e(c.expression());
+    outside_left.push_back(e < 0);
+    if (c.is_equality())
+      outside_left.push_back(e > 0);
+  }
+  for (const Constraint& c : right_cs) {
+    const Linear_Expression e(c.expression());
+    outside_right.push_back(e < 0);
+    if (c.is_equality())
+      outside_right.push_back(e > 0);
+  }
+  bool missing_point = false;
+  for (const Constraint& a : outside_left) {
+    for (const Constraint& b : outside_right) {
+      NNC_Polyhedron missing(hull);
+      missing.add_constraint(a);
+      missing.add_constraint(b);
+      missing_point = !missing.is_empty() || missing_point;
+    }
+  }
+  return exact == !missing_point;
+}
+
+bool
+check_continuous_join(const char* label, const Constraint_System& left_cs,
+                      const Constraint_System& right_cs,
+                      const Constraint_System& hull_cs, bool exact) {
+  const C_Polyhedron left(left_cs), right(right_cs), hull(hull_cs);
+  const bool oracle_ok = continuous_join_oracle(left_cs, right_cs, hull_cs,
+                                               exact);
+  TOctagonal_Shape forward(left_cs), right_donor(right_cs);
+  TOctagonal_Shape reverse(right_cs), left_donor(left_cs);
+  // Execute both normal joins before extracting or comparing their bounds.
+  const bool forward_exact = forward.upper_bound_assign_if_exact(right_donor);
+  const bool reverse_exact = reverse.upper_bound_assign_if_exact(left_donor);
+  const bool geometry_ok
+    = C_Polyhedron(forward.constraints()) == (exact ? hull : left)
+      && C_Polyhedron(reverse.constraints()) == (exact ? hull : right)
+      && C_Polyhedron(left_donor.constraints()) == left
+      && C_Polyhedron(right_donor.constraints()) == right;
+  nout << label << ": exact=" << forward_exact << '/' << reverse_exact
+       << ", oracle_ok=" << oracle_ok << ", geometry_ok=" << geometry_ok
+       << '\n';
+  return oracle_ok && geometry_ok && forward_exact == exact
+    && reverse_exact == exact && forward.OK() && reverse.OK()
+    && left_donor.OK() && right_donor.OK();
+}
+
+bool
+join_diagonal_slabs() {
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    const Linear_Expression x = sign*A, y = sign*B;
+    Constraint_System hull_cs;
+    hull_cs.insert(x+y >= -4);
+    hull_cs.insert(x+y <= 4);
+    hull_cs.insert(x-y >= -2);
+    hull_cs.insert(x-y <= 2);
+    hull_cs.insert(C >= -2);
+    hull_cs.insert(C <= 2);
+    Constraint_System left_cs(hull_cs), right_cs(hull_cs);
+    left_cs.insert(x+y <= 0);
+    right_cs.insert(x+y >= 0);
+    // Two adjacent intervals of x+y tile the same diagonal prism.
+    ok = check_continuous_join("diagonal slabs", left_cs, right_cs, hull_cs,
+                               true) && ok;
+  }
+  return ok;
+}
+
+bool
+join_affine_tied_halfspaces() {
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    const Linear_Expression x = sign*A, y = sign*B;
+    Constraint_System hull_cs;
+    hull_cs.insert(x >= -2);
+    hull_cs.insert(x <= 2);
+    hull_cs.insert(y >= -2);
+    hull_cs.insert(y <= 2);
+    hull_cs.insert(C-A == 0);
+    Constraint_System left_cs(hull_cs), right_cs(hull_cs);
+    left_cs.insert(x+y <= 0);
+    right_cs.insert(x+y >= 0);
+    // The split covers the full frame while C remains tied to A.
+    ok = check_continuous_join("affine tied split", left_cs, right_cs,
+                               hull_cs, true) && ok;
+  }
+  return ok;
+}
+
+bool
+join_parallel_sheets_leave_middle() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System hull_cs;
+  hull_cs.insert(A+B >= -2);
+  hull_cs.insert(A+B <= 2);
+  hull_cs.insert(A-B >= -2);
+  hull_cs.insert(A-B <= 2);
+  hull_cs.insert(C == 1);
+  Constraint_System left_cs(hull_cs), right_cs(hull_cs);
+  left_cs.insert(A+B == -2);
+  right_cs.insert(A+B == 2);
+  // (0,0,1) is the midpoint of (-1,-1,1) and (1,1,1), but
+  // belongs to neither sheet. Their diagonal hull is not their union.
+  return check_continuous_join("separated parallel sheets", left_cs,
+                               right_cs, hull_cs, false);
+}
+
+bool
+join_corner_triangles_leave_middle() {
+  const Variable A(0), B(1), C(2), D(3);
+  Constraint_System frame;
+  frame.insert(A >= 0);
+  frame.insert(A <= 2);
+  frame.insert(B >= 0);
+  frame.insert(B <= 2);
+  frame.insert(C-A == 0);
+  frame.insert(D+B == 2);
+  Constraint_System left_cs(frame), right_cs(frame), hull_cs(frame);
+  left_cs.insert(A+B <= 1);
+  right_cs.insert(A+B >= 3);
+  hull_cs.insert(A-B >= -1);
+  hull_cs.insert(A-B <= 1);
+  // The six corner vertices give this literal hexagonal hull. The
+  // middle (1,1,1,1) belongs to it and is outside both triangles.
+  return check_continuous_join("affine corner triangles", left_cs,
+                               right_cs, hull_cs, false);
+}
+
+bool
+join_different_unary_cuts_cover_sum_frame() {
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    const Linear_Expression x = sign*A, y = sign*B;
+    Constraint_System hull_cs;
+    hull_cs.insert(x >= -2);
+    hull_cs.insert(x <= 2);
+    hull_cs.insert(y >= -2);
+    hull_cs.insert(y <= 2);
+    hull_cs.insert(x+y <= 0);
+    hull_cs.insert(C >= -2);
+    hull_cs.insert(C <= 2);
+    Constraint_System left_cs(hull_cs), right_cs(hull_cs);
+    left_cs.insert(x <= 0);
+    right_cs.insert(y <= 0);
+    // If both omitted cuts were violated, x+y would be positive.
+    ok = check_continuous_join("different cuts cover sum frame", left_cs,
+                               right_cs, hull_cs, true) && ok;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -419,4 +593,9 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(join_diagonal_slabs);
+  DO_TEST(join_affine_tied_halfspaces);
+  DO_TEST(join_parallel_sheets_leave_middle);
+  DO_TEST(join_corner_triangles_leave_middle);
+  DO_TEST(join_different_unary_cuts_cover_sum_frame);
 END_MAIN
