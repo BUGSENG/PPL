@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 using namespace IO_Operators;
 
@@ -457,6 +458,256 @@ test20() {
   return rel == known_result;
 }
 
+template <typename Polyhedron_Type>
+bool
+literal_generator_relation(Polyhedron_Type& polyhedron,
+                           const Constraint& constraint,
+                           const Poly_Con_Relation& expected) {
+  // Query first: do not materialize the constraint representation as part of
+  // the oracle for this generator-first relation.
+  const Poly_Con_Relation actual = polyhedron.relation_with(constraint);
+  const bool ok = actual == expected && polyhedron.OK();
+  if (!ok)
+    nout << "generator relation mismatch: " << constraint
+         << ", expected=" << expected << ", actual=" << actual << endl;
+  return ok;
+}
+
+bool
+generator_negative_ray_closed_cuts() {
+  const Variable A(0), B(1);
+  Generator_System generators;
+  generators.insert(point(0*A + 0*B));
+  generators.insert(point(2*A + 0*B));
+  generators.insert(ray(-A + B));
+  C_Polyhedron polyhedron(generators);
+  // (A,B)=(u-t,t), 0<=u<=2, t>=0.
+  bool ok = literal_generator_relation(
+    polyhedron, A <= 1, Poly_Con_Relation::strictly_intersects());
+  ok &= literal_generator_relation(
+    polyhedron, A >= 0, Poly_Con_Relation::strictly_intersects());
+  ok &= literal_generator_relation(
+    polyhedron, B >= 0, Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, B == 0, Poly_Con_Relation::strictly_intersects());
+  ok &= literal_generator_relation(
+    polyhedron, A + B <= 2, Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, A + B == 1, Poly_Con_Relation::strictly_intersects());
+  ok &= literal_generator_relation(
+    polyhedron, A + B > 2, Poly_Con_Relation::is_disjoint());
+  return ok;
+}
+
+bool
+opposing_generator_rays_affine_span() {
+  const Variable A(0), B(1);
+  Generator_System generators;
+  generators.insert(point(A + 2*B, 3));
+  generators.insert(ray(A - B));
+  generators.insert(ray(-A + B));
+  C_Polyhedron polyhedron(generators);
+  // The opposing rays give the whole affine line A+B=1.
+  bool ok = literal_generator_relation(
+    polyhedron, 3*A + 3*B == 3,
+    Poly_Con_Relation::saturates() && Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, A == 0, Poly_Con_Relation::strictly_intersects());
+  ok &= literal_generator_relation(
+    polyhedron, A >= 1, Poly_Con_Relation::strictly_intersects());
+  ok &= literal_generator_relation(
+    polyhedron, B < 0, Poly_Con_Relation::strictly_intersects());
+  ok &= literal_generator_relation(
+    polyhedron, A + B < 1,
+    Poly_Con_Relation::saturates() && Poly_Con_Relation::is_disjoint());
+  ok &= literal_generator_relation(
+    polyhedron, A + B <= 1,
+    Poly_Con_Relation::saturates() && Poly_Con_Relation::is_included());
+  return ok;
+}
+
+bool
+generator_line_and_ray_halfplane() {
+  const Variable A(0), B(1);
+  Generator_System generators;
+  generators.insert(point(2*A - B));
+  generators.insert(line(B));
+  generators.insert(ray(-A + 0*B));
+  C_Polyhedron polyhedron(generators);
+  // A=2-t with t>=0; the line makes B arbitrary.
+  bool ok = literal_generator_relation(
+    polyhedron, A > 2, Poly_Con_Relation::is_disjoint());
+  ok &= literal_generator_relation(
+    polyhedron, A <= 2, Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, A == 2, Poly_Con_Relation::strictly_intersects());
+  ok &= literal_generator_relation(
+    polyhedron, A + B == 0, Poly_Con_Relation::strictly_intersects());
+  ok &= literal_generator_relation(
+    polyhedron, A < 3, Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, A == 3, Poly_Con_Relation::is_disjoint());
+  return ok;
+}
+
+bool
+nnc_open_rational_segment_relations() {
+  const Variable A(0), B(1);
+  Generator_System generators;
+  generators.insert(closure_point(A - 2*B, 3));
+  generators.insert(closure_point(5*A + 6*B, 3));
+  generators.insert(point(3*A + 2*B, 3));
+  NNC_Polyhedron polyhedron(generators);
+  // 1/3<A<5/3 and B=2A-4/3; both extreme points are unattained.
+  bool ok = literal_generator_relation(
+    polyhedron, 3*A > 1, Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, 3*A >= 1, Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, 3*A < 5, Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, 3*A >= 5, Poly_Con_Relation::is_disjoint());
+  ok &= literal_generator_relation(
+    polyhedron, 3*A == 1, Poly_Con_Relation::is_disjoint());
+  ok &= literal_generator_relation(
+    polyhedron, 3*B - 6*A == -4,
+    Poly_Con_Relation::saturates() && Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, 3*B > -2, Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, B < 2, Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, 3*B >= 6, Poly_Con_Relation::is_disjoint());
+  return ok;
+}
+
+bool
+nnc_half_closed_rational_segment_relations() {
+  const Variable A(0), B(1);
+  Generator_System generators;
+  generators.insert(point(A - 2*B, 3));
+  generators.insert(closure_point(5*A + 6*B, 3));
+  generators.insert(point(3*A + 2*B, 3));
+  NNC_Polyhedron polyhedron(generators);
+  // The lower endpoint is now attained: 1/3<=A<5/3.
+  bool ok = literal_generator_relation(
+    polyhedron, 3*A > 1, Poly_Con_Relation::strictly_intersects());
+  ok &= literal_generator_relation(
+    polyhedron, 3*A >= 1, Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, 3*A >= 5, Poly_Con_Relation::is_disjoint());
+  ok &= literal_generator_relation(
+    polyhedron, 3*A <= 1, Poly_Con_Relation::strictly_intersects());
+  ok &= literal_generator_relation(
+    polyhedron, 3*A < 1, Poly_Con_Relation::is_disjoint());
+  ok &= literal_generator_relation(
+    polyhedron, 3*A == 1, Poly_Con_Relation::strictly_intersects());
+  return ok;
+}
+
+bool
+nnc_open_halfline_with_orthogonal_line() {
+  const Variable A(0), B(1);
+  bool ok = true;
+  for (const int sign : {-1, 1}) {
+    Generator_System generators;
+    generators.insert(closure_point(0*A + 0*B));
+    generators.insert(point(sign*A + 0*B));
+    generators.insert(line(B));
+    generators.insert(ray(sign*A + 0*B));
+    NNC_Polyhedron polyhedron(generators);
+    // sign*A>0 with B free: the zero endpoint is not a point.
+    ok &= literal_generator_relation(
+      polyhedron, sign*A > 0, Poly_Con_Relation::is_included());
+    ok &= literal_generator_relation(
+      polyhedron, sign*A >= 0, Poly_Con_Relation::is_included());
+    ok &= literal_generator_relation(
+      polyhedron, sign*A == 0, Poly_Con_Relation::is_disjoint());
+    ok &= literal_generator_relation(
+      polyhedron, sign*A <= 0, Poly_Con_Relation::is_disjoint());
+    ok &= literal_generator_relation(
+      polyhedron, sign*A < 1, Poly_Con_Relation::strictly_intersects());
+    ok &= literal_generator_relation(
+      polyhedron, A + B > 0, Poly_Con_Relation::strictly_intersects());
+  }
+  return ok;
+}
+
+bool
+pending_generator_enlargement_relations() {
+  const Variable A(0), B(1);
+  Generator_System generators;
+  generators.insert(closure_point(0*A + 0*B));
+  generators.insert(closure_point(2*A + 0*B));
+  generators.insert(point(A + 0*B));
+  NNC_Polyhedron polyhedron(generators);
+  bool ok = literal_generator_relation(
+    polyhedron, A > 0, Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, A < 2, Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, B == 0,
+    Poly_Con_Relation::saturates() && Poly_Con_Relation::is_included());
+  // Materialize constraints, then deliberately invalidate that cache.
+  polyhedron.minimized_constraints();
+  polyhedron.add_generator(point(0*A + 0*B));
+  ok &= literal_generator_relation(
+    polyhedron, A > 0, Poly_Con_Relation::strictly_intersects());
+  ok &= literal_generator_relation(
+    polyhedron, A == 0, Poly_Con_Relation::strictly_intersects());
+  polyhedron.add_generator(ray(-A + 0*B));
+  ok &= literal_generator_relation(
+    polyhedron, A < 0, Poly_Con_Relation::strictly_intersects());
+  ok &= literal_generator_relation(
+    polyhedron, A == -1, Poly_Con_Relation::strictly_intersects());
+  ok &= literal_generator_relation(
+    polyhedron, A >= 2, Poly_Con_Relation::is_disjoint());
+  return ok;
+}
+
+bool
+generator_cut_and_dimension_relation_history() {
+  const Variable A(0), B(1), C(2);
+  Generator_System generators;
+  generators.insert(point(0*A + 0*B));
+  generators.insert(point(2*A + 0*B));
+  generators.insert(ray(-A + B));
+  C_Polyhedron polyhedron(generators);
+  bool ok = literal_generator_relation(
+    polyhedron, A <= 1, Poly_Con_Relation::strictly_intersects());
+  polyhedron.add_constraint(A >= 1);
+  ok &= literal_generator_relation(
+    polyhedron, A >= 1, Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, A == 0, Poly_Con_Relation::is_disjoint());
+  ok &= literal_generator_relation(
+    polyhedron, A + B > 2, Poly_Con_Relation::is_disjoint());
+  ok &= literal_generator_relation(
+    polyhedron, A + B == 2, Poly_Con_Relation::strictly_intersects());
+  C_Polyhedron literal_triangle(2);
+  literal_triangle.add_constraint(A >= 1);
+  literal_triangle.add_constraint(B >= 0);
+  literal_triangle.add_constraint(A + B <= 2);
+  ok &= polyhedron == literal_triangle;
+  polyhedron.add_space_dimensions_and_project(1);
+  ok &= literal_generator_relation(
+    polyhedron, C > 0,
+    Poly_Con_Relation::saturates() && Poly_Con_Relation::is_disjoint());
+  ok &= literal_generator_relation(
+    polyhedron, C == 0,
+    Poly_Con_Relation::saturates() && Poly_Con_Relation::is_included());
+  polyhedron.remove_space_dimensions(Variables_Set(B));
+  // Old C is the new coordinate B, and projection leaves 1<=A<=2.
+  ok &= literal_generator_relation(
+    polyhedron, B == 0,
+    Poly_Con_Relation::saturates() && Poly_Con_Relation::is_included());
+  ok &= literal_generator_relation(
+    polyhedron, A < 2, Poly_Con_Relation::strictly_intersects());
+  ok &= literal_generator_relation(
+    polyhedron, A <= 2, Poly_Con_Relation::is_included());
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -480,4 +731,12 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(generator_negative_ray_closed_cuts);
+  DO_TEST(opposing_generator_rays_affine_span);
+  DO_TEST(generator_line_and_ray_halfplane);
+  DO_TEST(nnc_open_rational_segment_relations);
+  DO_TEST(nnc_half_closed_rational_segment_relations);
+  DO_TEST(nnc_open_halfline_with_orthogonal_line);
+  DO_TEST(pending_generator_enlargement_relations);
+  DO_TEST(generator_cut_and_dimension_relation_history);
 END_MAIN
