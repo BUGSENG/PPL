@@ -809,6 +809,117 @@ test24() {
   return true;
 }
 
+
+// Independently eliminate the post-state A' in 2*s*A'+1 rel 2*B.
+// Old A is unrestricted; unchanged B retains its frame and the resulting cut.
+bool
+open_expression_preimage_positive_equality() {
+  const Variable A(0), B(1), C(2);
+  TBox input(3);
+  input.add_constraint(A > 0);
+  input.add_constraint(A < 1);
+  input.add_constraint(B >= -2);
+  input.add_constraint(B <= 2);
+  input.add_constraint(C == 2);
+  const TBox saved(input);
+  Rational_Box expected(3);
+  expected.add_constraint(2*B > 1);
+  expected.add_constraint(2*B < 3);
+  expected.add_constraint(C == 2);
+  // B=A'+1/2, hence B is precisely (1/2,3/2).
+  for (Representation representation : {DENSE, SPARSE}) {
+    const Linear_Expression lhs(2*A + 1 + 0*C, representation);
+    const Linear_Expression rhs(2*B + 0*C, representation);
+    if (!check_expression_preimage(input, lhs, EQUAL, rhs, expected))
+      return false;
+  }
+  return input == saved && input.OK();
+}
+
+bool
+open_expression_preimage_negative_equality() {
+  const Variable A(0), B(1), C(2);
+  TBox input(3);
+  input.add_constraint(A >= 0);
+  input.add_constraint(A < 1);
+  input.add_constraint(B >= -2);
+  input.add_constraint(B <= 2);
+  input.add_constraint(C == -2);
+  const TBox saved(input);
+  Rational_Box expected(3);
+  expected.add_constraint(2*B > -1);
+  expected.add_constraint(2*B <= 1);
+  expected.add_constraint(C == -2);
+  // B=1/2-A': the unattained post-state upper face gives B>-1/2.
+  for (Representation representation : {DENSE, SPARSE}) {
+    const Linear_Expression lhs(-2*A + 1 + 0*C, representation);
+    const Linear_Expression rhs(2*B + 0*C, representation);
+    if (!check_expression_preimage(input, lhs, EQUAL, rhs, expected))
+      return false;
+  }
+  return input == saved && input.OK();
+}
+
+bool
+open_expression_preimage_unattained_lower_value() {
+  const Variable A(0), B(1), C(2);
+  for (int sign : {-1, 1}) {
+    TBox input(3);
+    input.add_constraint(sign > 0 ? A > 0 : A >= 0);
+    input.add_constraint(sign > 0 ? A <= 1 : A < 1);
+    input.add_constraint(B >= -2);
+    input.add_constraint(B <= 2);
+    input.add_constraint(C == 3);
+    const TBox saved(input);
+    Rational_Box expected(3);
+    expected.add_constraint(B <= 2);
+    expected.add_constraint(C == 3);
+    expected.add_constraint(sign > 0 ? 2*B > 1 : 2*B > -1);
+    // The LHS infimum is 1 (positive sign) or -1 (negative sign),
+    // unattained in either case. Existence requires a strict B lower face.
+    for (Relation_Symbol rel : {LESS_OR_EQUAL, LESS_THAN}) {
+      for (Representation representation : {DENSE, SPARSE}) {
+        const Linear_Expression lhs(sign*2*A + 1 + 0*C, representation);
+        const Linear_Expression rhs(2*B + 0*C, representation);
+        if (!check_expression_preimage(input, lhs, rel, rhs, expected))
+          return false;
+      }
+    }
+    if (input != saved || !input.OK()) return false;
+  }
+  return true;
+}
+
+bool
+open_expression_preimage_unattained_upper_value() {
+  const Variable A(0), B(1), C(2);
+  for (int sign : {-1, 1}) {
+    TBox input(3);
+    input.add_constraint(sign > 0 ? A >= 0 : A > 0);
+    input.add_constraint(sign > 0 ? A < 1 : A <= 1);
+    input.add_constraint(B >= -2);
+    input.add_constraint(B <= 2);
+    input.add_constraint(C == -3);
+    const TBox saved(input);
+    Rational_Box expected(3);
+    expected.add_constraint(B >= -2);
+    expected.add_constraint(C == -3);
+    expected.add_constraint(sign > 0 ? 2*B < 3 : 2*B < 1);
+    // The LHS supremum is 3 (positive sign) or 1 (negative sign),
+    // unattained in either case. Existence requires a strict B upper face.
+    for (Relation_Symbol rel : {GREATER_OR_EQUAL, GREATER_THAN}) {
+      for (Representation representation : {DENSE, SPARSE}) {
+        const Linear_Expression lhs(sign*2*A + 1 + 0*C, representation);
+        const Linear_Expression rhs(2*B + 0*C, representation);
+        if (!check_expression_preimage(input, lhs, rel, rhs, expected))
+          return false;
+      }
+    }
+    if (input != saved || !input.OK()) return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -836,4 +947,8 @@ DO_TEST(test21);
 DO_TEST(test22);
 DO_TEST(test23);
 DO_TEST(test24);
+  DO_TEST(open_expression_preimage_positive_equality);
+  DO_TEST(open_expression_preimage_negative_equality);
+  DO_TEST(open_expression_preimage_unattained_lower_value);
+  DO_TEST(open_expression_preimage_unattained_upper_value);
 END_MAIN
