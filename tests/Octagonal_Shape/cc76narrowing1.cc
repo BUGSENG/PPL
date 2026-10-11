@@ -246,6 +246,255 @@ test09() {
   return ok;
 }
 
+// Literal facets below follow from exact directional support bounds. This check uses public polyhedral set operations, not native matrices.
+// Every call proves the documented current-subset-of-reference precondition.
+template <typename Shape>
+bool
+check_literal_narrowing(Shape& current, const Shape& reference,
+                       const Constraint_System& literal,
+                       const Generator* enlargement = nullptr) {
+  const dimension_type dim = current.space_dimension();
+  if (reference.space_dimension() != dim)
+    return false;
+  const C_Polyhedron before(current);
+  const C_Polyhedron saved_reference(reference);
+  C_Polyhedron expected(dim, UNIVERSE);
+  expected.add_constraints(literal);
+  if (before.is_empty() || saved_reference.is_empty() || expected.is_empty()
+      || !saved_reference.contains(before) || !expected.contains(before)
+      || !saved_reference.contains(expected))
+    return false;
+  if (enlargement != nullptr
+      && (!expected.relation_with(*enlargement)
+             .implies(Poly_Gen_Relation::subsumes())
+          || before.relation_with(*enlargement)
+             .implies(Poly_Gen_Relation::subsumes())))
+    return false;
+  current.CC76_narrowing_assign(reference);
+  const C_Polyhedron actual(current);
+  print_constraints(current, "*** literal narrowing result ***");
+  print_constraints(expected, "*** expected literal facets ***");
+  return current.OK() && reference.OK() && actual == expected
+    && actual.contains(before) && saved_reference.contains(actual)
+    && C_Polyhedron(reference) == saved_reference
+    && (enlargement == nullptr
+        || actual.relation_with(*enlargement)
+             .implies(Poly_Gen_Relation::subsumes()));
+}
+
+bool
+stable_signed_pentagon_with_free_coordinate() {
+  const Variable A(0), B(1), C(2);
+  TOctagonal_Shape current(3, UNIVERSE);
+  Constraint_System input;
+  input.insert(-A <= 0);
+  input.insert(-B <= 0);
+  input.insert(A + B <= 4);
+  input.insert(A - B <= 2);
+  input.insert(-A + B <= 1);
+  current.add_constraints(input);
+  {
+    // The bounded signed pentagon is stable; a third coordinate is free. Equal
+    // finite entries must not trigger a transfer.
+    TOctagonal_Shape reference(3, UNIVERSE);
+    Constraint_System context;
+    context.insert(-A <= 0);
+    context.insert(-B <= 0);
+    context.insert(A + B <= 4);
+    context.insert(A - B <= 2);
+    context.insert(-A + B <= 1);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(-A <= 0);
+    literal.insert(-B <= 0);
+    literal.insert(A + B <= 4);
+    literal.insert(A - B <= 2);
+    literal.insert(-A + B <= 1);
+    if (!check_literal_narrowing(current, reference, literal))
+      return false;
+  }
+  return true;
+}
+
+bool
+retained_lower_faces_signed_difference_caps() {
+  const Variable A(0), B(1);
+  TOctagonal_Shape current(2, UNIVERSE);
+  Constraint_System input;
+  input.insert(A <= 2);
+  input.insert(-A <= 0);
+  input.insert(B <= 3);
+  input.insert(-B <= 0);
+  current.add_constraints(input);
+  {
+    // Transfer upper unary and upper sum supports. Old lower faces and signed
+    // difference caps survive infinite reference directions; the sum cap 9 is
+    // implied.
+    TOctagonal_Shape reference(2, UNIVERSE);
+    Constraint_System context;
+    context.insert(A <= 4);
+    context.insert(B <= 5);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(A <= 4);
+    literal.insert(-A <= 0);
+    literal.insert(B <= 5);
+    literal.insert(-B <= 0);
+    literal.insert(A - B <= 2);
+    literal.insert(-A + B <= 3);
+    const Generator witness(point(4*A + 2*B));
+    if (!check_literal_narrowing(current, reference, literal, &witness))
+      return false;
+  }
+  return true;
+}
+
+bool
+opposite_diagonal_fiber_becomes_triangle() {
+  const Variable A(0), B(1);
+  TOctagonal_Shape current(2, UNIVERSE);
+  Constraint_System input;
+  input.insert(A + B <= 3);
+  input.insert(-A - B <= -3);
+  input.insert(A <= 2);
+  input.insert(-A <= -1);
+  current.add_constraints(input);
+  {
+    // The reference weakens only the lower sum. Retained coordinate intervals
+    // [1,2] and A+B<=3 give triangle vertices (1,1),(2,1),(1,2).
+    TOctagonal_Shape reference(2, UNIVERSE);
+    Constraint_System context;
+    context.insert(-A - B <= -1);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(-A <= -1);
+    literal.insert(A <= 2);
+    literal.insert(-B <= -1);
+    literal.insert(B <= 2);
+    literal.insert(A + B <= 3);
+    const Generator witness(point(A + B));
+    if (!check_literal_narrowing(current, reference, literal, &witness))
+      return false;
+  }
+  return true;
+}
+
+bool
+rotated_strip_retains_coordinate_hull() {
+  const Variable A(0), B(1);
+  TOctagonal_Shape current(2, UNIVERSE);
+  Constraint_System input;
+  input.insert(A + B <= 2);
+  input.insert(-A - B <= 0);
+  input.insert(A - B <= 2);
+  input.insert(-A + B <= 0);
+  current.add_constraints(input);
+  {
+    // Retain A in [0,2], B>=-1, A-B in [0,2] and lower sum0. The reference
+    // implies B<=2 and transfers that upper face along with upper sum4.
+    TOctagonal_Shape reference(2, UNIVERSE);
+    Constraint_System context;
+    context.insert(A + B <= 4);
+    context.insert(-A + B <= 0);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(A <= 2);
+    literal.insert(-A <= 0);
+    literal.insert(B <= 2);
+    literal.insert(-B <= 1);
+    literal.insert(A - B <= 2);
+    literal.insert(-A + B <= 0);
+    literal.insert(-A - B <= 0);
+    const Generator witness(point(2*A + 2*B));
+    if (!check_literal_narrowing(current, reference, literal, &witness))
+      return false;
+  }
+  return true;
+}
+
+bool
+reflected_equality_class_retains_signed_frame() {
+  const Variable A(0), B(1), C(2);
+  TOctagonal_Shape current(3, UNIVERSE);
+  Constraint_System input;
+  input.insert(A + B <= 2);
+  input.insert(-A - B <= -2);
+  input.insert(B - C <= 1);
+  input.insert(-B + C <= -1);
+  input.insert(C <= 1);
+  input.insert(-C <= 0);
+  current.add_constraints(input);
+  {
+    // Reference weakens A+B upper and B-C lower and implies A+C<=4. Retain
+    // coordinate intervals, A+B>=2, B-C<=1 and A+C>=1.
+    TOctagonal_Shape reference(3, UNIVERSE);
+    Constraint_System context;
+    context.insert(A + B <= 4);
+    context.insert(-B + C <= 0);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(A <= 1);
+    literal.insert(-A <= 0);
+    literal.insert(B <= 2);
+    literal.insert(-B <= -1);
+    literal.insert(C <= 1);
+    literal.insert(-C <= 0);
+    literal.insert(-A - B <= -2);
+    literal.insert(B - C <= 1);
+    literal.insert(-A - C <= -1);
+    const Generator witness(point(A + 2*B + C));
+    if (!check_literal_narrowing(current, reference, literal, &witness))
+      return false;
+  }
+  return true;
+}
+
+bool
+staged_sum_and_difference_closure_history() {
+  const Variable A(0), B(1);
+  TOctagonal_Shape current(2, UNIVERSE);
+  Constraint_System input;
+  input.insert(A <= 1);
+  input.insert(-A <= 0);
+  input.insert(B <= 2);
+  input.insert(-B <= 0);
+  current.add_constraints(input);
+  {
+    // Retained upper sum3 and difference1 induce A<=2 after transfer of A<=3.
+    TOctagonal_Shape reference(2, UNIVERSE);
+    Constraint_System context;
+    context.insert(A <= 3);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(-A <= 0);
+    literal.insert(B <= 2);
+    literal.insert(-B <= 0);
+    literal.insert(A + B <= 3);
+    literal.insert(A - B <= 1);
+    const Generator witness(point(2*A + B));
+    if (!check_literal_narrowing(current, reference, literal, &witness))
+      return false;
+  }
+  {
+    // Second reference transfers upper sum to6, retaining inferred A<=2, B<=2
+    // and A-B<=1. Sum6 becomes redundant.
+    TOctagonal_Shape reference(2, UNIVERSE);
+    Constraint_System context;
+    context.insert(A + B <= 6);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(A <= 2);
+    literal.insert(-A <= 0);
+    literal.insert(B <= 2);
+    literal.insert(-B <= 0);
+    literal.insert(A - B <= 1);
+    const Generator witness(point(2*A + 2*B));
+    if (!check_literal_narrowing(current, reference, literal, &witness))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -258,6 +507,12 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(stable_signed_pentagon_with_free_coordinate);
+  DO_TEST(retained_lower_faces_signed_difference_caps);
+  DO_TEST(opposite_diagonal_fiber_becomes_triangle);
+  DO_TEST(rotated_strip_retains_coordinate_hull);
+  DO_TEST(reflected_equality_class_retains_signed_frame);
+  DO_TEST(staged_sum_and_difference_closure_history);
 END_MAIN
 
 
