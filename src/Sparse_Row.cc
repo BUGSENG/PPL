@@ -32,7 +32,7 @@ public:
   Sparse_Row_from_Dense_Row_helper_iterator(const PPL::Dense_Row& r,
                                             PPL::dimension_type size)
     : row(r), sz(size), idx(0) {
-    if (row.size() != 0 && row[0] == 0) {
+    if (sz != 0 && row[0] == 0) {
       ++(*this);
     }
   }
@@ -88,8 +88,10 @@ PPL::Sparse_Row::Sparse_Row(const PPL::Dense_Row& row)
 
 PPL::Sparse_Row::Sparse_Row(const Dense_Row& row, dimension_type sz,
                             dimension_type capacity)
-  : tree(Sparse_Row_from_Dense_Row_helper_iterator(row, row.size()),
-         Sparse_Row_from_Dense_Row_helper_function(row, row.size())),
+  : tree(Sparse_Row_from_Dense_Row_helper_iterator
+         (row, row.size() < sz ? row.size() : sz),
+         Sparse_Row_from_Dense_Row_helper_function
+         (row, row.size() < sz ? row.size() : sz)),
     size_(sz) {
   (void)capacity;
   PPL_ASSERT(OK());

@@ -595,6 +595,33 @@ expression_dimension_compaction_and_shift() {
 }
 
 bool
+expression_sized_copy_and_representation_history() {
+  const Expression_Coefficients input = {{2, 0, -3, 0, 0, 5, 0}};
+  for (Representation rep : {DENSE, SPARSE}) {
+    const Representation other = rep == DENSE ? SPARSE : DENSE;
+    const Linear_Expression source = literal_expression(input, -9, 6, rep);
+    Linear_Expression x(source, 3, other);
+    if (!has_literal_coefficients(x, {{2, 0, -3, 0, 0, 0, 0}}, -9, 3, other))
+      return false;
+    x.set_space_dimension(7);
+    x.set_representation(rep);
+    if (!has_literal_coefficients(x, {{2, 0, -3, 0, 0, 0, 0}}, -9, 7, rep))
+      return false;
+    Linear_Expression grown(source, 7, other);
+    if (!has_literal_coefficients(grown, input, -9, 7, other)
+        || !has_literal_coefficients(source, input, -9, 6, rep))
+      return false;
+    grown.set_space_dimension(0);
+    if (!has_literal_coefficients(grown, {}, -9, 0, other))
+      return false;
+    grown.set_space_dimension(4);
+    if (!has_literal_coefficients(grown, {}, -9, 4, other))
+      return false;
+  }
+  return true;
+}
+
+bool
 expression_nonzero_iterator_boundaries() {
   const Expression_Coefficients input = {{0, 3, 0, -2, 0, 0, 5}};
   for (Representation rep : {DENSE, SPARSE}) {
@@ -735,6 +762,7 @@ BEGIN_MAIN
   DO_TEST(expression_trivial_cycles_and_swaps);
   DO_TEST(expression_long_cycles_through_zeroes);
   DO_TEST(expression_dimension_compaction_and_shift);
+  DO_TEST(expression_sized_copy_and_representation_history);
   DO_TEST(expression_nonzero_iterator_boundaries);
   DO_TEST(expression_gcd_sign_and_zero_history);
   DO_TEST(expression_cross_representation_swap_history);

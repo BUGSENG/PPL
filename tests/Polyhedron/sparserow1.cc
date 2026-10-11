@@ -959,6 +959,37 @@ row_normalization_resize_and_reuse() {
   return check_row_values(row, {0, 0, 0, 0, 0, 0, -1});
 }
 
+
+bool
+sized_dense_sparse_prefixes_and_empty_copies() {
+  const std::vector<Coefficient> values = {0, 3, 0, -2, 0, 5};
+  Dense_Row source(values.size());
+  for (dimension_type i = 0; i < source.size(); ++i)
+    source[i] = values[i];
+  for (dimension_type size : {0, 1, 4, 6, 7, 9}) {
+    const Sparse_Row copied(source, size, size);
+    std::vector<Coefficient> expected(size, Coefficient(0));
+    for (dimension_type i = 0; i < size && i < values.size(); ++i)
+      expected[i] = values[i];
+    if (!check_row_values(copied, expected)
+        || !check_row_values(source, values))
+      return false;
+  }
+  source[0] = 7;
+  std::vector<Coefficient> nonzero_first = values;
+  nonzero_first[0] = 7;
+  const Sparse_Row zero_length(source, 0, 0);
+  if (!check_row_values(zero_length, {})
+      || !check_row_values(source, nonzero_first))
+    return false;
+  const Dense_Row empty;
+  const Sparse_Row empty_zero_length(empty, 0, 0);
+  const Sparse_Row grown(empty, 3, 3);
+  return check_row_values(grown, {0, 0, 0})
+    && check_row_values(empty_zero_length, {})
+    && check_row_values(empty, {});
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -983,6 +1014,7 @@ BEGIN_MAIN
   DO_TEST(row_explicit_zero_equality_and_dimensions);
   DO_TEST(row_dense_sparse_swap_history);
   DO_TEST(row_normalization_resize_and_reuse);
+  DO_TEST(sized_dense_sparse_prefixes_and_empty_copies);
 END_MAIN
 
 #else // !PPL_USE_SPARSE_MATRIX
