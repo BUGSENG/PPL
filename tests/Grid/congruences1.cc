@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <vector>
 
 namespace {
 
@@ -379,6 +380,148 @@ test16() {
   return ok;
 }
 
+
+// Exchange two columns in a rational affine lattice, leaving a free column.
+bool
+swap_rational_congruence_columns() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Congruence_System cgs;
+  cgs.insert(3*A - 6*B == 1);
+  cgs.insert((2*B %= 1) / 4);
+  cgs.insert(D == 7);
+  const Congruence_System saved(cgs);
+
+  Grid original(4);
+  original.add_congruence((3*A - 6*B %= 1) / 0);
+  original.add_congruence((2*B %= 1) / 4);
+  original.add_congruence((D %= 7) / 0);
+  Grid expected(4);
+  expected.add_congruence((3*C - 6*B %= 1) / 0);
+  expected.add_congruence((2*B %= 1) / 4);
+  expected.add_congruence((D %= 7) / 0);
+
+  cgs.swap_space_dimensions(A, C);
+  Grid exchanged(cgs);
+  bool ok = exchanged == expected && exchanged.OK() && cgs.OK();
+  ok &= Grid(saved) == original;
+  cgs.swap_space_dimensions(A, C);
+  Grid restored(cgs);
+  ok &= restored == original && restored.OK();
+  cgs.swap_space_dimensions(B, B);
+  Grid unchanged(cgs);
+  ok &= unchanged == original && unchanged.OK() && cgs.OK();
+  print_congruences(exchanged, "*** rational column exchange ***");
+  return ok;
+}
+
+// A three-cycle moves both a rational anchor and a proper congruence.
+bool
+three_cycle_rational_system() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Congruence_System cgs;
+  cgs.insert((2*A %= 1) / 4);
+  cgs.insert(3*B - 9*A == 1);
+  cgs.insert(5*C == -2);
+  cgs.set_space_dimension(D.space_dimension());
+  const Congruence_System saved(cgs);
+  std::vector<Variable> cycle;
+  cycle.push_back(A);
+  cycle.push_back(B);
+  cycle.push_back(C);
+  cgs.permute_space_dimensions(cycle);
+
+  Grid expected(4);
+  expected.add_congruence((2*B %= 1) / 4);
+  expected.add_congruence((3*C - 9*B %= 1) / 0);
+  expected.add_congruence((5*A %= -2) / 0);
+  Grid original(4);
+  original.add_congruence((2*A %= 1) / 4);
+  original.add_congruence((3*B - 9*A %= 1) / 0);
+  original.add_congruence((5*C %= -2) / 0);
+  Grid actual(cgs);
+  bool ok = actual == expected && actual.OK() && cgs.OK();
+  ok &= Grid(saved) == original && saved.OK();
+  print_congruences(actual, "*** rational three-cycle ***");
+  return ok;
+}
+
+// Cropping coefficients substitutes zero; existential Grid projection differs.
+bool
+coefficient_crop_and_existential_projection() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Congruence_System cgs;
+  cgs.insert(3*A - 6*C == 1);
+  cgs.insert((2*B %= 1) / 2);
+  const Congruence_System saved(cgs);
+  Grid projected(cgs);
+  cgs.set_space_dimension(2);
+  Grid cropped(cgs);
+  projected.remove_higher_space_dimensions(2);
+
+  Grid expected_crop(2);
+  expected_crop.add_congruence((3*A %= 1) / 0);
+  expected_crop.add_congruence((2*B %= 1) / 2);
+  Grid expected_projection(2);
+  expected_projection.add_congruence((2*B %= 1) / 2);
+  Grid original(3);
+  original.add_congruence((3*A - 6*C %= 1) / 0);
+  original.add_congruence((2*B %= 1) / 2);
+  Grid witness(2, EMPTY);
+  witness.add_grid_generator(grid_point(8*A + 3*B, 6));
+
+  bool ok = cropped == expected_crop && projected == expected_projection;
+  ok &= projected.contains(witness) && !cropped.contains(witness);
+  ok &= cropped.OK() && projected.OK() && cgs.OK();
+  ok &= Grid(saved) == original && saved.OK();
+  print_congruences(cropped, "*** cropped coefficients ***");
+  print_congruences(projected, "*** existential projection ***");
+  return ok;
+}
+
+// A discarded fixed suffix can make a cropped system false, without making
+// its existential projection empty.
+bool
+cropped_fixed_suffix_is_inconsistent() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Congruence_System cgs;
+  cgs.insert(2*C == 1);
+  cgs.insert((2*A %= 1) / 4);
+  cgs.insert(3*B - 6*A == -1);
+  const Congruence_System saved(cgs);
+  Grid projected(cgs);
+  cgs.set_space_dimension(2);
+  Grid cropped(cgs);
+  projected.remove_higher_space_dimensions(2);
+
+  Grid expected(2);
+  expected.add_congruence((2*A %= 1) / 4);
+  expected.add_congruence((3*B - 6*A %= -1) / 0);
+  Grid original(3);
+  original.add_congruence((2*C %= 1) / 0);
+  original.add_congruence((2*A %= 1) / 4);
+  original.add_congruence((3*B - 6*A %= -1) / 0);
+  Grid witness(2, EMPTY);
+  witness.add_grid_generator(grid_point(3*A + 4*B, 6));
+
+  bool ok = cropped.is_empty() && cropped.space_dimension() == 2;
+  ok &= projected == expected && projected.contains(witness);
+  ok &= cropped.OK() && projected.OK() && cgs.OK();
+  ok &= Grid(saved) == original && saved.OK();
+  print_congruences(cropped, "*** false cropped suffix ***");
+  print_congruences(projected, "*** projected fixed suffix ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -398,4 +541,8 @@ BEGIN_MAIN
   DO_TEST(test14);
   DO_TEST(test15);
   DO_TEST(test16);
+  DO_TEST(swap_rational_congruence_columns);
+  DO_TEST(three_cycle_rational_system);
+  DO_TEST(coefficient_crop_and_existential_projection);
+  DO_TEST(cropped_fixed_suffix_is_inconsistent);
 END_MAIN

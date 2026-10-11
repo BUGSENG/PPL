@@ -445,6 +445,108 @@ test18() {
   return ok;
 }
 
+
+// A recycled zero parameter contributes a dimension, but no direction.
+bool
+zero_recycled_parameter_extends_dimension() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Grid_Generator_System ggs;
+  ggs.insert(grid_point(3*A + 2*B, 6));
+  ggs.insert(parameter(2*A + B, 3));
+  ggs.insert(grid_line(C));
+  const Grid_Generator_System saved(ggs);
+  Grid_Generator zero = parameter(0*D, 15);
+  ggs.insert(zero, Recycle_Input());
+
+  Grid expected(4);
+  expected.add_congruence((6*A - 12*B %= -1) / 0);
+  expected.add_congruence((3*B %= 0) / 1);
+  expected.add_congruence((D %= 0) / 0);
+  Grid original(3);
+  original.add_congruence((6*A - 12*B %= -1) / 0);
+  original.add_congruence((3*B %= 0) / 1);
+  Grid actual(ggs);
+  bool ok = ggs.space_dimension() == 4 && ggs.OK();
+  ok &= actual == expected && actual.OK();
+  ok &= Grid(saved) == original && saved.OK();
+  print_generators(actual, "*** zero-parameter dimension extension ***");
+  return ok;
+}
+
+// Combining rational steps 2/3 and 5/3 yields step 1/3 on one affine line.
+bool
+recycled_rational_step_system() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Grid_Generator_System receiver;
+  receiver.insert(grid_point(A + 2*B, 3));
+  receiver.insert(parameter(2*A + 4*B, 3));
+  const Grid_Generator_System saved(receiver);
+  Grid_Generator_System donor;
+  donor.insert(parameter(5*A + 10*B, 3));
+  donor.insert(grid_line(C));
+  Grid_Generator zero = parameter(0*D);
+  donor.insert(zero, Recycle_Input());
+  bool ok = donor.space_dimension() == 4 && donor.OK();
+  receiver.insert(donor, Recycle_Input());
+
+  Grid expected(4);
+  expected.add_congruence((3*A %= 0) / 1);
+  expected.add_congruence((B - 2*A %= 0) / 0);
+  expected.add_congruence((D %= 0) / 0);
+  Grid original(2);
+  original.add_congruence((3*A %= 1) / 2);
+  original.add_congruence((B - 2*A %= 0) / 0);
+  Grid actual(receiver);
+  ok &= receiver.space_dimension() == 4 && receiver.OK();
+  ok &= actual == expected && actual.OK();
+  ok &= Grid(saved) == original && saved.OK();
+  print_generators(actual, "*** recycled rational steps ***");
+  return ok;
+}
+
+// An empty donor system still carries the dimensions of discarded zeros.
+bool
+empty_recycled_system_preserves_zero_extension() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Variable E(4);
+  Grid_Generator_System receiver;
+  receiver.insert(grid_point(3*A - 2*B, 6));
+  receiver.insert(parameter(A, 2));
+  const Grid_Generator_System saved(receiver);
+  Grid_Generator_System donor;
+  Grid_Generator zero_c = parameter(0*C);
+  Grid_Generator zero_e = parameter(0*E);
+  donor.insert(zero_c, Recycle_Input());
+  donor.insert(zero_e, Recycle_Input());
+  bool ok = donor.empty() && donor.space_dimension() == 5 && donor.OK();
+  receiver.insert(donor, Recycle_Input());
+
+  Grid expected(5);
+  expected.add_congruence((2*A %= 0) / 1);
+  expected.add_congruence((3*B %= -1) / 0);
+  expected.add_congruence((C %= 0) / 0);
+  expected.add_congruence((D %= 0) / 0);
+  expected.add_congruence((E %= 0) / 0);
+  Grid original(2);
+  original.add_congruence((2*A %= 0) / 1);
+  original.add_congruence((3*B %= -1) / 0);
+  Grid actual(receiver);
+  ok &= receiver.space_dimension() == 5 && receiver.OK();
+  ok &= actual == expected && actual.OK();
+  ok &= Grid(saved) == original && saved.OK();
+  print_generators(actual, "*** empty recycled dimension donor ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -466,4 +568,7 @@ BEGIN_MAIN
   DO_TEST(test16);
   DO_TEST(test17);
   DO_TEST(test18);
+  DO_TEST(zero_recycled_parameter_extends_dimension);
+  DO_TEST(recycled_rational_step_system);
+  DO_TEST(empty_recycled_system_preserves_zero_extension);
 END_MAIN

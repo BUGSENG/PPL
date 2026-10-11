@@ -262,6 +262,7 @@ test10() {
   return ok;
 }
 
+
 // Fixed rational suffix coordinates introduce no independent generator rows.
 bool
 minimized_fractional_singleton_suffix() {
@@ -290,6 +291,114 @@ minimized_fractional_singleton_suffix() {
   return ok;
 }
 
+// A dependent suffix and a fixed suffix leave the retained period unchanged.
+bool
+minimized_dependent_suffix() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Grid_Generator_System ggs;
+  ggs.insert(grid_point(15*A - 10*B + 42*C + 20*D, 30));
+  ggs.insert(parameter(2*A + 4*D));
+  Grid actual(ggs);
+  const Grid saved(actual);
+  static_cast<void>(actual.minimized_grid_generators());
+  actual.remove_higher_space_dimensions(2);
+
+  Grid expected(2);
+  expected.add_congruence((2*A %= 1) / 4);
+  expected.add_congruence((3*B %= -1) / 0);
+  Grid original(4);
+  original.add_congruence((2*A %= 1) / 4);
+  original.add_congruence((3*B %= -1) / 0);
+  original.add_congruence((5*C %= 7) / 0);
+  original.add_congruence((D - 2*A - B %= 0) / 0);
+  bool ok = actual == expected && actual.space_dimension() == 2;
+  ok &= actual.OK() && saved == original && saved.OK();
+  print_congruences(actual, "*** dependent rational suffix projection ***");
+  return ok;
+}
+
+// Independent removed directions disappear; newly projected coordinates are
+// zero rather than the original fractional period or free line.
+bool
+independent_suffix_directions_then_zero_extension() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Grid_Generator_System ggs;
+  ggs.insert(grid_point(15*A + 10*B + 6*C, 30));
+  ggs.insert(parameter(2*A + B, 3));
+  ggs.insert(parameter(4*C, 5));
+  ggs.insert(grid_line(D));
+  Grid actual(ggs);
+  const Grid saved(actual);
+  static_cast<void>(actual.minimized_grid_generators());
+  actual.remove_higher_space_dimensions(2);
+
+  Grid projected(2);
+  projected.add_congruence((6*A - 12*B %= -1) / 0);
+  projected.add_congruence((3*B %= 0) / 1);
+  bool ok = actual == projected && actual.space_dimension() == 2;
+  ok &= actual.OK();
+  actual.add_space_dimensions_and_project(2);
+  Grid expected(4);
+  expected.add_congruence((6*A - 12*B %= -1) / 0);
+  expected.add_congruence((3*B %= 0) / 1);
+  expected.add_congruence((C %= 0) / 0);
+  expected.add_congruence((D %= 0) / 0);
+  Grid original(4);
+  original.add_congruence((6*A - 12*B %= -1) / 0);
+  original.add_congruence((3*B %= 0) / 1);
+  original.add_congruence((5*C %= 1) / 4);
+  ok &= actual == expected && actual.space_dimension() == 4 && actual.OK();
+  ok &= saved == original && saved.OK();
+  print_congruences(actual, "*** projected then zero-extended lattice ***");
+  return ok;
+}
+
+// Removing every coordinate is existential projection; subsequent embedding
+// adds free coordinates whereas project adds zero coordinates.
+
+bool
+latent_inconsistent_phase_dimension_history() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Congruence_System cgs;
+  cgs.insert((2*A %= 1) / 4);
+  cgs.insert((2*A %= 3) / 4);
+  cgs.insert(3*B - 3*A == 1);
+  cgs.insert(5*C == 1);
+  Grid bounds_query(cgs);
+  Grid sparse_projection(cgs);
+  Grid suffix_projection(cgs);
+
+  bool ok = bounds_query.bounds_from_above(B);
+  ok &= bounds_query.bounds_from_below(B) && bounds_query.is_empty();
+  Variables_Set removed;
+  removed.insert(A);
+  removed.insert(C);
+  sparse_projection.remove_space_dimensions(removed);
+  suffix_projection.remove_higher_space_dimensions(2);
+  ok &= sparse_projection.is_empty()
+    && sparse_projection.space_dimension() == 1;
+  ok &= suffix_projection.is_empty()
+    && suffix_projection.space_dimension() == 2;
+  ok &= bounds_query.OK() && sparse_projection.OK()
+    && suffix_projection.OK();
+
+  suffix_projection.add_grid_generator(grid_point(A + B, 3));
+  Grid expected(2);
+  expected.add_congruence((3*A %= 1) / 0);
+  expected.add_congruence((3*B %= 1) / 0);
+  ok &= suffix_projection == expected && suffix_projection.OK();
+  print_congruences(suffix_projection, "*** reused inconsistent-phase grid ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -304,4 +413,7 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(minimized_fractional_singleton_suffix);
+  DO_TEST(minimized_dependent_suffix);
+  DO_TEST(independent_suffix_directions_then_zero_extension);
+  DO_TEST(latent_inconsistent_phase_dimension_history);
 END_MAIN
