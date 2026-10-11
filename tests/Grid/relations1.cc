@@ -339,6 +339,288 @@ test20() {
   return ok;
 }
 
+
+// Query before inspecting congruences: generator-built representations must
+// answer from the same literal lattice as an already materialized copy.
+template <typename G>
+bool
+literal_grid_generator_relation(const Grid& gr, const G& g,
+                                bool subsumed, const char* label) {
+  if (gr.space_dimension() != g.space_dimension()) {
+    nout << label << ": generator dimension differs from grid" << endl;
+    return false;
+  }
+  const Poly_Gen_Relation expected = subsumed
+    ? Poly_Gen_Relation::subsumes() : Poly_Gen_Relation::nothing();
+  const Poly_Gen_Relation actual = gr.relation_with(g);
+  using namespace IO_Operators;
+  nout << label << ": actual=" << actual << ", expected=" << expected << endl;
+  return actual == expected;
+}
+
+bool
+literal_grid_queries_preserved(const Grid& gr, const Grid& saved) {
+  return gr == saved && gr.OK() && saved.OK();
+}
+
+// (A,B) = (1/2,1/3) + k*(2,3), with integral k.
+bool
+rational_rank_one_grid_point_membership() {
+  const Variable A(0), B(1);
+  Grid gr(2, EMPTY);
+  gr.add_grid_generator(grid_point(3*A + 2*B, 6));
+  gr.add_grid_generator(parameter(2*A + 3*B));
+  const Grid saved(gr);
+  bool ok = literal_grid_generator_relation(gr, grid_point(3*A + 2*B, 6),
+                                            true, "rank-one rational anchor");
+  ok &= literal_grid_generator_relation(gr, grid_point(15*A + 20*B, 6),
+                                        true, "rank-one positive period");
+  ok &= literal_grid_generator_relation(gr, grid_point(-9*A - 16*B, 6),
+                                        true, "rank-one negative period");
+  ok &= literal_grid_generator_relation(gr, grid_point(9*A + 11*B, 6),
+                                        false, "rank-one half period");
+  ok &= literal_grid_generator_relation(gr, grid_point(3*A + 3*B, 6),
+                                        false, "rank-one off affine line");
+  return literal_grid_queries_preserved(gr, saved) && ok;
+}
+
+// Relative to (1/3,1/2), x=2*m+n and y=m+3*n.
+// Hence m=(3*x-y)/5 and n=(-x+2*y)/5 must both be integers.
+bool
+skew_rank_two_ordinary_point_membership() {
+  const Variable A(0), B(1);
+  Grid gr(2, EMPTY);
+  gr.add_grid_generator(grid_point(2*A + 3*B, 6));
+  gr.add_grid_generator(parameter(2*A + B));
+  gr.add_grid_generator(parameter(A + 3*B));
+  const Grid saved(gr);
+  bool ok = literal_grid_generator_relation(gr, point(2*A + 3*B, 6),
+                                            true, "skew rational anchor");
+  ok &= literal_grid_generator_relation(gr, point(14*A + 9*B, 6),
+                                        true, "skew first basis translate");
+  ok &= literal_grid_generator_relation(gr, closure_point(8*A + 21*B, 6),
+                                        true, "skew second basis closure");
+  ok &= literal_grid_generator_relation(gr, grid_point(8*A - 9*B, 6),
+                                        true, "skew difference translate");
+  ok &= literal_grid_generator_relation(gr, point(32*A + 3*B, 6),
+                                        true, "skew determinant translate");
+  ok &= literal_grid_generator_relation(gr, point(8*A + 3*B, 6),
+                                        false, "skew missing first coset");
+  ok &= literal_grid_generator_relation(gr, closure_point(2*A + 9*B, 6),
+                                        false, "skew missing second coset");
+  return literal_grid_queries_preserved(gr, saved) && ok;
+}
+
+// p=(1/2,1/3,1/5), with differences (m,m+2*n,n), m,n integral.
+bool
+rank_two_rational_plane_membership() {
+  const Variable A(0), B(1), C(2);
+  Grid gr(3, EMPTY);
+  gr.add_grid_generator(grid_point(15*A + 10*B + 6*C, 30));
+  gr.add_grid_generator(parameter(A + B + 0*C));
+  gr.add_grid_generator(parameter(2*B + C));
+  const Grid saved(gr);
+  bool ok = literal_grid_generator_relation(gr, grid_point(15*A + 10*B + 6*C, 30),
+                                            true, "plane rational anchor");
+  ok &= literal_grid_generator_relation(gr, point(45*A + 100*B + 36*C, 30),
+                                        true, "plane two integral indices");
+  ok &= literal_grid_generator_relation(gr, closure_point(-15*A + 100*B + 66*C, 30),
+                                        true, "plane signed integral indices");
+  ok &= literal_grid_generator_relation(gr, grid_point(15*A + 40*B + 6*C, 30),
+                                        false, "point outside affine plane");
+  ok &= literal_grid_generator_relation(gr, point(30*A + 25*B + 6*C, 30),
+                                        false, "half first plane period");
+  ok &= literal_grid_generator_relation(gr, closure_point(15*A + 40*B + 21*C, 30),
+                                        false, "half second plane period");
+  return literal_grid_queries_preserved(gr, saved) && ok;
+}
+
+// Rational parameters add integer translates, while rays/lines add continua.
+bool
+rational_parameter_divisibility_and_continuity() {
+  const Variable A(0), B(1);
+  Grid gr(2, EMPTY);
+  gr.add_grid_generator(grid_point(A - 3*B, 6));
+  gr.add_grid_generator(parameter(2*A + 4*B, 3));
+  const Grid saved(gr);
+  bool ok = literal_grid_generator_relation(gr, parameter(2*A + 4*B, 3),
+                                            true, "full rational period");
+  ok &= literal_grid_generator_relation(gr, parameter(4*A + 8*B, 3),
+                                        true, "multiple rational period");
+  ok &= literal_grid_generator_relation(gr, parameter(-2*A - 4*B, 3),
+                                        true, "negative rational period");
+  ok &= literal_grid_generator_relation(gr, parameter(A + 2*B, 3),
+                                        false, "proper half period");
+  ok &= literal_grid_generator_relation(gr, parameter(A + 0*B),
+                                        false, "off-line parameter");
+  ok &= literal_grid_generator_relation(gr, ray(2*A + 4*B),
+                                        false, "discrete period is not a ray");
+  ok &= literal_grid_generator_relation(gr, line(2*A + 4*B),
+                                        false, "discrete period is not a line");
+  return literal_grid_queries_preserved(gr, saved) && ok;
+}
+
+// Differences satisfy x+y=z and z=2*k; x-y is unrestricted.
+bool
+mixed_line_and_period_generator_directions() {
+  const Variable A(0), B(1), C(2);
+  Grid gr(3, EMPTY);
+  gr.add_grid_generator(grid_point(15*A + 10*B + 6*C, 30));
+  gr.add_grid_generator(grid_line(A - B + 0*C));
+  gr.add_grid_generator(parameter(A + B + 2*C));
+  const Grid saved(gr);
+  bool ok = literal_grid_generator_relation(gr, line(A - B + 0*C),
+                                            true, "continuous difference line");
+  ok &= literal_grid_generator_relation(gr, ray(-A + B + 0*C),
+                                        true, "opposite continuous ray");
+  ok &= literal_grid_generator_relation(gr, grid_line(A - B + 0*C),
+                                        true, "grid line in continuous part");
+  ok &= literal_grid_generator_relation(gr, parameter(2*A + 2*C),
+                                        true, "period plus free line");
+  ok &= literal_grid_generator_relation(gr, parameter(A - B + 0*C, 2),
+                                        true, "rational part of free line");
+  ok &= literal_grid_generator_relation(gr, parameter(A + B + 2*C, 2),
+                                        false, "odd discrete normal coordinate");
+  ok &= literal_grid_generator_relation(gr, grid_line(A + B + 2*C),
+                                        false, "period not continuous");
+  ok &= literal_grid_generator_relation(gr, ray(A + B + 2*C),
+                                        false, "period not an ordinary ray");
+  return literal_grid_queries_preserved(gr, saved) && ok;
+}
+
+// Two continuous plane directions leave z-x-y as a discrete even residue.
+bool
+continuous_plane_with_discrete_normal_points() {
+  const Variable A(0), B(1), C(2);
+  Grid gr(3, EMPTY);
+  gr.add_grid_generator(grid_point(15*A + 10*B + 6*C, 30));
+  gr.add_grid_generator(grid_line(A + C));
+  gr.add_grid_generator(grid_line(B + C));
+  gr.add_grid_generator(parameter(2*C));
+  const Grid saved(gr);
+  bool ok = literal_grid_generator_relation(gr, point(30*A + 20*B + 31*C, 30),
+                                            true, "rational continuous plane translate");
+  ok &= literal_grid_generator_relation(gr, grid_point(15*A + 10*B + 66*C, 30),
+                                        true, "positive discrete normal period");
+  ok &= literal_grid_generator_relation(gr, closure_point(15*A + 10*B - 54*C, 30),
+                                        true, "negative discrete normal period");
+  ok &= literal_grid_generator_relation(gr, point(15*A + 10*B + 36*C, 30),
+                                        false, "odd normal residue");
+  ok &= literal_grid_generator_relation(gr, closure_point(15*A + 10*B + 21*C, 30),
+                                        false, "fractional normal residue");
+  ok &= literal_grid_generator_relation(gr, point(30*A + 10*B + 21*C, 30),
+                                        true, "half continuous plane direction");
+  return literal_grid_queries_preserved(gr, saved) && ok;
+}
+
+// A cached lattice query changes after insertion of the missing half period.
+bool
+relation_refresh_after_parameter_extension() {
+  const Variable A(0), B(1);
+  Grid gr(2, EMPTY);
+  gr.add_grid_generator(grid_point(3*A + 2*B, 6));
+  gr.add_grid_generator(parameter(2*A + 3*B));
+  const Grid saved(gr);
+  bool ok = literal_grid_generator_relation(gr, point(9*A + 11*B, 6),
+                                            false, "half period before extension");
+  gr.add_grid_generator(parameter(2*A + 3*B, 2));
+  ok &= literal_grid_generator_relation(gr, point(9*A + 11*B, 6),
+                                        true, "half period after extension");
+  ok &= literal_grid_generator_relation(gr, closure_point(12*A + 13*B, 12),
+                                        false, "quarter period after extension");
+  ok &= literal_grid_generator_relation(gr, parameter(2*A + 3*B, 2),
+                                        true, "new half period direction");
+  ok &= literal_grid_generator_relation(saved, point(9*A + 11*B, 6),
+                                        false, "saved old phase remains discrete");
+  Grid expected(2, EMPTY);
+  expected.add_grid_generator(grid_point(3*A + 2*B, 6));
+  expected.add_grid_generator(parameter(2*A + 3*B, 2));
+  return gr == expected && gr.OK() && saved.OK() && ok;
+}
+
+// Adding a line permits every real translate, not only the prior integer ones.
+bool
+relation_refresh_after_line_extension() {
+  const Variable A(0), B(1);
+  Grid gr(2, EMPTY);
+  gr.add_grid_generator(grid_point(3*A + 2*B, 6));
+  gr.add_grid_generator(parameter(2*A + 3*B));
+  const Grid saved(gr);
+  bool ok = literal_grid_generator_relation(gr, grid_line(2*A + 3*B),
+                                            false, "discrete direction before line");
+  gr.add_grid_generator(grid_line(2*A + 3*B));
+  ok &= literal_grid_generator_relation(gr, ray(2*A + 3*B),
+                                        true, "continuous direction after line");
+  ok &= literal_grid_generator_relation(gr, point(7*A + 8*B, 6),
+                                        true, "third-period point after line");
+  ok &= literal_grid_generator_relation(gr, point(9*A + 2*B, 6),
+                                        false, "off-line point after extension");
+  ok &= literal_grid_generator_relation(gr, parameter(2*A + 3*B, 2),
+                                        true, "half-period parameter after line");
+  ok &= literal_grid_generator_relation(saved, ray(2*A + 3*B),
+                                        false, "saved discrete ray relation");
+  Grid expected(2, EMPTY);
+  expected.add_grid_generator(grid_point(3*A + 2*B, 6));
+  expected.add_grid_generator(grid_line(2*A + 3*B));
+  return gr == expected && gr.OK() && saved.OK() && ok;
+}
+
+// The first point establishes an anchor; the second gives its exact difference.
+bool
+empty_point_then_lattice_relation_history() {
+  const Variable A(0), B(1), C(2);
+  Grid gr(3, EMPTY);
+  bool ok = literal_grid_generator_relation(gr, grid_point(15*A + 10*B + 6*C, 30),
+                                            false, "empty rational-point relation");
+  gr.add_grid_generator(grid_point(15*A + 10*B + 6*C, 30));
+  const Grid singleton(gr);
+  ok &= literal_grid_generator_relation(gr, closure_point(15*A + 10*B + 6*C, 30),
+                                        true, "first rational point closure");
+  ok &= literal_grid_generator_relation(gr, line(2*A - B + 3*C),
+                                        false, "singleton has no line");
+  gr.add_grid_generator(grid_point(75*A - 20*B + 96*C, 30));
+  ok &= literal_grid_generator_relation(gr, grid_point(75*A - 20*B + 96*C, 30),
+                                        true, "second point becomes lattice translate");
+  ok &= literal_grid_generator_relation(gr, point(45*A - 5*B + 51*C, 30),
+                                        false, "two-point midpoint not a lattice point");
+  ok &= literal_grid_generator_relation(gr, parameter(2*A - B + 3*C),
+                                        true, "difference of the two points");
+  ok &= literal_grid_generator_relation(singleton, grid_point(75*A - 20*B + 96*C, 30),
+                                        false, "saved singleton excludes second point");
+  Grid expected(3, EMPTY);
+  expected.add_grid_generator(grid_point(15*A + 10*B + 6*C, 30));
+  expected.add_grid_generator(parameter(2*A - B + 3*C));
+  return gr == expected && gr.OK() && singleton.OK() && ok;
+}
+
+// The continuous affine plane is C-A+B=1/30, with either direction allowed.
+bool
+rational_affine_hyperplane_generator_orientations() {
+  const Variable A(0), B(1), C(2);
+  Grid gr(3, EMPTY);
+  gr.add_grid_generator(grid_point(15*A + 10*B + 6*C, 30));
+  gr.add_grid_generator(grid_line(A + C));
+  gr.add_grid_generator(grid_line(B - C));
+  const Grid saved(gr);
+  bool ok = literal_grid_generator_relation(gr, closure_point(30*A + 20*B + 11*C, 30),
+                                            true, "rational affine-plane closure");
+  ok &= literal_grid_generator_relation(gr, point(-15*A + 10*B - 24*C, 30),
+                                        true, "negative affine-plane translate");
+  ok &= literal_grid_generator_relation(gr, closure_point(15*A + 10*B + 36*C, 30),
+                                        false, "closure outside affine plane");
+  ok &= literal_grid_generator_relation(gr, ray(A + C),
+                                        true, "positive continuous direction");
+  ok &= literal_grid_generator_relation(gr, ray(-A - C),
+                                        true, "negative continuous direction");
+  ok &= literal_grid_generator_relation(gr, line(B - C),
+                                        true, "second continuous direction");
+  ok &= literal_grid_generator_relation(gr, ray(C),
+                                        false, "normal ray leaves plane");
+  ok &= literal_grid_generator_relation(gr, grid_line(C),
+                                        false, "normal grid line leaves plane");
+  return literal_grid_queries_preserved(gr, saved) && ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -362,4 +644,14 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(rational_rank_one_grid_point_membership);
+  DO_TEST(skew_rank_two_ordinary_point_membership);
+  DO_TEST(rank_two_rational_plane_membership);
+  DO_TEST(rational_parameter_divisibility_and_continuity);
+  DO_TEST(mixed_line_and_period_generator_directions);
+  DO_TEST(continuous_plane_with_discrete_normal_points);
+  DO_TEST(relation_refresh_after_parameter_extension);
+  DO_TEST(relation_refresh_after_line_extension);
+  DO_TEST(empty_point_then_lattice_relation_history);
+  DO_TEST(rational_affine_hyperplane_generator_orientations);
 END_MAIN
