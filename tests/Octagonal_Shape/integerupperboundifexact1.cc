@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <array>
+#include <initializer_list>
 
 namespace {
 
@@ -571,6 +572,194 @@ test16() {
     && original == expected;
 }
 
+
+
+// Evaluate literal constraints on a small lattice, rather than using the
+// integer octagonal closure or exact-join algorithm as the reference.
+bool
+lattice_satisfies(const Constraint_System& cs, int a, int b, int c) {
+  const std::array<int, 3> point_values = {{a, b, c}};
+  if (cs.space_dimension() > point_values.size())
+    return false;
+  for (const Constraint& constraint : cs) {
+    Coefficient value = constraint.inhomogeneous_term();
+    for (dimension_type i = 0; i < constraint.space_dimension(); ++i)
+      value += constraint.coefficient(Variable(i))*point_values.at(i);
+    if (constraint.is_equality() ? value != 0 : value < 0)
+      return false;
+  }
+  return true;
+}
+
+bool
+integer_join_oracle(const Constraint_System& left_cs,
+                    const Constraint_System& right_cs,
+                    const Constraint_System& hull_cs, bool exact) {
+  const Variable A(0), B(1), C(2);
+  const std::array<Linear_Expression, 9> directions
+    = {{A, B, C, A+B, A-B, A+C, A-C, B+C, B-C}};
+  std::array<int, 9> minima = {{}}, maxima = {{}};
+  bool found = false, missing_point = false;
+  for (int a = -2; a <= 2; ++a) {
+    for (int b = -2; b <= 2; ++b) {
+      for (int c = -2; c <= 2; ++c) {
+        const bool in_union = lattice_satisfies(left_cs, a, b, c)
+          || lattice_satisfies(right_cs, a, b, c);
+        const bool in_hull = lattice_satisfies(hull_cs, a, b, c);
+        if (in_union && !in_hull)
+          return false;
+        missing_point = (in_hull && !in_union) || missing_point;
+        if (!in_union)
+          continue;
+        const std::array<int, 9> values
+          = {{a, b, c, a+b, a-b, a+c, a-c, b+c, b-c}};
+        for (std::size_t i = 0; i < values.size(); ++i) {
+          if (!found || values.at(i) < minima.at(i))
+            minima.at(i) = values.at(i);
+          if (!found || values.at(i) > maxima.at(i))
+            maxima.at(i) = values.at(i);
+        }
+        found = true;
+      }
+    }
+  }
+  if (!found || exact != !missing_point)
+    return false;
+  const C_Polyhedron hull(hull_cs);
+  std::size_t i = 0;
+  for (const Linear_Expression& direction : directions) {
+    Coefficient ln, ld, un, ud;
+    bool minimum = false, maximum = false;
+    if (!hull.minimize(direction, ln, ld, minimum)
+        || !hull.maximize(direction, un, ud, maximum)
+        || !minimum || !maximum
+        || ln != minima.at(i)*ld || un != maxima.at(i)*ud)
+      return false;
+    // These three coordinate extrema prove that the finite enumeration
+    // also covers all lattice points of the literal hull.
+    if (i < 3 && (minima.at(i) < -2 || maxima.at(i) > 2))
+      return false;
+    ++i;
+  }
+  return true;
+}
+
+bool
+check_integer_join(const char* label, const Constraint_System& left_cs,
+                   const Constraint_System& right_cs,
+                   const Constraint_System& hull_cs, bool exact) {
+  const C_Polyhedron left(left_cs), right(right_cs), hull(hull_cs);
+  const bool oracle_ok = integer_join_oracle(left_cs, right_cs, hull_cs, exact);
+  Octagonal_Shape<mpz_class> forward(left_cs), right_donor(right_cs);
+  Octagonal_Shape<mpz_class> reverse(right_cs), left_donor(left_cs);
+  const bool forward_exact
+    = forward.integer_upper_bound_assign_if_exact(right_donor);
+  const bool reverse_exact
+    = reverse.integer_upper_bound_assign_if_exact(left_donor);
+  const bool geometry_ok
+    = C_Polyhedron(forward.constraints()) == (exact ? hull : left)
+      && C_Polyhedron(reverse.constraints()) == (exact ? hull : right)
+      && C_Polyhedron(left_donor.constraints()) == left
+      && C_Polyhedron(right_donor.constraints()) == right;
+  nout << label << ": exact=" << forward_exact << '/' << reverse_exact
+       << ", oracle_ok=" << oracle_ok << ", geometry_ok=" << geometry_ok
+       << '\n';
+  return oracle_ok && geometry_ok && forward_exact == exact
+    && reverse_exact == exact && forward.OK() && reverse.OK()
+    && left_donor.OK() && right_donor.OK();
+}
+
+bool
+integer_join_adjacent_layers() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System hull_cs;
+  hull_cs.insert(A >= 0);
+  hull_cs.insert(A <= 1);
+  hull_cs.insert(B >= -1);
+  hull_cs.insert(B <= 1);
+  hull_cs.insert(C >= -1);
+  hull_cs.insert(C <= 1);
+  Constraint_System left_cs(hull_cs), right_cs(hull_cs);
+  left_cs.insert(A == 0);
+  right_cs.insert(A == 1);
+  // Every integral coordinate in [0,1] lies on one of the two layers.
+  return check_integer_join("adjacent integral layers", left_cs, right_cs,
+                            hull_cs, true);
+}
+
+bool
+integer_join_opposite_parity_endpoints() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System hull_cs;
+  hull_cs.insert(A >= 0);
+  hull_cs.insert(A <= 1);
+  hull_cs.insert(B >= 0);
+  hull_cs.insert(B <= 1);
+  hull_cs.insert(A+B == 1);
+  hull_cs.insert(C >= -1);
+  hull_cs.insert(C <= 1);
+  Constraint_System left_cs(hull_cs), right_cs(hull_cs);
+  left_cs.insert(A-B == 1);
+  right_cs.insert(A-B == -1);
+  // A+B and A-B have the same parity on the integer lattice. The
+  // rational middle A=B=1/2 introduces no additional integral point.
+  return check_integer_join("opposite parity endpoints", left_cs, right_cs,
+                            hull_cs, true);
+}
+
+bool
+integer_join_ordered_cube_edges() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System frame;
+  for (const Variable& v : {A, B, C}) {
+    frame.insert(v >= 0);
+    frame.insert(v <= 1);
+  }
+  Constraint_System left_cs(frame), right_cs(frame), hull_cs(frame);
+  left_cs.insert(A+B <= 0);
+  right_cs.insert(A+C >= 2);
+  hull_cs.insert(B <= A);
+  hull_cs.insert(A <= C);
+  // The ordered binary triples are exactly 000,001,101,111; the
+  // two input edges already contain all four of them.
+  return check_integer_join("ordered cube edges", left_cs, right_cs,
+                            hull_cs, true);
+}
+
+bool
+integer_join_diagonal_gap() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System hull_cs;
+  hull_cs.insert(A >= 0);
+  hull_cs.insert(A <= 2);
+  hull_cs.insert(A-B == 0);
+  hull_cs.insert(C-A == 0);
+  Constraint_System left_cs(hull_cs), right_cs(hull_cs);
+  left_cs.insert(A == 0);
+  right_cs.insert(A == 2);
+  // The integer midpoint (1,1,1) is in the smallest octagon, but
+  // in neither input singleton. Failure must preserve both operands.
+  return check_integer_join("diagonal integral gap", left_cs, right_cs,
+                            hull_cs, false);
+}
+
+bool
+integer_join_binary_pigeonhole_cover() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System hull_cs;
+  for (const Variable& v : {A, B, C}) {
+    hull_cs.insert(v >= 0);
+    hull_cs.insert(v <= 1);
+  }
+  Constraint_System left_cs(hull_cs), right_cs(hull_cs);
+  left_cs.insert(B <= A);
+  right_cs.insert(C <= B);
+  // An omitted lattice point would require A<B<C with three strictly
+  // increasing binary values. Rational points can still violate both.
+  return check_integer_join("binary pigeonhole cover", left_cs, right_cs,
+                            hull_cs, true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -590,4 +779,9 @@ BEGIN_MAIN
   DO_TEST(test14);
   DO_TEST(test15);
   DO_TEST(test16);
+  DO_TEST(integer_join_adjacent_layers);
+  DO_TEST(integer_join_opposite_parity_endpoints);
+  DO_TEST(integer_join_ordered_cube_edges);
+  DO_TEST(integer_join_diagonal_gap);
+  DO_TEST(integer_join_binary_pigeonhole_cover);
 END_MAIN
