@@ -203,6 +203,327 @@ test06() {
   return false;
 }
 
+// Literal facets below follow from exact directional support bounds. This check uses public polyhedral set operations, not native matrices.
+// Every call proves the documented current-subset-of-reference precondition.
+template <typename Shape>
+bool
+check_literal_narrowing(Shape& current, const Shape& reference,
+                       const Constraint_System& literal,
+                       const Generator* enlargement = nullptr) {
+  const dimension_type dim = current.space_dimension();
+  if (reference.space_dimension() != dim)
+    return false;
+  const C_Polyhedron before(current);
+  const C_Polyhedron saved_reference(reference);
+  C_Polyhedron expected(dim, UNIVERSE);
+  expected.add_constraints(literal);
+  if (before.is_empty() || saved_reference.is_empty() || expected.is_empty()
+      || !saved_reference.contains(before) || !expected.contains(before)
+      || !saved_reference.contains(expected))
+    return false;
+  if (enlargement != nullptr
+      && (!expected.relation_with(*enlargement)
+             .implies(Poly_Gen_Relation::subsumes())
+          || before.relation_with(*enlargement)
+             .implies(Poly_Gen_Relation::subsumes())))
+    return false;
+  current.CC76_narrowing_assign(reference);
+  const C_Polyhedron actual(current);
+  print_constraints(current, "*** literal narrowing result ***");
+  print_constraints(expected, "*** expected literal facets ***");
+  return current.OK() && reference.OK() && actual == expected
+    && actual.contains(before) && saved_reference.contains(actual)
+    && C_Polyhedron(reference) == saved_reference
+    && (enlargement == nullptr
+        || actual.relation_with(*enlargement)
+             .implies(Poly_Gen_Relation::subsumes()));
+}
+
+bool
+stable_closed_difference_chain() {
+  const Variable A(0), B(1), C(2), D(3);
+  TBD_Shape current(4, UNIVERSE);
+  Constraint_System input;
+  input.insert(A - B <= 3);
+  input.insert(-A + B <= -1);
+  input.insert(B - C <= 2);
+  input.insert(-B + C <= 2);
+  input.insert(C <= 2);
+  input.insert(-C <= 1);
+  input.insert(D <= -1);
+  input.insert(-D <= 3);
+  current.add_constraints(input);
+  {
+    // A-B in [1,3], B-C in [-2,2], C in [-1,2], and a disconnected D in
+    // [-3,-1] remain unchanged.
+    TBD_Shape reference(4, UNIVERSE);
+    Constraint_System context;
+    context.insert(A - B <= 3);
+    context.insert(-A + B <= -1);
+    context.insert(B - C <= 2);
+    context.insert(-B + C <= 2);
+    context.insert(C <= 2);
+    context.insert(-C <= 1);
+    context.insert(D <= -1);
+    context.insert(-D <= 3);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(A - B <= 3);
+    literal.insert(-A + B <= -1);
+    literal.insert(B - C <= 2);
+    literal.insert(-B + C <= 2);
+    literal.insert(C <= 2);
+    literal.insert(-C <= 1);
+    literal.insert(D <= -1);
+    literal.insert(-D <= 3);
+    if (!check_literal_narrowing(current, reference, literal))
+      return false;
+  }
+  return true;
+}
+
+bool
+retained_lower_faces_and_difference_caps() {
+  const Variable A(0), B(1);
+  TBD_Shape current(2, UNIVERSE);
+  Constraint_System input;
+  input.insert(A <= 2);
+  input.insert(-A <= 0);
+  input.insert(B <= 3);
+  input.insert(-B <= 0);
+  current.add_constraints(input);
+  {
+    // The reference loses both lower faces and both difference caps. Retain
+    // A,B>=0 and A-B<=2, B-A<=3; transfer upper faces to 4 and 5.
+    TBD_Shape reference(2, UNIVERSE);
+    Constraint_System context;
+    context.insert(A <= 4);
+    context.insert(B <= 5);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(A <= 4);
+    literal.insert(-A <= 0);
+    literal.insert(B <= 5);
+    literal.insert(-B <= 0);
+    literal.insert(A - B <= 2);
+    literal.insert(-A + B <= 3);
+    const Generator witness(point(4*A + 2*B));
+    if (!check_literal_narrowing(current, reference, literal, &witness))
+      return false;
+  }
+  return true;
+}
+
+bool
+retained_affine_fiber_closes_transferred_bounds() {
+  const Variable A(0), B(1);
+  TBD_Shape current(2, UNIVERSE);
+  Constraint_System input;
+  input.insert(A - B <= 2);
+  input.insert(-A + B <= -2);
+  input.insert(B <= 2);
+  input.insert(-B <= 0);
+  current.add_constraints(input);
+  {
+    // A-B=2 and the old finite A bounds survive the reference infinite
+    // directions. They restore B in [0,2] after finite B bounds were
+    // transferred to [-1,4].
+    TBD_Shape reference(2, UNIVERSE);
+    Constraint_System context;
+    context.insert(B <= 4);
+    context.insert(-B <= 1);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(A - B <= 2);
+    literal.insert(-A + B <= -2);
+    literal.insert(B <= 2);
+    literal.insert(-B <= 0);
+    if (!check_literal_narrowing(current, reference, literal))
+      return false;
+  }
+  return true;
+}
+
+bool
+one_sided_donor_restores_finite_frame() {
+  const Variable A(0), B(1);
+  TBD_Shape current(2, UNIVERSE);
+  Constraint_System input;
+  input.insert(A - B <= 2);
+  input.insert(-A + B <= 1);
+  input.insert(B <= 2);
+  input.insert(-B <= 0);
+  current.add_constraints(input);
+  {
+    // Transfer A-B<=4; retain A in [-1,4], B in [0,2], and B-A<=1. The new
+    // upper difference cap is redundant with A<=4 and B>=0.
+    TBD_Shape reference(2, UNIVERSE);
+    Constraint_System context;
+    context.insert(A - B <= 4);
+    context.insert(-B <= 0);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(A <= 4);
+    literal.insert(-A <= 1);
+    literal.insert(B <= 2);
+    literal.insert(-B <= 0);
+    literal.insert(-A + B <= 1);
+    const Generator witness(point(4*A));
+    if (!check_literal_narrowing(current, reference, literal, &witness))
+      return false;
+  }
+  return true;
+}
+
+bool
+three_variable_chain_with_lost_unary_frame() {
+  const Variable A(0), B(1), C(2);
+  TBD_Shape current(3, UNIVERSE);
+  Constraint_System input;
+  input.insert(A - B <= 1);
+  input.insert(-A + B <= 0);
+  input.insert(B - C <= 1);
+  input.insert(-B + C <= 0);
+  input.insert(C <= 0);
+  input.insert(-C <= 0);
+  current.add_constraints(input);
+  {
+    // C=0 and unary A,B caps survive; finite chain upper bounds transfer.
+    // Exact result is 0<=B<=1, B<=A<=2, C=0.
+    TBD_Shape reference(3, UNIVERSE);
+    Constraint_System context;
+    context.insert(A - B <= 2);
+    context.insert(B - C <= 3);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(-A <= 0);
+    literal.insert(A <= 2);
+    literal.insert(-B <= 0);
+    literal.insert(B <= 1);
+    literal.insert(-A + B <= 0);
+    literal.insert(C <= 0);
+    literal.insert(-C <= 0);
+    const Generator witness(point(2*A));
+    if (!check_literal_narrowing(current, reference, literal, &witness))
+      return false;
+  }
+  return true;
+}
+
+bool
+staged_induced_upper_bound_history() {
+  const Variable A(0), B(1);
+  TBD_Shape current(2, UNIVERSE);
+  Constraint_System input;
+  input.insert(A <= 2);
+  input.insert(-A <= 0);
+  input.insert(B <= 1);
+  input.insert(-B <= 0);
+  current.add_constraints(input);
+  {
+    // A-B<=2 and B<=1 induce A<=3 after A<=4 was transferred.
+    TBD_Shape reference(2, UNIVERSE);
+    Constraint_System context;
+    context.insert(A <= 4);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(-A <= 0);
+    literal.insert(B <= 1);
+    literal.insert(-B <= 0);
+    literal.insert(A - B <= 2);
+    const Generator witness(point(3*A + B));
+    if (!check_literal_narrowing(current, reference, literal, &witness))
+      return false;
+  }
+  {
+    // Second reference contains the first result. Retain difference caps 2 and
+    // 1 while transferring unary maxima to 5 and 4.
+    TBD_Shape reference(2, UNIVERSE);
+    Constraint_System context;
+    context.insert(A <= 5);
+    context.insert(B <= 4);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(A <= 5);
+    literal.insert(-A <= 0);
+    literal.insert(B <= 4);
+    literal.insert(-B <= 0);
+    literal.insert(A - B <= 2);
+    literal.insert(-A + B <= 1);
+    const Generator witness(point(5*A + 4*B));
+    if (!check_literal_narrowing(current, reference, literal, &witness))
+      return false;
+  }
+  return true;
+}
+
+bool
+negative_unbounded_chain_finite_lower_retention() {
+  const Variable A(0), B(1), C(2);
+  TBD_Shape current(3, UNIVERSE);
+  Constraint_System input;
+  input.insert(A - B <= -1);
+  input.insert(-A + B <= 3);
+  input.insert(B - C <= 0);
+  input.insert(-B + C <= 2);
+  input.insert(-C <= 1);
+  current.add_constraints(input);
+  {
+    // Keep finite A>=-6 and B>=-3 in reference-unbounded directions; transfer
+    // C>=-2 and upper chain differences to 0 and 2. Lower differences remain
+    // -3 and -2.
+    TBD_Shape reference(3, UNIVERSE);
+    Constraint_System context;
+    context.insert(A - B <= 0);
+    context.insert(B - C <= 2);
+    context.insert(-C <= 2);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(A - B <= 0);
+    literal.insert(-A + B <= 3);
+    literal.insert(B - C <= 2);
+    literal.insert(-B + C <= 2);
+    literal.insert(-C <= 2);
+    literal.insert(-B <= 3);
+    literal.insert(-A <= 6);
+    const Generator witness(point(-3*A - 3*B - 2*C));
+    if (!check_literal_narrowing(current, reference, literal, &witness))
+      return false;
+  }
+  return true;
+}
+
+bool
+unbounded_recession_chain_retains_missing_gap() {
+  const Variable A(0), B(1), C(2);
+  TBD_Shape current(3, UNIVERSE);
+  Constraint_System input;
+  input.insert(-A + B <= -1);
+  input.insert(-B + C <= -1);
+  input.insert(C <= 0);
+  input.insert(A <= 4);
+  current.add_constraints(input);
+  {
+    // Transfer A-B>=0 and A<=5; retain B-C>=1, A-C>=2 and C<=0 where the
+    // reference has no bounds.
+    TBD_Shape reference(3, UNIVERSE);
+    Constraint_System context;
+    context.insert(-A + B <= 0);
+    context.insert(A <= 5);
+    reference.add_constraints(context);
+    Constraint_System literal;
+    literal.insert(-A + B <= 0);
+    literal.insert(-B + C <= -1);
+    literal.insert(-A + C <= -2);
+    literal.insert(C <= 0);
+    literal.insert(A <= 5);
+    const Generator witness(point(5*A + 5*B));
+    if (!check_literal_narrowing(current, reference, literal, &witness))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -212,4 +533,12 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(test05);
   DO_TEST(test06);
+  DO_TEST(stable_closed_difference_chain);
+  DO_TEST(retained_lower_faces_and_difference_caps);
+  DO_TEST(retained_affine_fiber_closes_transferred_bounds);
+  DO_TEST(one_sided_donor_restores_finite_frame);
+  DO_TEST(three_variable_chain_with_lost_unary_frame);
+  DO_TEST(staged_induced_upper_bound_history);
+  DO_TEST(negative_unbounded_chain_finite_lower_retention);
+  DO_TEST(unbounded_recession_chain_retains_missing_gap);
 END_MAIN
