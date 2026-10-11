@@ -448,6 +448,277 @@ test20() {
 }
 
 
+
+
+// The generators below independently parameterize a one-dimensional set.
+// Each weighted expression has three nonzero variable coefficients, so the
+// native relation query must handle a general linear constraint. The small
+// integral frame and bounds are represented exactly by every normal type.
+C_Polyhedron
+weighted_reference(bool has_lower, int lower, bool has_upper, int upper) {
+  const Variable A(0), B(1), C(2);
+  const int anchor = has_lower ? lower : has_upper ? upper : 0;
+  Generator_System generators;
+  generators.set_space_dimension(3);
+  generators.insert(point((1 - anchor)*A + anchor*B + (anchor - 2)*C));
+  if (has_lower && has_upper) {
+    if (lower != upper) {
+      generators.insert(point((1 - upper)*A + upper*B + (upper - 2)*C));
+    }
+  }
+  else if (has_lower) {
+    generators.insert(ray(-A + B + C));
+  }
+  else if (has_upper) {
+    generators.insert(ray(-(-A + B + C)));
+  }
+  else {
+    generators.insert(line(-A + B + C));
+  }
+  return C_Polyhedron(generators);
+}
+
+Constraint_System
+weighted_frame() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System frame;
+  frame.insert(A + B == 1);
+  frame.insert(C - B == -2);
+  return frame;
+}
+
+Linear_Expression
+weighted_expression() {
+  const Variable A(0), B(1), C(2);
+  return Linear_Expression(2*A + 2*B + C);
+}
+
+// Feasibility of the two strict complementary halfspaces and the equality
+// distinguishes inclusion, disjointness, saturation and strict intersection.
+// This uses exact polyhedral feasibility, not another native relation query.
+Poly_Con_Relation
+weighted_feasibility_relation(const C_Polyhedron& reference,
+                             const Constraint& query) {
+  const Linear_Expression expression(query.expression());
+  NNC_Polyhedron satisfying(reference), below(reference), above(reference),
+    zero(reference);
+  satisfying.add_constraint(query);
+  below.add_constraint(expression < 0);
+  above.add_constraint(expression > 0);
+  zero.add_constraint(expression == 0);
+  const bool saturated = below.is_empty() && above.is_empty();
+  const bool included = query.is_equality() ? saturated
+    : below.is_empty() && (!query.is_strict_inequality() || zero.is_empty());
+  const bool disjoint = satisfying.is_empty();
+  if (saturated) {
+    return Poly_Con_Relation::saturates()
+      && (included ? Poly_Con_Relation::is_included()
+                   : Poly_Con_Relation::is_disjoint());
+  }
+  if (included) {
+    return Poly_Con_Relation::is_included();
+  }
+  if (disjoint) {
+    return Poly_Con_Relation::is_disjoint();
+  }
+  return Poly_Con_Relation::strictly_intersects();
+}
+
+bool
+check_weighted_query(const TOctagonal_Shape& shape, const C_Polyhedron& reference,
+                     const Constraint& query,
+                     const Poly_Con_Relation& expected) {
+  const Poly_Con_Relation actual = shape.relation_with(query);
+  const Poly_Con_Relation independent
+    = weighted_feasibility_relation(reference, query);
+  using namespace IO_Operators;
+  nout << "weighted query " << query << ": actual=" << actual
+       << ", literal=" << expected << ", feasibility=" << independent
+       << '\n';
+  return actual == expected && independent == expected;
+}
+
+bool
+check_weighted_bounds(const TOctagonal_Shape& shape,
+                      const Linear_Expression& expression,
+                      bool has_lower, int lower,
+                      bool has_upper, int upper) {
+  Coefficient ln = 137, ld = 139, un = 149, ud = 151;
+  bool minimum = false, maximum = false;
+  const bool bounded_below = shape.minimize(expression, ln, ld, minimum);
+  const bool bounded_above = shape.maximize(expression, un, ud, maximum);
+  // A failed optimization must leave every output untouched. Successful
+  // extrema are attained on these closed, exactly represented sets.
+  const bool lower_ok = bounded_below == has_lower
+    && (bounded_below ? ld > 0 && ln == lower*ld && minimum
+                      : ln == 137 && ld == 139 && !minimum);
+  const bool upper_ok = bounded_above == has_upper
+    && (bounded_above ? ud > 0 && un == upper*ud && maximum
+                      : un == 149 && ud == 151 && !maximum);
+  nout << "weighted bounds: below=" << bounded_below
+       << ", above=" << bounded_above << ", lower_ok=" << lower_ok
+       << ", upper_ok=" << upper_ok << '\n';
+  return lower_ok && upper_ok;
+}
+
+bool
+check_weighted_range(const TOctagonal_Shape& shape,
+                     bool has_lower, int lower, bool has_upper, int upper,
+                     const Poly_Con_Relation& nonstrict,
+                     const Poly_Con_Relation& strict,
+                     const Poly_Con_Relation& equality,
+                     int shift = 0) {
+  const C_Polyhedron reference
+    = weighted_reference(has_lower, lower, has_upper, upper);
+  if (reference.is_empty()) {
+    return false;
+  }
+  const Linear_Expression expression = weighted_expression() + shift;
+  bool ok = check_weighted_query(shape, reference, expression >= 0,
+                                nonstrict);
+  ok = check_weighted_query(shape, reference, expression > 0, strict) && ok;
+  ok = check_weighted_query(shape, reference, expression == 0, equality) && ok;
+  ok = check_weighted_bounds(shape, expression,
+                            has_lower, lower + shift,
+                            has_upper, upper + shift) && ok;
+  // Constraint conversion after the queries also checks that closure and
+  // optimization preserve the complete represented set.
+  return C_Polyhedron(shape.constraints()) == reference && shape.OK() && ok;
+}
+
+bool
+check_weighted_case(bool has_lower, int lower, bool has_upper, int upper,
+                    const Poly_Con_Relation& nonstrict,
+                    const Poly_Con_Relation& strict,
+                    const Poly_Con_Relation& equality,
+                    int shift = 0) {
+  const Variable B(1);
+  TOctagonal_Shape shape(weighted_frame());
+  if (has_lower) {
+    shape.add_constraint(B >= lower);
+  }
+  if (has_upper) {
+    shape.add_constraint(B <= upper);
+  }
+  return check_weighted_range(shape, has_lower, lower, has_upper, upper,
+                              nonstrict, strict, equality, shift);
+}
+
+bool
+weighted_lower_positive_ray() {
+  const Poly_Con_Relation included = Poly_Con_Relation::is_included();
+  const Poly_Con_Relation disjoint = Poly_Con_Relation::is_disjoint();
+  return check_weighted_case(true, 1, false, 0,
+                             included, included, disjoint);
+}
+
+bool
+weighted_lower_boundary_ray() {
+  const Poly_Con_Relation included = Poly_Con_Relation::is_included();
+  const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
+  return check_weighted_case(true, 0, false, 0,
+                             included, intersects, intersects);
+}
+
+bool
+weighted_lower_crossing_ray() {
+  const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
+  return check_weighted_case(true, -1, false, 0,
+                             intersects, intersects, intersects);
+}
+
+bool
+weighted_upper_crossing_ray() {
+  const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
+  return check_weighted_case(false, 0, true, 1,
+                             intersects, intersects, intersects);
+}
+
+bool
+weighted_upper_boundary_ray() {
+  const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
+  const Poly_Con_Relation disjoint = Poly_Con_Relation::is_disjoint();
+  return check_weighted_case(false, 0, true, 0,
+                             intersects, disjoint, intersects);
+}
+
+bool
+weighted_upper_negative_ray() {
+  const Poly_Con_Relation disjoint = Poly_Con_Relation::is_disjoint();
+  return check_weighted_case(false, 0, true, -1,
+                             disjoint, disjoint, disjoint);
+}
+
+bool
+weighted_positive_segment_and_shift() {
+  const Poly_Con_Relation included = Poly_Con_Relation::is_included();
+  const Poly_Con_Relation disjoint = Poly_Con_Relation::is_disjoint();
+  bool ok = check_weighted_case(true, 1, true, 3,
+                                included, included, disjoint);
+  // The same segment has a negative expression range after subtracting 4.
+  ok = check_weighted_case(true, 1, true, 3,
+                           disjoint, disjoint, disjoint, -4) && ok;
+  return ok;
+}
+
+bool
+weighted_lower_boundary_segment() {
+  const Poly_Con_Relation included = Poly_Con_Relation::is_included();
+  const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
+  bool ok = check_weighted_case(true, 0, true, 2,
+                                included, intersects, intersects);
+  ok = check_weighted_case(true, 0, true, 2,
+                           intersects, intersects, intersects, -1) && ok;
+  return ok;
+}
+
+bool
+weighted_upper_boundary_segment() {
+  const Poly_Con_Relation disjoint = Poly_Con_Relation::is_disjoint();
+  const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
+  bool ok = check_weighted_case(true, -2, true, 0,
+                                intersects, disjoint, intersects);
+  ok = check_weighted_case(true, -2, true, 0,
+                           intersects, intersects, intersects, 1) && ok;
+  return ok;
+}
+
+bool
+weighted_cached_constraint_history() {
+  const Variable B(1);
+  TOctagonal_Shape shape(weighted_frame());
+  const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
+  const Poly_Con_Relation included = Poly_Con_Relation::is_included();
+  const Poly_Con_Relation disjoint = Poly_Con_Relation::is_disjoint();
+  const Poly_Con_Relation included_saturated
+    = included && Poly_Con_Relation::saturates();
+  const Poly_Con_Relation disjoint_saturated
+    = disjoint && Poly_Con_Relation::saturates();
+  bool ok = check_weighted_range(shape, false, 0, false, 0,
+                                 intersects, intersects, intersects);
+  shape.add_constraint(B >= 0);
+  ok = check_weighted_range(shape, true, 0, false, 0,
+                            included, intersects, intersects) && ok;
+  shape.add_constraint(B <= 0);
+  ok = check_weighted_range(shape, true, 0, true, 0,
+                            included_saturated, disjoint_saturated,
+                            included_saturated) && ok;
+  ok = check_weighted_range(shape, true, 0, true, 0,
+                            included, included, disjoint, 1) && ok;
+  ok = check_weighted_range(shape, true, 0, true, 0,
+                            disjoint, disjoint, disjoint, -1) && ok;
+  // Invalidate the previously queried singleton by a contradictory meet.
+  shape.add_constraint(B >= 1);
+  const Poly_Con_Relation empty_relation
+    = included_saturated && disjoint;
+  const Linear_Expression expression = weighted_expression();
+  ok = shape.is_empty() && shape.relation_with(expression >= 0) == empty_relation
+    && shape.relation_with(expression > 0) == empty_relation
+    && shape.relation_with(expression == 0) == empty_relation && ok;
+  ok = check_weighted_bounds(shape, expression, false, 0, false, 0) && ok;
+  return shape.OK() && ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -471,5 +742,15 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(weighted_lower_positive_ray);
+  DO_TEST(weighted_lower_boundary_ray);
+  DO_TEST(weighted_lower_crossing_ray);
+  DO_TEST(weighted_upper_crossing_ray);
+  DO_TEST(weighted_upper_boundary_ray);
+  DO_TEST(weighted_upper_negative_ray);
+  DO_TEST(weighted_positive_segment_and_shift);
+  DO_TEST(weighted_lower_boundary_segment);
+  DO_TEST(weighted_upper_boundary_segment);
+  DO_TEST(weighted_cached_constraint_history);
 END_MAIN
 
