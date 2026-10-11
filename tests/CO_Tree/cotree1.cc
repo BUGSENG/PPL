@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
+#include <map>
 
 #if PPL_USE_SPARSE_MATRIX
 
@@ -2595,6 +2597,247 @@ test18() {
   return true;
 }
 
+
+// A separate ordered dictionary checks values, explicit stored zeroes, and
+// both traversal directions after every structural update.
+using Dictionary = std::map<dimension_type, Coefficient>;
+
+bool
+has_dictionary(CO_Tree& tree, const Dictionary& expected) {
+  if (tree.size() != expected.size() || tree.empty() != expected.empty())
+    return false;
+  const CO_Tree& view = tree;
+  auto e = expected.begin();
+  auto i = tree.begin();
+  auto c = view.cbegin();
+  for (; e != expected.end(); ++e, ++i, ++c) {
+    if (i == tree.end() || c == view.cend()
+        || i.index() != e->first || c.index() != e->first
+        || *i != e->second || *c != e->second)
+      return false;
+    const CO_Tree::const_iterator converted = i;
+    if (converted != c)
+      return false;
+  }
+  if (i != tree.end() || c != view.cend())
+    return false;
+  auto r = expected.rbegin();
+  auto back = view.cend();
+  for (; r != expected.rend(); ++r) {
+    --back;
+    if (back.index() != r->first || *back != r->second)
+      return false;
+  }
+  return expected.empty() || back == view.cbegin();
+}
+
+bool
+is_dictionary_successor(const CO_Tree::iterator& i, const CO_Tree& tree,
+                        const Dictionary& expected, dimension_type key) {
+  const auto e = expected.upper_bound(key);
+  const CO_Tree::const_iterator converted = i;
+  return e == expected.end() ? converted == tree.end()
+    : converted != tree.end() && i.index() == e->first && *i == e->second;
+}
+
+bool
+dictionary_insert_overwrite_and_hints() {
+  CO_Tree tree;
+  Dictionary expected;
+  for (dimension_type key : {8, 2, 14, 5, 0, 11, 17}) {
+    const Coefficient value = Coefficient(key) - 8;
+    const auto i = tree.insert(tree.end(), key, value);
+    expected[key] = value;
+    if (i.index() != key || *i != value || !has_dictionary(tree, expected))
+      return false;
+  }
+  // Inserting a key without data preserves its existing value; explicit data
+  // replaces it. Fresh hints are acquired after each invalidating insertion.
+  const auto existing = tree.insert(tree.begin(), 14);
+  if (*existing != 6)
+    return false;
+  tree.insert(tree.begin(), 14, Coefficient(-9));
+  expected[14] = -9;
+  tree.insert(tree.end(), 4);
+  expected[4] = 0;
+  tree.insert(tree.begin(), 8, Coefficient(0));
+  expected[8] = 0;
+  return has_dictionary(tree, expected);
+}
+
+bool
+dictionary_erase_successors_and_holes() {
+  CO_Tree tree;
+  Dictionary expected;
+  for (dimension_type key : {1, 4, 7, 10, 13}) {
+    tree.insert(key, Coefficient(key + 1));
+    expected[key] = key + 1;
+  }
+  for (dimension_type key : {0, 7, 8, 13, 1, 4, 10, 20}) {
+    const auto next = tree.erase(key);
+    expected.erase(key);
+    if (!is_dictionary_successor(next, tree, expected, key)
+        || !has_dictionary(tree, expected))
+      return false;
+  }
+  tree.insert(3, Coefficient(-2));
+  tree.insert(6, Coefficient(5));
+  const auto next = tree.erase(tree.begin());
+  expected = {{6, Coefficient(5)}};
+  if (!is_dictionary_successor(next, tree, expected, 3)
+      || !has_dictionary(tree, expected))
+    return false;
+  tree.erase(tree.begin());
+  return has_empty_iterators(tree);
+}
+
+bool
+dictionary_key_shift_history() {
+  CO_Tree tree;
+  Dictionary expected = {{1, Coefficient(2)}, {4, Coefficient(-3)},
+                         {7, Coefficient(0)}, {10, Coefficient(5)}};
+  for (const auto& e : expected)
+    tree.insert(e.first, e.second);
+  tree.increase_keys_from(4, 3);
+  expected = {{1, Coefficient(2)}, {7, Coefficient(-3)},
+              {10, Coefficient(0)}, {13, Coefficient(5)}};
+  if (!has_dictionary(tree, expected))
+    return false;
+  // Erasing a hole still shifts all larger keys by one.
+  tree.erase_element_and_shift_left(6);
+  expected = {{1, Coefficient(2)}, {6, Coefficient(-3)},
+              {9, Coefficient(0)}, {12, Coefficient(5)}};
+  if (!has_dictionary(tree, expected))
+    return false;
+  tree.erase_element_and_shift_left(9);
+  expected = {{1, Coefficient(2)}, {6, Coefficient(-3)},
+              {11, Coefficient(5)}};
+  if (!has_dictionary(tree, expected))
+    return false;
+  auto moved = tree.bisect(6);
+  if (moved.index() != 6)
+    return false;
+  tree.fast_shift(3, moved);
+  expected = {{1, Coefficient(2)}, {3, Coefficient(-3)},
+              {11, Coefficient(5)}};
+  return moved.index() == 3 && *moved == -3
+    && has_dictionary(tree, expected);
+}
+
+bool
+is_adjacent_key(dimension_type actual, const Dictionary& expected,
+                dimension_type key) {
+  const auto upper = expected.lower_bound(key);
+  if (upper != expected.end() && upper->first == key)
+    return actual == key;
+  if (upper != expected.end() && upper->first == actual)
+    return true;
+  if (upper != expected.begin()) {
+    auto lower = upper;
+    --lower;
+    return lower->first == actual;
+  }
+  return false;
+}
+
+bool
+dictionary_nearest_and_window_queries() {
+  CO_Tree tree;
+  const Dictionary expected = {{2, Coefficient(4)}, {5, Coefficient(-1)},
+                               {9, Coefficient(0)}, {15, Coefficient(7)},
+                               {22, Coefficient(-8)}};
+  for (const auto& e : expected)
+    tree.insert(e.first, e.second);
+  const CO_Tree& view = tree;
+  // Missing keys may choose either neighboring stored element. The contract
+  // does not prescribe the lower_bound choice.
+  for (dimension_type key : {0, 2, 3, 5, 8, 9, 14, 15, 21, 22, 25}) {
+    const auto a = tree.bisect(key);
+    const auto b = view.bisect(key);
+    const auto c = tree.bisect_near(tree.end(), key);
+    const auto d = view.bisect_near(view.end(), key);
+    if (!is_adjacent_key(a.index(), expected, key)
+        || !is_adjacent_key(b.index(), expected, key)
+        || !is_adjacent_key(c.index(), expected, key)
+        || !is_adjacent_key(d.index(), expected, key))
+      return false;
+  }
+  const auto first = tree.bisect(5);
+  const auto last = tree.bisect(15);
+  const Dictionary window = {{5, Coefficient(-1)}, {9, Coefficient(0)},
+                             {15, Coefficient(7)}};
+  for (dimension_type key : {5, 6, 9, 12, 15}) {
+    const auto a = tree.bisect_in(first, last, key);
+    const auto b = view.bisect_in(CO_Tree::const_iterator(first),
+                                 CO_Tree::const_iterator(last), key);
+    if (!is_adjacent_key(a.index(), window, key)
+        || !is_adjacent_key(b.index(), window, key))
+      return false;
+  }
+  return has_dictionary(tree, expected);
+}
+
+bool
+dictionary_growth_and_compaction_history() {
+  CO_Tree tree;
+  Dictionary expected;
+  // A fixed permutation produces both interior and exterior insertions.
+  for (dimension_type step = 0; step < 37; ++step) {
+    const dimension_type key = 3 * ((17 * step) % 37);
+    const Coefficient value = Coefficient(step) - 18;
+    tree.insert(key, value);
+    expected[key] = value;
+    if (!has_dictionary(tree, expected))
+      return false;
+  }
+  for (dimension_type residue : {1, 0, 2}) {
+    for (dimension_type step = residue; step < 37; step += 3) {
+      const dimension_type key = 3 * step;
+      const auto next = tree.erase(key);
+      expected.erase(key);
+      if (!is_dictionary_successor(next, tree, expected, key)
+          || !has_dictionary(tree, expected))
+        return false;
+    }
+  }
+  tree.insert(0, Coefficient(12));
+  expected[0] = 12;
+  return has_dictionary(tree, expected);
+}
+
+bool
+dictionary_copy_swap_and_clear_history() {
+  CO_Tree original;
+  const Dictionary values = {{0, Coefficient(-7)}, {3, Coefficient(0)},
+                             {8, Coefficient(11)}, {20, Coefficient(2)}};
+  for (const auto& e : values)
+    original.insert(e.first, e.second);
+  const CO_Tree& source = original;
+  CO_Tree copied(source.cbegin(), source.size());
+  CO_Tree prefix(source.cbegin(), 2);
+  const Dictionary first_two = {{0, Coefficient(-7)}, {3, Coefficient(0)}};
+  if (!has_dictionary(copied, values) || !has_dictionary(prefix, first_two))
+    return false;
+  CO_Tree assigned;
+  assigned = copied;
+  copied.erase(8);
+  const Dictionary shortened = {{0, Coefficient(-7)}, {3, Coefficient(0)},
+                                {20, Coefficient(2)}};
+  if (!has_dictionary(copied, shortened)
+      || !has_dictionary(original, values)
+      || !has_dictionary(assigned, values))
+    return false;
+  swap(prefix, assigned);
+  if (!has_dictionary(prefix, values) || !has_dictionary(assigned, first_two))
+    return false;
+  prefix.clear();
+  prefix = assigned;
+  CO_Tree empty;
+  swap(empty, prefix);
+  return has_empty_iterators(prefix) && has_dictionary(empty, first_two)
+    && has_dictionary(original, values);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -2616,6 +2859,12 @@ BEGIN_MAIN
   DO_TEST(test16);
   DO_TEST(test17);
   DO_TEST(test18);
+  DO_TEST(dictionary_insert_overwrite_and_hints);
+  DO_TEST(dictionary_erase_successors_and_holes);
+  DO_TEST(dictionary_key_shift_history);
+  DO_TEST(dictionary_nearest_and_window_queries);
+  DO_TEST(dictionary_growth_and_compaction_history);
+  DO_TEST(dictionary_copy_swap_and_clear_history);
 END_MAIN
 
 #else // !PPL_USE_SPARSE_MATRIX
