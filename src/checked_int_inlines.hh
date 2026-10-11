@@ -1344,13 +1344,13 @@ inline Result
 add_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
                       Rounding_Dir dir) {
   if (!To_Policy::check_overflow) {
-    to = x + (Type(1) << exp);
+    to = static_cast<Type>(x + (Type(1) << exp));
     return V_EQ;
   }
   if (exp >= sizeof_to_bits(sizeof(Type))) {
     return set_pos_overflow_int<To_Policy>(to, dir);
   }
-  Type n = Type(1) << exp;
+  Type n = static_cast<Type>(Type(1) << exp);
   return add_unsigned_int<To_Policy, From_Policy, void>(to, x, n, dir);
 }
 
@@ -1359,18 +1359,18 @@ inline Result
 add_2exp_signed_int(Type& to, const Type x, unsigned int exp,
                     Rounding_Dir dir) {
   if (!To_Policy::check_overflow) {
-    to = x + (Type(1) << exp);
+    to = static_cast<Type>(x + (Type(1) << exp));
     return V_EQ;
   }
   if (exp >= sizeof_to_bits(sizeof(Type))) {
     return set_pos_overflow_int<To_Policy>(to, dir);
   }
   if (exp == sizeof_to_bits(sizeof(Type)) - 1) {
-    Type n = -2 * (Type(1) << (exp - 1));
+    Type n = static_cast<Type>(-2 * (Type(1) << (exp - 1)));
     return sub_signed_int<To_Policy, From_Policy, void>(to, x, n, dir);
   }
   else {
-    Type n = Type(1) << exp;
+    Type n = static_cast<Type>(Type(1) << exp);
     return add_signed_int<To_Policy, From_Policy, void>(to, x, n, dir);
   }
 }
@@ -1380,13 +1380,13 @@ inline Result
 sub_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
                       Rounding_Dir dir) {
   if (!To_Policy::check_overflow) {
-    to = x - (Type(1) << exp);
+    to = static_cast<Type>(x - (Type(1) << exp));
     return V_EQ;
   }
   if (exp >= sizeof_to_bits(sizeof(Type))) {
     return set_neg_overflow_int<To_Policy>(to, dir);
   }
-  Type n = Type(1) << exp;
+  Type n = static_cast<Type>(Type(1) << exp);
   return sub_unsigned_int<To_Policy, From_Policy, void>(to, x, n, dir);
 }
 
@@ -1395,18 +1395,18 @@ inline Result
 sub_2exp_signed_int(Type& to, const Type x, unsigned int exp,
                     Rounding_Dir dir) {
   if (!To_Policy::check_overflow) {
-    to = x - (Type(1) << exp);
+    to = static_cast<Type>(x - (Type(1) << exp));
     return V_EQ;
   }
   if (exp >= sizeof_to_bits(sizeof(Type))) {
     return set_neg_overflow_int<To_Policy>(to, dir);
   }
   if (exp == sizeof_to_bits(sizeof(Type)) - 1) {
-    Type n = -2 * (Type(1) << (exp - 1));
+    Type n = static_cast<Type>(-2 * (Type(1) << (exp - 1)));
     return add_signed_int<To_Policy, From_Policy, void>(to, x, n, dir);
   }
   else {
-    Type n = Type(1) << exp;
+    Type n = static_cast<Type>(Type(1) << exp);
     return sub_signed_int<To_Policy, From_Policy, void>(to, x, n, dir);
   }
 }
@@ -1416,7 +1416,7 @@ inline Result
 mul_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
                       Rounding_Dir dir) {
   if (!To_Policy::check_overflow) {
-    to = x << exp;
+    to = static_cast<Type>(x << exp);
     return V_EQ;
   }
   if (exp >= sizeof_to_bits(sizeof(Type))) {
@@ -1429,7 +1429,7 @@ mul_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   if (x > Extended_Int<To_Policy, Type>::max >> exp) {
     return set_pos_overflow_int<To_Policy>(to, dir);
   }
-  to = x << exp;
+  to = static_cast<Type>(x << exp);
   return V_EQ;
 }
 
