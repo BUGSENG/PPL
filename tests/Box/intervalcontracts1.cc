@@ -741,6 +741,242 @@ bool private_closed_infinity_policy() {
 #endif
 }
 
+
+// Arithmetic with actual infinity points requires native special values and
+// an interval policy explicitly admitting them. Undefined pairs contribute no
+// value; mixed signs are enclosed by the convex interval hull.
+template <typename ITV>
+bool extended_interval_operation(const ITV& x, const ITV& y,
+                                 const ITV& expected, bool divide,
+                                 bool exact = true, bool singular = false) {
+  const ITV original_x(x), original_y(y);
+  ITV direct(EMPTY), left_alias(x), right_alias(y);
+  const I_Result result = divide ? direct.div_assign(x, y)
+                                 : direct.mul_assign(x, y);
+  if (divide) {
+    left_alias.div_assign(left_alias, y);
+    right_alias.div_assign(x, right_alias);
+  }
+  else {
+    left_alias.mul_assign(left_alias, y);
+    right_alias.mul_assign(x, right_alias);
+  }
+  const bool shape = direct.OK() && expected.OK()
+    && (exact ? direct == expected : direct.contains(expected));
+  const bool ok = direct.OK() && left_alias.OK() && right_alias.OK()
+    && shape && direct == left_alias && direct == right_alias
+    && x == original_x && y == original_y
+    && (!singular || (result & I_SINGULARITIES) != 0);
+  if (!ok) {
+    nout << "extended interval " << (divide ? "quotient" : "product")
+         << ": x=" << x << ", y=" << y << ", actual=" << direct
+         << ", expected=" << expected << ", result=" << result << '\n';
+  }
+  return ok;
+}
+
+template <typename T, typename Policy>
+bool extended_interval_arithmetic_case(unsigned group) {
+  using ITV = Interval<T, Interval_Info_Bitset<unsigned, Policy>>;
+  const T infinity = std::numeric_limits<T>::infinity();
+  const ITV zero(T(0)), empty(EMPTY), universe(UNIVERSE);
+  const auto positive = bounded<ITV>(1, 2);
+  const auto negative = bounded<ITV>(-2, -1);
+  const auto mixed = bounded<ITV>(-1, 1);
+  if (!zero.OK() || zero.is_empty() || !zero.is_singleton()
+      || !empty.OK() || !empty.is_empty()
+      || !universe.OK() || !universe.is_universe()
+      || positive.is_empty() || negative.is_empty() || mixed.is_empty())
+    return false;
+  const auto operation = [](const ITV& x, const ITV& y, const ITV& expected,
+                            bool divide, bool exact = true,
+                            bool singular = false) {
+    return extended_interval_operation(x, y, expected, divide, exact, singular);
+  };
+  for (int sign : {-1, 1}) {
+    const ITV point(T(sign)*infinity), opposite(-T(sign)*infinity);
+    if (!point.OK() || point.is_empty() || !point.is_singleton()
+        || point.infinity_sign() != sign || !opposite.OK()
+        || opposite.is_empty() || opposite.infinity_sign() != -sign)
+      return false;
+    switch (group) {
+    case 0:
+      if (!operation(point, positive, point, false)
+          || !operation(positive, point, point, false)) return false;
+      if constexpr (Policy::store_open) {
+        const auto open = bounded<ITV>(1, 2, true, true);
+        if (!operation(point, open, point, false)
+            || !operation(open, point, point, false)) return false;
+      }
+      break;
+    case 1:
+      if (!operation(point, negative, opposite, false)
+          || !operation(negative, point, opposite, false)) return false;
+      break;
+    case 2:
+      if (!operation(point, mixed, universe, false)
+          || !operation(mixed, point, universe, false)) return false;
+      break;
+    case 3:
+      if (!operation(point, zero, empty, false)
+          || !operation(zero, point, empty, false)) return false;
+      break;
+    case 4:
+      if (!operation(point, bounded<ITV>(0, 2), point, false)
+          || !operation(bounded<ITV>(0, 2), point, point, false)
+          || !operation(point, bounded<ITV>(-2, 0), opposite, false)
+          || !operation(bounded<ITV>(-2, 0), point, opposite, false))
+        return false;
+      break;
+    case 5:
+      for (int other_sign : {-1, 1}) {
+        const ITV other(T(other_sign)*infinity);
+        const ITV expected(T(sign*other_sign)*infinity);
+        if (!operation(point, other, expected, false)) return false;
+      }
+      break;
+    case 6:
+      if (!operation(point, positive, point, true)) return false;
+      if constexpr (Policy::store_open) {
+        if (!operation(point, bounded<ITV>(0, 2, true, false), point, true))
+          return false;
+      }
+      break;
+    case 7:
+      if (!operation(point, negative, opposite, true)) return false;
+      if constexpr (Policy::store_open) {
+        if (!operation(point, bounded<ITV>(-2, 0, false, true), opposite, true))
+          return false;
+      }
+      break;
+    case 8:
+      if (!operation(point, mixed, universe, true)) return false;
+      break;
+    case 9:
+      for (int other_sign : {-1, 1}) {
+        if (!operation(point, ITV(T(other_sign)*infinity), empty, true))
+          return false;
+      }
+      break;
+    case 10:
+      if (!operation(point, zero, empty, true)
+          || !operation(point, empty, empty, true)
+          || !operation(empty, point, empty, true)
+          || !operation(point, empty, empty, false)
+          || !operation(empty, point, empty, false)
+          || !operation(positive, zero, empty, true)) return false;
+      break;
+    case 11:
+      for (const ITV& numerator : {positive, negative, mixed, zero}) {
+        if (!operation(numerator, point, zero, true)) return false;
+      }
+      break;
+    default:
+      break;
+    }
+  }
+  if (group == 12) {
+    // Finite quotients approach but never attain infinity at an excluded
+    // zero divisor. A closed-only policy returns the closed enclosure.
+    ITV divisor(UNIVERSE), above(UNIVERSE), below(UNIVERSE);
+    divisor.build(i_constraint(Policy::store_open ? GREATER_THAN
+                                                 : GREATER_OR_EQUAL, T(0)),
+                  i_constraint(LESS_OR_EQUAL, T(2)));
+    above.build(i_constraint(GREATER_OR_EQUAL, T(0.5)),
+                i_constraint(Policy::store_open ? LESS_THAN : LESS_OR_EQUAL,
+                             infinity));
+    below.build(i_constraint(Policy::store_open ? GREATER_THAN
+                                                : GREATER_OR_EQUAL, -infinity),
+                i_constraint(LESS_OR_EQUAL, T(-0.5)));
+    if (divisor.is_empty() || above.is_empty() || below.is_empty()) return false;
+    if (!operation(positive, divisor, above, true)
+        || !operation(negative, divisor, below, true)) return false;
+    ITV negative_divisor(UNIVERSE);
+    negative_divisor.build(i_constraint(GREATER_OR_EQUAL, T(-2)),
+                          i_constraint(Policy::store_open ? LESS_THAN
+                                                         : LESS_OR_EQUAL, T(0)));
+    if (negative_divisor.is_empty()) return false;
+    if (!operation(positive, negative_divisor, below, true)
+        || !operation(negative, negative_divisor, above, true)) return false;
+  }
+  if (group == 13) {
+    // The finite quotient set is unbounded in both directions. Only sound
+    // enclosure is required here: the singularity fallback may add infinities.
+    ITV finite_line(UNIVERSE);
+    if constexpr (Policy::store_open) {
+      finite_line.remove_inf();
+      finite_line.remove_sup();
+    }
+    if (finite_line.is_empty() || !finite_line.contains(T(0))) return false;
+    if (!operation(positive, mixed, finite_line, true, false, true)
+        || !operation(negative, mixed, finite_line, true, false, true))
+      return false;
+  }
+  return true;
+}
+
+bool extended_interval_arithmetic(unsigned group) {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = extended_interval_arithmetic_case<float, Extended_Open_Policy>(group)
+    && extended_interval_arithmetic_case
+         <float, Private_Extended_Closed_Policy>(group) && ok;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  ok = extended_interval_arithmetic_case<double, Extended_Open_Policy>(group)
+    && extended_interval_arithmetic_case
+         <double, Private_Extended_Closed_Policy>(group) && ok;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = extended_interval_arithmetic_case<long double, Extended_Open_Policy>(group)
+    && extended_interval_arithmetic_case
+         <long double, Private_Extended_Closed_Policy>(group) && ok;
+#endif
+  return ok;
+}
+bool infinite_product_positive_factors() {
+  return extended_interval_arithmetic(0);
+}
+bool infinite_product_negative_factors() {
+  return extended_interval_arithmetic(1);
+}
+bool infinite_product_mixed_factors() {
+  return extended_interval_arithmetic(2);
+}
+bool infinite_product_zero_only() {
+  return extended_interval_arithmetic(3);
+}
+bool infinite_product_zero_endpoint() {
+  return extended_interval_arithmetic(4);
+}
+bool infinite_product_sign_pairs() {
+  return extended_interval_arithmetic(5);
+}
+bool infinite_quotient_positive_divisors() {
+  return extended_interval_arithmetic(6);
+}
+bool infinite_quotient_negative_divisors() {
+  return extended_interval_arithmetic(7);
+}
+bool infinite_quotient_mixed_divisors() {
+  return extended_interval_arithmetic(8);
+}
+bool infinite_quotient_sign_pairs() {
+  return extended_interval_arithmetic(9);
+}
+bool interval_arithmetic_empty_and_zero() {
+  return extended_interval_arithmetic(10);
+}
+bool finite_quotient_infinite_divisor() {
+  return extended_interval_arithmetic(11);
+}
+bool finite_quotient_open_zero_endpoint() {
+  return extended_interval_arithmetic(12);
+}
+bool finite_quotient_across_zero() {
+  return extended_interval_arithmetic(13);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -766,4 +1002,18 @@ BEGIN_MAIN
   DO_TEST(interval_unbounded_quantifiers);
   DO_TEST(private_open_infinity_policy);
   DO_TEST(private_closed_infinity_policy);
+  DO_TEST(infinite_product_positive_factors);
+  DO_TEST(infinite_product_negative_factors);
+  DO_TEST(infinite_product_mixed_factors);
+  DO_TEST(infinite_product_zero_only);
+  DO_TEST(infinite_product_zero_endpoint);
+  DO_TEST(infinite_product_sign_pairs);
+  DO_TEST(infinite_quotient_positive_divisors);
+  DO_TEST(infinite_quotient_negative_divisors);
+  DO_TEST(infinite_quotient_mixed_divisors);
+  DO_TEST(infinite_quotient_sign_pairs);
+  DO_TEST(interval_arithmetic_empty_and_zero);
+  DO_TEST(finite_quotient_infinite_divisor);
+  DO_TEST(finite_quotient_open_zero_endpoint);
+  DO_TEST(finite_quotient_across_zero);
 END_MAIN

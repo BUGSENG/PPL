@@ -24,6 +24,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cstring>
 #include <limits>
 #include <type_traits>
+#include <vector>
+#include <initializer_list>
 
 namespace {
 
@@ -774,6 +776,166 @@ float_to_integer_special_policies() {
   return ok;
 }
 
+
+// The oracle uses exact rational floor division, independently of fmod and
+// of either checked remainder implementation. The signed cell is [-m/2,m/2).
+mpq_class dyadic_remainder_oracle(const mpq_class& x, unsigned exp,
+                                 bool signed_cell) {
+  mpz_class m(1);
+  mpz_mul_2exp(m.get_mpz_t(), m.get_mpz_t(), exp);
+  mpq_class shifted(x);
+  if (signed_cell) shifted += mpq_class(m)/2;
+  const mpz_class denominator = shifted.get_den()*m;
+  mpz_class periods;
+  mpz_fdiv_q(periods.get_mpz_t(), shifted.get_num().get_mpz_t(),
+             denominator.get_mpz_t());
+  return x - mpq_class(periods*m);
+}
+
+template <typename T>
+bool check_dyadic_remainder_value(const T& actual, Result result,
+                                  const mpq_class& expected,
+                                  Rounding_Dir direction) {
+  // Class and representability precede every payload comparison/conversion.
+  if (!result_representable(result) || result_class(result) != VC_NORMAL
+      || (result_relation(result) & VR_EQ) == 0 || !std::isfinite(actual))
+    return false;
+  if (PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG && round_strict_relation(direction)
+      && !round_not_requested(direction) && result_relation(result) != VR_EQ)
+    return false;
+  mpq_class rational;
+  const Result converted = assign_r(rational, actual, ROUND_NOT_NEEDED);
+  return converted == V_EQ && rational == expected;
+}
+
+template <typename T>
+bool check_dyadic_remainder(const mpq_class& x, unsigned exp) {
+  T source = 0;
+  if (assign_r(source, x, ROUND_NOT_NEEDED) != V_EQ) return false;
+  const mpq_class modulus = dyadic_remainder_oracle(x, exp, false);
+  const mpq_class centered = dyadic_remainder_oracle(x, exp, true);
+  const mpq_class m = mpq_class(mpz_class(1) << exp);
+  if (!(0 <= modulus && modulus < m && -m/2 <= centered && centered < m/2))
+    return false;
+  for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+#if PPL_CAN_CONTROL_FPU
+    if (direction != ROUND_IGNORE) direction = direction | ROUND_STRICT_RELATION;
+#endif
+    const auto saved_rounding = fpu_get_rounding_direction();
+    for (bool signed_cell : {false, true}) {
+      const mpq_class& expected = signed_cell ? centered : modulus;
+      T direct = 0, alias = source;
+      const Result direct_result = signed_cell
+        ? smod_2exp_assign_r(direct, source, exp, direction)
+        : umod_2exp_assign_r(direct, source, exp, direction);
+      const Result alias_result = signed_cell
+        ? smod_2exp_assign_r(alias, alias, exp, direction)
+        : umod_2exp_assign_r(alias, alias, exp, direction);
+      if (!check_dyadic_remainder_value(direct, direct_result, expected, direction)
+          || !check_dyadic_remainder_value(alias, alias_result, expected, direction)
+          || fpu_get_rounding_direction() != saved_rounding) {
+        nout << "dyadic remainder: x=" << x << ", exponent=" << exp
+             << ", signed=" << signed_cell << ", direction=" << direction
+             << ", expected=" << expected << ", result=" << direct_result
+             << ", alias result=" << alias_result << '\n';
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool dyadic_remainder_case(unsigned group) {
+  if constexpr (std::numeric_limits<T>::radix != 2) return true;
+  std::vector<mpq_class> inputs;
+  unsigned exp = 2;
+  switch (group) {
+  case 0: inputs = {mpq_class(-3), mpq_class(-11, 4), mpq_class(-15, 4)}; break;
+  case 1: inputs = {mpq_class(3), mpq_class(11, 4), mpq_class(15, 4)}; break;
+  case 2: inputs = {mpq_class(-2), mpq_class(2), mpq_class(-6), mpq_class(6)}; break;
+  case 3: inputs = {mpq_class(0), mpq_class(-1, 4), mpq_class(1, 4),
+                    mpq_class(-7, 4), mpq_class(7, 4)}; break;
+  case 4:
+    exp = 0;
+    inputs = {mpq_class(-3, 4), mpq_class(3, 4), mpq_class(-1, 4),
+              mpq_class(1, 4), mpq_class(-1, 2), mpq_class(1, 2)};
+    break;
+  case 5:
+    exp = 5;
+    inputs = {mpq_class(-63), mpq_class(-49), mpq_class(-35),
+              mpq_class(35), mpq_class(49), mpq_class(63)};
+    break;
+  case 6: {
+    exp = static_cast<unsigned>(std::numeric_limits<unsigned long long>::digits - 1);
+    const mpz_class m = mpz_class(1) << exp;
+    const mpz_class three_m = 3*m;
+    const mpq_class half = mpq_class(m)/2;
+    const mpq_class quarter = mpq_class(m)/4;
+    const mpq_class three_quarters = mpq_class(three_m)/4;
+    inputs = {-three_quarters, -half, -quarter, quarter, half, three_quarters};
+    break;
+  }
+  case 7: {
+    const mpq_class original(-19, 4);
+    T value = 0;
+    if (assign_r(value, original, ROUND_NOT_NEEDED) != V_EQ) return false;
+    const mpq_class first = dyadic_remainder_oracle(original, 3, true);
+    const Result first_result = smod_2exp_assign_r(value, value, 3, ROUND_IGNORE);
+    if (!check_dyadic_remainder_value(value, first_result, first, ROUND_IGNORE))
+      return false;
+    const mpq_class second = dyadic_remainder_oracle(first, 1, true);
+    if (second != dyadic_remainder_oracle(original, 1, true)) return false;
+    const Result result = smod_2exp_assign_r(value, value, 1, ROUND_IGNORE);
+    return check_dyadic_remainder_value(value, result, second, ROUND_IGNORE)
+      && check_dyadic_remainder<T>(first, 1);
+  }
+  default: return false;
+  }
+  for (const mpq_class& x : inputs) {
+    if (!check_dyadic_remainder<T>(x, exp)) return false;
+  }
+  return true;
+}
+
+bool supported_dyadic_remainder_case(unsigned group) {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = dyadic_remainder_case<float>(group) && ok;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  ok = dyadic_remainder_case<double>(group) && ok;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = dyadic_remainder_case<long double>(group) && ok;
+#endif
+  return ok;
+}
+bool signed_dyadic_negative_centering() {
+  return supported_dyadic_remainder_case(0);
+}
+bool signed_dyadic_positive_centering() {
+  return supported_dyadic_remainder_case(1);
+}
+bool signed_dyadic_half_open_cutoffs() {
+  return supported_dyadic_remainder_case(2);
+}
+bool signed_dyadic_centered_values() {
+  return supported_dyadic_remainder_case(3);
+}
+bool signed_dyadic_unit_modulus() {
+  return supported_dyadic_remainder_case(4);
+}
+bool signed_dyadic_translated_periods() {
+  return supported_dyadic_remainder_case(5);
+}
+bool signed_dyadic_full_native_exponent() {
+  return supported_dyadic_remainder_case(6);
+}
+bool signed_dyadic_nested_history() {
+  return supported_dyadic_remainder_case(7);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -789,4 +951,12 @@ BEGIN_MAIN
   DO_TEST(invalid_checked_conversion_causes);
   DO_TEST(float_to_integer_literal_bounds);
   DO_TEST(float_to_integer_special_policies);
+  DO_TEST(signed_dyadic_negative_centering);
+  DO_TEST(signed_dyadic_positive_centering);
+  DO_TEST(signed_dyadic_half_open_cutoffs);
+  DO_TEST(signed_dyadic_centered_values);
+  DO_TEST(signed_dyadic_unit_modulus);
+  DO_TEST(signed_dyadic_translated_periods);
+  DO_TEST(signed_dyadic_full_native_exponent);
+  DO_TEST(signed_dyadic_nested_history);
 END_MAIN
