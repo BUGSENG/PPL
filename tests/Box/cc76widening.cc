@@ -109,10 +109,182 @@ test03() {
   return ok;
 }
 
+// All coordinates used below are integral or dyadic, hence exactly
+// representable in each normal real interval instance.
+template <typename Box_Type>
+bool
+check_token_result(const Box_Type& actual, const Rational_Box& expected,
+                   const unsigned tokens, const unsigned expected_tokens) {
+  print_constraints(actual, "*** token widening result ***");
+  print_constraints(expected, "*** literal token widening oracle ***");
+  nout << "remaining tokens: " << tokens << endl;
+  return actual.OK() && Rational_Box(actual) == expected
+    && tokens == expected_tokens;
+}
+
+bool
+upper_escape_delay_then_widen() {
+  const Variable A(0);
+  TBox current(1), previous(1);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 3);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 2);
+  const TBox saved_previous(previous);
+  Rational_Box delayed(1);
+  delayed.add_constraint(A >= 0);
+  delayed.add_constraint(A <= 3);
+  Rational_Box widened(1);
+  widened.add_constraint(A >= 0);
+  unsigned tokens = 1;
+  const bool precondition = current.contains(previous);
+  current.CC76_widening_assign(previous, &tokens);
+  bool ok = check_token_result(current, delayed, tokens, 0);
+  current.CC76_widening_assign(previous, &tokens);
+  ok &= check_token_result(current, widened, tokens, 0);
+  return precondition && previous == saved_previous && ok;
+}
+
+bool
+lower_escape_two_token_budget() {
+  const Variable A(0);
+  TBox current(1), previous(1);
+  current.add_constraint(A >= -3);
+  current.add_constraint(A <= 0);
+  previous.add_constraint(A >= -2);
+  previous.add_constraint(A <= 0);
+  const TBox saved_previous(previous);
+  Rational_Box delayed(1);
+  delayed.add_constraint(A >= -3);
+  delayed.add_constraint(A <= 0);
+  Rational_Box widened(1);
+  widened.add_constraint(A <= 0);
+  unsigned tokens = 2;
+  const bool precondition = current.contains(previous);
+  current.CC76_widening_assign(previous, &tokens);
+  bool ok = check_token_result(current, delayed, tokens, 1);
+  current.CC76_widening_assign(previous, &tokens);
+  ok &= check_token_result(current, delayed, tokens, 0);
+  current.CC76_widening_assign(previous, &tokens);
+  ok &= check_token_result(current, widened, tokens, 0);
+  return precondition && previous == saved_previous && ok;
+}
+
+bool
+opposing_axes_share_one_token() {
+  const Variable A(0), B(1), C(2);
+  TBox current(3), previous(3);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 3);
+  current.add_constraint(B >= -3);
+  current.add_constraint(B <= 0);
+  current.add_constraint(C == 2);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(A <= 2);
+  previous.add_constraint(B >= -2);
+  previous.add_constraint(B <= 0);
+  previous.add_constraint(C == 2);
+  const TBox saved_previous(previous);
+  const Rational_Box delayed(current);
+  Rational_Box widened(3);
+  widened.add_constraint(A >= 0);
+  widened.add_constraint(B <= 0);
+  widened.add_constraint(C == 2);
+  unsigned tokens = 1;
+  const bool precondition = current.contains(previous);
+  current.CC76_widening_assign(previous, &tokens);
+  bool ok = check_token_result(current, delayed, tokens, 0);
+  current.CC76_widening_assign(previous, &tokens);
+  ok &= check_token_result(current, widened, tokens, 0);
+  return precondition && previous == saved_previous && ok;
+}
+
+bool
+exact_stop_point_growth_keeps_budget() {
+  const Variable A(0), B(1);
+  TBox current(2), previous(2);
+  current.add_constraint(A >= -2);
+  current.add_constraint(A <= 2);
+  current.add_constraint(B == 1);
+  previous.add_constraint(A >= -1);
+  previous.add_constraint(A <= 1);
+  previous.add_constraint(B == 1);
+  const TBox saved_previous(previous);
+  const Rational_Box expected(current);
+  unsigned tokens = 3;
+  const bool precondition = current.contains(previous);
+  current.CC76_widening_assign(previous, &tokens);
+  bool ok = check_token_result(current, expected, tokens, 3);
+  // A stable call also costs no token, through the public alias.
+  const TBox stable(current);
+  current.widening_assign(stable, &tokens);
+  ok &= check_token_result(current, expected, tokens, 3);
+  return precondition && previous == saved_previous && ok;
+}
+
+bool
+stable_iteration_then_join_escape() {
+  const Variable A(0);
+  TBox current(1), previous(1);
+  current.add_constraint(A >= 0);
+  current.add_constraint(A <= 1);
+  previous.add_constraint(A >= 0);
+  previous.add_constraint(2*A <= 1);
+  unsigned tokens = 1;
+  const Rational_Box initial(current);
+  const bool first_precondition = current.contains(previous);
+  current.CC76_widening_assign(previous, &tokens);
+  bool ok = check_token_result(current, initial, tokens, 1);
+  const TBox stable(current);
+  TBox next(1);
+  next.add_constraint(A >= 0);
+  next.add_constraint(A <= 3);
+  current.upper_bound_assign(next);
+  Rational_Box delayed(1);
+  delayed.add_constraint(A >= 0);
+  delayed.add_constraint(A <= 3);
+  Rational_Box widened(1);
+  widened.add_constraint(A >= 0);
+  const bool next_precondition = current.contains(stable);
+  current.widening_assign(stable, &tokens);
+  ok &= check_token_result(current, delayed, tokens, 0);
+  current.widening_assign(stable, &tokens);
+  ok &= check_token_result(current, widened, tokens, 0);
+  return first_precondition && next_precondition && ok;
+}
+
+bool
+empty_donor_and_universe_do_not_spend() {
+  const Variable A(0), B(1);
+  TBox current(2);
+  current.add_constraint(A >= -3);
+  current.add_constraint(A <= 3);
+  current.add_constraint(B == 1);
+  const Rational_Box expected(current);
+  const TBox empty(2, EMPTY);
+  unsigned tokens = 2;
+  const bool precondition = current.contains(empty);
+  current.CC76_widening_assign(empty, &tokens);
+  bool ok = check_token_result(current, expected, tokens, 2);
+  TBox universe(2);
+  const TBox bounded(current);
+  const Rational_Box all(2);
+  const bool universe_precondition = universe.contains(bounded);
+  universe.CC76_widening_assign(bounded, &tokens);
+  ok &= check_token_result(universe, all, tokens, 2);
+  return precondition && universe_precondition && ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
   DO_TEST(test03);
+  DO_TEST(upper_escape_delay_then_widen);
+  DO_TEST(lower_escape_two_token_budget);
+  DO_TEST(opposing_axes_share_one_token);
+  DO_TEST(exact_stop_point_growth_keeps_budget);
+  DO_TEST(stable_iteration_then_join_escape);
+  DO_TEST(empty_donor_and_universe_do_not_spend);
 END_MAIN
