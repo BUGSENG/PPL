@@ -689,6 +689,115 @@ test22() {
   return true;
 }
 
+
+// The literal hulls below follow directly from 2*s*A'+1 rel 2*B.
+// The existing doubled-state helper supplies a separate NNC projection oracle.
+bool
+open_expression_image_positive_equality() {
+  const Variable A(0), B(1), C(2);
+  TBox input(3);
+  input.add_constraint(A >= -4);
+  input.add_constraint(A <= 4);
+  input.add_constraint(B > 0);
+  input.add_constraint(B < 1);
+  input.add_constraint(C == 2);
+  const TBox saved(input);
+  Rational_Box expected(3);
+  expected.add_constraint(2*A > -1);
+  expected.add_constraint(2*A < 1);
+  expected.add_constraint(B > 0);
+  expected.add_constraint(B < 1);
+  expected.add_constraint(C == 2);
+  // A'=B-1/2, so both target endpoint values are unattained.
+  for (Representation representation : {DENSE, SPARSE}) {
+    const Linear_Expression lhs(2*A + 1 + 0*C, representation);
+    const Linear_Expression rhs(2*B + 0*C, representation);
+    if (!check_multi_lhs_image(input, lhs, EQUAL, rhs, expected)) return false;
+  }
+  return input == saved && input.OK();
+}
+
+bool
+open_expression_image_negative_equality() {
+  const Variable A(0), B(1), C(2);
+  TBox input(3);
+  input.add_constraint(A >= -4);
+  input.add_constraint(A <= 4);
+  input.add_constraint(B >= 0);
+  input.add_constraint(B < 1);
+  input.add_constraint(C == -2);
+  const TBox saved(input);
+  Rational_Box expected(3);
+  expected.add_constraint(2*A > -1);
+  expected.add_constraint(2*A <= 1);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(B < 1);
+  expected.add_constraint(C == -2);
+  // A'=1/2-B: the open donor upper face becomes the open target lower face.
+  for (Representation representation : {DENSE, SPARSE}) {
+    const Linear_Expression lhs(-2*A + 1 + 0*C, representation);
+    const Linear_Expression rhs(2*B + 0*C, representation);
+    if (!check_multi_lhs_image(input, lhs, EQUAL, rhs, expected)) return false;
+  }
+  return input == saved && input.OK();
+}
+
+bool
+open_expression_image_unattained_supremum() {
+  const Variable A(0), B(1), C(2);
+  TBox input(3);
+  input.add_constraint(A >= -4);
+  input.add_constraint(A <= 4);
+  input.add_constraint(B >= 0);
+  input.add_constraint(B < 1);
+  input.add_constraint(C == 3);
+  const TBox saved(input);
+  for (int sign : {-1, 1}) {
+    Rational_Box expected(3);
+    expected.add_constraint(B >= 0);
+    expected.add_constraint(B < 1);
+    expected.add_constraint(C == 3);
+    expected.add_constraint(sign > 0 ? 2*A < 1 : 2*A > -1);
+    // sup(2B)=2 is unattained. Both <= and < have the same strict hull face.
+    for (Relation_Symbol rel : {LESS_OR_EQUAL, LESS_THAN}) {
+      for (Representation representation : {DENSE, SPARSE}) {
+        const Linear_Expression lhs(sign*2*A + 1 + 0*C, representation);
+        const Linear_Expression rhs(2*B + 0*C, representation);
+        if (!check_multi_lhs_image(input, lhs, rel, rhs, expected)) return false;
+      }
+    }
+  }
+  return input == saved && input.OK();
+}
+
+bool
+open_expression_image_unattained_infimum() {
+  const Variable A(0), B(1), C(2);
+  TBox input(3);
+  input.add_constraint(A >= -4);
+  input.add_constraint(A <= 4);
+  input.add_constraint(B > 0);
+  input.add_constraint(B <= 1);
+  input.add_constraint(C == -3);
+  const TBox saved(input);
+  for (int sign : {-1, 1}) {
+    Rational_Box expected(3);
+    expected.add_constraint(B > 0);
+    expected.add_constraint(B <= 1);
+    expected.add_constraint(C == -3);
+    expected.add_constraint(sign > 0 ? 2*A > -1 : 2*A < 1);
+    // inf(2B)=0 is unattained. Both >= and > have the same strict hull face.
+    for (Relation_Symbol rel : {GREATER_OR_EQUAL, GREATER_THAN}) {
+      for (Representation representation : {DENSE, SPARSE}) {
+        const Linear_Expression lhs(sign*2*A + 1 + 0*C, representation);
+        const Linear_Expression rhs(2*B + 0*C, representation);
+        if (!check_multi_lhs_image(input, lhs, rel, rhs, expected)) return false;
+      }
+    }
+  }
+  return input == saved && input.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -714,4 +823,8 @@ BEGIN_MAIN
   DO_TEST(test20);
   DO_TEST(test21);
   DO_TEST(test22);
+  DO_TEST(open_expression_image_positive_equality);
+  DO_TEST(open_expression_image_negative_equality);
+  DO_TEST(open_expression_image_unattained_supremum);
+  DO_TEST(open_expression_image_unattained_infimum);
 END_MAIN
