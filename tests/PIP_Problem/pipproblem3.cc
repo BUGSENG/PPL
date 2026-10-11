@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <algorithm>
 #include <vector>
 #include <stdexcept>
 #include <initializer_list>
@@ -573,6 +574,189 @@ swap_rebinds_distinct_solved_tree_owners() {
   return ok;
 }
 
+
+// All PIP variables and parameters are nonnegative. Each model has an
+// independently derived lexicographic solution built from scalar ceilings.
+// No solution-tree shape or particular artificial parameter is prescribed.
+enum class Ceiling_Model {
+  SIMPLE_LATER,
+  SIMPLE_FIRST,
+  EQUAL_SUPPORT_DEPTH,
+  SHARED_RESIDUE,
+  COUPLED_SECOND,
+  TRIANGULAR_THIRD,
+  EQUALITY_RESIDUES,
+  BOUNDED_COUPLED
+};
+
+int
+nonnegative_ceiling(int numerator, int denominator) {
+  return numerator <= 0 ? 0 : (numerator + denominator - 1)/denominator;
+}
+
+bool
+check_parametric_ceiling_model(Ceiling_Model model) {
+  const bool third = model == Ceiling_Model::TRIANGULAR_THIRD;
+  const Variable A(0), B(1), C(2);
+  const Variable P(third ? 3 : 2), Q(third ? 4 : 3);
+  Constraint_System constraints;
+  switch (model) {
+  case Ceiling_Model::SIMPLE_LATER:
+    constraints.insert(3*A >= P + Q);
+    constraints.insert(2*B >= P);
+    break;
+  case Ceiling_Model::SIMPLE_FIRST:
+    constraints.insert(2*A >= P);
+    constraints.insert(3*B >= P + Q);
+    break;
+  case Ceiling_Model::EQUAL_SUPPORT_DEPTH:
+    constraints.insert(3*A >= P);
+    constraints.insert(5*B >= 2*P + 1);
+    break;
+  case Ceiling_Model::SHARED_RESIDUE:
+    constraints.insert(3*A >= P);
+    constraints.insert(3*B >= P + 3*Q);
+    break;
+  case Ceiling_Model::COUPLED_SECOND:
+    constraints.insert(3*A >= P + Q);
+    constraints.insert(2*B + A >= P);
+    break;
+  case Ceiling_Model::TRIANGULAR_THIRD:
+    constraints.insert(3*A >= P + Q + 1);
+    constraints.insert(5*B >= 2*P + A);
+    constraints.insert(4*C + A >= Q + 2*B);
+    break;
+  case Ceiling_Model::EQUALITY_RESIDUES:
+    constraints.insert(3*A == P + Q);
+    constraints.insert(2*B == P + 1);
+    break;
+  case Ceiling_Model::BOUNDED_COUPLED:
+    constraints.insert(3*A >= P + Q);
+    constraints.insert(A <= P);
+    constraints.insert(2*B + A >= P);
+    constraints.insert(B <= Q);
+    break;
+  }
+  bool ok = true;
+  for (const auto cutting : {PIP_Problem::CUTTING_STRATEGY_FIRST,
+                             PIP_Problem::CUTTING_STRATEGY_DEEPEST,
+                             PIP_Problem::CUTTING_STRATEGY_ALL}) {
+    for (const auto pivot : {PIP_Problem::PIVOT_ROW_STRATEGY_FIRST,
+                             PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN}) {
+      const dimension_type dimension = third ? 5 : 4;
+      const Variables_Set parameters(P, Q);
+      PIP_Problem problem(dimension, constraints.begin(), constraints.end(),
+                          parameters);
+      problem.set_control_parameter(cutting);
+      problem.set_control_parameter(pivot);
+      if (problem.solve() != OPTIMIZED_PIP_PROBLEM || !problem.OK())
+        return false;
+      for (int p = 0; p <= 11; ++p) {
+        for (int q = 0; q <= 11; ++q) {
+          int first = 0, second = 0, last = 0;
+          bool feasible = true;
+          switch (model) {
+          case Ceiling_Model::SIMPLE_LATER:
+            first = nonnegative_ceiling(p + q, 3);
+            second = nonnegative_ceiling(p, 2);
+            break;
+          case Ceiling_Model::SIMPLE_FIRST:
+            first = nonnegative_ceiling(p, 2);
+            second = nonnegative_ceiling(p + q, 3);
+            break;
+          case Ceiling_Model::EQUAL_SUPPORT_DEPTH:
+            first = nonnegative_ceiling(p, 3);
+            second = nonnegative_ceiling(2*p + 1, 5);
+            break;
+          case Ceiling_Model::SHARED_RESIDUE:
+            first = nonnegative_ceiling(p, 3);
+            second = first + q;
+            break;
+          case Ceiling_Model::COUPLED_SECOND:
+            first = nonnegative_ceiling(p + q, 3);
+            second = nonnegative_ceiling(p - first, 2);
+            break;
+          case Ceiling_Model::TRIANGULAR_THIRD:
+            first = nonnegative_ceiling(p + q + 1, 3);
+            second = nonnegative_ceiling(2*p + first, 5);
+            last = nonnegative_ceiling(q + 2*second - first, 4);
+            break;
+          case Ceiling_Model::EQUALITY_RESIDUES:
+            feasible = (p + q)%3 == 0 && (p + 1)%2 == 0;
+            first = (p + q)/3;
+            second = (p + 1)/2;
+            break;
+          case Ceiling_Model::BOUNDED_COUPLED:
+            // B<=Q is possible exactly when A>=P-2Q. Its lower bound
+            // therefore participates in choosing the first variable.
+            first = std::max(nonnegative_ceiling(p + q, 3), p - 2*q);
+            second = nonnegative_ceiling(p - first, 2);
+            feasible = first <= p && second <= q;
+            break;
+          }
+          const bool matches = third
+            ? check_history_values(problem, {0, 0, 0, p, q}, {A, B, C},
+                                    {first, second, last}, feasible)
+            : check_history_values(problem, {0, 0, p, q}, {A, B},
+                                    {first, second}, feasible);
+          if (!matches) {
+            nout << "PIP ceiling model=" << static_cast<int>(model)
+                 << " cutting=" << cutting << " pivot=" << pivot
+                 << " p=" << p << " q=" << q << std::endl;
+          }
+          ok = matches && ok;
+        }
+      }
+      ok = problem.space_dimension() == dimension
+        && problem.parameter_space_dimensions() == parameters
+        && problem.get_control_parameter(PIP_Problem::CUTTING_STRATEGY) == cutting
+        && problem.get_control_parameter(PIP_Problem::PIVOT_ROW_STRATEGY) == pivot
+        && problem.OK() && ok;
+    }
+  }
+  return ok;
+}
+
+bool
+parametric_ceiling_simpler_support_later() {
+  return check_parametric_ceiling_model(Ceiling_Model::SIMPLE_LATER);
+}
+
+bool
+parametric_ceiling_simpler_support_first() {
+  return check_parametric_ceiling_model(Ceiling_Model::SIMPLE_FIRST);
+}
+
+bool
+parametric_ceiling_equal_support_different_depths() {
+  return check_parametric_ceiling_model(Ceiling_Model::EQUAL_SUPPORT_DEPTH);
+}
+
+bool
+parametric_ceiling_shared_residue_parameters() {
+  return check_parametric_ceiling_model(Ceiling_Model::SHARED_RESIDUE);
+}
+
+bool
+parametric_ceiling_coupled_second_variable() {
+  return check_parametric_ceiling_model(Ceiling_Model::COUPLED_SECOND);
+}
+
+bool
+parametric_ceiling_triangular_three_variables() {
+  return check_parametric_ceiling_model(Ceiling_Model::TRIANGULAR_THIRD);
+}
+
+bool
+parametric_ceiling_equality_residue_guards() {
+  return check_parametric_ceiling_model(Ceiling_Model::EQUALITY_RESIDUES);
+}
+
+bool
+parametric_ceiling_bounded_coupled_guards() {
+  return check_parametric_ceiling_model(Ceiling_Model::BOUNDED_COUPLED);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -591,4 +775,12 @@ BEGIN_MAIN
   DO_TEST(assignment_swap_and_clear_history);
   DO_TEST(assignment_rebinds_solved_tree_owners);
   DO_TEST(swap_rebinds_distinct_solved_tree_owners);
+  DO_TEST(parametric_ceiling_simpler_support_later);
+  DO_TEST(parametric_ceiling_simpler_support_first);
+  DO_TEST(parametric_ceiling_equal_support_different_depths);
+  DO_TEST(parametric_ceiling_shared_residue_parameters);
+  DO_TEST(parametric_ceiling_coupled_second_variable);
+  DO_TEST(parametric_ceiling_triangular_three_variables);
+  DO_TEST(parametric_ceiling_equality_residue_guards);
+  DO_TEST(parametric_ceiling_bounded_coupled_guards);
 END_MAIN
