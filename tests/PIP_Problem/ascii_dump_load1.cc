@@ -25,6 +25,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include <string>
 #include <fstream>
 #include <climits>
+#include <sstream>
+#include <vector>
 
 using std::string;
 using std::fstream;
@@ -567,6 +569,338 @@ test17() {
     && normalized.is_equal_to(Linear_Expression(p + 2));
 }
 
+// Evaluate only the documented public solution-tree representation.  The
+// answers below come from direct bounded integer enumeration, not the tree.
+bool
+serialized_expression_value(const Linear_Expression& expression,
+                            const std::vector<Coefficient>& values,
+                            Coefficient& result) {
+  result = expression.inhomogeneous_term();
+  for (auto i = expression.begin(), end = expression.end(); i != end; ++i) {
+    if (i.variable().id() >= values.size())
+      return false;
+    result += *i * values[i.variable().id()];
+  }
+  return true;
+}
+
+bool
+serialized_tree_values(const PIP_Tree_Node* node,
+                       std::vector<Coefficient> values,
+                       const std::vector<Variable>& variables,
+                       std::vector<Coefficient>& answer) {
+  if (node == nullptr)
+    return false;
+  for (auto i = node->art_parameter_begin(), end = node->art_parameter_end();
+       i != end; ++i) {
+    Coefficient numerator;
+    if (i->denominator() <= 0
+        || !serialized_expression_value(*i, values, numerator))
+      return false;
+    Coefficient quotient = numerator / i->denominator();
+    if (numerator < 0 && numerator % i->denominator() != 0)
+      --quotient;
+    values.push_back(quotient);
+  }
+  bool guard = true;
+  const Constraint_System& constraints = node->constraints();
+  for (auto i = constraints.begin(), end = constraints.end(); i != end; ++i) {
+    Coefficient value;
+    if (!serialized_expression_value(Linear_Expression(i->expression()),
+                                      values, value))
+      return false;
+    if (i->is_equality() ? value != 0
+                        : (i->is_strict_inequality() ? value <= 0 : value < 0)) {
+      guard = false;
+      break;
+    }
+  }
+  if (const PIP_Decision_Node* decision = node->as_decision())
+    return serialized_tree_values(decision->child_node(guard), values,
+                                  variables, answer);
+  if (!guard)
+    return false;
+  const PIP_Solution_Node* solution = node->as_solution();
+  if (solution == nullptr)
+    return false;
+  for (unsigned i = 0; i != variables.size(); ++i) {
+    if (!serialized_expression_value(solution->parametric_values(variables[i]),
+                                     values, answer[i]))
+      return false;
+  }
+  return true;
+}
+
+// All sampled parameters are in [0,8].  Every feasible least solution below
+// is at most 8 in each coordinate, so [0,12]^2 is a complete oracle search.
+bool
+enumerated_serialized_answer(unsigned model, int n, int m,
+                             std::vector<Coefficient>& answer) {
+  for (int x = 0; x <= 12; ++x) {
+    for (int y = 0; y <= 12; ++y) {
+      const Coefficient X(x), Y(y), N(n), M(m);
+      bool feasible = false;
+      switch (model) {
+      case 0: feasible = 3*X >= N; break;
+      case 1: feasible = 3*X >= N && 2*Y >= N + 1; break;
+      case 2: feasible = X >= N - M; break;
+      case 3: feasible = 2*X == N; break;
+      case 4: feasible = 3*X >= N && X >= 2; break;
+      case 5: feasible = 3*X >= N && 2*Y >= M + 1 && Y >= X; break;
+      }
+      if (feasible) {
+        answer[0] = X;
+        if (answer.size() == 2)
+          answer[1] = Y;
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+bool
+check_serialized_samples(PIP_Problem& problem, unsigned model) {
+  if (!problem.OK() || problem.solve() != OPTIMIZED_PIP_PROBLEM)
+    return false;
+  const dimension_type dimensions[] = {2, 3, 3, 2, 2, 4};
+  if (model >= 6 || problem.space_dimension() != dimensions[model])
+    return false;
+  std::vector<Variable> variables(1, Variable(0));
+  if (model == 1)
+    variables.push_back(Variable(1));
+  else if (model == 5)
+    variables.push_back(Variable(2));
+  const bool two_parameters = model == 2 || model == 5;
+  for (int n = 0; n <= 8; ++n) {
+    for (int m = 0; m <= (two_parameters ? 8 : 0); ++m) {
+      std::vector<Coefficient> input(problem.space_dimension(), Coefficient(0));
+      input[model == 1 ? 2 : 1] = n;
+      if (model == 2)
+        input[2] = m;
+      else if (model == 5)
+        input[3] = m;
+      std::vector<Coefficient> expected(variables.size());
+      std::vector<Coefficient> actual(variables.size());
+      const bool expected_feasible
+        = enumerated_serialized_answer(model, n, m, expected);
+      // Parameters are nonnegative and satisfy the initial context.  Borrowed
+      // roots/expressions are consumed here, before any problem mutation.
+      const PIP_Tree tree = problem.optimizing_solution();
+      if (tree != nullptr && !tree->OK())
+        return false;
+      const bool actual_feasible
+        = serialized_tree_values(tree, input, variables, actual);
+      if (actual_feasible != expected_feasible
+          || (actual_feasible && actual != expected)) {
+        nout << "loaded PIP oracle mismatch: model=" << model
+             << ", n=" << n << ", m=" << m
+             << ", expected feasible=" << expected_feasible
+             << ", actual feasible=" << actual_feasible << endl;
+        return false;
+      }
+    }
+  }
+  return problem.OK();
+}
+
+bool
+load_pip_roundtrip(const PIP_Problem& original, PIP_Problem& restored) {
+  std::ostringstream out;
+  original.ascii_dump(out);
+  std::istringstream in(out.str());
+  return original.OK() && restored.ascii_load(in) && restored.OK()
+    && restored.space_dimension() == original.space_dimension()
+    && restored.parameter_space_dimensions()
+       == original.parameter_space_dimensions()
+    && restored.get_big_parameter_dimension()
+       == original.get_big_parameter_dimension()
+    && restored.get_control_parameter(PIP_Problem::CUTTING_STRATEGY)
+       == original.get_control_parameter(PIP_Problem::CUTTING_STRATEGY)
+    && restored.get_control_parameter(PIP_Problem::PIVOT_ROW_STRATEGY)
+       == original.get_control_parameter(PIP_Problem::PIVOT_ROW_STRATEGY);
+}
+
+bool
+pending_parametric_ceiling_roundtrip() {
+  const Variable x(0), n(1);
+  Constraint_System cs;
+  cs.insert(3*x >= n);
+  PIP_Problem original(2, cs.begin(), cs.end(), Variables_Set(n));
+  original.set_control_parameter(PIP_Problem::CUTTING_STRATEGY_DEEPEST);
+  PIP_Problem restored;
+  return load_pip_roundtrip(original, restored)
+    && check_serialized_samples(restored, 0);
+}
+
+bool
+materialized_two_ceilings_roundtrip() {
+  const Variable x(0), y(1), n(2);
+  Constraint_System cs;
+  cs.insert(3*x >= n);
+  cs.insert(2*y >= n + 1);
+  PIP_Problem original(3, cs.begin(), cs.end(), Variables_Set(n));
+  original.set_control_parameter(PIP_Problem::CUTTING_STRATEGY_ALL);
+  if (!check_serialized_samples(original, 1))
+    return false;
+  // The preceding public queries materialize the parametric value cache.
+  PIP_Problem restored;
+  return load_pip_roundtrip(original, restored)
+    && check_serialized_samples(restored, 1);
+}
+
+bool
+parametric_difference_decision_roundtrip() {
+  const Variable x(0), n(1), m(2);
+  Constraint_System cs;
+  cs.insert(x >= n - m);
+  PIP_Problem original(3, cs.begin(), cs.end(), Variables_Set(n, m));
+  original.set_control_parameter(PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN);
+  if (original.solve() != OPTIMIZED_PIP_PROBLEM)
+    return false;
+  // Lexicographic minimum is max(0,n-m), across both decision regions.
+  PIP_Problem restored;
+  return load_pip_roundtrip(original, restored)
+    && check_serialized_samples(restored, 2);
+}
+
+bool
+parametric_parity_bottom_roundtrip() {
+  const Variable x(0), n(1);
+  Constraint_System cs;
+  cs.insert(2*x == n);
+  PIP_Problem original(2, cs.begin(), cs.end(), Variables_Set(n));
+  if (original.solve() != OPTIMIZED_PIP_PROBLEM)
+    return false;
+  // Even n has x=n/2; odd n has no integral feasible point.
+  PIP_Problem restored;
+  return load_pip_roundtrip(original, restored)
+    && check_serialized_samples(restored, 3);
+}
+
+bool
+pending_parametric_cut_roundtrip() {
+  const Variable x(0), n(1);
+  Constraint_System cs;
+  cs.insert(3*x >= n);
+  PIP_Problem original(2, cs.begin(), cs.end(), Variables_Set(n));
+  if (!check_serialized_samples(original, 0))
+    return false;
+  original.add_constraint(x >= 2);
+  PIP_Problem restored;
+  return load_pip_roundtrip(original, restored)
+    && check_serialized_samples(restored, 4);
+}
+
+bool
+renumbered_artificial_parameter_roundtrip() {
+  const Variable x(0), n(1), y(2), m(3);
+  Constraint_System cs;
+  cs.insert(3*x >= n);
+  PIP_Problem original(2, cs.begin(), cs.end(), Variables_Set(n));
+  if (!check_serialized_samples(original, 0))
+    return false;
+  original.add_space_dimensions_and_embed(1, 1);
+  original.add_constraint(2*y >= m + 1);
+  original.add_constraint(y >= x);
+  PIP_Problem restored;
+  // x=ceil(n/3); y=max(x,ceil((m+1)/2)).  Old artificial parameters
+  // must be renumbered past the two newly introduced problem dimensions.
+  return load_pip_roundtrip(original, restored)
+    && check_serialized_samples(restored, 5);
+}
+
+bool
+ceiling_serialization_control(string& valid) {
+  const Variable x(0), n(1);
+  Constraint_System cs;
+  cs.insert(3*x >= n);
+  PIP_Problem original(2, cs.begin(), cs.end(), Variables_Set(n));
+  if (!check_serialized_samples(original, 0))
+    return false;
+  std::ostringstream out;
+  original.ascii_dump(out);
+  valid = out.str();
+  PIP_Problem restored;
+  return load_pip_roundtrip(original, restored)
+    && check_serialized_samples(restored, 0);
+}
+
+bool
+reject_pip_field_value(const string& valid, const char* field) {
+  string::size_type pos = valid.find(field);
+  if (pos == string::npos)
+    return false;
+  pos = valid.find_first_not_of(" \t\r\n", pos + string(field).size());
+  if (pos == string::npos)
+    return false;
+  const string::size_type end = valid.find_first_of(" \t\r\n", pos);
+  const string token = valid.substr(pos, (end == string::npos
+                                        ? valid.size() : end) - pos);
+  // Only the boolean result of each failed load is inspected.
+  return check_ascii_token_errors<PIP_Problem>(valid, token.c_str(), pos);
+}
+
+bool
+pip_problem_header_tag_rejections() {
+  string valid;
+  if (!ceiling_serialization_control(valid))
+    return false;
+  const char* const tokens[] = {
+    "external_space_dim:", "internal_space_dim:", "input_cs(",
+    "first_pending_constraint:", "status:", "parameters\n",
+    "initial_context", "control_parameters", "big_parameter_dimension:",
+    "current_solution:"
+  };
+  bool ok = true;
+  for (const char* token : tokens)
+    ok &= check_ascii_token_errors<PIP_Problem>(valid, token);
+  return ok;
+}
+
+bool
+pip_problem_numeric_field_rejections() {
+  string valid;
+  if (!ceiling_serialization_control(valid))
+    return false;
+  const char* const fields[] = {"external_space_dim:", "internal_space_dim:",
+                                "input_cs(", "first_pending_constraint:",
+                                "big_parameter_dimension:"};
+  bool ok = true;
+  for (const char* field : fields)
+    ok &= reject_pip_field_value(valid, field);
+  return ok;
+}
+
+bool
+pip_problem_enum_and_kind_rejections() {
+  string valid;
+  if (!ceiling_serialization_control(valid))
+    return false;
+  bool ok = reject_pip_field_value(valid, "status:");
+  ok &= reject_pip_field_value(valid, "control_parameters");
+  // The second configured control value follows the cutting strategy.
+  ok &= check_ascii_token_errors<PIP_Problem>(valid, "PIVOT_ROW_STRATEGY_FIRST");
+  ok &= reject_pip_field_value(valid, "current_solution:");
+  return ok;
+}
+
+bool
+pip_input_constraint_marker_rejections() {
+  string valid;
+  if (!ceiling_serialization_control(valid))
+    return false;
+  const string::size_type input = valid.find("input_cs(");
+  const string::size_type next = valid.find("first_pending_constraint:", input);
+  const string::size_type relation = valid.find(">=", input);
+  const string::size_type topology = valid.find("(C)", input);
+  if (input == string::npos || next == string::npos
+      || relation >= next || topology >= next)
+    return false;
+  return check_ascii_token_errors<PIP_Problem>(valid, ">=", relation)
+    && check_ascii_token_errors<PIP_Problem>(valid, "(C)", topology);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -587,4 +921,14 @@ BEGIN_MAIN
   DO_TEST(test15);
   DO_TEST(test16);
   DO_TEST(test17);
+  DO_TEST(pending_parametric_ceiling_roundtrip);
+  DO_TEST(materialized_two_ceilings_roundtrip);
+  DO_TEST(parametric_difference_decision_roundtrip);
+  DO_TEST(parametric_parity_bottom_roundtrip);
+  DO_TEST(pending_parametric_cut_roundtrip);
+  DO_TEST(renumbered_artificial_parameter_roundtrip);
+  DO_TEST(pip_problem_header_tag_rejections);
+  DO_TEST(pip_problem_numeric_field_rejections);
+  DO_TEST(pip_problem_enum_and_kind_rejections);
+  DO_TEST(pip_input_constraint_marker_rejections);
 END_MAIN
