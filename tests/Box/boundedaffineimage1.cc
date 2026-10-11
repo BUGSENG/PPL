@@ -491,6 +491,313 @@ test17() {
 
 
 
+// Construct the relation in a distinct pre/post space; neither the oracle
+// nor its exact coordinate hull calls Box::bounded_affine_image.
+bool
+check_literal_tail_image(const Rational_Box& input,
+                         const Linear_Expression& lower,
+                         const Linear_Expression& upper,
+                         const Coefficient& denominator,
+                         const Rational_Box& projection,
+                         const char* label) {
+  const Variable A(0);
+  const Variable post_A(3);
+  const Rational_Box saved_input(input);
+  const Linear_Expression saved_lower(lower);
+  const Linear_Expression saved_upper(upper);
+  NNC_Polyhedron relation(input);
+  relation.add_space_dimensions_and_embed(1);
+  if (denominator > 0) {
+    relation.add_constraint(denominator*post_A >= lower);
+    relation.add_constraint(denominator*post_A <= upper);
+  }
+  else {
+    relation.add_constraint(denominator*post_A <= lower);
+    relation.add_constraint(denominator*post_A >= upper);
+  }
+  Partial_Function post_dimensions;
+  post_dimensions.insert(1, 1);
+  post_dimensions.insert(2, 2);
+  post_dimensions.insert(3, 0);
+  relation.map_space_dimensions(post_dimensions);
+  const Rational_Box exact_hull(relation, ANY_COMPLEXITY);
+  const bool oracle = !relation.is_empty() && exact_hull == projection
+    && relation.OK();
+  TBox actual(input);
+  actual.bounded_affine_image(A, lower, upper, denominator);
+  const Rational_Box bounds(actual);
+  const bool geometry = bounds == projection
+    && NNC_Polyhedron(bounds).contains(relation);
+  const bool invariants = actual.space_dimension() == 3 && actual.OK()
+    && input == saved_input && input.OK()
+    && lower.is_equal_to(saved_lower) && upper.is_equal_to(saved_upper);
+  nout << label << ": oracle=" << oracle << " geometry=" << geometry
+       << " invariants=" << invariants << std::endl;
+  return oracle && geometry && invariants;
+}
+
+bool
+lower_bounded_closed_window() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Rational_Box input(3);
+  input.add_constraint(A >= 0);
+  input.add_constraint(B >= 1);
+  input.add_constraint(B <= 2);
+  input.add_constraint(C == 7);
+  Rational_Box projection(3);
+  projection.add_constraint(2*A >= 1);
+  projection.add_constraint(B >= 1);
+  projection.add_constraint(B <= 2);
+  projection.add_constraint(C == 7);
+  // (A+B)/2 <= A' <= (A+B+2)/2 has the exact coordinate range [1/2,+inf).
+  return check_literal_tail_image(input, A + B, A + B + 2,
+                                  Coefficient(2), projection,
+                                  "closed lower-bounded window");
+}
+
+bool
+lower_bounded_open_window() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Rational_Box input(3);
+  input.add_constraint(A > 0);
+  input.add_constraint(B >= 1);
+  input.add_constraint(B <= 2);
+  input.add_constraint(C == 7);
+  Rational_Box projection(3);
+  projection.add_constraint(2*A > 1);
+  projection.add_constraint(B >= 1);
+  projection.add_constraint(B <= 2);
+  projection.add_constraint(C == 7);
+  // The infimum 1/2 requires the excluded old value A=0.
+  return check_literal_tail_image(input, A + B, A + B + 2,
+                                  Coefficient(2), projection,
+                                  "open lower-bounded window");
+}
+
+bool
+negative_denominator_closed_tail() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Rational_Box input(3);
+  input.add_constraint(A >= 0);
+  input.add_constraint(B >= 1);
+  input.add_constraint(B <= 2);
+  input.add_constraint(C == 7);
+  Rational_Box projection(3);
+  projection.add_constraint(2*A <= -1);
+  projection.add_constraint(B >= 1);
+  projection.add_constraint(B <= 2);
+  projection.add_constraint(C == 7);
+  // A'=-(A+B)/2 has the attained supremum -1/2 and no lower bound.
+  return check_literal_tail_image(input, A + B, A + B,
+                                  Coefficient(-2), projection,
+                                  "negative denominator closed tail");
+}
+
+bool
+negative_denominator_open_tail() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Rational_Box input(3);
+  input.add_constraint(A >= 0);
+  input.add_constraint(B > 1);
+  input.add_constraint(B <= 2);
+  input.add_constraint(C == 7);
+  Rational_Box projection(3);
+  projection.add_constraint(2*A < -1);
+  projection.add_constraint(B > 1);
+  projection.add_constraint(B <= 2);
+  projection.add_constraint(C == 7);
+  // Openness of the donor's lower bound makes the new supremum unattained.
+  return check_literal_tail_image(input, A + B, A + B,
+                                  Coefficient(-2), projection,
+                                  "negative denominator open tail");
+}
+
+
+bool
+negative_denominator_window_witness() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable post_A(2);
+  Rational_Box input(2);
+  input.add_constraint(A >= 0);
+  input.add_constraint(B == 7);
+  NNC_Polyhedron relation(input);
+  relation.add_space_dimensions_and_embed(1);
+  // (A+2)/(-2) <= A' <= A/(-2), with the signs reversed after
+  // multiplication by the negative denominator.
+  relation.add_constraint(-2*post_A <= A + 2);
+  relation.add_constraint(-2*post_A >= A);
+  NNC_Polyhedron witness(3);
+  witness.add_constraint(A == 0);
+  witness.add_constraint(B == 7);
+  witness.add_constraint(post_A == 0);
+  const bool feasible_witness = !witness.is_empty() && relation.contains(witness);
+  Partial_Function post_dimensions;
+  post_dimensions.insert(1, 1);
+  post_dimensions.insert(2, 0);
+  relation.map_space_dimensions(post_dimensions);
+  Rational_Box expected(2);
+  expected.add_constraint(A <= 0);
+  expected.add_constraint(B == 7);
+  const bool exact_oracle = !relation.is_empty()
+    && Rational_Box(relation, ANY_COMPLEXITY) == expected;
+  NNC_Polyhedron output_witness(2);
+  output_witness.add_constraint(A == 0);
+  output_witness.add_constraint(B == 7);
+  TBox actual(input);
+  actual.bounded_affine_image(A, A + 2, A, -2);
+  const Rational_Box output(actual);
+  const bool sound = NNC_Polyhedron(output).contains(relation)
+    && !output_witness.is_empty()
+    && NNC_Polyhedron(output).contains(output_witness);
+  nout << "negative denominator window: feasible=" << feasible_witness
+       << " exact_oracle=" << exact_oracle << " sound=" << sound
+       << " literal_output=" << (output == expected) << std::endl;
+  print_constraints(actual, "*** negative denominator bounded window ***");
+  return feasible_witness && exact_oracle && sound && output == expected
+    && actual.OK();
+}
+
+bool
+closed_finite_denominator_windows() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Rational_Box input(3);
+  input.add_constraint(A >= 0);
+  input.add_constraint(A <= 2);
+  input.add_constraint(B == 7);
+  input.add_constraint(C == -3);
+  Rational_Box positive(3);
+  positive.add_constraint(A >= 0);
+  positive.add_constraint(A <= 2);
+  positive.add_constraint(B == 7);
+  positive.add_constraint(C == -3);
+  Rational_Box negative(3);
+  negative.add_constraint(A >= -2);
+  negative.add_constraint(A <= 0);
+  negative.add_constraint(B == 7);
+  negative.add_constraint(C == -3);
+  // Old endpoints 0 and 2 attain the outer endpoints of both windows.
+  const bool positive_ok
+    = check_literal_tail_image(input, A, A + 2, Coefficient(2), positive,
+                               "positive finite closed window");
+  const bool negative_ok
+    = check_literal_tail_image(input, A + 2, A, Coefficient(-2), negative,
+                               "negative finite closed window");
+  return positive_ok && negative_ok;
+}
+
+bool
+open_finite_denominator_windows() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Rational_Box input(3);
+  input.add_constraint(A > 0);
+  input.add_constraint(A < 2);
+  input.add_constraint(B == 7);
+  input.add_constraint(C == -3);
+  Rational_Box positive(3);
+  positive.add_constraint(A > 0);
+  positive.add_constraint(A < 2);
+  positive.add_constraint(B == 7);
+  positive.add_constraint(C == -3);
+  Rational_Box negative(3);
+  negative.add_constraint(A > -2);
+  negative.add_constraint(A < 0);
+  negative.add_constraint(B == 7);
+  negative.add_constraint(C == -3);
+  // An outer endpoint would require an excluded old endpoint.
+  const bool positive_ok
+    = check_literal_tail_image(input, A, A + 2, Coefficient(2), positive,
+                               "positive finite open window");
+  const bool negative_ok
+    = check_literal_tail_image(input, A + 2, A, Coefficient(-2), negative,
+                               "negative finite open window");
+  return positive_ok && negative_ok;
+}
+
+bool
+maximum_only_denominator_windows() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Rational_Box input(3);
+  input.add_constraint(A <= 0);
+  input.add_constraint(B == 7);
+  input.add_constraint(C == -3);
+  Rational_Box positive(3);
+  positive.add_constraint(A <= 0);
+  positive.add_constraint(B == 7);
+  positive.add_constraint(C == -3);
+  Rational_Box negative(3);
+  negative.add_constraint(A >= 0);
+  negative.add_constraint(B == 7);
+  negative.add_constraint(C == -3);
+  // With no old lower bound, the other image endpoint is unbounded.
+  const bool positive_ok
+    = check_literal_tail_image(input, A - 2, A, Coefficient(2), positive,
+                               "positive maximum-only window");
+  const bool negative_ok
+    = check_literal_tail_image(input, A, A - 2, Coefficient(-2), negative,
+                               "negative maximum-only window");
+  return positive_ok && negative_ok;
+}
+
+bool
+minimum_only_open_denominator_windows() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Rational_Box input(3);
+  input.add_constraint(A > 0);
+  input.add_constraint(B == 7);
+  input.add_constraint(C == -3);
+  Rational_Box positive(3);
+  positive.add_constraint(A > 0);
+  positive.add_constraint(B == 7);
+  positive.add_constraint(C == -3);
+  Rational_Box negative(3);
+  negative.add_constraint(A < 0);
+  negative.add_constraint(B == 7);
+  negative.add_constraint(C == -3);
+  // Zero is approached but cannot be attained with old A strictly positive.
+  const bool positive_ok
+    = check_literal_tail_image(input, A, A + 2, Coefficient(2), positive,
+                               "positive minimum-only open window");
+  const bool negative_ok
+    = check_literal_tail_image(input, A + 2, A, Coefficient(-2), negative,
+                               "negative minimum-only open window");
+  return positive_ok && negative_ok;
+}
+
+bool
+fully_unbounded_denominator_windows() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Rational_Box input(3);
+  input.add_constraint(B == 7);
+  input.add_constraint(C == -3);
+  // Any post value t is attained using old A=2t or old A=-2t.
+  const bool positive_ok
+    = check_literal_tail_image(input, A, A + 2, Coefficient(2), input,
+                               "positive fully unbounded window");
+  const bool negative_ok
+    = check_literal_tail_image(input, A + 2, A, Coefficient(-2), input,
+                               "negative fully unbounded window");
+  return positive_ok && negative_ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -511,4 +818,14 @@ BEGIN_MAIN
   DO_TEST(test15);
   DO_TEST(test16);
   DO_TEST(test17);
+  DO_TEST(lower_bounded_closed_window);
+  DO_TEST(lower_bounded_open_window);
+  DO_TEST(negative_denominator_closed_tail);
+  DO_TEST(negative_denominator_open_tail);
+  DO_TEST(negative_denominator_window_witness);
+  DO_TEST(closed_finite_denominator_windows);
+  DO_TEST(open_finite_denominator_windows);
+  DO_TEST(maximum_only_denominator_windows);
+  DO_TEST(minimum_only_open_denominator_windows);
+  DO_TEST(fully_unbounded_denominator_windows);
 END_MAIN

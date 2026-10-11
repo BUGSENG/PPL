@@ -3299,10 +3299,13 @@ Box<ITV>
     }
   }
   else {
-    // Here `var' occurs in both `lb_expr' and `ub_expr'.  As boxes
-    // can only use the non-relational constraints, we find the
-    // maximum/minimum values `ub_expr' and `lb_expr' obtain with the
-    // box and use these instead of the `ub-expr' and `lb-expr'.
+    // Here `var' occurs in both expressions.  Find the numerator extrema
+    // that give coordinate bounds after division.  A negative denominator
+    // reverses which numerator is maximized or minimized.
+    const Linear_Expression& max_expr
+      = denominator > 0 ? ub_expr : lb_expr;
+    const Linear_Expression& min_expr
+      = denominator > 0 ? lb_expr : ub_expr;
     PPL_DIRTY_TEMP_COEFFICIENT(max_numer);
     PPL_DIRTY_TEMP_COEFFICIENT(max_denom);
     bool max_included;
@@ -3310,19 +3313,19 @@ Box<ITV>
     PPL_DIRTY_TEMP_COEFFICIENT(min_denom);
     bool min_included;
     ITV& seq_v = seq[var.id()];
-    if (maximize(ub_expr, max_numer, max_denom, max_included)) {
-      if (minimize(lb_expr, min_numer, min_denom, min_included)) {
-        // The `ub_expr' has a maximum value and the `lb_expr'
-        // has a minimum value for the box.
-        // Set the bounds for `var' using the minimum for `lb_expr'.
+    if (maximize(max_expr, max_numer, max_denom, max_included)) {
+      if (minimize(min_expr, min_numer, min_denom, min_included)) {
+        // Both selected numerator extrema are finite.  Dividing their
+        // minimum by a negative denominator gives the upper bound
+        // instead of the lower bound.
         min_denom *= denominator;
         PPL_DIRTY_TEMP(mpq_class, q1);
         PPL_DIRTY_TEMP(mpq_class, q2);
         assign_r(q1.get_num(), min_numer, ROUND_NOT_NEEDED);
         assign_r(q1.get_den(), min_denom, ROUND_NOT_NEEDED);
         q1.canonicalize();
-        // Now make the maximum of lb_expr the upper bound.  If the
-        // maximum is not at a box point, then inequality is strict.
+        // Divide the maximum of `max_expr'.  Unattained extrema give
+        // strict bounds after division, with either denominator sign.
         max_denom *= denominator;
         assign_r(q2.get_num(), max_numer, ROUND_NOT_NEEDED);
         assign_r(q2.get_den(), max_denom, ROUND_NOT_NEEDED);
@@ -3340,9 +3343,9 @@ Box<ITV>
         }
       }
       else {
-        // The `ub_expr' has a maximum value but the `lb_expr'
-        // has no minimum value for the box.
-        // Set the bounds for `var' using the maximum for `lb_expr'.
+        // Only `max_expr' has a finite extremum.  Its quotient gives
+        // an upper bound for a positive denominator and a lower bound
+        // for a negative denominator.
         PPL_DIRTY_TEMP(mpq_class, q);
         max_denom *= denominator;
         assign_r(q.get_num(), max_numer, ROUND_NOT_NEEDED);
@@ -3354,10 +3357,10 @@ Box<ITV>
         seq_v.build(i_constraint(rel, q));
       }
     }
-    else if (minimize(lb_expr, min_numer, min_denom, min_included)) {
-        // The `ub_expr' has no maximum value but the `lb_expr'
-        // has a minimum value for the box.
-        // Set the bounds for `var' using the minimum for `lb_expr'.
+    else if (minimize(min_expr, min_numer, min_denom, min_included)) {
+        // Only `min_expr' has a finite extremum.  Its quotient gives
+        // a lower bound for a positive denominator and an upper bound
+        // for a negative denominator.
         min_denom *= denominator;
         PPL_DIRTY_TEMP(mpq_class, q);
         assign_r(q.get_num(), min_numer, ROUND_NOT_NEEDED);
@@ -3370,9 +3373,8 @@ Box<ITV>
         seq_v.build(i_constraint(rel, q));
     }
     else {
-      // The `ub_expr' has no maximum value and the `lb_expr'
-      // has no minimum value for the box.
-      // So we set the bounds to be unbounded.
+      // Neither selected numerator extremum is finite, so both
+      // coordinate bounds are unbounded.
       seq_v.assign(UNIVERSE);
     }
   }
