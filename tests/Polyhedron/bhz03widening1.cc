@@ -1037,6 +1037,22 @@ oblique_cone_axis_ray_progress() {
         .implies(Poly_Gen_Relation::subsumes());
 }
 
+// Both operands are distinct bottom values. Bottom definitely entails
+// bottom, satisfying the documented widening precondition.
+bool
+both_bottom_widening_contract() {
+  typedef Pointset_Powerset<C_Polyhedron> PSet;
+  const PSet previous(2, EMPTY);
+  PSet current(2, EMPTY);
+  if (!current.OK() || !previous.OK() || !current.is_empty()
+      || !previous.is_empty() || !previous.definitely_entails(current))
+    return false;
+  current.BHZ03_widening_assign<BHRZ03_Certificate>
+    (previous, widen_fun_ref(&Polyhedron::H79_widening_assign));
+  return current.OK() && previous.OK() && current.is_empty()
+    && previous.is_empty() && current.geometrically_equals(previous);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1057,4 +1073,5 @@ BEGIN_MAIN
   DO_TEST(nnc_h79_hull_progress);
   DO_TEST(lineality_strip_halfplane_universe_history);
   DO_TEST(oblique_cone_axis_ray_progress);
+  DO_TEST(both_bottom_widening_contract);
 END_MAIN

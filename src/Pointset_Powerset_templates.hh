@@ -1481,10 +1481,10 @@ Pointset_Powerset<PSET>::BHZ03_widening_assign(const Pointset_Powerset& y,
   // First widening technique: do nothing.
 
   // If `y' is the empty collection, do nothing.
-  PPL_ASSERT(x.size() > 0);
   if (y.size() == 0) {
     return;
   }
+  PPL_ASSERT(x.size() > 0);
 
   // Compute the poly-hull of `x'.
   PSET x_hull(x.space_dim, EMPTY);

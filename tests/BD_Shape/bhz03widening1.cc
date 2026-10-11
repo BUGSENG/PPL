@@ -173,6 +173,22 @@ same_hull_fewer_components() {
   return check_certificate_step(current, previous, expected);
 }
 
+// Both operands are distinct bottom values. Bottom definitely entails
+// bottom, satisfying the documented widening precondition.
+bool
+both_bottom_widening_contract() {
+  typedef Pointset_Powerset<TBD_Shape> PSet;
+  const PSet previous(2, EMPTY);
+  PSet current(2, EMPTY);
+  if (!current.OK() || !previous.OK() || !current.is_empty()
+      || !previous.is_empty() || !previous.definitely_entails(current))
+    return false;
+  current.BHZ03_widening_assign<H79_Certificate>
+    (previous, widen_fun_ref(&TBD_Shape::H79_widening_assign));
+  return current.OK() && previous.OK() && current.is_empty()
+    && previous.is_empty() && current.geometrically_equals(previous);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -180,4 +196,5 @@ BEGIN_MAIN
   DO_TEST(separated_rightward_growth);
   DO_TEST(point_segment_ray_history);
   DO_TEST(same_hull_fewer_components);
+  DO_TEST(both_bottom_widening_contract);
 END_MAIN
