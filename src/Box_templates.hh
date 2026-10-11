@@ -1137,15 +1137,15 @@ Box<ITV>::relation_with(const Generator& g) const {
   const Coefficient& g_divisor = g.divisor();
   PPL_DIRTY_TEMP(mpq_class, g_coord);
   PPL_DIRTY_TEMP(mpq_class, bound);
-  // TODO: If the variables in the expression that have coefficient 0
-  // have no effect on seq[i], this loop can be optimized using
-  // Generator::expr_type::const_iterator.
-  for (dimension_type i = g_space_dim; i-- > 0; ) {
+  // Every coordinate matters, including omitted coordinates equal to zero.
+  for (dimension_type i = space_dim; i-- > 0; ) {
     const ITV& seq_i = seq[i];
     if (seq_i.is_universe()) {
       continue;
     }
-    assign_r(g_coord.get_num(), g.coefficient(Variable(i)), ROUND_NOT_NEEDED);
+    assign_r(g_coord.get_num(),
+             i < g_space_dim ? g.coefficient(Variable(i)) : Coefficient_zero(),
+             ROUND_NOT_NEEDED);
     assign_r(g_coord.get_den(), g_divisor, ROUND_NOT_NEEDED);
     g_coord.canonicalize();
     // Check lower bound.

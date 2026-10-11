@@ -584,6 +584,99 @@ empty_and_zero_dimension_generator_relations() {
   return ok;
 }
 
+
+// A shorter generator is zero in omitted coordinates. The origin is not in
+// the singleton A=1, whether supplied as a point or as a closure point.
+bool
+short_origin_generator_rejection() {
+  const Variable A(0);
+  TBox box(1);
+  box.add_constraint(A == 1);
+  const Generator p = point();
+  const Generator c = closure_point();
+  const Poly_Gen_Relation none = Poly_Gen_Relation::nothing();
+  bool ok = box.relation_with(p) == none;
+  ok &= box.relation_with(c) == none;
+  return ok && box.OK() && p.space_dimension() == 0
+    && c.space_dimension() == 0;
+}
+
+// The shorter point has coordinates (1,0,0), excluded by C>=1.
+// Explicitly zero-extending it must leave the answer unchanged.
+bool
+short_point_constrained_suffix_rejection() {
+  const Variable A(0), C(2);
+  TBox box(3);
+  box.add_constraint(A == 1);
+  box.add_constraint(C >= 1);
+  const Generator short_point = point(A);
+  Generator extended(short_point);
+  extended.set_space_dimension(3);
+  const Poly_Gen_Relation none = Poly_Gen_Relation::nothing();
+  bool ok = box.relation_with(short_point) == none;
+  ok &= box.relation_with(extended) == none;
+  return ok && box.OK() && short_point.space_dimension() == 1;
+}
+
+// Omitted zero coordinates are also admissible on closed singleton faces.
+bool
+short_generator_closed_zero_suffix_acceptance() {
+  const Variable A(0), B(1), C(2);
+  TBox box(3);
+  box.add_constraint(A == 1);
+  box.add_constraint(B >= -2);
+  box.add_constraint(B <= 2);
+  box.add_constraint(C == 0);
+  const TBox saved(box);
+  const Generator p = point(A);
+  const Generator c = closure_point(A);
+  Generator extended_p(p), extended_c(c);
+  extended_p.set_space_dimension(3);
+  extended_c.set_space_dimension(3);
+  const Poly_Gen_Relation subsumes = Poly_Gen_Relation::subsumes();
+  bool ok = box.relation_with(p) == subsumes;
+  ok &= box.relation_with(c) == subsumes;
+  ok &= box.relation_with(extended_p) == subsumes;
+  ok &= box.relation_with(extended_c) == subsumes;
+  TBox zero(3);
+  zero.add_constraint(A == 0);
+  zero.add_constraint(B == 0);
+  zero.add_constraint(C == 0);
+  ok &= zero.relation_with(point()) == subsumes;
+  ok &= zero.relation_with(closure_point()) == subsumes;
+  return ok && box == saved && box.OK() && zero.OK()
+    && p.space_dimension() == 1 && c.space_dimension() == 1;
+}
+
+// On an omitted open face at zero, a point is outside but its closure point
+// is a limit. Moving either face beyond zero excludes both generators.
+bool
+short_generator_open_and_excluded_zero_suffix() {
+  const Variable A(0), C(2);
+  const Generator p = point(A);
+  const Generator c = closure_point(A);
+  const Poly_Gen_Relation none = Poly_Gen_Relation::nothing();
+  const Poly_Gen_Relation subsumes = Poly_Gen_Relation::subsumes();
+  bool ok = true;
+  for (int side : {-1, 1}) {
+    TBox open(3);
+    open.add_constraint(A == 1);
+    open.add_constraint(side*C > 0);
+    const TBox saved_open(open);
+    ok &= open.relation_with(p) == none;
+    ok &= open.relation_with(c) == subsumes;
+    TBox excluded(3);
+    excluded.add_constraint(A == 1);
+    excluded.add_constraint(side*C >= 1);
+    const TBox saved_excluded(excluded);
+    ok &= excluded.relation_with(p) == none;
+    ok &= excluded.relation_with(c) == none;
+    ok &= open == saved_open && excluded == saved_excluded
+      && open.OK() && excluded.OK();
+  }
+  return ok && p.space_dimension() == 1 && c.space_dimension() == 1;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -615,4 +708,8 @@ BEGIN_MAIN
   DO_TEST(free_coordinate_line_generators);
   DO_TEST(unbounded_point_coordinate_generators);
   DO_TEST(empty_and_zero_dimension_generator_relations);
+  DO_TEST(short_origin_generator_rejection);
+  DO_TEST(short_point_constrained_suffix_rejection);
+  DO_TEST(short_generator_closed_zero_suffix_acceptance);
+  DO_TEST(short_generator_open_and_excluded_zero_suffix);
 END_MAIN
