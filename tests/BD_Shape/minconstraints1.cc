@@ -22,6 +22,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <array>
 #include <algorithm>
+#include <initializer_list>
+#include <limits>
+#include <type_traits>
 
 namespace {
 
@@ -352,6 +355,275 @@ test09() {
   return check_native_reduction(actual, expected) && ok;
 }
 
+
+// Construct the mathematical dyadic in GMP, independently of native rounding.
+void
+basis_dyadic_scale(int exponent, Coefficient& numerator,
+                   Coefficient& denominator) {
+  numerator = 1;
+  denominator = 1;
+  if (exponent < 0)
+    denominator <<= -exponent;
+  else
+    numerator <<= exponent;
+}
+
+int
+basis_small_exponent() {
+  typedef TBD_Shape::coefficient_type_base Base;
+  if constexpr (std::is_floating_point<Base>::value
+                && std::numeric_limits<Base>::radix == 2) {
+    return std::numeric_limits<Base>::has_denorm == std::denorm_present
+      ? std::numeric_limits<Base>::min_exponent
+          - std::numeric_limits<Base>::digits
+      : std::numeric_limits<Base>::min_exponent - 1;
+  }
+  else if (std::is_floating_point<Base>::value
+           || std::numeric_limits<Base>::is_integer)
+    return 0;
+  else
+    return -5;
+}
+
+Coefficient
+basis_wide_offset() {
+  typedef TBD_Shape::coefficient_type_base Base;
+  Coefficient result = 1;
+  if constexpr (std::numeric_limits<Base>::is_integer
+                && std::numeric_limits<Base>::is_bounded)
+    result <<= std::min(std::numeric_limits<Base>::digits - 2, 61);
+  else
+    result <<= 64;
+  return result;
+}
+
+// In difference coordinates x=B-A and y=C-B, this is the quadrilateral
+// [1,3] x [1,2] cut by x+y<=4, scaled by numerator/denominator.
+C_Polyhedron
+basis_strip_polygon(const Coefficient& numerator,
+                    const Coefficient& denominator) {
+  const Variable A(0), B(1), C(2);
+  C_Polyhedron expected(3, EMPTY);
+  expected.add_generator(point(numerator*(B+2*C), denominator));
+  expected.add_generator(point(numerator*(3*B+4*C), denominator));
+  expected.add_generator(point(numerator*(2*B+4*C), denominator));
+  expected.add_generator(point(numerator*(B+3*C), denominator));
+  expected.add_generator(line(A+B+C));
+  return expected;
+}
+
+Constraint_System
+basis_strip_constraints(const Coefficient& numerator,
+                        const Coefficient& denominator) {
+  const Variable A(0), B(1), C(2);
+  Constraint_System input;
+  input.insert(denominator*(B-A) >= numerator);
+  input.insert(denominator*(B-A) <= 3*numerator);
+  input.insert(denominator*(C-B) >= numerator);
+  input.insert(denominator*(C-B) <= 2*numerator);
+  input.insert(denominator*(C-A) <= 4*numerator);
+  return input;
+}
+
+bool
+check_basis_strip(const Coefficient& numerator,
+                  const Coefficient& denominator) {
+  TBD_Shape actual(3);
+  actual.add_constraints(basis_strip_constraints(numerator, denominator));
+  return check_native_reduction(actual,
+                                basis_strip_polygon(numerator, denominator));
+}
+
+bool
+test10() {
+  Coefficient numerator, denominator;
+  basis_dyadic_scale(basis_small_exponent(), numerator, denominator);
+  // The smallest supported positive binary bound still distinguishes all
+  // four vertices. No choice of a minimized basis is prescribed.
+  return check_basis_strip(numerator, denominator);
+}
+
+bool
+test11() {
+  typedef TBD_Shape::coefficient_type_base Base;
+  int exponent;
+  if constexpr (std::is_floating_point<Base>::value
+                && std::numeric_limits<Base>::radix == 2)
+    exponent = std::numeric_limits<Base>::digits
+      - std::numeric_limits<Base>::max_exponent;
+  else if (std::is_floating_point<Base>::value
+           || std::numeric_limits<Base>::is_integer)
+    exponent = 2;
+  else
+    exponent = -5;
+  bool ok = true;
+  // Both dyadics are representable. For binary32/binary64, their common
+  // scales lie on opposite sides of the finite scale-factor boundary.
+  for (int offset : {0, -2}) {
+    Coefficient numerator, denominator;
+    basis_dyadic_scale(exponent+offset, numerator, denominator);
+    ok = check_basis_strip(numerator, denominator) && ok;
+  }
+  return ok;
+}
+
+bool
+test12() {
+  const Variable A(0), B(1), C(2);
+  const Coefficient large = basis_wide_offset();
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    Constraint_System input;
+    input.insert(A-B == sign*large);
+    input.insert(B-C >= -2);
+    input.insert(B-C <= 3);
+    TBD_Shape actual(3);
+    actual.add_constraints(input);
+    // C is free; the two anchors are the endpoints of the B-C strip.
+    C_Polyhedron expected(3, EMPTY);
+    expected.add_generator(point(sign*large*A-2*(A+B)));
+    expected.add_generator(point(sign*large*A+3*(A+B)));
+    expected.add_generator(line(A+B+C));
+    ok = check_native_reduction(actual, expected) && ok;
+  }
+  return ok;
+}
+
+bool
+test13() {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  Coefficient numerator, denominator;
+  basis_dyadic_scale(basis_small_exponent(), numerator, denominator);
+  const Coefficient large = basis_wide_offset();
+  Constraint_System input;
+  input.insert(A-B == large);
+  input.insert(denominator*(C-D) == numerator);
+  input.insert(denominator*(B-D) >= -2*numerator);
+  input.insert(denominator*(B-D) <= 3*numerator);
+  input.insert(denominator*(E-D) >= numerator);
+  input.insert(denominator*(E-D) <= 4*numerator);
+  input.insert(denominator*(B-E) <= numerator);
+  TBD_Shape actual(5);
+  actual.add_constraints(input);
+  // With D=0, write b=(B-D)/delta and e=(E-D)/delta. The independent
+  // polygon is [-2,3] x [1,4] cut by b-e<=1; A=B+large and C=D+delta.
+  const std::array<std::array<int, 2>, 5> vertices =
+    {{{{-2, 1}}, {{2, 1}}, {{3, 2}}, {{3, 4}}, {{-2, 4}}}};
+  C_Polyhedron expected(5, EMPTY);
+  for (const auto& vertex : vertices)
+    expected.add_generator(point(denominator*large*A
+                                 + numerator*(vertex[0]*(A+B)
+                                              + C+vertex[1]*E), denominator));
+  expected.add_generator(line(A+B+C+D+E));
+  return check_native_reduction(actual, expected);
+}
+
+bool
+test14() {
+  typedef TBD_Shape::coefficient_type_base Base;
+  const Variable A(0), B(1), C(2);
+  Coefficient first = 1;
+  if constexpr (std::numeric_limits<Base>::is_integer
+                && std::numeric_limits<Base>::is_bounded)
+    first <<= std::min(std::numeric_limits<Base>::digits - 3, 59);
+  else
+    first <<= 59;
+  bool ok = true;
+  for (int factor : {1, 2}) {
+    const Coefficient large = factor*first;
+    Constraint_System input;
+    input.insert(A-B <= large);
+    input.insert(B-C <= -large);
+    input.insert(C-A <= 1);
+    TBD_Shape actual(3);
+    actual.add_constraints(input);
+    // Put C=0, s=A-C in [-1,0], and t=large-(A-B). Then
+    // 0<=t<=-s and B=s-large+t: three triangle anchors and a common line.
+    C_Polyhedron expected(3, EMPTY);
+    expected.add_generator(point(-large*B));
+    expected.add_generator(point(-A-(large+1)*B));
+    expected.add_generator(point(-A-large*B));
+    expected.add_generator(line(A+B+C));
+    ok = check_native_reduction(actual, expected) && ok;
+  }
+  return ok;
+}
+
+bool
+test15() {
+  const Variable A(0), B(1), C(2), D(3);
+  Coefficient numerator, denominator;
+  basis_dyadic_scale(basis_small_exponent(), numerator, denominator);
+  Constraint_System input;
+  input.insert(denominator*(A-B) == numerator);
+  input.insert(denominator*(B-C) >= numerator);
+  input.insert(denominator*(B-C) <= 3*numerator);
+  input.insert(denominator*(C-D) == 2*numerator);
+  TBD_Shape actual(4);
+  actual.add_constraints(input);
+  C_Polyhedron before(4);
+  before.add_constraints(input);
+  bool ok = check_native_reduction(actual, before);
+  actual.remove_space_dimensions(Variables_Set(B));
+  // The surviving coordinates are old A,C,D. Elimination gives
+  // C-D=2*delta and A-C in [2*delta,4*delta], all representable bounds.
+  const Variable new_A(0), new_C(1), new_D(2);
+  C_Polyhedron expected(3);
+  expected.add_constraint(denominator*(new_C-new_D) == 2*numerator);
+  expected.add_constraint(denominator*(new_A-new_C) >= 2*numerator);
+  expected.add_constraint(denominator*(new_A-new_C) <= 4*numerator);
+  return check_native_reduction(actual, expected) && ok;
+}
+
+bool
+test16() {
+  const Variable A(0), B(1), C(2);
+  Coefficient numerator, denominator;
+  basis_dyadic_scale(basis_small_exponent(), numerator, denominator);
+  TBD_Shape actual(3);
+  actual.add_constraints(basis_strip_constraints(numerator, denominator));
+  const C_Polyhedron whole = basis_strip_polygon(numerator, denominator);
+  bool ok = check_native_reduction(actual, whole);
+  actual.add_constraint(denominator*(B-A) <= 2*numerator);
+  C_Polyhedron cut(3, EMPTY);
+  cut.add_generator(point(numerator*(B+2*C), denominator));
+  cut.add_generator(point(numerator*(2*B+3*C), denominator));
+  cut.add_generator(point(numerator*(2*B+4*C), denominator));
+  cut.add_generator(point(numerator*(B+3*C), denominator));
+  cut.add_generator(line(A+B+C));
+  ok = check_native_reduction(actual, cut) && ok;
+  TBD_Shape donor(3);
+  donor.add_constraints(basis_strip_constraints(numerator, denominator));
+  donor.add_constraint(denominator*(B-A) >= 2*numerator);
+  const TBD_Shape donor_snapshot = donor;
+  actual.upper_bound_assign(donor);
+  // The rectangle and complementary triangle have exactly the original
+  // quadrilateral as their convex hull. The distinct donor remains intact.
+  return check_native_reduction(actual, whole)
+    && donor == donor_snapshot && donor.OK() && ok;
+}
+
+bool
+test17() {
+  const Variable A(0), B(1), C(2);
+  Coefficient numerator, denominator;
+  basis_dyadic_scale(basis_small_exponent(), numerator, denominator);
+  Constraint_System input;
+  input.insert(denominator*(A-B) <= numerator);
+  input.insert(denominator*(B-C) <= numerator);
+  input.insert(denominator*(C-A) <= -2*numerator);
+  TBD_Shape actual(3);
+  actual.add_constraints(input);
+  C_Polyhedron expected(3);
+  // The cycle sum is zero: all three inequalities must be tight.
+  expected.add_constraint(denominator*(A-B) == numerator);
+  expected.add_constraint(denominator*(B-C) == numerator);
+  bool ok = check_native_reduction(actual, expected);
+  // Tightening the final edge makes the cycle sum -delta, hence empty.
+  actual.add_constraint(denominator*(C-A) <= -3*numerator);
+  return check_native_reduction(actual, C_Polyhedron(3, EMPTY)) && ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -364,4 +636,12 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(test10);
+  DO_TEST(test11);
+  DO_TEST(test12);
+  DO_TEST(test13);
+  DO_TEST(test14);
+  DO_TEST(test15);
+  DO_TEST(test16);
+  DO_TEST(test17);
 END_MAIN
