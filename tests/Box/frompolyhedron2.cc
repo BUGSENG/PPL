@@ -120,10 +120,197 @@ test03() {
   return ok;
 }
 
+// SIMPLEX_COMPLEXITY promises an enclosure, not the smallest box.  Check
+// soundness against the actual NNC set and its independently given closure;
+// report equality with the literal coordinate hull only as a precision detail.
+// Construct first, before any query can materialize the input's generators.
+template <typename Box_Type>
+bool
+check_strict_simplex_enclosure(const NNC_Polyhedron& source,
+                              const C_Polyhedron& literal_closure,
+                              const Rational_Box& coordinate_hull) {
+  const NNC_Polyhedron before(source);
+  const Box_Type actual(source, SIMPLEX_COMPLEXITY);
+  const NNC_Polyhedron represented(actual);
+  NNC_Polyhedron closed_source(source);
+  closed_source.topological_closure_assign();
+  const NNC_Polyhedron expected_closure(literal_closure);
+  const NNC_Polyhedron literal_box(coordinate_hull);
+  print_constraints(actual, "*** simplex enclosure ***");
+  print_generators(literal_closure, "*** independent closure vertices/rays ***");
+  nout << "literal closed coordinate hull retained: "
+       << (Rational_Box(actual) == coordinate_hull) << endl;
+  return actual.OK() && source == before
+    && closed_source == expected_closure
+    && literal_box.contains(expected_closure)
+    && represented.contains(source);
+}
+
+bool
+simplex_open_affine_segment() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron source(2);
+  source.add_constraint(A > 0);
+  source.add_constraint(A < 1);
+  source.add_constraint(B == A + 1);
+  C_Polyhedron closure(2, EMPTY);
+  closure.add_generator(point(B));
+  closure.add_generator(point(A + 2*B));
+  Rational_Box hull(2);
+  hull.add_constraint(A >= 0);
+  hull.add_constraint(A <= 1);
+  hull.add_constraint(B >= 1);
+  hull.add_constraint(B <= 2);
+  return check_strict_simplex_enclosure<TBox>(source, closure, hull);
+}
+
+bool
+simplex_strict_triangle() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron source(2);
+  source.add_constraint(A > 0);
+  source.add_constraint(B > 0);
+  source.add_constraint(A + B < 2);
+  C_Polyhedron closure(2, EMPTY);
+  closure.add_generator(point());
+  closure.add_generator(point(2*A));
+  closure.add_generator(point(2*B));
+  Rational_Box hull(2);
+  hull.add_constraint(A >= 0);
+  hull.add_constraint(A <= 2);
+  hull.add_constraint(B >= 0);
+  hull.add_constraint(B <= 2);
+  return check_strict_simplex_enclosure<TBox>(source, closure, hull);
+}
+
+bool
+simplex_mixed_open_parallelogram() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron source(2);
+  source.add_constraint(A - B > 0);
+  source.add_constraint(A - B < 1);
+  source.add_constraint(B >= 1);
+  source.add_constraint(B <= 2);
+  C_Polyhedron closure(2, EMPTY);
+  closure.add_generator(point(A + B));
+  closure.add_generator(point(2*A + B));
+  closure.add_generator(point(2*A + 2*B));
+  closure.add_generator(point(3*A + 2*B));
+  Rational_Box hull(2);
+  hull.add_constraint(A >= 1);
+  hull.add_constraint(A <= 3);
+  hull.add_constraint(B >= 1);
+  hull.add_constraint(B <= 2);
+  return check_strict_simplex_enclosure<TBox>(source, closure, hull);
+}
+
+bool
+simplex_dyadic_reflected_equality() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron source(2);
+  source.add_constraint(A > -1);
+  source.add_constraint(A <= 1);
+  source.add_constraint(A + 2*B == 3);
+  C_Polyhedron closure(2, EMPTY);
+  closure.add_generator(point(-A + 2*B));
+  closure.add_generator(point(A + B));
+  Rational_Box hull(2);
+  hull.add_constraint(A >= -1);
+  hull.add_constraint(A <= 1);
+  hull.add_constraint(B >= 1);
+  hull.add_constraint(B <= 2);
+  return check_strict_simplex_enclosure<TBox>(source, closure, hull);
+}
+
+bool
+simplex_lineality_and_unused_frame() {
+  const Variable A(0), B(1), C(2), D(3);
+  NNC_Polyhedron source(4);
+  source.add_constraint(A > -1);
+  source.add_constraint(A < 1);
+  source.add_constraint(2*B - A == 1);
+  source.add_constraint(D == -2);
+  C_Polyhedron closure(4, EMPTY);
+  closure.add_generator(point(-A - 2*D));
+  closure.add_generator(point(A + B - 2*D));
+  closure.add_generator(line(C));
+  Rational_Box hull(4);
+  hull.add_constraint(A >= -1);
+  hull.add_constraint(A <= 1);
+  hull.add_constraint(B >= 0);
+  hull.add_constraint(B <= 1);
+  hull.add_constraint(D == -2);
+  return check_strict_simplex_enclosure<TBox>(source, closure, hull);
+}
+
+bool
+simplex_strict_cut_with_opposing_ray() {
+  const Variable A(0), B(1), C(2);
+  NNC_Polyhedron source(3);
+  source.add_constraint(2*A > 1);
+  source.add_constraint(A + B == 1);
+  source.add_constraint(C >= 2);
+  source.add_constraint(C <= 3);
+  C_Polyhedron closure(3, EMPTY);
+  closure.add_generator(point(A + B + 4*C, 2));
+  closure.add_generator(point(A + B + 6*C, 2));
+  closure.add_generator(ray(A - B));
+  Rational_Box hull(3);
+  hull.add_constraint(2*A >= 1);
+  hull.add_constraint(2*B <= 1);
+  hull.add_constraint(C >= 2);
+  hull.add_constraint(C <= 3);
+  return check_strict_simplex_enclosure<TBox>(source, closure, hull);
+}
+
+bool
+simplex_strict_facet_with_attained_coordinate_extrema() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron source(2);
+  source.add_constraint(A >= 0);
+  source.add_constraint(B >= 0);
+  source.add_constraint(A + B > 1);
+  source.add_constraint(A + B <= 3);
+  C_Polyhedron closure(2, EMPTY);
+  closure.add_generator(point(A));
+  closure.add_generator(point(3*A));
+  closure.add_generator(point(3*B));
+  closure.add_generator(point(B));
+  Rational_Box hull(2);
+  hull.add_constraint(A >= 0);
+  hull.add_constraint(A <= 3);
+  hull.add_constraint(B >= 0);
+  hull.add_constraint(B <= 3);
+  return check_strict_simplex_enclosure<TBox>(source, closure, hull);
+}
+
+bool
+simplex_pending_closed_contradiction_with_strict_frame() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron source(2);
+  source.add_constraint(A >= 2);
+  source.add_constraint(A <= 1);
+  source.add_constraint(B > 0);
+  source.add_constraint(B < 1);
+  // The contradiction survives closing the strict rows.  Do not query
+  // emptiness before conversion: the constructor must see pending input.
+  const C_Polyhedron closure(2, EMPTY);
+  const Rational_Box hull(2, EMPTY);
+  return check_strict_simplex_enclosure<TBox>(source, closure, hull);
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
   DO_TEST(test03);
+  DO_TEST(simplex_open_affine_segment);
+  DO_TEST(simplex_strict_triangle);
+  DO_TEST(simplex_mixed_open_parallelogram);
+  DO_TEST(simplex_dyadic_reflected_equality);
+  DO_TEST(simplex_lineality_and_unused_frame);
+  DO_TEST(simplex_strict_cut_with_opposing_ray);
+  DO_TEST(simplex_strict_facet_with_attained_coordinate_extrema);
+  DO_TEST(simplex_pending_closed_contradiction_with_strict_frame);
 END_MAIN
