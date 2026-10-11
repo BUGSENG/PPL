@@ -483,7 +483,7 @@ bool integer_division_allocations() {
 struct Extended_Arithmetic_Policy : Extended_Number_Policy {
   static constexpr bool check_inf_add_inf = true;
   static constexpr bool check_inf_sub_inf = true;
-  static constexpr bool check_inf_mul_zero = true;
+  [[maybe_unused]] static constexpr bool check_inf_mul_zero = true;
   static constexpr bool check_div_zero = true;
   static constexpr bool check_inf_div_inf = true;
   static constexpr bool check_sqrt_neg = true;
