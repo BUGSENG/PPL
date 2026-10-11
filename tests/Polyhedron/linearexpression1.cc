@@ -482,6 +482,52 @@ mixed_expression_accumulation_and_cancellation() {
   return true;
 }
 
+// Eliminating a variable determines the remaining linear form up to a
+// nonzero scale. Cross-products check that meaning without prescribing the
+// implementation's choice of integral normalization factors.
+bool
+has_proportional_coefficients(const Linear_Expression& actual,
+                             const Expression_Coefficients& expected,
+                             int constant, dimension_type dimension) {
+  if (!actual.OK() || actual.space_dimension() != dimension)
+    return false;
+  dimension_type pivot = 0;
+  while (pivot < dimension && expected[pivot] == 0)
+    ++pivot;
+  if (pivot == dimension || actual.coefficient(Variable(pivot)) == 0)
+    return false;
+  const Coefficient scale_n = actual.coefficient(Variable(pivot));
+  const Coefficient scale_d = expected[pivot];
+  for (dimension_type i = 0; i < dimension; ++i) {
+    if (actual.coefficient(Variable(i)) * scale_d != expected[i] * scale_n)
+      return false;
+  }
+  return actual.inhomogeneous_term() * scale_d == constant * scale_n;
+}
+
+bool
+mixed_expression_variable_elimination() {
+  for (Representation x_rep : {DENSE, SPARSE}) {
+    for (Representation y_rep : {DENSE, SPARSE}) {
+      for (int sign : {-1, 1}) {
+        const Expression_Coefficients input = {{6*sign, -2, 5, 0, 0, 0, 0}};
+        const Expression_Coefficients source = {{4, 2, -1, 0, 0, 0, 0}};
+        Linear_Expression x = literal_expression(input, 7, 3, x_rep);
+        const Linear_Expression y = literal_expression(source, 3, 3, y_rep);
+        x.linear_combine(y, Variable(0));
+        const Expression_Coefficients expected
+          = {{0, -4-6*sign, 10+3*sign, 0, 0, 0, 0}};
+        if (x.coefficient(Variable(0)) != 0
+            || !has_proportional_coefficients(x, expected, 14-9*sign, 3)
+            || x.representation() != x_rep
+            || !has_literal_coefficients(y, source, 3, 3, y_rep))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
 bool
 expression_trivial_cycles_and_swaps() {
   const Expression_Coefficients input = {{3, 0, -2, 0, 5, 0, 0}};
@@ -685,6 +731,7 @@ BEGIN_MAIN
   DO_TEST(owned_scalar_arithmetic);
   DO_TEST(distinct_source_scalar_combination);
   DO_TEST(mixed_expression_accumulation_and_cancellation);
+  DO_TEST(mixed_expression_variable_elimination);
   DO_TEST(expression_trivial_cycles_and_swaps);
   DO_TEST(expression_long_cycles_through_zeroes);
   DO_TEST(expression_dimension_compaction_and_shift);

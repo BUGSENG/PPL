@@ -564,6 +564,8 @@ public:
     the resulting expression to \p *this.
 
     \p y must be distinct from \p *this and have the same space dimension.
+    The variable \p v must be in that space, and its coefficient must be
+    nonzero in both expressions.
   */
   void linear_combine(const Linear_Expression& y, Variable v);
 
