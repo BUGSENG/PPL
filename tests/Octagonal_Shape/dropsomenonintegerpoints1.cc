@@ -338,6 +338,263 @@ test12() {
   return ok;
 }
 
+
+// This operation has no optimality guarantee.  The independently computed
+// selected-lattice octagonal hull is a mandatory lower enclosure; retaining
+// that exact hull is reported separately as a precision observation.
+bool
+check_selected_lattice_enclosure(Octagonal_Shape<mpq_class>& actual,
+                                 const Variables_Set& selected,
+                                 const Octagonal_Shape<mpq_class>& lattice_hull,
+                                 bool lattice_is_empty = false) {
+  const Octagonal_Shape<mpq_class> before(actual);
+  actual.drop_some_non_integer_points(selected);
+
+  print_constraints(actual, "*** selected-coordinate result ***");
+  print_constraints(lattice_hull, "*** exact lattice octagonal hull ***");
+  nout << "exact lattice hull retained: " << (actual == lattice_hull)
+       << endl;
+
+  return !before.is_empty() && before.OK() && actual.OK()
+    && lattice_hull.OK()
+    && lattice_hull.is_empty() == lattice_is_empty
+    && before.contains(lattice_hull)
+    && before.contains(actual) && actual.contains(lattice_hull);
+}
+
+bool
+selected_positive_pair_and_fractional_frame() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Octagonal_Shape<mpq_class> os(3);
+  os.add_constraint(A >= 0);
+  os.add_constraint(A <= 3);
+  os.add_constraint(B >= 0);
+  os.add_constraint(B <= 3);
+  os.add_constraint(2*A + 2*B <= 7);
+  os.add_constraint(2*A - 2*B <= 3);
+  os.add_constraint(2*C == 1);
+
+  Variables_Set selected;
+  selected.insert(A);
+  selected.insert(B);
+  Octagonal_Shape<mpq_class> lattice_hull(3);
+  lattice_hull.add_constraint(A >= 0);
+  lattice_hull.add_constraint(B >= 0);
+  lattice_hull.add_constraint(A + B <= 3);
+  lattice_hull.add_constraint(A - B <= 1);
+  lattice_hull.add_constraint(2*C == 1);
+
+  // The eight integer pairs have hull vertices (0,0), (1,0), (2,1), (0,3).
+  return check_selected_lattice_enclosure(os, selected, lattice_hull);
+}
+
+bool
+selected_negative_pair_and_middle_frame() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Octagonal_Shape<mpq_class> os(3);
+  os.add_constraint(A >= -3);
+  os.add_constraint(A <= 0);
+  os.add_constraint(C >= -3);
+  os.add_constraint(C <= 0);
+  os.add_constraint(2*A + 2*C >= -7);
+  os.add_constraint(2*A - 2*C >= -3);
+  os.add_constraint(2*B == 1);
+
+  Variables_Set selected;
+  selected.insert(A);
+  selected.insert(C);
+  Octagonal_Shape<mpq_class> lattice_hull(3);
+  lattice_hull.add_constraint(A <= 0);
+  lattice_hull.add_constraint(C <= 0);
+  lattice_hull.add_constraint(A + C >= -3);
+  lattice_hull.add_constraint(A - C >= -1);
+  lattice_hull.add_constraint(2*B == 1);
+
+  // Reflecting both selected coordinates in the preceding polygon gives
+  // the eight integer pairs; the unselected middle coordinate stays 1/2.
+  return check_selected_lattice_enclosure(os, selected, lattice_hull);
+}
+
+bool
+selected_three_coordinate_pair_cuts() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Octagonal_Shape<mpq_class> os(3);
+  os.add_constraint(A >= 0);
+  os.add_constraint(A <= 2);
+  os.add_constraint(B >= 0);
+  os.add_constraint(B <= 2);
+  os.add_constraint(C >= 0);
+  os.add_constraint(C <= 2);
+  os.add_constraint(2*A + 2*B <= 5);
+  os.add_constraint(2*A + 2*C <= 5);
+  os.add_constraint(2*B + 2*C <= 5);
+
+  Variables_Set selected;
+  selected.insert(A);
+  selected.insert(B);
+  selected.insert(C);
+  Octagonal_Shape<mpq_class> lattice_hull(3);
+  lattice_hull.add_constraint(A >= 0);
+  lattice_hull.add_constraint(B >= 0);
+  lattice_hull.add_constraint(C >= 0);
+  lattice_hull.add_constraint(A + B <= 2);
+  lattice_hull.add_constraint(A + C <= 2);
+  lattice_hull.add_constraint(B + C <= 2);
+
+  // Its vertices are the origin, the three length-two axis points and
+  // (1,1,1), all of which are among the eleven selected integer points.
+  return check_selected_lattice_enclosure(os, selected, lattice_hull);
+}
+
+bool
+selected_nonadjacent_coordinates_with_two_frames() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Octagonal_Shape<mpq_class> os(4);
+  os.add_constraint(2*A >= 1);
+  os.add_constraint(2*A <= 5);
+  os.add_constraint(2*C >= -3);
+  os.add_constraint(2*C <= 3);
+  os.add_constraint(4*A + 4*C <= 11);
+  os.add_constraint(4*A - 4*C <= 9);
+  os.add_constraint(2*B == 1);
+  os.add_constraint(2*D == -1);
+
+  Variables_Set selected;
+  selected.insert(A);
+  selected.insert(C);
+  Octagonal_Shape<mpq_class> lattice_hull(4);
+  lattice_hull.add_constraint(A >= 1);
+  lattice_hull.add_constraint(A <= 2);
+  lattice_hull.add_constraint(C >= -1);
+  lattice_hull.add_constraint(C <= 1);
+  lattice_hull.add_constraint(A + C <= 2);
+  lattice_hull.add_constraint(A - C <= 2);
+  lattice_hull.add_constraint(2*B == 1);
+  lattice_hull.add_constraint(2*D == -1);
+
+  // Selected pairs (1,-1), (1,0), (1,1), (2,0) form this triangle.
+  return check_selected_lattice_enclosure(os, selected, lattice_hull);
+}
+
+bool
+selected_singleton_then_pair_history() {
+  Variable A(0);
+  Variable B(1);
+  Octagonal_Shape<mpq_class> os(2);
+  os.add_constraint(A >= 0);
+  os.add_constraint(A <= 2);
+  os.add_constraint(B >= 0);
+  os.add_constraint(B <= 2);
+  os.add_constraint(2*A + 2*B <= 5);
+  const Octagonal_Shape<mpq_class> one_coordinate_hull(os);
+
+  Variables_Set selected;
+  selected.insert(A);
+  // With only A integral, every unary/binary octagonal support value of
+  // the original polygon is attained; non-octagonal refinement is excluded.
+  bool ok = check_selected_lattice_enclosure(os, selected,
+                                              one_coordinate_hull);
+
+  selected.insert(B);
+  Octagonal_Shape<mpq_class> lattice_hull(2);
+  lattice_hull.add_constraint(A >= 0);
+  lattice_hull.add_constraint(B >= 0);
+  lattice_hull.add_constraint(A + B <= 2);
+  // Both coordinates integral give the six points in this triangle.
+  return check_selected_lattice_enclosure(os, selected, lattice_hull) && ok;
+}
+
+bool
+selected_parity_segment_with_fractional_frame() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Octagonal_Shape<mpq_class> os(4);
+  os.add_constraint(A >= 0);
+  os.add_constraint(A <= 1);
+  os.add_constraint(B >= 0);
+  os.add_constraint(B <= 1);
+  os.add_constraint(2*A + 2*B >= 1);
+  os.add_constraint(2*A + 2*B <= 3);
+  os.add_constraint(2*C >= -1);
+  os.add_constraint(2*C <= 1);
+  os.add_constraint(4*D == 1);
+
+  Variables_Set selected;
+  selected.insert(A);
+  selected.insert(B);
+  selected.insert(C);
+  Octagonal_Shape<mpq_class> lattice_hull(4);
+  lattice_hull.add_constraint(A >= 0);
+  lattice_hull.add_constraint(A <= 1);
+  lattice_hull.add_constraint(B >= 0);
+  lattice_hull.add_constraint(B <= 1);
+  lattice_hull.add_constraint(A + B == 1);
+  lattice_hull.add_constraint(C == 0);
+  lattice_hull.add_constraint(4*D == 1);
+
+  // Only (0,1,0) and (1,0,0) survive in the selected coordinates.
+  return check_selected_lattice_enclosure(os, selected, lattice_hull);
+}
+
+bool
+selected_half_integral_binary_contradiction() {
+  Variable A(0);
+  Variable B(1);
+  Octagonal_Shape<mpq_class> os(2);
+  os.add_constraint(A >= -2);
+  os.add_constraint(A <= 2);
+  os.add_constraint(B >= -2);
+  os.add_constraint(B <= 2);
+  os.add_constraint(2*A - 2*B == 1);
+
+  Variables_Set selected;
+  selected.insert(A);
+  selected.insert(B);
+  Octagonal_Shape<mpq_class> lattice_hull(2, EMPTY);
+  // The input has rational point (1/2,0), but the difference of two
+  // integers cannot be 1/2.  Detecting empty remains a precision diagnostic.
+  return check_selected_lattice_enclosure(os, selected, lattice_hull, true);
+}
+
+bool
+selected_empty_set_then_unbounded_pair_history() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Octagonal_Shape<mpq_class> os(3);
+  os.add_constraint(2*A - 2*B <= 3);
+  os.add_constraint(2*A + 2*B >= -1);
+  os.add_constraint(2*C == 1);
+  const Octagonal_Shape<mpq_class> empty_selection_hull(os);
+
+  Variables_Set selected;
+  bool ok = check_selected_lattice_enclosure(os, selected,
+                                              empty_selection_hull);
+
+  selected.insert(A);
+  selected.insert(B);
+  Octagonal_Shape<mpq_class> lattice_hull(3);
+  lattice_hull.add_constraint(B >= 0);
+  lattice_hull.add_constraint(A - B <= 1);
+  lattice_hull.add_constraint(A + B >= 0);
+  lattice_hull.add_constraint(2*C == 1);
+
+  // For integral B>=0 the allowed A are -B,...,B+1.  Their closed hull
+  // has endpoints (0,0), (1,0) and rays (1,1), (-1,1).
+  return check_selected_lattice_enclosure(os, selected, lattice_hull) && ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -353,4 +610,12 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(selected_positive_pair_and_fractional_frame);
+  DO_TEST(selected_negative_pair_and_middle_frame);
+  DO_TEST(selected_three_coordinate_pair_cuts);
+  DO_TEST(selected_nonadjacent_coordinates_with_two_frames);
+  DO_TEST(selected_singleton_then_pair_history);
+  DO_TEST(selected_parity_segment_with_fractional_frame);
+  DO_TEST(selected_half_integral_binary_contradiction);
+  DO_TEST(selected_empty_set_then_unbounded_pair_history);
 END_MAIN
