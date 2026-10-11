@@ -22,6 +22,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <cmath>
 #include <limits>
+#include <array>
+#include <initializer_list>
+#include <vector>
 
 namespace {
 
@@ -471,6 +474,128 @@ native_accumulator_unknown_causes() {
     && check_native_accumulator_unknown_causes<long long>();
 }
 
+
+// Form every expected power/result in GMP. Checking the Result before the
+// payload also covers directed overflow without imposing value retention.
+template <typename T>
+bool
+check_native_power_offsets(bool multiply) {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  const unsigned width = std::numeric_limits<T>::digits
+    + (std::numeric_limits<T>::is_signed ? 1 : 0);
+  const std::array<unsigned, 4> exponents = {{0, width-2, width-1, width}};
+  std::vector<T> values = {std::numeric_limits<T>::min(), T(0), T(1),
+                          std::numeric_limits<T>::max()};
+  if constexpr (std::numeric_limits<T>::is_signed)
+    values.push_back(T(-1));
+  for (unsigned exponent : exponents) {
+    mpz_class power = 1;
+    power <<= exponent;
+    for (T x : values) {
+      mpz_class exact_x;
+      assign_r(exact_x, x, ROUND_NOT_NEEDED);
+      for (Rounding_Dir dir : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                               ROUND_UP | ROUND_STRICT_RELATION}) {
+        Number output;
+        if (assign_r(output, T(7), ROUND_NOT_NEEDED) != V_EQ)
+          return false;
+        Result result = add_2exp_assign_r(output, x, exponent, dir);
+        if (!check_accumulator_result(output, mpq_class(exact_x+power),
+                                      dir, result))
+          return false;
+        result = sub_2exp_assign_r(output, x, exponent, dir);
+        if (!check_accumulator_result(output, mpq_class(exact_x-power),
+                                      dir, result))
+          return false;
+        if (multiply) {
+          result = mul_2exp_assign_r(output, x, exponent, dir);
+          if (!check_accumulator_result(output, mpq_class(exact_x*power),
+                                        dir, result))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+native_signed_power_offsets() {
+  return check_native_power_offsets<signed char>(false)
+    && check_native_power_offsets<short>(false)
+    && check_native_power_offsets<int>(false)
+    && check_native_power_offsets<long long>(false);
+}
+
+bool
+native_unsigned_binary_scales() {
+  return check_native_power_offsets<unsigned char>(true)
+    && check_native_power_offsets<unsigned short>(true)
+    && check_native_power_offsets<unsigned int>(true)
+    && check_native_power_offsets<unsigned long long>(true);
+}
+
+// Transparent arithmetic has no overflow detection. These inputs keep both
+// the mathematical result and the native expression representable, and never
+// shift a signed one into its sign bit or use an exponent at/above the width.
+template <typename T>
+bool
+check_valid_unchecked_binary_scales() {
+  using Number = Checked_Number<T, Checked_Number_Transparent_Policy<T>>;
+  const unsigned width = std::numeric_limits<T>::digits
+    + (std::numeric_limits<T>::is_signed ? 1 : 0);
+  mpz_class low, high;
+  assign_r(low, std::numeric_limits<T>::min(), ROUND_NOT_NEEDED);
+  assign_r(high, std::numeric_limits<T>::max(), ROUND_NOT_NEEDED);
+  for (unsigned exponent : {0U, width-2}) {
+    mpz_class power = 1;
+    power <<= exponent;
+    // These translated endpoints give exact finite results at both ends of
+    // the range, independently of native promotion or narrowing arithmetic.
+    for (Rounding_Dir dir : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                             ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE}) {
+      Number input, output;
+      const auto equals_literal = [&](Result result,
+                                      const mpz_class& expected) {
+        if (result != V_EQ)
+          return false;
+        mpz_class observed;
+        assign_r(observed, output.raw_value(), ROUND_NOT_NEEDED);
+        return observed == expected;
+      };
+      if (assign_r(input, low, ROUND_NOT_NEEDED) != V_EQ
+          || !equals_literal(add_2exp_assign_r(output, input, exponent, dir),
+                              mpz_class(low+power))
+          || assign_r(input, mpz_class(high-power), ROUND_NOT_NEEDED) != V_EQ
+          || !equals_literal(add_2exp_assign_r(output, input, exponent, dir),
+                              high)
+          || assign_r(input, mpz_class(low+power), ROUND_NOT_NEEDED) != V_EQ
+          || !equals_literal(sub_2exp_assign_r(output, input, exponent, dir),
+                              low)
+          || assign_r(input, high, ROUND_NOT_NEEDED) != V_EQ
+          || !equals_literal(sub_2exp_assign_r(output, input, exponent, dir),
+                              mpz_class(high-power))
+          || assign_r(input, T(1), ROUND_NOT_NEEDED) != V_EQ
+          || !equals_literal(mul_2exp_assign_r(output, input, exponent, dir),
+                              power))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+valid_unchecked_binary_scales() {
+  return check_valid_unchecked_binary_scales<signed char>()
+    && check_valid_unchecked_binary_scales<unsigned char>()
+    && check_valid_unchecked_binary_scales<short>()
+    && check_valid_unchecked_binary_scales<unsigned short>()
+    && check_valid_unchecked_binary_scales<int>()
+    && check_valid_unchecked_binary_scales<unsigned int>()
+    && check_valid_unchecked_binary_scales<long long>()
+    && check_valid_unchecked_binary_scales<unsigned long long>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -516,4 +641,7 @@ BEGIN_MAIN
   DO_TEST(native_square_root_bounds);
   DO_TEST(native_accumulator_bounds);
   DO_TEST(native_accumulator_unknown_causes);
+  DO_TEST(native_signed_power_offsets);
+  DO_TEST(native_unsigned_binary_scales);
+  DO_TEST(valid_unchecked_binary_scales);
 END_MAIN
