@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -414,6 +415,175 @@ test20() {
   return rel == known_result;
 }
 
+
+struct Literal_Generator_Case {
+  Generator generator;
+  bool subsumed;
+  const char* label;
+
+  Literal_Generator_Case(const Generator& g, bool expected, const char* text)
+    : generator(g), subsumed(expected), label(text) {
+  }
+};
+
+// Literal answers are checked independently in the exact NNC polyhedron.
+// Full-dimensional generators keep omitted-coordinate behavior a separate test.
+bool
+check_literal_generator_cases(const TBox& box, const NNC_Polyhedron& exact,
+                              std::initializer_list<Literal_Generator_Case> cases) {
+  bool ok = true;
+  for (const Literal_Generator_Case& item : cases) {
+    const Generator& g = item.generator;
+    if (g.space_dimension() != box.space_dimension()) {
+      nout << item.label << ": generator dimension differs from box" << endl;
+      ok = false;
+      continue;
+    }
+    const Poly_Gen_Relation expected = item.subsumed
+      ? Poly_Gen_Relation::subsumes() : Poly_Gen_Relation::nothing();
+    const Poly_Gen_Relation actual = box.relation_with(g);
+    const Poly_Gen_Relation control = exact.relation_with(g);
+    using namespace IO_Operators;
+    nout << item.label << ": box=" << actual << ", exact=" << control
+         << ", expected=" << expected << endl;
+    ok &= actual == expected && control == expected;
+  }
+  return ok && box.OK() && exact.OK();
+}
+
+bool
+check_literal_generator_box(dimension_type dim,
+                            std::initializer_list<Constraint> bounds,
+                            std::initializer_list<Literal_Generator_Case> cases) {
+  Constraint_System constraints;
+  constraints.set_space_dimension(dim);
+  for (const Constraint& c : bounds) {
+    constraints.insert(c);
+  }
+  const TBox box(constraints);
+  const TBox saved(box);
+  const NNC_Polyhedron exact(constraints);
+  const NNC_Polyhedron saved_exact(exact);
+  const bool ok = check_literal_generator_cases(box, exact, cases);
+  return ok && !box.is_empty() && !exact.is_empty()
+    && box == saved && exact == saved_exact;
+}
+
+// Closed dyadic corners include points; rational points beyond them do not.
+bool
+closed_dyadic_corner_generators() {
+  const Variable A(0), B(1);
+  return check_literal_generator_box(2,
+    {2*A >= -1, 2*A <= 3, B >= -1, B <= 2},
+    {{point(-A - 2*B, 2), true, "closed lower corner"},
+     {point(3*A + 4*B, 2), true, "closed upper corner"},
+     {closure_point(-A - 2*B, 2), true, "closed lower closure point"},
+     {closure_point(3*A + 4*B, 2), true, "closed upper closure point"},
+     {point(-3*A - 2*B, 2), false, "point below lower corner"},
+     {point(5*A + 4*B, 2), false, "point above upper corner"}});
+}
+
+// Open faces exclude their points but contain their limiting closure points.
+bool
+open_faces_point_and_closure_generators() {
+  const Variable A(0), B(1);
+  return check_literal_generator_box(2,
+    {A > -1, A < 2, B >= 0, B <= 1},
+    {{point(-A + 0*B), false, "open lower face point"},
+     {closure_point(-A + 0*B), true, "open lower face closure point"},
+     {point(2*A + B), false, "open upper face point"},
+     {closure_point(2*A + B), true, "open upper face closure point"},
+     {closure_point(-2*A + 0*B), false, "closure point below open face"},
+     {closure_point(3*A + B), false, "closure point above open face"},
+     {point(A + B), true, "interior on closed second face"}});
+}
+
+// A fixed third coordinate must still hold at mixed open and closed corners.
+bool
+mixed_open_corner_and_singleton_generators() {
+  const Variable A(0), B(1), C(2);
+  return check_literal_generator_box(3,
+    {2*A > 1, 2*A <= 3, B >= -2, B < 0, C == 3},
+    {{point(A - 4*B + 6*C, 2), false, "mixed lower open point"},
+     {closure_point(A - 4*B + 6*C, 2), true, "mixed lower closure point"},
+     {point(3*A + 6*C, 2), false, "mixed upper open point"},
+     {closure_point(3*A + 6*C, 2), true, "mixed upper closure point"},
+     {point(3*A - 2*B + 6*C, 2), true, "closed first face and interior second"},
+     {point(A - B + 4*C), false, "point outside fixed coordinate"},
+     {closure_point(A - B + 4*C), false, "closure outside fixed coordinate"}});
+}
+
+// Directions must lead towards the unbounded side in every active coordinate.
+bool
+opposing_halfline_ray_generators() {
+  const Variable A(0), B(1);
+  return check_literal_generator_box(2, {A >= 1, B <= -2},
+    {{ray(A - B), true, "positive A and negative B ray"},
+     {ray(2*A - 3*B), true, "scaled admissible ray"},
+     {ray(-A - B), false, "ray crosses finite A lower bound"},
+     {ray(A + B), false, "ray crosses finite B upper bound"},
+     {ray(-B), true, "zero A component and negative B ray"},
+     {line(A - B), false, "opposite half-lines do not give a line"}});
+}
+
+// Openness does not change recession signs; a singleton forbids motion.
+bool
+strict_halfline_and_singleton_ray_generators() {
+  const Variable A(0), B(1), C(2);
+  return check_literal_generator_box(3, {A > 0, B < 2, C == 1},
+    {{ray(A - B + 0*C), true, "strict admissible ray"},
+     {ray(-A - B + 0*C), false, "strict lower side wrong direction"},
+     {ray(A + B + 0*C), false, "strict upper side wrong direction"},
+     {ray(A - B + C), false, "motion in a fixed coordinate"},
+     {ray(-B + 0*C), true, "strict donor ray with other components zero"}});
+}
+
+// A bounded coordinate with zero direction does not obstruct free lineality.
+bool
+free_coordinate_line_generators() {
+  const Variable A(0), B(1), C(2);
+  return check_literal_generator_box(3, {A >= -1, A <= 1},
+    {{line(B + C), true, "line in free coordinates"},
+     {line(3*B - 2*C), true, "nonunit line in free coordinates"},
+     {line(A + B + 0*C), false, "line crosses bounded first coordinate"},
+     {line(-A + 2*C), false, "reflected bounded line component"}});
+}
+
+// Infinite interval bounds impose no finite cutoff, but the remaining sides do.
+bool
+unbounded_point_coordinate_generators() {
+  const Variable A(0), B(1), C(2);
+  return check_literal_generator_box(3, {A >= -1, C <= 2},
+    {{point(-A + 10*B + 2*C), true, "point on both finite faces"},
+     {point(4*A - 10*B - 3*C), true, "point towards unbounded sides"},
+     {closure_point(-A + 2*C), true, "closure on finite faces with free B"},
+     {point(-2*A + 100*B + 2*C), false, "point crosses finite lower bound"},
+     {point(10*A - 100*B + 3*C), false, "point crosses finite upper bound"},
+     {closure_point(10*A - 100*B + 3*C), false, "closure crosses finite upper bound"}});
+}
+
+// Empty sets subsume no generator; R^0 subsumes its point and closure point.
+bool
+empty_and_zero_dimension_generator_relations() {
+  const Variable A(0), B(1);
+  const TBox empty(2, EMPTY);
+  const NNC_Polyhedron exact_empty(2, EMPTY);
+  bool ok = check_literal_generator_cases(empty, exact_empty,
+    {{point(A - B), false, "empty point relation"},
+     {closure_point(A + B), false, "empty closure relation"},
+     {ray(A + B), false, "empty ray relation"},
+     {line(A - B), false, "empty line relation"}});
+  const TBox zero(0), zero_empty(0, EMPTY);
+  const NNC_Polyhedron exact_zero(0), exact_zero_empty(0, EMPTY);
+  ok &= check_literal_generator_cases(zero, exact_zero,
+    {{point(), true, "R^0 point relation"},
+     {closure_point(), true, "R^0 closure relation"}});
+  ok &= check_literal_generator_cases(zero_empty, exact_zero_empty,
+    {{point(), false, "empty R^0 point relation"},
+     {closure_point(), false, "empty R^0 closure relation"}});
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -437,4 +607,12 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(closed_dyadic_corner_generators);
+  DO_TEST(open_faces_point_and_closure_generators);
+  DO_TEST(mixed_open_corner_and_singleton_generators);
+  DO_TEST(opposing_halfline_ray_generators);
+  DO_TEST(strict_halfline_and_singleton_ray_generators);
+  DO_TEST(free_coordinate_line_generators);
+  DO_TEST(unbounded_point_coordinate_generators);
+  DO_TEST(empty_and_zero_dimension_generator_relations);
 END_MAIN
