@@ -452,6 +452,234 @@ mixed_system_contradictions() {
   return canonical && configured;
 }
 
+// The NNC intersection and its coordinate projections are independent of
+// interval propagation.  Only the small dyadic controls require exact output;
+// native arithmetic guard controls require soundness inside the original box.
+template <typename Box_Type>
+bool
+check_projection_propagation(const Rational_Box& input,
+                             const Constraint& literal_constraint,
+                             const Rational_Box& projection,
+                             bool exact_output, const char* label) {
+  const Rational_Box saved_input(input);
+  NNC_Polyhedron exact(input);
+  exact.add_constraint(literal_constraint);
+  const Rational_Box exact_hull(exact, ANY_COMPLEXITY);
+  const bool oracle = exact_hull == projection && exact.OK();
+  bool ok = oracle;
+  const std::array<Representation, 2> representations = {{ DENSE, SPARSE }};
+  for (Representation representation : representations) {
+    Constraint c(literal_constraint);
+    c.set_representation(representation);
+    const Constraint saved_c(c);
+    Constraint_System cs;
+    cs.insert(c);
+    const Constraint_System saved_cs(cs);
+    const Box_Type initial(input);
+    const Box_Type saved_initial(initial);
+    Box_Type direct(initial);
+    Box_Type system(initial);
+    direct.propagate_constraint(c);
+    system.propagate_constraints(cs, 1);
+    const Rational_Box direct_bounds(direct);
+    const Rational_Box system_bounds(system);
+    const bool sound = direct_bounds.contains(projection)
+      && system_bounds.contains(projection)
+      && NNC_Polyhedron(direct_bounds).contains(exact)
+      && NNC_Polyhedron(system_bounds).contains(exact);
+    const bool frame = input.contains(direct_bounds)
+      && input.contains(system_bounds);
+    const bool precision = !exact_output
+      || (direct_bounds == projection && system_bounds == projection);
+    const bool invariants = direct.space_dimension() == input.space_dimension()
+      && system.space_dimension() == input.space_dimension()
+      && direct.OK() && system.OK() && initial == saved_initial
+      && initial.OK() && input == saved_input && input.OK()
+      && c == saved_c && cs == saved_cs;
+    nout << label << ": representation=" << representation
+         << " oracle=" << oracle << " sound=" << sound
+         << " frame=" << frame << " precision=" << precision
+         << " invariants=" << invariants << std::endl;
+    ok = sound && frame && precision && invariants && ok;
+  }
+  return ok;
+}
+
+bool
+check_exact_projection_propagation(const Rational_Box& input,
+                                   const Constraint& c,
+                                   const Rational_Box& projection,
+                                   const char* label) {
+  const bool rational
+    = check_projection_propagation<Rational_Box>(input, c, projection, true,
+                                                 label);
+  const bool configured
+    = check_projection_propagation<TBox>(input, c, projection, true, label);
+  return rational && configured;
+}
+
+bool
+check_guard_projection_propagation(const Rational_Box& input,
+                                   const Constraint& c,
+                                   const Rational_Box& projection,
+                                   const char* label) {
+  const bool rational
+    = check_projection_propagation<Rational_Box>(input, c, projection, true,
+                                                 label);
+  const bool configured
+    = check_projection_propagation<TBox>(input, c, projection, false, label);
+  return rational && configured;
+}
+
+Coefficient
+propagation_power_of_two(unsigned int exponent) {
+  Coefficient result = 1;
+  result <<= exponent;
+  return result;
+}
+
+bool
+sparse_signed_constraint_projection() {
+  const Variable A(0);
+  const Variable B(2);
+  const Variable C(5);
+  Rational_Box input(7);
+  input.add_constraint(A >= -8);
+  input.add_constraint(A <= 8);
+  input.add_constraint(B == 2);
+  input.add_constraint(C == -1);
+  Rational_Box projection(input);
+  // 2A - 4(2) + 2(-1) >= 0 is precisely A >= 5.
+  projection.add_constraint(A >= 5);
+  return check_exact_projection_propagation(input, 2*A - 4*B + 2*C >= 0,
+                                             projection, "sparse signed cut");
+}
+
+bool
+open_equality_endpoint_projection() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Rational_Box input(3);
+  input.add_constraint(B > 0);
+  input.add_constraint(B < 2);
+  input.add_constraint(C >= -1);
+  input.add_constraint(C <= 1);
+  Rational_Box projection(input);
+  // Both B-C and B+C range over (-1,3), with neither endpoint attained.
+  projection.add_constraint(A > -1);
+  projection.add_constraint(A < 3);
+  const bool positive = check_exact_projection_propagation(
+    input, A - B + C == 0, projection, "positive open equality");
+  const bool negative = check_exact_projection_propagation(
+    input, -A + B + C == 0, projection, "negative open equality");
+  return positive && negative;
+}
+
+bool
+one_infinite_donor_equality() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Rational_Box input(3);
+  input.add_constraint(A >= 0);
+  input.add_constraint(A <= 4);
+  input.add_constraint(B <= 3);
+  input.add_constraint(C >= 1);
+  Rational_Box projection(input);
+  // C=A+B: B>=1-4=-3 and C<=4+3=7; every endpoint is attained.
+  projection.add_constraint(B >= -3);
+  projection.add_constraint(C <= 7);
+  return check_exact_projection_propagation(input, A + B - C == 0,
+                                             projection,
+                                             "opposite infinite donors");
+}
+
+bool
+strict_tangent_inconsistency() {
+  const Variable A(0);
+  const Variable B(1);
+  Rational_Box input(2);
+  input.add_constraint(A >= 0);
+  input.add_constraint(A <= 1);
+  input.add_constraint(B >= 0);
+  input.add_constraint(B <= 2);
+  const Rational_Box projection(2, EMPTY);
+  // The closed rectangle has max(A+B)=3, whereas the cut requires >3.
+  return check_exact_projection_propagation(input, A + B > 3, projection,
+                                             "strict tangent contradiction");
+}
+
+bool
+oversized_constant_inequalities() {
+  const Variable A(0);
+  const Variable B(1);
+  const Coefficient huge = propagation_power_of_two(20000);
+  Rational_Box input(2);
+  input.add_constraint(A >= -1);
+  input.add_constraint(A <= 1);
+  input.add_constraint(B >= -1);
+  input.add_constraint(B <= 1);
+  // All four vertices satisfy both rows since huge>2.  The exact
+  // intersection is the original box, even when a temporary overflows.
+  const bool positive = check_guard_projection_propagation(
+    input, A + B + huge >= 0, input, "oversized positive constant");
+  const bool negative = check_guard_projection_propagation(
+    input, -A - B + huge >= 0, input, "oversized negative coefficient row");
+  return positive && negative;
+}
+
+bool
+oversized_constant_equality() {
+  const Variable A(0);
+  const Variable B(1);
+  const Coefficient huge = propagation_power_of_two(20000);
+  Rational_Box input(2);
+  input.add_constraint(B >= -1);
+  input.add_constraint(B <= 1);
+  Rational_Box projection(input);
+  // A=huge-B; (huge-1,1) and (huge+1,-1) attain the two extrema.
+  projection.add_constraint(A >= huge - 1);
+  projection.add_constraint(A <= huge + 1);
+  return check_guard_projection_propagation(input, A + B == huge,
+                                             projection,
+                                             "oversized equality constant");
+}
+
+bool
+finite_coefficient_product_overflow() {
+  const Variable A(0);
+  const Variable B(1);
+  // huge is finite in the supported binary80/binary128 formats, but
+  // multiplication by the donor bound 4 exceeds their finite range.
+  // For binary32/binary64 the coefficient conversion may overflow first.
+  const Coefficient huge = propagation_power_of_two(16382);
+  const Coefficient next = huge + 1;
+  Rational_Box negative_input(2);
+  negative_input.add_constraint(A >= -8);
+  negative_input.add_constraint(A <= -4);
+  negative_input.add_constraint(B >= 4);
+  negative_input.add_constraint(B <= 8);
+  Rational_Box negative_projection(negative_input);
+  negative_projection.add_constraint(huge*A <= -4*next);
+  negative_projection.add_constraint(next*B <= 8*huge);
+  Rational_Box positive_input(2);
+  positive_input.add_constraint(A >= 4);
+  positive_input.add_constraint(A <= 8);
+  positive_input.add_constraint(B >= 4);
+  positive_input.add_constraint(B <= 8);
+  Rational_Box positive_projection(positive_input);
+  positive_projection.add_constraint(huge*A >= 4*next);
+  positive_projection.add_constraint(next*B <= 8*huge);
+  const bool positive = check_guard_projection_propagation(
+    negative_input, huge*A + next*B == 0, negative_projection,
+    "overflow after positive donor multiplication");
+  const bool negative = check_guard_projection_propagation(
+    positive_input, -huge*A + next*B == 0, positive_projection,
+    "overflow after negative donor multiplication");
+  return positive && negative;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -461,4 +689,11 @@ BEGIN_MAIN
   DO_TEST(constant_constraint_propagation);
   DO_TEST(bounded_constraint_propagation);
   DO_TEST(mixed_system_contradictions);
+  DO_TEST(sparse_signed_constraint_projection);
+  DO_TEST(open_equality_endpoint_projection);
+  DO_TEST(one_infinite_donor_equality);
+  DO_TEST(strict_tangent_inconsistency);
+  DO_TEST(oversized_constant_inequalities);
+  DO_TEST(oversized_constant_equality);
+  DO_TEST(finite_coefficient_product_overflow);
 END_MAIN
