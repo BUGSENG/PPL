@@ -499,7 +499,7 @@ float_ieee754_quad::set_max(const bool negative) {
 inline void
 float_ieee754_quad::build(const bool negative,
                           mpz_t mantissa, const int exponent) {
-  uint64_t parts[2];
+  uint64_t parts[2] = {0, 0};
   mpz_export(parts, nullptr, -1, sizeof(parts[0]), 0, 0, mantissa);
   lsp = parts[0];
   msp = parts[1];

@@ -859,6 +859,100 @@ bool rational_extended_square_roots() {
     && extended_unary(square_root, extended_nan(), extended_nan(), V_NAN);
 }
 
+
+// These are IEEE binary128 fields, checked independently of native long
+// double support and of mpq/native conversion in the BD-shape consumers.
+bool check_quad_mantissa(const mpz_class& mantissa, int exponent,
+                         uint64_t expected_lower, uint64_t expected_upper) {
+  for (bool negative : {false, true}) {
+    mpz_class input = mantissa;
+    float_ieee754_quad bits;
+    bits.lsp = std::numeric_limits<uint64_t>::max();
+    bits.msp = std::numeric_limits<uint64_t>::max();
+    bits.build(negative, input.get_mpz_t(), exponent);
+    const uint64_t sign = negative ? UINT64_C(1) << 63 : 0;
+    if (bits.lsp != expected_lower || bits.msp != (expected_upper | sign)
+        || input != mantissa) {
+      nout << "quad mantissa words: exponent=" << exponent
+           << ", negative=" << negative << ", low=" << std::hex << bits.lsp
+           << ", high=" << bits.msp << std::dec << '\n';
+      return false;
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool check_smallest_native_dyadics() {
+  if constexpr (std::numeric_limits<T>::radix == 2
+                && std::numeric_limits<T>::has_denorm == std::denorm_present) {
+    mpz_class denominator(1);
+    denominator <<= std::numeric_limits<T>::digits
+      - std::numeric_limits<T>::min_exponent;
+    const mpq_class unit(mpz_class(1), denominator);
+    bool ok = true;
+    for (int multiple : {1, 2, 3}) {
+      for (int sign : {-1, 1}) {
+        const mpq_class expected = sign*multiple*unit;
+        Checked_Number<T, Check_Overflow_Policy<T>> value;
+        const Result result = assign_r(value, expected, ROUND_NOT_NEEDED);
+        // The exact dyadic is representable; only inspect a successful
+        // payload, and recover its value with the existing bitwise oracle.
+        const bool successful = result == V_EQ;
+        const bool matches = successful && std::isfinite(value.raw_value())
+          && exact_value(value.raw_value()) == expected
+          && value.raw_value() == T(sign*multiple)
+              * std::numeric_limits<T>::denorm_min();
+        if (!matches) {
+          nout << "smallest native dyadic: digits="
+               << std::numeric_limits<T>::digits << ", multiple=" << multiple
+               << ", sign=" << sign << ", result=" << result << '\n';
+        }
+        ok = matches && ok;
+      }
+    }
+    return ok;
+  }
+  else {
+    return true;
+  }
+}
+
+bool quad_short_mantissas() {
+  const uint64_t lower_max = std::numeric_limits<uint64_t>::max();
+  const uint64_t upper_fraction_max = (UINT64_C(1) << 48) - 1;
+  const mpz_class one(1);
+  const mpz_class lower_max_z = (one << 64) - 1;
+  const mpz_class two_words = (one << 64) + 3;
+  const mpz_class largest_subnormal = (one << 112) - 1;
+  const mpz_class normal_leading = one << 112;
+  const mpz_class normal_fraction = normal_leading + two_words;
+  // A subnormal has biased exponent zero; a normal has an implicit leading
+  // bit at position 112 which is not stored in the fraction fields.
+  bool ok = check_quad_mantissa(mpz_class(0), -16383, 0, 0);
+  ok = check_quad_mantissa(one, -16383, 1, 0) && ok;
+  ok = check_quad_mantissa(lower_max_z, -16383, lower_max, 0) && ok;
+  ok = check_quad_mantissa(two_words, -16383, 3, 1) && ok;
+  ok = check_quad_mantissa(largest_subnormal, -16383,
+                           lower_max, upper_fraction_max) && ok;
+  ok = check_quad_mantissa(normal_leading, -16382,
+                           0, UINT64_C(0x0001000000000000)) && ok;
+  ok = check_quad_mantissa(normal_fraction, 0,
+                           3, UINT64_C(0x3fff000000000001)) && ok;
+  ok = check_quad_mantissa(normal_fraction, 16383,
+                           3, UINT64_C(0x7ffe000000000001)) && ok;
+#if PPL_SUPPORTED_FLOAT
+  ok = check_smallest_native_dyadics<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = check_smallest_native_dyadics<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = check_smallest_native_dyadics<long double>() && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -877,4 +971,5 @@ BEGIN_MAIN
   DO_TEST(rational_extended_accumulations);
   DO_TEST(rational_extended_binary_scaling);
   DO_TEST(rational_extended_square_roots);
+  DO_TEST(quad_short_mantissas);
 END_MAIN
