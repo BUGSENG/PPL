@@ -578,6 +578,319 @@ test19() {
   return ok;
 }
 
+// Compute the exact relation in separate pre/post coordinates, then project
+// away the entire pre-state.  This does not call generalized_affine_image().
+// Literal expected boxes characterize these simple dyadic images; mandatory
+// containment separately checks soundness of the returned approximation.
+bool
+check_expression_image(const TBox& initial,
+                       const Linear_Expression& lhs,
+                       Relation_Symbol relation,
+                       const Linear_Expression& rhs,
+                       const Rational_Box& expected,
+                       TBox* tested_image = nullptr) {
+  const dimension_type dim = initial.space_dimension();
+  NNC_Polyhedron exact(initial);
+  exact.add_space_dimensions_and_embed(dim);
+  Linear_Expression post_lhs(lhs.inhomogeneous_term());
+  for (dimension_type i = 0; i < lhs.space_dimension(); ++i) {
+    post_lhs += lhs.coefficient(Variable(i)) * Variable(dim + i);
+  }
+  for (dimension_type i = 0; i < dim; ++i) {
+    if (i >= lhs.space_dimension() || lhs.coefficient(Variable(i)) == 0) {
+      exact.add_constraint(Variable(dim + i) == Variable(i));
+    }
+  }
+  switch (relation) {
+  case LESS_THAN:
+    exact.add_constraint(post_lhs < rhs);
+    break;
+  case LESS_OR_EQUAL:
+    exact.add_constraint(post_lhs <= rhs);
+    break;
+  case EQUAL:
+    exact.add_constraint(post_lhs == rhs);
+    break;
+  case GREATER_OR_EQUAL:
+    exact.add_constraint(post_lhs >= rhs);
+    break;
+  case GREATER_THAN:
+    exact.add_constraint(post_lhs > rhs);
+    break;
+  default:
+    return false;
+  }
+  Variables_Set pre_variables;
+  for (dimension_type i = 0; i < dim; ++i) {
+    pre_variables.insert(Variable(i));
+  }
+  exact.remove_space_dimensions(pre_variables);
+
+  TBox actual(initial);
+  actual.generalized_affine_image(lhs, relation, rhs);
+  const Rational_Box actual_box(actual);
+  const Rational_Box projected_box(exact);
+  const NNC_Polyhedron represented(actual);
+  const bool sound = represented.contains(exact);
+  const bool literal = projected_box == expected;
+  const bool characterized = actual_box == expected;
+  const bool ok = !initial.is_empty() && !expected.is_empty()
+    && !exact.is_empty() && actual.OK() && sound && literal && characterized;
+  nout << "projected_literal=" << literal << ", sound=" << sound
+       << ", characterized=" << characterized << endl;
+  print_constraints(actual, "*** expression image ***");
+  print_constraints(expected, "*** literal image box ***");
+  if (tested_image != nullptr) {
+    *tested_image = actual;
+  }
+  return ok;
+}
+
+TBox
+expression_donor_frame() {
+  Variable A(0);
+  Variable C(2);
+  TBox initial(3, UNIVERSE);
+  initial.add_constraint(A >= 8);
+  initial.add_constraint(A <= 9);
+  initial.add_constraint(C == 5);
+  return initial;
+}
+
+bool
+positive_upper_open_extremum() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBox initial(expression_donor_frame());
+  initial.add_constraint(2*B >= 1);
+  initial.add_constraint(2*B < 3);
+  Rational_Box expected(3, UNIVERSE);
+  expected.add_constraint(C == 5);
+  expected.add_constraint(2*B >= 1);
+  expected.add_constraint(2*B < 3);
+  expected.add_constraint(2*A < 3);
+  return check_expression_image(initial, 2*A + 1, LESS_OR_EQUAL,
+                                2*B + 1, expected);
+}
+
+bool
+positive_upper_unbounded_donor() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBox initial(expression_donor_frame());
+  initial.add_constraint(2*B >= 1);
+  Rational_Box expected(3, UNIVERSE);
+  expected.add_constraint(C == 5);
+  expected.add_constraint(2*B >= 1);
+  const bool closed_ok = check_expression_image(initial, 2*A + 1, LESS_OR_EQUAL,
+                                2*B + 1, expected);
+  const bool strict_ok = check_expression_image(initial, 2*A + 1, LESS_THAN,
+                                2*B + 1, expected);
+  return closed_ok && strict_ok;
+}
+
+bool
+positive_lower_open_extremum() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBox initial(expression_donor_frame());
+  initial.add_constraint(2*B > 1);
+  initial.add_constraint(2*B <= 3);
+  Rational_Box expected(3, UNIVERSE);
+  expected.add_constraint(C == 5);
+  expected.add_constraint(2*B > 1);
+  expected.add_constraint(2*B <= 3);
+  expected.add_constraint(2*A > 1);
+  return check_expression_image(initial, 2*A + 1, GREATER_OR_EQUAL,
+                                2*B + 1, expected);
+}
+
+bool
+positive_lower_unbounded_donor() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBox initial(expression_donor_frame());
+  initial.add_constraint(2*B <= 3);
+  Rational_Box expected(3, UNIVERSE);
+  expected.add_constraint(C == 5);
+  expected.add_constraint(2*B <= 3);
+  const bool closed_ok = check_expression_image(initial, 2*A + 1, GREATER_OR_EQUAL,
+                                2*B + 1, expected);
+  const bool strict_ok = check_expression_image(initial, 2*A + 1, GREATER_THAN,
+                                2*B + 1, expected);
+  return closed_ok && strict_ok;
+}
+
+bool
+positive_equal_open_strip() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBox initial(expression_donor_frame());
+  initial.add_constraint(2*B > 1);
+  initial.add_constraint(2*B <= 3);
+  Rational_Box expected(3, UNIVERSE);
+  expected.add_constraint(C == 5);
+  expected.add_constraint(2*B > 1);
+  expected.add_constraint(2*B <= 3);
+  expected.add_constraint(4*A > 1);
+  expected.add_constraint(4*A <= 3);
+  return check_expression_image(initial, 4*A + 1, EQUAL,
+                                2*B + 1, expected);
+}
+
+bool
+positive_equal_lower_halfline() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBox initial(expression_donor_frame());
+  initial.add_constraint(2*B >= 1);
+  Rational_Box expected(3, UNIVERSE);
+  expected.add_constraint(C == 5);
+  expected.add_constraint(2*B >= 1);
+  expected.add_constraint(4*A >= 1);
+  bool ok = check_expression_image(initial, 4*A + 1, EQUAL,
+                                2*B + 1, expected);
+  TBox upper_initial(expression_donor_frame());
+  upper_initial.add_constraint(2*B <= 3);
+  Rational_Box upper_expected(3, UNIVERSE);
+  upper_expected.add_constraint(C == 5);
+  upper_expected.add_constraint(2*B <= 3);
+  upper_expected.add_constraint(4*A <= 3);
+  ok = check_expression_image(upper_initial, 4*A + 1, EQUAL,
+                              2*B + 1, upper_expected) && ok;
+  return ok;
+}
+
+bool
+negative_lower_open_extremum() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBox initial(expression_donor_frame());
+  initial.add_constraint(2*B >= 1);
+  initial.add_constraint(2*B < 3);
+  Rational_Box expected(3, UNIVERSE);
+  expected.add_constraint(C == 5);
+  expected.add_constraint(2*B >= 1);
+  expected.add_constraint(2*B < 3);
+  expected.add_constraint(2*A > -3);
+  return check_expression_image(initial, -2*A + 1, LESS_OR_EQUAL,
+                                2*B + 1, expected);
+}
+
+bool
+negative_lower_unbounded_donor() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBox initial(expression_donor_frame());
+  initial.add_constraint(2*B >= 1);
+  Rational_Box expected(3, UNIVERSE);
+  expected.add_constraint(C == 5);
+  expected.add_constraint(2*B >= 1);
+  const bool closed_ok = check_expression_image(initial, -2*A + 1, LESS_OR_EQUAL,
+                                2*B + 1, expected);
+  const bool strict_ok = check_expression_image(initial, -2*A + 1, LESS_THAN,
+                                2*B + 1, expected);
+  return closed_ok && strict_ok;
+}
+
+bool
+negative_upper_open_extremum() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBox initial(expression_donor_frame());
+  initial.add_constraint(2*B > 1);
+  initial.add_constraint(2*B <= 3);
+  Rational_Box expected(3, UNIVERSE);
+  expected.add_constraint(C == 5);
+  expected.add_constraint(2*B > 1);
+  expected.add_constraint(2*B <= 3);
+  expected.add_constraint(2*A < -1);
+  return check_expression_image(initial, -2*A + 1, GREATER_OR_EQUAL,
+                                2*B + 1, expected);
+}
+
+bool
+negative_upper_unbounded_donor() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBox initial(expression_donor_frame());
+  initial.add_constraint(2*B <= 3);
+  Rational_Box expected(3, UNIVERSE);
+  expected.add_constraint(C == 5);
+  expected.add_constraint(2*B <= 3);
+  const bool closed_ok = check_expression_image(initial, -2*A + 1, GREATER_OR_EQUAL,
+                                2*B + 1, expected);
+  const bool strict_ok = check_expression_image(initial, -2*A + 1, GREATER_THAN,
+                                2*B + 1, expected);
+  return closed_ok && strict_ok;
+}
+
+bool
+negative_equal_lower_halfline() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBox initial(expression_donor_frame());
+  initial.add_constraint(2*B >= 1);
+  Rational_Box expected(3, UNIVERSE);
+  expected.add_constraint(C == 5);
+  expected.add_constraint(2*B >= 1);
+  expected.add_constraint(4*A <= -1);
+  bool ok = check_expression_image(initial, -4*A + 1, EQUAL,
+                                2*B + 1, expected);
+  TBox upper_initial(expression_donor_frame());
+  upper_initial.add_constraint(2*B <= 3);
+  Rational_Box upper_expected(3, UNIVERSE);
+  upper_expected.add_constraint(C == 5);
+  upper_expected.add_constraint(2*B <= 3);
+  upper_expected.add_constraint(4*A >= -3);
+  ok = check_expression_image(upper_initial, -4*A + 1, EQUAL,
+                              2*B + 1, upper_expected) && ok;
+  return ok;
+}
+
+bool
+overlapping_expression_history() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBox initial(3, UNIVERSE);
+  initial.add_constraint(A > -1);
+  initial.add_constraint(A <= 2);
+  initial.add_constraint(B >= 0);
+  initial.add_constraint(B <= 1);
+  initial.add_constraint(C == 5);
+  Rational_Box first_expected(3, UNIVERSE);
+  first_expected.add_constraint(A > -3);
+  first_expected.add_constraint(A <= 3);
+  first_expected.add_constraint(B >= 0);
+  first_expected.add_constraint(B <= 1);
+  first_expected.add_constraint(C == 5);
+  TBox middle(3, UNIVERSE);
+  if (!check_expression_image(initial, 2*A + 1, EQUAL,
+                              4*A - 1, first_expected, &middle)) {
+    return false;
+  }
+  Rational_Box second_expected(3, UNIVERSE);
+  second_expected.add_constraint(2*A >= -3);
+  second_expected.add_constraint(2*A < 3);
+  second_expected.add_constraint(B >= 0);
+  second_expected.add_constraint(B <= 1);
+  second_expected.add_constraint(C == 5);
+  return check_expression_image(middle, -2*A + 1, EQUAL,
+                                A + 1, second_expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -600,4 +913,16 @@ BEGIN_MAIN
   DO_TEST(test17);
   DO_TEST(test18);
   DO_TEST(test19);
+  DO_TEST(positive_upper_open_extremum);
+  DO_TEST(positive_upper_unbounded_donor);
+  DO_TEST(positive_lower_open_extremum);
+  DO_TEST(positive_lower_unbounded_donor);
+  DO_TEST(positive_equal_open_strip);
+  DO_TEST(positive_equal_lower_halfline);
+  DO_TEST(negative_lower_open_extremum);
+  DO_TEST(negative_lower_unbounded_donor);
+  DO_TEST(negative_upper_open_extremum);
+  DO_TEST(negative_upper_unbounded_donor);
+  DO_TEST(negative_equal_lower_halfline);
+  DO_TEST(overlapping_expression_history);
 END_MAIN
