@@ -151,8 +151,155 @@ test01() {
   return !converged;
 }
 
+
+typedef Pointset_Powerset<C_Polyhedron> Poly_Extrapolation_Set;
+
+bool
+check_poly_extrapolation_step(Poly_Extrapolation_Set& current,
+                              const Poly_Extrapolation_Set& previous,
+                              unsigned budget,
+                              const Poly_Extrapolation_Set& expected) {
+  if (!current.OK() || !previous.OK()
+      || !previous.definitely_entails(current))
+    return false;
+  const Poly_Extrapolation_Set input(current);
+  const Poly_Extrapolation_Set old(previous);
+  current.BGP99_extrapolation_assign
+    (previous, widen_fun_ref(&Polyhedron::H79_widening_assign), budget);
+  using namespace IO_Operators;
+  nout << "polyhedral extrapolation budget " << budget << ": "
+       << current << endl << "literal expected set: " << expected << endl;
+  return current.OK() && previous.OK()
+    && previous.geometrically_equals(old)
+    && current.geometrically_covers(input)
+    && current.geometrically_covers(previous)
+    && current.geometrically_equals(expected);
+}
+
+// The common oblique equality survives extrapolation. The derived NNC
+// target also preserves the strict initial endpoint after the moving
+// upper endpoint is discarded. This particular ray history stabilizes.
+bool
+oblique_closed_or_open_ray_history() {
+  const Variable A(0);
+  const Variable B(1);
+  C_Polyhedron donor(2);
+  donor.add_constraint(B == 2*A + 1);
+#ifdef DERIVED_TEST
+  donor.add_constraint(A > 0);
+  donor.add_constraint(A < 1);
+#else
+  donor.add_constraint(A >= 0);
+  donor.add_constraint(A <= 1);
+#endif // defined(DERIVED_TEST)
+  const Poly_Extrapolation_Set previous(donor);
+  C_Polyhedron segment(2);
+  segment.add_constraint(B == 2*A + 1);
+#ifdef DERIVED_TEST
+  segment.add_constraint(A > 0);
+  segment.add_constraint(A < 2);
+#else
+  segment.add_constraint(A >= 0);
+  segment.add_constraint(A <= 2);
+#endif // defined(DERIVED_TEST)
+  Poly_Extrapolation_Set current(segment);
+  C_Polyhedron ray(2);
+  ray.add_constraint(B == 2*A + 1);
+#ifdef DERIVED_TEST
+  ray.add_constraint(A > 0);
+#else
+  ray.add_constraint(A >= 0);
+#endif // defined(DERIVED_TEST)
+  const Poly_Extrapolation_Set expected(ray);
+  if (!check_poly_extrapolation_step(current, previous, 0, expected))
+    return false;
+  const Poly_Extrapolation_Set ray_previous(current);
+  if (!check_poly_extrapolation_step(current, ray_previous, 0, expected))
+    return false;
+  const bool includes_endpoint
+    = current.relation_with(point(B)).implies(Poly_Gen_Relation::subsumes());
+#ifdef DERIVED_TEST
+  return !includes_endpoint;
+#else
+  return includes_endpoint;
+#endif // defined(DERIVED_TEST)
+}
+
+// Collapse may lose disconnected components but must retain their
+// common equality B=2A+1. With one allowed component, the interior
+// donor loses both endpoints, yielding precisely that affine line.
+bool
+budget_collapse_retains_oblique_line() {
+  const Variable A(0);
+  const Variable B(1);
+  C_Polyhedron first(2);
+  first.add_constraint(B == 2*A + 1);
+  first.add_constraint(A >= -4);
+  first.add_constraint(A <= -3);
+  C_Polyhedron second(2);
+  second.add_constraint(B == 2*A + 1);
+  second.add_constraint(A >= 2);
+  second.add_constraint(A <= 3);
+  Poly_Extrapolation_Set previous(first);
+  previous.add_disjunct(second);
+  C_Polyhedron extra(2);
+  extra.add_constraint(B == 2*A + 1);
+  extra.add_constraint(A >= 7);
+  extra.add_constraint(A <= 8);
+  Poly_Extrapolation_Set current(previous);
+  current.add_disjunct(extra);
+  const Poly_Extrapolation_Set unchanged(current);
+  if (!check_poly_extrapolation_step(current, previous, 0, unchanged))
+    return false;
+  current = unchanged;
+  C_Polyhedron line(2);
+  line.add_constraint(B == 2*A + 1);
+  const Poly_Extrapolation_Set expected(line);
+  return check_poly_extrapolation_step(current, previous, 1, expected);
+}
+
+// Each donor keeps a different set of facets of one containing triangle.
+// The two widened results form a nonconvex union: the positive quadrant
+// together with the halfplane A+B<=4, not the whole plane.
+bool
+one_triangle_two_donor_facets() {
+  const Variable A(0);
+  const Variable B(1);
+  C_Polyhedron first(2);
+  first.add_constraint(A >= 0);
+  first.add_constraint(B >= 0);
+  first.add_constraint(A + B <= 1);
+  C_Polyhedron second(2);
+  second.add_constraint(A >= 1);
+  second.add_constraint(B >= 1);
+  second.add_constraint(A + B <= 4);
+  Poly_Extrapolation_Set previous(first);
+  previous.add_disjunct(second);
+  C_Polyhedron triangle(2);
+  triangle.add_constraint(A >= 0);
+  triangle.add_constraint(B >= 0);
+  triangle.add_constraint(A + B <= 4);
+  Poly_Extrapolation_Set current(triangle);
+  C_Polyhedron quadrant(2);
+  quadrant.add_constraint(A >= 0);
+  quadrant.add_constraint(B >= 0);
+  C_Polyhedron halfplane(2);
+  halfplane.add_constraint(A + B <= 4);
+  Poly_Extrapolation_Set expected(quadrant);
+  expected.add_disjunct(halfplane);
+  if (!check_poly_extrapolation_step(current, previous, 0, expected))
+    return false;
+  return current.relation_with(point(10*B))
+           .implies(Poly_Gen_Relation::subsumes())
+    && !current.relation_with(point(6*A - B))
+         .implies(Poly_Gen_Relation::subsumes());
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST_F16(test01);
+  DO_TEST(oblique_closed_or_open_ray_history);
+  DO_TEST(budget_collapse_retains_oblique_line);
+  DO_TEST(one_triangle_two_donor_facets);
 END_MAIN
