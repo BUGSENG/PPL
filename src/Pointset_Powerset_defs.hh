@@ -1072,6 +1072,7 @@ public:
     The maximum number of disjuncts occurring in the powerset \p *this
     <EM>before</EM> starting the computation. If this number is exceeded,
     some of the disjuncts in \p *this are collapsed (i.e., joined together).
+    A value of zero disables this cardinality restriction.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
