@@ -180,7 +180,7 @@ public:
            Floating_Point_Expression<FP_Interval_Type, FP_Format>* const y);
 
   //! Destructor.
-  ~Multiplication_Floating_Point_Expression();
+  ~Multiplication_Floating_Point_Expression() override;
 
   //@} // Constructors and Destructor.
 
@@ -207,7 +207,7 @@ public:
   */
   bool linearize(const FP_Interval_Abstract_Store& int_store,
                          const FP_Linear_Form_Abstract_Store& lf_store,
-                       FP_Linear_Form& result) const;
+                       FP_Linear_Form& result) const override;
 
   //! Swaps \p *this with \p y.
   void m_swap(Multiplication_Floating_Point_Expression<FP_Interval_Type,
