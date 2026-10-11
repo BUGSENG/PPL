@@ -1357,6 +1357,39 @@ bool extended_integer_lcm_nan_operands() {
   return true;
 }
 
+bool extended_integer_bezout_identities() {
+  // Coefficients are deliberately not compared: Bezout representations
+  // are nonunique. The independent oracle is the gcd and the exact identity.
+  for (const auto& [a, b] : {std::pair<int, int>{84, 30}, {-84, 30},
+                            {84, -30}, {-84, -30}, {35, 64}, {0, -30},
+                            {-84, 0}, {0, 0}}) {
+    const auto x = extended_integer(a), y = extended_integer(b);
+    const int expected = a == 0 ? (b < 0 ? -b : b)
+      : (b == 0 ? (a < 0 ? -a : a) : (a == 35 ? 1 : 6));
+    Extended_Integer gcd, s, t;
+    const Result result = gcdext_assign_r(gcd, s, t, x, y, ROUND_IGNORE);
+    if (!finite_exact_payload_result(result)
+        || result_class(gcd.classify()) != VC_NORMAL
+        || result_class(s.classify()) != VC_NORMAL
+        || result_class(t.classify()) != VC_NORMAL
+        || gcd.raw_value() != expected
+        || s.raw_value()*a + t.raw_value()*b != expected) return false;
+  }
+  return true;
+}
+
+bool extended_integer_bezout_nan_operands() {
+  const auto nan = extended_integer_nan();
+  for (const auto& other : {extended_integer(-30), extended_integer(0),
+                            extended_integer(30), nan}) {
+    Extended_Integer gcd, s, t;
+    if (!special_cause(gcdext_assign_r(gcd, s, t, nan, other, ROUND_IGNORE), V_NAN)
+        || !special_cause(gcdext_assign_r(gcd, s, t, other, nan, ROUND_IGNORE), V_NAN))
+      return false;
+    // No gcd or coefficient payload is read after either failed operation.
+  }
+  return true;
+}
 
 
 } // namespace
@@ -1400,4 +1433,6 @@ BEGIN_MAIN
   DO_TEST(extended_integer_gcd_nan_operands);
   DO_TEST(extended_integer_lcm_signs_and_zero);
   DO_TEST(extended_integer_lcm_nan_operands);
+  DO_TEST(extended_integer_bezout_identities);
+  DO_TEST(extended_integer_bezout_nan_operands);
 END_MAIN

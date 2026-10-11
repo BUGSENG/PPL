@@ -604,7 +604,8 @@ gcd_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_GCD(gcd_mpz, mpz_class, mpz_class, mpz_class)
 
-template <typename To_Policy, typename From1_Policy, typename From2_Policy>
+template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
+          typename From1_Policy, typename From2_Policy>
 inline Result
 gcdext_mpz(mpz_class& to, mpz_class& s, mpz_class& t,
            const mpz_class& x, const mpz_class& y,
