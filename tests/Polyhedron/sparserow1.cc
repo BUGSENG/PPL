@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 #if PPL_USE_SPARSE_MATRIX
 
@@ -749,6 +750,215 @@ test12() {
   return test_mixed_combinations(true);
 }
 
+
+Sparse_Row
+literal_sparse_row(const std::vector<Coefficient>& values) {
+  Sparse_Row row(values.size());
+  dimension_type index = 0;
+  for (const Coefficient& value : values) {
+    if (value != 0)
+      row.insert(index, value);
+    ++index;
+  }
+  return row;
+}
+
+bool
+row_reset_windows_and_clear() {
+  Sparse_Row row = literal_sparse_row({0, 2, 0, -3, 0, 5, 0, 7, 0, -11});
+  auto next = row.reset(row.end(), row.end());
+  if (next != row.end()
+      || !check_row_values(row, {0, 2, 0, -3, 0, 5, 0, 7, 0, -11}))
+    return false;
+  next = row.reset(row.find(3), row.find(7));
+  if (next == row.end() || next.index() != 7
+      || !check_row_values(row, {0, 2, 0, 0, 0, 0, 0, 7, 0, -11}))
+    return false;
+  next = row.reset(row.find(1));
+  if (next == row.end() || next.index() != 7)
+    return false;
+  row.reset_after(8);
+  if (!check_row_values(row, {0, 0, 0, 0, 0, 0, 0, 7, 0, 0}))
+    return false;
+  row.clear();
+  return check_row_values(row, std::vector<Coefficient>(10, Coefficient(0)))
+    && row.begin() == row.end();
+}
+
+bool
+row_insert_delete_shift_history() {
+  Sparse_Row row = literal_sparse_row({0, 2, 0, 0, -5, 0, 7});
+  auto before = row.find(1);
+  auto after = row.find(4);
+  // This operation explicitly preserves iterators to the same coefficients.
+  row.add_zeroes_and_shift(2, 3);
+  if (before.index() != 1 || *before != 2
+      || after.index() != 6 || *after != -5
+      || !check_row_values(row, {0, 2, 0, 0, 0, 0, -5, 0, 7}))
+    return false;
+  row.delete_element_and_shift(3);
+  row.delete_element_and_shift(3);
+  if (!check_row_values(row, {0, 2, 0, 0, -5, 0, 7}))
+    return false;
+  row.delete_element_and_shift(4);
+  if (!check_row_values(row, {0, 2, 0, 0, 0, 7}))
+    return false;
+  row.add_zeroes_and_shift(2, row.size());
+  return check_row_values(row, {0, 2, 0, 0, 0, 7, 0, 0});
+}
+
+bool
+row_const_and_hinted_hole_queries() {
+  Sparse_Row row = literal_sparse_row({0, 3, 0, 0, -2, 0, 0, 5, 0});
+  const Sparse_Row& view = row;
+  for (dimension_type key = 0; key < row.size(); ++key) {
+    const bool present = key == 1 || key == 4 || key == 7;
+    const auto a = row.find(key);
+    const auto b = view.find(key);
+    const auto c = row.find(row.end(), key);
+    const auto d = view.find(view.begin(), key);
+    if ((a != row.end()) != present || (b != view.end()) != present
+        || (c != row.end()) != present || (d != view.end()) != present)
+      return false;
+    if (present && (a.index() != key || b.index() != key
+                    || c.index() != key || d.index() != key))
+      return false;
+  }
+  for (dimension_type key = 0; key <= row.size(); ++key) {
+    const dimension_type expected = key <= 1 ? 1 : key <= 4 ? 4 : 7;
+    const auto a = row.lower_bound(row.begin(), key);
+    const auto b = view.lower_bound(view.end(), key);
+    if (key > 7) {
+      if (a != row.end() || b != view.end())
+        return false;
+    }
+    else if (a == row.end() || b == view.end()
+             || a.index() != expected || b.index() != expected)
+      return false;
+  }
+  return check_row_values(row, {0, 3, 0, 0, -2, 0, 0, 5, 0});
+}
+
+bool
+row_distinct_addition_merge() {
+  const std::vector<std::vector<Coefficient>> lefts = {
+    {3, 0, -2, 0, 5, 0, 0, 7}, {0, 0, 0, 0, 0, 0, 0, 0},
+    {3, 0, -2, 0, 5, 0, 0, 7}};
+  const std::vector<std::vector<Coefficient>> rights = {
+    {-3, 4, 2, 0, 0, 6, 0, -7}, {0, 4, 0, 0, 0, 6, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0}};
+  for (std::size_t k = 0; k < lefts.size(); ++k) {
+    Sparse_Row x = literal_sparse_row(lefts[k]);
+    const Sparse_Row y = literal_sparse_row(rights[k]);
+    std::vector<Coefficient> expected(lefts[k]);
+    for (std::size_t i = 0; i < expected.size(); ++i)
+      expected[i] += rights[k][i];
+    x.combine(y, test06_functor(), test06_functor(), test06_functor());
+    if (!check_row_values(x, expected) || !check_row_values(y, rights[k]))
+      return false;
+  }
+  return true;
+}
+
+bool
+row_first_support_filter_and_tails() {
+  Sparse_Row x = literal_sparse_row({3, 0, -2, 0, 5, 0, 0, 7});
+  const Sparse_Row y = literal_sparse_row({2, 4, -1, 0, 0, 6, 0, 2});
+  // Coordinatewise x*(2-y): absent x stays zero, absent y doubles x.
+  x.combine_needs_first(y, test05_functor(), test05_functor());
+  if (!check_row_values(x, {0, 0, -6, 0, 10, 0, 0, 0})
+      || !check_row_values(y, {2, 4, -1, 0, 0, 6, 0, 2}))
+    return false;
+  const Sparse_Row empty(8);
+  x.combine_needs_first(empty, test05_functor(), test05_functor());
+  if (!check_row_values(x, {0, 0, -12, 0, 20, 0, 0, 0}))
+    return false;
+  Sparse_Row zero(8);
+  zero.combine_needs_first(y, test05_functor(), test05_functor());
+  return check_row_values(zero, std::vector<Coefficient>(8, Coefficient(0)));
+}
+
+bool
+row_second_support_addition_and_tails() {
+  Sparse_Row x = literal_sparse_row({3, 0, -2, 0, 5, 0, 0, 7});
+  const Sparse_Row y = literal_sparse_row({-3, 4, 2, 0, 0, 6, 0, -7});
+  x.combine_needs_second(y, test06_functor(), test06_functor());
+  if (!check_row_values(x, {0, 4, 0, 0, 5, 6, 0, 0})
+      || !check_row_values(y, {-3, 4, 2, 0, 0, 6, 0, -7}))
+    return false;
+  Sparse_Row zero(8);
+  zero.combine_needs_second(y, test06_functor(), test06_functor());
+  if (!check_row_values(zero, {-3, 4, 2, 0, 0, 6, 0, -7}))
+    return false;
+  const Sparse_Row empty(8);
+  x.combine_needs_second(empty, test06_functor(), test06_functor());
+  return check_row_values(x, {0, 4, 0, 0, 5, 6, 0, 0});
+}
+
+bool
+row_explicit_zero_equality_and_dimensions() {
+  Sparse_Row plain = literal_sparse_row({0, 0, 0, 3, 0, 0, 0});
+  Sparse_Row stored(plain);
+  for (dimension_type key : {0, 2, 5, 6})
+    stored.insert(key, Coefficient(0));
+  Dense_Row dense(7);
+  dense[3] = 3;
+  if (!(plain == stored) || !(stored == plain)
+      || !(dense == stored) || !(stored == dense)
+      || !check_row_values(stored, {0, 0, 0, 3, 0, 0, 0}))
+    return false;
+  Sparse_Row longer(stored);
+  longer.resize(8);
+  if (longer == stored || stored == longer || dense == longer)
+    return false;
+  stored.insert(5, Coefficient(-2));
+  if (plain == stored || stored == plain || dense == stored)
+    return false;
+  plain.insert(0, Coefficient(4));
+  return plain != stored && stored != plain;
+}
+
+bool
+row_dense_sparse_swap_history() {
+  Sparse_Row sparse = literal_sparse_row({0, 3, 0, -5, 0, 7});
+  Dense_Row dense(3);
+  dense[0] = -2;
+  dense[2] = 4;
+  swap(sparse, dense);
+  if (!check_row_values(sparse, {-2, 0, 4})
+      || !check_row_values(dense, {0, 3, 0, -5, 0, 7}))
+    return false;
+  swap(dense, sparse);
+  if (!check_row_values(sparse, {0, 3, 0, -5, 0, 7})
+      || !check_row_values(dense, {-2, 0, 4}))
+    return false;
+  Sparse_Row empty;
+  swap(empty, dense);
+  if (!check_row_values(empty, {-2, 0, 4})
+      || !check_row_values(dense, {}))
+    return false;
+  return check_row_values(sparse, {0, 3, 0, -5, 0, 7});
+}
+
+bool
+row_normalization_resize_and_reuse() {
+  Sparse_Row row = literal_sparse_row({-6, 0, 9, 0, -15, 0});
+  row.normalize();
+  if (!check_row_values(row, {-2, 0, 3, 0, -5, 0}))
+    return false;
+  row.resize(3);
+  row.resize(7);
+  if (!check_row_values(row, {-2, 0, 3, 0, 0, 0, 0}))
+    return false;
+  row.clear();
+  row.normalize();
+  if (!check_row_values(row, std::vector<Coefficient>(7, Coefficient(0))))
+    return false;
+  row.insert(6, Coefficient(-12));
+  row.normalize();
+  return check_row_values(row, {0, 0, 0, 0, 0, 0, -1});
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -764,6 +974,15 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(row_reset_windows_and_clear);
+  DO_TEST(row_insert_delete_shift_history);
+  DO_TEST(row_const_and_hinted_hole_queries);
+  DO_TEST(row_distinct_addition_merge);
+  DO_TEST(row_first_support_filter_and_tails);
+  DO_TEST(row_second_support_addition_and_tails);
+  DO_TEST(row_explicit_zero_equality_and_dimensions);
+  DO_TEST(row_dense_sparse_swap_history);
+  DO_TEST(row_normalization_resize_and_reuse);
 END_MAIN
 
 #else // !PPL_USE_SPARSE_MATRIX
