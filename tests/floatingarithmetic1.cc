@@ -1392,6 +1392,444 @@ bool extended_integer_bezout_nan_operands() {
 }
 
 
+
+class Scoped_Irrational_Precision {
+public:
+  explicit Scoped_Irrational_Precision(unsigned precision)
+    : saved(irrational_precision()) {
+    set_irrational_precision(precision);
+  }
+  ~Scoped_Irrational_Precision() {
+    set_irrational_precision(saved);
+  }
+private:
+  const unsigned saved;
+};
+
+// For nonnegative outputs, comparing squares determines the exact relation
+// with sqrt(q). No native floating-point approximation is used as an oracle.
+bool
+check_rational_sqrt_bounds(const mpq_class& q, bool check_relation,
+                           const mpq_class* exact_root = nullptr) {
+  const Extended_Rational input(q, ROUND_NOT_NEEDED);
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP,
+                           ROUND_DOWN | ROUND_STRICT_RELATION,
+                           ROUND_UP | ROUND_STRICT_RELATION}) {
+    Extended_Rational output = extended_rational(17, 5);
+    const Result status = sqrt_assign_r(output, input, dir);
+    if (result_class(status) != VC_NORMAL
+        || (status & (V_OVERFLOW | V_UNREPRESENTABLE)) != 0)
+      return false;
+    const mpq_class value = output.raw_value();
+    const mpq_class square = value*value;
+    const bool down = dir == ROUND_DOWN
+      || dir == (ROUND_DOWN | ROUND_STRICT_RELATION);
+    const Result_Relation required = square < q ? VR_GT
+      : square > q ? VR_LT : VR_EQ;
+    const bool bound = value >= 0 && (down ? square <= q : square >= q);
+    const bool strict = dir == (ROUND_DOWN | ROUND_STRICT_RELATION)
+      || dir == (ROUND_UP | ROUND_STRICT_RELATION);
+    const bool relation = !check_relation
+      || (strict ? result_relation(status) == required
+                 : (result_relation(status) & required) != 0);
+    if (!bound || !relation || (exact_root != nullptr && value != *exact_root)
+        || input.raw_value() != q) {
+      nout << "rational sqrt bounds: q=" << q << " output=" << value
+           << " direction=" << dir << " status=" << status
+           << " expected relation=" << required
+           << " relation checked=" << check_relation << std::endl;
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+rational_sqrt_exact_reciprocal_roots() {
+  const unsigned saved = irrational_precision();
+  for (unsigned precision : {1U, 4U, 12U, 31U}) {
+    const Scoped_Irrational_Precision scope(precision);
+    for (const auto& pair : {
+           std::pair<mpq_class, mpq_class>{mpq_class(1, 4), mpq_class(1, 2)},
+           {mpq_class(1, 9), mpq_class(1, 3)},
+           {mpq_class(4, 9), mpq_class(2, 3)}}) {
+      if (!check_rational_sqrt_bounds(pair.first, true, &pair.second))
+        return false;
+    }
+  }
+  return irrational_precision() == saved;
+}
+
+bool
+rational_sqrt_reciprocal_irrational_bounds() {
+  const unsigned saved = irrational_precision();
+  for (unsigned precision : {0U, 1U, 4U, 12U, 31U}) {
+    const Scoped_Irrational_Precision scope(precision);
+    for (const mpq_class& q : {mpq_class(1, 2), mpq_class(2, 3),
+                               mpq_class(3, 5), mpq_class(1, 17)}) {
+      // Bounds-only check: the separate held reciprocal-sqrt reproducer
+      // checks the suspected reversed public Result relation independently.
+      if (!check_rational_sqrt_bounds(q, false))
+        return false;
+    }
+  }
+  return irrational_precision() == saved;
+}
+
+bool
+rational_sqrt_direct_irrational_bounds_and_relations() {
+  const unsigned saved = irrational_precision();
+  for (unsigned precision : {0U, 1U, 4U, 12U, 31U}) {
+    const Scoped_Irrational_Precision scope(precision);
+    for (const mpq_class& q : {mpq_class(2), mpq_class(17, 16),
+                               mpq_class(7, 3), mpq_class(19, 5)}) {
+      if (!check_rational_sqrt_bounds(q, true))
+        return false;
+    }
+  }
+  return irrational_precision() == saved;
+}
+
+bool
+rational_sqrt_precision_refines_enclosures() {
+  const unsigned saved = irrational_precision();
+  for (const mpq_class& q : {mpq_class(1, 2), mpq_class(3, 5),
+                             mpq_class(17, 16), mpq_class(2)}) {
+    mpq_class previous_lower(0), previous_upper(0);
+    bool first = true;
+    for (unsigned precision : {0U, 1U, 4U, 12U, 31U}) {
+      const Scoped_Irrational_Precision scope(precision);
+      const Extended_Rational input(q, ROUND_NOT_NEEDED);
+      Extended_Rational lower, upper;
+      const Result low_status = sqrt_assign_r(lower, input, ROUND_DOWN);
+      const Result high_status = sqrt_assign_r(upper, input, ROUND_UP);
+      if (result_class(low_status) != VC_NORMAL
+          || result_class(high_status) != VC_NORMAL
+          || ((low_status | high_status) & (V_OVERFLOW | V_UNREPRESENTABLE)) != 0)
+        return false;
+      const mpq_class low = lower.raw_value(), high = upper.raw_value();
+      // The reciprocal Result relation is held separately. Both bound
+      // payloads, their squared certificates, and their nesting are checked.
+      if (low < 0 || high < low || low*low > q || high*high < q
+          || (!first && (low < previous_lower || high > previous_upper))
+          || input.raw_value() != q)
+        return false;
+      previous_lower = low;
+      previous_upper = high;
+      first = false;
+    }
+  }
+  return irrational_precision() == saved;
+}
+
+bool
+rational_sqrt_zero_and_unit_precisions() {
+  const unsigned saved = irrational_precision();
+  for (unsigned precision : {0U, 1U, 5U, 31U}) {
+    const Scoped_Irrational_Precision scope(precision);
+    for (const mpq_class& q : {mpq_class(0), mpq_class(1)}) {
+      if (!check_rational_sqrt_bounds(q, true, &q))
+        return false;
+    }
+  }
+  return irrational_precision() == saved;
+}
+
+bool
+rational_sqrt_large_exact_scaling() {
+  mpz_class large(1);
+  large <<= 120;
+  const mpq_class large_root(large), small_root(mpz_class(1), large);
+  const mpq_class large_square = large_root*large_root;
+  const mpq_class small_square = small_root*small_root;
+  const unsigned saved = irrational_precision();
+  for (unsigned precision : {0U, 4U, 31U}) {
+    const Scoped_Irrational_Precision scope(precision);
+    if (!check_rational_sqrt_bounds(large_square, true, &large_root)
+        || !check_rational_sqrt_bounds(small_square, true, &small_root))
+      return false;
+  }
+  return irrational_precision() == saved;
+}
+
+// The supplied floor/ceiling are literal integers. Exact rational comparison
+// independently checks each quotient and the public rounding relation.
+bool
+check_directed_gmp_quotients(const mpz_class& numerator,
+                             const mpz_class& denominator,
+                             const mpz_class& floor_value,
+                             const mpz_class& ceiling_value,
+                             bool exercise_aliases = false) {
+  mpq_class quotient(numerator, denominator);
+  quotient.canonicalize();
+  if (!(floor_value <= quotient && quotient < floor_value + 1
+        && ceiling_value - 1 < quotient && quotient <= ceiling_value))
+    return false;
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP,
+                           ROUND_DOWN | ROUND_STRICT_RELATION,
+                           ROUND_UP | ROUND_STRICT_RELATION,
+                           ROUND_IGNORE, ROUND_NOT_NEEDED}) {
+    const bool exact = floor_value == ceiling_value;
+    if (!exact && (dir == ROUND_IGNORE || dir == ROUND_NOT_NEEDED))
+      continue;
+    const bool down = dir == ROUND_DOWN
+      || dir == (ROUND_DOWN | ROUND_STRICT_RELATION);
+    const mpz_class& expected = down ? floor_value : ceiling_value;
+    const Result_Relation required = quotient < expected ? VR_LT
+      : quotient > expected ? VR_GT : VR_EQ;
+    const bool strict = dir == (ROUND_DOWN | ROUND_STRICT_RELATION)
+      || dir == (ROUND_UP | ROUND_STRICT_RELATION);
+    for (unsigned alias = 0; alias <= (exercise_aliases ? 2U : 0U); ++alias) {
+      Extended_Integer x(numerator, ROUND_NOT_NEEDED);
+      Extended_Integer y(denominator, ROUND_NOT_NEEDED);
+      Extended_Integer separate = extended_integer(19);
+      Extended_Integer& output = alias == 1 ? x : alias == 2 ? y : separate;
+      // checked_mpz's directed division explicitly supports destination
+      // aliasing either input. The untouched operand must still be preserved.
+      const Result status = div_assign_r(output, x, y, dir);
+      if (result_class(status) != VC_NORMAL
+          || (status & (V_OVERFLOW | V_UNREPRESENTABLE)) != 0)
+        return false;
+      const bool relation = strict ? result_relation(status) == required
+        : (result_relation(status) & required) != 0;
+      if (!relation || output.raw_value() != expected
+          || (alias != 1 && x.raw_value() != numerator)
+          || (alias != 2 && y.raw_value() != denominator)) {
+        nout << "directed GMP quotient: n=" << numerator << " d=" << denominator
+             << " alias=" << alias << " direction=" << dir
+             << " result=" << output.raw_value() << " expected=" << expected
+             << " status=" << status << std::endl;
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+extended_integer_exact_directed_quotients() {
+  for (int numerator_sign : {-1, 1}) {
+    for (int denominator_sign : {-1, 1}) {
+      const int sign = numerator_sign*denominator_sign;
+      if (!check_directed_gmp_quotients(mpz_class(numerator_sign*84),
+                                      mpz_class(denominator_sign*7),
+                                      mpz_class(sign*12), mpz_class(sign*12))
+          || !check_directed_gmp_quotients(mpz_class(numerator_sign*30),
+                                         mpz_class(denominator_sign*6),
+                                         mpz_class(sign*5), mpz_class(sign*5)))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+extended_integer_inexact_directed_quotients() {
+  struct Case { int numerator, denominator, floor_value, ceiling_value; };
+  for (const Case& c : {Case{7, 3, 2, 3}, {1, 7, 0, 1}, {13, 6, 2, 3}}) {
+    for (int numerator_sign : {-1, 1}) {
+      for (int denominator_sign : {-1, 1}) {
+        const bool negative = numerator_sign != denominator_sign;
+        if (!check_directed_gmp_quotients(mpz_class(numerator_sign*c.numerator),
+             mpz_class(denominator_sign*c.denominator),
+             mpz_class(negative ? -c.ceiling_value : c.floor_value),
+             mpz_class(negative ? -c.floor_value : c.ceiling_value)))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+extended_integer_zero_dividends_and_zero_divisors() {
+  for (int denominator : {-7, 7}) {
+    if (!check_directed_gmp_quotients(mpz_class(0), mpz_class(denominator),
+                                    mpz_class(0), mpz_class(0)))
+      return false;
+  }
+  const Extended_Integer zero = extended_integer(0);
+  for (int numerator : {-7, 0, 7}) {
+    const Extended_Integer input = extended_integer(numerator);
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
+                             ROUND_DOWN | ROUND_STRICT_RELATION,
+                             ROUND_UP | ROUND_STRICT_RELATION}) {
+      Extended_Integer output;
+      if (!special_cause(div_assign_r(output, input, zero, dir), V_DIV_ZERO)
+          || input.raw_value() != numerator || zero.raw_value() != 0)
+        return false;
+      // A failed result's payload is deliberately not inspected.
+    }
+  }
+  return true;
+}
+
+Extended_Integer
+selective_integer_infinity(int sign) {
+  Extended_Integer result;
+  if (sign < 0)
+    assign_r(result, MINUS_INFINITY, ROUND_IGNORE);
+  else
+    assign_r(result, PLUS_INFINITY, ROUND_IGNORE);
+  return result;
+}
+
+bool
+extended_integer_division_special_operands() {
+  const Extended_Integer nan = extended_integer_nan();
+  const Extended_Integer zero = extended_integer(0);
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+    for (int sign : {-1, 1}) {
+      const Extended_Integer infinity = selective_integer_infinity(sign);
+      for (int finite_sign : {-1, 1}) {
+        const Extended_Integer finite = extended_integer(finite_sign*7);
+        Extended_Integer output;
+        if (!special_infinity_result(output,
+             div_assign_r(output, infinity, finite, dir), sign*finite_sign)
+            || !integer_result(output,
+                 div_assign_r(output, finite, infinity, dir), mpz_class(0)))
+          return false;
+        for (int other_sign : {-1, 1}) {
+          const Extended_Integer other = selective_integer_infinity(other_sign);
+          if (!special_cause(div_assign_r(output, infinity, other, dir),
+                             V_INF_DIV_INF))
+            return false;
+        }
+      }
+      Extended_Integer output;
+      if (!special_cause(div_assign_r(output, infinity, zero, dir), V_DIV_ZERO)
+          || !special_cause(div_assign_r(output, nan, infinity, dir), V_NAN)
+          || !special_cause(div_assign_r(output, infinity, nan, dir), V_NAN))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+extended_integer_directed_quotient_aliases() {
+  for (int numerator_sign : {-1, 1}) {
+    for (int denominator_sign : {-1, 1}) {
+      const bool negative = numerator_sign != denominator_sign;
+      if (!check_directed_gmp_quotients(mpz_class(numerator_sign*8),
+           mpz_class(denominator_sign*3), mpz_class(negative ? -3 : 2),
+           mpz_class(negative ? -2 : 3), true)
+          || !check_directed_gmp_quotients(mpz_class(numerator_sign*6),
+               mpz_class(denominator_sign*3), mpz_class(negative ? -2 : 2),
+               mpz_class(negative ? -2 : 2), true))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+extended_integer_large_directed_quotients() {
+  mpz_class scale(1);
+  scale <<= 127;
+  const mpz_class positive = 3*scale + 5;
+  const mpz_class lower = scale + 1, upper = scale + 2;
+  for (int numerator_sign : {-1, 1}) {
+    for (int denominator_sign : {-1, 1}) {
+      const bool negative = numerator_sign != denominator_sign;
+      const mpz_class signed_numerator = numerator_sign*positive;
+      mpz_class signed_lower(lower), signed_upper(upper);
+      if (negative) {
+        signed_lower = -upper;
+        signed_upper = -lower;
+      }
+      if (!check_directed_gmp_quotients(signed_numerator,
+           mpz_class(denominator_sign*3), signed_lower, signed_upper))
+        return false;
+    }
+  }
+  return true;
+}
+
+// Only requested classification fields are tested. Unrequested sign bits
+// are not constrained; classification must leave the input unchanged.
+template <typename Number>
+bool
+check_selective_finite_classification(const Number& value, int sign) {
+  const auto saved = value.raw_value();
+  for (bool nan : {false, true}) {
+    for (bool inf : {false, true}) {
+      for (bool request_sign : {false, true}) {
+        const Result result = value.classify(nan, inf, request_sign);
+        if ((nan || inf) && result_class(result) != VC_NORMAL)
+          return false;
+        if (request_sign && result_relation(result)
+              != (sign < 0 ? VR_LT : sign > 0 ? VR_GT : VR_EQ))
+          return false;
+      }
+    }
+  }
+  return value.raw_value() == saved;
+}
+
+bool
+rational_selective_finite_classification() {
+  return check_selective_finite_classification(extended_rational(-7, 3), -1)
+    && check_selective_finite_classification(extended_rational(0), 0)
+    && check_selective_finite_classification(extended_rational(7, 3), 1);
+}
+
+bool
+integer_selective_finite_classification() {
+  return check_selective_finite_classification(extended_integer(-7), -1)
+    && check_selective_finite_classification(extended_integer(0), 0)
+    && check_selective_finite_classification(extended_integer(7), 1);
+}
+
+template <typename Number>
+bool
+check_selective_infinity_classification(const Number& infinity, int sign) {
+  const Result saved = infinity.classify();
+  for (bool nan : {false, true}) {
+    for (bool inf : {false, true}) {
+      for (bool request_sign : {false, true}) {
+        const Result result = infinity.classify(nan, inf, request_sign);
+        if (inf && result_class(result)
+              != (sign < 0 ? VC_MINUS_INFINITY : VC_PLUS_INFINITY))
+          return false;
+        if (!inf && request_sign
+            && result_relation(result) != (sign < 0 ? VR_LT : VR_GT))
+          return false;
+        if (nan && result_class(result) == VC_NAN)
+          return false;
+      }
+    }
+  }
+  return infinity.classify() == saved;
+}
+
+template <typename Number>
+bool
+check_selective_nan_classification(const Number& nan) {
+  const Result saved = nan.classify();
+  for (bool inf : {false, true}) {
+    for (bool request_sign : {false, true}) {
+      if (result_class(nan.classify(true, inf, request_sign)) != VC_NAN)
+        return false;
+    }
+  }
+  return result_class(saved) == VC_NAN && nan.classify() == saved;
+}
+
+bool
+rational_selective_special_classification() {
+  return check_selective_infinity_classification(extended_infinity(-1), -1)
+    && check_selective_infinity_classification(extended_infinity(1), 1)
+    && check_selective_nan_classification(extended_nan());
+}
+
+bool
+integer_selective_special_classification() {
+  return check_selective_infinity_classification(selective_integer_infinity(-1), -1)
+    && check_selective_infinity_classification(selective_integer_infinity(1), 1)
+    && check_selective_nan_classification(extended_integer_nan());
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1435,4 +1873,20 @@ BEGIN_MAIN
   DO_TEST(extended_integer_lcm_nan_operands);
   DO_TEST(extended_integer_bezout_identities);
   DO_TEST(extended_integer_bezout_nan_operands);
+  DO_TEST(rational_sqrt_exact_reciprocal_roots);
+  DO_TEST(rational_sqrt_reciprocal_irrational_bounds);
+  DO_TEST(rational_sqrt_direct_irrational_bounds_and_relations);
+  DO_TEST(rational_sqrt_precision_refines_enclosures);
+  DO_TEST(rational_sqrt_zero_and_unit_precisions);
+  DO_TEST(rational_sqrt_large_exact_scaling);
+  DO_TEST(extended_integer_exact_directed_quotients);
+  DO_TEST(extended_integer_inexact_directed_quotients);
+  DO_TEST(extended_integer_zero_dividends_and_zero_divisors);
+  DO_TEST(extended_integer_division_special_operands);
+  DO_TEST(extended_integer_directed_quotient_aliases);
+  DO_TEST(extended_integer_large_directed_quotients);
+  DO_TEST(rational_selective_finite_classification);
+  DO_TEST(integer_selective_finite_classification);
+  DO_TEST(rational_selective_special_classification);
+  DO_TEST(integer_selective_special_classification);
 END_MAIN
