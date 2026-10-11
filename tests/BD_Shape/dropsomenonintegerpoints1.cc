@@ -336,6 +336,275 @@ test12() {
   return ok;
 }
 
+
+// The contract allows a non-optimal refinement. Independently calculated
+// reference hulls are mandatory lower enclosures; refinement must also remain
+// within its input. Equality with a reference is a precision diagnostic.
+bool
+check_selected_lattice_enclosure(const BD_Shape<mpq_class>& original,
+                                 const BD_Shape<mpq_class>& actual,
+                                 const BD_Shape<mpq_class>& literal_hull,
+                                 const char* label) {
+  const bool sound = actual.contains(literal_hull);
+  const bool within_input = original.contains(actual);
+  const bool valid_oracle = original.contains(literal_hull);
+  nout << label << ": sound=" << sound << ", within_input=" << within_input
+       << ", literal_precision=" << (actual == literal_hull) << endl;
+  return sound && within_input && valid_oracle && actual.OK()
+    && !literal_hull.is_empty();
+}
+
+Variables_Set
+selected_pair(const Variable first, const Variable second) {
+  Variables_Set selected;
+  selected.insert(first);
+  selected.insert(second);
+  return selected;
+}
+
+BD_Shape<mpq_class>
+fractional_pair_frame() {
+  const Variable A(0), B(1), C(2);
+  BD_Shape<mpq_class> frame(3);
+  frame.add_constraint(2*A >= -3);
+  frame.add_constraint(2*A <= 5);
+  frame.add_constraint(4*B >= 1);
+  frame.add_constraint(4*B <= 3);
+  frame.add_constraint(2*C >= -1);
+  frame.add_constraint(2*C <= 7);
+  frame.add_constraint(2*C - 2*A >= 1);
+  frame.add_constraint(2*C - 2*A <= 3);
+  return frame;
+}
+
+BD_Shape<mpq_class>
+literal_pair_hull(const int lower, const int upper, const int offset) {
+  const Variable A(0), B(1), C(2);
+  BD_Shape<mpq_class> hull(3);
+  hull.add_constraint(A >= lower);
+  hull.add_constraint(A <= upper);
+  hull.add_constraint(C - A == offset);
+  hull.add_constraint(4*B >= 1);
+  hull.add_constraint(4*B <= 3);
+  return hull;
+}
+
+bool
+selected_nonadjacent_pair_with_fractional_middle() {
+  const Variable A(0), C(2);
+  const BD_Shape<mpq_class> original = fractional_pair_frame();
+  BD_Shape<mpq_class> actual(original);
+  actual.drop_some_non_integer_points(selected_pair(A, C));
+  // Integral C-A lies in [1/2,3/2], hence equals 1. B remains fractional.
+  const BD_Shape<mpq_class> hull = literal_pair_hull(-1, 2, 1);
+  return check_selected_lattice_enclosure(original, actual, hull,
+                                          "nonadjacent integral pair");
+}
+
+bool
+selected_negative_difference_strip_and_phase() {
+  const Variable A(0), B(1), C(2);
+  BD_Shape<mpq_class> original(3);
+  original.add_constraint(4*C - 4*A >= -7);
+  original.add_constraint(4*C - 4*A <= -1);
+  original.add_constraint(2*B == 1);
+  BD_Shape<mpq_class> actual(original);
+  actual.drop_some_non_integer_points(selected_pair(A, C));
+  // The only integer difference in [-7/4,-1/4] is -1; A is unbounded.
+  BD_Shape<mpq_class> hull(3);
+  hull.add_constraint(C - A == -1);
+  hull.add_constraint(2*B == 1);
+  bool ok = check_selected_lattice_enclosure(original, actual, hull,
+                                             "unbounded negative difference");
+
+  BD_Shape<mpq_class> finite(3);
+  finite.add_constraint(4*A >= -11);
+  finite.add_constraint(4*A <= -1);
+  finite.add_constraint(4*C >= -7);
+  finite.add_constraint(4*C <= 3);
+  finite.add_constraint(4*C - 4*A >= 1);
+  finite.add_constraint(4*C - 4*A <= 7);
+  finite.add_constraint(4*B == -3);
+  actual = finite;
+  actual.drop_some_non_integer_points(selected_pair(A, C));
+  // The two selected pairs are (-2,-1) and (-1,0).
+  BD_Shape<mpq_class> finite_hull(3);
+  finite_hull.add_constraint(A >= -2);
+  finite_hull.add_constraint(A <= -1);
+  finite_hull.add_constraint(C - A == 1);
+  finite_hull.add_constraint(4*B == -3);
+  ok &= check_selected_lattice_enclosure(finite, actual, finite_hull,
+                                         "negative finite phase");
+  return ok;
+}
+
+bool
+selected_single_coordinate_versus_joint_pair() {
+  const Variable A(0), B(1);
+  BD_Shape<mpq_class> original(2);
+  original.add_constraint(4*A >= 1);
+  original.add_constraint(4*A <= 9);
+  original.add_constraint(4*B >= -1);
+  original.add_constraint(4*B <= 7);
+  original.add_constraint(4*B - 4*A >= -3);
+  original.add_constraint(4*B - 4*A <= 1);
+  Variables_Set only_A;
+  only_A.insert(A);
+  BD_Shape<mpq_class> single(original);
+  single.drop_some_non_integer_points(only_A);
+  // A=1 permits B in [1/4,5/4]; A=2 permits B in [5/4,7/4].
+  BD_Shape<mpq_class> single_hull(2);
+  single_hull.add_constraint(A >= 1);
+  single_hull.add_constraint(A <= 2);
+  single_hull.add_constraint(4*B >= 1);
+  single_hull.add_constraint(4*B <= 7);
+  single_hull.add_constraint(4*B - 4*A >= -3);
+  single_hull.add_constraint(4*B - 4*A <= 1);
+  bool ok = check_selected_lattice_enclosure(original, single, single_hull,
+                                             "A integral, B fractional");
+  BD_Shape<mpq_class> joint(original);
+  joint.drop_some_non_integer_points(selected_pair(A, B));
+  // Both integral requires B=A, and the two unary ranges leave (1,1).
+  BD_Shape<mpq_class> joint_hull(2);
+  joint_hull.add_constraint(A == 1);
+  joint_hull.add_constraint(B == 1);
+  ok &= check_selected_lattice_enclosure(original, joint, joint_hull,
+                                         "both coordinates integral");
+  return ok;
+}
+
+bool
+selected_disjoint_steps_then_joint_history() {
+  const Variable A(0), C(2);
+  const BD_Shape<mpq_class> original = fractional_pair_frame();
+  Variables_Set only_A;
+  only_A.insert(A);
+  Variables_Set only_C;
+  only_C.insert(C);
+  BD_Shape<mpq_class> actual(original);
+  actual.drop_some_non_integer_points(only_A);
+  BD_Shape<mpq_class> first_hull(original);
+  first_hull.add_constraint(A >= -1);
+  first_hull.add_constraint(A <= 2);
+  bool ok = check_selected_lattice_enclosure(original, actual, first_hull,
+                                             "first selected coordinate");
+  const BD_Shape<mpq_class> before_second(actual);
+  actual.drop_some_non_integer_points(only_C);
+  BD_Shape<mpq_class> second_hull(first_hull);
+  second_hull.add_constraint(C >= 0);
+  second_hull.add_constraint(C <= 3);
+  ok &= check_selected_lattice_enclosure(before_second, actual, second_hull,
+                                         "second selected coordinate");
+  // A convex BD hull does not retain a hidden integral-coordinate tag.
+  const BD_Shape<mpq_class> before_joint(actual);
+  actual.drop_some_non_integer_points(selected_pair(A, C));
+  const BD_Shape<mpq_class> joint_hull = literal_pair_hull(-1, 2, 1);
+  ok &= check_selected_lattice_enclosure(before_joint, actual, joint_hull,
+                                         "joint selection after both steps");
+  return ok;
+}
+
+bool
+selected_pair_after_cached_closure_and_new_cut() {
+  const Variable A(0), C(2);
+  BD_Shape<mpq_class> original = fractional_pair_frame();
+  (void) original.minimized_constraints();
+  original.add_constraint(4*C <= 9);
+  BD_Shape<mpq_class> actual(original);
+  actual.drop_some_non_integer_points(selected_pair(A, C));
+  // C is 0,1,2, with A=C-1; this also fixes the lower endpoint A=-1.
+  const BD_Shape<mpq_class> hull = literal_pair_hull(-1, 1, 1);
+  return check_selected_lattice_enclosure(original, actual, hull,
+                                          "closed cache followed by dyadic cut");
+}
+
+bool
+selected_pair_after_fractional_translations() {
+  const Variable A(0), B(1), C(2);
+  BD_Shape<mpq_class> original = fractional_pair_frame();
+  original.affine_image(A, 2*A - 1, 2);
+  original.affine_image(C, 2*C + 1, 2);
+  // A' is in [-2,2], C' in [0,4], and C'-A' in [3/2,5/2].
+  BD_Shape<mpq_class> exact_translated(3);
+  exact_translated.add_constraint(A >= -2);
+  exact_translated.add_constraint(A <= 2);
+  exact_translated.add_constraint(C >= 0);
+  exact_translated.add_constraint(C <= 4);
+  exact_translated.add_constraint(2*C - 2*A >= 3);
+  exact_translated.add_constraint(2*C - 2*A <= 5);
+  exact_translated.add_constraint(4*B >= 1);
+  exact_translated.add_constraint(4*B <= 3);
+  const bool translated_sound = original.contains(exact_translated);
+  BD_Shape<mpq_class> actual(original);
+  actual.drop_some_non_integer_points(selected_pair(A, C));
+  const BD_Shape<mpq_class> hull = literal_pair_hull(-2, 2, 2);
+  return translated_sound
+    && check_selected_lattice_enclosure(original, actual, hull,
+                                        "dyadic translation integral phase");
+}
+
+bool
+selected_pair_then_middle_projection() {
+  const Variable A(0), B(1), C(2);
+  const BD_Shape<mpq_class> original = fractional_pair_frame();
+  BD_Shape<mpq_class> actual(original);
+  actual.drop_some_non_integer_points(selected_pair(A, C));
+  const BD_Shape<mpq_class> hull = literal_pair_hull(-1, 2, 1);
+  bool ok = check_selected_lattice_enclosure(original, actual, hull,
+                                             "before middle projection");
+  Variables_Set middle;
+  middle.insert(B);
+  actual.remove_space_dimensions(middle);
+  // The old C becomes B. These two literals are direct existential projections.
+  BD_Shape<mpq_class> projected_input(2);
+  projected_input.add_constraint(2*A >= -3);
+  projected_input.add_constraint(2*A <= 5);
+  projected_input.add_constraint(2*B >= -1);
+  projected_input.add_constraint(2*B <= 7);
+  projected_input.add_constraint(2*B - 2*A >= 1);
+  projected_input.add_constraint(2*B - 2*A <= 3);
+  BD_Shape<mpq_class> projected_hull(2);
+  projected_hull.add_constraint(A >= -1);
+  projected_hull.add_constraint(A <= 2);
+  projected_hull.add_constraint(B - A == 1);
+  ok &= check_selected_lattice_enclosure(projected_input, actual, projected_hull,
+                                         "literal projection after selection");
+  const BD_Shape<mpq_class> before_second_selection(actual);
+  actual.drop_some_non_integer_points(selected_pair(A, B));
+  ok &= check_selected_lattice_enclosure(before_second_selection, actual,
+                                         projected_hull,
+                                         "renumbered selected pair");
+  return ok;
+}
+
+bool
+selected_pair_via_fractional_intermediate_path() {
+  const Variable A(0), B(1), C(2);
+  BD_Shape<mpq_class> original(3);
+  original.add_constraint(2*A >= -1);
+  original.add_constraint(2*A <= 3);
+  original.add_constraint(4*B >= 1);
+  original.add_constraint(4*B <= 7);
+  original.add_constraint(2*C >= 1);
+  original.add_constraint(2*C <= 5);
+  original.add_constraint(4*B - 4*A >= 1);
+  original.add_constraint(4*B - 4*A <= 3);
+  original.add_constraint(4*C - 4*B >= 1);
+  original.add_constraint(4*C - 4*B <= 3);
+  BD_Shape<mpq_class> actual(original);
+  actual.drop_some_non_integer_points(selected_pair(A, C));
+  // Summing the two edge intervals gives C-A in [1/2,3/2], hence 1.
+  // Its two lattice slices retain B in [1/4,3/4] and [5/4,7/4].
+  BD_Shape<mpq_class> hull(3);
+  hull.add_constraint(A >= 0);
+  hull.add_constraint(A <= 1);
+  hull.add_constraint(C - A == 1);
+  hull.add_constraint(4*B - 4*A >= 1);
+  hull.add_constraint(4*B - 4*A <= 3);
+  return check_selected_lattice_enclosure(original, actual, hull,
+                                          "selected difference via unselected B");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -351,4 +620,12 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(selected_nonadjacent_pair_with_fractional_middle);
+  DO_TEST(selected_negative_difference_strip_and_phase);
+  DO_TEST(selected_single_coordinate_versus_joint_pair);
+  DO_TEST(selected_disjoint_steps_then_joint_history);
+  DO_TEST(selected_pair_after_cached_closure_and_new_cut);
+  DO_TEST(selected_pair_after_fractional_translations);
+  DO_TEST(selected_pair_then_middle_projection);
+  DO_TEST(selected_pair_via_fractional_intermediate_path);
 END_MAIN
