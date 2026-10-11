@@ -223,6 +223,178 @@ test07() {
   return poly == known_poly && grid == known_grid && shpp.OK();
 }
 
+bool
+check_literal_components(const SHPProduct& product, const Poly& expected_poly,
+                         const Grid& expected_grid) {
+#ifdef REVERSED_TESTS
+  const Poly& poly = product.domain2();
+  const Grid& grid = product.domain1();
+#else
+  const Poly& poly = product.domain1();
+  const Grid& grid = product.domain2();
+#endif
+  print_constraints(poly, "*** reduced polyhedron ***");
+  print_congruences(grid, "*** reduced grid ***");
+  return poly == expected_poly && grid == expected_grid && product.OK();
+}
+
+// Only the sum has a discrete frequency: S = A+B = 1/2 + (3/2)Z.
+// The strict strip -4/3 < S < 10/3 retains the levels -1, 1/2 and 2.
+bool
+correlated_rational_strip() {
+  Variable A(0);
+  Variable B(1);
+  SHPProduct product(2);
+  product.refine_with_congruence((2*A + 2*B %= 1) / 3);
+  product.refine_with_constraint(3*A + 3*B > -4);
+  product.refine_with_constraint(3*A + 3*B < 10);
+
+  Poly expected_poly(2);
+  expected_poly.add_constraint(A + B >= -1);
+  expected_poly.add_constraint(A + B <= 2);
+  Grid expected_grid(2);
+  expected_grid.add_congruence((2*A + 2*B %= 1) / 3);
+  return check_literal_components(product, expected_poly, expected_grid);
+}
+
+// T = 3A-2B is 1 modulo 4.  Neither A nor B is bounded individually;
+// the two oblique facets retain exactly the levels T = 1 and T = 5.
+bool
+oblique_signed_facets() {
+  Variable A(0);
+  Variable B(1);
+  const Linear_Expression expression = 3*A - 2*B;
+  SHPProduct product(2);
+  product.refine_with_congruence((expression %= 1) / 4);
+  product.refine_with_constraint(2*expression >= -5);
+  product.refine_with_constraint(3*expression <= 20);
+
+  Poly expected_poly(2);
+  expected_poly.add_constraint(expression >= 1);
+  expected_poly.add_constraint(expression <= 5);
+  Grid expected_grid(2);
+  expected_grid.add_congruence((expression %= 1) / 4);
+  return check_literal_components(product, expected_poly, expected_grid);
+}
+
+// A is odd and B is a multiple of 3, so A+B has unit frequency.
+// The strip 1/2 < A+B < 3/2 forces A+B = 1, although the two separate
+// grid congruences have unbounded ranges in the original polyhedron.
+bool
+derived_sum_equality() {
+  Variable A(0);
+  Variable B(1);
+  SHPProduct product(2);
+  product.refine_with_congruence((A %= 1) / 2);
+  product.refine_with_congruence((B %= 0) / 3);
+  product.refine_with_constraint(2*A + 2*B > 1);
+  product.refine_with_constraint(2*A + 2*B < 3);
+
+  Poly expected_poly(2);
+  expected_poly.add_constraint(A + B == 1);
+  // Independently, B = 3m and A = 1-B must be odd, hence m is even.
+  Grid expected_grid(2, EMPTY);
+  expected_grid.add_grid_generator(grid_point(A));
+  expected_grid.add_grid_generator(parameter(6*A - 6*B));
+  return check_literal_components(product, expected_poly, expected_grid);
+}
+
+// Independent rational periods occur along the sum and difference.
+// S is bounded by [-1,2], and T=A-B by [-1,5/3].  Neither coordinate
+// bound is used as a substitute for these two literal facet directions.
+bool
+two_rational_facet_directions() {
+  Variable A(0);
+  Variable B(1);
+  SHPProduct product(2);
+  product.refine_with_congruence((2*A + 2*B %= 1) / 3);
+  product.refine_with_congruence((3*A - 3*B %= 1) / 4);
+  product.refine_with_constraint(3*A + 3*B > -4);
+  product.refine_with_constraint(3*A + 3*B < 10);
+  product.refine_with_constraint(2*A - 2*B > -3);
+  product.refine_with_constraint(2*A - 2*B < 5);
+
+  Poly expected_poly(2);
+  expected_poly.add_constraint(A + B >= -1);
+  expected_poly.add_constraint(A + B <= 2);
+  expected_poly.add_constraint(A - B >= -1);
+  expected_poly.add_constraint(3*A - 3*B <= 5);
+  Grid expected_grid(2);
+  expected_grid.add_congruence((2*A + 2*B %= 1) / 3);
+  expected_grid.add_congruence((3*A - 3*B %= 1) / 4);
+  return check_literal_components(product, expected_poly, expected_grid);
+}
+
+// S=2A-B has levels 1/4+(3/2)Z, so S>-1 tightens to S>=1/4.
+// B has no discrete frequency and its strict cutoff must stay intact.
+bool
+one_sided_frequency_with_free_coordinate() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  SHPProduct product(3);
+  product.refine_with_congruence((8*A - 4*B %= 1) / 6);
+  product.refine_with_constraint(2*A - B > -1);
+  product.refine_with_constraint(B < 3);
+  product.refine_with_constraint(C == 2);
+
+  Poly expected_poly(3);
+  expected_poly.add_constraint(8*A - 4*B >= 1);
+  expected_poly.add_constraint(B < 3);
+  expected_poly.add_constraint(C == 2);
+  Grid expected_grid(3);
+  expected_grid.add_congruence((8*A - 4*B %= 1) / 6);
+  expected_grid.add_constraint(C == 2);
+  return check_literal_components(product, expected_poly, expected_grid);
+}
+
+// A := A-B+1 changes the sum S=A+B into T=A+2B=S+1.  After an
+// earlier reduction, the new strip 1/2<T<5/2 selects only T=3/2.
+// This equality must reach both components; a saved copy keeps S.
+bool
+affine_update_and_single_level_history() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  SHPProduct product(3);
+  product.refine_with_congruence((2*A + 2*B %= 1) / 3);
+  product.refine_with_constraint(3*A + 3*B > -4);
+  product.refine_with_constraint(3*A + 3*B < 10);
+  product.refine_with_constraint(C == 2);
+
+  Poly initial_poly(3);
+  initial_poly.add_constraint(A + B >= -1);
+  initial_poly.add_constraint(A + B <= 2);
+  initial_poly.add_constraint(C == 2);
+  Grid initial_grid(3);
+  initial_grid.add_congruence((2*A + 2*B %= 1) / 3);
+  initial_grid.add_constraint(C == 2);
+  bool ok = check_literal_components(product, initial_poly, initial_grid);
+  const SHPProduct original(product);
+
+  product.affine_image(A, A - B + 1);
+  Poly transformed_poly(3);
+  transformed_poly.add_constraint(A + 2*B >= 0);
+  transformed_poly.add_constraint(A + 2*B <= 3);
+  transformed_poly.add_constraint(C == 2);
+  Grid transformed_grid(3);
+  transformed_grid.add_congruence((2*A + 4*B %= 3) / 3);
+  transformed_grid.add_constraint(C == 2);
+  ok &= check_literal_components(product, transformed_poly, transformed_grid);
+
+  product.refine_with_constraint(2*A + 4*B > 1);
+  product.refine_with_constraint(2*A + 4*B < 5);
+  Poly final_poly(3);
+  final_poly.add_constraint(2*A + 4*B == 3);
+  final_poly.add_constraint(C == 2);
+  Grid final_grid(3);
+  final_grid.add_constraint(2*A + 4*B == 3);
+  final_grid.add_constraint(C == 2);
+  ok &= check_literal_components(product, final_poly, final_grid);
+  ok &= check_literal_components(original, initial_poly, initial_grid);
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -233,4 +405,10 @@ BEGIN_MAIN
   DO_TEST(test05);
   DO_TEST(test06);
   DO_TEST(test07);
+  DO_TEST(correlated_rational_strip);
+  DO_TEST(oblique_signed_facets);
+  DO_TEST(derived_sum_equality);
+  DO_TEST(two_rational_facet_directions);
+  DO_TEST(one_sided_frequency_with_free_coordinate);
+  DO_TEST(affine_update_and_single_level_history);
 END_MAIN
