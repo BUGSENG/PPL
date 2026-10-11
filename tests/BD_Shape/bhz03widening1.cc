@@ -68,8 +68,116 @@ test01() {
   return P.geometrically_covers(old_P) && P.geometrically_covers(Q);
 }
 
+
+// These histories have exact integer bounds for every normal BD instance.
+typedef Pointset_Powerset<TBD_Shape> Certificate_BD_Set;
+
+TBD_Shape
+certificate_interval(int lower, int upper) {
+  const Variable A(0);
+  TBD_Shape result(1);
+  result.add_constraint(A >= lower);
+  result.add_constraint(A <= upper);
+  return result;
+}
+
+bool
+check_certificate_step(Certificate_BD_Set& current,
+                       const Certificate_BD_Set& previous,
+                       const Certificate_BD_Set& expected) {
+  if (!current.OK() || !previous.OK()
+      || !previous.definitely_entails(current))
+    return false;
+  const Certificate_BD_Set input(current);
+  const Certificate_BD_Set old(previous);
+  current.BHZ03_widening_assign<H79_Certificate>
+    (previous, widen_fun_ref(&TBD_Shape::H79_widening_assign));
+  using namespace IO_Operators;
+  nout << "certificate history result: " << current << endl
+       << "literal expected set: " << expected << endl;
+  return current.OK() && previous.OK()
+    && previous.geometrically_equals(old)
+    && current.geometrically_covers(input)
+    && current.geometrically_covers(previous)
+    && current.geometrically_equals(expected);
+}
+
+// Two disconnected donors lose their moving upper endpoints; their
+// widened rays absorb one another. A separate previous value checks
+// the subsequent stationary step without aliasing the two operands.
+bool
+separated_rightward_growth() {
+  const Variable A(0);
+  Certificate_BD_Set previous(1, EMPTY);
+  previous.add_disjunct(certificate_interval(0, 1));
+  previous.add_disjunct(certificate_interval(4, 5));
+  Certificate_BD_Set current(1, EMPTY);
+  current.add_disjunct(certificate_interval(0, 2));
+  current.add_disjunct(certificate_interval(4, 6));
+  TBD_Shape ray(1);
+  ray.add_constraint(A >= 0);
+  const Certificate_BD_Set expected(ray);
+  if (!check_certificate_step(current, previous, expected))
+    return false;
+  const Certificate_BD_Set stationary_previous(current);
+  return check_certificate_step(current, stationary_previous, expected);
+}
+
+// A point-to-segment step is certificate progress, whereas extending
+// the segment's upper endpoint invokes widening. The fixed B frame
+// must survive both steps and the following stationary ray step.
+bool
+point_segment_ray_history() {
+  const Variable A(0);
+  const Variable B(1);
+  TBD_Shape origin(2);
+  origin.add_constraint(A == 0);
+  origin.add_constraint(B == 0);
+  const Certificate_BD_Set previous(origin);
+  TBD_Shape segment(2);
+  segment.add_constraint(A >= 0);
+  segment.add_constraint(A <= 2);
+  segment.add_constraint(B == 0);
+  Certificate_BD_Set current(segment);
+  const Certificate_BD_Set expected_segment(segment);
+  if (!check_certificate_step(current, previous, expected_segment))
+    return false;
+  const Certificate_BD_Set segment_previous(current);
+  segment = TBD_Shape(2);
+  segment.add_constraint(A >= 0);
+  segment.add_constraint(A <= 3);
+  segment.add_constraint(B == 0);
+  current = Certificate_BD_Set(segment);
+  TBD_Shape ray(2);
+  ray.add_constraint(A >= 0);
+  ray.add_constraint(B == 0);
+  const Certificate_BD_Set expected_ray(ray);
+  if (!check_certificate_step(current, segment_previous, expected_ray))
+    return false;
+  const Certificate_BD_Set ray_previous(current);
+  return check_certificate_step(current, ray_previous, expected_ray);
+}
+
+// The hull stays [0,5], but merging only the last two components is
+// progress. The gap (1,2) remains, so taking the hull is not acceptable.
+bool
+same_hull_fewer_components() {
+  Certificate_BD_Set previous(1, EMPTY);
+  previous.add_disjunct(certificate_interval(0, 1));
+  previous.add_disjunct(certificate_interval(2, 3));
+  previous.add_disjunct(certificate_interval(4, 5));
+  Certificate_BD_Set current(1, EMPTY);
+  current.add_disjunct(certificate_interval(0, 1));
+  current.add_disjunct(certificate_interval(2, 5));
+  const Certificate_BD_Set expected(current);
+  return check_certificate_step(current, previous, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
+  DO_TEST(separated_rightward_growth);
+  DO_TEST(point_segment_ray_history);
+  DO_TEST(same_hull_fewer_components);
 END_MAIN
