@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
+#include <vector>
 #include <array>
 
 namespace {
@@ -450,6 +452,226 @@ distinct_source_scalar_combination() {
   return ok;
 }
 
+
+bool
+mixed_expression_accumulation_and_cancellation() {
+  const Expression_Coefficients input = {{2, 0, -3, 0, 0, 0, 0}};
+  const Expression_Coefficients source = {{-1, 4, 0, 0, 5, -2, 0}};
+  for (Representation x_rep : {DENSE, SPARSE}) {
+    for (Representation y_rep : {DENSE, SPARSE}) {
+      for (int factor : {0, 2, -3}) {
+        Linear_Expression x
+          = literal_expression(input, 7, factor == 0 ? 6 : 3, x_rep);
+        const Linear_Expression y = literal_expression(source, -2, 6, y_rep);
+        Expression_Coefficients expected = input;
+        for (std::size_t i = 0; i < expected.size(); ++i)
+          expected[i] += factor * source[i];
+        add_mul_assign(x, Coefficient(factor), y);
+        // The zero-factor control starts with equal dimensions, avoiding any
+        // assumption about dimension growth when no coefficient is changed.
+        if (!has_literal_coefficients(x, expected, 7-2*factor, 6, x_rep)
+            || !has_literal_coefficients(y, source, -2, 6, y_rep))
+          return false;
+        sub_mul_assign(x, Coefficient(factor), y);
+        if (!has_literal_coefficients(x, input, 7, 6, x_rep)
+            || !has_literal_coefficients(y, source, -2, 6, y_rep))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+expression_trivial_cycles_and_swaps() {
+  const Expression_Coefficients input = {{3, 0, -2, 0, 5, 0, 0}};
+  for (Representation rep : {DENSE, SPARSE}) {
+    Linear_Expression x = literal_expression(input, -7, 5, rep);
+    x.permute_space_dimensions({});
+    x.permute_space_dimensions({Variable(2)});
+    if (!has_literal_coefficients(x, input, -7, 5, rep))
+      return false;
+    x.permute_space_dimensions({Variable(0), Variable(4)});
+    if (!has_literal_coefficients(x, {{5, 0, -2, 0, 3, 0, 0}}, -7, 5, rep))
+      return false;
+    x.swap_space_dimensions(Variable(0), Variable(4));
+    x.swap_space_dimensions(Variable(1), Variable(1));
+    if (!has_literal_coefficients(x, input, -7, 5, rep))
+      return false;
+  }
+  return true;
+}
+
+bool
+expression_long_cycles_through_zeroes() {
+  const Expression_Coefficients input = {{3, 0, -2, 0, 5, 0, 0}};
+  for (Representation rep : {DENSE, SPARSE}) {
+    Linear_Expression x = literal_expression(input, -7, 5, rep);
+    const std::vector<Variable> cycle
+      = {Variable(0), Variable(1), Variable(2), Variable(3)};
+    x.permute_space_dimensions(cycle);
+    if (!has_literal_coefficients(x, {{0, 3, 0, -2, 5, 0, 0}}, -7, 5, rep))
+      return false;
+    for (unsigned i = 0; i < 3; ++i)
+      x.permute_space_dimensions(cycle);
+    if (!has_literal_coefficients(x, input, -7, 5, rep))
+      return false;
+    x.permute_space_dimensions({Variable(4), Variable(1), Variable(2)});
+    if (!has_literal_coefficients(x, {{3, 5, 0, 0, -2, 0, 0}}, -7, 5, rep))
+      return false;
+  }
+  return true;
+}
+
+bool
+expression_dimension_compaction_and_shift() {
+  const Expression_Coefficients input = {{2, 0, -3, 4, 0, 5, -6}};
+  for (Representation rep : {DENSE, SPARSE}) {
+    Linear_Expression x = literal_expression(input, 11, 7, rep);
+    Variables_Set removed;
+    removed.insert(Variable(1));
+    removed.insert(Variable(4));
+    removed.insert(Variable(6));
+    x.remove_space_dimensions(removed);
+    if (!has_literal_coefficients(x, {{2, -3, 4, 5, 0, 0, 0}}, 11, 4, rep))
+      return false;
+    x.shift_space_dimensions(Variable(1), 2);
+    if (!has_literal_coefficients(x, {{2, 0, 0, -3, 4, 5, 0}}, 11, 6, rep))
+      return false;
+    Variables_Set inserted;
+    inserted.insert(Variable(1));
+    inserted.insert(Variable(2));
+    x.remove_space_dimensions(inserted);
+    if (!has_literal_coefficients(x, {{2, -3, 4, 5, 0, 0, 0}}, 11, 4, rep))
+      return false;
+  }
+  return true;
+}
+
+bool
+expression_nonzero_iterator_boundaries() {
+  const Expression_Coefficients input = {{0, 3, 0, -2, 0, 0, 5}};
+  for (Representation rep : {DENSE, SPARSE}) {
+    Linear_Expression x = literal_expression(input, 8, 7, rep);
+    const Linear_Expression& view = x;
+    for (dimension_type key = 0; key < 7; ++key) {
+      const dimension_type expected = key <= 1 ? 1 : key <= 3 ? 3 : 6;
+      const auto i = view.lower_bound(Variable(key));
+      if (i == view.end() || i.variable().id() != expected
+          || *i != input[expected])
+        return false;
+    }
+    auto i = view.begin();
+    for (dimension_type expected : {1, 3, 6}) {
+      if (i == view.end() || i.variable().id() != expected
+          || *i != input[expected])
+        return false;
+      ++i;
+    }
+    if (i != view.end())
+      return false;
+    x.set_coefficient(Variable(3), Coefficient(0));
+    x.set_space_dimension(6);
+    const auto last = view.lower_bound(Variable(2));
+    if (last != view.end()
+        || !has_literal_coefficients(x, {{0, 3, 0, 0, 0, 0, 0}}, 8, 6, rep))
+      return false;
+    x.set_coefficient(Variable(1), Coefficient(0));
+    if (view.begin() != view.end())
+      return false;
+  }
+  return true;
+}
+
+bool
+expression_gcd_sign_and_zero_history() {
+  for (Representation rep : {DENSE, SPARSE}) {
+    Linear_Expression x
+      = literal_expression({{0, -6, 0, 9, 0, 0, 0}}, 15, 4, rep);
+    x.normalize();
+    if (!has_literal_coefficients(x, {{0, -2, 0, 3, 0, 0, 0}}, 5, 4, rep))
+      return false;
+    x.sign_normalize();
+    if (!has_literal_coefficients(x, {{0, 2, 0, -3, 0, 0, 0}}, -5, 4, rep))
+      return false;
+    Variables_Set holes;
+    holes.insert(Variable(0));
+    holes.insert(Variable(2));
+    if (!x.all_zeroes(holes) || x.is_zero()
+        || x.all_homogeneous_terms_are_zero())
+      return false;
+    Linear_Expression constant(Coefficient(-12), rep);
+    constant.set_space_dimension(4);
+    constant.normalize();
+    constant.sign_normalize();
+    if (!has_literal_coefficients(constant, {}, -1, 4, rep)
+        || !constant.all_homogeneous_terms_are_zero() || constant.is_zero())
+      return false;
+    constant.set_inhomogeneous_term(Coefficient(0));
+    constant.normalize();
+    constant.sign_normalize();
+    if (!has_literal_coefficients(constant, {}, 0, 4, rep) || !constant.is_zero())
+      return false;
+  }
+  return true;
+}
+
+bool
+expression_cross_representation_swap_history() {
+  const Expression_Coefficients left = {{2, 0, -3, 0, 0, 0, 0}};
+  const Expression_Coefficients right = {{0, 4, 0, 0, 5, 0, 0}};
+  for (Representation rep : {DENSE, SPARSE}) {
+    const Representation other = rep == DENSE ? SPARSE : DENSE;
+    Linear_Expression x = literal_expression(left, 7, 3, rep);
+    Linear_Expression y = literal_expression(right, -2, 5, other);
+    swap(x, y);
+    if (!has_literal_coefficients(x, right, -2, 5, other)
+        || !has_literal_coefficients(y, left, 7, 3, rep))
+      return false;
+    x.set_coefficient(Variable(4), Coefficient(0));
+    swap(x, y);
+    if (!has_literal_coefficients(x, left, 7, 3, rep)
+        || !has_literal_coefficients(y, {{0, 4, 0, 0, 0, 0, 0}}, -2, 5, other))
+      return false;
+  }
+  return true;
+}
+
+
+bool
+expression_variable_accumulation_and_growth() {
+  for (Representation rep : {DENSE, SPARSE}) {
+    Linear_Expression x
+      = literal_expression({{2, 0, 0, 0, 0, 0, 0}}, 7, 2, rep);
+    // Each factor is an independent coefficient, never borrowed from x.
+    add_mul_assign(x, Coefficient(3), Variable(5));
+    if (!has_literal_coefficients(x, {{2, 0, 0, 0, 0, 3, 0}}, 7, 6, rep))
+      return false;
+    sub_mul_assign(x, Coefficient(3), Variable(5));
+    if (!has_literal_coefficients(x, {{2, 0, 0, 0, 0, 0, 0}}, 7, 6, rep))
+      return false;
+    sub_mul_assign(x, Coefficient(-4), Variable(6));
+    if (!has_literal_coefficients(x, {{2, 0, 0, 0, 0, 0, 4}}, 7, 7, rep))
+      return false;
+    add_mul_assign(x, Coefficient(-2), Variable(0));
+    if (!has_literal_coefficients(x, {{0, 0, 0, 0, 0, 0, 4}}, 7, 7, rep))
+      return false;
+    // Zero factors operate on existing dimensions; they must preserve all
+    // values without assuming a dimension convention for a zero update.
+    add_mul_assign(x, Coefficient(0), Variable(4));
+    sub_mul_assign(x, Coefficient(0), Variable(4));
+    if (!has_literal_coefficients(x, {{0, 0, 0, 0, 0, 0, 4}}, 7, 7, rep))
+      return false;
+    add_mul_assign(x, Coefficient(-4), Variable(6));
+    add_mul_assign(x, Coefficient(2), Variable(2));
+    sub_mul_assign(x, Coefficient(2), Variable(2));
+    if (!has_literal_coefficients(x, {}, 7, 7, rep)
+        || !x.all_homogeneous_terms_are_zero() || x.is_zero())
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -462,4 +684,12 @@ BEGIN_MAIN
   DO_TEST(linear_expression_self_assignments);
   DO_TEST(owned_scalar_arithmetic);
   DO_TEST(distinct_source_scalar_combination);
+  DO_TEST(mixed_expression_accumulation_and_cancellation);
+  DO_TEST(expression_trivial_cycles_and_swaps);
+  DO_TEST(expression_long_cycles_through_zeroes);
+  DO_TEST(expression_dimension_compaction_and_shift);
+  DO_TEST(expression_nonzero_iterator_boundaries);
+  DO_TEST(expression_gcd_sign_and_zero_history);
+  DO_TEST(expression_cross_representation_swap_history);
+  DO_TEST(expression_variable_accumulation_and_growth);
 END_MAIN
