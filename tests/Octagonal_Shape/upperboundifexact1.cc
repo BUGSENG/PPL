@@ -578,6 +578,54 @@ join_different_unary_cuts_cover_sum_frame() {
   return ok;
 }
 
+
+// These frames imply a weighted sum of the two cuts, without imposing a
+// finite upper bound on their ordinary sum. Their two halves cover the frame.
+bool
+weighted_cover_lower_unary() {
+  const Variable A(3), B(0), C(2), D(1);
+  Constraint_System hull_cs;
+  hull_cs.insert(A-D <= 0);
+  hull_cs.insert(A+C <= 0);
+  hull_cs.insert(B >= 0);
+  Constraint_System left_cs(hull_cs), right_cs(hull_cs);
+  left_cs.insert(A-B <= 0);
+  right_cs.insert(C-D <= 0);
+  // 2(A-B)+(C-D) = (A-D)+(A+C)-2B <= 0.
+  return check_continuous_join("weighted cover, lower unary", left_cs,
+                               right_cs, hull_cs, true);
+}
+
+bool
+weighted_cover_first_upper_unary() {
+  const Variable A(3), B(0), C(2), D(1);
+  Constraint_System hull_cs;
+  hull_cs.insert(C-B <= 0);
+  hull_cs.insert(-B-D <= 0);
+  hull_cs.insert(A <= 0);
+  Constraint_System left_cs(hull_cs), right_cs(hull_cs);
+  left_cs.insert(A-B <= 0);
+  right_cs.insert(C-D <= 0);
+  // 2(A-B)+(C-D) = (C-B)+(-B-D)+2A <= 0.
+  return check_continuous_join("weighted cover, first upper unary", left_cs,
+                               right_cs, hull_cs, true);
+}
+
+bool
+weighted_cover_second_upper_unary() {
+  const Variable A(3), B(0), C(2), D(1);
+  Constraint_System hull_cs;
+  hull_cs.insert(A-D <= 0);
+  hull_cs.insert(-B-D <= 0);
+  hull_cs.insert(C <= 0);
+  Constraint_System left_cs(hull_cs), right_cs(hull_cs);
+  left_cs.insert(A-B <= 0);
+  right_cs.insert(C-D <= 0);
+  // (A-B)+2(C-D) = (A-D)+(-B-D)+2C <= 0.
+  return check_continuous_join("weighted cover, second upper unary", left_cs,
+                               right_cs, hull_cs, true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -598,4 +646,7 @@ BEGIN_MAIN
   DO_TEST(join_parallel_sheets_leave_middle);
   DO_TEST(join_corner_triangles_leave_middle);
   DO_TEST(join_different_unary_cuts_cover_sum_frame);
+  DO_TEST(weighted_cover_lower_unary);
+  DO_TEST(weighted_cover_first_upper_unary);
+  DO_TEST(weighted_cover_second_upper_unary);
 END_MAIN

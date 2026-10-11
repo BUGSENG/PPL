@@ -760,6 +760,86 @@ integer_join_binary_pigeonhole_cover() {
                             hull_cs, true);
 }
 
+
+// The literal integer generators certify that each rational frame is the
+// convex hull of its integer points. The complement of the two cuts is tested
+// with ordinary NNC polyhedra, independently of the integer join criterion.
+bool
+check_weighted_integer_cover(const char* label,
+                             const Constraint_System& hull_cs,
+                             const Generator_System& integer_generators,
+                             const Linear_Expression& first_cut,
+                             const Linear_Expression& second_cut) {
+  Constraint_System left_cs(hull_cs), right_cs(hull_cs);
+  left_cs.insert(first_cut <= 0);
+  right_cs.insert(second_cut <= 0);
+  const C_Polyhedron hull(hull_cs), generated(integer_generators);
+  const C_Polyhedron left(left_cs), right(right_cs);
+  C_Polyhedron convex_union(left);
+  convex_union.poly_hull_assign(right);
+  NNC_Polyhedron missing(hull);
+  missing.add_constraint(first_cut > 0);
+  missing.add_constraint(second_cut > 0);
+  const bool oracle_ok = !hull.is_empty() && !left.is_empty()
+    && !right.is_empty() && generated == hull && convex_union == hull
+    && missing.is_empty();
+
+  Octagonal_Shape<mpz_class> forward(left_cs), right_donor(right_cs);
+  Octagonal_Shape<mpz_class> reverse(right_cs), left_donor(left_cs);
+  const bool forward_exact
+    = forward.integer_upper_bound_assign_if_exact(right_donor);
+  const bool reverse_exact
+    = reverse.integer_upper_bound_assign_if_exact(left_donor);
+  const bool geometry_ok
+    = C_Polyhedron(forward.constraints()) == hull
+      && C_Polyhedron(reverse.constraints()) == hull
+      && C_Polyhedron(left_donor.constraints()) == left
+      && C_Polyhedron(right_donor.constraints()) == right;
+  nout << label << ": exact=" << forward_exact << '/' << reverse_exact
+       << ", oracle_ok=" << oracle_ok << ", geometry_ok=" << geometry_ok
+       << '\n';
+  return oracle_ok && geometry_ok && forward_exact && reverse_exact
+    && forward.OK() && reverse.OK() && left_donor.OK() && right_donor.OK();
+}
+
+bool
+integer_weighted_cover_lower_unary() {
+  const Variable A(3), B(0), C(2), D(1);
+  Constraint_System hull_cs;
+  hull_cs.insert(A-D <= 0);
+  hull_cs.insert(A+C <= 0);
+  hull_cs.insert(B >= 0);
+  Generator_System generators;
+  generators.insert(point());
+  generators.insert(line(A-C+D));
+  generators.insert(ray(B));
+  generators.insert(ray(-C));
+  generators.insert(ray(D));
+  // Every point is (t,b,-t-c,t+d), with b,c,d>=0. The generators
+  // are integral, and 2(A-B)+(C-D)<=0 covers the integer frame too.
+  return check_weighted_integer_cover("integer weighted lower cover", hull_cs,
+                                       generators, A-B, C-D);
+}
+
+bool
+integer_weighted_cover_second_upper_unary() {
+  const Variable A(3), B(0), C(2), D(1);
+  Constraint_System hull_cs;
+  hull_cs.insert(A-D <= 0);
+  hull_cs.insert(-B-D <= 0);
+  hull_cs.insert(C <= 0);
+  Generator_System generators;
+  generators.insert(point());
+  generators.insert(line(A-B+D));
+  generators.insert(ray(-A));
+  generators.insert(ray(B));
+  generators.insert(ray(-C));
+  // Every point is (t-d,-t+b,-c,t), with b,c,d>=0. All generator
+  // coordinates are integral, and (A-B)+2(C-D)<=0 covers this frame.
+  return check_weighted_integer_cover("integer weighted second cover", hull_cs,
+                                       generators, A-B, C-D);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -784,4 +864,6 @@ BEGIN_MAIN
   DO_TEST(integer_join_ordered_cube_edges);
   DO_TEST(integer_join_diagonal_gap);
   DO_TEST(integer_join_binary_pigeonhole_cover);
+  DO_TEST(integer_weighted_cover_lower_unary);
+  DO_TEST(integer_weighted_cover_second_upper_unary);
 END_MAIN
