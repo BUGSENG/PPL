@@ -299,6 +299,26 @@ check_bounded_integer_model(const NNC_Polyhedron& ph,
 
 
 bool
+strict_positive_nonunit_sum_gap() {
+  // F=A+2B is integral on Z^2; 1/2<F<1 has no integral level.
+  const std::initializer_list<Integer_Facet> facets = {
+    {{{2, 4, 0}}, 1, INTEGER_GT}, {{{-1, -2, 0}}, -1, INTEGER_GT}
+  };
+  const NNC_Polyhedron ph = bounded_integer_model(2, facets);
+  return check_bounded_integer_model(ph, 2, facets, 0, {{3, 0, 0}}, 4);
+}
+
+bool
+strict_negative_nonunit_sum_gap() {
+  // Sign reflection gives -1<F<-1/2, with witness (-3/4,0).
+  const std::initializer_list<Integer_Facet> facets = {
+    {{{-2, -4, 0}}, 1, INTEGER_GT}, {{{1, 2, 0}}, -1, INTEGER_GT}
+  };
+  const NNC_Polyhedron ph = bounded_integer_model(2, facets);
+  return check_bounded_integer_model(ph, 2, facets, 0, {{-3, 0, 0}}, 4);
+}
+
+bool
 strict_negative_cutoff_integer_boundary() {
   // -1/2<F<=0 admits exactly (-2,1),(0,0),(2,-1) in the cube.
   const std::initializer_list<Integer_Facet> facets = {
@@ -359,6 +379,32 @@ strict_three_coordinate_lattice_slice() {
 }
 
 
+bool
+strict_rational_generator_and_cut_history() {
+  const Variable A(0);
+  Generator_System gs;
+  gs.insert(closure_point(A, 2));
+  gs.insert(closure_point(3*A, 2));
+  gs.insert(point(3*A, 4));
+  NNC_Polyhedron generated(gs); // Exactly 1/2<A<3/2, stored point is fractional.
+  const NNC_Polyhedron saved = generated;
+  const std::initializer_list<Integer_Facet> before = {
+    {{{2, 0, 0}}, 1, INTEGER_GT}, {{{-2, 0, 0}}, -3, INTEGER_GT}
+  };
+  const NNC_Polyhedron constraint_first = bounded_integer_model(1, before);
+  if (!check_bounded_integer_model(generated, 1, before, 1, {{3, 0, 0}}, 4)
+      || !check_bounded_integer_model(constraint_first, 1, before, 1,
+                                      {{3, 0, 0}}, 4))
+    return false;
+  generated.add_constraint(2*A < 2);
+  const std::initializer_list<Integer_Facet> after = {
+    {{{2, 0, 0}}, 1, INTEGER_GT}, {{{-2, 0, 0}}, -3, INTEGER_GT},
+    {{{-2, 0, 0}}, -2, INTEGER_GT}
+  };
+  return check_bounded_integer_model(generated, 1, after, 0, {{3, 0, 0}}, 4)
+    && check_bounded_integer_model(saved, 1, before, 1, {{3, 0, 0}}, 4);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -371,9 +417,12 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(strict_positive_nonunit_sum_gap);
+  DO_TEST(strict_negative_nonunit_sum_gap);
   DO_TEST(strict_negative_cutoff_integer_boundary);
   DO_TEST(strict_divisible_cutoff_excludes_boundary);
   DO_TEST(strict_coprime_oblique_equality_feasible);
   DO_TEST(strict_coprime_oblique_equality_infeasible);
   DO_TEST(strict_three_coordinate_lattice_slice);
+  DO_TEST(strict_rational_generator_and_cut_history);
 END_MAIN

@@ -665,10 +665,11 @@ PPL::Polyhedron::contains_integer_point() const {
       if (homogeneous_gcd != 1) {
         le /= homogeneous_gcd;
       }
-      // Further tighten the constraint if the inhomogeneous term
-      // was integer, i.e., if `homogeneous_gcd' divides `inhomogeneous'.
+      // Division truncates the constant towards zero. For integral L,
+      // L + b/g > 0 needs L + ceil(b/g) - 1 >= 0: decrement the truncated
+      // constant when b/g is integral or b is negative.
       gcd_assign(gcd, homogeneous_gcd, inhomogeneous);
-      if (gcd == homogeneous_gcd) {
+      if (gcd == homogeneous_gcd || inhomogeneous < 0) {
         le -= 1;
       }
       mip.add_constraint(le >= 0);
