@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <string>
 #include <fstream>
 #include <sstream>
+#include <initializer_list>
 
 using std::string;
 using std::fstream;
@@ -469,6 +470,270 @@ textbook_pricing_solved_roundtrip() {
   return pricing_roundtrip(MIP_Problem::PRICING_TEXTBOOK, true);
 }
 
+// Check the loaded model against exact mathematical answers, including states
+// whose cached feasible point predates a constraint or integrality change.
+bool
+load_mip_roundtrip(const MIP_Problem& original, MIP_Problem& restored) {
+  std::ostringstream out;
+  original.ascii_dump(out);
+  std::istringstream in(out.str());
+  return original.OK() && restored.ascii_load(in) && restored.OK()
+    && restored.space_dimension() == original.space_dimension()
+    && restored.optimization_mode() == original.optimization_mode()
+    && restored.integer_space_dimensions()
+       == original.integer_space_dimensions();
+}
+
+bool
+loaded_mip_optimum(MIP_Problem& restored, const Generator& expected,
+                   int numerator, int denominator = 1) {
+  if (restored.solve() != OPTIMIZED_MIP_PROBLEM)
+    return false;
+  Coefficient n;
+  Coefficient d;
+  restored.optimal_value(n, d);
+  if (d <= 0 || denominator*n != numerator*d)
+    return false;
+  const Generator& point = restored.optimizing_point();
+  if (!point.OK() || point != expected)
+    return false;
+  restored.evaluate_objective_function(point, n, d);
+  return restored.OK() && d > 0 && denominator*n == numerator*d;
+}
+
+MIP_Problem
+serialized_mixed_model() {
+  const Variable A(0), B(1);
+  Constraint_System cs;
+  cs.insert(A >= 0);
+  cs.insert(A <= 2);
+  cs.insert(B >= 0);
+  cs.insert(3*A + 2*B <= 7);
+  MIP_Problem problem(2, cs.begin(), cs.end(), 3*A + B, MAXIMIZATION);
+  problem.add_to_integer_space_dimensions(Variables_Set(A));
+  return problem;
+}
+
+bool
+mixed_integer_fractional_optimum_roundtrip() {
+  const Variable A(0), B(1);
+  // For A=0,1,2 the largest objective is 7/2,5,13/2 respectively.
+  // The unique optimum is (2,1/2), independently of serialized tableaux.
+  for (const bool solved : {false, true}) {
+    MIP_Problem original = serialized_mixed_model();
+    if (solved && original.solve() != OPTIMIZED_MIP_PROBLEM)
+      return false;
+    MIP_Problem restored;
+    if (!load_mip_roundtrip(original, restored)
+        || !loaded_mip_optimum(restored, point(4*A + B, 2), 13, 2))
+      return false;
+  }
+  return true;
+}
+
+bool
+pending_cut_after_mixed_optimum_roundtrip() {
+  const Variable A(0), B(1);
+  MIP_Problem original = serialized_mixed_model();
+  if (original.solve() != OPTIMIZED_MIP_PROBLEM)
+    return false;
+  original.add_constraint(B <= 0);
+  MIP_Problem restored;
+  // B is now zero.  A=2 uniquely attains objective 6.
+  return load_mip_roundtrip(original, restored)
+    && loaded_mip_optimum(restored, point(2*A + 0*B), 6);
+}
+
+bool
+pending_integrality_and_objective_roundtrip() {
+  const Variable A(0);
+  Constraint_System cs;
+  cs.insert(A >= 0);
+  cs.insert(2*A <= 3);
+  MIP_Problem original(1, cs.begin(), cs.end(), A, MAXIMIZATION);
+  if (original.solve() != OPTIMIZED_MIP_PROBLEM)
+    return false;
+  original.add_to_integer_space_dimensions(Variables_Set(A));
+  original.set_objective_function(A + 1);
+  MIP_Problem restored;
+  // The old real optimum 3/2 is no longer integral; the new answer is 1.
+  return load_mip_roundtrip(original, restored)
+    && loaded_mip_optimum(restored, point(A), 2);
+}
+
+bool
+pending_dimension_and_integer_cut_roundtrip() {
+  const Variable A(0), B(1);
+  Constraint_System cs;
+  cs.insert(A >= 0);
+  cs.insert(A <= 2);
+  MIP_Problem original(1, cs.begin(), cs.end(), A, MAXIMIZATION);
+  if (original.solve() != OPTIMIZED_MIP_PROBLEM)
+    return false;
+  original.add_space_dimensions_and_embed(1);
+  original.add_constraint(B >= 0);
+  original.add_constraint(2*B <= 3);
+  original.add_to_integer_space_dimensions(Variables_Set(B));
+  original.set_objective_function(A + 3*B);
+  MIP_Problem restored;
+  // The independent product [0,2] x {0,1} has unique optimum (2,1).
+  return load_mip_roundtrip(original, restored)
+    && loaded_mip_optimum(restored, point(2*A + B), 5);
+}
+
+bool
+integer_parity_infeasibility_roundtrip() {
+  const Variable A(0), B(1);
+  for (const bool solved : {false, true}) {
+    Constraint_System cs;
+    cs.insert(2*A == 1);
+    cs.insert(B >= 0);
+    MIP_Problem original(2, cs.begin(), cs.end(), B, MAXIMIZATION);
+    original.add_to_integer_space_dimensions(Variables_Set(A));
+    if (solved && original.solve() != UNFEASIBLE_MIP_PROBLEM)
+      return false;
+    MIP_Problem restored;
+    if (!load_mip_roundtrip(original, restored)
+        || restored.solve() != UNFEASIBLE_MIP_PROBLEM || !restored.OK())
+      return false;
+  }
+  return true;
+}
+
+bool
+integer_unbounded_ray_roundtrip() {
+  const Variable A(0), B(1);
+  for (const int sign : {-1, 1}) {
+    for (const bool minimize : {false, true}) {
+      Constraint_System cs;
+      cs.insert(2*sign*A >= 1);
+      cs.insert(2*sign*A <= 3);
+      cs.insert(B >= 0);
+      Linear_Expression objective(B);
+      if (minimize)
+        objective = -objective;
+      MIP_Problem original(2, cs.begin(), cs.end(), objective,
+                           minimize ? MINIMIZATION : MAXIMIZATION);
+      original.add_to_integer_space_dimensions(Variables_Set(A));
+      if (original.solve() != UNBOUNDED_MIP_PROBLEM)
+        return false;
+      MIP_Problem restored;
+      if (!load_mip_roundtrip(original, restored)
+          || restored.solve() != UNBOUNDED_MIP_PROBLEM)
+        return false;
+      // Integer A is sign.  The feasible upward B ray is independent.
+      // No optimizing point or optimal value is requested when unbounded.
+      const Generator& witness = restored.feasible_point();
+      if (!witness.OK() || !witness.is_point()
+          || witness.space_dimension() != 2 || witness.divisor() <= 0
+          || witness.coefficient(A) != sign*witness.divisor()
+          || witness.coefficient(B) < 0 || !restored.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+// Each rejection owns a fresh destination.  The load contract does not
+// promise a valid or unchanged destination after failure; it is not inspected.
+bool
+reject_mip_token(const string& valid, const char* token,
+                 bool following_value = false) {
+  string::size_type pos = valid.find(token);
+  if (pos == string::npos)
+    return false;
+  string::size_type length = string(token).size();
+  if (following_value) {
+    pos = valid.find_first_not_of(" \t\r\n", pos + length);
+    if (pos == string::npos)
+      return false;
+    const string::size_type end = valid.find_first_of(" \t\r\n", pos);
+    length = (end == string::npos ? valid.size() : end) - pos;
+  }
+  std::istringstream truncated(valid.substr(0, pos));
+  MIP_Problem missing;
+  if (missing.ascii_load(truncated))
+    return false;
+  string malformed(valid);
+  malformed.replace(pos, length, "unexpected_token");
+  std::istringstream in(malformed);
+  MIP_Problem rejected;
+  return !rejected.ascii_load(in);
+}
+
+bool
+mixed_serialization_control(string& valid) {
+  const Variable A(0), B(1);
+  MIP_Problem original = serialized_mixed_model();
+  if (original.solve() != OPTIMIZED_MIP_PROBLEM)
+    return false;
+  std::ostringstream out;
+  original.ascii_dump(out);
+  valid = out.str();
+  MIP_Problem restored;
+  return load_mip_roundtrip(original, restored)
+    && loaded_mip_optimum(restored, point(4*A + B, 2), 13, 2);
+}
+
+bool
+mip_header_tag_rejections() {
+  string valid;
+  if (!mixed_serialization_control(valid))
+    return false;
+  const char* const tokens[] = {
+    "external_space_dim:", "internal_space_dim:", "input_cs(",
+    "inherited_constraints:", "first_pending_constraint:",
+    "input_obj_function", "opt_mode", "initialized:", "pricing:",
+    "status:", "tableau"
+  };
+  bool ok = true;
+  for (const char* token : tokens)
+    ok &= reject_mip_token(valid, token);
+  return ok;
+}
+
+bool
+mip_numeric_field_rejections() {
+  string valid;
+  if (!mixed_serialization_control(valid))
+    return false;
+  const char* const fields[] = {
+    "external_space_dim:", "internal_space_dim:", "input_cs(",
+    "inherited_constraints:", "first_pending_constraint:",
+    "working_cost(", "base(", "mapping("
+  };
+  bool ok = true;
+  for (const char* field : fields)
+    ok &= reject_mip_token(valid, field, true);
+  return ok;
+}
+
+bool
+mip_state_enum_rejections() {
+  string valid;
+  if (!mixed_serialization_control(valid))
+    return false;
+  const char* const fields[] = {"opt_mode", "initialized:",
+                                "pricing:", "status:"};
+  bool ok = true;
+  for (const char* field : fields)
+    ok &= reject_mip_token(valid, field, true);
+  return ok;
+}
+
+bool
+mip_working_state_tag_rejections() {
+  string valid;
+  if (!mixed_serialization_control(valid))
+    return false;
+  const char* const tokens[] = {"working_cost(", "base(", "last_generator",
+                                "mapping(", "integer_variables", "->"};
+  bool ok = true;
+  for (const char* token : tokens)
+    ok &= reject_mip_token(valid, token);
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -488,4 +753,14 @@ BEGIN_MAIN
   DO_TEST(exact_pricing_solved_roundtrip);
   DO_TEST(textbook_pricing_pending_roundtrip);
   DO_TEST(textbook_pricing_solved_roundtrip);
+  DO_TEST(mixed_integer_fractional_optimum_roundtrip);
+  DO_TEST(pending_cut_after_mixed_optimum_roundtrip);
+  DO_TEST(pending_integrality_and_objective_roundtrip);
+  DO_TEST(pending_dimension_and_integer_cut_roundtrip);
+  DO_TEST(integer_parity_infeasibility_roundtrip);
+  DO_TEST(integer_unbounded_ray_roundtrip);
+  DO_TEST(mip_header_tag_rejections);
+  DO_TEST(mip_numeric_field_rejections);
+  DO_TEST(mip_state_enum_rejections);
+  DO_TEST(mip_working_state_tag_rejections);
 END_MAIN
