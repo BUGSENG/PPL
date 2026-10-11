@@ -977,6 +977,363 @@ bool finite_quotient_across_zero() {
   return extended_interval_arithmetic(13);
 }
 
+
+using Metric_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+
+// Set a known irrational precision, restoring the caller's setting on exit.
+struct Metric_Precision_Guard {
+  const unsigned saved;
+  Metric_Precision_Guard() : saved(irrational_precision()) {
+    set_irrational_precision(16);
+  }
+  ~Metric_Precision_Guard() {
+    set_irrational_precision(saved);
+  }
+};
+
+Rational_Box
+metric_box(dimension_type dim, std::initializer_list<Constraint> constraints) {
+  Rational_Box result(dim);
+  for (const Constraint& c : constraints) {
+    result.add_constraint(c);
+  }
+  return result;
+}
+
+// Exercise the result-type, explicit intermediate-type and supplied-temporary
+// overloads. All three consume the same independently specified endpoint norm.
+bool
+invoke_box_metric(unsigned metric, unsigned form, Metric_Number& result,
+                  const Rational_Box& x, const Rational_Box& y,
+                  Rounding_Dir rounding) {
+  if (form == 0) {
+    if (metric == 0) {
+      return rectilinear_distance_assign(result, x, y, rounding);
+    }
+    if (metric == 1) {
+      return euclidean_distance_assign(result, x, y, rounding);
+    }
+    return l_infinity_distance_assign(result, x, y, rounding);
+  }
+  if (form == 1) {
+    if (metric == 0) {
+      return rectilinear_distance_assign<long double>
+        (result, x, y, rounding);
+    }
+    if (metric == 1) {
+      return euclidean_distance_assign<long double>
+        (result, x, y, rounding);
+    }
+    return l_infinity_distance_assign<long double>
+      (result, x, y, rounding);
+  }
+  Metric_Number temporary0, temporary1, temporary2;
+  if (metric == 0) {
+    return rectilinear_distance_assign(result, x, y, rounding,
+                                       temporary0, temporary1, temporary2);
+  }
+  if (metric == 1) {
+    return euclidean_distance_assign(result, x, y, rounding,
+                                     temporary0, temporary1, temporary2);
+  }
+  return l_infinity_distance_assign(result, x, y, rounding,
+                                    temporary0, temporary1, temporary2);
+}
+
+// A Box metric compares corresponding numerical endpoints. Equal infinities
+// contribute zero; unequal infinities contribute infinity. The literal finite
+// endpoint differences have norms sum(|d|), sqrt(sum(d*d)), and max(|d|).
+// For the Euclidean norm, its square is an independent exact rational oracle.
+bool
+check_box_metric(const Rational_Box& x, const Rational_Box& y, bool defined,
+                 bool infinite, const mpq_class& l1,
+                 const mpq_class& l2_squared, const mpq_class& linfinity) {
+  const Metric_Precision_Guard precision;
+  const Rational_Box saved_x(x), saved_y(y);
+  bool ok = true;
+  for (bool reverse : {false, true}) {
+    const Rational_Box& first = reverse ? y : x;
+    const Rational_Box& second = reverse ? x : y;
+    for (Rounding_Dir rounding : {ROUND_DOWN, ROUND_UP}) {
+      for (unsigned metric = 0; metric != 3; ++metric) {
+        for (unsigned form = 0; form != 3; ++form) {
+          Metric_Number result(7, ROUND_NOT_NEEDED);
+          const bool actual_defined
+            = invoke_box_metric(metric, form, result, first, second, rounding);
+          bool value_ok = actual_defined == defined;
+          if (defined && actual_defined) {
+            if (infinite) {
+              value_ok &= is_plus_infinity(result);
+            }
+            else if (is_not_a_number(result) || infinity_sign(result) != 0) {
+              value_ok = false;
+            }
+            else {
+              const mpq_class& value = result.raw_value();
+              value_ok &= value >= 0;
+              if (metric == 0) {
+                value_ok &= value == l1;
+              }
+              else if (metric == 1) {
+                value_ok &= value*value == l2_squared;
+              }
+              else {
+                value_ok &= value == linfinity;
+              }
+            }
+          }
+          if (!value_ok) {
+            nout << "Box metric mismatch: reverse=" << reverse
+                 << " rounding=" << rounding << " metric=" << metric
+                 << " overload=" << form << " defined=" << actual_defined
+                 << " value=" << result << endl;
+          }
+          ok &= value_ok;
+        }
+      }
+    }
+  }
+  return ok && x == saved_x && y == saved_y && x.OK() && y.OK();
+}
+
+bool
+box_metric_incompatible_dimensions() {
+  return check_box_metric(Rational_Box(1), Rational_Box(2),
+                          false, false, 0, 0, 0);
+}
+
+bool
+box_metric_zero_dimensional_universes() {
+  return check_box_metric(Rational_Box(0), Rational_Box(0),
+                          true, false, 0, 0, 0);
+}
+
+bool
+box_metric_zero_dimensional_empty_sets() {
+  return check_box_metric(Rational_Box(0, EMPTY), Rational_Box(0, EMPTY),
+                          true, false, 0, 0, 0);
+}
+
+bool
+box_metric_zero_dimensional_empty_and_universe() {
+  return check_box_metric(Rational_Box(0, EMPTY), Rational_Box(0),
+                          true, true, 0, 0, 0);
+}
+
+bool
+box_metric_positive_dimensional_empty_sets() {
+  return check_box_metric(Rational_Box(3, EMPTY), Rational_Box(3, EMPTY),
+                          true, false, 0, 0, 0);
+}
+
+bool
+box_metric_positive_dimensional_empty_and_bounded() {
+  const Variable A(0), B(1);
+  const Rational_Box bounded_box = metric_box(2, {A >= -1, A <= 2, B == 3});
+  return check_box_metric(Rational_Box(2, EMPTY), bounded_box,
+                          true, true, 0, 0, 0);
+}
+
+bool
+box_metric_matching_lower_half_lines() {
+  const Variable A(0);
+  // Only the upper endpoints differ: |4-1|=3.
+  return check_box_metric(metric_box(1, {A <= 1}), metric_box(1, {A <= 4}),
+                          true, false, 3, 9, 3);
+}
+
+bool
+box_metric_matching_upper_half_lines() {
+  const Variable A(0);
+  // Only the lower endpoints differ: |3-(-1)|=4.
+  return check_box_metric(metric_box(1, {A >= -1}), metric_box(1, {A >= 3}),
+                          true, false, 4, 16, 4);
+}
+
+bool
+box_metric_mismatched_lower_infinity() {
+  const Variable A(0);
+  return check_box_metric(metric_box(1, {A >= 0, A <= 1}),
+                          metric_box(1, {A <= 1}), true, true, 0, 0, 0);
+}
+
+bool
+box_metric_mismatched_upper_infinity() {
+  const Variable A(0);
+  return check_box_metric(metric_box(1, {A >= 0, A <= 1}),
+                          metric_box(1, {A >= 0}), true, true, 0, 0, 0);
+}
+
+bool
+box_metric_opposing_half_lines() {
+  const Variable A(0);
+  return check_box_metric(metric_box(1, {A <= 0}), metric_box(1, {A >= 0}),
+                          true, true, 0, 0, 0);
+}
+
+bool
+box_metric_pythagorean_endpoint_differences() {
+  const Variable A(0);
+  // Endpoint vectors (0,2) and (-3,6) differ by (3,4): norms 7,5,4.
+  return check_box_metric(metric_box(1, {A >= 0, A <= 2}),
+                          metric_box(1, {A >= -3, A <= 6}),
+                          true, false, 7, 25, 4);
+}
+
+bool
+box_metric_dyadic_three_coordinate_differences() {
+  const Variable A(0), B(1), C(2);
+  const Rational_Box first = metric_box(3,
+    {A >= 0, A <= 2, B >= 0, B <= 2, C >= 0, C <= 2});
+  const Rational_Box second = metric_box(3,
+    {2*A >= -1, A <= 2, B >= 0, B <= 3, C >= -1, C <= 2});
+  // The six endpoint differences are (1/2,0,0,1,1,0).
+  // Their sum is 5/2, squared Euclidean norm 9/4, and maximum 1.
+  return check_box_metric(first, second, true, false,
+                          mpq_class(5, 2), mpq_class(9, 4), 1);
+}
+
+bool
+box_metric_equal_numerical_open_and_closed_bounds() {
+  const Variable A(0);
+  // Openness changes the represented set, but not its numerical endpoints.
+  return check_box_metric(metric_box(1, {A >= -1, A <= 2}),
+                          metric_box(1, {A > -1, A < 2}),
+                          true, false, 0, 0, 0);
+}
+
+bool
+box_metric_common_free_coordinate() {
+  const Variable A(0), C(2);
+  // The free B coordinate contributes zero, while A and C give (3,0,0,4).
+  const Rational_Box first = metric_box(3, {A >= 0, A <= 2, C >= -1, C <= 3});
+  const Rational_Box second = metric_box(3, {A >= -3, A <= 2, C >= -1, C <= 7});
+  bool ok = check_box_metric(first, second, true, false, 7, 25, 4);
+  ok &= check_box_metric(Rational_Box(3), Rational_Box(3),
+                        true, false, 0, 0, 0);
+  return ok;
+}
+
+bool
+box_metric_irrational_euclidean_bracketing() {
+  const Metric_Precision_Guard precision;
+  const Variable A(0);
+  const Rational_Box first = metric_box(1, {A >= 0, A <= 1});
+  const Rational_Box second = metric_box(1, {A >= -1, A <= 2});
+  const Rational_Box saved_first(first), saved_second(second);
+  bool ok = true;
+  // Endpoint differences (1,1) give sqrt(2). Since (7/5)^2<2<(3/2)^2,
+  // exact squaring checks both directed rational approximations independently.
+  for (bool reverse : {false, true}) {
+    for (unsigned form = 0; form != 3; ++form) {
+      Metric_Number lower, upper;
+      const Rational_Box& x = reverse ? second : first;
+      const Rational_Box& y = reverse ? first : second;
+      const bool down = invoke_box_metric(1, form, lower, x, y, ROUND_DOWN);
+      const bool up = invoke_box_metric(1, form, upper, x, y, ROUND_UP);
+      if (!down || !up || is_not_a_number(lower) || is_not_a_number(upper)
+          || infinity_sign(lower) != 0 || infinity_sign(upper) != 0) {
+        ok = false;
+        continue;
+      }
+      const mpq_class& lo = lower.raw_value();
+      const mpq_class& hi = upper.raw_value();
+      ok &= lo >= mpq_class(7, 5) && lo*lo <= 2
+        && hi <= mpq_class(3, 2) && hi*hi >= 2 && lo <= hi;
+    }
+  }
+  return ok && first == saved_first && second == saved_second
+    && first.OK() && second.OK();
+}
+
+bool
+translated_universal_already_below_cutoff() {
+  for (int shift : {-8, 3, 11}) {
+    for (bool lower_open : {false, true}) {
+      for (bool upper_open : {false, true}) {
+        const auto source = bounded<Rational_Interval>(shift - 6, shift - 4,
+                                                       lower_open, upper_open);
+        const auto witnesses = bounded<Rational_Interval>(shift - 3, shift - 1,
+                                                          upper_open, lower_open);
+        const auto saved = witnesses;
+        auto actual = source;
+        actual.refine_universal(LESS_OR_EQUAL, witnesses);
+        // Every source value <= shift-4 < shift-3 <= every witness value.
+        if (!interval_matches(actual, source) || witnesses != saved)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+translated_universal_already_above_cutoff() {
+  for (int shift : {-11, -3, 8}) {
+    for (bool lower_open : {false, true}) {
+      for (bool upper_open : {false, true}) {
+        const auto source = bounded<Rational_Interval>(shift + 4, shift + 6,
+                                                       lower_open, upper_open);
+        const auto witnesses = bounded<Rational_Interval>(shift + 1, shift + 3,
+                                                          upper_open, lower_open);
+        const auto saved = witnesses;
+        auto actual = source;
+        actual.refine_universal(GREATER_THAN, witnesses);
+        // Every source value >= shift+4 > shift+3 >= every witness value.
+        if (!interval_matches(actual, source) || witnesses != saved)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+translated_universal_nonstrict_touching_cutoff() {
+  for (int shift : {-7, 0, 9}) {
+    const auto source = bounded<Rational_Interval>(shift, shift + 2);
+    for (bool lower_open : {false, true}) {
+      for (bool upper_open : {false, true}) {
+        const auto witnesses = bounded<Rational_Interval>(shift - 2, shift,
+                                                          lower_open, upper_open);
+        const auto saved = witnesses;
+        auto actual = source;
+        actual.refine_universal(GREATER_OR_EQUAL, witnesses);
+        // Equality at the shared closed source endpoint is allowed.
+        if (!interval_matches(actual, source) || witnesses != saved)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+translated_universal_strict_touching_cutoff() {
+  for (int shift : {-9, 2, 7}) {
+    for (bool unattained : {false, true}) {
+      const auto left = bounded<Rational_Interval>(shift - 2, shift);
+      const auto right = bounded<Rational_Interval>(shift, shift + 2,
+                                                    unattained, false);
+      auto less = left;
+      less.refine_universal(LESS_THAN, right);
+      const auto expected_less = bounded<Rational_Interval>(shift - 2, shift,
+                                                             false, !unattained);
+      const auto lower_witnesses = bounded<Rational_Interval>(shift - 2, shift,
+                                                              false, unattained);
+      auto greater = bounded<Rational_Interval>(shift, shift + 2);
+      greater.refine_universal(GREATER_THAN, lower_witnesses);
+      const auto expected_greater = bounded<Rational_Interval>(shift, shift + 2,
+                                                                !unattained, false);
+      // A strict universal cut retains the shared source endpoint exactly
+      // when the corresponding witness endpoint cannot be attained.
+      if (!interval_matches(less, expected_less)
+          || !interval_matches(greater, expected_greater)) return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1016,4 +1373,24 @@ BEGIN_MAIN
   DO_TEST(finite_quotient_infinite_divisor);
   DO_TEST(finite_quotient_open_zero_endpoint);
   DO_TEST(finite_quotient_across_zero);
+  DO_TEST(box_metric_incompatible_dimensions);
+  DO_TEST(box_metric_zero_dimensional_universes);
+  DO_TEST(box_metric_zero_dimensional_empty_sets);
+  DO_TEST(box_metric_zero_dimensional_empty_and_universe);
+  DO_TEST(box_metric_positive_dimensional_empty_sets);
+  DO_TEST(box_metric_positive_dimensional_empty_and_bounded);
+  DO_TEST(box_metric_matching_lower_half_lines);
+  DO_TEST(box_metric_matching_upper_half_lines);
+  DO_TEST(box_metric_mismatched_lower_infinity);
+  DO_TEST(box_metric_mismatched_upper_infinity);
+  DO_TEST(box_metric_opposing_half_lines);
+  DO_TEST(box_metric_pythagorean_endpoint_differences);
+  DO_TEST(box_metric_dyadic_three_coordinate_differences);
+  DO_TEST(box_metric_equal_numerical_open_and_closed_bounds);
+  DO_TEST(box_metric_common_free_coordinate);
+  DO_TEST(box_metric_irrational_euclidean_bracketing);
+  DO_TEST(translated_universal_already_below_cutoff);
+  DO_TEST(translated_universal_already_above_cutoff);
+  DO_TEST(translated_universal_nonstrict_touching_cutoff);
+  DO_TEST(translated_universal_strict_touching_cutoff);
 END_MAIN
