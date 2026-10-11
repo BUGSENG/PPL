@@ -399,6 +399,122 @@ test15() {
   return ok;
 }
 
+bool
+exact_high_base_input(const char* input_text, int numerator, int denominator,
+                      const char* expected_residual = "") {
+  std::istringstream stream(input_text);
+  Checked_Number<mpq_class, Test_Extended_Number_Policy> parsed;
+  const Result result = input(parsed, stream, ROUND_UP);
+  // Inspect a finite payload only after the exact normal Result is known.
+  if (result != V_EQ)
+    return false;
+  const mpq_class expected(numerator, denominator);
+  const bool exact = parsed.raw_value() == expected;
+  stream.clear();
+  std::string residual;
+  std::getline(stream, residual, '\0');
+  if (!exact || residual != expected_residual) {
+    nout << "high-base input mismatch: " << input_text
+         << ", expected=" << expected << ", actual=" << parsed.raw_value()
+         << ", residual=" << residual << endl;
+    return false;
+  }
+  return true;
+}
+
+bool
+high_base_fractional_digits() {
+  return exact_high_base_input("36^^a.b", 371, 36)
+    && exact_high_base_input("36^^J.k", 176, 9)
+    && exact_high_base_input("27^^q.1", 703, 27)
+    && exact_high_base_input("32^^V.u", 511, 16)
+    && exact_high_base_input("-36^^a.B", -371, 36);
+}
+
+bool
+high_base_explicit_fractional_exponents() {
+  return exact_high_base_input("36^^a.b*^2", 13356, 1)
+    && exact_high_base_input("36^^j.k*^-1", 44, 81)
+    && exact_high_base_input("27^^q.1*^-2", 703, 19683)
+    && exact_high_base_input("32^^v.u*^1", 1022, 1);
+}
+
+bool
+exponent_letter_digit_boundary() {
+  // e is an exponent marker in base14, but a digit (14) in base15.
+  return exact_high_base_input("14^^1e2", 196, 1)
+    && exact_high_base_input("15^^1e2", 437, 1)
+    && exact_high_base_input("15^^1.e2", 437, 225)
+    && exact_high_base_input("15^^1*^2", 225, 1)
+    && exact_high_base_input("14^^1.0E+2", 196, 1);
+}
+
+bool
+binary_exponent_and_high_base_p_digit() {
+  // Hexadecimal p scales by2; in base26 p is the ordinary digit25.
+  return exact_high_base_input("16^^1.8p+2", 6, 1)
+    && exact_high_base_input("0X1.8P-1", 3, 4)
+    && exact_high_base_input("26^^p.1", 651, 26)
+    && exact_high_base_input("26^^P.1*^1", 651, 1);
+}
+
+bool
+mixed_base_fraction_ratios() {
+  return exact_high_base_input("36^^a.b/16^^2.8", 371, 90)
+    && exact_high_base_input("36^^a.b/-0x2.8", -371, 90)
+    && exact_high_base_input("16^^1.fp-2/3^^2.1", 93, 448)
+    && exact_high_base_input("27^^q.1/36^^j.k", 703, 528);
+}
+
+bool
+rational_exponent_cancellation() {
+  return exact_high_base_input("36^^a.b*^3/36^^j.k*^2", 3339, 176)
+    && exact_high_base_input("36^^a.b*^-2/36^^j.k*^-3", 3339, 176)
+    && exact_high_base_input("16^^1.8p+3/16^^0.8p-1", 48, 1)
+    && exact_high_base_input("16^^1.8*^2/16^^0.8p+4", 48, 1);
+}
+
+bool
+high_base_delimiters_and_reused_destination() {
+  std::istringstream stream("36^^a.b,27^^q.1;16^^1.8p2 tail");
+  Checked_Number<mpq_class, Test_Extended_Number_Policy> parsed;
+  char separator;
+  if (input(parsed, stream, ROUND_UP) != V_EQ
+      || parsed.raw_value() != mpq_class(371, 36)
+      || !stream.get(separator) || separator != ',')
+    return false;
+  if (input(parsed, stream, ROUND_DOWN) != V_EQ
+      || parsed.raw_value() != mpq_class(703, 27)
+      || !stream.get(separator) || separator != ';')
+    return false;
+  if (input(parsed, stream, ROUND_IGNORE) != V_EQ
+      || parsed.raw_value() != mpq_class(6))
+    return false;
+  std::string residual;
+  std::getline(stream, residual, '\0');
+  return residual == " tail"
+    && exact_high_base_input("36^^a.b!", 371, 36, "!")
+    && exact_high_base_input("27^^q.1  next", 703, 27, "  next");
+}
+
+bool
+malformed_high_base_terminators() {
+  const char* const malformed[] = {
+    "36^x", "36^^", "36^^.", "36^^a*^", "36^^a*^+?",
+    "36^^a*^+-1", "36^^a/", "36^^a/36^^", "36^^a/36^^.?",
+    "25^^o.1p2", "17^^g.1P-1"
+  };
+  bool ok = true;
+  for (const char* text : malformed) {
+    std::istringstream stream(text);
+    Checked_Number<mpq_class, Test_Extended_Number_Policy> parsed;
+    const Result result = input(parsed, stream, ROUND_UP);
+    // No value or residual contract is imposed after a parsing error.
+    ok = (result == V_CVT_STR_UNK) && ok;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -417,4 +533,12 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(test15);
+  DO_TEST(high_base_fractional_digits);
+  DO_TEST(high_base_explicit_fractional_exponents);
+  DO_TEST(exponent_letter_digit_boundary);
+  DO_TEST(binary_exponent_and_high_base_p_digit);
+  DO_TEST(mixed_base_fraction_ratios);
+  DO_TEST(rational_exponent_cancellation);
+  DO_TEST(high_base_delimiters_and_reused_destination);
+  DO_TEST(malformed_high_base_terminators);
 END_MAIN
