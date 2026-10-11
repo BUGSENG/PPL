@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
+#include <initializer_list>
 
 namespace {
 
@@ -190,6 +192,173 @@ test09() {
   return !ph.is_empty() && !ph.contains_integer_point();
 }
 
+
+// The finite cube makes complete enumeration an independent integer oracle.
+// Strict comparisons are evaluated directly in GMP, without row tightening.
+enum Integer_Facet_Relation { INTEGER_GT, INTEGER_GE, INTEGER_EQ };
+
+struct Integer_Facet {
+  std::array<int, 3> coefficients;
+  int rhs;
+  Integer_Facet_Relation relation;
+};
+
+bool
+satisfies_integer_facets(std::initializer_list<Integer_Facet> facets,
+                        const std::array<int, 3>& numerators,
+                        int denominator) {
+  for (const Integer_Facet& facet : facets) {
+    mpz_class lhs(0);
+    auto coordinate = numerators.begin();
+    for (int coefficient : facet.coefficients) {
+      lhs += mpz_class(coefficient) * *coordinate;
+      ++coordinate;
+    }
+    const mpz_class rhs = mpz_class(facet.rhs) * denominator;
+    if ((facet.relation == INTEGER_GT && lhs <= rhs)
+        || (facet.relation == INTEGER_GE && lhs < rhs)
+        || (facet.relation == INTEGER_EQ && lhs != rhs))
+      return false;
+  }
+  return true;
+}
+
+NNC_Polyhedron
+bounded_integer_model(dimension_type dimension,
+                      std::initializer_list<Integer_Facet> facets) {
+  NNC_Polyhedron ph(dimension, UNIVERSE);
+  for (dimension_type i = 0; i < dimension; ++i) {
+    ph.add_constraint(Variable(i) >= -2);
+    ph.add_constraint(Variable(i) <= 2);
+  }
+  for (const Integer_Facet& facet : facets) {
+    Linear_Expression lhs;
+    dimension_type i = 0;
+    for (int coefficient : facet.coefficients) {
+      if (i < dimension)
+        lhs += coefficient * Variable(i);
+      ++i;
+    }
+    if (facet.relation == INTEGER_GT)
+      ph.add_constraint(lhs > facet.rhs);
+    else if (facet.relation == INTEGER_GE)
+      ph.add_constraint(lhs >= facet.rhs);
+    else
+      ph.add_constraint(lhs == facet.rhs);
+  }
+  return ph;
+}
+
+bool
+check_bounded_integer_model(const NNC_Polyhedron& ph,
+                            dimension_type dimension,
+                            std::initializer_list<Integer_Facet> facets,
+                            unsigned expected_count,
+                            const std::array<int, 3>& rational_numerators,
+                            int rational_denominator) {
+  if (dimension == 0 || dimension > 3 || ph.space_dimension() != dimension
+      || rational_denominator <= 0
+      || !satisfies_integer_facets(facets, rational_numerators,
+                                  rational_denominator))
+    return false;
+  unsigned count = 0;
+  const int b_radius = dimension >= 2 ? 2 : 0;
+  const int c_radius = dimension == 3 ? 2 : 0;
+  for (int a = -2; a <= 2; ++a)
+    for (int b = -b_radius; b <= b_radius; ++b)
+      for (int c = -c_radius; c <= c_radius; ++c)
+        if (satisfies_integer_facets(facets, {{a, b, c}}, 1))
+          ++count;
+  if (count != expected_count)
+    return false;
+  // Query before is_empty(), generator extraction or membership observers.
+  const bool actual = ph.contains_integer_point();
+  Linear_Expression rational_point;
+  dimension_type i = 0;
+  for (int numerator : rational_numerators) {
+    if (i < dimension) {
+      if (numerator < -2*rational_denominator
+          || numerator > 2*rational_denominator)
+        return false;
+      rational_point += numerator * Variable(i);
+    }
+    else if (numerator != 0)
+      return false;
+    ++i;
+  }
+  const bool includes_rational_witness
+    = ph.relation_with(point(rational_point, rational_denominator))
+        .implies(Poly_Gen_Relation::subsumes());
+  nout << "enumerated integer points=" << count
+       << ", contains_integer_point=" << actual
+       << ", rational witness=" << includes_rational_witness << endl;
+  return actual == (expected_count != 0) && includes_rational_witness
+    && !ph.is_empty() && ph.OK();
+}
+
+
+
+bool
+strict_negative_cutoff_integer_boundary() {
+  // -1/2<F<=0 admits exactly (-2,1),(0,0),(2,-1) in the cube.
+  const std::initializer_list<Integer_Facet> facets = {
+    {{{2, 4, 0}}, -1, INTEGER_GT}, {{{-1, -2, 0}}, 0, INTEGER_GE}
+  };
+  const NNC_Polyhedron ph = bounded_integer_model(2, facets);
+  return check_bounded_integer_model(ph, 2, facets, 3, {{-1, 0, 0}}, 4);
+}
+
+bool
+strict_divisible_cutoff_excludes_boundary() {
+  // F=A-B: the open strip 0<F<1 loses both integer boundary levels.
+  const std::initializer_list<Integer_Facet> strict_facets = {
+    {{{3, -3, 0}}, 0, INTEGER_GT}, {{{-3, 3, 0}}, -3, INTEGER_GT}
+  };
+  const std::initializer_list<Integer_Facet> closed_facets = {
+    {{{3, -3, 0}}, 0, INTEGER_GE}, {{{-3, 3, 0}}, -3, INTEGER_GE}
+  };
+  const NNC_Polyhedron open = bounded_integer_model(2, strict_facets);
+  const NNC_Polyhedron closed = bounded_integer_model(2, closed_facets);
+  return check_bounded_integer_model(open, 2, strict_facets, 0,
+                                     {{1, 0, 0}}, 2)
+    && check_bounded_integer_model(closed, 2, closed_facets, 9,
+                                  {{1, 0, 0}}, 2);
+}
+
+bool
+strict_coprime_oblique_equality_feasible() {
+  // F=A+2B must be 1; 2A-B=2 then gives the unique integer (1,0).
+  const std::initializer_list<Integer_Facet> facets = {
+    {{{3, 6, 0}}, 1, INTEGER_GT}, {{{-1, -2, 0}}, -1, INTEGER_GE},
+    {{{2, -1, 0}}, 2, INTEGER_EQ}
+  };
+  const NNC_Polyhedron ph = bounded_integer_model(2, facets);
+  return check_bounded_integer_model(ph, 2, facets, 1, {{14, -2, 0}}, 15);
+}
+
+bool
+strict_coprime_oblique_equality_infeasible() {
+  // F=1 and 2A-B=1 imply 5B=1, excluding all integer pairs.
+  const std::initializer_list<Integer_Facet> facets = {
+    {{{3, 6, 0}}, 1, INTEGER_GT}, {{{-1, -2, 0}}, -1, INTEGER_GE},
+    {{{2, -1, 0}}, 1, INTEGER_EQ}
+  };
+  const NNC_Polyhedron ph = bounded_integer_model(2, facets);
+  return check_bounded_integer_model(ph, 2, facets, 0, {{8, 1, 0}}, 15);
+}
+
+bool
+strict_three_coordinate_lattice_slice() {
+  // F=A-B+C=1 gives 3A+2B=2; only (A,B,C)=(0,1,2) fits the cube.
+  const std::initializer_list<Integer_Facet> facets = {
+    {{{4, -4, 4}}, 1, INTEGER_GT}, {{{-1, 1, -1}}, -1, INTEGER_GE},
+    {{{2, 3, -1}}, 1, INTEGER_EQ}
+  };
+  const NNC_Polyhedron ph = bounded_integer_model(3, facets);
+  return check_bounded_integer_model(ph, 3, facets, 1, {{1, 0, 0}}, 2);
+}
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -202,4 +371,9 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(strict_negative_cutoff_integer_boundary);
+  DO_TEST(strict_divisible_cutoff_excludes_boundary);
+  DO_TEST(strict_coprime_oblique_equality_feasible);
+  DO_TEST(strict_coprime_oblique_equality_infeasible);
+  DO_TEST(strict_three_coordinate_lattice_slice);
 END_MAIN
