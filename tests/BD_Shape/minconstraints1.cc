@@ -368,9 +368,9 @@ basis_dyadic_scale(int exponent, Coefficient& numerator,
     numerator <<= exponent;
 }
 
+template <typename Base>
 int
 basis_small_exponent() {
-  typedef TBD_Shape::coefficient_type_base Base;
   if constexpr (std::is_floating_point<Base>::value
                 && std::numeric_limits<Base>::radix == 2) {
     return std::numeric_limits<Base>::has_denorm == std::denorm_present
@@ -437,7 +437,9 @@ check_basis_strip(const Coefficient& numerator,
 bool
 test10() {
   Coefficient numerator, denominator;
-  basis_dyadic_scale(basis_small_exponent(), numerator, denominator);
+  basis_dyadic_scale(
+    basis_small_exponent<TBD_Shape::coefficient_type_base>(),
+    numerator, denominator);
   // The smallest supported positive binary bound still distinguishes all
   // four vertices. No choice of a minimized basis is prescribed.
   return check_basis_strip(numerator, denominator);
@@ -493,7 +495,9 @@ bool
 test13() {
   const Variable A(0), B(1), C(2), D(3), E(4);
   Coefficient numerator, denominator;
-  basis_dyadic_scale(basis_small_exponent(), numerator, denominator);
+  basis_dyadic_scale(
+    basis_small_exponent<TBD_Shape::coefficient_type_base>(),
+    numerator, denominator);
   const Coefficient large = basis_wide_offset();
   Constraint_System input;
   input.insert(A-B == large);
@@ -553,7 +557,9 @@ bool
 test15() {
   const Variable A(0), B(1), C(2), D(3);
   Coefficient numerator, denominator;
-  basis_dyadic_scale(basis_small_exponent(), numerator, denominator);
+  basis_dyadic_scale(
+    basis_small_exponent<TBD_Shape::coefficient_type_base>(),
+    numerator, denominator);
   Constraint_System input;
   input.insert(denominator*(A-B) == numerator);
   input.insert(denominator*(B-C) >= numerator);
@@ -579,7 +585,9 @@ bool
 test16() {
   const Variable A(0), B(1), C(2);
   Coefficient numerator, denominator;
-  basis_dyadic_scale(basis_small_exponent(), numerator, denominator);
+  basis_dyadic_scale(
+    basis_small_exponent<TBD_Shape::coefficient_type_base>(),
+    numerator, denominator);
   TBD_Shape actual(3);
   actual.add_constraints(basis_strip_constraints(numerator, denominator));
   const C_Polyhedron whole = basis_strip_polygon(numerator, denominator);
@@ -607,7 +615,9 @@ bool
 test17() {
   const Variable A(0), B(1), C(2);
   Coefficient numerator, denominator;
-  basis_dyadic_scale(basis_small_exponent(), numerator, denominator);
+  basis_dyadic_scale(
+    basis_small_exponent<TBD_Shape::coefficient_type_base>(),
+    numerator, denominator);
   Constraint_System input;
   input.insert(denominator*(A-B) <= numerator);
   input.insert(denominator*(B-C) <= numerator);
