@@ -262,6 +262,34 @@ test10() {
   return ok;
 }
 
+// Fixed rational suffix coordinates introduce no independent generator rows.
+bool
+minimized_fractional_singleton_suffix() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Grid_Generator_System ggs;
+  ggs.insert(grid_point(15*A - 10*B + 6*C - 5*D, 30));
+  Grid actual(ggs);
+  const Grid saved(actual);
+  static_cast<void>(actual.minimized_grid_generators());
+  actual.remove_higher_space_dimensions(2);
+
+  Grid expected(2);
+  expected.add_congruence((2*A %= 1) / 0);
+  expected.add_congruence((3*B %= -1) / 0);
+  Grid original(4);
+  original.add_congruence((2*A %= 1) / 0);
+  original.add_congruence((3*B %= -1) / 0);
+  original.add_congruence((5*C %= 1) / 0);
+  original.add_congruence((6*D %= -1) / 0);
+  bool ok = actual == expected && actual.space_dimension() == 2;
+  ok &= actual.OK() && saved == original && saved.OK();
+  print_congruences(actual, "*** fixed rational suffix projection ***");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -275,4 +303,5 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(minimized_fractional_singleton_suffix);
 END_MAIN
