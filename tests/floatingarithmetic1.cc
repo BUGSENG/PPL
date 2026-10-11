@@ -953,6 +953,412 @@ bool quad_short_mantissas() {
   return ok;
 }
 
+// Undefined remainder operations are requested only with their checks active.
+// In particular, Extended_Number_Policy alone does not check infinite modulus.
+struct Extended_Modulo_Policy : Extended_Arithmetic_Policy {
+  static constexpr bool check_inf_mod = true;
+};
+using Modulo_Rational = Checked_Number<mpq_class, Extended_Modulo_Policy>;
+using Extended_Integer = Checked_Number<mpz_class, Extended_Modulo_Policy>;
+using Finite_Integer = Checked_Number<mpz_class, Check_Overflow_Policy<mpz_class>>;
+using Bounded_Integer = Checked_Number<int, Check_Overflow_Policy<int>>;
+
+bool special_cause(Result result, Result expected) {
+  // Backends may additionally mark a NaN as unrepresentable. Neither case
+  // licenses reading the numerical payload of the failed operation.
+  const bool ok = result_class(result) == VC_NAN
+    && (result - V_UNREPRESENTABLE) == expected;
+  if (!ok) nout << "special cause: " << result << " expected " << expected << '\n';
+  return ok;
+}
+
+bool finite_exact_payload_result(Result result, bool strict = false) {
+  // ROUND_IGNORE may report a conservative relation even when the payload
+  // is an exact GMP value. A strict request must identify equality exactly.
+  return result_class(result) == VC_NORMAL
+    && (result & (V_UNREPRESENTABLE | V_OVERFLOW)) == 0
+    && (strict ? result_relation(result) == VR_EQ
+               : (result_relation(result) & VR_EQ) != 0);
+}
+
+bool modulo_result(const Modulo_Rational& actual, Result result,
+                   const mpq_class& expected) {
+  const bool ok = finite_exact_payload_result(result)
+    && result_class(actual.classify()) == VC_NORMAL
+    && actual.raw_value() == expected;
+  if (!ok) nout << "rational modulus result: " << result
+                << " expected " << expected << '\n';
+  return ok;
+}
+
+bool integer_result(const Extended_Integer& actual, Result result,
+                    const mpz_class& expected, bool strict = false) {
+  const bool ok = finite_exact_payload_result(result, strict)
+    && result_class(actual.classify()) == VC_NORMAL
+    && actual.raw_value() == expected;
+  if (!ok) nout << "extended integer result: " << result
+                << " expected " << expected << '\n';
+  return ok;
+}
+
+template <typename Number>
+bool special_infinity_result(const Number& actual, Result result, int sign) {
+  const Result expected = sign < 0 ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY;
+  return result == expected && infinity_sign(actual) == sign;
+}
+
+bool rational_checked_remainder_signs() {
+  // x - trunc(x/y)*y: changing the divisor's sign leaves the remainder alone.
+  for (int sx : {-1, 1}) {
+    for (int sy : {-1, 1}) {
+      const auto x = extended_rational(sx*13, 3);
+      const auto y = extended_rational(sy*3, 2);
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+        Modulo_Rational out;
+        if (!modulo_result(out, rem_assign_r(out, x, y, dir),
+                           mpq_class(sx*4, 3))) return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool rational_checked_remainder_aliases() {
+  for (int sign : {-1, 1}) {
+    const Modulo_Rational divisor(mpq_class(3, 2), ROUND_NOT_NEEDED);
+    for (const mpq_class& value : {mpq_class(sign*2, 3), mpq_class(sign*6)}) {
+      const mpq_class expected = value == sign*6 ? mpq_class(0) : value;
+      Modulo_Rational dividend(value, ROUND_NOT_NEEDED);
+      if (!modulo_result(dividend,
+                         rem_assign_r(dividend, dividend, divisor, ROUND_IGNORE),
+                         expected)) return false;
+      Modulo_Rational aliased_divisor(divisor);
+      const Modulo_Rational source(value, ROUND_NOT_NEEDED);
+      if (!modulo_result(aliased_divisor,
+                         rem_assign_r(aliased_divisor, source, aliased_divisor,
+                                      ROUND_IGNORE), expected)) return false;
+    }
+  }
+  return true;
+}
+
+bool rational_checked_remainder_infinite_divisors() {
+  for (int sx : {-1, 1}) {
+    const auto value = extended_rational(sx*7, 3);
+    for (int sy : {-1, 1}) {
+      const auto divisor = extended_infinity(sy);
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+        Modulo_Rational out;
+        if (!modulo_result(out, rem_assign_r(out, value, divisor, dir),
+                           mpq_class(sx*7, 3))) return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool rational_checked_remainder_infinite_dividends() {
+  for (int sign : {-1, 1}) {
+    const auto infinity = extended_infinity(sign);
+    for (const auto& divisor : {extended_rational(-3), extended_rational(0),
+                                extended_rational(3), extended_infinity(-1),
+                                extended_infinity(1)}) {
+      Modulo_Rational out;
+      if (!special_cause(rem_assign_r(out, infinity, divisor, ROUND_IGNORE),
+                         V_INF_MOD)) return false;
+    }
+  }
+  return true;
+}
+
+bool rational_checked_remainder_nan_operands() {
+  const auto nan = extended_nan();
+  for (const auto& other : {extended_rational(0), extended_rational(7, 3),
+                            extended_infinity(-1), extended_infinity(1), nan}) {
+    Modulo_Rational out;
+    if (!special_cause(rem_assign_r(out, nan, other, ROUND_IGNORE), V_NAN)
+        || !special_cause(rem_assign_r(out, other, nan, ROUND_IGNORE), V_NAN))
+      return false;
+  }
+  return true;
+}
+
+bool rational_checked_remainder_zero_divisors() {
+  for (const auto& value : {extended_rational(-7, 3), extended_rational(0),
+                            extended_rational(7, 3)}) {
+    Modulo_Rational out;
+    if (!special_cause(rem_assign_r(out, value, extended_rational(0),
+                                    ROUND_IGNORE), V_MOD_ZERO)) return false;
+  }
+  return true;
+}
+
+bool rational_signed_modulus_cells() {
+  // The signed period-four cell is [-2,2), including fractional residues.
+  for (int sign : {-1, 1}) {
+    const mpq_class value(sign*13, 3), expected(sign, 3);
+    Modulo_Rational source(value, ROUND_NOT_NEEDED), out;
+    if (!modulo_result(out, smod_2exp_assign_r(out, source, 2, ROUND_IGNORE),
+                       expected)
+        || !modulo_result(source,
+                          smod_2exp_assign_r(source, source, 2, ROUND_IGNORE),
+                          expected)) return false;
+  }
+  return true;
+}
+
+bool rational_unsigned_modulus_cells() {
+  // The unsigned period-four cell is [0,4); negative fractions wrap upward.
+  for (const mpq_class& value : {mpq_class(13, 3), mpq_class(-13, 3)}) {
+    const mpq_class expected = value > 0 ? mpq_class(1, 3) : mpq_class(11, 3);
+    Modulo_Rational source(value, ROUND_NOT_NEEDED), out;
+    if (!modulo_result(out, umod_2exp_assign_r(out, source, 2, ROUND_IGNORE),
+                       expected)
+        || !modulo_result(source,
+                          umod_2exp_assign_r(source, source, 2, ROUND_IGNORE),
+                          expected)) return false;
+  }
+  return true;
+}
+
+bool rational_signed_modulus_boundaries() {
+  for (int value : {-6, -2, 2, 6}) {
+    const auto source = extended_rational(value);
+    Modulo_Rational out;
+    if (!modulo_result(out, smod_2exp_assign_r(out, source, 2, ROUND_IGNORE),
+                       mpq_class(-2))) return false;
+  }
+  // Period one has the asymmetric signed endpoints [-1/2,1/2).
+  for (int numerator : {-3, -1, 1, 3}) {
+    Modulo_Rational out;
+    if (!modulo_result(out,
+                       smod_2exp_assign_r(out, extended_rational(numerator, 2),
+                                          0, ROUND_IGNORE),
+                       mpq_class(-1, 2))) return false;
+  }
+  return true;
+}
+
+bool rational_signed_modulus_specials() {
+  Modulo_Rational out;
+  for (int sign : {-1, 1}) {
+    if (!special_cause(smod_2exp_assign_r(out, extended_infinity(sign), 2,
+                                         ROUND_IGNORE), V_INF_MOD)) return false;
+  }
+  return special_cause(smod_2exp_assign_r(out, extended_nan(), 0,
+                                         ROUND_IGNORE), V_NAN);
+}
+
+bool rational_unsigned_modulus_specials() {
+  Modulo_Rational out;
+  for (int sign : {-1, 1}) {
+    if (!special_cause(umod_2exp_assign_r(out, extended_infinity(sign), 0,
+                                         ROUND_IGNORE), V_INF_MOD)) return false;
+  }
+  return special_cause(umod_2exp_assign_r(out, extended_nan(), 2,
+                                         ROUND_IGNORE), V_NAN);
+}
+
+bool extended_gmp_assignment_specials() {
+  for (int sign : {-1, 1}) {
+    const auto source = extended_infinity(sign);
+    Extended_Integer integer;
+    const Result to_integer = assign_r(integer, source, ROUND_IGNORE);
+    if (!special_infinity_result(integer, to_integer, sign)) return false;
+    Extended_Rational rational;
+    if (!special_infinity_result(rational,
+                                 assign_r(rational, integer, ROUND_IGNORE),
+                                 sign)) return false;
+  }
+  Extended_Integer integer;
+  if (!special_cause(assign_r(integer, extended_nan(), ROUND_IGNORE), V_NAN))
+    return false;
+  Extended_Rational rational;
+  return special_cause(assign_r(rational, integer, ROUND_IGNORE), V_NAN);
+}
+
+bool extended_gmp_assignment_rounding() {
+  // Only strict directed requests promise the exact relation flag.
+  for (int sign : {-1, 1}) {
+    const auto source = extended_rational(sign*7, 3);
+    Extended_Integer lower, upper;
+    const Result down = assign_r(lower, source, ROUND_DOWN | ROUND_STRICT_RELATION);
+    const Result up = assign_r(upper, source, ROUND_UP | ROUND_STRICT_RELATION);
+    if (down != V_GT || up != V_LT
+        || lower.raw_value() != (sign < 0 ? -3 : 2)
+        || upper.raw_value() != (sign < 0 ? -2 : 3)) return false;
+    const auto integral = extended_rational(sign*6);
+    if (!integer_result(lower,
+                        assign_r(lower, integral, ROUND_DOWN | ROUND_STRICT_RELATION),
+                        mpz_class(sign*6), true)
+        || !integer_result(upper,
+                           assign_r(upper, integral, ROUND_UP | ROUND_STRICT_RELATION),
+                           mpz_class(sign*6), true)) return false;
+  }
+  return true;
+}
+
+bool extended_gmp_construction_roundtrips() {
+  const mpz_class magnitude = (mpz_class(1) << 257) + 19;
+  for (int sign : {-1, 1}) {
+    const mpz_class literal = sign*magnitude;
+    const Extended_Integer original(literal, ROUND_NOT_NEEDED);
+    const Extended_Rational rational(original, ROUND_NOT_NEEDED);
+    const Extended_Integer restored(rational, ROUND_DOWN | ROUND_STRICT_RELATION);
+    if (result_class(rational.classify()) != VC_NORMAL
+        || result_class(restored.classify()) != VC_NORMAL
+        || rational.raw_value() != mpq_class(literal)
+        || restored.raw_value() != literal) return false;
+    const Extended_Integer infinity(extended_infinity(sign), ROUND_IGNORE);
+    const Extended_Rational copied(infinity, ROUND_IGNORE);
+    if (infinity_sign(infinity) != sign || infinity_sign(copied) != sign)
+      return false;
+  }
+  return true;
+}
+
+bool extended_bounded_integer_saturation() {
+  Bounded_Integer lower, upper;
+  const Result positive = assign_r(lower, extended_infinity(1), ROUND_DOWN);
+  const Result negative = assign_r(upper, extended_infinity(-1), ROUND_UP);
+  return positive == V_GT_SUP && negative == V_LT_INF
+    && lower.raw_value() == std::numeric_limits<int>::max()
+    && upper.raw_value() == std::numeric_limits<int>::min();
+}
+
+bool extended_bounded_integer_unrepresentable() {
+  for (int sign : {-1, 1}) {
+    const auto source = extended_infinity(sign);
+    const Result exact = sign < 0 ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY;
+    Bounded_Integer bounded;
+    const Rounding_Dir outward = sign < 0 ? ROUND_DOWN : ROUND_UP;
+    if (assign_r(bounded, source, outward) != (exact | V_UNREPRESENTABLE)
+        || assign_r(bounded, source, ROUND_IGNORE)
+             != (exact | V_UNREPRESENTABLE)) return false;
+    // An unbounded finite integer has no finite saturation endpoint.
+    Finite_Integer unbounded;
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+      if (assign_r(unbounded, source, dir) != (exact | V_UNREPRESENTABLE))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool extended_finite_destinations_nan() {
+  Bounded_Integer bounded;
+  Finite_Integer unbounded;
+  const auto source = extended_nan();
+  return special_cause(assign_r(bounded, source, ROUND_IGNORE), V_NAN)
+    && special_cause(assign_r(unbounded, source, ROUND_IGNORE), V_NAN);
+}
+
+template <typename T>
+bool check_extended_native_fp_assignments() {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  for (int sign : {-1, 1}) {
+    Number out;
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+      if (!special_infinity_result(out,
+                                   assign_r(out, extended_infinity(sign), dir),
+                                   sign)) return false;
+    }
+    const Result exact = assign_r(out, extended_rational(sign, 2), ROUND_NOT_NEEDED);
+    if (!finite_exact_payload_result(exact)
+        || out.raw_value() != T(sign)/T(2)) return false;
+  }
+  Number out;
+  return special_cause(assign_r(out, extended_nan(), ROUND_IGNORE), V_NAN);
+}
+
+bool extended_native_fp_assignments() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = check_extended_native_fp_assignments<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = check_extended_native_fp_assignments<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = check_extended_native_fp_assignments<long double>() && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+Extended_Integer extended_integer(int value) {
+  return Extended_Integer(mpz_class(value), ROUND_NOT_NEEDED);
+}
+
+Extended_Integer extended_integer_nan() {
+  Extended_Integer result;
+  assign_r(result, NOT_A_NUMBER, ROUND_IGNORE);
+  return result;
+}
+
+bool extended_integer_gcd_signs_and_zero() {
+  for (int sx : {-1, 1}) {
+    for (int sy : {-1, 1}) {
+      auto x = extended_integer(sx*84), y = extended_integer(sy*30);
+      Extended_Integer out;
+      if (!integer_result(out, gcd_assign_r(out, x, y, ROUND_IGNORE), mpz_class(6))
+          || !integer_result(x, gcd_assign_r(x, x, y, ROUND_IGNORE), mpz_class(6)))
+        return false;
+    }
+    Extended_Integer out;
+    const auto value = extended_integer(sx*84), zero = extended_integer(0);
+    if (!integer_result(out, gcd_assign_r(out, value, zero, ROUND_IGNORE), mpz_class(84))
+        || !integer_result(out, gcd_assign_r(out, zero, value, ROUND_IGNORE), mpz_class(84)))
+      return false;
+  }
+  Extended_Integer out;
+  const auto zero = extended_integer(0);
+  return integer_result(out, gcd_assign_r(out, zero, zero, ROUND_IGNORE), mpz_class(0));
+}
+
+bool extended_integer_gcd_nan_operands() {
+  const auto nan = extended_integer_nan();
+  for (const auto& other : {extended_integer(-30), extended_integer(0),
+                            extended_integer(30), nan}) {
+    Extended_Integer out;
+    if (!special_cause(gcd_assign_r(out, nan, other, ROUND_IGNORE), V_NAN)
+        || !special_cause(gcd_assign_r(out, other, nan, ROUND_IGNORE), V_NAN))
+      return false;
+  }
+  return true;
+}
+
+bool extended_integer_lcm_signs_and_zero() {
+  for (int sx : {-1, 1}) {
+    for (int sy : {-1, 1}) {
+      auto x = extended_integer(sx*84), y = extended_integer(sy*30);
+      Extended_Integer out;
+      if (!integer_result(out, lcm_assign_r(out, x, y, ROUND_IGNORE), mpz_class(420))
+          || !integer_result(y, lcm_assign_r(y, x, y, ROUND_IGNORE), mpz_class(420)))
+        return false;
+    }
+    Extended_Integer out;
+    const auto value = extended_integer(sx*84), zero = extended_integer(0);
+    if (!integer_result(out, lcm_assign_r(out, value, zero, ROUND_IGNORE), mpz_class(0))
+        || !integer_result(out, lcm_assign_r(out, zero, value, ROUND_IGNORE), mpz_class(0)))
+      return false;
+  }
+  return true;
+}
+
+bool extended_integer_lcm_nan_operands() {
+  const auto nan = extended_integer_nan();
+  for (const auto& other : {extended_integer(-30), extended_integer(0),
+                            extended_integer(30), nan}) {
+    Extended_Integer out;
+    if (!special_cause(lcm_assign_r(out, nan, other, ROUND_IGNORE), V_NAN)
+        || !special_cause(lcm_assign_r(out, other, nan, ROUND_IGNORE), V_NAN))
+      return false;
+  }
+  return true;
+}
+
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -972,4 +1378,26 @@ BEGIN_MAIN
   DO_TEST(rational_extended_binary_scaling);
   DO_TEST(rational_extended_square_roots);
   DO_TEST(quad_short_mantissas);
+  DO_TEST(rational_checked_remainder_signs);
+  DO_TEST(rational_checked_remainder_aliases);
+  DO_TEST(rational_checked_remainder_infinite_divisors);
+  DO_TEST(rational_checked_remainder_infinite_dividends);
+  DO_TEST(rational_checked_remainder_nan_operands);
+  DO_TEST(rational_checked_remainder_zero_divisors);
+  DO_TEST(rational_signed_modulus_cells);
+  DO_TEST(rational_unsigned_modulus_cells);
+  DO_TEST(rational_signed_modulus_boundaries);
+  DO_TEST(rational_signed_modulus_specials);
+  DO_TEST(rational_unsigned_modulus_specials);
+  DO_TEST(extended_gmp_assignment_specials);
+  DO_TEST(extended_gmp_assignment_rounding);
+  DO_TEST(extended_gmp_construction_roundtrips);
+  DO_TEST(extended_bounded_integer_saturation);
+  DO_TEST(extended_bounded_integer_unrepresentable);
+  DO_TEST(extended_finite_destinations_nan);
+  DO_TEST(extended_native_fp_assignments);
+  DO_TEST(extended_integer_gcd_signs_and_zero);
+  DO_TEST(extended_integer_gcd_nan_operands);
+  DO_TEST(extended_integer_lcm_signs_and_zero);
+  DO_TEST(extended_integer_lcm_nan_operands);
 END_MAIN
