@@ -254,9 +254,7 @@ OR_Matrix<T>::any_row_iterator<U>::operator+=(const difference_type m) {
   i = static_cast<dimension_type>(i_dt);
   value.first += increment;
 #if PPL_OR_MATRIX_EXTRA_DEBUG
-  difference_type value_size_dt = static_cast<difference_type>(value.size_);
-  value_size_dt += (m - m % 2);
-  value.size_ = static_cast<dimension_type>(value_size_dt);
+  value.size_ = OR_Matrix<T>::row_size(e);
 #endif
   return *this;
 }
@@ -277,7 +275,7 @@ OR_Matrix<T>::any_row_iterator<U>::operator+=(Unsigned m) {
   i += increment;
   value.first += increment;
 #if PPL_OR_MATRIX_EXTRA_DEBUG
-  value.size_ = value.size_ + n - n % 2;
+  value.size_ = OR_Matrix<T>::row_size(e);
 #endif
   return *this;
 }

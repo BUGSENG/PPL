@@ -191,6 +191,73 @@ forward_reached_end_bidirectional_history() {
   }
   return true;
 }
+
+const dimension_type literal_row_widths[] = {2, 2, 4, 4, 6, 6};
+
+template <typename Row>
+bool
+has_expected_live_row(const Row& row, dimension_type row_number) {
+  for (dimension_type column = 0;
+       column != literal_row_widths[row_number]; ++column) {
+    const int marker = static_cast<int>(100*row_number + column + 1);
+    if (row[column].raw_value() != marker)
+      return false;
+  }
+  return true;
+}
+
+bool
+signed_offsets_preserve_full_live_rows() {
+  for (dimension_type dimensions : {1U, 2U, 3U}) {
+    Iterator_Matrix matrix(dimensions);
+    fill_literal_matrix(matrix);
+    const Iterator_Matrix& constant = matrix;
+    const dimension_type rows = 2*dimensions;
+    for (dimension_type origin = 0; origin <= rows; ++origin) {
+      for (dimension_type target = 0; target != rows; ++target) {
+        const long displacement = static_cast<long>(target)
+                                  - static_cast<long>(origin);
+        Iterator_Matrix::row_iterator iterator = matrix.row_begin() + origin;
+        Iterator_Matrix::const_row_iterator const_iterator
+          = constant.row_begin() + origin;
+        iterator += displacement;
+        std::advance(const_iterator, displacement);
+        // Inspect every live column, including columns appearing when the
+        // target row crosses from one width pair to the next.
+        if (iterator.index() != target || const_iterator.index() != target
+            || !has_expected_live_row(*iterator, target)
+            || !has_expected_live_row(*const_iterator, target))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+unsigned_offsets_preserve_full_live_rows() {
+  for (dimension_type dimensions : {1U, 2U, 3U}) {
+    Iterator_Matrix matrix(dimensions);
+    fill_literal_matrix(matrix);
+    const Iterator_Matrix& constant = matrix;
+    const dimension_type rows = 2*dimensions;
+    for (dimension_type origin = 0; origin != rows; ++origin) {
+      for (dimension_type target = origin; target != rows; ++target) {
+        const dimension_type displacement = target - origin;
+        Iterator_Matrix::row_iterator iterator = matrix.row_begin() + origin;
+        Iterator_Matrix::const_row_iterator const_iterator
+          = constant.row_begin() + origin;
+        iterator += displacement;
+        const_iterator += displacement;
+        if (iterator.index() != target || const_iterator.index() != target
+            || !has_expected_live_row(*iterator, target)
+            || !has_expected_live_row(*const_iterator, target))
+          return false;
+      }
+    }
+  }
+  return true;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -199,4 +266,6 @@ BEGIN_MAIN
   DO_TEST(constructed_const_end_and_mutable_conversion);
   DO_TEST(constructed_end_minus_valid_offsets);
   DO_TEST(forward_reached_end_bidirectional_history);
+  DO_TEST(signed_offsets_preserve_full_live_rows);
+  DO_TEST(unsigned_offsets_preserve_full_live_rows);
 END_MAIN
