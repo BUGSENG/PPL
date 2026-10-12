@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
@@ -327,6 +328,167 @@ test14() {
   return ok;
 }
 
+
+// Exact frequency is the rational gcd of parameter dot products. A line
+// with a nonzero dot product makes it undefined. Literal representatives in
+// these green cases are independently nearest to zero, without tie choices.
+bool
+check_literal_grid_frequency(const Grid& grid, const Linear_Expression& expr,
+                             const mpq_class& expected_frequency,
+                             const mpq_class& expected_value,
+                             bool expected_defined = true) {
+  const Grid saved(grid);
+  Coefficient fn = 97, fd = 101, vn = 103, vd = 107;
+  const bool defined = grid.frequency(expr, fn, fd, vn, vd);
+  if (!defined) {
+    // The separately held untouched-output contract test inspects the output
+    // arguments; ordinary undefined queries here check only the Boolean.
+    return !expected_defined && grid.OK() && grid == saved;
+  }
+  if (!expected_defined || fd <= 0 || vd <= 0 || fn < 0) return false;
+  const mpq_class frequency(fn, fd), value(vn, vd);
+  const bool ok = frequency == expected_frequency && value == expected_value
+    && grid.OK() && grid == saved;
+  if (!ok) {
+    nout << "grid frequency=" << frequency << " value=" << value
+         << " expected=" << expected_frequency << ',' << expected_value
+         << '\n';
+    print_congruences(grid, "*** frequency query grid ***");
+  }
+  return ok;
+}
+
+// The image is 61/30 + Z(2/3) + Z(4/5) = 1/30 + (2/15)Z.
+// Its closest representative is 1/30; negating the query gives -1/30.
+bool
+frequency_coprime_parameter_denominators() {
+  const Variable A(0), B(1), C(2);
+  Grid input(3, EMPTY);
+  input.add_grid_generator(grid_point(A + 30*B - 20*C, 60));
+  input.add_grid_generator(parameter(A, 3));
+  input.add_grid_generator(parameter(2*B, 5));
+  for (Representation storage : {DENSE, SPARSE}) {
+    Linear_Expression expr(2*A + 2*B + 3*C + 2);
+    expr.set_representation(storage);
+    if (!check_literal_grid_frequency(input, expr, mpq_class(2, 15),
+                                      mpq_class(1, 30))
+        || !check_literal_grid_frequency(input, -expr, mpq_class(2, 15),
+                                         mpq_class(-1, 30))) return false;
+  }
+  return true;
+}
+
+// The line (1,2,0,0) and independent D parameter have zero dot product.
+// 2A-B+C has image 8/3+(5/2)Z = 1/6+(5/2)Z;
+// 2A-B is constant 2/3.
+bool
+frequency_annihilated_line_and_parameter_support() {
+  const Variable A(0), B(1), C(2), D(3);
+  Grid input(4, EMPTY);
+  input.add_grid_generator(grid_point(3*A + 2*B + 12*C, 6));
+  input.add_grid_generator(grid_line(A + 2*B));
+  input.add_grid_generator(parameter(5*C, 2));
+  input.add_grid_generator(parameter(7*D));
+  return check_literal_grid_frequency(input, 2*A - B + C,
+                                      mpq_class(5, 2), mpq_class(1, 6))
+    && check_literal_grid_frequency(input, 2*A - B,
+                                    mpq_class(0), mpq_class(2, 3))
+    && check_literal_grid_frequency(input, A, mpq_class(0), mpq_class(0), false);
+}
+
+// Reflected/redundant steps 2,5,-7 times (2,3) generate Z(2,3),
+// since 5-2*2=1. A+2B therefore has period8 and value1/4.
+bool
+frequency_redundant_reflected_basis_gcd() {
+  const Variable A(0), B(1), C(2);
+  Grid input(3, EMPTY);
+  input.add_grid_generator(grid_point(A, 4));
+  input.add_grid_generator(parameter(4*A + 6*B));
+  input.add_grid_generator(parameter(10*A + 15*B));
+  input.add_grid_generator(parameter(-14*A - 21*B));
+  input.add_grid_generator(grid_line(C));
+  Grid literal(3, EMPTY);
+  literal.add_grid_generator(grid_point(A, 4));
+  literal.add_grid_generator(parameter(2*A + 3*B));
+  literal.add_grid_generator(grid_line(C));
+  if (literal.is_empty() || input != literal) return false;
+  for (Representation storage : {DENSE, SPARSE}) {
+    Linear_Expression expr(A + 2*B);
+    expr.set_representation(storage);
+    if (!check_literal_grid_frequency(input, expr, mpq_class(8),
+                                      mpq_class(1, 4))) return false;
+  }
+  return true;
+}
+
+// Intersection solves A=2 mod6 and A=5 mod9 as A=14 mod18.
+// The pre-intersection copy keeps period6; A+2B+5 has residue2 in both.
+bool
+frequency_intersection_copy_residue_history() {
+  const Variable A(0), B(1);
+  Grid original(2);
+  original.add_congruence((A %= 2) / 6);
+  original.add_constraint(2*B == 1);
+  if (!check_literal_grid_frequency(original, A + 2*B + 5,
+                                    mpq_class(6), mpq_class(2))) return false;
+  const Grid snapshot(original);
+  Grid donor(2);
+  donor.add_congruence((A %= 5) / 9);
+  original.intersection_assign(donor);
+  Grid literal(2);
+  literal.add_congruence((A %= 14) / 18);
+  literal.add_constraint(2*B == 1);
+  if (literal.is_empty() || original != literal) return false;
+  return check_literal_grid_frequency(original, A + 2*B + 5,
+                                      mpq_class(18), mpq_class(2))
+    && check_literal_grid_frequency(snapshot, A + 2*B + 5,
+                                    mpq_class(6), mpq_class(2));
+}
+
+// Independent steps6 and4 become -18/5 and8/5 after A'=(-3A+2B+1)/5.
+// Their gcd is2/5 and the origin maps to2/5, hence representative0.
+bool
+frequency_affine_sign_denominator_history() {
+  const Variable A(0), B(1);
+  Grid input(2);
+  input.add_congruence((A %= 1) / 6);
+  input.add_congruence((B %= 2) / 4);
+  if (!check_literal_grid_frequency(input, A + 2*B - 5,
+                                    mpq_class(2), mpq_class(0))) return false;
+  const Grid snapshot(input);
+  input.affine_image(A, -3*A + 2*B + 1, 5);
+  if (!check_literal_grid_frequency(input, A,
+                                    mpq_class(2, 5), mpq_class(0))) return false;
+  input.affine_image(A, -A);
+  return check_literal_grid_frequency(input, A,
+                                      mpq_class(2, 5), mpq_class(0))
+    && check_literal_grid_frequency(snapshot, A - 1,
+                                    mpq_class(6), mpq_class(0));
+}
+
+// Introducing a continuous A direction changes a formerly constant
+// annihilator query to undefined; a solved copy retains the old constant.
+bool
+frequency_constant_to_continuous_copy_history() {
+  const Variable A(0), B(1), C(2);
+  Grid input(3, EMPTY);
+  input.add_grid_generator(grid_point(2*A + 3*B));
+  input.add_grid_generator(parameter(4*A + 6*B));
+  input.add_grid_generator(grid_line(C));
+  const Linear_Expression expr(3*A - 2*B + 7);
+  if (!check_literal_grid_frequency(input, expr,
+                                    mpq_class(0), mpq_class(7))) return false;
+  const Grid snapshot(input);
+  input.add_grid_generator(grid_line(A));
+  if (!check_literal_grid_frequency(input, expr,
+                                    mpq_class(0), mpq_class(0), false)
+      || !check_literal_grid_frequency(snapshot, expr,
+                                        mpq_class(0), mpq_class(7))) return false;
+  const Grid empty(3, EMPTY);
+  return check_literal_grid_frequency(empty, expr,
+                                      mpq_class(0), mpq_class(0), false);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -344,4 +506,10 @@ BEGIN_MAIN
   DO_TEST(test12);
   DO_TEST(test13);
   DO_TEST(test14);
+  DO_TEST(frequency_coprime_parameter_denominators);
+  DO_TEST(frequency_annihilated_line_and_parameter_support);
+  DO_TEST(frequency_redundant_reflected_basis_gcd);
+  DO_TEST(frequency_intersection_copy_residue_history);
+  DO_TEST(frequency_affine_sign_denominator_history);
+  DO_TEST(frequency_constant_to_continuous_copy_history);
 END_MAIN
