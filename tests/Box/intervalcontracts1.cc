@@ -1803,6 +1803,327 @@ bool complement_checked_integer_finite_extremes() {
     && check_literal_complement(upper_cut,
            complement_half_line<ITV>(GREATER_OR_EQUAL, greatest));
 }
+
+
+// These matrices use exact finite endpoints. A zero product is attained if
+// either factor contains zero; an extreme nonzero product needs both extrema.
+template <typename ITV>
+ITV boundary_oriented_interval(int far, int sign,
+                               bool zero_open, bool far_open) {
+  return sign > 0 ? bounded<ITV>(0, far, zero_open, far_open)
+                  : bounded<ITV>(-far, 0, far_open, zero_open);
+}
+
+template <typename ITV>
+ITV boundary_literal_ray(bool upper, int cut,
+                         bool finite_open, bool infinity_open) {
+  ITV result(UNIVERSE);
+  result.add_constraint(i_constraint(upper
+    ? (finite_open ? GREATER_THAN : GREATER_OR_EQUAL)
+    : (finite_open ? LESS_THAN : LESS_OR_EQUAL), cut));
+  if (infinity_open) {
+    if (upper) result.remove_sup();
+    else result.remove_inf();
+  }
+  return result;
+}
+
+template <typename ITV>
+bool boundary_sum_difference(const ITV& x, const ITV& y,
+                             const ITV& expected, bool subtract) {
+  const ITV saved_x(x), saved_y(y);
+  ITV actual(EMPTY), left_alias(x), right_alias(y);
+  if (subtract) {
+    actual.sub_assign(x, y);
+    left_alias.sub_assign(left_alias, y);
+    right_alias.sub_assign(x, right_alias);
+  }
+  else {
+    actual.add_assign(x, y);
+    left_alias.add_assign(left_alias, y);
+    right_alias.add_assign(x, right_alias);
+  }
+  const bool ok = expected.OK() && !expected.is_empty()
+    && actual.OK() && left_alias.OK() && right_alias.OK()
+    && actual == expected && left_alias == expected && right_alias == expected
+    && x == saved_x && y == saved_y;
+  if (!ok) {
+    nout << "Boundary " << (subtract ? "difference" : "sum")
+         << ": x=" << x << ", y=" << y << ", actual=" << actual
+         << ", expected=" << expected << '\n';
+  }
+  return ok;
+}
+
+template <typename ITV>
+bool boundary_zero_product_matrix() {
+  for (int x_sign : {-1, 1}) {
+    for (int y_sign : {-1, 1}) {
+      for (bool x_zero_open : {false, true}) {
+        for (bool y_zero_open : {false, true}) {
+          for (bool x_far_open : {false, true}) {
+            for (bool y_far_open : {false, true}) {
+              const auto x = boundary_oriented_interval<ITV>
+                (2, x_sign, x_zero_open, x_far_open);
+              const auto y = boundary_oriented_interval<ITV>
+                (3, y_sign, y_zero_open, y_far_open);
+              const auto expected = boundary_oriented_interval<ITV>
+                (6, x_sign * y_sign, x_zero_open && y_zero_open,
+                 x_far_open || y_far_open);
+              if (!extended_interval_operation(x, y, expected, false)
+                  || !extended_interval_operation(y, x, expected, false))
+                return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+template <typename ITV>
+bool boundary_zero_quotient_matrix() {
+  for (int numerator_sign : {-1, 1}) {
+    for (int divisor_sign : {-1, 1}) {
+      for (bool numerator_zero_open : {false, true}) {
+        for (bool numerator_far_open : {false, true}) {
+          for (bool divisor_finite_open : {false, true}) {
+            for (bool divisor_infinity_open : {false, true}) {
+              const auto numerator = boundary_oriented_interval<ITV>
+                (2, numerator_sign, numerator_zero_open, numerator_far_open);
+              const auto divisor = boundary_literal_ray<ITV>
+                (divisor_sign > 0, divisor_sign,
+                 divisor_finite_open, divisor_infinity_open);
+              // A finite numerator divided by an attained infinity is zero.
+              // Otherwise zero requires the numerator to attain zero itself.
+              const auto expected = boundary_oriented_interval<ITV>
+                (2, numerator_sign * divisor_sign,
+                 numerator_zero_open && divisor_infinity_open,
+                 numerator_far_open || divisor_finite_open);
+              if (!extended_interval_operation(numerator, divisor,
+                                                expected, true)) return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+template <typename ITV>
+bool boundary_ray_difference_matrix(bool admits_infinity) {
+  for (int shift : {-2, 0, 3}) {
+    for (bool upper : {false, true}) {
+      for (bool finite_open : {false, true}) {
+        for (bool donor_lower_open : {false, true}) {
+          for (bool donor_upper_open : {false, true}) {
+            for (bool infinity_open : {false, true}) {
+              if (!admits_infinity && !infinity_open) continue;
+              const auto ray = boundary_literal_ray<ITV>
+                (upper, shift, finite_open, infinity_open);
+              const auto donor = bounded<ITV>
+                (1, 3, donor_lower_open, donor_upper_open);
+              const bool open = finite_open
+                || (upper ? donor_upper_open : donor_lower_open);
+              const auto forward = boundary_literal_ray<ITV>
+                (upper, shift - (upper ? 3 : 1), open, infinity_open);
+              const auto reverse = boundary_literal_ray<ITV>
+                (!upper, (upper ? 3 : 1) - shift, open, infinity_open);
+              if (!boundary_sum_difference(ray, donor, forward, true)
+                  || !boundary_sum_difference(donor, ray, reverse, true))
+                return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+template <typename ITV>
+bool boundary_ray_sum_matrix(bool admits_infinity) {
+  for (int shift : {-2, 0, 3}) {
+    for (bool upper : {false, true}) {
+      for (bool x_finite_open : {false, true}) {
+        for (bool y_finite_open : {false, true}) {
+          for (bool x_infinity_open : {false, true}) {
+            for (bool y_infinity_open : {false, true}) {
+              if (!admits_infinity
+                  && (!x_infinity_open || !y_infinity_open)) continue;
+              const auto x = boundary_literal_ray<ITV>
+                (upper, shift, x_finite_open, x_infinity_open);
+              const auto y = boundary_literal_ray<ITV>
+                (upper, 1, y_finite_open, y_infinity_open);
+              // Same-sign infinity is attained if either operand attains it.
+              const auto expected = boundary_literal_ray<ITV>
+                (upper, shift + 1, x_finite_open || y_finite_open,
+                 x_infinity_open && y_infinity_open);
+              if (!boundary_sum_difference(x, y, expected, false)
+                  || !boundary_sum_difference(y, x, expected, false))
+                return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool boundary_cross_policy_difference_matrix() {
+  using ITV = Interval<T,
+    Interval_Info_Bitset<unsigned, Extended_Open_Policy>>;
+  const T infinity = std::numeric_limits<T>::infinity();
+  for (int shift : {-2, 0, 3}) {
+    for (bool upper : {false, true}) {
+      for (bool finite_open : {false, true}) {
+        const auto source = boundary_literal_ray<ITV>
+          (upper, shift, finite_open, false);
+        const auto context = boundary_literal_ray<Rational_Interval>
+          (upper, shift, false, true);
+        const ITV expected(upper ? infinity : -infinity);
+        const auto saved_source(source);
+        const auto saved_context(context);
+        auto actual(source);
+        actual.difference_assign(context);
+        if (!actual.OK() || actual.is_empty() || !actual.is_singleton()
+            || actual != expected || !source.contains(actual)
+            || !actual.is_disjoint_from(context)
+            || source != saved_source || context != saved_context) return false;
+        // Removing a finite closed prefix leaves the following strict tail.
+        const auto finite_context = upper
+          ? bounded<Rational_Interval>(shift, shift + 2)
+          : bounded<Rational_Interval>(shift - 2, shift);
+        const auto saved_finite(finite_context);
+        const auto tail = boundary_literal_ray<ITV>
+          (upper, shift + (upper ? 2 : -2), true, false);
+        actual = source;
+        actual.difference_assign(finite_context);
+        if (!actual.OK() || actual != tail || !source.contains(actual)
+            || !actual.is_disjoint_from(finite_context)
+            || source != saved_source || finite_context != saved_finite)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool boundary_native_lane(unsigned group) {
+  using ITV = Interval<T,
+    Interval_Info_Bitset<unsigned, Extended_Open_Policy>>;
+  switch (group) {
+  case 0: return boundary_zero_product_matrix<ITV>();
+  case 1: return boundary_zero_quotient_matrix<ITV>();
+  case 2: return boundary_ray_difference_matrix<ITV>(true);
+  case 3: return boundary_ray_sum_matrix<ITV>(true);
+  case 4: return boundary_cross_policy_difference_matrix<T>();
+  }
+  return false;
+}
+
+bool boundary_supported_native_lane(unsigned group) {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = boundary_native_lane<float>(group) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = boundary_native_lane<double>(group) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = boundary_native_lane<long double>(group) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+bool zero_endpoint_product_openness() {
+  return boundary_zero_product_matrix<Rational_Interval>()
+    && boundary_supported_native_lane(0);
+}
+
+bool zero_numerator_infinite_divisor_openness() {
+  return boundary_supported_native_lane(1);
+}
+
+bool rational_ray_negation_histories() {
+  for (int shift : {-3, 0, 2}) {
+    for (bool upper : {false, true}) {
+      for (bool finite_open : {false, true}) {
+        const auto source = boundary_literal_ray<Rational_Interval>
+          (upper, shift, finite_open, true);
+        const auto saved(source);
+        const auto expected = boundary_literal_ray<Rational_Interval>
+          (!upper, -shift, finite_open, true);
+        Rational_Interval actual(EMPTY), alias(source);
+        actual.neg_assign(source);
+        alias.neg_assign(alias);
+        if (!actual.OK() || !alias.OK() || actual != expected
+            || alias != expected || source != saved) return false;
+        alias.neg_assign(alias);
+        if (!alias.OK() || alias != source) return false;
+      }
+    }
+  }
+  Rational_Interval empty(EMPTY), actual(UNIVERSE);
+  actual.neg_assign(empty);
+  return actual.OK() && actual.is_empty() && empty.OK() && empty.is_empty();
+}
+
+bool signed_ray_subtraction() {
+  return boundary_ray_difference_matrix<Rational_Interval>(false)
+    && boundary_supported_native_lane(2);
+}
+
+bool attained_and_unattained_ray_addition() {
+  return boundary_ray_sum_matrix<Rational_Interval>(false)
+    && boundary_supported_native_lane(3);
+}
+
+bool cross_policy_infinite_cut_difference() {
+  return boundary_supported_native_lane(4);
+}
+
+bool finite_and_unbounded_equality_order() {
+  for (int shift : {-2, 0, 3}) {
+    for (bool open_lower : {false, true}) {
+      for (bool open_upper : {false, true}) {
+        const auto finite = bounded<Rational_Interval>
+          (shift, shift + 2, open_lower, open_upper);
+        const std::vector<Rational_Interval> intervals = {
+          finite, finite,
+          boundary_literal_ray<Rational_Interval>
+            (false, shift + 2, open_upper, true),
+          boundary_literal_ray<Rational_Interval>
+            (true, shift, open_lower, true),
+          Rational_Interval(UNIVERSE), Rational_Interval(EMPTY),
+          bounded<Rational_Interval>(shift + 1, shift + 3,
+                                      open_lower, open_upper)
+        };
+        for (std::size_t i = 0; i != intervals.size(); ++i) {
+          for (std::size_t j = 0; j != intervals.size(); ++j) {
+            const bool expected = i == j || (i < 2 && j < 2);
+            const bool equal = intervals[i] == intervals[j];
+            const bool unequal = intervals[i] != intervals[j];
+            if (!intervals[i].OK() || !intervals[j].OK()
+                || equal != expected || unequal == expected) {
+              nout << "Boundary equality: pair=" << i << ',' << j
+                   << ", left=" << intervals[i]
+                   << ", right=" << intervals[j] << '\n';
+              return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
 // Held source-only control: the finite checked-integer domain has adjacent
 // representable cutoffs excluding each actual infinity singleton.
 bool held_closed_checked_integer_infinity_singleton_complements() {
@@ -1924,5 +2245,12 @@ BEGIN_MAIN
   DO_TEST(checked_integer_minus_infinity_singleton);
   DO_TEST(checked_integer_plus_infinity_singleton);
   DO_TEST(complement_checked_integer_finite_extremes);
+  DO_TEST(zero_endpoint_product_openness);
+  DO_TEST(zero_numerator_infinite_divisor_openness);
+  DO_TEST(rational_ray_negation_histories);
+  DO_TEST(signed_ray_subtraction);
+  DO_TEST(attained_and_unattained_ray_addition);
+  DO_TEST(cross_policy_infinite_cut_difference);
+  DO_TEST(finite_and_unbounded_equality_order);
   DO_TEST(held_closed_checked_integer_infinity_singleton_complements);
 END_MAIN
