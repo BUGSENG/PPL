@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -415,6 +416,161 @@ test15() {
   return ok;
 }
 
+
+// Literal substitution into 0 <= A' <= 2, -1 <= B <= 1. Multiplying
+// by a negative denominator reverses both comparisons, not their openness.
+template <typename PH>
+bool
+matrix_affine_case(int s, int t, int k, int d, unsigned ends,
+                   int correlation, int cache) {
+  const Variable A(0), B(1);
+  PH post(2);
+  if (ends & 1) post.add_constraint(A > 0);
+  else post.add_constraint(A >= 0);
+  if (ends & 2) post.add_constraint(A < 2);
+  else post.add_constraint(A <= 2);
+  post.add_constraint(B >= -1);
+  post.add_constraint(B <= 1);
+  if (correlation == 1) post.add_constraint(A - B <= 1);
+  if (correlation == 2) post.add_constraint(A - B == 1);
+  const PH saved(post);
+  if (cache == 1) {
+    PH generated(post.minimized_generators());
+    post = generated;
+  }
+  else if (cache == 2) {
+    post.minimized_constraints();
+    post.minimized_generators();
+  }
+  const Linear_Expression numerator(s*A + t*B + k);
+  const Linear_Expression oriented(d > 0 ? numerator : -numerator);
+  const int magnitude = d > 0 ? d : -d;
+  NNC_Polyhedron expected(2);
+  if (ends & 1) expected.add_constraint(oriented > 0);
+  else expected.add_constraint(oriented >= 0);
+  if (ends & 2) expected.add_constraint(oriented < 2*magnitude);
+  else expected.add_constraint(oriented <= 2*magnitude);
+  expected.add_constraint(B >= -1);
+  expected.add_constraint(B <= 1);
+  const Linear_Expression residual(numerator - d*(B + 1));
+  if (correlation == 1) {
+    if (d > 0) expected.add_constraint(residual <= 0);
+    else expected.add_constraint(residual >= 0);
+  }
+  if (correlation == 2) expected.add_constraint(residual == 0);
+  post.affine_preimage(A, numerator, d);
+  const bool ok = post.space_dimension() == 2 && post.OK()
+    && NNC_Polyhedron(post) == expected && saved.OK();
+  if (!ok) {
+    nout << "affine substitution " << s << ',' << t << ',' << k << ','
+         << d << ',' << ends << ',' << correlation << ',' << cache << '\n';
+    print_constraints(post, "*** actual ***");
+    print_constraints(expected, "*** literal substituted facets ***");
+  }
+  return ok;
+}
+
+bool
+signed_affine_endpoint_matrix() {
+  bool ok = true;
+  for (int s : {-2, 3})
+    for (int t : {-1, 0, 2})
+      for (int d : {-3, 1, 2})
+        for (int k : {-1, 2}) {
+          for (unsigned ends = 0; ends != 4; ++ends)
+            ok = matrix_affine_case<NNC_Polyhedron>(s, t, k, d, ends, 0, 0)
+              && ok;
+          ok = matrix_affine_case<C_Polyhedron>(s, t, k, d, 0, 0, 0) && ok;
+        }
+  return ok;
+}
+
+bool
+noninvertible_affine_endpoint_matrix() {
+  bool ok = true;
+  // A disappears from every resulting facet; a constant outside the
+  // post-interval produces EMPTY, while a valid constant leaves A free.
+  for (int t : {-1, 0, 2})
+    for (int d : {-3, 1, 2})
+      for (int k : {-1, 0, 2, 7}) {
+        for (unsigned ends = 0; ends != 4; ++ends)
+          ok = matrix_affine_case<NNC_Polyhedron>(0, t, k, d, ends, 0, 0)
+            && ok;
+        ok = matrix_affine_case<C_Polyhedron>(0, t, k, d, 0, 0, 0) && ok;
+      }
+  return ok;
+}
+
+bool
+correlated_affine_substitution_matrix() {
+  bool ok = true;
+  // A' - B <= 1 and A' - B == 1 become signed, nonunit facets.
+  for (int s : {-2, 0, 3})
+    for (int t : {-1, 2})
+      for (int d : {-3, 2})
+        for (int k : {-1, 2})
+          for (int correlation : {1, 2}) {
+            ok = matrix_affine_case<NNC_Polyhedron>
+              (s, t, k, d, 1, correlation, 0) && ok;
+            ok = matrix_affine_case<C_Polyhedron>
+              (s, t, k, d, 0, correlation, 0) && ok;
+          }
+  return ok;
+}
+
+template <typename PH>
+bool
+matrix_sequential_affine(bool open, int cache) {
+  const Variable A(0), B(1), C(2);
+  PH actual(3);
+  if (open) actual.add_constraint(A > 0);
+  else actual.add_constraint(A >= 0);
+  actual.add_constraint(A <= 2);
+  actual.add_constraint(B >= -1);
+  actual.add_constraint(B <= 1);
+  actual.add_constraint(C == A + B);
+  if (cache == 1) {
+    PH generated(actual.minimized_generators());
+    actual = generated;
+  }
+  else if (cache == 2) {
+    actual.minimized_constraints();
+    actual.minimized_generators();
+  }
+  actual.affine_preimage(A, 2*A - B + 1, -2);
+  NNC_Polyhedron first(3);
+  if (open) first.add_constraint(2*A - B + 1 < 0);
+  else first.add_constraint(2*A - B + 1 <= 0);
+  first.add_constraint(2*A - B + 1 >= -4);
+  first.add_constraint(B >= -1);
+  first.add_constraint(B <= 1);
+  first.add_constraint(2*C == -2*A + 3*B - 1);
+  const bool first_ok = actual.OK() && NNC_Polyhedron(actual) == first;
+  actual.affine_preimage(B, B + 1, 3);
+  NNC_Polyhedron second(3);
+  if (open) second.add_constraint(-6*A + B > 2);
+  else second.add_constraint(-6*A + B >= 2);
+  second.add_constraint(-6*A + B <= 14);
+  second.add_constraint(B >= -4);
+  second.add_constraint(B <= 2);
+  second.add_constraint(2*C == -2*A + B);
+  const bool second_ok = actual.OK() && actual.space_dimension() == 3
+    && NNC_Polyhedron(actual) == second;
+  if (!first_ok || !second_ok)
+    print_constraints(actual, "*** sequential affine substitution ***");
+  return first_ok && second_ok;
+}
+
+bool
+sequential_affine_cache_histories() {
+  bool ok = true;
+  for (int cache : {0, 1, 2}) {
+    ok = matrix_sequential_affine<NNC_Polyhedron>(true, cache) && ok;
+    ok = matrix_sequential_affine<C_Polyhedron>(false, cache) && ok;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -433,4 +589,8 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(test15);
+  DO_TEST(signed_affine_endpoint_matrix);
+  DO_TEST(noninvertible_affine_endpoint_matrix);
+  DO_TEST(correlated_affine_substitution_matrix);
+  DO_TEST(sequential_affine_cache_histories);
 END_MAIN
