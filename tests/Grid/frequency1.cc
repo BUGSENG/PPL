@@ -489,6 +489,19 @@ frequency_constant_to_continuous_copy_history() {
                                       mpq_class(0), mpq_class(0), false);
 }
 
+bool
+held_zero_dimension_constant_frequency() {
+  const Grid zero(0, UNIVERSE);
+  for (int constant : {-7, 7}) {
+    Coefficient fn = 97, fd = 101, vn = 103, vd = 107;
+    const bool defined = zero.frequency(Linear_Expression(constant),
+                                        fn, fd, vn, vd);
+    if (!defined || fn != 0 || fd != 1 || vn != constant || vd != 1)
+      return false;
+  }
+  return zero.OK() && !zero.is_empty();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -512,4 +525,5 @@ BEGIN_MAIN
   DO_TEST(frequency_intersection_copy_residue_history);
   DO_TEST(frequency_affine_sign_denominator_history);
   DO_TEST(frequency_constant_to_continuous_copy_history);
+  DO_TEST(held_zero_dimension_constant_frequency);
 END_MAIN
