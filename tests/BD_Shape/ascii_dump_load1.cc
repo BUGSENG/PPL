@@ -278,6 +278,7 @@ test07() {
 
 bool
 test08() {
+#if PPL_SUPPORTED_FLOAT
   // Produced by BD_Shape<float>::minimized_constraints() and ascii_dump()
   // before native-edge reduction. The native matrix defines the chain,
   // but its legacy reduced mask discards an essential equality edge.
@@ -306,6 +307,9 @@ test08() {
   const C_Polyhedron repeated(loaded.minimized_constraints());
   return original == expected && minimized == expected && repeated == expected
     && C_Polyhedron(loaded) == expected && loaded.OK();
+#else
+  return true;
+#endif // PPL_SUPPORTED_FLOAT
 }
 
 
@@ -335,6 +339,8 @@ test09() {
   // These are unmodified dumps produced through the public is_empty() and
   // ascii_dump() methods before exact feasibility certification was added.
   const Variable A(0), B(1), C(2), D(3);
+  bool floating_ok = true;
+#if PPL_SUPPORTED_FLOAT
   Coefficient k = 1;
   k <<= 24;
   Constraint_System floating_input;
@@ -342,7 +348,7 @@ test09() {
   floating_input.insert(B-C <= 1);
   floating_input.insert(D-B <= -k);
   floating_input.insert(A-D <= -2);
-  const bool floating_ok = check_legacy_empty_cache<float>(
+  floating_ok = check_legacy_empty_cache<float>(
     "-ZE -EM  +SPC -SPR \n"
     "5 \n"
     "+inf +inf +inf +inf +inf \n"
@@ -352,6 +358,7 @@ test09() {
     "+inf -2 16777216 16777214 +inf \n"
     "\n"
     "0 x 0\n", floating_input);
+#endif // PPL_SUPPORTED_FLOAT
 
   Constraint_System bounded_input;
   bounded_input.insert(A-C <= 64);
