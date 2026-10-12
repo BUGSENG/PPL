@@ -95,6 +95,28 @@ bool next_after_maximum_position() {
   nout << "next(ULONG_MAX): after call" << std::endl;
   return result == ULONG_MAX;
 }
+
+bool queries_near_maximum_position() {
+  const unsigned long limb = GMP_NUMB_BITS;
+  Bit_Row row;
+  row.set(0);
+  row.set(limb);
+  row.set(2*limb);
+  const Bit_Row empty;
+  // Every query is greater than the largest element of the exact set
+  // {0, limb, 2*limb}; none needs a large backing allocation.
+  for (unsigned long position : {ULONG_MAX-1, ULONG_MAX-2,
+                                  ULONG_MAX-limb, ULONG_MAX-2*limb}) {
+    if (row.next(position) != ULONG_MAX || row.prev(position) != 2*limb
+        || empty.next(position) != ULONG_MAX
+        || empty.prev(position) != ULONG_MAX)
+      return false;
+  }
+  // Both queries are const: the three-element set must remain intact.
+  return row.OK() && empty.OK() && row.first() == 0
+    && row.next(0) == limb && row.next(limb) == 2*limb
+    && row.next(2*limb) == ULONG_MAX;
+}
 }
 BEGIN_MAIN
   DO_TEST(prefix_and_high_bits);
@@ -102,4 +124,5 @@ BEGIN_MAIN
   DO_TEST(empty_prev_after_positive_position);
   DO_TEST(populated_prev_at_limb_boundaries);
   DO_TEST(next_after_maximum_position);
+  DO_TEST(queries_near_maximum_position);
 END_MAIN
