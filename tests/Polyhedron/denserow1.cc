@@ -390,6 +390,20 @@ empty_sparse_to_dense_constructor() {
   return actual.size() == 0 && actual.OK()
     && source.size() == 0 && source.OK();
 }
+bool
+dense_empty_copy_with_zero_capacity() {
+  const Dense_Row source;
+  const Dense_Row reserved_source(0, 4);
+  const Dense_Row copy(source, 0);
+  const Dense_Row reserved_copy(reserved_source, 0);
+  return has_values(copy, {}) && has_capacity(copy, 0)
+    && copy.begin() == copy.end()
+    && has_values(reserved_copy, {}) && has_capacity(reserved_copy, 0)
+    && reserved_copy.begin() == reserved_copy.end()
+    && has_values(source, {}) && has_capacity(source, 0)
+    && has_values(reserved_source, {}) && has_capacity(reserved_source, 4);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -401,4 +415,5 @@ BEGIN_MAIN
   DO_TEST(checked_row_capacity_byte_extent);
   DO_TEST(checked_row_wrapped_extent_is_rejected);
   DO_TEST(empty_sparse_to_dense_constructor);
+  DO_TEST(dense_empty_copy_with_zero_capacity);
 END_MAIN
