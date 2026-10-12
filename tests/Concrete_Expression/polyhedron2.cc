@@ -22,6 +22,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <cmath>
+#include <limits>
 
 namespace {
 
@@ -218,6 +220,305 @@ test05() {
   return ok1 && ok2 && ok3;
 }
 
+
+// The input forms always have finite, bounded coefficients.  Only their
+// subtraction or their coordinate-box overapproximation can overflow.
+// The mandatory oracle is exact_filter <= result <= initial; these cases
+// deliberately do not prescribe the precision of an overflow fallback.
+template <typename PH>
+PH
+bounded_form_frame() {
+  const Variable B(1), C(2), D(3);
+  PH result(4);
+  result.add_constraint(2*B == 1);
+  result.add_constraint(C == -2);
+  result.add_constraint(2*D == 3);
+  return result;
+}
+
+FP_Interval
+finite_form_coefficient(FP_Interval::boundary_type lower,
+                        FP_Interval::boundary_type upper) {
+  FP_Interval result(lower);
+  result.join_assign(upper);
+  return result;
+}
+
+template <typename PH>
+bool
+check_bounded_form_enclosure(const PH& initial, const PH& exact_filter,
+                             const FP_Linear_Form& left,
+                             const FP_Linear_Form& right,
+                             Relation_Symbol relation, const char* label) {
+  const PH saved_initial(initial);
+  const FP_Linear_Form saved_left(left), saved_right(right);
+  if (left.overflows() || right.overflows()) {
+    nout << "input form is not bounded: " << label << endl;
+    return false;
+  }
+  PH result(initial);
+  if (relation == LESS_OR_EQUAL) {
+    result.refine_with_linear_form_inequality(left, right);
+  }
+  else if (relation == LESS_THAN) {
+    result.refine_with_linear_form_inequality(left, right, true);
+  }
+  else {
+    result.generalized_refine_with_linear_form_inequality(left, right,
+                                                         relation);
+  }
+  const bool ok = initial.OK() && exact_filter.OK() && result.OK()
+    && initial.space_dimension() == result.space_dimension()
+    && exact_filter.space_dimension() == result.space_dimension()
+    && initial.contains(exact_filter)
+    && result.contains(exact_filter) && initial.contains(result)
+    && initial == saved_initial
+    && left.OK() && right.OK()
+    && left.space_dimension() == saved_left.space_dimension()
+    && right.space_dimension() == saved_right.space_dimension()
+    && left == saved_left && right == saved_right;
+  if (!ok) {
+    nout << label << endl;
+    print_constraints(initial, "*** bounded-form initial frame ***");
+    print_constraints(result, "*** bounded-form filter enclosure ***");
+    print_constraints(exact_filter, "*** literal exact filter ***");
+  }
+  return ok;
+}
+
+bool
+finite_max_difference_preserves_negative_halfline() {
+  const Variable A(0);
+  const FP_Interval::boundary_type maximum
+    = std::numeric_limits<FP_Interval::boundary_type>::max();
+  FP_Linear_Form left(A), right(A);
+  left *= FP_Interval(maximum);
+  right *= FP_Interval(-maximum);
+  const C_Polyhedron initial = bounded_form_frame<C_Polyhedron>();
+  C_Polyhedron exact(initial);
+  exact.add_constraint(A <= 0);
+  return check_bounded_form_enclosure(initial, exact, left, right,
+                                      LESS_OR_EQUAL, "2*maximum*A <= 0");
+}
+
+bool
+finite_max_difference_preserves_positive_halfline() {
+  const Variable A(0);
+  const FP_Interval::boundary_type maximum
+    = std::numeric_limits<FP_Interval::boundary_type>::max();
+  FP_Linear_Form left(A), right(A);
+  left *= FP_Interval(-maximum);
+  right *= FP_Interval(maximum);
+  const C_Polyhedron initial = bounded_form_frame<C_Polyhedron>();
+  C_Polyhedron exact(initial);
+  exact.add_constraint(A >= 0);
+  return check_bounded_form_enclosure(initial, exact, left, right,
+                                      LESS_OR_EQUAL, "-2*maximum*A <= 0");
+}
+
+bool
+finite_max_difference_preserves_strict_negative_halfline() {
+  const Variable A(0);
+  const FP_Interval::boundary_type maximum
+    = std::numeric_limits<FP_Interval::boundary_type>::max();
+  FP_Linear_Form left(A), right(A);
+  left *= FP_Interval(maximum);
+  right *= FP_Interval(-maximum);
+  const NNC_Polyhedron initial = bounded_form_frame<NNC_Polyhedron>();
+  NNC_Polyhedron exact(initial);
+  exact.add_constraint(A < 0);
+  return check_bounded_form_enclosure(initial, exact, left, right,
+                                      LESS_THAN, "2*maximum*A < 0");
+}
+
+bool
+finite_max_reversed_filter_preserves_strict_positive_halfline() {
+  const Variable A(0);
+  const FP_Interval::boundary_type maximum
+    = std::numeric_limits<FP_Interval::boundary_type>::max();
+  FP_Linear_Form left(A), right(A);
+  left *= FP_Interval(maximum);
+  right *= FP_Interval(-maximum);
+  const NNC_Polyhedron initial = bounded_form_frame<NNC_Polyhedron>();
+  NNC_Polyhedron exact(initial);
+  exact.add_constraint(A > 0);
+  return check_bounded_form_enclosure(initial, exact, left, right,
+                                      GREATER_THAN, "2*maximum*A > 0");
+}
+
+bool
+finite_constant_difference_preserves_tautological_filter() {
+  const Variable A(0);
+  const FP_Interval::boundary_type maximum
+    = std::numeric_limits<FP_Interval::boundary_type>::max();
+  FP_Linear_Form left(A);
+  left *= FP_Interval(maximum);
+  FP_Linear_Form right(left);
+  left += FP_Interval(-maximum);
+  right += FP_Interval(maximum);
+  const NNC_Polyhedron initial = bounded_form_frame<NNC_Polyhedron>();
+  // maximum*A-maximum < maximum*A+maximum for every real A.
+  bool ok = check_bounded_form_enclosure(initial, initial, left, right,
+                                         LESS_THAN, "constant difference < 0");
+  ok &= check_bounded_form_enclosure(initial, initial, left, right,
+                                     LESS_OR_EQUAL, "constant difference <= 0");
+  return ok;
+}
+
+bool
+finite_max_difference_retains_a_rational_correlated_filter() {
+  const Variable A(0), B(1);
+  const FP_Interval::boundary_type maximum
+    = std::numeric_limits<FP_Interval::boundary_type>::max();
+  FP_Linear_Form left(A + B), right(A + B);
+  left *= FP_Interval(maximum);
+  right *= FP_Interval(-maximum);
+  NNC_Polyhedron initial = bounded_form_frame<NNC_Polyhedron>();
+  initial.add_constraint(A >= -2);
+  initial.add_constraint(A <= 2);
+  NNC_Polyhedron exact(initial);
+  exact.add_constraint(2*A <= -1);
+  bool ok = check_bounded_form_enclosure(initial, exact, left, right,
+                                         LESS_OR_EQUAL, "maximum*(A+B) <= -maximum*(A+B)");
+  exact.add_constraint(2*A < -1);
+  ok &= check_bounded_form_enclosure(initial, exact, left, right,
+                                     LESS_THAN, "strict correlated difference");
+  return ok;
+}
+
+bool
+bounded_positive_coefficient_on_free_coordinate() {
+  const Variable A(0);
+  FP_Linear_Form left(A);
+  left *= finite_form_coefficient(1, 2);
+  const FP_Linear_Form right(FP_Interval(0));
+  const NNC_Polyhedron initial = bounded_form_frame<NNC_Polyhedron>();
+  NNC_Polyhedron exact(initial);
+  exact.add_constraint(A <= 0);
+  bool ok = check_bounded_form_enclosure(initial, exact, left, right,
+                                         LESS_OR_EQUAL, "[1,2]*A <= 0 with free A");
+  exact.add_constraint(A < 0);
+  ok &= check_bounded_form_enclosure(initial, exact, left, right,
+                                     LESS_THAN, "[1,2]*A < 0 with free A");
+  return ok;
+}
+
+bool
+bounded_negative_coefficient_on_free_coordinate() {
+  const Variable A(0);
+  FP_Linear_Form left(A);
+  left *= finite_form_coefficient(-2, -1);
+  const FP_Linear_Form right(FP_Interval(0));
+  const NNC_Polyhedron initial = bounded_form_frame<NNC_Polyhedron>();
+  NNC_Polyhedron exact(initial);
+  exact.add_constraint(A >= 0);
+  bool ok = check_bounded_form_enclosure(initial, exact, left, right,
+                                         LESS_OR_EQUAL, "[-2,-1]*A <= 0 with free A");
+  exact.add_constraint(A > 0);
+  ok &= check_bounded_form_enclosure(initial, exact, left, right,
+                                     LESS_THAN, "[-2,-1]*A < 0 with free A");
+  return ok;
+}
+
+bool
+bounded_zero_lower_coefficient_on_free_coordinate() {
+  const Variable A(0);
+  FP_Linear_Form left(A);
+  left *= finite_form_coefficient(0, 2);
+  const FP_Linear_Form right(FP_Interval(-1));
+  const NNC_Polyhedron initial = bounded_form_frame<NNC_Polyhedron>();
+  NNC_Polyhedron exact(initial);
+  exact.add_constraint(2*A <= -1);
+  // For negative A the smallest selected product is 2*A; for A>=0
+  // all selected products are nonnegative.  Coefficient 2 is a witness.
+  bool ok = check_bounded_form_enclosure(initial, exact, left, right,
+                                         LESS_OR_EQUAL, "[0,2]*A <= -1");
+  exact.add_constraint(2*A < -1);
+  ok &= check_bounded_form_enclosure(initial, exact, left, right,
+                                     LESS_THAN, "[0,2]*A < -1");
+  return ok;
+}
+
+bool
+bounded_interval_coefficients_on_one_sided_coordinates() {
+  const Variable A(0);
+  const FP_Linear_Form right(FP_Interval(-1));
+  FP_Linear_Form positive(A);
+  positive *= finite_form_coefficient(1, 2);
+  C_Polyhedron lower_bounded = bounded_form_frame<C_Polyhedron>();
+  lower_bounded.add_constraint(A >= -2);
+  C_Polyhedron lower_exact(lower_bounded);
+  lower_exact.add_constraint(2*A <= -1);
+  bool ok = check_bounded_form_enclosure(lower_bounded, lower_exact,
+                                         positive, right, LESS_OR_EQUAL,
+                                         "[1,2]*A <= -1 with A>=-2");
+  FP_Linear_Form negative(A);
+  negative *= finite_form_coefficient(-2, -1);
+  C_Polyhedron upper_bounded = bounded_form_frame<C_Polyhedron>();
+  upper_bounded.add_constraint(A <= 2);
+  C_Polyhedron upper_exact(upper_bounded);
+  upper_exact.add_constraint(2*A >= 1);
+  ok &= check_bounded_form_enclosure(upper_bounded, upper_exact,
+                                     negative, right, LESS_OR_EQUAL,
+                                     "[-2,-1]*A <= -1 with A<=2");
+  return ok;
+}
+
+bool
+finite_coordinate_box_overflows_coefficient_residual() {
+  const Variable A(0);
+  typedef FP_Interval::boundary_type Boundary;
+  const Boundary maximum = std::numeric_limits<Boundary>::max();
+  const Boundary half_maximum = maximum*Boundary(0.5);
+  FP_Linear_Form left(A);
+  left *= finite_form_coefficient(half_maximum, maximum);
+  const FP_Linear_Form right(FP_Interval(0));
+  NNC_Polyhedron initial = bounded_form_frame<NNC_Polyhedron>();
+  initial.add_constraint(A >= -8);
+  initial.add_constraint(A <= 8);
+  NNC_Polyhedron exact(initial);
+  exact.add_constraint(A <= 0);
+  // All selected coefficients are positive, although residual multiplication
+  // by the finite [-8,8] coordinate box cannot remain finite.
+  bool ok = check_bounded_form_enclosure(initial, exact, left, right,
+                                         LESS_OR_EQUAL, "[maximum/2,maximum]*A <= 0");
+  exact.add_constraint(A < 0);
+  ok &= check_bounded_form_enclosure(initial, exact, left, right,
+                                     LESS_THAN, "[maximum/2,maximum]*A < 0");
+  return ok;
+}
+
+bool
+finite_correlated_boxes_overflow_residual_accumulation() {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  typedef FP_Interval::boundary_type Boundary;
+  const Boundary scale
+    = std::ldexp(Boundary(1), std::numeric_limits<Boundary>::max_exponent-2);
+  const Boundary three_scale = Boundary(3)*scale;
+  FP_Linear_Form left(A + D + E);
+  left *= finite_form_coefficient(scale, three_scale);
+  const FP_Linear_Form right(FP_Interval(0));
+  NNC_Polyhedron initial(5);
+  initial.add_constraint(A >= -2);
+  initial.add_constraint(A <= 2);
+  initial.add_constraint(2*B == 1);
+  initial.add_constraint(C == -2);
+  initial.add_constraint(D == A);
+  initial.add_constraint(E == A);
+  NNC_Polyhedron exact(initial);
+  exact.add_constraint(A <= 0);
+  // Here A=D=E.  Every selected sum coefficient lies in [3*scale,9*scale]
+  // and is positive, so the exact filter is still A<=0 (or A<0).
+  // Each box residual [-2*scale,2*scale] is finite, but their accumulated
+  // enclosure reaches 4*scale, beyond the largest finite boundary.
+  bool ok = check_bounded_form_enclosure(initial, exact, left, right,
+                                         LESS_OR_EQUAL, "correlated finite residual sum <= 0");
+  exact.add_constraint(A < 0);
+  ok &= check_bounded_form_enclosure(initial, exact, left, right,
+                                     LESS_THAN, "correlated finite residual sum < 0");
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -240,4 +541,16 @@ BEGIN_MAIN
     DO_TEST_F64(test04);
     DO_TEST_F64(test05);
   }
+  DO_TEST(finite_max_difference_preserves_negative_halfline);
+  DO_TEST(finite_max_difference_preserves_positive_halfline);
+  DO_TEST(finite_max_difference_preserves_strict_negative_halfline);
+  DO_TEST(finite_max_reversed_filter_preserves_strict_positive_halfline);
+  DO_TEST(finite_constant_difference_preserves_tautological_filter);
+  DO_TEST(finite_max_difference_retains_a_rational_correlated_filter);
+  DO_TEST(bounded_positive_coefficient_on_free_coordinate);
+  DO_TEST(bounded_negative_coefficient_on_free_coordinate);
+  DO_TEST(bounded_zero_lower_coefficient_on_free_coordinate);
+  DO_TEST(bounded_interval_coefficients_on_one_sided_coordinates);
+  DO_TEST(finite_coordinate_box_overflows_coefficient_residual);
+  DO_TEST(finite_correlated_boxes_overflow_residual_accumulation);
 END_MAIN

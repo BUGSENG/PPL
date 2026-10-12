@@ -2166,6 +2166,141 @@ bool held_closed_checked_integer_infinity_singleton_complements() {
   return ok;
 }
 
+
+// Integral boundary storage does not restrict this open interval to integer
+// members; the policy stores real-interval endpoint inclusion explicitly.
+struct Selected_Product_Integer_Info_Policy : Native_Open_Policy {
+  static constexpr bool may_contain_infinity = true;
+};
+using Selected_Product_Integer = Interval<
+  Checked_Number<signed char, Extended_Integer_Number_Policy>,
+  Interval_Info_Bitset<unsigned, Selected_Product_Integer_Info_Policy>>;
+
+using Selected_Product_Stored_Integer = Interval<int,
+  Interval_Info_Bitset<unsigned, Rational_Interval_Info_Policy>>;
+
+template <typename ITV>
+bool
+check_selected_product_case(unsigned scenario) {
+  ITV x(EMPTY), y(EMPTY), expected(EMPTY);
+  switch (scenario) {
+  case 0:
+    // The closed corner (3,-3) attains the selected temporary minimum -9.
+    x = bounded<ITV>(-1, 3);
+    y = bounded<ITV>(-3, 1, false, true);
+    expected = bounded<ITV>(-9, 3);
+    break;
+  case 1:
+    // The closed corner (3,3) attains the selected temporary maximum 9.
+    x = bounded<ITV>(-1, 3);
+    y = bounded<ITV>(-1, 3, true, false);
+    expected = bounded<ITV>(-3, 9);
+    break;
+  case 2:
+    // Only the excluded corner (3,-3) could attain -9.
+    x = bounded<ITV>(-1, 3, false, true);
+    y = bounded<ITV>(-3, 1);
+    expected = bounded<ITV>(-9, 3, true, false);
+    break;
+  case 3:
+    // Only the excluded corner (3,3) could attain 9.
+    x = bounded<ITV>(-1, 3, false, true);
+    y = bounded<ITV>(-1, 3);
+    expected = bounded<ITV>(-3, 9, false, true);
+    break;
+  case 4:
+  case 5:
+    x = bounded<ITV>(-1, 1);
+    y.assign(UNIVERSE);
+    y.remove_inf();
+    y.remove_sup();
+    if (scenario == 4) {
+      y.add_constraint(i_constraint(GREATER_OR_EQUAL, -2));
+    }
+    else {
+      y.add_constraint(i_constraint(LESS_OR_EQUAL, 2));
+    }
+    // Choosing sufficiently large positive/negative y and x=+/-1 admits
+    // every finite real number. Infinity itself is excluded by the factors.
+    expected.assign(UNIVERSE);
+    expected.remove_inf();
+    expected.remove_sup();
+    break;
+  default:
+    return false;
+  }
+  const ITV saved_x(x), saved_y(y);
+  ITV result(EMPTY), reversed(EMPTY), compound(x);
+  result.mul_assign(x, y);
+  reversed.mul_assign(y, x);
+  // Compound multiplication's public implementation uses the receiver as
+  // its first source; exercise that existing supported operation as well.
+  compound *= y;
+  const bool ok = x.OK() && y.OK() && expected.OK()
+    && result.OK() && reversed.OK() && compound.OK()
+    && result == expected && reversed == expected && compound == expected
+    && x == saved_x && y == saved_y;
+  if (!ok) {
+    nout << "selected product scenario " << scenario << endl;
+    nout << "*** x ***\n";
+    x.ascii_dump(nout);
+    nout << "*** y ***\n";
+    y.ascii_dump(nout);
+    nout << "*** result ***\n";
+    result.ascii_dump(nout);
+    nout << "*** exact endpoint oracle ***\n";
+    expected.ascii_dump(nout);
+  }
+  return ok;
+}
+
+bool
+check_selected_product_policies(unsigned scenario) {
+  bool ok = check_selected_product_case<Rational_Interval>(scenario);
+  ok &= check_selected_product_case<Selected_Product_Stored_Integer>(scenario);
+  ok &= check_selected_product_case<Selected_Product_Integer>(scenario);
+#if PPL_SUPPORTED_FLOAT
+  using Float_Product = Interval<float,
+    Interval_Info_Bitset<unsigned, Native_Open_Policy>>;
+  ok &= check_selected_product_case<Float_Product>(scenario);
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  using Double_Product = Interval<double,
+    Interval_Info_Bitset<unsigned, Native_Open_Policy>>;
+  ok &= check_selected_product_case<Double_Product>(scenario);
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  using Long_Double_Product = Interval<long double,
+    Interval_Info_Bitset<unsigned, Native_Open_Policy>>;
+  ok &= check_selected_product_case<Long_Double_Product>(scenario);
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+bool selected_product_retains_attained_lower_endpoint() {
+  return check_selected_product_policies(0);
+}
+
+bool selected_product_retains_attained_upper_endpoint() {
+  return check_selected_product_policies(1);
+}
+
+bool selected_product_retains_open_lower_endpoint() {
+  return check_selected_product_policies(2);
+}
+
+bool selected_product_retains_open_upper_endpoint() {
+  return check_selected_product_policies(3);
+}
+
+bool selected_product_retains_upper_unbounded_endpoint() {
+  return check_selected_product_policies(4);
+}
+
+bool selected_product_retains_lower_unbounded_endpoint() {
+  return check_selected_product_policies(5);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -2253,4 +2388,10 @@ BEGIN_MAIN
   DO_TEST(cross_policy_infinite_cut_difference);
   DO_TEST(finite_and_unbounded_equality_order);
   DO_TEST(held_closed_checked_integer_infinity_singleton_complements);
+  DO_TEST(selected_product_retains_attained_lower_endpoint);
+  DO_TEST(selected_product_retains_attained_upper_endpoint);
+  DO_TEST(selected_product_retains_open_lower_endpoint);
+  DO_TEST(selected_product_retains_open_upper_endpoint);
+  DO_TEST(selected_product_retains_upper_unbounded_endpoint);
+  DO_TEST(selected_product_retains_lower_unbounded_endpoint);
 END_MAIN

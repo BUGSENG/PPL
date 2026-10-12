@@ -889,7 +889,13 @@ Interval<To_Boundary, To_Info>::mul_assign(const From1& x, const From2& y) {
                                  LOWER, f_lower(x), f_info(x),
                                  UPPER, f_upper(y), f_info(y));
     if (gt(LOWER, to_lower, to_info, LOWER, tmp, tmp_info)) {
-      to_lower = tmp;
+      const bool special = tmp_info.get_boundary_property(LOWER, SPECIAL);
+      if (!special) {
+        to_lower = tmp;
+      }
+      to_info.set_boundary_property(LOWER, SPECIAL, special);
+      to_info.set_boundary_property(LOWER, OPEN,
+                                    tmp_info.get_boundary_property(LOWER, OPEN));
       rl = tmp_r;
     }
     tmp_info.clear();
@@ -900,11 +906,19 @@ Interval<To_Boundary, To_Info>::mul_assign(const From1& x, const From2& y) {
                                  LOWER, f_lower(x), f_info(x),
                                  LOWER, f_lower(y), f_info(y));
     if (lt(UPPER, upper(), to_info, UPPER, tmp, tmp_info)) {
-      upper() = tmp;
+      const bool special = tmp_info.get_boundary_property(UPPER, SPECIAL);
+      if (!special) {
+        upper() = tmp;
+      }
+      to_info.set_boundary_property(UPPER, SPECIAL, special);
+      to_info.set_boundary_property(UPPER, OPEN,
+                                    tmp_info.get_boundary_property(UPPER, OPEN));
       ru = tmp_r;
     }
   }
-  assign_or_swap(lower(), to_lower);
+  if (!to_info.get_boundary_property(LOWER, SPECIAL)) {
+    assign_or_swap(lower(), to_lower);
+  }
   assign_or_swap(info(), to_info);
   PPL_ASSERT(OK());
   return combine(rl, ru);
