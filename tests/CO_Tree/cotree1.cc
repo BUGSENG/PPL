@@ -2974,7 +2974,7 @@ dictionary_cached_end_references_across_mutation() {
 
 bool
 dictionary_sequence_constructor_capacity_boundaries() {
-  for (dimension_type count : {0, 1, 2, 3, 4, 7, 8, 15, 16}) {
+  for (dimension_type count = 0; count <= 65; ++count) {
     CO_Tree source;
     Dictionary expected;
     for (dimension_type i = 0; i != count; ++i) {
