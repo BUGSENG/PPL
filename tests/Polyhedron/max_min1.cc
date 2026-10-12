@@ -193,6 +193,236 @@ test04() {
   return ok;
 }
 
+
+// Evaluate the returned point against the literal reference constraints and
+// objective.  All comparisons use integer cross-products of its divisor.
+bool
+literal_extremum_witness(const Generator& g,
+                         const C_Polyhedron& expected,
+                         const Linear_Expression& expression,
+                         int value_n, int value_d, bool included) {
+  if ((included && !g.is_point())
+      || (!included && !g.is_closure_point())
+      || g.space_dimension() > expected.space_dimension()) {
+    return false;
+  }
+  const Coefficient& divisor = g.divisor();
+  if (divisor <= 0) {
+    return false;
+  }
+  const Constraint_System& cs = expected.constraints();
+  for (Constraint_System::const_iterator i = cs.begin(), end = cs.end();
+       i != end; ++i) {
+    Coefficient value = i->inhomogeneous_term()*divisor;
+    for (dimension_type j = 0; j < g.space_dimension()
+           && j < i->space_dimension(); ++j) {
+      const Variable var(j);
+      value += i->coefficient(var)*g.coefficient(var);
+    }
+    if (i->is_equality() ? value != 0
+        : ((included && i->is_strict_inequality()) ? value <= 0
+                                                  : value < 0)) {
+      return false;
+    }
+  }
+  Coefficient value = expression.inhomogeneous_term()*divisor;
+  for (dimension_type j = 0; j < g.space_dimension()
+         && j < expression.space_dimension(); ++j) {
+    const Variable var(j);
+    value += expression.coefficient(var)*g.coefficient(var);
+  }
+  return value*Coefficient(value_d) == Coefficient(value_n)*divisor;
+}
+
+bool
+check_first_extremum(const C_Polyhedron& source,
+                     const C_Polyhedron& expected,
+                     const Linear_Expression& expression, bool maximize,
+                     bool expected_success, int value_n, int value_d,
+                     bool expected_included, const char* label,
+                     bool expected_empty = false) {
+  C_Polyhedron actual(source);
+  Coefficient numerator;
+  Coefficient denominator;
+  bool included = false;
+  Generator witness(point());
+  // No equality, output or cache observer precedes this query on actual.
+  const bool success = maximize
+    ? actual.maximize(expression, numerator, denominator, included, witness)
+    : actual.minimize(expression, numerator, denominator, included, witness);
+  bool value_ok = success == expected_success;
+  if (success) {
+    value_ok = value_ok && denominator > 0
+      && numerator*Coefficient(value_d) == Coefficient(value_n)*denominator
+      && included == expected_included
+      && literal_extremum_witness(witness, expected, expression,
+                                  value_n, value_d, included);
+  }
+  // No result payload is inspected after an unsuccessful query.
+  const bool emptiness = actual.is_empty() == expected_empty;
+  const bool geometry = actual == expected;
+  const bool valid = actual.OK();
+  nout << label << ": maximize=" << maximize << ", success=" << success
+       << ", value=" << value_ok << ", geometry=" << geometry
+       << ", OK=" << valid << '\n';
+  return value_ok && emptiness && geometry && valid;
+}
+
+bool
+constraint_only_first_extrema() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  bool ok = true;
+  for (int contradictory = 0; contradictory != 2; ++contradictory) {
+    Constraint_System cs;
+    cs.insert(2*C == 1);
+    cs.insert(A + B >= 1);
+    cs.insert(A + B <= (contradictory ? 0 : 1));
+    const C_Polyhedron actual(cs);
+    const C_Polyhedron expected(cs);
+    for (int maximize = 0; maximize != 2; ++maximize) {
+      // The nonempty affine line has A+B=1, hence this value is 5/2.
+      ok = check_first_extremum(actual, expected, A + B + C + 1,
+                               maximize != 0, contradictory == 0,
+                               5, 2, true, "constraint-only affine level", contradictory != 0)
+        && ok;
+      // A-B is unbounded in either direction on the line; the empty
+      // counterpart also has no successful optimization result.
+      ok = check_first_extremum(actual, expected, A - B,
+                               maximize != 0, false, 0, 1, false,
+                               "constraint-only transverse direction", contradictory != 0)
+        && ok;
+    }
+  }
+  return ok;
+}
+
+bool
+cached_pending_triangle_extrema() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  bool ok = true;
+  for (int contradictory = 0; contradictory != 2; ++contradictory) {
+    Constraint_System cs;
+    cs.insert(2*C == 1);
+    cs.insert(A >= 0);
+    cs.insert(B >= 0);
+    cs.insert(A + B <= 2);
+    C_Polyhedron actual(cs);
+    (void) actual.minimized_generators();
+    const Constraint cut = A + B >= (contradictory ? 3 : 1);
+    actual.add_constraint(cut);
+    cs.insert(cut);
+    const C_Polyhedron expected(cs);
+    // The surviving vertices (1,0),(0,1),(2,0),(0,2) give 2A+B
+    // the minimum 1 and maximum 4, both attained.
+    ok = check_first_extremum(actual, expected, 2*A + B,
+                             false, contradictory == 0, 1, 1, true,
+                             "pending triangle cut, minimum", contradictory != 0) && ok;
+    ok = check_first_extremum(actual, expected, 2*A + B,
+                             true, contradictory == 0, 4, 1, true,
+                             "pending triangle cut, maximum", contradictory != 0) && ok;
+    ok = check_first_extremum(actual, expected, -2*A - B,
+                             true, contradictory == 0, -1, 1, true,
+                             "pending triangle cut, reflected maximum", contradictory != 0)
+      && ok;
+  }
+  return ok;
+}
+
+bool
+strict_pending_segment_extrema() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+#ifdef DERIVED_TEST
+  const bool nnc = true;
+#else
+  const bool nnc = false;
+#endif // defined(DERIVED_TEST)
+  Constraint_System cs;
+  cs.insert(2*C == 1);
+  cs.insert(B == 2*A + 1);
+  cs.insert(3*A >= -1);
+  cs.insert(3*A <= 2);
+  C_Polyhedron actual(cs);
+  (void) actual.minimized_generators();
+  Constraint_System cuts;
+  cuts.insert(nnc ? A > 0 : A >= 0);
+  cuts.insert(nnc ? 2*A < 1 : 2*A <= 1);
+  actual.add_constraints(cuts);
+  for (Constraint_System::const_iterator i = cuts.begin(),
+         end = cuts.end(); i != end; ++i) {
+    cs.insert(*i);
+  }
+  C_Polyhedron expected(cs);
+  // 3A-B+5=A+4 on this segment.  NNC excludes both endpoints.
+  bool ok = check_first_extremum(actual, expected, 3*A - B + 5,
+                                false, true, 4, 1, !nnc,
+                                "pending lower endpoint, infimum");
+  ok = check_first_extremum(actual, expected, 3*A - B + 5,
+                           true, true, 9, 2, !nnc,
+                           "pending upper endpoint, supremum") && ok;
+  ok = check_first_extremum(actual, expected, -3*A + B - 5,
+                           true, true, -4, 1, !nnc,
+                           "reflected infimum") && ok;
+
+  (void) actual.minimized_generators();
+  actual.add_constraint(A == 0);
+  cs.insert(A == 0);
+  expected = C_Polyhedron(cs);
+  // The closed counterpart retains the endpoint (0,1,1/2).
+  return check_first_extremum(actual, expected, 3*A - B + 5,
+                             true, !nnc, 4, 1, true,
+                             "pending equality selects the excluded face", nnc)
+    && ok;
+}
+
+bool
+pending_generator_recession_extrema() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Generator_System gs;
+  gs.insert(point(-2*A + 4*B + 3*C, 6));
+  C_Polyhedron actual(gs);
+  (void) actual.minimized_constraints();
+  actual.add_generator(ray(A + 2*B));
+  Constraint_System cs;
+  cs.insert(2*C == 1);
+  cs.insert(6*A - 3*B == -4);
+  cs.insert(3*A >= -1);
+  C_Polyhedron expected(cs);
+  bool ok = check_first_extremum(actual, expected, 2*A - B,
+                                true, true, -4, 3, true,
+                                "pending ray, constant affine level");
+  ok = check_first_extremum(actual, expected, A + B,
+                           false, true, 1, 3, true,
+                           "pending ray, attained lower endpoint") && ok;
+  ok = check_first_extremum(actual, expected, A + B,
+                           true, false, 0, 1, false,
+                           "pending ray, unbounded upper direction") && ok;
+
+  (void) actual.minimized_constraints();
+  actual.add_generator(ray(-A - 2*B));
+  Constraint_System line_cs;
+  line_cs.insert(2*C == 1);
+  line_cs.insert(6*A - 3*B == -4);
+  expected = C_Polyhedron(line_cs);
+  ok = check_first_extremum(actual, expected, A + B,
+                           false, false, 0, 1, false,
+                           "opposing pending ray, no lower bound") && ok;
+  ok = check_first_extremum(actual, expected, A + B,
+                           true, false, 0, 1, false,
+                           "opposing pending ray, no upper bound") && ok;
+  return check_first_extremum(actual, expected, 2*A - B,
+                             false, true, -4, 3, true,
+                             "opposing rays preserve the affine level")
+    && ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -200,4 +430,8 @@ BEGIN_MAIN
   DO_TEST_F8(test02);
   DO_TEST(test03);
   DO_TEST(test04);
+  DO_TEST(constraint_only_first_extrema);
+  DO_TEST(cached_pending_triangle_extrema);
+  DO_TEST(strict_pending_segment_extrema);
+  DO_TEST(pending_generator_recession_extrema);
 END_MAIN
