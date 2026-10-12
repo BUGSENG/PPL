@@ -596,6 +596,202 @@ valid_unchecked_binary_scales() {
     && check_valid_unchecked_binary_scales<unsigned long long>();
 }
 
+// Construct x = q*2^e+r, 0 <= r < 2^e. The literal q is the floor,
+// independently of the binary-division routine under test.
+using GMP_Binary_Number
+  = Checked_Number<mpz_class, Check_Overflow_Policy<mpz_class>>;
+
+bool
+check_gmp_binary_observation(const GMP_Binary_Number& output, Result result,
+                             const mpz_class& expected,
+                             const mpz_class& numerator, unsigned exponent,
+                             Rounding_Dir direction) {
+  if (result_class(result) != VC_NORMAL || result_overflow(result) != 0
+      || (result & V_UNREPRESENTABLE) != 0)
+    return false;
+  const mpz_class power = mpz_class(1) << exponent;
+  const mpz_class difference = numerator - expected*power;
+  const Result_Relation exact_relation
+    = difference == 0 ? VR_EQ : (difference > 0 ? VR_GT : VR_LT);
+  const unsigned relation = static_cast<unsigned>(result_relation(result));
+  bool ok = output.raw_value() == expected
+    && (relation & static_cast<unsigned>(exact_relation)) != 0;
+  if (round_strict_relation(direction))
+    ok &= relation == static_cast<unsigned>(exact_relation);
+  if (!ok)
+    nout << "binary GMP division: exponent=" << exponent
+         << ", direction=" << direction << ", numerator=" << numerator
+         << ", expected=" << expected << ", output=" << output.raw_value()
+         << ", result=" << result << endl;
+  return ok;
+}
+
+bool
+check_gmp_binary_cell(const mpz_class& floor, const mpz_class& remainder,
+                      unsigned exponent, bool alias = false) {
+  const mpz_class power = mpz_class(1) << exponent;
+  if (remainder < 0 || remainder >= power)
+    return false;
+  const mpz_class numerator = floor*power + remainder;
+  const mpz_class ceiling = floor + (remainder != 0 ? 1 : 0);
+  const mpz_class truncated
+    = numerator < 0 && remainder != 0 ? ceiling : floor;
+  std::vector<Rounding_Dir> directions = {
+    ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
+    ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE
+  };
+  if (remainder == 0)
+    directions.push_back(ROUND_NOT_NEEDED);
+  for (Rounding_Dir direction : directions) {
+    GMP_Binary_Number input;
+    GMP_Binary_Number output;
+    if (assign_r(input, numerator, ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    const Result result = alias
+      ? div_2exp_assign_r(input, input, exponent, direction)
+      : div_2exp_assign_r(output, input, exponent, direction);
+    const mpz_class& expected = round_not_requested(direction) ? truncated
+      : (round_down(direction) ? floor : ceiling);
+    if (!check_gmp_binary_observation(alias ? input : output, result,
+                                      expected, numerator, exponent,
+                                      direction)
+        || (!alias && input.raw_value() != numerator))
+      return false;
+  }
+  return true;
+}
+
+bool
+gmp_binary_zero_exponent_identity() {
+  for (int value : {-13, -1, 0, 1, 13})
+    if (!check_gmp_binary_cell(mpz_class(value), mpz_class(0), 0))
+      return false;
+  return true;
+}
+
+bool
+gmp_binary_positive_residue_rounding() {
+  for (unsigned exponent : {3U, 7U}) {
+    const mpz_class power = mpz_class(1) << exponent;
+    const std::array<mpz_class, 3> remainders
+      = {{mpz_class(1), power/2, power-1}};
+    for (int quotient : {0, 1, 5})
+      for (const mpz_class& remainder : remainders)
+        if (!check_gmp_binary_cell(mpz_class(quotient), remainder, exponent))
+          return false;
+  }
+  return true;
+}
+
+bool
+gmp_binary_negative_residue_rounding() {
+  for (unsigned exponent : {3U, 7U}) {
+    const mpz_class power = mpz_class(1) << exponent;
+    const std::array<mpz_class, 3> remainders
+      = {{mpz_class(1), power/2, power-1}};
+    for (int quotient : {-6, -2, -1})
+      for (const mpz_class& remainder : remainders)
+        if (!check_gmp_binary_cell(mpz_class(quotient), remainder, exponent))
+          return false;
+  }
+  return true;
+}
+
+bool
+gmp_binary_zero_neighbor_cutoffs() {
+  for (unsigned exponent : {1U, 31U, 257U}) {
+    const mpz_class power = mpz_class(1) << exponent;
+    if (!check_gmp_binary_cell(mpz_class(-1), power-1, exponent)
+        || !check_gmp_binary_cell(mpz_class(0), mpz_class(0), exponent)
+        || !check_gmp_binary_cell(mpz_class(0), mpz_class(1), exponent))
+      return false;
+  }
+  return true;
+}
+
+bool
+gmp_binary_large_exact_multiples() {
+  const mpz_class magnitude = (mpz_class(1) << 211) + 17;
+  for (unsigned exponent : {1U, 130U, 257U})
+    for (int sign : {-1, 1})
+      if (!check_gmp_binary_cell(sign*magnitude, mpz_class(0), exponent))
+        return false;
+  return true;
+}
+
+bool
+gmp_binary_large_fractional_quotients() {
+  const mpz_class magnitude = (mpz_class(1) << 211) + 17;
+  for (unsigned exponent : {130U, 257U}) {
+    const mpz_class power = mpz_class(1) << exponent;
+    const std::array<mpz_class, 3> remainders
+      = {{mpz_class(1), power/2, power-1}};
+    for (int sign : {-1, 1})
+      for (const mpz_class& remainder : remainders)
+        if (!check_gmp_binary_cell(sign*magnitude, remainder, exponent))
+          return false;
+  }
+  return true;
+}
+
+bool
+gmp_binary_division_aliases() {
+  for (int quotient : {-6, -1, 0, 5})
+    for (int remainder : {0, 1, 7})
+      if (!check_gmp_binary_cell(mpz_class(quotient), mpz_class(remainder),
+                                 3, true))
+        return false;
+  return true;
+}
+
+bool
+gmp_binary_sequential_rounding_history() {
+  struct Case {
+    int input;
+    Rounding_Dir first;
+    Rounding_Dir second;
+    int middle;
+    int final;
+  };
+  const Case cases[] = {
+    {13, ROUND_DOWN | ROUND_STRICT_RELATION,
+     ROUND_DOWN | ROUND_STRICT_RELATION, 3, 1},
+    {-13, ROUND_DOWN | ROUND_STRICT_RELATION,
+     ROUND_DOWN | ROUND_STRICT_RELATION, -4, -2},
+    {13, ROUND_UP | ROUND_STRICT_RELATION,
+     ROUND_UP | ROUND_STRICT_RELATION, 4, 2},
+    {-13, ROUND_UP | ROUND_STRICT_RELATION,
+     ROUND_UP | ROUND_STRICT_RELATION, -3, -1},
+    {13, ROUND_IGNORE, ROUND_IGNORE, 3, 1},
+    {-13, ROUND_IGNORE, ROUND_IGNORE, -3, -1},
+    {13, ROUND_UP | ROUND_STRICT_RELATION,
+     ROUND_DOWN | ROUND_STRICT_RELATION, 4, 2},
+    {-13, ROUND_DOWN | ROUND_STRICT_RELATION,
+     ROUND_UP | ROUND_STRICT_RELATION, -4, -2}
+  };
+  for (const Case& c : cases) {
+    GMP_Binary_Number value;
+    if (assign_r(value, mpz_class(c.input), ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    Result result = div_2exp_assign_r(value, value, 2, c.first);
+    if (!check_gmp_binary_observation(value, result, mpz_class(c.middle),
+                                      mpz_class(c.input), 2, c.first))
+      return false;
+    result = div_2exp_assign_r(value, value, 1, c.second);
+    if (!check_gmp_binary_observation(value, result, mpz_class(c.final),
+                                      mpz_class(c.middle), 1, c.second))
+      return false;
+    result = mul_2exp_assign_r(value, value, 3, ROUND_NOT_NEEDED);
+    if (result_class(result) != VC_NORMAL || result_overflow(result) != 0
+        || (result & V_UNREPRESENTABLE) != 0
+        || value.raw_value() != mpz_class(c.final)*8
+        || (static_cast<unsigned>(result_relation(result))
+            & static_cast<unsigned>(VR_EQ)) == 0)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -644,4 +840,12 @@ BEGIN_MAIN
   DO_TEST(native_signed_power_offsets);
   DO_TEST(native_unsigned_binary_scales);
   DO_TEST(valid_unchecked_binary_scales);
+  DO_TEST(gmp_binary_zero_exponent_identity);
+  DO_TEST(gmp_binary_positive_residue_rounding);
+  DO_TEST(gmp_binary_negative_residue_rounding);
+  DO_TEST(gmp_binary_zero_neighbor_cutoffs);
+  DO_TEST(gmp_binary_large_exact_multiples);
+  DO_TEST(gmp_binary_large_fractional_quotients);
+  DO_TEST(gmp_binary_division_aliases);
+  DO_TEST(gmp_binary_sequential_rounding_history);
 END_MAIN

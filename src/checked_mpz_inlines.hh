@@ -522,18 +522,21 @@ div_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
     mpz_tdiv_q_2exp(to.get_mpz_t(), x.get_mpz_t(), exp);
     return V_LGE;
   }
+  const bool strict_relation = round_strict_relation(dir);
+  const bool exact
+    = strict_relation && (mpz_divisible_2exp_p(n, exp) != 0);
   if (round_down(dir)) {
     mpz_fdiv_q_2exp(to.get_mpz_t(), n, exp);
-    if (round_strict_relation(dir)) {
-      return (mpz_divisible_2exp_p(n, exp) != 0) ? V_EQ : V_GT;
+    if (strict_relation) {
+      return exact ? V_EQ : V_GT;
     }
     return V_GE;
   }
   else {
     PPL_ASSERT(round_up(dir));
     mpz_cdiv_q_2exp(to.get_mpz_t(), n, exp);
-    if (round_strict_relation(dir)) {
-      return (mpz_divisible_2exp_p(n, exp) != 0) ? V_EQ : V_LT;
+    if (strict_relation) {
+      return exact ? V_EQ : V_LT;
     }
     return V_LE;
   }
