@@ -990,6 +990,30 @@ sized_dense_sparse_prefixes_and_empty_copies() {
     && check_row_values(empty, {});
 }
 
+
+bool
+row_reset_singleton_range_to_end() {
+  Sparse_Row row = literal_sparse_row({0, 0, 5, 0});
+  auto next = row.reset(row.begin(), row.end());
+  return next == row.end() && row.begin() == row.end()
+    && check_row_values(row, {0, 0, 0, 0});
+}
+
+bool
+row_reset_full_range_to_end() {
+  Sparse_Row row = literal_sparse_row({0, 2, 0, -3, 0, 5, 0, 7, 0, -11});
+  auto next = row.reset(row.begin(), row.end());
+  return next == row.end() && row.begin() == row.end()
+    && check_row_values(row, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0});
+}
+
+bool
+row_reset_nonempty_suffix_to_end() {
+  Sparse_Row row = literal_sparse_row({0, 2, 0, -3, 0, 5, 0, 7, 0, -11});
+  auto next = row.reset(row.find(5), row.end());
+  return next == row.end()
+    && check_row_values(row, {0, 2, 0, -3, 0, 0, 0, 0, 0, 0});
+}
 } // namespace
 
 BEGIN_MAIN
@@ -1015,6 +1039,9 @@ BEGIN_MAIN
   DO_TEST(row_dense_sparse_swap_history);
   DO_TEST(row_normalization_resize_and_reuse);
   DO_TEST(sized_dense_sparse_prefixes_and_empty_copies);
+  DO_TEST(row_reset_singleton_range_to_end);
+  DO_TEST(row_reset_full_range_to_end);
+  DO_TEST(row_reset_nonempty_suffix_to_end);
 END_MAIN
 
 #else // !PPL_USE_SPARSE_MATRIX

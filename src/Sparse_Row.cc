@@ -156,7 +156,7 @@ PPL::Sparse_Row::reset(iterator first, iterator last) {
     return first;
   }
 
-  PPL_ASSERT(last != end());
+  PPL_ASSERT(first != end());
   --last;
   const dimension_type j = last.index();
   PPL_ASSERT(first.index() <= j);
