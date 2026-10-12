@@ -502,6 +502,21 @@ held_zero_dimension_constant_frequency() {
   return zero.OK() && !zero.is_empty();
 }
 
+bool
+held_nearest_shifted_frequency_value() {
+  const Variable A(0);
+  Grid input(1);
+  input.add_congruence((A %= 1) / 4);
+  for (int shift : {102, -104}) {
+    Coefficient fn = 97, fd = 101, vn = 103, vd = 107;
+    const bool defined = input.frequency(A + shift, fn, fd, vn, vd);
+    const int expected = shift == 102 ? -1 : 1;
+    if (!defined || fd <= 0 || vd <= 0
+        || fn != 4*fd || vn != expected*vd) return false;
+  }
+  return input.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -526,4 +541,5 @@ BEGIN_MAIN
   DO_TEST(frequency_affine_sign_denominator_history);
   DO_TEST(frequency_constant_to_continuous_copy_history);
   DO_TEST(held_zero_dimension_constant_frequency);
+  DO_TEST(held_nearest_shifted_frequency_value);
 END_MAIN

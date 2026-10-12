@@ -394,6 +394,16 @@ PPL::Grid::frequency_no_check(const Linear_Expression& expr,
   val_n %= freq_n;
 
   PPL_DIRTY_TEMP_COEFFICIENT(gcd);
+  // Select a value closest to zero; keep either valid sign at a tie.
+  // Compare the complementary distances without doubling a coefficient.
+  abs_assign(gcd, val_n);
+  gcd = freq_n - gcd;
+  if (val_n > gcd) {
+    val_n -= freq_n;
+  }
+  else if (val_n < -gcd) {
+    val_n += freq_n;
+  }
   // Reduce `freq_n' and `freq_d'.
   gcd_assign(gcd, freq_n, freq_d);
   exact_div_assign(freq_n, freq_n, gcd);
