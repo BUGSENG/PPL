@@ -847,7 +847,7 @@ uninstall-txt:
 	  rm -f $(DESTDIR)$(txtdir)/$$file; \
 	done
 
-PPL_SOURCE_FILES = $(wildcard $(srcdir)/../src/*.hh $(srcdir)/../src/*.cc)
+PPL_SOURCE_FILES = $(srcdir)/../src/*.hh $(srcdir)/../src/*.cc
 
 LATEX_DIRS = \
 user.latex-dir \
