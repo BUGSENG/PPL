@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
+#include <vector>
 
 namespace {
 
@@ -193,6 +195,88 @@ test07() {
   return true;
 }
 
+// These exact reference hulls are enumerated from scalar integer levels,
+// including endpoints of unselected continuous coordinates.  Tightening
+// promises preservation and containment, not optimality at any complexity.
+template <typename Poly, std::size_t N>
+Poly
+literal_tightening_hull(const std::vector<std::array<int, N>>& rows,
+                        int denominator = 1) {
+  Poly hull(static_cast<dimension_type>(N), EMPTY);
+  for (const std::array<int, N>& row : rows) {
+    Linear_Expression expression(0);
+    for (std::size_t j = 0; j < N; ++j) {
+      expression += row[j]*Variable(static_cast<dimension_type>(j));
+    }
+    hull.add_generator(point(expression, denominator));
+  }
+  return hull;
+}
+
+template <typename Poly>
+bool
+check_selected_tightening(Poly& actual, const Poly& literal_input,
+                          const Poly& integer_hull,
+                          const Variables_Set* selected,
+                          Complexity_Class complexity, const char* label,
+                          const Poly* independent_frame = nullptr) {
+  // An owned copy preserves the prepared cache without a geometric query.
+  const Poly prepared(actual);
+  if (selected == nullptr) {
+    actual.drop_some_non_integer_points(complexity);
+  }
+  else {
+    actual.drop_some_non_integer_points(*selected, complexity);
+  }
+  const bool sound = actual.contains(integer_hull);
+  const bool monotone = prepared.contains(actual);
+  const bool literal_enclosure = literal_input.contains(actual);
+  bool frame = true;
+  if (independent_frame != nullptr) {
+    if (selected == nullptr) {
+      return false;
+    }
+    Poly projected(actual);
+    projected.remove_space_dimensions(*selected);
+    frame = projected == *independent_frame;
+  }
+  const bool valid = actual.OK();
+  nout << label << ": integer-hull-contained=" << sound
+       << ", monotone=" << monotone << ", literal-enclosure="
+       << literal_enclosure << ", independent-frame=" << frame
+       << ", OK=" << valid << ", exact-hull-diagnostic="
+       << (actual == integer_hull) << '\n';
+  return sound && monotone && literal_enclosure && frame && valid;
+}
+
+bool
+generator_only_fractional_unselected_frame() {
+  const Variable A(0), B(1);
+  Constraint_System cs;
+  cs.insert(4*A >= 1);
+  cs.insert(4*A <= 9);
+  cs.insert(3*B == 1);
+  const C_Polyhedron input(cs);
+  const C_Polyhedron hull = literal_tightening_hull<C_Polyhedron, 2>(
+    {{{3, 1}}, {{6, 1}}}, 3);
+  C_Polyhedron frame(1);
+  frame.add_constraint(3*A == 1);
+  Variables_Set selected;
+  selected.insert(A);
+  bool ok = true;
+  for (const Complexity_Class complexity :
+       {ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY}) {
+    Generator_System gs;
+    gs.insert(point(3*A + 4*B, 12));
+    gs.insert(point(27*A + 4*B, 12));
+    C_Polyhedron actual(gs);
+    ok = check_selected_tightening(actual, input, hull, &selected, complexity,
+                                   "generator-only A levels1,2; B=1/3", &frame)
+      && ok;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -203,4 +287,5 @@ BEGIN_MAIN
   DO_TEST(test05);
   DO_TEST(test06);
   DO_TEST(test07);
+  DO_TEST(generator_only_fractional_unselected_frame);
 END_MAIN

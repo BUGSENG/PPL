@@ -388,6 +388,7 @@ Linear_System<Row>::remove_space_dimensions(const Variables_Set& vars) {
   }
 
   space_dimension_ -= vars.size();
+  set_sorted(false);
 
   PPL_ASSERT(OK());
 }
