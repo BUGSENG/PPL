@@ -107,6 +107,18 @@ private:
   //! Buffer for next character
   int_type next_char_buf;
 
+  /*! \brief
+    Reads bytes from the source into the supplied output array.
+
+    An override must return a count from zero through the requested count,
+    write exactly that many bytes within the supplied array, and advance its
+    source position by that count. A zero request must return zero without
+    writing or consuming input. Returning zero for a positive request means
+    that no input character was produced. The caller supplies output storage
+    for the requested count; an override must not write or return more.
+
+    The default implementation produces no input.
+  */
   virtual size_t cb_read(char *, size_t) {
     return 0;
   }
