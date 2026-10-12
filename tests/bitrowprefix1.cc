@@ -83,10 +83,23 @@ bool populated_prev_at_limb_boundaries() {
     && row.prev(2*limb) == limb
     && row.prev(2*limb+1) == 2*limb;
 }
+
+bool next_after_maximum_position() {
+  Bit_Row row;
+  row.set(0);
+  // No unsigned-long bit index is strictly greater than ULONG_MAX.
+  // This tests the documented argument domain, rather than an internal
+  // enumeration convention that stops before calling next on a sentinel.
+  nout << "next(ULONG_MAX): before call" << std::endl;
+  const unsigned long result = row.next(ULONG_MAX);
+  nout << "next(ULONG_MAX): after call" << std::endl;
+  return result == ULONG_MAX;
+}
 }
 BEGIN_MAIN
   DO_TEST(prefix_and_high_bits);
   DO_TEST(repeated_growth);
   DO_TEST(empty_prev_after_positive_position);
   DO_TEST(populated_prev_at_limb_boundaries);
+  DO_TEST(next_after_maximum_position);
 END_MAIN

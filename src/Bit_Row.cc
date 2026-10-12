@@ -44,6 +44,9 @@ PPL::Bit_Row::first() const {
 
 unsigned long
 PPL::Bit_Row::next(unsigned long position) const {
+  if (position == C_Integer<unsigned long>::max) {
+    return C_Integer<unsigned long>::max;
+  }
   ++position;
 
   /*
