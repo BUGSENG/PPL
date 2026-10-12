@@ -20,6 +20,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
+#include <limits>
+#include <vector>
 #include <array>
 
 namespace {
@@ -707,6 +710,310 @@ bool
 test11() {
   return run_all_numeric_types(11);
 }
+
+// Type-dependent choices belong to templates: numerical selectors must not
+// give one non-template profiling name incompatible MC/DC decision layouts.
+template <typename Shape>
+Coefficient reconstruction_dyadic_denominator(unsigned power) {
+  typedef typename Shape::coefficient_type N;
+  Coefficient q = 1;
+  if (!std::numeric_limits<N>::is_integer
+      && (!std::numeric_limits<N>::is_bounded
+          || std::numeric_limits<N>::radix == 2))
+    q <<= power;
+  return q;
+}
+
+template <typename Shape>
+bool
+reconstruction_check(Shape actual, const C_Polyhedron& literal,
+                      bool insertion_exact) {
+  const dimension_type dim = actual.space_dimension();
+  const C_Polyhedron before(actual.constraints());
+  if (literal.is_empty() || !before.contains(literal)
+      || (insertion_exact && before != literal))
+    return false;
+  const Shape saved(actual);
+  const Constraint_System minimized = actual.minimized_constraints();
+  C_Polyhedron exported(dim);
+  exported.add_constraints(minimized);
+  bool ok = exported == before && C_Polyhedron(actual.constraints()) == before
+    && C_Polyhedron(saved.constraints()) == before && actual.OK();
+  for (auto omitted = minimized.begin(); omitted != minimized.end(); ++omitted) {
+    C_Polyhedron without(dim);
+    for (auto i = minimized.begin(); i != minimized.end(); ++i) {
+      if (i != omitted)
+        without.add_constraint(*i);
+    }
+    ok = without.contains(exported) && without != exported && ok;
+  }
+  Shape reconstructed(dim);
+  reconstructed.add_constraints(minimized);
+  ok = C_Polyhedron(reconstructed.constraints()) == before && reconstructed.OK()
+    && ok;
+  const Constraint_System second = reconstructed.minimized_constraints();
+  C_Polyhedron repeated(dim);
+  repeated.add_constraints(second);
+  ok = repeated == before && ok;
+  if (!ok) {
+    print_constraints(minimized, "*** reconstructed reduced system ***");
+    print_constraints(before, "*** original represented shape ***");
+    print_constraints(literal, "*** independent literal geometry ***");
+  }
+  return ok;
+}
+
+// U=q*sign_a*A-center_a and V=q*sign_b*B-center_b describe a
+// clipped square. Its five vertices are (0,0),(2s,0),(2s,s),
+// (s,2s),(0,2s), independently of any octagonal closure/reduction.
+void
+reconstruction_pentagon(Constraint_System& input, Generator_System& vertices,
+                         Variable A, Variable B, Variable C,
+                         const Coefficient& q, const Coefficient& scale,
+                         const Coefficient& center_a,
+                         const Coefficient& center_b,
+                         int sign_a = 1, int sign_b = 1) {
+  const Linear_Expression u = sign_a*q*A-center_a;
+  const Linear_Expression v = sign_b*q*B-center_b;
+  input.insert(u >= 0);
+  input.insert(u <= 2*scale);
+  input.insert(v >= 0);
+  input.insert(v <= 2*scale);
+  input.insert(u+v <= 3*scale);
+  input.insert(q*C >= -scale);
+  input.insert(q*C <= scale);
+  const std::array<std::array<int, 2>, 5> corners
+    = {{{{0, 0}}, {{2, 0}}, {{2, 1}}, {{1, 2}}, {{0, 2}}}};
+  for (const auto& corner : corners) {
+    for (int endpoint : {-1, 1}) {
+      const Linear_Expression numerator
+        = sign_a*(center_a+corner[0]*scale)*A
+          + sign_b*(center_b+corner[1]*scale)*B + endpoint*scale*C;
+      vertices.insert(point(numerator, q));
+    }
+  }
+}
+
+template <typename Shape>
+bool
+reconstruction_pentagon_case(unsigned family, int offset = 1) {
+  typedef typename Shape::coefficient_type N;
+  const Variable A(family == 6 ? 2 : 0), B(family == 6 ? 0 : 1);
+  const Variable C(family == 6 ? 1 : 2), D(3), E(4);
+  Coefficient q = reconstruction_dyadic_denominator<Shape>(3);
+  Coefficient scale = 1, center_a = 0, center_b = 0;
+  bool exact = family == 1 || family == 5 || family == 6
+    || family == 9 || family == 10;
+  if (family == 2) {
+    q = reconstruction_dyadic_denominator<Shape>(12);
+    if ((!std::numeric_limits<N>::is_bounded
+         && std::numeric_limits<N>::is_exact)
+        || (!std::numeric_limits<N>::is_integer
+            && std::numeric_limits<N>::digits >= 53)) {
+      center_a = 1;
+      center_a <<= 51;
+      center_a = (center_a+offset)*q;
+      center_b = -(center_a-2*q);
+    }
+    else {
+      center_a = 4*q;
+      center_b = -3*q;
+    }
+  }
+  else if (family == 3) {
+    q = reconstruction_dyadic_denominator<Shape>(64);
+    if ((!std::numeric_limits<N>::is_bounded
+         && std::numeric_limits<N>::is_exact)
+        || (!std::numeric_limits<N>::is_integer
+            && std::numeric_limits<N>::digits >= 64)) {
+      center_a = 1;
+      center_a <<= 63;
+      center_a = (center_a+offset)*q;
+      center_b = -(center_a+2*q);
+    }
+    else {
+      center_a = -3*q;
+      center_b = 4*q;
+    }
+  }
+  else if (family == 4) {
+    const unsigned power = !std::numeric_limits<N>::is_bounded ? 80U
+      : !std::numeric_limits<N>::is_integer
+        ? unsigned(std::numeric_limits<N>::digits) : 0U;
+    q = reconstruction_dyadic_denominator<Shape>(power);
+  }
+  else if (family == 6) {
+    center_a = 3*q;
+    center_b = -2*q;
+  }
+  else if (family == 7) {
+    q = 1;
+    const bool native_float = !std::numeric_limits<N>::is_integer
+      && std::numeric_limits<N>::is_bounded
+      && std::numeric_limits<N>::radix == 2;
+    scale = 1;
+    if (native_float) {
+      scale <<= std::numeric_limits<N>::digits > 53 ? 122 : 58;
+      center_a = 8*scale;
+      center_b = -8*scale;
+    }
+    else {
+      center_a = 4;
+      center_b = -4;
+    }
+  }
+  else if (family == 8) {
+    q = 3;
+  }
+  Constraint_System input;
+  Generator_System vertices;
+  reconstruction_pentagon(input, vertices, A, B, C, q, scale,
+                           center_a, center_b, family == 6 ? -1 : 1,
+                           family == 6 ? -1 : 1);
+  const C_Polyhedron vertex_hull(vertices);
+  C_Polyhedron literal(3);
+  literal.add_constraints(input);
+  if (literal != vertex_hull || literal.is_empty())
+    return false;
+  if (family == 4) {
+    // A disconnected strip has a large integral center and a proper width;
+    // its native common scale differs substantially from the small pentagon.
+    Coefficient large = 4;
+    if (!std::numeric_limits<N>::is_integer
+        && std::numeric_limits<N>::is_bounded) {
+      large = 1;
+      large <<= std::numeric_limits<N>::digits - 2;
+    }
+    literal.add_space_dimensions_and_embed(2);
+    literal.add_constraint(D-E >= large);
+    literal.add_constraint(D-E <= large+1);
+    literal.add_constraint(E >= -1);
+    literal.add_constraint(E <= 1);
+    input.insert(D-E >= large);
+    input.insert(D-E <= large+1);
+    input.insert(E >= -1);
+    input.insert(E <= 1);
+    Generator_System product_vertices;
+    for (const Generator& g : vertices) {
+      for (int endpoint : {-1, 1}) {
+        for (int offset : {0, 1}) {
+          Linear_Expression numerator(0);
+          for (dimension_type i = 0; i != 3; ++i)
+            numerator += g.coefficient(Variable(i))*Variable(i);
+          numerator += q*(endpoint+large+offset)*D + q*endpoint*E;
+          product_vertices.insert(point(numerator, q));
+        }
+      }
+    }
+    if (C_Polyhedron(product_vertices) != literal)
+      return false;
+  }
+  else if (family == 5) {
+    // This proper cross-component facet clips the prism rather than fixing
+    // a coordinate or equating a pair of vertices.
+    input.insert(q*(A-C) <= 1);
+    literal.add_constraint(q*(A-C) <= 1);
+    const std::array<std::array<int, 3>, 8> corners
+      = {{{{0, 0, -1}}, {{0, 0, 1}}, {{0, 2, -1}}, {{0, 2, 1}},
+           {{1, 2, 0}}, {{1, 2, 1}}, {{2, 0, 1}}, {{2, 1, 1}}}};
+    Generator_System clipped_vertices;
+    for (const auto& c : corners)
+      clipped_vertices.insert(point(c[0]*A+c[1]*B+c[2]*C, q));
+    if (C_Polyhedron(clipped_vertices) != literal)
+      return false;
+  }
+  else if (family == 10) {
+    // Duplicate scaling and reverse insertion must not change the set or
+    // require a prescribed choice of an irredundant basis.
+    input.insert(2*q*(A+B) <= 6);
+    input.insert(3*q*A >= 0);
+  }
+  const dimension_type dim = family == 4 ? 5 : 3;
+  std::vector<Constraint> rows;
+  for (const Constraint& c : input)
+    rows.push_back(c);
+  bool ok = true;
+  for (bool reverse : {false, true}) {
+    Shape shape(dim);
+    for (unsigned i = 0; i != rows.size(); ++i)
+      shape.add_constraint(rows[reverse ? rows.size()-1-i : i]);
+    ok = reconstruction_check<Shape>(shape, literal, exact) && ok;
+    if (family == 9) {
+      shape.minimized_constraints();
+      shape.add_constraint(q*(A+B) <= 2);
+      C_Polyhedron clipped(literal);
+      clipped.add_constraint(q*(A+B) <= 2);
+      Generator_System clipped_vertices;
+      for (const auto& corner : {std::array<int, 2>{{0, 0}},
+                                 std::array<int, 2>{{2, 0}},
+                                 std::array<int, 2>{{0, 2}}}) {
+        for (int endpoint : {-1, 1})
+          clipped_vertices.insert(point(corner[0]*A+corner[1]*B+endpoint*C, q));
+      }
+      if (C_Polyhedron(clipped_vertices) != clipped)
+        return false;
+      ok = reconstruction_check<Shape>(shape, clipped, true) && ok;
+    }
+  }
+  return ok;
+}
+
+bool
+reconstruction_dyadic_clipped_prism() {
+  return reconstruction_pentagon_case<TOctagonal_Shape>(1);
+}
+
+bool
+reconstruction_word64_scale_transition() {
+  bool ok = true;
+  for (int offset : {-1, 1})
+    ok = reconstruction_pentagon_case<TOctagonal_Shape>(2, offset) && ok;
+  return ok;
+}
+
+bool
+reconstruction_word128_scale_transition() {
+  bool ok = true;
+  for (int offset : {-1, 1})
+    ok = reconstruction_pentagon_case<TOctagonal_Shape>(3, offset) && ok;
+  return ok;
+}
+
+bool
+reconstruction_disconnected_mixed_scale_strips() {
+  return reconstruction_pentagon_case<TOctagonal_Shape>(4);
+}
+
+bool
+reconstruction_active_cross_coordinate_facet() {
+  return reconstruction_pentagon_case<TOctagonal_Shape>(5);
+}
+
+bool
+reconstruction_reflected_permuted_pentagon() {
+  return reconstruction_pentagon_case<TOctagonal_Shape>(6);
+}
+
+bool
+reconstruction_hot_range_signed_prism() {
+  return reconstruction_pentagon_case<TOctagonal_Shape>(7);
+}
+
+bool
+reconstruction_nondyadic_facet_reconstruction() {
+  return reconstruction_pentagon_case<TOctagonal_Shape>(8);
+}
+
+bool
+reconstruction_reduced_then_clipped_history() {
+  return reconstruction_pentagon_case<TOctagonal_Shape>(9);
+}
+
+bool
+reconstruction_scaled_duplicate_reverse_insertion() {
+  return reconstruction_pentagon_case<TOctagonal_Shape>(10);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -721,4 +1028,14 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(reconstruction_dyadic_clipped_prism);
+  DO_TEST(reconstruction_word64_scale_transition);
+  DO_TEST(reconstruction_word128_scale_transition);
+  DO_TEST(reconstruction_disconnected_mixed_scale_strips);
+  DO_TEST(reconstruction_active_cross_coordinate_facet);
+  DO_TEST(reconstruction_reflected_permuted_pentagon);
+  DO_TEST(reconstruction_hot_range_signed_prism);
+  DO_TEST(reconstruction_nondyadic_facet_reconstruction);
+  DO_TEST(reconstruction_reduced_then_clipped_history);
+  DO_TEST(reconstruction_scaled_duplicate_reverse_insertion);
 END_MAIN
