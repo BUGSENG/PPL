@@ -1831,6 +1831,59 @@ integer_selective_special_classification() {
 }
 
 
+// Zero is deliberately the left factor. Infinity*zero in the existing
+// accumulation cases takes a different extended-arithmetic sign dispatch.
+bool rational_zero_left_add_accumulation_causes() {
+  static_assert(Extended_Arithmetic_Policy::check_inf_mul_zero,
+                "undefined zero/infinity products require checked policy");
+  const Extended_Rational zero = extended_rational(0);
+  for (int accumulator : {-3, 0, 3}) {
+    for (int sign : {-1, 1}) {
+      const Extended_Rational infinity = extended_infinity(sign);
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+        Extended_Rational output = extended_rational(accumulator);
+        const Result result = add_mul_assign_r(output, zero, infinity, dir);
+        // The operation is undefined for both infinity signs. Inspect its
+        // checked cause only; no failed-result payload is read or classified.
+        if (result != V_INF_MUL_ZERO) {
+          nout << "zero-left add accumulation: accumulator=" << accumulator
+               << " infinity sign=" << sign << " direction=" << dir
+               << " result=" << result << '\n';
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+// Zero is deliberately the left factor. Infinity*zero in the existing
+// accumulation cases takes a different extended-arithmetic sign dispatch.
+bool rational_zero_left_sub_accumulation_causes() {
+  static_assert(Extended_Arithmetic_Policy::check_inf_mul_zero,
+                "undefined zero/infinity products require checked policy");
+  const Extended_Rational zero = extended_rational(0);
+  for (int accumulator : {-3, 0, 3}) {
+    for (int sign : {-1, 1}) {
+      const Extended_Rational infinity = extended_infinity(sign);
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+        Extended_Rational output = extended_rational(accumulator);
+        const Result result = sub_mul_assign_r(output, zero, infinity, dir);
+        // The operation is undefined for both infinity signs. Inspect its
+        // checked cause only; no failed-result payload is read or classified.
+        if (result != V_INF_MUL_ZERO) {
+          nout << "zero-left sub accumulation: accumulator=" << accumulator
+               << " infinity sign=" << sign << " direction=" << dir
+               << " result=" << result << '\n';
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+
 // The exact relation to sqrt(q) follows from nonnegative rational squares.
 // Literal payloads also protect the two reported reciprocal bounds and the
 // numerical behavior of the modes unaffected by the relation repair.
@@ -2110,6 +2163,8 @@ BEGIN_MAIN
   DO_TEST(integer_selective_finite_classification);
   DO_TEST(rational_selective_special_classification);
   DO_TEST(integer_selective_special_classification);
+  DO_TEST(rational_zero_left_add_accumulation_causes);
+  DO_TEST(rational_zero_left_sub_accumulation_causes);
   DO_TEST(rational_sqrt_reciprocal_strict_exact_division);
   DO_TEST(rational_sqrt_reciprocal_strict_inexact_division);
   DO_TEST(rational_sqrt_reciprocal_nonstrict_exact_division);
