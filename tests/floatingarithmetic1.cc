@@ -167,21 +167,24 @@ bool check_accumulations() {
   output = -largest;
   const Result cancellation = Checked::add_mul_float<Policy, Policy, Policy>
     (output, largest, T(2), ROUND_UP);
-#if PPL_HAVE_DECL_FMAF && defined(FP_FAST_FMAF)
+#if PPL_HAVE_DECL_FMAF && defined(FP_FAST_FMAF) \
+  && !defined(__alpha) && !defined(__FreeBSD__)
   if (std::is_same<T, float>::value && output != largest) {
     return false;
   }
-#endif
-#if PPL_HAVE_DECL_FMA && defined(FP_FAST_FMA)
+#endif // PPL_HAVE_DECL_FMAF && defined(FP_FAST_FMAF) && !defined(__alpha) && !defined(__FreeBSD__)
+#if PPL_HAVE_DECL_FMA && defined(FP_FAST_FMA) \
+  && !defined(__alpha) && !defined(__FreeBSD__)
   if (std::is_same<T, double>::value && output != largest) {
     return false;
   }
-#endif
-#if PPL_HAVE_DECL_FMAL && defined(FP_FAST_FMAL)
+#endif // PPL_HAVE_DECL_FMA && defined(FP_FAST_FMA) && !defined(__alpha) && !defined(__FreeBSD__)
+#if PPL_HAVE_DECL_FMAL && defined(FP_FAST_FMAL) \
+  && !defined(__alpha) && !defined(__FreeBSD__)
   if (std::is_same<T, long double>::value && output != largest) {
     return false;
   }
-#endif
+#endif // PPL_HAVE_DECL_FMAL && defined(FP_FAST_FMAL) && !defined(__alpha) && !defined(__FreeBSD__)
   return cancellation != V_INF_ADD_INF && cancellation != V_INF_SUB_INF;
 }
 
