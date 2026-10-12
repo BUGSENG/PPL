@@ -249,14 +249,24 @@ bool check_integer_division(T x, T y) {
         // Directed rounding must return the nearest representable bound on
         // the exact integer quotient, not a bound on the untruncated ratio.
         if (std::isfinite(output) && comparison != 0) {
-          const T above = std::nextafter(output,
-                                        std::numeric_limits<T>::infinity());
-          const T below = std::nextafter(output,
-                                        -std::numeric_limits<T>::infinity());
+          const T largest = std::numeric_limits<T>::max();
+          const T infinity = std::numeric_limits<T>::infinity();
+          // The outward neighbors of the finite extrema are known. Some
+          // libm implementations overflow using the active rounding mode
+          // and return the input again instead of the adjacent infinity.
+          const T above = output == largest ? infinity
+            : std::nextafter(output, infinity);
+          const T below = output == -largest ? -infinity
+            : std::nextafter(output, -infinity);
           if ((round_down(dir) && std::isfinite(above)
                && exact_value(above) <= integer)
               || (round_up(dir) && std::isfinite(below)
                   && exact_value(below) >= integer)) {
+            nout << "integer division nearest-bound mismatch: digits="
+                 << std::numeric_limits<T>::digits << ", dir=" << dir
+                 << ", public=" << public_call << ", alias=" << alias
+                 << std::hexfloat << ", x=" << x << ", y=" << y
+                 << ", output=" << output << std::defaultfloat << endl;
             return false;
           }
         }
