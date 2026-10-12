@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #if PPL_USE_SPARSE_MATRIX
 
+#include "throw_on_allocation.hh"
 #include <vector>
 #include <algorithm>
 #include <set>
@@ -2997,6 +2998,64 @@ dictionary_sequence_constructor_capacity_boundaries() {
   return true;
 }
 
+
+// A valid finite input sequence with zero coefficients and distinct keys.
+// Its size does not determine the amount of storage used by the input.
+class Indexed_Zero_Sequence {
+public:
+  typedef std::input_iterator_tag iterator_category;
+  typedef Coefficient value_type;
+  typedef std::ptrdiff_t difference_type;
+  typedef const Coefficient* pointer;
+  typedef const Coefficient& reference;
+
+  explicit Indexed_Zero_Sequence(dimension_type current = 0)
+    : current_(current) { }
+  reference operator*() const { return Coefficient_zero(); }
+  pointer operator->() const { return &Coefficient_zero(); }
+  Indexed_Zero_Sequence& operator++() { ++current_; return *this; }
+  Indexed_Zero_Sequence operator++(int) {
+    const Indexed_Zero_Sequence result(*this);
+    ++(*this);
+    return result;
+  }
+  dimension_type index() const { return current_; }
+  bool operator==(const Indexed_Zero_Sequence& other) const {
+    return current_ == other.current_;
+  }
+  bool operator!=(const Indexed_Zero_Sequence& other) const {
+    return !(*this == other);
+  }
+private:
+  dimension_type current_;
+};
+
+bool
+advertised_maximum_sequence_count() {
+  Indexed_Zero_Sequence probe;
+  const Indexed_Zero_Sequence first = probe++;
+  if (first.index() != 0 || probe.index() != 1 || !(first != probe)
+      || first.operator->() != &Coefficient_zero() || *first != 0)
+    return false;
+  const dimension_type count = CO_Tree::max_size();
+  nout << "maximum advertised element count: " << count << endl;
+  // Refuse any backing allocation: only capacity arithmetic is exercised.
+  Test_Allocation::countdown = 0;
+  try {
+    const CO_Tree tree(Indexed_Zero_Sequence(), count);
+    Test_Allocation::countdown = -1;
+    return false;
+  }
+  catch (const std::bad_alloc&) {
+    Test_Allocation::countdown = -1;
+    return true;
+  }
+  catch (...) {
+    Test_Allocation::countdown = -1;
+    throw;
+  }
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -3028,6 +3087,7 @@ BEGIN_MAIN
   DO_TEST(dictionary_largest_valid_key_windows_and_shifts);
   DO_TEST(dictionary_cached_end_references_across_mutation);
   DO_TEST(dictionary_sequence_constructor_capacity_boundaries);
+  DO_TEST(advertised_maximum_sequence_count);
 END_MAIN
 
 #else // !PPL_USE_SPARSE_MATRIX

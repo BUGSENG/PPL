@@ -94,8 +94,9 @@ namespace Parma_Polyhedra_Library {
   The indexes and values are stored in different arrays to reduce
   cache-misses during key queries.
 
-  The tree can store up to \f$(-(dimension_type)1)/100\f$ elements.
-  This limit allows faster density computations, but can be removed if needed.
+  The maximum supported number of elements is returned by max_size().
+  It accounts for complete-tree capacities, density computations, and
+  representable allocation sizes.  Available memory can impose a lower limit.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 class CO_Tree {
@@ -486,6 +487,7 @@ public:
 
     \param n
     The number of elements in the [i, i_end) sequence.
+    It must not exceed max_size().
 
     i must be an input iterator on a sequence of data_type elements,
     sorted by index.
