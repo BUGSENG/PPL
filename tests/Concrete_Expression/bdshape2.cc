@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -910,6 +911,209 @@ upper_only_two_right_variables() {
   return check_sparse_interval_filter(input, left, right, expected);
 }
 
+// Literal active-plane vertices/rays carry exact rational witnesses. No
+// abstraction result or library optimizer is used to construct this oracle.
+struct Unit_Filter_Point {
+  int a;
+  int d;
+  int denominator;
+};
+
+C_Polyhedron
+unit_filter_frame() {
+  const Variable B(1), E(4);
+  C_Polyhedron result(5);
+  result.add_constraint(2*B == 1);
+  result.add_constraint(2*E == -1);
+  return result;
+}
+
+C_Polyhedron
+unit_filter_rectangle(int a_lower, int a_upper, int d_lower, int d_upper) {
+  const Variable A(0), D(3);
+  C_Polyhedron result = unit_filter_frame();
+  result.add_constraint(A >= a_lower);
+  result.add_constraint(A <= a_upper);
+  result.add_constraint(D >= d_lower);
+  result.add_constraint(D <= d_upper);
+  return result;
+}
+
+C_Polyhedron
+unit_filter_literal(std::initializer_list<Unit_Filter_Point> vertices,
+                     std::initializer_list<Unit_Filter_Point> rays = {}) {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  C_Polyhedron result(5, EMPTY);
+  for (const Unit_Filter_Point& p : vertices)
+    result.add_generator(point(2*p.a*A + p.denominator*B + 2*p.d*D
+                                 - p.denominator*E, 2*p.denominator));
+  for (const Unit_Filter_Point& r : rays)
+    result.add_generator(ray(r.a*A + r.d*D));
+  result.add_generator(line(C));
+  return result;
+}
+
+FP_Interval
+unit_filter_dyadic_interval(int lower_twice, int upper_twice) {
+  const FP_Interval::boundary_type two
+    = static_cast<FP_Interval::boundary_type>(2);
+  const FP_Interval::boundary_type lower
+    = static_cast<FP_Interval::boundary_type>(lower_twice)/two;
+  const FP_Interval::boundary_type upper
+    = static_cast<FP_Interval::boundary_type>(upper_twice)/two;
+  FP_Interval result(lower);
+  result.join_assign(upper);
+  return result;
+}
+
+FP_Linear_Form
+unit_filter_form(Variable axis, int sign, int offset_twice) {
+  FP_Linear_Form result(sign*axis);
+  result += unit_filter_dyadic_interval(offset_twice, offset_twice);
+  return result;
+}
+
+bool
+check_signed_unit_filter(const C_Polyhedron& domain,
+                           const FP_Linear_Form& left,
+                           const FP_Linear_Form& right,
+                           const C_Polyhedron& exact) {
+  const FP_BD_Shape input(domain);
+  const FP_BD_Shape saved(input);
+  const FP_Linear_Form saved_left(left), saved_right(right);
+  FP_BD_Shape result(input);
+  result.refine_with_linear_form_inequality(left, right);
+  const C_Polyhedron actual(result);
+  const bool ok = input.OK() && result.OK() && exact.OK()
+    && result.space_dimension() == 5 && exact.space_dimension() == 5
+    && C_Polyhedron(input) == domain && input == saved
+    && actual.contains(exact) && domain.contains(actual)
+    && left.OK() && right.OK() && left == saved_left && right == saved_right;
+  nout << "signed unit filter: sound=" << actual.contains(exact)
+       << ", within_input=" << domain.contains(actual)
+       << ", exact_reference_equal=" << (actual == exact) << endl;
+  if (!ok) {
+    print_constraints(actual, "*** signed unit actual ***");
+    print_constraints(exact, "*** independent literal reference ***");
+  }
+  return ok;
+}
+
+bool
+same_coordinate_opposite_unit_cutoffs() {
+  const Variable D(3);
+  const C_Polyhedron domain = unit_filter_rectangle(-2, 3, -1, 2);
+  const C_Polyhedron upper = unit_filter_literal({{-2, -1, 1}, {-8, 3, 4}, {12, 3, 4}, {3, -1, 1}});
+  const C_Polyhedron lower = unit_filter_literal({{-8, -3, 4}, {-2, 2, 1}, {3, 2, 1}, {12, -3, 4}});
+  bool ok = check_signed_unit_filter(domain, unit_filter_form(D, 1, 1),
+                                     unit_filter_form(D, -1, 4), upper);
+  ok &= check_signed_unit_filter(domain, unit_filter_form(D, -1, 1),
+                                 unit_filter_form(D, 1, 4), lower);
+  return ok;
+}
+
+bool
+distinct_positive_negative_unit_filter() {
+  const Variable A(0), D(3);
+  const C_Polyhedron domain = unit_filter_rectangle(-2, 3, -1, 2);
+  const C_Polyhedron exact = unit_filter_literal({{-2, -1, 1}, {-2, 2, 1}, {-3, 4, 2}, {3, -2, 2}});
+  return check_signed_unit_filter(domain, unit_filter_form(A, 1, 1),
+                                  unit_filter_form(D, -1, 2), exact);
+}
+
+bool
+distinct_negative_positive_unit_filter() {
+  const Variable A(0), D(3);
+  const C_Polyhedron domain = unit_filter_rectangle(-3, 1, -2, 4);
+  const C_Polyhedron exact = unit_filter_literal({{-6, 5, 2}, {-3, 4, 1}, {1, 4, 1}, {2, -3, 2}});
+  return check_signed_unit_filter(domain, unit_filter_form(D, -1, 1),
+                                  unit_filter_form(A, 1, 2), exact);
+}
+
+bool
+same_sign_sparse_one_sided_filter() {
+  const Variable A(0), D(3);
+  C_Polyhedron domain = unit_filter_frame();
+  domain.add_constraint(A <= 3);
+  domain.add_constraint(D >= -2);
+  const C_Polyhedron exact = unit_filter_literal({{-5, -4, 2}, {3, -2, 1}, {6, 7, 2}});
+  bool ok = check_signed_unit_filter(domain, unit_filter_form(A, -1, 1),
+                                     unit_filter_form(D, -1, 2), exact);
+  ok &= check_signed_unit_filter(domain, unit_filter_form(D, 1, 1),
+                                 unit_filter_form(A, 1, 2), exact);
+  return ok;
+}
+
+bool
+unit_sum_with_one_unbounded_donor() {
+  const Variable A(0), D(3);
+  C_Polyhedron lower_domain = unit_filter_frame();
+  lower_domain.add_constraint(A >= -2);
+  const C_Polyhedron upper_reference
+    = unit_filter_literal({{-4, 5, 2}}, {{1, -1, 1}, {0, -1, 1}});
+  bool ok = check_signed_unit_filter(lower_domain, unit_filter_form(A, 1, 1),
+                                     unit_filter_form(D, -1, 2), upper_reference);
+  C_Polyhedron upper_domain = unit_filter_frame();
+  upper_domain.add_constraint(A <= 3);
+  const C_Polyhedron lower_reference
+    = unit_filter_literal({{6, -7, 2}}, {{-1, 1, 1}, {0, 1, 1}});
+  ok &= check_signed_unit_filter(upper_domain, unit_filter_form(D, -1, 1),
+                                 unit_filter_form(A, 1, 2), lower_reference);
+  return ok;
+}
+
+bool
+negative_interval_coefficient_coordinate_quadrants() {
+  const Variable A(0), D(3);
+  FP_Linear_Form left(A);
+  left *= unit_filter_dyadic_interval(-2, -1);
+  left += unit_filter_dyadic_interval(1, 1);
+  const FP_Linear_Form right = unit_filter_form(D, 1, 2);
+  const C_Polyhedron positive = unit_filter_rectangle(0, 4, -2, 3);
+  const C_Polyhedron positive_reference = unit_filter_literal({{0, -1, 2}, {0, 3, 1}, {4, 3, 1}, {4, -2, 1}, {3, -4, 2}});
+  bool ok = check_signed_unit_filter(positive, left, right, positive_reference);
+  const C_Polyhedron negative = unit_filter_rectangle(-4, 0, -2, 3);
+  const C_Polyhedron negative_reference = unit_filter_literal({{-8, 3, 2}, {-4, 3, 1}, {0, 3, 1}, {0, -1, 2}});
+  ok &= check_signed_unit_filter(negative, left, right, negative_reference);
+  return ok;
+}
+
+bool
+alternating_unit_filter_strip_history() {
+  const Variable A(0), D(3);
+  const C_Polyhedron domain = unit_filter_rectangle(-2, 3, -1, 2);
+  const FP_Linear_Form first_left = unit_filter_form(A, 1, 1);
+  const FP_Linear_Form first_right = unit_filter_form(D, -1, 2);
+  const FP_Linear_Form second_left = unit_filter_form(D, -1, 1);
+  const FP_Linear_Form second_right = unit_filter_form(A, 1, 2);
+  const FP_Linear_Form saved_first_left(first_left), saved_first_right(first_right);
+  const FP_Linear_Form saved_second_left(second_left), saved_second_right(second_right);
+  const FP_BD_Shape input(domain);
+  FP_BD_Shape result(input);
+  result.refine_with_linear_form_inequality(first_left, first_right);
+  const C_Polyhedron after_first(result);
+  const C_Polyhedron first_reference = unit_filter_literal({{-2, -1, 1}, {-2, 2, 1}, {-3, 4, 2}, {3, -2, 2}});
+  bool ok = result.OK() && after_first.contains(first_reference)
+    && domain.contains(after_first);
+  const FP_BD_Shape saved_first(result);
+  result.refine_with_linear_form_inequality(second_left, second_right);
+  const C_Polyhedron actual(result);
+  const C_Polyhedron exact = unit_filter_literal({{-4, 3, 2}, {-2, 2, 1}, {-3, 4, 2}, {3, -2, 2}, {1, -2, 2}});
+  ok &= result.OK() && actual.contains(exact) && after_first.contains(actual)
+    && C_Polyhedron(saved_first) == after_first
+    && C_Polyhedron(input) == domain
+    && first_left == saved_first_left && first_right == saved_first_right
+    && second_left == saved_second_left && second_right == saved_second_right;
+  nout << "alternating unit strip: sound=" << actual.contains(exact)
+       << ", within_first=" << after_first.contains(actual)
+       << ", exact_reference_equal=" << (actual == exact) << endl;
+  if (!ok) {
+    print_constraints(actual, "*** alternating unit strip actual ***");
+    print_constraints(exact, "*** literal strip reference ***");
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -938,4 +1142,11 @@ BEGIN_MAIN
   DO_TEST(sequential_sparse_interval_filters);
   DO_TEST(upper_only_right_pair_coefficient);
   DO_TEST(upper_only_two_right_variables);
+  DO_TEST(same_coordinate_opposite_unit_cutoffs);
+  DO_TEST(distinct_positive_negative_unit_filter);
+  DO_TEST(distinct_negative_positive_unit_filter);
+  DO_TEST(same_sign_sparse_one_sided_filter);
+  DO_TEST(unit_sum_with_one_unbounded_donor);
+  DO_TEST(negative_interval_coefficient_coordinate_quadrants);
+  DO_TEST(alternating_unit_filter_strip_history);
 END_MAIN
