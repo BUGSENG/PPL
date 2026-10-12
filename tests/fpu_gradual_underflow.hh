@@ -24,10 +24,18 @@ site: http://bugseng.com/products/ppl/ . */
 #include <iostream>
 #include <limits>
 
+// Keep optional native helpers available without warnings when no native
+// floating-point type satisfies the configured support requirements.
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#define PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
+#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#define PPL_TEST_UNUSED_WITHOUT_NATIVE_FP [[maybe_unused]]
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
 namespace {
 
 template <typename T>
-bool
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_gradual_underflow(const char* type) {
   if constexpr (std::numeric_limits<T>::radix == 2
                 && std::numeric_limits<T>::has_denorm == std::denorm_present) {
@@ -74,5 +82,7 @@ check_supported_gradual_underflow() {
 }
 
 } // namespace
+
+#undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
 
 #endif // !defined(PPL_tests_fpu_gradual_underflow_hh)
