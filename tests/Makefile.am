@@ -38,13 +38,13 @@ AM_CPPFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
 
 include $(top_srcdir)/tests/test_driver.am
 
-TESTS = fpu1 fpu_c_main float1 coefficient1 longdouble1 \
+TESTS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
   bitrowprefix1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
   linearexpressionalias1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
-check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 longdouble1 \
+check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
   bitrowprefix1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
   linearexpressionalias1 \
@@ -62,6 +62,9 @@ float1_LDADD = libppl_tests.a $(top_builddir)/src/libppl.la @extra_libraries@
 
 coefficient1_SOURCES = coefficient1.cc
 coefficient1_LDADD = libppl_tests.a $(top_builddir)/src/libppl.la @extra_libraries@
+
+cstreambuf1_SOURCES = cstreambuf1.cc
+cstreambuf1_LDADD = $(float1_LDADD)
 
 longdouble1_SOURCES = longdouble1.cc
 longdouble1_LDADD = libppl_tests.a $(top_builddir)/src/libppl.la @extra_libraries@
