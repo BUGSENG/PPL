@@ -136,11 +136,12 @@ Dense_Row::Dense_Row(const Dense_Row& y,
   : impl() {
   PPL_ASSERT(sz <= capacity);
   PPL_ASSERT(capacity <= max_size());
-  PPL_ASSERT(capacity != 0);
 
   impl.capacity = capacity;
   impl.coeff_allocator = y.impl.coeff_allocator;
-  impl.vec = impl.coeff_allocator.allocate(impl.capacity);
+  if (impl.capacity != 0) {
+    impl.vec = impl.coeff_allocator.allocate(impl.capacity);
+  }
 
   const dimension_type n = std::min(sz, y.size());
   while (impl.size != n) {
