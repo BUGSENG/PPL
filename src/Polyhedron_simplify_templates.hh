@@ -124,7 +124,7 @@ Polyhedron::simplify(Linear_System1& sys, Bit_Matrix& sat) {
       if (i != num_lines_or_equalities) {
         sys.sys.rows[i].m_swap(sys.sys.rows[num_lines_or_equalities]);
         swap(sat[i], sat[num_lines_or_equalities]);
-        swap(num_saturators[i], num_saturators[num_lines_or_equalities]);
+        num_saturators[i] = num_saturators[num_lines_or_equalities];
       }
       ++num_lines_or_equalities;
       // `sys' is no longer sorted.
@@ -172,7 +172,7 @@ Polyhedron::simplify(Linear_System1& sys, Bit_Matrix& sat) {
       --erasing;
       sys.remove_row(redundant);
       swap(sat[redundant], sat[erasing]);
-      swap(num_saturators[redundant], num_saturators[erasing]);
+      num_saturators[redundant] = num_saturators[erasing];
       ++redundant;
     }
     // Adjusting the value of `num_rows' to the number of meaningful
