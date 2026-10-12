@@ -60,6 +60,10 @@ protected:
   /*! \brief
     Gets a sequence of characters.
 
+    Requires a nonnegative \p n and a writable array of at least \p n
+    characters beginning at \p s. Returns the number of characters read,
+    between zero and \p n, and writes only that prefix of the array.
+
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
@@ -75,6 +79,10 @@ protected:
 
   /*! \brief
     Writes a sequence of characters.
+
+    Requires a nonnegative \p n and a readable array of at least \p n
+    characters beginning at \p s. Returns the number of characters written,
+    between zero and \p n.
 
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.5.
