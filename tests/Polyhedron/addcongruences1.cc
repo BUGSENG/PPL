@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -234,6 +235,57 @@ test08() {
   return ok;
 }
 
+// Proper constant congruences can be valid contradictions. They need no
+// nonconvex abstraction: intersecting any polyhedron with them gives EMPTY.
+bool
+proper_constant_contradiction_after_equalities() {
+  const Variable A(0), B(1);
+  for (const int constant : {-5, -1, 1, 5}) {
+    for (const bool contradiction_first : {false, true}) {
+      C_Polyhedron actual(2);
+      actual.add_constraint(A+B >= -1);
+      actual.add_constraint(A+B <= 2);
+      Congruence_System congruences;
+      const Congruence contradiction = (Linear_Expression(constant) %= 0)/3;
+      if (contradiction_first) congruences.insert(contradiction);
+      congruences.insert((2*A-3*B %= 1)/0);
+      if (!contradiction_first) congruences.insert(contradiction);
+      const Congruence_System saved(congruences);
+      if (!contradiction.is_proper_congruence()
+          || !contradiction.is_inconsistent()) return false;
+      actual.add_congruences(congruences);
+      const C_Polyhedron empty(2, EMPTY);
+      if (actual != empty || !actual.OK()
+          || !congruences.is_equal_to(saved)) return false;
+    }
+  }
+  return true;
+}
+
+bool
+recycled_proper_constant_contradiction() {
+  const Variable A(0), B(1), C(2);
+  C_Polyhedron actual(3);
+  actual.add_constraint(2*A-B == 1);
+  actual.add_constraint(B >= -1);
+  actual.add_constraint(B <= 2);
+  actual.add_constraint(2*C == 3);
+  const C_Polyhedron untouched(actual);
+  Congruence_System congruences;
+  congruences.insert((2*A-B %= 1)/0);
+  congruences.insert((0*C+1 %= 0)/2);
+  actual.add_recycled_congruences(congruences);
+  // The consumed system is only destroyed; its contents are unspecified.
+  const C_Polyhedron empty(3, EMPTY);
+  C_Polyhedron original(3);
+  original.add_constraint(2*A-B == 1);
+  original.add_constraint(B >= -1);
+  original.add_constraint(B <= 2);
+  original.add_constraint(2*C == 3);
+  return actual == empty && actual.OK()
+    && untouched == original && untouched.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -245,5 +297,7 @@ BEGIN_MAIN
   DO_TEST(test06);
   DO_TEST(test07);
   DO_TEST(test08);
+  DO_TEST(proper_constant_contradiction_after_equalities);
+  DO_TEST(recycled_proper_constant_contradiction);
 END_MAIN
 
