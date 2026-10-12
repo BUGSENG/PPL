@@ -219,7 +219,7 @@ OR_Matrix<T>::any_row_iterator<U>::operator--() {
   dimension_type decrement = e + 1;
   --e;
   if (e % 2 != 0) {
-    ++decrement;
+    --decrement;
 #if PPL_OR_MATRIX_EXTRA_DEBUG
     value.size_ -= 2;
 #endif

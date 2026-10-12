@@ -1,4 +1,4 @@
-/* Test octagonal closure after temporary allocation failures.
+/* Test octagonal closure allocation failures and matrix row iterators.
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include "throw_on_allocation.hh"
+#include "OR_Matrix_defs.hh"
 
 namespace {
 
@@ -57,8 +58,69 @@ test01() {
   return true;
 }
 
+
+typedef Checked_Number<int, Extended_Number_Policy> Iterator_Number;
+typedef OR_Matrix<Iterator_Number> Iterator_Matrix;
+
+void
+fill_literal_matrix(Iterator_Matrix& matrix) {
+  for (dimension_type row = 0; row < matrix.num_rows(); ++row) {
+    const dimension_type width = row + 2 - row % 2;
+    for (dimension_type column = 0; column < width; ++column) {
+      // For the tested dimensions 1..3, all markers are integers 1..506.
+      const int marker = static_cast<int>(100*row + column + 1);
+      matrix[row][column] = Iterator_Number(marker, ROUND_NOT_NEEDED);
+    }
+  }
+}
+
+template <typename Iterator>
+bool
+has_literal_matrix_row(const Iterator_Matrix& matrix,
+                       const Iterator& iterator, dimension_type row) {
+  const dimension_type width = row + 2 - row % 2;
+  if (iterator.index() != row || iterator.row_size() != width)
+    return false;
+  for (dimension_type column = 0; column < width; ++column) {
+    const int marker = static_cast<int>(100*row + column + 1);
+    // The direct row and the iterator must both equal the independent marker.
+    if (matrix[row][column].raw_value() != marker
+        || (*iterator)[column].raw_value() != marker)
+      return false;
+  }
+  return true;
+}
+
+bool
+forward_reached_end_bidirectional_history() {
+  for (dimension_type dimensions : {1U, 2U, 3U}) {
+    Iterator_Matrix matrix(dimensions);
+    fill_literal_matrix(matrix);
+    const dimension_type rows = 2*dimensions;
+    Iterator_Matrix::row_iterator iterator = matrix.row_begin();
+    for (dimension_type row = 0; row < rows; ++row) {
+      if (!has_literal_matrix_row(matrix, iterator, row))
+        return false;
+      ++iterator;
+    }
+    if (iterator != matrix.row_end())
+      return false;
+    // This end was reached through valid forward increments, separating
+    // reverse step arithmetic from construction of the end sentinel.
+    for (dimension_type row = rows; row != 0; ) {
+      --row;
+      --iterator;
+      if (!has_literal_matrix_row(matrix, iterator, row))
+        return false;
+    }
+    if (iterator != matrix.row_begin())
+      return false;
+  }
+  return true;
+}
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
+  DO_TEST(forward_reached_end_bidirectional_history);
 END_MAIN
