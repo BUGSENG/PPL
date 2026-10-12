@@ -60,6 +60,15 @@ bool repeated_growth() {
   return actual == expected;
 }
 
+bool empty_prev_after_positive_position() {
+  Bit_Row row;
+  // The set is empty, so no bit can occur before a positive position.
+  nout << "empty prev(1): before call" << std::endl;
+  const unsigned long result = row.prev(1);
+  nout << "empty prev(1): after call" << std::endl;
+  return result == ULONG_MAX;
+}
+
 bool populated_prev_at_limb_boundaries() {
   const unsigned long limb = GMP_NUMB_BITS;
   Bit_Row row;
@@ -78,5 +87,6 @@ bool populated_prev_at_limb_boundaries() {
 BEGIN_MAIN
   DO_TEST(prefix_and_high_bits);
   DO_TEST(repeated_growth);
+  DO_TEST(empty_prev_after_positive_position);
   DO_TEST(populated_prev_at_limb_boundaries);
 END_MAIN

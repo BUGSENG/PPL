@@ -111,6 +111,9 @@ PPL::Bit_Row::prev(unsigned long position) const {
   --position;
 
   const mp_size_t vec_size = vec->_mp_size;
+  if (vec_size == 0) {
+    return C_Integer<unsigned long>::max;
+  }
   PPL_ASSERT(vec_size > 0);
   const unsigned long uli = position / PPL_BITS_PER_GMP_LIMB;
   mp_size_t li = static_cast<mp_size_t>(uli);
