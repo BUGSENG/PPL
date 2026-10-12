@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -867,6 +868,190 @@ fractional_donor_history() {
   return true;
 }
 
+// Give pre-state coordinates separate names. This reference never invokes
+// either tested abstract-domain transfer or a Polyhedron affine transfer.
+C_Polyhedron
+self_donor_exact_image(const Constraint_System& input, const Variable target,
+                       const Relation_Symbol relation,
+                       const Linear_Expression& expression, int denominator) {
+  const dimension_type dim = 6;
+  C_Polyhedron reference(2*dim);
+  for (Constraint_System::const_iterator i = input.begin(),
+       end = input.end(); i != end; ++i) {
+    Linear_Expression lifted(i->inhomogeneous_term());
+    for (dimension_type j = 0; j != dim; ++j) {
+      lifted += i->coefficient(Variable(j))*Variable(dim+j);
+    }
+    reference.add_constraint(i->is_equality() ? lifted == 0 : lifted >= 0);
+  }
+  Linear_Expression old_value(expression.inhomogeneous_term());
+  for (dimension_type j = 0; j != dim; ++j) {
+    old_value += expression.coefficient(Variable(j))*Variable(dim+j);
+    if (j != target.id()) {
+      reference.add_constraint(Variable(j) == Variable(dim+j));
+    }
+  }
+  const int magnitude = denominator > 0 ? denominator : -denominator;
+  const Linear_Expression transfer = magnitude*target
+    - (denominator > 0 ? old_value : -old_value);
+  if (relation == EQUAL) reference.add_constraint(transfer == 0);
+  else if (relation == LESS_OR_EQUAL) reference.add_constraint(transfer <= 0);
+  else reference.add_constraint(transfer >= 0);
+  reference.remove_higher_space_dimensions(dim);
+  return reference;
+}
+
+template <typename Shape>
+bool
+check_self_donor_image(const Constraint_System& input, const Variable target,
+                       const Relation_Symbol relation,
+                       const Linear_Expression& expression, int denominator,
+                       const Constraint_System& literal,
+                       const Constraint_System& frame,
+                       const Shape* previous = nullptr,
+                       Shape* completed = nullptr) {
+  using namespace Parma_Polyhedra_Library::IO_Operators;
+  const Shape source = previous == nullptr ? Shape(input) : *previous;
+  const Shape saved_source(source);
+  const Linear_Expression saved_expression(expression);
+  Shape actual(source);
+  const C_Polyhedron exact = self_donor_exact_image(input, target, relation,
+                                                   expression, denominator);
+  const C_Polyhedron expected(literal), unchanged(frame);
+  const bool literal_ok = exact == expected && !exact.is_empty();
+  actual.generalized_affine_image(target, relation, expression, denominator);
+  const C_Polyhedron represented(actual.constraints());
+  // For escaping/free self donors, exact == frame, so these two independent
+  // containments force equality. For correlated/history cases only soundness
+  // and the unchanged donor frame are mandatory; precision is diagnostic.
+  const bool sound = represented.contains(exact);
+  const bool frame_ok = unchanged.contains(represented);
+  const bool preserved = source == saved_source
+    && expression.is_equal_to(saved_expression)
+    && expression.representation() == saved_expression.representation();
+  const bool invariants = actual.space_dimension() == 6 && actual.OK()
+    && source.space_dimension() == 6 && source.OK();
+  nout << "self-donor image: target=" << target << " relation=" << relation
+       << " denominator=" << denominator
+       << " representation=" << expression.representation()
+       << " literal=" << literal_ok << " sound=" << sound
+       << " frame=" << frame_ok << " preserved=" << preserved
+       << " invariants=" << invariants
+       << " exact_retained=" << (represented == exact) << '\n';
+  if (!literal_ok || !sound || !frame_ok || !preserved || !invariants) {
+    print_constraints(actual, "Actual self-donor image");
+    print_constraints(exact, "Independent exact self-donor image");
+    print_constraints(unchanged, "Mandatory unchanged donor frame");
+  }
+  if (completed != nullptr) *completed = actual;
+  return literal_ok && sound && frame_ok && preserved && invariants;
+}
+
+Constraint_System
+self_donor_frame(bool bounded_donor) {
+  const Variable B(1), D(2), C(3), F(5);
+  Constraint_System result;
+  result.insert(B-D == 1);
+  if (bounded_donor) {
+    result.insert(B >= -1);
+    result.insert(B <= 1);
+  }
+  result.insert(C == 2);
+  result.insert(F == -3);
+  return result;
+}
+
+Constraint_System
+self_donor_followup_frame() {
+  const Variable D(2), C(3), F(5);
+  Constraint_System result;
+  // Old B in [-1,1] and B-D=1 gives D in [-2,0] after overwriting B.
+  result.insert(D >= -2);
+  result.insert(D <= 0);
+  result.insert(C == 2);
+  result.insert(F == -3);
+  return result;
+}
+
+// Models 0/1 have a free old target, 2..5 have an escaping ray, 6 uses
+// coefficient 3/2, 7 uses a correlated residual, and 8/9 chain a second image.
+bool
+self_donor_model(unsigned model) {
+  const Variable B(1), C(3);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (dimension_type target_id : {dimension_type(0), dimension_type(4)}) {
+      const Variable A(target_id);
+      for (int sign : {-1, 1}) {
+        for (int orientation : {-1, 1}) {
+          Constraint_System frame = self_donor_frame(model != 7);
+          Constraint_System input(frame);
+          const int shift = model == 1 || model == 4 ? -3 : 2;
+          const int self_coefficient = model == 1 || model == 4 || model == 5 ? -2 : 2;
+          if (model == 2 || model == 4) input.insert(A >= -2);
+          if (model == 3 || model == 5) input.insert(A <= 3);
+          Linear_Expression normal = self_coefficient*A + orientation*B + shift;
+          if (model == 6) normal = 3*A + 2*orientation*B + 1;
+          if (model == 7) {
+            input.insert(orientation*(A-B) >= 1);
+            input.insert(orientation*(A-B) <= 2);
+            normal = 2*orientation*(A-B) + C + shift;
+          }
+          // The fractional case's denominator is 2; the other models are
+          // deliberately represented by equivalent signed scaled fractions.
+          const Linear_Expression expression
+            (sign*(model == 6 ? normal : 2*normal), dimension_type(6),
+             representation);
+          const int denominator = 2*sign;
+          const Relation_Symbol relations[] = {LESS_OR_EQUAL,
+                                               GREATER_OR_EQUAL, EQUAL};
+          for (Relation_Symbol relation : relations) {
+            if ((model == 2 || model == 5) && relation != LESS_OR_EQUAL)
+              continue;
+            if ((model == 3 || model == 4 || model >= 8)
+                && relation != GREATER_OR_EQUAL) continue;
+            if (model < 6 && relation == EQUAL) continue;
+            Constraint_System literal(frame);
+            if (model == 7) {
+              // orientation*(old A-B) in[1,2] and C=2 gives [6,8].
+              if (relation != GREATER_OR_EQUAL) literal.insert(A <= 6+shift);
+              if (relation != LESS_OR_EQUAL) literal.insert(A >= 4+shift);
+            }
+            TOctagonal_Shape after_first(6);
+            if (!check_self_donor_image(input, A, relation, expression,
+                                        denominator, literal, frame,
+                                        static_cast<const TOctagonal_Shape*>(nullptr),
+                                        &after_first)) return false;
+            if (model >= 8) {
+              const auto final_frame = self_donor_followup_frame();
+              Constraint_System final_literal(final_frame);
+              const bool reflected = model == 9;
+              final_literal.insert(reflected ? B+A >= 1 : B-A == 1);
+              const Linear_Expression second(reflected ? -A+1 : A+1,
+                                              dimension_type(6),
+                                              representation);
+              if (!check_self_donor_image(frame, B,
+                    reflected ? GREATER_OR_EQUAL : EQUAL, second, 1,
+                    final_literal, final_frame, &after_first)) return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool self_free_positive_multiplier() { return self_donor_model(0); }
+bool self_free_negative_multiplier() { return self_donor_model(1); }
+bool self_lower_positive_escape() { return self_donor_model(2); }
+bool self_upper_positive_escape() { return self_donor_model(3); }
+bool self_lower_negative_escape() { return self_donor_model(4); }
+bool self_upper_negative_escape() { return self_donor_model(5); }
+bool self_fractional_signed_denominators() { return self_donor_model(6); }
+bool self_correlated_unbounded_residual() { return self_donor_model(7); }
+bool self_image_then_donor_copy() { return self_donor_model(8); }
+bool self_image_then_reflected_donor_cut() { return self_donor_model(9); }
+
 } // namespace
 
 BEGIN_MAIN
@@ -898,4 +1083,14 @@ BEGIN_MAIN
   DO_TEST(two_free_donors);
   DO_TEST(nonunit_free_donor);
   DO_TEST(fractional_donor_history);
+  DO_TEST(self_free_positive_multiplier);
+  DO_TEST(self_free_negative_multiplier);
+  DO_TEST(self_lower_positive_escape);
+  DO_TEST(self_upper_positive_escape);
+  DO_TEST(self_lower_negative_escape);
+  DO_TEST(self_upper_negative_escape);
+  DO_TEST(self_fractional_signed_denominators);
+  DO_TEST(self_correlated_unbounded_residual);
+  DO_TEST(self_image_then_donor_copy);
+  DO_TEST(self_image_then_reflected_donor_cut);
 END_MAIN
