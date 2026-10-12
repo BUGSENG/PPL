@@ -242,6 +242,160 @@ test09() {
   return ok;
 }
 
+
+// A nonempty product of intervals has a closed hull obtained by relaxing
+// each strict endpoint.  The NNC conversion retains the strict endpoints.
+// Both expected systems below are written from the literal rational cuts.
+bool
+check_rational_box_conversion(const Rational_Box& box,
+                              const Constraint_System& expected) {
+  const Rational_Box original(box);
+  const Complexity_Class complexities[] = {
+    POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY, ANY_COMPLEXITY
+  };
+  C_Polyhedron known(box.space_dimension());
+  known.add_constraints(expected);
+  for (const Complexity_Class complexity : complexities) {
+    const C_Polyhedron converted(box, complexity);
+    if (!(converted == known) || !converted.OK() || !(box == original)) {
+      print_constraints(converted, "*** converted rational box ***");
+      print_constraints(known, "*** literal expected conversion ***");
+      return false;
+    }
+  }
+  return true;
+}
+
+Constraint
+conversion_lower_cut(const Linear_Expression& expression,
+                     const Coefficient& numerator, bool open) {
+#ifdef DERIVED_TEST
+  if (open) {
+    return expression > numerator;
+  }
+#else
+  (void) open;
+#endif // defined(DERIVED_TEST)
+  return expression >= numerator;
+}
+
+Constraint
+conversion_upper_cut(const Linear_Expression& expression,
+                     const Coefficient& numerator, bool open) {
+#ifdef DERIVED_TEST
+  if (open) {
+    return expression < numerator;
+  }
+#else
+  (void) open;
+#endif // defined(DERIVED_TEST)
+  return expression <= numerator;
+}
+
+bool
+same_positive_numerator_distinct_denominators() {
+  const Variable A(0);
+  Rational_Box box(1);
+  box.add_constraint(3*A >= 1);
+  box.add_constraint(2*A <= 1);
+  Constraint_System expected;
+  expected.insert(3*A >= 1);
+  expected.insert(2*A <= 1);
+  return check_rational_box_conversion(box, expected);
+}
+
+bool
+same_negative_numerator_distinct_denominators() {
+  const Variable A(0);
+  Rational_Box box(1);
+  box.add_constraint(2*A >= -1);
+  box.add_constraint(3*A <= -1);
+  Constraint_System expected;
+  expected.insert(2*A >= -1);
+  expected.insert(3*A <= -1);
+  return check_rational_box_conversion(box, expected);
+}
+
+bool
+open_lower_rational_cut_with_closed_upper() {
+  const Variable A(0);
+  Rational_Box box(1);
+  box.add_constraint(3*A > 1);
+  box.add_constraint(2*A <= 1);
+  Constraint_System expected;
+  expected.insert(conversion_lower_cut(3*A, 1, true));
+  expected.insert(2*A <= 1);
+  return check_rational_box_conversion(box, expected);
+}
+
+bool
+closed_lower_rational_cut_with_open_upper() {
+  const Variable A(0);
+  Rational_Box box(1);
+  box.add_constraint(3*A >= 1);
+  box.add_constraint(2*A < 1);
+  Constraint_System expected;
+  expected.insert(3*A >= 1);
+  expected.insert(conversion_upper_cut(2*A, 1, true));
+  return check_rational_box_conversion(box, expected);
+}
+
+bool
+both_open_negative_rational_cuts() {
+  const Variable A(0);
+  Rational_Box box(1);
+  box.add_constraint(2*A > -1);
+  box.add_constraint(3*A < -1);
+  Constraint_System expected;
+  expected.insert(conversion_lower_cut(2*A, -1, true));
+  expected.insert(conversion_upper_cut(3*A, -1, true));
+  return check_rational_box_conversion(box, expected);
+}
+
+bool
+open_rational_half_lines_preserve_free_coordinate() {
+  const Variable A(0), C(2);
+  Rational_Box box(4);
+  box.add_constraint(3*A > -2);
+  box.add_constraint(5*C < 3);
+  Constraint_System expected;
+  expected.insert(conversion_lower_cut(3*A, -2, true));
+  expected.insert(conversion_upper_cut(5*C, 3, true));
+  return check_rational_box_conversion(box, expected);
+}
+
+bool
+sparse_singleton_and_half_open_rational_interval() {
+  const Variable B(1), D(3);
+  Rational_Box box(6);
+  box.add_constraint(7*B == 2);
+  box.add_constraint(3*D > -5);
+  box.add_constraint(4*D <= -5);
+  Constraint_System expected;
+  expected.insert(7*B == 2);
+  expected.insert(conversion_lower_cut(3*D, -5, true));
+  expected.insert(4*D <= -5);
+  return check_rational_box_conversion(box, expected);
+}
+
+bool
+mixed_open_closed_rational_rectangle() {
+  const Variable A(0), B(1), C(2);
+  Rational_Box box(3);
+  box.add_constraint(3*A > 1);
+  box.add_constraint(2*A <= 1);
+  box.add_constraint(5*B >= -2);
+  box.add_constraint(7*B < 3);
+  box.add_constraint(11*C == -4);
+  Constraint_System expected;
+  expected.insert(conversion_lower_cut(3*A, 1, true));
+  expected.insert(2*A <= 1);
+  expected.insert(5*B >= -2);
+  expected.insert(conversion_upper_cut(7*B, 3, true));
+  expected.insert(11*C == -4);
+  return check_rational_box_conversion(box, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -254,4 +408,12 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(same_positive_numerator_distinct_denominators);
+  DO_TEST(same_negative_numerator_distinct_denominators);
+  DO_TEST(open_lower_rational_cut_with_closed_upper);
+  DO_TEST(closed_lower_rational_cut_with_open_upper);
+  DO_TEST(both_open_negative_rational_cuts);
+  DO_TEST(open_rational_half_lines_preserve_free_coordinate);
+  DO_TEST(sparse_singleton_and_half_open_rational_interval);
+  DO_TEST(mixed_open_closed_rational_rectangle);
 END_MAIN
