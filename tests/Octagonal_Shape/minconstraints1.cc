@@ -660,9 +660,15 @@ run_numeric_group(unsigned group) {
 bool
 run_all_numeric_types(unsigned group) {
   bool ok = run_numeric_group<mpq_class>(group);
+#if PPL_SUPPORTED_FLOAT
   ok = run_numeric_group<float>(group) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
   ok = run_numeric_group<double>(group) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
   ok = run_numeric_group<long_double>(group) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
   ok = run_numeric_group<mpz_class>(group) && ok;
   ok = run_numeric_group<int8_t>(group) && ok;
   ok = run_numeric_group<int16_t>(group) && ok;
