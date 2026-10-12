@@ -1014,6 +1014,39 @@ row_reset_nonempty_suffix_to_end() {
   return next == row.end()
     && check_row_values(row, {0, 2, 0, -3, 0, 0, 0, 0, 0, 0});
 }
+
+bool
+row_whole_combination_disjoint_support_and_tails() {
+  Sparse_Row x = literal_sparse_row({2, 0, 0, 0, -1, 0});
+  const Sparse_Row y = literal_sparse_row({0, 3, 0, -2, 0, 0});
+  const Coefficient c1(2);
+  const Coefficient c2(3);
+  x.linear_combine(y, c1, c2);
+  return check_sparse_values(x, {4, 9, 0, -6, -2, 0})
+    && check_sparse_values(y, {0, 3, 0, -2, 0, 0});
+}
+
+bool
+row_whole_combination_overlap_and_cancellation() {
+  Sparse_Row x = literal_sparse_row({3, 0, 5, 0, -1, 0});
+  const Sparse_Row y = literal_sparse_row({-2, 7, 0, 0, 1, 0});
+  const Coefficient c1(2);
+  const Coefficient c2(3);
+  x.linear_combine(y, c1, c2);
+  return check_sparse_values(x, {0, 21, 10, 0, 1, 0})
+    && check_sparse_values(y, {-2, 7, 0, 0, 1, 0});
+}
+
+bool
+row_whole_combination_empty_destination() {
+  Sparse_Row x = literal_sparse_row({0, 0, 0, 0});
+  const Sparse_Row y = literal_sparse_row({-2, 0, 5, 0});
+  const Coefficient c1(-2);
+  const Coefficient c2(3);
+  x.linear_combine(y, c1, c2);
+  return check_sparse_values(x, {-6, 0, 15, 0})
+    && check_sparse_values(y, {-2, 0, 5, 0});
+}
 } // namespace
 
 BEGIN_MAIN
@@ -1042,6 +1075,9 @@ BEGIN_MAIN
   DO_TEST(row_reset_singleton_range_to_end);
   DO_TEST(row_reset_full_range_to_end);
   DO_TEST(row_reset_nonempty_suffix_to_end);
+  DO_TEST(row_whole_combination_disjoint_support_and_tails);
+  DO_TEST(row_whole_combination_overlap_and_cancellation);
+  DO_TEST(row_whole_combination_empty_destination);
 END_MAIN
 
 #else // !PPL_USE_SPARSE_MATRIX
