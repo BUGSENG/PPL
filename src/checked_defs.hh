@@ -577,6 +577,14 @@ Result round(To& to, Result r, Rounding_Dir dir);
 
 Result input_mpq(mpq_class& to, std::istream& is);
 
+/*! \brief
+  Returns the exact decimal representation of a finite dyadic rational.
+
+  \p q must be in canonical form, with a denominator that is a power of two.
+  Its numerator and denominator may be overwritten during the conversion.
+  Treat it as scratch storage: reassign or canonicalize it before subsequent
+  rational arithmetic, as the conversion may leave it noncanonical.
+*/
 std::string float_mpq_to_string(mpq_class& q);
 
 } // namespace Checked
