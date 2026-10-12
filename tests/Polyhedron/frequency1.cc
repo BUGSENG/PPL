@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
@@ -215,6 +216,266 @@ test09() {
   return ok;
 }
 
+// Query before comparing or exporting geometry, so the first call can see
+// pending/stale representations. On false the public contract preserves all
+// four outputs; no unspecified failed output is used as an oracle.
+template <typename Poly>
+bool
+check_literal_level(const Poly& actual, const Poly& expected,
+                    const Linear_Expression& expression, bool unique,
+                    int numerator, int denominator, const char* label) {
+  Coefficient freq_n = 13, freq_d = -17, val_n = 19, val_d = -23;
+  const bool found = actual.frequency(expression, freq_n, freq_d, val_n, val_d);
+  const bool value_ok = found
+    ? freq_n == 0 && freq_d == 1 && val_d != 0
+      && val_n*denominator == numerator*val_d
+    : freq_n == 13 && freq_d == -17 && val_n == 19 && val_d == -23;
+  const bool geometry = actual == expected;
+  const bool valid = actual.OK() && expected.OK();
+  nout << label << ": found=" << found << ", expected=" << unique
+       << ", output=" << value_ok << ", geometry=" << geometry
+       << ", OK=" << valid << '\n';
+  return found == unique && value_ok && geometry && valid;
+}
+
+template <typename Poly>
+Poly
+literal_level_segment(bool open_lower = false, bool open_upper = false) {
+  const Variable A(0), B(1);
+  Poly result(2);
+  result.add_constraint(3*A-2*B == 1);
+  result.add_constraint(open_lower ? 2*A > 1 : 2*A >= 1);
+  result.add_constraint(open_upper ? 2*A < 5 : 2*A <= 5);
+  return result;
+}
+
+Generator_System
+level_segment_generators(bool reverse = false) {
+  const Variable A(0), B(1);
+  Generator_System generators;
+  generators.insert(point(reverse ? 10*A+13*B : 2*A+B, 4));
+  generators.insert(point(reverse ? 2*A+B : 10*A+13*B, 4));
+  return generators;
+}
+
+// Two distinct points have the same rational affine-functional level.
+bool
+rational_segment_common_level() {
+  const Variable A(0), B(1);
+  for (const int orientation : {-1, 1}) {
+    const C_Polyhedron actual(level_segment_generators());
+    const C_Polyhedron expected = literal_level_segment<C_Polyhedron>();
+    if (!check_literal_level(actual, expected, orientation*(3*A-2*B)-2,
+                             true, orientation-2, 1, "common segment level"))
+      return false;
+  }
+  return true;
+}
+
+bool
+rational_segment_varying_levels() {
+  const Variable A(0), B(1);
+  for (const bool reverse : {false, true}) {
+    const C_Polyhedron actual(level_segment_generators(reverse));
+    const C_Polyhedron expected = literal_level_segment<C_Polyhedron>();
+    if (!check_literal_level(actual, expected, -A+B+1, false, 0, 1,
+                             "different endpoint levels")) return false;
+  }
+  return true;
+}
+
+bool
+nnc_open_segment_common_level() {
+  const Variable A(0), B(1);
+  Generator_System generators;
+  generators.insert(closure_point(2*A+B, 4));
+  generators.insert(closure_point(10*A+13*B, 4));
+  generators.insert(point(6*A+7*B, 4));
+  const NNC_Polyhedron actual(generators);
+  const NNC_Polyhedron expected = literal_level_segment<NNC_Polyhedron>(true,
+                                                                       true);
+  return check_literal_level(actual, expected, 6*A-4*B+3, true, 5, 1,
+                              "open segment common level")
+    && check_literal_level(actual, expected, A+B, false, 0, 1,
+                            "open segment varying level");
+}
+
+bool
+nnc_endpoint_inclusion_level_history() {
+  const Variable A(0), B(1);
+  Generator_System generators;
+  generators.insert(closure_point(2*A+B, 4));
+  generators.insert(point(10*A+13*B, 4));
+  NNC_Polyhedron actual(generators);
+  const NNC_Polyhedron half_open = literal_level_segment<NNC_Polyhedron>(true);
+  if (!check_literal_level(actual, half_open, 3*A-2*B+1, true, 2, 1,
+                           "half-open segment level")) return false;
+  (void) actual.minimized_generators();
+  actual.add_generator(point(2*A+B, 4));
+  const NNC_Polyhedron closed = literal_level_segment<NNC_Polyhedron>();
+  return check_literal_level(actual, closed, 3*A-2*B+1, true, 2, 1,
+                              "included endpoint level");
+}
+
+bool
+oblique_line_level_and_transverse_control() {
+  const Variable A(0), B(1), C(2);
+  Generator_System generators;
+  generators.insert(point(6*A+3*B+8*C, 12));
+  generators.insert(line(2*A+3*B));
+  const C_Polyhedron actual(generators);
+  C_Polyhedron expected(3);
+  expected.add_constraint(3*A-2*B == 1);
+  expected.add_constraint(3*C == 2);
+  return check_literal_level(actual, expected, 3*A-2*B+2*C, true, 7, 3,
+                              "oblique line annihilator")
+    && check_literal_level(actual, expected, A+C, false, 0, 1,
+                            "oblique line transverse");
+}
+
+bool
+oblique_ray_level_and_transverse_control() {
+  const Variable A(0), B(1), C(2);
+  for (const int orientation : {-1, 1}) {
+    Generator_System generators;
+    generators.insert(point(6*A+3*B+8*C, 12));
+    generators.insert(ray(orientation*(2*A+3*B)));
+    const C_Polyhedron actual(generators);
+    C_Polyhedron expected(3);
+    expected.add_constraint(3*A-2*B == 1);
+    expected.add_constraint(3*C == 2);
+    expected.add_constraint(orientation > 0 ? 2*A >= 1 : 2*A <= 1);
+    if (!check_literal_level(actual, expected, 3*A-2*B+2*C, true, 7, 3,
+                             "oblique ray annihilator")
+        || !check_literal_level(actual, expected, A+C, false, 0, 1,
+                                 "oblique ray transverse")) return false;
+  }
+  return true;
+}
+
+// Adding (1,2) to the two segment endpoints produces this literal triangle.
+template <typename Poly>
+Poly
+literal_level_triangle() {
+  const Variable A(0), B(1);
+  Poly result(2);
+  result.add_constraint(3*A-2*B <= 1);
+  result.add_constraint(6*B-5*A <= 7);
+  result.add_constraint(7*A-2*B >= 3);
+  return result;
+}
+
+bool
+pending_point_breaks_common_level() {
+  const Variable A(0), B(1);
+  C_Polyhedron actual(level_segment_generators());
+  (void) actual.minimized_generators();
+  actual.add_generator(point(A+2*B));
+  const C_Polyhedron expected = literal_level_triangle<C_Polyhedron>();
+  return check_literal_level(actual, expected, 3*A-2*B, false, 0, 1,
+                              "pending point breaks level");
+}
+
+bool
+pending_cut_recovers_common_level() {
+  const Variable A(0), B(1);
+  Generator_System generators = level_segment_generators();
+  generators.insert(point(A+2*B));
+  C_Polyhedron actual(generators);
+  (void) actual.minimized_generators();
+  actual.add_constraint(3*A-2*B >= 1);
+  const C_Polyhedron expected = literal_level_segment<C_Polyhedron>();
+  return check_literal_level(actual, expected, 3*A-2*B+2, true, 3, 1,
+                              "pending cut recovers level");
+}
+
+bool
+pending_strict_cut_removes_common_level() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron actual(level_segment_generators());
+  (void) actual.minimized_generators();
+  actual.add_constraint(3*A-2*B > 1);
+  const NNC_Polyhedron expected(2, EMPTY);
+  return check_literal_level(actual, expected, A-B+1, false, 0, 1,
+                              "pending strict cut removes level");
+}
+
+bool
+constraint_first_inconsistent_level() {
+  const Variable A(0), B(1);
+  Constraint_System constraints;
+  constraints.insert(3*A-2*B >= 2);
+  constraints.insert(3*A-2*B <= 1);
+  const C_Polyhedron actual(constraints);
+  const C_Polyhedron expected(2, EMPTY);
+  return check_literal_level(actual, expected, A+B, false, 0, 1,
+                              "constraint-first inconsistent level");
+}
+
+bool
+level_projection_and_embedding_history() {
+  const Variable A(0), B(1), C(2), D(3);
+  C_Polyhedron actual(level_segment_generators());
+  actual.add_space_dimensions_and_project(1);
+  C_Polyhedron projected(3);
+  projected.add_constraint(3*A-2*B == 1);
+  projected.add_constraint(2*A >= 1);
+  projected.add_constraint(2*A <= 5);
+  projected.add_constraint(C == 0);
+  if (!check_literal_level(actual, projected, 3*A-2*B+5*C+1, true, 2, 1,
+                           "zero-added coordinate level")) return false;
+  actual.add_space_dimensions_and_embed(1);
+  C_Polyhedron embedded(4);
+  embedded.add_constraints(projected.constraints());
+  if (!check_literal_level(actual, embedded, 3*A-2*B+5*C+1, true, 2, 1,
+                           "free-added coordinate level")
+      || !check_literal_level(actual, embedded, D, false, 0, 1,
+                               "free-added varying coordinate")) return false;
+  Variables_Set removed;
+  removed.insert(B);
+  removed.insert(C);
+  actual.remove_space_dimensions(removed);
+  // Old D becomes coordinate1, old A remains coordinate0.
+  C_Polyhedron renumbered(2);
+  renumbered.add_constraint(2*A >= 1);
+  renumbered.add_constraint(2*A <= 5);
+  if (!check_literal_level(actual, renumbered, B, false, 0, 1,
+                           "renumbered free coordinate")) return false;
+  actual.remove_higher_space_dimensions(0);
+  const C_Polyhedron zero(0);
+  if (!check_literal_level(actual, zero, Linear_Expression(-3), true, -3, 1,
+                           "zero-dimensional negative level")) return false;
+  actual.add_space_dimensions_and_project(2);
+  C_Polyhedron origin(2);
+  origin.add_constraint(A == 0);
+  origin.add_constraint(B == 0);
+  return check_literal_level(actual, origin, A-B+5, true, 5, 1,
+                              "restored zero-coordinate level");
+}
+
+bool
+level_affine_copy_and_cut_history() {
+  const Variable A(0), B(1);
+  C_Polyhedron actual(level_segment_generators());
+  const C_Polyhedron untouched(actual);
+  actual.affine_image(A, 3*A+B);
+  C_Polyhedron transformed(2);
+  transformed.add_constraint(A-3*B == 1);
+  transformed.add_constraint(4*B >= 1);
+  transformed.add_constraint(4*B <= 13);
+  if (!check_literal_level(actual, transformed, A-3*B+2, true, 3, 1,
+                           "affine transformed level")) return false;
+  actual.add_constraint(4*B <= 1);
+  C_Polyhedron singleton(2);
+  singleton.add_constraint(4*A == 7);
+  singleton.add_constraint(4*B == 1);
+  const C_Polyhedron original = literal_level_segment<C_Polyhedron>();
+  return check_literal_level(actual, singleton, A, true, 7, 4,
+                              "cut fixes transformed coordinate")
+    && check_literal_level(untouched, original, 3*A-2*B, true, 1, 1,
+                            "unmodified copy retains level");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -227,4 +488,16 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(rational_segment_common_level);
+  DO_TEST(rational_segment_varying_levels);
+  DO_TEST(nnc_open_segment_common_level);
+  DO_TEST(nnc_endpoint_inclusion_level_history);
+  DO_TEST(oblique_line_level_and_transverse_control);
+  DO_TEST(oblique_ray_level_and_transverse_control);
+  DO_TEST(pending_point_breaks_common_level);
+  DO_TEST(pending_cut_recovers_common_level);
+  DO_TEST(pending_strict_cut_removes_common_level);
+  DO_TEST(constraint_first_inconsistent_level);
+  DO_TEST(level_projection_and_embedding_history);
+  DO_TEST(level_affine_copy_and_cut_history);
 END_MAIN
