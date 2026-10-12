@@ -493,7 +493,18 @@ sqrt_mpq(mpq_class& to, const mpq_class& from, const Rounding_Dir dir) {
   mul_2exp<To_Policy, To_Policy>(to_b, to_b,
                                  irrational_precision, ROUND_IGNORE);
   to.canonicalize();
-  return (r_div != V_EQ) ? r_div : r_sqrt;
+  const Result result = (r_div != V_EQ) ? r_div : r_sqrt;
+  // Taking a reciprocal reverses the relation to the exact square root.
+  if (!gt1 && !round_ignore(dir)) {
+    switch (result) {
+    case V_LT: return V_GT;
+    case V_GT: return V_LT;
+    case V_LE: return V_GE;
+    case V_GE: return V_LE;
+    default: break;
+    }
+  }
+  return result;
 }
 
 PPL_SPECIALIZE_SQRT(sqrt_mpq, mpq_class, mpq_class)

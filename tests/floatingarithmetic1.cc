@@ -1830,6 +1830,227 @@ integer_selective_special_classification() {
     && check_selective_nan_classification(extended_integer_nan());
 }
 
+
+// The exact relation to sqrt(q) follows from nonnegative rational squares.
+// Literal payloads also protect the two reported reciprocal bounds and the
+// numerical behavior of the modes unaffected by the relation repair.
+bool
+check_rational_sqrt_literal_relation(const mpq_class& q,
+                                     Rounding_Dir dir,
+                                     const mpq_class& expected,
+                                     Result expected_status) {
+  const Extended_Rational input(q, ROUND_NOT_NEEDED);
+  Extended_Rational output = extended_rational(17, 5);
+  const Result status = sqrt_assign_r(output, input, dir);
+  if (result_class(status) != VC_NORMAL
+      || (status & (V_OVERFLOW | V_UNREPRESENTABLE)) != 0)
+    return false;
+  const mpq_class value = output.raw_value();
+  const mpq_class square = value*value;
+  // Result relates the exact root to the computed value, not conversely.
+  const Result_Relation required = square < q ? VR_GT
+    : square > q ? VR_LT : VR_EQ;
+  const bool directed_bound = (!round_down(dir) && !round_up(dir))
+    || (round_down(dir) ? square <= q : square >= q);
+  if (status != expected_status || value != expected || value < 0
+      || (result_relation(status) & required) == 0 || !directed_bound
+      || input.raw_value() != q) {
+    nout << "rational sqrt relation: q=" << q << " output=" << value
+         << " expected=" << expected << " direction=" << dir
+         << " status=" << status << " expected status=" << expected_status
+         << " square relation=" << required << std::endl;
+    return false;
+  }
+  return true;
+}
+
+struct Rational_Sqrt_Literal_Bounds {
+  mpq_class input;
+  mpq_class lower;
+  mpq_class upper;
+};
+
+bool
+rational_sqrt_reciprocal_strict_exact_division() {
+  const unsigned saved = irrational_precision();
+  {
+    const Scoped_Irrational_Precision scope(4);
+    // 256/q is an integer, but these roots are irrational. The division
+    // relation is equality, so the integer-root relation must be reversed.
+    const Rational_Sqrt_Literal_Bounds cases[] = {
+      {mpq_class(1, 2), mpq_class(16, 23), mpq_class(8, 11)},
+      {mpq_class(1, 8), mpq_class(8, 23), mpq_class(16, 45)}
+    };
+    for (const auto& c : cases) {
+      if (!check_rational_sqrt_literal_relation(c.input,
+            ROUND_DOWN | ROUND_STRICT_RELATION, c.lower, V_GT)
+          || !check_rational_sqrt_literal_relation(c.input,
+            ROUND_UP | ROUND_STRICT_RELATION, c.upper, V_LT))
+        return false;
+    }
+  }
+  return irrational_precision() == saved;
+}
+
+bool
+rational_sqrt_reciprocal_strict_inexact_division() {
+  const unsigned saved = irrational_precision();
+  {
+    const Scoped_Irrational_Precision scope(4);
+    // 256/q is not an integer. Its strict division result has precedence;
+    // composing same-direction rounding preserves strictness before inversion.
+    const Rational_Sqrt_Literal_Bounds cases[] = {
+      {mpq_class(3, 5), mpq_class(16, 21), mpq_class(4, 5)},
+      {mpq_class(5, 7), mpq_class(16, 19), mpq_class(8, 9)}
+    };
+    for (const auto& c : cases) {
+      if (!check_rational_sqrt_literal_relation(c.input,
+            ROUND_DOWN | ROUND_STRICT_RELATION, c.lower, V_GT)
+          || !check_rational_sqrt_literal_relation(c.input,
+            ROUND_UP | ROUND_STRICT_RELATION, c.upper, V_LT))
+        return false;
+    }
+  }
+  return irrational_precision() == saved;
+}
+
+bool
+rational_sqrt_reciprocal_nonstrict_exact_division() {
+  const unsigned saved = irrational_precision();
+  {
+    const Scoped_Irrational_Precision scope(4);
+    const Rational_Sqrt_Literal_Bounds cases[] = {
+      {mpq_class(1, 2), mpq_class(16, 23), mpq_class(8, 11)},
+      {mpq_class(1, 8), mpq_class(8, 23), mpq_class(16, 45)}
+    };
+    for (const auto& c : cases) {
+      if (!check_rational_sqrt_literal_relation(c.input,
+            ROUND_DOWN, c.lower, V_GE)
+          || !check_rational_sqrt_literal_relation(c.input,
+            ROUND_UP, c.upper, V_LE))
+        return false;
+    }
+  }
+  return irrational_precision() == saved;
+}
+
+bool
+rational_sqrt_reciprocal_nonstrict_inexact_division() {
+  const unsigned saved = irrational_precision();
+  {
+    const Scoped_Irrational_Precision scope(4);
+    const Rational_Sqrt_Literal_Bounds cases[] = {
+      {mpq_class(3, 5), mpq_class(16, 21), mpq_class(4, 5)},
+      {mpq_class(5, 7), mpq_class(16, 19), mpq_class(8, 9)}
+    };
+    for (const auto& c : cases) {
+      if (!check_rational_sqrt_literal_relation(c.input,
+            ROUND_DOWN, c.lower, V_GE)
+          || !check_rational_sqrt_literal_relation(c.input,
+            ROUND_UP, c.upper, V_LE))
+        return false;
+    }
+  }
+  return irrational_precision() == saved;
+}
+
+bool
+rational_sqrt_reciprocal_exact_relation_controls() {
+  const unsigned saved = irrational_precision();
+  for (unsigned precision : {1U, 4U, 12U}) {
+    const Scoped_Irrational_Precision scope(precision);
+    // For each row, 2^precision divided by its exact root is an integer.
+    // No zero-precision or inexact ROUND_NOT_NEEDED request is made.
+    const std::pair<mpq_class, mpq_class> cases[] = {
+      {mpq_class(1, 4), mpq_class(1, 2)},
+      {mpq_class(1, 9), mpq_class(1, 3)},
+      {mpq_class(4, 9), mpq_class(2, 3)},
+      {mpq_class(1), mpq_class(1)}
+    };
+    for (const auto& c : cases) {
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP,
+                               ROUND_DOWN | ROUND_STRICT_RELATION,
+                               ROUND_UP | ROUND_STRICT_RELATION}) {
+        const Result expected = round_strict_relation(dir) ? V_EQ
+          : round_down(dir) ? V_GE : V_LE;
+        if (!check_rational_sqrt_literal_relation(c.first, dir,
+                                                  c.second, expected))
+          return false;
+      }
+    }
+  }
+  return irrational_precision() == saved;
+}
+
+bool
+rational_sqrt_zero_relation_controls() {
+  const unsigned saved = irrational_precision();
+  for (unsigned precision : {1U, 4U, 12U}) {
+    const Scoped_Irrational_Precision scope(precision);
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP,
+                             ROUND_DOWN | ROUND_STRICT_RELATION,
+                             ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE}) {
+      if (!check_rational_sqrt_literal_relation(mpq_class(0), dir,
+                                                mpq_class(0), V_EQ))
+        return false;
+    }
+  }
+  return irrational_precision() == saved;
+}
+
+bool
+rational_sqrt_direct_relation_controls() {
+  const unsigned saved = irrational_precision();
+  {
+    const Scoped_Irrational_Precision scope(4);
+    const Rational_Sqrt_Literal_Bounds cases[] = {
+      {mpq_class(2), mpq_class(11, 8), mpq_class(23, 16)},
+      {mpq_class(7, 3), mpq_class(3, 2), mpq_class(25, 16)},
+      {mpq_class(17, 16), mpq_class(1), mpq_class(17, 16)},
+      {mpq_class(9, 4), mpq_class(3, 2), mpq_class(3, 2)}
+    };
+    for (const auto& c : cases) {
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP,
+                               ROUND_DOWN | ROUND_STRICT_RELATION,
+                               ROUND_UP | ROUND_STRICT_RELATION}) {
+        const bool down = round_down(dir);
+        const mpq_class& value = down ? c.lower : c.upper;
+        const bool exact = value*value == c.input;
+        const Result expected = !round_strict_relation(dir)
+          ? (down ? V_GE : V_LE) : exact ? V_EQ : (down ? V_GT : V_LT);
+        if (!check_rational_sqrt_literal_relation(c.input, dir,
+                                                  value, expected))
+          return false;
+      }
+    }
+  }
+  return irrational_precision() == saved;
+}
+
+bool
+rational_sqrt_ignore_relation_controls() {
+  const unsigned saved = irrational_precision();
+  {
+    const Scoped_Irrational_Precision scope(4);
+    // ROUND_IGNORE combines upward integer division with downward integer
+    // square root. These literal results have valid V_LE relations; their
+    // flags must not be inverted. No general directed-bound claim is made.
+    const std::pair<mpq_class, mpq_class> cases[] = {
+      {mpq_class(1, 2), mpq_class(8, 11)},
+      {mpq_class(3, 5), mpq_class(4, 5)},
+      {mpq_class(1, 4), mpq_class(1, 2)},
+      {mpq_class(1), mpq_class(1)},
+      {mpq_class(9, 4), mpq_class(3, 2)}
+    };
+    for (const auto& c : cases) {
+      if (!check_rational_sqrt_literal_relation(c.first, ROUND_IGNORE,
+                                                c.second, V_LE))
+        return false;
+    }
+  }
+  return irrational_precision() == saved;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1889,4 +2110,12 @@ BEGIN_MAIN
   DO_TEST(integer_selective_finite_classification);
   DO_TEST(rational_selective_special_classification);
   DO_TEST(integer_selective_special_classification);
+  DO_TEST(rational_sqrt_reciprocal_strict_exact_division);
+  DO_TEST(rational_sqrt_reciprocal_strict_inexact_division);
+  DO_TEST(rational_sqrt_reciprocal_nonstrict_exact_division);
+  DO_TEST(rational_sqrt_reciprocal_nonstrict_inexact_division);
+  DO_TEST(rational_sqrt_reciprocal_exact_relation_controls);
+  DO_TEST(rational_sqrt_zero_relation_controls);
+  DO_TEST(rational_sqrt_direct_relation_controls);
+  DO_TEST(rational_sqrt_ignore_relation_controls);
 END_MAIN
