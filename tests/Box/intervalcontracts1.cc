@@ -1334,6 +1334,34 @@ translated_universal_strict_touching_cutoff() {
   return true;
 }
 
+bool checked_integer_minus_infinity_singleton() {
+  using Boundary = Checked_Number<signed char, Extended_Integer_Number_Policy>;
+  using ITV = Interval<Boundary,
+    Interval_Info_Bitset<unsigned, Extended_Integer_Info_Policy>>;
+  Boundary value;
+  const Result status = assign_r(value, MINUS_INFINITY, ROUND_NOT_NEEDED);
+  if (result_relation_class(status) != V_EQ_MINUS_INFINITY
+      || !is_minus_infinity(value)) return false;
+  const ITV interval(value);
+  return interval.OK() && !interval.is_empty() && interval.is_singleton()
+    && is_minus_infinity(interval.lower())
+    && is_minus_infinity(interval.upper());
+}
+
+bool checked_integer_plus_infinity_singleton() {
+  using Boundary = Checked_Number<signed char, Extended_Integer_Number_Policy>;
+  using ITV = Interval<Boundary,
+    Interval_Info_Bitset<unsigned, Extended_Integer_Info_Policy>>;
+  Boundary value;
+  const Result status = assign_r(value, PLUS_INFINITY, ROUND_NOT_NEEDED);
+  if (result_relation_class(status) != V_EQ_PLUS_INFINITY
+      || !is_plus_infinity(value)) return false;
+  const ITV interval(value);
+  return interval.OK() && !interval.is_empty() && interval.is_singleton()
+    && is_plus_infinity(interval.lower())
+    && is_plus_infinity(interval.upper());
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1393,4 +1421,6 @@ BEGIN_MAIN
   DO_TEST(translated_universal_already_above_cutoff);
   DO_TEST(translated_universal_nonstrict_touching_cutoff);
   DO_TEST(translated_universal_strict_touching_cutoff);
+  DO_TEST(checked_integer_minus_infinity_singleton);
+  DO_TEST(checked_integer_plus_infinity_singleton);
 END_MAIN

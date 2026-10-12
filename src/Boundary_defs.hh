@@ -464,6 +464,12 @@ adjust_boundary(const Boundary_Type type, T& x, Info& info,
         info.set_boundary_property(type, OPEN);
       }
       return special_set_boundary_infinity(type, x, info);
+    case V_EQ_PLUS_INFINITY:
+      PPL_ASSERT(!Info::store_special && Info::may_contain_infinity);
+      if (open) {
+        info.set_boundary_property(type, OPEN);
+      }
+      return r;
     case V_GT:
       open = true;
       FALLTHROUGH;
@@ -493,6 +499,12 @@ adjust_boundary(const Boundary_Type type, T& x, Info& info,
         info.set_boundary_property(type, OPEN);
       }
       return special_set_boundary_infinity(type, x, info);
+    case V_EQ_MINUS_INFINITY:
+      PPL_ASSERT(!Info::store_special && Info::may_contain_infinity);
+      if (open) {
+        info.set_boundary_property(type, OPEN);
+      }
+      return r;
     case V_LT:
       open = true;
       FALLTHROUGH;
