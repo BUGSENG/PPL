@@ -140,6 +140,160 @@ opposed_ray_bounds() {
   return ok;
 }
 
+
+// Use separate owned copies so that each direction is the first query on
+// the same prepared state.  Copy construction does not query the source.
+bool
+check_first_directional_bounds(const C_Polyhedron& source,
+                               const C_Polyhedron& expected,
+                               const Linear_Expression& expression,
+                               bool expected_above, bool expected_below,
+                               const char* label, bool expected_empty = false) {
+  C_Polyhedron upper(source);
+  C_Polyhedron lower(source);
+  const bool above = upper.bounds_from_above(expression);
+  const bool below = lower.bounds_from_below(expression);
+  const bool emptiness = upper.is_empty() == expected_empty
+    && lower.is_empty() == expected_empty;
+  const bool geometry = upper == expected && lower == expected;
+  const bool valid = upper.OK() && lower.OK();
+  nout << label << ": above=" << above << ", below=" << below
+       << ", geometry=" << geometry << ", OK=" << valid << '\n';
+  return above == expected_above && below == expected_below
+    && emptiness && geometry && valid;
+}
+
+bool
+constraint_only_first_directional_bounds() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  bool ok = true;
+  for (int model = 0; model != 3; ++model) {
+    Constraint_System cs;
+    cs.insert(2*C == 1);
+    cs.insert(A + B >= 1);
+    cs.insert(A + B <= (model == 0 ? 0 : 2));
+    if (model == 2) {
+      cs.insert(A >= 0);
+      cs.insert(B >= 0);
+    }
+    const C_Polyhedron actual(cs);
+    const C_Polyhedron expected(cs);
+    ok = check_first_directional_bounds(actual, expected, A + B + 3,
+                                       true, true, "sum in a finite strip", model == 0)
+      && ok;
+    ok = check_first_directional_bounds(actual, expected, A - B,
+                                       model != 1, model != 1,
+                                       "transverse strip direction", model == 0) && ok;
+  }
+  return ok;
+}
+
+bool
+cached_pending_cut_directional_bounds() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  bool ok = true;
+  for (int contradictory = 0; contradictory != 2; ++contradictory) {
+    Constraint_System cs;
+    cs.insert(2*C == 1);
+    cs.insert(A + B >= 0);
+    cs.insert(A + B <= 2);
+    C_Polyhedron actual(cs);
+    (void) actual.minimized_generators();
+    const Constraint cut = contradictory ? A + B >= 3 : A >= 0;
+    actual.add_constraint(cut);
+    cs.insert(cut);
+    const C_Polyhedron expected(cs);
+    // In the nonempty case A may increase, while B may decrease.
+    ok = check_first_directional_bounds(actual, expected, A,
+                                       contradictory != 0, true,
+                                       "pending cut and positive recession", contradictory != 0)
+      && ok;
+    ok = check_first_directional_bounds(actual, expected, B,
+                                       true, contradictory != 0,
+                                       "pending cut and negative recession", contradictory != 0)
+      && ok;
+  }
+  return ok;
+}
+
+bool
+pending_affine_line_directional_bounds() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  Constraint_System cs;
+  cs.insert(2*C == 1);
+  cs.insert(B == 2*A + 1);
+  C_Polyhedron actual(cs);
+  (void) actual.minimized_generators();
+  actual.add_constraint(3*A >= -1);
+  cs.insert(3*A >= -1);
+  C_Polyhedron expected(cs);
+  bool ok = check_first_directional_bounds(actual, expected, A,
+                                           false, true,
+                                           "line cut to a lower ray");
+  ok = check_first_directional_bounds(actual, expected, 2*A - B + 5,
+                                     true, true,
+                                     "affine level along the ray") && ok;
+
+  (void) actual.minimized_generators();
+  actual.add_constraint(3*A <= 2);
+  cs.insert(3*A <= 2);
+  expected = C_Polyhedron(cs);
+  ok = check_first_directional_bounds(actual, expected, A + B,
+                                     true, true,
+                                     "ray clipped to a segment") && ok;
+
+  (void) actual.minimized_generators();
+  actual.add_constraint(A >= 1);
+  cs.insert(A >= 1);
+  expected = C_Polyhedron(cs);
+  return check_first_directional_bounds(actual, expected, -A - B,
+                                       true, true,
+                                       "segment removed by a pending cut", true)
+    && ok;
+}
+
+bool
+strict_face_first_directional_bounds() {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+#ifdef DERIVED_TEST
+  const bool nnc = true;
+#else
+  const bool nnc = false;
+#endif // defined(DERIVED_TEST)
+  bool ok = true;
+  for (int cached = 0; cached != 2; ++cached) {
+    Constraint_System cs;
+    cs.insert(2*C == 1);
+    cs.insert(A + B <= 1);
+    C_Polyhedron actual(cs);
+    if (cached != 0) {
+      (void) actual.minimized_generators();
+    }
+    const Constraint cut = nnc ? A + B > 1 : A + B >= 1;
+    actual.add_constraint(cut);
+    cs.insert(cut);
+    const C_Polyhedron expected(cs);
+    // NNC is empty; the closed counterpart is the full affine line.
+    ok = check_first_directional_bounds(actual, expected, A - B,
+                                       nnc, nnc,
+                                       "strict versus closed level set", nnc)
+      && ok;
+    ok = check_first_directional_bounds(actual, expected, A + B,
+                                       true, true,
+                                       "the boundary level is bounded", nnc)
+      && ok;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -148,4 +302,8 @@ BEGIN_MAIN
   DO_TEST(affine_line_bounds);
   DO_TEST(single_ray_bounds);
   DO_TEST(opposed_ray_bounds);
+  DO_TEST(constraint_only_first_directional_bounds);
+  DO_TEST(cached_pending_cut_directional_bounds);
+  DO_TEST(pending_affine_line_directional_bounds);
+  DO_TEST(strict_face_first_directional_bounds);
 END_MAIN
