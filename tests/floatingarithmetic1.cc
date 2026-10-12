@@ -12,6 +12,14 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 #include <utility>
 #include <vector>
 
+// Keep optional native helpers available without warnings when no native
+// floating-point type satisfies the configured support requirements.
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#define PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
+#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#define PPL_TEST_UNUSED_WITHOUT_NATIVE_FP [[maybe_unused]]
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
 namespace {
 
 template <typename T, bool Add, bool Sub, bool Mul_Zero = true>
@@ -24,7 +32,7 @@ struct Arithmetic_Policy : public Check_Overflow_Policy<T> {
 };
 
 template <typename T>
-mpq_class exact_value(T value) {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP mpq_class exact_value(T value) {
   if (value == 0) {
     return 0;
   }
@@ -54,7 +62,7 @@ mpq_class exact_value(T value) {
 }
 
 template <typename T, bool Add, bool Sub, bool Mul_Zero>
-bool check_accumulations() {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool check_accumulations() {
   typedef Arithmetic_Policy<T, Add, Sub, Mul_Zero> Policy;
   const T infinity = std::numeric_limits<T>::infinity();
   const T nan = std::numeric_limits<T>::quiet_NaN();
@@ -189,7 +197,7 @@ bool check_accumulations() {
 }
 
 template <typename T>
-bool integer_is_representable(const mpz_class& integer) {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool integer_is_representable(const mpz_class& integer) {
   const mpz_class absolute = abs(integer);
   if (mpq_class(absolute) > exact_value(std::numeric_limits<T>::max())) {
     return false;
@@ -201,7 +209,7 @@ bool integer_is_representable(const mpz_class& integer) {
 }
 
 template <typename T>
-bool check_integer_division(T x, T y) {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool check_integer_division(T x, T y) {
   typedef Arithmetic_Policy<T, true, true> Policy;
   const mpq_class quotient = exact_value(x) / exact_value(y);
   mpz_class integer;
@@ -277,7 +285,7 @@ bool check_integer_division(T x, T y) {
 }
 
 template <typename T>
-bool check_divisions() {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool check_divisions() {
   const T near_three = std::nextafter(T(3), T(4));
   const T near_one = std::nextafter(T(1), T(2));
   const T largest = std::numeric_limits<T>::max();
@@ -354,7 +362,7 @@ bool check_divisions() {
 }
 
 template <typename T>
-bool accumulations_for_type() {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool accumulations_for_type() {
   // Exercise the two cause flags independently, as well as together and
   // disabled; subtraction uses check_inf_sub_inf and V_INF_SUB_INF.
   return check_accumulations<T, true, true, true>()
@@ -408,20 +416,20 @@ void* counted_reallocate(void* address, size_t old_bytes, size_t new_bytes) {
 
 class Count_GMP_Allocations {
 public:
-  Count_GMP_Allocations() {
+  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP Count_GMP_Allocations() {
     mp_get_memory_functions(&original_allocate, &original_reallocate,
                            &original_free);
     // Delegate to the existing allocator family, including for objects that
     // outlive this scope. Restore all callbacks before test stream teardown.
     mp_set_memory_functions(counted_allocate, counted_reallocate, original_free);
   }
-  ~Count_GMP_Allocations() {
+  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP ~Count_GMP_Allocations() {
     mp_set_memory_functions(original_allocate, original_reallocate, original_free);
   }
 };
 
 template <typename T>
-bool check_integer_division_allocations() {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool check_integer_division_allocations() {
   typedef Arithmetic_Policy<T, true, true> Policy;
   Count_GMP_Allocations count;
   for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
@@ -896,7 +904,7 @@ bool check_quad_mantissa(const mpz_class& mantissa, int exponent,
 }
 
 template <typename T>
-bool check_smallest_native_dyadics() {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool check_smallest_native_dyadics() {
   if constexpr (std::numeric_limits<T>::radix == 2
                 && std::numeric_limits<T>::has_denorm == std::denorm_present) {
     mpz_class denominator(1);
@@ -1267,7 +1275,7 @@ bool extended_finite_destinations_nan() {
 }
 
 template <typename T>
-bool check_extended_native_fp_assignments() {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool check_extended_native_fp_assignments() {
   using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
   for (int sign : {-1, 1}) {
     Number out;
@@ -2121,11 +2129,11 @@ rational_sqrt_ignore_relation_controls() {
 struct Scalar_Environment {
   std::fenv_t saved;
   const bool valid;
-  Scalar_Environment() : valid(std::fegetenv(&saved) == 0) {}
-  ~Scalar_Environment() { if (valid) std::fesetenv(&saved); }
+  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP Scalar_Environment() : valid(std::fegetenv(&saved) == 0) {}
+  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP ~Scalar_Environment() { if (valid) std::fesetenv(&saved); }
 };
 
-mpq_class scalar_dyadic(int exponent) {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP mpq_class scalar_dyadic(int exponent) {
   mpq_class value(1);
   if (exponent >= 0) value.get_num() <<= static_cast<unsigned>(exponent);
   else value.get_den() <<= static_cast<unsigned>(-exponent);
@@ -2133,7 +2141,7 @@ mpq_class scalar_dyadic(int exponent) {
   return value;
 }
 
-std::vector<Rounding_Dir> scalar_directions() {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP std::vector<Rounding_Dir> scalar_directions() {
   std::vector<Rounding_Dir> result{ROUND_IGNORE};
 #if PPL_CAN_CONTROL_FPU
   result.push_back(ROUND_DOWN);
@@ -2145,7 +2153,7 @@ std::vector<Rounding_Dir> scalar_directions() {
 }
 
 template <typename T, typename Policy>
-bool scalar_finite_result(const Checked_Number<T, Policy>& value,
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool scalar_finite_result(const Checked_Number<T, Policy>& value,
                           Result status, const mpq_class& exact,
                           Rounding_Dir dir, const mpq_class* literal = nullptr) {
   if (result_class(status) != VC_NORMAL
@@ -2174,7 +2182,7 @@ struct Scalar_Special_Policy : Arithmetic_Policy<T, true, true> {
 };
 
 template <typename T>
-bool scalar_arithmetic_family(unsigned family) {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool scalar_arithmetic_family(unsigned family) {
   using Number = Checked_Number<T, Arithmetic_Policy<T, true, true>>;
   if (std::numeric_limits<T>::radix != 2) return true;
   Scalar_Environment environment;
@@ -2386,7 +2394,7 @@ bool scalar_arithmetic_family(unsigned family) {
 }
 
 template <typename Source, typename Destination>
-bool scalar_narrowing_pair() {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool scalar_narrowing_pair() {
   if (std::numeric_limits<Source>::radix != 2
       || std::numeric_limits<Destination>::radix != 2
       || std::numeric_limits<Source>::digits <= std::numeric_limits<Destination>::digits)
@@ -2431,7 +2439,7 @@ bool scalar_narrowing_pair() {
   return true;
 }
 
-bool scalar_supported_family(unsigned family) {
+bool scalar_supported_family(PPL_TEST_UNUSED_WITHOUT_NATIVE_FP unsigned family) {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
   ok &= scalar_arithmetic_family<float>(family);
@@ -2467,6 +2475,8 @@ bool direct_scalar_nonfinite_causes() { return scalar_supported_family(6); }
 bool signed_zero_rounding_and_unary_histories() { return scalar_supported_family(7); }
 
 } // namespace
+
+#undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
 
 BEGIN_MAIN
   DO_TEST(floating_accumulations);
