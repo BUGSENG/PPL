@@ -240,6 +240,13 @@ OR_Matrix<T>::any_row_iterator<U>::operator--(int) {
 
 template <typename T>
 template <typename U>
+inline typename OR_Matrix<T>::template any_row_iterator<U>::value_type
+OR_Matrix<T>::any_row_iterator<U>::operator[](difference_type m) const {
+  return *(*this + m);
+}
+
+template <typename T>
+template <typename U>
 inline typename OR_Matrix<T>::template any_row_iterator<U>&
 OR_Matrix<T>::any_row_iterator<U>::operator+=(const difference_type m) {
   difference_type e_dt = static_cast<difference_type>(e);

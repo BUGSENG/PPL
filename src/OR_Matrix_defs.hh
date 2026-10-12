@@ -227,8 +227,14 @@ private:
     //! Postfix decrement operator.
     any_row_iterator operator--(int);
 
-    //! Subscript operator.
-    reference operator[](difference_type m) const;
+    /*! \brief
+      Returns a row proxy at offset \p m without changing this iterator.
+
+      The iterator at that offset must denote a live row of the same matrix.
+      The proxy borrows the matrix elements. It remains usable while those
+      elements remain alive and unmoved, independently of this iterator.
+    */
+    value_type operator[](difference_type m) const;
 
     //! Assignment-increment operator.
     any_row_iterator& operator+=(difference_type m);

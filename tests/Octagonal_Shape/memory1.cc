@@ -207,6 +207,66 @@ has_expected_live_row(const Row& row, dimension_type row_number) {
 }
 
 bool
+mutable_row_subscripts() {
+  for (dimension_type dimensions : {1U, 2U, 3U}) {
+    Iterator_Matrix matrix(dimensions);
+    fill_literal_matrix(matrix);
+    const dimension_type rows = 2*dimensions;
+    for (dimension_type origin = 0; origin <= rows; ++origin) {
+      Iterator_Matrix::row_iterator iterator = matrix.row_begin() + origin;
+      for (dimension_type target = 0; target != rows; ++target) {
+        const long displacement = static_cast<long>(target)
+                                  - static_cast<long>(origin);
+        // Indexing may start at end when the displacement reaches a live row.
+        if (!has_expected_live_row(iterator[displacement], target)
+            || iterator.index() != origin)
+          return false;
+      }
+    }
+    Iterator_Matrix::row_iterator iterator = matrix.row_begin();
+    const auto& saved = iterator[0L];
+    ++iterator;
+    // Binding the row proxy to a const reference must keep the proxy alive;
+    // the row still borrows the unchanged matrix, independently of iterator.
+    if (!has_expected_live_row(saved, 0))
+      return false;
+    const auto first = matrix.row_begin()[0L];
+    first[0] = Iterator_Number(777, ROUND_NOT_NEEDED);
+    if (matrix[0][0].raw_value() != 777)
+      return false;
+  }
+  return true;
+}
+
+bool
+const_row_subscripts() {
+  for (dimension_type dimensions : {1U, 2U, 3U}) {
+    Iterator_Matrix matrix(dimensions);
+    fill_literal_matrix(matrix);
+    const Iterator_Matrix& constant = matrix;
+    const dimension_type rows = 2*dimensions;
+    for (dimension_type origin = 0; origin <= rows; ++origin) {
+      Iterator_Matrix::const_row_iterator iterator = constant.row_begin()
+                                                    + origin;
+      for (dimension_type target = 0; target != rows; ++target) {
+        const long displacement = static_cast<long>(target)
+                                  - static_cast<long>(origin);
+        if (!has_expected_live_row(iterator[displacement], target)
+            || iterator.index() != origin)
+          return false;
+      }
+    }
+    Iterator_Matrix::const_row_iterator iterator = constant.row_end();
+    const auto& saved = iterator[-1L];
+    --iterator;
+    --iterator;
+    if (!has_expected_live_row(saved, rows - 1))
+      return false;
+  }
+  return true;
+}
+
+bool
 signed_offsets_preserve_full_live_rows() {
   for (dimension_type dimensions : {1U, 2U, 3U}) {
     Iterator_Matrix matrix(dimensions);
@@ -266,6 +326,8 @@ BEGIN_MAIN
   DO_TEST(constructed_const_end_and_mutable_conversion);
   DO_TEST(constructed_end_minus_valid_offsets);
   DO_TEST(forward_reached_end_bidirectional_history);
+  DO_TEST(mutable_row_subscripts);
+  DO_TEST(const_row_subscripts);
   DO_TEST(signed_offsets_preserve_full_live_rows);
   DO_TEST(unsigned_offsets_preserve_full_live_rows);
 END_MAIN
