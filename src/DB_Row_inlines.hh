@@ -315,16 +315,6 @@ DB_Row<T>::m_swap(DB_Row& y) {
 }
 
 template <typename T>
-inline void
-DB_Row<T>::assign(DB_Row& y) {
-  DB_Row<T>& x = *this;
-  x.impl = y.impl;
-#if PPL_DB_ROW_EXTRA_DEBUG
-  x.capacity_ = y.capacity_;
-#endif
-}
-
-template <typename T>
 inline DB_Row<T>&
 DB_Row<T>::operator=(const DB_Row& y) {
   DB_Row tmp(y);
