@@ -63,6 +63,11 @@ protected:
   /*! \brief
     Puts character back in case of backup underflow.
 
+    A successful single-character read or a nonempty bulk read makes its last
+    character available for one-character unget. Putback fails while a
+    character is already cached as pending input, preserving that character.
+    Failed reads need not retain an earlier unget history.
+
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.4.
   */

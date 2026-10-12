@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <algorithm>
 #include <cstring>
 #include <string>
+#include <sstream>
 
 namespace {
 
@@ -118,6 +119,299 @@ empty_source_preserves_output_and_reports_eof() {
   return Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof());
 }
 
+template <typename Buffer>
+bool
+numeric_parser_integration() {
+  Buffer buffer("12 X");
+  std::istream input(&buffer);
+  mpq_class value(-99);
+  const Result result = Checked::input_mpq(value, input);
+  return result == V_EQ && value == 12 && !input.bad()
+    && input.get() == Character_Traits::to_int_type(' ')
+    && input.get() == Character_Traits::to_int_type('X');
+}
+
+bool
+callback_buffer_numeric_parser_integration() {
+  // PPL's parser requires unget-capable input.  This is a use-case control,
+  // not a claim that every forward-only streambuf must implement putback.
+  return numeric_parser_integration<std::stringbuf>()
+    && numeric_parser_integration<Literal_Read_Buffer>();
+}
+
+
+template <typename Buffer>
+bool
+empty_source_unget_does_not_invent_input() {
+  Buffer buffer("");
+  char guard = 'G';
+  return Character_Traits::eq_int_type(buffer.sgetc(), Character_Traits::eof())
+    && Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof())
+    && buffer.sgetn(&guard, 0) == 0 && guard == 'G'
+    && Character_Traits::eq_int_type(buffer.sungetc(), Character_Traits::eof())
+    && Character_Traits::eq_int_type(buffer.sgetc(), Character_Traits::eof());
+}
+
+bool
+empty_source_unget_does_not_invent_input() {
+  return empty_source_unget_does_not_invent_input<std::stringbuf>()
+    && empty_source_unget_does_not_invent_input<Literal_Read_Buffer>();
+}
+
+
+template <typename Buffer>
+bool
+single_read_unget_feature() {
+  Buffer buffer("ab");
+  if (buffer.sbumpc() != Character_Traits::to_int_type('a')) {
+    return false;
+  }
+  return !Character_Traits::eq_int_type(buffer.sungetc(), Character_Traits::eof())
+    && buffer.sbumpc() == Character_Traits::to_int_type('a')
+    && buffer.sbumpc() == Character_Traits::to_int_type('b');
+}
+
+bool
+optional_single_read_unget_feature() {
+  // c_streambuf promises one-character unget after a successful read when
+  // no character is pending.  The generic streambuf contract permits failure.
+  return single_read_unget_feature<std::stringbuf>()
+    && single_read_unget_feature<Literal_Read_Buffer>();
+}
+
+
+template <typename Buffer>
+bool
+repeated_unget_preserves_restored_pending_byte() {
+  Buffer buffer("a");
+  char first = 'x';
+  if (buffer.sgetn(&first, 1) != 1 || first != 'a') {
+    return false;
+  }
+  if (Character_Traits::eq_int_type(buffer.sungetc(), Character_Traits::eof())) {
+    return true;
+  }
+  // There is no second consumed byte to restore.  Refusing this second
+  // request must preserve the first successful restoration.
+  const auto second = buffer.sungetc();
+  return Character_Traits::eq_int_type(second, Character_Traits::eof())
+    && buffer.sbumpc() == Character_Traits::to_int_type('a')
+    && Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof());
+}
+
+bool
+repeated_unget_preserves_already_restored_pending_byte() {
+  return repeated_unget_preserves_restored_pending_byte<std::stringbuf>()
+    && repeated_unget_preserves_restored_pending_byte<Literal_Read_Buffer>();
+}
+
+
+template <typename Buffer>
+bool
+bulk_unget_preserves_bulk_pending_suffix() {
+  Buffer buffer("abcd");
+  char first = 'x';
+  if (buffer.sgetn(&first, 1) != 1 || first != 'a'
+      || buffer.sgetc() != Character_Traits::to_int_type('b')) {
+    return false;
+  }
+  const auto result = buffer.sungetc();
+  if (Character_Traits::eq_int_type(result, Character_Traits::eof())) {
+    // Optional refusal preserves the current literal pending suffix.
+    char pending[4] = {'x', 'x', 'x', 'G'};
+    return buffer.sgetn(pending, 3) == 3
+      && pending[0] == 'b' && pending[1] == 'c'
+      && pending[2] == 'd' && pending[3] == 'G';
+  }
+  char output[5] = {'x', 'x', 'x', 'x', 'G'};
+  return buffer.sgetn(output, 4) == 4
+    && output[0] == 'a' && output[1] == 'b'
+    && output[2] == 'c' && output[3] == 'd' && output[4] == 'G';
+}
+
+bool
+successful_bulk_unget_preserves_bulk_pending_suffix() {
+  return bulk_unget_preserves_bulk_pending_suffix<std::stringbuf>()
+    && bulk_unget_preserves_bulk_pending_suffix<Literal_Read_Buffer>();
+}
+
+
+template <typename Buffer>
+bool
+bulk_unget_preserves_peeked_pending_byte() {
+  Buffer buffer("ab");
+  char first = 'x';
+  if (buffer.sgetn(&first, 1) != 1 || first != 'a'
+      || buffer.sgetc() != Character_Traits::to_int_type('b')) {
+    return false;
+  }
+  const auto result = buffer.sungetc();
+  if (Character_Traits::eq_int_type(result, Character_Traits::eof())) {
+    // Optional failure must leave the still-pending input available.
+    return buffer.sbumpc() == Character_Traits::to_int_type('b')
+      && Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof());
+  }
+  return buffer.sbumpc() == Character_Traits::to_int_type('a')
+    && buffer.sbumpc() == Character_Traits::to_int_type('b')
+    && Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof());
+}
+
+bool
+successful_bulk_unget_preserves_peeked_pending_byte() {
+  return bulk_unget_preserves_peeked_pending_byte<std::stringbuf>()
+    && bulk_unget_preserves_peeked_pending_byte<Literal_Read_Buffer>();
+}
+
+
+template <typename Buffer>
+bool
+unget_uses_most_recent_single_read() {
+  Buffer buffer("ab");
+  char first = 'x';
+  if (buffer.sgetn(&first, 1) != 1 || first != 'a'
+      || buffer.sbumpc() != Character_Traits::to_int_type('b')) {
+    return false;
+  }
+  const auto result = buffer.sungetc();
+  if (Character_Traits::eq_int_type(result, Character_Traits::eof())) {
+    return true;
+  }
+  return buffer.sbumpc() == Character_Traits::to_int_type('b')
+    && Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof());
+}
+
+bool
+successful_unget_uses_most_recent_single_read() {
+  return unget_uses_most_recent_single_read<std::stringbuf>()
+    && unget_uses_most_recent_single_read<Literal_Read_Buffer>();
+}
+
+
+template <typename Buffer>
+bool
+zero_request_preserves_putback_history() {
+  Buffer buffer("ab");
+  char first = 'x';
+  char guard = 'G';
+  if (buffer.sgetn(&first, 1) != 1 || first != 'a'
+      || buffer.sgetn(&guard, 0) != 0 || guard != 'G') {
+    return false;
+  }
+  if (Character_Traits::eq_int_type(buffer.sungetc(), Character_Traits::eof())) {
+    return true;
+  }
+  return buffer.sbumpc() == Character_Traits::to_int_type('a')
+    && buffer.sbumpc() == Character_Traits::to_int_type('b');
+}
+
+bool
+zero_request_preserves_putback_history() {
+  return zero_request_preserves_putback_history<std::stringbuf>()
+    && zero_request_preserves_putback_history<Literal_Read_Buffer>();
+}
+
+
+bool
+explicit_putback_preserves_replaced_byte_and_literal_suffix() {
+  for (unsigned byte : {0x00U, 0x80U, 0xffU}) {
+    const char character = static_cast<char>(byte);
+    Literal_Read_Buffer buffer("abc");
+    if (buffer.sbumpc() != Character_Traits::to_int_type('a')
+        || buffer.sputbackc(character)
+          != Character_Traits::to_int_type(character)) {
+      return false;
+    }
+    char output[4] = {'x', 'x', 'x', 'G'};
+    if (buffer.sgetn(output, 3) != 3
+        || output[0] != character || output[1] != 'b' || output[2] != 'c'
+        || output[3] != 'G'
+        || !Character_Traits::eq_int_type(buffer.sbumpc(),
+                                        Character_Traits::eof())) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+refused_explicit_putback_preserves_pending_input_and_later_history() {
+  Literal_Read_Buffer buffer("abc");
+  if (buffer.sbumpc() != Character_Traits::to_int_type('a')
+      || buffer.sgetc() != Character_Traits::to_int_type('b')) {
+    return false;
+  }
+  // The documented pending-character restriction applies to explicit
+  // putback too. Refusal leaves the literal remaining input available.
+  for (char character : {'X', 'Y'}) {
+    if (!Character_Traits::eq_int_type(buffer.sputbackc(character),
+                                      Character_Traits::eof())
+        || buffer.sgetc() != Character_Traits::to_int_type('b')) {
+      return false;
+    }
+  }
+  if (buffer.sbumpc() != Character_Traits::to_int_type('b')
+      || Character_Traits::eq_int_type(buffer.sungetc(),
+                                      Character_Traits::eof())) {
+    return false;
+  }
+  char output[3] = {'x', 'x', 'G'};
+  return buffer.sgetn(output, 2) == 2
+    && output[0] == 'b' && output[1] == 'c' && output[2] == 'G'
+    && Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof());
+}
+
+bool
+single_read_unget_keeps_all_byte_values_distinct_from_eof() {
+  for (unsigned byte : {0x00U, 0x80U, 0xffU}) {
+    const char character = static_cast<char>(byte);
+    const auto expected = Character_Traits::to_int_type(character);
+    Literal_Read_Buffer buffer(std::string(1, character) + 'Z');
+    if (buffer.sbumpc() != expected
+        || Character_Traits::eq_int_type(buffer.sungetc(),
+                                        Character_Traits::eof())
+        || buffer.sbumpc() != expected
+        || buffer.sbumpc() != Character_Traits::to_int_type('Z')
+        || !Character_Traits::eq_int_type(buffer.sbumpc(),
+                                        Character_Traits::eof())) {
+      return false;
+    }
+    // Failed reads need not preserve history. If any putback succeeds,
+    // it must restore the last consumed literal byte rather than invent one.
+    const auto restoration = buffer.sungetc();
+    if (!Character_Traits::eq_int_type(restoration, Character_Traits::eof())
+        && buffer.sbumpc() != Character_Traits::to_int_type('Z')) {
+      return false;
+    }
+    if (!Character_Traits::eq_int_type(buffer.sbumpc(),
+                                      Character_Traits::eof())) {
+      return false;
+    }
+  }
+  return true;
+}
+
+template <typename Buffer>
+bool
+rational_interval_callback_parser_preserves_trailing_input() {
+  Buffer buffer("[-3/2,5/4];Z");
+  std::istream input(&buffer);
+  rt_r_oc value;
+  input >> value;
+  return !input.fail() && value.OK() && !value.is_empty()
+    && value.lower() == mpq_class(-3, 2) && value.upper() == mpq_class(5, 4)
+    && !value.lower_is_open() && !value.upper_is_open()
+    && input.get() == Character_Traits::to_int_type(';')
+    && input.get() == Character_Traits::to_int_type('Z');
+}
+
+bool
+rational_interval_callback_parser_preserves_trailing_input() {
+  return rational_interval_callback_parser_preserves_trailing_input
+    <std::stringbuf>()
+    && rational_interval_callback_parser_preserves_trailing_input
+      <Literal_Read_Buffer>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -125,4 +419,16 @@ BEGIN_MAIN
   DO_TEST(zero_request_preserves_peek_and_single_reads_consume_it);
   DO_TEST(high_bit_bytes_remain_distinct_from_eof);
   DO_TEST(empty_source_preserves_output_and_reports_eof);
+  DO_TEST(callback_buffer_numeric_parser_integration);
+  DO_TEST(empty_source_unget_does_not_invent_input);
+  DO_TEST(optional_single_read_unget_feature);
+  DO_TEST(repeated_unget_preserves_already_restored_pending_byte);
+  DO_TEST(successful_bulk_unget_preserves_bulk_pending_suffix);
+  DO_TEST(successful_bulk_unget_preserves_peeked_pending_byte);
+  DO_TEST(successful_unget_uses_most_recent_single_read);
+  DO_TEST(zero_request_preserves_putback_history);
+  DO_TEST(explicit_putback_preserves_replaced_byte_and_literal_suffix);
+  DO_TEST(refused_explicit_putback_preserves_pending_input_and_later_history);
+  DO_TEST(single_read_unget_keeps_all_byte_values_distinct_from_eof);
+  DO_TEST(rational_interval_callback_parser_preserves_trailing_input);
 END_MAIN
