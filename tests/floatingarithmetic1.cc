@@ -2117,6 +2117,355 @@ rational_sqrt_ignore_relation_controls() {
   return irrational_precision() == saved;
 }
 
+// Restore both the caller's rounding mode and exception flags after each lane.
+struct Scalar_Environment {
+  std::fenv_t saved;
+  const bool valid;
+  Scalar_Environment() : valid(std::fegetenv(&saved) == 0) {}
+  ~Scalar_Environment() { if (valid) std::fesetenv(&saved); }
+};
+
+mpq_class scalar_dyadic(int exponent) {
+  mpq_class value(1);
+  if (exponent >= 0) value.get_num() <<= static_cast<unsigned>(exponent);
+  else value.get_den() <<= static_cast<unsigned>(-exponent);
+  value.canonicalize();
+  return value;
+}
+
+std::vector<Rounding_Dir> scalar_directions() {
+  std::vector<Rounding_Dir> result{ROUND_IGNORE};
+#if PPL_CAN_CONTROL_FPU
+  result.push_back(ROUND_DOWN);
+  result.push_back(ROUND_UP);
+  result.push_back(ROUND_DOWN | ROUND_STRICT_RELATION);
+  result.push_back(ROUND_UP | ROUND_STRICT_RELATION);
+#endif // PPL_CAN_CONTROL_FPU
+  return result;
+}
+
+template <typename T, typename Policy>
+bool scalar_finite_result(const Checked_Number<T, Policy>& value,
+                          Result status, const mpq_class& exact,
+                          Rounding_Dir dir, const mpq_class* literal = nullptr) {
+  if (result_class(status) != VC_NORMAL
+      || (status & (V_UNREPRESENTABLE | V_OVERFLOW)) != 0) return false;
+  const T payload = value.raw_value();
+  if (!std::isfinite(payload)) return false;
+  const mpq_class actual = exact_value(payload);
+  const int comparison = cmp(exact, actual);
+  const Result_Relation truth = comparison < 0 ? VR_LT
+    : comparison > 0 ? VR_GT : VR_EQ;
+  bool ok = (result_relation(status) & truth) == truth
+    && (!round_down(dir) || actual <= exact)
+    && (!round_up(dir) || actual >= exact)
+    && (!literal || actual == *literal);
+#if PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
+  if (round_strict_relation(dir)) ok &= result_relation(status) == truth;
+#endif // PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
+  if (!ok) nout << "scalar result " << status << " actual " << actual
+                << " exact " << exact << " direction " << dir << '\n';
+  return ok;
+}
+
+template <typename T>
+struct Scalar_Special_Policy : Arithmetic_Policy<T, true, true> {
+  static constexpr bool check_inf_mod = true;
+};
+
+template <typename T>
+bool scalar_arithmetic_family(unsigned family) {
+  using Number = Checked_Number<T, Arithmetic_Policy<T, true, true>>;
+  if (std::numeric_limits<T>::radix != 2) return true;
+  Scalar_Environment environment;
+  if (!environment.valid) return false;
+  const int digits = std::numeric_limits<T>::digits;
+  const auto directions = scalar_directions();
+  Number out;
+  if (family == 0 || family == 1) {
+    const int exponent = family == 0 ? -digits : 1 - digits;
+    const T step = std::ldexp(T(1), exponent);
+    const mpq_class rational_step = scalar_dyadic(exponent);
+    if (exact_value(step) != rational_step) return false;
+    for (int sign : {-1, 1}) {
+      const T left = family == 0 ? T(sign) : T(sign) * (T(1) + step);
+      const T right = family == 0 ? step : T(1) + step;
+      mpq_class exact = mpq_class(sign) * (1 + rational_step);
+      if (family == 1) exact *= 1 + rational_step;
+      mpq_class low(1), high = 1 + 2*rational_step;
+      if (family == 1) {
+        low += 2*rational_step;
+        high += rational_step;
+      }
+      for (Rounding_Dir dir : directions) {
+#if PPL_CAN_CONTROL_FPU
+        const auto saved = fpu_get_rounding_direction();
+#endif // PPL_CAN_CONTROL_FPU
+        const Result status = family == 0
+          ? add_assign_r(out, left, T(sign) * right, dir)
+          : mul_assign_r(out, left, right, dir);
+#if PPL_CAN_CONTROL_FPU
+        if (fpu_get_rounding_direction() != saved) return false;
+#endif // PPL_CAN_CONTROL_FPU
+        mpq_class bound;
+        const mpq_class* required = nullptr;
+        if (round_down(dir) || round_up(dir)) {
+          bound = round_down(dir) ? low : high;
+          if (sign < 0) bound = -(round_down(dir) ? high : low);
+          required = &bound;
+        }
+        if (!scalar_finite_result(out, status, exact, dir, required)) return false;
+        if (family == 0) {
+          // Subtraction exercises the same tie with a distinct public dispatch.
+          const Result difference = sub_assign_r(out, left, -T(sign)*right, dir);
+          if (!scalar_finite_result(out, difference, exact, dir, required)) return false;
+        }
+      }
+    }
+    if (family == 0) {
+      const mpq_class zero(0), two(2);
+      if (!scalar_finite_result(out,
+              sub_assign_r(out, T(1.5), T(1.5), ROUND_NOT_NEEDED),
+              zero, ROUND_NOT_NEEDED, &zero)
+          || !scalar_finite_result(out,
+              add_assign_r(out, T(1), T(1), ROUND_NOT_NEEDED),
+              two, ROUND_NOT_NEEDED, &two)) return false;
+    }
+  }
+  else if (family == 2) {
+    if (std::numeric_limits<T>::has_denorm != std::denorm_present) return true;
+    const T minimum = std::numeric_limits<T>::denorm_min();
+    const mpq_class m = scalar_dyadic(std::numeric_limits<T>::min_exponent - digits);
+    const T three = std::ldexp(minimum, 1) + minimum;
+    if (exact_value(minimum) != m || exact_value(three) != 3*m) return false;
+    for (int sign : {-1, 1}) {
+      const mpq_class exact = mpq_class(sign) * 3*m/2;
+      for (Rounding_Dir dir : directions) {
+#if PPL_CAN_CONTROL_FPU
+        const auto saved = fpu_get_rounding_direction();
+#endif // PPL_CAN_CONTROL_FPU
+        const Result status = div_assign_r(out, T(sign)*three, T(2), dir);
+#if PPL_CAN_CONTROL_FPU
+        if (fpu_get_rounding_direction() != saved) return false;
+#endif // PPL_CAN_CONTROL_FPU
+        mpq_class bound;
+        const mpq_class* required = nullptr;
+        if (round_down(dir) || round_up(dir)) {
+          bound = m;
+          if ((sign > 0 && round_up(dir)) || (sign < 0 && round_down(dir)))
+            bound *= 2;
+          if (sign < 0) bound = -bound;
+          required = &bound;
+        }
+        if (!scalar_finite_result(out, status, exact, dir, required)) return false;
+      }
+    }
+  }
+  else if (family == 3) {
+    for (int q : {1, 2, 4, 9}) {
+      for (Rounding_Dir dir : directions) {
+#if PPL_CAN_CONTROL_FPU
+        const auto saved = fpu_get_rounding_direction();
+#endif // PPL_CAN_CONTROL_FPU
+        const Result status = sqrt_assign_r(out, T(q), dir);
+#if PPL_CAN_CONTROL_FPU
+        if (fpu_get_rounding_direction() != saved) return false;
+#endif // PPL_CAN_CONTROL_FPU
+        if (result_class(status) != VC_NORMAL
+            || (status & (V_UNREPRESENTABLE | V_OVERFLOW)) != 0) return false;
+        const T payload = out.raw_value();
+        if (!std::isfinite(payload) || payload <= 0) return false;
+        const mpq_class root = exact_value(payload);
+        const int comparison = cmp(mpq_class(q), mpq_class(root*root));
+        const Result_Relation truth = comparison < 0 ? VR_LT
+          : comparison > 0 ? VR_GT : VR_EQ;
+        if ((result_relation(status) & truth) != truth
+            || (round_down(dir) && comparison < 0)
+            || (round_up(dir) && comparison > 0)) return false;
+#if PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
+        if (round_strict_relation(dir) && result_relation(status) != truth) return false;
+#endif // PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
+        if (q != 2 && root != (q == 1 ? 1 : q == 4 ? 2 : 3)) return false;
+      }
+      if (q != 2) {
+        const mpq_class root(q == 1 ? 1 : q == 4 ? 2 : 3);
+        if (!scalar_finite_result(out, sqrt_assign_r(out, T(q), ROUND_NOT_NEEDED),
+                                 root, ROUND_NOT_NEEDED, &root)) return false;
+      }
+    }
+  }
+  else if (family == 4) {
+    // These powers remain finite in every supported binary native format.
+    for (unsigned exponent : {0U, 1U, 7U, 20U}) {
+      const mpq_class factor = scalar_dyadic(static_cast<int>(exponent));
+      for (int sign : {-1, 1}) {
+        const T input = T(sign)*T(1.25);
+        const mpq_class product = mpq_class(sign)*mpq_class(5, 4)*factor;
+        const mpq_class quotient = mpq_class(sign)*mpq_class(5, 4)/factor;
+        for (Rounding_Dir dir : directions) {
+          if (!scalar_finite_result(out, mul_2exp_assign_r(out, input, exponent, dir),
+                                   product, dir, &product)
+              || !scalar_finite_result(out, div_2exp_assign_r(out, input, exponent, dir),
+                                      quotient, dir, &quotient)) return false;
+          Number history;
+          const Result first = mul_2exp_assign_r(history, input, exponent, dir);
+          if (!scalar_finite_result(history, first, product, dir, &product)) return false;
+          const mpq_class original = mpq_class(sign)*mpq_class(5, 4);
+          if (!scalar_finite_result(history,
+                  div_2exp_assign_r(history, history, exponent, dir),
+                  original, dir, &original)) return false;
+        }
+      }
+    }
+  }
+  else if (family == 6) {
+    using Special = Checked_Number<T, Scalar_Special_Policy<T>>;
+    Special x, y, result;
+    const T infinity = std::numeric_limits<T>::infinity();
+    for (Rounding_Dir dir : directions) {
+      for (int sign : {-1, 1}) {
+        x.raw_value() = T(sign)*infinity;
+        y.raw_value() = -T(sign)*infinity;
+        if (!special_cause(add_assign_r(result, x, y, dir), V_INF_ADD_INF)
+            || !special_cause(sub_assign_r(result, x, x, dir), V_INF_SUB_INF)
+            || !special_cause(mul_assign_r(result, T(0), x, dir), V_INF_MUL_ZERO)
+            || !special_cause(div_assign_r(result, x, y, dir), V_INF_DIV_INF)
+            || !special_cause(div_assign_r(result, T(sign), T(0), dir), V_DIV_ZERO)
+            || !special_cause(rem_assign_r(result, x, T(2), dir), V_INF_MOD)) return false;
+        const Result sum = add_assign_r(result, x, x, dir);
+        const Result_Class expected = sign > 0 ? VC_PLUS_INFINITY : VC_MINUS_INFINITY;
+        // Native floating arithmetic may return lazy class information.
+        // Its successful payload must still be the literal signed infinity.
+        if ((result_class(sum) != VC_NORMAL && result_class(sum) != expected)
+            || (sum & (V_UNREPRESENTABLE | V_OVERFLOW)) != 0
+            || result_class(result.classify(true, true, true)) != expected
+            || !std::isinf(result.raw_value())
+            || std::signbit(result.raw_value()) != (sign < 0)) {
+          nout << "same-sign infinity sum: digits=" << digits
+               << " sign=" << sign << " direction=" << dir
+               << " result=" << sum << " expected class=" << expected << '\n';
+          return false;
+        }
+        const mpq_class one(sign), finite(sign*3);
+        if (!scalar_finite_result(result, div_assign_r(result, T(sign*3), T(3), dir),
+                                  one, dir, &one)
+            || !scalar_finite_result(result, rem_assign_r(result, T(sign*3), x, dir),
+                                    finite, dir, &finite)) return false;
+      }
+      x.raw_value() = std::numeric_limits<T>::quiet_NaN();
+      if (!special_cause(add_assign_r(result, x, T(1), dir), V_NAN)) return false;
+    }
+  }
+  else if (family == 7) {
+    for (T input : {T(0), -T(0), T(1.5), T(-1.5)}) {
+      const mpq_class exact = exact_value(input);
+      mpz_class floor_value, ceil_value, trunc_value;
+      mpz_fdiv_q(floor_value.get_mpz_t(), exact.get_num().get_mpz_t(), exact.get_den().get_mpz_t());
+      mpz_cdiv_q(ceil_value.get_mpz_t(), exact.get_num().get_mpz_t(), exact.get_den().get_mpz_t());
+      mpz_tdiv_q(trunc_value.get_mpz_t(), exact.get_num().get_mpz_t(), exact.get_den().get_mpz_t());
+      for (Rounding_Dir dir : directions) {
+        const mpq_class floor_q(floor_value), ceil_q(ceil_value), trunc_q(trunc_value);
+        const mpq_class negative(-exact);
+        mpq_class absolute(exact);
+        if (absolute < 0) absolute = -absolute;
+        if (!scalar_finite_result(out, floor_assign_r(out, input, dir), floor_q, dir, &floor_q)
+            || !scalar_finite_result(out, ceil_assign_r(out, input, dir), ceil_q, dir, &ceil_q)
+            || !scalar_finite_result(out, trunc_assign_r(out, input, dir), trunc_q, dir, &trunc_q)
+            || !scalar_finite_result(out, neg_assign_r(out, input, dir), negative, dir, &negative)
+            || (input == 0 && std::signbit(out.raw_value()) == std::signbit(input))
+            || !scalar_finite_result(out, abs_assign_r(out, input, dir), absolute, dir, &absolute)
+            || (input == 0 && std::signbit(out.raw_value()))) return false;
+        Number history;
+        const Result first = neg_assign_r(history, input, dir);
+        if (!scalar_finite_result(history, first, negative, dir, &negative)
+            || !scalar_finite_result(history, neg_assign_r(history, history, dir), exact, dir, &exact)) return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename Source, typename Destination>
+bool scalar_narrowing_pair() {
+  if (std::numeric_limits<Source>::radix != 2
+      || std::numeric_limits<Destination>::radix != 2
+      || std::numeric_limits<Source>::digits <= std::numeric_limits<Destination>::digits)
+    return true;
+  Scalar_Environment environment;
+  if (!environment.valid) return false;
+  using Input = Checked_Number<Source, Arithmetic_Policy<Source, true, true>>;
+  using Output = Checked_Number<Destination, Arithmetic_Policy<Destination, true, true>>;
+  const int precision = std::numeric_limits<Destination>::digits;
+  const mpq_class half_step = scalar_dyadic(-precision);
+  const Source half = std::ldexp(Source(1), -precision);
+  for (int sign : {-1, 1}) {
+    for (bool halfway : {false, true}) {
+      Input input;
+      input.raw_value() = Source(sign)*(Source(1) + (halfway ? half : Source(0)));
+      const mpq_class exact = mpq_class(sign)*(1 + (halfway ? half_step : mpq_class(0)));
+      if (exact_value(input.raw_value()) != exact) return false;
+      for (Rounding_Dir dir : scalar_directions()) {
+        Output out;
+#if PPL_CAN_CONTROL_FPU
+        const auto saved = fpu_get_rounding_direction();
+#endif // PPL_CAN_CONTROL_FPU
+        const Result status = assign_r(out, input, dir);
+#if PPL_CAN_CONTROL_FPU
+        if (fpu_get_rounding_direction() != saved) return false;
+#endif // PPL_CAN_CONTROL_FPU
+        mpq_class bound;
+        const mpq_class* required = nullptr;
+        if (!halfway || round_down(dir) || round_up(dir)) {
+          const mpq_class low(1), high(1 + 2*half_step);
+          bound = mpq_class(sign);
+          if (halfway) {
+            bound = round_down(dir) ? low : high;
+            if (sign < 0) bound = -(round_down(dir) ? high : low);
+          }
+          required = &bound;
+        }
+        if (!scalar_finite_result(out, status, exact, dir, required)) return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool scalar_supported_family(unsigned family) {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok &= scalar_arithmetic_family<float>(family);
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok &= scalar_arithmetic_family<double>(family);
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok &= scalar_arithmetic_family<long double>(family);
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+bool direct_scalar_add_sub_tie_and_cancellation() { return scalar_supported_family(0); }
+bool direct_scalar_product_near_one() { return scalar_supported_family(1); }
+bool division_at_subnormal_halfway() { return scalar_supported_family(2); }
+bool direct_native_square_root_brackets() { return scalar_supported_family(3); }
+bool finite_power_of_two_scaling_boundaries() { return scalar_supported_family(4); }
+bool supported_native_narrowing_halfway() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_DOUBLE
+  ok &= scalar_narrowing_pair<double, float>();
+#endif // PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_LONG_DOUBLE
+  ok &= scalar_narrowing_pair<long double, float>();
+#endif // PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_LONG_DOUBLE
+#if PPL_SUPPORTED_DOUBLE && PPL_SUPPORTED_LONG_DOUBLE
+  ok &= scalar_narrowing_pair<long double, double>();
+#endif // PPL_SUPPORTED_DOUBLE && PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+bool direct_scalar_nonfinite_causes() { return scalar_supported_family(6); }
+bool signed_zero_rounding_and_unary_histories() { return scalar_supported_family(7); }
+
 } // namespace
 
 BEGIN_MAIN
@@ -2186,4 +2535,12 @@ BEGIN_MAIN
   DO_TEST(rational_sqrt_zero_relation_controls);
   DO_TEST(rational_sqrt_direct_relation_controls);
   DO_TEST(rational_sqrt_ignore_relation_controls);
+  DO_TEST(direct_scalar_add_sub_tie_and_cancellation);
+  DO_TEST(direct_scalar_product_near_one);
+  DO_TEST(division_at_subnormal_halfway);
+  DO_TEST(direct_native_square_root_brackets);
+  DO_TEST(finite_power_of_two_scaling_boundaries);
+  DO_TEST(supported_native_narrowing_halfway);
+  DO_TEST(direct_scalar_nonfinite_causes);
+  DO_TEST(signed_zero_rounding_and_unary_histories);
 END_MAIN
