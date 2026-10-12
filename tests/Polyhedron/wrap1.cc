@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
+#include <initializer_list>
 
 namespace {
 
@@ -665,6 +667,256 @@ collective_wrap_threshold() {
   return ok;
 }
 
+// Every literal point below is an accepted integer residue of an original
+// point. Wrapping may lose correlations: equality with their hull is only
+// diagnostic; hull containment and the range/guard/frame are mandatory.
+bool
+guarded_wrap_strict_topology() {
+#ifdef DERIVED_TEST
+  return true;
+#else
+  return false;
+#endif // defined(DERIVED_TEST)
+}
+
+C_Polyhedron
+guarded_wrap_frame(bool sparse = false) {
+  const Variable B(1);
+  const Variable C(2);
+  C_Polyhedron frame(sparse ? 4 : 3);
+  if (sparse) {
+    const Variable D(3);
+    frame.add_constraint(3*B == -1);
+    frame.add_constraint(2*D == 5);
+  }
+  else
+    frame.add_constraint(2*C == 1);
+  return frame;
+}
+
+Variables_Set
+guarded_wrap_variables(bool sparse = false) {
+  Variables_Set vars;
+  vars.insert(Variable(0));
+  vars.insert(Variable(sparse ? 2 : 1));
+  return vars;
+}
+
+C_Polyhedron
+guarded_wrap_rectangle(int first_lower, int first_upper,
+                        int second_lower, int second_upper,
+                        bool sparse = false) {
+  const Variable first(0);
+  const Variable second(sparse ? 2 : 1);
+  C_Polyhedron source = guarded_wrap_frame(sparse);
+  source.add_constraint(first >= first_lower);
+  source.add_constraint(first <= first_upper);
+  source.add_constraint(second >= second_lower);
+  source.add_constraint(second <= second_upper);
+  return source;
+}
+
+C_Polyhedron
+guarded_wrap_literal_hull(std::initializer_list<std::array<int, 2>> pairs,
+                           bool sparse = false) {
+  const Variable A(0);
+  const Variable B(1);
+  const Variable C(2);
+  C_Polyhedron expected(sparse ? 4 : 3, EMPTY);
+  for (const std::array<int, 2>& pair : pairs) {
+    if (sparse) {
+      const Variable D(3);
+      expected.add_generator(point(6*pair[0]*A - 2*B
+                                    + 6*pair[1]*C + 15*D, 6));
+    }
+    else
+      expected.add_generator(point(2*pair[0]*A + 2*pair[1]*B + C, 2));
+  }
+  return expected;
+}
+
+bool
+check_guarded_modular_wrap(const C_Polyhedron& source,
+                           const Variables_Set& vars,
+                           const Constraint_System& guard,
+                           const C_Polyhedron& expected,
+                           bool signed_representation, bool sparse = false,
+                           C_Polyhedron* tested_result = nullptr) {
+  const C_Polyhedron saved_source(source);
+  const Variables_Set saved_vars(vars);
+  const Constraint_System saved_guard(guard);
+  C_Polyhedron result(source);
+  // First operation on this copy: no source minimization or observer is used
+  // to prepare the state of the operation being tested.
+  result.wrap_assign(vars, BITS_8,
+                     signed_representation ? SIGNED_2_COMPLEMENT : UNSIGNED,
+                     OVERFLOW_WRAPS, &guard, 16, true);
+  C_Polyhedron envelope = guarded_wrap_frame(sparse);
+  for (Variables_Set::const_iterator i = vars.begin(), end = vars.end();
+       i != end; ++i) {
+    const Variable axis(*i);
+    envelope.add_constraint(axis >= (signed_representation ? -128 : 0));
+    envelope.add_constraint(axis <= (signed_representation ? 127 : 255));
+  }
+  for (Constraint_System::const_iterator i = guard.begin(), end = guard.end();
+       i != end; ++i)
+    envelope.add_constraint(*i);
+  bool ok = result.OK() && expected.OK() && envelope.OK()
+    && result.space_dimension() == source.space_dimension()
+    && expected.space_dimension() == source.space_dimension()
+    && result.contains(expected) && envelope.contains(result)
+    && source == saved_source && vars == saved_vars && guard == saved_guard;
+  // The hull is a literal reference of accepted integer points; the API
+  // permits a sound larger result, particularly after individual wrapping.
+  nout << "guarded modular wrap: sound=" << result.contains(expected)
+       << ", within_frame=" << envelope.contains(result)
+       << ", literal_hull_equal=" << (result == expected) << endl;
+  if (!ok) {
+    print_constraints(result, "*** guarded modular result ***");
+    print_constraints(expected, "*** literal modular hull ***");
+    print_constraints(envelope, "*** range, guard and unaffected frame ***");
+  }
+  if (tested_result != nullptr)
+    *tested_result = result;
+  return ok;
+}
+
+bool
+unsigned_staged_unary_modular_guard() {
+  const Variable A(0);
+  const C_Polyhedron source = guarded_wrap_rectangle(254, 258, 256, 257);
+  Constraint_System guard;
+  guard.insert(guarded_wrap_strict_topology() ? A < 2 : A <= 1);
+  const C_Polyhedron expected = guarded_wrap_literal_hull({
+    {{0, 0}}, {{0, 1}}, {{1, 0}}, {{1, 1}}
+  });
+  return check_guarded_modular_wrap(source, guarded_wrap_variables(), guard,
+                                    expected, false);
+}
+
+bool
+unsigned_coupled_order_modular_guard() {
+  const Variable A(0);
+  const Variable B(1);
+  const C_Polyhedron source = guarded_wrap_rectangle(254, 258, 256, 258);
+  Constraint_System guard;
+  guard.insert(guarded_wrap_strict_topology() ? A < B : A <= B);
+  const C_Polyhedron expected = guarded_wrap_strict_topology()
+    ? guarded_wrap_literal_hull({{{0, 1}}, {{0, 2}}, {{1, 2}}})
+    : guarded_wrap_literal_hull({{{0, 0}}, {{0, 1}}, {{0, 2}},
+                                 {{1, 1}}, {{1, 2}}, {{2, 2}}});
+  return check_guarded_modular_wrap(source, guarded_wrap_variables(), guard,
+                                    expected, false);
+}
+
+bool
+signed_staged_lower_modular_guard() {
+  const Variable A(0);
+  const C_Polyhedron source = guarded_wrap_rectangle(126, 129, 128, 130);
+  Constraint_System guard;
+  guard.insert(guarded_wrap_strict_topology() ? A < -126 : A <= -127);
+  const C_Polyhedron expected = guarded_wrap_literal_hull({
+    {{-128, -128}}, {{-128, -127}}, {{-128, -126}},
+    {{-127, -128}}, {{-127, -127}}, {{-127, -126}}
+  });
+  return check_guarded_modular_wrap(source, guarded_wrap_variables(), guard,
+                                    expected, true);
+}
+
+bool
+signed_negative_quadrant_modular_guard() {
+  const Variable A(0);
+  const C_Polyhedron source = guarded_wrap_rectangle(-130, -126, -257, -255);
+  Constraint_System guard;
+  guard.insert(A >= 0);
+  const C_Polyhedron expected = guarded_wrap_literal_hull({
+    {{126, -1}}, {{126, 0}}, {{126, 1}},
+    {{127, -1}}, {{127, 0}}, {{127, 1}}
+  });
+  return check_guarded_modular_wrap(source, guarded_wrap_variables(), guard,
+                                    expected, true);
+}
+
+bool
+sparse_sum_modular_guard() {
+  const Variable A(0);
+  const Variable C(2);
+  const C_Polyhedron source
+    = guarded_wrap_rectangle(-258, -254, 510, 514, true);
+  Constraint_System guard;
+  guard.insert(guarded_wrap_strict_topology() ? A + C < 2 : A + C <= 2);
+  const C_Polyhedron expected = guarded_wrap_strict_topology()
+    ? guarded_wrap_literal_hull({{{0, 0}}, {{0, 1}}, {{1, 0}}}, true)
+    : guarded_wrap_literal_hull({{{0, 0}}, {{0, 1}}, {{0, 2}},
+                                 {{1, 0}}, {{1, 1}}, {{2, 0}}}, true);
+  return check_guarded_modular_wrap(source, guarded_wrap_variables(true),
+                                    guard, expected, false, true);
+}
+
+bool
+translated_diagonal_modular_guard() {
+  const Variable A(0);
+  const Variable B(1);
+  C_Polyhedron source = guarded_wrap_rectangle(512, 514, 256, 258);
+  source.add_constraint(A - B == 256);
+  Constraint_System guard;
+  guard.insert(guarded_wrap_strict_topology() ? A < 2 : A <= 1);
+  const C_Polyhedron expected
+    = guarded_wrap_literal_hull({{{0, 0}}, {{1, 1}}});
+  return check_guarded_modular_wrap(source, guarded_wrap_variables(), guard,
+                                    expected, false);
+}
+
+bool
+crossing_antidiagonal_modular_guard() {
+  const Variable A(0);
+  const Variable B(1);
+  C_Polyhedron source = guarded_wrap_rectangle(254, 258, 254, 258);
+  source.add_constraint(A + B == 512);
+  Constraint_System guard;
+  guard.insert(guarded_wrap_strict_topology() ? A + B < 3 : A + B <= 2);
+  // Other residue pairs are (254,2),(255,1),(1,255),(2,254).
+  // They all violate the guard, while the (256,256) source point maps to0.
+  const C_Polyhedron expected = guarded_wrap_literal_hull({{{0, 0}}});
+  return check_guarded_modular_wrap(source, guarded_wrap_variables(), guard,
+                                    expected, false);
+}
+
+bool
+guarded_modular_rewrap_and_empty_history() {
+  const Variable A(0);
+  const Variable B(1);
+  const C_Polyhedron source = guarded_wrap_rectangle(256, 258, 256, 258);
+  const Variables_Set vars = guarded_wrap_variables();
+  Constraint_System first_guard;
+  first_guard.insert(guarded_wrap_strict_topology() ? A < 2 : A <= 1);
+  const C_Polyhedron first_expected = guarded_wrap_literal_hull({
+    {{0, 0}}, {{0, 1}}, {{0, 2}}, {{1, 0}}, {{1, 1}}, {{1, 2}}
+  });
+  C_Polyhedron first_result(3, EMPTY);
+  bool ok = check_guarded_modular_wrap(source, vars, first_guard,
+                                       first_expected, false, false,
+                                       &first_result);
+  first_result.affine_image(A, A + 256);
+  Constraint_System second_guard;
+  second_guard.insert(B <= 1);
+  const C_Polyhedron second_expected = guarded_wrap_literal_hull({
+    {{0, 0}}, {{0, 1}}, {{1, 0}}, {{1, 1}}
+  });
+  C_Polyhedron second_result(3, EMPTY);
+  ok &= check_guarded_modular_wrap(first_result, vars, second_guard,
+                                   second_expected, false, false,
+                                   &second_result);
+  Constraint_System impossible_guard;
+  // The strict NNC guard and weak closed guard are both impossible
+  // in the unsigned machine range.
+  impossible_guard.insert(guarded_wrap_strict_topology() ? A < 0 : A <= -1);
+  const C_Polyhedron empty(3, EMPTY);
+  ok &= check_guarded_modular_wrap(second_result, vars, impossible_guard,
+                                   empty, false);
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -689,4 +941,12 @@ BEGIN_MAIN
   DO_TEST_F8(test19);
   DO_TEST_F8(test20);
   DO_TEST_F8(collective_wrap_threshold);
+  DO_TEST_F16(unsigned_staged_unary_modular_guard);
+  DO_TEST_F16(unsigned_coupled_order_modular_guard);
+  DO_TEST_F16(signed_staged_lower_modular_guard);
+  DO_TEST_F16(signed_negative_quadrant_modular_guard);
+  DO_TEST_F16(sparse_sum_modular_guard);
+  DO_TEST_F16(translated_diagonal_modular_guard);
+  DO_TEST_F16(crossing_antidiagonal_modular_guard);
+  DO_TEST_F16(guarded_modular_rewrap_and_empty_history);
 END_MAIN

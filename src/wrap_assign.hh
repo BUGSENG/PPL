@@ -83,7 +83,23 @@ wrap_assign_ind(PSET& pointset,
       else {
         for (Constraint_System::const_iterator j = cs.begin(),
                cs_end = cs.end(); j != cs_end; ++j) {
-          if (j->expression().all_zeroes(vars)) {
+          const dimension_type guard_space_dim = j->space_dimension();
+          bool all_zeroes = true;
+          if (vars.space_dimension() <= guard_space_dim) {
+            all_zeroes = j->expression().all_zeroes(vars);
+          }
+          else {
+            // Variables beyond the guard's dimension have zero coefficients.
+            for (Variables_Set::const_iterator k = vars.begin(),
+                   vars_end = vars.end();
+                 k != vars_end && *k < guard_space_dim; ++k) {
+              if (j->coefficient(Variable(*k)) != 0) {
+                all_zeroes = false;
+                break;
+              }
+            }
+          }
+          if (all_zeroes) {
             // `*j' does not depend on variables in `vars'.
             p.refine_with_constraint(*j);
           }
