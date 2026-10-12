@@ -59,8 +59,24 @@ bool repeated_growth() {
   actual.set_until(3);
   return actual == expected;
 }
+
+bool populated_prev_at_limb_boundaries() {
+  const unsigned long limb = GMP_NUMB_BITS;
+  Bit_Row row;
+  row.set(0);
+  row.set(limb);
+  row.set(2*limb);
+  // The exact set is {0, limb, 2*limb}; prev means strict predecessor.
+  return row.prev(0) == ULONG_MAX
+    && row.prev(1) == 0
+    && row.prev(limb) == 0
+    && row.prev(limb+1) == limb
+    && row.prev(2*limb) == limb
+    && row.prev(2*limb+1) == 2*limb;
+}
 }
 BEGIN_MAIN
   DO_TEST(prefix_and_high_bits);
   DO_TEST(repeated_growth);
+  DO_TEST(populated_prev_at_limb_boundaries);
 END_MAIN
