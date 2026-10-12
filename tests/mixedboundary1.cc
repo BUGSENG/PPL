@@ -231,6 +231,7 @@ bool finite_oracle() {
 }
 
 bool mixed_comparisons() {
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   // Directed native arithmetic follows the library's upward FPU convention.
   const auto saved = fpu_get_rounding_direction();
   fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
@@ -262,6 +263,9 @@ bool mixed_comparisons() {
   std::feclearexcept(FE_ALL_EXCEPT);
   fpu_set_rounding_direction(saved);
   return ok;
+#else
+  return true;
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 }
 
 template <typename T>
