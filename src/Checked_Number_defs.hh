@@ -1028,7 +1028,7 @@ operator>>(std::istream& is, Checked_Number<T, Policy>& x);
 /*! \relates Checked_Number */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
-ascii_load(std::ostream& s, T& t);
+ascii_load(std::istream& s, T& t);
 
 //@} // Input-Output Operators
 

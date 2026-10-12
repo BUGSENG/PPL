@@ -578,6 +578,31 @@ signed_exponent_digits_and_delimiters() {
     && exact_high_base_input("26^^p+tail", 25, 1, "+tail");
 }
 
+template <typename T>
+bool
+bidirectional_stream_ascii_round_trip(const T& expected) {
+  std::stringstream stream;
+  ascii_dump(stream, expected);
+  T actual = T();
+  return ascii_load(stream, actual) && actual == expected;
+}
+
+bool
+signed_integer_ascii_load_accepts_bidirectional_streams() {
+  return bidirectional_stream_ascii_round_trip<int>(-23)
+    && bidirectional_stream_ascii_round_trip<int>(0)
+    && bidirectional_stream_ascii_round_trip<int>(19);
+}
+
+#if PPL_SUPPORTED_DOUBLE
+bool
+finite_double_ascii_load_accepts_bidirectional_streams() {
+  return bidirectional_stream_ascii_round_trip<double>(-1.25)
+    && bidirectional_stream_ascii_round_trip<double>(0.0)
+    && bidirectional_stream_ascii_round_trip<double>(2.5);
+}
+#endif // PPL_SUPPORTED_DOUBLE
+
 } // namespace
 
 BEGIN_MAIN
@@ -608,4 +633,8 @@ BEGIN_MAIN
   DO_TEST(signed_zero_exponents_at_eof);
   DO_TEST(signed_nonzero_exponents_at_eof);
   DO_TEST(signed_exponent_digits_and_delimiters);
+  DO_TEST(signed_integer_ascii_load_accepts_bidirectional_streams);
+#if PPL_SUPPORTED_DOUBLE
+  DO_TEST(finite_double_ascii_load_accepts_bidirectional_streams);
+#endif // PPL_SUPPORTED_DOUBLE
 END_MAIN
