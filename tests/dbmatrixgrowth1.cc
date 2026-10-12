@@ -91,8 +91,12 @@ bool repeated_growth() {
 }
 
 bool growth_values() {
-  return repeated_growth<mpq_class>() && repeated_growth<mpz_class>()
-    && repeated_growth<int>() && repeated_growth<double>();
+  bool result = repeated_growth<mpq_class>() && repeated_growth<mpz_class>()
+    && repeated_growth<int>();
+#if PPL_SUPPORTED_DOUBLE
+  result = result && repeated_growth<double>();
+#endif // PPL_SUPPORTED_DOUBLE
+  return result;
 }
 
 bool allocation_failures(const dimension_type old_size,
