@@ -902,11 +902,11 @@ reconstruction_pentagon_case(unsigned family, int offset = 1) {
     Generator_System product_vertices;
     for (const Generator& g : vertices) {
       for (int endpoint : {-1, 1}) {
-        for (int offset : {0, 1}) {
+        for (int corner_offset : {0, 1}) {
           Linear_Expression numerator(0);
           for (dimension_type i = 0; i != 3; ++i)
             numerator += g.coefficient(Variable(i))*Variable(i);
-          numerator += q*(endpoint+large+offset)*D + q*endpoint*E;
+          numerator += q*(endpoint+large+corner_offset)*D + q*endpoint*E;
           product_vertices.insert(point(numerator, q));
         }
       }
