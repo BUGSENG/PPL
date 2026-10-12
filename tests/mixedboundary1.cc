@@ -12,6 +12,14 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 #include <type_traits>
 #include <vector>
 
+// Keep optional native helpers available without warnings when no native
+// floating-point type satisfies the configured support requirements.
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#define PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
+#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#define PPL_TEST_UNUSED_WITHOUT_NATIVE_FP [[maybe_unused]]
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
 namespace {
 
 template <typename T>
@@ -66,7 +74,7 @@ mpq_class exact_value(const Checked_Number<T, P>& value) {
 }
 
 template <typename I, typename F>
-bool mixed_pair() {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool mixed_pair() {
   const I integers[] = {I(0), I(1), I(2), std::numeric_limits<I>::min(),
                          std::numeric_limits<I>::max()};
   // Populate at runtime: GCC 12 on aarch64 misemits constant tables
@@ -132,7 +140,7 @@ bool mixed_pair() {
 }
 
 template <typename F>
-bool mixed_for_float() {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool mixed_for_float() {
   return mixed_pair<signed char, F>() && mixed_pair<unsigned char, F>()
     && mixed_pair<short, F>() && mixed_pair<unsigned short, F>()
     && mixed_pair<int, F>() && mixed_pair<unsigned int, F>()
@@ -141,7 +149,7 @@ bool mixed_for_float() {
 }
 
 template <typename F, typename G>
-bool gmp_mixed_pair() {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool gmp_mixed_pair() {
   mpz_class huge(1);
   huge <<= 2000;
   const G numbers[] = {G(0), G(1), G(-1), G(huge), G(-huge)};
@@ -193,7 +201,7 @@ bool gmp_mixed_pair() {
 }
 
 template <typename F>
-bool finite_oracle_for_float() {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool finite_oracle_for_float() {
   for (F value : {std::numeric_limits<F>::quiet_NaN(),
                    std::numeric_limits<F>::infinity(),
                    -std::numeric_limits<F>::infinity()}) {
@@ -729,6 +737,8 @@ negative_divisor_rounding() {
 }
 
 } // namespace
+
+#undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
 
 BEGIN_MAIN
   DO_TEST(finite_oracle);
