@@ -20,6 +20,10 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include "throw_on_allocation.hh"
+#include "DB_Row_defs.hh"
+#include <limits>
+#include <new>
+#include <stdexcept>
 #include <algorithm>
 #include <array>
 #include <vector>
@@ -326,6 +330,57 @@ test_proportional_equalities() {
 
 
 bool
+checked_row_capacity_byte_extent() {
+  typedef Checked_Number<signed char, Extended_Number_Policy> Number;
+  typedef DB_Row_Impl_Handler<Number>::Impl Impl;
+  const std::size_t maximum = std::numeric_limits<std::size_t>::max();
+  const std::size_t element_bytes = sizeof(Number);
+  const std::size_t fixed_bytes = sizeof(Impl);
+#if PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+  const std::size_t overhead = fixed_bytes;
+#else
+  const std::size_t overhead = fixed_bytes - element_bytes;
+#endif // PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+  const dimension_type capacity = DB_Row<Number>::max_size();
+  const std::size_t safe_capacity = (maximum - overhead) / element_bytes;
+  nout << "element bytes " << element_bytes << ", metadata bytes "
+       << overhead << ", published max " << capacity
+       << ", byte-safe max " << safe_capacity << std::endl;
+  // An allocation for every admitted coefficient must include its metadata.
+  return capacity <= safe_capacity;
+}
+
+bool
+checked_row_wrapped_extent_is_rejected() {
+  typedef Checked_Number<signed char, Extended_Number_Policy> Number;
+  typedef DB_Row_Impl_Handler<Number>::Impl Impl;
+  const std::size_t maximum = std::numeric_limits<std::size_t>::max();
+#if PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+  const std::size_t overhead = sizeof(Impl);
+#else
+  const std::size_t overhead = sizeof(Impl) - sizeof(Number);
+#endif // PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+  const dimension_type capacity = DB_Row<Number>::max_size();
+  // Avoid a huge allocation when the published maximum is already safe.
+  if (capacity <= (maximum - overhead) / sizeof(Number))
+    return true;
+  nout << "wrapped-capacity constructor: before call" << std::endl;
+  try {
+    // sz=0<=capacity: no row element is accessed. The object and metadata
+    // still require a representable allocation before construction.
+    DB_Row<Number> row(0, capacity);
+    nout << "wrapped-capacity constructor: after call" << std::endl;
+  }
+  catch (const std::bad_alloc&) {
+    return true;
+  }
+  catch (const std::length_error&) {
+    return true;
+  }
+  return false;
+}
+
+bool
 empty_sparse_to_dense_constructor() {
   Sparse_Row source(0);
   nout << "empty sparse-to-dense: before constructor" << std::endl;
@@ -343,5 +398,7 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST(test_proportional_equalities);
+  DO_TEST(checked_row_capacity_byte_extent);
+  DO_TEST(checked_row_wrapped_extent_is_rejected);
   DO_TEST(empty_sparse_to_dense_constructor);
 END_MAIN
