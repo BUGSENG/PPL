@@ -1015,6 +1015,7 @@ invoke_box_metric(unsigned metric, unsigned form, Metric_Number& result,
     }
     return l_infinity_distance_assign(result, x, y, rounding);
   }
+#if PPL_SUPPORTED_LONG_DOUBLE
   if (form == 1) {
     if (metric == 0) {
       return rectilinear_distance_assign<long double>
@@ -1027,6 +1028,7 @@ invoke_box_metric(unsigned metric, unsigned form, Metric_Number& result,
     return l_infinity_distance_assign<long double>
       (result, x, y, rounding);
   }
+#endif // PPL_SUPPORTED_LONG_DOUBLE
   Metric_Number temporary0, temporary1, temporary2;
   if (metric == 0) {
     return rectilinear_distance_assign(result, x, y, rounding,
@@ -1057,6 +1059,11 @@ check_box_metric(const Rational_Box& x, const Rational_Box& y, bool defined,
     for (Rounding_Dir rounding : {ROUND_DOWN, ROUND_UP}) {
       for (unsigned metric = 0; metric != 3; ++metric) {
         for (unsigned form = 0; form != 3; ++form) {
+#if !PPL_SUPPORTED_LONG_DOUBLE
+          if (form == 1) {
+            continue;
+          }
+#endif // !PPL_SUPPORTED_LONG_DOUBLE
           Metric_Number result(7, ROUND_NOT_NEEDED);
           const bool actual_defined
             = invoke_box_metric(metric, form, result, first, second, rounding);
@@ -1226,6 +1233,11 @@ box_metric_irrational_euclidean_bracketing() {
   // exact squaring checks both directed rational approximations independently.
   for (bool reverse : {false, true}) {
     for (unsigned form = 0; form != 3; ++form) {
+#if !PPL_SUPPORTED_LONG_DOUBLE
+      if (form == 1) {
+        continue;
+      }
+#endif // !PPL_SUPPORTED_LONG_DOUBLE
       Metric_Number lower, upper;
       const Rational_Box& x = reverse ? second : first;
       const Rational_Box& y = reverse ? first : second;
