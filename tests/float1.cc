@@ -27,6 +27,14 @@ site: http://bugseng.com/products/ppl/ . */
 #include <vector>
 #include <initializer_list>
 
+// Keep optional native helpers available without warnings when no native
+// floating-point type satisfies the configured support requirements.
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#define PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
+#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#define PPL_TEST_UNUSED_WITHOUT_NATIVE_FP [[maybe_unused]]
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
 namespace {
 
 struct Quad_Case {
@@ -109,7 +117,7 @@ test02() {
 }
 
 template <typename T>
-bool
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_native_transfer(T value, bool nan, Result classification,
                       const char* text, const mpq_class& expected = 0) {
   // The old classifier must fail before either conversion path sees a NaN.
@@ -150,7 +158,7 @@ check_native_transfer(T value, bool nan, Result classification,
 }
 
 template <typename T>
-bool
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_native(T value, bool nan, Result classification) {
   const bool infinity = classification == V_EQ_MINUS_INFINITY
     || classification == V_EQ_PLUS_INFINITY;
@@ -186,7 +194,7 @@ check_native(T value, bool nan, Result classification) {
 }
 
 template <typename T>
-bool
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_native_limits() {
   bool ok = check_native(T(0), false, V_EQ);
   ok = check_native(-T(0), false, V_EQ) && ok;
@@ -237,7 +245,7 @@ test03() {
 }
 
 template <typename T>
-bool
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_native_quad() {
   if constexpr (std::is_same<typename Float<T>::Binary,
                              float_ieee754_quad>::value
@@ -362,7 +370,7 @@ native_narrowing_rounding() {
 }
 
 template <typename T1, typename T2>
-bool
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_mixed_float_comparison(T1 x, T2 y, int relation) {
   // Relation 2 denotes unordered operands.
   const bool ordered = relation != 2;
@@ -428,19 +436,19 @@ most_significant_bit_positions() {
 // Record the result produced by real operations before the normal policy
 // translates an invalid arithmetic cause into an exception.
 struct Trapping_Arithmetic_Policy : Extended_Number_Policy {
-  static const bool check_inf_add_inf = true;
-  static const bool check_inf_sub_inf = true;
-  static const bool check_inf_mul_zero = true;
-  static const bool check_div_zero = true;
-  static const bool check_inf_div_inf = true;
-  static const bool check_inf_mod = true;
-  static const bool check_sqrt_neg = true;
-  static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_IGNORE;
-  static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_IGNORE;
-  static constexpr Rounding_Dir ROUND_DEFAULT_FUNCTION = ROUND_IGNORE;
+  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP static const bool check_inf_add_inf = true;
+  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP static const bool check_inf_sub_inf = true;
+  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP static const bool check_inf_mul_zero = true;
+  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP static const bool check_div_zero = true;
+  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP static const bool check_inf_div_inf = true;
+  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP static const bool check_inf_mod = true;
+  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP static const bool check_sqrt_neg = true;
+  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_IGNORE;
+  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_IGNORE;
+  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP static constexpr Rounding_Dir ROUND_DEFAULT_FUNCTION = ROUND_IGNORE;
   static Result last_result;
 
-  static void handle_result(Result r) {
+  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP static void handle_result(Result r) {
     last_result = r;
     Extended_Number_Policy::handle_result(r);
   }
@@ -449,7 +457,7 @@ struct Trapping_Arithmetic_Policy : Extended_Number_Policy {
 Result Trapping_Arithmetic_Policy::last_result = V_EQ;
 
 template <typename Action>
-bool
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 has_domain_cause(Action action, Result cause) {
   Trapping_Arithmetic_Policy::last_result = V_EQ;
   try {
@@ -464,7 +472,7 @@ has_domain_cause(Action action, Result cause) {
 }
 
 template <typename T>
-bool
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 finite_exception_causes_for_type() {
   using Number = Checked_Number<T, Trapping_Arithmetic_Policy>;
   const Number twelve(T(12)), thirteen(T(13)), three(T(3)), zero(T(0));
@@ -495,7 +503,7 @@ finite_checked_exception_causes() {
 }
 
 template <typename T>
-bool
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 nonfinite_exception_causes_for_type() {
   if constexpr (!std::numeric_limits<T>::has_infinity) {
     return true;
@@ -531,7 +539,7 @@ nonfinite_checked_exception_causes() {
 }
 
 template <typename T>
-bool
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 invalid_conversion_causes_for_type() {
   using Number = Checked_Number<T, Trapping_Arithmetic_Policy>;
   const Number valid("12", ROUND_NOT_NEEDED);
@@ -694,14 +702,14 @@ float_to_integer_literal_bounds() {
 
 // A nonrepresentable or invalid result does not supply an integer value.
 // Check that the destination remains usable by assigning a fresh exact value.
-bool
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 reuse_finite_integer(mpz_class& value) {
   const mpz_class seven(7);
   return assign_r(value, seven, ROUND_NOT_NEEDED) == V_EQ && value == seven;
 }
 
 template <typename T>
-bool
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 nonfinite_integer_conversions_for_type() {
   using Extended_Integer = Checked_Number<mpz_class, Extended_Number_Policy>;
   Checked_Number<T, Extended_Number_Policy> source;
@@ -779,7 +787,7 @@ float_to_integer_special_policies() {
 
 // The oracle uses exact rational floor division, independently of fmod and
 // of either checked remainder implementation. The signed cell is [-m/2,m/2).
-mpq_class dyadic_remainder_oracle(const mpq_class& x, unsigned exp,
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP mpq_class dyadic_remainder_oracle(const mpq_class& x, unsigned exp,
                                  bool signed_cell) {
   mpz_class m(1);
   mpz_mul_2exp(m.get_mpz_t(), m.get_mpz_t(), exp);
@@ -793,7 +801,7 @@ mpq_class dyadic_remainder_oracle(const mpq_class& x, unsigned exp,
 }
 
 template <typename T>
-bool check_dyadic_remainder_value(const T& actual, Result result,
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool check_dyadic_remainder_value(const T& actual, Result result,
                                   const mpq_class& expected,
                                   Rounding_Dir direction) {
   // Class and representability precede every payload comparison/conversion.
@@ -809,7 +817,7 @@ bool check_dyadic_remainder_value(const T& actual, Result result,
 }
 
 template <typename T>
-bool check_dyadic_remainder(const mpq_class& x, unsigned exp) {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool check_dyadic_remainder(const mpq_class& x, unsigned exp) {
   T source = 0;
   if (assign_r(source, x, ROUND_NOT_NEEDED) != V_EQ) return false;
   const mpq_class modulus = dyadic_remainder_oracle(x, exp, false);
@@ -846,7 +854,7 @@ bool check_dyadic_remainder(const mpq_class& x, unsigned exp) {
 }
 
 template <typename T>
-bool dyadic_remainder_case(unsigned group) {
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool dyadic_remainder_case(unsigned group) {
   if constexpr (std::numeric_limits<T>::radix != 2) return true;
   std::vector<mpq_class> inputs;
   unsigned exp = 2;
@@ -898,7 +906,7 @@ bool dyadic_remainder_case(unsigned group) {
   return true;
 }
 
-bool supported_dyadic_remainder_case(unsigned group) {
+bool supported_dyadic_remainder_case(PPL_TEST_UNUSED_WITHOUT_NATIVE_FP unsigned group) {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
   ok = dyadic_remainder_case<float>(group) && ok;
@@ -937,6 +945,8 @@ bool signed_dyadic_nested_history() {
 }
 
 } // namespace
+
+#undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
 
 BEGIN_MAIN
   DO_TEST(test01);
