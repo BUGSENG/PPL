@@ -525,6 +525,589 @@ latent_empty_exact_unions() {
     && interval_right.OK() && empty_right.OK();
 }
 
+
+#if !defined(DERIVED_TEST)
+// The public C dispatcher selects BFT00.  Ordinary inheritance also lets
+// this fixture exercise the compiled, protected closed BHZ09 algorithm.
+// Only nonempty, closed, equal positive-dimensional, distinct objects enter.
+class Closed_BHZ09_Test_Adapter : public C_Polyhedron {
+public:
+  explicit Closed_BHZ09_Test_Adapter(const C_Polyhedron& source)
+    : C_Polyhedron(source) {
+  }
+
+  bool exact_union_bhz09(const C_Polyhedron& other) {
+    return BHZ09_C_poly_hull_assign_if_exact(other);
+  }
+};
+
+bool
+bhz09_closed_direction(const C_Polyhedron& left,
+                       const C_Polyhedron& right,
+                       bool expected_exact,
+                       const C_Polyhedron& literal_union) {
+  if (left.space_dimension() == 0
+      || left.space_dimension() != right.space_dimension()
+      || left.is_empty() || right.is_empty()) {
+    return false;
+  }
+  const C_Polyhedron saved_receiver(left);
+  const C_Polyhedron saved_donor(right);
+  Closed_BHZ09_Test_Adapter receiver(left);
+  C_Polyhedron donor(right);
+  const bool exact = receiver.exact_union_bhz09(donor);
+  bool ok = (exact == expected_exact);
+  ok &= receiver == (expected_exact ? literal_union : saved_receiver);
+  ok &= donor == saved_donor;
+  ok &= receiver.OK() && donor.OK();
+  if (!ok) {
+    nout << "BHZ09 expected exact = " << expected_exact
+         << ", returned " << exact << "\n";
+    print_constraints(receiver, "*** BHZ09 receiver ***");
+    print_constraints(donor, "*** BHZ09 donor ***");
+    print_constraints(expected_exact ? literal_union : saved_receiver,
+                      "*** literal expected receiver ***");
+  }
+  return ok;
+}
+
+bool
+bhz09_exact_union(const C_Polyhedron& left, const C_Polyhedron& right,
+                  const C_Polyhedron& literal_union) {
+  if (literal_union.space_dimension() != left.space_dimension()
+      || literal_union.is_empty()) {
+    return false;
+  }
+  bool ok = bhz09_closed_direction(left, right, true, literal_union);
+  ok &= bhz09_closed_direction(right, left, true, literal_union);
+  return ok;
+}
+
+C_Polyhedron
+bhz09_point_2d(int a_numerator, int b_numerator, int denominator = 1) {
+  Variable A(0), B(1);
+  C_Polyhedron singleton(2, EMPTY);
+  singleton.add_generator(point(a_numerator*A + b_numerator*B, denominator));
+  return singleton;
+}
+
+bool
+bhz09_nonconvex_union(const C_Polyhedron& left, const C_Polyhedron& right,
+                      const C_Polyhedron& first,
+                      const C_Polyhedron& second,
+                      const C_Polyhedron& midpoint) {
+  // The literal points have midpoint = (first + second)/2.  A convex hull
+  // contains it, whereas these independently specified operands do not.
+  if (first.is_empty() || second.is_empty() || midpoint.is_empty()
+      || !left.contains(first) || !right.contains(second)
+      || left.contains(midpoint) || right.contains(midpoint)) {
+    return false;
+  }
+  bool ok = bhz09_closed_direction(left, right, false, left);
+  ok &= bhz09_closed_direction(right, left, false, right);
+  return ok;
+}
+
+bool
+bhz09_reject_history(Closed_BHZ09_Test_Adapter& receiver,
+                     const C_Polyhedron& separated,
+                     const C_Polyhedron& literal_receiver) {
+  if (receiver.space_dimension() == 0
+      || receiver.space_dimension() != separated.space_dimension()
+      || receiver.is_empty() || separated.is_empty()) {
+    return false;
+  }
+  C_Polyhedron donor(separated);
+  const bool exact = receiver.exact_union_bhz09(donor);
+  bool ok = !exact && receiver == literal_receiver && donor == separated;
+  ok &= receiver.OK() && donor.OK();
+  if (!ok) {
+    print_constraints(receiver, "*** rejected-history receiver ***");
+    print_constraints(literal_receiver, "*** literal history receiver ***");
+  }
+  return ok;
+}
+
+bool
+bhz09_join_then_reject(const C_Polyhedron& left, const C_Polyhedron& right,
+                       const C_Polyhedron& literal_union,
+                       const C_Polyhedron& separated) {
+  if (left.space_dimension() == 0
+      || left.space_dimension() != right.space_dimension()
+      || left.is_empty() || right.is_empty()) {
+    return false;
+  }
+  bool ok = true;
+  for (unsigned order = 0; order != 2; ++order) {
+    for (unsigned preparation = 0; preparation != 3; ++preparation) {
+      Closed_BHZ09_Test_Adapter receiver(order == 0 ? left : right);
+      C_Polyhedron donor(order == 0 ? right : left);
+      const C_Polyhedron saved_donor(donor);
+      const bool exact = receiver.exact_union_bhz09(donor);
+      const bool first_ok = exact && receiver == literal_union
+        && donor == saved_donor && receiver.OK() && donor.OK();
+      ok &= first_ok;
+      if (!first_ok) {
+        return false;
+      }
+      if (preparation == 1) {
+        Closed_BHZ09_Test_Adapter copied(receiver);
+        ok &= bhz09_reject_history(copied, separated, literal_union);
+        ok &= receiver == literal_union;
+      }
+      else {
+        if (preparation == 2) {
+          (void) receiver.constraints();
+          (void) receiver.generators();
+        }
+        ok &= bhz09_reject_history(receiver, separated, literal_union);
+      }
+    }
+  }
+  return ok;
+}
+
+// The shared endpoint fills the A interval [0,2], with the same B interval.
+bool
+bhz09_adjacent_closed_rectangles() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(-A <= 0);
+  left.add_constraint(A <= 1);
+  left.add_constraint(-B <= 0);
+  left.add_constraint(B <= 1);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(-A <= -1);
+  right.add_constraint(A <= 2);
+  right.add_constraint(-B <= 0);
+  right.add_constraint(B <= 1);
+  C_Polyhedron literal_union(2, UNIVERSE);
+  literal_union.add_constraint(-A <= 0);
+  literal_union.add_constraint(A <= 2);
+  literal_union.add_constraint(-B <= 0);
+  literal_union.add_constraint(B <= 1);
+  return bhz09_exact_union(left, right, literal_union);
+}
+
+// The overlapping A intervals have no gap, so their union is a rectangle.
+bool
+bhz09_overlapping_closed_rectangles() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(-A <= 0);
+  left.add_constraint(2*A <= 3);
+  left.add_constraint(-B <= 0);
+  left.add_constraint(B <= 1);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(-2*A <= -1);
+  right.add_constraint(A <= 2);
+  right.add_constraint(-B <= 0);
+  right.add_constraint(B <= 1);
+  C_Polyhedron literal_union(2, UNIVERSE);
+  literal_union.add_constraint(-A <= 0);
+  literal_union.add_constraint(A <= 2);
+  literal_union.add_constraint(-B <= 0);
+  literal_union.add_constraint(B <= 1);
+  return bhz09_exact_union(left, right, literal_union);
+}
+
+// The inner rectangle is included in the unit square, in either order.
+bool
+bhz09_strict_rectangle_inclusion() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(-4*A <= -1);
+  left.add_constraint(4*A <= 3);
+  left.add_constraint(-4*B <= -1);
+  left.add_constraint(4*B <= 3);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(-A <= 0);
+  right.add_constraint(A <= 1);
+  right.add_constraint(-B <= 0);
+  right.add_constraint(B <= 1);
+  C_Polyhedron literal_union(2, UNIVERSE);
+  literal_union.add_constraint(-A <= 0);
+  literal_union.add_constraint(A <= 1);
+  literal_union.add_constraint(-B <= 0);
+  literal_union.add_constraint(B <= 1);
+  return bhz09_exact_union(left, right, literal_union);
+}
+
+// The segment B=0, -1/2<=A<=1/2 is included in the square. Reversing
+// operands grows the affine dimension from one to two.
+bool
+bhz09_full_rectangle_and_interior_segment() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(-A <= 1);
+  left.add_constraint(A <= 1);
+  left.add_constraint(-B <= 1);
+  left.add_constraint(B <= 1);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(B <= 0);
+  right.add_constraint(-B <= 0);
+  right.add_constraint(-2*A <= 1);
+  right.add_constraint(2*A <= 1);
+  C_Polyhedron literal_union(2, UNIVERSE);
+  literal_union.add_constraint(-A <= 1);
+  literal_union.add_constraint(A <= 1);
+  literal_union.add_constraint(-B <= 1);
+  literal_union.add_constraint(B <= 1);
+  return bhz09_exact_union(left, right, literal_union);
+}
+
+// X=(3,0)+cone((0,1),(1,2)); Y=cone((-1,1),(1,1)). The X rays belong to
+// recession(Y), but neither Y extreme ray belongs to recession(X). The two
+// apices have a midpoint outside both sets.
+bool
+bhz09_asymmetric_recession_cone_inclusion() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(-A <= -3);
+  left.add_constraint(2*A - B <= 6);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(A - B <= 0);
+  right.add_constraint(-A - B <= 0);
+  const C_Polyhedron first(bhz09_point_2d(3, 0, 1));
+  const C_Polyhedron second(bhz09_point_2d(0, 0, 1));
+  const C_Polyhedron midpoint(bhz09_point_2d(3, 0, 2));
+  return bhz09_nonconvex_union(left, right, first, second, midpoint);
+}
+
+// The midpoint B=3/2 lies above the square and below the segment B=2.
+bool
+bhz09_full_rectangle_and_external_segment() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(-A <= 1);
+  left.add_constraint(A <= 1);
+  left.add_constraint(-B <= 1);
+  left.add_constraint(B <= 1);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(B <= 2);
+  right.add_constraint(-B <= -2);
+  right.add_constraint(-2*A <= 1);
+  right.add_constraint(2*A <= 1);
+  const C_Polyhedron first(bhz09_point_2d(0, 1, 1));
+  const C_Polyhedron second(bhz09_point_2d(0, 2, 1));
+  const C_Polyhedron midpoint(bhz09_point_2d(0, 3, 2));
+  return bhz09_nonconvex_union(left, right, first, second, midpoint);
+}
+
+// The gap 1<A<2 is outside both segments in the affine line B=0.
+bool
+bhz09_collinear_segment_gap() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(B <= 0);
+  left.add_constraint(-B <= 0);
+  left.add_constraint(-A <= 0);
+  left.add_constraint(A <= 1);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(B <= 0);
+  right.add_constraint(-B <= 0);
+  right.add_constraint(-A <= -2);
+  right.add_constraint(A <= 3);
+  const C_Polyhedron first(bhz09_point_2d(1, 0, 1));
+  const C_Polyhedron second(bhz09_point_2d(2, 0, 1));
+  const C_Polyhedron midpoint(bhz09_point_2d(3, 0, 2));
+  return bhz09_nonconvex_union(left, right, first, second, midpoint);
+}
+
+// The shared endpoint fills the interval; the affine dimension stays one.
+bool
+bhz09_collinear_segments_meeting_at_endpoint() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(B <= 0);
+  left.add_constraint(-B <= 0);
+  left.add_constraint(-A <= 0);
+  left.add_constraint(A <= 1);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(B <= 0);
+  right.add_constraint(-B <= 0);
+  right.add_constraint(-A <= -1);
+  right.add_constraint(A <= 2);
+  C_Polyhedron literal_union(2, UNIVERSE);
+  literal_union.add_constraint(-A <= 0);
+  literal_union.add_constraint(A <= 2);
+  literal_union.add_constraint(-B <= 0);
+  literal_union.add_constraint(B <= 0);
+  return bhz09_exact_union(left, right, literal_union);
+}
+
+// The midpoint A=1 is on neither line, despite a shared B recession line.
+bool
+bhz09_parallel_affine_lines() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(A <= 0);
+  left.add_constraint(-A <= 0);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(A <= 2);
+  right.add_constraint(-A <= -2);
+  const C_Polyhedron first(bhz09_point_2d(0, 0, 1));
+  const C_Polyhedron second(bhz09_point_2d(2, 0, 1));
+  const C_Polyhedron midpoint(bhz09_point_2d(1, 0, 1));
+  return bhz09_nonconvex_union(left, right, first, second, midpoint);
+}
+
+// The midpoint (1,1) is on neither coordinate axis.
+bool
+bhz09_crossing_affine_lines() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(B <= 0);
+  left.add_constraint(-B <= 0);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(A <= 0);
+  right.add_constraint(-A <= 0);
+  const C_Polyhedron first(bhz09_point_2d(2, 0, 1));
+  const C_Polyhedron second(bhz09_point_2d(0, 2, 1));
+  const C_Polyhedron midpoint(bhz09_point_2d(1, 1, 1));
+  return bhz09_nonconvex_union(left, right, first, second, midpoint);
+}
+
+// The two signs of A cover the whole affine line B=0.
+bool
+bhz09_opposed_half_lines_complete_line() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(B <= 0);
+  left.add_constraint(-B <= 0);
+  left.add_constraint(-A <= 0);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(B <= 0);
+  right.add_constraint(-B <= 0);
+  right.add_constraint(A <= 0);
+  C_Polyhedron literal_union(2, UNIVERSE);
+  literal_union.add_constraint(B <= 0);
+  literal_union.add_constraint(-B <= 0);
+  return bhz09_exact_union(left, right, literal_union);
+}
+
+// Overlapping B intervals cover the strip; the unbounded A line is retained.
+bool
+bhz09_overlapping_unbounded_strips() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(-B <= 0);
+  left.add_constraint(B <= 1);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(-2*B <= -1);
+  right.add_constraint(B <= 2);
+  C_Polyhedron literal_union(2, UNIVERSE);
+  literal_union.add_constraint(-B <= 0);
+  literal_union.add_constraint(B <= 2);
+  return bhz09_exact_union(left, right, literal_union);
+}
+
+// A common A recession line does not fill the missing interval 1<B<2.
+bool
+bhz09_unbounded_strip_gap() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(-B <= 0);
+  left.add_constraint(B <= 1);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(-B <= -2);
+  right.add_constraint(B <= 3);
+  const C_Polyhedron first(bhz09_point_2d(0, 1, 1));
+  const C_Polyhedron second(bhz09_point_2d(0, 2, 1));
+  const C_Polyhedron midpoint(bhz09_point_2d(0, 3, 2));
+  return bhz09_nonconvex_union(left, right, first, second, midpoint);
+}
+
+// The alternatives A<=0 and A>=0 cover the whole plane.
+bool
+bhz09_opposed_halfspaces_complete_plane() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(A <= 0);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(-A <= 0);
+  C_Polyhedron literal_union(2, UNIVERSE);
+  return bhz09_exact_union(left, right, literal_union);
+}
+
+// The strip -1<A<1 is absent from both halfspaces.
+bool
+bhz09_separated_halfspaces() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(A <= -1);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(-A <= -1);
+  const C_Polyhedron first(bhz09_point_2d(-1, 0, 1));
+  const C_Polyhedron second(bhz09_point_2d(1, 0, 1));
+  const C_Polyhedron midpoint(bhz09_point_2d(0, 0, 1));
+  return bhz09_nonconvex_union(left, right, first, second, midpoint);
+}
+
+// For each B>=0, the two signs of A cover a horizontal line. The shared apex
+// and vertical ray do not duplicate the horizontal extreme rays.
+bool
+bhz09_adjacent_quadrants_complete_halfplane() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(-A <= 0);
+  left.add_constraint(-B <= 0);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(A <= 0);
+  right.add_constraint(-B <= 0);
+  C_Polyhedron literal_union(2, UNIVERSE);
+  literal_union.add_constraint(-B <= 0);
+  return bhz09_exact_union(left, right, literal_union);
+}
+
+// The midpoint (1,-1) is in neither quadrant.
+bool
+bhz09_opposite_quadrants_are_not_convex() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(-A <= 0);
+  left.add_constraint(-B <= 0);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(A <= 0);
+  right.add_constraint(B <= 0);
+  const C_Polyhedron first(bhz09_point_2d(2, 0, 1));
+  const C_Polyhedron second(bhz09_point_2d(0, -2, 1));
+  const C_Polyhedron midpoint(bhz09_point_2d(1, -1, 1));
+  return bhz09_nonconvex_union(left, right, first, second, midpoint);
+}
+
+// The alternatives A+B<=1 and A+B>=1 partition the closed unit square.
+bool
+bhz09_triangles_partition_closed_square() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(-A <= 0);
+  left.add_constraint(A <= 1);
+  left.add_constraint(-B <= 0);
+  left.add_constraint(B <= 1);
+  left.add_constraint(A + B <= 1);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(-A <= 0);
+  right.add_constraint(A <= 1);
+  right.add_constraint(-B <= 0);
+  right.add_constraint(B <= 1);
+  right.add_constraint(-A - B <= -1);
+  C_Polyhedron literal_union(2, UNIVERSE);
+  literal_union.add_constraint(-A <= 0);
+  literal_union.add_constraint(A <= 1);
+  literal_union.add_constraint(-B <= 0);
+  literal_union.add_constraint(B <= 1);
+  return bhz09_exact_union(left, right, literal_union);
+}
+
+// The midpoint (3/2,3/2) is in the missing corner of this L-shaped union.
+bool
+bhz09_l_shaped_rectangular_union() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(-A <= 0);
+  left.add_constraint(A <= 2);
+  left.add_constraint(-B <= 0);
+  left.add_constraint(B <= 1);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(-A <= 0);
+  right.add_constraint(A <= 1);
+  right.add_constraint(-B <= 0);
+  right.add_constraint(B <= 2);
+  const C_Polyhedron first(bhz09_point_2d(2, 1, 1));
+  const C_Polyhedron second(bhz09_point_2d(1, 2, 1));
+  const C_Polyhedron midpoint(bhz09_point_2d(3, 3, 2));
+  return bhz09_nonconvex_union(left, right, first, second, midpoint);
+}
+
+// Cutting the sum at one partitions the tetrahedron with vertices 0, 2A, 2B
+// and 2C.
+bool
+bhz09_simplex_and_frustum_partition_tetrahedron() {
+  Variable A(0), B(1), C(2);
+  C_Polyhedron left(3, UNIVERSE);
+  left.add_constraint(-A <= 0);
+  left.add_constraint(-B <= 0);
+  left.add_constraint(-C <= 0);
+  left.add_constraint(A + B + C <= 2);
+  left.add_constraint(A + B + C <= 1);
+  C_Polyhedron right(3, UNIVERSE);
+  right.add_constraint(-A <= 0);
+  right.add_constraint(-B <= 0);
+  right.add_constraint(-C <= 0);
+  right.add_constraint(A + B + C <= 2);
+  right.add_constraint(-A - B - C <= -1);
+  C_Polyhedron literal_union(3, UNIVERSE);
+  literal_union.add_constraint(-A <= 0);
+  literal_union.add_constraint(-B <= 0);
+  literal_union.add_constraint(-C <= 0);
+  literal_union.add_constraint(A + B + C <= 2);
+  return bhz09_exact_union(left, right, literal_union);
+}
+
+// The A cut at one partitions a prism with a common B recession line.
+bool
+bhz09_adjacent_prisms_with_free_line() {
+  Variable A(0), B(1), C(2);
+  C_Polyhedron left(3, UNIVERSE);
+  left.add_constraint(-A <= 0);
+  left.add_constraint(A <= 2);
+  left.add_constraint(-C <= 0);
+  left.add_constraint(C <= 1);
+  left.add_constraint(A <= 1);
+  C_Polyhedron right(3, UNIVERSE);
+  right.add_constraint(-A <= 0);
+  right.add_constraint(A <= 2);
+  right.add_constraint(-C <= 0);
+  right.add_constraint(C <= 1);
+  right.add_constraint(-A <= -1);
+  C_Polyhedron literal_union(3, UNIVERSE);
+  literal_union.add_constraint(-A <= 0);
+  literal_union.add_constraint(A <= 2);
+  literal_union.add_constraint(-C <= 0);
+  literal_union.add_constraint(C <= 1);
+  return bhz09_exact_union(left, right, literal_union);
+}
+
+// An adjacent-rectangle union gives [0,2]x[0,1]. A later rectangle
+// [4,5]x[0,1] leaves midpoint (3,1/2) outside both sets. Direct, copied and
+// observed receiver histories must preserve the same result.
+bool
+bhz09_exact_then_inexact_union_history() {
+  Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE);
+  left.add_constraint(-A <= 0);
+  left.add_constraint(A <= 1);
+  left.add_constraint(-B <= 0);
+  left.add_constraint(B <= 1);
+  C_Polyhedron right(2, UNIVERSE);
+  right.add_constraint(-A <= -1);
+  right.add_constraint(A <= 2);
+  right.add_constraint(-B <= 0);
+  right.add_constraint(B <= 1);
+  C_Polyhedron literal_union(2, UNIVERSE);
+  literal_union.add_constraint(-A <= 0);
+  literal_union.add_constraint(A <= 2);
+  literal_union.add_constraint(-B <= 0);
+  literal_union.add_constraint(B <= 1);
+  C_Polyhedron separated(2, UNIVERSE);
+  separated.add_constraint(-A <= -4);
+  separated.add_constraint(A <= 5);
+  separated.add_constraint(-B <= 0);
+  separated.add_constraint(B <= 1);
+  const C_Polyhedron first(bhz09_point_2d(4, 1, 2));
+  const C_Polyhedron second(bhz09_point_2d(8, 1, 2));
+  const C_Polyhedron midpoint(bhz09_point_2d(6, 1, 2));
+  bool ok = !first.is_empty() && !second.is_empty()
+    && !midpoint.is_empty() && literal_union.contains(first)
+    && separated.contains(second) && !literal_union.contains(midpoint)
+    && !separated.contains(midpoint);
+  ok &= bhz09_join_then_reject(left, right, literal_union, separated);
+  return ok;
+}
+
+#endif // !defined(DERIVED_TEST)
+
 } // namespace
 
 BEGIN_MAIN
@@ -542,4 +1125,28 @@ BEGIN_MAIN
   DO_TEST(opposing_recession_rays);
   DO_TEST(halfplane_quadrant_nonconvex_union);
   DO_TEST(latent_empty_exact_unions);
+#if !defined(DERIVED_TEST)
+  DO_TEST(bhz09_adjacent_closed_rectangles);
+  DO_TEST(bhz09_overlapping_closed_rectangles);
+  DO_TEST(bhz09_strict_rectangle_inclusion);
+  DO_TEST(bhz09_full_rectangle_and_interior_segment);
+  DO_TEST(bhz09_asymmetric_recession_cone_inclusion);
+  DO_TEST(bhz09_full_rectangle_and_external_segment);
+  DO_TEST(bhz09_collinear_segment_gap);
+  DO_TEST(bhz09_collinear_segments_meeting_at_endpoint);
+  DO_TEST(bhz09_parallel_affine_lines);
+  DO_TEST(bhz09_crossing_affine_lines);
+  DO_TEST(bhz09_opposed_half_lines_complete_line);
+  DO_TEST(bhz09_overlapping_unbounded_strips);
+  DO_TEST(bhz09_unbounded_strip_gap);
+  DO_TEST(bhz09_opposed_halfspaces_complete_plane);
+  DO_TEST(bhz09_separated_halfspaces);
+  DO_TEST(bhz09_adjacent_quadrants_complete_halfplane);
+  DO_TEST(bhz09_opposite_quadrants_are_not_convex);
+  DO_TEST(bhz09_triangles_partition_closed_square);
+  DO_TEST(bhz09_l_shaped_rectangular_union);
+  DO_TEST(bhz09_simplex_and_frustum_partition_tetrahedron);
+  DO_TEST(bhz09_adjacent_prisms_with_free_line);
+  DO_TEST(bhz09_exact_then_inexact_union_history);
+#endif // !defined(DERIVED_TEST)
 END_MAIN
