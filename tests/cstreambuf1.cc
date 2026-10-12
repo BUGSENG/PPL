@@ -311,6 +311,75 @@ zero_request_preserves_putback_history() {
 }
 
 
+class Literal_Write_Buffer : public c_streambuf {
+public:
+  explicit Literal_Write_Buffer(std::size_t quota)
+    : quota_(quota), sync_result_(0), sync_calls_(0) {
+  }
+
+  void set_quota(std::size_t quota) { quota_ = quota; }
+  void set_sync_result(int result) { sync_result_ = result; }
+  const std::string& output() const { return output_; }
+  unsigned sync_calls() const { return sync_calls_; }
+
+  Character_Traits::int_type flush_through_overflow() {
+    return overflow(Character_Traits::eof());
+  }
+
+private:
+  std::size_t cb_write(const char* input, std::size_t requested) override {
+    const std::size_t count = std::min(quota_, requested);
+    if (count != 0) {
+      output_.append(input, count);
+    }
+    return count;
+  }
+
+  int cb_sync() override {
+    ++sync_calls_;
+    return sync_result_;
+  }
+
+  std::size_t quota_;
+  int sync_result_;
+  unsigned sync_calls_;
+  std::string output_;
+};
+
+bool
+partial_callback_writes_preserve_counts_and_bytes() {
+  Literal_Write_Buffer buffer(2);
+  if (buffer.sputn("ABCD", 4) != 2 || buffer.output() != "AB"
+      || buffer.sputn("ignored", 0) != 0 || buffer.output() != "AB") {
+    return false;
+  }
+  const char high_byte = static_cast<char>(0xffU);
+  buffer.set_quota(1);
+  if (buffer.sputc(high_byte) != Character_Traits::to_int_type(high_byte)
+      || buffer.output() != std::string("AB") + high_byte) {
+    return false;
+  }
+  buffer.set_quota(0);
+  return Character_Traits::eq_int_type(buffer.sputc('Z'), Character_Traits::eof())
+    && buffer.output() == std::string("AB") + high_byte;
+}
+
+bool
+callback_synchronization_reports_success_and_failure() {
+  Literal_Write_Buffer buffer(1);
+  if (buffer.pubsync() != 0 || buffer.sync_calls() != 1
+      || Character_Traits::eq_int_type(buffer.flush_through_overflow(),
+                                     Character_Traits::eof())
+      || buffer.sync_calls() != 2 || !buffer.output().empty()) {
+    return false;
+  }
+  buffer.set_sync_result(-1);
+  return buffer.pubsync() == -1 && buffer.sync_calls() == 3
+    && Character_Traits::eq_int_type(buffer.flush_through_overflow(),
+                                   Character_Traits::eof())
+    && buffer.sync_calls() == 4 && buffer.output().empty();
+}
+
 bool
 explicit_putback_preserves_replaced_byte_and_literal_suffix() {
   for (unsigned byte : {0x00U, 0x80U, 0xffU}) {
@@ -427,6 +496,8 @@ BEGIN_MAIN
   DO_TEST(successful_bulk_unget_preserves_peeked_pending_byte);
   DO_TEST(successful_unget_uses_most_recent_single_read);
   DO_TEST(zero_request_preserves_putback_history);
+  DO_TEST(partial_callback_writes_preserve_counts_and_bytes);
+  DO_TEST(callback_synchronization_reports_success_and_failure);
   DO_TEST(explicit_putback_preserves_replaced_byte_and_literal_suffix);
   DO_TEST(refused_explicit_putback_preserves_pending_input_and_later_history);
   DO_TEST(single_read_unget_keeps_all_byte_values_distinct_from_eof);

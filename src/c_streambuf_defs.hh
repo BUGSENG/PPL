@@ -127,9 +127,22 @@ private:
   virtual size_t cb_read(char *, size_t) {
     return 0;
   }
+  /*! \brief
+    Writes bytes from the supplied input array to the destination.
+
+    An override must return a count from zero through the requested count,
+    write exactly that many input bytes in order, read only within the
+    requested input array, and advance its destination position by that count.
+    A zero request must return zero without reading or writing. A smaller
+    count reports a partial write. The default implementation writes no output.
+  */
   virtual size_t cb_write(const char *, size_t) {
     return 0;
   }
+  /*! \brief
+    Synchronizes the destination, returning zero for success or minus one
+    for failure. The default implementation succeeds without action.
+  */
   virtual int cb_sync() {
     return 0;
   }
