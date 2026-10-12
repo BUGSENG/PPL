@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <initializer_list>
 #include <map>
+#include <limits>
 
 #if PPL_USE_SPARSE_MATRIX
 
@@ -2838,6 +2839,164 @@ dictionary_copy_swap_and_clear_history() {
     && has_dictionary(original, values);
 }
 
+
+// Exercise self-row references across actual insertion/rebalancing rather
+// than supplying an independent coefficient object to every insert.
+bool
+dictionary_alias_insertions_across_layout_changes() {
+  for (dimension_type count : {2, 3, 6, 7, 14, 15, 28, 29}) {
+    for (unsigned position = 0; position != 3; ++position) {
+      CO_Tree tree;
+      Dictionary expected;
+      for (dimension_type i = 0; i != count; ++i) {
+        Coefficient value = Coefficient(i % 13) - 6;
+#if PPL_COEFFICIENT_BITS == 0
+        if (i == 0) {
+          value = Coefficient("340282366920938463463374607431768211507");
+        }
+#endif // PPL_COEFFICIENT_BITS == 0
+        tree.insert(2*i + 1, value);
+        expected[2*i + 1] = value;
+      }
+      const dimension_type donor_key = position == 0 ? 1
+        : position == 1 ? 2*count - 1 : 2*(count/2) + 1;
+      const dimension_type new_key = position == 0 ? 0
+        : position == 1 ? 2*count + 2 : 2*(count/2);
+      const Coefficient expected_value = expected.find(donor_key)->second;
+      const auto donor = tree.bisect(donor_key);
+      const Coefficient& aliased = *donor;
+      auto inserted = tree.insert(position == 0 ? tree.end()
+                                                     : tree.begin(),
+                                        new_key, aliased);
+      // Do not read donor/aliased after the structural update invalidates them.
+      expected[new_key] = expected_value;
+      if (inserted.index() != new_key || *inserted != expected_value
+          || !has_dictionary(tree, expected)) {
+        return false;
+      }
+      *inserted += Coefficient(1);
+      expected[new_key] += Coefficient(1);
+      if (!has_dictionary(tree, expected)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+dictionary_largest_valid_key_windows_and_shifts() {
+  const dimension_type sentinel = std::numeric_limits<dimension_type>::max();
+  CO_Tree tree;
+  Dictionary expected{{0, Coefficient(-3)}, {1, Coefficient(0)},
+                      {sentinel - 11, Coefficient(7)},
+                      {sentinel - 4, Coefficient(-5)}};
+  for (const auto& item : expected) {
+    tree.insert(item.first, item.second);
+  }
+  const CO_Tree& view = tree;
+  for (dimension_type key : {dimension_type(0), dimension_type(1),
+                            dimension_type(2), sentinel - 12, sentinel - 11,
+                            sentinel - 10, sentinel - 4, sentinel - 3,
+                            sentinel - 1}) {
+    const auto a = tree.bisect_near(tree.begin(), key);
+    const auto b = view.bisect_near(view.cend(), key);
+    if (!is_adjacent_key(a.index(), expected, key)
+        || !is_adjacent_key(b.index(), expected, key)) {
+      return false;
+    }
+  }
+  tree.increase_keys_from(sentinel - 11, 3);
+  expected = {{0, Coefficient(-3)}, {1, Coefficient(0)},
+              {sentinel - 8, Coefficient(7)},
+              {sentinel - 1, Coefficient(-5)}};
+  if (!has_dictionary(tree, expected)) {
+    return false;
+  }
+  tree.erase_element_and_shift_left(sentinel - 6);
+  expected.erase(sentinel - 1);
+  expected[sentinel - 2] = -5;
+  auto moved = tree.bisect(sentinel - 8);
+  tree.fast_shift(sentinel - 10, moved);
+  expected.erase(sentinel - 8);
+  expected[sentinel - 10] = 7;
+  tree.increase_keys_from(0, 0);
+  if (!has_dictionary(tree, expected)) {
+    return false;
+  }
+  tree.erase(sentinel - 2);
+  expected.erase(sentinel - 2);
+  tree.insert(sentinel - 1, Coefficient(9));
+  expected[sentinel - 1] = 9;
+  return has_dictionary(tree, expected);
+}
+
+bool
+dictionary_cached_end_references_across_mutation() {
+  CO_Tree tree;
+  const CO_Tree& view = tree;
+  const CO_Tree::iterator& cached_end = tree.end();
+  const CO_Tree::const_iterator& cached_const_end = view.cend();
+  Dictionary expected;
+  for (dimension_type key = 0; key != 17; ++key) {
+    tree.insert(3*key, Coefficient(key % 9) - 4);
+    expected[3*key] = Coefficient(key % 9) - 4;
+    auto i = tree.begin();
+    auto c = view.cbegin();
+    for (const auto& item : expected) {
+      if (i == cached_end || c == cached_const_end
+          || i.index() != item.first || c.index() != item.first
+          || *i != item.second || *c != item.second) {
+        return false;
+      }
+      ++i;
+      ++c;
+    }
+    if (i != cached_end || c != cached_const_end) {
+      return false;
+    }
+  }
+  CO_Tree other;
+  other.insert(99, Coefficient(-7));
+  tree.m_swap(other);
+  auto i = tree.begin();
+  auto c = view.cbegin();
+  if (i == cached_end || c == cached_const_end
+      || i.index() != 99 || *i != -7
+      || c.index() != 99 || *c != -7
+      || ++i != cached_end || ++c != cached_const_end) {
+    return false;
+  }
+  tree.clear();
+  return tree.begin() == cached_end && view.cbegin() == cached_const_end
+    && has_dictionary(other, expected);
+}
+
+bool
+dictionary_sequence_constructor_capacity_boundaries() {
+  for (dimension_type count : {0, 1, 2, 3, 4, 7, 8, 15, 16}) {
+    CO_Tree source;
+    Dictionary expected;
+    for (dimension_type i = 0; i != count; ++i) {
+      const Coefficient value = Coefficient(i % 11) - 5;
+      source.insert(5*i, value);
+      expected[5*i] = value;
+    }
+    const CO_Tree& input = source;
+    CO_Tree constructed(input.cbegin(), count);
+    if (!has_dictionary(constructed, expected)
+        || !has_dictionary(source, expected)) {
+      return false;
+    }
+    constructed.insert(5*count + 1, Coefficient(3));
+    expected[5*count + 1] = 3;
+    if (!has_dictionary(constructed, expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -2865,6 +3024,10 @@ BEGIN_MAIN
   DO_TEST(dictionary_nearest_and_window_queries);
   DO_TEST(dictionary_growth_and_compaction_history);
   DO_TEST(dictionary_copy_swap_and_clear_history);
+  DO_TEST(dictionary_alias_insertions_across_layout_changes);
+  DO_TEST(dictionary_largest_valid_key_windows_and_shifts);
+  DO_TEST(dictionary_cached_end_references_across_mutation);
+  DO_TEST(dictionary_sequence_constructor_capacity_boundaries);
 END_MAIN
 
 #else // !PPL_USE_SPARSE_MATRIX
