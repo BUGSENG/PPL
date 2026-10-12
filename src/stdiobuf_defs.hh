@@ -29,7 +29,15 @@ site: http://bugseng.com/products/ppl/ . */
 class Parma_Polyhedra_Library::stdiobuf
   : public std::basic_streambuf<char, std::char_traits<char> > {
 public:
-  //! Constructor.
+  /*! \brief
+    Constructs a stream buffer borrowing an open stdio file.
+
+    \p file must be nonnull and remain open for every operation on this
+    buffer. The caller retains ownership and must supply a file opened for
+    the requested reads or writes. Destroying the buffer does not close it.
+    The caller must respect stdio's rules for switching between reads and
+    writes on an update stream.
+  */
   stdiobuf(FILE* file);
 
 protected:

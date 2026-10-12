@@ -21,6 +21,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include "c_streambuf_defs.hh"
+#include "stdiobuf_defs.hh"
+#include <cstdio>
+#include <memory>
 #include <algorithm>
 #include <cstring>
 #include <string>
@@ -481,6 +484,139 @@ rational_interval_callback_parser_preserves_trailing_input() {
       <Literal_Read_Buffer>();
 }
 
+using Literal_File = std::unique_ptr<std::FILE, int (*)(std::FILE*)>;
+
+Literal_File
+make_literal_file(const char* bytes, std::size_t count) {
+  Literal_File file(std::tmpfile(), std::fclose);
+  if (file && std::fwrite(bytes, 1, count, file.get()) != count) {
+    file.reset();
+  }
+  if (file) {
+    std::rewind(file.get());
+  }
+  return file;
+}
+
+class File_Stream_Buffer : public stdiobuf {
+public:
+  explicit File_Stream_Buffer(std::FILE* file) : stdiobuf(file) {
+  }
+
+  Character_Traits::int_type flush_through_overflow() {
+    return overflow(Character_Traits::eof());
+  }
+};
+
+bool
+stdio_cached_input_preserves_literal_binary_bytes() {
+  const char bytes[] = {'\0', static_cast<char>(0x80U),
+                        static_cast<char>(0xffU), 'Z'};
+  Literal_File file = make_literal_file(bytes, sizeof(bytes));
+  if (!file) {
+    return false;
+  }
+  File_Stream_Buffer buffer(file.get());
+  if (buffer.sgetc() != Character_Traits::to_int_type(bytes[0])
+      || buffer.sgetc() != Character_Traits::to_int_type(bytes[0])
+      || buffer.sbumpc() != Character_Traits::to_int_type(bytes[0])) {
+    return false;
+  }
+  char output[4] = {'x', 'x', 'x', 'G'};
+  if (buffer.sgetn(output, 1) != 1 || output[0] != bytes[1]
+      || buffer.sgetc() != Character_Traits::to_int_type(bytes[2])
+      || buffer.sgetc() != Character_Traits::to_int_type(bytes[2])
+      || buffer.sgetn(output, 2) != 2
+      || output[0] != bytes[2] || output[1] != 'Z'
+      || output[2] != 'x' || output[3] != 'G') {
+    return false;
+  }
+  char guard = 'G';
+  return Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof())
+    && buffer.sgetn(&guard, 0) == 0 && guard == 'G'
+    && Character_Traits::eq_int_type(buffer.sgetc(), Character_Traits::eof());
+}
+
+bool
+stdio_successful_putback_preserves_pending_suffix() {
+  Literal_File file = make_literal_file("abcd", 4);
+  if (!file) {
+    return false;
+  }
+  File_Stream_Buffer buffer(file.get());
+  char first = 'x';
+  if (buffer.sgetn(&first, 1) != 1 || first != 'a'
+      || buffer.sgetc() != Character_Traits::to_int_type('b')) {
+    return false;
+  }
+  const auto restored = buffer.sungetc();
+  char output[5] = {'x', 'x', 'x', 'x', 'G'};
+  if (Character_Traits::eq_int_type(restored, Character_Traits::eof())) {
+    // Putback may be refused; refusal must preserve the pending suffix.
+    return buffer.sgetn(output, 3) == 3
+      && output[0] == 'b' && output[1] == 'c' && output[2] == 'd'
+      && output[3] == 'x' && output[4] == 'G';
+  }
+  return buffer.sgetn(output, 4) == 4
+    && output[0] == 'a' && output[1] == 'b'
+    && output[2] == 'c' && output[3] == 'd' && output[4] == 'G';
+}
+
+bool
+stdio_output_and_synchronization_preserve_literal_bytes() {
+  Literal_File file = make_literal_file("", 0);
+  if (!file) {
+    return false;
+  }
+  File_Stream_Buffer buffer(file.get());
+  const char high_byte = static_cast<char>(0xffU);
+  if (buffer.sputn("AB", 2) != 2 || buffer.sputn("ignored", 0) != 0
+      || buffer.sputc(high_byte) != Character_Traits::to_int_type(high_byte)
+      || buffer.sputc('\0') != Character_Traits::to_int_type('\0')
+      || buffer.sputn("Z", 1) != 1 || buffer.pubsync() != 0
+      || Character_Traits::eq_int_type(buffer.flush_through_overflow(),
+                                      Character_Traits::eof())) {
+    return false;
+  }
+  std::rewind(file.get());
+  char output[6] = {'x', 'x', 'x', 'x', 'x', 'G'};
+  return std::fread(output, 1, 5, file.get()) == 5
+    && output[0] == 'A' && output[1] == 'B' && output[2] == high_byte
+    && output[3] == '\0' && output[4] == 'Z' && output[5] == 'G'
+    && std::getc(file.get()) == EOF;
+}
+
+bool
+stdio_numeric_parsers_preserve_trailing_input() {
+  Literal_File number_file = make_literal_file("12 X", 4);
+  const char interval_text[] = "[-3/2,5/4];Z";
+  Literal_File interval_file = make_literal_file(interval_text,
+                                                sizeof(interval_text) - 1);
+  if (!number_file || !interval_file) {
+    return false;
+  }
+  File_Stream_Buffer number_buffer(number_file.get());
+  std::istream number_input(&number_buffer);
+  mpq_class number(-99);
+  if (Checked::input_mpq(number, number_input) != V_EQ || number != 12
+      || number_input.bad()
+      || number_input.get() != Character_Traits::to_int_type(' ')
+      || number_input.get() != Character_Traits::to_int_type('X')) {
+    return false;
+  }
+  File_Stream_Buffer interval_buffer(interval_file.get());
+  std::istream interval_input(&interval_buffer);
+  rt_r_oc interval;
+  interval_input >> interval;
+  return !interval_input.fail() && interval.OK() && !interval.is_empty()
+    && interval.lower() == mpq_class(-3, 2)
+    && interval.upper() == mpq_class(5, 4)
+    && !interval.lower_is_open() && !interval.upper_is_open()
+    && interval_input.get() == Character_Traits::to_int_type(';')
+    && interval_input.get() == Character_Traits::to_int_type('Z');
+}
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -502,4 +638,8 @@ BEGIN_MAIN
   DO_TEST(refused_explicit_putback_preserves_pending_input_and_later_history);
   DO_TEST(single_read_unget_keeps_all_byte_values_distinct_from_eof);
   DO_TEST(rational_interval_callback_parser_preserves_trailing_input);
+  DO_TEST(stdio_cached_input_preserves_literal_binary_bytes);
+  DO_TEST(stdio_successful_putback_preserves_pending_suffix);
+  DO_TEST(stdio_output_and_synchronization_preserve_literal_bytes);
+  DO_TEST(stdio_numeric_parsers_preserve_trailing_input);
 END_MAIN
