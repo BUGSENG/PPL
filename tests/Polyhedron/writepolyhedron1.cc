@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include "wrap_string.hh"
+#include <clocale>
 #include <limits>
 
 using namespace IO_Operators;
@@ -105,6 +106,37 @@ zero_and_maximum_widths_preserve_terminator_bounds() {
     && wrap_string("abcd, ef", 0, maximum, maximum) == "abcd, ef";
 }
 
+bool
+high_byte_wrapping_preserves_bytes_and_locale() {
+  const char* const current_locale = std::setlocale(LC_CTYPE, nullptr);
+  if (current_locale == nullptr) {
+    return false;
+  }
+  // setlocale may overwrite its returned storage: save the name first.
+  const std::string saved_locale(current_locale);
+  bool locale_restored = false;
+  bool output_ok = false;
+  {
+    struct Restore_Ctype {
+      const char* name;
+      bool& restored;
+      ~Restore_Ctype() {
+        restored = std::setlocale(LC_CTYPE, name) != nullptr;
+      }
+    } restore{saved_locale.c_str(), locale_restored};
+    if (std::setlocale(LC_CTYPE, "C") != nullptr) {
+      // Byte counts, not Unicode character widths, govern wrapping.
+      const std::string euro("\xe2\x82\xac", 3);
+      const std::string high80(1, static_cast<char>(0x80));
+      const std::string highff(1, static_cast<char>(0xff));
+      const std::string input = euro + " A " + high80 + " " + highff;
+      const std::string expected = euro + "\n A\n " + high80 + "\n " + highff;
+      output_ok = wrap_string(input, 1, 2, 2) == expected;
+    }
+  }
+  return output_ok && locale_restored;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -116,4 +148,5 @@ BEGIN_MAIN
   DO_TEST(first_line_and_continuation_widths_are_independent);
   DO_TEST(unbroken_words_can_exceed_preferred_widths);
   DO_TEST(zero_and_maximum_widths_preserve_terminator_bounds);
+  DO_TEST(high_byte_wrapping_preserves_bytes_and_locale);
 END_MAIN

@@ -168,7 +168,7 @@ ascii_load(std::istream& is, Representation& r) {
 
 inline bool
 is_space(char c) {
-  return isspace(c) != 0;
+  return isspace(static_cast<unsigned char>(c)) != 0;
 }
 
 template <typename RA_Container>
