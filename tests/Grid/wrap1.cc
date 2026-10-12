@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -894,6 +895,283 @@ impossible_scalar_phase_counts() {
   return ok;
 }
 
+
+// Literal post grids are proved from integer parameter residues. General
+// fallback cases require ideal <= actual <= frame, without optimality claims.
+bool
+check_residue_wrap(const Grid& input, const Variables_Set& vars,
+                   Bounded_Integer_Type_Width width,
+                   Bounded_Integer_Type_Representation representation,
+                   Bounded_Integer_Type_Overflow overflow,
+                   const Grid& ideal, const Grid& frame,
+                   bool exact, bool expected_empty = false) {
+  const Grid saved(input);
+  Grid actual(input);
+  // Do not minimize or print input first: contradictory congruences exercise
+  // the ordinary lazy update path inside wrap_assign.
+  actual.wrap_assign(vars, width, representation, overflow);
+  const bool ok = ideal.OK() && frame.OK() && actual.OK()
+    && ideal.is_empty() == expected_empty
+    && actual.space_dimension() == input.space_dimension()
+    && actual.contains(ideal) && frame.contains(actual)
+    && (!exact || actual == ideal) && input == saved;
+  if (!ok) {
+    nout << "residue wrap: width=" << static_cast<unsigned>(width)
+         << " representation=" << static_cast<unsigned>(representation)
+         << " overflow=" << static_cast<unsigned>(overflow) << '\n';
+    print_congruences(actual, "*** actual residue wrap ***");
+    print_congruences(ideal, "*** literal ideal ***");
+    print_congruences(frame, "*** permitted frame ***");
+  }
+  return ok;
+}
+
+// A=(1+2k)/3 has integral members 1+2Z. Undefined overflow permits
+// every bounded integer, whose grid hull is Z; B=2 and free C survive.
+bool
+undefined_fractional_anchor_integer_hull() {
+  const Variable A(0), B(1), C(2);
+  Grid expected(3);
+  expected.add_congruence((A %= 0) / 1);
+  expected.add_constraint(B == 2);
+  for (Representation storage : {DENSE, SPARSE}) {
+    Linear_Expression origin(A + 6*B), step(2*A);
+    origin.set_representation(storage);
+    step.set_representation(storage);
+    Grid input(3, EMPTY);
+    input.add_grid_generator(grid_point(origin, 3));
+    input.add_grid_generator(parameter(step, 3));
+    input.add_grid_generator(grid_line(C));
+    Grid witness(3);
+    witness.add_constraint(A == 1);
+    witness.add_constraint(B == 2);
+    if (!input.contains(witness) || witness.is_empty()) return false;
+    for (Bounded_Integer_Type_Representation r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+      if (!check_residue_wrap(input, Variables_Set(A), BITS_8, r,
+                              OVERFLOW_UNDEFINED, expected, expected, true))
+        return false;
+    }
+  }
+  return true;
+}
+
+// Integer A selects k=1 mod3 in (A,B)=(1/3,3)+k(2/3,4).
+// The exact post hull is Z x (7+12Z); a fallback may keep only B=3 mod4.
+bool
+undefined_fractional_anchor_correlated_frame() {
+  const Variable A(0), B(1), C(2);
+  Grid input(3, EMPTY);
+  input.add_grid_generator(grid_point(A + 9*B, 3));
+  input.add_grid_generator(parameter(2*A + 12*B, 3));
+  input.add_grid_generator(grid_line(C));
+  Grid ideal(3), frame(3);
+  ideal.add_congruence((A %= 0) / 1);
+  ideal.add_congruence((B %= 7) / 12);
+  frame.add_congruence((A %= 0) / 1);
+  frame.add_congruence((B %= 3) / 4);
+  Grid witness(3);
+  witness.add_constraint(A == 1);
+  witness.add_constraint(B == 7);
+  if (witness.is_empty() || !input.contains(witness)
+      || !ideal.contains(witness) || !frame.contains(ideal)) return false;
+  for (Bounded_Integer_Type_Representation r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    if (!check_residue_wrap(input, Variables_Set(A), BITS_8, r,
+                            OVERFLOW_UNDEFINED, ideal, frame, false))
+      return false;
+  }
+  return true;
+}
+
+// Independent integer members of (1+2k)/3 and (1+3l)/5 exist.
+// Wrapping both coordinates with undefined overflow has hull Z^2 x {7}.
+bool
+undefined_two_fractional_selected_coordinates() {
+  const Variable A(0), B(1), C(2);
+  Grid input(3, EMPTY);
+  input.add_grid_generator(grid_point(5*A + 3*B + 105*C, 15));
+  input.add_grid_generator(parameter(2*A, 3));
+  input.add_grid_generator(parameter(3*B, 5));
+  Grid expected(3);
+  expected.add_congruence((A %= 0) / 1);
+  expected.add_congruence((B %= 0) / 1);
+  expected.add_constraint(C == 7);
+  Grid witness(3);
+  witness.add_constraint(A == 1);
+  witness.add_constraint(B == 2);
+  witness.add_constraint(C == 7);
+  if (witness.is_empty() || !input.contains(witness)) return false;
+  for (Bounded_Integer_Type_Representation r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    if (!check_residue_wrap(input, Variables_Set(A, B), BITS_16, r,
+                            OVERFLOW_UNDEFINED, expected, expected, true))
+      return false;
+  }
+  return true;
+}
+
+// With an integral stored point and a half-integer step, the documented
+// inexpensive enforcement may retain fractional values. Require an enclosure.
+bool
+undefined_integral_anchor_fractional_parameter_enclosure() {
+  const Variable A(0), B(1), C(2);
+  Grid input(3, EMPTY);
+  input.add_grid_generator(grid_point(2*B));
+  input.add_grid_generator(parameter(A, 2));
+  input.add_grid_generator(grid_line(C));
+  Grid ideal(3);
+  ideal.add_congruence((A %= 0) / 1);
+  ideal.add_constraint(B == 2);
+  if (!input.contains(ideal) || ideal.is_empty()) return false;
+  for (Bounded_Integer_Type_Representation r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    if (!check_residue_wrap(input, Variables_Set(A), BITS_8, r,
+                            OVERFLOW_UNDEFINED, ideal, input, false))
+      return false;
+  }
+  return true;
+}
+
+// Two independent donor classes retain distinct relational residues when A,C
+// receive their 256 periods. This is not a scalar representative test.
+bool
+wrap_two_correlated_residue_classes() {
+  const Variable A(0), B(1), C(2), D(3);
+  Grid input(4, EMPTY);
+  input.add_grid_generator(grid_point(A + 2*B + 5*C + 7*D));
+  input.add_grid_generator(parameter(12*A + 3*B));
+  input.add_grid_generator(parameter(10*C + 2*D));
+  Grid expected(4);
+  expected.add_congruence((B %= 2) / 3);
+  expected.add_congruence((D %= 7) / 2);
+  expected.add_congruence((A - 4*B %= -7) / 256);
+  expected.add_congruence((C - 5*D %= -30) / 256);
+  if (!expected.contains(input) || expected.is_empty()) return false;
+  Variables_Set wrapped;
+  wrapped.insert(A);
+  wrapped.insert(C);
+  for (Bounded_Integer_Type_Representation r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    if (!check_residue_wrap(input, wrapped, BITS_8, r,
+                            OVERFLOW_WRAPS, expected, expected, true))
+      return false;
+  }
+  return true;
+}
+
+// A=133+256k becomes a constant while its correlated B=7+2k is projected.
+bool
+wrap_power_period_preserves_projected_donor() {
+  const Variable A(0), B(1), C(2);
+  Grid input(3, EMPTY);
+  input.add_grid_generator(grid_point(133*A + 7*B));
+  input.add_grid_generator(parameter(256*A + 2*B));
+  input.add_grid_generator(grid_line(C));
+  for (Bounded_Integer_Type_Representation r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    Grid expected(3);
+    expected.add_constraint(A == (r == UNSIGNED ? 133 : -123));
+    expected.add_congruence((B %= 7) / 2);
+    if (!check_residue_wrap(input, Variables_Set(A), BITS_8, r,
+                            OVERFLOW_WRAPS, expected, expected, true))
+      return false;
+  }
+  return true;
+}
+
+// Both coordinates separately have integer members, but 2A=k, 2B=k+1
+// has no common integer k. Ordinary congruence enforcement must detect this.
+bool
+impossible_joint_integer_parameter_contradiction() {
+  const Variable A(0), B(1), C(2);
+  Grid input(3, EMPTY);
+  input.add_grid_generator(grid_point(B + 6*C, 2));
+  input.add_grid_generator(parameter(A + B, 2));
+  const Grid empty(3, EMPTY);
+  for (Bounded_Integer_Type_Representation r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    if (!check_residue_wrap(input, Variables_Set(A, B), BITS_8, r,
+                            OVERFLOW_IMPOSSIBLE, empty, empty, true, true))
+      return false;
+  }
+  return true;
+}
+
+// In either eight-bit range, A=1+300k admits only k=0. The exact input
+// witness has B=2; an allowed projection may retain B=2+3Z.
+bool
+impossible_unique_projection_correlated_enclosure() {
+  const Variable A(0), B(1), C(2);
+  Grid input(3, EMPTY);
+  input.add_grid_generator(grid_point(A + 2*B + 7*C));
+  input.add_grid_generator(parameter(300*A + 3*B));
+  Grid ideal(3), frame(3);
+  ideal.add_constraint(A == 1);
+  ideal.add_constraint(B == 2);
+  ideal.add_constraint(C == 7);
+  frame.add_constraint(A == 1);
+  frame.add_congruence((B %= 2) / 3);
+  frame.add_constraint(C == 7);
+  if (ideal.is_empty() || !input.contains(ideal) || !frame.contains(ideal))
+    return false;
+  for (Bounded_Integer_Type_Representation r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    if (!check_residue_wrap(input, Variables_Set(A), BITS_8, r,
+                            OVERFLOW_IMPOSSIBLE, ideal, frame, false))
+      return false;
+  }
+  return true;
+}
+
+bool
+wrap_empty_selection_and_lazy_empty_histories() {
+  const Variable A(0), B(1);
+  const Variables_Set none;
+  Grid nonempty(3);
+  nonempty.add_congruence((2*A - B %= 3) / 7);
+  for (Bounded_Integer_Type_Overflow o :
+       {OVERFLOW_WRAPS, OVERFLOW_IMPOSSIBLE, OVERFLOW_UNDEFINED}) {
+    for (Degenerate_Element element : {UNIVERSE, EMPTY}) {
+      const Grid zero(0, element);
+      if (!check_residue_wrap(zero, none, BITS_8, UNSIGNED, o, zero, zero,
+                              true, element == EMPTY)) return false;
+    }
+    if (!check_residue_wrap(nonempty, none, BITS_8, UNSIGNED, o,
+                            nonempty, nonempty, true)) return false;
+    const Grid empty(3, EMPTY);
+    if (!check_residue_wrap(empty, Variables_Set(A), BITS_8, UNSIGNED, o,
+                            empty, empty, true, true)) return false;
+    // Keep the contradiction lazy until the public wrap call.
+    Grid inconsistent(3);
+    inconsistent.add_congruence((A %= 0) / 2);
+    inconsistent.add_congruence((A %= 1) / 2);
+    if (!check_residue_wrap(inconsistent, Variables_Set(A), BITS_8, UNSIGNED,
+                            o, empty, empty, true, true)) return false;
+  }
+  return true;
+}
+
+// Addition of the 256A and 65536B periods commutes. Literal elimination of k
+// gives B=2 mod4 and 2A-3B=-4 mod512 after either order of wrapping.
+bool
+staged_width_wrap_retains_joint_residue() {
+  const Variable A(0), B(1);
+  Grid input(2, EMPTY);
+  input.add_grid_generator(grid_point(A + 2*B));
+  input.add_grid_generator(parameter(6*A + 4*B));
+  Grid expected(2);
+  expected.add_congruence((B %= 2) / 4);
+  expected.add_congruence((2*A - 3*B %= -4) / 512);
+  if (expected.is_empty() || !expected.contains(input)) return false;
+  for (Bounded_Integer_Type_Representation r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    Grid forward(input), reverse(input);
+    forward.wrap_assign(Variables_Set(A), BITS_8, r, OVERFLOW_WRAPS);
+    forward.wrap_assign(Variables_Set(B), BITS_16, r, OVERFLOW_WRAPS);
+    reverse.wrap_assign(Variables_Set(B), BITS_16, r, OVERFLOW_WRAPS);
+    reverse.wrap_assign(Variables_Set(A), BITS_8, r, OVERFLOW_WRAPS);
+    if (!forward.OK() || !reverse.OK() || forward != expected
+        || reverse != expected || forward != reverse) {
+      print_congruences(forward, "*** forward width history ***");
+      print_congruences(reverse, "*** reverse width history ***");
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -926,4 +1204,14 @@ BEGIN_MAIN
   DO_TEST(fractional_impossible_representatives);
   DO_TEST(half_range_impossible_retains_both_values);
   DO_TEST(impossible_scalar_phase_counts);
+  DO_TEST(undefined_fractional_anchor_integer_hull);
+  DO_TEST(undefined_fractional_anchor_correlated_frame);
+  DO_TEST(undefined_two_fractional_selected_coordinates);
+  DO_TEST(undefined_integral_anchor_fractional_parameter_enclosure);
+  DO_TEST(wrap_two_correlated_residue_classes);
+  DO_TEST(wrap_power_period_preserves_projected_donor);
+  DO_TEST(impossible_joint_integer_parameter_contradiction);
+  DO_TEST(impossible_unique_projection_correlated_enclosure);
+  DO_TEST(wrap_empty_selection_and_lazy_empty_histories);
+  DO_TEST(staged_width_wrap_retains_joint_residue);
 END_MAIN
