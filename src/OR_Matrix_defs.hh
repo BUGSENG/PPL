@@ -105,6 +105,13 @@ private:
   /*! \brief
     An object that behaves like a matrix's row with respect to
     the subscript operators.
+
+    This is a borrowing view of the coefficients. Copying it copies only
+    the row pointer and, in extra-debug builds, the row width. The view
+    neither owns nor copies coefficients. Its subscripts require live,
+    unmoved coefficients and a column within the physical row width.
+    Constness of the view object preserves the coefficient type: only
+    a const coefficient type makes its subscripts read-only.
   */
   template <typename U>
   class Pseudo_Row {
@@ -166,16 +173,48 @@ private:
   }; // class Pseudo_Row
 
 public:
-  //! A (non const) reference to a matrix's row.
+  //! A borrowing value view of a mutable matrix row.
   typedef Pseudo_Row<T> row_reference_type;
 
-  //! A const reference to a matrix's row.
+  //! A borrowing value view of a const matrix row.
   typedef Pseudo_Row<const T> const_row_reference_type;
 
 private:
   /*! \brief
-    A template class to derive both OR_Matrix::iterator
-    and OR_Matrix::const_iterator.
+    A row cursor shared by OR_Matrix::row_iterator and const_row_iterator.
+
+    The supported member operations navigate and inspect rows of one matrix.
+    Comparisons and differences require positions in that same matrix;
+    navigation must stay between its beginning and past-the-end position.
+    Dereferencing or selecting a row requires a live row, never past-the-end.
+    The referenced matrix coefficients must remain alive and unmoved while
+    any cursor or copied row view is used. Retaining the allocation after
+    shrinking the matrix does not keep removed coefficients alive.
+
+    Dereference and member selection borrow the row view cached inside this
+    cursor. A reference or pointer to that cache may be used only while this
+    cursor remains alive and unchanged. Advancing or assigning the cursor
+    retargets its cache. To retain a row independently of the cursor, copy
+    the view by value before changing or destroying the cursor. This copies
+    no coefficients and performs no allocation. For example:
+    \code
+    row_iterator i = matrix.row_begin();
+    row_reference_type first = *i;
+    ++i;
+    // first still views the original row, while its coefficients are valid.
+    \endcode
+
+    A view can also be copied from a temporary cursor within the same full
+    expression. Retaining a reference or pointer to that temporary's cache
+    beyond the expression is unsupported. The value returned by operator[]
+    has its own view lifetime and borrows only the matrix coefficients.
+
+    This class does not meet the complete standard-library iterator
+    requirements. Its iterator_category supports existing constant-time
+    dispatch, but generic algorithms and adaptors require a separate contract
+    assessment. In particular, std::reverse_iterator is unsupported: its
+    dereference returns a reference to the cache in a local cursor that has
+    already been destroyed, so even immediate copying by the caller is unsafe.
   */
   template <typename U>
   class any_row_iterator {
@@ -186,12 +225,21 @@ private:
     typedef const Pseudo_Row<U>* pointer;
     typedef const Pseudo_Row<U>& reference;
 
-    //! Constructor to build past-the-end objects.
+    /*! \brief
+      Builds a count-only endpoint for comparisons and index queries.
+
+      This endpoint has no matrix storage and must not be navigated or
+      dereferenced. For a nonempty matrix, obtain storage-backed cursors
+      from row_begin() or row_end().
+      When used as a matrix's endpoint, \p n_rows must equal its num_rows().
+    */
     any_row_iterator(dimension_type n_rows);
 
     /*! \brief
       Builds an iterator pointing at the beginning of an OR_Matrix whose
       first element is \p base;
+
+      \p base must be the first coefficient of a live, nonempty matrix.
     */
     explicit any_row_iterator(U& base);
 
@@ -209,10 +257,19 @@ private:
     template <typename V>
     any_row_iterator& operator=(const any_row_iterator<V>& y);
 
-    //! Dereference operator.
+    /*! \brief
+      Borrows this cursor's cached view of its current live row.
+
+      The returned reference requires this cursor to remain alive and
+      unchanged. Copy the view by value to retain it independently.
+    */
     reference operator*() const;
 
-    //! Indirect member selector.
+    /*! \brief
+      Returns a pointer to this cursor's cached view of its current live row.
+
+      The returned pointer requires this cursor to remain alive and unchanged.
+    */
     pointer operator->() const;
 
     //! Prefix increment operator.
@@ -231,8 +288,9 @@ private:
       Returns a row proxy at offset \p m without changing this iterator.
 
       The iterator at that offset must denote a live row of the same matrix.
-      The proxy borrows the matrix elements. It remains usable while those
-      elements remain alive and unmoved, independently of this iterator.
+      The proxy borrows the matrix coefficients. It remains usable while
+      those coefficients remain alive and unmoved, independently of this
+      iterator.
     */
     value_type operator[](difference_type m) const;
 
@@ -306,10 +364,10 @@ private:
   }; // class any_row_iterator
 
 public:
-  //! A (non const) row iterator.
+  //! A mutable row cursor with the any_row_iterator borrowing contract.
   typedef any_row_iterator<T> row_iterator;
 
-  //! A const row iterator.
+  //! A const row cursor with the any_row_iterator borrowing contract.
   typedef any_row_iterator<const T> const_row_iterator;
 
   //! A (non const) element iterator.
@@ -426,42 +484,62 @@ public:
 
   //! \name Subscript operators.
   //@{
-  //! Returns a reference to the \p k-th row of the matrix.
+  /*! \brief
+    Returns a borrowing value view of the \p k-th mutable row.
+
+    Requires \p k < num_rows(); the viewed coefficients must remain alive
+    and unmoved while the view is used.
+  */
   row_reference_type operator[](dimension_type k);
 
-  //! Returns a constant reference to the \p k-th row of the matrix.
+  /*! \brief
+    Returns a borrowing value view of the \p k-th const row.
+
+    Requires \p k < num_rows(); the viewed coefficients must remain alive
+    and unmoved while the view is used.
+  */
   const_row_reference_type operator[](dimension_type k) const;
   //@}
 
 
   /*! \brief
-    Returns an iterator pointing to the first row,
-    if \p *this is not empty;
-    otherwise, returns the past-the-end const_iterator.
+    Returns a mutable row cursor pointing to the first row if the matrix
+    is nonempty, otherwise its count-only past-the-end cursor.
   */
   row_iterator row_begin();
 
-  //! Returns the past-the-end const_iterator.
+  /*! \brief
+    Returns the mutable past-the-end row cursor.
+
+    For a nonempty matrix this cursor supports navigation to live rows.
+    For an empty matrix it is count-only and must not be navigated or
+    dereferenced.
+  */
   row_iterator row_end();
 
   /*! \brief
-    Returns a const row iterator pointing to the first row,
-    if \p *this is not empty;
-    otherwise, returns the past-the-end const_iterator.
+    Returns a const row cursor pointing to the first row if the matrix
+    is nonempty, otherwise its count-only past-the-end cursor.
   */
   const_row_iterator row_begin() const;
 
-  //! Returns the past-the-end const row iterator.
+  /*! \brief
+    Returns the const past-the-end row cursor.
+
+    For a nonempty matrix this cursor supports navigation to live rows.
+    For an empty matrix it is count-only and must not be navigated or
+    dereferenced.
+  */
   const_row_iterator row_end() const;
 
   /*! \brief
     Returns an iterator pointing to the first element,
     if \p *this is not empty;
-    otherwise, returns the past-the-end const_iterator.
+    otherwise, returns the past-the-end element_iterator.
   */
   element_iterator element_begin();
 
-  //! Returns the past-the-end const_iterator.
+  //! Returns the past-the-end element_iterator.
   element_iterator element_end();
 
   /*! \brief

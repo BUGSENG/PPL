@@ -318,6 +318,93 @@ unsigned_offsets_preserve_full_live_rows() {
   }
   return true;
 }
+
+bool
+mutable_cached_views_and_independent_copies() {
+  for (dimension_type dimensions : {1U, 2U, 3U}) {
+    Iterator_Matrix matrix(dimensions);
+    fill_literal_matrix(matrix);
+    Iterator_Matrix::row_reference_type saved;
+    {
+      Iterator_Matrix::row_iterator iterator = matrix.row_begin();
+      {
+        const auto& borrowed = *iterator;
+        const auto* pointer = iterator.operator->();
+        if (&borrowed != pointer || !has_expected_live_row(borrowed, 0)
+            || !has_expected_live_row(*pointer, 0))
+          return false;
+        saved = borrowed;
+      }
+      // Only the copied view is used after changing the cursor.
+      ++iterator;
+      if (!has_expected_live_row(*iterator, 1)
+          || !has_expected_live_row(saved, 0))
+        return false;
+    }
+    // The producing cursor has died, but the matrix storage is still live.
+    if (!has_expected_live_row(saved, 0))
+      return false;
+    saved[0] = Iterator_Number(777, ROUND_NOT_NEEDED);
+    if (matrix[0][0].raw_value() != 777)
+      return false;
+  }
+  return true;
+}
+
+bool
+const_cached_views_and_independent_copies() {
+  for (dimension_type dimensions : {1U, 2U, 3U}) {
+    Iterator_Matrix matrix(dimensions);
+    fill_literal_matrix(matrix);
+    const Iterator_Matrix& constant = matrix;
+    Iterator_Matrix::const_row_reference_type saved;
+    {
+      Iterator_Matrix::const_row_iterator iterator = constant.row_end();
+      --iterator;
+      {
+        const auto& borrowed = *iterator;
+        const auto* pointer = iterator.operator->();
+        if (&borrowed != pointer
+            || !has_expected_live_row(borrowed, matrix.num_rows() - 1)
+            || !has_expected_live_row(*pointer, matrix.num_rows() - 1))
+          return false;
+        saved = borrowed;
+      }
+      iterator = constant.row_begin();
+      if (!has_expected_live_row(*iterator, 0)
+          || !has_expected_live_row(saved, matrix.num_rows() - 1))
+        return false;
+    }
+    if (!has_expected_live_row(saved, matrix.num_rows() - 1))
+      return false;
+    // A const view still borrows coefficients rather than copying them.
+    matrix[matrix.num_rows() - 1][0] = Iterator_Number(888, ROUND_NOT_NEEDED);
+    if (saved[0].raw_value() != 888)
+      return false;
+  }
+  return true;
+}
+
+bool
+value_views_from_temporary_cursors() {
+  for (dimension_type dimensions : {1U, 2U, 3U}) {
+    Iterator_Matrix matrix(dimensions);
+    fill_literal_matrix(matrix);
+    const Iterator_Matrix& constant = matrix;
+    const dimension_type last = matrix.num_rows() - 1;
+    // Each view is copied before its temporary cursor is destroyed.
+    const auto mutable_last = *(matrix.row_begin() + last);
+    const auto const_last = *(constant.row_end() - 1L);
+    Iterator_Matrix::row_iterator iterator = matrix.row_begin();
+    const auto first = *iterator++;
+    if (!has_expected_live_row(mutable_last, last)
+        || !has_expected_live_row(const_last, last)
+        || !has_expected_live_row(first, 0)
+        || !has_expected_live_row(*iterator, 1))
+      return false;
+  }
+  return true;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -330,4 +417,7 @@ BEGIN_MAIN
   DO_TEST(const_row_subscripts);
   DO_TEST(signed_offsets_preserve_full_live_rows);
   DO_TEST(unsigned_offsets_preserve_full_live_rows);
+  DO_TEST(mutable_cached_views_and_independent_copies);
+  DO_TEST(const_cached_views_and_independent_copies);
+  DO_TEST(value_views_from_temporary_cursors);
 END_MAIN
