@@ -277,6 +277,36 @@ generator_only_fractional_unselected_frame() {
   return ok;
 }
 
+bool
+cached_generators_pending_diagonal_cuts() {
+  const Variable A(0), B(1);
+  Constraint_System frame;
+  frame.insert(4*A >= -5);
+  frame.insert(4*A <= 11);
+  frame.insert(4*B >= -3);
+  frame.insert(4*B <= 9);
+  Constraint_System cs(frame);
+  cs.insert(3*A + 2*B >= 1);
+  cs.insert(3*A + 2*B <= 7);
+  const C_Polyhedron input(cs);
+  const C_Polyhedron hull = literal_tightening_hull<C_Polyhedron, 2>(
+    {{{-1, 2}}, {{0, 1}}, {{0, 2}}, {{1, 0}}, {{1, 1}}, {{1, 2}}, {{2, 0}}});
+  Variables_Set selected;
+  selected.insert(A);
+  selected.insert(B);
+  bool ok = true;
+  for (const Complexity_Class complexity :
+       {ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY}) {
+    C_Polyhedron actual(frame);
+    (void) actual.minimized_generators();
+    actual.add_constraint(3*A + 2*B >= 1);
+    actual.add_constraint(3*A + 2*B <= 7);
+    ok = check_selected_tightening(actual, input, hull, &selected, complexity,
+                                   "cached box then pending diagonal band") && ok;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -288,4 +318,5 @@ BEGIN_MAIN
   DO_TEST(test06);
   DO_TEST(test07);
   DO_TEST(generator_only_fractional_unselected_frame);
+  DO_TEST(cached_generators_pending_diagonal_cuts);
 END_MAIN
