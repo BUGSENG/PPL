@@ -515,6 +515,69 @@ malformed_high_base_terminators() {
   return ok;
 }
 
+// An optional exponent sign must be followed by at least one decimal digit.
+// Check only the error cause; the failed destination and residual are unspecified.
+bool
+signed_empty_exponents_at_eof() {
+  const char* const malformed[] = {
+    "36^^a*^+", "36^^a*^-", "16^^1.8p+", "16^^1.8p-",
+    "1e+", "1e-", "1*^+", "1*^-",
+    "1.25E+", "1.25E-", "0x1.8p+", "0X1.8P-",
+    "1/2e+", "1/2e-"
+  };
+  bool ok = true;
+  for (const char* text : malformed) {
+    std::istringstream stream(text);
+    Checked_Number<mpq_class, Test_Extended_Number_Policy> parsed;
+    const Result result = input(parsed, stream, ROUND_UP);
+    if (result != V_CVT_STR_UNK) {
+      nout << "incomplete signed exponent: " << text
+           << ", result=" << result << endl;
+      ok = false;
+    }
+  }
+  return ok;
+}
+
+// Zero is a complete exponent digit, including after either sign.
+bool
+signed_zero_exponents_at_eof() {
+  return exact_high_base_input("15e+0", 15, 1)
+    && exact_high_base_input("15e-0", 15, 1)
+    && exact_high_base_input("36^^a*^+0", 10, 1)
+    && exact_high_base_input("36^^a*^-0", 10, 1)
+    && exact_high_base_input("16^^1.8p+0", 3, 2)
+    && exact_high_base_input("16^^1.8p-0", 3, 2)
+    && exact_high_base_input("0.0e+0", 0, 1)
+    && exact_high_base_input("0X1.8P-0", 3, 2);
+}
+
+// Exponent digits are decimal; p scales hexadecimal mantissas by2.
+bool
+signed_nonzero_exponents_at_eof() {
+  return exact_high_base_input("15e+2", 1500, 1)
+    && exact_high_base_input("15e-2", 3, 20)
+    && exact_high_base_input("36^^a*^+1", 360, 1)
+    && exact_high_base_input("36^^a*^-1", 5, 18)
+    && exact_high_base_input("16^^1.8p+1", 3, 1)
+    && exact_high_base_input("16^^1.8p-1", 3, 4)
+    && exact_high_base_input("0x1.8P+2", 6, 1)
+    && exact_high_base_input("0X1.8P-2", 3, 8)
+    && exact_high_base_input("1/2e+1", 1, 20)
+    && exact_high_base_input("1/2e-1", 5, 1);
+}
+
+// Digit priority in high bases and complete exponent delimiters are preserved.
+bool
+signed_exponent_digits_and_delimiters() {
+  return exact_high_base_input("14^^1e+2,tail", 196, 1, ",tail")
+    && exact_high_base_input("16^^1.8P-1;tail", 3, 4, ";tail")
+    && exact_high_base_input("36^^a*^+1 tail", 360, 1, " tail")
+    && exact_high_base_input("16^^1e2+tail", 482, 1, "+tail")
+    && exact_high_base_input("36^^e-tail", 14, 1, "-tail")
+    && exact_high_base_input("26^^p+tail", 25, 1, "+tail");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -541,4 +604,8 @@ BEGIN_MAIN
   DO_TEST(rational_exponent_cancellation);
   DO_TEST(high_base_delimiters_and_reused_destination);
   DO_TEST(malformed_high_base_terminators);
+  DO_TEST(signed_empty_exponents_at_eof);
+  DO_TEST(signed_zero_exponents_at_eof);
+  DO_TEST(signed_nonzero_exponents_at_eof);
+  DO_TEST(signed_exponent_digits_and_delimiters);
 END_MAIN

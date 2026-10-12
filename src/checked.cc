@@ -347,7 +347,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
     is.get(c);
   } while (!is.fail());
 
-  if (empty_mantissa || is.bad()) {
+  if (empty_mantissa || (state == EXPONENT && empty_exponent) || is.bad()) {
     return V_CVT_STR_UNK;
   }
 
