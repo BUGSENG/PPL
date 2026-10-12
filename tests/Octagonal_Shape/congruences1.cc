@@ -184,6 +184,138 @@ test07() {
   return ok;
 }
 
+// A congruence system describes the affine hull, rather than any bounded
+// parameter interval inside it. Literal generators independently define both.
+bool
+check_signed_affine_congruences(const TOctagonal_Shape& source,
+                                 const C_Polyhedron& literal,
+                                 dimension_type expected_dimension) {
+  const TOctagonal_Shape saved(source);
+  const Grid expected(literal);
+  TOctagonal_Shape first(source);
+  const Congruence_System ordinary = first.congruences();
+  TOctagonal_Shape fresh(source);
+  const Congruence_System minimal = fresh.minimized_congruences();
+  bool equalities = true;
+  for (Congruence_System::const_iterator i = ordinary.begin(),
+         end = ordinary.end(); i != end; ++i)
+    equalities &= i->is_equality();
+  dimension_type minimal_count = 0;
+  for (Congruence_System::const_iterator i = minimal.begin(),
+         end = minimal.end(); i != end; ++i) {
+    equalities &= i->is_equality();
+    ++minimal_count;
+  }
+  const Congruence_System repeated = fresh.congruences();
+  return equalities && ordinary.OK() && minimal.OK() && repeated.OK()
+    && ordinary.space_dimension() == source.space_dimension()
+    && minimal.space_dimension() == source.space_dimension()
+    && Grid(ordinary) == expected && Grid(minimal) == expected
+    && Grid(repeated) == expected
+    && minimal_count == source.space_dimension() - expected_dimension
+    && first.affine_dimension() == expected_dimension
+    && fresh.affine_dimension() == expected_dimension
+    && first.OK() && fresh.OK() && expected.OK() && literal.OK()
+    && C_Polyhedron(first) == literal && C_Polyhedron(fresh) == literal
+    && source == saved;
+}
+
+bool
+signed_chain_equality_congruences() {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  TOctagonal_Shape source(5);
+  source.add_constraint(A - B == 1);
+  source.add_constraint(A + C == 4);
+  source.add_constraint(2*D == 1);
+  C_Polyhedron literal(5, EMPTY);
+  literal.add_generator(point(2*A + 6*C + D, 2));
+  literal.add_generator(line(A + B - C));
+  literal.add_generator(line(E));
+  return check_signed_affine_congruences(source, literal, 2);
+}
+
+bool
+disconnected_signed_class_congruences() {
+  const Variable A(0), B(1), C(2), D(3), E(4), F(5);
+  TOctagonal_Shape source(6);
+  source.add_constraint(A - B == 2);
+  source.add_constraint(C + D == -1);
+  source.add_constraint(2*E == 3);
+  C_Polyhedron literal(6, EMPTY);
+  literal.add_generator(point(4*A - 2*C + 3*E, 2));
+  literal.add_generator(line(A + B));
+  literal.add_generator(line(C - D));
+  literal.add_generator(line(F));
+  return check_signed_affine_congruences(source, literal, 3);
+}
+
+bool
+multiple_fixed_coordinate_congruences() {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  TOctagonal_Shape source(5);
+  source.add_constraint(A - B == 1);
+  source.add_constraint(A + C == 4);
+  source.add_constraint(2*D == 1);
+  source.add_constraint(2*E == -3);
+  C_Polyhedron literal(5, EMPTY);
+  literal.add_generator(point(2*A + 6*C + D - 3*E, 2));
+  literal.add_generator(line(A + B - C));
+  return check_signed_affine_congruences(source, literal, 1);
+}
+
+bool
+tight_cycle_equality_congruences() {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  TOctagonal_Shape source(5);
+  source.add_constraint(A - B <= 1);
+  source.add_constraint(B - C <= 2);
+  source.add_constraint(C - A <= -3);
+  source.add_constraint(2*D == 1);
+  C_Polyhedron literal(5, EMPTY);
+  literal.add_generator(point(6*A + 4*B + D, 2));
+  literal.add_generator(line(A + B + C));
+  literal.add_generator(line(E));
+  return check_signed_affine_congruences(source, literal, 2);
+}
+
+bool
+bounded_segment_affine_congruences() {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  TOctagonal_Shape source(5);
+  source.add_constraint(A - B == 1);
+  source.add_constraint(A + C == 4);
+  source.add_constraint(2*D == 1);
+  source.add_constraint(B >= -2);
+  source.add_constraint(B <= 2);
+  C_Polyhedron literal(5, EMPTY);
+  literal.add_generator(point(-2*A - 4*B + 10*C + D, 2));
+  literal.add_generator(point(6*A + 4*B + 2*C + D, 2));
+  literal.add_generator(line(E));
+  return check_signed_affine_congruences(source, literal, 2);
+}
+
+bool
+queried_class_then_fixed_congruences() {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  TOctagonal_Shape source(5);
+  source.add_constraint(A - B == 1);
+  source.add_constraint(A + C == 4);
+  source.add_constraint(2*D == 1);
+  C_Polyhedron literal(5, EMPTY);
+  literal.add_generator(point(2*A + 6*C + D, 2));
+  literal.add_generator(line(A + B - C));
+  literal.add_generator(line(E));
+  bool ok = check_signed_affine_congruences(source, literal, 2);
+  TOctagonal_Shape fixed(source);
+  fixed.add_constraint(2*B == 1);
+  C_Polyhedron fixed_literal(5, EMPTY);
+  fixed_literal.add_generator(point(3*A + B + 5*C + D, 2));
+  fixed_literal.add_generator(line(E));
+  ok &= check_signed_affine_congruences(fixed, fixed_literal, 1);
+  ok &= check_signed_affine_congruences(source, literal, 2);
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -194,5 +326,11 @@ BEGIN_MAIN
   DO_TEST(test05);
   DO_TEST(test06);
   DO_TEST(test07);
+  DO_TEST(signed_chain_equality_congruences);
+  DO_TEST(disconnected_signed_class_congruences);
+  DO_TEST(multiple_fixed_coordinate_congruences);
+  DO_TEST(tight_cycle_equality_congruences);
+  DO_TEST(bounded_segment_affine_congruences);
+  DO_TEST(queried_class_then_fixed_congruences);
 END_MAIN
 
