@@ -41,13 +41,26 @@ namespace Parma_Polyhedra_Library {
 #pragma GCC diagnostic ignored "-Wclass-memaccess"
 #endif
 
+namespace Implementation {
+
+// A pointer view for the byte transfers below, retaining coefficient alignment
+// without identifying the destination as a nontrivially copyable object.  No
+// object of this type is constructed or accessed through the view.
+struct alignas(Coefficient) Coefficient_Relocation_Storage {
+  unsigned char bytes[sizeof(Coefficient)];
+};
+
+} // namespace Implementation
+
 // Transfer one coefficient to a distinct destination slot.
 inline void
 relocate_coefficient(Coefficient* to, Coefficient* from) noexcept {
 #if defined(PPL_GMP_INTEGERS) && PPL_GMPXX_MPZ_RELOCATION
   Coefficient::relocate_into(to, from);
 #else
-  std::memcpy(static_cast<void*>(to), from, sizeof(Coefficient));
+  std::memcpy(
+    reinterpret_cast<Implementation::Coefficient_Relocation_Storage*>(to),
+    from, sizeof(Coefficient));
 #endif
 }
 
@@ -59,7 +72,9 @@ relocate_coefficients(Coefficient* to, Coefficient* from,
 #if defined(PPL_GMP_INTEGERS) && PPL_GMPXX_MPZ_RELOCATION
   Coefficient::relocate_range(to, from, count);
 #else
-  std::memcpy(static_cast<void*>(to), from, sizeof(Coefficient) * count);
+  std::memcpy(
+    reinterpret_cast<Implementation::Coefficient_Relocation_Storage*>(to),
+    from, sizeof(Coefficient) * count);
 #endif
 }
 
@@ -72,8 +87,10 @@ relocate_coefficients_right(Coefficient* from, std::size_t count,
 #if defined(PPL_GMP_INTEGERS) && PPL_GMPXX_MPZ_RELOCATION
   Coefficient::relocate_shift_right(from, count, shift);
 #else
-  std::memmove(static_cast<void*>(from + shift), from,
-               sizeof(Coefficient) * count);
+  std::memmove(
+    reinterpret_cast<Implementation::Coefficient_Relocation_Storage*>(
+      from + shift),
+    from, sizeof(Coefficient) * count);
 #endif
 }
 

@@ -20,6 +20,10 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <type_traits>
+#include "Coefficient_relocation.hh"
+#include <array>
+#include <memory>
+#include <new>
 
 namespace {
 
@@ -88,8 +92,127 @@ constant_lifetimes() {
   return true;
 }
 
+
+// Own only constructed or relocated slots.  Consumed source-only slots must
+// be reconstructed before use and must not run their old destructors.
+class Relocation_Test_Storage {
+public:
+  Relocation_Test_Storage()
+    : slots_(allocator_.allocate(8)), live_{} {
+  }
+
+  ~Relocation_Test_Storage() {
+    for (unsigned i = 0; i != 8; ++i) {
+      if (live_[i]) {
+        slots_[i].~Coefficient();
+      }
+    }
+    allocator_.deallocate(slots_, 8);
+  }
+
+  Relocation_Test_Storage(const Relocation_Test_Storage&) = delete;
+  Relocation_Test_Storage& operator=(const Relocation_Test_Storage&) = delete;
+
+  Coefficient* slots() {
+    return slots_;
+  }
+
+  void construct(unsigned i, const Coefficient& value) {
+    new (static_cast<void*>(slots_ + i)) Coefficient(value);
+    live_[i] = true;
+  }
+
+  void consumed(unsigned i) {
+    live_[i] = false;
+  }
+
+  void relocated(unsigned i) {
+    live_[i] = true;
+  }
+
+private:
+  std::allocator<Coefficient> allocator_;
+  Coefficient* slots_;
+  std::array<bool, 8> live_;
+};
+
+bool
+relocation_preserves_owned_coefficient_values() {
+  std::array<Coefficient, 4> expected{{Coefficient(0), Coefficient(7),
+                                       Coefficient(-11), Coefficient(19)}};
+#ifdef PPL_GMP_INTEGERS
+  // 2^128 + 51 needs multiple limbs, so reading and destroying the result
+  // exercises the transferred GMP limb pointer as well as scalar fields.
+  expected[3] = Coefficient("340282366920938463463374607431768211507");
+#endif // defined(PPL_GMP_INTEGERS)
+
+  {
+    Relocation_Test_Storage from;
+    Relocation_Test_Storage to;
+    from.construct(3, expected[3]);
+    relocate_coefficient(to.slots() + 1, from.slots() + 3);
+    from.consumed(3);
+    to.relocated(1);
+    if (to.slots()[1] != expected[3]) {
+      return false;
+    }
+    from.construct(3, expected[1]);
+    if (from.slots()[3] != 7 || to.slots()[1] != expected[3]) {
+      return false;
+    }
+  }
+
+  {
+    Relocation_Test_Storage from;
+    Relocation_Test_Storage to;
+    for (unsigned i = 0; i != 4; ++i) {
+      from.construct(i + 2, expected[i]);
+    }
+    relocate_coefficients(to.slots() + 1, from.slots() + 2, 4);
+    for (unsigned i = 0; i != 4; ++i) {
+      from.consumed(i + 2);
+      to.relocated(i + 1);
+    }
+    // Zero count still uses valid allocated pointers.
+    relocate_coefficients(to.slots(), from.slots(), 0);
+    for (unsigned i = 0; i != 4; ++i) {
+      if (to.slots()[i + 1] != expected[i]) {
+        return false;
+      }
+    }
+  }
+
+  {
+    Relocation_Test_Storage row;
+    for (unsigned i = 0; i != 4; ++i) {
+      row.construct(i, expected[i]);
+    }
+    relocate_coefficients_right(row.slots(), 4, 2);
+    row.consumed(0);
+    row.consumed(1);
+    row.relocated(4);
+    row.relocated(5);
+    for (unsigned i = 0; i != 4; ++i) {
+      if (row.slots()[i + 2] != expected[i]) {
+        return false;
+      }
+    }
+    row.construct(0, expected[2]);
+    row.construct(1, expected[1]);
+    relocate_coefficients_right(row.slots() + 2, 4, 0);
+    relocate_coefficients_right(row.slots(), 0, 0);
+    for (unsigned i = 0; i != 4; ++i) {
+      if (row.slots()[i + 2] != expected[i]) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(constant_lifetimes);
+  DO_TEST(relocation_preserves_owned_coefficient_values);
 END_MAIN
