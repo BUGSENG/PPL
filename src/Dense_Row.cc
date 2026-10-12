@@ -265,6 +265,9 @@ PPL::Dense_Row::Dense_Row(const Sparse_Row& row)
 void
 PPL::Dense_Row::init(const Sparse_Row& row) {
   impl.capacity = row.size();
+  if (impl.capacity == 0) {
+    return;
+  }
   impl.vec = impl.coeff_allocator.allocate(impl.capacity);
   Sparse_Row::const_iterator itr = row.begin();
   const Sparse_Row::const_iterator itr_end = row.end();

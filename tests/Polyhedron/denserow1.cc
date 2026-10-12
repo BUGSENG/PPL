@@ -324,6 +324,17 @@ test_proportional_equalities() {
     && scaled_expression_equalities<Sparse_Row, Sparse_Row>();
 }
 
+
+bool
+empty_sparse_to_dense_constructor() {
+  Sparse_Row source(0);
+  nout << "empty sparse-to-dense: before constructor" << std::endl;
+  Dense_Row actual(source);
+  nout << "empty sparse-to-dense: after constructor" << std::endl;
+  // The literal source is the empty sequence and must copy as such.
+  return actual.size() == 0 && actual.OK()
+    && source.size() == 0 && source.OK();
+}
 } // namespace
 
 BEGIN_MAIN
@@ -332,4 +343,5 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST(test_proportional_equalities);
+  DO_TEST(empty_sparse_to_dense_constructor);
 END_MAIN
