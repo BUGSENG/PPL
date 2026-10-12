@@ -31,7 +31,8 @@ namespace IO_Operators {
 //! Utility function for the wrapping of lines of text.
 /*!
   \param src_string
-  The source string holding the lines to wrap.
+  The source string holding the lines to wrap.  Text ends at the first
+  NUL byte, including an embedded NUL byte.
 
   \param indent_depth
   The indentation depth.
@@ -41,6 +42,13 @@ namespace IO_Operators {
 
   \param preferred_line_length
   The preferred length for all the lines but the first one.
+
+  Line lengths are measured in bytes.  The preferred lengths guide
+  separator selection, rather than imposing a maximum: an unbroken word
+  can exceed them.  Commas selected as separators remain at the end of the
+  preceding text.  Indentation is inserted before nonempty continuation
+  lines; existing newlines separate lines.  The final newline separator is
+  omitted when no text follows it.
 
   \return
   The wrapped string.

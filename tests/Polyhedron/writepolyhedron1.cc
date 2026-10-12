@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "wrap_string.hh"
+#include <limits>
 
 using namespace IO_Operators;
 
@@ -60,9 +62,58 @@ test02() {
   return s.str() == "true";
 }
 
+bool
+terminators_and_explicit_newlines() {
+  return wrap_string("", 0, 0, 0).empty()
+    && wrap_string("A", 3, 0, 0) == "A"
+    && wrap_string("A", 3, 1, 1) == "A"
+    && wrap_string(std::string("AB\0CD", 5), 0, 10, 10) == "AB"
+    && wrap_string("ab\ncd", 2, 20, 20) == "ab\n  cd"
+    && wrap_string("ab\n", 2, 20, 20) == "ab"
+    && wrap_string("\n\nA", 2, 20, 20) == "\n\n  A";
+}
+
+bool
+commas_remain_with_the_preceding_text() {
+  return wrap_string("a b,c d", 2, 5, 5) == "a b,\n  c d"
+    && wrap_string("a,b c d", 1, 3, 3) == "a,\n b c\n d";
+}
+
+bool
+whitespace_at_and_before_the_preferred_boundary() {
+  return wrap_string("aa bb", 0, 2, 2) == "aa\nbb"
+    && wrap_string("ab cd ef", 2, 4, 4) == "ab\n  cd\n  ef"
+    && wrap_string("ab\tcd", 0, 2, 2) == "ab\ncd";
+}
+
+bool
+first_line_and_continuation_widths_are_independent() {
+  return wrap_string("aa bb cc", 3, 5, 2) == "aa bb\n   cc"
+    && wrap_string("aa bb cc", 0, 2, 5) == "aa\nbb cc";
+}
+
+bool
+unbroken_words_can_exceed_preferred_widths() {
+  return wrap_string("abcdef gh", 2, 2, 2) == "abcdef\n  gh"
+    && wrap_string("abcdef", 2, 1, 1) == "abcdef";
+}
+
+bool
+zero_and_maximum_widths_preserve_terminator_bounds() {
+  const unsigned maximum = std::numeric_limits<unsigned>::max();
+  return wrap_string("abcd, ef", 1, 0, 0) == "abcd,\n ef"
+    && wrap_string("abcd, ef", 0, maximum, maximum) == "abcd, ef";
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
+  DO_TEST(terminators_and_explicit_newlines);
+  DO_TEST(commas_remain_with_the_preceding_text);
+  DO_TEST(whitespace_at_and_before_the_preferred_boundary);
+  DO_TEST(first_line_and_continuation_widths_are_independent);
+  DO_TEST(unbroken_words_can_exceed_preferred_widths);
+  DO_TEST(zero_and_maximum_widths_preserve_terminator_bounds);
 END_MAIN
