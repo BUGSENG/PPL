@@ -249,6 +249,26 @@ check_selected_tightening(Poly& actual, const Poly& literal_input,
   return sound && monotone && literal_enclosure && frame && valid;
 }
 
+Constraint
+tightening_open_lower(const Linear_Expression& expression,
+                      const Coefficient& constant) {
+#ifdef DERIVED_TEST
+  return expression > constant;
+#else
+  return expression >= constant;
+#endif // defined(DERIVED_TEST)
+}
+
+Constraint
+tightening_open_upper(const Linear_Expression& expression,
+                      const Coefficient& constant) {
+#ifdef DERIVED_TEST
+  return expression < constant;
+#else
+  return expression <= constant;
+#endif // defined(DERIVED_TEST)
+}
+
 bool
 generator_only_fractional_unselected_frame() {
   const Variable A(0), B(1);
@@ -273,6 +293,98 @@ generator_only_fractional_unselected_frame() {
     ok = check_selected_tightening(actual, input, hull, &selected, complexity,
                                    "generator-only A levels1,2; B=1/3", &frame)
       && ok;
+  }
+  return ok;
+}
+
+bool
+generator_only_correlated_half_lattice() {
+  const Variable A(0), B(1);
+  Constraint_System cs;
+  cs.insert(2*A - 2*B == 1);
+  cs.insert(2*A >= -3);
+  cs.insert(2*A <= 5);
+  const C_Polyhedron input(cs);
+  const C_Polyhedron hull = literal_tightening_hull<C_Polyhedron, 2>(
+    {{{-3, -4}}, {{-1, -2}}, {{1, 0}}, {{3, 2}}, {{5, 4}}}, 2);
+  Variables_Set selected;
+  selected.insert(B);
+  bool ok = true;
+  for (const Complexity_Class complexity :
+       {ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY}) {
+    Generator_System gs;
+    gs.insert(point(-3*A - 4*B, 2));
+    gs.insert(point(5*A + 4*B, 2));
+    C_Polyhedron actual(gs);
+    ok = check_selected_tightening(actual, input, hull, &selected, complexity,
+                                   "integral B leaves half-integral A") && ok;
+  }
+  return ok;
+}
+
+bool
+pending_generators_expand_fractional_square() {
+  const Variable A(0), B(1);
+  Constraint_System cs;
+  cs.insert(4*A >= 1);
+  cs.insert(4*A <= 7);
+  cs.insert(4*B >= 1);
+  cs.insert(4*B <= 7);
+  const C_Polyhedron input(cs);
+  const C_Polyhedron hull = literal_tightening_hull<C_Polyhedron, 2>(
+    {{{1, 1}}});
+  Variables_Set selected;
+  selected.insert(A);
+  selected.insert(B);
+  bool ok = true;
+  for (const Complexity_Class complexity :
+       {ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY}) {
+    Generator_System gs;
+    gs.insert(point(A + B, 4));
+    gs.insert(point(7*A + B, 4));
+    gs.insert(point(A + 7*B, 4));
+    C_Polyhedron actual(gs);
+    (void) actual.minimized_constraints();
+    actual.add_generator(point(7*A + 7*B, 4));
+    // No observer follows the generator addition before tightening.
+    ok = check_selected_tightening(actual, input, hull, &selected, complexity,
+                                   "pending corner expands triangle to square")
+      && ok;
+  }
+  return ok;
+}
+
+bool
+selected_coordinates_skip_nonintegral_coupling() {
+  const Variable A(0), B(1);
+  Constraint_System cs;
+  cs.insert(A >= -2);
+  cs.insert(A <= 2);
+  cs.insert(B >= -2);
+  cs.insert(B <= 2);
+  cs.insert(2*A - 2*B == 1);
+  const C_Polyhedron input(cs);
+  const C_Polyhedron a_hull = literal_tightening_hull<C_Polyhedron, 2>(
+    {{{-2, -3}}, {{0, -1}}, {{2, 1}}, {{4, 3}}}, 2);
+  const C_Polyhedron b_hull = literal_tightening_hull<C_Polyhedron, 2>(
+    {{{-3, -4}}, {{-1, -2}}, {{1, 0}}, {{3, 2}}}, 2);
+  const C_Polyhedron no_joint_integer_point(2, EMPTY);
+  bool ok = true;
+  for (const Complexity_Class complexity :
+       {ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY}) {
+    for (int selection = 0; selection != 3; ++selection) {
+      Variables_Set selected;
+      selected.insert(selection == 1 ? B : A);
+      if (selection == 2) {
+        selected.insert(B);
+      }
+      const C_Polyhedron& hull = selection == 0 ? a_hull
+        : selection == 1 ? b_hull : no_joint_integer_point;
+      C_Polyhedron actual(cs);
+      ok = check_selected_tightening(actual, input, hull, &selected, complexity,
+                                     "partial lattice versus odd joint equality")
+        && ok;
+    }
   }
   return ok;
 }
@@ -307,6 +419,191 @@ cached_generators_pending_diagonal_cuts() {
   return ok;
 }
 
+bool
+strict_endpoint_selected_integer_slices() {
+  const Variable A(0), B(1);
+  Constraint_System cs;
+  cs.insert(tightening_open_lower(A, 0));
+  cs.insert(tightening_open_upper(A, 2));
+  cs.insert(3*B == 1);
+  const C_Polyhedron input(cs);
+#ifdef DERIVED_TEST
+  const C_Polyhedron hull = literal_tightening_hull<C_Polyhedron, 2>(
+    {{{3, 1}}}, 3);
+#else
+  const C_Polyhedron hull = literal_tightening_hull<C_Polyhedron, 2>(
+    {{{0, 1}}, {{3, 1}}, {{6, 1}}}, 3);
+#endif // defined(DERIVED_TEST)
+  C_Polyhedron frame(1);
+  frame.add_constraint(3*A == 1);
+  Variables_Set selected;
+  selected.insert(A);
+  bool ok = true;
+  for (const Complexity_Class complexity :
+       {ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY}) {
+    C_Polyhedron actual(cs);
+    ok = check_selected_tightening(actual, input, hull, &selected, complexity,
+                                   "open or closed unary integer levels", &frame)
+      && ok;
+  }
+  return ok;
+}
+
+bool
+sparse_selected_pair_preserves_continuous_frame() {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  Constraint_System cs;
+  cs.insert(4*A >= -5);
+  cs.insert(4*A <= 9);
+  cs.insert(4*E >= -7);
+  cs.insert(4*E <= 5);
+  cs.insert(2*A - E >= 1);
+  cs.insert(A + E <= 2);
+  cs.insert(3*B == 1);
+  cs.insert(2*C >= -1);
+  cs.insert(2*C <= 1);
+  cs.insert(3*D == -2);
+  const C_Polyhedron input(cs);
+  std::vector<std::array<int, 5>> rows;
+  for (int a = -1; a <= 2; ++a) {
+    for (int e = -1; e <= 1; ++e) {
+      if (2*a - e >= 1 && a + e <= 2) {
+        for (int c : {-3, 3}) {
+          rows.push_back({{6*a, 2, c, -4, 6*e}});
+        }
+      }
+    }
+  }
+  const C_Polyhedron hull = literal_tightening_hull<C_Polyhedron, 5>(rows, 6);
+  C_Polyhedron frame(3);
+  frame.add_constraint(3*Variable(0) == 1);
+  frame.add_constraint(2*Variable(1) >= -1);
+  frame.add_constraint(2*Variable(1) <= 1);
+  frame.add_constraint(3*Variable(2) == -2);
+  Variables_Set selected;
+  selected.insert(A);
+  selected.insert(E);
+  bool ok = true;
+  for (const Complexity_Class complexity :
+       {ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY}) {
+    C_Polyhedron actual(cs);
+    ok = check_selected_tightening(actual, input, hull, &selected, complexity,
+                                   "nonadjacent A,E lattice; rational B,D and C span",
+                                   &frame) && ok;
+  }
+  return ok;
+}
+
+bool
+selected_tightening_then_pending_cut_history() {
+  const Variable A(0), B(1);
+  Constraint_System cs;
+  cs.insert(4*A >= 1);
+  cs.insert(4*A <= 9);
+  cs.insert(3*B == 1);
+  C_Polyhedron input(cs);
+  const C_Polyhedron first_hull = literal_tightening_hull<C_Polyhedron, 2>(
+    {{{3, 1}}, {{6, 1}}}, 3);
+  const C_Polyhedron last_hull = literal_tightening_hull<C_Polyhedron, 2>(
+    {{{6, 1}}}, 3);
+  const C_Polyhedron no_integer_level(2, EMPTY);
+  C_Polyhedron frame(1);
+  frame.add_constraint(3*A == 1);
+  Variables_Set selected;
+  selected.insert(A);
+  bool ok = true;
+  for (const Complexity_Class complexity :
+       {ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY}) {
+    C_Polyhedron actual(cs);
+    ok = check_selected_tightening(actual, input, first_hull, &selected,
+                                   complexity, "history preserves levels1,2", &frame)
+      && ok;
+    (void) actual.minimized_generators();
+    actual.add_constraint(2*A >= 3);
+    C_Polyhedron second_input(input);
+    second_input.add_constraint(2*A >= 3);
+    ok = check_selected_tightening(actual, second_input, last_hull, &selected,
+                                   complexity, "pending lower cut leaves level2", &frame)
+      && ok;
+    (void) actual.minimized_generators();
+    actual.add_constraint(4*A <= 7);
+    C_Polyhedron third_input(second_input);
+    third_input.add_constraint(4*A <= 7);
+    // [3/2,7/4] has no integral A.  No mode is required to find emptiness.
+    ok = check_selected_tightening(actual, third_input, no_integer_level,
+                                   &selected, complexity,
+                                   "pending fractional window has no integer level")
+      && ok;
+  }
+  return ok;
+}
+
+bool
+negative_nonunit_cuts_keep_unselected_rational_product() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System cs;
+  cs.insert(4*A >= -9);
+  cs.insert(3*A <= -1);
+  cs.insert(5*B == 2);
+  cs.insert(2*C >= -3);
+  cs.insert(2*C <= 5);
+  const C_Polyhedron input(cs);
+  const C_Polyhedron hull = literal_tightening_hull<C_Polyhedron, 3>(
+    {{{-20, 4, -15}}, {{-20, 4, 25}}, {{-10, 4, -15}}, {{-10, 4, 25}}}, 10);
+  C_Polyhedron frame(2);
+  frame.add_constraint(5*Variable(0) == 2);
+  frame.add_constraint(2*Variable(1) >= -3);
+  frame.add_constraint(2*Variable(1) <= 5);
+  Variables_Set selected;
+  selected.insert(A);
+  bool ok = true;
+  for (const Complexity_Class complexity :
+       {ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY}) {
+    C_Polyhedron actual(cs);
+    ok = check_selected_tightening(actual, input, hull, &selected, complexity,
+                                   "negative levels-2,-1 with continuous C product",
+                                   &frame) && ok;
+  }
+  return ok;
+}
+
+bool
+nonunit_facets_all_and_explicit_coordinate_selection() {
+  const Variable A(0), B(1);
+  Constraint_System cs;
+  cs.insert(4*A >= -3);
+  cs.insert(4*A <= 11);
+  cs.insert(4*B >= -5);
+  cs.insert(4*B <= 9);
+  cs.insert(6*A - 3*B >= 2);
+  cs.insert(2*A + 4*B <= 7);
+  const C_Polyhedron input(cs);
+  std::vector<std::array<int, 2>> rows;
+  for (int a = 0; a <= 2; ++a) {
+    for (int b = -1; b <= 2; ++b) {
+      if (6*a - 3*b >= 2 && 2*a + 4*b <= 7) {
+        rows.push_back({{a, b}});
+      }
+    }
+  }
+  const C_Polyhedron hull = literal_tightening_hull<C_Polyhedron, 2>(rows);
+  Variables_Set selected;
+  selected.insert(A);
+  selected.insert(B);
+  bool ok = true;
+  for (const Complexity_Class complexity :
+       {ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY}) {
+    for (const bool all_coordinates : {false, true}) {
+      C_Polyhedron actual(cs);
+      ok = check_selected_tightening(actual, input, hull,
+                                     all_coordinates ? nullptr : &selected,
+                                     complexity, "gcd2/3 facet integer hull sandwich")
+        && ok;
+    }
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -318,5 +615,13 @@ BEGIN_MAIN
   DO_TEST(test06);
   DO_TEST(test07);
   DO_TEST(generator_only_fractional_unselected_frame);
+  DO_TEST(generator_only_correlated_half_lattice);
+  DO_TEST(pending_generators_expand_fractional_square);
+  DO_TEST(selected_coordinates_skip_nonintegral_coupling);
   DO_TEST(cached_generators_pending_diagonal_cuts);
+  DO_TEST(strict_endpoint_selected_integer_slices);
+  DO_TEST(sparse_selected_pair_preserves_continuous_frame);
+  DO_TEST(selected_tightening_then_pending_cut_history);
+  DO_TEST(negative_nonunit_cuts_keep_unselected_rational_product);
+  DO_TEST(nonunit_facets_all_and_explicit_coordinate_selection);
 END_MAIN
