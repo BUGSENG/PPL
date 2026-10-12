@@ -4270,13 +4270,14 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
     return false;
   }
   // Exact ordinary distances of the original graph at one dyadic scale.
-  const std::size_t entries = std::size_t(size) * size;
+  const std::size_t entries = static_cast<std::size_t>(size) * size;
   const Word infinity = std::numeric_limits<Word>::max();
   std::vector<Word> lower(entries, infinity);
   // Convert each packed finite bound exactly once. Coherent logical entries
   // share the cached value; the numerator and denominator exponent suffice
   // to determine a common binary scale without a rational matrix.
-  std::vector<std::size_t> physical_offsets(std::size_t(size) + 1, 0);
+  std::vector<std::size_t> physical_offsets(
+    static_cast<std::size_t>(size) + 1, 0);
   for (dimension_type i = 0; i < size; ++i) {
     const std::size_t row_size = OR_Matrix<N>::row_size(i);
     if (row_size > std::vector<Word>().max_size()
@@ -4350,12 +4351,14 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
           }
           const std::int64_t power = std::int64_t(exponent)
             - std::numeric_limits<F>::digits + std::int64_t(zeros);
-          const UnsignedWord limit = positive_limit + unsigned(negative);
+          const UnsignedWord limit =
+            positive_limit + static_cast<unsigned>(negative);
           if (power >= 0) {
-            if (power >= word_bits || magnitude > (limit >> unsigned(power))) {
+            if (power >= word_bits
+                || magnitude > (limit >> static_cast<unsigned>(power))) {
               return false;
             }
-            magnitude <<= unsigned(power);
+            magnitude <<= static_cast<unsigned>(power);
             denominator_exponent = 0;
           }
           else {
@@ -4414,7 +4417,8 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
         ? UnsignedWord(0) - static_cast<UnsignedWord>(value)
         : static_cast<UnsignedWord>(value);
       const mp_bitcnt_t shift = scale - exponents[index];
-      const UnsignedWord limit = positive_limit + unsigned(negative);
+      const UnsignedWord limit =
+        positive_limit + static_cast<unsigned>(negative);
       if (magnitude != 0) {
         if (shift >= word_bits || magnitude > (limit >> shift)) {
           return false;
