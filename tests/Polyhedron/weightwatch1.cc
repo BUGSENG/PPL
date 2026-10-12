@@ -331,6 +331,11 @@ watcher_function() {
 }
 
 template <typename Traits, bool Function>
+#if defined(__GNUC__)
+// Keep constructor calls separate from the allocator-counter observations:
+// inlining can move their accounting updates beyond the first snapshot.
+__attribute__((__noinline__))
+#endif // defined(__GNUC__)
 Threshold_Watcher<Traits>
 make_test_watcher(typename Traits::Delta delta,
                   const Watcher_Test_Flag* volatile& holder,
