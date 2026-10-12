@@ -277,6 +277,138 @@ bool coefficient_copy_failures() {
   }
   return true;
 }
+
+class Swap_Only_Control {
+  const long previous_allocation_countdown;
+  const int previous_copy_countdown;
+public:
+  Swap_Only_Control()
+    : previous_allocation_countdown(Test_Allocation::countdown),
+      previous_copy_countdown(Throwing_Number::remaining_copies) {
+    Test_Allocation::countdown = 0;
+    Throwing_Number::remaining_copies = 0;
+  }
+  ~Swap_Only_Control() {
+    Test_Allocation::countdown = previous_allocation_countdown;
+    Throwing_Number::remaining_copies = previous_copy_countdown;
+  }
+};
+
+bool
+swap_without_coefficient_copies_or_allocations(DB_Row<Throwing_Number>& x,
+                                              DB_Row<Throwing_Number>& y) {
+  const unsigned live_before = Throwing_Number::live;
+  const long allocations_before = Test_Allocation::outstanding;
+  try {
+    Swap_Only_Control control;
+    x.m_swap(y);
+  }
+  catch (...) {
+    return false;
+  }
+  return Throwing_Number::live == live_before
+    && Test_Allocation::outstanding == allocations_before;
+}
+
+bool
+row_swap_into_preconstructed_destination() {
+  const unsigned live_before = Throwing_Number::live;
+  const long allocations_before = Test_Allocation::outstanding;
+  {
+    DB_Row<Throwing_Number> recipient;
+    const Throwing_Number* transferred = nullptr;
+    long owned_allocations;
+    {
+      DB_Row<Throwing_Number> source(2);
+      source[0].raw_value() = 2;
+      source[1].raw_value() = -3;
+      transferred = &source[0];
+      owned_allocations = Test_Allocation::outstanding;
+      if (!swap_without_coefficient_copies_or_allocations(recipient, source)
+          || recipient.size() != 2 || &recipient[0] != transferred
+          || recipient[0].raw_value() != 2
+          || recipient[1].raw_value() != -3 || !recipient.OK(2, 2))
+        return false;
+      // The source is preconstructed: do not query its size or coefficients.
+    }
+    if (recipient.size() != 2 || &recipient[0] != transferred
+        || recipient[0].raw_value() != 2 || recipient[1].raw_value() != -3
+        || Throwing_Number::live != live_before + 2
+        || Test_Allocation::outstanding != owned_allocations)
+      return false;
+  }
+  return Throwing_Number::live == live_before
+    && Test_Allocation::outstanding == allocations_before;
+}
+
+bool
+row_swap_occupied_and_self() {
+  const unsigned live_before = Throwing_Number::live;
+  const long allocations_before = Test_Allocation::outstanding;
+  {
+    DB_Row<Throwing_Number> survivor(3);
+    survivor[0].raw_value() = 2;
+    survivor[1].raw_value() = -3;
+    survivor[2].raw_value() = 5;
+    const Throwing_Number* retained = nullptr;
+    {
+      DB_Row<Throwing_Number> other(2);
+      other[0].raw_value() = 7;
+      other[1].raw_value() = 11;
+      const Throwing_Number* original_survivor = &survivor[0];
+      retained = &other[0];
+      if (!swap_without_coefficient_copies_or_allocations(survivor, other)
+          || survivor.size() != 2 || other.size() != 3
+          || &survivor[0] != retained || &other[0] != original_survivor
+          || survivor[0].raw_value() != 7 || survivor[1].raw_value() != 11
+          || other[0].raw_value() != 2 || other[1].raw_value() != -3
+          || other[2].raw_value() != 5
+          || !survivor.OK(2, 2) || !other.OK(3, 3)
+          || !swap_without_coefficient_copies_or_allocations(survivor, survivor)
+          || &survivor[0] != retained || survivor.size() != 2
+          || survivor[0].raw_value() != 7 || survivor[1].raw_value() != 11)
+        return false;
+    }
+    if (survivor.size() != 2 || &survivor[0] != retained
+        || survivor[0].raw_value() != 7 || survivor[1].raw_value() != 11
+        || Throwing_Number::live != live_before + 2
+        || Test_Allocation::outstanding != allocations_before + 1)
+      return false;
+  }
+  return Throwing_Number::live == live_before
+    && Test_Allocation::outstanding == allocations_before;
+}
+
+bool
+row_swap_reconstructs_donor() {
+  const unsigned live_before = Throwing_Number::live;
+  const long allocations_before = Test_Allocation::outstanding;
+  {
+    DB_Row<Throwing_Number> recipient;
+    DB_Row<Throwing_Number> donor(2);
+    donor[0].raw_value() = 2;
+    donor[1].raw_value() = -3;
+    const Throwing_Number* transferred = &donor[0];
+    if (!swap_without_coefficient_copies_or_allocations(recipient, donor))
+      return false;
+    // Reconstruct the preconstructed donor before accessing it again.
+    donor.construct(3);
+    donor[0].raw_value() = 7;
+    donor[1].raw_value() = 11;
+    donor[2].raw_value() = 13;
+    if (recipient.size() != 2 || &recipient[0] != transferred
+        || recipient[0].raw_value() != 2 || recipient[1].raw_value() != -3
+        || donor.size() != 3 || &donor[0] == transferred
+        || donor[0].raw_value() != 7 || donor[1].raw_value() != 11
+        || donor[2].raw_value() != 13
+        || !recipient.OK(2, 2) || !donor.OK(3, 3)
+        || Throwing_Number::live != live_before + 5
+        || Test_Allocation::outstanding != allocations_before + 2)
+      return false;
+  }
+  return Throwing_Number::live == live_before
+    && Test_Allocation::outstanding == allocations_before;
+}
 }
 BEGIN_MAIN
   DO_TEST(growth_values);
@@ -286,4 +418,7 @@ BEGIN_MAIN
   DO_TEST(resize_allocation_failures);
   DO_TEST(coefficient_construction_failures);
   DO_TEST(coefficient_copy_failures);
+  DO_TEST(row_swap_into_preconstructed_destination);
+  DO_TEST(row_swap_occupied_and_self);
+  DO_TEST(row_swap_reconstructs_donor);
 END_MAIN

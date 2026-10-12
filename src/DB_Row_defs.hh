@@ -117,7 +117,13 @@ private:
 template <typename T>
 class Parma_Polyhedra_Library::DB_Row : private DB_Row_Impl_Handler<T> {
 public:
-  //! Pre-constructs a row: construction must be completed by construct().
+  /*! \brief
+    Pre-constructs a row owning no storage.
+
+    This state may be destroyed or swapped. Complete construction with
+    construct(), or receive a constructed state through m_swap(), before
+    querying the size or accessing coefficients.
+  */
   DB_Row();
 
   //! \name Post-constructors.
@@ -189,7 +195,15 @@ public:
   //! Assignment operator.
   DB_Row& operator=(const DB_Row& y);
 
-  //! Swaps \p *this with \p y.
+  /*! \brief
+    Exchanges the owned implementations and construction states.
+
+    Either row may be constructed or preconstructed. Swapping makes no
+    coefficient copies or allocations; self-swap leaves the state unchanged.
+    Pointers and references to coefficients still refer to the same objects,
+    now owned by the other row. They remain valid while that storage remains
+    alive and unmoved.
+  */
   void m_swap(DB_Row& y);
 
   //! Assigns the implementation of \p y to \p *this.
