@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -989,6 +990,387 @@ exact_pricing_competing_columns() {
   return true;
 }
 
+// All models below have one free parameter a:
+// A = a, B = (a + 2)/2, -3 <= a <= 2.
+// Coordinate nonnegativity changes the lower endpoint to 0 (A) or -2 (B).
+// Literal endpoints protect the result without prescribing a simplex basis.
+const MIP_Problem::Control_Parameter_Value nonnegative_pricings[] = {
+  MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+  MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+  MIP_Problem::PRICING_TEXTBOOK
+};
+
+Constraint_System
+nonnegative_segment(const Variable A, const Variable B,
+                    bool reverse = false, int scale = 1) {
+  Constraint_System constraints;
+  if (reverse) {
+    constraints.insert(scale*(A - 2*B) == -2*scale);
+    constraints.insert(A <= 2);
+    constraints.insert(A >= -3);
+  }
+  else {
+    constraints.insert(A >= -3);
+    constraints.insert(A <= 2);
+    constraints.insert(scale*(2*B - A) == 2*scale);
+  }
+  return constraints;
+}
+
+Linear_Expression
+nonnegative_cost(const Variable A, const Variable B, unsigned kind) {
+  switch (kind) {
+  case 0: return Linear_Expression(A);
+  case 1: return Linear_Expression(B);
+  case 2: return Linear_Expression(-3*A + 2*B + 1);
+  default: return Linear_Expression(Variable(5));
+  }
+}
+
+int
+nonnegative_twice_value(int a, unsigned kind) {
+  switch (kind) {
+  case 0: return 2*a;
+  case 1: return a + 2;
+  case 2: return -4*a + 6;
+  default: return a + 4;
+  }
+}
+
+Generator
+nonnegative_literal_point(dimension_type dimension,
+                          const Variable A, const Variable B,
+                          int a, bool sparse) {
+  Linear_Expression coordinates(2*a*A + (a + 2)*B);
+  if (sparse) {
+    // C=-1, D=2, U=A-1, V=(A+4)/2 in the added dimensions.
+    const Variable C(2), D(3), U(4), V(5);
+    coordinates += -2*C + 4*D + (2*a - 2)*U + (a + 4)*V;
+  }
+  coordinates.set_space_dimension(dimension);
+  return point(coordinates, 2);
+}
+
+bool
+nonnegative_literal_solution(MIP_Problem& problem, const Generator& expected,
+                            int twice_value,
+                            MIP_Problem::Control_Parameter_Value pricing,
+                            const char* label) {
+  if (!problem.OK() || problem.space_dimension() != expected.space_dimension()
+      || !problem.integer_space_dimensions().empty()
+      || problem.get_control_parameter(MIP_Problem::PRICING) != pricing
+      || problem.solve() != OPTIMIZED_MIP_PROBLEM)
+    return false;
+  const Generator& actual = problem.optimizing_point();
+  Coefficient numerator, denominator;
+  problem.optimal_value(numerator, denominator);
+  bool ok = actual.OK() && actual.is_point() && actual == expected
+    && denominator > 0 && 2*numerator == twice_value*denominator;
+  problem.evaluate_objective_function(actual, numerator, denominator);
+  ok = denominator > 0 && 2*numerator == twice_value*denominator
+    && problem.OK() && ok;
+  if (!ok) {
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    nout << label << ": actual=" << actual << ", expected=" << expected
+         << ", objective=" << numerator << '/' << denominator
+         << ", twice expected value=" << twice_value << '\n';
+  }
+  return ok;
+}
+
+bool
+nonnegative_stage(MIP_Problem& problem, const Constraint_System& constraints,
+                  dimension_type dimension, const Variable A, const Variable B,
+                  int a, unsigned objective, Optimization_Mode mode,
+                  MIP_Problem::Control_Parameter_Value pricing,
+                  const char* label, bool sparse = false) {
+  const Linear_Expression cost = nonnegative_cost(A, B, objective);
+  problem.set_objective_function(cost);
+  problem.set_optimization_mode(mode);
+  const Generator expected = nonnegative_literal_point(dimension, A, B,
+                                                       a, sparse);
+  const int twice_value = nonnegative_twice_value(a, objective);
+  if (!nonnegative_literal_solution(problem, expected, twice_value,
+                                    pricing, label))
+    return false;
+  // The fresh problem owns independently retained literal constraints.
+  // Both problems are checked against the endpoint oracle, not each other.
+  MIP_Problem fresh(dimension, constraints.begin(), constraints.end(), cost,
+                    mode);
+  fresh.set_control_parameter(pricing);
+  return nonnegative_literal_solution(fresh, expected, twice_value,
+                                       pricing, label);
+}
+
+void
+nonnegative_append(MIP_Problem& problem, Constraint_System& constraints,
+                   const Constraint& constraint) {
+  problem.add_constraint(constraint);
+  constraints.insert(constraint);
+}
+
+bool
+nonnegative_A_after_positive_optimum() {
+  const Variable A(0), B(1);
+  for (const auto pricing : nonnegative_pricings) {
+    for (const bool reverse : {false, true}) {
+      Constraint_System constraints = nonnegative_segment(A, B, reverse);
+      MIP_Problem problem(2, constraints.begin(), constraints.end(), A,
+                          MAXIMIZATION);
+      problem.set_control_parameter(pricing);
+      if (!nonnegative_stage(problem, constraints, 2, A, B, 2, 0,
+                             MAXIMIZATION, pricing, "positive A before cut"))
+        return false;
+      nonnegative_append(problem, constraints, A >= 0);
+      if (!nonnegative_stage(problem, constraints, 2, A, B, 0, 0,
+                             MINIMIZATION, pricing, "positive A after cut")
+          || !nonnegative_stage(problem, constraints, 2, A, B, 2, 1,
+                                MAXIMIZATION, pricing, "B after A cut")
+          || !nonnegative_stage(problem, constraints, 2, A, B, 0, 2,
+                                MAXIMIZATION, pricing, "reflected A objective"))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+nonnegative_A_after_negative_optimum() {
+  const Variable A(0), B(1);
+  for (const auto pricing : nonnegative_pricings) {
+    for (const int scale : {1, 2}) {
+      Constraint_System constraints = nonnegative_segment(A, B, true, scale);
+      MIP_Problem problem(2, constraints.begin(), constraints.end(), A,
+                          MINIMIZATION);
+      problem.set_control_parameter(pricing);
+      if (!nonnegative_stage(problem, constraints, 2, A, B, -3, 0,
+                             MINIMIZATION, pricing, "negative A before cut"))
+        return false;
+      nonnegative_append(problem, constraints, 3*A >= 0);
+      if (!nonnegative_stage(problem, constraints, 2, A, B, 0, 0,
+                             MINIMIZATION, pricing, "negative A after cut")
+          || !nonnegative_stage(problem, constraints, 2, A, B, 2, 0,
+                                MAXIMIZATION, pricing, "A mode reversal")
+          || !nonnegative_stage(problem, constraints, 2, A, B, 2, 2,
+                                MINIMIZATION, pricing, "negative-slope cost"))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+nonnegative_B_after_positive_optimum() {
+  const Variable A(0), B(1);
+  for (const auto pricing : nonnegative_pricings) {
+    Constraint_System constraints = nonnegative_segment(A, B);
+    MIP_Problem problem(2, constraints.begin(), constraints.end(), A,
+                        MAXIMIZATION);
+    problem.set_control_parameter(pricing);
+    if (!nonnegative_stage(problem, constraints, 2, A, B, 2, 0,
+                           MAXIMIZATION, pricing, "positive B before cut"))
+      return false;
+    nonnegative_append(problem, constraints, B >= 0);
+    if (!nonnegative_stage(problem, constraints, 2, A, B, -2, 0,
+                           MINIMIZATION, pricing, "positive B after cut")
+        || !nonnegative_stage(problem, constraints, 2, A, B, -2, 1,
+                              MINIMIZATION, pricing, "B zero endpoint")
+        || !nonnegative_stage(problem, constraints, 2, A, B, -2, 2,
+                              MAXIMIZATION, pricing, "reflected B objective"))
+      return false;
+  }
+  return true;
+}
+
+bool
+nonnegative_B_after_negative_optimum() {
+  const Variable A(0), B(1);
+  for (const auto pricing : nonnegative_pricings) {
+    Constraint_System constraints = nonnegative_segment(A, B, true);
+    MIP_Problem problem(2, constraints.begin(), constraints.end(), A,
+                        MINIMIZATION);
+    problem.set_control_parameter(pricing);
+    if (!nonnegative_stage(problem, constraints, 2, A, B, -3, 0,
+                           MINIMIZATION, pricing, "negative B before cut"))
+      return false;
+    nonnegative_append(problem, constraints, 2*B >= 0);
+    if (!nonnegative_stage(problem, constraints, 2, A, B, -2, 0,
+                           MINIMIZATION, pricing, "negative B after cut")
+        || !nonnegative_stage(problem, constraints, 2, A, B, -2, 2,
+                              MAXIMIZATION, pricing, "cost maximum after B cut")
+        || !nonnegative_stage(problem, constraints, 2, A, B, 2, 2,
+                              MINIMIZATION, pricing, "cost minimum after B cut"))
+      return false;
+  }
+  return true;
+}
+
+bool
+nonnegative_two_coordinate_orders() {
+  const Variable A(0), B(1);
+  for (const auto pricing : nonnegative_pricings) {
+    for (const bool first_A : {false, true}) {
+      Constraint_System constraints = nonnegative_segment(A, B);
+      MIP_Problem problem(2, constraints.begin(), constraints.end(), A,
+                          MINIMIZATION);
+      problem.set_control_parameter(pricing);
+      if (!nonnegative_stage(problem, constraints, 2, A, B, -3, 0,
+                             MINIMIZATION, pricing, "two cuts before merge"))
+        return false;
+      nonnegative_append(problem, constraints,
+                         first_A ? 2*A >= 0 : 3*B >= 0);
+      if (!nonnegative_stage(problem, constraints, 2, A, B,
+                             first_A ? 0 : -2, 0, MINIMIZATION, pricing,
+                             "first coordinate cut")) return false;
+      nonnegative_append(problem, constraints,
+                         first_A ? B >= 0 : A >= 0);
+      if (!nonnegative_stage(problem, constraints, 2, A, B, 0, 0,
+                             MINIMIZATION, pricing, "second coordinate cut")
+          || !nonnegative_stage(problem, constraints, 2, A, B, 2, 1,
+                                MAXIMIZATION, pricing, "two cuts upper endpoint"))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+nonnegative_pending_owned_copies() {
+  const Variable A(0), B(1);
+  for (const auto pricing : nonnegative_pricings) {
+    const Constraint_System initial = nonnegative_segment(A, B);
+    Constraint_System pending = initial;
+    MIP_Problem problem(2, initial.begin(), initial.end(), A, MAXIMIZATION);
+    problem.set_control_parameter(pricing);
+    if (!nonnegative_stage(problem, initial, 2, A, B, 2, 0,
+                           MAXIMIZATION, pricing, "copy source before cut"))
+      return false;
+    MIP_Problem untouched(problem);
+    nonnegative_append(problem, pending, B >= 0);
+    MIP_Problem copied(problem);
+    MIP_Problem assigned(2);
+    assigned = problem;
+    Constraint_System copied_constraints = pending;
+    nonnegative_append(copied, copied_constraints, A >= 0);
+    if (!nonnegative_stage(problem, pending, 2, A, B, -2, 0,
+                           MINIMIZATION, pricing, "pending source")
+        || !nonnegative_stage(copied, copied_constraints, 2, A, B, 0, 0,
+                              MINIMIZATION, pricing, "pending copy with A cut")
+        || !nonnegative_stage(assigned, pending, 2, A, B, -2, 0,
+                              MINIMIZATION, pricing, "pending assigned copy")
+        || !nonnegative_stage(untouched, initial, 2, A, B, -3, 0,
+                              MINIMIZATION, pricing, "untouched solved ancestor"))
+      return false;
+  }
+  return true;
+}
+
+bool
+nonnegative_sparse_dimension_extension() {
+  const Variable A(0), B(1), C(2), D(3), U(4), V(5);
+  for (const auto pricing : nonnegative_pricings) {
+    Constraint_System constraints = nonnegative_segment(A, B, true);
+    MIP_Problem problem(2, constraints.begin(), constraints.end(), A,
+                        MINIMIZATION);
+    problem.set_control_parameter(pricing);
+    if (!nonnegative_stage(problem, constraints, 2, A, B, -3, 0,
+                           MINIMIZATION, pricing, "before sparse extension"))
+      return false;
+    problem.add_space_dimensions_and_embed(4);
+    nonnegative_append(problem, constraints, C == -1);
+    nonnegative_append(problem, constraints, D == 2);
+    nonnegative_append(problem, constraints, U - A == -1);
+    nonnegative_append(problem, constraints, 2*V - A == 4);
+    if (!nonnegative_stage(problem, constraints, 6, A, B, -3, 0,
+                           MINIMIZATION, pricing, "new sparse coordinates", true))
+      return false;
+    nonnegative_append(problem, constraints, U >= 0);
+    if (!nonnegative_stage(problem, constraints, 6, A, B, 1, 0,
+                           MINIMIZATION, pricing, "sparse U cut", true))
+      return false;
+    nonnegative_append(problem, constraints, B >= 0);
+    if (!nonnegative_stage(problem, constraints, 6, A, B, 1, 0,
+                           MINIMIZATION, pricing, "redundant B cut", true)
+        || !nonnegative_stage(problem, constraints, 6, A, B, 2, 3,
+                              MAXIMIZATION, pricing, "sparse V maximum", true)
+        || !nonnegative_stage(problem, constraints, 6, A, B, 1, 3,
+                              MINIMIZATION, pricing, "sparse V minimum", true))
+      return false;
+  }
+  return true;
+}
+
+bool
+nonnegative_clear_and_coordinate_reconstruction() {
+  const Variable A(0), B(1);
+  for (const auto pricing : nonnegative_pricings) {
+    Constraint_System constraints = nonnegative_segment(A, B);
+    MIP_Problem problem(2, constraints.begin(), constraints.end(), A,
+                        MAXIMIZATION);
+    problem.set_control_parameter(pricing);
+    if (!nonnegative_stage(problem, constraints, 2, A, B, 2, 0,
+                           MAXIMIZATION, pricing, "before clear cut"))
+      return false;
+    nonnegative_append(problem, constraints, A >= 0);
+    if (!nonnegative_stage(problem, constraints, 2, A, B, 0, 0,
+                           MINIMIZATION, pricing, "before clear solution"))
+      return false;
+    MIP_Problem saved(problem);
+    problem.clear();
+    if (!problem.OK() || problem.space_dimension() != 0
+        || problem.constraints_begin() != problem.constraints_end()
+        || !problem.integer_space_dimensions().empty()) return false;
+    problem.add_space_dimensions_and_embed(2);
+    const Variable new_A(1), new_B(0);
+    Constraint_System rebuilt = nonnegative_segment(new_A, new_B, true, 2);
+    problem.add_constraints(rebuilt);
+    problem.set_control_parameter(pricing);
+    if (!nonnegative_stage(problem, rebuilt, 2, new_A, new_B, -3, 0,
+                           MINIMIZATION, pricing, "renumbered reconstructed model"))
+      return false;
+    nonnegative_append(problem, rebuilt, new_B >= 0);
+    if (!nonnegative_stage(problem, rebuilt, 2, new_A, new_B, -2, 0,
+                           MINIMIZATION, pricing, "renumbered B cut")
+        || !nonnegative_stage(problem, rebuilt, 2, new_A, new_B, 2, 0,
+                              MAXIMIZATION, pricing, "renumbered upper endpoint")
+        || !nonnegative_stage(saved, constraints, 2, A, B, 0, 0,
+                              MINIMIZATION, pricing, "owned copy survives clear"))
+      return false;
+  }
+  return true;
+}
+
+bool
+nonnegative_late_zero_coordinate_equalities() {
+  const Variable A(0), B(1);
+  for (const auto pricing : nonnegative_pricings) {
+    for (const bool zero_A : {false, true}) {
+      for (const bool initially_maximize : {false, true}) {
+        Constraint_System constraints = nonnegative_segment(A, B, true);
+        MIP_Problem problem(2, constraints.begin(), constraints.end(), A,
+                            initially_maximize ? MAXIMIZATION : MINIMIZATION);
+        problem.set_control_parameter(pricing);
+        if (!nonnegative_stage(problem, constraints, 2, A, B,
+                               initially_maximize ? 2 : -3, 0,
+                               initially_maximize ? MAXIMIZATION : MINIMIZATION,
+                               pricing, "before zero-coordinate equality"))
+          return false;
+        nonnegative_append(problem, constraints,
+                           zero_A ? 2*A == 0 : 3*B == 0);
+        const int expected_A = zero_A ? 0 : -2;
+        if (!nonnegative_stage(problem, constraints, 2, A, B, expected_A, 0,
+                               MINIMIZATION, pricing, "zero-coordinate A cost")
+            || !nonnegative_stage(problem, constraints, 2, A, B, expected_A, 2,
+                                  MAXIMIZATION, pricing,
+                                  "zero-coordinate reflected cost"))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+
 }
 
 // namespace
@@ -1007,4 +1389,13 @@ BEGIN_MAIN
   DO_TEST(textbook_pricing_optimum);
   DO_TEST(textbook_pricing_unbounded);
   DO_TEST(exact_pricing_competing_columns);
+  DO_TEST(nonnegative_A_after_positive_optimum);
+  DO_TEST(nonnegative_A_after_negative_optimum);
+  DO_TEST(nonnegative_B_after_positive_optimum);
+  DO_TEST(nonnegative_B_after_negative_optimum);
+  DO_TEST(nonnegative_two_coordinate_orders);
+  DO_TEST(nonnegative_pending_owned_copies);
+  DO_TEST(nonnegative_sparse_dimension_extension);
+  DO_TEST(nonnegative_clear_and_coordinate_reconstruction);
+  DO_TEST(nonnegative_late_zero_coordinate_equalities);
 END_MAIN
