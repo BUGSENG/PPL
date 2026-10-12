@@ -536,6 +536,12 @@ Interval<Boundary, Info>::empty_intersection_assign(const From& y) {
           : std::numeric_limits<Raw_Boundary>::infinity();
         stepped = assign_r(cut, std::nextafter(raw, toward), ROUND_NOT_NEEDED);
       }
+      else if (reverse_infinity
+               && std::numeric_limits<Boundary>::is_bounded) {
+        stepped = assign_r(cut, left ? std::numeric_limits<Boundary>::max()
+                                    : std::numeric_limits<Boundary>::min(),
+                           ROUND_NOT_NEEDED);
+      }
       else {
         // Integer endpoints have an immediate predecessor/successor.
         // Dense closed-only rational policies have no maximal cutoff;

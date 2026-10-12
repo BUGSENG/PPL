@@ -1803,6 +1803,48 @@ bool complement_checked_integer_finite_extremes() {
     && check_literal_complement(upper_cut,
            complement_half_line<ITV>(GREATER_OR_EQUAL, greatest));
 }
+// Held source-only control: the finite checked-integer domain has adjacent
+// representable cutoffs excluding each actual infinity singleton.
+bool held_closed_checked_integer_infinity_singleton_complements() {
+  using Boundary = Checked_Number<signed char, Extended_Integer_Number_Policy>;
+  using ITV = Interval<Boundary,
+    Interval_Info_Bitset<unsigned, Extended_Integer_Info_Policy>>;
+  Boundary minus, plus;
+  const Result minus_status = assign_r(minus, MINUS_INFINITY, ROUND_NOT_NEEDED);
+  const Result plus_status = assign_r(plus, PLUS_INFINITY, ROUND_NOT_NEEDED);
+  if (result_relation_class(minus_status) != V_EQ_MINUS_INFINITY
+      || result_relation_class(plus_status) != V_EQ_PLUS_INFINITY
+      || !is_minus_infinity(minus) || !is_plus_infinity(plus)) return false;
+  const Boundary least = std::numeric_limits<Boundary>::min();
+  const Boundary greatest = std::numeric_limits<Boundary>::max();
+  const ITV minus_singleton(minus), plus_singleton(plus);
+  if (!minus_singleton.OK() || !plus_singleton.OK()
+      || minus_singleton.is_empty() || plus_singleton.is_empty()
+      || !minus_singleton.is_singleton() || !plus_singleton.is_singleton()
+      || !is_minus_infinity(minus_singleton.lower())
+      || !is_minus_infinity(minus_singleton.upper())
+      || !is_plus_infinity(plus_singleton.lower())
+      || !is_plus_infinity(plus_singleton.upper())) return false;
+  const auto without_minus = complement_half_line<ITV>(GREATER_OR_EQUAL, least);
+  const auto without_plus = complement_half_line<ITV>(LESS_OR_EQUAL, greatest);
+  const ITV least_point(least), greatest_point(greatest);
+  if (!without_minus.OK() || !without_plus.OK()
+      || without_minus.is_empty() || without_plus.is_empty()
+      || !without_minus.contains(least_point)
+      || !without_minus.contains(greatest_point)
+      || !without_minus.contains(plus_singleton)
+      || !without_minus.is_disjoint_from(minus_singleton)
+      || !without_plus.contains(least_point)
+      || !without_plus.contains(greatest_point)
+      || !without_plus.contains(minus_singleton)
+      || !without_plus.is_disjoint_from(plus_singleton)) return false;
+  nout << "Held phase: complement of closed minus-infinity singleton\n";
+  bool ok = check_literal_complement(minus_singleton, without_minus);
+  nout << "Held phase: complement of closed plus-infinity singleton\n";
+  ok = check_literal_complement(plus_singleton, without_plus) && ok;
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1882,4 +1924,5 @@ BEGIN_MAIN
   DO_TEST(checked_integer_minus_infinity_singleton);
   DO_TEST(checked_integer_plus_infinity_singleton);
   DO_TEST(complement_checked_integer_finite_extremes);
+  DO_TEST(held_closed_checked_integer_infinity_singleton_complements);
 END_MAIN
