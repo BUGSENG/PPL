@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -533,6 +534,248 @@ test19() {
   return ok;
 }
 
+
+// This oracle uses the attained/unattained extrema of r*A+s*B on the
+// literal rectangle. It never calls an image or preimage operation.
+void
+matrix_image_range(NNC_Polyhedron& expected,
+                   const Linear_Expression& value, Relation_Symbol relation,
+                   int lower, int upper, bool lower_open, bool upper_open) {
+  if (relation == EQUAL || relation == GREATER_OR_EQUAL
+      || relation == GREATER_THAN) {
+    if (lower_open || relation == GREATER_THAN)
+      expected.add_constraint(value > lower);
+    else expected.add_constraint(value >= lower);
+  }
+  if (relation == EQUAL || relation == LESS_OR_EQUAL || relation == LESS_THAN) {
+    if (upper_open || relation == LESS_THAN)
+      expected.add_constraint(value < upper);
+    else expected.add_constraint(value <= upper);
+  }
+}
+
+template <typename PH>
+void
+matrix_image_cache(PH& input, int cache) {
+  if (cache == 1) {
+    PH generated(input.minimized_generators());
+    input = generated;
+  }
+  else if (cache == 2) {
+    input.minimized_constraints();
+    input.minimized_generators();
+  }
+}
+
+template <typename PH>
+bool
+matrix_overlap_image(int r, int s, int k, unsigned ends,
+                      Relation_Symbol relation, int cache) {
+  const Variable A(0), B(1), C(2);
+  PH actual(3);
+  actual.add_constraint(A >= -1);
+  if (ends & 1) actual.add_constraint(A < 2);
+  else actual.add_constraint(A <= 2);
+  if (ends & 2) actual.add_constraint(B > 0);
+  else actual.add_constraint(B >= 0);
+  actual.add_constraint(B <= 3);
+  actual.add_constraint(C >= 1);
+  actual.add_constraint(C <= 2);
+  matrix_image_cache(actual, cache);
+  const int lower = (r > 0 ? -r : 2*r) + (s > 0 ? 0 : 3*s);
+  const int upper = (r > 0 ? 2*r : -r) + (s > 0 ? 3*s : 0);
+  const bool lower_open = (r < 0 && (ends & 1)) || (s > 0 && (ends & 2));
+  const bool upper_open = (r > 0 && (ends & 1)) || (s < 0 && (ends & 2));
+  NNC_Polyhedron expected(3);
+  expected.add_constraint(C >= 1);
+  expected.add_constraint(C <= 2);
+  matrix_image_range(expected, 2*A - B - C - k, relation,
+                      lower, upper, lower_open, upper_open);
+  actual.generalized_affine_image(2*A - B, relation, r*A + s*B + C + k);
+  const bool ok = actual.OK() && actual.space_dimension() == 3
+    && NNC_Polyhedron(actual) == expected;
+  if (!ok) {
+    nout << "overlap image " << r << ',' << s << ',' << k << ',' << ends
+         << ',' << static_cast<int>(relation) << ',' << cache << '\n';
+    print_constraints(actual, "*** actual ***");
+    print_constraints(expected, "*** literal extremum image ***");
+  }
+  return ok;
+}
+
+bool
+overlapping_signed_image_matrix() {
+  bool ok = true;
+  for (int r : {-2, 1})
+    for (int s : {-1, 3})
+      for (int k : {-1, 2})
+        for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
+                                        GREATER_OR_EQUAL, GREATER_THAN}) {
+          for (unsigned ends = 0; ends != 4; ++ends)
+            ok = matrix_overlap_image<NNC_Polyhedron>
+              (r, s, k, ends, relation, 0) && ok;
+          if (relation != LESS_THAN && relation != GREATER_THAN)
+            ok = matrix_overlap_image<C_Polyhedron>
+              (r, s, k, 0, relation, 0) && ok;
+        }
+  return ok;
+}
+
+bool
+generator_first_image_attainment() {
+  bool ok = true;
+  // Opposite signs select the excluded lower-B or upper-A endpoint.
+  for (int cache : {1, 2})
+    for (unsigned ends : {1U, 2U, 3U})
+      for (Relation_Symbol relation : {LESS_OR_EQUAL, EQUAL, GREATER_OR_EQUAL})
+        ok = matrix_overlap_image<NNC_Polyhedron>
+          (1, -1, 2, ends, relation, cache) && ok;
+  for (int cache : {1, 2})
+    ok = matrix_overlap_image<C_Polyhedron>(-2, 3, -1, 0, EQUAL, cache) && ok;
+  return ok;
+}
+
+template <typename PH>
+bool
+matrix_disjoint_image(bool ray_input, Relation_Symbol relation, int cache) {
+  const Variable A(0), B(1), C(2);
+  PH actual(3);
+  actual.add_constraint(C >= 1);
+  if (!ray_input) actual.add_constraint(C <= 2);
+  actual.add_constraint(A >= C);
+  actual.add_constraint(A <= C + 1);
+  actual.add_constraint(B == 2*A - C);
+  matrix_image_cache(actual, cache);
+  NNC_Polyhedron expected(3);
+  expected.add_constraint(C >= 1);
+  if (!ray_input) expected.add_constraint(C <= 2);
+  matrix_image_range(expected, 2*A - 3*B + 2*C - 2, relation, 0, 0, false, false);
+  actual.generalized_affine_image(2*A - 3*B + 1, relation, -2*C + 3);
+  return actual.OK() && actual.space_dimension() == 3
+    && NNC_Polyhedron(actual) == expected;
+}
+
+bool
+disjoint_expression_image_fibers() {
+  bool ok = true;
+  for (bool ray_input : {false, true})
+    for (int cache : {0, 1, 2})
+      for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
+                                      GREATER_OR_EQUAL, GREATER_THAN}) {
+        ok = matrix_disjoint_image<NNC_Polyhedron>
+          (ray_input, relation, cache) && ok;
+        if (relation != LESS_THAN && relation != GREATER_THAN)
+          ok = matrix_disjoint_image<C_Polyhedron>
+            (ray_input, relation, cache) && ok;
+      }
+  return ok;
+}
+
+template <typename PH>
+bool
+matrix_constant_image(int k, Relation_Symbol relation, int cache) {
+  const Variable A(0), B(1), C(2);
+  PH actual(3);
+  actual.add_constraint(A >= -1);
+  actual.add_constraint(A <= 2);
+  actual.add_constraint(B >= 0);
+  actual.add_constraint(B <= 3);
+  actual.add_constraint(C == A + B);
+  matrix_image_cache(actual, cache);
+  NNC_Polyhedron expected(3);
+  expected.add_constraint(A >= -1);
+  expected.add_constraint(A <= 2);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(B <= 3);
+  expected.add_constraint(C == A + B);
+  // k relation 2*A-B is equivalent to k-2*A+B relation 0.
+  matrix_image_range(expected, k - 2*A + B, relation, 0, 0, false, false);
+  Linear_Expression lhs(k);
+  lhs.set_space_dimension(3);
+  actual.generalized_affine_image(lhs, relation, 2*A - B);
+  return actual.OK() && actual.space_dimension() == 3
+    && NNC_Polyhedron(actual) == expected;
+}
+
+bool
+constant_image_guard_matrix() {
+  bool ok = true;
+  for (int k : {-2, 0, 3})
+    for (int cache : {0, 1, 2})
+      for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
+                                      GREATER_OR_EQUAL, GREATER_THAN}) {
+        ok = matrix_constant_image<NNC_Polyhedron>(k, relation, cache) && ok;
+        if (relation != LESS_THAN && relation != GREATER_THAN)
+          ok = matrix_constant_image<C_Polyhedron>(k, relation, cache) && ok;
+      }
+  return ok;
+}
+
+bool
+pending_empty_expression_image_routes() {
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (bool marked : {false, true})
+    for (int route : {0, 1, 2})
+      for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
+                                      GREATER_OR_EQUAL, GREATER_THAN}) {
+        NNC_Polyhedron actual(3, marked ? EMPTY : UNIVERSE);
+        if (!marked) {
+          actual.add_constraint(A + B >= 2);
+          actual.add_constraint(A + B <= 1);
+        }
+        // No observer is invoked before the pending contradiction reaches
+        // the common-variable, disjoint-variable or constant-lhs dispatch.
+        Linear_Expression lhs(route == 2 ? Linear_Expression(1) : A + B);
+        lhs.set_space_dimension(3);
+        const Linear_Expression rhs(route == 0 ? A + C : Linear_Expression(C));
+        actual.generalized_affine_image(lhs, relation, rhs);
+        ok = actual.is_empty() && actual.space_dimension() == 3
+          && actual.OK() && ok;
+      }
+  return ok;
+}
+
+bool
+sequential_overlapping_image_histories() {
+  const Variable A(0), B(1), C(2), D(3);
+  bool ok = true;
+  for (int k : {-1, 2})
+    for (unsigned ends = 0; ends != 4; ++ends)
+      for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
+                                      GREATER_OR_EQUAL, GREATER_THAN}) {
+        NNC_Polyhedron actual(4);
+        actual.add_constraint(A >= -1);
+        actual.add_constraint(A <= 2);
+        actual.add_constraint(B >= 0);
+        actual.add_constraint(B <= 3);
+        if (ends & 1) actual.add_constraint(C > 1);
+        else actual.add_constraint(C >= 1);
+        if (ends & 2) actual.add_constraint(C < 2);
+        else actual.add_constraint(C <= 2);
+        actual.add_constraint(D == 7);
+        actual.generalized_affine_image(A + B, EQUAL, 2*A - B + C + k);
+        NNC_Polyhedron first(4);
+        if (ends & 1) first.add_constraint(C > 1);
+        else first.add_constraint(C >= 1);
+        if (ends & 2) first.add_constraint(C < 2);
+        else first.add_constraint(C <= 2);
+        first.add_constraint(D == 7);
+        first.add_constraint(A + B - C - k >= -5);
+        first.add_constraint(A + B - C - k <= 4);
+        const bool first_ok = NNC_Polyhedron(actual) == first && actual.OK();
+        actual.generalized_affine_image(B + C, relation, A - B + 2*C);
+        NNC_Polyhedron second(4);
+        second.add_constraint(D == 7);
+        matrix_image_range(second, B + C - 2*A + k, relation,
+                            -3, 7, ends & 1, ends & 2);
+        const bool second_ok = NNC_Polyhedron(actual) == second && actual.OK()
+          && actual.space_dimension() == 4;
+        ok = first_ok && second_ok && ok;
+      }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -555,4 +798,10 @@ BEGIN_MAIN
   DO_TEST(test17);
   DO_TEST(test18);
   DO_TEST(test19);
+  DO_TEST(overlapping_signed_image_matrix);
+  DO_TEST(generator_first_image_attainment);
+  DO_TEST(disjoint_expression_image_fibers);
+  DO_TEST(constant_image_guard_matrix);
+  DO_TEST(pending_empty_expression_image_routes);
+  DO_TEST(sequential_overlapping_image_histories);
 END_MAIN
