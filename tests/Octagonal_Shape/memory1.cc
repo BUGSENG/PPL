@@ -21,6 +21,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include "throw_on_allocation.hh"
 #include "OR_Matrix_defs.hh"
+#include <iterator>
+#include <type_traits>
 
 namespace {
 
@@ -62,6 +64,12 @@ test01() {
 typedef Checked_Number<int, Extended_Number_Policy> Iterator_Number;
 typedef OR_Matrix<Iterator_Number> Iterator_Matrix;
 
+static_assert(std::is_same<
+                std::iterator_traits<Iterator_Matrix::row_iterator>
+                  ::iterator_category,
+                std::random_access_iterator_tag>::value,
+              "OR matrix rows advertise random access");
+
 void
 fill_literal_matrix(Iterator_Matrix& matrix) {
   for (dimension_type row = 0; row < matrix.num_rows(); ++row) {
@@ -87,6 +95,71 @@ has_literal_matrix_row(const Iterator_Matrix& matrix,
     if (matrix[row][column].raw_value() != marker
         || (*iterator)[column].raw_value() != marker)
       return false;
+  }
+  return true;
+}
+
+bool
+constructed_mutable_end_predecessor() {
+  for (dimension_type dimensions : {1U, 2U, 3U}) {
+    Iterator_Matrix matrix(dimensions);
+    fill_literal_matrix(matrix);
+    Iterator_Matrix::row_iterator iterator = matrix.row_end();
+    if (iterator.index() != 2*dimensions)
+      return false;
+    nout << "mutable constructed end: before decrement" << std::endl;
+    --iterator;
+    if (!has_literal_matrix_row(matrix, iterator, 2*dimensions - 1))
+      return false;
+  }
+  return true;
+}
+
+bool
+constructed_const_end_and_mutable_conversion() {
+  for (dimension_type dimensions : {1U, 2U, 3U}) {
+    Iterator_Matrix matrix(dimensions);
+    fill_literal_matrix(matrix);
+    const Iterator_Matrix& constant = matrix;
+    Iterator_Matrix::const_row_iterator direct = constant.row_end();
+    nout << "const constructed end: before decrement" << std::endl;
+    --direct;
+    if (!has_literal_matrix_row(constant, direct, 2*dimensions - 1))
+      return false;
+    Iterator_Matrix::row_iterator mutable_end = matrix.row_end();
+    Iterator_Matrix::const_row_iterator converted(mutable_end);
+    // Both iterator views borrow the same live, unchanged matrix.
+    --converted;
+    if (!has_literal_matrix_row(constant, converted, 2*dimensions - 1))
+      return false;
+    converted = mutable_end;
+    std::advance(converted, -1L);
+    if (!has_literal_matrix_row(constant, converted, 2*dimensions - 1))
+      return false;
+  }
+  return true;
+}
+
+bool
+constructed_end_minus_valid_offsets() {
+  for (dimension_type dimensions : {1U, 2U, 3U}) {
+    Iterator_Matrix matrix(dimensions);
+    fill_literal_matrix(matrix);
+    const Iterator_Matrix& constant = matrix;
+    const dimension_type rows = 2*dimensions;
+    const Iterator_Matrix::row_iterator mutable_end = matrix.row_end();
+    const Iterator_Matrix::const_row_iterator const_end = constant.row_end();
+    if (mutable_end - matrix.row_begin() != static_cast<long>(rows)
+        || const_end - constant.row_begin() != static_cast<long>(rows))
+      return false;
+    for (dimension_type offset = 1; offset <= rows; ++offset) {
+      const long distance = static_cast<long>(offset);
+      const Iterator_Matrix::row_iterator mutable_row = mutable_end - distance;
+      const Iterator_Matrix::const_row_iterator const_row = const_end - distance;
+      if (!has_literal_matrix_row(matrix, mutable_row, rows - offset)
+          || !has_literal_matrix_row(constant, const_row, rows - offset))
+        return false;
+    }
   }
   return true;
 }
@@ -122,5 +195,8 @@ forward_reached_end_bidirectional_history() {
 
 BEGIN_MAIN
   DO_TEST(test01);
+  DO_TEST(constructed_mutable_end_predecessor);
+  DO_TEST(constructed_const_end_and_mutable_conversion);
+  DO_TEST(constructed_end_minus_valid_offsets);
   DO_TEST(forward_reached_end_bidirectional_history);
 END_MAIN

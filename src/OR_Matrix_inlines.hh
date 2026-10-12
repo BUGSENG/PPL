@@ -126,8 +126,8 @@ inline
 OR_Matrix<T>::any_row_iterator<U>
 ::any_row_iterator(const dimension_type n_rows)
   : value(),
-    e(n_rows)
-    // Field `i' is intentionally not initialized here.
+    e(n_rows),
+    i(OR_Matrix<T>::row_first_element_index(n_rows))
 {
 #if PPL_OR_MATRIX_EXTRA_DEBUG
   // Turn `value' into a valid object.
@@ -395,7 +395,7 @@ OR_Matrix<T>::row_begin() {
 template <typename T>
 inline typename OR_Matrix<T>::row_iterator
 OR_Matrix<T>::row_end() {
-  return row_iterator(num_rows());
+  return num_rows() == 0 ? row_iterator(0) : row_begin() + num_rows();
 }
 
 template <typename T>
@@ -407,7 +407,7 @@ OR_Matrix<T>::row_begin() const {
 template <typename T>
 inline typename OR_Matrix<T>::const_row_iterator
 OR_Matrix<T>::row_end() const {
-  return const_row_iterator(num_rows());
+  return num_rows() == 0 ? const_row_iterator(0) : row_begin() + num_rows();
 }
 
 template <typename T>
