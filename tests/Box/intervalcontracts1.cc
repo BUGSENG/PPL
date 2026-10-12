@@ -1334,6 +1334,416 @@ translated_universal_strict_touching_cutoff() {
   return true;
 }
 
+// Complement construction is an inward operation. These literal half-lines
+// distinguish policy-supported openness from a strict finite interior cutoff.
+template <typename ITV, typename Cut>
+ITV complement_half_line(Relation_Symbol relation, const Cut& cut) {
+  ITV result(UNIVERSE);
+  result.add_constraint(i_constraint(relation, cut, true));
+  return result;
+}
+
+template <typename To, typename Context>
+bool check_literal_complement(const Context& context, const To& expected) {
+  const Context saved(context);
+  for (bool initially_empty : {false, true}) {
+    To actual(initially_empty ? EMPTY : UNIVERSE);
+    actual.empty_intersection_assign(context);
+    if (!actual.OK() || actual != expected
+        || !actual.is_disjoint_from(context) || context != saved) {
+      nout << "Complement literal mismatch: context=" << context
+           << " actual=" << actual << " expected=" << expected << '\n';
+      return false;
+    }
+  }
+  // The public contract explicitly permits the source to alias the result.
+  if constexpr (std::is_same<To, Context>::value) {
+    To alias(context);
+    alias.empty_intersection_assign(alias);
+    if (!alias.OK() || alias != expected) return false;
+  }
+  return context.OK() && expected.OK();
+}
+
+Rational_Interval complement_rational_context(const mpq_class& lo,
+                                              const mpq_class& hi,
+                                              bool open_lo, bool open_hi) {
+  Rational_Interval result(UNIVERSE);
+  result.build(i_constraint(open_lo ? GREATER_THAN : GREATER_OR_EQUAL, lo, true),
+               i_constraint(open_hi ? LESS_THAN : LESS_OR_EQUAL, hi, true));
+  return result;
+}
+
+bool complement_rational_translated_endpoints() {
+  for (int shift : {-9, 0, 6}) {
+    const mpq_class lo = mpq_class(shift) - mpq_class(7, 3);
+    const mpq_class hi = mpq_class(shift) + mpq_class(5, 4);
+    for (bool open_lo : {false, true}) {
+      for (bool open_hi : {false, true}) {
+        const auto context = complement_rational_context(lo, hi,
+                                                         open_lo, open_hi);
+        const auto expected = complement_half_line<Rational_Interval>
+          (open_lo ? LESS_OR_EQUAL : LESS_THAN, lo);
+        if (!check_literal_complement(context, expected)) return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool complement_rational_singletons() {
+  for (const mpq_class& cut : {mpq_class(-7, 3), mpq_class(0), mpq_class(5, 4)}) {
+    const Rational_Interval context(cut);
+    const auto expected = complement_half_line<Rational_Interval>(LESS_THAN, cut);
+    if (!check_literal_complement(context, expected)) return false;
+  }
+  return true;
+}
+
+bool complement_rational_right_half_lines() {
+  for (int shift : {-8, 0, 11}) {
+    const mpq_class cut = mpq_class(shift) + mpq_class(1, 3);
+    for (bool open : {false, true}) {
+      const auto context = complement_half_line<Rational_Interval>
+        (open ? LESS_THAN : LESS_OR_EQUAL, cut);
+      const auto expected = complement_half_line<Rational_Interval>
+        (open ? GREATER_OR_EQUAL : GREATER_THAN, cut);
+      if (!check_literal_complement(context, expected)) return false;
+    }
+  }
+  return true;
+}
+
+template <typename ITV>
+bool complement_degenerate_history() {
+  ITV value(0);
+  value.empty_intersection_assign(ITV(EMPTY));
+  if (!value.OK() || !value.is_universe()) return false;
+  value.empty_intersection_assign(ITV(UNIVERSE));
+  if (!value.OK() || !value.is_empty()) return false;
+  value.empty_intersection_assign(value);
+  if (!value.OK() || !value.is_universe()) return false;
+  value.empty_intersection_assign(value);
+  return value.OK() && value.is_empty()
+    && check_literal_complement(ITV(EMPTY), ITV(UNIVERSE))
+    && check_literal_complement(ITV(UNIVERSE), ITV(EMPTY));
+}
+
+bool complement_empty_universe_histories() {
+  return complement_degenerate_history<Rational_Interval>()
+    && complement_degenerate_history<Closed_Rational>()
+    && complement_degenerate_history<Integer_Interval>()
+    && complement_degenerate_history<Native_Integer>();
+}
+
+bool complement_closed_rational_left_cutoffs() {
+  for (const mpq_class& cut : {mpq_class(-7, 3), mpq_class(0), mpq_class(5, 4)}) {
+    for (bool open : {false, true}) {
+      const auto context = complement_rational_context(cut, cut + 2,
+                                                       open, false);
+      // At an excluded context endpoint, c itself is allowed. Otherwise a
+      // dense closed-only policy deliberately moves one unit inward.
+      const mpq_class endpoint = open ? cut : cut - 1;
+      const auto expected = complement_half_line<Closed_Rational>
+        (LESS_OR_EQUAL, endpoint);
+      if (!check_literal_complement(context, expected)) return false;
+    }
+    const auto same_policy = bounded<Closed_Rational>(-2, 3);
+    const auto expected = complement_half_line<Closed_Rational>(LESS_OR_EQUAL, -3);
+    if (!check_literal_complement(same_policy, expected)) return false;
+  }
+  return true;
+}
+
+bool complement_closed_rational_right_cutoffs() {
+  for (const mpq_class& cut : {mpq_class(-5, 4), mpq_class(0), mpq_class(7, 3)}) {
+    for (bool open : {false, true}) {
+      const auto context = complement_half_line<Rational_Interval>
+        (open ? LESS_THAN : LESS_OR_EQUAL, cut);
+      const mpq_class endpoint = open ? cut : cut + 1;
+      const auto expected = complement_half_line<Closed_Rational>
+        (GREATER_OR_EQUAL, endpoint);
+      if (!check_literal_complement(context, expected)) return false;
+    }
+  }
+  const auto context = complement_half_line<Closed_Rational>(LESS_OR_EQUAL, -2);
+  const auto expected = complement_half_line<Closed_Rational>(GREATER_OR_EQUAL, -1);
+  return check_literal_complement(context, expected);
+}
+
+struct Complement_Integer_Cut {
+  long numerator;
+  unsigned long denominator;
+  int floor;
+  int ceiling;
+};
+const Complement_Integer_Cut complement_integer_cuts[] = {
+  {-7, 3, -3, -2}, {-1, 3, -1, 0}, {1, 3, 0, 1}, {7, 3, 2, 3},
+  {-3, 4, -1, 0}, {3, 4, 0, 1}, {-2, 1, -2, -2}, {3, 1, 3, 3}
+};
+
+template <typename ITV>
+bool complement_integer_cutoff_matrix(bool left) {
+  for (const auto& row : complement_integer_cuts) {
+    const mpq_class cut(row.numerator, row.denominator);
+    for (bool open : {false, true}) {
+      const auto context = left
+        ? complement_rational_context(cut, cut + 2, open, false)
+        : complement_half_line<Rational_Interval>
+            (open ? LESS_THAN : LESS_OR_EQUAL, cut);
+      // Literal floor/ceiling values are checked in the mathematical packet.
+      // Only an exact closed context cutoff requires one further integer step.
+      const bool exclude_exact = row.denominator == 1 && !open;
+      const int endpoint = left ? row.floor - (exclude_exact ? 1 : 0)
+                                : row.ceiling + (exclude_exact ? 1 : 0);
+      const auto expected = complement_half_line<ITV>
+        (left ? LESS_OR_EQUAL : GREATER_OR_EQUAL, endpoint);
+      if (!check_literal_complement(context, expected)) return false;
+    }
+  }
+  return true;
+}
+
+bool complement_integer_left_fractional_cuts() {
+  return complement_integer_cutoff_matrix<Integer_Interval>(true);
+}
+bool complement_integer_right_fractional_cuts() {
+  return complement_integer_cutoff_matrix<Integer_Interval>(false);
+}
+
+bool complement_native_integer_range_fallbacks() {
+  const int least = std::numeric_limits<int>::min();
+  const int greatest = std::numeric_limits<int>::max();
+  for (int upper : {-2, 0, greatest - 1}) {
+    const auto context = bounded<Native_Integer>(least, upper);
+    const auto expected = complement_half_line<Native_Integer>
+      (GREATER_OR_EQUAL, upper + 1);
+    if (!check_literal_complement(context, expected)) return false;
+  }
+  const auto context = bounded<Native_Integer>(least + 1, greatest);
+  const Native_Integer expected(least);
+  return check_literal_complement(context, expected)
+    && check_literal_complement(Native_Integer(UNIVERSE), Native_Integer(EMPTY));
+}
+
+bool complement_native_integer_fractional_cuts() {
+  return complement_integer_cutoff_matrix<Native_Integer>(true)
+    && complement_integer_cutoff_matrix<Native_Integer>(false);
+}
+
+// Recover the exact rational represented by a finite native binary payload.
+// This oracle uses standard frexp/ldexp and integer bit accumulation, with no
+// PPL conversion or result flag involved. Every extracted operation is exact.
+template <typename F>
+mpq_class complement_binary_payload(F value) {
+  int exponent = 0;
+  const bool negative = value < F(0);
+  F fraction = std::frexp(negative ? -value : value, &exponent);
+  mpz_class numerator(0), denominator(1);
+  for (int bit = 0; bit != std::numeric_limits<F>::digits; ++bit) {
+    fraction = std::ldexp(fraction, 1);
+    numerator *= 2;
+    if (fraction >= F(1)) {
+      ++numerator;
+      fraction -= F(1);
+    }
+  }
+  const int shift = exponent - std::numeric_limits<F>::digits;
+  if (shift >= 0) {
+    mpz_mul_2exp(numerator.get_mpz_t(), numerator.get_mpz_t(),
+                 static_cast<unsigned>(shift));
+  }
+  else {
+    mpz_mul_2exp(denominator.get_mpz_t(), denominator.get_mpz_t(),
+                 static_cast<unsigned>(-shift));
+  }
+  if (negative) numerator = -numerator;
+  mpq_class result(numerator, denominator);
+  result.canonicalize();
+  return result;
+}
+
+template <typename F, typename Policy>
+bool complement_native_dyadic_matrix(bool left) {
+  using ITV = Interval<F, Interval_Info_Bitset<unsigned, Policy>>;
+  for (int shift : {-8, 0, 8}) {
+    const F native_cut = F(shift) + F(0.75);
+    const mpq_class cut = mpq_class(shift) + mpq_class(3, 4);
+    if (complement_binary_payload(native_cut) != cut) return false;
+    for (bool open : {false, true}) {
+      const auto context = left
+        ? complement_rational_context(cut, cut + 2, open, false)
+        : complement_half_line<Rational_Interval>
+            (open ? LESS_THAN : LESS_OR_EQUAL, cut);
+      const bool endpoint_open = Policy::store_open && !open;
+      const F endpoint = !Policy::store_open && !open
+        ? std::nextafter(native_cut, left
+                           ? -std::numeric_limits<F>::infinity()
+                           : std::numeric_limits<F>::infinity())
+        : native_cut;
+      const Relation_Symbol relation = left
+        ? (endpoint_open ? LESS_THAN : LESS_OR_EQUAL)
+        : (endpoint_open ? GREATER_THAN : GREATER_OR_EQUAL);
+      const auto expected = complement_half_line<ITV>(relation, endpoint);
+      if (!check_literal_complement(context, expected)) return false;
+    }
+  }
+  return true;
+}
+
+template <typename F, typename Policy>
+bool complement_native_fractional_matrix(bool left) {
+  using ITV = Interval<F, Interval_Info_Bitset<unsigned, Policy>>;
+  for (int shift : {-8, 0, 8}) {
+    for (int sign : {-1, 1}) {
+      const mpq_class cut = mpq_class(shift) + mpq_class(sign, 3);
+      for (bool open : {false, true}) {
+        const auto context = left
+          ? complement_rational_context(cut, cut + 2, open, false)
+          : complement_half_line<Rational_Interval>
+              (open ? LESS_THAN : LESS_OR_EQUAL, cut);
+        const auto saved = context;
+        ITV actual(UNIVERSE);
+        actual.empty_intersection_assign(context);
+        if (!actual.OK() || actual.is_empty()
+            || !actual.is_disjoint_from(context) || context != saved)
+          return false;
+        const F endpoint = left ? actual.upper() : actual.lower();
+        if (!std::isfinite(endpoint)
+            || (left ? actual.upper_is_open() : actual.lower_is_open()))
+          return false;
+        const mpq_class represented = complement_binary_payload(endpoint);
+        const F neighbor = std::nextafter(endpoint, left
+          ? std::numeric_limits<F>::infinity()
+          : -std::numeric_limits<F>::infinity());
+        const mpq_class adjacent = complement_binary_payload(neighbor);
+        // A non-dyadic cutoff cannot equal a finite binary endpoint. These
+        // exact comparisons prove both disjointness and the inward neighbor.
+        if (left ? !(represented < cut && cut < adjacent)
+                 : !(adjacent < cut && cut < represented)) return false;
+        const auto expected = complement_half_line<ITV>
+          (left ? LESS_OR_EQUAL : GREATER_OR_EQUAL, endpoint);
+        if (actual != expected) return false;
+        ITV after_empty(EMPTY);
+        after_empty.empty_intersection_assign(context);
+        if (after_empty != actual || !after_empty.OK()) return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename F>
+bool complement_native_overflow_matrix() {
+  using Closed = Interval<F, Interval_Info_Bitset<unsigned, Native_Closed_Policy>>;
+  using Open = Interval<F, Interval_Info_Bitset<unsigned, Native_Open_Policy>>;
+  mpz_class magnitude(1);
+  mpz_mul_2exp(magnitude.get_mpz_t(), magnitude.get_mpz_t(),
+               static_cast<unsigned>(std::numeric_limits<F>::max_exponent + 32));
+  const mpq_class huge(magnitude);
+  const auto above = complement_rational_context(huge, huge + 1, false, false);
+  const auto below = complement_rational_context(-huge - 1, -huge, false, false);
+  const F greatest = std::numeric_limits<F>::max();
+  // All finite native values lie below +huge and above -huge. The preferred
+  // representable components end at +max or start at -max, respectively.
+  return check_literal_complement(above,
+           complement_half_line<Closed>(LESS_OR_EQUAL, greatest))
+    && check_literal_complement(above,
+           complement_half_line<Open>(LESS_OR_EQUAL, greatest))
+    && check_literal_complement(below,
+           complement_half_line<Closed>(GREATER_OR_EQUAL, -greatest))
+    && check_literal_complement(below,
+           complement_half_line<Open>(GREATER_OR_EQUAL, -greatest));
+}
+
+template <typename F>
+bool complement_native_infinity_matrix() {
+  using Open = Interval<F, Interval_Info_Bitset<unsigned, Extended_Open_Policy>>;
+  using Closed = Interval<F,
+    Interval_Info_Bitset<unsigned, Private_Extended_Closed_Policy>>;
+  using Real = Interval<F, Interval_Info_Bitset<unsigned, Native_Open_Policy>>;
+  const F infinity = std::numeric_limits<F>::infinity();
+  const F greatest = std::numeric_limits<F>::max();
+  const Open minus(-infinity), plus(infinity);
+  if (!check_literal_complement(minus,
+        complement_half_line<Open>(GREATER_THAN, -infinity))
+      || !check_literal_complement(plus,
+        complement_half_line<Open>(LESS_THAN, infinity))
+      || !check_literal_complement(minus, Real(UNIVERSE))
+      || !check_literal_complement(plus, Real(UNIVERSE))) return false;
+  Open finite_line(UNIVERSE);
+  finite_line.remove_inf();
+  finite_line.remove_sup();
+  if (!check_literal_complement(finite_line, minus)) return false;
+  Open contains_minus(UNIVERSE);
+  contains_minus.remove_sup();
+  if (!check_literal_complement(contains_minus, plus)) return false;
+  if (!check_literal_complement(Open(UNIVERSE), Open(EMPTY))) return false;
+  // Closed native policies exclude an infinity point by its finite neighbor.
+  const Closed closed_minus(-infinity), closed_plus(infinity);
+  const auto above_minus = complement_half_line<Closed>
+    (GREATER_OR_EQUAL, -greatest);
+  const auto below_plus = complement_half_line<Closed>
+    (LESS_OR_EQUAL, greatest);
+  const auto finite_context = bounded<Closed>(-2, 3);
+  const auto expected_left = complement_half_line<Closed>
+    (LESS_OR_EQUAL, std::nextafter(F(-2), -infinity));
+  return check_literal_complement(closed_minus, above_minus)
+    && check_literal_complement(closed_plus, below_plus)
+    && check_literal_complement(finite_context, expected_left)
+    && check_literal_complement(Closed(UNIVERSE), Closed(EMPTY));
+}
+
+template <typename F>
+bool complement_floating_lane(unsigned group) {
+  if (group == 0) return complement_native_dyadic_matrix<F, Native_Closed_Policy>(true);
+  if (group == 1) return complement_native_dyadic_matrix<F, Native_Closed_Policy>(false);
+  if (group == 2) return complement_native_dyadic_matrix<F, Native_Open_Policy>(true)
+    && complement_native_dyadic_matrix<F, Native_Open_Policy>(false);
+  if (group == 3) return complement_native_fractional_matrix<F, Native_Closed_Policy>(true)
+    && complement_native_fractional_matrix<F, Native_Open_Policy>(true);
+  if (group == 4) return complement_native_fractional_matrix<F, Native_Closed_Policy>(false)
+    && complement_native_fractional_matrix<F, Native_Open_Policy>(false);
+  if (group == 5) return complement_native_overflow_matrix<F>();
+  return complement_native_infinity_matrix<F>();
+}
+
+bool complement_supported_floating_lane(unsigned group) {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = complement_floating_lane<float>(group) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = complement_floating_lane<double>(group) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = complement_floating_lane<long double>(group) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+bool complement_native_closed_dyadic_left() {
+  return complement_supported_floating_lane(0);
+}
+bool complement_native_closed_dyadic_right() {
+  return complement_supported_floating_lane(1);
+}
+bool complement_native_open_dyadic_cutoffs() {
+  return complement_supported_floating_lane(2);
+}
+bool complement_native_fractional_left_neighbors() {
+  return complement_supported_floating_lane(3);
+}
+bool complement_native_fractional_right_neighbors() {
+  return complement_supported_floating_lane(4);
+}
+bool complement_native_finite_range_overflows() {
+  return complement_supported_floating_lane(5);
+}
+bool complement_native_actual_infinity_points() {
+  return complement_supported_floating_lane(6);
+}
+
 bool checked_integer_minus_infinity_singleton() {
   using Boundary = Checked_Number<signed char, Extended_Integer_Number_Policy>;
   using ITV = Interval<Boundary,
@@ -1362,6 +1772,37 @@ bool checked_integer_plus_infinity_singleton() {
     && is_plus_infinity(interval.upper());
 }
 
+bool complement_checked_integer_finite_extremes() {
+  using Boundary = Checked_Number<signed char, Extended_Integer_Number_Policy>;
+  using ITV = Interval<Boundary,
+    Interval_Info_Bitset<unsigned, Extended_Integer_Info_Policy>>;
+  const Boundary least = std::numeric_limits<Boundary>::min();
+  const Boundary greatest = std::numeric_limits<Boundary>::max();
+  Boundary minus, plus;
+  const Result minus_status = assign_r(minus, MINUS_INFINITY, ROUND_NOT_NEEDED);
+  const Result plus_status = assign_r(plus, PLUS_INFINITY, ROUND_NOT_NEEDED);
+  if (result_relation_class(minus_status) != V_EQ_MINUS_INFINITY
+      || result_relation_class(plus_status) != V_EQ_PLUS_INFINITY) return false;
+  const ITV minus_singleton(minus), plus_singleton(plus);
+  ITV finite_range(UNIVERSE);
+  finite_range.build(i_constraint(GREATER_OR_EQUAL, least),
+                     i_constraint(LESS_OR_EQUAL, greatest));
+  if (!check_literal_complement(finite_range, minus_singleton)) return false;
+  const auto upper_ray = complement_half_line<ITV>(GREATER_OR_EQUAL, least);
+  const auto lower_ray = complement_half_line<ITV>(LESS_OR_EQUAL, greatest);
+  if (!check_literal_complement(upper_ray, minus_singleton)
+      || !check_literal_complement(lower_ray, plus_singleton)) return false;
+  const Boundary after_least(static_cast<int>(least.raw_value()) + 1,
+                             ROUND_NOT_NEEDED);
+  const Boundary before_greatest(static_cast<int>(greatest.raw_value()) - 1,
+                                ROUND_NOT_NEEDED);
+  const auto lower_cut = complement_half_line<ITV>(GREATER_OR_EQUAL, after_least);
+  const auto upper_cut = complement_half_line<ITV>(LESS_OR_EQUAL, before_greatest);
+  return check_literal_complement(lower_cut,
+           complement_half_line<ITV>(LESS_OR_EQUAL, least))
+    && check_literal_complement(upper_cut,
+           complement_half_line<ITV>(GREATER_OR_EQUAL, greatest));
+}
 } // namespace
 
 BEGIN_MAIN
@@ -1421,6 +1862,24 @@ BEGIN_MAIN
   DO_TEST(translated_universal_already_above_cutoff);
   DO_TEST(translated_universal_nonstrict_touching_cutoff);
   DO_TEST(translated_universal_strict_touching_cutoff);
+  DO_TEST(complement_rational_translated_endpoints);
+  DO_TEST(complement_rational_singletons);
+  DO_TEST(complement_rational_right_half_lines);
+  DO_TEST(complement_empty_universe_histories);
+  DO_TEST(complement_closed_rational_left_cutoffs);
+  DO_TEST(complement_closed_rational_right_cutoffs);
+  DO_TEST(complement_integer_left_fractional_cuts);
+  DO_TEST(complement_integer_right_fractional_cuts);
+  DO_TEST(complement_native_integer_range_fallbacks);
+  DO_TEST(complement_native_integer_fractional_cuts);
+  DO_TEST(complement_native_closed_dyadic_left);
+  DO_TEST(complement_native_closed_dyadic_right);
+  DO_TEST(complement_native_open_dyadic_cutoffs);
+  DO_TEST(complement_native_fractional_left_neighbors);
+  DO_TEST(complement_native_fractional_right_neighbors);
+  DO_TEST(complement_native_finite_range_overflows);
+  DO_TEST(complement_native_actual_infinity_points);
   DO_TEST(checked_integer_minus_infinity_singleton);
   DO_TEST(checked_integer_plus_infinity_singleton);
+  DO_TEST(complement_checked_integer_finite_extremes);
 END_MAIN
