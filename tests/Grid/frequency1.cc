@@ -517,6 +517,16 @@ held_nearest_shifted_frequency_value() {
   return input.OK();
 }
 
+bool
+held_undefined_frequency_preserves_output_arguments() {
+  const Variable A(0);
+  const Grid universe(1);
+  Coefficient fn = 97, fd = 101, vn = 103, vd = 107;
+  const bool defined = universe.frequency(A, fn, fd, vn, vd);
+  return !defined && fn == 97 && fd == 101 && vn == 103 && vd == 107
+    && universe.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -542,4 +552,5 @@ BEGIN_MAIN
   DO_TEST(frequency_constant_to_continuous_copy_history);
   DO_TEST(held_zero_dimension_constant_frequency);
   DO_TEST(held_nearest_shifted_frequency_value);
+  DO_TEST(held_undefined_frequency_preserves_output_arguments);
 END_MAIN

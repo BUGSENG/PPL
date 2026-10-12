@@ -359,7 +359,8 @@ PPL::Grid::frequency_no_check(const Linear_Expression& expr,
   // in `gen_sys'.
   const dimension_type num_rows = gen_sys.num_rows();
   PPL_DIRTY_TEMP_COEFFICIENT(sp);
-  freq_n = 0;
+  PPL_DIRTY_TEMP_COEFFICIENT(computed_freq_n);
+  computed_freq_n = 0;
 
   // As the generators are minimized, `gen_sys[0]' is a point
   // and considered later.
@@ -375,7 +376,7 @@ PPL::Grid::frequency_no_check(const Linear_Expression& expr,
     // `gen' must be a parameter.
     PPL_ASSERT(gen.is_parameter());
     if (sgn(sp) != 0) {
-      gcd_assign(freq_n, freq_n, sp);
+      gcd_assign(computed_freq_n, computed_freq_n, sp);
     }
   }
   const Grid_Generator& point = gen_sys[0];
@@ -390,30 +391,32 @@ PPL::Grid::frequency_no_check(const Linear_Expression& expr,
   Scalar_Products::homogeneous_assign(val_n, expr, point);
   val_n += expr.inhomogeneous_term() * val_d;
 
-  // Reduce `val_n' by the frequency `freq_n'.
-  val_n %= freq_n;
+  // Reduce `val_n' by the frequency `computed_freq_n'.
+  val_n %= computed_freq_n;
 
-  PPL_DIRTY_TEMP_COEFFICIENT(gcd);
+  // Reuse the parameter scalar-product scratch after the scan.
   // Select a value closest to zero; keep either valid sign at a tie.
   // Compare the complementary distances without doubling a coefficient.
-  abs_assign(gcd, val_n);
-  gcd = freq_n - gcd;
-  if (val_n > gcd) {
-    val_n -= freq_n;
+  abs_assign(sp, val_n);
+  sp = computed_freq_n - sp;
+  if (val_n > sp) {
+    val_n -= computed_freq_n;
   }
-  else if (val_n < -gcd) {
-    val_n += freq_n;
+  else if (val_n < -sp) {
+    val_n += computed_freq_n;
   }
-  // Reduce `freq_n' and `freq_d'.
-  gcd_assign(gcd, freq_n, freq_d);
-  exact_div_assign(freq_n, freq_n, gcd);
-  exact_div_assign(freq_d, freq_d, gcd);
+  // Reduce `computed_freq_n' and `freq_d'.
+  gcd_assign(sp, computed_freq_n, freq_d);
+  exact_div_assign(computed_freq_n, computed_freq_n, sp);
+  exact_div_assign(freq_d, freq_d, sp);
 
   // Reduce `val_n' and `val_d'.
-  gcd_assign(gcd, val_n, val_d);
-  exact_div_assign(val_n, val_n, gcd);
-  exact_div_assign(val_d, val_d, gcd);
+  gcd_assign(sp, val_n, val_d);
+  exact_div_assign(val_n, val_n, sp);
+  exact_div_assign(val_d, val_d, sp);
 
+  // Commit the numerator only after the query is known to be defined.
+  swap(freq_n, computed_freq_n);
   return true;
 }
 
