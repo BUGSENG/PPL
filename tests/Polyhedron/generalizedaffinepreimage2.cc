@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -294,6 +295,262 @@ test06() {
     && reject_expression_preimage(nnc, Linear_Expression(A), NOT_EQUAL, A + 1);
 }
 
+
+// Existentially choose a post-state lhs value from its literal interval.
+// The pre-state rhs must exceed the lower endpoint for <=, or lie below
+// the upper endpoint for >=. Equality uses both endpoint conditions.
+void
+matrix_preimage_range(NNC_Polyhedron& expected,
+                      const Linear_Expression& rhs, Relation_Symbol relation,
+                      int lower, int upper, bool lower_open, bool upper_open) {
+  if (relation == EQUAL || relation == LESS_OR_EQUAL || relation == LESS_THAN) {
+    if (lower_open || relation == LESS_THAN)
+      expected.add_constraint(rhs > lower);
+    else expected.add_constraint(rhs >= lower);
+  }
+  if (relation == EQUAL || relation == GREATER_OR_EQUAL
+      || relation == GREATER_THAN) {
+    if (upper_open || relation == GREATER_THAN)
+      expected.add_constraint(rhs < upper);
+    else expected.add_constraint(rhs <= upper);
+  }
+}
+
+template <typename PH>
+void
+matrix_preimage_cache(PH& input, int cache) {
+  if (cache == 1) {
+    PH generated(input.minimized_generators());
+    input = generated;
+  }
+  else if (cache == 2) {
+    input.minimized_constraints();
+    input.minimized_generators();
+  }
+}
+
+template <typename PH>
+bool
+matrix_rectangle_preimage(int p, int q, int k, unsigned ends,
+                          Relation_Symbol relation) {
+  const Variable A(0), B(1), C(2);
+  PH actual(3);
+  actual.add_constraint(A >= -1);
+  if (ends & 1) actual.add_constraint(A < 2);
+  else actual.add_constraint(A <= 2);
+  if (ends & 2) actual.add_constraint(B > 0);
+  else actual.add_constraint(B >= 0);
+  actual.add_constraint(B <= 3);
+  actual.add_constraint(C >= 1);
+  actual.add_constraint(C <= 2);
+  const int lower = (p > 0 ? -p : 2*p) + (q > 0 ? 0 : 3*q);
+  const int upper = (p > 0 ? 2*p : -p) + (q > 0 ? 3*q : 0);
+  const bool lower_open = (p < 0 && (ends & 1)) || (q > 0 && (ends & 2));
+  const bool upper_open = (p > 0 && (ends & 1)) || (q < 0 && (ends & 2));
+  NNC_Polyhedron expected(3);
+  expected.add_constraint(C >= 1);
+  expected.add_constraint(C <= 2);
+  matrix_preimage_range(expected, 2*A - B + C + k, relation,
+                       lower, upper, lower_open, upper_open);
+  actual.generalized_affine_preimage(p*A + q*B, relation, 2*A - B + C + k);
+  const bool ok = actual.OK() && actual.space_dimension() == 3
+    && NNC_Polyhedron(actual) == expected;
+  if (!ok) {
+    nout << "rectangle preimage " << p << ',' << q << ',' << k << ','
+         << ends << ',' << static_cast<int>(relation) << '\n';
+    print_constraints(actual, "*** actual ***");
+    print_constraints(expected, "*** literal existential cutoff ***");
+  }
+  return ok;
+}
+
+bool
+overlapping_signed_preimage_matrix() {
+  bool ok = true;
+  for (int p : {-2, 3})
+    for (int q : {-1, 2})
+      for (int k : {-1, 2})
+        for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
+                                        GREATER_OR_EQUAL, GREATER_THAN}) {
+          for (unsigned ends = 0; ends != 4; ++ends)
+            ok = matrix_rectangle_preimage<NNC_Polyhedron>
+              (p, q, k, ends, relation) && ok;
+          if (relation != LESS_THAN && relation != GREATER_THAN)
+            ok = matrix_rectangle_preimage<C_Polyhedron>
+              (p, q, k, 0, relation) && ok;
+        }
+  return ok;
+}
+
+template <typename PH>
+bool
+matrix_triangle_preimage(unsigned ends, Relation_Symbol relation, int cache) {
+  const Variable A(0), B(1), C(2);
+  PH actual(3);
+  if (ends & 1) actual.add_constraint(A > 0);
+  else actual.add_constraint(A >= 0);
+  if (ends & 2) actual.add_constraint(B > 0);
+  else actual.add_constraint(B >= 0);
+  if (ends & 4) actual.add_constraint(2*A + B < 6);
+  else actual.add_constraint(2*A + B <= 6);
+  actual.add_constraint(C >= 1);
+  actual.add_constraint(C <= 2);
+  matrix_preimage_cache(actual, cache);
+  NNC_Polyhedron expected(3);
+  expected.add_constraint(C >= 1);
+  expected.add_constraint(C <= 2);
+  // 2*A'-B' has infimum -6 at (0,6), supremum 6 at (3,0).
+  matrix_preimage_range(expected, -A + 2*B + C - 1, relation, -6, 6,
+                       (ends & 1) || (ends & 4),
+                       (ends & 2) || (ends & 4));
+  actual.generalized_affine_preimage(2*A - B, relation, -A + 2*B + C - 1);
+  return actual.OK() && actual.space_dimension() == 3
+    && NNC_Polyhedron(actual) == expected;
+}
+
+bool
+triangular_generator_preimage_attainment() {
+  bool ok = true;
+  for (int cache : {1, 2})
+    for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
+                                    GREATER_OR_EQUAL, GREATER_THAN}) {
+      for (unsigned ends = 0; ends != 8; ++ends)
+        ok = matrix_triangle_preimage<NNC_Polyhedron>(ends, relation, cache)
+          && ok;
+      if (relation != LESS_THAN && relation != GREATER_THAN)
+        ok = matrix_triangle_preimage<C_Polyhedron>(0, relation, cache) && ok;
+    }
+  return ok;
+}
+
+bool
+disjoint_rhs_preimage_cutoff_matrix() {
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (int k : {-8, -1, 5, 9})
+    for (bool upper_open : {false, true})
+      for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
+                                      GREATER_OR_EQUAL, GREATER_THAN}) {
+        NNC_Polyhedron actual(3);
+        actual.add_constraint(A >= -1);
+        if (upper_open) actual.add_constraint(A < 2);
+        else actual.add_constraint(A <= 2);
+        actual.add_constraint(B >= 0);
+        actual.add_constraint(B <= 3);
+        actual.add_constraint(C >= 1);
+        actual.add_constraint(C <= 2);
+        NNC_Polyhedron expected(3);
+        expected.add_constraint(C >= 1);
+        expected.add_constraint(C <= 2);
+        matrix_preimage_range(expected, -2*C + k, relation,
+                             -5, 4, false, upper_open);
+        actual.generalized_affine_preimage(2*A - B, relation, -2*C + k);
+        ok = actual.OK() && actual.space_dimension() == 3
+          && NNC_Polyhedron(actual) == expected && ok;
+      }
+  return ok;
+}
+
+bool
+constant_preimage_guard_matrix() {
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (int k : {-2, 0, 3})
+    for (int cache : {0, 1, 2})
+      for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
+                                      GREATER_OR_EQUAL, GREATER_THAN}) {
+        NNC_Polyhedron actual(3);
+        actual.add_constraint(A >= -1);
+        actual.add_constraint(A <= 2);
+        actual.add_constraint(B >= 0);
+        actual.add_constraint(B <= 3);
+        actual.add_constraint(C == A + B);
+        matrix_preimage_cache(actual, cache);
+        NNC_Polyhedron expected(3);
+        expected.add_constraint(A >= -1);
+        expected.add_constraint(A <= 2);
+        expected.add_constraint(B >= 0);
+        expected.add_constraint(B <= 3);
+        expected.add_constraint(C == A + B);
+        // With no overwritten coordinates the guard is k relation 2*A-B.
+        add_relation(expected, Linear_Expression(k), relation, 2*A - B);
+        Linear_Expression lhs(k);
+        lhs.set_space_dimension(3);
+        actual.generalized_affine_preimage(lhs, relation, 2*A - B);
+        ok = actual.OK() && actual.space_dimension() == 3
+          && NNC_Polyhedron(actual) == expected && ok;
+      }
+  return ok;
+}
+
+bool
+pending_empty_preimage_dispatch_matrix() {
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (int route : {0, 1, 2})
+    for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
+                                    GREATER_OR_EQUAL, GREATER_THAN}) {
+      NNC_Polyhedron actual(3);
+      actual.add_constraint(A + B > 1);
+      actual.add_constraint(A + B <= 1);
+      Linear_Expression lhs(route == 2 ? Linear_Expression(1) : A + B);
+      lhs.set_space_dimension(3);
+      const Linear_Expression rhs(route == 0 ? A + C : Linear_Expression(C));
+      // Keep the incompatible endpoint pair pending until this operation.
+      actual.generalized_affine_preimage(lhs, relation, rhs);
+      ok = actual.is_empty() && actual.OK()
+        && actual.space_dimension() == 3 && ok;
+    }
+  return ok;
+}
+
+bool
+correlated_preimage_pending_cut_histories() {
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (int cache : {0, 1, 2})
+    for (bool cut : {false, true})
+      for (int k : {-1, 2})
+        for (unsigned ends = 0; ends != 4; ++ends)
+          for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
+                                          GREATER_OR_EQUAL, GREATER_THAN}) {
+            NNC_Polyhedron actual(3);
+            if (ends & 1) actual.add_constraint(A > 0);
+            else actual.add_constraint(A >= 0);
+            actual.add_constraint(A <= 2);
+            if (ends & 2) actual.add_constraint(B > 0);
+            else actual.add_constraint(B >= 0);
+            actual.add_constraint(B <= 3);
+            actual.add_constraint(A + B == C);
+            actual.add_constraint(C >= 1);
+            actual.add_constraint(C <= 2);
+            matrix_preimage_cache(actual, cache);
+            if (cut) actual.add_constraint(2*C == 3);
+            NNC_Polyhedron expected(3);
+            expected.add_constraint(C >= 1);
+            expected.add_constraint(C <= 2);
+            if (cut) expected.add_constraint(2*C == 3);
+            // On each C-slice, 2*A'-B'=3*A'-C ranges from -C to 2*C.
+            const Linear_Expression rhs(A + B + k);
+            if (relation == EQUAL || relation == LESS_OR_EQUAL
+                || relation == LESS_THAN) {
+              if ((ends & 1) || relation == LESS_THAN)
+                expected.add_constraint(rhs > -C);
+              else expected.add_constraint(rhs >= -C);
+            }
+            if (relation == EQUAL || relation == GREATER_OR_EQUAL
+                || relation == GREATER_THAN) {
+              if ((ends & 2) || relation == GREATER_THAN)
+                expected.add_constraint(rhs < 2*C);
+              else expected.add_constraint(rhs <= 2*C);
+            }
+            actual.generalized_affine_preimage(2*A - B, relation, rhs);
+            ok = actual.OK() && actual.space_dimension() == 3
+              && NNC_Polyhedron(actual) == expected && ok;
+          }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -303,4 +560,10 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(test05);
   DO_TEST(test06);
+  DO_TEST(overlapping_signed_preimage_matrix);
+  DO_TEST(triangular_generator_preimage_attainment);
+  DO_TEST(disjoint_rhs_preimage_cutoff_matrix);
+  DO_TEST(constant_preimage_guard_matrix);
+  DO_TEST(pending_empty_preimage_dispatch_matrix);
+  DO_TEST(correlated_preimage_pending_cut_histories);
 END_MAIN
