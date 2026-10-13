@@ -191,9 +191,12 @@ public:
   //! Adds the row \p y to the matrix.
   /*!
     \param y
-    The row to be added: it must have the same size and capacity as
-    \p *this. It is not declared <CODE>const</CODE> because its
-    data-structures will recycled to build the new matrix row.
+    The row to be added: its size must equal num_columns(), and it must
+    not be a row of this matrix. These preconditions are checked in debug
+    builds. Its capacity may differ from that of the existing rows.
+    It is not declared <CODE>const</CODE> because its storage is recycled
+    to build the new matrix row. After a successful call it is a row of
+    zeroes with size num_columns(); its capacity is unspecified.
 
     Turns the \f$r \times c\f$ matrix \f$M\f$ into
     the \f$(r+1) \times c\f$ matrix

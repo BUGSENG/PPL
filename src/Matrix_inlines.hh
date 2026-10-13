@@ -107,6 +107,12 @@ Matrix<Row>::add_row(const Row& x) {
 template <typename Row>
 inline void
 Matrix<Row>::add_recycled_row(Row& x) {
+#ifndef NDEBUG
+  PPL_ASSERT(x.size() == num_columns());
+  for (const Row& row : rows) {
+    PPL_ASSERT(&x != &row);
+  }
+#endif // !defined(NDEBUG)
   add_zero_rows(1);
   swap(rows.back(), x);
   PPL_ASSERT(OK());

@@ -28,6 +28,14 @@ site: http://bugseng.com/products/ppl/ . */
 #include <algorithm>
 #include <array>
 
+#if !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+#include <cerrno>
+#include <csignal>
+#include <string>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif // !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+
 namespace {
 
 bool
@@ -868,6 +876,259 @@ bit_matrix_zero_column_sort_and_rebuild() {
   return true;
 }
 
+
+dimension_type
+independent_capacity(const Dense_Row& row) {
+  return static_cast<dimension_type>
+    (row.external_memory_in_bytes() / sizeof(Coefficient)) + 11;
+}
+
+dimension_type
+independent_capacity(const Sparse_Row& row) {
+  // Sparse_Row ignores the capacity argument and owns its own tree storage.
+  return row.size() + 11;
+}
+
+template <typename Row>
+void
+prepare_append(Matrix<Row>& matrix, bool spare) {
+  if (spare) {
+    matrix.reserve_rows(64);
+  }
+  else {
+    while (matrix.num_rows() < matrix.capacity()) {
+      matrix.add_zero_rows(1);
+    }
+  }
+}
+
+template <typename Row>
+bool
+external_recycled_rows() {
+  for (dimension_type width : {0U, 1U, 3U, 17U}) {
+    for (bool spare : {false, true}) {
+      Matrix<Row> matrix(1, width);
+      if (width != 0) {
+        matrix[0][0] = 19;
+      }
+      prepare_append(matrix, spare);
+      const dimension_type old_rows = matrix.num_rows();
+      const dimension_type old_capacity = matrix.capacity();
+      Row donor(width, independent_capacity(matrix[0]));
+      const Coefficient* storage = nullptr;
+      if (width != 0) {
+        donor[0] = 7;
+        if (width > 1) {
+          donor[width - 1] = -5;
+        }
+        storage = &donor[0];
+      }
+      matrix.add_recycled_row(donor);
+      if (!matrix.OK() || !donor.OK() || donor.size() != width
+          || matrix.num_rows() != old_rows + 1
+          || matrix.num_columns() != width
+          || (spare && matrix.capacity() != old_capacity)
+          || (!spare && matrix.capacity() <= old_capacity)) {
+        return false;
+      }
+      if (width != 0 && &matrix[old_rows][0] != storage) {
+        return false;
+      }
+      const Row& zero = donor;
+      for (dimension_type j = 0; j != width; ++j) {
+        if (zero[j] != 0) {
+          return false;
+        }
+      }
+      donor.resize(width + 3);
+      donor[width + 2] = 42;
+      const Matrix<Row>& result = matrix;
+      for (dimension_type i = 0; i != result.num_rows(); ++i) {
+        for (dimension_type j = 0; j != width; ++j) {
+          const int expected
+            = i == old_rows ? (j == 0 ? 7 : (j == width - 1 ? -5 : 0))
+                            : (i == 0 && j == 0 ? 19 : 0);
+          if (result[i][j] != expected) {
+            return false;
+          }
+        }
+      }
+      if (!matrix.OK() || !donor.OK()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+matrix_recycles_external_dense_rows() {
+  return external_recycled_rows<Dense_Row>();
+}
+
+bool
+matrix_recycles_external_sparse_rows() {
+  return external_recycled_rows<Sparse_Row>();
+}
+
+template <typename Row>
+bool
+copied_self_rows() {
+  for (dimension_type width : {0U, 1U, 3U, 17U}) {
+    for (bool spare : {false, true}) {
+      Matrix<Row> matrix(1, width);
+      if (width != 0) {
+        matrix[0][0] = 7;
+        if (width > 1) {
+          matrix[0][width - 1] = -5;
+        }
+      }
+      prepare_append(matrix, spare);
+      const dimension_type old_rows = matrix.num_rows();
+      const dimension_type old_capacity = matrix.capacity();
+      matrix.add_row(matrix[0]);
+      if (!matrix.OK() || matrix.num_rows() != old_rows + 1
+          || matrix.num_columns() != width
+          || (spare && matrix.capacity() != old_capacity)
+          || (!spare && matrix.capacity() <= old_capacity)) {
+        return false;
+      }
+      const Matrix<Row>& result = matrix;
+      for (dimension_type i = 0; i != result.num_rows(); ++i) {
+        for (dimension_type j = 0; j != width; ++j) {
+          const int expected
+            = i == 0 || i == old_rows
+              ? (j == 0 ? 7 : (j == width - 1 ? -5 : 0)) : 0;
+          if (result[i][j] != expected) {
+            return false;
+          }
+        }
+      }
+      if (width != 0) {
+        if (&matrix[0][0] == &matrix[old_rows][0]) {
+          return false;
+        }
+        matrix[old_rows][0] = 31;
+        if (result[0][0] != 7 || !matrix.OK()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+matrix_copies_its_own_rows_before_growth() {
+  return copied_self_rows<Dense_Row>() && copied_self_rows<Sparse_Row>();
+}
+
+#if !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+
+void
+recycling_assertion_abort(int) {
+  // Avoid core files and desktop crash reports from deliberate failures.
+  _exit(78);
+}
+
+template <typename Row>
+void
+violate_recycling_contract(unsigned which) {
+  Matrix<Row> matrix(1, 3);
+  if (which < 2) {
+    prepare_append(matrix, which == 1);
+    matrix[0][0] = 7;
+    matrix.add_recycled_row(matrix[0]);
+  }
+  else {
+    Row donor(which == 2 ? 2 : 4);
+    matrix.add_recycled_row(donor);
+  }
+}
+
+template <typename Row>
+bool
+recycling_contract_assertions() {
+  for (unsigned which = 0; which != 4; ++which) {
+    std::array<int, 2> descriptors;
+    if (pipe(descriptors.data()) != 0) {
+      return false;
+    }
+    std::cout.flush();
+    std::cerr.flush();
+    const pid_t child = fork();
+    if (child == -1) {
+      close(descriptors[0]);
+      close(descriptors[1]);
+      return false;
+    }
+    if (child == 0) {
+      close(descriptors[0]);
+      if (dup2(descriptors[1], STDERR_FILENO) == -1
+          || std::signal(SIGABRT, recycling_assertion_abort) == SIG_ERR) {
+        _exit(91);
+      }
+      close(descriptors[1]);
+      alarm(5);
+      try {
+        violate_recycling_contract<Row>(which);
+      }
+      catch (...) {
+        _exit(92);
+      }
+      _exit(93);
+    }
+    close(descriptors[1]);
+    std::string diagnostic;
+    std::array<char, 512> buffer;
+    bool read_ok = true;
+    for (;;) {
+      const ssize_t count = read(descriptors[0], buffer.data(), buffer.size());
+      if (count > 0) {
+        diagnostic.append(buffer.data(), static_cast<size_t>(count));
+      }
+      else if (count == 0) {
+        break;
+      }
+      else if (errno != EINTR) {
+        read_ok = false;
+        break;
+      }
+    }
+    close(descriptors[0]);
+    int status;
+    pid_t waited;
+    do {
+      waited = waitpid(child, &status, 0);
+    } while (waited == -1 && errno == EINTR);
+    const char* expected = which < 2 ? "&x != &row"
+                                     : "x.size() == num_columns()";
+    const bool ok = read_ok && waited == child && WIFEXITED(status)
+      && WEXITSTATUS(status) == 78
+      && diagnostic.find(expected) != std::string::npos;
+    nout << "recycled-row assertion: case=" << which << "; checked=" << ok
+         << '\n';
+    if (!ok) {
+      nout << diagnostic;
+      return false;
+    }
+  }
+  return true;
+}
+
+#endif // !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+
+bool
+matrix_checks_recycled_row_preconditions() {
+#if !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+  return recycling_contract_assertions<Dense_Row>()
+    && recycling_contract_assertions<Sparse_Row>();
+#else
+  nout << "recycled-row assertion subprocesses require assertions and POSIX.\n";
+  return true;
+#endif // !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -891,4 +1152,8 @@ BEGIN_MAIN
   DO_TEST(bit_matrix_assignment_replaces_empty_and_nonempty_shapes);
   DO_TEST(bit_matrix_ascii_rejection_allows_clear_and_reuse);
   DO_TEST(bit_matrix_zero_column_sort_and_rebuild);
+  DO_TEST(matrix_recycles_external_dense_rows);
+  DO_TEST(matrix_recycles_external_sparse_rows);
+  DO_TEST(matrix_copies_its_own_rows_before_growth);
+  DO_TEST(matrix_checks_recycled_row_preconditions);
 END_MAIN
