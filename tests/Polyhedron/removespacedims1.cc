@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -278,6 +279,133 @@ test09() {
   return ok;
 }
 
+
+bool
+projection_nonsuffix_equalities_and_free_coordinate() {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  C_Polyhedron actual(5), expected(3);
+  actual.add_constraint(A-C == 1);
+  actual.add_constraint(B == 2*C);
+  actual.add_constraint(D+E == C);
+  actual.add_constraint(C >= -1);
+  actual.add_constraint(C <= 3);
+  actual.minimized_constraints();
+  actual.minimized_generators();
+  Variables_Set removed(A);
+  removed.insert(D);
+  actual.remove_space_dimensions(removed);
+  // Old B,C,E survive. Old A,D can always be reconstructed as C+1,C-E.
+  expected.add_constraint(A == 2*B);
+  expected.add_constraint(B >= -1);
+  expected.add_constraint(B <= 3);
+  return actual == expected && actual.OK();
+}
+
+bool
+projection_pending_constraint_affine_chain() {
+  const Variable A(0), B(1), C(2);
+  C_Polyhedron actual(3), expected(2);
+  actual.add_constraint(A-B == 1);
+  actual.add_constraint(B-C == 2);
+  actual.add_constraint(C >= 0);
+  actual.add_constraint(C <= 3);
+  actual.minimized_constraints();
+  actual.minimized_generators();
+  actual.add_constraint(A <= 4);
+  actual.remove_space_dimensions(Variables_Set(B));
+  expected.add_constraint(A-B == 3);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(B <= 1);
+  return actual == expected && actual.OK();
+}
+
+bool
+projection_pending_generator_cone_and_line() {
+  const Variable A(0), B(1), C(2), D(3);
+  Generator_System gs;
+  gs.insert(point());
+  gs.insert(point(C));
+  gs.insert(ray(A+B));
+  gs.insert(ray(D-C));
+  gs.insert(line(B-D));
+  C_Polyhedron actual(gs), expected(2);
+  actual.minimized_constraints();
+  actual.minimized_generators();
+  actual.add_generator(point(2*C));
+  Variables_Set removed(A);
+  removed.insert(D);
+  actual.remove_space_dimensions(removed);
+  // Rays project to +oldB and -oldC; the line projects to oldB.
+  // The two retained coordinates are therefore oldB free, oldC<=2.
+  expected.add_constraint(B <= 2);
+  return actual == expected && actual.OK();
+}
+
+bool
+projection_pending_contradiction_remains_empty() {
+  const Variable A(0), B(1), C(2), D(3);
+  C_Polyhedron actual(4), expected(2, EMPTY);
+  actual.add_constraint(A-B == 0);
+  actual.add_constraint(C-D == 1);
+  actual.minimized_constraints();
+  actual.minimized_generators();
+  actual.add_constraint(A-B == 1);
+  Variables_Set removed(A);
+  removed.insert(C);
+  actual.remove_space_dimensions(removed);
+  return actual == expected && actual.OK();
+}
+
+bool
+projection_strict_polyhedron_to_zero_dimensions() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron nonempty(2), empty(2);
+  nonempty.add_constraint(A > 0);
+  nonempty.add_constraint(A < 1);
+  nonempty.add_constraint(B-A == 2);
+  empty = nonempty;
+  nonempty.minimized_generators();
+  empty.minimized_constraints();
+  empty.minimized_generators();
+  empty.add_constraint(A >= 2);
+  const Variables_Set all(A, B);
+  nonempty.remove_space_dimensions(all);
+  empty.remove_space_dimensions(all);
+  return nonempty == NNC_Polyhedron(0, UNIVERSE)
+    && empty == NNC_Polyhedron(0, EMPTY) && nonempty.OK() && empty.OK();
+}
+
+bool
+projection_compacts_cached_fixed_coordinates() {
+  bool ok = true;
+  for (dimension_type dimension : {31u, 32u, 33u, 63u, 64u, 65u}) {
+    C_Polyhedron actual(dimension);
+    Variables_Set removed;
+    dimension_type retained = 0;
+    for (dimension_type i = 0; i < dimension; ++i) {
+      actual.add_constraint(3*Variable(i) == static_cast<int>(i % 5)-2);
+      if (i % 3 == 0) {
+        ++retained;
+      }
+      else {
+        removed.insert(Variable(i));
+      }
+    }
+    actual.minimized_constraints();
+    actual.minimized_generators();
+    actual.remove_space_dimensions(removed);
+    C_Polyhedron expected(retained);
+    dimension_type destination = 0;
+    for (dimension_type i = 0; i < dimension; i += 3) {
+      expected.add_constraint(3*Variable(destination++)
+                              == static_cast<int>(i % 5)-2);
+    }
+    // Projection retains precisely the selected rational singleton coordinates.
+    ok = actual == expected && actual.OK() && ok;
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -294,4 +422,10 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(projection_nonsuffix_equalities_and_free_coordinate);
+  DO_TEST(projection_pending_constraint_affine_chain);
+  DO_TEST(projection_pending_generator_cone_and_line);
+  DO_TEST(projection_pending_contradiction_remains_empty);
+  DO_TEST(projection_strict_polyhedron_to_zero_dimensions);
+  DO_TEST(projection_compacts_cached_fixed_coordinates);
 END_MAIN
