@@ -137,14 +137,10 @@ random_polytope(C_Polyhedron& ph,
 
     Linear_Expression le;
     for (unsigned i = dimension; i-- > 0; ) {
-#if 0
-      le += Variable(i)*Coefficient(coordinate[i]*1000000.0);
-#else
-      // FIXME: this is a temporary workaround for machines
-      // where we cannot control the FPU.
+      // Convert scaled coordinates to GMP integers before inserting them
+      // as generator coefficients, making the truncation explicit.
       mpz_class z = static_cast<double>(coordinate[i])*1000000.0;
       le += Variable(i)*Coefficient(z);
-#endif
     }
     ph.add_generator(point(le));
   }
