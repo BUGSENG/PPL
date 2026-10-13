@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <fstream>
 #include <vector>
 #include <algorithm>
+#include <array>
 
 namespace {
 
@@ -595,6 +596,148 @@ test11() {
   return no_rows.num_rows() == 0 && no_rows.num_columns() == 0 && no_rows.OK();
 }
 
+const std::array<unsigned long, 4> matrix_bit_positions
+  = {{0, GMP_NUMB_BITS - 1, GMP_NUMB_BITS, 2 * GMP_NUMB_BITS + 7}};
+
+Bit_Row matrix_bit_mask(unsigned mask) {
+  Bit_Row row;
+  for (unsigned i = 0; i != matrix_bit_positions.size(); ++i)
+    if ((mask & (1U << i)) != 0)
+      row.set(matrix_bit_positions[i]);
+  return row;
+}
+
+bool bit_matrix_rectangular_transposition_preserves_literals() {
+  for (dimension_type nrows : {0U, 1U, 5U}) {
+    for (dimension_type ncols : std::array<dimension_type, 4>{{0, 1, 2,
+                                  2 * GMP_NUMB_BITS + 9}}) {
+      Bit_Matrix matrix(nrows, ncols);
+      for (dimension_type i = 0; i != nrows; ++i)
+        for (dimension_type j = 0; j != ncols; ++j)
+          if ((3 * i + j) % 7 == 2)
+            matrix[i].set(j);
+      const Bit_Matrix saved(matrix);
+      matrix.transpose();
+      if (!matrix.OK() || matrix.num_rows() != ncols || matrix.num_columns() != nrows)
+        return false;
+      for (dimension_type i = 0; i != ncols; ++i)
+        for (dimension_type j = 0; j != nrows; ++j)
+          if (matrix[i][j] != ((3 * j + i) % 7 == 2))
+            return false;
+      matrix.transpose();
+      if (matrix != saved)
+        return false;
+      Bit_Matrix result(3, 5);
+      result.transpose_assign(saved);
+      result.transpose_assign(result);
+      if (result != saved)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool bit_matrix_resize_and_trailing_zero_columns() {
+  Bit_Matrix matrix(3, 2 * GMP_NUMB_BITS + 4);
+  matrix[0].set(0);
+  matrix[0].set(GMP_NUMB_BITS);
+  matrix[1].set(GMP_NUMB_BITS - 1);
+  matrix[2].set(2 * GMP_NUMB_BITS + 3);
+  matrix.resize(7, GMP_NUMB_BITS);
+  if (!matrix.OK() || matrix[0] != matrix_bit_mask(1) || !matrix[2].empty())
+    return false;
+  Bit_Row second;
+  second.set(GMP_NUMB_BITS - 1);
+  if (matrix[1] != second)
+    return false;
+  for (dimension_type i = 3; i != 7; ++i)
+    if (!matrix[i].empty())
+      return false;
+  matrix.resize(2, 2 * GMP_NUMB_BITS + 4);
+  matrix.remove_trailing_columns(GMP_NUMB_BITS + 4);
+  matrix.remove_trailing_rows(1);
+  if (!matrix.OK() || matrix.num_rows() != 1 || matrix.num_columns() != GMP_NUMB_BITS
+      || matrix[0] != matrix_bit_mask(1))
+    return false;
+  matrix.resize(1, 0);
+  matrix.remove_trailing_columns(0);
+  matrix.remove_trailing_rows(1);
+  return matrix.OK() && matrix.num_rows() == 0 && matrix.num_columns() == 0;
+}
+
+bool bit_matrix_recycles_rows_through_repeated_growth() {
+  Bit_Matrix matrix(0, 2 * GMP_NUMB_BITS + 8);
+  for (dimension_type i = 0; i != 33; ++i) {
+    Bit_Row row = matrix_bit_mask(static_cast<unsigned>(i % 16));
+    matrix.add_recycled_row(row);
+    // The recycled row is subsequently destroyed; no use is made of
+    // its unspecified state. Earlier literal rows must remain intact.
+    if (!matrix.OK() || matrix.num_rows() != i + 1)
+      return false;
+    for (dimension_type j = 0; j <= i; ++j)
+      if (matrix[j] != matrix_bit_mask(static_cast<unsigned>(j % 16)))
+        return false;
+  }
+  return true;
+}
+
+bool bit_matrix_sort_unique_and_lookup_follow_literal_order() {
+  Bit_Matrix matrix(0, 3);
+  for (unsigned mask : {7U, 0U, 3U, 5U, 2U, 4U, 1U, 6U, 3U, 7U, 0U}) {
+    Bit_Row row;
+    for (unsigned bit = 0; bit != 3; ++bit)
+      if ((mask & (1U << bit)) != 0)
+        row.set(bit);
+    matrix.add_recycled_row(row);
+  }
+  matrix.sort_rows();
+  const std::array<unsigned, 8> expected = {{0, 4, 2, 6, 1, 5, 3, 7}};
+  if (!matrix.OK() || matrix.num_rows() != expected.size())
+    return false;
+  for (dimension_type i = 0; i != expected.size(); ++i) {
+    Bit_Row row;
+    for (unsigned bit = 0; bit != 3; ++bit)
+      if ((expected[i] & (1U << bit)) != 0)
+        row.set(bit);
+    if (matrix[i] != row || !matrix.sorted_contains(row))
+      return false;
+  }
+  Bit_Row absent;
+  absent.set(3);
+  if (matrix.sorted_contains(absent))
+    return false;
+  matrix.sort_rows();
+  Bit_Matrix empty;
+  empty.sort_rows();
+  Bit_Matrix singleton(1, 3);
+  singleton.sort_rows();
+  return empty.OK() && singleton.OK() && singleton.num_rows() == 1;
+}
+
+bool bit_matrix_ascii_round_trip_replaces_old_bits() {
+  Bit_Matrix matrix(3, 3);
+  matrix[0].set_until(3);
+  matrix[1].set_until(3);
+  matrix[2].set_until(3);
+  std::istringstream input("2 x 3\n0 1 0\n1 0 1\n Z");
+  if (!matrix.ascii_load(input) || !matrix.OK()
+      || matrix.num_rows() != 2 || matrix.num_columns() != 3
+      || matrix[0][0] || !matrix[0][1] || matrix[0][2]
+      || !matrix[1][0] || matrix[1][1] || !matrix[1][2])
+    return false;
+  char suffix = 0;
+  input >> suffix;
+  if (suffix != 'Z')
+    return false;
+  std::ostringstream output;
+  matrix.ascii_dump(output);
+  if (output.str() != "2 x 3\n0 1 0 \n1 0 1 \n")
+    return false;
+  Bit_Matrix copy;
+  std::istringstream round_trip(output.str());
+  return copy.ascii_load(round_trip) && copy == matrix && copy.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -609,4 +752,9 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(bit_matrix_rectangular_transposition_preserves_literals);
+  DO_TEST(bit_matrix_resize_and_trailing_zero_columns);
+  DO_TEST(bit_matrix_recycles_rows_through_repeated_growth);
+  DO_TEST(bit_matrix_sort_unique_and_lookup_follow_literal_order);
+  DO_TEST(bit_matrix_ascii_round_trip_replaces_old_bits);
 END_MAIN
