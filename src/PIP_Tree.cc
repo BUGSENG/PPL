@@ -3228,7 +3228,20 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         }
         else {
           // t_node unfeasible, f_node feasible:
-          // restore cs and aps into f_node (i.e., this).
+          // A recursive solve can replace this node or add local metadata.
+          // Keep the returned context beneath the saved parent context.
+          if (f_node != this || !f_node->constraints_.empty()
+              || !f_node->artificial_parameters.empty()) {
+            safe_node.release_and_reset(f_node);
+            PIP_Tree_Node* const parent
+              = new PIP_Decision_Node(f_node->get_owner(), nullptr, f_node);
+            safe_node.release_and_reset(parent);
+            swap(parent->constraints_, cs);
+            swap(parent->artificial_parameters, aps);
+            parent->add_constraint(f_test, all_params);
+            return safe_node.get_and_release();
+          }
+          // Restore cs and aps into the unchanged solution node.
           PPL_ASSERT(f_node == this);
           swap(f_node->constraints_, cs);
           swap(f_node->artificial_parameters, aps);

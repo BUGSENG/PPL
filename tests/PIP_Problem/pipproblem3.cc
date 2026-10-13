@@ -994,8 +994,7 @@ check_incremental_equalities(Equality_History model) {
         accumulated.insert(q <= (residues ? 6 : 4));
         incremental.add_constraints(accumulated);
       }
-      const int last_stage = residues ? 2 : 3;
-      for (int stage = 0; stage <= last_stage; ++stage) {
+      for (int stage = 0; stage <= 3; ++stage) {
         if (stage == 1 && model == Equality_History::APPENDED_VARIABLE)
           incremental.add_space_dimensions_and_embed(1, 0);
         if (stage == 1 && appended_parameter) {
