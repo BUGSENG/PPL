@@ -738,6 +738,136 @@ bool bit_matrix_ascii_round_trip_replaces_old_bits() {
   return copy.ascii_load(round_trip) && copy == matrix && copy.OK();
 }
 
+
+bool
+bit_matrix_has_pattern(const Bit_Matrix& matrix, dimension_type nrows,
+                       dimension_type ncols) {
+  if (!matrix.OK() || matrix.num_rows() != nrows
+      || matrix.num_columns() != ncols)
+    return false;
+  for (dimension_type i = 0; i != nrows; ++i) {
+    const unsigned mask = static_cast<unsigned>((3 * i + 7) % 16);
+    for (dimension_type j = 0; j != ncols; ++j) {
+      bool expected = false;
+      for (unsigned k = 0; k != matrix_bit_positions.size(); ++k)
+        expected = expected || (j == matrix_bit_positions[k]
+                               && (mask & (1U << k)) != 0);
+      if (matrix[i][j] != expected)
+        return false;
+    }
+  }
+  return true;
+}
+
+void
+fill_bit_matrix_pattern(Bit_Matrix& matrix) {
+  for (dimension_type i = 0; i != matrix.num_rows(); ++i) {
+    const unsigned mask = static_cast<unsigned>((3 * i + 7) % 16);
+    for (unsigned k = 0; k != matrix_bit_positions.size(); ++k)
+      if (matrix_bit_positions[k] < matrix.num_columns()
+          && (mask & (1U << k)) != 0)
+        matrix[i].set(matrix_bit_positions[k]);
+  }
+}
+
+bool
+bit_matrix_copy_assignment_and_swap_keep_independent_storage() {
+  const dimension_type ncols = 2 * GMP_NUMB_BITS + 8;
+  Bit_Matrix original(37, ncols);
+  fill_bit_matrix_pattern(original);
+  Bit_Matrix copied(original);
+  Bit_Matrix assigned(1, 1);
+  assigned[0].set(0);
+  if (&(assigned = original) != &assigned)
+    return false;
+  const Bit_Matrix& alias = assigned;
+  if (&(assigned = alias) != &assigned)
+    return false;
+  original.clear();
+  copied[1].clear();
+  if (!bit_matrix_has_pattern(assigned, 37, ncols) || !original.OK()
+      || original.num_rows() != 0 || original.num_columns() != 0)
+    return false;
+  // Copy mutation and source destruction must not alter the assigned value.
+  copied.clear();
+  swap(original, assigned);
+  if (!bit_matrix_has_pattern(original, 37, ncols)
+      || !bit_matrix_has_pattern(assigned, 0, 0))
+    return false;
+  original.m_swap(original);
+  return bit_matrix_has_pattern(original, 37, ncols);
+}
+
+bool
+bit_matrix_assignment_replaces_empty_and_nonempty_shapes() {
+  const std::array<std::array<dimension_type, 2>, 5> dimensions
+    = {{{{0, 0}}, {{0, 9}}, {{7, 0}}, {{1, 1}},
+        {{9, 2 * GMP_NUMB_BITS + 8}}}};
+  Bit_Matrix result(31, 2 * GMP_NUMB_BITS + 8);
+  fill_bit_matrix_pattern(result);
+  for (const auto& shape : dimensions) {
+    Bit_Matrix source(shape[0], shape[1]);
+    fill_bit_matrix_pattern(source);
+    result = source;
+    source.clear();
+    if (!bit_matrix_has_pattern(result, shape[0], shape[1]))
+      return false;
+  }
+  return true;
+}
+
+bool
+bit_matrix_ascii_rejection_allows_clear_and_reuse() {
+  const std::array<const char*, 8> invalid
+    = {{"", "rows x 2", "2 : 3", "2 x columns", "2 x",
+        "2 x 2 0", "2 x 2 0 X 1 0", "1 x 2 1 X"}};
+  for (const char* text : invalid) {
+    Bit_Matrix matrix(7, 2 * GMP_NUMB_BITS + 8);
+    fill_bit_matrix_pattern(matrix);
+    std::istringstream bad(text);
+    if (matrix.ascii_load(bad))
+      return false;
+    // Failed input need not preserve the previous contents. Explicitly
+    // clear before retrying, rather than imposing a rollback contract.
+    matrix.clear();
+    std::istringstream good("2 x 3\n0 1 0\n1 0 1\nTAIL");
+    if (!matrix.ascii_load(good) || !matrix.OK()
+        || matrix.num_rows() != 2 || matrix.num_columns() != 3)
+      return false;
+    for (dimension_type i = 0; i != 2; ++i)
+      for (dimension_type j = 0; j != 3; ++j)
+        if (matrix[i][j] != (i == 0 ? j == 1 : j != 1))
+          return false;
+    std::string trailing;
+    if (!(good >> trailing) || trailing != "TAIL")
+      return false;
+  }
+  return true;
+}
+
+bool
+bit_matrix_zero_column_sort_and_rebuild() {
+  for (dimension_type nrows : {0U, 1U, 17U, 33U}) {
+    Bit_Matrix matrix(nrows, 0);
+    matrix.sort_rows();
+    const dimension_type unique = nrows == 0 ? 0 : 1;
+    if (!matrix.OK() || matrix.num_rows() != unique
+        || matrix.num_columns() != 0)
+      return false;
+    Bit_Row empty;
+    Bit_Row missing;
+    missing.set(0);
+    if (matrix.sorted_contains(empty) != (unique != 0)
+        || matrix.sorted_contains(missing))
+      return false;
+    matrix.resize(37, 2 * GMP_NUMB_BITS + 8);
+    fill_bit_matrix_pattern(matrix);
+    if (!bit_matrix_has_pattern(matrix, 37, 2 * GMP_NUMB_BITS + 8))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -757,4 +887,8 @@ BEGIN_MAIN
   DO_TEST(bit_matrix_recycles_rows_through_repeated_growth);
   DO_TEST(bit_matrix_sort_unique_and_lookup_follow_literal_order);
   DO_TEST(bit_matrix_ascii_round_trip_replaces_old_bits);
+  DO_TEST(bit_matrix_copy_assignment_and_swap_keep_independent_storage);
+  DO_TEST(bit_matrix_assignment_replaces_empty_and_nonempty_shapes);
+  DO_TEST(bit_matrix_ascii_rejection_allows_clear_and_reuse);
+  DO_TEST(bit_matrix_zero_column_sort_and_rebuild);
 END_MAIN
