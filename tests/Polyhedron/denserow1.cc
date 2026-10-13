@@ -469,6 +469,56 @@ dense_postfix_cursors_and_storage_owned_views() {
   row.expand_within_capacity(4);
   return has_values(row, {0, 0, 0, 0}) && has_capacity(row, 6);
 }
+
+bool
+checked_row_empty_regrowth_and_stable_element_views() {
+  typedef Checked_Number<signed char, Extended_Number_Policy> Number;
+  DB_Row<Number> row(3, 6);
+  for (dimension_type i = 0; i != 3; ++i) {
+    if (!is_plus_infinity(row[i]))
+      return false;
+  }
+  assign_r(row[0], 10, ROUND_NOT_NEEDED);
+  assign_r(row[1], -3, ROUND_NOT_NEEDED);
+  assign_r(row[2], 5, ROUND_NOT_NEEDED);
+  const DB_Row<Number>& view = row;
+  if (std::distance(view.begin(), view.end()) != 3
+      || view.end()[-1] != 5 || *(2 + row.begin()) != 5
+      || row.end() - view.begin() != 3
+      || !(row.begin() <= view.begin()) || !(row.end() >= view.end()))
+    return false;
+  std::reverse_iterator<DB_Row<Number>::const_iterator> reverse(view.end());
+  const Number& borrowed = *reverse;
+  ++reverse;
+  if (borrowed != 5 || *reverse != -3)
+    return false;
+  row.shrink(1);
+  if (row.size() != 1 || row[0] != 10 || !row.OK(1, 6))
+    return false;
+  row.shrink(0);
+  if (row.begin() != row.end() || view.begin() != view.end()
+      || std::distance(view.begin(), view.end()) != 0 || !row.OK(0, 6))
+    return false;
+  row.expand_within_capacity(3);
+  for (dimension_type i = 0; i != 3; ++i) {
+    if (!is_plus_infinity(row[i]))
+      return false;
+  }
+  assign_r(row[0], 7, ROUND_NOT_NEEDED);
+  row.expand_within_capacity(6);
+  DB_Row<Number> copy(row, 8, 10);
+  assign_r(copy[0], 9, ROUND_NOT_NEEDED);
+  if (row[0] != 7 || copy[0] != 9 || !row.OK(6, 6) || !copy.OK(8, 10))
+    return false;
+  for (dimension_type i = 1; i != copy.size(); ++i) {
+    if (!is_plus_infinity(copy[i]))
+      return false;
+  }
+  copy.shrink(0);
+  copy.expand_within_capacity(1);
+  return is_plus_infinity(copy[0]) && copy.OK(1, 10)
+    && row[0] == 7 && row.OK(6, 6);
+}
 } // namespace
 
 BEGIN_MAIN
@@ -483,4 +533,5 @@ BEGIN_MAIN
   DO_TEST(dense_empty_copy_with_zero_capacity);
   DO_TEST(dense_copy_with_zero_size_and_capacity);
   DO_TEST(dense_postfix_cursors_and_storage_owned_views);
+  DO_TEST(checked_row_empty_regrowth_and_stable_element_views);
 END_MAIN
