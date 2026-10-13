@@ -21,8 +21,136 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <cmath>
+#include <type_traits>
+#include <vector>
 
 namespace {
+
+// Decode a finite native binary value without using the PPL conversions
+// exercised by the optimizer, or narrowing a long double through double.
+template <typename Boundary>
+mpq_class
+represented_value(const Boundary& value) {
+  if constexpr (std::is_same<Boundary, mpq_class>::value) {
+    return value;
+  }
+  else {
+    static_assert(std::numeric_limits<Boundary>::radix == 2,
+                  "The native boundary oracle requires a binary format.");
+    if (value == 0) return 0;
+    const bool negative = value < 0;
+    int exponent;
+    Boundary fraction = std::frexp(negative ? -value : value, &exponent);
+    mpz_class bits(0);
+    const int digits = std::numeric_limits<Boundary>::digits;
+    for (int i = 0; i != digits; ++i) {
+      bits <<= 1;
+      fraction = std::ldexp(fraction, 1);
+      if (fraction >= 1) {
+        ++bits;
+        fraction -= 1;
+      }
+    }
+    mpq_class result(negative ? -bits : bits);
+    if (exponent >= digits) {
+      result.get_num() <<= static_cast<unsigned>(exponent - digits);
+    }
+    else {
+      result.get_den() <<= static_cast<unsigned>(digits - exponent);
+    }
+    result.canonicalize();
+    return result;
+  }
+}
+
+mpq_class
+coefficient_value(const Coefficient& value) {
+  mpq_class result;
+  assign_r(result, value, ROUND_NOT_NEEDED);
+  return result;
+}
+
+bool
+check_attained_witness(const TBox& box, const Linear_Expression& expr,
+                       const Generator& g, const mpq_class& expected) {
+  if (!g.is_point() || g.divisor() <= 0
+      || g.space_dimension() > box.space_dimension()) return false;
+  mpq_class objective = coefficient_value(expr.inhomogeneous_term());
+  const mpq_class divisor = coefficient_value(g.divisor());
+  for (dimension_type i = 0; i != box.space_dimension(); ++i) {
+    const Variable var(i);
+    const mpq_class coordinate = i < g.space_dimension()
+      ? coefficient_value(g.coefficient(var))/divisor : mpq_class(0);
+    const auto& interval = box.get_interval(var);
+    if (!interval.lower_is_boundary_infinity()) {
+      const mpq_class lower = represented_value(interval.lower());
+      if (coordinate < lower
+          || (coordinate == lower && interval.lower_is_open())) return false;
+    }
+    if (!interval.upper_is_boundary_infinity()) {
+      const mpq_class upper = represented_value(interval.upper());
+      if (coordinate > upper
+          || (coordinate == upper && interval.upper_is_open())) return false;
+    }
+    if (i < expr.space_dimension()) {
+      objective += coefficient_value(expr.coefficient(var))*coordinate;
+    }
+  }
+  return objective == expected
+    && box.relation_with(g).implies(Poly_Gen_Relation::subsumes());
+}
+
+bool
+check_optimum(const TBox& box, const Linear_Expression& expr, bool maximize,
+              const mpq_class& expected, bool expected_included) {
+  Coefficient num(17), den(19);
+  bool included = !expected_included;
+  const bool success = maximize
+    ? box.maximize(expr, num, den, included)
+    : box.minimize(expr, num, den, included);
+  nout << (maximize ? "supremum" : "infimum") << " = " << num
+       << '/' << den << ", included=" << included
+       << "; expected " << expected
+       << ", included=" << expected_included << endl;
+  if (!success || den <= 0 || included != expected_included
+      || coefficient_value(num) != expected*coefficient_value(den)) {
+    return false;
+  }
+  // Also check a feasible point when the extremum is attained. The
+  // value-only checks above cover nonattained extrema as well.
+  if (expected_included) {
+    Generator g(point());
+    included = false;
+    const bool witness_success = maximize
+      ? box.maximize(expr, num, den, included, g)
+      : box.minimize(expr, num, den, included, g);
+    print_generator(g);
+    nout << endl;
+    if (!witness_success || !included || den <= 0
+        || coefficient_value(num) != expected*coefficient_value(den)
+        || !check_attained_witness(box, expr, g, expected)) return false;
+  }
+  return true;
+}
+
+bool
+check_scaled_coordinate(const TBox& box, int scale, int offset) {
+  const Variable A(0);
+  const auto& interval = box.get_interval(A);
+  const mpq_class lower = represented_value(interval.lower());
+  const mpq_class upper = represented_value(interval.upper());
+  const Linear_Expression expr(scale*A + offset);
+  const bool positive = scale > 0;
+  return check_optimum(box, expr, false,
+                       scale*(positive ? lower : upper) + offset,
+                       !(positive ? interval.lower_is_open()
+                                  : interval.upper_is_open()))
+    && check_optimum(box, expr, true,
+                     scale*(positive ? upper : lower) + offset,
+                     !(positive ? interval.upper_is_open()
+                                : interval.lower_is_open()));
+}
 
 bool
 test01() {
@@ -234,30 +362,9 @@ test07() {
 
   print_constraints(box, "*** box ***");
 
-  Coefficient num;
-  Coefficient den;
-  bool included;
-  Generator g(point());
-  Linear_Expression le(12*A);
-  bool ok = box.maximize(le, num, den, included, g)
-      // FIXME: check the result for floating point computations.
-      //    && num == 4 && den == 1 && included
-      && g.is_point()
-      && g.divisor() != 1;
-
-  nout << (included ? "maximum" : "supremum") << " = " << num;
-  if (den != 1)
-    nout << "/" << den;
-  nout << " @ ";
-  print_generator(g);
-  nout << endl;
-
-  if (!ok)
-    return false;
-
-  ok = box.minimize(le, num, den, included, g);
-
-  return ok;
+  // Optimize the represented interval: floating endpoints surrounding 1/3
+  // need not give exactly 4, and their openness determines attainment.
+  return check_scaled_coordinate(box, 12, 0);
 }
 
 bool
@@ -271,31 +378,7 @@ test08() {
 
   print_constraints(box, "*** box ***");
 
-  Coefficient num;
-  Coefficient den;
-  bool included;
-  Generator g(point());
-  Linear_Expression le(12*A);
-
-  bool ok = box.maximize(le, num, den, included, g);
-
-  if (!ok)
-    return false;
-
-  ok = box.minimize(le, num, den, included, g)
-    // FIXME: check the result for floating point computations.
-    //    && num == 4 && den == 1 && included
-    && g.is_point()
-    && g.divisor() != 1;
-
-  nout << (included ? "minimum" : "infimum") << " = " << num;
-  if (den != 1)
-    nout << "/" << den;
-  nout << " @ ";
-  print_generator(g);
-  nout << endl;
-
-  return ok;
+  return check_scaled_coordinate(box, 12, 0);
 }
 
 bool
@@ -789,6 +872,182 @@ test21() {
   return true;
 }
 
+// Enumerate endpoints and midpoints in the closure of a bounded box. Linear
+// extrema occur at vertices; midpoints also detect attainment on faces whose
+// inactive coordinates have open endpoints. This avoids the optimizer's
+// coefficient-sign selection rule in the expected-result calculation.
+bool
+check_finite_grid(const TBox& box, const Linear_Expression& expr) {
+  const dimension_type dimension = box.space_dimension();
+  std::vector<mpq_class> lower(dimension), upper(dimension);
+  unsigned samples = 1;
+  for (dimension_type i = 0; i != dimension; ++i) {
+    const auto& interval = box.get_interval(Variable(i));
+    if (interval.lower_is_boundary_infinity()
+        || interval.upper_is_boundary_infinity()) return false;
+    lower.at(i) = represented_value(interval.lower());
+    upper.at(i) = represented_value(interval.upper());
+    samples *= 3;
+  }
+  mpq_class minimum, maximum;
+  bool minimum_included = false, maximum_included = false;
+  for (unsigned sample = 0; sample != samples; ++sample) {
+    unsigned position = sample;
+    mpq_class value = coefficient_value(expr.inhomogeneous_term());
+    bool member = true;
+    for (dimension_type i = 0; i != dimension; ++i) {
+      const unsigned choice = position % 3;
+      position /= 3;
+      const auto& interval = box.get_interval(Variable(i));
+      mpq_class coordinate;
+      if (choice == 0) {
+        coordinate = lower.at(i);
+        member = member && !interval.lower_is_open();
+      }
+      else if (choice == 1) {
+        coordinate = (lower.at(i) + upper.at(i))/2;
+      }
+      else {
+        coordinate = upper.at(i);
+        member = member && !interval.upper_is_open();
+      }
+      if (i < expr.space_dimension()) {
+        value += coefficient_value(expr.coefficient(Variable(i)))*coordinate;
+      }
+    }
+    if (sample == 0 || value < minimum) {
+      minimum = value;
+      minimum_included = member;
+    }
+    else if (value == minimum) minimum_included = minimum_included || member;
+    if (sample == 0 || value > maximum) {
+      maximum = value;
+      maximum_included = member;
+    }
+    else if (value == maximum) maximum_included = maximum_included || member;
+  }
+  return check_optimum(box, expr, false, minimum, minimum_included)
+    && check_optimum(box, expr, true, maximum, maximum_included);
+}
+
+bool
+finite_corner_and_face_optima() {
+  const Variable A(0), B(1);
+  // All endpoints are dyadic, hence exact in each registered boundary type.
+  for (unsigned opens = 0; opens != 16; ++opens) {
+    TBox box(2);
+    box.add_constraint((opens & 1) ? 4*A > -3 : 4*A >= -3);
+    box.add_constraint((opens & 2) ? 2*A < 3 : 2*A <= 3);
+    box.add_constraint((opens & 4) ? 2*B > -1 : 2*B >= -1);
+    box.add_constraint((opens & 8) ? 4*B < 5 : 4*B <= 5);
+    print_constraints(box, "*** finite box ***");
+    for (const auto& expr : {Linear_Expression(A), Linear_Expression(-B),
+                            Linear_Expression(3*A - 2*B + 1),
+                            Linear_Expression(-2*A + 3*B - 1),
+                            Linear_Expression(7)}) {
+      if (!check_finite_grid(box, expr)) return false;
+    }
+  }
+  return true;
+}
+
+bool
+active_endpoint_openness_history() {
+  const Variable A(0), B(1);
+  TBox box(2);
+  box.add_constraint(4*A >= 1);
+  box.add_constraint(4*A <= 3);
+  box.add_constraint(B > 1);
+  box.add_constraint(B < 3);
+  if (!check_scaled_coordinate(box, 12, 2)
+      || !check_scaled_coordinate(box, -12, -2)) return false;
+  box.add_constraint(4*A > 1);
+  if (!check_scaled_coordinate(box, 12, 2)
+      || !check_scaled_coordinate(box, -12, -2)) return false;
+  box.add_constraint(4*A < 3);
+  if (!check_scaled_coordinate(box, 12, 2)
+      || !check_scaled_coordinate(box, -12, -2)) return false;
+  box.topological_closure_assign();
+  return check_scaled_coordinate(box, 12, 2)
+    && check_scaled_coordinate(box, -12, -2);
+}
+
+bool
+constant_objectives_over_open_and_unbounded_coordinates() {
+  const Variable A(0), B(1), C(2);
+  TBox box(3);
+  box.add_constraint(A > 0);
+  box.add_constraint(A < 1);
+  box.add_constraint(B > 2);
+  box.add_constraint(C < -1);
+  print_constraints(box, "*** open product with half-lines ***");
+  for (int constant : {0, 7, -3}) {
+    const Linear_Expression expr(constant);
+    if (!check_optimum(box, expr, false, mpq_class(constant), true)
+        || !check_optimum(box, expr, true, mpq_class(constant), true)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+check_failure_sentinels(const TBox& box, const Linear_Expression& expr) {
+  const Generator sentinel = point(7*Variable(0) - 5*Variable(1), 3);
+  for (bool maximize : {false, true}) {
+    for (bool original_included : {false, true}) {
+      Coefficient num(17), den(19);
+      bool included = original_included;
+      Generator g(sentinel);
+      const bool success = maximize
+        ? box.maximize(expr, num, den, included, g)
+        : box.minimize(expr, num, den, included, g);
+      nout << "failure preserves outputs: maximize=" << maximize
+           << ", included=" << original_included
+           << ", success=" << success << endl;
+      if (success || num != 17 || den != 19
+          || included != original_included || g != sentinel) return false;
+      const bool value_success = maximize
+        ? box.maximize(expr, num, den, included)
+        : box.minimize(expr, num, den, included);
+      if (value_success || num != 17 || den != 19
+          || included != original_included) return false;
+    }
+  }
+  return true;
+}
+
+bool
+unbounded_objective_history_preserves_failure_outputs() {
+  const Variable A(0), B(1);
+  TBox box(2);
+  box.add_constraint(A >= 1);
+  box.add_constraint(A <= 3);
+  box.add_constraint(B == -2);
+  box.unconstrain(B);
+  if (!check_scaled_coordinate(box, 2, -1)
+      || !check_failure_sentinels(box, B)) return false;
+  box.add_constraint(B >= -2);
+  box.add_constraint(B <= 2);
+  if (!check_finite_grid(box, A - B)) return false;
+  box.unconstrain(A);
+  return check_failure_sentinels(box, A - B);
+}
+
+bool
+empty_objective_history_preserves_failure_outputs() {
+  const Variable A(0), B(1);
+  TBox box(2);
+  box.add_constraint(A > 0);
+  box.add_constraint(A < 1);
+  box.add_constraint(A <= 0);
+  // Query before explicitly asking is_empty(): exercise lazy empty detection.
+  if (!check_failure_sentinels(box, A + B)
+      || !check_failure_sentinels(box, Linear_Expression(5))) return false;
+  return check_failure_sentinels(TBox(0, EMPTY), Linear_Expression(0))
+    && check_failure_sentinels(TBox(2, EMPTY), A - B);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -813,4 +1072,9 @@ BEGIN_MAIN
   DO_TEST(test19);
   DO_TEST(test20);
   DO_TEST(test21);
+  DO_TEST(finite_corner_and_face_optima);
+  DO_TEST(active_endpoint_openness_history);
+  DO_TEST(constant_objectives_over_open_and_unbounded_coordinates);
+  DO_TEST(unbounded_objective_history_preserves_failure_outputs);
+  DO_TEST(empty_objective_history_preserves_failure_outputs);
 END_MAIN
