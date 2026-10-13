@@ -25,6 +25,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cmath>
 #include <limits>
 #include <type_traits>
+#include <array>
+#include <utility>
 
 namespace {
 
@@ -269,8 +271,13 @@ test08() {
   Integer_Constant<C_Expr> ic_expr(Concrete_Expression_Type::bounded_integer(BITS_32, UNSIGNED, OVERFLOW_WRAPS), i);
   Cast_Operator<C_Expr> cast(FP_Type, &ic_expr);
   FP_Linear_Form result;
-  linearize(cast, Test_Oracle(),
-            FP_Linear_Form_Abstract_Store(), result);
+  if (!linearize(cast, Test_Oracle(),
+                 FP_Linear_Form_Abstract_Store(), result)
+      || result.space_dimension() != 0
+      || result.inhomogeneous_term().is_empty()
+      || !result.inhomogeneous_term().is_bounded()) {
+    return false;
+  }
 
   Int_Interval approx(mpz_class(123456700));
   approx.join_assign(mpz_class(123456850));
@@ -278,7 +285,12 @@ test08() {
 
   Approximable_Reference<C_Expr> var(Concrete_Expression_Type::bounded_integer(BITS_32, UNSIGNED, OVERFLOW_WRAPS), i, 0);
   Cast_Operator<C_Expr> cast2(FP_Type, &var);
-  linearize(cast2, Test_Oracle(), FP_Linear_Form_Abstract_Store(), result);
+  if (!linearize(cast2, Test_Oracle(), FP_Linear_Form_Abstract_Store(), result)
+      || result.space_dimension() != 0
+      || result.inhomogeneous_term().is_empty()
+      || !result.inhomogeneous_term().is_bounded()) {
+    return false;
+  }
 
   bool ok2 = approx.contains(result.inhomogeneous_term());
 
@@ -705,6 +717,332 @@ reference_information_and_hull() {
     && result == FP_Linear_Form(Variable(1)) && store.empty();
 }
 
+
+// Decode finite native interval endpoints through exact binary scaling,
+// independently of PPL's checked-conversion and rounding-error helpers.
+mpq_class
+exact_boundary_value(FP_Interval::boundary_type value) {
+  typedef FP_Interval::boundary_type Boundary;
+  if (value == Boundary(0)) {
+    return mpq_class(0);
+  }
+  const bool negative = value < Boundary(0);
+  int exponent = 0;
+  Boundary fraction = std::frexp(std::fabs(value), &exponent);
+  mpz_class significand(0);
+  const int digits = std::numeric_limits<Boundary>::digits;
+  for (int i = 0; i != digits; ++i) {
+    significand <<= 1;
+    fraction = std::ldexp(fraction, 1);
+    if (fraction >= Boundary(1)) {
+      ++significand;
+      fraction -= Boundary(1);
+    }
+  }
+  mpq_class result(significand);
+  const int shift = exponent - digits;
+  if (shift >= 0) {
+    result.get_num() <<= static_cast<unsigned>(shift);
+  }
+  else {
+    result.get_den() <<= static_cast<unsigned>(-shift);
+  }
+  result.canonicalize();
+  return negative ? -result : result;
+}
+
+mpq_class
+exact_binary_power(int exponent) {
+  mpq_class result(1);
+  if (exponent >= 0) {
+    result.get_num() <<= static_cast<unsigned>(exponent);
+  }
+  else {
+    result.get_den() <<= static_cast<unsigned>(-exponent);
+  }
+  return result;
+}
+
+// Binary32 has 24 significant bits. In binade [2^e,2^(e+1)), its normal
+// spacing is 2^(e-23), with a minimum subnormal spacing of 2^-149.
+// Integer division in exact rational units produces the two directed
+// rounding neighbors, without using a native cast or PPL's error model.
+std::pair<mpq_class, mpq_class>
+binary32_directed_neighbors(const mpq_class& value) {
+  if (value == 0) {
+    return {mpq_class(0), mpq_class(0)};
+  }
+  const mpq_class magnitude = value < 0 ? -value : value;
+  int exponent = static_cast<int>(mpz_sizeinbase(magnitude.get_num_mpz_t(), 2))
+    - static_cast<int>(mpz_sizeinbase(magnitude.get_den_mpz_t(), 2));
+  if (magnitude < exact_binary_power(exponent)) {
+    --exponent;
+  }
+  const mpq_class step = exact_binary_power(std::max(exponent-23, -149));
+  const mpq_class units = magnitude / step;
+  mpz_class quotient, remainder;
+  mpz_fdiv_qr(quotient.get_mpz_t(), remainder.get_mpz_t(),
+               units.get_num_mpz_t(), units.get_den_mpz_t());
+  const mpq_class lower = mpq_class(quotient)*step;
+  const mpq_class upper = mpq_class(quotient + (remainder != 0))*step;
+  return value < 0 ? std::make_pair(-upper, -lower)
+                  : std::make_pair(lower, upper);
+}
+
+bool
+constant_contains_neighbors(const FP_Linear_Form& form,
+                            const mpq_class& first,
+                            const mpq_class& last) {
+  const FP_Interval& interval = form.inhomogeneous_term();
+  if (form.space_dimension() != 0 || interval.is_empty()
+      || !interval.is_bounded()) {
+    return false;
+  }
+  const auto lower = binary32_directed_neighbors(first);
+  const auto upper = binary32_directed_neighbors(last);
+  return exact_boundary_value(interval.lower()) <= lower.first
+    && exact_boundary_value(interval.upper()) >= upper.second;
+}
+
+Concrete_Expression_Type
+signed_integer_type() {
+  return Concrete_Expression_Type::bounded_integer(BITS_32,
+    SIGNED_2_COMPLEMENT, OVERFLOW_WRAPS);
+}
+
+bool
+integer_cast_rounding_lattice() {
+  const Concrete_Expression_Type destination
+    = Concrete_Expression_Type::floating_point(IEEE754_SINGLE);
+  const mpz_class seam = mpz_class(1) << 24;
+  const mpz_class limit = (mpz_class(1) << 31) - 1;
+  const std::array<mpz_class, 11> positives
+    = {{0, 1, 2, seam-1, seam, seam+1, seam+2, seam+3,
+        2*seam-1, 2*seam+1, limit}};
+  const Test_Oracle oracle;
+  const FP_Linear_Form_Abstract_Store store;
+  for (const mpz_class& magnitude : positives) {
+    for (int sign : {-1, 1}) {
+      const mpz_class value = sign*magnitude;
+      const Integer_Constant<C_Expr> source(signed_integer_type(),
+                                            Int_Interval(value));
+      const Cast_Operator<C_Expr> cast(destination, &source);
+      FP_Linear_Form result;
+      if (!linearize(cast, oracle, store, result)
+          || !constant_contains_neighbors(result, mpq_class(value),
+                                          mpq_class(value))) {
+        nout << "integer cast did not enclose directed neighbors of "
+             << value << endl;
+        return false;
+      }
+    }
+  }
+  return store.empty();
+}
+
+bool
+integer_interval_cast_rounding_lattice() {
+  const Concrete_Expression_Type destination
+    = Concrete_Expression_Type::floating_point(IEEE754_SINGLE);
+  const mpz_class seam = mpz_class(1) << 24;
+  const std::array<std::pair<mpz_class, mpz_class>, 4> ranges
+    = {{{-7, 9}, {seam-1, seam+3}, {-seam-3, -seam+1},
+        {-(mpz_class(1) << 31), (mpz_class(1) << 31)-1}}};
+  const Test_Oracle oracle;
+  const FP_Linear_Form_Abstract_Store store;
+  for (const auto& range : ranges) {
+    Int_Interval values(range.first);
+    values.join_assign(range.second);
+    const Integer_Constant<C_Expr> source(signed_integer_type(), values);
+    const Cast_Operator<C_Expr> cast(destination, &source);
+    FP_Linear_Form result;
+    if (!linearize(cast, oracle, store, result)
+        || !constant_contains_neighbors(result, mpq_class(range.first),
+                                        mpq_class(range.second))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+integer_cast_reference_without_float_dimensions() {
+  const Concrete_Expression_Type destination
+    = Concrete_Expression_Type::floating_point(IEEE754_SINGLE);
+  Int_Interval values(mpz_class(-5));
+  values.join_assign(mpz_class(6));
+  Approximable_Reference<C_Expr> source(signed_integer_type(), values, 7);
+  source.dimensions.clear();
+  const Cast_Operator<C_Expr> cast(destination, &source);
+  Selective_Oracle oracle;
+  oracle.interval_available = false;
+  oracle.dimensions_available = false;
+  const FP_Linear_Form_Abstract_Store store;
+  FP_Linear_Form result;
+  // Integer-expression values are available independently of the floating
+  // reference-to-dimension associations. No float-store query is needed.
+  return linearize(cast, oracle, store, result)
+    && constant_contains_neighbors(result, mpq_class(-5), mpq_class(6));
+}
+
+std::string
+dyadic_decimal(const mpq_class& value) {
+  const mpz_class& denominator = value.get_den();
+  const unsigned exponent
+    = static_cast<unsigned>(mpz_sizeinbase(denominator.get_mpz_t(), 2) - 1);
+  mpz_class power_five;
+  mpz_ui_pow_ui(power_five.get_mpz_t(), 5, exponent);
+  const mpz_class scaled = abs(value.get_num()) * power_five;
+  std::string text = scaled.get_str();
+  if (exponent != 0) {
+    if (text.size() <= exponent) {
+      text.insert(0, exponent + 1 - text.size(), '0');
+    }
+    text.insert(text.size()-exponent, 1, '.');
+  }
+  if (value < 0) {
+    text.insert(0, 1, '-');
+  }
+  return text;
+}
+
+bool
+signed_dyadic_narrowing_neighbors() {
+  const std::array<mpq_class, 7> magnitudes
+    = {{mpq_class(0), mpq_class(1), 1 + exact_binary_power(-24),
+        1 - exact_binary_power(-25), exact_binary_power(-150),
+        3*exact_binary_power(-150),
+        exact_binary_power(-126) - exact_binary_power(-150)}};
+  const Test_Oracle oracle;
+  const FP_Linear_Form_Abstract_Store store;
+  const Concrete_Expression_Type destination
+    = Concrete_Expression_Type::floating_point(IEEE754_SINGLE);
+  for (const mpq_class& magnitude : magnitudes) {
+    for (int sign : {-1, 1}) {
+      const mpq_class value = sign*magnitude;
+      const std::string text = dyadic_decimal(value);
+      Floating_Point_Constant<C_Expr> source(text.c_str(),
+        static_cast<unsigned>(text.size()+1));
+      source.expr_type
+        = Concrete_Expression_Type::floating_point(IEEE754_DOUBLE);
+      const Cast_Operator<C_Expr> cast(destination, &source);
+      FP_Linear_Form result;
+      if (!linearize(cast, oracle, store, result)
+          || !constant_contains_neighbors(result, value, value)) {
+        nout << "dyadic cast did not enclose directed neighbors of "
+             << value << endl;
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+class Cast_Failure_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
+public:
+  bool get_interval(dimension_type dim, FP_Interval& result) const override {
+    return delegate.get_interval(dim, result);
+  }
+  bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>& expr,
+                             FP_Interval& result) const override {
+    return floating_available && delegate.get_fp_constant_value(expr, result);
+  }
+  bool get_integer_expr_value(const Concrete_Expression<C_Expr>& expr,
+                              FP_Interval& result) const override {
+    return integer_available && delegate.get_integer_expr_value(expr, result);
+  }
+  bool get_associated_dimensions(const Approximable_Reference<C_Expr>& expr,
+                                 std::set<dimension_type>& result)
+    const override {
+    return delegate.get_associated_dimensions(expr, result);
+  }
+  Test_Oracle delegate;
+  bool floating_available = true;
+  bool integer_available = true;
+};
+
+bool
+cast_oracle_unavailable_and_recovery() {
+  const Integer_Constant<C_Expr> integer(signed_integer_type(),
+                                         Int_Interval(mpz_class(3)));
+  const Floating_Point_Constant<C_Expr> floating("1.5", 4);
+  const Cast_Operator<C_Expr> integer_cast(FP_Type, &integer);
+  const Cast_Operator<C_Expr> floating_cast(FP_Type, &floating);
+  Cast_Failure_Oracle oracle;
+  FP_Linear_Form result;
+  const FP_Linear_Form_Abstract_Store store;
+  oracle.integer_available = false;
+  if (linearize(integer_cast, oracle, store, result)) {
+    return false;
+  }
+  oracle.integer_available = true;
+  oracle.floating_available = false;
+  if (linearize(floating_cast, oracle, store, result)) {
+    return false;
+  }
+  oracle.floating_available = true;
+  if (!linearize(integer_cast, oracle, store, result)
+      || result.space_dimension() != 0
+      || !result.inhomogeneous_term().contains(FP_Interval(3))) {
+    return false;
+  }
+  return linearize(floating_cast, oracle, store, result)
+    && result.space_dimension() == 0
+    && result.inhomogeneous_term().contains(FP_Interval(1.5));
+}
+
+bool
+nested_cast_of_stored_affine_history() {
+  const Variable A(0), B(1);
+  const mpq_class offset = exact_binary_power(24) + mpq_class(1, 2);
+  FP_Linear_Form stored(A);
+  stored *= FP_Interval(3);
+  FP_Linear_Form second(B);
+  second *= FP_Interval(-2);
+  stored += second;
+  stored += FP_Interval(offset);
+  FP_Linear_Form_Abstract_Store history;
+  history[2] = stored;
+  const FP_Linear_Form_Abstract_Store before(history);
+  const Approximable_Reference<C_Expr> reference(
+    Concrete_Expression_Type::floating_point(IEEE754_DOUBLE),
+    Int_Interval(mpz_class(0)), 2);
+  const Cast_Operator<C_Expr> narrow(
+    Concrete_Expression_Type::floating_point(IEEE754_SINGLE), &reference);
+  const Cast_Operator<C_Expr> widen(
+    Concrete_Expression_Type::floating_point(IEEE754_DOUBLE), &narrow);
+  const Test_Oracle oracle;
+  FP_Linear_Form result;
+  if (!linearize(widen, oracle, history, result)
+      || history != before || result.space_dimension() != 2
+      || result.overflows()) {
+    return false;
+  }
+  for (int a : {-2, 0, 3}) {
+    for (int b : {-1, 0, 2}) {
+      const std::array<int, 2> coordinates = {{a, b}};
+      mpq_class lower = exact_boundary_value(result.inhomogeneous_term().lower());
+      mpq_class upper = exact_boundary_value(result.inhomogeneous_term().upper());
+      for (dimension_type dim = 0; dim != 2; ++dim) {
+        const FP_Interval& coefficient = result.coefficient(Variable(dim));
+        mpq_class lo = exact_boundary_value(coefficient.lower());
+        mpq_class hi = exact_boundary_value(coefficient.upper());
+        const int value = coordinates.at(dim);
+        if (value < 0) {
+          std::swap(lo, hi);
+        }
+        lower += value*lo;
+        upper += value*hi;
+      }
+      const auto expected = binary32_directed_neighbors(offset + 3*a - 2*b);
+      if (lower > expected.first || upper < expected.second) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -728,4 +1066,10 @@ BEGIN_MAIN
   DO_TEST(narrowing_zero_and_one);
   DO_TEST(narrowing_adjacent_binary32_enclosure);
   DO_TEST(reference_information_and_hull);
+  DO_TEST(integer_cast_rounding_lattice);
+  DO_TEST(integer_interval_cast_rounding_lattice);
+  DO_TEST(integer_cast_reference_without_float_dimensions);
+  DO_TEST(signed_dyadic_narrowing_neighbors);
+  DO_TEST(cast_oracle_unavailable_and_recovery);
+  DO_TEST(nested_cast_of_stored_affine_history);
 END_MAIN
