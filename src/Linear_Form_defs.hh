@@ -315,6 +315,10 @@ public:
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+
+    Coefficients use the interval ascii_dump()/ascii_load() format,
+    including metadata and boundary payloads. Earlier dumps that used
+    the interval display format are not accepted.
   */
   bool ascii_load(std::istream& s);
 

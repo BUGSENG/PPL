@@ -194,6 +194,197 @@ zero_tail_equality_and_memory_lower_bound() {
        == sizeof(Form) + long_form.external_memory_in_bytes();
 }
 
+bool
+linear_form_singleton_roundtrip() {
+  for (dimension_type dimension : {0U, 1U, 7U, 65U}) {
+    Linear_Expression expression(5);
+    expression.set_space_dimension(dimension);
+    for (dimension_type i = 0; i != dimension; ++i)
+      expression.set_coefficient(Variable(i), static_cast<int>(i % 3) - 1);
+    const Form original(expression);
+    std::ostringstream dump;
+    original.ascii_dump(dump);
+    Form restored(Variable(127));
+    std::istringstream input(dump.str());
+    if (!restored.ascii_load(input) || !restored.OK()
+        || restored.space_dimension() != dimension
+        || !has_endpoints(restored.inhomogeneous_term(), "5", "5"))
+      return false;
+    for (dimension_type i = 0; i != dimension + 2; ++i) {
+      const int expected = i < dimension ? static_cast<int>(i % 3) - 1 : 0;
+      if (restored.coefficient(Variable(i)).lower() != expected
+          || restored.coefficient(Variable(i)).upper() != expected
+          || restored.coefficient(Variable(i)).is_empty())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+linear_form_open_nonsingleton_roundtrip() {
+  rt_r_oc constant, coefficient;
+  std::istringstream constants("(1/2, 3/2]");
+  std::istringstream coefficients("[-3/2, 7/4)");
+  if (!(constants >> constant) || !(coefficients >> coefficient)
+      || !constant.lower_is_open() || constant.upper_is_open()
+      || coefficient.lower_is_open() || !coefficient.upper_is_open())
+    return false;
+  Form source(constant);
+  Form variable(Variable(0));
+  variable *= coefficient;
+  source += variable;
+  std::ostringstream dump;
+  source.ascii_dump(dump);
+  Form restored;
+  std::istringstream input(dump.str());
+  if (!restored.ascii_load(input) || !restored.OK() || restored.space_dimension() != 1)
+    return false;
+  const rt_r_oc& actual_constant = restored.inhomogeneous_term();
+  const rt_r_oc& actual_coefficient = restored.coefficient(Variable(0));
+  return actual_constant.lower() == mpq_class(1,2)
+    && actual_constant.upper() == mpq_class(3,2)
+    && actual_constant.lower_is_open() && !actual_constant.upper_is_open()
+    && actual_coefficient.lower() == mpq_class(-3,2)
+    && actual_coefficient.upper() == mpq_class(7,4)
+    && !actual_coefficient.lower_is_open() && actual_coefficient.upper_is_open();
+}
+
+bool
+linear_form_empty_and_unbounded_roundtrip() {
+  for (unsigned index = 0; index != 4; ++index) {
+    rt_r_oc value(mpq_class(5));
+    if (index == 0) value.assign(EMPTY);
+    else if (index == 1) value.assign(UNIVERSE);
+    else if (index == 2) value.lower_extend();
+    else value.upper_extend();
+    const Form source(value);
+    std::ostringstream dump;
+    source.ascii_dump(dump);
+    Form restored(Variable(63));
+    std::istringstream input(dump.str());
+    if (!restored.ascii_load(input) || !restored.OK() || restored.space_dimension() != 0)
+      return false;
+    const rt_r_oc& result = restored.inhomogeneous_term();
+    if (index == 0 && !result.is_empty()) return false;
+    if (index == 1 && !result.is_universe()) return false;
+    if (index == 2 && (result.is_bounded() || !result.lower_is_boundary_infinity()
+                      || result.upper_is_boundary_infinity() || result.upper() != 5))
+      return false;
+    if (index == 3 && (result.is_bounded() || result.lower_is_boundary_infinity()
+                      || !result.upper_is_boundary_infinity() || result.lower() != 5))
+      return false;
+  }
+  return true;
+}
+
+bool
+linear_form_stream_extent_and_failed_input_reuse() {
+  Form receiver(Variable(127));
+  for (dimension_type dimension : {7U, 1U, 65U, 0U}) {
+    Form source = sized_zero(dimension);
+    std::ostringstream dump;
+    source.ascii_dump(dump);
+    std::istringstream input(dump.str() + "\nK");
+    if (!receiver.ascii_load(input) || !receiver.OK()
+        || receiver.space_dimension() != dimension || receiver != source)
+      return false;
+    char suffix = 0;
+    input >> suffix;
+    if (suffix != 'K') return false;
+    std::istringstream truncated("1\ninfo ");
+    if (receiver.ascii_load(truncated)) return false;
+    // No rollback guarantee is assumed: explicitly replace failed state.
+    receiver = Form(rt_r_oc(mpq_class(-3)));
+    std::istringstream retry(dump.str());
+    if (!receiver.ascii_load(retry) || !receiver.OK() || receiver != source)
+      return false;
+  }
+  return true;
+}
+
+template <typename Interval_Type>
+bool
+linear_form_serialization_type_control() {
+  using Type_Form = Linear_Form<Interval_Type>;
+  using Boundary = typename Interval_Type::boundary_type;
+  Interval_Type constant{Boundary(-2)};
+  Type_Form source(Variable(2));
+  source *= Interval_Type(Boundary(3));
+  source += constant;
+  std::ostringstream dump;
+  source.ascii_dump(dump);
+  Type_Form restored;
+  std::istringstream input(dump.str());
+  if (!restored.ascii_load(input) || !restored.OK()
+      || restored.space_dimension() != 3 || restored != source
+      || restored.inhomogeneous_term().lower() != Boundary(-2)
+      || restored.coefficient(Variable(2)).lower() != Boundary(3)
+      || restored.coefficient(Variable(1)).lower() != Boundary(0))
+    return false;
+  // Start from an initialized finite interval so inactive special bounds
+  // have defined representations for every native integer policy.
+  Interval_Type unbounded{Boundary(0)};
+  unbounded.assign(UNIVERSE);
+  const Type_Form universe(unbounded);
+  std::ostringstream universe_dump;
+  universe.ascii_dump(universe_dump);
+  std::istringstream universe_input(universe_dump.str());
+  return restored.ascii_load(universe_input) && restored.OK()
+    && restored.space_dimension() == 0
+    && restored.inhomogeneous_term().is_universe();
+}
+
+bool
+linear_form_serialization_coefficient_types() {
+  bool ok = linear_form_serialization_type_control<Rational_Interval>()
+    && linear_form_serialization_type_control<Interval<mpz_class, Rational_Interval_Info> >()
+    && linear_form_serialization_type_control<Interval<int, Rational_Interval_Info> >();
+#if PPL_SUPPORTED_FLOAT
+  ok &= linear_form_serialization_type_control<fl_r_oc>();
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  ok &= linear_form_serialization_type_control<db_r_oc>();
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok &= linear_form_serialization_type_control<ld_r_oc>();
+#endif
+  return ok;
+}
+
+#if PPL_SUPPORTED_DOUBLE
+struct Extended_Serialized_Interval_Policy : Floating_Real_Open_Interval_Info_Policy {
+  static constexpr bool may_contain_infinity = true;
+};
+using Extended_Serialized_Info = Interval_Info_Bitset<unsigned int,
+                                                    Extended_Serialized_Interval_Policy>;
+using Extended_Serialized_Interval = Interval<double, Extended_Serialized_Info>;
+#endif
+
+bool
+linear_form_infinite_singleton_roundtrip() {
+#if PPL_SUPPORTED_DOUBLE
+  using Extended_Form = Linear_Form<Extended_Serialized_Interval>;
+  for (double sign : {-1.0, 1.0}) {
+    const double infinity = sign * std::numeric_limits<double>::infinity();
+    const Extended_Form source{Extended_Serialized_Interval(infinity)};
+    if (!source.OK() || !source.inhomogeneous_term().is_singleton())
+      return false;
+    std::ostringstream dump;
+    source.ascii_dump(dump);
+    Extended_Form restored;
+    std::istringstream input(dump.str());
+    if (!restored.ascii_load(input) || !restored.OK()
+        || !restored.inhomogeneous_term().is_singleton()
+        || restored.inhomogeneous_term().lower() != infinity
+        || restored.inhomogeneous_term().upper() != infinity
+        || restored.inhomogeneous_term().lower_is_open()
+        || restored.inhomogeneous_term().upper_is_open())
+      return false;
+  }
+#endif
+  return true;
+}
 
 struct No_Serialized_Cardinality_Cache_Policy : Rational_Interval_Info_Policy {
   static constexpr bool cache_empty = false;
@@ -222,7 +413,7 @@ has_expected_integer_interval_state(const Type& value, unsigned state) {
 
 template <typename Info>
 bool
-integer_inactive_bound_codec_control() {
+integer_inactive_bound_codec_control(bool form_codec) {
   using Type = Interval<int, Info>;
   for (unsigned initialized = 0; initialized != 2; ++initialized) {
     for (unsigned state = 0; state != 6; ++state) {
@@ -245,13 +436,29 @@ integer_inactive_bound_codec_control() {
       }
       if (!has_expected_integer_interval_state(*value, state)) return false;
       std::ostringstream dump;
-      value->ascii_dump(dump);
-      Type restored(0);
-      std::istringstream input(dump.str());
-      if (!restored.ascii_load(input)
-          || !has_expected_integer_interval_state(restored, state))
-        return false;
+      if (form_codec) {
+        const Linear_Form<Type> original(*value);
+        original.ascii_dump(dump);
+        Linear_Form<Type> restored(Variable(63));
+        std::istringstream input(dump.str());
+        if (!restored.ascii_load(input) || !restored.OK()
+            || restored.space_dimension() != 0
+            || !has_expected_integer_interval_state(restored.inhomogeneous_term(), state))
+          return false;
+      }
+      else {
+        value->ascii_dump(dump);
+        Type restored(0);
+        std::istringstream input(dump.str());
+        if (!restored.ascii_load(input)
+            || !has_expected_integer_interval_state(restored, state))
+          return false;
+      }
       std::istringstream payload(dump.str());
+      if (form_codec) {
+        dimension_type dimension;
+        if (!(payload >> dimension) || dimension != 0) return false;
+      }
       std::string info_label, info_bits, lower_label, upper_label;
       int lower_payload, upper_payload;
       if (!(payload >> info_label >> info_bits >> lower_label >> lower_payload
@@ -269,8 +476,14 @@ integer_inactive_bound_codec_control() {
 
 bool
 integer_interval_inactive_bound_serialization() {
-  return integer_inactive_bound_codec_control<Rational_Interval_Info>()
-    && integer_inactive_bound_codec_control<No_Serialized_Cardinality_Cache_Info>();
+  return integer_inactive_bound_codec_control<Rational_Interval_Info>(false)
+    && integer_inactive_bound_codec_control<No_Serialized_Cardinality_Cache_Info>(false);
+}
+
+bool
+integer_linear_form_inactive_bound_serialization() {
+  return integer_inactive_bound_codec_control<Rational_Interval_Info>(true)
+    && integer_inactive_bound_codec_control<No_Serialized_Cardinality_Cache_Info>(true);
 }
 
 }
@@ -282,5 +495,12 @@ BEGIN_MAIN
   DO_TEST(signed_scaling_and_exact_division);
   DO_TEST(independent_copy_assignment_and_swap);
   DO_TEST(zero_tail_equality_and_memory_lower_bound);
+  DO_TEST(linear_form_singleton_roundtrip);
+  DO_TEST(linear_form_open_nonsingleton_roundtrip);
+  DO_TEST(linear_form_empty_and_unbounded_roundtrip);
+  DO_TEST(linear_form_stream_extent_and_failed_input_reuse);
+  DO_TEST(linear_form_serialization_coefficient_types);
+  DO_TEST(linear_form_infinite_singleton_roundtrip);
   DO_TEST(integer_interval_inactive_bound_serialization);
+  DO_TEST(integer_linear_form_inactive_bound_serialization);
 END_MAIN

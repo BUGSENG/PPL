@@ -207,8 +207,7 @@ Linear_Form<C>::ascii_dump(std::ostream& s) const {
   dimension_type space_dim = space_dimension();
   s << space_dim << "\n";
   for (dimension_type i = 0; i <= space_dim; ++i) {
-    const char separator = ' ';
-    s << vec[i] << separator;
+    vec[i].ascii_dump(s);
   }
   s << "\n";
 }
@@ -224,7 +223,7 @@ Linear_Form<C>::ascii_load(std::istream& s) {
 
   vec.resize(new_dim + 1, zero);
   for (dimension_type i = 0; i <= new_dim; ++i) {
-    if (!(s >> vec[i])) {
+    if (!vec[i].ascii_load(s)) {
       return false;
     }
   }
