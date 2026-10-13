@@ -626,6 +626,164 @@ weighted_cover_second_upper_unary() {
                                right_cs, hull_cs, true);
 }
 
+// Expected decisions come from the literal cover proofs and midpoint witnesses
+// below. Compare the resulting sets independently of the graph representation,
+// and check both operand orders without modifying either donor.
+bool
+check_literal_join(const char* label, const Constraint_System& left_cs,
+                   const Constraint_System& right_cs,
+                   const Constraint_System& hull_cs, bool exact) {
+  const C_Polyhedron left(left_cs), right(right_cs), hull(hull_cs);
+  TOctagonal_Shape forward(left_cs), right_donor(right_cs);
+  TOctagonal_Shape reverse(right_cs), left_donor(left_cs);
+  const bool forward_exact = forward.upper_bound_assign_if_exact(right_donor);
+  const bool reverse_exact = reverse.upper_bound_assign_if_exact(left_donor);
+  const bool input_ok = C_Polyhedron(left_donor.constraints()) == left
+    && C_Polyhedron(right_donor.constraints()) == right;
+  const bool geometry_ok
+    = C_Polyhedron(forward.constraints()) == (exact ? hull : left)
+      && C_Polyhedron(reverse.constraints()) == (exact ? hull : right);
+  nout << label << ": exact=" << forward_exact << '/' << reverse_exact
+       << ", input_ok=" << input_ok << ", geometry_ok=" << geometry_ok << '\n';
+  return input_ok && geometry_ok && forward_exact == exact
+    && reverse_exact == exact && forward.OK() && reverse.OK()
+    && left_donor.OK() && right_donor.OK();
+}
+
+bool
+join_unbounded_sum_cover() {
+  const Variable A(1), B(0);
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    const Linear_Expression a = sign*A, b = sign*B;
+    Constraint_System hull;
+    hull.insert(a+b <= 3);
+    Constraint_System left(hull), right(hull);
+    left.insert(a <= 1);
+    right.insert(b <= 2);
+    // a>1 and b>2 cannot occur in this unbounded sum halfspace.
+    ok = check_literal_join("unbounded sum cover", left, right, hull, true)
+      && ok;
+  }
+  return ok;
+}
+
+bool
+join_unbounded_sum_gap() {
+  const Variable A(1), B(0);
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    const Linear_Expression a = sign*A, b = sign*B;
+    Constraint_System hull;
+    hull.insert(a+b <= 4);
+    Constraint_System left(hull), right(hull);
+    left.insert(a <= 1);
+    right.insert(b <= 2);
+    // (a,b)=(1,3) and (2,2) are in different operands. Their
+    // midpoint (3/2,5/2) violates both cuts.
+    ok = check_literal_join("unbounded sum gap", left, right, hull, false)
+      && ok;
+  }
+  return ok;
+}
+
+bool
+join_affine_line_cover() {
+  const Variable A(2), B(0), C(1);
+  Constraint_System hull;
+  hull.insert(A+B == 3);
+  hull.insert(C-A == -2);
+  Constraint_System left(hull), right(hull);
+  left.insert(A <= 1);
+  right.insert(A >= 1);
+  // Opposite rays cover the line (A,B,C)=(t,3-t,t-2),
+  // including their common endpoint t=1.
+  return check_literal_join("affine line cover", left, right, hull, true);
+}
+
+bool
+join_affine_line_gap() {
+  const Variable A(2), B(0), C(1);
+  Constraint_System hull;
+  hull.insert(A+B == 3);
+  hull.insert(C-A == -2);
+  Constraint_System left(hull), right(hull);
+  left.insert(A <= 0);
+  right.insert(A >= 2);
+  // The line points at t=0 and t=2 have midpoint t=1, outside
+  // both rays. The coherent zero cycles must not hide the gap.
+  return check_literal_join("affine line gap", left, right, hull, false);
+}
+
+bool
+join_reflected_independent_halfspaces() {
+  const Variable A(1), B(0);
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    const Linear_Expression a = sign*A, b = -sign*B;
+    Constraint_System hull, left, right;
+    hull.set_space_dimension(2);
+    left.insert(a <= 1);
+    right.insert(b <= 1);
+    right.set_space_dimension(2);
+    // (a,b)=(1,2) and (2,1) have midpoint (3/2,3/2) outside
+    // both halfspaces. Independent reflections permute coherent indices.
+    ok = check_literal_join("reflected independent halfspaces", left, right,
+                            hull, false) && ok;
+  }
+  return ok;
+}
+
+bool
+join_affine_cycle_containment() {
+  const Variable A(2), B(0), C(1);
+  Constraint_System hull;
+  hull.insert(A+B == 3);
+  hull.insert(C-A == -2);
+  hull.insert(A >= -2);
+  hull.insert(A <= 4);
+  Constraint_System left(hull), right(hull);
+  left.insert(A >= 0);
+  left.insert(A <= 1);
+  // Both sets lie on the same affine line; [0,1] is contained
+  // in [-2,4] in its independent parameter A.
+  return check_literal_join("affine cycle containment", left, right, hull,
+                            true);
+}
+
+bool
+join_translated_weighted_cover() {
+  const Variable A(3), B(0), C(2), D(1);
+  Constraint_System hull;
+  hull.insert(A-D <= 1);
+  hull.insert(A+C <= 3);
+  hull.insert(B >= -1);
+  Constraint_System left(hull), right(hull);
+  left.insert(A-B <= 2);
+  right.insert(C-D <= 2);
+  // 2(A-B)+(C-D)=(A-D)+(A+C)-2B<=6. If both
+  // cuts were violated, the left side would be strictly greater than 6.
+  return check_literal_join("translated weighted cover", left, right, hull,
+                            true);
+}
+
+bool
+join_translated_weighted_gap() {
+  const Variable A(3), B(0), C(2), D(1);
+  Constraint_System hull;
+  hull.insert(A-D <= 1);
+  hull.insert(A+C <= 4);
+  hull.insert(B >= -1);
+  Constraint_System left(hull), right(hull);
+  left.insert(A-B <= 2);
+  right.insert(C-D <= 2);
+  // On (A,B,C,D)=(t,-1,4-t,t-1), left requires t<=1
+  // and right t>=3/2. The midpoint of t=1/2 and t=2
+  // is t=5/4, outside both operands and inside their convex hull.
+  return check_literal_join("translated weighted gap", left, right, hull,
+                            false);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -649,4 +807,12 @@ BEGIN_MAIN
   DO_TEST(weighted_cover_lower_unary);
   DO_TEST(weighted_cover_first_upper_unary);
   DO_TEST(weighted_cover_second_upper_unary);
+  DO_TEST(join_unbounded_sum_cover);
+  DO_TEST(join_unbounded_sum_gap);
+  DO_TEST(join_affine_line_cover);
+  DO_TEST(join_affine_line_gap);
+  DO_TEST(join_reflected_independent_halfspaces);
+  DO_TEST(join_affine_cycle_containment);
+  DO_TEST(join_translated_weighted_cover);
+  DO_TEST(join_translated_weighted_gap);
 END_MAIN
