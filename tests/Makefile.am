@@ -40,13 +40,13 @@ include $(top_srcdir)/tests/test_driver.am
 
 TESTS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
-  bitrowprefix1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
+  bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
   linearexpressionalias1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
-  bitrowprefix1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
+  bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
   linearexpressionalias1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
@@ -80,6 +80,8 @@ ocaml_integer_conversion32_LDADD = \
 
 bitrowprefix1_SOURCES = bitrowprefix1.cc
 bitrowprefix1_LDADD = $(float1_LDADD)
+bitmatrixmemory1_SOURCES = bitmatrixmemory1.cc
+bitmatrixmemory1_LDADD = $(float1_LDADD)
 dbmatrixgrowth1_SOURCES = dbmatrixgrowth1.cc
 dbmatrixgrowth1_LDADD = $(float1_LDADD)
 floatingarithmetic1_SOURCES = floatingarithmetic1.cc
