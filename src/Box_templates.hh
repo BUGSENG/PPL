@@ -3251,9 +3251,9 @@ Box<ITV>::affine_preimage(const Variable var,
   }
   else {
     // The affine transformation is invertible.
-    // CHECKME: for efficiency, would it be meaningful to avoid
-    // the computation of inverse by partially evaluating the call
-    // to affine_image?
+    // For expr = expr_v*var + rest, the inverse is
+    // (denominator*var - rest)/expr_v. Reuse affine_image to evaluate it.
+    // TODO: profile inverse construction before specializing this case.
     Linear_Expression inverse;
     inverse -= expr;
     inverse += (expr_v + denominator) * var;
