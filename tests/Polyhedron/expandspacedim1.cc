@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -253,6 +254,111 @@ test08() {
   return ok;
 }
 
+
+
+bool
+expansion_pending_constraint_fiber() {
+  const Variable A(0), B(1), C(2), D(3);
+  C_Polyhedron actual(2), expected(4);
+  actual.add_constraint(A >= 0);
+  actual.add_constraint(B >= 0);
+  actual.add_constraint(A+B <= 3);
+  actual.minimized_constraints();
+  actual.minimized_generators();
+  actual.add_constraint(A <= 1);
+  actual.expand_space_dimension(A, 2);
+  expected.add_constraint(B >= 0);
+  for (Variable v : {A, C, D}) {
+    expected.add_constraint(v >= 0);
+    expected.add_constraint(v <= 1);
+    expected.add_constraint(v+B <= 3);
+  }
+  return actual == expected && actual.OK();
+}
+
+bool
+expansion_pending_generator_fiber() {
+  const Variable A(0), B(1), C(2), D(3);
+  Generator_System gs;
+  gs.insert(point());
+  gs.insert(point(2*A));
+  gs.insert(point(2*B));
+  C_Polyhedron actual(gs), expected(4);
+  actual.minimized_constraints();
+  actual.minimized_generators();
+  actual.add_generator(point(4*A));
+  actual.expand_space_dimension(A, 2);
+  // The enlarged source triangle is A+2*B<=4. Each independent
+  // copy has that same bound against B, with no constraint between copies.
+  expected.add_constraint(B >= 0);
+  for (Variable v : {A, C, D}) {
+    expected.add_constraint(v >= 0);
+    expected.add_constraint(v+2*B <= 4);
+  }
+  return actual == expected && actual.OK();
+}
+
+bool
+expansion_free_line_coordinates() {
+  const Variable A(0), B(1), C(2), D(3);
+  Generator_System gs;
+  gs.insert(point(2*B));
+  gs.insert(line(A));
+  C_Polyhedron actual(gs), expected(4);
+  actual.expand_space_dimension(A, 2);
+  expected.add_constraint(B == 2);
+  // A,C,D remain independent lines, not a single shared line.
+  Generator_System literal;
+  literal.insert(point(2*B));
+  literal.insert(line(A));
+  literal.insert(line(C));
+  literal.insert(line(D));
+  return actual == expected && actual == C_Polyhedron(literal) && actual.OK();
+}
+
+bool
+expansion_sequential_relational_copies() {
+  const Variable A(0), B(1), C(2), D(3);
+  C_Polyhedron actual(2), expected(4);
+  actual.add_constraint(A >= 0);
+  actual.add_constraint(B >= 0);
+  actual.add_constraint(A+B <= 2);
+  actual.expand_space_dimension(A, 1);
+  actual.minimized_generators();
+  actual.expand_space_dimension(B, 1);
+  for (Variable v : {A, B, C, D}) {
+    expected.add_constraint(v >= 0);
+  }
+  for (Variable first : {A, C}) {
+    for (Variable second : {B, D}) {
+      expected.add_constraint(first+second <= 2);
+    }
+  }
+  return actual == expected && actual.OK();
+}
+
+bool
+expansion_affine_copy_then_project_original() {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  C_Polyhedron actual(3);
+  actual.add_constraint(A-B == 1);
+  actual.add_constraint(B-C == 2);
+  actual.add_constraint(C >= -1);
+  actual.add_constraint(C <= 3);
+  actual.minimized_generators();
+  actual.expand_space_dimension(B, 2);
+  actual.remove_space_dimensions(Variables_Set(B));
+  // Old C,D,E now occupy B,C,D. Eliminating old B keeps A=oldC+3
+  // and both copies equal to oldC+2.
+  C_Polyhedron expected(4);
+  expected.add_constraint(A-B == 3);
+  expected.add_constraint(C-B == 2);
+  expected.add_constraint(D-B == 2);
+  expected.add_constraint(B >= -1);
+  expected.add_constraint(B <= 3);
+  return actual == expected && actual.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -264,4 +370,9 @@ BEGIN_MAIN
   DO_TEST(test06);
   DO_TEST(test07);
   DO_TEST(test08);
+  DO_TEST(expansion_pending_constraint_fiber);
+  DO_TEST(expansion_pending_generator_fiber);
+  DO_TEST(expansion_free_line_coordinates);
+  DO_TEST(expansion_sequential_relational_copies);
+  DO_TEST(expansion_affine_copy_then_project_original);
 END_MAIN
