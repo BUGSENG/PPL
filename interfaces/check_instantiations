@@ -127,7 +127,7 @@ EOF
   generate "$work_dir/documentation-names.m4"
   sed -n '/^DOCUMENTATION_NAMES_BEGIN$/,/^DOCUMENTATION_NAMES_END$/p' \
     "$case_dir/output" \
-    | sed '1d; $d; s/=[[:space:]]*/=/' >"$case_dir/names"
+    | sed '1d; $d; s/=[ 	]*/=/' >"$case_dir/names"
   cat >"$case_dir/expected" <<'EOF'
 c=c polyhedron
 nnc=nnc polyhedron
