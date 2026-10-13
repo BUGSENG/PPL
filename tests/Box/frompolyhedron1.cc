@@ -652,6 +652,50 @@ cyclic_pending_contradiction() {
     && exact.OK() && exact.is_empty() && source.is_empty();
 }
 
+
+// A nonredundant third-coordinate facet seeds finite lower bounds without
+// changing the least A and B values. This lets a coupled propagation cycle
+// improve its bounds until the constructor's finite pass budget ends.
+bool
+cyclic_finite_seed_enclosure() {
+  const Variable A(0), B(1), C(2);
+  C_Polyhedron source(3);
+  source.add_constraint(2*A - B >= 2);
+  source.add_constraint(2*B - A >= 2);
+  source.add_constraint(A <= 3);
+  source.add_constraint(B <= 3);
+  source.add_constraint(C >= 0);
+  source.add_constraint(C <= 2);
+  source.add_constraint(A + B + C >= 5);
+  // Start with the four AB corners (2,2), (3,5/2), (3,3), (5/2,3).
+  // At C=2 all four survive; at C=0 only the last three survive. The
+  // clipping plane adds (2,2,1), (8/3,7/3,0), (7/3,8/3,0).
+  C_Polyhedron vertices(3, EMPTY);
+  vertices.add_generator(point(2*A + 2*B + 2*C));
+  vertices.add_generator(point(6*A + 5*B + 4*C, 2));
+  vertices.add_generator(point(3*A + 3*B + 2*C));
+  vertices.add_generator(point(5*A + 6*B + 4*C, 2));
+  vertices.add_generator(point(6*A + 5*B, 2));
+  vertices.add_generator(point(3*A + 3*B));
+  vertices.add_generator(point(5*A + 6*B, 2));
+  vertices.add_generator(point(2*A + 2*B + C));
+  vertices.add_generator(point(8*A + 7*B, 3));
+  vertices.add_generator(point(7*A + 8*B, 3));
+  TBox hull(3);
+  hull.add_constraint(A >= 2);
+  hull.add_constraint(A <= 3);
+  hull.add_constraint(B >= 2);
+  hull.add_constraint(B <= 3);
+  hull.add_constraint(C >= 0);
+  hull.add_constraint(C <= 2);
+  const TBox polynomial(source, POLYNOMIAL_COMPLEXITY);
+  const TBox simplex(source, SIMPLEX_COMPLEXITY);
+  const TBox exact(source, ANY_COMPLEXITY);
+  print_constraints(polynomial, "*** finitely seeded propagation cycle ***");
+  return source == vertices && polynomial.OK() && polynomial.contains(hull)
+    && simplex.OK() && simplex == hull && exact.OK() && exact == hull;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -673,4 +717,5 @@ BEGIN_MAIN
   DO_TEST(affine_rectangle_generator_histories);
   DO_TEST(cyclic_propagation_enclosure);
   DO_TEST(cyclic_pending_contradiction);
+  DO_TEST(cyclic_finite_seed_enclosure);
 END_MAIN
