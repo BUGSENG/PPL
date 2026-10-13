@@ -686,6 +686,175 @@ open_transverse_strip_with_line() {
                                            false, point(B, 2));
 }
 
+// The only point of R^0 is integral; the empty set has no point at all.
+template <typename PH>
+bool
+check_zero_dimensional_integer_membership() {
+  PH universe(0, UNIVERSE), empty(0, EMPTY);
+  if (!universe.contains_integer_point() || empty.contains_integer_point()
+      || !universe.OK() || !empty.OK())
+    return false;
+  universe.add_constraint(Linear_Expression(0) >= 1);
+  if (universe.contains_integer_point() || !universe.is_empty()) return false;
+  // Adding the unique point to an empty zero-dimensional set restores R^0.
+  universe.add_generator(point());
+  return universe.contains_integer_point() && !universe.is_empty()
+    && universe.space_dimension() == 0 && universe.OK();
+}
+
+bool
+zero_dimensional_integer_membership() {
+  return check_zero_dimensional_integer_membership<C_Polyhedron>()
+    && check_zero_dimensional_integer_membership<NNC_Polyhedron>();
+}
+
+template <typename PH>
+bool
+check_marked_empty_integer_membership() {
+  for (dimension_type dimension : {1U, 2U, 5U}) {
+    const PH empty(dimension, EMPTY);
+    PH copied(empty);
+    if (empty.contains_integer_point() || copied.contains_integer_point()
+        || empty.contains_integer_point() || !empty.OK() || !copied.OK()
+        || empty.space_dimension() != dimension || copied != empty)
+      return false;
+  }
+  return true;
+}
+
+bool
+marked_empty_integer_membership() {
+  return check_marked_empty_integer_membership<C_Polyhedron>()
+    && check_marked_empty_integer_membership<NNC_Polyhedron>();
+}
+
+bool
+closed_cached_generator_pending_contradiction() {
+  const Variable A(0), B(1);
+  Generator_System gs;
+  gs.insert(point()); gs.insert(point(2*A)); gs.insert(line(B));
+  C_Polyhedron ph(gs); // 0 <= A <= 2, with B free.
+  const C_Polyhedron saved(ph);
+  if (!ph.contains_integer_point()) return false;
+  ph.add_constraint(A >= 1);
+  ph.add_constraint(A <= 0);
+  // Query before any closure observer: the two new constraints contradict.
+  const bool actual = ph.contains_integer_point();
+  return !actual && ph.is_empty() && !ph.contains_integer_point() && ph.OK()
+    && saved.contains_integer_point() && !saved.is_empty() && saved.OK();
+}
+
+bool
+nnc_cached_generator_pending_contradiction() {
+  const Variable A(0), B(1);
+  Generator_System gs;
+  gs.insert(closure_point()); gs.insert(closure_point(2*A));
+  gs.insert(point(A)); gs.insert(line(B));
+  NNC_Polyhedron ph(gs); // 0 < A < 2, with the integral point A=1 stored.
+  const NNC_Polyhedron saved(ph);
+  if (!ph.contains_integer_point()) return false;
+  ph.add_constraint(A >= 1);
+  ph.add_constraint(A < 1);
+  const bool actual = ph.contains_integer_point();
+  return !actual && ph.is_empty() && !ph.contains_integer_point() && ph.OK()
+    && saved.contains_integer_point() && !saved.is_empty() && saved.OK();
+}
+
+// Holding the cached line A=0 fixed, change only its new upper bound.
+// A<=0 keeps the integer origin; A<=-1 contradicts A=0.
+template <typename PH>
+bool
+check_cached_integer_boundary_cut_pair() {
+  const Variable A(0), B(1);
+  Generator_System gs;
+  gs.insert(point()); gs.insert(line(B));
+  for (int cutoff : {0, -1}) {
+    PH ph(gs);
+    if (!ph.contains_integer_point()) return false;
+    ph.add_constraint(A <= cutoff);
+    const bool actual = ph.contains_integer_point();
+    if (actual != (cutoff == 0) || ph.is_empty() != (cutoff == -1) || !ph.OK())
+      return false;
+    if (cutoff == 0
+        && !ph.relation_with(point()).implies(Poly_Gen_Relation::subsumes()))
+      return false;
+  }
+  return true;
+}
+
+bool
+cached_integer_boundary_cut_pair() {
+  return check_cached_integer_boundary_cut_pair<C_Polyhedron>()
+    && check_cached_integer_boundary_cut_pair<NNC_Polyhedron>();
+}
+
+template <typename PH>
+bool
+check_integer_query_recovery_by_generators() {
+  const Variable A(0), B(1);
+  PH ph(2, EMPTY);
+  if (ph.contains_integer_point()) return false;
+  ph.add_generator(point(A, 2)); // The singleton (1/2,0) misses Z^2.
+  if (ph.contains_integer_point() || ph.is_empty()) return false;
+  ph.add_generator(ray(B)); // A remains 1/2, whatever B becomes.
+  if (ph.contains_integer_point() || ph.is_empty()) return false;
+  ph.add_generator(ray(A)); // Now (1,0) is a lattice witness.
+  const bool actual = ph.contains_integer_point();
+  PH expected(2);
+  expected.add_constraint(2*A >= 1); expected.add_constraint(B >= 0);
+  return actual && ph == expected && ph.OK()
+    && ph.relation_with(point(A)).implies(Poly_Gen_Relation::subsumes());
+}
+
+bool
+integer_query_recovery_by_generators() {
+  return check_integer_query_recovery_by_generators<C_Polyhedron>()
+    && check_integer_query_recovery_by_generators<NNC_Polyhedron>();
+}
+
+bool
+nnc_excluded_endpoints_with_pending_equalities() {
+  const Variable A(0);
+  Generator_System gs;
+  gs.insert(closure_point()); gs.insert(closure_point(A));
+  gs.insert(point(A, 2)); // 0<A<1, a nonempty integer-infeasible segment.
+  for (int twice_coordinate : {0, 1, 2}) {
+    NNC_Polyhedron ph(gs);
+    if (ph.contains_integer_point()) return false;
+    ph.add_constraint(2*A == twice_coordinate);
+    const bool actual = ph.contains_integer_point();
+    // The two excluded endpoints make the set empty; 1/2 remains feasible.
+    if (actual || ph.is_empty() != (twice_coordinate != 1) || !ph.OK())
+      return false;
+    if (twice_coordinate == 1
+        && !ph.relation_with(point(A, 2)).implies(Poly_Gen_Relation::subsumes()))
+      return false;
+  }
+  return true;
+}
+
+template <typename PH>
+bool
+check_fractional_singleton_integer_query() {
+  const Variable A(0), B(1), C(2);
+  Generator_System gs;
+  gs.insert(point(A + 2*B + 3*C, 2)); // (1/2,1,3/2) is not integral.
+  PH ph(gs);
+  const PH saved(ph);
+  if (ph.contains_integer_point() || ph.is_empty() || ph != saved) return false;
+  ph.add_generator(point());
+  // The origin is an included endpoint of the new segment.
+  return ph.contains_integer_point() && ph.OK()
+    && ph.relation_with(point()).implies(Poly_Gen_Relation::subsumes())
+    && !saved.contains_integer_point() && saved.OK();
+}
+
+bool
+fractional_singleton_integer_query() {
+  return check_fractional_singleton_integer_query<C_Polyhedron>()
+    && check_fractional_singleton_integer_query<NNC_Polyhedron>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -717,4 +886,12 @@ BEGIN_MAIN
   DO_TEST(free_coordinate_preserves_diophantine_feasibility);
   DO_TEST(open_ray_integer_witness_and_pending_cut);
   DO_TEST(open_transverse_strip_with_line);
+  DO_TEST(zero_dimensional_integer_membership);
+  DO_TEST(marked_empty_integer_membership);
+  DO_TEST(closed_cached_generator_pending_contradiction);
+  DO_TEST(nnc_cached_generator_pending_contradiction);
+  DO_TEST(cached_integer_boundary_cut_pair);
+  DO_TEST(integer_query_recovery_by_generators);
+  DO_TEST(nnc_excluded_endpoints_with_pending_equalities);
+  DO_TEST(fractional_singleton_integer_query);
 END_MAIN

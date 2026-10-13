@@ -617,6 +617,10 @@ public:
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this
     contains at least one integer point.
+
+    A zero-dimensional universe contains its unique point, which is integral.
+    An empty polyhedron contains no integer point. For an NNC polyhedron,
+    excluded boundary points do not count as contained points.
   */
   bool contains_integer_point() const;
 
