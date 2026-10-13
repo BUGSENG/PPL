@@ -2225,7 +2225,9 @@ PIP_Solution_Node::row_sign(const Row& x,
 
 bool
 PIP_Tree_Node::compatibility_check(const Matrix<Row>& context, const Row& row) {
-  // CHECKME: do `context' and `row' have compatible (row) capacity?
+  // Callers provide the same logical parameter columns as context.
+  // Matrix<Row> stores each row's capacity independently; add_row()
+  // copies row before growing the matrix, so capacities need not match.
   Matrix<Row> s(context);
   s.add_row(row);
   return compatibility_check(s);

@@ -561,12 +561,11 @@ PPL::MIP_Problem
     if (found_many_nonzero_coeffs) {
       if (cs_i.is_inequality()) {
         ++additional_slack_variables;
-      // CHECKME: Is it true that in the first phase we can apply
-      // `is_satisfied()' with the generator `point()'?  If so, the following
-      // code works even if we do not have a feasible point.
-      // Check for satisfiability of the inequality. This can be done if we
-      // have a feasible point of *this.
       }
+      // Test this inequality at the cached point (initially the origin).
+      // This scalar-product test does not require the point to satisfy
+      // the other constraints; a true result lets this row use its slack
+      // variable in the initial basis without an artificial variable.
       if (cs_i.is_inequality() && is_satisfied(cs_i, last_generator)) {
         is_satisfied_inequality[i - first_pending_constraint] = true;
       }
