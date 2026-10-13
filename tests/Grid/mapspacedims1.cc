@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 
 namespace {
 
@@ -425,6 +426,90 @@ test15() {
   return ok;
 }
 
+
+bool
+partial_function_empty_queries_preserve_output() {
+  Partial_Function f;
+  if (!f.has_empty_codomain())
+    return false;
+  for (dimension_type index : {dimension_type(0), dimension_type(127),
+                               not_a_dimension()}) {
+    dimension_type output = 37;
+    if (f.maps(index, output) || output != 37)
+      return false;
+  }
+  std::ostringstream printed;
+  f.print(printed);
+  if (printed.str() != "empty\n")
+    return false;
+  try {
+    (void) f.max_in_codomain();
+    return false;
+  }
+  catch (const std::runtime_error&) {
+    return true;
+  }
+}
+
+bool
+partial_function_sparse_growth_preserves_holes_and_maximum() {
+  Partial_Function f;
+  const std::array<dimension_type, 7> domain = {{0, 1, 7, 31, 63, 64, 127}};
+  const std::array<dimension_type, 7> images = {{4, 6, 2, 0, 5, 3, 1}};
+  for (unsigned inserted = 0; inserted != domain.size(); ++inserted) {
+    f.insert(domain[inserted], images[inserted]);
+    const dimension_type maximum = inserted == 0 ? 4 : 6;
+    if (f.has_empty_codomain() || f.max_in_codomain() != maximum)
+      return false;
+    for (dimension_type i = 0; i != 132; ++i) {
+      bool expected_defined = false;
+      dimension_type expected = 47;
+      for (unsigned j = 0; j <= inserted; ++j)
+        if (domain[j] == i) {
+          expected_defined = true;
+          expected = images[j];
+        }
+      dimension_type output = 47;
+      if (f.maps(i, output) != expected_defined || output != expected)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+partial_function_copies_and_assignment_have_independent_storage() {
+  Partial_Function original;
+  original.insert(0, 2);
+  original.insert(26, 0);
+  Partial_Function copied(original);
+  Partial_Function assigned;
+  assigned.insert(5, 8);
+  assigned = original;
+  copied.insert(63, 1);
+  original.insert(1, 7);
+  const Partial_Function& self = assigned;
+  assigned = self;
+  dimension_type result = 99;
+  if (assigned.max_in_codomain() != 2 || copied.max_in_codomain() != 2
+      || original.max_in_codomain() != 7
+      || assigned.maps(63, result) || result != 99
+      || assigned.maps(1, result) || result != 99
+      || original.maps(63, result) || result != 99
+      || !copied.maps(63, result) || result != 1)
+    return false;
+  std::ostringstream printed;
+  assigned.print(printed);
+  if (printed.str() != "A --> C\nA1 --> A\n")
+    return false;
+  assigned = Partial_Function();
+  if (!assigned.has_empty_codomain())
+    return false;
+  result = 99;
+  return !assigned.maps(26, result) && result == 99
+    && copied.maps(26, result) && result == 0;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -443,4 +528,7 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(test15);
+  DO_TEST(partial_function_empty_queries_preserve_output);
+  DO_TEST(partial_function_sparse_growth_preserves_holes_and_maximum);
+  DO_TEST(partial_function_copies_and_assignment_have_independent_storage);
 END_MAIN
