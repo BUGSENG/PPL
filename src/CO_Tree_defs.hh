@@ -576,6 +576,11 @@ public:
     \param data
     The data that will be inserted into the tree.
 
+    The stored coefficient value is independent of \p data: no reference to
+    the argument is retained.  The argument may refer to a coefficient in
+    this tree, provided the reference is valid on entry.  If a new element
+    is added, old references to coefficients must not be used after the call.
+
     If an element with the specified key already exists, its associated data
     is set to \p data and an %iterator pointing to that pair is returned.
 
@@ -627,6 +632,11 @@ public:
 
     \param data
     The data that will be inserted into the tree.
+
+    The stored coefficient value is independent of \p data: no reference to
+    the argument is retained.  The argument may refer to a coefficient in
+    this tree, provided the reference is valid on entry.  If a new element
+    is added, old references to coefficients must not be used after the call.
 
     This will be faster if \p itr points near to the place where the new
     element will be inserted (or where is already stored).

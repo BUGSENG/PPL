@@ -2885,6 +2885,60 @@ dictionary_alias_insertions_across_layout_changes() {
   return true;
 }
 
+// Independent coefficient donors must remain independent of the stored value,
+// including after insertion grows the tree and after the donor is destroyed.
+bool
+dictionary_external_coefficient_lifetimes() {
+  for (dimension_type count : {0, 1, 2, 3, 6, 7, 14, 15, 28, 29}) {
+    for (unsigned hint = 0; hint != 3; ++hint) {
+      for (unsigned storage = 0; storage != 3; ++storage) {
+        CO_Tree tree;
+        Dictionary expected;
+        for (dimension_type i = 0; i != count; ++i) {
+          const Coefficient value = Coefficient(i) - 14;
+          tree.insert(2*i + 1, value);
+          expected[2*i + 1] = value;
+        }
+        const dimension_type key = 0;
+        const Coefficient value = Coefficient(count) + 101;
+        auto insert_and_replace = [&](Coefficient& donor) {
+          donor = value;
+          for (unsigned replacement = 0; replacement != 2; ++replacement) {
+            const auto inserted = hint == 0 ? tree.insert(key, donor)
+              : tree.insert(hint == 1 ? tree.end() : tree.begin(), key, donor);
+            expected[key] = replacement == 0 ? value : -value;
+            if (inserted.index() != key || *inserted != expected[key]
+                || !has_dictionary(tree, expected)) {
+              return false;
+            }
+            donor = replacement == 0 ? -value : Coefficient(0);
+            if (!has_dictionary(tree, expected)) {
+              return false;
+            }
+          }
+          return true;
+        };
+        if (storage == 0) {
+          Coefficient donor;
+          if (!insert_and_replace(donor)) return false;
+        }
+        else if (storage == 1) {
+          std::vector<Coefficient> donors(1);
+          if (!insert_and_replace(*donors.begin())) return false;
+        }
+        else {
+          CO_Tree donor_tree;
+          donor_tree.insert(11, Coefficient(0));
+          if (!insert_and_replace(*donor_tree.begin())) return false;
+        }
+        // The donor and its storage have now been destroyed.
+        if (!has_dictionary(tree, expected)) return false;
+      }
+    }
+  }
+  return true;
+}
+
 bool
 dictionary_largest_valid_key_windows_and_shifts() {
   const dimension_type sentinel = std::numeric_limits<dimension_type>::max();
@@ -3084,6 +3138,7 @@ BEGIN_MAIN
   DO_TEST(dictionary_growth_and_compaction_history);
   DO_TEST(dictionary_copy_swap_and_clear_history);
   DO_TEST(dictionary_alias_insertions_across_layout_changes);
+  DO_TEST(dictionary_external_coefficient_lifetimes);
   DO_TEST(dictionary_largest_valid_key_windows_and_shifts);
   DO_TEST(dictionary_cached_end_references_across_mutation);
   DO_TEST(dictionary_sequence_constructor_capacity_boundaries);
