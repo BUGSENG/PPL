@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "stdiobuf_defs.hh"
 #include <cstdio>
 #include <memory>
+#include <limits>
 #include <algorithm>
 #include <cstring>
 #include <string>
@@ -893,6 +894,286 @@ stdio_all_output_bytes_and_borrowed_file_survive_destruction() {
     && std::getc(file.get()) == EOF;
 }
 
+class Default_Callback_Buffer : public c_streambuf {
+public:
+  Character_Traits::int_type flush_through_overflow() {
+    return overflow(Character_Traits::eof());
+  }
+};
+
+struct Atomic_Callback_Failure {};
+
+class Stateful_Duplex_Buffer : public c_streambuf {
+public:
+  explicit Stateful_Duplex_Buffer(const std::string& input)
+    : input_(input), position_(0), read_quota_(input.size()),
+      write_quota_(std::numeric_limits<std::size_t>::max()),
+      throw_read_(false), throw_write_(false), sync_result_(0) {}
+
+  void set_read_quota(std::size_t n) { read_quota_ = n; }
+  void set_write_quota(std::size_t n) { write_quota_ = n; }
+  void throw_on_read(bool b) { throw_read_ = b; }
+  void throw_on_write(bool b) { throw_write_ = b; }
+  void set_sync_result(int result) { sync_result_ = result; }
+  const std::string& output() const { return output_; }
+
+private:
+  std::size_t cb_read(char* output, std::size_t requested) override {
+    if (requested == 0)
+      return 0;
+    // These exception controls are atomic: no data is written or consumed
+    // before throwing. They do not impose rollback on arbitrary callbacks.
+    if (throw_read_)
+      throw Atomic_Callback_Failure();
+    const std::size_t count
+      = std::min({requested, read_quota_, input_.size() - position_});
+    if (count != 0) {
+      std::memcpy(output, input_.data() + position_, count);
+      position_ += count;
+      read_quota_ -= count;
+    }
+    return count;
+  }
+
+  std::size_t cb_write(const char* input, std::size_t requested) override {
+    if (requested == 0)
+      return 0;
+    if (throw_write_)
+      throw Atomic_Callback_Failure();
+    const std::size_t count = std::min(requested, write_quota_);
+    if (count != 0) {
+      output_.append(input, count);
+      write_quota_ -= count;
+    }
+    return count;
+  }
+
+  int cb_sync() override { return sync_result_; }
+
+  std::string input_;
+  std::size_t position_;
+  std::size_t read_quota_;
+  std::size_t write_quota_;
+  bool throw_read_;
+  bool throw_write_;
+  int sync_result_;
+  std::string output_;
+};
+
+bool
+default_callbacks_report_empty_reads_and_failed_writes() {
+  Default_Callback_Buffer buffer;
+  char guard = 'G';
+  return buffer.sgetn(&guard, 1) == 0 && guard == 'G'
+    && Character_Traits::eq_int_type(buffer.sgetc(), Character_Traits::eof())
+    && Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof())
+    && buffer.sputn("A", 1) == 0
+    && Character_Traits::eq_int_type(buffer.sputc('B'), Character_Traits::eof());
+}
+
+bool
+default_callback_synchronization_has_no_side_effects() {
+  Default_Callback_Buffer buffer;
+  return buffer.pubsync() == 0
+    && !Character_Traits::eq_int_type(buffer.flush_through_overflow(),
+                                     Character_Traits::eof())
+    && buffer.pubsync() == 0
+    && Character_Traits::eq_int_type(buffer.sgetc(), Character_Traits::eof())
+    && buffer.sputn("A", 1) == 0;
+}
+
+bool
+duplex_writing_preserves_peeked_literal_input() {
+  Stateful_Duplex_Buffer buffer("ab");
+  std::iostream stream(&buffer);
+  if (stream.peek() != Character_Traits::to_int_type('a'))
+    return false;
+  stream.write("XY", 2);
+  stream.flush();
+  return stream.good() && buffer.output() == "XY"
+    && stream.get() == Character_Traits::to_int_type('a')
+    && stream.get() == Character_Traits::to_int_type('b') && stream.good();
+}
+
+bool
+duplex_sync_failure_preserves_cached_input() {
+  Stateful_Duplex_Buffer buffer("ab");
+  if (buffer.sgetc() != Character_Traits::to_int_type('a'))
+    return false;
+  buffer.set_sync_result(-1);
+  if (buffer.pubsync() != -1
+      || buffer.sbumpc() != Character_Traits::to_int_type('a'))
+    return false;
+  buffer.set_sync_result(0);
+  return buffer.pubsync() == 0 && buffer.output().empty()
+    && buffer.sbumpc() == Character_Traits::to_int_type('b');
+}
+
+bool
+duplex_output_failure_preserves_unget_history() {
+  Stateful_Duplex_Buffer buffer("ab");
+  if (buffer.sbumpc() != Character_Traits::to_int_type('a'))
+    return false;
+  buffer.set_write_quota(0);
+  return buffer.sputn("Z", 1) == 0
+    && Character_Traits::eq_int_type(buffer.sputc('Q'), Character_Traits::eof())
+    && !Character_Traits::eq_int_type(buffer.sungetc(), Character_Traits::eof())
+    && buffer.sbumpc() == Character_Traits::to_int_type('a')
+    && buffer.sbumpc() == Character_Traits::to_int_type('b')
+    && buffer.output().empty();
+}
+
+bool
+cached_input_remains_readable_during_callback_refusal() {
+  Stateful_Duplex_Buffer buffer("abc");
+  if (buffer.sgetc() != Character_Traits::to_int_type('a'))
+    return false;
+  buffer.set_read_quota(0);
+  char output[4] = {'x', 'x', 'x', 'G'};
+  if (buffer.sgetn(output, 1) != 1 || output[0] != 'a'
+      || buffer.sgetn(output + 1, 1) != 0 || output[1] != 'x')
+    return false;
+  buffer.set_read_quota(2);
+  return buffer.sgetn(output + 1, 2) == 2
+    && output[0] == 'a' && output[1] == 'b' && output[2] == 'c'
+    && output[3] == 'G';
+}
+
+bool
+istream_clear_recovers_after_controlled_callback_refusal() {
+  Stateful_Duplex_Buffer buffer("ab");
+  buffer.set_read_quota(0);
+  std::istream input(&buffer);
+  if (!Character_Traits::eq_int_type(input.get(), Character_Traits::eof())
+      || !input.eof() || !input.fail() || input.bad())
+    return false;
+  buffer.set_read_quota(2);
+  input.clear();
+  char output[3] = {'x', 'x', 'G'};
+  input.read(output, 2);
+  return input.good() && input.gcount() == 2
+    && output[0] == 'a' && output[1] == 'b' && output[2] == 'G';
+}
+
+bool
+ostream_clear_recovers_after_controlled_callback_refusal() {
+  Stateful_Duplex_Buffer buffer("");
+  buffer.set_write_quota(0);
+  std::ostream output(&buffer);
+  output.write("AB", 2);
+  if (!output.bad() || !buffer.output().empty())
+    return false;
+  buffer.set_write_quota(2);
+  output.clear();
+  output.write("AB", 2);
+  return output.good() && buffer.output() == "AB";
+}
+
+bool
+atomic_read_exception_reaches_direct_streambuf_client() {
+  Stateful_Duplex_Buffer buffer("ab");
+  buffer.throw_on_read(true);
+  bool caught = false;
+  try {
+    (void)buffer.sgetc();
+  }
+  catch (const Atomic_Callback_Failure&) {
+    caught = true;
+  }
+  buffer.throw_on_read(false);
+  return caught && buffer.sbumpc() == Character_Traits::to_int_type('a')
+    && buffer.sbumpc() == Character_Traits::to_int_type('b');
+}
+
+bool
+istream_badbit_records_atomic_callback_failure() {
+  Stateful_Duplex_Buffer buffer("ab");
+  buffer.throw_on_read(true);
+  std::istream input(&buffer);
+  if (!Character_Traits::eq_int_type(input.get(), Character_Traits::eof())
+      || !input.bad())
+    return false;
+  buffer.throw_on_read(false);
+  input.clear();
+  return input.get() == Character_Traits::to_int_type('a') && input.good();
+}
+
+bool
+istream_exception_mask_propagates_atomic_callback_failure() {
+  Stateful_Duplex_Buffer buffer("ab");
+  buffer.throw_on_read(true);
+  std::istream input(&buffer);
+  input.exceptions(std::ios_base::badbit);
+  bool caught = false;
+  try {
+    (void)input.get();
+  }
+  catch (const Atomic_Callback_Failure&) {
+    caught = true;
+  }
+  if (!caught || !input.bad())
+    return false;
+  buffer.throw_on_read(false);
+  input.clear();
+  return input.get() == Character_Traits::to_int_type('a') && input.good();
+}
+
+bool
+ostream_badbit_records_atomic_callback_failure() {
+  Stateful_Duplex_Buffer buffer("");
+  buffer.throw_on_write(true);
+  std::ostream output(&buffer);
+  output.write("A", 1);
+  if (!output.bad() || !buffer.output().empty())
+    return false;
+  buffer.throw_on_write(false);
+  output.clear();
+  output.write("A", 1);
+  return output.good() && buffer.output() == "A";
+}
+
+bool
+ostream_exception_mask_propagates_atomic_callback_failure() {
+  Stateful_Duplex_Buffer buffer("");
+  buffer.throw_on_write(true);
+  std::ostream output(&buffer);
+  output.exceptions(std::ios_base::badbit);
+  bool caught = false;
+  try {
+    output.write("A", 1);
+  }
+  catch (const Atomic_Callback_Failure&) {
+    caught = true;
+  }
+  if (!caught || !output.bad() || !buffer.output().empty())
+    return false;
+  buffer.throw_on_write(false);
+  output.clear();
+  output.write("A", 1);
+  return output.good() && buffer.output() == "A";
+}
+
+bool
+unitbuf_sync_failure_preserves_input_and_written_prefix() {
+  Stateful_Duplex_Buffer buffer("ab");
+  if (buffer.sgetc() != Character_Traits::to_int_type('a'))
+    return false;
+  std::ostream output(&buffer);
+  output << std::unitbuf;
+  buffer.set_sync_result(-1);
+  output.put('X');
+  if (!output.bad() || buffer.output() != "X"
+      || buffer.sbumpc() != Character_Traits::to_int_type('a'))
+    return false;
+  buffer.set_sync_result(0);
+  output.clear();
+  output << std::nounitbuf;
+  output.put('Y');
+  output.flush();
+  return output.good() && buffer.output() == "XY"
+    && buffer.sbumpc() == Character_Traits::to_int_type('b');
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -928,4 +1209,18 @@ BEGIN_MAIN
   DO_TEST(stream_writes_to_chunked_callbacks_preserve_state);
   DO_TEST(stdio_all_bytes_cross_mixed_bulk_boundaries);
   DO_TEST(stdio_all_output_bytes_and_borrowed_file_survive_destruction);
+  DO_TEST(default_callbacks_report_empty_reads_and_failed_writes);
+  DO_TEST(default_callback_synchronization_has_no_side_effects);
+  DO_TEST(duplex_writing_preserves_peeked_literal_input);
+  DO_TEST(duplex_sync_failure_preserves_cached_input);
+  DO_TEST(duplex_output_failure_preserves_unget_history);
+  DO_TEST(cached_input_remains_readable_during_callback_refusal);
+  DO_TEST(istream_clear_recovers_after_controlled_callback_refusal);
+  DO_TEST(ostream_clear_recovers_after_controlled_callback_refusal);
+  DO_TEST(atomic_read_exception_reaches_direct_streambuf_client);
+  DO_TEST(istream_badbit_records_atomic_callback_failure);
+  DO_TEST(istream_exception_mask_propagates_atomic_callback_failure);
+  DO_TEST(ostream_badbit_records_atomic_callback_failure);
+  DO_TEST(ostream_exception_mask_propagates_atomic_callback_failure);
+  DO_TEST(unitbuf_sync_failure_preserves_input_and_written_prefix);
 END_MAIN
