@@ -558,6 +558,9 @@ private:
   //! The pricing method in use.
   Control_Parameter_Value pricing;
 
+  //! The optimization mode requested.
+  Optimization_Mode opt_mode;
+
   /*! \brief
     A Boolean encoding whether or not internal data structures have
     already been properly sized and populated: useful to allow for
@@ -584,9 +587,6 @@ private:
 
   //! The objective function to be optimized.
   Linear_Expression input_obj_function;
-
-  //! The optimization mode requested.
-  Optimization_Mode opt_mode;
 
   //! The last successfully computed feasible or optimizing point.
   Generator last_generator;

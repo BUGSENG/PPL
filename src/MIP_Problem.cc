@@ -82,12 +82,12 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim)
     base(),
     status(PARTIALLY_SATISFIABLE),
     pricing(PRICING_STEEPEST_EDGE_FLOAT),
+    opt_mode(MAXIMIZATION),
     initialized(false),
     input_cs(),
     inherited_constraints(0),
     first_pending_constraint(0),
     input_obj_function(),
-    opt_mode(MAXIMIZATION),
     last_generator(point()),
     i_variables() {
   // Check for space dimension overflow.
@@ -112,12 +112,12 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim,
     base(),
     status(PARTIALLY_SATISFIABLE),
     pricing(PRICING_STEEPEST_EDGE_FLOAT),
+    opt_mode(mode),
     initialized(false),
     input_cs(),
     inherited_constraints(0),
     first_pending_constraint(0),
     input_obj_function(obj),
-    opt_mode(mode),
     last_generator(point()),
     i_variables() {
   // Check for space dimension overflow.

@@ -48,12 +48,12 @@ MIP_Problem::MIP_Problem(const MIP_Problem& y)
     base(y.base),
     status(y.status),
     pricing(y.pricing),
+    opt_mode(y.opt_mode),
     initialized(y.initialized),
     input_cs(),
     inherited_constraints(0),
     first_pending_constraint(),
     input_obj_function(y.input_obj_function),
-    opt_mode(y.opt_mode),
     last_generator(y.last_generator),
     i_variables(y.i_variables) {
   input_cs.reserve(y.input_cs.size());
@@ -74,13 +74,13 @@ MIP_Problem::MIP_Problem(const MIP_Problem& y, Inherit_Constraints)
     base(y.base),
     status(y.status),
     pricing(y.pricing),
+    opt_mode(y.opt_mode),
     initialized(y.initialized),
     input_cs(y.input_cs),
     // NOTE: The constraints are inherited, NOT copied!
     inherited_constraints(y.input_cs.size()),
     first_pending_constraint(y.first_pending_constraint),
     input_obj_function(y.input_obj_function),
-    opt_mode(y.opt_mode),
     last_generator(y.last_generator),
     i_variables(y.i_variables) {
   PPL_ASSERT(OK());
