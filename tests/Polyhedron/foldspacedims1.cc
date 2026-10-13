@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -315,6 +316,103 @@ test09() {
   return ok;
 }
 
+
+bool
+folding_correlated_coordinates_into_middle() {
+  const Variable A(0), B(1), C(2);
+  C_Polyhedron actual(3), expected(1);
+  actual.add_constraint(A == 1);
+  actual.add_constraint(B-C == 2);
+  actual.add_constraint(C >= 0);
+  actual.add_constraint(C <= 2);
+  actual.minimized_generators();
+  Variables_Set folded(A);
+  folded.insert(C);
+  actual.fold_space_dimensions(folded, B);
+  // The retained coordinate ranges over {1}, [2,4], and [0,2].
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(A <= 4);
+  return actual == expected && actual.OK();
+}
+
+bool
+folding_parallel_affine_fibers() {
+  const Variable A(0), B(1), C(2), D(3);
+  C_Polyhedron actual(4), expected(2);
+  actual.add_constraint(A-D == 1);
+  actual.add_constraint(B-D == 3);
+  actual.add_constraint(C-D == -2);
+  actual.add_constraint(D >= 0);
+  actual.add_constraint(D <= 2);
+  actual.minimized_constraints();
+  actual.minimized_generators();
+  actual.add_constraint(D <= 1);
+  actual.fold_space_dimensions(Variables_Set(B, C), A);
+  // At each retained D, convexify the offsets {-2,1,3}. Old D is now B.
+  expected.add_constraint(A-B >= -2);
+  expected.add_constraint(A-B <= 3);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(B <= 1);
+  return actual == expected && actual.OK();
+}
+
+bool
+folding_pending_generator_interval() {
+  const Variable A(0), B(1), C(2);
+  Generator_System gs;
+  gs.insert(point(2*B+7*C));
+  gs.insert(point(A+3*B+7*C));
+  C_Polyhedron actual(gs), expected(2);
+  actual.minimized_constraints();
+  actual.minimized_generators();
+  actual.add_generator(point(2*A+4*B+7*C));
+  actual.fold_space_dimensions(Variables_Set(B), A);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(A <= 4);
+  expected.add_constraint(B == 7);
+  return actual == expected && actual.OK();
+}
+
+bool
+folding_open_parameter_keeps_closed_offset_faces() {
+  const Variable A(0), B(1), C(2);
+  NNC_Polyhedron actual(3), expected(2);
+  actual.add_constraint(A-C == 1);
+  actual.add_constraint(B-C == 3);
+  actual.add_constraint(C > 0);
+  actual.add_constraint(C < 2);
+  actual.minimized_generators();
+  actual.fold_space_dimensions(Variables_Set(B), A);
+  expected.add_constraint(A-B >= 1);
+  expected.add_constraint(A-B <= 3);
+  expected.add_constraint(B > 0);
+  expected.add_constraint(B < 2);
+  Coefficient numerator, denominator;
+  bool included = false;
+  Generator witness = point();
+  const bool min_ok = actual.minimize(A-B, numerator, denominator,
+                                      included, witness)
+    && numerator == denominator && included && witness.is_point();
+  const bool max_ok = actual.maximize(A-B, numerator, denominator,
+                                      included, witness)
+    && numerator == 3*denominator && included && witness.is_point();
+  return actual == expected && min_ok && max_ok && actual.OK();
+}
+
+bool
+folding_free_line_preserves_strict_other_coordinate() {
+  const Variable A(0), B(1), C(2);
+  NNC_Polyhedron actual(3), expected(2);
+  actual.add_constraint(A == 0);
+  actual.add_constraint(B > 0);
+  actual.minimized_constraints();
+  actual.minimized_generators();
+  actual.fold_space_dimensions(Variables_Set(C), A);
+  expected.add_constraint(B > 0);
+  return actual == expected && actual.OK();
+}
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -332,4 +430,9 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(folding_correlated_coordinates_into_middle);
+  DO_TEST(folding_parallel_affine_fibers);
+  DO_TEST(folding_pending_generator_interval);
+  DO_TEST(folding_open_parameter_keeps_closed_offset_faces);
+  DO_TEST(folding_free_line_preserves_strict_other_coordinate);
 END_MAIN
