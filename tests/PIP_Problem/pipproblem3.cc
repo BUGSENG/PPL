@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <algorithm>
+#include <array>
 #include <vector>
 #include <stdexcept>
 #include <initializer_list>
@@ -757,6 +758,342 @@ parametric_ceiling_bounded_coupled_guards() {
   return check_parametric_ceiling_model(Ceiling_Model::BOUNDED_COUPLED);
 }
 
+
+// Each stage below is checked by complete enumeration of the nonnegative
+// cube bounded by x+y+z<=8. The scalar predicate is independent of PPL's
+// constraint representation, equality encoding and pivot strategy.
+enum class Equality_History {
+  BASIC_AGGREGATE,
+  REVERSED_ROWS,
+  SPARSE_PARAMETERS,
+  RESIDUE_PARAMETERS,
+  APPENDED_VARIABLE,
+  APPENDED_PARAMETER,
+  BATCHED_EQUALITIES,
+  INITIAL_EQUALITIES
+};
+
+bool
+equality_history_predicate(Equality_History model, int stage,
+                           int x, int y, int z, int p, int q) {
+  if (x + y + z > 8)
+    return false;
+  if (model == Equality_History::RESIDUE_PARAMETERS) {
+    return 2*y == x + p
+      && (stage < 1 || 3*x == q)
+      && (stage < 2 || 2*z == p + 1)
+      && (stage < 3 || x + y + z >= 6);
+  }
+  const bool parameters = model == Equality_History::SPARSE_PARAMETERS;
+  if (y != x + (parameters ? p : 0) + 1)
+    return false;
+  switch (model) {
+  case Equality_History::SPARSE_PARAMETERS:
+    return (stage < 1 || 2*x == q)
+      && (stage < 2 || z == p)
+      && (stage < 3 || x + y + z >= p + q + 3);
+  case Equality_History::APPENDED_VARIABLE:
+    return (stage < 1 || z == 2)
+      && (stage < 2 || x == 1)
+      && (stage < 3 || x + y + z >= 6);
+  case Equality_History::APPENDED_PARAMETER:
+    return (stage < 1 || x == p)
+      && (stage < 2 || z == 2)
+      && (stage < 3 || x + y + z >= 6);
+  case Equality_History::BATCHED_EQUALITIES:
+    return (stage < 1 || (x == 1 && z == 2))
+      && (stage < 3 || x + y + z >= 6);
+  case Equality_History::INITIAL_EQUALITIES:
+    return x + y == 3
+      && (stage < 1 || z == 2)
+      && (stage < 3 || x + y + z >= 6);
+  default:
+    return (stage < 1 || x == 1)
+      && (stage < 2 || z == 2)
+      && (stage < 3 || x + y + z >= 6);
+  }
+}
+
+std::vector<Constraint>
+equality_history_rows(Equality_History model, int stage,
+                      const Variable& x, const Variable& y, const Variable& z,
+                      const Variable& p, const Variable& q) {
+  std::vector<Constraint> rows;
+  if (stage == 0) {
+    if (model == Equality_History::RESIDUE_PARAMETERS)
+      rows.push_back(2*y == x + p);
+    else if (model == Equality_History::SPARSE_PARAMETERS)
+      rows.push_back(x - y + p + 1 == 0);
+    else if (model == Equality_History::REVERSED_ROWS)
+      rows.push_back(y - x - 1 == 0);
+    else
+      rows.push_back(x - y + 1 == 0);
+    if (model == Equality_History::APPENDED_VARIABLE)
+      rows.push_back(x + y <= 8);
+    else
+      rows.push_back(x + y + z <= 8);
+    if (model == Equality_History::INITIAL_EQUALITIES)
+      rows.push_back(x + y == 3);
+  }
+  else if (stage == 1) {
+    switch (model) {
+    case Equality_History::SPARSE_PARAMETERS:
+      rows.push_back(2*x == q);
+      break;
+    case Equality_History::RESIDUE_PARAMETERS:
+      rows.push_back(3*x == q);
+      break;
+    case Equality_History::APPENDED_VARIABLE:
+      rows.push_back(x + y + z <= 8);
+      rows.push_back(z == 2);
+      break;
+    case Equality_History::APPENDED_PARAMETER:
+      rows.push_back(x == p);
+      break;
+    case Equality_History::BATCHED_EQUALITIES:
+      rows.push_back(x == 1);
+      rows.push_back(z == 2);
+      break;
+    case Equality_History::INITIAL_EQUALITIES:
+      rows.push_back(z == 2);
+      break;
+    default:
+      rows.push_back(model == Equality_History::REVERSED_ROWS
+                     ? -x == -1 : x == 1);
+      break;
+    }
+  }
+  else if (stage == 2) {
+    switch (model) {
+    case Equality_History::SPARSE_PARAMETERS:
+      rows.push_back(z == p);
+      break;
+    case Equality_History::RESIDUE_PARAMETERS:
+      rows.push_back(2*z == p + 1);
+      break;
+    case Equality_History::APPENDED_VARIABLE:
+      rows.push_back(x == 1);
+      break;
+    case Equality_History::BATCHED_EQUALITIES:
+      // An already imposed equality is inserted again with the other sign.
+      rows.push_back(y - x - 1 == 0);
+      break;
+    case Equality_History::INITIAL_EQUALITIES:
+      // This equality follows from all three preceding equalities.
+      rows.push_back(x + y + z == 5);
+      break;
+    default:
+      rows.push_back(model == Equality_History::REVERSED_ROWS
+                     ? -z == -2 : z == 2);
+      break;
+    }
+  }
+  else {
+    rows.push_back(model == Equality_History::SPARSE_PARAMETERS
+                   ? x + y + z >= p + q + 3 : x + y + z >= 6);
+  }
+  return rows;
+}
+
+bool
+check_equality_history_problem(PIP_Problem& problem, Equality_History model,
+                               int stage, int p, int q,
+                               const Variable& x, const Variable& y,
+                               const Variable& z,
+                               const Variables_Set& parameters) {
+  bool expected_feasible = false;
+  std::array<int, 3> expected = {{0, 0, 0}};
+  for (int xv = 0; xv <= 8 && !expected_feasible; ++xv) {
+    for (int yv = 0; yv <= 8 - xv && !expected_feasible; ++yv) {
+      for (int zv = 0; zv <= 8 - xv - yv; ++zv) {
+        // Before the third variable is appended the missing coordinate is
+        // fixed at zero; afterwards the full three-variable oracle applies.
+        if (model == Equality_History::APPENDED_VARIABLE && stage == 0
+            && zv != 0)
+          continue;
+        if (equality_history_predicate(model, stage, xv, yv, zv, p, q)) {
+          expected_feasible = true;
+          expected = {{xv, yv, zv}};
+          break;
+        }
+      }
+    }
+  }
+  const PIP_Tree tree = problem.optimizing_solution();
+  if (!problem.OK() || (tree != nullptr && !tree->OK()))
+    return false;
+  std::vector<Coefficient> values(problem.space_dimension());
+  if (!parameters.empty()) {
+    const dimension_type p_id
+      = model == Equality_History::SPARSE_PARAMETERS ? 1 : 3;
+    values[p_id] = p;
+    if (model != Equality_History::APPENDED_PARAMETER) {
+      const dimension_type q_id
+        = model == Equality_History::SPARSE_PARAMETERS ? 7 : 4;
+      values[q_id] = q;
+    }
+  }
+  std::vector<Variable> variables;
+  for (dimension_type i = 0; i < problem.space_dimension(); ++i) {
+    if (parameters.count(i) == 0)
+      variables.push_back(Variable(i));
+  }
+  std::vector<Coefficient> answer(variables.size());
+  const bool feasible = history_tree_values(tree, values, variables, answer);
+  bool ok = feasible == expected_feasible;
+  if (feasible) {
+    for (size_t i = 0; i < variables.size(); ++i) {
+      const Variable& variable = variables[i];
+      // The sparse layout's unused variables occur between x, y and z.
+      // They occur in no row, so their independent lexical minima are zero.
+      const int value = variable.id() == x.id() ? expected[0]
+        : variable.id() == y.id() ? expected[1]
+        : variable.id() == z.id() ? expected[2] : 0;
+      ok = answer[i] == value && ok;
+    }
+  }
+  if (!ok) {
+    nout << "equality history oracle: model=" << static_cast<int>(model)
+         << " stage=" << stage << " p=" << p << " q=" << q
+         << " expected feasible=" << expected_feasible << " ("
+         << expected[0] << ',' << expected[1] << ',' << expected[2]
+         << "), got feasible=" << feasible;
+    for (const Coefficient& value : answer)
+      nout << ' ' << value;
+    nout << std::endl;
+  }
+  return ok;
+}
+
+bool
+check_incremental_equalities(Equality_History model) {
+  const bool sparse = model == Equality_History::SPARSE_PARAMETERS;
+  const bool residues = model == Equality_History::RESIDUE_PARAMETERS;
+  const bool appended_parameter = model == Equality_History::APPENDED_PARAMETER;
+  const Variable x(0), y(sparse ? 3 : 1), z(sparse ? 6 : 2);
+  const Variable p(sparse ? 1 : 3), q(sparse ? 7 : 4);
+  const dimension_type initial_dimension = sparse ? 8 : residues ? 5
+    : model == Equality_History::APPENDED_VARIABLE ? 2 : 3;
+  bool ok = true;
+  for (const auto cutting : {PIP_Problem::CUTTING_STRATEGY_FIRST,
+                             PIP_Problem::CUTTING_STRATEGY_DEEPEST,
+                             PIP_Problem::CUTTING_STRATEGY_ALL}) {
+    for (const auto pivot : {PIP_Problem::PIVOT_ROW_STRATEGY_FIRST,
+                             PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN}) {
+      PIP_Problem incremental(initial_dimension);
+      incremental.set_control_parameter(cutting);
+      incremental.set_control_parameter(pivot);
+      Variables_Set parameters;
+      Constraint_System accumulated;
+      if (sparse || residues) {
+        // These parameters may be separated by ordinary variable dimensions.
+        parameters.insert(p);
+        parameters.insert(q);
+        incremental.add_to_parameter_space_dimensions(parameters);
+        accumulated.insert(p <= (residues ? 5 : 4));
+        accumulated.insert(q <= (residues ? 6 : 4));
+        incremental.add_constraints(accumulated);
+      }
+      const int last_stage = residues ? 2 : 3;
+      for (int stage = 0; stage <= last_stage; ++stage) {
+        if (stage == 1 && model == Equality_History::APPENDED_VARIABLE)
+          incremental.add_space_dimensions_and_embed(1, 0);
+        if (stage == 1 && appended_parameter) {
+          incremental.add_space_dimensions_and_embed(0, 1);
+          parameters.insert(p);
+          const Constraint context = p <= 4;
+          accumulated.insert(context);
+          incremental.add_constraint(context);
+        }
+        const std::vector<Constraint> rows
+          = equality_history_rows(model, stage, x, y, z, p, q);
+        if (model == Equality_History::BATCHED_EQUALITIES) {
+          Constraint_System batch;
+          for (const Constraint& row : rows)
+            batch.insert(row);
+          incremental.add_constraints(batch);
+        }
+        else {
+          for (const Constraint& row : rows)
+            incremental.add_constraint(row);
+        }
+        for (const Constraint& row : rows)
+          accumulated.insert(row);
+        PIP_Problem fresh(incremental.space_dimension(), accumulated.begin(),
+                          accumulated.end(), parameters);
+        fresh.set_control_parameter(cutting);
+        fresh.set_control_parameter(pivot);
+        const int p_max = residues ? 5 : sparse || (appended_parameter && stage)
+          ? 4 : 0;
+        const int q_max = residues ? 6 : sparse ? 4 : 0;
+        for (int pv = 0; pv <= p_max; ++pv) {
+          for (int qv = 0; qv <= q_max; ++qv) {
+            const bool incremental_ok = check_equality_history_problem(
+              incremental, model, stage, pv, qv, x, y, z, parameters);
+            const bool fresh_ok = check_equality_history_problem(
+              fresh, model, stage, pv, qv, x, y, z, parameters);
+            if (!incremental_ok || !fresh_ok) {
+              nout << "equality history: cutting=" << cutting
+                   << " pivot=" << pivot << " incremental=" << incremental_ok
+                   << " fresh=" << fresh_ok << std::endl;
+            }
+            ok = incremental_ok && fresh_ok && ok;
+          }
+        }
+        ok = incremental.space_dimension() == fresh.space_dimension()
+          && incremental.parameter_space_dimensions() == parameters
+          && fresh.parameter_space_dimensions() == parameters
+          && incremental.get_control_parameter(PIP_Problem::CUTTING_STRATEGY)
+             == cutting
+          && incremental.get_control_parameter(PIP_Problem::PIVOT_ROW_STRATEGY)
+             == pivot
+          && incremental.OK() && fresh.OK() && ok;
+      }
+    }
+  }
+  return ok;
+}
+
+bool
+incremental_equalities_after_initial_pivot() {
+  return check_incremental_equalities(Equality_History::BASIC_AGGREGATE);
+}
+
+bool
+incremental_equalities_with_reversed_rows() {
+  return check_incremental_equalities(Equality_History::REVERSED_ROWS);
+}
+
+bool
+incremental_equalities_with_sparse_parameters() {
+  return check_incremental_equalities(Equality_History::SPARSE_PARAMETERS);
+}
+
+bool
+incremental_equalities_with_parameter_residues() {
+  return check_incremental_equalities(Equality_History::RESIDUE_PARAMETERS);
+}
+
+bool
+incremental_equalities_after_appending_variable() {
+  return check_incremental_equalities(Equality_History::APPENDED_VARIABLE);
+}
+
+bool
+incremental_equalities_after_appending_parameter() {
+  return check_incremental_equalities(Equality_History::APPENDED_PARAMETER);
+}
+
+bool
+incremental_equalities_inserted_in_one_batch() {
+  return check_incremental_equalities(Equality_History::BATCHED_EQUALITIES);
+}
+
+bool
+incremental_equalities_with_initial_aggregate() {
+  return check_incremental_equalities(Equality_History::INITIAL_EQUALITIES);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -783,4 +1120,12 @@ BEGIN_MAIN
   DO_TEST(parametric_ceiling_triangular_three_variables);
   DO_TEST(parametric_ceiling_equality_residue_guards);
   DO_TEST(parametric_ceiling_bounded_coupled_guards);
+  DO_TEST(incremental_equalities_after_initial_pivot);
+  DO_TEST(incremental_equalities_with_reversed_rows);
+  DO_TEST(incremental_equalities_with_sparse_parameters);
+  DO_TEST(incremental_equalities_with_parameter_residues);
+  DO_TEST(incremental_equalities_after_appending_variable);
+  DO_TEST(incremental_equalities_after_appending_parameter);
+  DO_TEST(incremental_equalities_inserted_in_one_batch);
+  DO_TEST(incremental_equalities_with_initial_aggregate);
 END_MAIN

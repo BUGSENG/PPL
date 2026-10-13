@@ -2575,7 +2575,7 @@ PIP_Solution_Node
 
         WEIGHT_ADD(140);
         if (is_parameter) {
-          p_row.insert(p_index, coeff_i * denom);
+          add_mul_assign(p_row[p_index], coeff_i, denom);
           ++p_index;
         }
         else {
