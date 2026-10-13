@@ -95,7 +95,7 @@ for selection in none Grid powersets; do
     'ppl_@CLASS@_widening_assign/2' \
     'ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign/3' \
     'ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign/2'; do
-    grep -F "$schema" "$case_dir/java" >/dev/null
+    grep "$schema" "$case_dir/java" >/dev/null
   done
   for generator in \
     Prolog/ppl_interface_generator_prolog_hh_files.m4 \
@@ -134,11 +134,12 @@ for selection in none Grid powersets; do
     XSB/ppl_interface_generator_xsb_hh.m4 \
     YAP/ppl_interface_generator_yap_cc.m4; do
     generate_checked "$source_dir/interfaces/Prolog/$generator"
-    if grep -E '@(CLASS|WIDEN|DISJUNCT|A_DISJUNCT|EXTRAPOLATION)' \
-        "$case_dir/output" >/dev/null; then
-      echo 'Unexpanded Prolog system schema delimiter' >&2
-      exit 1
-    fi
+    for placeholder in CLASS WIDEN DISJUNCT A_DISJUNCT EXTRAPOLATION; do
+      if grep "@$placeholder" "$case_dir/output" >/dev/null; then
+        echo 'Unexpanded Prolog system schema delimiter' >&2
+        exit 1
+      fi
+    done
     if test "$selection" = powersets; then
       grep 'ppl_Pointset_Powerset_C_Polyhedron_BHZ03_H79_H79_widening_assign' \
         "$case_dir/output" >/dev/null
@@ -170,6 +171,6 @@ if generate "$work_dir/unsupported-box.m4"; then
   echo 'Unsupported Box certificate substitution unexpectedly succeeded' >&2
   exit 1
 fi
-grep -F 'Box domains do not provide a BHZ03 widening certificate.' \
+grep 'Box domains do not provide a BHZ03 widening certificate\.' \
   "$case_dir/diagnostics" >/dev/null
 echo 'Generator capabilities: unsupported Box certificate rejected'
