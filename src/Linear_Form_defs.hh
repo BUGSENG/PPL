@@ -225,9 +225,10 @@ std::ostream& operator<<(std::ostream& s, const Linear_Form<C>& f);
   and from objects of the classes Variable and \p C. Available operators
   include binary addition and subtraction, as well as multiplication and
   division by a coefficient.
-  The space dimension of a linear form is defined as
-  the highest variable dimension among variables that have a nonzero
-  coefficient in the linear form, or zero if no such variable exists.
+  The space dimension is the dimension of the vector space enclosing
+  the linear form. Adding a variable may increase it, but cancellation
+  of a coefficient does not decrease it. Forms differing only in trailing
+  zero coefficients compare equal even if their space dimensions differ.
   The space dimension for each variable \f$x_i\f$ is given by \f$i + 1\f$.
 
   \par Example

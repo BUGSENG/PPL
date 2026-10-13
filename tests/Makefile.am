@@ -41,13 +41,13 @@ include $(top_srcdir)/tests/test_driver.am
 TESTS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
   bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
-  linearexpressionalias1 \
+  linearexpressionalias1 linearformstorage1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
   bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
-  linearexpressionalias1 \
+  linearexpressionalias1 linearformstorage1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
 fpu1_SOURCES = fpu1.cc
@@ -90,6 +90,8 @@ mixedboundary1_SOURCES = mixedboundary1.cc
 mixedboundary1_LDADD = $(float1_LDADD)
 linearexpressionalias1_SOURCES = linearexpressionalias1.cc
 linearexpressionalias1_LDADD = $(float1_LDADD)
+linearformstorage1_SOURCES = linearformstorage1.cc
+linearformstorage1_LDADD = $(float1_LDADD)
 swi_coefficient_conversion1_SOURCES = swi_coefficient_conversion1.cc
 swi_coefficient_conversion1_LDADD = $(float1_LDADD)
 swi_coefficient_conversion_legacy_SOURCES = swi_coefficient_conversion1.cc
