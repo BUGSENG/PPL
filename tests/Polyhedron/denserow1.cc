@@ -519,6 +519,30 @@ checked_row_empty_regrowth_and_stable_element_views() {
   return is_plus_infinity(copy[0]) && copy.OK(1, 10)
     && row[0] == 7 && row.OK(6, 6);
 }
+
+bool
+checked_row_upward_rounding_from_exact_rationals() {
+  typedef Checked_Number<mpq_class, Extended_Number_Policy> Rational_Number;
+  typedef Checked_Number<signed char, Extended_Number_Policy> Integer_Number;
+  DB_Row<Rational_Number> source(6, 6);
+  assign_r(source[0], mpq_class(-1, 2), ROUND_NOT_NEEDED);
+  assign_r(source[1], mpq_class(1, 2), ROUND_NOT_NEEDED);
+  assign_r(source[2], mpq_class(-7, 2), ROUND_NOT_NEEDED);
+  assign_r(source[3], mpq_class(7, 2), ROUND_NOT_NEEDED);
+  assign_r(source[4], MINUS_INFINITY, ROUND_NOT_NEEDED);
+  DB_Row<Integer_Number> rounded;
+  rounded.construct_upward_approximation(source, 8);
+  // Ceiling is the least integer greater than or equal to each finite value.
+  return rounded.size() == 6 && rounded.OK(6, 8)
+    && rounded[0] == 0 && rounded[1] == 1
+    && rounded[2] == -3 && rounded[3] == 4
+    && is_minus_infinity(rounded[4]) && is_plus_infinity(rounded[5])
+    && source.size() == 6 && source.OK(6, 6)
+    && source[0] == mpq_class(-1, 2) && source[1] == mpq_class(1, 2)
+    && source[2] == mpq_class(-7, 2) && source[3] == mpq_class(7, 2)
+    && is_minus_infinity(source[4]) && is_plus_infinity(source[5]);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -534,4 +558,5 @@ BEGIN_MAIN
   DO_TEST(dense_copy_with_zero_size_and_capacity);
   DO_TEST(dense_postfix_cursors_and_storage_owned_views);
   DO_TEST(checked_row_empty_regrowth_and_stable_element_views);
+  DO_TEST(checked_row_upward_rounding_from_exact_rationals);
 END_MAIN
