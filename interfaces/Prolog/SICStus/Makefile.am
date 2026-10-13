@@ -80,11 +80,15 @@ ppl_sicstus_la_LDFLAGS = \
 -shrext $(SICSTUS_FOREIGN_RESOURCE_SUFFIX) \
 -rpath $(pkglibdir)
 
+if BUILD_SICSTUS_PROLOG_INTERFACE
+
 all-local: ppl_sicstus$(SICSTUS_FOREIGN_RESOURCE_SUFFIX)
 
 ppl_sicstus$(SICSTUS_FOREIGN_RESOURCE_SUFFIX): ppl_sicstus.la
 	rm -f $@
 	$(LN_S) .libs/$@ $@
+
+endif BUILD_SICSTUS_PROLOG_INTERFACE
 
 ppl_sicstus_shared_glue.c: ppl_sicstus.pl Makefile
 	"$(SICSTUS_SPLFR)" --nocompile --namebase=ppl_sicstus_shared \
