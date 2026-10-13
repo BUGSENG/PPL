@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <sstream>
 #include "throw_on_allocation.hh"
 #include "DB_Row_defs.hh"
 #include <limits>
@@ -622,6 +623,144 @@ checked_row_preconstruction_copy_assignment_and_reuse() {
     && is_plus_infinity(received[0]) && is_plus_infinity(received[1]);
 }
 
+bool
+dense_normalization_literal_gcd_cases() {
+  struct Case {
+    std::vector<Coefficient> input;
+    std::vector<Coefficient> expected;
+  };
+  const std::vector<Case> cases = {
+    {{}, {}}, {{0, 0, 0}, {0, 0, 0}},
+    {{0, -12, 0, 0}, {0, -1, 0, 0}},
+    {{-6, 0, 9, 0, -15}, {-2, 0, 3, 0, -5}},
+    {{6, -10, 15, 0}, {6, -10, 15, 0}},
+    {{12, 18, -30, 0, 42}, {2, 3, -5, 0, 7}}
+  };
+  for (const Case& c : cases) {
+    Dense_Row row(c.input.size(), c.input.size() + 3);
+    for (dimension_type i = 0; i != row.size(); ++i)
+      row[i] = c.input[i];
+    row.normalize();
+    if (!has_values(row, c.expected)
+        || !has_capacity(row, c.input.size() + 3))
+      return false;
+    // A primitive integer vector remains primitive after a second pass.
+    row.normalize();
+    if (!has_values(row, c.expected))
+      return false;
+  }
+#if PPL_COEFFICIENT_BITS == 0
+  Dense_Row large(4);
+  large[0] = coefficient(-6);
+  large[2] = coefficient(9);
+  large[3] = coefficient(-15);
+  large.normalize();
+  if (!has_values(large, {-2, 0, 3, -5}))
+    return false;
+#endif
+  return true;
+}
+
+bool
+dense_all_reset_windows_and_storage_reuse() {
+  for (dimension_type size = 0; size != 9; ++size) {
+    for (dimension_type first = 0; first <= size; ++first) {
+      for (dimension_type last = first; last <= size; ++last) {
+        Dense_Row row(size, size + 2);
+        std::vector<Coefficient> expected(size);
+        for (dimension_type i = 0; i != size; ++i)
+          row[i] = expected[i] = coefficient(static_cast<int>(i) + 1);
+        row.reset(first, last);
+        for (dimension_type i = first; i != last; ++i)
+          expected[i] = 0;
+        if (!has_values(row, expected) || !has_capacity(row, size + 2))
+          return false;
+        row.clear();
+        if (!has_values(row, std::vector<Coefficient>(size, Coefficient(0))))
+          return false;
+        row.expand_within_capacity(size + 2);
+        if (!has_values(row, std::vector<Coefficient>(size + 2, Coefficient(0))))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+dense_sized_copy_prefixes_and_independence() {
+  for (dimension_type source_size = 0; source_size != 9; ++source_size) {
+    Dense_Row source(source_size, source_size + 3);
+    std::vector<Coefficient> original(source_size);
+    for (dimension_type i = 0; i != source_size; ++i)
+      source[i] = original[i] = coefficient(static_cast<int>(i) - 4);
+    for (dimension_type size = 0; size != 11; ++size) {
+      for (dimension_type extra : {dimension_type(0), dimension_type(3)}) {
+        Dense_Row copied(source, size, size + extra);
+        std::vector<Coefficient> expected(size);
+        for (dimension_type i = 0; i < source_size && i < size; ++i)
+          expected[i] = original[i];
+        if (!has_values(copied, expected) || !has_capacity(copied, size + extra))
+          return false;
+        if (size != 0) {
+          copied[0] = 97;
+          if (!has_values(source, original))
+            return false;
+        }
+        copied.resize(0, 0);
+        copied.resize(2);
+        if (!copied.OK() || copied.size() != 2
+            || copied[0] != 0 || copied[1] != 0
+            || !has_values(source, original))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+dense_ascii_replacement_and_trailing_input() {
+  const std::vector<std::vector<Coefficient>> cases = {
+    {}, {0}, {0, -3, 0, 7}, {coefficient(-5), 0, coefficient(11)}};
+  Dense_Row loaded(9, 12);
+  loaded[8] = coefficient(17);
+  for (const auto& values : cases) {
+    Dense_Row source(values.size());
+    for (dimension_type i = 0; i != source.size(); ++i)
+      source[i] = values[i];
+    std::ostringstream dumped;
+    source.ascii_dump(dumped);
+    std::istringstream input(dumped.str() + " trailing");
+    if (!loaded.ascii_load(input) || !has_values(loaded, values)
+        || !has_values(source, values))
+      return false;
+    std::string trailing;
+    if (!(input >> trailing) || trailing != "trailing")
+      return false;
+  }
+  return true;
+}
+
+bool
+dense_ascii_incomplete_input_and_retry() {
+  const std::vector<std::string> incomplete = {
+    "", "wrong 3 1 2 3", "size", "size nope", "size 3",
+    "size 3 1", "size 3 1 2", "size 3 1 2 nope"};
+  for (const std::string& text : incomplete) {
+    Dense_Row row(5);
+    row[4] = coefficient(23);
+    std::istringstream failed(text);
+    if (row.ascii_load(failed) || !row.OK())
+      return false;
+    // Failure need not preserve contents: valid replacement must still work.
+    std::istringstream replacement("size 4 0 -7 0 11");
+    if (!row.ascii_load(replacement) || !has_values(row, {0, -7, 0, 11}))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -640,4 +779,9 @@ BEGIN_MAIN
   DO_TEST(checked_row_upward_rounding_from_exact_rationals);
   DO_TEST(dense_const_standard_distance_and_reverse_iteration);
   DO_TEST(checked_row_preconstruction_copy_assignment_and_reuse);
+  DO_TEST(dense_normalization_literal_gcd_cases);
+  DO_TEST(dense_all_reset_windows_and_storage_reuse);
+  DO_TEST(dense_sized_copy_prefixes_and_independence);
+  DO_TEST(dense_ascii_replacement_and_trailing_input);
+  DO_TEST(dense_ascii_incomplete_input_and_retry);
 END_MAIN
