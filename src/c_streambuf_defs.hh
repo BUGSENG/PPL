@@ -55,6 +55,11 @@ protected:
   /*! \brief
     Gets a sequence of characters.
 
+    Requires a nonnegative \p n. If \p n is positive, \p s must point to a
+    writable array of at least \p n characters. A zero request accesses no
+    array, so \p s may be null. On normal return, the result is between zero
+    and \p n and only that prefix of the array has been written.
+
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
@@ -75,6 +80,11 @@ protected:
 
   /*! \brief
     Writes a sequence of characters.
+
+    Requires a nonnegative \p n. If \p n is positive, \p s must point to a
+    readable array of at least \p n characters. A zero request accesses no
+    array, so \p s may be null. On normal return, the result is between zero
+    and \p n.
 
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.5.
@@ -115,6 +125,11 @@ private:
   /*! \brief
     Reads bytes from the source into the supplied output array.
 
+    The supplied array is borrowed for the duration of this call. The base
+    class gives no lifetime guarantee after return; a single-character
+    request can use temporary storage. Accesses to this array must finish
+    before returning from the callback.
+
     An override must return a count from zero through the requested count,
     write exactly that many bytes within the supplied array, and advance its
     source position by that count. A zero request must return zero without
@@ -139,6 +154,11 @@ private:
   }
   /*! \brief
     Writes bytes from the supplied input array to the destination.
+
+    The supplied array is borrowed for the duration of this call. The base
+    class gives no lifetime guarantee after return; a single-character
+    request can use temporary storage. Accesses to this array must finish
+    before returning from the callback.
 
     An override must return a count from zero through the requested count,
     write exactly that many input bytes in order, read only within the
