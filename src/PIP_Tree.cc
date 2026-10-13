@@ -2613,10 +2613,10 @@ PIP_Solution_Node
         // After having added the f_i(x,p) >= 0 constraint,
         // we must add -f_i(x,p) to the special equality row.
         if (special_equality_row == 0 || basis[special_equality_row]) {
-          // The special constraint has not been created yet
-          // FIXME: for now, we do not handle the case where the variable
-          // is basic, and we just create a new row.
-          // This might be faster however.
+          // Start a new aggregate if none exists or the old one is basic.
+          // The old equalities remain in the tableau; adding -f_i >= 0
+          // together with f_i >= 0 enforces the new equality exactly.
+          // Reusing a basic aggregate would be an optional optimization.
           tableau.s.add_zero_rows(1);
           tableau.t.add_zero_rows(1);
           // NOTE: addition of rows invalidates references v_row and p_row
