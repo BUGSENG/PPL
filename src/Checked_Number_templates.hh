@@ -66,7 +66,8 @@ ascii_load(std::istream& s, T& t) {
       return false;
     }
     unsigned char* p = reinterpret_cast<unsigned char*>(&t);
-    // CHECKME: any (portable) simpler way?
+    // Decode each nibble explicitly to accept either letter case and
+    // reject invalid digits without relying on formatted extraction.
     for (unsigned i = 0; i < sizeof(T); ++i) {
       unsigned byte_value = 0;
       for (unsigned j = 0; j < 2; ++j) {
