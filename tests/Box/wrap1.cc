@@ -20,6 +20,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <algorithm>
+#include <limits>
+#include <utility>
 
 namespace {
 
@@ -39,7 +42,7 @@ test01() {
 
   box.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS);
 
-  // FIXME.
+  // The integer residue hull is closed: both 0 and 255 occur.
   TBox known_result(2);
   known_result.refine_with_constraint(0 <= x);
   known_result.refine_with_constraint(x <= 255);
@@ -73,7 +76,7 @@ test02() {
 
   box.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS, &cs);
 
-  // FIXME.
+  // The guard applies to wrapped values: y <= 75 retains residues 0..50.
   TBox known_result(2);
   known_result.refine_with_constraint(0 <= x);
   known_result.refine_with_constraint(x <= 255);
@@ -142,7 +145,9 @@ test04() {
   box2.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_UNDEFINED);
   box3.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_IMPOSSIBLE);
 
-  // FIXME: Implementation can be more precise than expected.
+  // There is no integer point in the fractional singleton. Wrapping may
+  // discard it, but the contract does not require removal of every
+  // non-integral point; retain the permitted precision envelope.
   bool ok = box1.contains(precise_result) && good_enough_result.contains(box1)
     && box2.contains(precise_result) && good_enough_result.contains(box2)
     && box3.contains(precise_result) && good_enough_result.contains(box3);
@@ -189,6 +194,268 @@ test05() {
   return ok;
 }
 
+
+// Compute the least closed interval containing the integer images using
+// only ordinary integer arithmetic. Negative C++ remainders are normalized
+// to 0..255 before translating the upper half into signed residues.
+int
+byte_residue(int value, Bounded_Integer_Type_Representation representation) {
+  int result = value % 256;
+  if (result < 0) {
+    result += 256;
+  }
+  if (representation == SIGNED_2_COMPLEMENT && result >= 128) {
+    result -= 256;
+  }
+  return result;
+}
+
+struct Integer_Hull {
+  bool empty = true;
+  int lower = 0;
+  int upper = 0;
+
+  void insert(int value) {
+    if (empty) {
+      lower = upper = value;
+      empty = false;
+    }
+    else {
+      lower = std::min(lower, value);
+      upper = std::max(upper, value);
+    }
+  }
+};
+
+Integer_Hull
+integer_image_hull(int lower, int upper,
+                   Bounded_Integer_Type_Representation representation,
+                   Bounded_Integer_Type_Overflow overflow,
+                   int guard_lower, int guard_upper) {
+  const int type_lower = representation == UNSIGNED ? 0 : -128;
+  const int type_upper = representation == UNSIGNED ? 255 : 127;
+  Integer_Hull result;
+  for (int value = lower; value <= upper; ++value) {
+    const bool in_range = type_lower <= value && value <= type_upper;
+    if (overflow == OVERFLOW_UNDEFINED && !in_range) {
+      // Once overflow is possible, every bounded integer is an image.
+      for (int image = type_lower; image <= type_upper; ++image) {
+        if (guard_lower <= image && image <= guard_upper) {
+          result.insert(image);
+        }
+      }
+    }
+    else if (overflow == OVERFLOW_WRAPS || in_range) {
+      const int image = overflow == OVERFLOW_WRAPS
+        ? byte_residue(value, representation) : value;
+      if (guard_lower <= image && image <= guard_upper) {
+        result.insert(image);
+      }
+    }
+  }
+  return result;
+}
+
+TBox
+literal_interval_box(dimension_type dimension, Variable variable,
+                     const Integer_Hull& hull) {
+  TBox result(dimension, hull.empty ? EMPTY : UNIVERSE);
+  if (!hull.empty) {
+    result.add_constraint(variable >= hull.lower);
+    result.add_constraint(variable <= hull.upper);
+  }
+  return result;
+}
+
+bool
+byte_interval_images() {
+  const Variable A(0);
+  // Include both seam crossings, exact periods, negative periods, singleton
+  // endpoints, wholly overflowing intervals and intervals with no overflow.
+  const std::pair<int, int> ranges[] = {
+    {-513, -509}, {-257, -253}, {-130, -126}, {-129, -129},
+    {-128, -128}, {-3, 3}, {0, 0}, {17, 31}, {126, 130},
+    {127, 127}, {128, 128}, {253, 257}, {255, 255}, {256, 256},
+    {509, 513}, {-128, 127}, {0, 255}, {-260, 260}
+  };
+  for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    for (auto overflow : {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED,
+                          OVERFLOW_IMPOSSIBLE}) {
+      for (const auto& range : ranges) {
+        TBox actual(1);
+        actual.add_constraint(A >= range.first);
+        actual.add_constraint(A <= range.second);
+        const Integer_Hull images
+          = integer_image_hull(range.first, range.second, representation, overflow,
+                               -128, 255);
+        const TBox expected = literal_interval_box(1, A, images);
+        actual.wrap_assign(Variables_Set(A), BITS_8, representation, overflow);
+        if (!actual.OK() || actual != expected) {
+          nout << "range=" << range.first << ".." << range.second
+               << ", representation=" << representation
+               << ", overflow=" << overflow << endl;
+          print_constraints(actual, "*** actual integer image hull ***");
+          print_constraints(expected, "*** enumerated integer image hull ***");
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+byte_unary_guards() {
+  const Variable A(0);
+  const std::pair<int, int> ranges[] = {{-260, -250}, {-4, 4}, {120, 136}, {250, 266}};
+  const std::pair<int, int> guards[] = {{-127, -120}, {-2, 2}, {120, 125}, {250, 253}};
+  for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    for (auto overflow : {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED,
+                          OVERFLOW_IMPOSSIBLE}) {
+      for (const auto& range : ranges) {
+        for (const auto& guard : guards) {
+          TBox actual(1);
+          actual.add_constraint(A >= range.first);
+          actual.add_constraint(A <= range.second);
+          Constraint_System cs;
+          cs.insert(A >= guard.first);
+          cs.insert(A <= guard.second);
+          const Integer_Hull images
+            = integer_image_hull(range.first, range.second, representation, overflow,
+                                 guard.first, guard.second);
+          // Empty guarded images are held in a separate repair reproducer.
+          if (images.empty) {
+            continue;
+          }
+          const TBox expected = literal_interval_box(1, A, images);
+          actual.wrap_assign(Variables_Set(A), BITS_8, representation,
+                             overflow, &cs);
+          // Undefined-overflow guard handling permits a wider enclosure.
+          // For modular and impossible overflow these unary integer hulls
+          // are exact, with no relational abstraction loss.
+          const bool ok = overflow == OVERFLOW_UNDEFINED
+            ? actual.contains(expected) : actual == expected;
+          if (!actual.OK() || !ok) {
+            nout << "range=" << range.first << ".." << range.second
+                 << ", guard=" << guard.first << ".." << guard.second
+                 << ", representation=" << representation
+                 << ", overflow=" << overflow << endl;
+            print_constraints(actual, "*** guarded image ***");
+            print_constraints(expected, "*** enumerated guarded image ***");
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+byte_sparse_coordinates() {
+  const Variable A(0), B(1), C(2), D(3);
+  Variables_Set vars;
+  vars.insert(A);
+  vars.insert(C);
+  for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    for (auto overflow : {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED,
+                          OVERFLOW_IMPOSSIBLE}) {
+      TBox actual(4);
+      actual.add_constraint(A >= 253);
+      actual.add_constraint(A <= 257);
+      actual.add_constraint(B == -7);
+      actual.add_constraint(C >= -3);
+      actual.add_constraint(C <= 3);
+      actual.add_constraint(D >= 300);
+      actual.add_constraint(D <= 301);
+      const Integer_Hull a_images
+        = integer_image_hull(253, 257, representation, overflow, -128, 255);
+      const Integer_Hull c_images
+        = integer_image_hull(-3, 3, representation, overflow, -128, 255);
+      TBox expected = literal_interval_box(4, A, a_images);
+      expected.intersection_assign(literal_interval_box(4, C, c_images));
+      expected.add_constraint(B == -7);
+      expected.add_constraint(D >= 300);
+      expected.add_constraint(D <= 301);
+      actual.wrap_assign(vars, BITS_8, representation, overflow);
+      if (!actual.OK() || actual != expected) {
+        print_constraints(actual, "*** sparse-coordinate image ***");
+        print_constraints(expected, "*** independent Cartesian image ***");
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+byte_relational_guard_enclosure() {
+  const Variable A(0), B(1);
+  for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    TBox actual(2);
+    actual.add_constraint(A >= 253);
+    actual.add_constraint(A <= 257);
+    actual.add_constraint(B >= -3);
+    actual.add_constraint(B <= 3);
+    Constraint_System guard;
+    guard.insert(A + B >= 2);
+    guard.insert(A - B <= 4);
+    actual.wrap_assign(Variables_Set(A, B), BITS_8, representation,
+                       OVERFLOW_WRAPS, &guard);
+    unsigned surviving_points = 0;
+    for (int a = 253; a <= 257; ++a) {
+      for (int b = -3; b <= 3; ++b) {
+        const int image_a = byte_residue(a, representation);
+        const int image_b = byte_residue(b, representation);
+        if (image_a + image_b < 2 || image_a - image_b > 4) {
+          continue;
+        }
+        ++surviving_points;
+        const Generator image = point(image_a*A + image_b*B);
+        if (!actual.relation_with(image).implies(Poly_Gen_Relation::subsumes())) {
+          nout << "missing guarded image (" << image_a << ", "
+               << image_b << ")" << endl;
+          return false;
+        }
+      }
+    }
+    if (!actual.OK() || surviving_points == 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+byte_ignored_precision_parameters() {
+  const Variable A(0), B(1);
+  TBox source(2);
+  source.add_constraint(A >= 250);
+  source.add_constraint(A <= 270);
+  source.add_constraint(B >= -3);
+  source.add_constraint(B <= 3);
+  Constraint_System cs;
+  cs.insert(A <= 255);
+  cs.insert(B >= 0);
+  for (auto overflow : {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED,
+                        OVERFLOW_IMPOSSIBLE}) {
+    TBox expected(source);
+    expected.wrap_assign(Variables_Set(A, B), BITS_8, UNSIGNED, overflow, &cs);
+    for (unsigned threshold : {0U, 1U, 16U,
+                              std::numeric_limits<unsigned>::max()}) {
+      for (bool individually : {false, true}) {
+        TBox actual(source);
+        actual.wrap_assign(Variables_Set(A, B), BITS_8, UNSIGNED, overflow,
+                           &cs, threshold, individually);
+        if (!actual.OK() || actual != expected) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -197,4 +464,9 @@ BEGIN_MAIN
   DO_TEST_F8(test03);
   DO_TEST_F8(test04);
   DO_TEST_F8(test05);
+  DO_TEST_F8(byte_interval_images);
+  DO_TEST_F8(byte_unary_guards);
+  DO_TEST_F8(byte_sparse_coordinates);
+  DO_TEST_F8(byte_relational_guard_enclosure);
+  DO_TEST_F8(byte_ignored_precision_parameters);
 END_MAIN
