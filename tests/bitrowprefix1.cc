@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <climits>
+#include <array>
 
 namespace {
 bool prefix_and_high_bits() {
@@ -117,6 +118,123 @@ bool queries_near_maximum_position() {
     && row.next(0) == limb && row.next(limb) == 2*limb
     && row.next(2*limb) == ULONG_MAX;
 }
+const std::array<unsigned long, 4> positions
+  = {{0, GMP_NUMB_BITS - 1, GMP_NUMB_BITS, 2 * GMP_NUMB_BITS + 7}};
+
+Bit_Row make_mask(unsigned mask) {
+  Bit_Row row;
+  for (unsigned i = 0; i != positions.size(); ++i)
+    if ((mask & (1U << i)) != 0)
+      row.set(positions[i]);
+  return row;
+}
+
+bool bit_row_boolean_algebra_across_limbs() {
+  for (unsigned x = 0; x != 16; ++x) {
+    const Bit_Row left = make_mask(x);
+    for (unsigned y = 0; y != 16; ++y) {
+      const Bit_Row right = make_mask(y);
+      Bit_Row actual;
+      actual.union_assign(left, right);
+      if (actual != make_mask(x | y) || !actual.OK()
+          || Bit_Row(left, right) != actual)
+        return false;
+      actual.intersection_assign(left, right);
+      if (actual != make_mask(x & y) || !actual.OK())
+        return false;
+      actual.difference_assign(left, right);
+      if (actual != make_mask(x & ~y) || !actual.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool bit_row_relations_follow_literal_set_masks() {
+  for (unsigned x = 0; x != 16; ++x) {
+    const Bit_Row left = make_mask(x);
+    for (unsigned y = 0; y != 16; ++y) {
+      const Bit_Row right = make_mask(y);
+      const bool expected_subset = (x & ~y) == 0;
+      const bool expected_strict = expected_subset && x != y;
+      bool strict = false;
+      const bool subset = subset_or_equal(left, right, strict);
+      int ordering = 0;
+      for (unsigned i = 0; i != positions.size(); ++i) {
+        if ((x & (1U << i)) != (y & (1U << i))) {
+          ordering = ((x & (1U << i)) != 0) ? 1 : -1;
+          break;
+        }
+      }
+      if ((left == right) != (x == y) || (left != right) != (x != y)
+          || compare(left, right) != ordering
+          || subset_or_equal(left, right) != expected_subset
+          || subset != expected_subset || strict_subset(left, right) != expected_strict
+          || (subset && strict != expected_strict))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool bit_row_queries_follow_literal_positions() {
+  for (unsigned mask = 0; mask != 16; ++mask) {
+    const Bit_Row row = make_mask(mask);
+    unsigned long first = ULONG_MAX;
+    unsigned long last = ULONG_MAX;
+    unsigned long count = 0;
+    for (unsigned i = 0; i != positions.size(); ++i) {
+      if ((mask & (1U << i)) != 0) {
+        if (first == ULONG_MAX)
+          first = positions[i];
+        last = positions[i];
+        ++count;
+      }
+    }
+    if (row.first() != first || row.last() != last
+        || row.count_ones() != count || row.empty() != (mask == 0))
+      return false;
+    for (unsigned long query = 0; query <= positions.back() + 1; ++query) {
+      unsigned long next = ULONG_MAX;
+      unsigned long previous = ULONG_MAX;
+      bool bit = false;
+      for (unsigned i = 0; i != positions.size(); ++i) {
+        if ((mask & (1U << i)) != 0) {
+          if (positions[i] > query && next == ULONG_MAX)
+            next = positions[i];
+          if (positions[i] < query)
+            previous = positions[i];
+          bit |= positions[i] == query;
+        }
+      }
+      if (row.next(query) != next || row.prev(query) != previous
+          || row[query] != bit)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool bit_row_clear_boundaries_preserve_lower_bits() {
+  for (unsigned mask = 0; mask != 16; ++mask) {
+    for (unsigned long boundary : {0UL, 1UL, GMP_NUMB_BITS - 1UL,
+                                   static_cast<unsigned long>(GMP_NUMB_BITS),
+                                   GMP_NUMB_BITS + 1UL, 2UL * GMP_NUMB_BITS,
+                                   2UL * GMP_NUMB_BITS + 8UL}) {
+      Bit_Row actual = make_mask(mask);
+      Bit_Row expected;
+      for (unsigned i = 0; i != positions.size(); ++i)
+        if ((mask & (1U << i)) != 0 && positions[i] < boundary)
+          expected.set(positions[i]);
+      actual.clear_from(boundary);
+      if (actual != expected || !actual.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+
 }
 BEGIN_MAIN
   DO_TEST(prefix_and_high_bits);
@@ -125,4 +243,8 @@ BEGIN_MAIN
   DO_TEST(populated_prev_at_limb_boundaries);
   DO_TEST(next_after_maximum_position);
   DO_TEST(queries_near_maximum_position);
+  DO_TEST(bit_row_boolean_algebra_across_limbs);
+  DO_TEST(bit_row_relations_follow_literal_set_masks);
+  DO_TEST(bit_row_queries_follow_literal_positions);
+  DO_TEST(bit_row_clear_boundaries_preserve_lower_bits);
 END_MAIN
