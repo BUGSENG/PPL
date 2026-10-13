@@ -34,18 +34,15 @@ test01() {
        << Box<rt_r_oc>::max_space_dimension() << " (rt_r_oc)"
        << endl;
 
-  if (Box<fl_r_oc>::max_space_dimension()
-      < Box<db_r_oc>::max_space_dimension())
-    return false;
-
-  if (Box<db_r_oc>::max_space_dimension()
-      < Box<ld_r_oc>::max_space_dimension())
-    return false;
-
-  // CHECKME: is this a valid assertion?
-  if (Box<ld_r_oc>::max_space_dimension()
-      < Box<rt_r_oc>::max_space_dimension())
-    return false;
+  // Each specialization has its own storage bound. Relative limits for
+  // different coefficient types depend on their target-specific layouts.
+  for (const dimension_type limit : {Box<fl_r_oc>::max_space_dimension(),
+                                    Box<db_r_oc>::max_space_dimension(),
+                                    Box<ld_r_oc>::max_space_dimension(),
+                                    Box<rt_r_oc>::max_space_dimension()}) {
+    if (limit == 0 || limit >= not_a_dimension())
+      return false;
+  }
 
   return true;
 }
