@@ -20,11 +20,12 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 
 namespace {
 
-// A non-bounded closed polyhedron consisting of the line x = y.
-// The bounding box is the xy plane - the universal polyhedron.
+// The half-space x >= y has an unbounded projection on both coordinates.
+// Its bounding box is the xy plane - the universal polyhedron.
 bool
 test01() {
   Variable x(0);
@@ -478,15 +479,177 @@ test14() {
   TBox sbox(ph, SIMPLEX_COMPLEXITY);
   TBox nbox(ph, ANY_COMPLEXITY);
 
-  Rational_Box known_result(2);
+  // These algorithms may differ in precision, but every returned box must
+  // enclose the original polyhedron. The ANY_COMPLEXITY conversion above
+  // has already materialized its generators, so the inclusion checks do
+  // not add another vertex enumeration.
+  bool ok = pbox.OK() && sbox.OK() && nbox.OK()
+    && pbox.space_dimension() == 39 && sbox.space_dimension() == 39
+    && nbox.space_dimension() == 39
+    && C_Polyhedron(pbox).contains(ph)
+    && C_Polyhedron(sbox).contains(ph)
+    && C_Polyhedron(nbox).contains(ph);
 
-  bool ok = true;
+  // All coordinates zero except X21=2 and X39=44 satisfy every row.
+  // X21 appears only in X21>=2, so the positive X21 ray is also present.
+  // These literal witnesses guard against vacuous empty enclosures.
+  const Generator feasible = point(2*X21 + 44*X39);
+  const Generator unbounded = ray(X21);
+  for (const TBox* box : {&pbox, &sbox, &nbox}) {
+    ok = box->relation_with(feasible).implies(Poly_Gen_Relation::subsumes())
+      && box->relation_with(unbounded).implies(Poly_Gen_Relation::subsumes())
+      && ok;
+  }
 
   print_constraints(pbox, "*** pbox ***");
   print_constraints(sbox, "*** sbox ***");
   print_constraints(nbox, "*** nbox ***");
 
   return ok;
+}
+
+
+// The source is an affine image of the rectangle
+//   -1 <= u <= upper_u, 0 <= v <= 3,
+// with coordinates (u, v, u+2v+1, 3u-v-2, (u-v)/2), plus a free coordinate.
+// The four parameter corners and the free-coordinate line independently
+// describe its entire convex set. Each affine coordinate takes its extrema
+// at those corners; all literal bounds below are integers or halves.
+bool
+check_affine_rectangle(int upper_u, bool generator_history,
+                       bool reverse_equalities) {
+  const Variable A(0), B(1), C(2), D(3), E(4), F(5);
+  C_Polyhedron source(6);
+  source.add_constraint(A >= -1);
+  source.add_constraint(A <= 2);
+  source.add_constraint(B >= 0);
+  source.add_constraint(B <= 3);
+  const std::array<Constraint, 3> rows = {{C == A + 2*B + 1,
+                                          D == 3*A - B - 2,
+                                          2*E == A - B}};
+  for (std::size_t i = 0; i != rows.size(); ++i) {
+    source.add_constraint(rows.at(reverse_equalities ? rows.size()-1-i : i));
+  }
+  if (generator_history) {
+    source.generators();
+  }
+  if (upper_u != 2) {
+    // Preserve a previously materialized description with a pending cut.
+    source.add_constraint(A <= upper_u);
+  }
+
+  C_Polyhedron vertices(6, EMPTY);
+  for (int u : {-1, upper_u}) {
+    for (int v : {0, 3}) {
+      const Linear_Expression twice_vertex
+        = 2*u*A + 2*v*B + 2*(u + 2*v + 1)*C
+        + 2*(3*u - v - 2)*D + (u-v)*E;
+      vertices.add_generator(point(twice_vertex, 2));
+    }
+  }
+  vertices.add_generator(line(F));
+
+  TBox hull(6);
+  hull.add_constraint(A >= -1);
+  hull.add_constraint(A <= upper_u);
+  hull.add_constraint(B >= 0);
+  hull.add_constraint(B <= 3);
+  hull.add_constraint(C >= 0);
+  hull.add_constraint(C <= upper_u + 7);
+  hull.add_constraint(D >= -8);
+  hull.add_constraint(D <= 3*upper_u - 2);
+  hull.add_constraint(E >= -2);
+  hull.add_constraint(2*E <= upper_u);
+
+  // All constructors run before comparisons can synchronize the source.
+  const TBox polynomial(source, POLYNOMIAL_COMPLEXITY);
+  const TBox simplex(source, SIMPLEX_COMPLEXITY);
+  const TBox exact(source, ANY_COMPLEXITY);
+  const bool ok = source == vertices && polynomial.OK() && simplex.OK()
+    && exact.OK() && polynomial.contains(hull)
+    && simplex == hull && exact == hull;
+  if (!ok) {
+    nout << "upper_u=" << upper_u << ", generator_history="
+         << generator_history << ", reversed=" << reverse_equalities << endl;
+    print_constraints(polynomial, "*** polynomial conversion ***");
+    print_constraints(simplex, "*** simplex conversion ***");
+    print_constraints(exact, "*** exact conversion ***");
+    print_constraints(hull, "*** literal coordinate hull ***");
+  }
+  return ok;
+}
+
+bool
+affine_rectangle_pending_constraints() {
+  for (bool reversed : {false, true}) {
+    if (!check_affine_rectangle(2, false, reversed)
+        || !check_affine_rectangle(1, false, reversed)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+affine_rectangle_generator_histories() {
+  for (bool reversed : {false, true}) {
+    if (!check_affine_rectangle(2, true, reversed)
+        || !check_affine_rectangle(1, true, reversed)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+cyclic_propagation_enclosure() {
+  const Variable A(0), B(1);
+  // The coupled inequalities imply A>=2 and B>=2, but a finite
+  // propagation budget need not discover all such implied bounds.
+  // Require enclosure, without assuming any chosen number of passes.
+  C_Polyhedron source(2);
+  source.add_constraint(2*A - B >= 2);
+  source.add_constraint(2*B - A >= 2);
+  source.add_constraint(A <= 3);
+  source.add_constraint(B <= 3);
+  C_Polyhedron vertices(2, EMPTY);
+  vertices.add_generator(point(2*A + 2*B));
+  vertices.add_generator(point(6*A + 5*B, 2));
+  vertices.add_generator(point(3*A + 3*B));
+  vertices.add_generator(point(5*A + 6*B, 2));
+  TBox hull(2);
+  hull.add_constraint(A >= 2);
+  hull.add_constraint(A <= 3);
+  hull.add_constraint(B >= 2);
+  hull.add_constraint(B <= 3);
+  const TBox polynomial(source, POLYNOMIAL_COMPLEXITY);
+  const TBox simplex(source, SIMPLEX_COMPLEXITY);
+  const TBox exact(source, ANY_COMPLEXITY);
+  print_constraints(polynomial, "*** cyclic propagation enclosure ***");
+  return source == vertices && polynomial.OK() && polynomial.contains(hull)
+    && simplex.OK() && simplex == hull && exact.OK() && exact == hull;
+}
+
+bool
+cyclic_pending_contradiction() {
+  const Variable A(0), B(1);
+  C_Polyhedron source(2);
+  source.add_constraint(2*A - B >= 2);
+  source.add_constraint(2*B - A >= 2);
+  source.add_constraint(A <= 3);
+  source.add_constraint(B <= 3);
+  source.generators();
+  // Adding both lower inequalities gives A+B>=4. The pending upper cut
+  // makes the set empty, independently of how its constraints are stored.
+  source.add_constraint(A + B <= 3);
+  const TBox polynomial(source, POLYNOMIAL_COMPLEXITY);
+  const TBox simplex(source, SIMPLEX_COMPLEXITY);
+  const TBox exact(source, ANY_COMPLEXITY);
+  // Polynomial propagation need not detect every empty source; its result
+  // must still be a valid enclosure. The other two paths must detect this
+  // closed rational contradiction.
+  return polynomial.OK() && simplex.OK() && simplex.is_empty()
+    && exact.OK() && exact.is_empty() && source.is_empty();
 }
 
 } // namespace
@@ -506,4 +669,8 @@ BEGIN_MAIN
   DO_TEST_F8(test12);
   DO_TEST(test13);
   DO_TEST_F64(test14);
+  DO_TEST(affine_rectangle_pending_constraints);
+  DO_TEST(affine_rectangle_generator_histories);
+  DO_TEST(cyclic_propagation_enclosure);
+  DO_TEST(cyclic_pending_contradiction);
 END_MAIN
