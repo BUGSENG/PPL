@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <array>
+#include <limits>
 #include <sstream>
 #include <memory>
 
@@ -486,6 +487,46 @@ integer_linear_form_inactive_bound_serialization() {
     && integer_inactive_bound_codec_control<No_Serialized_Cardinality_Cache_Info>(true);
 }
 
+template <typename Type>
+bool
+reject_out_of_range_linear_form_dimensions() {
+  using Tested_Form = Linear_Form<Type>;
+  const dimension_type limit = Tested_Form::max_space_dimension();
+  const dimension_type maximum = std::numeric_limits<dimension_type>::max();
+  if (limit >= maximum) return false;
+  // The first two counts exceed vector::max_size(), so the old decoder
+  // throws before allocating. The final count wraps dimension + 1 to zero.
+  for (dimension_type dimension : {limit + 1, maximum - 1, maximum}) {
+    Tested_Form receiver(Variable(2));
+    receiver += Type(3);
+    const Tested_Form saved(receiver);
+    std::ostringstream dump;
+    saved.ascii_dump(dump);
+    std::ostringstream malformed;
+    malformed << dimension << "\nuntouched_tail";
+    std::istringstream input(malformed.str());
+    if (receiver.ascii_load(input) || !receiver.OK()
+        || receiver.space_dimension() != saved.space_dimension()
+        || receiver != saved)
+      return false;
+    std::string tail;
+    if (!(input >> tail) || tail != "untouched_tail") return false;
+    std::istringstream retry(dump.str());
+    if (!receiver.ascii_load(retry) || !receiver.OK()
+        || receiver.space_dimension() != saved.space_dimension()
+        || receiver != saved)
+      return false;
+  }
+  return true;
+}
+
+bool
+linear_form_out_of_range_dimension() {
+  return reject_out_of_range_linear_form_dimensions<rt_r_oc>()
+    && reject_out_of_range_linear_form_dimensions<Rational_Interval>()
+    && reject_out_of_range_linear_form_dimensions<Integer_Interval>();
+}
+
 }
 
 BEGIN_MAIN
@@ -495,6 +536,7 @@ BEGIN_MAIN
   DO_TEST(signed_scaling_and_exact_division);
   DO_TEST(independent_copy_assignment_and_swap);
   DO_TEST(zero_tail_equality_and_memory_lower_bound);
+  DO_TEST(linear_form_out_of_range_dimension);
   DO_TEST(linear_form_singleton_roundtrip);
   DO_TEST(linear_form_open_nonsingleton_roundtrip);
   DO_TEST(linear_form_empty_and_unbounded_roundtrip);

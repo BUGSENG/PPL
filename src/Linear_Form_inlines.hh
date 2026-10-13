@@ -221,6 +221,10 @@ Linear_Form<C>::ascii_load(std::istream& s) {
     return false;
   }
 
+  if (new_dim > max_space_dimension()) {
+    return false;
+  }
+
   vec.resize(new_dim + 1, zero);
   for (dimension_type i = 0; i <= new_dim; ++i) {
     if (!vec[i].ascii_load(s)) {
