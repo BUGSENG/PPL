@@ -1047,6 +1047,35 @@ row_whole_combination_empty_destination() {
   return check_sparse_values(x, {-6, 0, 15, 0})
     && check_sparse_values(y, {-2, 0, 5, 0});
 }
+
+bool
+row_fast_swap_preserves_live_coefficient_iterators() {
+  Sparse_Row row = literal_sparse_row({0, 2, 0, 0, -5, 0, 0, 11, 0});
+  auto first = row.find(1);
+  auto moved = row.find(4);
+  auto last = row.find(7);
+  const Coefficient* const moved_coefficient = &*moved;
+  // The destination is the hole immediately preceding the selected key.
+  row.fast_swap(3, moved);
+  if (moved.index() != 3 || *moved != -5
+      || &*moved != moved_coefficient
+      || first.index() != 1 || *first != 2
+      || last.index() != 7 || *last != 11
+      || !check_sparse_values(row, {0, 2, 0, -5, 0, 0, 0, 11, 0}))
+    return false;
+  row.swap_coefficients(first, last);
+  if (!check_sparse_values(row, {0, 11, 0, -5, 0, 0, 0, 2, 0}))
+    return false;
+  // Self-position and movement to the first column satisfy the same contract.
+  row.fast_swap(3, moved);
+  row.fast_swap(0, first);
+  return first.index() == 0 && *first == 11
+    && moved.index() == 3 && *moved == -5
+    && last.index() == 7 && *last == 2
+    && &*moved == moved_coefficient
+    && check_sparse_values(row, {11, 0, 0, -5, 0, 0, 0, 2, 0});
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1078,6 +1107,7 @@ BEGIN_MAIN
   DO_TEST(row_whole_combination_disjoint_support_and_tails);
   DO_TEST(row_whole_combination_overlap_and_cancellation);
   DO_TEST(row_whole_combination_empty_destination);
+  DO_TEST(row_fast_swap_preserves_live_coefficient_iterators);
 END_MAIN
 
 #else // !PPL_USE_SPARSE_MATRIX
