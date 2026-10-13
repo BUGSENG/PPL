@@ -268,6 +268,263 @@ test08() {
   return ok;
 }
 
+// Products are checked against literal block constraints. Copies used for
+// comparison do not force the actual operands into the same cached state.
+template<typename PH>
+bool check_product(const char* label, PH& left, const PH& right,
+                   const PH& expected) {
+  const PH donor(right);
+  left.concatenate_assign(right);
+  const bool first = left == expected && right == donor && left.OK() && right.OK();
+  // Traverse both descriptions after adding the independent block, then
+  // rebuild from each one. This checks the saturation bookkeeping indirectly.
+  const PH constraints_copy(left.constraints());
+  const PH generators_copy(left.generators());
+  const bool descriptions = constraints_copy == expected
+    && generators_copy == expected && left.OK();
+  nout << label << ": geometry=" << first
+       << ", descriptions=" << descriptions << '\n';
+  return first && descriptions;
+}
+
+bool
+product_pending_constraints() {
+  const Variable A(0), B(1), C(2);
+  C_Polyhedron left(2);
+  left.add_constraint(A >= 0);
+  left.add_constraint(B >= 0);
+  left.add_constraint(A+B <= 3);
+  left.minimized_generators();
+  left.add_constraint(A <= 2);
+  C_Polyhedron right(1);
+  right.add_constraint(A >= 2);
+  right.add_constraint(A <= 4);
+  right.minimized_generators();
+  right.add_constraint(A >= 3);
+  C_Polyhedron expected(3);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(A+B <= 3);
+  expected.add_constraint(A <= 2);
+  expected.add_constraint(C >= 3);
+  expected.add_constraint(C <= 4);
+  return check_product("pending constraints product", left, right, expected);
+}
+
+bool
+product_pending_generators() {
+  const Variable A(0), B(1), C(2);
+  Generator_System lg;
+  lg.insert(point());
+  lg.insert(point(3*A));
+  lg.insert(point(3*B));
+  C_Polyhedron left(lg);
+  left.minimized_constraints();
+  left.add_generator(point(4*A));
+  Generator_System rg;
+  rg.insert(point(2*A));
+  C_Polyhedron right(rg);
+  right.minimized_constraints();
+  right.add_generator(ray(A));
+  C_Polyhedron expected(3);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(3*A+4*B <= 12);
+  expected.add_constraint(C >= 2);
+  // The new left vertex extends the triangle to intercepts4 and3;
+  // the right pending ray independently extends [2] to[2,+infinity).
+  return check_product("pending generators product", left, right, expected);
+}
+
+bool
+product_mixed_cached_descriptions() {
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (bool from_generators : {false, true}) {
+    Generator_System lg;
+    lg.insert(point());
+    lg.insert(ray(A));
+    lg.insert(line(B));
+    C_Polyhedron left = from_generators ? C_Polyhedron(lg) : C_Polyhedron(2);
+    if (!from_generators)
+      left.add_constraint(A >= 0);
+    if (from_generators)
+      left.minimized_constraints();
+    else
+      left.minimized_generators();
+    C_Polyhedron right(1);
+    right.add_constraint(A == 7);
+    if (from_generators)
+      right.minimized_generators();
+    else
+      right.minimized_constraints();
+    C_Polyhedron expected(3);
+    expected.add_constraint(A >= 0);
+    expected.add_constraint(C == 7);
+    ok = check_product("mixed descriptions product", left, right, expected)
+      && ok;
+    // Projection of the newly appended block recovers the original halfspace;
+    // the pre-existing B line must remain unconstrained.
+    left.remove_space_dimensions(Variables_Set(C));
+    C_Polyhedron projected(2);
+    projected.add_constraint(A >= 0);
+    ok = left == projected && left.OK() && ok;
+  }
+  return ok;
+}
+
+bool
+product_open_endpoints() {
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (bool from_generators : {false, true}) {
+    Generator_System lg;
+    lg.insert(closure_point(B));
+    lg.insert(closure_point(2*A+B));
+    lg.insert(point(A+B));
+    Generator_System rg;
+    rg.insert(point(3*A));
+    rg.insert(closure_point(5*A));
+    NNC_Polyhedron left = from_generators ? NNC_Polyhedron(lg) : NNC_Polyhedron(2);
+    NNC_Polyhedron right = from_generators ? NNC_Polyhedron(rg) : NNC_Polyhedron(1);
+    if (!from_generators) {
+      left.add_constraint(A > 0);
+      left.add_constraint(A < 2);
+      left.add_constraint(B == 1);
+      right.add_constraint(A >= 3);
+      right.add_constraint(A < 5);
+      left.minimized_generators();
+    }
+    else {
+      left.minimized_constraints();
+      right.minimized_constraints();
+    }
+    NNC_Polyhedron expected(3);
+    expected.add_constraint(A > 0);
+    expected.add_constraint(A < 2);
+    expected.add_constraint(B == 1);
+    expected.add_constraint(C >= 3);
+    expected.add_constraint(C < 5);
+    ok = check_product("open endpoint product", left, right, expected) && ok;
+    Coefficient n, d;
+    bool included = true;
+    ok = left.maximize(A, n, d, included) && n == 2*d && !included && ok;
+    ok = left.minimize(C, n, d, included) && n == 3*d && included && ok;
+    ok = left.maximize(C, n, d, included) && n == 5*d && !included && ok;
+  }
+  return ok;
+}
+
+bool
+product_closure_face_with_free_line() {
+  const Variable A(0), B(1), C(2), D(3);
+  Generator_System lg;
+  lg.insert(closure_point());
+  lg.insert(closure_point(2*A));
+  lg.insert(closure_point(2*B));
+  lg.insert(point(A+B, 2));
+  NNC_Polyhedron left(lg);
+  left.minimized_constraints();
+  Generator_System rg;
+  rg.insert(point(3*A));
+  rg.insert(line(B));
+  NNC_Polyhedron right(rg);
+  right.minimized_constraints();
+  NNC_Polyhedron expected(4);
+  expected.add_constraint(A > 0);
+  expected.add_constraint(B > 0);
+  expected.add_constraint(A+B < 2);
+  expected.add_constraint(C == 3);
+  // An interior point plus all closure vertices describes the open triangle.
+  // D is an independent line; it must not close the triangle's excluded faces.
+  bool ok = check_product("closure faces with free line", left, right, expected);
+  ok = !left.relation_with(point(3*C)).implies(Poly_Gen_Relation::subsumes())
+    && left.relation_with(point(A+B+6*C, 2))
+          .implies(Poly_Gen_Relation::subsumes()) && ok;
+  return ok;
+}
+
+bool
+product_sequential_blocks() {
+  const Variable A(0), B(1), C(2), D(3);
+  C_Polyhedron left(1);
+  left.add_constraint(A >= -1);
+  left.add_constraint(A <= 2);
+  left.minimized_generators();
+  C_Polyhedron middle(2);
+  middle.add_constraint(A-B == 3);
+  middle.add_constraint(B >= 0);
+  middle.minimized_generators();
+  C_Polyhedron last(1);
+  last.add_constraint(A == -2);
+  last.minimized_generators();
+  C_Polyhedron expected_middle(3);
+  expected_middle.add_constraint(A >= -1);
+  expected_middle.add_constraint(A <= 2);
+  expected_middle.add_constraint(B-C == 3);
+  expected_middle.add_constraint(C >= 0);
+  bool ok = check_product("first block append", left, middle, expected_middle);
+  C_Polyhedron expected(4);
+  expected.add_constraint(A >= -1);
+  expected.add_constraint(A <= 2);
+  expected.add_constraint(B-C == 3);
+  expected.add_constraint(C >= 0);
+  expected.add_constraint(D == -2);
+  ok = check_product("second block append", left, last, expected) && ok;
+  // Eliminate the middle block after both shifts: the outer product remains.
+  left.remove_space_dimensions(Variables_Set(B, C));
+  C_Polyhedron projected(2);
+  projected.add_constraint(A >= -1);
+  projected.add_constraint(A <= 2);
+  projected.add_constraint(B == -2);
+  return left == projected && left.OK() && ok;
+}
+
+bool
+product_saturation_word_boundaries() {
+  bool ok = true;
+  for (dimension_type fixed : {31U, 32U, 33U, 63U, 64U, 65U}) {
+    C_Polyhedron left(fixed);
+    for (dimension_type i = 0; i < fixed; ++i)
+      left.add_constraint(Variable(i) == static_cast<int>(i % 3));
+    left.minimized_generators();
+    C_Polyhedron right(3);
+    right.add_constraint(Variable(0)-Variable(1) == 2);
+    right.minimized_generators();
+    C_Polyhedron expected(fixed+3);
+    for (dimension_type i = 0; i < fixed; ++i)
+      expected.add_constraint(Variable(i) == static_cast<int>(i % 3));
+    expected.add_constraint(Variable(fixed)-Variable(fixed+1) == 2);
+    // Fixed coordinates yield many equality rows, while the right block adds
+    // two line directions. Counts around32 and64 cover different word widths.
+    ok = check_product("saturation word boundary product", left, right,
+                       expected) && ok;
+    left.affine_image(Variable(fixed+2), Variable(0)+5);
+    expected.add_constraint(Variable(fixed+2) == 5);
+    ok = left == expected && left.OK() && ok;
+  }
+  return ok;
+}
+
+bool
+product_empty_then_extend() {
+  const Variable A(0), B(1);
+  C_Polyhedron left(1);
+  left.add_constraint(A >= 0);
+  left.minimized_generators();
+  C_Polyhedron right(2);
+  right.add_constraint(A-B <= 0);
+  right.add_constraint(A-B >= 1);
+  C_Polyhedron expected(3, EMPTY);
+  bool ok = check_product("unprocessed empty donor product", left, right,
+                          expected);
+  C_Polyhedron last(2);
+  last.add_constraint(A == 4);
+  left.concatenate_assign(last);
+  return left.space_dimension() == 5 && left.is_empty() && left.OK()
+    && last.space_dimension() == 2 && !last.is_empty() && ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -279,4 +536,12 @@ BEGIN_MAIN
   DO_TEST(test06);
   DO_TEST(test07);
   DO_TEST(test08);
+  DO_TEST(product_pending_constraints);
+  DO_TEST(product_pending_generators);
+  DO_TEST(product_mixed_cached_descriptions);
+  DO_TEST(product_open_endpoints);
+  DO_TEST(product_closure_face_with_free_line);
+  DO_TEST(product_sequential_blocks);
+  DO_TEST(product_saturation_word_boundaries);
+  DO_TEST(product_empty_then_extend);
 END_MAIN
