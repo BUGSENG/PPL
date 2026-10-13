@@ -255,7 +255,7 @@ dnl ----------------------------------------------------------------------
 dnl
 dnl m4_seq_difference
 dnl
-dnl CHECKME: Currently this macro is not used.
+dnl No current generator calls this macro.
 dnl This macro with its helper macros below,
 dnl finds the difference of two sequences that must be previously defined
 dnl as `m4_1st_sequence', `m4_2nd_sequence'. The order of the

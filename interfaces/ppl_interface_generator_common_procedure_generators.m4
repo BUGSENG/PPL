@@ -131,7 +131,9 @@ ppl_@CLASS@_approximate_@PARTITION@/5  +grid,
 ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign/2 +pointset_powerset \box,
 ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign/3 +pointset_powerset \box,
 dnl
-dnl CHECKME: This is not implemented.
+dnl This schema is disabled: it has no positive domain group.
+dnl Prolog templates exist; enabling it requires matching backend and
+dnl documentation coverage.
 dnl
 ppl_@CLASS@_BGP99_@DISJUNCT_EXTRAPOLATION@_extrapolation_assign/3 -pointset_powerset,
 ppl_@CLASS@_wrap_assign/8 +simple,
