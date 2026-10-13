@@ -421,6 +421,54 @@ dense_copy_with_zero_size_and_capacity() {
     && has_values(nonempty, {2, -3, 5});
 }
 
+
+bool
+dense_postfix_cursors_and_storage_owned_views() {
+  Dense_Row row(4, 6);
+  row[0] = 2;
+  row[2] = -5;
+  row[3] = 11;
+  auto cursor = row.begin();
+  const auto first = cursor++;
+  if (first.index() != 0 || *first != 2
+      || cursor.index() != 1 || *cursor != 0)
+    return false;
+  const auto second = cursor--;
+  if (second.index() != 1 || *second != 0
+      || cursor.index() != 0 || *cursor != 2)
+    return false;
+  const Dense_Row& view = row;
+  auto read = view.begin();
+  const auto old_read = read++;
+  if (old_read.index() != 0 || *old_read != 2 || read.index() != 1)
+    return false;
+  read = view.end();
+  const auto old_end = read--;
+  if (old_end != view.end() || read.index() != 3 || *read != 11)
+    return false;
+  ++cursor;
+  Coefficient& borrowed = *cursor;
+  *cursor = -7;
+  ++cursor;
+  if (borrowed != -7 || *cursor != -5
+      || !has_values(row, {2, -7, -5, 11}))
+    return false;
+  auto last = row.end();
+  --last;
+  row.swap_coefficients(row.begin(), last);
+  if (!has_values(row, {11, -7, -5, 2}) || row.reset(last) != row.end())
+    return false;
+  row.reset(0, 0);
+  row.reset(2, row.size());
+  if (!has_values(row, {11, -7, 0, 0}))
+    return false;
+  row.clear();
+  row.shrink(0);
+  if (row.begin() != row.end() || view.begin() != view.end())
+    return false;
+  row.expand_within_capacity(4);
+  return has_values(row, {0, 0, 0, 0}) && has_capacity(row, 6);
+}
 } // namespace
 
 BEGIN_MAIN
@@ -434,4 +482,5 @@ BEGIN_MAIN
   DO_TEST(empty_sparse_to_dense_constructor);
   DO_TEST(dense_empty_copy_with_zero_capacity);
   DO_TEST(dense_copy_with_zero_size_and_capacity);
+  DO_TEST(dense_postfix_cursors_and_storage_owned_views);
 END_MAIN
