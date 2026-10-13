@@ -413,6 +413,21 @@ folding_free_line_preserves_strict_other_coordinate() {
 }
 
 
+bool
+folding_unique_affine_copies_recovers_source() {
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  C_Polyhedron actual(3), expected(3);
+  expected.add_constraint(A-B == 1);
+  expected.add_constraint(A+C <= 4);
+  expected.add_constraint(C >= 0);
+  actual = expected;
+  actual.expand_space_dimension(A, 2);
+  actual.minimized_generators();
+  actual.fold_space_dimensions(Variables_Set(D, E), A);
+  // Every copy is forced to equal B+1, so folding changes no original point.
+  return actual == expected && actual.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -435,4 +450,5 @@ BEGIN_MAIN
   DO_TEST(folding_pending_generator_interval);
   DO_TEST(folding_open_parameter_keeps_closed_offset_faces);
   DO_TEST(folding_free_line_preserves_strict_other_coordinate);
+  DO_TEST(folding_unique_affine_copies_recovers_source);
 END_MAIN

@@ -359,6 +359,37 @@ expansion_affine_copy_then_project_original() {
   return actual == expected && actual.OK();
 }
 
+bool
+expansion_mixed_sign_equality() {
+  const Variable A(0), B(1), C(2);
+  C_Polyhedron actual(2), expected(3);
+  actual.add_constraint(A-B == 0);
+  actual.expand_space_dimension(A, 1);
+  // Independent substitution replaces A by C in the copied equality.
+  expected.add_constraint(A-B == 0);
+  expected.add_constraint(C-B == 0);
+  return actual == expected && actual.OK();
+}
+
+bool
+expansion_cached_affine_equality() {
+  const Variable A(0), B(1), C(2), D(3);
+  C_Polyhedron actual(2), expected(4);
+  actual.add_constraint(3*A-2*B == 1);
+  actual.add_constraint(B >= 0);
+  actual.add_constraint(B <= 3);
+  actual.minimized_constraints();
+  actual.minimized_generators();
+  actual.expand_space_dimension(A, 2);
+  expected.add_constraint(3*A-2*B == 1);
+  expected.add_constraint(3*C-2*B == 1);
+  expected.add_constraint(3*D-2*B == 1);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(B <= 3);
+  // Each copy is the same unique affine value (1+2*B)/3.
+  return actual == expected && actual.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -375,4 +406,6 @@ BEGIN_MAIN
   DO_TEST(expansion_free_line_coordinates);
   DO_TEST(expansion_sequential_relational_copies);
   DO_TEST(expansion_affine_copy_then_project_original);
+  DO_TEST(expansion_mixed_sign_equality);
+  DO_TEST(expansion_cached_affine_equality);
 END_MAIN
