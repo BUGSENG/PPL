@@ -115,7 +115,8 @@ test01() {
   test01_DO_CLASS(C_Polyhedron);
   test01_DO_CLASS(NNC_Polyhedron);
   test01_DO_CLASS(Grid);
-  // FIXME: what about all other boxes?
+  // Box/maxspacedim1 checks the other built-in interval specializations.
+  // User-defined interval types must consult their own Box storage limit.
   test01_DO_CLASS(Rational_Box);
   test01_DO_WRD(BD_Shape);
   test01_DO_WRD(Octagonal_Shape);
