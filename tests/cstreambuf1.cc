@@ -826,6 +826,73 @@ stream_writes_to_chunked_callbacks_preserve_state() {
   return output.good() && buffer.output() == "ABCDZ";
 }
 
+bool
+stdio_all_bytes_cross_mixed_bulk_boundaries() {
+  std::string bytes;
+  for (unsigned byte = 0; byte != 256; ++byte)
+    bytes.push_back(static_cast<char>(byte));
+  Literal_File file = make_literal_file(bytes.data(), bytes.size());
+  if (!file)
+    return false;
+  File_Stream_Buffer buffer(file.get());
+  std::size_t position = 0;
+  for (std::streamsize count : {1, 63, 0, 2, 127, 100}) {
+    const std::size_t remaining = bytes.size() - position;
+    const std::size_t expected = std::min(remaining,
+                                         static_cast<std::size_t>(count));
+    if (position != bytes.size()
+        && buffer.sgetc() != Character_Traits::to_int_type(bytes[position]))
+      return false;
+    char output[130];
+    std::fill(std::begin(output), std::end(output), 'G');
+    if (buffer.sgetn(output + 1, count) != static_cast<std::streamsize>(expected)
+        || output[0] != 'G' || output[expected + 1] != 'G'
+        || !std::equal(output + 1, output + 1 + expected,
+                       bytes.data() + position))
+      return false;
+    position += expected;
+  }
+  return position == bytes.size()
+    && Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof())
+    && Character_Traits::eq_int_type(buffer.sgetc(), Character_Traits::eof());
+}
+
+bool
+stdio_all_output_bytes_and_borrowed_file_survive_destruction() {
+  std::string bytes;
+  for (unsigned byte = 0; byte != 256; ++byte)
+    bytes.push_back(static_cast<char>(byte));
+  Literal_File file = make_literal_file("", 0);
+  if (!file)
+    return false;
+  {
+    File_Stream_Buffer buffer(file.get());
+    for (std::size_t position = 0; position < bytes.size(); ) {
+      if (buffer.sputc(bytes[position])
+          != Character_Traits::to_int_type(bytes[position]))
+        return false;
+      ++position;
+      const std::size_t count = std::min<std::size_t>(7, bytes.size() - position);
+      if (buffer.sputn(bytes.data() + position,
+                       static_cast<std::streamsize>(count))
+          != static_cast<std::streamsize>(count))
+        return false;
+      position += count;
+    }
+    if (buffer.pubsync() != 0)
+      return false;
+  }
+  // The buffer borrows FILE: its destruction must leave the file open.
+  // Reposition before switching the update stream from writing to reading.
+  std::rewind(file.get());
+  char output[258];
+  std::fill(std::begin(output), std::end(output), 'G');
+  return std::fread(output + 1, 1, bytes.size(), file.get()) == bytes.size()
+    && output[0] == 'G' && output[257] == 'G'
+    && std::equal(output + 1, output + 257, bytes.begin())
+    && std::getc(file.get()) == EOF;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -859,4 +926,6 @@ BEGIN_MAIN
   DO_TEST(partial_bulk_writes_stop_at_actual_failure);
   DO_TEST(stream_reads_from_chunked_callbacks_preserve_state);
   DO_TEST(stream_writes_to_chunked_callbacks_preserve_state);
+  DO_TEST(stdio_all_bytes_cross_mixed_bulk_boundaries);
+  DO_TEST(stdio_all_output_bytes_and_borrowed_file_survive_destruction);
 END_MAIN
