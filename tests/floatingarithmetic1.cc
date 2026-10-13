@@ -2142,14 +2142,14 @@ PPL_TEST_UNUSED_WITHOUT_NATIVE_FP mpq_class scalar_dyadic(int exponent) {
 }
 
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP std::vector<Rounding_Dir> scalar_directions() {
-  std::vector<Rounding_Dir> result{ROUND_IGNORE};
+  return {ROUND_IGNORE,
 #if PPL_CAN_CONTROL_FPU
-  result.push_back(ROUND_DOWN);
-  result.push_back(ROUND_UP);
-  result.push_back(ROUND_DOWN | ROUND_STRICT_RELATION);
-  result.push_back(ROUND_UP | ROUND_STRICT_RELATION);
+          ROUND_DOWN,
+          ROUND_UP,
+          ROUND_DOWN | ROUND_STRICT_RELATION,
+          ROUND_UP | ROUND_STRICT_RELATION,
 #endif // PPL_CAN_CONTROL_FPU
-  return result;
+  };
 }
 
 template <typename T, typename Policy>
