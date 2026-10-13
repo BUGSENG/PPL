@@ -613,7 +613,8 @@ PPL::Polyhedron::contains_integer_point() const {
     return true;
   }
 
-  // CHECKME: do we really want to call conversion to check for emptiness?
+  // Pending constraints can invalidate cached generators, including an
+  // integer point; resolve them before using the generator shortcut below.
   if (has_pending_constraints() && !process_pending()) {
     // Empty again.
     return false;
@@ -651,7 +652,7 @@ PPL::Polyhedron::contains_integer_point() const {
     const Constraint::Type c_type = c.type();
     const Coefficient& inhomogeneous = c.inhomogeneous_term();
     if (c_type == Constraint::STRICT_INEQUALITY) {
-      // CHECKME: should we change the behavior of Linear_Expression(c) ?
+      // The expression view omits the NNC epsilon coordinate.
       // Compute the GCD of the coefficients of c
       // (disregarding the inhomogeneous term and the epsilon dimension).
       homogeneous_gcd = c.expression().gcd(1, space_dim + 1);
@@ -1095,9 +1096,9 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
         goto bomb;
       }
 
-      // CHECKME : the following observation is not formally true
-      //           for a NNC_Polyhedron. But it may be true for its
-      //           representation ...
+      // For NNC polyhedra this argument concerns the closed cone in the
+      // homogenizing and epsilon coordinates, rather than the projected
+      // NNC polyhedron, whose minimal generator systems need not be unique.
 
       // If the corresponding polyhedral cone is _pointed_, then
       // a minimal system of generators is unique up to positive scaling.

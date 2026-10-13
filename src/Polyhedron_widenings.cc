@@ -121,14 +121,9 @@ PPL::Polyhedron
   // (built starting from the given constraint and `y.gen_sys')
   // is a row of the saturation matrix `tmp_sat_g'.
 
-  // CHECKME: the following comment is only applicable when `y.gen_sys'
-  // is minimized. In that case, the comment suggests that it would be
-  // possible to use a fast (but incomplete) redundancy test based on
-  // the number of saturators in `buffer'.
-  // NOTE: If the considered constraint of `con_sys' does not
-  // satisfy the saturation rule (see Section \ref prelims), then
-  // it will not appear in the resulting constraint system,
-  // because `tmp_sat_g' is built starting from a minimized polyhedron.
+  // Selection compares complete saturation rows. Only an up-to-date
+  // generator system is required here; a saturator count alone is not
+  // a substitute for matching those rows.
 
   // The size of `buffer' will reach sat.num_columns() bits.
   Bit_Row buffer;

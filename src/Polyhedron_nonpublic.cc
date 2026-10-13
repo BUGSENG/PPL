@@ -2081,8 +2081,10 @@ PPL::Polyhedron::BFT00_poly_hull_assign_if_exact(const Polyhedron& y) {
     }
   }
 
-  // Step 2: if no redundant generator has been identified,
-  // then the union is not convex. CHECKME: why?
+  // A supporting generator point of a violated minimized constraint is
+  // outside the other closed operand. The segment towards a point of
+  // that operand violating the constraint initially leaves both operands.
+  // Thus no subsumed generators implies a nonconvex union.
   if (num_x_gs_red_in_y == 0 && num_y_gs_red_in_x == 0) {
     return false;
   }
