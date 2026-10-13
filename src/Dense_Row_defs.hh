@@ -481,6 +481,7 @@ private:
 class Parma_Polyhedra_Library::Dense_Row::const_iterator {
 public:
 
+  typedef std::bidirectional_iterator_tag iterator_category;
   typedef const Coefficient value_type;
   typedef std::ptrdiff_t difference_type;
   typedef value_type* pointer;

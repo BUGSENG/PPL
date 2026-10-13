@@ -26,6 +26,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include <stdexcept>
 #include <algorithm>
 #include <array>
+#include <iterator>
+#include <type_traits>
 #include <vector>
 
 namespace {
@@ -543,6 +545,36 @@ checked_row_upward_rounding_from_exact_rationals() {
     && is_minus_infinity(source[4]) && is_plus_infinity(source[5]);
 }
 
+bool
+dense_const_standard_distance_and_reverse_iteration() {
+  Dense_Row row(3);
+  row[0] = 2;
+  row[1] = -5;
+  row[2] = 11;
+  const Dense_Row& view = row;
+  typedef Dense_Row::const_iterator Iterator;
+  static_assert(std::is_same<std::iterator_traits<Iterator>::iterator_category,
+                             std::bidirectional_iterator_tag>::value,
+                "Dense_Row const iterators have a bidirectional category");
+  if (std::distance(view.begin(), view.end()) != 3)
+    return false;
+  std::reverse_iterator<Iterator> reverse(view.end());
+  const std::reverse_iterator<Iterator> finish(view.begin());
+  const Coefficient& last = *reverse;
+  if (last != 11)
+    return false;
+  ++reverse;
+  // Dereferencing the adaptor borrows the row's live coefficient, which
+  // remains valid when the adaptor advances.
+  if (*reverse != -5 || last != 11)
+    return false;
+  ++reverse;
+  if (*reverse != 2)
+    return false;
+  ++reverse;
+  return reverse == finish && last == 11 && has_values(row, {2, -5, 11});
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -559,4 +591,5 @@ BEGIN_MAIN
   DO_TEST(dense_postfix_cursors_and_storage_owned_views);
   DO_TEST(checked_row_empty_regrowth_and_stable_element_views);
   DO_TEST(checked_row_upward_rounding_from_exact_rationals);
+  DO_TEST(dense_const_standard_distance_and_reverse_iteration);
 END_MAIN
