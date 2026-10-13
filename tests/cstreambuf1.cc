@@ -334,6 +334,7 @@ private:
     const std::size_t count = std::min(quota_, requested);
     if (count != 0) {
       output_.append(input, count);
+      quota_ -= count;
     }
     return count;
   }
@@ -617,6 +618,74 @@ stdio_numeric_parsers_preserve_trailing_input() {
 }
 
 
+
+class Initially_Refusing_Read_Buffer : public c_streambuf {
+public:
+  Initially_Refusing_Read_Buffer() : refusal_pending_(true), position_(0) {}
+
+private:
+  std::size_t cb_read(char* output, std::size_t requested) override {
+    if (requested == 0) {
+      return 0;
+    }
+    if (refusal_pending_) {
+      refusal_pending_ = false;
+      return 0;
+    }
+    const char literal[] = "ab";
+    const std::size_t count = std::min(requested, 2 - position_);
+    if (count != 0) {
+      std::memcpy(output, literal + position_, count);
+      position_ += count;
+    }
+    return count;
+  }
+
+  bool refusal_pending_;
+  std::size_t position_;
+};
+
+class Initially_Refusing_Write_Buffer : public c_streambuf {
+public:
+  Initially_Refusing_Write_Buffer() : refusal_pending_(true) {}
+  const std::string& output() const { return output_; }
+
+private:
+  std::size_t cb_write(const char* input, std::size_t requested) override {
+    if (requested == 0) {
+      return 0;
+    }
+    if (refusal_pending_) {
+      refusal_pending_ = false;
+      return 0;
+    }
+    output_.append(input, requested);
+    return requested;
+  }
+
+  bool refusal_pending_;
+  std::string output_;
+};
+
+bool
+zero_callback_bulk_read_stops_without_consuming_later_input() {
+  Initially_Refusing_Read_Buffer buffer;
+  char output[3] = {'x', 'x', 'G'};
+  return buffer.sgetn(output, 2) == 0
+    && output[0] == 'x' && output[1] == 'x' && output[2] == 'G'
+    && buffer.sbumpc() == Character_Traits::to_int_type('a')
+    && buffer.sbumpc() == Character_Traits::to_int_type('b')
+    && Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof());
+}
+
+bool
+zero_callback_bulk_write_stops_without_consuming_later_bytes() {
+  Initially_Refusing_Write_Buffer buffer;
+  return buffer.sputn("AB", 2) == 0 && buffer.output().empty()
+    && buffer.sputc('Z') == Character_Traits::to_int_type('Z')
+    && buffer.output() == "Z";
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -642,4 +711,6 @@ BEGIN_MAIN
   DO_TEST(stdio_successful_putback_preserves_pending_suffix);
   DO_TEST(stdio_output_and_synchronization_preserve_literal_bytes);
   DO_TEST(stdio_numeric_parsers_preserve_trailing_input);
+  DO_TEST(zero_callback_bulk_read_stops_without_consuming_later_input);
+  DO_TEST(zero_callback_bulk_write_stops_without_consuming_later_bytes);
 END_MAIN
