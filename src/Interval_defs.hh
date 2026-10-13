@@ -516,7 +516,16 @@ public:
   //! Returns the size in bytes of the memory managed by \p *this.
   memory_size_type external_memory_in_bytes() const;
 
+  /*! \brief
+    Writes the interval metadata and boundary payloads to \p s.
+
+    A boundary represented by a SPECIAL metadata flag has a canonical
+    zero numeric payload. Its previous inactive payload is not preserved;
+    the represented interval and all active boundaries are unchanged.
+  */
   void ascii_dump(std::ostream& s) const;
+
+  //! Loads an interval representation produced by ascii_dump().
   bool ascii_load(std::istream& s);
 
   bool OK() const {

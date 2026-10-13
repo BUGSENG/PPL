@@ -1170,9 +1170,21 @@ Interval<Boundary, Info>::ascii_dump(std::ostream& s) const {
   s << "info ";
   info().ascii_dump(s);
   s << " lower ";
-  ascii_dump(s, lower());
+  // A SPECIAL boundary is carried by the info flags; its numeric payload
+  // need not be initialized. Serialize a defined canonical payload.
+  if (Info::store_special && info().get_boundary_property(LOWER, SPECIAL)) {
+    s << '0';
+  }
+  else {
+    ascii_dump(s, lower());
+  }
   s << " upper ";
-  ascii_dump(s, upper());
+  if (Info::store_special && info().get_boundary_property(UPPER, SPECIAL)) {
+    s << '0';
+  }
+  else {
+    ascii_dump(s, upper());
+  }
   s << '\n';
 }
 
