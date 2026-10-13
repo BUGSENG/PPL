@@ -21,10 +21,13 @@ site: http://bugseng.com/products/ppl/ . */
 
 package parma_polyhedra_library;
 
-//! A partial function on space dimension indices.
+//! An incrementally built injective partial function on space dimension indices.
 /*! \ingroup PPL_Java_interface
   This class is used in order to specify how space dimensions should
   be mapped by methods named \c map_space_dimensions.
+  When passed to such a method, its source indices must be existing
+  dimensions and its target indices must form a contiguous range starting
+  at zero. Undefined source dimensions are removed.
 */
 public class Partial_Function extends PPL_Object {
 
@@ -37,6 +40,14 @@ public class Partial_Function extends PPL_Object {
 
     /*! \brief
       Inserts mapping from \p i to \p j.
+
+      \pre
+      Both indices must be nonnegative valid space dimension indices.
+      The index \p i must not already occur as a source, and \p j must
+      not already occur as a target, even in an identical binding.
+
+      Duplicate indices are diagnosed by assertions in debug builds.
+      Violating a precondition has undefined behavior.
     */
     public native void insert(long i, long j);
 

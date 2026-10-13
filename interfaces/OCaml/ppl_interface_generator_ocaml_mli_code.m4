@@ -174,6 +174,14 @@ val ppl_@CLASS@_fold_space_dimensions:
 
 m4_define(`ppl_@CLASS@_map_space_dimensions_code',
 `dnl
+(** Remaps dimensions using a list of pairs (source, target).
+    Source indices must name existing dimensions. Neither source nor
+    target indices may repeat. This also prohibits identical pairs.
+    The target indices must form a contiguous range starting at zero.
+    Unmapped dimensions are
+    removed; an empty list removes every dimension. Violating these
+    preconditions has undefined behavior. Duplicate indices are diagnosed
+    by assertions in debug builds. *)
 val ppl_@CLASS@_map_space_dimensions:
   @!CLASS@ -> (int*int) list -> unit
 ')

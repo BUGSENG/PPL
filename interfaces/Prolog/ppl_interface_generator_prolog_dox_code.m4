@@ -1080,11 +1080,14 @@ m4_define(`ppl_@CLASS@_map_space_dimensions_spacemod_doc',
 `dnl
 <P><CODE>ppl_@CLASS@_map_space_dimensions(+Handle, +P_Func)</CODE><BR>
   <EM>Remaps the dimensions of the vector space according to a
-  partial function.
-  This function is specified by means of the \c P_Func|COMMA|
-  which has \p n entries.
-  The result is undefined if \c P_Func does not encode a partial
-  function.</EM>
+  partial injective function specified by the list \c P_Func of
+  source-target pairs. Source indices must name existing dimensions.
+  Neither source nor target indices may repeat. This also prohibits
+  identical pairs. The target indices must form a contiguous range
+  starting at zero.
+  Unmapped dimensions are removed; an empty list removes every dimension.
+  The result is undefined if these preconditions are violated. Duplicate
+  indices are diagnosed by assertions in debug builds.</EM>
 
 ')
 

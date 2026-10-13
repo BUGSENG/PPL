@@ -32,6 +32,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+//! An incrementally built injective partial function on dimension indices.
 class Partial_Function {
 public:
   /*! \brief
@@ -65,8 +66,12 @@ public:
   /*! \brief
     Modifies \p *this so that \p i is mapped to \p j.
 
-    \exception std::runtime_error
-    Thrown if \p *this is already mapping \p j.
+    \pre
+    Neither \p i nor \p j equals not_a_dimension(); \p i is not
+    already in the domain and \p j is not already in the codomain.
+
+    The domain and codomain uniqueness requirements are checked by
+    debug assertions. Violating a precondition has undefined behavior.
   */
   void insert(dimension_type i, dimension_type j);
 

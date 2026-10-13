@@ -552,6 +552,15 @@ m4_define(`ppl_@CLASS@_map_space_dimensions_code',
 `dnl
 ___END_OF_FILE___
 ___BEGIN_OF_FILE___ @CLASS@.java << ___END_OF_FILE___
+    /*! \brief
+      Remaps dimensions using the injective partial function \p pfunc.
+
+      Its source indices must be existing dimensions. Its target indices
+      must form a contiguous range starting at zero. Dimensions
+      whose indices are not mapped are removed. An empty map removes
+      every dimension. The result is undefined if these requirements
+      are violated.
+    */
     public native void map_space_dimensions(Partial_Function pfunc);
 
 ')
