@@ -120,8 +120,9 @@ public:
   /*! \brief
     Pre-constructs a row owning no storage.
 
-    This state may be destroyed or swapped. Complete construction with
-    construct(), or receive a constructed state through m_swap(), before
+    This state may be destroyed, copied, assigned or swapped. Complete
+    construction with construct(), or receive a constructed state through
+    assignment or m_swap(), before
     querying the size or accessing coefficients.
   */
   DB_Row();

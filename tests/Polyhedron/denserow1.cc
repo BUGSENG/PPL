@@ -575,6 +575,53 @@ dense_const_standard_distance_and_reverse_iteration() {
   return reverse == finish && last == 11 && has_values(row, {2, -5, 11});
 }
 
+bool
+checked_row_preconstruction_copy_assignment_and_reuse() {
+  typedef Checked_Number<signed char, Extended_Number_Policy> Number;
+  DB_Row<Number> absent;
+  DB_Row<Number> copied(absent);
+  DB_Row<Number> replaced(2, 4);
+  assign_r(replaced[0], 10, ROUND_NOT_NEEDED);
+  assign_r(replaced[1], -3, ROUND_NOT_NEEDED);
+  // Copying an unconstructed state uses no allocation, even when assignment
+  // releases a previously constructed row. Do not query that state yet.
+  Test_Allocation::countdown = 0;
+  DB_Row<Number>* assigned;
+  try {
+    assigned = &(replaced = absent);
+    copied = absent;
+  }
+  catch (...) {
+    Test_Allocation::countdown = -1;
+    throw;
+  }
+  const long remaining = Test_Allocation::countdown;
+  Test_Allocation::countdown = -1;
+  if (assigned != &replaced || remaining != 0)
+    return false;
+  copied.construct(0, 3);
+  copied.expand_within_capacity(2);
+  replaced.construct(1, 2);
+  absent.construct(3, 5);
+  assign_r(absent[0], 7, ROUND_NOT_NEEDED);
+  assign_r(absent[1], -1, ROUND_NOT_NEEDED);
+  assign_r(absent[2], 5, ROUND_NOT_NEEDED);
+  DB_Row<Number> received;
+  received = absent;
+  if (received.size() != 3 || &received[0] == &absent[0])
+    return false;
+  assign_r(absent[1], 11, ROUND_NOT_NEEDED);
+  if (received[0] != 7 || received[1] != -1 || received[2] != 5
+      || absent[1] != 11 || !is_plus_infinity(replaced[0])
+      || copied.size() != 2 || !is_plus_infinity(copied[0])
+      || !is_plus_infinity(copied[1]))
+    return false;
+  swap(copied, received);
+  return copied.size() == 3 && copied[0] == 7 && copied[1] == -1
+    && copied[2] == 5 && received.size() == 2
+    && is_plus_infinity(received[0]) && is_plus_infinity(received[1]);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -592,4 +639,5 @@ BEGIN_MAIN
   DO_TEST(checked_row_empty_regrowth_and_stable_element_views);
   DO_TEST(checked_row_upward_rounding_from_exact_rationals);
   DO_TEST(dense_const_standard_distance_and_reverse_iteration);
+  DO_TEST(checked_row_preconstruction_copy_assignment_and_reuse);
 END_MAIN
