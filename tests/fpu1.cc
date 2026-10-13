@@ -23,6 +23,18 @@ site: http://bugseng.com/products/ppl/ . */
 #include "fpu_defs.hh"
 #include <iostream>
 
+#ifdef PPL_HAVE_FENV_H
+#include <fenv.h>
+#endif // defined(PPL_HAVE_FENV_H)
+
+#if (defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)) \
+  && defined(PPL_HAVE_FENV_H) && PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG \
+  && defined(FE_ALL_EXCEPT) && defined(FE_INEXACT)
+#define PPL_TEST_FENV_INEXACT 1
+#endif // (defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh))
+       // && defined(PPL_HAVE_FENV_H) && PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
+       // && defined(FE_ALL_EXCEPT) && defined(FE_INEXACT)
+
 #if PPL_CAN_CONTROL_FPU
 
 using namespace Parma_Polyhedra_Library;
@@ -114,14 +126,48 @@ test03() {
   return true;
 }
 
-#endif
+#endif // defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)
 
-#if defined(PPL_fpu_c99_inlines_hh) && PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
+#if defined(PPL_TEST_FENV_INEXACT)
+
+// Every status test runs with traps disabled and restores the complete
+// environment, including original exception flags, enables and rounding.
+class Exception_Guard {
+public:
+  Exception_Guard()
+    : saved(fegetenv(&original) == 0), held(false) {
+    if (saved) {
+      fenv_t ignored;
+      held = feholdexcept(&ignored) == 0;
+    }
+  }
+
+  ~Exception_Guard() {
+    if (saved)
+      fesetenv(&original);
+  }
+
+  bool valid() const { return held; }
+
+  bool restore() {
+    if (!saved)
+      return false;
+    const bool restored = fesetenv(&original) == 0;
+    if (restored)
+      saved = false;
+    return restored;
+  }
+
+private:
+  fenv_t original;
+  bool saved;
+  bool held;
+};
 
 bool
 test04() {
-  fenv_t original;
-  if (fegetenv(&original) != 0)
+  Exception_Guard guard;
+  if (!guard.valid())
     return false;
   const bool raised = feclearexcept(FE_ALL_EXCEPT) == 0
     && feraiseexcept(FE_INEXACT) == 0;
@@ -131,12 +177,76 @@ test04() {
     = fpu_save_rounding_direction(
         static_cast<fpu_rounding_direction_type>(PPL_FPU_DOWNWARD));
   fpu_restore_rounding_direction(saved);
-  const bool preserved = fpu_check_inexact() == 1;
-  const bool restored = fesetenv(&original) == 0;
-  return raised && preserved && restored;
+  const bool preserved = fpu_check_inexact() == 1
+    && (fetestexcept(FE_INEXACT) & FE_INEXACT) != 0;
+  return guard.restore() && raised && preserved;
 }
 
-#endif
+#ifdef FE_DIVBYZERO
+
+bool
+test05() {
+  Exception_Guard guard;
+  if (!guard.valid())
+    return false;
+  bool correct = true;
+  for (const int mode : rounding_modes) {
+    fpu_set_rounding_direction(static_cast<fpu_rounding_direction_type>(mode));
+    const bool cleared = feclearexcept(FE_ALL_EXCEPT) == 0;
+    volatile double dividend = 1;
+    volatile double divisor = 2;
+    volatile double quotient = dividend / divisor;
+    (void)quotient;
+    // 1/2 has an exact finite binary representation in every rounding mode.
+    const bool exact = fpu_check_inexact() == 0
+      && (fetestexcept(FE_INEXACT) & FE_INEXACT) == 0;
+    dividend = 2;
+    divisor = 3;
+    quotient = dividend / divisor;
+    // 2/3 has a nonterminating binary expansion, so every finite result
+    // differs from the exact rational, independently of rounding direction.
+    const bool inexact = fpu_check_inexact() == 1
+      && (fetestexcept(FE_INEXACT) & FE_INEXACT) != 0;
+    const bool raised = feraiseexcept(FE_DIVBYZERO) == 0;
+    fpu_reset_inexact();
+    const bool reset = fpu_check_inexact() == 0
+      && (fetestexcept(FE_INEXACT) & FE_INEXACT) == 0
+      && (fetestexcept(FE_DIVBYZERO) & FE_DIVBYZERO) != 0
+      && static_cast<int>(fpu_get_rounding_direction()) == mode;
+    correct = correct && cleared && exact && inexact && raised && reset;
+  }
+  return guard.restore() && correct;
+}
+
+#endif // defined(FE_DIVBYZERO)
+
+#if defined(PPL_fpu_sparc_inlines_hh)
+
+bool
+test06() {
+  Exception_Guard guard;
+  if (!guard.valid())
+    return false;
+  fpsetmask(0);
+  fpsetsticky(0);
+  // This tests the distinction between exception enables and accumulated
+  // status. Do not perform any floating arithmetic or formatting while
+  // the inexact trap is enabled. Disable it explicitly before reporting.
+  fpsetmask(FP_X_IMP);
+  const fp_except enabled = fpgetmask();
+  const int status = fpu_check_inexact();
+  fpu_reset_inexact();
+  const fp_except preserved = fpgetmask();
+  const fp_except sticky = fpgetsticky();
+  fpsetmask(0);
+  const bool correct = (enabled & FP_X_IMP) != 0 && status == 0
+    && preserved == enabled && (sticky & FP_X_IMP) == 0;
+  return guard.restore() && correct;
+}
+
+#endif // defined(PPL_fpu_sparc_inlines_hh)
+
+#endif // defined(PPL_TEST_FENV_INEXACT)
 
 } // namespace
 
@@ -149,17 +259,26 @@ main() {
   const bool save_restore = test02();
   bool nested = true;
   bool inexact = true;
+  bool reset = true;
+  bool masks = true;
 #if defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)
   nested = test03();
-#endif
-#if defined(PPL_fpu_c99_inlines_hh) && PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
+#endif // defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)
+#if defined(PPL_TEST_FENV_INEXACT)
   inexact = test04();
-#endif
-  if (gradual && set_get && save_restore && nested && inexact)
+#ifdef FE_DIVBYZERO
+  reset = test05();
+#endif // defined(FE_DIVBYZERO)
+#if defined(PPL_fpu_sparc_inlines_hh)
+  masks = test06();
+#endif // defined(PPL_fpu_sparc_inlines_hh)
+#endif // defined(PPL_TEST_FENV_INEXACT)
+  if (gradual && set_get && save_restore && nested && inexact && reset && masks)
     return 0;
   std::cerr << "FPU tests: gradual=" << gradual << ", set/get=" << set_get
             << ", save/restore=" << save_restore
-            << ", nested=" << nested << ", inexact=" << inexact << std::endl;
+            << ", nested=" << nested << ", inexact=" << inexact
+            << ", reset=" << reset << ", masks=" << masks << std::endl;
   return 1;
 }
 

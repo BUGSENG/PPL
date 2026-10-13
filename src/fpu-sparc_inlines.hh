@@ -53,9 +53,9 @@ fpu_save_rounding_direction(fpu_rounding_direction_type dir) {
 
 inline void
 fpu_reset_inexact() {
-  fp_except except = fpgetmask();
+  fp_except except = fpgetsticky();
   except &= ~FP_X_IMP;
-  fpsetmask(except);
+  fpsetsticky(except);
 }
 
 inline void
@@ -65,7 +65,7 @@ fpu_restore_rounding_direction(fpu_rounding_control_word_type w) {
 
 inline int
 fpu_check_inexact() {
-  return (fpgetmask() & FP_X_IMP) ? 1 : 0;
+  return (fpgetsticky() & FP_X_IMP) ? 1 : 0;
 }
 
 } // namespace Parma_Polyhedra_Library
