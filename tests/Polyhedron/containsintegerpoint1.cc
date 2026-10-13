@@ -405,6 +405,90 @@ strict_rational_generator_and_cut_history() {
     && check_bounded_integer_model(saved, 1, before, 1, {{3, 0, 0}}, 4);
 }
 
+bool
+check_closed_integer_oracle(const C_Polyhedron& ph,
+                            const Constraint_System& cs, bool expected) {
+  MIP_Problem mip(2, cs, Linear_Expression(0), MINIMIZATION);
+  mip.add_to_integer_space_dimensions(Variables_Set(Variable(0), Variable(1)));
+  const bool actual = ph.contains_integer_point();
+  const bool mip_actual = mip.is_satisfiable();
+  if (actual != expected || mip_actual != expected) {
+    print_constraints(ph, "*** signed GCD oracle mismatch ***");
+    nout << "enumeration=" << expected << ", polyhedron=" << actual
+         << ", all-integer MIP=" << mip_actual << endl;
+    return false;
+  }
+  return ph.OK() && mip.OK();
+}
+
+bool
+nonstrict_signed_gcd_strips() {
+  const Variable A(0), B(1);
+  for (int gcd : {2, 3, 5}) {
+    for (int sign : {-1, 1}) {
+      for (int rhs = -gcd-1; rhs <= gcd+1; ++rhs) {
+        Constraint_System cs;
+        cs.insert(A >= -2); cs.insert(A <= 2);
+        cs.insert(B >= -2); cs.insert(B <= 2);
+        C_Polyhedron ph(cs);
+        // Populate integer generators before adding pending constraints.
+        // Those cached points cannot justify skipping the new rows.
+        ph.generators();
+        const Linear_Expression lhs = sign*gcd*A + 2*gcd*B;
+        cs.insert(lhs >= rhs);
+        ph.add_constraint(lhs >= rhs);
+        bool halfspace_expected = false, strip_expected = false;
+        for (int a = -2; a <= 2; ++a) {
+          for (int b = -2; b <= 2; ++b) {
+            const int value = sign*gcd*a + 2*gcd*b;
+            halfspace_expected |= value >= rhs;
+            strip_expected |= value >= rhs && value <= rhs+1;
+          }
+        }
+        if (!check_closed_integer_oracle(ph, cs, halfspace_expected))
+          return false;
+        cs.insert(lhs <= rhs+1);
+        ph.add_constraint(lhs <= rhs+1);
+        if (!check_closed_integer_oracle(ph, cs, strip_expected))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+signed_gcd_equalities_and_pending_cuts() {
+  const Variable A(0), B(1);
+  for (int gcd : {2, 3, 5}) {
+    for (int sign : {-1, 1}) {
+      for (int rhs = -gcd-1; rhs <= gcd+1; ++rhs) {
+        Constraint_System cs;
+        cs.insert(A >= -2); cs.insert(A <= 2);
+        cs.insert(B >= -2); cs.insert(B <= 2);
+        const Linear_Expression lhs = sign*gcd*A + gcd*B;
+        cs.insert(lhs == rhs);
+        C_Polyhedron ph(cs);
+        bool equality_expected = false, cut_expected = false;
+        for (int a = -2; a <= 2; ++a) {
+          for (int b = -2; b <= 2; ++b) {
+            const bool equal = sign*gcd*a + gcd*b == rhs;
+            equality_expected |= equal;
+            cut_expected |= equal && a-b >= 1;
+          }
+        }
+        if (!check_closed_integer_oracle(ph, cs, equality_expected))
+          return false;
+        cs.insert(A - B >= 1);
+        ph.add_constraint(A - B >= 1);
+        if (!check_closed_integer_oracle(ph, cs, cut_expected))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -425,4 +509,6 @@ BEGIN_MAIN
   DO_TEST(strict_coprime_oblique_equality_infeasible);
   DO_TEST(strict_three_coordinate_lattice_slice);
   DO_TEST(strict_rational_generator_and_cut_history);
+  DO_TEST(nonstrict_signed_gcd_strips);
+  DO_TEST(signed_gcd_equalities_and_pending_cuts);
 END_MAIN

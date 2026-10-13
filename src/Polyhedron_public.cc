@@ -636,9 +636,9 @@ PPL::Polyhedron::contains_integer_point() const {
                   cs.begin(), cs.end(),
                   Variables_Set(Variable(0), Variable(space_dim-1)));
 #else
-  // FIXME: temporary workaround, to be removed as soon as the MIP
-  // problem class will correctly and precisely handle
-  // ((strict) in-) equality constraints having all integer variables.
+  // MIP accepts equalities and non-strict inequalities. Convert strict
+  // integer constraints to non-strict ones and use the homogeneous GCD
+  // to tighten inequalities or reject incompatible equalities.
   MIP_Problem mip(space_dim);
   mip.add_to_integer_space_dimensions(Variables_Set(Variable(0),
                                                     Variable(space_dim-1)));
