@@ -2879,7 +2879,7 @@ BD_Shape<T>::BHZ09_upper_bound_assign_if_exact(const BD_Shape& y) {
                          " instantiating for integer upper bound,"
                          " but T in not an integer datatype.");
 
-  // FIXME, CHECKME: what about inexact computations?
+  // Exact comparisons certify successful joins even with rounded bounds.
   // Declare a const reference to *this (to avoid accidental modifications).
   const BD_Shape& x = *this;
   const dimension_type x_space_dim = x.space_dimension();
@@ -2953,17 +2953,29 @@ BD_Shape<T>::BHZ09_upper_bound_assign_if_exact(const BD_Shape& y) {
             if (y_k_ell < x_k[ell]) {
               // The first condition in BHZ09 theorem holds;
               // now check for the second condition.
-              add_assign_r(lhs, x_i_j, y_k_ell, ROUND_UP);
-              const N& ub_i_ell = (i == ell) ? temp_zero : ub_i[ell];
-              add_assign_r(rhs, ub_i_ell, ub_k_j, ROUND_UP);
-              if (integer_upper_bound) {
-                // Note: adding 1 rather than 2 (as in Theorem 5.3)
-                // so as to later test for < rather than <=.
-                add_assign_r(lhs, lhs, temp_one, ROUND_NOT_NEEDED);
+              if constexpr (std::numeric_limits<T>::is_bounded) {
+                const N& ub_i_ell = (i == ell) ? temp_zero : ub_i[ell];
+                const N* const left[] = {&x_i_j, &y_k_ell, &temp_one};
+                const N* const right[] = {&ub_i_ell, &ub_k_j};
+                if (Implementation
+                    ::checked_sum_less<integer_upper_bound ? 3 : 2, 2>
+                      (left, right)) {
+                  return false;
+                }
               }
-              // Testing for < in both the rational and integer case.
-              if (lhs < rhs) {
-                return false;
+              else {
+                add_assign_r(lhs, x_i_j, y_k_ell, ROUND_UP);
+                const N& ub_i_ell = (i == ell) ? temp_zero : ub_i[ell];
+                add_assign_r(rhs, ub_i_ell, ub_k_j, ROUND_UP);
+                if (integer_upper_bound) {
+                  // Note: adding 1 rather than 2 (as in Theorem 5.3)
+                  // so as to later test for < rather than <=.
+                  add_assign_r(lhs, lhs, temp_one, ROUND_NOT_NEEDED);
+                }
+                // Testing for < in both the rational and integer case.
+                if (lhs < rhs) {
+                  return false;
+                }
               }
             }
           }

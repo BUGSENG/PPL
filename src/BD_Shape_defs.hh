@@ -1175,8 +1175,9 @@ public:
   void intersection_assign(const BD_Shape& y);
 
   /*! \brief
-    Assigns to \p *this the smallest BDS containing the union
-    of \p *this and \p y.
+    Assigns to \p *this a BDS containing the union of \p *this
+    and \p y. With exact arithmetic, this is the smallest such BDS.
+    Rounded computations may produce a less precise upper bound.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
@@ -1184,9 +1185,17 @@ public:
   void upper_bound_assign(const BD_Shape& y);
 
   /*! \brief
-    If the upper bound of \p *this and \p y is exact, it is assigned
-    to \p *this and <CODE>true</CODE> is returned,
-    otherwise <CODE>false</CODE> is returned.
+    Attempts to assign to \p *this the set-theoretic union of \p *this
+    and \p y. Returns <CODE>true</CODE> only when that union is represented
+    exactly. Otherwise, returns <CODE>false</CODE> and leaves the represented
+    set unchanged. Closure and reduction may update internal representations
+    of either argument.
+
+    With \c mpz_class or \c mpq_class coefficients, returns <CODE>true</CODE>
+    if and only if the union is a BDS. With bounded integer or floating-point
+    coefficients,
+    rounded computations may prevent an exactness certificate, even when
+    the union is a BDS. A <CODE>false</CODE> result is then inconclusive.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
@@ -1206,6 +1215,12 @@ public:
     BDS containing all the integral points of the two arguments.
     This method requires that the coefficient type parameter \c T is
     an integral type.
+
+    Exactness here concerns integral points: on success, every integral
+    point of the result belongs to at least one argument. A bounded
+    coefficient type may make a <CODE>false</CODE> result inconclusive.
+    On failure, the represented set is unchanged; closure and reduction
+    may still update internal representations of either argument.
   */
   bool integer_upper_bound_assign_if_exact(const BD_Shape& y);
 

@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <limits>
+#include <initializer_list>
 
 namespace {
 
@@ -399,6 +401,92 @@ test12() {
     && C_Polyhedron(both).is_empty();
 }
 
+template<typename T>
+bool check_integer_join_bounds(const char* label, unsigned kind) {
+  Coefficient h=1;
+  const unsigned exponent=std::numeric_limits<T>::is_bounded
+    ?std::numeric_limits<T>::digits-2:1023;
+  mpz_mul_2exp(h.get_mpz_t(),h.get_mpz_t(),exponent);
+  const Variable A(0),B(1);
+  bool ok=true;
+  if (kind == 0) {
+  for(int distance:{1,2})for(bool reverse:{false,true}) {
+    Constraint_System left,right,hull;
+    left.insert(A==h);right.insert(A==h+distance);
+    hull.insert(A>=h);hull.insert(A<=h+distance);
+    BD_Shape<T> x(reverse?right:left),y(reverse?left:right);
+    const C_Polyhedron before_x(reverse?right:left),before_y(reverse?left:right);
+    const bool exact_inputs=C_Polyhedron(x)==before_x&&C_Polyhedron(y)==before_y;
+    const bool answer=x.integer_upper_bound_assign_if_exact(y);
+    const bool expected=distance==1;
+    const bool correct=answer==expected&&C_Polyhedron(x)==(expected?C_Polyhedron(hull):before_x)
+      &&C_Polyhedron(y)==before_y&&x.OK()&&y.OK()&&exact_inputs;
+    nout<<label<<": integer_points distance="<<distance<<", reverse="<<reverse
+      <<", expected="<<expected<<", answer="<<answer<<", pass="<<correct<<'\n';ok=correct&&ok;
+  }
+  }
+  Coefficient large=2*h;
+  if (kind == 1) {
+  for(bool capped:{false,true})for(bool reverse:{false,true}) {
+    Constraint_System left,right;
+    left.insert(A<=large);left.set_space_dimension(2);right.insert(B<=large);
+    if(capped){left.insert(B<=3*large/2);right.insert(A<=3*large/2);}
+    BD_Shape<T> x(reverse?right:left),y(reverse?left:right);
+    const C_Polyhedron before_x(reverse?right:left),before_y(reverse?left:right);
+    const bool exact_inputs=C_Polyhedron(x)==before_x&&C_Polyhedron(y)==before_y;
+    const bool answer=x.integer_upper_bound_assign_if_exact(y);
+    // (large,large+2),(large+2,large) are integral operand witnesses;
+    // their integral midpoint (large+1,large+1) is outside both.
+    const bool correct=!answer&&C_Polyhedron(x)==before_x&&C_Polyhedron(y)==before_y
+      &&x.OK()&&y.OK()&&exact_inputs;
+    nout<<label<<": integer_overflow capped="<<capped<<", reverse="<<reverse
+      <<", expected=0, answer="<<answer<<", pass="<<correct<<'\n';ok=correct&&ok;
+  }
+  }
+  if (kind == 2) {
+  // The sum of the two selected owners is maximum finite; the extra
+  // theorem offset +1 itself overflows in a bounded coefficient type.
+  for(bool reverse:{false,true}) {
+    Coefficient cap=3*large/2;
+    Constraint_System left,right;
+    left.insert(A<=large);left.insert(B<=cap);
+    right.insert(A<=cap);right.insert(B<=large-1);
+    BD_Shape<T> x(reverse?right:left),y(reverse?left:right);
+    const C_Polyhedron before_x(reverse?right:left),before_y(reverse?left:right);
+    const bool exact_inputs=C_Polyhedron(x)==before_x&&C_Polyhedron(y)==before_y;
+    const bool answer=x.integer_upper_bound_assign_if_exact(y);
+    // Operand points (large,large+1) and (large+2,large-1) have
+    // integral midpoint (large+1,large) violating both owners.
+    const bool correct=!answer&&C_Polyhedron(x)==before_x&&C_Polyhedron(y)==before_y
+      &&x.OK()&&y.OK()&&exact_inputs;
+    nout<<label<<": integer_offset_overflow reverse="<<reverse
+      <<", expected=0, answer="<<answer<<", pass="<<correct<<'\n';ok=correct&&ok;
+  }
+  }
+  return ok;
+}
+
+bool
+integer_join_adjacent_and_separated_points() {
+  return check_integer_join_bounds<mpz_class>("mpz", 0)
+    && check_integer_join_bounds<int>("int", 0)
+    && check_integer_join_bounds<long long>("long long", 0);
+}
+
+bool
+integer_join_overflowed_owners() {
+  return check_integer_join_bounds<mpz_class>("mpz", 1)
+    && check_integer_join_bounds<int>("int", 1)
+    && check_integer_join_bounds<long long>("long long", 1);
+}
+
+bool
+integer_join_overflowed_offset() {
+  return check_integer_join_bounds<mpz_class>("mpz", 2)
+    && check_integer_join_bounds<int>("int", 2)
+    && check_integer_join_bounds<long long>("long long", 2);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -414,4 +502,7 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(integer_join_adjacent_and_separated_points);
+  DO_TEST(integer_join_overflowed_owners);
+  DO_TEST(integer_join_overflowed_offset);
 END_MAIN

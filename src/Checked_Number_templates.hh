@@ -28,6 +28,119 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+namespace Implementation {
+
+// Compare exact sums of original bounds.  Left addends must be finite;
+// right addends may also be +infinity.  Neither list may contain NaN or
+// -infinity.  Bounded arithmetic provides a
+// directed filter; only an ambiguous comparison uses exact rationals.
+template <unsigned Count, typename N>
+bool
+checked_sum_assign(N& sum, const N* const* addends, Rounding_Dir dir) {
+  static_assert(Count == 2 || Count == 3, "two or three addends required");
+  bool exact = add_assign_r(sum, *addends[0], *addends[1], dir) == V_EQ;
+  if constexpr (Count == 3) {
+    exact = (add_assign_r(sum, sum, *addends[2], dir) == V_EQ) && exact;
+  }
+  return exact;
+}
+
+template <unsigned Left_Count, unsigned Right_Count, typename N>
+bool
+checked_sum_has_infinite_right(const N* const* left, const N* const* right) {
+  // The left operands occur only in debug checks in this classifier.
+  static_cast<void>(left);
+  for (unsigned i = 0; i < Left_Count; ++i) {
+    PPL_ASSERT(!is_plus_infinity(*left[i]));
+    PPL_ASSERT(!is_minus_infinity(*left[i]));
+    PPL_ASSERT(!is_not_a_number(*left[i]));
+  }
+  // Classify original bounds before adding: finite overflow is not an
+  // unbounded operand, and a later +infinity dominates any finite prefix.
+  for (unsigned i = 0; i < Right_Count; ++i) {
+    PPL_ASSERT(!is_minus_infinity(*right[i]));
+    PPL_ASSERT(!is_not_a_number(*right[i]));
+    if (is_plus_infinity(*right[i])) {
+      return true;
+    }
+  }
+  return false;
+}
+
+template <unsigned Left_Count, unsigned Right_Count, typename N>
+bool
+checked_finite_sum_less(const N* const* left, const N* const* right,
+                        const N& lhs, bool lhs_exact) {
+  N rhs;
+  const bool rhs_exact = checked_sum_assign<Right_Count>(rhs, right, ROUND_UP);
+  if constexpr (Left_Count == 2 && Right_Count == 2) {
+    // A single identical monotone rounding map preserves strict order
+    // whenever its images differ.  Equal images need a separate check.
+    if (lhs != rhs) {
+      return lhs < rhs;
+    }
+  }
+  N lower;
+  if (lhs < rhs) {
+    if (rhs_exact) {
+      return true;
+    }
+    checked_sum_assign<Right_Count>(lower, right, ROUND_DOWN);
+    if (lhs < lower) {
+      return true;
+    }
+  }
+  else {
+    if (lhs_exact) {
+      return false;
+    }
+    checked_sum_assign<Left_Count>(lower, left, ROUND_DOWN);
+    if (lower >= rhs) {
+      return false;
+    }
+  }
+  // All original addends are finite, including when their bounded sums
+  // overflowed.  Convert the originals, never an already rounded sum.
+  typedef Checked_Number<mpq_class, Extended_Number_Policy> Q;
+  Q difference;
+  Q term;
+  assign_r(difference, *left[0], ROUND_NOT_NEEDED);
+  for (unsigned i = 1; i < Left_Count; ++i) {
+    assign_r(term, *left[i], ROUND_NOT_NEEDED);
+    add_assign_r(difference, difference, term, ROUND_NOT_NEEDED);
+  }
+  for (unsigned i = 0; i < Right_Count; ++i) {
+    assign_r(term, *right[i], ROUND_NOT_NEEDED);
+    sub_assign_r(difference, difference, term, ROUND_NOT_NEEDED);
+  }
+  return difference < 0;
+}
+
+template <unsigned Left_Count, unsigned Right_Count, typename N>
+bool
+checked_sum_less(const N* const* left, const N* const* right,
+                 const N& lhs, bool lhs_exact) {
+  if (checked_sum_has_infinite_right<Left_Count, Right_Count>(left, right)) {
+    return true;
+  }
+  return checked_finite_sum_less<Left_Count, Right_Count>
+    (left, right, lhs, lhs_exact);
+}
+
+template <unsigned Left_Count, unsigned Right_Count, typename N>
+bool
+checked_sum_less(const N* const* left, const N* const* right) {
+  if (checked_sum_has_infinite_right<Left_Count, Right_Count>(left, right)) {
+    return true;
+  }
+  N lhs;
+  const bool lhs_exact = checked_sum_assign<Left_Count>(lhs, left, ROUND_UP);
+  return checked_finite_sum_less<Left_Count, Right_Count>
+    (left, right, lhs, lhs_exact);
+}
+
+} // namespace Implementation
+
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, void>::type
 ascii_dump(std::ostream& s, const T& t) {
