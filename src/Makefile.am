@@ -587,6 +587,7 @@ i="\"$$file\""
 ppl_include_files.hh: $(INCLUDE_FILES) Makefile
 	for file in $(INCLUDE_FILES) ; \
 	do \
+	  file=$${file##*/}; \
 	  ( cd $(top_srcdir)/src ; $(FGREP) "\"$$file\"" $(INCLUDE_FILES) ) | $(GREP) -q "# *include *\"" || echo "#include \"$$file\"" ; \
 	done > $@
 
