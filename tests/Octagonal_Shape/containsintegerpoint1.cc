@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <algorithm>
 #include <array>
 
 namespace {
@@ -290,6 +291,140 @@ test09() {
     && bounded.contains_integer_point();
 }
 
+
+// Three pair-sum equations determine a unique rational point.  Solving
+// those equations and enumerating the small integer cube are independent
+// oracles for tight coherence, including signed coordinate permutations.
+template <typename T>
+bool
+check_three_pair_sum_cycle(const std::array<dimension_type, 3>& dimensions,
+                            const std::array<int, 3>& signs,
+                            const std::array<int, 3>& rhs,
+                            bool pending_cut = false) {
+  const dimension_type space_dim
+    = 1 + *std::max_element(dimensions.begin(), dimensions.end());
+  const Variable A(dimensions[0]), B(dimensions[1]), C(dimensions[2]);
+  Octagonal_Shape<T> oct(space_dim);
+  for (const Variable& v : {A, B, C}) {
+    oct.add_constraint(v >= -3);
+    oct.add_constraint(v <= 3);
+  }
+  oct.add_constraint(signs[0]*A + signs[1]*B == rhs[0]);
+  oct.add_constraint(signs[1]*B + signs[2]*C == rhs[1]);
+  oct.add_constraint(signs[2]*C + signs[0]*A == rhs[2]);
+  // Twice the unique coordinates, obtained by adding and subtracting rows.
+  const std::array<int, 3> twice = {{
+    signs[0]*(rhs[0] - rhs[1] + rhs[2]),
+    signs[1]*(rhs[0] + rhs[1] - rhs[2]),
+    signs[2]*(-rhs[0] + rhs[1] + rhs[2])
+  }};
+  unsigned integer_count = 0;
+  for (int a = -3; a <= 3; ++a)
+    for (int b = -3; b <= 3; ++b)
+      for (int c = -3; c <= 3; ++c)
+        if (signs[0]*a + signs[1]*b == rhs[0]
+            && signs[1]*b + signs[2]*c == rhs[1]
+            && signs[2]*c + signs[0]*a == rhs[2])
+          ++integer_count;
+  const bool expected = (rhs[0] + rhs[1] + rhs[2]) % 2 == 0;
+  // The selected rhs values keep the rational witness within the cube.
+  if (integer_count != (expected ? 1U : 0U))
+    return false;
+  const Octagonal_Shape<T> saved(oct);
+  const bool observed = oct.contains_integer_point();
+  const Generator rational = point(twice[0]*A + twice[1]*B + twice[2]*C, 2);
+  if (observed != expected || oct.contains_integer_point() != expected
+      || oct != saved || oct.is_empty() || !oct.OK()
+      || !oct.relation_with(rational)
+            .implies(Poly_Gen_Relation::subsumes())) {
+    nout << "three-pair cycle: rhs=" << rhs[0] << ',' << rhs[1] << ','
+         << rhs[2] << ", signs=" << signs[0] << ',' << signs[1] << ','
+         << signs[2] << ", enumerated=" << integer_count
+         << ", contains_integer_point=" << observed << endl;
+    print_constraints(oct, "*** three-pair cycle ***");
+    return false;
+  }
+  if (pending_cut) {
+    // Even when the integer subset was empty, the rational singleton is
+    // retained until this genuinely inconsistent pending bound is added.
+    oct.add_constraint(2*A <= twice[0] - 1);
+    if (oct.contains_integer_point() || !oct.is_empty() || !oct.OK())
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+three_pair_sum_cycles_for_type(unsigned mode) {
+  const std::array<dimension_type, 3> compact = {{0, 1, 2}};
+  const std::array<dimension_type, 3> gapped = {{3, 0, 2}};
+  const std::array<dimension_type, 3> order = mode == 3 ? gapped : compact;
+  for (unsigned reflection = 0; reflection != 8; ++reflection) {
+    const std::array<int, 3> signs = {{
+      (reflection & 1U) ? -1 : 1,
+      (reflection & 2U) ? -1 : 1,
+      (reflection & 4U) ? -1 : 1
+    }};
+    if (mode == 0 || mode == 1) {
+      for (int a = -1; a <= 2; ++a)
+        for (int b = -1; b <= 2; ++b)
+          for (int c = -1; c <= 2; ++c) {
+            const bool even = (a+b+c) % 2 == 0;
+            if (even == (mode == 0)
+                && !check_three_pair_sum_cycle<T>(order, signs, {{a,b,c}}))
+              return false;
+          }
+    }
+    else {
+      for (const std::array<int, 3>& rhs : {
+             std::array<int, 3>{{1, 1, 1}},
+             std::array<int, 3>{{-1, -1, -1}},
+             std::array<int, 3>{{2, 1, -1}},
+             std::array<int, 3>{{0, 0, 0}}})
+        if (!check_three_pair_sum_cycle<T>(order, signs, rhs, mode == 2))
+          return false;
+    }
+  }
+  return true;
+}
+
+bool
+three_pair_sum_cycles(unsigned mode) {
+  // Small integers and half integers are represented exactly by every
+  // supported native type.  Explicit dispatch also covers these paths in
+  // an ordinary default-coefficient test run.
+  bool ok = three_pair_sum_cycles_for_type<mpz_class>(mode)
+    && three_pair_sum_cycles_for_type<mpq_class>(mode)
+    && three_pair_sum_cycles_for_type<int>(mode);
+#if PPL_SUPPORTED_FLOAT
+  ok &= three_pair_sum_cycles_for_type<float>(mode);
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  ok &= three_pair_sum_cycles_for_type<double>(mode);
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok &= three_pair_sum_cycles_for_type<long double>(mode);
+#endif
+  return ok;
+}
+
+bool three_cycle_integral_singletons() {
+  return three_pair_sum_cycles(0);
+}
+
+bool three_cycle_half_integral_obstructions() {
+  return three_pair_sum_cycles(1);
+}
+
+bool three_cycle_pending_inconsistent_cut() {
+  return three_pair_sum_cycles(2);
+}
+
+bool three_cycle_nonadjacent_coordinate_order() {
+  return three_pair_sum_cycles(3);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -304,4 +439,8 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09<mpz_class>);
   DO_TEST(test09<mpq_class>);
+  DO_TEST(three_cycle_integral_singletons);
+  DO_TEST(three_cycle_half_integral_obstructions);
+  DO_TEST(three_cycle_pending_inconsistent_cut);
+  DO_TEST(three_cycle_nonadjacent_coordinate_order);
 END_MAIN
