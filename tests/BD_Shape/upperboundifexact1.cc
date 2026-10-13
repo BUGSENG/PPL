@@ -800,6 +800,113 @@ join_finite_equal_sum_cover() {
   return join_large_difference_cover(false);
 }
 
+// Dimension compatibility is checked even for zero-dimensional and empty sets.
+bool
+join_dimension_error_preserves_sets() {
+  for (dimension_type left_dim : {0U, 1U, 3U}) {
+    for (dimension_type right_dim : {0U, 1U, 3U}) {
+      if (left_dim == right_dim) continue;
+      for (Degenerate_Element left_kind : {EMPTY, UNIVERSE}) {
+        for (Degenerate_Element right_kind : {EMPTY, UNIVERSE}) {
+          TBD_Shape left(left_dim, left_kind), right(right_dim, right_kind);
+          const TBD_Shape saved_left(left), saved_right(right);
+          bool caught = false;
+          try { left.upper_bound_assign_if_exact(right); }
+          catch (const std::invalid_argument&) { caught = true; }
+          if (!caught || left.space_dimension() != left_dim
+              || right.space_dimension() != right_dim
+              || left != saved_left || right != saved_right
+              || !left.OK() || !right.OK())
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+join_positive_dimensional_empty_identity() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System frame;
+  frame.insert(A >= 0); frame.insert(A <= 2);
+  frame.insert(B >= 0); frame.insert(B <= 2);
+  frame.insert(C-A == 1);
+  const C_Polyhedron expected(frame);
+  for (bool pending : {false, true}) {
+    TBD_Shape empty(3, pending ? UNIVERSE : EMPTY);
+    if (pending) {
+      // Summing the three constraints gives 0<=-1: an empty negative cycle.
+      empty.add_constraint(A-B <= 0); empty.add_constraint(B-C <= 0);
+      empty.add_constraint(C-A <= -1);
+    }
+    for (bool reverse : {false, true}) {
+      const TBD_Shape nonempty(frame);
+      TBD_Shape receiver(reverse ? nonempty : empty);
+      const TBD_Shape donor(reverse ? empty : nonempty), saved_donor(donor);
+      if (!receiver.upper_bound_assign_if_exact(donor) || !receiver.OK()
+          || receiver.space_dimension() != 3 || C_Polyhedron(receiver) != expected
+          || donor != saved_donor || !donor.OK())
+        return false;
+    }
+    TBD_Shape both_empty(empty);
+    if (!both_empty.upper_bound_assign_if_exact(empty) || !both_empty.OK()
+        || both_empty.space_dimension() != 3 || !C_Polyhedron(both_empty).is_empty())
+      return false;
+  }
+  return true;
+}
+
+bool
+join_self_alias_preserves_set() {
+  const Variable A(0), B(1), C(2);
+  for (unsigned kind = 0; kind != 4; ++kind) {
+    TBD_Shape shape(3, kind == 0 ? EMPTY : UNIVERSE);
+    C_Polyhedron expected(3, kind == 0 ? EMPTY : UNIVERSE);
+    Constraint_System cs;
+    if (kind == 2) {
+      cs.insert(A >= -1); cs.insert(A <= 2);
+      cs.insert(B >= 0); cs.insert(B <= 1); cs.insert(C-A == 1);
+    }
+    else if (kind == 3) {
+      cs.insert(A-B <= 0); cs.insert(B-C <= 0); cs.insert(C-A <= -1);
+    }
+    shape.add_constraints(cs); expected.add_constraints(cs);
+    // Do not observe native closure before executing the aliased operation.
+    if (!shape.upper_bound_assign_if_exact(shape) || !shape.OK()
+        || shape.space_dimension() != 3 || C_Polyhedron(shape) != expected
+        || !shape.upper_bound_assign_if_exact(shape))
+      return false;
+  }
+  return true;
+}
+
+bool
+join_failed_gap_then_exact_recovery() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System frame;
+  frame.insert(B >= 0); frame.insert(B <= 2); frame.insert(C-A == 1);
+  Constraint_System left_cs(frame), right_cs(frame), bridge_cs(frame), hull_cs(frame);
+  left_cs.insert(A >= -2); left_cs.insert(A <= -1);
+  right_cs.insert(A >= 1); right_cs.insert(A <= 2);
+  bridge_cs.insert(A >= -1); bridge_cs.insert(A <= 1);
+  hull_cs.insert(A >= -2); hull_cs.insert(A <= 2);
+  TBD_Shape left(left_cs);
+  const TBD_Shape right(right_cs), bridge(bridge_cs);
+  const C_Polyhedron original(left_cs), right_expected(right_cs), hull(hull_cs);
+  // A=0 lies between the two disjoint intervals, proving the first union
+  // is not convex. The bridge then covers [-2,1], and right completes [-2,2].
+  if (left.upper_bound_assign_if_exact(right) || C_Polyhedron(left) != original
+      || C_Polyhedron(right) != right_expected || !left.OK() || !right.OK())
+    return false;
+  if (!left.upper_bound_assign_if_exact(bridge)
+      || !left.upper_bound_assign_if_exact(right))
+    return false;
+  return left.OK() && C_Polyhedron(left) == hull
+    && C_Polyhedron(right) == right_expected
+    && C_Polyhedron(bridge) == C_Polyhedron(bridge_cs);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -828,4 +935,8 @@ BEGIN_MAIN
   DO_TEST(join_finite_rounding_gap);
   DO_TEST(join_large_equal_sum_cover);
   DO_TEST(join_finite_equal_sum_cover);
+  DO_TEST(join_dimension_error_preserves_sets);
+  DO_TEST(join_positive_dimensional_empty_identity);
+  DO_TEST(join_self_alias_preserves_set);
+  DO_TEST(join_failed_gap_then_exact_recovery);
 END_MAIN
