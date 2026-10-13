@@ -323,10 +323,6 @@ byte_unary_guards() {
           const Integer_Hull images
             = integer_image_hull(range.first, range.second, representation, overflow,
                                  guard.first, guard.second);
-          // Empty guarded images are held in a separate repair reproducer.
-          if (images.empty) {
-            continue;
-          }
           const TBox expected = literal_interval_box(1, A, images);
           actual.wrap_assign(Variables_Set(A), BITS_8, representation,
                              overflow, &cs);
@@ -432,11 +428,11 @@ byte_ignored_precision_parameters() {
   TBox source(2);
   source.add_constraint(A >= 250);
   source.add_constraint(A <= 270);
-  source.add_constraint(B >= -3);
-  source.add_constraint(B <= 3);
+  source.add_constraint(B >= -130);
+  source.add_constraint(B <= -120);
   Constraint_System cs;
-  cs.insert(A <= 255);
-  cs.insert(B >= 0);
+  cs.insert(A <= 3);
+  cs.insert(B >= 120);
   for (auto overflow : {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED,
                         OVERFLOW_IMPOSSIBLE}) {
     TBox expected(source);

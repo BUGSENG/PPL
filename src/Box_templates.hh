@@ -1908,6 +1908,7 @@ Box<ITV>::wrap_assign(const Variables_Set& vars,
       break;
     }
   }
+  x.reset_empty_up_to_date();
   PPL_ASSERT(x.OK());
 #endif
 }
