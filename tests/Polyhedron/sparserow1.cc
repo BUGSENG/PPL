@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <sstream>
 #include <initializer_list>
 
 #if PPL_USE_SPARSE_MATRIX
@@ -1076,6 +1077,121 @@ row_fast_swap_preserves_live_coefficient_iterators() {
     && check_sparse_values(row, {11, 0, 0, -5, 0, 0, 0, 2, 0});
 }
 
+bool
+sparse_ascii_replacement_retains_explicit_zeroes() {
+  Sparse_Row row = literal_sparse_row({7, 0, -3, 0, 0, 11});
+  const std::vector<std::vector<Coefficient>> cases = {
+    {}, {0}, {0, -3, 0, 7}, {5, 0, -11, 0, 0, 2}};
+  for (const auto& values : cases) {
+    Sparse_Row source = literal_sparse_row(values);
+    // Stored zeroes must remain distinguishable from absent coefficients.
+    for (dimension_type i = 0; i != source.size(); ++i)
+      source.insert(i, values[i]);
+    std::ostringstream dumped;
+    source.ascii_dump(dumped);
+    std::istringstream input(dumped.str() + " trailing");
+    if (!row.ascii_load(input) || !check_row_values(row, values)
+        || row.num_stored_elements() != values.size()
+        || !check_row_values(source, values))
+      return false;
+    std::string trailing;
+    if (!(input >> trailing) || trailing != "trailing")
+      return false;
+  }
+  return true;
+}
+
+bool
+sparse_hinted_queries_through_growth_and_compaction() {
+  // Deliberately cross several tree allocation/rebalancing sizes and then
+  // compact again. The oracle is a plain sequence, independent of CO_Tree.
+  const dimension_type size = 131;
+  Sparse_Row row(size);
+  std::vector<Coefficient> values(size);
+  auto check_queries = [&]() {
+    if (!check_row_values(row, values))
+      return false;
+    const Sparse_Row& view = row;
+    for (dimension_type key = 0; key != size; ++key) {
+      const bool stored = values[key] != 0;
+      const auto mutable_found = row.find(row.end(), key);
+      const auto const_found = view.find(view.begin(), key);
+      if ((mutable_found != row.end()) != stored
+          || (const_found != view.end()) != stored)
+        return false;
+      if (stored && (mutable_found.index() != key
+                     || const_found.index() != key
+                     || *mutable_found != values[key]
+                     || *const_found != values[key]))
+        return false;
+      dimension_type next = key;
+      while (next != size && values[next] == 0)
+        ++next;
+      const auto mutable_bound = row.lower_bound(row.begin(), key);
+      const auto const_bound = view.lower_bound(view.end(), key);
+      if ((mutable_bound != row.end()) != (next != size)
+          || (const_bound != view.end()) != (next != size))
+        return false;
+      if (next != size && (mutable_bound.index() != next
+                           || const_bound.index() != next))
+        return false;
+    }
+    return row.lower_bound(size) == row.end()
+      && view.lower_bound(view.end(), size) == view.end();
+  };
+  for (dimension_type key = size; key-- > 0; ) {
+    if (key % 3 != 0) {
+      values[key] = Coefficient(static_cast<int>(key) - 132);
+      row.insert(row.begin(), key, values[key]);
+    }
+    if ((key % 8 == 0 || key == size - 1) && !check_queries())
+      return false;
+  }
+  for (dimension_type key = 0; key != size; ++key) {
+    row.reset(key);
+    values[key] = 0;
+    if ((key % 8 == 0 || key == size - 1) && !check_queries())
+      return false;
+  }
+  for (dimension_type key = 0; key < size; key += 5) {
+    values[key] = static_cast<int>(key) + 1;
+    row.insert(row.end(), key, values[key]);
+  }
+  return check_queries();
+}
+
+bool
+sparse_zero_shift_and_full_delete_at_tree_size_boundaries() {
+  for (dimension_type size : {dimension_type(1), dimension_type(7),
+                              dimension_type(15), dimension_type(31),
+                              dimension_type(63), dimension_type(127)}) {
+    Sparse_Row row(size);
+    std::vector<Coefficient> values(size);
+    for (dimension_type i = 0; i != size; ++i)
+      row[i] = values[i] = static_cast<int>(i) + 1;
+    row.add_zeroes_and_shift(0, 0);
+    row.add_zeroes_and_shift(0, size);
+    if (!check_row_values(row, values))
+      return false;
+    // Delete every interior point, not just an already absent coefficient.
+    while (values.size() > 1) {
+      const dimension_type position = values.size() / 2;
+      row.delete_element_and_shift(position);
+      values.erase(values.begin() + static_cast<std::ptrdiff_t>(position));
+      if (!check_row_values(row, values))
+        return false;
+    }
+    row.delete_element_and_shift(0);
+    if (!check_row_values(row, {}) || row.begin() != row.end())
+      return false;
+    row.resize(3);
+    row[2] = 17;
+    if (!check_row_values(row, {0, 0, 17}))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1108,6 +1224,9 @@ BEGIN_MAIN
   DO_TEST(row_whole_combination_overlap_and_cancellation);
   DO_TEST(row_whole_combination_empty_destination);
   DO_TEST(row_fast_swap_preserves_live_coefficient_iterators);
+  DO_TEST(sparse_ascii_replacement_retains_explicit_zeroes);
+  DO_TEST(sparse_hinted_queries_through_growth_and_compaction);
+  DO_TEST(sparse_zero_shift_and_full_delete_at_tree_size_boundaries);
 END_MAIN
 
 #else // !PPL_USE_SPARSE_MATRIX
