@@ -393,6 +393,167 @@ test12() {
     && C_Polyhedron(both).is_empty();
 }
 
+// Expected decisions come from the literal cover proofs and midpoint witnesses
+// below. Compare the resulting sets independently of the graph representation,
+// and check both operand orders without modifying either donor.
+bool
+check_literal_join(const char* label, const Constraint_System& left_cs,
+                   const Constraint_System& right_cs,
+                   const Constraint_System& hull_cs, bool exact) {
+  const C_Polyhedron left(left_cs), right(right_cs), hull(hull_cs);
+  TBD_Shape forward(left_cs), right_donor(right_cs);
+  TBD_Shape reverse(right_cs), left_donor(left_cs);
+  const bool forward_exact = forward.upper_bound_assign_if_exact(right_donor);
+  const bool reverse_exact = reverse.upper_bound_assign_if_exact(left_donor);
+  const bool input_ok = C_Polyhedron(left_donor.constraints()) == left
+    && C_Polyhedron(right_donor.constraints()) == right;
+  const bool geometry_ok
+    = C_Polyhedron(forward.constraints()) == (exact ? hull : left)
+      && C_Polyhedron(reverse.constraints()) == (exact ? hull : right);
+  nout << label << ": exact=" << forward_exact << '/' << reverse_exact
+       << ", input_ok=" << input_ok << ", geometry_ok=" << geometry_ok << '\n';
+  return input_ok && geometry_ok && forward_exact == exact
+    && reverse_exact == exact && forward.OK() && reverse.OK()
+    && left_donor.OK() && right_donor.OK();
+}
+
+bool
+join_difference_cycle_cover() {
+  const Variable A(2), B(0), C(1);
+  Constraint_System hull;
+  hull.insert(A-B >= -2);
+  hull.insert(A-B <= 2);
+  hull.insert(C-A == 3);
+  Constraint_System left(hull), right(hull);
+  left.insert(A-B <= 0);
+  right.insert(A-B >= 0);
+  // Every value of A-B is on one side of zero. The common translated
+  // equality creates a zero cycle, while simultaneous translation stays free.
+  return check_literal_join("difference cycle cover", left, right, hull, true);
+}
+
+bool
+join_difference_cycle_gap() {
+  const Variable A(2), B(0), C(1);
+  Constraint_System hull;
+  hull.insert(A-B >= -2);
+  hull.insert(A-B <= 2);
+  hull.insert(C-A == 3);
+  Constraint_System left(hull), right(hull);
+  left.insert(A-B == -2);
+  right.insert(A-B == 2);
+  // (A,B,C)=(-2,0,1) and (2,0,5) have midpoint (0,0,3),
+  // which satisfies the shared equality but belongs to neither sheet.
+  return check_literal_join("difference cycle gap", left, right, hull, false);
+}
+
+bool
+join_chain_cover() {
+  const Variable A(2), B(0), C(1);
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    const Linear_Expression a = sign*A, b = sign*B, c = sign*C;
+    Constraint_System hull;
+    hull.insert(a-c <= 4);
+    Constraint_System left(hull), right(hull);
+    left.insert(a-b <= 1);
+    right.insert(b-c <= 3);
+    // Violating both cuts would give a-c=(a-b)+(b-c)>4.
+    ok = check_literal_join("translated chain cover", left, right, hull, true)
+      && ok;
+  }
+  return ok;
+}
+
+bool
+join_chain_gap() {
+  const Variable A(2), B(0), C(1);
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    const Linear_Expression a = sign*A, b = sign*B, c = sign*C;
+    Constraint_System hull;
+    hull.insert(a-c <= 5);
+    Constraint_System left(hull), right(hull);
+    left.insert(a-b <= 1);
+    right.insert(b-c <= 3);
+    // In (a,b,c) coordinates, (5,4,0) is in left and (5,3,0)
+    // in right. Their midpoint (5,7/2,0) violates both cuts.
+    ok = check_literal_join("translated chain gap", left, right, hull, false)
+      && ok;
+  }
+  return ok;
+}
+
+bool
+join_unary_cover() {
+  const Variable A(1), B(0);
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    const Linear_Expression a = sign*A, b = sign*B;
+    Constraint_System hull;
+    hull.insert(a-b <= 2);
+    Constraint_System left(hull), right(hull);
+    left.insert(a <= 1);
+    right.insert(b >= -1);
+    // a>1 and b<-1 would contradict a-b<=2. This uses the
+    // distinguished zero vertex in the two selected unary cuts.
+    ok = check_literal_join("unary cover", left, right, hull, true) && ok;
+  }
+  return ok;
+}
+
+bool
+join_unary_gap() {
+  const Variable A(1), B(0);
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    const Linear_Expression a = sign*A, b = sign*B;
+    Constraint_System hull;
+    hull.insert(a-b <= 3);
+    Constraint_System left(hull), right(hull);
+    left.insert(a <= 1);
+    right.insert(b >= -1);
+    // (a,b)=(1,-2) and (2,-1) are in different operands. Their
+    // midpoint (3/2,-3/2) is in neither, despite satisfying a-b<=3.
+    ok = check_literal_join("unary gap", left, right, hull, false) && ok;
+  }
+  return ok;
+}
+
+bool
+join_independent_halfspaces() {
+  const Variable A(0), B(1);
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    const Linear_Expression a = sign*A, b = sign*B;
+    Constraint_System hull, left, right;
+    hull.set_space_dimension(2);
+    left.insert(a <= 1);
+    left.set_space_dimension(2);
+    right.insert(b <= 1);
+    // (a,b)=(1,2) and (2,1) have midpoint (3/2,3/2) outside
+    // both halfspaces. Their domain join is the universe, not their union.
+    ok = check_literal_join("independent halfspaces", left, right, hull, false)
+      && ok;
+  }
+  return ok;
+}
+
+bool
+join_containment_with_shared_cycle() {
+  const Variable A(2), B(0), C(1);
+  Constraint_System hull;
+  hull.insert(A-B >= -3);
+  hull.insert(A-B <= 5);
+  hull.insert(C-A == 2);
+  Constraint_System left(hull), right(hull);
+  left.insert(A-B >= -1);
+  left.insert(A-B <= 2);
+  // Containment holds on the quotient by the common zero cycle.
+  return check_literal_join("contained cycle interval", left, right, hull,
+                            true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -408,4 +569,12 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(join_difference_cycle_cover);
+  DO_TEST(join_difference_cycle_gap);
+  DO_TEST(join_chain_cover);
+  DO_TEST(join_chain_gap);
+  DO_TEST(join_unary_cover);
+  DO_TEST(join_unary_gap);
+  DO_TEST(join_independent_halfspaces);
+  DO_TEST(join_containment_with_shared_cycle);
 END_MAIN
