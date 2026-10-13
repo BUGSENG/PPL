@@ -423,8 +423,7 @@ and compute_timeout_hypercube dim_in dim_out =
   )
 in (
   begin
-    (* FIXME: in the following try/with, the timeouts should be reset
-       unconditionally. Is there a way to implement try/finally? *)
+    (* The success path and both exception handlers reset the timeout. *)
     try
       print_string_if_noisy "\nStarting ppl_reset_timeout test:\n";
       ppl_set_timeout 100;
