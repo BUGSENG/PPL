@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <limits>
+#include <type_traits>
 #include <initializer_list>
 #include <vector>
 
@@ -784,6 +786,251 @@ join_translated_weighted_gap() {
                             false);
 }
 
+// Each coefficient is an exactly represented input bound.  Opposite
+// operand points have a midpoint outside both sets, so their union is
+// nonconvex independently of the implementation's closure and join.
+template <typename T>
+bool
+join_bound_overflow_for(bool capped) {
+  unsigned exponent;
+  if constexpr (std::numeric_limits<T>::is_bounded) {
+    if constexpr (std::numeric_limits<T>::is_integer) {
+      exponent = std::numeric_limits<T>::digits - 1;
+    }
+    else {
+      exponent = std::numeric_limits<T>::max_exponent - 1;
+    }
+  }
+  else {
+    exponent = 1023;
+  }
+  --exponent;
+  Coefficient h = 1;
+  mpz_mul_2exp(h.get_mpz_t(), h.get_mpz_t(), exponent);
+  const Coefficient low = 3*h/4, high = 3*h/2, middle = 9*h/8;
+  const bool witness = low <= h && high > h && middle > h
+    && 2*middle == low + high && middle <= high;
+  const Variable A(0), B(1);
+  bool ok = witness;
+  for (int sign : {-1, 1}) {
+    const Linear_Expression a = sign*A, b = sign*B;
+    Constraint_System left, right;
+    left.insert(a <= h);
+    left.set_space_dimension(2);
+    right.insert(b <= h);
+    if (capped) {
+      left.insert(b <= high);
+      right.insert(a <= high);
+    }
+    const C_Polyhedron literal_left(left), literal_right(right);
+    for (bool reverse : {false, true}) {
+      Octagonal_Shape<T> x(reverse ? right : left), y(reverse ? left : right);
+      const C_Polyhedron before_x(reverse ? literal_right : literal_left);
+      const C_Polyhedron before_y(reverse ? literal_left : literal_right);
+      const bool exact_inputs = C_Polyhedron(x) == before_x
+        && C_Polyhedron(y) == before_y;
+      const bool accepted = x.upper_bound_assign_if_exact(y);
+      ok = exact_inputs && !accepted && C_Polyhedron(x) == before_x
+        && C_Polyhedron(y) == before_y && x.OK() && y.OK() && ok;
+    }
+  }
+  return ok;
+}
+
+bool
+join_bound_overflow(bool capped) {
+  bool ok = true;
+  ok = join_bound_overflow_for<OCTAGONAL_SHAPE_INSTANCE>(capped) && ok;
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, mpq_class>::value) {
+    ok = join_bound_overflow_for<mpq_class>(capped) && ok;
+  }
+#if PPL_SUPPORTED_FLOAT
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, float>::value) {
+    ok = join_bound_overflow_for<float>(capped) && ok;
+  }
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, double>::value) {
+    ok = join_bound_overflow_for<double>(capped) && ok;
+  }
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, long double>::value) {
+    ok = join_bound_overflow_for<long double>(capped) && ok;
+  }
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, int>::value) {
+    ok = join_bound_overflow_for<int>(capped) && ok;
+  }
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, long long>::value) {
+    ok = join_bound_overflow_for<long long>(capped) && ok;
+  }
+  return ok;
+}
+
+bool
+join_unbounded_rhs_overflow() {
+  return join_bound_overflow(false);
+}
+
+bool
+join_finite_rhs_overflow() {
+  return join_bound_overflow(true);
+}
+
+template <typename T>
+bool
+join_finite_rounding_gap_for() {
+  if constexpr (std::numeric_limits<T>::is_integer) {
+    return true;
+  }
+  const unsigned precision = std::numeric_limits<T>::is_bounded
+    ? std::numeric_limits<T>::digits : 53;
+  Coefficient c = 1, denominator = 1;
+  mpz_mul_2exp(c.get_mpz_t(), c.get_mpz_t(), precision);
+  mpz_mul_2exp(denominator.get_mpz_t(), denominator.get_mpz_t(), precision - 2);
+  const Coefficient a = c - 1, b = 13*(denominator/4), d = b + 1;
+  const bool witness = a < c && b < d;
+  const Variable A(0), B(1);
+  Constraint_System left, right;
+  left.insert(A <= a);
+  left.insert(denominator*B <= d);
+  right.insert(A <= c);
+  right.insert(denominator*B <= b);
+  const C_Polyhedron literal_left(left), literal_right(right);
+  bool ok = witness;
+  // (a,d/denominator) and (c,b/denominator) belong to opposite
+  // operands. Their midpoint violates both excluded rectangle corners.
+  for (bool reverse : {false, true}) {
+    Octagonal_Shape<T> x(reverse ? right : left), y(reverse ? left : right);
+    const C_Polyhedron before_x(reverse ? literal_right : literal_left);
+    const C_Polyhedron before_y(reverse ? literal_left : literal_right);
+    const bool exact_inputs = C_Polyhedron(x) == before_x
+      && C_Polyhedron(y) == before_y;
+    const bool accepted = x.upper_bound_assign_if_exact(y);
+    ok = exact_inputs && !accepted && C_Polyhedron(x) == before_x
+      && C_Polyhedron(y) == before_y && x.OK() && y.OK() && ok;
+  }
+  return ok;
+}
+
+bool
+join_finite_rounding_gap() {
+  bool ok = true;
+  if constexpr (!std::numeric_limits<OCTAGONAL_SHAPE_INSTANCE>::is_integer) {
+    ok = join_finite_rounding_gap_for<OCTAGONAL_SHAPE_INSTANCE>() && ok;
+  }
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, mpq_class>::value) {
+    ok = join_finite_rounding_gap_for<mpq_class>() && ok;
+  }
+#if PPL_SUPPORTED_FLOAT
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, float>::value) {
+    ok = join_finite_rounding_gap_for<float>() && ok;
+  }
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, double>::value) {
+    ok = join_finite_rounding_gap_for<double>() && ok;
+  }
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, long double>::value) {
+    ok = join_finite_rounding_gap_for<long double>() && ok;
+  }
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+template <typename T>
+bool
+join_large_difference_cover_for(bool overflow) {
+  unsigned exponent;
+  if constexpr (std::numeric_limits<T>::is_bounded) {
+    if constexpr (std::numeric_limits<T>::is_integer) {
+      exponent = std::numeric_limits<T>::digits - (overflow ? 1 : 2);
+    }
+    else {
+      exponent = overflow ? std::numeric_limits<T>::max_exponent - 1
+        : std::numeric_limits<T>::digits;
+    }
+  }
+  else {
+    exponent = overflow ? 1023 : 53;
+  }
+  if (overflow) {
+    --exponent;
+  }
+  Coefficient c = 1;
+  mpz_mul_2exp(c.get_mpz_t(), c.get_mpz_t(), exponent);
+  const Coefficient a = overflow ? c : Coefficient(c - 1);
+  const Coefficient b = overflow ? c : Coefficient(2);
+  const Coefficient d = overflow ? c : Coefficient(1);
+  const Variable A(0), B(1), C(2);
+  Constraint_System hull, left, right;
+  hull.insert(C <= c);
+  hull.insert(A-B <= d);
+  left = hull;
+  left.insert(A <= a);
+  right = hull;
+  right.insert(C-B <= b);
+  // a+b=c+d. Violating both owners would give
+  // C > B+b >= A-d+b > a-d+b = c, contradicting the common hull.
+  // Thus these two three-dimensional shapes cover the literal hull.
+  const C_Polyhedron literal_hull(hull), literal_left(left), literal_right(right);
+  bool ok = a+b == c+d;
+  for (bool reverse : {false, true}) {
+    Octagonal_Shape<T> x(reverse ? right : left), y(reverse ? left : right);
+    const C_Polyhedron before_x(reverse ? literal_right : literal_left);
+    const C_Polyhedron before_y(reverse ? literal_left : literal_right);
+    const bool exact_inputs = C_Polyhedron(x) == before_x
+      && C_Polyhedron(y) == before_y;
+    ok = x.upper_bound_assign_if_exact(y) && C_Polyhedron(x) == literal_hull
+      && C_Polyhedron(y) == before_y && exact_inputs && x.OK() && y.OK() && ok;
+  }
+  return ok;
+}
+
+bool
+join_large_difference_cover(bool overflow) {
+  bool ok = true;
+  ok = join_large_difference_cover_for<OCTAGONAL_SHAPE_INSTANCE>(overflow) && ok;
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, mpq_class>::value) {
+    ok = join_large_difference_cover_for<mpq_class>(overflow) && ok;
+  }
+#if PPL_SUPPORTED_FLOAT
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, float>::value) {
+    ok = join_large_difference_cover_for<float>(overflow) && ok;
+  }
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, double>::value) {
+    ok = join_large_difference_cover_for<double>(overflow) && ok;
+  }
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, long double>::value) {
+    ok = join_large_difference_cover_for<long double>(overflow) && ok;
+  }
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, int>::value) {
+    ok = join_large_difference_cover_for<int>(overflow) && ok;
+  }
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, long long>::value) {
+    ok = join_large_difference_cover_for<long long>(overflow) && ok;
+  }
+  return ok;
+}
+
+bool
+join_large_equal_sum_cover() {
+  return join_large_difference_cover(true);
+}
+
+bool
+join_finite_equal_sum_cover() {
+  return join_large_difference_cover(false);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -815,4 +1062,9 @@ BEGIN_MAIN
   DO_TEST(join_affine_cycle_containment);
   DO_TEST(join_translated_weighted_cover);
   DO_TEST(join_translated_weighted_gap);
+  DO_TEST(join_unbounded_rhs_overflow);
+  DO_TEST(join_finite_rhs_overflow);
+  DO_TEST(join_finite_rounding_gap);
+  DO_TEST(join_large_equal_sum_cover);
+  DO_TEST(join_finite_equal_sum_cover);
 END_MAIN

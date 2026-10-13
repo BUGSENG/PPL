@@ -9310,7 +9310,7 @@ Octagonal_Shape<T>::fold_space_dimensions(const Variables_Set& vars,
 template <typename T>
 bool
 Octagonal_Shape<T>::upper_bound_assign_if_exact(const Octagonal_Shape& y) {
-  // FIXME, CHECKME: what about inexact computations?
+  // Exact comparisons certify successful joins even with rounded bounds.
 
   // Declare a const reference to *this (to avoid accidental modifications).
   const Octagonal_Shape& x = *this;
@@ -9429,45 +9429,93 @@ Octagonal_Shape<T>::upper_bound_assign_if_exact(const Octagonal_Shape& y) {
             = (cj == ell)
             ? temp_zero
             : ((ell < row_size_cj) ? ub_cj[ell] : ub_cell[j]);
-          // Check 3rd condition in BHZ09 theorem.
-          add_assign_r(lhs, x_i_j, y_k_ell, ROUND_UP);
-          add_assign_r(rhs, ub_i_ell, ub_k_j, ROUND_UP);
-          if (lhs >= rhs) {
-            continue;
+          if constexpr (std::numeric_limits<T>::is_bounded) {
+            const N* const left_two[] = {&x_i_j, &y_k_ell};
+            const N* const right_three[] = {&ub_i_ell, &ub_k_j};
+            const bool lhs_exact
+              = add_assign_r(lhs, x_i_j, y_k_ell, ROUND_UP) == V_EQ;
+            // Check 3rd and 4th conditions in BHZ09 theorem.
+            if (!Implementation::checked_sum_less<2, 2>
+                (left_two, right_three, lhs, lhs_exact)) {
+              continue;
+            }
+            const N* const right_four[] = {&ub_i_ck, &ub_cj_ell};
+            if (!Implementation::checked_sum_less<2, 2>
+                (left_two, right_four, lhs, lhs_exact)) {
+              continue;
+            }
+            const N* const left_x[] = {&x_i_j, &y_k_ell, &x_i_j};
+            const N* const right_five[] = {&ub_i_ell, &ub_i_ck, &ub_cj_j};
+            const bool lhs_x_exact
+              = (add_assign_r(lhs_copy, lhs, x_i_j, ROUND_UP) == V_EQ)
+                && lhs_exact;
+            // Check 5th and 6th conditions using the original addends.
+            if (!Implementation::checked_sum_less<3, 3>
+                (left_x, right_five, lhs_copy, lhs_x_exact)) {
+              continue;
+            }
+            const N* const right_six[] = {&ub_k_j, &ub_cj_ell, &ub_i_ci};
+            if (!Implementation::checked_sum_less<3, 3>
+                (left_x, right_six, lhs_copy, lhs_x_exact)) {
+              continue;
+            }
+            const N* const left_y[] = {&x_i_j, &y_k_ell, &y_k_ell};
+            const N* const right_seven[] = {&ub_i_ell, &ub_cj_ell, &ub_k_ck};
+            const bool lhs_y_exact
+              = (add_assign_r(lhs_copy, lhs, y_k_ell, ROUND_UP) == V_EQ)
+                && lhs_exact;
+            // Check 7th and 8th conditions using the original addends.
+            if (!Implementation::checked_sum_less<3, 3>
+                (left_y, right_seven, lhs_copy, lhs_y_exact)) {
+              continue;
+            }
+            const N* const right_eight[] = {&ub_k_j, &ub_i_ck, &ub_cell[ell]};
+            if (Implementation::checked_sum_less<3, 3>
+                (left_y, right_eight, lhs_copy, lhs_y_exact)) {
+              return false;
+            }
           }
-          // Check 4th condition in BHZ09 theorem.
-          add_assign_r(rhs, ub_i_ck, ub_cj_ell, ROUND_UP);
-          if (lhs >= rhs) {
-            continue;
-          }
-          // Check 5th condition in BHZ09 theorem.
-          assign_r(lhs_copy, lhs, ROUND_NOT_NEEDED);
-          add_assign_r(lhs, lhs_copy, x_i_j, ROUND_UP);
-          add_assign_r(rhs, ub_i_ell, ub_i_ck, ROUND_UP);
-          add_assign_r(rhs, rhs, ub_cj_j, ROUND_UP);
-          if (lhs >= rhs) {
-            continue;
-          }
-          // Check 6th condition in BHZ09 theorem.
-          add_assign_r(rhs, ub_k_j, ub_cj_ell, ROUND_UP);
-          add_assign_r(rhs, rhs, ub_i_ci, ROUND_UP);
-          if (lhs >= rhs) {
-            continue;
-          }
-          // Check 7th condition of BHZ09 theorem.
-          add_assign_r(lhs, lhs_copy, y_k_ell, ROUND_UP);
-          add_assign_r(rhs, ub_i_ell, ub_cj_ell, ROUND_UP);
-          add_assign_r(rhs, rhs, ub_k_ck, ROUND_UP);
-          if (lhs >= rhs) {
-            continue;
-          }
-          // Check 8th (last) condition in BHZ09 theorem.
-          add_assign_r(rhs, ub_k_j, ub_i_ck, ROUND_UP);
-          add_assign_r(rhs, rhs, ub_cell[ell], ROUND_UP);
-          if (lhs < rhs) {
-            // All 8 conditions are satisfied:
-            // upper bound is not exact.
-            return false;
+          else {
+            // Check 3rd condition in BHZ09 theorem.
+            add_assign_r(lhs, x_i_j, y_k_ell, ROUND_UP);
+            add_assign_r(rhs, ub_i_ell, ub_k_j, ROUND_UP);
+            if (lhs >= rhs) {
+              continue;
+            }
+            // Check 4th condition in BHZ09 theorem.
+            add_assign_r(rhs, ub_i_ck, ub_cj_ell, ROUND_UP);
+            if (lhs >= rhs) {
+              continue;
+            }
+            // Check 5th condition in BHZ09 theorem.
+            assign_r(lhs_copy, lhs, ROUND_NOT_NEEDED);
+            add_assign_r(lhs, lhs_copy, x_i_j, ROUND_UP);
+            add_assign_r(rhs, ub_i_ell, ub_i_ck, ROUND_UP);
+            add_assign_r(rhs, rhs, ub_cj_j, ROUND_UP);
+            if (lhs >= rhs) {
+              continue;
+            }
+            // Check 6th condition in BHZ09 theorem.
+            add_assign_r(rhs, ub_k_j, ub_cj_ell, ROUND_UP);
+            add_assign_r(rhs, rhs, ub_i_ci, ROUND_UP);
+            if (lhs >= rhs) {
+              continue;
+            }
+            // Check 7th condition of BHZ09 theorem.
+            add_assign_r(lhs, lhs_copy, y_k_ell, ROUND_UP);
+            add_assign_r(rhs, ub_i_ell, ub_cj_ell, ROUND_UP);
+            add_assign_r(rhs, rhs, ub_k_ck, ROUND_UP);
+            if (lhs >= rhs) {
+              continue;
+            }
+            // Check 8th (last) condition in BHZ09 theorem.
+            add_assign_r(rhs, ub_k_j, ub_i_ck, ROUND_UP);
+            add_assign_r(rhs, rhs, ub_cell[ell], ROUND_UP);
+            if (lhs < rhs) {
+              // All 8 conditions are satisfied:
+              // upper bound is not exact.
+              return false;
+            }
           }
         }
       }

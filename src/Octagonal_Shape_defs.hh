@@ -1156,8 +1156,9 @@ public:
   void intersection_assign(const Octagonal_Shape& y);
 
   /*! \brief
-    Assigns to \p *this the smallest OS that contains
-    the convex union of \p *this and \p y.
+    Assigns to \p *this an OS containing the union of \p *this
+    and \p y. With exact arithmetic, this is the smallest such OS.
+    Rounded computations may produce a less precise upper bound.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
@@ -1165,9 +1166,18 @@ public:
   void upper_bound_assign(const Octagonal_Shape& y);
 
   /*! \brief
-    If the upper bound of \p *this and \p y is exact, it is assigned
-    to \p *this and <CODE>true</CODE> is returned,
-    otherwise <CODE>false</CODE> is returned.
+    Attempts to assign to \p *this the set-theoretic union of \p *this
+    and \p y. Returns <CODE>true</CODE> only when that union is represented
+    exactly. Otherwise, returns <CODE>false</CODE> and leaves the represented
+    set unchanged. Closure and reduction may update internal representations
+    of either argument.
+
+    With \c mpq_class coefficients, returns <CODE>true</CODE>
+    if and only if the union is an OS. With other supported coefficients,
+    rounded computations may prevent an exactness certificate, even when
+    the union is an OS. A <CODE>false</CODE> result is then inconclusive.
+
+    This includes rounding of halving operations with \c mpz_class.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
