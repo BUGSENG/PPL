@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -588,6 +589,181 @@ nnc_two_halfspace_contexts_clip_embedded_triangle() {
   return check_nnc_context(NNC_Powerset(source), context, expected);
 }
 
+
+using Grid_Powerset = Pointset_Powerset<Grid>;
+
+Grid
+residue_grid(dimension_type dimension, Variable var, int residue, int modulus) {
+  Grid result(dimension);
+  result.add_congruence((var %= residue) / modulus);
+  return result;
+}
+
+bool
+check_grid_context(const Grid_Powerset& source, const Grid_Powerset& context,
+                   const Grid_Powerset& expected_meet) {
+  const Grid_Powerset saved_context(context);
+  Grid_Powerset before_meet(source);
+  before_meet.intersection_assign(context);
+  if (!before_meet.geometrically_equals(expected_meet)) {
+    return false;
+  }
+  Grid_Powerset actual(source);
+  const bool nonempty = actual.simplify_using_context_assign(context);
+  Grid_Powerset actual_meet(actual);
+  actual_meet.intersection_assign(context);
+  // The oracle specifies the meet, not an optimal simplification outside
+  // the context. Grid's geometric comparison retains the residue classes.
+  return (nonempty || expected_meet.is_empty())
+    && actual_meet.geometrically_equals(expected_meet)
+    && actual.size() <= source.size()
+    && context.geometrically_equals(saved_context)
+    && actual.OK() && context.OK() && actual_meet.OK();
+}
+
+bool
+grid_context_coprime_residues() {
+  const Variable A(0);
+  Grid_Powerset source(residue_grid(1, A, 1, 4));
+  Grid_Powerset expected(1, EMPTY);
+  expected.add_disjunct(residue_grid(1, A, 9, 12));
+  expected.add_disjunct(residue_grid(1, A, 5, 12));
+  // A=1 mod4 and A=0/2 mod3 give exactly 9/5 mod12.
+  bool ok = true;
+  for (bool reverse : {false, true}) {
+    Grid_Powerset context(1, EMPTY);
+    context.add_disjunct(residue_grid(1, A, reverse ? 2 : 0, 3));
+    context.add_disjunct(residue_grid(1, A, reverse ? 0 : 2, 3));
+    ok = check_grid_context(source, context, expected) && ok;
+  }
+  return ok;
+}
+
+bool
+grid_context_disjoint_then_relevant() {
+  const Variable A(0);
+  Grid_Powerset source(residue_grid(1, A, 1, 2));
+  Grid_Powerset expected(residue_grid(1, A, 3, 4));
+  bool ok = true;
+  for (bool reverse : {false, true}) {
+    Grid_Powerset context(1, EMPTY);
+    context.add_disjunct(residue_grid(1, A, reverse ? 3 : 0, 4));
+    context.add_disjunct(residue_grid(1, A, reverse ? 0 : 3, 4));
+    // Odd integers cannot meet 0 mod4, but meet 3 mod4 entirely.
+    ok = check_grid_context(source, context, expected) && ok;
+  }
+  return ok;
+}
+
+bool
+grid_context_all_components_disjoint() {
+  const Variable A(0);
+  Grid_Powerset source(residue_grid(1, A, 1, 4));
+  Grid_Powerset context(1, EMPTY), expected(1, EMPTY);
+  context.add_disjunct(residue_grid(1, A, 0, 4));
+  context.add_disjunct(residue_grid(1, A, 2, 4));
+  return check_grid_context(source, context, expected);
+}
+
+bool
+grid_context_skew_half_lattices() {
+  const Variable A(0), B(1);
+  Grid diagonal(2);
+  diagonal.add_congruence((A-B %= 1) / 2);
+  Grid even_sum(2), odd_sum(2);
+  even_sum.add_congruence((A+B %= 0) / 2);
+  odd_sum.add_congruence((A+B %= 1) / 2);
+  Grid_Generator_System first, second;
+  first.insert(grid_point(A-B, 2));
+  first.insert(parameter(A+B));
+  first.insert(parameter(A-B));
+  second.insert(grid_point(A));
+  second.insert(parameter(A+B));
+  second.insert(parameter(A-B));
+  Grid_Powerset context(2, EMPTY), expected(2, EMPTY);
+  context.add_disjunct(even_sum);
+  context.add_disjunct(odd_sum);
+  expected.add_disjunct(Grid(first));
+  expected.add_disjunct(Grid(second));
+  // Solving sum=2m and difference=1+2k gives
+  // (A,B)=(1/2,-1/2)+m(1,1)+k(1,-1). Odd sum shifts the point to (1,0).
+  return check_grid_context(Grid_Powerset(diagonal), context, expected);
+}
+
+bool
+grid_context_equality_slice_and_free_line() {
+  const Variable A(0), B(1), C(2);
+  Grid source(3);
+  source.add_congruence(Congruence(A-B == 1));
+  source.add_congruence((B %= 0) / 2);
+  Grid first(3), second(3), first_meet(3), second_meet(3);
+  first.add_congruence(Congruence(B == 2));
+  second.add_congruence(Congruence(C == 0));
+  first_meet.add_congruence(Congruence(A == 3));
+  first_meet.add_congruence(Congruence(B == 2));
+  second_meet.add_congruence(Congruence(A-B == 1));
+  second_meet.add_congruence((B %= 0) / 2);
+  second_meet.add_congruence(Congruence(C == 0));
+  Grid_Powerset context(3, EMPTY), expected(3, EMPTY);
+  context.add_disjunct(first);
+  context.add_disjunct(second);
+  expected.add_disjunct(first_meet);
+  expected.add_disjunct(second_meet);
+  return check_grid_context(Grid_Powerset(source), context, expected);
+}
+
+bool
+grid_context_multiple_source_residues() {
+  const Variable A(0);
+  Grid_Powerset source(1, EMPTY), context(1, EMPTY), expected(1, EMPTY);
+  source.add_disjunct(residue_grid(1, A, 0, 4));
+  source.add_disjunct(residue_grid(1, A, 1, 4));
+  // A redundant point must not introduce a third simplified component.
+  source.add_disjunct(residue_grid(1, A, 12, 0));
+  context.add_disjunct(residue_grid(1, A, 0, 3));
+  context.add_disjunct(residue_grid(1, A, 2, 3));
+  for (int residue : {0, 5, 8, 9}) {
+    expected.add_disjunct(residue_grid(1, A, residue, 12));
+  }
+  return check_grid_context(source, context, expected);
+}
+
+bool
+grid_context_late_equality_after_caching() {
+  const Variable A(0);
+  Grid source = residue_grid(1, A, 0, 4);
+  Grid first = residue_grid(1, A, 0, 3);
+  source.minimized_congruences();
+  source.minimized_grid_generators();
+  first.minimized_congruences();
+  first.minimized_grid_generators();
+  first.add_congruence(Congruence(A == 12));
+  Grid_Powerset context(1, EMPTY), expected(1, EMPTY);
+  context.add_disjunct(first);
+  context.add_disjunct(residue_grid(1, A, 2, 3));
+  expected.add_disjunct(residue_grid(1, A, 12, 0));
+  expected.add_disjunct(residue_grid(1, A, 8, 12));
+  return check_grid_context(Grid_Powerset(source), context, expected);
+}
+
+bool
+grid_context_rational_residue_scaling() {
+  const Variable A(0);
+  Grid source(1), first(1), second(1), first_meet(1), second_meet(1);
+  source.add_congruence((2*A %= 1) / 4);
+  first.add_congruence((2*A %= 0) / 3);
+  second.add_congruence((2*A %= 2) / 3);
+  first_meet.add_congruence((2*A %= 9) / 12);
+  second_meet.add_congruence((2*A %= 5) / 12);
+  Grid_Powerset context(1, EMPTY), expected(1, EMPTY);
+  context.add_disjunct(first);
+  context.add_disjunct(second);
+  expected.add_disjunct(first_meet);
+  expected.add_disjunct(second_meet);
+  // Apply the same CRT calculation to t=2*A: points are half-integral.
+  return check_grid_context(Grid_Powerset(source), context, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -606,4 +782,12 @@ BEGIN_MAIN
   DO_TEST(nnc_overlapping_context_covers_open_affine_segment);
   DO_TEST(nnc_strict_context_excludes_tangent_affine_line);
   DO_TEST(nnc_two_halfspace_contexts_clip_embedded_triangle);
+  DO_TEST(grid_context_coprime_residues);
+  DO_TEST(grid_context_disjoint_then_relevant);
+  DO_TEST(grid_context_all_components_disjoint);
+  DO_TEST(grid_context_skew_half_lattices);
+  DO_TEST(grid_context_equality_slice_and_free_line);
+  DO_TEST(grid_context_multiple_source_residues);
+  DO_TEST(grid_context_late_equality_after_caching);
+  DO_TEST(grid_context_rational_residue_scaling);
 END_MAIN
