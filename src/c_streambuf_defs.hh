@@ -118,9 +118,19 @@ private:
     An override must return a count from zero through the requested count,
     write exactly that many bytes within the supplied array, and advance its
     source position by that count. A zero request must return zero without
-    writing or consuming input. Returning zero for a positive request means
-    that no input character was produced. The caller supplies output storage
-    for the requested count; an override must not write or return more.
+    writing or consuming input. Returning zero for a positive request must
+    have the same failure result as a one-byte request in the callback's state
+    on entry. It must also have the same effects on the remaining logical
+    input sequence and on future transfer availability.
+    That failure may cease before a later client operation, which may then
+    succeed. A positive partial result may be followed by further reads within
+    the same bulk operation. Each successful result must consume the same
+    input prefix, and leave the same remaining logical input sequence and
+    future transfer availability, as successive successful one-byte reads
+    starting in the callback's state on entry. The number of callback
+    invocations made for a client operation is unspecified. The caller
+    supplies output storage for the requested count; an override must not
+    write or return more.
 
     The default implementation produces no input.
   */
@@ -133,8 +143,18 @@ private:
     An override must return a count from zero through the requested count,
     write exactly that many input bytes in order, read only within the
     requested input array, and advance its destination position by that count.
-    A zero request must return zero without reading or writing. A smaller
-    count reports a partial write. The default implementation writes no output.
+    A zero request must return zero without reading or writing. Returning zero
+    for a positive request must have the same failure result as a one-byte
+    request in the callback's state on entry. It must also have the same
+    effects on the produced output and on the byte sequences the destination
+    can subsequently accept. That failure may cease before a later client
+    operation, which may then succeed. A positive partial result may be
+    followed by further writes within the same bulk operation. Each successful
+    result must produce the same output as successive successful one-byte
+    writes starting in the callback's state on entry. It must leave the
+    destination able to accept exactly the same subsequent byte sequences.
+    The number of callback invocations made for a client operation is
+    unspecified. The default implementation writes no output.
   */
   virtual size_t cb_write(const char *, size_t) {
     return 0;

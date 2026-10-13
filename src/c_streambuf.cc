@@ -69,7 +69,14 @@ c_streambuf::xsgetn(char_type* s, std::streamsize n) {
     a = 1;
     next_char_buf = eof;
   }
-  const size_t r = cb_read(s + a, sz_n - a) + a;
+  size_t r = a;
+  while (r < sz_n) {
+    const size_t received = cb_read(s + r, sz_n - r);
+    if (received == 0) {
+      break;
+    }
+    r += received;
+  }
   if (r > 0) {
     unget_char_buf = traits_type::to_int_type(s[r - 1]);
   }
@@ -93,7 +100,15 @@ c_streambuf::pbackfail(int_type c) {
 std::streamsize
 c_streambuf::xsputn(const char_type* s, std::streamsize n) {
   PPL_ASSERT(n >= 0);
-  const size_t r = cb_write(s, static_cast<size_t>(n));
+  const size_t sz_n = static_cast<size_t>(n);
+  size_t r = 0;
+  while (r < sz_n) {
+    const size_t written = cb_write(s + r, sz_n - r);
+    if (written == 0) {
+      break;
+    }
+    r += written;
+  }
   return static_cast<std::streamsize>(r);
 }
 

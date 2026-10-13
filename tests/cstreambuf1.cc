@@ -686,6 +686,146 @@ zero_callback_bulk_write_stops_without_consuming_later_bytes() {
     && buffer.output() == "Z";
 }
 
+
+class Finite_Chunk_Read_Buffer : public c_streambuf {
+public:
+  Finite_Chunk_Read_Buffer(const std::string& input, std::size_t chunk)
+    : input_(input), position_(0), chunk_(chunk) {}
+
+private:
+  std::size_t cb_read(char* output, std::size_t requested) override {
+    const std::size_t count
+      = std::min({requested, chunk_, input_.size() - position_});
+    if (count != 0) {
+      std::memcpy(output, input_.data() + position_, count);
+      position_ += count;
+    }
+    return count;
+  }
+
+  std::string input_;
+  std::size_t position_;
+  std::size_t chunk_;
+};
+
+class Finite_Chunk_Write_Buffer : public c_streambuf {
+public:
+  Finite_Chunk_Write_Buffer(std::size_t capacity, std::size_t chunk)
+    : capacity_(capacity), chunk_(chunk) {}
+  const std::string& output() const { return output_; }
+
+private:
+  std::size_t cb_write(const char* input, std::size_t requested) override {
+    const std::size_t count = std::min({requested, chunk_, capacity_});
+    if (count != 0) {
+      output_.append(input, count);
+      capacity_ -= count;
+    }
+    return count;
+  }
+
+  std::size_t capacity_;
+  std::size_t chunk_;
+  std::string output_;
+};
+
+bool
+chunked_bulk_reads_match_single_character_successes() {
+  for (std::size_t chunk : {1U, 2U}) {
+    for (bool peek : {false, true}) {
+      Finite_Chunk_Read_Buffer bulk("abcdZ", chunk);
+      Finite_Chunk_Read_Buffer singles("abcdZ", chunk);
+      for (char expected : std::string("abcd")) {
+        if (singles.sbumpc() != Character_Traits::to_int_type(expected)) {
+          return false;
+        }
+      }
+      if (peek && bulk.sgetc() != Character_Traits::to_int_type('a')) {
+        return false;
+      }
+      char output[5] = {'x', 'x', 'x', 'x', 'G'};
+      if (bulk.sgetn(output, 4) != 4
+          || std::memcmp(output, "abcd", 4) != 0 || output[4] != 'G'
+          || bulk.sbumpc() != Character_Traits::to_int_type('Z')
+          || singles.sbumpc() != Character_Traits::to_int_type('Z')) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+partial_bulk_reads_stop_at_actual_end() {
+  for (std::size_t chunk : {1U, 2U}) {
+    Finite_Chunk_Read_Buffer buffer("ab", chunk);
+    char output[5] = {'x', 'x', 'x', 'x', 'G'};
+    if (buffer.sgetn(output, 4) != 2 || output[0] != 'a' || output[1] != 'b'
+        || output[2] != 'x' || output[3] != 'x' || output[4] != 'G'
+        || !Character_Traits::eq_int_type(buffer.sbumpc(),
+                                         Character_Traits::eof())) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+chunked_bulk_writes_match_single_character_successes() {
+  for (std::size_t chunk : {1U, 2U}) {
+    Finite_Chunk_Write_Buffer bulk(5, chunk), singles(5, chunk);
+    for (char expected : std::string("ABCD")) {
+      if (singles.sputc(expected) != Character_Traits::to_int_type(expected)) {
+        return false;
+      }
+    }
+    if (bulk.sputn("ABCD", 4) != 4 || bulk.output() != "ABCD"
+        || singles.output() != "ABCD"
+        || bulk.sputc('Z') != Character_Traits::to_int_type('Z')
+        || bulk.output() != "ABCDZ") {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+partial_bulk_writes_stop_at_actual_failure() {
+  for (std::size_t chunk : {1U, 2U}) {
+    Finite_Chunk_Write_Buffer buffer(2, chunk);
+    if (buffer.sputn("ABCD", 4) != 2 || buffer.output() != "AB"
+        || !Character_Traits::eq_int_type(buffer.sputc('Z'),
+                                         Character_Traits::eof())
+        || buffer.output() != "AB") {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+stream_reads_from_chunked_callbacks_preserve_state() {
+  Finite_Chunk_Read_Buffer buffer("abcdZ", 1);
+  std::istream input(&buffer);
+  char output[5] = {'x', 'x', 'x', 'x', 'G'};
+  input.read(output, 4);
+  return input.good() && input.gcount() == 4
+    && std::memcmp(output, "abcd", 4) == 0 && output[4] == 'G'
+    && input.get() == Character_Traits::to_int_type('Z') && input.good();
+}
+
+bool
+stream_writes_to_chunked_callbacks_preserve_state() {
+  Finite_Chunk_Write_Buffer buffer(5, 1);
+  std::ostream output(&buffer);
+  output.write("ABCD", 4);
+  if (!output.good() || buffer.output() != "ABCD") {
+    return false;
+  }
+  output.put('Z');
+  return output.good() && buffer.output() == "ABCDZ";
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -713,4 +853,10 @@ BEGIN_MAIN
   DO_TEST(stdio_numeric_parsers_preserve_trailing_input);
   DO_TEST(zero_callback_bulk_read_stops_without_consuming_later_input);
   DO_TEST(zero_callback_bulk_write_stops_without_consuming_later_bytes);
+  DO_TEST(chunked_bulk_reads_match_single_character_successes);
+  DO_TEST(partial_bulk_reads_stop_at_actual_end);
+  DO_TEST(chunked_bulk_writes_match_single_character_successes);
+  DO_TEST(partial_bulk_writes_stop_at_actual_failure);
+  DO_TEST(stream_reads_from_chunked_callbacks_preserve_state);
+  DO_TEST(stream_writes_to_chunked_callbacks_preserve_state);
 END_MAIN
