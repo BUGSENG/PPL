@@ -489,6 +489,203 @@ signed_gcd_equalities_and_pending_cuts() {
   return true;
 }
 
+
+// A ray or line is not, by itself, an integer-feasibility certificate.
+// The literal equations and witnesses below decide the integer question
+// independently of Polyhedron's MIP fallback and generator normalization.
+template <typename PH>
+bool
+check_unbounded_integer_geometry(const PH& generated,
+                                  const PH& constrained,
+                                  bool expected,
+                                  const Generator& witness) {
+  for (unsigned history = 0; history != 3; ++history) {
+    PH actual(history == 1 ? constrained : generated);
+    if (history == 2)
+      actual.constraints();
+    // Query first: equality and boundedness observers may change caches.
+    const bool observed = actual.contains_integer_point();
+    if (observed != expected || actual != constrained || !actual.OK()
+        || actual.is_empty() || actual.is_bounded()
+        || (expected && !actual.relation_with(witness)
+                           .implies(Poly_Gen_Relation::subsumes()))) {
+      nout << "unbounded integer feasibility: history=" << history
+           << ", expected=" << expected << ", observed=" << observed << endl;
+      print_constraints(actual, "*** unbounded integer result ***");
+      print_generators(generated, "*** original fractional generators ***");
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+fractional_anchor_signed_rays() {
+  const Variable A(0), B(1);
+  for (int sign : {-1, 1}) {
+    Generator_System gs;
+    gs.set_space_dimension(2);
+    gs.insert(point(sign*A, 2));
+    gs.insert(ray(sign*A));
+    C_Polyhedron constrained(2);
+    constrained.add_constraint(2*sign*A >= 1);
+    constrained.add_constraint(B == 0);
+    // sign*A=1 is reached after a half-unit step along the ray.
+    if (!check_unbounded_integer_geometry(C_Polyhedron(gs), constrained,
+                                           true, point(sign*A)))
+      return false;
+  }
+  return true;
+}
+
+bool
+fractional_transverse_ray_obstruction() {
+  const Variable A(0), B(1);
+  for (int sign : {-1, 1}) {
+    Generator_System gs;
+    gs.set_space_dimension(2);
+    gs.insert(point(sign*B, 2));
+    gs.insert(ray(A));
+    C_Polyhedron constrained(2);
+    constrained.add_constraint(A >= 0);
+    constrained.add_constraint(2*B == sign);
+    // Every point has B=sign/2, excluding integer pairs regardless of A.
+    if (!check_unbounded_integer_geometry(C_Polyhedron(gs), constrained,
+                                           false, point(sign*B, 2)))
+      return false;
+  }
+  return true;
+}
+
+bool
+coprime_skew_line_integer_witness() {
+  const Variable A(0), B(1);
+  Generator_System gs;
+  gs.set_space_dimension(2);
+  gs.insert(point(A, 3));
+  gs.insert(line(2*A + 3*B));
+  C_Polyhedron constrained(2);
+  constrained.add_constraint(3*A - 2*B == 1);
+  // At line parameter 1/3 the fractional anchor reaches (1,1).
+  return check_unbounded_integer_geometry(C_Polyhedron(gs), constrained,
+                                           true, point(A + B));
+}
+
+bool
+skew_line_integer_offset_obstruction() {
+  const Variable A(0), B(1);
+  Generator_System gs;
+  gs.set_space_dimension(2);
+  gs.insert(point(A, 2));
+  gs.insert(line(A + B));
+  C_Polyhedron constrained(2);
+  constrained.add_constraint(2*A - 2*B == 1);
+  // The left side is even on every integer pair, whereas the offset is odd.
+  return check_unbounded_integer_geometry(C_Polyhedron(gs), constrained,
+                                           false, point(A, 2));
+}
+
+bool
+fractional_anchor_two_axis_rays() {
+  const Variable A(0), B(1);
+  Generator_System gs;
+  gs.set_space_dimension(2);
+  gs.insert(point(A + B, 2));
+  gs.insert(ray(A));
+  gs.insert(ray(B));
+  C_Polyhedron constrained(2);
+  constrained.add_constraint(2*A >= 1);
+  constrained.add_constraint(2*B >= 1);
+  // Half a step along each independent ray gives the integer point (1,1).
+  return check_unbounded_integer_geometry(C_Polyhedron(gs), constrained,
+                                           true, point(A + B));
+}
+
+bool
+fractional_anchor_coupled_rays() {
+  const Variable A(0), B(1);
+  Generator_System gs;
+  gs.set_space_dimension(2);
+  gs.insert(point(A, 2));
+  gs.insert(ray(A + 2*B));
+  gs.insert(ray(A - 2*B));
+  C_Polyhedron constrained(2);
+  constrained.add_constraint(2*A - B >= 1);
+  constrained.add_constraint(2*A + B >= 1);
+  // Quarter steps along both rays cancel B and produce (1,0).
+  return check_unbounded_integer_geometry(C_Polyhedron(gs), constrained,
+                                           true, point(A));
+}
+
+bool
+free_coordinate_preserves_diophantine_feasibility() {
+  const Variable A(0), B(1), C(2);
+  for (bool feasible : {false, true}) {
+    Generator_System gs;
+    gs.set_space_dimension(2);
+    gs.insert(point(A, feasible ? 3 : 2));
+    gs.insert(line(feasible ? Linear_Expression(2*A + 3*B)
+                            : Linear_Expression(A + B)));
+    gs.insert(line(C));
+    gs.set_space_dimension(3);
+    C_Polyhedron constrained(3);
+    if (feasible)
+      constrained.add_constraint(3*A - 2*B == 1);
+    else
+      constrained.add_constraint(2*A - 2*B == 1);
+    // A free C changes neither the witness (1,1,0) nor the parity obstruction.
+    if (!check_unbounded_integer_geometry(C_Polyhedron(gs), constrained,
+                                           feasible, point(A + B)))
+      return false;
+  }
+  return true;
+}
+
+bool
+open_ray_integer_witness_and_pending_cut() {
+  const Variable A(0), B(1);
+  Generator_System gs;
+  gs.set_space_dimension(2);
+  gs.insert(closure_point(Linear_Expression(0)));
+  gs.insert(point(A, 2));
+  gs.insert(ray(A));
+  NNC_Polyhedron generated(gs);
+  NNC_Polyhedron constrained(2);
+  constrained.add_constraint(A > 0);
+  constrained.add_constraint(B == 0);
+  if (!check_unbounded_integer_geometry(generated, constrained,
+                                         true, point(A)))
+    return false;
+  // Populate the unbounded representation before a strict pending cut.
+  generated.generators();
+  generated.add_constraint(A < 1);
+  constrained.add_constraint(A < 1);
+  const bool contains = generated.contains_integer_point();
+  // The original ray has become the open segment 0<A<1: it is nonempty,
+  // but neither integer endpoint is included and no interior integer exists.
+  return !contains && generated == constrained && !generated.is_empty()
+    && generated.is_bounded() && generated.OK()
+    && generated.relation_with(point(A, 2))
+         .implies(Poly_Gen_Relation::subsumes());
+}
+
+bool
+open_transverse_strip_with_line() {
+  const Variable A(0), B(1);
+  Generator_System gs;
+  gs.set_space_dimension(2);
+  gs.insert(closure_point(B, 3));
+  gs.insert(closure_point(2*B, 3));
+  gs.insert(point(B, 2));
+  gs.insert(line(A));
+  NNC_Polyhedron constrained(2);
+  constrained.add_constraint(3*B > 1);
+  constrained.add_constraint(3*B < 2);
+  // The unbounded A coordinate cannot repair the open fractional B strip.
+  return check_unbounded_integer_geometry(NNC_Polyhedron(gs), constrained,
+                                           false, point(B, 2));
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -511,4 +708,13 @@ BEGIN_MAIN
   DO_TEST(strict_rational_generator_and_cut_history);
   DO_TEST(nonstrict_signed_gcd_strips);
   DO_TEST(signed_gcd_equalities_and_pending_cuts);
+  DO_TEST(fractional_anchor_signed_rays);
+  DO_TEST(fractional_transverse_ray_obstruction);
+  DO_TEST(coprime_skew_line_integer_witness);
+  DO_TEST(skew_line_integer_offset_obstruction);
+  DO_TEST(fractional_anchor_two_axis_rays);
+  DO_TEST(fractional_anchor_coupled_rays);
+  DO_TEST(free_coordinate_preserves_diophantine_feasibility);
+  DO_TEST(open_ray_integer_witness_and_pending_cut);
+  DO_TEST(open_transverse_strip_with_line);
 END_MAIN

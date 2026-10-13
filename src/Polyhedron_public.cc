@@ -620,8 +620,11 @@ PPL::Polyhedron::contains_integer_point() const {
     return false;
   }
 
-  // FIXME: do also exploit info regarding rays and lines, if possible.
-  // Is any integer point already available?
+  // An integral point generator is an immediate witness.  A ray or line
+  // alone is insufficient: its rational affine offset can miss the integer
+  // lattice.  The remaining cases are decided by the MIP fallback below.
+  // FIXME: use rays and lines to construct further integer witnesses without
+  // invoking MIP, where their affine offsets permit it.
   PPL_ASSERT(!has_pending_constraints());
   if (generators_are_up_to_date()) {
     for (dimension_type i = gen_sys.num_rows(); i-- > 0; ) {
