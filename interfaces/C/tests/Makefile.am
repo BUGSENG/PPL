@@ -101,8 +101,8 @@ formatted_output.c \
 print_to_buffer.h \
 print_to_buffer.c
 
-# Dummy C++ source to cause C++ linking.
-# FIXME: why isn't enough to do this for libppl_c_tests.a?
+# A consumer selects its linker from its own sources, independently of
+# libppl_c_tests.a. Keep a dummy C++ source for this executable's link rule.
 nodist_EXTRA_formatted_output_SOURCES = \
 dummy.cc
 
@@ -136,24 +136,21 @@ nodist_EXTRA_powersets_SOURCES = dummy.cc
 pip_test_SOURCES = \
 pip_test.c
 
-# Dummy C++ source to cause C++ linking.
-# FIXME: why isn't enough to do this for libppl_c_tests.a?
+# Select this executable's C++ linker independently of the helper archive.
 nodist_EXTRA_pip_test_SOURCES = \
 dummy.cc
 
 watchdog1_SOURCES = \
 watchdog1.c
 
-# Dummy C++ source to cause C++ linking.
-# FIXME: why isn't enough to do this for libppl_c_tests.a?
+# Select this executable's C++ linker independently of the helper archive.
 nodist_EXTRA_watchdog1_SOURCES = \
 dummy.cc
 
 weightwatch1_SOURCES = \
 weightwatch1.c
 
-# Dummy C++ source to cause C++ linking.
-# FIXME: why isn't enough to do this for libppl_c_tests.a?
+# Select this executable's C++ linker independently of the helper archive.
 nodist_EXTRA_weightwatch1_SOURCES = \
 dummy.cc
 
