@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <vector>
+#include <array>
 
 namespace {
 
@@ -268,6 +269,124 @@ bool matched_and_distinct_dimension_truths() {
     && constraint_accepts(truth[2], {mpq_class(1), mpq_class(-2), mpq_class(3)});
 }
 
+// A closed half-plane slice with a free third coordinate has an independent
+// generator description: (1/2,-1/3,0) + s*(1,0,0) + t*(0,0,1), s>=0.
+bool
+constraint_system_representation_preserves_rational_halfplane() {
+  const Variable A(0), B(1), C(2);
+  Generator_System generators;
+  generators.insert(point(3*A - 2*B, 6));
+  generators.insert(ray(A));
+  generators.insert(line(C));
+  const C_Polyhedron expected(generators);
+  for (Representation initial : {DENSE, SPARSE}) {
+    Constraint_System source(initial);
+    source.insert(2*A >= 1);
+    source.insert(3*B == -1);
+    source.set_space_dimension(3);
+    const Constraint_System saved(source);
+    const Representation other = initial == DENSE ? SPARSE : DENSE;
+    for (Representation rep : {initial, other, other, initial}) {
+      source.set_representation(rep);
+      if (source.representation() != rep || source.space_dimension() != 3
+          || source.empty() || !source.OK() || C_Polyhedron(source) != expected)
+        return false;
+      unsigned rows = 0;
+      for (const Constraint& row : source) {
+        if (row.representation() != rep || row.space_dimension() != 3
+            || row.is_tautological() || !row.OK())
+          return false;
+        ++rows;
+      }
+      if (rows != 2)
+        return false;
+    }
+    if (saved.representation() != initial || !saved.OK()
+        || C_Polyhedron(saved) != expected)
+      return false;
+  }
+  return true;
+}
+
+bool
+constraint_system_conversion_preserves_strict_endpoints() {
+  const Variable A(0), B(1);
+  Generator_System generators;
+  generators.insert(closure_point(B, 2));
+  generators.insert(point(2*A + B, 2));
+  const NNC_Polyhedron expected(generators);
+  for (Representation rep : {DENSE, SPARSE}) {
+    Constraint_System donor(rep);
+    donor.insert(A > 0);
+    donor.insert(A <= 1);
+    donor.insert(2*B == 1);
+    const Representation other = rep == DENSE ? SPARSE : DENSE;
+    Constraint_System copy(donor, other);
+    donor.clear();
+    donor.insert(Linear_Expression::zero() == 1);
+    copy.set_representation(rep);
+    const NNC_Polyhedron actual(copy);
+    if (copy.representation() != rep || copy.space_dimension() != 2
+        || !copy.has_strict_inequalities() || !copy.OK() || actual != expected
+        || !NNC_Polyhedron(donor).is_empty())
+      return false;
+    // Literal witnesses distinguish both endpoints and the interior.
+    const std::array<Generator, 4> witnesses = {{
+      point(B, 2), point(A + B, 2), point(2*A + B, 2), point(3*A + B, 2)}};
+    const std::array<bool, 4> contained = {{false, true, true, false}};
+    for (std::size_t i = 0; i != witnesses.size(); ++i) {
+      Generator_System singleton(witnesses[i]);
+      if (actual.contains(NNC_Polyhedron(singleton)) != contained[i])
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+constraint_iterator_assignment_rebinds_owner_and_position() {
+  const Variable A(0), B(1), D(3);
+  Constraint_System first(DENSE);
+  first.insert(Linear_Expression::zero() >= 0);
+  first.insert(A > 0);
+  first.insert(A + B <= 3);
+  Constraint_System second(SPARSE);
+  second.insert(D == 7);
+  Constraint_System::const_iterator assigned;
+  unsigned rows = 0;
+  for (Constraint_System::const_iterator i = first.begin();
+       i != first.end(); ++i) {
+    if (&(assigned = i) != &assigned || assigned != i
+        || &*assigned != assigned.operator->()
+        || !assigned->is_equal_to(*i))
+      return false;
+    const Constraint_System::const_iterator& alias = assigned;
+    assigned = alias;
+    if (assigned != i || assigned->is_tautological())
+      return false;
+    Constraint_System::const_iterator next = assigned;
+    const Constraint_System::const_iterator previous = next++;
+    if (previous != i)
+      return false;
+    ++assigned;
+    if (assigned != next)
+      return false;
+    ++rows;
+  }
+  if (rows != 2)
+    return false;
+  assigned = second.begin();
+  if (!assigned->is_equality() || assigned->space_dimension() != 4
+      || assigned->coefficient(D) != 1 || assigned->coefficient(A) != 0
+      || assigned->inhomogeneous_term() != -7)
+    return false;
+  ++assigned;
+  if (assigned != second.end())
+    return false;
+  assigned = first.end();
+  return assigned == first.end() && first.OK() && second.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -283,4 +402,7 @@ BEGIN_MAIN
   DO_TEST(equality_sign_and_offset);
   DO_TEST(same_physical_row_different_topology);
   DO_TEST(matched_and_distinct_dimension_truths);
+  DO_TEST(constraint_system_representation_preserves_rational_halfplane);
+  DO_TEST(constraint_system_conversion_preserves_strict_endpoints);
+  DO_TEST(constraint_iterator_assignment_rebinds_owner_and_position);
 END_MAIN
