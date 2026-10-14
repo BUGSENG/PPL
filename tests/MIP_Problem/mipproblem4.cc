@@ -21,6 +21,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <memory>
+#include <climits>
+#include <sstream>
+#include <vector>
 
 namespace {
 
@@ -1089,6 +1092,427 @@ bool dependent_equalities_clear_rebuild_sparse_history() {
   return true;
 }
 
+// These checks use only a strict lower bound: every public input constraint
+// is owned by the problem, and a selected 4097-bit coefficient needs at least
+// ceil(4097/CHAR_BIT) bytes outside its fixed-size Constraint object.
+// Vector growth, tableau shape and GMP allocation rounding are unspecified.
+bool
+frontier_memory_bounds(const MIP_Problem& problem, std::size_t constraints,
+                       memory_size_type coefficient_bytes = 0) {
+  const memory_size_type external = problem.external_memory_in_bytes();
+  const memory_size_type total = problem.total_memory_in_bytes();
+  const memory_size_type lower_bound
+    = constraints * sizeof(Constraint) + coefficient_bytes;
+  nout << "MIP memory: external=" << external
+       << ", owned lower bound=" << lower_bound << endl;
+  return problem.OK() && external >= lower_bound
+    && total == sizeof(problem) + external
+    && problem.external_memory_in_bytes() == external
+    && problem.total_memory_in_bytes() == total;
+}
+
+bool
+frontier_value(const MIP_Problem& problem, Coefficient_traits::const_reference n,
+               Coefficient_traits::const_reference d) {
+  Coefficient actual_n, actual_d;
+  problem.optimal_value(actual_n, actual_d);
+  return actual_d > 0 && d*actual_n == n*actual_d;
+}
+
+bool
+frontier_iterator_values(const MIP_Problem& problem,
+                         const std::vector<Constraint>& expected) {
+  const auto begin = problem.constraints_begin();
+  const auto end = problem.constraints_end();
+  using Difference = MIP_Problem::const_iterator::difference_type;
+  const Difference size = static_cast<Difference>(expected.size());
+  if (end - begin != size || begin - end != -size
+      || begin + size != end || end - size != begin
+      || begin + 0 != begin || end - 0 != end) {
+    return false;
+  }
+  for (Difference i = 0; i < size; ++i) {
+    auto forward = begin + i;
+    auto backward = end - (size - i);
+    if (forward != backward || !forward->is_equal_to(expected[static_cast<std::size_t>(i)])
+        || !(*backward).is_equal_to(expected[static_cast<std::size_t>(i)])) {
+      return false;
+    }
+    auto offset = end;
+    if (&(offset += i - size) != &offset || offset != forward
+        || &(offset -= i - size) != &offset || offset != end) {
+      return false;
+    }
+    offset = begin;
+    if (&(offset += i) != &offset || offset != forward
+        || &(offset -= i) != &offset || offset != begin) {
+      return false;
+    }
+    const auto old_forward = forward++;
+    if (old_forward != begin + i || forward != begin + (i + 1)) {
+      return false;
+    }
+    if (&(--forward) != &forward || forward != old_forward) {
+      return false;
+    }
+    backward = end - i;
+    const auto old_backward = backward--;
+    if (old_backward != end - i || backward != end - (i + 1)
+        || !(old_backward != backward)) {
+      return false;
+    }
+    if (&(++backward) != &backward || backward != old_backward) {
+      return false;
+    }
+  }
+  return true;
+}
+
+std::vector<Constraint>
+frontier_input_sequence(const MIP_Problem& problem) {
+  std::vector<Constraint> sequence;
+  for (auto i = problem.constraints_begin(), end = problem.constraints_end();
+       i != end; ++i) {
+    sequence.push_back(*i);
+  }
+  return sequence;
+}
+
+bool
+constraint_iterator_random_access_pending() {
+  const Variable A(0), B(1), C(2);
+  MIP_Problem problem(3);
+  const std::vector<Constraint> inputs
+    = {A >= -3, B <= 5, C == A + B, A + B <= 2};
+  for (const Constraint& input : inputs) {
+    problem.add_constraint(input);
+  }
+  // Establish the complete input multiset independently of traversal order.
+  const auto sequence = frontier_input_sequence(problem);
+  if (sequence.size() != inputs.size()) {
+    return false;
+  }
+  for (const Constraint& input : inputs) {
+    unsigned occurrences = 0;
+    for (const Constraint& observed : sequence) {
+      if (observed.is_equal_to(input)) {
+        ++occurrences;
+      }
+    }
+    if (occurrences != 1) {
+      return false;
+    }
+  }
+  return frontier_iterator_values(problem, sequence)
+    && frontier_memory_bounds(problem, inputs.size());
+}
+
+bool
+constraint_iterator_copy_and_pending_solve() {
+  const Variable A(0), B(1);
+  MIP_Problem problem(2);
+  problem.add_constraint(A >= 0);
+  problem.add_constraint(B >= 0);
+  problem.add_constraint(2*A + B <= 5);
+  problem.set_objective_function(A + B);
+  auto sequence = frontier_input_sequence(problem);
+  if (!frontier_iterator_values(problem, sequence)
+      || problem.solve() != OPTIMIZED_MIP_PROBLEM
+      || !frontier_value(problem, Coefficient(5), Coefficient(1))
+      || !frontier_iterator_values(problem, sequence)) {
+    return false;
+  }
+  MIP_Problem copy(problem);
+  if (!frontier_iterator_values(copy, sequence)) {
+    return false;
+  }
+  problem.add_constraint(B <= 1);
+  const auto tightened = frontier_input_sequence(problem);
+  if (tightened.size() != sequence.size() + 1
+      || !frontier_iterator_values(problem, tightened)
+      || !frontier_iterator_values(copy, sequence)
+      || problem.solve() != OPTIMIZED_MIP_PROBLEM
+      || !frontier_value(problem, Coefficient(3), Coefficient(1))) {
+    return false;
+  }
+  return frontier_iterator_values(problem, tightened)
+    && frontier_iterator_values(copy, sequence)
+    && copy.solve() == OPTIMIZED_MIP_PROBLEM
+    && frontier_value(copy, Coefficient(5), Coefficient(1));
+}
+
+bool
+memory_trivial_and_clear_reuse() {
+  MIP_Problem problem;
+  const std::vector<Constraint> empty;
+  if (!frontier_iterator_values(problem, empty)
+      || !frontier_memory_bounds(problem, 0)
+      || problem.solve() != OPTIMIZED_MIP_PROBLEM
+      || !frontier_value(problem, Coefficient(0), Coefficient(1))
+      || !frontier_memory_bounds(problem, 0)) {
+    return false;
+  }
+  problem.add_space_dimensions_and_embed(19);
+  const Variable S(18);
+  problem.add_constraint(S >= -2);
+  problem.add_constraint(S <= 3);
+  problem.set_objective_function(2*S + 1);
+  if (problem.solve() != OPTIMIZED_MIP_PROBLEM
+      || !frontier_value(problem, Coefficient(7), Coefficient(1))
+      || !frontier_memory_bounds(problem, 2)) {
+    return false;
+  }
+  problem.clear();
+  return problem.space_dimension() == 0
+    && problem.integer_space_dimensions().empty()
+    && frontier_iterator_values(problem, empty)
+    && frontier_memory_bounds(problem, 0)
+    && problem.solve() == OPTIMIZED_MIP_PROBLEM
+    && frontier_value(problem, Coefficient(0), Coefficient(1));
+}
+
+bool
+memory_multiprecision_pending_copy() {
+  const Variable A(0);
+  Coefficient large(1);
+  mul_2exp_assign(large, large, 4096);
+  const memory_size_type coefficient_bytes = (4097 + CHAR_BIT - 1) / CHAR_BIT;
+  std::unique_ptr<MIP_Problem> source(new MIP_Problem(1));
+  source->add_constraint(A >= large);
+  source->add_constraint(A <= large + 2);
+  source->set_objective_function(3*A + 1);
+  if (!frontier_memory_bounds(*source, 2, coefficient_bytes)) {
+    return false;
+  }
+  MIP_Problem copy(*source);
+  source.reset();
+  if (!frontier_memory_bounds(copy, 2, coefficient_bytes)
+      || copy.solve() != OPTIMIZED_MIP_PROBLEM
+      || !frontier_value(copy, 3*large + 7, Coefficient(1))
+      || !frontier_memory_bounds(copy, 2, coefficient_bytes)) {
+    return false;
+  }
+  copy.add_constraint(A <= large + 1);
+  return frontier_memory_bounds(copy, 3, coefficient_bytes)
+    && copy.solve() == OPTIMIZED_MIP_PROBLEM
+    && frontier_value(copy, 3*large + 4, Coefficient(1))
+    && frontier_memory_bounds(copy, 3, coefficient_bytes);
+}
+
+bool
+memory_rational_solve_and_pending_bound() {
+  const Variable A(0);
+  MIP_Problem problem(1);
+  problem.add_constraint(A >= 0);
+  problem.add_constraint(2*A <= 5);
+  problem.set_objective_function(3*A + 1);
+  if (!frontier_memory_bounds(problem, 2)
+      || problem.solve() != OPTIMIZED_MIP_PROBLEM
+      || !frontier_value(problem, Coefficient(17), Coefficient(2))
+      || !frontier_memory_bounds(problem, 2)) {
+    return false;
+  }
+  const Generator saved = problem.optimizing_point();
+  const memory_size_type stable = problem.external_memory_in_bytes();
+  if (saved != point(5*A, 2)
+      || problem.external_memory_in_bytes() != stable) {
+    return false;
+  }
+  problem.add_constraint(A <= 2);
+  return frontier_memory_bounds(problem, 3)
+    && problem.solve() == OPTIMIZED_MIP_PROBLEM
+    && frontier_value(problem, Coefficient(7), Coefficient(1))
+    && problem.optimizing_point() == point(2*A)
+    && saved == point(5*A, 2)
+    && frontier_memory_bounds(problem, 3);
+}
+
+bool
+memory_branch_and_bound_copy_history() {
+  const Variable A(0), B(1);
+  MIP_Problem problem(2);
+  problem.add_constraint(A >= 0);
+  problem.add_constraint(B >= 0);
+  problem.add_constraint(2*A <= 5);
+  problem.add_constraint(2*B <= 5);
+  problem.add_constraint(2*A + 2*B <= 7);
+  problem.add_to_integer_space_dimensions(Variables_Set(A, B));
+  problem.set_objective_function(3*A + 2*B);
+  // Enumerating A,B in {0,1,2} with A+B <= 3 gives unique optimum (2,1).
+  if (!frontier_memory_bounds(problem, 5)
+      || problem.solve() != OPTIMIZED_MIP_PROBLEM
+      || !frontier_value(problem, Coefficient(8), Coefficient(1))
+      || problem.optimizing_point() != point(2*A + B)
+      || !frontier_memory_bounds(problem, 5)) {
+    return false;
+  }
+  MIP_Problem copy(problem);
+  problem.add_constraint(A <= 1);
+  return frontier_memory_bounds(problem, 6)
+    && frontier_memory_bounds(copy, 5)
+    && problem.solve() == OPTIMIZED_MIP_PROBLEM
+    && frontier_value(problem, Coefficient(7), Coefficient(1))
+    && problem.optimizing_point() == point(A + 2*B)
+    && copy.solve() == OPTIMIZED_MIP_PROBLEM
+    && frontier_value(copy, Coefficient(8), Coefficient(1))
+    && frontier_memory_bounds(problem, 6)
+    && frontier_memory_bounds(copy, 5);
+}
+
+bool
+memory_infeasible_and_unbounded_states() {
+  const Variable A(0);
+  MIP_Problem infeasible(1);
+  infeasible.add_constraint(A <= 0);
+  infeasible.add_constraint(A >= 1);
+  if (!frontier_memory_bounds(infeasible, 2)
+      || infeasible.solve() != UNFEASIBLE_MIP_PROBLEM
+      || !frontier_memory_bounds(infeasible, 2)) {
+    return false;
+  }
+  MIP_Problem copy(infeasible);
+  if (!frontier_memory_bounds(copy, 2)
+      || copy.solve() != UNFEASIBLE_MIP_PROBLEM) {
+    return false;
+  }
+  MIP_Problem unbounded(1);
+  unbounded.add_constraint(A >= 0);
+  unbounded.set_objective_function(A);
+  if (!frontier_memory_bounds(unbounded, 1)
+      || unbounded.solve() != UNBOUNDED_MIP_PROBLEM
+      || !frontier_memory_bounds(unbounded, 1)) {
+    return false;
+  }
+  unbounded.add_constraint(2*A <= 3);
+  return frontier_memory_bounds(unbounded, 2)
+    && unbounded.solve() == OPTIMIZED_MIP_PROBLEM
+    && frontier_value(unbounded, Coefficient(3), Coefficient(2))
+    && frontier_memory_bounds(unbounded, 2)
+    && infeasible.solve() == UNFEASIBLE_MIP_PROBLEM
+    && copy.solve() == UNFEASIBLE_MIP_PROBLEM;
+}
+
+bool
+namespace_swap_pending_and_solved_metadata() {
+  const Variable A(0), B(1);
+  MIP_Problem solved(1);
+  solved.add_constraint(A >= 0);
+  solved.add_constraint(2*A <= 5);
+  solved.add_to_integer_space_dimensions(Variables_Set(A));
+  solved.set_objective_function(3*A + 1);
+  solved.set_control_parameter(MIP_Problem::PRICING_TEXTBOOK);
+  if (solved.solve() != OPTIMIZED_MIP_PROBLEM
+      || !frontier_value(solved, Coefficient(7), Coefficient(1))) {
+    return false;
+  }
+  MIP_Problem pending(2);
+  pending.add_constraint(B >= -3);
+  pending.add_constraint(B <= 4);
+  pending.set_objective_function(2*B - 1);
+  pending.set_optimization_mode(MINIMIZATION);
+  const auto solved_inputs = frontier_input_sequence(solved);
+  const auto pending_inputs = frontier_input_sequence(pending);
+  const memory_size_type solved_bytes = solved.external_memory_in_bytes();
+  const memory_size_type pending_bytes = pending.external_memory_in_bytes();
+  Parma_Polyhedra_Library::swap(solved, pending);
+  if (solved.space_dimension() != 2 || pending.space_dimension() != 1
+      || solved.optimization_mode() != MINIMIZATION
+      || pending.optimization_mode() != MAXIMIZATION
+      || !solved.integer_space_dimensions().empty()
+      || pending.integer_space_dimensions() != Variables_Set(A)
+      || pending.get_control_parameter(MIP_Problem::PRICING)
+           != MIP_Problem::PRICING_TEXTBOOK
+      || solved.external_memory_in_bytes() != pending_bytes
+      || pending.external_memory_in_bytes() != solved_bytes
+      || !frontier_iterator_values(solved, pending_inputs)
+      || !frontier_iterator_values(pending, solved_inputs)
+      || !frontier_value(pending, Coefficient(7), Coefficient(1))
+      || solved.solve() != OPTIMIZED_MIP_PROBLEM
+      || !frontier_value(solved, Coefficient(-7), Coefficient(1))) {
+    return false;
+  }
+  const memory_size_type before_self = pending.external_memory_in_bytes();
+  Parma_Polyhedra_Library::swap(pending, pending);
+  return pending.external_memory_in_bytes() == before_self
+    && frontier_value(pending, Coefficient(7), Coefficient(1))
+    && frontier_memory_bounds(solved, 2)
+    && frontier_memory_bounds(pending, 2);
+}
+
+bool
+ostream_problem_metadata_and_const_observation() {
+  const Variable A(0);
+  MIP_Problem problem(1);
+  problem.add_constraint(A >= 0);
+  problem.add_constraint(A <= 2);
+  problem.add_to_integer_space_dimensions(Variables_Set(A));
+  problem.set_objective_function(3*A + 1);
+  problem.set_optimization_mode(MINIMIZATION);
+  const MIP_Problem& observed = problem;
+  std::ostringstream pending;
+  Parma_Polyhedra_Library::IO_Operators::operator<<(pending, observed);
+  const std::string text = pending.str();
+  for (const char* field : {"Constraints:", "A >= 0", "-A >= -2",
+                            "Objective function: 3*A + 1",
+                            "Optimization mode: MINIMIZATION",
+                            "Integer variables: { A }"}) {
+    if (text.find(field) == std::string::npos) {
+      nout << text << endl;
+      return false;
+    }
+  }
+  if (problem.solve() != OPTIMIZED_MIP_PROBLEM
+      || !frontier_value(problem, Coefficient(1), Coefficient(1))) {
+    return false;
+  }
+  std::ostringstream solved;
+  Parma_Polyhedra_Library::IO_Operators::operator<<(solved, observed);
+  if (solved.str() != text) {
+    return false;
+  }
+  problem.set_optimization_mode(MAXIMIZATION);
+  std::ostringstream changed;
+  Parma_Polyhedra_Library::IO_Operators::operator<<(changed, observed);
+  return changed.str().find("Optimization mode: MAXIMIZATION")
+      != std::string::npos
+    && changed.str().find("Optimization mode: MINIMIZATION")
+      == std::string::npos
+    && problem.solve() == OPTIMIZED_MIP_PROBLEM
+    && frontier_value(problem, Coefficient(7), Coefficient(1));
+}
+
+bool
+memory_loaded_solved_multiprecision_history() {
+  const Variable A(0);
+  Coefficient large(1);
+  mul_2exp_assign(large, large, 4096);
+  const memory_size_type coefficient_bytes = (4097 + CHAR_BIT - 1) / CHAR_BIT;
+  MIP_Problem original(1);
+  original.add_constraint(A >= large);
+  original.add_constraint(2*A <= 2*large + 3);
+  original.set_objective_function(2*A - 1);
+  if (original.solve() != OPTIMIZED_MIP_PROBLEM
+      || !frontier_value(original, 2*large + 2, Coefficient(1))) {
+    return false;
+  }
+  std::ostringstream dump;
+  original.ascii_dump(dump);
+  MIP_Problem restored;
+  std::istringstream input(dump.str());
+  if (!restored.ascii_load(input)
+      || !frontier_memory_bounds(restored, 2, coefficient_bytes)
+      || !frontier_value(restored, 2*large + 2, Coefficient(1))) {
+    return false;
+  }
+  restored.add_constraint(A <= large + 1);
+  return frontier_memory_bounds(restored, 3, coefficient_bytes)
+    && restored.solve() == OPTIMIZED_MIP_PROBLEM
+    && frontier_value(restored, 2*large + 1, Coefficient(1))
+    && frontier_value(original, 2*large + 2, Coefficient(1))
+    && frontier_memory_bounds(restored, 3, coefficient_bytes)
+    && frontier_memory_bounds(original, 2, coefficient_bytes);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1133,4 +1557,14 @@ BEGIN_MAIN
   DO_TEST(dependent_equalities_copy_solved_divergence);
   DO_TEST(dependent_equalities_infeasible_cached_history);
   DO_TEST(dependent_equalities_clear_rebuild_sparse_history);
+  DO_TEST(constraint_iterator_random_access_pending);
+  DO_TEST(constraint_iterator_copy_and_pending_solve);
+  DO_TEST(memory_trivial_and_clear_reuse);
+  DO_TEST(memory_multiprecision_pending_copy);
+  DO_TEST(memory_rational_solve_and_pending_bound);
+  DO_TEST(memory_branch_and_bound_copy_history);
+  DO_TEST(memory_infeasible_and_unbounded_states);
+  DO_TEST(namespace_swap_pending_and_solved_metadata);
+  DO_TEST(ostream_problem_metadata_and_const_observation);
+  DO_TEST(memory_loaded_solved_multiprecision_history);
 END_MAIN
