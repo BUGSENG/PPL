@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -944,6 +945,482 @@ bool signed_dyadic_nested_history() {
   return supported_dyadic_remainder_case(7);
 }
 
+
+// These structures expose unsigned representation fields.  Inspecting them
+// neither requires a native arithmetic type in the format nor reads an
+// inactive union member.
+bool
+raw_half_classification() {
+  struct Case {
+    uint16_t word;
+    bool nan;
+    int infinity;
+    int zero;
+  };
+  const std::array<Case, 8> cases = {{
+    {UINT16_C(0x0000), false, 0, 1},
+    {UINT16_C(0x0001), false, 0, 0},
+    {UINT16_C(0x03ff), false, 0, 0},
+    {UINT16_C(0x0400), false, 0, 0},
+    {UINT16_C(0x3c00), false, 0, 0},
+    {UINT16_C(0x7bff), false, 0, 0},
+    {UINT16_C(0x7c00), false, 1, 0},
+    {UINT16_C(0x7e00), true, 0, 0}
+  }};
+  for (const Case& c : cases) {
+    for (const bool negative : {false, true}) {
+      float_ieee754_half value;
+      value.word = static_cast<uint16_t>(
+        c.word | (negative ? UINT16_C(0x8000) : UINT16_C(0)));
+      const int sign = negative ? -1 : 1;
+      if (value.is_nan() != c.nan || value.inf_sign() != sign*c.infinity
+          || value.zero_sign() != sign*c.zero
+          || value.sign_bit() != negative) {
+        return false;
+      }
+    }
+  }
+  // Every payload bit distinguishes a NaN from infinity, including the
+  // quiet bit; the sign has no bearing on the classification.
+  for (unsigned bit = 0; bit != 10; ++bit) {
+    for (const bool negative : {false, true}) {
+      float_ieee754_half value;
+      value.word = static_cast<uint16_t>(UINT16_C(0x7c00)
+        | (UINT16_C(1) << bit) | (negative ? UINT16_C(0x8000) : 0));
+      if (!value.is_nan() || value.inf_sign() != 0
+          || value.zero_sign() != 0) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+raw_half_build() {
+  struct Case {
+    unsigned long mantissa;
+    int exponent;
+    uint16_t word;
+  };
+  // For normal binary16 numbers the leading bit is implicit; at exponent
+  // representation zero the stored ten fraction bits encode subnormals.
+  const std::array<Case, 8> cases = {{
+    {0, -15, UINT16_C(0x0000)},
+    {1, -15, UINT16_C(0x0001)},
+    {1023, -15, UINT16_C(0x03ff)},
+    {1024, -14, UINT16_C(0x0400)},
+    {1024, 0, UINT16_C(0x3c00)},
+    {1536, 0, UINT16_C(0x3e00)},
+    {2047, 15, UINT16_C(0x7bff)},
+    {1024, 16, UINT16_C(0x7c00)}
+  }};
+  for (const Case& c : cases) {
+    for (const bool negative : {false, true}) {
+      mpz_class mantissa(c.mantissa);
+      float_ieee754_half value;
+      value.word = UINT16_C(0xffff);
+      value.build(negative, mantissa.get_mpz_t(), c.exponent);
+      const uint16_t expected = static_cast<uint16_t>(
+        c.word | (negative ? UINT16_C(0x8000) : 0));
+      if (value.word != expected) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+raw_half_magnitude_neighbors() {
+  struct Pair { uint16_t lower; uint16_t upper; };
+  const std::array<Pair, 5> pairs = {{
+    {UINT16_C(0x0000), UINT16_C(0x0001)},
+    {UINT16_C(0x03ff), UINT16_C(0x0400)},
+    {UINT16_C(0x3bff), UINT16_C(0x3c00)},
+    {UINT16_C(0x3c00), UINT16_C(0x3c01)},
+    {UINT16_C(0x7bff), UINT16_C(0x7c00)}
+  }};
+  for (const Pair& pair : pairs) {
+    for (const bool negative : {false, true}) {
+      const uint16_t sign = negative ? UINT16_C(0x8000) : UINT16_C(0);
+      float_ieee754_half value;
+      value.word = static_cast<uint16_t>(pair.lower | sign);
+      value.inc();
+      if (value.word != static_cast<uint16_t>(pair.upper | sign)) {
+        return false;
+      }
+      value.dec();
+      if (value.word != static_cast<uint16_t>(pair.lower | sign)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+raw_half_negation_and_limits() {
+  const std::array<uint16_t, 6> words = {{
+    UINT16_C(0), UINT16_C(1), UINT16_C(0x3c00), UINT16_C(0x7bff),
+    UINT16_C(0x7c00), UINT16_C(0x7e01)
+  }};
+  for (const uint16_t word : words) {
+    float_ieee754_half value;
+    value.word = word;
+    value.negate();
+    if (value.word != static_cast<uint16_t>(word | UINT16_C(0x8000))
+        || !value.sign_bit()) {
+      return false;
+    }
+    value.negate();
+    if (value.word != word || value.sign_bit()) {
+      return false;
+    }
+  }
+  for (const bool negative : {false, true}) {
+    float_ieee754_half value;
+    value.set_max(negative);
+    if (value.word != (negative ? UINT16_C(0xfbff) : UINT16_C(0x7bff))
+        || value.is_nan() || value.inf_sign() != 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+raw_extended_classification() {
+  struct Case { uint32_t high; uint64_t low; bool nan; int infinity; int zero; };
+  const std::array<Case, 8> cases = {{
+    {UINT32_C(0), UINT64_C(0), false, 0, 1},
+    {UINT32_C(0), UINT64_C(1), false, 0, 0},
+    {UINT32_C(0), UINT64_C(0x7fffffffffffffff), false, 0, 0},
+    {UINT32_C(1), UINT64_C(0x8000000000000000), false, 0, 0},
+    {UINT32_C(0x3fff), UINT64_C(0x8000000000000000), false, 0, 0},
+    {UINT32_C(0x7ffe), UINT64_C(0xffffffffffffffff), false, 0, 0},
+    {UINT32_C(0x7fff), UINT64_C(0x8000000000000000), false, 1, 0},
+    {UINT32_C(0x7fff), UINT64_C(0xc000000000000000), true, 0, 0}
+  }};
+  for (const Case& c : cases) {
+    for (const bool negative : {false, true}) {
+      float_intel_double_extended value;
+      value.msp = c.high | (negative ? UINT32_C(0x8000) : UINT32_C(0));
+      value.lsp = c.low;
+      const int sign = negative ? -1 : 1;
+      if (value.is_nan() != c.nan || value.inf_sign() != sign*c.infinity
+          || value.zero_sign() != sign*c.zero
+          || value.sign_bit() != negative) {
+        return false;
+      }
+    }
+  }
+  // The explicit integer bit stays set in canonical x87 NaNs.  Every
+  // fraction bit, including its quiet bit, distinguishes them from infinity.
+  for (unsigned bit = 0; bit != 63; ++bit) {
+    for (const bool negative : {false, true}) {
+      float_intel_double_extended value;
+      value.msp = negative ? UINT32_C(0xffff) : UINT32_C(0x7fff);
+      value.lsp = UINT64_C(0x8000000000000000) | (UINT64_C(1) << bit);
+      if (!value.is_nan() || value.inf_sign() != 0
+          || value.zero_sign() != 0) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+raw_extended_build() {
+  struct Case { uint64_t mantissa; int exponent; uint32_t high; };
+  const std::array<Case, 6> cases = {{
+    {UINT64_C(1), -16383, UINT32_C(0)},
+    {UINT64_C(0x7fffffffffffffff), -16383, UINT32_C(0)},
+    {UINT64_C(0x8000000000000000), -16382, UINT32_C(1)},
+    {UINT64_C(0x8000000000000001), 0, UINT32_C(0x3fff)},
+    {UINT64_C(0xffffffffffffffff), 16383, UINT32_C(0x7ffe)},
+    {UINT64_C(0x8000000000000000), 16384, UINT32_C(0x7fff)}
+  }};
+  for (const Case& c : cases) {
+    for (const bool negative : {false, true}) {
+      mpz_class mantissa;
+      mpz_import(mantissa.get_mpz_t(), 1, 1, sizeof(c.mantissa), 0, 0,
+                 &c.mantissa);
+      float_intel_double_extended value;
+      value.msp = UINT32_C(0xffffffff);
+      value.lsp = 0;
+      value.build(negative, mantissa.get_mpz_t(), c.exponent);
+      const uint32_t expected_high
+        = c.high | (negative ? UINT32_C(0x8000) : UINT32_C(0));
+      if (value.msp != expected_high || value.lsp != c.mantissa) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+raw_extended_nonunderflow_neighbors() {
+  struct Pair { uint32_t low_high; uint64_t low_low;
+                uint32_t high_high; uint64_t high_low; };
+  const std::array<Pair, 4> pairs = {{
+    {0, 0, 0, 1},
+    {UINT32_C(0x3fff), UINT64_C(0x8000000000000000),
+     UINT32_C(0x3fff), UINT64_C(0x8000000000000001)},
+    {UINT32_C(0x3fff), UINT64_C(0xffffffffffffffff),
+     UINT32_C(0x4000), UINT64_C(0x8000000000000000)},
+    {UINT32_C(0x7ffe), UINT64_C(0xffffffffffffffff),
+     UINT32_C(0x7fff), UINT64_C(0x8000000000000000)}
+  }};
+  for (const Pair& pair : pairs) {
+    for (const bool negative : {false, true}) {
+      const uint32_t sign = negative ? UINT32_C(0x8000) : UINT32_C(0);
+      float_intel_double_extended value;
+      value.msp = pair.low_high | sign;
+      value.lsp = pair.low_low;
+      value.inc();
+      if (value.msp != (pair.high_high | sign) || value.lsp != pair.high_low) {
+        return false;
+      }
+      value.dec();
+      if (value.msp != (pair.low_high | sign) || value.lsp != pair.low_low) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+raw_extended_negation_and_limits() {
+  for (const uint64_t payload : {UINT64_C(0), UINT64_C(1),
+                                  UINT64_C(0x8000000000000000),
+                                  UINT64_C(0xffffffffffffffff)}) {
+    float_intel_double_extended value;
+    value.msp = payload == 0 || payload == 1 ? 0 : UINT32_C(0x3fff);
+    value.lsp = payload;
+    const uint32_t original_high = value.msp;
+    value.negate();
+    if (value.msp != (original_high | UINT32_C(0x8000))
+        || value.lsp != payload || !value.sign_bit()) {
+      return false;
+    }
+    value.negate();
+    if (value.msp != original_high || value.lsp != payload || value.sign_bit()) {
+      return false;
+    }
+  }
+  for (const bool negative : {false, true}) {
+    float_intel_double_extended value;
+    value.set_max(negative);
+    if (value.msp != (negative ? UINT32_C(0xfffe) : UINT32_C(0x7ffe))
+        || value.lsp != UINT64_C(0xffffffffffffffff)
+        || value.is_nan() || value.inf_sign() != 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+raw_ibm_finite_and_zero_classification() {
+  // IBM HFP stores a hexadecimal fraction and a characteristic biased by 64.
+  const std::array<uint32_t, 5> positive_words = {{
+    UINT32_C(0), UINT32_C(0x00100000), UINT32_C(0x41100000),
+    UINT32_C(0x41200000), UINT32_C(0x42100000)
+  }};
+  for (const auto word : positive_words) {
+    for (const bool negative : {false, true}) {
+      float_ibm_single value;
+      value.word = word | (negative ? UINT32_C(0x80000000) : UINT32_C(0));
+      const int zero = word == 0 ? negative ? -1 : 1 : 0;
+      if (value.is_nan() || value.inf_sign() != 0
+          || value.zero_sign() != zero || value.sign_bit() != negative) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+raw_ibm_build() {
+  struct Case { unsigned long fraction; int exponent; uint32_t word; };
+  const std::array<Case, 6> cases = {{
+    {0x100000UL, -64, UINT32_C(0x00100000)},
+    {0x100000UL, 1, UINT32_C(0x41100000)},
+    {0x200000UL, 1, UINT32_C(0x41200000)},
+    {0xffffffUL, 1, UINT32_C(0x41ffffff)},
+    {0x100000UL, 2, UINT32_C(0x42100000)},
+    {0xffffffUL, 63, UINT32_C(0x7fffffff)}
+  }};
+  for (const Case& c : cases) {
+    for (const bool negative : {false, true}) {
+      mpz_class mantissa(c.fraction);
+      float_ibm_single value;
+      value.word = 0;
+      value.build(negative, mantissa.get_mpz_t(), c.exponent);
+      if (value.word != (c.word | (negative ? UINT32_C(0x80000000) : 0))) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+raw_ibm_interior_magnitude_neighbors() {
+  // Stay within a characteristic: adjacent normalized fractions differ
+  // by one unit of their 24-bit significand, for either sign.
+  for (const uint32_t word : {UINT32_C(0x41100000), UINT32_C(0x41123456),
+                               UINT32_C(0x41fffffd)}) {
+    for (const bool negative : {false, true}) {
+      const uint32_t original
+        = word | (negative ? UINT32_C(0x80000000) : 0);
+      float_ibm_single value;
+      value.word = original;
+      value.inc();
+      if (value.word != original + 1) {
+        return false;
+      }
+      value.dec();
+      if (value.word != original) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+raw_ibm_negation_and_limits() {
+  for (const uint32_t word : {UINT32_C(0), UINT32_C(0x00100000),
+                               UINT32_C(0x41100000), UINT32_C(0x7fffffff)}) {
+    float_ibm_single value;
+    value.word = word;
+    value.negate();
+    if (value.word != (word | UINT32_C(0x80000000)) || !value.sign_bit()) {
+      return false;
+    }
+    value.negate();
+    if (value.word != word || value.sign_bit()) {
+      return false;
+    }
+  }
+  for (const bool negative : {false, true}) {
+    float_ibm_single value;
+    value.set_max(negative);
+    if (value.word != (negative ? UINT32_C(0xffffffff) : UINT32_C(0x7fffffff))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+raw_quad_magnitude_neighbors() {
+  struct Pair { uint64_t low_high; uint64_t low_low;
+                uint64_t high_high; uint64_t high_low; };
+  const std::array<Pair, 5> pairs = {{
+    {0, 0, 0, 1},
+    {UINT64_C(0x0000ffffffffffff), UINT64_C(0xffffffffffffffff),
+     UINT64_C(0x0001000000000000), 0},
+    {UINT64_C(0x3fff000000000000), 0,
+     UINT64_C(0x3fff000000000000), 1},
+    {UINT64_C(0x3fff000000000000), UINT64_C(0xffffffffffffffff),
+     UINT64_C(0x3fff000000000001), 0},
+    {UINT64_C(0x7ffeffffffffffff), UINT64_C(0xffffffffffffffff),
+     UINT64_C(0x7fff000000000000), 0}
+  }};
+  for (const Pair& pair : pairs) {
+    for (const bool negative : {false, true}) {
+      const uint64_t sign = negative ? UINT64_C(0x8000000000000000) : 0;
+      float_ieee754_quad value;
+      value.msp = pair.low_high | sign;
+      value.lsp = pair.low_low;
+      value.inc();
+      if (value.msp != (pair.high_high | sign) || value.lsp != pair.high_low) {
+        return false;
+      }
+      value.dec();
+      if (value.msp != (pair.low_high | sign) || value.lsp != pair.low_low) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+raw_quad_negation_and_limits() {
+  const std::array<Quad_Case, 3> cases = {{
+    {0, 0, false, 0, 1},
+    {UINT64_C(0x3fff000000000000), UINT64_C(1), false, 0, 0},
+    {UINT64_C(0x7fff000000000000), UINT64_C(0), false, 1, 0}
+  }};
+  for (const Quad_Case& c : cases) {
+    auto value = quad_encoding(c, false);
+    value.negate();
+    if (value.msp != (c.high | UINT64_C(0x8000000000000000))
+        || value.lsp != c.low || !value.sign_bit()) {
+      return false;
+    }
+    value.negate();
+    if (value.msp != c.high || value.lsp != c.low || value.sign_bit()) {
+      return false;
+    }
+  }
+  for (const bool negative : {false, true}) {
+    float_ieee754_quad value;
+    value.set_max(negative);
+    if (value.msp != (negative ? UINT64_C(0xfffeffffffffffff)
+                              : UINT64_C(0x7ffeffffffffffff))
+        || value.lsp != UINT64_C(0xffffffffffffffff)
+        || value.is_nan() || value.inf_sign() != 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+raw_single_double_magnitude_neighbors() {
+  for (const bool negative : {false, true}) {
+    const uint32_t sign = negative ? UINT32_C(0x80000000) : 0;
+    float_ieee754_single single;
+    single.word = UINT32_C(0x3f800000) | sign;
+    single.dec();
+    if (single.word != (UINT32_C(0x3f7fffff) | sign)) {
+      return false;
+    }
+    float_ieee754_double value;
+    value.msp = UINT32_C(0x3ff00000) | sign;
+    value.lsp = 0;
+    value.dec();
+    if (value.msp != (UINT32_C(0x3fefffff) | sign)
+        || value.lsp != UINT32_C(0xffffffff)) {
+      return false;
+    }
+    value.dec();
+    if (value.msp != (UINT32_C(0x3fefffff) | sign)
+        || value.lsp != UINT32_C(0xfffffffe)) {
+      return false;
+    }
+    value.negate();
+    if (value.msp != (UINT32_C(0x3fefffff) | (sign ^ UINT32_C(0x80000000)))
+        || value.lsp != UINT32_C(0xfffffffe)) {
+      return false;
+    }
+    value.negate();
+    if (value.msp != (UINT32_C(0x3fefffff) | sign)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -969,4 +1446,19 @@ BEGIN_MAIN
   DO_TEST(signed_dyadic_translated_periods);
   DO_TEST(signed_dyadic_full_native_exponent);
   DO_TEST(signed_dyadic_nested_history);
+  DO_TEST(raw_half_classification);
+  DO_TEST(raw_half_build);
+  DO_TEST(raw_half_magnitude_neighbors);
+  DO_TEST(raw_half_negation_and_limits);
+  DO_TEST(raw_extended_classification);
+  DO_TEST(raw_extended_build);
+  DO_TEST(raw_extended_nonunderflow_neighbors);
+  DO_TEST(raw_extended_negation_and_limits);
+  DO_TEST(raw_ibm_finite_and_zero_classification);
+  DO_TEST(raw_ibm_build);
+  DO_TEST(raw_ibm_interior_magnitude_neighbors);
+  DO_TEST(raw_ibm_negation_and_limits);
+  DO_TEST(raw_quad_magnitude_neighbors);
+  DO_TEST(raw_quad_negation_and_limits);
+  DO_TEST(raw_single_double_magnitude_neighbors);
 END_MAIN
