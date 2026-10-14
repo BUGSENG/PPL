@@ -1597,6 +1597,50 @@ expression_public_reverse_iterator_copies() {
   return true;
 }
 
+template <typename Row>
+bool
+empty_except_ranges_ignore_all_coefficients() {
+  for (int constant : {0, 11, -11}) {
+    for (dimension_type dimension : {dimension_type(0), dimension_type(3)}) {
+      Linear_Expression_Impl<Row> expression{Coefficient(constant)};
+      expression.set_space_dimension(dimension);
+      Variables_Set all_variables;
+      for (dimension_type i = 0; i != dimension; ++i) {
+        expression.set(i + 1, Coefficient(3));
+        all_variables.insert(Variable(i));
+      }
+      const Linear_Expression_Interface& view = expression;
+      const Variables_Set no_variables;
+      const std::array<const Variables_Set*, 2> ignored_sets = {{
+        &no_variables, &all_variables}};
+      for (const Variables_Set* ignored : ignored_sets) {
+        // A universal predicate has no counterexample in any empty range,
+        // including [0,0) when the separate constant slot is nonzero.
+        for (dimension_type at = 0; at <= dimension + 1; ++at) {
+          if (!view.all_zeroes_except(*ignored, at, at))
+            return false;
+        }
+        // The adjacent nonempty range does include the constant slot.
+        if (view.all_zeroes_except(*ignored, 0, 1) != (constant == 0))
+          return false;
+      }
+      if (!expression.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+dense_empty_except_ranges() {
+  return empty_except_ranges_ignore_all_coefficients<Dense_Row>();
+}
+
+bool
+sparse_empty_except_ranges() {
+  return empty_except_ranges_ignore_all_coefficients<Sparse_Row>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1643,4 +1687,6 @@ BEGIN_MAIN
   DO_TEST(expression_internal_reverse_iterators);
   DO_TEST(expression_internal_iterator_lower_bounds_and_clones);
   DO_TEST(expression_public_reverse_iterator_copies);
+  DO_TEST(dense_empty_except_ranges);
+  DO_TEST(sparse_empty_except_ranges);
 END_MAIN
