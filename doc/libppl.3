@@ -58,6 +58,9 @@ It is also a good norm to call the function
 .B void Parma_Polyhedra_Library::finalize()
 .sp
 when you are done with the library.
+Objects that depend on initialized library data, such as linear expressions
+and numerical abstractions, must be destroyed before calling this function.
+Do not use such data after finalization.
 
 .SH "USING THE LIBRARY"
 Keeping in mind that there is no substitute for a careful reading of
