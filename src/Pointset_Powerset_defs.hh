@@ -742,6 +742,11 @@ public:
     Assigns to \p *this a \ref Powerset_Meet_Preserving_Simplification
     "meet-preserving simplification" of \p *this with respect to \p y.
     If \c false is returned, then the intersection is empty.
+    Returning \c true does not in general certify a nonempty intersection.
+    The result has no more disjuncts than the Omega-reduced original
+    powerset and preserves its intersection with \p y. Disjuncts disjoint
+    from \p y may be discarded, so the result need not contain the original
+    powerset outside the context.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are topology-incompatible or

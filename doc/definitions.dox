@@ -2737,9 +2737,18 @@ of its first argument using the second argument as context.
 Notice that, due to the powerset simplification property, in general
 a meet-preserving powerset simplification is <em>not</em> an enlargement
 with respect to the ordering defined on the powerset lattice.
+A source disjunct whose intersection with the context is empty may be
+removed: it contributes no point to the meet that must be preserved.
+For example, if a nonempty original powerset is disjoint from the context,
+returning the empty powerset preserves their meet without enlarging the
+original powerset.
 Because of this, the operator provided by the library
 is only well-defined when the base-level domain
 is not itself a powerset domain.
+
+The Boolean result of <CODE>simplify_using_context_assign</CODE> provides
+a one-way certificate: <CODE>false</CODE> guarantees an empty intersection,
+whereas <CODE>true</CODE> does not in general guarantee a nonempty intersection.
 
 
 \anchor pps_geometric
