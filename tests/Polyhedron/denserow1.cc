@@ -761,6 +761,87 @@ dense_ascii_incomplete_input_and_retry() {
   return true;
 }
 
+// Prefixes include the empty row, isolated zeroes, both signs and cancellation.
+// These are literal coefficientwise results, independent of row iteration.
+template <typename Operation>
+bool
+dense_combine_literal_prefixes(const std::array<int, 6>& answer,
+                              const Operation& operation, bool product) {
+  const std::array<int, 6> left = {{0, -2, 3, -5, 0, 7}};
+  const std::array<int, 6> right = {{4, 0, -4, 3, 0, 0}};
+  const unsigned int passes = PPL_COEFFICIENT_BITS == 0 ? 2 : 1;
+  for (unsigned int pass = 0; pass != passes; ++pass) {
+    Coefficient scale = 1;
+#if PPL_COEFFICIENT_BITS == 0
+    if (pass != 0)
+      mpz_mul_2exp(scale.get_mpz_t(), scale.get_mpz_t(), 256);
+#endif
+    for (dimension_type size = 0; size <= left.size(); ++size) {
+      Dense_Row x(size);
+      Dense_Row y(size);
+      std::vector<Coefficient> original_y(size);
+      std::vector<Coefficient> expected(size);
+      for (dimension_type i = 0; i != size; ++i) {
+        x[i] = Coefficient(left[i]) * scale;
+        y[i] = Coefficient(right[i]) * scale;
+        original_y[i] = y[i];
+        expected[i] = Coefficient(answer[i]) * scale;
+        if (product)
+          expected[i] *= scale;
+      }
+      operation(x, y);
+      if (!has_values(x, expected) || !has_values(y, original_y))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+dense_combine_needs_first_literal_products() {
+  // g(x,y)=x*y is zero whenever x is zero; f(x)=g(x,0)=0.
+  const auto operation = [](Dense_Row& x, const Dense_Row& y) {
+    const auto f = [](Coefficient& a) { a = 0; };
+    const auto g = [](Coefficient& a,
+                      Coefficient_traits::const_reference b) { a *= b; };
+    x.combine_needs_first(y, f, g);
+  };
+  return dense_combine_literal_prefixes({{0, 0, -12, -15, 0, 0}},
+                                       operation, true);
+}
+
+bool
+dense_combine_needs_second_literal_sums() {
+  // g(x,y)=x+3*y leaves x unchanged when y is zero; h(0,y)=3*y.
+  const auto operation = [](Dense_Row& x, const Dense_Row& y) {
+    const auto g = [](Coefficient& a,
+                      Coefficient_traits::const_reference b) { a += 3*b; };
+    const auto h = [](Coefficient& a,
+                      Coefficient_traits::const_reference b) { a = 3*b; };
+    x.combine_needs_second(y, g, h);
+  };
+  return dense_combine_literal_prefixes({{12, -2, -9, 4, 0, 7}},
+                                       operation, false);
+}
+
+bool
+dense_combine_literal_signed_differences() {
+  // g(x,y)=2*x-3*y; f(x)=2*x and h(0,y)=-3*y agree at absent entries.
+  const auto operation = [](Dense_Row& x, const Dense_Row& y) {
+    const auto f = [](Coefficient& a) { a *= 2; };
+    const auto g = [](Coefficient& a,
+                      Coefficient_traits::const_reference b) {
+      a *= 2;
+      a -= 3*b;
+    };
+    const auto h = [](Coefficient& a,
+                      Coefficient_traits::const_reference b) { a = -3*b; };
+    x.combine(y, f, g, h);
+  };
+  return dense_combine_literal_prefixes({{-12, -4, 18, -19, 0, 14}},
+                                       operation, false);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -784,4 +865,7 @@ BEGIN_MAIN
   DO_TEST(dense_sized_copy_prefixes_and_independence);
   DO_TEST(dense_ascii_replacement_and_trailing_input);
   DO_TEST(dense_ascii_incomplete_input_and_retry);
+  DO_TEST(dense_combine_needs_first_literal_products);
+  DO_TEST(dense_combine_needs_second_literal_sums);
+  DO_TEST(dense_combine_literal_signed_differences);
 END_MAIN
