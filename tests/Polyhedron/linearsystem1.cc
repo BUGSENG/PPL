@@ -344,7 +344,15 @@ generator_pending_range_removals() {
   return uniform_status_range_removals<Generator>(true);
 }
 
+bool
+constraint_processed_range_removals() {
+  return uniform_status_range_removals<Constraint>(false);
+}
 
+bool
+generator_processed_range_removals() {
+  return uniform_status_range_removals<Generator>(false);
+}
 
 } // namespace
 
@@ -353,4 +361,6 @@ BEGIN_MAIN
   DO_TEST(sort_cancellation_preserves_rows);
   DO_TEST(constraint_pending_range_removals);
   DO_TEST(generator_pending_range_removals);
+  DO_TEST(constraint_processed_range_removals);
+  DO_TEST(generator_processed_range_removals);
 END_MAIN

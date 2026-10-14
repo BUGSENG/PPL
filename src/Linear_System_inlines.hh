@@ -482,11 +482,10 @@ Linear_System<Row>::remove_rows(dimension_type first,
       // Only pending rows have been removed: the processed prefix is unchanged.
     }
     else {
-      PPL_ASSERT(rows.size() - n < index_first_pending);
       PPL_ASSERT(rows.size() > index_first_pending);
       PPL_ASSERT(!were_pending);
-      // In the [size() - n, size()) interval there are some non-pending
-      // rows and some pending ones. Be careful not to mix them.
+      // Move the removed rows to the end of the non-pending prefix before
+      // marking them pending and moving them to the end of the system.
 
       PPL_ASSERT(index_first_pending >= last);
       swap_row_intervals(first, last, index_first_pending - last);
