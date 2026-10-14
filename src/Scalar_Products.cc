@@ -100,7 +100,7 @@ PPL::Scalar_Products::reduced_assign(Coefficient& z,
   // The reduced scalar product is only defined
   // if `cg' has enough coefficients.
   PPL_ASSERT(gg.space_dimension() <= cg.space_dimension());
-  gg.expr.scalar_product_assign(z, cg.expr, 0, gg.space_dimension());
+  gg.expr.scalar_product_assign(z, cg.expr, 0, gg.space_dimension() + 1);
 }
 
 void

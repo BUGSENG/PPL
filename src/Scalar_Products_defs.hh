@@ -102,10 +102,9 @@ public:
   static void reduced_assign(Coefficient& z,
                              const Generator& g, const Constraint& c);
 
-  //! \brief
-  //! Computes the \e reduced scalar product of \p g and \p cg,
-  //! where the \f$\epsilon\f$ coefficient of \p g is ignored,
-  //! and assigns the result to \p z.
+  //! Computes the scalar product of \p gg and \p cg over the
+  //! inhomogeneous term and all visible coordinates, excluding the hidden
+  //! parameter-divisor column of \p gg, and assigns it to \p z.
   static void reduced_assign(Coefficient& z,
                              const Grid_Generator& gg, const Congruence& cg);
 

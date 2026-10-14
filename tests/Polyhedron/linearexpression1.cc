@@ -836,6 +836,115 @@ reduced_generator_constraint_signs() {
   return true;
 }
 
+bool
+grid_reduced_visible_coordinates() {
+  const Variable A(0), B(1), C(2);
+  struct Case {
+    int b, c, expected;
+  };
+  // (3,5).(1,-2)=-7; (3,5).(1,0)=3; (3,5).(1,2)=13.
+  // The third visible coordinate contributes 7*11=77, when present.
+  const Case cases[] = {
+    {-2, 0, -7}, {0, 0, 3}, {2, 0, 13},
+    {-2, 11, 70}, {0, 11, 80}, {2, 11, 90}
+  };
+  for (Representation gr : {DENSE, SPARSE}) {
+    for (Representation cr : {DENSE, SPARSE}) {
+      for (const Case& k : cases) {
+        Linear_Expression ge(3*A + 5*B, gr);
+        Linear_Expression ce(A + k.b*B, cr);
+        if (k.c != 0) {
+          ge += 7*C;
+          ce += k.c*C;
+        }
+        Grid_Generator g = grid_line(ge);
+        Congruence c = (ce %= 0);
+        g.set_representation(gr);
+        c.set_representation(cr);
+        const Grid_Generator old_g(g);
+        const Congruence old_c(c);
+        Coefficient result(999);
+        Scalar_Products::reduced_assign(result, g, c);
+        if (result != k.expected || !g.is_equal_to(old_g) || c != old_c
+            || g.representation() != gr || c.representation() != cr
+            || !g.OK() || !c.OK())
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+grid_reduced_divisor_and_inhomogeneous_terms() {
+  const Variable A(0), B(1), C(2);
+  for (Representation gr : {DENSE, SPARSE}) {
+    for (Representation cr : {DENSE, SPARSE}) {
+      for (bool is_point : {false, true}) {
+        Grid_Generator g = is_point
+          ? grid_point(Linear_Expression(3*A + 5*B, gr), 2)
+          : parameter(Linear_Expression(3*A + 5*B, gr), 2);
+        g.set_representation(gr);
+        const Grid_Generator old_g(g);
+        for (bool extra_dimension : {false, true}) {
+          Linear_Expression ce(A + 2*B + 7, cr);
+          if (extra_dimension)
+            ce += 11*C;
+          Congruence c = (ce %= 0);
+          c.set_representation(cr);
+          const Congruence old_c(c);
+          Coefficient result(999);
+          Scalar_Products::reduced_assign(result, g, c);
+          // A point has constant coefficient 2: 2*7+3*1+5*2=27.
+          // A parameter has constant coefficient zero: 0*7+3*1+5*2=13.
+          // Its hidden divisor 2 never pairs with the extra C coefficient.
+          const int expected = is_point ? 27 : 13;
+          if (result != expected || !g.is_equal_to(old_g) || c != old_c
+              || g.divisor() != 2 || g.coefficient(A) != 3
+              || g.coefficient(B) != 5 || c.inhomogeneous_term() != 7
+              || g.representation() != gr || c.representation() != cr
+              || !g.OK() || !c.OK())
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+grid_reduced_zero_dimensional_constant() {
+  for (Representation gr : {DENSE, SPARSE}) {
+    for (Representation cr : {DENSE, SPARSE}) {
+      for (bool is_point : {false, true}) {
+        Grid_Generator g = is_point
+          ? grid_point(Linear_Expression(Coefficient(0), gr), 2)
+          : parameter(Linear_Expression(Coefficient(0), gr), 2);
+        g.set_representation(gr);
+        Congruence c = (Linear_Expression(Coefficient(7), cr) %= 0);
+        c.set_representation(cr);
+        const Grid_Generator old_g(g);
+        const Congruence old_c(c);
+        Coefficient result(999);
+        Scalar_Products::reduced_assign(result, g, c);
+        // The origin point is normalized to constant coefficient 1,
+        // so its product is 1*7.  The zero parameter has constant zero;
+        // its hidden divisor 2 must not enter the product.
+        const int expected = is_point ? 7 : 0;
+        const int divisor = is_point ? 1 : 2;
+        if (result != expected || g.divisor() != divisor
+            || g.space_dimension() != 0 || c.space_dimension() != 0
+            || c.inhomogeneous_term() != 7
+            || !g.is_equal_to(old_g) || c != old_c
+            || g.representation() != gr || c.representation() != cr
+            || !g.OK() || !c.OK())
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -860,4 +969,7 @@ BEGIN_MAIN
   DO_TEST(expression_variable_accumulation_and_growth);
   DO_TEST(reduced_constraint_generator_assignments);
   DO_TEST(reduced_generator_constraint_signs);
+  DO_TEST(grid_reduced_visible_coordinates);
+  DO_TEST(grid_reduced_divisor_and_inhomogeneous_terms);
+  DO_TEST(grid_reduced_zero_dimensional_constant);
 END_MAIN
