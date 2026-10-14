@@ -448,6 +448,12 @@ public:
     does not exceed the one specified by \p complexity.  If
     \p complexity is \p ANY_COMPLEXITY, then the built box is the
     smallest one containing \p ph.
+
+    With \p POLYNOMIAL_COMPLEXITY, the construction may use a bounded
+    number of constraint propagation passes. The resulting box still
+    contains \p ph, but can be wider than its smallest enclosing box.
+    The propagation limit and constraint iteration order are implementation
+    details, not guarantees of this constructor.
   */
   explicit Box(const Polyhedron& ph,
                Complexity_Class complexity = ANY_COMPLEXITY);
@@ -913,9 +919,16 @@ public:
     The constraints to be used for constraint propagation.
 
     \param max_iterations
-    The maximum number of propagation steps for each constraint in
-    \p cs.  If zero (the default), the number of propagation steps
-    will be unbounded, possibly resulting in an infinite loop.
+    The maximum number of passes over \p cs. During a pass, each constraint
+    is used once, unless the box becomes empty first. Propagation stops
+    earlier if a pass leaves all intervals unchanged. If zero (the default),
+    there is no pass limit, possibly resulting in an infinite loop.
+
+    The result contains the intersection of the original box with \p cs
+    and is contained in the original box. A finite pass limit can leave
+    bounds that would be tightened by further passes; another call continues
+    from the current box. Even reaching a fixed point does not in general
+    guarantee the smallest box containing that intersection.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p cs are dimension-incompatible.
@@ -2071,9 +2084,10 @@ private:
     The constraints to be propagated.
 
     \param max_iterations
-    The maximum number of propagation steps for each constraint in \p cs.
-    If zero, the number of propagation steps will be unbounded, possibly
-    resulting in an infinite loop.
+    The maximum number of passes over \p cs. During a pass, each constraint
+    is used once, unless the box becomes empty first. Propagation stops
+    earlier if a pass leaves all intervals unchanged. If zero, there is
+    no pass limit, possibly resulting in an infinite loop.
 
     \warning
     If \p cs and \p *this are dimension-incompatible,

@@ -435,7 +435,8 @@ Box<ITV>::Box(const Polyhedron& ph, const Complexity_Class complexity)
     // Get a simplified version of the constraints.
     const Constraint_System cs = ph.simplified_constraints();
     // Propagate easy-to-find bounds from the constraints,
-    // allowing for a limited number of iterations.
+    // allowing for a limited number of passes. Stopping before a fixed point
+    // may reduce precision, but every pass preserves enclosure of `ph'.
     // FIXME: 20 is just a wild guess.
     const dimension_type max_iterations = 20;
     propagate_constraints_no_check(cs, max_iterations);
