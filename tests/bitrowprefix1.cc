@@ -21,6 +21,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <climits>
 #include <array>
+#include <limits>
+#include <vector>
 
 namespace {
 bool prefix_and_high_bits() {
@@ -234,6 +236,134 @@ bool bit_row_clear_boundaries_preserve_lower_bits() {
   return true;
 }
 
+template <typename UInt>
+bool
+word_scan_matches_division(UInt word) {
+  // The public scan functions require a nonzero input.  This oracle instead
+  // visits the base-two digits using division and remainder only.
+  if (word == 0)
+    return false;
+  const unsigned width = std::numeric_limits<UInt>::digits;
+  unsigned least = width;
+  unsigned highest = 0;
+  unsigned position = 0;
+  for (UInt remaining = word; remaining != 0; remaining /= 2, ++position) {
+    if (remaining % 2 != 0) {
+      if (least == width)
+        least = position;
+      highest = position;
+    }
+  }
+  return Parma_Polyhedra_Library::ctz(word) == least
+    && Parma_Polyhedra_Library::clz(word) == width - 1 - highest
+    && Implementation::first_one(word) == least
+    && Implementation::last_one(word) == highest;
+}
+
+template <typename UInt>
+bool
+all_word_scan_boundaries() {
+  const unsigned width = std::numeric_limits<UInt>::digits;
+  for (unsigned low = 0; low != width; ++low) {
+    const UInt walking = UInt(1) << low;
+    if (!word_scan_matches_division(walking))
+      return false;
+    for (unsigned high = low + 1; high != width; ++high)
+      if (!word_scan_matches_division(UInt(walking | (UInt(1) << high))))
+        return false;
+    if (walking != 1 && !word_scan_matches_division(UInt(walking - 1)))
+      return false;
+    if (!word_scan_matches_division(UInt(walking + 1)))
+      return false;
+  }
+  return word_scan_matches_division(std::numeric_limits<UInt>::max());
+}
+
+bool unsigned_int_word_scans() {
+  return all_word_scan_boundaries<unsigned int>();
+}
+
+bool unsigned_long_word_scans() {
+  return all_word_scan_boundaries<unsigned long>();
+}
+
+bool unsigned_long_long_word_scans() {
+  return all_word_scan_boundaries<unsigned long long>();
+}
+
+bool bit_row_copy_assignment_and_storage_independence() {
+  const unsigned long limb = GMP_NUMB_BITS;
+  const std::array<unsigned long, 5> bits
+    = {{0, limb - 1, limb + 2, 4 * limb + 7, 7 * limb + 3}};
+  Bit_Row original;
+  for (unsigned long bit : bits)
+    original.set(bit);
+  Bit_Row copy(original);
+  Bit_Row assigned;
+  assigned.set(13 * limb);
+  assigned = original;
+  if (copy != original || assigned != original)
+    return false;
+  copy.clear(bits[1]);
+  copy.set(9 * limb);
+  assigned.clear_from(2 * limb);
+  assigned.set(11 * limb + 1);
+  // Each donor retains exactly its own literal set, including distant limbs.
+  for (unsigned long bit : bits) {
+    if (!original[bit] || copy[bit] != (bit != bits[1])
+        || assigned[bit] != (bit < 2 * limb))
+      return false;
+  }
+  if (original[9 * limb] || original[11 * limb + 1]
+      || !copy[9 * limb] || copy[11 * limb + 1]
+      || assigned[9 * limb] || !assigned[11 * limb + 1]
+      || original.count_ones() != 5 || copy.count_ones() != 5
+      || assigned.count_ones() != 4)
+    return false;
+  const memory_size_type required_payload = (bits.back() + CHAR_BIT) / CHAR_BIT;
+  // This is an independent information-storage lower bound; it does not
+  // assume GMP allocation growth or that spare allocation equals used limbs.
+  if (original.external_memory_in_bytes() < required_payload
+      || original.total_memory_in_bytes() < sizeof(Bit_Row) + required_payload
+      || original.total_memory_in_bytes()
+           != sizeof(Bit_Row) + original.external_memory_in_bytes())
+    return false;
+  assigned.clear();
+  return assigned.empty() && original.count_ones() == 5
+    && copy.count_ones() == 5 && original.OK() && copy.OK() && assigned.OK();
+}
+
+bool vector_bit_row_exchange_preserves_owned_sets() {
+  for (unsigned left = 0; left != 16; ++left) {
+    for (unsigned right = 0; right != 16; ++right) {
+      std::vector<Bit_Row> rows(3);
+      rows[0] = make_mask(left);
+      rows[1] = make_mask(right);
+      // The third row is empty; every position is a valid vector iterator.
+      Parma_Polyhedra_Library::iter_swap(rows.begin(), rows.begin() + 1);
+      if (rows[0] != make_mask(right) || rows[1] != make_mask(left)
+          || !rows[2].empty())
+        return false;
+      Parma_Polyhedra_Library::iter_swap(rows.begin() + 1, rows.begin() + 2);
+      if (rows[0] != make_mask(right) || !rows[1].empty()
+          || rows[2] != make_mask(left))
+        return false;
+      const unsigned long distant = 6 * GMP_NUMB_BITS + 11;
+      rows[0].set(distant);
+      rows[1].set(distant + 1);
+      Bit_Row expected_right = make_mask(right);
+      expected_right.set(distant);
+      Bit_Row expected_singleton;
+      expected_singleton.set(distant + 1);
+      if (rows[0] != expected_right || rows[1] != expected_singleton
+          || rows[2] != make_mask(left)
+          || !rows[0].OK() || !rows[1].OK() || !rows[2].OK())
+        return false;
+    }
+  }
+  return true;
+}
+
 
 }
 BEGIN_MAIN
@@ -247,4 +377,9 @@ BEGIN_MAIN
   DO_TEST(bit_row_relations_follow_literal_set_masks);
   DO_TEST(bit_row_queries_follow_literal_positions);
   DO_TEST(bit_row_clear_boundaries_preserve_lower_bits);
+  DO_TEST(unsigned_int_word_scans);
+  DO_TEST(unsigned_long_word_scans);
+  DO_TEST(unsigned_long_long_word_scans);
+  DO_TEST(bit_row_copy_assignment_and_storage_independence);
+  DO_TEST(vector_bit_row_exchange_preserves_owned_sets);
 END_MAIN
