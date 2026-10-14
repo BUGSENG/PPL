@@ -49,7 +49,7 @@ EList<T>::push_back(T& obj) {
 template <typename T>
 inline typename EList<T>::iterator
 EList<T>::insert(iterator position, T& obj) {
-  position->insert_before(obj);
+  position.ptr->insert_before(obj);
   return iterator(&obj);
 }
 

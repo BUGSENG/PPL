@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_EList_Iterator_defs_hh 1
 
 #include "EList_Iterator_types.hh"
+#include "EList_types.hh"
 #include "Doubly_Linked_Object_types.hh"
 
 namespace Parma_Polyhedra_Library {
@@ -73,6 +74,9 @@ public:
   EList_Iterator operator--(int);
 
 private:
+  template <typename>
+  friend class Parma_Polyhedra_Library::Implementation::EList;
+
   //! Embedded pointer.
   Doubly_Linked_Object* ptr;
 
