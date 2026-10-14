@@ -30,6 +30,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <iterator>
 #include <type_traits>
 #include <vector>
+#include <set>
 
 namespace {
 
@@ -842,6 +843,152 @@ dense_combine_literal_signed_differences() {
                                        operation, false);
 }
 
+template <typename Row>
+bool
+expression_free_coefficient_index_subsets() {
+  Linear_Expression_Impl<Row> expression(Coefficient(2));
+  expression.set_space_dimension(5);
+  expression.set_coefficient(Variable(1), Coefficient(-3));
+  expression.set_coefficient(Variable(3), Coefficient(5));
+  // Row index zero is the constant; variable i occupies row index i+1.
+  const std::array<int, 6> coefficients = {{2, 0, -3, 0, 5, 0}};
+  for (unsigned int mask = 0; mask != 64; ++mask) {
+    std::set<dimension_type> candidates;
+    std::set<dimension_type> expected;
+    for (dimension_type i = 0; i != coefficients.size(); ++i) {
+      if ((mask & (1U << i)) != 0) {
+        candidates.insert(i);
+        if (coefficients[i] == 0)
+          expected.insert(i);
+      }
+    }
+    expression.has_a_free_dimension_helper(candidates);
+    if (candidates != expected || !expression.OK())
+      return false;
+  }
+  // A zero-dimensional expression still has its constant coefficient.
+  Linear_Expression_Impl<Row> zero;
+  std::set<dimension_type> constant = {0};
+  zero.has_a_free_dimension_helper(constant);
+  return constant == std::set<dimension_type>{0} && zero.OK();
+}
+
+bool
+dense_expression_free_coefficient_index_subsets() {
+  return expression_free_coefficient_index_subsets<Dense_Row>();
+}
+
+bool
+sparse_expression_free_coefficient_index_subsets() {
+  return expression_free_coefficient_index_subsets<Sparse_Row>();
+}
+
+template <typename Left_Row, typename Right_Row>
+bool
+expression_common_variable_support_ranges() {
+  for (unsigned int left = 0; left != 32; ++left) {
+    Linear_Expression_Impl<Left_Row> x(Coefficient(11));
+    x.set_space_dimension(5);
+    for (dimension_type i = 0; i != 5; ++i) {
+      if ((left & (1U << i)) != 0)
+        x.set_coefficient(Variable(i), Coefficient(i % 2 == 0 ? 2 : -3));
+    }
+    for (unsigned int right = 0; right != 32; ++right) {
+      Linear_Expression_Impl<Right_Row> y(Coefficient(-7));
+      y.set_space_dimension(5);
+      for (dimension_type i = 0; i != 5; ++i) {
+        if ((right & (1U << i)) != 0)
+          y.set_coefficient(Variable(i), Coefficient(i % 2 == 0 ? -5 : 7));
+      }
+      const Linear_Expression_Interface& dispatched_y = y;
+      for (dimension_type first = 0; first != 6; ++first) {
+        for (dimension_type last = first; last != 6; ++last) {
+          // A variable is common exactly when both support masks contain it.
+          // The constant terms are nonzero, but lie outside every such range.
+          const unsigned int range = ((1U << last) - 1U)
+            ^ ((1U << first) - 1U);
+          const bool expected = (left & right & range) != 0;
+          if (x.have_a_common_variable(y, Variable(first), Variable(last))
+                != expected
+              || x.have_a_common_variable(dispatched_y,
+                                          Variable(first), Variable(last))
+                   != expected)
+            return false;
+        }
+      }
+      if (!x.OK() || !y.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+dense_dense_expression_common_variable_ranges() {
+  return expression_common_variable_support_ranges<Dense_Row, Dense_Row>();
+}
+
+bool
+dense_sparse_expression_common_variable_ranges() {
+  return expression_common_variable_support_ranges<Dense_Row, Sparse_Row>();
+}
+
+bool
+sparse_dense_expression_common_variable_ranges() {
+  return expression_common_variable_support_ranges<Sparse_Row, Dense_Row>();
+}
+
+bool
+sparse_sparse_expression_common_variable_ranges() {
+  return expression_common_variable_support_ranges<Sparse_Row, Sparse_Row>();
+}
+
+bool
+constraint_expression_adaptor_rows_and_supports() {
+  const Variable A(0), B(1), C(2);
+  for (Representation rep : {DENSE, SPARSE}) {
+    const Linear_Expression expression(2*A - 3*B + 0*C + 5, rep);
+    Constraint constraints[] = {expression >= 0, expression > 0};
+    for (Constraint& constraint : constraints) {
+      constraint.set_representation(rep);
+      const Constraint original(constraint);
+      const auto view = constraint.expression();
+      Dense_Row dense(7);
+      Sparse_Row sparse(7);
+      view.get_row(dense);
+      view.get_row(sparse);
+      // A strict constraint's epsilon coefficient must be hidden too.
+      if (!has_values(dense, {5, 2, -3, 0})
+          || !has_values(sparse, {5, 2, -3, 0}))
+        return false;
+      std::set<dimension_type> candidates = {0, 1, 2, 3};
+      view.has_a_free_dimension_helper(candidates);
+      if (candidates != std::set<dimension_type>{3})
+        return false;
+      candidates.clear();
+      view.has_a_free_dimension_helper(candidates);
+      if (!candidates.empty())
+        return false;
+      Linear_Expression other(7 + 4*C, rep == DENSE ? SPARSE : DENSE);
+      if (view.have_a_common_variable(other, A, Variable(3)))
+        return false;
+      other.set_coefficient(B, -11);
+      for (dimension_type first = 0; first != 4; ++first) {
+        for (dimension_type last = first; last != 4; ++last) {
+          // Only B has a nonzero coefficient in both expressions.
+          const bool expected = first <= 1 && 1 < last;
+          if (view.have_a_common_variable(other, Variable(first), Variable(last))
+                != expected)
+            return false;
+        }
+      }
+      if (constraint != original || !constraint.OK() || !other.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -868,4 +1015,11 @@ BEGIN_MAIN
   DO_TEST(dense_combine_needs_first_literal_products);
   DO_TEST(dense_combine_needs_second_literal_sums);
   DO_TEST(dense_combine_literal_signed_differences);
+  DO_TEST(dense_expression_free_coefficient_index_subsets);
+  DO_TEST(sparse_expression_free_coefficient_index_subsets);
+  DO_TEST(dense_dense_expression_common_variable_ranges);
+  DO_TEST(dense_sparse_expression_common_variable_ranges);
+  DO_TEST(sparse_dense_expression_common_variable_ranges);
+  DO_TEST(sparse_sparse_expression_common_variable_ranges);
+  DO_TEST(constraint_expression_adaptor_rows_and_supports);
 END_MAIN
