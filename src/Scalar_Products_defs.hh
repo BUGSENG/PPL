@@ -125,6 +125,7 @@ public:
   /*! \brief
     Returns the sign of the \e reduced scalar product of \p g and \p c,
     where the \f$\epsilon\f$ coefficient of \p g is ignored.
+    The first operand \p g must have NNC topology.
   */
   static int reduced_sign(const Generator& g, const Constraint& c);
 

@@ -799,6 +799,43 @@ reduced_constraint_generator_assignments() {
   return true;
 }
 
+bool
+reduced_generator_constraint_signs() {
+  const Variable A(0), B(1);
+  struct Case {
+    int a, b, constant, x, y, divisor, expected_sign;
+  };
+  // These signs follow from the literal products 2, 22, 0 and -22.
+  const Case cases[] = {
+    {1, 0, 0, 2, 0, 1, 1},
+    {3, -2, 5, 2, -3, 2, 1},
+    {3, 2, 0, 2, -3, 1, 0},
+    {-3, 2, -5, 2, -3, 2, -1}
+  };
+  for (const Case& k : cases) {
+    for (Representation gr : {DENSE, SPARSE}) {
+      for (Representation cr : {DENSE, SPARSE}) {
+        Generator g = closure_point(Linear_Expression(k.x*A + k.y*B, gr),
+                                    k.divisor);
+        g.set_representation(gr);
+        const Generator old_g(g);
+        const Linear_Expression ce(k.a*A + k.b*B + k.constant, cr);
+        for (bool strict : {false, true}) {
+          Constraint c = strict ? ce > 0 : ce >= 0;
+          c.set_representation(cr);
+          const Constraint old_c(c);
+          if (Scalar_Products::reduced_sign(g, c) != k.expected_sign
+              || c != old_c || !g.is_equal_to(old_g)
+              || c.representation() != cr || g.representation() != gr
+              || !c.OK() || !g.OK())
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -822,4 +859,5 @@ BEGIN_MAIN
   DO_TEST(expression_cross_representation_swap_history);
   DO_TEST(expression_variable_accumulation_and_growth);
   DO_TEST(reduced_constraint_generator_assignments);
+  DO_TEST(reduced_generator_constraint_signs);
 END_MAIN

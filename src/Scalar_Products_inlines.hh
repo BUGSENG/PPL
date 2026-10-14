@@ -82,7 +82,7 @@ inline int
 Scalar_Products::reduced_sign(const Generator& g, const Constraint& c) {
   // The reduced scalar product is only defined if the topology of `g' is
   // NNC.
-  PPL_ASSERT(!c.is_necessarily_closed());
+  PPL_ASSERT(!g.is_necessarily_closed());
   return reduced_sign(g.expr, c.expr);
 }
 
