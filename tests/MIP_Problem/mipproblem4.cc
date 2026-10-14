@@ -1513,6 +1513,78 @@ memory_loaded_solved_multiprecision_history() {
     && frontier_memory_bounds(original, 2, coefficient_bytes);
 }
 
+bool
+integer_index_payload_is_counted() {
+  constexpr dimension_type count = 512;
+  MIP_Problem problem(count);
+  const memory_size_type before = problem.external_memory_in_bytes();
+  const Variables_Set integers(Variable(0), Variable(count - 1));
+  problem.add_to_integer_space_dimensions(integers);
+  const memory_size_type after = problem.external_memory_in_bytes();
+  // Distinct addressable set elements cannot fit in its fixed-size header.
+  // Exclude tree links, padding, allocator overhead and all other members.
+  const memory_size_type index_bytes = count * sizeof(dimension_type);
+  const memory_size_type minimum_external
+    = index_bytes > sizeof(Variables_Set)
+        ? index_bytes - sizeof(Variables_Set) : 0;
+  return problem.OK() && problem.integer_space_dimensions() == integers
+    && after >= minimum_external && after > before
+    && problem.total_memory_in_bytes() == sizeof(problem) + after;
+}
+
+bool
+integer_payload_lower_bound(const MIP_Problem& problem) {
+  const Variables_Set& integers = problem.integer_space_dimensions();
+  const memory_size_type index_bytes
+    = integers.size() * sizeof(dimension_type);
+  const memory_size_type minimum_external
+    = index_bytes > sizeof(Variables_Set)
+        ? index_bytes - sizeof(Variables_Set) : 0;
+  const memory_size_type external = problem.external_memory_in_bytes();
+  return problem.OK() && external >= minimum_external
+    && problem.total_memory_in_bytes() == sizeof(problem) + external;
+}
+
+bool
+integer_index_memory_copy_clear_and_swap_history() {
+  const Variables_Set integers(Variable(0), Variable(511));
+  MIP_Problem source(512);
+  source.add_to_integer_space_dimensions(integers);
+  MIP_Problem copy(source);
+  MIP_Problem assigned(1);
+  assigned = copy;
+  source.clear();
+  if (source.space_dimension() != 0
+      || !source.integer_space_dimensions().empty()
+      || !integer_payload_lower_bound(source)
+      || copy.integer_space_dimensions() != integers
+      || assigned.integer_space_dimensions() != integers
+      || !integer_payload_lower_bound(copy)
+      || !integer_payload_lower_bound(assigned))
+    return false;
+  MIP_Problem smaller(3);
+  Variables_Set small_integers;
+  small_integers.insert(Variable(1));
+  smaller.add_to_integer_space_dimensions(small_integers);
+  const memory_size_type copy_memory = copy.external_memory_in_bytes();
+  const memory_size_type small_memory = smaller.external_memory_in_bytes();
+  Parma_Polyhedra_Library::swap(copy, smaller);
+  if (copy.integer_space_dimensions() != small_integers
+      || smaller.integer_space_dimensions() != integers
+      || copy.external_memory_in_bytes() != small_memory
+      || smaller.external_memory_in_bytes() != copy_memory
+      || !integer_payload_lower_bound(copy)
+      || !integer_payload_lower_bound(smaller))
+    return false;
+  Parma_Polyhedra_Library::swap(smaller, smaller);
+  assigned.clear();
+  return smaller.integer_space_dimensions() == integers
+    && smaller.external_memory_in_bytes() == copy_memory
+    && integer_payload_lower_bound(smaller)
+    && assigned.integer_space_dimensions().empty()
+    && integer_payload_lower_bound(assigned);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1567,4 +1639,6 @@ BEGIN_MAIN
   DO_TEST(namespace_swap_pending_and_solved_metadata);
   DO_TEST(ostream_problem_metadata_and_const_observation);
   DO_TEST(memory_loaded_solved_multiprecision_history);
+  DO_TEST(integer_index_payload_is_counted);
+  DO_TEST(integer_index_memory_copy_clear_and_swap_history);
 END_MAIN

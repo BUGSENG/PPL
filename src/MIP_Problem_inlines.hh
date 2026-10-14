@@ -212,7 +212,8 @@ MIP_Problem::external_memory_in_bytes() const {
     = working_cost.external_memory_in_bytes()
     + tableau.external_memory_in_bytes()
     + input_obj_function.external_memory_in_bytes()
-    + last_generator.external_memory_in_bytes();
+    + last_generator.external_memory_in_bytes()
+    + i_variables.external_memory_in_bytes();
 
   // Adding the external memory for `input_cs'.
   // NOTE: disregard inherited constraints, as they are owned by ancestors.
