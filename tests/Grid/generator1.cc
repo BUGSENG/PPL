@@ -484,6 +484,52 @@ generator_coordinate_swaps() {
     && line == original_line && point.OK() && step.OK() && line.OK();
 }
 
+bool
+representation_selected_grid_origins() {
+  for (Representation rep : {DENSE, SPARSE}) {
+    const Grid_Generator points[] = {
+      Grid_Generator::grid_point(rep), grid_point(rep)};
+    for (const Grid_Generator& g : points) {
+      if (!g.is_point() || g.space_dimension() != 0
+          || g.divisor() != 1 || g.representation() != rep || !g.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+representation_selected_grid_integer_points() {
+  const Variable A(0), B(1), C(2);
+  for (Representation rep : {DENSE, SPARSE}) {
+    Linear_Expression expression(2*A - 3*B + 11,
+                                 rep == DENSE ? SPARSE : DENSE);
+    expression.set_space_dimension(3);
+    const Linear_Expression original(expression);
+    const Grid_Generator points[] = {
+      Grid_Generator::grid_point(expression, rep), grid_point(expression, rep)};
+    for (const Grid_Generator& g : points) {
+      if (!g.is_point() || g.space_dimension() != 3
+          || g.coefficient(A) != 2*g.divisor()
+          || g.coefficient(B) != -3*g.divisor() || g.coefficient(C) != 0
+          || g.representation() != rep || !g.OK())
+        return false;
+      Grid_Generator_System gs;
+      gs.insert(g);
+      const Grid actual(gs);
+      Grid expected(3);
+      expected.add_congruence((A %= 2) / 0);
+      expected.add_congruence((B %= -3) / 0);
+      expected.add_congruence((C %= 0) / 0);
+      if (actual != expected || !actual.OK())
+        return false;
+    }
+    if (!expression.is_equal_to(original) || !expression.OK())
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -510,4 +556,6 @@ BEGIN_MAIN
   DO_TEST(test21);
   DO_TEST(test22);
   DO_TEST(generator_coordinate_swaps);
+  DO_TEST(representation_selected_grid_origins);
+  DO_TEST(representation_selected_grid_integer_points);
 END_MAIN

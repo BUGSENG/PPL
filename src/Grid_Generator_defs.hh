@@ -329,7 +329,7 @@ public:
                                    = Coefficient_one(),
                                    Representation r = default_representation);
 
-  //! Returns the point at \p e .
+  //! Returns the zero-dimensional origin using representation \p r.
   static Grid_Generator grid_point(Representation r);
 
   //! Returns the point at \p e .
