@@ -1050,6 +1050,44 @@ octagonal_context_refinement_after_closure() {
   return shape_context_refinement_after_closure<Octagonal_Shape<mpq_class>, true>();
 }
 
+
+template <typename Shape>
+bool
+require_dimension_exception(bool empty_source) {
+  Pointset_Powerset<Shape> source(empty_source ? 0 : 1,
+                                  empty_source ? EMPTY : UNIVERSE);
+  const Pointset_Powerset<Shape> context(empty_source ? 1 : 0,
+                                         empty_source ? UNIVERSE : EMPTY);
+  const Pointset_Powerset<Shape> original(source);
+  bool threw = false;
+  try {
+    const bool result = source.simplify_using_context_assign(context);
+    nout << "returned=" << result << ", initial_dimension="
+         << original.space_dimension() << ", resulting_dimension="
+         << source.space_dimension() << ", empty=" << source.is_empty()
+         << "\n";
+  }
+  catch (const std::invalid_argument&) {
+    threw = true;
+  }
+  return threw && source.space_dimension() == original.space_dimension()
+    && source == original;
+}
+
+bool bd_empty_source() {
+  return require_dimension_exception<BD_Shape<mpq_class>>(true);
+}
+bool bd_empty_context() {
+  return require_dimension_exception<BD_Shape<mpq_class>>(false);
+}
+bool octagonal_empty_source() {
+  return require_dimension_exception<Octagonal_Shape<mpq_class>>(true);
+}
+bool octagonal_empty_context() {
+  return require_dimension_exception<Octagonal_Shape<mpq_class>>(false);
+}
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -1090,4 +1128,8 @@ BEGIN_MAIN
   DO_TEST(octagonal_context_empty_and_universe);
   DO_TEST(octagonal_context_unbounded_tails);
   DO_TEST(octagonal_context_refinement_after_closure);
+  DO_TEST(bd_empty_source);
+  DO_TEST(bd_empty_context);
+  DO_TEST(octagonal_empty_source);
+  DO_TEST(octagonal_empty_context);
 END_MAIN
