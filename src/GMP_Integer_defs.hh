@@ -97,7 +97,8 @@ void sub_mul_assign(GMP_Integer& x,
 /*! \relates GMP_Integer */
 void mul_2exp_assign(GMP_Integer& x, const GMP_Integer& y, unsigned int exp);
 
-//! Assigns to \p x the value \f$ y / 2^\mathtt{exp} \f$.
+//! Assigns to \p x the integer quotient of \f$ y / 2^\mathtt{exp} \f$,
+//! truncated toward zero.
 /*! \relates GMP_Integer */
 void div_2exp_assign(GMP_Integer& x, const GMP_Integer& y, unsigned int exp);
 
@@ -111,7 +112,7 @@ void div_2exp_assign(GMP_Integer& x, const GMP_Integer& y, unsigned int exp);
 void exact_div_assign(GMP_Integer& x,
                       const GMP_Integer& y, const GMP_Integer& z);
 
-//! Assigns to \p x the integer square root of \p y.
+//! Assigns to \p x the floor of the square root of nonnegative \p y.
 /*! \relates GMP_Integer */
 void sqrt_assign(GMP_Integer& x, const GMP_Integer& y);
 
