@@ -272,6 +272,168 @@ test10() {
   return ok;
 }
 
+// Integer feasibility is a Diophantine condition, not point-coordinate rounding.
+bool
+test11() {
+  Variable A(0);
+  const struct {
+    int numerator;
+    int divisor;
+    int step;
+    bool feasible;
+  } cases[] = {
+    {1, 2, 3, true}, {-1, 2, 3, true}, {1, 3, 2, true}, {1, 2, 2, false}
+  };
+  for (const auto& test : cases) {
+    Grid gr(1, EMPTY);
+    gr.add_grid_generator(grid_point(test.numerator*A, test.divisor));
+    gr.add_grid_generator(parameter(test.step*A, test.divisor));
+    const Grid saved(gr);
+    if (gr.contains_integer_point() != test.feasible
+        || gr.contains_integer_point() != test.feasible || gr != saved) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Compatible coprime residues have the integer witness (2,1).
+bool
+test12() {
+  Variable A(0);
+  Variable B(1);
+  Grid source(2, EMPTY);
+  source.add_grid_generator(grid_point(3*A + 2*B, 6));
+  source.add_grid_generator(parameter(9*A + 4*B, 6));
+  const Grid saved(source);
+  Grid congruence_history(source);
+  congruence_history.minimized_congruences();
+  Grid both_history(congruence_history);
+  both_history.minimized_grid_generators();
+  Grid witness(2, EMPTY);
+  witness.add_grid_generator(grid_point(2*A + B));
+  return source.contains_integer_point()
+    && congruence_history.contains_integer_point()
+    && both_history.contains_integer_point()
+    && source.contains(witness) && source == saved
+    && congruence_history == saved && both_history == saved;
+}
+
+// Each coordinate attains integers, but A-B=1/2 excludes an integer tuple.
+bool
+test13() {
+  Variable A(0);
+  Variable B(1);
+  Grid source(2, EMPTY);
+  source.add_grid_generator(grid_point(A, 2));
+  source.add_grid_generator(parameter(A + B, 2));
+  const Grid saved(source);
+  Grid a_integral_witness(2, EMPTY);
+  a_integral_witness.add_grid_generator(grid_point(2*A + B, 2));
+  Grid b_integral_witness(2, EMPTY);
+  b_integral_witness.add_grid_generator(grid_point(A, 2));
+  bool ok = (!source.contains_integer_point()
+             && source.contains(a_integral_witness)
+             && source.contains(b_integral_witness));
+  source.minimized_congruences();
+  source.minimized_grid_generators();
+  return ok && !source.contains_integer_point() && source == saved;
+}
+
+// Free continuous support can supply integrality, but not change a fixed sum.
+bool
+test14() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Grid feasible(3, EMPTY);
+  feasible.add_grid_generator(grid_point(A + B, 6));
+  feasible.add_grid_generator(parameter(A + B, 3));
+  feasible.add_grid_generator(grid_line(A - B));
+  feasible.add_grid_generator(grid_line(C));
+  Grid witness(3, EMPTY);
+  witness.add_grid_generator(grid_point(A + 2*C));
+  Grid impossible(3, EMPTY);
+  impossible.add_grid_generator(grid_point(A + B, 6));
+  impossible.add_grid_generator(parameter(A + B));
+  impossible.add_grid_generator(grid_line(A - B));
+  impossible.add_grid_generator(grid_line(C));
+  // Feasible sums are (1+2*n)/3, including 1.  Impossible sums are
+  // 1/3+2*n, which are never integral; the independent C line cannot help.
+  const Grid saved_feasible(feasible);
+  const Grid saved_impossible(impossible);
+  return feasible.contains_integer_point() && feasible.contains(witness)
+    && !impossible.contains_integer_point()
+    && feasible == saved_feasible && impossible == saved_impossible;
+}
+
+// New congruences after cached generators distinguish half, odd, and no points.
+bool
+test15() {
+  Variable A(0);
+  Variable B(1);
+  Grid source(2, EMPTY);
+  source.add_grid_generator(grid_point());
+  source.add_grid_generator(parameter(A, 2));
+  source.add_grid_generator(grid_line(B));
+  source.minimized_congruences();
+  source.minimized_grid_generators();
+  const Grid saved(source);
+  Grid odd(source);
+  odd.add_congruence((A %= 1) / 2);
+  Grid known_odd(2, EMPTY);
+  known_odd.add_grid_generator(grid_point(A));
+  known_odd.add_grid_generator(parameter(2*A));
+  known_odd.add_grid_generator(grid_line(B));
+  Grid half(source);
+  half.add_congruence((2*A %= 1) / 2);
+  Grid known_half(2, EMPTY);
+  known_half.add_grid_generator(grid_point(A, 2));
+  known_half.add_grid_generator(parameter(A));
+  known_half.add_grid_generator(grid_line(B));
+  Grid empty(source);
+  empty.add_congruence((A %= 0) / 2);
+  empty.add_congruence((A %= 1) / 2);
+  bool ok = (odd.contains_integer_point() && !half.contains_integer_point()
+             && !empty.contains_integer_point());
+  return ok && odd == known_odd && half == known_half && empty.is_empty()
+    && source == saved && source.contains_integer_point();
+}
+
+// On a rational line, gcd(3,2)=1 makes 3*A-2*B integral sufficient.
+bool
+test16() {
+  Variable A(0);
+  Variable B(1);
+  const struct {
+    int a;
+    int b;
+    bool feasible;
+    int witness_a;
+    int witness_b;
+  } cases[] = {
+    {2, 3, true, 0, 0}, {3, 2, false, 0, 0},
+    {2, 0, true, 1, 1}, {-2, 0, true, -1, -1}
+  };
+  for (const auto& test : cases) {
+    Grid gr(2, EMPTY);
+    gr.add_grid_generator(grid_point(test.a*A + test.b*B, 6));
+    gr.add_grid_generator(grid_line(2*A + 3*B));
+    const Grid saved(gr);
+    if (gr.contains_integer_point() != test.feasible || gr != saved) {
+      return false;
+    }
+    if (test.feasible) {
+      Grid witness(2, EMPTY);
+      witness.add_grid_generator(grid_point(test.witness_a*A + test.witness_b*B));
+      if (!gr.contains(witness)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -285,4 +447,10 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(test11);
+  DO_TEST(test12);
+  DO_TEST(test13);
+  DO_TEST(test14);
+  DO_TEST(test15);
+  DO_TEST(test16);
 END_MAIN
