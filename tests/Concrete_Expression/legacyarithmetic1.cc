@@ -472,6 +472,20 @@ private:
   unsigned& destroyed_;
 };
 
+class Counted_Opposite final : public Opposite {
+public:
+  Counted_Opposite(Legacy_Expression* operand, unsigned& count)
+    : Opposite(operand), destroyed_(count) {
+  }
+
+  ~Counted_Opposite() override {
+    ++destroyed_;
+  }
+
+private:
+  unsigned& destroyed_;
+};
+
 bool
 opposite_swap_and_unique_child_destruction() {
   const Box<ITV> store(0);
@@ -512,6 +526,48 @@ opposite_swap_and_unique_child_destruction() {
   return ok && destroyed == 3;
 }
 
+bool
+opposite_sibling_swaps_preserve_ownership() {
+  const Box<ITV> store(0);
+  const std::map<dimension_type, Form> symbolic;
+  unsigned leaves_destroyed = 0;
+  unsigned opposites_destroyed = 0;
+  bool ok;
+  {
+    auto* left = new Counted_Opposite(
+      new Counted_Constant(3, 3, leaves_destroyed), opposites_destroyed);
+    auto* right = new Counted_Opposite(
+      new Counted_Constant(-7, -7, leaves_destroyed), opposites_destroyed);
+    Difference_Floating_Point_Expression<ITV, Descriptor> parent(left, right);
+    // The parent owns both children; these pointers are borrowed observers.
+    const auto values_are = [&](int left_value, int right_value) {
+      Form first, second, difference;
+      return left->linearize(store, symbolic, first)
+        && right->linearize(store, symbolic, second)
+        && parent.linearize(store, symbolic, difference)
+        && first.OK() && second.OK() && difference.OK()
+        && first.space_dimension() == 0 && second.space_dimension() == 0
+        && closed_interval_is(first.inhomogeneous_term(),
+                              left_value, left_value)
+        && closed_interval_is(second.inhomogeneous_term(),
+                              right_value, right_value)
+        // Subtraction includes rounding-error intervals; require enclosure.
+        && encloses(difference, mpq_class(left_value - right_value))
+        && leaves_destroyed == 0 && opposites_destroyed == 0;
+    };
+    ok = values_are(-3, 7);
+    left->m_swap(*right);
+    ok = values_are(7, -3) && ok;
+    left->m_swap(*left);
+    ok = values_are(7, -3) && ok;
+    Parma_Polyhedra_Library::swap(*left, *right);
+    ok = values_are(-3, 7) && ok;
+    Parma_Polyhedra_Library::swap(*right, *right);
+    ok = values_are(-3, 7) && ok;
+  }
+  return ok && leaves_destroyed == 2 && opposites_destroyed == 2;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -537,4 +593,5 @@ BEGIN_MAIN
   DO_TEST(opposite_propagates_zero_divisor_failure);
   DO_TEST(opposite_propagates_unbounded_symbolic_failure);
   DO_TEST(opposite_swap_and_unique_child_destruction);
+  DO_TEST(opposite_sibling_swaps_preserve_ownership);
 END_MAIN

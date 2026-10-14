@@ -30,8 +30,12 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
-//! Swaps \p x with \p y.
-/*! \relates Opposite_Floating_Point_Expression */
+/*! \brief
+  Swaps \p x with \p y, subject to the ownership non-overlap precondition
+  of Opposite_Floating_Point_Expression::m_swap().
+
+  \relates Opposite_Floating_Point_Expression
+*/
 template<typename FP_Interval_Type, typename FP_Format>
 void swap(Opposite_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
           Opposite_Floating_Point_Expression<FP_Interval_Type, FP_Format>& y);
@@ -125,9 +129,12 @@ public:
     Constructor with one parameter: builds the opposite floating point
     expression \f$\ominus\f$ \p op.
 
-    The pointer \p op must be nonnull. Construction transfers ownership of
-    the operand to this object, whose destructor deletes it. Do not share
-    the operand with another owning expression or delete it separately.
+    The pointer \p op must be nonnull and point to a live expression object
+    for which deletion through this Floating_Point_Expression pointer is
+    valid. Construction transfers unique ownership of the operand and its
+    finite, acyclic owned subtree to this object, whose destructor deletes
+    the operand. Do not share an owned node with another owning expression
+    or delete it separately.
   */
   explicit Opposite_Floating_Point_Expression(
            Floating_Point_Expression<FP_Interval_Type, FP_Format>* const op);
@@ -163,7 +170,14 @@ public:
                  const FP_Linear_Form_Abstract_Store& lf_store,
                  FP_Linear_Form& result) const override;
 
-  //! Exchanges the owned operands of \p *this and \p y in constant time.
+  /*! \brief
+    Exchanges the owned operands of \p *this and \p y in constant time.
+
+    The two arguments may denote the same object. Otherwise, neither object
+    may be directly or indirectly owned by the other: their owned subtrees,
+    including the objects themselves, must be disjoint. Siblings in one
+    larger owning tree satisfy this condition.
+  */
   void m_swap(Opposite_Floating_Point_Expression& y);
 
 private:
