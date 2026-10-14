@@ -522,6 +522,142 @@ cropped_fixed_suffix_is_inconsistent() {
   return ok;
 }
 
+// These independent generators specify
+// (A,B,C) = (1/2,-1/3,0) + (2*m,n,t), m,n in Z and t in R.
+Grid
+rectangular_rational_lattice() {
+  const Variable A(0), B(1), C(2);
+  Grid expected(3, EMPTY);
+  expected.add_grid_generator(grid_point(3*A - 2*B, 6));
+  expected.add_grid_generator(parameter(2*A));
+  expected.add_grid_generator(parameter(B));
+  expected.add_grid_generator(grid_line(C));
+  return expected;
+}
+
+Congruence_System
+rectangular_rational_congruences(Representation rep) {
+  const Variable A(0), B(1);
+  Congruence_System result(3, rep);
+  result.insert((2*A %= 1) / 4);
+  result.insert((3*B %= -1) / 3);
+  return result;
+}
+
+bool
+congruence_system_representation_preserves_rational_lattice() {
+  const Grid expected = rectangular_rational_lattice();
+  for (Representation initial : {DENSE, SPARSE}) {
+    Congruence_System source = rectangular_rational_congruences(initial);
+    const Congruence_System saved(source);
+    const Representation other = initial == DENSE ? SPARSE : DENSE;
+    for (Representation rep : {initial, other, other, initial}) {
+      source.set_representation(rep);
+      if (source.representation() != rep || source.space_dimension() != 3
+          || source.empty() || !source.OK() || Grid(source) != expected)
+        return false;
+      unsigned rows = 0;
+      for (const Congruence& row : source) {
+        if (row.representation() != rep || row.space_dimension() != 3
+            || row.is_tautological() || !row.OK())
+          return false;
+        ++rows;
+      }
+      if (rows != 2)
+        return false;
+    }
+    if (saved.representation() != initial || !saved.OK()
+        || Grid(saved) != expected)
+      return false;
+  }
+  return true;
+}
+
+bool
+congruence_system_represented_copy_is_independent() {
+  const Grid expected = rectangular_rational_lattice();
+  for (Representation rep : {DENSE, SPARSE}) {
+    Congruence_System donor = rectangular_rational_congruences(rep);
+    const Representation other = rep == DENSE ? SPARSE : DENSE;
+    Congruence_System copy(donor, other);
+    donor.clear();
+    donor.insert(Congruence::zero_dim_false());
+    copy.set_representation(rep);
+    const Congruence_System& alias = copy;
+    copy = alias;
+    if (!donor.OK() || !Grid(donor).is_empty()
+        || copy.space_dimension() != 3 || copy.representation() != rep
+        || !copy.OK() || Grid(copy) != expected)
+      return false;
+  }
+  return true;
+}
+
+bool
+congruence_iterator_assignment_rebinds_owner_and_position() {
+  const Variable A(0), D(3);
+  Congruence_System first = rectangular_rational_congruences(DENSE);
+  first.insert(Linear_Expression::zero() == 0);
+  Congruence_System second(SPARSE);
+  second.insert((D %= 3) / 5);
+  Congruence_System::const_iterator assigned;
+  unsigned rows = 0;
+  for (Congruence_System::const_iterator i = first.begin();
+       i != first.end(); ++i) {
+    if (&(assigned = i) != &assigned || assigned != i
+        || &*assigned != assigned.operator->()
+        || !(*assigned == *i))
+      return false;
+    const Congruence_System::const_iterator& alias = assigned;
+    assigned = alias;
+    if (assigned != i || assigned->is_tautological())
+      return false;
+    Congruence_System::const_iterator next = assigned;
+    const Congruence_System::const_iterator previous = next++;
+    if (previous != i)
+      return false;
+    ++assigned;
+    if (assigned != next)
+      return false;
+    ++rows;
+  }
+  if (rows != 2)
+    return false;
+  assigned = second.begin();
+  if (assigned->space_dimension() != 4 || assigned->coefficient(D) != 1
+      || assigned->coefficient(A) != 0 || assigned->modulus() != 5)
+    return false;
+  ++assigned;
+  if (assigned != second.end())
+    return false;
+  assigned = first.end();
+  return assigned == first.end() && first.OK() && second.OK();
+}
+
+bool
+congruence_system_empty_uses_visible_rows_and_preserves_dimension() {
+  for (Representation initial : {DENSE, SPARSE}) {
+    Congruence_System no_rows(3, initial);
+    Congruence_System truth(3, initial);
+    truth.insert(Linear_Expression::zero() == 0);
+    Congruence_System falsehood(3, initial);
+    falsehood.insert(Congruence::zero_dim_false());
+    for (Representation rep : {SPARSE, DENSE}) {
+      no_rows.set_representation(rep);
+      truth.set_representation(rep);
+      falsehood.set_representation(rep);
+      if (!no_rows.empty() || !truth.empty() || falsehood.empty()
+          || no_rows.begin() != no_rows.end() || truth.begin() != truth.end()
+          || no_rows.space_dimension() != 3 || truth.space_dimension() != 3
+          || falsehood.space_dimension() != 3 || !no_rows.OK() || !truth.OK()
+          || !falsehood.OK() || !Grid(no_rows).is_universe()
+          || !Grid(truth).is_universe() || !Grid(falsehood).is_empty())
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -545,4 +681,8 @@ BEGIN_MAIN
   DO_TEST(three_cycle_rational_system);
   DO_TEST(coefficient_crop_and_existential_projection);
   DO_TEST(cropped_fixed_suffix_is_inconsistent);
+  DO_TEST(congruence_system_representation_preserves_rational_lattice);
+  DO_TEST(congruence_system_represented_copy_is_independent);
+  DO_TEST(congruence_iterator_assignment_rebinds_owner_and_position);
+  DO_TEST(congruence_system_empty_uses_visible_rows_and_preserves_dimension);
 END_MAIN
