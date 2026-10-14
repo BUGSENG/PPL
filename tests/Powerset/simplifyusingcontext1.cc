@@ -764,6 +764,257 @@ grid_context_rational_residue_scaling() {
   return check_grid_context(Grid_Powerset(source), context, expected);
 }
 
+
+// All intervals below lie in B-A=1 (BD shapes) or B+A=1 (octagons).
+// Their intersections therefore reduce to literal one-dimensional interval
+// intersections.  Use polyhedra for the expected sets, independently of
+// the simplification chosen by either shape domain.
+template <typename Shape, bool sum_frame>
+Shape
+context_affine_frame() {
+  const Variable A(0), B(1);
+  Shape result(2);
+  if (sum_frame) {
+    result.add_constraint(B + A == 1);
+  }
+  else {
+    result.add_constraint(B - A == 1);
+  }
+  return result;
+}
+
+template <typename Shape, bool sum_frame>
+Shape
+context_affine_segment(int lower, int upper, int denominator = 1) {
+  const Variable A(0);
+  Shape result = context_affine_frame<Shape, sum_frame>();
+  result.add_constraint(denominator*A >= lower);
+  result.add_constraint(denominator*A <= upper);
+  return result;
+}
+
+template <bool sum_frame>
+C_Polyhedron
+literal_context_segment(int lower, int upper, int denominator = 1) {
+  return context_affine_segment<C_Polyhedron, sum_frame>(lower, upper,
+                                                         denominator);
+}
+
+template <typename Shape>
+bool
+check_shape_context(const Pointset_Powerset<Shape>& source,
+                    const Pointset_Powerset<Shape>& context,
+                    const Pointset_Powerset<C_Polyhedron>& expected_meet,
+                    bool require_empty_certificate = false) {
+  Pointset_Powerset<Shape> reduced_source(source);
+  reduced_source.omega_reduce();
+  const Pointset_Powerset<C_Polyhedron> saved_context(context);
+  Pointset_Powerset<C_Polyhedron> before_meet(source);
+  before_meet.intersection_assign(saved_context);
+  if (!before_meet.geometrically_equals(expected_meet)) {
+    nout << "The literal context oracle does not match the input meet.\n";
+    return false;
+  }
+
+  Pointset_Powerset<Shape> actual(source);
+  const bool result = actual.simplify_using_context_assign(context);
+  Pointset_Powerset<C_Polyhedron> actual_meet(actual);
+  actual_meet.intersection_assign(saved_context);
+  const Pointset_Powerset<C_Polyhedron> resulting_context(context);
+  // False certifies an empty meet.  The converse is not a general promise.
+  // In particular, do not require a global enlargement outside the context
+  // or any particular simplifying basis for the surviving disjuncts.
+  return (result || expected_meet.is_empty())
+    && (!require_empty_certificate || (!result && actual.is_empty()))
+    && actual_meet.geometrically_equals(expected_meet)
+    && actual.size() <= reduced_source.size()
+    && resulting_context.geometrically_equals(saved_context)
+    && actual.OK() && context.OK() && actual_meet.OK();
+}
+
+template <typename Shape, bool sum_frame>
+bool
+shape_context_multiple_relevant_and_disjoint() {
+  Pointset_Powerset<Shape> source(2, EMPTY);
+  source.add_disjunct(context_affine_segment<Shape, sum_frame>(-2, 2));
+  source.add_disjunct(context_affine_segment<Shape, sum_frame>(8, 9));
+  Pointset_Powerset<C_Polyhedron> expected(2, EMPTY);
+  expected.add_disjunct(literal_context_segment<sum_frame>(-2, -1));
+  expected.add_disjunct(literal_context_segment<sum_frame>(1, 2));
+  bool ok = true;
+  for (bool reverse : {false, true}) {
+    Pointset_Powerset<Shape> context(2, EMPTY);
+    // Place the irrelevant context before and after both relevant ones.
+    context.add_disjunct(context_affine_segment<Shape, sum_frame>
+                         (reverse ? 20 : -3, reverse ? 21 : -1));
+    context.add_disjunct(context_affine_segment<Shape, sum_frame>(1, 3));
+    context.add_disjunct(context_affine_segment<Shape, sum_frame>
+                         (reverse ? -3 : 20, reverse ? -1 : 21));
+    ok = check_shape_context(source, context, expected) && ok;
+  }
+  return ok;
+}
+
+template <typename Shape, bool sum_frame>
+bool
+shape_context_rational_endpoint_contacts() {
+  const Pointset_Powerset<Shape> source
+    (context_affine_segment<Shape, sum_frame>(-3, 5, 2));
+  Pointset_Powerset<Shape> context(2, EMPTY);
+  context.add_disjunct(context_affine_segment<Shape, sum_frame>(-4, -3, 2));
+  context.add_disjunct(context_affine_segment<Shape, sum_frame>(1, 3, 2));
+  context.add_disjunct(context_affine_segment<Shape, sum_frame>(5, 6, 2));
+  Pointset_Powerset<C_Polyhedron> expected(2, EMPTY);
+  expected.add_disjunct(literal_context_segment<sum_frame>(-3, -3, 2));
+  expected.add_disjunct(literal_context_segment<sum_frame>(1, 3, 2));
+  expected.add_disjunct(literal_context_segment<sum_frame>(5, 5, 2));
+  return check_shape_context(source, context, expected);
+}
+
+template <typename Shape, bool sum_frame>
+bool
+shape_context_overlaps_and_omega_reduction() {
+  Pointset_Powerset<Shape> source(2, EMPTY);
+  source.add_disjunct(context_affine_segment<Shape, sum_frame>(-3, 3));
+  source.add_disjunct(context_affine_segment<Shape, sum_frame>(-1, 1));
+  source.add_disjunct(context_affine_segment<Shape, sum_frame>(0, 0));
+  const Pointset_Powerset<C_Polyhedron> expected
+    (literal_context_segment<sum_frame>(-3, 3));
+  bool ok = true;
+  for (bool reverse : {false, true}) {
+    Pointset_Powerset<Shape> context(2, EMPTY);
+    context.add_disjunct(context_affine_segment<Shape, sum_frame>
+                         (reverse ? 1 : -4, reverse ? 4 : -1));
+    context.add_disjunct(context_affine_segment<Shape, sum_frame>(-2, 2));
+    context.add_disjunct(context_affine_segment<Shape, sum_frame>
+                         (reverse ? -4 : 1, reverse ? -1 : 4));
+    context.add_disjunct(context_affine_segment<Shape, sum_frame>(-1, 1));
+    ok = check_shape_context(source, context, expected) && ok;
+  }
+  return ok;
+}
+
+template <typename Shape, bool sum_frame>
+bool
+shape_context_all_disjoint_certificate() {
+  Pointset_Powerset<Shape> source(2, EMPTY), context(2, EMPTY);
+  source.add_disjunct(context_affine_segment<Shape, sum_frame>(-4, -3));
+  source.add_disjunct(context_affine_segment<Shape, sum_frame>(3, 4));
+  context.add_disjunct(context_affine_segment<Shape, sum_frame>(-2, -1));
+  context.add_disjunct(context_affine_segment<Shape, sum_frame>(0, 1));
+  const Pointset_Powerset<C_Polyhedron> empty(2, EMPTY);
+  const bool ok = check_shape_context(source, context, empty, true);
+  // The singleton context takes a different public routing path. Both source
+  // components are still disjoint, so this path must also certify emptiness.
+  const Pointset_Powerset<Shape> singleton
+    (context_affine_segment<Shape, sum_frame>(-2, -1));
+  return check_shape_context(source, singleton, empty, true) && ok;
+}
+
+template <typename Shape, bool sum_frame>
+bool
+shape_context_empty_and_universe() {
+  const Pointset_Powerset<Shape> zero_universe(0), zero_empty(0, EMPTY);
+  const Pointset_Powerset<C_Polyhedron> zero_point(0), no_zero_point(0, EMPTY);
+  bool ok = check_shape_context(zero_universe, zero_universe, zero_point);
+  ok = check_shape_context(zero_universe, zero_empty, no_zero_point, true) && ok;
+  ok = check_shape_context(zero_empty, zero_universe, no_zero_point, true) && ok;
+  ok = check_shape_context(zero_empty, zero_empty, no_zero_point, true) && ok;
+
+  const Pointset_Powerset<Shape> universe(2), empty(2, EMPTY);
+  const Pointset_Powerset<C_Polyhedron> no_points(2, EMPTY);
+  Pointset_Powerset<Shape> windows(2, EMPTY);
+  windows.add_disjunct(context_affine_segment<Shape, sum_frame>(-2, -1));
+  windows.add_disjunct(context_affine_segment<Shape, sum_frame>(1, 2));
+  Pointset_Powerset<C_Polyhedron> expected(2, EMPTY);
+  expected.add_disjunct(literal_context_segment<sum_frame>(-2, -1));
+  expected.add_disjunct(literal_context_segment<sum_frame>(1, 2));
+  ok = check_shape_context(universe, windows, expected) && ok;
+  ok = check_shape_context(windows, universe, expected) && ok;
+  ok = check_shape_context(empty, windows, no_points, true) && ok;
+  return check_shape_context(windows, empty, no_points, true) && ok;
+}
+
+template <typename Shape, bool sum_frame>
+bool
+shape_context_unbounded_tails() {
+  const Variable A(0);
+  Shape source = context_affine_frame<Shape, sum_frame>();
+  source.add_constraint(A >= 0);
+  Shape left = context_affine_frame<Shape, sum_frame>();
+  left.add_constraint(A <= 1);
+  Shape right = context_affine_frame<Shape, sum_frame>();
+  right.add_constraint(A >= 3);
+  Pointset_Powerset<Shape> context(2, EMPTY);
+  context.add_disjunct(left);
+  context.add_disjunct(right);
+  Pointset_Powerset<C_Polyhedron> expected(2, EMPTY);
+  expected.add_disjunct(literal_context_segment<sum_frame>(0, 1));
+  C_Polyhedron right_tail = context_affine_frame<C_Polyhedron, sum_frame>();
+  right_tail.add_constraint(A >= 3);
+  expected.add_disjunct(right_tail);
+  return check_shape_context(Pointset_Powerset<Shape>(source), context, expected);
+}
+
+template <typename Shape, bool sum_frame>
+bool
+shape_context_refinement_after_closure() {
+  const Variable A(0);
+  Shape source = context_affine_segment<Shape, sum_frame>(-3, 4);
+  Shape left = context_affine_segment<Shape, sum_frame>(-4, 0);
+  Shape right = context_affine_segment<Shape, sum_frame>(0, 5);
+  // The emptiness queries establish closure before the later bound updates.
+  if (source.is_empty() || left.is_empty() || right.is_empty()) {
+    return false;
+  }
+  source.add_constraint(2*A >= -5);
+  source.add_constraint(2*A <= 7);
+  left.add_constraint(2*A <= -1);
+  right.add_constraint(2*A >= 5);
+  Pointset_Powerset<Shape> context(2, EMPTY);
+  context.add_disjunct(left);
+  context.add_disjunct(right);
+  Pointset_Powerset<C_Polyhedron> expected(2, EMPTY);
+  expected.add_disjunct(literal_context_segment<sum_frame>(-5, -1, 2));
+  expected.add_disjunct(literal_context_segment<sum_frame>(5, 7, 2));
+  return check_shape_context(Pointset_Powerset<Shape>(source), context, expected);
+}
+
+bool
+bd_context_multiple_relevant_and_disjoint() {
+  return shape_context_multiple_relevant_and_disjoint<BD_Shape<mpq_class>, false>();
+}
+
+bool
+bd_context_rational_endpoint_contacts() {
+  return shape_context_rational_endpoint_contacts<BD_Shape<mpq_class>, false>();
+}
+
+bool
+bd_context_overlaps_and_omega_reduction() {
+  return shape_context_overlaps_and_omega_reduction<BD_Shape<mpq_class>, false>();
+}
+
+bool
+bd_context_all_disjoint_certificate() {
+  return shape_context_all_disjoint_certificate<BD_Shape<mpq_class>, false>();
+}
+
+bool
+bd_context_empty_and_universe() {
+  return shape_context_empty_and_universe<BD_Shape<mpq_class>, false>();
+}
+
+bool
+bd_context_unbounded_tails() {
+  return shape_context_unbounded_tails<BD_Shape<mpq_class>, false>();
+}
+
+bool
+bd_context_refinement_after_closure() {
+  return shape_context_refinement_after_closure<BD_Shape<mpq_class>, false>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -790,4 +1041,11 @@ BEGIN_MAIN
   DO_TEST(grid_context_multiple_source_residues);
   DO_TEST(grid_context_late_equality_after_caching);
   DO_TEST(grid_context_rational_residue_scaling);
+  DO_TEST(bd_context_multiple_relevant_and_disjoint);
+  DO_TEST(bd_context_rational_endpoint_contacts);
+  DO_TEST(bd_context_overlaps_and_omega_reduction);
+  DO_TEST(bd_context_all_disjoint_certificate);
+  DO_TEST(bd_context_empty_and_universe);
+  DO_TEST(bd_context_unbounded_tails);
+  DO_TEST(bd_context_refinement_after_closure);
 END_MAIN
