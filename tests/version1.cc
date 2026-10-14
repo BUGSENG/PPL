@@ -41,7 +41,7 @@ version_string_matches_documented_components() {
     expected << '.' << PPL_VERSION_REVISION;
   if (PPL_VERSION_BETA != 0)
     expected << "pre" << PPL_VERSION_BETA;
-  const char* const actual = version();
+  const char* const actual = Parma_Polyhedra_Library::version();
   return actual != nullptr && expected.str() == actual
     && expected.str() == PPL_VERSION;
 }
