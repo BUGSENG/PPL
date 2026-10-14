@@ -168,6 +168,300 @@ test06() {
   return ok;
 }
 
+bool
+test07() {
+  // An empty system retains its ambient dimension.  In dimension zero,
+  // a point denotes the unique empty tuple, so its box is the universe.
+  const dimension_type dims[] = {0, 1, 4, 9};
+  for (const dimension_type dim : dims) {
+    Generator_System gs;
+    gs.set_space_dimension(dim);
+    const Rational_Box box(gs);
+    if (box.space_dimension() != dim || !box.is_empty()) {
+      return false;
+    }
+  }
+  Generator_System gs;
+  gs.insert(point());
+  gs.insert(closure_point());
+  const Rational_Box box(gs);
+  return box.space_dimension() == 0 && box.is_universe() && !box.is_empty();
+}
+
+bool
+test08() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Generator_System gs;
+  gs.insert(point(-5*A + 7*B - 9*C, 6));
+  const Rational_Box box(gs);
+  Rational_Box expected(3);
+  expected.add_constraint(6*A == -5);
+  expected.add_constraint(6*B == 7);
+  expected.add_constraint(2*C == -3);
+  return check_result(box, expected);
+}
+
+bool
+test09() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Generator_System gs;
+  gs.insert(point(-9*A + 8*B - 4*C, 6));
+  gs.insert(point(5*A - 12*B + 10*C, 4));
+  gs.insert(point(-3*A + 4*B - 2*C, 2));
+  gs.insert(point(-18*A + 16*B - 8*C, 12));
+  gs.set_space_dimension(4);
+  const Rational_Box box(gs);
+  Rational_Box expected(4);
+  expected.add_constraint(2*A >= -3);
+  expected.add_constraint(4*A <= 5);
+  expected.add_constraint(B >= -3);
+  expected.add_constraint(B <= 2);
+  expected.add_constraint(C >= -1);
+  expected.add_constraint(2*C <= 5);
+  expected.add_constraint(D == 0);
+  return check_result(box, expected);
+}
+
+bool
+test10() {
+  // Only closure points attain these four extrema, hence all are open.
+  Variable A(0);
+  Variable B(1);
+  Generator_System gs;
+  gs.insert(point(A + 2*B, 2));
+  gs.insert(closure_point(-3*A - 4*B, 2));
+  gs.insert(closure_point(5*A + 8*B, 2));
+  const Rational_Box box(gs);
+  Rational_Box expected(2);
+  expected.add_constraint(2*A > -3);
+  expected.add_constraint(2*A < 5);
+  expected.add_constraint(B > -2);
+  expected.add_constraint(B < 4);
+  return check_result(box, expected);
+}
+
+bool
+test11() {
+  // Each included endpoint has a point witness, even if a closure point
+  // has the same coordinate.  The other two endpoints remain excluded.
+  Variable A(0);
+  Variable B(1);
+  Generator_System gs;
+  gs.insert(point(-3*A + 4*B, 2));
+  gs.insert(point(A + 8*B, 2));
+  gs.insert(closure_point(-3*A - 4*B, 2));
+  gs.insert(closure_point(5*A + 8*B, 2));
+  const Rational_Box box(gs);
+  Rational_Box expected(2);
+  expected.add_constraint(2*A >= -3);
+  expected.add_constraint(2*A < 5);
+  expected.add_constraint(B > -2);
+  expected.add_constraint(B <= 4);
+  return check_result(box, expected);
+}
+
+bool
+test12() {
+  // Redundant closure points cannot open an endpoint attained by a point.
+  Variable A(0);
+  Variable B(1);
+  Generator_System gs;
+  gs.insert(point(-2*A + 3*B));
+  gs.insert(point(4*A - 5*B));
+  gs.insert(closure_point(-2*A + 3*B));
+  gs.insert(closure_point(4*A - 5*B));
+  gs.insert(closure_point(A - B));
+  const Rational_Box box(gs);
+  Rational_Box expected(2);
+  expected.add_constraint(A >= -2);
+  expected.add_constraint(A <= 4);
+  expected.add_constraint(B >= -5);
+  expected.add_constraint(B <= 3);
+  return check_result(box, expected);
+}
+
+bool
+test13() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Generator_System gs;
+  gs.insert(point(-2*A + 4*B + 6*C, 2));
+  gs.insert(ray(A + 3*C));
+  gs.set_space_dimension(4);
+  const Rational_Box box(gs);
+  Rational_Box expected(4);
+  expected.add_constraint(A >= -1);
+  expected.add_constraint(B == 2);
+  expected.add_constraint(C >= 3);
+  expected.add_constraint(D == 0);
+  return check_result(box, expected);
+}
+
+bool
+test14() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Generator_System gs;
+  gs.insert(point(-2*A + 4*B + 6*C, 2));
+  gs.insert(ray(-2*A - 3*C));
+  gs.set_space_dimension(4);
+  const Rational_Box box(gs);
+  Rational_Box expected(4);
+  expected.add_constraint(A <= -1);
+  expected.add_constraint(B == 2);
+  expected.add_constraint(C <= 3);
+  expected.add_constraint(D == 0);
+  return check_result(box, expected);
+}
+
+bool
+test15() {
+  // Opposite coordinate signs in distinct rays free A and B in the box,
+  // although the two rays are not opposites of one another.
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Generator_System gs;
+  gs.insert(point(-5*C, 2));
+  gs.insert(ray(A - 2*B));
+  gs.insert(ray(-3*A + B));
+  gs.set_space_dimension(4);
+  const Rational_Box box(gs);
+  Rational_Box expected(4);
+  expected.add_constraint(2*C == -5);
+  expected.add_constraint(D == 0);
+  return check_result(box, expected);
+}
+
+bool
+test16() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Generator_System gs;
+  gs.insert(point(2*A + B + 4*C, 2));
+  gs.insert(point(-4*A + 3*B - 2*C, 2));
+  gs.insert(line(A - 3*C));
+  gs.set_space_dimension(4);
+  const Rational_Box box(gs);
+  Rational_Box expected(4);
+  expected.add_constraint(2*B >= 1);
+  expected.add_constraint(2*B <= 3);
+  expected.add_constraint(D == 0);
+  return check_result(box, expected);
+}
+
+bool
+test17() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Variable E(4);
+  Generator_System gs;
+  gs.insert(point(2*A - 6*B + 4*C + 8*D - 10*E, 2));
+  gs.insert(closure_point(-2*A - 10*B + 8*C + 12*D - 6*E, 2));
+  gs.insert(ray(A - 2*B));
+  gs.insert(line(C + 3*D));
+  const Rational_Box box(gs);
+  Rational_Box expected(5);
+  expected.add_constraint(A > -1);
+  expected.add_constraint(B <= -3);
+  expected.add_constraint(E >= -5);
+  expected.add_constraint(E < -3);
+  return check_result(box, expected);
+}
+
+bool
+test18() {
+  // Sparse directions leave their zero coordinates untouched.
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Variable E(4);
+  Variable F(5);
+  Variable G(6);
+  Variable H(7);
+  Generator_System gs;
+  gs.insert(point(3*A - 2*D + 5*H, 2));
+  gs.insert(closure_point(7*A + 2*D + 9*H, 2));
+  gs.insert(ray(B - 3*F));
+  gs.insert(line(E + H));
+  const Rational_Box box(gs);
+  Rational_Box expected(8);
+  expected.add_constraint(2*A >= 3);
+  expected.add_constraint(2*A < 7);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(C == 0);
+  expected.add_constraint(D >= -1);
+  expected.add_constraint(D < 1);
+  expected.add_constraint(F <= 0);
+  expected.add_constraint(G == 0);
+  return check_result(box, expected);
+}
+
+bool
+test19() {
+  Variable A(0);
+  Variable B(1);
+  // The documented rejection applies also to lines and mixtures of
+  // lines, rays and closure points, not just a single closure point/ray.
+  for (unsigned int kind = 0; kind != 3; ++kind) {
+    Generator_System gs;
+    gs.insert(line(A - B));
+    if (kind >= 1) {
+      gs.insert(ray(A + B));
+    }
+    if (kind == 2) {
+      gs.insert(closure_point(-3*A + B, 2));
+    }
+    gs.set_space_dimension(7);
+    try {
+      const Rational_Box box(gs);
+    }
+    catch (const std::invalid_argument&) {
+      continue;
+    }
+    catch (...) {
+      return false;
+    }
+    return false;
+  }
+  return true;
+}
+
+bool
+test20() {
+  // The endpoints can be attained by different points: their joint
+  // attainment at a corner is not required for the coordinate hull.
+  Variable A(0);
+  Variable B(1);
+  Generator_System gs;
+  gs.insert(closure_point(-2*A - 2*B));
+  gs.insert(point(-2*A + 2*B));
+  gs.insert(point(2*A - 2*B));
+  gs.insert(closure_point(2*A + 2*B));
+  const Rational_Box box(gs);
+  Rational_Box expected(2);
+  expected.add_constraint(A >= -2);
+  expected.add_constraint(A <= 2);
+  expected.add_constraint(B >= -2);
+  expected.add_constraint(B <= 2);
+  return check_result(box, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -177,4 +471,18 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(test05);
   DO_TEST(test06);
+  DO_TEST(test07);
+  DO_TEST(test08);
+  DO_TEST(test09);
+  DO_TEST(test10);
+  DO_TEST(test11);
+  DO_TEST(test12);
+  DO_TEST(test13);
+  DO_TEST(test14);
+  DO_TEST(test15);
+  DO_TEST(test16);
+  DO_TEST(test17);
+  DO_TEST(test18);
+  DO_TEST(test19);
+  DO_TEST(test20);
 END_MAIN
