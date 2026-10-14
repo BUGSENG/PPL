@@ -79,6 +79,22 @@ PPL::Scalar_Products::reduced_assign(Coefficient& z,
 
 void
 PPL::Scalar_Products::reduced_assign(Coefficient& z,
+                                     const Constraint& c,
+                                     const Generator& g) {
+  PPL_ASSERT(!c.is_necessarily_closed());
+  reduced_assign(z, c.expr, g.expr);
+}
+
+void
+PPL::Scalar_Products::reduced_assign(Coefficient& z,
+                                     const Generator& g,
+                                     const Constraint& c) {
+  PPL_ASSERT(!g.is_necessarily_closed());
+  reduced_assign(z, g.expr, c.expr);
+}
+
+void
+PPL::Scalar_Products::reduced_assign(Coefficient& z,
                                      const Grid_Generator& gg,
                                      const Congruence& cg) {
   // The reduced scalar product is only defined

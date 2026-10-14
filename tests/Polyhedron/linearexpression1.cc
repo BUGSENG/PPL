@@ -745,6 +745,60 @@ expression_variable_accumulation_and_growth() {
   return true;
 }
 
+// The four literal products below are 2, 22, 0 and -22:
+// c0*d + cA*gA + cB*gB.  Epsilon is not part of that sum.
+bool
+reduced_constraint_generator_assignments() {
+  const Variable A(0), B(1);
+  struct Case {
+    int a, b, constant, x, y, divisor, expected;
+  };
+  const Case cases[] = {
+    {1, 0, 0, 2, 0, 1, 2},
+    {3, -2, 5, 2, -3, 2, 22},
+    {3, 2, 0, 2, -3, 1, 0},
+    {-3, 2, -5, 2, -3, 2, -22}
+  };
+  for (const Case& k : cases) {
+    for (Representation cr : {DENSE, SPARSE}) {
+      for (Representation gr : {DENSE, SPARSE}) {
+        const Linear_Expression ce(k.a*A + k.b*B + k.constant, cr);
+        Constraint nnc = ce > 0;
+        Constraint closed = ce >= 0;
+        nnc.set_representation(cr);
+        closed.set_representation(cr);
+        const Linear_Expression ge(k.x*A + k.y*B, gr);
+        Generator closure = closure_point(ge, k.divisor);
+        Generator p = point(ge, k.divisor);
+        closure.set_representation(gr);
+        p.set_representation(gr);
+        const Constraint old_nnc(nnc), old_closed(closed);
+        const Generator old_closure(closure), old_p(p);
+        Coefficient result(999);
+        Scalar_Products::reduced_assign(result, nnc, closure);
+        if (result != k.expected)
+          return false;
+        Scalar_Products::reduced_assign(result, closure, nnc);
+        if (result != k.expected)
+          return false;
+        // Only the first operand must have an epsilon coordinate.
+        Scalar_Products::reduced_assign(result, nnc, p);
+        if (result != k.expected)
+          return false;
+        Scalar_Products::reduced_assign(result, closure, closed);
+        if (result != k.expected
+            || nnc != old_nnc || closed != old_closed
+            || !closure.is_equal_to(old_closure) || !p.is_equal_to(old_p)
+            || nnc.representation() != cr || closed.representation() != cr
+            || closure.representation() != gr || p.representation() != gr
+            || !nnc.OK() || !closed.OK() || !closure.OK() || !p.OK())
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -767,4 +821,5 @@ BEGIN_MAIN
   DO_TEST(expression_gcd_sign_and_zero_history);
   DO_TEST(expression_cross_representation_swap_history);
   DO_TEST(expression_variable_accumulation_and_growth);
+  DO_TEST(reduced_constraint_generator_assignments);
 END_MAIN

@@ -88,6 +88,7 @@ public:
     Computes the \e reduced scalar product of \p c and \p g,
     where the \f$\epsilon\f$ coefficient of \p c is ignored,
     and assigns the result to \p z.
+    The first operand \p c must have NNC topology.
   */
   static void reduced_assign(Coefficient& z,
                              const Constraint& c, const Generator& g);
@@ -96,6 +97,7 @@ public:
     Computes the \e reduced scalar product of \p g and \p c,
     where the \f$\epsilon\f$ coefficient of \p g is ignored,
     and assigns the result to \p z.
+    The first operand \p g must have NNC topology.
   */
   static void reduced_assign(Coefficient& z,
                              const Generator& g, const Constraint& c);
