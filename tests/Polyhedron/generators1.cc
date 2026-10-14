@@ -291,6 +291,123 @@ representation_selected_half_open_generator_segment() {
   return true;
 }
 
+bool
+generator_system_representation_preserves_rational_halfplane() {
+  const Variable A(0), B(1), C(2);
+  C_Polyhedron expected(3);
+  expected.add_constraint(2*A >= 1);
+  expected.add_constraint(3*B == -1);
+  for (Representation initial : {DENSE, SPARSE}) {
+    Generator_System source(initial);
+    if (!source.empty() || source.begin() != source.end() || !source.OK())
+      return false;
+    source.insert(point(3*A - 2*B, 6));
+    source.insert(ray(A));
+    source.insert(line(C));
+    const Generator_System saved(source);
+    const Representation other = initial == DENSE ? SPARSE : DENSE;
+    for (Representation rep : {initial, other, other, initial}) {
+      source.set_representation(rep);
+      if (source.representation() != rep || source.space_dimension() != 3
+          || source.empty() || !source.OK() || C_Polyhedron(source) != expected)
+        return false;
+      unsigned points = 0, rays = 0, lines = 0;
+      for (const Generator& row : source) {
+        if (row.representation() != rep || row.space_dimension() != 3
+            || !row.OK())
+          return false;
+        points += row.is_point();
+        rays += row.is_ray();
+        lines += row.is_line();
+      }
+      if (points != 1 || rays != 1 || lines != 1)
+        return false;
+    }
+    if (saved.representation() != initial || !saved.OK()
+        || C_Polyhedron(saved) != expected)
+      return false;
+  }
+  return true;
+}
+
+bool
+generator_system_conversion_preserves_open_segment() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(A > 0);
+  expected.add_constraint(A < 3);
+  expected.add_constraint(2*B == 1);
+  for (Representation initial : {DENSE, SPARSE}) {
+    Generator_System donor(initial);
+    donor.insert(closure_point(B, 2));
+    donor.insert(closure_point(6*A + B, 2));
+    donor.insert(point(3*A + B, 2));
+    const Representation other = initial == DENSE ? SPARSE : DENSE;
+    Generator_System copy(donor, other);
+    donor.clear();
+    donor.insert(point());
+    copy.set_representation(initial);
+    if (copy.representation() != initial || copy.space_dimension() != 2
+        || !copy.OK() || NNC_Polyhedron(copy) != expected
+        || donor.space_dimension() != 0 || !donor.OK())
+      return false;
+    unsigned points = 0, closures = 0;
+    for (const Generator& row : copy) {
+      if (row.representation() != initial || row.space_dimension() != 2)
+        return false;
+      points += row.is_point();
+      closures += row.is_closure_point();
+    }
+    if (points != 1 || closures != 2)
+      return false;
+  }
+  return true;
+}
+
+bool
+generator_iterator_assignment_rebinds_topology_and_position() {
+  const Variable A(0), B(1), D(3);
+  Generator_System first(DENSE);
+  first.insert(closure_point(0*A + 0*B));
+  first.insert(point(A));
+  first.insert(ray(B));
+  Generator_System second(SPARSE);
+  second.insert(point(7*D, 3));
+  Generator_System::const_iterator assigned;
+  unsigned rows = 0;
+  for (Generator_System::const_iterator i = first.begin();
+       i != first.end(); ++i) {
+    if (&(assigned = i) != &assigned || assigned != i
+        || &*assigned != assigned.operator->()
+        || !assigned->is_equal_to(*i))
+      return false;
+    const Generator_System::const_iterator& alias = assigned;
+    assigned = alias;
+    if (assigned != i)
+      return false;
+    Generator_System::const_iterator next = assigned;
+    const Generator_System::const_iterator previous = next++;
+    if (previous != i)
+      return false;
+    ++assigned;
+    if (assigned != next)
+      return false;
+    ++rows;
+  }
+  if (rows != 3)
+    return false;
+  assigned = second.begin();
+  if (!assigned->is_point() || assigned->space_dimension() != 4
+      || 3*assigned->coefficient(D) != 7*assigned->divisor()
+      || assigned->coefficient(A) != 0)
+    return false;
+  ++assigned;
+  if (assigned != second.end())
+    return false;
+  assigned = first.end();
+  return assigned == first.end() && first.OK() && second.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -305,4 +422,7 @@ BEGIN_MAIN
   DO_TEST(representation_selected_origins);
   DO_TEST(representation_selected_integer_points);
   DO_TEST(representation_selected_half_open_generator_segment);
+  DO_TEST(generator_system_representation_preserves_rational_halfplane);
+  DO_TEST(generator_system_conversion_preserves_open_segment);
+  DO_TEST(generator_iterator_assignment_rebinds_topology_and_position);
 END_MAIN
