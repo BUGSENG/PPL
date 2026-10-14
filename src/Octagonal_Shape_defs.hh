@@ -1226,6 +1226,12 @@ public:
     Assigns to \p *this the smallest octagon containing
     the set difference of \p *this and \p y.
 
+    The result is a closed convex abstraction of the concrete difference.
+    In particular, it may contain boundary points removed by subtraction,
+    and convexity may fill a gap between surviving parts. For example,
+    subtracting the equality \f$A+B=0\f$ from
+    \f$0\leq A+B\leq 2\f$ leaves the same closed octagon.
+
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
   */
