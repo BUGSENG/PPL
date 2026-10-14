@@ -433,6 +433,40 @@ test17() {
   return ok;
 }
 
+// The constant-left factory selects storage independently of its source.
+// The mathematical condition is 6*A - 9*B + 17 in Z, including when the
+// coordinates themselves are rational.
+bool
+constant_left_factory_storage_and_rational_residues() {
+  const Variable A(0), B(1), C(2);
+  for (Representation rep : {DENSE, SPARSE}) {
+    Linear_Expression source(6*A - 9*B + 12,
+                             rep == DENSE ? SPARSE : DENSE);
+    source.set_space_dimension(3);
+    const Linear_Expression saved(source);
+    Congruence actual = Congruence::create(Coefficient(-5), source, rep);
+    if (actual.representation() != rep || actual.space_dimension() != 3
+        || actual.coefficient(A) != 6 || actual.coefficient(B) != -9
+        || actual.coefficient(C) != 0 || actual.inhomogeneous_term() != 17
+        || actual.modulus() != 1 || !actual.OK()
+        || !source.is_equal_to(saved) || !source.OK())
+      return false;
+    actual.set_modulus(7);
+    const Grid represented{Congruence_System(actual)};
+    Grid expected(3);
+    expected.add_congruence((6*A - 9*B %= -17) / 7);
+    Grid inside(3, EMPTY);
+    inside.add_grid_generator(grid_point(-17*A, 6));
+    Grid outside(3, EMPTY);
+    outside.add_grid_generator(grid_point(-33*A, 12));
+    // The two residuals are respectively zero and one half.
+    if (represented != expected || !represented.contains(inside)
+        || represented.contains(outside) || !represented.OK())
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -453,4 +487,5 @@ BEGIN_MAIN
   DO_TEST(test15);
   DO_TEST(test16);
   DO_TEST(test17);
+  DO_TEST(constant_left_factory_storage_and_rational_residues);
 END_MAIN
