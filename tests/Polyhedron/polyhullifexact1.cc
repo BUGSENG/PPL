@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -1108,6 +1109,251 @@ bhz09_exact_then_inexact_union_history() {
 
 #endif // !defined(DERIVED_TEST)
 
+// Invoke the free generic algorithm explicitly: no member exact-hull
+// dispatcher or another hull result supplies these expected unions.
+template <typename PH>
+bool
+free_hull_exact_pair(const PH& left, const PH& right, const PH& literal_union) {
+  const PH old_left(left), old_right(right);
+  PH forward(left), backward(right);
+  const bool forward_exact
+    = Parma_Polyhedra_Library::poly_hull_assign_if_exact(forward, right);
+  const bool backward_exact
+    = Parma_Polyhedra_Library::poly_hull_assign_if_exact(backward, left);
+  return forward_exact && backward_exact && forward == literal_union
+    && backward == literal_union && left == old_left && right == old_right
+    && forward.OK() && backward.OK() && left.OK() && right.OK();
+}
+
+template <typename PH>
+bool
+free_hull_inexact_pair(const PH& left, const PH& right,
+                       const PH& first, const PH& second,
+                       const PH& segment_midpoint) {
+  // Two union members whose midpoint is outside the union disprove convexity
+  // independently of either implementation of exact polyhedral hull.
+  if (first.is_empty() || second.is_empty() || segment_midpoint.is_empty()
+      || !left.contains(first) || !right.contains(second)
+      || left.contains(segment_midpoint) || right.contains(segment_midpoint))
+    return false;
+  const PH old_left(left), old_right(right);
+  PH forward(left), backward(right);
+  const bool forward_exact
+    = Parma_Polyhedra_Library::poly_hull_assign_if_exact(forward, right);
+  const bool backward_exact
+    = Parma_Polyhedra_Library::poly_hull_assign_if_exact(backward, left);
+  return !forward_exact && !backward_exact && forward == old_left
+    && backward == old_right && left == old_left && right == old_right
+    && forward.OK() && backward.OK() && left.OK() && right.OK();
+}
+
+C_Polyhedron
+free_hull_interval(int lower, int upper) {
+  const Variable A(0);
+  C_Polyhedron p(1, UNIVERSE);
+  p.add_constraint(A >= lower);
+  p.add_constraint(A <= upper);
+  return p;
+}
+
+C_Polyhedron
+free_hull_rectangle(int x_lower, int x_upper, int y_lower, int y_upper) {
+  const Variable A(0), B(1);
+  C_Polyhedron p(2, UNIVERSE);
+  p.add_constraint(A >= x_lower);
+  p.add_constraint(A <= x_upper);
+  p.add_constraint(B >= y_lower);
+  p.add_constraint(B <= y_upper);
+  return p;
+}
+
+C_Polyhedron
+free_hull_singleton(dimension_type dimension, int x, int y = 0,
+                     int denominator = 1) {
+  const Variable A(0), B(1);
+  Linear_Expression e = x*A;
+  if (dimension > 1)
+    e += y*B;
+  e.set_space_dimension(dimension);
+  C_Polyhedron p(dimension, EMPTY);
+  p.add_generator(point(e, denominator));
+  return p;
+}
+
+bool
+free_hull_exact_interval_unions() {
+  struct Case { int a, b, c, d, lower, upper; };
+  const Case cases[] = {
+    {-3, -1, -1, 2, -3, 2}, // Adjacent at -1.
+    {-3, 1, -1, 3, -3, 3},  // A nondegenerate overlap.
+    {-4, 4, -1, 2, -4, 4},  // Proper containment.
+    {2, 3, 2, 3, 2, 3}      // Equal values, distinct objects.
+  };
+  for (const Case& k : cases) {
+    if (!free_hull_exact_pair(free_hull_interval(k.a, k.b),
+                              free_hull_interval(k.c, k.d),
+                              free_hull_interval(k.lower, k.upper)))
+      return false;
+  }
+  return true;
+}
+
+bool
+free_hull_exact_rectangular_unions() {
+  // In the first two cases the y interval is common, so the union is the
+  // Cartesian product of that interval and a connected x-interval union.
+  return free_hull_exact_pair(free_hull_rectangle(0, 1, -1, 2),
+                              free_hull_rectangle(1, 3, -1, 2),
+                              free_hull_rectangle(0, 3, -1, 2))
+    && free_hull_exact_pair(free_hull_rectangle(0, 2, 0, 3),
+                            free_hull_rectangle(1, 4, 0, 3),
+                            free_hull_rectangle(0, 4, 0, 3))
+    && free_hull_exact_pair(free_hull_rectangle(-2, 4, -3, 3),
+                            free_hull_rectangle(-1, 1, -1, 2),
+                            free_hull_rectangle(-2, 4, -3, 3));
+}
+
+bool
+free_hull_rejects_interval_gaps() {
+  // -1 and 1 belong to the respective operands, but midpoint 0 is missing.
+  return free_hull_inexact_pair(free_hull_interval(-2, -1),
+                                free_hull_interval(1, 3),
+                                free_hull_singleton(1, -1),
+                                free_hull_singleton(1, 1),
+                                free_hull_singleton(1, 0));
+}
+
+bool
+free_hull_rejects_l_shaped_rectangles() {
+  // (2,1) and (1,2) are present; their midpoint (3/2,3/2) is outside
+  // [0,2]x[0,1] and [0,1]x[0,2].
+  return free_hull_inexact_pair(free_hull_rectangle(0, 2, 0, 1),
+                                free_hull_rectangle(0, 1, 0, 2),
+                                free_hull_singleton(2, 2, 1),
+                                free_hull_singleton(2, 1, 2),
+                                free_hull_singleton(2, 3, 3, 2));
+}
+
+bool
+free_hull_empty_positive_dimensional_pairs() {
+  const Variable A(0);
+  for (dimension_type dim : {dimension_type(1), dimension_type(2),
+                              dimension_type(3)}) {
+    C_Polyhedron p(dim, UNIVERSE);
+    p.add_constraint(A >= -2);
+    p.add_constraint(A <= 3);
+    const C_Polyhedron literal(p), empty(dim, EMPTY);
+    C_Polyhedron latent_empty(dim, UNIVERSE);
+    latent_empty.add_constraint(A >= 1);
+    latent_empty.add_constraint(A <= 0);
+    if (!free_hull_exact_pair(empty, p, literal)
+        || !free_hull_exact_pair(latent_empty, p, literal)
+        || !free_hull_exact_pair(empty, latent_empty, empty))
+      return false;
+  }
+  return true;
+}
+
+bool
+free_hull_zero_dimensional_pairs() {
+  // R^0 has exactly one point; these four unions are boolean disjunction.
+  for (bool left_nonempty : {false, true}) {
+    for (bool right_nonempty : {false, true}) {
+      const C_Polyhedron left(0, left_nonempty ? UNIVERSE : EMPTY);
+      const C_Polyhedron right(0, right_nonempty ? UNIVERSE : EMPTY);
+      const C_Polyhedron expected(0, left_nonempty || right_nonempty
+                                    ? UNIVERSE : EMPTY);
+      if (!free_hull_exact_pair(left, right, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+free_hull_opposed_unbounded_halflines() {
+  const Variable A(0);
+  for (dimension_type dim : {dimension_type(1), dimension_type(2),
+                              dimension_type(3)}) {
+    C_Polyhedron left(dim, UNIVERSE), right(dim, UNIVERSE);
+    left.add_constraint(A <= 0);
+    right.add_constraint(A >= 0);
+    if (!free_hull_exact_pair(left, right, C_Polyhedron(dim, UNIVERSE)))
+      return false;
+    left.add_constraint(A <= -1);
+    right.add_constraint(A >= 1);
+    if (!free_hull_inexact_pair(left, right,
+                                free_hull_singleton(dim, -1),
+                                free_hull_singleton(dim, 1),
+                                free_hull_singleton(dim, 0)))
+      return false;
+  }
+  return true;
+}
+
+bool
+free_hull_affine_line_segment_unions() {
+  const Variable A(0), B(1);
+  C_Polyhedron left(2, UNIVERSE), adjacent(2, UNIVERSE);
+  left.add_constraint(B == 2*A + 1);
+  left.add_constraint(A >= 0);
+  left.add_constraint(A <= 1);
+  adjacent.add_constraint(B == 2*A + 1);
+  adjacent.add_constraint(A >= 1);
+  adjacent.add_constraint(A <= 3);
+  C_Polyhedron literal(2, UNIVERSE);
+  literal.add_constraint(B == 2*A + 1);
+  literal.add_constraint(A >= 0);
+  literal.add_constraint(A <= 3);
+  if (!free_hull_exact_pair(left, adjacent, literal))
+    return false;
+  C_Polyhedron separated(adjacent);
+  separated.add_constraint(A >= 2);
+  // The missing midpoint (3/2,4) joins (1,3) and (2,5) on the line.
+  return free_hull_inexact_pair(left, separated,
+                                free_hull_singleton(2, 1, 3),
+                                free_hull_singleton(2, 2, 5),
+                                free_hull_singleton(2, 3, 8, 2));
+}
+
+#if defined(DERIVED_TEST)
+bool
+free_hull_nnc_common_boundary_truth_table() {
+  const Variable A(0);
+  // The outer endpoints may independently be open. The union is convex
+  // precisely when at least one operand supplies the common point zero.
+  for (bool open_left_outer : {false, true}) {
+    for (bool open_right_outer : {false, true}) {
+      for (bool include_left_zero : {false, true}) {
+        for (bool include_right_zero : {false, true}) {
+          NNC_Polyhedron left(1, UNIVERSE), right(1, UNIVERSE);
+          left.add_constraint(open_left_outer ? A > -1 : A >= -1);
+          left.add_constraint(include_left_zero ? A <= 0 : A < 0);
+          right.add_constraint(include_right_zero ? A >= 0 : A > 0);
+          right.add_constraint(open_right_outer ? A < 1 : A <= 1);
+          if (include_left_zero || include_right_zero) {
+            NNC_Polyhedron literal(1, UNIVERSE);
+            literal.add_constraint(open_left_outer ? A > -1 : A >= -1);
+            literal.add_constraint(open_right_outer ? A < 1 : A <= 1);
+            if (!free_hull_exact_pair(left, right, literal))
+              return false;
+          }
+          else {
+            // -1/2 and 1/2 are always present; zero is absent from both.
+            if (!free_hull_inexact_pair(left, right,
+                                        free_hull_singleton(1, -1, 0, 2),
+                                        free_hull_singleton(1, 1, 0, 2),
+                                        free_hull_singleton(1, 0)))
+              return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+#endif // defined(DERIVED_TEST)
+
 } // namespace
 
 BEGIN_MAIN
@@ -1149,4 +1395,15 @@ BEGIN_MAIN
   DO_TEST(bhz09_adjacent_prisms_with_free_line);
   DO_TEST(bhz09_exact_then_inexact_union_history);
 #endif // !defined(DERIVED_TEST)
+  DO_TEST(free_hull_exact_interval_unions);
+  DO_TEST(free_hull_exact_rectangular_unions);
+  DO_TEST(free_hull_rejects_interval_gaps);
+  DO_TEST(free_hull_rejects_l_shaped_rectangles);
+  DO_TEST(free_hull_empty_positive_dimensional_pairs);
+  DO_TEST(free_hull_zero_dimensional_pairs);
+  DO_TEST(free_hull_opposed_unbounded_halflines);
+  DO_TEST(free_hull_affine_line_segment_unions);
+#if defined(DERIVED_TEST)
+  DO_TEST(free_hull_nnc_common_boundary_truth_table);
+#endif // defined(DERIVED_TEST)
 END_MAIN
