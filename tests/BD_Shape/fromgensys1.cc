@@ -143,6 +143,251 @@ test05() {
   return ok;
 }
 
+bool
+matches_generator_hull(const Generator_System& gs,
+                       const BD_Shape<mpq_class>& expected) {
+  const TBD_Shape computed(gs);
+  // Integer coefficients round each finite template support outwards.
+  // Keep exact rational equality for the other configured coefficient types.
+  const BD_Shape<mpq_class> expected_in_representation
+    = std::numeric_limits<BD_SHAPE_INSTANCE>::is_integer
+      ? BD_Shape<mpq_class>(TBD_Shape(expected)) : expected;
+  const bool ok
+    = (computed.space_dimension() == expected.space_dimension()
+       && BD_Shape<mpq_class>(computed) == expected_in_representation);
+  if (!ok) {
+    print_generators(gs, "*** input generators ***");
+    print_constraints(computed, "*** computed relational hull ***");
+    print_constraints(expected_in_representation,
+                      "*** expected relational hull in coefficient type ***");
+  }
+  return ok;
+}
+
+bool
+test_relational_point_extrema() {
+  const Variable A(0), B(1), C(2);
+  Generator_System gs;
+  gs.insert(point(-A + 3*B, 2));
+  gs.insert(point(3*A - B + 2*C, 2));
+  gs.set_space_dimension(3);
+
+  // Every allowed normal attains its maximum at one of the two points.
+  BD_Shape<mpq_class> expected(3);
+  expected.add_constraint(2*A >= -1);
+  expected.add_constraint(2*A <= 3);
+  expected.add_constraint(2*B >= -1);
+  expected.add_constraint(2*B <= 3);
+  expected.add_constraint(C >= 0);
+  expected.add_constraint(C <= 1);
+  expected.add_constraint(A - B >= -2);
+  expected.add_constraint(A - B <= 2);
+  expected.add_constraint(2*(A - C) >= -1);
+  expected.add_constraint(2*(A - C) <= 1);
+  expected.add_constraint(2*(B - C) >= -3);
+  expected.add_constraint(2*(B - C) <= 3);
+  return matches_generator_hull(gs, expected);
+}
+
+bool
+test_equal_direction_line_kernel() {
+  const Variable A(0), B(1), C(2);
+  Generator_System gs;
+  gs.insert(point(A + 3*B));
+  gs.insert(line(A + B));
+  gs.set_space_dimension(3);
+
+  // The line annihilates B-A, but neither A nor B separately.
+  BD_Shape<mpq_class> expected(3);
+  expected.add_constraint(B - A == 2);
+  expected.add_constraint(C == 0);
+  return matches_generator_hull(gs, expected);
+}
+
+bool
+test_opposite_direction_line_kernel() {
+  const Variable A(0), B(1), C(2);
+  Generator_System gs;
+  gs.insert(point(A + 3*B));
+  gs.insert(line(A - B));
+  gs.set_space_dimension(3);
+
+  // All difference normals involving A or B have unbounded support.
+  BD_Shape<mpq_class> expected(3);
+  expected.add_constraint(C == 0);
+  return matches_generator_hull(gs, expected);
+}
+
+bool
+test_signed_recession_bounds() {
+  const Variable A(0), B(1), C(2);
+  for (int sign : {-1, 1}) {
+    Generator_System gs;
+    gs.insert(point(A + 3*B));
+    gs.insert(ray(sign*(A + B)));
+    gs.set_space_dimension(3);
+    BD_Shape<mpq_class> expected(3);
+    expected.add_constraint(C == 0);
+    expected.add_constraint(B - A == 2);
+    if (sign > 0) {
+      expected.add_constraint(A >= 1);
+    }
+    else {
+      expected.add_constraint(A <= 1);
+    }
+    if (!matches_generator_hull(gs, expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test_unequal_speed_ray_supports() {
+  const Variable A(0), B(1), C(2);
+  for (unsigned int variant = 0; variant != 3; ++variant) {
+    Generator_System gs;
+    gs.insert(point());
+    if (variant == 0) {
+      gs.insert(ray(2*A + B));
+    }
+    else if (variant == 1) {
+      gs.insert(ray(-2*A - B));
+    }
+    else {
+      gs.insert(ray(A + 2*B));
+    }
+    gs.set_space_dimension(3);
+
+    // The exact slope is outside these templates. Retain precisely the
+    // order and unary bounds whose normals have nonpositive ray products.
+    BD_Shape<mpq_class> expected(3);
+    expected.add_constraint(C == 0);
+    if (variant == 0) {
+      expected.add_constraint(A >= B);
+      expected.add_constraint(B >= 0);
+    }
+    else if (variant == 1) {
+      expected.add_constraint(A <= B);
+      expected.add_constraint(B <= 0);
+    }
+    else {
+      expected.add_constraint(B >= A);
+      expected.add_constraint(A >= 0);
+    }
+    if (!matches_generator_hull(gs, expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test_opposing_and_independent_rays() {
+  const Variable A(0), B(1), C(2);
+  for (bool same_kernel : {true, false}) {
+    Generator_System gs;
+    gs.insert(point());
+    gs.insert(ray(A + B));
+    gs.insert(same_kernel ? ray(-A - B) : ray(-A));
+    gs.insert(ray(C));
+    BD_Shape<mpq_class> expected(3);
+    expected.add_constraint(C >= 0);
+    if (same_kernel) {
+      expected.add_constraint(A == B);
+    }
+    else {
+      expected.add_constraint(A <= B);
+      expected.add_constraint(B >= 0);
+    }
+    if (!matches_generator_hull(gs, expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test_closure_point_relational_extrema() {
+  const Variable A(0), B(1);
+  BD_Shape<mpq_class> expected(2);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(A <= 2);
+  expected.add_constraint(B == 2);
+  for (bool reverse : {false, true}) {
+    Generator_System gs;
+    gs.insert(closure_point((reverse ? 2*A : 0*A) + 2*B));
+    gs.insert(point(A + 2*B));
+    gs.insert(closure_point((reverse ? 0*A : 2*A) + 2*B));
+    gs.insert(point(A + 2*B));
+    // The result is closed, so the closure-point extrema are included.
+    if (!matches_generator_hull(gs, expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test_ambient_empty_and_zero_dimensions() {
+  Generator_System empty;
+  empty.set_space_dimension(5);
+  if (!matches_generator_hull(empty, BD_Shape<mpq_class>(5, EMPTY))) {
+    return false;
+  }
+  Generator_System origin;
+  origin.insert(point());
+  return matches_generator_hull(origin, BD_Shape<mpq_class>(0, UNIVERSE));
+}
+
+bool
+test_nonempty_system_requires_actual_point() {
+  const Variable A(0), F(5);
+  for (unsigned int variant = 0; variant != 3; ++variant) {
+    Generator_System gs;
+    gs.insert(line(A - F));
+    if (variant >= 1) {
+      gs.insert(ray(F));
+    }
+    if (variant >= 2) {
+      gs.insert(closure_point(A + 2*F));
+    }
+    try {
+      const TBD_Shape shape(gs);
+      print_constraints(shape, "*** unexpected no-point hull ***");
+      return false;
+    }
+    catch (const std::invalid_argument&) {
+      if (gs.space_dimension() != 6) {
+        return false;
+      }
+    }
+    catch (...) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+test_sparse_relational_frame() {
+  const Variable A(0), C(2), F(5);
+  Generator_System gs;
+  gs.insert(point(-A + C + 3*F, 2));
+  gs.insert(line(A + F));
+  gs.insert(ray(C));
+
+  // The untouched coordinates remain zero. The line preserves F-A while
+  // removing the unary bounds on A and F. The C ray removes its upper bound.
+  BD_Shape<mpq_class> expected(6);
+  expected.add_constraint(F - A == 2);
+  expected.add_constraint(2*C >= 1);
+  expected.add_constraint(Variable(1) == 0);
+  expected.add_constraint(Variable(3) == 0);
+  expected.add_constraint(Variable(4) == 0);
+  return matches_generator_hull(gs, expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -151,4 +396,14 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST(test05);
+  DO_TEST(test_relational_point_extrema);
+  DO_TEST(test_equal_direction_line_kernel);
+  DO_TEST(test_opposite_direction_line_kernel);
+  DO_TEST(test_signed_recession_bounds);
+  DO_TEST(test_unequal_speed_ray_supports);
+  DO_TEST(test_opposing_and_independent_rays);
+  DO_TEST(test_closure_point_relational_extrema);
+  DO_TEST(test_ambient_empty_and_zero_dimensions);
+  DO_TEST(test_nonempty_system_requires_actual_point);
+  DO_TEST(test_sparse_relational_frame);
 END_MAIN
