@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include <array>
 #include <memory>
 #include <new>
+#include <limits>
+#include <string>
+#include "GMP_Integer_defs.hh"
 
 namespace {
 
@@ -210,9 +213,207 @@ relocation_preserves_owned_coefficient_values() {
   return true;
 }
 
+// Each quotient is the integer truncation toward zero, including negatives.
+bool
+gmp_dyadic_division_signed_boundaries() {
+  struct Case { int value; unsigned exponent; int quotient; };
+  const Case cases[] = {
+    {0, 0, 0}, {0, 7, 0}, {33, 0, 33}, {-33, 0, -33},
+    {33, 1, 16}, {-33, 1, -16}, {33, 5, 1}, {-33, 5, -1},
+    {33, 6, 0}, {-33, 6, 0}, {32, 5, 1}, {-32, 5, -1},
+    {31, 5, 0}, {-31, 5, 0}, {1, 1, 0}, {-1, 1, 0}
+  };
+  for (const Case& k : cases) {
+    const GMP_Integer source(k.value), old_source(source);
+    GMP_Integer result(999);
+    div_2exp_assign(result, source, k.exponent);
+    GMP_Integer in_place(source);
+    div_2exp_assign(in_place, in_place, k.exponent);
+    if (result != k.quotient || in_place != k.quotient || source != old_source)
+      return false;
+  }
+  return true;
+}
+
+bool
+gmp_dyadic_division_multiple_limbs() {
+  struct Case { const char* value; unsigned exponent; const char* quotient; };
+  const Case cases[] = {
+    {"340282366920938463463374607431768211507", 64, "18446744073709551616"},
+    {"-340282366920938463463374607431768211507", 64, "-18446744073709551616"},
+    {"340282366920938463463374607431768211455", 64, "18446744073709551615"},
+    {"-340282366920938463463374607431768211455", 64, "-18446744073709551615"},
+    {"340282366920938463463374607431768211507", 128, "1"},
+    {"-340282366920938463463374607431768211507", 128, "-1"},
+    {"340282366920938463463374607431768211507", 129, "0"},
+    {"-340282366920938463463374607431768211507", 129, "0"}
+  };
+  for (const Case& k : cases) {
+    const GMP_Integer source(k.value), old_source(source), expected(k.quotient);
+    GMP_Integer result(999);
+    div_2exp_assign(result, source, k.exponent);
+    GMP_Integer in_place(source);
+    div_2exp_assign(in_place, in_place, k.exponent);
+    if (result != expected || in_place != expected || source != old_source)
+      return false;
+    GMP_Integer power(1);
+    mul_2exp_assign(power, power, k.exponent);
+    const GMP_Integer remainder = source - expected*power;
+    if (remainder <= -power || remainder >= power
+        || (source > 0 && remainder < 0) || (source < 0 && remainder > 0))
+      return false;
+  }
+  return true;
+}
+
+bool
+gmp_integer_square_root_neighbors() {
+  struct Case { unsigned value, root; };
+  const Case cases[] = {
+    {0, 0}, {1, 1}, {2, 1}, {3, 1}, {4, 2}, {8, 2}, {9, 3},
+    {15, 3}, {16, 4}, {17, 4}, {24, 4}, {25, 5}, {26, 5},
+    {80, 8}, {81, 9}, {82, 9}
+  };
+  for (const Case& k : cases) {
+    const GMP_Integer source(k.value), old_source(source);
+    GMP_Integer result(999);
+    sqrt_assign(result, source);
+    GMP_Integer in_place(source);
+    sqrt_assign(in_place, in_place);
+    if (result != k.root || in_place != k.root || source != old_source
+        || result*result > source || (result+1)*(result+1) <= source)
+      return false;
+  }
+  return true;
+}
+
+bool
+gmp_integer_square_roots_multiple_limbs() {
+  struct Case { const char* value; const char* root; };
+  // The first three values surround (2^64+3)^2; the last is 2^256-1.
+  const Case cases[] = {
+    {"340282366920938463574055071874025521160", "18446744073709551618"},
+    {"340282366920938463574055071874025521161", "18446744073709551619"},
+    {"340282366920938463574055071874025521162", "18446744073709551619"},
+    {"115792089237316195423570985008687907853269984665640564039457584007913129639935",
+     "340282366920938463463374607431768211455"}
+  };
+  for (const Case& k : cases) {
+    const GMP_Integer source(k.value), old_source(source), expected(k.root);
+    GMP_Integer result(999);
+    sqrt_assign(result, source);
+    GMP_Integer in_place(source);
+    sqrt_assign(in_place, in_place);
+    if (result != expected || in_place != expected || source != old_source
+        || result*result > source || (result+1)*(result+1) <= source)
+      return false;
+  }
+  return true;
+}
+
+bool
+gmp_raw_reference_identity_and_mutation() {
+  GMP_Integer owner("340282366920938463463374607431768211507");
+  const GMP_Integer& const_owner = owner;
+  mpz_class& mutable_view = raw_value(owner);
+  const mpz_class& const_view = raw_value(const_owner);
+  static_assert(std::is_same<decltype(raw_value(owner)), mpz_class&>::value,
+                "A mutable GMP integer exposes a mutable reference.");
+  static_assert(std::is_same<decltype(raw_value(const_owner)),
+                             const mpz_class&>::value,
+                "A const GMP integer exposes a const reference.");
+  if (&mutable_view != &owner || &const_view != &const_owner)
+    return false;
+  const GMP_Integer copy(owner);
+  mutable_view += 11;
+  if (owner != GMP_Integer("340282366920938463463374607431768211518")
+      || const_view != owner
+      || copy != GMP_Integer("340282366920938463463374607431768211507"))
+    return false;
+  owner = -7;
+  if (mutable_view != -7 || const_view != -7)
+    return false;
+  mutable_view = 0;
+  return owner == 0 && const_view == 0 && copy > 0;
+}
+
+template <typename S, typename U>
+bool
+signed_unsigned_comparison_pair() {
+  const S signed_values[] = {
+    std::numeric_limits<S>::min(), static_cast<S>(-1), static_cast<S>(0),
+    static_cast<S>(1), std::numeric_limits<S>::max()
+  };
+  const U unsigned_values[] = {
+    static_cast<U>(0), static_cast<U>(1), static_cast<U>(2),
+    static_cast<U>(std::numeric_limits<U>::max()-1),
+    std::numeric_limits<U>::max()
+  };
+  for (const S s : signed_values) {
+    for (const U u : unsigned_values) {
+      // Decimal conversion into an unbounded integer is independent of the
+      // machine comparison's promotions and signed/unsigned implementation.
+      const GMP_Integer exact_s(std::to_string(s));
+      const GMP_Integer exact_u(std::to_string(u));
+      const int relation = mpz_cmp(exact_s.get_mpz_t(), exact_u.get_mpz_t());
+      if (Checked::lt(s, u) != (relation < 0)
+          || Checked::le(s, u) != (relation <= 0)
+          || Checked::eq(s, u) != (relation == 0)
+          || Checked::lt(u, s) != (relation > 0)
+          || Checked::le(u, s) != (relation >= 0)
+          || Checked::eq(u, s) != (relation == 0))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+signed_unsigned_comparisons_matching_widths() {
+  return signed_unsigned_comparison_pair<signed char, unsigned char>()
+    && signed_unsigned_comparison_pair<short, unsigned short>()
+    && signed_unsigned_comparison_pair<int, unsigned>()
+    && signed_unsigned_comparison_pair<long, unsigned long>()
+    && signed_unsigned_comparison_pair<long long, unsigned long long>();
+}
+
+template <typename S, typename U>
+bool
+signed_unsigned_comparison_other_width_pair() {
+  if constexpr (std::is_same<typename std::make_unsigned<S>::type, U>::value)
+    return true;
+  return signed_unsigned_comparison_pair<S, U>();
+}
+
+template <typename S>
+bool
+signed_unsigned_comparisons_other_widths() {
+  return signed_unsigned_comparison_other_width_pair<S, unsigned char>()
+    && signed_unsigned_comparison_other_width_pair<S, unsigned short>()
+    && signed_unsigned_comparison_other_width_pair<S, unsigned>()
+    && signed_unsigned_comparison_other_width_pair<S, unsigned long>()
+    && signed_unsigned_comparison_other_width_pair<S, unsigned long long>();
+}
+
+bool
+signed_unsigned_comparisons_mixed_widths() {
+  return signed_unsigned_comparisons_other_widths<signed char>()
+    && signed_unsigned_comparisons_other_widths<short>()
+    && signed_unsigned_comparisons_other_widths<int>()
+    && signed_unsigned_comparisons_other_widths<long>()
+    && signed_unsigned_comparisons_other_widths<long long>();
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(constant_lifetimes);
   DO_TEST(relocation_preserves_owned_coefficient_values);
+  DO_TEST(gmp_dyadic_division_signed_boundaries);
+  DO_TEST(gmp_dyadic_division_multiple_limbs);
+  DO_TEST(gmp_integer_square_root_neighbors);
+  DO_TEST(gmp_integer_square_roots_multiple_limbs);
+  DO_TEST(gmp_raw_reference_identity_and_mutation);
+  DO_TEST(signed_unsigned_comparisons_matching_widths);
+  DO_TEST(signed_unsigned_comparisons_mixed_widths);
 END_MAIN
