@@ -90,7 +90,7 @@ public:
   FP_Linear_Form FP_Linear_Form;
 
   /*! \brief
-    Alias for the std::map<dimension_type, FP_Interval_Type> from
+    Alias for the interval abstract store from
     Floating_Point_Expression.
   */
   typedef typename
@@ -124,6 +124,10 @@ public:
   /*! \brief
     Constructor with one parameter: builds the opposite floating point
     expression \f$\ominus\f$ \p op.
+
+    The pointer \p op must be nonnull. Construction transfers ownership of
+    the operand to this object, whose destructor deletes it. Do not share
+    the operand with another owning expression or delete it separately.
   */
   explicit Opposite_Floating_Point_Expression(
            Floating_Point_Expression<FP_Interval_Type, FP_Format>* const op);
@@ -134,7 +138,7 @@ public:
   //@} // Constructors and Destructor
 
   /*! \brief
-    Linearizes the expression in a given astract store.
+    Linearizes the expression in a given abstract store.
 
     Makes \p result become the linearization of \p *this in the given
     composite abstract store.
@@ -144,9 +148,10 @@ public:
     \param result The modified linear form.
 
     \return <CODE>true</CODE> if the linearization succeeded,
-    <CODE>false</CODE> otherwise.
+    <CODE>false</CODE> otherwise. On failure, the contents of \p result
+    are unspecified.
 
-    Note that all variables occuring in the expression represented
+    Note that all variables occurring in the expression represented
     by \p operand MUST have an associated value in \p int_store.
     If this precondition is not met, calling the method
     causes an undefined behavior.
@@ -158,7 +163,7 @@ public:
                  const FP_Linear_Form_Abstract_Store& lf_store,
                  FP_Linear_Form& result) const override;
 
-  //! Swaps \p *this with \p y.
+  //! Exchanges the owned operands of \p *this and \p y in constant time.
   void m_swap(Opposite_Floating_Point_Expression& y);
 
 private:
