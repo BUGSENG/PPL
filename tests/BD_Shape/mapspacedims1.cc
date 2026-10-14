@@ -276,6 +276,256 @@ test09() {
   return ok;
 }
 
+// Compare against a literal constraint system, independently of dimension maps.
+template <typename Shape>
+bool
+map_matches(const Shape& actual, const Shape& known) {
+  return actual == known
+    && C_Polyhedron(actual) == C_Polyhedron(known);
+}
+
+// Reversal moves every unary bound and both directed relational cells.
+bool
+map_reverse_and_inverse() {
+  Variable A(0), B(1), C(2), D(3);
+  for (unsigned cached = 0; cached != 2; ++cached) {
+    TBD_Shape shape(4);
+    shape.add_constraint(A >= 0);
+    shape.add_constraint(A <= 2);
+    shape.add_constraint(B - A == 1);
+    shape.add_constraint(C - B == 2);
+    shape.add_constraint(D - C == 3);
+    const TBD_Shape original(shape);
+    if (cached != 0) {
+      (void) shape.minimized_constraints();
+    }
+    Partial_Function reverse;
+    reverse.insert(0, 3);
+    reverse.insert(1, 2);
+    reverse.insert(2, 1);
+    reverse.insert(3, 0);
+    shape.map_space_dimensions(reverse);
+    TBD_Shape known(4);
+    known.add_constraint(D >= 0);
+    known.add_constraint(D <= 2);
+    known.add_constraint(C - D == 1);
+    known.add_constraint(B - C == 2);
+    known.add_constraint(A - B == 3);
+    if (!map_matches(shape, known)) {
+      return false;
+    }
+    shape.map_space_dimensions(reverse);
+    if (!map_matches(shape, original)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+map_asymmetric_four_cycle() {
+  Variable A(0), B(1), C(2), D(3);
+  for (unsigned cached = 0; cached != 2; ++cached) {
+    TBD_Shape shape(4);
+    shape.add_constraint(A - B <= 1);
+    shape.add_constraint(B - C <= 2);
+    shape.add_constraint(C - D <= 3);
+    shape.add_constraint(D - A <= 4);
+    shape.add_constraint(A >= 0);
+    if (cached != 0) {
+      (void) shape.minimized_constraints();
+    }
+    Partial_Function cycle;
+    cycle.insert(0, 1);
+    cycle.insert(1, 3);
+    cycle.insert(2, 0);
+    cycle.insert(3, 2);
+    shape.map_space_dimensions(cycle);
+    TBD_Shape known(4);
+    known.add_constraint(B - D <= 1);
+    known.add_constraint(D - A <= 2);
+    known.add_constraint(A - C <= 3);
+    known.add_constraint(C - B <= 4);
+    known.add_constraint(B >= 0);
+    if (!map_matches(shape, known)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Eliminating B and D leaves intervals [A-1,C+2] and [C-3,E+4].
+bool
+map_project_two_mediators() {
+  Variable A(0), B(1), C(2), D(3), E(4);
+  for (unsigned cached = 0; cached != 2; ++cached) {
+    TBD_Shape shape(5);
+    shape.add_constraint(A - B <= 1);
+    shape.add_constraint(B - C <= 2);
+    shape.add_constraint(C - D <= 3);
+    shape.add_constraint(D - E <= 4);
+    shape.add_constraint(E >= -2);
+    shape.add_constraint(A <= 8);
+    if (cached != 0) {
+      (void) shape.minimized_constraints();
+    }
+    Partial_Function project;
+    project.insert(4, 0);
+    project.insert(0, 1);
+    project.insert(2, 2);
+    shape.map_space_dimensions(project);
+    TBD_Shape known(3);
+    known.add_constraint(B - C <= 3);
+    known.add_constraint(C - A <= 7);
+    known.add_constraint(A >= -2);
+    known.add_constraint(B <= 8);
+    if (!map_matches(shape, known)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+map_pending_negative_cycle() {
+  Variable A(0), B(1), C(2);
+  for (unsigned cached = 0; cached != 2; ++cached) {
+    TBD_Shape shape(4);
+    shape.add_constraint(A - B <= 0);
+    shape.add_constraint(B - C <= 0);
+    shape.add_constraint(C - A <= -1);
+    if (cached != 0) {
+      (void) shape.minimized_constraints();
+    }
+    Partial_Function project;
+    project.insert(3, 0);
+    project.insert(2, 1);
+    shape.map_space_dimensions(project);
+    if (!map_matches(shape, TBD_Shape(2, EMPTY))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+map_all_removed_and_zero_dimensional() {
+  Variable A(0), B(1), C(2);
+  Partial_Function remove_all;
+  TBD_Shape rational_frame(3);
+  rational_frame.add_constraint(2*A == 1);
+  rational_frame.add_constraint(B - A == 2);
+  rational_frame.map_space_dimensions(remove_all);
+  if (!map_matches(rational_frame, TBD_Shape(0))) {
+    return false;
+  }
+  TBD_Shape contradiction(3);
+  contradiction.add_constraint(A - B <= 0);
+  contradiction.add_constraint(B - C <= 0);
+  contradiction.add_constraint(C - A <= -1);
+  contradiction.map_space_dimensions(remove_all);
+  if (!map_matches(contradiction, TBD_Shape(0, EMPTY))) {
+    return false;
+  }
+  for (unsigned empty = 0; empty != 2; ++empty) {
+    TBD_Shape zero(0, empty != 0 ? EMPTY : UNIVERSE);
+    const TBD_Shape known(zero);
+    zero.map_space_dimensions(remove_all);
+    zero.map_space_dimensions(remove_all);
+    if (!map_matches(zero, known)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+map_reduced_identity_then_new_constraint() {
+  Variable A(0), B(1), C(2);
+  TBD_Shape shape(3);
+  shape.add_constraint(A >= -2);
+  shape.add_constraint(A <= 5);
+  shape.add_constraint(B - A >= 1);
+  shape.add_constraint(B - A <= 3);
+  shape.add_constraint(C - B == 2);
+  TBD_Shape known(shape);
+  Partial_Function identity;
+  identity.insert(0, 0);
+  identity.insert(1, 1);
+  identity.insert(2, 2);
+  for (unsigned repeat = 0; repeat != 2; ++repeat) {
+    (void) shape.minimized_constraints();
+    shape.map_space_dimensions(identity);
+    if (!map_matches(shape, known)) {
+      return false;
+    }
+  }
+  shape.add_constraint(C <= 6);
+  known.add_constraint(C <= 6);
+  shape.map_space_dimensions(identity);
+  return map_matches(shape, known);
+}
+
+bool
+map_successive_partial_projections() {
+  Variable A(0), B(1), C(2), D(3), E(4);
+  TBD_Shape shape(5);
+  shape.add_constraint(A - B <= 1);
+  shape.add_constraint(B - C <= 2);
+  shape.add_constraint(C - D <= 3);
+  shape.add_constraint(D - E <= 4);
+  shape.add_constraint(E >= -2);
+  shape.add_constraint(A <= 8);
+  TBD_Shape direct(shape);
+  Partial_Function first;
+  first.insert(3, 0);
+  first.insert(0, 1);
+  first.insert(2, 2);
+  shape.map_space_dimensions(first);
+  Partial_Function second;
+  second.insert(2, 0);
+  second.insert(0, 1);
+  shape.map_space_dimensions(second);
+  Partial_Function composite;
+  composite.insert(2, 0);
+  composite.insert(3, 1);
+  direct.map_space_dimensions(composite);
+  TBD_Shape known(2);
+  known.add_constraint(A - B <= 3);
+  return map_matches(shape, known) && map_matches(direct, known);
+}
+
+bool
+map_sparse_source_dense_target() {
+  Variable A(0), C(2), F(5), B(1);
+  for (unsigned cached = 0; cached != 2; ++cached) {
+    TBD_Shape shape(6);
+    shape.add_constraint(A >= -2);
+    shape.add_constraint(A <= 5);
+    shape.add_constraint(C - A == 2);
+    shape.add_constraint(F - C >= -3);
+    shape.add_constraint(F - C <= 4);
+    if (cached != 0) {
+      (void) shape.minimized_constraints();
+    }
+    Partial_Function project;
+    project.insert(5, 0);
+    project.insert(2, 1);
+    project.insert(0, 2);
+    shape.map_space_dimensions(project);
+    TBD_Shape known(3);
+    known.add_constraint(C >= -2);
+    known.add_constraint(C <= 5);
+    known.add_constraint(B - C == 2);
+    known.add_constraint(A - B >= -3);
+    known.add_constraint(A - B <= 4);
+    if (!map_matches(shape, known)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -288,4 +538,12 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(map_reverse_and_inverse);
+  DO_TEST(map_asymmetric_four_cycle);
+  DO_TEST(map_project_two_mediators);
+  DO_TEST(map_pending_negative_cycle);
+  DO_TEST(map_all_removed_and_zero_dimensional);
+  DO_TEST(map_reduced_identity_then_new_constraint);
+  DO_TEST(map_successive_partial_projections);
+  DO_TEST(map_sparse_source_dense_target);
 END_MAIN
