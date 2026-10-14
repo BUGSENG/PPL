@@ -342,6 +342,76 @@ bool test15() {
   return ok;
 }
 
+template <typename Polyhedron_Type>
+bool
+recycled_congruence_equalities_and_donor_reuse() {
+  const Variable A(0), B(1);
+  for (Representation rep : {DENSE, SPARSE}) {
+    Congruence_System input(3, rep);
+    input.insert((A - 2*B %= 3) / 0);
+    input.insert((3*B %= 2) / 0);
+    const Polyhedron_Type actual(input, Recycle_Input());
+    Polyhedron_Type expected(3);
+    // B=2/3 and A=3+2B=13/3; the third dimension remains free.
+    expected.add_constraint(3*A == 13);
+    expected.add_constraint(3*B == 2);
+    if (actual != expected || actual.affine_dimension() != 1
+        || !actual.OK() || !input.OK())
+      return false;
+    // The consumed system's contents are unspecified; clear before reusing it.
+    input.clear();
+    input.set_space_dimension(2);
+    input.insert((A + B %= 0) / 0);
+    const Polyhedron_Type replacement(input, Recycle_Input());
+    Polyhedron_Type known(2);
+    known.add_constraint(A + B == 0);
+    if (replacement != known || !replacement.OK() || actual != expected)
+      return false;
+  }
+  return true;
+}
+
+template <typename Polyhedron_Type>
+bool
+recycled_congruence_empty_and_universe() {
+  for (Representation rep : {DENSE, SPARSE}) {
+    for (dimension_type dimension : {dimension_type(0), dimension_type(3)}) {
+      Congruence_System empty_system(dimension, rep);
+      const Polyhedron_Type universe(empty_system, Recycle_Input());
+      if (!universe.is_universe() || universe.space_dimension() != dimension
+          || !universe.OK() || !empty_system.OK())
+        return false;
+      Congruence_System inconsistent(dimension, rep);
+      inconsistent.insert(Congruence::zero_dim_false());
+      const Polyhedron_Type empty(inconsistent, Recycle_Input());
+      if (!empty.is_empty() || empty.space_dimension() != dimension
+          || !empty.OK() || !inconsistent.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+closed_recycled_congruence_equalities() {
+  return recycled_congruence_equalities_and_donor_reuse<C_Polyhedron>();
+}
+
+bool
+nnc_recycled_congruence_equalities() {
+  return recycled_congruence_equalities_and_donor_reuse<NNC_Polyhedron>();
+}
+
+bool
+closed_recycled_congruence_empty_and_universe() {
+  return recycled_congruence_empty_and_universe<C_Polyhedron>();
+}
+
+bool
+nnc_recycled_congruence_empty_and_universe() {
+  return recycled_congruence_empty_and_universe<NNC_Polyhedron>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -360,4 +430,8 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(test15);
+  DO_TEST(closed_recycled_congruence_equalities);
+  DO_TEST(nnc_recycled_congruence_equalities);
+  DO_TEST(closed_recycled_congruence_empty_and_universe);
+  DO_TEST(nnc_recycled_congruence_empty_and_universe);
 END_MAIN
