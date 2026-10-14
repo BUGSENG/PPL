@@ -457,8 +457,10 @@ public:
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   /*! \brief
-    Returns <CODE>true</CODE> if each coefficient in [start,end) is *not* in
-    \f$0\f$, disregarding coefficients of variables in \p vars.
+    Returns <CODE>true</CODE> if every coefficient in [start,end), except
+    those of variables in \p vars, is zero. Coefficient index 0 is the
+    inhomogeneous term; the coefficient of variable \c i has index \c i+1.
+    The inhomogeneous term is never disregarded.
   */
   virtual bool
   all_zeroes_except(const Variables_Set& vars,
