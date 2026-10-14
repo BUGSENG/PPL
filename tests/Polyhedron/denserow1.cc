@@ -989,6 +989,293 @@ constraint_expression_adaptor_rows_and_supports() {
   return true;
 }
 
+// Every result below is a literal integer vector; scaling all row values by
+// coefficient()'s common factor preserves these linear identities exactly.
+struct Row_Combination_Case {
+  int left_scale;
+  int right_scale;
+  std::array<int, 5> full;
+};
+
+const std::array<Row_Combination_Case, 6> row_combination_cases = {{
+  {1, 1, {{2, 7, 0, 5, -4}}},
+  {1, -1, {{2, -7, -6, 5, 4}}},
+  {1, 3, {{2, 21, 6, 5, -12}}},
+  {-2, 1, {{-4, 7, 9, -10, -4}}},
+  {-2, -1, {{-4, -7, 3, -10, 4}}},
+  {2, -3, {{4, -21, -15, 10, 12}}}
+}};
+
+std::vector<Coefficient>
+scaled_literal_row(const std::array<int, 5>& values) {
+  std::vector<Coefficient> result;
+  for (int value : values)
+    result.push_back(coefficient(value));
+  return result;
+}
+
+template <typename Row>
+void
+set_literal_row(Row& row, const std::vector<Coefficient>& values) {
+  for (dimension_type i = 0; i != values.size(); ++i) {
+    if (values[i] != 0)
+      row[i] = values[i];
+  }
+}
+
+bool
+dense_whole_member_combinations_literal_signed_vectors() {
+  const std::vector<Coefficient> left = scaled_literal_row({{2, 0, -3, 5, 0}});
+  const std::vector<Coefficient> right = scaled_literal_row({{0, 7, 3, 0, -4}});
+  for (const Row_Combination_Case& c : row_combination_cases) {
+    Dense_Row target(5), donor(5);
+    set_literal_row(target, left);
+    set_literal_row(donor, right);
+    const Coefficient c1(c.left_scale), c2(c.right_scale);
+    target.linear_combine(donor, c1, c2);
+    if (!has_values(target, scaled_literal_row(c.full))
+        || !has_values(donor, right) || c1 != c.left_scale
+        || c2 != c.right_scale)
+      return false;
+  }
+  return true;
+}
+
+bool
+sparse_whole_free_combinations_literal_signed_vectors() {
+  const std::vector<Coefficient> left = scaled_literal_row({{2, 0, -3, 5, 0}});
+  const std::vector<Coefficient> right = scaled_literal_row({{0, 7, 3, 0, -4}});
+  for (const Row_Combination_Case& c : row_combination_cases) {
+    Sparse_Row target(5), donor(5);
+    set_literal_row(target, left);
+    set_literal_row(donor, right);
+    const Coefficient c1(c.left_scale), c2(c.right_scale);
+    Parma_Polyhedra_Library::linear_combine(target, donor, c1, c2);
+    if (!has_values(target, scaled_literal_row(c.full))
+        || !has_values(donor, right) || c1 != c.left_scale
+        || c2 != c.right_scale)
+      return false;
+  }
+  return true;
+}
+
+bool
+dense_range_free_combinations_preserve_outside_columns() {
+  const std::vector<Coefficient> left = scaled_literal_row({{2, 0, -3, 5, 0}});
+  const std::vector<Coefficient> right = scaled_literal_row({{0, 7, 3, 0, -4}});
+  for (const Row_Combination_Case& c : row_combination_cases) {
+    Dense_Row target(5), donor(5);
+    set_literal_row(target, left);
+    set_literal_row(donor, right);
+    const Coefficient c1(c.left_scale), c2(c.right_scale);
+    Parma_Polyhedra_Library::linear_combine(target, donor, c1, c2, 1, 4);
+    std::vector<Coefficient> expected = scaled_literal_row(c.full);
+    expected[0] = coefficient(2);
+    expected[4] = 0;
+    if (!has_values(target, expected) || !has_values(donor, right)
+        || c1 != c.left_scale || c2 != c.right_scale)
+      return false;
+  }
+  return true;
+}
+
+bool
+sparse_range_free_combinations_preserve_outside_columns() {
+  const std::vector<Coefficient> left = scaled_literal_row({{2, 0, -3, 5, 0}});
+  const std::vector<Coefficient> right = scaled_literal_row({{0, 7, 3, 0, -4}});
+  for (const Row_Combination_Case& c : row_combination_cases) {
+    Sparse_Row target(5), donor(5);
+    set_literal_row(target, left);
+    set_literal_row(donor, right);
+    const Coefficient c1(c.left_scale), c2(c.right_scale);
+    Parma_Polyhedra_Library::linear_combine(target, donor, c1, c2, 1, 4);
+    std::vector<Coefficient> expected = scaled_literal_row(c.full);
+    expected[0] = coefficient(2);
+    expected[4] = 0;
+    if (!has_values(target, expected) || !has_values(donor, right)
+        || c1 != c.left_scale || c2 != c.right_scale)
+      return false;
+  }
+  return true;
+}
+
+bool
+empty_row_combinations_are_identities() {
+  const std::vector<Coefficient> left = scaled_literal_row({{2, 0, -3, 5, 0}});
+  const std::vector<Coefficient> right = scaled_literal_row({{0, 7, 3, 0, -4}});
+  const Coefficient c1(-2), c2(3);
+  Dense_Row dense(5), dense_donor(5);
+  Sparse_Row sparse(5), sparse_donor(5);
+  set_literal_row(dense, left);
+  set_literal_row(dense_donor, right);
+  set_literal_row(sparse, left);
+  set_literal_row(sparse_donor, right);
+  for (dimension_type at : {dimension_type(0), dimension_type(2), dimension_type(5)}) {
+    Parma_Polyhedra_Library::linear_combine(dense, dense_donor, c1, c2, at, at);
+    Parma_Polyhedra_Library::linear_combine(sparse, sparse_donor, c1, c2, at, at);
+    if (!has_values(dense, left) || !has_values(sparse, left)
+        || !has_values(dense_donor, right) || !has_values(sparse_donor, right))
+      return false;
+  }
+  Dense_Row empty_dense(0), empty_dense_donor(0);
+  Sparse_Row empty_sparse(0), empty_sparse_donor(0);
+  empty_dense.linear_combine(empty_dense_donor, c1, c2);
+  Parma_Polyhedra_Library::linear_combine(empty_dense, empty_dense_donor, c1, c2);
+  Parma_Polyhedra_Library::linear_combine(empty_sparse, empty_sparse_donor, c1, c2);
+  Parma_Polyhedra_Library::linear_combine(empty_dense, empty_dense_donor, c1, c2, 0, 0);
+  Parma_Polyhedra_Library::linear_combine(empty_sparse, empty_sparse_donor, c1, c2, 0, 0);
+  return has_values(empty_dense, {}) && has_values(empty_dense_donor, {})
+    && has_values(empty_sparse, {}) && has_values(empty_sparse_donor, {})
+    && c1 == -2 && c2 == 3;
+}
+
+bool
+dense_hinted_access_and_const_iterator_conversion() {
+  const std::vector<Coefficient> initial = scaled_literal_row({{2, 0, -3, 5, 0}});
+  Dense_Row row(5);
+  set_literal_row(row, initial);
+  const Dense_Row& view = row;
+  for (dimension_type i = 0; i != 5; ++i) {
+    const Dense_Row::iterator position = row.find(row.begin(), i);
+    const Dense_Row::iterator lower = row.lower_bound(row.begin(), i);
+    const Dense_Row::const_iterator converted = position;
+    const Dense_Row::const_iterator found = view.find(view.begin(), i);
+    const Dense_Row::const_iterator bound = view.lower_bound(view.begin(), i);
+    if (position.index() != i || lower != position || converted != found
+        || found != bound || !position.OK() || !converted.OK())
+      return false;
+    if (*position != initial[i] || *lower != initial[i]
+        || *converted != initial[i] || *found != initial[i])
+      return false;
+  }
+  const Dense_Row::const_iterator converted_end = row.end();
+  if (row.lower_bound(row.end(), row.size()) != row.end()
+      || view.lower_bound(view.begin(), view.size()) != view.end()
+      || converted_end != view.end())
+    return false;
+  const Coefficient inserted = coefficient(7);
+  Dense_Row::iterator position = row.insert(row.begin(), 1, inserted);
+  if (position.index() != 1 || *position != inserted || inserted != coefficient(7))
+    return false;
+  position = row.insert(row.begin(), 4);
+  if (position.index() != 4 || *position != 0)
+    return false;
+  *position = coefficient(-4);
+  const Dense_Row::const_iterator borrowed = row.find(row.begin(), 2);
+  row[2] = coefficient(11);
+  return *borrowed == coefficient(11)
+    && has_values(row, scaled_literal_row({{2, 7, 11, 5, -4}}));
+}
+
+bool
+dense_known_capacity_memory_lower_bounds_and_size_checks() {
+  Dense_Row empty(0, 0);
+  if (!empty.OK(0) || empty.external_memory_in_bytes(0) != 0
+      || empty.total_memory_in_bytes(0) != sizeof(Dense_Row)
+      || empty.total_memory_in_bytes() != sizeof(Dense_Row))
+    return false;
+  Dense_Row row(4, 8);
+  const memory_size_type backing_minimum = 8 * sizeof(Coefficient);
+  if (!row.OK(4) || row.external_memory_in_bytes(8) < backing_minimum
+      || row.total_memory_in_bytes(8) < backing_minimum + sizeof(Dense_Row))
+    return false;
+#if PPL_COEFFICIENT_BITS == 0
+  // A positive 8193-bit magnitude needs at least 1024 separately owned bytes.
+  row[1] = 1;
+  mpz_mul_2exp(row[1].get_mpz_t(), row[1].get_mpz_t(), 8192);
+  if (row.external_memory_in_bytes(8) < backing_minimum + 1024
+      || row.total_memory_in_bytes(8) < backing_minimum + 1024 + sizeof(Dense_Row))
+    return false;
+#endif
+  row.shrink(0);
+  if (!row.OK(0) || row.external_memory_in_bytes(8) < backing_minimum
+      || row.total_memory_in_bytes(8) < backing_minimum + sizeof(Dense_Row))
+    return false;
+  row.expand_within_capacity(4);
+  return row.OK(4) && has_values(row, {0, 0, 0, 0})
+    && row.external_memory_in_bytes(8) >= backing_minimum;
+}
+
+bool
+sparse_capacity_compatibility_and_mixed_inequality() {
+  const std::vector<Coefficient> initial = scaled_literal_row({{2, 0, -3, 5, 0}});
+  Sparse_Row row(5);
+  set_literal_row(row, initial);
+  row.expand_within_capacity(7);
+  std::vector<Coefficient> expected(initial);
+  expected.resize(7);
+  if (!has_values(row, expected))
+    return false;
+#if PPL_COEFFICIENT_BITS == 0
+  row[1] = 1;
+  mpz_mul_2exp(row[1].get_mpz_t(), row[1].get_mpz_t(), 8192);
+  expected[1] = row[1];
+#endif
+  const memory_size_type coefficients_minimum
+    = row.num_stored_elements() * sizeof(Coefficient);
+  memory_size_type minimum = coefficients_minimum;
+#if PPL_COEFFICIENT_BITS == 0
+  minimum += 1024;
+#endif
+  if (row.external_memory_in_bytes() < minimum
+      || row.total_memory_in_bytes() < minimum + sizeof(Sparse_Row))
+    return false;
+  for (dimension_type ignored : {dimension_type(0), dimension_type(2),
+                                dimension_type(17),
+                                std::numeric_limits<dimension_type>::max()}) {
+    if (!row.OK(ignored)
+        || row.external_memory_in_bytes(ignored) != row.external_memory_in_bytes()
+        || row.total_memory_in_bytes(ignored) != row.total_memory_in_bytes())
+      return false;
+  }
+  Dense_Row dense(row);
+  if (dense != row || row != dense || !has_values(dense, expected))
+    return false;
+  row[6] = coefficient(-13);
+  if (!(dense != row) || !(row != dense) || dense[6] != 0
+      || !has_values(dense, expected))
+    return false;
+  expected[6] = coefficient(-13);
+  return has_values(row, expected);
+}
+
+bool
+dense_vector_iter_swap_transfers_owned_values_independently() {
+  const std::vector<Coefficient> left = scaled_literal_row({{2, 0, -3, 5, 0}});
+  const std::vector<Coefficient> right = scaled_literal_row({{0, 7, 3, 0, -4}});
+  Dense_Row donor(5, 8);
+  set_literal_row(donor, left);
+  std::vector<Dense_Row> rows;
+  rows.reserve(3);
+  rows.push_back(donor);
+  rows.emplace_back(5, 6);
+  set_literal_row(rows[1], right);
+  rows.emplace_back(2, 2);
+  rows[2][0] = coefficient(11);
+  rows[2][1] = coefficient(-13);
+  Coefficient* const left_storage = &rows[0][0];
+  Coefficient* const right_storage = &rows[1][0];
+  Parma_Polyhedra_Library::iter_swap(rows.begin(), rows.begin() + 1);
+  if (!has_values(rows[0], right) || !has_values(rows[1], left)
+      || &rows[0][0] != right_storage || &rows[1][0] != left_storage
+      || !has_values(donor, left))
+    return false;
+  Parma_Polyhedra_Library::iter_swap(rows.begin(), rows.begin());
+  if (!has_values(rows[0], right) || !has_values(rows[1], left)
+      || &rows[0][0] != right_storage || &rows[1][0] != left_storage)
+    return false;
+  rows[0][1] = coefficient(17);
+  donor[0] = coefficient(19);
+  if (!has_values(rows[0], scaled_literal_row({{0, 17, 3, 0, -4}}))
+      || !has_values(rows[1], left)
+      || !has_values(rows[2], {coefficient(11), coefficient(-13)}))
+    return false;
+  rows[0].shrink(0);
+  return has_values(rows[0], {}) && has_values(rows[1], left)
+    && has_values(rows[2], {coefficient(11), coefficient(-13)})
+    && has_values(donor, scaled_literal_row({{19, 0, -3, 5, 0}}));
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1022,4 +1309,13 @@ BEGIN_MAIN
   DO_TEST(sparse_dense_expression_common_variable_ranges);
   DO_TEST(sparse_sparse_expression_common_variable_ranges);
   DO_TEST(constraint_expression_adaptor_rows_and_supports);
+  DO_TEST(dense_whole_member_combinations_literal_signed_vectors);
+  DO_TEST(sparse_whole_free_combinations_literal_signed_vectors);
+  DO_TEST(dense_range_free_combinations_preserve_outside_columns);
+  DO_TEST(sparse_range_free_combinations_preserve_outside_columns);
+  DO_TEST(empty_row_combinations_are_identities);
+  DO_TEST(dense_hinted_access_and_const_iterator_conversion);
+  DO_TEST(dense_known_capacity_memory_lower_bounds_and_size_checks);
+  DO_TEST(sparse_capacity_compatibility_and_mixed_inequality);
+  DO_TEST(dense_vector_iter_swap_transfers_owned_values_independently);
 END_MAIN
