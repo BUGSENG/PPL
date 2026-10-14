@@ -620,6 +620,32 @@ programs, not every possible template instantiation.  LLVM's JSON export
 filters file data and totals to the selected sources; its function
 metadata can also include functions from other files.
 
+Function coverage groups emitted definitions by their source location;
+instantiation coverage also distinguishes their concrete implementations.
+A template body exercised with one numeric type can therefore count as
+a covered function while another instantiation remains unexecuted.
+Code without emitted mappings is absent from these denominators, rather
+than covered. Examples include uninstantiated templates and inactive
+build alternatives. A 100% result describes the configured, mapped code;
+inspect the source inventory and other supported build variants too.
+An unused-function placeholder can span code omitted by the first full
+mapping. Preserve mapping changes when comparing coverage denominators.
+The native summary combines instantiation statistics per definition;
+it is not a union of all executed source coordinates. Annotated files
+and detailed LCOV line entries can therefore differ from summary line
+totals. Keep these views separate.
+
+LLVM's executable regions provide a more detailed measure than source
+lines, but are not an exact count of C++ statements. A covered line can
+still contain an unexecuted region. Inspect both measures when checking
+that the bodies of core operations have been exercised.
+
+Profile-write timing also matters for global destructors: a runtime can
+save counts before exit-time cleanup. Check observable execution before
+interpreting zero cleanup counters as missing tests. The supported manual
+initialization mode can exercise initialization and finalization before
+main returns. Keep the raw totals and explain any measurement boundary.
+
 The output also retains the profiles, binary mappings, configure log
 and tool versions needed to inspect the run.  A failed test or a
 collection/reporting error makes the target fail; incomplete runs must
@@ -640,8 +666,12 @@ the same toolchain and configuration.  Compiler warnings about
 expressions excluded from MC/DC instrumentation must be reviewed:
 successful configuration verifies basic capability, not that
 every expression in PPL can be instrumented.  No minimum coverage
-percentage is enforced.  First establish a baseline and examine the
-uncovered decisions before adding tests or choosing a threshold.
+percentage is enforced.  First establish a baseline and inspect
+unexecuted core functions, lines and regions.  Branch and MC/DC reports
+then identify missing decisions and combinations.  Before classifying a
+gap as unreachable, distinguish feasible test cases from inactive build
+variants, type-specific conditions and defensive invalid-state checks.
+Keep the original totals alongside any such explanation.
 
 LLVM's source-based coverage and llvm-cov manuals describe the reports
 and their limitations:
