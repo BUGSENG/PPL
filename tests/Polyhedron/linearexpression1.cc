@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <initializer_list>
 #include <vector>
 #include <array>
+#include <memory>
 
 namespace {
 
@@ -1181,6 +1182,421 @@ homogeneous_expression_generator_products() {
   return true;
 }
 
+// Implementation coefficient indices include the constant in slot zero.
+// All expected ranges below were tabulated from the literal coefficient rows.
+template <typename Row>
+Linear_Expression_Impl<Row>
+expression_impl_row(std::initializer_list<int> coefficients) {
+  Linear_Expression_Impl<Row> result;
+  result.set_space_dimension(coefficients.size() - 1);
+  dimension_type index = 0;
+  for (int coefficient : coefficients)
+    result.set(index++, Coefficient(coefficient));
+  return result;
+}
+
+template <typename Row>
+bool
+expression_impl_has_row(const Linear_Expression_Impl<Row>& expression,
+                        std::initializer_list<int> coefficients) {
+  if (!expression.OK() || expression.space_dimension() + 1 != coefficients.size())
+    return false;
+  dimension_type index = 0;
+  for (int coefficient : coefficients) {
+    if (expression.get(index++) != coefficient)
+      return false;
+  }
+  return true;
+}
+
+template <typename Row>
+bool
+expression_export_has_row(const Row& row,
+                          std::initializer_list<int> coefficients) {
+  if (!row.OK() || row.size() != coefficients.size())
+    return false;
+  dimension_type index = 0;
+  for (int coefficient : coefficients) {
+    if (row.get(index++) != coefficient)
+      return false;
+  }
+  return true;
+}
+
+template <typename Row>
+bool
+internal_zero_ranges() {
+  const auto x = expression_impl_row<Row>({11, 0, -6, 0, 9, 0, 0, -3});
+  const Linear_Expression_Interface& view = x;
+  struct Case {
+    dimension_type first, last, zeroes, first_nonzero, last_nonzero;
+    bool all_zero;
+  };
+  const Case cases[] = {
+    {0, 8, 4, 0, 7, false}, {1, 7, 4, 2, 4, false},
+    {1, 2, 1, 2, 2, true}, {3, 7, 3, 4, 4, false},
+    {5, 7, 2, 7, 7, true}, {7, 8, 0, 7, 7, false},
+    {2, 2, 0, 2, 2, true}, {0, 0, 0, 0, 0, true}
+  };
+  for (const Case& k : cases) {
+    if (view.all_zeroes(k.first, k.last) != k.all_zero
+        || view.num_zeroes(k.first, k.last) != k.zeroes
+        || view.first_nonzero(k.first, k.last) != k.first_nonzero
+        || view.last_nonzero(k.first, k.last) != k.last_nonzero)
+      return false;
+  }
+  return view.last_nonzero() == 7 && x.OK();
+}
+
+bool
+expression_internal_zero_ranges() {
+  return internal_zero_ranges<Dense_Row>() && internal_zero_ranges<Sparse_Row>();
+}
+
+template <typename Row>
+bool
+internal_constant_ranges() {
+  for (int constant : {0, -5}) {
+    const auto x = expression_impl_row<Row>({constant});
+    const Linear_Expression_Interface& view = x;
+    const bool zero = constant == 0;
+    if (view.space_dimension() != 0 || view.all_zeroes(0, 1) != zero
+        || view.num_zeroes(0, 1) != (zero ? 1U : 0U)
+        || view.first_nonzero(0, 1) != (zero ? 1U : 0U)
+        || view.last_nonzero(0, 1) != (zero ? 1U : 0U)
+        || !view.all_homogeneous_terms_are_zero()
+        || !view.all_zeroes(0, 0) || !view.all_zeroes(1, 1)
+        || view.num_zeroes(1, 1) != 0 || !view.OK())
+      return false;
+  }
+  return true;
+}
+
+bool
+expression_internal_constant_ranges() {
+  return internal_constant_ranges<Dense_Row>()
+    && internal_constant_ranges<Sparse_Row>();
+}
+
+template <typename Row>
+bool
+internal_except_support_masks() {
+  const auto x = expression_impl_row<Row>({0, 0, -6, 0, 9, 0, 0, -3});
+  const Linear_Expression_Interface& view = x;
+  struct Case {
+    std::initializer_list<dimension_type> ignored;
+    dimension_type first, last;
+    bool expected;
+  };
+  // The only nonzero homogeneous coefficients are those of B, D and G.
+  const Case cases[] = {
+    {{}, 0, 8, false}, {{1, 3, 6}, 0, 8, true},
+    {{1, 3}, 0, 8, false}, {{0, 1, 3, 4, 5, 6}, 0, 8, true},
+    {{1, 3}, 0, 7, true}, {{3, 6}, 3, 8, true},
+    {{}, 2, 3, false}, {{}, 1, 2, true},
+    {{}, 3, 3, true}, {{}, 0, 0, true}
+  };
+  for (const Case& k : cases) {
+    Variables_Set ignored;
+    for (dimension_type i : k.ignored)
+      ignored.insert(Variable(i));
+    if (view.all_zeroes_except(ignored, k.first, k.last) != k.expected)
+      return false;
+  }
+  return x.OK();
+}
+
+bool
+expression_internal_except_support_masks() {
+  return internal_except_support_masks<Dense_Row>()
+    && internal_except_support_masks<Sparse_Row>();
+}
+
+template <typename Row>
+bool
+internal_except_constant_boundary() {
+  const auto x = expression_impl_row<Row>({11, 0, -6, 0, 9, 0, 0, -3});
+  const Linear_Expression_Interface& view = x;
+  Variables_Set all_variables;
+  for (dimension_type i = 0; i != 7; ++i)
+    all_variables.insert(Variable(i));
+  Variables_Set no_variables;
+  // Ignoring every variable never ignores the distinct constant slot.
+  return !view.all_zeroes_except(all_variables, 0, 8)
+    && !view.all_zeroes_except(all_variables, 0, 1)
+    && view.all_zeroes_except(all_variables, 1, 8)
+    && !view.all_zeroes_except(no_variables, 1, 8)
+    && view.all_zeroes_except(no_variables, 1, 2)
+    && view.all_zeroes_except(no_variables, 1, 1) && view.OK();
+}
+
+bool
+expression_internal_except_constant_boundary() {
+  return internal_except_constant_boundary<Dense_Row>()
+    && internal_except_constant_boundary<Sparse_Row>();
+}
+
+template <typename Row>
+bool
+internal_range_gcd() {
+  const auto x = expression_impl_row<Row>({12, 0, -18, 0, 30, 0, -7});
+  const Linear_Expression_Interface& view = x;
+  struct Case { dimension_type first, last; int expected; };
+  const Case cases[] = {
+    {0, 6, 6}, {0, 1, 12}, {2, 5, 6}, {2, 3, 18},
+    {4, 5, 30}, {1, 2, 0}, {5, 6, 0}, {3, 3, 0},
+    {0, 7, 1}, {6, 7, 7}
+  };
+  for (const Case& k : cases) {
+    if (view.gcd(k.first, k.last) != k.expected)
+      return false;
+  }
+  return view.OK();
+}
+
+bool
+expression_internal_range_gcd() {
+  return internal_range_gcd<Dense_Row>() && internal_range_gcd<Sparse_Row>();
+}
+
+template <typename Row>
+bool
+internal_range_scaling_history() {
+  auto x = expression_impl_row<Row>({12, 0, -18, 0, 30, 0});
+  Linear_Expression_Interface& view = x;
+  const Coefficient minus_two(-2), minus_three(-3), zero(0);
+  view.mul_assign(minus_two, 1, 5);
+  if (!expression_impl_has_row(x, {12, 0, 36, 0, -60, 0}))
+    return false;
+  view.exact_div_assign(minus_three, 2, 5);
+  if (!expression_impl_has_row(x, {12, 0, -12, 0, 20, 0}))
+    return false;
+  view.mul_assign(zero, 2, 3);
+  if (!expression_impl_has_row(x, {12, 0, 0, 0, 20, 0}))
+    return false;
+  // Empty updates preserve the constant and the nonempty suffix.
+  view.mul_assign(zero, 0, 0);
+  view.exact_div_assign(minus_two, 4, 4);
+  return expression_impl_has_row(x, {12, 0, 0, 0, 20, 0});
+}
+
+bool
+expression_internal_range_scaling_history() {
+  return internal_range_scaling_history<Dense_Row>()
+    && internal_range_scaling_history<Sparse_Row>();
+}
+
+template <typename Left_Row, typename Right_Row>
+bool
+internal_dot_product_ranges() {
+  const auto x = expression_impl_row<Left_Row>({5, 2, 0, -3, 0, 4, 0, 0});
+  const auto y = expression_impl_row<Right_Row>({-2, 7, 11, 0, -5, -1, 0, 6});
+  const Linear_Expression_Interface& dispatched_y = y;
+  const Linear_Expression_Interface& view = x;
+  struct Case { dimension_type first, last; int product, sign; };
+  // Slot products are (-10,14,0,0,0,-4,0,0), including cancellation.
+  const Case cases[] = {
+    {0, 8, 0, 0}, {0, 1, -10, -1}, {1, 8, 10, 1},
+    {0, 2, 4, 1}, {5, 8, -4, -1}, {2, 5, 0, 0},
+    {4, 4, 0, 0}, {0, 0, 0, 0}
+  };
+  for (const Case& k : cases) {
+    Coefficient direct(999), dispatched(999);
+    x.scalar_product_assign(direct, y, k.first, k.last);
+    view.scalar_product_assign(dispatched, dispatched_y, k.first, k.last);
+    if (direct != k.product || dispatched != k.product
+        || x.scalar_product_sign(y, k.first, k.last) != k.sign
+        || view.scalar_product_sign(dispatched_y, k.first, k.last) != k.sign)
+      return false;
+  }
+  return x.OK() && y.OK();
+}
+
+bool
+expression_internal_dot_product_ranges() {
+  return internal_dot_product_ranges<Dense_Row, Dense_Row>()
+    && internal_dot_product_ranges<Dense_Row, Sparse_Row>()
+    && internal_dot_product_ranges<Sparse_Row, Dense_Row>()
+    && internal_dot_product_ranges<Sparse_Row, Sparse_Row>();
+}
+
+template <typename Left_Row, typename Right_Row>
+bool
+internal_disjoint_dot_support() {
+  const auto x = expression_impl_row<Left_Row>({0, 2, 0, -3, 0, 4, 0, 0});
+  auto y = expression_impl_row<Right_Row>({7, 0, 11, 0, -5, 0, 0, 6});
+  const Linear_Expression_Interface& view = x;
+  const Linear_Expression_Interface& dispatched_y = y;
+  Coefficient result(999);
+  view.scalar_product_assign(result, dispatched_y, 0, 8);
+  if (result != 0 || view.scalar_product_sign(dispatched_y, 0, 8) != 0)
+    return false;
+  // A single newly shared coefficient changes the exact product to -6.
+  y.set(1, Coefficient(-3));
+  view.scalar_product_assign(result, dispatched_y, 0, 8);
+  if (result != -6 || view.scalar_product_sign(dispatched_y, 0, 8) != -1)
+    return false;
+  y.set(1, Coefficient(5));
+  view.scalar_product_assign(result, dispatched_y, 0, 8);
+  return result == 10 && view.scalar_product_sign(dispatched_y, 0, 8) == 1
+    && x.OK() && y.OK();
+}
+
+bool
+expression_internal_disjoint_dot_support() {
+  return internal_disjoint_dot_support<Dense_Row, Dense_Row>()
+    && internal_disjoint_dot_support<Dense_Row, Sparse_Row>()
+    && internal_disjoint_dot_support<Sparse_Row, Dense_Row>()
+    && internal_disjoint_dot_support<Sparse_Row, Sparse_Row>();
+}
+
+template <typename Row>
+bool
+internal_exported_row_ownership() {
+  auto x = expression_impl_row<Row>({11, 0, -3, 0, 6, 0, 0, 5});
+  const Linear_Expression_Interface& view = x;
+  Dense_Row dense(2);
+  Sparse_Row sparse(11);
+  dense[0] = 101;
+  sparse[10] = 202;
+  view.get_row(dense);
+  view.get_row(sparse);
+  if (!expression_export_has_row(dense, {11, 0, -3, 0, 6, 0, 0, 5})
+      || !expression_export_has_row(sparse, {11, 0, -3, 0, 6, 0, 0, 5}))
+    return false;
+  dense[2] = 13;
+  sparse[4] = -7;
+  x.set(7, Coefficient(-2));
+  // Both exported rows own their coefficients independently of the source.
+  return expression_impl_has_row(x, {11, 0, -3, 0, 6, 0, 0, -2})
+    && expression_export_has_row(dense, {11, 0, 13, 0, 6, 0, 0, 5})
+    && expression_export_has_row(sparse, {11, 0, -3, 0, -7, 0, 0, 5});
+}
+
+bool
+expression_internal_exported_row_ownership() {
+  return internal_exported_row_ownership<Dense_Row>()
+    && internal_exported_row_ownership<Sparse_Row>();
+}
+
+template <typename Row>
+bool
+internal_exported_row_dimensions() {
+  auto x = expression_impl_row<Row>({0, 0, 0, 0});
+  const Linear_Expression_Interface& view = x;
+  Dense_Row dense(9);
+  Sparse_Row sparse(9);
+  dense[8] = 101;
+  sparse[8] = 202;
+  view.get_row(dense);
+  view.get_row(sparse);
+  if (!expression_export_has_row(dense, {0, 0, 0, 0})
+      || !expression_export_has_row(sparse, {0, 0, 0, 0}))
+    return false;
+  x.set_space_dimension(0);
+  x.set(0, Coefficient(-5));
+  view.get_row(dense);
+  view.get_row(sparse);
+  if (!expression_export_has_row(dense, {-5})
+      || !expression_export_has_row(sparse, {-5}))
+    return false;
+  x.set_space_dimension(3);
+  view.get_row(dense);
+  view.get_row(sparse);
+  return expression_export_has_row(dense, {-5, 0, 0, 0})
+    && expression_export_has_row(sparse, {-5, 0, 0, 0}) && x.OK();
+}
+
+bool
+expression_internal_exported_row_dimensions() {
+  return internal_exported_row_dimensions<Dense_Row>()
+    && internal_exported_row_dimensions<Sparse_Row>();
+}
+
+using Expression_Iterator = Linear_Expression_Interface::const_iterator_interface;
+
+template <typename Row>
+bool
+internal_reverse_iterators() {
+  const auto x = expression_impl_row<Row>({13, 0, 3, 0, -2, 0, 0, 5, 0});
+  const Linear_Expression_Interface& view = x;
+  std::unique_ptr<Expression_Iterator> begin(view.begin()), cursor(view.end());
+  struct Entry { dimension_type variable; int coefficient; };
+  const Entry reverse[] = {{6, 5}, {3, -2}, {1, 3}};
+  for (const Entry& k : reverse) {
+    --*cursor;
+    if (cursor->variable().id() != k.variable || **cursor != k.coefficient
+        || cursor->index() != k.variable + 1)
+      return false;
+  }
+  // Stop at begin(): no operation tries to enter the constant coefficient.
+  return *cursor == *begin && view.OK();
+}
+
+bool
+expression_internal_reverse_iterators() {
+  return internal_reverse_iterators<Dense_Row>()
+    && internal_reverse_iterators<Sparse_Row>();
+}
+
+template <typename Row>
+bool
+internal_iterator_lower_bounds_and_clones() {
+  const auto x = expression_impl_row<Row>({13, 0, 3, 0, -2, 0, 0, 5, 0});
+  const Linear_Expression_Interface& view = x;
+  std::unique_ptr<Expression_Iterator> cursor(view.lower_bound(Variable(2)));
+  if (cursor->variable().id() != 3 || **cursor != -2)
+    return false;
+  std::unique_ptr<Expression_Iterator> clone(cursor->clone());
+  --*cursor;
+  if (cursor->variable().id() != 1 || **cursor != 3
+      || clone->variable().id() != 3 || **clone != -2)
+    return false;
+  ++*clone;
+  if (clone->variable().id() != 6 || **clone != 5)
+    return false;
+  ++*clone;
+  std::unique_ptr<Expression_Iterator> end(view.end());
+  if (!(*clone == *end))
+    return false;
+  --*clone;
+  std::unique_ptr<Expression_Iterator> at_last(view.lower_bound(Variable(5)));
+  std::unique_ptr<Expression_Iterator> after_last(view.lower_bound(Variable(7)));
+  return *clone == *at_last && *after_last == *end && view.OK();
+}
+
+bool
+expression_internal_iterator_lower_bounds_and_clones() {
+  return internal_iterator_lower_bounds_and_clones<Dense_Row>()
+    && internal_iterator_lower_bounds_and_clones<Sparse_Row>();
+}
+
+bool
+expression_public_reverse_iterator_copies() {
+  for (Representation rep : {DENSE, SPARSE}) {
+    const Linear_Expression x
+      = literal_expression({{0, 3, 0, -2, 0, 0, 5}}, 13, 7, rep);
+    auto cursor = x.end();
+    --cursor;
+    auto copy(cursor);
+    if (cursor.variable().id() != 6 || *cursor != 5)
+      return false;
+    --cursor;
+    if (cursor.variable().id() != 3 || *cursor != -2
+        || copy.variable().id() != 6 || *copy != 5)
+      return false;
+    copy = cursor;
+    --copy;
+    if (copy != x.begin() || copy.variable().id() != 1 || *copy != 3
+        || cursor.variable().id() != 3 || *cursor != -2)
+      return false;
+    ++copy;
+    if (copy != cursor || !x.OK())
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1214,4 +1630,17 @@ BEGIN_MAIN
   DO_TEST(full_expression_scalar_products_and_ranges);
   DO_TEST(full_constraint_grid_products);
   DO_TEST(homogeneous_expression_generator_products);
+  DO_TEST(expression_internal_zero_ranges);
+  DO_TEST(expression_internal_constant_ranges);
+  DO_TEST(expression_internal_except_support_masks);
+  DO_TEST(expression_internal_except_constant_boundary);
+  DO_TEST(expression_internal_range_gcd);
+  DO_TEST(expression_internal_range_scaling_history);
+  DO_TEST(expression_internal_dot_product_ranges);
+  DO_TEST(expression_internal_disjoint_dot_support);
+  DO_TEST(expression_internal_exported_row_ownership);
+  DO_TEST(expression_internal_exported_row_dimensions);
+  DO_TEST(expression_internal_reverse_iterators);
+  DO_TEST(expression_internal_iterator_lower_bounds_and_clones);
+  DO_TEST(expression_public_reverse_iterator_copies);
 END_MAIN
