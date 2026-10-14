@@ -219,6 +219,78 @@ test08() {
   return C_Polyhedron(gs) == known_result;
 }
 
+bool
+representation_selected_origins() {
+  for (Representation rep : {DENSE, SPARSE}) {
+    const Generator points[] = {Generator::point(rep), point(rep)};
+    for (const Generator& g : points) {
+      if (!g.is_point() || g.space_dimension() != 0
+          || g.divisor() != 1 || g.representation() != rep || !g.OK())
+        return false;
+    }
+    const Generator closures[] = {
+      Generator::closure_point(rep), closure_point(rep)};
+    for (const Generator& g : closures) {
+      if (!g.is_closure_point() || g.space_dimension() != 0
+          || g.divisor() != 1 || g.representation() != rep || !g.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+representation_selected_integer_points() {
+  const Variable A(0), B(1), C(2);
+  for (Representation rep : {DENSE, SPARSE}) {
+    Linear_Expression expression(2*A - 3*B + 11,
+                                 rep == DENSE ? SPARSE : DENSE);
+    expression.set_space_dimension(3);
+    const Linear_Expression original(expression);
+    const Generator points[] = {
+      Generator::point(expression, rep), point(expression, rep)};
+    const Generator closures[] = {
+      Generator::closure_point(expression, rep), closure_point(expression, rep)};
+    for (const Generator& g : points) {
+      if (!g.is_point() || g.space_dimension() != 3
+          || g.coefficient(A) != 2*g.divisor()
+          || g.coefficient(B) != -3*g.divisor() || g.coefficient(C) != 0
+          || g.representation() != rep || !g.OK())
+        return false;
+    }
+    for (const Generator& g : closures) {
+      if (!g.is_closure_point() || g.space_dimension() != 3
+          || g.coefficient(A) != 2*g.divisor()
+          || g.coefficient(B) != -3*g.divisor() || g.coefficient(C) != 0
+          || g.representation() != rep || !g.OK())
+        return false;
+    }
+    if (!expression.is_equal_to(original) || !expression.OK())
+      return false;
+  }
+  return true;
+}
+
+bool
+representation_selected_half_open_generator_segment() {
+  const Variable A(0), B(1), C(2);
+  for (Representation rep : {DENSE, SPARSE}) {
+    Generator_System gs;
+    gs.insert(closure_point(Linear_Expression(0*C), rep));
+    gs.insert(point(Linear_Expression(2*A - 3*B + 0*C), rep));
+    const NNC_Polyhedron actual(gs);
+    NNC_Polyhedron expected(3);
+    // t*(2,-3,0), 0<t<=1, is defined by these four literal constraints.
+    expected.add_constraint(3*A + 2*B == 0);
+    expected.add_constraint(C == 0);
+    expected.add_constraint(A > 0);
+    expected.add_constraint(A <= 2);
+    if (actual != expected || !actual.OK() || !expected.OK())
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -230,4 +302,7 @@ BEGIN_MAIN
   DO_TEST(test06);
   DO_TEST(test07);
   DO_TEST(test08);
+  DO_TEST(representation_selected_origins);
+  DO_TEST(representation_selected_integer_points);
+  DO_TEST(representation_selected_half_open_generator_segment);
 END_MAIN
