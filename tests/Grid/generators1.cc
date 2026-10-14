@@ -547,6 +547,99 @@ empty_recycled_system_preserves_zero_extension() {
   return ok;
 }
 
+// An affine rational lattice with a continuous third coordinate is
+// (1/2,-1/3,0) + n*(2,1,0) + t*(0,0,1), n in Z, t in R.
+bool
+grid_generator_system_representation_preserves_skew_lattice() {
+  const Variable A(0), B(1), C(2);
+  Grid expected(3);
+  expected.add_congruence((3*B %= -1) / 3);
+  expected.add_congruence((6*A - 12*B %= 7) / 0);
+  for (Representation initial : {DENSE, SPARSE}) {
+    Grid_Generator_System source(initial);
+    source.insert(grid_point(3*A - 2*B, 6));
+    source.insert(parameter(2*A + B));
+    source.insert(grid_line(C));
+    const Grid_Generator_System saved(source);
+    const Representation other = initial == DENSE ? SPARSE : DENSE;
+    for (Representation rep : {initial, other, other, initial}) {
+      source.set_representation(rep);
+      if (source.representation() != rep || source.space_dimension() != 3
+          || source.empty() || !source.OK() || Grid(source) != expected)
+        return false;
+      unsigned points = 0, parameters = 0, lines = 0;
+      for (const Grid_Generator& row : source) {
+        if (row.representation() != rep || row.space_dimension() != 3
+            || !row.OK())
+          return false;
+        points += row.is_point();
+        parameters += row.is_parameter();
+        lines += row.is_line();
+      }
+      if (points != 1 || parameters != 1 || lines != 1)
+        return false;
+    }
+    if (saved.representation() != initial || !saved.OK()
+        || Grid(saved) != expected)
+      return false;
+  }
+  return true;
+}
+
+bool
+grid_generator_represented_copy_is_independent() {
+  const Variable A(0), B(1), C(2);
+  Grid expected(3);
+  expected.add_congruence((3*B %= -1) / 3);
+  expected.add_congruence((6*A - 12*B %= 7) / 0);
+  for (Representation rep : {DENSE, SPARSE}) {
+    Grid_Generator_System donor(rep);
+    donor.insert(grid_point(3*A - 2*B, 6));
+    donor.insert(parameter(2*A + B));
+    donor.insert(grid_line(C));
+    const Representation other = rep == DENSE ? SPARSE : DENSE;
+    Grid_Generator_System copy(donor, other);
+    donor.clear();
+    donor.insert(grid_point());
+    copy.set_representation(rep);
+    const Grid_Generator_System& alias = copy;
+    copy = alias;
+    if (!copy.OK() || copy.representation() != rep
+        || copy.space_dimension() != 3 || Grid(copy) != expected
+        || donor.space_dimension() != 0 || !donor.OK()
+        || Grid(donor).is_empty())
+      return false;
+  }
+  return true;
+}
+
+bool
+empty_grid_generator_conversion_preserves_dimension() {
+  const Variable E(4);
+  for (Representation initial : {DENSE, SPARSE}) {
+    Grid_Generator_System source(dimension_type(3), initial);
+    for (Representation rep : {initial, initial == DENSE ? SPARSE : DENSE}) {
+      source.set_representation(rep);
+      if (source.representation() != rep || !source.empty()
+          || source.begin() != source.end() || source.space_dimension() != 3
+          || !source.OK() || !Grid(source).is_empty())
+        return false;
+    }
+    source.insert(parameter(0*E));
+    source.set_representation(initial);
+    if (!source.empty() || source.space_dimension() != 5 || !source.OK())
+      return false;
+    Grid empty(source);
+    if (!empty.is_empty() || empty.space_dimension() != 5)
+      return false;
+    source.clear();
+    if (!source.empty() || source.space_dimension() != 0
+        || source.representation() != initial || !source.OK())
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -571,4 +664,7 @@ BEGIN_MAIN
   DO_TEST(zero_recycled_parameter_extends_dimension);
   DO_TEST(recycled_rational_step_system);
   DO_TEST(empty_recycled_system_preserves_zero_extension);
+  DO_TEST(grid_generator_system_representation_preserves_skew_lattice);
+  DO_TEST(grid_generator_represented_copy_is_independent);
+  DO_TEST(empty_grid_generator_conversion_preserves_dimension);
 END_MAIN
