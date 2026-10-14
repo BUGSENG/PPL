@@ -374,6 +374,15 @@ public:
     Builds the smallest box containing the polyhedron defined by \p gs.
     The box inherits the space dimension of \p gs.
 
+    For intervals that represent rational endpoints and open bounds exactly,
+    finite coordinate bounds come from the extrema of point and closure-point
+    coordinates.  A finite endpoint is
+    included when it is attained by a point; a closure point alone can only
+    supply an excluded endpoint.
+    A nonzero ray component makes that coordinate unbounded in its direction,
+    and a nonzero line component makes it unbounded in both directions.
+    An empty generator system defines an empty box of the same dimension.
+
     \exception std::invalid_argument
     Thrown if the system of generators is not empty but has no points.
   */
