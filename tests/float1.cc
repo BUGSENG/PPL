@@ -1421,6 +1421,30 @@ raw_single_double_magnitude_neighbors() {
   return true;
 }
 
+bool
+raw_extended_normal_subnormal_boundary() {
+  // The least normal magnitude is 2^-16382.  Its predecessor has the
+  // subnormal significand 2^63-1 at scale 2^-16445, for either sign.
+  for (const bool negative : {false, true}) {
+    const uint32_t sign = negative ? UINT32_C(0x8000) : UINT32_C(0);
+    float_intel_double_extended value;
+    value.msp = sign | UINT32_C(1);
+    value.lsp = UINT64_C(0x8000000000000000);
+    value.dec();
+    if (value.msp != sign || value.lsp != UINT64_C(0x7fffffffffffffff)
+        || value.sign_bit() != negative || value.is_nan()
+        || value.zero_sign() != 0 || value.inf_sign() != 0) {
+      return false;
+    }
+    value.inc();
+    if (value.msp != (sign | UINT32_C(1))
+        || value.lsp != UINT64_C(0x8000000000000000)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -1461,4 +1485,5 @@ BEGIN_MAIN
   DO_TEST(raw_quad_magnitude_neighbors);
   DO_TEST(raw_quad_negation_and_limits);
   DO_TEST(raw_single_double_magnitude_neighbors);
+  DO_TEST(raw_extended_normal_subnormal_boundary);
 END_MAIN
