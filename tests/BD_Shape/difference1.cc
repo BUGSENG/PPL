@@ -263,6 +263,260 @@ test08() {
   return false;
 }
 
+
+// These literal bounds are exactly representable in every fixture instance.
+// Do not use the integral check_result overload, which permits precision loss.
+bool
+check_exact_result(const TBD_Shape& computed, const BD_Shape<mpq_class>& expected) {
+  return computed.space_dimension() == expected.space_dimension()
+    && computed.OK() && BD_Shape<mpq_class>(computed) == expected;
+}
+
+// Write e for A - B.  The third coordinate remains independent of e.
+bool
+equality_complement_positive_side() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBD_Shape x(3);
+  x.add_constraint(A - B >= 1);
+  x.add_constraint(A - B <= 2);
+  x.add_constraint(C >= -1);
+  x.add_constraint(C <= 1);
+  TBD_Shape y(3);
+  y.add_constraint(A - B == 0);
+  BD_Shape<mpq_class> expected(3);
+  expected.add_constraint(A - B >= 1);
+  expected.add_constraint(A - B <= 2);
+  expected.add_constraint(C >= -1);
+  expected.add_constraint(C <= 1);
+
+  // Every receiver point has e > 0 and is outside the removed hyperplane.
+  x.difference_assign(y);
+  print_constraints(x, "*** positive-side difference ***");
+  return check_exact_result(x, expected) && x.OK();
+}
+
+bool
+equality_complement_negative_side() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBD_Shape x(3);
+  x.add_constraint(A - B >= -2);
+  x.add_constraint(A - B <= -1);
+  x.add_constraint(C >= -1);
+  x.add_constraint(C <= 1);
+  TBD_Shape y(3);
+  y.add_constraint(A - B == 0);
+  BD_Shape<mpq_class> expected(3);
+  expected.add_constraint(A - B >= -2);
+  expected.add_constraint(A - B <= -1);
+  expected.add_constraint(C >= -1);
+  expected.add_constraint(C <= 1);
+
+  // This reverses which closed halfspace complement is disjoint from x.
+  x.difference_assign(y);
+  print_constraints(x, "*** negative-side difference ***");
+  return check_exact_result(x, expected) && x.OK();
+}
+
+bool
+equality_boundary_requires_closed_hull() {
+  Variable A(0);
+  Variable B(1);
+  TBD_Shape x(2);
+  x.add_constraint(A - B >= 0);
+  x.add_constraint(A - B <= 2);
+
+  TBD_Shape y(2);
+  y.add_constraint(A - B == 0);
+  BD_Shape<mpq_class> expected(2);
+  expected.add_constraint(A - B >= 0);
+  expected.add_constraint(A - B <= 2);
+
+
+  // The concrete remainder has 0 < e <= 2; its closed hull restores e=0.
+  x.difference_assign(y);
+  print_constraints(x, "*** removed boundary and closed hull ***");
+  return check_exact_result(x, expected) && x.OK();
+}
+
+bool
+overlapping_relational_strips() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBD_Shape x(3);
+  x.add_constraint(A - B >= 0);
+  x.add_constraint(A - B <= 4);
+  x.add_constraint(C == 1);
+  TBD_Shape y(3);
+  y.add_constraint(A - B >= 2);
+  y.add_constraint(A - B <= 6);
+  BD_Shape<mpq_class> expected(3);
+  expected.add_constraint(A - B >= 0);
+  expected.add_constraint(A - B <= 2);
+  expected.add_constraint(C == 1);
+
+  // [0,4] \ [2,6] = [0,2) in e, independently of the free coordinate.
+  x.difference_assign(y);
+  print_constraints(x, "*** overlapping-strip difference ***");
+  return check_exact_result(x, expected) && x.OK();
+}
+
+bool
+receiver_in_removed_hyperplane() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBD_Shape x(3);
+  x.add_constraint(A - B == 1);
+  x.add_constraint(C >= 0);
+  x.add_constraint(C <= 2);
+  TBD_Shape y(3);
+  y.add_constraint(A - B == 1);
+  BD_Shape<mpq_class> expected(3, EMPTY);
+
+  // Every receiver point is removed, despite the free coordinate.
+  x.difference_assign(y);
+  print_constraints(x, "*** contained affine frame removed ***");
+  return check_exact_result(x, expected) && x.OK();
+}
+
+bool
+disjoint_parallel_affine_frames() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBD_Shape x(3);
+  x.add_constraint(A - B == 1);
+  x.add_constraint(C >= 0);
+  x.add_constraint(C <= 2);
+  TBD_Shape y(3);
+  y.add_constraint(A - B == -1);
+  BD_Shape<mpq_class> expected(3);
+  expected.add_constraint(A - B == 1);
+  expected.add_constraint(C >= 0);
+  expected.add_constraint(C <= 2);
+
+  // The equalities e=1 and e=-1 cannot hold at the same point.
+  x.difference_assign(y);
+  print_constraints(x, "*** disjoint parallel affine frames ***");
+  return check_exact_result(x, expected) && x.OK();
+}
+
+bool
+removed_middle_strip_requires_convex_hull() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBD_Shape x(3);
+  x.add_constraint(A - B >= 0);
+  x.add_constraint(A - B <= 4);
+  x.add_constraint(C >= -1);
+  x.add_constraint(C <= 1);
+  TBD_Shape y(3);
+  y.add_constraint(A - B >= 1);
+  y.add_constraint(A - B <= 3);
+  BD_Shape<mpq_class> expected(3);
+  expected.add_constraint(A - B >= 0);
+  expected.add_constraint(A - B <= 4);
+  expected.add_constraint(C >= -1);
+  expected.add_constraint(C <= 1);
+
+  // Both e=0 and e=4 survive for every value of the other coordinates.
+  // Their convex hull is the whole receiver, including the removed strip.
+  x.difference_assign(y);
+  print_constraints(x, "*** convex hull after removing a middle strip ***");
+  return check_exact_result(x, expected) && x.OK();
+}
+
+bool
+contradictory_subtrahend_cache_histories() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBD_Shape original(3);
+  original.add_constraint(A - B >= 0);
+  original.add_constraint(A - B <= 2);
+  original.add_constraint(C >= -2);
+  original.add_constraint(C <= 2);
+  TBD_Shape pending(3);
+  pending.add_constraint(A - B <= -1);
+  pending.add_constraint(B - C <= -1);
+  pending.add_constraint(C - A <= 1);
+  TBD_Shape observed(pending);
+  BD_Shape<mpq_class> expected(3);
+  expected.add_constraint(A - B >= 0);
+  expected.add_constraint(A - B <= 2);
+  expected.add_constraint(C >= -2);
+  expected.add_constraint(C <= 2);
+
+  // Adding the three inequalities gives 0 <= -1, so both y's are empty.
+  if (!observed.is_empty()) {
+    return false;
+  }
+  TBD_Shape x_pending(original);
+  TBD_Shape x_observed(original);
+  x_pending.difference_assign(pending);
+  x_observed.difference_assign(observed);
+  print_constraints(x_pending, "*** pending empty subtrahend ***");
+  print_constraints(x_observed, "*** observed empty subtrahend ***");
+  return check_exact_result(x_pending, expected)
+    && check_exact_result(x_observed, expected)
+    && pending.is_empty() && observed.is_empty()
+    && x_pending.OK() && x_observed.OK();
+}
+
+bool
+zero_dimensional_difference_table() {
+  // R^0 consists of one point.  There are exactly two represented sets.
+  TBD_Shape universe(0);
+  TBD_Shape empty(0, EMPTY);
+  TBD_Shape uu(universe);
+  TBD_Shape ue(universe);
+  TBD_Shape eu(empty);
+  TBD_Shape ee(empty);
+  uu.difference_assign(universe);
+  ue.difference_assign(empty);
+  eu.difference_assign(universe);
+  ee.difference_assign(empty);
+  BD_Shape<mpq_class> known_universe(0);
+  BD_Shape<mpq_class> known_empty(0, EMPTY);
+  return check_exact_result(uu, known_empty)
+    && check_exact_result(ue, known_universe)
+    && check_exact_result(eu, known_empty)
+    && check_exact_result(ee, known_empty)
+    && uu.OK() && ue.OK() && eu.OK() && ee.OK();
+}
+
+bool
+dimension_rejection_preserves_operands() {
+  // Incompatible dimensions must be rejected before empty-set shortcuts.
+  const auto rejected = [](dimension_type xd, dimension_type yd,
+                           Degenerate_Element xkind,
+                           Degenerate_Element ykind) {
+    TBD_Shape x(xd, xkind);
+    TBD_Shape y(yd, ykind);
+    const BD_Shape<mpq_class> known_x(xd, xkind);
+    const BD_Shape<mpq_class> known_y(yd, ykind);
+    try {
+      x.difference_assign(y);
+    }
+    catch (const std::invalid_argument&) {
+      return x.space_dimension() == xd && y.space_dimension() == yd
+        && check_exact_result(x, known_x) && check_exact_result(y, known_y)
+        && x.OK() && y.OK();
+    }
+    return false;
+  };
+  return rejected(0, 1, EMPTY, UNIVERSE)
+    && rejected(1, 0, UNIVERSE, EMPTY)
+    && rejected(2, 3, EMPTY, EMPTY)
+    && rejected(3, 2, UNIVERSE, UNIVERSE);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -274,4 +528,14 @@ BEGIN_MAIN
   DO_TEST(test06);
   DO_TEST(test07);
   DO_TEST(test08);
+  DO_TEST(equality_complement_positive_side);
+  DO_TEST(equality_complement_negative_side);
+  DO_TEST(equality_boundary_requires_closed_hull);
+  DO_TEST(overlapping_relational_strips);
+  DO_TEST(receiver_in_removed_hyperplane);
+  DO_TEST(disjoint_parallel_affine_frames);
+  DO_TEST(removed_middle_strip_requires_convex_hull);
+  DO_TEST(contradictory_subtrahend_cache_histories);
+  DO_TEST(zero_dimensional_difference_table);
+  DO_TEST(dimension_rejection_preserves_operands);
 END_MAIN
