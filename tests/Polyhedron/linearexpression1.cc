@@ -945,6 +945,242 @@ grid_reduced_zero_dimensional_constant() {
   return true;
 }
 
+// The homogeneous product omits the constant and any hidden divisor.
+// These literals are 3*2-2*(-3)=12, 3*2+2*(-3)=0 and -3*2+2*(-3)=-12.
+bool
+homogeneous_grid_congruence_products() {
+  const Variable A(0), B(1), C(2);
+  struct Case { int a, b, expected; };
+  const Case cases[] = {{3, -2, 12}, {3, 2, 0}, {-3, 2, -12}};
+  for (Representation gr : {DENSE, SPARSE}) {
+    for (Representation cr : {DENSE, SPARSE}) {
+      for (const Case& k : cases) {
+        for (bool is_point : {false, true}) {
+          Grid_Generator g = is_point
+            ? grid_point(Linear_Expression(2*A - 3*B, gr), 5)
+            : parameter(Linear_Expression(2*A - 3*B, gr), 5);
+          g.set_representation(gr);
+          Congruence c = (Linear_Expression(k.a*A + k.b*B + 7 + 11*C, cr)
+                          %= 0);
+          c.set_representation(cr);
+          const Grid_Generator old_g(g);
+          const Congruence old_c(c);
+          Coefficient result(999);
+          Scalar_Products::homogeneous_assign(result, g, c);
+          if (result != k.expected || !g.is_equal_to(old_g) || c != old_c
+              || g.representation() != gr || c.representation() != cr
+              || !g.OK() || !c.OK())
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+homogeneous_grid_constraint_products_and_signs() {
+  const Variable A(0), B(1), C(2);
+  struct Case { int a, b, expected, expected_sign; };
+  const Case cases[] = {{3, -2, 12, 1}, {3, 2, 0, 0}, {-3, 2, -12, -1}};
+  for (Representation gr : {DENSE, SPARSE}) {
+    for (Representation cr : {DENSE, SPARSE}) {
+      for (const Case& k : cases) {
+        Grid_Generator g = grid_point(Linear_Expression(2*A - 3*B, gr), 5);
+        g.set_representation(gr);
+        const Grid_Generator old_g(g);
+        const Linear_Expression ce(k.a*A + k.b*B + 7 + 11*C, cr);
+        for (bool strict : {false, true}) {
+          Constraint c = strict ? ce > 0 : ce >= 0;
+          c.set_representation(cr);
+          const Constraint old_c(c);
+          Coefficient result(999);
+          Scalar_Products::homogeneous_assign(result, g, c);
+          if (result != k.expected
+              || Scalar_Products::homogeneous_sign(g, c) != k.expected_sign
+              || !g.is_equal_to(old_g) || c != old_c
+              || g.representation() != gr || c.representation() != cr
+              || !g.OK() || !c.OK())
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+topology_adjusted_scalar_product_signs() {
+  const Variable A(0), B(1);
+  struct Case { int a, b, constant, expected; };
+  const Case cases[] = {{3, -2, 5, 1}, {3, 2, 0, 0}, {-3, 2, -5, -1}};
+  for (Representation cr : {DENSE, SPARSE}) {
+    for (Representation gr : {DENSE, SPARSE}) {
+      for (const Case& k : cases) {
+        const Linear_Expression ce(k.a*A + k.b*B + k.constant, cr);
+        for (bool strict : {false, true}) {
+          Constraint c = strict ? ce > 0 : ce >= 0;
+          c.set_representation(cr);
+          const Constraint old_c(c);
+          for (bool closure : {false, true}) {
+            Generator g = closure
+              ? closure_point(Linear_Expression(2*A - 3*B, gr), 2)
+              : point(Linear_Expression(2*A - 3*B, gr), 2);
+            g.set_representation(gr);
+            const Generator old_g(g);
+            const Topology_Adjusted_Scalar_Product_Sign c_sign(c), g_sign(g);
+            if (c_sign(c, g) != k.expected || g_sign(g, c) != k.expected
+                || c != old_c || !g.is_equal_to(old_g)
+                || c.representation() != cr || g.representation() != gr
+                || !c.OK() || !g.OK())
+              return false;
+          }
+        }
+      }
+    }
+  }
+  // A Generator_System containing a closure point gives its point NNC
+  // topology as well.  The topology-adjusted product discards epsilon,
+  // so the point at A=1 satisfies A>0 with positive reduced product.
+  for (Representation rep : {DENSE, SPARSE}) {
+    Generator_System gs;
+    gs.insert(closure_point(Linear_Expression(A, rep)));
+    gs.insert(point(Linear_Expression(A, rep)));
+    const Constraint c = Linear_Expression(A, rep) > 0;
+    bool found_point = false;
+    for (const Generator& g : gs) {
+      if (g.is_point()) {
+        const Topology_Adjusted_Scalar_Product_Sign c_sign(c), g_sign(g);
+        const Constraint old_c(c);
+        const Generator old_g(g);
+        Coefficient full(999), reduced(999);
+        Scalar_Products::assign(full, c, g);
+        if (full != 0 || c_sign(c, g) != 1 || g_sign(g, c) != 1
+            || g.coefficient(A) != 1 || g.divisor() != 1)
+          return false;
+        // Both rows have nonzero epsilon: its product is -1.  Each typed
+        // reduced overload must omit it and retain the literal product 1.
+        Scalar_Products::reduced_assign(reduced, c, g);
+        if (reduced != 1)
+          return false;
+        Scalar_Products::reduced_assign(reduced, g, c);
+        if (reduced != 1 || Scalar_Products::reduced_sign(c, g) != 1
+            || Scalar_Products::reduced_sign(g, c) != 1
+            || c != old_c || !g.is_equal_to(old_g))
+          return false;
+        found_point = true;
+      }
+    }
+    if (!found_point || !gs.OK() || !c.OK())
+      return false;
+  }
+  return true;
+}
+
+bool
+full_expression_scalar_products_and_ranges() {
+  const Variable A(0), B(1), C(2);
+  struct Case { int a, b, constant, expected, homogeneous; };
+  const Case cases[] = {
+    {3, -2, 5, 22, 12}, {3, 2, 0, 0, 0}, {-3, 2, -5, -22, -12}
+  };
+  for (Representation xr : {DENSE, SPARSE}) {
+    for (Representation yr : {DENSE, SPARSE}) {
+      for (const Case& k : cases) {
+        const Linear_Expression x(k.a*A + k.b*B + k.constant, xr);
+        const Linear_Expression y(2*A - 3*B + 2 + 11*C, yr);
+        const Linear_Expression old_x(x), old_y(y);
+        Coefficient result(999);
+        Scalar_Products::assign(result, x, y);
+        if (result != k.expected)
+          return false;
+        Scalar_Products::homogeneous_assign(result, x, y);
+        if (result != k.homogeneous
+            || Scalar_Products::homogeneous_sign(x, y)
+                 != (k.homogeneous > 0 ? 1 : k.homogeneous < 0 ? -1 : 0)
+            || Scalar_Products::sign(x, y)
+                 != (k.expected > 0 ? 1 : k.expected < 0 ? -1 : 0)
+            || x.representation() != xr || y.representation() != yr
+            || !x.is_equal_to(old_x) || !y.is_equal_to(old_y)
+            || !x.OK() || !y.OK())
+          return false;
+      }
+#ifdef PPL_GMP_INTEGERS
+      // With N=2^65, the product (N,-1).(N,1) is 2^130-1.
+      const Coefficient n("36893488147419103232");
+      const Linear_Expression x(n*A - B, xr), y(n*A + B, yr);
+      Coefficient result(999);
+      Scalar_Products::assign(result, x, y);
+      if (result != Coefficient("1361129467683753853853498429727072845823"))
+        return false;
+#endif // defined(PPL_GMP_INTEGERS)
+    }
+  }
+  return true;
+}
+
+bool
+full_constraint_grid_products() {
+  const Variable A(0), B(1);
+  struct Case { int a, b, constant, expected; };
+  // The Grid point is (2,-3)/2: its homogeneous row is (2,2,-3,0).
+  const Case cases[] = {{3, -2, 5, 22}, {3, 2, 0, 0}, {-3, 2, -5, -22}};
+  for (Representation cr : {DENSE, SPARSE}) {
+    for (Representation gr : {DENSE, SPARSE}) {
+      for (const Case& k : cases) {
+        Constraint c = Linear_Expression(k.a*A + k.b*B + k.constant, cr) >= 0;
+        c.set_representation(cr);
+        Grid_Generator g = grid_point(Linear_Expression(2*A - 3*B, gr), 2);
+        g.set_representation(gr);
+        const Constraint old_c(c);
+        const Grid_Generator old_g(g);
+        Coefficient result(999);
+        Scalar_Products::assign(result, c, g);
+        if (result != k.expected
+            || Scalar_Products::sign(c, g)
+                 != (k.expected > 0 ? 1 : k.expected < 0 ? -1 : 0)
+            || c != old_c || !g.is_equal_to(old_g)
+            || c.representation() != cr || g.representation() != gr
+            || !c.OK() || !g.OK())
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+homogeneous_expression_generator_products() {
+  const Variable A(0), B(1), C(2);
+  struct Case { int a, b, expected; };
+  const Case cases[] = {{3, -2, 12}, {3, 2, 0}, {-3, 2, -12}};
+  for (Representation er : {DENSE, SPARSE}) {
+    for (Representation gr : {DENSE, SPARSE}) {
+      for (const Case& k : cases) {
+        const Linear_Expression e(k.a*A + k.b*B + 7, er);
+        const Linear_Expression old_e(e);
+        for (bool closure : {false, true}) {
+          Generator g = closure
+            ? closure_point(Linear_Expression(2*A - 3*B + 11*C, gr), 5)
+            : point(Linear_Expression(2*A - 3*B + 11*C, gr), 5);
+          g.set_representation(gr);
+          const Generator old_g(g);
+          Coefficient result(999);
+          Scalar_Products::homogeneous_assign(result, e, g);
+          if (result != k.expected
+              || Scalar_Products::homogeneous_sign(e, g)
+                   != (k.expected > 0 ? 1 : k.expected < 0 ? -1 : 0)
+              || !e.is_equal_to(old_e) || !g.is_equal_to(old_g)
+              || e.representation() != er || g.representation() != gr
+              || !e.OK() || !g.OK())
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -972,4 +1208,10 @@ BEGIN_MAIN
   DO_TEST(grid_reduced_visible_coordinates);
   DO_TEST(grid_reduced_divisor_and_inhomogeneous_terms);
   DO_TEST(grid_reduced_zero_dimensional_constant);
+  DO_TEST(homogeneous_grid_congruence_products);
+  DO_TEST(homogeneous_grid_constraint_products_and_signs);
+  DO_TEST(topology_adjusted_scalar_product_signs);
+  DO_TEST(full_expression_scalar_products_and_ranges);
+  DO_TEST(full_constraint_grid_products);
+  DO_TEST(homogeneous_expression_generator_products);
 END_MAIN
