@@ -168,7 +168,10 @@ public:
   //! Returns the current representation of *this.
   Representation representation() const;
 
-  //! Converts *this to the specified representation.
+  /*! \brief
+    Converts coefficient storage to \p r without changing the space
+    dimension or the mathematical meaning of the constraints.
+  */
   void set_representation(Representation r);
 
   //! Returns the maximum space dimension a Constraint_System can handle.
