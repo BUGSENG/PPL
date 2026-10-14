@@ -69,6 +69,10 @@ Pending_List<Traits>::OK() const {
     return false;
   }
 
+  if (active_list.empty()) {
+    return true;
+  }
+
   const typename Traits::Threshold* old;
   const_iterator i = active_list.begin();
   old = &i->deadline();

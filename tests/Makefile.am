@@ -39,14 +39,14 @@ AM_CPPFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
 include $(top_srcdir)/tests/test_driver.am
 
 TESTS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
-  initialization1 expressiontype1 version1 \
+  initialization1 expressiontype1 version1 pendinglist1 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
   bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
   linearexpressionalias1 linearformstorage1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
-  initialization1 expressiontype1 version1 \
+  initialization1 expressiontype1 version1 pendinglist1 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
   bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
   linearexpressionalias1 linearformstorage1 \
@@ -60,6 +60,9 @@ initialization1_SOURCES = initialization1.cc
 initialization1_LDADD = $(fpu1_LDADD)
 expressiontype1_SOURCES = expressiontype1.cc
 expressiontype1_LDADD = $(fpu1_LDADD)
+
+pendinglist1_SOURCES = pendinglist1.cc
+pendinglist1_LDADD = $(fpu1_LDADD)
 
 fpu_c_main_SOURCES = fpu_c_main.c fpu_c_helper.cc
 # Keep library initialization from changing the startup floating-point flags.
