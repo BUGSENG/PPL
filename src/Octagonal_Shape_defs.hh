@@ -655,6 +655,11 @@ public:
 
   //! Returns <CODE>true</CODE> if and only if \p *this strictly contains \p y.
   /*!
+    This is proper set inclusion: every point of \p y belongs to \p *this,
+    and some point of \p *this does not belong to \p y. Equal sets never
+    strictly contain one another. A nonempty set strictly contains the empty
+    set, also in the zero-dimensional space.
+
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
   */
