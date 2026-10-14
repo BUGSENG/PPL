@@ -81,6 +81,17 @@ PPL::Grid_Generator::parameter(const Linear_Expression& e,
 }
 
 PPL::Grid_Generator
+PPL::Grid_Generator::parameter(const Representation r) {
+  return parameter(Linear_Expression::zero(), Coefficient_one(), r);
+}
+
+PPL::Grid_Generator
+PPL::Grid_Generator::parameter(const Linear_Expression& e,
+                               const Representation r) {
+  return parameter(e, Coefficient_one(), r);
+}
+
+PPL::Grid_Generator
 PPL::Grid_Generator::grid_point(const Linear_Expression& e,
                                 Coefficient_traits::const_reference d,
                                 const Representation r) {

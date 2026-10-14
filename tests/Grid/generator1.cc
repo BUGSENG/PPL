@@ -530,6 +530,54 @@ representation_selected_grid_integer_points() {
   return true;
 }
 
+bool
+representation_selected_zero_parameters() {
+  for (Representation rep : {DENSE, SPARSE}) {
+    const Grid_Generator steps[] = {
+      Grid_Generator::parameter(rep), parameter(rep)};
+    for (const Grid_Generator& g : steps) {
+      if (!g.is_parameter() || g.space_dimension() != 0
+          || g.divisor() != 1 || g.representation() != rep || !g.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+representation_selected_integer_parameters() {
+  const Variable A(0), B(1), C(2);
+  for (Representation rep : {DENSE, SPARSE}) {
+    Linear_Expression expression(2*A - 3*B + 11,
+                                 rep == DENSE ? SPARSE : DENSE);
+    expression.set_space_dimension(3);
+    const Linear_Expression original(expression);
+    const Grid_Generator steps[] = {
+      Grid_Generator::parameter(expression, rep), parameter(expression, rep)};
+    for (const Grid_Generator& g : steps) {
+      if (!g.is_parameter() || g.space_dimension() != 3
+          || g.coefficient(A) != 2*g.divisor()
+          || g.coefficient(B) != -3*g.divisor() || g.coefficient(C) != 0
+          || g.representation() != rep || !g.OK())
+        return false;
+      Grid_Generator_System gs;
+      gs.insert(grid_point(Linear_Expression(0*C), rep));
+      gs.insert(g);
+      const Grid actual(gs);
+      Grid expected(3);
+      // k*(2,-3,0), k integral: A is even, 3A+2B=0, C=0.
+      expected.add_congruence((A %= 0) / 2);
+      expected.add_congruence((3*A + 2*B %= 0) / 0);
+      expected.add_congruence((C %= 0) / 0);
+      if (actual != expected || !actual.OK())
+        return false;
+    }
+    if (!expression.is_equal_to(original) || !expression.OK())
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -558,4 +606,6 @@ BEGIN_MAIN
   DO_TEST(generator_coordinate_swaps);
   DO_TEST(representation_selected_grid_origins);
   DO_TEST(representation_selected_grid_integer_points);
+  DO_TEST(representation_selected_zero_parameters);
+  DO_TEST(representation_selected_integer_parameters);
 END_MAIN

@@ -292,11 +292,12 @@ public:
   static Grid_Generator grid_line(const Linear_Expression& e,
                                   Representation r = default_representation);
 
-  //! Returns the parameter of direction \p e and size \p e/d, with the same
-  //! representation as e.
+  //! Returns the parameter of direction \p e and size \p e/d,
+  //! using representation \p r.
   /*!
-    Both \p e and \p d are optional arguments, with default values
-    Linear_Expression::zero() and Coefficient_one(), respectively.
+    All arguments are optional, with default values
+    Linear_Expression::zero(), Coefficient_one() and
+    default_representation, respectively.
 
     \exception std::invalid_argument
     Thrown if \p d is zero.
@@ -307,11 +308,12 @@ public:
                                   = Coefficient_one(),
                                   Representation r = default_representation);
 
-  // TODO: Improve the documentation of this method.
-  //! Returns the parameter of direction and size \p Linear_Expression::zero() .
+  //! Returns the zero-dimensional zero parameter using representation \p r.
+  /*! Its divisor is one; its direction and step are both zero. */
   static Grid_Generator parameter(Representation r);
 
-  //! Returns the parameter of direction and size \p e .
+  //! Returns the parameter of direction and size \p e, using representation \p r.
+  /*! Its divisor is one; the inhomogeneous term of \p e is ignored. */
   static Grid_Generator parameter(const Linear_Expression& e,
                                   Representation r);
 
