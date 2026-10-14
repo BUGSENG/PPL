@@ -39,12 +39,14 @@ AM_CPPFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
 include $(top_srcdir)/tests/test_driver.am
 
 TESTS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
+  initialization1 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
   bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
   linearexpressionalias1 linearformstorage1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
+  initialization1 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
   bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
   linearexpressionalias1 linearformstorage1 \
@@ -52,6 +54,10 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
   swi_coefficient_conversion_legacy
 fpu1_SOURCES = fpu1.cc
 fpu1_LDADD = $(top_builddir)/src/libppl.la @extra_libraries@
+
+# Manual-lifetime tests must not link a helper with automatic initialization.
+initialization1_SOURCES = initialization1.cc
+initialization1_LDADD = $(fpu1_LDADD)
 
 fpu_c_main_SOURCES = fpu_c_main.c fpu_c_helper.cc
 # Keep library initialization from changing the startup floating-point flags.
