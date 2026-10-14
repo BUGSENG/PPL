@@ -507,6 +507,14 @@ public:
     Builds the smallest BDS containing the polyhedron defined by \p gs.
     The BDS inherits the space dimension of \p gs.
 
+    The result is topologically closed, so closure points can determine
+    included boundary points. For each supported unary or binary normal,
+    points and closure points determine its finite upper bound; a ray with
+    a positive scalar product or a line with a nonzero scalar product
+    makes that bound unbounded. The result can lose relationships that
+    are not expressible in the BDS domain. Bounds are rounded outwards
+    when the coefficient type cannot represent them exactly.
+
     \exception std::invalid_argument
     Thrown if the system of generators is not empty but has no points.
   */
