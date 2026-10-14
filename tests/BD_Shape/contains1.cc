@@ -188,6 +188,188 @@ test07() {
   return !contained;
 }
 
+bool
+strict_relational_segment() {
+  Variable A(0);
+  Variable B(1);
+  TBD_Shape outer(2);
+  outer.add_constraint(B - A == 2);
+  outer.add_constraint(A >= 0);
+  outer.add_constraint(A <= 4);
+  TBD_Shape inner(outer);
+  inner.add_constraint(A >= 1);
+  inner.add_constraint(A <= 3);
+  // (t, t+2), 1 <= t <= 3, is a proper subsegment of 0 <= t <= 4.
+  return outer.strictly_contains(inner) && !inner.strictly_contains(outer)
+    && outer.contains(inner) && !inner.contains(outer);
+}
+
+bool
+strict_equal_presentations() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBD_Shape chain(3);
+  chain.add_constraint(A - B <= 1);
+  chain.add_constraint(B - C <= 2);
+  TBD_Shape redundant(chain);
+  redundant.add_constraint(A - C <= 3);
+  // The last inequality is the sum of the first two.
+  return !chain.strictly_contains(redundant)
+    && !redundant.strictly_contains(chain)
+    && chain.contains(redundant) && redundant.contains(chain);
+}
+
+bool
+strict_incomparable_triangles() {
+  Variable A(0);
+  Variable B(1);
+  TBD_Shape below(2);
+  below.add_constraint(A >= 0);
+  below.add_constraint(A <= 2);
+  below.add_constraint(B >= 0);
+  below.add_constraint(B <= 2);
+  TBD_Shape above(below);
+  below.add_constraint(A <= B);
+  above.add_constraint(A >= B);
+  // Both have coordinate ranges [0,2]; (0,2) and (2,0) separate them.
+  return !below.strictly_contains(above) && !above.strictly_contains(below)
+    && !below.contains(above) && !above.contains(below);
+}
+
+bool
+strict_disjoint_affine_lines() {
+  Variable A(0);
+  Variable B(1);
+  TBD_Shape diagonal(2);
+  diagonal.add_constraint(B - A == 0);
+  TBD_Shape parallel(2);
+  parallel.add_constraint(B - A == 1);
+  // Both coordinates range over R, but these parallel lines are disjoint.
+  return !diagonal.strictly_contains(parallel)
+    && !parallel.strictly_contains(diagonal)
+    && !diagonal.contains(parallel) && !parallel.contains(diagonal);
+}
+
+bool
+strict_triangle_and_face() {
+  Variable A(0);
+  Variable B(1);
+  TBD_Shape triangle(2);
+  triangle.add_constraint(A >= 0);
+  triangle.add_constraint(A <= B);
+  triangle.add_constraint(B <= 4);
+  TBD_Shape face(triangle);
+  face.add_constraint(A == B);
+  // The diagonal face omits (0,4), but includes every (t,t), 0 <= t <= 4.
+  return triangle.strictly_contains(face) && !face.strictly_contains(triangle)
+    && triangle.contains(face) && !face.contains(triangle);
+}
+
+bool
+strict_closure_history() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBD_Shape outer(3);
+  outer.add_constraint(A - B <= 1);
+  outer.add_constraint(B - C <= 2);
+  outer.add_constraint(C >= 0);
+  outer.add_constraint(A <= 8);
+  TBD_Shape inner(outer);
+  inner.add_constraint(B - C <= 1);
+  // (3,2,0) belongs only to outer; (0,0,0) belongs to both.
+  const bool pending = outer.strictly_contains(inner)
+    && !inner.strictly_contains(outer);
+  (void) outer.minimized_constraints();
+  (void) inner.minimized_constraints();
+  return pending && outer.strictly_contains(inner)
+    && !inner.strictly_contains(outer);
+}
+
+bool
+strict_pending_negative_cycle() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TBD_Shape nonempty(3);
+  nonempty.add_constraint(A - B <= 0);
+  TBD_Shape latent(3);
+  latent.add_constraint(A - B <= 1);
+  latent.add_constraint(B - C <= 1);
+  latent.add_constraint(C - A <= -3);
+  TBD_Shape empty(3, EMPTY);
+  // Adding the three cycle inequalities gives 0 <= -1.
+  const bool pending = nonempty.strictly_contains(latent)
+    && !latent.strictly_contains(nonempty)
+    && !latent.strictly_contains(empty) && !empty.strictly_contains(latent);
+  (void) latent.minimized_constraints();
+  return pending && nonempty.strictly_contains(latent)
+    && !latent.strictly_contains(nonempty);
+}
+
+bool
+strict_empty_and_self() {
+  Variable A(0);
+  Variable B(1);
+  TBD_Shape line(2);
+  line.add_constraint(A - B == 1);
+  TBD_Shape empty(2, EMPTY);
+  TBD_Shape universe(2);
+  return line.strictly_contains(empty) && universe.strictly_contains(line)
+    && !empty.strictly_contains(line) && !line.strictly_contains(universe)
+    && !line.strictly_contains(line) && !empty.strictly_contains(empty)
+    && !universe.strictly_contains(universe);
+}
+
+bool
+strict_zero_dimensional_sets() {
+  TBD_Shape universe(0);
+  TBD_Shape empty(0, EMPTY);
+  // R^0 is the singleton consisting of the empty tuple.
+  return universe.strictly_contains(empty) && !empty.strictly_contains(universe)
+    && !universe.strictly_contains(universe) && !empty.strictly_contains(empty);
+}
+
+bool
+strict_dimension_exceptions() {
+  Variable A(0);
+  Variable B(1);
+  TBD_Shape small(1);
+  small.add_constraint(A == 1);
+  TBD_Shape large(2);
+  large.add_constraint(A - B == 0);
+  const TBD_Shape saved_small(small);
+  const TBD_Shape saved_large(large);
+  TBD_Shape empty0(0, EMPTY);
+  TBD_Shape empty1(1, EMPTY);
+  bool caught_small = false;
+  bool caught_large = false;
+  bool caught_empty = false;
+  try {
+    small.strictly_contains(large);
+  }
+  catch (const std::invalid_argument&) {
+    caught_small = true;
+  }
+  try {
+    large.strictly_contains(small);
+  }
+  catch (const std::invalid_argument&) {
+    caught_large = true;
+  }
+  try {
+    empty0.strictly_contains(empty1);
+  }
+  catch (const std::invalid_argument&) {
+    caught_empty = true;
+  }
+  return caught_small && caught_large && caught_empty
+    && small == saved_small && large == saved_large
+    && empty0.space_dimension() == 0 && empty1.space_dimension() == 1
+    && empty0.is_empty() && empty1.is_empty();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -198,4 +380,14 @@ BEGIN_MAIN
   DO_TEST(test05);
   DO_TEST(test06);
   DO_TEST(test07);
+  DO_TEST(strict_relational_segment);
+  DO_TEST(strict_equal_presentations);
+  DO_TEST(strict_incomparable_triangles);
+  DO_TEST(strict_disjoint_affine_lines);
+  DO_TEST(strict_triangle_and_face);
+  DO_TEST(strict_closure_history);
+  DO_TEST(strict_pending_negative_cycle);
+  DO_TEST(strict_empty_and_self);
+  DO_TEST(strict_zero_dimensional_sets);
+  DO_TEST(strict_dimension_exceptions);
 END_MAIN
