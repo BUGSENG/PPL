@@ -353,6 +353,205 @@ test12() {
   return !contained;
 }
 
+bool
+strict_signed_segment() {
+  Variable A(0);
+  Variable B(1);
+  TOctagonal_Shape outer(2);
+  outer.add_constraint(A + B == 2);
+  outer.add_constraint(A >= 0);
+  outer.add_constraint(A <= 4);
+  TOctagonal_Shape inner(outer);
+  inner.add_constraint(A >= 1);
+  inner.add_constraint(A <= 3);
+  // (t, 2-t), 1 <= t <= 3, is a proper subsegment of 0 <= t <= 4.
+  return outer.strictly_contains(inner) && !inner.strictly_contains(outer)
+    && outer.contains(inner) && !inner.contains(outer);
+}
+
+bool
+strict_equal_signed_presentations() {
+  Variable A(0);
+  Variable B(1);
+  TOctagonal_Shape by_A(2);
+  by_A.add_constraint(A + B == 2);
+  by_A.add_constraint(A >= 0);
+  by_A.add_constraint(A <= 4);
+  TOctagonal_Shape by_B(2);
+  by_B.add_constraint(A + B == 2);
+  by_B.add_constraint(B >= -2);
+  by_B.add_constraint(B <= 2);
+  // Substituting B=2-A makes the two interval descriptions identical.
+  return !by_A.strictly_contains(by_B) && !by_B.strictly_contains(by_A)
+    && by_A.contains(by_B) && by_B.contains(by_A);
+}
+
+bool
+strict_nested_diamonds() {
+  Variable A(0);
+  Variable B(1);
+  TOctagonal_Shape outer(2);
+  outer.add_constraint(A + B <= 4);
+  outer.add_constraint(A - B <= 4);
+  outer.add_constraint(-A + B <= 4);
+  outer.add_constraint(-A - B <= 4);
+  TOctagonal_Shape inner(2);
+  inner.add_constraint(A + B <= 2);
+  inner.add_constraint(A - B <= 2);
+  inner.add_constraint(-A + B <= 2);
+  inner.add_constraint(-A - B <= 2);
+  // These are |A|+|B| <= 4 and |A|+|B| <= 2; (4,0) proves properness.
+  return outer.strictly_contains(inner) && !inner.strictly_contains(outer)
+    && outer.contains(inner) && !inner.contains(outer);
+}
+
+bool
+strict_incomparable_diamonds() {
+  Variable A(0);
+  Variable B(1);
+  TOctagonal_Shape origin(2);
+  origin.add_constraint(A + B <= 2);
+  origin.add_constraint(A - B <= 2);
+  origin.add_constraint(-A + B <= 2);
+  origin.add_constraint(-A - B <= 2);
+  TOctagonal_Shape shifted(2);
+  shifted.add_constraint(A + B <= 4);
+  shifted.add_constraint(A - B <= 4);
+  shifted.add_constraint(-A + B <= 0);
+  shifted.add_constraint(-A - B <= 0);
+  // Radius-two diamonds centered at (0,0) and (2,0): witnesses (-2,0),(4,0).
+  return !origin.strictly_contains(shifted) && !shifted.strictly_contains(origin)
+    && !origin.contains(shifted) && !shifted.contains(origin);
+}
+
+bool
+strict_disjoint_signed_lines() {
+  Variable A(0);
+  Variable B(1);
+  TOctagonal_Shape through_origin(2);
+  through_origin.add_constraint(A + B == 0);
+  TOctagonal_Shape translated(2);
+  translated.add_constraint(A + B == 2);
+  return !through_origin.strictly_contains(translated)
+    && !translated.strictly_contains(through_origin)
+    && !through_origin.contains(translated) && !translated.contains(through_origin);
+}
+
+bool
+strict_triangle_and_signed_face() {
+  Variable A(0);
+  Variable B(1);
+  TOctagonal_Shape triangle(2);
+  triangle.add_constraint(A >= 0);
+  triangle.add_constraint(B >= 0);
+  triangle.add_constraint(A + B <= 4);
+  TOctagonal_Shape face(triangle);
+  face.add_constraint(A + B == 4);
+  // (0,0) is excluded by the face; its endpoints are (0,4) and (4,0).
+  return triangle.strictly_contains(face) && !face.strictly_contains(triangle)
+    && triangle.contains(face) && !face.contains(triangle);
+}
+
+bool
+strict_signed_closure_history() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TOctagonal_Shape outer(3);
+  outer.add_constraint(A + B <= 4);
+  outer.add_constraint(A - B <= 4);
+  outer.add_constraint(-A + B <= 4);
+  outer.add_constraint(-A - B <= 4);
+  outer.add_constraint(C - A == 2);
+  TOctagonal_Shape inner(outer);
+  inner.add_constraint(B + C <= 4);
+  // C=A+2: the new cut is A+B<=2. (4,0,6) separates; (0,0,2) is common.
+  const bool pending = outer.strictly_contains(inner)
+    && !inner.strictly_contains(outer);
+  (void) outer.minimized_constraints();
+  (void) inner.minimized_constraints();
+  return pending && outer.strictly_contains(inner)
+    && !inner.strictly_contains(outer);
+}
+
+bool
+strict_pending_signed_contradiction() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  TOctagonal_Shape nonempty(3);
+  nonempty.add_constraint(A + B <= 0);
+  TOctagonal_Shape latent(3);
+  latent.add_constraint(A + B <= 0);
+  latent.add_constraint(C - B <= 0);
+  latent.add_constraint(A + C >= 2);
+  TOctagonal_Shape empty(3, EMPTY);
+  // C<=B and A+B<=0 imply A+C<=0, contradicting A+C>=2.
+  const bool pending = nonempty.strictly_contains(latent)
+    && !latent.strictly_contains(nonempty)
+    && !latent.strictly_contains(empty) && !empty.strictly_contains(latent);
+  (void) latent.minimized_constraints();
+  return pending && nonempty.strictly_contains(latent)
+    && !latent.strictly_contains(nonempty);
+}
+
+bool
+strict_empty_self_and_zero_dimension() {
+  Variable A(0);
+  Variable B(1);
+  TOctagonal_Shape line(2);
+  line.add_constraint(A + B == 1);
+  TOctagonal_Shape empty(2, EMPTY);
+  TOctagonal_Shape universe(2);
+  TOctagonal_Shape universe0(0);
+  TOctagonal_Shape empty0(0, EMPTY);
+  return line.strictly_contains(empty) && universe.strictly_contains(line)
+    && !empty.strictly_contains(line) && !line.strictly_contains(universe)
+    && !line.strictly_contains(line) && !empty.strictly_contains(empty)
+    && !universe.strictly_contains(universe)
+    && universe0.strictly_contains(empty0) && !empty0.strictly_contains(universe0)
+    && !universe0.strictly_contains(universe0) && !empty0.strictly_contains(empty0);
+}
+
+bool
+strict_dimension_exceptions() {
+  Variable A(0);
+  Variable B(1);
+  TOctagonal_Shape small(1);
+  small.add_constraint(A == 1);
+  TOctagonal_Shape large(2);
+  large.add_constraint(A + B == 0);
+  const TOctagonal_Shape saved_small(small);
+  const TOctagonal_Shape saved_large(large);
+  TOctagonal_Shape empty0(0, EMPTY);
+  TOctagonal_Shape empty1(1, EMPTY);
+  bool caught_small = false;
+  bool caught_large = false;
+  bool caught_empty = false;
+  try {
+    small.strictly_contains(large);
+  }
+  catch (const std::invalid_argument&) {
+    caught_small = true;
+  }
+  try {
+    large.strictly_contains(small);
+  }
+  catch (const std::invalid_argument&) {
+    caught_large = true;
+  }
+  try {
+    empty0.strictly_contains(empty1);
+  }
+  catch (const std::invalid_argument&) {
+    caught_empty = true;
+  }
+  return caught_small && caught_large && caught_empty
+    && small == saved_small && large == saved_large
+    && empty0.space_dimension() == 0 && empty1.space_dimension() == 1
+    && empty0.is_empty() && empty1.is_empty();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -368,4 +567,14 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(strict_signed_segment);
+  DO_TEST(strict_equal_signed_presentations);
+  DO_TEST(strict_nested_diamonds);
+  DO_TEST(strict_incomparable_diamonds);
+  DO_TEST(strict_disjoint_signed_lines);
+  DO_TEST(strict_triangle_and_signed_face);
+  DO_TEST(strict_signed_closure_history);
+  DO_TEST(strict_pending_signed_contradiction);
+  DO_TEST(strict_empty_self_and_zero_dimension);
+  DO_TEST(strict_dimension_exceptions);
 END_MAIN
