@@ -1015,6 +1015,41 @@ bd_context_refinement_after_closure() {
   return shape_context_refinement_after_closure<BD_Shape<mpq_class>, false>();
 }
 
+bool
+octagonal_context_multiple_relevant_and_disjoint() {
+  return shape_context_multiple_relevant_and_disjoint<Octagonal_Shape<mpq_class>, true>();
+}
+
+bool
+octagonal_context_rational_endpoint_contacts() {
+  return shape_context_rational_endpoint_contacts<Octagonal_Shape<mpq_class>, true>();
+}
+
+bool
+octagonal_context_overlaps_and_omega_reduction() {
+  return shape_context_overlaps_and_omega_reduction<Octagonal_Shape<mpq_class>, true>();
+}
+
+bool
+octagonal_context_all_disjoint_certificate() {
+  return shape_context_all_disjoint_certificate<Octagonal_Shape<mpq_class>, true>();
+}
+
+bool
+octagonal_context_empty_and_universe() {
+  return shape_context_empty_and_universe<Octagonal_Shape<mpq_class>, true>();
+}
+
+bool
+octagonal_context_unbounded_tails() {
+  return shape_context_unbounded_tails<Octagonal_Shape<mpq_class>, true>();
+}
+
+bool
+octagonal_context_refinement_after_closure() {
+  return shape_context_refinement_after_closure<Octagonal_Shape<mpq_class>, true>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1048,4 +1083,11 @@ BEGIN_MAIN
   DO_TEST(bd_context_empty_and_universe);
   DO_TEST(bd_context_unbounded_tails);
   DO_TEST(bd_context_refinement_after_closure);
+  DO_TEST(octagonal_context_multiple_relevant_and_disjoint);
+  DO_TEST(octagonal_context_rational_endpoint_contacts);
+  DO_TEST(octagonal_context_overlaps_and_omega_reduction);
+  DO_TEST(octagonal_context_all_disjoint_certificate);
+  DO_TEST(octagonal_context_empty_and_universe);
+  DO_TEST(octagonal_context_unbounded_tails);
+  DO_TEST(octagonal_context_refinement_after_closure);
 END_MAIN
