@@ -156,6 +156,8 @@ public:
 
   //! Makes the system shrink by removing the rows in [first,last).
   /*!
+    All rows in the range must have the same pending or non-pending status.
+
     When \p keep_sorted is \p true and the system is sorted, sortedness will
     be preserved, but this method costs O(num_rows()).
 

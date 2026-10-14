@@ -197,9 +197,160 @@ sort_cancellation_preserves_rows() {
   return ok;
 }
 
+
+// Distinct labelled rows make the surviving processed and pending multisets
+// observable without depending on the order chosen by the fast erasure path.
+template <typename Row>
+struct Labelled_Row;
+
+template <>
+struct Labelled_Row<Constraint> {
+  static Constraint make(const dimension_type label) {
+    return Variable(0) >= Coefficient(label);
+  }
+};
+
+template <>
+struct Labelled_Row<Generator> {
+  static Generator make(const dimension_type label) {
+    return point(Coefficient(label)*Variable(0));
+  }
+};
+
+template <typename Row>
+bool
+check_range_removal(const Representation representation,
+                    const dimension_type count,
+                    const dimension_type boundary,
+                    const dimension_type first,
+                    const dimension_type last,
+                    const bool sorted, const bool keep_sorted) {
+  typedef Linear_System<Row> System;
+  System rows(NECESSARILY_CLOSED, representation);
+  if (!sorted) {
+    rows.set_sorted(false);
+  }
+  for (dimension_type i = 0; i != boundary; ++i) {
+    // Interleave low/high labels in the unknown-order case.  For at least
+    // three processed rows this is neither increasing nor decreasing.
+    const dimension_type label = sorted ? i + 1
+      : i % 2 == 0 ? i/2 + 1 : boundary - i/2;
+    rows.insert(Labelled_Row<Row>::make(label));
+  }
+  if (sorted) {
+    rows.sort_rows();
+  }
+  for (dimension_type i = boundary; i != count; ++i) {
+    rows.insert_pending(Labelled_Row<Row>::make(i + 1));
+  }
+  // The ordinary copy constructor intentionally processes pending rows.
+  const System before(rows, typename System::With_Pending());
+  if (!before.OK() || before.num_rows() != count
+      || before.first_pending_row() != boundary) {
+    return false;
+  }
+
+  const dimension_type removed = last - first;
+  const dimension_type expected_boundary = first >= boundary
+    ? boundary : boundary - removed;
+  std::vector<Row> expected_processed;
+  std::vector<Row> expected_pending;
+  for (dimension_type i = 0; i != count; ++i) {
+    if (i < first || i >= last) {
+      if (i < boundary) {
+        expected_processed.push_back(before[i]);
+      }
+      else {
+        expected_pending.push_back(before[i]);
+      }
+    }
+  }
+  const std::vector<Row> ordered_processed(expected_processed);
+  rows.remove_rows(first, last, keep_sorted);
+  bool ok = rows.num_rows() == count - removed
+    && rows.first_pending_row() == expected_boundary && rows.OK();
+  if (ok && sorted && keep_sorted) {
+    ok = rows.is_sorted();
+    for (dimension_type i = 0; ok && i != expected_boundary; ++i) {
+      ok = rows[i].is_equal_to(ordered_processed.at(i));
+    }
+  }
+  // Match each retained row exactly once in its original status class.
+  for (dimension_type i = 0; ok && i != rows.num_rows(); ++i) {
+    std::vector<Row>& expected = i < expected_boundary
+      ? expected_processed : expected_pending;
+    bool found = false;
+    for (auto j = expected.begin(); j != expected.end(); ++j) {
+      if (rows[i].is_equal_to(*j)) {
+        expected.erase(j);
+        found = true;
+        break;
+      }
+    }
+    ok = found;
+  }
+  ok = ok && expected_processed.empty() && expected_pending.empty();
+  if (!ok) {
+    nout << "range removal: representation=" << representation
+         << ", rows=" << count << ", processed=" << boundary
+         << ", range=[" << first << ',' << last << ")"
+         << ", sorted=" << sorted << ", keep_sorted=" << keep_sorted
+         << ", remaining rows=" << rows.num_rows()
+         << ", remaining processed=" << rows.first_pending_row() << endl;
+  }
+  return ok;
+}
+
+template <typename Row>
+bool
+uniform_status_range_removals(const bool pending) {
+  unsigned checks = 0;
+  for (const Representation representation : {DENSE, SPARSE}) {
+    for (dimension_type count = 0; count != 9; ++count) {
+      for (dimension_type boundary = 0; boundary <= count; ++boundary) {
+        for (dimension_type first = 0; first <= count; ++first) {
+          for (dimension_type last = first; last <= count; ++last) {
+            // The range overload requires a single pending status.
+            if ((first < boundary && last > boundary)
+                || (first >= boundary) != pending) {
+              continue;
+            }
+            for (const bool sorted : {false, true}) {
+              for (const bool keep_sorted : {false, true}) {
+                if (!check_range_removal<Row>(representation, count, boundary,
+                                               first, last, sorted,
+                                               keep_sorted)) {
+                  return false;
+                }
+                ++checks;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  nout << "checked " << checks << " uniform-status row ranges" << endl;
+  return true;
+}
+
+bool
+constraint_pending_range_removals() {
+  return uniform_status_range_removals<Constraint>(true);
+}
+
+bool
+generator_pending_range_removals() {
+  return uniform_status_range_removals<Generator>(true);
+}
+
+
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(sort_cancellation_preserves_rows);
+  DO_TEST(constraint_pending_range_removals);
+  DO_TEST(generator_pending_range_removals);
 END_MAIN

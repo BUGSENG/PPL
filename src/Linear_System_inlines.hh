@@ -479,8 +479,7 @@ Linear_System<Row>::remove_rows(dimension_type first,
 
       rows.resize(rows.size() - n);
 
-      // `n' non-pending rows have been removed.
-      index_first_pending -= n;
+      // Only pending rows have been removed: the processed prefix is unchanged.
     }
     else {
       PPL_ASSERT(rows.size() - n < index_first_pending);
