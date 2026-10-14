@@ -8,6 +8,7 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 #include <type_traits>
 #include <initializer_list>
 #include <algorithm>
+#include <array>
 
 namespace {
 
@@ -266,6 +267,251 @@ symbolic_variable_substitution() {
   return true;
 }
 
+
+using Opposite = Opposite_Floating_Point_Expression<ITV, Descriptor>;
+
+ITV
+closed_interval(Boundary lower, Boundary upper) {
+  ITV interval(lower);
+  interval.join_assign(upper);
+  return interval;
+}
+
+bool
+closed_interval_is(const ITV& actual, mpq_class lower, mpq_class upper) {
+  // GMP rational equality requires canonical operands, including halves whose
+  // numerator is even.  Canonicalize this independent expected-value oracle.
+  lower.canonicalize();
+  upper.canonicalize();
+  return !actual.is_empty() && actual.is_bounded()
+    && !actual.lower_is_open() && !actual.upper_is_open()
+    && exact(actual.lower()) == lower && exact(actual.upper()) == upper;
+}
+
+bool
+opposite_singleton_signs() {
+  const Box<ITV> store(0);
+  const std::map<dimension_type, Form> symbolic;
+  for (int twice_value : {-14, -3, -2, 0, 2, 3, 14}) {
+    const Boundary value = static_cast<Boundary>(twice_value) / 2;
+    Opposite expression(new Constant(value, value));
+    Form result(ITV(17));
+    if (!expression.linearize(store, symbolic, result)
+        || result.space_dimension() != 0 || !result.OK()
+        || !closed_interval_is(result.inhomogeneous_term(),
+                               mpq_class(-twice_value, 2),
+                               mpq_class(-twice_value, 2)))
+      return false;
+  }
+  return true;
+}
+
+bool
+opposite_interval_endpoint_reversal() {
+  const Box<ITV> store(0);
+  const std::map<dimension_type, Form> symbolic;
+  const std::array<std::array<int, 2>, 4> twice_bounds = {{{{-10, -4}},
+    {{-6, 8}}, {{0, 14}}, {{-3, 5}}}};
+  for (const auto& bounds : twice_bounds) {
+    const Boundary lower = static_cast<Boundary>(bounds[0]) / 2;
+    const Boundary upper = static_cast<Boundary>(bounds[1]) / 2;
+    Opposite expression(new Constant(lower, upper));
+    Form result;
+    // Negation is order reversing: the exact interval is [-upper,-lower].
+    if (!expression.linearize(store, symbolic, result)
+        || result.space_dimension() != 0 || !result.OK()
+        || !closed_interval_is(result.inhomogeneous_term(),
+                               mpq_class(-bounds[1], 2),
+                               mpq_class(-bounds[0], 2)))
+      return false;
+  }
+  return true;
+}
+
+bool
+opposite_variable_coefficients() {
+  Box<ITV> store(3);
+  const std::map<dimension_type, Form> symbolic;
+  for (dimension_type i = 0; i != 3; ++i)
+    store.set_interval(Variable(i), closed_interval(-3, 5));
+  for (dimension_type i = 0; i != 3; ++i) {
+    Opposite expression(new Legacy_Variable(i));
+    Form result(ITV(17));
+    if (!expression.linearize(store, symbolic, result)
+        || result.space_dimension() != i + 1 || !result.OK()
+        || !closed_interval_is(result.inhomogeneous_term(), 0, 0))
+      return false;
+    for (dimension_type j = 0; j <= i; ++j) {
+      const mpq_class coefficient(j == i ? -1 : 0);
+      if (!closed_interval_is(result.coefficient(Variable(j)),
+                              coefficient, coefficient))
+        return false;
+    }
+  }
+  return true;
+}
+
+Form
+symbolic_opposite_input() {
+  const Variable B(1), C(2);
+  Form result(B);
+  result *= closed_interval(-4, -1);
+  Form c(C);
+  c *= closed_interval(2, 5);
+  result += c;
+  result += closed_interval(-2, 3);
+  return result;
+}
+
+Box<ITV>
+symbolic_opposite_store() {
+  const Variable A(0), B(1), C(2);
+  Box<ITV> store(3);
+  // [-2,3]+[-4,-1]*[-2,1]+[2,5]*[-3,2] is contained in [-21,21].
+  store.set_interval(A, closed_interval(-21, 21));
+  store.set_interval(B, closed_interval(-2, 1));
+  store.set_interval(C, closed_interval(-3, 2));
+  return store;
+}
+
+bool
+opposite_symbolic_interval_coefficients() {
+  const Variable A(0), B(1), C(2);
+  const Box<ITV> store = symbolic_opposite_store();
+  std::map<dimension_type, Form> symbolic;
+  symbolic.emplace(0, symbolic_opposite_input());
+  Opposite expression(new Legacy_Variable(0));
+  Form result;
+  if (!expression.linearize(store, symbolic, result)
+      || result.space_dimension() != 3 || !result.OK()
+      || !closed_interval_is(result.inhomogeneous_term(), -3, 2)
+      || !closed_interval_is(result.coefficient(A), 0, 0)
+      || !closed_interval_is(result.coefficient(B), 1, 4)
+      || !closed_interval_is(result.coefficient(C), -5, -2))
+    return false;
+  // Evaluate the returned form with exact rational arithmetic at literal
+  // store points, including all endpoint choices of the original coefficients.
+  for (int b : {-2, 0, 1}) {
+    for (int c : {-3, 0, 2}) {
+      mpq_class lower = exact(result.inhomogeneous_term().lower());
+      mpq_class upper = exact(result.inhomogeneous_term().upper());
+      for (dimension_type variable : {dimension_type(1), dimension_type(2)}) {
+        const int value = variable == 1 ? b : c;
+        const ITV& coefficient = result.coefficient(Variable(variable));
+        const mpq_class first = exact(coefficient.lower()) * value;
+        const mpq_class second = exact(coefficient.upper()) * value;
+        lower += std::min(first, second);
+        upper += std::max(first, second);
+      }
+      for (int constant : {-2, 3})
+        for (int b_coefficient : {-4, -1})
+          for (int c_coefficient : {2, 5}) {
+            const mpq_class expected(-constant - b_coefficient*b
+                                     - c_coefficient*c);
+            if (lower > expected || expected > upper)
+              return false;
+          }
+    }
+  }
+  return true;
+}
+
+bool
+opposite_nested_involution() {
+  const Box<ITV> store = symbolic_opposite_store();
+  std::map<dimension_type, Form> symbolic;
+  const Form input = symbolic_opposite_input();
+  symbolic.emplace(0, input);
+  // Every node is separately allocated and transferred to precisely one owner.
+  Opposite expression(new Opposite(new Legacy_Variable(0)));
+  Form result;
+  return expression.linearize(store, symbolic, result) && result == input
+    && result.OK() && symbolic.at(0) == input;
+}
+
+bool
+opposite_propagates_zero_divisor_failure() {
+  const Box<ITV> store(0);
+  const std::map<dimension_type, Form> symbolic;
+  for (int nesting : {1, 2}) {
+    Legacy_Expression* child = unavailable_quotient();
+    if (nesting == 2)
+      child = new Opposite(child);
+    Opposite expression(child);
+    Form result(ITV(17));
+    // Failed output is unspecified: inspect only the returned failure status.
+    if (expression.linearize(store, symbolic, result))
+      return false;
+  }
+  return true;
+}
+
+bool
+opposite_propagates_unbounded_symbolic_failure() {
+  const Box<ITV> store(1);
+  std::map<dimension_type, Form> symbolic;
+  symbolic.emplace(0, Form(ITV(UNIVERSE)));
+  Opposite expression(new Legacy_Variable(0));
+  Form result(ITV(17));
+  // The variable has an associated interval; the valid symbolic value itself
+  // cannot be represented by bounded affine coefficients in this interface.
+  return !expression.linearize(store, symbolic, result);
+}
+
+class Counted_Constant final : public Constant {
+public:
+  Counted_Constant(Boundary lower, Boundary upper, unsigned& count)
+    : Constant(lower, upper), destroyed_(count) {
+  }
+
+  ~Counted_Constant() override {
+    ++destroyed_;
+  }
+
+private:
+  unsigned& destroyed_;
+};
+
+bool
+opposite_swap_and_unique_child_destruction() {
+  const Box<ITV> store(0);
+  const std::map<dimension_type, Form> symbolic;
+  unsigned destroyed = 0;
+  bool ok = true;
+  {
+    Opposite left(new Counted_Constant(-2, -2, destroyed));
+    Opposite right(new Counted_Constant(3, 5, destroyed));
+    Form first, second;
+    ok = left.linearize(store, symbolic, first)
+      && right.linearize(store, symbolic, second)
+      && closed_interval_is(first.inhomogeneous_term(), 2, 2)
+      && closed_interval_is(second.inhomogeneous_term(), -5, -3)
+      && destroyed == 0;
+    left.m_swap(right);
+    ok = left.linearize(store, symbolic, first)
+      && right.linearize(store, symbolic, second)
+      && closed_interval_is(first.inhomogeneous_term(), -5, -3)
+      && closed_interval_is(second.inhomogeneous_term(), 2, 2)
+      && destroyed == 0 && ok;
+    Parma_Polyhedra_Library::swap(left, right);
+    ok = left.linearize(store, symbolic, first)
+      && right.linearize(store, symbolic, second)
+      && closed_interval_is(first.inhomogeneous_term(), 2, 2)
+      && closed_interval_is(second.inhomogeneous_term(), -5, -3)
+      && destroyed == 0 && ok;
+  }
+  if (!ok || destroyed != 2)
+    return false;
+  {
+    Opposite nested(new Opposite(new Counted_Constant(-3, 5, destroyed)));
+    Form result;
+    ok = nested.linearize(store, symbolic, result)
+      && closed_interval_is(result.inhomogeneous_term(), -3, 5)
+      && destroyed == 2;
+  }
+  return ok && destroyed == 3;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -283,4 +529,12 @@ BEGIN_MAIN
   DO_TEST(division_rejects_invalid_denominator);
   DO_TEST(multiplication_unbounded_stores);
   DO_TEST(symbolic_variable_substitution);
+  DO_TEST(opposite_singleton_signs);
+  DO_TEST(opposite_interval_endpoint_reversal);
+  DO_TEST(opposite_variable_coefficients);
+  DO_TEST(opposite_symbolic_interval_coefficients);
+  DO_TEST(opposite_nested_involution);
+  DO_TEST(opposite_propagates_zero_divisor_failure);
+  DO_TEST(opposite_propagates_unbounded_symbolic_failure);
+  DO_TEST(opposite_swap_and_unique_child_destruction);
 END_MAIN
