@@ -1853,6 +1853,10 @@ public:
     \param pfunc
     The partial function specifying the destiny of each dimension.
 
+    Dimensions outside the domain of \p pfunc are existentially quantified.
+    Its image must be exactly the interval of target indices from 0 to
+    \f$m-1\f$, with \f$m\f$ no greater than the original space dimension.
+
     The template type parameter Partial_Function must provide
     the following methods.
     \code
