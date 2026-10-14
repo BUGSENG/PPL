@@ -705,6 +705,10 @@ public:
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this
     contains at least one integer point.
+
+    Every coordinate must be integral simultaneously.  The zero-dimensional
+    universe contains the unique empty tuple; an empty grid contains no
+    integer point.  This query does not change the represented grid.
   */
   bool contains_integer_point() const;
 
@@ -1576,8 +1580,9 @@ public:
                    bool wrap_individually = true);
 
   /*! \brief
-    Possibly tightens \p *this by dropping all points with non-integer
-    coordinates.
+    Removes from \p *this exactly the points with non-integer coordinates.
+
+    For grids, intersection with the integer lattice is exact.
 
     \param complexity
     This argument is ignored as the algorithm used has polynomial
@@ -1587,16 +1592,22 @@ public:
                                     = ANY_COMPLEXITY);
 
   /*! \brief
-    Possibly tightens \p *this by dropping all points with non-integer
-    coordinates for the space dimensions corresponding to \p vars.
+    Removes from \p *this exactly the points having a non-integer
+    coordinate in a space dimension corresponding to \p vars.
+
+    For grids, this restriction is exact.  Unselected coordinates need not
+    be integral, and an empty variable set leaves the grid unchanged.
 
     \param vars
-    Points with non-integer coordinates for these variables/space-dimensions
-    can be discarded.
+    The coordinates required to be integral simultaneously.
 
     \param complexity
     This argument is ignored as the algorithm used has polynomial
     complexity.
+
+    \exception std::invalid_argument
+    Thrown if any variable in \p vars is outside the grid space dimension,
+    including when the grid is empty.
   */
   void drop_some_non_integer_points(const Variables_Set& vars,
                                     Complexity_Class complexity
