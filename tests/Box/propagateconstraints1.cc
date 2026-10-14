@@ -1054,6 +1054,352 @@ finite_open_zero_donor_endpoint_limits() {
   return ok;
 }
 
+// The following systems have independently known coordinate hulls. A finite
+// pass may leave a wider interval: its required contract is enclosure. Every
+// dependency path has at most 24 edges, so 26 passes suffice for these systems.
+// Exact rational arithmetic avoids making a claim about native rounding here.
+bool
+check_long_propagation_chain(const Constraint_System& rows,
+                             const Rational_Box& input,
+                             const Rational_Box& hull,
+                             const char* label,
+                             dimension_type first_budget = 20,
+                             bool use_generators = false) {
+  const Constraint_System saved_rows(rows);
+  const Rational_Box saved_input(input);
+  Rational_Box finite(input);
+  finite.propagate_constraints(rows, first_budget);
+  bool ok = finite.contains(hull) && input.contains(finite) && finite.OK();
+  nout << "long propagation: " << label << " budget=" << first_budget
+       << " exact=" << (finite == hull) << " sound=" << ok << std::endl;
+
+  // Separate calls must retain all earlier refinements. Reaching the literal
+  // hull is stronger than merely reaching a self-consistent interval state.
+  Rational_Box repeated(input);
+  for (unsigned int pass = 0; pass != 26; ++pass) {
+    const Rational_Box previous(repeated);
+    repeated.propagate_constraints(rows, 1);
+    ok = previous.contains(repeated) && repeated.contains(hull)
+      && repeated.OK() && ok;
+  }
+  ok = repeated == hull && ok;
+  const Rational_Box fixed_point(repeated);
+  repeated.propagate_constraints(rows, 1);
+  ok = repeated == fixed_point && ok;
+
+  Rational_Box unrestricted(input);
+  unrestricted.propagate_constraints(rows);
+  ok = unrestricted == hull && unrestricted.OK() && ok;
+
+  // Conversion is checked against the literal hull, not a second interval
+  // propagation. ANY_COMPLEXITY is used only for equality chains with few
+  // generators. Unit-band chains can have exponentially many vertices, so
+  // their closed coordinate hull is checked with polynomial-time simplex.
+  NNC_Polyhedron intersection(input.constraints());
+  intersection.add_constraints(rows);
+  Rational_Box expected_conversion(hull);
+  if (!use_generators) {
+    expected_conversion.topological_closure_assign();
+  }
+  const Rational_Box exact(intersection, use_generators
+                           ? ANY_COMPLEXITY : SIMPLEX_COMPLEXITY);
+  ok = exact == expected_conversion && exact.OK() && ok;
+  const bool invariants = rows == saved_rows && input == saved_input
+    && input.space_dimension() == hull.space_dimension()
+    && finite.space_dimension() == input.space_dimension()
+    && repeated.space_dimension() == input.space_dimension();
+  nout << "long propagation: " << label << " fixed=" << (repeated == hull)
+       << " unrestricted=" << (unrestricted == hull)
+       << " conversion=" << (exact == expected_conversion)
+       << " invariants=" << invariants << std::endl;
+  return ok && invariants;
+}
+
+// 0 <= x_anchor <= 1 and |x_i-x_(i-1)| <= 1 give exactly
+// -(distance) <= x_i <= 1+distance. Constant slopes +/-1 from the
+// anchor attain every endpoint. Reversing coordinates changes iteration
+// dependencies without changing this independent geometric argument.
+void
+make_unit_propagation_chain(dimension_type edges, dimension_type anchor,
+                            bool reverse, Constraint_System& rows,
+                            Rational_Box& hull) {
+  const dimension_type dim = edges + 1;
+  const Variable root(reverse ? edges - anchor : anchor);
+  rows.insert(root >= 0);
+  rows.insert(root <= 1);
+  for (dimension_type i = 0; i != dim; ++i) {
+    const dimension_type distance = i < anchor ? anchor - i : i - anchor;
+    const Coefficient d(distance);
+    const Variable current(reverse ? edges - i : i);
+    hull.add_constraint(current >= -d);
+    hull.add_constraint(current <= d + 1);
+  }
+  // Insert distant edges first, so a bound established near the root may
+  // require later passes to reach them. Correctness does not depend on the
+  // public iterator retaining this order: every finite result must enclose
+  // the same literal hull, regardless of the number of passes it needs.
+  for (dimension_type i = dim; --i != 0; ) {
+    const Variable current(reverse ? edges - i : i);
+    const Variable previous(reverse ? edges - i + 1 : i - 1);
+    rows.insert(current - previous >= -1);
+    rows.insert(current - previous <= 1);
+  }
+}
+
+bool
+long_chain_budget_boundaries() {
+  bool ok = true;
+  // Boundaries around the constructor's current heuristic are data points,
+  // not a promise that its private budget will always have this value.
+  for (dimension_type edges : { 19U, 20U, 21U, 24U }) {
+    Constraint_System rows;
+    Rational_Box hull(edges + 1);
+    make_unit_propagation_chain(edges, 0, false, rows, hull);
+    nout << "long chain edges=" << edges << std::endl;
+    ok = check_long_propagation_chain(rows, Rational_Box(edges + 1), hull,
+                                      "forward unit chain", 20) && ok;
+  }
+  return ok;
+}
+
+bool
+long_chain_reversed_dependencies() {
+  Constraint_System rows;
+  Rational_Box hull(25);
+  make_unit_propagation_chain(24, 0, true, rows, hull);
+  return check_long_propagation_chain(rows, Rational_Box(25), hull,
+                                      "reversed unit chain", 20);
+}
+
+bool
+long_chain_interior_anchor() {
+  Constraint_System rows;
+  Rational_Box hull(25);
+  make_unit_propagation_chain(24, 12, false, rows, hull);
+  // Bounds must travel in both coordinate directions from the same anchor.
+  return check_long_propagation_chain(rows, Rational_Box(25), hull,
+                                      "interior anchor", 1);
+}
+
+bool
+long_chain_two_anchor_intersection() {
+  Constraint_System rows;
+  Rational_Box ignored(25);
+  make_unit_propagation_chain(24, 0, false, rows, ignored);
+  const Variable last(24);
+  rows.insert(last >= 24);
+  rows.insert(last <= 25);
+  Rational_Box hull(25);
+  for (dimension_type i = 0; i != 25; ++i) {
+    const Coefficient index(i);
+    hull.add_constraint(Variable(i) >= index);
+    hull.add_constraint(Variable(i) <= index + 1);
+  }
+  // The first anchor gives x_i <= i+1; the last gives x_i >= i.
+  // x_i=i and x_i=i+1 attain the two endpoints simultaneously.
+  return check_long_propagation_chain(rows, Rational_Box(25), hull,
+                                      "two endpoint anchors", 1);
+}
+
+bool
+long_chain_seeded_equality_segment() {
+  Constraint_System rows;
+  Rational_Box input(25);
+  input.add_constraint(Variable(24) >= 0);
+  input.add_constraint(Variable(24) <= 1);
+  Rational_Box hull(25);
+  for (dimension_type i = 0; i != 25; ++i) {
+    const Coefficient offset(24 - i);
+    hull.add_constraint(Variable(i) >= offset);
+    hull.add_constraint(Variable(i) <= offset + 1);
+    if (i != 24) {
+      rows.insert(Variable(i) - Variable(i + 1) == 1);
+    }
+  }
+  // The relational intersection is x_i=t+24-i, 0<=t<=1.
+  return check_long_propagation_chain(rows, input, hull,
+                                      "seeded equality segment", 1, true);
+}
+
+bool
+long_chain_alternating_signs() {
+  Constraint_System rows;
+  rows.insert(Variable(0) >= 2);
+  rows.insert(Variable(0) <= 3);
+  Rational_Box hull(25);
+  for (dimension_type i = 0; i != 25; ++i) {
+    if (i % 2 == 0) {
+      hull.add_constraint(Variable(i) >= 2);
+      hull.add_constraint(Variable(i) <= 3);
+    }
+    else {
+      hull.add_constraint(Variable(i) >= -2);
+      hull.add_constraint(Variable(i) <= -1);
+    }
+    if (i != 0) {
+      rows.insert(Variable(i) + Variable(i - 1) == 1);
+    }
+  }
+  // x_i=t for even i and 1-t for odd i, with 2<=t<=3.
+  return check_long_propagation_chain(rows, Rational_Box(25), hull,
+                                      "alternating signs", 1, true);
+}
+
+bool
+long_chain_dyadic_contraction() {
+  Constraint_System rows;
+  rows.insert(Variable(0) >= 0);
+  rows.insert(Variable(0) <= 2);
+  Rational_Box hull(25);
+  Coefficient denominator = 1;
+  for (dimension_type i = 0; i != 25; ++i) {
+    hull.add_constraint(denominator*Variable(i) >= denominator - 1);
+    hull.add_constraint(denominator*Variable(i) <= denominator + 1);
+    if (i != 0) {
+      rows.insert(2*Variable(i) - Variable(i - 1) == 1);
+    }
+    denominator *= 2;
+  }
+  // x_i=1+(t-1)/2^i for 0<=t<=2; endpoints are rational and attained.
+  // This is an acyclic chain, unlike the existing asymptotic coupled cycle.
+  return check_long_propagation_chain(rows, Rational_Box(25), hull,
+                                      "dyadic contraction", 1, true);
+}
+
+bool
+long_chain_disconnected_components() {
+  Constraint_System rows;
+  Rational_Box input(29);
+  input.add_constraint(Variable(0) >= 0);
+  input.add_constraint(Variable(0) <= 1);
+  input.add_constraint(Variable(25) >= -2);
+  input.add_constraint(Variable(25) <= -1);
+  Rational_Box hull(29);
+  for (dimension_type i = 0; i != 13; ++i) {
+    const Coefficient offset(i);
+    hull.add_constraint(Variable(i) >= offset);
+    hull.add_constraint(Variable(i) <= offset + 1);
+    hull.add_constraint(Variable(25 - i) >= -2 - offset);
+    hull.add_constraint(Variable(25 - i) <= -1 - offset);
+    if (i != 0) {
+      rows.insert(Variable(i) - Variable(i - 1) == 1);
+      rows.insert(Variable(26 - i) - Variable(25 - i) == 1);
+    }
+  }
+  rows.insert(Variable(27) - Variable(26) == 1);
+  // The two rooted components have t+i and u-i coordinates. The unanchored
+  // pair (v,v+1) and coordinate 28 have all-real projections and stay free.
+  return check_long_propagation_chain(rows, input, hull,
+                                      "disconnected anchored and free parts", 1, true);
+}
+
+bool
+long_chain_open_endpoint_hulls() {
+  Constraint_System rows;
+  rows.insert(Variable(0) > 0);
+  rows.insert(Variable(0) < 1);
+  Rational_Box hull(25);
+  for (dimension_type i = 0; i != 25; ++i) {
+    const Coefficient index(i);
+    hull.add_constraint(Variable(i) > -index);
+    hull.add_constraint(Variable(i) < index + 1);
+    if (i != 0) {
+      rows.insert(Variable(i) - Variable(i - 1) >= -1);
+      rows.insert(Variable(i) - Variable(i - 1) <= 1);
+    }
+  }
+  // Slopes +/-1 approach each endpoint as the root approaches 0 or 1.
+  // No endpoint is attained because the root interval is open.
+  return check_long_propagation_chain(rows, Rational_Box(25), hull,
+                                      "open endpoint limits", 1);
+}
+
+bool
+long_chain_distant_contradiction() {
+  Constraint_System rows;
+  Rational_Box ignored(25);
+  make_unit_propagation_chain(24, 0, false, rows, ignored);
+  rows.insert(Variable(24) >= 26);
+  // The root's upper bound and 24 steps of at most one imply x_24<=25.
+  return check_long_propagation_chain(rows, Rational_Box(25),
+                                      Rational_Box(25, EMPTY),
+                                      "distant contradictory anchor", 1);
+}
+
+bool
+long_chain_polynomial_constructor_enclosure() {
+  bool ok = true;
+  for (bool reverse : { false, true }) {
+    Constraint_System rows;
+    const Variable root(reverse ? 24 : 0);
+    rows.insert(root >= 0);
+    rows.insert(root <= 1);
+    Rational_Box hull(25);
+    for (dimension_type i = 0; i != 25; ++i) {
+      const Variable current(reverse ? 24 - i : i);
+      const Coefficient index(i);
+      hull.add_constraint(current >= index);
+      hull.add_constraint(current <= index + 1);
+      if (i != 0) {
+        const Variable previous(reverse ? 25 - i : i - 1);
+        rows.insert(current - previous == 1);
+      }
+    }
+    // The equality chain is the segment x_i=t+i, 0<=t<=1, with two
+    // generators. ANY_COMPLEXITY therefore does not enumerate band vertices.
+    // Keep separate copies so an exact constructor's cache updates cannot
+    // select the polynomial constructor's generator-system fast path.
+    NNC_Polyhedron bounded_source(rows);
+    NNC_Polyhedron exact_source(rows);
+    const Rational_Box approximate(bounded_source, POLYNOMIAL_COMPLEXITY);
+    const Rational_Box exact(exact_source, ANY_COMPLEXITY);
+    const bool sound = approximate.contains(hull) && approximate.OK();
+    const bool optimal = exact == hull && exact.OK();
+    nout << "polynomial long chain: reverse=" << reverse
+         << " sound=" << sound << " exact=" << (approximate == hull)
+         << " unrestricted=" << optimal << std::endl;
+    ok = sound && optimal && ok;
+  }
+  return ok;
+}
+
+bool
+long_chain_cached_and_pending_constructor() {
+  Constraint_System rows;
+  rows.insert(Variable(0) >= 0);
+  rows.insert(Variable(0) <= 1);
+  for (dimension_type i = 1; i != 25; ++i) {
+    rows.insert(Variable(i) - Variable(i - 1) == 1);
+  }
+  NNC_Polyhedron source(rows);
+  // Equality constraints make this a segment with only two endpoints, so
+  // obtaining generators does not enumerate the unit-band chain's vertices.
+  const Generator_System saved_generators(source.generators());
+  const Rational_Box before(source, POLYNOMIAL_COMPLEXITY);
+  Rational_Box old_hull(25);
+  Rational_Box new_hull(25);
+  for (dimension_type i = 0; i != 25; ++i) {
+    const Coefficient index(i);
+    old_hull.add_constraint(Variable(i) >= index);
+    old_hull.add_constraint(Variable(i) <= index + 1);
+    new_hull.add_constraint(Variable(i) >= index);
+    new_hull.add_constraint(2*Variable(i) <= 2*index + 1);
+  }
+  // Adding x_24<=24+1/2 restricts the segment parameter to 0<=t<=1/2.
+  source.add_constraint(2*Variable(24) <= 49);
+  NNC_Polyhedron source_for_exact(source);
+  const Rational_Box approximate(source, POLYNOMIAL_COMPLEXITY);
+  const Rational_Box exact(source_for_exact, ANY_COMPLEXITY);
+  const bool ok = before == old_hull && approximate.contains(new_hull)
+    && exact == new_hull
+    && before.OK() && approximate.OK() && exact.OK()
+    && saved_generators.space_dimension() == 25;
+  nout << "cached long segment: initial=" << (before == old_hull)
+       << " pending_sound=" << approximate.contains(new_hull)
+       << " pending_exact=" << (exact == new_hull) << std::endl;
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1081,4 +1427,16 @@ BEGIN_MAIN
   DO_TEST(finite_negative_target_negative_numerator);
   DO_TEST(finite_zero_numerator_target_signs);
   DO_TEST(finite_open_zero_donor_endpoint_limits);
+  DO_TEST(long_chain_budget_boundaries);
+  DO_TEST(long_chain_reversed_dependencies);
+  DO_TEST(long_chain_interior_anchor);
+  DO_TEST(long_chain_two_anchor_intersection);
+  DO_TEST(long_chain_seeded_equality_segment);
+  DO_TEST(long_chain_alternating_signs);
+  DO_TEST(long_chain_dyadic_contraction);
+  DO_TEST(long_chain_disconnected_components);
+  DO_TEST(long_chain_open_endpoint_hulls);
+  DO_TEST(long_chain_distant_contradiction);
+  DO_TEST(long_chain_polynomial_constructor_enclosure);
+  DO_TEST(long_chain_cached_and_pending_constructor);
 END_MAIN
