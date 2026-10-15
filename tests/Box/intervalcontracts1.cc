@@ -3037,6 +3037,31 @@ bool native_finite_decimal_underflow_has_literal_subnormal_enclosures() {
   return ok;
 }
 
+
+bool
+unconstrained_extension_uses_requested_side() {
+  const I_Constraint<mpq_class, By_Value> unconstrained;
+  Rational_Interval upper;
+  upper.build(i_constraint(GREATER_OR_EQUAL, 0),
+              i_constraint(LESS_OR_EQUAL, 4));
+  Rational_Interval lower(upper);
+  upper.upper_extend(unconstrained);
+  lower.lower_extend(unconstrained);
+  const bool upper_ok = upper.OK() && !upper.is_empty()
+    && !upper.lower_is_boundary_infinity() && upper.lower() == 0
+    && upper.upper_is_boundary_infinity() && upper.contains(mpq_class(5))
+    && !upper.contains(mpq_class(-1));
+  const bool lower_ok = lower.OK() && !lower.is_empty()
+    && lower.lower_is_boundary_infinity() && !lower.upper_is_boundary_infinity()
+    && lower.upper() == 4 && lower.contains(mpq_class(-1))
+    && !lower.contains(mpq_class(5));
+  nout << "upper extension actual=" << upper << ", expected=[0,+inf)"
+       << ", matched=" << upper_ok << '\n';
+  nout << "lower control actual=" << lower << ", expected=(-inf,4]"
+       << ", matched=" << lower_ok << '\n';
+  return upper_ok && lower_ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -3166,4 +3191,5 @@ BEGIN_MAIN
   DO_TEST(native_fraction_interval_input_has_adjacent_outward_binary_bounds);
   DO_TEST(native_finite_decimal_overflow_has_literal_open_ray_enclosures);
   DO_TEST(native_finite_decimal_underflow_has_literal_subnormal_enclosures);
+  DO_TEST(unconstrained_extension_uses_requested_side);
 END_MAIN
