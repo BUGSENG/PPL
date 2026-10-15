@@ -34,7 +34,7 @@ namespace Parma_Polyhedra_Library {
   Helper function used by <CODE>linearize</CODE> to linearize a
   sum of floating point expressions.
 
-  Makes \p result become the linearization of \p *this in the given
+  Makes \p result become the linearization of \p bop_expr in the given
   composite abstract store.
 
   \tparam Target
@@ -142,7 +142,7 @@ add_linearize(const Binary_Operator<Target>& bop_expr,
   Helper function used by <CODE>linearize</CODE> to linearize a
   difference of floating point expressions.
 
-  Makes \p result become the linearization of \p *this in the given
+  Makes \p result become the linearization of \p bop_expr in the given
   composite abstract store.
 
   \tparam Target
@@ -255,7 +255,7 @@ sub_linearize(const Binary_Operator<Target>& bop_expr,
   Helper function used by <CODE>linearize</CODE> to linearize a
   product of floating point expressions.
 
-  Makes \p result become the linearization of \p *this in the given
+  Makes \p result become the linearization of \p bop_expr in the given
   composite abstract store.
 
   \tparam Target
@@ -355,9 +355,8 @@ sub_linearize(const Binary_Operator<Target>& bop_expr,
   and \f$mf_{\mathbf{f}}\f$ is a rounding error computed by function
   <CODE>compute_absolute_error</CODE>.
 
-  Even though we intervalize the first operand in the above example, the
-  actual implementation utilizes an heuristics for choosing which of the two
-  operands must be intervalized in order to obtain the most precise result.
+  The first operand is intervalized in the above example. The implementation
+  uses interval widths to choose which operand to intervalize.
 */
 template <typename Target, typename FP_Interval_Type>
 inline bool
@@ -437,7 +436,7 @@ mul_linearize(const Binary_Operator<Target>& bop_expr,
   Helper function used by <CODE>linearize</CODE> to linearize a
   division of floating point expressions.
 
-  Makes \p result become the linearization of \p *this in the given
+  Makes \p result become the linearization of \p bop_expr in the given
   composite abstract store.
 
   \tparam Target
@@ -577,7 +576,7 @@ div_linearize(const Binary_Operator<Target>& bop_expr,
   Helper function used by <CODE>linearize</CODE> to linearize a cast
   floating point expression.
 
-  Makes \p result become the linearization of \p *this in the given
+  Makes \p result become the linearization of \p cast_expr in the given
   composite abstract store.
 
   \tparam Target
