@@ -233,6 +233,50 @@ retains_public_dump_pending_rows(const std::string& before,
 // integrate pending rows, so they would not exercise this constructor route.
 template <typename Domain>
 bool
+recycle_dumped_pending_constraints() {
+  const Variable A(0), B(1);
+  Domain expected(2);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(A <= 3);
+  expected.add_constraint(A - B == 1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    Domain actual(2, EMPTY);
+    {
+      Domain donor(2);
+      donor.add_constraint(A >= 0);
+      donor.add_constraint(A <= 3);
+      donor.add_constraint(B >= -2);
+      donor.add_constraint(B <= 2);
+      (void) donor.minimized_generators();
+      donor.add_constraint(A - B == 1);
+      std::stringstream dump;
+      donor.constraints().ascii_dump(dump);
+      Constraint_System input;
+      if (!input.ascii_load(dump)) {
+        return false;
+      }
+      input.set_representation(representation);
+      if (!retains_public_dump_pending_rows(dump.str(), input)) {
+        return false;
+      }
+      Domain constructed(input, Recycle_Input());
+      input.clear();
+      input.insert(A == 17);
+      donor = Domain(0, EMPTY);
+      if (!constructed.OK()) {
+        return false;
+      }
+      actual = constructed;
+    }
+    if (actual.space_dimension() != 2 || actual != expected || !actual.OK()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+template <typename Domain>
+bool
 recycle_dumped_pending_generators() {
   const Variable A(0), B(1);
   Domain expected(2);
@@ -284,6 +328,10 @@ recycle_dumped_pending_generators() {
   return true;
 }
 
+bool recycled_dumped_pending_constraints_keep_the_literal_intersection() {
+  return recycle_dumped_pending_constraints<C_Polyhedron>()
+    && recycle_dumped_pending_constraints<NNC_Polyhedron>();
+}
 bool recycled_dumped_pending_generators_keep_open_and_closed_endpoints() {
   return recycle_dumped_pending_generators<C_Polyhedron>()
     && recycle_dumped_pending_generators<NNC_Polyhedron>();
@@ -349,5 +397,6 @@ BEGIN_MAIN
   DO_TEST(recycled_nnc_zero_dimensional_generators);
   DO_TEST(recycled_closed_dimensioned_empty_generators);
   DO_TEST(recycled_nnc_dimensioned_empty_generators);
+  DO_TEST(recycled_dumped_pending_constraints_keep_the_literal_intersection);
   DO_TEST(recycled_dumped_pending_generators_keep_open_and_closed_endpoints);
 END_MAIN

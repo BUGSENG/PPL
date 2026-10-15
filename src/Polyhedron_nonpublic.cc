@@ -169,8 +169,8 @@ PPL::Polyhedron::Polyhedron(const Topology topol,
       // of the polyhedron are not up-to-date, the polyhedron cannot
       // have pending constraints. By integrating the pending part
       // of `con_sys' we may loose sortedness.
-      con_sys.unset_pending_rows();
       con_sys.set_sorted(false);
+      con_sys.unset_pending_rows();
     }
     con_sys.add_low_level_constraints();
     set_constraints_up_to_date();
