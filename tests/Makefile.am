@@ -175,3 +175,8 @@ TESTS += expressionhidelast1
 check_PROGRAMS += expressionhidelast1
 expressionhidelast1_SOURCES = expressionhidelast1.cc
 expressionhidelast1_LDADD = $(float1_LDADD)
+
+TESTS += expressionhideinhomo1
+check_PROGRAMS += expressionhideinhomo1
+expressionhideinhomo1_SOURCES = expressionhideinhomo1.cc
+expressionhideinhomo1_LDADD = $(float1_LDADD)

@@ -194,10 +194,14 @@ Expression_Hide_Inhomo<T>
   if (start == end) {
     return true;
   }
+  const raw_type& y_expr = y;
   if (start == 0) {
+    if (y_expr.inhomogeneous_term() != 0) {
+      return false;
+    }
     ++start;
   }
-  return this->inner().is_equal_to(y, start, end);
+  return this->inner().is_equal_to(y_expr, start, end);
 }
 
 template <typename T>
@@ -211,10 +215,14 @@ Expression_Hide_Inhomo<T>
   if (start == end) {
     return true;
   }
+  const raw_type& y_expr = y;
   if (start == 0) {
+    if (c2 != 0 && y_expr.inhomogeneous_term() != 0) {
+      return false;
+    }
     ++start;
   }
-  return this->inner().is_equal_to(y, c1, c2, start, end);
+  return this->inner().is_equal_to(y_expr, c1, c2, start, end);
 }
 
 template <typename T>
