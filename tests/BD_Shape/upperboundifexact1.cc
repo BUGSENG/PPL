@@ -907,6 +907,101 @@ join_failed_gap_then_exact_recovery() {
     && C_Polyhedron(bridge) == C_Polyhedron(bridge_cs);
 }
 
+
+// Independently solve the two equal-slack equations for rational intervals.
+// These exact LP controls do not call the disabled private BFT algorithm.
+template <typename T>
+bool
+interval_join_with_equal_slack_lp(int left_upper_n, int left_upper_d,
+                                int right_lower_n, int right_lower_d,
+                                int right_upper_n, int right_upper_d,
+                                int expected_x_n, int expected_x_d,
+                                int expected_epsilon_n, int expected_epsilon_d,
+                                bool exact_union) {
+  const Variable A(0), epsilon(1);
+  Constraint_System left_cs, right_cs, envelope_cs;
+  left_cs.insert(A >= 0);
+  left_cs.insert(left_upper_d*A <= left_upper_n);
+  right_cs.insert(right_lower_d*A >= right_lower_n);
+  right_cs.insert(right_upper_d*A <= right_upper_n);
+  envelope_cs.insert(A >= 0);
+  envelope_cs.insert(right_upper_d*A <= right_upper_n);
+  const Linear_Expression f = left_upper_n-left_upper_d*A;
+  const Linear_Expression g = right_lower_d*A-right_lower_n;
+
+  // Epsilon is initially free. Equalities fix its value at the crossing
+  // of the two affine slacks; no nonpositive-epsilon constraint is assumed.
+  MIP_Problem lp(2, envelope_cs, epsilon, MAXIMIZATION);
+  if (lp.solve() != UNBOUNDED_MIP_PROBLEM)
+    return false;
+  lp.add_constraint(f+epsilon == 0);
+  if (lp.solve() != OPTIMIZED_MIP_PROBLEM)
+    return false;
+  lp.add_constraint(g+epsilon == 0);
+  if (lp.solve() != OPTIMIZED_MIP_PROBLEM)
+    return false;
+  Coefficient numerator, denominator;
+  lp.optimal_value(numerator, denominator);
+  const Generator& witness = lp.optimizing_point();
+  if (numerator*expected_epsilon_d != denominator*expected_epsilon_n
+      || witness.coefficient(A)*expected_x_d
+           != witness.divisor()*expected_x_n
+      || witness.coefficient(epsilon)*expected_epsilon_d
+           != witness.divisor()*expected_epsilon_n
+      || !lp.OK())
+    return false;
+  if (expected_epsilon_n > 0) {
+    MIP_Problem nonpositive(lp);
+    nonpositive.add_constraint(epsilon <= 0);
+    if (nonpositive.solve() != UNFEASIBLE_MIP_PROBLEM)
+      return false;
+  }
+
+  const BD_Shape<T> left(left_cs), right(right_cs);
+  const BD_Shape<T> expected(envelope_cs);
+  for (bool reverse : {false, true}) {
+    BD_Shape<T> receiver(reverse ? right : left);
+    const BD_Shape<T> donor(reverse ? left : right), saved_donor(donor);
+    const BD_Shape<T> saved_receiver(receiver);
+    if (receiver.upper_bound_assign_if_exact(donor) != exact_union
+        || receiver != (exact_union ? expected : saved_receiver)
+        || donor != saved_donor || !receiver.OK() || !donor.OK())
+      return false;
+  }
+  return true;
+}
+
+bool
+join_gap_has_positive_equal_slack() {
+  // [0,1] and [2,3]: 1-A = A-2 at A=3/2, epsilon=1/2.
+  return interval_join_with_equal_slack_lp<BD_SHAPE_INSTANCE>(
+    1, 1, 2, 1, 3, 1, 3, 2, 1, 2, false);
+}
+
+bool
+join_touching_intervals_has_zero_equal_slack() {
+  // [0,1] union [1,2] = [0,2]; both slacks vanish at A=1.
+  return interval_join_with_equal_slack_lp<BD_SHAPE_INSTANCE>(
+    1, 1, 1, 1, 2, 1, 1, 1, 0, 1, true);
+}
+
+bool
+join_overlapping_intervals_has_negative_equal_slack() {
+  // [0,2] union [1,3] = [0,3]; at A=3/2 both slacks equal 1/2.
+  return interval_join_with_equal_slack_lp<BD_SHAPE_INSTANCE>(
+    2, 1, 1, 1, 3, 1, 3, 2, -1, 2, true);
+}
+
+bool
+join_scaled_rational_slacks_preserve_gap_sign() {
+  // [0,1/2] and [1,3/2]: 1-2*A = A-1 at A=2/3.
+  // Epsilon=1/3 is positive although the two rows use different scales.
+  // This mathematical oracle uses rational shapes explicitly: an integral
+  // or floating coefficient instance need not preserve fractional bounds.
+  return interval_join_with_equal_slack_lp<mpq_class>(
+    1, 2, 1, 1, 3, 2, 2, 3, 1, 3, false);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -939,4 +1034,8 @@ BEGIN_MAIN
   DO_TEST(join_positive_dimensional_empty_identity);
   DO_TEST(join_self_alias_preserves_set);
   DO_TEST(join_failed_gap_then_exact_recovery);
+  DO_TEST(join_gap_has_positive_equal_slack);
+  DO_TEST(join_touching_intervals_has_zero_equal_slack);
+  DO_TEST(join_overlapping_intervals_has_negative_equal_slack);
+  DO_TEST(join_scaled_rational_slacks_preserve_gap_sign);
 END_MAIN
