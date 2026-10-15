@@ -2465,6 +2465,95 @@ plain_char_balanced_residue_signedness() {
 }
 
 
+// HELD TEST DRAFT: requires an approved natural exponent-zero contract.
+
+template <typename Type, size_t N>
+bool
+smod_zero_exact_values(const std::array<Type, N>& values) {
+  for (const Type& source : values) {
+    for (const Rounding_Dir direction
+           : std::array<Rounding_Dir, 4>{{ROUND_DOWN, ROUND_UP,
+                                        ROUND_IGNORE, ROUND_NOT_NEEDED}}) {
+      Type destination(37);
+      if (smod_2exp_assign_r(destination, source, 0, direction) != V_EQ
+          || destination != 0)
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename Type>
+bool smod_zero_signed_values() {
+  return smod_zero_exact_values(std::array<Type, 5>{{
+    std::numeric_limits<Type>::min(), static_cast<Type>(-3),
+    Type(0), Type(3), std::numeric_limits<Type>::max()}});
+}
+
+template <typename Type>
+bool smod_zero_unsigned_values() {
+  return smod_zero_exact_values(std::array<Type, 5>{{
+    std::numeric_limits<Type>::min(), Type(3),
+    static_cast<Type>(std::numeric_limits<Type>::max() - 2),
+    static_cast<Type>(std::numeric_limits<Type>::max() - 1),
+    std::numeric_limits<Type>::max()}});
+}
+
+bool smod_zero_finite_signed_integer_endpoints() {
+  return smod_zero_signed_values<signed char>()
+    && smod_zero_signed_values<short>()
+    && smod_zero_signed_values<int>()
+    && smod_zero_signed_values<long>()
+    && smod_zero_signed_values<long long>();
+}
+
+bool smod_zero_finite_unsigned_integer_endpoints() {
+  return smod_zero_unsigned_values<unsigned char>()
+    && smod_zero_unsigned_values<unsigned short>()
+    && smod_zero_unsigned_values<unsigned int>()
+    && smod_zero_unsigned_values<unsigned long>()
+    && smod_zero_unsigned_values<unsigned long long>();
+}
+
+bool smod_zero_finite_gmp_integer_values() {
+  mpz_class large(1);
+  large <<= 130;
+  large += 3;
+  return smod_zero_exact_values(std::array<mpz_class, 5>{{
+    mpz_class(-large), mpz_class(-3), mpz_class(0), mpz_class(3), large}});
+}
+
+template <typename Type, size_t N>
+bool
+smod_zero_alias_recovery_history(const std::array<Type, N>& inputs) {
+  for (const Type& source : inputs) {
+    Type value(source);
+    if (smod_2exp_assign_r(value, value, 0, ROUND_DOWN) != V_EQ || value != 0)
+      return false;
+    if (assign_r(value, Type(3), ROUND_NOT_NEEDED) != V_EQ
+        || umod_2exp_assign_r(value, value, 2, ROUND_DOWN) != V_EQ
+        || value != 3)
+      return false;
+    if (smod_2exp_assign_r(value, value, 0, ROUND_UP) != V_EQ || value != 0)
+      return false;
+  }
+  return true;
+}
+
+bool smod_zero_alias_histories_preserve_positive_neighbor_operations() {
+  mpz_class large(1);
+  large <<= 130;
+  large += 3;
+  return smod_zero_alias_recovery_history(std::array<int, 5>{{
+      std::numeric_limits<int>::min(), -3, 0, 3,
+      std::numeric_limits<int>::max()}})
+    && smod_zero_alias_recovery_history(std::array<unsigned long long, 4>{{
+      0, 3, std::numeric_limits<unsigned long long>::max()-2,
+      std::numeric_limits<unsigned long long>::max()}})
+    && smod_zero_alias_recovery_history(std::array<mpz_class, 5>{{
+      mpz_class(-large), mpz_class(-3), mpz_class(0), mpz_class(3), large}});
+}
+
 // Zero divisors are deliberately handled by the selected checked policy.
 // A failure result carries a cause, not a usable numerical output; restore
 // the destination before observing its payload or doing more arithmetic.
@@ -2924,6 +3013,10 @@ BEGIN_MAIN
   DO_TEST(unsigned_balanced_huge_exponent_identity);
   DO_TEST(extended_finite_balanced_residue_histories);
   DO_TEST(plain_char_balanced_residue_signedness);
+  DO_TEST(smod_zero_finite_signed_integer_endpoints);
+  DO_TEST(smod_zero_finite_unsigned_integer_endpoints);
+  DO_TEST(smod_zero_finite_gmp_integer_values);
+  DO_TEST(smod_zero_alias_histories_preserve_positive_neighbor_operations);
   DO_TEST(gmp_checked_remainder_zero_divisor_recovery);
   DO_TEST(gmp_checked_division_zero_divisor_recovery);
   DO_TEST(gmp_checked_integer_division_zero_divisor_recovery);

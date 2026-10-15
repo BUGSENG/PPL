@@ -1484,6 +1484,10 @@ template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 smod_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
                        Rounding_Dir dir) {
+  if (exp == 0) {
+    to = 0;
+    return V_EQ;
+  }
   if (exp > sizeof_to_bits(sizeof(Type))) {
     to = x;
   }
@@ -1503,6 +1507,10 @@ template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 smod_2exp_signed_int(Type& to, const Type x, unsigned int exp,
                      Rounding_Dir) {
+  if (exp == 0) {
+    to = 0;
+    return V_EQ;
+  }
   if (exp >= sizeof_to_bits(sizeof(Type))) {
     to = x;
   }
