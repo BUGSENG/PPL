@@ -63,6 +63,7 @@ linearize \
 digitalfilters1 \
 bdshape1 \
 bdshape2 \
+octagonalreflection1 \
 octagonalshape1 \
 octagonalshape2 \
 polyhedron1 \
@@ -167,6 +168,8 @@ digitalfilters1_SOURCES = digitalfilters1.cc
 linearform1_SOURCES = linearform1.cc
 
 linearize_SOURCES = linearize.cc
+
+octagonalreflection1_SOURCES = octagonalreflection1.cc
 
 octagonalshape1_SOURCES = octagonalshape1.cc
 
