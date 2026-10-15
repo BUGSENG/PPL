@@ -8,6 +8,9 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 #include <cmath>
 #include <limits>
 #include <stdexcept>
+#include <array>
+#include <sstream>
+#include <string>
 
 namespace {
 
@@ -472,6 +475,255 @@ checked_long_double_rational_precision() {
   return true;
 }
 
+// Native floating serialization is an ABI-specific machine record, not the
+// mathematical input() grammar. Its readable annotation is not the payload.
+// All source values below come from legitimate native arithmetic/constants;
+// neither representation padding nor the payload after a failed load is read.
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+template <typename T>
+bool
+same_native_codec_value(const T actual, const T expected) {
+  if (std::isnan(expected))
+    return std::isnan(actual);
+  if (actual != expected)
+    return false;
+  return actual != T(0) || std::signbit(actual) == std::signbit(expected);
+}
+
+template <typename T>
+std::string
+native_machine_record(const T& value) {
+  std::ostringstream out;
+  ascii_dump(out, value);
+  return out.str();
+}
+
+template <typename T>
+bool
+load_native_machine_record(const std::string& record, const T expected) {
+  std::istringstream stream(record);
+  T actual = T(17);
+  return ascii_load(stream, actual)
+    && same_native_codec_value(actual, expected);
+}
+
+template <typename T>
+std::string
+native_machine_payload(const T& value) {
+  std::istringstream stream(native_machine_record(value));
+  std::string payload;
+  stream >> payload;
+  return payload;
+}
+
+template <typename T>
+bool
+native_machine_codec_finite_payloads() {
+  const std::array<T, 10> values = {{
+    T(-63)/T(8), T(-7)/T(4), T(-1), T(0), T(1)/T(8),
+    T(3)/T(2), T(23)/T(8), T(0x123456), T(0x9abcde), T(0xfedcba)
+  }};
+  for (const T expected : values) {
+    const T donor = expected;
+    const std::string record = native_machine_record(donor);
+    if (!load_native_machine_record<T>(record, expected)
+        || !same_native_codec_value(donor, expected))
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+native_machine_codec_letter_cases() {
+  for (const T expected : {T(0x123456), T(0x9abcde), T(0xfedcba),
+                            T(-0xabcdef), T(0x765432)}) {
+    const std::string payload = native_machine_payload(expected);
+    if (payload.size() != 2*sizeof(T))
+      return false;
+    std::string upper = payload;
+    std::string lower = payload;
+    for (char& c : upper) {
+      if (c >= 'a' && c <= 'f')
+        c = static_cast<char>(c - 'a' + 'A');
+    }
+    for (char& c : lower) {
+      if (c >= 'A' && c <= 'F')
+        c = static_cast<char>(c - 'A' + 'a');
+    }
+    if (!load_native_machine_record<T>(upper + " (same)", expected)
+        || !load_native_machine_record<T>(lower + " (same)", expected))
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+native_machine_codec_annotation_independence() {
+  for (const T expected : {T(-19)/T(8), T(0), T(37)/T(4)}) {
+    const std::string payload = native_machine_payload(expected);
+    for (const std::string& annotation :
+         std::array<std::string, 4>{{"(0)", "(-999)", "(nan)", "(ignored)"}}) {
+      if (!load_native_machine_record<T>(payload + " " + annotation, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+native_machine_codec_rejection_and_fresh_recovery() {
+  const T expected = T(37)/T(8);
+  const std::string payload = native_machine_payload(expected);
+  if (payload.empty())
+    return false;
+  std::string invalid_digit = payload;
+  invalid_digit.front() = 'g';
+  const std::array<std::string, 9> invalid = {{
+    "", payload.substr(1) + " (ok)", payload + "0 (ok)",
+    invalid_digit + " (ok)", payload, payload + " ()",
+    payload + " value", payload + " (missing", payload + " missing)"
+  }};
+  for (const std::string& text : invalid) {
+    T actual = T(17);
+    std::istringstream bad(text);
+    if (ascii_load(bad, actual))
+      return false;
+    // The failed destination is unspecified. Replace it before observing it,
+    // then use a fresh stream independently of the failed stream's state.
+    actual = T(-11);
+    std::istringstream good(payload + " (recovered)");
+    if (!ascii_load(good, actual) || !same_native_codec_value(actual, expected))
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+native_machine_codec_record_boundaries() {
+  const T first = T(-29)/T(8);
+  const T second = T(53)/T(4);
+  const std::string first_record = native_machine_record(first);
+  const std::string second_record = native_machine_record(second);
+  for (const std::string& space :
+       std::array<std::string, 3>{{" ", "\n", "\t\r\n"}}) {
+    std::istringstream stream(space + first_record + space
+                              + second_record + space + "tail");
+    T actual_first = T(0);
+    T actual_second = T(0);
+    std::string tail;
+    if (!ascii_load(stream, actual_first)
+        || !ascii_load(stream, actual_second)
+        || !(stream >> tail)
+        || !same_native_codec_value(actual_first, first)
+        || !same_native_codec_value(actual_second, second)
+        || tail != "tail")
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+native_machine_codec_numeric_boundaries() {
+  const std::array<T, 9> finite = {{
+    T(0), -T(0), std::numeric_limits<T>::min(),
+    -std::numeric_limits<T>::min(), std::numeric_limits<T>::max(),
+    std::numeric_limits<T>::lowest(), std::nextafter(T(1), T(2)),
+    std::nextafter(T(1), T(0)), -std::nextafter(T(1), T(2))
+  }};
+  for (const T expected : finite) {
+    if (!load_native_machine_record<T>(native_machine_record(expected), expected))
+      return false;
+  }
+  if (std::numeric_limits<T>::has_denorm == std::denorm_present) {
+    for (const T expected : {std::numeric_limits<T>::denorm_min(),
+                              -std::numeric_limits<T>::denorm_min()}) {
+      if (!load_native_machine_record<T>(native_machine_record(expected),
+                                         expected))
+        return false;
+    }
+  }
+  if (std::numeric_limits<T>::has_infinity) {
+    for (const T expected : {std::numeric_limits<T>::infinity(),
+                              -std::numeric_limits<T>::infinity()}) {
+      if (!load_native_machine_record<T>(native_machine_record(expected),
+                                         expected))
+        return false;
+    }
+  }
+  if (std::numeric_limits<T>::has_quiet_NaN) {
+    const T expected = std::numeric_limits<T>::quiet_NaN();
+    if (!load_native_machine_record<T>(native_machine_record(expected), expected))
+      return false;
+  }
+  return true;
+}
+
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+bool
+gmp_integer_machine_codec_literal_histories() {
+  const std::array<std::string, 6> literals = {{
+    "0", "1", "-1", "18446744073709551617",
+    "-18446744073709551617", "123456789012345678901234567890"
+  }};
+  for (const std::string& literal : literals) {
+    const mpz_class donor(literal, 10);
+    std::ostringstream out;
+    ascii_dump(out, donor);
+    if (out.str() != literal)
+      return false;
+    std::istringstream stream(" \t" + literal + " tail");
+    mpz_class loaded(-17);
+    std::string tail;
+    if (!ascii_load(stream, loaded) || loaded != donor
+        || !(stream >> tail) || tail != "tail"
+        || donor.get_str() != literal)
+      return false;
+  }
+  return true;
+}
+
+bool
+gmp_rational_machine_codec_literal_histories() {
+  const std::array<std::string, 7> literals = {{
+    "0", "1", "-1", "-21/8", "37/16", "1/18446744073709551617",
+    "-123456789012345678901234567890/11"
+  }};
+  for (const std::string& literal : literals) {
+    mpq_class donor(literal, 10);
+    donor.canonicalize();
+    std::ostringstream out;
+    ascii_dump(out, donor);
+    if (out.str() != literal)
+      return false;
+    std::istringstream stream(" \n" + literal + " tail");
+    mpq_class loaded(-17);
+    std::string tail;
+    if (!ascii_load(stream, loaded) || loaded != donor
+        || !(stream >> tail) || tail != "tail"
+        || donor.get_str() != literal)
+      return false;
+    // The exact path delegates failure to formatted extraction. A fresh
+    // object and stream avoid asserting a failed stream/payload contract.
+    std::istringstream invalid("not-a-rational");
+    mpq_class failed(17);
+    if (ascii_load(invalid, failed))
+      return false;
+    failed = 0;
+    std::istringstream recovery(literal);
+    if (!ascii_load(recovery, failed) || failed != donor)
+      return false;
+  }
+  return true;
+}
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -482,4 +734,34 @@ BEGIN_MAIN
   DO_TEST(checked_long_double_special_destination_policies);
   DO_TEST(checked_long_double_exception_routing);
   DO_TEST(checked_long_double_rational_precision);
+
+#if PPL_SUPPORTED_FLOAT
+  DO_TEST(native_machine_codec_finite_payloads<float>);
+  DO_TEST(native_machine_codec_letter_cases<float>);
+  DO_TEST(native_machine_codec_annotation_independence<float>);
+  DO_TEST(native_machine_codec_rejection_and_fresh_recovery<float>);
+  DO_TEST(native_machine_codec_record_boundaries<float>);
+  DO_TEST(native_machine_codec_numeric_boundaries<float>);
+#endif // PPL_SUPPORTED_FLOAT
+
+#if PPL_SUPPORTED_DOUBLE
+  DO_TEST(native_machine_codec_finite_payloads<double>);
+  DO_TEST(native_machine_codec_letter_cases<double>);
+  DO_TEST(native_machine_codec_annotation_independence<double>);
+  DO_TEST(native_machine_codec_rejection_and_fresh_recovery<double>);
+  DO_TEST(native_machine_codec_record_boundaries<double>);
+  DO_TEST(native_machine_codec_numeric_boundaries<double>);
+#endif // PPL_SUPPORTED_DOUBLE
+
+#if PPL_SUPPORTED_LONG_DOUBLE
+  DO_TEST(native_machine_codec_finite_payloads<long double>);
+  DO_TEST(native_machine_codec_letter_cases<long double>);
+  DO_TEST(native_machine_codec_annotation_independence<long double>);
+  DO_TEST(native_machine_codec_rejection_and_fresh_recovery<long double>);
+  DO_TEST(native_machine_codec_record_boundaries<long double>);
+  DO_TEST(native_machine_codec_numeric_boundaries<long double>);
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+
+  DO_TEST(gmp_integer_machine_codec_literal_histories);
+  DO_TEST(gmp_rational_machine_codec_literal_histories);
 END_MAIN
