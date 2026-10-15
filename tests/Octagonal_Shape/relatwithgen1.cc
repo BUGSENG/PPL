@@ -560,6 +560,91 @@ sum_strip_generators() {
   return ok;
 }
 
+
+bool literal_generator_relation(const TOctagonal_Shape& source,
+                                 const Generator& generator, bool included) {
+  const Generator saved(generator);
+  const Poly_Gen_Relation expected = included ? Poly_Gen_Relation::subsumes()
+                                             : Poly_Gen_Relation::nothing();
+  return source.relation_with(generator) == expected
+    && generator.is_equivalent_to(saved) && generator.OK();
+}
+bool coupled_equalities_require_every_generator_to_preserve_both_invariants() {
+  const Variable A(0), B(1), C(2), D(3);
+  TOctagonal_Shape source(4);
+  source.add_constraint(A + B == 2);
+  source.add_constraint(C - A == 3);
+  const TOctagonal_Shape saved(source);
+  return literal_generator_relation(source, point(2*A + 5*C), true)
+    && literal_generator_relation(source, closure_point(2*A + 5*C), true)
+    && literal_generator_relation(source, point(2*A + 4*C), false)
+    && literal_generator_relation(source, point(2*A + B + 5*C), false)
+    && literal_generator_relation(source, ray(A - B + C), true)
+    && literal_generator_relation(source, line(-3*(A - B + C)), true)
+    && literal_generator_relation(source, ray(A - B), false)
+    && literal_generator_relation(source, line(A - B), false)
+    && literal_generator_relation(source, line(D), true)
+    && literal_generator_relation(source, ray(-D), true)
+    && source == saved;
+}
+bool bounded_box_faces_accept_only_free_axis_recession_generators() {
+  const Variable A(0), B(1), C(2), D(3);
+  TOctagonal_Shape source(4);
+  source.add_constraint(A >= -2); source.add_constraint(A <= 3);
+  source.add_constraint(B >= 1); source.add_constraint(B <= 4);
+  return literal_generator_relation(source, point(2*B), true)
+    && literal_generator_relation(source, point(-2*A + B), true)
+    && literal_generator_relation(source, closure_point(3*A + 4*B), true)
+    && literal_generator_relation(source, point(-3*A + 2*B), false)
+    && literal_generator_relation(source, point(4*A + 2*B), false)
+    && literal_generator_relation(source, point(), false)
+    && literal_generator_relation(source, ray(A), false)
+    && literal_generator_relation(source, ray(-A), false)
+    && literal_generator_relation(source, line(B), false)
+    && literal_generator_relation(source, line(C - D), true)
+    && literal_generator_relation(source, ray(-C + D), true);
+}
+bool signed_wedge_tangent_cone_separates_rays_from_lines() {
+  const Variable A(0), B(1), C(2), D(3);
+  TOctagonal_Shape source(4);
+  source.add_constraint(A >= -2); source.add_constraint(B <= 3);
+  source.add_constraint(C + A == 2);
+  // The literal recession cone has a>=0,b<=0,c=-1*a,D free;
+  // its lineality space has a=b=c=0, with only D free.
+  return literal_generator_relation(source, point(-2*A + 3*B + 4*C), true)
+    && literal_generator_relation(source, point(3*A - B - C), true)
+    && literal_generator_relation(source, point(A - B + 2*C), false)
+    && literal_generator_relation(source, ray(A - C), true)
+    && literal_generator_relation(source, ray(-B), true)
+    && literal_generator_relation(source, ray(D), true)
+    && literal_generator_relation(source, ray(-(A - C)), false)
+    && literal_generator_relation(source, ray(B), false)
+    && literal_generator_relation(source, ray(A), false)
+    && literal_generator_relation(source, line(A - C), false)
+    && literal_generator_relation(source, line(B), false)
+    && literal_generator_relation(source, line(D), true);
+}
+bool large_rational_generators_compare_exactly_against_integer_affine_faces() {
+  const Variable A(0), B(1);
+  Coefficient divisor(1); divisor <<= 100; divisor += 1;
+  const Coefficient numerator_a = 2*divisor - 3;
+  TOctagonal_Shape source(4);
+  source.add_constraint(A + B == 2);
+  // The first point satisfies the literal equation exactly. Increasing A's
+  // numerator by1 changes that equation by1/divisor, even in native target
+  // instances whose stored integer face itself is exactly representable.
+  const Linear_Expression exact(numerator_a*A + 3*B);
+  const Linear_Expression outside((numerator_a + 1)*A + 3*B);
+  const Generator positive = point(exact, divisor);
+  const Generator negative = closure_point(-exact, -divisor);
+  return literal_generator_relation(source, positive, true)
+    && literal_generator_relation(source, negative, true)
+    && literal_generator_relation(source, point(outside, divisor), false)
+    && literal_generator_relation(source, closure_point(outside, divisor), false)
+    && literal_generator_relation(source, ray(A - B), true)
+    && literal_generator_relation(source, line(-7*(A - B)), true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -587,4 +672,8 @@ BEGIN_MAIN
   DO_TEST(sum_equality_generators);
   DO_TEST(oriented_halfspace_generators);
   DO_TEST(sum_strip_generators);
+  DO_TEST(coupled_equalities_require_every_generator_to_preserve_both_invariants);
+  DO_TEST(bounded_box_faces_accept_only_free_axis_recession_generators);
+  DO_TEST(signed_wedge_tangent_cone_separates_rays_from_lines);
+  DO_TEST(large_rational_generators_compare_exactly_against_integer_affine_faces);
 END_MAIN
