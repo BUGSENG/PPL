@@ -54,7 +54,7 @@ struct WRD_Extended_Number_Policy {
   //! Do not check for attempts to compute remainder of infinities.
   const_bool_nodef(check_inf_mod, false);
 
-  //! Do not checks for attempts to take the square root of a negative number.
+  //! Do not check for attempts to take the square root of a negative number.
   const_bool_nodef(check_sqrt_neg, false);
 
   //! Handle not-a-number special value.
@@ -79,8 +79,12 @@ struct WRD_Extended_Number_Policy {
   // ROUND_DEFAULT_OUTPUT is intentionally not defined.
 
   /*! \brief
-    Handles \p r: called by all constructors, operators and functions that
+    Handles \p r: called by constructors, operators and functions that
     do not return a Result value.
+
+    If the result has class \c VC_NAN, forwards it to
+    \c throw_result_exception(). Normal and infinity results are accepted.
+    Functions returning a Result leave policy handling to the caller.
   */
   static void handle_result(Result r);
 };
@@ -138,8 +142,12 @@ struct Debug_WRD_Extended_Number_Policy {
   // ROUND_DEFAULT_OUTPUT is intentionally not defined.
 
   /*! \brief
-    Handles \p r: called by all constructors, operators and functions that
+    Handles \p r: called by constructors, operators and functions that
     do not return a Result value.
+
+    If the result has class \c VC_NAN, forwards it to
+    \c throw_result_exception(). Normal and infinity results are accepted.
+    Functions returning a Result leave policy handling to the caller.
   */
   static void handle_result(Result r);
 };
