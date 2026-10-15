@@ -20,6 +20,10 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "BHRZ03_Certificate_defs.hh"
+#include <array>
+#include <set>
+#include <vector>
 
 namespace {
 
@@ -631,6 +635,239 @@ test10() {
   return ok;
 }
 
+
+// Literal closed sets supply independently counted certificate components:
+// affine dimension, lineality dimension, facets/equalities, point generators,
+// rays with respectively zero and one null coordinate. No private fields
+// are inspected or changed.
+struct Certificate_Literal_Case {
+  C_Polyhedron polyhedron;
+  std::array<dimension_type, 6> components;
+};
+
+std::vector<Certificate_Literal_Case>
+certificate_literal_cases() {
+  const Variable A(0), B(1);
+  std::vector<Certificate_Literal_Case> result;
+  C_Polyhedron p(2);
+  p.add_constraint(A == 0);
+  p.add_constraint(B == 0);
+  result.push_back({p, {{0, 0, 2, 1, 0, 0}}});
+  p = C_Polyhedron(2);
+  p.add_constraint(B == 0);
+  p.add_constraint(A >= 0);
+  p.add_constraint(A <= 1);
+  result.push_back({p, {{1, 0, 3, 2, 0, 0}}});
+  p = C_Polyhedron(2);
+  p.add_constraint(B == 0);
+  result.push_back({p, {{1, 1, 1, 1, 0, 0}}});
+  p = C_Polyhedron(2);
+  p.add_constraint(A >= 0);
+  p.add_constraint(B >= 0);
+  result.push_back({p, {{2, 0, 2, 1, 0, 2}}});
+  p = C_Polyhedron(2);
+  p.add_constraint(A >= 0);
+  p.add_constraint(B >= A);
+  result.push_back({p, {{2, 0, 2, 1, 1, 1}}});
+  p = C_Polyhedron(2);
+  p.add_constraint(A >= 0);
+  p.add_constraint(B >= 0);
+  p.add_constraint(A+B >= 1);
+  result.push_back({p, {{2, 0, 3, 2, 0, 2}}});
+  p = C_Polyhedron(2);
+  p.add_constraint(A >= 0);
+  p.add_constraint(B >= 0);
+  p.add_constraint(A+B <= 1);
+  result.push_back({p, {{2, 0, 3, 3, 0, 0}}});
+  p = C_Polyhedron(2);
+  p.add_constraint(A >= 0);
+  p.add_constraint(A <= 1);
+  p.add_constraint(B >= 0);
+  p.add_constraint(B <= 1);
+  result.push_back({p, {{2, 0, 4, 4, 0, 0}}});
+  p = C_Polyhedron(2);
+  p.add_constraint(A >= 0);
+  p.add_constraint(A <= 1);
+  result.push_back({p, {{2, 1, 2, 2, 0, 0}}});
+  result.push_back({C_Polyhedron(2), {{2, 2, 0, 1, 0, 0}}});
+  return result;
+}
+
+bool
+certificate_literal_component_order_matrix() {
+  const auto cases = certificate_literal_cases();
+  for (const auto& left : cases) {
+    const BHRZ03_Certificate x(left.polyhedron);
+    if (!x.OK())
+      return false;
+    for (const auto& right : cases) {
+      const BHRZ03_Certificate y(right.polyhedron);
+      const int expected = left.components < right.components ? -1
+        : right.components < left.components ? 1 : 0;
+      if (!y.OK() || x.compare(y) != expected)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+certificate_comparator_orders_distinct_component_profiles() {
+  const auto cases = certificate_literal_cases();
+  std::set<BHRZ03_Certificate, BHRZ03_Certificate::Compare> ordered;
+  std::set<std::array<dimension_type, 6>,
+           std::greater<std::array<dimension_type, 6>>> literal_order;
+  for (const auto& entry : cases) {
+    ordered.insert(BHRZ03_Certificate(entry.polyhedron));
+    literal_order.insert(entry.components);
+  }
+  if (ordered.size() != cases.size() || literal_order.size() != cases.size())
+    return false;
+  // Count how many literal profiles precede each profile. The certificate
+  // comparator deliberately puts larger components first for multiset use.
+  for (const auto& entry : cases) {
+    const BHRZ03_Certificate certificate(entry.polyhedron);
+    auto position = ordered.begin();
+    for (const auto& components : literal_order) {
+      if (components == entry.components)
+        break;
+      if (position == ordered.end())
+        return false;
+      ++position;
+    }
+    if (position == ordered.end() || position->compare(certificate) != 0)
+      return false;
+  }
+  return true;
+}
+
+bool
+certificate_default_and_zero_dimensional_copy() {
+  const C_Polyhedron point0(0);
+  const BHRZ03_Certificate initial, computed(point0), copied(initial);
+  return initial.OK() && copied.OK() && computed.OK()
+    && initial.compare(computed) == 0 && copied.compare(initial) == 0
+    && initial.compare(point0) == 0 && !initial.is_stabilizing(point0);
+}
+
+bool
+certificate_copy_retains_components_after_donor_changes() {
+  const auto cases = certificate_literal_cases();
+  for (const auto& entry : cases) {
+    C_Polyhedron donor(entry.polyhedron);
+    const BHRZ03_Certificate recorded(donor), copied(recorded);
+    donor = C_Polyhedron(2);
+    donor.add_constraint(Variable(0) == 37);
+    donor.add_constraint(Variable(1) == -19);
+    const BHRZ03_Certificate expected(entry.polyhedron);
+    if (!recorded.OK() || !copied.OK() || copied.compare(expected) != 0
+        || recorded.compare(expected) != 0)
+      return false;
+  }
+  return true;
+}
+
+bool
+certificate_affine_and_lineality_growth_are_stabilizing() {
+  const Variable A(0), B(1);
+  C_Polyhedron point2(2);
+  point2.add_constraint(A == 0);
+  point2.add_constraint(B == 0);
+  C_Polyhedron line2(2);
+  line2.add_constraint(B == 0);
+  const BHRZ03_Certificate point_certificate(point2);
+  if (!line2.contains(point2) || point_certificate.compare(line2) != 1
+      || !point_certificate.is_stabilizing(line2))
+    return false;
+  C_Polyhedron triangle(2);
+  triangle.add_constraint(A >= 0);
+  triangle.add_constraint(B >= 0);
+  triangle.add_constraint(A+B <= 1);
+  C_Polyhedron strip(2);
+  strip.add_constraint(A >= 0);
+  strip.add_constraint(A <= 1);
+  const BHRZ03_Certificate triangle_certificate(triangle);
+  return strip.contains(triangle) && triangle_certificate.compare(strip) == 1
+    && triangle_certificate.is_stabilizing(strip);
+}
+
+bool
+certificate_facet_counts_distinguish_growth_histories() {
+  const Variable A(0), B(1);
+  C_Polyhedron triangle(2);
+  triangle.add_constraint(A >= 0);
+  triangle.add_constraint(B >= 0);
+  triangle.add_constraint(A+B <= 1);
+  const BHRZ03_Certificate certificate(triangle);
+  C_Polyhedron quadrant(2);
+  quadrant.add_constraint(A >= 0);
+  quadrant.add_constraint(B >= 0);
+  C_Polyhedron square(quadrant);
+  square.add_constraint(A <= 1);
+  square.add_constraint(B <= 1);
+  return quadrant.contains(triangle) && square.contains(triangle)
+    && certificate.compare(quadrant) == 1
+    && certificate.is_stabilizing(quadrant)
+    && certificate.compare(square) == -1
+    && !certificate.is_stabilizing(square);
+}
+
+bool
+certificate_vertex_count_decrease_is_stabilizing() {
+  const Variable A(0), B(1);
+  // P has vertices (1,0),(0,1),(1,1); Q has (1,0),(0,1) and the
+  // positive coordinate rays. Both have affine dimension2, no lines,
+  // and exactly3 facets. Q contains P, so the vertex count decides.
+  C_Polyhedron triangle(2);
+  triangle.add_constraint(A <= 1);
+  triangle.add_constraint(B <= 1);
+  triangle.add_constraint(A+B >= 1);
+  C_Polyhedron cut_quadrant(2);
+  cut_quadrant.add_constraint(A >= 0);
+  cut_quadrant.add_constraint(B >= 0);
+  cut_quadrant.add_constraint(A+B >= 1);
+  const BHRZ03_Certificate certificate(triangle);
+  return cut_quadrant.contains(triangle)
+    && certificate.compare(cut_quadrant) == 1
+    && certificate.is_stabilizing(cut_quadrant);
+}
+
+bool
+certificate_ray_histograms_distinguish_growth_histories() {
+  const Variable A(0), B(1);
+  C_Polyhedron inner(2);
+  inner.add_constraint(A >= 0);
+  inner.add_constraint(B >= A);
+  C_Polyhedron quadrant(2);
+  quadrant.add_constraint(A >= 0);
+  quadrant.add_constraint(B >= 0);
+  C_Polyhedron outer(2);
+  outer.add_constraint(A >= 0);
+  outer.add_constraint(A+B >= 0);
+  const BHRZ03_Certificate inner_certificate(inner),
+    quadrant_certificate(quadrant);
+  return quadrant.contains(inner) && outer.contains(quadrant)
+    && inner_certificate.compare(quadrant) == 1
+    && inner_certificate.is_stabilizing(quadrant)
+    && quadrant_certificate.compare(outer) == -1
+    && !quadrant_certificate.is_stabilizing(outer);
+}
+
+bool
+certificate_equal_profiles_do_not_certify_growth() {
+  const Variable A(0), B(1);
+  C_Polyhedron quadrant(2);
+  quadrant.add_constraint(A >= 0);
+  quadrant.add_constraint(B >= 0);
+  C_Polyhedron larger(2);
+  larger.add_constraint(A >= -1);
+  larger.add_constraint(B >= -1);
+  const BHRZ03_Certificate certificate(quadrant), other(larger);
+  return larger.strictly_contains(quadrant)
+    && certificate.compare(other) == 0 && certificate.compare(larger) == 0
+    && !certificate.is_stabilizing(larger);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -644,4 +881,13 @@ BEGIN_MAIN
   DO_TEST_F8(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(certificate_literal_component_order_matrix);
+  DO_TEST(certificate_comparator_orders_distinct_component_profiles);
+  DO_TEST(certificate_default_and_zero_dimensional_copy);
+  DO_TEST(certificate_copy_retains_components_after_donor_changes);
+  DO_TEST(certificate_affine_and_lineality_growth_are_stabilizing);
+  DO_TEST(certificate_facet_counts_distinguish_growth_histories);
+  DO_TEST(certificate_vertex_count_decrease_is_stabilizing);
+  DO_TEST(certificate_ray_histograms_distinguish_growth_histories);
+  DO_TEST(certificate_equal_profiles_do_not_certify_growth);
 END_MAIN

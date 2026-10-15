@@ -42,7 +42,7 @@ public:
   //! Default constructor.
   BHRZ03_Certificate();
 
-  //! Constructor: computes the certificate for \p ph.
+  //! Constructor: computes the certificate for nonempty \p ph.
   BHRZ03_Certificate(const Polyhedron& ph);
 
   //! Copy constructor.
@@ -63,13 +63,22 @@ public:
   */
   int compare(const BHRZ03_Certificate& y) const;
 
-  //! Compares \p *this with the certificate for polyhedron \p ph.
+  //! Compares growth to the containing polyhedron \p ph.
+  /*!
+    The polyhedron \p ph must have the same space dimension as, and contain,
+    the nonempty polyhedron from which this certificate was computed.
+    The default certificate describes the zero-dimensional universe.
+
+    Returns 1 when the growth is certified stabilizing, 0 when the examined
+    certificate components are unchanged, and -1 otherwise. An unchanged
+    certificate does not imply that the polyhedra are equal.
+  */
   int compare(const Polyhedron& ph) const;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   /*! \brief
-    Returns <CODE>true</CODE> if and only if the certificate for
-    polyhedron \p ph is strictly smaller than \p *this.
+    Returns <CODE>true</CODE> if growth to \p ph is certified stabilizing.
+    The preconditions are those of <CODE>compare(ph)</CODE>.
   */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
   bool is_stabilizing(const Polyhedron& ph) const;
