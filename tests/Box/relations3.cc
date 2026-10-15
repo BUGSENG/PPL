@@ -451,6 +451,38 @@ rational_open_endpoint_relations() {
   return true;
 }
 
+
+bool
+oversized_generator_relation_rejects_without_modification() {
+  const Variable A(0), B(1);
+  TBox box(1);
+  box.add_constraint(A >= 1);
+  box.add_constraint(A <= 3);
+  const Generator oversized = point(A + 2*B);
+  std::ostringstream before_box, before_generator;
+  box.ascii_dump(before_box);
+  oversized.ascii_dump(before_generator);
+  bool rejected = false;
+  try {
+    (void) box.relation_with(oversized);
+  }
+  catch (const std::invalid_argument& error) {
+    const std::string message(error.what());
+    rejected = message.find("relation_with(g)") != std::string::npos
+      && message.find("this->space_dimension() == 1") != std::string::npos
+      && message.find("g->space_dimension == 2") != std::string::npos;
+  }
+  std::ostringstream after_box, after_generator;
+  box.ascii_dump(after_box);
+  oversized.ascii_dump(after_generator);
+  return rejected && before_box.str() == after_box.str()
+    && before_generator.str() == after_generator.str()
+    && box.relation_with(point(2*A)) == Poly_Gen_Relation::subsumes()
+    && box.relation_with(point(4*A)) == Poly_Gen_Relation::nothing()
+    && box.OK() && oversized.OK();
+}
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -471,4 +503,5 @@ BEGIN_MAIN
   DO_TEST(test15);
   DO_TEST(test16);
   DO_TEST(rational_open_endpoint_relations);
+  DO_TEST(oversized_generator_relation_rejects_without_modification);
 END_MAIN
