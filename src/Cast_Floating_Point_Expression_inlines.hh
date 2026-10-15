@@ -46,6 +46,7 @@ template <typename FP_Interval_Type, typename FP_Format>
 inline void
 Cast_Floating_Point_Expression<FP_Interval_Type, FP_Format>
 ::m_swap(Cast_Floating_Point_Expression& y) {
+  using std::swap;
   swap(expr, y.expr);
 }
 

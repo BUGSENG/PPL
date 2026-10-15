@@ -165,3 +165,8 @@ TESTS += constraintcrop1
 check_PROGRAMS += constraintcrop1
 constraintcrop1_SOURCES = constraintcrop1.cc
 constraintcrop1_LDADD = $(float1_LDADD)
+
+TESTS += castexpressionswap1
+check_PROGRAMS += castexpressionswap1
+castexpressionswap1_SOURCES = castexpressionswap1.cc
+castexpressionswap1_LDADD = $(float1_LDADD)
