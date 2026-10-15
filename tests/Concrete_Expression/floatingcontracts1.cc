@@ -862,6 +862,376 @@ floating_finite_product_propagation() {
   return ok;
 }
 
+
+// Availability is legitimate external-analyzer information, not an exception
+// injected into a library object. Donors stay alive throughout each history.
+template<typename ITV>
+class Availability_Oracle final : public FP_Oracle<C_Expr, ITV> {
+public:
+  Availability_Oracle() {
+    typedef typename ITV::boundary_type Boundary;
+    delegate.store.set_interval(Variable(0),
+      interval<ITV>(Boundary(-3), Boundary(1)));
+    delegate.store.set_interval(Variable(1),
+      interval<ITV>(Boundary(2), Boundary(5)));
+  }
+  bool get_interval(dimension_type dim, ITV& result) const override {
+    return dim < intervals_available.size() && intervals_available[dim]
+      && delegate.get_interval(dim, result);
+  }
+  bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>& expr,
+                             ITV& result) const override {
+    return delegate.get_fp_constant_value(expr, result);
+  }
+  bool get_integer_expr_value(const Concrete_Expression<C_Expr>& expr,
+                              ITV& result) const override {
+    return delegate.get_integer_expr_value(expr, result);
+  }
+  bool get_associated_dimensions(const Approximable_Reference<C_Expr>& expr,
+                                 std::set<dimension_type>& result)
+    const override {
+    for (dimension_type dim : expr.dimensions)
+      if (dim >= dimensions_available.size() || !dimensions_available[dim])
+        return false;
+    return delegate.get_associated_dimensions(expr, result);
+  }
+  Oracle<ITV> delegate;
+  std::array<bool, 2> intervals_available = {{true, true}};
+  std::array<bool, 2> dimensions_available = {{true, true}};
+};
+
+template<typename ITV>
+bool
+rational_point_enclosed(const Linear_Form<ITV>& form,
+                        const mpq_class& a, const mpq_class& b,
+                        const mpq_class& expected) {
+  if (!form.OK() || form.overflows() || form.space_dimension() > 2)
+    return false;
+  const ITV& constant = form.inhomogeneous_term();
+  if (constant.is_empty() || !constant.is_bounded())
+    return false;
+  mpq_class lower = exact(constant.lower());
+  mpq_class upper = exact(constant.upper());
+  const std::array<mpq_class, 2> point = {{a, b}};
+  for (dimension_type i = 0; i != form.space_dimension(); ++i) {
+    const ITV& coefficient = form.coefficient(Variable(i));
+    if (coefficient.is_empty() || !coefficient.is_bounded())
+      return false;
+    const mpq_class first = exact(coefficient.lower()) * point[i];
+    const mpq_class second = exact(coefficient.upper()) * point[i];
+    lower += std::min(first, second);
+    upper += std::max(first, second);
+  }
+  return lower <= expected && expected <= upper;
+}
+
+mpq_class
+literal_binary_value(Concrete_Expression_BOP operation,
+                     const mpq_class& a, const mpq_class& b) {
+  switch (operation) {
+  case Binary_Operator<C_Expr>::ADD:
+    return a + b;
+  case Binary_Operator<C_Expr>::SUB:
+    return a - b;
+  case Binary_Operator<C_Expr>::MUL:
+    return a * b;
+  default:
+    // Every caller supplies one of the four arithmetic operations; b != 0.
+    return a / b;
+  }
+}
+
+template<typename ITV>
+bool
+binary_witness_enclosures(const Linear_Form<ITV>& form,
+                         Concrete_Expression_BOP operation) {
+  for (int twice_a = -6; twice_a <= 2; ++twice_a) {
+    mpq_class a(twice_a, 2);
+    a.canonicalize();
+    for (int twice_b = 4; twice_b <= 10; ++twice_b) {
+      mpq_class b(twice_b, 2);
+      b.canonicalize();
+      if (!rational_point_enclosed(form, a, b,
+                                   literal_binary_value(operation, a, b)))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+binary_missing_information_recovery(Concrete_Expression_BOP operation,
+                                    dimension_type missing, bool interval_query) {
+  const Concrete_Expression_Type type
+    = Concrete_Expression_Type::floating_point(ANALYZED_FP_FORMAT);
+  const Integer_Interval zero(mpz_class(0));
+  const Approximable_Reference<C_Expr> a(type, zero, 0), b(type, zero, 1);
+  const Binary_Operator<C_Expr> expression(type, operation, &a, &b);
+  const std::map<dimension_type, FP_Linear_Form> symbolic;
+  Availability_Oracle<FP_Interval> oracle;
+  const auto snapshot = oracle.delegate.store;
+  if (interval_query)
+    oracle.intervals_available[missing] = false;
+  else
+    oracle.dimensions_available[missing] = false;
+  FP_Linear_Form result(FP_Interval(17));
+  // Failed output is unspecified; inspect only the status before recovery.
+  if (linearize(expression, oracle, symbolic, result))
+    return false;
+  oracle.intervals_available[missing] = true;
+  oracle.dimensions_available[missing] = true;
+  return linearize(expression, oracle, symbolic, result)
+    && binary_witness_enclosures(result, operation)
+    && oracle.delegate.store == snapshot && symbolic.empty();
+}
+
+bool
+sum_missing_left_information_recovery() {
+  return binary_missing_information_recovery(Binary_Operator<C_Expr>::ADD,
+                                              0, false);
+}
+bool
+sum_missing_right_information_recovery() {
+  return binary_missing_information_recovery(Binary_Operator<C_Expr>::ADD,
+                                              1, false);
+}
+bool
+difference_missing_left_information_recovery() {
+  return binary_missing_information_recovery(Binary_Operator<C_Expr>::SUB,
+                                              0, false);
+}
+bool
+difference_missing_right_information_recovery() {
+  return binary_missing_information_recovery(Binary_Operator<C_Expr>::SUB,
+                                              1, false);
+}
+bool
+product_missing_left_information_recovery() {
+  return binary_missing_information_recovery(Binary_Operator<C_Expr>::MUL,
+                                              0, false);
+}
+bool
+product_missing_right_information_recovery() {
+  return binary_missing_information_recovery(Binary_Operator<C_Expr>::MUL,
+                                              1, false);
+}
+bool
+division_missing_numerator_information_recovery() {
+  return binary_missing_information_recovery(Binary_Operator<C_Expr>::DIV,
+                                              0, false);
+}
+bool
+division_missing_denominator_information_recovery() {
+  return binary_missing_information_recovery(Binary_Operator<C_Expr>::DIV,
+                                              1, false);
+}
+bool
+product_missing_first_interval_recovery() {
+  return binary_missing_information_recovery(Binary_Operator<C_Expr>::MUL,
+                                              0, true);
+}
+bool
+product_missing_second_interval_recovery() {
+  return binary_missing_information_recovery(Binary_Operator<C_Expr>::MUL,
+                                              1, true);
+}
+bool
+division_missing_denominator_interval_recovery() {
+  return binary_missing_information_recovery(Binary_Operator<C_Expr>::DIV,
+                                              1, true);
+}
+
+bool
+unary_missing_information_recovery(Concrete_Expression_UOP operation) {
+  const Concrete_Expression_Type type
+    = Concrete_Expression_Type::floating_point(ANALYZED_FP_FORMAT);
+  const Approximable_Reference<C_Expr> a(type, Integer_Interval(mpz_class(0)), 0);
+  const Unary_Operator<C_Expr> expression(type, operation, &a);
+  const std::map<dimension_type, FP_Linear_Form> symbolic;
+  Availability_Oracle<FP_Interval> oracle;
+  const auto snapshot = oracle.delegate.store;
+  FP_Linear_Form result(FP_Interval(17));
+  oracle.dimensions_available[0] = false;
+  if (linearize(expression, oracle, symbolic, result))
+    return false;
+  oracle.dimensions_available[0] = true;
+  if (!linearize(expression, oracle, symbolic, result))
+    return false;
+  for (int a_value = -3; a_value <= 1; ++a_value) {
+    const mpq_class expected(operation == Unary_Operator<C_Expr>::UMINUS
+                              ? -a_value : a_value);
+    if (!rational_point_enclosed(result, mpq_class(a_value), 3, expected))
+      return false;
+  }
+  return oracle.delegate.store == snapshot && symbolic.empty();
+}
+bool
+unary_plus_missing_information_recovery() {
+  return unary_missing_information_recovery(Unary_Operator<C_Expr>::UPLUS);
+}
+bool
+unary_minus_missing_information_recovery() {
+  return unary_missing_information_recovery(Unary_Operator<C_Expr>::UMINUS);
+}
+
+template<typename ITV>
+bool
+policy_arithmetic_enclosures(Concrete_Expression_BOP operation) {
+  const Concrete_Expression_Type type
+    = Concrete_Expression_Type::floating_point(ANALYZED_FP_FORMAT);
+  const Integer_Interval zero(mpz_class(0));
+  const Approximable_Reference<C_Expr> a(type, zero, 0), b(type, zero, 1);
+  const Binary_Operator<C_Expr> expression(type, operation, &a, &b);
+  Availability_Oracle<ITV> oracle;
+  const Box<ITV> snapshot = oracle.delegate.store;
+  const std::map<dimension_type, Linear_Form<ITV>> symbolic;
+  Linear_Form<ITV> result;
+  const auto rounding = fpu_get_rounding_direction();
+  return linearize(expression, oracle, symbolic, result)
+    && binary_witness_enclosures(result, operation)
+    && oracle.delegate.store == snapshot && symbolic.empty()
+    && fpu_get_rounding_direction() == rounding;
+}
+
+bool
+every_policy_arithmetic(Concrete_Expression_BOP operation) {
+  typedef FP_Interval::boundary_type Boundary;
+  return policy_arithmetic_enclosures<FP_Interval>(operation)
+    && policy_arithmetic_enclosures<Interval<Boundary, Closed_Interval_Info>>(
+      operation)
+    && policy_arithmetic_enclosures<
+      Interval<Boundary, Closed_Extended_Interval_Info>>(operation)
+    && policy_arithmetic_enclosures<Interval<Boundary, Tracked_Interval_Info>>(
+      operation);
+}
+bool
+sum_interval_policy_enclosures() {
+  return every_policy_arithmetic(Binary_Operator<C_Expr>::ADD);
+}
+bool
+difference_interval_policy_enclosures() {
+  return every_policy_arithmetic(Binary_Operator<C_Expr>::SUB);
+}
+bool
+division_interval_policy_enclosures() {
+  return every_policy_arithmetic(Binary_Operator<C_Expr>::DIV);
+}
+
+bool
+product_interval_policy_enclosures() {
+  return every_policy_arithmetic(Binary_Operator<C_Expr>::MUL);
+}
+
+template<typename ITV>
+bool
+policy_cast_enclosures() {
+  const Concrete_Expression_Type wider
+    = Concrete_Expression_Type::floating_point(IEEE754_QUAD);
+  const Concrete_Expression_Type narrower
+    = Concrete_Expression_Type::floating_point(IEEE754_SINGLE);
+  const Approximable_Reference<C_Expr> a(wider, Integer_Interval(mpz_class(0)), 0);
+  const Cast_Operator<C_Expr> expression(narrower, &a);
+  Availability_Oracle<ITV> oracle;
+  const Box<ITV> snapshot = oracle.delegate.store;
+  const std::map<dimension_type, Linear_Form<ITV>> symbolic;
+  Linear_Form<ITV> result;
+  const auto rounding = fpu_get_rounding_direction();
+  if (!linearize(expression, oracle, symbolic, result))
+    return false;
+  for (int twice_a = -6; twice_a <= 2; ++twice_a) {
+    mpq_class value(twice_a, 2);
+    value.canonicalize();
+    if (!rational_point_enclosed(result, value, 3, value))
+      return false;
+  }
+  return oracle.delegate.store == snapshot && symbolic.empty()
+    && fpu_get_rounding_direction() == rounding;
+}
+bool
+cast_interval_policy_enclosures() {
+  typedef FP_Interval::boundary_type Boundary;
+  return policy_cast_enclosures<FP_Interval>()
+    && policy_cast_enclosures<Interval<Boundary, Closed_Interval_Info>>()
+    && policy_cast_enclosures<
+      Interval<Boundary, Closed_Extended_Interval_Info>>()
+    && policy_cast_enclosures<Interval<Boundary, Tracked_Interval_Info>>();
+}
+
+bool
+reference_partial_hull_failure_recovery() {
+  const Concrete_Expression_Type type
+    = Concrete_Expression_Type::floating_point(ANALYZED_FP_FORMAT);
+  Approximable_Reference<C_Expr> reference(type, Integer_Interval(mpz_class(0)),
+                                         0);
+  reference.dimensions.insert(1);
+  Availability_Oracle<FP_Interval> oracle;
+  const auto snapshot = oracle.delegate.store;
+  const std::map<dimension_type, FP_Linear_Form> symbolic;
+  oracle.intervals_available[1] = false;
+  FP_Linear_Form result(FP_Interval(17));
+  if (linearize(reference, oracle, symbolic, result))
+    return false;
+  oracle.intervals_available[1] = true;
+  const FP_Interval hull = interval<FP_Interval>(-3, 5);
+  return linearize(reference, oracle, symbolic, result)
+    && result == FP_Linear_Form(hull) && result.OK()
+    && oracle.delegate.store == snapshot && symbolic.empty();
+}
+
+bool
+product_unbounded_information_recovery() {
+  const Concrete_Expression_Type type
+    = Concrete_Expression_Type::floating_point(ANALYZED_FP_FORMAT);
+  const Integer_Interval zero(mpz_class(0));
+  const Approximable_Reference<C_Expr> a(type, zero, 0), b(type, zero, 1);
+  const Binary_Operator<C_Expr> expression(type,
+    Binary_Operator<C_Expr>::MUL, &a, &b);
+  Availability_Oracle<FP_Interval> oracle;
+  const auto bounded = oracle.delegate.store;
+  const std::map<dimension_type, FP_Linear_Form> symbolic;
+  oracle.delegate.store = Box<FP_Interval>(2);
+  FP_Linear_Form result(FP_Interval(17));
+  if (linearize(expression, oracle, symbolic, result))
+    return false;
+  oracle.delegate.store = bounded;
+  return linearize(expression, oracle, symbolic, result)
+    && binary_witness_enclosures(result, Binary_Operator<C_Expr>::MUL)
+    && oracle.delegate.store == bounded && symbolic.empty();
+}
+
+bool
+division_unbounded_sign_separated_denominators() {
+  const Concrete_Expression_Type type
+    = Concrete_Expression_Type::floating_point(ANALYZED_FP_FORMAT);
+  const Integer_Interval zero(mpz_class(0));
+  const Approximable_Reference<C_Expr> a(type, zero, 0), b(type, zero, 1);
+  const Binary_Operator<C_Expr> expression(type,
+    Binary_Operator<C_Expr>::DIV, &a, &b);
+  const std::map<dimension_type, FP_Linear_Form> symbolic;
+  for (int sign : {-1, 1}) {
+    Availability_Oracle<FP_Interval> oracle;
+    FP_Interval ray(UNIVERSE);
+    ray.build(i_constraint(sign > 0 ? GREATER_OR_EQUAL : LESS_OR_EQUAL,
+                            FP_Interval::boundary_type(2*sign)));
+    oracle.delegate.store.set_interval(Variable(1), ray);
+    const auto snapshot = oracle.delegate.store;
+    FP_Linear_Form result;
+    if (!linearize(expression, oracle, symbolic, result))
+      return false;
+    for (int a_value = -3; a_value <= 1; ++a_value)
+      for (int magnitude : {2, 3, 5, 100}) {
+        mpq_class expected(a_value, sign*magnitude);
+        expected.canonicalize();
+        if (!rational_point_enclosed(result, mpq_class(a_value),
+                                     mpq_class(sign*magnitude), expected))
+          return false;
+      }
+    if (oracle.delegate.store != snapshot || !symbolic.empty())
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -877,4 +1247,25 @@ BEGIN_MAIN
   DO_TEST(floating_coupled_equality_propagation);
   DO_TEST(floating_large_rhs_propagation);
   DO_TEST(floating_finite_product_propagation);
+  DO_TEST(sum_missing_left_information_recovery);
+  DO_TEST(sum_missing_right_information_recovery);
+  DO_TEST(difference_missing_left_information_recovery);
+  DO_TEST(difference_missing_right_information_recovery);
+  DO_TEST(product_missing_left_information_recovery);
+  DO_TEST(product_missing_right_information_recovery);
+  DO_TEST(division_missing_numerator_information_recovery);
+  DO_TEST(division_missing_denominator_information_recovery);
+  DO_TEST(product_missing_first_interval_recovery);
+  DO_TEST(product_missing_second_interval_recovery);
+  DO_TEST(division_missing_denominator_interval_recovery);
+  DO_TEST(unary_plus_missing_information_recovery);
+  DO_TEST(unary_minus_missing_information_recovery);
+  DO_TEST(sum_interval_policy_enclosures);
+  DO_TEST(difference_interval_policy_enclosures);
+  DO_TEST(division_interval_policy_enclosures);
+  DO_TEST(product_interval_policy_enclosures);
+  DO_TEST(cast_interval_policy_enclosures);
+  DO_TEST(reference_partial_hull_failure_recovery);
+  DO_TEST(product_unbounded_information_recovery);
+  DO_TEST(division_unbounded_sign_separated_denominators);
 END_MAIN
