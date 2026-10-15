@@ -214,6 +214,119 @@ test09() {
   return ok;
 }
 
+
+bool
+check_box_literal_frequency(const TBox& box, const C_Polyhedron& literal,
+                           const Linear_Expression& expression,
+                           bool expected_constant, int value) {
+  Coefficient fn=17, fd=19, vn=23, vd=29;
+  const bool constant = box.frequency(expression, fn, fd, vn, vd);
+  if (constant != expected_constant)
+    return false;
+  if (constant) {
+    if (fn != 0 || fd != 1 || vd <= 0 || vn != value*vd)
+      return false;
+  }
+  else if (fn != 17 || fd != 19 || vn != 23 || vd != 29)
+    return false;
+  return box.OK() && C_Polyhedron(box) == literal;
+}
+
+bool
+box_frequency_of_constants_respects_dimension_and_empty_histories() {
+  for (dimension_type dim : {0U, 1U, 3U}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const TBox box(dim, kind);
+      for (int c : {-7, 0, 11}) {
+        Linear_Expression expression(c);
+        expression.set_space_dimension(dim);
+        if (!check_box_literal_frequency(box, C_Polyhedron(dim, kind),
+                                         expression, kind == UNIVERSE, c))
+          return false;
+      }
+    }
+  }
+  TBox contradictory(3);
+  contradictory.add_constraint(Variable(0) >= 0);
+  contradictory.add_constraint(Variable(0) <= -1);
+  return check_box_literal_frequency(contradictory, C_Polyhedron(3, EMPTY),
+                                     Linear_Expression(11), false, 0);
+}
+
+bool
+box_frequency_ignores_only_free_coordinates_with_zero_coefficients() {
+  const Variable A(0), B(1), C(2);
+  TBox box(3);
+  box.add_constraint(A == 2); box.add_constraint(C == -3);
+  C_Polyhedron literal(3);
+  literal.add_constraint(A == 2); literal.add_constraint(C == -3);
+  for (int c : {-7, 0, 11}) {
+    if (!check_box_literal_frequency(box, literal, 3*A-2*C+c, true, 12+c)
+        || !check_box_literal_frequency(box, literal, 3*A+B-2*C+c, false, 0)
+        || !check_box_literal_frequency(box, literal, 3*A-B-2*C+c, false, 0))
+      return false;
+  }
+  return true;
+}
+
+bool
+box_frequency_tracks_release_projection_and_assignment() {
+  const Variable A(0), B(1), C(2);
+  TBox box(3);
+  box.add_constraint(A == 2); box.add_constraint(B == 1);
+  box.add_constraint(C == -3);
+  C_Polyhedron first(3);
+  first.add_constraint(A == 2); first.add_constraint(B == 1);
+  first.add_constraint(C == -3);
+  if (!check_box_literal_frequency(box, first, A+B-C, true, 6))
+    return false;
+  box.unconstrain(B);
+  C_Polyhedron released(3);
+  released.add_constraint(A == 2); released.add_constraint(C == -3);
+  if (!check_box_literal_frequency(box, released, A+B-C, false, 0)
+      || !check_box_literal_frequency(box, released, A-C, true, 5))
+    return false;
+  Variables_Set middle;
+  middle.insert(B);
+  box.remove_space_dimensions(middle);
+  C_Polyhedron projected(2);
+  projected.add_constraint(A == 2); projected.add_constraint(B == -3);
+  if (!check_box_literal_frequency(box, projected, A-B, true, 5))
+    return false;
+  box = TBox(0);
+  if (!check_box_literal_frequency(box, C_Polyhedron(0),
+                                   Linear_Expression(-7), true, -7))
+    return false;
+  box = TBox(0, EMPTY);
+  return check_box_literal_frequency(box, C_Polyhedron(0, EMPTY),
+                                     Linear_Expression(-7), false, 0);
+}
+
+bool
+box_frequency_rejects_oversized_declared_constants_before_empty_checks() {
+  for (dimension_type dim : {0U, 1U, 3U}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const TBox box(dim, kind);
+      const C_Polyhedron literal(dim, kind);
+      Linear_Expression oversized(11);
+      oversized.set_space_dimension(dim+1);
+      Coefficient fn=17, fd=19, vn=23, vd=29;
+      bool caught = false;
+      try { box.frequency(oversized, fn, fd, vn, vd); }
+      catch (const std::invalid_argument&) { caught = true; }
+      // Exception outputs are unspecified and must not be inspected.
+      if (!caught || !box.OK() || C_Polyhedron(box) != literal)
+        return false;
+      Linear_Expression valid(11);
+      valid.set_space_dimension(dim);
+      if (!check_box_literal_frequency(box, literal, valid,
+                                       kind == UNIVERSE, 11))
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -226,4 +339,8 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(box_frequency_of_constants_respects_dimension_and_empty_histories);
+  DO_TEST(box_frequency_ignores_only_free_coordinates_with_zero_coefficients);
+  DO_TEST(box_frequency_tracks_release_projection_and_assignment);
+  DO_TEST(box_frequency_rejects_oversized_declared_constants_before_empty_checks);
 END_MAIN
