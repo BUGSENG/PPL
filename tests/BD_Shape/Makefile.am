@@ -325,3 +325,6 @@ systemdimension1_SOURCES = systemdimension1.cc
 
 check_PROGRAMS += negativeselfpreimage1
 negativeselfpreimage1_SOURCES = negativeselfpreimage1.cc
+
+check_PROGRAMS += dimensioncontracts1
+dimensioncontracts1_SOURCES = dimensioncontracts1.cc
