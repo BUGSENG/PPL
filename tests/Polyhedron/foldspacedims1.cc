@@ -430,6 +430,77 @@ folding_unique_affine_copies_recovers_source() {
 
 } // namespace
 
+
+namespace {
+bool fold_admission_checks_destination_sources_and_self_membership_before_empty_shortcuts() {
+  for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    for (unsigned bad : {0U,1U,2U}) {
+      C_Polyhedron actual(3,kind);const C_Polyhedron before(actual);
+      Variables_Set sources;Variable destination(1);
+      if (bad==0)destination=Variable(3);
+      if (bad==1)sources.insert(Variable(3));
+      if (bad==2)sources.insert(destination);
+      bool caught=false;try { actual.fold_space_dimensions(sources,destination); }
+      catch (const std::invalid_argument&) { caught=true; }
+      if (!caught || actual!=before)return false;
+      actual.fold_space_dimensions(Variables_Set(Variable(0)),Variable(2));
+      if (actual!=C_Polyhedron(2,kind) || !actual.OK())return false;
+    }
+  }
+  C_Polyhedron zero(0);bool caught=false;
+  try { zero.fold_space_dimensions(Variables_Set(),Variable(0)); }
+  catch (const std::invalid_argument&) { caught=true; }
+  return caught && zero==C_Polyhedron(0);
+}
+bool folding_three_affine_offsets_keeps_attained_offset_faces_and_open_parameter_faces() {
+  const Variable A(0),B(1),C(2),D(3);
+  for (bool lower_open : {false,true}) for (bool upper_open : {false,true}) {
+    NNC_Polyhedron actual(5),expected(3);
+    actual.add_constraint(A-D==-2);actual.add_constraint(B-D==1);actual.add_constraint(C-D==4);
+    actual.add_constraint(lower_open ? D>0 : D>=0);actual.add_constraint(upper_open ? D<2 : D<=2);
+    Variables_Set folded(A);folded.insert(C);
+    actual.fold_space_dimensions(folded,B);
+    expected.add_constraint(A-B>=-2);expected.add_constraint(A-B<=4);
+    expected.add_constraint(lower_open ? B>0 : B>=0);expected.add_constraint(upper_open ? B<2 : B<=2);
+    if (actual!=expected || !actual.OK())return false;
+    Coefficient n,d;bool attained=false;Generator witness=point();
+    if (!actual.minimize(A-B,n,d,attained,witness) || n!=-2*d || !attained
+        || !witness.is_point())return false;
+    if (!actual.maximize(A-B,n,d,attained,witness) || n!=4*d || !attained
+        || !witness.is_point())return false;
+  }
+  return true;
+}
+bool folding_a_skew_triangle_produces_the_independently_enumerated_quadrilateral() {
+  const Variable A(0),B(1),C(2);
+  for (bool reverse : {false,true}) {
+    Generator_System points;points.set_space_dimension(3);points.insert(point());
+    points.insert(point(reverse ? 2*B : A+C));points.insert(point(reverse ? A+C : 2*B));
+    C_Polyhedron actual(points);
+    actual.fold_space_dimensions(Variables_Set(B),A);
+    C_Polyhedron expected(2);expected.add_constraint(A>=0);expected.add_constraint(B>=0);
+    expected.add_constraint(B<=1);expected.add_constraint(A+B<=2);
+    Generator_System vertices;vertices.insert(point());vertices.insert(point(2*A));
+    vertices.insert(point(A+B));vertices.insert(point(B));
+    if (actual!=expected || actual!=C_Polyhedron(vertices) || !actual.OK())return false;
+  }
+  return true;
+}
+bool fold_noop_and_latent_empty_histories_preserve_or_reduce_the_literal_frame() {
+  const Variable A(0),B(1),C(2);
+  NNC_Polyhedron actual(3);actual.add_constraint(A-B==1);actual.add_constraint(C>0);
+  const NNC_Polyhedron before(actual);actual.fold_space_dimensions(Variables_Set(),B);
+  if (actual!=before || !actual.OK())return false;
+  for (dimension_type destination : {0U,1U,2U}) {
+    C_Polyhedron empty(3);empty.add_constraint(A==1);empty.add_constraint(A==2);
+    const Variable source((destination+1)%3);
+    empty.fold_space_dimensions(Variables_Set(source),Variable(destination));
+    if (empty!=C_Polyhedron(2,EMPTY) || !empty.OK())return false;
+  }
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -451,4 +522,8 @@ BEGIN_MAIN
   DO_TEST(folding_open_parameter_keeps_closed_offset_faces);
   DO_TEST(folding_free_line_preserves_strict_other_coordinate);
   DO_TEST(folding_unique_affine_copies_recovers_source);
+  DO_TEST(fold_admission_checks_destination_sources_and_self_membership_before_empty_shortcuts);
+  DO_TEST(folding_three_affine_offsets_keeps_attained_offset_faces_and_open_parameter_faces);
+  DO_TEST(folding_a_skew_triangle_produces_the_independently_enumerated_quadrilateral);
+  DO_TEST(fold_noop_and_latent_empty_histories_preserve_or_reduce_the_literal_frame);
 END_MAIN
