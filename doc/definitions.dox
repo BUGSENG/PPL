@@ -1929,6 +1929,13 @@ each bounded difference or octagonal constraint is concerned, several
   - bounded precision floating point types;
   - unbounded precision integer and rational types, as provided by GMP.
 
+Constraint extraction describes the represented shape, including any
+outward rounding that occurred when constraints were added.
+In particular, <CODE>minimized_constraints()</CODE> does not recover the
+original input literals. Constraint systems should be interpreted
+geometrically: row order, positive scaling of inequalities, and the choice
+among equivalent irredundant bases do not change the represented set.
+
 The user interface for BDSs and OSs is meant to be as similar as
 possible to the one developed for the domain of closed polyhedra: in
 particular, all operators on polyhedra are also available for the
