@@ -2414,7 +2414,7 @@ in this case the frequency is \f$0\f$ and the value returned is \f$c\f$.
 For any two grids \f$\cL_1, \cL_2 \in \Gset_n\f$,
 the <EM>time-elapse</EM> between \f$\cL_1\f$ and \f$\cL_2\f$,
 denoted \f$ \cL_1 \nearrow \cL_2\f$,
-is the grid
+is the smallest grid containing the set
 \f[
   \bigl\{\,
     \vect{p} + \mu \vect{q} \in \Rset^n
@@ -2422,6 +2422,12 @@ is the grid
     \vect{p} \in \cL_1, \vect{q} \in \cL_2, \mu \in \Zset
   \,\bigr\}.
 \f]
+
+The displayed set need not itself be a grid.  For example, if
+\f$\cL_1 = \{(0,0)\}\f$ and
+\f$\cL_2 = \{(1,z) \mid z \in \Zset\}\f$, it consists of the points
+\f$(m,mz)\f$ for integers \f$m,z\f$.  This set excludes \f$(0,1)\f$,
+but its smallest containing grid is \f$\Zset^2\f$.
 
 \subsection Grid_Relation_With Relation-with Operators
 

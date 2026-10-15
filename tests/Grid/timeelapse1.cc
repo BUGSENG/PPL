@@ -378,6 +378,78 @@ lazy_time_elapse_operands() {
 
 } // namespace
 
+
+namespace {
+Grid rational_time_initial_frame(bool generators) {
+  const Variable A(0),B(1),C(2);
+  if (generators) {
+    Grid_Generator_System rows(dimension_type(3));
+    rows.insert(grid_point(3*A+2*B,6));rows.insert(parameter(-2*A,3));
+    rows.insert(grid_line(C));return Grid(rows);
+  }
+  Grid result(3);result.add_congruence((6*A%=3)/4);
+  result.add_constraint(3*B==1);return result;
+}
+bool rational_velocity_steps_preserve_the_independently_eliminated_residue_system() {
+  const Variable A(0),B(1),C(2);
+  for (bool generators : {false,true}) for (int sign : {-1,1}) {
+    Grid input=rational_time_initial_frame(generators);
+    Grid_Generator_System rates(dimension_type(3));
+    rates.insert(grid_point(sign*(A+3*B),6));const Grid velocity(rates);
+    input.time_elapse_assign(velocity);
+    // A=1/2+2*n/3+mu/6, B=1/3+mu/2; eliminate integer n,mu.
+    Grid expected(3);expected.add_congruence((6*B%=2)/3);
+    expected.add_congruence((18*A-6*B%=7)/12);
+    if (input!=expected || velocity!=Grid(rates) || !input.OK())return false;
+  }
+  return true;
+}
+bool affine_velocity_families_have_the_independently_derived_least_grid_closure() {
+  const Variable A(0),B(1),C(2);
+  for (bool continuous : {false,true}) {
+    Grid_Generator_System initial;initial.insert(grid_point(2*C));Grid input(initial);
+    Grid_Generator_System rates(dimension_type(3));rates.insert(grid_point(A));
+    if (continuous)rates.insert(grid_line(B));else rates.insert(parameter(B));
+    const Grid velocity(rates);input.time_elapse_assign(velocity);
+    Grid expected(3);expected.add_congruence((A%=0)/1);expected.add_constraint(C==2);
+    if (!continuous)expected.add_congruence((B%=0)/1);
+    // Raw integer-time points are (mu,mu*z,2), whose least grid contains
+    // (0,1,2): differences of the mu=1 points force the B direction.
+    if (input!=expected || !input.OK() || velocity!=Grid(rates)
+        || input.relation_with(grid_point(B+2*C))!=Poly_Gen_Relation::subsumes())return false;
+  }
+  return true;
+}
+bool origin_and_universe_velocities_have_literal_identity_and_universe_effects() {
+  for (bool generators : {false,true}) {
+    Grid input=rational_time_initial_frame(generators);
+    const Grid expected=rational_time_initial_frame(false);
+    Grid_Generator_System zero_rows(dimension_type(3));zero_rows.insert(grid_point());
+    const Grid zero(zero_rows);input.time_elapse_assign(zero);
+    if (input!=expected || !input.OK())return false;
+    const Grid universe(3);input.time_elapse_assign(universe);
+    if (input!=Grid(3) || !input.OK())return false;
+  }
+  return true;
+}
+bool grid_time_elapse_degenerate_products_and_dimension_recovery_preserve_literal_sets() {
+  for (Degenerate_Element left : {EMPTY,UNIVERSE}) for (Degenerate_Element right : {EMPTY,UNIVERSE}) {
+    Grid input(0,left);const Grid velocity(0,right);input.time_elapse_assign(velocity);
+    if (input!=Grid(0,left==EMPTY || right==EMPTY ? EMPTY : UNIVERSE))return false;
+  }
+  for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    Grid input(dim,kind);const Grid before(input),wrong(dim+1,EMPTY);
+    bool caught=false;try { input.time_elapse_assign(wrong); }
+    catch (const std::invalid_argument&) { caught=true; }
+    if (!caught || input!=before || !input.OK())return false;
+    Grid_Generator_System zero_rows{dim};zero_rows.insert(grid_point());
+    const Grid zero(zero_rows);input.time_elapse_assign(zero);if (input!=before)return false;
+    input.time_elapse_assign(Grid(dim,EMPTY));if (!input.is_empty())return false;
+  }
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -392,4 +464,8 @@ BEGIN_MAIN
   DO_TEST(test11);
   DO_TEST_F8(test12);
   DO_TEST(lazy_time_elapse_operands);
+  DO_TEST(rational_velocity_steps_preserve_the_independently_eliminated_residue_system);
+  DO_TEST(affine_velocity_families_have_the_independently_derived_least_grid_closure);
+  DO_TEST(origin_and_universe_velocities_have_literal_identity_and_universe_effects);
+  DO_TEST(grid_time_elapse_degenerate_products_and_dimension_recovery_preserve_literal_sets);
 END_MAIN
