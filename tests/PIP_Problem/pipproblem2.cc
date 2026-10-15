@@ -20,6 +20,10 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
+#include <vector>
+#include <sstream>
+#include <stdexcept>
 
 namespace {
 
@@ -325,6 +329,515 @@ test16() {
   return ok;
 }
 
+
+#if PPL_GMP_INTEGERS
+
+// In each model x and y lie in [-4,4] (or y in [0,4]).
+// Their bounded original optimum is stable under the documented substitutions
+// for sufficiently large M. Only formal eventual returned values are tested.
+// Translation preserves each minimized coordinate; reflection reverses it.
+Linear_Expression
+big_original_coordinate(const Variable& variable, const Variable& big,
+                        int direction) {
+  if (direction == 0)
+    return Linear_Expression(variable);
+  return direction > 0 ? Linear_Expression(variable - big)
+                       : Linear_Expression(big - variable);
+}
+
+bool
+big_literal_feasible(int model, int x, int y, int p, int stage) {
+  if (x < -4 || x > 4 || y < (model == 6 ? 0 : -4) || y > 4
+      || (stage >= 1 && x < 0) || (stage >= 2 && x >= 0))
+    return false;
+  switch (model) {
+  case 0: return x >= p - 3 && y >= 2 - p;
+  case 1: return x + y >= p - 4 && 2*x - y >= -3;
+  case 2: return 2*x + 3*y == p - 4 && x - y <= 1;
+  case 3: return x + y <= p + 1 && 2*x - y <= 3;
+  case 4: return x + 2*y >= p - 2 && 3*x - y <= 4 && y <= p - 1;
+  case 5: return 2*x + y <= p && x - 2*y >= -3;
+  case 6: return x + 2*y >= p && 2*x - y >= -2;
+  case 7: return 2*x + 4*y == p - 3 && x + y >= -2;
+  default: return false;
+  }
+}
+
+bool
+big_literal_optimum(int model, int p, int x_direction, int y_direction,
+                    int stage, std::array<int, 2>& best) {
+  bool found = false;
+  // These 81 (or 45) integer pairs are the complete finite feasible domain,
+  // not candidates selected from the PIP result.
+  for (int x = -4; x <= 4; ++x) {
+    for (int y = model == 6 ? 0 : -4; y <= 4; ++y) {
+      if (!big_literal_feasible(model, x, y, p, stage))
+        continue;
+      if (!found
+          || (x_direction < 0 ? x > best[0] : x < best[0])
+          || (x == best[0]
+              && (y_direction < 0 ? y > best[1] : y < best[1]))) {
+        best = {{x, y}};
+        found = true;
+      }
+    }
+  }
+  return found;
+}
+
+Constraint_System
+big_model_rows(int model, int x_direction, int y_direction,
+               bool interleaved, bool reverse) {
+  const Variable X(interleaved ? 1 : 0);
+  const Variable Y(interleaved ? 3 : 1);
+  const Variable P(2);
+  const Variable M(interleaved ? 0 : 3);
+  const Linear_Expression x = big_original_coordinate(X, M, x_direction);
+  const Linear_Expression y = big_original_coordinate(Y, M, y_direction);
+  std::vector<Constraint> rows;
+  rows.push_back(P <= 5);
+  rows.push_back(x >= -4);
+  rows.push_back(x <= 4);
+  rows.push_back(y >= (model == 6 ? 0 : -4));
+  rows.push_back(y <= 4);
+  switch (model) {
+  case 0:
+    rows.push_back(x >= P - 3);
+    rows.push_back(y >= 2 - P);
+    break;
+  case 1:
+    rows.push_back(x + y >= P - 4);
+    rows.push_back(2*x - y >= -3);
+    break;
+  case 2:
+    rows.push_back(2*x + 3*y == P - 4);
+    rows.push_back(x - y <= 1);
+    break;
+  case 3:
+    rows.push_back(x + y <= P + 1);
+    rows.push_back(2*x - y <= 3);
+    break;
+  case 4:
+    rows.push_back(x + 2*y >= P - 2);
+    rows.push_back(3*x - y <= 4);
+    rows.push_back(y <= P - 1);
+    break;
+  case 5:
+    rows.push_back(2*x + y <= P);
+    rows.push_back(x - 2*y >= -3);
+    break;
+  case 6:
+    rows.push_back(x + 2*y >= P);
+    rows.push_back(2*x - y >= -2);
+    break;
+  case 7:
+    rows.push_back(2*x + 4*y == P - 3);
+    rows.push_back(x + y >= -2);
+    break;
+  }
+  Constraint_System result;
+  if (reverse) {
+    for (auto i = rows.rbegin(), end = rows.rend(); i != end; ++i)
+      result.insert(*i);
+  }
+  else {
+    for (const Constraint& row : rows)
+      result.insert(row);
+  }
+  return result;
+}
+
+PIP_Problem
+big_model_problem(int model, int x_direction, int y_direction,
+                  bool interleaved = false, bool reverse = false) {
+  const Variable P(2);
+  const Variable M(interleaved ? 0 : 3);
+  Variables_Set parameters;
+  parameters.insert(P);
+  parameters.insert(M);
+  const Constraint_System rows
+    = big_model_rows(model, x_direction, y_direction, interleaved, reverse);
+  PIP_Problem result(4, rows.begin(), rows.end(), parameters);
+  result.set_big_parameter_dimension(M.id());
+  return result;
+}
+
+
+struct Big_Affine {
+  mpz_class slope;
+  mpz_class constant;
+
+  Big_Affine(const mpz_class& a = 0, const mpz_class& b = 0)
+    : slope(a), constant(b) {
+  }
+};
+
+enum Big_Guard_Relation { BIG_EQUAL, BIG_NONSTRICT, BIG_STRICT };
+
+Big_Affine
+big_refine_affine(const Big_Affine& value,
+                  const mpz_class& factor, const mpz_class& residue) {
+  return Big_Affine(value.slope*factor,
+                    value.slope*residue + value.constant);
+}
+
+mpz_class
+big_floor_refinement_factor(const Big_Affine& numerator,
+                             const mpz_class& denominator) {
+  if (denominator <= 0)
+    throw std::logic_error("formal oracle: nonpositive denominator");
+  mpz_class common;
+  mpz_gcd(common.get_mpz_t(), numerator.slope.get_mpz_t(),
+          denominator.get_mpz_t());
+  return mpz_class(denominator / common);
+}
+
+Big_Affine
+big_affine_floor_divisible(const Big_Affine& numerator,
+                           const mpz_class& denominator) {
+  if (denominator <= 0 || numerator.slope % denominator != 0)
+    throw std::logic_error("formal oracle: indivisible floor slope");
+  Big_Affine result;
+  mpz_divexact(result.slope.get_mpz_t(), numerator.slope.get_mpz_t(),
+               denominator.get_mpz_t());
+  mpz_fdiv_q(result.constant.get_mpz_t(), numerator.constant.get_mpz_t(),
+              denominator.get_mpz_t());
+  return result;
+}
+
+bool
+big_eventual_guard(const Big_Affine& value, Big_Guard_Relation relation) {
+  const int leading = value.slope == 0
+    ? mpz_sgn(value.constant.get_mpz_t())
+    : mpz_sgn(value.slope.get_mpz_t());
+  if (relation == BIG_EQUAL)
+    return leading == 0;
+  return relation == BIG_STRICT ? leading > 0 : leading >= 0;
+}
+
+
+struct Big_Oracle_Stats {
+  unsigned long states = 0;
+  unsigned long leaf_progressions = 0;
+  unsigned long split_classes = 0;
+  mpz_class max_modulus = 1;
+};
+
+Big_Affine
+big_expression_value(const Linear_Expression& expression,
+                     const std::vector<Big_Affine>& values,
+                     const Variable& X, const Variable& Y) {
+  Big_Affine result(0, expression.inhomogeneous_term());
+  for (auto i = expression.begin(), end = expression.end(); i != end; ++i) {
+    // Returned guards, values and artificial numerators may use parameters
+    // only. Never silently substitute zero for an original unknown.
+    if (*i != 0 && (i.variable().id() == X.id() || i.variable().id() == Y.id()))
+      throw std::logic_error("formal oracle: nonparameter coefficient");
+    const Big_Affine& value = values.at(i.variable().id());
+    result.slope += *i * value.slope;
+    result.constant += *i * value.constant;
+  }
+  return result;
+}
+
+bool
+big_oracle_enter(Big_Oracle_Stats& stats,
+                  const std::vector<Big_Affine>& values, const Variable& M) {
+  const unsigned long capacity = 200000;
+  if (stats.states >= capacity) {
+    nout << "*** formal oracle capacity exhausted; no solver-defect claim ***"
+         << endl;
+    return false;
+  }
+  ++stats.states;
+  if (values.at(M.id()).slope > stats.max_modulus)
+    stats.max_modulus = values.at(M.id()).slope;
+  return true;
+}
+
+bool big_tree_values(const PIP_Tree_Node* node,
+                     std::vector<Big_Affine> values,
+                     const Variable& X, const Variable& Y, const Variable& M,
+                     int x_direction, int y_direction,
+                     bool expected_feasible, const std::array<int, 2>& expected,
+                     Big_Oracle_Stats& stats);
+
+bool
+big_node_after_artificials(const PIP_Tree_Node* node,
+                           const std::vector<Big_Affine>& values,
+                           const Variable& X, const Variable& Y,
+                           const Variable& M, int x_direction, int y_direction,
+                           bool expected_feasible,
+                           const std::array<int, 2>& expected,
+                           Big_Oracle_Stats& stats) {
+  bool guard = true;
+  const Constraint_System& constraints = node->constraints();
+  for (auto i = constraints.begin(), end = constraints.end(); i != end; ++i) {
+    const Big_Affine value
+      = big_expression_value(Linear_Expression(i->expression()), values, X, Y);
+    const Big_Guard_Relation relation = i->is_equality() ? BIG_EQUAL
+      : (i->is_strict_inequality() ? BIG_STRICT : BIG_NONSTRICT);
+    if (!big_eventual_guard(value, relation)) {
+      guard = false;
+      break;
+    }
+  }
+  if (const PIP_Decision_Node* decision = node->as_decision())
+    return big_tree_values(decision->child_node(guard), values, X, Y, M,
+                            x_direction, y_direction,
+                            expected_feasible, expected, stats);
+  ++stats.leaf_progressions;
+  if (!guard)
+    return !expected_feasible;
+  const PIP_Solution_Node* solution = node->as_solution();
+  if (solution == nullptr || !expected_feasible)
+    return false;
+  Big_Affine x = big_expression_value(solution->parametric_values(X), values, X, Y);
+  Big_Affine y = big_expression_value(solution->parametric_values(Y), values, X, Y);
+  const Big_Affine& big = values.at(M.id());
+  if (x_direction > 0) {
+    x.slope -= big.slope;
+    x.constant -= big.constant;
+  }
+  else if (x_direction < 0) {
+    x.slope = big.slope - x.slope;
+    x.constant = big.constant - x.constant;
+  }
+  if (y_direction > 0) {
+    y.slope -= big.slope;
+    y.constant -= big.constant;
+  }
+  else if (y_direction < 0) {
+    y.slope = big.slope - y.slope;
+    y.constant = big.constant - y.constant;
+  }
+  if (x.slope != 0 || y.slope != 0
+      || x.constant != expected[0] || y.constant != expected[1]) {
+    nout << "*** formal big-parameter value mismatch: x="
+         << x.slope << "*k+" << x.constant << ", y="
+         << y.slope << "*k+" << y.constant << " ***" << endl;
+    return false;
+  }
+  return true;
+}
+
+bool
+big_expand_artificials(
+    const PIP_Tree_Node* node,
+    PIP_Tree_Node::Artificial_Parameter_Sequence::const_iterator i,
+    const std::vector<Big_Affine>& values,
+    const Variable& X, const Variable& Y, const Variable& M,
+    int x_direction, int y_direction,
+    bool expected_feasible, const std::array<int, 2>& expected,
+    Big_Oracle_Stats& stats) {
+  if (!big_oracle_enter(stats, values, M))
+    return false;
+  if (i == node->art_parameter_end())
+    return big_node_after_artificials(
+      node, values, X, Y, M, x_direction, y_direction,
+      expected_feasible, expected, stats);
+  const Big_Affine numerator = big_expression_value(*i, values, X, Y);
+  const mpz_class denominator = i->denominator();
+  const mpz_class factor
+    = big_floor_refinement_factor(numerator, denominator);
+  const auto next = ++i;
+  const unsigned long remaining = 200000 - stats.states;
+  if (factor > remaining) {
+    nout << "*** formal oracle residue capacity exhausted; "
+         << "no solver-defect claim ***" << endl;
+    return false;
+  }
+  const unsigned long classes = factor.get_ui();
+  for (unsigned long j = 0; j < classes; ++j) {
+    // k = factor*t+j partitions every integer in the current progression.
+    // Refine M, all original parameters and every previous artificial value.
+    std::vector<Big_Affine> refined;
+    for (const Big_Affine& value : values)
+      refined.push_back(big_refine_affine(value, factor, mpz_class(j)));
+    refined.push_back(big_affine_floor_divisible(
+      big_refine_affine(numerator, factor, mpz_class(j)), denominator));
+    stats.split_classes += classes > 1 ? 1 : 0;
+    if (!big_expand_artificials(node, next, refined, X, Y, M,
+                                x_direction, y_direction,
+                                expected_feasible, expected, stats))
+      return false;
+  }
+  return true;
+}
+
+bool
+big_tree_values(const PIP_Tree_Node* node,
+                 std::vector<Big_Affine> values,
+                 const Variable& X, const Variable& Y, const Variable& M,
+                 int x_direction, int y_direction,
+                 bool expected_feasible, const std::array<int, 2>& expected,
+                 Big_Oracle_Stats& stats) {
+  if (!big_oracle_enter(stats, values, M))
+    return false;
+  if (node == nullptr) {
+    ++stats.leaf_progressions;
+    return !expected_feasible;
+  }
+  return big_expand_artificials(
+    node, node->art_parameter_begin(), values, X, Y, M,
+    x_direction, y_direction, expected_feasible, expected, stats);
+}
+
+bool
+big_check_values(PIP_Problem& problem, int model,
+                 int x_direction, int y_direction,
+                 bool interleaved = false, int stage = 0) {
+  const Variable X(interleaved ? 1 : 0);
+  const Variable Y(interleaved ? 3 : 1);
+  const Variable P(2);
+  const Variable M(interleaved ? 0 : 3);
+  if (problem.space_dimension() != 4
+      || problem.get_big_parameter_dimension() != M.id())
+    return false;
+  const PIP_Tree tree = problem.optimizing_solution();
+  if (!problem.OK() || (tree != nullptr && !tree->OK()))
+    return false;
+  // The contract makes M formal and arbitrarily big; no finite evaluation
+  // threshold of the returned representation is assumed. On each progression
+  // M=Q*k+r, floors are exact affine functions after complete residue splitting.
+  // Guards use eventual sign, and every eventual solution must recover the
+  // literal bounded optimum with zero slope. The finite set of parameter and
+  // residue cases has a common eventual threshold, whose value is immaterial.
+  Big_Oracle_Stats stats;
+  for (int p = 0; p <= 5; ++p) {
+    std::array<int, 2> expected = {{0, 0}};
+    const bool feasible
+      = big_literal_optimum(model, p, x_direction, y_direction, stage, expected);
+    std::vector<Big_Affine> values(4);
+    values.at(P.id()).constant = p;
+    values.at(M.id()).slope = 1;
+    if (!big_tree_values(tree, values, X, Y, M, x_direction, y_direction,
+                         feasible, expected, stats)) {
+      nout << "*** formal big-parameter model=" << model << ", p=" << p
+           << ", stage=" << stage << " ***" << endl;
+      return false;
+    }
+  }
+  nout << "*** formal oracle states=" << stats.states
+       << ", leaf_progressions=" << stats.leaf_progressions
+       << ", split_classes=" << stats.split_classes
+       << ", max_modulus=" << stats.max_modulus << " ***" << endl;
+  return true;
+}
+
+bool
+big_exercise_model(int model, int x_direction, int y_direction,
+                   bool interleaved = false) {
+  const std::array<PIP_Problem::Control_Parameter_Value, 3> cuts
+    = {{PIP_Problem::CUTTING_STRATEGY_FIRST,
+        PIP_Problem::CUTTING_STRATEGY_DEEPEST,
+        PIP_Problem::CUTTING_STRATEGY_ALL}};
+  const std::array<PIP_Problem::Control_Parameter_Value, 2> pivots
+    = {{PIP_Problem::PIVOT_ROW_STRATEGY_FIRST,
+        PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN}};
+  for (const auto cutting : cuts) {
+    for (const auto pivot : pivots) {
+      for (const bool reverse : std::array<bool, 2>{{false, true}}) {
+        PIP_Problem problem = big_model_problem(
+          model, x_direction, y_direction, interleaved, reverse);
+        problem.set_control_parameter(cutting);
+        problem.set_control_parameter(pivot);
+        if (!big_check_values(problem, model, x_direction, y_direction,
+                              interleaved))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool big_parameter_signed_box_lexical_minimum() {
+  return big_exercise_model(0, 1, 1);
+}
+
+bool big_parameter_coupled_signed_inequality_minimum() {
+  return big_exercise_model(1, 1, 1);
+}
+
+bool big_parameter_signed_equality_residue_minimum() {
+  return big_exercise_model(2, 1, 1);
+}
+
+bool big_parameter_reflection_lexical_maximum() {
+  return big_exercise_model(3, -1, -1);
+}
+
+bool big_parameter_mixed_minimum_then_maximum() {
+  return big_exercise_model(4, 1, -1);
+}
+
+bool big_parameter_mixed_maximum_then_minimum() {
+  return big_exercise_model(5, -1, 1);
+}
+
+bool big_parameter_one_signed_one_native_coordinate() {
+  return big_exercise_model(6, 1, 0);
+}
+
+bool big_parameter_parity_contexts_have_literal_empty_cells() {
+  return big_exercise_model(7, 1, 1);
+}
+
+bool big_parameter_interleaved_dimensions_preserve_variable_priority() {
+  return big_exercise_model(1, 1, 1, true)
+    && big_exercise_model(7, 1, 1, true);
+}
+
+bool
+big_parameter_owned_copy_assignment_and_swap_keep_literal_models() {
+  PIP_Problem original = big_model_problem(1, 1, 1);
+  if (!big_check_values(original, 1, 1, 1))
+    return false;
+  PIP_Problem copy(original);
+  PIP_Problem assigned;
+  assigned = original;
+  if (!big_check_values(copy, 1, 1, 1)
+      || !big_check_values(assigned, 1, 1, 1))
+    return false;
+  PIP_Problem reflected = big_model_problem(3, -1, -1, true);
+  if (!big_check_values(reflected, 3, -1, -1, true))
+    return false;
+  swap(assigned, reflected);
+  return big_check_values(assigned, 3, -1, -1, true)
+    && big_check_values(reflected, 1, 1, 1)
+    && big_check_values(original, 1, 1, 1);
+}
+
+bool
+big_parameter_incremental_cuts_refresh_the_owned_tree() {
+  PIP_Problem problem = big_model_problem(1, 1, 1);
+  if (!big_check_values(problem, 1, 1, 1))
+    return false;
+  const Variable X(0);
+  const Variable M(3);
+  problem.add_constraint(X - M >= 0);
+  if (!big_check_values(problem, 1, 1, 1, false, 1))
+    return false;
+  problem.add_constraint(X - M <= -1);
+  return big_check_values(problem, 1, 1, 1, false, 2);
+}
+
+bool
+big_parameter_machine_roundtrip_retains_owned_symbolic_optima() {
+  PIP_Problem original = big_model_problem(2, 1, 1, true);
+  if (!big_check_values(original, 2, 1, 1, true))
+    return false;
+  std::stringstream dump;
+  original.ascii_dump(dump);
+  PIP_Problem restored;
+  if (!restored.ascii_load(dump))
+    return false;
+  return big_check_values(restored, 2, 1, 1, true)
+    && big_check_values(original, 2, 1, 1, true);
+}
+
+#endif // PPL_GMP_INTEGERS
+
 } // namespace
 
 BEGIN_MAIN
@@ -344,4 +857,19 @@ BEGIN_MAIN
   DO_TEST(test14);
   DO_TEST(test15);
   DO_TEST_F8(test16);
+
+#if PPL_GMP_INTEGERS
+  DO_TEST(big_parameter_signed_box_lexical_minimum);
+  DO_TEST(big_parameter_coupled_signed_inequality_minimum);
+  DO_TEST(big_parameter_signed_equality_residue_minimum);
+  DO_TEST(big_parameter_reflection_lexical_maximum);
+  DO_TEST(big_parameter_mixed_minimum_then_maximum);
+  DO_TEST(big_parameter_mixed_maximum_then_minimum);
+  DO_TEST(big_parameter_one_signed_one_native_coordinate);
+  DO_TEST(big_parameter_parity_contexts_have_literal_empty_cells);
+  DO_TEST(big_parameter_interleaved_dimensions_preserve_variable_priority);
+  DO_TEST(big_parameter_owned_copy_assignment_and_swap_keep_literal_models);
+  DO_TEST(big_parameter_incremental_cuts_refresh_the_owned_tree);
+  DO_TEST(big_parameter_machine_roundtrip_retains_owned_symbolic_optima);
+#endif // PPL_GMP_INTEGERS
 END_MAIN
