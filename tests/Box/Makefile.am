@@ -349,3 +349,6 @@ intervalinput1_SOURCES = intervalinput1.cc
 
 ORIGINAL_TESTS += integerrefinementstatus1
 integerrefinementstatus1_SOURCES = integerrefinementstatus1.cc
+
+ORIGINAL_TESTS += affineboundarycontracts1
+affineboundarycontracts1_SOURCES = affineboundarycontracts1.cc
