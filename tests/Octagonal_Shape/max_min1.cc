@@ -21,6 +21,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -798,6 +799,196 @@ test20() {
   return ok;
 }
 
+
+// Literal value and set oracles for both overloads and both directions.
+// Failed empty/unbounded queries promise to leave these outputs untouched.
+bool
+check_literal_extrema_query(const TOctagonal_Shape& shape,
+                            const C_Polyhedron& literal,
+                            const Linear_Expression& expr,
+                            bool expected_success, int value) {
+  for (bool maximize : {false, true}) {
+    for (bool with_witness : {false, true}) {
+      for (bool initial_included : {false, true}) {
+        Coefficient n = 17, d = 19;
+        bool included = initial_included;
+        Generator witness = point(2*Variable(0)+3*Variable(1)+5*Variable(2));
+        const Generator saved_witness(witness);
+        const bool success = with_witness
+          ? (maximize ? shape.maximize(expr, n, d, included, witness)
+                      : shape.minimize(expr, n, d, included, witness))
+          : (maximize ? shape.maximize(expr, n, d, included)
+                      : shape.minimize(expr, n, d, included));
+        if (success != expected_success)
+          return false;
+        if (!success) {
+          if (n != 17 || d != 19 || included != initial_included
+              || (with_witness && witness != saved_witness))
+            return false;
+        }
+        else {
+          if (d <= 0 || n != value*d || !included)
+            return false;
+          if (with_witness) {
+            if ((!witness.is_point() && !witness.is_closure_point())
+                || witness.space_dimension() != shape.space_dimension()
+                || witness.divisor() <= 0
+                || !NNC_Polyhedron(literal).relation_with(witness)
+                     .implies(Poly_Gen_Relation::subsumes()))
+              return false;
+            Coefficient evaluated = expr.inhomogeneous_term()*witness.divisor();
+            for (dimension_type i = 0; i != shape.space_dimension(); ++i) {
+              const Variable v(i);
+              add_mul_assign(evaluated, expr.coefficient(v),
+                             witness.coefficient(v));
+            }
+            if (evaluated != value*witness.divisor())
+              return false;
+          }
+        }
+        if (!shape.OK() || C_Polyhedron(shape) != literal)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+Constraint_System
+constant_query_diagonal_rows() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System rows;
+  rows.insert(A-B == 1);
+  rows.insert(B-C == 2);
+  return rows;
+}
+
+bool
+zero_dimensional_universe_has_every_constant_extremum() {
+  const TOctagonal_Shape shape(0);
+  const C_Polyhedron literal(0);
+  for (int c : {-7, 0, 11})
+    if (!check_literal_extrema_query(shape, literal, Linear_Expression(c),
+                                     true, c))
+      return false;
+  return true;
+}
+
+bool
+constant_extrema_fail_on_empty_histories_without_changing_outputs() {
+  for (dimension_type dim : {0U, 1U, 3U}) {
+    for (bool pending : {false, true}) {
+      if (dim == 0 && pending)
+        continue;
+      TOctagonal_Shape shape(dim, pending ? UNIVERSE : EMPTY);
+      if (pending) {
+        shape.add_constraint(Variable(0) >= 0);
+        shape.add_constraint(Variable(0) <= -1);
+      }
+      const C_Polyhedron literal(dim, EMPTY);
+      for (int c : {-7, 0, 11}) {
+        Linear_Expression expr(c);
+        expr.set_space_dimension(dim);
+        if (!check_literal_extrema_query(shape, literal, expr, false, 0))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+unbounded_diagonal_has_attained_constant_affine_objectives() {
+  const Variable A(0), B(1), C(2);
+  const Constraint_System rows = constant_query_diagonal_rows();
+  const TOctagonal_Shape shape(rows);
+  const C_Polyhedron literal(rows);
+  // (A,B,C)=(t+3,t+2,t), hence 2A-3B+C=0 for every real t.
+  for (int c : {-7, 0, 11}) {
+    if (!check_literal_extrema_query(shape, literal, 2*A-3*B+C+c, true, c))
+      return false;
+    Linear_Expression constant(c);
+    constant.set_space_dimension(3);
+    if (!check_literal_extrema_query(shape, literal, constant, true, c))
+      return false;
+  }
+  return true;
+}
+
+bool
+constant_extrema_survive_free_projection_and_recovery_histories() {
+  const Variable A(0), B(1), C(2);
+  const Constraint_System rows = constant_query_diagonal_rows();
+  TOctagonal_Shape shape(rows);
+  const C_Polyhedron diagonal(rows);
+  if (!check_literal_extrema_query(shape, diagonal, 2*A-3*B+C+7, true, 7))
+    return false;
+  shape.unconstrain(A);
+  C_Polyhedron released(3);
+  released.add_constraint(B-C == 2);
+  if (!check_literal_extrema_query(shape, released, 2*A-3*B+C+7, false, 0)
+      || !check_literal_extrema_query(shape, released, Linear_Expression(-7),
+                                      true, -7))
+    return false;
+  shape.add_constraint(A-B == 1);
+  if (!check_literal_extrema_query(shape, diagonal, 2*A-3*B+C+7, true, 7))
+    return false;
+  Variables_Set all;
+  all.insert(A); all.insert(B); all.insert(C);
+  shape.remove_space_dimensions(all);
+  if (!check_literal_extrema_query(shape, C_Polyhedron(0),
+                                   Linear_Expression(11), true, 11))
+    return false;
+  shape = TOctagonal_Shape(0, EMPTY);
+  if (!check_literal_extrema_query(shape, C_Polyhedron(0, EMPTY),
+                                   Linear_Expression(11), false, 0))
+    return false;
+  shape = TOctagonal_Shape(3);
+  return check_literal_extrema_query(shape, C_Polyhedron(3),
+                                     Linear_Expression(-7), true, -7);
+}
+
+bool
+constant_extrema_reject_declared_dimension_mismatch() {
+  for (dimension_type dim : {0U, 1U, 3U}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const TOctagonal_Shape shape(dim, kind);
+      const C_Polyhedron literal(dim, kind);
+      Linear_Expression oversized(11);
+      oversized.set_space_dimension(dim+1);
+      for (bool maximize : {false, true}) {
+        for (bool with_witness : {false, true}) {
+          Coefficient n = 17, d = 19;
+          bool included = false;
+          Generator witness = point();
+          bool caught = false;
+          try {
+            if (with_witness) {
+              if (maximize) shape.maximize(oversized, n, d, included, witness);
+              else shape.minimize(oversized, n, d, included, witness);
+            }
+            else {
+              if (maximize) shape.maximize(oversized, n, d, included);
+              else shape.minimize(oversized, n, d, included);
+            }
+          }
+          catch (const std::invalid_argument&) { caught = true; }
+          // Output preservation is not promised after this exception.
+          // Do not inspect these output values; the next query uses fresh ones.
+          if (!caught || !shape.OK() || C_Polyhedron(shape) != literal)
+            return false;
+        }
+      }
+      Linear_Expression valid(11);
+      valid.set_space_dimension(dim);
+      if (!check_literal_extrema_query(shape, literal, valid,
+                                       kind == UNIVERSE, 11))
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -821,4 +1012,9 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(zero_dimensional_universe_has_every_constant_extremum);
+  DO_TEST(constant_extrema_fail_on_empty_histories_without_changing_outputs);
+  DO_TEST(unbounded_diagonal_has_attained_constant_affine_objectives);
+  DO_TEST(constant_extrema_survive_free_projection_and_recovery_histories);
+  DO_TEST(constant_extrema_reject_declared_dimension_mismatch);
 END_MAIN
