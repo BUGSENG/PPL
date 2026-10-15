@@ -336,6 +336,131 @@ test14() {
   return ok;
 }
 
+
+template <typename Interval_Type>
+bool open_box_product_closure_model() {
+  const Variable A(0), B(1), C(2);
+  for (unsigned flags = 0; flags != 16; ++flags) {
+    Box<Interval_Type> source(4);
+    source.add_constraint((flags & 1) != 0 ? A > -2 : A >= -2);
+    source.add_constraint((flags & 2) != 0 ? A < 3 : A <= 3);
+    source.add_constraint((flags & 4) != 0 ? B > -1 : B >= -1);
+    source.add_constraint((flags & 8) != 0 ? B < 2 : B <= 2);
+    source.add_constraint(C == 1);
+    const Box<Interval_Type> saved(source);
+    TOctagonal_Shape expected(4);
+    expected.add_constraint(A >= -2); expected.add_constraint(A <= 3);
+    expected.add_constraint(B >= -1); expected.add_constraint(B <= 2);
+    expected.add_constraint(C == 1);
+    for (Complexity_Class policy : {POLYNOMIAL_COMPLEXITY,
+                                   SIMPLEX_COMPLEXITY, ANY_COMPLEXITY}) {
+      const TOctagonal_Shape actual(source, policy);
+      if (!actual.OK() || actual != expected) return false;
+      // The closure contains every corner, including those excluded by
+      // the source's strict bounds. D remains a completely free real axis.
+      for (int a : {-2, 3})
+        for (int b : {-1, 2}) {
+          const Linear_Expression corner(a*A + b*B + C);
+          if (!actual.relation_with(point(corner)).implies(
+                 Poly_Gen_Relation::subsumes())) return false;
+        }
+    }
+    if (source != saved) return false;
+  }
+  return true;
+}
+bool strict_box_products_have_literal_closed_corners() {
+  return open_box_product_closure_model<Rational_Interval>()
+    && open_box_product_closure_model<rt_r_oc>();
+}
+
+template <typename Interval_Type>
+bool signed_box_rays_model() {
+  const Variable A(0), B(1), C(2);
+  for (bool open_a : {false, true})
+    for (bool open_b : {false, true}) {
+      Box<Interval_Type> source(4);
+      source.add_constraint(open_a ? A > -3 : A >= -3);
+      source.add_constraint(open_b ? B < 2 : B <= 2);
+      source.add_constraint(C == -1);
+      TOctagonal_Shape expected(4);
+      expected.add_constraint(A >= -3); expected.add_constraint(B <= 2);
+      expected.add_constraint(C == -1);
+      for (Complexity_Class policy : {POLYNOMIAL_COMPLEXITY,
+                                     SIMPLEX_COMPLEXITY, ANY_COMPLEXITY}) {
+        const TOctagonal_Shape actual(source, policy);
+        if (!actual.OK() || actual != expected
+            || !actual.relation_with(point(-3*A + 2*B - C)).implies(
+                 Poly_Gen_Relation::subsumes())
+            || !actual.relation_with(point(7*A - 5*B - C)).implies(
+                 Poly_Gen_Relation::subsumes())) return false;
+      }
+    }
+  return true;
+}
+bool mixed_box_rays_and_free_axes_keep_signed_integer_bounds() {
+  return signed_box_rays_model<Rational_Interval>()
+    && signed_box_rays_model<rt_r_oc>();
+}
+
+template <typename Interval_Type>
+bool latent_box_empty_conversion_model() {
+  const Variable A(0), B(1);
+  for (bool strict : {false, true}) {
+    Box<Interval_Type> source(4);
+    source.add_constraint(B == -2);
+    source.add_constraint(strict ? A > 1 : A >= 2);
+    source.add_constraint(A <= 1);
+    // Do not query emptiness before conversion. Closing each endpoint in
+    // isolation would incorrectly turn the strict case into A=1; the
+    // product is empty already and its closure remains empty.
+    for (Complexity_Class policy : {POLYNOMIAL_COMPLEXITY,
+                                   SIMPLEX_COMPLEXITY, ANY_COMPLEXITY}) {
+      const TOctagonal_Shape actual(source, policy), expected(4, EMPTY);
+      if (!actual.OK() || actual != expected) return false;
+    }
+    if (!source.is_empty()) return false;
+  }
+  return true;
+}
+bool empty_open_touching_box_is_not_replaced_by_its_endpoint() {
+  return latent_box_empty_conversion_model<Rational_Interval>()
+    && latent_box_empty_conversion_model<rt_r_oc>();
+}
+
+template <typename Interval_Type>
+bool owned_box_conversion_model() {
+  const Variable A(0), B(1), C(2);
+  TOctagonal_Shape owned(4, EMPTY), expected(4);
+  expected.add_constraint(A >= -2); expected.add_constraint(A <= 3);
+  expected.add_constraint(B >= 1); expected.add_constraint(B <= 4);
+  expected.add_constraint(C == 7);
+  {
+    Box<Interval_Type> source(4);
+    source.add_constraint(A > -2); source.add_constraint(A < 3);
+    source.add_constraint(B >= 1); source.add_constraint(B < 4);
+    source.add_constraint(C == 7);
+    const TOctagonal_Shape first(source, SIMPLEX_COMPLEXITY);
+    owned = first;
+    source.affine_image(A, A + 1);
+    source.remove_higher_space_dimensions(3);
+    TOctagonal_Shape changed(3);
+    changed.add_constraint(A >= -1); changed.add_constraint(A <= 4);
+    changed.add_constraint(B >= 1); changed.add_constraint(B <= 4);
+    changed.add_constraint(C == 7);
+    const TOctagonal_Shape converted_again(source, POLYNOMIAL_COMPLEXITY);
+    if (converted_again != changed || first != expected) return false;
+  }
+  const TOctagonal_Shape copied(owned);
+  owned.add_constraint(A <= 0);
+  TOctagonal_Shape cut(expected); cut.add_constraint(A <= 0);
+  return owned.OK() && copied.OK() && owned == cut && copied == expected;
+}
+bool box_conversion_results_own_bounds_after_donor_edits_and_destruction() {
+  return owned_box_conversion_model<Rational_Interval>()
+    && owned_box_conversion_model<rt_r_oc>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -353,4 +478,8 @@ BEGIN_MAIN
   DO_TEST(test12);
   DO_TEST(test13);
   DO_TEST(test14);
+  DO_TEST(strict_box_products_have_literal_closed_corners);
+  DO_TEST(mixed_box_rays_and_free_axes_keep_signed_integer_bounds);
+  DO_TEST(empty_open_touching_box_is_not_replaced_by_its_endpoint);
+  DO_TEST(box_conversion_results_own_bounds_after_donor_edits_and_destruction);
 END_MAIN
