@@ -288,7 +288,7 @@ public:
     const Derived& c = static_cast<const Derived&>(*this);
     Result rel1;
     if (c.rel() != V_EQ) {
-      rel2 = convert(to2);
+      rel2 = convert_real(to2);
       return V_LGE;
     }
     rel2 = assign_r(to2, c.value(), ROUND_UP);

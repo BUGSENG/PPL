@@ -1483,6 +1483,16 @@ native_constraint_finite_extreme_upper_cutoffs() {
 }
 
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+bool two_output_relation_conversion() {
+  mpq_class cutoff(3, 2), lower(17), upper(19);
+  const I_Constraint<mpq_class, By_Value> constraint(V_LE, cutoff);
+  Result upper_relation = V_EMPTY;
+  const Result lower_relation
+    = constraint.convert_real(lower, upper_relation, upper);
+  return lower_relation == V_LGE && upper_relation == V_LE && upper == cutoff;
+}
+
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -1549,4 +1559,5 @@ BEGIN_MAIN
   DO_TEST(native_constraint_unrepresentable_disequalities<long double>);
   DO_TEST(native_constraint_finite_extreme_upper_cutoffs<long double>);
 #endif // PPL_SUPPORTED_LONG_DOUBLE
+  DO_TEST(two_output_relation_conversion);
 END_MAIN
