@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <vector>
 
 #include "files.hh"
 #include <string>
@@ -734,6 +735,149 @@ mip_working_state_tag_rejections() {
   return ok;
 }
 
+
+// A shorter token prefix models a genuinely interrupted dump, not invented
+// bookkeeping. Failed destinations are only destroyed, never inspected.
+template <typename Problem>
+bool every_incomplete_solver_dump_prefix(const Problem& original) {
+  std::ostringstream dump;
+  original.ascii_dump(dump);
+  std::istringstream tokenizer(dump.str());
+  std::vector<std::string> tokens;
+  for (std::string token; tokenizer >> token; ) tokens.push_back(token);
+  if (tokens.empty() || !original.OK()) return false;
+  std::string complete;
+  for (const auto& token : tokens) complete += token + " ";
+  const std::string sentinel("complete_dump_boundary_sentinel");
+  std::istringstream complete_input(complete + sentinel);
+  Problem restored;
+  std::string trailing, extra;
+  if (!restored.ascii_load(complete_input) || !restored.OK()
+      || !(complete_input >> trailing) || trailing != sentinel
+      || (complete_input >> extra)) return false;
+  std::string prefix;
+  for (const auto& token : tokens) {
+    std::istringstream interrupted(prefix);
+    Problem rejected;
+    if (rejected.ascii_load(interrupted)) return false;
+    prefix += token + " ";
+  }
+  nout << "Checked " << tokens.size()
+       << " incomplete authentic token prefixes." << endl;
+  return original.OK();
+}
+
+bool mip_orthant_negative_minimum_and_positive_maximum_are_unbounded() {
+  const Variable A(0);
+  Constraint_System nonnegative; nonnegative.insert(A >= 0);
+  for (const auto pricing : {MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+                             MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+                             MIP_Problem::PRICING_TEXTBOOK}) {
+    for (bool minimize : {false, true}) {
+      const Linear_Expression objective = minimize ? -A : Linear_Expression(A);
+      MIP_Problem problem(1, nonnegative.begin(), nonnegative.end(), objective,
+                           minimize ? MINIMIZATION : MAXIMIZATION);
+      problem.set_control_parameter(pricing);
+      if (problem.solve() != UNBOUNDED_MIP_PROBLEM) return false;
+      const Generator& feasible = problem.feasible_point();
+      if (!feasible.OK() || !feasible.is_point() || feasible.space_dimension() != 1
+          || feasible.divisor() <= 0 || feasible.coefficient(A) < 0
+          || !problem.OK()) return false;
+    }
+  }
+  return true;
+}
+bool mip_orthant_opposite_objective_directions_attain_literal_zero() {
+  const Variable A(0);
+  Constraint_System nonnegative; nonnegative.insert(A >= 0);
+  for (const auto pricing : {MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+                             MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+                             MIP_Problem::PRICING_TEXTBOOK}) {
+    for (bool minimize : {false, true}) {
+      const Linear_Expression objective = minimize ? Linear_Expression(A) : -A;
+      MIP_Problem problem(1, nonnegative.begin(), nonnegative.end(), objective,
+                           minimize ? MINIMIZATION : MAXIMIZATION);
+      problem.set_control_parameter(pricing);
+      if (!loaded_mip_optimum(problem, point(0*A), 0)) return false;
+    }
+  }
+  return true;
+}
+MIP_Problem literal_phase_one_feasible_model() {
+  const Variable A(0);
+  Constraint_System rows; rows.insert(4*A >= 5); rows.insert(4*A <= 13);
+  return MIP_Problem(1, rows.begin(), rows.end(), A, MINIMIZATION);
+}
+bool authentic_phase_one_snapshot(const MIP_Problem& original,
+                                  MIP_Problem& restored) {
+  std::ostringstream dump; original.ascii_dump(dump);
+  if (dump.str().find("\nstatus: SATISFIABLE\n") == std::string::npos)
+    return false;
+  std::istringstream input(dump.str() + " phase_one_boundary_sentinel");
+  std::string sentinel, extra;
+  return restored.ascii_load(input) && restored.OK()
+    && (input >> sentinel) && sentinel == "phase_one_boundary_sentinel"
+    && !(input >> extra);
+}
+bool mip_authentic_phase_one_satisfiable_state_roundtrips_before_optimization() {
+  const Variable A(0);
+  for (const auto pricing : {MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+                             MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+                             MIP_Problem::PRICING_TEXTBOOK}) {
+    auto original = literal_phase_one_feasible_model();
+    original.set_control_parameter(pricing);
+    if (!original.is_satisfiable() || !original.OK()) return false;
+    const Generator& feasible = original.feasible_point();
+    if (feasible.divisor() <= 0 || 4*feasible.coefficient(A) < 5*feasible.divisor()
+        || 4*feasible.coefficient(A) > 13*feasible.divisor()) return false;
+    MIP_Problem restored;
+    if (!authentic_phase_one_snapshot(original, restored)
+        || !loaded_mip_optimum(restored, point(5*A, 4), 5, 4)
+        || !loaded_mip_optimum(original, point(5*A, 4), 5, 4)) return false;
+  }
+  return true;
+}
+bool mip_satisfiable_snapshot_copies_keep_independent_pending_cut_histories() {
+  const Variable A(0);
+  auto original = literal_phase_one_feasible_model();
+  if (!original.is_satisfiable()) return false;
+  MIP_Problem restored;
+  if (!authentic_phase_one_snapshot(original, restored)) return false;
+  const MIP_Problem saved(restored);
+  restored.add_constraint(2*A >= 3);
+  MIP_Problem pending_copy(restored), independent(saved);
+  return loaded_mip_optimum(restored, point(3*A, 2), 3, 2)
+    && loaded_mip_optimum(pending_copy, point(3*A, 2), 3, 2)
+    && loaded_mip_optimum(independent, point(5*A, 4), 5, 4)
+    && loaded_mip_optimum(original, point(5*A, 4), 5, 4);
+}
+bool mip_incomplete_fresh_zero_dimensional_dump_prefixes_are_rejected() {
+  const MIP_Problem fresh;
+  return every_incomplete_solver_dump_prefix(fresh);
+}
+bool mip_incomplete_phase_one_satisfiable_dump_prefixes_are_rejected() {
+  auto source = literal_phase_one_feasible_model();
+  if (!source.is_satisfiable()) return false;
+  MIP_Problem restored;
+  return authentic_phase_one_snapshot(source, restored)
+    && every_incomplete_solver_dump_prefix(source);
+}
+bool mip_incomplete_optimized_integer_dump_prefixes_are_rejected() {
+  const Variable A(0);
+  Constraint_System rows; rows.insert(A >= 0); rows.insert(2*A <= 5);
+  MIP_Problem source(1, rows.begin(), rows.end(), A, MAXIMIZATION);
+  source.add_to_integer_space_dimensions(Variables_Set(A));
+  return loaded_mip_optimum(source, point(2*A), 2)
+    && every_incomplete_solver_dump_prefix(source);
+}
+bool mip_incomplete_unbounded_dump_prefixes_are_rejected() {
+  const Variable A(0);
+  Constraint_System rows; rows.insert(A >= 0);
+  MIP_Problem source(1, rows.begin(), rows.end(), -A, MINIMIZATION);
+  return source.solve() == UNBOUNDED_MIP_PROBLEM
+    && every_incomplete_solver_dump_prefix(source);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -763,4 +907,12 @@ BEGIN_MAIN
   DO_TEST(mip_numeric_field_rejections);
   DO_TEST(mip_state_enum_rejections);
   DO_TEST(mip_working_state_tag_rejections);
+  DO_TEST(mip_orthant_negative_minimum_and_positive_maximum_are_unbounded);
+  DO_TEST(mip_orthant_opposite_objective_directions_attain_literal_zero);
+  DO_TEST(mip_authentic_phase_one_satisfiable_state_roundtrips_before_optimization);
+  DO_TEST(mip_satisfiable_snapshot_copies_keep_independent_pending_cut_histories);
+  DO_TEST(mip_incomplete_fresh_zero_dimensional_dump_prefixes_are_rejected);
+  DO_TEST(mip_incomplete_phase_one_satisfiable_dump_prefixes_are_rejected);
+  DO_TEST(mip_incomplete_optimized_integer_dump_prefixes_are_rejected);
+  DO_TEST(mip_incomplete_unbounded_dump_prefixes_are_rejected);
 END_MAIN
