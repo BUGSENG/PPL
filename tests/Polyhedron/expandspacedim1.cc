@@ -392,6 +392,74 @@ expansion_cached_affine_equality() {
 
 } // namespace
 
+
+namespace {
+bool expansion_rejects_invalid_axes_even_for_zero_copies_or_empty_inputs() {
+  for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE})
+    for (dimension_type copies : {0U,2U}) {
+      C_Polyhedron actual(dim,kind);const C_Polyhedron before(actual);
+      bool caught=false;try { actual.expand_space_dimension(Variable(dim),copies); }
+      catch (const std::invalid_argument&) { caught=true; }
+      if (!caught || actual!=before)return false;
+      if (dim>0) {
+        actual.expand_space_dimension(Variable(dim-1),copies);
+        if (actual!=C_Polyhedron(dim+copies,kind) || !actual.OK())return false;
+      }
+    }
+  return true;
+}
+bool expansion_overflow_is_rejected_before_allocating_and_preserves_the_source() {
+  const Variable A(0);
+  for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    C_Polyhedron actual(2,kind);const C_Polyhedron before(actual);
+    bool caught=false;
+    try { actual.expand_space_dimension(A,C_Polyhedron::max_space_dimension()-1); }
+    catch (const std::length_error&) { caught=true; }
+    if (!caught || actual!=before)return false;
+    actual.expand_space_dimension(A,1);
+    if (actual!=C_Polyhedron(3,kind) || !actual.OK())return false;
+  }
+  return true;
+}
+bool strict_relational_fibers_expand_into_independent_copies_with_shared_parameters() {
+  const Variable A(0),B(1),C(2),D(3),E(4);
+  for (bool lower_open : {false,true}) for (bool upper_open : {false,true}) {
+    NNC_Polyhedron actual(3),expected(5);
+    actual.add_constraint(lower_open ? A+B>0 : A+B>=0);
+    actual.add_constraint(upper_open ? A-B<2 : A-B<=2);
+    actual.add_constraint(B>=-1);actual.add_constraint(B<=1);actual.add_constraint(C==7);
+    actual.expand_space_dimension(A,2);
+    for (Variable v : {A,D,E}) {
+      expected.add_constraint(lower_open ? v+B>0 : v+B>=0);
+      expected.add_constraint(upper_open ? v-B<2 : v-B<=2);
+    }
+    expected.add_constraint(B>=-1);expected.add_constraint(B<=1);expected.add_constraint(C==7);
+    // At B=0, copies1/2 and3/2 coexist: expansion does not impose equality.
+    const Generator independent=point(A+14*C+3*D+E,2);
+    if (actual!=expected || !actual.relation_with(independent).implies(Poly_Gen_Relation::subsumes())
+        || !actual.OK())return false;
+  }
+  return true;
+}
+bool latent_empty_and_signed_affine_expansion_histories_keep_literal_dimensions() {
+  const Variable A(0),B(1),C(2),D(3),E(4);
+  for (dimension_type copies : {0U,1U,2U}) {
+    C_Polyhedron empty(3);empty.add_constraint(A==1);empty.add_constraint(A==2);
+    empty.expand_space_dimension(B,copies);
+    if (empty!=C_Polyhedron(3+copies,EMPTY) || !empty.OK())return false;
+  }
+  for (int sign : {-1,1}) {
+    NNC_Polyhedron actual(3),expected(5);
+    actual.add_constraint(sign*(A-2*B-3)==0);actual.add_constraint(B>-1);actual.add_constraint(B<2);
+    actual.minimized_generators();actual.expand_space_dimension(A,2);
+    for (Variable v : {A,D,E})expected.add_constraint(v-2*B==3);
+    expected.add_constraint(B>-1);expected.add_constraint(B<2);
+    if (actual!=expected || !actual.OK())return false;
+  }
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -408,4 +476,8 @@ BEGIN_MAIN
   DO_TEST(expansion_affine_copy_then_project_original);
   DO_TEST(expansion_mixed_sign_equality);
   DO_TEST(expansion_cached_affine_equality);
+  DO_TEST(expansion_rejects_invalid_axes_even_for_zero_copies_or_empty_inputs);
+  DO_TEST(expansion_overflow_is_rejected_before_allocating_and_preserves_the_source);
+  DO_TEST(strict_relational_fibers_expand_into_independent_copies_with_shared_parameters);
+  DO_TEST(latent_empty_and_signed_affine_expansion_histories_keep_literal_dimensions);
 END_MAIN
