@@ -270,6 +270,86 @@ test09() {
   return false;
 }
 
+
+Product literal_separated_product() {
+  const Variable A(0), B(1), C(2);
+  Product result(4);
+  result.refine_with_constraint(A >= 0);
+  result.refine_with_constraint(A <= 3);
+  result.refine_with_constraint(B == A + 1);
+  result.refine_with_congruence((C %= 1) / 2);
+  return result;
+}
+Product literal_cylinder_product(bool release_a, bool release_b, bool release_c) {
+  const Variable A(0), B(1), C(2);
+  Product result(4);
+  if (!release_a) {
+    result.refine_with_constraint(A >= 0);
+    result.refine_with_constraint(A <= 3);
+  }
+  if (!release_b) {
+    if (!release_a) result.refine_with_constraint(B == A + 1);
+    else {
+      result.refine_with_constraint(B >= 1);
+      result.refine_with_constraint(B <= 4);
+    }
+  }
+  if (!release_c) result.refine_with_congruence((C %= 1) / 2);
+  return result;
+}
+
+bool product_cylindrification_releases_equalities_with_literal_remaining_bounds() {
+  const Product input = literal_separated_product();
+  for (dimension_type axis : {dimension_type(0), dimension_type(1)}) {
+    Product result(input);
+    result.unconstrain(Variable(axis));
+    if (result != literal_cylinder_product(axis == 0, axis == 1, false)
+        || result.constrains(Variable(axis)) || !result.constrains(Variable(2))) return false;
+  }
+  return input == literal_separated_product() && input.OK();
+}
+bool product_multi_axis_cylinders_keep_independent_modular_factors() {
+  const Variable A(0), B(1), C(2);
+  Product input = literal_separated_product();
+  Variables_Set release; release.insert(A); release.insert(B);
+  input.unconstrain(release);
+  if (input != literal_cylinder_product(true, true, false)
+      || input.constrains(A) || input.constrains(B) || !input.constrains(C)) return false;
+  input.unconstrain(C);
+  return input == Product(4, UNIVERSE) && !input.constrains(C) && input.OK();
+}
+bool product_partial_reordering_maps_bounded_and_discrete_factors() {
+  const Variable A(0), B(1);
+  const Product input = literal_separated_product();
+  Product mapped(input);
+  Partial_Function select; select.insert(1, 1); select.insert(2, 0);
+  mapped.map_space_dimensions(select);
+  Product expected(2);
+  expected.refine_with_constraint(B >= 1);
+  expected.refine_with_constraint(B <= 4);
+  expected.refine_with_congruence((A %= 1) / 2);
+  return mapped.space_dimension() == 2 && mapped == expected
+    && input == literal_separated_product() && mapped.OK() && expected.OK();
+}
+bool product_empty_universe_and_identity_projection_histories() {
+  for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+    Product input(4, kind);
+    input.unconstrain(Variable(0));
+    Variables_Set release; release.insert(Variable(1)); release.insert(Variable(2));
+    input.unconstrain(release);
+    if (input != Product(4, kind)) return false;
+    Partial_Function identity;
+    for (dimension_type i = 0; i != 4; ++i) identity.insert(i, i);
+    input.map_space_dimensions(identity);
+    if (input != Product(4, kind) || !input.OK()) return false;
+    Partial_Function empty;
+    input.map_space_dimensions(empty);
+    input.unconstrain(Variables_Set());
+    if (input.space_dimension() != 0 || input != Product(0, kind) || !input.OK()) return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -282,4 +362,8 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(product_cylindrification_releases_equalities_with_literal_remaining_bounds);
+  DO_TEST(product_multi_axis_cylinders_keep_independent_modular_factors);
+  DO_TEST(product_partial_reordering_maps_bounded_and_discrete_factors);
+  DO_TEST(product_empty_universe_and_identity_projection_histories);
 END_MAIN
