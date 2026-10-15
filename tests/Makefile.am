@@ -205,3 +205,11 @@ TESTS += arithmeticboundaries1
 check_PROGRAMS += arithmeticboundaries1
 arithmeticboundaries1_SOURCES = arithmeticboundaries1.cc
 arithmeticboundaries1_LDADD = $(float1_LDADD)
+
+# Native-format conversion tests need at least one supported floating type.
+if SUPPORTED_SOME_FLOATING_POINT_TYPE
+TESTS += nativefloatrelations1
+check_PROGRAMS += nativefloatrelations1
+nativefloatrelations1_SOURCES = nativefloatrelations1.cc
+nativefloatrelations1_LDADD = $(float1_LDADD)
+endif !SUPPORTED_SOME_FLOATING_POINT_TYPE
