@@ -623,6 +623,68 @@ rational_affine_hyperplane_generator_orientations() {
 
 } // namespace
 
+
+namespace {
+Grid coupled_rational_query_grid() {
+  const Variable A(0),B(1),C(2);Grid result(3,EMPTY);
+  result.add_grid_generator(grid_point(6*A+4*B-3*C,12));
+  result.add_grid_generator(parameter(4*A+3*B,6));
+  result.add_grid_generator(parameter(2*A-4*B+9*C,12));
+  return result;
+}
+
+bool coupled_lattice_points_have_independent_integer_coordinates_and_affine_obstructions() {
+  const Variable A(0),B(1),C(2);const Grid input(coupled_rational_query_grid()),saved(input);
+  for (int n : {-2,-1,0,1,2})for (int m : {-2,-1,0,1,2}) {
+    const Grid_Generator member=grid_point((6+8*n+2*m)*A+(4+6*n-4*m)*B+(-3+9*m)*C,12);
+    if (input.relation_with(member)!=Poly_Gen_Relation::subsumes())return false;
+  }
+  // Adding e_A changes27A-36B-22C from7 to34, so it leaves the plane.
+  const Grid_Generator outside=grid_point(18*A+4*B-3*C,12);
+  return input.relation_with(outside)==Poly_Gen_Relation::nothing()
+    && input==saved && input.OK();
+}
+bool rational_parameter_membership_distinguishes_integer_steps_from_continuous_lines() {
+  const Variable A(0),B(1),C(2);const Grid input(coupled_rational_query_grid()),saved(input);
+  for (int n : {-2,-1,0,1,2})for (int m : {-2,-1,0,1,2}) {
+    const Grid_Generator step=parameter((8*n+2*m)*A+(6*n-4*m)*B+9*m*C,12);
+    if (input.relation_with(step)!=Poly_Gen_Relation::subsumes())return false;
+  }
+  // Independent u,v coordinates force u/2 to have a noninteger first index.
+  return input.relation_with(parameter(4*A+3*B,12))==Poly_Gen_Relation::nothing()
+    && input.relation_with(grid_line(4*A+3*B))==Poly_Gen_Relation::nothing()
+    && input.relation_with(grid_line(2*A-4*B+9*C))==Poly_Gen_Relation::nothing()
+    && input==saved && input.OK();
+}
+bool releasing_one_lattice_direction_leaves_the_other_index_discrete() {
+  const Variable A(0),B(1),C(2);Grid input(coupled_rational_query_grid());
+  input.add_grid_generator(grid_line(4*A+3*B));const Grid saved(input);
+  const Grid_Generator on=grid_point(10*A+7*B-3*C,12);
+  // Use integral numerators for p+v/2: (14,4,3)/24.
+  const Grid_Generator half_v=grid_point(14*A+4*B+3*C,24);
+  return input.relation_with(on)==Poly_Gen_Relation::subsumes()
+    && input.relation_with(parameter(4*A+3*B,12))==Poly_Gen_Relation::subsumes()
+    && input.relation_with(grid_line(4*A+3*B))==Poly_Gen_Relation::subsumes()
+    && input.relation_with(half_v)==Poly_Gen_Relation::nothing()
+    && input.relation_with(parameter(2*A-4*B+9*C,24))==Poly_Gen_Relation::nothing()
+    && input==saved && input.OK();
+}
+bool polyhedron_generator_queries_respect_discrete_steps_and_reject_wrong_dimensions() {
+  const Variable A(0),B(1),C(2);Grid input(coupled_rational_query_grid());const Grid saved(input);
+  for (bool closure : {false,true}) {
+    const Generator member=closure ? closure_point(6*A+4*B-3*C,12) : point(6*A+4*B-3*C,12);
+    if (input.relation_with(member)!=Poly_Gen_Relation::subsumes())return false;
+  }
+  if (input.relation_with(ray(4*A+3*B))!=Poly_Gen_Relation::nothing())return false;
+  const Grid_Generator wrong=grid_point(Variable(3));bool caught=false;
+  try { input.relation_with(wrong); }catch (const std::invalid_argument&) { caught=true; }
+  if (!caught || input!=saved)return false;
+  input.add_grid_generator(grid_line(4*A+3*B));
+  return input.relation_with(ray(4*A+3*B))==Poly_Gen_Relation::subsumes()
+    && input.relation_with(line(4*A+3*B))==Poly_Gen_Relation::subsumes() && input.OK();
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -654,4 +716,8 @@ BEGIN_MAIN
   DO_TEST(relation_refresh_after_line_extension);
   DO_TEST(empty_point_then_lattice_relation_history);
   DO_TEST(rational_affine_hyperplane_generator_orientations);
+  DO_TEST(coupled_lattice_points_have_independent_integer_coordinates_and_affine_obstructions);
+  DO_TEST(rational_parameter_membership_distinguishes_integer_steps_from_continuous_lines);
+  DO_TEST(releasing_one_lattice_direction_leaves_the_other_index_discrete);
+  DO_TEST(polyhedron_generator_queries_respect_discrete_steps_and_reject_wrong_dimensions);
 END_MAIN
