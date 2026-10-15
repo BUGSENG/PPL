@@ -22,10 +22,12 @@ site: http://bugseng.com/products/ppl/ . */
 #include <type_traits>
 #include "Coefficient_relocation.hh"
 #include <array>
+#include <climits>
 #include <memory>
 #include <new>
 #include <limits>
 #include <string>
+#include <stdexcept>
 #include "GMP_Integer_defs.hh"
 
 namespace {
@@ -404,6 +406,386 @@ signed_unsigned_comparisons_mixed_widths() {
     && signed_unsigned_comparisons_other_widths<long long>();
 }
 
+memory_size_type
+minimum_integer_payload_bytes(unsigned significant_bits) {
+  // Information carried by the mathematical value gives a byte lower bound;
+  // no limb count, allocation field or GMP capacity formula is inspected.
+  return (significant_bits + CHAR_BIT - 1) / CHAR_BIT;
+}
+
+bool
+gmp_integer_owned_memory_after_donor_release() {
+  mpz_class donor = 1;
+  donor <<= 4096;
+  donor += 3;
+  const mpz_class copy(donor);
+  const memory_size_type minimum = minimum_integer_payload_bytes(4097);
+  if (external_memory_in_bytes(donor) < minimum
+      || external_memory_in_bytes(copy) < minimum
+      || total_memory_in_bytes(donor)
+         != sizeof(donor) + external_memory_in_bytes(donor)
+      || total_memory_in_bytes(copy)
+         != sizeof(copy) + external_memory_in_bytes(copy))
+    return false;
+  {
+    mpz_class empty;
+    donor.swap(empty);
+  }
+  // The only owning donor storage has now been released. The copied value
+  // has bits 4096, one and zero set, and no other bits.
+  if (donor != 0 || mpz_sizeinbase(copy.get_mpz_t(), 2) != 4097
+      || mpz_popcount(copy.get_mpz_t()) != 3
+      || !mpz_tstbit(copy.get_mpz_t(), 4096)
+      || !mpz_tstbit(copy.get_mpz_t(), 1)
+      || !mpz_tstbit(copy.get_mpz_t(), 0))
+    return false;
+  return external_memory_in_bytes(copy) >= minimum
+    && total_memory_in_bytes(donor)
+       == sizeof(donor) + external_memory_in_bytes(donor);
+}
+
+bool
+gmp_rational_owned_memory_after_donor_release() {
+  mpz_class power = 1;
+  power <<= 4096;
+  mpq_class donor(power + 3, power + 1);
+  donor.canonicalize();
+  const mpq_class copy(donor);
+  // The odd numerator and denominator differ by two, so they are coprime.
+  // Each needs 4097 bits; the two independent integers need both payloads.
+  const memory_size_type minimum = 2 * minimum_integer_payload_bytes(4097);
+  if (external_memory_in_bytes(copy) < minimum
+      || total_memory_in_bytes(copy)
+         != sizeof(copy) + external_memory_in_bytes(copy))
+    return false;
+  {
+    mpq_class empty;
+    donor.swap(empty);
+  }
+  return donor == 0 && copy.get_num() == power + 3
+    && copy.get_den() == power + 1
+    && external_memory_in_bytes(copy) >= minimum
+    && total_memory_in_bytes(donor)
+       == sizeof(donor) + external_memory_in_bytes(donor);
+}
+
+bool
+checked_number_owned_memory_observers() {
+  using Checked_Integer
+    = Checked_Number<mpz_class, Debug_WRD_Extended_Number_Policy>;
+  using Checked_Rational
+    = Checked_Number<mpq_class, Debug_WRD_Extended_Number_Policy>;
+  mpz_class power = 1;
+  power <<= 2048;
+  const mpz_class integer_value = power + 1;
+  mpq_class rational_value(power + 3, power + 1);
+  rational_value.canonicalize();
+  const Checked_Integer integer(integer_value, ROUND_NOT_NEEDED);
+  const Checked_Rational rational(rational_value, ROUND_NOT_NEEDED);
+  const memory_size_type integer_minimum = minimum_integer_payload_bytes(2049);
+  return integer.raw_value() == integer_value
+    && rational.raw_value() == rational_value
+    && external_memory_in_bytes(integer) >= integer_minimum
+    && external_memory_in_bytes(rational) >= 2 * integer_minimum
+    && total_memory_in_bytes(integer)
+       == sizeof(integer) + external_memory_in_bytes(integer)
+    && total_memory_in_bytes(rational)
+       == sizeof(rational) + external_memory_in_bytes(rational);
+}
+
+
+// Supply only the default needed by the value factories.  All exceptional
+// result handling remains that of the production extended-number policy.
+struct Factory_Extended_Policy : Extended_Number_Policy {
+  static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_IGNORE;
+};
+
+template <bool Infinity, bool NaN>
+struct Limits_Capability_Policy : Factory_Extended_Policy {
+  static constexpr bool has_infinity = Infinity;
+  static constexpr bool has_nan = NaN;
+};
+
+template <typename Number>
+bool
+factory_special_matches(const Number& value, int kind) {
+  // A NaN is unordered; never use equality as its value oracle.
+  if (kind == 2)
+    return is_not_a_number(value) && !is_minus_infinity(value)
+      && !is_plus_infinity(value) && value.classify(true, true, true) == V_NAN;
+  const Result expected = kind < 0 ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY;
+  return !is_not_a_number(value)
+    && is_minus_infinity(value) == (kind < 0)
+    && is_plus_infinity(value) == (kind > 0)
+    && infinity_sign(value) == kind
+    && value.classify(true, true, true) == expected;
+}
+
+template <typename Raw>
+bool
+infinity_factory_for_type() {
+  using Number = Checked_Number<Raw, Factory_Extended_Policy>;
+  const Number minus = minus_infinity<Number>();
+  const Number plus = plus_infinity<Number>();
+  const Number minus_copy(minus), plus_copy(plus);
+  if (!factory_special_matches(minus, -1)
+      || !factory_special_matches(plus, 1))
+    return false;
+  for (int literal : {0, 1, 19}) {
+    const Number finite(literal, ROUND_NOT_NEEDED);
+    if (!(minus < finite) || !(finite < plus) || !(minus < plus)
+        || !(minus_copy == minus) || !(plus_copy == plus)
+        || is_not_a_number(finite) || infinity_sign(finite) != 0)
+      return false;
+  }
+  return factory_special_matches(minus_copy, -1)
+    && factory_special_matches(plus_copy, 1);
+}
+
+template <typename Raw>
+bool
+nan_factory_rejection_for_type() {
+  using Number = Checked_Number<Raw, Factory_Extended_Policy>;
+  const Number unaffected(7, ROUND_NOT_NEEDED);
+  // The policy advertises a NaN representation and rejects NaN results.
+  // This is a factory/handler contract, not a failed-payload inspection.
+  for (unsigned attempt = 0; attempt != 3; ++attempt) {
+    bool rejected = false;
+    try {
+      const Number result = not_a_number<Number>();
+      (void) result;
+    }
+    catch (const std::domain_error&) {
+      rejected = true;
+    }
+    if (!rejected || unaffected.raw_value() != Raw(7)
+        || is_not_a_number(unaffected) || infinity_sign(unaffected) != 0)
+      return false;
+  }
+  return true;
+}
+
+template <typename Raw>
+bool
+limits_special_values_for_type() {
+  using Number = Checked_Number<Raw, Factory_Extended_Policy>;
+  using Limits = std::numeric_limits<Number>;
+  static_assert(Limits::has_infinity && Limits::has_quiet_NaN,
+                "Call only advertised special-value factories.");
+  Number plus = Limits::infinity();
+  Number nan = Limits::quiet_NaN();
+  const Number plus_copy(plus), nan_copy(nan);
+  if (!factory_special_matches(plus, 1)
+      || !factory_special_matches(nan, 2)
+      || !(plus == plus_infinity<Number>()))
+    return false;
+  // numeric_limits creates a value; unlike the checked special constructor,
+  // it does not dispatch the policy's throwing result handler.
+  if (assign_r(plus, 13, ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(nan, 17, ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  return plus.raw_value() == Raw(13) && nan.raw_value() == Raw(17)
+    && !is_not_a_number(plus) && !is_not_a_number(nan)
+    && infinity_sign(plus) == 0 && infinity_sign(nan) == 0
+    && factory_special_matches(plus_copy, 1)
+    && factory_special_matches(nan_copy, 2);
+}
+
+template <typename Raw, bool Infinity, bool NaN>
+bool
+native_limits_capability_for_type() {
+  using Policy = Limits_Capability_Policy<Infinity, NaN>;
+  using Number = Checked_Number<Raw, Policy>;
+  using Limits = std::numeric_limits<Number>;
+  static_assert(Limits::has_infinity == Infinity
+                && Limits::has_quiet_NaN == NaN,
+                "Checked numeric limits must report the chosen capabilities.");
+  const Number low = Limits::min(), high = Limits::max();
+  if (is_not_a_number(low) || is_not_a_number(high)
+      || infinity_sign(low) != 0 || infinity_sign(high) != 0
+      || !(low < high))
+    return false;
+  // The finite bounds must exclude precisely the reserved native payloads.
+  // Count them with exact integers, avoiding overflow even at native limits.
+  const mpz_class native_min(std::to_string(std::numeric_limits<Raw>::min()));
+  const mpz_class native_max(std::to_string(std::numeric_limits<Raw>::max()));
+  const mpz_class actual_min(std::to_string(low.raw_value()));
+  const mpz_class actual_max(std::to_string(high.raw_value()));
+  const unsigned low_reserved = std::is_signed<Raw>::value
+    ? unsigned(Infinity) + unsigned(NaN) : 0;
+  const unsigned high_reserved = std::is_signed<Raw>::value
+    ? unsigned(Infinity) : 2 * unsigned(Infinity) + unsigned(NaN);
+  if (actual_min != native_min + low_reserved
+      || actual_max != native_max - high_reserved)
+    return false;
+  for (int literal : {0, 1, 19}) {
+    const Number finite(literal, ROUND_NOT_NEEDED);
+    if (!(low <= finite) || !(finite <= high))
+      return false;
+  }
+  // Exhaustive one-byte domains independently establish extremality: every
+  // payload below/above the reported finite range must be a special value.
+  if constexpr (std::numeric_limits<Raw>::digits <= 8) {
+    for (int n = std::numeric_limits<Raw>::min();
+         n <= std::numeric_limits<Raw>::max(); ++n) {
+      Number value;
+      value.raw_value() = static_cast<Raw>(n);
+      const bool special = is_not_a_number(value) || infinity_sign(value) != 0;
+      const bool outside = n < low.raw_value() || n > high.raw_value();
+      if (special != outside)
+        return false;
+    }
+  }
+  // Never call infinity() or quiet_NaN() when the capability is absent.
+  if constexpr (Infinity) {
+    const Number plus = Limits::infinity();
+    const Number minus = minus_infinity<Number>();
+    if (!factory_special_matches(plus, 1)
+        || !factory_special_matches(minus, -1)
+        || !(minus < low) || !(high < plus))
+      return false;
+  }
+  if constexpr (NaN) {
+    const Number nan = Limits::quiet_NaN();
+    if (!factory_special_matches(nan, 2))
+      return false;
+  }
+  return true;
+}
+
+template <typename Raw>
+bool
+native_limits_all_capabilities() {
+  return native_limits_capability_for_type<Raw, false, false>()
+    && native_limits_capability_for_type<Raw, false, true>()
+    && native_limits_capability_for_type<Raw, true, false>()
+    && native_limits_capability_for_type<Raw, true, true>();
+}
+
+template <typename Raw>
+bool
+gmp_factory_owned_histories_for_type() {
+  using Number = Checked_Number<Raw, Factory_Extended_Policy>;
+  std::array<Number, 3> values{{minus_infinity<Number>(),
+                               plus_infinity<Number>(),
+                               std::numeric_limits<Number>::quiet_NaN()}};
+  const std::array<Number, 3> snapshots(values);
+  const std::array<int, 3> kinds{{-1, 1, 2}};
+  // The GMP donor is genuinely finite and multi-limb.  Special values are
+  // inspected only through the checked-number classification interface.
+  Raw expected("340282366920938463463374607431768211507");
+  {
+    Raw donor(expected);
+    for (auto& value : values) {
+      if (assign_r(value, donor, ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+    }
+    donor = 2;
+  }
+  for (unsigned i = 0; i != values.size(); ++i) {
+    if (values[i].raw_value() != expected || is_not_a_number(values[i])
+        || infinity_sign(values[i]) != 0
+        || !factory_special_matches(snapshots[i], kinds.at(i)))
+      return false;
+  }
+  // Releasing all modified owners must preserve every saved special value.
+  {
+    std::array<Number, 3> finite_copies(values);
+    for (auto& value : values) {
+      if (assign_r(value, 0, ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+    }
+    for (const auto& copy : finite_copies)
+      if (copy.raw_value() != expected)
+        return false;
+  }
+  expected = 3;
+  for (unsigned i = 0; i != snapshots.size(); ++i)
+    if (!factory_special_matches(snapshots[i], kinds.at(i)))
+      return false;
+  return true;
+}
+
+template <typename Raw>
+bool
+native_factory_family(unsigned family) {
+  switch (family) {
+  case 0: return infinity_factory_for_type<Raw>();
+  case 1: return nan_factory_rejection_for_type<Raw>();
+  case 2: return limits_special_values_for_type<Raw>();
+  default: return native_limits_all_capabilities<Raw>();
+  }
+}
+
+bool
+signed_factory_family(unsigned family) {
+  return native_factory_family<signed char>(family)
+    && native_factory_family<short>(family)
+    && native_factory_family<int>(family)
+    && native_factory_family<long>(family)
+    && native_factory_family<long long>(family)
+    && (!std::is_signed<char>::value || native_factory_family<char>(family));
+}
+
+bool
+unsigned_factory_family(unsigned family) {
+  return native_factory_family<unsigned char>(family)
+    && native_factory_family<unsigned short>(family)
+    && native_factory_family<unsigned int>(family)
+    && native_factory_family<unsigned long>(family)
+    && native_factory_family<unsigned long long>(family)
+    && (std::is_signed<char>::value || native_factory_family<char>(family));
+}
+
+bool gmp_integer_infinity_value_factories() {
+  return infinity_factory_for_type<mpz_class>();
+}
+bool gmp_rational_infinity_value_factories() {
+  return infinity_factory_for_type<mpq_class>();
+}
+bool signed_native_infinity_value_factories() {
+  return signed_factory_family(0);
+}
+bool unsigned_native_infinity_value_factories() {
+  return unsigned_factory_family(0);
+}
+bool gmp_integer_nan_factory_policy_rejection() {
+  return nan_factory_rejection_for_type<mpz_class>();
+}
+bool gmp_rational_nan_factory_policy_rejection() {
+  return nan_factory_rejection_for_type<mpq_class>();
+}
+bool signed_native_nan_factory_policy_rejection() {
+  return signed_factory_family(1);
+}
+bool unsigned_native_nan_factory_policy_rejection() {
+  return unsigned_factory_family(1);
+}
+bool gmp_integer_numeric_limits_specials() {
+  return limits_special_values_for_type<mpz_class>();
+}
+bool gmp_rational_numeric_limits_specials() {
+  return limits_special_values_for_type<mpq_class>();
+}
+bool signed_native_numeric_limits_specials() {
+  return signed_factory_family(2);
+}
+bool unsigned_native_numeric_limits_specials() {
+  return unsigned_factory_family(2);
+}
+bool signed_native_numeric_limits_finite_bounds() {
+  return signed_factory_family(3);
+}
+bool unsigned_native_numeric_limits_finite_bounds() {
+  return unsigned_factory_family(3);
+}
+bool gmp_integer_factory_ownership_histories() {
+  return gmp_factory_owned_histories_for_type<mpz_class>();
+}
+bool gmp_rational_factory_ownership_histories() {
+  return gmp_factory_owned_histories_for_type<mpq_class>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -416,4 +798,23 @@ BEGIN_MAIN
   DO_TEST(gmp_raw_reference_identity_and_mutation);
   DO_TEST(signed_unsigned_comparisons_matching_widths);
   DO_TEST(signed_unsigned_comparisons_mixed_widths);
+  DO_TEST(gmp_integer_owned_memory_after_donor_release);
+  DO_TEST(gmp_rational_owned_memory_after_donor_release);
+  DO_TEST(checked_number_owned_memory_observers);
+  DO_TEST(gmp_integer_infinity_value_factories);
+  DO_TEST(gmp_rational_infinity_value_factories);
+  DO_TEST(signed_native_infinity_value_factories);
+  DO_TEST(unsigned_native_infinity_value_factories);
+  DO_TEST(gmp_integer_nan_factory_policy_rejection);
+  DO_TEST(gmp_rational_nan_factory_policy_rejection);
+  DO_TEST(signed_native_nan_factory_policy_rejection);
+  DO_TEST(unsigned_native_nan_factory_policy_rejection);
+  DO_TEST(gmp_integer_numeric_limits_specials);
+  DO_TEST(gmp_rational_numeric_limits_specials);
+  DO_TEST(signed_native_numeric_limits_specials);
+  DO_TEST(unsigned_native_numeric_limits_specials);
+  DO_TEST(signed_native_numeric_limits_finite_bounds);
+  DO_TEST(unsigned_native_numeric_limits_finite_bounds);
+  DO_TEST(gmp_integer_factory_ownership_histories);
+  DO_TEST(gmp_rational_factory_ownership_histories);
 END_MAIN
