@@ -1579,11 +1579,11 @@ PIP_Decision_Node::ascii_dump(std::ostream& s) const {
     s << "BOTTOM\n";
   }
   else if (const PIP_Decision_Node* const dec = false_child->as_decision()) {
-    // Note: this branch should normally be unreachable code.
-    // Since a well-formed decision node having a false child should have
-    // a single context constraint, its false child will have no context
-    // constraints at all, so that no further branch is possible.
-    // We keep this code for debugging purposes.
+    // The false branch can require another parameter-dependent decision.
+    // Such subtrees can be produced by solving or incrementally refining
+    // a problem, and are part of the serialized solution.
+    // Dump the subtree recursively rather than assuming a leaf.
+    // The same shape must be accepted by ascii_load().
     s << "DECISION\n";
     dec->ascii_dump(s);
   }
@@ -1653,7 +1653,7 @@ PIP_Decision_Node::ascii_load(std::istream& s) {
     false_child = nullptr;
   }
   else if (str == "DECISION") {
-    // Note: normally unreachable code (see comment on ascii_dump).
+    // Restore the complete decision subtree on the false branch.
     PIP_Decision_Node* const dec = new PIP_Decision_Node(nullptr, nullptr, nullptr);
     false_child = dec;
     if (!dec->ascii_load(s)) {
