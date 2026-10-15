@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <climits>
 #include <sstream>
 #include <vector>
+#include <vector>
 
 using std::string;
 using std::fstream;
@@ -574,12 +575,19 @@ test17() {
 bool
 serialized_expression_value(const Linear_Expression& expression,
                             const std::vector<Coefficient>& values,
+                            dimension_type original_dimensions,
+                            const Variables_Set& parameters,
                             Coefficient& result) {
   result = expression.inhomogeneous_term();
   for (auto i = expression.begin(), end = expression.end(); i != end; ++i) {
-    if (i.variable().id() >= values.size())
+    const dimension_type index = i.variable().id();
+    // Original unknowns are not allowed in public parametric expressions.
+    // Appended artificial parameters are admitted only after definition.
+    if (index >= values.size()
+        || (*i != 0 && index < original_dimensions
+            && parameters.find(index) == parameters.end()))
       return false;
-    result += *i * values[i.variable().id()];
+    result += *i * values[index];
   }
   return true;
 }
@@ -588,6 +596,8 @@ bool
 serialized_tree_values(const PIP_Tree_Node* node,
                        std::vector<Coefficient> values,
                        const std::vector<Variable>& variables,
+                       dimension_type original_dimensions,
+                       const Variables_Set& parameters,
                        std::vector<Coefficient>& answer) {
   if (node == nullptr)
     return false;
@@ -595,7 +605,8 @@ serialized_tree_values(const PIP_Tree_Node* node,
        i != end; ++i) {
     Coefficient numerator;
     if (i->denominator() <= 0
-        || !serialized_expression_value(*i, values, numerator))
+        || !serialized_expression_value(*i, values, original_dimensions,
+                                       parameters, numerator))
       return false;
     Coefficient quotient = numerator / i->denominator();
     if (numerator < 0 && numerator % i->denominator() != 0)
@@ -607,7 +618,8 @@ serialized_tree_values(const PIP_Tree_Node* node,
   for (auto i = constraints.begin(), end = constraints.end(); i != end; ++i) {
     Coefficient value;
     if (!serialized_expression_value(Linear_Expression(i->expression()),
-                                      values, value))
+                                      values, original_dimensions,
+                                      parameters, value))
       return false;
     if (i->is_equality() ? value != 0
                         : (i->is_strict_inequality() ? value <= 0 : value < 0)) {
@@ -617,7 +629,8 @@ serialized_tree_values(const PIP_Tree_Node* node,
   }
   if (const PIP_Decision_Node* decision = node->as_decision())
     return serialized_tree_values(decision->child_node(guard), values,
-                                  variables, answer);
+                                  variables, original_dimensions,
+                                  parameters, answer);
   if (!guard)
     return false;
   const PIP_Solution_Node* solution = node->as_solution();
@@ -625,7 +638,8 @@ serialized_tree_values(const PIP_Tree_Node* node,
     return false;
   for (unsigned i = 0; i != variables.size(); ++i) {
     if (!serialized_expression_value(solution->parametric_values(variables[i]),
-                                     values, answer[i]))
+                                     values, original_dimensions,
+                                     parameters, answer[i]))
       return false;
   }
   return true;
@@ -690,7 +704,9 @@ check_serialized_samples(PIP_Problem& problem, unsigned model) {
       if (tree != nullptr && !tree->OK())
         return false;
       const bool actual_feasible
-        = serialized_tree_values(tree, input, variables, actual);
+        = serialized_tree_values(tree, input, variables,
+                                 problem.space_dimension(),
+                                 problem.parameter_space_dimensions(), actual);
       if (actual_feasible != expected_feasible
           || (actual_feasible && actual != expected)) {
         nout << "loaded PIP oracle mismatch: model=" << model
@@ -901,6 +917,301 @@ pip_input_constraint_marker_rejections() {
     && check_ascii_token_errors<PIP_Problem>(valid, "(C)", topology);
 }
 
+// Build the expected diagnostic from independently retained input rows and
+// parameter identities, never from the observed problem's own iterators.
+std::string
+pip_literal_human_model(dimension_type dimension,
+                        const std::vector<Constraint>& rows,
+                        const Variables_Set& parameters,
+                        dimension_type big = not_a_dimension()) {
+  using namespace Parma_Polyhedra_Library::IO_Operators;
+  std::ostringstream s;
+  s << "Space dimension: " << dimension << "\nConstraints:";
+  for (const Constraint& row : rows)
+    s << '\n' << row;
+  s << "\nProblem parameters: " << parameters;
+  if (big == not_a_dimension())
+    s << "\nNo big-parameter set.\n";
+  else
+    s << "\nBig-parameter: " << Variable(big);
+  s << '\n';
+  return s.str();
+}
+
+std::string
+pip_human_model_text(const PIP_Problem& problem) {
+  std::ostringstream s;
+  Parma_Polyhedra_Library::IO_Operators::operator<<(s, problem);
+  return s.str();
+}
+
+std::vector<Constraint>
+pip_literal_human_rows(bool big) {
+  const Variable X(0), Y(1), P(2), M(3);
+  if (big)
+    return {X >= M - 2, X <= M + 3, Y >= X + 1,
+            Y <= M + 5, P <= 6};
+  return {2*X >= P, Y >= X + 1, P <= 6};
+}
+
+bool
+pip_diagnostics_include_literal_rows_and_parameter_identities() {
+  for (bool big : {false, true}) {
+    const auto rows = pip_literal_human_rows(big);
+    Variables_Set parameters(Variable(2));
+    if (big)
+      parameters.insert(Variable(3));
+    const dimension_type dimension = big ? 4 : 3;
+    PIP_Problem problem(dimension, rows.begin(), rows.end(), parameters);
+    if (big)
+      problem.set_big_parameter_dimension(3);
+    const std::string expected = pip_literal_human_model(
+      dimension, rows, parameters, big ? 3 : not_a_dimension());
+    if (!problem.OK() || pip_human_model_text(problem) != expected)
+      return false;
+  }
+  return true;
+}
+
+bool
+pip_diagnostics_follow_pending_input_constraint_admission() {
+  const Variable Y(1), P(2);
+  auto rows = pip_literal_human_rows(false);
+  const Variables_Set parameters(P);
+  PIP_Problem problem(3, rows.begin(), rows.end(), parameters);
+  const std::string before = pip_literal_human_model(3, rows, parameters);
+  if (pip_human_model_text(problem) != before)
+    return false;
+  const Constraint cut(Y <= P + 4);
+  problem.add_constraint(cut);
+  rows.push_back(cut);
+  const std::string after = pip_literal_human_model(3, rows, parameters);
+  return before != after && problem.OK()
+    && pip_human_model_text(problem) == after
+    && problem.space_dimension() == 3;
+}
+
+bool
+pip_diagnostics_preserve_the_input_model_after_optimization() {
+  for (bool big : {false, true}) {
+    const auto rows = pip_literal_human_rows(big);
+    Variables_Set parameters(Variable(2));
+    if (big)
+      parameters.insert(Variable(3));
+    const dimension_type dimension = big ? 4 : 3;
+    PIP_Problem problem(dimension, rows.begin(), rows.end(), parameters);
+    if (big)
+      problem.set_big_parameter_dimension(3);
+    const std::string expected = pip_literal_human_model(
+      dimension, rows, parameters, big ? 3 : not_a_dimension());
+    const PIP_Problem& observed = problem;
+    if (pip_human_model_text(observed) != expected
+        || problem.solve() != OPTIMIZED_PIP_PROBLEM || !problem.OK()
+        || pip_human_model_text(observed) != expected)
+      return false;
+  }
+  return true;
+}
+
+bool
+pip_diagnostics_owned_copy_swap_and_machine_roundtrip_histories() {
+  const auto ordinary_rows = pip_literal_human_rows(false);
+  const auto big_rows = pip_literal_human_rows(true);
+  const Variables_Set ordinary_parameters(Variable(2));
+  Variables_Set big_parameters(Variable(2), Variable(3));
+  const std::string ordinary_text
+    = pip_literal_human_model(3, ordinary_rows, ordinary_parameters);
+  const std::string big_text
+    = pip_literal_human_model(4, big_rows, big_parameters, 3);
+  PIP_Problem owned;
+  {
+    PIP_Problem donor(3, ordinary_rows.begin(), ordinary_rows.end(),
+                      ordinary_parameters);
+    if (donor.solve() != OPTIMIZED_PIP_PROBLEM)
+      return false;
+    owned = donor;
+  }
+  PIP_Problem copy(owned);
+  PIP_Problem other(4, big_rows.begin(), big_rows.end(), big_parameters);
+  other.set_big_parameter_dimension(3);
+  if (other.solve() != OPTIMIZED_PIP_PROBLEM)
+    return false;
+  swap(owned, other);
+  if (pip_human_model_text(owned) != big_text
+      || pip_human_model_text(other) != ordinary_text
+      || pip_human_model_text(copy) != ordinary_text)
+    return false;
+  std::stringstream dump;
+  copy.ascii_dump(dump);
+  PIP_Problem restored;
+  return restored.ascii_load(dump) && restored.OK()
+    && restored.solve() == OPTIMIZED_PIP_PROBLEM
+    && pip_human_model_text(restored) == ordinary_text
+    && pip_human_model_text(copy) == ordinary_text;
+}
+
+
+// A shorter token prefix models a genuinely interrupted dump, not invented
+// bookkeeping. Failed destinations are only destroyed, never inspected.
+template <typename Problem>
+bool every_incomplete_solver_dump_prefix(const Problem& original) {
+  std::ostringstream dump;
+  original.ascii_dump(dump);
+  std::istringstream tokenizer(dump.str());
+  std::vector<std::string> tokens;
+  for (std::string token; tokenizer >> token; ) tokens.push_back(token);
+  if (tokens.empty() || !original.OK()) return false;
+  std::string complete;
+  for (const auto& token : tokens) complete += token + " ";
+  const std::string sentinel("complete_dump_boundary_sentinel");
+  std::istringstream complete_input(complete + sentinel);
+  Problem restored;
+  std::string trailing, extra;
+  if (!restored.ascii_load(complete_input) || !restored.OK()
+      || !(complete_input >> trailing) || trailing != sentinel
+      || (complete_input >> extra)) return false;
+  std::string prefix;
+  for (const auto& token : tokens) {
+    std::istringstream interrupted(prefix);
+    Problem rejected;
+    if (rejected.ascii_load(interrupted)) return false;
+    prefix += token + " ";
+  }
+  nout << "Checked " << tokens.size()
+       << " incomplete authentic token prefixes." << endl;
+  return original.OK();
+}
+
+// Public recursive memory queries are coupled to independently known rounding
+// solutions and owned copies. No exact allocator capacities are assumed.
+bool pip_owned_tree_memory(const PIP_Tree_Node* node, dimension_type& parameters,
+                            dimension_type& decisions) {
+  if (node == nullptr) return true;
+  if (!node->OK()) return false;
+  memory_size_type parameter_storage = 0;
+  for (auto i = node->art_parameter_begin(); i != node->art_parameter_end(); ++i) {
+    if (!i->OK() || i->denominator() <= 0
+        || i->total_memory_in_bytes() != sizeof(*i) + i->external_memory_in_bytes())
+      return false;
+    parameter_storage += i->total_memory_in_bytes();
+    ++parameters;
+  }
+  if (node->external_memory_in_bytes() < parameter_storage) return false;
+  if (const PIP_Decision_Node* decision = node->as_decision()) {
+    ++decisions;
+    return decision->total_memory_in_bytes()
+             == sizeof(*decision) + decision->external_memory_in_bytes()
+      && pip_owned_tree_memory(decision->child_node(true), parameters, decisions)
+      && pip_owned_tree_memory(decision->child_node(false), parameters, decisions);
+  }
+  const PIP_Solution_Node* solution = node->as_solution();
+  return solution != nullptr && solution->total_memory_in_bytes()
+    == sizeof(*solution) + solution->external_memory_in_bytes();
+}
+bool pip_rounding_memory_model(PIP_Problem& problem, unsigned model,
+                               bool require_parameters, bool require_decision) {
+  if (!check_serialized_samples(problem, model)) return false;
+  dimension_type parameters = 0, decisions = 0;
+  return pip_owned_tree_memory(problem.optimizing_solution(), parameters, decisions)
+    && (!require_parameters || parameters > 0)
+    && (!require_decision || decisions > 0) && problem.OK();
+}
+PIP_Problem pip_literal_ceiling_memory_model() {
+  const Variable X(0), N(1);
+  Constraint_System rows; rows.insert(3*X >= N);
+  return PIP_Problem(2, rows.begin(), rows.end(), Variables_Set(N));
+}
+bool pip_ceiling_solution_queries_owned_artificial_parameter_memory() {
+  const Variable X(0), N(1), defined_artificial(2), undefined_artificial(3);
+  const Variables_Set parameters(N);
+  const std::vector<Coefficient> values{Coefficient(0), Coefficient(5),
+                                         Coefficient(7)};
+  Coefficient evaluated;
+  if (serialized_expression_value(X + N, values, 2, parameters, evaluated)
+      || !serialized_expression_value(2*N + 3, values, 2, parameters, evaluated)
+      || evaluated != 13
+      || !serialized_expression_value(defined_artificial - N, values, 2,
+                                       parameters, evaluated)
+      || evaluated != 2
+      || serialized_expression_value(undefined_artificial, values, 2,
+                                      parameters, evaluated)) return false;
+  auto original = pip_literal_ceiling_memory_model();
+  if (!pip_rounding_memory_model(original, 0, true, false)) return false;
+  PIP_Problem restored;
+  return load_pip_roundtrip(original, restored)
+    && pip_rounding_memory_model(restored, 0, true, false)
+    && pip_rounding_memory_model(original, 0, true, false);
+}
+bool pip_owned_rounding_copies_outlive_donors_and_pending_cut_mutation() {
+  const Variable X(0), Y(1), N(2);
+  PIP_Problem owned;
+  {
+    Constraint_System rows; rows.insert(3*X >= N); rows.insert(2*Y >= N+1);
+    PIP_Problem donor(3, rows.begin(), rows.end(), Variables_Set(N));
+    if (!pip_rounding_memory_model(donor, 1, true, false)) return false;
+    owned = donor;
+  }
+  PIP_Problem copy(owned);
+  auto other = pip_literal_ceiling_memory_model();
+  if (!pip_rounding_memory_model(other, 0, true, false)) return false;
+  other.add_constraint(X >= 2);
+  if (!pip_rounding_memory_model(other, 4, true, false)) return false;
+  swap(owned, other);
+  return pip_rounding_memory_model(owned, 4, true, false)
+    && pip_rounding_memory_model(other, 1, true, false)
+    && pip_rounding_memory_model(copy, 1, true, false);
+}
+bool pip_piecewise_difference_tree_memory_preserves_both_parameter_regions() {
+  const Variable X(0), N(1), M(2);
+  Constraint_System rows; rows.insert(X >= N-M);
+  PIP_Problem problem(3, rows.begin(), rows.end(), Variables_Set(N, M));
+  if (!pip_rounding_memory_model(problem, 2, false, true)) return false;
+  PIP_Problem copy(problem);
+  return pip_rounding_memory_model(copy, 2, false, true)
+    && pip_rounding_memory_model(problem, 2, false, true);
+}
+bool pip_parity_bottom_regions_and_owned_floor_terms_survive_memory_queries() {
+  const Variable X(0), N(1);
+  Constraint_System rows; rows.insert(2*X == N);
+  PIP_Problem problem(2, rows.begin(), rows.end(), Variables_Set(N));
+  if (!pip_rounding_memory_model(problem, 3, true, false)) return false;
+  PIP_Problem restored;
+  return load_pip_roundtrip(problem, restored)
+    && pip_rounding_memory_model(restored, 3, true, false);
+}
+bool pip_incomplete_fresh_zero_dimensional_dump_prefixes_are_rejected() {
+  const PIP_Problem fresh;
+  return every_incomplete_solver_dump_prefix(fresh);
+}
+bool pip_incomplete_constant_solution_dump_prefixes_are_rejected() {
+  const Variable X(0), N(1);
+  Constraint_System rows; rows.insert(X >= 2); rows.insert(N <= 3);
+  PIP_Problem problem(2, rows.begin(), rows.end(), Variables_Set(N));
+  if (problem.solve() != OPTIMIZED_PIP_PROBLEM || !problem.OK()) return false;
+  for (int n = 0; n <= 3; ++n) {
+    std::vector<Coefficient> values(2, Coefficient(0)), result(1);
+    values.at(1) = n;
+    if (!serialized_tree_values(problem.optimizing_solution(), values,
+                                 std::vector<Variable>{X},
+                                 problem.space_dimension(),
+                                 problem.parameter_space_dimensions(), result)
+        || result.at(0) != 2) return false;
+  }
+  return every_incomplete_solver_dump_prefix(problem);
+}
+bool pip_incomplete_ceiling_solution_dump_prefixes_are_rejected() {
+  auto problem = pip_literal_ceiling_memory_model();
+  return pip_rounding_memory_model(problem, 0, true, false)
+    && every_incomplete_solver_dump_prefix(problem);
+}
+bool pip_incomplete_piecewise_decision_dump_prefixes_are_rejected() {
+  const Variable X(0), N(1), M(2);
+  Constraint_System rows; rows.insert(X >= N-M);
+  PIP_Problem problem(3, rows.begin(), rows.end(), Variables_Set(N, M));
+  return pip_rounding_memory_model(problem, 2, false, true)
+    && every_incomplete_solver_dump_prefix(problem);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -931,4 +1242,16 @@ BEGIN_MAIN
   DO_TEST(pip_problem_numeric_field_rejections);
   DO_TEST(pip_problem_enum_and_kind_rejections);
   DO_TEST(pip_input_constraint_marker_rejections);
+  DO_TEST(pip_diagnostics_include_literal_rows_and_parameter_identities);
+  DO_TEST(pip_diagnostics_follow_pending_input_constraint_admission);
+  DO_TEST(pip_diagnostics_preserve_the_input_model_after_optimization);
+  DO_TEST(pip_diagnostics_owned_copy_swap_and_machine_roundtrip_histories);
+  DO_TEST(pip_ceiling_solution_queries_owned_artificial_parameter_memory);
+  DO_TEST(pip_owned_rounding_copies_outlive_donors_and_pending_cut_mutation);
+  DO_TEST(pip_piecewise_difference_tree_memory_preserves_both_parameter_regions);
+  DO_TEST(pip_parity_bottom_regions_and_owned_floor_terms_survive_memory_queries);
+  DO_TEST(pip_incomplete_fresh_zero_dimensional_dump_prefixes_are_rejected);
+  DO_TEST(pip_incomplete_constant_solution_dump_prefixes_are_rejected);
+  DO_TEST(pip_incomplete_ceiling_solution_dump_prefixes_are_rejected);
+  DO_TEST(pip_incomplete_piecewise_decision_dump_prefixes_are_rejected);
 END_MAIN
