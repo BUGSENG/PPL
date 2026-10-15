@@ -883,8 +883,16 @@ template <typename T, typename Policy>
 std::ostream&
 operator<<(std::ostream& os, const Checked_Number<T, Policy>& x);
 
-//! Ascii dump for native or checked.
-/*! \relates Checked_Number */
+/*! \brief
+  Writes an ASCII machine dump of a native or checked number.
+
+  Exact number types use their ordinary stream representation. Inexact
+  types, including native floating point values and checked wrappers, use
+  hexadecimal object bytes followed by a parenthesized readable value.
+  The latter is a machine format for the same number type and ABI;
+  use output() for mathematical text.
+  \relates Checked_Number
+*/
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, void>::type
 ascii_dump(std::ostream& s, const T& t);
@@ -1024,8 +1032,17 @@ template <typename T, typename Policy>
 std::istream&
 operator>>(std::istream& is, Checked_Number<T, Policy>& x);
 
-//! Ascii load for native or checked.
-/*! \relates Checked_Number */
+/*! \brief
+  Loads the format written by ascii_dump().
+
+  For the hexadecimal format used by inexact types, use the same number
+  type and ABI. Its bytes are authoritative; the following parenthesized
+  display token is discarded. Hexadecimal letters may use either case.
+
+  Returns false if the record cannot be read. The destination and stream
+  may already have been modified on failure; rollback is not guaranteed.
+  \relates Checked_Number
+*/
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 ascii_load(std::istream& s, T& t);
@@ -1034,14 +1051,29 @@ ascii_load(std::istream& s, T& t);
 
 void throw_result_exception(Result r);
 
+/*! \brief Constructs and returns a \c T from PLUS_INFINITY.
+
+  For Checked_Number, the selected policy's default constructor rounding
+  and result handler apply, including its compile-time restrictions.
+*/
 template <typename T>
 T
 plus_infinity();
 
+/*! \brief Constructs and returns a \c T from MINUS_INFINITY.
+
+  The conversion and policy requirements are the same as for plus_infinity().
+*/
 template <typename T>
 T
 minus_infinity();
 
+/*! \brief Constructs and returns a \c T from NOT_A_NUMBER.
+
+  For Checked_Number, the selected policy's default constructor rounding
+  and result handler apply. Extended_Number_Policy::handle_result() throws
+  for a NaN result even though that policy provides a NaN representation.
+*/
 template <typename T>
 T
 not_a_number();
