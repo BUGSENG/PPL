@@ -1762,11 +1762,11 @@ Box<ITV>::wrap_assign(const Variables_Set& vars,
 
   // Dimension-compatibility check for `*cs_p', if any.
   const dimension_type vars_space_dim = vars.space_dimension();
-  if (cs_p != nullptr && cs_p->space_dimension() > vars_space_dim) {
+  if (cs_p != nullptr && cs_p->space_dimension() > x.space_dimension()) {
     std::ostringstream s;
     s << "PPL::Box<ITV>::wrap_assign(vars, w, r, o, cs_p, ...):"
       << std::endl
-      << "vars.space_dimension() == " << vars_space_dim
+      << "x.space_dimension() == " << x.space_dimension()
       << ", cs_p->space_dimension() == " << cs_p->space_dimension() << ".";
     throw std::invalid_argument(s.str());
   }

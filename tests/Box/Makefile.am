@@ -340,3 +340,6 @@ exactcontact1_SOURCES = exactcontact1.cc
 
 ORIGINAL_TESTS += loadstatus1
 loadstatus1_SOURCES = loadstatus1.cc
+
+ORIGINAL_TESTS += wrapguard1
+wrapguard1_SOURCES = wrapguard1.cc
