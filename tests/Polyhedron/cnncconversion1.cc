@@ -141,6 +141,83 @@ test05() {
   return ok;
 }
 
+
+bool
+closed_assignment_includes_triangle_vertices() {
+  const Variable x(0), y(1);
+  C_Polyhedron donor(2);
+  donor.add_constraint(x >= 0);
+  donor.add_constraint(y >= 0);
+  donor.add_constraint(x + y <= 1);
+  NNC_Polyhedron target(2);
+  target.add_constraint(x > 9);
+  target.add_constraint(y < -7);
+  target = donor;
+  // A closed triangle is the convex hull of its three included vertices.
+  Generator_System vertices;
+  vertices.insert(point(0*x + 0*y));
+  vertices.insert(point(x));
+  vertices.insert(point(y));
+  const NNC_Polyhedron expected(vertices);
+  const Poly_Gen_Relation included = Poly_Gen_Relation::subsumes();
+  return target == expected && target.space_dimension() == 2
+    && target.relation_with(point(0*x + 0*y)).implies(included)
+    && target.relation_with(point(x)).implies(included)
+    && target.relation_with(point(y)).implies(included)
+    && !target.relation_with(point(x + y)).implies(included)
+    && target.is_topologically_closed() && donor.OK() && target.OK();
+}
+
+bool
+closed_assignment_replaces_dimension_and_degenerate_state() {
+  const Variable x(0);
+  NNC_Polyhedron target(2);
+  target.add_constraint(x > 1);
+  const C_Polyhedron empty(4, EMPTY);
+  target = empty;
+  if (target.space_dimension() != 4 || !target.is_empty() || !target.OK()) {
+    return false;
+  }
+  const C_Polyhedron universe(3);
+  target = universe;
+  if (target.space_dimension() != 3 || !target.is_universe() || !target.OK()) {
+    return false;
+  }
+  const C_Polyhedron zero_universe(0);
+  target = zero_universe;
+  if (target.space_dimension() != 0 || !target.is_universe() || !target.OK()) {
+    return false;
+  }
+  const C_Polyhedron zero_empty(0, EMPTY);
+  target = zero_empty;
+  return target.space_dimension() == 0 && target.is_empty() && target.OK()
+    && empty.is_empty() && universe.is_universe()
+    && zero_universe.is_universe() && zero_empty.is_empty();
+}
+
+bool
+closed_assignment_owns_an_independent_result() {
+  const Variable x(0), y(1);
+  C_Polyhedron donor(2);
+  donor.add_constraint(x == 2);
+  donor.add_constraint(y == -3);
+  NNC_Polyhedron target(1, EMPTY);
+  target = donor;
+  donor.add_constraint(x <= 1);
+  if (!donor.is_empty()) {
+    return false;
+  }
+  Generator_System singleton;
+  singleton.insert(point(2*x - 3*y));
+  const NNC_Polyhedron expected(singleton);
+  if (target != expected || !target.OK()) {
+    return false;
+  }
+  donor = C_Polyhedron(5);
+  return target == expected && target.space_dimension() == 2
+    && donor.space_dimension() == 5 && donor.is_universe() && target.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -149,4 +226,7 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST(test05);
+  DO_TEST(closed_assignment_includes_triangle_vertices);
+  DO_TEST(closed_assignment_replaces_dimension_and_degenerate_state);
+  DO_TEST(closed_assignment_owns_an_independent_result);
 END_MAIN
