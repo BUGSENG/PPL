@@ -683,6 +683,29 @@ gap as unreachable, distinguish feasible test cases from inactive build
 variants, type-specific conditions and defensive invalid-state checks.
 Keep the original totals alongside any such explanation.
 
+For an unexecuted function, identify the exact overload, receiver type and
+access level before looking for new inputs.  A call to a similarly named
+member of the underlying row or system does not exercise a forwarding
+wrapper.  A callback passed to a template is exercised only if the selected
+implementation actually invokes it.  Private helpers with no enabled
+callers, and calls inside a literal `#if 0', cannot be reached by varying
+ordinary numerical inputs.  Record the relevant declarations and callers;
+keep their coverage gaps visible for the later code review.
+
+Apply the same distinction to serialization tests.  A parser branch can
+recognize a status encoding that current serializers never produce.
+Establish whether such an encoding belongs to the supported input format
+before treating it as a missing compatibility test.  Genuine dump histories
+can still test replacement, ownership, record boundaries and rejection of
+malformed input.  After a failed load, do not assume an unchanged object
+unless the loader documents that guarantee.
+
+Constructor initializers can also produce more than one source coordinate
+for a single emitted constructor identity.  Check the actual mappings and
+declaration before interpreting each cold coordinate as another untouched
+function.  Preserve the raw coordinates and explain any duplication
+separately; do not mix this explanation with the instantiation counts.
+
 LLVM's source-based coverage and llvm-cov manuals describe the reports
 and their limitations:
 
