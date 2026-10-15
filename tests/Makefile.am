@@ -200,3 +200,8 @@ TESTS += shapemetricboundaries1
 check_PROGRAMS += shapemetricboundaries1
 shapemetricboundaries1_SOURCES = shapemetricboundaries1.cc
 shapemetricboundaries1_LDADD = $(float1_LDADD)
+
+TESTS += arithmeticboundaries1
+check_PROGRAMS += arithmeticboundaries1
+arithmeticboundaries1_SOURCES = arithmeticboundaries1.cc
+arithmeticboundaries1_LDADD = $(float1_LDADD)
