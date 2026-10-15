@@ -304,6 +304,207 @@ test11() {
   return ok;
 }
 
+
+// NNC_Polyhedron::constraints() retains NNC topology even when every
+// represented half-space is closed.  Refinement of a C_Polyhedron must
+// preserve equalities while adapting the constraint-system topology.
+bool
+check_nnc_equality_refinement(C_Polyhedron& ph, NNC_Polyhedron& donor,
+                              const C_Polyhedron& known_result,
+                              const Generator& first_endpoint,
+                              const Generator& second_endpoint,
+                              const Generator& excluded_point) {
+  const NNC_Polyhedron original_donor(donor);
+  const Constraint_System cs(donor.constraints());
+  bool has_equality = false;
+  for (Constraint_System::const_iterator i = cs.begin(), i_end = cs.end();
+       i != i_end; ++i) {
+    has_equality = has_equality || i->is_equality();
+  }
+  ph.refine_with_constraints(cs);
+  const bool ok = has_equality
+    && ph == known_result
+    && ph.relation_with(first_endpoint).implies(Poly_Gen_Relation::subsumes())
+    && ph.relation_with(second_endpoint).implies(Poly_Gen_Relation::subsumes())
+    && !ph.relation_with(excluded_point).implies(Poly_Gen_Relation::subsumes())
+    && donor == original_donor
+    && NNC_Polyhedron(cs) == original_donor
+    && ph.OK() && donor.OK();
+  print_constraints(ph, "*** closed refinement of NNC equality rows ***");
+  return ok;
+}
+
+C_Polyhedron
+rectangle() {
+  Variable A(0);
+  Variable B(1);
+  C_Polyhedron ph(2);
+  ph.add_constraint(A >= -2);
+  ph.add_constraint(A <= 6);
+  ph.add_constraint(B >= -3);
+  ph.add_constraint(B <= 5);
+  return ph;
+}
+
+bool
+test12() {
+  Variable A(0);
+  Variable B(1);
+  // A constraint-only receiver has not materialized its generators.
+  C_Polyhedron ph(rectangle());
+  NNC_Polyhedron donor(2);
+  donor.add_constraint(A - B == 1);
+  donor.add_constraint(B >= -1);
+  donor.add_constraint(B <= 3);
+
+  C_Polyhedron known_result(2);
+  known_result.add_constraint(A - B == 1);
+  known_result.add_constraint(B >= -1);
+  known_result.add_constraint(B <= 3);
+  // A=B+1, -1<=B<=3; the rectangle imposes no further bound.
+  return check_nnc_equality_refinement(ph, donor, known_result,
+                                      point(-B), point(4*A + 3*B),
+                                      point(A - B));
+}
+
+bool
+test13() {
+  Variable A(0);
+  Variable B(1);
+  C_Polyhedron ph(rectangle());
+  (void) ph.minimized_constraints();
+  (void) ph.minimized_generators();
+  NNC_Polyhedron donor(2);
+  donor.add_constraint(A + B == 1);
+  donor.add_constraint(A >= -1);
+  donor.add_constraint(A <= 3);
+
+  C_Polyhedron known_result(2);
+  known_result.add_constraint(A + B == 1);
+  known_result.add_constraint(A >= -1);
+  known_result.add_constraint(A <= 3);
+  // A+B=1, -1<=A<=3; both closed endpoints remain included.
+  return check_nnc_equality_refinement(ph, donor, known_result,
+                                      point(-A + 2*B), point(3*A - 2*B),
+                                      point(3*A - B));
+}
+
+bool
+test14() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  // The eight vertices give exactly [-2,6] x [-3,5] x [0,4].
+  Generator_System gs;
+  gs.insert(point(-2*A - 3*B));
+  gs.insert(point(6*A - 3*B));
+  gs.insert(point(-2*A + 5*B));
+  gs.insert(point(6*A + 5*B));
+  gs.insert(point(-2*A - 3*B + 4*C));
+  gs.insert(point(6*A - 3*B + 4*C));
+  gs.insert(point(-2*A + 5*B + 4*C));
+  gs.insert(point(6*A + 5*B + 4*C));
+  C_Polyhedron ph(gs);
+  NNC_Polyhedron donor(3);
+  donor.add_constraint(A - B == 1);
+  donor.add_constraint(2*C == 3);
+
+  C_Polyhedron known_result(3);
+  known_result.add_constraint(A - B == 1);
+  known_result.add_constraint(2*C == 3);
+  known_result.add_constraint(B >= -3);
+  known_result.add_constraint(B <= 5);
+  // Substitution leaves -3<=B<=5 and fixes C=3/2.
+  return check_nnc_equality_refinement(ph, donor, known_result,
+                                      point(-4*A - 6*B + 3*C, 2),
+                                      point(12*A + 10*B + 3*C, 2),
+                                      point(12*A + 10*B + 4*C, 2));
+}
+
+bool
+test15() {
+  Variable A(0);
+  Variable B(1);
+  Generator_System gs;
+  gs.insert(point());
+  gs.insert(point(2*A));
+  gs.insert(point(2*B));
+  C_Polyhedron ph(gs);
+  (void) ph.minimized_constraints();
+  (void) ph.minimized_generators();
+  // Adding the fourth corner completes the square [0,2]^2 and leaves
+  // a public pending-generator history before refinement.
+  ph.add_generator(point(2*A + 2*B));
+  NNC_Polyhedron donor(2);
+  donor.add_constraint(A - B == 1);
+
+  C_Polyhedron known_result(2);
+  known_result.add_constraint(A - B == 1);
+  known_result.add_constraint(B >= 0);
+  known_result.add_constraint(B <= 1);
+  return check_nnc_equality_refinement(ph, donor, known_result,
+                                      point(A), point(2*A + B),
+                                      point(2*A + 2*B));
+}
+
+bool
+test16() {
+  Variable A(0);
+  Variable B(1);
+  C_Polyhedron ph(rectangle());
+  (void) ph.minimized_constraints();
+  (void) ph.minimized_generators();
+  ph.add_constraint(B >= 0);
+  ph.add_constraint(B <= 3);
+  NNC_Polyhedron donor(2);
+  donor.add_constraint(2*A - B == 1);
+
+  C_Polyhedron known_result(2);
+  known_result.add_constraint(2*A - B == 1);
+  known_result.add_constraint(B >= 0);
+  known_result.add_constraint(B <= 3);
+  // A=(B+1)/2 lies inside [-2,6] for all 0<=B<=3.
+  return check_nnc_equality_refinement(ph, donor, known_result,
+                                      point(A, 2), point(2*A + 3*B),
+                                      point(3*A + 3*B));
+}
+
+bool
+test17() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  C_Polyhedron ph(3);
+  ph.add_constraint(A >= -2);
+  ph.add_constraint(A <= 6);
+  ph.add_constraint(B >= -3);
+  ph.add_constraint(B <= 5);
+  ph.add_constraint(C >= 0);
+  ph.add_constraint(C <= 4);
+  NNC_Polyhedron first_donor(3);
+  first_donor.add_constraint(A - B == 1);
+  const Constraint_System first_cs(first_donor.constraints());
+  ph.refine_with_constraints(first_cs);
+  (void) ph.minimized_constraints();
+  (void) ph.minimized_generators();
+
+  NNC_Polyhedron donor(3);
+  donor.add_constraint(C - A == 0);
+  donor.add_constraint(B >= -1);
+  donor.add_constraint(B <= 2);
+  C_Polyhedron known_result(3);
+  known_result.add_constraint(A - B == 1);
+  known_result.add_constraint(C - A == 0);
+  known_result.add_constraint(B >= -1);
+  known_result.add_constraint(B <= 2);
+  // (A,B,C)=(B+1,B,B+1), -1<=B<=2, a lower-dimensional
+  // receiver followed by a second NNC equality refinement.
+  return check_nnc_equality_refinement(ph, donor, known_result,
+                                      point(-B), point(3*A + 2*B + 3*C),
+                                      point(3*A + 2*B + 2*C))
+    && first_donor == NNC_Polyhedron(first_cs);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -318,4 +519,10 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(test12);
+  DO_TEST(test13);
+  DO_TEST(test14);
+  DO_TEST(test15);
+  DO_TEST(test16);
+  DO_TEST(test17);
 END_MAIN
