@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <string>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <initializer_list>
@@ -2313,6 +2315,728 @@ bool selected_product_retains_lower_unbounded_endpoint() {
   return check_selected_product_policies(5);
 }
 
+
+const std::array<Result, 8> constraint_relations = {{
+  V_LT, V_LE, V_EQ, V_GE, V_GT, V_NE, V_EMPTY, V_LGE
+}};
+
+std::vector<mpq_class>
+canonical_constraint_cutoffs() {
+  return {mpq_class(-2), mpq_class(-3, 2), mpq_class(-1),
+          mpq_class(-1, 2), mpq_class(0), mpq_class(1, 2),
+          mpq_class(1), mpq_class(3, 2), mpq_class(2)};
+}
+
+bool
+constraint_literal_holds(Result relation, const mpq_class& cutoff,
+                         const mpq_class& witness) {
+  switch (relation) {
+  case V_LT: return witness < cutoff;
+  case V_LE: return witness <= cutoff;
+  case V_EQ: return witness == cutoff;
+  case V_GE: return witness >= cutoff;
+  case V_GT: return witness > cutoff;
+  case V_NE: return witness != cutoff;
+  case V_EMPTY: return false;
+  case V_LGE: return true;
+  default: return false;
+  }
+}
+
+bool
+constraint_relation_tokens_and_factories() {
+  const std::array<Relation_Symbol, 6> symbols = {{
+    LESS_THAN, LESS_OR_EQUAL, EQUAL, GREATER_OR_EQUAL, GREATER_THAN, NOT_EQUAL
+  }};
+  const mpq_class named_const(3, 2);
+  mpq_class named_mutable(-3, 2);
+  for (Result relation : constraint_relations) {
+    const I_Constraint_Rel token(relation);
+    if (static_cast<Result>(token) != relation)
+      return false;
+    const I_Constraint<mpq_class, By_Value> copied(token, named_const);
+    const auto borrowed = i_constraint(token, named_mutable);
+    const auto const_borrowed
+      = i_constraint(token, named_const, true);
+    if (copied.rel() != relation || copied.value() != named_const
+        || borrowed.rel() != relation || &borrowed.value() != &named_mutable
+        || const_borrowed.rel() != relation
+        || &const_borrowed.value() != &named_const)
+      return false;
+  }
+  for (std::size_t index = 0; index != symbols.size(); ++index) {
+    const I_Constraint_Rel token(symbols[index]);
+    const auto value = i_constraint(token, named_const, true);
+    if (static_cast<Result>(token) != constraint_relations[index]
+        || value.rel() != constraint_relations[index]
+        || value.value() != named_const)
+      return false;
+  }
+  return true;
+}
+
+bool
+rational_real_constraint_family(unsigned family) {
+  const auto cutoffs = canonical_constraint_cutoffs();
+  for (const mpq_class& cutoff : cutoffs) {
+    for (Result relation : constraint_relations) {
+      const bool selected = family == 0 ? relation == V_LT || relation == V_LE
+        : family == 1 ? relation == V_GE || relation == V_GT
+        : family == 2 ? relation == V_EQ || relation == V_NE
+                      : relation == V_EMPTY || relation == V_LGE;
+      if (!selected)
+        continue;
+      const I_Constraint<mpq_class, By_Ref> source(relation, cutoff, true);
+      mpq_class output(17);
+      const Result converted = source.convert_real(output);
+      if (converted != relation)
+        return false;
+      // Empty and unconstrained relations have no active bound payload.
+      if (relation != V_EMPTY && relation != V_LGE && output != cutoff)
+        return false;
+      for (int twice = -8; twice <= 8; ++twice) {
+        mpq_class witness(twice, 2);
+        witness.canonicalize();
+        if (constraint_literal_holds(relation, cutoff, witness)
+            != constraint_literal_holds(converted, output, witness))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool rational_real_upper_constraint_conversion() {
+  return rational_real_constraint_family(0);
+}
+bool rational_real_lower_constraint_conversion() {
+  return rational_real_constraint_family(1);
+}
+bool rational_real_equality_constraint_conversion() {
+  return rational_real_constraint_family(2);
+}
+bool rational_real_constant_constraint_conversion() {
+  return rational_real_constraint_family(3);
+}
+
+bool
+rational_integer_constraint_family(unsigned family) {
+  const auto cutoffs = canonical_constraint_cutoffs();
+  for (const mpq_class& cutoff : cutoffs) {
+    const bool integral = cutoff.get_den() == 1;
+    for (Result relation : constraint_relations) {
+      const bool selected = family == 0 ? relation == V_LT || relation == V_LE
+        : family == 1 ? relation == V_GE || relation == V_GT
+        : family == 2 ? relation == V_EQ || relation == V_NE
+                      : relation == V_EMPTY || relation == V_LGE;
+      if (!selected)
+        continue;
+      const I_Constraint<mpq_class, By_Ref> source(relation, cutoff, true);
+      mpq_class output(17);
+      const Result converted = source.convert_integer(output);
+      Result expected_relation = relation;
+      mpq_class expected_bound(cutoff);
+      mpz_class rounded;
+      if (relation == V_LT || relation == V_LE) {
+        expected_relation = V_LE;
+        mpz_fdiv_q(rounded.get_mpz_t(), cutoff.get_num_mpz_t(),
+                   cutoff.get_den_mpz_t());
+        expected_bound = rounded;
+        if (relation == V_LT && integral)
+          expected_bound -= 1;
+      }
+      else if (relation == V_GT || relation == V_GE) {
+        expected_relation = V_GE;
+        mpz_cdiv_q(rounded.get_mpz_t(), cutoff.get_num_mpz_t(),
+                   cutoff.get_den_mpz_t());
+        expected_bound = rounded;
+        if (relation == V_GT && integral)
+          expected_bound += 1;
+      }
+      else if (relation == V_EQ && !integral)
+        expected_relation = V_EMPTY;
+      else if (relation == V_NE && !integral)
+        expected_relation = V_LGE;
+      if (converted != expected_relation
+          || (converted != V_EMPTY && converted != V_LGE
+              && output != expected_bound)) {
+        nout << "integer constraint conversion: relation=" << relation
+             << ", cutoff=" << cutoff << ", converted=" << converted
+             << ", output=" << output << endl;
+        return false;
+      }
+      // Integer witnesses prove strict rounding at the cutoff. In particular,
+      // equality with a half-integer is false and its disequality is true.
+      for (int literal = -5; literal <= 5; ++literal) {
+        const mpq_class witness(literal);
+        if (constraint_literal_holds(relation, cutoff, witness)
+            != constraint_literal_holds(converted, output, witness))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool rational_integer_upper_constraint_conversion() {
+  return rational_integer_constraint_family(0);
+}
+bool rational_integer_lower_constraint_conversion() {
+  return rational_integer_constraint_family(1);
+}
+bool rational_integer_equality_constraint_conversion() {
+  return rational_integer_constraint_family(2);
+}
+bool rational_integer_constant_constraint_conversion() {
+  return rational_integer_constraint_family(3);
+}
+
+bool
+constraint_value_storage_snapshot_history() {
+  mpq_class donor(3, 2), other(7, 2);
+  Val_Or_Ref<mpq_class, By_Value> owned(donor);
+  Val_Or_Ref<mpq_class, By_Value> copied(owned);
+  donor += 1;
+  if (owned.get() != mpq_class(3, 2) || copied.get() != mpq_class(3, 2))
+    return false;
+  owned = other;
+  other -= 2;
+  if (owned.get() != mpq_class(7, 2) || copied.get() != mpq_class(3, 2))
+    return false;
+  owned.set(donor);
+  donor -= 4;
+  if (owned.get() != mpq_class(5, 2) || copied.get() != mpq_class(3, 2))
+    return false;
+  const mpq_class final(9, 2);
+  owned.set(final, true);
+  const mpq_class implicit = owned;
+  return owned.get() == final && implicit == final
+    && copied.get() == mpq_class(3, 2);
+}
+
+bool
+constraint_borrowed_storage_rebind_history() {
+  mpq_class first(3, 2), second(7, 2);
+  Val_Or_Ref<mpq_class, By_Ref> borrowed(first);
+  const Val_Or_Ref<mpq_class, By_Ref> copied(borrowed);
+  first += 1;
+  if (&borrowed.get() != &first || &copied.get() != &first
+      || borrowed.get() != mpq_class(5, 2))
+    return false;
+  borrowed = second;
+  second -= 1;
+  if (&borrowed.get() != &second || borrowed.get() != mpq_class(5, 2)
+      || &copied.get() != &first)
+    return false;
+  borrowed.set(first);
+  first -= 2;
+  if (&borrowed.get() != &first || borrowed.get() != mpq_class(1, 2))
+    return false;
+  const mpq_class final(9, 2);
+  borrowed.set(final, true);
+  const mpq_class& implicit = borrowed;
+  return &borrowed.get() == &final && &implicit == &final
+    && &copied.get() == &first && copied.get() == mpq_class(1, 2);
+}
+
+bool
+constraint_borrowed_views_and_interval_snapshots() {
+  mpq_class cutoff(3, 2), other(-5, 2);
+  I_Constraint<mpq_class, By_Ref> borrowed(V_LT, cutoff);
+  const I_Constraint<mpq_class, By_Ref> shared(borrowed);
+  const I_Constraint<mpq_class, By_Value> owned(V_LT, cutoff);
+  const I_Constraint<mpq_class, By_Value> saved(owned);
+  Rational_Interval first(UNIVERSE);
+  first.add_constraint(borrowed);
+  const Rational_Interval snapshot(first);
+  cutoff += 2;
+  Rational_Interval second(UNIVERSE);
+  second.add_constraint(borrowed);
+  if (first.is_empty() || !first.lower_is_boundary_infinity()
+      || first.upper() != mpq_class(3, 2) || !first.upper_is_open()
+      || second.is_empty() || !second.lower_is_boundary_infinity()
+      || second.upper() != mpq_class(7, 2) || !second.upper_is_open()
+      || first != snapshot || shared.value() != cutoff
+      || owned.value() != mpq_class(3, 2) || saved.value() != mpq_class(3, 2))
+    return false;
+  borrowed.set(V_GT, other);
+  other -= 1;
+  return borrowed.rel() == V_GT && &borrowed.value() == &other
+    && borrowed.value() == mpq_class(-7, 2)
+    && shared.rel() == V_LT && &shared.value() == &cutoff
+    && shared.value() == mpq_class(7, 2) && first == snapshot;
+}
+
+template <typename Criteria>
+bool
+unconstrained_constraint_history() {
+  I_Constraint<mpq_class, Criteria> value;
+  I_Constraint<mpq_class, Criteria> empty_copy(value);
+  mpq_class output(17), first(3, 2), second(-5, 2);
+  if (value.rel() != V_LGE || empty_copy.rel() != V_LGE
+      || value.convert_real(output) != V_LGE
+      || empty_copy.convert_integer(output) != V_LGE)
+    return false;
+  // A default borrowed constraint has no bound; never call value() on it.
+  Rational_Interval universe(EMPTY);
+  universe.build(value);
+  if (!universe.is_universe())
+    return false;
+  value.set(V_GE, first);
+  Rational_Interval bounded_below(EMPTY);
+  bounded_below.build(value);
+  if (bounded_below.is_empty() || bounded_below.lower() != first
+      || bounded_below.lower_is_open()
+      || !bounded_below.upper_is_boundary_infinity())
+    return false;
+  value = I_Constraint<mpq_class, Criteria>();
+  if (value.rel() != V_LGE || value.convert_integer(output) != V_LGE)
+    return false;
+  universe.build(value);
+  if (!universe.is_universe())
+    return false;
+  value.set(V_LE, second);
+  universe.build(value);
+  return !universe.is_empty() && universe.upper() == second
+    && !universe.upper_is_open() && universe.lower_is_boundary_infinity()
+    && bounded_below.lower() == first;
+}
+
+bool
+constraint_unconstrained_reset_history() {
+  return unconstrained_constraint_history<By_Value>()
+    && unconstrained_constraint_history<By_Ref>();
+}
+
+bool
+constraint_owned_cross_type_assignment() {
+  int original = -3;
+  I_Constraint<mpq_class, By_Value> owned(V_GT, original);
+  original = 7;
+  mpq_class converted;
+  if (owned.value() != -3 || owned.convert_integer(converted) != V_GE
+      || converted != -2)
+    return false;
+  owned.set(V_LT, original);
+  original = -5;
+  if (owned.value() != 7 || owned.convert_integer(converted) != V_LE
+      || converted != 6)
+    return false;
+  return original == -5 && owned.rel() == V_LT;
+}
+
+
+bool
+parsed_interval_matches(const Rational_Interval& value,
+                        const mpq_class& lo, const mpq_class& hi,
+                        bool open_lo = false, bool open_hi = false) {
+  if (!value.OK() || value.is_empty() || !value.is_bounded()
+      || value.lower() != lo || value.upper() != hi
+      || value.lower_is_open() != open_lo
+      || value.upper_is_open() != open_hi) return false;
+  // Witness membership is determined directly by the two literal cuts.
+  for (int numerator = -12; numerator <= 12; ++numerator) {
+    mpq_class witness(numerator, 2);
+    witness.canonicalize();
+    const bool expected = (open_lo ? witness > lo : witness >= lo)
+      && (open_hi ? witness < hi : witness <= hi);
+    if (value.contains(witness) != expected) return false;
+  }
+  return true;
+}
+
+bool
+interval_text_integral_singletons() {
+  for (const auto& item : {
+       std::pair<const char*, long>{"0", 0}, {"+7", 7}, {"-7", -7},
+       {"0xf", 15}, {"16^^f", 15}, {"2^^101", 5}}) {
+    const Rational_Interval value(item.first);
+    if (!value.is_singleton()
+        || !parsed_interval_matches(value, mpq_class(item.second),
+                                     mpq_class(item.second))) return false;
+  }
+  return true;
+}
+
+bool
+interval_text_fractional_singletons() {
+  for (const auto& item : {
+       std::pair<const char*, const char*>{"1/2", "1/2"},
+       {"-7/4", "-7/4"}, {"-16^^f/2^^11", "-5"},
+       {"2^^1.1/0x0.8", "3"}}) {
+    const mpq_class exact(item.second);
+    const Rational_Interval value(item.first);
+    if (!value.is_singleton() || !parsed_interval_matches(value, exact, exact))
+      return false;
+  }
+  return true;
+}
+
+bool
+interval_text_decimal_singletons() {
+  for (const auto& item : {
+       std::pair<const char*, const char*>{"1.25", "5/4"},
+       {"-2.5", "-5/2"}, {"125e-2", "5/4"}, {"0x1.8p+1", "3"},
+       {"-0.0", "0"}}) {
+    const mpq_class exact(item.second);
+    const Rational_Interval value(item.first);
+    if (!value.is_singleton() || !parsed_interval_matches(value, exact, exact))
+      return false;
+  }
+  return true;
+}
+
+bool
+interval_text_rejects_malformed_finite() {
+  for (const char* text : {"", " ", "word", "1/", "2^^", "0x", "1e+"}) {
+    bool rejected = false;
+    try { const Rational_Interval value(text); }
+    catch (const std::invalid_argument&) { rejected = true; }
+    if (!rejected) {
+      nout << "malformed singleton accepted: " << text << '\n';
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+interval_human_finite_endpoint_matrix() {
+  for (bool open_lo : {false, true}) {
+    for (bool open_hi : {false, true}) {
+      for (const auto& ends : {
+           std::pair<const char*, const char*>{"-3/2", "7/4"},
+           {"-5", "-1/2"}, {"1/4", "9/2"}}) {
+        const std::string text = std::string(open_lo ? "(" : "[")
+          + ends.first + ", " + ends.second + (open_hi ? ")" : "]");
+        Rational_Interval value;
+        std::istringstream input(text);
+        if (!(input >> value)
+            || !parsed_interval_matches(value, mpq_class(ends.first),
+                                         mpq_class(ends.second),
+                                         open_lo, open_hi)) return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+interval_human_empty_representations() {
+  for (const char* text : {"[]", "[2,1]", "[2,2)", "(2,2]", "(2,2)"}) {
+    Rational_Interval value;
+    std::istringstream input(text);
+    if (!(input >> value) || !value.OK() || !value.is_empty()) return false;
+  }
+  Rational_Interval point;
+  std::istringstream input("[2,2]");
+  return bool(input >> point) && parsed_interval_matches(point, 2, 2);
+}
+
+bool
+interval_human_whitespace_and_suffix() {
+  Rational_Interval value;
+  std::istringstream input(" \n\t[ \t-3/2 \n, \t7/4 \n) suffix");
+  std::string suffix;
+  return bool(input >> value)
+    && parsed_interval_matches(value, mpq_class(-3, 2), mpq_class(7, 4),
+                                false, true)
+    && bool(input >> suffix) && suffix == "suffix";
+}
+
+bool
+interval_human_sequential_histories() {
+  std::istringstream input("(-3/2,7/4] [] [2,2] tail");
+  Rational_Interval first, empty, point;
+  if (!(input >> first)
+      || !parsed_interval_matches(first, mpq_class(-3, 2), mpq_class(7, 4),
+                                   true, false)
+      || !(input >> empty) || !empty.is_empty()
+      || !(input >> point) || !parsed_interval_matches(point, 2, 2))
+    return false;
+  std::string tail;
+  return bool(input >> tail) && tail == "tail";
+}
+
+bool
+human_interval_rejection_then_stream_recovery(const std::vector<const char*>& texts) {
+  Rational_Interval value;
+  for (const char* text : texts) {
+    std::istringstream input(text);
+    input >> value;
+    if (!input.fail()) {
+      nout << "malformed interval accepted: " << text << '\n';
+      return false;
+    }
+    // Recover the stream independently of replacement of an existing value.
+    input.clear();
+    input.str("[-3/2,7/4)");
+    Rational_Interval restored;
+    if (!(input >> restored)
+        || !parsed_interval_matches(restored, mpq_class(-3, 2), mpq_class(7, 4),
+                                     false, true)) return false;
+  }
+  return true;
+}
+
+bool interval_human_truncated_recovery() {
+  return human_interval_rejection_then_stream_recovery(
+    {"", " ", "[", "(", "[0", "[0,", "[0,1"});
+}
+bool interval_human_bad_opening_recovery() {
+  return human_interval_rejection_then_stream_recovery({"{0,1]", "0,1]", "word"});
+}
+bool interval_human_bad_separator_recovery() {
+  return human_interval_rejection_then_stream_recovery({"[0;1]", "[0 1]", "[0:1]"});
+}
+bool interval_human_bad_closing_recovery() {
+  return human_interval_rejection_then_stream_recovery({"[0,1}", "[0,1x", "(0,1{"});
+}
+
+std::string
+finite_interval_machine_dump() {
+  const Rational_Interval source
+    = bounded<Rational_Interval>(-3, 4, true, false);
+  std::ostringstream dump;
+  source.ascii_dump(dump);
+  return dump.str();
+}
+
+bool
+machine_interval_rejection_then_reuse(const std::vector<std::string>& texts) {
+  const std::string valid = finite_interval_machine_dump();
+  Rational_Interval receiver(UNIVERSE);
+  for (const std::string& text : texts) {
+    std::istringstream input(text);
+    if (receiver.ascii_load(input)) {
+      nout << "malformed machine interval accepted: " << text << '\n';
+      return false;
+    }
+    // A failed decoder may have changed metadata or one endpoint. Never
+    // inspect those partial values; replace all fields with a valid dump.
+    input.clear();
+    input.str(valid);
+    if (!receiver.ascii_load(input)
+        || !parsed_interval_matches(receiver, -3, 4, true, false)) return false;
+  }
+  return true;
+}
+
+bool
+interval_machine_bad_labels() {
+  const std::string dump = finite_interval_machine_dump();
+  const auto lower = dump.find("lower ");
+  const auto upper = dump.find("upper ");
+  if (lower == std::string::npos || upper == std::string::npos) return false;
+  return machine_interval_rejection_then_reuse(
+    {"", "wrong " + dump, "info ! lower 0 upper 1",
+     dump.substr(0, lower) + "wrong 0 upper 1",
+     dump.substr(0, upper) + "wrong 1"});
+}
+
+bool
+interval_machine_bad_lower_payload() {
+  const std::string dump = finite_interval_machine_dump();
+  const auto lower = dump.find("lower ");
+  if (lower == std::string::npos) return false;
+  return machine_interval_rejection_then_reuse(
+    {dump.substr(0, lower) + "lower ",
+     dump.substr(0, lower) + "lower /2 upper 4",
+     dump.substr(0, lower) + "lower word upper 4"});
+}
+
+bool
+interval_machine_bad_upper_payload() {
+  const std::string dump = finite_interval_machine_dump();
+  const auto upper = dump.find("upper ");
+  if (upper == std::string::npos) return false;
+  return machine_interval_rejection_then_reuse(
+    {dump.substr(0, upper),
+     dump.substr(0, upper) + "upper ",
+     dump.substr(0, upper) + "upper /2",
+     dump.substr(0, upper) + "upper word"});
+}
+
+bool
+interval_machine_sequential_reuse() {
+  const Rational_Interval first = bounded<Rational_Interval>(-3, 4, true, false);
+  const Rational_Interval second = bounded<Rational_Interval>(2, 5, false, true);
+  std::ostringstream dumps;
+  first.ascii_dump(dumps);
+  second.ascii_dump(dumps);
+  dumps << "tail";
+  std::istringstream input(dumps.str());
+  Rational_Interval receiver(UNIVERSE);
+  if (!receiver.ascii_load(input)
+      || !parsed_interval_matches(receiver, -3, 4, true, false)
+      || !receiver.ascii_load(input)
+      || !parsed_interval_matches(receiver, 2, 5, false, true)) return false;
+  std::string tail;
+  return bool(input >> tail) && tail == "tail";
+}
+
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+template <typename T>
+bool
+native_constraint_storage_for_type(unsigned family) {
+  if (family == 0) {
+    const Val_Or_Ref<T, Use_Slow_Copy> value;
+    const Val_Or_Ref<T, Use_Slow_Copy> copied(value);
+    return value.get() == T(0) && copied.get() == T(0)
+      && static_cast<T>(value) == T(0);
+  }
+  T donor = T(1.25);
+  Val_Or_Ref<T, Use_Slow_Copy> value(donor);
+  const Val_Or_Ref<T, Use_Slow_Copy> copied(value);
+  donor = T(-1.75);
+  if (value.get() != T(1.25) || copied.get() != T(1.25)) return false;
+  value.set(T(1.5));
+  if (copied.get() != T(1.25) || value.get() != T(1.5)) return false;
+  value = T(-0.5);
+  return value.get() == T(-0.5) && copied.get() == T(1.25)
+    && donor == T(-1.75);
+}
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+bool
+native_constraint_storage_family(unsigned family) {
+  (void) family;
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = native_constraint_storage_for_type<float>(family) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = native_constraint_storage_for_type<double>(family) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = native_constraint_storage_for_type<long double>(family) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+bool native_constraint_default_zero_storage() {
+  return native_constraint_storage_family(0);
+}
+bool native_constraint_owned_copy_isolation() {
+  return native_constraint_storage_family(1);
+}
+
+
+bool human_interval_infinite_bounds_keep_literal_real_ray_membership() {
+  const mpq_class cut(3, 2);
+  for (bool lower_ray : {false, true})
+    for (bool open : {false, true}) {
+      const std::string text = lower_ray
+        ? std::string("(-inf,3/2") + (open ? ")" : "]")
+        : std::string(open ? "(3/2,+inf)" : "[3/2,+inf)");
+      Rational_Interval value;
+      std::istringstream input(text + " tail");
+      std::string tail;
+      if (!(input >> value) || !(input >> tail) || tail != "tail"
+          || !value.OK() || value.is_empty()
+          || (lower_ray ? !value.lower_is_boundary_infinity()
+                        : !value.upper_is_boundary_infinity())) return false;
+      for (int numerator = -8; numerator <= 8; ++numerator) {
+        const mpq_class witness(numerator, 2);
+        const bool expected = lower_ray ? (open ? witness < cut : witness <= cut)
+                                       : (open ? witness > cut : witness >= cut);
+        if (value.contains(witness) != expected) return false;
+      }
+      if (lower_ray ? value.upper() != cut || value.upper_is_open() != open
+                    : value.lower() != cut || value.lower_is_open() != open)
+        return false;
+    }
+  Rational_Interval all;
+  std::istringstream input("(-inf,+inf) tail");
+  std::string tail;
+  return (input >> all) && (input >> tail) && tail == "tail"
+    && all.OK() && all.is_universe();
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+template <typename T>
+using Literal_Native_Open_Interval = Interval<T,
+  Interval_Info_Bitset<unsigned, Native_Open_Policy>>;
+template <typename T>
+bool native_text_fraction_enclosure() {
+  using ITV = Literal_Native_Open_Interval<T>;
+  ITV value;
+  std::istringstream input("[-1/3,2/3] tail");
+  std::string tail;
+  if (!(input >> value) || !(input >> tail) || tail != "tail"
+      || !value.OK() || value.is_empty() || !value.is_bounded()) return false;
+  // GMP's conversion of a double is its exact binary value; float->double
+  // is exact. This oracle does not call PPL's checked conversion machinery.
+  const mpq_class lower(static_cast<double>(value.lower()));
+  const mpq_class upper(static_cast<double>(value.upper()));
+  const mpq_class next_lower(static_cast<double>(
+    std::nextafter(value.lower(), std::numeric_limits<T>::infinity())));
+  const mpq_class previous_upper(static_cast<double>(
+    std::nextafter(value.upper(), -std::numeric_limits<T>::infinity())));
+  return lower < mpq_class(-1, 3) && next_lower > mpq_class(-1, 3)
+    && upper > mpq_class(2, 3) && previous_upper < mpq_class(2, 3)
+    && value.lower_is_open() && value.upper_is_open();
+}
+template <typename T>
+bool native_text_overflow_enclosure() {
+  using ITV = Literal_Native_Open_Interval<T>;
+  const T maximum = std::numeric_limits<T>::max();
+  const ITV positive("1e10000"), negative("-1e10000");
+  // These decimal numbers are finite and beyond both supported binary32/64
+  // ranges. Their least representable open enclosures have one finite max.
+  return positive.OK() && negative.OK() && !positive.is_empty() && !negative.is_empty()
+    && !positive.lower_is_boundary_infinity() && positive.lower() == maximum
+    && positive.lower_is_open() && positive.upper_is_boundary_infinity()
+    && negative.lower_is_boundary_infinity() && !negative.upper_is_boundary_infinity()
+    && negative.upper() == -maximum && negative.upper_is_open();
+}
+template <typename T>
+bool native_text_underflow_enclosure() {
+  using ITV = Literal_Native_Open_Interval<T>;
+  const T least = std::numeric_limits<T>::denorm_min();
+  if (least == T(0)) return true;
+  const ITV positive("1e-10000"), negative("-1e-10000");
+  // The finite nonzero decimal magnitude is strictly between0 and the
+  // smallest subnormal of either supported binary32/64 format.
+  return positive.OK() && negative.OK() && !positive.is_empty() && !negative.is_empty()
+    && positive.is_bounded() && negative.is_bounded()
+    && positive.lower() == T(0) && positive.upper() == least
+    && negative.lower() == -least && negative.upper() == T(0)
+    && positive.lower_is_open() && positive.upper_is_open()
+    && negative.lower_is_open() && negative.upper_is_open();
+}
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+bool native_fraction_interval_input_has_adjacent_outward_binary_bounds() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = native_text_fraction_enclosure<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = native_text_fraction_enclosure<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+  return ok;
+}
+bool native_finite_decimal_overflow_has_literal_open_ray_enclosures() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = native_text_overflow_enclosure<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = native_text_overflow_enclosure<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+  return ok;
+}
+bool native_finite_decimal_underflow_has_literal_subnormal_enclosures() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = native_text_underflow_enclosure<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = native_text_underflow_enclosure<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -2406,4 +3130,40 @@ BEGIN_MAIN
   DO_TEST(selected_product_retains_open_upper_endpoint);
   DO_TEST(selected_product_retains_upper_unbounded_endpoint);
   DO_TEST(selected_product_retains_lower_unbounded_endpoint);
+  DO_TEST(constraint_relation_tokens_and_factories);
+  DO_TEST(rational_real_upper_constraint_conversion);
+  DO_TEST(rational_real_lower_constraint_conversion);
+  DO_TEST(rational_real_equality_constraint_conversion);
+  DO_TEST(rational_real_constant_constraint_conversion);
+  DO_TEST(rational_integer_upper_constraint_conversion);
+  DO_TEST(rational_integer_lower_constraint_conversion);
+  DO_TEST(rational_integer_equality_constraint_conversion);
+  DO_TEST(rational_integer_constant_constraint_conversion);
+  DO_TEST(constraint_value_storage_snapshot_history);
+  DO_TEST(constraint_borrowed_storage_rebind_history);
+  DO_TEST(constraint_borrowed_views_and_interval_snapshots);
+  DO_TEST(constraint_unconstrained_reset_history);
+  DO_TEST(constraint_owned_cross_type_assignment);
+  DO_TEST(interval_text_integral_singletons);
+  DO_TEST(interval_text_fractional_singletons);
+  DO_TEST(interval_text_decimal_singletons);
+  DO_TEST(interval_text_rejects_malformed_finite);
+  DO_TEST(interval_human_finite_endpoint_matrix);
+  DO_TEST(interval_human_empty_representations);
+  DO_TEST(interval_human_whitespace_and_suffix);
+  DO_TEST(interval_human_sequential_histories);
+  DO_TEST(interval_human_truncated_recovery);
+  DO_TEST(interval_human_bad_opening_recovery);
+  DO_TEST(interval_human_bad_separator_recovery);
+  DO_TEST(interval_human_bad_closing_recovery);
+  DO_TEST(interval_machine_bad_labels);
+  DO_TEST(interval_machine_bad_lower_payload);
+  DO_TEST(interval_machine_bad_upper_payload);
+  DO_TEST(interval_machine_sequential_reuse);
+  DO_TEST(native_constraint_default_zero_storage);
+  DO_TEST(native_constraint_owned_copy_isolation);
+  DO_TEST(human_interval_infinite_bounds_keep_literal_real_ray_membership);
+  DO_TEST(native_fraction_interval_input_has_adjacent_outward_binary_bounds);
+  DO_TEST(native_finite_decimal_overflow_has_literal_open_ray_enclosures);
+  DO_TEST(native_finite_decimal_underflow_has_literal_subnormal_enclosures);
 END_MAIN

@@ -629,11 +629,21 @@ public:
                      || Is_Interval<Type>::value, bool>::type
   can_be_exactly_joined_to(const Type& x) const;
 
+  /*! \brief
+    Assigns an enclosure of the interval hull of \p *this and \p x.
+    Endpoint conversion and openness follow this interval's \c Boundary
+    and \c Info policies.
+  */
   template <typename From>
   typename Enable_If<Is_Singleton<From>::value
                      || Is_Interval<From>::value, I_Result>::type
   join_assign(const From& x);
 
+  /*! \brief
+    Assigns to \p *this an enclosure of the interval hull of \p x and \p y.
+    Endpoint conversion and openness follow this interval's \c Boundary
+    and \c Info policies.
+  */
   template <typename From1, typename From2>
   typename Enable_If<((Is_Singleton<From1>::value
                        || Is_Interval<From1>::value)
