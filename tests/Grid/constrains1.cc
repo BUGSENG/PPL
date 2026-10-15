@@ -214,6 +214,79 @@ test05() {
   return true;
 }
 
+
+bool
+periodic_coupling_constrains_unbounded_projections() {
+  const Variable x(0), y(1), z(2);
+  Grid_Generator_System generators;
+  generators.insert(grid_point());
+  generators.insert(parameter(2*x));
+  generators.insert(grid_line(x - y));
+  generators.insert(grid_line(z));
+  Congruence_System congruences;
+  congruences.set_space_dimension(3);
+  congruences.insert((x + y %= 0) / 2);
+  // Both x and y have projection R, but their sum must be an even integer.
+  if (!check_representations(generators, congruences, {{true, true, false}}))
+    return false;
+  Grid actual(generators);
+  if (!actual.relation_with(grid_point(x + 3*y + 10*z, 2))
+         .implies(Poly_Gen_Relation::subsumes())
+      || actual.relation_with(grid_point(x + y, 2))
+           .implies(Poly_Gen_Relation::subsumes()))
+    return false;
+  actual.unconstrain(x);
+  return actual.is_universe() && actual.OK()
+    && !actual.constrains(x) && !actual.constrains(y) && !actual.constrains(z);
+}
+
+bool
+grid_constrains_tracks_added_parameters_and_lines() {
+  const Variable x(0), y(1), z(2);
+  Grid_Generator_System point;
+  point.insert(grid_point(x - 3*y + 14*z, 2));
+  Grid actual(point);
+  actual.add_grid_generator(parameter(2*x));
+  actual.add_grid_generator(grid_line(y));
+  if (!check_queries(actual, {{true, false, true}})) return false;
+  Grid expected(3);
+  expected.add_congruence((2*x %= 1) / 4);
+  expected.add_congruence((z %= 7) / 0);
+  if (actual != expected) return false;
+  actual.add_grid_generator(grid_line(z));
+  if (!check_queries(actual, {{true, false, false}})) return false;
+  expected.unconstrain(z);
+  if (actual != expected) return false;
+  actual.add_grid_generator(grid_line(x + y));
+  return check_queries(actual, {{false, false, false}})
+    && actual.is_universe() && actual.OK();
+}
+
+bool
+grid_constrained_coordinates_follow_dimension_changes() {
+  const Variable x(0), y(1), z(2), w(3);
+  Grid actual(3);
+  actual.add_congruence((2*x %= 1) / 4);
+  actual.add_congruence((3*y %= 2) / 0);
+  const Grid saved(actual);
+  if (!check_queries(actual, {{true, true, false}})) return false;
+  actual.remove_space_dimensions(Variables_Set(x));
+  if (!actual.constrains(x) || actual.constrains(y)
+      || actual.space_dimension() != 2) return false;
+  actual.add_space_dimensions_and_embed(1);
+  if (!check_queries(actual, {{true, false, false}})) return false;
+  actual.add_space_dimensions_and_project(1);
+  Grid expected(4);
+  expected.add_congruence((3*x %= 2) / 0);
+  expected.add_congruence((w %= 0) / 0);
+  Grid original_expected(3);
+  original_expected.add_congruence((2*x %= 1) / 4);
+  original_expected.add_congruence((3*y %= 2) / 0);
+  return actual.constrains(x) && !actual.constrains(y) && !actual.constrains(z)
+    && actual.constrains(w) && actual == expected && actual.OK()
+    && saved == original_expected && saved.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -222,4 +295,7 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST(test05);
+  DO_TEST(periodic_coupling_constrains_unbounded_projections);
+  DO_TEST(grid_constrains_tracks_added_parameters_and_lines);
+  DO_TEST(grid_constrained_coordinates_follow_dimension_changes);
 END_MAIN
