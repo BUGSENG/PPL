@@ -1,5 +1,4 @@
-/* Test Box::add_space_dimensions_and_embed():
-   we add two variables to a Box.
+/* Test interval arithmetic, constraints and context contracts.
    Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
@@ -21,6 +20,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "Integer_Interval.hh"
+#include <array>
+#include <type_traits>
 #include <complex>
 #include <cmath>
 #include <cstdio>
@@ -634,6 +636,406 @@ test17() {
     && !intersects_itself && ok;
 }
 
+
+// Integral-bound intervals still denote real values. Outward rounding of
+// x <= 5/2 gives x <= 3, not the integer-lattice restriction x <= 2.
+using Construction_Native_Interval = Interval<int, Integer_Interval_Info>;
+using Construction_Constraint = I_Constraint<mpq_class, By_Ref>;
+
+struct Construction_Model {
+  bool empty = false;
+  bool lower_set = false;
+  bool upper_set = false;
+  bool lower_open = false;
+  bool upper_open = false;
+  mpq_class lower = 0;
+  mpq_class upper = 0;
+};
+
+// Every literal cutoff here is an integer or half-integer of small magnitude.
+// These arithmetic formulas derive floor/ceil directly from the signed
+// numerator in halves; they do not call PPL's boundary conversion helpers.
+mpq_class
+construction_outward(const mpq_class& q, bool lower) {
+  const long denominator = q.get_den().get_si();
+  const long numerator = q.get_num().get_si();
+  PPL_ASSERT(denominator == 1 || denominator == 2);
+  const long halves = denominator == 1 ? 2*numerator : numerator;
+  const long floor = halves >= 0 ? halves/2 : -((-halves+1)/2);
+  const long ceil = halves >= 0 ? (halves+1)/2 : -((-halves)/2);
+  return mpq_class(lower ? floor : ceil);
+}
+
+void
+construction_model_bound(Construction_Model& m, bool lower,
+                         const mpq_class& value, bool open) {
+  bool& set = lower ? m.lower_set : m.upper_set;
+  bool& old_open = lower ? m.lower_open : m.upper_open;
+  mpq_class& old_value = lower ? m.lower : m.upper;
+  if (!set || (lower ? value > old_value : value < old_value)) {
+    set = true;
+    old_value = value;
+    old_open = open;
+  }
+  else if (value == old_value) {
+    old_open = old_open || open;
+  }
+  if (m.lower_set && m.upper_set
+      && (m.lower > m.upper
+          || (m.lower == m.upper && (m.lower_open || m.upper_open)))) {
+    m.empty = true;
+  }
+}
+
+void
+construction_model_cut(Construction_Model& m, Result relation,
+                       const mpq_class& value, bool integral_bounds) {
+  if (relation == V_EMPTY) {
+    m.empty = true;
+    return;
+  }
+  if (relation == V_LGE || m.empty) return;
+  if (relation == V_GE || relation == V_GT || relation == V_EQ) {
+    construction_model_bound(m,true,
+      integral_bounds ? construction_outward(value,true) : value,
+      !integral_bounds && relation == V_GT);
+  }
+  if (relation == V_LE || relation == V_LT || relation == V_EQ) {
+    construction_model_bound(m,false,
+      integral_bounds ? construction_outward(value,false) : value,
+      !integral_bounds && relation == V_LT);
+  }
+}
+
+bool
+construction_literal_holds(Result relation, const mpq_class& cutoff,
+                           const mpq_class& point) {
+  switch (relation) {
+  case V_EMPTY: return false;
+  case V_LGE: return true;
+  case V_LT: return point < cutoff;
+  case V_LE: return point <= cutoff;
+  case V_EQ: return point == cutoff;
+  case V_GE: return point >= cutoff;
+  case V_GT: return point > cutoff;
+  default: return false;
+  }
+}
+
+template <typename ITV>
+bool
+construction_matches(const ITV& actual, const Construction_Model& model) {
+  if (!actual.OK() || actual.is_empty() != model.empty) return false;
+  if (model.empty) return true;
+  if (actual.lower_is_boundary_infinity() == model.lower_set
+      || actual.upper_is_boundary_infinity() == model.upper_set) return false;
+  if (model.lower_set
+      && (actual.lower() != model.lower
+          || actual.lower_is_open() != model.lower_open)) return false;
+  if (model.upper_set
+      && (actual.upper() != model.upper
+          || actual.upper_is_open() != model.upper_open)) return false;
+  return true;
+}
+
+template <typename ITV>
+bool
+construction_one_or_two(Result first_relation, const mpq_class& first,
+                        Result second_relation, const mpq_class& second,
+                        bool two) {
+  constexpr bool integral = !std::is_same<ITV,Rational_Interval>::value;
+  const Construction_Constraint a(first_relation,first,true);
+  const Construction_Constraint b(second_relation,second,true);
+  Construction_Model model;
+  construction_model_cut(model,first_relation,first,integral);
+  if (two) construction_model_cut(model,second_relation,second,integral);
+  ITV actual(17);
+  if (two) actual.build(a,b);
+  else actual.build(a);
+  if (!construction_matches(actual,model)) {
+    nout << "constraint construction mismatch: first=" << first_relation
+         << ':' << first << ", second=" << second_relation << ':' << second
+         << ", two=" << two << ", integral bounds=" << integral
+         << ", result=" << actual << endl;
+    return false;
+  }
+  // An additional independent real-membership implication prevents a lattice
+  // oracle from declaring a rational witness absent in an integral-bound box.
+  for (int quarter = -12; quarter <= 12; ++quarter) {
+    mpq_class witness(quarter,4);
+    witness.canonicalize();
+    if (construction_literal_holds(first_relation,first,witness)
+        && (!two || construction_literal_holds(second_relation,second,witness))
+        && !actual.contains(witness)) return false;
+  }
+  return true;
+}
+
+template <typename ITV>
+bool
+construction_family(unsigned family) {
+  const std::array<mpq_class,7> cutoffs
+    = {{mpq_class(-3,2),mpq_class(-1),mpq_class(-1,2),mpq_class(0),
+        mpq_class(1,2),mpq_class(1),mpq_class(3,2)}};
+  const mpq_class zero(0);
+  if (family == 0) {
+    const Construction_Constraint unconstrained;
+    const Construction_Constraint copied_unconstrained(unconstrained);
+    const Construction_Constraint empty(V_EMPTY,zero,true);
+    ITV actual(17);
+    actual.build();
+    if (!actual.OK() || !actual.is_universe()) return false;
+    actual.build(empty);
+    if (!actual.OK() || !actual.is_empty()) return false;
+    actual.build(copied_unconstrained);
+    if (!actual.OK() || !actual.is_universe()) return false;
+    actual.build(empty,unconstrained);
+    if (!actual.OK() || !actual.is_empty()) return false;
+    actual.build(unconstrained,empty);
+    if (!actual.OK() || !actual.is_empty()) return false;
+    actual.build(unconstrained,copied_unconstrained);
+    return actual.OK() && actual.is_universe();
+  }
+  if (family >= 1 && family <= 3) {
+    for (const mpq_class& q : cutoffs) {
+      const std::array<Result,2> relations = family == 1
+        ? std::array<Result,2>{{V_LT,V_LE}} : family == 2
+          ? std::array<Result,2>{{V_GT,V_GE}}
+          : std::array<Result,2>{{V_EQ,V_EQ}};
+      for (Result relation : relations) {
+        if (!construction_one_or_two<ITV>(relation,q,V_LGE,zero,false))
+          return false;
+        if (family == 3) break;
+      }
+    }
+    return true;
+  }
+  if (family == 4) {
+    for (const mpq_class& lower : cutoffs) {
+      for (const mpq_class& upper : cutoffs) {
+        for (Result lo : {V_GE,V_GT}) {
+          for (Result hi : {V_LE,V_LT}) {
+            if (!construction_one_or_two<ITV>(lo,lower,hi,upper,true)
+                || !construction_one_or_two<ITV>(hi,upper,lo,lower,true))
+              return false;
+          }
+        }
+      }
+    }
+    return true;
+  }
+  if (family == 5) {
+    for (const mpq_class& point : cutoffs) {
+      for (const mpq_class& cutoff : cutoffs) {
+        for (Result relation : {V_LT,V_LE,V_GT,V_GE,V_LGE,V_EMPTY}) {
+          if (!construction_one_or_two<ITV>(V_EQ,point,relation,cutoff,true)
+              || !construction_one_or_two<ITV>(relation,cutoff,V_EQ,point,true))
+            return false;
+        }
+      }
+    }
+    return true;
+  }
+  if (family == 6) {
+    for (const mpq_class& lower : cutoffs) {
+      for (const mpq_class& upper : cutoffs) {
+        if (lower > upper) continue;
+        ITV donor;
+        const Construction_Constraint lo(V_GE,lower,true);
+        const Construction_Constraint hi(V_LE,upper,true);
+        donor.build(lo,hi);
+        const auto lower_view = donor.lower_constraint();
+        const auto upper_view = donor.upper_constraint();
+        ITV actual(17);
+        actual.build(lower_view,upper_view);
+        constexpr bool integral = !std::is_same<ITV,Rational_Interval>::value;
+        Construction_Model model;
+        construction_model_cut(model,V_GE,lower,integral);
+        construction_model_cut(model,V_LE,upper,integral);
+        if (!construction_matches(actual,model)) return false;
+      }
+    }
+    for (unsigned shape = 0; shape != 3; ++shape) {
+      ITV donor(UNIVERSE);
+      if (shape == 1) donor.add_constraint(i_constraint(GREATER_OR_EQUAL,0));
+      if (shape == 2) donor.add_constraint(i_constraint(LESS_OR_EQUAL,0));
+      const auto lower_view = donor.lower_constraint();
+      const auto upper_view = donor.upper_constraint();
+      ITV actual(17);
+      actual.build(lower_view,upper_view);
+      if (!actual.OK() || actual != donor) return false;
+    }
+    return true;
+  }
+  if (family == 7) {
+    constexpr bool integral = !std::is_same<ITV,Rational_Interval>::value;
+    mpq_class lower(-3,2), upper(3,2);
+    const Construction_Constraint lo(V_GT,lower,true);
+    const Construction_Constraint hi(V_LT,upper,true);
+    ITV actual(17);
+    actual.build(lo,hi);
+    Construction_Model snapshot;
+    construction_model_cut(snapshot,V_GT,lower,integral);
+    construction_model_cut(snapshot,V_LT,upper,integral);
+    if (!construction_matches(actual,snapshot)) return false;
+    const ITV saved(actual);
+    // The already constructed interval owns its numeric boundaries. Keep
+    // both borrowed constraints alive, then change their named live values.
+    lower = 20;
+    upper = 30;
+    if (!construction_matches(actual,snapshot) || actual != saved) return false;
+    actual.build(lo,hi);
+    Construction_Model replacement;
+    construction_model_cut(replacement,V_GT,lower,integral);
+    construction_model_cut(replacement,V_LT,upper,integral);
+    if (!construction_matches(actual,replacement)) return false;
+    const Construction_Constraint empty(V_EMPTY,zero,true);
+    actual.build(empty);
+    if (!actual.OK() || !actual.is_empty()) return false;
+    actual.build();
+    return actual.OK() && actual.is_universe()
+      && construction_matches(saved,snapshot);
+  }
+  return false;
+}
+
+bool rational_constraint_constant_build_histories() {
+  return construction_family<Rational_Interval>(0);
+}
+bool integral_boundary_constraint_constant_build_histories() {
+  return construction_family<Integer_Interval>(0)
+    && construction_family<Construction_Native_Interval>(0);
+}
+bool rational_constraint_upper_build_cuts() {
+  return construction_family<Rational_Interval>(1);
+}
+bool integral_boundary_constraint_upper_build_cuts() {
+  return construction_family<Integer_Interval>(1)
+    && construction_family<Construction_Native_Interval>(1);
+}
+bool rational_constraint_lower_build_cuts() {
+  return construction_family<Rational_Interval>(2);
+}
+bool integral_boundary_constraint_lower_build_cuts() {
+  return construction_family<Integer_Interval>(2)
+    && construction_family<Construction_Native_Interval>(2);
+}
+bool rational_constraint_equality_build_cells() {
+  return construction_family<Rational_Interval>(3);
+}
+bool integral_boundary_constraint_equality_build_cells() {
+  return construction_family<Integer_Interval>(3)
+    && construction_family<Construction_Native_Interval>(3);
+}
+bool rational_two_constraint_endpoint_models() {
+  return construction_family<Rational_Interval>(4);
+}
+bool integral_boundary_two_constraint_endpoint_models() {
+  return construction_family<Integer_Interval>(4)
+    && construction_family<Construction_Native_Interval>(4);
+}
+bool rational_equality_constraint_context_models() {
+  return construction_family<Rational_Interval>(5);
+}
+bool integral_boundary_equality_constraint_context_models() {
+  return construction_family<Integer_Interval>(5)
+    && construction_family<Construction_Native_Interval>(5);
+}
+bool rational_live_constraint_view_reconstruction() {
+  return construction_family<Rational_Interval>(6);
+}
+bool integral_boundary_live_constraint_view_reconstruction() {
+  return construction_family<Integer_Interval>(6)
+    && construction_family<Construction_Native_Interval>(6);
+}
+bool rational_constraint_donor_and_replacement_histories() {
+  return construction_family<Rational_Interval>(7);
+}
+bool integral_boundary_constraint_donor_and_replacement_histories() {
+  return construction_family<Integer_Interval>(7)
+    && construction_family<Construction_Native_Interval>(7);
+}
+
+
+bool finite_box_bounds_select_signs_and_ignore_free_variables() {
+  const Variable A(0), B(1), C(2);
+  TBox input(3);
+  input.add_constraint(A >= -2); input.add_constraint(A <= 3);
+  input.add_constraint(B > 1); input.add_constraint(B <= 5);
+  const TBox saved(input);
+  for (Representation rep : {DENSE, SPARSE}) {
+    Linear_Expression form(2*A - 3*B + 1);
+    form.set_space_dimension(3); form.set_representation(rep);
+    Coefficient n, d; bool attained = false;
+    if (!input.bounds_from_above(form) || !input.bounds_from_below(form)
+        || !input.maximize(form, n, d, attained) || n != 4*d || attained
+        || !input.minimize(form, n, d, attained) || n != -18*d || !attained
+        || input.bounds_from_above(C) || input.bounds_from_below(C)) return false;
+  }
+  return input == saved && input.OK();
+}
+bool half_infinite_box_bounds_distinguish_upper_and_lower_directions() {
+  const Variable A(0), B(1), C(2);
+  TBox input(3); input.add_constraint(A >= -2); input.add_constraint(B <= 5);
+  const TBox saved(input);
+  const Linear_Expression form = 2*A - 3*B + 1;
+  if (input.bounds_from_above(form) || !input.bounds_from_below(form)
+      || !input.bounds_from_above(-form) || input.bounds_from_below(-form)
+      || input.bounds_from_above(C) || input.bounds_from_below(C)
+      || !input.bounds_from_above(Linear_Expression(7))
+      || !input.bounds_from_below(Linear_Expression(-7))) return false;
+  input.add_constraint(C == 4);
+  return input.bounds_from_above(C) && input.bounds_from_below(C)
+    && !saved.bounds_from_above(C) && saved == TBox(saved) && input.OK();
+}
+bool box_bound_queries_check_dimensions_before_empty_and_constant_cases() {
+  for (dimension_type dim : {dimension_type(0), dimension_type(3)}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const TBox input(dim, kind), saved(input);
+      for (int c : {-7, 0, 7})
+        if (!input.bounds_from_above(Linear_Expression(c))
+            || !input.bounds_from_below(Linear_Expression(c))) return false;
+      for (bool above : {false, true}) {
+        bool caught = false;
+        try {
+          if (above) input.bounds_from_above(Variable(dim));
+          else input.bounds_from_below(Variable(dim));
+        }
+        catch (const std::invalid_argument&) { caught = true; }
+        if (!caught || input != saved) return false;
+      }
+      if (dim != 0 && (input.bounds_from_above(Variable(0)) != (kind == EMPTY)
+          || input.bounds_from_below(Variable(0)) != (kind == EMPTY))) return false;
+      if (!input.OK()) return false;
+    }
+  }
+  return true;
+}
+bool recycled_generator_box_owns_literal_hull_and_recession_bounds() {
+  const Variable A(0), B(1), C(2), D(3);
+  TBox result(4, EMPTY);
+  {
+    Generator_System donor;
+    donor.insert(point(-2*A + B)); donor.insert(point(3*A + 5*B));
+    donor.insert(ray(C)); donor.insert(line(D));
+    const Generator_System before(donor);
+    result = TBox(donor, Recycle_Input());
+    // This particular constructor takes const&, unlike consuming add calls.
+    if (donor != before || !donor.OK()) return false;
+  }
+  NNC_Polyhedron expected(4);
+  expected.add_constraint(A >= -2); expected.add_constraint(A <= 3);
+  expected.add_constraint(B >= 1); expected.add_constraint(B <= 5);
+  expected.add_constraint(C >= 0);
+  const TBox owned(result);
+  result.topological_closure_assign();
+  return NNC_Polyhedron(result.constraints()) == expected
+    && result.is_topologically_closed()
+    && !result.bounds_from_above(C) && result.bounds_from_below(C)
+    && !result.bounds_from_above(D) && !result.bounds_from_below(D)
+    && result.hash_code() == owned.hash_code() && result == owned && result.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -679,4 +1081,24 @@ BEGIN_MAIN
   DO_TEST(test16);
   DO_TEST(test17);
 
+  DO_TEST(rational_constraint_constant_build_histories);
+  DO_TEST(integral_boundary_constraint_constant_build_histories);
+  DO_TEST(rational_constraint_upper_build_cuts);
+  DO_TEST(integral_boundary_constraint_upper_build_cuts);
+  DO_TEST(rational_constraint_lower_build_cuts);
+  DO_TEST(integral_boundary_constraint_lower_build_cuts);
+  DO_TEST(rational_constraint_equality_build_cells);
+  DO_TEST(integral_boundary_constraint_equality_build_cells);
+  DO_TEST(rational_two_constraint_endpoint_models);
+  DO_TEST(integral_boundary_two_constraint_endpoint_models);
+  DO_TEST(rational_equality_constraint_context_models);
+  DO_TEST(integral_boundary_equality_constraint_context_models);
+  DO_TEST(rational_live_constraint_view_reconstruction);
+  DO_TEST(integral_boundary_live_constraint_view_reconstruction);
+  DO_TEST(rational_constraint_donor_and_replacement_histories);
+  DO_TEST(integral_boundary_constraint_donor_and_replacement_histories);
+  DO_TEST(finite_box_bounds_select_signs_and_ignore_free_variables);
+  DO_TEST(half_infinite_box_bounds_distinguish_upper_and_lower_directions);
+  DO_TEST(box_bound_queries_check_dimensions_before_empty_and_constant_cases);
+  DO_TEST(recycled_generator_box_owns_literal_hull_and_recession_bounds);
 END_MAIN
