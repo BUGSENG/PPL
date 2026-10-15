@@ -331,6 +331,77 @@ opposing_velocity_history_preserves_unused_coordinates() {
 
 } // namespace
 
+
+namespace {
+TBox time_box_literal_frame(bool open_lower,bool open_upper) {
+  const Variable A(0),B(1),C(2);TBox result(3);
+  result.add_constraint(open_lower ? 2*A>-3 : 2*A>=-3);
+  result.add_constraint(open_upper ? 2*A<5 : 2*A<=5);
+  result.add_constraint(B==1);result.add_constraint(C==5);return result;
+}
+bool unbounded_velocity_tails_preserve_only_the_uncrossable_initial_extreme() {
+  const Variable A(0),B(1),C(2);
+  for (bool open_lower : {false,true}) for (bool open_upper : {false,true})
+    for (bool positive : {false,true}) for (bool strict_velocity : {false,true}) {
+      TBox input=time_box_literal_frame(open_lower,open_upper),velocity(3);
+      velocity.add_constraint(B==0);velocity.add_constraint(C==0);
+      if (positive)velocity.add_constraint(strict_velocity ? A>0 : A>=0);
+      else velocity.add_constraint(strict_velocity ? A<0 : A<=0);
+      const TBox before_velocity(velocity);input.time_elapse_assign(velocity);
+      TBox expected(3);expected.add_constraint(B==1);expected.add_constraint(C==5);
+      if (positive)expected.add_constraint(open_lower ? 2*A>-3 : 2*A>=-3);
+      else expected.add_constraint(open_upper ? 2*A<5 : 2*A<=5);
+      if (input!=expected || velocity!=before_velocity || !input.OK())return false;
+    }
+  return true;
+}
+bool independent_unbounded_rate_signs_keep_the_fixed_coordinate() {
+  const Variable A(0),B(1),C(2);
+  for (bool open : {false,true}) {
+    TBox input(3);input.add_constraint(2*A>=-3);
+    input.add_constraint(open ? 2*A<5 : 2*A<=5);
+    input.add_constraint(open ? B>-3 : B>=-3);input.add_constraint(B<=4);
+    input.add_constraint(C==5);
+    TBox velocity(3);velocity.add_constraint(A<=0);
+    velocity.add_constraint(B>=0);velocity.add_constraint(C==0);
+    input.time_elapse_assign(velocity);
+    TBox expected(3);expected.add_constraint(open ? 2*A<5 : 2*A<=5);
+    expected.add_constraint(open ? B>-3 : B>=-3);expected.add_constraint(C==5);
+    if (input!=expected || !input.OK())return false;
+  }
+  return true;
+}
+bool unconstrained_velocity_on_one_axis_keeps_the_other_closed_and_open_bounds() {
+  const Variable A(0),B(1),C(2);
+  for (bool open_lower : {false,true}) for (bool open_upper : {false,true}) {
+    TBox input=time_box_literal_frame(open_lower,open_upper),velocity(3);
+    velocity.add_constraint(A==0);velocity.add_constraint(B==0);
+    input.time_elapse_assign(velocity);
+    TBox expected(3);expected.add_constraint(B==1);
+    expected.add_constraint(open_lower ? 2*A>-3 : 2*A>=-3);
+    expected.add_constraint(open_upper ? 2*A<5 : 2*A<=5);
+    if (input!=expected || !input.OK())return false;
+  }
+  return true;
+}
+bool box_time_elapse_zero_dimension_empty_products_and_rejections_follow_literal_sets() {
+  for (Degenerate_Element left : {EMPTY,UNIVERSE}) for (Degenerate_Element right : {EMPTY,UNIVERSE}) {
+    TBox input(0,left);const TBox velocity(0,right);input.time_elapse_assign(velocity);
+    if (input!=TBox(0,left==EMPTY || right==EMPTY ? EMPTY : UNIVERSE))return false;
+  }
+  for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    TBox input(dim,kind);const TBox before(input),wrong(dim+1,EMPTY);
+    bool caught=false;try { input.time_elapse_assign(wrong); }
+    catch (const std::invalid_argument&) { caught=true; }
+    if (!caught || input!=before || !input.OK())return false;
+    TBox zero(dim);for (dimension_type k=0;k!=dim;++k)zero.add_constraint(Variable(k)==0);
+    input.time_elapse_assign(zero);if (input!=before)return false;
+    input.time_elapse_assign(TBox(dim,EMPTY));if (!input.is_empty())return false;
+  }
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -344,4 +415,8 @@ BEGIN_MAIN
   DO_TEST(mixed_finite_velocity_signs);
   DO_TEST(velocity_touching_zero_preserves_finite_endpoint_policy);
   DO_TEST(opposing_velocity_history_preserves_unused_coordinates);
+  DO_TEST(unbounded_velocity_tails_preserve_only_the_uncrossable_initial_extreme);
+  DO_TEST(independent_unbounded_rate_signs_keep_the_fixed_coordinate);
+  DO_TEST(unconstrained_velocity_on_one_axis_keeps_the_other_closed_and_open_bounds);
+  DO_TEST(box_time_elapse_zero_dimension_empty_products_and_rejections_follow_literal_sets);
 END_MAIN
