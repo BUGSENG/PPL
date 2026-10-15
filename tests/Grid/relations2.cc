@@ -398,6 +398,64 @@ test20() {
 
 } // namespace
 
+
+namespace {
+Grid coupled_rational_query_grid() {
+  const Variable A(0),B(1),C(2);Grid result(3,EMPTY);
+  result.add_grid_generator(grid_point(6*A+4*B-3*C,12));
+  result.add_grid_generator(parameter(4*A+3*B,6));
+  result.add_grid_generator(parameter(2*A-4*B+9*C,12));
+  return result;
+}
+
+bool coupled_lattice_residues_distinguish_inclusion_disjointness_and_strict_intersection() {
+  const Variable A(0),B(1),C(2);const Grid input(coupled_rational_query_grid()),saved(input);
+  for (Representation rep : {DENSE,SPARSE}) {
+    Linear_Expression normal(27*A-36*B-22*C),periodic(12*(2*A+3*B-C));
+    normal.set_representation(rep);periodic.set_representation(rep);
+    if (input.relation_with((normal==7)/0)!=(Poly_Con_Relation::is_included()&&Poly_Con_Relation::saturates())
+        || input.relation_with((periodic%=27)/17)!=Poly_Con_Relation::is_included()
+        || input.relation_with((periodic%=28)/17)!=Poly_Con_Relation::is_disjoint()
+        || input.relation_with((periodic%=27)/34)!=Poly_Con_Relation::strictly_intersects())return false;
+  }
+  return input==saved && input.OK();
+}
+bool coprime_parameter_images_meet_every_residue_but_not_every_sublattice() {
+  const Variable A(0),B(1),C(2);const Grid input(coupled_rational_query_grid()),saved(input);
+  const Linear_Expression integer_image=6*(3*A-2*B+4*C+5);
+  // Its origin29 and steps6,25 give the whole Z, since25-4*6=1.
+  for (int modulus : {2,3,5})for (int residue : {-2,-1,0,1,2})
+    if (input.relation_with((integer_image%=residue)/modulus)
+        !=Poly_Con_Relation::strictly_intersects())return false;
+  return input.relation_with((integer_image%=0)/1)==Poly_Con_Relation::is_included()
+    && input==saved && input.OK();
+}
+bool a_released_real_direction_changes_periodic_residues_to_strict_intersections() {
+  const Variable A(0),B(1),C(2);Grid input(coupled_rational_query_grid());
+  input.add_grid_generator(grid_line(4*A+3*B));const Grid saved(input);
+  const Linear_Expression transverse=2*A+3*B-C,normal=27*A-36*B-22*C;
+  for (int residue : {-3,0,5}) {
+    if (input.relation_with((12*transverse%=residue)/17)!=Poly_Con_Relation::strictly_intersects()
+        || input.relation_with((transverse==residue)/0)!=Poly_Con_Relation::strictly_intersects())return false;
+  }
+  return input.relation_with((normal==7)/0)==(Poly_Con_Relation::is_included()&&Poly_Con_Relation::saturates())
+    && input.relation_with((normal==8)/0)==Poly_Con_Relation::is_disjoint() && input==saved && input.OK();
+}
+bool congruence_queries_discover_latent_empty_grids_and_preserve_rejection_inputs() {
+  const Variable A(0);Grid latent(3);latent.add_congruence((A==0)/0);latent.add_congruence((A==1)/0);
+  const Poly_Con_Relation vacuous=Poly_Con_Relation::saturates()&&Poly_Con_Relation::is_included()&&Poly_Con_Relation::is_disjoint();
+  if (latent.relation_with((A%=0)/2)!=vacuous || !latent.is_empty())return false;
+  for (dimension_type dim : {0U,1U,3U})for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    const Grid input(dim,kind),saved(input);const Congruence wrong=(Variable(dim)%=0)/2;bool caught=false;
+    try { input.relation_with(wrong); }catch (const std::invalid_argument&) { caught=true; }
+    if (!caught || input!=saved)return false;
+    const Poly_Con_Relation expected=kind==EMPTY ? vacuous : (Poly_Con_Relation::saturates()&&Poly_Con_Relation::is_included());
+    if (input.relation_with((Linear_Expression(0)==0)/0)!=expected || !input.OK())return false;
+  }
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -419,4 +477,8 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(coupled_lattice_residues_distinguish_inclusion_disjointness_and_strict_intersection);
+  DO_TEST(coprime_parameter_images_meet_every_residue_but_not_every_sublattice);
+  DO_TEST(a_released_real_direction_changes_periodic_residues_to_strict_intersections);
+  DO_TEST(congruence_queries_discover_latent_empty_grids_and_preserve_rejection_inputs);
 END_MAIN
