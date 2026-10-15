@@ -150,10 +150,73 @@ test05() {
 
 } // namespace
 
+
+namespace {
+bool every_strict_triangle_face_closes_to_the_literal_closed_triangle_in_both_cache_origins() {
+  const Variable A(0),B(1);
+  for (bool lower_a : {false,true}) for (bool lower_b : {false,true})
+    for (bool diagonal : {false,true}) for (bool generator_origin : {false,true}) {
+      NNC_Polyhedron source(3);source.add_constraint(lower_a ? A>0 : A>=0);
+      source.add_constraint(lower_b ? B>0 : B>=0);
+      source.add_constraint(diagonal ? A+B<3 : A+B<=3);
+      const NNC_Polyhedron donor(source);
+      const Generator_System rows(donor.minimized_generators());
+      NNC_Polyhedron actual=generator_origin ? NNC_Polyhedron(rows) : source;
+      actual.topological_closure_assign();
+      NNC_Polyhedron expected(3);expected.add_constraint(A>=0);expected.add_constraint(B>=0);
+      expected.add_constraint(A+B<=3);
+      if (actual!=expected || source!=donor || NNC_Polyhedron(rows)!=donor || !actual.OK())return false;
+      actual.topological_closure_assign();if (actual!=expected)return false;
+    }
+  return true;
+}
+bool pending_inconsistent_strict_cuts_close_to_empty_without_an_emptiness_prequery() {
+  const Variable A(0),B(1),C(2);
+  for (bool strict_left : {false,true}) {
+    NNC_Polyhedron actual(3);actual.add_constraint(C==5);
+    actual.minimized_generators();actual.minimized_constraints();
+    actual.add_constraint(strict_left ? A>0 : A>=0);
+    actual.add_constraint(strict_left ? A<=0 : A<0);
+    actual.add_constraint(B==1);
+    actual.topological_closure_assign();
+    if (actual!=NNC_Polyhedron(3,EMPTY) || !actual.OK())return false;
+    actual.topological_closure_assign();if (!actual.is_empty())return false;
+  }
+  return true;
+}
+bool closing_a_lower_dimensional_open_segment_attains_both_literal_affine_endpoints() {
+  const Variable A(0),B(1),C(2);Generator_System rows;
+  rows.insert(point(2*A+B+7*C));rows.insert(closure_point(A+7*C));
+  rows.insert(closure_point(3*A+2*B+7*C));const NNC_Polyhedron donor(rows);
+  NNC_Polyhedron actual(rows);actual.topological_closure_assign();
+  NNC_Polyhedron expected(3);expected.add_constraint(A-B==1);expected.add_constraint(C==7);
+  expected.add_constraint(B>=0);expected.add_constraint(B<=2);
+  const Generator lower=point(A+7*C),upper=point(3*A+2*B+7*C);
+  return actual==expected && actual.relation_with(lower).implies(Poly_Gen_Relation::subsumes())
+    && actual.relation_with(upper).implies(Poly_Gen_Relation::subsumes())
+    && donor!=actual && NNC_Polyhedron(rows)==donor && actual.OK();
+}
+bool closure_commutes_with_the_independently_eliminated_invertible_shear() {
+  const Variable A(0),B(1);NNC_Polyhedron source(3);
+  source.add_constraint(A-B>-1);source.add_constraint(A-B<2);
+  source.add_constraint(B>=0);source.add_constraint(B<1);
+  NNC_Polyhedron map_first(source),close_first(source);
+  map_first.affine_image(A,2*A-B+3);map_first.topological_closure_assign();
+  close_first.topological_closure_assign();close_first.affine_image(A,2*A-B+3);
+  NNC_Polyhedron expected(3);expected.add_constraint(A-B>=1);expected.add_constraint(A-B<=7);
+  expected.add_constraint(B>=0);expected.add_constraint(B<=1);
+  return map_first==expected && close_first==expected && map_first.OK() && close_first.OK();
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST(test05);
+  DO_TEST(every_strict_triangle_face_closes_to_the_literal_closed_triangle_in_both_cache_origins);
+  DO_TEST(pending_inconsistent_strict_cuts_close_to_empty_without_an_emptiness_prequery);
+  DO_TEST(closing_a_lower_dimensional_open_segment_attains_both_literal_affine_endpoints);
+  DO_TEST(closure_commutes_with_the_independently_eliminated_invertible_shear);
 END_MAIN
