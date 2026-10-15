@@ -786,6 +786,90 @@ bool gmp_rational_factory_ownership_histories() {
   return gmp_factory_owned_histories_for_type<mpq_class>();
 }
 
+template <typename Raw, typename Policy>
+bool
+finite_classification_cell_for_policy(bool nan, bool infinity, bool sign) {
+  using Number = Checked_Number<Raw, Policy>;
+  const Number lower = std::numeric_limits<Number>::min();
+  const Number upper = std::numeric_limits<Number>::max();
+  // Checked numeric limits exclude every advertised native sentinel. Raw
+  // native extrema are used only when the chosen policy calls them finite.
+  const std::array<Raw, 4> values
+    = {{lower.raw_value(), Raw(0), Raw(1), upper.raw_value()}};
+  for (const Raw raw : values) {
+    const mpz_class mathematical_value(std::to_string(raw));
+    const int mathematical_sign = mpz_sgn(mathematical_value.get_mpz_t());
+    const Result expected = !sign ? V_LGE
+      : mathematical_sign < 0 ? V_LT : mathematical_sign > 0 ? V_GT : V_EQ;
+    const Number original(raw, ROUND_NOT_NEEDED);
+    const Number snapshot(original);
+    if (is_not_a_number(original) || infinity_sign(original) != 0
+        || original.classify(nan, infinity, sign) != expected
+        || snapshot.classify(nan, infinity, sign) != expected
+        || original.raw_value() != raw || snapshot.raw_value() != raw)
+      return false;
+    Number changed(snapshot);
+    const Raw replacement = raw == Raw(0) ? Raw(1) : Raw(0);
+    const Result changed_expected = !sign ? V_LGE : replacement == Raw(0) ? V_EQ : V_GT;
+    if (assign_r(changed, replacement, ROUND_NOT_NEEDED) != V_EQ
+        || changed.classify(nan, infinity, sign) != changed_expected
+        || changed.raw_value() != replacement || original.raw_value() != raw
+        || snapshot.classify(nan, infinity, sign) != expected)
+      return false;
+  }
+  return true;
+}
+
+template <typename Raw>
+bool
+finite_classification_cell_for_type(bool nan, bool infinity, bool sign) {
+  return finite_classification_cell_for_policy<Raw, Checked_Number_Transparent_Policy<Raw>>(nan, infinity, sign)
+    && finite_classification_cell_for_policy<Raw, Limits_Capability_Policy<false, false>>(nan, infinity, sign)
+    && finite_classification_cell_for_policy<Raw, Limits_Capability_Policy<false, true>>(nan, infinity, sign)
+    && finite_classification_cell_for_policy<Raw, Limits_Capability_Policy<true, false>>(nan, infinity, sign)
+    && finite_classification_cell_for_policy<Raw, Limits_Capability_Policy<true, true>>(nan, infinity, sign);
+}
+
+bool
+finite_native_classification_cell(bool nan, bool infinity, bool sign) {
+  return finite_classification_cell_for_type<char>(nan, infinity, sign)
+    && finite_classification_cell_for_type<signed char>(nan, infinity, sign)
+    && finite_classification_cell_for_type<unsigned char>(nan, infinity, sign)
+    && finite_classification_cell_for_type<short>(nan, infinity, sign)
+    && finite_classification_cell_for_type<unsigned short>(nan, infinity, sign)
+    && finite_classification_cell_for_type<int>(nan, infinity, sign)
+    && finite_classification_cell_for_type<unsigned int>(nan, infinity, sign)
+    && finite_classification_cell_for_type<long>(nan, infinity, sign)
+    && finite_classification_cell_for_type<unsigned long>(nan, infinity, sign)
+    && finite_classification_cell_for_type<long long>(nan, infinity, sign)
+    && finite_classification_cell_for_type<unsigned long long>(nan, infinity, sign);
+}
+
+bool native_finite_classification_without_requested_information() {
+  return finite_native_classification_cell(false, false, false);
+}
+bool native_finite_classification_nan_information_only() {
+  return finite_native_classification_cell(true, false, false);
+}
+bool native_finite_classification_infinity_information_only() {
+  return finite_native_classification_cell(false, true, false);
+}
+bool native_finite_classification_nan_and_infinity_information() {
+  return finite_native_classification_cell(true, true, false);
+}
+bool native_finite_classification_sign_information_only() {
+  return finite_native_classification_cell(false, false, true);
+}
+bool native_finite_classification_nan_and_sign_information() {
+  return finite_native_classification_cell(true, false, true);
+}
+bool native_finite_classification_infinity_and_sign_information() {
+  return finite_native_classification_cell(false, true, true);
+}
+bool native_finite_classification_all_requested_information() {
+  return finite_native_classification_cell(true, true, true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -817,4 +901,12 @@ BEGIN_MAIN
   DO_TEST(unsigned_native_numeric_limits_finite_bounds);
   DO_TEST(gmp_integer_factory_ownership_histories);
   DO_TEST(gmp_rational_factory_ownership_histories);
+  DO_TEST(native_finite_classification_without_requested_information);
+  DO_TEST(native_finite_classification_nan_information_only);
+  DO_TEST(native_finite_classification_infinity_information_only);
+  DO_TEST(native_finite_classification_nan_and_infinity_information);
+  DO_TEST(native_finite_classification_sign_information_only);
+  DO_TEST(native_finite_classification_nan_and_sign_information);
+  DO_TEST(native_finite_classification_infinity_and_sign_information);
+  DO_TEST(native_finite_classification_all_requested_information);
 END_MAIN
