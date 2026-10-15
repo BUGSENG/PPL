@@ -40,7 +40,12 @@ class Parma_Polyhedra_Library::Expression_Adapter_Base {
   The adapters are meant to provide read-only, customized access to the
   Linear_Expression members in Constraint, Generator, Congruence and
   Grid_Generator objects. They typically implement the user-level view
-  of these expressions.
+  of these expressions. The adapter borrows its raw expression: that
+  expression must outlive the adapter and any borrowed coefficient reference
+  or iterator. Changes to the raw expression are visible through the adapter;
+  the adapter does not create an independent copy. Mutating the raw expression
+  may invalidate coefficient references and iterators previously obtained
+  through the adapter.
 
   \note
   A few methods implement low-level access routines and will take
@@ -151,7 +156,15 @@ public:
   bool all_zeroes_except(const Variables_Set& vars,
                          dimension_type start, dimension_type end) const;
 
-  //! Removes from set \p x all the indexes of nonzero elements in \p *this.
+  /*! \brief
+    Removes from set \p x all the raw coefficient indices of nonzero elements.
+
+    Each input index must lie between zero and space_dimension(), inclusive.
+    Index zero selects the inhomogeneous term; index \c i greater than zero
+    selects the coefficient of Variable(i - 1). Thus this routine filters
+    coefficient indices, rather than variable identifiers. Empty input remains
+    empty, and indices absent from the input are never inserted.
+  */
   void has_a_free_dimension_helper(std::set<dimension_type>& x) const;
 
   //! Returns \c true if <CODE>(*this)[i]</CODE> is equal to <CODE>y[i]</CODE>,
