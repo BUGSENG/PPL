@@ -258,7 +258,10 @@ Constraint::set_space_dimension(const dimension_type space_dim) {
 
 inline bool
 Constraint::remove_space_dimensions(const Variables_Set& vars) {
-  expr.remove_space_dimensions(vars);
+  if (!vars.empty()) {
+    expr.remove_space_dimensions(vars);
+    strong_normalize();
+  }
   return true;
 }
 

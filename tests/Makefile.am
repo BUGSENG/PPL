@@ -160,3 +160,8 @@ check-ocaml-unsigned-types: ocaml_integer_conversion1
 
 CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
   ocaml-invalid-SIGNED.log ocaml-invalid-FLOAT.log
+
+TESTS += constraintcrop1
+check_PROGRAMS += constraintcrop1
+constraintcrop1_SOURCES = constraintcrop1.cc
+constraintcrop1_LDADD = $(float1_LDADD)
