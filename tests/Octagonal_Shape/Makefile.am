@@ -111,6 +111,7 @@ maxspacedim1 \
 membytes1 \
 memory1 \
 minconstraints1 \
+extrememinconstraints1 \
 relatwithcons1 \
 relatwithcons2 \
 relatwithcons3 \
@@ -281,6 +282,8 @@ membytes1_SOURCES = membytes1.cc
 memory1_SOURCES = memory1.cc
 
 minconstraints1_SOURCES = minconstraints1.cc
+
+extrememinconstraints1_SOURCES = extrememinconstraints1.cc
 
 relatwithcons1_SOURCES = relatwithcons1.cc
 relatwithcons2_SOURCES = relatwithcons2.cc
