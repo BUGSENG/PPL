@@ -337,3 +337,6 @@ wraplimits1_SOURCES = wraplimits1.cc
 
 ORIGINAL_TESTS += exactcontact1
 exactcontact1_SOURCES = exactcontact1.cc
+
+ORIGINAL_TESTS += loadstatus1
+loadstatus1_SOURCES = loadstatus1.cc
