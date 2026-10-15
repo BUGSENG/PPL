@@ -462,6 +462,103 @@ test20() {
   return check_result(box, expected);
 }
 
+
+bool
+box_generator_endpoints_match_interval_topology() {
+  const Variable A(0), B(1);
+  Generator_System rows;
+  rows.insert(closure_point(-2*A+B));
+  rows.insert(point(B));
+  rows.insert(point(2*A+B));
+  rows.insert(closure_point(4*A+B));
+  const TBox box(rows);
+  NNC_Polyhedron literal(2);
+  literal.add_constraint(B == 1);
+  if (TBox::interval_type::is_always_topologically_closed()) {
+    literal.add_constraint(A >= -2); literal.add_constraint(A <= 4);
+  }
+  else {
+    literal.add_constraint(A > -2); literal.add_constraint(A < 4);
+  }
+  return box.OK() && NNC_Polyhedron(box) == literal;
+}
+
+bool
+box_generator_rays_and_lines_have_literal_one_sided_bounds() {
+  const Variable A(0), B(1), C(2), D(3);
+  for (int sign : {-1, 1}) {
+    Generator_System rows;
+    rows.insert(point(2*A-B+3*C));
+    rows.insert(ray(sign*(A-2*B)));
+    rows.insert(line(C));
+    rows.set_space_dimension(4);
+    const TBox box(rows);
+    C_Polyhedron literal(4);
+    if (sign > 0) {
+      literal.add_constraint(A >= 2); literal.add_constraint(B <= -1);
+    }
+    else {
+      literal.add_constraint(A <= 2); literal.add_constraint(B >= -1);
+    }
+    literal.add_constraint(D == 0);
+    if (!box.OK() || C_Polyhedron(box) != literal || box.constrains(C))
+      return false;
+  }
+  return true;
+}
+
+bool
+box_rejects_nonpoint_systems_then_accepts_the_repaired_generators() {
+  const Variable A(0), B(1);
+  for (int kind : {0, 1, 2}) {
+    Generator_System rows;
+    if (kind == 0) rows.insert(closure_point(-2*A+B));
+    else if (kind == 1) rows.insert(ray(A));
+    else rows.insert(line(A));
+    const Generator_System saved(rows);
+    bool caught = false;
+    try { const TBox invalid(rows); }
+    catch (const std::invalid_argument&) { caught = true; }
+    if (!caught || rows != saved || !rows.OK())
+      return false;
+    rows.insert(point(2*A+B));
+    const TBox box(rows);
+    NNC_Polyhedron literal(2);
+    literal.add_constraint(B == 1);
+    if (kind == 0) {
+      if (TBox::interval_type::is_always_topologically_closed())
+        literal.add_constraint(A >= -2);
+      else literal.add_constraint(A > -2);
+      literal.add_constraint(A <= 2);
+    }
+    else if (kind == 1) literal.add_constraint(A >= 2);
+    if (!box.OK() || NNC_Polyhedron(box) != literal)
+      return false;
+  }
+  return true;
+}
+
+bool
+box_of_separated_points_is_the_coordinate_product_not_the_segment() {
+  const Variable A(0), B(1), C(2), D(3);
+  for (bool reverse : {false, true}) {
+    Generator_System rows;
+    const Generator p = point(2*B-C);
+    const Generator q = point(4*A-2*B+3*C);
+    rows.insert(reverse ? q : p); rows.insert(reverse ? p : q);
+    rows.set_space_dimension(4);
+    const TBox box(rows);
+    C_Polyhedron literal(4);
+    literal.add_constraint(A >= 0); literal.add_constraint(A <= 4);
+    literal.add_constraint(B >= -2); literal.add_constraint(B <= 2);
+    literal.add_constraint(C >= -1); literal.add_constraint(C <= 3);
+    literal.add_constraint(D == 0);
+    if (!box.OK() || C_Polyhedron(box) != literal)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -485,4 +582,8 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(box_generator_endpoints_match_interval_topology);
+  DO_TEST(box_generator_rays_and_lines_have_literal_one_sided_bounds);
+  DO_TEST(box_rejects_nonpoint_systems_then_accepts_the_repaired_generators);
+  DO_TEST(box_of_separated_points_is_the_coordinate_product_not_the_segment);
 END_MAIN
