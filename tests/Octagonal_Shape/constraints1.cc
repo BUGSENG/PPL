@@ -22,6 +22,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -400,6 +401,168 @@ test15() {
   return true;
 }
 
+
+template <typename Domain>
+bool
+admission_matches(const Domain& actual, const NNC_Polyhedron& expected) {
+  return actual.OK() && NNC_Polyhedron(actual) == expected;
+}
+
+NNC_Polyhedron
+admission_literal_base(dimension_type dim, Degenerate_Element kind) {
+  NNC_Polyhedron literal(dim,kind);
+  if (kind == UNIVERSE && dim != 0) {
+    const Variable A(0), B(1);
+    literal.add_constraint(A >= -2); literal.add_constraint(A <= 3);
+    literal.add_constraint(B == 1);
+  }
+  return literal;
+}
+
+template <typename Domain>
+Domain
+admission_base(dimension_type dim, Degenerate_Element kind) {
+  Domain actual(dim,kind);
+  if (kind == UNIVERSE && dim != 0) {
+    const Variable A(0), B(1);
+    actual.add_constraint(A >= -2); actual.add_constraint(A <= 3);
+    actual.add_constraint(B == 1);
+  }
+  return actual;
+}
+
+bool
+octagonal_constraint_system_paths_match_literal_generators() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System source;
+  source.insert(A >= -2); source.insert(A <= 3);
+  source.insert(B >= -1); source.insert(B <= 4);
+  source.insert(A+B <= 2); source.insert(B-A <= 1); source.insert(C == 1);
+  Generator_System generators;
+  generators.insert(point(-2*A-B+C)); generators.insert(point(3*A-B+C));
+  generators.insert(point(A+3*B+2*C,2));
+  const NNC_Polyhedron expected(generators);
+  const TOctagonal_Shape constructed(source);
+  TOctagonal_Shape added(3); added.add_constraints(source);
+  Constraint_System recyclable(source);
+  TOctagonal_Shape recycled(3); recycled.add_recycled_constraints(recyclable);
+  const Constraint_System exported = added.constraints();
+  const TOctagonal_Shape roundtrip(exported);
+  return admission_matches(constructed,expected) && admission_matches(added,expected)
+    && admission_matches(recycled,expected) && admission_matches(roundtrip,expected)
+    && NNC_Polyhedron(source) == expected;
+}
+
+bool
+octagonal_unsupported_constraint_forms_reject_before_empty_shortcuts() {
+  const Variable A(0), B(1), C(2);
+  for (Degenerate_Element kind : {EMPTY,UNIVERSE})
+    for (const Constraint& unsupported : {A+2*B <= 3, A+B+C <= 1, A-2*B == 0}) {
+      TOctagonal_Shape actual = admission_base<TOctagonal_Shape>(3,kind);
+      const NNC_Polyhedron before = admission_literal_base(3,kind);
+      bool caught = false;
+      try { actual.add_constraint(unsupported); }
+      catch (const std::invalid_argument&) { caught = true; }
+      if (!caught || !admission_matches(actual,before))
+        return false;
+      actual.add_constraint(A+B <= 2);
+      NNC_Polyhedron expected(before); expected.add_constraint(A+B <= 2);
+      if (!admission_matches(actual,expected))
+        return false;
+    }
+  return true;
+}
+
+bool
+octagonal_strict_constants_and_nontrivial_boundaries_obey_admission() {
+  const Variable A(0);
+  for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    for (const Constraint& strict : {A > 0, A < 1}) {
+      TOctagonal_Shape actual = admission_base<TOctagonal_Shape>(3,kind);
+      const NNC_Polyhedron before = admission_literal_base(3,kind);
+      bool caught = false;
+      try { actual.add_constraint(strict); }
+      catch (const std::invalid_argument&) { caught = true; }
+      if (!caught || !admission_matches(actual,before))
+        return false;
+    }
+    for (dimension_type dim : {0U,3U}) {
+      TOctagonal_Shape tautology = admission_base<TOctagonal_Shape>(dim,kind);
+      tautology.add_constraint(Linear_Expression(1) > 0);
+      if (!admission_matches(tautology,admission_literal_base(dim,kind)))
+        return false;
+      for (const Constraint& falsehood :
+           {Linear_Expression(0) > 0, Linear_Expression(-1) > 0,
+            Linear_Expression(1) == 0}) {
+        TOctagonal_Shape actual = admission_base<TOctagonal_Shape>(dim,kind);
+        actual.add_constraint(falsehood);
+        if (!admission_matches(actual,NNC_Polyhedron(dim,EMPTY)))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+octagonal_proper_congruences_require_truth_or_inconsistency() {
+  const Variable A(0), B(1);
+  for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    TOctagonal_Shape actual(3,kind);
+    actual.add_congruence((Linear_Expression(6) %= 0)/3);
+    if (!admission_matches(actual,NNC_Polyhedron(3,kind)))
+      return false;
+    bool caught = false;
+    try { actual.add_congruence((A %= 0)/3); }
+    catch (const std::invalid_argument&) { caught = true; }
+    if (!caught || !admission_matches(actual,NNC_Polyhedron(3,kind)))
+      return false;
+    actual.add_congruence((A %= 1)/0);
+    actual.add_congruence((A+B %= 3)/0);
+    NNC_Polyhedron expected(3,kind);
+    expected.add_constraint(A == 1); expected.add_constraint(B == 2);
+    if (!admission_matches(actual,expected))
+      return false;
+    actual.add_congruence((Linear_Expression(1) %= 0)/2);
+    if (!admission_matches(actual,NNC_Polyhedron(3,EMPTY)))
+      return false;
+  }
+  return true;
+}
+
+bool
+octagonal_dimension_guards_check_oversized_constants_and_visible_rows() {
+  for (dimension_type dim : {0U,3U})
+    for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+      TOctagonal_Shape actual = admission_base<TOctagonal_Shape>(dim,kind);
+      const NNC_Polyhedron before = admission_literal_base(dim,kind);
+      Constraint oversized = Linear_Expression(0) >= 0;
+      oversized.set_space_dimension(dim+1);
+      bool caught = false;
+      try { actual.add_constraint(oversized); }
+      catch (const std::invalid_argument&) { caught = true; }
+      if (!caught || !admission_matches(actual,before))
+        return false;
+      Congruence large = (Linear_Expression(0) %= 0)/3;
+      large.set_space_dimension(dim+1);
+      caught = false;
+      try { actual.add_congruence(large); }
+      catch (const std::invalid_argument&) { caught = true; }
+      if (!caught || !admission_matches(actual,before))
+        return false;
+      const Constraint_System visible(Variable(dim) >= 0);
+      caught = false;
+      try { actual.add_constraints(visible); }
+      catch (const std::invalid_argument&) { caught = true; }
+      if (!caught || !admission_matches(actual,before))
+        return false;
+      actual.add_constraint(Linear_Expression(0) >= 0);
+      if (!admission_matches(actual,before))
+        return false;
+    }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -418,5 +581,10 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(test15);
+  DO_TEST(octagonal_constraint_system_paths_match_literal_generators);
+  DO_TEST(octagonal_unsupported_constraint_forms_reject_before_empty_shortcuts);
+  DO_TEST(octagonal_strict_constants_and_nontrivial_boundaries_obey_admission);
+  DO_TEST(octagonal_proper_congruences_require_truth_or_inconsistency);
+  DO_TEST(octagonal_dimension_guards_check_oversized_constants_and_visible_rows);
 END_MAIN
 
