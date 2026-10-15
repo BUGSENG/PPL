@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <vector>
+#include <sstream>
 
 #include "files.hh"
 #include <string>
@@ -257,6 +259,110 @@ test07() {
     && !find_token(empty, "lower");
 }
 
+
+std::string
+current_box_codec_text(const TBox& box) {
+  std::ostringstream output;
+  box.ascii_dump(output);
+  return output.str();
+}
+
+TBox
+current_box_codec_source() {
+  const Variable A(0), B(1);
+  TBox box(3);
+  box.add_constraint(2*A >= -3);
+  box.add_constraint(2*A <= 5);
+  box.add_constraint(B == 1);
+  box.is_empty();
+  return box;
+}
+
+TBox
+current_box_codec_initialized_empty(dimension_type dim) {
+  // Start with defined universe intervals; the false constraint makes their
+  // contents irrelevant to the empty set without introducing dirty payloads.
+  TBox box(dim);
+  box.add_constraint(Linear_Expression(0) >= 1);
+  return box;
+}
+
+bool
+box_rejects_codec_fragment(const std::string& text) {
+  TBox destination;
+  std::istringstream input(text);
+  return !destination.ascii_load(input);
+}
+
+bool
+box_codec_fresh_roundtrips_initialized_states_and_dyadic_bounds() {
+  std::vector<TBox> sources;
+  for (dimension_type dim : {0U, 1U, 3U}) {
+    sources.emplace_back(dim, UNIVERSE);
+    sources.push_back(current_box_codec_initialized_empty(dim));
+  }
+  sources.push_back(current_box_codec_source());
+  for (TBox& source : sources) {
+    source.is_empty();
+    TBox decoded;
+    std::istringstream input(current_box_codec_text(source));
+    if (!decoded.ascii_load(input) || !decoded.OK()
+        || NNC_Polyhedron(decoded) != NNC_Polyhedron(source))
+      return false;
+  }
+  return true;
+}
+
+bool
+box_codec_rejects_missing_and_unknown_space_dimension_fields() {
+  const std::string text = current_box_codec_text(current_box_codec_source());
+  const std::string marker("space_dim");
+  const auto at = text.find(marker);
+  if (at == std::string::npos
+      || !box_rejects_codec_fragment(text.substr(0, at))
+      || !box_rejects_codec_fragment(text.substr(0, at+marker.size())))
+    return false;
+  std::string malformed(text);
+  malformed.replace(at, marker.size(), "unrecognized_dimension");
+  if (!box_rejects_codec_fragment(malformed))
+    return false;
+  return box_rejects_codec_fragment(text.substr(0, at+marker.size())+" not_a_number");
+}
+
+bool
+box_codec_rejects_truncated_interval_endpoints() {
+  const std::string text = current_box_codec_text(current_box_codec_source());
+  for (const char* endpoint : {"lower", "upper"}) {
+    const std::string marker(endpoint);
+    const auto at = text.find(marker);
+    if (at == std::string::npos
+        || !box_rejects_codec_fragment(text.substr(0, at))
+        || !box_rejects_codec_fragment(text.substr(0, at+marker.size())))
+      return false;
+  }
+  return true;
+}
+
+bool
+box_codec_fresh_records_leave_the_following_public_record() {
+  const std::vector<TBox> sources = {
+    current_box_codec_source(), TBox(0), current_box_codec_initialized_empty(2)
+  };
+  std::ostringstream records;
+  for (const TBox& source : sources)
+    source.ascii_dump(records);
+  records << "END_OF_RECORDS";
+  std::istringstream input(records.str());
+  for (const TBox& source : sources) {
+    TBox decoded;
+    if (!decoded.ascii_load(input) || !decoded.OK()
+        || NNC_Polyhedron(decoded) != NNC_Polyhedron(source))
+      return false;
+  }
+  std::string trailer;
+  return bool(input >> trailer) && trailer == "END_OF_RECORDS";
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -267,4 +373,8 @@ BEGIN_MAIN
   DO_TEST(test05);
   DO_TEST(test06);
   DO_TEST(test07);
+  DO_TEST(box_codec_fresh_roundtrips_initialized_states_and_dyadic_bounds);
+  DO_TEST(box_codec_rejects_missing_and_unknown_space_dimension_fields);
+  DO_TEST(box_codec_rejects_truncated_interval_endpoints);
+  DO_TEST(box_codec_fresh_records_leave_the_following_public_record);
 END_MAIN
