@@ -24,6 +24,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include <array>
 #include <vector>
 
+#include <memory>
+
 namespace {
 
 bool
@@ -1501,6 +1503,420 @@ capped_donor_cut_strategies() {
   return ok;
 }
 
+
+bool
+artificial_parameter_assignment_preserves_normalized_ratio() {
+  typedef PIP_Tree_Node::Artificial_Parameter Parameter;
+  const Variable p(0), q(1);
+  Parameter donor(12*p - 18*q + 30, -6);
+  Parameter target(p + 1, 7);
+  Parameter& assigned = (target = donor);
+  if (&assigned != &target || target.denominator() != 1
+      || target.space_dimension() != 2
+      || target.coefficient(p) != -2 || target.coefficient(q) != 3
+      || target.inhomogeneous_term() != -5 || !target.OK()) {
+    return false;
+  }
+  donor = Parameter(5*p - q + 2, 3);
+  const Parameter& alias = target;
+  target = alias;
+  return donor.denominator() == 3 && donor.coefficient(p) == 5
+    && target.denominator() == 1 && target.coefficient(p) == -2
+    && target.coefficient(q) == 3 && target.inhomogeneous_term() == -5
+    && donor.OK() && target.OK();
+}
+
+bool
+artificial_parameter_large_assignment_retains_owned_numerator() {
+  typedef PIP_Tree_Node::Artificial_Parameter Parameter;
+  const Variable p(0);
+  Coefficient large = 1;
+#ifdef PPL_GMP_INTEGERS
+  large <<= 4096;
+  large += 3;
+#else // !defined(PPL_GMP_INTEGERS)
+  large = 31;
+#endif // !defined(PPL_GMP_INTEGERS)
+  Parameter donor(large*p - 2*large, 7);
+  Parameter target;
+  target = donor;
+  donor = Parameter();
+  if (target.denominator() != 7 || target.coefficient(p) != large
+      || target.inhomogeneous_term() != -2*large || !target.OK()
+      || donor.denominator() != 1 || donor.inhomogeneous_term() != 0) {
+    return false;
+  }
+  target = donor;
+  return target.space_dimension() == 0 && target.denominator() == 1
+    && target.inhomogeneous_term() == 0 && target.OK() && donor.OK();
+}
+
+bool
+owned_decision_clone_borrows_mutable_branches() {
+  const Variable x(0), p(1);
+  PIP_Problem owner(2);
+  owner.add_to_parameter_space_dimensions(Variables_Set(p));
+  owner.add_constraint(x + p >= 3);
+  if (owner.solve() != OPTIMIZED_PIP_PROBLEM) {
+    return false;
+  }
+  // The clone owns its children, but retains owner as the problem context.
+  // Declare it after owner so destruction preserves that context's lifetime.
+  std::unique_ptr<PIP_Tree_Node> clone(owner.solution()->clone());
+  PIP_Decision_Node* decision = dynamic_cast<PIP_Decision_Node*>(clone.get());
+  if (decision == nullptr || !clone->OK()) {
+    return false;
+  }
+  PIP_Tree_Node* true_branch = decision->child_node(true);
+  PIP_Tree_Node* false_branch = decision->child_node(false);
+  if (true_branch == nullptr || false_branch == nullptr
+      || true_branch == false_branch || !true_branch->OK()
+      || !false_branch->OK()) {
+    return false;
+  }
+  const PIP_Decision_Node& const_decision = *decision;
+  if (true_branch != const_decision.child_node(true)
+      || false_branch != const_decision.child_node(false)) {
+    return false;
+  }
+  for (int parameter = 0; parameter <= 6; ++parameter) {
+    // Nonnegativity is implicit in PIP.  The first feasible integer is exact.
+    int least = 0;
+    while (least + parameter < 3) {
+      ++least;
+    }
+    const std::vector<Coefficient> values = {Coefficient(0),
+                                            Coefficient(parameter)};
+    std::array<Coefficient, 1> answer;
+    if (!evaluate_pip_tree(clone.get(), values, answer)
+        || answer[0] != least) {
+      return false;
+    }
+  }
+  clone.reset();
+  std::array<Coefficient, 1> answer;
+  const std::vector<Coefficient> values = {Coefficient(0), Coefficient(2)};
+  return owner.OK() && evaluate_pip_tree(owner.solution(), values, answer)
+    && answer[0] == 1;
+}
+
+
+// Independent finite integer models: PIP variables are nonnegative and the
+// simplex bound x+y+z<=6 makes the lexical enumeration complete (84 tuples).
+// Each parameter pair in [0,5]^2 is checked for all three cutting strategies,
+// both pivot priorities and three insertion orders; no tree layout is assumed.
+template <typename Predicate>
+bool
+check_bounded_integer_model_strategies(
+    const std::array<Constraint, 3>& model_rows,
+    const Predicate& satisfies, unsigned expected_feasible_pairs,
+    unsigned maximum_parameter_sum = 10) {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  const std::array<Constraint, 4> rows
+    = {{model_rows.at(0), model_rows.at(1), model_rows.at(2), x+y+z <= 6}};
+  for (auto cutting : {PIP_Problem::CUTTING_STRATEGY_FIRST,
+                       PIP_Problem::CUTTING_STRATEGY_DEEPEST,
+                       PIP_Problem::CUTTING_STRATEGY_ALL}) {
+    for (bool maximum : {false, true}) {
+      for (unsigned ordering : {0U, 1U, 2U}) {
+        PIP_Problem problem(5);
+        problem.add_to_parameter_space_dimensions(Variables_Set(p, q));
+        problem.set_control_parameter(cutting);
+        problem.set_control_parameter(
+          maximum ? PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN
+                  : PIP_Problem::PIVOT_ROW_STRATEGY_FIRST);
+        for (std::size_t i = 0; i != rows.size(); ++i) {
+          const std::size_t position = ordering == 1
+            ? rows.size()-1-i : (i+(ordering == 2 ? 1U : 0U)) % rows.size();
+          problem.add_constraint(rows.at(position));
+        }
+        problem.add_constraint(p <= 5);
+        problem.add_constraint(q <= 5);
+        if (problem.solve() != OPTIMIZED_PIP_PROBLEM
+            || problem.solution() == nullptr || !problem.OK()
+            || !problem.solution()->OK())
+          return false;
+        unsigned feasible_pairs = 0;
+        for (int pv = 0; pv <= 5; ++pv) {
+          for (int qv = 0; qv <= 5; ++qv) {
+            if (static_cast<unsigned>(pv+qv) > maximum_parameter_sum) {
+              // The symbolic tree is defined only inside the initial context.
+              // Prove an outside-context assignment infeasible through the
+              // public problem interface, rather than evaluating that tree.
+              PIP_Problem fixed(problem);
+              fixed.add_constraint(p == pv);
+              fixed.add_constraint(q == qv);
+              if (fixed.solve() != UNFEASIBLE_PIP_PROBLEM
+                  || fixed.solution() != nullptr || !fixed.OK())
+                return false;
+              continue;
+            }
+            bool expected = false;
+            std::array<Coefficient, 3> expected_answer = {{0, 0, 0}};
+            for (int xv = 0; xv <= 6 && !expected; ++xv) {
+              for (int yv = 0; yv <= 6-xv && !expected; ++yv) {
+                for (int zv = 0; zv <= 6-xv-yv; ++zv) {
+                  if (satisfies(xv, yv, zv, pv, qv)) {
+                    expected = true;
+                    expected_answer = {{xv, yv, zv}};
+                    break;
+                  }
+                }
+              }
+            }
+            feasible_pairs += expected ? 1U : 0U;
+            std::vector<Coefficient> values(5);
+            values.at(p.id()) = pv;
+            values.at(q.id()) = qv;
+            std::array<Coefficient, 3> answer = {{0, 0, 0}};
+            const bool feasible
+              = evaluate_pip_tree(problem.solution(), values, answer);
+            if (feasible != expected || (feasible && answer != expected_answer)) {
+              nout << "bounded model: cutting " << cutting << ", maximum "
+                   << maximum << ", ordering " << ordering << ", p=" << pv
+                   << ", q=" << qv << ", expected feasible=" << expected
+                   << ", got=" << feasible << endl;
+              return false;
+            }
+          }
+        }
+        if (feasible_pairs != expected_feasible_pairs)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+bounded_pip_mixed_signed_rows() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  return check_bounded_integer_model_strategies(
+    {{2*x-y+z >= p-q, -x+3*y-z >= 2*q-p, x+y-2*z >= p+q-4}},
+    [](int xv, int yv, int zv, int pv, int qv) {
+      return 2*xv-yv+zv >= pv-qv && -xv+3*yv-zv >= 2*qv-pv
+        && xv+yv-2*zv >= pv+qv-4;
+    }, 36);
+}
+
+bool
+bounded_pip_coupled_exact_residues() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  return check_bounded_integer_model_strategies(
+    {{2*x+3*y == p+2*q, 3*y+2*z == 2*p+q, x-z >= q-p-1}},
+    [](int xv, int yv, int zv, int pv, int qv) {
+      return 2*xv+3*yv == pv+2*qv && 3*yv+2*zv == 2*pv+qv
+        && xv-zv >= qv-pv-1;
+    }, 15);
+}
+
+bool
+bounded_pip_opposing_nonunit_pivots() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  return check_bounded_integer_model_strategies(
+    {{3*x-y+2*z >= 2*p-q+1, -2*x+4*y-z >= q-p-2,
+      -x-y+3*z >= p+q-3}},
+    [](int xv, int yv, int zv, int pv, int qv) {
+      return 3*xv-yv+2*zv >= 2*pv-qv+1 && -2*xv+4*yv-zv >= qv-pv-2
+        && -xv-yv+3*zv >= pv+qv-3;
+    }, 36);
+}
+
+bool
+bounded_pip_redundant_mixed_support_rows() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  return check_bounded_integer_model_strategies(
+    {{3*x+2*y-z >= p+q, 6*x+4*y-2*z >= 2*p+2*q, -x+y+z >= q-p}},
+    [](int xv, int yv, int zv, int pv, int qv) {
+      return 3*xv+2*yv-zv >= pv+qv && 6*xv+4*yv-2*zv >= 2*pv+2*qv
+        && -xv+yv+zv >= qv-pv;
+    }, 36);
+}
+
+bool
+bounded_pip_parameter_only_infeasibility() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  return check_bounded_integer_model_strategies(
+    {{p+q <= 3, 2*x-y+z >= p-2*q, -x+2*y+z >= 2*p+q-1}},
+    [](int xv, int yv, int zv, int pv, int qv) {
+      return pv+qv <= 3 && 2*xv-yv+zv >= pv-2*qv
+        && -xv+2*yv+zv >= 2*pv+qv-1;
+    }, 10, 3);
+}
+
+bool
+bounded_pip_chained_signed_equalities() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  return check_bounded_integer_model_strategies(
+    {{x-y == p-q, 2*y-z == q-1, x+z >= p+q-2}},
+    [](int xv, int yv, int zv, int pv, int qv) {
+      return xv-yv == pv-qv && 2*yv-zv == qv-1 && xv+zv >= pv+qv-2;
+    }, 22);
+}
+
+
+// Strict integral parameter rows have an exact lattice meaning.  The symbolic
+// tree is queried only inside its initial context; other parameter assignments
+// are checked through a separate fixed public problem.  Enumerating x+y<=6
+// is complete, so the expected lexical answer is independent of PIP's pivots.
+template <typename Context, typename Model>
+bool
+check_strict_parameter_model(const std::vector<Constraint>& context,
+                             const std::array<Constraint, 2>& model_rows,
+                             const Context& allowed_context,
+                             const Model& satisfies,
+                             unsigned expected_feasible_pairs) {
+  const Variable x(0), y(1), p(2), q(3);
+  std::vector<Constraint> rows(context);
+  rows.push_back(model_rows.at(0));
+  rows.push_back(model_rows.at(1));
+  rows.push_back(x+y <= 6);
+  rows.push_back(p <= 4);
+  rows.push_back(q <= 4);
+  for (auto cutting : {PIP_Problem::CUTTING_STRATEGY_FIRST,
+                       PIP_Problem::CUTTING_STRATEGY_DEEPEST,
+                       PIP_Problem::CUTTING_STRATEGY_ALL}) {
+    for (bool maximum : {false, true}) {
+      for (bool reverse : {false, true}) {
+        PIP_Problem problem(4);
+        problem.add_to_parameter_space_dimensions(Variables_Set(p, q));
+        problem.set_control_parameter(cutting);
+        problem.set_control_parameter(
+          maximum ? PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN
+                  : PIP_Problem::PIVOT_ROW_STRATEGY_FIRST);
+        for (std::size_t i = 0; i != rows.size(); ++i)
+          problem.add_constraint(rows.at(reverse ? rows.size()-1-i : i));
+        const auto status = problem.solve();
+        if (!problem.OK()
+            || (expected_feasible_pairs == 0
+                ? status != UNFEASIBLE_PIP_PROBLEM || problem.solution() != nullptr
+                : status != OPTIMIZED_PIP_PROBLEM || problem.solution() == nullptr
+                  || !problem.solution()->OK()))
+          return false;
+        unsigned feasible_pairs = 0;
+        for (int pv = 0; pv <= 4; ++pv) {
+          for (int qv = 0; qv <= 4; ++qv) {
+            if (!allowed_context(pv, qv)) {
+              PIP_Problem fixed(problem);
+              fixed.add_constraint(p == pv);
+              fixed.add_constraint(q == qv);
+              if (fixed.solve() != UNFEASIBLE_PIP_PROBLEM
+                  || fixed.solution() != nullptr || !fixed.OK())
+                return false;
+              continue;
+            }
+            bool expected = false;
+            std::array<Coefficient, 2> expected_answer = {{0, 0}};
+            for (int xv = 0; xv <= 6 && !expected; ++xv) {
+              for (int yv = 0; yv <= 6-xv; ++yv) {
+                if (satisfies(xv, yv, pv, qv)) {
+                  expected = true;
+                  expected_answer = {{xv, yv}};
+                  break;
+                }
+              }
+            }
+            feasible_pairs += expected ? 1U : 0U;
+            std::vector<Coefficient> values(4);
+            values.at(p.id()) = pv;
+            values.at(q.id()) = qv;
+            std::array<Coefficient, 2> answer = {{0, 0}};
+            const bool feasible
+              = evaluate_pip_tree(problem.solution(), values, answer);
+            if (feasible != expected || (feasible && answer != expected_answer)) {
+              nout << "strict parameter model p=" << pv << ", q=" << qv
+                   << ", expected feasible=" << expected << ", got="
+                   << feasible << endl;
+              return false;
+            }
+          }
+        }
+        if (feasible_pairs != expected_feasible_pairs)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+strict_parameter_positive_difference() {
+  const Variable x(0), y(1), p(2), q(3);
+  return check_strict_parameter_model(
+    {p > q}, {{x >= p-q, y >= q}},
+    [](int pv, int qv) { return pv > qv; },
+    [](int xv, int yv, int pv, int qv) { return xv >= pv-qv && yv >= qv; },
+    10);
+}
+
+bool
+strict_parameter_negative_difference() {
+  const Variable x(0), y(1), p(2), q(3);
+  return check_strict_parameter_model(
+    {-p+q > 0}, {{x >= q-p, y >= p}},
+    [](int pv, int qv) { return qv > pv; },
+    [](int xv, int yv, int pv, int qv) { return xv >= qv-pv && yv >= pv; },
+    10);
+}
+
+bool
+strict_parameter_positive_sum() {
+  const Variable x(0), y(1), p(2), q(3);
+  return check_strict_parameter_model(
+    {p+q > 0}, {{x >= p, y >= q}},
+    [](int pv, int qv) { return pv+qv > 0; },
+    [](int xv, int yv, int pv, int qv) { return xv >= pv && yv >= qv; },
+    21);
+}
+
+bool
+strict_parameter_conjunctive_positive_axes() {
+  const Variable x(0), y(1), p(2), q(3);
+  return check_strict_parameter_model(
+    {p > 0, q > 0}, {{x >= p, y >= q}},
+    [](int pv, int qv) { return pv > 0 && qv > 0; },
+    [](int xv, int yv, int pv, int qv) { return xv >= pv && yv >= qv; },
+    13);
+}
+
+bool
+strict_parameter_shifted_integer_cell() {
+  const Variable x(0), y(1), p(2), q(3);
+  return check_strict_parameter_model(
+    {p-q > -1}, {{x >= p-q, y >= q}},
+    [](int pv, int qv) { return pv-qv > -1; },
+    [](int xv, int yv, int pv, int qv) { return xv >= pv-qv && yv >= qv; },
+    15);
+}
+
+bool
+strict_parameter_negative_sum_upper_cut() {
+  const Variable x(0), y(1), p(2), q(3);
+  return check_strict_parameter_model(
+    {-p-q > -5}, {{x >= p, y >= q}},
+    [](int pv, int qv) { return pv+qv < 5; },
+    [](int xv, int yv, int pv, int qv) { return xv >= pv && yv >= qv; },
+    15);
+}
+
+bool
+strict_parameter_opposed_context_is_infeasible() {
+  const Variable x(0), y(1), p(2), q(3);
+  return check_strict_parameter_model(
+    {p > q, q > p}, {{x >= 0, y >= 0}},
+    [](int pv, int qv) { return pv > qv && qv > pv; },
+    [](int, int, int, int) { return true; }, 0);
+}
+
+bool
+strict_parameter_false_constant_is_infeasible() {
+  const Variable x(0), y(1), p(2);
+  return check_strict_parameter_model(
+    {0*p > 0}, {{x >= 0, y >= 0}},
+    [](int, int) { return false; },
+    [](int, int, int, int) { return true; }, 0);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1553,4 +1969,21 @@ BEGIN_MAIN
   DO_TEST(capped_donor_lexical_choice);
   DO_TEST(shifted_zero_solution_regions);
   DO_TEST(capped_donor_cut_strategies);
+  DO_TEST(artificial_parameter_assignment_preserves_normalized_ratio);
+  DO_TEST(artificial_parameter_large_assignment_retains_owned_numerator);
+  DO_TEST(owned_decision_clone_borrows_mutable_branches);
+  DO_TEST(bounded_pip_mixed_signed_rows);
+  DO_TEST(bounded_pip_coupled_exact_residues);
+  DO_TEST(bounded_pip_opposing_nonunit_pivots);
+  DO_TEST(bounded_pip_redundant_mixed_support_rows);
+  DO_TEST(bounded_pip_parameter_only_infeasibility);
+  DO_TEST(bounded_pip_chained_signed_equalities);
+  DO_TEST(strict_parameter_positive_difference);
+  DO_TEST(strict_parameter_negative_difference);
+  DO_TEST(strict_parameter_positive_sum);
+  DO_TEST(strict_parameter_conjunctive_positive_axes);
+  DO_TEST(strict_parameter_shifted_integer_cell);
+  DO_TEST(strict_parameter_negative_sum_upper_cut);
+  DO_TEST(strict_parameter_opposed_context_is_infeasible);
+  DO_TEST(strict_parameter_false_constant_is_infeasible);
 END_MAIN

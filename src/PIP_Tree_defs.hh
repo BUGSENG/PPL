@@ -73,6 +73,14 @@ public:
 #endif
 
   //! Returns a pointer to a dynamically-allocated copy of \p *this.
+  /*!
+    The caller owns the returned subtree and must delete it.  The copy owns
+    its child nodes and is detached from any parent node.  It retains the
+    original PIP_Problem as its context without taking ownership of that
+    problem.  Printing the copy or querying its parametric values requires
+    that problem to remain alive with the same space dimension and parameter
+    dimensions as when the copy was made.
+  */
   virtual PIP_Tree_Node* clone() const = 0;
 
   //! Destructor.
@@ -739,9 +747,17 @@ public:
   virtual const PIP_Solution_Node* as_solution() const override;
 
   //! Returns a const pointer to the \p b (true or false) branch of \p *this.
+  /*!
+    A null pointer denotes an absent branch.  A nonnull pointer is borrowed:
+    this node owns the child, which must not be deleted separately.
+  */
   const PIP_Tree_Node* child_node(bool b) const;
 
   //! Returns a pointer to the \p b (true or false) branch of \p *this.
+  /*!
+    The same borrowing and ownership rules as for the const overload apply.
+    This overload does not transfer ownership of the child.
+  */
   PIP_Tree_Node* child_node(bool b);
 
   //! Dumps to \p s an ASCII representation of \p *this.
