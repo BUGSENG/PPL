@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <climits>
+#include <algorithm>
 #include <array>
 #include <limits>
 #include <vector>
@@ -365,6 +366,240 @@ bool vector_bit_row_exchange_preserves_owned_sets() {
 }
 
 
+
+// These types do not undergo integer promotion to signed int.  Every tested
+// width is strictly below digits, as required by low_bits_mask's guard.
+template <typename UInt>
+mpz_class
+mask_word_as_integer(UInt value) {
+  mpz_class result = 0;
+  mpz_class place = 1;
+  while (value != 0) {
+    if (value % 2 != 0)
+      result += place;
+    value /= 2;
+    place *= 2;
+  }
+  return result;
+}
+
+mpz_class
+mask_integer_model(unsigned bits) {
+  mpz_class result = 1;
+  mpz_mul_2exp(result.get_mpz_t(), result.get_mpz_t(), bits);
+  return result - 1;
+}
+
+template <typename UInt>
+bool
+low_mask_matches_integer_model() {
+  const unsigned width = std::numeric_limits<UInt>::digits;
+  for (unsigned bits = 0; bits != width; ++bits) {
+    const UInt actual = low_bits_mask<UInt>(bits);
+    if (mask_word_as_integer(actual) != mask_integer_model(bits))
+      return false;
+    // Quotient/remainder extraction checks every native digit independently
+    // of either low_bits_mask's bitwise formula or the GMP power model.
+    UInt remaining = actual;
+    for (unsigned bit = 0; bit != width; ++bit) {
+      if ((remaining % 2 != 0) != (bit < bits))
+        return false;
+      remaining /= 2;
+    }
+    if (remaining != 0)
+      return false;
+  }
+  return true;
+}
+
+bool unsigned_int_low_mask_integer_model() {
+  return low_mask_matches_integer_model<unsigned int>();
+}
+
+bool unsigned_long_low_mask_integer_model() {
+  return low_mask_matches_integer_model<unsigned long>();
+}
+
+bool unsigned_long_long_low_mask_integer_model() {
+  return low_mask_matches_integer_model<unsigned long long>();
+}
+
+template <typename UInt>
+bool
+low_mask_selects_exact_residue() {
+  const unsigned width = std::numeric_limits<UInt>::digits;
+  const UInt maximum = std::numeric_limits<UInt>::max();
+  std::vector<UInt> words = {0, 1, maximum, UInt(maximum - 1)};
+  UInt alternating = 0;
+  for (unsigned bit = 0; bit != width; ++bit) {
+    const UInt walking = UInt(1) << bit;
+    words.push_back(walking);
+    words.push_back(UInt(walking - 1));
+    if (walking != maximum)
+      words.push_back(UInt(walking + 1));
+    if (bit % 2 == 0)
+      alternating |= walking;
+  }
+  words.push_back(alternating);
+  words.push_back(UInt(~alternating));
+  for (UInt word : words) {
+    const mpz_class integer_word = mask_word_as_integer(word);
+    for (unsigned bits = 0; bits != width; ++bits) {
+      mpz_class residue;
+      mpz_fdiv_r_2exp(residue.get_mpz_t(), integer_word.get_mpz_t(), bits);
+      if (mask_word_as_integer(UInt(word & low_bits_mask<UInt>(bits)))
+          != residue)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool unsigned_int_low_mask_residue_selection() {
+  return low_mask_selects_exact_residue<unsigned int>();
+}
+
+bool unsigned_long_low_mask_residue_selection() {
+  return low_mask_selects_exact_residue<unsigned long>();
+}
+
+bool unsigned_long_long_low_mask_residue_selection() {
+  return low_mask_selects_exact_residue<unsigned long long>();
+}
+
+template <typename UInt>
+bool
+low_mask_nested_prefix_model() {
+  const unsigned width = std::numeric_limits<UInt>::digits;
+  for (unsigned left_bits = 0; left_bits != width; ++left_bits) {
+    const UInt left = low_bits_mask<UInt>(left_bits);
+    for (unsigned right_bits = 0; right_bits != width; ++right_bits) {
+      const UInt right = low_bits_mask<UInt>(right_bits);
+      const unsigned common = std::min(left_bits, right_bits);
+      const unsigned combined = std::max(left_bits, right_bits);
+      if (mask_word_as_integer(UInt(left & right)) != mask_integer_model(common)
+          || mask_word_as_integer(UInt(left | right)) != mask_integer_model(combined)
+          || mask_word_as_integer(UInt(left ^ right))
+               != mask_integer_model(combined) - mask_integer_model(common))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool low_masks_form_nested_prefix_sets() {
+  return low_mask_nested_prefix_model<unsigned int>()
+    && low_mask_nested_prefix_model<unsigned long>()
+    && low_mask_nested_prefix_model<unsigned long long>();
+}
+
+template <typename UInt>
+bool
+low_mask_adjacent_boundary_model() {
+  const unsigned width = std::numeric_limits<UInt>::digits;
+  for (unsigned bits = 0; bits + 1 < width; ++bits) {
+    const UInt smaller = low_bits_mask<UInt>(bits);
+    const UInt larger = low_bits_mask<UInt>(bits + 1);
+    mpz_class singleton = 1;
+    mpz_mul_2exp(singleton.get_mpz_t(), singleton.get_mpz_t(), bits);
+    if (mask_word_as_integer(UInt(larger - smaller)) != singleton
+        || mask_word_as_integer(UInt(larger ^ smaller)) != singleton
+        || UInt(larger & ~smaller) != (UInt(1) << bits))
+      return false;
+  }
+  return true;
+}
+
+bool low_mask_extension_adds_one_exact_boundary_bit() {
+  return low_mask_adjacent_boundary_model<unsigned int>()
+    && low_mask_adjacent_boundary_model<unsigned long>()
+    && low_mask_adjacent_boundary_model<unsigned long long>();
+}
+
+template <typename UInt>
+bool
+low_mask_bit_row_model() {
+  const unsigned width = std::numeric_limits<UInt>::digits;
+  for (unsigned bits = 0; bits != width; ++bits) {
+    UInt remaining = low_bits_mask<UInt>(bits);
+    Bit_Row decoded;
+    for (unsigned bit = 0; bit != width; ++bit, remaining /= 2)
+      if (remaining % 2 != 0)
+        decoded.set(bit);
+    Bit_Row prefix;
+    prefix.set_until(bits);
+    if (decoded != prefix || decoded.count_ones() != bits
+        || decoded[bits] || !decoded.OK())
+      return false;
+    if ((bits == 0 && !decoded.empty())
+        || (bits != 0 && (decoded.first() != 0 || decoded.last() != bits - 1)))
+      return false;
+  }
+  return true;
+}
+
+bool low_masks_agree_with_owned_bit_row_prefixes() {
+  return low_mask_bit_row_model<unsigned int>()
+    && low_mask_bit_row_model<unsigned long>()
+    && low_mask_bit_row_model<unsigned long long>();
+}
+
+bool low_masks_agree_across_native_unsigned_types() {
+  const unsigned common = std::min(std::numeric_limits<unsigned int>::digits,
+    std::min(std::numeric_limits<unsigned long>::digits,
+             std::numeric_limits<unsigned long long>::digits));
+  for (unsigned bits = 0; bits != common; ++bits) {
+    const mpz_class expected = mask_integer_model(bits);
+    if (mask_word_as_integer(low_bits_mask<unsigned int>(bits)) != expected
+        || mask_word_as_integer(low_bits_mask<unsigned long>(bits)) != expected
+        || mask_word_as_integer(low_bits_mask<unsigned long long>(bits)) != expected)
+      return false;
+  }
+  return true;
+}
+
+template <typename UInt>
+bool
+low_mask_partition_model() {
+  const unsigned width = std::numeric_limits<UInt>::digits;
+  const UInt maximum = std::numeric_limits<UInt>::max();
+  for (unsigned bits = 0; bits != width; ++bits) {
+    const UInt low = low_bits_mask<UInt>(bits);
+    const UInt high = UInt(~low);
+    if ((low & high) != 0 || UInt(low | high) != maximum
+        || mask_word_as_integer(low) + mask_word_as_integer(high)
+             != mask_word_as_integer(maximum))
+      return false;
+  }
+  return true;
+}
+
+bool low_masks_partition_the_unsigned_word() {
+  return low_mask_partition_model<unsigned int>()
+    && low_mask_partition_model<unsigned long>()
+    && low_mask_partition_model<unsigned long long>();
+}
+
+template <typename UInt>
+bool
+low_mask_highest_legal_boundary_model() {
+  const unsigned width = std::numeric_limits<UInt>::digits;
+  const UInt actual = low_bits_mask<UInt>(width - 1);
+  const UInt maximum = std::numeric_limits<UInt>::max();
+  // The highest legal prefix omits exactly the top bit, without ever calling
+  // low_bits_mask at the excluded full-width boundary.
+  return actual == maximum / 2
+    && actual + UInt(1) == (UInt(1) << (width - 1))
+    && mask_word_as_integer(actual) == mask_integer_model(width - 1)
+    && low_bits_mask<UInt>(0) == 0;
+}
+
+bool low_masks_cover_zero_and_highest_legal_widths() {
+  return low_mask_highest_legal_boundary_model<unsigned int>()
+    && low_mask_highest_legal_boundary_model<unsigned long>()
+    && low_mask_highest_legal_boundary_model<unsigned long long>();
+}
+
 }
 BEGIN_MAIN
   DO_TEST(prefix_and_high_bits);
@@ -382,4 +617,16 @@ BEGIN_MAIN
   DO_TEST(unsigned_long_long_word_scans);
   DO_TEST(bit_row_copy_assignment_and_storage_independence);
   DO_TEST(vector_bit_row_exchange_preserves_owned_sets);
+  DO_TEST(unsigned_int_low_mask_integer_model);
+  DO_TEST(unsigned_long_low_mask_integer_model);
+  DO_TEST(unsigned_long_long_low_mask_integer_model);
+  DO_TEST(unsigned_int_low_mask_residue_selection);
+  DO_TEST(unsigned_long_low_mask_residue_selection);
+  DO_TEST(unsigned_long_long_low_mask_residue_selection);
+  DO_TEST(low_masks_form_nested_prefix_sets);
+  DO_TEST(low_mask_extension_adds_one_exact_boundary_bit);
+  DO_TEST(low_masks_agree_with_owned_bit_row_prefixes);
+  DO_TEST(low_masks_agree_across_native_unsigned_types);
+  DO_TEST(low_masks_partition_the_unsigned_word);
+  DO_TEST(low_masks_cover_zero_and_highest_legal_widths);
 END_MAIN
