@@ -361,3 +361,6 @@ propagationoverflow1_SOURCES = propagationoverflow1.cc
 
 ORIGINAL_TESTS += argumentcontracts1
 argumentcontracts1_SOURCES = argumentcontracts1.cc
+
+ORIGINAL_TESTS += crossingpreimages1
+crossingpreimages1_SOURCES = crossingpreimages1.cc
