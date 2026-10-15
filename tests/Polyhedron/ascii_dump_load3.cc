@@ -923,6 +923,156 @@ bool grid_generator_system_codec_rejects_incomplete_mandatory_records() {
   return public_system_codec_rejects_mandatory_prefixes<Grid_Generator_System>(true);
 }
 
+bool
+polyhedron_codec_rejects_each_incomplete_status_field() {
+  const std::string text =
+    current_polyhedron_codec_text(current_polyhedron_codec_source());
+  std::istringstream fields(text);
+  std::string field;
+  if (!(fields >> field) || field != "space_dim" || !(fields >> field))
+    return false;
+  for (unsigned i = 0; i != 10; ++i) {
+    if (!(fields >> field))
+      return false;
+    const std::size_t at = text.find(field);
+    if (at == std::string::npos
+        || !polyhedron_rejects_codec_fragment(text.substr(0, at))
+        || !polyhedron_rejects_codec_fragment(text.substr(0, at)+field.front()))
+      return false;
+  }
+  return true;
+}
+
+bool
+polyhedron_codec_recovers_a_rational_triangle_from_vertices() {
+  const Variable A(0), B(1);
+  Generator_System vertices;
+  vertices.insert(point(A+B, 2));
+  vertices.insert(point(3*A+B, 2));
+  vertices.insert(point(A+3*B, 2));
+  const C_Polyhedron source(vertices);
+  C_Polyhedron decoded;
+  std::istringstream input(current_polyhedron_codec_text(source));
+  if (!decoded.ascii_load(input))
+    return false;
+  // The three vertices are (1/2,1/2), (3/2,1/2), (1/2,3/2).
+  C_Polyhedron expected(2);
+  expected.add_constraint(2*A >= 1);
+  expected.add_constraint(2*B >= 1);
+  expected.add_constraint(A+B <= 2);
+  return decoded.OK() && decoded == expected;
+}
+
+bool
+polyhedron_codec_recovers_an_open_strip_from_closure_points() {
+  const Variable A(0), B(1);
+  Generator_System rows;
+  rows.insert(closure_point(0*A));
+  rows.insert(closure_point(2*A));
+  rows.insert(point(A));
+  rows.insert(line(B));
+  const NNC_Polyhedron source(rows);
+  NNC_Polyhedron decoded;
+  std::istringstream input(current_polyhedron_codec_text(source));
+  if (!decoded.ascii_load(input))
+    return false;
+  // The closure endpoints are excluded; line(B) makes B arbitrary.
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(A > 0);
+  expected.add_constraint(A < 2);
+  return decoded.OK() && decoded == expected;
+}
+
+bool
+polyhedron_codec_recovers_a_rational_affine_half_plane() {
+  const Variable A(0), B(1), C(2);
+  Generator_System rows;
+  rows.insert(point(A+3*B, 2));
+  rows.insert(ray(A+B));
+  rows.insert(line(C));
+  const C_Polyhedron source(rows);
+  C_Polyhedron decoded;
+  std::istringstream input(current_polyhedron_codec_text(source));
+  if (!decoded.ascii_load(input))
+    return false;
+  // (A,B,C) = (1/2,3/2,0) + t(1,1,0) + u(0,0,1), t >= 0.
+  C_Polyhedron expected(3);
+  expected.add_constraint(2*A >= 1);
+  expected.add_constraint(B-A == 1);
+  return decoded.OK() && decoded == expected;
+}
+
+bool
+polyhedron_codec_restores_generators_added_after_dual_minimization() {
+  const Variable A(0), B(1);
+  Generator_System vertices;
+  vertices.insert(point(0*A));
+  vertices.insert(point(2*A));
+  vertices.insert(point(2*B));
+  C_Polyhedron source(vertices);
+  source.minimized_constraints();
+  source.minimized_generators();
+  source.add_generator(point(2*A+2*B));
+  C_Polyhedron decoded;
+  std::istringstream input(current_polyhedron_codec_text(source));
+  if (!decoded.ascii_load(input))
+    return false;
+  // Adding the fourth corner changes the triangular hull to [0,2]^2.
+  C_Polyhedron expected(2);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(A <= 2);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(B <= 2);
+  return decoded.OK() && decoded == expected;
+}
+
+bool
+constraint_codec_changes_an_existing_strict_row_to_closed_topology() {
+  const Variable A(0);
+  const Constraint source(A >= 1);
+  std::ostringstream output;
+  source.ascii_dump(output);
+  Constraint decoded(A > 0);
+  std::istringstream input(output.str());
+  if (!decoded.ascii_load(input) || !decoded.OK())
+    return false;
+  return decoded.is_nonstrict_inequality()
+    && decoded.coefficient(A) == 1 && decoded.inhomogeneous_term() == -1;
+}
+
+bool
+constraint_codec_rejects_a_strict_expression_declared_nonstrict() {
+  const Variable A(0);
+  const Constraint source(A > 1);
+  std::ostringstream output;
+  source.ascii_dump(output);
+  std::string malformed = output.str();
+  const std::size_t at = malformed.find("> (NNC)");
+  if (at == std::string::npos)
+    return false;
+  malformed.replace(at, 1, ">=");
+  Constraint decoded(A >= 0);
+  std::istringstream input(malformed);
+  // The type label must agree with the encoded epsilon coefficient.
+  return !decoded.ascii_load(input);
+}
+
+bool
+constraint_codec_rejects_a_nonstrict_expression_declared_strict() {
+  const Variable A(0);
+  const Constraint source(A >= 1);
+  std::ostringstream output;
+  source.ascii_dump(output);
+  std::string malformed = output.str();
+  const std::size_t at = malformed.find(">= (C)");
+  if (at == std::string::npos)
+    return false;
+  malformed.replace(at, 2, ">");
+  Constraint decoded(A >= 0);
+  std::istringstream input(malformed);
+  return !decoded.ascii_load(input);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -960,4 +1110,12 @@ BEGIN_MAIN
   DO_TEST(generator_system_codec_rejects_incomplete_mandatory_records);
   DO_TEST(congruence_system_codec_rejects_incomplete_mandatory_records);
   DO_TEST(grid_generator_system_codec_rejects_incomplete_mandatory_records);
+  DO_TEST(polyhedron_codec_rejects_each_incomplete_status_field);
+  DO_TEST(polyhedron_codec_recovers_a_rational_triangle_from_vertices);
+  DO_TEST(polyhedron_codec_recovers_an_open_strip_from_closure_points);
+  DO_TEST(polyhedron_codec_recovers_a_rational_affine_half_plane);
+  DO_TEST(polyhedron_codec_restores_generators_added_after_dual_minimization);
+  DO_TEST(constraint_codec_changes_an_existing_strict_row_to_closed_topology);
+  DO_TEST(constraint_codec_rejects_a_strict_expression_declared_nonstrict);
+  DO_TEST(constraint_codec_rejects_a_nonstrict_expression_declared_strict);
 END_MAIN
