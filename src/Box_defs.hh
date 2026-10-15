@@ -346,10 +346,16 @@ public:
     The box inherits the space dimension of \p cs.
 
     \param cs
-    A system of constraints: constraints that are not
-    \ref intervals "interval constraints"
-    are ignored (even though they may have contributed
-    to the space dimension).
+    A system of constraints optimally supported by the Box domain.
+    Non-interval constraints are rejected, as are nontrivial strict
+    constraints when \c ITV does not support open boundaries.
+
+    \exception std::invalid_argument
+    Thrown if \p cs contains a constraint that is not optimally
+    supported by the Box domain.
+
+    \exception std::length_error
+    Thrown if the space dimension of \p cs exceeds max_space_dimension().
   */
   explicit Box(const Constraint_System& cs);
 
@@ -358,14 +364,20 @@ public:
     The box inherits the space dimension of \p cs.
 
     \param cs
-    A system of constraints: constraints that are not
-    \ref intervals "interval constraints"
-    are ignored (even though they may have contributed
-    to the space dimension).
+    A system of constraints optimally supported by the Box domain.
+    Non-interval constraints are rejected, as are nontrivial strict
+    constraints when \c ITV does not support open boundaries.
 
     \param dummy
     A dummy tag to syntactically differentiate this one
     from the other constructors.
+
+    \exception std::invalid_argument
+    Thrown if \p cs contains a constraint that is not optimally
+    supported by the Box domain.
+
+    \exception std::length_error
+    Thrown if the space dimension of \p cs exceeds max_space_dimension().
   */
   Box(const Constraint_System& cs, Recycle_Input dummy);
 
@@ -411,9 +423,15 @@ public:
     The box inherits the space dimension of \p cgs.
 
     \param cgs
-    A system of congruences: congruences that are not
-    non-relational equality constraints are ignored
-    (though they may have contributed to the space dimension).
+    A system of congruences optimally supported by the Box domain.
+    Non-interval equalities and nontrivial proper congruences are rejected.
+
+    \exception std::invalid_argument
+    Thrown if \p cgs contains a congruence that is not optimally
+    supported by the Box domain.
+
+    \exception std::length_error
+    Thrown if the space dimension of \p cgs exceeds max_space_dimension().
   */
   explicit Box(const Congruence_System& cgs);
 
@@ -423,13 +441,19 @@ public:
     The box inherits the space dimension of \p cgs.
 
     \param cgs
-    A system of congruences: congruences that are not
-    non-relational equality constraints are ignored
-    (though they will contribute to the space dimension).
+    A system of congruences optimally supported by the Box domain.
+    Non-interval equalities and nontrivial proper congruences are rejected.
 
     \param dummy
     A dummy tag to syntactically differentiate this one
     from the other constructors.
+
+    \exception std::invalid_argument
+    Thrown if \p cgs contains a congruence that is not optimally
+    supported by the Box domain.
+
+    \exception std::length_error
+    Thrown if the space dimension of \p cgs exceeds max_space_dimension().
   */
   Box(const Congruence_System& cgs, Recycle_Input dummy);
 
