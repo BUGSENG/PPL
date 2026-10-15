@@ -121,7 +121,7 @@ public:
   //@} // Constructors and Destructor
 
   /*! \brief
-    Linearizes the expression in a given astract store.
+    Linearizes the expression in a given abstract store.
 
     Makes \p result become the linearization of \p *this in the given
     composite abstract store.
@@ -158,7 +158,7 @@ private:
   /*! \brief
     Inhibited assignment operator.
   */
-  #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAIL
+  #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   Constant_Floating_Point_Expression& operator=(
                           const Constant_Floating_Point_Expression& y);
 
