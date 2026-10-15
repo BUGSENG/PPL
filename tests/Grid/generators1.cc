@@ -21,6 +21,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 
+#include <array>
+
 namespace {
 
 // Empty grid.
@@ -640,6 +642,80 @@ empty_grid_generator_conversion_preserves_dimension() {
   return true;
 }
 
+
+bool
+grid_generator_coefficient_rejection_retains_generator() {
+  const Variable A(0), B(1), C(2);
+  const std::array<Grid_Generator, 3> generators
+    = {{grid_point(2*A - 3*B, 5), parameter(2*A - 3*B, 5),
+        grid_line(2*A - 3*B)}};
+  for (const Grid_Generator& generator : generators) {
+    std::ostringstream before;
+    generator.ascii_dump(before);
+    bool rejected = false;
+    try {
+      (void) generator.coefficient(C);
+    }
+    catch (const std::invalid_argument& error) {
+      const std::string message(error.what());
+      rejected = message.find("Grid_Generator::coefficient(v)")
+                   != std::string::npos
+        && message.find("space_dimension() == 2") != std::string::npos
+        && message.find("space_dimension() == 3") != std::string::npos;
+    }
+    std::ostringstream after;
+    generator.ascii_dump(after);
+    if (!rejected || before.str() != after.str()
+        || generator.coefficient(A) != 2 || generator.coefficient(B) != -3
+        || !generator.OK()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+grid_public_status_histories_roundtrip() {
+  const Variable A(0), B(1);
+  Grid current(0, EMPTY);
+  Grid restored(3);
+  for (unsigned phase = 0; phase != 5; ++phase) {
+    if (phase == 1) {
+      current = Grid(0);
+    }
+    else if (phase == 2) {
+      current = Grid(2);
+    }
+    else if (phase == 3) {
+      current.add_congruence((A %= 2) / 0);
+      current.add_congruence((B %= -3) / 0);
+    }
+    else if (phase == 4) {
+      current.add_congruence((A %= 0) / 0);
+    }
+    (void) current.minimized_congruences();
+    (void) current.minimized_grid_generators();
+    std::ostringstream output;
+    current.ascii_dump(output);
+    std::istringstream input(output.str());
+    if (!restored.ascii_load(input) || !current.OK() || !restored.OK()
+        || restored.space_dimension() != (phase <= 1 ? 0 : 2)
+        || restored.is_empty() != (phase == 0 || phase == 4)
+        || restored.is_universe() != (phase == 1 || phase == 2)) {
+      return false;
+    }
+    if (phase == 3
+        && (restored.affine_dimension() != 0
+            || restored.relation_with(grid_point(2*A - 3*B))
+                 != Poly_Gen_Relation::subsumes()
+            || restored.relation_with(grid_point(2*A - 2*B))
+                 != Poly_Gen_Relation::nothing())) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -667,4 +743,6 @@ BEGIN_MAIN
   DO_TEST(grid_generator_system_representation_preserves_skew_lattice);
   DO_TEST(grid_generator_represented_copy_is_independent);
   DO_TEST(empty_grid_generator_conversion_preserves_dimension);
+  DO_TEST(grid_generator_coefficient_rejection_retains_generator);
+  DO_TEST(grid_public_status_histories_roundtrip);
 END_MAIN
