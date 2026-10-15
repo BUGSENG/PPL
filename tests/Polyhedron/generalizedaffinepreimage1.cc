@@ -255,6 +255,142 @@ test06() {
   return ok;
 }
 
+
+template <typename Operation>
+bool
+generalized_rejection_preserves_input(const C_Polyhedron& original,
+                                     Operation operation) {
+  C_Polyhedron actual(original);
+  bool caught = false;
+  try { operation(actual); }
+  catch (const std::invalid_argument&) { caught = true; }
+  return caught && actual.OK() && actual == original;
+}
+
+bool
+generalized_preimage_rejects_dimensions_denominators_and_disequalities() {
+  for (dimension_type dim : {0U, 2U}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const C_Polyhedron original(dim, kind);
+      Linear_Expression oversized(1);
+      oversized.set_space_dimension(dim+1);
+      if (!generalized_rejection_preserves_input(original, [](C_Polyhedron& x) {
+            x.generalized_affine_preimage(Variable(0), EQUAL, Linear_Expression(1), 0);
+          })
+          || !generalized_rejection_preserves_input(original,
+                 [dim](C_Polyhedron& x) {
+                   x.generalized_affine_preimage(Variable(dim), EQUAL, Linear_Expression(1));
+                 }))
+        return false;
+      if (dim != 0
+          && (!generalized_rejection_preserves_input(original,
+                 [&oversized](C_Polyhedron& x) {
+                   x.generalized_affine_preimage(Variable(0), EQUAL, oversized);
+                 })
+              || !generalized_rejection_preserves_input(original,
+                 [](C_Polyhedron& x) {
+                   x.generalized_affine_preimage(Variable(0), NOT_EQUAL, Linear_Expression(1));
+                 })))
+        return false;
+      C_Polyhedron valid(original);
+      valid.add_space_dimensions_and_embed(1);
+      valid.generalized_affine_preimage(Variable(0), EQUAL, 2*Variable(0)+1);
+      if (!valid.OK() || valid != C_Polyhedron(dim+1, kind))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+generalized_preimage_distinguishes_closed_and_open_relation_contracts() {
+  const Variable A(0);
+  C_Polyhedron post(1);
+  post.add_constraint(A == 3);
+  for (Relation_Symbol symbol : {LESS_THAN, GREATER_THAN}) {
+    if (Interfaces::is_necessarily_closed_for_interfaces(post)) {
+      if (!generalized_rejection_preserves_input(post,
+            [symbol, A](C_Polyhedron& x) {
+              x.generalized_affine_preimage(A, symbol, 2*A+1);
+            }))
+        return false;
+      const C_Polyhedron empty(1, EMPTY);
+      if (!generalized_rejection_preserves_input(empty,
+            [symbol, A](C_Polyhedron& x) {
+              x.generalized_affine_preimage(A, symbol, 2*A+1);
+            }))
+        return false;
+    }
+    else {
+      C_Polyhedron actual(post), literal(1);
+      actual.generalized_affine_preimage(A, symbol, 2*A+1);
+      if (symbol == LESS_THAN) literal.add_constraint(A > 1);
+      else literal.add_constraint(A < 1);
+      if (!actual.OK() || actual != literal)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+generalized_preimage_reverses_literal_halfspaces_with_both_signs() {
+  const Variable A(0), B(1);
+  for (Relation_Symbol symbol :
+       {LESS_THAN, LESS_OR_EQUAL, EQUAL, GREATER_OR_EQUAL, GREATER_THAN}) {
+    for (int d : {-2, -1, 1, 2}) {
+      C_Polyhedron actual(2);
+      if (Interfaces::is_necessarily_closed_for_interfaces(actual)
+          && (symbol == LESS_THAN || symbol == GREATER_THAN))
+        continue;
+      actual.add_constraint(A == 3);
+      actual.add_constraint(B >= -1); actual.add_constraint(B <= 1);
+      actual.generalized_affine_preimage(A, symbol, d*(A+B), d);
+      C_Polyhedron literal(2);
+      literal.add_constraint(B >= -1); literal.add_constraint(B <= 1);
+      // The postvalue is 3: 3 symbol (old A + old B).
+      switch (symbol) {
+      case LESS_THAN: literal.add_constraint(A+B > 3); break;
+      case LESS_OR_EQUAL: literal.add_constraint(A+B >= 3); break;
+      case EQUAL: literal.add_constraint(A+B == 3); break;
+      case GREATER_OR_EQUAL: literal.add_constraint(A+B <= 3); break;
+      case GREATER_THAN: literal.add_constraint(A+B < 3); break;
+      default: return false;
+      }
+      if (!actual.OK() || actual != literal)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+generalized_preimage_of_a_coupled_lhs_uses_the_post_sum() {
+  const Variable A(0), B(1);
+  for (Relation_Symbol symbol :
+       {LESS_THAN, LESS_OR_EQUAL, EQUAL, GREATER_OR_EQUAL, GREATER_THAN}) {
+    C_Polyhedron actual(2);
+    if (Interfaces::is_necessarily_closed_for_interfaces(actual)
+        && (symbol == LESS_THAN || symbol == GREATER_THAN))
+      continue;
+    actual.add_constraint(A == 3); actual.add_constraint(B == 1);
+    actual.generalized_affine_preimage(A+B, symbol, B+1);
+    C_Polyhedron literal(2);
+    // A'+B'=4, so 4 symbol (old B+1); old A is free.
+    switch (symbol) {
+    case LESS_THAN: literal.add_constraint(B > 3); break;
+    case LESS_OR_EQUAL: literal.add_constraint(B >= 3); break;
+    case EQUAL: literal.add_constraint(B == 3); break;
+    case GREATER_OR_EQUAL: literal.add_constraint(B <= 3); break;
+    case GREATER_THAN: literal.add_constraint(B < 3); break;
+    default: return false;
+    }
+    if (!actual.OK() || actual != literal)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -264,4 +400,8 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(test05);
   DO_TEST(test06);
+  DO_TEST(generalized_preimage_rejects_dimensions_denominators_and_disequalities);
+  DO_TEST(generalized_preimage_distinguishes_closed_and_open_relation_contracts);
+  DO_TEST(generalized_preimage_reverses_literal_halfspaces_with_both_signs);
+  DO_TEST(generalized_preimage_of_a_coupled_lhs_uses_the_post_sum);
 END_MAIN
