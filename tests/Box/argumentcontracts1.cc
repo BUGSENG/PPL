@@ -33,7 +33,8 @@ const Variable outside(2);
 // Both the finite frame and a marked-empty receiver must reject the invalid
 // argument before an empty-state shortcut or any partial refinement.
 // Compare through an exact polyhedron rather than rounded shape containment.
-template <typename Shape, typename Action>
+template <typename Shape, typename Exception = std::invalid_argument,
+          typename Action>
 bool
 rejects_without_changing_receiver(Action action) {
   Constraint_System frame;
@@ -50,7 +51,7 @@ rejects_without_changing_receiver(Action action) {
     try {
       action(receiver);
     }
-    catch (const std::invalid_argument&) {
+    catch (const Exception&) {
       rejected = true;
     }
     catch (const std::exception& e) {
@@ -113,6 +114,37 @@ propagation_rejects_outside_constraint_system() {
   return rejected && constraints == original;
 }
 
+
+bool
+oversized_expansion_throws_length_error() {
+  // The existing variable is valid.  With n=2 and m=M=max_space_dimension(),
+  // m>M-n holds before any new dimensions can be allocated.
+  return rejects_without_changing_receiver<TBox, std::length_error>(
+    [](TBox& receiver) {
+      receiver.expand_space_dimension(A, TBox::max_space_dimension());
+    });
+}
+
+bool
+zero_expansion_preserves_bounded_and_empty_receivers() {
+  Constraint_System frame;
+  frame.insert(A >= -2);
+  frame.insert(A <= 3);
+  frame.insert(B >= 1);
+  frame.insert(B <= 4);
+  for (bool empty : {false, true}) {
+    TBox receiver = empty ? TBox(2, EMPTY) : TBox(frame);
+    const C_Polyhedron expected = empty
+      ? C_Polyhedron(2, EMPTY) : C_Polyhedron(frame);
+    receiver.expand_space_dimension(B, 0);
+    if (receiver.space_dimension() != 2 || !receiver.OK()
+        || C_Polyhedron(receiver) != expected) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -121,4 +153,6 @@ BEGIN_MAIN
   DO_TEST(expand_rejects_outside_variable);
   DO_TEST(propagation_rejects_outside_constraint);
   DO_TEST(propagation_rejects_outside_constraint_system);
+  DO_TEST(oversized_expansion_throws_length_error);
+  DO_TEST(zero_expansion_preserves_bounded_and_empty_receivers);
 END_MAIN

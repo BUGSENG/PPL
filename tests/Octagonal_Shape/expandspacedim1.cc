@@ -266,10 +266,10 @@ test10() {
     // Octagonal_Shape::expand_space_dimension(v, m):
     // it is illegal to apply this method when the maximum allowed space
     // dimension would be exceeded.
-    oct.expand_space_dimension(x, 40000);
+    oct.expand_space_dimension(x, TOctagonal_Shape::max_space_dimension());
   }
-  catch (std::invalid_argument& e) {
-    nout << "std::invalid_argument: " << e.what() << endl;
+  catch (const std::length_error& e) {
+    nout << "std::length_error: " << e.what() << endl;
     return true;
   }
   catch (...) {
