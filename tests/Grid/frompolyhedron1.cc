@@ -395,6 +395,91 @@ test15() {
   return check_rational_affine_hull(ph, expected);
 }
 
+
+template <typename Poly>
+bool
+grid_conversion_degenerate_polyhedron_histories() {
+  for (dimension_type dim : {0U, 1U, 3U}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      for (Complexity_Class complexity :
+           {POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY, ANY_COMPLEXITY}) {
+        const Poly source(dim, kind);
+        const Grid grid(source, complexity);
+        if (!grid.OK() || !source.OK() || grid != Grid(dim, kind))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+grid_conversion_preserves_known_empty_and_zero_dimensional_polyhedra() {
+  return grid_conversion_degenerate_polyhedron_histories<C_Polyhedron>()
+    && grid_conversion_degenerate_polyhedron_histories<NNC_Polyhedron>();
+}
+
+bool
+grid_of_a_relative_open_segment_is_its_full_affine_line() {
+  const Variable A(0), B(1), C(2);
+  for (Complexity_Class complexity :
+       {POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY, ANY_COMPLEXITY}) {
+    NNC_Polyhedron source(3);
+    source.add_constraint(A+B == 1); source.add_constraint(C == 2);
+    source.add_constraint(B > 0); source.add_constraint(B < 2);
+    const NNC_Polyhedron saved(source);
+    const Grid grid(source, complexity);
+    Grid literal(3);
+    literal.add_constraint(A+B == 1); literal.add_constraint(C == 2);
+    if (!grid.OK() || grid != literal || source != saved)
+      return false;
+  }
+  return true;
+}
+
+bool
+grid_of_a_generator_segment_has_a_line_instead_of_a_discrete_period() {
+  const Variable A(0), B(1), C(2);
+  for (Complexity_Class complexity :
+       {POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY, ANY_COMPLEXITY}) {
+    Generator_System rows;
+    rows.insert(point(2*C));
+    rows.insert(point(2*A-2*B+2*C));
+    const C_Polyhedron source(rows);
+    const Grid grid(source, complexity);
+    Grid literal(3);
+    literal.add_constraint(A+B == 0); literal.add_constraint(C == 2);
+    if (!grid.OK() || grid != literal
+        || !grid.relation_with(grid_point(A-B+8*C, 4))
+              .implies(Poly_Gen_Relation::subsumes()))
+      return false;
+  }
+  return true;
+}
+
+bool
+grid_conversion_detects_pending_polyhedron_inconsistency_when_unlimited() {
+  const Variable A(0), B(1);
+  for (bool with_generators : {false, true}) {
+    C_Polyhedron source(2);
+    if (with_generators) {
+      Generator_System rows;
+      rows.insert(point()); rows.insert(point(A));
+      rows.insert(line(B));
+      source = C_Polyhedron(rows);
+      source.add_constraint(A >= 2);
+    }
+    else {
+      source.add_constraint(A >= 0);
+      source.add_constraint(A <= -1);
+    }
+    const Grid empty(source, ANY_COMPLEXITY);
+    if (!empty.OK() || empty != Grid(2, EMPTY) || !source.is_empty())
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -413,4 +498,8 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(test15);
+  DO_TEST(grid_conversion_preserves_known_empty_and_zero_dimensional_polyhedra);
+  DO_TEST(grid_of_a_relative_open_segment_is_its_full_affine_line);
+  DO_TEST(grid_of_a_generator_segment_has_a_line_instead_of_a_discrete_period);
+  DO_TEST(grid_conversion_detects_pending_polyhedron_inconsistency_when_unlimited);
 END_MAIN
