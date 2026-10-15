@@ -196,3 +196,6 @@ $(top_builddir)/tests/libppl_tests.a:
 
 $(top_builddir)/src/libppl.la:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+
+ALL_TESTS += bdreducedimages1
+bdreducedimages1_SOURCES = bdreducedimages1.cc
