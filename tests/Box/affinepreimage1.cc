@@ -166,6 +166,79 @@ test06() {
 
 } // namespace
 
+
+namespace {
+TBox literal_box_preimage_frame(int lower,int upper,bool open_lower=false,bool open_upper=false) {
+  const Variable A(0),B(1);
+  TBox result(3);
+  result.add_constraint(open_lower ? A>lower : A>=lower);
+  result.add_constraint(open_upper ? A<upper : A<=upper);
+  result.add_constraint(B==3);return result;
+}
+bool noninvertible_scaled_assignments_release_the_old_axis_and_keep_other_axes() {
+  const Variable A(0),B(1);
+  for (int scale : {2,3,-2,-3}) {
+    TBox input=literal_box_preimage_frame(1,2);
+    input.affine_preimage(A,scale*(B-1),scale);
+    TBox expected(3);expected.add_constraint(B==3);
+    if (input!=expected || input.space_dimension()!=3 || !input.OK())return false;
+  }
+  return true;
+}
+bool constant_assignment_preimages_respect_each_open_endpoint() {
+  const Variable A(0),B(1);
+  for (bool open_lower : {false,true}) for (bool open_upper : {false,true})
+    for (int value : {1,2}) for (int scale : {2,-2}) {
+      TBox input=literal_box_preimage_frame(1,2,open_lower,open_upper);
+      input.affine_preimage(A,scale*(B+value-3),scale);
+      const bool excluded=(value==1 && open_lower)||(value==2 && open_upper);
+      TBox expected(3,excluded ? EMPTY : UNIVERSE);
+      if (!excluded)expected.add_constraint(B==3);
+      if (input!=expected || !input.OK())return false;
+    }
+  return true;
+}
+bool disjoint_nonunit_assignment_ranges_produce_literal_empty_preimages() {
+  const Variable A(0),B(1);
+  for (int scale : {2,3,-2,-3}) for (int value : {-2,4}) {
+    TBox input=literal_box_preimage_frame(1,2);
+    input.affine_preimage(A,scale*(B+value-3),scale);
+    if (!input.is_empty() || input.space_dimension()!=3 || !input.OK())return false;
+  }
+  return true;
+}
+bool invertible_signed_preimages_reverse_only_the_appropriate_endpoint_openness() {
+  const Variable A(0),B(1);
+  for (bool open_lower : {false,true}) for (bool open_upper : {false,true})
+    for (int denominator : {2,-2}) {
+      TBox input=literal_box_preimage_frame(-2,4,open_lower,open_upper);
+      input.affine_preimage(A,-2*A+2*B,denominator);
+      const TBox expected=denominator==2
+        ? literal_box_preimage_frame(-1,5,open_upper,open_lower)
+        : literal_box_preimage_frame(1,7,open_lower,open_upper);
+      if (input!=expected || !input.OK())return false;
+    }
+  return true;
+}
+bool box_preimage_rejections_precede_empty_shortcuts_and_allow_identity_followups() {
+  const Variable A(0);
+  for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE})
+    for (unsigned request : {0U,1U,2U}) {
+      TBox input(dim,kind);const TBox before(input);bool caught=false;
+      try {
+        if (request==0)input.affine_preimage(A,A,0);
+        else if (request==1)input.affine_preimage(Variable(dim),Linear_Expression(0));
+        else input.affine_preimage(A,Variable(dim));
+      }
+      catch (const std::invalid_argument&) { caught=true; }
+      if (!caught || input!=before || !input.OK())return false;
+      if (dim!=0)input.affine_preimage(A,A);
+      if (input!=before)return false;
+    }
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -173,4 +246,9 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(test05);
   DO_TEST(test06);
+  DO_TEST(noninvertible_scaled_assignments_release_the_old_axis_and_keep_other_axes);
+  DO_TEST(constant_assignment_preimages_respect_each_open_endpoint);
+  DO_TEST(disjoint_nonunit_assignment_ranges_produce_literal_empty_preimages);
+  DO_TEST(invertible_signed_preimages_reverse_only_the_appropriate_endpoint_openness);
+  DO_TEST(box_preimage_rejections_precede_empty_shortcuts_and_allow_identity_followups);
 END_MAIN
