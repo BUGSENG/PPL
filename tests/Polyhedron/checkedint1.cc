@@ -2892,6 +2892,34 @@ bool checked_native_integer_quotient_zero_recovery() {
 bool signed_native_integer_quotient_inverse_histories() { return signed_idiv_family(5); }
 bool unsigned_native_integer_quotient_inverse_histories() { return unsigned_idiv_family(5); }
 
+
+template <typename T>
+bool
+zero_pair_bezout() {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  Number x, y, gcd, s, t;
+  if (assign_r(x, T(0), ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(y, T(0), ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(gcd, T(17), ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(s, T(11), ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(t, T(29), ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  const Result result = gcdext_assign_r(gcd, s, t, x, y, ROUND_IGNORE);
+  if (!result_representable(result) || result != V_EQ)
+    return false;
+  // With x=y=0, Bezout's identity forces gcd to zero independently of s,t.
+  nout << "digits=" << std::numeric_limits<T>::digits
+       << " gcd=" << static_cast<long long>(gcd.raw_value()) << std::endl;
+  return gcd.raw_value() == 0 && x.raw_value() == 0 && y.raw_value() == 0;
+}
+
+bool
+native_zero_pair_overwrites_previous_gcd() {
+  return zero_pair_bezout<signed char>() && zero_pair_bezout<short>()
+    && zero_pair_bezout<int>() && zero_pair_bezout<long>()
+    && zero_pair_bezout<long long>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -3035,4 +3063,5 @@ BEGIN_MAIN
   DO_TEST(checked_native_integer_quotient_zero_recovery);
   DO_TEST(signed_native_integer_quotient_inverse_histories);
   DO_TEST(unsigned_native_integer_quotient_inverse_histories);
+  DO_TEST(native_zero_pair_overwrites_previous_gcd);
 END_MAIN
