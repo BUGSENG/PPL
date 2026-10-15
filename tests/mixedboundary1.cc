@@ -11,6 +11,7 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 #include <stdexcept>
 #include <type_traits>
 #include <vector>
+#include <sstream>
 
 // Keep optional native helpers available without warnings when no native
 // floating-point type satisfies the configured support requirements.
@@ -740,6 +741,748 @@ negative_divisor_rounding() {
   return ok;
 }
 
+
+template <typename X, typename Y>
+bool
+finite_order_matches(const X& x, const Y& y) {
+  const mpq_class qx = exact_value(x);
+  const mpq_class qy = exact_value(y);
+  const int expected = qx < qy ? -1 : qx > qy ? 1 : 0;
+  using Raw_X = std::decay_t<decltype(
+    Native_Checked_From_Wrapper<X>::raw_value(x))>;
+  using Raw_Y = std::decay_t<decltype(
+    Native_Checked_From_Wrapper<Y>::raw_value(y))>;
+  // Exercise three-way comparison where the raw types match, and check
+  // the public relational operations independently for every type pair.
+  if constexpr (std::is_same<Raw_X, Raw_Y>::value) {
+    const int forward = Parma_Polyhedra_Library::cmp(x, y);
+    const int reverse = Parma_Polyhedra_Library::cmp(y, x);
+    if ((forward < 0) != (expected < 0)
+        || (forward == 0) != (expected == 0)
+        || (forward > 0) != (expected > 0)
+        || (reverse < 0) != (expected > 0)
+        || (reverse == 0) != (expected == 0)
+        || (reverse > 0) != (expected < 0)) return false;
+  }
+  if (equal(x, y) != (expected == 0)
+      || equal(y, x) != (expected == 0)
+      || less_than(x, y) != (expected < 0)
+      || less_than(y, x) != (expected > 0)
+      || less_or_equal(x, y) != (expected <= 0)
+      || less_or_equal(y, x) != (expected >= 0)) {
+    nout << "finite order mismatch: " << qx << ", " << qy << endl;
+    return false;
+  }
+  return true;
+}
+
+template <typename T>
+std::vector<T>
+native_order_samples(bool negative_only = false) {
+  if (negative_only) {
+    return {std::numeric_limits<T>::min(), T(-2), T(-1)};
+  }
+  std::vector<T> values{T(0), T(1), T(2),
+                        std::numeric_limits<T>::min(),
+                        std::numeric_limits<T>::max(),
+                        T(std::numeric_limits<T>::max() - T(1))};
+  if constexpr (std::numeric_limits<T>::is_signed) {
+    values.push_back(T(-1));
+    values.push_back(T(-2));
+  }
+  return values;
+}
+
+template <typename X, typename Y>
+bool
+native_order_pair(bool negative_first = false) {
+  for (X x : native_order_samples<X>(negative_first)) {
+    for (Y y : native_order_samples<Y>()) {
+      if (!finite_order_matches(x, y)) return false;
+    }
+  }
+  return true;
+}
+
+template <typename X>
+bool
+signed_order_row(bool negative_first = false) {
+  return native_order_pair<X, signed char>(negative_first)
+    && native_order_pair<X, short>(negative_first)
+    && native_order_pair<X, int>(negative_first)
+    && native_order_pair<X, long>(negative_first)
+    && native_order_pair<X, long long>(negative_first);
+}
+
+template <typename X>
+bool
+unsigned_order_row(bool negative_first = false) {
+  return native_order_pair<X, unsigned char>(negative_first)
+    && native_order_pair<X, unsigned short>(negative_first)
+    && native_order_pair<X, unsigned int>(negative_first)
+    && native_order_pair<X, unsigned long>(negative_first)
+    && native_order_pair<X, unsigned long long>(negative_first);
+}
+
+bool signed_native_order_lattice() {
+  return signed_order_row<signed char>() && signed_order_row<short>()
+    && signed_order_row<int>() && signed_order_row<long>()
+    && signed_order_row<long long>();
+}
+
+bool unsigned_native_order_lattice() {
+  return unsigned_order_row<unsigned char>()
+    && unsigned_order_row<unsigned short>()
+    && unsigned_order_row<unsigned int>()
+    && unsigned_order_row<unsigned long>()
+    && unsigned_order_row<unsigned long long>();
+}
+
+bool opposite_sign_native_order_lattice() {
+  // Every negative signed value precedes every unsigned value, including
+  // pairs whose usual arithmetic conversions would discard that sign.
+  return unsigned_order_row<signed char>(true)
+    && unsigned_order_row<short>(true) && unsigned_order_row<int>(true)
+    && unsigned_order_row<long>(true) && unsigned_order_row<long long>(true);
+}
+
+bool mixed_width_native_order_lattice() {
+  return signed_order_row<unsigned char>()
+    && signed_order_row<unsigned short>()
+    && signed_order_row<unsigned int>()
+    && signed_order_row<unsigned long>()
+    && signed_order_row<unsigned long long>();
+}
+
+template <typename T>
+bool
+gmp_native_order_row(bool fractional) {
+  const mpz_class huge = (mpz_class(1) << 201) + 3;
+  for (T value : native_order_samples<T>()) {
+    const mpq_class exact = exact_value(value);
+    mpz_class integer(exact.get_num());
+    for (const mpz_class& offset : {mpz_class(-1), mpz_class(0), mpz_class(1)}) {
+      const mpz_class neighbor = integer + offset;
+      if (fractional) {
+        for (int sign : {-1, 1}) {
+          const mpq_class fraction = mpq_class(neighbor) + mpq_class(sign, 2);
+          if (!finite_order_matches(value, fraction)) return false;
+        }
+      }
+      else if (!finite_order_matches(value, neighbor)
+               || !finite_order_matches(value, mpq_class(neighbor))) {
+        return false;
+      }
+    }
+    if (!finite_order_matches(value, huge)
+        || !finite_order_matches(value, mpz_class(-huge))) return false;
+  }
+  return true;
+}
+
+bool signed_gmp_order_lattice() {
+  return gmp_native_order_row<signed char>(false)
+    && gmp_native_order_row<short>(false) && gmp_native_order_row<int>(false)
+    && gmp_native_order_row<long>(false) && gmp_native_order_row<long long>(false);
+}
+
+bool unsigned_gmp_order_lattice() {
+  return gmp_native_order_row<unsigned char>(false)
+    && gmp_native_order_row<unsigned short>(false)
+    && gmp_native_order_row<unsigned int>(false)
+    && gmp_native_order_row<unsigned long>(false)
+    && gmp_native_order_row<unsigned long long>(false);
+}
+
+bool rational_native_fractional_order() {
+  return gmp_native_order_row<signed char>(true)
+    && gmp_native_order_row<unsigned char>(true)
+    && gmp_native_order_row<short>(true)
+    && gmp_native_order_row<unsigned short>(true)
+    && gmp_native_order_row<int>(true)
+    && gmp_native_order_row<unsigned int>(true)
+    && gmp_native_order_row<long>(true)
+    && gmp_native_order_row<unsigned long>(true)
+    && gmp_native_order_row<long long>(true)
+    && gmp_native_order_row<unsigned long long>(true);
+}
+
+bool rational_integer_fractional_order() {
+  const mpz_class huge = (mpz_class(1) << 257) + 19;
+  for (const mpz_class& center : {mpz_class(0), mpz_class(1), mpz_class(-1),
+                                   huge, mpz_class(-huge)}) {
+    for (int numerator : {-7, -3, -1, 0, 1, 3, 7}) {
+      mpq_class rational_offset(numerator, 2);
+      rational_offset.canonicalize();
+      const mpq_class fraction = mpq_class(center) + rational_offset;
+      for (int offset : {-4, -1, 0, 1, 4}) {
+        if (!finite_order_matches(fraction, mpz_class(center + offset))
+            || !finite_order_matches(fraction, mpq_class(center + offset)))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+template <typename T>
+std::vector<T>
+native_float_order_samples(unsigned family) {
+  std::vector<T> values;
+  if (family == 0) {
+    for (int numerator : {-7, -3, -1, 0, 1, 3, 7})
+      values.push_back(T(numerator)/T(4));
+  }
+  else if (family == 1) {
+    values.push_back(std::numeric_limits<T>::min());
+    values.push_back(-std::numeric_limits<T>::min());
+    values.push_back(std::numeric_limits<T>::max());
+    values.push_back(-std::numeric_limits<T>::max());
+    values.push_back(T(1));
+    values.push_back(T(-1));
+  }
+  else if (family == 2) {
+    values.push_back(T(0));
+    values.push_back(-T(0));
+    values.push_back(std::numeric_limits<T>::denorm_min());
+    values.push_back(-std::numeric_limits<T>::denorm_min());
+    values.push_back(std::numeric_limits<T>::min());
+    values.push_back(-std::numeric_limits<T>::min());
+  }
+  else {
+    const T power = std::ldexp(T(1), std::numeric_limits<T>::digits);
+    for (T value : {std::nextafter(power, T(0)), power,
+                     std::nextafter(power, std::numeric_limits<T>::infinity())}) {
+      values.push_back(value);
+      values.push_back(-value);
+    }
+  }
+  return values;
+}
+
+template <typename X, typename Y>
+bool
+native_float_order_pair(unsigned family) {
+  for (X x : native_float_order_samples<X>(family)) {
+    for (Y y : native_float_order_samples<Y>(family)) {
+      const auto saved = fpu_get_rounding_direction();
+      if (!finite_order_matches(x, y)
+          || fpu_get_rounding_direction() != saved) return false;
+    }
+  }
+  return true;
+}
+
+template <typename X>
+bool
+native_float_order_row(unsigned family) {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = native_float_order_pair<X, float>(family) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = native_float_order_pair<X, double>(family) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = native_float_order_pair<X, long double>(family) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+bool native_float_order_family(unsigned family) {
+  (void) family;
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = native_float_order_row<float>(family) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = native_float_order_row<double>(family) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = native_float_order_row<long double>(family) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+bool cross_float_fractional_order() { return native_float_order_family(0); }
+bool cross_float_exponent_order() { return native_float_order_family(1); }
+bool cross_float_zero_subnormal_order() { return native_float_order_family(2); }
+bool cross_float_precision_neighbor_order() { return native_float_order_family(3); }
+
+template <typename T>
+bool
+gmp_assignment_endpoints_for_type() {
+  const mpz_class huge = (mpz_class(1) << 211) + 17;
+  const mpq_class stale(huge, mpz_class(7));
+  for (T source : native_order_samples<T>()) {
+    const mpq_class expected = exact_value(source);
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
+                             ROUND_DOWN | ROUND_STRICT_RELATION,
+                             ROUND_UP | ROUND_STRICT_RELATION}) {
+      mpz_class integer(huge);
+      mpq_class rational(stale);
+      if (assign_r(integer, source, dir) != V_EQ
+          || assign_r(rational, source, dir) != V_EQ
+          || mpq_class(integer) != expected || rational != expected
+          || rational.get_den() != 1) return false;
+      using Integer = Checked_Number<mpz_class, Extended_Number_Policy>;
+      using Rational = Checked_Number<mpq_class, Extended_Number_Policy>;
+      const Integer constructed_integer(source, ROUND_NOT_NEEDED);
+      const Rational constructed_rational(source, ROUND_NOT_NEEDED);
+      if (constructed_integer.raw_value() != integer
+          || constructed_rational.raw_value() != rational) return false;
+    }
+  }
+  return true;
+}
+
+bool signed_gmp_assignment_endpoints() {
+  return gmp_assignment_endpoints_for_type<signed char>()
+    && gmp_assignment_endpoints_for_type<short>()
+    && gmp_assignment_endpoints_for_type<int>()
+    && gmp_assignment_endpoints_for_type<long>()
+    && gmp_assignment_endpoints_for_type<long long>();
+}
+
+bool unsigned_gmp_assignment_endpoints() {
+  return gmp_assignment_endpoints_for_type<unsigned char>()
+    && gmp_assignment_endpoints_for_type<unsigned short>()
+    && gmp_assignment_endpoints_for_type<unsigned int>()
+    && gmp_assignment_endpoints_for_type<unsigned long>()
+    && gmp_assignment_endpoints_for_type<unsigned long long>();
+}
+
+bool gmp_cross_representation_histories() {
+  using Integer = Checked_Number<mpz_class, Extended_Number_Policy>;
+  using Rational = Checked_Number<mpq_class, Extended_Number_Policy>;
+  const mpz_class magnitude = (mpz_class(1) << 509) + 27;
+  for (int sign : {-1, 1}) {
+    const mpz_class literal = sign*magnitude;
+    Integer source(literal, ROUND_NOT_NEEDED);
+    Rational lifted(source, ROUND_NOT_NEEDED);
+    Integer restored(lifted, ROUND_NOT_NEEDED);
+    const Rational snapshot(lifted);
+    if (!finite_order_matches(source, lifted)
+        || !finite_order_matches(restored, literal)
+        || assign_r(source, 0, ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(lifted, mpq_class(1, 3), ROUND_NOT_NEEDED) != V_EQ
+        || snapshot.raw_value() != mpq_class(literal)
+        || restored.raw_value() != literal
+        || !finite_order_matches(source, 0)
+        || !finite_order_matches(lifted, mpq_class(1, 3))) return false;
+  }
+  return true;
+}
+
+bool checked_mixed_policy_order_histories() {
+  using Bounded = Checked_Number<long long, Check_Overflow_Policy<long long>>;
+  using Integer = Checked_Number<mpz_class, Extended_Number_Policy>;
+  using Rational = Checked_Number<mpq_class,
+                                 Checked_Number_Transparent_Policy<mpq_class>>;
+  for (long long literal : native_order_samples<long long>()) {
+    Bounded bounded;
+    if (assign_r(bounded, literal, ROUND_NOT_NEEDED) != V_EQ) return false;
+    Integer integer(bounded, ROUND_NOT_NEEDED);
+    Rational rational(integer, ROUND_NOT_NEEDED);
+    const mpq_class expected = exact_value(literal);
+    if (!finite_order_matches(bounded, integer)
+        || !finite_order_matches(bounded, rational)
+        || !finite_order_matches(integer, rational)
+        || assign_r(integer, mpz_class(expected.get_num() + 1),
+                    ROUND_NOT_NEEDED) != V_EQ
+        || !finite_order_matches(bounded, integer)
+        || rational.raw_value() != expected) return false;
+  }
+  return true;
+}
+
+// Keep all finite inputs in the exact range of the chosen native types.
+// GMP arithmetic supplies an independent unbounded value model.
+template <typename T>
+using Exact_Checked = Checked_Number<T, Checked_Number_Transparent_Policy<T>>;
+
+bool
+checked_default_cross_type_constructor_histories() {
+  for (short literal : {short(-31), short(-1), short(0), short(7), short(31)}) {
+    const Exact_Checked<short> source(literal);
+    Exact_Checked<mpz_class> integer(source);
+    Exact_Checked<mpq_class> rational(integer);
+    Exact_Checked<long long> bounded(rational);
+    const mpq_class expected(literal);
+    if (exact_value(integer) != expected || exact_value(rational) != expected
+        || exact_value(bounded) != expected)
+      return false;
+    integer += 1;
+    bounded -= 1;
+    if (exact_value(source) != expected || exact_value(rational) != expected
+        || exact_value(integer) != expected + 1
+        || exact_value(bounded) != expected - 1)
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+checked_finite_native_constructor_model() {
+  for (T literal : {T(0), T(1), T(7), T(31)}) {
+    const Exact_Checked<mpz_class> integer(literal);
+    const Exact_Checked<mpq_class> rational(literal);
+    if (exact_value(integer) != exact_value(literal)
+        || exact_value(rational) != exact_value(literal))
+      return false;
+  }
+  return true;
+}
+
+bool
+checked_native_constructor_overload_models() {
+  return checked_finite_native_constructor_model<char>()
+    && checked_finite_native_constructor_model<signed char>()
+    && checked_finite_native_constructor_model<unsigned char>()
+    && checked_finite_native_constructor_model<short>()
+    && checked_finite_native_constructor_model<unsigned short>()
+    && checked_finite_native_constructor_model<int>()
+    && checked_finite_native_constructor_model<unsigned int>()
+    && checked_finite_native_constructor_model<long>()
+    && checked_finite_native_constructor_model<unsigned long>()
+    && checked_finite_native_constructor_model<long long>()
+    && checked_finite_native_constructor_model<unsigned long long>();
+}
+
+bool
+checked_native_value_conversion_and_independent_copy() {
+  for (long long literal : {-31LL, -1LL, 0LL, 7LL, 31LL}) {
+    Exact_Checked<long long> value(literal);
+    const long long extracted = static_cast<long long>(value);
+    Exact_Checked<long long> copy(value);
+    copy += 2;
+    if (extracted != literal || static_cast<long long>(value) != literal
+        || static_cast<long long>(copy) != literal + 2)
+      return false;
+  }
+  return true;
+}
+
+bool
+checked_prefix_update_returns_the_mutated_object() {
+  for (int literal : {-11, -1, 0, 1, 11}) {
+    Exact_Checked<int> value(literal);
+    if (&++value != &value || value.raw_value() != literal + 1
+        || &--value != &value || value.raw_value() != literal)
+      return false;
+    Exact_Checked<mpz_class> wide(literal);
+    if (&++wide != &wide || wide.raw_value() != literal + 1
+        || &--wide != &wide || wide.raw_value() != literal)
+      return false;
+  }
+  return true;
+}
+
+bool
+checked_postfix_update_retains_the_previous_owned_value() {
+  for (int literal : {-11, -1, 0, 1, 11}) {
+    Exact_Checked<mpz_class> value(literal);
+    Exact_Checked<mpz_class> previous = value++;
+    if (previous.raw_value() != literal || value.raw_value() != literal + 1)
+      return false;
+    previous += 17;
+    Exact_Checked<mpz_class> later = value--;
+    if (previous.raw_value() != literal + 17
+        || later.raw_value() != literal + 1 || value.raw_value() != literal)
+      return false;
+  }
+  return true;
+}
+
+bool
+checked_binary_integer_wrappers_follow_literal_arithmetic() {
+  for (long a : {-11L, -3L, 0L, 2L, 13L}) {
+    for (long b : {-3L, 2L, 5L}) {
+      const Exact_Checked<mpz_class> x(a), y(b);
+      mpz_class r;
+      const mpz_class za(a), zb(b);
+      const Exact_Checked<mpz_class> product = x*y;
+      mpz_tdiv_r(r.get_mpz_t(),
+                  za.get_mpz_t(), zb.get_mpz_t());
+      if ((x + y).raw_value() != za + zb
+          || (x - y).raw_value() != za - zb
+          || (x * y).raw_value() != za * zb
+          || (product / y).raw_value() != za || (x % y).raw_value() != r
+          || x.raw_value() != a || y.raw_value() != b)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+checked_raw_left_and_right_integer_wrappers() {
+  for (int a : {-11, -3, 0, 2, 13}) {
+    for (int b : {-3, 2, 5}) {
+      const Exact_Checked<int> x(a), y(b);
+      if ((a + y).raw_value() != a + b || (x + b).raw_value() != a + b
+          || (a - y).raw_value() != a - b || (x - b).raw_value() != a - b
+          || (a * y).raw_value() != a * b || (x * b).raw_value() != a * b
+          || (a / y).raw_value() != a / b || (x / b).raw_value() != a / b
+          || (a % y).raw_value() != a % b || (x % b).raw_value() != a % b)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+checked_compound_updates_with_mixed_raw_and_checked_sources() {
+  for (int a : {-11, -1, 0, 7, 11}) {
+    Exact_Checked<int> value(a);
+    const Exact_Checked<long> three(3L);
+    if (&(value += three) != &value || value.raw_value() != a + 3
+        || &(value -= short(2)) != &value || value.raw_value() != a + 1
+        || &(value *= 2L) != &value || value.raw_value() != 2*(a + 1)
+        || &(value /= 2) != &value || value.raw_value() != a + 1
+        || &(value %= three) != &value || value.raw_value() != (a + 1)%3
+        || three.raw_value() != 3L)
+      return false;
+  }
+  return true;
+}
+
+bool
+checked_unary_sign_wrappers_preserve_the_source() {
+  for (int literal : {-31, -1, 0, 7, 31}) {
+    const Exact_Checked<mpz_class> source(literal);
+    Exact_Checked<mpz_class> positive = +source;
+    Exact_Checked<mpz_class> negative = -source;
+    if (positive.raw_value() != literal || negative.raw_value() != -literal
+        || source.raw_value() != literal
+        || sgn(source) != (literal > 0 ? 1 : literal < 0 ? -1 : 0))
+      return false;
+    positive += 1;
+    negative -= 1;
+    if (source.raw_value() != literal)
+      return false;
+  }
+  return true;
+}
+
+bool
+checked_exact_division_and_binary_scaling_histories() {
+  for (int a : {-31, -1, 0, 7, 31}) {
+    for (int b : {-7, -1, 1, 5}) {
+      const Exact_Checked<mpz_class> divisor(b);
+      const mpz_class dividend_value = mpz_class(a)*b;
+      const Exact_Checked<mpz_class> dividend(dividend_value);
+      Exact_Checked<mpz_class> quotient;
+      exact_div_assign(quotient, dividend, divisor);
+      if (quotient.raw_value() != a || divisor.raw_value() != b
+          || dividend.raw_value() != mpz_class(a)*b)
+        return false;
+      Exact_Checked<mpz_class> scaled;
+      mul_2exp_assign(scaled, quotient, 65);
+      mpz_class expected(a);
+      expected <<= 65;
+      if (scaled.raw_value() != expected)
+        return false;
+      div_2exp_assign(quotient, scaled, 65);
+      if (quotient.raw_value() != a || scaled.raw_value() != expected)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+checked_gcd_lcm_and_bezout_wrapper_identities() {
+  for (int a : {-21, -7, 0, 14, 35}) {
+    for (int b : {-15, -5, 6, 10}) {
+      const Exact_Checked<mpz_class> x(a), y(b);
+      Exact_Checked<mpz_class> gcd, lcm, extended, s, t;
+      gcd_assign(gcd, x, y);
+      lcm_assign(lcm, x, y);
+      gcdext_assign(extended, s, t, x, y);
+      mpz_class expected;
+      const mpz_class za(a), zb(b);
+      mpz_gcd(expected.get_mpz_t(), za.get_mpz_t(), zb.get_mpz_t());
+      mpz_class product = za*zb;
+      if (product < 0) product = -product;
+      if (gcd.raw_value() != expected || extended.raw_value() != expected
+          || s.raw_value()*za + t.raw_value()*zb != expected
+          || gcd.raw_value()*lcm.raw_value() != product
+          || lcm.raw_value() < 0 || x.raw_value() != a || y.raw_value() != b)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+checked_rational_rounding_wrappers_follow_euclidean_bounds() {
+  for (int n : {-17, -6, -1, 0, 1, 6, 17}) {
+    for (int d : {1, 2, 5}) {
+      mpq_class literal(n, d);
+      literal.canonicalize();
+      const Exact_Checked<mpq_class> source(literal);
+      Exact_Checked<mpq_class> floor, ceil, trunc;
+      floor_assign(floor, source);
+      ceil_assign(ceil, source);
+      trunc_assign(trunc, source);
+      mpz_class down, up, toward;
+      mpz_fdiv_q(down.get_mpz_t(), literal.get_num_mpz_t(), literal.get_den_mpz_t());
+      mpz_cdiv_q(up.get_mpz_t(), literal.get_num_mpz_t(), literal.get_den_mpz_t());
+      mpz_tdiv_q(toward.get_mpz_t(), literal.get_num_mpz_t(), literal.get_den_mpz_t());
+      Exact_Checked<mpq_class> in_place(source);
+      floor_assign(in_place);
+      if (floor.raw_value() != down || ceil.raw_value() != up
+          || trunc.raw_value() != toward || in_place.raw_value() != down)
+        return false;
+      in_place = source;
+      ceil_assign(in_place);
+      if (in_place.raw_value() != up)
+        return false;
+      in_place = source;
+      trunc_assign(in_place);
+      if (in_place.raw_value() != toward || source.raw_value() != literal)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+checked_accumulated_products_preserve_independent_inputs() {
+  for (int a : {-11, 0, 13}) {
+    for (int b : {-7, 0, 5}) {
+      const Exact_Checked<mpz_class> x(a), y(b);
+      Exact_Checked<mpz_class> accumulator(17);
+      add_mul_assign(accumulator, x, y);
+      if (accumulator.raw_value() != mpz_class(17) + mpz_class(a)*b)
+        return false;
+      sub_mul_assign(accumulator, x, y);
+      if (accumulator.raw_value() != 17 || x.raw_value() != a || y.raw_value() != b)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+checked_human_roundtrip_owns_the_extracted_exact_number() {
+  for (const char* text : {"-123456789012345678901234567890", "0", "7/9", "-11/4"}) {
+    const Exact_Checked<mpq_class> source(text);
+    std::stringstream stream;
+    stream << source << ' ';
+    Exact_Checked<mpq_class> restored;
+    stream >> restored;
+    const mpq_class expected(text);
+    if (stream.fail() || source.raw_value() != expected
+        || restored.raw_value() != expected)
+      return false;
+    restored += 1;
+    if (source.raw_value() != expected || restored.raw_value() != expected + 1)
+      return false;
+  }
+  return true;
+}
+
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+template <typename T>
+bool
+native_constraint_exact_dyadic_relations() {
+  for (const mpq_class& cutoff :
+         {mpq_class(0), mpq_class(3, 2), mpq_class(-3, 2),
+          mpq_class(1, 4), mpq_class(-5, 4), mpq_class(17)}) {
+    for (Result relation : {V_LT, V_LE, V_EQ, V_NE, V_GE, V_GT}) {
+      const I_Constraint<mpq_class, By_Ref> source(relation, cutoff, true);
+      T output = 19;
+      const Result converted = source.convert_real(output);
+      if (converted != relation || !std::isfinite(output)
+          || exact_value(output) != cutoff)
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+native_constraint_strict_upper_bracket(const mpq_class& cutoff,
+                                      Result relation) {
+  const I_Constraint<mpq_class, By_Ref> source(relation, cutoff, true);
+  T output = 19;
+  const Result converted = source.convert_real(output);
+  const mpq_class maximum = exact_value(std::numeric_limits<T>::max());
+  if (std::isinf(output))
+    return output > 0 && cutoff > maximum && converted == V_LT_PLUS_INFINITY;
+  if (converted != V_LT || !std::isfinite(output)
+      || !(cutoff < exact_value(output)))
+    return false;
+  // std::nextafter is independent of PPL's raw-format successor machinery.
+  const T previous
+    = std::nextafter(output, -std::numeric_limits<T>::infinity());
+  if (std::isinf(previous))
+    return previous < 0 && cutoff < -maximum
+      && exact_value(output) == -maximum;
+  return std::isfinite(previous) && exact_value(previous) < cutoff;
+}
+
+template <typename T>
+bool
+native_constraint_inexact_thirds_upper_cutoffs() {
+  for (int numerator : {-5, -1, 1, 5, 7}) {
+    const mpq_class cutoff(numerator, 3);
+    for (Result relation : {V_LT, V_LE}) {
+      if (!native_constraint_strict_upper_bracket<T>(cutoff, relation))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+native_constraint_unrepresentable_disequalities() {
+  // A reduced denominator3 cannot equal any finite binary native value.
+  for (int numerator : {-5, -1, 1, 5, 7}) {
+    const mpq_class cutoff(numerator, 3);
+    const I_Constraint<mpq_class, By_Ref> source(V_NE, cutoff, true);
+    T inactive_output = 19;
+    if (source.convert_real(inactive_output) != V_LGE)
+      return false;
+    // V_LGE has no active bound; its output payload is deliberately ignored.
+  }
+  return true;
+}
+
+template <typename T>
+bool
+native_constraint_finite_extreme_upper_cutoffs() {
+  mpq_class huge(1, 3), tiny(1, 3);
+  huge.get_num()
+    <<= static_cast<unsigned>(std::numeric_limits<T>::max_exponent + 4);
+  tiny.get_den()
+    <<= static_cast<unsigned>(std::numeric_limits<T>::digits
+                              - std::numeric_limits<T>::min_exponent + 4);
+  huge.canonicalize();
+  tiny.canonicalize();
+  const mpq_class maximum = exact_value(std::numeric_limits<T>::max());
+  const mpq_class least = exact_value(std::numeric_limits<T>::denorm_min());
+  if (!(huge > maximum) || !(tiny > 0) || !(tiny < least))
+    return false;
+  for (const mpq_class& cutoff :
+         {huge, mpq_class(-huge), tiny, mpq_class(-tiny)}) {
+    for (Result relation : {V_LT, V_LE}) {
+      if (!native_constraint_strict_upper_bracket<T>(cutoff, relation))
+        return false;
+    }
+  }
+  return true;
+}
+
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -755,4 +1498,55 @@ BEGIN_MAIN
   DO_TEST(native_binary_scale_overflows);
   DO_TEST(native_binary_scale_division);
   DO_TEST(negative_divisor_rounding);
+  DO_TEST(signed_native_order_lattice);
+  DO_TEST(unsigned_native_order_lattice);
+  DO_TEST(opposite_sign_native_order_lattice);
+  DO_TEST(mixed_width_native_order_lattice);
+  DO_TEST(signed_gmp_order_lattice);
+  DO_TEST(unsigned_gmp_order_lattice);
+  DO_TEST(rational_native_fractional_order);
+  DO_TEST(rational_integer_fractional_order);
+  DO_TEST(cross_float_fractional_order);
+  DO_TEST(cross_float_exponent_order);
+  DO_TEST(cross_float_zero_subnormal_order);
+  DO_TEST(cross_float_precision_neighbor_order);
+  DO_TEST(signed_gmp_assignment_endpoints);
+  DO_TEST(unsigned_gmp_assignment_endpoints);
+  DO_TEST(gmp_cross_representation_histories);
+  DO_TEST(checked_mixed_policy_order_histories);
+  DO_TEST(checked_default_cross_type_constructor_histories);
+  DO_TEST(checked_native_constructor_overload_models);
+  DO_TEST(checked_native_value_conversion_and_independent_copy);
+  DO_TEST(checked_prefix_update_returns_the_mutated_object);
+  DO_TEST(checked_postfix_update_retains_the_previous_owned_value);
+  DO_TEST(checked_binary_integer_wrappers_follow_literal_arithmetic);
+  DO_TEST(checked_raw_left_and_right_integer_wrappers);
+  DO_TEST(checked_compound_updates_with_mixed_raw_and_checked_sources);
+  DO_TEST(checked_unary_sign_wrappers_preserve_the_source);
+  DO_TEST(checked_exact_division_and_binary_scaling_histories);
+  DO_TEST(checked_gcd_lcm_and_bezout_wrapper_identities);
+  DO_TEST(checked_rational_rounding_wrappers_follow_euclidean_bounds);
+  DO_TEST(checked_accumulated_products_preserve_independent_inputs);
+  DO_TEST(checked_human_roundtrip_owns_the_extracted_exact_number);
+
+#if PPL_SUPPORTED_FLOAT
+  DO_TEST(native_constraint_exact_dyadic_relations<float>);
+  DO_TEST(native_constraint_inexact_thirds_upper_cutoffs<float>);
+  DO_TEST(native_constraint_unrepresentable_disequalities<float>);
+  DO_TEST(native_constraint_finite_extreme_upper_cutoffs<float>);
+#endif // PPL_SUPPORTED_FLOAT
+
+#if PPL_SUPPORTED_DOUBLE
+  DO_TEST(native_constraint_exact_dyadic_relations<double>);
+  DO_TEST(native_constraint_inexact_thirds_upper_cutoffs<double>);
+  DO_TEST(native_constraint_unrepresentable_disequalities<double>);
+  DO_TEST(native_constraint_finite_extreme_upper_cutoffs<double>);
+#endif // PPL_SUPPORTED_DOUBLE
+
+#if PPL_SUPPORTED_LONG_DOUBLE
+  DO_TEST(native_constraint_exact_dyadic_relations<long double>);
+  DO_TEST(native_constraint_inexact_thirds_upper_cutoffs<long double>);
+  DO_TEST(native_constraint_unrepresentable_disequalities<long double>);
+  DO_TEST(native_constraint_finite_extreme_upper_cutoffs<long double>);
+#endif // PPL_SUPPORTED_LONG_DOUBLE
 END_MAIN
