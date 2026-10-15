@@ -154,6 +154,152 @@ bool polyhedron_check_after_replacement_histories() {
     && actual.space_dimension() == 0 && actual.is_universe();
 }
 
+
+// These calls deliberately precede is_empty(), equality, output helpers and
+// any query that could materialize a dual representation.
+template <typename Domain>
+bool check_deferred_nonemptiness_without_mutation(const Domain& value,
+                                                bool expected,
+                                                const char* explanation,
+                                                const char* dump_heading) {
+  std::ostringstream before, after;
+  value.ascii_dump(before);
+  bool actual;
+  std::string diagnostic;
+  {
+    Scoped_Check_Diagnostics capture;
+    actual = value.OK(true);
+    diagnostic = capture.str();
+  }
+  value.ascii_dump(after);
+  std::string expected_diagnostic;
+#ifndef NDEBUG
+  if (!expected)
+    expected_diagnostic = std::string(explanation) + "\n" + dump_heading
+      + "\n" + before.str();
+#else /* defined(NDEBUG) */
+  PPL_USED(explanation);
+  PPL_USED(dump_heading);
+#endif /* !defined(NDEBUG) */
+  if (actual != expected || diagnostic != expected_diagnostic
+      || after.str() != before.str()) {
+    nout << "unexpected deferred OK(true) result=" << actual
+         << ", expected=" << expected << "\nactual diagnostic:\n" << diagnostic
+         << "expected diagnostic:\n" << expected_diagnostic;
+    return false;
+  }
+  return true;
+}
+
+template <typename Domain>
+bool constructor_constraint_conflict_model(bool strict) {
+  const Variable A(0);
+  Constraint_System impossible, satisfiable;
+  impossible.set_space_dimension(3);
+  satisfiable.set_space_dimension(3);
+  impossible.insert(strict ? A > 0 : A >= 1);
+  impossible.insert(A <= 0);
+  satisfiable.insert(strict ? A > 0 : A >= 0);
+  satisfiable.insert(strict ? A < 2 : A <= 2);
+  Domain bad(impossible), good(satisfiable);
+  // Both lower/upper pairs are contradictory; A=1 witnesses the neighbor.
+  if (!check_deferred_nonemptiness_without_mutation(bad, false,
+        "Unsatisfiable system of constraints!", "Here is the guilty polyhedron:")
+      || !check_deferred_nonemptiness_without_mutation(good, true, "", ""))
+    return false;
+  return bad.is_empty() && bad.space_dimension() == 3
+    && good.relation_with(point(A)).implies(Poly_Gen_Relation::subsumes())
+    && !good.relation_with(point(3*A)).implies(Poly_Gen_Relation::subsumes());
+}
+
+bool constructor_constraint_conflicts_are_checked_without_normalizing_input() {
+  return constructor_constraint_conflict_model<C_Polyhedron>(false)
+    && constructor_constraint_conflict_model<NNC_Polyhedron>(true);
+}
+
+template <typename Domain>
+bool incremental_constraint_conflict_model(bool strict) {
+  const Variable A(0), B(1);
+  Domain bad(3), good(3);
+  bad.add_constraint(strict ? A - B > 2 : A - B >= 2);
+  bad.add_constraint(strict ? A - B <= 2 : A - B <= 1);
+  good.add_constraint(strict ? A - B > 2 : A - B >= 2);
+  good.add_constraint(strict ? A - B < 4 : A - B <= 4);
+  // No dual has been minimized, so these rows are integrated, not pending.
+  // A-B=3 witnesses the good strip; no real difference satisfies the bad pair.
+  if (!check_deferred_nonemptiness_without_mutation(bad, false,
+        "Unsatisfiable system of constraints!", "Here is the guilty polyhedron:")
+      || !check_deferred_nonemptiness_without_mutation(good, true, "", ""))
+    return false;
+  return bad.is_empty() && bad.space_dimension() == 3
+    && good.relation_with(point(3*A)).implies(Poly_Gen_Relation::subsumes())
+    && !good.relation_with(point(A)).implies(Poly_Gen_Relation::subsumes());
+}
+
+bool incremental_constraint_conflicts_are_checked_without_normalizing_input() {
+  return incremental_constraint_conflict_model<C_Polyhedron>(false)
+    && incremental_constraint_conflict_model<NNC_Polyhedron>(true);
+}
+
+
+template <typename Domain>
+bool recycled_constraint_conflict_model(bool strict) {
+  const Variable A(0), B(1);
+  Constraint_System impossible, satisfiable;
+  impossible.insert(2*A == 1);
+  impossible.insert(strict ? A > 1 : A >= 1);
+  satisfiable.insert(2*A == 1);
+  satisfiable.insert(strict ? B > -2 : B >= -2);
+  impossible.set_space_dimension(3);
+  satisfiable.set_space_dimension(3);
+  Domain bad(impossible, Recycle_Input()), good(satisfiable, Recycle_Input());
+  // A=1/2 contradicts A>=1 (or A>1); (A,B,C)=(1/2,0,0) is a good witness.
+  if (!impossible.OK() || !satisfiable.OK()
+      || !check_deferred_nonemptiness_without_mutation(bad, false,
+        "Unsatisfiable system of constraints!", "Here is the guilty polyhedron:")
+      || !check_deferred_nonemptiness_without_mutation(good, true, "", ""))
+    return false;
+  return bad.is_empty() && bad.space_dimension() == 3
+    && good.relation_with(point(A, 2)).implies(Poly_Gen_Relation::subsumes())
+    && !good.relation_with(point(A)).implies(Poly_Gen_Relation::subsumes());
+}
+
+bool recycled_rational_constraint_conflicts_preserve_valid_donors() {
+  return recycled_constraint_conflict_model<C_Polyhedron>(false)
+    && recycled_constraint_conflict_model<NNC_Polyhedron>(true);
+}
+
+template <typename Domain>
+bool deferred_constraint_conflict_owner_model(bool strict) {
+  const Variable A(0), B(1);
+  Constraint_System rows;
+  rows.insert(strict ? A - B > 0 : A - B >= 1);
+  rows.insert(A - B <= 0);
+  rows.set_space_dimension(3);
+  Domain original(rows), copy(original), replacement(3);
+  replacement.add_constraint(A == 4);
+  copy.m_swap(replacement);
+  if (!check_deferred_nonemptiness_without_mutation(original, false,
+        "Unsatisfiable system of constraints!", "Here is the guilty polyhedron:")
+      || !check_deferred_nonemptiness_without_mutation(replacement, false,
+        "Unsatisfiable system of constraints!", "Here is the guilty polyhedron:")
+      || !check_deferred_nonemptiness_without_mutation(copy, true, "", ""))
+    return false;
+  if (!copy.relation_with(point(4*A + 9*B)).implies(Poly_Gen_Relation::subsumes())
+      || copy.relation_with(point(3*A)).implies(Poly_Gen_Relation::subsumes()))
+    return false;
+  original = Domain(1);
+  original.add_constraint(A == -7);
+  return replacement.is_empty() && replacement.space_dimension() == 3
+    && copy.relation_with(point(4*A - 2*B)).implies(Poly_Gen_Relation::subsumes())
+    && original.relation_with(point(-7*A)).implies(Poly_Gen_Relation::subsumes());
+}
+
+bool deferred_constraint_conflict_copies_and_swaps_keep_independent_owners() {
+  return deferred_constraint_conflict_owner_model<C_Polyhedron>(false)
+    && deferred_constraint_conflict_owner_model<NNC_Polyhedron>(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -162,4 +308,8 @@ BEGIN_MAIN
   DO_TEST(satisfiable_polyhedron_nonemptiness_checks);
   DO_TEST(latent_empty_polyhedron_check_and_normalization);
   DO_TEST(polyhedron_check_after_replacement_histories);
+  DO_TEST(constructor_constraint_conflicts_are_checked_without_normalizing_input);
+  DO_TEST(incremental_constraint_conflicts_are_checked_without_normalizing_input);
+  DO_TEST(recycled_rational_constraint_conflicts_preserve_valid_donors);
+  DO_TEST(deferred_constraint_conflict_copies_and_swaps_keep_independent_owners);
 END_MAIN
