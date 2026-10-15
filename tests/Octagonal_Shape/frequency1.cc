@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
@@ -339,6 +340,135 @@ test14() {
   return ok;
 }
 
+
+bool
+check_literal_frequency_query(const TOctagonal_Shape& shape,
+                              const C_Polyhedron& literal,
+                              const Linear_Expression& expr,
+                              bool expected_constant, int value) {
+  Coefficient fn = 17, fd = 19, vn = 23, vd = 29;
+  const bool constant = shape.frequency(expr, fn, fd, vn, vd);
+  if (constant != expected_constant)
+    return false;
+  if (constant) {
+    if (fn != 0 || fd != 1 || vd <= 0 || vn != value*vd)
+      return false;
+  }
+  else if (fn != 17 || fd != 19 || vn != 23 || vd != 29)
+    return false;
+  return shape.OK() && C_Polyhedron(shape) == literal;
+}
+
+Constraint_System
+constant_frequency_diagonal_rows() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System rows;
+  rows.insert(A-B == 1);
+  rows.insert(B-C == 2);
+  return rows;
+}
+
+bool
+constant_frequency_distinguishes_empty_and_unique_zero_dimensional_points() {
+  for (dimension_type dim : {0U, 1U, 3U}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const TOctagonal_Shape shape(dim, kind);
+      const C_Polyhedron literal(dim, kind);
+      for (int c : {-7, 0, 11}) {
+        Linear_Expression expr(c);
+        expr.set_space_dimension(dim);
+        if (!check_literal_frequency_query(shape, literal, expr,
+                                           kind == UNIVERSE, c))
+          return false;
+      }
+    }
+  }
+  TOctagonal_Shape contradictory(3);
+  contradictory.add_constraint(Variable(0) >= 0);
+  contradictory.add_constraint(Variable(0) <= -1);
+  return check_literal_frequency_query(contradictory, C_Polyhedron(3, EMPTY),
+                                        Linear_Expression(11), false, 0);
+}
+
+bool
+mixed_affine_frequencies_are_constant_on_a_free_diagonal() {
+  const Variable A(0), B(1), C(2);
+  const Constraint_System rows = constant_frequency_diagonal_rows();
+  const TOctagonal_Shape shape(rows);
+  const C_Polyhedron literal(rows);
+  // A=t+3, B=t+2, C=t: the first form is 0, the next two are 5.
+  for (int c : {-7, 0, 11}) {
+    if (!check_literal_frequency_query(shape, literal, 2*A-3*B+C+c, true, c)
+        || !check_literal_frequency_query(shape, literal, 3*A-2*B-C+c, true, c+5)
+        || !check_literal_frequency_query(shape, literal, A+B-2*C+c, true, c+5)
+        || !check_literal_frequency_query(shape, literal, A+B+C+c, false, 0))
+      return false;
+  }
+  return true;
+}
+
+bool
+frequency_cache_history_tracks_released_and_renumbered_coordinates() {
+  const Variable A(0), B(1), C(2);
+  const Constraint_System rows = constant_frequency_diagonal_rows();
+  TOctagonal_Shape shape(rows);
+  if (!check_literal_frequency_query(shape, C_Polyhedron(rows), A-B+7, true, 8))
+    return false;
+  shape.unconstrain(A);
+  C_Polyhedron released(3);
+  released.add_constraint(B-C == 2);
+  if (!check_literal_frequency_query(shape, released, A-B+7, false, 0))
+    return false;
+  shape.add_constraint(A-B == -1);
+  C_Polyhedron recut(3);
+  recut.add_constraint(A-B == -1);
+  recut.add_constraint(B-C == 2);
+  if (!check_literal_frequency_query(shape, recut, A-B+7, true, 6))
+    return false;
+  Variables_Set middle;
+  middle.insert(B);
+  shape.remove_space_dimensions(middle);
+  // Old C is now coordinate B: A-C=(-1)+2=1.
+  C_Polyhedron projected(2);
+  projected.add_constraint(A-B == 1);
+  if (!check_literal_frequency_query(shape, projected, A-B+7, true, 8))
+    return false;
+  Variables_Set all;
+  all.insert(A); all.insert(B);
+  shape.remove_space_dimensions(all);
+  if (!check_literal_frequency_query(shape, C_Polyhedron(0),
+                                     Linear_Expression(-7), true, -7))
+    return false;
+  shape = TOctagonal_Shape(0, EMPTY);
+  return check_literal_frequency_query(shape, C_Polyhedron(0, EMPTY),
+                                        Linear_Expression(-7), false, 0);
+}
+
+bool
+constant_frequency_rejects_declared_dimension_mismatch() {
+  for (dimension_type dim : {0U, 1U, 3U}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const TOctagonal_Shape shape(dim, kind);
+      const C_Polyhedron literal(dim, kind);
+      Linear_Expression oversized(11);
+      oversized.set_space_dimension(dim+1);
+      Coefficient fn = 17, fd = 19, vn = 23, vd = 29;
+      bool caught = false;
+      try { shape.frequency(oversized, fn, fd, vn, vd); }
+      catch (const std::invalid_argument&) { caught = true; }
+      // Exception output contents are unspecified and are not inspected.
+      if (!caught || !shape.OK() || C_Polyhedron(shape) != literal)
+        return false;
+      Linear_Expression valid(11);
+      valid.set_space_dimension(dim);
+      if (!check_literal_frequency_query(shape, literal, valid,
+                                         kind == UNIVERSE, 11))
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -356,4 +486,8 @@ BEGIN_MAIN
   DO_TEST(test12);
   DO_TEST(test13);
   DO_TEST(test14);
+  DO_TEST(constant_frequency_distinguishes_empty_and_unique_zero_dimensional_points);
+  DO_TEST(mixed_affine_frequencies_are_constant_on_a_free_diagonal);
+  DO_TEST(frequency_cache_history_tracks_released_and_renumbered_coordinates);
+  DO_TEST(constant_frequency_rejects_declared_dimension_mismatch);
 END_MAIN
