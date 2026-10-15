@@ -200,6 +200,139 @@ test05() {
   return ok && ps.OK();
 }
 
+
+template <typename PH>
+Pointset_Powerset<PH>
+literal_cylinder_fibers() {
+  const Variable A(0), B(1), C(2);
+  PH first(3), second(3);
+  first.add_constraint(A == B + 1);
+  first.add_constraint(B >= 0);
+  first.add_constraint(B <= 2);
+  first.add_constraint(C == 4);
+  second.add_constraint(A == B - 2);
+  second.add_constraint(B >= -3);
+  second.add_constraint(B <= -1);
+  second.add_constraint(C == -5);
+  Pointset_Powerset<PH> result(3, EMPTY);
+  result.add_disjunct(first);
+  result.add_disjunct(second);
+  return result;
+}
+
+template <typename PH>
+Pointset_Powerset<PH>
+literal_forgotten_fibers(bool forget_b, bool forget_c) {
+  const Variable B(1), C(2);
+  PH first(3), second(3);
+  if (!forget_b) {
+    first.add_constraint(B >= 0);
+    first.add_constraint(B <= 2);
+    second.add_constraint(B >= -3);
+    second.add_constraint(B <= -1);
+  }
+  if (!forget_c) {
+    first.add_constraint(C == 4);
+    second.add_constraint(C == -5);
+  }
+  Pointset_Powerset<PH> result(3, EMPTY);
+  result.add_disjunct(first);
+  result.add_disjunct(second);
+  return result;
+}
+
+template <typename PH>
+bool disjunctive_single_axis_cylinders() {
+  const Variable A(0), B(1), C(2);
+  const Pointset_Powerset<PH> input = literal_cylinder_fibers<PH>();
+  Pointset_Powerset<PH> result(input);
+  result.unconstrain(A);
+  if (result != literal_forgotten_fibers<PH>(false, false)
+      || result.constrains(A) || !result.constrains(B) || !result.constrains(C)) return false;
+  result.unconstrain(A);
+  return result == literal_forgotten_fibers<PH>(false, false)
+    && input == literal_cylinder_fibers<PH>() && result.OK() && input.OK();
+}
+bool powerset_single_axis_cylinders_keep_disjunctive_fibers() {
+  return disjunctive_single_axis_cylinders<C_Polyhedron>()
+    && disjunctive_single_axis_cylinders<NNC_Polyhedron>();
+}
+template <typename PH>
+bool disjunctive_multi_axis_cylinders() {
+  const Variable A(0), B(1), C(2);
+  const Pointset_Powerset<PH> input = literal_cylinder_fibers<PH>();
+  Variables_Set release;
+  release.insert(A); release.insert(B);
+  Pointset_Powerset<PH> result(input);
+  result.unconstrain(release);
+  if (result != literal_forgotten_fibers<PH>(true, false)
+      || result.constrains(A) || result.constrains(B) || !result.constrains(C)) return false;
+  release.insert(C);
+  result.unconstrain(release);
+  return result == Pointset_Powerset<PH>(3, UNIVERSE)
+    && !result.constrains(A) && !result.constrains(C)
+    && input == literal_cylinder_fibers<PH>() && result.OK();
+}
+bool powerset_multi_axis_cylinders_and_reduction_merge_visible_fibers() {
+  return disjunctive_multi_axis_cylinders<C_Polyhedron>()
+    && disjunctive_multi_axis_cylinders<NNC_Polyhedron>();
+}
+template <typename PH>
+bool disjunctive_literal_maps() {
+  const Variable A(0), B(1), C(2);
+  const Pointset_Powerset<PH> input = literal_cylinder_fibers<PH>();
+  Partial_Function rotate;
+  rotate.insert(0, 2); rotate.insert(1, 0); rotate.insert(2, 1);
+  Pointset_Powerset<PH> rotated(input);
+  rotated.map_space_dimensions(rotate);
+  PH first(3), second(3);
+  first.add_constraint(C == A + 1); first.add_constraint(A >= 0);
+  first.add_constraint(A <= 2); first.add_constraint(B == 4);
+  second.add_constraint(C == A - 2); second.add_constraint(A >= -3);
+  second.add_constraint(A <= -1); second.add_constraint(B == -5);
+  Pointset_Powerset<PH> expected(3, EMPTY);
+  expected.add_disjunct(first); expected.add_disjunct(second);
+  if (rotated != expected) return false;
+  Partial_Function select;
+  select.insert(0, 1); select.insert(2, 0);
+  Pointset_Powerset<PH> projected(input);
+  projected.map_space_dimensions(select);
+  PH left(2), right(2);
+  left.add_constraint(A == 4); left.add_constraint(B >= 1); left.add_constraint(B <= 3);
+  right.add_constraint(A == -5); right.add_constraint(B >= -5); right.add_constraint(B <= -3);
+  Pointset_Powerset<PH> expected_projection(2, EMPTY);
+  expected_projection.add_disjunct(left); expected_projection.add_disjunct(right);
+  return projected == expected_projection && projected.space_dimension() == 2
+    && input == literal_cylinder_fibers<PH>() && projected.OK() && rotated.OK();
+}
+bool powerset_full_permutations_and_partial_maps_have_literal_images() {
+  return disjunctive_literal_maps<C_Polyhedron>()
+    && disjunctive_literal_maps<NNC_Polyhedron>();
+}
+template <typename PH>
+bool disjunctive_degenerate_cylinders() {
+  const Variable A(0), C(2);
+  for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+    Pointset_Powerset<PH> x(3, kind);
+    x.unconstrain(A);
+    Variables_Set selected; selected.insert(A); selected.insert(C);
+    x.unconstrain(selected);
+    Partial_Function map; map.insert(0, 1); map.insert(2, 0);
+    x.map_space_dimensions(map);
+    if (x != Pointset_Powerset<PH>(2, kind) || x.space_dimension() != 2) return false;
+    Partial_Function drop;
+    x.map_space_dimensions(drop);
+    if (x != Pointset_Powerset<PH>(0, kind) || x.space_dimension() != 0) return false;
+    x.unconstrain(Variables_Set());
+    if (!x.OK()) return false;
+  }
+  return true;
+}
+bool powerset_empty_and_zero_dimensional_cylinders_and_maps() {
+  return disjunctive_degenerate_cylinders<C_Polyhedron>()
+    && disjunctive_degenerate_cylinders<NNC_Polyhedron>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -208,4 +341,8 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST(test05);
+  DO_TEST(powerset_single_axis_cylinders_keep_disjunctive_fibers);
+  DO_TEST(powerset_multi_axis_cylinders_and_reduction_merge_visible_fibers);
+  DO_TEST(powerset_full_permutations_and_partial_maps_have_literal_images);
+  DO_TEST(powerset_empty_and_zero_dimensional_cylinders_and_maps);
 END_MAIN
