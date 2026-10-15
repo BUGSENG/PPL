@@ -1515,6 +1515,69 @@ independently_typed_finite_orders() {
     && mixed_order(mpz_class(3), mpq_class(6, 2), 0);
 }
 
+
+template <typename Raw>
+bool check_reversed_predicate_policies(bool inclusive) {
+  using Number = Checked_Number<Raw, Extended_Number_Policy>;
+  bool ok = true;
+  for (int sign : {-1, 1}) {
+    Number infinity;
+    if (sign < 0) assign_r(infinity, MINUS_INFINITY, ROUND_IGNORE);
+    else assign_r(infinity, PLUS_INFINITY, ROUND_IGNORE);
+    const Raw plain = infinity.raw_value();
+    const bool forward = inclusive ? infinity >= plain : infinity > plain;
+    const bool reverse = inclusive ? plain >= infinity : plain > infinity;
+    const bool free_forward = inclusive ? greater_or_equal(infinity, plain)
+                                       : greater_than(infinity, plain);
+    const bool free_reverse = inclusive ? greater_or_equal(plain, infinity)
+                                       : greater_than(plain, infinity);
+    const bool control = infinity_sign(plain) == 0
+      && Parma_Polyhedra_Library::cmp(infinity, plain) == sign
+      && less_than(infinity, plain) == (sign < 0)
+      && less_than(plain, infinity) == (sign > 0);
+    const bool matched = control && forward == (sign > 0)
+      && reverse == (sign < 0) && free_forward == (sign > 0)
+      && free_reverse == (sign < 0);
+    nout << "bytes=" << sizeof(Raw) << ", signed="
+         << std::numeric_limits<Raw>::is_signed << ", infinity=" << sign
+         << ", inclusive=" << inclusive << ", forward=" << forward
+         << ", reverse=" << reverse << ", free_forward=" << free_forward
+         << ", free_reverse=" << free_reverse << ", control=" << control
+         << ", matched=" << matched << '\n';
+    ok = matched && ok;
+  }
+  Number nan;
+  assign_r(nan, NOT_A_NUMBER, ROUND_IGNORE);
+  const Raw zero(0);
+  const bool forward = inclusive ? nan >= zero : nan > zero;
+  const bool reverse = inclusive ? zero >= nan : zero > nan;
+  const bool free_forward = inclusive ? greater_or_equal(nan, zero)
+                                     : greater_than(nan, zero);
+  const bool free_reverse = inclusive ? greater_or_equal(zero, nan)
+                                     : greater_than(zero, nan);
+  const bool control = is_not_a_number(nan) && !less_than(nan, zero)
+    && !less_than(zero, nan) && !equal(nan, zero) && !equal(zero, nan);
+  const bool matched = control && !forward && !reverse
+    && !free_forward && !free_reverse;
+  nout << "bytes=" << sizeof(Raw) << ", signed="
+       << std::numeric_limits<Raw>::is_signed << ", nan/zero, inclusive="
+       << inclusive << ", forward=" << forward << ", reverse=" << reverse
+       << ", free_forward=" << free_forward << ", free_reverse="
+       << free_reverse << ", control=" << control << ", matched=" << matched
+       << '\n';
+  return matched && ok;
+}
+bool strict_greater_respects_operand_policies() {
+  const bool a = check_reversed_predicate_policies<signed char>(false);
+  const bool b = check_reversed_predicate_policies<unsigned char>(false);
+  return a && b;
+}
+bool nonstrict_greater_respects_operand_policies() {
+  const bool a = check_reversed_predicate_policies<signed char>(true);
+  const bool b = check_reversed_predicate_policies<unsigned char>(true);
+  return a && b;
+}
+
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -1583,4 +1646,6 @@ BEGIN_MAIN
 #endif // PPL_SUPPORTED_LONG_DOUBLE
   DO_TEST(two_output_relation_conversion);
   DO_TEST(independently_typed_finite_orders);
+  DO_TEST(strict_greater_respects_operand_policies);
+  DO_TEST(nonstrict_greater_respects_operand_policies);
 END_MAIN
