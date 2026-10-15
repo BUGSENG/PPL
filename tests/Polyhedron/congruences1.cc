@@ -412,6 +412,130 @@ nnc_recycled_congruence_empty_and_universe() {
   return recycled_congruence_empty_and_universe<NNC_Polyhedron>();
 }
 
+
+// The capability flags choose ownership correctly in generic domain code.
+bool
+capability_dispatched_exact_system_intersection() {
+  const Variable x(0), y(1), z(2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    C_Polyhedron actual(3);
+    {
+      Constraint_System input(representation);
+      input.set_space_dimension(3);
+      input.insert(3*x == 1);
+      input.insert(2*y == -1);
+      if (C_Polyhedron::can_recycle_constraint_systems())
+        actual.add_recycled_constraints(input);
+      else
+        actual.add_constraints(input);
+      // A recycled donor is used only for destruction after the call.
+    }
+    Congruence_System equalities(3, representation);
+    equalities.insert((3*z %= 2) / 0);
+    equalities.insert((3*x %= 1) / 0);
+    const Congruence_System saved(equalities);
+    if (C_Polyhedron::can_recycle_congruence_systems())
+      actual.add_recycled_congruences(equalities);
+    else {
+      actual.add_congruences(equalities);
+      if (!equalities.is_equal_to(saved)) return false;
+    }
+    Generator_System singleton;
+    singleton.insert(point(2*x - 3*y + 4*z, 6));
+    if (actual != C_Polyhedron(singleton) || !actual.OK()
+        || !actual.relation_with(point(2*x - 3*y + 4*z, 6))
+              .implies(Poly_Gen_Relation::subsumes())
+        || actual.relation_with(point(2*x - 3*y + 5*z, 6))
+              .implies(Poly_Gen_Relation::subsumes()))
+      return false;
+  }
+  return true;
+}
+
+bool
+proper_congruence_rejection_preserves_receiver() {
+  const Variable x(0), y(1);
+  for (const bool empty : {false, true}) {
+    for (const bool recycle : {false, true}) {
+      C_Polyhedron actual(2, empty ? EMPTY : UNIVERSE);
+      if (!empty) {
+        actual.add_constraint(x >= -1);
+        actual.add_constraint(x <= 2);
+        actual.add_constraint(y == 4);
+      }
+      const C_Polyhedron saved(actual);
+      Congruence_System input;
+      input.insert((2*x %= 1) / 3);
+      const Congruence_System saved_input(input);
+      bool rejected = false;
+      try {
+        if (recycle) actual.add_recycled_congruences(input);
+        else actual.add_congruences(input);
+      }
+      catch (const std::invalid_argument&) { rejected = true; }
+      catch (...) { return false; }
+      if (!rejected || actual != saved || !actual.OK()
+          || (!recycle && !input.is_equal_to(saved_input)))
+        return false;
+      // The recycled donor has no postcondition beyond safe destruction.
+    }
+  }
+  return true;
+}
+
+bool
+congruence_dimension_rejection_preserves_receiver() {
+  const Variable z(2);
+  for (const Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+    for (const bool recycle : {false, true}) {
+      C_Polyhedron actual(2, kind);
+      const C_Polyhedron saved(actual);
+      Congruence_System input;
+      input.insert((z %= 1) / 0);
+      const Congruence_System saved_input(input);
+      bool rejected = false;
+      try {
+        if (recycle) actual.add_recycled_congruences(input);
+        else actual.add_congruences(input);
+      }
+      catch (const std::invalid_argument&) { rejected = true; }
+      catch (...) { return false; }
+      if (!rejected || actual != saved || actual.space_dimension() != 2
+          || !actual.OK()
+          || (!recycle && !input.is_equal_to(saved_input)))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+congruence_queries_describe_the_affine_hull() {
+  const Variable x(0), y(1), z(2);
+  C_Polyhedron source(3);
+  source.add_constraint(x + y >= 1);
+  source.add_constraint(x + y <= 1);
+  source.add_constraint(x >= 0);
+  source.add_constraint(x <= 1);
+  const C_Polyhedron saved(source);
+  const Congruence_System ordinary = source.congruences();
+  const Congruence_System minimized = source.minimized_congruences();
+  C_Polyhedron expected(3);
+  expected.add_constraint(x + y == 1);
+  for (const Congruence_System* equations : {&ordinary, &minimized}) {
+    C_Polyhedron actual(*equations);
+    // x=2,y=-1 satisfies the affine hull but not the original segment.
+    if (actual != expected || actual.affine_dimension() != 2
+        || actual == source || actual.space_dimension() != 3 || !actual.OK()
+        || !actual.relation_with(point(2*x - y + 17*z))
+              .implies(Poly_Gen_Relation::subsumes())
+        || actual.relation_with(point(x + y))
+              .implies(Poly_Gen_Relation::subsumes()))
+      return false;
+  }
+  return source == saved && source.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -434,4 +558,8 @@ BEGIN_MAIN
   DO_TEST(nnc_recycled_congruence_equalities);
   DO_TEST(closed_recycled_congruence_empty_and_universe);
   DO_TEST(nnc_recycled_congruence_empty_and_universe);
+  DO_TEST(capability_dispatched_exact_system_intersection);
+  DO_TEST(proper_congruence_rejection_preserves_receiver);
+  DO_TEST(congruence_dimension_rejection_preserves_receiver);
+  DO_TEST(congruence_queries_describe_the_affine_hull);
 END_MAIN
