@@ -778,42 +778,6 @@ PPL::Polyhedron::constrains(const Variable var) const {
       }
     }
 
-    // Scan generators: perhaps we will find a generator equivalent to
-    // line(var) or a pair of generators equivalent to ray(-var) and
-    // ray(var).
-    bool have_positive_ray = false;
-    bool have_negative_ray = false;
-    const dimension_type var_id = var.id();
-    for (dimension_type i = gen_sys.num_rows(); i-- > 0; ) {
-      const Generator& gen_sys_i = gen_sys[i];
-      if (gen_sys_i.is_line_or_ray()) {
-        const int sign = sgn(gen_sys_i.coefficient(var));
-        if (sign != 0) {
-          if (gen_sys_i.expression().all_zeroes(1, var_id)
-              && gen_sys_i.expression().all_zeroes(var_id + 1, space_dim + 1)) {
-
-            if (gen_sys_i.is_line()) {
-              return true;
-            }
-            if (sign > 0) {
-              if (have_negative_ray) {
-                return true;
-              }
-              else {
-                have_positive_ray = true;
-              }
-            }
-            else if (have_positive_ray) {
-              return true;
-            }
-            else {
-              have_negative_ray = true;
-            }
-          }
-        }
-      }
-    }
-
     // We are still here: at least we know that, since generators are
     // up-to-date and there are no pending constraints, then the
     // generator system (since it is well formed) contains a point.
