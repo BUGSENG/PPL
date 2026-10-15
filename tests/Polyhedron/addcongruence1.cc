@@ -218,6 +218,67 @@ test10() {
 
 } // namespace
 
+
+namespace {
+bool single_congruence_dimension_rejection_preserves_both_inputs_and_literal_followups() {
+  for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    C_Polyhedron actual(dim,kind);const C_Polyhedron before(actual);
+    const Congruence wrong=(Variable(dim)==0)/0,saved_wrong(wrong);
+    bool caught=false;try { actual.add_congruence(wrong); }
+    catch (const std::invalid_argument&) { caught=true; }
+    if (!caught || actual!=before || wrong!=saved_wrong)return false;
+    C_Polyhedron expected(dim,kind);
+    if (dim>0) {
+      const Variable last(dim-1);actual.add_congruence((2*last==3)/0);
+      expected.add_constraint(2*last==3);
+    }
+    else actual.add_congruence((Linear_Expression(0)==0)/0);
+    if (actual!=expected || !actual.OK())return false;
+  }
+  return true;
+}
+bool nontrivial_proper_congruence_rejection_is_independent_of_cached_emptiness() {
+  const Variable A(0);
+  for (dimension_type dim : {1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    C_Polyhedron actual(dim,kind);const C_Polyhedron before(actual);
+    const Congruence unsupported=(A%=1)/3,saved(unsupported);
+    bool caught=false;try { actual.add_congruence(unsupported); }
+    catch (const std::invalid_argument&) { caught=true; }
+    if (!caught || actual!=before || unsupported!=saved)return false;
+    actual.add_congruence((A==2)/0);C_Polyhedron expected(dim,kind);expected.add_constraint(A==2);
+    if (actual!=expected || !actual.OK())return false;
+  }
+  return true;
+}
+bool signed_equality_congruences_retain_the_exact_affine_rational_frame() {
+  const Variable A(0),B(1);
+  for (int sign : {-1,1}) {
+    C_Polyhedron actual(3);actual.add_congruence((2*B==1)/0);
+    actual.add_congruence((sign*(2*A-4*B)==sign*6)/0);
+    C_Polyhedron expected(3);expected.add_constraint(A==4);expected.add_constraint(2*B==1);
+    if (actual!=expected || !actual.OK())return false;
+    actual.add_congruence((A==5)/0);
+    if (actual!=C_Polyhedron(3,EMPTY) || !actual.OK())return false;
+  }
+  return true;
+}
+bool constant_proper_residues_have_literal_boolean_effects_and_point_recovery() {
+  for (dimension_type dim : {0U,1U,3U}) for (int sign : {-1,1}) {
+    C_Polyhedron actual(dim);
+    actual.add_congruence((Linear_Expression(sign*6)%=sign*2)/4);
+    if (actual!=C_Polyhedron(dim))return false;
+    actual.add_congruence((Linear_Expression(sign*7)%=sign*2)/4);
+    if (actual!=C_Polyhedron(dim,EMPTY))return false;
+    actual.add_congruence((Linear_Expression(sign*6)%=sign*2)/4);
+    if (!actual.is_empty())return false;
+    actual.add_generator(point());C_Polyhedron origin(dim);
+    for (dimension_type i=0;i<dim;++i)origin.add_constraint(Variable(i)==0);
+    if (actual!=origin || !actual.OK())return false;
+  }
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -229,4 +290,8 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(single_congruence_dimension_rejection_preserves_both_inputs_and_literal_followups);
+  DO_TEST(nontrivial_proper_congruence_rejection_is_independent_of_cached_emptiness);
+  DO_TEST(signed_equality_congruences_retain_the_exact_affine_rational_frame);
+  DO_TEST(constant_proper_residues_have_literal_boolean_effects_and_point_recovery);
 END_MAIN
