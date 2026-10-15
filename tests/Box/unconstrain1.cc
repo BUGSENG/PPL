@@ -230,6 +230,146 @@ test10() {
   return false;
 }
 
+
+bool selected_cylindrification_preserves_fresh_interval_contradictions() {
+  const Variable A(0), B(1), C(2);
+  for (bool use_set : {false, true}) {
+    TBox actual(3);
+    actual.add_constraint(B == 3);
+    actual.add_constraint(A >= 1);
+    actual.add_constraint(A <= 0);
+    // No emptiness or dual-representation query precedes this operation.
+    if (use_set) {
+      Variables_Set selected;
+      selected.insert(A);
+      selected.insert(C);
+      actual.unconstrain(selected);
+    }
+    else
+      actual.unconstrain(A);
+    if (actual.space_dimension() != 3 || !actual.is_empty() || !actual.OK())
+      return false;
+  }
+
+  for (bool use_set : {false, true}) {
+    TBox actual(3);
+    actual.add_constraint(B == 3);
+    actual.set_interval(A, TBox::interval_type(EMPTY));
+    // set_interval deliberately defers the whole-box emptiness query.
+    if (use_set) {
+      Variables_Set selected;
+      selected.insert(A);
+      selected.insert(C);
+      actual.unconstrain(selected);
+    }
+    else
+      actual.unconstrain(A);
+    if (!actual.is_empty() || actual.space_dimension() != 3 || !actual.OK())
+      return false;
+  }
+  return true;
+}
+
+bool unselected_contradictions_survive_real_axis_release() {
+  const Variable A(0), B(1), C(2);
+  for (bool use_set : {false, true}) {
+    TBox actual(3);
+    actual.add_constraint(A == -2);
+    actual.add_constraint(B > 1);
+    actual.add_constraint(B <= 1);
+    if (use_set) {
+      Variables_Set selected;
+      selected.insert(A);
+      selected.insert(C);
+      actual.unconstrain(selected);
+    }
+    else
+      actual.unconstrain(A);
+    if (!actual.is_empty() || actual.space_dimension() != 3 || !actual.OK())
+      return false;
+  }
+
+  for (bool use_set : {false, true}) {
+    TBox actual(3);
+    actual.add_constraint(A == -2);
+    actual.set_interval(B, TBox::interval_type(EMPTY));
+    if (use_set) {
+      Variables_Set selected;
+      selected.insert(A);
+      selected.insert(C);
+      actual.unconstrain(selected);
+    }
+    else
+      actual.unconstrain(A);
+    if (!actual.is_empty() || actual.space_dimension() != 3 || !actual.OK())
+      return false;
+  }
+  return true;
+}
+
+TBox cartesian_release_model(unsigned released) {
+  const Variable A(0), B(1), C(2);
+  TBox literal(3);
+  if ((released & 1U) == 0) {
+    literal.add_constraint(2*A > -3);
+    literal.add_constraint(2*A <= 5);
+  }
+  if ((released & 2U) == 0)
+    literal.add_constraint(2*B == 1);
+  if ((released & 4U) == 0)
+    literal.add_constraint(C >= -2);
+  return literal;
+}
+
+bool cylindrical_products_retain_all_unselected_real_coordinates() {
+  for (unsigned mask : {1U, 2U, 4U, 5U, 7U}) {
+    TBox actual = cartesian_release_model(0);
+    const TBox sibling(actual);
+    Variables_Set selected;
+    for (dimension_type id = 0; id < 3; ++id)
+      if ((mask & (1U << id)) != 0)
+        selected.insert(Variable(id));
+    actual.unconstrain(selected);
+    const TBox literal = cartesian_release_model(mask);
+    if (actual != literal || sibling != cartesian_release_model(0)
+        || !actual.OK())
+      return false;
+    actual.unconstrain(selected);
+    if (actual != literal)
+      return false;
+  }
+  return true;
+}
+
+bool cylindrical_admission_and_empty_axis_identities_have_valid_followups() {
+  const Variable C(2), D(3);
+  TBox actual = cartesian_release_model(0);
+  const TBox before(actual);
+  bool caught = false;
+  try {
+    actual.unconstrain(Variables_Set(D));
+  }
+  catch (const std::invalid_argument&) {
+    caught = true;
+  }
+  if (!caught || actual != before)
+    return false;
+  actual.unconstrain(Variables_Set());
+  if (actual != before)
+    return false;
+  actual.unconstrain(C);
+  if (actual != cartesian_release_model(4))
+    return false;
+  for (Degenerate_Element element : {EMPTY, UNIVERSE}) {
+    TBox scalar(0, element);
+    const TBox original(scalar);
+    scalar.unconstrain(Variables_Set());
+    if (scalar != original || !scalar.OK())
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -243,4 +383,8 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(selected_cylindrification_preserves_fresh_interval_contradictions);
+  DO_TEST(unselected_contradictions_survive_real_axis_release);
+  DO_TEST(cylindrical_products_retain_all_unselected_real_coordinates);
+  DO_TEST(cylindrical_admission_and_empty_axis_identities_have_valid_followups);
 END_MAIN
