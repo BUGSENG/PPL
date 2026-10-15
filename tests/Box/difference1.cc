@@ -491,6 +491,120 @@ test15() {
   return ok;
 }
 
+
+bool cartesian_slab_differences_have_literal_complementary_open_faces() {
+  const Variable A(0), B(1), C(2);
+  for (bool upper_slab : {false, true}) {
+    for (bool removed_open : {false, true}) {
+      for (bool original_open : {false, true}) {
+        TBox actual(3), removed(3), literal(3);
+        actual.add_constraint(original_open ? A > -3 : A >= -3);
+        actual.add_constraint(original_open ? A < 5 : A <= 5);
+        actual.add_constraint(B >= 0);
+        actual.add_constraint(B <= 2);
+        actual.add_constraint(2*C == 1);
+        literal.add_constraint(original_open ? A > -3 : A >= -3);
+        literal.add_constraint(original_open ? A < 5 : A <= 5);
+        literal.add_constraint(B >= 0);
+        literal.add_constraint(B <= 2);
+        literal.add_constraint(2*C == 1);
+        if (upper_slab) {
+          removed.add_constraint(removed_open ? A > 1 : A >= 1);
+          literal.add_constraint(removed_open ? A <= 1 : A < 1);
+        }
+        else {
+          removed.add_constraint(removed_open ? A < 1 : A <= 1);
+          literal.add_constraint(removed_open ? A >= 1 : A > 1);
+        }
+        const TBox removed_before(removed);
+        actual.difference_assign(removed);
+        if (actual != literal || !actual.OK() || removed != removed_before)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool removing_cartesian_boundary_faces_preserves_all_other_real_fibers() {
+  for (dimension_type axis = 0; axis < 3; ++axis) {
+    for (bool upper_face : {false, true}) {
+      TBox actual(3), removed(3), literal(3);
+      for (dimension_type id = 0; id < 3; ++id) {
+        const Variable variable(id);
+        actual.add_constraint(variable >= -2);
+        actual.add_constraint(variable <= 2);
+        literal.add_constraint(id == axis && !upper_face ? variable > -2 : variable >= -2);
+        literal.add_constraint(id == axis && upper_face ? variable < 2 : variable <= 2);
+      }
+      removed.add_constraint(Variable(axis) == (upper_face ? 2 : -2));
+      actual.difference_assign(removed);
+      if (actual != literal || !actual.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool cartesian_differences_respect_deferred_empty_operands_and_scalar_sets() {
+  const Variable A(0), B(1);
+  TBox original(2);
+  original.add_constraint(A >= -2);
+  original.add_constraint(A <= 3);
+  original.add_constraint(2*B == 1);
+  for (bool empty_left : {false, true}) {
+    TBox actual(original), removed(2);
+    if (empty_left) {
+      actual.add_constraint(A >= 5);
+    }
+    else {
+      removed.add_constraint(A >= 2);
+      removed.add_constraint(A <= 1);
+    }
+    actual.difference_assign(removed);
+    const TBox literal = empty_left ? TBox(2, EMPTY) : original;
+    if (actual != literal || !actual.OK())
+      return false;
+  }
+  TBox scalar(0), scalar_other(0), scalar_empty(0, EMPTY);
+  scalar.difference_assign(scalar_empty);
+  if (!scalar.is_universe())
+    return false;
+  scalar.difference_assign(scalar_other);
+  return scalar.is_empty() && scalar.space_dimension() == 0 && scalar.OK();
+}
+
+bool cartesian_difference_results_survive_both_operand_owners() {
+  const Variable A(0), B(1), C(2);
+  TBox saved(0), sibling(0);
+  {
+    TBox left(3), right(3);
+    left.add_constraint(A >= -3);
+    left.add_constraint(A <= 5);
+    left.add_constraint(B > -2);
+    left.add_constraint(B <= 2);
+    left.add_constraint(2*C == 1);
+    right.add_constraint(A >= -1);
+    saved = left;
+    saved.difference_assign(right);
+    sibling = saved;
+    left = TBox(2);
+    right = TBox(0, EMPTY);
+  }
+  TBox literal(3), transferred(1);
+  literal.add_constraint(A >= -3);
+  literal.add_constraint(A < -1);
+  literal.add_constraint(B > -2);
+  literal.add_constraint(B <= 2);
+  literal.add_constraint(2*C == 1);
+  transferred.add_constraint(A == 7);
+  swap(saved, transferred);
+  transferred = TBox(1, EMPTY);
+  TBox singleton(1);
+  singleton.add_constraint(A == 7);
+  return sibling == literal && sibling.OK() && saved == singleton;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -509,4 +623,8 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(test15);
+  DO_TEST(cartesian_slab_differences_have_literal_complementary_open_faces);
+  DO_TEST(removing_cartesian_boundary_faces_preserves_all_other_real_fibers);
+  DO_TEST(cartesian_differences_respect_deferred_empty_operands_and_scalar_sets);
+  DO_TEST(cartesian_difference_results_survive_both_operand_owners);
 END_MAIN
