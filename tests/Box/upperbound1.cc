@@ -21,6 +21,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <array>
+#include <algorithm>
+#include <utility>
+#include <vector>
 
 namespace {
 
@@ -569,6 +572,316 @@ rational_hull_large_bounds_and_owned_memory() {
   return result.external_memory_in_bytes() >= minimum;
 }
 
+
+// A finite set of exact rational cuts partitions the real line into points
+// and open cells. Membership in each operand is constant on each cell.
+// This oracle forms the interval hull of retained atoms, independently of
+// the implementation's lower/upper containment branch partition.
+struct Difference_Interval_Model {
+  mpq_class lower;
+  mpq_class upper;
+  bool lower_open;
+  bool upper_open;
+  bool lower_unbounded;
+  bool upper_unbounded;
+  bool empty;
+};
+
+Difference_Interval_Model difference_finite_model(int lower, int upper,
+                                                 bool lower_open = false,
+                                                 bool upper_open = false) {
+  return {mpq_class(lower), mpq_class(upper), lower_open, upper_open,
+          false, false, lower > upper
+            || (lower == upper && (lower_open || upper_open))};
+}
+
+bool difference_model_contains(const Difference_Interval_Model& model,
+                                const mpq_class& value) {
+  return !model.empty
+    && (model.lower_unbounded || value > model.lower
+        || (value == model.lower && !model.lower_open))
+    && (model.upper_unbounded || value < model.upper
+        || (value == model.upper && !model.upper_open));
+}
+
+template <typename ITV>
+ITV difference_model_interval(const Difference_Interval_Model& model) {
+  ITV result(model.empty ? EMPTY : UNIVERSE);
+  if (model.empty)
+    return result;
+  if (!model.lower_unbounded)
+    result.add_constraint(i_constraint(model.lower_open ? GREATER_THAN
+                                                       : GREATER_OR_EQUAL,
+                                       model.lower, true));
+  if (!model.upper_unbounded)
+    result.add_constraint(i_constraint(model.upper_open ? LESS_THAN
+                                                       : LESS_OR_EQUAL,
+                                       model.upper, true));
+  return result;
+}
+
+Difference_Interval_Model difference_atom_hull(const Difference_Interval_Model& x,
+                                               const Difference_Interval_Model& y) {
+  std::vector<mpq_class> cuts;
+  for (const auto* model : {&x, &y}) {
+    if (!model->empty && !model->lower_unbounded)
+      cuts.push_back(model->lower);
+    if (!model->empty && !model->upper_unbounded)
+      cuts.push_back(model->upper);
+  }
+  std::sort(cuts.begin(), cuts.end());
+  cuts.erase(std::unique(cuts.begin(), cuts.end()), cuts.end());
+  const auto survives = [&x, &y](const mpq_class& value) {
+    return difference_model_contains(x, value) && !difference_model_contains(y, value);
+  };
+  Difference_Interval_Model hull = difference_finite_model(0, -1);
+  const auto keep = [&hull](const mpq_class& lower, const mpq_class& upper,
+                            bool lower_open, bool upper_open,
+                            bool lower_unbounded, bool upper_unbounded) {
+    if (hull.empty) {
+      hull.lower = lower;
+      hull.lower_open = lower_open;
+      hull.lower_unbounded = lower_unbounded;
+      hull.empty = false;
+    }
+    hull.upper = upper;
+    hull.upper_open = upper_open;
+    hull.upper_unbounded = upper_unbounded;
+  };
+  if (cuts.empty()) {
+    if (survives(mpq_class(0)))
+      keep(mpq_class(0), mpq_class(0), true, true, true, true);
+    return hull;
+  }
+  if (survives(mpq_class(cuts.front() - 1)))
+    keep(cuts.front(), cuts.front(), true, true, true, false);
+  for (std::size_t i = 0; i != cuts.size(); ++i) {
+    const mpq_class& cut = cuts.at(i);
+    if (survives(cut))
+      keep(cut, cut, false, false, false, false);
+    if (i+1 != cuts.size()) {
+      const mpq_class& next = cuts.at(i+1);
+      const mpq_class midpoint = (cut + next)/2;
+      if (survives(midpoint))
+        keep(cut, next, true, true, false, false);
+    }
+  }
+  if (survives(mpq_class(cuts.back() + 1)))
+    keep(cuts.back(), cuts.back(), true, true, false, true);
+  return hull;
+}
+
+template <typename ITV>
+bool difference_matches_model(const ITV& result,
+                               const Difference_Interval_Model& model) {
+  if (!result.OK())
+    return false;
+  if (model.empty)
+    return result.is_empty();
+  if (result.is_empty()
+      || result.lower_is_boundary_infinity() != model.lower_unbounded
+      || result.upper_is_boundary_infinity() != model.upper_unbounded)
+    return false;
+  if (!model.lower_unbounded
+      && (result.lower_is_open() != model.lower_open
+          || result.contains(model.lower) == model.lower_open
+          || result.contains(mpq_class(model.lower - 1))))
+    return false;
+  if (!model.upper_unbounded
+      && (result.upper_is_open() != model.upper_open
+          || result.contains(model.upper) == model.upper_open
+          || result.contains(mpq_class(model.upper + 1))))
+    return false;
+  return result == difference_model_interval<ITV>(model);
+}
+
+template <typename ITV>
+bool difference_distinct_source_case(const Difference_Interval_Model& x_model,
+                                     const Difference_Interval_Model& y_model,
+                                     unsigned seed = 0) {
+  const ITV x = difference_model_interval<ITV>(x_model);
+  const ITV y = difference_model_interval<ITV>(y_model);
+  const ITV saved_x(x), saved_y(y);
+  const Difference_Interval_Model expected = difference_atom_hull(x_model, y_model);
+  ITV result(seed == 0 ? EMPTY : UNIVERSE);
+  if (seed == 2)
+    result.assign(mpq_class(37));
+  else if (seed == 3)
+    result = difference_model_interval<ITV>(difference_finite_model(-20, 20, true, true));
+  // The legacy packed boundary-return convention is deliberately not
+  // interpreted as the independent I_Result/check_empty flag protocol.
+  result.difference_assign(x, y);
+  if (!difference_matches_model(result, expected) || x != saved_x || y != saved_y) {
+    nout << "two-source difference: x=" << x << ", y=" << y
+         << ", result=" << result << endl;
+    return false;
+  }
+  return true;
+}
+
+bool rational_difference_retains_both_surviving_outer_endpoints() {
+  for (unsigned seed = 0; seed != 4; ++seed)
+    if (!difference_distinct_source_case<Rational_Hull>(
+          difference_finite_model(0, 4), difference_finite_model(1, 3), seed))
+      return false;
+  return true;
+}
+
+bool rational_difference_atom_partition_matches_finite_endpoint_matrix() {
+  const std::array<int, 3> cuts{{-2, 0, 2}};
+  for (std::size_t a = 0; a != cuts.size(); ++a)
+    for (std::size_t b = a; b != cuts.size(); ++b)
+      for (std::size_t c = 0; c != cuts.size(); ++c)
+        for (std::size_t d = c; d != cuts.size(); ++d)
+          for (unsigned flags = 0; flags != 16; ++flags)
+            if (!difference_distinct_source_case<Rational_Hull>(
+                  difference_finite_model(cuts.at(a), cuts.at(b),
+                    (flags & 1U) != 0, (flags & 2U) != 0),
+                  difference_finite_model(cuts.at(c), cuts.at(d),
+                    (flags & 4U) != 0, (flags & 8U) != 0), flags % 4))
+              return false;
+  return true;
+}
+
+bool rational_difference_clipped_faces_complement_endpoint_attainment() {
+  for (unsigned flags = 0; flags != 16; ++flags) {
+    const auto x = difference_finite_model(-2, 4, (flags & 1U) != 0,
+                                                       (flags & 2U) != 0);
+    for (const auto& y : {
+           difference_finite_model(-4, 0, (flags & 4U) != 0, (flags & 8U) != 0),
+           difference_finite_model(0, 6, (flags & 4U) != 0, (flags & 8U) != 0)})
+      if (!difference_distinct_source_case<Rational_Hull>(x, y, flags % 4))
+        return false;
+  }
+  return true;
+}
+
+bool rational_difference_interior_holes_keep_original_open_extrema() {
+  for (unsigned flags = 0; flags != 16; ++flags) {
+    const auto x = difference_finite_model(-3, 5, (flags & 1U) != 0,
+                                                       (flags & 2U) != 0);
+    const auto y = difference_finite_model(-1, 2, (flags & 4U) != 0,
+                                                       (flags & 8U) != 0);
+    if (!difference_distinct_source_case<Rational_Hull>(x, y, flags % 4)
+        || !difference_distinct_source_case<Rational_Hull>(
+          x, difference_finite_model(0, 0), flags % 4))
+      return false;
+  }
+  return true;
+}
+
+bool rational_difference_empty_disjoint_and_covering_records_replace_destination() {
+  const auto empty = difference_finite_model(1, 0);
+  const auto x = difference_finite_model(-2, 4, true, false);
+  for (unsigned seed = 0; seed != 4; ++seed)
+    for (const auto& pair : {
+           std::make_pair(empty, x), std::make_pair(x, empty),
+           std::make_pair(empty, empty),
+           std::make_pair(x, difference_finite_model(5, 7)),
+           std::make_pair(x, difference_finite_model(-7, -3)),
+           std::make_pair(x, difference_finite_model(-3, 5)),
+           std::make_pair(x, x)})
+      if (!difference_distinct_source_case<Rational_Hull>(pair.first, pair.second, seed))
+        return false;
+  return true;
+}
+
+std::array<Difference_Interval_Model, 7> difference_unbounded_models() {
+  auto universe = difference_finite_model(0, 0);
+  universe.lower_unbounded = universe.upper_unbounded = true;
+  auto left = difference_finite_model(0, 2);
+  left.lower_unbounded = true;
+  auto left_open = left;
+  left_open.upper_open = true;
+  auto right = difference_finite_model(-2, 0);
+  right.upper_unbounded = true;
+  auto right_open = right;
+  right_open.lower_open = true;
+  return {{universe, left, left_open, right, right_open,
+           difference_finite_model(-1, 1), difference_finite_model(1, 0)}};
+}
+
+bool rational_difference_unbounded_atoms_keep_infinity_and_open_cut_metadata() {
+  const auto models = difference_unbounded_models();
+  for (const auto& x : models)
+    for (const auto& y : models)
+      for (unsigned seed : {0U, 1U, 3U})
+        if (!difference_distinct_source_case<Rational_Hull>(x, y, seed))
+          return false;
+  return true;
+}
+
+bool rational_difference_scalar_and_interval_sources_use_literal_sets() {
+  const auto interval_model = difference_finite_model(-2, 2);
+  const Rational_Hull interval = difference_model_interval<Rational_Hull>(interval_model);
+  for (int value : {-3, -2, 0, 2, 3}) {
+    const mpq_class scalar(value);
+    const auto scalar_model = difference_finite_model(value, value);
+    Rational_Hull first(UNIVERSE), second(EMPTY);
+    first.difference_assign(scalar, interval);
+    second.difference_assign(interval, scalar);
+    if (!difference_matches_model(first, difference_atom_hull(scalar_model, interval_model))
+        || !difference_matches_model(second, difference_atom_hull(interval_model, scalar_model)))
+      return false;
+  }
+  return difference_matches_model(interval, interval_model);
+}
+
+bool rational_difference_large_output_owns_required_bound_storage() {
+  mpz_class magnitude(1);
+  magnitude <<= 512;
+  auto x_model = difference_finite_model(0, 0);
+  x_model.lower = -magnitude;
+  x_model.upper = magnitude;
+  x_model.lower_open = true;
+  Rational_Hull result(EMPTY), sibling(EMPTY);
+  {
+    Rational_Hull x = difference_model_interval<Rational_Hull>(x_model);
+    Rational_Hull y = difference_model_interval<Rational_Hull>(difference_finite_model(-1, 1));
+    result.difference_assign(x, y);
+    sibling = result;
+    x.assign(EMPTY);
+    y.assign(UNIVERSE);
+  }
+  if (!difference_matches_model(result, x_model) || !difference_matches_model(sibling, x_model))
+    return false;
+  result.assign(mpq_class(0));
+  return difference_matches_model(sibling, x_model);
+}
+
+bool stock_difference_exact_dyadic_policies_preserve_literal_finite_hulls() {
+  for (unsigned flags = 0; flags != 16; ++flags) {
+    const auto x = difference_finite_model(-2, 4, (flags & 1U) != 0,
+                                                       (flags & 2U) != 0);
+    for (const auto& y : {
+           difference_finite_model(0, 2, (flags & 4U) != 0, (flags & 8U) != 0),
+           difference_finite_model(-4, 0, (flags & 4U) != 0, (flags & 8U) != 0),
+           difference_finite_model(0, 6, (flags & 4U) != 0, (flags & 8U) != 0),
+           difference_finite_model(5, 7), difference_finite_model(1, 0)})
+      if (!difference_distinct_source_case<BOX_INSTANCE>(x, y, flags % 4))
+        return false;
+  }
+  auto x = difference_finite_model(-2, 4, true, false);
+  x.lower = hull_literal("-3/2");
+  x.upper = hull_literal("5/2");
+  auto hole = difference_finite_model(0, 2, false, true);
+  hole.lower = hull_literal("1/2");
+  hole.upper = hull_literal("3/2");
+  auto lower_clip = difference_finite_model(-4, 0);
+  lower_clip.upper = hull_literal("1/2");
+  return difference_distinct_source_case<BOX_INSTANCE>(x, hole, 2)
+    && difference_distinct_source_case<BOX_INSTANCE>(x, lower_clip, 3);
+}
+
+bool stock_difference_unbounded_policies_retain_complementary_faces() {
+  const auto models = difference_unbounded_models();
+  for (const auto& x : models)
+    for (const auto& y : models)
+      if (!difference_distinct_source_case<BOX_INSTANCE>(x, y, 3))
+        return false;
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -596,4 +909,14 @@ BEGIN_MAIN
   DO_TEST(rational_hull_retains_owned_results_after_donor_changes);
   DO_TEST(rational_hull_three_source_associativity);
   DO_TEST(rational_hull_large_bounds_and_owned_memory);
+  DO_TEST(rational_difference_retains_both_surviving_outer_endpoints);
+  DO_TEST(rational_difference_atom_partition_matches_finite_endpoint_matrix);
+  DO_TEST(rational_difference_clipped_faces_complement_endpoint_attainment);
+  DO_TEST(rational_difference_interior_holes_keep_original_open_extrema);
+  DO_TEST(rational_difference_empty_disjoint_and_covering_records_replace_destination);
+  DO_TEST(rational_difference_unbounded_atoms_keep_infinity_and_open_cut_metadata);
+  DO_TEST(rational_difference_scalar_and_interval_sources_use_literal_sets);
+  DO_TEST(rational_difference_large_output_owns_required_bound_storage);
+  DO_TEST(stock_difference_exact_dyadic_policies_preserve_literal_finite_hulls);
+  DO_TEST(stock_difference_unbounded_policies_retain_complementary_faces);
 END_MAIN

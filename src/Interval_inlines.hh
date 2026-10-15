@@ -398,6 +398,12 @@ Interval<To_Boundary, To_Info>::difference_assign(const From1& x,
                                                   const From2& y) {
   PPL_ASSERT(f_OK(x));
   PPL_ASSERT(f_OK(y));
+  if (check_empty_arg(x)) {
+    return assign(EMPTY);
+  }
+  if (check_empty_arg(y)) {
+    return assign(x);
+  }
   PPL_DIRTY_TEMP(To_Info, to_info);
   to_info.clear();
   if (lt(UPPER, f_upper(x), f_info(x), LOWER, f_lower(y), f_info(y))
@@ -413,14 +419,17 @@ Interval<To_Boundary, To_Info>::difference_assign(const From1& x,
       return assign(EMPTY);
     }
     else {
-      rl = complement(LOWER, lower(), info(), UPPER, f_upper(y), f_info(y));
-      ru = Boundary_NS::assign(UPPER, upper(), info(), UPPER, f_upper(x), f_info(x));
+      rl = complement(LOWER, lower(), to_info, UPPER, f_upper(y), f_info(y));
+      ru = Boundary_NS::assign(UPPER, upper(), to_info, UPPER, f_upper(x), f_info(x));
     }
   }
   else if (nu) {
-    ru = complement(UPPER, upper(), info(), LOWER, f_lower(y), f_info(y));
-    rl = Boundary_NS::assign(LOWER, lower(), info(),
+    ru = complement(UPPER, upper(), to_info, LOWER, f_lower(y), f_info(y));
+    rl = Boundary_NS::assign(LOWER, lower(), to_info,
                              LOWER, f_lower(x), f_info(x));
+  }
+  else {
+    return assign(x);
   }
   assign_or_swap(info(), to_info);
   PPL_ASSERT(OK());
