@@ -2474,8 +2474,11 @@ The possible relations between \f$\cL\f$ and \f$c\f$ are as follows.
 - \f$\cL\f$ <EM>strictly intersects</EM> \f$c\f$ if
   \f$\cL \inters \cQ \neq \emptyset\f$ and \f$\cL \inters \cQ \subset \cL\f$.
 - \f$\cL\f$ <EM>is included</EM> in \f$c\f$ if \f$\cL \sseq \cQ\f$.
-- \f$\cL\f$ <EM>saturates</EM> \f$c\f$ if \f$\cL\f$ <EM>is included</EM>
-  in \f$c\f$ and \f$\mathord{\relsym}\f$ is \f$=\f$.
+- \f$\cL\f$ <EM>saturates</EM> \f$c\f$ if it is included in the
+  hyperplane \f$\langle \vect{a}, \vect{x} \rangle = b\f$ induced by \f$c\f$.
+  Saturation is independent of whether the constraint is strict:
+  a grid contained in this hyperplane both saturates and is disjoint from
+  the strict constraint \f$\langle \vect{a}, \vect{x} \rangle > b\f$.
 
 A grid \f$\cL\f$ <EM>subsumes</EM> a grid generator \f$g\f$
 if adding \f$g\f$ to any grid generator system representing \f$\cL\f$

@@ -685,7 +685,7 @@ PPL::Grid::relation_with(const Constraint& c) const {
           first_point = &g;
           const int sign = Scalar_Products::sign(c, g);
           if (sign == 0) {
-            point_saturates = !c.is_strict_inequality();
+            point_saturates = true;
           }
           else if (sign > 0) {
             point_is_included = !c.is_equality();
@@ -727,7 +727,9 @@ PPL::Grid::relation_with(const Constraint& c) const {
   // the previosly computed relation with the point.
   if (point_saturates) {
     return Poly_Con_Relation::saturates()
-      && Poly_Con_Relation::is_included();
+      && (c.is_strict_inequality()
+          ? Poly_Con_Relation::is_disjoint()
+          : Poly_Con_Relation::is_included());
   }
 
   if (point_is_included) {

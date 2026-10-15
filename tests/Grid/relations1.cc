@@ -683,6 +683,21 @@ bool polyhedron_generator_queries_respect_discrete_steps_and_reject_wrong_dimens
   return input.relation_with(ray(4*A+3*B))==Poly_Gen_Relation::subsumes()
     && input.relation_with(line(4*A+3*B))==Poly_Gen_Relation::subsumes() && input.OK();
 }
+bool preferred_hyperplane_contract_requires_strict_grid_boundary_saturation() {
+  const Variable A(0);Grid input(1);input.add_congruence((A==0)/0);const Grid saved(input);
+  const Poly_Con_Relation observed=input.relation_with(A>0);
+  const Poly_Con_Relation literal=Poly_Con_Relation::saturates()&&Poly_Con_Relation::is_disjoint();
+  return observed==literal && input==saved && input.OK();
+}
+bool independent_nnc_and_zero_dimensional_controls_follow_the_hyperplane_definition() {
+  const Variable A(0);const Poly_Con_Relation literal=Poly_Con_Relation::saturates()&&Poly_Con_Relation::is_disjoint();
+  for (dimension_type dim : {1U,3U}) {
+    NNC_Polyhedron plane(dim);plane.add_constraint(A==0);
+    if (plane.relation_with(A>0)!=literal || plane.relation_with(A<0)!=literal)return false;
+  }
+  return Grid(0).relation_with(Linear_Expression(0)>0)==literal;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -720,4 +735,6 @@ BEGIN_MAIN
   DO_TEST(rational_parameter_membership_distinguishes_integer_steps_from_continuous_lines);
   DO_TEST(releasing_one_lattice_direction_leaves_the_other_index_discrete);
   DO_TEST(polyhedron_generator_queries_respect_discrete_steps_and_reject_wrong_dimensions);
+  DO_TEST(preferred_hyperplane_contract_requires_strict_grid_boundary_saturation);
+  DO_TEST(independent_nnc_and_zero_dimensional_controls_follow_the_hyperplane_definition);
 END_MAIN
