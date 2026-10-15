@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <vector>
 
 #include "files.hh"
 #include <string>
@@ -600,6 +601,137 @@ test25() {
   return ok;
 }
 
+
+Grid
+current_grid_codec_source() {
+  const Variable A(0), B(1), C(2);
+  Grid_Generator_System rows;
+  rows.insert(grid_point(2*A+B+3*C));
+  rows.insert(parameter(3*A+6*B));
+  rows.insert(grid_line(C));
+  Grid grid(rows);
+  grid.minimized_grid_generators();
+  grid.minimized_congruences();
+  return grid;
+}
+
+std::string
+current_grid_codec_text(const Grid& grid) {
+  std::ostringstream output;
+  grid.ascii_dump(output);
+  return output.str();
+}
+
+bool
+grid_rejects_codec_fragment(const std::string& text) {
+  Grid destination;
+  std::istringstream input(text);
+  // No state guarantee is documented after a failed load: destroy it only.
+  return !destination.ascii_load(input);
+}
+
+bool
+grid_codec_roundtrips_degenerate_and_lattice_sets() {
+  std::vector<Grid> sources;
+  for (dimension_type dim : {0U, 1U, 3U}) {
+    sources.emplace_back(dim, UNIVERSE);
+    sources.emplace_back(dim, EMPTY);
+  }
+  sources.push_back(current_grid_codec_source());
+  for (const Grid& source : sources) {
+    Grid decoded;
+    std::istringstream input(current_grid_codec_text(source));
+    if (!decoded.ascii_load(input) || !decoded.OK() || decoded != source)
+      return false;
+  }
+  return true;
+}
+
+bool
+grid_codec_rejects_missing_outer_sections_and_states() {
+  const std::string text = current_grid_codec_text(current_grid_codec_source());
+  for (const char* section : {"con_sys", "gen_sys", "dimension_kinds"}) {
+    const std::string token(section);
+    const auto at = text.find(token);
+    if (at == std::string::npos
+        || !grid_rejects_codec_fragment(text.substr(0, at))
+        || !grid_rejects_codec_fragment(text.substr(0, at+token.size())))
+      return false;
+  }
+  return true;
+}
+
+bool
+grid_codec_rejects_unknown_outer_section_and_state_tokens() {
+  const std::string text = current_grid_codec_text(current_grid_codec_source());
+  for (const char* section : {"con_sys", "gen_sys", "dimension_kinds"}) {
+    const std::string token(section);
+    const auto at = text.find(token);
+    if (at == std::string::npos)
+      return false;
+    std::string malformed(text);
+    malformed.replace(at, token.size(), "unrecognized_section");
+    if (!grid_rejects_codec_fragment(malformed))
+      return false;
+    if (token != "dimension_kinds") {
+      const auto value = text.find('(', at+token.size());
+      const auto end = text.find(')', value);
+      if (value == std::string::npos || end == std::string::npos)
+        return false;
+      malformed = text;
+      malformed.replace(value, end-value+1, "(unrecognized_state)");
+      if (!grid_rejects_codec_fragment(malformed))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+grid_codec_rejects_missing_nonnumeric_and_unknown_dimension_kinds() {
+  const std::string text = current_grid_codec_text(current_grid_codec_source());
+  const std::string marker("dimension_kinds");
+  const auto at = text.find(marker);
+  if (at == std::string::npos)
+    return false;
+  const std::string prefix = text.substr(0, at+marker.size())+" ";
+  std::istringstream tail(text.substr(at+marker.size()));
+  std::vector<unsigned int> kinds;
+  unsigned int kind;
+  while (tail >> kind)
+    kinds.push_back(kind);
+  if (kinds.size() != 4)
+    return false;
+  for (const char* invalid : {"not_a_number", "7"})
+    if (!grid_rejects_codec_fragment(prefix+invalid))
+      return false;
+  std::ostringstream incomplete;
+  incomplete << prefix;
+  for (std::size_t i = 0; i+1 < kinds.size(); ++i)
+    incomplete << kinds.at(i) << " ";
+  return grid_rejects_codec_fragment(incomplete.str());
+}
+
+bool
+grid_codec_consumes_one_record_and_replaces_nonempty_destinations() {
+  const std::vector<Grid> sources = {
+    current_grid_codec_source(), Grid(0), Grid(2), Grid(4, EMPTY)
+  };
+  std::ostringstream records;
+  for (const Grid& source : sources)
+    source.ascii_dump(records);
+  records << "END_OF_RECORDS";
+  std::istringstream input(records.str());
+  Grid destination(1);
+  for (const Grid& source : sources) {
+    if (!destination.ascii_load(input) || !destination.OK()
+        || destination != source)
+      return false;
+  }
+  std::string trailer;
+  return bool(input >> trailer) && trailer == "END_OF_RECORDS";
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -628,4 +760,9 @@ BEGIN_MAIN
   DO_TEST(test23);
   DO_TEST(test24);
   DO_TEST(test25);
+  DO_TEST(grid_codec_roundtrips_degenerate_and_lattice_sets);
+  DO_TEST(grid_codec_rejects_missing_outer_sections_and_states);
+  DO_TEST(grid_codec_rejects_unknown_outer_section_and_state_tokens);
+  DO_TEST(grid_codec_rejects_missing_nonnumeric_and_unknown_dimension_kinds);
+  DO_TEST(grid_codec_consumes_one_record_and_replaces_nonempty_destinations);
 END_MAIN
