@@ -380,6 +380,127 @@ bool grid_check_after_replacement_histories() {
     && actual.space_dimension() == 0 && actual.is_universe();
 }
 
+
+// These calls deliberately precede is_empty(), equality, output helpers and
+// any query that could materialize a dual representation.
+template <typename Domain>
+bool check_deferred_nonemptiness_without_mutation(const Domain& value,
+                                                bool expected,
+                                                const char* explanation,
+                                                const char* dump_heading) {
+  std::ostringstream before, after;
+  value.ascii_dump(before);
+  bool actual;
+  std::string diagnostic;
+  {
+    Scoped_Check_Diagnostics capture;
+    actual = value.OK(true);
+    diagnostic = capture.str();
+  }
+  value.ascii_dump(after);
+  std::string expected_diagnostic;
+#ifndef NDEBUG
+  if (!expected)
+    expected_diagnostic = std::string(explanation) + "\n" + dump_heading
+      + "\n" + before.str();
+#else /* defined(NDEBUG) */
+  PPL_USED(explanation);
+  PPL_USED(dump_heading);
+#endif /* !defined(NDEBUG) */
+  if (actual != expected || diagnostic != expected_diagnostic
+      || after.str() != before.str()) {
+    nout << "unexpected deferred OK(true) result=" << actual
+         << ", expected=" << expected << "\nactual diagnostic:\n" << diagnostic
+         << "expected diagnostic:\n" << expected_diagnostic;
+    return false;
+  }
+  return true;
+}
+
+bool constructor_congruence_conflicts_are_checked_without_normalizing_input() {
+  const Variable A(0);
+  Congruence_System impossible, satisfiable;
+  impossible.insert((A %= 0) / 2);
+  impossible.insert((A %= 1) / 2);
+  satisfiable.insert((A %= 1) / 2);
+  satisfiable.insert((A %= 3) / 2);
+  Grid bad(impossible), good(satisfiable);
+  // A cannot be both even and odd; A=1 witnesses the neighboring system.
+  if (!check_deferred_nonemptiness_without_mutation(bad, false,
+        "Unsatisfiable system of congruences!", "Here is the grid under check:")
+      || !check_deferred_nonemptiness_without_mutation(good, true, "", ""))
+    return false;
+  return bad.is_empty() && bad.space_dimension() == 1
+    && good.relation_with(grid_point(A)).implies(Poly_Gen_Relation::subsumes())
+    && !good.relation_with(grid_point(0*A)).implies(Poly_Gen_Relation::subsumes());
+}
+
+bool incremental_congruence_conflicts_are_checked_without_normalizing_input() {
+  const Variable A(0), B(1);
+  Grid bad(3), good(3);
+  bad.add_congruence((A - B %= 0) / 2);
+  bad.add_congruence((A - B %= 1) / 2);
+  good.add_congruence((A - B %= 1) / 2);
+  good.add_congruence((A - B %= 3) / 2);
+  // A-B cannot be both even and odd. (A,B,C)=(1,0,0) is a good witness.
+  if (!check_deferred_nonemptiness_without_mutation(bad, false,
+        "Unsatisfiable system of congruences!", "Here is the grid under check:")
+      || !check_deferred_nonemptiness_without_mutation(good, true, "", ""))
+    return false;
+  return bad.is_empty() && bad.space_dimension() == 3
+    && good.relation_with(grid_point(A)).implies(Poly_Gen_Relation::subsumes())
+    && !good.relation_with(grid_point(A + B)).implies(Poly_Gen_Relation::subsumes());
+}
+
+
+bool recycled_rational_congruence_conflicts_preserve_valid_donors() {
+  const Variable A(0);
+  Congruence_System impossible, satisfiable;
+  impossible.insert(Congruence(2*A == 1));
+  impossible.insert((A %= 0) / 1);
+  satisfiable.insert(Congruence(2*A == 1));
+  satisfiable.insert((2*A %= 1) / 4);
+  impossible.set_space_dimension(2);
+  satisfiable.set_space_dimension(2);
+  Grid bad(impossible, Recycle_Input()), good(satisfiable, Recycle_Input());
+  // A=1/2 cannot also be an integer. The neighbor permits A=1/2, any B.
+  // Recycling promises donor validity, not preservation of donor contents.
+  if (!impossible.OK() || !satisfiable.OK()
+      || !check_deferred_nonemptiness_without_mutation(bad, false,
+        "Unsatisfiable system of congruences!", "Here is the grid under check:")
+      || !check_deferred_nonemptiness_without_mutation(good, true, "", ""))
+    return false;
+  return bad.is_empty() && bad.space_dimension() == 2
+    && good.relation_with(grid_point(A, 2)).implies(Poly_Gen_Relation::subsumes())
+    && !good.relation_with(grid_point(A)).implies(Poly_Gen_Relation::subsumes());
+}
+
+bool deferred_congruence_conflict_copies_and_swaps_keep_independent_owners() {
+  const Variable A(0), B(1);
+  Congruence_System rows;
+  rows.insert((A - B %= 0) / 2);
+  rows.insert((A - B %= 1) / 2);
+  rows.set_space_dimension(3);
+  Grid original(rows), copy(original), replacement(3);
+  replacement.add_congruence(Congruence(A == 4));
+  copy.m_swap(replacement);
+  if (!check_deferred_nonemptiness_without_mutation(original, false,
+        "Unsatisfiable system of congruences!", "Here is the grid under check:")
+      || !check_deferred_nonemptiness_without_mutation(replacement, false,
+        "Unsatisfiable system of congruences!", "Here is the grid under check:")
+      || !check_deferred_nonemptiness_without_mutation(copy, true, "", ""))
+    return false;
+  // The surviving cylinder is A=4, with independently arbitrary B and C.
+  if (!copy.relation_with(grid_point(4*A + 9*B)).implies(Poly_Gen_Relation::subsumes())
+      || copy.relation_with(grid_point(3*A)).implies(Poly_Gen_Relation::subsumes()))
+    return false;
+  original = Grid(1);
+  original.add_congruence(Congruence(A == -7));
+  return replacement.is_empty() && replacement.space_dimension() == 3
+    && copy.relation_with(grid_point(4*A - 2*B)).implies(Poly_Gen_Relation::subsumes())
+    && original.relation_with(grid_point(-7*A)).implies(Poly_Gen_Relation::subsumes());
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -401,4 +522,8 @@ BEGIN_MAIN
   DO_TEST(satisfiable_grid_nonemptiness_checks);
   DO_TEST(latent_empty_grid_check_and_normalization);
   DO_TEST(grid_check_after_replacement_histories);
+  DO_TEST(constructor_congruence_conflicts_are_checked_without_normalizing_input);
+  DO_TEST(incremental_congruence_conflicts_are_checked_without_normalizing_input);
+  DO_TEST(recycled_rational_congruence_conflicts_preserve_valid_donors);
+  DO_TEST(deferred_congruence_conflict_copies_and_swaps_keep_independent_owners);
 END_MAIN
