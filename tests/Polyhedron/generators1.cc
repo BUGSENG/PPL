@@ -20,6 +20,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <string>
+#include <vector>
+#include <sstream>
 
 namespace {
 
@@ -408,6 +411,222 @@ generator_iterator_assignment_rebinds_topology_and_position() {
   return assigned == first.end() && first.OK() && second.OK();
 }
 
+
+Generator
+literal_shift_generator(Generator::Type kind, const Linear_Expression& e,
+                        Representation representation) {
+  switch (kind) {
+  case Generator::POINT: return point(e, 6, representation);
+  case Generator::CLOSURE_POINT: return closure_point(e, 6, representation);
+  case Generator::RAY: return ray(e, representation);
+  case Generator::LINE: return line(e, representation);
+  }
+  throw std::logic_error("unexpected generator kind");
+}
+
+bool
+generator_interior_shift_preserves_coordinates_and_kind() {
+  const Variable x(0), y(1), z(2), w(3), v(4);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (Generator::Type kind : {Generator::POINT, Generator::CLOSURE_POINT,
+                                  Generator::RAY, Generator::LINE}) {
+      const Generator original
+        = literal_shift_generator(kind, 2*x - 3*y + 6*z, representation);
+      Generator actual(original);
+      actual.shift_space_dimensions(y, 2);
+      const Generator expected
+        = literal_shift_generator(kind, 2*x - 3*w + 6*v, representation);
+      if (actual != expected || actual.space_dimension() != 5
+          || actual.type() != kind || actual.coefficient(y) != 0
+          || actual.coefficient(z) != 0 || !actual.OK() || !original.OK())
+        return false;
+      if (original != literal_shift_generator(kind, 2*x - 3*y + 6*z,
+                                               representation))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+generator_tail_and_zero_shifts_preserve_endpoint_kind() {
+  const Variable x(0), y(1), z(2), w(3);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (Generator::Type kind : {Generator::POINT, Generator::CLOSURE_POINT,
+                                  Generator::RAY, Generator::LINE}) {
+      Generator actual
+        = literal_shift_generator(kind, 2*x - 3*y + 6*z, representation);
+      const Generator saved(actual);
+      actual.shift_space_dimensions(x, 0);
+      if (actual != saved || !actual.OK()) return false;
+      actual.shift_space_dimensions(w, 1);
+      const Generator expected
+        = literal_shift_generator(kind, 2*x - 3*y + 6*z + 0*w, representation);
+      if (actual != expected || actual.space_dimension() != 4
+          || actual.type() != kind || actual.coefficient(w) != 0 || !actual.OK())
+        return false;
+      // The epsilon coordinate of a closure point stays outside the
+      // newly appended ambient coordinate.
+      if (kind == Generator::POINT || kind == Generator::CLOSURE_POINT)
+        if (actual.divisor() != 6) return false;
+    }
+  }
+  return true;
+}
+
+bool
+generator_cropping_distinguishes_collapsed_directions() {
+  const Variable x(0), y(1), z(2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    Variables_Set remove_xz(x); remove_xz.insert(z);
+    for (Generator::Type kind : {Generator::POINT, Generator::CLOSURE_POINT}) {
+      Generator actual
+        = literal_shift_generator(kind, 2*x - 3*y + 6*z, representation);
+      if (!actual.remove_space_dimensions(remove_xz)
+          || actual != literal_shift_generator(kind, -3*x, representation)
+          || actual.type() != kind || actual.space_dimension() != 1
+          || !actual.OK()) return false;
+    }
+    for (Generator::Type kind : {Generator::RAY, Generator::LINE}) {
+      Generator actual
+        = literal_shift_generator(kind, 2*x + 0*y, representation);
+      const Generator saved(actual);
+      if (actual.remove_space_dimensions(Variables_Set(x))
+          || !actual.is_point() || actual != point(0*x, representation)
+          || actual.space_dimension() != 1 || !actual.OK() || !saved.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+real_generator_dumps_replace_nnc_and_closed_state() {
+  const Variable x(0), y(1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (Generator::Type kind : {Generator::POINT, Generator::RAY,
+                                  Generator::LINE}) {
+      const Generator original
+        = literal_shift_generator(kind, 2*x - 3*y, representation);
+      std::ostringstream dump; original.ascii_dump(dump);
+      const std::string original_dump = dump.str();
+      const Representation other = representation == DENSE ? SPARSE : DENSE;
+      Generator actual = closure_point(7*x - 11*y, 5, other);
+      std::istringstream input(original_dump);
+      if (!actual.ascii_load(input) || actual != original
+          || actual.type() != kind || actual.space_dimension() != 2
+          || !actual.OK()) return false;
+      const Generator boundary = closure_point(2*x - 3*y, 6, representation);
+      std::ostringstream boundary_dump; boundary.ascii_dump(boundary_dump);
+      std::istringstream second_input(boundary_dump.str());
+      if (!actual.ascii_load(second_input) || actual != boundary
+          || !actual.is_closure_point() || actual.space_dimension() != 2
+          || actual.divisor() != 6 || !actual.OK()) return false;
+      std::ostringstream after; original.ascii_dump(after);
+      if (after.str() != original_dump || !original.OK()) return false;
+    }
+  }
+  return true;
+}
+
+
+bool closure_point_negative_divisors_normalize_literal_rational_coordinates() {
+  const Variable A(0), B(1), C(2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    const Linear_Expression expression(7*A-11*B+0*C, representation), saved(expression);
+    const Generator value = closure_point(expression, -6, representation);
+    if (!value.OK() || !value.is_closure_point() || value.space_dimension() != 3
+        || value.divisor() <= 0 || 6*value.coefficient(A) != -7*value.divisor()
+        || 6*value.coefficient(B) != 11*value.divisor() || value.coefficient(C) != 0
+        || !expression.is_equal_to(saved)) return false;
+    const Generator opposite = closure_point(-7*A+11*B+0*C, 6, representation);
+    if (!value.is_equivalent_to(opposite)) return false;
+  }
+  return true;
+}
+bool generator_equivalence_respects_ambient_dimensions_kind_and_oriented_scaling() {
+  const Variable A(0), B(1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    const auto other = representation == DENSE ? SPARSE : DENSE;
+    for (const Generator& original : {point(2*A-B, 3, representation),
+         closure_point(2*A-B, 3, representation), ray(2*A-B, representation),
+         line(2*A-B, representation)}) {
+      const Generator larger(original, dimension_type(3), other);
+      if (original.is_equivalent_to(larger) || larger.is_equivalent_to(original)
+          || !original.OK() || !larger.OK()) return false;
+      const Generator copied(original, other);
+      if (!original.is_equivalent_to(copied) || !copied.is_equivalent_to(original)) return false;
+    }
+    const Generator forward = ray(2*A-B, representation);
+    const Generator reversed = ray(-2*A+B, other);
+    if (forward.is_equivalent_to(reversed)
+        || !forward.is_equivalent_to(ray(6*A-3*B, other))
+        || !line(2*A-B, representation).is_equivalent_to(line(-6*A+3*B, other))
+        || point(2*A-B, 3, representation).is_equivalent_to(
+             closure_point(2*A-B, 3, other))) return false;
+  }
+  return true;
+}
+bool negative_divisor_closure_points_form_literal_half_open_segments() {
+  const Variable A(0), B(1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    Generator_System generators(representation);
+    generators.insert(closure_point(2*A+B, -2, representation));
+    generators.insert(point(6*A-B, 2, representation));
+    const NNC_Polyhedron actual(generators);
+    NNC_Polyhedron expected(2);
+    expected.add_constraint(A > -1); expected.add_constraint(A <= 3);
+    expected.add_constraint(2*B == -1);
+    if (actual != expected || !actual.OK() || !generators.OK()) return false;
+    NNC_Polyhedron closed(actual); closed.topological_closure_assign();
+    NNC_Polyhedron expected_closed(2);
+    expected_closed.add_constraint(A >= -1); expected_closed.add_constraint(A <= 3);
+    expected_closed.add_constraint(2*B == -1);
+    if (closed != expected_closed || actual != expected) return false;
+  }
+  return true;
+}
+
+template <typename Row, typename Fresh>
+bool every_incomplete_literal_row_dump(const Row& source, Fresh fresh) {
+  std::ostringstream dump; source.ascii_dump(dump);
+  std::istringstream tokenizer(dump.str());
+  std::vector<std::string> tokens;
+  for (std::string token; tokenizer >> token; ) tokens.push_back(token);
+  if (tokens.empty() || !source.OK()) return false;
+  std::string complete;
+  for (const auto& token : tokens) complete += token + " ";
+  Row restored = fresh();
+  std::istringstream input(complete + " literal_row_boundary_sentinel");
+  std::string sentinel, extra;
+  if (!restored.ascii_load(input) || !restored.OK()
+      || !restored.is_equivalent_to(source)
+      || !(input >> sentinel) || sentinel != "literal_row_boundary_sentinel"
+      || (input >> extra)) return false;
+  std::string prefix;
+  for (const auto& token : tokens) {
+    Row rejected = fresh();
+    std::istringstream interrupted(prefix);
+    if (rejected.ascii_load(interrupted)) return false;
+    // No reads of the failed result: only destruction follows this scope.
+    prefix += token + " ";
+  }
+  return source.OK();
+}
+
+bool generator_authentic_token_prefixes_reject_interrupted_signed_rows() {
+  const Variable A(0), B(1), C(2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    const auto fresh = [=]() { return point(representation); };
+    for (const Generator& source : {point(-7*A+11*B+0*C, 6, representation),
+         closure_point(7*A-11*B+0*C, -6, representation),
+         ray(-7*A+11*B+0*C, representation), line(-7*A+11*B+0*C, representation)}) {
+      if (!every_incomplete_literal_row_dump(source, fresh)) return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -425,4 +644,12 @@ BEGIN_MAIN
   DO_TEST(generator_system_representation_preserves_rational_halfplane);
   DO_TEST(generator_system_conversion_preserves_open_segment);
   DO_TEST(generator_iterator_assignment_rebinds_topology_and_position);
+  DO_TEST(generator_interior_shift_preserves_coordinates_and_kind);
+  DO_TEST(generator_tail_and_zero_shifts_preserve_endpoint_kind);
+  DO_TEST(generator_cropping_distinguishes_collapsed_directions);
+  DO_TEST(real_generator_dumps_replace_nnc_and_closed_state);
+  DO_TEST(closure_point_negative_divisors_normalize_literal_rational_coordinates);
+  DO_TEST(generator_equivalence_respects_ambient_dimensions_kind_and_oriented_scaling);
+  DO_TEST(negative_divisor_closure_points_form_literal_half_open_segments);
+  DO_TEST(generator_authentic_token_prefixes_reject_interrupted_signed_rows);
 END_MAIN
