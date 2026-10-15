@@ -1192,6 +1192,296 @@ sparse_zero_shift_and_full_delete_at_tree_size_boundaries() {
   return true;
 }
 
+
+class Scoped_Row_Diagnostic {
+  std::streambuf* original;
+public:
+  explicit Scoped_Row_Diagnostic(std::ostream& output)
+    : original(std::cerr.rdbuf(output.rdbuf())) {
+  }
+  ~Scoped_Row_Diagnostic() {
+    std::cerr.rdbuf(original);
+  }
+};
+
+bool
+sparse_row_default_diagnostics_preserve_coefficients() {
+  Sparse_Row row(6);
+  row[0] = 7;
+  row[2] = -3;
+  row[5] = 0;
+  std::ostringstream machine;
+  {
+    Scoped_Row_Diagnostic capture(machine);
+    row.ascii_dump();
+  }
+  Sparse_Row restored(1);
+  restored[0] = 99;
+  std::istringstream input(machine.str());
+  if (!restored.ascii_load(input) || restored.size() != 6 || !restored.OK()) {
+    return false;
+  }
+  for (dimension_type i = 0; i != 6; ++i) {
+    const Coefficient expected = i == 0 ? 7 : i == 2 ? -3 : 0;
+    if (restored.get(i) != expected || row.get(i) != expected) {
+      return false;
+    }
+  }
+  std::ostringstream human;
+  {
+    Scoped_Row_Diagnostic capture(human);
+    row.print();
+  }
+  return human.str().find("No user level output operator defined")
+           != std::string::npos
+    && human.str().find("Sparse_Row") != std::string::npos && row.OK();
+}
+
+
+bool
+sparse_capacity_copy_coefficients_remain_independently_owned() {
+  const std::vector<Coefficient> values = {0, 11, 0, -7, 0, 13, 0};
+  Sparse_Row donor = literal_sparse_row(values);
+  donor.insert(0, Coefficient(0));
+  donor.insert(4, Coefficient(0));
+  for (dimension_type capacity : {dimension_type(7), dimension_type(12),
+                                  dimension_type(31)}) {
+    Sparse_Row copied(donor, capacity);
+    if (!check_row_values(copied, values))
+      return false;
+    copied[1] = -101;
+    copied.reset(3);
+    if (!check_row_values(copied, {0, -101, 0, 0, 0, 13, 0})
+        || !check_row_values(donor, values))
+      return false;
+  }
+  return check_row_values(donor, values);
+}
+
+bool
+sparse_sized_copies_truncate_at_each_literal_prefix() {
+  const std::vector<Coefficient> values = {0, 11, 0, -7, 0, 13, 0};
+  Sparse_Row donor = literal_sparse_row(values);
+  donor.insert(0, Coefficient(0));
+  donor.insert(4, Coefficient(0));
+  for (dimension_type size : {dimension_type(0), dimension_type(1),
+                              dimension_type(3), dimension_type(5),
+                              dimension_type(7)}) {
+    Sparse_Row copied(donor, size, size + 3);
+    std::vector<Coefficient> expected(values.begin(), values.begin() + size);
+    if (!check_row_values(copied, expected))
+      return false;
+    copied.resize(9);
+    expected.resize(9);
+    if (!check_row_values(copied, expected)
+        || !check_row_values(donor, values))
+      return false;
+  }
+  return true;
+}
+
+bool
+sparse_sized_copies_extend_with_independent_zero_coordinates() {
+  const std::vector<Coefficient> values = {5, 0, -11, 0, 0, 17};
+  Sparse_Row donor = literal_sparse_row(values);
+  donor.insert(1, Coefficient(0));
+  for (dimension_type size : {dimension_type(7), dimension_type(10),
+                              dimension_type(17)}) {
+    Sparse_Row copied(donor, size, size + 2);
+    std::vector<Coefficient> expected(values);
+    expected.resize(size);
+    if (!check_row_values(copied, expected))
+      return false;
+    copied[size - 1] = -19;
+    expected.back() = -19;
+    donor[0] = 23;
+    if (!check_row_values(copied, expected)
+        || !check_row_values(donor, {23, 0, -11, 0, 0, 17}))
+      return false;
+    donor[0] = 5;
+  }
+  return true;
+}
+
+bool
+sparse_empty_copy_capacity_and_dimension_recovery() {
+  const Sparse_Row donor;
+  Sparse_Row empty_copy(donor, 0);
+  Sparse_Row zero_copy(donor, 0, 0);
+  Sparse_Row enlarged(donor, 8, 11);
+  if (!check_row_values(empty_copy, {})
+      || !check_row_values(zero_copy, {})
+      || !check_row_values(enlarged, std::vector<Coefficient>(8)))
+    return false;
+  empty_copy.resize(5);
+  zero_copy.resize(3);
+  empty_copy[4] = 31;
+  zero_copy[0] = -37;
+  enlarged[6] = 41;
+  return check_row_values(empty_copy, {0, 0, 0, 0, 31})
+    && check_row_values(zero_copy, {-37, 0, 0})
+    && check_row_values(enlarged, {0, 0, 0, 0, 0, 0, 41, 0})
+    && check_row_values(donor, {});
+}
+
+bool
+sparse_assignment_replaces_owned_values_and_reuses_empty_donors() {
+  const Sparse_Row donor = literal_sparse_row({0, -7, 0, 11, 0, 13});
+  Sparse_Row assigned = literal_sparse_row({19, 0, -23});
+  assigned = donor;
+  if (!check_row_values(assigned, {0, -7, 0, 11, 0, 13}))
+    return false;
+  assigned[1] = 29;
+  assigned.reset(5);
+  if (!check_row_values(donor, {0, -7, 0, 11, 0, 13}))
+    return false;
+  const Sparse_Row empty(9);
+  assigned = empty;
+  if (!check_row_values(assigned, std::vector<Coefficient>(9)))
+    return false;
+  assigned[8] = -31;
+  return check_row_values(assigned, {0, 0, 0, 0, 0, 0, 0, 0, -31})
+    && check_row_values(empty, std::vector<Coefficient>(9))
+    && check_row_values(donor, {0, -7, 0, 11, 0, 13});
+}
+
+bool
+sparse_default_mutable_cursor_is_assigned_before_observation() {
+  Sparse_Row row = literal_sparse_row({0, 5, 0, -7, 0, 0, 11});
+  Sparse_Row::iterator cursor;
+  // A default cursor is only assigned or destroyed, never observed.
+  cursor = row.begin();
+  if (cursor == row.end() || cursor.index() != 1 || *cursor != 5)
+    return false;
+  Sparse_Row::iterator other = row.find(6);
+  cursor.m_swap(other);
+  if (cursor.index() != 6 || *cursor != 11
+      || other.index() != 1 || *other != 5)
+    return false;
+  *cursor = -13;
+  cursor = row.end();
+  if (cursor != row.end())
+    return false;
+  cursor = row.find(3);
+  Sparse_Row::iterator snapshot(cursor);
+  ++cursor;
+  if (snapshot.index() != 3 || *snapshot != -7
+      || cursor.index() != 6 || *cursor != -13)
+    return false;
+  const Sparse_Row::iterator stable(snapshot);
+  return *stable == -7 && check_row_values(row, {0, 5, 0, -7, 0, 0, -13});
+}
+
+bool
+sparse_default_const_cursor_accepts_live_assignment_and_swap() {
+  Sparse_Row row = literal_sparse_row({0, 5, 0, -7, 0, 0, 11});
+  const Sparse_Row& view = row;
+  Sparse_Row::const_iterator cursor;
+  cursor = row.find(3);
+  if (cursor == view.end() || cursor.index() != 3 || *cursor != -7)
+    return false;
+  Sparse_Row::const_iterator other;
+  other = view.find(6);
+  cursor.m_swap(other);
+  if (cursor.index() != 6 || *cursor != 11
+      || other.index() != 3 || *other != -7)
+    return false;
+  cursor = view.end();
+  --cursor;
+  const Sparse_Row::const_iterator snapshot(cursor);
+  if (cursor.index() != 6 || *cursor != 11
+      || snapshot.index() != 6 || *snapshot != 11)
+    return false;
+  cursor = view.begin();
+  return cursor.index() == 1 && *cursor == 5
+    && check_row_values(view, {0, 5, 0, -7, 0, 0, 11});
+}
+
+bool
+sparse_cached_end_references_follow_only_their_live_owner() {
+  Sparse_Row donor = literal_sparse_row({0, 5, 0, -7, 0, 0, 11, 0});
+  Sparse_Row copied(donor);
+  const Sparse_Row& donor_view = donor;
+  const Sparse_Row& copied_view = copied;
+  const Sparse_Row::iterator& mutable_end = donor.end();
+  const Sparse_Row::const_iterator& const_end = donor_view.end();
+  const Sparse_Row::const_iterator& copied_end = copied_view.end();
+  donor.insert(7, Coefficient(13));
+  donor.reset(1);
+  if (&mutable_end != &donor.end() || &const_end != &donor_view.end()
+      || donor.find(1) != mutable_end
+      || copied_view.find(7) != copied_end
+      || !check_row_values(copied, {0, 5, 0, -7, 0, 0, 11, 0}))
+    return false;
+  donor.clear();
+  if (donor.begin() != mutable_end || donor_view.begin() != const_end
+      || copied_view.find(1) == copied_end)
+    return false;
+  donor.insert(2, Coefficient(-17));
+  return donor_view.find(7) == const_end
+    && donor.find(2) != mutable_end
+    && copied_view.find(7) == copied_end
+    && check_row_values(donor, {0, 0, -17, 0, 0, 0, 0, 0})
+    && check_row_values(copied, {0, 5, 0, -7, 0, 0, 11, 0});
+}
+
+struct Sparse_Storage_Product {
+  void operator()(Coefficient& x,
+                  Coefficient_traits::const_reference y) const {
+    x *= y;
+  }
+};
+
+struct Sparse_Storage_Zero {
+  void operator()(Coefficient& x) const {
+    x = 0;
+  }
+  void operator()(Coefficient& x,
+                  Coefficient_traits::const_reference) const {
+    x = 0;
+  }
+};
+
+bool
+sparse_first_support_product_erases_zero_right_tail() {
+  Sparse_Row left = literal_sparse_row({0, 2, 0, 0, -5, 0, 0, 7});
+  const Sparse_Row right = literal_sparse_row({0, -3, 0, 0, 0, 0, 0, 0});
+  left.combine_needs_first(right, Sparse_Storage_Zero(),
+                           Sparse_Storage_Product());
+  return check_row_values(left, {0, -6, 0, 0, 0, 0, 0, 0})
+    && check_row_values(right, {0, -3, 0, 0, 0, 0, 0, 0});
+}
+
+bool
+sparse_general_product_erases_unmatched_left_suffix() {
+  Sparse_Row left = literal_sparse_row({0, 2, 0, 0, -5, 0, 0, 7});
+  const Sparse_Row right = literal_sparse_row({0, -3, 0, 0, 0, 0, 0, 0});
+  left.combine(right, Sparse_Storage_Zero(), Sparse_Storage_Product(),
+                Sparse_Storage_Zero());
+  return check_row_values(left, {0, -6, 0, 0, 0, 0, 0, 0})
+    && check_row_values(right, {0, -3, 0, 0, 0, 0, 0, 0});
+}
+
+bool
+sparse_general_product_erases_unmatched_right_suffix() {
+  Sparse_Row left = literal_sparse_row({0, 2, 0, 0, 0, 0, 0, 0});
+  const Sparse_Row right = literal_sparse_row({0, -3, 0, 0, -5, 0, 0, 7});
+  left.combine(right, Sparse_Storage_Zero(), Sparse_Storage_Product(),
+                Sparse_Storage_Zero());
+  return check_row_values(left, {0, -6, 0, 0, 0, 0, 0, 0})
+    && check_row_values(right, {0, -3, 0, 0, -5, 0, 0, 7});
+}
+
+bool
+sparse_general_product_of_disjoint_supports_is_zero() {
+  Sparse_Row left = literal_sparse_row({0, 2, 0, 0, 0, -5, 0, 0});
+  const Sparse_Row right = literal_sparse_row({0, 0, 0, -3, 0, 0, 0, 7});
+  left.combine(right, Sparse_Storage_Zero(), Sparse_Storage_Product(),
+                Sparse_Storage_Zero());
+  return check_row_values(left, std::vector<Coefficient>(8))
+    && check_row_values(right, {0, 0, 0, -3, 0, 0, 0, 7});
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1227,6 +1517,19 @@ BEGIN_MAIN
   DO_TEST(sparse_ascii_replacement_retains_explicit_zeroes);
   DO_TEST(sparse_hinted_queries_through_growth_and_compaction);
   DO_TEST(sparse_zero_shift_and_full_delete_at_tree_size_boundaries);
+  DO_TEST(sparse_row_default_diagnostics_preserve_coefficients);
+  DO_TEST(sparse_capacity_copy_coefficients_remain_independently_owned);
+  DO_TEST(sparse_sized_copies_truncate_at_each_literal_prefix);
+  DO_TEST(sparse_sized_copies_extend_with_independent_zero_coordinates);
+  DO_TEST(sparse_empty_copy_capacity_and_dimension_recovery);
+  DO_TEST(sparse_assignment_replaces_owned_values_and_reuses_empty_donors);
+  DO_TEST(sparse_default_mutable_cursor_is_assigned_before_observation);
+  DO_TEST(sparse_default_const_cursor_accepts_live_assignment_and_swap);
+  DO_TEST(sparse_cached_end_references_follow_only_their_live_owner);
+  DO_TEST(sparse_first_support_product_erases_zero_right_tail);
+  DO_TEST(sparse_general_product_erases_unmatched_left_suffix);
+  DO_TEST(sparse_general_product_erases_unmatched_right_suffix);
+  DO_TEST(sparse_general_product_of_disjoint_supports_is_zero);
 END_MAIN
 
 #else // !PPL_USE_SPARSE_MATRIX
