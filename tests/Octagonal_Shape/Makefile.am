@@ -329,3 +329,6 @@ $(top_builddir)/src/libppl.la:
 
 check_PROGRAMS += systemdimension1
 systemdimension1_SOURCES = systemdimension1.cc
+
+check_PROGRAMS += rejectioncontracts1
+rejectioncontracts1_SOURCES = rejectioncontracts1.cc
