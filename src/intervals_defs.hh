@@ -110,19 +110,22 @@ operator-(I_Result a, I_Result b) {
 template <typename Criteria, typename T>
 struct Use_By_Ref;
 
-struct Use_Slow_Copy;
+//! Borrows when Slow_Copy<T>::value is true, and owns a copy otherwise.
+struct Use_Slow_Copy {};
 template <typename T>
 struct Use_By_Ref<Use_Slow_Copy, T>
   : public Bool<Slow_Copy<T>::value> {
 };
 
-struct By_Value;
+//! Stores an owned snapshot of the cutoff value.
+struct By_Value {};
 template <typename T>
 struct Use_By_Ref<By_Value, T>
   : public False {
 };
 
-struct By_Ref;
+//! Borrows the cutoff, which must remain alive throughout every constraint use.
+struct By_Ref {};
 template <typename T>
 struct Use_By_Ref<By_Ref, T>
   : public True {
