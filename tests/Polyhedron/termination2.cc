@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 #include <array>
 
@@ -816,6 +817,354 @@ appended_transition_systems() {
     && check_appended_transition<NNC_Polyhedron>(true);
 }
 
+
+// These declared Constraint_System entry points are exercised directly: the
+// pointset wrappers can select different overloads. Variables are ordered as
+// (new x, old x), while the result coordinates are (slope, constant).
+Constraint_System
+closed_countdown_constraints(int guard, int decrement) {
+  const Variable new_x(0), old_x(1);
+  Constraint_System relation;
+  relation.insert(old_x >= guard);
+  relation.insert(new_x - old_x + decrement >= 0);
+  relation.insert(old_x - new_x - decrement >= 0);
+  return relation;
+}
+
+bool
+direct_ms_ranking_countdown_spaces() {
+  const Variable a(0), c(1);
+  for (int decrement : {1, 2}) {
+    const Constraint_System relation = closed_countdown_constraints(3, decrement);
+    const Constraint_System saved(relation);
+    C_Polyhedron actual(5, EMPTY), expected(2);
+    // f(x)-f(x-d)=a*d, and min_{x>=3}(a*x+c)=3*a+c
+    // when a>=0. Unit decrease already entails positive slope.
+    expected.add_constraint(decrement*a >= 1);
+    expected.add_constraint(3*a + c >= 0);
+    Implementation::Termination::all_affine_ranking_functions_MS(relation,
+                                                                actual);
+    if (actual != expected || actual.space_dimension() != 2 || !actual.OK()
+        || C_Polyhedron(relation) != C_Polyhedron(saved)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+direct_ms_quasi_countdown_spaces() {
+  const Variable a(0), c(1);
+  for (int guard : {-2, 1}) {
+    const Constraint_System relation = closed_countdown_constraints(guard, 2);
+    C_Polyhedron decreasing(4, EMPTY), bounded(5, EMPTY);
+    C_Polyhedron expected_decreasing(2), expected_bounded(2);
+    // Decrease and boundedness are separate universal obligations: D has
+    // 2*a>=1, whereas B permits slope zero and requires guard*a+c>=0.
+    expected_decreasing.add_constraint(2*a >= 1);
+    expected_bounded.add_constraint(a >= 0);
+    expected_bounded.add_constraint(guard*a + c >= 0);
+    Implementation::Termination::all_affine_quasi_ranking_functions_MS(
+      relation, decreasing, bounded);
+    if (decreasing != expected_decreasing || bounded != expected_bounded
+        || decreasing.space_dimension() != 2 || bounded.space_dimension() != 2
+        || !decreasing.OK() || !bounded.OK()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+direct_ms_identity_has_no_decreasing_affine_function() {
+  const Variable a(0), c(1);
+  const Constraint_System relation = closed_countdown_constraints(1, 0);
+  C_Polyhedron ranking(4), decreasing(3), bounded(5, EMPTY);
+  C_Polyhedron expected_bounded(2);
+  expected_bounded.add_constraint(a >= 0);
+  expected_bounded.add_constraint(a + c >= 0);
+  // An identity transition gives f(x)-f(x')=0 for every affine function,
+  // so unit decrease is impossible, even though bounded functions exist.
+  Implementation::Termination::all_affine_ranking_functions_MS(relation,
+                                                              ranking);
+  Implementation::Termination::all_affine_quasi_ranking_functions_MS(
+    relation, decreasing, bounded);
+  return ranking.space_dimension() == 2 && ranking.is_empty()
+    && decreasing.space_dimension() == 2 && decreasing.is_empty()
+    && bounded == expected_bounded
+    && ranking.OK() && decreasing.OK() && bounded.OK();
+}
+
+bool
+direct_ms_empty_constraints_make_both_obligations_vacuous() {
+  const Variable old_x(1);
+  for (bool constant_contradiction : {false, true}) {
+    Constraint_System relation = closed_countdown_constraints(1, 1);
+    if (constant_contradiction) {
+      relation.insert(Linear_Expression(0) >= 1);
+    }
+    else {
+      relation.insert(old_x <= 0);
+    }
+    C_Polyhedron ranking(5, EMPTY), decreasing(4, EMPTY), bounded(3, EMPTY);
+    Implementation::Termination::all_affine_ranking_functions_MS(relation,
+                                                                ranking);
+    Implementation::Termination::all_affine_quasi_ranking_functions_MS(
+      relation, decreasing, bounded);
+    // There are no transitions: both universally quantified conditions
+    // hold for every (a,c), including negative slopes and constants.
+    if (ranking.space_dimension() != 2 || !ranking.is_universe()
+        || decreasing.space_dimension() != 2 || !decreasing.is_universe()
+        || bounded.space_dimension() != 2 || !bounded.is_universe()
+        || !ranking.OK() || !decreasing.OK() || !bounded.OK()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+
+// An odd-dimensional relation cannot be partitioned into equally many
+// primed and unprimed coordinates. Rejection must preserve sets and outputs.
+template <typename PSET, typename Operation, typename Untouched>
+bool
+ranking_rejects_odd_dimensions_for(Operation operation, Untouched untouched) {
+  for (dimension_type dim : {1U, 3U, 5U}) {
+    for (unsigned state = 0; state != 3; ++state) {
+      PSET input(dim, state == 0 ? EMPTY : UNIVERSE);
+      if (state == 2) {
+        input.add_constraint(Variable(0) >= 0);
+        input.add_constraint(Variable(0) <= 2);
+      }
+      const C_Polyhedron literal(input);
+      bool caught = false;
+      try { operation(input); }
+      catch (const std::invalid_argument&) { caught = true; }
+      if (!caught || !untouched() || input.space_dimension() != dim
+          || !input.OK() || C_Polyhedron(input) != literal)
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename Operation, typename Untouched>
+bool
+ranking_rejects_odd_dimensions(Operation operation, Untouched untouched) {
+  return ranking_rejects_odd_dimensions_for<C_Polyhedron>(operation, untouched)
+    && ranking_rejects_odd_dimensions_for<NNC_Polyhedron>(operation, untouched);
+}
+
+// The split representation requires after_dim=2*before_dim, including when
+// either set is empty. The (0,1) and (1,0) cases test both zero-dimension sides.
+template <typename PSET, typename Operation, typename Untouched>
+bool
+ranking_rejects_split_dimensions_for(Operation operation, Untouched untouched) {
+  struct Dimensions {
+    dimension_type before;
+    dimension_type after;
+  };
+  const Dimensions dimensions[] = {
+    {0, 1}, {1, 0}, {1, 1}, {1, 3}, {2, 3}, {2, 5}
+  };
+  for (const auto& pair : dimensions) {
+    for (Degenerate_Element before_kind : {EMPTY, UNIVERSE}) {
+      for (Degenerate_Element after_kind : {EMPTY, UNIVERSE}) {
+        const PSET before(pair.before, before_kind), after(pair.after, after_kind);
+        const C_Polyhedron saved_before(before), saved_after(after);
+        bool caught = false;
+        try { operation(before, after); }
+        catch (const std::invalid_argument&) { caught = true; }
+        if (!caught || !untouched() || before.space_dimension() != pair.before
+            || after.space_dimension() != pair.after || !before.OK() || !after.OK()
+            || C_Polyhedron(before) != saved_before
+            || C_Polyhedron(after) != saved_after)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename Operation, typename Untouched>
+bool
+ranking_rejects_split_dimensions(Operation operation, Untouched untouched) {
+  return ranking_rejects_split_dimensions_for<C_Polyhedron>(operation, untouched)
+    && ranking_rejects_split_dimensions_for<NNC_Polyhedron>(operation, untouched);
+}
+
+C_Polyhedron
+ranking_valid_countdown_relation() {
+  const Variable next(0), old(1);
+  C_Polyhedron relation(2);
+  relation.add_constraint(old >= 0);
+  relation.add_constraint(next == old-1);
+  return relation;
+}
+
+C_Polyhedron
+ranking_valid_countdown_before() {
+  C_Polyhedron before(1);
+  before.add_constraint(Variable(0) >= 0);
+  return before;
+}
+
+C_Polyhedron
+ranking_valid_countdown_after() {
+  C_Polyhedron after(2);
+  after.add_constraint(Variable(0) == Variable(1)-1);
+  return after;
+}
+
+bool
+ms_decision_rejects_odd_dimensions() {
+  const bool rejected = ranking_rejects_odd_dimensions(
+    [](const auto& input) { termination_test_MS(input); },
+    []() { return true; });
+  return rejected && termination_test_MS(ranking_valid_countdown_relation());
+}
+
+bool
+ms_witness_rejection_preserves_output_odd() {
+  Generator witness = point(3*Variable(0)+5*Variable(1)+7*Variable(2));
+  const Generator saved(witness);
+  const bool rejected = ranking_rejects_odd_dimensions(
+    [&witness](const auto& input) { one_affine_ranking_function_MS(input, witness); },
+    [&witness, &saved]() { return witness == saved; });
+  C_Polyhedron expected(2);
+  expected.add_constraint(Variable(0) >= 1);
+  expected.add_constraint(Variable(1) >= 0);
+  return rejected && one_affine_ranking_function_MS(ranking_valid_countdown_relation(), witness)
+    && witness.is_point() && witness.space_dimension() == 2
+    && expected.relation_with(witness).implies(Poly_Gen_Relation::subsumes());
+}
+
+bool
+ms_space_rejection_preserves_output_odd() {
+  C_Polyhedron space(3);
+  space.add_constraint(Variable(0) == 7);
+  const C_Polyhedron saved(space);
+  const bool rejected = ranking_rejects_odd_dimensions(
+    [&space](const auto& input) { all_affine_ranking_functions_MS(input, space); },
+    [&space, &saved]() { return space == saved; });
+  C_Polyhedron expected(2);
+  expected.add_constraint(Variable(0) >= 1);
+  expected.add_constraint(Variable(1) >= 0);
+  all_affine_ranking_functions_MS(ranking_valid_countdown_relation(), space);
+  return rejected && space.OK() && space.space_dimension() == 2
+    && space == expected;
+}
+
+bool
+ms_decision_rejects_split_dimensions() {
+  const bool rejected = ranking_rejects_split_dimensions(
+    [](const auto& before, const auto& after) { termination_test_MS_2(before, after); },
+    []() { return true; });
+  return rejected && termination_test_MS_2(ranking_valid_countdown_before(), ranking_valid_countdown_after());
+}
+
+bool
+ms_witness_rejection_preserves_output_split() {
+  Generator witness = point(3*Variable(0)+5*Variable(1)+7*Variable(2));
+  const Generator saved(witness);
+  const bool rejected = ranking_rejects_split_dimensions(
+    [&witness](const auto& before, const auto& after) { one_affine_ranking_function_MS_2(before, after, witness); },
+    [&witness, &saved]() { return witness == saved; });
+  C_Polyhedron expected(2);
+  expected.add_constraint(Variable(0) >= 1);
+  expected.add_constraint(Variable(1) >= 0);
+  return rejected && one_affine_ranking_function_MS_2(ranking_valid_countdown_before(), ranking_valid_countdown_after(), witness)
+    && witness.is_point() && witness.space_dimension() == 2
+    && expected.relation_with(witness).implies(Poly_Gen_Relation::subsumes());
+}
+
+bool
+ms_space_rejection_preserves_output_split() {
+  C_Polyhedron space(3);
+  space.add_constraint(Variable(0) == 7);
+  const C_Polyhedron saved(space);
+  const bool rejected = ranking_rejects_split_dimensions(
+    [&space](const auto& before, const auto& after) { all_affine_ranking_functions_MS_2(before, after, space); },
+    [&space, &saved]() { return space == saved; });
+  C_Polyhedron expected(2);
+  expected.add_constraint(Variable(0) >= 1);
+  expected.add_constraint(Variable(1) >= 0);
+  all_affine_ranking_functions_MS_2(ranking_valid_countdown_before(), ranking_valid_countdown_after(), space);
+  return rejected && space.OK() && space.space_dimension() == 2
+    && space == expected;
+}
+
+
+// Complete coefficient-space oracle for a rational guarded translation.
+// Direction -1: x>=b, x'=x-step. Direction +1: x<=b, x'=x+step.
+template <typename PSET>
+bool
+ranking_guarded_ray_coefficients_for(int direction) {
+  const Variable next(0), old(1), slope(0), constant(1);
+  struct Rational_Step {
+    int numerator;
+    int denominator;
+  };
+  const Rational_Step steps[] = {{1, 1}, {2, 1}, {1, 2}};
+  for (const auto& step : steps) {
+    const int n = step.numerator, d = step.denominator;
+    for (int b : {-2, 0, 3}) {
+      Constraint_System before_cs, after_cs, relation_cs;
+      before_cs.insert(direction < 0 ? next >= b : next <= b);
+      after_cs.insert(d*next == d*old+direction*n);
+      relation_cs.insert(direction < 0 ? old >= b : old <= b);
+      relation_cs.insert(d*next == d*old+direction*n);
+      const PSET before(before_cs), after(after_cs), relation(relation_cs);
+      const C_Polyhedron saved_before(before), saved_after(after),
+        saved_relation(relation);
+      C_Polyhedron expected(2);
+      expected.add_constraint(-direction*n*slope >= d);
+      expected.add_constraint(b*slope+constant >= 0);
+      for (bool split : {false, true}) {
+        C_Polyhedron actual(5, EMPTY);
+        Generator witness = point(3*Variable(0)+5*Variable(1)+7*Variable(2));
+        if (split) {
+          all_affine_ranking_functions_MS_2(before, after, actual);
+        }
+        else {
+          all_affine_ranking_functions_MS(relation, actual);
+        }
+        const bool decision = split ? termination_test_MS_2(before, after)
+                                    : termination_test_MS(relation);
+        const bool found = split ? one_affine_ranking_function_MS_2(before, after, witness)
+                                 : one_affine_ranking_function_MS(relation, witness);
+        if (!decision || !found || actual.space_dimension() != 2
+            || actual != expected || !actual.OK() || !witness.is_point()
+            || witness.space_dimension() != 2
+            || !expected.relation_with(witness)
+                 .implies(Poly_Gen_Relation::subsumes())
+            || !before.OK() || !after.OK() || !relation.OK()
+            || C_Polyhedron(before) != saved_before
+            || C_Polyhedron(after) != saved_after
+            || C_Polyhedron(relation) != saved_relation)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+ms_descending_ray_coefficients() {
+  return ranking_guarded_ray_coefficients_for<C_Polyhedron>(-1)
+    && ranking_guarded_ray_coefficients_for<NNC_Polyhedron>(-1)
+    && ranking_guarded_ray_coefficients_for<BD_Shape<mpq_class>>(-1)
+    && ranking_guarded_ray_coefficients_for<Octagonal_Shape<mpq_class>>(-1);
+}
+
+bool
+ms_ascending_ray_coefficients() {
+  return ranking_guarded_ray_coefficients_for<C_Polyhedron>(1)
+    && ranking_guarded_ray_coefficients_for<NNC_Polyhedron>(1)
+    && ranking_guarded_ray_coefficients_for<BD_Shape<mpq_class>>(1)
+    && ranking_guarded_ray_coefficients_for<Octagonal_Shape<mpq_class>>(1);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -842,4 +1191,16 @@ BEGIN_MAIN
   DO_TEST(ms_quasi_zero_dimensions);
   DO_TEST(ms_quasi_dimension_errors);
   DO_TEST(appended_transition_systems);
+  DO_TEST(direct_ms_ranking_countdown_spaces);
+  DO_TEST(direct_ms_quasi_countdown_spaces);
+  DO_TEST(direct_ms_identity_has_no_decreasing_affine_function);
+  DO_TEST(direct_ms_empty_constraints_make_both_obligations_vacuous);
+  DO_TEST(ms_decision_rejects_odd_dimensions);
+  DO_TEST(ms_witness_rejection_preserves_output_odd);
+  DO_TEST(ms_space_rejection_preserves_output_odd);
+  DO_TEST(ms_decision_rejects_split_dimensions);
+  DO_TEST(ms_witness_rejection_preserves_output_split);
+  DO_TEST(ms_space_rejection_preserves_output_split);
+  DO_TEST(ms_descending_ray_coefficients);
+  DO_TEST(ms_ascending_ray_coefficients);
 END_MAIN
