@@ -227,6 +227,110 @@ test05() {
   return ok && ok1;
 }
 
+
+// Each disjunct has its own old-A affine graph and its own fixed C fiber.
+template <typename PH>
+Pointset_Powerset<PH> powerset_image_literal_input() {
+  const Variable A(0), B(1), C(2);
+  PH first(3), second(3);
+  first.add_constraint(A == B + 1);
+  first.add_constraint(B >= 0); first.add_constraint(B <= 2);
+  first.add_constraint(C == 4);
+  second.add_constraint(A == B - 2);
+  second.add_constraint(B >= -3); second.add_constraint(B <= -1);
+  second.add_constraint(C == -5);
+  Pointset_Powerset<PH> result(3, EMPTY);
+  result.add_disjunct(first); result.add_disjunct(second);
+  return result;
+}
+
+template <typename PH>
+Pointset_Powerset<PH>
+powerset_image_literal_result(Relation_Symbol relation, bool negative) {
+  const Variable A(0), B(1), C(2);
+  PH first(3), second(3);
+  first.add_constraint(B >= 0); first.add_constraint(B <= 2);
+  first.add_constraint(C == 4);
+  second.add_constraint(B >= -3); second.add_constraint(B <= -1);
+  second.add_constraint(C == -5);
+  // With denominator -2 the RHS becomes -B/2-1 or -B/2-5/2.
+  // With denominator +2 it becomes B/2+1 or B/2+5/2.
+  const Linear_Expression lhs = negative ? 2*A+B : 2*A-B;
+  const int first_rhs = negative ? -2 : 2;
+  const int second_rhs = negative ? -5 : 5;
+  switch (relation) {
+  case LESS_OR_EQUAL:
+    first.add_constraint(lhs <= first_rhs); second.add_constraint(lhs <= second_rhs); break;
+  case GREATER_OR_EQUAL:
+    first.add_constraint(lhs >= first_rhs); second.add_constraint(lhs >= second_rhs); break;
+  case LESS_THAN:
+    first.add_constraint(lhs < first_rhs); second.add_constraint(lhs < second_rhs); break;
+  case GREATER_THAN:
+    first.add_constraint(lhs > first_rhs); second.add_constraint(lhs > second_rhs); break;
+  case EQUAL:
+    first.add_constraint(lhs == first_rhs); second.add_constraint(lhs == second_rhs); break;
+  default: return Pointset_Powerset<PH>(3, EMPTY);
+  }
+  Pointset_Powerset<PH> expected(3, EMPTY);
+  expected.add_disjunct(first); expected.add_disjunct(second);
+  return expected;
+}
+
+template <typename PH>
+bool powerset_image_relations(bool negative) {
+  const Variable A(0), B(1);
+  const Pointset_Powerset<PH> input = powerset_image_literal_input<PH>();
+  for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL, EQUAL}) {
+    Pointset_Powerset<PH> actual(input);
+    actual.generalized_affine_image(A, relation, 2*B-A+3, negative ? -2 : 2);
+    if (actual != powerset_image_literal_result<PH>(relation, negative)
+        || !actual.OK() || input != powerset_image_literal_input<PH>()) return false;
+  }
+  return true;
+}
+
+bool powerset_negative_denominator_images_preserve_separated_literal_fibers() {
+  return powerset_image_relations<C_Polyhedron>(true)
+    && powerset_image_relations<NNC_Polyhedron>(true);
+}
+bool powerset_positive_denominator_images_transfer_old_graph_relations() {
+  return powerset_image_relations<C_Polyhedron>(false)
+    && powerset_image_relations<NNC_Polyhedron>(false);
+}
+bool powerset_strict_images_preserve_open_boundary_and_denominator_sign() {
+  const Variable A(0), B(1);
+  const auto input = powerset_image_literal_input<NNC_Polyhedron>();
+  for (bool negative : {false, true})
+    for (Relation_Symbol relation : {LESS_THAN, GREATER_THAN}) {
+      auto actual(input);
+      actual.generalized_affine_image(A, relation, 2*B-A+3, negative ? -2 : 2);
+      if (actual != powerset_image_literal_result<NNC_Polyhedron>(relation, negative)
+          || !actual.OK()) return false;
+    }
+  return input == powerset_image_literal_input<NNC_Polyhedron>();
+}
+template <typename PH>
+bool powerset_image_degenerate_histories() {
+  const Variable A(0), B(1);
+  Pointset_Powerset<PH> empty(3, EMPTY), universe(3, UNIVERSE);
+  empty.generalized_affine_image(A, LESS_OR_EQUAL, 2*B-A+3, -2);
+  // The old assigned coordinate is free, so every new A has an old witness.
+  universe.generalized_affine_image(A, EQUAL, 2*B-A+3, -2);
+  if (empty != Pointset_Powerset<PH>(3, EMPTY)
+      || universe != Pointset_Powerset<PH>(3, UNIVERSE)) return false;
+  auto actual = powerset_image_literal_input<PH>();
+  actual.generalized_affine_image(A, EQUAL, 2*B-A+3, -2);
+  const auto snapshot(actual);
+  actual.generalized_affine_image(A, EQUAL, -A);
+  actual.generalized_affine_image(A, EQUAL, -A);
+  return actual == snapshot && snapshot == powerset_image_literal_result<PH>(EQUAL, true)
+    && empty.OK() && universe.OK() && actual.OK();
+}
+bool powerset_image_empty_universe_and_owned_reflection_histories() {
+  return powerset_image_degenerate_histories<C_Polyhedron>()
+    && powerset_image_degenerate_histories<NNC_Polyhedron>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -235,4 +339,8 @@ BEGIN_MAIN
   DO_TEST(test03);
   DO_TEST(test04);
   DO_TEST(test05);
+  DO_TEST(powerset_negative_denominator_images_preserve_separated_literal_fibers);
+  DO_TEST(powerset_positive_denominator_images_transfer_old_graph_relations);
+  DO_TEST(powerset_strict_images_preserve_open_boundary_and_denominator_sign);
+  DO_TEST(powerset_image_empty_universe_and_owned_reflection_histories);
 END_MAIN
