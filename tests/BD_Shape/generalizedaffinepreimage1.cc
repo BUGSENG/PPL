@@ -955,6 +955,118 @@ opposing_post_and_donor_ray_preimages() {
   return ok;
 }
 
+
+// Check documented rejection contracts before the empty-set shortcuts.
+// The literal oracle is constructed independently and never queries the
+// receiver before the rejected operation, retaining pending empty histories.
+template <typename Operation>
+bool
+preimage_contract_rejection_preserves_receiver(Operation operation,
+                                               dimension_type min_dim = 0) {
+  for (dimension_type dim : {0U, 1U, 3U}) {
+    if (dim < min_dim)
+      continue;
+    for (unsigned state = 0; state != 4; ++state) {
+      if (dim == 0 && state > 1)
+        continue;
+      const Degenerate_Element kind = state == 0 ? EMPTY : UNIVERSE;
+      TBD_Shape receiver(dim, kind);
+      C_Polyhedron literal(dim, kind);
+      Constraint_System cs;
+      if (state == 2) {
+        const Variable A(0);
+        cs.insert(A >= 0);
+        cs.insert(A <= 2);
+        if (dim == 3) {
+          const Variable B(1), C(2);
+          cs.insert(B-A == 1);
+          cs.insert(C <= 3);
+        }
+      }
+      else if (state == 3) {
+        const Variable A(0);
+        if (dim == 1) {
+          cs.insert(A >= 0);
+          cs.insert(A <= -1);
+        }
+        else {
+          const Variable B(1), C(2);
+          // Summing these three rows gives 0 <= -1.
+          cs.insert(A-B <= 0);
+          cs.insert(B-C <= 0);
+          cs.insert(C-A <= -1);
+        }
+      }
+      receiver.add_constraints(cs);
+      literal.add_constraints(cs);
+      bool caught = false;
+      try {
+        operation(receiver, dim);
+      }
+      catch (const std::invalid_argument&) {
+        caught = true;
+      }
+      if (!caught || receiver.space_dimension() != dim || !receiver.OK()
+          || C_Polyhedron(receiver) != literal)
+        return false;
+      if (dim != 0) {
+        // A'=A has the identity preimage: a valid operation after rejection
+        // must preserve the same literal set, including an empty receiver.
+        receiver.generalized_affine_preimage(Variable(0), EQUAL, Variable(0));
+      }
+      else {
+        receiver.intersection_assign(TBD_Shape(0, UNIVERSE));
+      }
+      if (receiver.space_dimension() != dim || !receiver.OK()
+          || C_Polyhedron(receiver) != literal)
+        return false;
+    }
+  }
+  return true;
+}
+
+
+bool
+generalized_preimage_zero_denominator_preserves_receiver() {
+  return preimage_contract_rejection_preserves_receiver(
+    [](TBD_Shape& receiver, dimension_type) {
+      receiver.generalized_affine_preimage
+        (Variable(0), LESS_OR_EQUAL, Linear_Expression(1), Coefficient(0));
+    });
+}
+
+bool
+generalized_preimage_invalid_target_preserves_receiver() {
+  return preimage_contract_rejection_preserves_receiver(
+    [](TBD_Shape& receiver, dimension_type dim) {
+      receiver.generalized_affine_preimage
+        (Variable(dim), LESS_OR_EQUAL, Linear_Expression(1));
+    });
+}
+
+bool
+generalized_preimage_oversized_expression_preserves_receiver() {
+  return preimage_contract_rejection_preserves_receiver(
+    [](TBD_Shape& receiver, dimension_type dim) {
+      Linear_Expression expr;
+      expr.set_space_dimension(dim+1);
+      receiver.generalized_affine_preimage(Variable(0), LESS_OR_EQUAL, expr);
+    }, 1);
+}
+
+bool
+generalized_preimage_unsupported_relations_preserve_receiver() {
+  for (Relation_Symbol relation : {LESS_THAN, GREATER_THAN, NOT_EQUAL}) {
+    if (!preimage_contract_rejection_preserves_receiver(
+          [relation](TBD_Shape& receiver, dimension_type) {
+            receiver.generalized_affine_preimage
+              (Variable(0), relation, Linear_Expression(1));
+          }, 1))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -981,4 +1093,8 @@ BEGIN_MAIN
   DO_TEST(correlated_post_nonunit_preimages);
   DO_TEST(fractional_preimage_overwrite_history);
   DO_TEST(opposing_post_and_donor_ray_preimages);
+  DO_TEST(generalized_preimage_zero_denominator_preserves_receiver);
+  DO_TEST(generalized_preimage_invalid_target_preserves_receiver);
+  DO_TEST(generalized_preimage_oversized_expression_preserves_receiver);
+  DO_TEST(generalized_preimage_unsupported_relations_preserve_receiver);
 END_MAIN
