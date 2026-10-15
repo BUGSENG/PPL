@@ -757,3 +757,6 @@ $(top_builddir)/src/libppl.la:
 
 ORIGINAL_TESTS += extrapolationdimension1
 extrapolationdimension1_SOURCES = extrapolationdimension1.cc
+
+ORIGINAL_TESTS += boundedaffineimageempty1
+boundedaffineimageempty1_SOURCES = boundedaffineimageempty1.cc

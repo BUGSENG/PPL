@@ -2931,6 +2931,9 @@ bounded_affine_image(const Variable var,
                              LESS_OR_EQUAL,
                              ub_expr,
                              denominator);
+    if (marked_empty()) {
+      return;
+    }
     if (denominator > 0) {
       refine_no_check(lb_expr <= denominator*var);
     }
@@ -2944,6 +2947,9 @@ bounded_affine_image(const Variable var,
                              GREATER_OR_EQUAL,
                              lb_expr,
                              denominator);
+    if (marked_empty()) {
+      return;
+    }
     if (denominator > 0) {
       refine_no_check(denominator*var <= ub_expr);
     }
