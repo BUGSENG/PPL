@@ -237,6 +237,99 @@ test07() {
 
 } // namespace
 
+
+namespace {
+template <typename PH>
+PH literal_retained_old_value_frame(bool generators) {
+  const Variable A(0),B(1),C(2);
+  if (generators) {
+    Generator_System points;
+    points.insert(point(A+C));points.insert(point(3*A+3*C));
+    points.insert(point(A+2*B+C));points.insert(point(3*A+2*B+3*C));
+    return PH(points);
+  }
+  PH input(3);
+  input.add_constraint(A==C);input.add_constraint(C>=1);
+  input.add_constraint(C<=3);input.add_constraint(B>=0);
+  input.add_constraint(B<=2);return input;
+}
+bool negative_denominator_upper_only_old_value_keeps_the_exact_retained_frame() {
+  const Variable A(0),B(1),C(2);
+  for (int scale : {1,2,-1,-2}) for (bool generators : {false,true}) {
+    C_Polyhedron input=literal_retained_old_value_frame<C_Polyhedron>(generators);
+    input.bounded_affine_image(A,scale*(B+2),scale*(A+B),scale);
+    C_Polyhedron expected(3);
+    expected.add_constraint(C>=2);expected.add_constraint(C<=3);
+    expected.add_constraint(B>=0);expected.add_constraint(B<=2);
+    expected.add_constraint(A-B>=2);expected.add_constraint(A-B-C<=0);
+    if (input!=expected || input.space_dimension()!=3 || !input.OK())return false;
+  }
+  return true;
+}
+bool negative_denominator_lower_only_old_value_keeps_the_exact_retained_frame() {
+  const Variable A(0),B(1),C(2);
+  for (int scale : {1,2,-1,-2}) for (bool generators : {false,true}) {
+    C_Polyhedron input=literal_retained_old_value_frame<C_Polyhedron>(generators);
+    input.bounded_affine_image(A,scale*(A+B),scale*(B+2),scale);
+    C_Polyhedron expected(3);
+    expected.add_constraint(C>=1);expected.add_constraint(C<=2);
+    expected.add_constraint(B>=0);expected.add_constraint(B<=2);
+    expected.add_constraint(A-B-C>=0);expected.add_constraint(A-B<=2);
+    if (input!=expected || input.space_dimension()!=3 || !input.OK())return false;
+  }
+  return true;
+}
+bool both_old_value_bounds_use_one_common_witness_and_restore_ambient_dimension() {
+  const Variable A(0),B(1),C(2);
+  for (int scale : {1,2,-1,-2}) for (bool generators : {false,true}) {
+    C_Polyhedron input=literal_retained_old_value_frame<C_Polyhedron>(generators);
+    input.bounded_affine_image(A,scale*(A+B),scale*(A+B+1),scale);
+    C_Polyhedron expected(3);
+    expected.add_constraint(C>=1);expected.add_constraint(C<=3);
+    expected.add_constraint(B>=0);expected.add_constraint(B<=2);
+    expected.add_constraint(A-B-C>=0);expected.add_constraint(A-B-C<=1);
+    if (input!=expected || input.space_dimension()!=3 || !input.OK())return false;
+  }
+  NNC_Polyhedron strict=literal_retained_old_value_frame<NNC_Polyhedron>(false);
+  strict.add_constraint(C>1);strict.add_constraint(C<3);
+  strict.bounded_affine_image(A,-2*(A+B),-2*(A+B+1),-2);
+  NNC_Polyhedron expected(3);
+  expected.add_constraint(C>1);expected.add_constraint(C<3);
+  expected.add_constraint(B>=0);expected.add_constraint(B<=2);
+  expected.add_constraint(A-B-C>=0);expected.add_constraint(A-B-C<=1);
+  return strict==expected && strict.space_dimension()==3 && strict.OK();
+}
+bool impossible_signed_bound_window_is_empty_with_the_retained_frame() {
+  const Variable A(0),B(1),C(2);
+  for (int scale : {1,2,-1,-2}) {
+    C_Polyhedron input=literal_retained_old_value_frame<C_Polyhedron>(false);
+    // Old A=C<=3, but lower B+4 cannot be below upper A+B.
+    input.bounded_affine_image(A,scale*(B+4),scale*(A+B),scale);
+    if (!input.is_empty() || input.space_dimension()!=3 || !input.OK())return false;
+  }
+  return true;
+}
+bool bounded_image_rejections_preserve_literal_inputs_and_allow_identity_followups() {
+  const Variable A(0);
+  for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE})
+    for (unsigned request : {0U,1U,2U,3U}) {
+      C_Polyhedron input(dim,kind);const C_Polyhedron before(input);
+      bool caught=false;
+      try {
+        if (request==0)input.bounded_affine_image(A,A,A,0);
+        else if (request==1)input.bounded_affine_image(Variable(dim),Linear_Expression(0),Linear_Expression(0));
+        else if (request==2)input.bounded_affine_image(A,Variable(dim),Linear_Expression(0));
+        else input.bounded_affine_image(A,Linear_Expression(0),Variable(dim));
+      }
+      catch (const std::invalid_argument&) { caught=true; }
+      if (!caught || input!=before || !input.OK())return false;
+      if (dim!=0)input.bounded_affine_image(A,A,A);
+      if (input!=before)return false;
+    }
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST_F8(test02);
@@ -245,4 +338,9 @@ BEGIN_MAIN
   DO_TEST(test05);
   DO_TEST(test06);
   DO_TEST(test07);
+  DO_TEST(negative_denominator_upper_only_old_value_keeps_the_exact_retained_frame);
+  DO_TEST(negative_denominator_lower_only_old_value_keeps_the_exact_retained_frame);
+  DO_TEST(both_old_value_bounds_use_one_common_witness_and_restore_ambient_dimension);
+  DO_TEST(impossible_signed_bound_window_is_empty_with_the_retained_frame);
+  DO_TEST(bounded_image_rejections_preserve_literal_inputs_and_allow_identity_followups);
 END_MAIN
