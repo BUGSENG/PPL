@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <array>
 #include <cmath>
+#include <cfenv>
 #include <cstdint>
 #include <cstring>
 #include <limits>
@@ -1445,6 +1446,599 @@ raw_extended_normal_subnormal_boundary() {
   return true;
 }
 
+bool
+raw_ieee_signed_zero_and_nonzero_classification() {
+  for (bool negative : {false, true}) {
+    const uint32_t sign = negative ? UINT32_C(0x80000000) : 0;
+    float_ieee754_single single;
+    single.word = sign;
+    float_ieee754_double wide;
+    wide.msp = sign;
+    wide.lsp = 0;
+    if (single.zero_sign() != (negative ? -1 : 1)
+        || wide.zero_sign() != (negative ? -1 : 1)
+        || single.is_nan() || wide.is_nan()
+        || single.inf_sign() != 0 || wide.inf_sign() != 0)
+      return false;
+    single.word = sign | 1U;
+    wide.lsp = 1;
+    if (single.zero_sign() != 0 || wide.zero_sign() != 0)
+      return false;
+    single.word = sign | UINT32_C(0x3f800000);
+    wide.msp = sign | UINT32_C(0x3ff00000);
+    wide.lsp = 0;
+    if (single.zero_sign() != 0 || wide.zero_sign() != 0)
+      return false;
+  }
+  return true;
+}
+
+#if PPL_CAN_CONTROL_FPU
+struct Scoped_Arithmetic_FPU_Mode {
+  std::fenv_t saved;
+  Scoped_Arithmetic_FPU_Mode() {
+    (void) std::fegetenv(&saved);
+    fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
+  }
+  ~Scoped_Arithmetic_FPU_Mode() {
+    (void) std::fesetenv(&saved);
+  }
+};
+#endif // PPL_CAN_CONTROL_FPU
+
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
+native_integral_rounding_literals() {
+  struct Cell { T input; int floor; int ceiling; int truncated; };
+  const std::array<Cell, 6> cells = {{
+    {T(-13)/T(4), -4, -3, -3}, {T(-1)/T(2), -1, 0, 0},
+    {T(0), 0, 0, 0}, {T(1)/T(2), 0, 1, 0},
+    {T(13)/T(4), 3, 4, 3}, {T(3), 3, 3, 3}
+  }};
+  for (const Cell& c : cells) {
+    T output = T(99);
+    if (floor_assign_r(output, c.input, ROUND_IGNORE) != V_EQ
+        || output != T(c.floor)
+        || ceil_assign_r(output, c.input, ROUND_IGNORE) != V_EQ
+        || output != T(c.ceiling)
+        || trunc_assign_r(output, c.input, ROUND_IGNORE) != V_EQ
+        || output != T(c.truncated))
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
+native_integral_rounding_signed_zeroes() {
+  for (bool negative : {false, true}) {
+    const T source = std::copysign(T(0), negative ? T(-1) : T(1));
+    T output = T(99);
+    for (unsigned operation = 0; operation != 3; ++operation) {
+      const Result r = operation == 0
+        ? floor_assign_r(output, source, ROUND_IGNORE)
+        : operation == 1 ? ceil_assign_r(output, source, ROUND_IGNORE)
+                         : trunc_assign_r(output, source, ROUND_IGNORE);
+      if (r != V_EQ || output != T(0) || std::signbit(output) != negative
+          || std::signbit(source) != negative)
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
+native_unary_nan_branches() {
+  using Number = Checked_Number<T, Trapping_Arithmetic_Policy>;
+  Number source, result;
+  if (assign_r(source, NOT_A_NUMBER, ROUND_IGNORE) != V_NAN)
+    return false;
+  for (unsigned operation = 0; operation != 6; ++operation) {
+    Result r = V_EQ;
+    switch (operation) {
+    case 0: r = floor_assign_r(result, source, ROUND_IGNORE); break;
+    case 1: r = ceil_assign_r(result, source, ROUND_IGNORE); break;
+    case 2: r = trunc_assign_r(result, source, ROUND_IGNORE); break;
+    case 3: r = neg_assign_r(result, source, ROUND_IGNORE); break;
+    case 4: r = abs_assign_r(result, source, ROUND_IGNORE); break;
+    case 5: r = sqrt_assign_r(result, source, ROUND_IGNORE); break;
+    }
+    if (r != V_NAN || !is_not_a_number(result) || !is_not_a_number(source))
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
+native_binary_scale_nan_branches() {
+  using Number = Checked_Number<T, Trapping_Arithmetic_Policy>;
+  Number source, result;
+  if (assign_r(source, NOT_A_NUMBER, ROUND_IGNORE) != V_NAN)
+    return false;
+  for (unsigned operation = 0; operation != 4; ++operation) {
+    Result r = V_EQ;
+    switch (operation) {
+    case 0: r = add_2exp_assign_r(result, source, 3, ROUND_IGNORE); break;
+    case 1: r = sub_2exp_assign_r(result, source, 3, ROUND_IGNORE); break;
+    case 2: r = mul_2exp_assign_r(result, source, 3, ROUND_IGNORE); break;
+    case 3: r = div_2exp_assign_r(result, source, 3, ROUND_IGNORE); break;
+    }
+    if (r != V_NAN || !is_not_a_number(result) || !is_not_a_number(source))
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
+native_dyadic_modulus_special_branches() {
+  using Number = Checked_Number<T, Trapping_Arithmetic_Policy>;
+  for (int sign : {-1, 0, 1}) {
+    Number source, result;
+    const Result expected = sign == 0 ? V_NAN : V_INF_MOD;
+    const Result assigned = sign < 0
+      ? assign_r(source, MINUS_INFINITY, ROUND_IGNORE)
+      : sign > 0 ? assign_r(source, PLUS_INFINITY, ROUND_IGNORE)
+                 : assign_r(source, NOT_A_NUMBER, ROUND_IGNORE);
+    if (result_class(assigned) != (sign == 0 ? VC_NAN
+                                   : sign < 0 ? VC_MINUS_INFINITY
+                                              : VC_PLUS_INFINITY))
+      return false;
+    for (bool centered : {false, true}) {
+      const Result r = centered
+        ? smod_2exp_assign_r(result, source, 3, ROUND_IGNORE)
+        : umod_2exp_assign_r(result, source, 3, ROUND_IGNORE);
+      if (r != expected || !is_not_a_number(result))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
+native_rational_overflow_branches() {
+  using Number = Checked_Number<T, Extended_Number_Policy>;
+  for (unsigned excess : {0U, 2U}) {
+    mpz_class power = 1;
+    power <<= static_cast<unsigned>(std::numeric_limits<T>::max_exponent) + excess;
+    // A denominator of three forces rational conversion. The numerator is
+    // coprime to three and the exact magnitude is above2^max_exponent.
+    for (int sign : {-1, 1}) {
+      const mpq_class source(sign*(3*power + 1), mpz_class(3));
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
+        Number result;
+        const Result r = assign_r(result, source, dir);
+        const bool finite = sign > 0 ? round_down(dir) : round_up(dir);
+        const Result expected = sign > 0
+          ? finite ? V_GT_SUP : V_LT_PLUS_INFINITY
+          : finite ? V_LT_INF : V_GT_MINUS_INFINITY;
+        if (r != expected || is_not_a_number(result))
+          return false;
+        if (finite) {
+          const T bound = sign > 0 ? std::numeric_limits<T>::max()
+                                   : -std::numeric_limits<T>::max();
+          if (result.raw_value() != bound || infinity_sign(result) != 0)
+            return false;
+        }
+        else if (infinity_sign(result) != sign)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
+native_half_subnormal_rational_branches() {
+  if constexpr (std::numeric_limits<T>::has_denorm != std::denorm_present)
+    return true;
+  using Number = Checked_Number<T, Extended_Number_Policy>;
+  mpz_class denominator = 1;
+  denominator <<= static_cast<unsigned>(std::numeric_limits<T>::digits
+                                         - std::numeric_limits<T>::min_exponent + 1);
+  for (int sign : {-1, 1}) {
+    const mpq_class source(mpz_class(sign), denominator);
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
+      Number result;
+      const Result r = assign_r(result, source, dir);
+      const bool away = sign > 0 ? round_up(dir) : round_down(dir);
+      const T magnitude = std::numeric_limits<T>::denorm_min();
+      const T expected = away ? (sign < 0 ? -magnitude : magnitude) : T(0);
+      if (result.raw_value() != expected || is_not_a_number(result)
+          || infinity_sign(result) != 0 || r != (away ? sign > 0 ? V_LT : V_GT
+                                                       : sign > 0 ? V_GT : V_LT))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+supported_native_new_branch_family(unsigned family) {
+#if PPL_CAN_CONTROL_FPU
+  Scoped_Arithmetic_FPU_Mode guard;
+#endif // PPL_CAN_CONTROL_FPU
+  const auto check = [family](auto exemplar) {
+    using T = decltype(exemplar);
+    switch (family) {
+    case 0: return native_integral_rounding_literals<T>();
+    case 1: return native_integral_rounding_signed_zeroes<T>();
+    case 2: return native_unary_nan_branches<T>();
+    case 3: return native_binary_scale_nan_branches<T>();
+    case 4: return native_dyadic_modulus_special_branches<T>();
+    case 5: return native_rational_overflow_branches<T>();
+    case 6: return native_half_subnormal_rational_branches<T>();
+    }
+    return false;
+  };
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = check(float(0)) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = check(double(0)) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = check(static_cast<long double>(0)) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  (void) check;
+  return ok;
+}
+
+bool native_floor_ceiling_truncation_literals() {
+  return supported_native_new_branch_family(0);
+}
+bool native_integral_rounding_preserves_signed_zeroes() {
+  return supported_native_new_branch_family(1);
+}
+bool native_unary_nan_causes_and_payload_classes() {
+  return supported_native_new_branch_family(2);
+}
+bool native_binary_scaling_nan_causes() {
+  return supported_native_new_branch_family(3);
+}
+bool native_dyadic_modulus_nonfinite_causes() {
+  return supported_native_new_branch_family(4);
+}
+bool native_rational_directed_overflow_bounds() {
+  return supported_native_new_branch_family(5);
+}
+bool native_half_subnormal_rational_bounds() {
+  return supported_native_new_branch_family(6);
+}
+
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+template <typename To, typename From>
+bool
+native_nan_assignment_pair() {
+  using Destination = Checked_Number<To, Trapping_Arithmetic_Policy>;
+  using Source = Checked_Number<From, Trapping_Arithmetic_Policy>;
+  Source source;
+  Destination result;
+  if (assign_r(source, NOT_A_NUMBER, ROUND_IGNORE) != V_NAN)
+    return false;
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+    if (assign_r(result, source, dir) != V_NAN
+        || !is_not_a_number(result) || !is_not_a_number(source))
+      return false;
+  }
+  return true;
+}
+
+template <typename To, typename From>
+bool
+native_finite_assignment_pair() {
+  using Destination = Checked_Number<To, Trapping_Arithmetic_Policy>;
+  using Source = Checked_Number<From, Trapping_Arithmetic_Policy>;
+  for (int sign : {-1, 1}) {
+    Source source;
+    Destination result;
+    const From input = sign < 0 ? From(-1.5) : From(1.5);
+    if (assign_r(source, input, ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+      const Result r = assign_r(result, source, dir);
+      if (result_class(r) != VC_NORMAL
+          || (result_relation(r) & VR_EQ) == 0
+          || result.raw_value() != (sign < 0 ? To(-1.5) : To(1.5))
+          || source.raw_value() != input)
+        return false;
+    }
+  }
+  return true;
+}
+
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+bool
+native_assignment_type_matrix(bool nan) {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#if PPL_CAN_CONTROL_FPU
+  Scoped_Arithmetic_FPU_Mode guard;
+#endif // PPL_CAN_CONTROL_FPU
+  const auto check = [nan](auto destination, auto source) {
+    using To = decltype(destination);
+    using From = decltype(source);
+    return nan ? native_nan_assignment_pair<To, From>()
+               : native_finite_assignment_pair<To, From>();
+  };
+#if PPL_SUPPORTED_FLOAT
+  ok = check(float(0), float(0)) && ok;
+#if PPL_SUPPORTED_DOUBLE
+  ok = check(float(0), double(0)) && ok;
+  ok = check(double(0), float(0)) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = check(float(0), static_cast<long double>(0)) && ok;
+  ok = check(static_cast<long double>(0), float(0)) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = check(double(0), double(0)) && ok;
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = check(double(0), static_cast<long double>(0)) && ok;
+  ok = check(static_cast<long double>(0), double(0)) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = check(static_cast<long double>(0), static_cast<long double>(0)) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  (void) check;
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  (void) nan;
+  return ok;
+}
+
+bool
+native_checked_nan_assignment_matrix() {
+  return native_assignment_type_matrix(true);
+}
+
+bool
+native_exact_finite_assignment_matrix() {
+  return native_assignment_type_matrix(false);
+}
+
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
+native_finite_binary_offsets(bool subtract) {
+  using Number = Checked_Number<T, Trapping_Arithmetic_Policy>;
+  struct Cell { int input; unsigned exponent; int added; int subtracted; };
+  const std::array<Cell, 6> cells = {{
+    {-13, 0, -12, -14}, {-13, 3, -5, -21}, {-1, 0, 0, -2},
+    {0, 3, 8, -8}, {3, 0, 4, 2}, {13, 3, 21, 5}
+  }};
+  for (const Cell& c : cells) {
+    Number source, result;
+    if (assign_r(source, T(c.input), ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    for (Rounding_Dir dir : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                             ROUND_UP | ROUND_STRICT_RELATION}) {
+      const Result r = subtract
+        ? sub_2exp_assign_r(result, source, c.exponent, dir)
+        : add_2exp_assign_r(result, source, c.exponent, dir);
+      if (result_class(r) != VC_NORMAL
+          || (result_relation(r) & VR_EQ) == 0
+          || result.raw_value() != T(subtract ? c.subtracted : c.added)
+          || source.raw_value() != T(c.input))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
+native_binary_nan_result_causes() {
+  using Number = Checked_Number<T, Trapping_Arithmetic_Policy>;
+  Number nan, finite, result;
+  if (assign_r(nan, NOT_A_NUMBER, ROUND_IGNORE) != V_NAN
+      || assign_r(finite, T(3), ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  for (unsigned operation = 0; operation != 4; ++operation) {
+    for (bool left_nan : {false, true}) {
+      const Number& x = left_nan ? nan : finite;
+      const Number& y = left_nan ? finite : nan;
+      Result r = V_EQ;
+      switch (operation) {
+      case 0: r = add_assign_r(result, x, y, ROUND_UP); break;
+      case 1: r = sub_assign_r(result, x, y, ROUND_DOWN); break;
+      case 2: r = mul_assign_r(result, x, y, ROUND_UP); break;
+      case 3: r = div_assign_r(result, x, y, ROUND_DOWN); break;
+      }
+      if (r != V_NAN || !is_not_a_number(result)
+          || !is_not_a_number(nan) || finite.raw_value() != T(3))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
+native_remainder_nan_causes() {
+  using Number = Checked_Number<T, Trapping_Arithmetic_Policy>;
+  Number nan, finite, result;
+  if (assign_r(nan, NOT_A_NUMBER, ROUND_IGNORE) != V_NAN
+      || assign_r(finite, T(7), ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  for (bool left_nan : {false, true}) {
+    const Number& x = left_nan ? nan : finite;
+    const Number& y = left_nan ? finite : nan;
+    if (rem_assign_r(result, x, y, ROUND_IGNORE) != V_NAN
+        || !is_not_a_number(result) || !is_not_a_number(nan)
+        || finite.raw_value() != T(7))
+      return false;
+  }
+  return true;
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+struct Finite_Classification_Policy : Trapping_Arithmetic_Policy {
+  static constexpr bool has_infinity = false;
+  static constexpr bool has_nan = false;
+};
+
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
+native_finite_classification_requests() {
+  using Number = Checked_Number<T, Finite_Classification_Policy>;
+  for (int literal : {-3, 0, 3}) {
+    Number source;
+    if (assign_r(source, T(literal), ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    for (bool nan : {false, true}) {
+      for (bool infinity : {false, true}) {
+        for (bool sign : {false, true}) {
+          const Result expected = !sign ? V_LGE
+            : literal < 0 ? V_LT : literal > 0 ? V_GT : V_EQ;
+          if (source.classify(nan, infinity, sign) != expected
+              || source.raw_value() != T(literal))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+// Reconstruct a finite radix-two value one bit at a time. This independent
+// oracle neither calls PPL/GMP native conversion nor extracts machine words.
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP mpq_class
+native_rational_bit_oracle(T value) {
+  if (value == T(0))
+    return 0;
+  const bool negative = value < T(0);
+  int exponent = 0;
+  T fraction = std::frexp(negative ? -value : value, &exponent);
+  mpz_class significand = 0;
+  const int precision = std::numeric_limits<T>::digits;
+  for (int bit = 0; bit != precision; ++bit) {
+    fraction *= T(2);
+    significand *= 2;
+    if (fraction >= T(1)) {
+      ++significand;
+      fraction -= T(1);
+    }
+  }
+  mpq_class exact(significand);
+  if (exponent >= precision)
+    exact *= mpz_class(1) << (exponent-precision);
+  else
+    exact /= mpz_class(1) << (precision-exponent);
+  return negative ? -exact : exact;
+}
+
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
+native_integral_quotient_significand_chunks() {
+  using Number = Checked_Number<T, Trapping_Arithmetic_Policy>;
+  const int precision = std::numeric_limits<T>::digits;
+  for (int delta : {2, 4}) {
+    const mpz_class magnitude = (mpz_class(1) << precision) + delta;
+    for (int sign : {-1, 1}) {
+      const T native_magnitude = std::ldexp(T(1), precision) + T(delta);
+      const T input = sign < 0 ? -native_magnitude : native_magnitude;
+      const mpz_class exact_input = sign < 0 ? -magnitude : magnitude;
+      if (native_rational_bit_oracle(input) != mpq_class(exact_input))
+        return false;
+      const mpz_class numerator = 4*exact_input;
+      mpz_class integer;
+      mpz_tdiv_q_ui(integer.get_mpz_t(), numerator.get_mpz_t(), 3);
+      Number x, y, output;
+      if (assign_r(x, input, ROUND_NOT_NEEDED) != V_EQ
+          || assign_r(y, T(0.75), ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+      for (Rounding_Dir dir : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                               ROUND_UP | ROUND_STRICT_RELATION}) {
+        // All resulting magnitudes lie in [2^p,2^(p+1)), where native
+        // spacing is two. Round the exact truncated integer to that grid.
+        mpz_class expected;
+        if (round_down(dir))
+          mpz_fdiv_q_2exp(expected.get_mpz_t(), integer.get_mpz_t(), 1);
+        else
+          mpz_cdiv_q_2exp(expected.get_mpz_t(), integer.get_mpz_t(), 1);
+        expected *= 2;
+        const Result_Relation relation = integer == expected ? VR_EQ
+          : integer > expected ? VR_GT : VR_LT;
+        const Result r = idiv_assign_r(output, x, y, dir);
+        if (result_class(r) != VC_NORMAL
+            || (result_relation(r) & relation) == 0
+            || native_rational_bit_oracle(output.raw_value()) != mpq_class(expected)
+            || x.raw_value() != input || y.raw_value() != T(0.75)) {
+          nout << "integral quotient: precision=" << precision
+               << ", input=" << exact_input << ", expected=" << expected
+               << ", result=" << r << endl;
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+supported_native_extension_family(unsigned family) {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#if PPL_CAN_CONTROL_FPU
+  Scoped_Arithmetic_FPU_Mode guard;
+#endif // PPL_CAN_CONTROL_FPU
+  const auto check = [family](auto exemplar) {
+    using T = decltype(exemplar);
+    switch (family) {
+    case 0: return native_finite_binary_offsets<T>(false);
+    case 1: return native_finite_binary_offsets<T>(true);
+    case 2: return native_binary_nan_result_causes<T>();
+    case 3: return native_remainder_nan_causes<T>();
+    case 4: return native_finite_classification_requests<T>();
+    case 5: return native_integral_quotient_significand_chunks<T>();
+    }
+    return false;
+  };
+#if PPL_SUPPORTED_FLOAT
+  ok = check(float(0)) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = check(double(0)) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = check(static_cast<long double>(0)) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  (void) check;
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  (void) family;
+  return ok;
+}
+
+bool native_finite_binary_add_offsets() {
+  return supported_native_extension_family(0);
+}
+bool native_finite_binary_subtract_offsets() {
+  return supported_native_extension_family(1);
+}
+bool native_binary_nan_result_propagation() {
+  return supported_native_extension_family(2);
+}
+bool native_remainder_nan_result_propagation() {
+  return supported_native_extension_family(3);
+}
+bool native_finite_policy_classification_options() {
+  return supported_native_extension_family(4);
+}
+bool native_integral_quotient_full_significands() {
+  return supported_native_extension_family(5);
+}
+
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -1486,4 +2080,20 @@ BEGIN_MAIN
   DO_TEST(raw_quad_negation_and_limits);
   DO_TEST(raw_single_double_magnitude_neighbors);
   DO_TEST(raw_extended_normal_subnormal_boundary);
+  DO_TEST(raw_ieee_signed_zero_and_nonzero_classification);
+  DO_TEST(native_floor_ceiling_truncation_literals);
+  DO_TEST(native_integral_rounding_preserves_signed_zeroes);
+  DO_TEST(native_unary_nan_causes_and_payload_classes);
+  DO_TEST(native_binary_scaling_nan_causes);
+  DO_TEST(native_dyadic_modulus_nonfinite_causes);
+  DO_TEST(native_rational_directed_overflow_bounds);
+  DO_TEST(native_half_subnormal_rational_bounds);
+  DO_TEST(native_checked_nan_assignment_matrix);
+  DO_TEST(native_exact_finite_assignment_matrix);
+  DO_TEST(native_finite_binary_add_offsets);
+  DO_TEST(native_finite_binary_subtract_offsets);
+  DO_TEST(native_binary_nan_result_propagation);
+  DO_TEST(native_remainder_nan_result_propagation);
+  DO_TEST(native_finite_policy_classification_options);
+  DO_TEST(native_integral_quotient_full_significands);
 END_MAIN
