@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <sstream>
+#include <initializer_list>
 
 // These tests are clones of tests in limitedextrapolation1.cc but
 // using the generator_widening_assign() instead of the
@@ -476,6 +478,180 @@ test15() {
   return ok;
 }
 
+
+Grid
+literal_widening_lattice(int period_a, int period_b,
+                         bool congruence_source, bool reverse) {
+  const Variable A(0), B(1), C(2), D(3);
+  if (congruence_source) {
+    Grid grid(4);
+    grid.add_constraint(C == 3);
+    if (reverse) {
+      grid.add_congruence((B %= 2) / period_b);
+      grid.add_congruence((A %= 1) / period_a);
+    }
+    else {
+      grid.add_congruence((A %= 1) / period_a);
+      grid.add_congruence((B %= 2) / period_b);
+    }
+    return grid;
+  }
+  Grid_Generator_System generators;
+  generators.insert(grid_point(A+2*B+3*C));
+  if (reverse) {
+    generators.insert(parameter(-period_b*B));
+    generators.insert(parameter(-period_a*A));
+  }
+  else {
+    generators.insert(parameter(period_a*A));
+    generators.insert(parameter(period_b*B));
+  }
+  generators.insert(grid_line(D));
+  return Grid(generators);
+}
+
+Grid
+literal_widening_plane(bool keep_a, bool keep_b) {
+  const Variable A(0), B(1), C(2);
+  Grid grid(4);
+  grid.add_constraint(C == 3);
+  if (keep_a)
+    grid.add_congruence((A %= 1) / 2);
+  if (keep_b)
+    grid.add_congruence((B %= 2) / 3);
+  return grid;
+}
+
+bool
+check_widening_sets(const Grid& actual, const Grid& expected,
+                    const Grid& old, const Grid& literal_old) {
+  return actual.OK() && old.OK() && actual == expected && old == literal_old
+    && actual.contains(old);
+}
+
+Congruence_System
+literal_widening_limits(bool keep_a, bool keep_b) {
+  const Variable A(0), B(1), C(2), D(3);
+  Congruence_System limits;
+  if (keep_a)
+    limits.insert((A %= 1) / 2);
+  if (keep_b)
+    limits.insert((B %= 2) / 3);
+  // These do not hold everywhere in the current grid and must be ignored.
+  limits.insert((D %= 0) / 2);
+  limits.insert((A %= 0) / 2);
+  limits.insert((C %= 0) / 2);
+  return limits;
+}
+
+std::string
+literal_widening_limit_text(const Congruence_System& limits) {
+  std::ostringstream output;
+  limits.ascii_dump(output);
+  return output.str();
+}
+
+bool
+limited_generator_grid_only_valid_limits_retain_literal_residue_classes() {
+  for (bool keep_a : {false,true})
+    for (bool keep_b : {false,true})
+      for (bool congruences : {false,true}) {
+        Grid current = literal_widening_lattice(2,3,congruences,false);
+        const Grid old = literal_widening_lattice(4,9,!congruences,true);
+        const Congruence_System limits = literal_widening_limits(keep_a,keep_b);
+        const std::string before = literal_widening_limit_text(limits);
+        current.limited_generator_extrapolation_assign(old,limits);
+        if (literal_widening_limit_text(limits) != before
+            || !check_widening_sets(current,literal_widening_plane(keep_a,keep_b),
+                  old,literal_widening_lattice(4,9,true,false)))
+          return false;
+      }
+  return true;
+}
+
+bool
+limited_generator_grid_tokens_delay_partial_residue_loss_without_mutating_limits() {
+  for (unsigned initial : {0U,1U,2U}) {
+    Grid current = literal_widening_lattice(2,3,false,true);
+    const Grid old = literal_widening_lattice(4,9,true,false);
+    const Congruence_System limits = literal_widening_limits(true,false);
+    const std::string before_limits = literal_widening_limit_text(limits);
+    unsigned tokens = initial;
+    for (unsigned iteration = 0; iteration < initial+3; ++iteration) {
+      const unsigned before = tokens;
+      current.limited_generator_extrapolation_assign(old,limits,&tokens);
+      const Grid expected = before != 0
+        ? literal_widening_lattice(2,3,true,false)
+        : literal_widening_plane(true,false);
+      if (tokens != (before != 0 ? before-1 : 0)
+          || literal_widening_limit_text(limits) != before_limits
+          || !check_widening_sets(current,expected,old,
+                literal_widening_lattice(4,9,true,false)))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+limited_generator_grid_empty_limit_systems_have_the_literal_unlimited_result() {
+  for (bool left_congruences : {false,true})
+    for (bool right_congruences : {false,true}) {
+      Grid current = literal_widening_lattice(2,3,left_congruences,true);
+      const Grid old = literal_widening_lattice(4,9,right_congruences,false);
+      const Congruence_System limits;
+      current.limited_generator_extrapolation_assign(old,limits);
+      if (!check_widening_sets(current,literal_widening_plane(false,false),
+            old,literal_widening_lattice(4,9,true,false)))
+        return false;
+    }
+  return true;
+}
+
+bool
+limited_generator_grid_dimension_guards_precede_degenerate_state_shortcuts() {
+  for (dimension_type dim : {0U,1U,3U})
+    for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+      Grid current(dim,kind);
+      const Grid before(current), old(dim,EMPTY), wrong(dim+1,EMPTY);
+      Congruence tautology = (Linear_Expression(0) %= 0) / 3;
+      tautology.set_space_dimension(dim+1);
+      const Congruence_System oversized(tautology), valid;
+      unsigned tokens = 2;
+      bool caught = false;
+      try { current.limited_generator_extrapolation_assign(wrong,valid,&tokens); }
+      catch (const std::invalid_argument&) { caught = true; }
+      if (!caught || current != before || tokens != 2)
+        return false;
+      caught = false;
+      try { current.limited_generator_extrapolation_assign(old,oversized,&tokens); }
+      catch (const std::invalid_argument&) { caught = true; }
+      if (!caught || current != before || tokens != 2)
+        return false;
+      // A nonempty valid limiting system exercises the degenerate case too.
+      const Congruence_System valid_limit((Linear_Expression(0) %= 0) / 3);
+      current.limited_generator_extrapolation_assign(old,valid_limit,&tokens);
+      if (current != before || tokens != 2)
+        return false;
+      current.limited_generator_extrapolation_assign(before,valid_limit,&tokens);
+      if (current != before || tokens != 2)
+        return false;
+    }
+  // Both operands are empty by incompatible public congruences/equalities,
+  // without first asking either representation to detect that emptiness.
+  const Variable A(0);
+  Grid latent(2), prior(2);
+  latent.add_congruence((A %= 0) / 2);
+  latent.add_congruence((A %= 1) / 2);
+  prior.add_constraint(A == 0); prior.add_constraint(A == 1);
+  const Congruence_System limits((A %= 0) / 3);
+  unsigned tokens = 4;
+  latent.limited_generator_extrapolation_assign(prior,limits,&tokens);
+  if (!latent.is_empty() || !prior.is_empty() || tokens != 4)
+    return false;
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -494,4 +670,8 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(test15);
+  DO_TEST(limited_generator_grid_only_valid_limits_retain_literal_residue_classes);
+  DO_TEST(limited_generator_grid_tokens_delay_partial_residue_loss_without_mutating_limits);
+  DO_TEST(limited_generator_grid_empty_limit_systems_have_the_literal_unlimited_result);
+  DO_TEST(limited_generator_grid_dimension_guards_precede_degenerate_state_shortcuts);
 END_MAIN
