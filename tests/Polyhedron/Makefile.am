@@ -772,3 +772,6 @@ recycledsystems1_SOURCES = recycledsystems1.cc
 
 ORIGINAL_TESTS += facetcontacthulls1
 facetcontacthulls1_SOURCES = facetcontacthulls1.cc
+
+ORIGINAL_TESTS += querydimensioncontracts1
+querydimensioncontracts1_SOURCES = querydimensioncontracts1.cc
