@@ -20,6 +20,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <string>
+#include <sstream>
+#include <vector>
 
 namespace {
 
@@ -467,6 +470,106 @@ constant_left_factory_storage_and_rational_residues() {
   return true;
 }
 
+
+bool equality_congruence_ambient_copies_have_literal_coordinate_substitution() {
+  const Variable A(0), B(1), C(2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    const Constraint original(2*A-3*B+6*C+5 == 0, representation);
+    const Constraint saved(original);
+    for (dimension_type dimension : {dimension_type(2), dimension_type(3), dimension_type(4)}) {
+      const Congruence value(original, dimension, representation);
+      Grid actual{Congruence_System(value)};
+      Grid expected(dimension);
+      if (dimension == 2) expected.add_congruence((2*A-3*B %= -5) / 0);
+      else expected.add_congruence((2*A-3*B+6*C %= -5) / 0);
+      if (!value.OK() || value.representation() != representation
+          || value.space_dimension() != dimension || value.modulus() != 0
+          || actual != expected || original != saved || !original.OK()) return false;
+    }
+  }
+  return true;
+}
+bool equality_congruence_dimension_constructor_rejects_inequalities_without_mutation() {
+  const Variable A(0), B(1);
+  for (Representation representation : {DENSE, SPARSE})
+    for (bool strict : {false, true}) {
+      const Constraint original(strict ? A-2*B > 3 : A-2*B >= 3, representation);
+      const Constraint saved(original);
+      for (dimension_type dimension : {dimension_type(1), dimension_type(2), dimension_type(3)}) {
+        bool rejected = false;
+        try { const Congruence invalid(original, dimension, representation); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        if (!rejected || original != saved || !original.OK()) return false;
+      }
+      const Congruence recovered(Constraint(A-2*B == 3), dimension_type(2), representation);
+      Grid actual{Congruence_System(recovered)};
+      Grid expected(2); expected.add_congruence((A-2*B %= 3) / 0);
+      if (actual != expected || !recovered.OK()) return false;
+    }
+  return true;
+}
+bool proper_congruence_text_roundtrip_preserves_rational_residue_models() {
+  const Variable A(0), B(1), C(2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    Linear_Expression expression(6*A-9*B+5, representation); expression.set_space_dimension(3);
+    const Congruence source = (expression %= 0) / 7;
+    std::ostringstream dump; source.ascii_dump(dump);
+    Congruence restored(representation == DENSE ? SPARSE : DENSE);
+    std::istringstream input(dump.str());
+    if (!restored.ascii_load(input) || !restored.OK()) return false;
+    Grid actual{Congruence_System(restored)};
+    // 6A-9B+5=7k. At B0, A=-5/6 is inside and A=-3/4 gives1/2, outside.
+    Grid inside(3, EMPTY), outside(3, EMPTY);
+    inside.add_grid_generator(grid_point(-5*A+0*C, 6));
+    outside.add_grid_generator(grid_point(-3*A+0*C, 4));
+    Grid expected(3); expected.add_congruence((6*A-9*B %= -5) / 7);
+    if (actual != expected || !actual.contains(inside) || actual.contains(outside)
+        || source.space_dimension() != 3 || !source.OK()) return false;
+  }
+  return true;
+}
+
+template <typename Row, typename Fresh>
+bool every_incomplete_literal_row_dump(const Row& source, Fresh fresh) {
+  std::ostringstream dump; source.ascii_dump(dump);
+  std::istringstream tokenizer(dump.str());
+  std::vector<std::string> tokens;
+  for (std::string token; tokenizer >> token; ) tokens.push_back(token);
+  if (tokens.empty() || !source.OK()) return false;
+  std::string complete;
+  for (const auto& token : tokens) complete += token + " ";
+  Row restored = fresh();
+  std::istringstream input(complete + " literal_row_boundary_sentinel");
+  std::string sentinel, extra;
+  if (!restored.ascii_load(input) || !restored.OK()
+      || !(restored == source)
+      || !(input >> sentinel) || sentinel != "literal_row_boundary_sentinel"
+      || (input >> extra)) return false;
+  std::string prefix;
+  for (const auto& token : tokens) {
+    Row rejected = fresh();
+    std::istringstream interrupted(prefix);
+    if (rejected.ascii_load(interrupted)) return false;
+    // No reads of the failed result: only destruction follows this scope.
+    prefix += token + " ";
+  }
+  return source.OK();
+}
+
+bool congruence_authentic_token_prefixes_reject_interrupted_owned_rows() {
+  const Variable A(0), B(1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    const auto fresh = [=]() { return Congruence(representation); };
+    for (const Congruence& source : {Congruence(Constraint(2*A-3*B == 5), representation),
+         Congruence((2*A-3*B %= 5) / 7, representation),
+         Congruence((Linear_Expression(0) %= 0) / 1, representation),
+         Congruence((Linear_Expression(0) %= 1) / 0, representation)}) {
+      if (!every_incomplete_literal_row_dump(source, fresh)) return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -488,4 +591,8 @@ BEGIN_MAIN
   DO_TEST(test16);
   DO_TEST(test17);
   DO_TEST(constant_left_factory_storage_and_rational_residues);
+  DO_TEST(equality_congruence_ambient_copies_have_literal_coordinate_substitution);
+  DO_TEST(equality_congruence_dimension_constructor_rejects_inequalities_without_mutation);
+  DO_TEST(proper_congruence_text_roundtrip_preserves_rational_residue_models);
+  DO_TEST(congruence_authentic_token_prefixes_reject_interrupted_owned_rows);
 END_MAIN

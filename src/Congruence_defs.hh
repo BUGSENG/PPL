@@ -351,8 +351,12 @@ public:
   Congruence(const Congruence& cg, dimension_type new_space_dimension,
              Representation r);
 
-  //! Copy-constructs from a constraint, with the specified space dimension
-  //! and (optional) representation.
+  //! Copy-constructs (modulo 0) from equality constraint \p cg, with the
+  //! specified space dimension and (optional) representation.
+  /*!
+    \exception std::invalid_argument
+    Thrown if \p cg is an inequality.
+  */
   Congruence(const Constraint& cg, dimension_type new_space_dimension,
              Representation r = default_representation);
 
