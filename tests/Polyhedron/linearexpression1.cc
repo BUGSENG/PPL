@@ -25,6 +25,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include <array>
 #include <memory>
 #include <set>
+#include <sstream>
+#include <stdexcept>
 
 namespace {
 
@@ -2033,6 +2035,148 @@ ADAPTER_LITERAL_GROUPS(dense, DENSE)
 ADAPTER_LITERAL_GROUPS(sparse, SPARSE)
 #undef ADAPTER_LITERAL_GROUPS
 
+bool
+inherited_representation_sized_copies(Representation rep) {
+  const Expression_Coefficients input = {{2, 0, -3, 0, 0, 5, 0}};
+  const Linear_Expression source = literal_expression(input, -9, 6, rep);
+  // Restriction keeps the constant and the selected prefix; extension appends
+  // zero coefficients. Neither operation changes the source or its storage.
+  const Linear_Expression prefix(source, dimension_type(3));
+  const Linear_Expression constant(source, dimension_type(0));
+  const Linear_Expression extended(source, dimension_type(7));
+  return has_literal_coefficients(prefix, {{2, 0, -3, 0, 0, 0, 0}}, -9, 3, rep)
+    && has_literal_coefficients(constant, {}, -9, 0, rep)
+    && has_literal_coefficients(extended, input, -9, 7, rep)
+    && has_literal_coefficients(source, input, -9, 6, rep);
+}
+
+bool
+adapter_copies_extend_with_zeroes(Representation rep) {
+  const Expression_Coefficients input = {{2, 0, -3, 0, 0, 5, 0}};
+  const Linear_Expression source = literal_expression(input, -9, 6, rep);
+  const Expression_Adapter_Transparent<Linear_Expression> full(source);
+  const Expression_Hide_Last<Linear_Expression> prefix(source, true);
+  const Linear_Expression grown_full(full, dimension_type(7));
+  const Linear_Expression grown_prefix(prefix, dimension_type(7));
+  // Hiding the final variable removes its coefficient before zero extension:
+  // the old nonzero final slot must not reappear in the expanded copy.
+  return has_literal_coefficients(grown_full, input, -9, 7, rep)
+    && has_literal_coefficients(grown_prefix, {{2, 0, -3, 0, 0, 0, 0}}, -9, 7, rep)
+    && has_literal_coefficients(source, input, -9, 6, rep);
+}
+
+bool
+oversized_variable_binary_operation(bool subtract) {
+  const Variable small(0);
+  const Variable large(Linear_Expression::max_space_dimension());
+  // Variable can name this coordinate, but a Linear_Expression cannot hold
+  // it. Both operand orders must reject it before trying a huge allocation.
+  for (bool reverse : {false, true}) {
+    try {
+      const Variable left = reverse ? large : small;
+      const Variable right = reverse ? small : large;
+      const Linear_Expression result = subtract ? left - right : left + right;
+      (void) result;
+      return false;
+    }
+    catch (const std::length_error&) {
+    }
+  }
+  return small.id() == 0
+    && large.space_dimension() == Linear_Expression::max_space_dimension() + 1;
+}
+
+bool
+oversized_variable_accumulation_preserves_destination(Representation rep,
+                                                     bool subtract) {
+  const Expression_Coefficients input = {{2, 0, -3, 0, 0, 5, 0}};
+  Linear_Expression destination = literal_expression(input, -9, 6, rep);
+  const Variable large(Variable::max_space_dimension() - 1);
+  for (int factor : {0, -3, 2}) {
+    try {
+      if (subtract)
+        sub_mul_assign(destination, Coefficient(factor), large);
+      else
+        add_mul_assign(destination, Coefficient(factor), large);
+      return false;
+    }
+    catch (const std::length_error&) {
+    }
+    // A zero multiplier still has the same dimension requirement. Failure
+    // preserves every coefficient, the dimension and the representation.
+    if (!has_literal_coefficients(destination, input, -9, 6, rep))
+      return false;
+  }
+  return true;
+}
+
+template <typename Left_Row, typename Right_Row>
+bool
+scaled_equality_unmatched_suffixes() {
+  const auto x = expression_impl_row<Left_Row>({6, 0, 3, 0, 0, 9});
+  const auto y = expression_impl_row<Right_Row>({-4, 0, -2, 0, 0, 0});
+  const Linear_Expression_Interface& left = x;
+  const Linear_Expression_Interface& right = y;
+  // 2*x == -3*y on the first five slots, but 18 != 0 at the final
+  // slot. Check both orientations, including empty and suffix-only ranges.
+  for (dimension_type first = 0; first <= 6; ++first) {
+    for (dimension_type end = first; end <= 6; ++end) {
+      const bool equal = !(first <= 5 && 5 < end);
+      if (left.is_equal_to(right, Coefficient(2), Coefficient(-3), first, end)
+            != equal
+          || right.is_equal_to(left, Coefficient(-3), Coefficient(2), first, end)
+               != equal)
+        return false;
+    }
+  }
+  return expression_impl_has_row(x, {6, 0, 3, 0, 0, 9})
+    && expression_impl_has_row(y, {-4, 0, -2, 0, 0, 0});
+}
+
+bool
+literal_pretty_print_with_zero_gaps(Representation rep) {
+  struct Case {
+    Expression_Coefficients coefficients;
+    int constant;
+    const char* text;
+  };
+  const Case cases[] = {
+    {{{2, 0, -3, 0, 0, 5, 0}}, -9, "2*A - 3*C + 5*F - 9"},
+    {{{-1, 0, 1, 0, 0, 0, 0}}, 7, "-A + C + 7"},
+    {{{0, 0, 0, 0, 0, 0, 0}}, 0, "0"},
+    {{{0, 0, 0, 0, 0, 0, 0}}, -11, "-11"}
+  };
+  for (const Case& c : cases) {
+    const Linear_Expression expression
+      = literal_expression(c.coefficients, c.constant, 7, rep);
+    std::ostringstream out;
+    out << expression;
+    if (out.str() != c.text
+        || !has_literal_coefficients(expression, c.coefficients,
+                                     c.constant, 7, rep))
+      return false;
+  }
+  return true;
+}
+
+#define EXPRESSION_BOUNDARY_GROUPS(prefix, rep) \
+bool prefix##_inherited_representation_sized_copies() { return inherited_representation_sized_copies(rep); } \
+bool prefix##_adapter_copies_extend_with_zeroes() { return adapter_copies_extend_with_zeroes(rep); } \
+bool prefix##_oversized_variable_addition_preserves_destination() { return oversized_variable_accumulation_preserves_destination(rep, false); } \
+bool prefix##_oversized_variable_subtraction_preserves_destination() { return oversized_variable_accumulation_preserves_destination(rep, true); } \
+bool prefix##_literal_pretty_print_with_zero_gaps() { return literal_pretty_print_with_zero_gaps(rep); }
+
+EXPRESSION_BOUNDARY_GROUPS(dense, DENSE)
+EXPRESSION_BOUNDARY_GROUPS(sparse, SPARSE)
+#undef EXPRESSION_BOUNDARY_GROUPS
+
+bool oversized_variable_sum_rejects_both_orders() { return oversized_variable_binary_operation(false); }
+bool oversized_variable_difference_rejects_both_orders() { return oversized_variable_binary_operation(true); }
+bool dense_dense_scaled_equality_unmatched_suffixes() { return scaled_equality_unmatched_suffixes<Dense_Row, Dense_Row>(); }
+bool dense_sparse_scaled_equality_unmatched_suffixes() { return scaled_equality_unmatched_suffixes<Dense_Row, Sparse_Row>(); }
+bool sparse_dense_scaled_equality_unmatched_suffixes() { return scaled_equality_unmatched_suffixes<Sparse_Row, Dense_Row>(); }
+bool sparse_sparse_scaled_equality_unmatched_suffixes() { return scaled_equality_unmatched_suffixes<Sparse_Row, Sparse_Row>(); }
+
 } // namespace
 
 BEGIN_MAIN
@@ -2101,4 +2245,20 @@ BEGIN_MAIN
   DO_TEST(sparse_hidden_last_literal_rows);
   DO_TEST(sparse_hidden_last_borrowed_dimensions);
   DO_TEST(sparse_composed_generator_views_literal_payloads);
+  DO_TEST(dense_inherited_representation_sized_copies);
+  DO_TEST(sparse_inherited_representation_sized_copies);
+  DO_TEST(dense_adapter_copies_extend_with_zeroes);
+  DO_TEST(sparse_adapter_copies_extend_with_zeroes);
+  DO_TEST(oversized_variable_sum_rejects_both_orders);
+  DO_TEST(oversized_variable_difference_rejects_both_orders);
+  DO_TEST(dense_oversized_variable_addition_preserves_destination);
+  DO_TEST(sparse_oversized_variable_addition_preserves_destination);
+  DO_TEST(dense_oversized_variable_subtraction_preserves_destination);
+  DO_TEST(sparse_oversized_variable_subtraction_preserves_destination);
+  DO_TEST(dense_dense_scaled_equality_unmatched_suffixes);
+  DO_TEST(dense_sparse_scaled_equality_unmatched_suffixes);
+  DO_TEST(sparse_dense_scaled_equality_unmatched_suffixes);
+  DO_TEST(sparse_sparse_scaled_equality_unmatched_suffixes);
+  DO_TEST(dense_literal_pretty_print_with_zero_gaps);
+  DO_TEST(sparse_literal_pretty_print_with_zero_gaps);
 END_MAIN
