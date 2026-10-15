@@ -269,6 +269,69 @@ test11() {
 
 } // namespace
 
+
+namespace {
+bool first_point_queries_a_minimized_generator_singleton_before_any_dual_materialization() {
+  for (dimension_type dim : {1U,3U}) {
+    Linear_Expression coordinates(0);
+    for (dimension_type i=0;i<dim;++i)coordinates+=(i+1)*Variable(i);
+    C_Polyhedron actual(dim,EMPTY);actual.add_generator(point(coordinates,2));
+    // Keep this query first: comparisons and exports can materialize constraints.
+    if (actual.is_universe())return false;
+    C_Polyhedron expected(dim);
+    for (dimension_type i=0;i<dim;++i)expected.add_constraint(2*Variable(i)==i+1);
+    if (actual!=expected || !actual.OK())return false;
+  }
+  return true;
+}
+bool four_skew_rays_positively_span_the_literal_translated_three_dimensional_space() {
+  const Variable A(0),B(1),C(2);
+  for (bool reverse : {false,true}) {
+    C_Polyhedron actual(3,EMPTY);actual.add_generator(point(A-3*B+4*C,2));
+    actual.add_generator(ray(reverse ? B+C : A+B));
+    actual.add_generator(ray(A+C));
+    actual.add_generator(ray(reverse ? A+B : B+C));
+    if (actual.is_universe())return false;
+    C_Polyhedron cone(3);cone.add_constraint(A+B-C>=-3);
+    cone.add_constraint(-A+B+C>=0);cone.add_constraint(A-B+C>=4);
+    if (actual!=cone)return false;
+    actual.add_generator(ray(-A-B-C));
+    // u=(1,1,0),v=(0,1,1),w=(1,0,1) form a basis. Adding
+    // -(u+v+w) makes every real basis combination a nonnegative one.
+    if (!actual.is_universe() || actual!=C_Polyhedron(3) || !actual.OK())return false;
+  }
+  return true;
+}
+bool a_plane_and_opposite_transverse_rays_have_literal_halfspace_and_universe_stages() {
+  const Variable A(0),B(1),C(2);
+  C_Polyhedron actual(3,EMPTY);actual.add_generator(point(A+2*B+3*C));
+  actual.add_generator(line(A-B));actual.add_generator(line(B-C));
+  if (actual.is_universe())return false;
+  C_Polyhedron plane(3);plane.add_constraint(A+B+C==6);
+  if (actual!=plane)return false;
+  actual.add_generator(ray(A));
+  if (actual.is_universe())return false;
+  C_Polyhedron halfspace(3);halfspace.add_constraint(A+B+C>=6);
+  if (actual!=halfspace)return false;
+  actual.add_generator(ray(-A));
+  return actual.is_universe() && actual==C_Polyhedron(3) && actual.OK();
+}
+bool trivial_strict_cuts_have_literal_empty_or_universe_effects_in_every_ambient_dimension() {
+  for (dimension_type dim : {0U,1U,3U}) for (int constant : {-1,0,1}) {
+    C_Polyhedron actual(dim);actual.add_constraint(Linear_Expression(constant)>0);
+    const bool expected_universe=constant>0;
+    if (actual.is_universe()!=expected_universe
+        || actual!=C_Polyhedron(dim,expected_universe ? UNIVERSE : EMPTY))return false;
+    actual.add_generator(point());
+    C_Polyhedron expected(dim);
+    if (!expected_universe)
+      for (dimension_type i=0;i<dim;++i)expected.add_constraint(Variable(i)==0);
+    if (actual!=expected || !actual.OK())return false;
+  }
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -281,4 +344,8 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(first_point_queries_a_minimized_generator_singleton_before_any_dual_materialization);
+  DO_TEST(four_skew_rays_positively_span_the_literal_translated_three_dimensional_space);
+  DO_TEST(a_plane_and_opposite_transverse_rays_have_literal_halfspace_and_universe_stages);
+  DO_TEST(trivial_strict_cuts_have_literal_empty_or_universe_effects_in_every_ambient_dimension);
 END_MAIN
