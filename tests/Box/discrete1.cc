@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 
 namespace {
 
@@ -184,6 +185,184 @@ test10() {
   return ok;
 }
 
+
+// Endpoints are exact dyadics n/2 in every stock interval policy.  The
+// independent integer oracle uses only ordinary small-integer division.
+struct Integer_Fiber_Axis {
+  int lower_twice;
+  int upper_twice;
+  unsigned flags;
+};
+enum Integer_Fiber_Flags {
+  FIBER_LOWER_OPEN = 1,
+  FIBER_UPPER_OPEN = 2,
+  FIBER_LOWER_UNBOUNDED = 4,
+  FIBER_UPPER_UNBOUNDED = 8
+};
+using Integer_Fiber_Model = std::array<Integer_Fiber_Axis, 3>;
+
+int integer_fiber_floor_half(int value) {
+  return value / 2 - (value % 2 < 0 ? 1 : 0);
+}
+int integer_fiber_ceil_half(int value) {
+  return -integer_fiber_floor_half(-value);
+}
+Variables_Set integer_fiber_variables(unsigned mask) {
+  Variables_Set selected;
+  for (dimension_type axis = 0; axis != 3; ++axis)
+    if ((mask & (1U << axis)) != 0)
+      selected.insert(Variable(axis));
+  return selected;
+}
+
+TBox literal_integer_fiber_box(const Integer_Fiber_Model& model,
+                               unsigned integer_axes) {
+  TBox result(3);
+  for (dimension_type axis = 0; axis != 3; ++axis) {
+    const Integer_Fiber_Axis& bounds = model.at(axis);
+    const Variable variable(axis);
+    if ((integer_axes & (1U << axis)) == 0) {
+      if ((bounds.flags & FIBER_LOWER_UNBOUNDED) == 0)
+        result.add_constraint((bounds.flags & FIBER_LOWER_OPEN) != 0
+          ? 2*variable > bounds.lower_twice : 2*variable >= bounds.lower_twice);
+      if ((bounds.flags & FIBER_UPPER_UNBOUNDED) == 0)
+        result.add_constraint((bounds.flags & FIBER_UPPER_OPEN) != 0
+          ? 2*variable < bounds.upper_twice : 2*variable <= bounds.upper_twice);
+    }
+    else {
+      const int lower = (bounds.flags & FIBER_LOWER_OPEN) != 0
+        ? integer_fiber_floor_half(bounds.lower_twice) + 1
+        : integer_fiber_ceil_half(bounds.lower_twice);
+      const int upper = (bounds.flags & FIBER_UPPER_OPEN) != 0
+        ? integer_fiber_ceil_half(bounds.upper_twice) - 1
+        : integer_fiber_floor_half(bounds.upper_twice);
+      if ((bounds.flags & (FIBER_LOWER_UNBOUNDED | FIBER_UPPER_UNBOUNDED)) == 0
+          && lower > upper)
+        return TBox(3, EMPTY);
+      if ((bounds.flags & FIBER_LOWER_UNBOUNDED) == 0)
+        result.add_constraint(variable >= lower);
+      if ((bounds.flags & FIBER_UPPER_UNBOUNDED) == 0)
+        result.add_constraint(variable <= upper);
+    }
+  }
+  return result;
+}
+
+bool integer_fiber_sandwich(const Integer_Fiber_Model& model,
+                            const TBox& actual, unsigned selected) {
+  const TBox original = literal_integer_fiber_box(model, 0);
+  // This is the convex hull of ALL selected-axis integer fibers.  The
+  // unselected coordinates retain their complete real intervals, including
+  // their open endpoints and unbounded directions.  Containment of this
+  // hull is necessary, but equality with it is not promised by the API.
+  const TBox fiber_hull = literal_integer_fiber_box(model, selected);
+  return actual.space_dimension() == 3 && actual.OK()
+    && original.contains(actual) && actual.contains(fiber_hull);
+}
+
+bool check_integer_fiber_drop(const Integer_Fiber_Model& model,
+                              unsigned selected, bool all,
+                              Complexity_Class complexity) {
+  const TBox original = literal_integer_fiber_box(model, 0);
+  TBox actual(original);
+  if (all)
+    actual.drop_some_non_integer_points(complexity);
+  else
+    actual.drop_some_non_integer_points(integer_fiber_variables(selected), complexity);
+  return integer_fiber_sandwich(model, actual, all ? 7U : selected)
+    && original == literal_integer_fiber_box(model, 0);
+}
+
+bool integer_drop_closed_dyadic_products_preserve_all_integer_fibers() {
+  const Integer_Fiber_Model model{{{-5, 9, 0}, {-3, 5, 0}, {1, 7, 0}}};
+  for (Complexity_Class complexity : {POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY, ANY_COMPLEXITY})
+    if (!check_integer_fiber_drop(model, 7, true, complexity))
+      return false;
+  return true;
+}
+
+bool integer_drop_open_dyadic_products_preserve_attained_integer_faces() {
+  for (unsigned open = 0; open != 4; ++open) {
+    const Integer_Fiber_Model model{{{-4, 6, open}, {-3, 5, open}, {1, 9, open}}};
+    if (!check_integer_fiber_drop(model, 7, true, ANY_COMPLEXITY)
+        || !check_integer_fiber_drop(model, 7, false, POLYNOMIAL_COMPLEXITY))
+      return false;
+  }
+  return true;
+}
+
+bool integer_drop_closed_integer_products_are_forced_fixed_points() {
+  const Integer_Fiber_Model model{{{-4, 6, 0}, {0, 8, 0}, {-8, -2, 0}}};
+  const TBox original = literal_integer_fiber_box(model, 0);
+  for (Complexity_Class complexity : {POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY, ANY_COMPLEXITY}) {
+    TBox actual(original);
+    actual.drop_some_non_integer_points(complexity);
+    if (!integer_fiber_sandwich(model, actual, 7) || actual != original)
+      return false;
+    actual.drop_some_non_integer_points(integer_fiber_variables(5), complexity);
+    if (actual != original)
+      return false;
+  }
+  return true;
+}
+
+bool selected_integer_axes_preserve_complete_unselected_real_rectangles() {
+  const Integer_Fiber_Model model{{{-5, 7, FIBER_LOWER_OPEN}, {1, 1, 0}, {-3, 5, FIBER_UPPER_OPEN}}};
+  for (unsigned selected : {1U, 4U, 5U})
+    if (!check_integer_fiber_drop(model, selected, false, ANY_COMPLEXITY))
+      return false;
+  return true;
+}
+
+bool selected_integer_axes_keep_unbounded_unselected_real_directions() {
+  const Integer_Fiber_Model model{{{1, 7, 0}, {0, 0, FIBER_LOWER_UNBOUNDED | FIBER_UPPER_UNBOUNDED}, {-7, -1, FIBER_UPPER_OPEN}}};
+  return check_integer_fiber_drop(model, 5, false, POLYNOMIAL_COMPLEXITY)
+    && check_integer_fiber_drop(model, 1, false, SIMPLEX_COMPLEXITY);
+}
+
+bool selecting_no_integer_axes_is_a_forced_identity() {
+  const Integer_Fiber_Model model{{{1, 1, 0}, {-3, 7, FIBER_LOWER_OPEN}, {0, 0, FIBER_LOWER_UNBOUNDED | FIBER_UPPER_UNBOUNDED}}};
+  const TBox original = literal_integer_fiber_box(model, 0);
+  for (Complexity_Class complexity : {POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY, ANY_COMPLEXITY}) {
+    TBox actual(original);
+    actual.drop_some_non_integer_points(Variables_Set(), complexity);
+    if (actual != original || !actual.OK())
+      return false;
+  }
+  return true;
+}
+
+bool sequential_selected_axes_preserve_original_joint_integer_fibers() {
+  const Integer_Fiber_Model model{{{-5, 7, FIBER_LOWER_OPEN}, {-1, 5, FIBER_UPPER_OPEN}, {1, 9, FIBER_LOWER_OPEN | FIBER_UPPER_OPEN}}};
+  TBox actual = literal_integer_fiber_box(model, 0);
+  unsigned selected = 0;
+  for (unsigned next : {4U, 1U, 2U}) {
+    const TBox before(actual);
+    actual.drop_some_non_integer_points(integer_fiber_variables(next));
+    selected |= next;
+    if (!before.contains(actual) || !integer_fiber_sandwich(model, actual, selected))
+      return false;
+  }
+  return true;
+}
+
+bool integer_drop_empty_zero_dimensional_and_universe_identities() {
+  for (dimension_type dimension : {0U, 1U, 3U}) {
+    TBox empty(dimension, EMPTY), universe(dimension);
+    empty.drop_some_non_integer_points();
+    universe.drop_some_non_integer_points();
+    if (!empty.is_empty() || !empty.OK() || !universe.is_universe() || !universe.OK())
+      return false;
+    const Variables_Set selected = dimension == 0 ? Variables_Set() : Variables_Set(Variable(0));
+    empty.drop_some_non_integer_points(selected);
+    universe.drop_some_non_integer_points(selected);
+    if (!empty.is_empty() || empty.space_dimension() != dimension
+        || !universe.is_universe() || universe.space_dimension() != dimension)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -197,6 +376,14 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(integer_drop_closed_dyadic_products_preserve_all_integer_fibers);
+  DO_TEST(integer_drop_open_dyadic_products_preserve_attained_integer_faces);
+  DO_TEST(integer_drop_closed_integer_products_are_forced_fixed_points);
+  DO_TEST(selected_integer_axes_preserve_complete_unselected_real_rectangles);
+  DO_TEST(selected_integer_axes_keep_unbounded_unselected_real_directions);
+  DO_TEST(selecting_no_integer_axes_is_a_forced_identity);
+  DO_TEST(sequential_selected_axes_preserve_original_joint_integer_fibers);
+  DO_TEST(integer_drop_empty_zero_dimensional_and_universe_identities);
 END_MAIN
 
 
