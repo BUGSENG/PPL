@@ -528,6 +528,141 @@ test20() {
   return false;
 }
 
+
+template <typename Operation>
+bool
+grid_transform_rejection_preserves_input(const Grid& original,
+                                        Operation operation) {
+  Grid actual(original);
+  bool caught = false;
+  try { operation(actual); }
+  catch (const std::invalid_argument&) { caught = true; }
+  return caught && actual.OK() && actual == original;
+}
+
+bool
+grid_image_rejects_bad_variable_and_expression_contracts() {
+  for (dimension_type dim : {0U, 2U}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const Grid original(dim, kind);
+      Linear_Expression oversized(1);
+      oversized.set_space_dimension(dim+1);
+      if (!grid_transform_rejection_preserves_input(original, [](Grid& x) {
+            x.generalized_affine_image(Variable(0), EQUAL, Linear_Expression(1), 0);
+          })
+          || !grid_transform_rejection_preserves_input(original,
+                 [dim](Grid& x) {
+                   x.generalized_affine_image(Variable(dim), EQUAL, Linear_Expression(1));
+                 })
+          || !grid_transform_rejection_preserves_input(original,
+                 [&oversized](Grid& x) {
+                   x.generalized_affine_image(oversized, EQUAL, Linear_Expression(1));
+                 })
+          || !grid_transform_rejection_preserves_input(original,
+                 [&oversized](Grid& x) {
+                   x.generalized_affine_image(Linear_Expression(1), EQUAL, oversized);
+                 })
+          || !grid_transform_rejection_preserves_input(original,
+                 [](Grid& x) {
+                   x.generalized_affine_image(Linear_Expression(0), NOT_EQUAL,
+                            Linear_Expression(0));
+                 }))
+        return false;
+      if (dim != 0
+          && (!grid_transform_rejection_preserves_input(original,
+                 [&oversized](Grid& x) {
+                   x.generalized_affine_image(Variable(0), EQUAL, oversized);
+                 })
+              || !grid_transform_rejection_preserves_input(original,
+                 [](Grid& x) {
+                   x.generalized_affine_image(Variable(0), NOT_EQUAL, Linear_Expression(1));
+                 })))
+        return false;
+      Grid valid(original);
+      valid.add_space_dimensions_and_embed(1);
+      valid.generalized_affine_image(Variable(0), EQUAL, 2*Variable(0)+1);
+      if (!valid.OK() || valid != Grid(dim+1, kind))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+grid_image_rejects_modulated_inequalities_on_nonempty_inputs() {
+  const Variable A(0), B(1);
+  Grid original(2);
+  original.add_congruence((A == 2) / 0);
+  original.add_congruence((B == 1) / 0);
+  for (Relation_Symbol symbol :
+       {LESS_THAN, LESS_OR_EQUAL, GREATER_OR_EQUAL, GREATER_THAN}) {
+    for (int modulus : {-3, 3}) {
+      if (!grid_transform_rejection_preserves_input(original,
+            [=](Grid& x) { x.generalized_affine_image(A, symbol, B+1, 1, modulus); })
+          || !grid_transform_rejection_preserves_input(original,
+            [=](Grid& x) { x.generalized_affine_image(2*A, symbol, B+1, modulus); }))
+        return false;
+    }
+  }
+  Grid valid(original);
+  valid.generalized_affine_image(A, EQUAL, A+1);
+  Grid literal(2);
+  literal.add_congruence((A == 3) / 0);
+  literal.add_congruence((B == 1) / 0);
+  return valid.OK() && valid == literal;
+}
+
+bool
+grid_image_of_a_point_has_the_literal_modular_parameter() {
+  const Variable A(0), B(1);
+  for (int d : {-2, -1, 1, 2}) {
+    for (int modulus : {-3, 0, 3}) {
+      Grid actual(2);
+      actual.add_congruence((A == 2) / 0);
+      actual.add_congruence((B == 1) / 0);
+      actual.generalized_affine_image(A, EQUAL, A+2*B+3, d, modulus);
+      Grid_Generator_System rows;
+      // A' = 7/d + modulus*k, B'=1.
+      rows.insert(grid_point(7*A+d*B, d));
+      if (modulus != 0) rows.insert(parameter(modulus*A));
+      Grid literal(rows);
+      if (!actual.OK() || actual != literal)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+grid_image_handles_coupled_lhs_and_inequality_hulls() {
+  const Variable A(0), B(1);
+  for (int modulus : {-3, 0, 3}) {
+    Grid actual(2);
+    actual.add_congruence((A == 2) / 0);
+    actual.add_congruence((B == 1) / 0);
+    actual.generalized_affine_image(2*A, EQUAL, A+B, modulus);
+    Grid_Generator_System rows;
+    // 2A' = 3 + modulus*k, B'=1.
+    rows.insert(grid_point(3*A+2*B, 2));
+    if (modulus != 0) rows.insert(parameter(modulus*A, 2));
+    Grid literal(rows);
+    if (!actual.OK() || actual != literal)
+      return false;
+  }
+  for (Relation_Symbol symbol :
+       {LESS_THAN, LESS_OR_EQUAL, GREATER_OR_EQUAL, GREATER_THAN}) {
+    Grid actual(2);
+    actual.add_congruence((A == 2) / 0);
+    actual.add_congruence((B == 1) / 0);
+    actual.generalized_affine_image(A, symbol, A+B);
+    Grid literal(2);
+    literal.add_congruence((B == 1) / 0);
+    if (!actual.OK() || actual != literal)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -551,4 +686,8 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(grid_image_rejects_bad_variable_and_expression_contracts);
+  DO_TEST(grid_image_rejects_modulated_inequalities_on_nonempty_inputs);
+  DO_TEST(grid_image_of_a_point_has_the_literal_modular_parameter);
+  DO_TEST(grid_image_handles_coupled_lhs_and_inequality_hulls);
 END_MAIN
