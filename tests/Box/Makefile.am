@@ -355,3 +355,6 @@ affineboundarycontracts1_SOURCES = affineboundarycontracts1.cc
 
 ORIGINAL_TESTS += wrapcontracts2
 wrapcontracts2_SOURCES = wrapcontracts2.cc
+
+ORIGINAL_TESTS += propagationoverflow1
+propagationoverflow1_SOURCES = propagationoverflow1.cc
