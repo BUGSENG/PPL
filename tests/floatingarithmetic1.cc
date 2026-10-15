@@ -5,6 +5,7 @@ This file is part of the Parma Polyhedra Library (PPL).
 Distributed under the GNU Affero General Public License, version 3 only. */
 
 #include "ppl_test.hh"
+#include <array>
 #include <cfenv>
 #include <cmath>
 #include <limits>
@@ -2474,6 +2475,1138 @@ bool supported_native_narrowing_halfway() {
 bool direct_scalar_nonfinite_causes() { return scalar_supported_family(6); }
 bool signed_zero_rounding_and_unary_histories() { return scalar_supported_family(7); }
 
+template <typename T>
+bool
+finite_native_integer_integrality() {
+  using Number = Checked_Number<T, Debug_WRD_Extended_Number_Policy>;
+  for (int literal : {-3, 0, 5}) {
+    const Number value(literal, ROUND_NOT_NEEDED);
+    if (!is_integer(value) || is_not_a_number(value)
+        || infinity_sign(value) != 0 || value.raw_value() != literal)
+      return false;
+  }
+  return true;
+}
+
+bool
+checked_native_finite_integer_classification() {
+  return finite_native_integer_integrality<signed char>()
+    && finite_native_integer_integrality<short>()
+    && finite_native_integer_integrality<int>()
+    && finite_native_integer_integrality<long long>();
+}
+
+bool
+checked_gmp_finite_integer_classification() {
+  using Number = Checked_Number<mpz_class, Debug_WRD_Extended_Number_Policy>;
+  mpz_class magnitude = 1;
+  magnitude <<= 4096;
+  magnitude += 3;
+  for (int sign : {-1, 0, 1}) {
+    const mpz_class literal = sign * magnitude;
+    const Number value(literal, ROUND_NOT_NEEDED);
+    if (!is_integer(value) || is_not_a_number(value)
+        || infinity_sign(value) != 0 || value.raw_value() != literal)
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+policy_nan_is_not_integer() {
+  using Number = Checked_Number<T, Debug_WRD_Extended_Number_Policy>;
+  Number value(0, ROUND_NOT_NEEDED);
+  // Use the policy-aware assignment and inspect only the resulting class:
+  // a NaN's payload is never passed to native or GMP numerical operations.
+  if (result_class(assign_r(value, NOT_A_NUMBER, ROUND_IGNORE)) != VC_NAN
+      || !is_not_a_number(value) || is_integer(value))
+    return false;
+  // Restoring a finite value must restore the ordinary integrality query.
+  const Result restored = assign_r(value, -3, ROUND_NOT_NEEDED);
+  return finite_exact_payload_result(restored)
+    && is_integer(value) && !is_not_a_number(value)
+    && value.raw_value() == -3;
+}
+
+bool
+checked_integer_nan_classification_and_restore() {
+  return policy_nan_is_not_integer<signed char>()
+    && policy_nan_is_not_integer<short>()
+    && policy_nan_is_not_integer<int>()
+    && policy_nan_is_not_integer<long long>()
+    && policy_nan_is_not_integer<mpz_class>();
+}
+
+bool
+extended_integer_absolute_zero_and_signs() {
+  for (int literal : {-7, 0, 7}) {
+    const Extended_Integer source(literal, ROUND_NOT_NEEDED);
+    const mpz_class expected(literal < 0 ? -literal : literal);
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
+                             ROUND_NOT_NEEDED}) {
+      Extended_Integer out(-19, ROUND_NOT_NEEDED);
+      if (!integer_result(out, abs_assign_r(out, source, dir), expected)
+          || source.raw_value() != literal)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+extended_integer_absolute_multiple_limbs() {
+  mpz_class magnitude = 1;
+  magnitude <<= 4096;
+  magnitude += 3;
+  for (int sign : {-1, 1}) {
+    const mpz_class literal = sign * magnitude;
+    const Extended_Integer source(literal, ROUND_NOT_NEEDED);
+    Extended_Integer out(0, ROUND_NOT_NEEDED);
+    if (!integer_result(out, abs_assign_r(out, source, ROUND_NOT_NEEDED),
+                        magnitude)
+        || source.raw_value() != literal)
+      return false;
+    // Distinct destination storage can be changed without touching its donor.
+    if (!integer_result(out, assign_r(out, 17, ROUND_NOT_NEEDED), mpz_class(17))
+        || source.raw_value() != literal)
+      return false;
+  }
+  return true;
+}
+
+
+// Exercise constructor result handling through real number objects. These
+// policies deliberately require callers to supply a rounding direction.
+template<typename Raw, typename Policy>
+bool
+policy_literal_rounding_contracts() {
+  using Number = Checked_Number<Raw, Policy>;
+  for (int numerator : {-7, 0, 7})
+    for (unsigned denominator : {2U, 3U, 5U}) {
+      mpq_class expected(numerator, denominator);
+      expected.canonicalize();
+      const std::string literal = std::to_string(numerator) + "/"
+        + std::to_string(denominator);
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
+        Number actual(literal.c_str(), dir);
+        if constexpr (std::is_same<Raw, mpq_class>::value) {
+          if (actual.raw_value() != expected)
+            return false;
+        }
+        else {
+          mpz_class rounded;
+          if (dir == ROUND_DOWN)
+            mpz_fdiv_q(rounded.get_mpz_t(), expected.get_num_mpz_t(),
+                        expected.get_den_mpz_t());
+          else
+            mpz_cdiv_q(rounded.get_mpz_t(), expected.get_num_mpz_t(),
+                        expected.get_den_mpz_t());
+          if (actual.raw_value() != rounded)
+            return false;
+        }
+      }
+    }
+  return true;
+}
+
+template<typename Raw, typename Policy>
+bool
+policy_nonfinite_constructor_contracts() {
+  using Number = Checked_Number<Raw, Policy>;
+  const Number positive(PLUS_INFINITY, ROUND_IGNORE);
+  const Number negative(MINUS_INFINITY, ROUND_IGNORE);
+  if (!is_plus_infinity(positive) || !is_minus_infinity(negative)
+      || is_not_a_number(positive) || is_not_a_number(negative))
+    return false;
+  bool rejected_nan = false;
+  try {
+    const Number invalid(NOT_A_NUMBER, ROUND_IGNORE);
+    (void) invalid;
+  }
+  catch (const std::domain_error&) {
+    rejected_nan = true;
+  }
+  if (!rejected_nan)
+    return false;
+  for (const char* literal : {"not_numeric", "+", ".", "1/", "0x",
+                              "1/0", "0/0", "NaN"}) {
+    bool rejected = false;
+    try {
+      const Number invalid(literal, ROUND_UP);
+      (void) invalid;
+    }
+    catch (const std::domain_error&) {
+      rejected = true;
+    }
+    if (!rejected)
+      return false;
+  }
+  return is_plus_infinity(positive) && is_minus_infinity(negative);
+}
+
+template<typename Raw, typename Policy>
+bool
+policy_cross_constructor_histories() {
+  using Number = Checked_Number<Raw, Policy>;
+  using Donor = Checked_Number<Raw, Extended_Number_Policy>;
+  Donor donor(Raw(-17), ROUND_NOT_NEEDED);
+  Number snapshot(donor, ROUND_NOT_NEEDED);
+  if (snapshot.raw_value() != -17)
+    return false;
+  if (assign_r(donor, Raw(23), ROUND_NOT_NEEDED) != V_EQ
+      || donor.raw_value() != 23 || snapshot.raw_value() != -17)
+    return false;
+  if (result_class(assign_r(donor, PLUS_INFINITY, ROUND_IGNORE))
+        != VC_PLUS_INFINITY)
+    return false;
+  const Number infinity(donor, ROUND_IGNORE);
+  if (!is_plus_infinity(infinity) || !is_plus_infinity(donor))
+    return false;
+  const Result special = assign_r(donor, NOT_A_NUMBER, ROUND_IGNORE);
+  if (result_class(special) != VC_NAN || !is_not_a_number(donor))
+    return false;
+  bool rejected = false;
+  try {
+    const Number invalid(donor, ROUND_IGNORE);
+    (void) invalid;
+  }
+  catch (const std::domain_error&) {
+    rejected = true;
+  }
+  return rejected && is_not_a_number(donor)
+    && is_plus_infinity(infinity) && snapshot.raw_value() == -17;
+}
+
+template<typename Raw, typename Policy>
+bool
+policy_explicit_result_restoration() {
+  using Number = Checked_Number<Raw, Policy>;
+  Number actual(Raw(17), ROUND_NOT_NEEDED);
+  // Result-returning assignment reports the cause to its caller instead of
+  // invoking the constructor's policy handler.
+  const Result result = assign_r(actual, NOT_A_NUMBER, ROUND_IGNORE);
+  if (result_class(result) != VC_NAN || !is_not_a_number(actual))
+    return false;
+  if (assign_r(actual, Raw(-19), ROUND_NOT_NEEDED) != V_EQ
+      || actual.raw_value() != -19 || is_not_a_number(actual))
+    return false;
+  const Result infinity = assign_r(actual, MINUS_INFINITY, ROUND_IGNORE);
+  if (result_class(infinity) != VC_MINUS_INFINITY
+      || !is_minus_infinity(actual))
+    return false;
+  return assign_r(actual, Raw(23), ROUND_NOT_NEEDED) == V_EQ
+    && actual.raw_value() == 23 && !is_minus_infinity(actual);
+}
+
+bool
+production_rational_literal_construction() {
+  return policy_literal_rounding_contracts<mpq_class, WRD_Extended_Number_Policy>();
+}
+
+bool
+production_integer_literal_construction() {
+  return policy_literal_rounding_contracts<mpz_class, WRD_Extended_Number_Policy>();
+}
+
+bool
+production_rational_nonfinite_construction() {
+  return policy_nonfinite_constructor_contracts<mpq_class, WRD_Extended_Number_Policy>();
+}
+
+bool
+production_integer_nonfinite_construction() {
+  return policy_nonfinite_constructor_contracts<mpz_class, WRD_Extended_Number_Policy>();
+}
+
+bool
+production_rational_cross_policy_construction() {
+  return policy_cross_constructor_histories<mpq_class, WRD_Extended_Number_Policy>();
+}
+
+bool
+production_integer_cross_policy_construction() {
+  return policy_cross_constructor_histories<mpz_class, WRD_Extended_Number_Policy>();
+}
+
+bool
+production_explicit_result_restoration() {
+  return policy_explicit_result_restoration<mpq_class, WRD_Extended_Number_Policy>()
+    && policy_explicit_result_restoration<mpz_class, WRD_Extended_Number_Policy>();
+}
+
+bool
+debug_rational_literal_construction() {
+  return policy_literal_rounding_contracts<mpq_class, Debug_WRD_Extended_Number_Policy>();
+}
+
+bool
+debug_integer_literal_construction() {
+  return policy_literal_rounding_contracts<mpz_class, Debug_WRD_Extended_Number_Policy>();
+}
+
+bool
+debug_rational_nonfinite_construction() {
+  return policy_nonfinite_constructor_contracts<mpq_class, Debug_WRD_Extended_Number_Policy>();
+}
+
+bool
+debug_integer_nonfinite_construction() {
+  return policy_nonfinite_constructor_contracts<mpz_class, Debug_WRD_Extended_Number_Policy>();
+}
+
+bool
+debug_rational_cross_policy_construction() {
+  return policy_cross_constructor_histories<mpq_class, Debug_WRD_Extended_Number_Policy>();
+}
+
+bool
+debug_integer_cross_policy_construction() {
+  return policy_cross_constructor_histories<mpz_class, Debug_WRD_Extended_Number_Policy>();
+}
+
+bool
+debug_explicit_result_restoration() {
+  return policy_explicit_result_restoration<mpq_class, Debug_WRD_Extended_Number_Policy>()
+    && policy_explicit_result_restoration<mpz_class, Debug_WRD_Extended_Number_Policy>();
+}
+
+
+template <typename Raw, typename Policy>
+bool
+ordered_policy_values(std::array<Checked_Number<Raw, Policy>, 5>& values) {
+  using Number = Checked_Number<Raw, Policy>;
+  Number minus, plus;
+  if (assign_r(minus, MINUS_INFINITY, ROUND_IGNORE) != V_EQ_MINUS_INFINITY
+      || assign_r(plus, PLUS_INFINITY, ROUND_IGNORE) != V_EQ_PLUS_INFINITY
+      || !is_minus_infinity(minus) || !is_plus_infinity(plus)) return false;
+  values.at(0) = minus;
+  std::size_t index = 1;
+  // The descriptor order is mathematical, independent of sentinel payloads.
+  if constexpr (std::is_integral<Raw>::value && std::is_unsigned<Raw>::value) {
+    for (int literal : {0, 2, 5}) {
+      Number value;
+      if (!finite_exact_payload_result(assign_r(value, literal, ROUND_NOT_NEEDED))
+          || value.raw_value() != Raw(literal)) return false;
+      values.at(index++) = value;
+    }
+  }
+  else {
+    for (int literal : {-3, 0, 5}) {
+      Number value;
+      if (!finite_exact_payload_result(assign_r(value, literal, ROUND_NOT_NEEDED))
+          || value.raw_value() != Raw(literal)) return false;
+      values.at(index++) = value;
+    }
+  }
+  values.at(4) = plus;
+  return true;
+}
+
+
+template <typename X, typename Y>
+bool
+extended_comparison_matches(const X& x, const Y& y, int expected,
+                            bool check_greater_predicates = true) {
+  const int actual = Parma_Polyhedra_Library::cmp(x, y);
+  return (actual < 0) == (expected < 0)
+    && (actual == 0) == (expected == 0)
+    && (actual > 0) == (expected > 0)
+    && (x < y) == (expected < 0) && (x <= y) == (expected <= 0)
+    && (x == y) == (expected == 0) && (x != y) == (expected != 0)
+    && less_than(x, y) == (expected < 0)
+    && less_or_equal(x, y) == (expected <= 0)
+    && equal(x, y) == (expected == 0)
+    && not_equal(x, y) == (expected != 0)
+    && (!check_greater_predicates
+        || ((x > y) == (expected > 0) && (x >= y) == (expected >= 0)
+            && greater_than(x, y) == (expected > 0)
+            && greater_or_equal(x, y) == (expected >= 0)));
+}
+
+template <typename Raw, typename Policy>
+bool
+extended_total_order_for_type() {
+  std::array<Checked_Number<Raw, Policy>, 5> values;
+  if (!ordered_policy_values(values)) return false;
+  for (std::size_t i = 0; i != values.size(); ++i) {
+    const std::size_t zero_index
+      = std::is_integral<Raw>::value && std::is_unsigned<Raw>::value ? 1 : 2;
+    const int expected_sign = i < zero_index ? -1 : i > zero_index ? 1 : 0;
+    if (Parma_Polyhedra_Library::sgn(values.at(i)) != expected_sign)
+      return false;
+    for (std::size_t j = 0; j != values.size(); ++j) {
+      const int expected = i < j ? -1 : i > j ? 1 : 0;
+      if (!extended_comparison_matches(values.at(i), values.at(j), expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename Raw>
+bool
+plain_native_sentinel_order() {
+  using Number = Checked_Number<Raw, Extended_Number_Policy>;
+  for (int sign : {-1, 1}) {
+    Number infinity;
+    if (sign < 0) assign_r(infinity, MINUS_INFINITY, ROUND_IGNORE);
+    else assign_r(infinity, PLUS_INFINITY, ROUND_IGNORE);
+    // In a plain integer this same representation is an ordinary finite
+    // value. The comparison must use each operand's own policy.
+    const Raw plain = infinity.raw_value();
+    if (infinity_sign(plain) != 0 || is_not_a_number(plain)
+        || !extended_comparison_matches(infinity, plain, sign, false)
+        || !extended_comparison_matches(plain, infinity, -sign, false)) return false;
+  }
+  return true;
+}
+
+template <typename Raw>
+bool
+plain_native_nan_payload_unordered() {
+  using Number = Checked_Number<Raw, Extended_Number_Policy>;
+  Number nan;
+  if (result_class(assign_r(nan, NOT_A_NUMBER, ROUND_IGNORE)) != VC_NAN
+      || !is_not_a_number(nan)) return false;
+  const Raw plain = nan.raw_value();
+  return !is_not_a_number(plain) && infinity_sign(plain) == 0
+    && !(nan == plain) && !(plain == nan) && nan != plain && plain != nan
+    && !(nan < plain) && !(plain < nan)
+    && !(nan <= plain) && !(plain <= nan)
+    && !(nan > plain) && !(plain > nan)
+    && !(nan >= plain) && !(plain >= nan)
+    && !equal(nan, plain) && !equal(plain, nan)
+    && not_equal(nan, plain) && not_equal(plain, nan);
+}
+
+template <typename Raw>
+bool
+production_debug_extended_order() {
+  std::array<Checked_Number<Raw, WRD_Extended_Number_Policy>, 5> production;
+  std::array<Checked_Number<Raw, Debug_WRD_Extended_Number_Policy>, 5> debug;
+  if (!ordered_policy_values(production) || !ordered_policy_values(debug))
+    return false;
+  for (std::size_t i = 0; i != production.size(); ++i) {
+    for (std::size_t j = 0; j != debug.size(); ++j) {
+      const int expected = i < j ? -1 : i > j ? 1 : 0;
+      if (!extended_comparison_matches(production.at(i), debug.at(j), expected)
+          || !extended_comparison_matches(debug.at(j), production.at(i), -expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename Number>
+bool
+same_extended_value(const Number& x, const Number& expected) {
+  if (is_not_a_number(expected)) return is_not_a_number(x);
+  return !is_not_a_number(x) && x == expected;
+}
+
+template <typename Raw>
+bool
+checked_extended_owned_swap_for_type() {
+  using Number = Checked_Number<Raw, Extended_Number_Policy>;
+  std::array<Number, 5> values;
+  if (!ordered_policy_values(values)) return false;
+  Number first(values.at(0)), second(values.at(3)), nan;
+  const Number first_snapshot(first), second_snapshot(second);
+  if (result_class(assign_r(nan, NOT_A_NUMBER, ROUND_IGNORE)) != VC_NAN)
+    return false;
+  const Number nan_snapshot(nan);
+  swap(first, second);
+  if (!same_extended_value(first, second_snapshot)
+      || !same_extended_value(second, first_snapshot)) return false;
+  swap(first, nan);
+  if (!same_extended_value(first, nan_snapshot)
+      || !same_extended_value(nan, second_snapshot)
+      || !same_extended_value(second, first_snapshot)) return false;
+  if (!finite_exact_payload_result(assign_r(first, 2, ROUND_NOT_NEEDED))
+      || !is_not_a_number(nan_snapshot)
+      || !same_extended_value(values.at(0), first_snapshot)
+      || !same_extended_value(values.at(3), second_snapshot)) return false;
+  return first.raw_value() == Raw(2);
+}
+
+template <typename T>
+bool
+native_extended_order_family(unsigned family) {
+  switch (family) {
+  case 0: return extended_total_order_for_type<T, Extended_Number_Policy>();
+  case 1: return plain_native_sentinel_order<T>();
+  case 2: return plain_native_nan_payload_unordered<T>();
+  case 3: return checked_extended_owned_swap_for_type<T>();
+  }
+  return false;
+}
+
+bool
+signed_native_extended_order_family(unsigned family) {
+  return native_extended_order_family<signed char>(family)
+    && native_extended_order_family<short>(family)
+    && native_extended_order_family<int>(family)
+    && native_extended_order_family<long>(family)
+    && native_extended_order_family<long long>(family);
+}
+bool
+unsigned_native_extended_order_family(unsigned family) {
+  return native_extended_order_family<unsigned char>(family)
+    && native_extended_order_family<unsigned short>(family)
+    && native_extended_order_family<unsigned int>(family)
+    && native_extended_order_family<unsigned long>(family)
+    && native_extended_order_family<unsigned long long>(family);
+}
+
+bool signed_checked_extended_total_order() { return signed_native_extended_order_family(0); }
+bool unsigned_checked_extended_total_order() { return unsigned_native_extended_order_family(0); }
+bool gmp_integer_checked_extended_total_order() {
+  return extended_total_order_for_type<mpz_class, Extended_Number_Policy>();
+}
+bool gmp_rational_checked_extended_total_order() {
+  return extended_total_order_for_type<mpq_class, Extended_Number_Policy>();
+}
+bool signed_native_sentinel_less_equal_and_cmp() { return signed_native_extended_order_family(1); }
+bool unsigned_native_sentinel_less_equal_and_cmp() { return unsigned_native_extended_order_family(1); }
+bool signed_nan_payload_is_unordered() { return signed_native_extended_order_family(2); }
+bool unsigned_nan_payload_is_unordered() { return unsigned_native_extended_order_family(2); }
+bool production_debug_integer_order_consistency() {
+  return production_debug_extended_order<mpz_class>();
+}
+bool production_debug_rational_order_consistency() {
+  return production_debug_extended_order<mpq_class>();
+}
+bool signed_native_owned_extended_swaps() { return signed_native_extended_order_family(3); }
+bool unsigned_native_owned_extended_swaps() { return unsigned_native_extended_order_family(3); }
+bool gmp_integer_owned_extended_swaps() { return checked_extended_owned_swap_for_type<mpz_class>(); }
+bool gmp_rational_owned_extended_swaps() { return checked_extended_owned_swap_for_type<mpq_class>(); }
+
+bool supported_fp_extended_observers(unsigned family) {
+  (void) family;
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = (family == 0 ? extended_total_order_for_type<float, Extended_Number_Policy>()
+                   : checked_extended_owned_swap_for_type<float>()) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = (family == 0 ? extended_total_order_for_type<double, Extended_Number_Policy>()
+                   : checked_extended_owned_swap_for_type<double>()) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = (family == 0 ? extended_total_order_for_type<long double, Extended_Number_Policy>()
+                   : checked_extended_owned_swap_for_type<long double>()) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+bool supported_fp_checked_extended_total_order() { return supported_fp_extended_observers(0); }
+bool supported_fp_owned_extended_swaps() { return supported_fp_extended_observers(1); }
+
+
+// Squared inequalities certify each square-root bound without using GMP sqrt
+// as the oracle. Literal square neighbors supply the expected integer root.
+bool
+gmp_root_cell(const mpz_class& n, const mpz_class& floor_root, Rounding_Dir dir) {
+  const mpz_class square = floor_root*floor_root;
+  const mpz_class next = floor_root + 1;
+  if (n < 0 || floor_root < 0 || square > n || next*next <= n)
+    return false;
+  const bool exact = square == n;
+  const bool down = round_down(dir) || dir == ROUND_IGNORE
+    || dir == ROUND_NOT_NEEDED;
+  const mpz_class expected = down || exact ? floor_root : floor_root + 1;
+  const Extended_Integer input(n, ROUND_NOT_NEEDED);
+  Extended_Integer output = extended_integer(17);
+  const Result r = sqrt_assign_r(output, input, dir);
+  if (result_class(r) != VC_NORMAL
+      || (r & (V_UNREPRESENTABLE | V_OVERFLOW)) != 0)
+    return false;
+  const mpz_class actual = output.raw_value();
+  const mpz_class actual_square = actual*actual;
+  const Result_Relation relation = actual_square < n ? VR_GT
+    : actual_square > n ? VR_LT : VR_EQ;
+  if (actual != expected || actual < 0
+      || (result_relation(r) & relation) == 0 || input.raw_value() != n) {
+    nout << "integer root: n=" << n << ", dir=" << dir
+         << ", actual=" << actual << ", expected=" << expected
+         << ", result=" << r << endl;
+    return false;
+  }
+  return true;
+}
+
+bool
+gmp_square_neighbors(const mpz_class& root) {
+  const mpz_class square = root*root;
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP,
+                           ROUND_DOWN | ROUND_STRICT_RELATION,
+                           ROUND_UP | ROUND_STRICT_RELATION}) {
+    if (!gmp_root_cell(square, root, dir))
+      return false;
+    if (root >= 2
+        && (!gmp_root_cell(mpz_class(square - 1), mpz_class(root - 1), dir)
+            || !gmp_root_cell(mpz_class(square + 1), root, dir)))
+      return false;
+  }
+  return true;
+}
+
+bool integer_sqrt_literal_square_neighbors() {
+  for (int root : {0, 1, 2, 3, 7, 17, 255})
+    if (!gmp_square_neighbors(mpz_class(root))) return false;
+  return true;
+}
+
+bool integer_sqrt_large_square_neighbors() {
+  const mpz_class root = (mpz_class(1) << 129) + 37;
+  return gmp_square_neighbors(root) && gmp_square_neighbors(mpz_class(root + 1));
+}
+
+bool integer_sqrt_ignored_floor_brackets() {
+  for (int root : {0, 1, 2, 7, 31}) {
+    const mpz_class r(root), square = r*r;
+    if (!gmp_root_cell(square, r, ROUND_IGNORE)
+        || (root >= 2 && !gmp_root_cell(mpz_class(square + 1), r, ROUND_IGNORE)))
+      return false;
+  }
+  return true;
+}
+
+bool integer_sqrt_exact_unneeded_cells() {
+  const mpz_class large = (mpz_class(1) << 131) + 19;
+  for (const mpz_class& root : {mpz_class(0), mpz_class(1), mpz_class(17), large})
+    if (!gmp_root_cell(mpz_class(root*root), root, ROUND_NOT_NEEDED))
+      return false;
+  return true;
+}
+
+bool integer_sqrt_negative_nan_recovery() {
+  for (const mpz_class& literal : {
+         mpz_class(-1), mpz_class(-17), mpz_class(-(mpz_class(1) << 190))}) {
+    const Extended_Integer input(literal, ROUND_NOT_NEEDED);
+    Extended_Integer output = extended_integer(17);
+    if (!special_cause(sqrt_assign_r(output, input, ROUND_DOWN), V_SQRT_NEG)
+        || input.raw_value() != literal)
+      return false;
+    const Extended_Integer square(mpz_class(289), ROUND_NOT_NEEDED);
+    if (!integer_result(output, sqrt_assign_r(output, square, ROUND_UP), mpz_class(17)))
+      return false;
+  }
+  return true;
+}
+
+bool integer_sqrt_infinite_nan_operands() {
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+    Extended_Integer positive, negative, output = extended_integer(17);
+    if (assign_r(positive, PLUS_INFINITY, ROUND_NOT_NEEDED) != V_EQ_PLUS_INFINITY
+        || assign_r(negative, MINUS_INFINITY, ROUND_NOT_NEEDED) != V_EQ_MINUS_INFINITY
+        || !special_infinity_result(output, sqrt_assign_r(output, positive, dir), 1)
+        || !special_cause(sqrt_assign_r(output, negative, dir), V_SQRT_NEG)
+        || !special_cause(sqrt_assign_r(output, extended_integer_nan(), dir), V_NAN))
+      return false;
+    const Extended_Integer square(mpz_class(49), ROUND_NOT_NEEDED);
+    if (!integer_result(output, sqrt_assign_r(output, square, ROUND_UP), mpz_class(7)))
+      return false;
+  }
+  return true;
+}
+
+bool integer_integral_rounding_large_identities() {
+  const mpz_class huge = (mpz_class(1) << 257) + 31;
+  for (const mpz_class& literal : {
+         mpz_class(0), mpz_class(1), mpz_class(-1), huge, mpz_class(-huge)}) {
+    const Extended_Integer input(literal, ROUND_NOT_NEEDED);
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED}) {
+      Extended_Integer output = extended_integer(17);
+      if (!integer_result(output, floor_assign_r(output, input, dir), literal)
+          || !integer_result(output, ceil_assign_r(output, input, dir), literal)
+          || !integer_result(output, trunc_assign_r(output, input, dir), literal)
+          || input.raw_value() != literal)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool integer_integral_rounding_specials() {
+  for (int sign : {-1, 1}) {
+    Extended_Integer input, output;
+    const Result r = sign < 0 ? assign_r(input, MINUS_INFINITY, ROUND_NOT_NEEDED)
+      : assign_r(input, PLUS_INFINITY, ROUND_NOT_NEEDED);
+    if (!special_infinity_result(input, r, sign)) return false;
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE})
+      if (!special_infinity_result(output, floor_assign_r(output, input, dir), sign)
+          || !special_infinity_result(output, ceil_assign_r(output, input, dir), sign)
+          || !special_infinity_result(output, trunc_assign_r(output, input, dir), sign))
+        return false;
+  }
+  const auto nan = extended_integer_nan();
+  Extended_Integer output;
+  return special_cause(floor_assign_r(output, nan, ROUND_IGNORE), V_NAN)
+    && special_cause(ceil_assign_r(output, nan, ROUND_IGNORE), V_NAN)
+    && special_cause(trunc_assign_r(output, nan, ROUND_IGNORE), V_NAN);
+}
+
+// q=k+r/d, 0<=r<d: floor(q)=k, ceil(q)=k+[r!=0], truncation
+// chooses the integer toward zero. The expected answers are literal cells.
+bool
+gmp_rational_integral_cell(const mpz_class& k, unsigned remainder, unsigned d) {
+  if (d == 0 || remainder >= d) return false;
+  mpq_class literal(k*d + remainder, mpz_class(d));
+  literal.canonicalize();
+  const mpz_class upper = k + (remainder == 0 ? 0 : 1);
+  const mpz_class truncated = k < 0 ? upper : k;
+  const Extended_Rational input(literal, ROUND_NOT_NEEDED);
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
+                           ROUND_DOWN | ROUND_STRICT_RELATION,
+                           ROUND_UP | ROUND_STRICT_RELATION}) {
+    Extended_Rational output = extended_rational(17, 5);
+    if (!finite_exact_payload_result(floor_assign_r(output, input, dir))
+        || output.raw_value() != mpq_class(k)
+        || !finite_exact_payload_result(ceil_assign_r(output, input, dir))
+        || output.raw_value() != mpq_class(upper)
+        || !finite_exact_payload_result(trunc_assign_r(output, input, dir))
+        || output.raw_value() != mpq_class(truncated) || input.raw_value() != literal)
+      return false;
+  }
+  return true;
+}
+
+bool rational_integral_rounding_literal_cells() {
+  for (int k = -4; k <= 4; ++k)
+    for (unsigned d : {2U, 3U, 5U})
+      for (unsigned r = 0; r < d; ++r)
+        if (!gmp_rational_integral_cell(mpz_class(k), r, d)) return false;
+  return true;
+}
+
+bool rational_integral_rounding_large_cells() {
+  const mpz_class huge = (mpz_class(1) << 233) + 19;
+  for (const mpz_class& k : {huge, mpz_class(-huge)})
+    for (unsigned r : {0U, 1U, 3U})
+      if (!gmp_rational_integral_cell(k, r, 5)) return false;
+  return true;
+}
+
+bool rational_truncation_near_zero_histories() {
+  Extended_Rational output = extended_nan();
+  for (int n : {-4, -1, 0, 1, 4}) {
+    mpq_class literal(n, 5);
+    literal.canonicalize();
+    const Extended_Rational input(literal, ROUND_NOT_NEEDED);
+    if (!finite_exact_payload_result(trunc_assign_r(output, input, ROUND_UP))
+        || output.raw_value() != 0 || input.raw_value() != literal)
+      return false;
+    if (assign_r(output, extended_infinity(1), ROUND_NOT_NEEDED) != V_EQ_PLUS_INFINITY)
+      return false;
+  }
+  return true;
+}
+
+bool rational_integer_quotients_large_scales() {
+  const mpz_class quotient = (mpz_class(1) << 151) + 23;
+  for (int sn : {-1, 1})
+    for (int sd : {-1, 1}) {
+      mpq_class a(mpz_class(sn)*(quotient*7 + 3), mpz_class(11));
+      mpq_class b(mpz_class(sd)*7, mpz_class(11));
+      a.canonicalize(); b.canonicalize();
+      const Extended_Rational left(a, ROUND_NOT_NEEDED), right(b, ROUND_NOT_NEEDED);
+      const mpq_class expected(mpz_class(sn*sd)*quotient);
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+        Extended_Rational output = extended_rational(17, 5);
+        if (!finite_exact_payload_result(idiv_assign_r(output, left, right, dir))
+            || output.raw_value() != expected || left.raw_value() != a
+            || right.raw_value() != b)
+          return false;
+      }
+    }
+  return true;
+}
+
+bool rational_integer_quotient_zero_recovery() {
+  const Extended_Rational zero = extended_rational(0);
+  Extended_Rational output = extended_rational(17, 5);
+  if (!special_cause(idiv_assign_r(output, extended_rational(7, 3), zero, ROUND_UP),
+                     V_DIV_ZERO)) return false;
+  const Extended_Rational left = extended_rational(-7, 3);
+  const Extended_Rational right = extended_rational(2, 3);
+  return finite_exact_payload_result(idiv_assign_r(output, left, right, ROUND_DOWN))
+    && output.raw_value() == -3 && left.raw_value() == mpq_class(-7, 3)
+    && right.raw_value() == mpq_class(2, 3);
+}
+
+bool integer_exact_large_factor_quotients() {
+  const mpz_class q = (mpz_class(1) << 149) + 27;
+  const mpz_class factor = (mpz_class(1) << 71) + 5;
+  for (int sn : {-1, 1})
+    for (int sd : {-1, 1}) {
+      const mpz_class numerator = sn*q*factor, denominator = sd*factor;
+      const mpz_class expected = (sn*sd)*q;
+      const Extended_Integer left(numerator, ROUND_NOT_NEEDED);
+      const Extended_Integer right(denominator, ROUND_NOT_NEEDED);
+      Extended_Integer output = extended_integer(17);
+      if (!integer_result(output, div_assign_r(output, left, right, ROUND_NOT_NEEDED),
+                           expected)
+          || left.raw_value() != numerator || right.raw_value() != denominator)
+        return false;
+    }
+  return true;
+}
+
+bool irrational_precision_api_extrema() {
+  const unsigned saved = irrational_precision();
+  {
+    const Scoped_Irrational_Precision scope(0);
+    if (irrational_precision() != 0) return false;
+  }
+  {
+    const unsigned maximum = static_cast<unsigned>(std::numeric_limits<int>::max());
+    const Scoped_Irrational_Precision scope(maximum);
+    // No irrational arithmetic runs with this large configured precision.
+    if (irrational_precision() != maximum) return false;
+  }
+  return irrational_precision() == saved;
+}
+
+bool irrational_precision_rejection_and_scope_histories() {
+  const unsigned saved = irrational_precision();
+  {
+    const Scoped_Irrational_Precision outer(7);
+    for (unsigned invalid : {
+           static_cast<unsigned>(std::numeric_limits<int>::max()) + 1U,
+           std::numeric_limits<unsigned>::max()}) {
+      bool rejected = false;
+      try { set_irrational_precision(invalid); }
+      catch (const std::invalid_argument&) { rejected = true; }
+      if (!rejected || irrational_precision() != 7) return false;
+    }
+    {
+      const Scoped_Irrational_Precision inner(3);
+      if (irrational_precision() != 3) return false;
+    }
+    if (irrational_precision() != 7) return false;
+    const Extended_Rational square(mpq_class(9, 4), ROUND_NOT_NEEDED);
+    Extended_Rational output;
+    if (!finite_exact_payload_result(sqrt_assign_r(output, square, ROUND_UP))
+        || output.raw_value() != mpq_class(3, 2)) return false;
+  }
+  return irrational_precision() == saved;
+}
+
+
+enum class Owned_Interval_Operation { ADD, SUBTRACT, MULTIPLY, DIVIDE };
+
+mpq_class owned_interval_literal(const char* text) {
+  mpq_class result(text);
+  result.canonicalize();
+  return result;
+}
+
+bool owned_interval_matches(const rt_r_oc& actual,
+                            const mpq_class& lower, const mpq_class& upper,
+                            bool lower_open, bool upper_open) {
+  return actual.OK() && !actual.is_empty() && actual.is_bounded()
+    && actual.lower() == lower && actual.upper() == upper
+    && actual.lower_is_open() == lower_open
+    && actual.upper_is_open() == upper_open;
+}
+
+bool owned_interval_from_literal(rt_r_oc& value,
+                                 const mpq_class& lower, const mpq_class& upper,
+                                 bool lower_open, bool upper_open) {
+  value.assign(UNIVERSE);
+  value.add_constraint(i_constraint(lower_open ? V_GT : V_GE, lower, true));
+  value.add_constraint(i_constraint(upper_open ? V_LT : V_LE, upper, true));
+  return owned_interval_matches(value, lower, upper, lower_open, upper_open);
+}
+
+template <typename Check>
+bool owned_interval_cases(Check check) {
+  const std::array<std::pair<const char*, const char*>, 8> ranges = {{
+    {"-5/2", "-1/3"}, {"1/4", "7/3"}, {"-5/2", "7/3"},
+    {"-3/2", "0"}, {"0", "5/3"},
+    {"0", "0"}, {"2/3", "2/3"}, {"-7/4", "-7/4"}
+  }};
+  for (const auto& range : ranges) {
+    const mpq_class lower = owned_interval_literal(range.first);
+    const mpq_class upper = owned_interval_literal(range.second);
+    for (unsigned flags = 0; flags != 4; ++flags) {
+      if (lower == upper && flags != 0)
+        continue;
+      if (!check(lower, upper, (flags & 1U) != 0, (flags & 2U) != 0))
+        return false;
+    }
+  }
+  return true;
+}
+
+mpq_class owned_interval_evaluate(const mpq_class& x, const mpq_class& y,
+                                 Owned_Interval_Operation operation) {
+  switch (operation) {
+  case Owned_Interval_Operation::ADD: return x + y;
+  case Owned_Interval_Operation::SUBTRACT: return x - y;
+  case Owned_Interval_Operation::MULTIPLY: return x * y;
+  case Owned_Interval_Operation::DIVIDE: return x / y;
+  }
+  return 0;
+}
+
+bool owned_interval_corner_model(const rt_r_oc& actual,
+                                 const mpq_class& xl, const mpq_class& xu,
+                                 bool xlo, bool xuo,
+                                 const mpq_class& yl, const mpq_class& yu,
+                                 bool ylo, bool yuo,
+                                 Owned_Interval_Operation operation) {
+  // Closure extrema occur at corners for these operations when every divisor
+  // is bounded away from zero. Midpoints also witness attained constant-zero
+  // extrema, whose attainment need not require closed corner endpoints.
+  const std::array<mpq_class, 3> xs = {{xl, xu, (xl + xu) / 2}};
+  const std::array<mpq_class, 3> ys = {{yl, yu, (yl + yu) / 2}};
+  const std::array<bool, 3> xp = {{!xlo, !xuo, true}};
+  const std::array<bool, 3> yp = {{!ylo, !yuo, true}};
+  mpq_class lower = owned_interval_evaluate(xs[0], ys[0], operation);
+  mpq_class upper = lower;
+  bool lower_attained = false, upper_attained = false;
+  for (unsigned i = 0; i != xs.size(); ++i) {
+    for (unsigned j = 0; j != ys.size(); ++j) {
+      const mpq_class point = owned_interval_evaluate(xs[i], ys[j], operation);
+      const bool present = xp[i] && yp[j];
+      if (point < lower) {
+        lower = point;
+        lower_attained = present;
+      }
+      else if (point == lower)
+        lower_attained |= present;
+      if (point > upper) {
+        upper = point;
+        upper_attained = present;
+      }
+      else if (point == upper)
+        upper_attained |= present;
+    }
+  }
+  return owned_interval_matches(actual, lower, upper,
+                                !lower_attained, !upper_attained);
+}
+
+template <typename Evaluate>
+bool owned_interval_scalar_model(Owned_Interval_Operation operation,
+                                 bool scalar_first, Evaluate evaluate) {
+  return owned_interval_cases([&](const mpq_class& lower, const mpq_class& upper,
+                                  bool lo, bool uo) {
+    for (const char* text : {"-7/3", "-1", "0", "2/5", "3"}) {
+      const mpq_class scalar = owned_interval_literal(text);
+      if (operation == Owned_Interval_Operation::DIVIDE
+          && (scalar_first ? !(lower > 0 || upper < 0) : scalar == 0))
+        continue;
+      rt_r_oc source;
+      if (!owned_interval_from_literal(source, lower, upper, lo, uo))
+        return false;
+      const rt_r_oc result = evaluate(source, scalar);
+      const bool matched = scalar_first
+        ? owned_interval_corner_model(result, scalar, scalar, false, false,
+                                      lower, upper, lo, uo, operation)
+        : owned_interval_corner_model(result, lower, upper, lo, uo,
+                                      scalar, scalar, false, false, operation);
+      if (!matched || !owned_interval_matches(source, lower, upper, lo, uo))
+        return false;
+    }
+    return true;
+  });
+}
+
+template <typename Evaluate>
+bool owned_interval_binary_model(Owned_Interval_Operation operation,
+                                 Evaluate evaluate) {
+  return owned_interval_cases([&](const mpq_class& xl, const mpq_class& xu,
+                                  bool xlo, bool xuo) {
+    return owned_interval_cases([&](const mpq_class& yl, const mpq_class& yu,
+                                    bool ylo, bool yuo) {
+      if (operation == Owned_Interval_Operation::DIVIDE && !(yl > 0 || yu < 0))
+        return true;
+      rt_r_oc left, right;
+      if (!owned_interval_from_literal(left, xl, xu, xlo, xuo)
+          || !owned_interval_from_literal(right, yl, yu, ylo, yuo))
+        return false;
+      const rt_r_oc result = evaluate(left, right);
+      return owned_interval_corner_model(result, xl, xu, xlo, xuo,
+                                         yl, yu, ylo, yuo, operation)
+        && owned_interval_matches(left, xl, xu, xlo, xuo)
+        && owned_interval_matches(right, yl, yu, ylo, yuo);
+    });
+  });
+}
+
+bool rational_interval_plus_scalar_owned_result() {
+  return owned_interval_scalar_model(Owned_Interval_Operation::ADD, false,
+    [](const rt_r_oc& x, const mpq_class& y) { return x + y; });
+}
+
+bool rational_scalar_plus_interval_owned_result() {
+  return owned_interval_scalar_model(Owned_Interval_Operation::ADD, true,
+    [](const rt_r_oc& x, const mpq_class& y) { return y + x; });
+}
+
+bool rational_interval_plus_interval_owned_result() {
+  return owned_interval_binary_model(Owned_Interval_Operation::ADD,
+    [](const rt_r_oc& x, const rt_r_oc& y) { return x + y; });
+}
+
+bool rational_interval_minus_scalar_owned_result() {
+  return owned_interval_scalar_model(Owned_Interval_Operation::SUBTRACT, false,
+    [](const rt_r_oc& x, const mpq_class& y) { return x - y; });
+}
+
+bool rational_scalar_minus_interval_owned_result() {
+  return owned_interval_scalar_model(Owned_Interval_Operation::SUBTRACT, true,
+    [](const rt_r_oc& x, const mpq_class& y) { return y - x; });
+}
+
+bool rational_interval_minus_interval_owned_result() {
+  return owned_interval_binary_model(Owned_Interval_Operation::SUBTRACT,
+    [](const rt_r_oc& x, const rt_r_oc& y) { return x - y; });
+}
+
+bool rational_interval_times_scalar_owned_result() {
+  return owned_interval_scalar_model(Owned_Interval_Operation::MULTIPLY, false,
+    [](const rt_r_oc& x, const mpq_class& y) { return x * y; });
+}
+
+bool rational_scalar_times_interval_owned_result() {
+  return owned_interval_scalar_model(Owned_Interval_Operation::MULTIPLY, true,
+    [](const rt_r_oc& x, const mpq_class& y) { return y * x; });
+}
+
+bool rational_interval_times_interval_owned_result() {
+  return owned_interval_binary_model(Owned_Interval_Operation::MULTIPLY,
+    [](const rt_r_oc& x, const rt_r_oc& y) { return x * y; });
+}
+
+bool rational_interval_over_scalar_owned_result() {
+  return owned_interval_scalar_model(Owned_Interval_Operation::DIVIDE, false,
+    [](const rt_r_oc& x, const mpq_class& y) { return x / y; });
+}
+
+bool rational_scalar_over_interval_owned_result() {
+  return owned_interval_scalar_model(Owned_Interval_Operation::DIVIDE, true,
+    [](const rt_r_oc& x, const mpq_class& y) { return y / x; });
+}
+
+bool rational_interval_over_interval_owned_result() {
+  return owned_interval_binary_model(Owned_Interval_Operation::DIVIDE,
+    [](const rt_r_oc& x, const rt_r_oc& y) { return x / y; });
+}
+
+bool rational_interval_compound_result_identity() {
+  return owned_interval_cases([&](const mpq_class& lower, const mpq_class& upper,
+                                  bool lo, bool uo) {
+    for (const char* text : {"-7/3", "0", "2/5"}) {
+      const mpq_class scalar = owned_interval_literal(text);
+      for (Owned_Interval_Operation operation : {
+             Owned_Interval_Operation::ADD, Owned_Interval_Operation::SUBTRACT,
+             Owned_Interval_Operation::MULTIPLY, Owned_Interval_Operation::DIVIDE}) {
+        if (operation == Owned_Interval_Operation::DIVIDE && scalar == 0)
+          continue;
+        rt_r_oc result;
+        if (!owned_interval_from_literal(result, lower, upper, lo, uo))
+          return false;
+        rt_r_oc* returned = nullptr;
+        switch (operation) {
+        case Owned_Interval_Operation::ADD: returned = &(result += scalar); break;
+        case Owned_Interval_Operation::SUBTRACT: returned = &(result -= scalar); break;
+        case Owned_Interval_Operation::MULTIPLY: returned = &(result *= scalar); break;
+        case Owned_Interval_Operation::DIVIDE: returned = &(result /= scalar); break;
+        }
+        if (returned != &result
+            || !owned_interval_corner_model(result, lower, upper, lo, uo,
+                                             scalar, scalar, false, false, operation))
+          return false;
+      }
+    }
+    return true;
+  });
+}
+
+bool rational_interval_owned_results_survive_source_mutation() {
+  const mpq_class lower(1, 2), upper(7, 3);
+  const std::array<Owned_Interval_Operation, 4> operations = {{
+    Owned_Interval_Operation::ADD, Owned_Interval_Operation::SUBTRACT,
+    Owned_Interval_Operation::MULTIPLY, Owned_Interval_Operation::DIVIDE
+  }};
+  for (unsigned flags = 0; flags != 4; ++flags) {
+    const bool lo = (flags & 1U) != 0, uo = (flags & 2U) != 0;
+    rt_r_oc source;
+    if (!owned_interval_from_literal(source, lower, upper, lo, uo))
+      return false;
+    const mpq_class& borrowed = source.lower();
+    const mpq_class saved = borrowed;
+    const std::array<rt_r_oc, 8> results = {{
+      source + borrowed, borrowed + source,
+      source - borrowed, borrowed - source,
+      source * borrowed, borrowed * source,
+      source / borrowed, borrowed / source
+    }};
+    // Read the borrowed bound only while its source is unchanged and live.
+    if (borrowed != saved || !owned_interval_matches(source, lower, upper, lo, uo))
+      return false;
+    source.assign(mpq_class(-11));
+    for (unsigned i = 0; i != results.size(); ++i) {
+      const Owned_Interval_Operation operation = operations[i / 2];
+      if ((i % 2) != 0
+          ? !owned_interval_corner_model(results[i], saved, saved, false, false,
+                                         lower, upper, lo, uo, operation)
+          : !owned_interval_corner_model(results[i], lower, upper, lo, uo,
+                                         saved, saved, false, false, operation))
+        return false;
+    }
+    if (!source.is_singleton() || source.lower() != -11)
+      return false;
+  }
+  return true;
+}
+
+bool rational_interval_empty_return_value_propagation() {
+  const rt_r_oc empty(EMPTY);
+  rt_r_oc nonempty;
+  if (!owned_interval_from_literal(nonempty, mpq_class(1, 2), mpq_class(7, 3),
+                                   false, true))
+    return false;
+  const mpq_class scalar(5, 3);
+  const std::array<rt_r_oc, 16> results = {{
+    empty + scalar, scalar + empty, empty + nonempty, nonempty + empty,
+    empty - scalar, scalar - empty, empty - nonempty, nonempty - empty,
+    empty * scalar, scalar * empty, empty * nonempty, nonempty * empty,
+    empty / scalar, empty / nonempty, empty + empty, empty * empty
+  }};
+  for (const rt_r_oc& result : results)
+    if (!result.is_empty() || !result.OK())
+      return false;
+  return empty.is_empty()
+    && owned_interval_matches(nonempty, mpq_class(1, 2), mpq_class(7, 3),
+                              false, true);
+}
+
+bool rational_interval_return_value_translation_histories() {
+  return owned_interval_cases([&](const mpq_class& lower, const mpq_class& upper,
+                                  bool lo, bool uo) {
+    rt_r_oc source;
+    if (!owned_interval_from_literal(source, lower, upper, lo, uo))
+      return false;
+    for (const char* text : {"-7/3", "-1", "2/5", "3"}) {
+      const mpq_class scalar = owned_interval_literal(text);
+      const rt_r_oc translated = (source + scalar) - scalar;
+      const rt_r_oc reflected = scalar - (scalar - source);
+      const rt_r_oc scaled = (source * scalar) / scalar;
+      if (!owned_interval_matches(translated, lower, upper, lo, uo)
+          || !owned_interval_matches(reflected, lower, upper, lo, uo)
+          || !owned_interval_matches(scaled, lower, upper, lo, uo)
+          || !owned_interval_matches(source, lower, upper, lo, uo))
+        return false;
+    }
+    return true;
+  });
+}
+
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -2553,4 +3686,71 @@ BEGIN_MAIN
   DO_TEST(supported_native_narrowing_halfway);
   DO_TEST(direct_scalar_nonfinite_causes);
   DO_TEST(signed_zero_rounding_and_unary_histories);
+  DO_TEST(checked_native_finite_integer_classification);
+  DO_TEST(checked_gmp_finite_integer_classification);
+  DO_TEST(checked_integer_nan_classification_and_restore);
+  DO_TEST(extended_integer_absolute_zero_and_signs);
+  DO_TEST(extended_integer_absolute_multiple_limbs);
+  DO_TEST(production_rational_literal_construction);
+  DO_TEST(production_integer_literal_construction);
+  DO_TEST(production_rational_nonfinite_construction);
+  DO_TEST(production_integer_nonfinite_construction);
+  DO_TEST(production_rational_cross_policy_construction);
+  DO_TEST(production_integer_cross_policy_construction);
+  DO_TEST(production_explicit_result_restoration);
+  DO_TEST(debug_rational_literal_construction);
+  DO_TEST(debug_integer_literal_construction);
+  DO_TEST(debug_rational_nonfinite_construction);
+  DO_TEST(debug_integer_nonfinite_construction);
+  DO_TEST(debug_rational_cross_policy_construction);
+  DO_TEST(debug_integer_cross_policy_construction);
+  DO_TEST(debug_explicit_result_restoration);
+  DO_TEST(signed_checked_extended_total_order);
+  DO_TEST(unsigned_checked_extended_total_order);
+  DO_TEST(gmp_integer_checked_extended_total_order);
+  DO_TEST(gmp_rational_checked_extended_total_order);
+  DO_TEST(signed_native_sentinel_less_equal_and_cmp);
+  DO_TEST(unsigned_native_sentinel_less_equal_and_cmp);
+  DO_TEST(signed_nan_payload_is_unordered);
+  DO_TEST(unsigned_nan_payload_is_unordered);
+  DO_TEST(production_debug_integer_order_consistency);
+  DO_TEST(production_debug_rational_order_consistency);
+  DO_TEST(signed_native_owned_extended_swaps);
+  DO_TEST(unsigned_native_owned_extended_swaps);
+  DO_TEST(gmp_integer_owned_extended_swaps);
+  DO_TEST(gmp_rational_owned_extended_swaps);
+  DO_TEST(supported_fp_checked_extended_total_order);
+  DO_TEST(supported_fp_owned_extended_swaps);
+  DO_TEST(integer_sqrt_literal_square_neighbors);
+  DO_TEST(integer_sqrt_large_square_neighbors);
+  DO_TEST(integer_sqrt_ignored_floor_brackets);
+  DO_TEST(integer_sqrt_exact_unneeded_cells);
+  DO_TEST(integer_sqrt_negative_nan_recovery);
+  DO_TEST(integer_sqrt_infinite_nan_operands);
+  DO_TEST(integer_integral_rounding_large_identities);
+  DO_TEST(integer_integral_rounding_specials);
+  DO_TEST(rational_integral_rounding_literal_cells);
+  DO_TEST(rational_integral_rounding_large_cells);
+  DO_TEST(rational_truncation_near_zero_histories);
+  DO_TEST(rational_integer_quotients_large_scales);
+  DO_TEST(rational_integer_quotient_zero_recovery);
+  DO_TEST(integer_exact_large_factor_quotients);
+  DO_TEST(irrational_precision_api_extrema);
+  DO_TEST(irrational_precision_rejection_and_scope_histories);
+  DO_TEST(rational_interval_plus_scalar_owned_result);
+  DO_TEST(rational_scalar_plus_interval_owned_result);
+  DO_TEST(rational_interval_plus_interval_owned_result);
+  DO_TEST(rational_interval_minus_scalar_owned_result);
+  DO_TEST(rational_scalar_minus_interval_owned_result);
+  DO_TEST(rational_interval_minus_interval_owned_result);
+  DO_TEST(rational_interval_times_scalar_owned_result);
+  DO_TEST(rational_scalar_times_interval_owned_result);
+  DO_TEST(rational_interval_times_interval_owned_result);
+  DO_TEST(rational_interval_over_scalar_owned_result);
+  DO_TEST(rational_scalar_over_interval_owned_result);
+  DO_TEST(rational_interval_over_interval_owned_result);
+  DO_TEST(rational_interval_compound_result_identity);
+  DO_TEST(rational_interval_owned_results_survive_source_mutation);
+  DO_TEST(rational_interval_empty_return_value_propagation);
+  DO_TEST(rational_interval_return_value_translation_histories);
 END_MAIN
