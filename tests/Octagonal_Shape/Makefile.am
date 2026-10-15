@@ -324,3 +324,6 @@ $(top_builddir)/tests/libppl_tests.a:
 
 $(top_builddir)/src/libppl.la:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+
+check_PROGRAMS += systemdimension1
+systemdimension1_SOURCES = systemdimension1.cc
