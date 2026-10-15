@@ -304,6 +304,8 @@ upperboundifexact1_SOURCES = upperboundifexact1.cc
 
 wrap1_SOURCES = wrap1.cc
 
+outputcontracts1_SOURCES = outputcontracts1.cc
+
 writeoctagon1_SOURCES = writeoctagon1.cc
 
 
