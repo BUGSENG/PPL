@@ -314,3 +314,6 @@ $(top_builddir)/src/libppl.la:
 
 TESTS += loadstatus1
 loadstatus1_SOURCES = loadstatus1.cc
+
+TESTS += linearelimination1
+linearelimination1_SOURCES = linearelimination1.cc
