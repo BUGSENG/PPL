@@ -568,6 +568,391 @@ opposite_sibling_swaps_preserve_ownership() {
   return ok && leaves_destroyed == 2 && opposites_destroyed == 2;
 }
 
+
+// Evaluate coefficient intervals at a literal rational point without calling
+// the library's intervalization or floating-point linearization helpers.
+bool
+encloses_at(const Form& form, const std::array<mpq_class, 3>& point,
+            const mpq_class& expected) {
+  if (!form.OK() || form.overflows() || form.space_dimension() > point.size())
+    return false;
+  const ITV& constant = form.inhomogeneous_term();
+  if (!constant.is_bounded() || constant.is_empty())
+    return false;
+  mpq_class lower = exact(constant.lower());
+  mpq_class upper = exact(constant.upper());
+  for (dimension_type i = 0; i != form.space_dimension(); ++i) {
+    const ITV& coefficient = form.coefficient(Variable(i));
+    if (!coefficient.is_bounded() || coefficient.is_empty())
+      return false;
+    const mpq_class first = exact(coefficient.lower()) * point[i];
+    const mpq_class second = exact(coefficient.upper()) * point[i];
+    lower += std::min(first, second);
+    upper += std::max(first, second);
+  }
+  return lower <= expected && expected <= upper;
+}
+
+bool
+constant_text_dyadic_and_decimal_enclosures() {
+  const Box<ITV> store(0);
+  const std::map<dimension_type, Form> symbolic;
+  const std::array<const char*, 6> text =
+    {{"-3.5", "-0.1", "0", "0.1", "1.25", "12.5"}};
+  const std::array<int, 6> numerators = {{-35, -1, 0, 1, 125, 125}};
+  const std::array<int, 6> denominators = {{10, 10, 1, 10, 100, 10}};
+  for (std::size_t i = 0; i != text.size(); ++i) {
+    Constant expression(text[i]);
+    Form result(Variable(2));
+    mpq_class expected(numerators[i], denominators[i]);
+    expected.canonicalize();
+    if (!expression.linearize(store, symbolic, result)
+        || !encloses(result, expected))
+      return false;
+  }
+  return true;
+}
+
+bool
+constant_swap_value_snapshots() {
+  const Box<ITV> store(0);
+  const std::map<dimension_type, Form> symbolic;
+  Constant left(-3, 1), right(2, 5);
+  Form before_left, before_right, after_left, after_right;
+  if (!left.linearize(store, symbolic, before_left)
+      || !right.linearize(store, symbolic, before_right))
+    return false;
+  left.m_swap(right);
+  if (!left.linearize(store, symbolic, after_left)
+      || !right.linearize(store, symbolic, after_right)
+      || after_left != before_right || after_right != before_left)
+    return false;
+  Parma_Polyhedra_Library::swap(left, right);
+  left.m_swap(left);
+  Parma_Polyhedra_Library::swap(right, right);
+  return left.linearize(store, symbolic, after_left)
+    && right.linearize(store, symbolic, after_right)
+    && after_left == before_left && after_right == before_right
+    && closed_interval_is(before_left.inhomogeneous_term(), -3, 1)
+    && closed_interval_is(before_right.inhomogeneous_term(), 2, 5);
+}
+
+bool
+variable_swap_rebinds_index() {
+  Box<ITV> store(3);
+  const std::map<dimension_type, Form> symbolic;
+  Legacy_Variable left(0), right(2);
+  Form first, second;
+  const auto values_are = [&](dimension_type i, dimension_type j) {
+    return left.linearize(store, symbolic, first)
+      && right.linearize(store, symbolic, second)
+      && first == Form(Variable(i)) && second == Form(Variable(j));
+  };
+  if (!values_are(0, 2))
+    return false;
+  left.m_swap(right);
+  if (!values_are(2, 0))
+    return false;
+  Parma_Polyhedra_Library::swap(left, right);
+  left.m_swap(left);
+  Parma_Polyhedra_Library::swap(right, right);
+  return values_are(0, 2);
+}
+
+Form
+affine_form(dimension_type variable, int coefficient, int constant) {
+  Form result{Variable(variable)};
+  result *= ITV(static_cast<Boundary>(coefficient));
+  result += ITV(static_cast<Boundary>(constant));
+  return result;
+}
+
+bool
+symbolic_assignment_invalidates_dependents() {
+  // Assign A:=3B+2. Existing aliases using old A must be forgotten;
+  // an unrelated B-based entry remains valid. The donor is independent.
+  std::map<dimension_type, Form> symbolic;
+  symbolic.emplace(0, affine_form(2, 2, 1));
+  symbolic.emplace(1, affine_form(0, -2, 3));
+  symbolic.emplace(2, affine_form(1, 4, -1));
+  symbolic.emplace(3, affine_form(0, 1, 0));
+  const Form replacement = affine_form(1, 3, 2);
+  const Form preserved = symbolic.at(2);
+  Legacy_Variable target(0);
+  target.linear_form_assign(replacement, symbolic);
+  return symbolic.size() == 2 && symbolic.count(1) == 0
+    && symbolic.count(3) == 0 && symbolic.at(0) == replacement
+    && symbolic.at(2) == preserved && replacement == affine_form(1, 3, 2);
+}
+
+bool
+symbolic_assignment_replaces_target_snapshot() {
+  std::map<dimension_type, Form> symbolic;
+  symbolic.emplace(2, affine_form(0, 2, -1));
+  Form replacement = affine_form(1, -3, 4);
+  const Form snapshot = replacement;
+  Legacy_Variable target(2);
+  target.linear_form_assign(replacement, symbolic);
+  replacement += ITV(7);
+  return symbolic.size() == 1 && symbolic.at(2) == snapshot
+    && replacement != snapshot;
+}
+
+bool
+symbolic_assignment_retains_zero_dependencies() {
+  std::map<dimension_type, Form> symbolic;
+  Form independent = affine_form(2, 5, -2);
+  Form cancelled = affine_form(1, 3, 2);
+  cancelled -= affine_form(1, 3, 0);
+  symbolic.emplace(0, independent);
+  symbolic.emplace(3, cancelled);
+  const Form replacement(ITV(-7));
+  Legacy_Variable target(1);
+  target.linear_form_assign(replacement, symbolic);
+  return symbolic.size() == 3 && symbolic.at(0) == independent
+    && symbolic.at(3) == cancelled && symbolic.at(1) == replacement
+    && closed_interval_is(cancelled.coefficient(Variable(1)), 0, 0);
+}
+
+bool
+cast_propagates_invalid_child() {
+  Cast_Floating_Point_Expression<ITV, Descriptor> expression(
+    unavailable_quotient());
+  return rejects_invalid_arithmetic(expression);
+}
+
+Box<ITV>
+affine_witness_store() {
+  Box<ITV> store(3);
+  store.set_interval(Variable(0), closed_interval(-5, 3));
+  store.set_interval(Variable(1), closed_interval(-2, 2));
+  store.set_interval(Variable(2), closed_interval(2, 5));
+  return store;
+}
+
+std::map<dimension_type, Form>
+affine_witness_symbolic() {
+  std::map<dimension_type, Form> symbolic;
+  // A=2B-1 is consistent with the whole declared interval store.
+  symbolic.emplace(0, affine_form(1, 2, -1));
+  return symbolic;
+}
+
+bool
+cast_symbolic_affine_enclosures() {
+  const Box<ITV> store = affine_witness_store();
+  const auto symbolic = affine_witness_symbolic();
+  Cast_Floating_Point_Expression<ITV, Descriptor> expression(
+    new Legacy_Variable(0));
+  Form result;
+  if (!expression.linearize(store, symbolic, result))
+    return false;
+  for (int twice_b = -4; twice_b <= 4; ++twice_b) {
+    mpq_class b(twice_b, 2);
+    b.canonicalize();
+    const mpq_class a = 2*b - 1;
+    if (!encloses_at(result, {{a, b, mpq_class(3)}}, a))
+      return false;
+  }
+  return true;
+}
+
+template<typename Binary, typename Oracle>
+bool
+affine_pair_enclosures(const Oracle& operation) {
+  const Box<ITV> store = affine_witness_store();
+  const auto symbolic = affine_witness_symbolic();
+  Binary expression(new Legacy_Variable(0), new Legacy_Variable(2));
+  Form result;
+  if (!expression.linearize(store, symbolic, result))
+    return false;
+  for (int twice_b = -4; twice_b <= 4; ++twice_b) {
+    mpq_class b(twice_b, 2);
+    b.canonicalize();
+    const mpq_class a = 2*b - 1;
+    for (int twice_c = 4; twice_c <= 10; ++twice_c) {
+      mpq_class c(twice_c, 2);
+      c.canonicalize();
+      const mpq_class expected = operation(a, c);
+      if (!encloses_at(result, {{a, b, c}}, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+sum_symbolic_affine_enclosures() {
+  return affine_pair_enclosures<
+    Sum_Floating_Point_Expression<ITV, Descriptor>>(
+      [](const mpq_class& a, const mpq_class& c) -> mpq_class {
+        return a + c;
+      });
+}
+
+bool
+difference_symbolic_affine_enclosures() {
+  return affine_pair_enclosures<
+    Difference_Floating_Point_Expression<ITV, Descriptor>>(
+      [](const mpq_class& a, const mpq_class& c) -> mpq_class {
+        return a - c;
+      });
+}
+
+bool
+product_bounded_variable_enclosures() {
+  return affine_pair_enclosures<
+    Multiplication_Floating_Point_Expression<ITV, Descriptor>>(
+      [](const mpq_class& a, const mpq_class& c) -> mpq_class {
+        return a * c;
+      });
+}
+
+bool
+product_interval_factor_enclosures() {
+  const Box<ITV> store(1);
+  const std::map<dimension_type, Form> symbolic;
+  // Include both operand orders: multiplication is commutative, although the
+  // local intervalization heuristic may choose a different affine operand.
+  for (int reversed : {0, 1}) {
+    Multiplication_Floating_Point_Expression<ITV, Descriptor> expression(
+      new Constant(reversed ? -3 : 2, reversed ? 1 : 5),
+      new Constant(reversed ? 2 : -3, reversed ? 5 : 1));
+    Form result;
+    if (!expression.linearize(store, symbolic, result))
+      return false;
+    for (int first = -3; first <= 1; ++first)
+      for (int second = 2; second <= 5; ++second)
+        if (!encloses(result, mpq_class(first * second)))
+          return false;
+  }
+  return true;
+}
+
+bool
+division_variable_positive_denominator_enclosures() {
+  return affine_pair_enclosures<Quotient>(
+    [](const mpq_class& a, const mpq_class& c) -> mpq_class {
+      return a / c;
+    });
+}
+
+bool
+division_variable_negative_denominator_enclosures() {
+  Box<ITV> store = affine_witness_store();
+  store.set_interval(Variable(2), closed_interval(-5, -2));
+  const auto symbolic = affine_witness_symbolic();
+  Quotient expression(new Legacy_Variable(0), new Legacy_Variable(2));
+  Form result;
+  if (!expression.linearize(store, symbolic, result))
+    return false;
+  for (int b = -2; b <= 2; ++b)
+    for (int c = -5; c <= -2; ++c) {
+      mpq_class expected(2*b - 1, c);
+      expected.canonicalize();
+      if (!encloses_at(result, {{mpq_class(2*b-1), mpq_class(b),
+                                mpq_class(c)}}, expected))
+        return false;
+    }
+  return true;
+}
+
+bool
+division_zero_crossing_variable_rejection() {
+  const auto symbolic = affine_witness_symbolic();
+  for (const auto& endpoints :
+       std::array<std::array<int, 2>, 3>{{{{-1, 1}}, {{-1, 0}}, {{0, 1}}}}) {
+    Box<ITV> store = affine_witness_store();
+    store.set_interval(Variable(2),
+      closed_interval(static_cast<Boundary>(endpoints[0]),
+                      static_cast<Boundary>(endpoints[1])));
+    Quotient expression(new Legacy_Variable(0), new Legacy_Variable(2));
+    Form result(ITV(17));
+    // No specified output is inspected when a possible zero divisor rejects.
+    if (expression.linearize(store, symbolic, result))
+      return false;
+  }
+  return true;
+}
+
+template<typename Binary>
+bool
+binary_swap_ownership(const mpq_class& first_value,
+                      const mpq_class& second_value) {
+  const Box<ITV> store(0);
+  const std::map<dimension_type, Form> symbolic;
+  unsigned destroyed = 0;
+  bool ok;
+  {
+    Binary left(new Counted_Constant(2, 2, destroyed),
+                new Counted_Constant(3, 3, destroyed));
+    Binary right(new Counted_Constant(-4, -4, destroyed),
+                 new Counted_Constant(2, 2, destroyed));
+    Form first, second, current_left, current_right;
+    ok = left.linearize(store, symbolic, first)
+      && right.linearize(store, symbolic, second)
+      && encloses(first, first_value) && encloses(second, second_value);
+    left.m_swap(right);
+    ok = left.linearize(store, symbolic, current_left)
+      && right.linearize(store, symbolic, current_right)
+      && current_left == second && current_right == first
+      && destroyed == 0 && ok;
+    Parma_Polyhedra_Library::swap(left, right);
+    left.m_swap(left);
+    Parma_Polyhedra_Library::swap(right, right);
+    ok = left.linearize(store, symbolic, current_left)
+      && right.linearize(store, symbolic, current_right)
+      && current_left == first && current_right == second
+      && destroyed == 0 && ok;
+  }
+  return ok && destroyed == 4;
+}
+
+bool
+sum_swaps_preserve_values_and_ownership() {
+  return binary_swap_ownership<
+    Sum_Floating_Point_Expression<ITV, Descriptor>>(5, -2);
+}
+
+bool
+difference_swaps_preserve_values_and_ownership() {
+  return binary_swap_ownership<
+    Difference_Floating_Point_Expression<ITV, Descriptor>>(-1, -6);
+}
+
+bool
+product_swaps_preserve_values_and_ownership() {
+  return binary_swap_ownership<
+    Multiplication_Floating_Point_Expression<ITV, Descriptor>>(6, -8);
+}
+
+bool
+division_swaps_preserve_values_and_ownership() {
+  return binary_swap_ownership<Quotient>(mpq_class(2, 3), -2);
+}
+
+bool
+nested_affine_quotient_product_enclosures() {
+  const Box<ITV> store = affine_witness_store();
+  const auto symbolic = affine_witness_symbolic();
+  // ((A+C)/C)*C has exact real value A+C throughout C in [2,5].
+  // Repeated intervalization is allowed to lose precision, never enclosure.
+  Multiplication_Floating_Point_Expression<ITV, Descriptor> expression(
+    new Quotient(new Sum_Floating_Point_Expression<ITV, Descriptor>(
+      new Legacy_Variable(0), new Legacy_Variable(2)),
+      new Legacy_Variable(2)),
+    new Legacy_Variable(2));
+  Form result;
+  if (!expression.linearize(store, symbolic, result))
+    return false;
+  for (int b = -2; b <= 2; ++b)
+    for (int c = 2; c <= 5; ++c)
+      if (!encloses_at(result, {{mpq_class(2*b-1), mpq_class(b),
+                                mpq_class(c)}}, mpq_class(2*b-1+c)))
+        return false;
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -594,4 +979,24 @@ BEGIN_MAIN
   DO_TEST(opposite_propagates_unbounded_symbolic_failure);
   DO_TEST(opposite_swap_and_unique_child_destruction);
   DO_TEST(opposite_sibling_swaps_preserve_ownership);
+  DO_TEST(constant_text_dyadic_and_decimal_enclosures);
+  DO_TEST(constant_swap_value_snapshots);
+  DO_TEST(variable_swap_rebinds_index);
+  DO_TEST(symbolic_assignment_invalidates_dependents);
+  DO_TEST(symbolic_assignment_replaces_target_snapshot);
+  DO_TEST(symbolic_assignment_retains_zero_dependencies);
+  DO_TEST(cast_propagates_invalid_child);
+  DO_TEST(cast_symbolic_affine_enclosures);
+  DO_TEST(sum_symbolic_affine_enclosures);
+  DO_TEST(difference_symbolic_affine_enclosures);
+  DO_TEST(product_bounded_variable_enclosures);
+  DO_TEST(product_interval_factor_enclosures);
+  DO_TEST(division_variable_positive_denominator_enclosures);
+  DO_TEST(division_variable_negative_denominator_enclosures);
+  DO_TEST(division_zero_crossing_variable_rejection);
+  DO_TEST(sum_swaps_preserve_values_and_ownership);
+  DO_TEST(difference_swaps_preserve_values_and_ownership);
+  DO_TEST(product_swaps_preserve_values_and_ownership);
+  DO_TEST(division_swaps_preserve_values_and_ownership);
+  DO_TEST(nested_affine_quotient_product_enclosures);
 END_MAIN
