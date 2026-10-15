@@ -732,6 +732,86 @@ grid_codec_consumes_one_record_and_replaces_nonempty_destinations() {
   return bool(input >> trailer) && trailer == "END_OF_RECORDS";
 }
 
+Grid
+grid_codec_rational_coset_generators() {
+  const Variable A(0), B(1);
+  Grid_Generator_System rows;
+  rows.insert(grid_point(A-2*B, 2));
+  rows.insert(parameter(3*A, 2));
+  rows.insert(grid_line(B));
+  return Grid(rows);
+}
+
+bool
+grid_codec_recovers_a_rational_period_from_generators() {
+  const Variable A(0);
+  const Grid source = grid_codec_rational_coset_generators();
+  Grid decoded;
+  std::istringstream input(current_grid_codec_text(source));
+  if (!decoded.ascii_load(input))
+    return false;
+  // A = 1/2 + (3/2) Z and B is arbitrary: 2 A = 1 (mod 3).
+  Grid expected(2);
+  expected.add_congruence((2*A %= 1) / 3);
+  return decoded.OK() && decoded == expected;
+}
+
+bool
+grid_codec_recovers_rational_affine_equalities_and_free_axes() {
+  const Variable A(0), B(1), C(2);
+  Grid_Generator_System rows;
+  rows.insert(grid_point(A+3*B, 2));
+  rows.insert(grid_line(A+B));
+  rows.insert(grid_line(C));
+  const Grid source(rows);
+  Grid decoded;
+  std::istringstream input(current_grid_codec_text(source));
+  if (!decoded.ascii_load(input))
+    return false;
+  // (A,B,C) = (1/2,3/2,0) + t(1,1,0) + u(0,0,1).
+  Grid expected(3);
+  expected.add_congruence((B-A == 1) / 0);
+  return decoded.OK() && decoded == expected;
+}
+
+bool
+grid_codec_preserves_a_lattice_enlarged_after_minimization() {
+  const Variable A(0), B(1);
+  Grid source(2);
+  source.add_congruence((A %= 0) / 2);
+  source.add_congruence((B-A == 1) / 0);
+  source.minimized_congruences();
+  source.minimized_grid_generators();
+  source.add_grid_generator(parameter(A+B));
+  Grid decoded;
+  std::istringstream input(current_grid_codec_text(source));
+  if (!decoded.ascii_load(input))
+    return false;
+  // The new integer step (1,1) changes 2 Z to Z along B-A=1.
+  Grid expected(2);
+  expected.add_congruence((A %= 0) / 1);
+  expected.add_congruence((B-A == 1) / 0);
+  return decoded.OK() && decoded == expected;
+}
+
+bool
+grid_codec_loaded_periods_own_storage_and_transform_independently() {
+  const Variable A(0), B(1);
+  Grid decoded;
+  {
+    Grid source = grid_codec_rational_coset_generators();
+    std::istringstream input(current_grid_codec_text(source));
+    if (!decoded.ascii_load(input))
+      return false;
+    source.add_congruence((B == 0) / 0);
+  }
+  decoded.affine_image(A, 2*A+1);
+  Grid expected(2);
+  // 2(1/2 + (3/2) Z)+1 = 2+3 Z; B must stay free.
+  expected.add_congruence((A %= 2) / 3);
+  return decoded.OK() && decoded == expected;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -765,4 +845,8 @@ BEGIN_MAIN
   DO_TEST(grid_codec_rejects_unknown_outer_section_and_state_tokens);
   DO_TEST(grid_codec_rejects_missing_nonnumeric_and_unknown_dimension_kinds);
   DO_TEST(grid_codec_consumes_one_record_and_replaces_nonempty_destinations);
+  DO_TEST(grid_codec_recovers_a_rational_period_from_generators);
+  DO_TEST(grid_codec_recovers_rational_affine_equalities_and_free_axes);
+  DO_TEST(grid_codec_preserves_a_lattice_enlarged_after_minimization);
+  DO_TEST(grid_codec_loaded_periods_own_storage_and_transform_independently);
 END_MAIN
