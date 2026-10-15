@@ -431,21 +431,21 @@ lcm_gcd_exact(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   To a_x;
   To a_y;
   Result r;
-  r = abs<From1_Policy, From1_Policy>(a_x, x, dir);
+  r = abs<To_Policy, From1_Policy>(a_x, x, dir);
   if (r != V_EQ) {
-    return r;
+    return abs<To_Policy, From1_Policy>(to, x, dir);
   }
-  r = abs<From2_Policy, From2_Policy>(a_y, y, dir);
+  r = abs<To_Policy, From2_Policy>(a_y, y, dir);
   if (r != V_EQ) {
-    return r;
+    return abs<To_Policy, From2_Policy>(to, y, dir);
   }
   To gcd;
-  gcd_exact_no_abs<To_Policy, From1_Policy, From2_Policy>(gcd, a_x, a_y);
+  gcd_exact_no_abs<To_Policy, To_Policy, To_Policy>(gcd, a_x, a_y);
   // The following is derived from the assumption that a_x / gcd(a_x, a_y)
   // is always representable. This is true for both native integers
   // and IEC 559 floating point numbers.
-  div<To_Policy, From1_Policy, To_Policy>(to, a_x, gcd, ROUND_NOT_NEEDED);
-  return mul<To_Policy, To_Policy, From2_Policy>(to, to, a_y, dir);
+  div<To_Policy, To_Policy, To_Policy>(to, a_x, gcd, ROUND_NOT_NEEDED);
+  return mul<To_Policy, To_Policy, To_Policy>(to, to, a_y, dir);
 }
 
 template <typename Policy, typename Type>

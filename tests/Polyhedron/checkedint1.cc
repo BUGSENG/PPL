@@ -2920,6 +2920,146 @@ native_zero_pair_overwrites_previous_gcd() {
     && zero_pair_bezout<long long>();
 }
 
+
+template <typename T>
+bool one_minimum_lcm(bool minimum_first) {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  bool ok = true;
+  for (T unit : {T(-1), T(1)}) {
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
+      Number left, right, output;
+      const T a = minimum_first ? std::numeric_limits<T>::min() : unit;
+      const T b = minimum_first ? unit : std::numeric_limits<T>::min();
+      if (assign_r(left, a, ROUND_NOT_NEEDED) != V_EQ
+          || assign_r(right, b, ROUND_NOT_NEEDED) != V_EQ
+          || assign_r(output, T(17), ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+      const Result r = lcm_assign_r(output, left, right, dir);
+      const Result expected = round_down(dir) ? V_GT_SUP
+        : (V_LT_PLUS_INFINITY | V_UNREPRESENTABLE);
+      const bool payload_ok = !result_representable(expected)
+        || output.raw_value() == std::numeric_limits<T>::max();
+      const bool passed = r == expected && payload_ok
+        && left.raw_value() == a && right.raw_value() == b;
+      nout << "bits=" << std::numeric_limits<T>::digits
+           << ", minimum_first=" << minimum_first
+           << ", unit=" << std::to_string(unit) << ", dir=" << dir
+           << ", result=" << r << ", expected_result=" << expected;
+      if (result_representable(r))
+        nout << ", payload=" << std::to_string(output.raw_value())
+             << ", expected_payload="
+             << std::to_string(std::numeric_limits<T>::max());
+      nout << ", passed=" << passed << endl;
+      ok = passed && ok;
+    }
+  }
+  return ok;
+}
+bool minimum_left_lcm() {
+  const bool a=one_minimum_lcm<signed char>(true);
+  const bool b=one_minimum_lcm<int>(true);
+  const bool c=one_minimum_lcm<long long>(true);
+  return a && b && c;
+}
+bool minimum_right_lcm() {
+  const bool a=one_minimum_lcm<signed char>(false);
+  const bool b=one_minimum_lcm<int>(false);
+  const bool c=one_minimum_lcm<long long>(false);
+  return a && b && c;
+}
+
+struct Infinity_Only_Policy : Extended_Number_Policy {
+  const_bool_nodef(has_nan, false);
+};
+
+template <typename P>
+using Small_LCM_Number = Checked_Number<signed char, P>;
+
+template <typename PX, typename PY, typename PO>
+bool
+finite_policy_pair_matrix() {
+  for (int x = -8; x <= 8; ++x) {
+    for (int y = -8; y <= 8; ++y) {
+      Small_LCM_Number<PX> left;
+      Small_LCM_Number<PY> right;
+      Small_LCM_Number<PO> to;
+      if (assign_r(left, x, ROUND_NOT_NEEDED) != V_EQ
+          || assign_r(right, y, ROUND_NOT_NEEDED) != V_EQ
+          || assign_r(to, 17, ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+      const int a = x < 0 ? -x : x;
+      const int b = y < 0 ? -y : y;
+      int gcd = a;
+      int remainder = b;
+      while (remainder != 0) {
+        const int next = gcd % remainder;
+        gcd = remainder;
+        remainder = next;
+      }
+      const int expected = (a == 0 || b == 0) ? 0 : (a / gcd) * b;
+      if (lcm_assign_r(to, left, right, ROUND_DOWN) != V_EQ
+          || to.raw_value() != expected
+          || left.raw_value() != x || right.raw_value() != y)
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename PX, typename PY>
+bool
+three_lcm_destinations() {
+  return finite_policy_pair_matrix<PX, PY, Check_Overflow_Policy<signed char>>()
+    && finite_policy_pair_matrix<PX, PY, Extended_Number_Policy>()
+    && finite_policy_pair_matrix<PX, PY, Infinity_Only_Policy>();
+}
+
+template <typename PX>
+bool
+three_lcm_sources() {
+  return three_lcm_destinations<PX, Check_Overflow_Policy<signed char>>()
+    && three_lcm_destinations<PX, Extended_Number_Policy>()
+    && three_lcm_destinations<PX, Infinity_Only_Policy>();
+}
+
+bool
+distinct_policy_finite_lcm_matrix() {
+  return three_lcm_sources<Check_Overflow_Policy<signed char>>()
+    && three_lcm_sources<Extended_Number_Policy>()
+    && three_lcm_sources<Infinity_Only_Policy>();
+}
+
+bool
+source_finite_asymmetric_minimum_is_not_only_abs() {
+  const int maximum = std::numeric_limits<signed char>::max();
+  const mpz_class exact_maximum(static_cast<long>(maximum));
+  for (bool reversed : {false, true}) {
+    for (int factor : {-3, -2, -1, 1, 2, 3}) {
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
+        Small_LCM_Number<Infinity_Only_Policy> left, right;
+        Small_LCM_Number<Check_Overflow_Policy<signed char>> to;
+        const int x = reversed ? factor : -maximum;
+        const int y = reversed ? -maximum : factor;
+        if (assign_r(left, x, ROUND_NOT_NEEDED) != V_EQ
+            || assign_r(right, y, ROUND_NOT_NEEDED) != V_EQ
+            || assign_r(to, 17, ROUND_NOT_NEEDED) != V_EQ)
+          return false;
+        const Result r = lcm_assign_r(to, left, right, dir);
+        mpz_class exact_lcm;
+        mpz_lcm_ui(exact_lcm.get_mpz_t(), exact_maximum.get_mpz_t(),
+                   static_cast<unsigned long>(factor < 0 ? -factor : factor));
+        const Result expected = exact_lcm <= exact_maximum ? V_EQ
+          : (round_down(dir) ? V_GT_SUP
+             : (V_LT_PLUS_INFINITY | V_UNREPRESENTABLE));
+        if (r != expected
+            || (result_representable(r) && to.raw_value() != maximum))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -3064,4 +3204,8 @@ BEGIN_MAIN
   DO_TEST(signed_native_integer_quotient_inverse_histories);
   DO_TEST(unsigned_native_integer_quotient_inverse_histories);
   DO_TEST(native_zero_pair_overwrites_previous_gcd);
+  DO_TEST(minimum_left_lcm);
+  DO_TEST(minimum_right_lcm);
+  DO_TEST(distinct_policy_finite_lcm_matrix);
+  DO_TEST(source_finite_asymmetric_minimum_is_not_only_abs);
 END_MAIN
