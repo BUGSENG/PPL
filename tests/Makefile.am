@@ -180,3 +180,8 @@ TESTS += expressionhideinhomo1
 check_PROGRAMS += expressionhideinhomo1
 expressionhideinhomo1_SOURCES = expressionhideinhomo1.cc
 expressionhideinhomo1_LDADD = $(float1_LDADD)
+
+TESTS += linearformscalar1
+check_PROGRAMS += linearformscalar1
+linearformscalar1_SOURCES = linearformscalar1.cc
+linearformscalar1_LDADD = $(float1_LDADD)

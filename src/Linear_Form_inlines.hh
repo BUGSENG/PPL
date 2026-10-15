@@ -153,7 +153,9 @@ operator+(const Linear_Form<C>& f, const Variable v) {
 template <typename C>
 inline Linear_Form<C>
 operator-(const Linear_Form<C>& f, const C& n) {
-  return -n + f;
+  Linear_Form<C> result(f);
+  result -= n;
+  return result;
 }
 
 /*! \relates Linear_Form */
