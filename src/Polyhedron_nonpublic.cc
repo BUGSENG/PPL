@@ -824,7 +824,7 @@ PPL::Polyhedron::remove_pending_to_obtain_constraints() const {
     // corresponding system of constraints.
     x.process_pending_generators();
   }
-  PPL_ASSERT_HEAVY(OK(true));
+  PPL_ASSERT_HEAVY(OK());
 }
 
 bool

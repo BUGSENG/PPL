@@ -760,3 +760,6 @@ extrapolationdimension1_SOURCES = extrapolationdimension1.cc
 
 ORIGINAL_TESTS += boundedaffineimageempty1
 boundedaffineimageempty1_SOURCES = boundedaffineimageempty1.cc
+
+ORIGINAL_TESTS += affinepreimagepending1
+affinepreimagepending1_SOURCES = affinepreimagepending1.cc
