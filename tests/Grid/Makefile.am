@@ -323,3 +323,6 @@ lazyemptyjoin1_SOURCES = lazyemptyjoin1.cc
 
 TESTS += certificatehistories1
 certificatehistories1_SOURCES = certificatehistories1.cc
+
+TESTS += productidentities1
+productidentities1_SOURCES = productidentities1.cc
