@@ -891,6 +891,82 @@ overlapping_expression_history() {
                                 A + 1, second_expected);
 }
 
+
+template <typename Update>
+bool image_rejection_preserves_state(Update update, const char* method) {
+  const Variable x(0), y(1);
+  for (bool empty : {false, true}) {
+    TBox actual(2, empty ? EMPTY : UNIVERSE);
+    actual.add_constraint(x >= 0);
+    actual.add_constraint(x <= 2);
+    actual.add_constraint(y == 3);
+    const TBox before(actual);
+    bool rejected = false;
+    try { update(actual); }
+    catch (const std::invalid_argument& e) {
+      rejected = true;
+      nout << e.what() << '\n';
+      if (std::string(e.what()).find(method) == std::string::npos) return false;
+    }
+    if (!rejected || actual != before || !actual.OK()) return false;
+    actual.affine_image(x, x + 1);
+    TBox expected(2, empty ? EMPTY : UNIVERSE);
+    expected.add_constraint(x >= 1);
+    expected.add_constraint(x <= 3);
+    expected.add_constraint(y == 3);
+    if (actual != expected || !actual.OK()) return false;
+  }
+  return true;
+}
+
+bool variable_image_rejects_invalid_updates_without_mutation() {
+  const Variable x(0), outside(2);
+  const char* const method = "generalized_affine_image";
+  return image_rejection_preserves_state(
+      [&](TBox& b) { b.generalized_affine_image(x, EQUAL, x + 1, 0); }, method)
+    && image_rejection_preserves_state(
+      [&](TBox& b) { b.generalized_affine_image(x, EQUAL, outside); }, method)
+    && image_rejection_preserves_state(
+      [&](TBox& b) { b.generalized_affine_image(outside, EQUAL, x); }, method)
+    && image_rejection_preserves_state(
+      [&](TBox& b) { b.generalized_affine_image(x, NOT_EQUAL, x); }, method);
+}
+
+bool expression_image_rejects_invalid_updates_without_mutation() {
+  const Variable x(0), outside(2);
+  const char* const method = "generalized_affine_image";
+  return image_rejection_preserves_state(
+      [&](TBox& b) { b.generalized_affine_image(Linear_Expression(outside),
+                                               EQUAL, Linear_Expression(x)); }, method)
+    && image_rejection_preserves_state(
+      [&](TBox& b) { b.generalized_affine_image(Linear_Expression(x),
+                                               EQUAL, Linear_Expression(outside)); }, method)
+    && image_rejection_preserves_state(
+      [&](TBox& b) { b.generalized_affine_image(Linear_Expression(x),
+                                               NOT_EQUAL, Linear_Expression(0)); }, method);
+}
+
+bool zero_dimensional_constant_relation_images() {
+  for (int rhs : {1, 2, 3}) {
+    for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
+                                     GREATER_OR_EQUAL, GREATER_THAN}) {
+      const bool true_relation = relation == LESS_THAN ? 2 < rhs
+        : relation == LESS_OR_EQUAL ? 2 <= rhs
+        : relation == EQUAL ? 2 == rhs
+        : relation == GREATER_OR_EQUAL ? 2 >= rhs : 2 > rhs;
+      for (bool initially_empty : {false, true}) {
+        TBox actual(0, initially_empty ? EMPTY : UNIVERSE);
+        actual.generalized_affine_image(Linear_Expression(2), relation,
+                                         Linear_Expression(rhs));
+        if (actual.space_dimension() != 0
+            || actual.is_empty() != (initially_empty || !true_relation)
+            || !actual.OK()) return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -925,4 +1001,7 @@ BEGIN_MAIN
   DO_TEST(negative_upper_unbounded_donor);
   DO_TEST(negative_equal_lower_halfline);
   DO_TEST(overlapping_expression_history);
+  DO_TEST(variable_image_rejects_invalid_updates_without_mutation);
+  DO_TEST(expression_image_rejects_invalid_updates_without_mutation);
+  DO_TEST(zero_dimensional_constant_relation_images);
 END_MAIN
