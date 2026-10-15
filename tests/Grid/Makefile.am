@@ -311,3 +311,6 @@ $(top_builddir)/tests/libppl_tests.a:
 
 $(top_builddir)/src/libppl.la:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+
+TESTS += loadstatus1
+loadstatus1_SOURCES = loadstatus1.cc
