@@ -630,6 +630,13 @@ build alternatives. A 100% result describes the configured, mapped code;
 inspect the source inventory and other supported build variants too.
 An unused-function placeholder can span code omitted by the first full
 mapping. Preserve mapping changes when comparing coverage denominators.
+Some placeholders consist of one literal-zero region spanning an entire
+function body. A source-coordinate union can then retain zero-count
+entries for comments and blank lines even after that function executes:
+its full mapping skips those spans. Inspect the mapping and counter kind
+before treating such entries as missing tests. Keep the raw denominators
+and record confirmed placeholder entries separately from statements that
+still need meaningful test inputs.
 The native summary combines instantiation statistics per definition;
 it is not a union of all executed source coordinates. Annotated files
 and detailed LCOV line entries can therefore differ from summary line
