@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <sstream>
+#include <initializer_list>
 
 namespace {
 
@@ -297,6 +299,165 @@ test09() {
   return false;
 }
 
+
+Grid
+literal_widening_lattice(int period_a, int period_b,
+                         bool congruence_source, bool reverse) {
+  const Variable A(0), B(1), C(2), D(3);
+  if (congruence_source) {
+    Grid grid(4);
+    grid.add_constraint(C == 3);
+    if (reverse) {
+      grid.add_congruence((B %= 2) / period_b);
+      grid.add_congruence((A %= 1) / period_a);
+    }
+    else {
+      grid.add_congruence((A %= 1) / period_a);
+      grid.add_congruence((B %= 2) / period_b);
+    }
+    return grid;
+  }
+  Grid_Generator_System generators;
+  generators.insert(grid_point(A+2*B+3*C));
+  if (reverse) {
+    generators.insert(parameter(-period_b*B));
+    generators.insert(parameter(-period_a*A));
+  }
+  else {
+    generators.insert(parameter(period_a*A));
+    generators.insert(parameter(period_b*B));
+  }
+  generators.insert(grid_line(D));
+  return Grid(generators);
+}
+
+Grid
+literal_widening_plane(bool keep_a, bool keep_b) {
+  const Variable A(0), B(1), C(2);
+  Grid grid(4);
+  grid.add_constraint(C == 3);
+  if (keep_a)
+    grid.add_congruence((A %= 1) / 2);
+  if (keep_b)
+    grid.add_congruence((B %= 2) / 3);
+  return grid;
+}
+
+bool
+check_widening_sets(const Grid& actual, const Grid& expected,
+                    const Grid& old, const Grid& literal_old) {
+  return actual.OK() && old.OK() && actual == expected && old == literal_old
+    && actual.contains(old);
+}
+
+bool
+dispatched_grid_independent_period_changes_retain_the_literal_affine_plane() {
+  for (bool left_congruences : {false, true})
+    for (bool right_congruences : {false, true})
+      for (bool reverse : {false, true}) {
+        Grid current = literal_widening_lattice(2,3,left_congruences,reverse);
+        const Grid old = literal_widening_lattice(4,9,right_congruences,!reverse);
+        // Inclusion follows from 4Z subset 2Z and 9Z subset 3Z. Do not
+        // query the operands before widening: their public origins differ.
+        current.widening_assign(old);
+        if (!check_widening_sets(current,literal_widening_plane(false,false),
+                                old,literal_widening_lattice(4,9,true,false)))
+          return false;
+      }
+  return true;
+}
+
+bool
+dispatched_grid_unchanged_periods_survive_selective_affine_growth() {
+  for (bool keep_a : {false, true})
+    for (bool congruences : {false, true}) {
+      Grid current = literal_widening_lattice(2,3,congruences,false);
+      const Grid old = literal_widening_lattice(keep_a ? 2 : 4,
+                                               keep_a ? 9 : 3,
+                                               !congruences,true);
+      current.widening_assign(old);
+      if (!check_widening_sets(current,literal_widening_plane(keep_a,!keep_a),
+             old,literal_widening_lattice(keep_a ? 2 : 4,
+                                          keep_a ? 9 : 3,true,false)))
+        return false;
+    }
+  // Equality B=2 is lost in the increasing history, while C=3 stays.
+  // The receiver is already the full affine plane of that growing history.
+  const Variable A(0), B(1), C(2);
+  Grid current = literal_widening_plane(false,false);
+  Grid old(4);
+  old.add_constraint(B == 2); old.add_constraint(C == 3);
+  old.add_congruence((A %= 1) / 2);
+  const Grid literal_old(old);
+  unsigned tokens = 5;
+  current.widening_assign(old,&tokens);
+  if (tokens != 5
+      || !check_widening_sets(current,literal_widening_plane(false,false),
+                              old,literal_old))
+    return false;
+  return true;
+}
+
+bool
+dispatched_grid_tokens_delay_loss_then_reach_a_stable_affine_plane() {
+  for (unsigned initial : {0U,1U,2U}) {
+    Grid current = literal_widening_lattice(2,3,false,false);
+    const Grid old = literal_widening_lattice(4,9,true,true);
+    unsigned tokens = initial;
+    for (unsigned iteration = 0; iteration < initial+3; ++iteration) {
+      const unsigned before = tokens;
+      current.widening_assign(old,&tokens);
+      const Grid expected = before != 0
+        ? literal_widening_lattice(2,3,true,false)
+        : literal_widening_plane(false,false);
+      if (tokens != (before != 0 ? before-1 : 0)
+          || !check_widening_sets(current,expected,old,
+                literal_widening_lattice(4,9,true,false)))
+        return false;
+    }
+    // A stable result consumes no extra token even when a fresh one is given.
+    tokens = 7;
+    current.widening_assign(old,&tokens);
+    if (tokens != 7 || current != literal_widening_plane(false,false))
+      return false;
+  }
+  return true;
+}
+
+bool
+dispatched_grid_empty_zero_dimension_and_rejected_histories_keep_literal_sets() {
+  const Variable A(0);
+  Grid current(2), old(2);
+  current.add_congruence((A %= 0) / 2);
+  current.add_congruence((A %= 1) / 2);
+  old.add_constraint(A == 0);
+  old.add_constraint(A == 1);
+  unsigned tokens = 3;
+  current.widening_assign(old,&tokens);
+  if (!current.is_empty() || !old.is_empty() || tokens != 3)
+    return false;
+  for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    Grid zero(0,kind);
+    const Grid contained(0,EMPTY);
+    zero.widening_assign(contained,&tokens);
+    if (zero != Grid(0,kind) || tokens != 3)
+      return false;
+    for (dimension_type dim : {0U,3U}) {
+      Grid input(dim,kind);
+      const Grid before(input), wrong(dim+1,EMPTY);
+      bool caught = false;
+      try { input.widening_assign(wrong,&tokens); }
+      catch (const std::invalid_argument&) { caught = true; }
+      if (!caught || input != before || tokens != 3)
+        return false;
+      input.widening_assign(before,&tokens);
+      if (input != before || tokens != 3)
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 
@@ -310,4 +471,8 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(dispatched_grid_independent_period_changes_retain_the_literal_affine_plane);
+  DO_TEST(dispatched_grid_unchanged_periods_survive_selective_affine_growth);
+  DO_TEST(dispatched_grid_tokens_delay_loss_then_reach_a_stable_affine_plane);
+  DO_TEST(dispatched_grid_empty_zero_dimension_and_rejected_histories_keep_literal_sets);
 END_MAIN
