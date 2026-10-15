@@ -312,11 +312,21 @@ Interval<Boundary, Info>::can_be_exactly_joined_to(const Type& x) const {
   PPL_DIRTY_TEMP(Boundary, b);
   if (gt(LOWER, lower(), info(), UPPER, f_upper(x), f_info(x))) {
     b = lower();
-    return eq(LOWER, b, info(), UPPER, f_upper(x), f_info(x));
+    return eq(LOWER, b, info(), UPPER, f_upper(x), f_info(x))
+      || (Boundary_NS::infinity_sign(LOWER, b, info()) == 0
+          && Boundary_NS::infinity_sign(UPPER, f_upper(x), f_info(x)) == 0
+          && (!is_open(LOWER, b, info())
+              || !is_open(UPPER, f_upper(x), f_info(x)))
+          && equal(b, f_upper(x)));
   }
   else if (lt(UPPER, upper(), info(), LOWER, f_lower(x), f_info(x))) {
     b = upper();
-    return eq(UPPER, b, info(), LOWER, f_lower(x), f_info(x));
+    return eq(UPPER, b, info(), LOWER, f_lower(x), f_info(x))
+      || (Boundary_NS::infinity_sign(UPPER, b, info()) == 0
+          && Boundary_NS::infinity_sign(LOWER, f_lower(x), f_info(x)) == 0
+          && (!is_open(UPPER, b, info())
+              || !is_open(LOWER, f_lower(x), f_info(x)))
+          && equal(b, f_lower(x)));
   }
   return true;
 }

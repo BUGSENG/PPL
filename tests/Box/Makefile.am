@@ -334,3 +334,6 @@ $(top_builddir)/src/libppl.la:
 intervalcontracts1_SOURCES = intervalcontracts1.cc
 
 wraplimits1_SOURCES = wraplimits1.cc
+
+ORIGINAL_TESTS += exactcontact1
+exactcontact1_SOURCES = exactcontact1.cc
