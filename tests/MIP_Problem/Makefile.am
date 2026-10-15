@@ -53,6 +53,7 @@ $(top_builddir)/src/libppl.la \
 
 TESTS = \
 ascii_dump_load1 \
+enumeratedmodels1 \
 exceptions1 \
 mipproblem1 \
 mipproblem2 \
@@ -68,6 +69,8 @@ BUGS =
 #
 
 ascii_dump_load1_SOURCES = ascii_dump_load1.cc
+
+enumeratedmodels1_SOURCES = enumeratedmodels1.cc
 
 exceptions1_SOURCES = exceptions1.cc
 
