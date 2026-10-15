@@ -134,8 +134,8 @@ test04() {
   box2.add_constraint(j <= 9);
   box2.add_constraint(k == 0);
 
-  print_constraints(box1, "=== box1 ===");
-  print_constraints(box2, "=== box2 ===");
+  print_constraints(box1, "*** box1 ***");
+  print_constraints(box2, "*** box2 ***");
 
   TBox known_result = TBox(3, UNIVERSE);
   known_result.add_constraint(i >= 1);
@@ -144,7 +144,7 @@ test04() {
 
   bool ok = (box1 == known_result);
 
-  print_constraints(box1, "=== box1.simplify_using_context_assign(box2) ===");
+  print_constraints(box1, "*** box1.simplify_using_context_assign(box2) ***");
 
   return ok;
 }
@@ -174,9 +174,9 @@ test05() {
   bool ok = (box1 == known_result);
 
   print_constraints(box1.minimized_constraints(),
-                    "=== box1.simplify_using_context_assign(box2) ===");
+                    "*** box1.simplify_using_context_assign(box2) ***");
   print_constraints(known_result.minimized_constraints(),
-                    "=== known_result ===");
+                    "*** known_result ***");
 
   return ok;
 }
@@ -191,12 +191,12 @@ test06() {
   box1.add_constraint(A == 0);
   box1.add_constraint(B >= 2);
   box1.add_constraint(C >= 2);
-  print_constraints(box1, "\n=== box1 ===");
+  print_constraints(box1, "\n*** box1 ***");
 
   TBox box2(3, UNIVERSE);
   box2.add_constraint(A == 0);
   box2.add_constraint(C >= 2);
-  print_constraints(box2, "\n=== box2 ===");
+  print_constraints(box2, "\n*** box2 ***");
 
   box1.simplify_using_context_assign(box2);
 
@@ -205,7 +205,7 @@ test06() {
 
   bool ok = (box1 == known_result);
 
-  print_constraints(box1, "\n=== box1.simplify_using_context_assign(box2) ===");
+  print_constraints(box1, "\n*** box1.simplify_using_context_assign(box2) ***");
 
   return ok;
 }
@@ -387,6 +387,81 @@ test12() {
 
 } // namespace
 
+
+namespace {
+bool context_result_has_the_literal_meet(const TBox& source,const TBox& context,
+                                         const NNC_Polyhedron& literal) {
+  TBox actual(source);const TBox saved_context(context);
+  const NNC_Polyhedron original(source);
+  const bool maybe_intersects=actual.simplify_using_context_assign(context);
+  const NNC_Polyhedron simplified(actual);
+  NNC_Polyhedron meet(simplified);meet.intersection_assign(NNC_Polyhedron(context));
+  return meet==literal && simplified.contains(original) && context==saved_context
+    && (maybe_intersects || literal.is_empty()) && actual.OK();
+}
+bool context_contact_faces_preserve_literal_empty_or_singleton_intersections() {
+  for (dimension_type axis : {0U,1U,2U})
+    for (bool left_open : {false,true}) for (bool right_open : {false,true}) {
+      const Variable v(axis),fixed((axis+1)%3);
+      TBox source(3),context(3);
+      source.add_constraint(v>=-2);source.add_constraint(left_open ? v<0 : v<=0);
+      context.add_constraint(right_open ? v>0 : v>=0);context.add_constraint(v<=3);
+      source.add_constraint(fixed>=-1);source.add_constraint(fixed<=1);
+      context.add_constraint(fixed==0);
+      NNC_Polyhedron literal(3,left_open || right_open ? EMPTY : UNIVERSE);
+      if (!literal.is_empty()) { literal.add_constraint(v==0);literal.add_constraint(fixed==0); }
+      if (!context_result_has_the_literal_meet(source,context,literal))return false;
+    }
+  return true;
+}
+bool context_strict_overlapping_frames_keep_each_independently_derived_bound() {
+  const Variable A(0),B(1),C(2);
+  for (bool source_open : {false,true}) for (bool context_open : {false,true}) {
+    TBox source(3),context(3);NNC_Polyhedron literal(3);
+    source.add_constraint(source_open ? A>-2 : A>=-2);source.add_constraint(A<=2);
+    source.add_constraint(B>=-1);source.add_constraint(B<=3);source.add_constraint(C==4);
+    context.add_constraint(A>=-3);context.add_constraint(context_open ? A<1 : A<=1);
+    context.add_constraint(B>=0);context.add_constraint(B<=4);context.add_constraint(C==4);
+    literal.add_constraint(source_open ? A>-2 : A>=-2);
+    literal.add_constraint(context_open ? A<1 : A<=1);
+    literal.add_constraint(B>=0);literal.add_constraint(B<=3);literal.add_constraint(C==4);
+    if (!context_result_has_the_literal_meet(source,context,literal))return false;
+  }
+  return true;
+}
+bool empty_box_context_simplification_searches_past_free_axes_and_stays_disjoint() {
+  for (dimension_type constrained : {0U,1U,2U}) for (bool lower : {false,true})
+    for (bool open : {false,true}) {
+      const Variable v(constrained);TBox source(3,EMPTY),context(3);
+      context.add_constraint(lower ? (open ? v>0 : v>=0) : (open ? v<0 : v<=0));
+      const NNC_Polyhedron literal(3,EMPTY);
+      if (!context_result_has_the_literal_meet(source,context,literal))return false;
+      TBox actual(source);actual.simplify_using_context_assign(context);
+      // A finite one-sided cut always has a representable nonempty complement.
+      if (actual.is_empty() || !actual.is_disjoint_from(context))return false;
+    }
+  return true;
+}
+bool context_dimension_rejection_preserves_inputs_and_valid_meet_followups() {
+  const Variable A(0);
+  for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    TBox actual(dim,kind);const TBox before(actual),wrong(dim+1,EMPTY);
+    bool caught=false;try { actual.simplify_using_context_assign(wrong); }
+    catch (const std::invalid_argument&) { caught=true; }
+    if (!caught || actual!=before || wrong!=TBox(dim+1,EMPTY))return false;
+    const TBox universe(dim);
+    if (!context_result_has_the_literal_meet(actual,universe,NNC_Polyhedron(dim,kind)))return false;
+    if (dim>0) {
+      actual=TBox(dim);actual.add_constraint(A>=-1);actual.add_constraint(A<=1);
+      TBox context(dim);context.add_constraint(A>=0);
+      NNC_Polyhedron literal(dim);literal.add_constraint(A>=0);literal.add_constraint(A<=1);
+      if (!context_result_has_the_literal_meet(actual,context,literal))return false;
+    }
+  }
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -400,4 +475,8 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(context_contact_faces_preserve_literal_empty_or_singleton_intersections);
+  DO_TEST(context_strict_overlapping_frames_keep_each_independently_derived_bound);
+  DO_TEST(empty_box_context_simplification_searches_past_free_axes_and_stays_disjoint);
+  DO_TEST(context_dimension_rejection_preserves_inputs_and_valid_meet_followups);
 END_MAIN
