@@ -1578,6 +1578,48 @@ bool nonstrict_greater_respects_operand_policies() {
   return a && b;
 }
 
+
+template <typename T>
+bool
+lower_rational_cutoff() {
+  for (int sign : {-1, 1}) {
+    const mpq_class cutoff(sign, 3);
+    for (Result relation : {V_GE, V_GT}) {
+      const I_Constraint<mpq_class, By_Ref> source(relation, cutoff, true);
+      T output = 17;
+      if (source.convert_real(output) != V_GT)
+        return false;
+      mpq_class exact_output;
+      if (assign_r(exact_output, output, ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+      const T next = std::nextafter(output, std::numeric_limits<T>::infinity());
+      mpq_class exact_next;
+      if (assign_r(exact_next, next, ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+      // The cutoff lies strictly between adjacent native representables.
+      // Thus t>=cutoff and t>cutoff both mean t>output on the native grid.
+      if (!(exact_output < cutoff && cutoff < exact_next))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+native_lower_thirds_match_adjacent_rationals() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = lower_rational_cutoff<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = lower_rational_cutoff<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = lower_rational_cutoff<long double>() && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -1648,4 +1690,5 @@ BEGIN_MAIN
   DO_TEST(independently_typed_finite_orders);
   DO_TEST(strict_greater_respects_operand_policies);
   DO_TEST(nonstrict_greater_respects_operand_policies);
+  DO_TEST(native_lower_thirds_match_adjacent_rationals);
 END_MAIN

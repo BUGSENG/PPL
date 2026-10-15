@@ -250,8 +250,8 @@ public:
       case V_GT_MINUS_INFINITY:
       case V_EQ_PLUS_INFINITY:
         return r;
-      case V_LT:
-      case V_LE:
+      case V_GT:
+      case V_GE:
       case V_EQ:
         return V_GT;
       default:
