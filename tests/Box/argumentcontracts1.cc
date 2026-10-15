@@ -1,0 +1,124 @@
+/* Test Box checked argument contracts.
+   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+
+#include "ppl_test.hh"
+
+#include <stdexcept>
+
+namespace {
+
+const Variable A(0);
+const Variable B(1);
+const Variable outside(2);
+
+// Both the finite frame and a marked-empty receiver must reject the invalid
+// argument before an empty-state shortcut or any partial refinement.
+// Compare through an exact polyhedron rather than rounded shape containment.
+template <typename Shape, typename Action>
+bool
+rejects_without_changing_receiver(Action action) {
+  Constraint_System frame;
+  frame.insert(A >= -2);
+  frame.insert(A <= 3);
+  frame.insert(B >= 1);
+  frame.insert(B <= 4);
+  bool ok = true;
+  for (bool empty : {false, true}) {
+    Shape receiver = empty ? Shape(2, EMPTY) : Shape(frame);
+    const C_Polyhedron expected = empty
+      ? C_Polyhedron(2, EMPTY) : C_Polyhedron(frame);
+    bool rejected = false;
+    try {
+      action(receiver);
+    }
+    catch (const std::invalid_argument&) {
+      rejected = true;
+    }
+    catch (const std::exception& e) {
+      nout << "unexpected exception: " << e.what() << '\n';
+    }
+    catch (...) {
+      nout << "unexpected non-standard exception\n";
+    }
+    const bool unchanged = receiver.space_dimension() == 2
+      && receiver.OK() && C_Polyhedron(receiver) == expected;
+    if (!rejected || !unchanged) {
+      nout << "empty=" << empty << ", rejected=" << rejected
+           << ", unchanged=" << unchanged << '\n';
+    }
+    ok = rejected && unchanged && ok;
+  }
+  return ok;
+}
+
+bool
+get_interval_rejects_outside_variable() {
+  return rejects_without_changing_receiver<TBox>([](TBox& receiver) {
+    (void) receiver.get_interval(outside);
+  });
+}
+
+bool
+set_interval_rejects_outside_variable() {
+  const TBox::interval_type interval(2);
+  const TBox::interval_type original(interval);
+  const bool rejected = rejects_without_changing_receiver<TBox>(
+    [&](TBox& receiver) { receiver.set_interval(outside, interval); });
+  return rejected && interval == original;
+}
+
+bool
+expand_rejects_outside_variable() {
+  return rejects_without_changing_receiver<TBox>([](TBox& receiver) {
+    receiver.expand_space_dimension(outside, 1);
+  });
+}
+
+bool
+propagation_rejects_outside_constraint() {
+  const Constraint constraint(outside >= 0);
+  const Constraint original(constraint);
+  const bool rejected = rejects_without_changing_receiver<TBox>(
+    [&](TBox& receiver) { receiver.propagate_constraint(constraint); });
+  return rejected && constraint.is_equal_to(original);
+}
+
+bool
+propagation_rejects_outside_constraint_system() {
+  Constraint_System constraints;
+  constraints.insert(A >= 1);
+  constraints.insert(outside >= 0);
+  const Constraint_System original(constraints);
+  const bool rejected = rejects_without_changing_receiver<TBox>(
+    [&](TBox& receiver) { receiver.propagate_constraints(constraints, 1); });
+  return rejected && constraints == original;
+}
+
+} // namespace
+
+BEGIN_MAIN
+  DO_TEST(get_interval_rejects_outside_variable);
+  DO_TEST(set_interval_rejects_outside_variable);
+  DO_TEST(expand_rejects_outside_variable);
+  DO_TEST(propagation_rejects_outside_constraint);
+  DO_TEST(propagation_rejects_outside_constraint_system);
+END_MAIN
