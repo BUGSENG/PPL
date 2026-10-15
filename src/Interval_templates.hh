@@ -386,6 +386,7 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
     x.assign(EMPTY);
   }
   else {
+    x.info().clear();
     if (lower_boundary_infinity) {
       set_minus_infinity(LOWER, x.lower(), x.info(), lower_open);
     }

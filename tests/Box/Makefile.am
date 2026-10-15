@@ -343,3 +343,6 @@ loadstatus1_SOURCES = loadstatus1.cc
 
 ORIGINAL_TESTS += wrapguard1
 wrapguard1_SOURCES = wrapguard1.cc
+
+ORIGINAL_TESTS += intervalinput1
+intervalinput1_SOURCES = intervalinput1.cc
