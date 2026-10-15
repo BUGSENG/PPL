@@ -211,6 +211,115 @@ test06() {
   return ok;
 }
 
+
+bool cartesian_concatenation_renames_open_bounds_and_fractional_coordinates() {
+  const Variable A(0), B(1), C(2), D(3);
+  TBox left(2), right(2), literal(4);
+  left.add_constraint(2*A > -3);
+  left.add_constraint(2*A <= 5);
+  left.add_constraint(2*B == 1);
+  right.add_constraint(A >= -2);
+  right.add_constraint(2*B < 3);
+  literal.add_constraint(2*A > -3);
+  literal.add_constraint(2*A <= 5);
+  literal.add_constraint(2*B == 1);
+  literal.add_constraint(C >= -2);
+  literal.add_constraint(2*D < 3);
+  const TBox::interval_type live_axis(right.get_interval(A));
+  right.set_interval(A, live_axis);
+  const TBox right_before(right);
+  left.concatenate_assign(right);
+  return left == literal && left.OK() && right == right_before
+    && left.relation_with(point(B-4*C, 2)).implies(Poly_Gen_Relation::subsumes())
+    && !left.relation_with(point(-3*A+B-4*C, 2)).implies(Poly_Gen_Relation::subsumes());
+}
+
+bool concatenation_detects_deferred_empty_factors_after_coordinate_extension() {
+  const Variable A(0), B(1);
+  for (bool empty_right : {false, true}) {
+    TBox left(2), right(2);
+    left.add_constraint(B == 3);
+    right.add_constraint(B == -2);
+    if (empty_right) {
+      right.add_constraint(A >= 1);
+      right.add_constraint(A <= 0);
+    }
+    else {
+      left.add_constraint(A > 1);
+      left.add_constraint(A <= 1);
+    }
+    // Neither factor is inspected for emptiness before concatenation.
+    left.concatenate_assign(right);
+    if (left.space_dimension() != 4 || !left.is_empty() || !left.OK())
+      return false;
+  }
+
+  for (bool empty_right : {false, true}) {
+    TBox left(2), right(2);
+    left.add_constraint(B == 3);
+    right.add_constraint(B == -2);
+    if (empty_right)
+      right.set_interval(A, TBox::interval_type(EMPTY));
+    else
+      left.set_interval(A, TBox::interval_type(EMPTY));
+    left.concatenate_assign(right);
+    if (!left.is_empty() || left.space_dimension() != 4 || !left.OK())
+      return false;
+  }
+  return true;
+}
+
+bool zero_dimensional_factors_obey_literal_cartesian_product_identities() {
+  const Variable A(0), B(1);
+  TBox model(2);
+  model.add_constraint(2*A >= -1);
+  model.add_constraint(2*A < 7);
+  model.add_constraint(B == -3);
+  for (bool scalar_first : {false, true}) {
+    for (Degenerate_Element element : {EMPTY, UNIVERSE}) {
+      TBox scalar(0, element), actual = scalar_first ? scalar : model;
+      if (scalar_first)
+        actual.concatenate_assign(model);
+      else
+        actual.concatenate_assign(scalar);
+      const TBox literal = element == EMPTY ? TBox(2, EMPTY) : model;
+      if (actual != literal || actual.space_dimension() != 2 || !actual.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool concatenated_values_own_coordinates_after_donor_replacement_and_swap() {
+  const Variable A(0), B(1), C(2);
+  TBox value(0), saved(0);
+  {
+    TBox left(1), right(2);
+    left.add_constraint(A > -2);
+    left.add_constraint(A <= 1);
+    right.add_constraint(2*A == 3);
+    right.add_constraint(B >= -1);
+    value = left;
+    value.concatenate_assign(right);
+    saved = value;
+    left = TBox(1, EMPTY);
+    right = TBox(0);
+  }
+  TBox literal(3), transferred(1);
+  literal.add_constraint(A > -2);
+  literal.add_constraint(A <= 1);
+  literal.add_constraint(2*B == 3);
+  literal.add_constraint(C >= -1);
+  transferred.add_constraint(A == -7);
+  swap(value, transferred);
+  TBox singleton(1);
+  singleton.add_constraint(A == -7);
+  if (transferred != literal || saved != literal || value != singleton)
+    return false;
+  transferred = TBox(2, EMPTY);
+  return saved == literal && saved.OK() && value == singleton;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -220,4 +329,8 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(test05);
   DO_TEST(test06);
+  DO_TEST(cartesian_concatenation_renames_open_bounds_and_fractional_coordinates);
+  DO_TEST(concatenation_detects_deferred_empty_factors_after_coordinate_extension);
+  DO_TEST(zero_dimensional_factors_obey_literal_cartesian_product_identities);
+  DO_TEST(concatenated_values_own_coordinates_after_donor_replacement_and_swap);
 END_MAIN
