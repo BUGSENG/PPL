@@ -42,7 +42,7 @@ template <typename T>
 inline T
 low_bits_mask(const unsigned n) {
   PPL_ASSERT(n < unsigned(std::numeric_limits<T>::digits));
-  return ~((~static_cast<T>(0)) << n);
+  return static_cast<T>((static_cast<T>(1) << n) - 1);
 }
 
 template <typename T>

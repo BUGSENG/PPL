@@ -600,6 +600,40 @@ bool low_masks_cover_zero_and_highest_legal_widths() {
     && low_mask_highest_legal_boundary_model<unsigned long long>();
 }
 
+
+template <typename T>
+bool
+all_low_masks() {
+  if (low_bits_mask<T>(1) != 1)
+    return false;
+  T expected = 0;
+  for (unsigned n = 0; n < unsigned(std::numeric_limits<T>::digits); ++n) {
+    if (low_bits_mask<T>(n) != expected)
+      return false;
+    if (n + 1 < unsigned(std::numeric_limits<T>::digits))
+      expected = static_cast<T>(2 * expected + 1);
+  }
+  return true;
+}
+
+bool
+signed_masks_are_defined() {
+  return all_low_masks<signed char>() && all_low_masks<short>()
+    && all_low_masks<int>() && all_low_masks<long>()
+    && all_low_masks<long long>();
+}
+
+bool
+promoted_unsigned_masks_are_defined() {
+  return all_low_masks<unsigned char>() && all_low_masks<unsigned short>();
+}
+
+bool
+wide_unsigned_controls_preserve_masks() {
+  return all_low_masks<unsigned int>() && all_low_masks<unsigned long>()
+    && all_low_masks<unsigned long long>();
+}
+
 }
 BEGIN_MAIN
   DO_TEST(prefix_and_high_bits);
@@ -629,4 +663,7 @@ BEGIN_MAIN
   DO_TEST(low_masks_agree_across_native_unsigned_types);
   DO_TEST(low_masks_partition_the_unsigned_word);
   DO_TEST(low_masks_cover_zero_and_highest_legal_widths);
+  DO_TEST(signed_masks_are_defined);
+  DO_TEST(promoted_unsigned_masks_are_defined);
+  DO_TEST(wide_unsigned_controls_preserve_masks);
 END_MAIN
