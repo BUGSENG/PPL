@@ -387,6 +387,132 @@ constraint_iterator_assignment_rebinds_owner_and_position() {
   return assigned == first.end() && first.OK() && second.OK();
 }
 
+class Scoped_Constraint_Diagnostic {
+  std::streambuf* original;
+public:
+  explicit Scoped_Constraint_Diagnostic(std::ostream& output)
+    : original(std::cerr.rdbuf(output.rdbuf())) {
+  }
+  ~Scoped_Constraint_Diagnostic() {
+    std::cerr.rdbuf(original);
+  }
+};
+
+bool
+proper_congruence_constraint_rejection_retains_inputs() {
+  const Variable A(0), B(1);
+  const Congruence proper = (2*A - B %= 3) / 5;
+  std::ostringstream before;
+  proper.ascii_dump(before);
+  for (Representation representation : {DENSE, SPARSE}) {
+    bool rejected = false;
+    try {
+      const Constraint invalid(proper, representation);
+      (void) invalid;
+    }
+    catch (const std::invalid_argument& error) {
+      const std::string message(error.what());
+      rejected = message.find("Constraint(cg)") != std::string::npos
+        && message.find("equality") != std::string::npos;
+    }
+    std::ostringstream after;
+    proper.ascii_dump(after);
+    if (!rejected || after.str() != before.str() || !proper.OK()) {
+      return false;
+    }
+  }
+  const Congruence equality = (2*A - B %= 3) / 0;
+  const Constraint converted(equality);
+  // The conversion preserves the exact line 2*A-B=3.
+  return converted.is_equality() && converted.coefficient(A) == 2
+    && converted.coefficient(B) == -1
+    && converted.inhomogeneous_term() == -3 && converted.OK();
+}
+
+bool
+constraint_default_diagnostics_preserve_machine_and_human_forms() {
+  const Variable A(0);
+  const std::array<Constraint, 3> constraints
+    = {{A >= 2, A > 2, A == 2}};
+  const std::array<const char*, 3> text
+    = {{"A >= 2", "A > 2", "A = 2"}};
+  for (std::size_t i = 0; i != constraints.size(); ++i) {
+    const Constraint& constraint = constraints[i];
+    std::ostringstream machine;
+    {
+      Scoped_Constraint_Diagnostic capture(machine);
+      constraint.ascii_dump();
+    }
+    Constraint restored;
+    std::istringstream input(machine.str());
+    if (!restored.ascii_load(input) || !restored.OK()
+        || restored.space_dimension() != 1 || restored.coefficient(A) != 1
+        || restored.inhomogeneous_term() != -2
+        || restored.type() != constraint.type()) {
+      return false;
+    }
+    std::ostringstream human;
+    {
+      Scoped_Constraint_Diagnostic capture(human);
+      constraint.print();
+    }
+    if (human.str() != text[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+template <typename Polyhedron_Type>
+bool
+polyhedron_status_replacement_history() {
+  const Variable A(0), B(1);
+  Polyhedron_Type current(0, EMPTY);
+  Polyhedron_Type restored(3);
+  for (unsigned phase = 0; phase != 5; ++phase) {
+    if (phase == 1) {
+      current = Polyhedron_Type(0);
+    }
+    else if (phase == 2) {
+      current = Polyhedron_Type(2);
+    }
+    else if (phase == 3) {
+      current.add_constraint(A == 2);
+      current.add_constraint(B == -3);
+    }
+    else if (phase == 4) {
+      current.add_constraint(A == 0);
+    }
+    // Exercise both valid representations before serializing their status.
+    (void) current.minimized_constraints();
+    (void) current.minimized_generators();
+    std::ostringstream output;
+    current.ascii_dump(output);
+    std::istringstream input(output.str());
+    if (!restored.ascii_load(input) || !current.OK() || !restored.OK()
+        || restored.space_dimension() != (phase <= 1 ? 0 : 2)
+        || restored.is_empty() != (phase == 0 || phase == 4)
+        || restored.is_universe() != (phase == 1 || phase == 2)) {
+      return false;
+    }
+    if (phase == 3
+        && (restored.affine_dimension() != 0
+            || restored.relation_with(point(2*A - 3*B))
+                 != Poly_Gen_Relation::subsumes()
+            || restored.relation_with(point(2*A - 2*B))
+                 != Poly_Gen_Relation::nothing())) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+polyhedron_public_status_histories_roundtrip() {
+  return polyhedron_status_replacement_history<C_Polyhedron>()
+    && polyhedron_status_replacement_history<NNC_Polyhedron>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -405,4 +531,7 @@ BEGIN_MAIN
   DO_TEST(constraint_system_representation_preserves_rational_halfplane);
   DO_TEST(constraint_system_conversion_preserves_strict_endpoints);
   DO_TEST(constraint_iterator_assignment_rebinds_owner_and_position);
+  DO_TEST(proper_congruence_constraint_rejection_retains_inputs);
+  DO_TEST(constraint_default_diagnostics_preserve_machine_and_human_forms);
+  DO_TEST(polyhedron_public_status_histories_roundtrip);
 END_MAIN
