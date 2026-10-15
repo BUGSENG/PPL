@@ -232,29 +232,27 @@ std::ostream& operator<<(std::ostream& s, const Linear_Form<C>& f);
   The space dimension for each variable \f$x_i\f$ is given by \f$i + 1\f$.
 
   \par Example
-  Given the type \p T of an Interval with floating point coefficients (though
-  any integral type may also be used), the following code builds the interval
-  linear form \f$lf = x_5 - x_2 + 1\f$ with space dimension 6:
+  For an interval type \p T that represents the coefficients shown below
+  exactly, the following code builds the interval linear form
+  \f$lf = [2,3]x_5 - x_2 + [4,8]\f$ with space dimension 6:
   \code
   Variable x5(5);
   Variable x2(2);
-  T x5_coefficient;
-  x5_coefficient.lower() = 2.0;
-  x5_coefficient.upper() = 3.0;
-  T inhomogeneous_term;
-  inhomogeneous_term.lower() = 4.0;
-  inhomogeneous_term.upper() = 8.0;
+  T x5_coefficient(typename T::boundary_type(2));
+  x5_coefficient.join_assign(typename T::boundary_type(3));
+  T inhomogeneous_term(typename T::boundary_type(4));
+  inhomogeneous_term.join_assign(typename T::boundary_type(8));
   Linear_Form<T> lf(x2);
   lf = -lf;
-  lf += Linear_Form<T>(x2);
+  lf += inhomogeneous_term;
   Linear_Form<T> lf_x5(x5);
   lf_x5 *= x5_coefficient;
   lf += lf_x5;
   \endcode
-  Note that \c lf_x5 is created with space dimension 6, while \c lf is
-  created with space dimension 0 and then extended first to space
-  dimension 2 when \c x2 is subtracted and finally to space dimension
-  6 when \c lf_x5 is added.
+  The form \c lf starts with space dimension 3, as \c x2 has index 2.
+  Negation and addition of the constant preserve that dimension.
+  Adding \c lf_x5, whose space dimension is 6, extends \c lf to
+  space dimension 6.
 */
 template <typename C>
 class Parma_Polyhedra_Library::Linear_Form {
