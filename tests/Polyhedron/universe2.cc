@@ -73,6 +73,78 @@ test01() {
 
 } // namespace
 
+
+namespace {
+bool closure_only_box_faces_and_interior_points_keep_the_unbounded_axis_distinction() {
+  const Variable A(0),B(1);Generator_System rows;
+  rows.insert(point(A+B));rows.insert(closure_point());rows.insert(closure_point(2*A));
+  rows.insert(closure_point(2*B));rows.insert(closure_point(2*A+2*B));
+  const NNC_Polyhedron donor(rows);NNC_Polyhedron actual(rows);
+  if (actual.is_universe())return false;
+  NNC_Polyhedron box(2);box.add_constraint(A>0);box.add_constraint(A<2);
+  box.add_constraint(B>0);box.add_constraint(B<2);
+  if (actual!=box || donor!=box)return false;
+  actual.add_generator(line(A));
+  if (actual.is_universe())return false;
+  NNC_Polyhedron strip(2);strip.add_constraint(B>0);strip.add_constraint(B<2);
+  if (actual!=strip || donor!=box)return false;
+  actual.add_generator(line(B));
+  return actual.is_universe() && actual==NNC_Polyhedron(2) && donor==box && actual.OK();
+}
+bool an_open_halfspace_becomes_universe_only_after_a_transverse_negative_ray() {
+  const Variable A(0),B(1);Generator_System rows;
+  rows.insert(point(A));rows.insert(closure_point());rows.insert(ray(A));rows.insert(line(B));
+  NNC_Polyhedron actual(rows);
+  if (actual.is_universe())return false;
+  NNC_Polyhedron halfspace(2);halfspace.add_constraint(A>0);
+  if (actual!=halfspace)return false;
+  actual.add_generator(ray(-A));
+  return actual.is_universe() && actual==NNC_Polyhedron(2) && actual.OK();
+}
+bool zero_dimensional_lifts_distinguish_embedded_free_space_from_projected_origin() {
+  const Variable A(0),B(1),C(2);
+  for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    NNC_Polyhedron embedded(0,kind),projected(0,kind);
+    embedded.add_space_dimensions_and_embed(3);projected.add_space_dimensions_and_project(3);
+    const bool embedded_universe=embedded.is_universe();
+    // Query before comparing the fresh minimized origin generator system.
+    const bool projected_universe=projected.is_universe();
+    NNC_Polyhedron origin(3,kind);
+    if (kind==UNIVERSE)for (Variable v : {A,B,C})origin.add_constraint(v==0);
+    if (embedded_universe!=(kind==UNIVERSE) || projected_universe
+        || embedded!=NNC_Polyhedron(3,kind) || projected!=origin)return false;
+    if (kind==UNIVERSE) {
+      projected.add_generator(line(A+B));projected.add_generator(line(B+C));
+      projected.add_generator(line(A+C));
+      if (!projected.is_universe() || projected!=NNC_Polyhedron(3))return false;
+    }
+    if (!embedded.OK() || !projected.OK())return false;
+  }
+  return true;
+}
+bool included_endpoint_and_opposite_ray_histories_change_an_open_interval_into_literal_space() {
+  const Variable A(0);Generator_System rows;
+  rows.insert(point(A));rows.insert(closure_point());NNC_Polyhedron actual(rows);
+  if (actual.is_universe())return false;
+  NNC_Polyhedron first(1);first.add_constraint(A>0);first.add_constraint(A<=1);
+  if (actual!=first)return false;
+  actual.add_generator(ray(A));
+  if (actual.is_universe())return false;
+  NNC_Polyhedron positive(1);positive.add_constraint(A>0);
+  if (actual!=positive)return false;
+  actual.add_generator(point());
+  if (actual.is_universe())return false;
+  NNC_Polyhedron nonnegative(1);nonnegative.add_constraint(A>=0);
+  if (actual!=nonnegative)return false;
+  actual.add_generator(ray(-A));
+  return actual.is_universe() && actual==NNC_Polyhedron(1) && actual.OK();
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
+  DO_TEST(closure_only_box_faces_and_interior_points_keep_the_unbounded_axis_distinction);
+  DO_TEST(an_open_halfspace_becomes_universe_only_after_a_transverse_negative_ray);
+  DO_TEST(zero_dimensional_lifts_distinguish_embedded_free_space_from_projected_origin);
+  DO_TEST(included_endpoint_and_opposite_ray_histories_change_an_open_interval_into_literal_space);
 END_MAIN
