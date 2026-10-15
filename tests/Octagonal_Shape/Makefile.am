@@ -112,6 +112,7 @@ membytes1 \
 memory1 \
 minconstraints1 \
 extrememinconstraints1 \
+outputcontracts1 \
 relatwithcons1 \
 relatwithcons2 \
 relatwithcons3 \
