@@ -62,7 +62,7 @@ Linear_Form<C>::Linear_Form(const Variable v, const Variable w)
   vec.resize(space_dim+1, zero);
   if (v_space_dim != w_space_dim) {
     vec[v_space_dim] = C(typename C::boundary_type(1));
-    vec[w_space_dim] = C(typename C::boundary_type(-1));
+    vec[w_space_dim] = C(-1);
   }
 }
 

@@ -86,6 +86,12 @@ template <typename C>
 Linear_Form<C>
 operator-(const Linear_Form<C>& f1, const Linear_Form<C>& f2);
 
+//! Returns the linear form \p v - \p w.
+/*! \relates Linear_Form */
+template <typename C>
+Linear_Form<C>
+operator-(Variable v, Variable w);
+
 //! Returns the linear form \p v - \p f.
 /*! \relates Linear_Form */
 template <typename C>
@@ -452,6 +458,9 @@ private:
   operator+<C>(const Linear_Form<C>& f, const C& n);
   friend Linear_Form<C>
   operator+<C>(Variable v, const Linear_Form<C>& f);
+
+  friend Linear_Form<C>
+  operator-<C>(Variable v, Variable w);
 
   friend Linear_Form<C>
   operator-<C>(const Linear_Form<C>& f);

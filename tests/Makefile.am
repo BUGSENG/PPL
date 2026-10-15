@@ -185,3 +185,8 @@ TESTS += linearformscalar1
 check_PROGRAMS += linearformscalar1
 linearformscalar1_SOURCES = linearformscalar1.cc
 linearformscalar1_LDADD = $(float1_LDADD)
+
+TESTS += linearformvariables1
+check_PROGRAMS += linearformvariables1
+linearformvariables1_SOURCES = linearformvariables1.cc
+linearformvariables1_LDADD = $(float1_LDADD)
