@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -272,6 +273,178 @@ test10() {
   return ok;
 }
 
+
+template <typename Domain>
+bool
+admission_matches(const Domain& actual, const NNC_Polyhedron& expected) {
+  return actual.OK() && NNC_Polyhedron(actual) == expected;
+}
+
+NNC_Polyhedron
+admission_literal_base(dimension_type dim, Degenerate_Element kind) {
+  NNC_Polyhedron literal(dim,kind);
+  if (kind == UNIVERSE && dim != 0) {
+    const Variable A(0), B(1);
+    literal.add_constraint(A >= -2); literal.add_constraint(A <= 3);
+    literal.add_constraint(B == 1);
+  }
+  return literal;
+}
+
+template <typename Domain>
+Domain
+admission_base(dimension_type dim, Degenerate_Element kind) {
+  Domain actual(dim,kind);
+  if (kind == UNIVERSE && dim != 0) {
+    const Variable A(0), B(1);
+    actual.add_constraint(A >= -2); actual.add_constraint(A <= 3);
+    actual.add_constraint(B == 1);
+  }
+  return actual;
+}
+
+struct Admission_Closed_Rational_Policy
+  : public Rational_Real_Open_Interval_Info_Policy {
+  static constexpr bool store_open = false;
+};
+using Admission_Closed_Rational_Info =
+  Interval_Info_Bitset<unsigned int,Admission_Closed_Rational_Policy>;
+using Admission_Closed_Rational_Box =
+  Box<Interval<mpq_class,Admission_Closed_Rational_Info>>;
+
+bool
+closed_box_admission_rejects_nontrivial_strict_boundaries() {
+  const Variable A(0);
+  for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    for (const Constraint& strict : {A > 0, A < 1}) {
+      Admission_Closed_Rational_Box actual =
+        admission_base<Admission_Closed_Rational_Box>(3,kind);
+      const NNC_Polyhedron before = admission_literal_base(3,kind);
+      bool caught = false;
+      try { actual.add_constraint(strict); }
+      catch (const std::invalid_argument&) { caught = true; }
+      if (!caught || !admission_matches(actual,before))
+        return false;
+      actual.add_constraint(A <= 2);
+      NNC_Polyhedron expected(before); expected.add_constraint(A <= 2);
+      if (!admission_matches(actual,expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+box_admission_rejects_relations_before_empty_shortcuts() {
+  const Variable A(0), B(1);
+  for (Degenerate_Element kind : {EMPTY,UNIVERSE})
+    for (const Constraint& unsupported : {A+B <= 1, A-B == 0, 2*A+B >= 0}) {
+      const Constraint_System source(unsupported);
+      bool constructor_caught = false;
+      try { const TBox constructed(source); }
+      catch (const std::invalid_argument&) { constructor_caught = true; }
+      if (!constructor_caught)
+        return false;
+      Constraint_System recyclable(source);
+      constructor_caught = false;
+      try { const TBox constructed(recyclable,Recycle_Input()); }
+      catch (const std::invalid_argument&) { constructor_caught = true; }
+      if (!constructor_caught)
+        return false;
+      TBox actual = admission_base<TBox>(3,kind);
+      const NNC_Polyhedron before = admission_literal_base(3,kind);
+      bool caught = false;
+      try { actual.add_constraint(unsupported); }
+      catch (const std::invalid_argument&) { caught = true; }
+      if (!caught || !admission_matches(actual,before))
+        return false;
+      actual.add_constraint(A >= 0);
+      NNC_Polyhedron expected(before); expected.add_constraint(A >= 0);
+      if (!admission_matches(actual,expected))
+        return false;
+    }
+  return true;
+}
+
+bool
+box_constant_constraint_admission_has_literal_truth_values() {
+  for (dimension_type dim : {0U,3U})
+    for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+      for (const Constraint& tautology :
+           {Linear_Expression(0) == 0, Linear_Expression(1) >= 0,
+            Linear_Expression(1) > 0}) {
+        TBox actual = admission_base<TBox>(dim,kind);
+        actual.add_constraint(tautology);
+        if (!admission_matches(actual,admission_literal_base(dim,kind)))
+          return false;
+      }
+      for (const Constraint& contradiction :
+           {Linear_Expression(1) == 0, Linear_Expression(-1) >= 0,
+            Linear_Expression(0) > 0}) {
+        TBox actual = admission_base<TBox>(dim,kind);
+        actual.add_constraint(contradiction);
+        if (!admission_matches(actual,NNC_Polyhedron(dim,EMPTY)))
+          return false;
+      }
+    }
+  return true;
+}
+
+bool
+box_constraint_system_paths_keep_exact_dyadic_coordinate_bounds() {
+  const Variable A(0), B(1);
+  for (bool reverse : {false,true}) {
+    Constraint_System source;
+    source.set_space_dimension(4);
+    if (reverse) {
+      source.insert(B == 1); source.insert(2*A <= 5); source.insert(2*A >= -3);
+    }
+    else {
+      source.insert(2*A >= -3); source.insert(2*A <= 5); source.insert(B == 1);
+    }
+    NNC_Polyhedron expected(4);
+    expected.add_constraint(2*A >= -3); expected.add_constraint(2*A <= 5);
+    expected.add_constraint(B == 1);
+    const TBox constructed(source);
+    TBox added(4); added.add_constraints(source);
+    Constraint_System recyclable(source);
+    TBox recycled(4); recycled.add_recycled_constraints(recyclable);
+    // No postcondition is required of the recycled source.
+    if (!admission_matches(constructed,expected)
+        || !admission_matches(added,expected)
+        || !admission_matches(recycled,expected)
+        || NNC_Polyhedron(source) != expected)
+      return false;
+  }
+  return true;
+}
+
+bool
+box_constraint_dimensions_reject_oversized_constants_and_rows() {
+  for (dimension_type dim : {0U,3U})
+    for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+      Constraint oversized = Linear_Expression(0) >= 0;
+      oversized.set_space_dimension(dim+1);
+      TBox actual = admission_base<TBox>(dim,kind);
+      const NNC_Polyhedron before = admission_literal_base(dim,kind);
+      bool caught = false;
+      try { actual.add_constraint(oversized); }
+      catch (const std::invalid_argument&) { caught = true; }
+      if (!caught || !admission_matches(actual,before))
+        return false;
+      const Constraint_System rows(Variable(dim) >= 0);
+      caught = false;
+      try { actual.add_constraints(rows); }
+      catch (const std::invalid_argument&) { caught = true; }
+      if (!caught || !admission_matches(actual,before))
+        return false;
+      actual.add_constraint(Linear_Expression(0) >= 0);
+      if (!admission_matches(actual,before))
+        return false;
+    }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -285,4 +458,9 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(closed_box_admission_rejects_nontrivial_strict_boundaries);
+  DO_TEST(box_admission_rejects_relations_before_empty_shortcuts);
+  DO_TEST(box_constant_constraint_admission_has_literal_truth_values);
+  DO_TEST(box_constraint_system_paths_keep_exact_dyadic_coordinate_bounds);
+  DO_TEST(box_constraint_dimensions_reject_oversized_constants_and_rows);
 END_MAIN
