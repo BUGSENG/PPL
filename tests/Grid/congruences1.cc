@@ -658,6 +658,145 @@ congruence_system_empty_uses_visible_rows_and_preserves_dimension() {
   return true;
 }
 
+
+bool
+capability_dispatched_rational_lattice_intersection() {
+  const Variable x(0), y(1), z(2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    Grid actual(3);
+    {
+      Constraint_System input(representation);
+      input.set_space_dimension(3);
+      input.insert(2*x == 1);
+      input.insert(3*y == 2);
+      if (Grid::can_recycle_constraint_systems())
+        actual.add_recycled_constraints(input);
+      else
+        actual.add_constraints(input);
+    }
+    {
+      Congruence_System input(3, representation);
+      input.insert((2*z %= 1) / 3);
+      if (Grid::can_recycle_congruence_systems())
+        actual.add_recycled_congruences(input);
+      else
+        actual.add_congruences(input);
+    }
+    // x=1/2, y=2/3, z=1/2+3*k/2, k integer.
+    Grid_Generator_System generators;
+    generators.insert(grid_point(3*x + 4*y + 3*z, 6));
+    generators.insert(parameter(3*z, 2));
+    if (actual != Grid(generators) || !actual.OK()
+        || !actual.relation_with(grid_point(3*x + 4*y + 12*z, 6))
+              .implies(Poly_Gen_Relation::subsumes())
+        || actual.relation_with(grid_point(3*x + 4*y + 6*z, 6))
+              .implies(Poly_Gen_Relation::subsumes()))
+      return false;
+  }
+  return true;
+}
+
+bool
+recycled_constant_congruences_preserve_dimension_and_empty() {
+  for (const dimension_type dimension : {0u, 3u}) {
+    for (const Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      Grid actual(dimension, kind);
+      {
+        Congruence_System input(dimension, SPARSE);
+        input.insert((Linear_Expression::zero() %= 0) / 2);
+        actual.add_recycled_congruences(input);
+      }
+      if (actual != Grid(dimension, kind) || !actual.OK()) return false;
+      {
+        Congruence_System input(dimension, DENSE);
+        // No real point satisfies 0 == 1 (modulo 2).
+        input.insert((Linear_Expression::zero() %= 1) / 2);
+        actual.add_recycled_congruences(input);
+      }
+      if (!actual.is_empty() || actual.space_dimension() != dimension
+          || !actual.OK()) return false;
+    }
+  }
+  return true;
+}
+
+bool
+grid_congruence_dimension_rejection_preserves_receiver() {
+  for (const dimension_type dimension : {0u, 2u}) {
+    for (const Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      for (const bool recycle : {false, true}) {
+        Grid actual(dimension, kind);
+        const Grid saved(actual);
+        Congruence_System input;
+        input.insert((Variable(dimension) %= 1) / 0);
+        const Congruence_System saved_input(input);
+        bool rejected = false;
+        try {
+          if (recycle) actual.add_recycled_congruences(input);
+          else actual.add_congruences(input);
+        }
+        catch (const std::invalid_argument&) { rejected = true; }
+        catch (...) { return false; }
+        if (!rejected || actual != saved || !actual.OK()
+            || actual.space_dimension() != dimension
+            || (!recycle && !input.is_equal_to(saved_input)))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+copied_congruence_queries_survive_grid_replacement() {
+  const Variable x(0), y(1), z(2);
+  Grid source(3);
+  source.add_congruence((2*x %= 1) / 4);
+  source.add_congruence((3*z %= 2) / 0);
+  const Congruence_System periodic_copy = source.congruences();
+  source.add_congruence((2*x %= 1) / 0);
+  const Congruence_System fixed_copy = source.minimized_congruences();
+  source = Grid(0);
+  Grid_Generator_System periodic_generators;
+  periodic_generators.insert(grid_point(3*x + 4*z, 6));
+  periodic_generators.insert(parameter(2*x));
+  periodic_generators.insert(grid_line(y));
+  Grid_Generator_System fixed_generators;
+  fixed_generators.insert(grid_point(3*x + 4*z, 6));
+  fixed_generators.insert(grid_line(y));
+  const Grid periodic(periodic_copy), fixed(fixed_copy);
+  return periodic == Grid(periodic_generators) && fixed == Grid(fixed_generators)
+    && periodic != fixed && periodic.space_dimension() == 3
+    && fixed.space_dimension() == 3 && periodic.OK() && fixed.OK()
+    && periodic.relation_with(grid_point(27*x + 18*y + 4*z, 6))
+         .implies(Poly_Gen_Relation::subsumes())
+    && !fixed.relation_with(grid_point(27*x + 18*y + 4*z, 6))
+          .implies(Poly_Gen_Relation::subsumes())
+    && source.space_dimension() == 0 && source.is_universe() && source.OK();
+}
+
+bool
+minimized_queries_solve_rational_residue_intersections() {
+  const Variable x(0), y(1);
+  Grid_Generator_System generators;
+  generators.insert(grid_point(x - y, 2));
+  generators.insert(parameter(3*x, 2));
+  generators.insert(grid_line(y));
+  Grid actual(generators);
+  actual.add_congruence((x %= 0) / 1);
+  // 1/2+3*k/2 is integral exactly for odd k, giving x=2+3*m.
+  const Congruence_System saved = actual.minimized_congruences();
+  Grid expected(2);
+  expected.add_congruence((x %= 2) / 3);
+  if (actual != expected || Grid(saved) != expected || !actual.OK())
+    return false;
+  actual.add_congruence((x %= 0) / 3);
+  const Congruence_System impossible = actual.minimized_congruences();
+  return actual.is_empty() && Grid(impossible).is_empty()
+    && actual.space_dimension() == 2 && Grid(saved) == expected
+    && saved.OK() && impossible.OK() && actual.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -685,4 +824,9 @@ BEGIN_MAIN
   DO_TEST(congruence_system_represented_copy_is_independent);
   DO_TEST(congruence_iterator_assignment_rebinds_owner_and_position);
   DO_TEST(congruence_system_empty_uses_visible_rows_and_preserves_dimension);
+  DO_TEST(capability_dispatched_rational_lattice_intersection);
+  DO_TEST(recycled_constant_congruences_preserve_dimension_and_empty);
+  DO_TEST(grid_congruence_dimension_rejection_preserves_receiver);
+  DO_TEST(copied_congruence_queries_survive_grid_replacement);
+  DO_TEST(minimized_queries_solve_rational_residue_intersections);
 END_MAIN
