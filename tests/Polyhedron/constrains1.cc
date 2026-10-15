@@ -326,6 +326,84 @@ full_lineality_and_empty_generator_controls() {
     && latent.is_empty() && latent.OK() && ok;
 }
 
+
+bool
+constrains_rejects_outside_each_current_dimension() {
+  for (const dimension_type dimension : {0u, 3u}) {
+    for (const Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      C_Polyhedron actual(dimension, kind);
+      const C_Polyhedron saved(actual);
+      for (const dimension_type index : {dimension, dimension + 2}) {
+        bool rejected = false;
+        try { (void) actual.constrains(Variable(index)); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        catch (...) { return false; }
+        if (!rejected || actual != saved
+            || actual.space_dimension() != dimension || !actual.OK())
+          return false;
+      }
+      if (dimension != 0 && actual.constrains(Variable(0)) != (kind == EMPTY))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+coupled_free_projections_become_full_lineality() {
+  const Variable x(0), y(1), z(2);
+  Generator_System generators;
+  generators.insert(point(z));
+  generators.insert(line(x - y));
+  generators.insert(line(y - z));
+  C_Polyhedron actual(generators);
+  C_Polyhedron expected(3);
+  expected.add_constraint(x + y + z == 1);
+  // Every coordinate projection is R, but translating only one coordinate
+  // breaks the equality. Thus all coordinates are constrained.
+  for (const Variable variable : {x, y, z})
+    if (!actual.constrains(variable)) return false;
+  if (actual != expected || !actual.OK()) return false;
+  actual.minimized_constraints();
+  actual.add_generator(line(z));
+  actual.minimized_generators();
+  // Adding the third independent line spans R^3, not merely a half-space.
+  for (const Variable variable : {x, y, z})
+    if (actual.constrains(variable)) return false;
+  return actual.is_universe() && actual.OK()
+    && actual.relation_with(point(31*x - 17*y + 9*z))
+         .implies(Poly_Gen_Relation::subsumes());
+}
+
+bool
+constrained_coordinates_follow_dimension_changes() {
+  const Variable x(0), y(1), z(2), w(3);
+  Generator_System generators;
+  generators.insert(point(x - 4*y + 6*z, 2));
+  generators.insert(line(z));
+  C_Polyhedron actual(generators);
+  const C_Polyhedron saved(actual);
+  if (!actual.constrains(x) || !actual.constrains(y) || actual.constrains(z))
+    return false;
+  actual.remove_space_dimensions(Variables_Set(y));
+  if (!actual.constrains(x) || actual.constrains(y)
+      || actual.space_dimension() != 2) return false;
+  actual.add_space_dimensions_and_embed(1);
+  if (!actual.constrains(x) || actual.constrains(y) || actual.constrains(z))
+    return false;
+  actual.add_space_dimensions_and_project(1);
+  C_Polyhedron expected(4);
+  expected.add_constraint(2*x == 1);
+  expected.add_constraint(w == 0);
+  if (!actual.constrains(x) || actual.constrains(y) || actual.constrains(z)
+      || !actual.constrains(w) || actual != expected || !actual.OK())
+    return false;
+  C_Polyhedron original_expected(3);
+  original_expected.add_constraint(2*x == 1);
+  original_expected.add_constraint(y == -2);
+  return saved == original_expected && saved.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -341,4 +419,7 @@ BEGIN_MAIN
   DO_TEST(opposing_rays_generator_history);
   DO_TEST(non_axis_and_one_sided_generator_controls);
   DO_TEST(full_lineality_and_empty_generator_controls);
+  DO_TEST(constrains_rejects_outside_each_current_dimension);
+  DO_TEST(coupled_free_projections_become_full_lineality);
+  DO_TEST(constrained_coordinates_follow_dimension_changes);
 END_MAIN
