@@ -452,6 +452,65 @@ byte_ignored_precision_parameters() {
   return true;
 }
 
+
+bool wrapping_rejects_dimensions_outside_the_box() {
+  const Variable x(0), y(1), outside(2);
+  for (bool empty : {false, true}) {
+    for (unsigned bad_case = 0; bad_case < 2; ++bad_case) {
+      TBox actual(2, empty ? EMPTY : UNIVERSE);
+      actual.add_constraint(x == 255);
+      actual.add_constraint(y == 7);
+      const TBox before(actual);
+      Constraint_System guard;
+      guard.insert(outside <= 1);
+      bool rejected = false;
+      try {
+        if (bad_case == 0)
+          actual.wrap_assign(Variables_Set(outside), BITS_8, UNSIGNED, OVERFLOW_WRAPS);
+        else
+          actual.wrap_assign(Variables_Set(x, y), BITS_8, UNSIGNED, OVERFLOW_WRAPS,
+                             &guard);
+      }
+      catch (const std::invalid_argument& e) {
+        rejected = true;
+        nout << e.what() << '\n';
+        if (std::string(e.what()).find("wrap_assign") == std::string::npos)
+          return false;
+      }
+      if (!rejected || actual != before || !actual.OK()) return false;
+      actual.wrap_assign(Variables_Set(x, y), BITS_8, UNSIGNED, OVERFLOW_WRAPS);
+      if (actual != before || !actual.OK()) return false;
+    }
+  }
+  return true;
+}
+
+bool wrapping_no_variables_obeys_constant_guards() {
+  const Variable x(0), y(1);
+  for (auto overflow : {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED, OVERFLOW_IMPOSSIBLE}) {
+    for (bool false_guard : {false, true}) {
+      TBox actual(2);
+      actual.add_constraint(x >= 0);
+      actual.add_constraint(x <= 2);
+      actual.add_constraint(y == -3);
+      const TBox before(actual);
+      Constraint_System guard;
+      guard.insert(Linear_Expression(0) >= (false_guard ? 1 : 0));
+      actual.wrap_assign(Variables_Set(), BITS_8, UNSIGNED, overflow, &guard);
+      if (actual.space_dimension() != 2 || !actual.OK()
+          || (false_guard ? !actual.is_empty() : actual != before))
+        return false;
+      // The same constant truth table applies to the unique zero-dimensional
+      // point. No wrapped variable may introduce a byte-range restriction.
+      TBox zero(0);
+      zero.wrap_assign(Variables_Set(), BITS_8, UNSIGNED, overflow, &guard);
+      if (zero.space_dimension() != 0 || zero.is_empty() != false_guard || !zero.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -465,4 +524,6 @@ BEGIN_MAIN
   DO_TEST_F8(byte_sparse_coordinates);
   DO_TEST_F8(byte_relational_guard_enclosure);
   DO_TEST_F8(byte_ignored_precision_parameters);
+  DO_TEST(wrapping_rejects_dimensions_outside_the_box);
+  DO_TEST(wrapping_no_variables_obeys_constant_guards);
 END_MAIN
