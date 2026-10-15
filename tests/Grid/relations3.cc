@@ -461,6 +461,65 @@ test20() {
 
 } // namespace
 
+
+namespace {
+Grid coupled_rational_query_grid() {
+  const Variable A(0),B(1),C(2);Grid result(3,EMPTY);
+  result.add_grid_generator(grid_point(6*A+4*B-3*C,12));
+  result.add_grid_generator(parameter(4*A+3*B,6));
+  result.add_grid_generator(parameter(2*A-4*B+9*C,12));
+  return result;
+}
+
+bool nonboundary_affine_annihilator_constraints_have_literal_constant_truth_values() {
+  const Variable A(0),B(1),C(2);const Grid input(coupled_rational_query_grid()),saved(input);
+  for (Representation rep : {DENSE,SPARSE}) {
+    Linear_Expression normal(27*A-36*B-22*C);normal.set_representation(rep);
+    if (input.relation_with(normal>=6)!=Poly_Con_Relation::is_included()
+        || input.relation_with(normal>6)!=Poly_Con_Relation::is_included()
+        || input.relation_with(normal<=8)!=Poly_Con_Relation::is_included()
+        || input.relation_with(normal<8)!=Poly_Con_Relation::is_included()
+        || input.relation_with(normal>=8)!=Poly_Con_Relation::is_disjoint()
+        || input.relation_with(normal<6)!=Poly_Con_Relation::is_disjoint()
+        || input.relation_with(normal==7)!=(Poly_Con_Relation::saturates()&&Poly_Con_Relation::is_included()))return false;
+  }
+  return input==saved && input.OK();
+}
+bool unbounded_lattice_forms_strictly_intersect_halfspaces_and_selected_equality_layers() {
+  const Variable A(0),B(1),C(2);const Grid input(coupled_rational_query_grid()),saved(input);
+  const Linear_Expression form=2*A+3*B-C;
+  for (int cut : {-10,0,10})
+    for (Constraint c : {form>=cut,form>cut,form<=cut,form<cut})
+      if (input.relation_with(c)!=Poly_Con_Relation::strictly_intersects())return false;
+  // form=9/4+(17/12)k: k=0 and1 attain these two layers; no k attains0.
+  return input.relation_with(4*form==9)==Poly_Con_Relation::strictly_intersects()
+    && input.relation_with(3*form==11)==Poly_Con_Relation::strictly_intersects()
+    && input.relation_with(form==0)==Poly_Con_Relation::is_disjoint() && input==saved && input.OK();
+}
+bool inequality_queries_discover_latent_empty_grids_before_any_emptiness_prequery() {
+  const Variable A(0);const Poly_Con_Relation vacuous=Poly_Con_Relation::saturates()&&Poly_Con_Relation::is_included()&&Poly_Con_Relation::is_disjoint();
+  for (dimension_type dim : {1U,3U})for (bool strict : {false,true}) {
+    Grid latent(dim);latent.add_congruence((A==0)/0);latent.add_congruence((A==1)/0);
+    if (latent.relation_with(strict ? A>0 : A>=0)!=vacuous
+        || latent!=Grid(dim,EMPTY) || !latent.OK())return false;
+  }
+  return true;
+}
+bool constraint_dimension_rejections_leave_literal_constant_query_followups_available() {
+  const Poly_Con_Relation vacuous=Poly_Con_Relation::saturates()&&Poly_Con_Relation::is_included()&&Poly_Con_Relation::is_disjoint();
+  for (dimension_type dim : {0U,1U,3U})for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    const Grid input(dim,kind),saved(input);bool caught=false;
+    try { input.relation_with(Variable(dim)>0); }catch (const std::invalid_argument&) { caught=true; }
+    if (!caught || input!=saved)return false;
+    const Poly_Con_Relation positive=kind==EMPTY ? vacuous : Poly_Con_Relation::is_included();
+    const Poly_Con_Relation negative=kind==EMPTY ? vacuous : Poly_Con_Relation::is_disjoint();
+    if (input.relation_with(Linear_Expression(1)>0)!=positive
+        || input.relation_with(Linear_Expression(-1)>=0)!=negative || !input.OK())return false;
+  }
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -482,4 +541,8 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(nonboundary_affine_annihilator_constraints_have_literal_constant_truth_values);
+  DO_TEST(unbounded_lattice_forms_strictly_intersect_halfspaces_and_selected_equality_layers);
+  DO_TEST(inequality_queries_discover_latent_empty_grids_before_any_emptiness_prequery);
+  DO_TEST(constraint_dimension_rejections_leave_literal_constant_query_followups_available);
 END_MAIN
