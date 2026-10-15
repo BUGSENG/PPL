@@ -457,8 +457,12 @@ protected:
 // above is documented only with implementation details enabled.
 
 /*! \brief \relates Float
-  Returns <CODE>true</CODE> if and only if there is some floating point
-  number that is representable by \p f2 but not by \p f1.
+  Returns <CODE>true</CODE> if and only if there is some finite real
+  value that is representable by \p f2 but not by \p f1.
+
+  This compares sets of finite values, excluding infinities and NaNs.
+  Neither format need include the other: the result may be true for both
+  orders when precision and exponent range provide different advantages.
 */
 bool is_less_precise_than(Floating_Point_Format f1, Floating_Point_Format f2);
 

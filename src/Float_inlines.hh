@@ -515,7 +515,18 @@ float_ieee754_quad::build(const bool negative,
 inline bool
 is_less_precise_than(const Floating_Point_Format f1,
                      const Floating_Point_Format f2) {
-  return f1 < f2;
+  // Row f1, column f2: some finite value in f2 is absent from f1.
+  // Hexadecimal and binary precision/range do not form a total order.
+  static const bool finite_difference[7][7] = {
+    {false, true, true, true, true, true, true},
+    {false, false, true, true, true, true, true},
+    {false, false, false, true, true, false, true},
+    {false, false, false, false, false, false, false},
+    {false, false, false, true, false, false, false},
+    {false, true, true, true, true, false, true},
+    {false, false, true, true, true, false, false}
+  };
+  return finite_difference[f1][f2];
 }
 
 inline unsigned int

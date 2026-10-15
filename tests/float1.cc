@@ -2039,6 +2039,53 @@ bool native_integral_quotient_full_significands() {
   return supported_native_extension_family(5);
 }
 
+
+// Held finite-value contract reproducer. The literal table is justified by
+// finite-set inclusion proofs and rational non-containment witnesses in the
+// separate review; it is not derived from enum order or native FP evaluation.
+bool
+format_finite_representability_pairs(bool binary_only) {
+  const Floating_Point_Format formats[] = {
+    IEEE754_HALF, IEEE754_SINGLE, IEEE754_DOUBLE, IEEE754_QUAD,
+    INTEL_DOUBLE_EXTENDED, IBM_SINGLE, IBM_DOUBLE
+  };
+  const bool expected[7][7] = {
+    {false, true, true, true, true, true, true},
+    {false, false, true, true, true, true, true},
+    {false, false, false, true, true, false, true},
+    {false, false, false, false, false, false, false},
+    {false, false, false, true, false, false, false},
+    {false, true, true, true, true, false, true},
+    {false, false, true, true, true, false, false}
+  };
+  bool ok = true;
+  for (unsigned i = 0; i != 7; ++i) {
+    for (unsigned j = 0; j != 7; ++j) {
+      if ((i < 5 && j < 5) != binary_only) {
+        continue;
+      }
+      const bool actual = is_less_precise_than(formats[i], formats[j]);
+      if (actual != expected[i][j]) {
+        nout << "finite format pair " << i << ',' << j
+             << ": actual=" << actual << ", expected=" << expected[i][j]
+             << endl;
+        ok = false;
+      }
+    }
+  }
+  return ok;
+}
+
+bool
+format_finite_binary_comparison_contract() {
+  return format_finite_representability_pairs(true);
+}
+
+bool
+format_finite_hexadecimal_comparison_contract() {
+  return format_finite_representability_pairs(false);
+}
+
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -2096,4 +2143,6 @@ BEGIN_MAIN
   DO_TEST(native_remainder_nan_result_propagation);
   DO_TEST(native_finite_policy_classification_options);
   DO_TEST(native_integral_quotient_full_significands);
+  DO_TEST(format_finite_binary_comparison_contract);
+  DO_TEST(format_finite_hexadecimal_comparison_contract);
 END_MAIN
