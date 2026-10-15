@@ -25,6 +25,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include <array>
 #include <initializer_list>
 #include <vector>
+#include <string>
+#include <utility>
 
 namespace {
 
@@ -792,6 +794,2015 @@ gmp_binary_sequential_rounding_history() {
   return true;
 }
 
+template <typename T>
+bool
+unchecked_literal_products(bool signed_values) {
+  using Number = Checked_Number<T, Checked_Number_Transparent_Policy<T>>;
+  struct Product { int x; int y; int exact; };
+  const std::array<Product, 7> cases = {{
+    {-13, -7, 91}, {-13, 7, -91}, {13, -7, -91},
+    {13, 7, 91}, {-13, 0, 0}, {0, -7, 0}, {1, -1, -1}
+  }};
+  const std::array<Product, 5> unsigned_cases = {{
+    {13, 7, 91}, {7, 13, 91}, {13, 0, 0}, {0, 13, 0}, {1, 1, 1}
+  }};
+  const auto check = [](const Product& c) {
+    Number x, y, result;
+    if (assign_r(x, c.x, ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(y, c.y, ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_NOT_NEEDED}) {
+      if (mul_assign_r(result, x, y, dir) != V_EQ
+          || result.raw_value() != static_cast<T>(c.exact)
+          || x.raw_value() != static_cast<T>(c.x)
+          || y.raw_value() != static_cast<T>(c.y))
+        return false;
+    }
+    return true;
+  };
+  if (signed_values) {
+    for (const Product& c : cases)
+      if (!check(c))
+        return false;
+  }
+  else {
+    for (const Product& c : unsigned_cases)
+      if (!check(c))
+        return false;
+  }
+  return true;
+}
+
+bool
+unchecked_signed_literal_products() {
+  return unchecked_literal_products<signed char>(true)
+    && unchecked_literal_products<short>(true)
+    && unchecked_literal_products<int>(true)
+    && unchecked_literal_products<long>(true)
+    && unchecked_literal_products<long long>(true);
+}
+
+bool
+unchecked_unsigned_literal_products() {
+  return unchecked_literal_products<unsigned char>(false)
+    && unchecked_literal_products<unsigned short>(false)
+    && unchecked_literal_products<unsigned int>(false)
+    && unchecked_literal_products<unsigned long>(false)
+    && unchecked_literal_products<unsigned long long>(false);
+}
+
+template <typename T>
+bool
+unsigned_product_boundaries() {
+  const T maximum = std::numeric_limits<T>::max();
+  const std::array<std::pair<T, T>, 6> cases = {{
+    {T(0), maximum}, {maximum, T(0)}, {T(0), T(0)},
+    {T(5), T(7)}, {maximum, T(1)}, {maximum, T(2)}
+  }};
+  for (const auto& c : cases) {
+    const mpz_class x(std::to_string(c.first));
+    const mpz_class y(std::to_string(c.second));
+    for (Rounding_Dir dir : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                             ROUND_UP | ROUND_STRICT_RELATION}) {
+      T actual = 42;
+      const Result r = mul_assign_r(actual, c.first, c.second, dir);
+      if (!check_integer_result(mpq_class(x*y), dir, r, actual))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+checked_unsigned_product_boundaries() {
+  return unsigned_product_boundaries<unsigned char>()
+    && unsigned_product_boundaries<unsigned short>()
+    && unsigned_product_boundaries<unsigned int>()
+    && unsigned_product_boundaries<unsigned long>()
+    && unsigned_product_boundaries<unsigned long long>();
+}
+
+template <typename T>
+bool
+unchecked_negating_divisor() {
+  using Number = Checked_Number<T, Checked_Number_Transparent_Policy<T>>;
+  Number divisor;
+  if (assign_r(divisor, -1, ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  for (int literal : {-13, -1, 0, 1, 13}) {
+    Number source, result;
+    if (assign_r(source, literal, ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    for (Rounding_Dir dir : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                             ROUND_UP | ROUND_STRICT_RELATION,
+                             ROUND_NOT_NEEDED}) {
+      const Result r = div_assign_r(result, source, divisor, dir);
+      // ROUND_NOT_NEEDED permits lazy relation information in release builds.
+      if (result_class(r) != VC_NORMAL
+          || (result_relation(r) & VR_EQ) == 0
+          || (!round_not_requested(dir) && r != V_EQ)
+          || result.raw_value() != -literal || source.raw_value() != literal)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+unchecked_signed_exact_divisor_minus_one() {
+  return unchecked_negating_divisor<signed char>()
+    && unchecked_negating_divisor<short>()
+    && unchecked_negating_divisor<int>()
+    && unchecked_negating_divisor<long>()
+    && unchecked_negating_divisor<long long>();
+}
+
+template <typename T>
+bool
+ignored_quotient_cells(bool signed_values) {
+  struct Cell { int x; int y; int truncated; };
+  const std::array<Cell, 6> signed_cases = {{
+    {-13, 5, -2}, {13, -5, -2}, {-13, -5, 2},
+    {13, 5, 2}, {0, 5, 0}, {-15, 5, -3}
+  }};
+  const std::array<Cell, 4> unsigned_cases = {{
+    {13, 5, 2}, {15, 5, 3}, {0, 5, 0}, {3, 7, 0}
+  }};
+  const auto check = [](const Cell& c) {
+    using Number = Checked_Number<T, Checked_Number_Transparent_Policy<T>>;
+    Number x, y, result;
+    if (assign_r(x, c.x, ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(y, c.y, ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    const Result r = div_assign_r(result, x, y, ROUND_IGNORE);
+    const mpq_class exact = mpq_class(c.x)/c.y;
+    const Result_Relation truth = exact == c.truncated ? VR_EQ
+      : exact > c.truncated ? VR_GT : VR_LT;
+    return result_class(r) == VC_NORMAL
+      && (r & (V_UNREPRESENTABLE | V_OVERFLOW)) == 0
+      && (result_relation(r) & truth) != 0
+      && result.raw_value() == static_cast<T>(c.truncated)
+      && x.raw_value() == static_cast<T>(c.x)
+      && y.raw_value() == static_cast<T>(c.y);
+  };
+  if (signed_values) {
+    for (const Cell& c : signed_cases)
+      if (!check(c))
+        return false;
+  }
+  else {
+    for (const Cell& c : unsigned_cases)
+      if (!check(c))
+        return false;
+  }
+  return true;
+}
+
+bool
+signed_native_ignored_quotient_cells() {
+  return ignored_quotient_cells<signed char>(true)
+    && ignored_quotient_cells<short>(true)
+    && ignored_quotient_cells<int>(true)
+    && ignored_quotient_cells<long>(true)
+    && ignored_quotient_cells<long long>(true);
+}
+
+bool
+unsigned_native_ignored_quotient_cells() {
+  return ignored_quotient_cells<unsigned char>(false)
+    && ignored_quotient_cells<unsigned short>(false)
+    && ignored_quotient_cells<unsigned int>(false)
+    && ignored_quotient_cells<unsigned long>(false)
+    && ignored_quotient_cells<unsigned long long>(false);
+}
+
+template <typename T>
+bool
+ignored_dyadic_bounds(bool signed_values) {
+  using Number = Checked_Number<T, Checked_Number_Transparent_Policy<T>>;
+  struct Cell { int numerator; unsigned exponent; int lower; int upper; };
+  const std::array<Cell, 6> cells = {{
+    {13, 1, 6, 7}, {13, 2, 3, 4}, {13, 3, 1, 2},
+    {-13, 1, -7, -6}, {-13, 2, -4, -3}, {-13, 3, -2, -1}
+  }};
+  for (const Cell& c : cells) {
+    if (!signed_values && c.numerator < 0)
+      continue;
+    Number source, result;
+    if (assign_r(source, c.numerator, ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    const Result r = div_2exp_assign_r(result, source, c.exponent, ROUND_IGNORE);
+    const auto actual = result.raw_value();
+    const mpq_class exact(c.numerator, 1U << c.exponent);
+    const mpq_class observed(std::to_string(actual));
+    const Result_Relation truth = exact == observed ? VR_EQ
+      : exact > observed ? VR_GT : VR_LT;
+    if (result_class(r) != VC_NORMAL
+        || (r & (V_UNREPRESENTABLE | V_OVERFLOW)) != 0
+        || (result_relation(r) & truth) == 0
+        || observed < c.lower || observed > c.upper
+        || source.raw_value() != static_cast<T>(c.numerator))
+      return false;
+  }
+  return true;
+}
+
+bool
+signed_ignored_dyadic_bounds() {
+  return ignored_dyadic_bounds<signed char>(true)
+    && ignored_dyadic_bounds<short>(true)
+    && ignored_dyadic_bounds<int>(true)
+    && ignored_dyadic_bounds<long>(true)
+    && ignored_dyadic_bounds<long long>(true);
+}
+
+bool
+unsigned_ignored_dyadic_bounds() {
+  return ignored_dyadic_bounds<unsigned char>(false)
+    && ignored_dyadic_bounds<unsigned short>(false)
+    && ignored_dyadic_bounds<unsigned int>(false)
+    && ignored_dyadic_bounds<unsigned long>(false)
+    && ignored_dyadic_bounds<unsigned long long>(false);
+}
+
+template <typename T>
+bool
+unchecked_negative_binary_products() {
+  using Number = Checked_Number<T, Checked_Number_Transparent_Policy<T>>;
+  for (int literal : {-13, -1}) {
+    Number source, result;
+    if (assign_r(source, literal, ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    for (unsigned exponent : {0U, 1U, 2U, 3U}) {
+      // The largest magnitude is104, within even the signed-char range.
+      const mpz_class expected = mpz_class(literal) * (mpz_class(1) << exponent);
+      const Result r
+        = mul_2exp_assign_r(result, source, exponent, ROUND_NOT_NEEDED);
+      const mpz_class observed(std::to_string(result.raw_value()));
+      if (r != V_EQ || observed != expected
+          || source.raw_value() != literal)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+unchecked_negative_binary_scaling() {
+  return unchecked_negative_binary_products<signed char>()
+    && unchecked_negative_binary_products<short>()
+    && unchecked_negative_binary_products<int>()
+    && unchecked_negative_binary_products<long>()
+    && unchecked_negative_binary_products<long long>();
+}
+
+template <typename T>
+bool
+ignored_rational_integral_cells() {
+  struct Cell { int numerator; unsigned denominator; int truncated; };
+  const std::array<Cell, 7> cells = {{
+    {-13, 4, -3}, {-1, 2, 0}, {0, 1, 0}, {1, 2, 0},
+    {13, 4, 3}, {-12, 4, -3}, {12, 4, 3}
+  }};
+  for (const Cell& c : cells) {
+    const mpq_class source(c.numerator, c.denominator);
+    T result = 42;
+    const Result r = assign_r(result, source, ROUND_IGNORE);
+    const Result_Relation truth = source == c.truncated ? VR_EQ
+      : source > c.truncated ? VR_GT : VR_LT;
+    if (result_class(r) != VC_NORMAL
+        || (r & (V_UNREPRESENTABLE | V_OVERFLOW)) != 0
+        || (result_relation(r) & truth) == 0 || result != c.truncated
+        || source != mpq_class(c.numerator, c.denominator))
+      return false;
+  }
+  return true;
+}
+
+bool
+native_ignored_rational_conversion_cells() {
+  return ignored_rational_integral_cells<signed char>()
+    && ignored_rational_integral_cells<short>()
+    && ignored_rational_integral_cells<int>()
+    && ignored_rational_integral_cells<long>()
+    && ignored_rational_integral_cells<long long>();
+}
+
+template <typename T>
+bool
+unsigned_gmp_assignment_cells() {
+  const mpz_class maximum
+    = (mpz_class(1) << std::numeric_limits<T>::digits) - 1;
+  const std::array<mpz_class, 3> values = {{mpz_class(0), mpz_class(17), maximum}};
+  for (const mpz_class& value : values) {
+    T result = 0;
+    if (assign_r(result, value, ROUND_NOT_NEEDED) != V_EQ
+        || mpz_class(std::to_string(result)) != value)
+      return false;
+  }
+  return true;
+}
+
+bool
+unsigned_gmp_native_assignment_endpoints() {
+  return unsigned_gmp_assignment_cells<unsigned char>()
+    && unsigned_gmp_assignment_cells<unsigned short>()
+    && unsigned_gmp_assignment_cells<unsigned int>()
+    && unsigned_gmp_assignment_cells<unsigned long>()
+    && unsigned_gmp_assignment_cells<unsigned long long>();
+}
+
+template <typename Signed, typename Unsigned>
+bool
+unsigned_to_signed_narrowing_cells() {
+  const Unsigned maximum_signed
+    = static_cast<Unsigned>(std::numeric_limits<Signed>::max());
+  const std::array<Unsigned, 3> values = {{
+    maximum_signed, static_cast<Unsigned>(maximum_signed + 1),
+    std::numeric_limits<Unsigned>::max()
+  }};
+  for (const Unsigned value : values) {
+    const mpq_class exact(std::to_string(value));
+    for (Rounding_Dir dir : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                             ROUND_UP | ROUND_STRICT_RELATION}) {
+      Signed result = 42;
+      const Result r = assign_r(result, value, dir);
+      if (!check_integer_result(exact, dir, r, result))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+unsigned_to_signed_narrowing_endpoints() {
+  return unsigned_to_signed_narrowing_cells<signed char, unsigned char>()
+    && unsigned_to_signed_narrowing_cells<short, unsigned short>()
+    && unsigned_to_signed_narrowing_cells<int, unsigned int>()
+    && unsigned_to_signed_narrowing_cells<long, unsigned long>()
+    && unsigned_to_signed_narrowing_cells<long long, unsigned long long>();
+}
+
+template <typename T>
+bool
+checked_invalid_integer_operation(bool negative_root) {
+  using Number = Checked_Number<T, Debug_WRD_Extended_Number_Policy>;
+  Number source, zero, result;
+  if (assign_r(source, negative_root ? -1 : 7, ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(zero, 0, ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  const Result r = negative_root
+    ? sqrt_assign_r(result, source, ROUND_IGNORE)
+    : div_assign_r(result, source, zero, ROUND_IGNORE);
+  const Result cause = negative_root ? V_SQRT_NEG : V_DIV_ZERO;
+  if (r != cause || !is_not_a_number(result))
+    return false;
+  return assign_r(result, 3, ROUND_NOT_NEEDED) == V_EQ
+    && result.raw_value() == 3 && !is_not_a_number(result)
+    && source.raw_value() == (negative_root ? -1 : 7)
+    && zero.raw_value() == 0;
+}
+
+bool
+checked_native_zero_divisor_causes() {
+  return checked_invalid_integer_operation<signed char>(false)
+    && checked_invalid_integer_operation<short>(false)
+    && checked_invalid_integer_operation<int>(false)
+    && checked_invalid_integer_operation<long>(false)
+    && checked_invalid_integer_operation<long long>(false);
+}
+
+bool
+checked_native_negative_square_root_causes() {
+  return checked_invalid_integer_operation<signed char>(true)
+    && checked_invalid_integer_operation<short>(true)
+    && checked_invalid_integer_operation<int>(true)
+    && checked_invalid_integer_operation<long>(true)
+    && checked_invalid_integer_operation<long long>(true);
+}
+
+template <typename T>
+bool
+checked_integer_fractional_limit_rounding() {
+  using Number = Checked_Number<T, Debug_WRD_Extended_Number_Policy>;
+  const Number low = std::numeric_limits<Number>::min();
+  const Number high = std::numeric_limits<Number>::max();
+  const mpq_class lower = mpq_class(std::to_string(low.raw_value())) - mpq_class(1, 2);
+  const mpq_class upper = mpq_class(std::to_string(high.raw_value())) + mpq_class(1, 2);
+  Number result;
+  if (assign_r(result, lower, ROUND_DOWN) != V_GT_MINUS_INFINITY
+      || infinity_sign(result) != -1
+      || assign_r(result, lower, ROUND_UP) != V_LT
+      || result.raw_value() != low.raw_value()
+      || assign_r(result, upper, ROUND_DOWN) != V_GT
+      || result.raw_value() != high.raw_value()
+      || assign_r(result, upper, ROUND_UP) != V_LT_PLUS_INFINITY
+      || infinity_sign(result) != 1)
+    return false;
+  return !is_not_a_number(low) && !is_not_a_number(high)
+    && infinity_sign(low) == 0 && infinity_sign(high) == 0;
+}
+
+bool
+checked_extended_integer_fractional_limits() {
+  return checked_integer_fractional_limit_rounding<signed char>()
+    && checked_integer_fractional_limit_rounding<short>()
+    && checked_integer_fractional_limit_rounding<int>()
+    && checked_integer_fractional_limit_rounding<long>()
+    && checked_integer_fractional_limit_rounding<long long>();
+}
+
+
+template <typename T>
+bool
+unsigned_directed_quotient_cells() {
+  const T high = std::numeric_limits<T>::max();
+  for (T x : {T(0), T(3), T(13), high}) {
+    for (T y : {T(2), T(5), T(7), high}) {
+      const mpq_class exact = mpq_class(std::to_string(x))
+        /mpq_class(std::to_string(y));
+      for (Rounding_Dir dir : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                               ROUND_UP | ROUND_STRICT_RELATION}) {
+        T output = 42;
+        const Result r = div_assign_r(output, x, y, dir);
+        if (!check_integer_result(exact, dir, r, output))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+unsigned_directed_quotient_residues() {
+  return unsigned_directed_quotient_cells<unsigned char>()
+    && unsigned_directed_quotient_cells<unsigned short>()
+    && unsigned_directed_quotient_cells<unsigned int>()
+    && unsigned_directed_quotient_cells<unsigned long>()
+    && unsigned_directed_quotient_cells<unsigned long long>();
+}
+
+template <typename T>
+bool
+unsigned_directed_binary_quotients() {
+  const unsigned width = std::numeric_limits<T>::digits;
+  for (T input : {T(0), T(3), std::numeric_limits<T>::max()}) {
+    for (unsigned exponent : {0U, 1U, 3U, width-1, width, width+1}) {
+      mpq_class exact(mpz_class(std::to_string(input)),
+                      mpz_class(1) << exponent);
+      exact.canonicalize();
+      for (Rounding_Dir dir : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                               ROUND_UP | ROUND_STRICT_RELATION}) {
+        T output = 42;
+        const Result r = div_2exp_assign_r(output, input, exponent, dir);
+        if (!check_integer_result(exact, dir, r, output))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+unsigned_directed_dyadic_residues() {
+  return unsigned_directed_binary_quotients<unsigned char>()
+    && unsigned_directed_binary_quotients<unsigned short>()
+    && unsigned_directed_binary_quotients<unsigned int>()
+    && unsigned_directed_binary_quotients<unsigned long>()
+    && unsigned_directed_binary_quotients<unsigned long long>();
+}
+
+template <typename T>
+struct Checked_Zero_Divisor_Policy : Check_Overflow_Policy<T> {
+  static constexpr bool check_div_zero = true;
+};
+
+template <typename T>
+bool
+unsigned_zero_divisor_operations() {
+  using Number = Checked_Number<T, Checked_Zero_Divisor_Policy<T>>;
+  Number source, zero, result;
+  if (assign_r(source, T(7), ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(zero, T(0), ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  for (unsigned operation = 0; operation != 3; ++operation) {
+    const Result r = operation == 0
+      ? div_assign_r(result, source, zero, ROUND_UP)
+      : operation == 1 ? idiv_assign_r(result, source, zero, ROUND_UP)
+                       : rem_assign_r(result, source, zero, ROUND_UP);
+    // Native unsigned integers have no NaN payload. Check the cause,
+    // allowing a representability flag, without inspecting the failed output.
+    const Result expected = operation == 2 ? V_MOD_ZERO : V_DIV_ZERO;
+    if ((r != expected && r != (expected | V_UNREPRESENTABLE))
+        || source.raw_value() != T(7) || zero.raw_value() != T(0)
+        || assign_r(result, T(3), ROUND_NOT_NEEDED) != V_EQ
+        || result.raw_value() != T(3))
+      return false;
+  }
+  return true;
+}
+
+bool
+unsigned_checked_zero_divisor_causes() {
+  return unsigned_zero_divisor_operations<unsigned char>()
+    && unsigned_zero_divisor_operations<unsigned short>()
+    && unsigned_zero_divisor_operations<unsigned int>()
+    && unsigned_zero_divisor_operations<unsigned long>()
+    && unsigned_zero_divisor_operations<unsigned long long>();
+}
+
+template <typename T>
+bool
+signed_remainder_negating_divisor() {
+  using Number = Checked_Number<T, Checked_Number_Transparent_Policy<T>>;
+  for (T literal : {std::numeric_limits<T>::min(), T(-13), T(-1),
+                     T(0), T(1), T(13), std::numeric_limits<T>::max()}) {
+    Number input, divisor, output;
+    if (assign_r(input, literal, ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(divisor, T(-1), ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    if (rem_assign_r(output, input, divisor, ROUND_NOT_NEEDED) != V_EQ
+        || output.raw_value() != T(0) || input.raw_value() != literal
+        || divisor.raw_value() != T(-1))
+      return false;
+  }
+  return true;
+}
+
+bool
+signed_minimum_remainder_minus_one() {
+  return signed_remainder_negating_divisor<signed char>()
+    && signed_remainder_negating_divisor<short>()
+    && signed_remainder_negating_divisor<int>()
+    && signed_remainder_negating_divisor<long>()
+    && signed_remainder_negating_divisor<long long>();
+}
+
+template <typename T>
+bool
+extended_negative_binary_product_limits() {
+  using Number = Checked_Number<T, Debug_WRD_Extended_Number_Policy>;
+  const Number low = std::numeric_limits<Number>::min();
+  const unsigned digits = std::numeric_limits<T>::digits;
+  const mpz_class finite_low(std::to_string(low.raw_value()));
+  for (T literal : {T(-1), T(-3), low.raw_value()}) {
+    for (unsigned exponent : {0U, digits-1, digits, digits+1}) {
+      const mpz_class exact
+        = mpz_class(std::to_string(literal)) * (mpz_class(1) << exponent);
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
+        Number input, output;
+        if (assign_r(input, literal, ROUND_NOT_NEEDED) != V_EQ)
+          return false;
+        const Result r = mul_2exp_assign_r(output, input, exponent, dir);
+        if (exact < finite_low) {
+          if (round_down(dir)) {
+            if (r != V_GT_MINUS_INFINITY || infinity_sign(output) != -1)
+              return false;
+          }
+          else if (r != V_LT_INF || infinity_sign(output) != 0
+                   || output.raw_value() != low.raw_value())
+            return false;
+        }
+        else if (r != V_EQ || infinity_sign(output) != 0
+                 || mpz_class(std::to_string(output.raw_value())) != exact)
+          return false;
+        if (input.raw_value() != literal)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+checked_negative_binary_product_limits() {
+  return extended_negative_binary_product_limits<signed char>()
+    && extended_negative_binary_product_limits<short>()
+    && extended_negative_binary_product_limits<int>()
+    && extended_negative_binary_product_limits<long>()
+    && extended_negative_binary_product_limits<long long>();
+}
+
+template <typename T>
+bool
+subtractive_accumulator_cancellation_causes() {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  const T low = std::numeric_limits<T>::min();
+  const T high = std::numeric_limits<T>::max();
+  for (bool negative_product : {false, true}) {
+    const T operand = negative_product ? low : high;
+    const mpz_class initial(std::to_string(operand));
+    const mpq_class exact(-initial);
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
+      Number output;
+      if (assign_r(output, operand, ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+      const Result r = sub_mul_assign_r(output, operand, T(2), dir);
+      const Result unknown = negative_product
+        ? V_UNKNOWN_NEG_OVERFLOW : V_UNKNOWN_POS_OVERFLOW;
+      // A conservative unknown cause is permitted after an unrepresentable
+      // intermediate product. A precise answer must satisfy the GMP oracle.
+      if (r != unknown && r != (unknown | V_UNREPRESENTABLE)
+          && !check_accumulator_result(output, exact, dir, r))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+native_subtractive_cancellation_causes() {
+  return subtractive_accumulator_cancellation_causes<signed char>()
+    && subtractive_accumulator_cancellation_causes<short>()
+    && subtractive_accumulator_cancellation_causes<int>()
+    && subtractive_accumulator_cancellation_causes<long>()
+    && subtractive_accumulator_cancellation_causes<long long>();
+}
+
+
+bool
+exact_native_number_result(Result result) {
+  return result_class(result) == VC_NORMAL
+    && (result & (V_UNREPRESENTABLE | V_OVERFLOW)) == 0
+    && (result_relation(result) & VR_EQ) != 0;
+}
+
+template<typename T>
+bool
+finite_native_gcd_case(T a, T b, bool least_multiple) {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  Number left, right, output;
+  if (assign_r(left, a, ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(right, b, ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(output, T(17), ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  const Result result = least_multiple
+    ? lcm_assign_r(output, left, right, ROUND_IGNORE)
+    : gcd_assign_r(output, left, right, ROUND_IGNORE);
+  if (!exact_native_number_result(result))
+    return false;
+  const mpz_class x(std::to_string(a)), y(std::to_string(b));
+  mpz_class expected;
+  if (least_multiple)
+    mpz_lcm(expected.get_mpz_t(), x.get_mpz_t(), y.get_mpz_t());
+  else
+    mpz_gcd(expected.get_mpz_t(), x.get_mpz_t(), y.get_mpz_t());
+  return mpz_class(std::to_string(output.raw_value())) == expected
+    && left.raw_value() == a && right.raw_value() == b;
+}
+
+template<typename T>
+bool
+finite_native_bezout_case(T a, T b) {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  // Every output and input is a distinct live object.
+  Number left, right, gcd, s, t;
+  if (assign_r(left, a, ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(right, b, ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(gcd, T(17), ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(s, T(-11), ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(t, T(29), ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  const Result result = gcdext_assign_r(gcd, s, t, left, right, ROUND_IGNORE);
+  if (!exact_native_number_result(result))
+    return false;
+  const mpz_class x(std::to_string(a)), y(std::to_string(b));
+  const mpz_class observed(std::to_string(gcd.raw_value()));
+  const mpz_class first(std::to_string(s.raw_value()));
+  const mpz_class second(std::to_string(t.raw_value()));
+  mpz_class expected;
+  mpz_gcd(expected.get_mpz_t(), x.get_mpz_t(), y.get_mpz_t());
+  // Bezout coefficients are not unique: check only the exact identity.
+  return observed == expected && first*x + second*y == expected
+    && left.raw_value() == a && right.raw_value() == b;
+}
+
+template<typename T>
+bool
+small_native_gcd_pairs() {
+  const int lower = std::numeric_limits<T>::is_signed ? -20 : 0;
+  for (int a = lower; a <= 20; ++a)
+    for (int b = lower; b <= 20; ++b)
+      if (!finite_native_gcd_case(static_cast<T>(a), static_cast<T>(b), false))
+        return false;
+  return true;
+}
+
+template<typename T>
+bool
+native_gcd_zero_history() {
+  const T zero = T(0);
+  const T high = std::numeric_limits<T>::max();
+  const T low = std::numeric_limits<T>::min();
+  return finite_native_gcd_case(high, zero, false)
+    && finite_native_gcd_case(zero, high, false)
+    && finite_native_gcd_case(zero, zero, false)
+    // Absolute minimum is unrepresentable for signed T; use -1 instead.
+    && finite_native_gcd_case(std::numeric_limits<T>::is_signed ? T(-1) : low,
+                              zero, false);
+}
+
+template<typename T>
+bool
+small_native_lcm_pairs() {
+  const int lower = std::numeric_limits<T>::is_signed ? -8 : 0;
+  for (int a = lower; a <= 8; ++a)
+    for (int b = lower; b <= 8; ++b)
+      if (!finite_native_gcd_case(static_cast<T>(a), static_cast<T>(b), true))
+        return false;
+  return true;
+}
+
+template<typename T>
+bool
+native_lcm_zero_history() {
+  // Zero annihilates even the signed minimum without taking its absolute value.
+  return finite_native_gcd_case(std::numeric_limits<T>::min(), T(0), true)
+    && finite_native_gcd_case(T(0), std::numeric_limits<T>::min(), true)
+    && finite_native_gcd_case(std::numeric_limits<T>::max(), T(0), true)
+    && finite_native_gcd_case(T(0), std::numeric_limits<T>::max(), true);
+}
+
+template<typename T>
+bool
+native_positive_bezout_pairs() {
+  for (int a = 1; a <= 20; ++a)
+    for (int b = 1; b <= 20; ++b)
+      if (!finite_native_bezout_case(static_cast<T>(a), static_cast<T>(b)))
+        return false;
+  return true;
+}
+
+template<typename T>
+bool
+native_mixed_sign_bezout_pairs() {
+  for (int a : {-20, -13, -1, 0, 1, 13, 20})
+    for (int b : {-20, -13, -1, 0, 1, 13, 20})
+      if ((a != 0 || b != 0)
+          && !finite_native_bezout_case(static_cast<T>(a), static_cast<T>(b)))
+        return false;
+  return true;
+}
+
+template<typename T>
+bool
+native_equal_magnitude_bezout_pairs() {
+  for (int magnitude : {1, 7, 17, 84})
+    for (int first_sign : {-1, 1})
+      for (int second_sign : {-1, 1})
+        if (!finite_native_bezout_case(static_cast<T>(first_sign*magnitude),
+                                       static_cast<T>(second_sign*magnitude)))
+          return false;
+  return true;
+}
+
+template<typename T>
+bool
+native_single_zero_bezout_pairs() {
+  for (int value : {-84, -1, 1, 84})
+    if (!finite_native_bezout_case(static_cast<T>(value), T(0))
+        || !finite_native_bezout_case(T(0), static_cast<T>(value)))
+      return false;
+  return true;
+}
+
+template<typename T>
+bool
+native_minimum_gcd_units() {
+  for (int unit : {-1, 1})
+    if (!finite_native_gcd_case(std::numeric_limits<T>::min(),
+                                static_cast<T>(unit), false)
+        || !finite_native_gcd_case(static_cast<T>(unit),
+                                    std::numeric_limits<T>::min(), false))
+      return false;
+  return true;
+}
+
+template<typename T>
+bool
+native_adjacent_maximum_gcd_pair() {
+  const T high = std::numeric_limits<T>::max();
+  const T previous = static_cast<T>(high - T(1));
+  return finite_native_gcd_case(high, previous, false)
+    && finite_native_gcd_case(previous, high, false);
+}
+
+template<typename T>
+bool
+native_fibonacci_bezout_pairs() {
+  for (const auto& pair : std::array<std::array<int, 2>, 3>{{
+         {{21, 34}}, {{34, 55}}, {{55, 89}}}})
+    for (int first_sign : {-1, 1})
+      for (int second_sign : {-1, 1})
+        if (!finite_native_bezout_case(static_cast<T>(first_sign*pair[0]),
+                                       static_cast<T>(second_sign*pair[1])))
+          return false;
+  return true;
+}
+
+bool
+plain_char_finite_gcd_lcm() {
+  for (int a = 0; a <= 10; ++a)
+    for (int b = 0; b <= 10; ++b)
+      if (!finite_native_gcd_case(static_cast<char>(a), static_cast<char>(b),
+                                  false)
+          || !finite_native_gcd_case(static_cast<char>(a), static_cast<char>(b),
+                                     true))
+        return false;
+  return true;
+}
+
+bool
+signed_small_gcd_pairs() {
+  return small_native_gcd_pairs<signed char>()
+    && small_native_gcd_pairs<short>()
+    && small_native_gcd_pairs<int>()
+    && small_native_gcd_pairs<long>()
+    && small_native_gcd_pairs<long long>();
+}
+
+bool
+unsigned_small_gcd_pairs() {
+  return small_native_gcd_pairs<unsigned char>()
+    && small_native_gcd_pairs<unsigned short>()
+    && small_native_gcd_pairs<unsigned int>()
+    && small_native_gcd_pairs<unsigned long>()
+    && small_native_gcd_pairs<unsigned long long>();
+}
+
+bool
+signed_gcd_zero_histories() {
+  return native_gcd_zero_history<signed char>()
+    && native_gcd_zero_history<short>()
+    && native_gcd_zero_history<int>()
+    && native_gcd_zero_history<long>()
+    && native_gcd_zero_history<long long>();
+}
+
+bool
+unsigned_gcd_zero_histories() {
+  return native_gcd_zero_history<unsigned char>()
+    && native_gcd_zero_history<unsigned short>()
+    && native_gcd_zero_history<unsigned int>()
+    && native_gcd_zero_history<unsigned long>()
+    && native_gcd_zero_history<unsigned long long>();
+}
+
+bool
+signed_small_lcm_pairs() {
+  return small_native_lcm_pairs<signed char>()
+    && small_native_lcm_pairs<short>()
+    && small_native_lcm_pairs<int>()
+    && small_native_lcm_pairs<long>()
+    && small_native_lcm_pairs<long long>();
+}
+
+bool
+unsigned_small_lcm_pairs() {
+  return small_native_lcm_pairs<unsigned char>()
+    && small_native_lcm_pairs<unsigned short>()
+    && small_native_lcm_pairs<unsigned int>()
+    && small_native_lcm_pairs<unsigned long>()
+    && small_native_lcm_pairs<unsigned long long>();
+}
+
+bool
+signed_lcm_zero_histories() {
+  return native_lcm_zero_history<signed char>()
+    && native_lcm_zero_history<short>()
+    && native_lcm_zero_history<int>()
+    && native_lcm_zero_history<long>()
+    && native_lcm_zero_history<long long>();
+}
+
+bool
+unsigned_lcm_zero_histories() {
+  return native_lcm_zero_history<unsigned char>()
+    && native_lcm_zero_history<unsigned short>()
+    && native_lcm_zero_history<unsigned int>()
+    && native_lcm_zero_history<unsigned long>()
+    && native_lcm_zero_history<unsigned long long>();
+}
+
+bool
+signed_positive_bezout_pairs() {
+  return native_positive_bezout_pairs<signed char>()
+    && native_positive_bezout_pairs<short>()
+    && native_positive_bezout_pairs<int>()
+    && native_positive_bezout_pairs<long>()
+    && native_positive_bezout_pairs<long long>();
+}
+
+bool
+signed_mixed_sign_bezout_pairs() {
+  return native_mixed_sign_bezout_pairs<signed char>()
+    && native_mixed_sign_bezout_pairs<short>()
+    && native_mixed_sign_bezout_pairs<int>()
+    && native_mixed_sign_bezout_pairs<long>()
+    && native_mixed_sign_bezout_pairs<long long>();
+}
+
+bool
+signed_equal_magnitude_bezout_pairs() {
+  return native_equal_magnitude_bezout_pairs<signed char>()
+    && native_equal_magnitude_bezout_pairs<short>()
+    && native_equal_magnitude_bezout_pairs<int>()
+    && native_equal_magnitude_bezout_pairs<long>()
+    && native_equal_magnitude_bezout_pairs<long long>();
+}
+
+bool
+signed_single_zero_bezout_pairs() {
+  return native_single_zero_bezout_pairs<signed char>()
+    && native_single_zero_bezout_pairs<short>()
+    && native_single_zero_bezout_pairs<int>()
+    && native_single_zero_bezout_pairs<long>()
+    && native_single_zero_bezout_pairs<long long>();
+}
+
+bool
+signed_minimum_gcd_units() {
+  return native_minimum_gcd_units<signed char>()
+    && native_minimum_gcd_units<short>()
+    && native_minimum_gcd_units<int>()
+    && native_minimum_gcd_units<long>()
+    && native_minimum_gcd_units<long long>();
+}
+
+bool
+native_adjacent_maximum_gcd_pairs() {
+  return native_adjacent_maximum_gcd_pair<signed char>()
+    && native_adjacent_maximum_gcd_pair<short>()
+    && native_adjacent_maximum_gcd_pair<int>()
+    && native_adjacent_maximum_gcd_pair<long>()
+    && native_adjacent_maximum_gcd_pair<long long>()
+    && native_adjacent_maximum_gcd_pair<unsigned char>()
+    && native_adjacent_maximum_gcd_pair<unsigned short>()
+    && native_adjacent_maximum_gcd_pair<unsigned int>()
+    && native_adjacent_maximum_gcd_pair<unsigned long>()
+    && native_adjacent_maximum_gcd_pair<unsigned long long>();
+}
+
+bool
+signed_fibonacci_bezout_pairs() {
+  return native_fibonacci_bezout_pairs<signed char>()
+    && native_fibonacci_bezout_pairs<short>()
+    && native_fibonacci_bezout_pairs<int>()
+    && native_fibonacci_bezout_pairs<long>()
+    && native_fibonacci_bezout_pairs<long long>();
+}
+
+
+// GMP supplies the exact nonnegative gcd/lcm. Native endpoints are imported
+// as decimal integers, so the oracle never overflows or negates a native min.
+template <typename T>
+bool
+directed_native_divisor_case(
+  Checked_Number<T, Check_Overflow_Policy<T>>& output, T a, T b,
+  bool least_multiple, Rounding_Dir dir) {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  Number left, right;
+  if (assign_r(left, a, ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(right, b, ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  const mpz_class x(std::to_string(a)), y(std::to_string(b));
+  mpz_class exact;
+  if (least_multiple)
+    mpz_lcm(exact.get_mpz_t(), x.get_mpz_t(), y.get_mpz_t());
+  else
+    mpz_gcd(exact.get_mpz_t(), x.get_mpz_t(), y.get_mpz_t());
+  const Result r = least_multiple
+    ? lcm_assign_r(output, left, right, dir)
+    : gcd_assign_r(output, left, right, dir);
+  // An unrepresentable result has no payload to inspect.
+  const T observed = result_representable(r) ? output.raw_value() : T(0);
+  if (!check_integer_result(mpq_class(exact), dir, r, observed)
+      || left.raw_value() != a || right.raw_value() != b) {
+    nout << (least_multiple ? "lcm" : "gcd") << " operands=" << x
+         << ", " << y << ", direction=" << dir << endl;
+    return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+directed_native_divisor_pair(T a, T b, bool least_multiple) {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
+    Number output;
+    if (assign_r(output, T(17), ROUND_NOT_NEEDED) != V_EQ
+        || !directed_native_divisor_case(output, a, b, least_multiple, dir)
+        || !directed_native_divisor_case(output, b, a, least_multiple, dir))
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+native_minimum_gcd_zero_bounds() {
+  return directed_native_divisor_pair(std::numeric_limits<T>::min(), T(0),
+                                      false);
+}
+
+template <typename T>
+bool
+native_minimum_gcd_equal_bounds() {
+  return directed_native_divisor_pair(std::numeric_limits<T>::min(),
+                                      std::numeric_limits<T>::min(), false);
+}
+
+template <typename T>
+bool
+native_minimum_gcd_power_divisors() {
+  for (unsigned int exp = 1;
+       exp < static_cast<unsigned int>(std::numeric_limits<T>::digits); ++exp) {
+    const T power = static_cast<T>(T(1) << exp);
+    if (!directed_native_divisor_pair(std::numeric_limits<T>::min(), power,
+                                     false)
+        || !directed_native_divisor_pair(std::numeric_limits<T>::min(),
+                                        static_cast<T>(-power), false))
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+unsigned_gcd_large_power_divisors() {
+  const unsigned int exp = std::numeric_limits<T>::digits - 1;
+  const T power = static_cast<T>(T(1) << exp);
+  const T three_quarters = static_cast<T>((power / 4) * 3);
+  const T high = std::numeric_limits<T>::max();
+  return directed_native_divisor_pair(power, three_quarters, false)
+    && directed_native_divisor_pair(power, high, false)
+    && directed_native_divisor_pair(high, high, false);
+}
+
+template <typename T>
+bool
+native_lcm_adjacent_overflow() {
+  const T high = std::numeric_limits<T>::max();
+  return directed_native_divisor_pair(high, static_cast<T>(high - 1), true);
+}
+
+template <typename T>
+bool
+native_lcm_endpoint_identities() {
+  const T high = std::numeric_limits<T>::max();
+  if (!directed_native_divisor_pair(high, high, true)
+      || !directed_native_divisor_pair(high, T(1), true))
+    return false;
+  if constexpr (std::numeric_limits<T>::is_signed)
+    return directed_native_divisor_pair(static_cast<T>(-high), high, true)
+      && directed_native_divisor_pair(static_cast<T>(-high), T(-1), true);
+  return true;
+}
+
+template <typename T>
+bool
+native_lcm_shared_factor_overflow() {
+  const T high = std::numeric_limits<T>::max();
+  return directed_native_divisor_pair(static_cast<T>(high - 1),
+                                      static_cast<T>(high - 3), true);
+}
+
+// These lcms fit, although multiplying the operands before dividing by
+// the gcd would exceed the native range.
+template <typename T>
+bool
+native_lcm_factor_cancellation() {
+  const T even = static_cast<T>(std::numeric_limits<T>::max() - 1);
+  const T half = static_cast<T>(even / 2);
+  if (!directed_native_divisor_pair(even, half, true))
+    return false;
+  if constexpr (std::numeric_limits<T>::is_signed)
+    return directed_native_divisor_pair(even, static_cast<T>(-half), true)
+      && directed_native_divisor_pair(static_cast<T>(-even), half, true)
+      && directed_native_divisor_pair(static_cast<T>(-even),
+                                      static_cast<T>(-half), true);
+  return true;
+}
+
+template <typename T>
+bool
+native_lcm_overflow_recovery_history() {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  const T high = std::numeric_limits<T>::max();
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
+    Number output;
+    if (assign_r(output, T(17), ROUND_NOT_NEEDED) != V_EQ
+        || !directed_native_divisor_case(output, high,
+                                         static_cast<T>(high - 1), true, dir)
+        || !directed_native_divisor_case(output, high, high, true, dir)
+        || !directed_native_divisor_case(output, std::numeric_limits<T>::min(),
+                                         T(0), true, dir)
+        || !directed_native_divisor_case(output, T(6), T(10), true, dir))
+      return false;
+  }
+  return true;
+}
+
+// Reserved sentinel encodings reduce the finite range. Derive the finite
+// endpoints from the policy's documented native representation rather than
+// treating a sentinel payload as an ordinary integer.
+template <typename T>
+bool
+extended_native_divisor_case(T a, T b, bool least_multiple) {
+  using Number = Checked_Number<T, Extended_Number_Policy>;
+  const T high = static_cast<T>(std::numeric_limits<T>::max()
+    - (std::numeric_limits<T>::is_signed ? 1 : 3));
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
+    Number left, right, output;
+    if (assign_r(left, a, ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(right, b, ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(output, T(17), ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    const mpz_class x(std::to_string(a)), y(std::to_string(b));
+    mpz_class exact;
+    if (least_multiple)
+      mpz_lcm(exact.get_mpz_t(), x.get_mpz_t(), y.get_mpz_t());
+    else
+      mpz_gcd(exact.get_mpz_t(), x.get_mpz_t(), y.get_mpz_t());
+    const Result r = least_multiple
+      ? lcm_assign_r(output, left, right, dir)
+      : gcd_assign_r(output, left, right, dir);
+    const mpz_class maximum(std::to_string(high));
+    if (exact > maximum) {
+      if (round_down(dir)) {
+        if (r != V_GT_SUP || infinity_sign(output) != 0
+            || output.raw_value() != high)
+          return false;
+      }
+      else if (r != V_LT_PLUS_INFINITY || infinity_sign(output) != 1)
+        return false;
+    }
+    else if (r != V_EQ || infinity_sign(output) != 0
+             || mpz_class(std::to_string(output.raw_value())) != exact)
+      return false;
+    if (left.raw_value() != a || right.raw_value() != b)
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+extended_native_lcm_large_overflow() {
+  const T high = static_cast<T>(std::numeric_limits<T>::max()
+    - (std::numeric_limits<T>::is_signed ? 1 : 3));
+  return extended_native_divisor_case(high, static_cast<T>(high - 1), true)
+    && extended_native_divisor_case(static_cast<T>(high - 1), high, true);
+}
+
+template <typename T>
+bool
+extended_native_gcd_edges() {
+  const T high = static_cast<T>(std::numeric_limits<T>::max()
+    - (std::numeric_limits<T>::is_signed ? 1 : 3));
+  const T low = std::numeric_limits<T>::is_signed
+    ? static_cast<T>(std::numeric_limits<T>::min() + 2) : T(0);
+  return extended_native_divisor_case(low, high, false)
+    && extended_native_divisor_case(high, low, false)
+    && extended_native_divisor_case(high, high, false)
+    && extended_native_divisor_case(high, static_cast<T>(high - 1), false);
+}
+
+
+bool
+signed_gcd_minimum_zero_bounds() {
+  return native_minimum_gcd_zero_bounds<signed char>()
+    && native_minimum_gcd_zero_bounds<short>()
+    && native_minimum_gcd_zero_bounds<int>()
+    && native_minimum_gcd_zero_bounds<long>()
+    && native_minimum_gcd_zero_bounds<long long>();
+}
+
+bool
+signed_gcd_minimum_equal_bounds() {
+  return native_minimum_gcd_equal_bounds<signed char>()
+    && native_minimum_gcd_equal_bounds<short>()
+    && native_minimum_gcd_equal_bounds<int>()
+    && native_minimum_gcd_equal_bounds<long>()
+    && native_minimum_gcd_equal_bounds<long long>();
+}
+
+bool
+signed_gcd_minimum_power_divisors() {
+  return native_minimum_gcd_power_divisors<signed char>()
+    && native_minimum_gcd_power_divisors<short>()
+    && native_minimum_gcd_power_divisors<int>()
+    && native_minimum_gcd_power_divisors<long>()
+    && native_minimum_gcd_power_divisors<long long>();
+}
+
+bool
+unsigned_gcd_power_endpoints() {
+  return unsigned_gcd_large_power_divisors<unsigned char>()
+    && unsigned_gcd_large_power_divisors<unsigned short>()
+    && unsigned_gcd_large_power_divisors<unsigned int>()
+    && unsigned_gcd_large_power_divisors<unsigned long>()
+    && unsigned_gcd_large_power_divisors<unsigned long long>();
+}
+
+bool
+signed_lcm_adjacent_maximum_overflow() {
+  return native_lcm_adjacent_overflow<signed char>()
+    && native_lcm_adjacent_overflow<short>()
+    && native_lcm_adjacent_overflow<int>()
+    && native_lcm_adjacent_overflow<long>()
+    && native_lcm_adjacent_overflow<long long>();
+}
+
+bool
+unsigned_lcm_adjacent_maximum_overflow() {
+  return native_lcm_adjacent_overflow<unsigned char>()
+    && native_lcm_adjacent_overflow<unsigned short>()
+    && native_lcm_adjacent_overflow<unsigned int>()
+    && native_lcm_adjacent_overflow<unsigned long>()
+    && native_lcm_adjacent_overflow<unsigned long long>();
+}
+
+bool
+signed_lcm_endpoint_identities() {
+  return native_lcm_endpoint_identities<signed char>()
+    && native_lcm_endpoint_identities<short>()
+    && native_lcm_endpoint_identities<int>()
+    && native_lcm_endpoint_identities<long>()
+    && native_lcm_endpoint_identities<long long>();
+}
+
+bool
+unsigned_lcm_endpoint_identities() {
+  return native_lcm_endpoint_identities<unsigned char>()
+    && native_lcm_endpoint_identities<unsigned short>()
+    && native_lcm_endpoint_identities<unsigned int>()
+    && native_lcm_endpoint_identities<unsigned long>()
+    && native_lcm_endpoint_identities<unsigned long long>();
+}
+
+bool
+signed_lcm_shared_factor_overflow() {
+  return native_lcm_shared_factor_overflow<signed char>()
+    && native_lcm_shared_factor_overflow<short>()
+    && native_lcm_shared_factor_overflow<int>()
+    && native_lcm_shared_factor_overflow<long>()
+    && native_lcm_shared_factor_overflow<long long>();
+}
+
+bool
+unsigned_lcm_shared_factor_overflow() {
+  return native_lcm_shared_factor_overflow<unsigned char>()
+    && native_lcm_shared_factor_overflow<unsigned short>()
+    && native_lcm_shared_factor_overflow<unsigned int>()
+    && native_lcm_shared_factor_overflow<unsigned long>()
+    && native_lcm_shared_factor_overflow<unsigned long long>();
+}
+
+bool
+signed_lcm_factor_cancellation() {
+  return native_lcm_factor_cancellation<signed char>()
+    && native_lcm_factor_cancellation<short>()
+    && native_lcm_factor_cancellation<int>()
+    && native_lcm_factor_cancellation<long>()
+    && native_lcm_factor_cancellation<long long>();
+}
+
+bool
+unsigned_lcm_factor_cancellation() {
+  return native_lcm_factor_cancellation<unsigned char>()
+    && native_lcm_factor_cancellation<unsigned short>()
+    && native_lcm_factor_cancellation<unsigned int>()
+    && native_lcm_factor_cancellation<unsigned long>()
+    && native_lcm_factor_cancellation<unsigned long long>();
+}
+
+bool
+signed_lcm_overflow_recovery() {
+  return native_lcm_overflow_recovery_history<signed char>()
+    && native_lcm_overflow_recovery_history<short>()
+    && native_lcm_overflow_recovery_history<int>()
+    && native_lcm_overflow_recovery_history<long>()
+    && native_lcm_overflow_recovery_history<long long>();
+}
+
+bool
+unsigned_lcm_overflow_recovery() {
+  return native_lcm_overflow_recovery_history<unsigned char>()
+    && native_lcm_overflow_recovery_history<unsigned short>()
+    && native_lcm_overflow_recovery_history<unsigned int>()
+    && native_lcm_overflow_recovery_history<unsigned long>()
+    && native_lcm_overflow_recovery_history<unsigned long long>();
+}
+
+bool
+signed_extended_lcm_overflow() {
+  return extended_native_lcm_large_overflow<signed char>()
+    && extended_native_lcm_large_overflow<short>()
+    && extended_native_lcm_large_overflow<int>()
+    && extended_native_lcm_large_overflow<long>()
+    && extended_native_lcm_large_overflow<long long>();
+}
+
+bool
+unsigned_extended_lcm_overflow() {
+  return extended_native_lcm_large_overflow<unsigned char>()
+    && extended_native_lcm_large_overflow<unsigned short>()
+    && extended_native_lcm_large_overflow<unsigned int>()
+    && extended_native_lcm_large_overflow<unsigned long>()
+    && extended_native_lcm_large_overflow<unsigned long long>();
+}
+
+bool
+signed_extended_gcd_endpoints() {
+  return extended_native_gcd_edges<signed char>()
+    && extended_native_gcd_edges<short>()
+    && extended_native_gcd_edges<int>()
+    && extended_native_gcd_edges<long>()
+    && extended_native_gcd_edges<long long>();
+}
+
+bool
+unsigned_extended_gcd_endpoints() {
+  return extended_native_gcd_edges<unsigned char>()
+    && extended_native_gcd_edges<unsigned short>()
+    && extended_native_gcd_edges<unsigned int>()
+    && extended_native_gcd_edges<unsigned long>()
+    && extended_native_gcd_edges<unsigned long long>();
+}
+
+// The signed representative modulo 2^k belongs to [-2^(k-1),2^(k-1)).
+// Models below use only positive k. GMP powers are bounded by native widths;
+// huge exponents are passed only to the native constant-time identity arms.
+template <typename T>
+mpz_class
+balanced_residue_model(const T x, const unsigned k) {
+  mpz_class r(std::to_string(x));
+  mpz_fdiv_r_2exp(r.get_mpz_t(), r.get_mpz_t(), k);
+  const mpz_class modulus = mpz_class(1) << k;
+  if (r >= modulus/2)
+    r -= modulus;
+  return r;
+}
+
+template <typename T>
+bool
+balanced_residue_exact_cell(const T literal, const unsigned k,
+                            const mpz_class& expected) {
+  using Checked = Checked_Number<T, Check_Overflow_Policy<T>>;
+  Checked source;
+  if (assign_r(source, literal, ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  for (const Rounding_Dir direction :
+       {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
+        ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION}) {
+    Checked actual;
+    if (assign_r(actual, T(17), ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    Checked alias(source);
+    T native = T(17);
+    if (smod_2exp_assign_r(actual, source, k, direction) != V_EQ
+        || smod_2exp_assign_r(alias, alias, k, direction) != V_EQ
+        || smod_2exp_assign_r(native, literal, k, direction) != V_EQ
+        || mpz_class(std::to_string(actual.raw_value())) != expected
+        || mpz_class(std::to_string(alias.raw_value())) != expected
+        || mpz_class(std::to_string(native)) != expected
+        || source.raw_value() != literal)
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+signed_balanced_residue_cells() {
+  const unsigned width = static_cast<unsigned>(std::numeric_limits<T>::digits)+1;
+  for (const T x : {std::numeric_limits<T>::min(),
+                    static_cast<T>(std::numeric_limits<T>::min()+1),
+                    T(-17), T(-8), T(-1), T(0), T(1), T(8), T(17),
+                    static_cast<T>(std::numeric_limits<T>::max()-1),
+                    std::numeric_limits<T>::max()}) {
+    for (unsigned k = 1; k < width; ++k) {
+      if (!balanced_residue_exact_cell(x, k, balanced_residue_model(x, k)))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+signed_balanced_width_identity() {
+  const unsigned width = static_cast<unsigned>(std::numeric_limits<T>::digits)+1;
+  for (const T x : {std::numeric_limits<T>::min(), T(-17), T(-1), T(0),
+                    T(1), T(17), std::numeric_limits<T>::max()}) {
+    const mpz_class expected(std::to_string(x));
+    if (!balanced_residue_exact_cell(x, width, expected))
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+native_balanced_large_exponent_identity() {
+  const unsigned width = static_cast<unsigned>(std::numeric_limits<T>::digits)
+    + (std::numeric_limits<T>::is_signed ? 1U : 0U);
+  for (const T x : {std::numeric_limits<T>::min(), T(0), T(1), T(17),
+                    std::numeric_limits<T>::max()}) {
+    const mpz_class expected(std::to_string(x));
+    for (const unsigned k :
+         {width+1, 2*width, std::numeric_limits<unsigned>::max()}) {
+      // No 2^k is materialized: the native value is already in the
+      // signed canonical range once k is strictly larger than its width.
+      if (!balanced_residue_exact_cell(x, k, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+signed_balanced_composition() {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  const unsigned width = static_cast<unsigned>(std::numeric_limits<T>::digits)+1;
+  for (const T x : {std::numeric_limits<T>::min(), T(-17), T(-1), T(0),
+                    T(1), T(17), std::numeric_limits<T>::max()}) {
+    for (const unsigned first : {1U, 3U, width-1, width, width+1}) {
+      for (const unsigned second : {1U, 2U, width-1, width, width+1}) {
+        Number value;
+        if (assign_r(value, x, ROUND_NOT_NEEDED) != V_EQ)
+          return false;
+        const unsigned model_k = std::min(first, second);
+        const mpz_class expected = model_k >= width
+          ? mpz_class(std::to_string(x)) : balanced_residue_model(x, model_k);
+        if (smod_2exp_assign_r(value, value, first, ROUND_UP) != V_EQ
+            || smod_2exp_assign_r(value, value, second, ROUND_DOWN) != V_EQ
+            || mpz_class(std::to_string(value.raw_value())) != expected)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+signed_balanced_translated_representatives() {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  const unsigned digits = static_cast<unsigned>(std::numeric_limits<T>::digits);
+  for (const unsigned k : {1U, 3U, digits-2}) {
+    const T modulus = static_cast<T>(T(1) << k);
+    // The native products here fit: k <= digits-2 and the largest
+    // magnitude is 3*2^k, below 2^digits. No signed overflow is assumed.
+    for (const T offset : {T(-1), T(0), T(1)}) {
+      for (const T multiplier : {T(-2), T(-1), T(0), T(1), T(2)}) {
+        const T x = static_cast<T>(multiplier*modulus+offset);
+        Number input, output;
+        if (assign_r(input, x, ROUND_NOT_NEEDED) != V_EQ
+            || assign_r(output, T(17), ROUND_NOT_NEEDED) != V_EQ)
+          return false;
+        const mpz_class expected = balanced_residue_model(offset, k);
+        if (smod_2exp_assign_r(output, input, k, ROUND_NOT_NEEDED) != V_EQ
+            || mpz_class(std::to_string(output.raw_value())) != expected
+            || input.raw_value() != x)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+unsigned_balanced_representable_cells() {
+  const unsigned width = static_cast<unsigned>(std::numeric_limits<T>::digits);
+  for (const T x : {T(0), T(1), T(3), T(7), T(17),
+                    static_cast<T>(std::numeric_limits<T>::max()-1),
+                    std::numeric_limits<T>::max()}) {
+    for (unsigned k = 1; k <= width; ++k) {
+      const mpz_class expected = balanced_residue_model(x, k);
+      if (expected >= 0 && !balanced_residue_exact_cell(x, k, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+unsigned_balanced_negative_cells() {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  const unsigned width = static_cast<unsigned>(std::numeric_limits<T>::digits);
+  for (const T x : {T(1), T(3), T(7), T(17),
+                    static_cast<T>(std::numeric_limits<T>::max()-1),
+                    std::numeric_limits<T>::max()}) {
+    for (unsigned k = 1; k <= width; ++k) {
+      const mpz_class expected = balanced_residue_model(x, k);
+      if (expected >= 0)
+        continue;
+      Number input;
+      if (assign_r(input, x, ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+      for (const Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+        Number output;
+        if (assign_r(output, T(17), ROUND_NOT_NEEDED) != V_EQ)
+          return false;
+        const Result result = smod_2exp_assign_r(output, input, k, direction);
+        if (direction == ROUND_DOWN) {
+          if (result != (V_GT_MINUS_INFINITY | V_UNREPRESENTABLE))
+            return false;
+          // The reported unrepresentable output is not read.
+        }
+        else if (result != V_LT_INF || output.raw_value() != T(0))
+          return false;
+        if (input.raw_value() != x
+            || smod_2exp_assign_r(output, input, width+1, ROUND_UP) != V_EQ
+            || output.raw_value() != x)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+extended_finite_balanced_cells() {
+  using Number = Checked_Number<T, Debug_WRD_Extended_Number_Policy>;
+  const Number low = std::numeric_limits<Number>::min();
+  const Number high = std::numeric_limits<Number>::max();
+  const unsigned width = static_cast<unsigned>(std::numeric_limits<T>::digits)
+    + (std::numeric_limits<T>::is_signed ? 1U : 0U);
+  for (const T x : {low.raw_value(), T(0), T(1), T(17), high.raw_value()}) {
+    Number input;
+      if (assign_r(input, x, ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+    for (const unsigned k : {1U, 3U, width-1, width, width+1}) {
+      const mpz_class expected = balanced_residue_model(x, k);
+      for (const Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+        Number output;
+        if (assign_r(output, T(17), ROUND_NOT_NEEDED) != V_EQ)
+          return false;
+        const Result result = smod_2exp_assign_r(output, input, k, direction);
+        if (!std::numeric_limits<T>::is_signed && expected < 0) {
+          if (direction == ROUND_DOWN) {
+            if (result != V_GT_MINUS_INFINITY || infinity_sign(output) != -1)
+              return false;
+          }
+          else if (result != V_LT_INF || output.raw_value() != T(0)
+                   || infinity_sign(output) != 0)
+            return false;
+        }
+        else if (result != V_EQ || infinity_sign(output) != 0
+                 || mpz_class(std::to_string(output.raw_value())) != expected)
+          return false;
+        if (input.raw_value() != x
+            || smod_2exp_assign_r(output, input, width+1, direction) != V_EQ
+            || infinity_sign(output) != 0 || output.raw_value() != x)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+signed_balanced_gmp_residue_cells() {
+  return signed_balanced_residue_cells<signed char>()
+    && signed_balanced_residue_cells<short>()
+    && signed_balanced_residue_cells<int>()
+    && signed_balanced_residue_cells<long>()
+    && signed_balanced_residue_cells<long long>();
+}
+
+bool
+signed_balanced_full_width_identity() {
+  return signed_balanced_width_identity<signed char>()
+    && signed_balanced_width_identity<short>()
+    && signed_balanced_width_identity<int>()
+    && signed_balanced_width_identity<long>()
+    && signed_balanced_width_identity<long long>();
+}
+
+bool
+signed_balanced_huge_exponent_identity() {
+  return native_balanced_large_exponent_identity<signed char>()
+    && native_balanced_large_exponent_identity<short>()
+    && native_balanced_large_exponent_identity<int>()
+    && native_balanced_large_exponent_identity<long>()
+    && native_balanced_large_exponent_identity<long long>();
+}
+
+bool
+signed_balanced_nested_moduli() {
+  return signed_balanced_composition<signed char>()
+    && signed_balanced_composition<short>()
+    && signed_balanced_composition<int>()
+    && signed_balanced_composition<long>()
+    && signed_balanced_composition<long long>();
+}
+
+bool
+signed_balanced_translated_modulus_cells() {
+  return signed_balanced_translated_representatives<signed char>()
+    && signed_balanced_translated_representatives<short>()
+    && signed_balanced_translated_representatives<int>()
+    && signed_balanced_translated_representatives<long>()
+    && signed_balanced_translated_representatives<long long>();
+}
+
+bool
+unsigned_balanced_gmp_residue_cells() {
+  return unsigned_balanced_representable_cells<unsigned char>()
+    && unsigned_balanced_representable_cells<unsigned short>()
+    && unsigned_balanced_representable_cells<unsigned int>()
+    && unsigned_balanced_representable_cells<unsigned long>()
+    && unsigned_balanced_representable_cells<unsigned long long>();
+}
+
+bool
+unsigned_balanced_negative_residue_bounds() {
+  return unsigned_balanced_negative_cells<unsigned char>()
+    && unsigned_balanced_negative_cells<unsigned short>()
+    && unsigned_balanced_negative_cells<unsigned int>()
+    && unsigned_balanced_negative_cells<unsigned long>()
+    && unsigned_balanced_negative_cells<unsigned long long>();
+}
+
+bool
+unsigned_balanced_huge_exponent_identity() {
+  return native_balanced_large_exponent_identity<unsigned char>()
+    && native_balanced_large_exponent_identity<unsigned short>()
+    && native_balanced_large_exponent_identity<unsigned int>()
+    && native_balanced_large_exponent_identity<unsigned long>()
+    && native_balanced_large_exponent_identity<unsigned long long>();
+}
+
+bool
+extended_finite_balanced_residue_histories() {
+  return extended_finite_balanced_cells<signed char>()
+    && extended_finite_balanced_cells<short>()
+    && extended_finite_balanced_cells<int>()
+    && extended_finite_balanced_cells<long>()
+    && extended_finite_balanced_cells<long long>()
+    && extended_finite_balanced_cells<unsigned char>()
+    && extended_finite_balanced_cells<unsigned short>()
+    && extended_finite_balanced_cells<unsigned int>()
+    && extended_finite_balanced_cells<unsigned long>()
+    && extended_finite_balanced_cells<unsigned long long>();
+}
+
+bool
+plain_char_balanced_residue_signedness() {
+  if constexpr (std::numeric_limits<char>::is_signed)
+    return signed_balanced_residue_cells<char>()
+      && signed_balanced_width_identity<char>();
+  return unsigned_balanced_representable_cells<char>()
+    && unsigned_balanced_negative_cells<char>();
+}
+
+
+// Zero divisors are deliberately handled by the selected checked policy.
+// A failure result carries a cause, not a usable numerical output; restore
+// the destination before observing its payload or doing more arithmetic.
+using Checked_GMP_Zero = Checked_Number<mpz_class,
+  Checked_Zero_Divisor_Policy<mpz_class>>;
+
+bool
+gmp_checked_zero_divisor_recovery(unsigned operation) {
+  const mpz_class big = (mpz_class(1) << 130) + 17;
+  const std::array<mpz_class, 5> values
+    = {{mpz_class(-big), mpz_class(-1), mpz_class(0), mpz_class(1), big}};
+  for (const mpz_class& value : values) {
+    for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+      Checked_GMP_Zero source, zero, output;
+      if (assign_r(source, value, ROUND_NOT_NEEDED) != V_EQ
+          || assign_r(zero, 0, ROUND_NOT_NEEDED) != V_EQ
+          || assign_r(output, 42, ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+      const Result r = operation == 0
+        ? rem_assign_r(output, source, zero, dir)
+        : operation == 1 ? div_assign_r(output, source, zero, dir)
+                         : idiv_assign_r(output, source, zero, dir);
+      const Result cause = operation == 0 ? V_MOD_ZERO : V_DIV_ZERO;
+      if (r != cause || source.raw_value() != value || zero.raw_value() != 0)
+        return false;
+      // No observation of output occurs before this explicit recovery.
+      if (assign_r(output, -7, ROUND_NOT_NEEDED) != V_EQ
+          || output.raw_value() != -7
+          || add_assign_r(output, output, source, ROUND_NOT_NEEDED) != V_EQ
+          || output.raw_value() != value - 7)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+gmp_checked_remainder_zero_divisor_recovery() {
+  return gmp_checked_zero_divisor_recovery(0);
+}
+
+bool
+gmp_checked_division_zero_divisor_recovery() {
+  return gmp_checked_zero_divisor_recovery(1);
+}
+
+bool
+gmp_checked_integer_division_zero_divisor_recovery() {
+  return gmp_checked_zero_divisor_recovery(2);
+}
+
+bool
+gmp_checked_remainder_operand_ownership() {
+  const mpz_class big = (mpz_class(1) << 130) + 17;
+  const std::array<mpz_class, 5> values
+    = {{mpz_class(-big), mpz_class(-13), mpz_class(0), mpz_class(13), big}};
+  for (const mpz_class& x : values) {
+    for (int divisor : {-7, -2, 1, 2, 7}) {
+      const mpz_class y(divisor);
+      mpz_class expected;
+      mpz_tdiv_r(expected.get_mpz_t(), x.get_mpz_t(), y.get_mpz_t());
+      Checked_GMP_Zero source, denominator, output;
+      assign_r(source, x, ROUND_NOT_NEEDED);
+      assign_r(denominator, y, ROUND_NOT_NEEDED);
+      if (rem_assign_r(output, source, denominator, ROUND_IGNORE) != V_EQ
+          || output.raw_value() != expected || source.raw_value() != x
+          || denominator.raw_value() != y)
+        return false;
+      // Mutating one owner must not change either saved operand.
+      if (add_assign_r(output, output, mpz_class(1), ROUND_NOT_NEEDED) != V_EQ
+          || output.raw_value() != expected + 1 || source.raw_value() != x
+          || denominator.raw_value() != y)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+gmp_checked_division_euclidean_bounds() {
+  const mpz_class big = (mpz_class(1) << 130) + 17;
+  const std::array<mpz_class, 5> values
+    = {{mpz_class(-big), mpz_class(-13), mpz_class(0), mpz_class(13), big}};
+  for (const mpz_class& x : values) {
+    for (int divisor : {-7, -2, 1, 2, 7}) {
+      const mpz_class y(divisor);
+      const bool exact = mpz_divisible_p(x.get_mpz_t(), y.get_mpz_t()) != 0;
+      for (Rounding_Dir dir : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                               ROUND_UP | ROUND_STRICT_RELATION}) {
+        mpz_class expected;
+        if (round_down(dir))
+          mpz_fdiv_q(expected.get_mpz_t(), x.get_mpz_t(), y.get_mpz_t());
+        else
+          mpz_cdiv_q(expected.get_mpz_t(), x.get_mpz_t(), y.get_mpz_t());
+        Checked_GMP_Zero source, denominator, output;
+        assign_r(source, x, ROUND_NOT_NEEDED);
+        assign_r(denominator, y, ROUND_NOT_NEEDED);
+        const Result r = div_assign_r(output, source, denominator, dir);
+        const Result relation = exact ? V_EQ : round_down(dir) ? V_GT : V_LT;
+        if (r != relation || output.raw_value() != expected
+            || source.raw_value() != x || denominator.raw_value() != y)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+gmp_checked_integer_division_truncating_ownership() {
+  const mpz_class big = (mpz_class(1) << 130) + 17;
+  const std::array<mpz_class, 5> values
+    = {{mpz_class(-big), mpz_class(-13), mpz_class(0), mpz_class(13), big}};
+  for (const mpz_class& x : values) {
+    for (int divisor : {-7, -2, 1, 2, 7}) {
+      const mpz_class y(divisor);
+      mpz_class expected, residue;
+      mpz_tdiv_qr(expected.get_mpz_t(), residue.get_mpz_t(),
+                  x.get_mpz_t(), y.get_mpz_t());
+      Checked_GMP_Zero source, denominator, output;
+      assign_r(source, x, ROUND_NOT_NEEDED);
+      assign_r(denominator, y, ROUND_NOT_NEEDED);
+      if (idiv_assign_r(output, source, denominator, ROUND_UP) != V_EQ
+          || output.raw_value() != expected || source.raw_value() != x
+          || denominator.raw_value() != y
+          || expected*y + residue != x || abs(residue) >= abs(y)
+          || (residue != 0 && sgn(residue) != sgn(x)))
+        return false;
+    }
+  }
+  return true;
+}
+
+
+
+// Model integer division as the exact truncating quotient, not as a rounded
+// bound on a rational ratio. Native inputs are decoded independently in GMP.
+template <typename Raw>
+mpz_class idiv_exact_integer(Raw value) {
+  return mpz_class(std::to_string(value));
+}
+
+template <typename Raw>
+bool idiv_matches_truncating_model(Raw actual, Raw numerator, Raw denominator,
+                                   Result status) {
+  if (status != V_EQ || denominator == 0) return false;
+  const mpz_class n = idiv_exact_integer(numerator);
+  const mpz_class d = idiv_exact_integer(denominator);
+  mpz_class quotient, remainder;
+  mpz_tdiv_qr(quotient.get_mpz_t(), remainder.get_mpz_t(),
+              n.get_mpz_t(), d.get_mpz_t());
+  const mpz_class q = idiv_exact_integer(actual);
+  const mpz_class magnitude_r = remainder < 0 ? -remainder : remainder;
+  const mpz_class magnitude_d = d < 0 ? -d : d;
+  return q == quotient && n == q*d + remainder && magnitude_r < magnitude_d
+    && (remainder == 0 || ::sgn(remainder) == ::sgn(n));
+}
+
+template <typename Raw>
+bool native_idiv_small_cells(bool all_directions) {
+  for (int numerator = std::numeric_limits<Raw>::is_signed ? -31 : 0;
+       numerator <= 31; ++numerator) {
+    for (int denominator = std::numeric_limits<Raw>::is_signed ? -9 : 1;
+         denominator <= 9; ++denominator) {
+      if (denominator == 0) continue;
+      const Raw x = static_cast<Raw>(numerator), y = static_cast<Raw>(denominator);
+      const std::array<Rounding_Dir, 7> directions{{ROUND_DOWN, ROUND_UP,
+        ROUND_IGNORE, ROUND_CHECK, ROUND_NOT_NEEDED,
+        ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION}};
+      const std::size_t count = all_directions ? directions.size() : 1;
+      for (std::size_t i = 0; i != count; ++i) {
+        Raw result = 17;
+        const Result status = idiv_assign_r(result, x, y, directions.at(i));
+        if (!idiv_matches_truncating_model(result, x, y, status)
+            || x != static_cast<Raw>(numerator) || y != static_cast<Raw>(denominator)) return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename Raw>
+bool native_idiv_endpoint_cells() {
+  const Raw least = std::numeric_limits<Raw>::min();
+  const Raw greatest = std::numeric_limits<Raw>::max();
+  const std::array<Raw, 6> values{{least, static_cast<Raw>(least+1), Raw(0),
+                                  Raw(1), static_cast<Raw>(greatest-1), greatest}};
+  for (Raw x : values) {
+    for (int literal : {-7, -3, -1, 1, 2, 7}) {
+      if (!std::numeric_limits<Raw>::is_signed && literal < 0) continue;
+      const Raw y = static_cast<Raw>(literal);
+      // The only unrepresentable signed native quotient is covered in the
+      // separate checked-overflow group, never by unchecked native division.
+      if (std::numeric_limits<Raw>::is_signed && x == least && literal == -1) continue;
+      Raw result = 17;
+      const Result status = idiv_assign_r(result, x, y, ROUND_NOT_NEEDED);
+      if (!idiv_matches_truncating_model(result, x, y, status)) return false;
+    }
+  }
+  Raw result = 17;
+  const Result status = idiv_assign_r(result, greatest, greatest, ROUND_NOT_NEEDED);
+  return idiv_matches_truncating_model(result, greatest, greatest, status);
+}
+
+template <typename Raw>
+bool native_idiv_checked_ownership() {
+  using Number = Checked_Number<Raw, Checked_Number_Transparent_Policy<Raw>>;
+  for (int n : {-17, -1, 0, 1, 17}) {
+    if (!std::numeric_limits<Raw>::is_signed && n < 0) continue;
+    for (int d : {-5, -1, 1, 5}) {
+      if (!std::numeric_limits<Raw>::is_signed && d < 0) continue;
+      Number x(static_cast<Raw>(n), ROUND_NOT_NEEDED);
+      Number y(static_cast<Raw>(d), ROUND_NOT_NEEDED);
+      const Number x_snapshot(x), y_snapshot(y);
+      Number quotient;
+      const Result status = idiv_assign_r(quotient, x, y, ROUND_NOT_NEEDED);
+      if (!idiv_matches_truncating_model(quotient.raw_value(),
+                                         x.raw_value(), y.raw_value(), status)) return false;
+      const Number saved(quotient);
+      x = Raw(7); y = Raw(2);
+      if (x_snapshot.raw_value() != static_cast<Raw>(n)
+          || y_snapshot.raw_value() != static_cast<Raw>(d)
+          || quotient.raw_value() != saved.raw_value()) return false;
+      quotient = Raw(3);
+      const mpz_class expected = idiv_exact_integer(saved.raw_value());
+      mpz_class model;
+      const mpz_class n_model = idiv_exact_integer(x_snapshot.raw_value());
+      const mpz_class d_model = idiv_exact_integer(y_snapshot.raw_value());
+      mpz_tdiv_q(model.get_mpz_t(), n_model.get_mpz_t(), d_model.get_mpz_t());
+      if (expected != model || quotient.raw_value() != 3) return false;
+    }
+  }
+  return true;
+}
+
+template <typename Raw>
+bool native_idiv_positive_overflow_recovery() {
+  static_assert(std::numeric_limits<Raw>::is_signed, "Only signed minimum/-1 can overflow.");
+  const Raw x = std::numeric_limits<Raw>::min(), y = Raw(-1);
+  for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+    Raw result = 17;
+    const Result status = idiv_assign_r(result, x, y, direction);
+    if (direction == ROUND_DOWN) {
+      if (status != V_GT_SUP || result != std::numeric_limits<Raw>::max())
+        return false;
+    }
+    else {
+      // The exact positive quotient is outside the finite native range.
+      // The unrepresentable destination payload is not read.
+      if (result_class(status) != VC_PLUS_INFINITY
+          || result_representable(status)) return false;
+    }
+    if (idiv_assign_r(result, Raw(21), Raw(3), ROUND_NOT_NEEDED) != V_EQ
+        || result != 7 || x != std::numeric_limits<Raw>::min() || y != -1)
+      return false;
+  }
+  return true;
+}
+
+template <typename Raw>
+bool native_idiv_checked_zero_recovery() {
+  using Number = Checked_Number<Raw, Debug_WRD_Extended_Number_Policy>;
+  const Number x(Raw(17), ROUND_NOT_NEEDED), zero(Raw(0), ROUND_NOT_NEEDED);
+  Number result(Raw(7), ROUND_NOT_NEEDED);
+  const Result status = idiv_assign_r(result, x, zero, ROUND_UP);
+  // Inspect the reported cause, not a failed destination's native payload.
+  if (status != V_DIV_ZERO || x.raw_value() != 17 || zero.raw_value() != 0)
+    return false;
+  if (assign_r(result, 9, ROUND_NOT_NEEDED) != V_EQ || result.raw_value() != 9)
+    return false;
+  const Number nine(Raw(9), ROUND_NOT_NEEDED), three(Raw(3), ROUND_NOT_NEEDED);
+  return idiv_assign_r(result, nine, three, ROUND_NOT_NEEDED) == V_EQ
+    && result.raw_value() == 3;
+}
+
+template <typename Raw>
+bool native_idiv_exact_product_histories() {
+  for (int a = std::numeric_limits<Raw>::is_signed ? -5 : 0; a <= 5; ++a) {
+    for (int b = std::numeric_limits<Raw>::is_signed ? -5 : 1; b <= 5; ++b) {
+      if (b == 0) continue;
+      // These literal products lie in[-25,25], inside every native type tested.
+      const Raw numerator = static_cast<Raw>(a*b), denominator = static_cast<Raw>(b);
+      Raw result = 17;
+      const Result status = idiv_assign_r(result, numerator, denominator, ROUND_NOT_NEEDED);
+      if (!idiv_matches_truncating_model(result, numerator, denominator, status)
+          || result != static_cast<Raw>(a) || numerator != static_cast<Raw>(a*b)
+          || denominator != static_cast<Raw>(b)) return false;
+    }
+  }
+  return true;
+}
+
+template <typename Raw>
+bool native_idiv_family(unsigned family) {
+  switch (family) {
+  case 0: return native_idiv_small_cells<Raw>(false);
+  case 1: return native_idiv_endpoint_cells<Raw>();
+  case 2: return native_idiv_small_cells<Raw>(true);
+  case 3: return native_idiv_checked_ownership<Raw>();
+  case 4: return native_idiv_checked_zero_recovery<Raw>();
+  default: return native_idiv_exact_product_histories<Raw>();
+  }
+}
+
+bool signed_idiv_family(unsigned family) {
+  return native_idiv_family<signed char>(family)
+    && native_idiv_family<short>(family) && native_idiv_family<int>(family)
+    && native_idiv_family<long>(family) && native_idiv_family<long long>(family)
+    && (!std::numeric_limits<char>::is_signed || native_idiv_family<char>(family));
+}
+bool unsigned_idiv_family(unsigned family) {
+  return native_idiv_family<unsigned char>(family)
+    && native_idiv_family<unsigned short>(family) && native_idiv_family<unsigned int>(family)
+    && native_idiv_family<unsigned long>(family) && native_idiv_family<unsigned long long>(family)
+    && (std::numeric_limits<char>::is_signed || native_idiv_family<char>(family));
+}
+
+bool signed_native_truncating_quotient_cells() { return signed_idiv_family(0); }
+bool unsigned_native_truncating_quotient_cells() { return unsigned_idiv_family(0); }
+bool signed_native_truncating_quotient_endpoints() { return signed_idiv_family(1); }
+bool unsigned_native_truncating_quotient_endpoints() { return unsigned_idiv_family(1); }
+bool signed_native_integer_quotient_rounding_modes() { return signed_idiv_family(2); }
+bool unsigned_native_integer_quotient_rounding_modes() { return unsigned_idiv_family(2); }
+bool signed_checked_integer_quotient_ownership() { return signed_idiv_family(3); }
+bool unsigned_checked_integer_quotient_ownership() { return unsigned_idiv_family(3); }
+bool signed_native_integer_quotient_overflow_recovery() {
+  return native_idiv_positive_overflow_recovery<signed char>()
+    && native_idiv_positive_overflow_recovery<short>()
+    && native_idiv_positive_overflow_recovery<int>()
+    && native_idiv_positive_overflow_recovery<long>()
+    && native_idiv_positive_overflow_recovery<long long>();
+}
+bool checked_native_integer_quotient_zero_recovery() {
+  return signed_idiv_family(4) && unsigned_idiv_family(4);
+}
+bool signed_native_integer_quotient_inverse_histories() { return signed_idiv_family(5); }
+bool unsigned_native_integer_quotient_inverse_histories() { return unsigned_idiv_family(5); }
+
 } // namespace
 
 BEGIN_MAIN
@@ -848,4 +2859,87 @@ BEGIN_MAIN
   DO_TEST(gmp_binary_large_fractional_quotients);
   DO_TEST(gmp_binary_division_aliases);
   DO_TEST(gmp_binary_sequential_rounding_history);
+  DO_TEST(unchecked_signed_literal_products);
+  DO_TEST(unchecked_unsigned_literal_products);
+  DO_TEST(checked_unsigned_product_boundaries);
+  DO_TEST(unchecked_signed_exact_divisor_minus_one);
+  DO_TEST(signed_native_ignored_quotient_cells);
+  DO_TEST(unsigned_native_ignored_quotient_cells);
+  DO_TEST(signed_ignored_dyadic_bounds);
+  DO_TEST(unsigned_ignored_dyadic_bounds);
+  DO_TEST(unchecked_negative_binary_scaling);
+  DO_TEST(native_ignored_rational_conversion_cells);
+  DO_TEST(unsigned_gmp_native_assignment_endpoints);
+  DO_TEST(unsigned_to_signed_narrowing_endpoints);
+  DO_TEST(checked_native_zero_divisor_causes);
+  DO_TEST(checked_native_negative_square_root_causes);
+  DO_TEST(checked_extended_integer_fractional_limits);
+  DO_TEST(unsigned_directed_quotient_residues);
+  DO_TEST(unsigned_directed_dyadic_residues);
+  DO_TEST(unsigned_checked_zero_divisor_causes);
+  DO_TEST(signed_minimum_remainder_minus_one);
+  DO_TEST(checked_negative_binary_product_limits);
+  DO_TEST(native_subtractive_cancellation_causes);
+  DO_TEST(signed_small_gcd_pairs);
+  DO_TEST(unsigned_small_gcd_pairs);
+  DO_TEST(signed_gcd_zero_histories);
+  DO_TEST(unsigned_gcd_zero_histories);
+  DO_TEST(signed_small_lcm_pairs);
+  DO_TEST(unsigned_small_lcm_pairs);
+  DO_TEST(signed_lcm_zero_histories);
+  DO_TEST(unsigned_lcm_zero_histories);
+  DO_TEST(signed_positive_bezout_pairs);
+  DO_TEST(signed_mixed_sign_bezout_pairs);
+  DO_TEST(signed_equal_magnitude_bezout_pairs);
+  DO_TEST(signed_single_zero_bezout_pairs);
+  DO_TEST(signed_minimum_gcd_units);
+  DO_TEST(native_adjacent_maximum_gcd_pairs);
+  DO_TEST(signed_fibonacci_bezout_pairs);
+  DO_TEST(plain_char_finite_gcd_lcm);
+  DO_TEST(signed_gcd_minimum_zero_bounds);
+  DO_TEST(signed_gcd_minimum_equal_bounds);
+  DO_TEST(signed_gcd_minimum_power_divisors);
+  DO_TEST(unsigned_gcd_power_endpoints);
+  DO_TEST(signed_lcm_adjacent_maximum_overflow);
+  DO_TEST(unsigned_lcm_adjacent_maximum_overflow);
+  DO_TEST(signed_lcm_endpoint_identities);
+  DO_TEST(unsigned_lcm_endpoint_identities);
+  DO_TEST(signed_lcm_shared_factor_overflow);
+  DO_TEST(unsigned_lcm_shared_factor_overflow);
+  DO_TEST(signed_lcm_factor_cancellation);
+  DO_TEST(unsigned_lcm_factor_cancellation);
+  DO_TEST(signed_lcm_overflow_recovery);
+  DO_TEST(unsigned_lcm_overflow_recovery);
+  DO_TEST(signed_extended_lcm_overflow);
+  DO_TEST(unsigned_extended_lcm_overflow);
+  DO_TEST(signed_extended_gcd_endpoints);
+  DO_TEST(unsigned_extended_gcd_endpoints);
+  DO_TEST(signed_balanced_gmp_residue_cells);
+  DO_TEST(signed_balanced_full_width_identity);
+  DO_TEST(signed_balanced_huge_exponent_identity);
+  DO_TEST(signed_balanced_nested_moduli);
+  DO_TEST(signed_balanced_translated_modulus_cells);
+  DO_TEST(unsigned_balanced_gmp_residue_cells);
+  DO_TEST(unsigned_balanced_negative_residue_bounds);
+  DO_TEST(unsigned_balanced_huge_exponent_identity);
+  DO_TEST(extended_finite_balanced_residue_histories);
+  DO_TEST(plain_char_balanced_residue_signedness);
+  DO_TEST(gmp_checked_remainder_zero_divisor_recovery);
+  DO_TEST(gmp_checked_division_zero_divisor_recovery);
+  DO_TEST(gmp_checked_integer_division_zero_divisor_recovery);
+  DO_TEST(gmp_checked_remainder_operand_ownership);
+  DO_TEST(gmp_checked_division_euclidean_bounds);
+  DO_TEST(gmp_checked_integer_division_truncating_ownership);
+  DO_TEST(signed_native_truncating_quotient_cells);
+  DO_TEST(unsigned_native_truncating_quotient_cells);
+  DO_TEST(signed_native_truncating_quotient_endpoints);
+  DO_TEST(unsigned_native_truncating_quotient_endpoints);
+  DO_TEST(signed_native_integer_quotient_rounding_modes);
+  DO_TEST(unsigned_native_integer_quotient_rounding_modes);
+  DO_TEST(signed_checked_integer_quotient_ownership);
+  DO_TEST(unsigned_checked_integer_quotient_ownership);
+  DO_TEST(signed_native_integer_quotient_overflow_recovery);
+  DO_TEST(checked_native_integer_quotient_zero_recovery);
+  DO_TEST(signed_native_integer_quotient_inverse_histories);
+  DO_TEST(unsigned_native_integer_quotient_inverse_histories);
 END_MAIN
