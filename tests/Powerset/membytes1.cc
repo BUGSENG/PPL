@@ -22,6 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <sstream>
+#include <array>
+#include <cctype>
 
 namespace {
 
@@ -153,6 +155,208 @@ bool powerset_machine_and_diagnostic_streams_preserve_owned_literal_models() {
     && powerset_codec_stream_overloads<NNC_Polyhedron>();
 }
 
+
+// Two disjoint affine segments: the literal model is
+// { (a, 2) | -3 <= a <= -1 } union { (a, -4) | 2 <= a <= 5 }.
+// In the NNC model only the outer faces a=-3 and a=5 are excluded.
+template <typename PH>
+Pointset_Powerset<PH> powerset_parser_literal_segments(bool open_outer_faces) {
+  const Variable A(0), B(1);
+  PH left(2), right(2);
+  left.add_constraint(open_outer_faces ? A > -3 : A >= -3);
+  left.add_constraint(A <= -1);
+  left.add_constraint(B == 2);
+  right.add_constraint(A >= 2);
+  right.add_constraint(open_outer_faces ? A < 5 : A <= 5);
+  right.add_constraint(B == -4);
+  Pointset_Powerset<PH> result(2, EMPTY);
+  result.add_disjunct(left);
+  result.add_disjunct(right);
+  return result;
+}
+
+template <typename PH>
+bool powerset_parser_literal_membership(const Pointset_Powerset<PH>& value,
+                                       bool open_outer_faces) {
+  const Variable A(0), B(1);
+  // a numerator, a denominator, b, closed membership, NNC membership.
+  const std::array<std::array<int, 5>, 11> examples = {{
+    {{-4, 1, 2, 0, 0}}, {{-3, 1, 2, 1, 0}},
+    {{-5, 2, 2, 1, 1}}, {{-1, 1, 2, 1, 1}},
+    {{0, 1, 2, 0, 0}}, {{2, 1, -4, 1, 1}},
+    {{9, 2, -4, 1, 1}}, {{5, 1, -4, 1, 0}},
+    {{6, 1, -4, 0, 0}}, {{2, 1, 2, 0, 0}},
+    {{-2, 1, -4, 0, 0}}
+  }};
+  if (value.space_dimension() != 2 || !value.OK())
+    return false;
+  for (const auto& example : examples) {
+    const Linear_Expression coordinates
+      = example[0]*A + (example[2]*example[1])*B;
+    const bool actual = value.relation_with(point(coordinates, example[1]))
+      .implies(Poly_Gen_Relation::subsumes());
+    const bool expected = example[open_outer_faces ? 4 : 3] != 0;
+    if (actual != expected)
+      return false;
+  }
+  return value == powerset_parser_literal_segments<PH>(open_outer_faces);
+}
+
+template <typename PH>
+bool powerset_parser_consecutive_literal_records(bool open_outer_faces) {
+  Pointset_Powerset<PH> snapshot(0, EMPTY);
+  {
+    auto source = powerset_parser_literal_segments<PH>(open_outer_faces);
+    const Pointset_Powerset<PH> zero_empty(0, EMPTY), higher_universe(3, UNIVERSE);
+    std::ostringstream serialized;
+    source.ascii_dump(serialized);
+    zero_empty.ascii_dump(serialized);
+    higher_universe.ascii_dump(serialized);
+    source.ascii_dump(serialized);
+    serialized << "POWERS_GRAPH_RECORD_TAIL";
+    std::istringstream input(serialized.str());
+    Pointset_Powerset<PH> loaded(4, UNIVERSE);
+    if (!loaded.ascii_load(input)
+        || !powerset_parser_literal_membership(loaded, open_outer_faces))
+      return false;
+    snapshot = loaded;
+    if (!loaded.ascii_load(input) || loaded.space_dimension() != 0
+        || !loaded.is_bottom() || !loaded.OK())
+      return false;
+    if (!loaded.ascii_load(input) || loaded.space_dimension() != 3
+        || !loaded.is_top() || !loaded.OK())
+      return false;
+    if (!loaded.ascii_load(input)
+        || !powerset_parser_literal_membership(loaded, open_outer_faces))
+      return false;
+    std::string tail;
+    if (!(input >> tail) || tail != "POWERS_GRAPH_RECORD_TAIL")
+      return false;
+    input >> std::ws;
+    if (!input.eof())
+      return false;
+    source.clear();
+    loaded.clear();
+  }
+  // The source and successive receiver are both destroyed here.
+  return powerset_parser_literal_membership(snapshot, open_outer_faces);
+}
+
+bool powerset_closed_codec_literal_consecutive_records() {
+  return powerset_parser_consecutive_literal_records<C_Polyhedron>(false);
+}
+bool powerset_nnc_codec_literal_consecutive_records() {
+  return powerset_parser_consecutive_literal_records<NNC_Polyhedron>(true);
+}
+
+// Every failed receiver is new and is destroyed without any subsequent query.
+// No unchanged-state or reuse guarantee is assumed for ascii_load(false).
+template <typename PH>
+bool powerset_parser_rejects_fresh(const std::string& text) {
+  Pointset_Powerset<PH> failed_receiver(3, UNIVERSE);
+  std::istringstream input(text);
+  return !failed_receiver.ascii_load(input);
+}
+
+template <typename PH>
+std::array<std::string, 2> powerset_parser_disjunct_records(bool open_outer_faces) {
+  const auto source = powerset_parser_literal_segments<PH>(open_outer_faces);
+  std::array<std::string, 2> records;
+  auto position = source.begin();
+  for (decltype(records)::size_type i = 0; i < records.size(); ++i) {
+    if (position == source.end())
+      return {};
+    std::ostringstream output;
+    position->pointset().ascii_dump(output);
+    records.at(i) = output.str();
+    ++position;
+  }
+  if (position != source.end())
+    return {};
+  return records;
+}
+
+template <typename PH>
+bool powerset_parser_bad_header(unsigned field, bool open_outer_faces) {
+  const auto children = powerset_parser_disjunct_records<PH>(open_outer_faces);
+  if (children[0].empty() || children[1].empty())
+    return false;
+  const std::string payload = children[0] + children[1];
+  const std::array<std::array<std::string, 3>, 4> invalid_headers = {{
+    {{"", "WRONG_SIZE", "WRONG_SIZE 2 space_dim 2\n" + payload}},
+    {{"size", "size NOT_A_COUNT", "size NOT_A_COUNT space_dim 2\n" + payload}},
+    {{"size 2", "size 2 WRONG_DIMENSION",
+      "size 2 WRONG_DIMENSION 2\n" + payload}},
+    {{"size 2 space_dim", "size 2 space_dim NOT_A_DIMENSION",
+      "size 2 space_dim NOT_A_DIMENSION\n" + payload}}
+  }};
+  for (const auto& text : invalid_headers.at(field))
+    if (!powerset_parser_rejects_fresh<PH>(text))
+      return false;
+  return true;
+}
+
+template <unsigned Field>
+bool powerset_parser_bad_header_both_topologies() {
+  return powerset_parser_bad_header<C_Polyhedron>(Field, false)
+    && powerset_parser_bad_header<NNC_Polyhedron>(Field, true);
+}
+
+bool powerset_codec_rejects_missing_or_unknown_size_label() {
+  return powerset_parser_bad_header_both_topologies<0>();
+}
+bool powerset_codec_rejects_missing_or_nonnumeric_size() {
+  return powerset_parser_bad_header_both_topologies<1>();
+}
+bool powerset_codec_rejects_missing_or_unknown_dimension_label() {
+  return powerset_parser_bad_header_both_topologies<2>();
+}
+bool powerset_codec_rejects_missing_or_nonnumeric_dimension() {
+  return powerset_parser_bad_header_both_topologies<3>();
+}
+
+template <typename PH>
+bool powerset_parser_missing_disjuncts(bool open_outer_faces) {
+  const auto children = powerset_parser_disjunct_records<PH>(open_outer_faces);
+  if (children[0].empty() || children[1].empty())
+    return false;
+  const std::string header = "size 2\nspace_dim 2\n";
+  return powerset_parser_rejects_fresh<PH>(header)
+    && powerset_parser_rejects_fresh<PH>(header + children[0]);
+}
+bool powerset_codec_rejects_missing_required_disjuncts() {
+  return powerset_parser_missing_disjuncts<C_Polyhedron>(false)
+    && powerset_parser_missing_disjuncts<NNC_Polyhedron>(true);
+}
+
+// A polyhedron dump ends with the required sat_g matrix. Its final token
+// is either a required column count or a required matrix bit, never optional
+// whitespace. Removing that entire token makes the disjunct incomplete.
+std::string powerset_parser_without_required_final_token(const std::string& text) {
+  std::string::size_type end = text.size();
+  while (end != 0 && std::isspace(static_cast<unsigned char>(text.at(end-1))))
+    --end;
+  while (end != 0 && !std::isspace(static_cast<unsigned char>(text.at(end-1))))
+    --end;
+  return text.substr(0, end);
+}
+template <typename PH>
+bool powerset_parser_incomplete_disjuncts(bool open_outer_faces) {
+  const auto children = powerset_parser_disjunct_records<PH>(open_outer_faces);
+  if (children[0].empty() || children[1].empty())
+    return false;
+  const std::string header = "size 2\nspace_dim 2\n";
+  return powerset_parser_rejects_fresh<PH>(header + "INVALID_DISJUNCT")
+    && powerset_parser_rejects_fresh<PH>(
+      header + powerset_parser_without_required_final_token(children[0]))
+    && powerset_parser_rejects_fresh<PH>(
+      header + children[0] + powerset_parser_without_required_final_token(children[1]));
+}
+bool powerset_codec_rejects_incomplete_required_disjunct_records() {
+  return powerset_parser_incomplete_disjuncts<C_Polyhedron>(false)
+    && powerset_parser_incomplete_disjuncts<NNC_Polyhedron>(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -162,4 +366,12 @@ BEGIN_MAIN
   DO_TEST(powerset_open_unbounded_codec_keeps_strict_faces_and_free_axes);
   DO_TEST(powerset_valid_codec_replaces_dimensions_empty_and_zero_dimensional_states);
   DO_TEST(powerset_machine_and_diagnostic_streams_preserve_owned_literal_models);
+  DO_TEST(powerset_closed_codec_literal_consecutive_records);
+  DO_TEST(powerset_nnc_codec_literal_consecutive_records);
+  DO_TEST(powerset_codec_rejects_missing_or_unknown_size_label);
+  DO_TEST(powerset_codec_rejects_missing_or_nonnumeric_size);
+  DO_TEST(powerset_codec_rejects_missing_or_unknown_dimension_label);
+  DO_TEST(powerset_codec_rejects_missing_or_nonnumeric_dimension);
+  DO_TEST(powerset_codec_rejects_missing_required_disjuncts);
+  DO_TEST(powerset_codec_rejects_incomplete_required_disjunct_records);
 END_MAIN
