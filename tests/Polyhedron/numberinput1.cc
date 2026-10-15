@@ -20,9 +20,11 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <vector>
 #include <string>
 #include <sstream>
 #include <cstdlib>
+#include <array>
 
 namespace {
 
@@ -408,7 +410,7 @@ exact_high_base_input(const char* input_text, int numerator, int denominator,
   // Inspect a finite payload only after the exact normal Result is known.
   if (result != V_EQ)
     return false;
-  const mpq_class expected(numerator, denominator);
+  const mpq_class expected{mpz_class(numerator), mpz_class(denominator)};
   const bool exact = parsed.raw_value() == expected;
   stream.clear();
   std::string residual;
@@ -603,6 +605,374 @@ finite_double_ascii_load_accepts_bidirectional_streams() {
 }
 #endif // PPL_SUPPORTED_DOUBLE
 
+
+using Parsed_Rational =
+  Checked_Number<mpq_class, Test_Extended_Number_Policy>;
+
+bool
+finite_parse_matches(const std::string& text, mpq_class expected,
+                     const std::string& residual = " tail") {
+  expected.canonicalize();
+  std::istringstream stream(text);
+  Parsed_Rational actual(17, ROUND_NOT_NEEDED);
+  if (input(actual, stream, ROUND_UP) != V_EQ
+      || actual.raw_value() != expected)
+    return false;
+  stream.clear();
+  std::string rest;
+  std::getline(stream, rest, '\0');
+  return rest == residual;
+}
+
+bool
+unavailable_stream_recovery(std::ios::iostate state) {
+  std::stringstream stream("7/2 tail");
+  stream.setstate(state);
+  Parsed_Rational actual(17, ROUND_NOT_NEEDED);
+  if (input(actual, stream, ROUND_UP) != V_CVT_STR_UNK)
+    return false;
+  // A failed parse has no payload promise. Recovery starts with the source.
+  stream.clear();
+  stream.seekg(0);
+  if (input(actual, stream, ROUND_UP) != V_EQ
+      || actual.raw_value() != mpq_class(7, 2))
+    return false;
+  stream.clear();
+  std::string residual;
+  std::getline(stream, residual, '\0');
+  return residual == " tail";
+}
+
+bool
+preexisting_fail_state_recovers() {
+  return unavailable_stream_recovery(std::ios::failbit);
+}
+bool
+preexisting_bad_state_recovers() {
+  return unavailable_stream_recovery(std::ios::badbit);
+}
+bool
+preexisting_eof_state_recovers() {
+  return unavailable_stream_recovery(std::ios::eofbit);
+}
+
+bool
+truncated_parse_recovers(const char* text) {
+  std::stringstream stream(text);
+  Parsed_Rational actual(17, ROUND_NOT_NEEDED);
+  if (input(actual, stream, ROUND_UP) != V_CVT_STR_UNK || !stream.fail())
+    return false;
+  stream.clear();
+  stream.str(" -7/2 tail");
+  stream.seekg(0);
+  if (input(actual, stream, ROUND_UP) != V_EQ
+      || actual.raw_value() != mpq_class(-7, 2))
+    return false;
+  stream.clear();
+  std::string residual;
+  std::getline(stream, residual, '\0');
+  return residual == " tail";
+}
+
+bool
+empty_input_recovers() {
+  return truncated_parse_recovers("");
+}
+bool
+whitespace_only_input_recovers() {
+  return truncated_parse_recovers(" \t\n\r");
+}
+bool
+truncated_symbol_input_recovers() {
+  for (const char* text : {"i", "in", "n", "na", "-i", "+in", ".", "+.", "-."})
+    if (!truncated_parse_recovers(text))
+      return false;
+  return true;
+}
+
+bool
+rational_signed_denominator_matrix() {
+  for (int numerator : {-15, 0, 15})
+    for (int denominator : {-6, -3, 2, 5}) {
+      mpq_class expected{mpz_class(numerator), mpz_class(denominator)};
+      expected.canonicalize();
+      const std::string text = std::to_string(numerator) + "/"
+        + std::to_string(denominator) + " tail";
+      if (!finite_parse_matches(text, expected))
+        return false;
+    }
+  return true;
+}
+
+bool
+rational_mixed_base_signed_ratios() {
+  return finite_parse_matches("-16^^f/2^^11 tail", mpq_class(-5))
+    && finite_parse_matches("36^^Z/-0x5 tail", mpq_class(-7))
+    && finite_parse_matches("-8^^17/-16^^3 tail", mpq_class(5))
+    && finite_parse_matches("2^^1.1/0x0.8 tail", mpq_class(3));
+}
+
+bool
+rational_canonicalization_reuse_history() {
+  std::stringstream stream;
+  Parsed_Rational actual(17, ROUND_NOT_NEEDED);
+  for (int numerator : {-42, 0, 42})
+    for (int denominator : {-18, 6, 14}) {
+      stream.clear();
+      stream.str(std::to_string(numerator) + "/"
+        + std::to_string(denominator));
+      stream.seekg(0);
+      if (input(actual, stream, ROUND_UP) != V_EQ)
+        return false;
+      mpq_class expected{mpz_class(numerator), mpz_class(denominator)};
+      expected.canonicalize();
+      const mpq_class& raw = actual.raw_value();
+      mpz_class divisor;
+      mpz_gcd(divisor.get_mpz_t(), raw.get_num_mpz_t(), raw.get_den_mpz_t());
+      if (raw != expected || divisor != 1 || raw.get_den() <= 0)
+        return false;
+    }
+  return true;
+}
+
+bool
+sequential_rational_tokens_preserve_delimiters() {
+  std::stringstream stream(" -1/2 \t3/4\n5;tail");
+  Parsed_Rational actual(17, ROUND_NOT_NEEDED);
+  const std::array<mpq_class, 3> expected =
+    {{mpq_class(-1, 2), mpq_class(3, 4), mpq_class(5)}};
+  for (const mpq_class& value : expected)
+    if (input(actual, stream, ROUND_UP) != V_EQ || actual.raw_value() != value)
+      return false;
+  return stream.peek() == ';';
+}
+
+template<typename Raw>
+bool
+directed_integer_input(bool signed_values) {
+  using Number = Checked_Number<Raw, Test_Extended_Number_Policy>;
+  for (int numerator : {-13, -6, -1, 0, 1, 6, 13}) {
+    if (!signed_values && numerator < 0)
+      continue;
+    for (unsigned denominator : {1U, 2U, 3U, 7U})
+      for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+        const std::string text = std::to_string(numerator) + "/"
+          + std::to_string(denominator) + ";tail";
+        std::istringstream stream(text);
+        Number actual(17, ROUND_NOT_NEEDED);
+        const Result result = input(actual, stream, dir);
+        if (result_class(result) != VC_NORMAL
+            || (result & (V_UNREPRESENTABLE | V_OVERFLOW)) != 0)
+          return false;
+        mpq_class exact_value(numerator, denominator);
+        exact_value.canonicalize();
+        mpz_class floor_value, ceil_value;
+        mpz_fdiv_q(floor_value.get_mpz_t(), exact_value.get_num_mpz_t(),
+                    exact_value.get_den_mpz_t());
+        mpz_cdiv_q(ceil_value.get_mpz_t(), exact_value.get_num_mpz_t(),
+                    exact_value.get_den_mpz_t());
+        const mpq_class observed(std::to_string(actual.raw_value()));
+        const Result_Relation truth = exact_value == observed ? VR_EQ
+          : exact_value > observed ? VR_GT : VR_LT;
+        const bool payload = dir == ROUND_DOWN ? observed == floor_value
+          : dir == ROUND_UP ? observed == ceil_value
+          : floor_value <= observed && observed <= ceil_value;
+        if (!payload || (result_relation(result) & truth) == 0)
+          return false;
+        stream.clear();
+        std::string residual;
+        std::getline(stream, residual, '\0');
+        if (residual != ";tail")
+          return false;
+      }
+  }
+  return true;
+}
+
+bool
+signed_native_directed_fraction_input() {
+  return directed_integer_input<signed char>(true)
+    && directed_integer_input<short>(true)
+    && directed_integer_input<int>(true)
+    && directed_integer_input<long>(true)
+    && directed_integer_input<long long>(true);
+}
+bool
+unsigned_native_directed_fraction_input() {
+  return directed_integer_input<unsigned char>(false)
+    && directed_integer_input<unsigned short>(false)
+    && directed_integer_input<unsigned int>(false)
+    && directed_integer_input<unsigned long>(false)
+    && directed_integer_input<unsigned long long>(false);
+}
+
+bool
+gmp_directed_fraction_input_case(const mpz_class& numerator,
+                                const mpz_class& denominator) {
+  using Number = Checked_Number<mpz_class, Test_Extended_Number_Policy>;
+  mpq_class exact_value(numerator, denominator);
+  exact_value.canonicalize();
+  mpz_class lower, upper;
+  mpz_fdiv_q(lower.get_mpz_t(), exact_value.get_num_mpz_t(),
+              exact_value.get_den_mpz_t());
+  mpz_cdiv_q(upper.get_mpz_t(), exact_value.get_num_mpz_t(),
+              exact_value.get_den_mpz_t());
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+    std::istringstream stream(numerator.get_str() + "/"
+      + denominator.get_str() + ";tail");
+    Number actual(17, ROUND_NOT_NEEDED);
+    const Result result = input(actual, stream, dir);
+    if (result_class(result) != VC_NORMAL
+        || (result & (V_UNREPRESENTABLE | V_OVERFLOW)) != 0)
+      return false;
+    const mpz_class& value = actual.raw_value();
+    const Result_Relation truth = exact_value == value ? VR_EQ
+      : exact_value > value ? VR_GT : VR_LT;
+    const bool payload = dir == ROUND_DOWN ? value == lower
+      : dir == ROUND_UP ? value == upper : lower <= value && value <= upper;
+    stream.clear();
+    std::string residual;
+    std::getline(stream, residual, '\0');
+    if (!payload || (result_relation(result) & truth) == 0
+        || residual != ";tail")
+      return false;
+  }
+  return true;
+}
+
+bool
+gmp_integer_directed_fraction_input() {
+  for (int numerator : {-13, -6, -1, 0, 1, 6, 13})
+    for (int denominator : {1, 2, 3, 7})
+      if (!gmp_directed_fraction_input_case(mpz_class(numerator),
+                                            mpz_class(denominator)))
+        return false;
+  return true;
+}
+
+bool
+gmp_large_integer_directed_fraction_input() {
+  for (unsigned exponent : {140U, 256U}) {
+    mpz_class numerator = 1;
+    numerator <<= exponent;
+    numerator += 13;
+    for (int sign : {-1, 1})
+      if (!gmp_directed_fraction_input_case(sign*numerator, mpz_class(7)))
+        return false;
+  }
+  return true;
+}
+
+bool
+gmp_integer_special_token_history() {
+  using Number = Checked_Number<mpz_class, Test_Extended_Number_Policy>;
+  Number actual(17, ROUND_NOT_NEEDED);
+  for (const std::string text : {"+inf", "-INF", "NaN"}) {
+    std::istringstream stream(text);
+    const Result result = input(actual, stream, ROUND_UP);
+    if ((text.front() == '+' && (result != V_EQ_PLUS_INFINITY || !is_plus_infinity(actual)))
+        || (text.front() == '-' && (result != V_EQ_MINUS_INFINITY || !is_minus_infinity(actual)))
+        || (text.front() == 'N' && (result != V_NAN || !is_not_a_number(actual))))
+      return false;
+    std::istringstream normal("-7");
+    const Result restored = input(actual, normal, ROUND_UP);
+    if (result_class(restored) != VC_NORMAL
+        || (result_relation(restored) & VR_EQ) == 0
+        || actual.raw_value() != -7)
+      return false;
+  }
+  return true;
+}
+
+bool
+exact_integer_tokens_preserve_boundaries() {
+  for (const std::string text : {"0;tail", "+7;tail", "-7;tail", "0xf;tail"}) {
+    Checked_Number<int, Test_Extended_Number_Policy> actual(17, ROUND_NOT_NEEDED);
+    std::istringstream stream(text);
+    const Result result = input(actual, stream, ROUND_UP);
+    const int expected = text.front() == '-' ? -7
+      : text.at(1) == 'x' ? 15 : text.front() == '+' ? 7 : 0;
+    if (result != V_EQ || actual.raw_value() != expected || stream.peek() != ';')
+      return false;
+  }
+  return true;
+}
+
+
+// Stream defaults are part of the public policy: these tests choose ROUND_UP
+// explicitly, rather than adding defaults to the library's extended policy.
+struct Literal_Stream_Input_Policy : Extended_Number_Policy {
+  static constexpr Rounding_Dir ROUND_DEFAULT_INPUT = ROUND_UP;
+};
+bool checked_rational_extraction_keeps_exact_tokens_and_delimiters() {
+  using Number = Checked_Number<mpq_class, Literal_Stream_Input_Policy>;
+  for (const auto& sample : {
+       std::pair<const char*, const char*>{"-7/4", "-7/4"},
+       {"16^^f/2^^11", "5"}, {"1.25e-1", "1/8"}, {"-0x1.8p+1", "-3"}}) {
+    Number value(Coefficient(17), ROUND_NOT_NEEDED);
+    std::istringstream input(std::string(sample.first) + ";tail");
+    if (!(input >> value) || value.raw_value() != mpq_class(sample.second)
+        || input.peek() != ';') return false;
+    char delimiter = 0; std::string tail;
+    if (!input.get(delimiter) || delimiter != ';' || !(input >> tail)
+        || tail != "tail") return false;
+  }
+  return true;
+}
+template <typename T>
+bool checked_integer_extraction_literal_ceilings() {
+  using Number = Checked_Number<T, Literal_Stream_Input_Policy>;
+  for (const auto& sample : {
+       std::pair<const char*, int>{"-7/4", -1}, {"7/4", 2},
+       {"-0x1.8p+1", -3}, {"16^^f/2^^11", 5}, {"0", 0}}) {
+    Number value(17, ROUND_NOT_NEEDED);
+    std::istringstream input(std::string(sample.first) + ";");
+    if (!(input >> value) || value.raw_value() != sample.second
+        || input.peek() != ';') return false;
+  }
+  return true;
+}
+bool checked_integer_stream_rounding_uses_literal_positive_and_negative_ceilings() {
+  return checked_integer_extraction_literal_ceilings<int>()
+    && checked_integer_extraction_literal_ceilings<mpz_class>();
+}
+template <typename T>
+bool checked_failed_extraction_then_assignment() {
+  using Number = Checked_Number<T, Literal_Stream_Input_Policy>;
+  for (const char* text : {"", " \n\t", "word", "1/", "0x", "1e+"}) {
+    Number value(17, ROUND_NOT_NEEDED);
+    std::istringstream input(text);
+    input >> value;
+    if (!input.fail()) return false;
+    // Do not read an unspecified failed result. Assign a new value before
+    // reusing the object, and reset the stream independently.
+    assign_r(value, 23, ROUND_NOT_NEEDED);
+    input.clear(); input.str("-7;tail");
+    if (!(input >> value) || value.raw_value() != -7 || input.peek() != ';')
+      return false;
+  }
+  return true;
+}
+bool checked_stream_failbit_recovery_reinitializes_failed_destinations() {
+  return checked_failed_extraction_then_assignment<mpq_class>()
+    && checked_failed_extraction_then_assignment<mpz_class>()
+    && checked_failed_extraction_then_assignment<int>();
+}
+bool checked_rational_stream_sequences_keep_owned_snapshots_and_tail() {
+  using Number = Checked_Number<mpq_class, Literal_Stream_Input_Policy>;
+  std::istringstream input("1/2 -7/4 16^^f tail");
+  Number value(0, ROUND_NOT_NEEDED);
+  if (!(input >> value) || value.raw_value() != mpq_class(1, 2)) return false;
+  const Number first(value);
+  if (!(input >> value) || value.raw_value() != mpq_class(-7, 4)) return false;
+  const Number second(value);
+  if (!(input >> value) || value.raw_value() != 15) return false;
+  std::string tail;
+  return (input >> tail) && tail == "tail"
+    && first.raw_value() == mpq_class(1, 2)
+    && second.raw_value() == mpq_class(-7, 4);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -637,4 +1007,24 @@ BEGIN_MAIN
 #if PPL_SUPPORTED_DOUBLE
   DO_TEST(finite_double_ascii_load_accepts_bidirectional_streams);
 #endif // PPL_SUPPORTED_DOUBLE
+  DO_TEST(preexisting_fail_state_recovers);
+  DO_TEST(preexisting_bad_state_recovers);
+  DO_TEST(preexisting_eof_state_recovers);
+  DO_TEST(empty_input_recovers);
+  DO_TEST(whitespace_only_input_recovers);
+  DO_TEST(truncated_symbol_input_recovers);
+  DO_TEST(rational_signed_denominator_matrix);
+  DO_TEST(rational_mixed_base_signed_ratios);
+  DO_TEST(rational_canonicalization_reuse_history);
+  DO_TEST(sequential_rational_tokens_preserve_delimiters);
+  DO_TEST(signed_native_directed_fraction_input);
+  DO_TEST(unsigned_native_directed_fraction_input);
+  DO_TEST(gmp_integer_directed_fraction_input);
+  DO_TEST(gmp_large_integer_directed_fraction_input);
+  DO_TEST(gmp_integer_special_token_history);
+  DO_TEST(exact_integer_tokens_preserve_boundaries);
+  DO_TEST(checked_rational_extraction_keeps_exact_tokens_and_delimiters);
+  DO_TEST(checked_integer_stream_rounding_uses_literal_positive_and_negative_ceilings);
+  DO_TEST(checked_stream_failbit_recovery_reinitializes_failed_destinations);
+  DO_TEST(checked_rational_stream_sequences_keep_owned_snapshots_and_tail);
 END_MAIN
