@@ -754,3 +754,6 @@ $(top_builddir)/tests/libppl_tests.a:
 
 $(top_builddir)/src/libppl.la:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+
+ORIGINAL_TESTS += extrapolationdimension1
+extrapolationdimension1_SOURCES = extrapolationdimension1.cc

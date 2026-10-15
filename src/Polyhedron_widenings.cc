@@ -298,6 +298,12 @@ PPL::Polyhedron::limited_H79_extrapolation_assign(const Polyhedron& y,
                                                   unsigned* tp) {
   Polyhedron& x = *this;
 
+  // `cs' must be dimension-compatible with the two polyhedra.
+  const dimension_type cs_space_dim = cs.space_dimension();
+  if (x.space_dim < cs_space_dim) {
+    throw_dimension_incompatible("limited_H79_extrapolation_assign(y, cs)",
+                                 "cs", cs);
+  }
   const dimension_type cs_num_rows = cs.num_rows();
   // If `cs' is empty, we fall back to ordinary, non-limited widening.
   if (cs_num_rows == 0) {
@@ -324,12 +330,6 @@ PPL::Polyhedron::limited_H79_extrapolation_assign(const Polyhedron& y,
   if (x.space_dim != y.space_dim) {
     throw_dimension_incompatible("limited_H79_extrapolation_assign(y, cs)",
                                  "y", y);
-  }
-  // `cs' must be dimension-compatible with the two polyhedra.
-  const dimension_type cs_space_dim = cs.space_dimension();
-  if (x.space_dim < cs_space_dim) {
-    throw_dimension_incompatible("limited_H79_extrapolation_assign(y, cs)",
-                                 "cs", cs);
   }
   // Assume `y' is contained in or equal to `x'.
   PPL_EXPECT_HEAVY(copy_contains(x, y));
@@ -841,6 +841,12 @@ PPL::Polyhedron
                                       const Constraint_System& cs,
                                       unsigned* tp) {
   Polyhedron& x = *this;
+  // `cs' must be dimension-compatible with the two polyhedra.
+  const dimension_type cs_space_dim = cs.space_dimension();
+  if (x.space_dim < cs_space_dim) {
+    throw_dimension_incompatible("limited_BHRZ03_extrapolation_assign(y, cs)",
+                                 "cs", cs);
+  }
   const dimension_type cs_num_rows = cs.num_rows();
   // If `cs' is empty, we fall back to ordinary, non-limited widening.
   if (cs_num_rows == 0) {
@@ -867,12 +873,6 @@ PPL::Polyhedron
   if (x.space_dim != y.space_dim) {
     throw_dimension_incompatible("limited_BHRZ03_extrapolation_assign(y, cs)",
                                  "y", y);
-  }
-  // `cs' must be dimension-compatible with the two polyhedra.
-  const dimension_type cs_space_dim = cs.space_dimension();
-  if (x.space_dim < cs_space_dim) {
-    throw_dimension_incompatible("limited_BHRZ03_extrapolation_assign(y, cs)",
-                                 "cs", cs);
   }
 
   // Assume `y' is contained in or equal to `x'.
