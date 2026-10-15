@@ -1037,7 +1037,9 @@ Box<ITV>::relation_with(const Constraint& c) const {
             && Poly_Con_Relation::is_included();
         }
       case 1:
-        return Poly_Con_Relation::is_included();
+        return c.is_equality()
+          ? Poly_Con_Relation::is_disjoint()
+          : Poly_Con_Relation::is_included();
       }
     }
     else {

@@ -870,6 +870,76 @@ box_constraint_relations_follow_release_and_coordinate_renumbering() {
     Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates());
 }
 
+
+bool
+constant_box_constraints_classify_equality_before_sign() {
+  const Variable A(0), B(1);
+  for (dimension_type dim : {0U, 1U, 3U}) {
+    for (int state : {0, 1, 2}) {
+      TBox box(dim, state == 1 ? EMPTY : UNIVERSE);
+      NNC_Polyhedron literal(dim, state == 1 ? EMPTY : UNIVERSE);
+      if (state == 2 && dim != 0) {
+        box.add_constraint(2*A == 1);
+        literal.add_constraint(2*A == 1);
+        if (dim > 1) {
+          box.add_constraint(B >= -1);
+          box.add_constraint(B <= 2);
+          literal.add_constraint(B >= -1);
+          literal.add_constraint(B <= 2);
+        }
+      }
+      for (int value : {-7, -1, 0, 1, 7}) {
+        const Linear_Expression expression(value);
+        const Poly_Con_Relation vacuous = Poly_Con_Relation::is_included()
+          && Poly_Con_Relation::saturates() && Poly_Con_Relation::is_disjoint();
+        const Poly_Con_Relation equality = value == 0
+          ? Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates()
+          : Poly_Con_Relation::is_disjoint();
+        Poly_Con_Relation nonstrict = value >= 0
+          ? Poly_Con_Relation::is_included() : Poly_Con_Relation::is_disjoint();
+        Poly_Con_Relation strict = value > 0
+          ? Poly_Con_Relation::is_included() : Poly_Con_Relation::is_disjoint();
+        if (value == 0) {
+          nonstrict = nonstrict && Poly_Con_Relation::saturates();
+          strict = strict && Poly_Con_Relation::saturates();
+        }
+        if (!check_literal_box_constraint_relation(box, literal,
+              expression == 0, state == 1 ? vacuous : equality)
+            || !check_literal_box_constraint_relation(box, literal,
+              expression >= 0, state == 1 ? vacuous : nonstrict)
+            || !check_literal_box_constraint_relation(box, literal,
+              expression > 0, state == 1 ? vacuous : strict)) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+constant_box_equality_congruences_preserve_vacuous_relations() {
+  for (dimension_type dim : {0U, 1U, 3U}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const TBox box(dim, kind);
+      for (int value : {-7, 0, 7}) {
+        const Congruence equality = (Linear_Expression(value) %= 0) / 0;
+        Poly_Con_Relation expected = value == 0
+          ? Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates()
+          : Poly_Con_Relation::is_disjoint();
+        if (kind == EMPTY) {
+          expected = Poly_Con_Relation::is_included()
+            && Poly_Con_Relation::saturates() && Poly_Con_Relation::is_disjoint();
+        }
+        if (box.relation_with(equality) != expected || !box.OK()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -911,4 +981,6 @@ BEGIN_MAIN
   DO_TEST(constant_box_inequalities_distinguish_truth_and_saturation);
   DO_TEST(box_constraint_dimension_rejections_leave_valid_queries_usable);
   DO_TEST(box_constraint_relations_follow_release_and_coordinate_renumbering);
+  DO_TEST(constant_box_constraints_classify_equality_before_sign);
+  DO_TEST(constant_box_equality_congruences_preserve_vacuous_relations);
 END_MAIN
