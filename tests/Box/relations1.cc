@@ -708,6 +708,168 @@ open_interval_boundary_ordering() {
   return ok;
 }
 
+
+bool
+check_literal_box_constraint_relation(const TBox& box,
+                                     const NNC_Polyhedron& literal,
+                                     const Constraint& query,
+                                     const Poly_Con_Relation& expected) {
+  const Poly_Con_Relation actual = box.relation_with(query);
+  return actual == expected && box.OK() && NNC_Polyhedron(box) == literal
+    && literal.relation_with(query) == expected;
+}
+
+bool
+one_sided_box_inequalities_cross_an_interior_threshold() {
+  const Variable A(0), B(1);
+  for (int sign : {-1, 1}) {
+    TBox box(3);
+    box.add_constraint(sign*A >= -1);
+    box.add_constraint(B == -2);
+    NNC_Polyhedron literal(3);
+    literal.add_constraint(sign*A >= -1); literal.add_constraint(B == -2);
+    for (const Constraint& query :
+         {sign*A >= 2, sign*A > 2, -2*sign*A <= -4, -2*sign*A < -4})
+      if (!check_literal_box_constraint_relation(box, literal, query,
+            Poly_Con_Relation::strictly_intersects()))
+        return false;
+  }
+  return true;
+}
+
+bool
+closed_box_endpoint_cuts_have_nonempty_boundary_faces() {
+  const Variable A(0), B(1);
+  TBox box(3);
+  box.add_constraint(A >= -1); box.add_constraint(A <= 2);
+  box.add_constraint(B == 1);
+  NNC_Polyhedron literal(3);
+  literal.add_constraint(A >= -1); literal.add_constraint(A <= 2);
+  literal.add_constraint(B == 1);
+  for (const Constraint& query : {A <= -1, -A >= 1, A >= 2, -A <= -2})
+    if (!check_literal_box_constraint_relation(box, literal, query,
+          Poly_Con_Relation::strictly_intersects()))
+      return false;
+  for (const Constraint& query : {A < -1, A > 2})
+    if (!check_literal_box_constraint_relation(box, literal, query,
+          Poly_Con_Relation::is_disjoint()))
+      return false;
+  return true;
+}
+
+bool
+unbounded_mixed_affine_box_forms_have_literal_halfline_images() {
+  const Variable A(0), B(1), C(2);
+  TBox box(3);
+  box.add_constraint(A >= 1); box.add_constraint(B <= 2);
+  box.add_constraint(C == 3);
+  NNC_Polyhedron literal(3);
+  literal.add_constraint(A >= 1); literal.add_constraint(B <= 2);
+  literal.add_constraint(C == 3);
+  const Linear_Expression expression(A-2*B+C);
+  // The image is [0,+infinity): its minimum uses A=1,B=2,C=3.
+  for (const Constraint& query :
+       {expression >= 4, expression > 4, expression <= 4,
+        expression < 4, expression == 0})
+    if (!check_literal_box_constraint_relation(box, literal, query,
+          Poly_Con_Relation::strictly_intersects()))
+      return false;
+  return check_literal_box_constraint_relation(box, literal, expression >= -1,
+           Poly_Con_Relation::is_included())
+    && check_literal_box_constraint_relation(box, literal, expression <= -1,
+           Poly_Con_Relation::is_disjoint());
+}
+
+bool
+constant_box_inequalities_distinguish_truth_and_saturation() {
+  for (dimension_type dim : {1U, 3U}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const TBox box(dim, kind);
+      const NNC_Polyhedron literal(dim, kind);
+      const Poly_Con_Relation vacuous =
+        Poly_Con_Relation::saturates()
+        && Poly_Con_Relation::is_included()
+        && Poly_Con_Relation::is_disjoint();
+      for (int value : {-1, 0, 1}) {
+        const Linear_Expression expression(value);
+        Poly_Con_Relation equality = value == 0
+          ? Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates()
+          : Poly_Con_Relation::is_disjoint();
+        Poly_Con_Relation inequality = value >= 0
+          ? Poly_Con_Relation::is_included() : Poly_Con_Relation::is_disjoint();
+        if (value == 0)
+          inequality = inequality && Poly_Con_Relation::saturates();
+        if (((kind == EMPTY || value == 0)
+             && !check_literal_box_constraint_relation(box, literal,
+                  expression == 0, kind == EMPTY ? vacuous : equality))
+            || !check_literal_box_constraint_relation(box, literal,
+                 expression >= 0, kind == EMPTY ? vacuous : inequality))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+box_constraint_dimension_rejections_leave_valid_queries_usable() {
+  for (dimension_type dim : {0U, 1U, 3U}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const TBox box(dim, kind);
+      const NNC_Polyhedron literal(dim, kind);
+      Constraint oversized = Linear_Expression(0) >= 0;
+      oversized.set_space_dimension(dim+1);
+      for (const Constraint& query : {Variable(dim) >= 0, oversized}) {
+        bool caught = false;
+        try { box.relation_with(query); }
+        catch (const std::invalid_argument&) { caught = true; }
+        if (!caught || !box.OK() || NNC_Polyhedron(box) != literal)
+          return false;
+      }
+      Poly_Con_Relation expected = Poly_Con_Relation::is_included()
+        && Poly_Con_Relation::saturates();
+      if (kind == EMPTY)
+        expected = expected && Poly_Con_Relation::is_disjoint();
+      if (!check_literal_box_constraint_relation(box, literal,
+            Linear_Expression(0) >= 0, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+box_constraint_relations_follow_release_and_coordinate_renumbering() {
+  const Variable A(0), B(1), C(2);
+  TBox box(3);
+  box.add_constraint(A >= 0); box.add_constraint(A <= 2);
+  box.add_constraint(B >= 1); box.add_constraint(B <= 3);
+  box.add_constraint(C == -1);
+  NNC_Polyhedron literal(3);
+  literal.add_constraint(A >= 0); literal.add_constraint(A <= 2);
+  literal.add_constraint(B >= 1); literal.add_constraint(B <= 3);
+  literal.add_constraint(C == -1);
+  if (!check_literal_box_constraint_relation(box, literal, A-B+C >= -2,
+        Poly_Con_Relation::strictly_intersects()))
+    return false;
+  box.unconstrain(A);
+  literal.unconstrain(A);
+  if (!check_literal_box_constraint_relation(box, literal, A-B+C >= 100,
+        Poly_Con_Relation::strictly_intersects()))
+    return false;
+  box.add_constraint(A == 2); literal.add_constraint(A == 2);
+  if (!check_literal_box_constraint_relation(box, literal, A-B+C <= -2,
+        Poly_Con_Relation::strictly_intersects()))
+    return false;
+  Variables_Set removed;
+  removed.insert(B);
+  box.remove_space_dimensions(removed);
+  NNC_Polyhedron projected(2);
+  projected.add_constraint(A == 2); projected.add_constraint(B == -1);
+  return check_literal_box_constraint_relation(box, projected, A+B == 1,
+    Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates());
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -743,4 +905,10 @@ BEGIN_MAIN
   DO_TEST(strict_closed_upper_boundary);
   DO_TEST(singleton_strict_endpoint_saturation);
   DO_TEST(open_interval_boundary_ordering);
+  DO_TEST(one_sided_box_inequalities_cross_an_interior_threshold);
+  DO_TEST(closed_box_endpoint_cuts_have_nonempty_boundary_faces);
+  DO_TEST(unbounded_mixed_affine_box_forms_have_literal_halfline_images);
+  DO_TEST(constant_box_inequalities_distinguish_truth_and_saturation);
+  DO_TEST(box_constraint_dimension_rejections_leave_valid_queries_usable);
+  DO_TEST(box_constraint_relations_follow_release_and_coordinate_renumbering);
 END_MAIN
