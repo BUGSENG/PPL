@@ -419,6 +419,126 @@ test15() {
 }
 
 
+
+bool cartesian_meets_resolve_independent_open_endpoint_ties() {
+  const Variable A(0), B(1), C(2);
+  for (unsigned mask = 0; mask != 16; ++mask) {
+    TBox left(3), right(3), literal(3);
+    left.add_constraint(2*A >= -3);
+    left.add_constraint((mask & 1U) != 0 ? 2*A < 5 : 2*A <= 5);
+    left.add_constraint((mask & 4U) != 0 ? B > -1 : B >= -1);
+    left.add_constraint(B <= 2);
+    left.add_constraint(2*C == 1);
+    right.add_constraint((mask & 2U) != 0 ? 2*A > 1 : 2*A >= 1);
+    right.add_constraint(2*A <= 7);
+    right.add_constraint((mask & 8U) != 0 ? B > -1 : B >= -1);
+    right.add_constraint(B <= 4);
+    right.add_constraint(2*C == 1);
+    literal.add_constraint((mask & 2U) != 0 ? 2*A > 1 : 2*A >= 1);
+    literal.add_constraint((mask & 1U) != 0 ? 2*A < 5 : 2*A <= 5);
+    literal.add_constraint((mask & 12U) != 0 ? B > -1 : B >= -1);
+    literal.add_constraint(B <= 2);
+    literal.add_constraint(2*C == 1);
+    const TBox right_before(right);
+    left.intersection_assign(right);
+    if (left != literal || !left.OK() || right != right_before)
+      return false;
+  }
+  return true;
+}
+
+bool cartesian_contact_faces_exist_exactly_when_both_endpoints_are_attained() {
+  const Variable A(0), B(1);
+  for (bool left_open : {false, true}) {
+    for (bool right_open : {false, true}) {
+      TBox left(3), right(3), literal(3, EMPTY);
+      left.add_constraint(A >= -2);
+      left.add_constraint(left_open ? A < 1 : A <= 1);
+      left.add_constraint(B >= -2);
+      left.add_constraint(B <= 2);
+      right.add_constraint(right_open ? A > 1 : A >= 1);
+      right.add_constraint(A <= 4);
+      right.add_constraint(B >= -1);
+      right.add_constraint(B <= 1);
+      if (!left_open && !right_open) {
+        literal = TBox(3);
+        literal.add_constraint(A == 1);
+        literal.add_constraint(B >= -1);
+        literal.add_constraint(B <= 1);
+      }
+      left.intersection_assign(right);
+      if (left != literal || !left.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool cartesian_meets_preserve_deferred_empty_left_and_right_factors() {
+  const Variable A(0), B(1);
+  for (bool empty_left : {false, true}) {
+    TBox left(3), right(3);
+    left.add_constraint(B >= -3);
+    right.add_constraint(B <= 3);
+    if (empty_left) {
+      left.add_constraint(A >= 2);
+      left.add_constraint(A <= 1);
+    }
+    else {
+      right.add_constraint(A > 2);
+      right.add_constraint(A <= 2);
+    }
+    left.intersection_assign(right);
+    if (!left.is_empty() || left.space_dimension() != 3 || !left.OK())
+      return false;
+  }
+
+  for (bool empty_left : {false, true}) {
+    TBox left(3), right(3);
+    left.add_constraint(B >= -3);
+    right.add_constraint(B <= 3);
+    if (empty_left)
+      left.set_interval(A, TBox::interval_type(EMPTY));
+    else
+      right.set_interval(A, TBox::interval_type(EMPTY));
+    left.intersection_assign(right);
+    if (!left.is_empty() || left.space_dimension() != 3 || !left.OK())
+      return false;
+  }
+  return true;
+}
+
+bool cartesian_meet_results_remain_owned_under_commutation_and_replacement() {
+  const Variable A(0), B(1), C(2);
+  TBox saved(0), reversed(0);
+  {
+    TBox left(3), right(3);
+    left.add_constraint(A >= -2);
+    left.add_constraint(A <= 3);
+    left.add_constraint(B > -1);
+    right.add_constraint(A > 0);
+    right.add_constraint(A <= 5);
+    right.add_constraint(B < 2);
+    right.add_constraint(2*C == 1);
+    saved = left;
+    reversed = right;
+    saved.intersection_assign(right);
+    reversed.intersection_assign(left);
+    left = TBox(3, EMPTY);
+    right = TBox(1);
+  }
+  TBox literal(3);
+  literal.add_constraint(A > 0);
+  literal.add_constraint(A <= 3);
+  literal.add_constraint(B > -1);
+  literal.add_constraint(B < 2);
+  literal.add_constraint(2*C == 1);
+  if (saved != literal || reversed != literal)
+    return false;
+  saved = TBox(0, EMPTY);
+  return reversed == literal && reversed.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -437,4 +557,8 @@ BEGIN_MAIN
   DO_TEST(test13);
   DO_TEST(test14);
   DO_TEST(test15);
+  DO_TEST(cartesian_meets_resolve_independent_open_endpoint_ties);
+  DO_TEST(cartesian_contact_faces_exist_exactly_when_both_endpoints_are_attained);
+  DO_TEST(cartesian_meets_preserve_deferred_empty_left_and_right_factors);
+  DO_TEST(cartesian_meet_results_remain_owned_under_commutation_and_replacement);
 END_MAIN
