@@ -21,6 +21,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <initializer_list>
+#include <algorithm>
+#include <vector>
 
 namespace {
 
@@ -1371,6 +1373,193 @@ nonnegative_late_zero_coordinate_equalities() {
 }
 
 
+#ifdef PPL_GMP_INTEGERS
+// For the n-dimensional chain, 0 <= x_i <= 2*x_(i+1), x_(n-1) <= u,
+// induction gives x_0 <= 2^(n-1)*u. Equality is attained uniquely when
+// every link and the final upper bound are tight. For positive u,
+// minimizing x_0 has value zero but need not have a unique optimizer.
+dimension_type
+chain_coordinate(dimension_type i, dimension_type dimension, bool reflect) {
+  return reflect ? dimension-1-i : i;
+}
+
+std::vector<Constraint>
+chain_constraints(dimension_type dimension, int upper_numerator,
+                  int upper_denominator, bool reverse, bool reflect) {
+  std::vector<Constraint> constraints;
+  for (dimension_type i = 0; i < dimension; ++i)
+    constraints.push_back(Variable(chain_coordinate(i, dimension, reflect))
+                          >= 0);
+  for (dimension_type i = 0; i+1 < dimension; ++i)
+    constraints.push_back(
+      Variable(chain_coordinate(i, dimension, reflect))
+        <= 2*Variable(chain_coordinate(i+1, dimension, reflect)));
+  constraints.push_back(
+    upper_denominator
+      * Variable(chain_coordinate(dimension-1, dimension, reflect))
+        <= upper_numerator);
+  if (reverse)
+    std::reverse(constraints.begin(), constraints.end());
+  return constraints;
+}
+
+bool
+chain_exact_solution(MIP_Problem& problem, dimension_type dimension,
+                     int upper_numerator, int upper_denominator,
+                     bool reflect,
+                     MIP_Problem::Control_Parameter_Value pricing) {
+  if (!problem.OK() || problem.space_dimension() != dimension
+      || !problem.integer_space_dimensions().empty()
+      || problem.get_control_parameter(MIP_Problem::PRICING) != pricing
+      || problem.solve() != OPTIMIZED_MIP_PROBLEM)
+    return false;
+  const Generator& actual = problem.optimizing_point();
+  if (!actual.OK() || !actual.is_point()
+      || actual.space_dimension() != dimension || actual.divisor() <= 0)
+    return false;
+  for (dimension_type i = 0; i < dimension; ++i) {
+    const Coefficient& current =
+      actual.coefficient(Variable(chain_coordinate(i, dimension, reflect)));
+    if (current < 0)
+      return false;
+    if (i+1 < dimension
+        && current > 2*actual.coefficient(
+             Variable(chain_coordinate(i+1, dimension, reflect))))
+      return false;
+  }
+  if (upper_denominator*actual.coefficient(
+        Variable(chain_coordinate(dimension-1, dimension, reflect)))
+        > upper_numerator*actual.divisor())
+    return false;
+  Coefficient power(1);
+  for (dimension_type i = 1; i < dimension; ++i)
+    power *= 2;
+  const bool maximize = problem.optimization_mode() == MAXIMIZATION;
+  const Coefficient expected_numerator =
+    maximize ? upper_numerator*power : Coefficient(0);
+  Coefficient numerator, denominator;
+  problem.optimal_value(numerator, denominator);
+  if (denominator <= 0
+      || upper_denominator*numerator != expected_numerator*denominator)
+    return false;
+  problem.evaluate_objective_function(actual, numerator, denominator);
+  if (denominator <= 0
+      || upper_denominator*numerator != expected_numerator*denominator)
+    return false;
+  if (maximize || upper_numerator == 0) {
+    Linear_Expression coordinates;
+    coordinates.set_space_dimension(dimension);
+    Coefficient value(upper_numerator);
+    for (dimension_type i = dimension; i-- > 0; ) {
+      coordinates.set_coefficient(
+        Variable(chain_coordinate(i, dimension, reflect)), value);
+      value *= 2;
+    }
+    if (actual != point(coordinates, upper_denominator))
+      return false;
+  }
+  return problem.OK();
+}
+
+bool
+degenerate_chain_small_exact_endpoints() {
+  for (dimension_type dimension : {1U, 2U, 4U, 8U}) {
+    for (auto pricing : nonnegative_pricings) {
+      for (bool reverse : {false, true}) {
+        const std::vector<Constraint> constraints =
+          chain_constraints(dimension, 1, 1, reverse, false);
+        for (auto mode : {MINIMIZATION, MAXIMIZATION}) {
+          MIP_Problem problem(dimension, constraints.begin(), constraints.end(),
+                              Variable(0), mode);
+          problem.set_control_parameter(pricing);
+          if (!chain_exact_solution(problem, dimension, 1, 1, false, pricing))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+degenerate_chain_mode_reoptimization() {
+  for (dimension_type dimension : {3U, 9U}) {
+    for (auto pricing : nonnegative_pricings) {
+      for (bool reverse : {false, true}) {
+        const std::vector<Constraint> constraints =
+          chain_constraints(dimension, 1, 1, reverse, false);
+        MIP_Problem problem(dimension, constraints.begin(), constraints.end(),
+                            Variable(0), MAXIMIZATION);
+        problem.set_control_parameter(pricing);
+        for (auto mode : {MAXIMIZATION, MINIMIZATION, MAXIMIZATION}) {
+          problem.set_optimization_mode(mode);
+          if (!chain_exact_solution(problem, dimension, 1, 1, false, pricing))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+degenerate_chain_rational_cap_and_zero_collapse() {
+  const dimension_type dimension = 8;
+  for (auto pricing : nonnegative_pricings) {
+    for (bool reverse : {false, true}) {
+      const std::vector<Constraint> constraints =
+        chain_constraints(dimension, 1, 1, reverse, false);
+      MIP_Problem problem(dimension, constraints.begin(), constraints.end(),
+                          Variable(0), MAXIMIZATION);
+      problem.set_control_parameter(pricing);
+      if (!chain_exact_solution(problem, dimension, 1, 1, false, pricing))
+        return false;
+      problem.add_constraint(3*Variable(dimension-1) <= 1);
+      if (!chain_exact_solution(problem, dimension, 1, 3, false, pricing))
+        return false;
+      problem.add_constraint(Variable(dimension-1) <= 0);
+      for (auto mode : {MAXIMIZATION, MINIMIZATION}) {
+        problem.set_optimization_mode(mode);
+        if (!chain_exact_solution(problem, dimension, 0, 1, false, pricing))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+degenerate_chain_reflected_coordinate_and_row_orders() {
+  for (dimension_type dimension : {4U, 8U}) {
+    for (auto pricing : nonnegative_pricings) {
+      for (bool reverse : {false, true}) {
+        const std::vector<Constraint> constraints =
+          chain_constraints(dimension, 1, 1, reverse, true);
+        MIP_Problem problem(dimension, constraints.begin(), constraints.end(),
+                            Variable(dimension-1), MAXIMIZATION);
+        problem.set_control_parameter(pricing);
+        if (!chain_exact_solution(problem, dimension, 1, 1, true, pricing))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+degenerate_chain_long_float_optimum() {
+  const dimension_type dimension = 208;
+  const std::vector<Constraint> constraints =
+    chain_constraints(dimension, 1, 1, false, false);
+  MIP_Problem problem(dimension, constraints.begin(), constraints.end(),
+                      Variable(0), MAXIMIZATION);
+  problem.set_control_parameter(MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT);
+  return chain_exact_solution(problem, dimension, 1, 1, false,
+                              MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT);
+}
+#endif // defined(PPL_GMP_INTEGERS)
+
+
 }
 
 // namespace
@@ -1398,4 +1587,11 @@ BEGIN_MAIN
   DO_TEST(nonnegative_sparse_dimension_extension);
   DO_TEST(nonnegative_clear_and_coordinate_reconstruction);
   DO_TEST(nonnegative_late_zero_coordinate_equalities);
+#ifdef PPL_GMP_INTEGERS
+  DO_TEST(degenerate_chain_small_exact_endpoints);
+  DO_TEST(degenerate_chain_mode_reoptimization);
+  DO_TEST(degenerate_chain_rational_cap_and_zero_collapse);
+  DO_TEST(degenerate_chain_reflected_coordinate_and_row_orders);
+  DO_TEST(degenerate_chain_long_float_optimum);
+#endif // defined(PPL_GMP_INTEGERS)
 END_MAIN
