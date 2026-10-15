@@ -363,6 +363,122 @@ box_codec_fresh_records_leave_the_following_public_record() {
   return bool(input >> trailer) && trailer == "END_OF_RECORDS";
 }
 
+bool
+box_codec_rejects_each_incomplete_status_field() {
+  const std::string text = current_box_codec_text(current_box_codec_source());
+  std::istringstream fields(text);
+  std::string field;
+  for (unsigned i = 0; i != 3; ++i) {
+    if (!(fields >> field))
+      return false;
+    const std::size_t at = text.find(field);
+    if (at == std::string::npos
+        || !box_rejects_codec_fragment(text.substr(0, at))
+        || !box_rejects_codec_fragment(text.substr(0, at)+field.front()))
+      return false;
+  }
+  return true;
+}
+
+bool
+box_codec_rejects_unsigned_or_unknown_status_fields() {
+  const std::string text = current_box_codec_text(current_box_codec_source());
+  std::istringstream fields(text);
+  std::string field;
+  for (unsigned i = 0; i != 3; ++i) {
+    if (!(fields >> field))
+      return false;
+    const std::size_t at = text.find(field);
+    if (at == std::string::npos)
+      return false;
+    for (const std::string& replacement :
+         {field.substr(1), std::string("?UNKNOWN"), std::string("+UNKNOWN")}) {
+      std::string malformed(text);
+      malformed.replace(at, field.size(), replacement);
+      if (!box_rejects_codec_fragment(malformed))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+box_codec_restores_independent_closed_axes() {
+  const Variable A(0), B(1);
+  TBox source(3);
+  source.add_constraint(A >= -2);
+  source.add_constraint(A <= 3);
+  source.add_constraint(B == 1);
+  TBox decoded;
+  std::istringstream input(current_box_codec_text(source));
+  if (!decoded.ascii_load(input) || !decoded.OK())
+    return false;
+  NNC_Polyhedron expected(3);
+  expected.add_constraint(A >= -2);
+  expected.add_constraint(A <= 3);
+  expected.add_constraint(B == 1);
+  return NNC_Polyhedron(decoded) == expected;
+}
+
+bool
+box_codec_restores_one_sided_dyadic_axes() {
+  const Variable A(0), B(1);
+  TBox source(3);
+  source.add_constraint(2*A >= -3);
+  source.add_constraint(2*B <= 5);
+  TBox decoded;
+  std::istringstream input(current_box_codec_text(source));
+  if (!decoded.ascii_load(input) || !decoded.OK())
+    return false;
+  // This is an independent oracle also for integral interval endpoints:
+  // the selected box type determines its own sound boundary rounding.
+  TBox a_axis(3), b_axis(3);
+  a_axis.add_constraint(2*A >= -3);
+  b_axis.add_constraint(2*B <= 5);
+  NNC_Polyhedron expected(a_axis);
+  expected.intersection_assign(NNC_Polyhedron(b_axis));
+  return NNC_Polyhedron(decoded) == expected;
+}
+
+bool
+box_codec_loaded_axes_own_their_endpoint_storage() {
+  const Variable A(0), B(1);
+  TBox decoded;
+  {
+    TBox source(2);
+    source.add_constraint(A >= -2);
+    source.add_constraint(A <= 3);
+    source.add_constraint(B == 1);
+    std::istringstream input(current_box_codec_text(source));
+    if (!decoded.ascii_load(input))
+      return false;
+    source.add_constraint(A <= 0);
+  }
+  decoded.affine_image(B, A+1);
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(A >= -2);
+  expected.add_constraint(A <= 3);
+  expected.add_constraint(B >= -1);
+  expected.add_constraint(B <= 4);
+  return decoded.OK() && NNC_Polyhedron(decoded) == expected;
+}
+
+bool
+box_codec_rejects_a_nonnumeric_later_endpoint() {
+  const std::string text = current_box_codec_text(current_box_codec_source());
+  const std::size_t first = text.find("upper");
+  const std::size_t later = text.find("lower", first);
+  if (first == std::string::npos || later == std::string::npos)
+    return false;
+  const std::size_t value = text.find_first_not_of(" \t\r\n", later+5);
+  const std::size_t end = text.find_first_of(" \t\r\n", value);
+  if (value == std::string::npos || end == std::string::npos)
+    return false;
+  std::string malformed(text);
+  malformed.replace(value, end-value, "not_a_number");
+  return box_rejects_codec_fragment(malformed);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -377,4 +493,10 @@ BEGIN_MAIN
   DO_TEST(box_codec_rejects_missing_and_unknown_space_dimension_fields);
   DO_TEST(box_codec_rejects_truncated_interval_endpoints);
   DO_TEST(box_codec_fresh_records_leave_the_following_public_record);
+  DO_TEST(box_codec_rejects_each_incomplete_status_field);
+  DO_TEST(box_codec_rejects_unsigned_or_unknown_status_fields);
+  DO_TEST(box_codec_restores_independent_closed_axes);
+  DO_TEST(box_codec_restores_one_sided_dyadic_axes);
+  DO_TEST(box_codec_loaded_axes_own_their_endpoint_storage);
+  DO_TEST(box_codec_rejects_a_nonnumeric_later_endpoint);
 END_MAIN
