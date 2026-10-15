@@ -371,6 +371,219 @@ integer_wrap_gmp_all_width_crossing_cells() {
   return true;
 }
 
+
+// A period M=2^w contains every residue class.  These controls distinguish
+// that fact from any precision claim for arbitrary real interval inputs.
+template <typename ITV>
+ITV exact_period_source(const mpz_class& first, const mpz_class& period,
+                        bool lower_open, bool upper_open) {
+  const mpz_class last = first + period;
+  ITV source;
+  source.build(i_constraint(lower_open ? GREATER_THAN : GREATER_OR_EQUAL,
+                             first, true),
+               i_constraint(upper_open ? LESS_THAN : LESS_OR_EQUAL,
+                             last, true));
+  return source;
+}
+
+template <typename ITV>
+bool exact_period_integer_witnesses(const mpz_class& first,
+                                    Bounded_Integer_Type_Width width,
+                                    Bounded_Integer_Type_Representation representation,
+                                    const ITV& refinement,
+                                    bool lower_open, bool upper_open,
+                                    bool require_full_refinement) {
+  mpz_class period(1);
+  period <<= width;
+  const ITV source = exact_period_source<ITV>(first, period,
+                                               lower_open, upper_open);
+  const ITV saved_source(source), saved_refinement(refinement);
+  ITV result(source);
+  result.wrap_assign(width, representation, refinement);
+  if (!result.OK() || !refinement.contains(result)
+      || source != saved_source || refinement != saved_refinement)
+    return false;
+  if (require_full_refinement && result != refinement)
+    return false;
+  const std::array<mpz_class, 5> offsets{{
+    mpz_class(0), mpz_class(1), mpz_class(period/2),
+    mpz_class(period-1), period
+  }};
+  for (const mpz_class& offset : offsets) {
+    if ((offset == 0 && lower_open) || (offset == period && upper_open))
+      continue;
+    const mpz_class residue = wrap_model_residue(mpz_class(first + offset),
+                                                 width, representation);
+    const ITV point_value(residue);
+    if (refinement.contains(point_value) && !result.contains(point_value)) {
+      nout << "exact-period wrap lost " << first + offset << " -> "
+           << residue << ", result=" << result << endl;
+      return false;
+    }
+  }
+  return true;
+}
+
+bool exact_period_native_closed_integer_residue_ranges() {
+  for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    const auto refinement = wrap_integer_quadrant<Wrap_Native_Integer>(
+      BITS_8, representation);
+    for (int first : {-384, -256, -1, 0, 32, 256, 511})
+      if (!exact_period_integer_witnesses<Wrap_Native_Integer>(
+            mpz_class(first), BITS_8, representation, refinement,
+            false, false, true))
+        return false;
+  }
+  return true;
+}
+
+bool exact_period_gmp_closed_ranges_at_every_supported_width() {
+  for (auto width : {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}) {
+    mpz_class period(1);
+    period <<= width;
+    for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+      const auto refinement = wrap_integer_quadrant<Integer_Interval>(
+        width, representation);
+      for (int translate : {-2, 0, 2}) {
+        const mpz_class first = translate*period + 3;
+        if (!exact_period_integer_witnesses<Integer_Interval>(
+              first, width, representation, refinement, false, false, true))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool exact_period_rational_open_endpoints_preserve_integer_witnesses() {
+  for (auto width : {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}) {
+    mpz_class period(1);
+    period <<= width;
+    for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+      const auto refinement = wrap_integer_quadrant<Rational_Interval>(
+        width, representation);
+      for (unsigned flags = 0; flags != 4; ++flags) {
+        const bool lower_open = (flags & 1U) != 0;
+        const bool upper_open = (flags & 2U) != 0;
+        if (!exact_period_integer_witnesses<Rational_Interval>(
+              mpz_class(-period + 3), width, representation, refinement,
+              lower_open, upper_open, !lower_open || !upper_open))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool exact_period_gmp_post_image_refinements_retain_every_residue() {
+  for (auto width : {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}) {
+    for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+      const int low = representation == UNSIGNED ? 3 : -23;
+      const int high = representation == UNSIGNED ? 19 : -3;
+      const auto refinement = wrap_integer_bounds<Integer_Interval>(
+        mpz_class(low), mpz_class(high));
+      if (!exact_period_integer_witnesses<Integer_Interval>(
+            mpz_class(0), width, representation, refinement, false, false, true))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool exact_period_public_rational_box_closed_residue_ranges() {
+  const Variable A(0);
+  for (auto width : {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}) {
+    mpz_class period(1);
+    period <<= width;
+    for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+      for (int translate : {-1, 0, 1}) {
+        const mpz_class first = translate*period + 3;
+        Rational_Box actual(1);
+        actual.set_interval(A, exact_period_source<Rational_Interval>(
+          first, period, false, false));
+        actual.wrap_assign(Variables_Set(A), width, representation, OVERFLOW_WRAPS);
+        const auto refinement = wrap_integer_quadrant<Rational_Interval>(
+          width, representation);
+        if (actual.is_empty() || !actual.OK()
+            || actual.get_interval(A) != refinement)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool exact_period_public_open_box_sources_keep_concrete_modular_images() {
+  const Variable A(0);
+  for (auto width : {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}) {
+    mpz_class period(1);
+    period <<= width;
+    for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+      for (unsigned flags = 0; flags != 4; ++flags) {
+        const bool lower_open = (flags & 1U) != 0;
+        const bool upper_open = (flags & 2U) != 0;
+        Rational_Box actual(1);
+        actual.set_interval(A, exact_period_source<Rational_Interval>(
+          mpz_class(0), period, lower_open, upper_open));
+        actual.wrap_assign(Variables_Set(A), width, representation, OVERFLOW_WRAPS);
+        const Rational_Interval result(actual.get_interval(A));
+        const auto refinement = wrap_integer_quadrant<Rational_Interval>(
+          width, representation);
+        if (!actual.OK() || !refinement.contains(result))
+          return false;
+        // The interior integer1 is present for every endpoint policy.
+        const mpz_class one(1);
+        const mpz_class residue = wrap_model_residue(one, width, representation);
+        if (!result.contains(Rational_Interval(residue)))
+          return false;
+        if ((!lower_open || !upper_open) && result != refinement)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool exact_period_stock_dyadic_policy_residue_witnesses() {
+  for (auto width : {BITS_8, BITS_16}) {
+    for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+      const BOX_INSTANCE refinement = wrap_integer_quadrant<BOX_INSTANCE>(
+        width, representation);
+      for (unsigned flags = 0; flags != 4; ++flags)
+        if (!exact_period_integer_witnesses<BOX_INSTANCE>(
+              mpz_class(3), width, representation, refinement,
+              (flags & 1U) != 0, (flags & 2U) != 0, flags != 3))
+          return false;
+    }
+  }
+  return true;
+}
+
+bool exact_period_public_box_constraint_refinements_keep_literal_ranges() {
+  const Variable A(0);
+  for (auto width : {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}) {
+    mpz_class period(1);
+    period <<= width;
+    for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+      const int low = representation == UNSIGNED ? 3 : -23;
+      const int high = representation == UNSIGNED ? 19 : -3;
+      Constraint_System constraints;
+      constraints.insert(A >= low);
+      constraints.insert(A <= high);
+      Rational_Box actual(1);
+      actual.set_interval(A, exact_period_source<Rational_Interval>(
+        mpz_class(0), period, false, false));
+      actual.wrap_assign(Variables_Set(A), width, representation,
+                         OVERFLOW_WRAPS, &constraints);
+      const auto literal = wrap_integer_bounds<Rational_Interval>(
+        mpz_class(low), mpz_class(high));
+      if (!actual.OK() || actual.is_empty() || actual.get_interval(A) != literal)
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -394,4 +607,12 @@ BEGIN_MAIN
   DO_TEST(integer_wrap_gmp_empty_and_idempotent_histories);
   DO_TEST(integer_wrap_gmp_all_width_boundary_singletons);
   DO_TEST(integer_wrap_gmp_all_width_crossing_cells);
+  DO_TEST(exact_period_native_closed_integer_residue_ranges);
+  DO_TEST(exact_period_gmp_closed_ranges_at_every_supported_width);
+  DO_TEST(exact_period_rational_open_endpoints_preserve_integer_witnesses);
+  DO_TEST(exact_period_gmp_post_image_refinements_retain_every_residue);
+  DO_TEST(exact_period_public_rational_box_closed_residue_ranges);
+  DO_TEST(exact_period_public_open_box_sources_keep_concrete_modular_images);
+  DO_TEST(exact_period_stock_dyadic_policy_residue_witnesses);
+  DO_TEST(exact_period_public_box_constraint_refinements_keep_literal_ranges);
 END_MAIN
