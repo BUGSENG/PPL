@@ -669,6 +669,217 @@ box_residue_queries_follow_release_projection_and_empty_assignment() {
       && Poly_Con_Relation::saturates() && Poly_Con_Relation::is_disjoint());
 }
 
+
+bool
+literal_residue_meets_doubled_interval(int lower_twice, int upper_twice,
+                                      bool lower_open, bool upper_open,
+                                      int residue, int modulus) {
+  // These callers keep both endpoints in [-256,256]. Enumerating all
+  // integer levels, rather than computing a first level, is independent
+  // of the implementation's ceiling and remainder calculation.
+  for (int level = -256; level <= 256; ++level) {
+    const int twice = 2*level;
+    if ((twice > lower_twice || (twice == lower_twice && !lower_open))
+        && (twice < upper_twice || (twice == upper_twice && !upper_open))
+        && (level-residue) % modulus == 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool
+negative_mixed_box_forms_match_literal_residue_witnesses() {
+  const Variable A(0), B(1);
+  TBox box(3);
+  box.add_constraint(2*A >= 1); box.add_constraint(A <= 1);
+  box.add_constraint(2*B >= -1); box.add_constraint(B <= 0);
+  NNC_Polyhedron literal(3);
+  literal.add_constraint(2*A >= 1); literal.add_constraint(A <= 1);
+  literal.add_constraint(2*B >= -1); literal.add_constraint(B <= 0);
+  // -6A+4B has exact image[-8,-3]. In particular(1,-1/2)
+  // gives-8, congruent to2 modulo10, whereas(1/2,0) gives-3.
+  for (int residue = -12; residue <= 12; ++residue) {
+    const bool meets = literal_residue_meets_interval(
+      -8, -3, false, false, residue, 10);
+    const Poly_Con_Relation expected = meets
+      ? Poly_Con_Relation::strictly_intersects()
+      : Poly_Con_Relation::is_disjoint();
+    if (!check_literal_box_congruence_relation(box, literal,
+          (-6*A+4*B %= residue) / 10, expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+translated_signed_box_forms_have_the_same_residue_oracle() {
+  const Variable A(0), B(1);
+  for (int translation : {-7, 0, 9}) {
+    for (int sign : {-1, 1}) {
+      TBox box(2);
+      NNC_Polyhedron literal(2);
+      for (const Constraint& c : {2*A >= 3, 2*A <= 7, B == translation}) {
+        box.add_constraint(c);
+        literal.add_constraint(c);
+      }
+      const int lower = translation + (sign > 0 ? 3 : -7);
+      const int upper = translation + (sign > 0 ? 7 : -3);
+      for (int modulus : {1, 3, 5, 10}) {
+        for (int residue : {-13, -3, 0, 3, 13}) {
+          const bool meets = literal_residue_meets_doubled_interval(
+            2*lower, 2*upper, false, false, residue, modulus);
+          const Poly_Con_Relation expected = meets
+            ? Poly_Con_Relation::strictly_intersects()
+            : Poly_Con_Relation::is_disjoint();
+          if (!check_literal_box_congruence_relation(box, literal,
+                (2*sign*A+B %= residue) / modulus, expected)) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+negative_integral_box_endpoints_keep_the_next_residue_level() {
+  const Variable A(0);
+  for (int mask : {0, 1, 2, 3}) {
+    const bool lower_open = (mask & 1) != 0;
+    const bool upper_open = (mask & 2) != 0;
+    TBox box(1);
+    NNC_Polyhedron literal(1);
+    const Constraint lower = lower_open ? A > -8 : A >= -8;
+    const Constraint upper = upper_open ? A < -3 : A <= -3;
+    box.add_constraint(lower); box.add_constraint(upper);
+    literal.add_constraint(lower); literal.add_constraint(upper);
+    for (int modulus : {2, 5, 10}) {
+      for (int residue : {-8, -3, 2, 7}) {
+        const bool meets = literal_residue_meets_doubled_interval(
+          -16, -6, lower_open, upper_open, residue, modulus);
+        const Poly_Con_Relation expected = meets
+          ? Poly_Con_Relation::strictly_intersects()
+          : Poly_Con_Relation::is_disjoint();
+        if (!check_literal_box_congruence_relation(box, literal,
+              (A %= residue) / modulus, expected)) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+negative_fractional_box_endpoints_round_before_residue_selection() {
+  const Variable A(0);
+  for (int mask : {0, 1, 2, 3}) {
+    const bool lower_open = (mask & 1) != 0;
+    const bool upper_open = (mask & 2) != 0;
+    TBox box(1);
+    NNC_Polyhedron literal(1);
+    const Constraint lower = lower_open ? 2*A > -7 : 2*A >= -7;
+    const Constraint upper = upper_open ? 2*A < -3 : 2*A <= -3;
+    box.add_constraint(lower); box.add_constraint(upper);
+    literal.add_constraint(lower); literal.add_constraint(upper);
+    for (int modulus : {1, 2, 3}) {
+      for (int residue : {-4, -3, -2, -1, 0, 1, 2, 3, 4}) {
+        const bool meets = literal_residue_meets_doubled_interval(
+          -7, -3, lower_open, upper_open, residue, modulus);
+        const Poly_Con_Relation expected = meets
+          ? Poly_Con_Relation::strictly_intersects()
+          : Poly_Con_Relation::is_disjoint();
+        if (!check_literal_box_congruence_relation(box, literal,
+              (A %= residue) / modulus, expected)) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+singleton_box_residue_levels_keep_inclusion_and_saturation_flags() {
+  const Variable A(0);
+  for (int value : {-9, -1, 0, 1, 9}) {
+    TBox box(2);
+    box.add_constraint(A == value);
+    NNC_Polyhedron literal(2);
+    literal.add_constraint(A == value);
+    for (int modulus : {1, 2, 5}) {
+      for (int residue : {-11, -1, 0, 1, 11}) {
+        const Poly_Con_Relation expected = (value-residue) % modulus == 0
+          ? Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates()
+          : Poly_Con_Relation::is_disjoint();
+        if (!check_literal_box_congruence_relation(box, literal,
+              (A %= residue) / modulus, expected)) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+box_residue_selection_does_not_narrow_a_coefficient_sum() {
+  const Variable A(0);
+  // Every query coefficient fits signed8 bits, but127+ceil(lower)
+  // need not. The eligible level is3, with no large represented output.
+  const Congruence query = (A %= -127) / 5;
+  for (int lower : {2, 3}) {
+    for (int upper : {3, 4}) {
+      Rational_Interval interval;
+      interval.build(i_constraint(GREATER_OR_EQUAL, lower),
+                     i_constraint(LESS_OR_EQUAL, upper));
+      Rational_Box box(1);
+      box.set_interval(A, interval);
+      const Poly_Con_Relation expected = lower == upper
+        ? Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates()
+        : Poly_Con_Relation::strictly_intersects();
+      if (box.relation_with(query) != expected || !box.OK()
+          || box.get_interval(A) != interval) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+box_residue_selection_does_not_negate_a_bounded_minimum() {
+  const Variable A(0);
+  Rational_Interval interval(mpq_class(-128));
+  Rational_Box box(1);
+  box.set_interval(A, interval);
+  const Poly_Con_Relation included = Poly_Con_Relation::is_included()
+    && Poly_Con_Relation::saturates();
+  return box.relation_with((A %= 0) / 2) == included
+    && box.relation_with((A %= 1) / 2) == Poly_Con_Relation::is_disjoint()
+    && box.OK() && box.get_interval(A) == interval;
+}
+
+bool
+box_residue_queries_accept_bounds_beyond_the_coefficient_range() {
+  const Variable A(0);
+  Rational_Interval interval;
+  interval.build(i_constraint(GREATER_OR_EQUAL, 128),
+                 i_constraint(LESS_OR_EQUAL, 130));
+  Rational_Box box(1);
+  box.set_interval(A, interval);
+  return box.relation_with((A %= 0) / 2)
+      == Poly_Con_Relation::strictly_intersects()
+    && box.relation_with((A %= 1) / 2)
+      == Poly_Con_Relation::strictly_intersects()
+    && box.relation_with((A %= 0) / 127)
+      == Poly_Con_Relation::is_disjoint()
+    && box.OK() && box.get_interval(A) == interval;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -698,4 +909,12 @@ BEGIN_MAIN
   DO_TEST(constant_box_residues_have_zero_dimensional_and_singleton_oracles);
   DO_TEST(box_congruence_dimension_rejections_precede_empty_and_tautology_checks);
   DO_TEST(box_residue_queries_follow_release_projection_and_empty_assignment);
+  DO_TEST(negative_mixed_box_forms_match_literal_residue_witnesses);
+  DO_TEST(translated_signed_box_forms_have_the_same_residue_oracle);
+  DO_TEST(negative_integral_box_endpoints_keep_the_next_residue_level);
+  DO_TEST(negative_fractional_box_endpoints_round_before_residue_selection);
+  DO_TEST(singleton_box_residue_levels_keep_inclusion_and_saturation_flags);
+  DO_TEST(box_residue_selection_does_not_narrow_a_coefficient_sum);
+  DO_TEST(box_residue_selection_does_not_negate_a_bounded_minimum);
+  DO_TEST(box_residue_queries_accept_bounds_beyond_the_coefficient_range);
 END_MAIN

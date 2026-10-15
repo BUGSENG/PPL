@@ -959,23 +959,35 @@ Box<ITV>::relation_with(const Congruence& cg) const {
   // Find the value that satisfies the congruence and is
   // nearest to the lower bound such that the point lies on or above it.
 
-  PPL_DIRTY_TEMP_COEFFICIENT(lower);
-  PPL_DIRTY_TEMP_COEFFICIENT(mod);
-  PPL_DIRTY_TEMP_COEFFICIENT(v);
-  mod = cg.modulus();
-  v = cg.inhomogeneous_term() % mod;
+  // The affine image is rational even with bounded coefficients. Its first
+  // eligible lattice value, and the sum used to find it, need not fit in
+  // Coefficient, so keep this calculation in unbounded integers.
+  PPL_DIRTY_TEMP(mpz_class, lower);
+  PPL_DIRTY_TEMP(mpz_class, mod);
+  PPL_DIRTY_TEMP(mpz_class, v);
+  assign_r(mod, cg.modulus(), ROUND_NOT_NEEDED);
   assign_r(lower, r.lower(), ROUND_UP);
-  v -= ((lower / mod) * mod);
-  if (v + lower > 0) {
+  assign_r(v, cg.inhomogeneous_term(), ROUND_NOT_NEEDED);
+  v += lower;
+  v %= mod;
+  if (v > 0) {
     v -= mod;
   }
+  // Now -mod < v <= 0 and lower-v is the first eligible lattice value.
+  v = lower - v;
   // The first lattice value can equal an excluded integral lower endpoint.
   // In that case its successor, rather than the excluded value, determines
   // whether the congruence meets the interval.
-  if (v + lower == 0 && r.lower_is_open() && equal(r.lower(), lower)) {
-    v -= mod;
+  if (v == lower && r.lower_is_open() && equal(r.lower(), lower)) {
+    v += mod;
   }
-  return interval_relation(r, Constraint::EQUALITY, v);
+  assign_r(m, v, ROUND_NOT_NEEDED);
+  if (!r.contains(m)) {
+    return Poly_Con_Relation::is_disjoint();
+  }
+  return r.is_singleton()
+    ? Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates()
+    : Poly_Con_Relation::strictly_intersects();
 }
 
 template <typename ITV>
