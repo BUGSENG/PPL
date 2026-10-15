@@ -1897,6 +1897,20 @@ any BDS is also an OS. The name ``octagonal'' comes from the fact that,
 in a vector space of dimension 2, a bounded OS can have eight sides
 at most.
 
+\subsection Weakly_Relational_Shape_Distances Distances Between Weakly-Relational Shapes
+
+The rectilinear, Euclidean and \f$L_\infty\f$ distance functions for
+\link Parma_Polyhedra_Library::BD_Shape \c BD_Shape \endlink and
+\link Parma_Polyhedra_Library::Octagonal_Shape \c Octagonal_Shape \endlink
+use the following boundary conventions for all overloads.
+If the shapes have different space dimensions, the distance is undefined
+and the function returns <CODE>false</CODE>.
+For dimension-compatible shapes, two empty shapes have distance zero,
+whereas exactly one empty shape gives distance \f$+\infty\f$.
+In zero dimensions, two universe shapes also have distance zero.
+Clients must check the returned Boolean before using the output distance;
+these conventions specify no output value when the distance is undefined.
+
 \subsection Weakly_Relational_Shape_Interface Weakly-Relational Shapes Interface
 By construction, any BDS or OS is always topologically closed.
 Under the usual set inclusion ordering, the set of all BDSs (resp., OSs)
