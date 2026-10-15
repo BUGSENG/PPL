@@ -1656,7 +1656,7 @@ public:
 
     This widening uses either the congruence or generator systems
     depending on which of the systems describing x and y
-    are up to date and minimized.
+    are up to date. The chosen systems are minimized internally as needed.
 
     \param y
     A grid that <EM>must</EM> be contained in \p *this;
