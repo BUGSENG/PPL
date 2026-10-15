@@ -685,6 +685,81 @@ test04() {
   return ok;
 }
 
+
+namespace {
+TBD_Shape closed_ownership_shape(int upper) {
+  const Variable A(0), B(1), C(2);
+  TBD_Shape result(4);
+  result.add_constraint(C >= 0); result.add_constraint(C <= upper);
+  {
+    Congruence_System donor;
+    donor.insert((A - B == 1)/0); donor.insert((B - C == 2)/0);
+    result.add_recycled_congruences(donor);
+  }
+  return result;
+}
+C_Polyhedron closed_ownership_literal_segment() {
+  const Variable A(0), B(1), C(2), D(3);
+  C_Polyhedron result(4, EMPTY);
+  result.add_generator(point(3*A + 2*B)); result.add_generator(point(5*A + 4*B + 2*C));
+  result.add_generator(line(D));
+  return result;
+}
+bool bd_recycled_equalities_outlive_donors_in_closed_segment() {
+  TBD_Shape result = closed_ownership_shape(2);
+  // Every represented halfspace is non-strict; its finite intersection is
+  // closed. This query/closure is legal before materializing constraints.
+  if (!result.is_topologically_closed()) return false;
+  result.topological_closure_assign();
+  const TBD_Shape owned(result);
+  return C_Polyhedron(result.constraints()) == closed_ownership_literal_segment()
+    && result == owned && result.hash_code() == owned.hash_code() && result.OK();
+}
+bool bd_recycled_contradiction_and_assignment_keep_closed_empty_states() {
+  const Variable A(0), B(1);
+  TBD_Shape result = closed_ownership_shape(2);
+  const TBD_Shape owned(result);
+  {
+    Congruence_System donor; donor.insert((A - B == 2)/0);
+    result.add_recycled_congruences(donor);
+  }
+  if (!result.is_topologically_closed()) return false;
+  result.topological_closure_assign();
+  if (!result.is_empty()) return false;
+  const TBD_Shape empty(result);
+  result = owned;
+  return empty.is_empty() && empty.is_topologically_closed()
+    && C_Polyhedron(result.constraints()) == closed_ownership_literal_segment()
+    && empty.OK() && result.OK();
+}
+bool bd_recycling_capabilities_and_degenerate_closure_lifetimes() {
+  if (TBD_Shape::can_recycle_constraint_systems() || TBD_Shape::can_recycle_congruence_systems()) return false;
+  for (dimension_type dim : {dimension_type(0), dimension_type(3)})
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      TBD_Shape result(dim, kind); const TBD_Shape before(result);
+      result.topological_closure_assign();
+      result.topological_closure_assign();
+      if (!result.is_topologically_closed() || result != before
+          || result.hash_code() != before.hash_code() || !result.OK()) return false;
+    }
+  return true;
+}
+bool bd_default_widening_preserves_stable_closed_models_and_growth_soundness() {
+  const TBD_Shape old = closed_ownership_shape(2), saved(old);
+  TBD_Shape stable(old);
+  stable.widening_assign(old);
+  if (stable != old || C_Polyhedron(stable.constraints()) != closed_ownership_literal_segment()) return false;
+  TBD_Shape growing = closed_ownership_shape(3);
+  const TBD_Shape before(growing);
+  growing.widening_assign(old);
+  // Growth soundness is required here; no unpromised precision equality is
+  // imposed on the component's general widening algorithm.
+  return growing.contains(before) && growing.contains(old)
+    && growing.is_topologically_closed() && old == saved
+    && growing.OK() && old.OK();
+}
+} // namespace
+
 } // namespace
 
 BEGIN_MAIN
@@ -692,4 +767,8 @@ BEGIN_MAIN
   DO_TEST_MAY_OVERFLOW_IF_INEXACT(test02, TBD_Shape);
   DO_TEST(test03);
   DO_TEST(test04);
+  DO_TEST(bd_recycled_equalities_outlive_donors_in_closed_segment);
+  DO_TEST(bd_recycled_contradiction_and_assignment_keep_closed_empty_states);
+  DO_TEST(bd_recycling_capabilities_and_degenerate_closure_lifetimes);
+  DO_TEST(bd_default_widening_preserves_stable_closed_models_and_growth_soundness);
 END_MAIN
