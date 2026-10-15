@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <sstream>
 
 namespace {
 
@@ -272,6 +273,113 @@ test14() {
   return ok;
 }
 
+
+class Scoped_Check_Diagnostics {
+  std::ostringstream text_;
+  std::streambuf* previous_;
+public:
+  Scoped_Check_Diagnostics() : previous_(std::cerr.rdbuf(text_.rdbuf())) {}
+  ~Scoped_Check_Diagnostics() { std::cerr.rdbuf(previous_); }
+  Scoped_Check_Diagnostics(const Scoped_Check_Diagnostics&) = delete;
+  Scoped_Check_Diagnostics& operator=(const Scoped_Check_Diagnostics&) = delete;
+  std::string str() const { return text_.str(); }
+};
+
+template <typename Domain>
+bool check_optional_nonemptiness(const Domain& value, bool require_nonempty,
+                                  bool expected, const char* explanation) {
+  bool actual;
+  std::string diagnostic;
+  {
+    Scoped_Check_Diagnostics capture;
+    actual = value.OK(require_nonempty);
+    diagnostic = capture.str();
+  }
+  if (actual != expected) {
+    nout << "unexpected OK(" << require_nonempty << ") result: "
+         << actual << "\n" << diagnostic;
+    return false;
+  }
+  if (expected) return diagnostic.empty();
+  nout << "expected nonemptiness diagnostic:\n" << diagnostic;
+#ifndef NDEBUG
+  return diagnostic.find(explanation) != std::string::npos;
+#else /* defined(NDEBUG) */
+  PPL_USED(explanation);
+  return diagnostic.empty();
+#endif /* !defined(NDEBUG) */
+}
+
+bool marked_empty_grid_nonemptiness_checks() {
+  for (dimension_type dimension : {0u, 1u, 3u}) {
+    Grid actual(dimension, EMPTY);
+    if (!check_optional_nonemptiness(actual, false, true, "")
+        || !check_optional_nonemptiness(actual, true, false, "Empty grid")
+        || actual.space_dimension() != dimension || !actual.is_empty())
+      return false;
+  }
+  return true;
+}
+
+bool satisfiable_grid_nonemptiness_checks() {
+  const Variable x(0), y(1);
+  for (dimension_type dimension : {0u, 1u, 3u}) {
+    Grid universe(dimension);
+    if (!check_optional_nonemptiness(universe, true, true, "")
+        || universe.space_dimension() != dimension || !universe.is_universe())
+      return false;
+  }
+  Grid_Generator_System generators;
+  generators.insert(grid_point(x - 3*y, 2));
+  generators.insert(parameter(2*x));
+  generators.insert(grid_line(y));
+  Grid actual(generators);
+  // x=1/2+2*k, k integer, and y is arbitrary: 2*x == 1 modulo4.
+  Grid expected(2);
+  expected.add_congruence((2*x %= 1) / 4);
+  return check_optional_nonemptiness(actual, true, true, "")
+    && actual == expected && actual.space_dimension() == 2
+    && actual.relation_with(grid_point(5*x + 2*y, 2))
+         .implies(Poly_Gen_Relation::subsumes())
+    && !actual.relation_with(grid_point(3*x, 2))
+          .implies(Poly_Gen_Relation::subsumes());
+}
+
+bool latent_empty_grid_check_and_normalization() {
+  const Variable x(0);
+  Congruence_System inconsistent;
+  inconsistent.insert((x %= 0) / 2);
+  inconsistent.insert((x %= 1) / 2);
+  Grid actual(inconsistent);
+  // x cannot be both even and odd. First check the valid deferred
+  // representation, then establish emptiness using the public query.
+  if (!check_optional_nonemptiness(actual, false, true, "")
+      || actual.space_dimension() != 1 || !actual.is_empty()) return false;
+  return check_optional_nonemptiness(actual, true, false, "Empty grid")
+    && actual.is_empty() && actual.space_dimension() == 1;
+}
+
+bool grid_check_after_replacement_histories() {
+  const Variable x(0);
+  Grid actual(3, EMPTY);
+  if (!check_optional_nonemptiness(actual, true, false, "Empty grid"))
+    return false;
+  actual = Grid(1);
+  if (!check_optional_nonemptiness(actual, true, true, "")
+      || actual.space_dimension() != 1 || !actual.is_universe()) return false;
+  actual.add_congruence(Congruence(x == 5));
+  if (!check_optional_nonemptiness(actual, true, true, "")
+      || !actual.relation_with(grid_point(5*x)).implies(Poly_Gen_Relation::subsumes())
+      || actual.relation_with(grid_point(4*x)).implies(Poly_Gen_Relation::subsumes()))
+    return false;
+  actual = Grid(0, EMPTY);
+  if (!check_optional_nonemptiness(actual, true, false, "Empty grid")
+      || actual.space_dimension() != 0 || !actual.is_empty()) return false;
+  actual = Grid(0);
+  return check_optional_nonemptiness(actual, true, true, "")
+    && actual.space_dimension() == 0 && actual.is_universe();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -289,4 +397,8 @@ BEGIN_MAIN
   DO_TEST(test12);
   DO_TEST(test13);
   DO_TEST(test14);
+  DO_TEST(marked_empty_grid_nonemptiness_checks);
+  DO_TEST(satisfiable_grid_nonemptiness_checks);
+  DO_TEST(latent_empty_grid_check_and_normalization);
+  DO_TEST(grid_check_after_replacement_histories);
 END_MAIN
