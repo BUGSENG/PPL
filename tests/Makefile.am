@@ -190,3 +190,8 @@ TESTS += linearformvariables1
 check_PROGRAMS += linearformvariables1
 linearformvariables1_SOURCES = linearformvariables1.cc
 linearformvariables1_LDADD = $(float1_LDADD)
+
+TESTS += dbrowallocation1
+check_PROGRAMS += dbrowallocation1
+dbrowallocation1_SOURCES = dbrowallocation1.cc
+dbrowallocation1_LDADD = $(float1_LDADD)
