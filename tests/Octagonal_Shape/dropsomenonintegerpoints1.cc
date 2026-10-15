@@ -597,6 +597,109 @@ selected_empty_set_then_unbounded_pair_history() {
 
 } // namespace
 
+
+namespace {
+typedef TOctagonal_Shape Configured_Integer_Drop_Shape;
+typedef Octagonal_Shape<mpq_class> Exact_Integer_Drop_Shape;
+bool
+selected_unary_integer_hull_retains_the_fractional_unselected_frame() {
+  const Variable A(0),B(1),C(2);
+  Configured_Integer_Drop_Shape input(3);
+  input.add_constraint(2*A>=1);input.add_constraint(2*A<=5);
+  input.add_constraint(2*B==1);
+  Variables_Set selected(A);
+  input.drop_some_non_integer_points(selected);
+  Exact_Integer_Drop_Shape integer_hull(3);
+  integer_hull.add_constraint(A>=(std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer && false ? 0 : 1));
+  integer_hull.add_constraint(A<=(std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer && false ? 3 : 2));
+  if constexpr (std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer && false) { integer_hull.add_constraint(B>=0);integer_hull.add_constraint(B<=1); }
+  else integer_hull.add_constraint(2*B==1);
+  const Exact_Integer_Drop_Shape actual(input);
+  if (!actual.contains(integer_hull) || !input.OK())return false;
+  Exact_Integer_Drop_Shape envelope(3);
+  envelope.add_constraint(2*A>=(std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer && false ? 0 : 1));
+  envelope.add_constraint(2*A<=(std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer && false ? 6 : 5));
+  if constexpr (std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer && false) { envelope.add_constraint(B>=0);envelope.add_constraint(B<=1); }
+  else envelope.add_constraint(2*B==1);
+  return envelope.contains(actual) && (std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer || actual==integer_hull);
+}
+bool
+joint_integer_difference_rounding_keeps_the_unselected_fractional_axis() {
+  const Variable A(0),B(1),C(2);
+  Configured_Integer_Drop_Shape input(3);
+  input.add_constraint(A>=0);input.add_constraint(A<=3);
+  input.add_constraint(C>=0);input.add_constraint(C<=3);
+  input.add_constraint(2*A-2*C>=1);input.add_constraint(2*A-2*C<=3);
+  input.add_constraint(2*B==1);
+  Variables_Set selected(A);selected.insert(C);
+  input.drop_some_non_integer_points(selected);
+  Exact_Integer_Drop_Shape expected(3);
+  expected.add_constraint(A>=0);expected.add_constraint(A<=3);
+  expected.add_constraint(C>=0);expected.add_constraint(C<=3);
+  if constexpr (std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer) {
+    // Outward integer DBM coefficients admit exactly the integral strip
+    // 0<=A-C<=2. Its integer vertices span that whole difference polytope.
+    expected.add_constraint(A-C>=0);expected.add_constraint(A-C<=2);
+  }
+  else expected.add_constraint(A-C==1);
+  if constexpr (std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer && false) { expected.add_constraint(B>=0);expected.add_constraint(B<=1); }
+  else expected.add_constraint(2*B==1);
+  return Exact_Integer_Drop_Shape(input)==expected && input.OK();
+}
+bool
+unbounded_selected_integer_axes_cannot_tighten_their_convex_hull() {
+  const Variable A(0),B(1),C(2);
+  for (bool all : {false,true}) {
+    Configured_Integer_Drop_Shape input(4);
+    input.add_constraint(2*B==1);
+    const Configured_Integer_Drop_Shape before(input);
+    Variables_Set selected(A);selected.insert(C);
+    if (all)input.drop_some_non_integer_points(Variables_Set());
+    else input.drop_some_non_integer_points(selected);
+    // Convex hull of Z x frame x Z x R is the original product.
+    if (input!=before || !input.OK())return false;
+  }
+  return true;
+}
+bool
+fractional_selected_singletons_and_all_axis_rounding_keep_the_lattice_contract() {
+  const Variable A(0),B(1);
+  Configured_Integer_Drop_Shape singleton(2);
+  singleton.add_constraint(2*A==1);singleton.add_constraint(B>=0);
+  const Configured_Integer_Drop_Shape before(singleton);
+  singleton.drop_some_non_integer_points(Variables_Set(A));
+  if (!before.contains(singleton) || !singleton.OK())return false;
+  if constexpr (!std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer) { if (!singleton.is_empty())return false; }
+  if constexpr (std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer && false) { if (singleton!=before)return false; }
+  Configured_Integer_Drop_Shape bounded(2);
+  bounded.add_constraint(2*A>=1);bounded.add_constraint(2*A<=5);
+  bounded.add_constraint(B>=0);bounded.add_constraint(B<=2);
+  bounded.drop_some_non_integer_points();
+  Exact_Integer_Drop_Shape integer_hull(2);
+  integer_hull.add_constraint(A>=(std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer && false ? 0 : 1));integer_hull.add_constraint(A<=(std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer && false ? 3 : 2));
+  integer_hull.add_constraint(B>=0);integer_hull.add_constraint(B<=2);
+  const Exact_Integer_Drop_Shape actual(bounded);
+  if (!actual.contains(integer_hull) || !bounded.OK())return false;
+  return std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer || actual==integer_hull;
+}
+bool
+integer_drop_dimension_rejections_precede_policy_and_empty_shortcuts() {
+  for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    Configured_Integer_Drop_Shape input(dim,kind);
+    const Configured_Integer_Drop_Shape before(input);
+    Variables_Set wrong{Variable(dim)};bool caught=false;
+    try { input.drop_some_non_integer_points(wrong); }
+    catch (const std::invalid_argument&) { caught=true; }
+    if (!caught || input!=before || !input.OK())return false;
+    input.drop_some_non_integer_points(Variables_Set());
+    if (input!=before)return false;
+    input.drop_some_non_integer_points();
+    if (input!=before)return false;
+  }
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -618,4 +721,9 @@ BEGIN_MAIN
   DO_TEST(selected_parity_segment_with_fractional_frame);
   DO_TEST(selected_half_integral_binary_contradiction);
   DO_TEST(selected_empty_set_then_unbounded_pair_history);
+  DO_TEST(selected_unary_integer_hull_retains_the_fractional_unselected_frame);
+  DO_TEST(joint_integer_difference_rounding_keeps_the_unselected_fractional_axis);
+  DO_TEST(unbounded_selected_integer_axes_cannot_tighten_their_convex_hull);
+  DO_TEST(fractional_selected_singletons_and_all_axis_rounding_keep_the_lattice_contract);
+  DO_TEST(integer_drop_dimension_rejections_precede_policy_and_empty_shortcuts);
 END_MAIN
