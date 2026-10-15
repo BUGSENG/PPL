@@ -170,3 +170,8 @@ TESTS += castexpressionswap1
 check_PROGRAMS += castexpressionswap1
 castexpressionswap1_SOURCES = castexpressionswap1.cc
 castexpressionswap1_LDADD = $(float1_LDADD)
+
+TESTS += expressionhidelast1
+check_PROGRAMS += expressionhidelast1
+expressionhidelast1_SOURCES = expressionhidelast1.cc
+expressionhidelast1_LDADD = $(float1_LDADD)

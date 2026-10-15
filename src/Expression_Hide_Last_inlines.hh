@@ -142,7 +142,9 @@ Expression_Hide_Last<T>::gcd(const dimension_type start,
 template <typename T>
 inline dimension_type
 Expression_Hide_Last<T>::last_nonzero() const {
-  return this->inner().last_nonzero(0, space_dimension() + 1);
+  const dimension_type end = space_dimension() + 1;
+  const dimension_type index = this->inner().last_nonzero(0, end);
+  return index == end ? 0 : index;
 }
 
 template <typename T>
