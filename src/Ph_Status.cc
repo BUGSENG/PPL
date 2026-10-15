@@ -84,6 +84,7 @@ PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Polyhedron::Status)
 
 bool
 PPL::Polyhedron::Status::ascii_load(std::istream& s) {
+  flags = ZERO_DIM_UNIV;
   PPL_UNINITIALIZED(bool, positive);
 
   if (!get_field(s, zero_dim_univ, positive)) {

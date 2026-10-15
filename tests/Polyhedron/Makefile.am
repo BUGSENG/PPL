@@ -763,3 +763,6 @@ boundedaffineimageempty1_SOURCES = boundedaffineimageempty1.cc
 
 ORIGINAL_TESTS += affinepreimagepending1
 affinepreimagepending1_SOURCES = affinepreimagepending1.cc
+
+ORIGINAL_TESTS += loadstatus1
+loadstatus1_SOURCES = loadstatus1.cc
