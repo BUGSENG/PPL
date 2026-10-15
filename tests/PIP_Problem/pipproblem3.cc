@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <vector>
 #include <stdexcept>
 #include <initializer_list>
+#include <sstream>
 
 namespace {
 
@@ -1093,6 +1094,274 @@ incremental_equalities_with_initial_aggregate() {
   return check_incremental_equalities(Equality_History::INITIAL_EQUALITIES);
 }
 
+
+// All unknowns are nonnegative and x+y+z<=9. Enumerating this finite
+// simplex in x,y,z order proves both feasibility and lexical minimality;
+// the scalar predicates below do not use PPL's row encoding or solver.
+// Copies and machine roundtrips are checked against the same scalar oracle,
+// and the original's pending cut is kept independent of its solved copy.
+enum class Bounded_Residue_Model {
+  RECIPROCAL_LOWER, OPPOSING_SIGNS, PAIRED_EQUALITIES,
+  SHARED_THIRDS, NESTED_THIRDS, COUPLED_UPPER,
+  EQUALITY_AND_WINDOW, TRANSLATED_THIRDS, ADJACENT_FIFTHS,
+  DIFFERENCE_REGIONS, DIOPHANTINE_PAIR, CANCELED_CONTEXT,
+  REVERSED_BOUND, SIGNED_BOUND, BOUNDED_SLACK, REDUNDANT_ROW
+};
+
+bool
+bounded_residue_predicate(Bounded_Residue_Model model,
+                          int x, int y, int z, int p, int q) {
+  switch (model) {
+  case Bounded_Residue_Model::RECIPROCAL_LOWER:
+    return 3*x+y >= p+q && x+2*y >= p+1;
+  case Bounded_Residue_Model::OPPOSING_SIGNS:
+    return 3*x-y >= p-q && 2*y-x >= p+q-1;
+  case Bounded_Residue_Model::PAIRED_EQUALITIES:
+    return 2*x+y == p+1 && x+3*y == q+2;
+  case Bounded_Residue_Model::SHARED_THIRDS:
+    return 3*x >= 2*p+q && 3*y >= 5*p+q;
+  case Bounded_Residue_Model::NESTED_THIRDS:
+    return 3*x >= 2*p+q && 3*y >= 2*p+q+x;
+  case Bounded_Residue_Model::COUPLED_UPPER:
+    return 2*x+3*y >= p+q+1 && x+y <= p+1 && y <= q+1;
+  case Bounded_Residue_Model::EQUALITY_AND_WINDOW:
+    return x+2*y == p+q && 3*z >= p-y && 2*z <= q+1;
+  case Bounded_Residue_Model::TRANSLATED_THIRDS:
+    return 3*x >= 2*p+1 && 3*y >= 2*p+4 && 3*z >= 2*p+7;
+  case Bounded_Residue_Model::ADJACENT_FIFTHS:
+    return 5*x >= 3*p+q+1 && 5*y >= 3*p+q+2 && 5*z >= 3*p+q+3;
+  case Bounded_Residue_Model::DIFFERENCE_REGIONS:
+    return x >= p-q && y >= q-p && z >= x-y+1;
+  case Bounded_Residue_Model::DIOPHANTINE_PAIR:
+    return 2*x+3*y == p && 3*x+2*y == q;
+  case Bounded_Residue_Model::CANCELED_CONTEXT:
+    return x-y == p-q && 2*z >= p+q-x-y;
+  case Bounded_Residue_Model::REVERSED_BOUND:
+    return x+2*y >= p+q && x-y <= q-p && 3*z >= p-y;
+  case Bounded_Residue_Model::SIGNED_BOUND:
+    return 4*x-y >= 2*p-q && y+3*z <= p+q;
+  case Bounded_Residue_Model::BOUNDED_SLACK:
+    return x+2*y+3*z == p+q+3 && 2*x-y >= p-q && z <= 1;
+  case Bounded_Residue_Model::REDUNDANT_ROW:
+    return 2*x-y == p-q && 3*y+z >= p+q;
+  }
+  return false;
+}
+
+Constraint_System
+bounded_residue_rows(Bounded_Residue_Model model) {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  Constraint_System rows;
+  rows.insert(x+y+z <= 9);
+  rows.insert(p <= 5);
+  rows.insert(q <= 5);
+  switch (model) {
+  case Bounded_Residue_Model::RECIPROCAL_LOWER:
+    rows.insert(3*x+y >= p+q); rows.insert(x+2*y >= p+1);
+    break;
+  case Bounded_Residue_Model::OPPOSING_SIGNS:
+    rows.insert(3*x-y >= p-q); rows.insert(2*y-x >= p+q-1);
+    break;
+  case Bounded_Residue_Model::PAIRED_EQUALITIES:
+    rows.insert(2*x+y == p+1); rows.insert(x+3*y == q+2);
+    break;
+  case Bounded_Residue_Model::SHARED_THIRDS:
+    rows.insert(3*x >= 2*p+q); rows.insert(3*y >= 5*p+q);
+    break;
+  case Bounded_Residue_Model::NESTED_THIRDS:
+    rows.insert(3*x >= 2*p+q); rows.insert(3*y >= 2*p+q+x);
+    break;
+  case Bounded_Residue_Model::COUPLED_UPPER:
+    rows.insert(2*x+3*y >= p+q+1); rows.insert(x+y <= p+1);
+    rows.insert(y <= q+1);
+    break;
+  case Bounded_Residue_Model::EQUALITY_AND_WINDOW:
+    rows.insert(x+2*y == p+q); rows.insert(3*z >= p-y);
+    rows.insert(2*z <= q+1);
+    break;
+  case Bounded_Residue_Model::TRANSLATED_THIRDS:
+    rows.insert(3*x >= 2*p+1); rows.insert(3*y >= 2*p+4);
+    rows.insert(3*z >= 2*p+7);
+    break;
+  case Bounded_Residue_Model::ADJACENT_FIFTHS:
+    rows.insert(5*x >= 3*p+q+1); rows.insert(5*y >= 3*p+q+2);
+    rows.insert(5*z >= 3*p+q+3);
+    break;
+  case Bounded_Residue_Model::DIFFERENCE_REGIONS:
+    rows.insert(x >= p-q); rows.insert(y >= q-p); rows.insert(z >= x-y+1);
+    break;
+  case Bounded_Residue_Model::DIOPHANTINE_PAIR:
+    rows.insert(2*x+3*y == p); rows.insert(3*x+2*y == q);
+    break;
+  case Bounded_Residue_Model::CANCELED_CONTEXT:
+    rows.insert(x-y == p-q); rows.insert(2*z >= p+q-x-y);
+    break;
+  case Bounded_Residue_Model::REVERSED_BOUND:
+    rows.insert(x+2*y >= p+q); rows.insert(x-y <= q-p);
+    rows.insert(3*z >= p-y);
+    break;
+  case Bounded_Residue_Model::SIGNED_BOUND:
+    rows.insert(4*x-y >= 2*p-q); rows.insert(y+3*z <= p+q);
+    break;
+  case Bounded_Residue_Model::BOUNDED_SLACK:
+    rows.insert(x+2*y+3*z == p+q+3); rows.insert(2*x-y >= p-q);
+    rows.insert(z <= 1);
+    break;
+  case Bounded_Residue_Model::REDUNDANT_ROW:
+    rows.insert(2*x-y == p-q); rows.insert(3*y+z >= p+q);
+    // Both signs and an integer multiple of the same equality are redundant.
+    rows.insert(y-2*x == q-p); rows.insert(6*x-3*y == 3*p-3*q);
+    break;
+  }
+  return rows;
+}
+
+bool
+check_bounded_residue_values(PIP_Problem& problem,
+                             Bounded_Residue_Model model, bool cut) {
+  for (int p = 0; p <= 5; ++p) {
+    for (int q = 0; q <= 5; ++q) {
+      bool found = false;
+      std::array<int, 3> expected = {{0, 0, 0}};
+      for (int x = 0; x <= 9 && !found; ++x) {
+        for (int y = 0; y <= 9-x && !found; ++y) {
+          for (int z = 0; z <= 9-x-y; ++z) {
+            if (bounded_residue_predicate(model, x, y, z, p, q)
+                && (!cut || 4*x+2*y+z <= p+q+7)) {
+              found = true;
+              expected = {{x, y, z}};
+              break;
+            }
+          }
+        }
+      }
+      if (!check_history_values(problem, {0, 0, 0, p, q},
+                                {Variable(0), Variable(1), Variable(2)},
+                                {expected[0], expected[1], expected[2]}, found)) {
+        nout << "bounded residue model=" << static_cast<int>(model)
+             << " p=" << p << " q=" << q << " cut=" << cut << std::endl;
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+check_bounded_residue_history(Bounded_Residue_Model model) {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  const Constraint_System rows = bounded_residue_rows(model);
+  for (const auto cutting : {PIP_Problem::CUTTING_STRATEGY_FIRST,
+                             PIP_Problem::CUTTING_STRATEGY_DEEPEST,
+                             PIP_Problem::CUTTING_STRATEGY_ALL}) {
+    for (const auto pivot : {PIP_Problem::PIVOT_ROW_STRATEGY_FIRST,
+                             PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN}) {
+      PIP_Problem original(5, rows.begin(), rows.end(), Variables_Set(p, q));
+      original.set_control_parameter(cutting);
+      original.set_control_parameter(pivot);
+      if (!check_bounded_residue_values(original, model, false))
+        return false;
+      PIP_Problem copy(original);
+      original.add_constraint(4*x+2*y+z <= p+q+7);
+      if (!check_bounded_residue_values(original, model, true)
+          || !check_bounded_residue_values(copy, model, false))
+        return false;
+      std::stringstream dump;
+      original.ascii_dump(dump);
+      PIP_Problem restored;
+      if (!restored.ascii_load(dump) || !restored.OK()
+          || restored.parameter_space_dimensions() != Variables_Set(p, q)
+          || restored.get_control_parameter(PIP_Problem::CUTTING_STRATEGY)
+             != cutting
+          || restored.get_control_parameter(PIP_Problem::PIVOT_ROW_STRATEGY)
+             != pivot
+          || !check_bounded_residue_values(restored, model, true))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+bounded_reciprocal_lower_rows() {
+  return check_bounded_residue_history(Bounded_Residue_Model::RECIPROCAL_LOWER);
+}
+
+bool
+bounded_opposing_signed_rows() {
+  return check_bounded_residue_history(Bounded_Residue_Model::OPPOSING_SIGNS);
+}
+
+bool
+bounded_paired_equality_residues() {
+  return check_bounded_residue_history(Bounded_Residue_Model::PAIRED_EQUALITIES);
+}
+
+bool
+bounded_shared_third_residues() {
+  return check_bounded_residue_history(Bounded_Residue_Model::SHARED_THIRDS);
+}
+
+bool
+bounded_nested_third_residues() {
+  return check_bounded_residue_history(Bounded_Residue_Model::NESTED_THIRDS);
+}
+
+bool
+bounded_coupled_upper_rows() {
+  return check_bounded_residue_history(Bounded_Residue_Model::COUPLED_UPPER);
+}
+
+bool
+bounded_equality_and_window_rows() {
+  return check_bounded_residue_history(Bounded_Residue_Model::EQUALITY_AND_WINDOW);
+}
+
+bool
+bounded_translated_third_residues() {
+  return check_bounded_residue_history(Bounded_Residue_Model::TRANSLATED_THIRDS);
+}
+
+bool
+bounded_adjacent_fifth_residues() {
+  return check_bounded_residue_history(Bounded_Residue_Model::ADJACENT_FIFTHS);
+}
+
+bool
+bounded_piecewise_difference_regions() {
+  return check_bounded_residue_history(Bounded_Residue_Model::DIFFERENCE_REGIONS);
+}
+
+bool
+bounded_diophantine_pair_regions() {
+  return check_bounded_residue_history(Bounded_Residue_Model::DIOPHANTINE_PAIR);
+}
+
+bool
+bounded_canceled_parameter_context() {
+  return check_bounded_residue_history(Bounded_Residue_Model::CANCELED_CONTEXT);
+}
+
+bool
+bounded_reversed_coupled_rows() {
+  return check_bounded_residue_history(Bounded_Residue_Model::REVERSED_BOUND);
+}
+
+bool
+bounded_signed_and_upper_rows() {
+  return check_bounded_residue_history(Bounded_Residue_Model::SIGNED_BOUND);
+}
+
+bool
+bounded_equality_slack_regions() {
+  return check_bounded_residue_history(Bounded_Residue_Model::BOUNDED_SLACK);
+}
+
+bool
+bounded_redundant_signed_equalities() {
+  return check_bounded_residue_history(Bounded_Residue_Model::REDUNDANT_ROW);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1127,4 +1396,20 @@ BEGIN_MAIN
   DO_TEST(incremental_equalities_after_appending_parameter);
   DO_TEST(incremental_equalities_inserted_in_one_batch);
   DO_TEST(incremental_equalities_with_initial_aggregate);
+  DO_TEST(bounded_reciprocal_lower_rows);
+  DO_TEST(bounded_opposing_signed_rows);
+  DO_TEST(bounded_paired_equality_residues);
+  DO_TEST(bounded_shared_third_residues);
+  DO_TEST(bounded_nested_third_residues);
+  DO_TEST(bounded_coupled_upper_rows);
+  DO_TEST(bounded_equality_and_window_rows);
+  DO_TEST(bounded_translated_third_residues);
+  DO_TEST(bounded_adjacent_fifth_residues);
+  DO_TEST(bounded_piecewise_difference_regions);
+  DO_TEST(bounded_diophantine_pair_regions);
+  DO_TEST(bounded_canceled_parameter_context);
+  DO_TEST(bounded_reversed_coupled_rows);
+  DO_TEST(bounded_signed_and_upper_rows);
+  DO_TEST(bounded_equality_slack_regions);
+  DO_TEST(bounded_redundant_signed_equalities);
 END_MAIN
