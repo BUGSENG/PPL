@@ -213,3 +213,8 @@ check_PROGRAMS += nativefloatrelations1
 nativefloatrelations1_SOURCES = nativefloatrelations1.cc
 nativefloatrelations1_LDADD = $(float1_LDADD)
 endif !SUPPORTED_SOME_FLOATING_POINT_TYPE
+
+TESTS += integerboxhulls1
+check_PROGRAMS += integerboxhulls1
+integerboxhulls1_SOURCES = integerboxhulls1.cc
+integerboxhulls1_LDADD = $(float1_LDADD)
