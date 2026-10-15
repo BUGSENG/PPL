@@ -578,6 +578,158 @@ representation_selected_integer_parameters() {
   return true;
 }
 
+
+Grid_Generator
+literal_shift_grid_generator(Grid_Generator::Type kind,
+                             const Linear_Expression& e,
+                             Representation representation) {
+  switch (kind) {
+  case Grid_Generator::POINT: return grid_point(e, 6, representation);
+  case Grid_Generator::PARAMETER: return parameter(e, 6, representation);
+  case Grid_Generator::LINE: return grid_line(e, representation);
+  }
+  throw std::logic_error("unexpected grid generator kind");
+}
+
+bool
+grid_generator_interior_shift_preserves_parameter_step() {
+  const Variable x(0), y(1), z(2), w(3), v(4);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (Grid_Generator::Type kind : {Grid_Generator::POINT,
+                                       Grid_Generator::PARAMETER,
+                                       Grid_Generator::LINE}) {
+      const Grid_Generator original
+        = literal_shift_grid_generator(kind, 2*x - 3*y + 6*z, representation);
+      Grid_Generator actual(original);
+      actual.shift_space_dimensions(y, 2);
+      const Grid_Generator expected
+        = literal_shift_grid_generator(kind, 2*x - 3*w + 6*v, representation);
+      if (actual != expected || actual.space_dimension() != 5
+          || actual.type() != kind || actual.coefficient(y) != 0
+          || actual.coefficient(z) != 0 || !actual.OK() || !original.OK())
+        return false;
+      if (kind != Grid_Generator::LINE && actual.divisor() != 6)
+        return false;
+      if (original != literal_shift_grid_generator(kind, 2*x - 3*y + 6*z,
+                                                    representation))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+grid_generator_append_then_crop_restores_literal_coefficients() {
+  const Variable x(0), y(1), z(2), w(3), v(4);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (Grid_Generator::Type kind : {Grid_Generator::POINT,
+                                       Grid_Generator::PARAMETER,
+                                       Grid_Generator::LINE}) {
+      Grid_Generator actual
+        = literal_shift_grid_generator(kind, 2*x - 3*y + 6*z, representation);
+      const Grid_Generator original(actual);
+      actual.shift_space_dimensions(x, 0);
+      if (actual != original || !actual.OK()) return false;
+      actual.shift_space_dimensions(w, 2);
+      const Grid_Generator expected
+        = literal_shift_grid_generator(kind, 2*x - 3*y + 6*z + 0*v,
+                                         representation);
+      if (actual != expected || actual.space_dimension() != 5
+          || actual.type() != kind || actual.coefficient(w) != 0
+          || actual.coefficient(v) != 0 || !actual.OK()) return false;
+      Variables_Set inserted(w); inserted.insert(v);
+      if (!actual.remove_space_dimensions(inserted) || actual != original
+          || actual.space_dimension() != 3 || !actual.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+cropped_grid_parameter_retains_exact_rational_step() {
+  const Variable x(0), y(1), z(2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    Grid_Generator actual = parameter(-6*x + 9*y + 12*z, 10, representation);
+    const Grid_Generator original(actual);
+    if (!actual.remove_space_dimensions(Variables_Set(y))
+        || actual != parameter(-3*x + 6*y, 5, representation)
+        || actual == parameter(-6*x + 12*y, 5, representation)
+        || actual.space_dimension() != 2 || !actual.OK()) return false;
+    Grid_Generator_System generators;
+    generators.insert(grid_point(0*y));
+    generators.insert(actual);
+    const Grid lattice(generators);
+    Grid expected(2);
+    expected.add_congruence((2*x + y %= 0) / 0);
+    expected.add_congruence((5*x %= 0) / 3);
+    // Integer multiples of (-3/5,6/5); one step is included, half is not.
+    if (lattice != expected || !lattice.OK()
+        || !lattice.relation_with(grid_point(-3*x + 6*y, 5))
+              .implies(Poly_Gen_Relation::subsumes())
+        || lattice.relation_with(grid_point(-3*x + 6*y, 10))
+              .implies(Poly_Gen_Relation::subsumes())
+        || original != parameter(-6*x + 9*y + 12*z, 10, representation))
+      return false;
+  }
+  return true;
+}
+
+bool
+zero_parameter_is_redundant_but_preserves_ambient_dimension() {
+  const Variable x(0), y(1), z(2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (const int divisor : {2, -3}) {
+      const Grid_Generator zero = parameter(0*z + 19, divisor, representation);
+      if (!zero.is_parameter() || zero.space_dimension() != 3
+          || zero.divisor() != (divisor < 0 ? -divisor : divisor)
+          || zero.coefficient(x) != 0 || zero.coefficient(y) != 0
+          || zero.coefficient(z) != 0 || !zero.OK()) return false;
+      Grid_Generator_System generators;
+      generators.insert(grid_point(3*x - 2*y + 7*z, 6));
+      generators.insert(zero);
+      const Grid actual(generators);
+      Grid expected(3);
+      expected.add_congruence((2*x %= 1) / 0);
+      expected.add_congruence((3*y %= -1) / 0);
+      expected.add_congruence((6*z %= 7) / 0);
+      if (actual != expected || actual.space_dimension() != 3 || !actual.OK())
+        return false;
+      Grid_Generator_System raised_dimension;
+      raised_dimension.insert(grid_point(x, 2));
+      raised_dimension.insert(zero);
+      const Grid raised(raised_dimension);
+      Grid expected_raised(3);
+      expected_raised.add_congruence((2*x %= 1) / 0);
+      expected_raised.add_congruence((y %= 0) / 0);
+      expected_raised.add_congruence((z %= 0) / 0);
+      if (raised_dimension.space_dimension() != 3 || raised != expected_raised
+          || !raised.OK()) return false;
+      Grid_Generator_System no_supporting_point;
+      no_supporting_point.insert(zero);
+      const Grid no_points(no_supporting_point);
+      if (!no_supporting_point.empty()
+          || no_supporting_point.space_dimension() != 3
+          || !no_supporting_point.OK() || !no_points.is_empty()
+          || no_points.space_dimension() != 3 || !no_points.OK())
+        return false;
+    }
+    Grid_Generator cropped = parameter(2*x + 6*z, 3, representation);
+    Variables_Set all(x); all.insert(y); all.insert(z);
+    if (!cropped.remove_space_dimensions(all) || !cropped.is_parameter()
+        || cropped.space_dimension() != 0 || cropped.divisor() != 3
+        || !cropped.OK()) return false;
+    Grid_Generator_System unchanged;
+    unchanged.insert(grid_point(3*x - 2*y + 7*z, 6));
+    const Grid before(unchanged);
+    unchanged.insert(cropped);
+    const Grid after(unchanged);
+    if (after != before || after.space_dimension() != 3 || !after.OK())
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -608,4 +760,8 @@ BEGIN_MAIN
   DO_TEST(representation_selected_grid_integer_points);
   DO_TEST(representation_selected_zero_parameters);
   DO_TEST(representation_selected_integer_parameters);
+  DO_TEST(grid_generator_interior_shift_preserves_parameter_step);
+  DO_TEST(grid_generator_append_then_crop_restores_literal_coefficients);
+  DO_TEST(cropped_grid_parameter_retains_exact_rational_step);
+  DO_TEST(zero_parameter_is_redundant_but_preserves_ambient_dimension);
 END_MAIN

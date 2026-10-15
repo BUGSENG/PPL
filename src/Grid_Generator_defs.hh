@@ -158,11 +158,15 @@ void swap(Grid_Generator& x, Grid_Generator& y);
   \code
   Grid_Generator q1 = parameter(2x - 2y - 2z);
   \endcode
-  By definition, the origin of the space is not a parameter, so that
-  the following code throws an exception:
+  A zero parameter is allowed. It contributes no displacement, while
+  retaining its declared ambient dimension. For example,
   \code
   Grid_Generator q = parameter(0*x);
   \endcode
+  has space dimension one. Inserting it into a grid generator system
+  discards the redundant zero parameter, but increases the system's space
+  dimension if necessary. It does not supply the point needed for a
+  nonempty grid.
 
   \par Example 3
   The following code builds the grid point
