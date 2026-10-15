@@ -1493,6 +1493,28 @@ bool two_output_relation_conversion() {
   return lower_relation == V_LGE && upper_relation == V_LE && upper == cutoff;
 }
 
+
+template <typename A, typename B>
+bool
+mixed_order(const A& a, const B& b, int expected) {
+  // Compare with a literal mathematical order, without assigning an order
+  // to NaN or infinity.
+  const int got = Parma_Polyhedra_Library::cmp(a, b);
+  const int reverse = Parma_Polyhedra_Library::cmp(b, a);
+  return (got < 0 ? -1 : got > 0 ? 1 : 0) == expected
+    && (reverse < 0 ? -1 : reverse > 0 ? 1 : 0) == -expected;
+}
+
+bool
+independently_typed_finite_orders() {
+  return mixed_order(static_cast<signed char>(-1), short(0), -1)
+    && mixed_order(short(12), int(12), 0)
+    && mixed_order(std::numeric_limits<int>::min(), 0LL, -1)
+    && mixed_order(std::numeric_limits<unsigned int>::max(), -1LL, 1)
+    && mixed_order(mpz_class(-2), mpq_class(-3, 2), -1)
+    && mixed_order(mpz_class(3), mpq_class(6, 2), 0);
+}
+
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -1560,4 +1582,5 @@ BEGIN_MAIN
   DO_TEST(native_constraint_finite_extreme_upper_cutoffs<long double>);
 #endif // PPL_SUPPORTED_LONG_DOUBLE
   DO_TEST(two_output_relation_conversion);
+  DO_TEST(independently_typed_finite_orders);
 END_MAIN

@@ -744,6 +744,14 @@ cmp_generic(const Type1& x, const Type2& y) {
   return VR_EQ;
 }
 
+template <typename Policy1, typename Policy2, typename Type1, typename Type2>
+struct cmp_function_struct {
+  static inline Result_Relation
+  function(const Type1& x, const Type2& y) {
+    return cmp_generic<Policy1, Policy2>(x, y);
+  }
+};
+
 template <typename Policy, typename Type>
 inline Result
 assign_nan(Type& to, Result r) {
