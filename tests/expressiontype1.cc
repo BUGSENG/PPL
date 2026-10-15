@@ -34,9 +34,9 @@ const std::array<Bounded_Integer_Type_Representation, 2> representations
   = {{UNSIGNED, SIGNED_2_COMPLEMENT}};
 const std::array<Bounded_Integer_Type_Overflow, 3> overflows
   = {{OVERFLOW_WRAPS, OVERFLOW_UNDEFINED, OVERFLOW_IMPOSSIBLE}};
-const std::array<Floating_Point_Format, 6> formats
+const std::array<Floating_Point_Format, 7> formats
   = {{IEEE754_HALF, IEEE754_SINGLE, IEEE754_DOUBLE, IEEE754_QUAD,
-      INTEL_DOUBLE_EXTENDED, IBM_SINGLE}};
+      INTEL_DOUBLE_EXTENDED, IBM_SINGLE, IBM_DOUBLE}};
 
 bool
 matches_integer(const Concrete_Expression_Type& type,
@@ -78,7 +78,8 @@ bounded_integer_metadata() {
 bool
 floating_format_metadata() {
   // Metadata does not require host support for these arithmetic formats.
-  // These six formats are recognized by Concrete_Expression_Type::OK().
+  // All seven named formats are valid metadata, including formats whose
+  // arithmetic is unavailable on this host.
   for (const auto format : formats) {
     const auto type = Concrete_Expression_Type::floating_point(format);
     const Concrete_Expression_Type copy(type);

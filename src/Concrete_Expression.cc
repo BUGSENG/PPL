@@ -77,6 +77,7 @@ PPL::Concrete_Expression_Type::OK() const {
         && impl.floating_point_format != IEEE754_SINGLE
         && impl.floating_point_format != IEEE754_DOUBLE
         && impl.floating_point_format != IBM_SINGLE
+        && impl.floating_point_format != IBM_DOUBLE
         && impl.floating_point_format != IEEE754_QUAD
         && impl.floating_point_format != INTEL_DOUBLE_EXTENDED) {
 #ifndef NDEBUG
