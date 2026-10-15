@@ -176,6 +176,48 @@ independent_projection_after_initialization() {
     && model.OK() && expected.OK();
 }
 
+
+void
+thread_local_variable_name(std::ostream& stream, const Variable variable) {
+  stream << "axis" << variable.id();
+}
+
+bool
+thread_initialize_preserves_active_thread_state() {
+  const unsigned saved_precision = irrational_precision();
+  Variable::output_function_type* const saved_output
+    = Variable::get_output_function();
+  const Coefficient* const zero = &Coefficient_zero();
+  set_irrational_precision(96);
+  Variable::set_output_function(thread_local_variable_name);
+  thread_initialize();
+  thread_initialize();
+  const bool retained = irrational_precision() == 96
+    && Variable::get_output_function() == thread_local_variable_name
+    && &Coefficient_zero() == zero;
+  Variable::set_output_function(saved_output);
+  set_irrational_precision(saved_precision);
+  return retained && coefficient_and_expression_constants()
+    && independent_projection_after_initialization();
+}
+
+bool
+balanced_thread_lifetimes_rebuild_independent_models() {
+  for (unsigned cycle = 0; cycle != 3; ++cycle) {
+    // Each helper destroys all its PPL objects before the next finalization.
+    thread_finalize();
+    thread_initialize();
+    if (!coefficient_and_expression_constants()
+        || !constraint_and_generator_descriptions()
+        || !congruence_and_grid_generator_descriptions()
+        || !strict_points_closure_points_and_rays()
+        || !zero_dimensional_constants())
+      return false;
+  }
+  // Leave the thread active for the enclosing global lifetime's finalizer.
+  return true;
+}
+
 struct Test {
   const char* name;
   bool (*run)();
@@ -245,7 +287,7 @@ rounding_lifetimes() {
 
 int
 main() {
-  const std::array<Test, 7> tests = {{
+  const std::array<Test, 9> tests = {{
     {"coefficient_and_expression_constants",
      coefficient_and_expression_constants},
     {"constraint_and_generator_descriptions",
@@ -259,7 +301,11 @@ main() {
     {"nested_initializers_preserve_live_models",
      nested_initializers_preserve_live_models},
     {"independent_projection_after_initialization",
-     independent_projection_after_initialization}
+     independent_projection_after_initialization},
+    {"thread_initialize_preserves_active_thread_state",
+     thread_initialize_preserves_active_thread_state},
+    {"balanced_thread_lifetimes_rebuild_independent_models",
+     balanced_thread_lifetimes_rebuild_independent_models}
   }};
   bool ok = true;
   for (const Test& test : tests) {
