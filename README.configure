@@ -646,6 +646,16 @@ interpreting zero cleanup counters as missing tests. The supported manual
 initialization mode can exercise initialization and finalization before
 main returns. Keep the raw totals and explain any measurement boundary.
 
+Deliberately fatal subprocesses have a similar limitation: abort() and
+_exit() do not perform normal profile writing, so a passing parent test
+does not imply that its children's executed counters were saved. LLVM's
+Darwin continuous profiling mode, selected by `%c' in LLVM_PROFILE_FILE,
+can retain those updates. Check this with the actual instrumented binary
+and compatible coverage tools, including its MC/DC data. Keep such a run
+as an explicitly identified supplement, paired with its own binary.
+The current `make coverage' target selects its own ordinary profile-file
+pattern; it does not enable continuous profiling automatically.
+
 The output also retains the profiles, binary mappings, configure log
 and tool versions needed to inspect the run.  A failed test or a
 collection/reporting error makes the target fail; incomplete runs must

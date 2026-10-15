@@ -22,13 +22,13 @@ site: http://bugseng.com/products/ppl/ . */
 #include <array>
 #include <type_traits>
 
-#if !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+#if defined(__unix__) || defined(__APPLE__)
 #include <cerrno>
 #include <csignal>
 #include <string>
 #include <sys/wait.h>
 #include <unistd.h>
-#endif // !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+#endif // defined(__unix__) || defined(__APPLE__)
 
 namespace {
 
@@ -234,10 +234,117 @@ bounded_sparse_intervals() {
   return true;
 }
 
+
+// Exercise the diagnostic helpers' documented termination behavior directly.
+// Each child catches SIGABRT only to avoid core files and desktop crash reports;
+// it exits immediately, without invoking library cleanup or profile-flush hooks.
+// Fatal child counters therefore need not appear in the parent's coverage file.
+#if defined(__unix__) || defined(__APPLE__)
+
+void
+diagnostic_probe_abort(int) {
+  _exit(78);
+}
+
+template <typename Action>
+bool
+check_fatal_diagnostic(const Action& action, const std::string& expected) {
+  std::array<int, 2> descriptors;
+  if (pipe(descriptors.data()) != 0)
+    return false;
+  std::cout.flush();
+  std::cerr.flush();
+  const pid_t child = fork();
+  if (child == -1) {
+    close(descriptors.at(0));
+    close(descriptors.at(1));
+    return false;
+  }
+  if (child == 0) {
+    close(descriptors.at(0));
+    if (dup2(descriptors.at(1), STDERR_FILENO) == -1
+        || std::signal(SIGABRT, diagnostic_probe_abort) == SIG_ERR)
+      _exit(91);
+    close(descriptors.at(1));
+    alarm(5);
+    action();
+    _exit(93);
+  }
+  close(descriptors.at(1));
+  bool read_ok = true;
+  std::string actual;
+  for (;;) {
+    char next;
+    const ssize_t count = read(descriptors.at(0), &next, 1);
+    if (count == 1)
+      actual += next;
+    else if (count == 0)
+      break;
+    else if (errno != EINTR) {
+      read_ok = false;
+      break;
+    }
+  }
+  close(descriptors.at(0));
+  int status;
+  pid_t waited;
+  do {
+    waited = waitpid(child, &status, 0);
+  } while (waited == -1 && errno == EINTR);
+  const bool ok = read_ok && waited == child && WIFEXITED(status)
+    && WEXITSTATUS(status) == 78 && actual == expected;
+  nout << "fatal diagnostic: termination and text checked=" << ok << '\n';
+  if (!ok)
+    nout << "expected: " << expected << "actual: " << actual;
+  return ok;
+}
+
+#endif // defined(__unix__) || defined(__APPLE__)
+
+bool
+unreachable_helper_terminates_without_diagnostic() {
+#if defined(__unix__) || defined(__APPLE__)
+  return check_fatal_diagnostic([] { ppl_unreachable(); }, "");
+#else
+  nout << "fatal diagnostic subprocess requires POSIX.\n";
+  return true;
+#endif // defined(__unix__) || defined(__APPLE__)
+}
+
+bool
+unreachable_message_preserves_source_context() {
+#if defined(__unix__) || defined(__APPLE__)
+  return check_fatal_diagnostic([] {
+      ppl_unreachable_msg("diagnostic-token", "probe-source.cc", 123,
+                          "probe_function");
+    }, "probe-source.cc:123: probe_function: Latent fault detected: "
+       "diagnostic-token.\n");
+#else
+  nout << "fatal diagnostic subprocess requires POSIX.\n";
+  return true;
+#endif // defined(__unix__) || defined(__APPLE__)
+}
+
+bool
+assertion_helper_preserves_expression_and_context() {
+#if defined(__unix__) || defined(__APPLE__)
+  return check_fatal_diagnostic([] {
+      ppl_assertion_failed("x == y", "probe-source.cc", 456,
+                           "probe_function");
+    }, "probe-source.cc:456: probe_function: Assertion `x == y' failed.\n");
+#else
+  nout << "fatal diagnostic subprocess requires POSIX.\n";
+  return true;
+#endif // defined(__unix__) || defined(__APPLE__)
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(debug_no_alias_contract);
   DO_TEST(bounded_different_dimensions);
   DO_TEST(bounded_sparse_intervals);
+  DO_TEST(unreachable_helper_terminates_without_diagnostic);
+  DO_TEST(unreachable_message_preserves_source_context);
+  DO_TEST(assertion_helper_preserves_expression_and_context);
 END_MAIN
