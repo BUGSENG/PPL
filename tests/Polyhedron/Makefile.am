@@ -769,3 +769,6 @@ loadstatus1_SOURCES = loadstatus1.cc
 
 ORIGINAL_TESTS += recycledsystems1
 recycledsystems1_SOURCES = recycledsystems1.cc
+
+ORIGINAL_TESTS += facetcontacthulls1
+facetcontacthulls1_SOURCES = facetcontacthulls1.cc
