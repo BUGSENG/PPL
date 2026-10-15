@@ -1419,4 +1419,4 @@ PPL_SPECIALIZE_OUTPUT(output_float, long double)
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_checked_int_inlines_hh)
+#endif // !defined(PPL_checked_float_inlines_hh)

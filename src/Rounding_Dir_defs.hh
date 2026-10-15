@@ -118,5 +118,5 @@ fpu_rounding_direction_type round_fpu_dir(Rounding_Dir dir);
 
 #include "Rounding_Dir_inlines.hh"
 
-#endif // !defined(PPL_Float_defs_hh)
+#endif // !defined(PPL_Rounding_defs_hh)
 
