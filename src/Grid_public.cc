@@ -2230,14 +2230,28 @@ generalized_affine_preimage(const Variable var,
       = expr - (denominator + var_coefficient) * var;
     PPL_DIRTY_TEMP_COEFFICIENT(inverse_denominator);
     neg_assign(inverse_denominator, var_coefficient);
-    if (modulus < 0) {
-      generalized_affine_image(var, EQUAL, inverse_expr, inverse_denominator,
-                               - modulus);
-    }
-    else {
+    // For a target coefficient a and denominator d, the inverse relation
+    // has period d*modulus/a.  Keep the integer-period path when |a| == |d|.
+    if (denominator == var_coefficient || denominator == inverse_denominator) {
       generalized_affine_image(var, EQUAL, inverse_expr, inverse_denominator,
                                modulus);
+      return;
     }
+
+    affine_image(var, inverse_expr, inverse_denominator);
+    if (!generators_are_up_to_date()) {
+      minimize();
+    }
+    if (marked_empty()) {
+      return;
+    }
+    PPL_DIRTY_TEMP_COEFFICIENT(inverse_modulus);
+    inverse_modulus = denominator * modulus;
+    gen_sys.insert(parameter(inverse_modulus*var, var_coefficient));
+    normalize_divisors(gen_sys);
+    clear_generators_minimized();
+    clear_congruences_up_to_date();
+    PPL_ASSERT(OK());
     return;
   }
 

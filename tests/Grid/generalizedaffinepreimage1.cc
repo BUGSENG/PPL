@@ -735,6 +735,230 @@ grid_preimage_handles_noninvertible_and_inequality_relations() {
   return true;
 }
 
+Grid
+literal_singleton_modular_preimage(int a, int d, int modulus,
+                                  Representation representation) {
+  const Variable A(0), B(1);
+  Grid_Generator_System rows(2, representation);
+  // Post A'=2, B'=B=1 and A'=(a*A+B)/d modulo m give
+  // A=(2*d-1)/a+(d*m/a)*Z, with B unchanged.
+  rows.insert(grid_point((2*d-1)*A+a*B, a, representation));
+  if (modulus != 0)
+    rows.insert(parameter((d*modulus)*A, a, representation));
+  return Grid(rows);
+}
+
+bool
+grid_modular_preimages_retain_valid_points_with_scaled_periods() {
+  const Variable A(0), B(1);
+  for (int a : {1, 2}) {
+    for (int d : {1, 2}) {
+      Grid actual(2);
+      actual.add_constraint(A == 2);
+      actual.add_constraint(B == 1);
+      actual.generalized_affine_preimage(A, EQUAL, a*A+B, d, 3);
+      const Grid literal = literal_singleton_modular_preimage(a, d, 3, SPARSE);
+      if (actual != literal || !actual.OK())
+        return false;
+      // For a=2,d=1, old (2,1) gives5, congruent to post A'=2 mod3.
+      if (a == 2 && d == 1
+          && !actual.relation_with(grid_point(2*A+B))
+              .implies(Poly_Gen_Relation::subsumes()))
+        return false;
+      // For a=1,d=2, old (0,1) gives1/2, not congruent to2 mod3.
+      if (a == 1 && d == 2
+          && actual.relation_with(grid_point(B))
+              .implies(Poly_Gen_Relation::subsumes()))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+grid_modular_preimages_solve_signed_rational_periods_in_both_representations() {
+  const Variable A(0), B(1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (int a : {-3, -2, -1, 1, 2, 3}) {
+      for (int d : {-3, -2, -1, 1, 2, 3}) {
+        for (int modulus : {-5, -3, 0, 3, 5}) {
+          Congruence_System post(2, representation);
+          post.insert(A == 2);
+          post.insert(B == 1);
+          Grid actual(post);
+          actual.generalized_affine_preimage(A, EQUAL, a*A+B, d, modulus);
+          const Grid literal
+            = literal_singleton_modular_preimage(a, d, modulus, representation);
+          if (actual != literal || !actual.OK()) {
+            nout << "a=" << a << ", d=" << d << ", m=" << modulus << '\n';
+            print_congruences(actual, "*** scaled modular preimage ***");
+            print_congruences(literal, "*** independently solved lattice ***");
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+grid_modular_preimages_transform_existing_independent_parameters() {
+  const Variable A(0), B(1), C(2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (bool from_congruences : {false, true}) {
+      for (int a : {-3, -2, 2, 3}) {
+        for (int d : {-3, -2, 2, 3}) {
+          for (int modulus : {-5, 0, 5}) {
+            Grid_Generator_System post(3, representation);
+            post.insert(grid_point(2*A+B, 1, representation));
+            post.insert(parameter(4*A, 1, representation));
+            post.insert(parameter(2*B, 1, representation));
+            post.insert(grid_line(C, representation));
+            Grid actual(post);
+            if (from_congruences) {
+              const Congruence_System rows(actual.congruences(), representation);
+              actual = Grid(rows);
+            }
+            actual.generalized_affine_preimage(A, EQUAL, a*A+3*B-1,
+                                               d, modulus);
+            // Post (A',B,C)=(2+4p,1+2q,r) maps to
+            // A=(2d-2)/a+(4d/a)p-(6/a)q+(dm/a)k,
+            // B=1+2q, C=r, with p,q,k integral and r real.
+            Grid_Generator_System literal_rows(3, representation);
+            literal_rows.insert(grid_point((2*d-2)*A+a*B, a, representation));
+            literal_rows.insert(parameter((4*d)*A, a, representation));
+            literal_rows.insert(parameter(-6*A+(2*a)*B, a, representation));
+            literal_rows.insert(grid_line(C, representation));
+            if (modulus != 0)
+              literal_rows.insert(parameter((d*modulus)*A, a, representation));
+            const Grid literal(literal_rows);
+            if (actual != literal || !actual.OK())
+              return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+grid_modular_preimages_preserve_coupled_continuous_lines() {
+  const Variable A(0), B(1), C(2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (int a : {-3, 3}) {
+      for (int d : {-2, 2}) {
+        for (int modulus : {-5, 5}) {
+          Grid_Generator_System post(3, representation);
+          post.insert(grid_point(2*A+7*C, 1, representation));
+          post.insert(grid_line(B, representation));
+          Grid actual(post);
+          actual.generalized_affine_preimage(A, EQUAL, a*A+3*B-1, d, modulus);
+          // The free post B direction maps to(-3/a,1,0).
+          Grid_Generator_System literal_rows(3, representation);
+          literal_rows.insert(grid_point((2*d+1)*A+(7*a)*C, a, representation));
+          literal_rows.insert(grid_line(-3*A+a*B, representation));
+          literal_rows.insert(parameter((d*modulus)*A, a, representation));
+          const Grid literal(literal_rows);
+          if (actual != literal || !actual.OK())
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+grid_modular_preimages_handle_known_and_lazy_empty_grids() {
+  const Variable A(0);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (int a : {-2, 2}) {
+      for (int d : {-2, -1, 1, 2}) {
+        for (int modulus : {-3, 3}) {
+          Grid known_empty(2, EMPTY), universe(2);
+          Congruence_System contradictory(2, representation);
+          contradictory.insert((A %= 0) / 2);
+          contradictory.insert((A %= 1) / 2);
+          Grid lazy_empty(contradictory);
+          // No semantic emptiness query precedes either inverse path.
+          known_empty.generalized_affine_preimage(A, EQUAL, a*A+1, d, modulus);
+          lazy_empty.generalized_affine_preimage(A, EQUAL, a*A+1, d, modulus);
+          universe.generalized_affine_preimage(A, EQUAL, a*A+1, d, modulus);
+          if (!known_empty.is_empty() || !lazy_empty.is_empty()
+              || !universe.is_universe() || known_empty.space_dimension() != 2
+              || lazy_empty.space_dimension() != 2 || !known_empty.OK()
+              || !lazy_empty.OK() || !universe.OK())
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+grid_modular_preimages_scale_a_nonfirst_target_and_preserve_free_axes() {
+  const Variable A(0), B(1), C(2), D(3);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (int a : {-3, -2, 2, 3}) {
+      for (int d : {-2, -1, 1, 2}) {
+        for (int modulus : {-3, 3}) {
+          Congruence_System post(4, representation);
+          post.insert(A == 1);
+          post.insert(B == -2);
+          post.insert(C == 4);
+          Grid actual(post);
+          actual.generalized_affine_preimage(C, EQUAL, 3*A-B+a*C+5,
+                                             d, modulus);
+          // 4=(a*C+10)/d modulo m, with A=1,B=-2,D free.
+          Grid_Generator_System literal_rows(4, representation);
+          literal_rows.insert(grid_point(a*A-(2*a)*B+(4*d-10)*C,
+                                         a, representation));
+          literal_rows.insert(parameter((d*modulus)*C, a, representation));
+          literal_rows.insert(grid_line(D, representation));
+          const Grid literal(literal_rows);
+          if (actual != literal || actual.space_dimension() != 4 || !actual.OK())
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+grid_successive_modular_preimages_combine_rational_steps_without_owner_aliases() {
+  const Variable A(0), B(1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    Congruence_System post(2, representation);
+    post.insert(A == 2);
+    post.insert(B == 1);
+    Grid actual(post);
+    actual.generalized_affine_preimage(A, EQUAL, 2*A+B, 1, 3);
+    const Grid first(actual);
+    actual.generalized_affine_preimage(A, EQUAL, 3*A+B, 2, 5);
+    // First A=1/2+(3/2)Z. Substitution in(3*A+1)/2 gives
+    // A=Z+(10/3)Z=(1/3)Z, with B=1 throughout.
+    Grid_Generator_System literal_rows(2, representation);
+    literal_rows.insert(grid_point(B, 1, representation));
+    literal_rows.insert(parameter(A, 3, representation));
+    const Grid literal(literal_rows), saved(actual);
+    if (actual != literal || !actual.OK()
+        || first != literal_singleton_modular_preimage(2, 1, 3, representation)
+        || !actual.relation_with(grid_point(A+3*B, 3))
+            .implies(Poly_Gen_Relation::subsumes())
+        || actual.relation_with(grid_point(A+6*B, 6))
+            .implies(Poly_Gen_Relation::subsumes()))
+      return false;
+    actual = Grid(0, EMPTY);
+    if (saved != literal || !saved.OK())
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 
@@ -762,4 +986,11 @@ BEGIN_MAIN
   DO_TEST(grid_preimage_rejects_modulated_inequalities_on_nonempty_inputs);
   DO_TEST(grid_preimage_has_literal_integer_periods_and_rational_singletons);
   DO_TEST(grid_preimage_handles_noninvertible_and_inequality_relations);
+  DO_TEST(grid_modular_preimages_retain_valid_points_with_scaled_periods);
+  DO_TEST(grid_modular_preimages_solve_signed_rational_periods_in_both_representations);
+  DO_TEST(grid_modular_preimages_transform_existing_independent_parameters);
+  DO_TEST(grid_modular_preimages_preserve_coupled_continuous_lines);
+  DO_TEST(grid_modular_preimages_handle_known_and_lazy_empty_grids);
+  DO_TEST(grid_modular_preimages_scale_a_nonfirst_target_and_preserve_free_axes);
+  DO_TEST(grid_successive_modular_preimages_combine_rational_steps_without_owner_aliases);
 END_MAIN
