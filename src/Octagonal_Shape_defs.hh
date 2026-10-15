@@ -2105,6 +2105,9 @@ private:
     \f$\mathrm{var} \relsym \frac{\mathrm{expr}}{\mathrm{denominator}}\f$.
 
     Note that the coefficient of \p var in \p expr is null.
+
+    Current affine-preimage callers pass only non-strict inequalities:
+    equality is handled by affine_preimage() before reaching this helper.
   */
   void refine(Variable var,
               Relation_Symbol relsym,
