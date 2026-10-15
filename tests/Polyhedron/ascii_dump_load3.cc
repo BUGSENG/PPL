@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <vector>
+#include <sstream>
 
 #include "files.hh"
 #include <string>
@@ -413,6 +415,162 @@ test13() {
   return ok;
 }
 
+
+template <typename Poly>
+std::string
+current_polyhedron_codec_text(const Poly& polyhedron) {
+  std::ostringstream output;
+  polyhedron.ascii_dump(output);
+  return output.str();
+}
+
+C_Polyhedron
+current_polyhedron_codec_source() {
+  const Variable A(0), B(1);
+  C_Polyhedron source(2);
+  source.add_constraint(A >= 0);
+  source.add_constraint(B >= 0);
+  source.add_constraint(A+B <= 3);
+  source.minimized_constraints();
+  source.minimized_generators();
+  return source;
+}
+
+bool
+polyhedron_rejects_codec_fragment(const std::string& text) {
+  C_Polyhedron destination;
+  std::istringstream input(text);
+  // Failed loads do not promise a usable destination state.
+  return !destination.ascii_load(input);
+}
+
+template <typename Poly>
+bool
+polyhedron_codec_fresh_roundtrips() {
+  const Variable A(0), B(1);
+  std::vector<Poly> sources;
+  for (dimension_type dim : {0U, 1U, 3U}) {
+    sources.emplace_back(dim, UNIVERSE);
+    sources.emplace_back(dim, EMPTY);
+  }
+  Poly segment(2);
+  segment.add_constraint(A+B == 1);
+  segment.add_constraint(B >= -2);
+  segment.add_constraint(B <= 3);
+  sources.push_back(segment);
+  for (const Poly& source : sources) {
+    Poly decoded;
+    std::istringstream input(current_polyhedron_codec_text(source));
+    if (!decoded.ascii_load(input) || !decoded.OK() || decoded != source)
+      return false;
+  }
+  return true;
+}
+
+bool
+polyhedron_codec_roundtrips_both_topologies_and_ambient_dimensions() {
+  return polyhedron_codec_fresh_roundtrips<C_Polyhedron>()
+    && polyhedron_codec_fresh_roundtrips<NNC_Polyhedron>();
+}
+
+bool
+polyhedron_codec_rejects_truncated_outer_sections_and_payloads() {
+  const std::string text =
+    current_polyhedron_codec_text(current_polyhedron_codec_source());
+  for (const char* section : {"space_dim", "con_sys", "gen_sys", "sat_c", "sat_g"}) {
+    const std::string token(section);
+    const auto at = text.find(token);
+    if (at == std::string::npos
+        || !polyhedron_rejects_codec_fragment(text.substr(0, at))
+        || !polyhedron_rejects_codec_fragment(text.substr(0, at+token.size())))
+      return false;
+  }
+  return true;
+}
+
+bool
+polyhedron_codec_rejects_unknown_section_and_cache_tokens() {
+  const std::string text =
+    current_polyhedron_codec_text(current_polyhedron_codec_source());
+  for (const char* section : {"space_dim", "con_sys", "gen_sys", "sat_c", "sat_g"}) {
+    const std::string token(section);
+    const auto at = text.find(token);
+    if (at == std::string::npos)
+      return false;
+    std::string malformed(text);
+    malformed.replace(at, token.size(), "unrecognized_section");
+    if (!polyhedron_rejects_codec_fragment(malformed))
+      return false;
+    if (token == "con_sys" || token == "gen_sys") {
+      const auto value = text.find('(', at+token.size());
+      const auto end = text.find(')', value);
+      if (value == std::string::npos || end == std::string::npos)
+        return false;
+      malformed = text;
+      malformed.replace(value, end-value+1, "(unrecognized_state)");
+      if (!polyhedron_rejects_codec_fragment(malformed))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename Poly>
+bool
+polyhedron_codec_record_history() {
+  const Variable A(0), B(1);
+  Poly first(2);
+  first.add_constraint(A+B == 1);
+  first.add_constraint(A >= 0);
+  first.add_constraint(A <= 1);
+  const std::vector<Poly> sources = {
+    first, Poly(0), Poly(3), Poly(2, EMPTY)
+  };
+  std::ostringstream records;
+  for (const Poly& source : sources)
+    source.ascii_dump(records);
+  records << "END_OF_RECORDS";
+  std::istringstream input(records.str());
+  Poly destination(1);
+  for (const Poly& source : sources) {
+    if (!destination.ascii_load(input) || !destination.OK()
+        || destination != source)
+      return false;
+  }
+  std::string trailer;
+  return bool(input >> trailer) && trailer == "END_OF_RECORDS";
+}
+
+bool
+polyhedron_codec_replaces_nonempty_domains_and_leaves_the_next_record() {
+  return polyhedron_codec_record_history<C_Polyhedron>()
+    && polyhedron_codec_record_history<NNC_Polyhedron>();
+}
+
+bool
+polyhedron_codec_restores_constraints_added_to_a_generator_history() {
+  const Variable A(0), B(1);
+  Generator_System rows;
+  rows.insert(point()); rows.insert(point(2*A));
+  rows.insert(ray(B));
+  C_Polyhedron source(rows);
+  source.add_constraint(A+B <= 2);
+  std::istringstream input(current_polyhedron_codec_text(source));
+  C_Polyhedron decoded;
+  if (!decoded.ascii_load(input))
+    return false;
+  C_Polyhedron literal(2);
+  literal.add_constraint(A >= 0);
+  literal.add_constraint(B >= 0);
+  literal.add_constraint(A+B <= 2);
+  if (!decoded.OK() || decoded != literal || source != literal)
+    return false;
+  decoded.add_constraint(A >= 1);
+  C_Polyhedron refined(literal);
+  refined.add_constraint(A >= 1);
+  return decoded.OK() && decoded == refined && source == literal;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -429,4 +587,9 @@ BEGIN_MAIN
   DO_TEST(test11);
   DO_TEST(test12);
   DO_TEST(test13);
+  DO_TEST(polyhedron_codec_roundtrips_both_topologies_and_ambient_dimensions);
+  DO_TEST(polyhedron_codec_rejects_truncated_outer_sections_and_payloads);
+  DO_TEST(polyhedron_codec_rejects_unknown_section_and_cache_tokens);
+  DO_TEST(polyhedron_codec_replaces_nonempty_domains_and_leaves_the_next_record);
+  DO_TEST(polyhedron_codec_restores_constraints_added_to_a_generator_history);
 END_MAIN
