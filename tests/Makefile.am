@@ -195,3 +195,8 @@ TESTS += dbrowallocation1
 check_PROGRAMS += dbrowallocation1
 dbrowallocation1_SOURCES = dbrowallocation1.cc
 dbrowallocation1_LDADD = $(float1_LDADD)
+
+TESTS += shapemetricboundaries1
+check_PROGRAMS += shapemetricboundaries1
+shapemetricboundaries1_SOURCES = shapemetricboundaries1.cc
+shapemetricboundaries1_LDADD = $(float1_LDADD)
