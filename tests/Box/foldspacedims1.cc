@@ -248,9 +248,92 @@ test08() {
 
   bool ok = (box == known_result);
 
-  print_constraints(box, "*** after folding {B, D} into C ***");
+  print_constraints(box, "*** after folding {B} into A ***");
 
   return ok;
+}
+
+
+bool fold_rejects_invalid_dimensions_and_destination_overlap() {
+  const Variable x(0), y(1), outside(2);
+  for (bool empty : {false, true}) {
+    for (unsigned bad_case = 0; bad_case < 4; ++bad_case) {
+      TBox actual(2, empty ? EMPTY : UNIVERSE);
+      actual.add_constraint(x >= 0);
+      actual.add_constraint(x <= 2);
+      actual.add_constraint(y == 3);
+      const TBox before(actual);
+      bool rejected = false;
+      try {
+        switch (bad_case) {
+        case 0: actual.fold_space_dimensions(Variables_Set(x), outside); break;
+        case 1: actual.fold_space_dimensions(Variables_Set(outside), x); break;
+        case 2: actual.fold_space_dimensions(Variables_Set(x), x); break;
+        default: actual.fold_space_dimensions(Variables_Set(), outside); break;
+        }
+      }
+      catch (const std::invalid_argument& e) {
+        rejected = true;
+        nout << e.what() << '\n';
+        if (std::string(e.what()).find("fold_space_dimensions") == std::string::npos)
+          return false;
+      }
+      if (!rejected || actual != before || !actual.OK()) return false;
+      actual.fold_space_dimensions(Variables_Set(x), y);
+      TBox expected(1, empty ? EMPTY : UNIVERSE);
+      expected.add_constraint(x >= 0);
+      expected.add_constraint(x <= 3);
+      if (actual != expected || !actual.OK()) return false;
+    }
+  }
+  return true;
+}
+
+bool fold_open_extrema_renumbers_the_destination() {
+  const Variable a(0), b(1), c(2), d(3);
+  TBox actual(4);
+  actual.add_constraint(a >= -8);
+  actual.add_constraint(a <= -7);
+  actual.add_constraint(b > 0);
+  actual.add_constraint(b <= 1);
+  actual.add_constraint(c >= 3);
+  actual.add_constraint(c < 4);
+  actual.add_constraint(d == 9);
+  const TBox donor(actual);
+  actual.fold_space_dimensions(Variables_Set(b), c);
+  // hull((0,1] union [3,4))=(0,4). Old C becomes B, and old D becomes C.
+  TBox expected(3);
+  expected.add_constraint(a >= -8);
+  expected.add_constraint(a <= -7);
+  expected.add_constraint(b > 0);
+  expected.add_constraint(b < 4);
+  expected.add_constraint(c == 9);
+  const auto included = Poly_Gen_Relation::subsumes();
+  return actual == expected && actual.space_dimension() == 3
+    && actual.relation_with(point(-8*a + 2*b + 9*c)).implies(included)
+    && !actual.relation_with(point(-8*a + 9*c)).implies(included)
+    && !actual.relation_with(point(-8*a + 4*b + 9*c)).implies(included)
+    && donor.space_dimension() == 4 && donor.OK() && actual.OK();
+}
+
+bool fold_unbounded_coordinate_preserves_the_frame() {
+  const Variable a(0), b(1), c(2);
+  TBox actual(3);
+  actual.add_constraint(a == -1);
+  actual.add_constraint(b >= 0);
+  actual.add_constraint(b <= 1);
+  actual.fold_space_dimensions(Variables_Set(c), b);
+  TBox expected(2);
+  expected.add_constraint(a == -1);
+  const auto included = Poly_Gen_Relation::subsumes();
+  TBox empty(3, EMPTY);
+  empty.fold_space_dimensions(Variables_Set(c), b);
+  return actual == expected && actual.space_dimension() == 2
+    && actual.relation_with(point(-a - 100*b)).implies(included)
+    && actual.relation_with(point(-a + 100*b)).implies(included)
+    && !actual.relation_with(point(100*b)).implies(included)
+    && empty.space_dimension() == 2 && empty.is_empty()
+    && actual.OK() && empty.OK();
 }
 
 } // namespace
@@ -264,4 +347,7 @@ BEGIN_MAIN
   DO_TEST(test06);
   DO_TEST(test07);
   DO_TEST(test08);
+  DO_TEST(fold_rejects_invalid_dimensions_and_destination_overlap);
+  DO_TEST(fold_open_extrema_renumbers_the_destination);
+  DO_TEST(fold_unbounded_coordinate_preserves_the_frame);
 END_MAIN
