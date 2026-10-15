@@ -12,6 +12,7 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 #include <initializer_list>
 #include <utility>
 #include <vector>
+#include <stdexcept>
 
 // Keep optional native helpers available without warnings when no native
 // floating-point type satisfies the configured support requirements.
@@ -3607,6 +3608,260 @@ bool rational_interval_return_value_translation_histories() {
   });
 }
 
+
+// Public void functions obtain their rounding direction from the client
+// policy. Retain Extended_Number_Policy's NaN-throwing result handler and
+// enable the checks used by the explicit error/recovery histories below.
+template <Rounding_Dir Direction>
+struct Default_Function_Policy : Extended_Number_Policy {
+  static constexpr Rounding_Dir ROUND_DEFAULT_FUNCTION = Direction;
+  static const bool check_div_zero = true;
+  static const bool check_sqrt_neg = true;
+  static const bool check_inf_mod = true;
+};
+
+mpq_class
+default_function_literal(int numerator, unsigned denominator) {
+  mpq_class result(numerator, denominator);
+  result.canonicalize();
+  return result;
+}
+
+template <typename Raw, Rounding_Dir Direction, unsigned Operation>
+bool
+default_unary_function_models() {
+  using Number = Checked_Number<Raw, Default_Function_Policy<Direction>>;
+  const mpz_class scale = (mpz_class(1) << 257) + 37;
+  for (int n : {-7, -1, 0, 1, 7}) {
+    for (unsigned denominator : {1U, 3U, 8U}) {
+      if constexpr (std::is_same<Raw, mpz_class>::value) {
+        if (denominator != 1)
+          continue;
+      }
+      mpq_class exact(n * scale, denominator);
+      exact.canonicalize();
+      Raw raw;
+      if constexpr (std::is_same<Raw, mpq_class>::value)
+        raw = exact;
+      else
+        raw = exact.get_num();
+      mpq_class expected;
+      if constexpr (Operation <= 2) {
+        mpz_class integral;
+        if constexpr (Operation == 0)
+          mpz_fdiv_q(integral.get_mpz_t(), exact.get_num_mpz_t(), exact.get_den_mpz_t());
+        else if constexpr (Operation == 1)
+          mpz_cdiv_q(integral.get_mpz_t(), exact.get_num_mpz_t(), exact.get_den_mpz_t());
+        else
+          mpz_tdiv_q(integral.get_mpz_t(), exact.get_num_mpz_t(), exact.get_den_mpz_t());
+        expected = integral;
+      }
+      else if constexpr (Operation == 3)
+        expected = abs(exact);
+      else
+        expected = -exact;
+      Number in_place(raw, ROUND_NOT_NEEDED), result(Raw(19), ROUND_NOT_NEEDED);
+      const Number donor(raw, ROUND_NOT_NEEDED);
+      if constexpr (Operation == 0) {
+        floor_assign(in_place); floor_assign(result, donor);
+      }
+      else if constexpr (Operation == 1) {
+        ceil_assign(in_place); ceil_assign(result, donor);
+      }
+      else if constexpr (Operation == 2) {
+        trunc_assign(in_place); trunc_assign(result, donor);
+      }
+      else if constexpr (Operation == 3) {
+        abs_assign(in_place); abs_assign(result, donor);
+      }
+      else {
+        neg_assign(in_place); neg_assign(result, donor);
+      }
+      if (mpq_class(in_place.raw_value()) != expected
+          || mpq_class(result.raw_value()) != expected || donor.raw_value() != raw)
+        return false;
+      if (assign_r(result, Raw(23), ROUND_NOT_NEEDED) != V_EQ
+          || mpq_class(in_place.raw_value()) != expected || donor.raw_value() != raw)
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename Raw, unsigned Operation>
+bool default_unary_function_both_directions() {
+  return default_unary_function_models<Raw, ROUND_DOWN, Operation>()
+    && default_unary_function_models<Raw, ROUND_UP, Operation>();
+}
+bool default_rational_floor_assignment_histories() {
+  return default_unary_function_both_directions<mpq_class, 0>();
+}
+bool default_rational_ceiling_assignment_histories() {
+  return default_unary_function_both_directions<mpq_class, 1>();
+}
+bool default_rational_truncation_assignment_histories() {
+  return default_unary_function_both_directions<mpq_class, 2>();
+}
+bool default_integer_absolute_assignment_owns_values() {
+  return default_unary_function_both_directions<mpz_class, 3>();
+}
+bool default_rational_absolute_assignment_owns_values() {
+  return default_unary_function_both_directions<mpq_class, 3>();
+}
+bool default_integer_negation_assignment_histories() {
+  return default_unary_function_both_directions<mpz_class, 4>();
+}
+bool default_rational_negation_assignment_histories() {
+  return default_unary_function_both_directions<mpq_class, 4>();
+}
+
+template <Rounding_Dir Direction>
+bool default_rational_accumulation_models() {
+  using Number = Checked_Number<mpq_class, Default_Function_Policy<Direction>>;
+  for (int a : {-13, 0, 17})
+    for (int b : {-7, 0, 11})
+      for (int c : {-5, 0, 19}) {
+        const mpq_class initial = default_function_literal(a, 3);
+        const mpq_class left = default_function_literal(b, 5);
+        const mpq_class right = default_function_literal(c, 8);
+        const Number y(left, ROUND_NOT_NEEDED), z(right, ROUND_NOT_NEEDED);
+        Number accumulator(initial, ROUND_NOT_NEEDED);
+        const mpq_class sum = initial + left * right;
+        const mpq_class difference = initial - left * right;
+        add_mul_assign(accumulator, y, z);
+        if (accumulator.raw_value() != sum || y.raw_value() != left || z.raw_value() != right)
+          return false;
+        sub_mul_assign(accumulator, y, z);
+        if (accumulator.raw_value() != initial)
+          return false;
+        sub_mul_assign(accumulator, y, z);
+        if (accumulator.raw_value() != difference || y.raw_value() != left || z.raw_value() != right)
+          return false;
+      }
+  return true;
+}
+bool default_rational_accumulation_assignment_histories() {
+  return default_rational_accumulation_models<ROUND_DOWN>()
+    && default_rational_accumulation_models<ROUND_UP>();
+}
+
+template <Rounding_Dir Direction>
+bool default_integer_remainder_models() {
+  using Number = Checked_Number<mpz_class, Default_Function_Policy<Direction>>;
+  const mpz_class scale = (mpz_class(1) << 257) + 9;
+  for (int n : {-31, -7, -1, 0, 1, 7, 31})
+    for (int d : {-11, -3, -1, 1, 3, 11}) {
+      const mpz_class numerator = n * scale;
+      const mpz_class denominator = d;
+      mpz_class q, r;
+      mpz_tdiv_qr(q.get_mpz_t(), r.get_mpz_t(), numerator.get_mpz_t(), denominator.get_mpz_t());
+      if (numerator != q * denominator + r || abs(r) >= abs(denominator)
+          || (r != 0 && sgn(r) != sgn(numerator)))
+        return false;
+      const Number donor(numerator, ROUND_NOT_NEEDED), divisor(denominator, ROUND_NOT_NEEDED);
+      Number result(mpz_class(41), ROUND_NOT_NEEDED);
+      rem_assign(result, donor, divisor);
+      if (result.raw_value() != r || donor.raw_value() != numerator || divisor.raw_value() != denominator)
+        return false;
+      if (assign_r(result, mpz_class(43), ROUND_NOT_NEEDED) != V_EQ
+          || donor.raw_value() != numerator || divisor.raw_value() != denominator)
+        return false;
+    }
+  return true;
+}
+bool default_integer_remainder_assignment_models() {
+  return default_integer_remainder_models<ROUND_DOWN>()
+    && default_integer_remainder_models<ROUND_UP>();
+}
+
+template <Rounding_Dir Direction>
+bool default_integer_gcd_lcm_bezout_models() {
+  using Number = Checked_Number<mpz_class, Default_Function_Policy<Direction>>;
+  const mpz_class scale = (mpz_class(1) << 131) + 7;
+  for (int a : {1, 6, 35, 144})
+    for (int b : {1, 10, 49, 233}) {
+      const mpz_class left = a * scale, right = b * scale;
+      mpz_class expected_gcd;
+      mpz_gcd(expected_gcd.get_mpz_t(), left.get_mpz_t(), right.get_mpz_t());
+      const mpz_class expected_lcm = left / expected_gcd * right;
+      const Number y(left, ROUND_NOT_NEEDED), z(right, ROUND_NOT_NEEDED);
+      Number g(mpz_class(0), ROUND_NOT_NEEDED), l(mpz_class(0), ROUND_NOT_NEEDED);
+      Number s(mpz_class(0), ROUND_NOT_NEEDED), t(mpz_class(0), ROUND_NOT_NEEDED);
+      gcd_assign(g, y, z);
+      lcm_assign(l, y, z);
+      if (g.raw_value() != expected_gcd || l.raw_value() != expected_lcm)
+        return false;
+      gcdext_assign(g, s, t, y, z);
+      if (g.raw_value() != expected_gcd || s.raw_value() * left + t.raw_value() * right != expected_gcd
+          || y.raw_value() != left || z.raw_value() != right)
+        return false;
+    }
+  return true;
+}
+bool default_integer_gcd_lcm_bezout_assignment_models() {
+  return default_integer_gcd_lcm_bezout_models<ROUND_DOWN>()
+    && default_integer_gcd_lcm_bezout_models<ROUND_UP>();
+}
+
+template <Rounding_Dir Direction>
+bool default_rational_binary_scaling_models() {
+  using Number = Checked_Number<mpq_class, Default_Function_Policy<Direction>>;
+  for (int n : {-19, 0, 23})
+    for (unsigned exponent : {0U, 1U, 17U, 257U}) {
+      const mpq_class exact = default_function_literal(n, 7);
+      const mpz_class factor = mpz_class(1) << exponent;
+      const mpq_class product = exact * factor, quotient = exact / factor;
+      const Number source(exact, ROUND_NOT_NEEDED);
+      Number enlarged(mpq_class(0), ROUND_NOT_NEEDED), reduced(mpq_class(0), ROUND_NOT_NEEDED);
+      mul_2exp_assign(enlarged, source, exponent);
+      div_2exp_assign(reduced, source, exponent);
+      if (enlarged.raw_value() != product || reduced.raw_value() != quotient || source.raw_value() != exact)
+        return false;
+      Number restored(mpq_class(0), ROUND_NOT_NEEDED);
+      div_2exp_assign(restored, enlarged, exponent);
+      if (restored.raw_value() != exact || enlarged.raw_value() != product)
+        return false;
+    }
+  return true;
+}
+bool default_rational_power_of_two_assignment_histories() {
+  return default_rational_binary_scaling_models<ROUND_DOWN>()
+    && default_rational_binary_scaling_models<ROUND_UP>();
+}
+
+bool
+default_checked_function_errors_and_recovery() {
+  using Number = Checked_Number<mpz_class, Default_Function_Policy<ROUND_DOWN>>;
+  const Number seven(mpz_class(7), ROUND_NOT_NEEDED), zero(mpz_class(0), ROUND_NOT_NEEDED);
+  const Number negative(mpz_class(-1), ROUND_NOT_NEEDED);
+  Number nan(mpz_class(0), ROUND_NOT_NEEDED);
+  if (result_class(assign_r(nan, NOT_A_NUMBER, ROUND_IGNORE)) != VC_NAN || !is_not_a_number(nan))
+    return false;
+  for (unsigned operation = 0; operation != 3; ++operation) {
+    Number result(mpz_class(29), ROUND_NOT_NEEDED);
+    bool rejected = false;
+    try {
+      if (operation == 0)
+        rem_assign(result, seven, zero);
+      else if (operation == 1)
+        sqrt_assign(result, negative);
+      else
+        abs_assign(result, nan);
+    }
+    catch (const std::domain_error&) {
+      rejected = true;
+    }
+    // Inspect only the specified NaN class after failure, then restore the
+    // object before reading its ordinary payload.
+    if (!rejected || !is_not_a_number(result)
+        || assign_r(result, mpz_class(31), ROUND_NOT_NEEDED) != V_EQ
+        || result.raw_value() != 31 || seven.raw_value() != 7
+        || zero.raw_value() != 0 || negative.raw_value() != -1 || !is_not_a_number(nan))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -3753,4 +4008,16 @@ BEGIN_MAIN
   DO_TEST(rational_interval_owned_results_survive_source_mutation);
   DO_TEST(rational_interval_empty_return_value_propagation);
   DO_TEST(rational_interval_return_value_translation_histories);
+  DO_TEST(default_rational_floor_assignment_histories);
+  DO_TEST(default_rational_ceiling_assignment_histories);
+  DO_TEST(default_rational_truncation_assignment_histories);
+  DO_TEST(default_integer_absolute_assignment_owns_values);
+  DO_TEST(default_rational_absolute_assignment_owns_values);
+  DO_TEST(default_integer_negation_assignment_histories);
+  DO_TEST(default_rational_negation_assignment_histories);
+  DO_TEST(default_rational_accumulation_assignment_histories);
+  DO_TEST(default_integer_remainder_assignment_models);
+  DO_TEST(default_integer_gcd_lcm_bezout_assignment_models);
+  DO_TEST(default_rational_power_of_two_assignment_histories);
+  DO_TEST(default_checked_function_errors_and_recovery);
 END_MAIN
