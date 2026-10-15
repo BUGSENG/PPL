@@ -568,6 +568,101 @@ test20() {
   return rel == known_result;
 }
 
+
+// This oracle concerns the image of a nonempty set under one scalar linear
+// functional: a closed finite interval, a closed ray, or all of R. It does
+// not inspect a DBM or ask another numerical abstraction for a relation.
+Poly_Con_Relation literal_scalar_relation(bool has_lower, int lower,
+                                         bool has_upper, int upper,
+                                         Relation_Symbol relation, int cut) {
+  const bool saturates = has_lower && has_upper && lower == cut && upper == cut;
+  bool included, disjoint;
+  if (relation == EQUAL) {
+    included = saturates;
+    disjoint = (has_lower && lower > cut) || (has_upper && upper < cut);
+  }
+  else if (relation == GREATER_THAN) {
+    included = has_lower && lower > cut;
+    disjoint = has_upper && upper <= cut;
+  }
+  else {
+    included = has_lower && lower >= cut;
+    disjoint = has_upper && upper < cut;
+  }
+  Poly_Con_Relation result = included ? Poly_Con_Relation::is_included()
+    : disjoint ? Poly_Con_Relation::is_disjoint()
+               : Poly_Con_Relation::strictly_intersects();
+  if (saturates) result = result && Poly_Con_Relation::saturates();
+  return result;
+}
+bool check_literal_scalar_relations(const TOctagonal_Shape& source,
+                                    const Linear_Expression& expression,
+                                    bool has_lower, int lower,
+                                    bool has_upper, int upper) {
+  const TOctagonal_Shape saved(source);
+  for (int cut : {-11, -10, -4, -3, -2, 0, 3, 8, 12, 13})
+    for (Relation_Symbol relation : {EQUAL, GREATER_OR_EQUAL, GREATER_THAN}) {
+      const Constraint query = relation == EQUAL ? expression == cut
+        : relation == GREATER_THAN ? expression > cut : expression >= cut;
+      if (source.relation_with(query) != literal_scalar_relation(
+             has_lower, lower, has_upper, upper, relation, cut)) return false;
+    }
+  return source.OK() && source == saved;
+}
+bool positive_dimensional_constant_constraints_obey_vacuous_and_literal_truth() {
+  const Variable A(0), B(1), D(3);
+  TOctagonal_Shape universe(4), slice(4), empty(4, EMPTY);
+  slice.add_constraint(A - B == 2); slice.add_constraint(B >= -1);
+  const Poly_Con_Relation empty_relation = Poly_Con_Relation::is_disjoint()
+    && Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates();
+  for (int value : {-1, 0, 1}) {
+    const Linear_Expression expression(value + 0*D);
+    for (Relation_Symbol relation : {EQUAL, GREATER_OR_EQUAL, GREATER_THAN}) {
+      const Constraint query = relation == EQUAL ? expression == 0
+        : relation == GREATER_THAN ? expression > 0 : expression >= 0;
+      const Poly_Con_Relation expected = literal_scalar_relation(
+        true, value, true, value, relation, 0);
+      if (universe.relation_with(query) != expected
+          || slice.relation_with(query) != expected
+          || empty.relation_with(query) != empty_relation) return false;
+    }
+  }
+  return universe.is_universe() && !slice.is_empty() && empty.is_empty();
+}
+bool finite_binary_strips_distinguish_strict_boundary_disjointness() {
+  const Variable A(0), B(1), D(3);
+  TOctagonal_Shape source(4);
+  source.add_constraint(A + B >= -2); source.add_constraint(A + B <= 3);
+  source.add_constraint(D == 0);
+  // All values in[-2,3] occur, with both endpoints attained. Strict cuts
+  // exactly at an endpoint exclude that face rather than its hyperplane.
+  return check_literal_scalar_relations(source, A + B, true, -2, true, 3);
+}
+bool three_term_functional_has_literal_box_vertex_extrema() {
+  const Variable A(0), B(1), C(2);
+  TOctagonal_Shape source(4);
+  source.add_constraint(A >= -1); source.add_constraint(A <= 2);
+  source.add_constraint(B >= 0); source.add_constraint(B <= 2);
+  source.add_constraint(C >= -2); source.add_constraint(C <= 1);
+  //2A+3B-C is minimized at(-1,0,1), maximized at(2,2,-2).
+  return check_literal_scalar_relations(source, 2*A + 3*B - C,
+                                         true, -3, true, 12);
+}
+bool three_term_functionals_distinguish_two_real_rays_and_free_support() {
+  const Variable A(0), B(1), C(2);
+  TOctagonal_Shape lower_ray(4), upper_ray(4), all(4);
+  lower_ray.add_constraint(A >= -1); lower_ray.add_constraint(B <= 2);
+  lower_ray.add_constraint(C >= -2);
+  upper_ray.add_constraint(A <= 2); upper_ray.add_constraint(B >= -1);
+  upper_ray.add_constraint(C <= 1);
+  return check_literal_scalar_relations(lower_ray, 2*A - 3*B + C,
+                                         true, -10, false, 0)
+    && check_literal_scalar_relations(upper_ray, 2*A - 3*B + C,
+                                       false, 0, true, 8)
+    && check_literal_scalar_relations(all, 2*A - 3*B + C,
+                                       false, 0, false, 0);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -591,4 +686,8 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+  DO_TEST(positive_dimensional_constant_constraints_obey_vacuous_and_literal_truth);
+  DO_TEST(finite_binary_strips_distinguish_strict_boundary_disjointness);
+  DO_TEST(three_term_functional_has_literal_box_vertex_extrema);
+  DO_TEST(three_term_functionals_distinguish_two_real_rays_and_free_support);
 END_MAIN
