@@ -529,6 +529,80 @@ held_undefined_frequency_preserves_output_arguments() {
 
 } // namespace
 
+
+namespace {
+Grid coupled_rational_query_grid() {
+  const Variable A(0),B(1),C(2);Grid result(3,EMPTY);
+  result.add_grid_generator(grid_point(6*A+4*B-3*C,12));
+  result.add_grid_generator(parameter(4*A+3*B,6));
+  result.add_grid_generator(parameter(2*A-4*B+9*C,12));
+  return result;
+}
+
+bool three_dimensional_parameter_dot_products_have_literal_gcds_and_nearest_values() {
+  const Variable A(0),B(1),C(2);
+  for (bool congruence_origin : {false,true}) {
+    const Grid donor(coupled_rational_query_grid());const Congruence_System cgs=donor.congruences();
+    const Grid input=congruence_origin ? Grid(cgs) : coupled_rational_query_grid();
+    for (Representation rep : {DENSE,SPARSE}) {
+      Linear_Expression periodic(2*A+3*B-C),coprime(3*A-2*B+4*C+5),normal(27*A-36*B-22*C);
+      periodic.set_representation(rep);coprime.set_representation(rep);normal.set_representation(rep);
+      if (!check_literal_grid_frequency(input,periodic,mpq_class(17,12),mpq_class(-7,12))
+          || !check_literal_grid_frequency(input,coprime,mpq_class(1,6),mpq_class(0))
+          || !check_literal_grid_frequency(input,normal,mpq_class(0),mpq_class(7)))return false;
+    }
+    if (donor!=Grid(cgs))return false;
+  }
+  return true;
+}
+bool signed_shifted_lattice_forms_choose_the_independently_nearest_coset_value() {
+  const Variable A(0),B(1),C(2);const Grid input(coupled_rational_query_grid());
+  const Linear_Expression periodic=2*A+3*B-C,normal=27*A-36*B-22*C;
+  for (int scale : {-2,-1,1,2})for (int multiple : {-1,0,1})for (int shift : {-4,-1,0,2}) {
+    const mpq_class period=mpq_class(scale<0 ? -scale : scale)*mpq_class(17,12);
+    const mpq_class base=mpq_class(scale)*mpq_class(9,4)+7*multiple+shift;
+    const mpq_class quotient=base/period;const mpz_class numerator=quotient.get_num(),denominator=quotient.get_den();
+    mpz_class floor;mpz_fdiv_q(floor.get_mpz_t(),numerator.get_mpz_t(),denominator.get_mpz_t());
+    mpq_class nearest=base-period*floor;if (2*nearest>period)nearest-=period;
+    // These choices never tie:12*base is integral, while half-period
+    // congruence would require an incompatible odd numerator.
+    if (2*nearest==period || 2*nearest==-period)return false;
+    if (!check_literal_grid_frequency(input,scale*periodic+multiple*normal+shift,period,nearest))return false;
+  }
+  return true;
+}
+bool continuous_direction_release_preserves_undefined_outputs_and_the_constant_annihilator() {
+  const Variable A(0),B(1),C(2);Grid input(coupled_rational_query_grid());const Grid snapshot(input);
+  input.add_grid_generator(grid_line(4*A+3*B));
+  for (Linear_Expression expr : {2*A+3*B-C,3*A-2*B+4*C+5}) {
+    Coefficient fn=97,fd=101,vn=103,vd=107;
+    if (input.frequency(expr,fn,fd,vn,vd) || fn!=97 || fd!=101 || vn!=103 || vd!=107)return false;
+  }
+  if (!check_literal_grid_frequency(input,27*A-36*B-22*C,mpq_class(0),mpq_class(7)))return false;
+  input.add_grid_generator(grid_line(2*A-4*B+9*C));Grid plane(3);plane.add_constraint(27*A-36*B-22*C==7);
+  return input==plane && check_literal_grid_frequency(snapshot,2*A+3*B-C,mpq_class(17,12),mpq_class(-7,12))
+    && input.OK() && snapshot.OK();
+}
+bool frequency_dimension_rejections_and_empty_constant_queries_obey_output_contracts() {
+  for (dimension_type dim : {0U,1U,3U})for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    const Grid input(dim,kind),saved(input);Coefficient fn=97,fd=101,vn=103,vd=107;bool caught=false;
+    try { input.frequency(Linear_Expression(Variable(dim)),fn,fd,vn,vd); }
+    catch (const std::invalid_argument&) { caught=true; }
+    if (!caught || input!=saved)return false;
+    // Do not infer an output guarantee for exceptions. Reinitialize before
+    // checking the explicitly documented false-return preservation promise.
+    fn=97;fd=101;vn=103;vd=107;
+    const bool defined=input.frequency(Linear_Expression(11),fn,fd,vn,vd);
+    if (kind==EMPTY) {
+      if (defined || fn!=97 || fd!=101 || vn!=103 || vd!=107)return false;
+    }
+    else if (!defined || fn!=0 || fd!=1 || vn!=11 || vd!=1)return false;
+    if (input!=saved || !input.OK())return false;
+  }
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -553,4 +627,8 @@ BEGIN_MAIN
   DO_TEST(held_zero_dimension_constant_frequency);
   DO_TEST(held_nearest_shifted_frequency_value);
   DO_TEST(held_undefined_frequency_preserves_output_arguments);
+  DO_TEST(three_dimensional_parameter_dot_products_have_literal_gcds_and_nearest_values);
+  DO_TEST(signed_shifted_lattice_forms_choose_the_independently_nearest_coset_value);
+  DO_TEST(continuous_direction_release_preserves_undefined_outputs_and_the_constant_annihilator);
+  DO_TEST(frequency_dimension_rejections_and_empty_constant_queries_obey_output_contracts);
 END_MAIN
