@@ -346,3 +346,6 @@ wrapguard1_SOURCES = wrapguard1.cc
 
 ORIGINAL_TESTS += intervalinput1
 intervalinput1_SOURCES = intervalinput1.cc
+
+ORIGINAL_TESTS += integerrefinementstatus1
+integerrefinementstatus1_SOURCES = integerrefinementstatus1.cc

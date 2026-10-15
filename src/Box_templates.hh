@@ -1944,6 +1944,7 @@ Box<ITV>::drop_some_non_integer_points(Complexity_Class) {
     seq[k].drop_some_non_integer_points();
   }
 
+  reset_empty_up_to_date();
   PPL_ASSERT(OK());
 }
 
@@ -1971,6 +1972,7 @@ Box<ITV>::drop_some_non_integer_points(const Variables_Set& vars,
     seq[*v_i].drop_some_non_integer_points();
   }
 
+  reset_empty_up_to_date();
   PPL_ASSERT(OK());
 }
 
