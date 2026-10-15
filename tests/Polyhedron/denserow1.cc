@@ -1276,6 +1276,264 @@ dense_vector_iter_swap_transfers_owned_values_independently() {
     && has_values(donor, scaled_literal_row({{19, 0, -3, 5, 0}}));
 }
 
+
+bool
+dense_capacity_copy_literal_coefficients() {
+  for (dimension_type size = 0; size != 7; ++size) {
+    Dense_Row donor(size, size + 3);
+    std::vector<Coefficient> values(size);
+    for (dimension_type i = 0; i != size; ++i)
+      donor[i] = values[i] = coefficient(3 * static_cast<int>(i) - 7);
+    for (dimension_type capacity : {size, size + 4}) {
+      Dense_Row copied(donor, capacity);
+      if (!has_values(copied, values) || !has_capacity(copied, capacity)
+          || !has_values(donor, values))
+        return false;
+      if (size != 0) {
+        copied[size - 1] = coefficient(29);
+        if (!has_values(donor, values))
+          return false;
+        donor[0] = coefficient(-31);
+        if (copied[0] != (size == 1 ? coefficient(29) : values[0]))
+          return false;
+        donor[0] = values[0];
+      }
+    }
+  }
+  return true;
+}
+
+bool
+dense_capacity_copy_outlives_source() {
+  Dense_Row copied = [] {
+    Dense_Row donor(5, 7);
+    set_literal_row(donor, scaled_literal_row({{2, 0, -3, 5, -7}}));
+    return Dense_Row(donor, 9);
+  }();
+  const std::vector<Coefficient> expected
+    = scaled_literal_row({{2, 0, -3, 5, -7}});
+  if (!has_values(copied, expected) || !has_capacity(copied, 9))
+    return false;
+  copied[2] += coefficient(11);
+  std::vector<Coefficient> changed = expected;
+  changed[2] = coefficient(8);
+  return has_values(copied, changed);
+}
+
+bool
+dense_reserved_empty_capacity_copy_regrows_zeroes() {
+  const Dense_Row donor(0, 4);
+  Dense_Row copied(donor, 8);
+  if (!has_values(copied, {}) || !has_capacity(copied, 8))
+    return false;
+  copied.expand_within_capacity(5);
+  if (!has_values(copied, {0, 0, 0, 0, 0}))
+    return false;
+  copied[3] = coefficient(-13);
+  copied.shrink(0);
+  copied.expand_within_capacity(5);
+  return has_values(copied, {0, 0, 0, 0, 0})
+    && has_capacity(copied, 8) && has_values(donor, {})
+    && has_capacity(donor, 4);
+}
+
+bool
+dense_equal_size_assignment_owns_literal_values() {
+  for (dimension_type size = 0; size != 7; ++size) {
+    Dense_Row target(size, size + 2), donor(size, size + 4);
+    std::vector<Coefficient> values(size);
+    for (dimension_type i = 0; i != size; ++i) {
+      target[i] = coefficient(17 - static_cast<int>(i));
+      donor[i] = values[i] = coefficient(2 * static_cast<int>(i) - 5);
+    }
+    if (&(target = donor) != &target || !has_values(target, values)
+        || !has_values(donor, values))
+      return false;
+    if (size != 0) {
+      target[0] = coefficient(37);
+      donor[size - 1] = coefficient(-41);
+      std::vector<Coefficient> target_values = values;
+      std::vector<Coefficient> donor_values = values;
+      target_values[0] = coefficient(37);
+      donor_values[size - 1] = coefficient(-41);
+      if (!has_values(target, target_values)
+          || !has_values(donor, donor_values))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+dense_different_size_assignment_replaces_all_values() {
+  const std::array<std::array<dimension_type, 2>, 4> sizes
+    = {{{{2, 6}}, {{6, 2}}, {{0, 3}}, {{3, 0}}}};
+  for (const auto& sizes_pair : sizes) {
+    Dense_Row target(sizes_pair[0], sizes_pair[0] + 3);
+    Dense_Row donor(sizes_pair[1], sizes_pair[1] + 4);
+    std::vector<Coefficient> values(sizes_pair[1]);
+    for (dimension_type i = 0; i != target.size(); ++i)
+      target[i] = coefficient(53);
+    for (dimension_type i = 0; i != donor.size(); ++i)
+      donor[i] = values[i] = coefficient(7 - 3 * static_cast<int>(i));
+    if (&(target = donor) != &target || !has_values(target, values)
+        || !has_values(donor, values))
+      return false;
+    target.clear();
+    if (!has_values(target, std::vector<Coefficient>(values.size()))
+        || !has_values(donor, values))
+      return false;
+  }
+  return true;
+}
+
+bool
+dense_self_assignment_retains_owned_coefficients() {
+  for (dimension_type size = 0; size != 7; ++size) {
+    Dense_Row row(size, size + 3);
+    std::vector<Coefficient> expected(size);
+    for (dimension_type i = 0; i != size; ++i)
+      row[i] = expected[i] = coefficient(5 * static_cast<int>(i) - 13);
+    Dense_Row& same_row = row;
+    if (&(row = same_row) != &row || !has_values(row, expected))
+      return false;
+    row.resize(size + 1);
+    expected.push_back(0);
+    if (!has_values(row, expected))
+      return false;
+  }
+  return true;
+}
+
+bool
+dense_empty_assignment_then_regrowth_has_no_stale_values() {
+  for (dimension_type capacity : {dimension_type(0), dimension_type(5)}) {
+    Dense_Row target(0, capacity);
+    const Dense_Row donor(0, 3);
+    if (&(target = donor) != &target || !has_values(target, {})
+        || !has_values(donor, {}))
+      return false;
+    target.resize(3);
+    if (!has_values(target, {0, 0, 0}) || !has_values(donor, {}))
+      return false;
+    target[1] = coefficient(19);
+    target = donor;
+    target.resize(3);
+    if (!has_values(target, {0, 0, 0}) || !has_values(donor, {}))
+      return false;
+  }
+  return true;
+}
+
+bool
+dense_chained_assignments_preserve_independent_owners() {
+  Dense_Row first(3), second(1), third(5, 8);
+  const std::vector<Coefficient> original
+    = scaled_literal_row({{2, 0, -3, 5, -7}});
+  set_literal_row(third, original);
+  Dense_Row& assigned = (first = second = third);
+  if (&assigned != &first || !has_values(first, original)
+      || !has_values(second, original) || !has_values(third, original))
+    return false;
+  first[0] = coefficient(11);
+  second[2] = coefficient(13);
+  third[4] = coefficient(17);
+  return has_values(first, scaled_literal_row({{11, 0, -3, 5, -7}}))
+    && has_values(second, scaled_literal_row({{2, 0, 13, 5, -7}}))
+    && has_values(third, scaled_literal_row({{2, 0, -3, 5, 17}}));
+}
+
+bool
+dense_vector_assignment_keeps_sibling_coefficients_owned() {
+  std::vector<Dense_Row> rows;
+  rows.reserve(3);
+  rows.emplace_back(5, 8);
+  rows.emplace_back(5, 6);
+  rows.emplace_back(2, 4);
+  const std::vector<Coefficient> original
+    = scaled_literal_row({{2, 0, -3, 5, -7}});
+  set_literal_row(rows[0], original);
+  rows[1] = rows[0];
+  rows[2] = rows[1];
+  rows[0][0] = coefficient(23);
+  rows[1][2] = coefficient(-29);
+  return has_values(rows[0], scaled_literal_row({{23, 0, -3, 5, -7}}))
+    && has_values(rows[1], scaled_literal_row({{2, 0, -29, 5, -7}}))
+    && has_values(rows[2], original);
+}
+
+bool
+dense_default_mutable_iterator_slots_bind_before_use() {
+  Dense_Row row(5);
+  set_literal_row(row, scaled_literal_row({{2, 0, -3, 5, -7}}));
+  // Default cursors are only assigned until they have a live row.
+  std::array<Dense_Row::iterator, 3> cursors;
+  cursors[0] = row.begin();
+  cursors[1] = row.find(2);
+  cursors[2] = row.end();
+  if (cursors[0] != row.begin() || cursors[1].index() != 2
+      || cursors[2] != row.end() || *cursors[0] != coefficient(2)
+      || *cursors[1] != coefficient(-3))
+    return false;
+  --cursors[2];
+  *cursors[1] = coefficient(31);
+  return *cursors[2] == coefficient(-7)
+    && has_values(row, scaled_literal_row({{2, 0, 31, 5, -7}}));
+}
+
+bool
+dense_default_const_iterator_slots_bind_before_use() {
+  Dense_Row row(5);
+  const std::vector<Coefficient> original
+    = scaled_literal_row({{2, 0, -3, 5, -7}});
+  set_literal_row(row, original);
+  const Dense_Row& view = row;
+  std::array<Dense_Row::const_iterator, 3> cursors;
+  cursors[0] = view.begin();
+  cursors[1] = view.find(3);
+  cursors[2] = view.end();
+  if (cursors[0] != view.begin() || *cursors[0] != coefficient(2)
+      || cursors[1].index() != 3 || *cursors[1] != coefficient(5)
+      || cursors[2] != view.end())
+    return false;
+  --cursors[2];
+  const Dense_Row empty;
+  cursors[1] = empty.begin();
+  return cursors[1] == empty.end() && *cursors[2] == coefficient(-7)
+    && has_values(row, original);
+}
+
+bool
+dense_capacity_copy_allocation_failure_preserves_donor() {
+  Dense_Row donor(5, 8);
+  const std::vector<Coefficient> original
+    = scaled_literal_row({{2, 0, -3, 5, -7}});
+  set_literal_row(donor, original);
+  const long outstanding_before = Test_Allocation::outstanding;
+  bool caught = false;
+  Test_Allocation::countdown = 0;
+  try {
+    const Dense_Row attempted(donor, 9);
+  }
+  catch (const std::bad_alloc&) {
+    caught = true;
+  }
+  catch (...) {
+    Test_Allocation::countdown = -1;
+    throw;
+  }
+  const long remaining = Test_Allocation::countdown;
+  Test_Allocation::countdown = -1;
+  if (!caught || remaining != -1
+      || Test_Allocation::outstanding != outstanding_before
+      || !has_values(donor, original))
+    return false;
+  Dense_Row recovered(donor, 9);
+  recovered[0] = coefficient(41);
+  return has_values(recovered, scaled_literal_row({{41, 0, -3, 5, -7}}))
+    && has_values(donor, original);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1318,4 +1576,16 @@ BEGIN_MAIN
   DO_TEST(dense_known_capacity_memory_lower_bounds_and_size_checks);
   DO_TEST(sparse_capacity_compatibility_and_mixed_inequality);
   DO_TEST(dense_vector_iter_swap_transfers_owned_values_independently);
+  DO_TEST(dense_capacity_copy_literal_coefficients);
+  DO_TEST(dense_capacity_copy_outlives_source);
+  DO_TEST(dense_reserved_empty_capacity_copy_regrows_zeroes);
+  DO_TEST(dense_equal_size_assignment_owns_literal_values);
+  DO_TEST(dense_different_size_assignment_replaces_all_values);
+  DO_TEST(dense_self_assignment_retains_owned_coefficients);
+  DO_TEST(dense_empty_assignment_then_regrowth_has_no_stale_values);
+  DO_TEST(dense_chained_assignments_preserve_independent_owners);
+  DO_TEST(dense_vector_assignment_keeps_sibling_coefficients_owned);
+  DO_TEST(dense_default_mutable_iterator_slots_bind_before_use);
+  DO_TEST(dense_default_const_iterator_slots_bind_before_use);
+  DO_TEST(dense_capacity_copy_allocation_failure_preserves_donor);
 END_MAIN
