@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <limits>
 #include <vector>
 #include <string>
 #include <sstream>
@@ -973,6 +974,31 @@ bool checked_rational_stream_sequences_keep_owned_snapshots_and_tail() {
     && second.raw_value() == mpq_class(-7, 4);
 }
 
+
+bool
+overflowing_radix_two_exponent_is_rejected() {
+  mpz_class exponent = 1;
+  exponent <<= std::numeric_limits<unsigned long>::digits;
+  std::istringstream stream("2^^1*^" + exponent.get_str());
+  Checked_Number<mpq_class, Test_Extended_Number_Policy> actual;
+  const Result result = input(actual, stream, ROUND_UP);
+  nout << "exponent=" << exponent << " result=" << result << std::endl;
+  if (result == V_EQ)
+    nout << "incorrectly accepted value=" << actual.raw_value() << std::endl;
+  return result == V_CVT_STR_UNK;
+}
+
+bool
+within_limit_high_radix_exponents_cancel() {
+  const std::string exponent = std::to_string(std::numeric_limits<long>::max());
+  const std::string term = "16^^1*^" + exponent;
+  std::istringstream stream(term + "/" + term);
+  Checked_Number<mpq_class, Test_Extended_Number_Policy> actual;
+  const Result result = input(actual, stream, ROUND_UP);
+  nout << "canceled exponent=" << exponent << " result=" << result << std::endl;
+  return result == V_EQ && actual.raw_value() == 1;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1027,4 +1053,6 @@ BEGIN_MAIN
   DO_TEST(checked_integer_stream_rounding_uses_literal_positive_and_negative_ceilings);
   DO_TEST(checked_stream_failbit_recovery_reinitializes_failed_destinations);
   DO_TEST(checked_rational_stream_sequences_keep_owned_snapshots_and_tail);
+  DO_TEST(overflowing_radix_two_exponent_is_rejected);
+  DO_TEST(within_limit_high_radix_exponents_cancel);
 END_MAIN

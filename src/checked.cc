@@ -311,8 +311,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
         state = EXPONENT;
         PPL_ASSERT(numer.base >= 2);
         const long l_max = C_Integer<long>::max;
-        max_exp_div = static_cast<unsigned long>(l_max) / numer.base;
-        max_exp_rem = static_cast<int>(l_max % static_cast<long>(numer.base));
+        max_exp_div = static_cast<unsigned long>(l_max) / 10;
+        max_exp_rem = static_cast<int>(l_max % 10);
         if (!is.get(c)) {
           return V_CVT_STR_UNK;
         }
