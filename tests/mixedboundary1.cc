@@ -1420,12 +1420,14 @@ native_constraint_strict_upper_bracket(const mpq_class& cutoff,
   if (converted != V_LT || !std::isfinite(output)
       || !(cutoff < exact_value(output)))
     return false;
+  // The lowest finite endpoint has no finite predecessor.  Certify it
+  // directly, avoiding overflowing arithmetic inside std::nextafter under
+  // the active directed rounding mode.
+  if (output == -std::numeric_limits<T>::max())
+    return cutoff < -maximum;
   // std::nextafter is independent of PPL's raw-format successor machinery.
   const T previous
     = std::nextafter(output, -std::numeric_limits<T>::infinity());
-  if (std::isinf(previous))
-    return previous < 0 && cutoff < -maximum
-      && exact_value(output) == -maximum;
   return std::isfinite(previous) && exact_value(previous) < cutoff;
 }
 
