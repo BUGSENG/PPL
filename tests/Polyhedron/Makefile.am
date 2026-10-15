@@ -766,3 +766,6 @@ affinepreimagepending1_SOURCES = affinepreimagepending1.cc
 
 ORIGINAL_TESTS += loadstatus1
 loadstatus1_SOURCES = loadstatus1.cc
+
+ORIGINAL_TESTS += recycledsystems1
+recycledsystems1_SOURCES = recycledsystems1.cc
