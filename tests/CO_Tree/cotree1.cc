@@ -3110,6 +3110,65 @@ advertised_maximum_sequence_count() {
   }
 }
 
+
+class Scoped_Tree_Diagnostic {
+  std::streambuf* original;
+public:
+  explicit Scoped_Tree_Diagnostic(std::ostream& output)
+    : original(std::cout.rdbuf(output.rdbuf())) {
+  }
+  ~Scoped_Tree_Diagnostic() {
+    std::cout.rdbuf(original);
+  }
+};
+
+bool
+tree_debug_dump_tracks_literal_support_after_erase() {
+  CO_Tree tree;
+  std::ostringstream empty;
+  {
+    Scoped_Tree_Diagnostic capture(empty);
+    tree.dump_tree();
+  }
+  if (empty.str() != "(empty tree)\n") {
+    return false;
+  }
+  tree.insert(1, 7);
+  tree.insert(4, -3);
+  tree.insert(9, 0);
+  std::ostringstream inserted;
+  {
+    Scoped_Tree_Diagnostic capture(inserted);
+    tree.dump_tree();
+  }
+  if (inserted.str().find("pair (1,7)") == std::string::npos
+      || inserted.str().find("pair (4,-3)") == std::string::npos
+      || inserted.str().find("pair (9,0)") == std::string::npos) {
+    return false;
+  }
+  tree.erase(4);
+  std::ostringstream erased;
+  {
+    Scoped_Tree_Diagnostic capture(erased);
+    tree.dump_tree();
+  }
+  if (erased.str().find("pair (1,7)") == std::string::npos
+      || erased.str().find("pair (9,0)") == std::string::npos
+      || erased.str().find("pair (4,") != std::string::npos
+      || tree.size() != 2) {
+    return false;
+  }
+  CO_Tree::const_iterator i = tree.begin();
+  if (i == tree.end() || i.index() != 1 || *i != 7) {
+    return false;
+  }
+  ++i;
+  if (i == tree.end() || i.index() != 9 || *i != 0) {
+    return false;
+  }
+  return ++i == tree.end();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -3143,6 +3202,7 @@ BEGIN_MAIN
   DO_TEST(dictionary_cached_end_references_across_mutation);
   DO_TEST(dictionary_sequence_constructor_capacity_boundaries);
   DO_TEST(advertised_maximum_sequence_count);
+  DO_TEST(tree_debug_dump_tracks_literal_support_after_erase);
 END_MAIN
 
 #else // !PPL_USE_SPARSE_MATRIX
