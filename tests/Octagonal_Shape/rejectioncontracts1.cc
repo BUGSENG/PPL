@@ -171,6 +171,48 @@ zero_expansion_preserves_bounded_and_empty_receivers() {
   return true;
 }
 
+
+// All dimensions and denominators are valid. These actions reach the
+// separate documented disequality check rather than an earlier guard.
+bool
+generalized_variable_image_rejects_disequality() {
+  const Linear_Expression expression(A-B+1);
+  const Linear_Expression original(expression);
+  bool ok = true;
+  for (Variable target : {A, B}) {
+    for (int denominator : {-3, -1, 1, 3}) {
+      ok = rejects_without_changing_receiver<TOctagonal_Shape>(
+        [&](TOctagonal_Shape& receiver) {
+          receiver.generalized_affine_image(target, NOT_EQUAL, expression,
+                                             denominator);
+        }) && ok;
+    }
+  }
+  return expression.is_equal_to(original) && ok;
+}
+
+bool
+generalized_expression_image_rejects_disequality() {
+  const Linear_Expression lhs(A+B), rhs(A-B+1);
+  const Linear_Expression original_lhs(lhs), original_rhs(rhs);
+  const bool ok = rejects_without_changing_receiver<TOctagonal_Shape>(
+    [&](TOctagonal_Shape& receiver) {
+      receiver.generalized_affine_image(lhs, NOT_EQUAL, rhs);
+    });
+  return lhs.is_equal_to(original_lhs) && rhs.is_equal_to(original_rhs) && ok;
+}
+
+bool
+generalized_expression_preimage_rejects_disequality() {
+  const Linear_Expression lhs(A+B), rhs(A-B+1);
+  const Linear_Expression original_lhs(lhs), original_rhs(rhs);
+  const bool ok = rejects_without_changing_receiver<TOctagonal_Shape>(
+    [&](TOctagonal_Shape& receiver) {
+      receiver.generalized_affine_preimage(lhs, NOT_EQUAL, rhs);
+    });
+  return lhs.is_equal_to(original_lhs) && rhs.is_equal_to(original_rhs) && ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -182,4 +224,7 @@ BEGIN_MAIN
   DO_TEST(integer_exact_join_rejects_mismatched_dimensions);
   DO_TEST(oversized_expansion_throws_length_error);
   DO_TEST(zero_expansion_preserves_bounded_and_empty_receivers);
+  DO_TEST(generalized_variable_image_rejects_disequality);
+  DO_TEST(generalized_expression_image_rejects_disequality);
+  DO_TEST(generalized_expression_preimage_rejects_disequality);
 END_MAIN

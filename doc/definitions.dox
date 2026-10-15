@@ -1950,6 +1950,13 @@ relations cannot be precisely modeled by only using bounded differences
 or octagonal constraints. The precision of affine preimages is described
 in \ref WR_Affine_Preimage_Precision.
 
+The generalized affine image and preimage overloads of
+\link Parma_Polyhedra_Library::Octagonal_Shape \c Octagonal_Shape \endlink
+accept equality and non-strict inequality relations.
+A strict inequality or disequality relation causes
+<CODE>std::invalid_argument</CODE>, including when the receiver is empty.
+The rejected operation leaves the represented shape unchanged.
+
 \subsection WR_Affine_Preimage_Precision Approximation of Affine Preimages
 
 The exact preimage of the represented post-state set \f$S'\f$ under
