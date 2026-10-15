@@ -227,6 +227,114 @@ test06() {
   return ok;
 }
 
+
+template <typename Operation>
+bool
+bounded_rejection_preserves_input(const C_Polyhedron& original,
+                                 Operation operation) {
+  C_Polyhedron actual(original);
+  bool caught = false;
+  try { operation(actual); }
+  catch (const std::invalid_argument&) { caught = true; }
+  return caught && actual.OK() && actual == original;
+}
+
+bool
+bounded_preimage_rejects_parameters_before_empty_shortcuts() {
+  for (dimension_type dim : {0U, 2U}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const C_Polyhedron original(dim, kind);
+      Linear_Expression oversized(1);
+      oversized.set_space_dimension(dim+1);
+      if (!bounded_rejection_preserves_input(original, [](C_Polyhedron& x) {
+            x.bounded_affine_preimage(Variable(0), Linear_Expression(0), Linear_Expression(1), 0);
+          })
+          || !bounded_rejection_preserves_input(original, [dim](C_Polyhedron& x) {
+            x.bounded_affine_preimage(Variable(dim), Linear_Expression(0), Linear_Expression(1));
+          }))
+        return false;
+      if (dim != 0
+          && (!bounded_rejection_preserves_input(original,
+                 [&oversized](C_Polyhedron& x) {
+                   x.bounded_affine_preimage(Variable(0), oversized, Linear_Expression(1));
+                 })
+              || !bounded_rejection_preserves_input(original,
+                 [&oversized](C_Polyhedron& x) {
+                   x.bounded_affine_preimage(Variable(0), Linear_Expression(0), oversized);
+                 })))
+        return false;
+      C_Polyhedron valid(original);
+      valid.add_space_dimensions_and_embed(1);
+      valid.bounded_affine_preimage(Variable(0), Variable(0),
+                                    Variable(0)+1);
+      if (!valid.OK() || valid != C_Polyhedron(dim+1, kind))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+bounded_preimage_eliminates_a_free_old_coordinate_with_both_signs() {
+  const Variable A(0), B(1);
+  for (int d : {-2, -1, 1, 2}) {
+    C_Polyhedron actual(2);
+    actual.add_constraint(A >= 2); actual.add_constraint(A <= 4);
+    actual.add_constraint(B >= -1); actual.add_constraint(B <= 1);
+    actual.bounded_affine_preimage(A, d*(2*B-1), d*(2*B+1), d);
+    // [2B-1,2B+1] meets [2,4] iff 1/2 <= B <= 5/2.
+    C_Polyhedron literal(2);
+    literal.add_constraint(2*B >= 1); literal.add_constraint(B <= 1);
+    if (!actual.OK() || actual != literal)
+      return false;
+  }
+  return true;
+}
+
+bool
+bounded_preimage_retains_self_dependent_strip_boundaries() {
+  const Variable A(0), B(1);
+  for (int d : {-2, -1, 1, 2}) {
+    C_Polyhedron actual(2);
+    actual.add_constraint(A >= 2); actual.add_constraint(A <= 4);
+    actual.add_constraint(B >= -1); actual.add_constraint(B <= 1);
+    actual.bounded_affine_preimage(A, d*(A+B), d*(A+B+1), d);
+    // [A+B,A+B+1] meets [2,4] iff 1 <= A+B <= 4.
+    C_Polyhedron literal(2);
+    literal.add_constraint(B >= -1); literal.add_constraint(B <= 1);
+    literal.add_constraint(A+B >= 1); literal.add_constraint(A+B <= 4);
+    if (!actual.OK() || actual != literal)
+      return false;
+  }
+  return true;
+}
+
+bool
+bounded_preimage_handles_impossible_and_constant_update_intervals() {
+  const Variable A(0), B(1);
+  for (int d : {-2, -1, 1, 2}) {
+    C_Polyhedron post(2);
+    post.add_constraint(A >= 2); post.add_constraint(A <= 4);
+    post.add_constraint(B >= -1); post.add_constraint(B <= 1);
+    C_Polyhedron actual(post);
+    actual.bounded_affine_preimage(A, Linear_Expression(d),
+                                    Linear_Expression(5*d), d);
+    C_Polyhedron literal(2);
+    literal.add_constraint(B >= -1); literal.add_constraint(B <= 1);
+    if (!actual.OK() || actual != literal)
+      return false;
+    actual = post;
+    actual.bounded_affine_preimage(A, Linear_Expression(5*d),
+                                    Linear_Expression(d), d);
+    if (!actual.OK() || actual != C_Polyhedron(2, EMPTY))
+      return false;
+    actual = post;
+    if (!actual.OK() || actual != post)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -236,4 +344,8 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(test05);
   DO_TEST(test06);
+  DO_TEST(bounded_preimage_rejects_parameters_before_empty_shortcuts);
+  DO_TEST(bounded_preimage_eliminates_a_free_old_coordinate_with_both_signs);
+  DO_TEST(bounded_preimage_retains_self_dependent_strip_boundaries);
+  DO_TEST(bounded_preimage_handles_impossible_and_constant_update_intervals);
 END_MAIN
