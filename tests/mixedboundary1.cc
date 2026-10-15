@@ -1620,6 +1620,33 @@ native_lower_thirds_match_adjacent_rationals() {
   return ok;
 }
 
+
+bool
+finite_rational_integer_singletons() {
+  for (int x : {-7, 0, 9}) {
+    const rt_r_oc singleton{mpq_class(x)};
+    if (!is_singleton_integer(singleton))
+      return false;
+  }
+  for (mpq_class x : {mpq_class(-7, 3), mpq_class(1, 2), mpq_class(19, 2)}) {
+    const rt_r_oc singleton(x);
+    if (is_singleton_integer(singleton))
+      return false;
+  }
+  return true;
+}
+
+bool
+nonsingleton_real_sets_are_not_singleton_integers() {
+  const rt_r_oc empty(EMPTY), universe(UNIVERSE);
+  rt_r_oc open, closed;
+  open.build(i_constraint(GREATER_THAN, 0), i_constraint(LESS_THAN, 1));
+  closed.build(i_constraint(GREATER_OR_EQUAL, 0),
+               i_constraint(LESS_OR_EQUAL, 1));
+  return !is_singleton_integer(empty) && !is_singleton_integer(universe)
+    && !is_singleton_integer(open) && !is_singleton_integer(closed);
+}
+
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -1691,4 +1718,6 @@ BEGIN_MAIN
   DO_TEST(strict_greater_respects_operand_policies);
   DO_TEST(nonstrict_greater_respects_operand_policies);
   DO_TEST(native_lower_thirds_match_adjacent_rationals);
+  DO_TEST(finite_rational_integer_singletons);
+  DO_TEST(nonsingleton_real_sets_are_not_singleton_integers);
 END_MAIN

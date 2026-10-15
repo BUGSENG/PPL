@@ -135,7 +135,7 @@ template <typename T>
 inline typename Enable_If<Is_Singleton<T>::value
                           || Is_Interval<T>::value, bool>::type
 is_singleton_integer(const T& x) {
-  return is_singleton(x) && is_integer(f_lower(x));
+  return f_is_singleton(x) && is_integer(f_lower(x));
 }
 
 template <typename T>
