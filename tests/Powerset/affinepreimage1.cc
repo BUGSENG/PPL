@@ -161,10 +161,114 @@ test03() {
   return ok && ok1;
 }
 
+
+template <typename PH>
+Pointset_Powerset<PH> powerset_preimage_literal_post() {
+  const Variable A(0), B(1), C(2);
+  PH first(3), second(3);
+  first.add_constraint(A >= 0); first.add_constraint(A <= 2);
+  first.add_constraint(B >= 1); first.add_constraint(B <= 3);
+  first.add_constraint(C == 4);
+  second.add_constraint(A >= -4); second.add_constraint(A <= -2);
+  second.add_constraint(B >= -3); second.add_constraint(B <= -1);
+  second.add_constraint(C == -5);
+  Pointset_Powerset<PH> post(3, EMPTY);
+  post.add_disjunct(first); post.add_disjunct(second);
+  return post;
+}
+
+template <typename PH>
+Pointset_Powerset<PH>
+powerset_preimage_literal_result(Relation_Symbol relation, bool negative) {
+  const Variable A(0), B(1), C(2);
+  PH first(3), second(3);
+  first.add_constraint(B >= 1); first.add_constraint(B <= 3);
+  first.add_constraint(C == 4);
+  second.add_constraint(B >= -3); second.add_constraint(B <= -1);
+  second.add_constraint(C == -5);
+  // RHS is (A-2B-3)/2 for -2, or (2B-A+3)/2 for +2.
+  // An existential post-A witness is determined by the lower/upper post bound.
+  if (negative) {
+    if (relation == LESS_OR_EQUAL || relation == EQUAL) {
+      first.add_constraint(A >= 2*B+3); second.add_constraint(A >= 2*B-5);
+    }
+    if (relation == GREATER_OR_EQUAL || relation == EQUAL) {
+      first.add_constraint(A <= 2*B+7); second.add_constraint(A <= 2*B-1);
+    }
+  }
+  else {
+    if (relation == LESS_OR_EQUAL || relation == EQUAL) {
+      first.add_constraint(A <= 2*B+3); second.add_constraint(A <= 2*B+11);
+    }
+    if (relation == GREATER_OR_EQUAL || relation == EQUAL) {
+      first.add_constraint(A >= 2*B-1); second.add_constraint(A >= 2*B+7);
+    }
+  }
+  Pointset_Powerset<PH> expected(3, EMPTY);
+  expected.add_disjunct(first); expected.add_disjunct(second);
+  return expected;
+}
+
+template <typename PH>
+bool powerset_preimage_relations(bool negative, bool equality_only) {
+  const Variable A(0), B(1);
+  const auto post = powerset_preimage_literal_post<PH>();
+  for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL, EQUAL}) {
+    if ((relation == EQUAL) != equality_only) continue;
+    auto actual(post);
+    actual.generalized_affine_preimage(A, relation, 2*B-A+3, negative ? -2 : 2);
+    if (actual != powerset_preimage_literal_result<PH>(relation, negative)
+        || !actual.OK() || post != powerset_preimage_literal_post<PH>()) return false;
+  }
+  return true;
+}
+bool powerset_negative_denominator_preimages_use_existential_post_endpoints() {
+  return powerset_preimage_relations<C_Polyhedron>(true, false)
+    && powerset_preimage_relations<NNC_Polyhedron>(true, false);
+}
+bool powerset_positive_denominator_preimages_reverse_literal_halfspaces() {
+  return powerset_preimage_relations<C_Polyhedron>(false, false)
+    && powerset_preimage_relations<NNC_Polyhedron>(false, false);
+}
+bool powerset_equality_preimages_keep_disjunctive_literal_bands() {
+  return powerset_preimage_relations<C_Polyhedron>(true, true)
+    && powerset_preimage_relations<NNC_Polyhedron>(true, true)
+    && powerset_preimage_relations<C_Polyhedron>(false, true)
+    && powerset_preimage_relations<NNC_Polyhedron>(false, true);
+}
+bool powerset_strict_preimages_distinguish_relation_and_post_endpoint_openness() {
+  const Variable A(0), B(1), C(2);
+  for (bool open_endpoint : {false, true}) {
+    NNC_Polyhedron piece(3);
+    piece.add_constraint(open_endpoint ? A > 0 : A >= 0);
+    piece.add_constraint(A <= 2); piece.add_constraint(B >= 1);
+    piece.add_constraint(B <= 3); piece.add_constraint(C == 4);
+    Pointset_Powerset<NNC_Polyhedron> post(3, EMPTY); post.add_disjunct(piece);
+    for (Relation_Symbol relation : {LESS_OR_EQUAL, LESS_THAN}) {
+      auto actual(post);
+      actual.generalized_affine_preimage(A, relation, 2*B-A+3, -2);
+      NNC_Polyhedron expected_piece(3);
+      expected_piece.add_constraint(B >= 1); expected_piece.add_constraint(B <= 3);
+      expected_piece.add_constraint(C == 4);
+      expected_piece.add_constraint(open_endpoint || relation == LESS_THAN
+                                    ? A > 2*B+3 : A >= 2*B+3);
+      Pointset_Powerset<NNC_Polyhedron> expected(3, EMPTY);
+      expected.add_disjunct(expected_piece);
+      if (actual != expected || !actual.OK()) return false;
+    }
+    if (post.begin()->pointset() != piece) return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
   DO_TEST(test03);
+  DO_TEST(powerset_negative_denominator_preimages_use_existential_post_endpoints);
+  DO_TEST(powerset_positive_denominator_preimages_reverse_literal_halfspaces);
+  DO_TEST(powerset_equality_preimages_keep_disjunctive_literal_bands);
+  DO_TEST(powerset_strict_preimages_distinguish_relation_and_post_endpoint_openness);
 END_MAIN
