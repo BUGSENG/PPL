@@ -239,6 +239,86 @@ test06() {
 
 } // namespace
 
+
+namespace {
+bool generator_only_segment_and_line_histories_have_literal_signed_ray_images() {
+  const Variable A(0),B(1),C(2);
+  for (bool reverse : {false,true}) for (int direction : {-1,1}) {
+    Generator_System points;points.set_space_dimension(3);
+    if (reverse) { points.insert(point(3*A+2*B));points.insert(point(A+2*B)); }
+    else { points.insert(point(A+2*B));points.insert(point(3*A+2*B)); }
+    points.insert(line(C));
+    C_Polyhedron input(points);
+    Generator_System rates;rates.set_space_dimension(3);
+    rates.insert(point(direction*A));const C_Polyhedron velocity(rates);
+    input.time_elapse_assign(velocity);
+    C_Polyhedron expected(3);expected.add_constraint(B==2);
+    expected.add_constraint(direction>0 ? A>=1 : A<=3);
+    if (input!=expected || !input.OK() || velocity!=C_Polyhedron(rates))return false;
+  }
+  return true;
+}
+bool independent_velocity_vertices_generate_the_literal_positive_quadrant() {
+  const Variable A(0),B(1),C(2);
+  for (bool reverse : {false,true}) {
+    Generator_System initial;initial.insert(point(A+2*B+3*C));
+    C_Polyhedron input(initial);
+    Generator_System rates;rates.set_space_dimension(3);
+    rates.insert(point(reverse ? B : A));rates.insert(point(reverse ? A : B));
+    const C_Polyhedron velocity(rates);
+    input.time_elapse_assign(velocity);
+    C_Polyhedron expected(3);expected.add_constraint(A>=1);
+    expected.add_constraint(B>=2);expected.add_constraint(C==3);
+    // lambda=a+b and q=(a,b)/(a+b) realize every nonzero quadrant
+    // displacement; lambda=0 realizes its origin.
+    if (input!=expected || !input.OK() || velocity!=C_Polyhedron(rates))return false;
+  }
+  return true;
+}
+bool signed_time_elapse_preserves_the_initial_open_extreme_that_cannot_be_crossed() {
+  const Variable A(0),B(1);
+  for (bool open_lower : {false,true}) for (bool open_upper : {false,true})
+    for (int direction : {-1,1}) {
+      NNC_Polyhedron input(2);input.add_constraint(B==2);
+      input.add_constraint(open_lower ? A>1 : A>=1);
+      input.add_constraint(open_upper ? A<3 : A<=3);
+      Generator_System rates;rates.set_space_dimension(2);rates.insert(point(direction*A));
+      const NNC_Polyhedron velocity(rates);
+      input.time_elapse_assign(velocity);
+      NNC_Polyhedron expected(2);expected.add_constraint(B==2);
+      if (direction>0)expected.add_constraint(open_lower ? A>1 : A>=1);
+      else expected.add_constraint(open_upper ? A<3 : A<=3);
+      if (input!=expected || !input.OK())return false;
+    }
+  return true;
+}
+bool time_elapse_admission_and_empty_histories_keep_literal_sets() {
+  const Variable A(0);
+  for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
+    C_Polyhedron input(dim,kind);const C_Polyhedron before(input),wrong(dim+1,EMPTY);
+    bool caught=false;try { input.time_elapse_assign(wrong); }
+    catch (const std::invalid_argument&) { caught=true; }
+    if (!caught || input!=before)return false;
+    Generator_System rates;rates.set_space_dimension(dim);rates.insert(point());
+    const C_Polyhedron zero(rates);input.time_elapse_assign(zero);
+    if (input!=before || !input.OK())return false;
+    const C_Polyhedron empty(dim,EMPTY);input.time_elapse_assign(empty);
+    if (!input.is_empty())return false;
+  }
+  C_Polyhedron latent(2);latent.add_constraint(A==1);latent.add_constraint(A==2);
+  C_Polyhedron current(2);current.add_constraint(A>=0);
+  current.time_elapse_assign(latent);
+  if (!current.is_empty() || !latent.is_empty())return false;
+#ifndef DERIVED_TEST
+  C_Polyhedron closed(2);const NNC_Polyhedron open(2);
+  bool caught=false;try { closed.time_elapse_assign(open); }
+  catch (const std::invalid_argument&) { caught=true; }
+  if (!caught || closed!=C_Polyhedron(2))return false;
+#endif // !defined(DERIVED_TEST)
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -246,4 +326,8 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(test05);
   DO_TEST(test06);
+  DO_TEST(generator_only_segment_and_line_histories_have_literal_signed_ray_images);
+  DO_TEST(independent_velocity_vertices_generate_the_literal_positive_quadrant);
+  DO_TEST(signed_time_elapse_preserves_the_initial_open_extreme_that_cannot_be_crossed);
+  DO_TEST(time_elapse_admission_and_empty_histories_keep_literal_sets);
 END_MAIN
