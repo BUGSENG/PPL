@@ -21,6 +21,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <vector>
+#include <array>
+#include <algorithm>
+#include <cctype>
 #include <sstream>
 
 #include "files.hh"
@@ -571,6 +574,355 @@ polyhedron_codec_restores_constraints_added_to_a_generator_history() {
   return decoded.OK() && decoded == refined && source == literal;
 }
 
+
+template <typename System>
+struct Public_System_Codec_Model;
+
+template <>
+struct Public_System_Codec_Model<Constraint_System> {
+  static Constraint_System make(Representation representation) {
+    const Variable A(0), B(1);
+    Constraint_System result(representation);
+    result.insert(2*A == 1);
+    result.insert(B >= -1);
+    result.insert(B <= 2);
+    result.insert(A + B > 0);
+    return result;
+  }
+  static bool matches(const Constraint_System& system) {
+    if (!system.OK() || system.space_dimension() != 2)
+      return false;
+    const Variable A(0), B(1);
+    std::array<bool, 4> seen = {{false, false, false, false}};
+    for (const Constraint& row : system) {
+      const Coefficient& a = row.coefficient(A);
+      const Coefficient& b = row.coefficient(B);
+      const Coefficient& c = row.inhomogeneous_term();
+      unsigned kind;
+      if (row.is_equality() && b == 0 && a != 0 && 2*c == -a)
+        kind = 0;
+      else if (!row.is_equality() && !row.is_strict_inequality()
+               && a == 0 && c > 0 && b == c)
+        kind = 1;
+      else if (!row.is_equality() && !row.is_strict_inequality()
+               && a == 0 && c > 0 && 2*b == -c)
+        kind = 2;
+      else if (row.is_strict_inequality() && c == 0 && a > 0 && a == b)
+        kind = 3;
+      else
+        return false;
+      if (seen.at(kind))
+        return false;
+      seen.at(kind) = true;
+    }
+    return std::all_of(seen.begin(), seen.end(), [](bool value) { return value; });
+  }
+};
+
+template <>
+struct Public_System_Codec_Model<Generator_System> {
+  static Generator_System make(Representation representation) {
+    const Variable A(0), B(1);
+    Generator_System result(closure_point(2*B), representation);
+    result.insert(point(A + 4*B, 2));
+    result.insert(ray(A));
+    result.insert(line(B));
+    return result;
+  }
+  static bool matches(const Generator_System& system) {
+    if (!system.OK() || system.space_dimension() != 2)
+      return false;
+    const Variable A(0), B(1);
+    std::array<bool, 4> seen = {{false, false, false, false}};
+    for (const Generator& row : system) {
+      const Coefficient& a = row.coefficient(A);
+      const Coefficient& b = row.coefficient(B);
+      unsigned kind;
+      if (row.is_line() && a == 0 && b != 0)
+        kind = 0;
+      else if (row.is_ray() && a > 0 && b == 0)
+        kind = 1;
+      else if (row.is_point() && 2*a == row.divisor()
+               && b == 2*row.divisor())
+        kind = 2;
+      else if (row.is_closure_point() && a == 0
+               && b == 2*row.divisor())
+        kind = 3;
+      else
+        return false;
+      if (seen.at(kind))
+        return false;
+      seen.at(kind) = true;
+    }
+    return std::all_of(seen.begin(), seen.end(), [](bool value) { return value; });
+  }
+};
+
+template <>
+struct Public_System_Codec_Model<Congruence_System> {
+  static Congruence_System make(Representation representation) {
+    const Variable A(0), B(1);
+    Congruence_System result(representation);
+    result.insert((A %= 1) / 2);
+    result.insert((A - B %= 0) / 0);
+    return result;
+  }
+  static bool matches(const Congruence_System& system) {
+    if (!system.OK() || system.space_dimension() != 2)
+      return false;
+    const Variable A(0), B(1);
+    std::array<bool, 2> seen = {{false, false}};
+    for (const Congruence& row : system) {
+      const Coefficient& a = row.coefficient(A);
+      const Coefficient& b = row.coefficient(B);
+      const Coefficient& c = row.inhomogeneous_term();
+      unsigned kind;
+      if (row.modulus() == 0 && c == 0 && a != 0 && a == -b)
+        kind = 0;
+      else if (row.modulus() == 2 && b == 0
+               && (a == 1 || a == -1) && (c == 1 || c == -1))
+        kind = 1;
+      else
+        return false;
+      if (seen.at(kind))
+        return false;
+      seen.at(kind) = true;
+    }
+    return seen.at(0) && seen.at(1);
+  }
+};
+
+template <>
+struct Public_System_Codec_Model<Grid_Generator_System> {
+  static Grid_Generator_System make(Representation representation) {
+    const Variable A(0), B(1);
+    Grid_Generator_System result(representation);
+    result.insert(grid_point(A - 2*B, 2));
+    result.insert(parameter(3*A, 2));
+    result.insert(grid_line(B));
+    return result;
+  }
+  static bool matches(const Grid_Generator_System& system) {
+    if (!system.OK() || system.space_dimension() != 2)
+      return false;
+    const Variable A(0), B(1);
+    std::array<bool, 3> seen = {{false, false, false}};
+    for (const Grid_Generator& row : system) {
+      const Coefficient& a = row.coefficient(A);
+      const Coefficient& b = row.coefficient(B);
+      unsigned kind;
+      if (row.is_line() && a == 0 && b != 0)
+        kind = 0;
+      else if (row.is_point() && 2*a == row.divisor()
+               && b == -row.divisor())
+        kind = 1;
+      else if (row.is_parameter() && b == 0
+               && (2*a == 3*row.divisor() || 2*a == -3*row.divisor()))
+        kind = 2;
+      else
+        return false;
+      if (seen.at(kind))
+        return false;
+      seen.at(kind) = true;
+    }
+    return seen.at(0) && seen.at(1) && seen.at(2);
+  }
+};
+
+template <typename System>
+std::string public_system_codec_text(const System& system) {
+  std::ostringstream output;
+  system.ascii_dump(output);
+  return output.str();
+}
+
+template <typename System>
+bool public_system_codec_roundtrip_owns_rows() {
+  for (Representation representation : {DENSE, SPARSE}) {
+    System source = Public_System_Codec_Model<System>::make(representation);
+    if (!Public_System_Codec_Model<System>::matches(source))
+      return false;
+    const std::string record = public_system_codec_text(source);
+    System decoded = Public_System_Codec_Model<System>::make(
+      representation == DENSE ? SPARSE : DENSE);
+    std::istringstream input(record);
+    if (!decoded.ascii_load(input)
+        || decoded.representation() != representation
+        || !Public_System_Codec_Model<System>::matches(decoded))
+      return false;
+    source.clear();
+    if (!source.empty() || source.space_dimension() != 0
+        || !Public_System_Codec_Model<System>::matches(decoded))
+      return false;
+  }
+  return true;
+}
+
+template <typename System>
+bool public_system_codec_consecutive_records_replace_rows() {
+  for (Representation representation : {DENSE, SPARSE}) {
+    const System source = Public_System_Codec_Model<System>::make(representation);
+    const System empty(representation == DENSE ? SPARSE : DENSE);
+    const std::string records = public_system_codec_text(source)
+      + public_system_codec_text(empty) + "RECORDS_END";
+    System decoded;
+    std::istringstream input(records);
+    if (!decoded.ascii_load(input)
+        || !Public_System_Codec_Model<System>::matches(decoded)
+        || !decoded.ascii_load(input) || !decoded.OK() || !decoded.empty()
+        || decoded.space_dimension() != 0
+        || decoded.representation() != empty.representation())
+      return false;
+    std::string tail;
+    if (!(input >> tail) || tail != "RECORDS_END")
+      return false;
+    std::istringstream again(public_system_codec_text(source));
+    if (!decoded.ascii_load(again)
+        || !Public_System_Codec_Model<System>::matches(decoded))
+      return false;
+  }
+  return true;
+}
+
+struct Public_System_Codec_Token {
+  std::size_t first;
+  std::size_t last;
+  std::string value;
+};
+
+std::vector<Public_System_Codec_Token>
+public_system_codec_tokens(const std::string& text) {
+  std::vector<Public_System_Codec_Token> tokens;
+  std::size_t position = 0;
+  while (position != text.size()) {
+    if (std::isspace(static_cast<unsigned char>(text.at(position)))) {
+      ++position;
+      continue;
+    }
+    const std::size_t first = position;
+    do {
+      ++position;
+    } while (position != text.size()
+             && !std::isspace(static_cast<unsigned char>(text.at(position))));
+    tokens.push_back({first, position, text.substr(first, position - first)});
+  }
+  return tokens;
+}
+
+bool public_system_codec_header_matches(
+  const std::vector<Public_System_Codec_Token>& tokens, bool linear) {
+  if (linear)
+    return tokens.size() > 9 && tokens.at(0).value == "topology"
+      && tokens.at(3).value == "x"
+      && tokens.at(7).value == "index_first_pending";
+  return tokens.size() > 4 && tokens.at(1).value == "x";
+}
+
+template <typename System>
+bool public_system_codec_fragment_is_rejected(const std::string& text) {
+  System fresh;
+  std::istringstream input(text);
+  // No state or rollback guarantee is assumed after this public failure.
+  return !fresh.ascii_load(input);
+}
+
+template <typename System>
+bool public_system_codec_rejects_lexical_headers(bool linear) {
+  for (Representation representation : {DENSE, SPARSE}) {
+    const System source = Public_System_Codec_Model<System>::make(representation);
+    if (!Public_System_Codec_Model<System>::matches(source))
+      return false;
+    const std::string text = public_system_codec_text(source);
+    const auto tokens = public_system_codec_tokens(text);
+    if (!public_system_codec_header_matches(tokens, linear))
+      return false;
+    const std::size_t header_tokens = linear ? 9 : 4;
+    for (std::size_t field = 0; field != header_tokens; ++field) {
+      const auto& token = tokens.at(field);
+      std::string malformed = text;
+      malformed.replace(token.first, token.last - token.first,
+                        "INVALID_RECORD_TOKEN");
+      if (!public_system_codec_fragment_is_rejected<System>(malformed))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename System>
+bool public_system_codec_rejects_mandatory_prefixes(bool linear) {
+  for (Representation representation : {DENSE, SPARSE}) {
+    const System source = Public_System_Codec_Model<System>::make(representation);
+    if (!Public_System_Codec_Model<System>::matches(source))
+      return false;
+    const std::string text = public_system_codec_text(source);
+    const auto tokens = public_system_codec_tokens(text);
+    if (!public_system_codec_header_matches(tokens, linear))
+      return false;
+    const std::size_t header_tokens = linear ? 9 : 4;
+    // Each prefix lacks a required header token or the first required row.
+    for (std::size_t field = 0; field <= header_tokens; ++field) {
+      if (!public_system_codec_fragment_is_rejected<System>(
+            text.substr(0, tokens.at(field).first)))
+        return false;
+    }
+    // The final row's topology/kind/modulus token is also mandatory.
+    if (!public_system_codec_fragment_is_rejected<System>(
+          text.substr(0, tokens.back().first)))
+      return false;
+  }
+  return true;
+}
+
+bool constraint_system_codec_owns_literal_affine_rows() {
+  return public_system_codec_roundtrip_owns_rows<Constraint_System>();
+}
+bool generator_system_codec_owns_literal_point_recession_rows() {
+  return public_system_codec_roundtrip_owns_rows<Generator_System>();
+}
+bool congruence_system_codec_owns_literal_odd_diagonal_rows() {
+  return public_system_codec_roundtrip_owns_rows<Congruence_System>();
+}
+bool grid_generator_system_codec_owns_literal_rational_period_rows() {
+  return public_system_codec_roundtrip_owns_rows<Grid_Generator_System>();
+}
+bool constraint_system_codec_consumes_consecutive_records() {
+  return public_system_codec_consecutive_records_replace_rows<Constraint_System>();
+}
+bool generator_system_codec_consumes_consecutive_records() {
+  return public_system_codec_consecutive_records_replace_rows<Generator_System>();
+}
+bool congruence_system_codec_consumes_consecutive_records() {
+  return public_system_codec_consecutive_records_replace_rows<Congruence_System>();
+}
+bool grid_generator_system_codec_consumes_consecutive_records() {
+  return public_system_codec_consecutive_records_replace_rows<Grid_Generator_System>();
+}
+bool constraint_system_codec_rejects_invalid_header_tokens() {
+  return public_system_codec_rejects_lexical_headers<Constraint_System>(true);
+}
+bool generator_system_codec_rejects_invalid_header_tokens() {
+  return public_system_codec_rejects_lexical_headers<Generator_System>(true);
+}
+bool congruence_system_codec_rejects_invalid_header_tokens() {
+  return public_system_codec_rejects_lexical_headers<Congruence_System>(false);
+}
+bool grid_generator_system_codec_rejects_invalid_header_tokens() {
+  return public_system_codec_rejects_lexical_headers<Grid_Generator_System>(true);
+}
+bool constraint_system_codec_rejects_incomplete_mandatory_records() {
+  return public_system_codec_rejects_mandatory_prefixes<Constraint_System>(true);
+}
+bool generator_system_codec_rejects_incomplete_mandatory_records() {
+  return public_system_codec_rejects_mandatory_prefixes<Generator_System>(true);
+}
+bool congruence_system_codec_rejects_incomplete_mandatory_records() {
+  return public_system_codec_rejects_mandatory_prefixes<Congruence_System>(false);
+}
+bool grid_generator_system_codec_rejects_incomplete_mandatory_records() {
+  return public_system_codec_rejects_mandatory_prefixes<Grid_Generator_System>(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -592,4 +944,20 @@ BEGIN_MAIN
   DO_TEST(polyhedron_codec_rejects_unknown_section_and_cache_tokens);
   DO_TEST(polyhedron_codec_replaces_nonempty_domains_and_leaves_the_next_record);
   DO_TEST(polyhedron_codec_restores_constraints_added_to_a_generator_history);
+  DO_TEST(constraint_system_codec_owns_literal_affine_rows);
+  DO_TEST(generator_system_codec_owns_literal_point_recession_rows);
+  DO_TEST(congruence_system_codec_owns_literal_odd_diagonal_rows);
+  DO_TEST(grid_generator_system_codec_owns_literal_rational_period_rows);
+  DO_TEST(constraint_system_codec_consumes_consecutive_records);
+  DO_TEST(generator_system_codec_consumes_consecutive_records);
+  DO_TEST(congruence_system_codec_consumes_consecutive_records);
+  DO_TEST(grid_generator_system_codec_consumes_consecutive_records);
+  DO_TEST(constraint_system_codec_rejects_invalid_header_tokens);
+  DO_TEST(generator_system_codec_rejects_invalid_header_tokens);
+  DO_TEST(congruence_system_codec_rejects_invalid_header_tokens);
+  DO_TEST(grid_generator_system_codec_rejects_invalid_header_tokens);
+  DO_TEST(constraint_system_codec_rejects_incomplete_mandatory_records);
+  DO_TEST(generator_system_codec_rejects_incomplete_mandatory_records);
+  DO_TEST(congruence_system_codec_rejects_incomplete_mandatory_records);
+  DO_TEST(grid_generator_system_codec_rejects_incomplete_mandatory_records);
 END_MAIN
