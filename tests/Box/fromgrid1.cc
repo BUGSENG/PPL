@@ -488,6 +488,67 @@ test16() {
   return ok;
 }
 
+
+bool
+box_of_grid_degenerate_states_preserves_ambient_dimension() {
+  for (dimension_type dim : {0U, 1U, 4U}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const Grid grid(dim, kind);
+      const TBox box(grid);
+      if (!box.OK() || !grid.OK() || box.space_dimension() != dim
+          || C_Polyhedron(box) != C_Polyhedron(dim, kind))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+box_of_a_correlated_lattice_has_free_varying_coordinates() {
+  const Variable A(0), B(1), C(2);
+  Grid_Generator_System rows;
+  rows.insert(grid_point(2*A-B+3*C));
+  rows.insert(parameter(3*A+6*B));
+  const Grid grid(rows), saved(grid);
+  const TBox box(grid);
+  C_Polyhedron literal(3);
+  literal.add_constraint(C == 3);
+  return box.OK() && C_Polyhedron(box) == literal && grid == saved
+    && !box.constrains(A) && !box.constrains(B);
+}
+
+bool
+box_of_lattice_and_line_directions_retains_only_fixed_coordinates() {
+  const Variable A(0), B(1), C(2), D(3);
+  Grid_Generator_System rows;
+  rows.insert(grid_point(2*A+B-3*C+4*D));
+  rows.insert(parameter(3*A+B));
+  rows.insert(parameter(3*A-B));
+  rows.insert(grid_line(C));
+  const Grid grid(rows);
+  const TBox box(grid);
+  C_Polyhedron literal(4);
+  literal.add_constraint(D == 4);
+  return box.OK() && C_Polyhedron(box) == literal
+    && !box.constrains(A) && !box.constrains(B) && !box.constrains(C);
+}
+
+bool
+dyadic_singleton_grid_box_roundtrips_without_losing_coordinates() {
+  const Variable A(0), B(1), C(2);
+  Grid_Generator_System rows;
+  rows.insert(grid_point(5*A-3*B+2*C, 2));
+  const Grid source(rows);
+  const TBox box(source);
+  C_Polyhedron literal(3);
+  literal.add_constraint(2*A == 5);
+  literal.add_constraint(2*B == -3);
+  literal.add_constraint(C == 1);
+  const Grid recovered(box);
+  return box.OK() && recovered.OK() && C_Polyhedron(box) == literal
+    && recovered == source;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -507,4 +568,8 @@ BEGIN_MAIN
   DO_TEST(test14);
   DO_TEST(test15);
   DO_TEST(test16);
+  DO_TEST(box_of_grid_degenerate_states_preserves_ambient_dimension);
+  DO_TEST(box_of_a_correlated_lattice_has_free_varying_coordinates);
+  DO_TEST(box_of_lattice_and_line_directions_retains_only_fixed_coordinates);
+  DO_TEST(dyadic_singleton_grid_box_roundtrips_without_losing_coordinates);
 END_MAIN
