@@ -172,7 +172,9 @@ test07() {
              == (Poly_Con_Relation::is_included()
                  && Poly_Con_Relation::saturates())
              && gr.relation_with(2*A < 1)
-             == Poly_Con_Relation::is_disjoint()
+             // The point lies on 2*A == 1, outside the strict halfspace.
+             == (Poly_Con_Relation::is_disjoint()
+                 && Poly_Con_Relation::saturates())
              && gr.relation_with(2*A >= 1)
              == (Poly_Con_Relation::is_included()
                  && Poly_Con_Relation::saturates()));
@@ -193,7 +195,9 @@ test08() {
   bool ok = (gr.relation_with(10*A == 1)
              == Poly_Con_Relation::is_disjoint()
              && gr.relation_with(Linear_Expression(10) > 10)
-             == Poly_Con_Relation::is_disjoint());
+             // Every point lies on 10 == 10; no point satisfies 10 > 10.
+             == (Poly_Con_Relation::is_disjoint()
+                 && Poly_Con_Relation::saturates()));
 
   return ok;
 }
