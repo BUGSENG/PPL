@@ -320,3 +320,6 @@ linearelimination1_SOURCES = linearelimination1.cc
 
 TESTS += lazyemptyjoin1
 lazyemptyjoin1_SOURCES = lazyemptyjoin1.cc
+
+TESTS += certificatehistories1
+certificatehistories1_SOURCES = certificatehistories1.cc
