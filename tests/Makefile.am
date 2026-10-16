@@ -303,3 +303,7 @@ TESTS += boxasymmetriclonglong1
 check_PROGRAMS += boxasymmetriclonglong1
 boxasymmetriclonglong1_SOURCES = boxasymmetriclonglong1.cc
 boxasymmetriclonglong1_LDADD = $(float1_LDADD)
+TESTS += polyhedronpendinguniverse1
+check_PROGRAMS += polyhedronpendinguniverse1
+polyhedronpendinguniverse1_SOURCES = polyhedronpendinguniverse1.cc
+polyhedronpendinguniverse1_LDADD = $(float1_LDADD)
