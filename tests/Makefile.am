@@ -298,3 +298,8 @@ TESTS += linearsystemsortedqueries1
 check_PROGRAMS += linearsystemsortedqueries1
 linearsystemsortedqueries1_SOURCES = linearsystemsortedqueries1.cc
 linearsystemsortedqueries1_LDADD = $(float1_LDADD)
+
+TESTS += boxasymmetriclonglong1
+check_PROGRAMS += boxasymmetriclonglong1
+boxasymmetriclonglong1_SOURCES = boxasymmetriclonglong1.cc
+boxasymmetriclonglong1_LDADD = $(float1_LDADD)
