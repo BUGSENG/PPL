@@ -739,6 +739,8 @@ MOSTLYCLEANFILES = \
 ascii_dump_load1.dat \
 ascii_dump_load2.dat \
 ascii_dump_load3.dat \
+nnc_ascii_dump_load1.dat \
+nnc_ascii_dump_load2.dat \
 densematrix1.dat \
 linearsystem1.dat \
 writegensys1.dat \

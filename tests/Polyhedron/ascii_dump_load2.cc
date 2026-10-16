@@ -31,9 +31,15 @@ using std::ios_base;
 
 namespace {
 
+// The closed and NNC variants run concurrently in the same directory.
+#ifdef DERIVED_TEST
+const char* const my_file = "nnc_ascii_dump_load2.dat";
+#else
+const char* const my_file = "ascii_dump_load2.dat";
+#endif // defined(DERIVED_TEST)
+
 bool
 test01() {
-  const char* my_file = "ascii_dump_load2.dat";
   fstream f;
   open(f, my_file, ios_base::out);
   f << "space_dim 2\n"
@@ -50,7 +56,6 @@ test01() {
 
 bool
 test02() {
-  const char* my_file = "ascii_dump_load2.dat";
   fstream f;
   open(f, my_file, ios_base::out);
   f << "space_dim 2\n"
@@ -67,7 +72,6 @@ test02() {
 
 bool
 test03() {
-  const char* my_file = "ascii_dump_load2.dat";
   fstream f;
   open(f, my_file, ios_base::out);
   f << "space_dim 2\n"
@@ -84,7 +88,6 @@ test03() {
 
 bool
 test04() {
-  const char* my_file = "ascii_dump_load2.dat";
   fstream f;
   open(f, my_file, ios_base::out);
   f << "space_dim 2\n"
@@ -101,7 +104,6 @@ test04() {
 
 bool
 test05() {
-  const char* my_file = "ascii_dump_load2.dat";
   Variable A(0);
   Variable B(1);
 
