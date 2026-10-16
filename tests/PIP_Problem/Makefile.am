@@ -54,6 +54,7 @@ $(top_builddir)/src/libppl.la \
 TESTS = \
 ascii_dump_load1 \
 boundedcontexts1 \
+contextrefinement1 \
 exceptions1 \
 pipproblem1 pipproblem2 pipproblem3 \
 weightwatch1
@@ -69,6 +70,8 @@ BUGS =
 ascii_dump_load1_SOURCES = ascii_dump_load1.cc
 
 boundedcontexts1_SOURCES = boundedcontexts1.cc
+
+contextrefinement1_SOURCES = contextrefinement1.cc
 
 exceptions1_SOURCES = exceptions1.cc
 

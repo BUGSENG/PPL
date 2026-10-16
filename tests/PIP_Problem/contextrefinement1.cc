@@ -1,0 +1,239 @@
+/* Test incremental PIP contexts with local artificial parameters.
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include "ppl_test.hh"
+
+#include <array>
+#include <stdexcept>
+#include <vector>
+
+namespace {
+
+enum class History { UPPER_HALF, LOWER_HALF, IMPLIED_ROWS };
+
+Constraint_System initial_rows() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  Constraint_System rows;
+  for (const Variable variable : {x, y, z, p, q}) {
+    rows.insert(variable >= 0);
+    rows.insert(variable <= 6);
+  }
+  rows.insert(x+y+z <= 10);
+  rows.insert(3*x-y >= p-q+1);
+  rows.insert(2*y+z >= p+q);
+  rows.insert(x+z <= q+3);
+  return rows;
+}
+
+Constraint pending_row(History history, int stage) {
+  const Variable p(3), q(4);
+  if (history == History::UPPER_HALF)
+    return stage == 1 ? p <= q : stage == 2 ? p+q >= 4 : p >= q;
+  if (history == History::LOWER_HALF)
+    return stage == 1 ? p >= q : stage == 2 ? p+q <= 6 : p <= 4;
+  return stage == 1 ? p+q <= 12 : stage == 2 ? p <= 6 : 2*p+q <= 12;
+}
+
+// These scalar predicates are independent of Constraint encoding and PIP.
+// Every parameter and unknown is explicitly bounded in [0,6].
+bool in_context(History history, int stage, int p, int q) {
+  if (history == History::UPPER_HALF)
+    return (stage < 1 || p <= q) && (stage < 2 || p+q >= 4)
+      && (stage < 3 || p >= q);
+  if (history == History::LOWER_HALF)
+    return (stage < 1 || p >= q) && (stage < 2 || p+q <= 6)
+      && (stage < 3 || p <= 4);
+  return (stage < 1 || p+q <= 12) && (stage < 2 || p <= 6)
+    && (stage < 3 || 2*p+q <= 12);
+}
+
+bool admitted(int x, int y, int z, int p, int q) {
+  return x+y+z <= 10 && 3*x-y >= p-q+1
+    && 2*y+z >= p+q && x+z <= q+3;
+}
+
+Coefficient value(const Linear_Expression& expression,
+                    const std::vector<Coefficient>& parameters) {
+  Coefficient result = expression.inhomogeneous_term();
+  for (auto i = expression.begin(), end = expression.end(); i != end; ++i)
+    result += *i * parameters.at(i.variable().id());
+  return result;
+}
+
+bool tree_value(const PIP_Tree_Node* node, std::vector<Coefficient> parameters,
+                  std::array<Coefficient, 3>& answer) {
+  if (node == nullptr)
+    return false;
+  for (auto i = node->art_parameter_begin(), end = node->art_parameter_end();
+       i != end; ++i) {
+    const Coefficient numerator = value(*i, parameters);
+    const Coefficient& denominator = i->denominator();
+    if (denominator <= 0)
+      throw std::runtime_error("nonpositive artificial parameter denominator");
+    Coefficient quotient = numerator/denominator;
+    if (numerator < 0 && numerator%denominator != 0)
+      --quotient;
+    parameters.push_back(quotient);
+  }
+  bool guard = true;
+  for (const Constraint& constraint : node->constraints()) {
+    const Coefficient evaluated = value(Linear_Expression(constraint.expression()),
+                                         parameters);
+    if (constraint.is_equality() ? evaluated != 0
+        : constraint.is_strict_inequality() ? evaluated <= 0 : evaluated < 0) {
+      guard = false;
+      break;
+    }
+  }
+  if (const PIP_Decision_Node* decision = node->as_decision())
+    return tree_value(decision->child_node(guard), parameters, answer);
+  if (!guard)
+    return false;
+  const PIP_Solution_Node* solution = node->as_solution();
+  if (solution == nullptr)
+    throw std::runtime_error("unknown PIP node kind");
+  for (std::size_t i = 0; i != answer.size(); ++i)
+    answer.at(i) = value(solution->parametric_values(Variable(i)), parameters);
+  return true;
+}
+
+bool compare_with_fresh_and_literal(PIP_Problem& incremental,
+                                      const Constraint_System& rows,
+                                      History history, int stage,
+                                      PIP_Problem::Control_Parameter_Value cutting,
+                                      PIP_Problem::Control_Parameter_Value pivot) {
+  const Variable p(3), q(4);
+  const Variables_Set parameters(p, q);
+  PIP_Problem fresh(5, rows.begin(), rows.end(), parameters);
+  fresh.set_control_parameter(cutting);
+  fresh.set_control_parameter(pivot);
+  // Tree views are borrowed from the still-live PIP_Problem objects.
+  // No pointer is retained across the subsequent incremental mutation.
+  const PIP_Tree cached_tree = incremental.optimizing_solution();
+  const PIP_Tree fresh_tree = fresh.optimizing_solution();
+  if (cached_tree == nullptr || fresh_tree == nullptr
+      || !incremental.OK() || !fresh.OK()
+      || !cached_tree->OK() || !fresh_tree->OK())
+    return false;
+  unsigned feasible_pairs = 0;
+  for (int pv = 0; pv <= 6; ++pv) {
+    for (int qv = 0; qv <= 6; ++qv) {
+      if (!in_context(history, stage, pv, qv)) {
+        // The symbolic trees may omit their initial context. Fix public
+        // copies instead of querying a tree outside that context.
+        PIP_Problem fixed_cached(incremental), fixed_fresh(fresh);
+        for (PIP_Problem* fixed : {&fixed_cached, &fixed_fresh}) {
+          fixed->add_constraint(p == pv);
+          fixed->add_constraint(q == qv);
+          if (fixed->solve() != UNFEASIBLE_PIP_PROBLEM
+              || fixed->solution() != nullptr || !fixed->OK())
+            return false;
+        }
+        continue;
+      }
+      bool expected_feasible = false;
+      std::array<Coefficient, 3> expected = {{0, 0, 0}};
+      for (int x = 0; x <= 6 && !expected_feasible; ++x) {
+        for (int y = 0; y <= 6 && !expected_feasible; ++y) {
+          for (int z = 0; z <= 6; ++z) {
+            if (admitted(x, y, z, pv, qv)) {
+              expected_feasible = true;
+              expected = {{x, y, z}};
+              break;
+            }
+          }
+        }
+      }
+      std::vector<Coefficient> input(5);
+      input.at(p.id()) = pv;
+      input.at(q.id()) = qv;
+      std::array<Coefficient, 3> cached_answer = {{0, 0, 0}};
+      std::array<Coefficient, 3> fresh_answer = {{0, 0, 0}};
+      const bool cached_feasible = tree_value(cached_tree, input, cached_answer);
+      const bool fresh_feasible = tree_value(fresh_tree, input, fresh_answer);
+      if (cached_feasible != expected_feasible
+          || fresh_feasible != expected_feasible
+          || (expected_feasible
+              && (cached_answer != expected || fresh_answer != expected))) {
+        nout << "history=" << static_cast<int>(history) << " stage=" << stage
+             << " p=" << pv << " q=" << qv << " expected=" << expected_feasible
+             << " cached=" << cached_feasible << " fresh=" << fresh_feasible
+             << std::endl;
+        return false;
+      }
+      feasible_pairs += expected_feasible ? 1U : 0U;
+    }
+  }
+  const std::array<std::array<unsigned, 4>, 3> expected_counts
+    = {{{{48, 28, 22, 5}}, {{48, 27, 15, 13}}, {{48, 48, 48, 36}}}};
+  nout << "history=" << static_cast<int>(history) << " stage=" << stage
+       << " feasible parameter pairs=" << feasible_pairs << std::endl;
+  return feasible_pairs == expected_counts.at(static_cast<std::size_t>(history))
+                            .at(static_cast<std::size_t>(stage))
+    && incremental.space_dimension() == 5
+    && incremental.parameter_space_dimensions() == parameters
+    && incremental.get_control_parameter(PIP_Problem::CUTTING_STRATEGY) == cutting
+    && incremental.get_control_parameter(PIP_Problem::PIVOT_ROW_STRATEGY) == pivot
+    && incremental.OK();
+}
+
+bool check_history(History history) {
+  const Variable p(3), q(4);
+  for (const auto cutting : {PIP_Problem::CUTTING_STRATEGY_FIRST,
+                             PIP_Problem::CUTTING_STRATEGY_DEEPEST,
+                             PIP_Problem::CUTTING_STRATEGY_ALL}) {
+    for (const auto pivot : {PIP_Problem::PIVOT_ROW_STRATEGY_FIRST,
+                             PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN}) {
+      Constraint_System rows = initial_rows();
+      PIP_Problem incremental(5, rows.begin(), rows.end(), Variables_Set(p, q));
+      incremental.set_control_parameter(cutting);
+      incremental.set_control_parameter(pivot);
+      for (int stage = 0; stage != 4; ++stage) {
+        if (stage != 0) {
+          const Constraint cut = pending_row(history, stage);
+          rows.insert(cut);
+          incremental.add_constraint(cut);
+        }
+        if (!compare_with_fresh_and_literal(incremental, rows, history, stage,
+                                              cutting, pivot))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool pending_parameter_halfspaces_preserve_floor_guard_regions() {
+  return check_history(History::UPPER_HALF);
+}
+bool pending_opposite_parameter_context_preserves_floor_regions() {
+  return check_history(History::LOWER_HALF);
+}
+bool implied_pending_parameter_rows_preserve_nonredundant_guards() {
+  return check_history(History::IMPLIED_ROWS);
+}
+
+} // namespace
+
+BEGIN_MAIN
+  DO_TEST(pending_parameter_halfspaces_preserve_floor_guard_regions);
+  DO_TEST(pending_opposite_parameter_context_preserves_floor_regions);
+  DO_TEST(implied_pending_parameter_rows_preserve_nonredundant_guards);
+END_MAIN
