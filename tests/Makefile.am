@@ -140,7 +140,6 @@ EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
 .PHONY: check-ocaml-unsigned-types
 check-local: check-ocaml-unsigned-types
 check-ocaml-unsigned-types: ocaml_integer_conversion1
-
 	@for mode in SIGNED FLOAT; do \
 	  if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) \
 	      $(AM_CXXFLAGS) $(CXXFLAGS) -DNDEBUG \
