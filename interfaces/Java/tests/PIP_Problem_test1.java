@@ -35,6 +35,16 @@ public class PIP_Problem_test1 {
         }
     }
 
+    private static class Finalizable_PIP_Problem extends PIP_Problem {
+        Finalizable_PIP_Problem() {
+            super(0);
+        }
+
+        void finalize_explicitly() {
+            super.finalize();
+        }
+    }
+
     // This code tests the PIP_Problem methods.
     public static boolean test01() {
         Variable A = new Variable(0);
@@ -483,6 +493,21 @@ public class PIP_Problem_test1 {
         finally {
             pip.free();
         }
+    }
+
+    public static boolean test06() {
+        Finalizable_PIP_Problem pip = new Finalizable_PIP_Problem();
+        boolean ok;
+        try {
+            ok = (pip.space_dimension() == 0);
+        }
+        finally {
+            pip.free();
+        }
+        // Resolve the native finalizer synchronously after free() nulls its
+        // pointer. This checks linkage without relying on garbage collection.
+        pip.finalize_explicitly();
+        return ok;
     }
 
     public static void main(String[] args) {

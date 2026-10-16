@@ -1694,7 +1694,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_free
 }
 
 JNIEXPORT void JNICALL
-Java_parma_1polyhedra_1library_PIP_1_problem_finalize
+Java_parma_1polyhedra_1library_PIP_1Problem_finalize
 (JNIEnv* env, jobject j_this) {
   PIP_Problem* pip = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this));
   if (!is_java_marked(env, j_this))
