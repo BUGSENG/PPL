@@ -251,3 +251,8 @@ TESTS += h79copyassignment1
 check_PROGRAMS += h79copyassignment1
 h79copyassignment1_SOURCES = h79copyassignment1.cc
 h79copyassignment1_LDADD = $(float1_LDADD)
+
+TESTS += linearsystemremovalhistories1
+check_PROGRAMS += linearsystemremovalhistories1
+linearsystemremovalhistories1_SOURCES = linearsystemremovalhistories1.cc
+linearsystemremovalhistories1_LDADD = $(float1_LDADD)
