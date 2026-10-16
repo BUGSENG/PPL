@@ -57,6 +57,9 @@ public:
   //! Copy constructor.
   H79_Certificate(const H79_Certificate& y);
 
+  //! Copy assignment operator.
+  H79_Certificate& operator=(const H79_Certificate& y) = default;
+
   //! Destructor.
   ~H79_Certificate();
 

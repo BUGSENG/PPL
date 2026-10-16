@@ -246,3 +246,8 @@ TESTS += swappingvectorerase1
 check_PROGRAMS += swappingvectorerase1
 swappingvectorerase1_SOURCES = swappingvectorerase1.cc
 swappingvectorerase1_LDADD = $(float1_LDADD)
+
+TESTS += h79copyassignment1
+check_PROGRAMS += h79copyassignment1
+h79copyassignment1_SOURCES = h79copyassignment1.cc
+h79copyassignment1_LDADD = $(float1_LDADD)
