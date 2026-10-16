@@ -265,3 +265,7 @@ TESTS += mixedrowdeletionhistories1
 check_PROGRAMS += mixedrowdeletionhistories1
 mixedrowdeletionhistories1_SOURCES = mixedrowdeletionhistories1.cc
 mixedrowdeletionhistories1_LDADD = $(float1_LDADD)
+TESTS += matrixdecisions1
+check_PROGRAMS += matrixdecisions1
+matrixdecisions1_SOURCES = matrixdecisions1.cc
+matrixdecisions1_LDADD = $(float1_LDADD)
