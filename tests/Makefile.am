@@ -269,3 +269,7 @@ TESTS += matrixdecisions1
 check_PROGRAMS += matrixdecisions1
 matrixdecisions1_SOURCES = matrixdecisions1.cc
 matrixdecisions1_LDADD = $(float1_LDADD)
+TESTS += productandguarddecisions1
+check_PROGRAMS += productandguarddecisions1
+productandguarddecisions1_SOURCES = productandguarddecisions1.cc
+productandguarddecisions1_LDADD = $(float1_LDADD)
