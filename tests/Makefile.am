@@ -223,3 +223,9 @@ TESTS += coefficientiteratorconversion1
 check_PROGRAMS += coefficientiteratorconversion1
 coefficientiteratorconversion1_SOURCES = coefficientiteratorconversion1.cc
 coefficientiteratorconversion1_LDADD = $(float1_LDADD)
+
+# Check resized Constraint copies against literal coefficient-prefix models.
+TESTS += constraintresizedcopies1
+check_PROGRAMS += constraintresizedcopies1
+constraintresizedcopies1_SOURCES = constraintresizedcopies1.cc
+constraintresizedcopies1_LDADD = $(float1_LDADD)

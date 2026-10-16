@@ -187,6 +187,19 @@ inline
 Constraint::Constraint(const Constraint& c, const dimension_type space_dim)
   : expr(c.expr, c.is_necessarily_closed() ? space_dim : (space_dim + 1)),
     kind_(c.kind_), topology_(c.topology_) {
+  const dimension_type old_space_dim = c.space_dimension();
+  if (is_not_necessarily_closed()) {
+    if (space_dim > old_space_dim) {
+      expr.swap_space_dimensions(Variable(space_dim), Variable(old_space_dim));
+    }
+    else if (space_dim < old_space_dim) {
+      expr.set_coefficient(Variable(space_dim),
+                           c.expr.coefficient(Variable(old_space_dim)));
+    }
+  }
+  if (space_dim < old_space_dim) {
+    strong_normalize();
+  }
   PPL_ASSERT(space_dimension() == space_dim);
   PPL_ASSERT(OK());
 }
@@ -196,6 +209,19 @@ Constraint::Constraint(const Constraint& c, const dimension_type space_dim,
                        const Representation r)
   : expr(c.expr, c.is_necessarily_closed() ? space_dim : (space_dim + 1), r),
     kind_(c.kind_), topology_(c.topology_) {
+  const dimension_type old_space_dim = c.space_dimension();
+  if (is_not_necessarily_closed()) {
+    if (space_dim > old_space_dim) {
+      expr.swap_space_dimensions(Variable(space_dim), Variable(old_space_dim));
+    }
+    else if (space_dim < old_space_dim) {
+      expr.set_coefficient(Variable(space_dim),
+                           c.expr.coefficient(Variable(old_space_dim)));
+    }
+  }
+  if (space_dim < old_space_dim) {
+    strong_normalize();
+  }
   PPL_ASSERT(space_dimension() == space_dim);
   PPL_ASSERT(OK());
 }

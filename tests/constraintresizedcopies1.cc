@@ -1,0 +1,172 @@
+/* Test resized copies of public coefficient objects.
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include "ppl_test.hh"
+
+namespace {
+
+template <typename Object>
+Object
+resized_copy(const Object& source, dimension_type dimension,
+             Representation representation, bool force_representation) {
+  return force_representation ? Object(source, dimension, representation)
+    : Object(source, dimension);
+}
+
+Representation
+opposite(Representation representation) {
+  return representation == DENSE ? SPARSE : DENSE;
+}
+
+bool
+check_copies(const Constraint& source, dimension_type dimension,
+             const Constraint& expected) {
+  const Constraint saved(source);
+  bool ok = true;
+  for (bool force : {false, true}) {
+    const Representation representation
+      = force ? opposite(source.representation()) : source.representation();
+    const Constraint copy = resized_copy(source, dimension, representation, force);
+    bool same = copy.OK() && copy.space_dimension() == dimension
+      && copy.representation() == representation && copy.type() == expected.type();
+    if (dimension == 0) {
+      // R^0 has one point. Constant predicates denote either that point
+      // or the empty set; their signed/scaled encodings need not coincide.
+      same = ((copy.is_tautological() && expected.is_tautological())
+              || (copy.is_inconsistent() && expected.is_inconsistent())) && same;
+    }
+    else {
+      same = copy == expected
+        && copy.inhomogeneous_term() == expected.inhomogeneous_term() && same;
+    }
+    for (dimension_type i = 0; i < dimension; ++i)
+      same = copy.coefficient(Variable(i)) == expected.coefficient(Variable(i))
+        && same;
+    ok = same && source == saved && source.representation() == saved.representation()
+      && ok;
+  }
+  return ok;
+}
+
+bool
+strict_prefix_copies_preserve_the_epsilon_and_free_new_dimensions() {
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (Representation representation : {DENSE, SPARSE}) {
+    const Constraint source(Constraint(2*A + 3*B + 5*C + 7 > 0), representation);
+    for (dimension_type dimension : {0U, 1U, 3U, 5U}) {
+      // Coefficient-prefix truncation: this is not existential elimination.
+      Linear_Expression literal(7);
+      if (dimension > 0) literal += 2*A;
+      if (dimension > 1) literal += 3*B;
+      if (dimension > 2) literal += 5*C;
+      literal.set_space_dimension(dimension);
+      ok = check_copies(source, dimension, Constraint(literal > 0)) && ok;
+    }
+  }
+  return ok;
+}
+
+bool
+closed_prefix_copies_normalize_the_retained_coefficients() {
+  const Variable A(0), B(1);
+  bool ok = true;
+  for (Representation representation : {DENSE, SPARSE}) {
+    const Constraint source(Constraint(2*A + 3*B >= 0), representation);
+    for (dimension_type dimension : {0U, 1U, 2U, 4U}) {
+      Linear_Expression literal;
+      if (dimension > 0) literal += 2*A;
+      if (dimension > 1) literal += 3*B;
+      literal.set_space_dimension(dimension);
+      const Constraint expected(literal >= 0);
+      // At dimension1, gcd(2)=2, so the canonical coefficient is1.
+      if (dimension == 1 && expected.coefficient(A) != 1)
+        return false;
+      ok = check_copies(source, dimension, expected) && ok;
+    }
+  }
+  return ok;
+}
+
+bool
+equality_prefix_copies_preserve_the_constant_and_sign() {
+  const Variable A(0), B(1);
+  bool ok = true;
+  for (Representation representation : {DENSE, SPARSE}) {
+    const Constraint source(Constraint(-2*A + 3*B + 6 == 0), representation);
+    for (dimension_type dimension : {0U, 1U, 2U, 4U}) {
+      Linear_Expression literal(6);
+      if (dimension > 0) literal -= 2*A;
+      if (dimension > 1) literal += 3*B;
+      literal.set_space_dimension(dimension);
+      const Constraint expected(literal == 0);
+      // -2*A+6==0 is exactly A-3==0, in canonical sign/scale.
+      if (dimension == 1
+          && (expected.coefficient(A) != 1 || expected.inhomogeneous_term() != -3))
+        return false;
+      ok = check_copies(source, dimension, expected) && ok;
+    }
+  }
+  return ok;
+}
+
+bool
+zero_dimensional_constraints_extend_without_coupling() {
+  bool ok = true;
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (int constant : {0, 1}) {
+      const Constraint source(Constraint(Linear_Expression(constant) == 0),
+                              representation);
+      for (dimension_type dimension : {0U, 1U, 4U}) {
+        Linear_Expression literal(constant);
+        literal.set_space_dimension(dimension);
+        ok = check_copies(source, dimension, Constraint(literal == 0)) && ok;
+      }
+    }
+  }
+  return ok;
+}
+
+bool
+original_strict_dimension_changes_preserve_their_literal_sets() {
+  const Variable A(0), B(1), C(2);
+  bool ok = true;
+  for (Representation representation : {DENSE, SPARSE}) {
+    const Constraint lower(Constraint(A > 0), representation);
+    for (dimension_type dimension : {1U, 4U}) {
+      Linear_Expression literal(A);
+      literal.set_space_dimension(dimension);
+      ok = check_copies(lower, dimension, Constraint(literal > 0)) && ok;
+    }
+    const Constraint wider(Constraint(A + 2*B + 3*C > 0), representation);
+    ok = check_copies(wider, 1, Constraint(A > 0)) && ok;
+  }
+  return ok;
+}
+
+} // namespace
+
+BEGIN_MAIN
+  DO_TEST(strict_prefix_copies_preserve_the_epsilon_and_free_new_dimensions);
+  DO_TEST(closed_prefix_copies_normalize_the_retained_coefficients);
+  DO_TEST(equality_prefix_copies_preserve_the_constant_and_sign);
+  DO_TEST(zero_dimensional_constraints_extend_without_coupling);
+  DO_TEST(original_strict_dimension_changes_preserve_their_literal_sets);
+END_MAIN
