@@ -261,3 +261,7 @@ TESTS += rawmatrixmetricshistories1
 check_PROGRAMS += rawmatrixmetricshistories1
 rawmatrixmetricshistories1_SOURCES = rawmatrixmetricshistories1.cc
 rawmatrixmetricshistories1_LDADD = $(float1_LDADD)
+TESTS += mixedrowdeletionhistories1
+check_PROGRAMS += mixedrowdeletionhistories1
+mixedrowdeletionhistories1_SOURCES = mixedrowdeletionhistories1.cc
+mixedrowdeletionhistories1_LDADD = $(float1_LDADD)

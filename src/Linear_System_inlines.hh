@@ -397,7 +397,7 @@ Linear_System<Row>::remove_row_no_ok(const dimension_type i,
 
       // Now the (non-pending) row that has to be deleted is between the
       // non-pending and the pending rows.
-      swap(rows[i], rows.back());
+      swap(rows[index_first_pending - 1], rows.back());
     }
     rows.pop_back();
   }
