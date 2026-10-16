@@ -282,3 +282,7 @@ TESTS += sparsestoragecoupling1
 check_PROGRAMS += sparsestoragecoupling1
 sparsestoragecoupling1_SOURCES = sparsestoragecoupling1.cc
 sparsestoragecoupling1_LDADD = $(float1_LDADD)
+TESTS += boxfiniteproductguards1
+check_PROGRAMS += boxfiniteproductguards1
+boxfiniteproductguards1_SOURCES = boxfiniteproductguards1.cc
+boxfiniteproductguards1_LDADD = $(float1_LDADD)
