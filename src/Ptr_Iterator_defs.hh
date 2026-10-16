@@ -121,6 +121,8 @@ public:
   Ptr_Iterator operator-(const difference_type m) const;
 
 private:
+  template <typename Q> friend class Ptr_Iterator;
+
   //! The base pointer implementing the iterator.
   P p;
 

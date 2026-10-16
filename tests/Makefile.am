@@ -218,3 +218,8 @@ TESTS += integerboxhulls1
 check_PROGRAMS += integerboxhulls1
 integerboxhulls1_SOURCES = integerboxhulls1.cc
 integerboxhulls1_LDADD = $(float1_LDADD)
+
+TESTS += coefficientiteratorconversion1
+check_PROGRAMS += coefficientiteratorconversion1
+coefficientiteratorconversion1_SOURCES = coefficientiteratorconversion1.cc
+coefficientiteratorconversion1_LDADD = $(float1_LDADD)
