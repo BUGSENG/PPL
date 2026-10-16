@@ -294,3 +294,7 @@ TESTS += powersetinterruptedproducts1
 check_PROGRAMS += powersetinterruptedproducts1
 powersetinterruptedproducts1_SOURCES = powersetinterruptedproducts1.cc
 powersetinterruptedproducts1_LDADD = $(float1_LDADD)
+TESTS += linearsystemsortedqueries1
+check_PROGRAMS += linearsystemsortedqueries1
+linearsystemsortedqueries1_SOURCES = linearsystemsortedqueries1.cc
+linearsystemsortedqueries1_LDADD = $(float1_LDADD)
