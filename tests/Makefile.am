@@ -290,3 +290,7 @@ TESTS += boundedrationalexponents1
 check_PROGRAMS += boundedrationalexponents1
 boundedrationalexponents1_SOURCES = boundedrationalexponents1.cc
 boundedrationalexponents1_LDADD = $(float1_LDADD)
+TESTS += powersetinterruptedproducts1
+check_PROGRAMS += powersetinterruptedproducts1
+powersetinterruptedproducts1_SOURCES = powersetinterruptedproducts1.cc
+powersetinterruptedproducts1_LDADD = $(float1_LDADD)
