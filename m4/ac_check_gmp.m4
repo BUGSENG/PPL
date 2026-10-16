@@ -275,6 +275,34 @@ Use matching stock headers and libraries, or rebuild and select patched GMP.
 See README.gmp-relocation for installation instructions.])
 fi
 
+# Inline arithmetic wrappers can link through GMP's C interface even when
+# libgmpxx uses an incompatible C++ standard library.  Require its external
+# stream operators too.  Link only, so this also checks cross-compilation.
+AC_MSG_CHECKING([whether the GMP C++ interface is link-compatible])
+AC_LINK_IFELSE([AC_LANG_SOURCE([[
+#include <gmpxx.h>
+#include <sstream>
+
+int
+main() {
+  mpz_class integer;
+  mpq_class rational;
+  std::istringstream input("17 5/7");
+  input >> integer >> rational;
+  std::ostringstream output;
+  output << integer << ' ' << rational;
+  return input && output.str() == "17 5/7" ? 0 : 1;
+}
+]])],
+  [AC_MSG_RESULT(yes)],
+  [AC_MSG_RESULT(no)
+   AC_MSG_ERROR([Cannot link GMP C++ stream operations with the selected C++ compiler.
+The selected libgmpxx may lack C++ support or use an incompatible C++
+standard library ABI (for example, libc++ versus libstdc++).
+Use a compatible compiler, or rebuild GMP with --enable-cxx and the selected
+C++ compiler. Check --with-gmp, --with-gmp-include and --with-gmp-lib.
+See config.log for the linker error.])])
+
 if test x"$gmp_relocation_header" = xyes
 then
   gmp_relocation=2

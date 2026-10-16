@@ -965,15 +965,6 @@ GMP is the GNU Multi-Precision library:
 see http://www.swox.com/gmp/ for more information.
 When compiling the GMP library, do not forget to enable the C++ interface:
 add --enable-cxx to the configuration options.])
-else
-  if test x"$have_gmpxx" = xno
-  then
-    AC_MSG_ERROR([GMP compiled without enabling the C++ interface.
-GMP is the GNU Multi-Precision library:
-see http://www.swox.com/gmp/ for more information.
-When compiling the GMP library, do not forget to enable the C++ interface:
-add --enable-cxx to the configuration options.])
-  fi
 fi
 
 # Probe the GMP headers selected above, including nonstandard installations.
