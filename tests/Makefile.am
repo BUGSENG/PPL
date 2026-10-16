@@ -229,3 +229,9 @@ TESTS += constraintresizedcopies1
 check_PROGRAMS += constraintresizedcopies1
 constraintresizedcopies1_SOURCES = constraintresizedcopies1.cc
 constraintresizedcopies1_LDADD = $(float1_LDADD)
+
+# Check resized Generator copies against literal coefficient-prefix models.
+TESTS += generatorresizedcopies1
+check_PROGRAMS += generatorresizedcopies1
+generatorresizedcopies1_SOURCES = generatorresizedcopies1.cc
+generatorresizedcopies1_LDADD = $(float1_LDADD)

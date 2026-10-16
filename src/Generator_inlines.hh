@@ -184,6 +184,19 @@ Generator::Generator(const Generator& g, const dimension_type space_dim)
   : expr(g.expr, g.is_necessarily_closed() ? space_dim : (space_dim + 1)),
     kind_(g.kind_),
     topology_(g.topology_) {
+  const dimension_type old_space_dim = g.space_dimension();
+  if (is_not_necessarily_closed()) {
+    if (space_dim > old_space_dim) {
+      expr.swap_space_dimensions(Variable(space_dim), Variable(old_space_dim));
+    }
+    else if (space_dim < old_space_dim) {
+      expr.set_coefficient(Variable(space_dim),
+                           g.expr.coefficient(Variable(old_space_dim)));
+    }
+  }
+  if (space_dim < old_space_dim) {
+    strong_normalize();
+  }
   PPL_ASSERT(OK());
   PPL_ASSERT(space_dimension() == space_dim);
 }
@@ -194,6 +207,19 @@ Generator::Generator(const Generator& g,
   : expr(g.expr, g.is_necessarily_closed() ? space_dim : (space_dim + 1), r),
     kind_(g.kind_),
     topology_(g.topology_) {
+  const dimension_type old_space_dim = g.space_dimension();
+  if (is_not_necessarily_closed()) {
+    if (space_dim > old_space_dim) {
+      expr.swap_space_dimensions(Variable(space_dim), Variable(old_space_dim));
+    }
+    else if (space_dim < old_space_dim) {
+      expr.set_coefficient(Variable(space_dim),
+                           g.expr.coefficient(Variable(old_space_dim)));
+    }
+  }
+  if (space_dim < old_space_dim) {
+    strong_normalize();
+  }
   PPL_ASSERT(OK());
   PPL_ASSERT(space_dimension() == space_dim);
 }
