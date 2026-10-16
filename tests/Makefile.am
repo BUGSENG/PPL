@@ -241,3 +241,8 @@ TESTS += gridgeneratorresizedcopies1
 check_PROGRAMS += gridgeneratorresizedcopies1
 gridgeneratorresizedcopies1_SOURCES = gridgeneratorresizedcopies1.cc
 gridgeneratorresizedcopies1_LDADD = $(float1_LDADD)
+
+TESTS += swappingvectorerase1
+check_PROGRAMS += swappingvectorerase1
+swappingvectorerase1_SOURCES = swappingvectorerase1.cc
+swappingvectorerase1_LDADD = $(float1_LDADD)
