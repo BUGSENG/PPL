@@ -273,3 +273,7 @@ TESTS += productandguarddecisions1
 check_PROGRAMS += productandguarddecisions1
 productandguarddecisions1_SOURCES = productandguarddecisions1.cc
 productandguarddecisions1_LDADD = $(float1_LDADD)
+TESTS += emptyboundnativeignore1
+check_PROGRAMS += emptyboundnativeignore1
+emptyboundnativeignore1_SOURCES = emptyboundnativeignore1.cc
+emptyboundnativeignore1_LDADD = $(float1_LDADD)
