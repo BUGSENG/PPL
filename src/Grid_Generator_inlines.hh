@@ -123,6 +123,14 @@ Grid_Generator::Grid_Generator(const Grid_Generator& g,
                                const dimension_type space_dim)
   : expr(g.expr, space_dim + 1),
     kind_(g.kind_) {
+  const dimension_type old_space_dim = g.space_dimension();
+  if (space_dim > old_space_dim) {
+    expr.swap_space_dimensions(Variable(space_dim), Variable(old_space_dim));
+  }
+  else if (space_dim < old_space_dim) {
+    expr.set_coefficient(Variable(space_dim),
+                         g.expr.coefficient(Variable(old_space_dim)));
+  }
   PPL_ASSERT(OK());
   PPL_ASSERT(space_dimension() == space_dim);
 }
@@ -133,6 +141,14 @@ Grid_Generator::Grid_Generator(const Grid_Generator& g,
                                const Representation r)
   : expr(g.expr, space_dim + 1, r),
     kind_(g.kind_) {
+  const dimension_type old_space_dim = g.space_dimension();
+  if (space_dim > old_space_dim) {
+    expr.swap_space_dimensions(Variable(space_dim), Variable(old_space_dim));
+  }
+  else if (space_dim < old_space_dim) {
+    expr.set_coefficient(Variable(space_dim),
+                         g.expr.coefficient(Variable(old_space_dim)));
+  }
   PPL_ASSERT(OK());
   PPL_ASSERT(space_dimension() == space_dim);
 }

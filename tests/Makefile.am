@@ -235,3 +235,9 @@ TESTS += generatorresizedcopies1
 check_PROGRAMS += generatorresizedcopies1
 generatorresizedcopies1_SOURCES = generatorresizedcopies1.cc
 generatorresizedcopies1_LDADD = $(float1_LDADD)
+
+# Check resized Grid_Generator copies against literal coefficient-prefix models.
+TESTS += gridgeneratorresizedcopies1
+check_PROGRAMS += gridgeneratorresizedcopies1
+gridgeneratorresizedcopies1_SOURCES = gridgeneratorresizedcopies1.cc
+gridgeneratorresizedcopies1_LDADD = $(float1_LDADD)
