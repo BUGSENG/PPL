@@ -277,3 +277,8 @@ TESTS += emptyboundnativeignore1
 check_PROGRAMS += emptyboundnativeignore1
 emptyboundnativeignore1_SOURCES = emptyboundnativeignore1.cc
 emptyboundnativeignore1_LDADD = $(float1_LDADD)
+
+TESTS += sparsestoragecoupling1
+check_PROGRAMS += sparsestoragecoupling1
+sparsestoragecoupling1_SOURCES = sparsestoragecoupling1.cc
+sparsestoragecoupling1_LDADD = $(float1_LDADD)
