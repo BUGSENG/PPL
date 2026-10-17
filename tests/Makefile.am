@@ -254,6 +254,11 @@ check_PROGRAMS += domainadlswap1
 domainadlswap1_SOURCES = domainadlswap1.cc
 domainadlswap1_LDADD = $(float1_LDADD)
 
+TESTS += gridwrapcylinders1
+check_PROGRAMS += gridwrapcylinders1
+gridwrapcylinders1_SOURCES = gridwrapcylinders1.cc
+gridwrapcylinders1_LDADD = $(float1_LDADD)
+
 # Copy-on-write domain and primary powerset histories.
 TESTS += determinatehistories1
 check_PROGRAMS += determinatehistories1
