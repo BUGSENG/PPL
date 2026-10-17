@@ -248,6 +248,12 @@ check_PROGRAMS += bdintervalexport1
 bdintervalexport1_SOURCES = bdintervalexport1.cc
 bdintervalexport1_LDADD = $(float1_LDADD)
 
+# Copy-on-write domain and primary powerset histories.
+TESTS += determinatehistories1
+check_PROGRAMS += determinatehistories1
+determinatehistories1_SOURCES = determinatehistories1.cc
+determinatehistories1_LDADD = $(float1_LDADD)
+
 TESTS += coreutilityqueries1
 check_PROGRAMS += coreutilityqueries1
 coreutilityqueries1_SOURCES = coreutilityqueries1.cc
