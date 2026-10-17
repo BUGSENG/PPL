@@ -94,7 +94,7 @@ ocaml_integer_conversion32_LDADD = \
 
 bitrowprefix1_SOURCES = bitrowprefix1.cc
 bitrowprefix1_LDADD = $(float1_LDADD)
-bitmatrixmemory1_SOURCES = bitmatrixmemory1.cc
+bitmatrixmemory1_SOURCES = bitmatrixmemory1.cc bitmatrixmemory1_impl.cc
 bitmatrixmemory1_LDADD = $(float1_LDADD)
 dbmatrixgrowth1_SOURCES = dbmatrixgrowth1.cc
 dbmatrixgrowth1_LDADD = $(float1_LDADD)
