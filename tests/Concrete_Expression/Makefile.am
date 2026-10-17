@@ -199,3 +199,6 @@ $(top_builddir)/src/libppl.la:
 
 ALL_TESTS += bdreducedimages1
 bdreducedimages1_SOURCES = bdreducedimages1.cc
+
+ALL_TESTS += mutableconcreteviews1
+mutableconcreteviews1_SOURCES = mutableconcreteviews1.cc
