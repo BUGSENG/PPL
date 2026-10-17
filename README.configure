@@ -664,10 +664,19 @@ The current `make coverage' target selects its own ordinary profile-file
 pattern; it does not enable continuous profiling automatically.
 
 The output also retains the profiles, binary mappings, configure log
-and tool versions needed to inspect the run.  A failed test or a
-collection/reporting error makes the target fail; incomplete runs must
-not be used as baselines.  Each new `make coverage' replaces the previous
-coverage output, so save reports elsewhere before running it again.
+and tool versions needed to inspect the run.  These files can occupy
+substantial disk space.  When collecting successive baselines, retain
+one complete, usable dataset and compact historical summaries and
+diagnostics as needed.  Removing an older run's profiles or binary
+mappings prevents re-exporting it from the remaining data alone:
+discarded profiles require rerunning tests, while discarded mappings
+require rebuilding compatible instrumented programs.  Wait for all test
+and profile writers to finish before pruning their output.
+
+A failed test or a collection/reporting error makes the target fail;
+incomplete runs must not be used as baselines.  Each new `make coverage'
+replaces the previous coverage output, so save reports elsewhere before
+running it again.
 `make coverage-report' regenerates reports from a completed collection
 without rerunning tests.  It merges the saved raw profiles again, recovering
 zero-count records omitted by earlier sparse merging.  To correct comparisons
