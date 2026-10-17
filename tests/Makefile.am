@@ -238,6 +238,11 @@ check_PROGRAMS += checkedstatementpaths1
 checkedstatementpaths1_SOURCES = checkedstatementpaths1.cc
 checkedstatementpaths1_LDADD = $(float1_LDADD)
 
+TESTS += linearformoutput1
+check_PROGRAMS += linearformoutput1
+linearformoutput1_SOURCES = linearformoutput1.cc
+linearformoutput1_LDADD = $(float1_LDADD)
+
 TESTS += integerfloatviews1
 check_PROGRAMS += integerfloatviews1
 integerfloatviews1_SOURCES = integerfloatviews1.cc
