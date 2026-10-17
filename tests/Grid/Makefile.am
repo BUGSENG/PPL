@@ -329,3 +329,7 @@ productidentities1_SOURCES = productidentities1.cc
 
 TESTS += generatoridentitycodec1
 generatoridentitycodec1_SOURCES = generatoridentitycodec1.cc
+
+# Grids constructed from consumed external generator systems.
+TESTS += gridrecycledgenerators1
+gridrecycledgenerators1_SOURCES = gridrecycledgenerators1.cc
