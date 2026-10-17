@@ -1,0 +1,245 @@
+/* Test owned DB-row assignment, shrinking and regrowth histories.
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include "ppl_test.hh"
+#include "DB_Row_defs.hh"
+#include <initializer_list>
+#include <vector>
+
+namespace {
+
+using Integer_Number = Checked_Number<mpz_class, Extended_Number_Policy>;
+using Integer_Row = DB_Row<Integer_Number>;
+
+template <typename Number>
+bool
+matches(const DB_Row<Number>& row, const std::vector<int>& values) {
+  if (row.size() != values.size())
+    return false;
+  dimension_type i = 0;
+  for (int value : values) {
+    if (row[i++] != value)
+      return false;
+  }
+  return true;
+}
+
+template <typename Number>
+void
+fill(DB_Row<Number>& row, std::initializer_list<int> values) {
+  dimension_type i = 0;
+  for (int value : values)
+    assign_r(row[i++], value, ROUND_NOT_NEEDED);
+}
+
+bool
+integer_assignment_replaces_dimensions_and_owns_independent_coefficients() {
+  Integer_Row source(4, 8);
+  fill(source, {-5, 0, 17, -23});
+  Integer_Row destination(1, 2);
+  fill(destination, {91});
+  if (&(destination = source) != &destination
+      || !matches(destination, {-5, 0, 17, -23})
+      || !matches(source, {-5, 0, 17, -23}))
+    return false;
+  assign_r(source[0], 71, ROUND_NOT_NEEDED);
+  destination.shrink(2);
+  return matches(destination, {-5, 0}) && matches(source, {71, 0, 17, -23});
+}
+
+bool
+integer_assignment_survives_large_source_destruction() {
+  mpz_class large(1);
+  large <<= 257;
+  large += 37;
+  Integer_Row destination;
+  {
+    Integer_Row source(3, 5);
+    assign_r(source[0], large, ROUND_NOT_NEEDED);
+    const mpz_class negative = -large;
+    assign_r(source[1], negative, ROUND_NOT_NEEDED);
+    assign_r(source[2], 0, ROUND_NOT_NEEDED);
+    destination = source;
+    assign_r(source[0], 0, ROUND_NOT_NEEDED);
+    if (destination.size() != 3 || destination[0] != large
+        || destination[1] != negative || destination[2] != 0)
+      return false;
+  }
+  const mpz_class negative = -large;
+  return destination.size() == 3 && destination[0] == large
+    && destination[1] == negative && destination[2] == 0;
+}
+
+bool
+preconstructed_assignment_supports_fresh_construction_without_size_queries() {
+  const Integer_Row preconstructed;
+  Integer_Row first(3, 4);
+  fill(first, {7, -11, 13});
+  first = preconstructed;
+  // A preconstructed receiver may be assigned/copied/destroyed, but queried
+  // only after proper construction. No size or element access precedes it.
+  Integer_Row second(first);
+  first.construct(2, 4);
+  fill(first, {19, -23});
+  second = first;
+  const Integer_Row& alias = second;
+  second = alias;
+  first.shrink(0);
+  return matches(first, {}) && matches(second, {19, -23});
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+template <typename Native>
+bool
+native_shrink_case() {
+  using Number = Checked_Number<Native, Extended_Number_Policy>;
+  DB_Row<Number> row(5, 9);
+  fill(row, {-7, 0, 3, -11, 19});
+  row.shrink(2);
+  if (!matches(row, {-7, 0}))
+    return false;
+  row.expand_within_capacity(5);
+  if (row.size() != 5 || row[0] != -7 || row[1] != 0)
+    return false;
+  for (dimension_type i = 2; i != 5; ++i) {
+    if (!is_plus_infinity(row[i]))
+      return false;
+  }
+  row.shrink(0);
+  row.expand_within_capacity(3);
+  for (dimension_type i = 0; i != 3; ++i) {
+    if (!is_plus_infinity(row[i]))
+      return false;
+  }
+  fill(row, {2, -5, 7});
+  return matches(row, {2, -5, 7});
+}
+
+template <typename Native>
+bool
+native_assignment_case() {
+  using Number = Checked_Number<Native, Extended_Number_Policy>;
+  DB_Row<Number> destination;
+  {
+    DB_Row<Number> source(4, 7);
+    fill(source, {-2, 3, 0, 13});
+    destination = source;
+    assign_r(source[3], -17, ROUND_NOT_NEEDED);
+    if (!matches(source, {-2, 3, 0, -17})
+        || !matches(destination, {-2, 3, 0, 13}))
+      return false;
+  }
+  destination.shrink(3);
+  return matches(destination, {-2, 3, 0});
+}
+
+template <typename Native>
+bool
+native_empty_case() {
+  using Number = Checked_Number<Native, Extended_Number_Policy>;
+  // Positive explicit capacity supports the one-element-tail fallback too.
+  const DB_Row<Number> empty(0, 3);
+  DB_Row<Number> destination(2, 4);
+  fill(destination, {31, -37});
+  destination = empty;
+  DB_Row<Number> copy(destination, 3);
+  if (!matches(copy, {}) || !matches(destination, {}) || !matches(empty, {}))
+    return false;
+  copy.expand_within_capacity(2);
+  if (copy.size() != 2 || !is_plus_infinity(copy[0]) || !is_plus_infinity(copy[1]))
+    return false;
+  fill(copy, {-41, 43});
+  return matches(copy, {-41, 43}) && matches(destination, {}) && matches(empty, {});
+}
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#define RUN_NATIVE_CASE(helper) \
+  do { \
+    bool ok = true; \
+    RUN_FLOAT(helper, ok); \
+    RUN_DOUBLE(helper, ok); \
+    RUN_LONG_DOUBLE(helper, ok); \
+    return ok; \
+  } while (false)
+
+#if PPL_SUPPORTED_FLOAT
+#define RUN_FLOAT(helper, ok) ok = helper<float>() && ok
+#else // !PPL_SUPPORTED_FLOAT
+#define RUN_FLOAT(helper, ok) static_cast<void>(ok)
+#endif // !PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+#define RUN_DOUBLE(helper, ok) ok = helper<double>() && ok
+#else // !PPL_SUPPORTED_DOUBLE
+#define RUN_DOUBLE(helper, ok) static_cast<void>(ok)
+#endif // !PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+#define RUN_LONG_DOUBLE(helper, ok) ok = helper<long double>() && ok
+#else // !PPL_SUPPORTED_LONG_DOUBLE
+#define RUN_LONG_DOUBLE(helper, ok) static_cast<void>(ok)
+#endif // !PPL_SUPPORTED_LONG_DOUBLE
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+bool
+native_shrink_destroys_only_the_suffix_and_regrowth_initializes_infinity() {
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  RUN_NATIVE_CASE(native_shrink_case);
+#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+  nout << "Native-FP body inactive: no configured supported native type.\n";
+  return true;
+#endif // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+}
+
+bool
+native_assignments_survive_source_mutation_and_destruction() {
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  RUN_NATIVE_CASE(native_assignment_case);
+#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+  nout << "Native-FP body inactive: no configured supported native type.\n";
+  return true;
+#endif // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+}
+
+bool
+native_empty_copies_regrow_without_affecting_other_owners() {
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  RUN_NATIVE_CASE(native_empty_case);
+#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+  nout << "Native-FP body inactive: no configured supported native type.\n";
+  return true;
+#endif // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+}
+
+#undef RUN_NATIVE_CASE
+#undef RUN_FLOAT
+#undef RUN_DOUBLE
+#undef RUN_LONG_DOUBLE
+
+} // namespace
+
+BEGIN_MAIN
+  DO_TEST(integer_assignment_replaces_dimensions_and_owns_independent_coefficients);
+  DO_TEST(integer_assignment_survives_large_source_destruction);
+  DO_TEST(preconstructed_assignment_supports_fresh_construction_without_size_queries);
+  DO_TEST(native_shrink_destroys_only_the_suffix_and_regrowth_initializes_infinity);
+  DO_TEST(native_assignments_survive_source_mutation_and_destruction);
+  DO_TEST(native_empty_copies_regrow_without_affecting_other_owners);
+END_MAIN
