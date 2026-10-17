@@ -290,6 +290,12 @@ check_PROGRAMS += coreutilityqueries1
 coreutilityqueries1_SOURCES = coreutilityqueries1.cc
 coreutilityqueries1_LDADD = $(float1_LDADD)
 
+# Powerset construction from products with supported box destinations.
+TESTS += productpowersetboxes1
+check_PROGRAMS += productpowersetboxes1
+productpowersetboxes1_SOURCES = productpowersetboxes1.cc
+productpowersetboxes1_LDADD = $(float1_LDADD)
+
 # Generalized native interval-linear-form relation filters.
 TESTS += bdgeneralizedfilters1
 check_PROGRAMS += bdgeneralizedfilters1
