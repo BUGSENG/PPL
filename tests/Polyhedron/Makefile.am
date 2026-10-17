@@ -778,6 +778,8 @@ facetcontacthulls1_SOURCES = facetcontacthulls1.cc
 ORIGINAL_TESTS += querydimensioncontracts1
 querydimensioncontracts1_SOURCES = querydimensioncontracts1.cc
 
+ORIGINAL_TESTS += systemidentity1
+systemidentity1_SOURCES = systemidentity1.cc
 
 ORIGINAL_TESTS += rowdiagnostics1
 rowdiagnostics1_SOURCES = rowdiagnostics1.cc
