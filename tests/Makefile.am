@@ -370,6 +370,12 @@ TESTS += intervalinfinityscalartext1
 check_PROGRAMS += intervalinfinityscalartext1
 intervalinfinityscalartext1_SOURCES = intervalinfinityscalartext1.cc
 intervalinfinityscalartext1_LDADD = $(float1_LDADD)
+
+TESTS += linearsystemlifecycles1
+check_PROGRAMS += linearsystemlifecycles1
+linearsystemlifecycles1_SOURCES = linearsystemlifecycles1.cc
+linearsystemlifecycles1_LDADD = $(float1_LDADD)
+
 TESTS += coefficientiteratorconversion1
 check_PROGRAMS += coefficientiteratorconversion1
 coefficientiteratorconversion1_SOURCES = coefficientiteratorconversion1.cc
