@@ -313,7 +313,8 @@ test12() {
   cs.insert(A + B == 0);
   cs.insert(A + B >= 0);
 
-  Grid gr(1);
+  // Match dimensions so that the inequality is the reason for rejection.
+  Grid gr(2);
 
   try {
     gr.add_constraints(cs);
