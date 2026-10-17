@@ -238,6 +238,11 @@ check_PROGRAMS += checkedstatementpaths1
 checkedstatementpaths1_SOURCES = checkedstatementpaths1.cc
 checkedstatementpaths1_LDADD = $(float1_LDADD)
 
+TESTS += twooutputconversion1
+check_PROGRAMS += twooutputconversion1
+twooutputconversion1_SOURCES = twooutputconversion1.cc
+twooutputconversion1_LDADD = $(float1_LDADD)
+
 TESTS += resultexceptions1
 check_PROGRAMS += resultexceptions1
 resultexceptions1_SOURCES = resultexceptions1.cc
