@@ -229,3 +229,6 @@ $(top_builddir)/tests/libppl_tests.a:
 
 $(top_builddir)/src/libppl.la:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+
+ORIGINAL_TESTS += bulkrecycling1
+bulkrecycling1_SOURCES = bulkrecycling1.cc
