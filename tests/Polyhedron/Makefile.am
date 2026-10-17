@@ -779,6 +779,9 @@ ORIGINAL_TESTS += querydimensioncontracts1
 querydimensioncontracts1_SOURCES = querydimensioncontracts1.cc
 
 
+ORIGINAL_TESTS += recycledrejections1
+recycledrejections1_SOURCES = recycledrejections1.cc
+
 ORIGINAL_TESTS += pendinggeneratorpreimages1
 pendinggeneratorpreimages1_SOURCES = pendinggeneratorpreimages1.cc
 
