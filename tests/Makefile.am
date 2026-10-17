@@ -219,6 +219,11 @@ integerboxhulls1_SOURCES = integerboxhulls1.cc
 integerboxhulls1_LDADD = $(float1_LDADD)
 
 
+TESTS += checkedcontractedges1
+check_PROGRAMS += checkedcontractedges1
+checkedcontractedges1_SOURCES = checkedcontractedges1.cc
+checkedcontractedges1_LDADD = $(float1_LDADD)
+
 TESTS += bdintervalexport1
 check_PROGRAMS += bdintervalexport1
 bdintervalexport1_SOURCES = bdintervalexport1.cc
