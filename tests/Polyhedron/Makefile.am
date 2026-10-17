@@ -778,5 +778,9 @@ facetcontacthulls1_SOURCES = facetcontacthulls1.cc
 ORIGINAL_TESTS += querydimensioncontracts1
 querydimensioncontracts1_SOURCES = querydimensioncontracts1.cc
 
+
+ORIGINAL_TESTS += limitedwideningfunctors1
+limitedwideningfunctors1_SOURCES = limitedwideningfunctors1.cc
+
 ORIGINAL_TESTS += pendingpositiveflow1
 pendingpositiveflow1_SOURCES = pendingpositiveflow1.cc
