@@ -807,40 +807,20 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_set_1irrational_1precis
 
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_set_1timeout
-(JNIEnv* env, jclass, jint csecs) {
-#ifdef PPL_THREAD_SAFE
-  (void) csecs;
-  const std::string e_msg = "set_timeout not supported in thread-safe mode";
-  handle_exception(env, std::logic_error(e_msg));
-#else // !defined(PPL_THREAD_SAFE)
-  // FIXME: this implementation of timeouts is not thread-safe.
+(JNIEnv* env, jclass, jint /* csecs */) {
   try {
-    // In case a timeout was already set.
-    reset_timeout();
-    assert(csecs > 0);
-    unsigned cxx_csecs = jtype_to_unsigned<unsigned>(csecs);
-    assert(cxx_csecs > 0);
-    static timeout_exception e;
-    using Parma_Polyhedra_Library::Watchdog;
-    p_timeout_object
-      = new Watchdog(cxx_csecs, abandon_expensive_computations, e);
+    throw std::logic_error("set_timeout is not supported by the Java interface");
   }
   CATCH_ALL;
-#endif // !defined(PPL_THREAD_SAFE)
 }
 
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_reset_1timeout
 (JNIEnv* env, jclass) {
-#ifdef PPL_THREAD_SAFE
-  const std::string e_msg = "reset_timeout not supported in thread-safe mode";
-  handle_exception(env, std::logic_error(e_msg));
-#else // !defined(PPL_THREAD_SAFE)
   try {
-    reset_timeout();
+    throw std::logic_error("reset_timeout is not supported by the Java interface");
   }
   CATCH_ALL;
-#endif // !defined(PPL_THREAD_SAFE)
 }
 
 JNIEXPORT void JNICALL

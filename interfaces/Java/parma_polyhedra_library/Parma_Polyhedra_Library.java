@@ -289,31 +289,37 @@ public class Parma_Polyhedra_Library {
     //@{
 
     /*! \brief
-      Sets the timeout for computations whose completion could require
-      an exponential amount of time.
+      Rejects requests for signal-based computation timeouts.
+
+      Signal-based timeouts are unsupported in the Java interface: it cannot
+      ensure that the JVM's internal threads satisfy the signal-delivery
+      ownership required by the native watchdog. This method always throws
+      <CODE>Logic_Error_Exception</CODE>, in every build and for every value
+      of \p csecs, including negative values and zero. Unsupported-operation
+      rejection takes precedence over duration validation.
+
+      No timer is armed or reset, and any deterministic timeout threshold is
+      left unchanged. For supported computation interruption in a non-thread-safe
+      build, use <CODE>set_deterministic_timeout()</CODE>.
 
       \param csecs
-      The number of centiseconds sometimes after which a timeout will occur;
-      it must be strictly greater than zero.
+      The requested duration in centiseconds; its value is ignored.
 
-      Computations taking exponential time will be interrupted some time
-      after \p csecs centiseconds have elapsed since the call to
-      the timeout setting function, by throwing a
-      <CODE>Timeout_Exception</CODE> object.
-      Timeouts are also checked while constructing Java constraint,
-      generator, grid-generator and congruence systems from native results.
-      Otherwise, if the computation completes without being interrupted,
-      then the timeout should be reset by calling
-      <CODE>reset_timeout()</CODE>.
-      In a thread-safe build, this method throws
-      <CODE>Logic_Error_Exception</CODE>, since timeouts are unsupported.
+      \exception Logic_Error_Exception
+      Always thrown because signal-based timeouts are unsupported.
     */
     public static native void set_timeout(int csecs);
 
     /*! \brief
-      Resets the timeout time so that the computation is not interrupted.
-      In a thread-safe build, this method throws
-      <CODE>Logic_Error_Exception</CODE>.
+      Rejects requests to reset a signal-based computation timeout.
+
+      This method always throws <CODE>Logic_Error_Exception</CODE>, in every
+      build. It does not change a native timer or a deterministic timeout
+      threshold. Use <CODE>reset_deterministic_timeout()</CODE> to cancel a
+      deterministic timeout.
+
+      \exception Logic_Error_Exception
+      Always thrown because signal-based timeouts are unsupported.
     */
     public static native void reset_timeout();
 

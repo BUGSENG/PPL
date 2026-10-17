@@ -34,18 +34,18 @@ public class Parma_Polyhedra_Library_test2 {
         }
     }
 
-    // This code tests the timeout functions.
+    // Signal-based timeouts are rejected independently of build mode and
+    // argument validity, before any timer or threshold state can be changed.
     public static boolean test01() {
-        int csecs = 50;
-        if (Boolean.getBoolean("ppl.thread_safe")) {
-            boolean set_rejected = rejects_timeout_operation(
-                () -> Parma_Polyhedra_Library.set_timeout(csecs));
-            boolean reset_rejected = rejects_timeout_operation(
-                () -> Parma_Polyhedra_Library.reset_timeout());
-            return set_rejected && reset_rejected;
+        for (int csecs : new int[] {
+                Integer.MIN_VALUE, -1, 0, 1, 50, Integer.MAX_VALUE }) {
+            if (!rejects_timeout_operation(
+                    () -> Parma_Polyhedra_Library.set_timeout(csecs))
+                || !rejects_timeout_operation(
+                    () -> Parma_Polyhedra_Library.reset_timeout()))
+                return false;
         }
-        int max_dimension = 20;
-        return timed_compute_open_hypercube_generators(csecs, max_dimension);
+        return true;
     }
 
     // This code tests the deterministic timeout functions.
@@ -97,6 +97,37 @@ public class Parma_Polyhedra_Library_test2 {
     }
 
 
+    // Rejecting either signal-timeout operation must not cancel the distinct
+    // deterministic threshold. The bounded loop is a control on retained
+    // cancellation state, not a test that arms an operating-system timer.
+    public static boolean test04() {
+        if (Boolean.getBoolean("ppl.thread_safe"))
+            return true;
+        Parma_Polyhedra_Library.set_deterministic_timeout(2000, 0);
+        try {
+            if (!rejects_timeout_operation(
+                    () -> Parma_Polyhedra_Library.set_timeout(1))
+                || !rejects_timeout_operation(
+                    () -> Parma_Polyhedra_Library.reset_timeout()))
+                return false;
+            for (int i = 0; i <= 10; ++i) {
+                Polyhedron ph
+                    = new NNC_Polyhedron(i, Degenerate_Element.UNIVERSE);
+                open_hypercube(i, ph);
+                ph.generators();
+            }
+        } catch (Timeout_Exception e) {
+            PPL_Test.println_if_noisy("Retained deterministic timeout caught:");
+            PPL_Test.println_if_noisy(e.getMessage());
+            return true;
+        } finally {
+            Parma_Polyhedra_Library.reset_deterministic_timeout();
+        }
+        PPL_Test.println_if_noisy("Deterministic threshold was not retained!");
+        return false;
+    }
+
+
     public static void main(String[] args) {
         Parma_Polyhedra_Library.initialize_library();
         boolean test_result_ok =
@@ -126,35 +157,6 @@ public class Parma_Polyhedra_Library_test2 {
             cs.add(c);
         }
         ph.add_constraints(cs);
-    }
-
-    private static boolean
-        timed_compute_open_hypercube_generators(int csecs,
-                                                int max_dimension) {
-        for (int i = 0; i <= max_dimension; ++i) {
-            Polyhedron ph = new NNC_Polyhedron(i, Degenerate_Element.UNIVERSE);
-            open_hypercube(i, ph);
-            PPL_Test.println_if_noisy("Hypercube of dimension " + i);
-            try {
-                Parma_Polyhedra_Library.set_timeout(csecs);
-                try {
-                    ph.generators();
-                } finally {
-                    Parma_Polyhedra_Library.reset_timeout();
-                }
-            } catch (Timeout_Exception e) {
-                PPL_Test.println_if_noisy("Expected timeout exception caught:");
-                PPL_Test.println_if_noisy(e.getMessage());
-                return true;
-            } catch (Exception e) {
-                PPL_Test.println_if_noisy("Unexpected exception caught:");
-                PPL_Test.println_if_noisy(e.getMessage());
-                return false;
-            }
-        }
-        // Should not reach this point.
-        PPL_Test.println_if_noisy("Expected timeout exception NOT caught!");
-        return false;
     }
 
     private static boolean
