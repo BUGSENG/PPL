@@ -363,6 +363,11 @@ check_PROGRAMS += dbrowownedhistories1
 dbrowownedhistories1_SOURCES = dbrowownedhistories1.cc
 dbrowownedhistories1_LDADD = $(float1_LDADD)
 
+TESTS += shapecontextedges1
+check_PROGRAMS += shapecontextedges1
+shapecontextedges1_SOURCES = shapecontextedges1.cc
+shapecontextedges1_LDADD = $(float1_LDADD)
+
 # Finite checked arithmetic and exact rational interval histories.
 TESTS += finitecheckedinterval1
 check_PROGRAMS += finitecheckedinterval1
