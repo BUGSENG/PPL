@@ -779,6 +779,9 @@ ORIGINAL_TESTS += querydimensioncontracts1
 querydimensioncontracts1_SOURCES = querydimensioncontracts1.cc
 
 
+ORIGINAL_TESTS += rowdiagnostics1
+rowdiagnostics1_SOURCES = rowdiagnostics1.cc
+
 ORIGINAL_TESTS += recycledrejections1
 recycledrejections1_SOURCES = recycledrejections1.cc
 
