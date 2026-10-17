@@ -306,6 +306,11 @@ check_PROGRAMS += productpowersetboxes1
 productpowersetboxes1_SOURCES = productpowersetboxes1.cc
 productpowersetboxes1_LDADD = $(float1_LDADD)
 
+TESTS += swappingvectorstorage1
+check_PROGRAMS += swappingvectorstorage1
+swappingvectorstorage1_SOURCES = swappingvectorstorage1.cc
+swappingvectorstorage1_LDADD = $(float1_LDADD)
+
 # Generalized native interval-linear-form relation filters.
 TESTS += bdgeneralizedfilters1
 check_PROGRAMS += bdgeneralizedfilters1
