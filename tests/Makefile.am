@@ -228,6 +228,11 @@ check_PROGRAMS += checkedstatementpaths1
 checkedstatementpaths1_SOURCES = checkedstatementpaths1.cc
 checkedstatementpaths1_LDADD = $(float1_LDADD)
 
+TESTS += integerfloatviews1
+check_PROGRAMS += integerfloatviews1
+integerfloatviews1_SOURCES = integerfloatviews1.cc
+integerfloatviews1_LDADD = $(float1_LDADD)
+
 TESTS += checkedcontractedges1
 check_PROGRAMS += checkedcontractedges1
 checkedcontractedges1_SOURCES = checkedcontractedges1.cc
