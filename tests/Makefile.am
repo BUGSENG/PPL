@@ -229,6 +229,12 @@ TESTS += bdgeneralizedfilters1
 check_PROGRAMS += bdgeneralizedfilters1
 bdgeneralizedfilters1_SOURCES = bdgeneralizedfilters1.cc
 bdgeneralizedfilters1_LDADD = $(float1_LDADD)
+
+# Cover empty-box context search for supported closed real intervals.
+TESTS += boxclosedrealcontext1
+check_PROGRAMS += boxclosedrealcontext1
+boxclosedrealcontext1_SOURCES = boxclosedrealcontext1.cc
+boxclosedrealcontext1_LDADD = $(float1_LDADD)
 TESTS += coefficientiteratorconversion1
 check_PROGRAMS += coefficientiteratorconversion1
 coefficientiteratorconversion1_SOURCES = coefficientiteratorconversion1.cc
