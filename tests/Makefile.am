@@ -402,6 +402,12 @@ check_PROGRAMS += octagonalwrappedhulls1
 octagonalwrappedhulls1_SOURCES = octagonalwrappedhulls1.cc
 octagonalwrappedhulls1_LDADD = $(float1_LDADD)
 
+# Check missing input after recognized public status flag prefixes.
+TESTS += statusprefixrejections1
+check_PROGRAMS += statusprefixrejections1
+statusprefixrejections1_SOURCES = statusprefixrejections1.cc
+statusprefixrejections1_LDADD = $(float1_LDADD)
+
 TESTS += gmpnativebridges1
 check_PROGRAMS += gmpnativebridges1
 gmpnativebridges1_SOURCES = gmpnativebridges1.cc
