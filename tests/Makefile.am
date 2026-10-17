@@ -291,6 +291,11 @@ check_PROGRAMS += expressionimplcopies1
 expressionimplcopies1_SOURCES = expressionimplcopies1.cc
 expressionimplcopies1_LDADD = $(float1_LDADD)
 
+TESTS += integerboxhistories1
+check_PROGRAMS += integerboxhistories1
+integerboxhistories1_SOURCES = integerboxhistories1.cc
+integerboxhistories1_LDADD = $(float1_LDADD)
+
 TESTS += dbrowownedhistories1
 check_PROGRAMS += dbrowownedhistories1
 dbrowownedhistories1_SOURCES = dbrowownedhistories1.cc
