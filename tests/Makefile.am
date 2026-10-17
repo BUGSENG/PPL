@@ -246,6 +246,12 @@ TESTS += boxclosedrealcontext1
 check_PROGRAMS += boxclosedrealcontext1
 boxclosedrealcontext1_SOURCES = boxclosedrealcontext1.cc
 boxclosedrealcontext1_LDADD = $(float1_LDADD)
+
+# Endpoint metrics with caller-owned exact rational workspaces.
+TESTS += boxrationalmetrictemporaries1
+check_PROGRAMS += boxrationalmetrictemporaries1
+boxrationalmetrictemporaries1_SOURCES = boxrationalmetrictemporaries1.cc
+boxrationalmetrictemporaries1_LDADD = $(float1_LDADD)
 TESTS += coefficientiteratorconversion1
 check_PROGRAMS += coefficientiteratorconversion1
 coefficientiteratorconversion1_SOURCES = coefficientiteratorconversion1.cc
