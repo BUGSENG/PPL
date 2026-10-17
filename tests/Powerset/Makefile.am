@@ -193,3 +193,7 @@ $(top_builddir)/tests/libppl_tests.a:
 
 $(top_builddir)/src/libppl.la:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+
+# Exercise primary powerset refinement and dimension operators with grids.
+TESTS += gridprimaryoperations1
+gridprimaryoperations1_SOURCES = gridprimaryoperations1.cc
