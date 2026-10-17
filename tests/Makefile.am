@@ -281,6 +281,11 @@ check_PROGRAMS += boxpowersetcontainment1
 boxpowersetcontainment1_SOURCES = boxpowersetcontainment1.cc
 boxpowersetcontainment1_LDADD = $(float1_LDADD)
 
+TESTS += expressionimplcopies1
+check_PROGRAMS += expressionimplcopies1
+expressionimplcopies1_SOURCES = expressionimplcopies1.cc
+expressionimplcopies1_LDADD = $(float1_LDADD)
+
 TESTS += dbrowownedhistories1
 check_PROGRAMS += dbrowownedhistories1
 dbrowownedhistories1_SOURCES = dbrowownedhistories1.cc
