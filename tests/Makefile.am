@@ -301,6 +301,11 @@ check_PROGRAMS += certificatelifecycles1
 certificatelifecycles1_SOURCES = certificatelifecycles1.cc
 certificatelifecycles1_LDADD = $(float1_LDADD)
 
+TESTS += matrixpublicqueries1
+check_PROGRAMS += matrixpublicqueries1
+matrixpublicqueries1_SOURCES = matrixpublicqueries1.cc
+matrixpublicqueries1_LDADD = $(float1_LDADD)
+
 TESTS += boxpowersetcontainment1
 check_PROGRAMS += boxpowersetcontainment1
 boxpowersetcontainment1_SOURCES = boxpowersetcontainment1.cc
