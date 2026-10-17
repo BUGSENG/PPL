@@ -230,6 +230,12 @@ check_PROGRAMS += bdgeneralizedfilters1
 bdgeneralizedfilters1_SOURCES = bdgeneralizedfilters1.cc
 bdgeneralizedfilters1_LDADD = $(float1_LDADD)
 
+# Cover finite bounded-affine box preimages with exact rational oracles.
+TESTS += boxfinitepreimagehistories1
+check_PROGRAMS += boxfinitepreimagehistories1
+boxfinitepreimagehistories1_SOURCES = boxfinitepreimagehistories1.cc
+boxfinitepreimagehistories1_LDADD = $(float1_LDADD)
+
 # Cover empty-box context search for supported closed real intervals.
 TESTS += boxclosedrealcontext1
 check_PROGRAMS += boxclosedrealcontext1
