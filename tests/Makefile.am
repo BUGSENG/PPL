@@ -230,6 +230,11 @@ check_PROGRAMS += bdgeneralizedfilters1
 bdgeneralizedfilters1_SOURCES = bdgeneralizedfilters1.cc
 bdgeneralizedfilters1_LDADD = $(float1_LDADD)
 
+TESTS += certificatelifecycles1
+check_PROGRAMS += certificatelifecycles1
+certificatelifecycles1_SOURCES = certificatelifecycles1.cc
+certificatelifecycles1_LDADD = $(float1_LDADD)
+
 TESTS += boxpowersetcontainment1
 check_PROGRAMS += boxpowersetcontainment1
 boxpowersetcontainment1_SOURCES = boxpowersetcontainment1.cc
