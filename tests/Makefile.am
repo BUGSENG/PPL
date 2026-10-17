@@ -314,6 +314,11 @@ check_PROGRAMS += congruencegmppowers1
 congruencegmppowers1_SOURCES = congruencegmppowers1.cc
 congruencegmppowers1_LDADD = $(float1_LDADD)
 
+TESTS += finitepublicsignorder1
+check_PROGRAMS += finitepublicsignorder1
+finitepublicsignorder1_SOURCES = finitepublicsignorder1.cc
+finitepublicsignorder1_LDADD = $(float1_LDADD)
+
 # Endpoint metrics with caller-owned exact rational workspaces.
 TESTS += boxrationalmetrictemporaries1
 check_PROGRAMS += boxrationalmetrictemporaries1
