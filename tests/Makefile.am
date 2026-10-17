@@ -332,6 +332,12 @@ check_PROGRAMS += expressionimplcopies1
 expressionimplcopies1_SOURCES = expressionimplcopies1.cc
 expressionimplcopies1_LDADD = $(float1_LDADD)
 
+# Reject malformed required status words through public domain codecs.
+TESTS += publicstatuscodec1
+check_PROGRAMS += publicstatuscodec1
+publicstatuscodec1_SOURCES = publicstatuscodec1.cc
+publicstatuscodec1_LDADD = $(float1_LDADD)
+
 TESTS += mixedexpressionarithmetic1
 check_PROGRAMS += mixedexpressionarithmetic1
 mixedexpressionarithmetic1_SOURCES = mixedexpressionarithmetic1.cc
