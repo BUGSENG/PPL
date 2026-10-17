@@ -790,6 +790,9 @@ recycledrejections1_SOURCES = recycledrejections1.cc
 ORIGINAL_TESTS += pendinggeneratorpreimages1
 pendinggeneratorpreimages1_SOURCES = pendinggeneratorpreimages1.cc
 
+ORIGINAL_TESTS += zerodimensionprojection1
+zerodimensionprojection1_SOURCES = zerodimensionprojection1.cc
+
 ORIGINAL_TESTS += limitedwideningfunctors1
 limitedwideningfunctors1_SOURCES = limitedwideningfunctors1.cc
 
