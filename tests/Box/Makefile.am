@@ -364,3 +364,6 @@ argumentcontracts1_SOURCES = argumentcontracts1.cc
 
 ORIGINAL_TESTS += crossingpreimages1
 crossingpreimages1_SOURCES = crossingpreimages1.cc
+
+ORIGINAL_TESTS += emptycomponenthistories1
+emptycomponenthistories1_SOURCES = emptycomponenthistories1.cc
