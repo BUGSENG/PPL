@@ -326,3 +326,6 @@ certificatehistories1_SOURCES = certificatehistories1.cc
 
 TESTS += productidentities1
 productidentities1_SOURCES = productidentities1.cc
+
+TESTS += generatoridentitycodec1
+generatoridentitycodec1_SOURCES = generatoridentitycodec1.cc
