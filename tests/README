@@ -13,11 +13,12 @@ the Parma Polyhedra Library (PPL).  They have various origins:
 3) some have been written in order to increase the proportion of the
    library's code exercised by test suite.
 
-Regardless of their origin, they are only used for the regression
-testing of the library.  For this reason, we do not pay much attention
-to them; we simply keep adding new tests to the test suite and, once
-in, they stay there forever.  Despite any defects, they serve this
-purpose well.
+The tests provide permanent checks of the library's documented behavior.
+When adding numerical examples, derive the expected result independently
+of the implementation being tested.  Literal points, bounds, residue
+classes and exact rational calculations can provide useful oracles.
+Tests reproducing a repaired problem should explain its origin and retain
+the input that exposed it.
 
 Running the tests and reading their output
 -----------------------------------------
@@ -37,6 +38,30 @@ After a failure, save the suite's `test-suite.log' and the individual
 `.log' files before rerunning: `make check' replaces them.  For example,
 failures in the Powerset suite are collected in
 `tests/Powerset/test-suite.log' relative to the top-level build directory.
+
+Adding tests for core coverage
+-----------------------------
+
+Use valid public operations and documented preconditions to reach an
+unexecuted path.  Check the result, including endpoint inclusion or
+integrality where relevant; executing a call without checking its
+mathematical meaning is insufficient.  For operations that update an
+object, useful cases include pending constraints, copies and subsequent
+updates, with checks that independent objects retain their values.
+
+Register each new program and its C++ source in the suite's Makefile.am.
+The Box, BD_Shape, Octagonal_Shape and Concrete_Expression runners select
+their configured numeric instances; preserve that selection rather than
+hard-coding the type available on the development machine.  Tests for
+native floating-point behavior must respect the configured format
+capabilities.  A group whose body is disabled on a platform does not
+demonstrate coverage of that behavior on that platform.
+
+Keep coverage gaps visible when they concern an inactive build choice,
+a private helper without enabled callers, or an invalid-state diagnostic.
+Do not manufacture inconsistent objects just to execute such code.
+README.configure explains how to measure coverage and distinguish these
+cases from missing tests of supported behavior.
 
 Using a test as an example
 -------------------------
