@@ -342,6 +342,12 @@ check_PROGRAMS += finitecheckedinterval1
 finitecheckedinterval1_SOURCES = finitecheckedinterval1.cc
 finitecheckedinterval1_LDADD = $(float1_LDADD)
 
+# Wrapped octagonal hulls across supported coefficient types.
+TESTS += octagonalwrappedhulls1
+check_PROGRAMS += octagonalwrappedhulls1
+octagonalwrappedhulls1_SOURCES = octagonalwrappedhulls1.cc
+octagonalwrappedhulls1_LDADD = $(float1_LDADD)
+
 TESTS += gmpnativebridges1
 check_PROGRAMS += gmpnativebridges1
 gmpnativebridges1_SOURCES = gmpnativebridges1.cc
