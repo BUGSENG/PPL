@@ -218,6 +218,12 @@ check_PROGRAMS += integerboxhulls1
 integerboxhulls1_SOURCES = integerboxhulls1.cc
 integerboxhulls1_LDADD = $(float1_LDADD)
 
+
+# Generalized native interval-linear-form relation filters.
+TESTS += bdgeneralizedfilters1
+check_PROGRAMS += bdgeneralizedfilters1
+bdgeneralizedfilters1_SOURCES = bdgeneralizedfilters1.cc
+bdgeneralizedfilters1_LDADD = $(float1_LDADD)
 TESTS += coefficientiteratorconversion1
 check_PROGRAMS += coefficientiteratorconversion1
 coefficientiteratorconversion1_SOURCES = coefficientiteratorconversion1.cc
