@@ -218,6 +218,10 @@ check_PROGRAMS += integerboxhulls1
 integerboxhulls1_SOURCES = integerboxhulls1.cc
 integerboxhulls1_LDADD = $(float1_LDADD)
 
+TESTS += contextupdatecontracts1
+check_PROGRAMS += contextupdatecontracts1
+contextupdatecontracts1_SOURCES = contextupdatecontracts1.cc
+contextupdatecontracts1_LDADD = $(float1_LDADD)
 
 TESTS += checkedstatementpaths1
 check_PROGRAMS += checkedstatementpaths1
