@@ -228,6 +228,11 @@ check_PROGRAMS += intervalinfinityarithmetic1
 intervalinfinityarithmetic1_SOURCES = intervalinfinityarithmetic1.cc
 intervalinfinityarithmetic1_LDADD = $(float1_LDADD)
 
+TESTS += intervaltextlimits1
+check_PROGRAMS += intervaltextlimits1
+intervaltextlimits1_SOURCES = intervaltextlimits1.cc
+intervaltextlimits1_LDADD = $(float1_LDADD)
+
 TESTS += checkedstatementpaths1
 check_PROGRAMS += checkedstatementpaths1
 checkedstatementpaths1_SOURCES = checkedstatementpaths1.cc
