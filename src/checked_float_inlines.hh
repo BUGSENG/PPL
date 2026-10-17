@@ -34,7 +34,7 @@ namespace Checked {
 inline float
 multiply_add(float x, float y, float z) {
 #if PPL_HAVE_DECL_FMAF && defined(FP_FAST_FMAF) \
-  && !defined(__alpha) && !defined(__FreeBSD__)
+  && !defined(__FreeBSD__)
   return fmaf(x, y, z);
 #else
   return x*y + z;
@@ -44,7 +44,7 @@ multiply_add(float x, float y, float z) {
 inline double
 multiply_add(double x, double y, double z) {
 #if PPL_HAVE_DECL_FMA && defined(FP_FAST_FMA) \
-  && !defined(__alpha) && !defined(__FreeBSD__)
+  && !defined(__FreeBSD__)
   return fma(x, y, z);
 #else
   return x*y + z;
@@ -54,7 +54,7 @@ multiply_add(double x, double y, double z) {
 inline long double
 multiply_add(long double x, long double y, long double z) {
 #if PPL_HAVE_DECL_FMAL && defined(FP_FAST_FMAL) \
-  && !defined(__alpha) && !defined(__FreeBSD__)
+  && !defined(__FreeBSD__)
   return fmal(x, y, z);
 #else
   return x*y + z;
@@ -622,7 +622,7 @@ idiv_float_integral(Type& to, const Type x, const Type y, Type temp,
     return V_EQ;
   }
 #if (PPL_HAVE_DECL_FMAF || PPL_HAVE_DECL_FMA || PPL_HAVE_DECL_FMAL) \
-  && !defined(__alpha) && !defined(__FreeBSD__)
+  && !defined(__FreeBSD__)
   if constexpr ((PPL_HAVE_DECL_FMAF && std::is_same<Type, float>::value)
                 || (PPL_HAVE_DECL_FMA && std::is_same<Type, double>::value)
                 || (PPL_HAVE_DECL_FMAL
@@ -635,7 +635,7 @@ idiv_float_integral(Type& to, const Type x, const Type y, Type temp,
       return V_EQ;
     }
   }
-#endif // (PPL_HAVE_DECL_FMAF || PPL_HAVE_DECL_FMA || PPL_HAVE_DECL_FMAL) && !defined(__alpha) && !defined(__FreeBSD__)
+#endif // (PPL_HAVE_DECL_FMAF || PPL_HAVE_DECL_FMA || PPL_HAVE_DECL_FMAL) && !defined(__FreeBSD__)
   // Larger rounded quotients can differ from the exact integer quotient.
   // Truncate the exact ratio, then round that integer in the caller's
   // direction, rather than truncating a rounded ratio.

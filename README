@@ -85,7 +85,6 @@ ppl-1.2
 |-- Makefile.in
 |-- NEWS
 |-- README
-|-- README.alpha
 |-- README.arm
 |-- README.configure
 |-- README.solaris

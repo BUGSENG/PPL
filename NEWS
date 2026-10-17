@@ -17,6 +17,8 @@ New and Changed Features
 
 o  GMP version 6.3.0 or later is now required.
 
+o  Alpha-specific platform support has been removed.
+
 o  The Java powerset drop_disjunct method now returns the same iterator
    object supplied by the caller, advanced to the following disjunct or
    the end iterator.  Existing statement-style source calls remain valid;

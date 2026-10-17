@@ -29,8 +29,6 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_c-ppc.h"
 #elif defined(__ia64__)
 #include "ppl_c-ia64.h"
-#elif defined(__alpha__)
-#include "ppl_c-alpha.h"
 #elif defined(__arm__)
 #include "ppl_c-arm.h"
 #elif defined(__s390x__)

@@ -40,6 +40,6 @@ Primary-site:	metlab.unc.edu /pub/linux/libs
 Alternate-site:	
 Original-site:	http://bugseng.com/products/ppl/
 Platforms:      Portable; tested on Linux, FreeBSD, OpenBSD, Solaris,
-                IRIX64, Mac OS X, Cygwin, DEC OSF/1.
+                IRIX64, Mac OS X, Cygwin.
 Copying-policy:	AGPL-3.0-only
 End

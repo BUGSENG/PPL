@@ -675,16 +675,6 @@ x86_64=no
 no_undefined=no
 
 case "${host_cpu}" in
-alpha*)
-  if test x"$GCC" = xyes
-  then
-    CFLAGS="$CFLAGS -mfp-rounding-mode=d -mieee-with-inexact"
-    CXXFLAGS="$CXXFLAGS -mfp-rounding-mode=d -mieee-with-inexact"
-  else
-    CFLAGS="$CFLAGS -fprm d -ieee_with_inexact"
-    CXXFLAGS="$CXXFLAGS -fprm d -ieee_with_inexact"
-  fi
-  ;;
 x86_64*)
   x86_64=yes
   ;;

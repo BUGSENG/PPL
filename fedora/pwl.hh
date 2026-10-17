@@ -31,8 +31,6 @@ site: http://www.cs.unipr.it/Software/ . */
 #include "pwl-ppc.hh"
 #elif defined(__ia64__)
 #include "pwl-ia64.hh"
-#elif defined(__alpha__)
-#include "pwl-alpha.hh"
 #elif defined(__arm__)
 #include "pwl-arm.hh"
 #elif defined(__s390x__)
