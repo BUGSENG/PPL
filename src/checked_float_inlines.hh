@@ -1106,6 +1106,11 @@ add_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
     // into the FMA and change directed rounding on AArch64.
     // See also https://github.com/llvm/llvm-project/issues/188554.
     __asm__ __volatile__ ("" : "+w" (to));
+#elif defined(__GNUC__) && defined(_AIX) && PPL_SIZEOF_LONG_DOUBLE == 8
+    // Keep the rounded intermediate before negating binary64 long double.
+    if constexpr (std::is_same<Type, long double>::value) {
+      __asm__ __volatile__ ("" : "+d" (to));
+    }
 #endif
     to = -to;
   }
@@ -1149,6 +1154,11 @@ sub_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 #if defined(__clang__) && defined(__aarch64__)
     // Keep rounding before negation, as in add_mul_float().
     __asm__ __volatile__ ("" : "+w" (to));
+#elif defined(__GNUC__) && defined(_AIX) && PPL_SIZEOF_LONG_DOUBLE == 8
+    // Keep the rounded intermediate before negating binary64 long double.
+    if constexpr (std::is_same<Type, long double>::value) {
+      __asm__ __volatile__ ("" : "+d" (to));
+    }
 #endif
     to = -to;
   }
