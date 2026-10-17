@@ -291,6 +291,12 @@ check_PROGRAMS += dbrowownedhistories1
 dbrowownedhistories1_SOURCES = dbrowownedhistories1.cc
 dbrowownedhistories1_LDADD = $(float1_LDADD)
 
+# Finite checked arithmetic and exact rational interval histories.
+TESTS += finitecheckedinterval1
+check_PROGRAMS += finitecheckedinterval1
+finitecheckedinterval1_SOURCES = finitecheckedinterval1.cc
+finitecheckedinterval1_LDADD = $(float1_LDADD)
+
 # Cover finite bounded-affine box preimages with exact rational oracles.
 TESTS += boxfinitepreimagehistories1
 check_PROGRAMS += boxfinitepreimagehistories1

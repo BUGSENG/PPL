@@ -1,0 +1,265 @@
+/* Test finite checked arithmetic and exact rational interval operations.
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include "ppl_test.hh"
+#include "Rational_Interval.hh"
+#include <initializer_list>
+#include <limits>
+
+namespace {
+
+Rational_Interval
+bounded(const mpq_class& lower, const mpq_class& upper,
+        bool lower_open = false, bool upper_open = false) {
+  Rational_Interval result(EMPTY);
+  // Both bounds outlive the borrowed constraints used by this build call.
+  result.build(i_constraint(lower_open ? GREATER_THAN : GREATER_OR_EQUAL,
+                            lower, true),
+               i_constraint(upper_open ? LESS_THAN : LESS_OR_EQUAL,
+                            upper, true));
+  return result;
+}
+
+bool
+quotient_case(const Rational_Interval& numerator,
+              const Rational_Interval& denominator,
+              const Rational_Interval& expected) {
+  const Rational_Interval original_numerator(numerator);
+  const Rational_Interval original_denominator(denominator);
+  Rational_Interval actual(UNIVERSE);
+  actual.div_assign(numerator, denominator);
+  return actual.OK() && actual == expected
+    && numerator == original_numerator && denominator == original_denominator;
+}
+
+bool
+rational_interval_quotients_cover_both_denominator_and_numerator_signs() {
+  return quotient_case(bounded(2, 6), bounded(2, 3),
+                       bounded(mpq_class(2, 3), 3))
+    && quotient_case(bounded(-6, -2), bounded(2, 3),
+                      bounded(-3, mpq_class(-2, 3)))
+    && quotient_case(bounded(2, 6), bounded(-3, -2),
+                      bounded(-3, mpq_class(-2, 3)))
+    && quotient_case(bounded(-6, -2), bounded(-3, -2),
+                      bounded(mpq_class(2, 3), 3))
+    && quotient_case(bounded(-6, 2), bounded(2, 3), bounded(-3, 1))
+    && quotient_case(bounded(-6, 2), bounded(-3, -2), bounded(-1, 3));
+}
+
+bool
+open_quotient_extrema_are_attained_only_when_their_endpoints_are() {
+  return quotient_case(bounded(2, 6), bounded(2, 3, false, true),
+                       bounded(mpq_class(2, 3), 3, true, false))
+    && quotient_case(bounded(2, 6, false, true), bounded(2, 3),
+                      bounded(mpq_class(2, 3), 3, false, true))
+    && quotient_case(bounded(-6, -2), bounded(2, 3, true, false),
+                      bounded(-3, mpq_class(-2, 3), true, false))
+    && quotient_case(Rational_Interval(mpq_class(0)),
+                      bounded(2, 3, true, true),
+                      Rational_Interval(mpq_class(0)));
+}
+
+bool
+intersection_case(const Rational_Interval& source, int scalar,
+                  bool expected_nonempty) {
+  Rational_Interval actual(source);
+  const I_Result status = actual.intersect_assign(scalar);
+  return source.OK() && actual.OK()
+    && (expected_nonempty
+        ? status == I_NOT_EMPTY && actual == Rational_Interval(mpq_class(scalar))
+        : status == I_EMPTY && actual.is_empty());
+}
+
+bool
+scalar_intersection_recognizes_closed_endpoint_and_interior_membership() {
+  return intersection_case(bounded(-2, 3), 1, true)
+    && intersection_case(bounded(-2, 1), 1, true)
+    && intersection_case(bounded(1, 3), 1, true)
+    && intersection_case(bounded(-3, -2), 1, false)
+    && intersection_case(bounded(-3, -2), -2, true);
+}
+
+bool
+scalar_intersection_respects_open_endpoints_empty_and_unbounded_sets() {
+  return intersection_case(bounded(1, 3, true, false), 1, false)
+    && intersection_case(bounded(1, 3, false, true), 3, false)
+    && intersection_case(bounded(1, 3, true, true), 2, true)
+    && intersection_case(Rational_Interval(EMPTY), 0, false)
+    && intersection_case(Rational_Interval(UNIVERSE), -2, true);
+}
+
+using Rational = Checked_Number<mpq_class, Debug_WRD_Extended_Number_Policy>;
+using Integer = Checked_Number<mpz_class, Check_Overflow_Policy<mpz_class> >;
+
+bool
+rational_integer_case(const mpq_class& exact, const mpz_class& floor,
+                      const mpz_class& ceiling) {
+  const Rational source(exact, ROUND_NOT_NEEDED);
+  Integer down;
+  Integer up;
+  if (assign_r(down, mpz_class(0), ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(up, mpz_class(0), ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  const Result low = assign_r(down, source, ROUND_DOWN | ROUND_STRICT_RELATION);
+  const Result high = assign_r(up, source, ROUND_UP | ROUND_STRICT_RELATION);
+  return low == (floor == ceiling ? V_EQ : V_GT)
+    && high == (floor == ceiling ? V_EQ : V_LT)
+    && down.raw_value() == floor && up.raw_value() == ceiling
+    && source.raw_value() == exact;
+}
+
+bool
+finite_checked_rationals_round_to_literal_integer_floor_and_ceiling() {
+  return rational_integer_case(mpq_class(7, 3), mpz_class(2), mpz_class(3))
+    && rational_integer_case(mpq_class(-7, 3), mpz_class(-3), mpz_class(-2))
+    && rational_integer_case(mpq_class(2), mpz_class(2), mpz_class(2))
+    && rational_integer_case(mpq_class(-2), mpz_class(-2), mpz_class(-2))
+    && rational_integer_case(mpq_class(0), mpz_class(0), mpz_class(0));
+}
+
+bool
+large_finite_rationals_keep_their_integer_part_and_strict_relation() {
+  mpz_class magnitude = 1;
+  magnitude <<= 257;
+  magnitude += 19;
+  mpq_class positive(3*magnitude + 1, 3);
+  positive.canonicalize();
+  const mpq_class negative = -positive;
+  return rational_integer_case(positive, magnitude, mpz_class(magnitude + 1))
+    && rational_integer_case(negative, mpz_class(-magnitude - 1), -magnitude)
+    && rational_integer_case(mpq_class(magnitude), magnitude, magnitude);
+}
+
+using Small = Checked_Number<unsigned char, Debug_WRD_Extended_Number_Policy>;
+
+bool
+square_root_case(unsigned value) {
+  // The independent integer loop uses at most16*16, safely inside unsigned.
+  unsigned floor = 0;
+  while ((floor + 1)*(floor + 1) <= value)
+    ++floor;
+  const bool exact = floor*floor == value;
+  const Small source(static_cast<unsigned char>(value), ROUND_NOT_NEEDED);
+  Small down(static_cast<unsigned char>(0), ROUND_NOT_NEEDED);
+  Small up(static_cast<unsigned char>(0), ROUND_NOT_NEEDED);
+  const Result low = sqrt_assign_r(down, source,
+                                   ROUND_DOWN | ROUND_STRICT_RELATION);
+  const Result high = sqrt_assign_r(up, source,
+                                    ROUND_UP | ROUND_STRICT_RELATION);
+  return low == (exact ? V_EQ : V_GT) && high == (exact ? V_EQ : V_LT)
+    && static_cast<unsigned>(down.raw_value()) == floor
+    && static_cast<unsigned>(up.raw_value()) == floor + (exact ? 0U : 1U)
+    && static_cast<unsigned>(source.raw_value()) == value;
+}
+
+bool
+unsigned_char_square_roots_are_exact_at_literal_perfect_squares() {
+  for (unsigned value : {0U, 1U, 4U, 9U, 16U, 49U, 100U, 196U}) {
+    if (!square_root_case(value))
+      return false;
+  }
+  return true;
+}
+
+bool
+unsigned_char_square_roots_bound_nonsquares_and_neighboring_values() {
+  for (unsigned value : {2U, 3U, 15U, 17U, 48U, 50U, 99U, 101U, 195U, 197U, 200U}) {
+    if (!square_root_case(value))
+      return false;
+  }
+  return true;
+}
+
+using Signed = Checked_Number<int, Check_Overflow_Policy<int> >;
+
+bool
+subtraction_cell(int left, int right) {
+  Signed x;
+  Signed y;
+  if (assign_r(x, left, ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(y, right, ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  mpz_class expected(left);
+  expected -= right;
+  Signed actual;
+  const Result status = sub_assign_r(actual, x, y, ROUND_DOWN | ROUND_STRICT_RELATION);
+  return status == V_EQ && mpz_class(actual.raw_value()) == expected
+    && x.raw_value() == left && y.raw_value() == right;
+}
+
+bool
+checked_signed_subtraction_preserves_exact_values_at_finite_limits() {
+  const int high = std::numeric_limits<int>::max();
+  const int low = std::numeric_limits<int>::min();
+  return subtraction_cell(-23, 17) && subtraction_cell(-5, -7)
+    && subtraction_cell(19, -13) && subtraction_cell(high, 1)
+    && subtraction_cell(low, -1) && subtraction_cell(low, low)
+    && subtraction_cell(high, high);
+}
+
+bool
+checked_signed_overflow_has_directed_bounds_and_safe_finite_recovery() {
+  const int high = std::numeric_limits<int>::max();
+  const int low = std::numeric_limits<int>::min();
+  Signed high_input;
+  Signed minus_one;
+  Signed low_input;
+  Signed one;
+  if (assign_r(high_input, high, ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(minus_one, -1, ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(low_input, low, ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(one, 1, ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  Signed actual;
+  if (sub_assign_r(actual, high_input, minus_one, ROUND_DOWN) != V_GT_SUP
+      || actual.raw_value() != high)
+    return false;
+  // The opposite-direction infinite result is unrepresentable under this
+  // policy. Inspect only its status, then overwrite successfully before use.
+  if (sub_assign_r(actual, high_input, minus_one, ROUND_UP)
+        != (V_LT_PLUS_INFINITY | V_UNREPRESENTABLE)
+      || assign_r(actual, 7, ROUND_NOT_NEEDED) != V_EQ
+      || actual.raw_value() != 7)
+    return false;
+  if (sub_assign_r(actual, low_input, one, ROUND_UP) != V_LT_INF
+      || actual.raw_value() != low)
+    return false;
+  return sub_assign_r(actual, low_input, one, ROUND_DOWN)
+           == (V_GT_MINUS_INFINITY | V_UNREPRESENTABLE)
+    && assign_r(actual, -9, ROUND_NOT_NEEDED) == V_EQ
+    && actual.raw_value() == -9
+    && high_input.raw_value() == high && minus_one.raw_value() == -1
+    && low_input.raw_value() == low && one.raw_value() == 1;
+}
+
+} // namespace
+
+BEGIN_MAIN
+  DO_TEST(rational_interval_quotients_cover_both_denominator_and_numerator_signs);
+  DO_TEST(open_quotient_extrema_are_attained_only_when_their_endpoints_are);
+  DO_TEST(scalar_intersection_recognizes_closed_endpoint_and_interior_membership);
+  DO_TEST(scalar_intersection_respects_open_endpoints_empty_and_unbounded_sets);
+  DO_TEST(finite_checked_rationals_round_to_literal_integer_floor_and_ceiling);
+  DO_TEST(large_finite_rationals_keep_their_integer_part_and_strict_relation);
+  DO_TEST(unsigned_char_square_roots_are_exact_at_literal_perfect_squares);
+  DO_TEST(unsigned_char_square_roots_bound_nonsquares_and_neighboring_values);
+  DO_TEST(checked_signed_subtraction_preserves_exact_values_at_finite_limits);
+  DO_TEST(checked_signed_overflow_has_directed_bounds_and_safe_finite_recovery);
+END_MAIN
