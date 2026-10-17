@@ -343,6 +343,11 @@ check_PROGRAMS += publicstatuscodec1
 publicstatuscodec1_SOURCES = publicstatuscodec1.cc
 publicstatuscodec1_LDADD = $(float1_LDADD)
 
+TESTS += shapenativeconversions1
+check_PROGRAMS += shapenativeconversions1
+shapenativeconversions1_SOURCES = shapenativeconversions1.cc
+shapenativeconversions1_LDADD = $(float1_LDADD)
+
 TESTS += mixedexpressionarithmetic1
 check_PROGRAMS += mixedexpressionarithmetic1
 mixedexpressionarithmetic1_SOURCES = mixedexpressionarithmetic1.cc
