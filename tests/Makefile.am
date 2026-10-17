@@ -248,6 +248,12 @@ check_PROGRAMS += bdintervalexport1
 bdintervalexport1_SOURCES = bdintervalexport1.cc
 bdintervalexport1_LDADD = $(float1_LDADD)
 
+# ADL swaps retain domain values and independent ownership histories.
+TESTS += domainadlswap1
+check_PROGRAMS += domainadlswap1
+domainadlswap1_SOURCES = domainadlswap1.cc
+domainadlswap1_LDADD = $(float1_LDADD)
+
 # Copy-on-write domain and primary powerset histories.
 TESTS += determinatehistories1
 check_PROGRAMS += determinatehistories1
