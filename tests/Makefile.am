@@ -349,6 +349,12 @@ TESTS += boxrationalmetrictemporaries1
 check_PROGRAMS += boxrationalmetrictemporaries1
 boxrationalmetrictemporaries1_SOURCES = boxrationalmetrictemporaries1.cc
 boxrationalmetrictemporaries1_LDADD = $(float1_LDADD)
+
+# Scalar text constructors with actual included infinity points.
+TESTS += intervalinfinityscalartext1
+check_PROGRAMS += intervalinfinityscalartext1
+intervalinfinityscalartext1_SOURCES = intervalinfinityscalartext1.cc
+intervalinfinityscalartext1_LDADD = $(float1_LDADD)
 TESTS += coefficientiteratorconversion1
 check_PROGRAMS += coefficientiteratorconversion1
 coefficientiteratorconversion1_SOURCES = coefficientiteratorconversion1.cc
