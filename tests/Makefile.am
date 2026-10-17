@@ -238,6 +238,11 @@ check_PROGRAMS += dbmatrixconstrows1
 dbmatrixconstrows1_SOURCES = dbmatrixconstrows1.cc
 dbmatrixconstrows1_LDADD = $(float1_LDADD)
 
+TESTS += dbrowiteratorlaws1
+check_PROGRAMS += dbrowiteratorlaws1
+dbrowiteratorlaws1_SOURCES = dbrowiteratorlaws1.cc
+dbrowiteratorlaws1_LDADD = $(float1_LDADD)
+
 TESTS += bdintervalexport1
 check_PROGRAMS += bdintervalexport1
 bdintervalexport1_SOURCES = bdintervalexport1.cc
