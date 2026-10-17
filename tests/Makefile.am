@@ -238,6 +238,11 @@ check_PROGRAMS += bdintervalexport1
 bdintervalexport1_SOURCES = bdintervalexport1.cc
 bdintervalexport1_LDADD = $(float1_LDADD)
 
+TESTS += coreutilityqueries1
+check_PROGRAMS += coreutilityqueries1
+coreutilityqueries1_SOURCES = coreutilityqueries1.cc
+coreutilityqueries1_LDADD = $(float1_LDADD)
+
 # Generalized native interval-linear-form relation filters.
 TESTS += bdgeneralizedfilters1
 check_PROGRAMS += bdgeneralizedfilters1
