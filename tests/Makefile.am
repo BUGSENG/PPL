@@ -311,6 +311,11 @@ check_PROGRAMS += boxpowersetcontainment1
 boxpowersetcontainment1_SOURCES = boxpowersetcontainment1.cc
 boxpowersetcontainment1_LDADD = $(float1_LDADD)
 
+TESTS += ormatrixiteratorhistories1
+check_PROGRAMS += ormatrixiteratorhistories1
+ormatrixiteratorhistories1_SOURCES = ormatrixiteratorhistories1.cc
+ormatrixiteratorhistories1_LDADD = $(float1_LDADD)
+
 TESTS += expressionimplcopies1
 check_PROGRAMS += expressionimplcopies1
 expressionimplcopies1_SOURCES = expressionimplcopies1.cc
