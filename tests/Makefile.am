@@ -311,6 +311,11 @@ check_PROGRAMS += expressionimplcopies1
 expressionimplcopies1_SOURCES = expressionimplcopies1.cc
 expressionimplcopies1_LDADD = $(float1_LDADD)
 
+TESTS += linearsystemcoordinates1
+check_PROGRAMS += linearsystemcoordinates1
+linearsystemcoordinates1_SOURCES = linearsystemcoordinates1.cc
+linearsystemcoordinates1_LDADD = $(float1_LDADD)
+
 TESTS += integerboxhistories1
 check_PROGRAMS += integerboxhistories1
 integerboxhistories1_SOURCES = integerboxhistories1.cc
