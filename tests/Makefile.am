@@ -316,6 +316,11 @@ check_PROGRAMS += ormatrixiteratorhistories1
 ormatrixiteratorhistories1_SOURCES = ormatrixiteratorhistories1.cc
 ormatrixiteratorhistories1_LDADD = $(float1_LDADD)
 
+TESTS += powersetiteratorhistories1
+check_PROGRAMS += powersetiteratorhistories1
+powersetiteratorhistories1_SOURCES = powersetiteratorhistories1.cc
+powersetiteratorhistories1_LDADD = $(float1_LDADD)
+
 TESTS += expressionimplcopies1
 check_PROGRAMS += expressionimplcopies1
 expressionimplcopies1_SOURCES = expressionimplcopies1.cc
