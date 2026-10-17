@@ -233,6 +233,11 @@ check_PROGRAMS += checkedcontractedges1
 checkedcontractedges1_SOURCES = checkedcontractedges1.cc
 checkedcontractedges1_LDADD = $(float1_LDADD)
 
+TESTS += dbmatrixconstrows1
+check_PROGRAMS += dbmatrixconstrows1
+dbmatrixconstrows1_SOURCES = dbmatrixconstrows1.cc
+dbmatrixconstrows1_LDADD = $(float1_LDADD)
+
 TESTS += bdintervalexport1
 check_PROGRAMS += bdintervalexport1
 bdintervalexport1_SOURCES = bdintervalexport1.cc
