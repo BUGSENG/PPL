@@ -316,6 +316,11 @@ check_PROGRAMS += expressionimplcopies1
 expressionimplcopies1_SOURCES = expressionimplcopies1.cc
 expressionimplcopies1_LDADD = $(float1_LDADD)
 
+TESTS += mixedexpressionarithmetic1
+check_PROGRAMS += mixedexpressionarithmetic1
+mixedexpressionarithmetic1_SOURCES = mixedexpressionarithmetic1.cc
+mixedexpressionarithmetic1_LDADD = $(float1_LDADD)
+
 TESTS += linearsystemcoordinates1
 check_PROGRAMS += linearsystemcoordinates1
 linearsystemcoordinates1_SOURCES = linearsystemcoordinates1.cc
