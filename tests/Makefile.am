@@ -370,6 +370,12 @@ check_PROGRAMS += powersetlatticehistories1
 powersetlatticehistories1_SOURCES = powersetlatticehistories1.cc
 powersetlatticehistories1_LDADD = $(float1_LDADD)
 
+# Exact rational-box bulk additions and independent swap histories.
+TESTS += rationalboxbulkhistories1
+check_PROGRAMS += rationalboxbulkhistories1
+rationalboxbulkhistories1_SOURCES = rationalboxbulkhistories1.cc
+rationalboxbulkhistories1_LDADD = $(float1_LDADD)
+
 # Wrapped octagonal hulls across supported coefficient types.
 TESTS += octagonalwrappedhulls1
 check_PROGRAMS += octagonalwrappedhulls1
