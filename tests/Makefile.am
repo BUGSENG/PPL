@@ -219,6 +219,11 @@ integerboxhulls1_SOURCES = integerboxhulls1.cc
 integerboxhulls1_LDADD = $(float1_LDADD)
 
 
+TESTS += checkedstatementpaths1
+check_PROGRAMS += checkedstatementpaths1
+checkedstatementpaths1_SOURCES = checkedstatementpaths1.cc
+checkedstatementpaths1_LDADD = $(float1_LDADD)
+
 TESTS += checkedcontractedges1
 check_PROGRAMS += checkedcontractedges1
 checkedcontractedges1_SOURCES = checkedcontractedges1.cc
