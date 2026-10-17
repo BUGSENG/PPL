@@ -352,6 +352,12 @@ check_PROGRAMS += finitecheckedinterval1
 finitecheckedinterval1_SOURCES = finitecheckedinterval1.cc
 finitecheckedinterval1_LDADD = $(float1_LDADD)
 
+# Grid lattice hulls and independent powerset ownership histories.
+TESTS += powersetlatticehistories1
+check_PROGRAMS += powersetlatticehistories1
+powersetlatticehistories1_SOURCES = powersetlatticehistories1.cc
+powersetlatticehistories1_LDADD = $(float1_LDADD)
+
 # Wrapped octagonal hulls across supported coefficient types.
 TESTS += octagonalwrappedhulls1
 check_PROGRAMS += octagonalwrappedhulls1
