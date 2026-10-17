@@ -243,6 +243,11 @@ check_PROGRAMS += resultexceptions1
 resultexceptions1_SOURCES = resultexceptions1.cc
 resultexceptions1_LDADD = $(float1_LDADD)
 
+TESTS += singleoutputconversion1
+check_PROGRAMS += singleoutputconversion1
+singleoutputconversion1_SOURCES = singleoutputconversion1.cc
+singleoutputconversion1_LDADD = $(float1_LDADD)
+
 TESTS += linearformoutput1
 check_PROGRAMS += linearformoutput1
 linearformoutput1_SOURCES = linearformoutput1.cc

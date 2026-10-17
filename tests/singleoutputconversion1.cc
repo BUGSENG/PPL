@@ -1,0 +1,212 @@
+/* Test single-output real constraints at native representation limits.
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include "ppl_test.hh"
+
+#include <cfenv>
+#include <cmath>
+#include <limits>
+
+namespace {
+
+bool
+exact_rational_point_constraints_preserve_their_cutoff() {
+  for (const mpq_class& cutoff : {mpq_class(0), mpq_class(1, 3),
+                                  mpq_class(-2, 7), mpq_class(17)}) {
+    for (Result relation : {V_EQ, V_NE}) {
+      const I_Constraint<mpq_class, By_Ref> constraint(relation, cutoff, true);
+      mpq_class output(19);
+      if (constraint.convert_real(output) != relation || output != cutoff)
+        return false;
+    }
+  }
+  return true;
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+class Environment_Guard {
+  std::fenv_t saved;
+  bool held;
+public:
+  Environment_Guard() : held(std::feholdexcept(&saved) == 0) {}
+  ~Environment_Guard() { if (held) std::fesetenv(&saved); }
+  bool valid() const { return held; }
+};
+
+// Exact binary decomposition is independent of PPL's float/GMP codecs.
+template <typename T>
+mpq_class
+exact_native_value(T value) {
+  if (value == 0)
+    return mpq_class(0);
+  const bool negative = std::signbit(value);
+  if (negative)
+    value = -value;
+  int exponent;
+  T fraction = std::frexp(value, &exponent);
+  mpz_class numerator(0), denominator(1);
+  for (int i = 0; i < std::numeric_limits<T>::digits; ++i) {
+    numerator <<= 1;
+    fraction = std::ldexp(fraction, 1);
+    if (fraction >= 1) {
+      ++numerator;
+      fraction -= 1;
+    }
+  }
+  const int shift = exponent - std::numeric_limits<T>::digits;
+  if (shift < 0)
+    denominator <<= static_cast<unsigned>(-shift);
+  else
+    numerator <<= static_cast<unsigned>(shift);
+  if (negative)
+    numerator = -numerator;
+  mpq_class result(numerator, denominator);
+  result.canonicalize();
+  return result;
+}
+
+template <typename T>
+bool
+native_exact_point(T value) {
+  const mpq_class cutoff = exact_native_value(value);
+  for (Result relation : {V_EQ, V_NE}) {
+    const I_Constraint<mpq_class, By_Ref> constraint(relation, cutoff, true);
+    T output = T(19);
+    if (constraint.convert_real(output) != relation || output != value)
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+inactive_disequality_result(const mpq_class& cutoff) {
+  const I_Constraint<mpq_class, By_Ref> constraint(V_NE, cutoff, true);
+  T inactive_output = T(19);
+  // No native point equals this cutoff. Over real-valued intervals, the
+  // universe is the sound outward approximation by one atomic constraint.
+  // This result has no active payload.
+  return constraint.convert_real(inactive_output) == V_LGE;
+}
+
+template <typename T>
+bool
+strict_lower_bracket(const mpq_class& cutoff) {
+  for (Result relation : {V_GT, V_GE}) {
+    const I_Constraint<mpq_class, By_Ref> constraint(relation, cutoff, true);
+    T output = T(19);
+    const Result converted = constraint.convert_real(output);
+    const T greatest = std::numeric_limits<T>::max();
+    if (std::isinf(output)) {
+      if (!(output < 0) || converted != V_GT_MINUS_INFINITY
+          || !(cutoff < -exact_native_value(greatest)))
+        return false;
+      continue;
+    }
+    if (!std::isfinite(output) || converted != V_GT
+        || !(exact_native_value(output) < cutoff))
+      return false;
+    if (output == greatest) {
+      if (!(exact_native_value(greatest) < cutoff))
+        return false;
+      continue;
+    }
+    const T next = std::nextafter(output, std::numeric_limits<T>::infinity());
+    if (!std::isfinite(next) || !(cutoff < exact_native_value(next)))
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+native_point_cells(unsigned scenario) {
+  Environment_Guard environment;
+  if (!environment.valid())
+    return false;
+  if (scenario == 0) {
+    // Scalar calls avoid GCC12's malformed extreme-value initializer tables.
+    return native_exact_point(T(0)) && native_exact_point(T(1.5))
+      && native_exact_point(T(-0.625))
+      && native_exact_point(std::numeric_limits<T>::denorm_min())
+      && native_exact_point(std::numeric_limits<T>::min())
+      && native_exact_point(std::numeric_limits<T>::max())
+      && native_exact_point(-std::numeric_limits<T>::max());
+  }
+  mpq_class positive(1, 3);
+  if (scenario == 4 || scenario == 5) {
+    positive.get_num()
+      <<= static_cast<unsigned>(std::numeric_limits<T>::max_exponent + 4);
+  }
+  else if (scenario == 6) {
+    positive.get_den()
+      <<= static_cast<unsigned>(std::numeric_limits<T>::digits
+                                - std::numeric_limits<T>::min_exponent + 4);
+  }
+  positive.canonicalize();
+  const mpq_class negative = -positive;
+  if (scenario >= 5)
+    return strict_lower_bracket<T>(positive)
+      && strict_lower_bracket<T>(negative);
+  return inactive_disequality_result<T>(positive)
+    && inactive_disequality_result<T>(negative);
+}
+
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+bool
+all_native_point_cells(unsigned scenario) {
+  PPL_USED(scenario);
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = native_point_cells<float>(scenario) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = native_point_cells<double>(scenario) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = native_point_cells<long double>(scenario) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+bool native_dyadic_equalities_and_disequalities_keep_their_cutoff() {
+  return all_native_point_cells(0);
+}
+bool overflowed_rational_disequalities_have_no_active_bound() {
+  return all_native_point_cells(4);
+}
+bool both_overflowed_lower_cutoffs_have_adjacent_extended_bounds() {
+  return all_native_point_cells(5);
+}
+bool both_subnormal_lower_cutoffs_have_adjacent_finite_bounds() {
+  return all_native_point_cells(6);
+}
+
+} // namespace
+
+BEGIN_MAIN
+  DO_TEST(exact_rational_point_constraints_preserve_their_cutoff);
+  DO_TEST(native_dyadic_equalities_and_disequalities_keep_their_cutoff);
+  DO_TEST(overflowed_rational_disequalities_have_no_active_bound);
+  DO_TEST(both_overflowed_lower_cutoffs_have_adjacent_extended_bounds);
+  DO_TEST(both_subnormal_lower_cutoffs_have_adjacent_finite_bounds);
+END_MAIN
