@@ -223,6 +223,11 @@ check_PROGRAMS += contextupdatecontracts1
 contextupdatecontracts1_SOURCES = contextupdatecontracts1.cc
 contextupdatecontracts1_LDADD = $(float1_LDADD)
 
+TESTS += intervalinfinityarithmetic1
+check_PROGRAMS += intervalinfinityarithmetic1
+intervalinfinityarithmetic1_SOURCES = intervalinfinityarithmetic1.cc
+intervalinfinityarithmetic1_LDADD = $(float1_LDADD)
+
 TESTS += checkedstatementpaths1
 check_PROGRAMS += checkedstatementpaths1
 checkedstatementpaths1_SOURCES = checkedstatementpaths1.cc
