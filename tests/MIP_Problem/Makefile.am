@@ -82,6 +82,10 @@ mipproblem3_SOURCES = mipproblem3.cc
 
 mipproblem4_SOURCES = mipproblem4.cc
 
+TESTS += mipfeasibilityhistories1
+
+mipfeasibilityhistories1_SOURCES = mipfeasibilityhistories1.cc
+
 check_PROGRAMS = \
 $(TESTS) \
 $(BUGS)

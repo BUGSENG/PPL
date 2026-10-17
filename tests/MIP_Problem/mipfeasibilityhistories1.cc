@@ -1,0 +1,354 @@
+/* Test the MIP_Problem class.
+   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include "ppl_test.hh"
+#include <vector>
+
+namespace {
+
+const MIP_Problem::Control_Parameter_Value pricings[] = {
+  MIP_Problem::PRICING_TEXTBOOK,
+  MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+  MIP_Problem::PRICING_STEEPEST_EDGE_EXACT
+};
+
+bool
+literal_pair(const MIP_Problem& problem, Variable a, Variable b,
+             int a_value, int b_value) {
+  const Generator& p = problem.feasible_point();
+  return p.OK() && p.is_point() && p.divisor() > 0
+    && p.coefficient(a) == a_value * p.divisor()
+    && p.coefficient(b) == b_value * p.divisor();
+}
+
+bool
+literal_optimum(const MIP_Problem& problem, int expected) {
+  if (problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()) {
+    return false;
+  }
+  Coefficient numerator;
+  Coefficient denominator;
+  problem.optimal_value(numerator, denominator);
+  return denominator > 0 && numerator == expected * denominator;
+}
+
+// 2*A-B=1 and 0<=B<=1 imply 1/2<=A<=1. Integral A forces (1,1).
+bool
+first_integer_feasibility_has_literal_positive_witness() {
+  const Variable A(0);
+  const Variable B(1);
+  Constraint_System constraints;
+  constraints.insert(2*A - B == 1);
+  constraints.insert(B >= 0);
+  constraints.insert(B <= 1);
+  for (const auto pricing : pricings) {
+    MIP_Problem problem(2, constraints, B, MAXIMIZATION);
+    problem.add_to_integer_space_dimensions(Variables_Set(A));
+    problem.set_control_parameter(pricing);
+    if (!problem.is_satisfiable() || !problem.is_satisfiable()
+        || !literal_pair(problem, A, B, 1, 1)
+        || !literal_optimum(problem, 1)
+        || !literal_pair(problem, A, B, 1, 1)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Reflecting A gives -1<=A<=-1/2 and the unique integral point (-1,1).
+bool
+first_integer_feasibility_has_literal_negative_witness() {
+  const Variable A(0);
+  const Variable B(1);
+  Constraint_System constraints;
+  constraints.insert(2*A + B == -1);
+  constraints.insert(B >= 0);
+  constraints.insert(B <= 1);
+  for (const auto pricing : pricings) {
+    MIP_Problem problem(2, constraints, A, MINIMIZATION);
+    problem.add_to_integer_space_dimensions(Variables_Set(A));
+    problem.set_control_parameter(pricing);
+    if (!problem.is_satisfiable() || !literal_pair(problem, A, B, -1, 1)
+        || !literal_optimum(problem, -1)) {
+      return false;
+    }
+    problem.set_objective_function(-A + B);
+    problem.set_optimization_mode(MAXIMIZATION);
+    if (!literal_optimum(problem, 2)
+        || !literal_pair(problem, A, B, -1, 1)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Renumbering the constrained coordinates leaves unused dimensions free.
+bool
+first_integer_feasibility_survives_sparse_coordinate_numbering() {
+  const Variable A(5);
+  const Variable B(2);
+  Constraint_System constraints;
+  constraints.insert(2*A - B == 1);
+  constraints.insert(B >= 0);
+  constraints.insert(B <= 1);
+  for (const auto pricing : pricings) {
+    MIP_Problem problem(6, constraints, B - A, MAXIMIZATION);
+    problem.add_to_integer_space_dimensions(Variables_Set(A));
+    problem.set_control_parameter(pricing);
+    if (!problem.is_satisfiable() || problem.space_dimension() != 6
+        || !literal_pair(problem, A, B, 1, 1)
+        || !literal_optimum(problem, 0)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// The initial integer points are (1,1),(2,3). B<=2 leaves only (1,1),
+// and B<=0 then makes the equation require the noninteger value A=1/2.
+bool
+pending_cuts_recheck_the_first_feasibility_witness() {
+  const Variable A(0);
+  const Variable B(1);
+  Constraint_System constraints;
+  constraints.insert(2*A - B == 1);
+  constraints.insert(B >= 0);
+  constraints.insert(B <= 3);
+  for (const auto pricing : pricings) {
+    MIP_Problem problem(2, constraints, B, MAXIMIZATION);
+    problem.add_to_integer_space_dimensions(Variables_Set(A));
+    problem.set_control_parameter(pricing);
+    if (!problem.is_satisfiable() || !problem.OK()) {
+      return false;
+    }
+    const Generator& p = problem.feasible_point();
+    if (!(p == point(A + B) || p == point(2*A + 3*B))) {
+      return false;
+    }
+    problem.add_constraint(B <= 2);
+    if (!problem.is_satisfiable() || !literal_pair(problem, A, B, 1, 1)) {
+      return false;
+    }
+    problem.add_constraint(B <= 0);
+    if (problem.is_satisfiable() || !problem.OK()
+        || problem.solve() != UNFEASIBLE_MIP_PROBLEM) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// A real feasibility witness need not be integral. Adding integrality
+// changes the admissible set to the singleton (1,1), before optimization.
+bool
+pending_integrality_rechecks_a_real_feasibility_history() {
+  const Variable A(0);
+  const Variable B(1);
+  Constraint_System constraints;
+  constraints.insert(2*A - B == 1);
+  constraints.insert(B >= 0);
+  constraints.insert(B <= 1);
+  for (const auto pricing : pricings) {
+    MIP_Problem problem(2, constraints, A, MINIMIZATION);
+    problem.set_control_parameter(pricing);
+    if (!problem.is_satisfiable() || !problem.OK()) {
+      return false;
+    }
+    problem.add_to_integer_space_dimensions(Variables_Set(A));
+    if (!problem.is_satisfiable() || !literal_pair(problem, A, B, 1, 1)
+        || !literal_optimum(problem, 1)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Copy, assignment and swap must preserve the cached feasible integer point,
+// while pending constraints subsequently added to the source stay local.
+bool
+first_integer_witness_is_preserved_by_owned_copy_histories() {
+  const Variable A(0);
+  const Variable B(1);
+  Constraint_System constraints;
+  constraints.insert(2*A - B == 1);
+  constraints.insert(B >= 0);
+  constraints.insert(B <= 1);
+  for (const auto pricing : pricings) {
+    MIP_Problem source(2, constraints, B, MAXIMIZATION);
+    source.add_to_integer_space_dimensions(Variables_Set(A));
+    source.set_control_parameter(pricing);
+    if (!source.is_satisfiable()) {
+      return false;
+    }
+    MIP_Problem copied(source);
+    MIP_Problem assigned;
+    assigned = source;
+    MIP_Problem swapped;
+    swap(swapped, copied);
+    source.add_constraint(B <= 0);
+    if (source.is_satisfiable() || copied.space_dimension() != 0
+        || !assigned.is_satisfiable() || !swapped.is_satisfiable()
+        || !literal_pair(assigned, A, B, 1, 1)
+        || !literal_pair(swapped, A, B, 1, 1)
+        || !literal_optimum(assigned, 1)
+        || !literal_optimum(swapped, 1)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// With B>=0 and free A, the rays (t,0) prove all four nonzero A
+// objectives unbounded. Asking feasibility first must not cache an optimum.
+bool
+first_feasibility_preserves_both_free_objective_directions() {
+  const Variable A(0);
+  const Variable B(1);
+  Constraint_System constraints;
+  constraints.insert(B >= 0);
+  for (const auto pricing : pricings) {
+    for (const int sign : {-1, 1}) {
+      for (const auto mode : {MINIMIZATION, MAXIMIZATION}) {
+        MIP_Problem problem(2, constraints, sign*A, mode);
+        problem.set_control_parameter(pricing);
+        if (!problem.is_satisfiable()
+            || problem.solve() != UNBOUNDED_MIP_PROBLEM
+            || !problem.OK() || !problem.is_satisfiable()) {
+          return false;
+        }
+        const Generator& p = problem.feasible_point();
+        if (!p.OK() || p.coefficient(B) < 0) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+// Adding a free coordinate C creates a ray. Constraining C=3 changes that
+// objective to the constant 3; a copy retains its original unbounded ray.
+bool
+new_free_objective_coordinate_can_later_be_fixed() {
+  const Variable B(1);
+  const Variable C(2);
+  Constraint_System constraints;
+  constraints.insert(B >= 0);
+  for (const auto pricing : pricings) {
+    MIP_Problem problem(2, constraints, Linear_Expression(0), MAXIMIZATION);
+    problem.set_control_parameter(pricing);
+    if (!problem.is_satisfiable()) {
+      return false;
+    }
+    problem.add_space_dimensions_and_embed(1);
+    problem.set_objective_function(C);
+    if (!problem.is_satisfiable()
+        || problem.solve() != UNBOUNDED_MIP_PROBLEM) {
+      return false;
+    }
+    MIP_Problem copied(problem);
+    problem.add_constraint(C == 3);
+    if (!problem.is_satisfiable() || !literal_optimum(problem, 3)
+        || copied.solve() != UNBOUNDED_MIP_PROBLEM || !copied.OK()) {
+      return false;
+    }
+    const Generator& p = problem.feasible_point();
+    if (p.coefficient(C) != 3*p.divisor() || p.coefficient(B) < 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Retain the input rows in a vector: 0=0 and 2*A+2*B=4 add no restriction
+// to the segment A+B=2, A>=0, B>=0, whose A extrema are 0 and 2.
+bool
+explicit_constant_tautologies_and_dependent_equalities_preserve_a_segment() {
+  const Variable A(0);
+  const Variable B(1);
+  std::vector<Constraint> constraints;
+  constraints.push_back(Linear_Expression(0) == 0);
+  constraints.push_back(A >= 0);
+  constraints.push_back(B >= 0);
+  constraints.push_back(A + B == 2);
+  constraints.push_back(2*A + 2*B == 4);
+  for (const auto pricing : pricings) {
+    MIP_Problem problem(2, constraints.begin(), constraints.end(), A,
+                        MINIMIZATION);
+    problem.set_control_parameter(pricing);
+    if (!problem.is_satisfiable() || !literal_optimum(problem, 0)
+        || !literal_pair(problem, A, B, 0, 2)) {
+      return false;
+    }
+    problem.set_optimization_mode(MAXIMIZATION);
+    if (!literal_optimum(problem, 2)
+        || !literal_pair(problem, A, B, 2, 0)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// The equation 0=1 is false independently of all coordinates, whether
+// present initially or added after a valid cached feasibility witness.
+bool
+explicit_constant_false_equality_invalidates_feasibility() {
+  const Variable A(0);
+  const Constraint contradiction = Linear_Expression(0) == 1;
+  std::vector<Constraint> constraints;
+  constraints.push_back(A >= 0);
+  constraints.push_back(contradiction);
+  for (const auto pricing : pricings) {
+    MIP_Problem initial(1, constraints.begin(), constraints.end(), A,
+                        MAXIMIZATION);
+    initial.set_control_parameter(pricing);
+    if (initial.is_satisfiable() || !initial.OK()
+        || initial.solve() != UNFEASIBLE_MIP_PROBLEM) {
+      return false;
+    }
+    MIP_Problem pending(1);
+    pending.set_control_parameter(pricing);
+    if (!pending.is_satisfiable()) {
+      return false;
+    }
+    pending.add_constraint(contradiction);
+    if (pending.is_satisfiable() || !pending.OK()
+        || pending.solve() != UNFEASIBLE_MIP_PROBLEM) {
+      return false;
+    }
+  }
+  return true;
+}
+
+} // namespace
+
+BEGIN_MAIN
+  DO_TEST(first_integer_feasibility_has_literal_positive_witness);
+  DO_TEST(first_integer_feasibility_has_literal_negative_witness);
+  DO_TEST(first_integer_feasibility_survives_sparse_coordinate_numbering);
+  DO_TEST(pending_cuts_recheck_the_first_feasibility_witness);
+  DO_TEST(pending_integrality_rechecks_a_real_feasibility_history);
+  DO_TEST(first_integer_witness_is_preserved_by_owned_copy_histories);
+  DO_TEST(first_feasibility_preserves_both_free_objective_directions);
+  DO_TEST(new_free_objective_coordinate_can_later_be_fixed);
+  DO_TEST(explicit_constant_tautologies_and_dependent_equalities_preserve_a_segment);
+  DO_TEST(explicit_constant_false_equality_invalidates_feasibility);
+END_MAIN
