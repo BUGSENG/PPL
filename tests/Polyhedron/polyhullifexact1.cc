@@ -1354,6 +1354,47 @@ free_hull_nnc_common_boundary_truth_table() {
 }
 #endif // defined(DERIVED_TEST)
 
+
+bool
+member_exact_union_of_known_empty_receiver_keeps_literal_domain() {
+  const Variable x(0), y(1), z(2);
+  for (const dimension_type dimension : {1u, 3u}) {
+    Generator_System generators;
+    generators.insert(point(x, 3));
+    generators.insert(point(5*x, 3));
+    if (dimension == 3) {
+      generators.insert(line(y));
+      generators.insert(line(z));
+    }
+    const C_Polyhedron nonempty(generators);
+    C_Polyhedron literal(dimension);
+    literal.add_constraint(3*x >= 1);
+    literal.add_constraint(3*x <= 5);
+    if (nonempty != literal) {
+      print_generators(nonempty, "*** independent donor generators ***");
+      print_constraints(literal, "*** literal rational slab ***");
+      return false;
+    }
+    for (const bool empty_receiver : {false, true}) {
+      const C_Polyhedron empty(dimension, EMPTY);
+      C_Polyhedron actual(empty_receiver ? empty : nonempty);
+      const C_Polyhedron donor(empty_receiver ? nonempty : empty);
+      const C_Polyhedron saved_donor(donor);
+      const bool exact = actual.upper_bound_assign_if_exact(donor);
+      if (!exact || actual != literal || donor != saved_donor
+          || !actual.OK() || !donor.OK()) {
+        nout << "Member exact union with known empty operand, dimension = "
+             << dimension << ", empty receiver = " << empty_receiver
+             << ", exact = " << exact << endl;
+        print_constraints(actual, "*** actual union ***");
+        print_constraints(literal, "*** expected rational slab ***");
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1371,6 +1412,7 @@ BEGIN_MAIN
   DO_TEST(opposing_recession_rays);
   DO_TEST(halfplane_quadrant_nonconvex_union);
   DO_TEST(latent_empty_exact_unions);
+  DO_TEST(member_exact_union_of_known_empty_receiver_keeps_literal_domain);
 #if !defined(DERIVED_TEST)
   DO_TEST(bhz09_adjacent_closed_rectangles);
   DO_TEST(bhz09_overlapping_closed_rectangles);
