@@ -1053,6 +1053,87 @@ both_bottom_widening_contract() {
     && previous.is_empty() && current.geometrically_equals(previous);
 }
 
+// Previous hull: A>=0, B>=0, A+B<=4 (three facets).
+// Current hull: A>=0, B>=0, B<=4, A+B<=5, 3*A+2*B<=12
+// (five facets). H79 component widening removes the two new upper facets
+// from the left disjunct, leaving a vertical strip. Its hull with the right
+// triangle has three facets again, so BHZ03 must compute the old disjunct
+// certificate multiset after its component widening.
+bool
+h79_lazy_disjunct_certificates_after_hull_facet_growth() {
+  const Variable A(0);
+  const Variable B(1);
+  typedef Pointset_Powerset<C_Polyhedron> PSet;
+  C_Polyhedron old_left(2);
+  old_left.add_constraint(A >= 0);
+  old_left.add_constraint(A <= 2);
+  old_left.add_constraint(B >= 0);
+  old_left.add_constraint(A + B <= 4);
+  C_Polyhedron right(2);
+  right.add_constraint(A >= 2);
+  right.add_constraint(B >= 0);
+  right.add_constraint(A + B <= 4);
+  C_Polyhedron new_left(2);
+  new_left.add_constraint(A >= 0);
+  new_left.add_constraint(A <= 2);
+  new_left.add_constraint(B >= 0);
+  new_left.add_constraint(B <= 4);
+  new_left.add_constraint(A + B <= 5);
+  PSet previous(old_left);
+  previous.add_disjunct(right);
+  PSet current(new_left);
+  current.add_disjunct(right);
+
+  C_Polyhedron old_hull(2);
+  old_hull.add_constraint(A >= 0);
+  old_hull.add_constraint(B >= 0);
+  old_hull.add_constraint(A + B <= 4);
+  C_Polyhedron new_hull(new_left);
+  new_hull.upper_bound_assign(right);
+  C_Polyhedron literal_new_hull(2);
+  literal_new_hull.add_constraint(A >= 0);
+  literal_new_hull.add_constraint(B >= 0);
+  literal_new_hull.add_constraint(B <= 4);
+  literal_new_hull.add_constraint(A + B <= 5);
+  literal_new_hull.add_constraint(3*A + 2*B <= 12);
+  if (new_hull != literal_new_hull)
+    return false;
+
+  C_Polyhedron strip(2);
+  strip.add_constraint(A >= 0);
+  strip.add_constraint(A <= 2);
+  strip.add_constraint(B >= 0);
+  PSet expected(strip);
+  expected.add_disjunct(right);
+  C_Polyhedron widened_hull(strip);
+  widened_hull.upper_bound_assign(right);
+  C_Polyhedron literal_widened_hull(2);
+  literal_widened_hull.add_constraint(A >= 0);
+  literal_widened_hull.add_constraint(A <= 4);
+  literal_widened_hull.add_constraint(B >= 0);
+  const H79_Certificate old_hull_certificate(old_hull);
+  if (widened_hull != literal_widened_hull
+      || old_hull_certificate.compare(new_hull) != -1
+      || old_hull_certificate.compare(widened_hull) != 0)
+    return false;
+
+  previous.omega_reduce();
+  current.omega_reduce();
+  expected.omega_reduce();
+  if (previous.size() != 2 || current.size() != 2 || expected.size() != 2
+      || !previous.definitely_entails(current))
+    return false;
+  const PSet old_input(previous);
+  const PSet current_input(current);
+  current.BHZ03_widening_assign<H79_Certificate>
+    (previous, widen_fun_ref(&Polyhedron::H79_widening_assign));
+  return current.OK() && previous.OK()
+    && previous.geometrically_equals(old_input)
+    && current.geometrically_equals(expected)
+    && current.geometrically_covers(current_input)
+    && current.geometrically_covers(previous);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1074,4 +1155,5 @@ BEGIN_MAIN
   DO_TEST(lineality_strip_halfplane_universe_history);
   DO_TEST(oblique_cone_axis_ray_progress);
   DO_TEST(both_bottom_widening_contract);
+  DO_TEST(h79_lazy_disjunct_certificates_after_hull_facet_growth);
 END_MAIN
