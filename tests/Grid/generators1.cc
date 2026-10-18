@@ -716,6 +716,27 @@ grid_public_status_histories_roundtrip() {
   return true;
 }
 
+bool
+empty_grid_generator_streams_keep_literal_false_across_dimension_changes() {
+  using IO_Operators::operator<<;
+  const Variable E(4);
+  for (Representation representation : {DENSE, SPARSE}) {
+    Grid_Generator_System generators(dimension_type(3), representation);
+    for (unsigned phase = 0; phase != 3; ++phase) {
+      if (phase == 1)
+        generators.insert(parameter(0*E));
+      else if (phase == 2)
+        generators.clear();
+      std::ostringstream output;
+      output << generators;
+      if (output.str() != "false" || !generators.empty() || !generators.OK()
+          || generators.space_dimension() != (phase == 0 ? 3 : phase == 1 ? 5 : 0))
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -745,4 +766,5 @@ BEGIN_MAIN
   DO_TEST(empty_grid_generator_conversion_preserves_dimension);
   DO_TEST(grid_generator_coefficient_rejection_retains_generator);
   DO_TEST(grid_public_status_histories_roundtrip);
+  DO_TEST(empty_grid_generator_streams_keep_literal_false_across_dimension_changes);
 END_MAIN
