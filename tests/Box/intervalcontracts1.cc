@@ -3088,6 +3088,126 @@ unconstrained_extension_uses_requested_side() {
   return upper_ok && lower_ok;
 }
 
+// These are direct interval contracts. Box operations can filter emptiness
+// before calling them, so testing only Box does not exercise these histories.
+template <typename Interval_Type>
+bool direct_empty_interval_history(unsigned operation) {
+  Interval_Type value(mpq_class(7, 3));
+  value.assign(EMPTY);
+  const Interval_Type saved(value);
+  if (operation == 0) {
+    return !value.contains_integer_point() && value == saved && value.OK();
+  }
+  for (unsigned pass = 0; pass != 2; ++pass) {
+    if (operation == 1) value.drop_some_non_integer_points();
+    else value.topological_closure_assign();
+    if (!value.is_empty() || !value.OK() || value != saved) return false;
+  }
+  return value.is_topologically_closed() && !value.contains_integer_point();
+}
+
+bool direct_empty_interval_integer_membership() {
+  return direct_empty_interval_history<Rational_Interval>(0)
+    && direct_empty_interval_history<Closed_Rational>(0);
+}
+bool direct_empty_interval_integer_filter() {
+  return direct_empty_interval_history<Rational_Interval>(1)
+    && direct_empty_interval_history<Closed_Rational>(1);
+}
+bool direct_empty_interval_topological_closure() {
+  return direct_empty_interval_history<Rational_Interval>(2)
+    && direct_empty_interval_history<Closed_Rational>(2);
+}
+
+bool direct_integer_hull_case(const mpq_class& lower, const mpq_class& upper,
+                             bool lower_open, bool upper_open,
+                             const Rational_Interval& expected) {
+  Rational_Interval value(UNIVERSE);
+  value.add_constraint(I_Constraint<mpq_class, By_Value>(lower_open ? GREATER_THAN : GREATER_OR_EQUAL,
+                                   lower));
+  value.add_constraint(I_Constraint<mpq_class, By_Value>(upper_open ? LESS_THAN : LESS_OR_EQUAL,
+                                   upper));
+  const Rational_Interval saved(value);
+  const bool membership = value.contains_integer_point();
+  value.drop_some_non_integer_points();
+  const bool first = value == expected && value.OK()
+    && membership == !expected.is_empty()
+    && saved.contains(value);
+  value.drop_some_non_integer_points();
+  return first && value == expected && value.OK();
+}
+
+bool direct_integral_endpoint_integer_hulls() {
+  for (bool lower_open : {false, true}) {
+    for (bool upper_open : {false, true}) {
+      // The integral members of (-3,2), with either endpoint optionally
+      // closed, run from -3+lower_open through 2-upper_open.
+      const Rational_Interval expected = bounded<Rational_Interval>(
+        -3 + static_cast<int>(lower_open),
+        2 - static_cast<int>(upper_open));
+      if (!direct_integer_hull_case(mpq_class(-3), mpq_class(2),
+                                    lower_open, upper_open, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool direct_fractional_endpoint_integer_hulls() {
+  // Every choice of endpoint openness has the same integers -2,-1,0,1,2.
+  const Rational_Interval expected = bounded<Rational_Interval>(-2, 2);
+  for (bool lower_open : {false, true}) {
+    for (bool upper_open : {false, true}) {
+      if (!direct_integer_hull_case(mpq_class(-7, 3), mpq_class(11, 4),
+                                    lower_open, upper_open, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool direct_empty_integer_fibers() {
+  const Rational_Interval empty(EMPTY);
+  // None of [1/4,3/4], (0,1), or the singleton {1/3} contains an integer.
+  return direct_integer_hull_case(mpq_class(1, 4), mpq_class(3, 4),
+                                  false, false, empty)
+    && direct_integer_hull_case(mpq_class(0), mpq_class(1),
+                                true, true, empty)
+    && direct_integer_hull_case(mpq_class(1, 3), mpq_class(1, 3),
+                                false, false, empty);
+}
+
+bool direct_unbounded_integer_hulls() {
+  const std::array<int, 4> cut_numerator = {{3, -3, 2, -2}};
+  const std::array<int, 4> cut_denominator = {{2, 2, 1, 1}};
+  const std::array<int, 4> integer_endpoint = {{2, -2, 3, -3}};
+  for (unsigned i = 0; i != 4; ++i) {
+    const bool lower = i % 2 == 0;
+    Rational_Interval value(UNIVERSE), expected(UNIVERSE);
+    value.add_constraint(I_Constraint<mpq_class, By_Value>(lower ? GREATER_THAN : LESS_THAN,
+      mpq_class(cut_numerator.at(i), cut_denominator.at(i))));
+    expected.add_constraint(I_Constraint<mpq_class, By_Value>(lower ? GREATER_OR_EQUAL : LESS_OR_EQUAL,
+      mpq_class(integer_endpoint.at(i))));
+    const Rational_Interval saved(value);
+    if (!value.contains_integer_point()) return false;
+    value.drop_some_non_integer_points();
+    if (value != expected || !value.OK() || !saved.contains(value)) return false;
+    value.drop_some_non_integer_points();
+    if (value != expected || !value.contains_integer_point()) return false;
+  }
+  return true;
+}
+
+bool direct_closed_interval_closure_preserves_bounds() {
+  Closed_Rational value(UNIVERSE);
+  value.add_constraint(I_Constraint<mpq_class, By_Value>(GREATER_OR_EQUAL, mpq_class(-1, 3)));
+  value.add_constraint(I_Constraint<mpq_class, By_Value>(LESS_OR_EQUAL, mpq_class(5, 7)));
+  const Closed_Rational saved(value);
+  value.topological_closure_assign();
+  value.topological_closure_assign();
+  return value == saved && value.OK() && value.is_topologically_closed();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -3220,4 +3340,12 @@ BEGIN_MAIN
   DO_TEST(native_finite_decimal_overflow_has_literal_open_ray_enclosures);
   DO_TEST(native_finite_decimal_underflow_has_literal_subnormal_enclosures);
   DO_TEST(unconstrained_extension_uses_requested_side);
+  DO_TEST(direct_empty_interval_integer_membership);
+  DO_TEST(direct_empty_interval_integer_filter);
+  DO_TEST(direct_empty_interval_topological_closure);
+  DO_TEST(direct_integral_endpoint_integer_hulls);
+  DO_TEST(direct_fractional_endpoint_integer_hulls);
+  DO_TEST(direct_empty_integer_fibers);
+  DO_TEST(direct_unbounded_integer_hulls);
+  DO_TEST(direct_closed_interval_closure_preserves_bounds);
 END_MAIN
