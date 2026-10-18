@@ -627,6 +627,66 @@ bool generator_authentic_token_prefixes_reject_interrupted_signed_rows() {
   return true;
 }
 
+bool
+generator_metric(unsigned metric,
+                 Checked_Number<mpq_class, Extended_Number_Policy>& result,
+                 const Generator& left, const Generator& right,
+                 Rounding_Dir direction) {
+  if (metric == 0)
+    return rectilinear_distance_assign(result, left, right, direction);
+  if (metric == 1)
+    return euclidean_distance_assign(result, left, right, direction);
+  return l_infinity_distance_assign(result, left, right, direction);
+}
+
+bool
+generator_metrics_reject_directions_and_different_ambient_dimensions() {
+  const Variable A(0), B(1);
+  const std::array<unsigned, 3> expected = {{7, 5, 4}};
+  for (Representation representation : {DENSE, SPARSE}) {
+    const Generator origin(point(0*A + 0*B, 1, representation));
+    const Generator other(closure_point(3*A + 4*B, 1, representation));
+    const Generator one_dimensional(point(A, 1, representation));
+    for (unsigned metric = 0; metric != expected.size(); ++metric) {
+      Checked_Number<mpq_class, Extended_Number_Policy> result(19, ROUND_NOT_NEEDED);
+      if (!generator_metric(metric, result, origin, other, ROUND_UP)
+          || result.raw_value() != expected[metric])
+        return false;
+      if (generator_metric(metric, result, origin, one_dimensional, ROUND_UP)
+          || generator_metric(metric, result, one_dimensional, origin, ROUND_UP))
+        return false;
+      for (const Generator& direction : {ray(A + B, representation),
+                                        line(A - B, representation)}) {
+        if (generator_metric(metric, result, origin, direction, ROUND_UP)
+            || generator_metric(metric, result, direction, other, ROUND_UP))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+generator_metrics_zero_dimensional_points_have_zero_distance() {
+  for (Representation representation : {DENSE, SPARSE}) {
+    const std::array<Generator, 2> origins
+      = {{point(representation), closure_point(representation)}};
+    for (const Generator& left : origins) {
+      for (const Generator& right : origins) {
+        for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+          for (unsigned metric = 0; metric != 3; ++metric) {
+            Checked_Number<mpq_class, Extended_Number_Policy> result(19, ROUND_NOT_NEEDED);
+            if (!generator_metric(metric, result, left, right, direction)
+                || result.raw_value() != 0)
+              return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -652,4 +712,6 @@ BEGIN_MAIN
   DO_TEST(generator_equivalence_respects_ambient_dimensions_kind_and_oriented_scaling);
   DO_TEST(negative_divisor_closure_points_form_literal_half_open_segments);
   DO_TEST(generator_authentic_token_prefixes_reject_interrupted_signed_rows);
+  DO_TEST(generator_metrics_reject_directions_and_different_ambient_dimensions);
+  DO_TEST(generator_metrics_zero_dimensional_points_have_zero_distance);
 END_MAIN
