@@ -947,6 +947,227 @@ integer_unknown_positive_product_overflow() {
   return integer_unknown_product_overflow(true);
 }
 
+// Metadata distinguishes infinity from both finite endpoints of the native
+// integer range. These boxes still represent real points, not a lattice.
+struct Closed_Native_Integer_Propagation_Policy
+  : Rational_Interval_Info_Policy {
+  static constexpr bool store_open = false;
+};
+
+template <typename Boundary>
+bool
+check_integer_guard_projection(const Rational_Box& input,
+                               const Constraint& row,
+                               const Rational_Box& projection,
+                               const Rational_Box& literal_closed_hull,
+                               bool exact_output, const char* label) {
+  typedef Interval<Boundary, Interval_Info_Bitset<unsigned,
+    Closed_Native_Integer_Propagation_Policy>> Native_Interval;
+  typedef Box<Native_Interval> Native_Box;
+  const Native_Box initial(input);
+  const Native_Box minimum(projection);
+  const bool endpoint_oracle = Rational_Box(initial) == input
+    && Rational_Box(minimum) == literal_closed_hull
+    && literal_closed_hull.contains(projection) && minimum.OK();
+  nout << label << ": literal closed endpoint hull=" << endpoint_oracle
+       << std::endl;
+  // Overflow may abandon a refinement: only the unchanged-projection cases
+  // require the result itself to equal the smallest closed endpoint hull.
+  return check_projection_propagation<Native_Box>(
+    input, row, projection, exact_output, label) && endpoint_oracle;
+}
+
+bool
+native_integer_boundary_guard(unsigned model) {
+#if PPL_COEFFICIENT_BITS == 0
+  const std::array<const char*, 11> labels = {{
+    "unsigned upper donor with positive target and donor",
+    "unsigned upper donor with positive target and negative donor",
+    "unsigned upper donor with negative target and positive donor",
+    "unsigned upper donor with negative target and donor",
+    "minimum signed constant with positive targets",
+    "minimum signed constant with a negative target",
+    "minimum quotient upper overflow with a closed cut",
+    "minimum quotient upper overflow with an open cut",
+    "minimum quotient upper overflow with an equality",
+    "negative target coefficient beyond the temporary range",
+    "negative constant beyond the temporary range"
+  }};
+  const Variable A(0), B(1), C(2);
+  Coefficient k = propagation_power_of_two(
+    std::numeric_limits<long long>::digits);
+  if (std::numeric_limits<long long>::min()
+      == -std::numeric_limits<long long>::max()) {
+    --k;
+  }
+  const Coefficient k_minus_one = k - 1;
+  const Coefficient next = k + 1;
+  Rational_Box input(model == 3 ? 3 : 2), projection(input);
+  if (model == 0 || model == 1) {
+    input.add_constraint(A >= 0);
+    input.add_constraint(A <= 4);
+    input.add_constraint(B >= k - 4);
+    input.add_constraint(B <= k + 4);
+    projection = input;
+    if (model == 0) {
+      // A+B=k and 0<=A<=4 give exactly k-4<=B<=k.
+      projection.add_constraint(B <= k);
+      return check_integer_guard_projection<unsigned long long>(
+        input, A + B == k, projection, projection, false, labels.at(model));
+    }
+    // A-B=-k and 0<=A<=4 give exactly k<=B<=k+4.
+    projection.add_constraint(B >= k);
+    return check_integer_guard_projection<unsigned long long>(
+      input, A - B == -k, projection, projection, false, labels.at(model));
+  }
+  if (model == 2) {
+    input.add_constraint(A >= k - 4);
+    input.add_constraint(A <= k + 4);
+    input.add_constraint(B >= 0);
+    input.add_constraint(B <= 4);
+    projection = input;
+    // A=B+k and 0<=B<=4 give exactly k<=A<=k+4.
+    projection.add_constraint(A >= k);
+    return check_integer_guard_projection<unsigned long long>(
+      input, A - B == k, projection, projection, false, labels.at(model));
+  }
+  if (model == 3) {
+    input.add_constraint(A == k);
+    input.add_constraint(B >= k - 4);
+    input.add_constraint(B <= k + 4);
+    input.add_constraint(C >= 0);
+    input.add_constraint(C <= 4);
+    projection = input;
+    // B=k-C, so 0<=C<=4 gives exactly k-4<=B<=k.
+    projection.add_constraint(B <= k);
+    return check_integer_guard_projection<unsigned long long>(
+      input, A - B - C == 0, projection, projection, false, labels.at(model));
+  }
+  if (model == 4) {
+    input.add_constraint(A >= k_minus_one - 3);
+    input.add_constraint(A <= k_minus_one);
+    input.add_constraint(B >= 1);
+    input.add_constraint(B <= 4);
+    // A=k-B attains both original coordinate intervals.
+    return check_integer_guard_projection<long long>(
+      input, A + B == k, input, input, true, labels.at(model));
+  }
+  if (model == 5) {
+    input.add_constraint(A >= 0);
+    input.add_constraint(A <= 4);
+    input.add_constraint(B >= -k);
+    input.add_constraint(B <= -k + 4);
+    // A=B+k attains both original coordinate intervals, including LL_MIN.
+    return check_integer_guard_projection<long long>(
+      input, A - B == k, input, input, true, labels.at(model));
+  }
+  if (model >= 6 && model <= 8) {
+    input.add_constraint(A == k_minus_one);
+    input.add_constraint(B >= k - 2);
+    input.add_constraint(B <= k + 2);
+    projection = input;
+    // The exact numerator for B's upper bound is -1-(k-1)=-k,
+    // the minimum signed value. Dividing by -1 overflows on asymmetric
+    // signed ranges; symmetric ranges retain a finite control.
+    if (model == 6) {
+      projection.add_constraint(B <= k);
+      return check_integer_guard_projection<unsigned long long>(
+        input, A - B + 1 >= 0, projection, projection, false, labels.at(model));
+    }
+    if (model == 7) {
+      projection.add_constraint(B < k);
+      Rational_Box closed_hull(input);
+      // Integer endpoints describe real values: closing B<k retains k,
+      // rather than rounding its upper bound to the previous integer.
+      closed_hull.add_constraint(B <= k);
+      return check_integer_guard_projection<unsigned long long>(
+        input, A - B + 1 > 0, projection, closed_hull, false, labels.at(model));
+    }
+    projection.add_constraint(B == k);
+    return check_integer_guard_projection<unsigned long long>(
+      input, A - B + 1 == 0, projection, projection, false, labels.at(model));
+  }
+  if (model == 9) {
+    input.add_constraint(A == -2);
+    input.add_constraint(B >= -1);
+    input.add_constraint(B <= 1);
+    projection = input;
+    projection.add_constraint(next*B == -2);
+    Rational_Box closed_hull(input);
+    // -1<-2/next<0, so [-1,0] is the literal smallest closed interval
+    // with native integer endpoints containing the exact B singleton.
+    closed_hull.add_constraint(B <= 0);
+    return check_integer_guard_projection<long long>(
+      input, A - next*B == 0, projection, closed_hull, false, labels.at(model));
+  }
+  input.add_constraint(A >= next);
+  input.add_constraint(A <= next + 4);
+  input.add_constraint(B >= 0);
+  input.add_constraint(B <= 4);
+  // A=B+next attains both original coordinate intervals.
+  return check_integer_guard_projection<unsigned long long>(
+    input, A - B == next, input, input, true, labels.at(model));
+#else
+  PPL_USED(model);
+  return true;
+#endif // PPL_COEFFICIENT_BITS == 0
+}
+
+bool
+unsigned_upper_donor_positive_target_positive_donor() {
+  return native_integer_boundary_guard(0);
+}
+
+bool
+unsigned_upper_donor_positive_target_negative_donor() {
+  return native_integer_boundary_guard(1);
+}
+
+bool
+unsigned_upper_donor_negative_target_positive_donor() {
+  return native_integer_boundary_guard(2);
+}
+
+bool
+unsigned_upper_donor_negative_target_negative_donor() {
+  return native_integer_boundary_guard(3);
+}
+
+bool
+signed_minimum_constant_positive_targets() {
+  return native_integer_boundary_guard(4);
+}
+
+bool
+signed_minimum_constant_negative_target() {
+  return native_integer_boundary_guard(5);
+}
+
+bool
+unsigned_minimum_quotient_upper_overflow_nonstrict() {
+  return native_integer_boundary_guard(6);
+}
+
+bool
+unsigned_minimum_quotient_upper_overflow_strict() {
+  return native_integer_boundary_guard(7);
+}
+
+bool
+unsigned_minimum_quotient_upper_overflow_equality() {
+  return native_integer_boundary_guard(8);
+}
+
+bool
+signed_negative_coefficient_beyond_temporary_range() {
+  return native_integer_boundary_guard(9);
+}
+
+bool
+unsigned_negative_constant_beyond_temporary_range() {
+  return native_integer_boundary_guard(10);
+}
+
 // Small-exponent diagnostics isolate coefficient-conversion rounding from
 // overflow. The exact rational projection is independent of propagation;
 // configured floating bounds need only remain a sound enclosure.
@@ -1648,6 +1869,17 @@ BEGIN_MAIN
   DO_TEST(integer_negative_diagonal_product_overflow);
   DO_TEST(integer_unknown_negative_product_overflow);
   DO_TEST(integer_unknown_positive_product_overflow);
+  DO_TEST(unsigned_upper_donor_positive_target_positive_donor);
+  DO_TEST(unsigned_upper_donor_positive_target_negative_donor);
+  DO_TEST(unsigned_upper_donor_negative_target_positive_donor);
+  DO_TEST(unsigned_upper_donor_negative_target_negative_donor);
+  DO_TEST(signed_minimum_constant_positive_targets);
+  DO_TEST(signed_minimum_constant_negative_target);
+  DO_TEST(unsigned_minimum_quotient_upper_overflow_nonstrict);
+  DO_TEST(unsigned_minimum_quotient_upper_overflow_strict);
+  DO_TEST(unsigned_minimum_quotient_upper_overflow_equality);
+  DO_TEST(signed_negative_coefficient_beyond_temporary_range);
+  DO_TEST(unsigned_negative_constant_beyond_temporary_range);
   DO_TEST(finite_rounded_negative_quotient);
   DO_TEST(finite_rounded_positive_quotient);
   DO_TEST(finite_positive_coefficient_negative_donor);
