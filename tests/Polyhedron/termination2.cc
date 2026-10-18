@@ -1165,6 +1165,38 @@ ms_ascending_ray_coefficients() {
     && ranking_guarded_ray_coefficients_for<Octagonal_Shape<mpq_class>>(1);
 }
 
+// The two inequalities sum to 0>=1, so the relation is empty.
+// Its Farkas image can have lines: cancellation of the opposite rows
+// gives every slope along the selected coordinate, including zero.
+// All ranking obligations are vacuous on an empty transition relation.
+bool
+direct_ms_empty_relation_with_line_of_slopes() {
+  for (dimension_type n : {1U, 2U}) {
+    for (dimension_type selected = 0; selected != n; ++selected) {
+      const Variable next(selected), old(n + selected);
+      for (int direction : {-1, 1}) {
+        Constraint_System relation;
+        relation.set_space_dimension(2*n);
+        relation.insert(direction*(next - old) >= 1);
+        relation.insert(direction*(next - old) <= 0);
+        if (!C_Polyhedron(relation).is_empty())
+          return false;
+        C_Polyhedron ranking(5, EMPTY), decreasing(4, EMPTY), bounded(3, EMPTY);
+        Implementation::Termination::all_affine_ranking_functions_MS(
+          relation, ranking);
+        Implementation::Termination::all_affine_quasi_ranking_functions_MS(
+          relation, decreasing, bounded);
+        for (const C_Polyhedron* result : {&ranking, &decreasing, &bounded}) {
+          if (result->space_dimension() != n + 1 || !result->is_universe()
+              || !result->OK())
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1203,4 +1235,5 @@ BEGIN_MAIN
   DO_TEST(ms_space_rejection_preserves_output_split);
   DO_TEST(ms_descending_ray_coefficients);
   DO_TEST(ms_ascending_ray_coefficients);
+  DO_TEST(direct_ms_empty_relation_with_line_of_slopes);
 END_MAIN
