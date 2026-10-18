@@ -279,6 +279,85 @@ independent_fractional_coset_partition() {
      grid_point(-3*A + 2*B, 6), grid_point(3*A - 4*B, 6),
      grid_point(9*A + 8*B, 6), grid_point(-3*A - 4*B, 6)});
 }
+// Even and odd cosets are disjoint before any explicit emptiness query.
+// The entire odd source is therefore the finite complementary partition.
+static bool
+disjoint_parity_partition_retains_the_whole_source() {
+  const Variable A(0);
+  Grid cut(1), source(1);
+  cut.add_congruence((A %= 0) / 2);
+  source.add_congruence((A %= 1) / 2);
+  const Grid intersection(1, EMPTY);
+  const Pointset_Powerset<Grid> rest(source);
+  return check_literal_partition(cut, source, intersection, rest,
+    {grid_point(A), grid_point(-A), grid_point(3*A)});
+}
+
+// 2+4Z intersected with 2+6Z is 2+12Z. Within the source, the other
+// two residues are 6+12Z and 10+12Z; this uses non-coprime moduli.
+static bool
+noncoprime_periods_partition_by_literal_crt_cosets() {
+  const Variable A(0);
+  Grid source(1), cut(1);
+  source.add_congruence((A %= 2) / 4);
+  cut.add_congruence((A %= 2) / 6);
+  Grid intersection(1, EMPTY);
+  intersection.add_grid_generator(grid_point(2*A));
+  intersection.add_grid_generator(parameter(12*A));
+  Grid first_rest(1, EMPTY), second_rest(1, EMPTY);
+  first_rest.add_grid_generator(grid_point(6*A));
+  first_rest.add_grid_generator(parameter(12*A));
+  second_rest.add_grid_generator(grid_point(10*A));
+  second_rest.add_grid_generator(parameter(12*A));
+  Pointset_Powerset<Grid> rest(first_rest);
+  rest.add_disjunct(second_rest);
+  return check_literal_partition(cut, source, intersection, rest,
+    {grid_point(6*A), grid_point(10*A), grid_point(-6*A), grid_point(-2*A)});
+}
+
+static bool
+empty_and_universe_partition_operands_preserve_a_rational_lattice() {
+  const Variable A(0), B(1);
+  Grid source(2, EMPTY);
+  source.add_grid_generator(grid_point(A + 2*B, 2));
+  source.add_grid_generator(parameter(2*A + 4*B));
+  const Grid empty(2, EMPTY), universe(2);
+  const Pointset_Powerset<Grid> no_rest(2, EMPTY), whole_rest(source);
+  return check_literal_partition(empty, source, empty, whole_rest,
+                                 {grid_point(A + 2*B, 2)})
+    && check_literal_partition(source, empty, empty, no_rest, {})
+    && check_literal_partition(universe, source, source, no_rest, {});
+}
+
+// On B=2A+1, integrality of A leaves exactly (k,2k+1), k in Z.
+// No finite union of grids can represent the continuous line minus that
+// lattice. The documented nonfinite result may retain the whole source.
+static bool
+continuous_affine_line_has_a_nonfinite_discrete_partition() {
+  const Variable A(0), B(1);
+  Grid source(2), cut(2);
+  source.add_constraint(B - 2*A == 1);
+  cut.add_congruence((A %= 0) / 1);
+  const Grid saved_source(source), saved_cut(cut);
+  Grid intersection(2, EMPTY);
+  intersection.add_grid_generator(grid_point(B));
+  intersection.add_grid_generator(parameter(A + 2*B));
+  bool finite = true;
+  const std::pair<Grid, Pointset_Powerset<Grid> > result
+    = approximate_partition(cut, source, finite);
+  Grid fractional_point(2, EMPTY);
+  fractional_point.add_grid_generator(grid_point(A + 4*B, 2));
+  Grid integral_point(2, EMPTY);
+  integral_point.add_grid_generator(grid_point(B));
+  return !finite && result.first == intersection && result.second.size() == 1
+    && result.second.begin()->pointset() == source
+    && source.contains(fractional_point)
+    && result.first.is_disjoint_from(fractional_point)
+    && result.first.contains(integral_point)
+    && source == saved_source && cut == saved_cut
+    && result.first.OK() && result.second.OK() && source.OK() && cut.OK();
+}
+
 BEGIN_MAIN
   DO_TEST(test01);
   DO_TEST(test02);
@@ -287,4 +366,8 @@ BEGIN_MAIN
   DO_TEST(fractional_three_coset_partition);
   DO_TEST(correlated_fractional_coset_partition);
   DO_TEST(independent_fractional_coset_partition);
+  DO_TEST(disjoint_parity_partition_retains_the_whole_source);
+  DO_TEST(noncoprime_periods_partition_by_literal_crt_cosets);
+  DO_TEST(empty_and_universe_partition_operands_preserve_a_rational_lattice);
+  DO_TEST(continuous_affine_line_has_a_nonfinite_discrete_partition);
 END_MAIN
