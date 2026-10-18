@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include "throw_on_allocation.hh"
+#include <sstream>
 
 namespace {
 // A row copy can throw even when the matrix allocation already succeeded.
@@ -409,6 +410,7 @@ row_swap_reconstructs_donor() {
   return Throwing_Number::live == live_before
     && Test_Allocation::outstanding == allocations_before;
 }
+
 bool
 row_equality_compares_length_before_coefficients() {
   using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
@@ -427,6 +429,24 @@ row_equality_compares_length_before_coefficients() {
     && one[0] == 3;
 }
 
+bool
+matrix_text_rejects_missing_dimension_and_allows_fresh_recovery() {
+  using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+  for (const char* text : {"", " \t\n", "not-a-dimension"}) {
+    DB_Matrix<Number> matrix(2);
+    std::istringstream malformed(text);
+    if (matrix.ascii_load(malformed))
+      return false;
+    // A rejected parse has no value promise. Restore through a separate,
+    // complete stream and compare every entry with the literal matrix.
+    std::istringstream valid("2\n 3 -5\n 7 11\n");
+    if (!matrix.ascii_load(valid) || !matrix.OK() || matrix.num_rows() != 2
+        || matrix[0][0] != 3 || matrix[0][1] != -5
+        || matrix[1][0] != 7 || matrix[1][1] != 11)
+      return false;
+  }
+  return true;
+}
 }
 BEGIN_MAIN
   DO_TEST(growth_values);
@@ -440,4 +460,5 @@ BEGIN_MAIN
   DO_TEST(row_swap_occupied_and_self);
   DO_TEST(row_swap_reconstructs_donor);
   DO_TEST(row_equality_compares_length_before_coefficients);
+  DO_TEST(matrix_text_rejects_missing_dimension_and_allows_fresh_recovery);
 END_MAIN
