@@ -738,6 +738,14 @@ callers, and calls inside a literal `#if 0', cannot be reached by varying
 ordinary numerical inputs.  Record the relevant declarations and callers;
 keep their coverage gaps visible for the later code review.
 
+The private BD and octagon refinement helpers have equality arms that their
+current public callers do not select. Bounded affine preimage passes only
+non-strict inequalities. Generalized affine preimage handles equality through
+its separate affine-preimage implementation and returns before calling the
+helper. Varying valid public expressions therefore cannot exercise these
+private equality arms. This restriction does not apply to the distinct public
+linear-form filter or to equality constraints in ordinary construction.
+
 Apply the same distinction to serialization tests.  A parser branch can
 recognize a status encoding that current serializers never produce.
 Establish whether such an encoding belongs to the supported input format
