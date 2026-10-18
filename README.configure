@@ -781,6 +781,17 @@ zero old sign coefficient is not reached by the current phase-I producers.
 This argument does not assume that the sign coefficient stays equal to one,
 and does not establish the separate primal-basis feasibility invariant.
 
+Native floating-point interval text has a more specific rounding rule. It
+reads a finite rational lower bound with ROUND_DOWN and the upper bound with
+ROUND_UP. Negative lower overflow can therefore produce a strictly rounded
+minus-infinity boundary; positive upper overflow can produce a strictly
+rounded plus-infinity boundary. These are reachable supported numeric inputs,
+including rational text beyond a format's exponent range. In the opposite
+sign cases, the directed overflow helpers return the finite signed maximum,
+not the reversed infinite result class. Explicit infinity tokens are a
+separate producer and report exact infinity. Do not fabricate result enums
+to cover a class that those finite native input directions cannot produce.
+
 The PIP compatibility pivot helper has another producer restriction. It
 collects candidates only from rows whose constant term is strictly negative,
 and every stored candidate cost is copied from such a constant. Replacing a
