@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
+#include <vector>
 #include <sstream>
 
 #include "files.hh"
@@ -417,6 +419,66 @@ test10() {
   return ok;
 }
 
+
+// The final record is a bit matrix. Complete-token truncations within that
+// record cannot describe the original complete dump; no failed receiver is
+// queried, since ascii_load does not promise to preserve its old value.
+bool
+truncated_redundancy_records_are_rejected_and_fresh_load_recovers() {
+  const Variable A(0), B(1);
+  Generator_System corners;
+  corners.insert(point());
+  corners.insert(point(2*A));
+  corners.insert(point(B));
+  corners.insert(point(2*A + B));
+  const C_Polyhedron literal_rectangle(corners);
+  for (const bool reduced : {false, true}) {
+    TBD_Shape source(2);
+    source.add_constraint(A >= 0);
+    source.add_constraint(A <= 2);
+    source.add_constraint(B >= 0);
+    source.add_constraint(B <= 1);
+    if (reduced)
+      source.minimized_constraints();
+    std::ostringstream output;
+    source.ascii_dump(output);
+    std::istringstream token_input(output.str());
+    std::vector<std::string> tokens;
+    std::string token;
+    std::size_t matrix_separator = 0;
+    while (token_input >> token) {
+      if (token == "x") {
+        if (matrix_separator != 0)
+          return false;
+        matrix_separator = tokens.size();
+      }
+      tokens.push_back(token);
+    }
+    if (matrix_separator == 0 || matrix_separator + 1 >= tokens.size())
+      return false;
+    std::string prefix;
+    for (std::size_t count = 0; count < tokens.size(); ++count) {
+      if (count >= matrix_separator - 1) {
+        std::istringstream incomplete(prefix);
+        TBD_Shape receiver;
+        if (receiver.ascii_load(incomplete))
+          return false;
+      }
+      prefix += tokens.at(count) + ' ';
+    }
+    std::istringstream complete(output.str() + "AFTER_DUMP");
+    TBD_Shape recovered;
+    std::string frame;
+    if (!recovered.ascii_load(complete) || !(complete >> frame)
+        || frame != "AFTER_DUMP" || !recovered.OK()
+        || recovered.space_dimension() != 2
+        || C_Polyhedron(recovered.constraints()) != literal_rectangle
+        || !source.OK() || C_Polyhedron(source.constraints()) != literal_rectangle)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -430,4 +492,5 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(truncated_redundancy_records_are_rejected_and_fresh_load_recovers);
 END_MAIN
