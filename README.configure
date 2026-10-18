@@ -762,6 +762,25 @@ must therefore find each candidate entry; its missing-entry fallback has no
 route from a well-formed problem. Keep these raw coverage gaps visible with
 the producer and lookup argument, separately from missing numerical tests.
 
+Two other MIP branches have narrower producer explanations. The reserved
+mapping entry for the inhomogeneous column is created as (0, 0), both when
+initializing a tableau and when restoring its dump. Problem-variable entries
+are appended after it; column deletion only decrements indices larger than
+the removed column, and copy, assignment and swap preserve the pair. Thus the
+constant term is never split by these producers. The branch for a nonzero
+mapping[0].second has no current input route; a split problem variable is a
+different case.
+
+The phase-I working objective also has a nonzero final sign coefficient.
+It starts at one, whereas every tableau row has zero in that final column.
+Eliminating a nonzero pivot replaces the working row by a linear combination
+whose multiplier on the old row is nonzero. Dividing by the row's positive
+GCD cannot turn its sign coefficient into zero. The sole caller of artificial
+column removal rebuilds that working objective first, so the fallback for a
+zero old sign coefficient is not reached by the current phase-I producers.
+This argument does not assume that the sign coefficient stays equal to one,
+and does not establish the separate primal-basis feasibility invariant.
+
 The PIP compatibility pivot helper has another producer restriction. It
 collects candidates only from rows whose constant term is strictly negative,
 and every stored candidate cost is copied from such a constant. Replacing a
