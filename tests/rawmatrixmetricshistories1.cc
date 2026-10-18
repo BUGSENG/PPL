@@ -26,6 +26,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "OR_Matrix_inlines.hh"
 #include "OR_Matrix_templates.hh"
 #include <array>
+#include <sstream>
+#include <string>
 
 namespace {
 
@@ -171,6 +173,62 @@ empty_and_undefined() {
 bool db_empty_and_dimension_rejection_allow_fresh_recovery() { return empty_and_undefined<DB>(); }
 bool or_empty_and_dimension_rejection_allow_fresh_recovery() { return empty_and_undefined<OR>(); }
 
+// A failed load is only destroyed; no general strong failure guarantee is
+// assumed. A separate fresh load establishes recovery and exact token framing.
+bool or_matrix_rejects_missing_or_nonnumeric_dimension_tokens() {
+  for (const char* text : {"", " \t\n", "dimension", " \nnot-a-dimension"}) {
+    OR target(2);
+    std::istringstream input(text);
+    if (target.ascii_load(input))
+      return false;
+  }
+  return true;
+}
+
+const std::array<int, 12> literal_or_cells = {{
+  -2, 5, 1, -7, 2, -3, 4, -5, 6, -7, 8, -9
+}};
+
+std::string literal_or_dump(std::size_t cells) {
+  std::ostringstream text;
+  text << "2\n";
+  for (std::size_t i = 0; i != cells; ++i)
+    text << literal_or_cells.at(i) << ' ';
+  return text.str();
+}
+
+bool or_matrix_rejects_all_truncated_literal_payload_prefixes() {
+  for (std::size_t count = 0; count != literal_or_cells.size(); ++count) {
+    OR target(1);
+    std::istringstream input(literal_or_dump(count));
+    if (target.ascii_load(input))
+      return false;
+  }
+  OR fresh(0);
+  std::istringstream complete(literal_or_dump(literal_or_cells.size()));
+  if (!fresh.ascii_load(complete) || !fresh.OK() || fresh.space_dimension() != 2)
+    return false;
+  for (dimension_type i = 0; i != literal_or_cells.size(); ++i)
+    if (cell(fresh, i) != literal_or_cells.at(i))
+      return false;
+  return true;
+}
+
+bool or_matrix_concatenated_dumps_preserve_the_following_frame_token() {
+  OR empty(3), populated(0);
+  std::istringstream input("0\n" + literal_or_dump(literal_or_cells.size())
+                          + " FRAME");
+  if (!empty.ascii_load(input) || !empty.OK() || empty.space_dimension() != 0
+      || !populated.ascii_load(input) || !populated.OK()
+      || populated.space_dimension() != 2)
+    return false;
+  for (dimension_type i = 0; i != literal_or_cells.size(); ++i)
+    if (cell(populated, i) != literal_or_cells.at(i))
+      return false;
+  std::string frame;
+  return bool(input >> frame) && frame == "FRAME";
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -182,4 +240,7 @@ BEGIN_MAIN
   DO_TEST(or_one_sided_infinity_has_infinite_distance);
   DO_TEST(db_empty_and_dimension_rejection_allow_fresh_recovery);
   DO_TEST(or_empty_and_dimension_rejection_allow_fresh_recovery);
+  DO_TEST(or_matrix_rejects_missing_or_nonnumeric_dimension_tokens);
+  DO_TEST(or_matrix_rejects_all_truncated_literal_payload_prefixes);
+  DO_TEST(or_matrix_concatenated_dumps_preserve_the_following_frame_token);
 END_MAIN
