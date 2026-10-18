@@ -650,6 +650,21 @@ sites separately from functions needing new tests, without removing
 them from the raw totals. A core-only report for src/ does not measure
 the foreign interfaces under interfaces/, including XSB Prolog.
 
+Some arithmetic paths depend on native widths: the GMP bridges use a
+different implementation when long long is wider than long. Record those
+widths and GMP_NUMB_BITS with the results. Testing that alternative requires
+an actual matching ABI, with GMP headers and libraries built for it.
+
+Compiler feature choices can also select different storage implementations.
+For example, DB_Row has a fallback when configure rejects zero-length arrays.
+Test it with compiler flags that select that result in the real feature probe,
+using a fresh library and test build. Changing a generated configuration macro
+after compiling the library can make its layout disagree with the tests.
+Likewise, assertion-enabled Checked_Number wrappers replace ROUND_NOT_NEEDED
+with ROUND_CHECK; a separate build with assertions disabled is needed to test
+the corresponding exact-quotient fast path through those wrappers. Keep such
+configuration supplements separate from the ordinary coverage dataset.
+
 LLVM's executable regions provide a more detailed measure than source
 lines, but are not an exact count of C++ statements. A covered line can
 still contain an unexecuted region. Inspect both measures when checking
