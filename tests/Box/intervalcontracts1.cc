@@ -1545,6 +1545,32 @@ bool complement_native_integer_fractional_cuts() {
     && complement_integer_cutoff_matrix<Native_Integer>(false);
 }
 
+bool complement_native_integer_out_of_range_contexts() {
+  const mpq_class least(std::numeric_limits<int>::min());
+  const mpq_class greatest(std::numeric_limits<int>::max());
+  const auto below = complement_rational_context(least - 2, least - 1,
+                                                 false, false);
+  const auto above = complement_rational_context(greatest + 1, greatest + 2,
+                                                 false, false);
+  // The entire finite native domain is disjoint from either rational context.
+  // Below it, the preferred left cutoff cannot be represented: the right
+  // component must recover the whole domain instead of retaining a bad cut.
+  const Native_Integer expected(UNIVERSE);
+  return check_literal_complement(below, expected)
+    && check_literal_complement(above, expected);
+}
+
+bool complement_native_integer_domain_covering_context() {
+  const mpq_class least(std::numeric_limits<int>::min());
+  const mpq_class greatest(std::numeric_limits<int>::max());
+  const auto context = complement_rational_context(least - 1, greatest + 1,
+                                                   false, false);
+  // Both potential finite complement cutoffs lie outside the native domain.
+  // The context contains every native value, so its only disjoint interval
+  // in this policy is EMPTY, despite the nonempty rational complement.
+  return check_literal_complement(context, Native_Integer(EMPTY));
+}
+
 // Recover the exact rational represented by a finite native binary payload.
 // This oracle uses standard frexp/ldexp and integer bit accumulation, with no
 // PPL conversion or result flag involved. Every extracted operation is exact.
@@ -3131,6 +3157,8 @@ BEGIN_MAIN
   DO_TEST(complement_integer_right_fractional_cuts);
   DO_TEST(complement_native_integer_range_fallbacks);
   DO_TEST(complement_native_integer_fractional_cuts);
+  DO_TEST(complement_native_integer_out_of_range_contexts);
+  DO_TEST(complement_native_integer_domain_covering_context);
   DO_TEST(complement_native_closed_dyadic_left);
   DO_TEST(complement_native_closed_dyadic_right);
   DO_TEST(complement_native_open_dyadic_cutoffs);
