@@ -1073,6 +1073,102 @@ constraint_codec_rejects_a_nonstrict_expression_declared_strict() {
   return !decoded.ascii_load(input);
 }
 
+std::string
+generator_codec_with_tags(const Generator& source,
+                          const std::string& kind,
+                          const std::string& topology) {
+  std::ostringstream output;
+  source.ascii_dump(output);
+  std::string record = output.str();
+  const std::string whitespace(" \t\r\n");
+  const std::size_t topology_end = record.find_last_not_of(whitespace);
+  if (topology_end == std::string::npos)
+    return std::string();
+  const std::size_t topology_separator
+    = record.find_last_of(whitespace, topology_end);
+  if (topology_separator == std::string::npos)
+    return std::string();
+  const std::size_t kind_end
+    = record.find_last_not_of(whitespace, topology_separator);
+  if (kind_end == std::string::npos)
+    return std::string();
+  const std::size_t kind_separator = record.find_last_of(whitespace, kind_end);
+  if (kind_separator == std::string::npos)
+    return std::string();
+  record.erase(kind_separator + 1);
+  return record + kind + " " + topology + "\n";
+}
+
+bool
+generator_codec_rejects_unknown_kind_and_topology_tokens() {
+  const Variable A(0), B(1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (const Generator& source : {point(2*A - 3*B, 5, representation),
+         closure_point(2*A - 3*B, 5, representation),
+         ray(2*A - 3*B, representation), line(2*A - 3*B, representation)}) {
+      const std::string kind = source.is_line() ? "L" : source.is_ray() ? "R"
+        : source.is_closure_point() ? "C" : "P";
+      const std::string topology = source.is_closure_point() ? "(NNC)" : "(C)";
+      Generator control(point(representation));
+      std::istringstream valid(generator_codec_with_tags(source, kind, topology));
+      if (!control.ascii_load(valid) || !control.OK() || control != source) {
+        nout << "valid generator codec control failed for " << kind
+             << ' ' << topology << ":\n";
+        source.ascii_dump(nout);
+        return false;
+      }
+      for (bool bad_kind : {false, true}) {
+        const std::string record = generator_codec_with_tags(
+          source, bad_kind ? "unknown-kind" : kind,
+          bad_kind ? topology : "(unknown-topology)");
+        if (record.empty()) {
+          nout << "generator codec tag replacement found no payload\n";
+          return false;
+        }
+        Generator decoded(point(representation));
+        std::istringstream input(record);
+        // Only rejection is promised; the failed destination is not read.
+        if (decoded.ascii_load(input)) {
+          nout << "unknown generator codec tag was accepted:\n" << record;
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+generator_codec_rejects_kind_labels_inconsistent_with_affine_payloads() {
+  const Variable A(0), B(1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    const std::array<Generator, 3> sources
+      = {{ray(2*A - 3*B, representation),
+          point(2*A - 3*B, 5, representation),
+          closure_point(2*A - 3*B, 5, representation)}};
+    const std::array<const char*, 3> wrong_kind = {{"P", "R", "P"}};
+    for (unsigned i = 0; i != sources.size(); ++i) {
+      const std::string record = generator_codec_with_tags(
+        sources[i], wrong_kind[i], sources[i].is_closure_point() ? "(NNC)"
+                                                               : "(C)");
+      if (record.empty()) {
+        nout << "generator codec tag replacement found no payload\n";
+        return false;
+      }
+      Generator decoded(point(representation));
+      std::istringstream input(record);
+      // A zero divisor identifies a direction; a positive divisor identifies
+      // a point, whose NNC epsilon distinguishes an actual from a closure point.
+      if (decoded.ascii_load(input)) {
+        nout << "generator codec accepted an inconsistent kind tag:\n"
+             << record;
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1118,4 +1214,6 @@ BEGIN_MAIN
   DO_TEST(constraint_codec_changes_an_existing_strict_row_to_closed_topology);
   DO_TEST(constraint_codec_rejects_a_strict_expression_declared_nonstrict);
   DO_TEST(constraint_codec_rejects_a_nonstrict_expression_declared_strict);
+  DO_TEST(generator_codec_rejects_unknown_kind_and_topology_tokens);
+  DO_TEST(generator_codec_rejects_kind_labels_inconsistent_with_affine_payloads);
 END_MAIN
