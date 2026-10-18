@@ -288,6 +288,57 @@ rational_strict_mixed_sign_propagation() {
   return true;
 }
 
+bool
+negative_equality_coefficient_with_zero_upper_endpoint(bool open_upper) {
+  const Variable A(0), B(1), C(2);
+  Rational_Box input(3);
+  input.add_constraint(A >= 0);
+  input.add_constraint(A <= 2);
+  input.add_constraint(B >= -10);
+  input.add_constraint(B <= 10);
+  input.add_constraint(C >= -2);
+  input.add_constraint(open_upper ? C < 0 : C <= 0);
+  const Rational_Box saved(input);
+  const Constraint equality(A - B - C == 3);
+  NNC_Polyhedron relation(input);
+  relation.add_constraint(equality);
+
+  // B=A-C-3 ranges from -3 to 1. Its lower endpoint is attained exactly
+  // when C=0 is admitted; the other coordinate projections are unchanged.
+  Rational_Box expected(input);
+  expected.add_constraint(open_upper ? B > -3 : B >= -3);
+  expected.add_constraint(B <= 1);
+  input.refine_with_constraint(equality);
+  Coefficient numerator, denominator;
+  bool attained;
+  if (!input.OK() || input != expected
+      || !relation.minimize(B, numerator, denominator, attained)
+      || numerator != -3*denominator || attained == open_upper
+      || !relation.maximize(B, numerator, denominator, attained)
+      || numerator != denominator || !attained) {
+    nout << "zero upper endpoint, open=" << open_upper << '\n';
+    print_constraints(input, "*** computed propagation ***");
+    print_constraints(expected, "*** literal propagation ***");
+    return false;
+  }
+  Rational_Box changed(input);
+  changed.add_constraint(B == 0);
+  return changed.OK() && !changed.is_empty() && saved != changed
+    && input == expected
+    && saved.minimize(B, numerator, denominator, attained)
+    && numerator == -10*denominator && attained
+    && saved.maximize(B, numerator, denominator, attained)
+    && numerator == 10*denominator && attained;
+}
+
+bool negative_equality_uses_closed_zero_upper_endpoint() {
+  return negative_equality_coefficient_with_zero_upper_endpoint(false);
+}
+
+bool negative_equality_retains_open_zero_upper_endpoint() {
+  return negative_equality_coefficient_with_zero_upper_endpoint(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -297,4 +348,6 @@ BEGIN_MAIN
   DO_TEST(test04);
   DO_TEST(rational_equality_boundaries);
   DO_TEST(rational_strict_mixed_sign_propagation);
+  DO_TEST(negative_equality_uses_closed_zero_upper_endpoint);
+  DO_TEST(negative_equality_retains_open_zero_upper_endpoint);
 END_MAIN
