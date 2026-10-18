@@ -739,6 +739,22 @@ can still test replacement, ownership, record boundaries and rejection of
 malformed input.  After a failed load, do not assume an unchanged object
 unless the loader documents that guarantee.
 
+Some remaining arithmetic branches are excluded by their producers. The
+native floating-point helpers accept ROUND_UP, ROUND_DOWN, ROUND_IGNORE and
+ROUND_NOT_NEEDED, optionally with ROUND_STRICT_RELATION. After masking the
+relation flag, direct rounding handles UP and the two unrequested modes;
+inverse rounding handles DOWN. Their remaining save/restore fallback is
+therefore inactive for the currently supported directions. Do not manufacture
+an unsupported direction value merely to exercise that branch.
+
+A similar invariant applies to sparse exact steepest-edge MIP pricing.
+Candidate column indices come from existing working-cost entries. The
+subsequent normalization changes only separately owned denominators, leaving
+those indices and the working-cost row unchanged. The final lower_bound
+must therefore find each candidate entry; its missing-entry fallback has no
+route from a well-formed problem. Keep these raw coverage gaps visible with
+the producer and lookup argument, separately from missing numerical tests.
+
 Constructor initializers can also produce more than one source coordinate
 for a single emitted constructor identity.  Check the actual mappings and
 declaration before interpreting each cold coordinate as another untouched
