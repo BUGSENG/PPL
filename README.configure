@@ -660,6 +660,13 @@ For example, DB_Row has a fallback when configure rejects zero-length arrays.
 Test it with compiler flags that select that result in the real feature probe,
 using a fresh library and test build. Changing a generated configuration macro
 after compiling the library can make its layout disagree with the tests.
+The existing dense MIP and PIP storage variant can be tested by configuring
+an isolated build with CPPFLAGS=-DPPL_USE_SPARSE_MATRIX=0. Compile the entire
+library, test helpers and clients with that same definition: it selects a
+different row type in both solvers. Do not combine objects compiled for the
+two storage choices. Run the MIP and PIP tests against the complete build,
+and report its coverage as a separate configuration.
+
 Likewise, assertion-enabled Checked_Number wrappers replace ROUND_NOT_NEEDED
 with ROUND_CHECK; a separate build with assertions disabled is needed to test
 the corresponding exact-quotient fast path through those wrappers. Keep such
