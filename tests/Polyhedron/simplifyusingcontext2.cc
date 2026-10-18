@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "throw_on_allocation.hh"
 #include <array>
 #include <iterator>
 
@@ -235,6 +236,114 @@ test08() {
   return check_simplification("empty context", actual, empty, empty) && ok;
 }
 
+NNC_Polyhedron allocation_positive_halfline() {
+  NNC_Polyhedron value(1);
+  value.add_constraint(Variable(0) > 0);
+  return value;
+}
+NNC_Polyhedron allocation_nonpositive_halfline() {
+  NNC_Polyhedron value(1);
+  value.add_constraint(Variable(0) <= 0);
+  return value;
+}
+void allocation_prepare_descriptions(const NNC_Polyhedron& value) {
+  (void) value.minimized_constraints();
+  (void) value.minimized_generators();
+}
+bool allocation_context_recovery(const NNC_Polyhedron& context) {
+  NNC_Polyhedron fresh = allocation_positive_halfline();
+  if (fresh.simplify_using_context_assign(context) || !fresh.OK())
+    return false;
+  fresh.intersection_assign(context);
+  return fresh.is_empty() && context.OK();
+}
+
+bool allocation_failures_restore_nnc_context_topology() {
+  // Warm retained library temporaries before recording allocation balances.
+  const NNC_Polyhedron literal_context = allocation_nonpositive_halfline();
+  if (!allocation_context_recovery(literal_context)) return false;
+  constexpr long ceiling = 1048576;
+  long remaining;
+  {
+    NNC_Polyhedron value = allocation_positive_halfline();
+    const NNC_Polyhedron context = allocation_nonpositive_halfline();
+    allocation_prepare_descriptions(value);
+    allocation_prepare_descriptions(context);
+    Test_Allocation::countdown = ceiling;
+    try {
+      const bool nonempty = value.simplify_using_context_assign(context);
+      remaining = Test_Allocation::countdown;
+      Test_Allocation::countdown = -1;
+      if (nonempty || !value.OK() || !context.OK()) return false;
+    }
+    catch (...) {
+      Test_Allocation::countdown = -1;
+      throw;
+    }
+  }
+  const long allocations = ceiling - remaining;
+  // A zero count means that this executable has not intercepted the
+  // production allocation sites. Never claim fault coverage in that case.
+  if (allocations <= 0 || allocations > 4096) {
+    nout << "context allocation sweep: unsupported count " << allocations
+         << std::endl;
+    return false;
+  }
+  long failures = 0;
+  long completed = 0;
+  for (long index = 0; index <= allocations; ++index) {
+    const long outstanding_before = Test_Allocation::outstanding;
+    bool caught = false;
+    {
+      NNC_Polyhedron value = allocation_positive_halfline();
+      const NNC_Polyhedron context = allocation_nonpositive_halfline();
+      allocation_prepare_descriptions(value);
+      allocation_prepare_descriptions(context);
+      const NNC_Polyhedron saved_context(context);
+      Test_Allocation::countdown = index;
+      try {
+        const bool nonempty = value.simplify_using_context_assign(context);
+        remaining = Test_Allocation::countdown;
+        Test_Allocation::countdown = -1;
+        if (nonempty || !value.OK()) return false;
+        NNC_Polyhedron intersection(value);
+        intersection.intersection_assign(context);
+        if (!intersection.is_empty()) return false;
+        ++completed;
+      }
+      catch (const std::bad_alloc&) {
+        remaining = Test_Allocation::countdown;
+        Test_Allocation::countdown = -1;
+        caught = true;
+        ++failures;
+        // The exceptional receiver is only destroyed. In particular,
+        // neither equality nor OK() assumes a strong guarantee for it.
+      }
+      catch (...) {
+        Test_Allocation::countdown = -1;
+        throw;
+      }
+      // A>0 and A<=0 have an empty intersection. Their independent
+      // geometry requires false on normal return and permits recovery
+      // with a fresh receiver and the same const context after a throw.
+      if ((caught && remaining != -1) || !context.OK()
+          || context != saved_context || context != literal_context
+          || !allocation_context_recovery(context)
+          || context != saved_context)
+        return false;
+    }
+    if (Test_Allocation::outstanding != outstanding_before) {
+      nout << "context allocation sweep: index=" << index
+           << " retained allocations="
+           << Test_Allocation::outstanding - outstanding_before << std::endl;
+      return false;
+    }
+  }
+  nout << "context allocation sweep: allocation calls=" << allocations
+       << " failures=" << failures << " completed=" << completed << std::endl;
+  return failures > 0 && completed > 0;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -246,4 +355,5 @@ BEGIN_MAIN
   DO_TEST(test06);
   DO_TEST(test07);
   DO_TEST(test08);
+  DO_TEST(allocation_failures_restore_nnc_context_topology);
 END_MAIN

@@ -369,7 +369,12 @@ intersection1_SOURCES = intersection1.cc
 
 simplifyusingcontext1_SOURCES = simplifyusingcontext1.cc
 
-simplifyusingcontext2_SOURCES = simplifyusingcontext2.cc
+# Keep both exception scopes and their allocation sites in this executable,
+# as for denserow1 above.
+simplifyusingcontext2_SOURCES = simplifyusingcontext2.cc \
+	simplifyusingcontext2_polyhedron_public.cc \
+	simplifyusingcontext2_mip_problem.cc
+simplifyusingcontext2_CPPFLAGS = $(AM_CPPFLAGS)
 
 limitedbhrz03extrapolation1_SOURCES = limitedbhrz03extrapolation1.cc
 
