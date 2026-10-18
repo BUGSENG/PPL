@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "throw_on_allocation.hh"
 #include <algorithm>
 
 namespace {
@@ -393,6 +394,100 @@ test07() {
   return ok;
 }
 
+// For nonnegative A and B, either positive linear form below vanishes
+// only at the origin.  Thus both strict rows remove precisely that vertex.
+NNC_Polyhedron
+triangle_without_origin() {
+  const Variable A(0);
+  const Variable B(1);
+  NNC_Polyhedron ph(2);
+  ph.add_constraint(A >= 0);
+  ph.add_constraint(B >= 0);
+  ph.add_constraint(2*A + 2*B <= 1);
+  ph.add_constraint(A + 2*B > 0);
+  ph.add_constraint(2*A + B > 0);
+  return ph;
+}
+
+bool
+triangle_minimization_control() {
+  const Variable A(0);
+  const Variable B(1);
+  NNC_Polyhedron ph = triangle_without_origin();
+  (void) ph.minimized_constraints();
+
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(A >= 0);
+  expected.add_constraint(B >= 0);
+  expected.add_constraint(2*A + 2*B <= 1);
+  expected.add_constraint(A+B > 0);
+  return ph.OK() && ph == expected
+    && !ph.relation_with(point()).implies(Poly_Gen_Relation::subsumes())
+    && ph.relation_with(point(A, 2)).implies(Poly_Gen_Relation::subsumes())
+    && ph.relation_with(point(B, 2)).implies(Poly_Gen_Relation::subsumes());
+}
+
+bool
+allocation_failures_restore_nnc_minimization_topology() {
+  // Warm retained temporaries before checking replacement-new ownership.
+  if (!triangle_minimization_control())
+    return false;
+
+  long failures = 0;
+  bool completed = false;
+  // Keep this portable single-threaded sweep finite even if a future
+  // implementation uses many more allocation calls for this tiny input.
+  const long maximum_calls = 2048;
+  for (long index = 0; index <= maximum_calls; ++index) {
+    const long before = Test_Allocation::outstanding;
+    {
+      NNC_Polyhedron ph = triangle_without_origin();
+      // Weak minimization prepares conversion outside the injected scope.
+      // Strong generator minimization would remove the strict redundancy.
+      (void) ph.generators();
+      Test_Allocation::countdown = index;
+      try {
+        (void) ph.minimized_constraints();
+        Test_Allocation::countdown = -1;
+        if (!ph.OK())
+          return false;
+        NNC_Polyhedron expected(2);
+        const Variable A(0);
+        const Variable B(1);
+        expected.add_constraint(A >= 0);
+        expected.add_constraint(B >= 0);
+        expected.add_constraint(2*A + 2*B <= 1);
+        expected.add_constraint(A+B > 0);
+        if (ph != expected)
+          return false;
+        completed = true;
+      }
+      catch (const std::bad_alloc&) {
+        Test_Allocation::countdown = -1;
+        ++failures;
+        // This receiver is only destroyed.  No strong cache, geometry or
+        // representation guarantee is assumed for exceptional completion.
+      }
+      catch (...) {
+        Test_Allocation::countdown = -1;
+        throw;
+      }
+    }
+    // This counts only storage owned through replacement C++ new/delete;
+    // GMP's separate malloc-based storage is outside this accounting.
+    if (Test_Allocation::outstanding != before
+        || !triangle_minimization_control())
+      return false;
+    if (completed)
+      break;
+  }
+  nout << "minimization allocation calls=" << failures
+       << ", injected failures=" << failures
+       << ", completions=" << completed << endl;
+  // Zero failures would not establish that allocation injection worked.
+  return failures > 0 && completed;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -403,4 +498,5 @@ BEGIN_MAIN
   DO_TEST(test05);
   DO_TEST(test06);
   DO_TEST(test07);
+  DO_TEST(allocation_failures_restore_nnc_minimization_topology);
 END_MAIN
