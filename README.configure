@@ -781,6 +781,30 @@ without introducing a stored LINE row. This restriction excludes that
 line-handling arm in the current call sequence; it is not a general
 restriction on projected ranking-function spaces.
 
+Grid optimization queries provide another call-contract example. For a
+positive-dimensional coherent grid, bounds() handles marked emptiness and
+failed generator conversion before its later minimization check. An up-to-date
+valid generator system contains a point and is nonempty, so minimizing it
+cannot discover emptiness. A successful bounds() call also establishes
+minimized generators. The subsequent re-minimization guard in max_min() is
+therefore excluded by that caller contract. These observations concern valid
+coherent representations, not arbitrary malformed serialized states.
+
+In octagon frequency queries, zero dimension returns before the variable
+loop. Each completed iteration has either recognized a zero coefficient or
+eliminated its variable using an equality; otherwise it returns false inside
+the loop. The final repeated nonconstant check therefore has no supported
+route. Likewise, rounded affine analysis initializes its potential to zero
+and takes minima with valid finite or positive-infinity bounds. Its first
+finiteness check cannot fail before arithmetic has changed that potential.
+Keep these producer-excluded branches distinct from genuine finite-input
+certificate rejection: a native midpoint numerator or a temporary signed-word
+path sum can overflow even when all original bounds are finite and valid.
+Tests of such rejection must verify exact geometry and affine dimension with
+independent rational models, rather than requiring a particular fast
+certificate to succeed.
+
+
 Constructor initializers can also produce more than one source coordinate
 for a single emitted constructor identity.  Check the actual mappings and
 declaration before interpreting each cold coordinate as another untouched
