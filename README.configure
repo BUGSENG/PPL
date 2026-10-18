@@ -763,6 +763,24 @@ without changing them. Its zero-cost and opposite-sign fallbacks therefore
 have no route from the current producer. Keep those coverage gaps visible
 with this invariant instead of constructing an inconsistent private tableau.
 
+The Podelski--Rybalchenko ranking helpers constrain every retained Farkas
+multiplier to be nonnegative. Coordinate projection preserves that property.
+A nonzero line cannot belong to the resulting polyhedron: moving far enough
+in one of its two directions would make some coordinate negative. Thus the
+LINE generator arms in these helpers are excluded by the multiplier producer;
+they are not missing tests for loops with unrestricted program variables.
+The later linear image into ranking-function coefficients can contain lines,
+so do not transfer this conclusion to the returned coefficient space.
+
+The MS origin check has a more specific representation rule. Every line in
+its initial multiplier polyhedron varies only the free constant coefficient.
+Projection removes that coordinate and drops the resulting zero lines. It
+preserves ray kinds and does not minimize the projected generator system
+before the origin check. Opposite rays can therefore span a geometric line
+without introducing a stored LINE row. This restriction excludes that
+line-handling arm in the current call sequence; it is not a general
+restriction on projected ranking-function spaces.
+
 Constructor initializers can also produce more than one source coordinate
 for a single emitted constructor identity.  Check the actual mappings and
 declaration before interpreting each cold coordinate as another untouched
