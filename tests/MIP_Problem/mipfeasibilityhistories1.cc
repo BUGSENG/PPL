@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 #include <vector>
 
 namespace {
@@ -338,6 +339,82 @@ explicit_constant_false_equality_invalidates_feasibility() {
   return true;
 }
 
+
+bool
+remerge_literal_optimum(MIP_Problem& mip) {
+  if (mip.solve() != OPTIMIZED_MIP_PROBLEM)
+    return false;
+  Coefficient numer, denom;
+  mip.optimal_value(numer, denom);
+  const Generator& g = mip.optimizing_point();
+  return numer == 0 && denom > 0
+    && g.coefficient(Variable(0)) == 0
+    && g.coefficient(Variable(1)) >= g.divisor();
+}
+
+bool
+remerge_public_history(MIP_Problem::Control_Parameter_Value pricing,
+                       int lower_magnitude, bool reverse, bool staged,
+                       bool fresh) {
+  Variable A(0), B(1);
+  Constraint_System cs;
+  cs.insert(A >= -lower_magnitude);
+  if (fresh) {
+    cs.insert(A >= 0);
+    cs.insert(B - A >= 1);
+  }
+  MIP_Problem mip(2, cs, -A, MAXIMIZATION);
+  mip.set_control_parameter(pricing);
+  if (fresh)
+    return remerge_literal_optimum(mip);
+  if (mip.solve() != OPTIMIZED_MIP_PROBLEM)
+    return false;
+  Coefficient numer, denom;
+  mip.optimal_value(numer, denom);
+  const Generator& old = mip.optimizing_point();
+  if (numer != lower_magnitude * denom
+      || old.coefficient(A) != -lower_magnitude * old.divisor())
+    return false;
+  if (staged) {
+    mip.add_constraint(A >= 0);
+    if (mip.solve() != OPTIMIZED_MIP_PROBLEM)
+      return false;
+    mip.add_constraint(B - A >= 1);
+  }
+  else if (reverse) {
+    mip.add_constraint(B - A >= 1);
+    mip.add_constraint(A >= 0);
+  }
+  else {
+    mip.add_constraint(A >= 0);
+    mip.add_constraint(B - A >= 1);
+  }
+  return remerge_literal_optimum(mip);
+}
+
+bool
+pending_cross_row_after_negative_optimum() {
+  const std::array<MIP_Problem::Control_Parameter_Value, 3> pricing = {{
+    MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+    MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+    MIP_Problem::PRICING_TEXTBOOK
+  }};
+  const std::array<int, 2> lower_magnitudes = {{1, 3}};
+  for (const auto p : pricing) {
+    // Independent construction and staged insertion have the same region:
+    // A>=0 and B>=A+1; max(-A)<=0, attained at the literal witness (0,1).
+    if (!remerge_public_history(p, 1, false, false, true)
+        || !remerge_public_history(p, 1, false, true, false))
+      return false;
+    for (const int k : lower_magnitudes) {
+      if (!remerge_public_history(p, k, false, false, false)
+          || !remerge_public_history(p, k, true, false, false))
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -351,4 +428,5 @@ BEGIN_MAIN
   DO_TEST(new_free_objective_coordinate_can_later_be_fixed);
   DO_TEST(explicit_constant_tautologies_and_dependent_equalities_preserve_a_segment);
   DO_TEST(explicit_constant_false_equality_invalidates_feasibility);
+  DO_TEST(pending_cross_row_after_negative_optimum);
 END_MAIN

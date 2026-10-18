@@ -704,6 +704,13 @@ PPL::MIP_Problem::process_pending_constraints() {
     }
   }
 
+  // Merging a basic negative part changes the current basis point: the
+  // old cached point no longer justifies a feasible new slack variable.
+  if (!unfeasible_tableau_rows.empty()) {
+    std::fill(is_satisfied_inequality.begin(),
+              is_satisfied_inequality.end(), false);
+  }
+
   const dimension_type old_tableau_num_rows = tableau.num_rows();
   const dimension_type old_tableau_num_cols = tableau.num_columns();
   const dimension_type first_free_tableau_index = old_tableau_num_cols - 1;
