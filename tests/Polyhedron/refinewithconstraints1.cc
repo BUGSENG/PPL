@@ -505,6 +505,55 @@ test17() {
     && first_donor == NNC_Polyhedron(first_cs);
 }
 
+bool
+cached_closed_polyhedra_accept_individual_nnc_closed_rows() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron donor(2);
+  donor.add_constraint(2*A - B == 1);
+  donor.add_constraint(A + B >= 2);
+  Constraint equality(2*A - B == 1);
+  Constraint inequality(A + B >= 2);
+  for (const Constraint& row : donor.constraints()) {
+    if (row.is_equality())
+      equality = row;
+    else if (row.is_nonstrict_inequality() && row.coefficient(A) == 1
+             && row.coefficient(B) == 1 && row.inhomogeneous_term() == -2)
+      inequality = row;
+  }
+  if (!equality.is_equality() || !inequality.is_nonstrict_inequality())
+    return false;
+  const NNC_Polyhedron original_donor(donor);
+
+  Generator_System endpoints;
+  endpoints.insert(point(A + B));
+  endpoints.insert(point(5*A + 8*B, 2));
+  const C_Polyhedron expected(endpoints);
+  // On B=2*A-1, the box gives -1/2<=A<=5/2, while A+B>=2
+  // strengthens the lower bound to A>=1.
+  for (bool reverse : {false, true}) {
+    for (bool refine : {false, true}) {
+      C_Polyhedron receiver(2);
+      receiver.add_constraint(A >= -2);
+      receiver.add_constraint(A <= 4);
+      receiver.add_constraint(B >= -2);
+      receiver.add_constraint(B <= 4);
+      (void) receiver.minimized_constraints();
+      (void) receiver.minimized_generators();
+      for (unsigned i = 0; i != 2; ++i) {
+        const Constraint& row = ((i == 0) != reverse) ? equality : inequality;
+        if (refine)
+          receiver.refine_with_constraint(row);
+        else
+          receiver.add_constraint(row);
+      }
+      if (!receiver.OK() || receiver != expected || donor != original_donor
+          || !equality.is_equality() || !inequality.is_nonstrict_inequality())
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -525,4 +574,5 @@ BEGIN_MAIN
   DO_TEST(test15);
   DO_TEST(test16);
   DO_TEST(test17);
+  DO_TEST(cached_closed_polyhedra_accept_individual_nnc_closed_rows);
 END_MAIN
