@@ -21,6 +21,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
 
 namespace {
 
@@ -423,6 +424,62 @@ pending_generator_recession_extrema() {
     && ok;
 }
 
+
+bool
+zero_dimensional_constants_distinguish_empty_from_origin() {
+  for (const int value : {-7, 11}) {
+    const Linear_Expression expression(value);
+    for (const bool maximize : {false, true}) {
+      for (const bool with_witness : {false, true}) {
+        C_Polyhedron empty(0, EMPTY);
+        Coefficient numerator(19), denominator(23);
+        bool attained = false;
+        Generator witness(point());
+        const bool empty_success = maximize
+          ? (with_witness
+             ? empty.maximize(expression, numerator, denominator,
+                              attained, witness)
+             : empty.maximize(expression, numerator, denominator, attained))
+          : (with_witness
+             ? empty.minimize(expression, numerator, denominator,
+                              attained, witness)
+             : empty.minimize(expression, numerator, denominator, attained));
+        // Failure outputs have no preservation contract: only the false
+        // result and the empty domain are asserted here.
+        if (empty_success || !empty.is_empty() || !empty.OK()) {
+          nout << "An empty zero-dimensional polyhedron reported an "
+               << "extremum for constant " << value << endl;
+          return false;
+        }
+        C_Polyhedron origin(0);
+        const bool origin_success = maximize
+          ? (with_witness
+             ? origin.maximize(expression, numerator, denominator,
+                               attained, witness)
+             : origin.maximize(expression, numerator, denominator, attained))
+          : (with_witness
+             ? origin.minimize(expression, numerator, denominator,
+                               attained, witness)
+             : origin.minimize(expression, numerator, denominator, attained));
+        if (!origin_success || numerator != value || denominator != 1
+            || !attained || !origin.OK()
+            || (with_witness
+                && (!witness.is_point() || witness.space_dimension() != 0
+                    || !witness.OK()))) {
+          nout << "Zero-dimensional constant " << value
+               << ", maximize = " << maximize
+               << ", with witness = " << with_witness
+               << ": success = " << origin_success
+               << ", value = " << numerator << "/" << denominator
+               << ", attained = " << attained << endl;
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -434,4 +491,5 @@ BEGIN_MAIN
   DO_TEST(cached_pending_triangle_extrema);
   DO_TEST(strict_pending_segment_extrema);
   DO_TEST(pending_generator_recession_extrema);
+  DO_TEST(zero_dimensional_constants_distinguish_empty_from_origin);
 END_MAIN
