@@ -3060,6 +3060,88 @@ source_finite_asymmetric_minimum_is_not_only_abs() {
   return true;
 }
 
+template <typename T>
+bool
+native_minimum_bezout_overflow_recovery(bool minimum_first) {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  const T minimum = std::numeric_limits<T>::min();
+  const T a = minimum_first ? minimum : T(0);
+  const T b = minimum;
+  const mpz_class literal_minimum(std::to_string(minimum));
+  const mpz_class exact_gcd(-literal_minimum);
+  const mpz_class native_maximum(std::to_string(std::numeric_limits<T>::max()));
+  const bool exact_fits = exact_gcd <= native_maximum;
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
+    // Each input and output is a distinct object. A failure need not
+    // provide usable Bezout coefficients, so inspect them only on V_EQ.
+    Number left, right, gcd, s, t;
+    if (assign_r(left, a, ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(right, b, ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(gcd, T(17), ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(s, T(11), ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(t, T(29), ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    const Result r = gcdext_assign_r(gcd, s, t, left, right, dir);
+    // gcd(MIN,MIN)=gcd(0,MIN)=abs(MIN). Its exact GMP value makes
+    // no assumption about the representation of a signed native integer.
+    const Result expected = exact_fits ? V_EQ : round_down(dir) ? V_GT_SUP
+      : (V_LT_PLUS_INFINITY | V_UNREPRESENTABLE);
+    bool matched = r == expected && left.raw_value() == a
+      && right.raw_value() == b;
+    if (matched && result_representable(r)) {
+      const mpz_class observed(std::to_string(gcd.raw_value()));
+      matched = exact_fits ? observed == exact_gcd
+        : observed >= 0 && observed < exact_gcd;
+      if (exact_fits) {
+        const mpz_class first(std::to_string(s.raw_value()));
+        const mpz_class second(std::to_string(t.raw_value()));
+        matched = matched && first*mpz_class(std::to_string(a))
+          + second*literal_minimum == exact_gcd;
+      }
+    }
+    nout << "minimum Bezout: digits=" << std::numeric_limits<T>::digits
+         << " minimum_first=" << minimum_first << " direction=" << dir
+         << " exact_fits=" << exact_fits << " result=" << r
+         << " expected=" << expected << " matched=" << matched << '\n';
+    if (!matched)
+      return false;
+
+    // Reset every output after the unsuccessful operation. The recovery
+    // oracle uses the exact identity, not a particular pair of coefficients.
+    if (assign_r(left, T(24), ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(right, T(18), ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(gcd, T(17), ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(s, T(11), ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(t, T(29), ROUND_NOT_NEEDED) != V_EQ
+        || gcdext_assign_r(gcd, s, t, left, right, ROUND_IGNORE) != V_EQ)
+      return false;
+    const mpz_class first(std::to_string(s.raw_value()));
+    const mpz_class second(std::to_string(t.raw_value()));
+    if (gcd.raw_value() != 6 || first*24 + second*18 != 6
+        || left.raw_value() != 24 || right.raw_value() != 18)
+      return false;
+  }
+  return true;
+}
+
+bool
+signed_minimum_pair_bezout_overflow_recovery() {
+  return native_minimum_bezout_overflow_recovery<signed char>(true)
+    && native_minimum_bezout_overflow_recovery<short>(true)
+    && native_minimum_bezout_overflow_recovery<int>(true)
+    && native_minimum_bezout_overflow_recovery<long>(true)
+    && native_minimum_bezout_overflow_recovery<long long>(true);
+}
+
+bool
+signed_zero_minimum_bezout_overflow_recovery() {
+  return native_minimum_bezout_overflow_recovery<signed char>(false)
+    && native_minimum_bezout_overflow_recovery<short>(false)
+    && native_minimum_bezout_overflow_recovery<int>(false)
+    && native_minimum_bezout_overflow_recovery<long>(false)
+    && native_minimum_bezout_overflow_recovery<long long>(false);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -3208,4 +3290,6 @@ BEGIN_MAIN
   DO_TEST(minimum_right_lcm);
   DO_TEST(distinct_policy_finite_lcm_matrix);
   DO_TEST(source_finite_asymmetric_minimum_is_not_only_abs);
+  DO_TEST(signed_minimum_pair_bezout_overflow_recovery);
+  DO_TEST(signed_zero_minimum_bezout_overflow_recovery);
 END_MAIN
