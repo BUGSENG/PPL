@@ -977,6 +977,86 @@ bool native_dyadic_placement_construction_of_rationals() {
   return ok;
 }
 
+template <typename To, typename From>
+bool
+checked_special_construction_cell(int kind) {
+  Constructed_GMP_Slot<To> slot;
+  Result status;
+  {
+    using Source = Checked_Number<From, Factory_Extended_Policy>;
+    Source source;
+    if (kind == 2)
+      source = std::numeric_limits<Source>::quiet_NaN();
+    else if (kind < 0)
+      assign_r(source, MINUS_INFINITY, ROUND_IGNORE);
+    else
+      assign_r(source, PLUS_INFINITY, ROUND_IGNORE);
+    const Result source_class = source.classify(true, true, true);
+    status = Checked::construct_ext<Extended_Number_Policy,
+                                    Factory_Extended_Policy>
+      (slot.storage(), source.raw_value(), ROUND_IGNORE);
+    slot.mark_live();
+    if (!constructed_special_matches(slot.storage(), status, kind)
+        || source.classify(true, true, true) != source_class)
+      return false;
+    // Destroy and overwrite the donor without changing its constructed copy.
+    if (assign_r(source, 23, ROUND_NOT_NEEDED) != V_EQ || source.raw_value() != 23)
+      return false;
+  }
+  if (!constructed_special_matches(slot.storage(), status, kind))
+    return false;
+  return Checked::assign<Extended_Number_Policy,
+                         Checked_Number_Transparent_Policy<int>>
+    (slot.storage(), -19, ROUND_IGNORE) == V_EQ && slot.storage() == -19;
+}
+
+bool
+checked_special_construction(unsigned scenario) {
+  const int kind = scenario == 0 ? 2 : scenario == 1 ? -1 : 1;
+  return checked_special_construction_cell<mpz_class, mpz_class>(kind)
+    && checked_special_construction_cell<mpq_class, mpz_class>(kind)
+    && checked_special_construction_cell<mpz_class, mpq_class>(kind)
+    && checked_special_construction_cell<mpq_class, mpq_class>(kind);
+}
+
+bool checked_nan_placement_construction_has_independent_ownership() {
+  return checked_special_construction(0);
+}
+bool checked_negative_infinity_placement_construction_has_independent_ownership() {
+  return checked_special_construction(1);
+}
+bool checked_positive_infinity_placement_construction_has_independent_ownership() {
+  return checked_special_construction(2);
+}
+
+bool finite_gmp_placement_construction_outlives_changed_donors() {
+  mpz_class numerator = 1;
+  numerator <<= 2048;
+  numerator += 37;
+  mpq_class expected(numerator, 19);
+  expected.canonicalize();
+  Constructed_GMP_Slot<mpz_class> integer;
+  Constructed_GMP_Slot<mpq_class> rational;
+  {
+    mpz_class integer_source(numerator);
+    mpq_class rational_source(expected);
+    const Result zi = Checked::construct_ext<Extended_Number_Policy,
+      Checked_Number_Transparent_Policy<mpz_class>>
+        (integer.storage(), integer_source, ROUND_IGNORE);
+    integer.mark_live();
+    const Result qr = Checked::construct_ext<Extended_Number_Policy,
+      Checked_Number_Transparent_Policy<mpq_class>>
+        (rational.storage(), rational_source, ROUND_IGNORE);
+    rational.mark_live();
+    if (zi != V_EQ || qr != V_EQ || integer.storage() != numerator
+        || rational.storage() != expected)
+      return false;
+    integer_source = -7;
+    rational_source = mpq_class(5, 11);
+  }
+  return integer.storage() == numerator && rational.storage() == expected;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1020,4 +1100,8 @@ BEGIN_MAIN
   DO_TEST(native_negative_infinity_placement_construction_of_rationals);
   DO_TEST(native_positive_infinity_placement_construction_of_rationals);
   DO_TEST(native_dyadic_placement_construction_of_rationals);
+  DO_TEST(checked_nan_placement_construction_has_independent_ownership);
+  DO_TEST(checked_negative_infinity_placement_construction_has_independent_ownership);
+  DO_TEST(checked_positive_infinity_placement_construction_has_independent_ownership);
+  DO_TEST(finite_gmp_placement_construction_outlives_changed_donors);
 END_MAIN
