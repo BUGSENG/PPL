@@ -442,6 +442,17 @@ public:
   }
 };
 
+//! Constructs an interval constraint using the default cutoff storage policy.
+/*! A cutoff for which Slow_Copy<T>::value is false is copied. A cutoff for
+    which it is true is borrowed: the two-argument overload accepts a mutable
+    lvalue; borrowing a const cutoff requires the explicit bool argument.
+
+    The bool argument acknowledges borrowing; it does not request a copy,
+    and its value does not affect storage. A borrowed cutoff must remain alive
+    throughout every use of the returned constraint. To retain an independent
+    snapshot instead, select the By_Value criterion explicitly, for example
+    i_constraint(rel, cutoff, By_Value()).
+*/
 template <typename T>
 inline I_Constraint<T>
 i_constraint(I_Constraint_Rel rel, const T& v) {
