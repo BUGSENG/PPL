@@ -1020,6 +1020,84 @@ reconstruction_scaled_duplicate_reverse_insertion() {
   return reconstruction_pentagon_case<TOctagonal_Shape>(10);
 }
 
+template <typename T>
+bool
+reduction_large_dyadic_triangle() {
+  if constexpr (std::numeric_limits<T>::radix != 2
+                || std::numeric_limits<T>::digits != 53
+                || std::numeric_limits<T>::max_exponent <= 129) {
+    return true;
+  }
+  else {
+    typedef Octagonal_Shape<T> Shape;
+    const Variable A(0), B(1);
+    Coefficient h = 1;
+    h <<= 128;
+    const Coefficient half = h/2;
+    const std::array<Constraint, 3> facets
+      = {{A >= 0, B >= 0, A+B <= h}};
+    const std::array<Generator, 3> witnesses
+      = {{point(-h*A), point(-h*B), point(h*A+h*B)}};
+
+    // H and 2H are finite, exact doubles, but their integer numerators
+    // exceed the native reduction certificate's 64-bit word. The exact
+    // represented triangle is the hull of these three literal vertices.
+    Generator_System vertices;
+    vertices.insert(point(0*A+0*B));
+    vertices.insert(point(h*A));
+    vertices.insert(point(h*B));
+    const C_Polyhedron expected(vertices);
+    bool ok = true;
+    for (unsigned omitted = 0; omitted != facets.size(); ++omitted) {
+      C_Polyhedron without(2);
+      for (unsigned i = 0; i != facets.size(); ++i) {
+        if (i != omitted)
+          without.add_constraint(facets[i]);
+      }
+      // Each witness violates just its omitted facet, proving that all
+      // three geometric facets are necessary independently of reduction.
+      ok = without.contains(expected)
+        && without.relation_with(witnesses[omitted])
+             .implies(Poly_Gen_Relation::subsumes())
+        && !expected.relation_with(witnesses[omitted])
+              .implies(Poly_Gen_Relation::subsumes()) && ok;
+    }
+
+    Shape actual(2);
+    for (const Constraint& facet : facets)
+      actual.add_constraint(facet);
+    const Shape saved(actual);
+    const Constraint_System first = actual.minimized_constraints();
+    ok = C_Polyhedron(first) == expected
+      && reconstruction_check<Shape>(actual, expected, true) && ok;
+
+    // A later owned refinement cuts off the right corner. Its four
+    // vertices provide an independent oracle for recovery after reduction.
+    Shape refined(actual);
+    refined.add_constraint(2*A <= h);
+    Generator_System clipped_vertices;
+    clipped_vertices.insert(point(0*A+0*B));
+    clipped_vertices.insert(point(half*A));
+    clipped_vertices.insert(point(half*A+half*B));
+    clipped_vertices.insert(point(h*B));
+    const C_Polyhedron clipped(clipped_vertices);
+    ok = reconstruction_check<Shape>(refined, clipped, true)
+      && reconstruction_check<Shape>(saved, expected, true) && ok;
+    const Constraint_System repeated = actual.minimized_constraints();
+    return C_Polyhedron(repeated) == expected
+      && C_Polyhedron(actual.constraints()) == expected && actual.OK() && ok;
+  }
+}
+
+bool
+reconstruction_double_large_dyadic_triangle() {
+#if PPL_SUPPORTED_DOUBLE
+  return reduction_large_dyadic_triangle<double>();
+#else
+  return true;
+#endif // PPL_SUPPORTED_DOUBLE
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1044,4 +1122,5 @@ BEGIN_MAIN
   DO_TEST(reconstruction_nondyadic_facet_reconstruction);
   DO_TEST(reconstruction_reduced_then_clipped_history);
   DO_TEST(reconstruction_scaled_duplicate_reverse_insertion);
+  DO_TEST(reconstruction_double_large_dyadic_triangle);
 END_MAIN
