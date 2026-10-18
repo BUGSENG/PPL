@@ -1293,6 +1293,30 @@ alternating_unit_filter_strip_history() {
   return ok;
 }
 
+
+// The two endpoints satisfy A!=0. Every state in [-1,1] is their convex
+// combination, so the least closed convex/octagonal hull is unchanged.
+bool
+generalized_disequality_has_the_literal_closed_segment_hull() {
+  const Variable A(0);
+  FP_Octagonal_Shape result(1);
+  result.add_constraint(A >= -1);
+  result.add_constraint(A <= 1);
+  const FP_Octagonal_Shape saved(result);
+  const FP_Linear_Form left(A), right(FP_Interval(0));
+  const FP_Linear_Form saved_left(left), saved_right(right);
+  result.generalized_refine_with_linear_form_inequality(left, right, NOT_EQUAL);
+
+  Generator_System endpoints;
+  endpoints.insert(point(-A));
+  endpoints.insert(point(A));
+  const C_Polyhedron literal_segment(endpoints);
+  return result.OK() && result.space_dimension() == 1
+    && C_Polyhedron(result) == literal_segment
+    && C_Polyhedron(saved) == literal_segment
+    && left.OK() && right.OK() && left == saved_left && right == saved_right;
+}
+
 } //namespace
 
 BEGIN_MAIN
@@ -1330,4 +1354,5 @@ BEGIN_MAIN
   DO_TEST(unit_sum_with_one_unbounded_donor);
   DO_TEST(negative_interval_coefficient_coordinate_quadrants);
   DO_TEST(alternating_unit_filter_strip_history);
+  DO_TEST(generalized_disequality_has_the_literal_closed_segment_hull);
 END_MAIN
