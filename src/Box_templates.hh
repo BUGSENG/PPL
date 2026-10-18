@@ -2635,8 +2635,7 @@ namespace Boxes {
 
 inline bool
 propagate_constraint_check_result(Result r, Ternary& open) {
-  r = result_relation_class(r);
-  switch (r) {
+  switch (result_relation_class(r)) {
   case V_GT_MINUS_INFINITY:
   case V_LT_PLUS_INFINITY:
     return true;
@@ -2653,6 +2652,9 @@ propagate_constraint_check_result(Result r, Ternary& open) {
   case V_EQ:
     return false;
   default:
+    if (r == V_UNKNOWN_NEG_OVERFLOW || r == V_UNKNOWN_POS_OVERFLOW) {
+      return true;
+    }
     PPL_UNREACHABLE;
     return true;
   }

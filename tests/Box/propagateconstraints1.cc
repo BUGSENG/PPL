@@ -866,6 +866,87 @@ integer_negative_diagonal_product_overflow() {
   return integer_finite_product_overflow(2);
 }
 
+bool
+integer_unknown_product_overflow(bool positive) {
+#if PPL_COEFFICIENT_BITS == 0
+  const unsigned exponent = std::numeric_limits<long long>::digits - 2;
+  const Coefficient h = propagation_power_of_two(exponent) + 1;
+  const Coefficient next = h + 1;
+  const Variable Z(0), X(1), Y(2);
+  typedef Box<Finite_Integer_Propagation_Interval> Integer_Box;
+  Integer_Box expected(3);
+  expected.add_constraint(Z == 0);
+  expected.add_constraint(X >= (positive ? 4 : -8));
+  expected.add_constraint(X <= (positive ? 8 : -4));
+  expected.add_constraint(Y >= (positive ? -8 : 4));
+  expected.add_constraint(Y <= (positive ? -4 : 8));
+  const Integer_Box input(expected);
+  const Integer_Box saved_input(input);
+  const Rational_Box literal(input);
+  const Constraint equality = Z - h*X - next*Y == 0;
+
+  // Write |Y|=t. The equality gives |X|=next*t/h, hence the
+  // intersection is exactly 4<=t<=8*h/next. These two endpoints
+  // independently describe that nonempty segment. Since h>8, its
+  // smallest closed integer-endpoint box is the literal box above.
+  const int x_sign = positive ? 1 : -1;
+  const int y_sign = -x_sign;
+  Generator_System endpoints;
+  endpoints.insert(point(x_sign*4*next*X + y_sign*4*h*Y, h));
+  endpoints.insert(point(x_sign*8*next*X + y_sign*8*h*Y, next));
+  const C_Polyhedron segment(endpoints);
+  C_Polyhedron exact(literal);
+  exact.add_constraint(equality);
+  const Rational_Box projection(segment, ANY_COMPLEXITY);
+  const bool oracle = exact == segment && !segment.is_empty()
+    && exact.OK() && segment.OK();
+  bool ok = oracle;
+  const std::array<Representation, 2> representations = {{ DENSE, SPARSE }};
+  for (Representation representation : representations) {
+    Constraint row(equality);
+    row.set_representation(representation);
+    const Constraint saved_row(row);
+    Constraint_System rows;
+    rows.insert(row);
+    const Constraint_System saved_rows(rows);
+    Integer_Box direct(input);
+    Integer_Box system(input);
+
+    // Z is processed first. The unrounded attempted numerator is
+    // -(2^digits+12) for the positive case and +(2^digits+12) for
+    // the negative case; neither is a useful representable bound.
+    direct.propagate_constraint(row);
+    system.propagate_constraints(rows, 1);
+
+    const bool sound = Rational_Box(direct).contains(projection)
+      && Rational_Box(system).contains(projection);
+    const bool literal_result = direct == expected && system == expected;
+    const bool invariants = direct.OK() && system.OK() && input.OK()
+      && input == saved_input && row == saved_row && rows == saved_rows;
+    nout << "integer unknown " << (positive ? "positive" : "negative")
+         << " product overflow: representation=" << representation
+         << " oracle=" << oracle << " sound=" << sound
+         << " literal=" << literal_result << " invariants=" << invariants
+         << std::endl;
+    ok = sound && literal_result && invariants && ok;
+  }
+  return ok;
+#else
+  PPL_USED(positive);
+  return true;
+#endif // PPL_COEFFICIENT_BITS == 0
+}
+
+bool
+integer_unknown_negative_product_overflow() {
+  return integer_unknown_product_overflow(false);
+}
+
+bool
+integer_unknown_positive_product_overflow() {
+  return integer_unknown_product_overflow(true);
+}
+
 // Small-exponent diagnostics isolate coefficient-conversion rounding from
 // overflow. The exact rational projection is independent of propagation;
 // configured floating bounds need only remain a sound enclosure.
@@ -1565,6 +1646,8 @@ BEGIN_MAIN
   DO_TEST(integer_opposite_sign_segment_product_overflow);
   DO_TEST(integer_positive_diagonal_product_overflow);
   DO_TEST(integer_negative_diagonal_product_overflow);
+  DO_TEST(integer_unknown_negative_product_overflow);
+  DO_TEST(integer_unknown_positive_product_overflow);
   DO_TEST(finite_rounded_negative_quotient);
   DO_TEST(finite_rounded_positive_quotient);
   DO_TEST(finite_positive_coefficient_negative_donor);
