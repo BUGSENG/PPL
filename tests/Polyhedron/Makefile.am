@@ -469,7 +469,8 @@ variablesset1_SOURCES = variablesset1.cc
 
 watchdog1_SOURCES = watchdog1.cc
 
-weightwatch1_SOURCES = weightwatch1.cc
+weightwatch1_SOURCES = weightwatch1.cc weightwatch1_handler.cc
+weightwatch1_CPPFLAGS = $(AM_CPPFLAGS)
 
 wrap1_SOURCES = wrap1.cc
 wrap2_SOURCES = wrap2.cc
