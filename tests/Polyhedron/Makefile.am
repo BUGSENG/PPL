@@ -388,7 +388,8 @@ linearsystem1_SOURCES = linearsystem1.cc
 
 mapspacedims1_SOURCES = mapspacedims1.cc
 
-matrix1_SOURCES = matrix1.cc
+matrix1_SOURCES = matrix1.cc denserow1_dense_row.cc
+matrix1_CPPFLAGS = $(AM_CPPFLAGS)
 
 max_min1_SOURCES = max_min1.cc
 
