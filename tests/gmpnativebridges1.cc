@@ -150,6 +150,145 @@ signed_long_long_limits_convert_without_a_signed_negation_or_narrowing_oracle() 
     && maximum.raw_value() == mpz_class(std::to_string(raw_maximum), 10);
 }
 
+struct Unsigned_GMP_Cell {
+  unsigned long long value;
+  const char* decimal;
+};
+
+const std::array<Unsigned_GMP_Cell, 9> unsigned_gmp_cells = {{
+  {0ULL, "0"},
+  {1ULL, "1"},
+  {37ULL, "37"},
+  {4294967295ULL, "4294967295"},
+  {4294967296ULL, "4294967296"},
+  {4294967297ULL, "4294967297"},
+  {9223372036854775808ULL, "9223372036854775808"},
+  {18446744073709551612ULL, "18446744073709551612"},
+  {18446744073709551615ULL, "18446744073709551615"}
+}};
+
+bool
+unsigned_long_long_word_seams_assign_to_gmp_integers() {
+  // Decimal parsing is independent of the native cast or GMP import under
+  // test.  The 2^32 neighbors cross the native-long boundary on ILP32.
+  const mpz_class seed = (mpz_class(1) << 130) + 17;
+  for (const Unsigned_GMP_Cell& cell : unsigned_gmp_cells) {
+    mpz_class actual(seed);
+    const mpz_class expected(cell.decimal, 10);
+    if (assign_r(actual, cell.value, ROUND_NOT_NEEDED) != V_EQ
+        || actual != expected) {
+      nout << "unsigned-to-GMP integer: input=" << cell.decimal
+           << ", actual=" << actual << '\n';
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+unsigned_long_long_assignment_replaces_fractional_gmp_rationals() {
+  for (const Unsigned_GMP_Cell& cell : unsigned_gmp_cells) {
+    mpq_class actual(7, 11);
+    const mpq_class expected(cell.decimal, 10);
+    if (assign_r(actual, cell.value, ROUND_NOT_NEEDED) != V_EQ
+        || actual != expected || actual.get_den() != 1) {
+      nout << "unsigned-to-GMP rational: input=" << cell.decimal
+           << ", actual=" << actual << '\n';
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+gmp_integer_word_seams_fit_unsigned_policy_ranges() {
+  using Finite = Checked_Number<unsigned long long,
+    Check_Overflow_Policy<unsigned long long>>;
+  using Extended = Checked_Number<unsigned long long, Extended_Number_Policy>;
+  const unsigned long long finite_extended_maximum
+    = std::numeric_limits<unsigned long long>::max() - 3;
+  for (const Unsigned_GMP_Cell& cell : unsigned_gmp_cells) {
+    const mpz_class source(cell.decimal, 10);
+    const mpz_class saved(source);
+    for (const Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+      Finite actual;
+      if (assign_r(actual, 17ULL, ROUND_NOT_NEEDED) != V_EQ
+          || assign_r(actual, source, direction | ROUND_STRICT_RELATION) != V_EQ
+          || actual.raw_value() != cell.value || source != saved)
+        return false;
+      // The extended unsigned policy reserves the largest three native
+      // values. Its largest finite value must still convert exactly.
+      if (cell.value <= finite_extended_maximum) {
+        Extended extended(17ULL, ROUND_NOT_NEEDED);
+        if (assign_r(extended, source,
+                      direction | ROUND_STRICT_RELATION) != V_EQ
+            || extended.raw_value() != cell.value
+            || is_not_a_number(extended) || is_minus_infinity(extended)
+            || is_plus_infinity(extended) || source != saved)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename Policy>
+bool
+unsigned_gmp_out_of_range_cells() {
+  using Number = Checked_Number<unsigned long long, Policy>;
+  const mpz_class above_native_maximum
+    = mpz_class(std::to_string(std::numeric_limits<unsigned long long>::max()),
+                10) + 1;
+  const std::array<mpz_class, 2> sources
+    = {{mpz_class(-1), above_native_maximum}};
+  const unsigned long long maximum
+    = std::numeric_limits<unsigned long long>::max()
+      - (Policy::has_infinity ? 3 : 0);
+  for (const mpz_class& source : sources) {
+    const bool positive = source > 0;
+    const mpz_class saved(source);
+    for (const Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+      Number actual;
+      if (assign_r(actual, 17ULL, ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+      const Result result = assign_r(actual, source, direction);
+      const bool finite = positive ? direction == ROUND_DOWN
+                                   : direction == ROUND_UP;
+      Result expected = finite ? (positive ? V_GT_SUP : V_LT_INF)
+        : (positive ? V_LT_PLUS_INFINITY : V_GT_MINUS_INFINITY);
+      if (!finite && !Policy::has_infinity)
+        expected = expected | V_UNREPRESENTABLE;
+      if (result != expected || source != saved)
+        return false;
+      if (finite) {
+        if (actual.raw_value() != (positive ? maximum : 0ULL)
+            || is_not_a_number(actual) || is_minus_infinity(actual)
+            || is_plus_infinity(actual))
+          return false;
+      }
+      else if (Policy::has_infinity
+               && !(positive ? is_plus_infinity(actual)
+                              : is_minus_infinity(actual)))
+        return false;
+      // An unrepresentable result has no observable payload. Recover with
+      // a successful assignment before inspecting or reusing the output.
+      if (assign_r(actual, 37ULL, ROUND_NOT_NEEDED) != V_EQ
+          || actual.raw_value() != 37 || source != saved)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+gmp_unsigned_out_of_range_policies_recover_after_directed_conversion() {
+  // -1 is below both finite unsigned ranges; ULL_MAX+1 is above both.
+  // Directed finite bounds and infinity availability determine each result.
+  return unsigned_gmp_out_of_range_cells<
+           Check_Overflow_Policy<unsigned long long>>()
+    && unsigned_gmp_out_of_range_cells<Extended_Number_Policy>();
+}
+
 bool
 finite_transparent_gmp_absolute_values_preserve_owned_sources() {
   const mpz_class huge("231584178474632390847141970017375815706539969331281128078915168015826259279909", 10);
@@ -218,6 +357,10 @@ raw_gmp_public_output_preserves_signed_decimal_and_base_formatting() {
 BEGIN_MAIN
   DO_TEST(directed_native_dyadics_keep_integer_bounds_beyond_machine_width);
   DO_TEST(signed_long_long_limits_convert_without_a_signed_negation_or_narrowing_oracle);
+  DO_TEST(unsigned_long_long_word_seams_assign_to_gmp_integers);
+  DO_TEST(unsigned_long_long_assignment_replaces_fractional_gmp_rationals);
+  DO_TEST(gmp_integer_word_seams_fit_unsigned_policy_ranges);
+  DO_TEST(gmp_unsigned_out_of_range_policies_recover_after_directed_conversion);
   DO_TEST(finite_transparent_gmp_absolute_values_preserve_owned_sources);
   DO_TEST(finite_extended_rationals_round_into_unbounded_transparent_integers);
   DO_TEST(raw_gmp_public_output_preserves_signed_decimal_and_base_formatting);
