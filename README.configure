@@ -746,6 +746,19 @@ helper. Varying valid public expressions therefore cannot exercise these
 private equality arms. This restriction does not apply to the distinct public
 linear-form filter or to equality constraints in ordinary construction.
 
+Rounded BD closure has supported finite-input certificate failures as well.
+A zero native diagonal is insufficient when rounding has hidden a negative
+cycle; exact feasible-potential analysis can reject the cycle after either
+full or incremental closure. Context simplification also has a deliberate
+final fallback after all selected constraints have been added or implied.
+The exact reduction mask preserves the intersection, although a different
+rounding order can leave a weaker native matrix entry and prevent the earlier
+entrywise containment check from recognizing it. For binary precision p,
+put H=2^(p+1): a stored H+(-H) bound followed by 1 gives 1, whereas forming
+round_up(1-H) first and then adding H gives 2. Check exact intersection
+preservation, input enlargement and context preservation rather than requiring
+one particular simplified constraint system or rounded closure history.
+
 Apply the same distinction to serialization tests.  A parser branch can
 recognize a status encoding that current serializers never produce.
 Establish whether such an encoding belongs to the supported input format
