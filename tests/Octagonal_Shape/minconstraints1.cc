@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <cstdint>
 #include <initializer_list>
 #include <limits>
 #include <vector>
@@ -1299,6 +1300,71 @@ bool double_negative_midpoint_control() {
   return true;
 #endif // PPL_SUPPORTED_DOUBLE
 }
+
+// The exact long path is 2H-1, but either native grouping rounds it to 2H.
+// Its doubled exact distance fits int64_t; doubling the stored bound does not.
+bool
+reduction_cancellation_before_original_bound_doubling() {
+#if PPL_COEFFICIENT_BITS == 0 && PPL_SUPPORTED_DOUBLE
+  if constexpr (std::numeric_limits<std::int64_t>::digits == 63
+                && std::numeric_limits<double>::radix == 2
+                && std::numeric_limits<double>::digits == 53
+                && std::numeric_limits<double>::max_exponent > 64) {
+    const Variable A(0), B(1), C(2), D(3);
+    Coefficient h = 1;
+    h <<= std::numeric_limits<std::int64_t>::digits - 2;
+    Octagonal_Shape<double> actual(4);
+    actual.add_constraint(B-A <= h);
+    actual.add_constraint(C-B <= -1);
+    actual.add_constraint(D-C <= h);
+
+    // Write B-A=H-u, C-B=-1-v, D-C=H-w, where u,v,w>=0.
+    // A is free, giving this exact anchor, three rays and one line.
+    Generator_System generators;
+    generators.insert(point(h*B+(h-1)*C+(2*h-1)*D));
+    generators.insert(ray(-B-C-D));
+    generators.insert(ray(-C-D));
+    generators.insert(ray(-D));
+    generators.insert(line(A+B+C+D));
+    const C_Polyhedron expected(generators);
+    return check_native_boundary_exports(actual, expected, 4);
+  }
+#endif // PPL_COEFFICIENT_BITS == 0 && PPL_SUPPORTED_DOUBLE
+  return true;
+}
+
+
+// Ordinary distances and their doubles fit, but a redundant doubled path does not.
+bool
+reduction_redundant_path_overflows_only_after_distance_doubling() {
+#if PPL_COEFFICIENT_BITS == 0 && PPL_SUPPORTED_DOUBLE
+  if constexpr (std::numeric_limits<std::int64_t>::digits == 63
+                && std::numeric_limits<double>::radix == 2
+                && std::numeric_limits<double>::digits == 53
+                && std::numeric_limits<double>::max_exponent > 64) {
+    const Variable A(0), B(1), C(2);
+    Coefficient h = 1;
+    h <<= std::numeric_limits<std::int64_t>::digits - 2;
+    Octagonal_Shape<double> actual(3);
+    actual.add_constraint(B-A <= h);
+    actual.add_constraint(C-B <= h);
+    actual.add_constraint(C-A <= 1);
+
+    // In u=B-A, v=C-B: u<=H, v<=H, u+v<=1. The two anchors
+    // lie on u+v=1; the negative coordinate rays and a free A span the set.
+    Generator_System generators;
+    generators.insert(point(h*B+C));
+    generators.insert(point((1-h)*B+C));
+    generators.insert(ray(-B-C));
+    generators.insert(ray(-C));
+    generators.insert(line(A+B+C));
+    const C_Polyhedron expected(generators);
+    return check_native_boundary_exports(actual, expected, 3);
+  }
+#endif // PPL_COEFFICIENT_BITS == 0 && PPL_SUPPORTED_DOUBLE
+  return true;
+}
+
 bool positive_path_forward() { return large_positive_path(false); }
 bool positive_path_reverse() { return large_positive_path(true); }
 bool doubled_bound_forward() { return large_doubled_bound(false); }
@@ -1341,4 +1407,6 @@ BEGIN_MAIN
   DO_TEST(doubled_bound_reverse);
   DO_TEST(unary_half_sum_forward);
   DO_TEST(unary_half_sum_reverse);
+  DO_TEST(reduction_cancellation_before_original_bound_doubling);
+  DO_TEST(reduction_redundant_path_overflows_only_after_distance_doubling);
 END_MAIN
