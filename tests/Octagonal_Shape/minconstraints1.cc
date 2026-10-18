@@ -1098,6 +1098,92 @@ reconstruction_double_large_dyadic_triangle() {
 #endif // PPL_SUPPORTED_DOUBLE
 }
 
+template <typename T>
+bool
+check_native_boundary_exports(Octagonal_Shape<T>& actual,
+                              const C_Polyhedron& expected,
+                              dimension_type dimension) {
+  const Octagonal_Shape<T> saved(actual);
+  const dimension_type actual_dimension = actual.affine_dimension();
+  const bool exports_ok = check_exports<T>(actual, expected);
+  return actual_dimension == dimension && exports_ok
+    && actual == saved && C_Polyhedron(saved.constraints()) == expected
+    && actual.OK() && saved.OK();
+}
+
+// All unary bounds are finite, although the midpoint numerator need not be.
+// This exercises only public histories. The independent hull uses literal
+// vertices, not an octagon conversion or a second affine-dimension algorithm.
+template <typename T>
+bool large_midpoint(bool negative) {
+#if PPL_COEFFICIENT_BITS == 0
+  if constexpr (std::numeric_limits<T>::radix == 2
+                && std::numeric_limits<T>::digits >= 3
+                && std::numeric_limits<T>::max_exponent > 4) {
+    const Variable A(0);
+    Coefficient h = 1;
+    h <<= std::numeric_limits<T>::max_exponent - 3;
+    const int sign = negative ? -1 : 1;
+    Octagonal_Shape<T> actual(1);
+    actual.add_constraint(sign*A >= h);
+    actual.add_constraint(sign*A <= 3*h);
+    Generator_System vertices;
+    vertices.insert(point(sign*h*A));
+    vertices.insert(point(sign*3*h*A));
+    const C_Polyhedron expected(vertices);
+    bool ok = check_native_boundary_exports(actual, expected, 1);
+    const Grid affine(actual.minimized_congruences());
+    ok = affine == Grid(1, UNIVERSE) && affine.OK() && ok;
+
+    // A later refinement uses a different, representable midpoint numerator.
+    // The original owner must retain both endpoints independently.
+    Octagonal_Shape<T> clipped(actual);
+    clipped.refine_with_constraint(sign*A <= 2*h);
+    Generator_System clipped_vertices;
+    clipped_vertices.insert(point(sign*h*A));
+    clipped_vertices.insert(point(sign*2*h*A));
+    ok = check_native_boundary_exports(clipped, C_Polyhedron(clipped_vertices), 1) && ok;
+    Octagonal_Shape<T> fixed(actual);
+    fixed.refine_with_constraint(A == sign*2*h);
+    Generator_System singleton;
+    singleton.insert(point(sign*2*h*A));
+    ok = check_native_boundary_exports(fixed, C_Polyhedron(singleton), 0) && ok;
+    return C_Polyhedron(actual.constraints()) == expected && actual.OK() && ok;
+  }
+#else
+  (void) negative;
+#endif // PPL_COEFFICIENT_BITS == 0
+  return true;
+}
+
+bool float_midpoint_overflow() {
+#if PPL_SUPPORTED_FLOAT
+  return large_midpoint<float>(false);
+#else
+  return true;
+#endif // PPL_SUPPORTED_FLOAT
+}
+bool double_midpoint_overflow() {
+#if PPL_SUPPORTED_DOUBLE
+  return large_midpoint<double>(false);
+#else
+  return true;
+#endif // PPL_SUPPORTED_DOUBLE
+}
+bool long_double_midpoint_overflow() {
+#if PPL_SUPPORTED_LONG_DOUBLE
+  return large_midpoint<long_double>(false);
+#else
+  return true;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+}
+bool double_negative_midpoint_control() {
+#if PPL_SUPPORTED_DOUBLE
+  return large_midpoint<double>(true);
+#else
+  return true;
+#endif // PPL_SUPPORTED_DOUBLE
+}
 } // namespace
 
 BEGIN_MAIN
@@ -1123,4 +1209,8 @@ BEGIN_MAIN
   DO_TEST(reconstruction_reduced_then_clipped_history);
   DO_TEST(reconstruction_scaled_duplicate_reverse_insertion);
   DO_TEST(reconstruction_double_large_dyadic_triangle);
+  DO_TEST(float_midpoint_overflow);
+  DO_TEST(double_midpoint_overflow);
+  DO_TEST(long_double_midpoint_overflow);
+  DO_TEST(double_negative_midpoint_control);
 END_MAIN
