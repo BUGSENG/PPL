@@ -20,6 +20,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <array>
+#include <cmath>
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -124,9 +126,270 @@ bool
 nan_text_is_rejected_instead_of_becoming_an_interval() {
   return supported_text_types(Reject_Nan());
 }
+
+// Read finite rational text far outside a native format's exponent range.
+// The rational model is constructed independently of the text reader.
+mpq_class
+text_power_of_two(int exponent) {
+  mpz_class value = 1;
+  const unsigned long magnitude = static_cast<unsigned long>(
+    exponent < 0 ? -exponent : exponent);
+  mpz_mul_2exp(value.get_mpz_t(), value.get_mpz_t(), magnitude);
+  return exponent < 0 ? mpq_class(1, value) : mpq_class(value);
+}
+
+template <typename T>
+mpq_class
+exact_native_text_boundary(T value) {
+  if (value == T(0)) {
+    return 0;
+  }
+  const bool negative = value < T(0);
+  int exponent;
+  T fraction = std::frexp(negative ? -value : value, &exponent);
+  mpz_class significand = 0;
+  const int digits = std::numeric_limits<T>::digits;
+  // Each operation is exact in radix two; accumulate the bits in GMP.
+  for (int i = 0; i != digits; ++i) {
+    fraction *= T(2);
+    significand *= 2;
+    if (fraction >= T(1)) {
+      ++significand;
+      fraction -= T(1);
+    }
+  }
+  if (fraction != T(0)) {
+    throw std::logic_error("incomplete native boundary decomposition");
+  }
+  const mpq_class result = mpq_class(significand)
+    * text_power_of_two(exponent - digits);
+  return negative ? -result : result;
+}
+
+template <typename T>
+bool
+prepare_native_text_history(Native_Real<T>& value, unsigned history) {
+  switch (history) {
+  case 0:
+    value.assign(UNIVERSE);
+    return !value.is_empty() && !value.is_bounded();
+  case 1:
+    value.assign(EMPTY);
+    return value.is_empty();
+  case 2:
+    value.assign(2);
+    return value.is_singleton();
+  default:
+    value.build(i_constraint(GREATER_THAN, -3),
+                i_constraint(LESS_THAN, 4));
+    return value.is_bounded() && !value.is_singleton()
+      && !value.is_empty();
+  }
+}
+
+template <typename T>
+bool
+read_native_finite_text(Native_Real<T>& value,
+                        const mpq_class& lower, const mpq_class& upper,
+                        bool lower_open, bool upper_open) {
+  const std::string text = std::string(lower_open ? "(" : "[")
+    + lower.get_str() + "," + upper.get_str()
+    + (upper_open ? ")" : "]") + " frame_end";
+  std::istringstream input(text);
+#if PPL_CAN_CONTROL_FPU
+  const auto saved = fpu_get_rounding_direction();
+#endif // PPL_CAN_CONTROL_FPU
+  std::string frame;
+  input >> value >> frame;
+  return !input.fail() && frame == "frame_end" && value.OK()
+    && !value.is_empty()
+#if PPL_CAN_CONTROL_FPU
+    && fpu_get_rounding_direction() == saved
+#endif // PPL_CAN_CONTROL_FPU
+    ;
+}
+
+enum Finite_Native_Text_Case {
+  NEGATIVE_OVERFLOW,
+  POSITIVE_OPEN_OVERFLOW,
+  SPANNING_OPEN_OVERFLOW,
+  NEGATIVE_OVERFLOW_POINT,
+  UNDERFLOW_POINT,
+  UNDERFLOW_SEGMENT
+};
+
+template <typename T>
+bool
+finite_native_text_case(Finite_Native_Text_Case kind) {
+  if (std::numeric_limits<T>::radix != 2) {
+    return true;
+  }
+  const mpq_class huge = text_power_of_two(
+    std::numeric_limits<T>::max_exponent + 4);
+  const T least = std::numeric_limits<T>::has_denorm == std::denorm_present
+    ? std::numeric_limits<T>::denorm_min() : std::numeric_limits<T>::min();
+  const int least_exponent
+    = std::numeric_limits<T>::has_denorm == std::denorm_present
+    ? std::numeric_limits<T>::min_exponent
+      - std::numeric_limits<T>::digits
+    : std::numeric_limits<T>::min_exponent - 1;
+  const mpq_class exact_least = text_power_of_two(least_exponent);
+  const mpq_class tiny = exact_least/16;
+  if (!(least > T(0)) || exact_native_text_boundary(least) != exact_least) {
+    return false;
+  }
+  for (unsigned history = 0; history != 4; ++history) {
+    for (bool lower_open : {false, true}) {
+      for (bool upper_open : {false, true}) {
+        if (((kind == POSITIVE_OPEN_OVERFLOW || kind == SPANNING_OPEN_OVERFLOW) && !upper_open)
+            || ((kind == NEGATIVE_OVERFLOW_POINT || kind == UNDERFLOW_POINT) && (lower_open || upper_open))) {
+          continue;
+        }
+        Native_Real<T> value;
+        if (!prepare_native_text_history(value, history)) {
+          return false;
+        }
+        if (kind == NEGATIVE_OVERFLOW || kind == POSITIVE_OPEN_OVERFLOW) {
+          // [-H,0] and [0,H] have one infinite native boundary.  The
+          // exactly representable zero retains its requested bracket.
+          const mpq_class lower = kind == NEGATIVE_OVERFLOW ? -huge : mpq_class(0);
+          const mpq_class upper = kind == NEGATIVE_OVERFLOW ? mpq_class(0) : huge;
+          if (!read_native_finite_text(value, lower, upper,
+                                       lower_open, upper_open)
+              || value.is_bounded() || value.is_singleton()
+              || value.lower_is_boundary_infinity() != (kind == NEGATIVE_OVERFLOW)
+              || value.upper_is_boundary_infinity() != (kind == POSITIVE_OPEN_OVERFLOW)
+              || !value.contains(mpq_class((lower + upper)/2))) {
+            return false;
+          }
+          if (kind == NEGATIVE_OVERFLOW) {
+            if (value.upper() != T(0)
+                || value.upper_is_open() != upper_open
+                || value.contains(mpq_class(0)) == upper_open
+                || value.contains(mpq_class(1))) {
+              return false;
+            }
+          }
+          else if (value.lower() != T(0)
+                   || value.lower_is_open() != lower_open
+                   || value.contains(mpq_class(0)) == lower_open
+                   || value.contains(mpq_class(-1))) {
+            return false;
+          }
+        }
+        else if (kind == SPANNING_OPEN_OVERFLOW) {
+          if (!read_native_finite_text(value, -huge, huge,
+                                       lower_open, upper_open)
+              || !value.is_universe() || value.is_singleton()
+              || !value.lower_is_boundary_infinity()
+              || !value.upper_is_boundary_infinity()
+              || !value.contains(mpq_class(-huge)) || !value.contains(huge)) {
+            return false;
+          }
+        }
+        else {
+          for (int sign : {-1, 1}) {
+            if (kind == NEGATIVE_OVERFLOW_POINT && sign > 0) {
+              continue;
+            }
+            // Reset the same cached history before each sign as well.
+            if (!prepare_native_text_history(value, history)) {
+              return false;
+            }
+            if (kind == NEGATIVE_OVERFLOW_POINT) {
+              // The original is the finite singleton {-H}.  Directed
+              // conversion yields the literal max-to-infinity ray.
+              if (!read_native_finite_text(value, sign*huge, sign*huge,
+                                           false, false)
+                  || value.is_bounded() || value.is_singleton()
+                  || value.lower_is_boundary_infinity() != (sign < 0)
+                  || value.upper_is_boundary_infinity() != (sign > 0)
+                  || !value.contains(mpq_class(sign*huge))) {
+                return false;
+              }
+              const T finite = sign < 0 ? value.upper() : value.lower();
+              if (finite != static_cast<T>(sign)*std::numeric_limits<T>::max()
+                  || !(exact_native_text_boundary(finite)*sign < huge)) {
+                return false;
+              }
+            }
+            else {
+              // For a singleton or a short nonempty segment strictly
+              // inside (0,least), both directed bounds are forced.
+              const mpq_class lower = sign < 0
+                ? -tiny*(kind == UNDERFLOW_POINT ? 1 : 3) : tiny;
+              const mpq_class upper = sign < 0
+                ? mpq_class(-tiny) : mpq_class(tiny*(kind == UNDERFLOW_POINT ? 1 : 3));
+              const bool singleton = kind == UNDERFLOW_POINT;
+              if (!read_native_finite_text(value, lower, upper,
+                                           singleton ? false : lower_open,
+                                           singleton ? false : upper_open)
+                  || !value.is_bounded() || value.is_singleton()
+                  || value.lower() != (sign < 0 ? -least : T(0))
+                  || value.upper() != (sign < 0 ? T(0) : least)
+                  || !(exact_native_text_boundary(value.lower()) < lower)
+                  || !(upper < exact_native_text_boundary(value.upper()))
+                  || !value.contains(mpq_class((lower + upper)/2))) {
+                return false;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+template <Finite_Native_Text_Case Kind>
+bool
+supported_finite_native_text() {
+#if PPL_SUPPORTED_FLOAT
+  if (!finite_native_text_case<float>(Kind)) {
+    return false;
+  }
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  if (!finite_native_text_case<double>(Kind)) {
+    return false;
+  }
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!finite_native_text_case<long double>(Kind)) {
+    return false;
+  }
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return true;
+}
+
+bool finite_negative_overflow_input_replaces_cached_history() {
+  return supported_finite_native_text<NEGATIVE_OVERFLOW>();
+}
+bool finite_positive_open_overflow_input_replaces_cached_history() {
+  return supported_finite_native_text<POSITIVE_OPEN_OVERFLOW>();
+}
+bool finite_spanning_open_overflow_input_encloses_the_original_segment() {
+  return supported_finite_native_text<SPANNING_OPEN_OVERFLOW>();
+}
+bool finite_negative_overflow_singleton_input_has_literal_native_ray_bounds() {
+  return supported_finite_native_text<NEGATIVE_OVERFLOW_POINT>();
+}
+bool finite_underflow_singleton_input_has_adjacent_native_bounds() {
+  return supported_finite_native_text<UNDERFLOW_POINT>();
+}
+bool finite_underflow_segment_input_preserves_exact_enclosure_and_frame() {
+  return supported_finite_native_text<UNDERFLOW_SEGMENT>();
+}
+
 } // namespace
 BEGIN_MAIN
 DO_TEST(reversed_positive_infinite_lower_limits_are_empty);
 DO_TEST(reversed_negative_infinite_upper_limits_are_empty);
 DO_TEST(nan_text_is_rejected_instead_of_becoming_an_interval);
+DO_TEST(finite_negative_overflow_input_replaces_cached_history);
+DO_TEST(finite_positive_open_overflow_input_replaces_cached_history);
+DO_TEST(finite_spanning_open_overflow_input_encloses_the_original_segment);
+DO_TEST(finite_negative_overflow_singleton_input_has_literal_native_ray_bounds);
+DO_TEST(finite_underflow_singleton_input_has_adjacent_native_bounds);
+DO_TEST(finite_underflow_segment_input_preserves_exact_enclosure_and_frame);
 END_MAIN
