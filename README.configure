@@ -642,6 +642,14 @@ it is not a union of all executed source coordinates. Annotated files
 and detailed LCOV line entries can therefore differ from summary line
 totals. Keep these views separate.
 
+For each remaining unexercised function, check whether supported calls
+can reach it in the measured configuration. Private wrappers with no
+callers, unused callback overloads and disabled consistency checks can
+still have emitted zero-count records. Record their definitions and call
+sites separately from functions needing new tests, without removing
+them from the raw totals. A core-only report for src/ does not measure
+the foreign interfaces under interfaces/, including XSB Prolog.
+
 LLVM's executable regions provide a more detailed measure than source
 lines, but are not an exact count of C++ statements. A covered line can
 still contain an unexecuted region. Inspect both measures when checking
