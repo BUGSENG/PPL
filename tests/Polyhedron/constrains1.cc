@@ -404,6 +404,55 @@ constrained_coordinates_follow_dimension_changes() {
   return saved == original_expected && saved.OK();
 }
 
+
+bool
+pending_redundant_generators_preserve_full_lineality() {
+  for (const dimension_type dimension : {1u, 3u}) {
+    for (const bool add_point : {false, true}) {
+      C_Polyhedron actual(dimension);
+      (void) actual.minimized_generators();
+      // Existing independent lines already span the whole space. Neither
+      // this point nor this ray changes the universe, even while pending.
+      const Linear_Expression displacement
+        = 2*Variable(0) - 3*Variable(dimension - 1);
+      if (add_point) {
+        actual.add_generator(point(displacement, 5));
+      }
+      else {
+        actual.add_generator(ray(displacement));
+      }
+      for (dimension_type i = 0; i < dimension; ++i) {
+        if (actual.constrains(Variable(i))) {
+          nout << "Pending redundant " << (add_point ? "point" : "ray")
+               << ", dimension = " << dimension
+               << ": coordinate " << i << " was constrained." << endl;
+          print_generators(actual, "*** actual universe generators ***");
+          return false;
+        }
+      }
+      // A later genuine restriction distinguishes the constrained axis
+      // from the remaining free coordinates after the pending history.
+      actual.add_constraint(3*Variable(0) >= 1);
+      C_Polyhedron expected(dimension);
+      expected.add_constraint(3*Variable(0) >= 1);
+      for (dimension_type i = 0; i < dimension; ++i) {
+        if (actual.constrains(Variable(i)) != (i == 0)) {
+          nout << "After restricting coordinate 0, dimension = " << dimension
+               << ", coordinate = " << i << endl;
+          print_constraints(actual, "*** actual halfspace ***");
+          return false;
+        }
+      }
+      if (actual != expected || !actual.OK()) {
+        print_constraints(actual, "*** actual halfspace ***");
+        print_constraints(expected, "*** expected halfspace ***");
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -422,4 +471,5 @@ BEGIN_MAIN
   DO_TEST(constrains_rejects_outside_each_current_dimension);
   DO_TEST(coupled_free_projections_become_full_lineality);
   DO_TEST(constrained_coordinates_follow_dimension_changes);
+  DO_TEST(pending_redundant_generators_preserve_full_lineality);
 END_MAIN
