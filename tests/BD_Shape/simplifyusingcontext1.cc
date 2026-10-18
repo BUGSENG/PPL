@@ -584,6 +584,129 @@ test20() {
     && check_context_simplification(context, x);
 }
 
+// Keep these operands unqueried until simplify_using_context_assign(): the
+// target uses full closure, whereas selected constraints enter the context
+// through incremental closure. Their rounded histories may differ.
+template <typename T>
+bool
+rounded_context_constants(Coefficient& large) {
+  if constexpr (std::numeric_limits<T>::radix != 2
+                || std::numeric_limits<T>::max_exponent
+                   <= std::numeric_limits<T>::digits + 2) {
+    nout << "rounded context needs a binary format with adequate exponent range\n";
+    return false;
+  }
+  else {
+    if constexpr (std::numeric_limits<Coefficient>::is_bounded) {
+      if (std::numeric_limits<Coefficient>::digits
+          <= std::numeric_limits<T>::digits + 1) {
+        nout << "rounded context constant exceeds bounded Coefficient range\n";
+        return false;
+      }
+    }
+    large = 1;
+    large <<= std::numeric_limits<T>::digits + 1;
+    return true;
+  }
+}
+
+template <typename T>
+bool
+rounded_context_literal(const Constraint_System& input,
+                        const Constraint_System& context,
+                        const Constraint_System& intersection,
+                        dimension_type dimension, bool empty) {
+  BD_Shape<T> actual(dimension), rhs(dimension);
+  actual.add_constraints(input);
+  rhs.add_constraints(context);
+  C_Polyhedron before(dimension), frame(dimension);
+  C_Polyhedron expected(dimension, empty ? EMPTY : UNIVERSE);
+  before.add_constraints(input);
+  frame.add_constraints(context);
+  expected.add_constraints(intersection);
+  C_Polyhedron independent(before);
+  independent.intersection_assign(frame);
+  if (independent != expected)
+    return false;
+  const bool result = actual.simplify_using_context_assign(rhs);
+  const C_Polyhedron simplified(actual);
+  C_Polyhedron computed(simplified);
+  computed.intersection_assign(frame);
+  nout << "rounded context: digits=" << std::numeric_limits<T>::digits
+       << ", dimension=" << dimension << ", empty=" << empty
+       << ", result=" << result << "\n";
+  // The public contract permits different simplifications. Check enlargement,
+  // the exact literal intersection, context preservation, and false => empty.
+  return actual.OK() && rhs.OK() && C_Polyhedron(rhs) == frame
+    && simplified.contains(before) && computed == expected
+    && (result || empty);
+}
+
+template <typename T>
+bool
+rounded_context_cycle_certification() {
+  Coefficient large;
+  if (!rounded_context_constants<T>(large))
+    return true;
+  const Variable A(0), B(1), C(2), D(3);
+  for (int deficit : {0, 1}) {
+    Constraint_System input, context, expected;
+    input.insert(A-D <= 0);
+    context.insert(B-A <= large);
+    context.insert(C-B <= -deficit);
+    context.insert(D-C <= -large);
+    // The four bounds sum to 0<=-deficit. At deficit zero all four
+    // nonnegative slacks vanish; otherwise the intersection is empty.
+    if (deficit == 0) {
+      expected.insert(B-A == large);
+      expected.insert(C-B == 0);
+      expected.insert(D-A == 0);
+    }
+    if (!rounded_context_literal<T>(input, context, expected, 4,
+                                    deficit != 0))
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+rounded_context_selected_chain(bool common_axis) {
+  Coefficient large;
+  if (!rounded_context_constants<T>(large))
+    return true;
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  Constraint_System input, context, expected;
+  input.insert(B-A <= large);
+  input.insert(C-B <= -large);
+  context.insert(D-C <= 1);
+  expected.insert(B-A <= large);
+  expected.insert(C-B <= -large);
+  expected.insert(D-C <= 1);
+  if (common_axis) {
+    input.insert(E <= 0);
+    context.insert(E <= 0);
+    expected.insert(E <= 0);
+  }
+  // The intersection is exactly this chain (and optional independent bound).
+  // Its tight implied D-A upper bound is 1, attained at (0,large,0,1).
+  // Rounding 1-large upward before adding large instead gives 2.
+  return rounded_context_literal<T>(input, context, expected,
+                                    common_axis ? 5 : 4, false);
+}
+
+template <typename T>
+bool
+rounded_context_all_selected_chain() {
+  return rounded_context_selected_chain<T>(false);
+}
+
+template <typename T>
+bool
+rounded_context_common_axis_is_implied() {
+  return rounded_context_selected_chain<T>(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -607,4 +730,19 @@ BEGIN_MAIN
   DO_TEST(test18);
   DO_TEST(test19);
   DO_TEST(test20);
+#if PPL_SUPPORTED_FLOAT
+  DO_TEST(rounded_context_cycle_certification<float>);
+  DO_TEST(rounded_context_all_selected_chain<float>);
+  DO_TEST(rounded_context_common_axis_is_implied<float>);
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  DO_TEST(rounded_context_cycle_certification<double>);
+  DO_TEST(rounded_context_all_selected_chain<double>);
+  DO_TEST(rounded_context_common_axis_is_implied<double>);
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  DO_TEST(rounded_context_cycle_certification<long double>);
+  DO_TEST(rounded_context_all_selected_chain<long double>);
+  DO_TEST(rounded_context_common_axis_is_implied<long double>);
+#endif // PPL_SUPPORTED_LONG_DOUBLE
 END_MAIN
