@@ -870,6 +870,113 @@ bool native_finite_classification_all_requested_information() {
   return finite_native_classification_cell(true, true, true);
 }
 
+// Checked's construction primitives start the lifetime in allocator-owned
+// storage. No live GMP object is overwritten: mark_live follows the returned
+// construction call, and the slot then performs exactly one destruction.
+template <typename Raw>
+class Constructed_GMP_Slot {
+  std::allocator<Raw> allocator;
+  Raw* pointer;
+  bool live;
+public:
+  Constructed_GMP_Slot() : pointer(allocator.allocate(1)), live(false) {}
+  Constructed_GMP_Slot(const Constructed_GMP_Slot&) = delete;
+  Constructed_GMP_Slot& operator=(const Constructed_GMP_Slot&) = delete;
+  ~Constructed_GMP_Slot() {
+    if (live)
+      std::allocator_traits<std::allocator<Raw>>::destroy(allocator, pointer);
+    allocator.deallocate(pointer, 1);
+  }
+  // Before construction this reference is only passed to the placement
+  // primitive; neither the slot nor its caller reads a nonexistent object.
+  Raw& storage() { return *pointer; }
+  void mark_live() { live = true; }
+};
+
+template <typename Raw>
+bool
+constructed_special_matches(const Raw& value, Result status, int kind) {
+  const Result expected = kind == 2 ? V_NAN
+    : kind < 0 ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY;
+  return result_class(status) == result_class(expected)
+    && Checked::classify<Extended_Number_Policy>(value, true, true, true)
+       == expected;
+}
+
+template <typename Native>
+bool
+native_rational_construction_cell(int kind) {
+  const Native source = kind == 2 ? std::numeric_limits<Native>::quiet_NaN()
+    : kind < 0 ? -std::numeric_limits<Native>::infinity()
+               : std::numeric_limits<Native>::infinity();
+  Constructed_GMP_Slot<mpq_class> slot;
+  const Result status = Checked::construct_ext
+    <Extended_Number_Policy, Checked_Number_Transparent_Policy<Native>>
+      (slot.storage(), source, ROUND_IGNORE);
+  slot.mark_live();
+  if (!constructed_special_matches(slot.storage(), status, kind))
+    return false;
+  // The same live object accepts a finite assignment before destruction.
+  return Checked::assign<Extended_Number_Policy,
+                         Checked_Number_Transparent_Policy<int>>
+    (slot.storage(), 17, ROUND_IGNORE) == V_EQ && slot.storage() == 17;
+}
+
+bool
+native_rational_construction(unsigned scenario) {
+#if !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE)
+  PPL_USED(scenario);
+#endif // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE)
+  [[maybe_unused]] const int kind = scenario == 0 ? 2 : scenario == 1 ? -1 : 1;
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = native_rational_construction_cell<float>(kind) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = native_rational_construction_cell<double>(kind) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+  return ok;
+}
+
+bool native_nan_placement_construction_of_rationals() {
+  return native_rational_construction(0);
+}
+bool native_negative_infinity_placement_construction_of_rationals() {
+  return native_rational_construction(1);
+}
+bool native_positive_infinity_placement_construction_of_rationals() {
+  return native_rational_construction(2);
+}
+
+template <typename Native>
+bool
+native_dyadic_rational_construction_cells() {
+  for (int twice : {-3, 0, 3}) {
+    const Native source = Native(twice) / Native(2);
+    Constructed_GMP_Slot<mpq_class> slot;
+    const Result status = Checked::construct_ext
+      <Extended_Number_Policy, Checked_Number_Transparent_Policy<Native>>
+        (slot.storage(), source, ROUND_IGNORE);
+    slot.mark_live();
+    mpq_class expected(twice, 2);
+    expected.canonicalize();
+    if (status != V_EQ || slot.storage() != expected)
+      return false;
+  }
+  return true;
+}
+
+bool native_dyadic_placement_construction_of_rationals() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = native_dyadic_rational_construction_cells<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = native_dyadic_rational_construction_cells<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -909,4 +1016,8 @@ BEGIN_MAIN
   DO_TEST(native_finite_classification_nan_and_sign_information);
   DO_TEST(native_finite_classification_infinity_and_sign_information);
   DO_TEST(native_finite_classification_all_requested_information);
+  DO_TEST(native_nan_placement_construction_of_rationals);
+  DO_TEST(native_negative_infinity_placement_construction_of_rationals);
+  DO_TEST(native_positive_infinity_placement_construction_of_rationals);
+  DO_TEST(native_dyadic_placement_construction_of_rationals);
 END_MAIN
