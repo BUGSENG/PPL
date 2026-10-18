@@ -301,6 +301,106 @@ two_affine_segments_minus_common_open_strip() {
   return check_nnc_difference(source, NNC_Powerset(strip), expected);
 }
 
+// Removing the union of the coordinate axes from the plane leaves the
+// four open quadrants. This requires successive equality partitions.
+bool
+two_equality_cuts_leave_four_strict_quadrants() {
+  const Variable A(0), B(1);
+  const NNC_Powerset source(2);
+  NNC_Polyhedron horizontal(2), vertical(2);
+  horizontal.add_constraint(B == 0);
+  vertical.add_constraint(A == 0);
+  NNC_Powerset cuts(horizontal);
+  cuts.add_disjunct(vertical);
+  NNC_Powerset expected(2, EMPTY);
+  for (const int sa : {-1, 1}) {
+    for (const int sb : {-1, 1}) {
+      NNC_Polyhedron quadrant(2);
+      quadrant.add_constraint(sa*A > 0);
+      quadrant.add_constraint(sb*B > 0);
+      expected.add_disjunct(quadrant);
+    }
+  }
+  return check_nnc_difference(source, cuts, expected);
+}
+
+// A=B=C has codimension two. The first nonzero element of (A-B,B-C)
+// gives a disjoint literal partition of its complement in three dimensions.
+bool
+diagonal_line_cut_has_literal_codimension_two_complement() {
+  const Variable A(0), B(1), C(2);
+  const NNC_Powerset source(3);
+  NNC_Polyhedron diagonal(3);
+  diagonal.add_constraint(A == B);
+  diagonal.add_constraint(B == C);
+  NNC_Powerset expected(3, EMPTY);
+  for (const int sign : {-1, 1}) {
+    NNC_Polyhedron first_nonzero(3), second_nonzero(3);
+    first_nonzero.add_constraint(sign*(A - B) > 0);
+    second_nonzero.add_constraint(A == B);
+    second_nonzero.add_constraint(sign*(B - C) > 0);
+    expected.add_disjunct(first_nonzero);
+    expected.add_disjunct(second_nonzero);
+  }
+  return check_nnc_difference(source, NNC_Powerset(diagonal), expected);
+}
+
+// A closed vertical band removes its edges; an open horizontal band keeps
+// its edges. The four rational corner rectangles therefore have mixed
+// endpoint strictness, independent of the order of the cuts.
+bool
+mixed_open_and_closed_strips_leave_four_literal_corner_rectangles() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron square(2);
+  square.add_constraint(A >= 0);
+  square.add_constraint(A <= 2);
+  square.add_constraint(B >= 0);
+  square.add_constraint(B <= 2);
+  NNC_Polyhedron vertical(2), horizontal(2);
+  vertical.add_constraint(2*A >= 1);
+  vertical.add_constraint(2*A <= 3);
+  horizontal.add_constraint(2*B > 1);
+  horizontal.add_constraint(2*B < 3);
+  NNC_Powerset expected(2, EMPTY);
+  for (const bool right : {false, true}) {
+    for (const bool upper : {false, true}) {
+      NNC_Polyhedron corner(square);
+      corner.add_constraint(right ? 2*A > 3 : 2*A < 1);
+      corner.add_constraint(upper ? 2*B >= 3 : 2*B <= 1);
+      expected.add_disjunct(corner);
+    }
+  }
+  NNC_Powerset first_order(vertical), second_order(horizontal);
+  first_order.add_disjunct(horizontal);
+  second_order.add_disjunct(vertical);
+  return check_nnc_difference(NNC_Powerset(square), first_order, expected)
+    && check_nnc_difference(NNC_Powerset(square), second_order, expected);
+}
+
+// Each axis minus their common origin consists of two open rays. Unlike
+// deleting an ambient hyperplane, this operation preserves affine dimension
+// one in every resulting disjunct while removing the zero-dimensional join.
+bool
+crossed_lines_minus_their_common_point_leave_four_open_rays() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron horizontal(2), vertical(2), origin(2);
+  horizontal.add_constraint(B == 0);
+  vertical.add_constraint(A == 0);
+  origin.add_constraint(A == 0);
+  origin.add_constraint(B == 0);
+  NNC_Powerset source(horizontal);
+  source.add_disjunct(vertical);
+  NNC_Powerset expected(2, EMPTY);
+  for (const int sign : {-1, 1}) {
+    NNC_Polyhedron horizontal_ray(horizontal), vertical_ray(vertical);
+    horizontal_ray.add_constraint(sign*A > 0);
+    vertical_ray.add_constraint(sign*B > 0);
+    expected.add_disjunct(horizontal_ray);
+    expected.add_disjunct(vertical_ray);
+  }
+  return check_nnc_difference(source, NNC_Powerset(origin), expected);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -314,4 +414,8 @@ BEGIN_MAIN
   DO_TEST(triangle_corner_cut_distinguishes_strictness);
   DO_TEST(closed_versus_nnc_removed_rectangle_edge);
   DO_TEST(two_affine_segments_minus_common_open_strip);
+  DO_TEST(two_equality_cuts_leave_four_strict_quadrants);
+  DO_TEST(diagonal_line_cut_has_literal_codimension_two_complement);
+  DO_TEST(mixed_open_and_closed_strips_leave_four_literal_corner_rectangles);
+  DO_TEST(crossed_lines_minus_their_common_point_leave_four_open_rays);
 END_MAIN
