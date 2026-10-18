@@ -1917,6 +1917,34 @@ strict_parameter_false_constant_is_infeasible() {
     [](int, int, int, int) { return true; }, 0);
 }
 
+// y=0 gives max(0,2-p)<=x<=3-2*p. The exact feasible integer
+// parameter fiber is {0,1}, with lexicographic solution (2-p,0).
+bool
+restored_false_context_keeps_lexical_solution() {
+  const Variable x(0), y(1), p(2);
+  PIP_Problem problem(3);
+  problem.add_to_parameter_space_dimensions(Variables_Set(p));
+  problem.add_constraint(x+p >= 2);
+  problem.add_constraint(-x+y-2*p >= -3);
+  problem.add_constraint(y <= 0);
+  if (problem.solve() != OPTIMIZED_PIP_PROBLEM || !problem.OK()
+      || problem.solution() == nullptr || !problem.solution()->OK())
+    return false;
+  for (int parameter = 0; parameter != 5; ++parameter) {
+    std::vector<Coefficient> values(3);
+    values.at(p.id()) = parameter;
+    std::array<Coefficient, 2> answer = {{0, 0}};
+    const bool feasible = evaluate_pip_tree(problem.solution(), values, answer);
+    if (feasible != (parameter <= 1)
+        || (feasible && (answer.at(0) != 2-parameter || answer.at(1) != 0))) {
+      nout << "false-context restoration p=" << parameter
+           << ", feasible=" << feasible << '\n';
+      return false;
+    }
+  }
+  return problem.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1986,4 +2014,5 @@ BEGIN_MAIN
   DO_TEST(strict_parameter_negative_sum_upper_cut);
   DO_TEST(strict_parameter_opposed_context_is_infeasible);
   DO_TEST(strict_parameter_false_constant_is_infeasible);
+  DO_TEST(restored_false_context_keeps_lexical_solution);
 END_MAIN
