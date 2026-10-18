@@ -1945,6 +1945,88 @@ restored_false_context_keeps_lexical_solution() {
   return problem.OK();
 }
 
+// These are formula checks on public trees, with no assumed number, shape,
+// numbering or reuse of artificial parameters. The old tree is solved before
+// the second row is added, unlike the simultaneous shared-ceiling controls.
+bool
+check_incremental_ceiling_phase(PIP_Problem& problem, unsigned model,
+                                bool pending_applied) {
+  for (const int n : {0, 1, 2, 3, 4, 5, 8}) {
+    for (const int m : {0, 1, 2, 4}) {
+      if (model < 2 && m != 0)
+        continue;
+      const int numerator = model == 1 ? n + 1 : model == 2 ? n + m : n;
+      const int x = (numerator + 2) / 3;
+      const int y = pending_applied ? x + (model == 1 ? 1 : 0) : 0;
+      const bool feasible = !pending_applied || model != 3 || y <= m;
+      if (!check_residue_pair(problem, n, m, x, y, feasible))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+check_incremental_ceiling_history(unsigned model) {
+  const Variable x(0), y(1), n(2), m(3);
+  const dimension_type dimension = model < 2 ? 3 : 4;
+  Variables_Set parameters(n);
+  if (dimension == 4)
+    parameters.insert(m);
+  const Linear_Expression numerator
+    = model == 1 ? Linear_Expression(n + 1)
+    : model == 2 ? Linear_Expression(n + m) : Linear_Expression(n);
+  for (const auto cutting : {PIP_Problem::CUTTING_STRATEGY_FIRST,
+                             PIP_Problem::CUTTING_STRATEGY_DEEPEST,
+                             PIP_Problem::CUTTING_STRATEGY_ALL}) {
+    Constraint_System rows;
+    rows.insert(3*x >= numerator);
+    PIP_Problem incremental(dimension, rows.begin(), rows.end(), parameters);
+    incremental.set_control_parameter(cutting);
+    if (!check_incremental_ceiling_phase(incremental, model, false))
+      return false;
+    const PIP_Problem solved_input(incremental);
+    const Constraint pending(3*y >= numerator + (model == 1 ? 3 : 0));
+    rows.insert(pending);
+    incremental.add_constraint(pending);
+    if (model == 3) {
+      rows.insert(y <= m);
+      incremental.add_constraint(y <= m);
+    }
+    PIP_Problem fresh(dimension, rows.begin(), rows.end(), parameters);
+    fresh.set_control_parameter(cutting);
+    if (!check_incremental_ceiling_phase(incremental, model, true)
+        || !check_incremental_ceiling_phase(fresh, model, true))
+      return false;
+    // A public independent copy of the solved first phase retains y=0.
+    PIP_Problem unchanged_input(solved_input);
+    if (!check_incremental_ceiling_phase(unchanged_input, model, false)
+        || !incremental.OK() || !fresh.OK() || !solved_input.OK())
+      return false;
+  }
+  return true;
+}
+
+bool
+incremental_matching_ceiling_retains_the_first_solution_family() {
+  return check_incremental_ceiling_history(0);
+}
+
+bool
+incremental_integer_shift_preserves_the_fractional_ceiling_family() {
+  return check_incremental_ceiling_history(1);
+}
+
+bool
+incremental_shared_ceiling_uses_two_original_parameters() {
+  return check_incremental_ceiling_history(2);
+}
+
+bool
+incremental_ceiling_cap_preserves_exact_feasible_parameter_regions() {
+  return check_incremental_ceiling_history(3);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -2015,4 +2097,8 @@ BEGIN_MAIN
   DO_TEST(strict_parameter_opposed_context_is_infeasible);
   DO_TEST(strict_parameter_false_constant_is_infeasible);
   DO_TEST(restored_false_context_keeps_lexical_solution);
+  DO_TEST(incremental_matching_ceiling_retains_the_first_solution_family);
+  DO_TEST(incremental_integer_shift_preserves_the_fractional_ceiling_family);
+  DO_TEST(incremental_shared_ceiling_uses_two_original_parameters);
+  DO_TEST(incremental_ceiling_cap_preserves_exact_feasible_parameter_regions);
 END_MAIN
