@@ -755,6 +755,14 @@ must therefore find each candidate entry; its missing-entry fallback has no
 route from a well-formed problem. Keep these raw coverage gaps visible with
 the producer and lookup argument, separately from missing numerical tests.
 
+The PIP compatibility pivot helper has another producer restriction. It
+collects candidates only from rows whose constant term is strictly negative,
+and every stored candidate cost is copied from such a constant. Replacing a
+candidate preserves that sign; the later tie-breaking helper copies costs
+without changing them. Its zero-cost and opposite-sign fallbacks therefore
+have no route from the current producer. Keep those coverage gaps visible
+with this invariant instead of constructing an inconsistent private tableau.
+
 Constructor initializers can also produce more than one source coordinate
 for a single emitted constructor identity.  Check the actual mappings and
 declaration before interpreting each cold coordinate as another untouched
