@@ -59,6 +59,15 @@ public:
     return *this;
   }
   ~Throwing_Number() { --live; }
+
+  // Without zero-length arrays, a row's first object is preconstructed.
+  // Assigning its initial infinity must consume the same failure point
+  // as constructing each logical coefficient in the other layout.
+  friend Result assign_r(Throwing_Number& to, const Plus_Infinity& value,
+                         const Rounding_Dir dir) {
+    check_construction();
+    return Parma_Polyhedra_Library::assign_r(static_cast<Base&>(to), value, dir);
+  }
 };
 int Throwing_Number::remaining_constructions = -1;
 int Throwing_Number::remaining_copies = -1;
