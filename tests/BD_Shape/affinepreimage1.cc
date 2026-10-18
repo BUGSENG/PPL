@@ -712,6 +712,56 @@ test21() {
   return check_unit_preimage(post, A, B, 16777216, 1, expected, expected);
 }
 
+bool
+translated_copy_preserves_stronger_lower_bound() {
+  for (const dimension_type target : {0, 1}) {
+    const Variable A(target), B(1 - target);
+    BD_Shape<mpq_class> post(2);
+    post.add_constraint(A >= 0);
+    post.add_constraint(A <= 3);
+    post.add_constraint(B >= 0);
+    post.add_constraint(B <= 1);
+
+    // Substituting A' = B + 2 gives -2 <= B <= 1.  The old B
+    // lower bound is stronger, and its upper bound ties the transferred
+    // upper bound.  Old A is free, so the exact preimage is this cylinder.
+    Generator_System cylinder_generators;
+    cylinder_generators.insert(point());
+    cylinder_generators.insert(point(B));
+    cylinder_generators.insert(line(A));
+    const C_Polyhedron cylinder(cylinder_generators);
+
+    Generator_System segment_generators;
+    segment_generators.insert(point(-3*A));
+    segment_generators.insert(point(-3*A + B));
+    const C_Polyhedron segment(segment_generators);
+
+    for (const int denominator : {1, 2}) {
+      BD_Shape<mpq_class> actual(post);
+      actual.affine_preimage(A, denominator*B + 2*denominator, denominator);
+      const C_Polyhedron before_refinement(actual);
+      const BD_Shape<mpq_class> saved(actual);
+      actual.refine_with_constraint(A == -3);
+      const C_Polyhedron after_refinement(actual);
+      const C_Polyhedron saved_result(saved);
+      const bool ok = before_refinement == cylinder
+        && after_refinement == segment && saved_result == cylinder
+        && actual.OK() && saved.OK();
+      if (!ok) {
+        nout << "translated-copy target = " << target
+             << ", denominator = " << denominator << "\n";
+        print_constraints(before_refinement, "*** preimage ***");
+        print_constraints(cylinder, "*** expected cylinder ***");
+        print_constraints(after_refinement, "*** refined copy ***");
+        print_constraints(segment, "*** expected segment ***");
+        print_constraints(saved_result, "*** saved preimage ***");
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -736,4 +786,5 @@ BEGIN_MAIN
   DO_TEST(test19);
   DO_TEST(test20);
   DO_TEST(test21);
+  DO_TEST(translated_copy_preserves_stronger_lower_bound);
 END_MAIN
