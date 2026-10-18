@@ -627,7 +627,7 @@ private:
   void add_constraint_helper(const Constraint& c);
 
   //! Processes the pending constraints of \p *this.
-  void process_pending_constraints();
+  void process_pending_constraints(bool use_cached_point);
 
   /*! \brief
     Optimizes the MIP problem using the second phase of the
@@ -657,7 +657,7 @@ private:
     how to resize the tableau.
 
     \note
-    All of the method parameters are output parameters; their value
+    All parameters except \p use_cached_point are output parameters; their value
     is only meaningful when the function exit returning value \c true.
 
     \return
@@ -684,9 +684,9 @@ private:
     will be equal to the number of pending constraints in \c input_cs.
     For each pending constraint index \c i, the corresponding element
     of this container (having index <CODE>i - first_pending_constraint</CODE>)
-    will be set to \c true if and only if it is an inequality and it
-    is already satisfied by \c last_generator (hence it does not require
-    the introduction of an artificial variable).
+    will be set to \c true only for a multivariable inequality satisfied
+    by \c last_generator while \p use_cached_point is enabled. Such a hint
+    avoids an artificial variable unless a later merge invalidates it.
 
     \param is_nonnegative_variable
     This container of Boolean flags is initially empty.
@@ -702,13 +702,19 @@ private:
     is \c true if the variable was previously split into positive and
     negative parts that can now be merged back, since it is known
     that the variable is nonnegative.
+
+    \param use_cached_point
+    Whether \c last_generator may certify pending slack feasibility.
+    The caller must ensure it represents the retained LP basis point
+    or the origin of a newly initialized tableau.
   */
   bool parse_constraints(dimension_type& additional_tableau_rows,
                          dimension_type& additional_slack_variables,
                          std::deque<bool>& is_tableau_constraint,
                          std::deque<bool>& is_satisfied_inequality,
                          std::deque<bool>& is_nonnegative_variable,
-                         std::deque<bool>& is_remergeable_variable) const;
+                         std::deque<bool>& is_remergeable_variable,
+                         bool use_cached_point) const;
 
   /*! \brief
     Computes the row index of the variable exiting the base
@@ -928,7 +934,7 @@ private:
   /*! \brief
     Returns \c true if and if only the LP problem is satisfiable.
   */
-  bool is_lp_satisfiable() const;
+  bool is_lp_satisfiable(bool use_cached_point = true) const;
 
   /*! \brief
     Returns \c true if and if only the MIP problem \p mip is satisfiable

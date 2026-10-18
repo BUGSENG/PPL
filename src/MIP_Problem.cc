@@ -265,7 +265,7 @@ PPL::MIP_Problem::is_satisfiable() const {
         // Temporarily relax the MIP into an LP problem.
         RAII_Temporary_Real_Relaxation relaxed(x);
         Generator p = point();
-        relaxed.lp.is_lp_satisfiable();
+        relaxed.lp.is_lp_satisfiable(false);
 #if PPL_NOISY_SIMPLEX
         mip_recursion_level = 0;
 #endif // PPL_NOISY_SIMPLEX
@@ -321,7 +321,7 @@ PPL::MIP_Problem::solve() const{
       {
         // Temporarily relax the MIP into an LP problem.
         RAII_Temporary_Real_Relaxation relaxed(x);
-        if (relaxed.lp.is_lp_satisfiable()) {
+        if (relaxed.lp.is_lp_satisfiable(false)) {
           relaxed.lp.second_phase();
         }
         else {
@@ -485,7 +485,8 @@ PPL::MIP_Problem
                     std::deque<bool>& is_tableau_constraint,
                     std::deque<bool>& is_satisfied_inequality,
                     std::deque<bool>& is_nonnegative_variable,
-                    std::deque<bool>& is_remergeable_variable) const {
+                    std::deque<bool>& is_remergeable_variable,
+                    bool use_cached_point) const {
   // Initially all containers are empty.
   PPL_ASSERT(is_tableau_constraint.empty()
              && is_satisfied_inequality.empty()
@@ -510,9 +511,8 @@ PPL::MIP_Problem
   is_tableau_constraint.insert(is_tableau_constraint.end(),
                                cs_num_pending, true);
 
-  // On exit, `is_satisfied_inequality[i]' will be true if and only if
-  // `input_cs[first_pending_constraint + i]' is an inequality and it is
-  // satisfied by `last_generator'.
+  // A true `is_satisfied_inequality[i]' records an enabled cached-point
+  // hint for a pending multivariable inequality. Disabled hints stay false.
   is_satisfied_inequality.insert(is_satisfied_inequality.end(),
                                  cs_num_pending, false);
 
@@ -562,11 +562,12 @@ PPL::MIP_Problem
       if (cs_i.is_inequality()) {
         ++additional_slack_variables;
       }
-      // Test this inequality at the cached point (initially the origin).
-      // This scalar-product test does not require the point to satisfy
-      // the other constraints; a true result lets this row use its slack
-      // variable in the initial basis without an artificial variable.
-      if (cs_i.is_inequality() && is_satisfied(cs_i, last_generator)) {
+      // Use the cached point only when it represents the retained LP basis
+      // point (or the certified origin of a fresh tableau). A satisfied row
+      // can then use its slack without an artificial variable, provided
+      // that subsequent variable merges do not invalidate this hint.
+      if (use_cached_point
+          && cs_i.is_inequality() && is_satisfied(cs_i, last_generator)) {
         is_satisfied_inequality[i - first_pending_constraint] = true;
       }
       continue;
@@ -670,7 +671,7 @@ PPL::MIP_Problem
 }
 
 void
-PPL::MIP_Problem::process_pending_constraints() {
+PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
   // Check the pending constraints to adjust the data structures.
   // If `false' is returned, they are trivially unfeasible.
   dimension_type additional_tableau_rows = 0;
@@ -684,7 +685,8 @@ PPL::MIP_Problem::process_pending_constraints() {
                          is_tableau_constraint,
                          is_satisfied_inequality,
                          is_nonnegative_variable,
-                         is_remergeable_variable)) {
+                         is_remergeable_variable,
+                         use_cached_point)) {
     status = UNSATISFIABLE;
     return;
   }
@@ -750,8 +752,7 @@ PPL::MIP_Problem::process_pending_constraints() {
   // The number of artificials to be added is computed as:
   // * number of pending constraints entering the tableau
   //     minus
-  // * pending constraints that are inequalities and are already satisfied
-  //   by `last_generator'
+  // * pending inequalities with a usable cached-point satisfaction hint
   //     plus
   // * number of non-pending constraints that are no longer satisfied
   //   due to re-merging of split variables.
@@ -891,8 +892,7 @@ PPL::MIP_Problem::process_pending_constraints() {
     ++artificial_index;
   }
   // Then go through newly added tableau rows, disregarding inequalities
-  // that are already satisfied by `last_generator' (this information
-  // is encoded in `worked_out_row').
+  // with a usable cached-point hint (encoded in `worked_out_row').
   for (dimension_type i = old_tableau_num_rows; i < tableau_num_rows; ++i) {
     if (worked_out_row[i]) {
       continue;
@@ -1962,7 +1962,7 @@ PPL::MIP_Problem
 }
 
 bool
-PPL::MIP_Problem::is_lp_satisfiable() const {
+PPL::MIP_Problem::is_lp_satisfiable(bool use_cached_point) const {
 #if PPL_NOISY_SIMPLEX
   num_iterations = 0;
 #endif // PPL_NOISY_SIMPLEX
@@ -1987,10 +1987,16 @@ PPL::MIP_Problem::is_lp_satisfiable() const {
         // The internal data structures are ready, so prepare for more
         // assertion to be checked.
         x.initialized = true;
+        // Only a closed zero-dimensional point with positive divisor is known
+        // to represent the origin of this newly constructed tableau.
+        use_cached_point = (last_generator.is_necessarily_closed()
+                            && last_generator.space_dimension() == 0
+                            && last_generator.is_point()
+                            && last_generator.divisor() > 0);
       }
 
       // Apply incrementality to the pending constraint system.
-      x.process_pending_constraints();
+      x.process_pending_constraints(use_cached_point);
       // Update `first_pending_constraint': no more pending.
       x.first_pending_constraint = input_cs.size();
       // Update also `internal_space_dim'.

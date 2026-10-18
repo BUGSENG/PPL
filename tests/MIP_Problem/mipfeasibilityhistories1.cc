@@ -415,6 +415,89 @@ pending_cross_row_after_negative_optimum() {
   return true;
 }
 
+
+// The retained relaxation has A=3/2, but the integer incumbent has A=1.
+// For the integer region 0<=A<=3/2, max(A)=1, attained at (A,B)=(1,0).
+bool
+incumbent_basis_literal_optimum(MIP_Problem& problem) {
+  if (problem.solve() != OPTIMIZED_MIP_PROBLEM)
+    return false;
+  Coefficient numerator, denominator;
+  problem.optimal_value(numerator, denominator);
+  const Generator& point = problem.optimizing_point();
+  const Coefficient& divisor = point.divisor();
+  return denominator > 0 && numerator == denominator
+    && point.coefficient(Variable(0)) == divisor
+    && point.coefficient(Variable(1)) >= 0
+    && point.coefficient(Variable(1)) - point.coefficient(Variable(0))
+       >= -divisor;
+}
+
+bool
+incumbent_basis_history(MIP_Problem::Control_Parameter_Value pricing,
+                        bool feasibility_entry, unsigned history) {
+  const Variable A(0), B(1);
+  Constraint_System constraints;
+  constraints.insert(A >= 0);
+  constraints.insert(B >= 0);
+  constraints.insert(2*A <= 3);
+  if (history == 0)
+    constraints.insert(B-A >= -1);
+  MIP_Problem problem(2, constraints, A, MAXIMIZATION);
+  problem.set_control_parameter(pricing);
+  Variables_Set integral;
+  integral.insert(A);
+  problem.add_to_integer_space_dimensions(integral);
+  if (history != 0) {
+    if (!incumbent_basis_literal_optimum(problem))
+      return false;
+    if (history == 1) {
+      // A<=1 is implied by integrality and 2*A<=3.  Solving after this
+      // valid strengthening aligns the relaxation with the incumbent.
+      problem.add_constraint(A <= 1);
+      if (!incumbent_basis_literal_optimum(problem))
+        return false;
+    }
+    problem.add_constraint(B-A >= -1);
+  }
+  if (feasibility_entry) {
+    if (!problem.is_satisfiable())
+      return false;
+    const Generator& point = problem.feasible_point();
+    const Coefficient& divisor = point.divisor();
+    const Coefficient& a = point.coefficient(A);
+    const Coefficient& b = point.coefficient(B);
+    if (a < 0 || 2*a > 3*divisor || b < 0 || b-a < -divisor
+        || a % divisor != 0)
+      return false;
+  }
+  return incumbent_basis_literal_optimum(problem);
+}
+
+bool
+incumbent_basis_entry(bool feasibility_entry) {
+  const std::array<MIP_Problem::Control_Parameter_Value, 3> pricing = {{
+    MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+    MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+    MIP_Problem::PRICING_TEXTBOOK
+  }};
+  for (const auto p : pricing) {
+    for (unsigned history = 0; history != 3; ++history) {
+      if (!incumbent_basis_history(p, feasibility_entry, history))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool pending_cross_row_after_integer_incumbent_optimization() {
+  return incumbent_basis_entry(false);
+}
+
+bool pending_cross_row_after_integer_incumbent_feasibility() {
+  return incumbent_basis_entry(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -429,4 +512,6 @@ BEGIN_MAIN
   DO_TEST(explicit_constant_tautologies_and_dependent_equalities_preserve_a_segment);
   DO_TEST(explicit_constant_false_equality_invalidates_feasibility);
   DO_TEST(pending_cross_row_after_negative_optimum);
+  DO_TEST(pending_cross_row_after_integer_incumbent_optimization);
+  DO_TEST(pending_cross_row_after_integer_incumbent_feasibility);
 END_MAIN
