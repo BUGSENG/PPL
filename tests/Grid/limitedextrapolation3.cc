@@ -652,6 +652,59 @@ limited_dispatched_grid_dimension_guards_precede_degenerate_state_shortcuts() {
   return true;
 }
 
+// Both grids denote the empty set, so the widening inclusion precondition
+// holds. Only the current one is explicitly marked empty: do not query the
+// contradictory old equalities before dispatching the public operation.
+bool
+check_marked_empty_current_with_latent_empty_previous(unsigned operation) {
+  const Variable A(0), B(1);
+  for (const unsigned initial_tokens : {0U, 2U}) {
+    Grid previous(2);
+    previous.add_constraint(A - B == 0);
+    previous.add_constraint(A - B == 1);
+    Grid current(2, EMPTY);
+    Congruence_System limits;
+    limits.insert((A %= 0) / 2);
+    limits.insert((B %= 1) / 3);
+    const std::string saved_limits = literal_widening_limit_text(limits);
+    unsigned tokens = initial_tokens;
+    switch (operation) {
+    case 0:
+      current.limited_congruence_extrapolation_assign(previous, limits, &tokens);
+      break;
+    case 1:
+      current.limited_generator_extrapolation_assign(previous, limits, &tokens);
+      break;
+    default:
+      current.limited_extrapolation_assign(previous, limits, &tokens);
+      break;
+    }
+    const Grid empty(2, EMPTY);
+    if (current != empty || !previous.is_empty()
+        || current.space_dimension() != 2 || previous.space_dimension() != 2
+        || tokens != initial_tokens
+        || literal_widening_limit_text(limits) != saved_limits
+        || !current.OK() || !previous.OK())
+      return false;
+  }
+  return true;
+}
+
+bool
+limited_congruence_extrapolation_handles_marked_and_latent_bottom() {
+  return check_marked_empty_current_with_latent_empty_previous(0);
+}
+
+bool
+limited_generator_extrapolation_handles_marked_and_latent_bottom() {
+  return check_marked_empty_current_with_latent_empty_previous(1);
+}
+
+bool
+limited_dispatched_extrapolation_handles_marked_and_latent_bottom() {
+  return check_marked_empty_current_with_latent_empty_previous(2);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -674,4 +727,7 @@ BEGIN_MAIN
   DO_TEST(limited_dispatched_grid_tokens_delay_partial_residue_loss_without_mutating_limits);
   DO_TEST(limited_dispatched_grid_empty_limit_systems_have_the_literal_unlimited_result);
   DO_TEST(limited_dispatched_grid_dimension_guards_precede_degenerate_state_shortcuts);
+  DO_TEST(limited_congruence_extrapolation_handles_marked_and_latent_bottom);
+  DO_TEST(limited_generator_extrapolation_handles_marked_and_latent_bottom);
+  DO_TEST(limited_dispatched_extrapolation_handles_marked_and_latent_bottom);
 END_MAIN
