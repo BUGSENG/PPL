@@ -337,6 +337,27 @@ test11() {
   return ok;
 }
 
+bool
+removing_no_dimensions_preserves_empty_and_nonempty_boxes() {
+  const Variables_Set none;
+  for (dimension_type dimension : {dimension_type(0), dimension_type(2)}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      TBox box(dimension, kind);
+      if (dimension != 0 && kind == UNIVERSE) {
+        box.add_constraint(Variable(0) >= -3);
+        box.add_constraint(Variable(0) <= 7);
+        box.add_constraint(Variable(1) == 5);
+      }
+      const TBox saved(box);
+      box.remove_space_dimensions(none);
+      box.remove_space_dimensions(none);
+      if (!box.OK() || box.space_dimension() != dimension || box != saved)
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -351,4 +372,5 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(removing_no_dimensions_preserves_empty_and_nonempty_boxes);
 END_MAIN
