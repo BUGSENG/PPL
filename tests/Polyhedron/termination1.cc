@@ -744,6 +744,106 @@ pr_ascending_ray_coefficients() {
     && ranking_guarded_ray_coefficients_for<Octagonal_Shape<mpq_class>>(1);
 }
 
+// Every nonempty relation here contains a stuttering transition (x,x).
+// Any affine f has f(x)-f(x)=0, excluding the strict decrease required
+// by a Podelski--Rybalchenko ranking certificate, independently of its slope.
+template <typename PSET>
+bool
+pr_no_ranking_for_stuttering_relation(const PSET& relation,
+                                      const PSET& before,
+                                      const PSET& after) {
+  const C_Polyhedron saved_relation(relation), saved_before(before),
+    saved_after(after);
+  if (relation.is_empty() || before.is_empty() || after.is_empty())
+    return false;
+  for (bool split : {false, true}) {
+    NNC_Polyhedron result(5);
+    result.add_constraint(Variable(0) == 7);
+    Generator witness = point(3*Variable(0) + 5*Variable(1));
+    bool found;
+    bool decision;
+    if (split) {
+      all_affine_ranking_functions_PR_2(before, after, result);
+      decision = termination_test_PR_2(before, after);
+      found = one_affine_ranking_function_PR_2(before, after, witness);
+    }
+    else {
+      all_affine_ranking_functions_PR(relation, result);
+      decision = termination_test_PR(relation);
+      found = one_affine_ranking_function_PR(relation, witness);
+    }
+    if (decision || found || !result.is_empty() || !result.OK()
+        || result.space_dimension() != before.space_dimension() + 1
+        || C_Polyhedron(relation) != saved_relation
+        || C_Polyhedron(before) != saved_before
+        || C_Polyhedron(after) != saved_after
+        || !relation.OK() || !before.OK() || !after.OK())
+      return false;
+  }
+  return true;
+}
+
+template <typename PSET>
+bool
+pr_identity_has_no_ranking_for() {
+  const Variable next(0), old(1);
+  Constraint_System after_cs;
+  after_cs.insert(next == old);
+  const PSET after(after_cs);
+  for (int guard : {-2, 0, 3}) {
+    for (bool bounded : {false, true}) {
+      Constraint_System before_cs, relation_cs(after_cs);
+      before_cs.insert(next >= guard);
+      relation_cs.insert(old >= guard);
+      if (bounded) {
+        before_cs.insert(next <= guard + 2);
+        relation_cs.insert(old <= guard + 2);
+      }
+      if (!pr_no_ranking_for_stuttering_relation(
+            PSET(relation_cs), PSET(before_cs), after))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+pr_guarded_identity_has_no_ranking() {
+  return pr_identity_has_no_ranking_for<C_Polyhedron>()
+    && pr_identity_has_no_ranking_for<NNC_Polyhedron>()
+    && pr_identity_has_no_ranking_for<BD_Shape<mpq_class>>()
+    && pr_identity_has_no_ranking_for<Octagonal_Shape<mpq_class>>();
+}
+
+// A nondeterministic step may decrease, but also permits zero decrease.
+// One possible stuttering transition rules out strict affine ranking;
+// a descending execution chosen from the relation is insufficient.
+template <typename PSET>
+bool
+pr_optional_step_has_no_ranking_for() {
+  const Variable next(0), old(1);
+  for (int direction : {-1, 1}) {
+    Constraint_System before_cs, after_cs, relation_cs;
+    before_cs.insert(direction < 0 ? next >= 0 : next <= 0);
+    after_cs.insert(direction*(next - old) >= 0);
+    after_cs.insert(direction*(next - old) <= 1);
+    relation_cs = after_cs;
+    relation_cs.insert(direction < 0 ? old >= 0 : old <= 0);
+    if (!pr_no_ranking_for_stuttering_relation(
+          PSET(relation_cs), PSET(before_cs), PSET(after_cs)))
+      return false;
+  }
+  return true;
+}
+
+bool
+pr_optional_step_has_no_ranking() {
+  return pr_optional_step_has_no_ranking_for<C_Polyhedron>()
+    && pr_optional_step_has_no_ranking_for<NNC_Polyhedron>()
+    && pr_optional_step_has_no_ranking_for<BD_Shape<mpq_class>>()
+    && pr_optional_step_has_no_ranking_for<Octagonal_Shape<mpq_class>>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -777,4 +877,6 @@ BEGIN_MAIN
   DO_TEST(pr_space_rejection_preserves_output_split);
   DO_TEST(pr_descending_ray_coefficients);
   DO_TEST(pr_ascending_ray_coefficients);
+  DO_TEST(pr_guarded_identity_has_no_ranking);
+  DO_TEST(pr_optional_step_has_no_ranking);
 END_MAIN
