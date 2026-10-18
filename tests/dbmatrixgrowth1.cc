@@ -409,6 +409,24 @@ row_swap_reconstructs_donor() {
   return Throwing_Number::live == live_before
     && Test_Allocation::outstanding == allocations_before;
 }
+bool
+row_equality_compares_length_before_coefficients() {
+  using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+  DB_Row<Number> empty(0), one(1), two(2);
+  assign_r(one[0], 3, ROUND_NOT_NEEDED);
+  assign_r(two[0], 3, ROUND_NOT_NEEDED);
+  assign_r(two[1], -5, ROUND_NOT_NEEDED);
+  const DB_Row<Number> copy(two);
+  // A common prefix does not make vectors of different lengths equal.
+  if (empty == one || one == empty || one == two || two == one
+      || two != copy || !empty.OK(0, 0) || !one.OK(1, 1)
+      || !two.OK(2, 2) || !copy.OK(2, 2))
+    return false;
+  assign_r(two[1], 7, ROUND_NOT_NEEDED);
+  return two != copy && copy[0] == 3 && copy[1] == -5
+    && one[0] == 3;
+}
+
 }
 BEGIN_MAIN
   DO_TEST(growth_values);
@@ -421,4 +439,5 @@ BEGIN_MAIN
   DO_TEST(row_swap_into_preconstructed_destination);
   DO_TEST(row_swap_occupied_and_self);
   DO_TEST(row_swap_reconstructs_donor);
+  DO_TEST(row_equality_compares_length_before_coefficients);
 END_MAIN
