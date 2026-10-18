@@ -372,6 +372,9 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
     return is;
   case V_EQ_PLUS_INFINITY: // Fall through.
   case V_LT_PLUS_INFINITY:
+    if (upper_r == V_LT_PLUS_INFINITY) {
+      upper_open = true;
+    }
     upper_boundary_infinity = true;
     break;
   default:

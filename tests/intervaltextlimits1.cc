@@ -212,8 +212,11 @@ read_native_finite_text(Native_Real<T>& value,
 enum Finite_Native_Text_Case {
   NEGATIVE_OVERFLOW,
   POSITIVE_OPEN_OVERFLOW,
+  POSITIVE_CLOSED_OVERFLOW,
   SPANNING_OPEN_OVERFLOW,
+  SPANNING_CLOSED_OVERFLOW,
   NEGATIVE_OVERFLOW_POINT,
+  POSITIVE_OVERFLOW_POINT,
   UNDERFLOW_POINT,
   UNDERFLOW_SEGMENT
 };
@@ -241,24 +244,32 @@ finite_native_text_case(Finite_Native_Text_Case kind) {
   for (unsigned history = 0; history != 4; ++history) {
     for (bool lower_open : {false, true}) {
       for (bool upper_open : {false, true}) {
-        if (((kind == POSITIVE_OPEN_OVERFLOW || kind == SPANNING_OPEN_OVERFLOW) && !upper_open)
-            || ((kind == NEGATIVE_OVERFLOW_POINT || kind == UNDERFLOW_POINT) && (lower_open || upper_open))) {
+        if (((kind == POSITIVE_OPEN_OVERFLOW
+              || kind == SPANNING_OPEN_OVERFLOW) && !upper_open)
+            || ((kind == POSITIVE_CLOSED_OVERFLOW
+                 || kind == SPANNING_CLOSED_OVERFLOW) && upper_open)
+            || ((kind == NEGATIVE_OVERFLOW_POINT
+                 || kind == POSITIVE_OVERFLOW_POINT
+                 || kind == UNDERFLOW_POINT) && (lower_open || upper_open))) {
           continue;
         }
         Native_Real<T> value;
         if (!prepare_native_text_history(value, history)) {
           return false;
         }
-        if (kind == NEGATIVE_OVERFLOW || kind == POSITIVE_OPEN_OVERFLOW) {
+        if (kind == NEGATIVE_OVERFLOW || kind == POSITIVE_OPEN_OVERFLOW
+            || kind == POSITIVE_CLOSED_OVERFLOW) {
           // [-H,0] and [0,H] have one infinite native boundary.  The
           // exactly representable zero retains its requested bracket.
+          // A finite H rounds strictly below +infinity, so a closed
+          // source upper bracket still needs an open native upper bound.
           const mpq_class lower = kind == NEGATIVE_OVERFLOW ? -huge : mpq_class(0);
           const mpq_class upper = kind == NEGATIVE_OVERFLOW ? mpq_class(0) : huge;
           if (!read_native_finite_text(value, lower, upper,
                                        lower_open, upper_open)
               || value.is_bounded() || value.is_singleton()
               || value.lower_is_boundary_infinity() != (kind == NEGATIVE_OVERFLOW)
-              || value.upper_is_boundary_infinity() != (kind == POSITIVE_OPEN_OVERFLOW)
+              || value.upper_is_boundary_infinity() != (kind != NEGATIVE_OVERFLOW)
               || !value.contains(mpq_class((lower + upper)/2))) {
             return false;
           }
@@ -271,33 +282,40 @@ finite_native_text_case(Finite_Native_Text_Case kind) {
             }
           }
           else if (value.lower() != T(0)
+                   || !value.upper_is_open()
                    || value.lower_is_open() != lower_open
                    || value.contains(mpq_class(0)) == lower_open
                    || value.contains(mpq_class(-1))) {
             return false;
           }
         }
-        else if (kind == SPANNING_OPEN_OVERFLOW) {
+        else if (kind == SPANNING_OPEN_OVERFLOW
+                 || kind == SPANNING_CLOSED_OVERFLOW) {
+          // Both source endpoints are finite; neither rounded infinite
+          // boundary is a member of the enclosing real interval.
           if (!read_native_finite_text(value, -huge, huge,
                                        lower_open, upper_open)
               || !value.is_universe() || value.is_singleton()
               || !value.lower_is_boundary_infinity()
               || !value.upper_is_boundary_infinity()
+              || !value.lower_is_open() || !value.upper_is_open()
               || !value.contains(mpq_class(-huge)) || !value.contains(huge)) {
             return false;
           }
         }
         else {
           for (int sign : {-1, 1}) {
-            if (kind == NEGATIVE_OVERFLOW_POINT && sign > 0) {
+            if ((kind == NEGATIVE_OVERFLOW_POINT && sign > 0)
+                || (kind == POSITIVE_OVERFLOW_POINT && sign < 0)) {
               continue;
             }
             // Reset the same cached history before each sign as well.
             if (!prepare_native_text_history(value, history)) {
               return false;
             }
-            if (kind == NEGATIVE_OVERFLOW_POINT) {
-              // The original is the finite singleton {-H}.  Directed
+            if (kind == NEGATIVE_OVERFLOW_POINT
+                || kind == POSITIVE_OVERFLOW_POINT) {
+              // The original is the finite singleton {sign*H}.  Directed
               // conversion yields the literal max-to-infinity ray.
               if (!read_native_finite_text(value, sign*huge, sign*huge,
                                            false, false)
@@ -311,6 +329,18 @@ finite_native_text_case(Finite_Native_Text_Case kind) {
               if (finite != static_cast<T>(sign)*std::numeric_limits<T>::max()
                   || !(exact_native_text_boundary(finite)*sign < huge)) {
                 return false;
+              }
+              if (kind == POSITIVE_OVERFLOW_POINT) {
+                // M < H < +inf forces the native enclosure (M,+inf),
+                // including both strict boundary relations even though
+                // the original singleton was written with two brackets.
+                const mpq_class exact_max = exact_native_text_boundary(
+                  std::numeric_limits<T>::max());
+                if (!value.lower_is_open() || !value.upper_is_open()
+                    || value.contains(exact_max)
+                    || !value.contains(mpq_class(2*huge))) {
+                  return false;
+                }
               }
             }
             else {
@@ -374,6 +404,15 @@ bool finite_spanning_open_overflow_input_encloses_the_original_segment() {
 bool finite_negative_overflow_singleton_input_has_literal_native_ray_bounds() {
   return supported_finite_native_text<NEGATIVE_OVERFLOW_POINT>();
 }
+bool finite_positive_closed_overflow_input_preserves_the_finite_lower_bracket() {
+  return supported_finite_native_text<POSITIVE_CLOSED_OVERFLOW>();
+}
+bool finite_positive_overflow_singleton_input_has_an_open_native_ray() {
+  return supported_finite_native_text<POSITIVE_OVERFLOW_POINT>();
+}
+bool finite_spanning_closed_overflow_input_has_open_infinite_bounds() {
+  return supported_finite_native_text<SPANNING_CLOSED_OVERFLOW>();
+}
 bool finite_underflow_singleton_input_has_adjacent_native_bounds() {
   return supported_finite_native_text<UNDERFLOW_POINT>();
 }
@@ -390,6 +429,9 @@ DO_TEST(finite_negative_overflow_input_replaces_cached_history);
 DO_TEST(finite_positive_open_overflow_input_replaces_cached_history);
 DO_TEST(finite_spanning_open_overflow_input_encloses_the_original_segment);
 DO_TEST(finite_negative_overflow_singleton_input_has_literal_native_ray_bounds);
+DO_TEST(finite_positive_closed_overflow_input_preserves_the_finite_lower_bracket);
+DO_TEST(finite_positive_overflow_singleton_input_has_an_open_native_ray);
+DO_TEST(finite_spanning_closed_overflow_input_has_open_infinite_bounds);
 DO_TEST(finite_underflow_singleton_input_has_adjacent_native_bounds);
 DO_TEST(finite_underflow_segment_input_preserves_exact_enclosure_and_frame);
 END_MAIN
