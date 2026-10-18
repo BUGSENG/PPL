@@ -22,8 +22,10 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 
 #include <array>
+#include <cmath>
 
 #include <initializer_list>
+#include <limits>
 
 
 namespace {
@@ -723,7 +725,146 @@ finite_coefficient_product_overflow() {
   return positive && negative;
 }
 
+struct Finite_Integer_Propagation_Policy : Rational_Interval_Info_Policy {
+  static constexpr bool store_open = false;
+  static constexpr bool store_special = false;
+};
+using Finite_Integer_Propagation_Interval = Interval<int,
+  Interval_Info_Bitset<unsigned, Finite_Integer_Propagation_Policy>>;
 
+template <typename ITV>
+bool
+native_finite_product_overflow(unsigned model) {
+  typedef typename Select_Temp_Boundary_Type
+    <typename ITV::boundary_type>::type Temporary;
+  if constexpr (std::numeric_limits<Temporary>::radix != 2
+                || (!std::numeric_limits<Temporary>::is_integer
+                    && std::numeric_limits<Temporary>::max_exponent < 4)) {
+    return true;
+  }
+  else {
+    // H and H+1 convert to finite temporary values, whereas 4H and 8H
+    // exceed their range. For integer temporaries the range comes from
+    // digits; for floating temporaries it comes from the maximum exponent.
+    // Coefficient conversion is finite even when long double is double.
+    const int range = std::numeric_limits<Temporary>::is_integer
+      ? std::numeric_limits<Temporary>::digits
+      : std::numeric_limits<Temporary>::max_exponent;
+    const Coefficient h = propagation_power_of_two(range - 2);
+    const Coefficient next = h + 1;
+    Temporary converted_h, converted_next;
+    const Result h_result = assign_r(converted_h, h, ROUND_UP);
+    const Result next_result = assign_r(converted_next, next, ROUND_UP);
+    if (!result_representable(h_result) || !result_representable(next_result)
+        || !std::isfinite(converted_h) || !std::isfinite(converted_next)) {
+      return false;
+    }
+
+    const bool negative_pivots = model == 3;
+    const Variable anchor(0), X(negative_pivots ? 1 : 0);
+    const Variable Y(negative_pivots ? 2 : 1);
+    const int x_sign = model == 1 ? 1 : -1;
+    const int y_sign = model == 2 ? -1 : 1;
+    Rational_Box input(negative_pivots ? 3 : 2);
+    input.add_constraint(X >= (x_sign > 0 ? 4 : -8));
+    input.add_constraint(X <= (x_sign > 0 ? 8 : -4));
+    input.add_constraint(Y >= (y_sign > 0 ? 4 : -8));
+    input.add_constraint(Y <= (y_sign > 0 ? 8 : -4));
+    if (negative_pivots) {
+      input.add_constraint(anchor == 0);
+    }
+    const Constraint row = negative_pivots
+      ? anchor - h*X - next*Y == 0
+      : h*X + (model == 0 ? 1 : -1)*next*Y == 0;
+
+    // These are the two endpoints of the exact line/box intersection.
+    // The first has |Y|=4; the second has |X|=8. The unused anchor in
+    // the fourth model is zero at both points.
+    Generator_System endpoints;
+    endpoints.insert(point(x_sign*4*next*X + y_sign*4*h*Y, h));
+    endpoints.insert(point(x_sign*8*next*X + y_sign*8*h*Y, next));
+    const C_Polyhedron segment(endpoints);
+    C_Polyhedron exact(input);
+    exact.add_constraint(row);
+    if (exact != segment || exact.is_empty()) {
+      return false;
+    }
+    const Rational_Box projection(segment, ANY_COMPLEXITY);
+    const char* const labels[] = {
+      "finite products on an opposite-sign segment",
+      "finite products on a positive diagonal segment",
+      "finite products on a negative diagonal segment",
+      "finite products with two negative pivots"
+    };
+    nout << labels[model] << ": temporary range=" << range << std::endl;
+    return check_projection_propagation<Box<ITV>>(
+      input, row, projection, false, labels[model]);
+  }
+}
+
+bool
+all_native_finite_product_overflow(unsigned model) {
+  bool ok = true;
+  PPL_USED(model);
+#if PPL_COEFFICIENT_BITS == 0
+#if PPL_SUPPORTED_FLOAT
+  ok = native_finite_product_overflow<fl_r_oc>(model) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = native_finite_product_overflow<db_r_oc>(model) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = native_finite_product_overflow<ld_r_oc>(model) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+#endif // PPL_COEFFICIENT_BITS == 0
+  return ok;
+}
+
+bool
+native_opposite_sign_segment_product_overflow() {
+  return all_native_finite_product_overflow(0);
+}
+
+bool
+native_positive_diagonal_product_overflow() {
+  return all_native_finite_product_overflow(1);
+}
+
+bool
+native_negative_diagonal_product_overflow() {
+  return all_native_finite_product_overflow(2);
+}
+
+bool
+native_negative_pivots_product_overflow() {
+  return all_native_finite_product_overflow(3);
+}
+
+bool
+integer_finite_product_overflow(unsigned model) {
+#if PPL_COEFFICIENT_BITS == 0
+  return native_finite_product_overflow<Finite_Integer_Propagation_Interval>
+    (model);
+#else
+  PPL_USED(model);
+  return true;
+#endif // PPL_COEFFICIENT_BITS == 0
+}
+
+bool
+integer_opposite_sign_segment_product_overflow() {
+  return integer_finite_product_overflow(0);
+}
+
+bool
+integer_positive_diagonal_product_overflow() {
+  return integer_finite_product_overflow(1);
+}
+
+bool
+integer_negative_diagonal_product_overflow() {
+  return integer_finite_product_overflow(2);
+}
 
 // Small-exponent diagnostics isolate coefficient-conversion rounding from
 // overflow. The exact rational projection is independent of propagation;
@@ -1417,6 +1558,13 @@ BEGIN_MAIN
   DO_TEST(oversized_constant_equality);
   DO_TEST(oversized_signed_coefficient_equalities);
   DO_TEST(finite_coefficient_product_overflow);
+  DO_TEST(native_opposite_sign_segment_product_overflow);
+  DO_TEST(native_positive_diagonal_product_overflow);
+  DO_TEST(native_negative_diagonal_product_overflow);
+  DO_TEST(native_negative_pivots_product_overflow);
+  DO_TEST(integer_opposite_sign_segment_product_overflow);
+  DO_TEST(integer_positive_diagonal_product_overflow);
+  DO_TEST(integer_negative_diagonal_product_overflow);
   DO_TEST(finite_rounded_negative_quotient);
   DO_TEST(finite_rounded_positive_quotient);
   DO_TEST(finite_positive_coefficient_negative_donor);
