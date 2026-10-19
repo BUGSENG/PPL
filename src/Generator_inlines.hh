@@ -98,11 +98,6 @@ Generator::mark_as_not_necessarily_closed() {
 }
 
 inline void
-Generator::set_necessarily_closed() {
-  set_topology(NECESSARILY_CLOSED);
-}
-
-inline void
 Generator::set_not_necessarily_closed() {
   set_topology(NOT_NECESSARILY_CLOSED);
 }
