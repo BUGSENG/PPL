@@ -759,6 +759,15 @@ round_up(1-H) first and then adding H gives 2. Check exact intersection
 preservation, input enlargement and context preservation rather than requiring
 one particular simplified constraint system or rounded closure history.
 
+The native octagon reduction certificate checks unary half-sums twice.
+Its initial strong-matrix pass visits every logical pair using a snapshot of
+the unary distances. The later facet pass repeats the same checked addition
+on a subset of those pairs, and neither the snapshot nor the checked-addition
+limits change between passes. If the first pass succeeds, the repeated
+half-sum cannot newly overflow in the second pass. This does not exclude
+failure of the first half-sum, of original-bound doubling or of subsequent
+path sums; those have distinct finite-input producers and tests.
+
 Apply the same distinction to serialization tests.  A parser branch can
 recognize a status encoding that current serializers never produce.
 Establish whether such an encoding belongs to the supported input format
