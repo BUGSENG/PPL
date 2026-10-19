@@ -53,11 +53,9 @@ test01() {
 // Affine preimage variable is in the lb_expr but not the ub_expr;
 // negative denominator.
 
-// Illustrates where, when the corresponding polyhedron (still with
-// non-relational constraints) is used to compute the
-// transformation, we get more precise results.  This is due to the
-// relational constraint obtained from comparing the lhs expression
-// with the rhs expression.
+// The upper update endpoint can meet B' >= -2 only if 4*A - 2*C <= 3.
+// With C <= 1 this yields A <= 5/4. B, D and E remain unrestricted, since
+// a sufficiently small old B makes the lower endpoint at most -2.
 bool
 test02() {
   Variable A(0);
@@ -80,6 +78,7 @@ test02() {
 
   Rational_Box known_result(5);
   known_result.add_constraint(C <= 1);
+  known_result.add_constraint(4*A <= 5);
 
   bool ok = check_result(box, known_result);
 
@@ -631,6 +630,265 @@ closed_output_excluded_rhs_infimum() {
   return literal_preimage_result(actual, expected);
 }
 
+// A scalar update is independent of the old value of A.  Constants outside
+// the output interval have no predecessor, while B and C are frame variables.
+bool
+constant_preimage_rejects_disjoint_scalar_values() {
+  const Variable A(0), B(1), C(2);
+  for (const int d : {1, -2}) {
+    for (const int value : {0, 3}) {
+      TBox actual(3);
+      actual.add_constraint(A >= 1);
+      actual.add_constraint(A <= 2);
+      actual.add_constraint(B == 4);
+      actual.add_constraint(C == 7);
+      actual.bounded_affine_preimage(A, Linear_Expression(d*value),
+                                    Linear_Expression(d*value), d);
+      if (!literal_preimage_result(actual, Rational_Box(3, EMPTY)))
+        return false;
+    }
+  }
+  return true;
+}
+
+// Every old A is allowed when an included scalar successor lies in [1,2].
+bool
+constant_preimage_forgets_target_and_preserves_frame() {
+  const Variable A(0), B(1), C(2);
+  Rational_Box expected(3);
+  expected.add_constraint(B == 4);
+  expected.add_constraint(C == 7);
+  for (const int d : {1, -2}) {
+    for (const int value : {1, 2}) {
+      TBox actual(3);
+      actual.add_constraint(A >= 1);
+      actual.add_constraint(A <= 2);
+      actual.add_constraint(B == 4);
+      actual.add_constraint(C == 7);
+      actual.bounded_affine_preimage(A, Linear_Expression(d*value),
+                                    Linear_Expression(d*value), d);
+      if (!literal_preimage_result(actual, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+// Endpoints excluded by (1,3) cannot be used as scalar successors; 2 can.
+bool
+constant_preimage_respects_open_scalar_endpoints() {
+  const Variable A(0), B(1), C(2);
+  for (const int d : {1, -2}) {
+    for (const int value : {1, 2, 3}) {
+      TBox actual(3);
+      actual.add_constraint(A > 1);
+      actual.add_constraint(A < 3);
+      actual.add_constraint(B == 4);
+      actual.add_constraint(C == 7);
+      Rational_Box expected(3, value == 2 ? UNIVERSE : EMPTY);
+      if (value == 2) {
+        expected.add_constraint(B == 4);
+        expected.add_constraint(C == 7);
+      }
+      actual.bounded_affine_preimage(A, Linear_Expression(d*value),
+                                    Linear_Expression(d*value), d);
+      if (!literal_preimage_result(actual, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+// A'=B transfers the output interval of A to B and forgets the old A.
+bool
+constant_target_coefficient_transfers_closed_or_open_interval() {
+  const Variable A(0), B(1), C(2);
+  for (const int d : {1, -2}) {
+    for (const bool open : {false, true}) {
+      TBox actual(3);
+      actual.add_constraint(open ? A > 1 : A >= 1);
+      actual.add_constraint(open ? A < 2 : A <= 2);
+      actual.add_constraint(B >= -1);
+      actual.add_constraint(B <= 4);
+      actual.add_constraint(C == 7);
+      Rational_Box expected(3);
+      expected.add_constraint(open ? B > 1 : B >= 1);
+      expected.add_constraint(open ? B < 2 : B <= 2);
+      expected.add_constraint(C == 7);
+      actual.bounded_affine_preimage(A, d*B, d*B, d);
+      if (!literal_preimage_result(actual, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+// [B-1,B+1] meets [1,2] iff 0<=B<=3; with (1,2), both are strict.
+bool
+constant_target_coefficient_intersects_a_frame_dependent_interval() {
+  const Variable A(0), B(1), C(2);
+  for (const int d : {1, -2}) {
+    for (const bool open : {false, true}) {
+      TBox actual(3);
+      actual.add_constraint(open ? A > 1 : A >= 1);
+      actual.add_constraint(open ? A < 2 : A <= 2);
+      actual.add_constraint(B >= -4);
+      actual.add_constraint(B <= 4);
+      actual.add_constraint(C == 7);
+      Rational_Box expected(3);
+      expected.add_constraint(open ? B > 0 : B >= 0);
+      expected.add_constraint(open ? B < 3 : B <= 3);
+      expected.add_constraint(C == 7);
+      actual.bounded_affine_preimage(A, d*(B - 1), d*(B + 1), d);
+      if (!literal_preimage_result(actual, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+// [A,B] meets [1,2] iff B>=1, A<=2 and A<=B.  Its box hull has
+// A<=2 and 1<=B<=4; strict output endpoints make those first two strict.
+bool
+zero_upper_target_coefficient_and_nonzero_lower_coefficient() {
+  const Variable A(0), B(1), C(2);
+  for (const int d : {1, -2}) {
+    for (const bool open : {false, true}) {
+      TBox actual(3);
+      actual.add_constraint(open ? A > 1 : A >= 1);
+      actual.add_constraint(open ? A < 2 : A <= 2);
+      actual.add_constraint(B >= 0);
+      actual.add_constraint(B <= 4);
+      actual.add_constraint(C == 7);
+      Rational_Box expected(3);
+      expected.add_constraint(open ? A < 2 : A <= 2);
+      expected.add_constraint(open ? B > 1 : B >= 1);
+      expected.add_constraint(B <= 4);
+      expected.add_constraint(C == 7);
+      actual.bounded_affine_preimage(A, d*A, d*B, d);
+      if (!literal_preimage_result(actual, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+// [B,A] meets [1,2] iff A>=1, B<=2 and B<=A.  Its box hull has
+// A>=1 and 0<=B<=2, with strict first and last bounds for output (1,2).
+bool
+zero_lower_target_coefficient_and_nonzero_upper_coefficient() {
+  const Variable A(0), B(1), C(2);
+  for (const int d : {1, -2}) {
+    for (const bool open : {false, true}) {
+      TBox actual(3);
+      actual.add_constraint(open ? A > 1 : A >= 1);
+      actual.add_constraint(open ? A < 2 : A <= 2);
+      actual.add_constraint(B >= 0);
+      actual.add_constraint(B <= 4);
+      actual.add_constraint(C == 7);
+      Rational_Box expected(3);
+      expected.add_constraint(open ? A > 1 : A >= 1);
+      expected.add_constraint(B >= 0);
+      expected.add_constraint(open ? B < 2 : B <= 2);
+      expected.add_constraint(C == 7);
+      actual.bounded_affine_preimage(A, d*B, d*A, d);
+      if (!literal_preimage_result(actual, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+// For A'=B+C, B,C in [0,4], and output [1,2], the exact box hull is
+// B,C in [0,2].  Opening the output endpoints excludes their upper bounds;
+// each zero lower endpoint remains attainable using the other coordinate.
+bool
+constant_target_coefficient_refines_two_frame_coordinates() {
+  const Variable A(0), B(1), C(2), D(3);
+  for (const int d : {1, -2}) {
+    for (const bool open : {false, true}) {
+      TBox actual(4);
+      actual.add_constraint(open ? A > 1 : A >= 1);
+      actual.add_constraint(open ? A < 2 : A <= 2);
+      actual.add_constraint(B >= 0);
+      actual.add_constraint(B <= 4);
+      actual.add_constraint(C >= 0);
+      actual.add_constraint(C <= 4);
+      actual.add_constraint(D == 7);
+      Rational_Box expected(4);
+      expected.add_constraint(B >= 0);
+      expected.add_constraint(open ? B < 2 : B <= 2);
+      expected.add_constraint(C >= 0);
+      expected.add_constraint(open ? C < 2 : C <= 2);
+      expected.add_constraint(D == 7);
+      actual.bounded_affine_preimage(A, d*(B + C), d*(B + C), d);
+      if (!literal_preimage_result(actual, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+// With no output bound, only the update's ordering B<=-B restricts the frame.
+bool
+constant_preimage_of_unbounded_output_keeps_ordering() {
+  const Variable A(0), B(1), C(2);
+  for (const int d : {1, -2}) {
+    TBox actual(3);
+    actual.add_constraint(B >= -3);
+    actual.add_constraint(B <= 3);
+    actual.add_constraint(C == 7);
+    Rational_Box expected(3);
+    expected.add_constraint(B >= -3);
+    expected.add_constraint(B <= 0);
+    expected.add_constraint(C == 7);
+    actual.bounded_affine_preimage(A, d*B, -d*B, d);
+    if (!literal_preimage_result(actual, expected))
+      return false;
+  }
+  return true;
+}
+
+// An empty postcondition has no predecessors, including for a scalar update.
+bool
+constant_preimage_preserves_empty_input() {
+  const Variable A(0);
+  TBox actual(3, EMPTY);
+  actual.bounded_affine_preimage(A, Linear_Expression(0), Linear_Expression(0));
+  return literal_preimage_result(actual, Rational_Box(3, EMPTY));
+}
+
+// A scalar on a closed halfline boundary is feasible; the same boundary
+// is excluded when that sole finite output endpoint is open.
+bool
+constant_preimage_respects_one_sided_open_endpoints() {
+  const Variable A(0), B(1), C(2);
+  for (const int d : {1, -2}) {
+    for (const bool lower : {false, true}) {
+      for (const bool open : {false, true}) {
+        TBox actual(3);
+        if (lower)
+          actual.add_constraint(open ? A > 1 : A >= 1);
+        else
+          actual.add_constraint(open ? A < 1 : A <= 1);
+        actual.add_constraint(B == 4);
+        actual.add_constraint(C == 7);
+        Rational_Box expected(3, open ? EMPTY : UNIVERSE);
+        if (!open) {
+          expected.add_constraint(B == 4);
+          expected.add_constraint(C == 7);
+        }
+        actual.bounded_affine_preimage(A, Linear_Expression(d),
+                                      Linear_Expression(d), d);
+        if (!literal_preimage_result(actual, expected))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -658,4 +916,15 @@ BEGIN_MAIN
   DO_TEST(unbounded_output_reversed_negative_bounds);
   DO_TEST(closed_output_excluded_rhs_supremum);
   DO_TEST(closed_output_excluded_rhs_infimum);
+  DO_TEST(constant_preimage_rejects_disjoint_scalar_values);
+  DO_TEST(constant_preimage_forgets_target_and_preserves_frame);
+  DO_TEST(constant_preimage_respects_open_scalar_endpoints);
+  DO_TEST(constant_target_coefficient_transfers_closed_or_open_interval);
+  DO_TEST(constant_target_coefficient_intersects_a_frame_dependent_interval);
+  DO_TEST(zero_upper_target_coefficient_and_nonzero_lower_coefficient);
+  DO_TEST(zero_lower_target_coefficient_and_nonzero_upper_coefficient);
+  DO_TEST(constant_target_coefficient_refines_two_frame_coordinates);
+  DO_TEST(constant_preimage_of_unbounded_output_keeps_ordering);
+  DO_TEST(constant_preimage_preserves_empty_input);
+  DO_TEST(constant_preimage_respects_one_sided_open_endpoints);
 END_MAIN

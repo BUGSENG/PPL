@@ -3545,7 +3545,16 @@ Box<ITV>
       // and use this to refine the appropriate bound.
       bool included;
       PPL_DIRTY_TEMP_COEFFICIENT(denom);
-      if (minimize(revised_lb_expr, numer_lower, denom, included)) {
+      if (ub_var_coeff == 0) {
+        // With no target term, feasibility is a constraint on the frame.
+        refine_with_constraint(open_lower
+                               ? revised_lb_expr < 0
+                               : revised_lb_expr <= 0);
+        if (marked_empty()) {
+          return;
+        }
+      }
+      else if (minimize(revised_lb_expr, numer_lower, denom, included)) {
         denom_lower *= (denom * ub_var_coeff);
         PPL_DIRTY_TEMP(mpq_class, q);
         assign_r(q.get_num(), numer_lower, ROUND_NOT_NEEDED);
@@ -3584,7 +3593,16 @@ Box<ITV>
       // and use this to refine the appropriate bound.
       bool included;
       PPL_DIRTY_TEMP_COEFFICIENT(denom);
-      if (maximize(revised_ub_expr, numer_upper, denom, included)) {
+      if (lb_var_coeff == 0) {
+        // With no target term, feasibility is a constraint on the frame.
+        refine_with_constraint(open_upper
+                               ? revised_ub_expr > 0
+                               : revised_ub_expr >= 0);
+        if (marked_empty()) {
+          return;
+        }
+      }
+      else if (maximize(revised_ub_expr, numer_upper, denom, included)) {
         denom_upper *= (denom * lb_var_coeff);
         PPL_DIRTY_TEMP(mpq_class, q);
         assign_r(q.get_num(), numer_upper, ROUND_NOT_NEEDED);
