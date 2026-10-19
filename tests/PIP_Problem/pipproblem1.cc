@@ -2027,6 +2027,88 @@ incremental_ceiling_cap_preserves_exact_feasible_parameter_regions() {
   return check_incremental_ceiling_history(3);
 }
 
+bool
+noncoprime_coin_equation_has_the_literal_gcd_and_residue_guards() {
+  const Variable x(0), y(1), n(2);
+  for (const auto cutting : {PIP_Problem::CUTTING_STRATEGY_FIRST,
+                             PIP_Problem::CUTTING_STRATEGY_DEEPEST,
+                             PIP_Problem::CUTTING_STRATEGY_ALL}) {
+    PIP_Problem problem(3);
+    problem.add_to_parameter_space_dimensions(Variables_Set(n));
+    problem.set_control_parameter(cutting);
+    problem.add_constraint(4*x + 6*y == n);
+    for (int nv = 0; nv != 19; ++nv) {
+      // n must be even; then 2*x+3*y=n/2 and x==(2*(n/2)) mod3.
+      const int half = nv / 2;
+      const int first = (2*half) % 3;
+      const int second = (half - 2*first) / 3;
+      const bool feasible = nv % 2 == 0 && 2*first <= half;
+      if (!check_residue_pair(problem, nv, 0, first, second, feasible))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+capped_coin_equality_uses_the_least_admissible_congruence_class() {
+  const Variable x(0), y(1), n(2), m(3);
+  for (const auto cutting : {PIP_Problem::CUTTING_STRATEGY_FIRST,
+                             PIP_Problem::CUTTING_STRATEGY_DEEPEST,
+                             PIP_Problem::CUTTING_STRATEGY_ALL}) {
+    PIP_Problem problem(4);
+    problem.add_to_parameter_space_dimensions(Variables_Set(n, m));
+    problem.set_control_parameter(cutting);
+    problem.add_constraint(5*x + 3*y == n);
+    problem.add_constraint(y <= m);
+    for (int nv : {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 17}) {
+      for (int mv : {0, 1, 2, 3, 5, 7}) {
+        const int residue = (2*nv) % 3;
+        const int lower = nonnegative_ceiling(nv - 3*mv, 5);
+        const int first = residue
+          + 3*nonnegative_ceiling(lower - residue, 3);
+        const int second = (nv - 5*first) / 3;
+        if (!check_residue_pair(problem, nv, mv, first, second,
+                                5*first <= nv))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+incremental_nonsingular_equalities_have_literal_cone_and_modulus_guards() {
+  const Variable x(0), y(1), n(2), m(3);
+  for (const auto cutting : {PIP_Problem::CUTTING_STRATEGY_FIRST,
+                             PIP_Problem::CUTTING_STRATEGY_DEEPEST,
+                             PIP_Problem::CUTTING_STRATEGY_ALL}) {
+    PIP_Problem problem(4);
+    problem.add_to_parameter_space_dimensions(Variables_Set(n, m));
+    problem.set_control_parameter(cutting);
+    problem.add_constraint(2*x + y == n);
+    for (int nv : {0, 1, 2, 3, 4, 5, 7, 8})
+      if (!check_residue_pair(problem, nv, 0, 0, nv))
+        return false;
+    PIP_Problem first_phase(problem);
+    problem.add_constraint(x + 2*y == m);
+    for (int nv : {0, 1, 2, 3, 4, 5, 7, 8}) {
+      for (int mv : {0, 1, 2, 3, 4, 5, 7, 8}) {
+        // Invert the determinant-three matrix [[2,1],[1,2]].
+        const int three_x = 2*nv - mv;
+        const int three_y = 2*mv - nv;
+        const bool feasible = three_x >= 0 && three_y >= 0
+          && three_x % 3 == 0 && three_y % 3 == 0;
+        if (!check_residue_pair(problem, nv, mv, three_x / 3,
+                                three_y / 3, feasible)
+            || !check_residue_pair(first_phase, nv, mv, 0, nv))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -2101,4 +2183,7 @@ BEGIN_MAIN
   DO_TEST(incremental_integer_shift_preserves_the_fractional_ceiling_family);
   DO_TEST(incremental_shared_ceiling_uses_two_original_parameters);
   DO_TEST(incremental_ceiling_cap_preserves_exact_feasible_parameter_regions);
+  DO_TEST(noncoprime_coin_equation_has_the_literal_gcd_and_residue_guards);
+  DO_TEST(capped_coin_equality_uses_the_least_admissible_congruence_class);
+  DO_TEST(incremental_nonsingular_equalities_have_literal_cone_and_modulus_guards);
 END_MAIN
