@@ -29,6 +29,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <string>
 #include <stdexcept>
 #include "GMP_Integer_defs.hh"
+#include "math_utilities_defs.hh"
 
 namespace {
 
@@ -1057,6 +1058,7 @@ bool finite_gmp_placement_construction_outlives_changed_donors() {
   return integer.storage() == numerator && rational.storage() == expected;
 }
 
+
 // The exactness precondition is established by the independent product n=q*d.
 // There is no division, parser, or bounded native arithmetic in this oracle.
 bool
@@ -1114,6 +1116,57 @@ exact_multilimb_gmp_division_can_replace_its_divisor() {
   return exact_gmp_division_cells(2);
 }
 
+bool
+canonical_rational_inspection_rejects_negative_denominators() {
+  for (const int numerator : {-7, 0, 7}) {
+    for (const int denominator : {-1, -3, -14}) {
+      // GMP exposes the numerator and denominator as mutable components.
+      // Inspect canonical form before doing arithmetic with the raw fraction.
+      mpq_class raw;
+      raw.get_num() = numerator;
+      raw.get_den() = denominator;
+      if (is_canonical(raw) || raw.get_num() != numerator
+          || raw.get_den() != denominator)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+canonical_rational_inspection_rejects_unreduced_positive_denominators() {
+  struct Case { int numerator; int denominator; };
+  const std::array<Case, 4> cases = {{
+    {6, 14}, {-6, 14}, {21, 7}, {-21, 7}
+  }};
+  for (const Case& cell : cases) {
+    mpq_class raw;
+    raw.get_num() = cell.numerator;
+    raw.get_den() = cell.denominator;
+    if (is_canonical(raw) || raw.get_num() != cell.numerator
+        || raw.get_den() != cell.denominator)
+      return false;
+  }
+  return true;
+}
+
+bool
+canonical_rational_inspection_accepts_literal_coprime_fractions() {
+  struct Case { int numerator; int denominator; };
+  const std::array<Case, 7> cases = {{
+    {0, 1}, {1, 1}, {-1, 1}, {3, 7}, {-3, 7}, {19, 5}, {-19, 5}
+  }};
+  for (const Case& cell : cases) {
+    mpq_class raw;
+    raw.get_num() = cell.numerator;
+    raw.get_den() = cell.denominator;
+    if (!is_canonical(raw) || raw.get_num() != cell.numerator
+        || raw.get_den() != cell.denominator)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1164,4 +1217,7 @@ BEGIN_MAIN
   DO_TEST(exact_multilimb_gmp_division_preserves_distinct_operands);
   DO_TEST(exact_multilimb_gmp_division_can_replace_its_numerator);
   DO_TEST(exact_multilimb_gmp_division_can_replace_its_divisor);
+  DO_TEST(canonical_rational_inspection_rejects_negative_denominators);
+  DO_TEST(canonical_rational_inspection_rejects_unreduced_positive_denominators);
+  DO_TEST(canonical_rational_inspection_accepts_literal_coprime_fractions);
 END_MAIN
