@@ -137,6 +137,22 @@ high_byte_wrapping_preserves_bytes_and_locale() {
   return output_ok && locale_restored;
 }
 
+bool
+separator_space_runs_are_discarded_after_wrapped_words_and_commas() {
+  return wrap_string("aa    bb", 2, 2, 2) == "aa\n  bb"
+    && wrap_string("ab,    cd", 2, 3, 3) == "ab,\n  cd"
+    && wrap_string("aa    ", 2, 2, 2) == "aa"
+    && wrap_string("aa\t   bb", 2, 2, 2) == "aa\n  bb";
+}
+
+bool
+explicit_newlines_and_zero_widths_skip_only_separator_spaces() {
+  return wrap_string("aa\n   bb\n  cc", 1, 20, 20) == "aa\n bb\n cc"
+    && wrap_string("\n    \n   bb", 2, 20, 20) == "\n\n  bb"
+    && wrap_string("aa    bb", 1, 0, 0) == "aa\n bb"
+    && wrap_string("aa   \n   bb", 1, 2, 2) == "aa\n\n bb";
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -149,4 +165,6 @@ BEGIN_MAIN
   DO_TEST(unbroken_words_can_exceed_preferred_widths);
   DO_TEST(zero_and_maximum_widths_preserve_terminator_bounds);
   DO_TEST(high_byte_wrapping_preserves_bytes_and_locale);
+  DO_TEST(separator_space_runs_are_discarded_after_wrapped_words_and_commas);
+  DO_TEST(explicit_newlines_and_zero_widths_skip_only_separator_spaces);
 END_MAIN
