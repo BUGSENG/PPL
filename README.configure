@@ -830,6 +830,24 @@ checks and their raw counters. A loader ending in a heavy invariant assertion
 does not by itself promise runtime rejection of every forged complete state;
 establish its supported serialization contract before adding such fixtures.
 
+An ordinary Linear_System copy integrates its pending rows and clears the
+pending partition; Constraint_System uses this ordinary copy. The Polyhedron
+constructor taking a const Constraint_System first makes such a copy, so its
+later pending-row integration guard has no route from that current producer.
+This does not apply to the distinct recycling constructor: it consumes the
+original system and can receive genuine pending rows from a public machine
+dump. Keep that supported ownership path and its tests separate from the
+copy-constructor guard.
+
+The pending Polyhedron update paths call the saturation-preserving sorting
+helpers only when the corresponding constraint or generator system is already
+known to be unsorted. Their sorted-entry early returns therefore have no
+route from those callers. Pending admission also requires at least one
+saturation matrix to be current and preserves that matrix; the helpers'
+both-matrices-stale fallbacks are not selected by these producers. These are
+current call-path restrictions, not more general helper preconditions or a
+reason to remove their raw counters.
+
 Limited H79 and BHRZ03 polyhedron extrapolation have a related precondition
 argument. Both require the previous polyhedron y to be contained in x. After
 minimization has established that y is nonempty, every point of y witnesses
