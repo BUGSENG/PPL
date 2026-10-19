@@ -67,6 +67,8 @@ site: http://bugseng.com/products/ppl/ . */
     <EM>congruences up-to-date</EM> and <EM>generators up-to-date</EM>.
 */
 class Status {
+  friend struct Grid_Status_Test_Access;
+
 public:
   //! By default Status is the <EM>zero-dim universe</EM> assertion.
   Status();

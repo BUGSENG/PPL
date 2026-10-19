@@ -1993,6 +1993,9 @@ private:
   //! The system of generators.
   Grid_Generator_System gen_sys;
 
+  // Allows focused tests of the private status contract.
+  friend struct Grid_Status_Test_Access;
+
 #define PPL_IN_Grid_CLASS
 #include "Grid_Status_idefs.hh"
 #undef PPL_IN_Grid_CLASS
