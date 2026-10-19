@@ -705,6 +705,44 @@ limited_dispatched_extrapolation_handles_marked_and_latent_bottom() {
   return check_marked_empty_current_with_latent_empty_previous(2);
 }
 
+// The two different contradictions both denote bottom, so previous <= current.
+// No set query may materialize either emptiness before the operation.
+bool
+check_both_latent_bottom_limited_updates(bool generators) {
+  const Variable A(0), B(1);
+  for (unsigned initial : {0U, 2U}) {
+    Grid current(2), previous(2);
+    current.add_constraint(A - B == 0);
+    current.add_constraint(A - B == 1);
+    previous.add_constraint(A + B == 0);
+    previous.add_constraint(A + B == 1);
+    Congruence_System limits;
+    limits.insert((A + 2*B %= 1) / 3);
+    const std::string saved_limits = literal_widening_limit_text(limits);
+    unsigned tokens = initial;
+    if (generators)
+      current.limited_generator_extrapolation_assign(previous, limits, &tokens);
+    else
+      current.limited_congruence_extrapolation_assign(previous, limits, &tokens);
+    if (!current.is_empty() || !previous.is_empty()
+        || current.space_dimension() != 2 || previous.space_dimension() != 2
+        || tokens != initial || !current.OK() || !previous.OK()
+        || literal_widening_limit_text(limits) != saved_limits)
+      return false;
+  }
+  return true;
+}
+
+bool
+limited_congruence_extrapolation_discovers_both_latent_empty_operands() {
+  return check_both_latent_bottom_limited_updates(false);
+}
+
+bool
+limited_generator_extrapolation_discovers_both_latent_empty_operands() {
+  return check_both_latent_bottom_limited_updates(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -730,4 +768,6 @@ BEGIN_MAIN
   DO_TEST(limited_congruence_extrapolation_handles_marked_and_latent_bottom);
   DO_TEST(limited_generator_extrapolation_handles_marked_and_latent_bottom);
   DO_TEST(limited_dispatched_extrapolation_handles_marked_and_latent_bottom);
+  DO_TEST(limited_congruence_extrapolation_discovers_both_latent_empty_operands);
+  DO_TEST(limited_generator_extrapolation_discovers_both_latent_empty_operands);
 END_MAIN
