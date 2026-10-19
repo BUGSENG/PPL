@@ -1843,6 +1843,81 @@ long_chain_cached_and_pending_constructor() {
   return ok;
 }
 
+// All donor endpoints are valid unsigned boundaries. The propagation
+// temporary is signed long long and cannot represent the high lower bound.
+bool
+unsigned_lower_donor_projection(unsigned model) {
+#if PPL_COEFFICIENT_BITS == 0
+  Coefficient high;
+  assign_r(high, std::numeric_limits<long long>::max(), ROUND_NOT_NEEDED);
+  ++high;
+  const Variable Z(0), X(model == 2 ? 1 : 0);
+  const Variable Y(model == 2 ? 2 : 1), S(model == 2 ? 3 : 2);
+  Rational_Box input(model == 0 ? 2 : model == 1 ? 3 : 4);
+  input.add_constraint(X >= high + 1);
+  input.add_constraint(X <= high + 5);
+  Generator_System vertices;
+  Constraint row(Constraint::zero_dim_positivity());
+  const char* label;
+  if (model == 0) {
+    input.add_constraint(Y >= high + 1);
+    input.add_constraint(Y <= high + 5);
+    row = X - Y == 0;
+    vertices.insert(point((high+1)*(X+Y)));
+    vertices.insert(point((high+5)*(X+Y)));
+    label = "unsigned high lower donors on an exact diagonal";
+  }
+  else {
+    input.add_constraint(Y >= 1);
+    input.add_constraint(Y <= 5);
+    input.add_constraint(S >= high + 2);
+    input.add_constraint(S <= high + 6);
+    if (model == 2) {
+      input.add_constraint(Z == 0);
+      // The first positive anchor preserves this sign pattern under
+      // equality normalization. For target Y the high negative donor X
+      // precedes the high positive donor S in the source-expression order.
+      row = Z - X - Y + S == 0;
+    }
+    else {
+      row = X + Y - S == 0;
+    }
+    vertices.insert(point((high+1)*X + Y + (high+2)*S));
+    vertices.insert(point((high+5)*X + Y + (high+6)*S));
+    vertices.insert(point((high+1)*X + 5*Y + (high+6)*S));
+    label = model == 1 ? "unsigned mixed high and low positive donors"
+      : "unsigned negative pivot with an earlier high negative donor";
+  }
+  C_Polyhedron exact(input);
+  exact.add_constraint(row);
+  // The segment or triangle supplies every original coordinate endpoint.
+  // Its exact coordinate projection is therefore the unchanged input box.
+  if (exact != C_Polyhedron(vertices)
+      || Rational_Box(C_Polyhedron(vertices), ANY_COMPLEXITY) != input)
+    return false;
+  return check_integer_guard_projection<unsigned long long>(
+    input, row, input, input, true, label);
+#else
+  PPL_USED(model);
+  return true;
+#endif // PPL_COEFFICIENT_BITS == 0
+}
+
+bool
+unsigned_lower_donors_cross_the_temporary_limit() {
+  return unsigned_lower_donor_projection(0);
+}
+
+bool
+unsigned_mixed_sum_preserves_all_coordinate_projections() {
+  return unsigned_lower_donor_projection(1);
+}
+
+bool
+unsigned_negative_pivot_reads_a_high_lower_donor_first() {
+  return unsigned_lower_donor_projection(2);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1902,4 +1977,7 @@ BEGIN_MAIN
   DO_TEST(long_chain_distant_contradiction);
   DO_TEST(long_chain_polynomial_constructor_enclosure);
   DO_TEST(long_chain_cached_and_pending_constructor);
+  DO_TEST(unsigned_lower_donors_cross_the_temporary_limit);
+  DO_TEST(unsigned_mixed_sum_preserves_all_coordinate_projections);
+  DO_TEST(unsigned_negative_pivot_reads_a_high_lower_donor_first);
 END_MAIN
