@@ -74,6 +74,8 @@ site: http://bugseng.com/products/ppl/ . */
     and <EM>generators minimized</EM>;
   - <EM>generators pending</EM> implies both <EM>constraints minimized</EM>
     and <EM>generators minimized</EM>;
+  - <EM>constraints pending</EM> or <EM>generators pending</EM>
+    implies at least one saturation matrix <EM>up-to-date</EM>;
   - <EM>constraints minimized</EM> implies <EM>constraints up-to-date</EM>;
   - <EM>generators minimized</EM> implies <EM>generators up-to-date</EM>;
   - <EM>constraints' saturation matrix up-to-date</EM> implies both
