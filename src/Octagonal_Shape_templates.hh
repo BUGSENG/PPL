@@ -10306,17 +10306,6 @@ Octagonal_Shape<T>::throw_constraint_incompatible(const char* method) {
 
 template <typename T>
 void
-Octagonal_Shape<T>::throw_expression_too_complex(const char* method,
-                                                 const Linear_Expression& le) {
-  using namespace IO_Operators;
-  std::ostringstream s;
-  s << "PPL::Octagonal_Shape::" << method << ":\n"
-    << le << " is too complex.";
-  throw std::invalid_argument(s.str());
-}
-
-template <typename T>
-void
 Octagonal_Shape<T>
 ::throw_dimension_incompatible(const char* method,
                                const char* le_name,
