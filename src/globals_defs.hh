@@ -490,7 +490,7 @@ struct Constant : public Constant_<long long, v, prefer_signed> {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
   For native types, returns the total size in bytes of the memory
-  occupied by the type of the (unused) parameter, i.e., 0.
+  occupied by the type T of the (unused) parameter, i.e., sizeof(T).
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
