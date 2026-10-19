@@ -28,9 +28,10 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
-// nextafter independently checks finite adjacency. At infinity, the exact
-// inward neighbors are the finite extrema of the native format. Every input
-// meets the primitives' documented non-NaN/infinity conditions.
+// Use exact native extrema and subnormal spacing at format boundaries:
+// some nextafter implementations mishandle them. Interior finite adjacency
+// is checked independently with nextafter. Every input meets the primitives'
+// documented non-NaN/infinity conditions.
 #if (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE) || (PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG && defined(FE_INEXACT))
 class Environment_Guard {
   std::fenv_t saved;
@@ -63,7 +64,14 @@ bool neighbor_cells(unsigned scenario) {
     // table in GCC 12 on aarch64; every value and native type is still tested.
     const auto test_value = [=](T value) {
       if (negative) value = -value;
-      const T expected = std::nextafter(value, successor ? inf : -inf);
+      T expected;
+      if ((successor && value == greatest)
+          || (!successor && value == -greatest))
+        expected = successor ? inf : -inf;
+      else if (tiny != 0 && (value == least_normal || value == -least_normal))
+        expected = successor ? value + tiny : value - tiny;
+      else
+        expected = std::nextafter(value, successor ? inf : -inf);
       T actual = value;
       if (successor) Checked::succ_float(actual);
       else Checked::pred_float(actual);
