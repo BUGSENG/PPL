@@ -21,6 +21,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include "throw_on_allocation.hh"
 #include <sstream>
+#include <array>
+#include <string>
 
 namespace {
 // A row copy can throw even when the matrix allocation already succeeded.
@@ -456,6 +458,92 @@ matrix_text_rejects_missing_dimension_and_allows_fresh_recovery() {
   }
   return true;
 }
+
+using Text_DB_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+using Text_DB_Matrix = DB_Matrix<Text_DB_Number>;
+
+bool
+matches_literal_rational_db(const Text_DB_Matrix& matrix) {
+  // These are literal scalar expectations, not a second matrix conversion.
+  return matrix.OK() && matrix.num_rows() == 2
+    && matrix[0][0] == mpq_class(1, 3)
+    && matrix[0][1] == mpq_class(-5, 7)
+    && is_plus_infinity(matrix[1][0])
+    && matrix[1][1] == mpq_class(11, 13);
+}
+
+bool
+db_text_rejects_each_incomplete_or_forbidden_payload_position() {
+  const std::array<const char*, 4> payload = {{"1/3", "-5/7", "+inf", "11/13"}};
+  for (unsigned prefix = 0; prefix != payload.size(); ++prefix) {
+    Text_DB_Matrix target(1);
+    std::ostringstream text;
+    text << "2 ";
+    for (unsigned i = 0; i != prefix; ++i)
+      text << payload.at(i) << ' ';
+    std::istringstream input(text.str());
+    if (target.ascii_load(input))
+      return false;
+    // Failure promises no reusable matrix value. Only destruction follows.
+  }
+  for (const char* forbidden : {"not-a-coefficient", "-inf"}) {
+    for (unsigned bad = 0; bad != payload.size(); ++bad) {
+      Text_DB_Matrix target(1);
+      std::ostringstream text;
+      text << "2 ";
+      for (unsigned i = 0; i != payload.size(); ++i)
+        text << (i == bad ? forbidden : payload.at(i)) << ' ';
+      std::istringstream input(text.str());
+      if (target.ascii_load(input))
+        return false;
+    }
+  }
+  // A fresh complete load establishes recovery without a failure guarantee.
+  Text_DB_Matrix fresh(0);
+  std::istringstream complete("2 1/3 -5/7 +inf 11/13");
+  return fresh.ascii_load(complete) && matches_literal_rational_db(fresh);
+}
+
+bool
+db_text_rational_and_infinite_records_preserve_the_next_frame() {
+  Text_DB_Matrix empty(3), rational(0), singleton(2);
+  std::istringstream input("0\n2\n1/3 -5/7\n+inf 11/13\n1 -17/19 FRAME");
+  if (!empty.ascii_load(input) || !empty.OK() || empty.num_rows() != 0
+      || !rational.ascii_load(input) || !matches_literal_rational_db(rational)
+      || !singleton.ascii_load(input) || !singleton.OK()
+      || singleton.num_rows() != 1 || singleton[0][0] != mpq_class(-17, 19))
+    return false;
+  std::string frame;
+  return bool(input >> frame) && frame == "FRAME";
+}
+
+bool
+db_loaded_rationals_own_coefficients_across_replacement_and_destruction() {
+  Text_DB_Matrix survivor(0);
+  {
+    Text_DB_Matrix source(1);
+    std::istringstream first("2 1/3 -5/7 +inf 11/13");
+    if (!source.ascii_load(first) || !matches_literal_rational_db(source))
+      return false;
+    survivor = source;
+    const Text_DB_Matrix saved(source);
+    std::istringstream replacement("1 -17/19");
+    if (!source.ascii_load(replacement) || !source.OK()
+        || source.num_rows() != 1 || source[0][0] != mpq_class(-17, 19)
+        || !matches_literal_rational_db(saved)
+        || !matches_literal_rational_db(survivor))
+      return false;
+    // The copy must not share its finite GMP numerator/denominator storage.
+    assign_r(survivor[0][0], mpq_class(23, 29), ROUND_NOT_NEEDED);
+    if (!matches_literal_rational_db(saved))
+      return false;
+  }
+  return survivor.OK() && survivor.num_rows() == 2
+    && survivor[0][0] == mpq_class(23, 29)
+    && survivor[0][1] == mpq_class(-5, 7)
+    && is_plus_infinity(survivor[1][0])
+    && survivor[1][1] == mpq_class(11, 13);
+}
 }
 BEGIN_MAIN
   DO_TEST(growth_values);
@@ -470,4 +558,7 @@ BEGIN_MAIN
   DO_TEST(row_swap_reconstructs_donor);
   DO_TEST(row_equality_compares_length_before_coefficients);
   DO_TEST(matrix_text_rejects_missing_dimension_and_allows_fresh_recovery);
+  DO_TEST(db_text_rejects_each_incomplete_or_forbidden_payload_position);
+  DO_TEST(db_text_rational_and_infinite_records_preserve_the_next_frame);
+  DO_TEST(db_loaded_rationals_own_coefficients_across_replacement_and_destruction);
 END_MAIN
