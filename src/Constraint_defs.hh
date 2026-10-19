@@ -352,6 +352,14 @@ public:
 
   //! Sets the dimension of the vector space enclosing \p *this to
   //! \p space_dim .
+  /*!
+    Added variables have zero coefficients. When the dimension is decreased,
+    the coefficients of the removed higher-index variables are discarded,
+    and the retained coefficients may be normalized. This changes the
+    coefficient vector; it does not existentially quantify the removed
+    variables. For example, reducing \f$A+B=1\f$ to one dimension gives
+    \f$A=1\f$.
+  */
   void set_space_dimension(dimension_type space_dim);
 
   //! Swaps the coefficients of the variables \p v1 and \p v2 .
