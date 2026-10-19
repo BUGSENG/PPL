@@ -1212,6 +1212,134 @@ bool pip_incomplete_piecewise_decision_dump_prefixes_are_rejected() {
     && every_incomplete_solver_dump_prefix(problem);
 }
 
+// A pending cancellation stops solve() at its first normal checkpoint. The
+// resulting dump comes from a public operation, without edited tableau state.
+struct Pip_Serialization_Cancel : public Throwable {
+  mutable unsigned throws = 0;
+  void throw_me() const override {
+    ++throws;
+    throw *this;
+  }
+};
+struct Pip_Serialization_Abandon_Guard {
+  const Throwable* saved;
+  Pip_Serialization_Abandon_Guard() : saved(abandon_expensive_computations) {
+    abandon_expensive_computations = nullptr;
+  }
+  ~Pip_Serialization_Abandon_Guard() {
+    abandon_expensive_computations = saved;
+  }
+};
+
+bool
+interrupted_pip_dump(PIP_Problem& problem, PIP_Problem& restored,
+                     const char* required_sign) {
+  Pip_Serialization_Abandon_Guard guard;
+  const Pip_Serialization_Cancel request;
+  bool caught = false;
+  abandon_expensive_computations = &request;
+  try {
+    (void) problem.solve();
+  }
+  catch (const Pip_Serialization_Cancel&) {
+    caught = true;
+  }
+  abandon_expensive_computations = nullptr;
+  if (!caught || request.throws != 1 || !problem.OK())
+    return false;
+  std::ostringstream out;
+  problem.ascii_dump(out);
+  const std::string machine = out.str();
+  if (required_sign != nullptr && machine.find(required_sign) == string::npos)
+    return false;
+  const std::string sentinel("interrupted_pip_record_boundary");
+  std::istringstream in(machine + sentinel);
+  std::string trailing, extra;
+  if (!restored.ascii_load(in) || !restored.OK()
+      || !(in >> trailing) || trailing != sentinel || (in >> extra))
+    return false;
+  std::ostringstream again;
+  restored.ascii_dump(again);
+  return again.str() == machine;
+}
+
+bool
+interrupted_negative_ceiling_rows_roundtrip_before_resumption() {
+  auto original = pip_literal_ceiling_memory_model();
+  PIP_Problem restored;
+  return interrupted_pip_dump(original, restored, "NEGATIVE")
+    && check_serialized_samples(restored, 0)
+    && check_serialized_samples(original, 0);
+}
+
+bool
+interrupted_mixed_parameter_rows_roundtrip_before_branching() {
+  const Variable X(0), N(1), M(2);
+  Constraint_System rows;
+  rows.insert(X >= N-M);
+  PIP_Problem original(3, rows.begin(), rows.end(), Variables_Set(N, M));
+  PIP_Problem restored;
+  return interrupted_pip_dump(original, restored, "MIXED")
+    && check_serialized_samples(restored, 2)
+    && check_serialized_samples(original, 2);
+}
+
+bool
+interrupted_equality_rows_retain_integral_parity_regions() {
+  const Variable X(0), N(1);
+  Constraint_System rows;
+  rows.insert(2*X == N);
+  PIP_Problem original(2, rows.begin(), rows.end(), Variables_Set(N));
+  PIP_Problem restored;
+  return interrupted_pip_dump(original, restored, "NEGATIVE")
+    && check_serialized_samples(restored, 3)
+    && check_serialized_samples(original, 3);
+}
+
+bool
+interrupted_two_variable_ceilings_retain_both_optima() {
+  const Variable X(0), Y(1), N(2);
+  Constraint_System rows;
+  rows.insert(3*X >= N);
+  rows.insert(2*Y >= N+1);
+  PIP_Problem original(3, rows.begin(), rows.end(), Variables_Set(N));
+  PIP_Problem restored;
+  return interrupted_pip_dump(original, restored, "NEGATIVE")
+    && check_serialized_samples(restored, 1)
+    && check_serialized_samples(original, 1);
+}
+
+bool
+interrupted_pending_cut_retains_a_materialized_rounding_tree() {
+  const Variable X(0);
+  auto original = pip_literal_ceiling_memory_model();
+  if (!check_serialized_samples(original, 0))
+    return false;
+  original.add_constraint(X >= 2);
+  PIP_Problem restored;
+  return interrupted_pip_dump(original, restored, nullptr)
+    && check_serialized_samples(restored, 4)
+    && check_serialized_samples(original, 4);
+}
+
+bool
+interrupted_mixed_tree_owned_copy_outlives_the_original() {
+  const Variable X(0), N(1), M(2);
+  PIP_Problem owned;
+  {
+    Constraint_System rows;
+    rows.insert(X >= N-M);
+    PIP_Problem original(3, rows.begin(), rows.end(), Variables_Set(N, M));
+    PIP_Problem restored;
+    if (!interrupted_pip_dump(original, restored, "MIXED"))
+      return false;
+    owned = restored;
+  }
+  PIP_Problem copy(owned);
+  return check_serialized_samples(owned, 2)
+    && check_serialized_samples(copy, 2);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1254,4 +1382,10 @@ BEGIN_MAIN
   DO_TEST(pip_incomplete_constant_solution_dump_prefixes_are_rejected);
   DO_TEST(pip_incomplete_ceiling_solution_dump_prefixes_are_rejected);
   DO_TEST(pip_incomplete_piecewise_decision_dump_prefixes_are_rejected);
+  DO_TEST(interrupted_negative_ceiling_rows_roundtrip_before_resumption);
+  DO_TEST(interrupted_mixed_parameter_rows_roundtrip_before_branching);
+  DO_TEST(interrupted_equality_rows_retain_integral_parity_regions);
+  DO_TEST(interrupted_two_variable_ceilings_retain_both_optima);
+  DO_TEST(interrupted_pending_cut_retains_a_materialized_rounding_tree);
+  DO_TEST(interrupted_mixed_tree_owned_copy_outlives_the_original);
 END_MAIN
