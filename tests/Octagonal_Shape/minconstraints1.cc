@@ -1520,6 +1520,78 @@ reduction_unsigned_finite_bound_matches_word_infinity_sentinel() {
   return true;
 }
 
+// A redundant finite unary bound can hide a native strong-coherence overflow.
+// In u=sign*A, v=sign*B, w=sign*C the exact set is w<=u<=H, v<=3H.
+// The stored upper bounds 2H and 6H are finite, but their sum 8H overflows.
+// The earlier small unary self-sum 4H remains finite.
+// The non-box facet w-u<=0 does not connect the A and B components.
+template <typename T>
+bool
+unbounded_wedge_with_overflowing_unary_half_sum() {
+#if PPL_COEFFICIENT_BITS == 0
+  if constexpr (std::numeric_limits<T>::radix == 2
+                && std::numeric_limits<T>::max_exponent > 4) {
+    Coefficient h = 1;
+    mul_2exp_assign(h, h, std::numeric_limits<T>::max_exponent - 3);
+    bool ok = true;
+    for (bool reversed : {false, true}) {
+      const Variable A(reversed ? 1 : 0), B(reversed ? 0 : 1), C(2);
+      for (int sign : {-1, 1}) {
+        Octagonal_Shape<T> actual(3);
+        actual.add_constraint(sign*A <= h);
+        actual.add_constraint(sign*B <= 3*h);
+        actual.add_constraint(sign*(C-A) <= 0);
+        // The three rays generate the nonnegative slacks H-u, u-w and 3H-v.
+        Generator_System generators;
+        generators.insert(point(sign*h*(A+3*B+C)));
+        generators.insert(ray(-sign*(A+C)));
+        generators.insert(ray(-sign*C));
+        generators.insert(ray(-sign*B));
+        const C_Polyhedron expected(generators);
+        ok = check_native_boundary_exports(actual, expected, 3) && ok;
+        // A later dyadic cut keeps the same three-ray geometry and leaves
+        // the original independently owned wedge unchanged.
+        Octagonal_Shape<T> clipped(actual);
+        clipped.add_constraint(sign*B <= h/2);
+        Generator_System clipped_generators;
+        clipped_generators.insert(point(sign*h*(A+C) + sign*(h/2)*B));
+        clipped_generators.insert(ray(-sign*(A+C)));
+        clipped_generators.insert(ray(-sign*C));
+        clipped_generators.insert(ray(-sign*B));
+        ok = check_native_boundary_exports(clipped,
+               C_Polyhedron(clipped_generators), 3) && ok;
+        ok = C_Polyhedron(actual.constraints()) == expected
+          && actual.OK() && ok;
+      }
+    }
+    return ok;
+  }
+#endif // PPL_COEFFICIENT_BITS == 0
+  return true;
+}
+
+bool float_unbounded_wedge_unary_half_sum_overflow() {
+#if PPL_SUPPORTED_FLOAT
+  return unbounded_wedge_with_overflowing_unary_half_sum<float>();
+#else
+  return true;
+#endif // PPL_SUPPORTED_FLOAT
+}
+bool double_unbounded_wedge_unary_half_sum_overflow() {
+#if PPL_SUPPORTED_DOUBLE
+  return unbounded_wedge_with_overflowing_unary_half_sum<double>();
+#else
+  return true;
+#endif // PPL_SUPPORTED_DOUBLE
+}
+bool long_double_unbounded_wedge_unary_half_sum_overflow() {
+#if PPL_SUPPORTED_LONG_DOUBLE
+  return unbounded_wedge_with_overflowing_unary_half_sum<long_double>();
+#else
+  return true;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1567,4 +1639,7 @@ BEGIN_MAIN
   DO_TEST(reduction_large_later_unary_half_sum<long double>);
 #endif // PPL_SUPPORTED_LONG_DOUBLE
   DO_TEST(reduction_unsigned_finite_bound_matches_word_infinity_sentinel);
+  DO_TEST(float_unbounded_wedge_unary_half_sum_overflow);
+  DO_TEST(double_unbounded_wedge_unary_half_sum_overflow);
+  DO_TEST(long_double_unbounded_wedge_unary_half_sum_overflow);
 END_MAIN
