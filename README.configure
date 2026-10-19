@@ -1044,6 +1044,25 @@ independent rational models, rather than requiring a particular fast
 certificate to succeed.
 
 
+Some cold arithmetic tails are excluded by fixed dispatch constants. In
+assign_int_float() and assign_mpz_float(), round_direct(ROUND_UP) is always
+true because ROUND_DIRECT is ROUND_UP. Their subsequent ROUND_DOWN and
+source-versus-rounded-value fallback arms therefore have no current route;
+changing the ambient FPU mode does not change that enum comparison. This is
+separate from testing conversions in the supported rounding environment.
+
+Interval::refine_universal() checks for an empty receiver before dispatch.
+For NOT_EQUAL, the intervening inequality-only block does not execute or
+modify the receiver. The repeated empty-receiver return in that switch arm
+therefore cannot be reached after the first check has succeeded. Keep the
+raw counters; do not create an inconsistent interval to select the branch.
+
+The private Congruence_System::remove_rows() helper also has an unordered
+removal arm. Its only current PPL caller is Grid's suffix-dimension removal,
+which passes keep_sorted=true. No configure option or numerical input can
+select the false arm through that caller. This caller proof does not claim
+anything about the correctness of that unused arm.
+
 Constructor initializers can also produce more than one source coordinate
 for a single emitted constructor identity.  Check the actual mappings and
 declaration before interpreting each cold coordinate as another untouched
