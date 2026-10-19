@@ -364,6 +364,68 @@ complementary_relative_halfplanes_complete_an_affine_plane() {
   return check_pair(left, right, true, hull);
 }
 
+bool
+quadrant_and_extending_boundary_ray_have_inexact_halfplane_hull() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron quadrant(2), boundary(2), hull(2);
+  quadrant.add_constraint(A >= 0);
+  quadrant.add_constraint(B >= 0);
+  boundary.add_constraint(A <= 1);
+  boundary.add_constraint(B == 0);
+  hull.add_constraint(B >= 0);
+  // (-1,1) is the midpoint of the included points (-2,0) and (0,2).
+  // The opposite horizontal recession directions and the positive
+  // vertical ray generate the complete upper halfplane as the hull.
+  return subsumes(boundary, point(-2*A))
+    && subsumes(quadrant, point(2*B))
+    && omitted_witness(quadrant, boundary, hull, point(-A + B))
+    && check_pair(quadrant, boundary, false, hull);
+}
+
+bool
+quadrant_and_boundary_line_have_inexact_halfplane_hull() {
+  const Variable A(0), B(1);
+  Generator_System quadrant_gs, boundary_gs;
+  quadrant_gs.insert(point());
+  quadrant_gs.insert(ray(A));
+  quadrant_gs.insert(ray(B));
+  boundary_gs.insert(point());
+  boundary_gs.insert(line(A));
+  boundary_gs.set_space_dimension(2);
+  const NNC_Polyhedron quadrant(quadrant_gs), boundary(boundary_gs);
+  NNC_Polyhedron hull(2);
+  hull.add_constraint(B >= 0);
+  // Adding the full horizontal line to the quadrant allows every A
+  // at every nonnegative B. Their union still omits (-1,1).
+  return subsumes(boundary, point(-2*A))
+    && subsumes(quadrant, point(2*B))
+    && omitted_witness(quadrant, boundary, hull, point(-A + B))
+    && check_pair(quadrant, boundary, false, hull);
+}
+
+bool
+shared_lineality_preserves_the_missing_recession_wedge() {
+  const Variable A(0), B(1), C(2);
+  Generator_System quadrant_gs, boundary_gs;
+  quadrant_gs.insert(point());
+  quadrant_gs.insert(ray(A));
+  quadrant_gs.insert(ray(B));
+  quadrant_gs.insert(line(C));
+  boundary_gs.insert(point(A));
+  boundary_gs.insert(ray(-A));
+  boundary_gs.insert(line(C));
+  const NNC_Polyhedron quadrant(quadrant_gs), boundary(boundary_gs);
+  NNC_Polyhedron hull(3);
+  hull.add_constraint(B >= 0);
+  // This is the preceding two-dimensional union times a free C axis.
+  // A shared line does not fill the missing (-1,1,3), although the hull
+  // contains it as the midpoint of (-2,0,6) and (0,2,0).
+  return subsumes(boundary, point(-2*A + 6*C))
+    && subsumes(quadrant, point(2*B))
+    && omitted_witness(quadrant, boundary, hull, point(-A + B + 3*C))
+    && check_pair(quadrant, boundary, false, hull);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -383,4 +445,7 @@ BEGIN_MAIN
   DO_TEST(partial_unbounded_boundary_ray_is_not_an_exact_nnc_hull);
   DO_TEST(positive_axis_completes_the_punctured_quadrant);
   DO_TEST(complementary_relative_halfplanes_complete_an_affine_plane);
+  DO_TEST(quadrant_and_extending_boundary_ray_have_inexact_halfplane_hull);
+  DO_TEST(quadrant_and_boundary_line_have_inexact_halfplane_hull);
+  DO_TEST(shared_lineality_preserves_the_missing_recession_wedge);
 END_MAIN
