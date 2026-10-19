@@ -2118,9 +2118,6 @@ private:
   //! Removes all the constraints on variable \p v_id.
   void forget_all_octagonal_constraints(dimension_type v_id);
 
-  //! Removes all binary constraints on variable \p v_id.
-  void forget_binary_octagonal_constraints(dimension_type v_id);
-
   //! An helper function for the computation of affine relations.
   /*!
     For each variable index \c u_id (less than or equal to \p last_id

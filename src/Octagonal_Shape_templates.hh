@@ -6131,28 +6131,6 @@ Octagonal_Shape<T>
 
 template <typename T>
 void
-Octagonal_Shape<T>
-::forget_binary_octagonal_constraints(const dimension_type v_id) {
-  PPL_ASSERT(v_id < space_dim);
-  const dimension_type n_v = 2*v_id;
-  typename OR_Matrix<N>::row_iterator m_iter = matrix.row_begin() + n_v;
-  typename OR_Matrix<N>::row_reference_type r_v = *m_iter;
-  typename OR_Matrix<N>::row_reference_type r_cv = *(++m_iter);
-  for (dimension_type k = n_v; k-- > 0; ) {
-    assign_r(r_v[k], PLUS_INFINITY, ROUND_NOT_NEEDED);
-    assign_r(r_cv[k], PLUS_INFINITY, ROUND_NOT_NEEDED);
-  }
-  ++m_iter;
-  for (typename OR_Matrix<N>::row_iterator m_end = matrix.row_end();
-       m_iter != m_end; ++m_iter) {
-    typename OR_Matrix<N>::row_reference_type r = *m_iter;
-    assign_r(r[n_v], PLUS_INFINITY, ROUND_NOT_NEEDED);
-    assign_r(r[n_v + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
-  }
-}
-
-template <typename T>
-void
 Octagonal_Shape<T>::unconstrain(const Variable var) {
   // Dimension-compatibility check.
   const dimension_type var_id = var.id();
