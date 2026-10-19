@@ -104,16 +104,6 @@ Constraint::mark_as_not_necessarily_closed() {
   topology_ = NOT_NECESSARILY_CLOSED;
 }
 
-inline void
-Constraint::set_necessarily_closed() {
-  set_topology(NECESSARILY_CLOSED);
-}
-
-inline void
-Constraint::set_not_necessarily_closed() {
-  set_topology(NOT_NECESSARILY_CLOSED);
-}
-
 inline
 Constraint::Constraint(const Representation r)
   : expr(r),

@@ -623,11 +623,6 @@ private:
   //! Sets to \p x the topological kind of \p *this row.
   void set_topology(Topology x);
 
-  //! Sets to \p NECESSARILY_CLOSED the topological kind of \p *this row.
-  void set_necessarily_closed();
-
-  //! Sets to \p NOT_NECESSARILY_CLOSED the topological kind of \p *this row.
-  void set_not_necessarily_closed();
   //@} // Flags coercion methods
 
   //! Sets the dimension of the vector space enclosing \p *this to
