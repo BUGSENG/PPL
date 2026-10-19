@@ -4518,8 +4518,18 @@ Box<ITV>::ascii_dump(std::ostream& s) const {
   const dimension_type space_dim = space_dimension();
   s << "space_dim" << separator << space_dim;
   s << "\n";
-  for (dimension_type i = 0; i < space_dim;  ++i) {
-    seq[i].ascii_dump(s);
+  if (marked_empty() && space_dim != 0) {
+    // Coordinate payloads in a marked-empty box need not be initialized.
+    ITV canonical;
+    canonical.assign(UNIVERSE);
+    for (dimension_type i = 0; i < space_dim; ++i) {
+      canonical.ascii_dump(s);
+    }
+  }
+  else {
+    for (dimension_type i = 0; i < space_dim; ++i) {
+      seq[i].ascii_dump(s);
+    }
   }
 }
 
