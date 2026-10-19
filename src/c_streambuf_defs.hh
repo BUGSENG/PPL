@@ -186,9 +186,6 @@ private:
   virtual int cb_sync() {
     return 0;
   }
-  virtual int cb_flush() {
-    return 0;
-  }
 };
 
 #include "c_streambuf_inlines.hh"
