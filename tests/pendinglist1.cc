@@ -340,6 +340,43 @@ struct Test {
   bool (*run)();
 };
 
+
+bool
+embedded_postfix_traversal_preserves_old_positions_and_ownership() {
+  using List = I::EList<Node>;
+  unsigned destroyed = 0;
+  bool ok;
+  {
+    List list;
+    list.push_back(*new Node(1, destroyed));
+    list.push_back(*new Node(2, destroyed));
+    list.push_back(*new Node(3, destroyed));
+    List::iterator current = list.begin();
+    List::iterator first = current++;
+    List::iterator second = current++;
+    List::iterator third = current++;
+    ok = first->value == 1 && second->value == 2 && third->value == 3
+      && current == list.end() && destroyed == 0;
+    // Postdecrement from end returns the old sentinel, which is compared
+    // but never dereferenced, and moves current onto a real node.
+    const List::iterator old_end = current--;
+    ok = old_end == list.end() && current == third && ok;
+    const List::iterator old_third = current--;
+    const List::iterator old_second = current--;
+    ok = old_third == third && old_second == second && current == first
+      && node_order(list, std::array<unsigned, 3>{{1, 2, 3}}) && ok;
+    const List& observed = list;
+    List::const_iterator read = observed.begin();
+    List::const_iterator before = read++;
+    ok = before->value == 1 && read->value == 2 && ok;
+    read = observed.end();
+    const List::const_iterator sentinel = read--;
+    ok = sentinel == observed.end() && read->value == 3
+      && list.OK() && destroyed == 0 && ok;
+  }
+  return ok && destroyed == 3;
+}
+
 } // namespace
 
 int
@@ -349,6 +386,8 @@ main() {
     {"empty_overaligned_threshold_list", empty_overaligned_threshold_list},
     {"embedded_insert_and_erase", embedded_insert_and_erase},
     {"embedded_push_and_singleton", embedded_push_and_singleton},
+    {"embedded_postfix_traversal_preserves_old_positions_and_ownership",
+     embedded_postfix_traversal_preserves_old_positions_and_ownership},
     {"pending_sorted_recycling_and_references",
      pending_sorted_recycling_and_references},
     {"pending_active_and_free_destruction", pending_active_and_free_destruction},
