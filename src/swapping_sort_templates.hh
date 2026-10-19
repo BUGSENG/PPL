@@ -184,12 +184,6 @@ indirect_sort_and_unique(typename Sort_Comparer::size_type num_elems,
   return num_duplicates;
 }
 
-template <typename Iter>
-Iter
-swapping_unique(Iter first, Iter last) {
-  return swapping_unique(first, last, std::iter_swap<Iter, Iter>);
-}
-
 } // namespace Implementation
 
 } // namespace Parma_Polyhedra_Library
