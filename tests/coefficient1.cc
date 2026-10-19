@@ -1258,9 +1258,9 @@ bool native_exact_integer_placement_cells() {
           <Extended_Number_Policy, Checked_Number_Transparent_Policy<Native>>
             (slot.storage(), source, direction);
         slot.mark_live();
-        if (slot.storage() != value || !result_representable(status)
-            || result_class(status) != VC_NORMAL
-            || (result_relation(status) & VR_EQ) == 0
+        const Result expected_status = round_not_requested(direction)
+          ? V_LGE : V_EQ;
+        if (slot.storage() != value || status != expected_status
             || std::fegetround() != mode || source != Native(value))
           return false;
       }
@@ -1285,12 +1285,81 @@ bool native_delegated_integer_placement_cells() {
       slot.mark_live();
       // ROUND_IGNORE delegates to GMP's truncating native constructor.
       const int expected = numerator / 4;
-      const Result_Relation relation = numerator < 0 ? VR_LT : VR_GT;
-      if (slot.storage() != expected || !result_representable(status)
-          || result_class(status) != VC_NORMAL
-          || (result_relation(status) & relation) == 0
+      if (slot.storage() != expected || status != V_LGE
           || std::fegetround() != mode || source != Native(numerator)/Native(4))
         return false;
+    }
+  }
+  return true;
+}
+
+template <typename Native>
+bool native_fractional_integer_placement_cells(bool upward) {
+  struct Case { int numerator, floor, ceiling; };
+  // Literal integer-lattice oracles: the native inputs are exact quarters.
+  const Case cases[] = {{5, 1, 2}, {7, 1, 2}, {-5, -2, -1}, {-7, -2, -1}};
+  Placement_Environment environment;
+  if (!environment.valid()) return false;
+  bool ok = true;
+  for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
+    if (std::fesetround(mode) != 0) return false;
+    for (const Case& k : cases) {
+      volatile int staged = k.numerator;
+      Native source = Native(staged) / Native(4);
+      const int expected = upward ? k.ceiling : k.floor;
+      const Rounding_Dir direction = (upward ? ROUND_UP : ROUND_DOWN)
+        | ROUND_STRICT_RELATION;
+      Constructed_GMP_Slot<mpz_class> slot;
+      const Result status = Checked::construct_ext
+        <Extended_Number_Policy, Checked_Number_Transparent_Policy<Native>>
+          (slot.storage(), source, direction);
+      slot.mark_live();
+      // Result relations compare the exact input with the constructed value.
+      if (slot.storage() != expected || status != (upward ? V_LT : V_GT)
+          || std::fegetround() != mode
+          || source != Native(k.numerator)/Native(4)) {
+        nout << "native digits=" << std::numeric_limits<Native>::digits
+             << " numerator=" << k.numerator << " mode=" << mode
+             << " upward=" << upward << " expected=" << expected
+             << " actual=" << slot.storage()
+             << " status=" << static_cast<unsigned>(status) << std::endl;
+        ok = false;
+      }
+      source = Native(17);
+      if (slot.storage() != expected || source != Native(17))
+        ok = false;
+    }
+  }
+  return ok;
+}
+
+template <typename Native>
+bool native_signed_zero_integer_placement_cells() {
+  Placement_Environment environment;
+  if (!environment.valid()) return false;
+  for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
+    if (std::fesetround(mode) != 0) return false;
+    for (bool negative : {false, true}) {
+      volatile int staged = 0;
+      const Native zero = Native(staged);
+      const Native source = negative ? -zero : zero;
+      if (std::signbit(source) != negative) return false;
+      for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
+                                    ROUND_NOT_NEEDED,
+                                    ROUND_DOWN | ROUND_STRICT_RELATION,
+                                    ROUND_UP | ROUND_STRICT_RELATION}) {
+        Constructed_GMP_Slot<mpz_class> slot;
+        const Result status = Checked::construct_ext
+          <Extended_Number_Policy, Checked_Number_Transparent_Policy<Native>>
+            (slot.storage(), source, direction);
+        slot.mark_live();
+        const Result expected_status = round_not_requested(direction)
+          ? V_LGE : V_EQ;
+        if (slot.storage() != 0 || status != expected_status
+            || std::signbit(source) != negative
+            || std::fegetround() != mode)
+          return false;
+      }
     }
   }
   return true;
@@ -1392,6 +1461,9 @@ bool native_gmp_placement_family(unsigned family) {
     case 2: return native_integer_special_placement<Native>(1);
     case 3: return native_exact_integer_placement_cells<Native>();
     case 4: return native_delegated_integer_placement_cells<Native>();
+    case 8: return native_fractional_integer_placement_cells<Native>(false);
+    case 9: return native_fractional_integer_placement_cells<Native>(true);
+    case 10: return native_signed_zero_integer_placement_cells<Native>();
     default: return native_rational_boundary_placement_cells<Native>(family - 5);
     }
   };
@@ -1420,6 +1492,15 @@ bool exact_native_integer_placement_preserves_all_ambient_rounding_modes() {
 }
 bool delegated_native_integer_placement_has_the_lower_level_truncation() {
   return native_gmp_placement_family(4);
+}
+bool downward_fractional_integer_placement_matches_literal_floors() {
+  return native_gmp_placement_family(8);
+}
+bool upward_fractional_integer_placement_matches_literal_ceilings() {
+  return native_gmp_placement_family(9);
+}
+bool signed_zero_integer_placement_preserves_exactness_and_rounding_mode() {
+  return native_gmp_placement_family(10);
 }
 bool native_significand_boundaries_construct_exact_owned_rationals() {
   return native_gmp_placement_family(5);
@@ -1490,6 +1571,9 @@ BEGIN_MAIN
   DO_TEST(native_positive_infinity_placement_construction_of_integers);
   DO_TEST(exact_native_integer_placement_preserves_all_ambient_rounding_modes);
   DO_TEST(delegated_native_integer_placement_has_the_lower_level_truncation);
+  DO_TEST(downward_fractional_integer_placement_matches_literal_floors);
+  DO_TEST(upward_fractional_integer_placement_matches_literal_ceilings);
+  DO_TEST(signed_zero_integer_placement_preserves_exactness_and_rounding_mode);
   DO_TEST(native_significand_boundaries_construct_exact_owned_rationals);
   DO_TEST(native_small_boundaries_construct_exact_owned_rationals);
   DO_TEST(native_largest_boundaries_construct_exact_owned_rationals);
