@@ -777,6 +777,13 @@ infinity-abandonment branch. Check the conversion direction and full result
 class when identifying a missing branch, and test the exact coordinate hull
 to ensure that conservative temporary bounds preserve every feasible point.
 
+A positive function counter need not give every textual body line a line
+record. For example, an export of the global rational swap wrapper can record
+six calls but only a zero-length region at the mpq_swap macro call, omitting
+that call line from its LCOV DA records. Compare the bound JSON regions and
+LCOV records before interpreting such a gap. Function execution alone is not
+a new physical-line hit; retain the original exports and raw coordinates.
+
 Invariant-checking diagnostics are a distinct coverage category. For example,
 Polyhedron::OK() reports inconsistent topology, cache status, dimensions and
 saturation matrices. Its negative arms remain cold when the stated invariants
