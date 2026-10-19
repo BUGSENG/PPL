@@ -26,6 +26,81 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 struct Grid_Status_Test_Access {
+  // Check the predicate itself, rather than placing inconsistent flags in
+  // a domain or passing a forged record to its loader. Each of the nine
+  // assertions is constructed through its existing individual setter.
+  static bool exhaustive_conjunctions() {
+    typedef Grid::Status Status;
+    unsigned accepted = 0;
+    for (unsigned conjunction = 0; conjunction != 512; ++conjunction) {
+      const bool empty = conjunction & 1;
+      const bool constraints_current = conjunction & 2;
+      const bool generators_current = conjunction & 4;
+      const bool constraints_minimal = conjunction & 8;
+      const bool generators_minimal = conjunction & 16;
+      const bool constraints_saturation = conjunction & 32;
+      const bool generators_saturation = conjunction & 64;
+      const bool constraints_pending = conjunction & 128;
+      const bool generators_pending = conjunction & 256;
+      // Independent propositional specification of the documented rules:
+      // minimal implies current; saturation implies both current; at most
+      // one pending kind; pending implies both minimal and some saturation.
+      const bool expected = empty ? conjunction == 1
+        : (!constraints_minimal || constraints_current)
+          && (!generators_minimal || generators_current)
+          && (!(constraints_saturation || generators_saturation)
+              || (constraints_current && generators_current))
+          && !(constraints_pending && generators_pending)
+          && (!(constraints_pending || generators_pending)
+              || (constraints_minimal && generators_minimal
+                  && (constraints_saturation || generators_saturation)));
+      Status status;
+      if (empty)
+        status.set_empty();
+      if (constraints_current)
+        status.set_c_up_to_date();
+      if (generators_current)
+        status.set_g_up_to_date();
+      if (constraints_minimal)
+        status.set_c_minimized();
+      if (generators_minimal)
+        status.set_g_minimized();
+      if (constraints_saturation)
+        status.set_sat_c_up_to_date();
+      if (generators_saturation)
+        status.set_sat_g_up_to_date();
+      if (constraints_pending)
+        status.set_c_pending();
+      if (generators_pending)
+        status.set_g_pending();
+      std::ostringstream diagnostic;
+      bool actual;
+      {
+        // Restore cerr even if a future checker starts throwing.
+        struct Restore {
+          std::streambuf* previous;
+          ~Restore() { std::cerr.rdbuf(previous); }
+        } restore = {std::cerr.rdbuf(diagnostic.rdbuf())};
+        actual = status.OK();
+      }
+      bool diagnostic_matches = diagnostic.str().empty();
+#ifndef NDEBUG
+      diagnostic_matches = diagnostic_matches == expected;
+#endif // !defined(NDEBUG)
+      if (actual != expected || !diagnostic_matches) {
+        nout << "status conjunction=" << conjunction
+             << " expected=" << expected << " actual=" << actual
+             << " diagnostic=" << diagnostic.str() << std::endl;
+        return false;
+      }
+      accepted += actual;
+    }
+    // There are nine non-pending consistent current/minimal combinations,
+    // twelve more with saturation, six with one pending kind, and the
+    // distinct empty state. Their total also checks the enumeration itself.
+    return accepted == 28;
+  }
+
   static bool conjunctions() {
     typedef Grid::Status Status;
     Status status;
@@ -99,6 +174,11 @@ private_grid_status_zero_dimensional_reset_preserves_other_states() {
   return Grid_Status_Test_Access::reset_zero_dimensional_universe();
 }
 
+bool
+private_grid_status_checker_matches_every_documented_conjunction() {
+  return Grid_Status_Test_Access::exhaustive_conjunctions();
+}
+
 template <typename Domain>
 bool replaces_empty_domain_and_zero_dimensional_history() {
   const Variable A(0);
@@ -134,4 +214,5 @@ BEGIN_MAIN
   DO_TEST(grid_load_replaces_previous_empty_status);
   DO_TEST(private_grid_status_tests_conjunctions_of_legal_flags);
   DO_TEST(private_grid_status_zero_dimensional_reset_preserves_other_states);
+  DO_TEST(private_grid_status_checker_matches_every_documented_conjunction);
 END_MAIN

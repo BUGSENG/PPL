@@ -59,6 +59,8 @@ site: http://bugseng.com/products/ppl/ . */
     and <EM>generators minimized</EM>;
   - <EM>generators pending</EM> implies both <EM>congruences minimized</EM>
     and <EM>generators minimized</EM>;
+  - <EM>congruences pending</EM> or <EM>generators pending</EM>
+    implies at least one saturation matrix <EM>up-to-date</EM>;
   - <EM>congruences minimized</EM> implies <EM>congruences up-to-date</EM>;
   - <EM>generators minimized</EM> implies <EM>generators up-to-date</EM>;
   - <EM>congruences' saturation matrix up-to-date</EM> implies both
