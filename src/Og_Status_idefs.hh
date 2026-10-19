@@ -41,6 +41,8 @@ site: http://bugseng.com/products/ppl/ . */
   - <EM>empty</EM>: excludes any other assertion.
 */
 class Status {
+  friend struct Octagonal_Shape_Status_Test_Access;
+
 public:
   //! By default Status is the <EM>zero-dim universe</EM> assertion.
   Status();
