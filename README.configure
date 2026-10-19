@@ -650,6 +650,14 @@ sites separately from functions needing new tests, without removing
 them from the raw totals. A core-only report for src/ does not measure
 the foreign interfaces under interfaces/, including XSB Prolog.
 
+A useful private operation can also have direct unit tests through a
+narrowly named friend accessor. Such tests should construct valid states
+and check the operation's actual contract, without exposing public methods
+or changing access-control macros. Distinguish this direct unit coverage
+from execution through the public interface. Conversely, removal of an
+obsolete private operation changes the next build's mapped denominator;
+it is a code cleanup, not an additional function executed by tests.
+
 Some storage guards are excluded by coherent entry invariants as well.
 A DB_Matrix enters growth with equal row count and row width. Growth beyond
 its row capacity constructs a replacement and returns before the later
