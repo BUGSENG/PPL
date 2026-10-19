@@ -22,6 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <algorithm>
 #include <chrono>
+#include <memory>
+#include <utility>
 #include <future>
 #include <sstream>
 #include <thread>
@@ -126,6 +128,19 @@ public:
 private:
   std::thread& worker_;
   std::promise<void>& release_;
+};
+
+class Join_Worker {
+public:
+  explicit Join_Worker(std::thread& worker) : worker_(worker) {
+  }
+  ~Join_Worker() {
+    worker_.join();
+  }
+  Join_Worker(const Join_Worker&) = delete;
+  Join_Worker& operator=(const Join_Worker&) = delete;
+private:
+  std::thread& worker_;
 };
 
 struct Requested_Interruption {
@@ -260,6 +275,32 @@ normal_return_unregisters_before_the_worker_thread_exits() {
   return ready.get() == 37 && !interrupt_thread(worker, &throwable);
 }
 
+std::unique_ptr<int>
+transfer_owned_value(std::unique_ptr<int> value, int increment) {
+  *value += increment;
+  return value;
+}
+
+bool
+threadable_forwards_move_only_arguments_and_returns_their_ownership() {
+  auto value = std::make_unique<int>(10);
+  const int* const original = value.get();
+  std::promise<std::unique_ptr<int>> outcome;
+  std::future<std::unique_ptr<int>> result = outcome.get_future();
+  std::thread worker([&outcome](std::unique_ptr<int> input) {
+    try {
+      auto callback = make_threadable(transfer_owned_value);
+      outcome.set_value(callback(std::move(input), 7));
+    }
+    catch (...) {
+      outcome.set_exception(std::current_exception());
+    }
+  }, std::move(value));
+  Join_Worker lifetime(worker);
+  std::unique_ptr<int> returned = result.get();
+  return !value && returned.get() == original && *returned == 17;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -268,4 +309,5 @@ BEGIN_MAIN
   DO_TEST(unregistered_default_and_joined_threads_reject_interrupt_requests);
   DO_TEST(exception_unwinding_unregisters_before_the_worker_thread_exits);
   DO_TEST(normal_return_unregisters_before_the_worker_thread_exits);
+  DO_TEST(threadable_forwards_move_only_arguments_and_returns_their_ownership);
 END_MAIN
