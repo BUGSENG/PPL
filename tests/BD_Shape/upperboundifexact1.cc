@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <algorithm>
+#include <array>
 #include <limits>
 #include <type_traits>
 #include <initializer_list>
@@ -1002,6 +1004,248 @@ join_scaled_rational_slacks_preserve_gap_sign() {
     1, 2, 1, 1, 3, 2, 2, 3, 1, 3, false);
 }
 
+// For U = X union Y, H = cl(conv(U)) and exact DBM join J, we have
+// U subseteq H subseteq J. Thus J = U iff H = U and J = H. The public
+// C_Polyhedron exact-hull test uses the active BFT algorithm; the ordinary
+// rational BD operation uses BHZ09. Build their inputs independently from
+// the original constraints, and also check literal hulls and decisions below.
+bool
+check_exact_polyhedral_reference(const char* label, dimension_type dimension,
+                                const Constraint_System& left_cs,
+                                const Constraint_System& right_cs,
+                                const Constraint_System& literal_join_cs,
+                                bool literal_exact) {
+  C_Polyhedron left_model(dimension), right_model(dimension);
+  C_Polyhedron literal_join(dimension);
+  left_model.add_constraints(left_cs);
+  right_model.add_constraints(right_cs);
+  literal_join.add_constraints(literal_join_cs);
+
+  // Keep these independent of the receivers used for the public exact joins:
+  // reading the oracle or J must not warm those receivers' DBM caches.
+  BD_Shape<mpq_class> join(dimension), join_donor(dimension);
+  join.add_constraints(left_cs);
+  join_donor.add_constraints(right_cs);
+  join.upper_bound_assign(join_donor);
+  if (C_Polyhedron(join) != literal_join || !join.OK())
+    return false;
+
+  for (bool reverse : {false, true}) {
+    const Constraint_System& receiver_cs = reverse ? right_cs : left_cs;
+    const Constraint_System& donor_cs = reverse ? left_cs : right_cs;
+    const C_Polyhedron& receiver_model = reverse ? right_model : left_model;
+    const C_Polyhedron& donor_model = reverse ? left_model : right_model;
+    C_Polyhedron exact_hull(receiver_model);
+    const bool convex_union = exact_hull.poly_hull_assign_if_exact(donor_model);
+    const bool expected = convex_union && exact_hull == C_Polyhedron(join);
+    if (expected != literal_exact || !exact_hull.OK())
+      return false;
+
+    for (unsigned history = 0; history != 3; ++history) {
+      BD_Shape<mpq_class> receiver(dimension), donor(dimension);
+      receiver.add_constraints(receiver_cs);
+      donor.add_constraints(donor_cs);
+      if (history == 1) {
+        (void) receiver.constraints();
+        (void) donor.is_empty();
+      }
+      else if (history == 2) {
+        (void) receiver.minimized_constraints();
+        (void) donor.minimized_constraints();
+      }
+      const bool accepted = receiver.upper_bound_assign_if_exact(donor);
+      if (accepted != expected
+          || C_Polyhedron(receiver) != (expected ? literal_join : receiver_model)
+          || C_Polyhedron(donor) != donor_model
+          || receiver.space_dimension() != dimension
+          || donor.space_dimension() != dimension
+          || !receiver.OK() || !donor.OK()) {
+        nout << label << ": reverse=" << reverse << ", history=" << history
+             << ", expected=" << expected << ", accepted=" << accepted << '\n';
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+exact_polyhedral_reference_handles_empty_and_zero_dimensional_sets() {
+  Constraint_System empty, universe;
+  empty.insert(Linear_Expression(0) == 1);
+  // There are exactly two zero-dimensional sets: empty and the singleton ().
+  bool ok = check_exact_polyhedral_reference("empty zero-dimensional pair", 0,
+                                             empty, empty, empty, true);
+  ok &= check_exact_polyhedral_reference("left zero-dimensional identity", 0,
+                                        empty, universe, universe, true);
+  ok &= check_exact_polyhedral_reference("right zero-dimensional identity", 0,
+                                        universe, empty, universe, true);
+  ok &= check_exact_polyhedral_reference("zero-dimensional singleton pair", 0,
+                                        universe, universe, universe, true);
+  const Variable A(0), B(1), C(2);
+  Constraint_System ray;
+  ray.insert(A-B == 1);
+  ray.insert(C >= 0);
+  // The nonempty operand is an affine plane with one independent half-axis.
+  ok &= check_exact_polyhedral_reference("left positive-dimensional identity", 3,
+                                        empty, ray, ray, true);
+  ok &= check_exact_polyhedral_reference("right positive-dimensional identity", 3,
+                                        ray, empty, ray, true);
+  ok &= check_exact_polyhedral_reference("empty positive-dimensional pair", 3,
+                                        empty, empty, empty, true);
+  return ok;
+}
+
+bool
+exact_polyhedral_reference_certifies_interval_contacts_and_gaps() {
+  const Variable A(0);
+  struct Interval_Pair {
+    int left_lower, left_upper, right_lower, right_upper;
+    bool exact;
+  };
+  // Endpoints are divided by two. Containment, overlap, contact and equality
+  // cover the full interval hull; the fourth pair omits A=0 from its hull.
+  const std::array<Interval_Pair, 5> cases = {{
+    {-4, 4, -1, 1, true},
+    {-3, 1, -1, 3, true},
+    {-3, 0, 0, 3, true},
+    {-3, -1, 1, 3, false},
+    {-1, 1, -1, 1, true}
+  }};
+  bool ok = true;
+  for (const auto& item : cases) {
+    Constraint_System left, right, hull;
+    left.insert(2*A >= item.left_lower);
+    left.insert(2*A <= item.left_upper);
+    right.insert(2*A >= item.right_lower);
+    right.insert(2*A <= item.right_upper);
+    hull.insert(2*A >= std::min(item.left_lower, item.right_lower));
+    hull.insert(2*A <= std::max(item.left_upper, item.right_upper));
+    ok &= check_exact_polyhedral_reference("dyadic interval pair", 1,
+                                          left, right, hull, item.exact);
+  }
+  return ok;
+}
+
+bool
+exact_polyhedral_reference_checks_relational_facets() {
+  const Variable A(0), B(1);
+  Constraint_System frame;
+  frame.insert(A-B >= -2);
+  frame.insert(A-B <= 2);
+  // Simultaneous translation of A and B is free; only q=A-B matters.
+  Constraint_System left(frame), right(frame);
+  left.insert(A-B <= 0);
+  right.insert(A-B >= 0);
+  bool ok = check_exact_polyhedral_reference("relational facet contact", 2,
+                                             left, right, frame, true);
+  left = frame;
+  right = frame;
+  left.insert(A-B <= 1);
+  right.insert(A-B >= -1);
+  ok &= check_exact_polyhedral_reference("relational facet overlap", 2,
+                                        left, right, frame, true);
+  left = frame;
+  right = frame;
+  left.insert(A-B <= -1);
+  right.insert(A-B >= 1);
+  // q=0 is the midpoint of q=-1 and q=1 and belongs to neither input.
+  ok &= check_exact_polyhedral_reference("relational facet gap", 2,
+                                        left, right, frame, false);
+  return ok;
+}
+
+bool
+exact_polyhedral_reference_checks_unbounded_shared_axes() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System frame;
+  frame.insert(C-B == 1);
+  Constraint_System left(frame), right(frame);
+  left.insert(A <= 0);
+  right.insert(A >= 0);
+  // The two closed halfspaces cover their common unbounded affine plane.
+  bool ok = check_exact_polyhedral_reference("unbounded halfspace cover", 3,
+                                             left, right, frame, true);
+  left = frame;
+  right = frame;
+  left.insert(A <= -1);
+  right.insert(A >= 1);
+  // Fixing B=0,C=1 leaves the same literal one-dimensional gap in A.
+  ok &= check_exact_polyhedral_reference("unbounded halfspace gap", 3,
+                                        left, right, frame, false);
+  Constraint_System x_halfspace, y_halfspace, universe;
+  x_halfspace.insert(A <= 0);
+  y_halfspace.insert(B <= 0);
+  // (-1,2) and (2,-1) belong to the respective inputs. Their midpoint
+  // (1/2,1/2) lies outside both; the DBM hull is the whole plane.
+  ok &= check_exact_polyhedral_reference("independent halfspace gap", 2,
+                                        x_halfspace, y_halfspace, universe, false);
+  return ok;
+}
+
+bool
+exact_polyhedral_reference_checks_lower_dimensional_models() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System frame;
+  frame.insert(A-B == 1);
+  frame.insert(B-C == 2);
+  frame.insert(C >= -2);
+  frame.insert(C <= 2);
+  Constraint_System left(frame), right(frame);
+  left.insert(C <= 0);
+  right.insert(C >= 0);
+  // Along (A,B,C)=(t+3,t+2,t), the two segments meet exactly at t=0.
+  bool ok = check_exact_polyhedral_reference("rank-one affine contact", 3,
+                                             left, right, frame, true);
+  left = frame;
+  right = frame;
+  left.insert(C <= -1);
+  right.insert(C >= 1);
+  // The point (3,2,0) is the omitted midpoint along that same line.
+  ok &= check_exact_polyhedral_reference("rank-one affine gap", 3,
+                                        left, right, frame, false);
+  Constraint_System first_line, second_line, strip;
+  first_line.insert(A-B == 0);
+  second_line.insert(A-B == 1);
+  strip.insert(A-B >= 0);
+  strip.insert(A-B <= 1);
+  // (0,0) and (1,0) are on the two parallel lines, but (1/2,0) is not.
+  ok &= check_exact_polyhedral_reference("parallel affine lines", 2,
+                                        first_line, second_line, strip, false);
+  return ok;
+}
+
+bool
+exact_polyhedral_reference_separates_closed_hull_from_dbm_hull() {
+  const Variable A(0), B(1);
+  Constraint_System left, right, dbm_hull;
+  left.insert(A == 0);
+  left.insert(B == 0);
+  right.insert(A == 1);
+  right.insert(B == 2);
+  // The independent DB coordinates are A and B-A, both ranging over [0,1].
+  dbm_hull.insert(A >= 0);
+  dbm_hull.insert(A <= 1);
+  dbm_hull.insert(B-A >= 0);
+  dbm_hull.insert(B-A <= 1);
+  Generator_System segment_generators;
+  segment_generators.insert(point(0*A+0*B));
+  segment_generators.insert(point(A+2*B));
+  const C_Polyhedron literal_segment(segment_generators);
+  C_Polyhedron literal_dbm_hull(2);
+  literal_dbm_hull.add_constraints(dbm_hull);
+  C_Polyhedron off_segment(2, EMPTY);
+  off_segment.add_generator(point(B));
+  // (0,1) belongs to the DBM parallelogram but not to the segment B=2*A.
+  // Thus convex hull and DBM hull differ even though both contain the inputs.
+  bool ok = literal_dbm_hull.contains(off_segment)
+    && literal_segment.is_disjoint_from(off_segment)
+    && literal_dbm_hull != literal_segment;
+  ok &= check_exact_polyhedral_reference("singleton hull distinction", 2,
+                                        left, right, dbm_hull, false);
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1038,4 +1282,10 @@ BEGIN_MAIN
   DO_TEST(join_touching_intervals_has_zero_equal_slack);
   DO_TEST(join_overlapping_intervals_has_negative_equal_slack);
   DO_TEST(join_scaled_rational_slacks_preserve_gap_sign);
+  DO_TEST(exact_polyhedral_reference_handles_empty_and_zero_dimensional_sets);
+  DO_TEST(exact_polyhedral_reference_certifies_interval_contacts_and_gaps);
+  DO_TEST(exact_polyhedral_reference_checks_relational_facets);
+  DO_TEST(exact_polyhedral_reference_checks_unbounded_shared_axes);
+  DO_TEST(exact_polyhedral_reference_checks_lower_dimensional_models);
+  DO_TEST(exact_polyhedral_reference_separates_closed_hull_from_dbm_hull);
 END_MAIN
