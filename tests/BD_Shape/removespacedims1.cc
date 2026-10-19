@@ -369,6 +369,51 @@ test11() {
   return ok;
 }
 
+bool
+empty_dimension_removal_preserves_lazy_and_reduced_affine_bands() {
+  using Shape = BD_Shape<mpq_class>;
+  const Variable A(0), B(1), C(2), D(3);
+  Shape source(4);
+  source.add_constraint(A - B == 2);
+  source.add_constraint(C - B >= 1);
+  source.add_constraint(C - B <= 3);
+  C_Polyhedron literal(4, EMPTY);
+  literal.add_generator(point(2*A + C));
+  literal.add_generator(point(2*A + 3*C));
+  literal.add_generator(line(A + B + C));
+  literal.add_generator(line(D));
+  const Variables_Set none;
+  for (unsigned history = 0; history != 3; ++history) {
+    Shape actual(source);
+    if (history == 1)
+      (void) actual.minimized_constraints();
+    else if (history == 2) {
+      Shape cached(source);
+      (void) cached.constraints();
+      actual = cached;
+    }
+    const Shape saved(actual);
+    const dimension_type dimension = actual.space_dimension();
+    actual.remove_space_dimensions(none);
+    actual.remove_space_dimensions(none);
+    if (actual.space_dimension() != dimension || actual != saved
+        || C_Polyhedron(actual.constraints()) != literal || !actual.OK())
+      return false;
+  }
+  // Empty removal is also the only legal removal in zero dimensions.
+  for (dimension_type dimension : {dimension_type(0), dimension_type(3)}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      Shape actual(dimension, kind);
+      const Shape saved(actual);
+      actual.remove_space_dimensions(none);
+      if (actual != saved || actual.space_dimension() != dimension
+          || !actual.OK())
+        return false;
+    }
+  }
+  return C_Polyhedron(source.constraints()) == literal && source.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -383,4 +428,5 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(test11);
+  DO_TEST(empty_dimension_removal_preserves_lazy_and_reduced_affine_bands);
 END_MAIN
