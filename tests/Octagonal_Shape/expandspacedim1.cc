@@ -277,6 +277,86 @@ test10() {
   return false;
 }
 
+bool
+check_exact_signed_expansion_and_fold(const Octagonal_Shape<mpq_class>& source,
+                                      Variable variable, dimension_type added,
+                                      const C_Polyhedron& expanded_literal,
+                                      const C_Polyhedron& original_literal,
+                                      dimension_type expanded_affine_dimension) {
+  using Shape = Octagonal_Shape<mpq_class>;
+  const Shape saved_source(source);
+  for (unsigned history = 0; history != 3; ++history) {
+    Shape actual(source);
+    if (history == 1)
+      (void) actual.minimized_constraints();
+    else if (history == 2) {
+      Shape cached(source);
+      (void) cached.constraints();
+      actual = cached;
+    }
+    actual.expand_space_dimension(variable, added);
+    const Constraint_System minimized = actual.minimized_constraints();
+    C_Polyhedron exported(actual.space_dimension());
+    exported.add_constraints(minimized);
+    if (exported != expanded_literal
+        || actual.affine_dimension() != expanded_affine_dimension || !actual.OK())
+      return false;
+    Shape folded(actual);
+    Variables_Set copies;
+    for (dimension_type i = source.space_dimension();
+         i != actual.space_dimension(); ++i)
+      copies.insert(Variable(i));
+    folded.fold_space_dimensions(copies, variable);
+    if (folded.space_dimension() != source.space_dimension()
+        || C_Polyhedron(folded.constraints()) != original_literal || !folded.OK()
+        || C_Polyhedron(actual.constraints()) != expanded_literal)
+      return false;
+  }
+  return source == saved_source && source.OK()
+    && C_Polyhedron(source.constraints()) == original_literal;
+}
+
+bool
+expanded_signed_band_copies_have_independent_offsets() {
+  const Variable A(0), B(1), C(2), D(3);
+  Octagonal_Shape<mpq_class> source(2);
+  source.add_constraint(A + B >= 1);
+  source.add_constraint(A + B <= 3);
+  C_Polyhedron original(2, EMPTY), expanded(4, EMPTY);
+  original.add_generator(point(A));
+  original.add_generator(point(3*A));
+  original.add_generator(line(-A + B));
+  for (int a : {1, 3})
+    for (int c : {1, 3})
+      for (int d : {1, 3})
+        expanded.add_generator(point(a*A + c*C + d*D));
+  expanded.add_generator(line(-A + B - C - D));
+  // Each of A+B, C+B and D+B chooses its offset in [1,3].
+  // These copies need not coincide, despite sharing a signed counterpart.
+  return check_exact_signed_expansion_and_fold(source, A, 2,
+                                               expanded, original, 4);
+}
+
+bool
+expanded_signed_equality_forces_a_copy_to_coincide() {
+  const Variable A(0), B(1), C(2), D(3);
+  Octagonal_Shape<mpq_class> source(3);
+  source.add_constraint(A + B == 2);
+  source.add_constraint(A - C >= 1);
+  source.add_constraint(A - C <= 3);
+  C_Polyhedron original(3, EMPTY), expanded(4, EMPTY);
+  original.add_generator(point(A + B));
+  original.add_generator(point(3*A - B));
+  original.add_generator(line(A - B + C));
+  expanded.add_generator(point(A + B + D));
+  expanded.add_generator(point(3*A - B + 3*D));
+  expanded.add_generator(line(A - B + C + D));
+  // A+B=2 is copied to D+B=2, hence D=A. The free signed
+  // translation and the interval A-C in [1,3] give affine dimension two.
+  return check_exact_signed_expansion_and_fold(source, A, 1,
+                                               expanded, original, 2);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -290,4 +370,6 @@ BEGIN_MAIN
   DO_TEST(test08);
   DO_TEST(test09);
   DO_TEST(test10);
+  DO_TEST(expanded_signed_band_copies_have_independent_offsets);
+  DO_TEST(expanded_signed_equality_forces_a_copy_to_coincide);
 END_MAIN
