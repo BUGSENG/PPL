@@ -296,13 +296,6 @@ PPL::Generator::sign_normalize() {
   }
 }
 
-bool
-PPL::Generator::check_strong_normalized() const {
-  Generator tmp = *this;
-  tmp.strong_normalize();
-  return compare(*this, tmp) == 0;
-}
-
 PPL_TLS const PPL::Generator* PPL::Generator::zero_dim_point_p = nullptr;
 PPL_TLS const PPL::Generator* PPL::Generator::zero_dim_closure_point_p = nullptr;
 

@@ -651,12 +651,6 @@ private:
   */
   void strong_normalize();
 
-  /*! \brief
-    Returns <CODE>true</CODE> if and only if the coefficients are
-    strongly normalized.
-  */
-  bool check_strong_normalized() const;
-
   //! Linearly combines \p *this with \p y so that i-th coefficient is 0.
   /*!
     \param y

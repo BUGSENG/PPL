@@ -710,12 +710,6 @@ private:
   void strong_normalize();
 
   /*! \brief
-    Returns <CODE>true</CODE> if and only if the coefficients are
-    strongly normalized.
-  */
-  bool check_strong_normalized() const;
-
-  /*! \brief
     Builds a new copy of the zero-dimension space constraint
     \f$\epsilon \geq 0\f$ (used to implement NNC polyhedra).
   */

@@ -253,13 +253,6 @@ PPL::Constraint::sign_normalize() {
   }
 }
 
-bool
-PPL::Constraint::check_strong_normalized() const {
-  Constraint tmp = *this;
-  tmp.strong_normalize();
-  return compare(*this, tmp) == 0;
-}
-
 PPL_TLS const PPL::Constraint* PPL::Constraint::zero_dim_false_p = nullptr;
 PPL_TLS const PPL::Constraint* PPL::Constraint::zero_dim_positivity_p = nullptr;
 PPL_TLS const PPL::Constraint* PPL::Constraint::epsilon_geq_zero_p = nullptr;

@@ -710,12 +710,6 @@ private:
   void strong_normalize();
 
   /*! \brief
-    Returns <CODE>true</CODE> if and only if the coefficients are
-    strongly normalized.
-  */
-  bool check_strong_normalized() const;
-
-  /*! \brief
     A print function, with fancy, more human-friendly output.
 
     This is used by operator<<().
