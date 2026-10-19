@@ -267,12 +267,6 @@ private:
     //! The possibly shared, embedded pointset.
     PSET pset;
 
-    /*! \brief
-      Builds a new representation by creating a pointset
-      of the specified kind, in the specified vector space.
-    */
-    Rep(dimension_type num_dimensions, Degenerate_Element kind);
-
     //! Builds a new representation by copying the pointset \p p.
     Rep(const PSET& p);
 
