@@ -650,6 +650,18 @@ sites separately from functions needing new tests, without removing
 them from the raw totals. A core-only report for src/ does not measure
 the foreign interfaces under interfaces/, including XSB Prolog.
 
+Some storage guards are excluded by coherent entry invariants as well.
+A DB_Matrix enters growth with equal row count and row width. Growth beyond
+its row capacity constructs a replacement and returns before the later
+column-growth block. Shrinking cannot enter that block either. Its later
+capacity-exhausted arms therefore have no route from a coherent matrix;
+this argument does not promise a reusable value after an arbitrary exception.
+Likewise, CO_Tree's only move_data_from caller is the shrinking path of erase,
+which handles the last element separately and moves the donor before
+removing an element. The donor at that call is nonempty. Retain these guards
+and their raw counters, separately from supported allocation-failure paths
+and from invalid-state invariant diagnostics.
+
 Some arithmetic paths depend on native widths: the GMP bridges use a
 different implementation when long long is wider than long. Record those
 widths and GMP_NUMB_BITS with the results. Testing that alternative requires
