@@ -109,8 +109,163 @@ test01() {
   return true;
 }
 
+
+// This guard also releases and joins a worker if readiness reports an
+// initialization exception. Every wait below has a matching lifetime guard.
+class Release_And_Join {
+public:
+  Release_And_Join(std::thread& worker, std::promise<void>& release)
+    : worker_(worker), release_(release) {
+  }
+  ~Release_And_Join() {
+    release_.set_value();
+    worker_.join();
+  }
+  Release_And_Join(const Release_And_Join&) = delete;
+  Release_And_Join& operator=(const Release_And_Join&) = delete;
+private:
+  std::thread& worker_;
+  std::promise<void>& release_;
+};
+
+struct Requested_Interruption {
+};
+
+struct Lifecycle_Exception {
+};
+
+struct Lifecycle_Throwable : public Throwable {
+  void throw_me() const override {
+    throw Requested_Interruption();
+  }
+};
+
+bool
+registered_interrupt_is_delivered_after_a_synchronized_request() {
+  std::promise<void> entered;
+  std::future<void> ready = entered.get_future();
+  std::promise<void> release;
+  std::future<void> released = release.get_future();
+  std::promise<bool> outcome;
+  std::future<bool> result = outcome.get_future();
+  Lifecycle_Throwable throwable;
+  std::thread worker([&]() {
+    bool callback_started = false;
+    try {
+      auto callback = make_interruptible([&]() {
+        callback_started = true;
+        entered.set_value();
+        released.get();
+        maybe_abandon();
+        return false;
+      });
+      outcome.set_value(callback());
+    }
+    catch (...) {
+      const std::exception_ptr error = std::current_exception();
+      if (!callback_started)
+        entered.set_exception(error);
+      outcome.set_exception(error);
+    }
+  });
+  bool requested;
+  {
+    Release_And_Join lifetime(worker, release);
+    ready.get();
+    requested = interrupt_thread(worker, &throwable);
+  }
+  bool caught = false;
+  try {
+    (void) result.get();
+  }
+  catch (const Requested_Interruption&) {
+    caught = true;
+  }
+  return requested && caught;
+}
+
+bool
+unregistered_default_and_joined_threads_reject_interrupt_requests() {
+  std::thread absent;
+  Lifecycle_Throwable throwable;
+  if (interrupt_thread(absent, &throwable))
+    return false;
+  std::promise<void> entered;
+  std::future<void> ready = entered.get_future();
+  std::promise<void> release;
+  std::future<void> released = release.get_future();
+  std::thread worker([&]() {
+    entered.set_value();
+    released.get();
+  });
+  bool unregistered;
+  {
+    Release_And_Join lifetime(worker, release);
+    ready.get();
+    unregistered = !interrupt_thread(worker, &throwable);
+  }
+  return unregistered && !interrupt_thread(worker, &throwable);
+}
+
+bool
+exception_unwinding_unregisters_before_the_worker_thread_exits() {
+  std::promise<bool> finished;
+  std::future<bool> ready = finished.get_future();
+  std::promise<void> release;
+  std::future<void> released = release.get_future();
+  std::thread worker([&]() {
+    bool caught = false;
+    try {
+      auto callback = make_interruptible([]() {
+        throw Lifecycle_Exception();
+      });
+      callback();
+    }
+    catch (const Lifecycle_Exception&) {
+      caught = true;
+    }
+    catch (...) {
+    }
+    // The callable and both of its RAII guards have unwound, but the
+    // thread remains alive until the controlling thread releases it.
+    finished.set_value(caught);
+    released.get();
+  });
+  Release_And_Join lifetime(worker, release);
+  Lifecycle_Throwable throwable;
+  return ready.get() && !interrupt_thread(worker, &throwable);
+}
+
+bool
+normal_return_unregisters_before_the_worker_thread_exits() {
+  std::promise<int> finished;
+  std::future<int> ready = finished.get_future();
+  std::promise<void> release;
+  std::future<void> released = release.get_future();
+  std::thread worker([&]() {
+    try {
+      auto callback = make_interruptible([]() {
+        maybe_abandon();
+        return 37;
+      });
+      finished.set_value(callback());
+    }
+    catch (...) {
+      finished.set_exception(std::current_exception());
+    }
+    released.get();
+  });
+  Release_And_Join lifetime(worker, release);
+  Lifecycle_Throwable throwable;
+  return ready.get() == 37 && !interrupt_thread(worker, &throwable);
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(test01);
+  DO_TEST(registered_interrupt_is_delivered_after_a_synchronized_request);
+  DO_TEST(unregistered_default_and_joined_threads_reject_interrupt_requests);
+  DO_TEST(exception_unwinding_unregisters_before_the_worker_thread_exits);
+  DO_TEST(normal_return_unregisters_before_the_worker_thread_exits);
 END_MAIN
