@@ -820,6 +820,12 @@ can still test replacement, ownership, record boundaries and rejection of
 malformed input.  After a failed load, do not assume an unchanged object
 unless the loader documents that guarantee.
 
+Exact GMP oracles must respect the rational canonical-form precondition too.
+A two-integer mpq_class constructor can retain 8/4 without reducing it, while
+ordinary equality assumes canonical operands. Normalize mathematical oracle
+fractions before equality tests or assignment to raw checked-rational values.
+Unreduced component pairs belong in tests of the canonicality predicate itself.
+
 PIP row-sign serialization also depends on when a genuine dump is produced.
 A pending cancellation can interrupt solve() at its first normal checkpoint,
 after tableau admission and before feasibility pivots or parameter branching.
