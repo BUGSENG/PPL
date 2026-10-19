@@ -2583,19 +2583,6 @@ private:
 
   /*! \brief
     Adds given constraints and builds minimized corresponding generators
-    or vice versa.
-  */
-  // Detailed Doxygen comment to be found in file minimize.cc.
-  template <typename Source_Linear_System1, typename Source_Linear_System2,
-            typename Dest_Linear_System>
-  static bool add_and_minimize(bool con_to_gen,
-                               Source_Linear_System1& source1,
-                               Dest_Linear_System& dest,
-                               Bit_Matrix& sat,
-                               const Source_Linear_System2& source2);
-
-  /*! \brief
-    Adds given constraints and builds minimized corresponding generators
     or vice versa. The given constraints are in \p source.
   */
   // Detailed Doxygen comment to be found in file minimize.cc.
