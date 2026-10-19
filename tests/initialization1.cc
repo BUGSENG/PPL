@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <array>
 #include <exception>
 #include <iostream>
+#include <type_traits>
 
 using namespace Parma_Polyhedra_Library;
 
@@ -187,14 +188,21 @@ thread_initialize_preserves_active_thread_state() {
   const unsigned saved_precision = irrational_precision();
   Variable::output_function_type* const saved_output
     = Variable::get_output_function();
-  const Coefficient* const zero = &Coefficient_zero();
+  // Only reference-returning coefficients expose a storage identity.
+  const auto identity = [](auto&& value) -> const Coefficient* {
+    if constexpr (std::is_lvalue_reference<decltype(value)>::value)
+      return &value;
+    else
+      return nullptr;
+  };
+  const Coefficient* const zero = identity(Coefficient_zero());
   set_irrational_precision(96);
   Variable::set_output_function(thread_local_variable_name);
   thread_initialize();
   thread_initialize();
   const bool retained = irrational_precision() == 96
     && Variable::get_output_function() == thread_local_variable_name
-    && &Coefficient_zero() == zero;
+    && identity(Coefficient_zero()) == zero;
   Variable::set_output_function(saved_output);
   set_irrational_precision(saved_precision);
   return retained && coefficient_and_expression_constants()
