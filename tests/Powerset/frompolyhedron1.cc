@@ -712,6 +712,120 @@ test21() {
   return ok;
 }
 
+// Direct NNC inputs exercise the constructor overload, including its
+// complexity-limited path. Literal expected sets do not use that conversion.
+bool
+nnc_complexity_limits_preserve_strict_correlated_identity() {
+  const Variable A(0), B(1), C(2);
+  NNC_Polyhedron source(3);
+  source.add_constraint(2*A - 2*B > 1);
+  source.add_constraint(B >= 0);
+  source.add_constraint(3*B <= 1);
+  NNC_Polyhedron literal(3);
+  literal.add_constraint(2*A - 2*B > 1);
+  literal.add_constraint(B >= 0);
+  literal.add_constraint(3*B <= 1);
+  Pointset_Powerset<NNC_Polyhedron> expected(3, EMPTY);
+  expected.add_disjunct(literal);
+  for (const Complexity_Class complexity : {ANY_COMPLEXITY,
+                                            POLYNOMIAL_COMPLEXITY,
+                                            SIMPLEX_COMPLEXITY}) {
+    Pointset_Powerset<NNC_Polyhedron> actual(source, complexity);
+    if (!actual.OK() || actual.space_dimension() != 3
+        || actual != expected || source != literal)
+      return false;
+    actual.omega_reduce();
+    if (actual.size() != 1 || actual.begin()->pointset() != literal)
+      return false;
+    Pointset_Powerset<NNC_Polyhedron> independent(actual);
+    actual.add_constraint(C == 4);
+    if (independent != expected || source != literal || !actual.OK())
+      return false;
+  }
+  return true;
+}
+
+bool
+nnc_complexity_limits_close_a_lower_dimensional_open_segment() {
+  const Variable A(0), B(1), C(2);
+  NNC_Polyhedron source(3);
+  source.add_constraint(A + B == 1);
+  source.add_constraint(A > 0);
+  source.add_constraint(B > 0);
+  source.add_constraint(3*C == 2);
+  const NNC_Polyhedron before(source);
+  C_Polyhedron literal(3);
+  literal.add_constraint(A + B == 1);
+  literal.add_constraint(A >= 0);
+  literal.add_constraint(B >= 0);
+  literal.add_constraint(3*C == 2);
+  Pointset_Powerset<C_Polyhedron> expected(3, EMPTY);
+  expected.add_disjunct(literal);
+  for (const Complexity_Class complexity : {ANY_COMPLEXITY,
+                                            POLYNOMIAL_COMPLEXITY,
+                                            SIMPLEX_COMPLEXITY}) {
+    Pointset_Powerset<C_Polyhedron> actual(source, complexity);
+    actual.omega_reduce();
+    if (!actual.OK() || actual != expected || actual.size() != 1
+        || actual.space_dimension() != 3
+        || actual.begin()->pointset() != literal || source != before)
+      return false;
+  }
+  return true;
+}
+
+bool
+nnc_complexity_limits_reduce_a_latent_strict_contradiction() {
+  const Variable A(0);
+  for (const Complexity_Class complexity : {POLYNOMIAL_COMPLEXITY,
+                                            SIMPLEX_COMPLEXITY}) {
+    // Do not ask source for emptiness before the constructor copies it.
+    NNC_Polyhedron source(2);
+    source.add_constraint(A > 0);
+    source.add_constraint(A <= 0);
+    Pointset_Powerset<NNC_Polyhedron> actual(source, complexity);
+    if (!actual.OK() || actual.space_dimension() != 2 || !actual.is_empty())
+      return false;
+    actual.omega_reduce();
+    if (actual.size() != 0 || !source.is_empty() || !source.OK())
+      return false;
+  }
+  return true;
+}
+
+bool
+nnc_complexity_limits_have_literal_rational_box_endpoint_topology() {
+  const Variable A(0), B(1);
+  for (const Complexity_Class complexity : {ANY_COMPLEXITY,
+                                            POLYNOMIAL_COMPLEXITY,
+                                            SIMPLEX_COMPLEXITY}) {
+    // Use a fresh constraint-only input: a prior exact conversion may cache
+    // generators and bypass the later complexity-limited conversion path.
+    NNC_Polyhedron source(2);
+    source.add_constraint(3*A > 1);
+    source.add_constraint(3*A <= 2);
+    source.add_constraint(7*B == 5);
+    const NNC_Polyhedron before(source);
+    Rational_Box literal(2);
+    // The simplex path optimizes the closed constraints and returns closed
+    // endpoint bounds. The other two paths preserve this simple open bound.
+    if (complexity == SIMPLEX_COMPLEXITY)
+      literal.add_constraint(3*A >= 1);
+    else
+      literal.add_constraint(3*A > 1);
+    literal.add_constraint(3*A <= 2);
+    literal.add_constraint(7*B == 5);
+    Pointset_Powerset<Rational_Box> expected(2, EMPTY);
+    expected.add_disjunct(literal);
+    Pointset_Powerset<Rational_Box> actual(source, complexity);
+    actual.omega_reduce();
+    if (!actual.OK() || actual != expected || actual.size() != 1
+        || actual.begin()->pointset() != literal || source != before)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -736,4 +850,8 @@ BEGIN_MAIN
   DO_TEST(test19);
   DO_TEST(test20);
   DO_TEST(test21);
+  DO_TEST(nnc_complexity_limits_preserve_strict_correlated_identity);
+  DO_TEST(nnc_complexity_limits_close_a_lower_dimensional_open_segment);
+  DO_TEST(nnc_complexity_limits_reduce_a_latent_strict_contradiction);
+  DO_TEST(nnc_complexity_limits_have_literal_rational_box_endpoint_topology);
 END_MAIN
