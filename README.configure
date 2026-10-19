@@ -873,6 +873,15 @@ without introducing a stored LINE row. This restriction excludes that
 line-handling arm in the current call sequence; it is not a general
 restriction on projected ranking-function spaces.
 
+For a positive-dimensional nonempty coherent grid, minimized congruences
+include a distinguished constant integrality row. The congruence-widening
+selector visits positive dimensions only, and cannot select that extra row.
+Its selected system therefore has strictly fewer stored rows than the original
+minimized system. The later equal-row-count early return cannot be selected
+by those producers, even if all nonconstant congruences have been retained.
+This explains that optimization guard; it does not assert a wrong grid result
+or justify constructing an incoherent representation to exercise it.
+
 Grid optimization queries provide another call-contract example. For a
 positive-dimensional coherent grid, bounds() handles marked emptiness and
 failed generator conversion before its later minimization check. An up-to-date
