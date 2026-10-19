@@ -96,9 +96,6 @@ private:
   //! This holds the current bitset.
   flags_t flags;
 
-  //! Construct from a bit-mask.
-  Status(flags_t mask);
-
   //! Check whether <EM>all</EM> bits in \p mask are set.
   bool test_all(flags_t mask) const;
 

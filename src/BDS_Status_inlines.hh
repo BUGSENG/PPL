@@ -26,12 +26,6 @@ namespace Parma_Polyhedra_Library {
 
 template <typename T>
 inline
-BD_Shape<T>::Status::Status(flags_t mask)
-  : flags(mask) {
-}
-
-template <typename T>
-inline
 BD_Shape<T>::Status::Status()
   : flags(ZERO_DIM_UNIV) {
 }
