@@ -691,6 +691,16 @@ different implementation when long long is wider than long. Record those
 widths and GMP_NUMB_BITS with the results. Testing that alternative requires
 an actual matching ABI, with GMP headers and libraries built for it.
 
+The supported --enable-thread-safe option selects additional initialization,
+thread-local storage and interruption-registration bodies. Exercise it in a
+fresh coherent library, helper and test build, including the configured
+Polyhedron/threadsafe1 and threadsafe2 tests. Defining PPL_THREAD_SAFE only in
+a client cannot test the omitted implementation coherently. When collecting
+LLVM coverage from concurrent tests, use the selected compiler's supported
+-fprofile-update=atomic in both CFLAGS and CXXFLAGS to avoid lost updates of
+shared instrumentation counters. Report this configuration and its mapped
+denominator separately from the ordinary non-thread-safe census.
+
 Compiler feature choices can also select different storage implementations.
 For example, DB_Row has a fallback when configure rejects zero-length arrays.
 Test it with compiler flags that select that result in the real feature probe,
