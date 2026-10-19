@@ -29,6 +29,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <initializer_list>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <type_traits>
 
 using namespace Parma_Polyhedra_Library;
@@ -204,6 +205,98 @@ integer_division_allocations() {
   result = result && check_integer_division_allocations<long double>();
 #endif // PPL_SUPPORTED_LONG_DOUBLE
   return result;
+}
+
+template <typename T>
+T staged_native_copy_source(unsigned index) {
+  // A runtime scalar store avoids a merged aggregate table of mixed-width
+  // extrema. Keep all payload construction outside the operation under test.
+  volatile T value = T(0);
+  switch (index) {
+  case 0: value = std::numeric_limits<T>::min(); break;
+  case 1: value = std::numeric_limits<T>::lowest(); break;
+  case 2: value = T(0); break;
+  case 3: {
+    volatile T zero = T(0);
+    value = static_cast<T>(-T(zero));
+    break;
+  }
+  case 4: value = T(1); break;
+  case 5: value = T(-1); break;
+  case 6: value = std::numeric_limits<T>::max(); break;
+  default: value = std::numeric_limits<T>::denorm_min(); break;
+  }
+  return value;
+}
+
+template <typename T>
+bool same_native_copy_construction() {
+  typedef Check_Overflow_Policy<T> Policy;
+  // Include both signed zeros and each finite-format extremum. Native
+  // integer conversions here are explicit and all expected copies are exact.
+  const int saved_direction = std::fegetround();
+  for (unsigned index = 0; index != 8; ++index) {
+    const T source = staged_native_copy_source<T>(index);
+    T output = T(17);
+    const T saved = source;
+    for (const Rounding_Dir direction : {
+           ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
+           ROUND_DOWN | ROUND_STRICT_RELATION,
+           ROUND_UP | ROUND_STRICT_RELATION}) {
+      if (Checked::construct<Policy, Policy>(output, source, direction) != V_EQ
+          || output != saved || source != saved
+          || std::fegetround() != saved_direction)
+        return false;
+      if constexpr (std::is_floating_point<T>::value) {
+        if (output == T(0)
+            && std::signbit(output) != std::signbit(saved))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool special_native_construction() {
+  // Replacing a live trivially destructible native scalar of the same type
+  // needs no destructor call, raw-storage cast or user-defined policy.
+  T output = T(17);
+  const int saved_direction = std::fegetround();
+  for (const Rounding_Dir direction : {
+         ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
+         ROUND_DOWN | ROUND_STRICT_RELATION,
+         ROUND_UP | ROUND_STRICT_RELATION}) {
+    if (construct(output, PLUS_INFINITY, direction) != V_EQ_PLUS_INFINITY
+        || !std::isinf(output) || std::signbit(output)
+        || std::fegetround() != saved_direction)
+      return false;
+    if (construct(output, MINUS_INFINITY, direction) != V_EQ_MINUS_INFINITY
+        || !std::isinf(output) || !std::signbit(output)
+        || std::fegetround() != saved_direction)
+      return false;
+    // ROUND_NOT_NEEDED promises an exact ordered result, excluding NaN.
+    if (direction != ROUND_NOT_NEEDED
+        && (construct(output, NOT_A_NUMBER, direction) != V_NAN
+            || !std::isnan(output)
+            || std::fegetround() != saved_direction))
+      return false;
+  }
+  return same_native_copy_construction<T>();
+}
+
+bool
+native_integer_copy_construction() {
+  return same_native_copy_construction<signed char>()
+    && same_native_copy_construction<unsigned char>()
+    && same_native_copy_construction<short>()
+    && same_native_copy_construction<unsigned short>()
+    && same_native_copy_construction<int>()
+    && same_native_copy_construction<unsigned int>()
+    && same_native_copy_construction<long>()
+    && same_native_copy_construction<unsigned long>()
+    && same_native_copy_construction<long long>()
+    && same_native_copy_construction<unsigned long long>();
 }
 
 bool
@@ -488,8 +581,22 @@ main() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   install_gmp_allocation_counter();
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
-  const std::array<Test, 10> tests = {{
+  const std::array<Test, 11 + PPL_SUPPORTED_FLOAT + PPL_SUPPORTED_DOUBLE
+                          + PPL_SUPPORTED_LONG_DOUBLE> tests = {{
     {"integer_division_allocations", integer_division_allocations},
+    {"native_integer_copy_construction", native_integer_copy_construction},
+#if PPL_SUPPORTED_FLOAT
+    {"native_float_special_and_copy_construction",
+     special_native_construction<float>},
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+    {"native_double_special_and_copy_construction",
+     special_native_construction<double>},
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+    {"native_long_double_special_and_copy_construction",
+     special_native_construction<long double>},
+#endif // PPL_SUPPORTED_LONG_DOUBLE
     {"coefficient_and_expression_constants",
      coefficient_and_expression_constants},
     {"constraint_and_generator_descriptions",
