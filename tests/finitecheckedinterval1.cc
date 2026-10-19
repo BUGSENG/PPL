@@ -20,6 +20,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include "Rational_Interval.hh"
+#include "Integer_Interval.hh"
+#include <iomanip>
 #include <initializer_list>
 #include <limits>
 #include <sstream>
@@ -332,6 +334,111 @@ scalar_interval_open_policy_roundtrips_its_literal_open_and_closed_records() {
   return !invalid.ascii_load(bad) && !truncated.ascii_load(absent);
 }
 
+bool
+rational_info_empty_and_singleton_cache_histories_remain_distinct() {
+  Rational_Interval_Info empty, singleton;
+  empty.set_interval_property(Interval_NS::CARDINALITY_IS);
+  empty.set_interval_property(Interval_NS::CARDINALITY_0);
+  singleton.set_interval_property(Interval_NS::CARDINALITY_IS);
+  singleton.set_interval_property(Interval_NS::CARDINALITY_1);
+  if (!empty.get_interval_property(Interval_NS::CARDINALITY_IS)
+      || !empty.get_interval_property(Interval_NS::CARDINALITY_0)
+      || empty.get_interval_property(Interval_NS::CARDINALITY_1))
+    return false;
+  Parma_Polyhedra_Library::swap(empty, singleton);
+  if (!empty.get_interval_property(Interval_NS::CARDINALITY_1)
+      || empty.get_interval_property(Interval_NS::CARDINALITY_0)
+      || !singleton.get_interval_property(Interval_NS::CARDINALITY_0)
+      || singleton.get_interval_property(Interval_NS::CARDINALITY_1))
+    return false;
+  singleton.set_interval_property(Interval_NS::CARDINALITY_0, false);
+  singleton.set_interval_property(Interval_NS::CARDINALITY_IS, false);
+  empty.clear();
+  return !empty.get_interval_property(Interval_NS::CARDINALITY_IS)
+    && !empty.get_interval_property(Interval_NS::CARDINALITY_1)
+    && !singleton.get_interval_property(Interval_NS::CARDINALITY_IS)
+    && !singleton.get_interval_property(Interval_NS::CARDINALITY_0);
+}
+
+bool
+integer_info_empty_cache_does_not_enable_unsupported_open_boundaries() {
+  Integer_Interval_Info info;
+  info.set_interval_property(Interval_NS::CARDINALITY_IS);
+  info.set_interval_property(Interval_NS::CARDINALITY_0);
+  info.set_boundary_property(LOWER, Boundary_NS::OPEN);
+  info.set_boundary_property(UPPER, Boundary_NS::OPEN);
+  if (!info.get_interval_property(Interval_NS::CARDINALITY_0)
+      || !info.get_interval_property(Interval_NS::CARDINALITY_IS)
+      || info.get_interval_property(Interval_NS::CARDINALITY_1)
+      || info.get_boundary_property(LOWER, Boundary_NS::OPEN)
+      || info.get_boundary_property(UPPER, Boundary_NS::OPEN))
+    return false;
+  info.set_interval_property(Interval_NS::CARDINALITY_0, false);
+  info.set_interval_property(Interval_NS::CARDINALITY_1);
+  if (info.get_interval_property(Interval_NS::CARDINALITY_0)
+      || !info.get_interval_property(Interval_NS::CARDINALITY_1))
+    return false;
+  info.clear();
+  return !info.get_interval_property(Interval_NS::CARDINALITY_IS)
+    && !info.get_interval_property(Interval_NS::CARDINALITY_0)
+    && !info.get_interval_property(Interval_NS::CARDINALITY_1);
+}
+
+template <typename Info>
+bool
+cardinality_record(const char* empty_record, const char* singleton_record) {
+  // These records are the independent literal masks of the existing machine
+  // format: Rational uses IS=0x10, EMPTY=0x20, SINGLETON=0x40;
+  // Integer uses IS=0x4, EMPTY=0x8, SINGLETON=0x10.
+  for (bool is_empty : {false, true}) {
+    Info original, restored;
+    original.set_interval_property(Interval_NS::CARDINALITY_IS);
+    original.set_interval_property(is_empty ? Interval_NS::CARDINALITY_0
+                                            : Interval_NS::CARDINALITY_1);
+    const char* const record = is_empty ? empty_record : singleton_record;
+    std::ostringstream output;
+    output << std::oct;
+    const auto output_flags = output.flags();
+    original.ascii_dump(output);
+    if (output.flags() != output_flags)
+      return false;
+    output << ' ' << 16;
+    if (output.str() != std::string(record) + " 20")
+      return false;
+    std::istringstream input(std::string(record) + " 20 tail");
+    input >> std::oct;
+    const auto input_flags = input.flags();
+    if (!restored.ascii_load(input) || input.flags() != input_flags
+        || !restored.get_interval_property(Interval_NS::CARDINALITY_IS)
+        || restored.get_interval_property(Interval_NS::CARDINALITY_0) != is_empty
+        || restored.get_interval_property(Interval_NS::CARDINALITY_1) == is_empty)
+      return false;
+    unsigned remainder = 0;
+    std::string tail;
+    input >> remainder >> tail;
+    if (remainder != 16 || tail != "tail")
+      return false;
+  }
+  Info invalid;
+  std::istringstream missing, malformed("nothex");
+  missing >> std::oct;
+  malformed >> std::dec;
+  const auto missing_flags = missing.flags();
+  const auto malformed_flags = malformed.flags();
+  return !invalid.ascii_load(missing) && missing.flags() == missing_flags
+    && !invalid.ascii_load(malformed) && malformed.flags() == malformed_flags;
+}
+
+bool
+rational_info_cardinality_records_preserve_stream_base_and_trailing_tokens() {
+  return cardinality_record<Rational_Interval_Info>("30", "50");
+}
+
+bool
+integer_info_cardinality_records_preserve_stream_base_and_trailing_tokens() {
+  return cardinality_record<Integer_Interval_Info>("c", "14");
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -348,4 +455,8 @@ BEGIN_MAIN
   DO_TEST(interval_empty_checks_use_the_same_operation_status_and_geometry);
   DO_TEST(scalar_interval_null_policy_retains_no_unsupported_properties_or_records);
   DO_TEST(scalar_interval_open_policy_roundtrips_its_literal_open_and_closed_records);
+  DO_TEST(rational_info_empty_and_singleton_cache_histories_remain_distinct);
+  DO_TEST(integer_info_empty_cache_does_not_enable_unsupported_open_boundaries);
+  DO_TEST(rational_info_cardinality_records_preserve_stream_base_and_trailing_tokens);
+  DO_TEST(integer_info_cardinality_records_preserve_stream_base_and_trailing_tokens);
 END_MAIN
