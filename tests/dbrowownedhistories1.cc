@@ -233,6 +233,69 @@ native_empty_copies_regrow_without_affecting_other_owners() {
 #undef RUN_DOUBLE
 #undef RUN_LONG_DOUBLE
 
+
+memory_size_type
+known_integer_row_bytes(const Integer_Row& row, dimension_type capacity) {
+  using Impl = typename DB_Row_Impl_Handler<Integer_Number>::Impl;
+  memory_size_type expected = sizeof(Integer_Row) + sizeof(Impl)
+    + capacity*sizeof(Integer_Number);
+#if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+  expected -= sizeof(Integer_Number);
+#endif // !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+  for (const Integer_Number& value : row)
+    expected += external_memory_in_bytes(value);
+  return expected;
+}
+
+bool
+explicit_row_capacity_accounts_for_storage_and_live_coefficients() {
+  const dimension_type capacity = 7;
+  Integer_Row row(3, capacity);
+  fill(row, {1, -2, 3});
+  if (row.total_memory_in_bytes(capacity) != known_integer_row_bytes(row, capacity))
+    return false;
+  mpz_class large(1);
+  large <<= 257;
+  large += 37;
+  assign_r(row[1], large, ROUND_NOT_NEEDED);
+  if (row.total_memory_in_bytes(capacity) != known_integer_row_bytes(row, capacity))
+    return false;
+  row.shrink(1);
+  if (!matches(row, {1})
+      || row.total_memory_in_bytes(capacity) != known_integer_row_bytes(row, capacity))
+    return false;
+  row.shrink(0);
+  return row.size() == 0
+    && row.total_memory_in_bytes(capacity) == known_integer_row_bytes(row, capacity);
+}
+
+bool
+explicit_ppl_iter_swap_exchanges_owned_rows_and_known_capacities() {
+  std::vector<Integer_Row> rows;
+  rows.reserve(2);
+  rows.emplace_back(2, 3);
+  rows.emplace_back(3, 8);
+  fill(rows[0], {7, -11});
+  fill(rows[1], {-13, 17, 19});
+  const Integer_Number* const first_storage = &rows[0][0];
+  const Integer_Number* const second_storage = &rows[1][0];
+  const memory_size_type first_bytes = rows[0].total_memory_in_bytes(3);
+  const memory_size_type second_bytes = rows[1].total_memory_in_bytes(8);
+  // Number is non-deducible in the nested vector-iterator parameter type.
+  Parma_Polyhedra_Library::iter_swap<Integer_Number>(rows.begin(), rows.begin()+1);
+  if (!matches(rows[0], {-13, 17, 19}) || !matches(rows[1], {7, -11})
+      || &rows[0][0] != second_storage || &rows[1][0] != first_storage
+      || rows[0].total_memory_in_bytes(8) != second_bytes
+      || rows[1].total_memory_in_bytes(3) != first_bytes)
+    return false;
+  Parma_Polyhedra_Library::iter_swap<Integer_Number>(rows.begin(), rows.begin());
+  rows[0].shrink(1);
+  return matches(rows[0], {-13}) && matches(rows[1], {7, -11})
+    && &rows[0][0] == second_storage && &rows[1][0] == first_storage
+    && rows[0].total_memory_in_bytes(8) == known_integer_row_bytes(rows[0], 8)
+    && rows[1].total_memory_in_bytes(3) == first_bytes;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -242,4 +305,6 @@ BEGIN_MAIN
   DO_TEST(native_shrink_destroys_only_the_suffix_and_regrowth_initializes_infinity);
   DO_TEST(native_assignments_survive_source_mutation_and_destruction);
   DO_TEST(native_empty_copies_regrow_without_affecting_other_owners);
+  DO_TEST(explicit_row_capacity_accounts_for_storage_and_live_coefficients);
+  DO_TEST(explicit_ppl_iter_swap_exchanges_owned_rows_and_known_capacities);
 END_MAIN
