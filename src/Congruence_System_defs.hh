@@ -504,17 +504,6 @@ private:
 
   Representation representation_;
 
-  /*! \brief
-    Returns <CODE>true</CODE> if and only if any of the dimensions in
-    \p *this is free of constraint.
-
-    Any equality or proper congruence affecting a dimension constrains
-    that dimension.
-
-    This method assumes the system is in minimal form.
-  */
-  bool has_a_free_dimension() const;
-
   friend class Grid;
 
   friend bool

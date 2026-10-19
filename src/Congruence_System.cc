@@ -305,24 +305,6 @@ satisfies_all_congruences(const Grid_Generator& g) const {
   return true;
 }
 
-bool
-PPL::Congruence_System::has_a_free_dimension() const {
-  // Search for a dimension that is free of any congruence or equality
-  // constraint.  Assumes a minimized system.
-  std::set<dimension_type> candidates;
-  for (dimension_type i = space_dimension(); i-- > 0; ) {
-    candidates.insert(i + 1);
-  }
-
-  for (dimension_type i = num_rows(); i-- > 0; ) {
-    rows[i].expression().has_a_free_dimension_helper(candidates);
-    if (candidates.empty()) {
-      return false;
-    }
-  }
-  return !candidates.empty();
-}
-
 void
 PPL::Congruence_System::
 affine_preimage(const Variable v,
