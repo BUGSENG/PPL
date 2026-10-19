@@ -236,6 +236,67 @@ bool long_double_same_infinity_brackets() {
 }
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 
+// These policies enable the new infinity dispatch. Finite input and unequal
+// infinite endpoints must still follow their ordinary literal-set paths.
+template <typename Test_Interval>
+bool
+finite_and_mixed_text_in_point_domain() {
+  Test_Interval actual(EMPTY);
+  actual.assign(MINUS_INFINITY);
+  const auto check = [&](const char* literal, const Test_Interval& expected) {
+    std::istringstream input(std::string(literal) + " frame_end");
+    if (!(input >> actual))
+      return false;
+    std::string tail;
+    return bool(input >> tail) && tail == "frame_end"
+      && actual.OK() && actual == expected;
+  };
+  Test_Interval expected(EMPTY);
+  expected.build(i_constraint(GREATER_OR_EQUAL, 1),
+                 i_constraint(LESS_OR_EQUAL, 2));
+  if (!check("[1,2]", expected))
+    return false;
+  mpq_class lower(-3, 2), upper(5, 2);
+  expected.build(i_constraint(GREATER_THAN, lower),
+                 i_constraint(LESS_OR_EQUAL, upper));
+  if (!check("(-3/2,5/2]", expected))
+    return false;
+  expected.build(i_constraint(GREATER_OR_EQUAL, 0),
+                 i_constraint(LESS_OR_EQUAL, 0));
+  if (!check("[0,0]", expected))
+    return false;
+  expected.assign(EMPTY);
+  if (!check("(0,0]", expected) || !check("[+inf,-inf]", expected))
+    return false;
+  expected.assign(UNIVERSE);
+  return check("[-inf,+inf]", expected);
+}
+
+bool rational_point_domain_finite_and_mixed_text() {
+  return finite_and_mixed_text_in_point_domain<Extended_Interval>();
+}
+#if PPL_SUPPORTED_FLOAT
+bool float_point_domain_finite_and_mixed_text() {
+  using I = Interval<float,
+    Interval_Info_Bitset<unsigned, Extended_Point_Info_Policy>>;
+  return finite_and_mixed_text_in_point_domain<I>();
+}
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+bool double_point_domain_finite_and_mixed_text() {
+  using I = Interval<double,
+    Interval_Info_Bitset<unsigned, Extended_Point_Info_Policy>>;
+  return finite_and_mixed_text_in_point_domain<I>();
+}
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+bool long_double_point_domain_finite_and_mixed_text() {
+  using I = Interval<long double,
+    Interval_Info_Bitset<unsigned, Extended_Point_Info_Policy>>;
+  return finite_and_mixed_text_in_point_domain<I>();
+}
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+
 } // namespace
 
 BEGIN_MAIN
@@ -259,5 +320,15 @@ BEGIN_MAIN
 #endif // PPL_SUPPORTED_DOUBLE
 #if PPL_SUPPORTED_LONG_DOUBLE
   DO_TEST(long_double_same_infinity_brackets);
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  DO_TEST(rational_point_domain_finite_and_mixed_text);
+#if PPL_SUPPORTED_FLOAT
+  DO_TEST(float_point_domain_finite_and_mixed_text);
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  DO_TEST(double_point_domain_finite_and_mixed_text);
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  DO_TEST(long_double_point_domain_finite_and_mixed_text);
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 END_MAIN
