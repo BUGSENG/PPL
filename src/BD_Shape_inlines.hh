@@ -757,12 +757,8 @@ BD_Shape<T>::upper_bound_assign_if_exact(const BD_Shape& y) {
   if (space_dimension() != y.space_dimension()) {
     throw_dimension_incompatible("upper_bound_assign_if_exact(y)", y);
   }
-#if 0
-  return BFT00_upper_bound_assign_if_exact(y);
-#else
   const bool integer_upper_bound = false;
   return BHZ09_upper_bound_assign_if_exact<integer_upper_bound>(y);
-#endif
 }
 
 template <typename T>
