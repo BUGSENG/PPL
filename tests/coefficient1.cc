@@ -1057,6 +1057,63 @@ bool finite_gmp_placement_construction_outlives_changed_donors() {
   return integer.storage() == numerator && rational.storage() == expected;
 }
 
+// The exactness precondition is established by the independent product n=q*d.
+// There is no division, parser, or bounded native arithmetic in this oracle.
+bool
+exact_gmp_division_cells(const unsigned alias) {
+  struct Case { const char* quotient; const char* divisor; };
+  const std::array<Case, 5> cases = {{
+    {"0", "37"}, {"1", "1"},
+    {"340282366920938463463374607431768211507", "37"},
+    {"17", "680564733841876926926749214863536422931"},
+    {"18446744073709551616", "18446744073709551617"}
+  }};
+  using Policy = Checked_Number_Transparent_Policy<mpz_class>;
+  for (const Case& cell : cases) {
+    const mpz_class magnitude_q(cell.quotient), magnitude_d(cell.divisor);
+    for (const int sign_q : {-1, 1}) {
+      for (const int sign_d : {-1, 1}) {
+        const mpz_class expected = sign_q*magnitude_q;
+        const mpz_class denominator = sign_d*magnitude_d;
+        const mpz_class numerator = expected*denominator;
+        for (const bool direct : {false, true}) {
+          mpz_class n(numerator), d(denominator), separate(23);
+          mpz_class& output = alias == 1 ? n : alias == 2 ? d : separate;
+          // The exposed primitive receives the caller's genuine exact mode.
+          // The ordinary wrapper additionally checks that promise in debug.
+          const Result result = direct
+            ? Checked::div<Policy, Policy, Policy>
+                (output, n, d, ROUND_NOT_NEEDED)
+            : div_assign_r(output, n, d, ROUND_NOT_NEEDED);
+          if (!result_representable(result)
+              || result_class(result) != VC_NORMAL
+              || (result_relation(result) & VR_EQ) == 0
+              || output != expected
+              || (alias != 1 && n != numerator)
+              || (alias != 2 && d != denominator))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+exact_multilimb_gmp_division_preserves_distinct_operands() {
+  return exact_gmp_division_cells(0);
+}
+
+bool
+exact_multilimb_gmp_division_can_replace_its_numerator() {
+  return exact_gmp_division_cells(1);
+}
+
+bool
+exact_multilimb_gmp_division_can_replace_its_divisor() {
+  return exact_gmp_division_cells(2);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1104,4 +1161,7 @@ BEGIN_MAIN
   DO_TEST(checked_negative_infinity_placement_construction_has_independent_ownership);
   DO_TEST(checked_positive_infinity_placement_construction_has_independent_ownership);
   DO_TEST(finite_gmp_placement_construction_outlives_changed_donors);
+  DO_TEST(exact_multilimb_gmp_division_preserves_distinct_operands);
+  DO_TEST(exact_multilimb_gmp_division_can_replace_its_numerator);
+  DO_TEST(exact_multilimb_gmp_division_can_replace_its_divisor);
 END_MAIN
