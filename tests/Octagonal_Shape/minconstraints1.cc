@@ -1372,6 +1372,88 @@ bool doubled_bound_reverse() { return large_doubled_bound(true); }
 bool unary_half_sum_forward() { return large_unary_half_sum(false); }
 bool unary_half_sum_reverse() { return large_unary_half_sum(true); }
 
+// A tight cross-coordinate edge is visited before the large later unary
+// bound. Their half-sum can exceed the certificate word even though the
+// direct edge and the earlier unary bound can both be doubled safely.
+template <typename T>
+bool
+reduction_large_later_unary_half_sum() {
+#if PPL_COEFFICIENT_BITS == 0
+#if defined(__SIZEOF_INT128__)
+  constexpr bool wide_word = std::numeric_limits<T>::digits > 53
+    && std::numeric_limits<__int128_t>::is_specialized
+    && std::numeric_limits<__uint128_t>::is_specialized;
+  constexpr unsigned word_bits = wide_word
+    ? std::numeric_limits<__uint128_t>::digits
+    : std::numeric_limits<std::uint64_t>::digits;
+#else
+  constexpr unsigned word_bits = std::numeric_limits<std::uint64_t>::digits;
+#endif // defined(__SIZEOF_INT128__)
+  if constexpr (std::numeric_limits<T>::radix != 2
+                || std::numeric_limits<T>::digits < 3
+                || std::numeric_limits<T>::max_exponent <= int(word_bits)) {
+    return true;
+  }
+  else {
+    const Variable A(0), B(1);
+    Coefficient h = 1;
+    h <<= word_bits - 4;
+    Octagonal_Shape<T> actual(2);
+    actual.add_constraint(2*A >= -3*h);
+    actual.add_constraint(B <= 3*h);
+    actual.add_constraint(B-A <= h);
+    // This unbounded wedge has two finite vertices and two recession rays.
+    Generator_System vertices;
+    vertices.insert(point(-3*h*A-h*B, 2));
+    vertices.insert(point(2*h*A+3*h*B));
+    vertices.insert(ray(A));
+    vertices.insert(ray(-B));
+    const C_Polyhedron expected(vertices);
+    C_Polyhedron literal(2);
+    literal.add_constraint(2*A >= -3*h);
+    literal.add_constraint(B <= 3*h);
+    literal.add_constraint(B-A <= h);
+    if (literal != expected)
+      return false;
+    bool ok = check_native_boundary_exports(actual, expected, 2);
+    Octagonal_Shape<T> clipped(actual);
+    clipped.add_constraint(B-A <= 0);
+    Generator_System clipped_vertices;
+    clipped_vertices.insert(point(-3*h*(A+B), 2));
+    clipped_vertices.insert(point(3*h*(A+B)));
+    clipped_vertices.insert(ray(A));
+    clipped_vertices.insert(ray(-B));
+    ok = check_native_boundary_exports(clipped, C_Polyhedron(clipped_vertices), 2)
+      && ok;
+    return C_Polyhedron(actual.constraints()) == expected && actual.OK() && ok;
+  }
+#else
+  return true;
+#endif // PPL_COEFFICIENT_BITS == 0
+}
+
+bool
+reduction_unsigned_finite_bound_matches_word_infinity_sentinel() {
+#if PPL_COEFFICIENT_BITS == 0
+  if constexpr (std::numeric_limits<std::uint64_t>::digits == 64
+                && std::numeric_limits<unsigned long long>::digits >= 64) {
+    const Variable A(0), B(1);
+    Coefficient bound;
+    assign_r(bound, std::numeric_limits<std::int64_t>::max(), ROUND_NOT_NEEDED);
+    Octagonal_Shape<unsigned long long> actual(2);
+    actual.add_constraint(A-B <= bound);
+    Generator_System generators;
+    generators.insert(point(bound*A));
+    generators.insert(ray(-A));
+    generators.insert(line(A+B));
+    // The native unsigned boundary is finite here. The signed reduction
+    // certificate reserves exactly this value as its infinity sentinel.
+    return check_native_boundary_exports(actual, C_Polyhedron(generators), 2);
+  }
+#endif // PPL_COEFFICIENT_BITS == 0
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1409,4 +1491,14 @@ BEGIN_MAIN
   DO_TEST(unary_half_sum_reverse);
   DO_TEST(reduction_cancellation_before_original_bound_doubling);
   DO_TEST(reduction_redundant_path_overflows_only_after_distance_doubling);
+#if PPL_SUPPORTED_FLOAT
+  DO_TEST(reduction_large_later_unary_half_sum<float>);
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  DO_TEST(reduction_large_later_unary_half_sum<double>);
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  DO_TEST(reduction_large_later_unary_half_sum<long double>);
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  DO_TEST(reduction_unsigned_finite_bound_matches_word_infinity_sentinel);
 END_MAIN
