@@ -529,8 +529,10 @@ latent_empty_exact_unions() {
 
 #if !defined(DERIVED_TEST)
 // The public C dispatcher selects BFT00.  Ordinary inheritance also lets
-// this fixture exercise the compiled, protected closed BHZ09 algorithm.
-// Only nonempty, closed, equal positive-dimensional, distinct objects enter.
+// this fixture exercise the compiled, protected closed BHZ09 algorithm
+// and its generic topology dispatcher. The direct closed entry uses nonempty,
+// equal positive-dimensional operands; the generic entry handles empty and
+// zero-dimensional closed operands as well.
 class Closed_BHZ09_Test_Adapter : public C_Polyhedron {
 public:
   explicit Closed_BHZ09_Test_Adapter(const C_Polyhedron& source)
@@ -539,6 +541,10 @@ public:
 
   bool exact_union_bhz09(const C_Polyhedron& other) {
     return BHZ09_C_poly_hull_assign_if_exact(other);
+  }
+
+  bool exact_union_generic_bhz09(const C_Polyhedron& other) {
+    return BHZ09_poly_hull_assign_if_exact(other);
   }
 };
 
@@ -1107,6 +1113,139 @@ bhz09_exact_then_inexact_union_history() {
   return ok;
 }
 
+// Exercise a legitimate protected subclass entry independently of the public
+// C dispatcher, which deliberately selects the BFT00 algorithm.
+bool
+bhz09_generic_closed_pair(const C_Polyhedron& left,
+                           const C_Polyhedron& right, bool expected_exact,
+                           const C_Polyhedron& literal_hull) {
+  const C_Polyhedron saved_left(left), saved_right(right);
+  Closed_BHZ09_Test_Adapter forward(left), backward(right);
+  C_Polyhedron ordinary(left);
+  const bool forward_exact = forward.exact_union_generic_bhz09(right);
+  const bool backward_exact = backward.exact_union_generic_bhz09(left);
+  ordinary.poly_hull_assign(right);
+  const bool ok = forward_exact == expected_exact
+    && backward_exact == expected_exact && ordinary == literal_hull
+    && forward == (expected_exact ? literal_hull : saved_left)
+    && backward == (expected_exact ? literal_hull : saved_right)
+    && left == saved_left && right == saved_right
+    && forward.OK() && backward.OK() && ordinary.OK()
+    && left.OK() && right.OK() && literal_hull.OK();
+  if (!ok) {
+    nout << "Generic closed BHZ09 expected exact = " << expected_exact
+         << ", forward = " << forward_exact
+         << ", backward = " << backward_exact << endl;
+    print_constraints(forward, "*** generic forward result ***");
+    print_constraints(backward, "*** generic backward result ***");
+    print_constraints(ordinary, "*** ordinary closed hull ***");
+    print_constraints(literal_hull, "*** independent literal hull ***");
+  }
+  return ok;
+}
+
+bool
+bhz09_generic_closed_adjacent_rational_segments_are_exact() {
+  const Variable A(0), B(1);
+  C_Polyhedron left(2), right(2), hull(2);
+  left.add_constraint(B == 2*A + 1);
+  left.add_constraint(2*A >= -1);
+  left.add_constraint(3*A <= 1);
+  right.add_constraint(B == 2*A + 1);
+  right.add_constraint(3*A >= 1);
+  right.add_constraint(4*A <= 5);
+  hull.add_constraint(B == 2*A + 1);
+  hull.add_constraint(2*A >= -1);
+  hull.add_constraint(4*A <= 5);
+  // [-1/2,1/3] and [1/3,5/4] partition this literal affine segment.
+  return bhz09_generic_closed_pair(left, right, true, hull);
+}
+
+bool
+bhz09_generic_closed_crossing_rays_are_inexact() {
+  const Variable A(0), B(1);
+  C_Polyhedron left(2), right(2), hull(2);
+  left.add_constraint(A >= 0);
+  left.add_constraint(B == 0);
+  right.add_constraint(A == 0);
+  right.add_constraint(B >= 0);
+  hull.add_constraint(A >= 0);
+  hull.add_constraint(B >= 0);
+  const C_Polyhedron gap = bhz09_point_2d(1, 1);
+  // (1,1) is the midpoint of (2,0) and (0,2), but is on neither ray.
+  return !left.contains(gap) && !right.contains(gap) && hull.contains(gap)
+    && bhz09_generic_closed_pair(left, right, false, hull);
+}
+
+bool
+bhz09_generic_closed_lower_rank_inclusion_is_exact() {
+  const Variable A(0), B(1);
+  C_Polyhedron halfstrip(2), ray(2);
+  halfstrip.add_constraint(A >= 0);
+  halfstrip.add_constraint(B >= 0);
+  halfstrip.add_constraint(B <= 1);
+  ray.add_constraint(A >= 1);
+  ray.add_constraint(2*B == 1);
+  // The lower-rank ray is a subset of the halfstrip, so union is identity.
+  return bhz09_generic_closed_pair(halfstrip, ray, true, halfstrip);
+}
+
+bool
+bhz09_generic_closed_self_union_is_idempotent() {
+  const Variable A(0), B(1);
+  C_Polyhedron segment(2);
+  segment.add_constraint(B == 2*A + 1);
+  segment.add_constraint(2*A >= -1);
+  segment.add_constraint(4*A <= 5);
+  Closed_BHZ09_Test_Adapter actual(segment);
+  if (!actual.exact_union_generic_bhz09(actual) || actual != segment
+      || !actual.OK())
+    return false;
+  // The generic entry requires compatible topology/dimension and imposes
+  // no distinct-object precondition; self-union remains identity at zero
+  // dimension and for empty operands too.
+  for (dimension_type dimension : {dimension_type(0), dimension_type(2)}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const C_Polyhedron expected(dimension, kind);
+      Closed_BHZ09_Test_Adapter self(expected);
+      if (!self.exact_union_generic_bhz09(self) || self != expected
+          || !self.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+bhz09_generic_closed_zero_and_empty_pairs_follow_union_laws() {
+  const Variable A(0), B(1);
+  C_Polyhedron segment(2);
+  segment.add_constraint(B == 2*A + 1);
+  segment.add_constraint(2*A >= -1);
+  segment.add_constraint(4*A <= 5);
+  const C_Polyhedron empty(2, EMPTY);
+  if (!bhz09_generic_closed_pair(segment, empty, true, segment)
+      || !bhz09_generic_closed_pair(empty, empty, true, empty))
+    return false;
+  // Keep contradictory pending constraints latent until the generic entry
+  // discovers emptiness; no private flags are changed or assumed.
+  C_Polyhedron latent_empty(2);
+  latent_empty.add_constraint(A <= 0);
+  latent_empty.add_constraint(A >= 1);
+  if (!bhz09_generic_closed_pair(segment, latent_empty, true, segment))
+    return false;
+  for (Degenerate_Element left_kind : {EMPTY, UNIVERSE}) {
+    for (Degenerate_Element right_kind : {EMPTY, UNIVERSE}) {
+      const C_Polyhedron left(0, left_kind), right(0, right_kind);
+      const C_Polyhedron expected(0,
+        left_kind == EMPTY && right_kind == EMPTY ? EMPTY : UNIVERSE);
+      if (!bhz09_generic_closed_pair(left, right, true, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
 #endif // !defined(DERIVED_TEST)
 
 // Invoke the free generic algorithm explicitly: no member exact-hull
@@ -1436,6 +1575,11 @@ BEGIN_MAIN
   DO_TEST(bhz09_simplex_and_frustum_partition_tetrahedron);
   DO_TEST(bhz09_adjacent_prisms_with_free_line);
   DO_TEST(bhz09_exact_then_inexact_union_history);
+  DO_TEST(bhz09_generic_closed_adjacent_rational_segments_are_exact);
+  DO_TEST(bhz09_generic_closed_crossing_rays_are_inexact);
+  DO_TEST(bhz09_generic_closed_lower_rank_inclusion_is_exact);
+  DO_TEST(bhz09_generic_closed_self_union_is_idempotent);
+  DO_TEST(bhz09_generic_closed_zero_and_empty_pairs_follow_union_laws);
 #endif // !defined(DERIVED_TEST)
   DO_TEST(free_hull_exact_interval_unions);
   DO_TEST(free_hull_exact_rectangular_unions);
