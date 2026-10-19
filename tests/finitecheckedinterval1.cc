@@ -439,6 +439,46 @@ integer_info_cardinality_records_preserve_stream_base_and_trailing_tokens() {
   return cardinality_record<Integer_Interval_Info>("c", "14");
 }
 
+bool
+gmp_rational_swap_exchanges_large_owned_numerators_and_denominators() {
+  mpz_class first_numerator = 1;
+  first_numerator <<= 257;
+  first_numerator += 17;
+  mpz_class second_numerator = 1;
+  second_numerator <<= 193;
+  second_numerator += 7;
+  mpq_class first(first_numerator, mpz_class(3));
+  mpq_class second(-second_numerator, mpz_class(11));
+  first.canonicalize();
+  second.canonicalize();
+  const mpq_class expected_first(first), expected_second(second);
+  // Exercise the library's exact mpq adapter, also used when generic owned
+  // arithmetic dispatch selects a swap instead of a potentially costly copy.
+  ::swap(first, second);
+  if (first != expected_second || second != expected_first)
+    return false;
+  first += mpq_class(1, 13);
+  second -= mpq_class(2, 17);
+  return first == expected_second + mpq_class(1, 13)
+    && second == expected_first - mpq_class(2, 17)
+    && expected_first == mpq_class(first_numerator, mpz_class(3));
+}
+
+bool
+gmp_rational_swap_handles_zero_and_self_without_losing_canonical_values() {
+  mpq_class nonzero(-7, 11), zero(0);
+  ::swap(nonzero, zero);
+  if (nonzero != 0 || zero != mpq_class(-7, 11)
+      || nonzero.get_den() != 1)
+    return false;
+  ::swap(nonzero, nonzero);
+  ::swap(zero, zero);
+  if (nonzero != 0 || nonzero.get_den() != 1 || zero != mpq_class(-7, 11))
+    return false;
+  ::swap(nonzero, zero);
+  return nonzero == mpq_class(-7, 11) && zero == 0 && zero.get_den() == 1;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -459,4 +499,6 @@ BEGIN_MAIN
   DO_TEST(integer_info_empty_cache_does_not_enable_unsupported_open_boundaries);
   DO_TEST(rational_info_cardinality_records_preserve_stream_base_and_trailing_tokens);
   DO_TEST(integer_info_cardinality_records_preserve_stream_base_and_trailing_tokens);
+  DO_TEST(gmp_rational_swap_exchanges_large_owned_numerators_and_denominators);
+  DO_TEST(gmp_rational_swap_handles_zero_and_self_without_losing_canonical_values);
 END_MAIN
