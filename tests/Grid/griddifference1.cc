@@ -331,6 +331,130 @@ test12() {
   return false;
 }
 
+bool
+grid_difference_matches(const Grid& source, const Grid& cut,
+                        const Grid& expected) {
+  const Grid saved_source(source), saved_cut(cut);
+  // Exercise both generator-led and minimized-congruence-led histories.
+  for (bool minimize_first : {false, true}) {
+    Grid actual(source), context(cut);
+    if (minimize_first) {
+      (void) actual.minimized_congruences();
+      (void) context.minimized_grid_generators();
+    }
+    actual.difference_assign(context);
+    if (actual != expected || !actual.OK() || !context.OK()
+        || actual.space_dimension() != source.space_dimension()
+        || context != saved_cut) {
+      print_congruences(actual, "*** grid difference ***");
+      print_congruences(expected, "*** independent lattice oracle ***");
+      return false;
+    }
+  }
+  return source == saved_source && cut == saved_cut
+    && source.OK() && cut.OK() && expected.OK();
+}
+
+Grid
+rational_affine_lattice() {
+  const Variable A(0), B(1);
+  Grid result(2, EMPTY);
+  result.add_grid_generator(grid_point(3*A - 2*B, 6));
+  result.add_grid_generator(parameter(2*A + 4*B, 3));
+  return result;
+}
+
+bool
+index_two_rational_affine_lattice_has_exact_complement_coset() {
+  const Variable A(0), B(1);
+  const Grid source = rational_affine_lattice();
+  Grid cut(2, EMPTY), expected(2, EMPTY);
+  cut.add_grid_generator(grid_point(3*A - 2*B, 6));
+  cut.add_grid_generator(parameter(4*A + 8*B, 3));
+  expected.add_grid_generator(grid_point(7*A + 6*B, 6));
+  expected.add_grid_generator(parameter(4*A + 8*B, 3));
+  // For p=(1/2,-1/3), u=(2/3,4/3), removing p+2Zu from
+  // p+Zu leaves precisely p+u+2Zu.
+  return grid_difference_matches(source, cut, expected);
+}
+
+bool
+index_three_rational_affine_lattice_difference_recovers_its_hull() {
+  const Variable A(0), B(1);
+  const Grid source = rational_affine_lattice();
+  Grid cut(2, EMPTY);
+  cut.add_grid_generator(grid_point(3*A - 2*B, 6));
+  cut.add_grid_generator(parameter(2*A + 4*B));
+  // The remaining cosets p+u+3Zu and p+2u+3Zu have difference u.
+  // Their grid hull is p+Zu, although p itself was removed.
+  return grid_difference_matches(source, cut, source)
+    && cut.relation_with(grid_point(3*A - 2*B, 6))
+         .implies(Poly_Gen_Relation::subsumes());
+}
+
+bool
+rank_two_rational_parity_cut_has_exact_odd_coset() {
+  const Variable A(0), B(1);
+  Grid source(2, EMPTY);
+  source.add_grid_generator(grid_point(3*A + 2*B, 12));
+  source.add_grid_generator(parameter(A, 2));
+  source.add_grid_generator(parameter(B, 3));
+  Grid cut(source), expected(2, EMPTY);
+  cut.add_congruence((2*A + 3*B %= 1) / 2);
+  expected.add_grid_generator(grid_point(9*A + 2*B, 12));
+  expected.add_grid_generator(parameter(A));
+  expected.add_grid_generator(parameter(-3*A + 2*B, 6));
+  // For p=(1/4,1/6), u=(1/2,0), v=(0,1/3), the cut selects
+  // p+ku+lv with k+l even. Its complement has anchor p+u
+  // and period basis 2u, v-u.
+  return grid_difference_matches(source, cut, expected);
+}
+
+bool
+continuous_affine_line_minus_a_point_or_lattice_keeps_its_grid_hull() {
+  const Variable A(0), B(1);
+  Grid source(2, EMPTY), point_cut(2, EMPTY), lattice_cut(2, EMPTY);
+  source.add_grid_generator(grid_point(B));
+  source.add_grid_generator(grid_line(A + 2*B));
+  point_cut.add_grid_generator(grid_point(B));
+  lattice_cut.add_grid_generator(grid_point(B));
+  lattice_cut.add_grid_generator(parameter(A + 2*B));
+  // On B=2A+1 a proper rational grid is a discrete coset. Neither
+  // removal leaves a discrete set, so both grid hulls contain the line.
+  return grid_difference_matches(source, point_cut, source)
+    && grid_difference_matches(source, lattice_cut, source);
+}
+
+bool
+index_four_rank_two_sublattice_difference_has_full_grid_hull() {
+  const Variable A(0), B(1);
+  Grid source(2, EMPTY), cut(2, EMPTY);
+  source.add_grid_generator(grid_point());
+  source.add_grid_generator(parameter(A));
+  source.add_grid_generator(parameter(B));
+  cut.add_grid_generator(grid_point());
+  cut.add_grid_generator(parameter(2*A));
+  cut.add_grid_generator(parameter(2*B));
+  // Z^2\(2Z)^2 contains (1,0), (0,1), (1,1). Their affine
+  // integer combinations generate 0 and both unit periods, hence Z^2.
+  return grid_difference_matches(source, cut, source);
+}
+
+bool
+noncontained_rational_cut_removes_exactly_the_even_integers() {
+  const Variable A(0);
+  Grid source(1, EMPTY), cut(1, EMPTY), expected(1, EMPTY);
+  source.add_grid_generator(grid_point());
+  source.add_grid_generator(parameter(A));
+  cut.add_grid_generator(grid_point());
+  cut.add_grid_generator(parameter(2*A, 3));
+  expected.add_grid_generator(grid_point(A));
+  expected.add_grid_generator(parameter(2*A));
+  // An integer n is in (2/3)Z iff 3n=2m for an integer m,
+  // equivalently n is even. The cut also contains noninteger points.
+  return grid_difference_matches(source, cut, expected);
+}
+
 } // namespace
 BEGIN_MAIN
   DO_TEST(test01);
@@ -345,4 +469,10 @@ BEGIN_MAIN
   DO_TEST(test10);
   DO_TEST(test11);
   DO_TEST(test12);
+  DO_TEST(index_two_rational_affine_lattice_has_exact_complement_coset);
+  DO_TEST(index_three_rational_affine_lattice_difference_recovers_its_hull);
+  DO_TEST(rank_two_rational_parity_cut_has_exact_odd_coset);
+  DO_TEST(continuous_affine_line_minus_a_point_or_lattice_keeps_its_grid_hull);
+  DO_TEST(index_four_rank_two_sublattice_difference_has_full_grid_hull);
+  DO_TEST(noncontained_rational_cut_removes_exactly_the_even_integers);
 END_MAIN
