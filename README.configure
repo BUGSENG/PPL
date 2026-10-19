@@ -727,6 +727,14 @@ LLVM coverage from concurrent tests, use the selected compiler's supported
 shared instrumentation counters. Report this configuration and its mapped
 denominator separately from the ordinary non-thread-safe census.
 
+Coefficient configuration also selects executable definitions. A fresh
+--enable-coefficients=checked-int64 build exercises bounded constant accessors
+and result-policy handling absent from the default GMP build. Compile the
+library, helpers and clients coherently for that choice, and inspect the
+selected coefficient traits as well as native word widths. Report its emitted
+mapping and coverage separately. A focused coefficient test cohort is not a
+full core census of the selected configuration.
+
 Compiler feature choices can also select different storage implementations.
 For example, DB_Row has a fallback when configure rejects zero-length arrays.
 Test it with compiler flags that select that result in the real feature probe,
