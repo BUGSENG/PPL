@@ -87,35 +87,14 @@ private:
 }; // class Add_Mul_Assign_Row_Helper1
 
 
-class Add_Mul_Assign_Row_Helper2 {
-public:
-  Add_Mul_Assign_Row_Helper2(Coefficient_traits::const_reference coeff)
-    : c(coeff) {
-  }
-
-  // Row implementations may omit this callback.
-#if defined(__GNUC__)
-  __attribute__((unused))
-#endif
-  void
-  operator()(Coefficient& x, Coefficient_traits::const_reference y) const {
-    x = y;
-    x *= c;
-  }
-
-private:
-  Coefficient c;
-}; // class Add_Mul_Assign_Row_Helper2
-
 // Compute x += c * y
 inline void
 add_mul_assign_row(PIP_Tree_Node::Row& x,
                    Coefficient_traits::const_reference c,
                    const PIP_Tree_Node::Row& y) {
   WEIGHT_BEGIN();
-  x.combine_needs_second(y,
-                         Add_Mul_Assign_Row_Helper1(c),
-                         Add_Mul_Assign_Row_Helper2(c));
+  const Add_Mul_Assign_Row_Helper1 g(c);
+  x.combine_needs_second(y, g, g);
   WEIGHT_ADD_MUL(108, x.size());
 }
 
@@ -127,23 +106,12 @@ struct Sub_Assign_Helper1 {
   }
 }; // struct Sub_Assign_Helper1
 
-struct Sub_Assign_Helper2 {
-  // Row implementations may omit this callback.
-#if defined(__GNUC__)
-  __attribute__((unused))
-#endif
-  void
-  operator()(Coefficient& x, Coefficient_traits::const_reference y) const {
-    x = y;
-    neg_assign(x);
-  }
-}; // struct Sub_Assign_Helper2
-
 // Compute x -= y
 inline void
 sub_assign(PIP_Tree_Node::Row& x, const PIP_Tree_Node::Row& y) {
   WEIGHT_BEGIN();
-  x.combine_needs_second(y, Sub_Assign_Helper1(), Sub_Assign_Helper2());
+  const Sub_Assign_Helper1 g;
+  x.combine_needs_second(y, g, g);
   WEIGHT_ADD_MUL(10, x.size());
 }
 
