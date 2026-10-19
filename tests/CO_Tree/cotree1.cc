@@ -3064,9 +3064,9 @@ public:
   typedef const Coefficient& reference;
 
   explicit Indexed_Zero_Sequence(dimension_type current = 0)
-    : current_(current) { }
-  reference operator*() const { return Coefficient_zero(); }
-  pointer operator->() const { return &Coefficient_zero(); }
+    : current_(current), zero_(0) { }
+  reference operator*() const { return zero_; }
+  pointer operator->() const { return &zero_; }
   Indexed_Zero_Sequence& operator++() { ++current_; return *this; }
   Indexed_Zero_Sequence operator++(int) {
     const Indexed_Zero_Sequence result(*this);
@@ -3082,6 +3082,7 @@ public:
   }
 private:
   dimension_type current_;
+  Coefficient zero_;
 };
 
 bool
@@ -3089,7 +3090,7 @@ advertised_maximum_sequence_count() {
   Indexed_Zero_Sequence probe;
   const Indexed_Zero_Sequence first = probe++;
   if (first.index() != 0 || probe.index() != 1 || !(first != probe)
-      || first.operator->() != &Coefficient_zero() || *first != 0)
+      || first.operator->() != &*first || *first != 0)
     return false;
   const dimension_type count = CO_Tree::max_size();
   nout << "maximum advertised element count: " << count << endl;
