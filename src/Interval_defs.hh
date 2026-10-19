@@ -82,10 +82,6 @@ private:
                          || !std::numeric_limits<Boundary>::has_infinity,
                          "store_special is meaningless"
                          " when boundary type may contains infinity");
-  Info& w_info() const {
-    return const_cast<Interval&>(*this);
-  }
-
 public:
   typedef Boundary boundary_type;
   typedef Info info_type;
