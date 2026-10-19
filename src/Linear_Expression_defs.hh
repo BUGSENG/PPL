@@ -818,14 +818,6 @@ private:
   void scalar_product_assign(Coefficient& result, const Linear_Expression& y,
                              dimension_type start, dimension_type end) const;
 
-  //! Computes the sign of the sum of (*this)[i]*y[i], for each i.
-  int scalar_product_sign(const Linear_Expression& y) const;
-
-  //! Computes the sign of the sum of (*this)[i]*y[i],
-  //! for each i in [start,end).
-  int scalar_product_sign(const Linear_Expression& y,
-                          dimension_type start, dimension_type end) const;
-
   //! Removes from the set x all the indexes of nonzero elements of *this.
   void has_a_free_dimension_helper(std::set<dimension_type>& x) const;
 
