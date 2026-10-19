@@ -1174,6 +1174,184 @@ unitbuf_sync_failure_preserves_input_and_written_prefix() {
     && buffer.sbumpc() == Character_Traits::to_int_type('b');
 }
 
+
+// A forward-only standard streambuf may refuse putback. The numeric parser
+// must report that lost lookahead as a stream failure, not a successful token.
+class Forward_Only_Token_Buffer : public std::streambuf {
+public:
+  explicit Forward_Only_Token_Buffer(const std::string& input)
+    : input_(input), position_(0) {}
+private:
+  int_type underflow() override {
+    return position_ == input_.size() ? traits_type::eof()
+      : traits_type::to_int_type(input_.at(position_));
+  }
+  int_type uflow() override {
+    const int_type c = underflow();
+    if (!traits_type::eq_int_type(c, traits_type::eof())) ++position_;
+    return c;
+  }
+  std::string input_;
+  std::size_t position_;
+};
+
+bool
+rational_parser_rejects_lost_delimiter_putback() {
+  for (const char* text : {"12;", "-7/9;", "1.25;", "3e2;"}) {
+    Forward_Only_Token_Buffer buffer(text);
+    std::istream input(&buffer);
+    mpq_class actual(23);
+    const Result result = Checked::input_mpq(actual, input);
+    if (result != V_CVT_STR_UNK || !input.bad() || !input.fail()) {
+      nout << "putback refusal: token=" << text << ", result=" << result
+           << ", state=" << input.rdstate() << '\n';
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+forward_only_numeric_input_at_eof_needs_no_putback() {
+  struct Case { const char* literal; mpq_class expected; };
+  const Case cases[] = {{"12", mpq_class(12)}, {"-7", mpq_class(-7)},
+                        {"1.25", mpq_class(5, 4)}, {"3e2", mpq_class(300)}};
+  for (const Case& c : cases) {
+    Forward_Only_Token_Buffer buffer(c.literal);
+    std::istream input(&buffer);
+    mpq_class actual(23);
+    if (Checked::input_mpq(actual, input) != V_EQ || input.bad()
+        || input.fail() || !input.eof() || actual != c.expected)
+      return false;
+  }
+  return true;
+}
+
+
+// Model an atomic transport failure at a chosen byte.  Positive callback
+// chunks still have exactly the semantics of successive single-byte reads.
+class Failing_Token_Buffer : public c_streambuf {
+public:
+  Failing_Token_Buffer(const std::string& text, std::size_t fail_at)
+    : text_(text), position_(0), fail_at_(fail_at) {}
+  void reconnect(const std::string& text) {
+    text_ = text;
+    position_ = 0;
+    fail_at_ = std::numeric_limits<std::size_t>::max();
+  }
+private:
+  std::size_t cb_read(char* output, std::size_t requested) override {
+    if (requested == 0) return 0;
+    if (position_ == fail_at_) throw Atomic_Callback_Failure();
+    if (position_ == text_.size()) return 0;
+    *output = text_.at(position_++);
+    return 1;
+  }
+  std::string text_;
+  std::size_t position_;
+  std::size_t fail_at_;
+};
+
+bool
+recover_rational_input(Failing_Token_Buffer& buffer, std::istream& input,
+                       mpq_class& value) {
+  // A callback throw has left no pending input byte.  Reconnect the source
+  // and reset the stream state; no promise is made about a failed payload.
+  buffer.reconnect("7/9 frame_end");
+  input.clear();
+  value = 23;
+  std::string frame;
+  return Checked::input_mpq(value, input) == V_EQ && value == mpq_class(7, 9)
+    && bool(input >> frame) && frame == "frame_end";
+}
+
+bool
+rational_callback_failures(const std::string& literal, bool propagate) {
+  for (std::size_t fail_at = 0; fail_at != literal.size(); ++fail_at) {
+    Failing_Token_Buffer buffer(literal, fail_at);
+    std::istream input(&buffer);
+    if (propagate) input.exceptions(std::ios_base::badbit);
+    mpq_class value(23);
+    bool caught = false;
+    Result result = V_EQ;
+    try {
+      result = Checked::input_mpq(value, input);
+    }
+    catch (const Atomic_Callback_Failure&) {
+      caught = true;
+    }
+    if (caught != propagate || !input.bad() || !input.fail()
+        || (!propagate && result != V_CVT_STR_UNK)
+        || !recover_rational_input(buffer, input, value)) {
+      nout << "numeric callback failure: literal=" << literal
+           << ", byte=" << fail_at << ", propagate=" << propagate << '\n';
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+numeric_input_reports_numerator_transport_failures() {
+  return rational_callback_failures("-125", false);
+}
+bool
+numeric_input_reports_denominator_transport_failures() {
+  return rational_callback_failures("-12/5", false);
+}
+bool
+numeric_input_reports_exponent_transport_failures() {
+  return rational_callback_failures("3e-2", false);
+}
+bool
+numeric_input_exception_mask_preserves_transport_cause() {
+  return rational_callback_failures("-12/5", true)
+    && rational_callback_failures("3e-2", true);
+}
+
+bool
+interval_callback_failures(bool propagate) {
+  const std::string literal("[-3/2,7/4]");
+  for (std::size_t fail_at = 0; fail_at != literal.size(); ++fail_at) {
+    Failing_Token_Buffer buffer(literal, fail_at);
+    std::istream input(&buffer);
+    if (propagate) input.exceptions(std::ios_base::badbit);
+    rt_r_oc value(UNIVERSE);
+    bool caught = false;
+    try {
+      input >> value;
+    }
+    catch (const Atomic_Callback_Failure&) {
+      caught = true;
+    }
+    if (caught != propagate || !input.bad() || !input.fail()) {
+      nout << "interval callback failure: byte=" << fail_at
+           << ", propagate=" << propagate << '\n';
+      return false;
+    }
+    // Failed extraction need not preserve the old interval.  Overwrite it
+    // before any mathematical query and verify a complete fresh record.
+    value.assign(UNIVERSE);
+    buffer.reconnect("[-2,3) frame_end");
+    input.clear();
+    std::string frame;
+    if (!(input >> value >> frame) || frame != "frame_end"
+        || !value.OK() || value.is_empty()
+        || value.lower() != -2 || value.upper() != 3
+        || value.lower_is_open() || !value.upper_is_open())
+      return false;
+  }
+  return true;
+}
+bool
+interval_input_reports_transport_failure_and_recovers() {
+  return interval_callback_failures(false);
+}
+bool
+interval_input_exception_mask_preserves_transport_cause() {
+  return interval_callback_failures(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1223,4 +1401,12 @@ BEGIN_MAIN
   DO_TEST(ostream_badbit_records_atomic_callback_failure);
   DO_TEST(ostream_exception_mask_propagates_atomic_callback_failure);
   DO_TEST(unitbuf_sync_failure_preserves_input_and_written_prefix);
+  DO_TEST(rational_parser_rejects_lost_delimiter_putback);
+  DO_TEST(forward_only_numeric_input_at_eof_needs_no_putback);
+  DO_TEST(numeric_input_reports_numerator_transport_failures);
+  DO_TEST(numeric_input_reports_denominator_transport_failures);
+  DO_TEST(numeric_input_reports_exponent_transport_failures);
+  DO_TEST(numeric_input_exception_mask_preserves_transport_cause);
+  DO_TEST(interval_input_reports_transport_failure_and_recovers);
+  DO_TEST(interval_input_exception_mask_preserves_transport_cause);
 END_MAIN
