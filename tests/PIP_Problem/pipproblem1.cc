@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <initializer_list>
+#include <sstream>
 #include <array>
 #include <vector>
 
@@ -2109,6 +2110,28 @@ incremental_nonsingular_equalities_have_literal_cone_and_modulus_guards() {
   return true;
 }
 
+bool
+artificial_parameter_padding_is_an_explicit_value_dimension() {
+  using Parameter = PIP_Tree_Node::Artificial_Parameter;
+  const Variable n(0);
+  const Parameter minimal(2*n + 1, 3);
+  Linear_Expression padded_expression(2*n + 1);
+  padded_expression.set_space_dimension(6);
+  const Parameter padded(padded_expression, 3);
+  if (!minimal.OK() || !padded.OK() || minimal == padded
+      || minimal.space_dimension() != 1 || padded.space_dimension() != 6
+      || minimal.denominator() != padded.denominator()
+      || minimal.coefficient(n) != padded.coefficient(n)
+      || minimal.inhomogeneous_term() != padded.inhomogeneous_term())
+    return false;
+  std::ostringstream output;
+  padded.ascii_dump(output);
+  std::istringstream input(output.str());
+  Parameter restored;
+  return restored.ascii_load(input) && restored.OK() && restored == padded
+    && restored != minimal && restored.space_dimension() == 6;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -2186,4 +2209,5 @@ BEGIN_MAIN
   DO_TEST(noncoprime_coin_equation_has_the_literal_gcd_and_residue_guards);
   DO_TEST(capped_coin_equality_uses_the_least_admissible_congruence_class);
   DO_TEST(incremental_nonsingular_equalities_have_literal_cone_and_modulus_guards);
+  DO_TEST(artificial_parameter_padding_is_an_explicit_value_dimension);
 END_MAIN
