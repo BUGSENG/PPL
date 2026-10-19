@@ -115,6 +115,9 @@ private:
 
   class tree_iterator;
 
+  // Allows focused tests of the private tree-iterator contract.
+  friend struct CO_Tree_Test_Access;
+
   // This must be declared here, because it is a friend of const_iterator.
   //! Returns the index of the current element in the DFS layout of the
   //! complete tree.

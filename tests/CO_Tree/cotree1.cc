@@ -31,6 +31,29 @@ site: http://bugseng.com/products/ppl/ . */
 #include <algorithm>
 #include <set>
 
+namespace Parma_Polyhedra_Library {
+
+struct CO_Tree_Test_Access {
+  static bool compare_positions(CO_Tree& tree,
+                                CO_Tree::iterator left,
+                                CO_Tree::iterator right,
+                                bool expected_equal) {
+    const CO_Tree::tree_iterator x(left, tree);
+    const CO_Tree::tree_iterator y(right, tree);
+    return (x == y) == expected_equal
+      && (x != y) == !expected_equal
+      && (y != x) == !expected_equal;
+  }
+
+  static bool const_value(CO_Tree& tree, dimension_type key,
+                          Coefficient_traits::const_reference expected) {
+    const CO_Tree::tree_iterator node(tree.bisect(key), tree);
+    return node.index() == key && *node == expected;
+  }
+};
+
+} // namespace Parma_Polyhedra_Library
+
 namespace {
 
 bool
@@ -3170,6 +3193,48 @@ tree_debug_dump_tracks_literal_support_after_erase() {
   return ++i == tree.end();
 }
 
+bool
+private_tree_iterator_comparison_tracks_actual_positions() {
+  CO_Tree tree;
+  tree.insert(1, 7);
+  tree.insert(4, -3);
+  tree.insert(9, 0);
+  for (CO_Tree::iterator i = tree.begin(); i != tree.end(); ++i) {
+    for (CO_Tree::iterator j = tree.begin(); j != tree.end(); ++j) {
+      if (!CO_Tree_Test_Access::compare_positions(tree, i, j,
+                                                 i.index() == j.index())) {
+        return false;
+      }
+    }
+  }
+  CO_Tree copied(tree);
+  return CO_Tree_Test_Access::compare_positions(copied, copied.begin(),
+                                               copied.begin(), true);
+}
+
+bool
+private_const_tree_dereference_observes_stored_coefficients() {
+  CO_Tree tree;
+  tree.insert(1, 7);
+  tree.insert(4, -3);
+  tree.insert(9, 0);
+  if (!CO_Tree_Test_Access::const_value(tree, 1, Coefficient(7))
+      || !CO_Tree_Test_Access::const_value(tree, 4, Coefficient(-3))
+      || !CO_Tree_Test_Access::const_value(tree, 9, Coefficient(0))) {
+    return false;
+  }
+  *tree.bisect(4) = 11;
+  if (!CO_Tree_Test_Access::const_value(tree, 4, Coefficient(11))) {
+    return false;
+  }
+  CO_Tree copied(tree);
+  tree.erase(4);
+  tree.insert(4, -7);
+  // Reacquire each private iterator after structural mutation.
+  return CO_Tree_Test_Access::const_value(tree, 4, Coefficient(-7))
+    && CO_Tree_Test_Access::const_value(copied, 4, Coefficient(11));
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -3204,6 +3269,8 @@ BEGIN_MAIN
   DO_TEST(dictionary_sequence_constructor_capacity_boundaries);
   DO_TEST(advertised_maximum_sequence_count);
   DO_TEST(tree_debug_dump_tracks_literal_support_after_erase);
+  DO_TEST(private_tree_iterator_comparison_tracks_actual_positions);
+  DO_TEST(private_const_tree_dereference_observes_stored_coefficients);
 END_MAIN
 
 #else // !PPL_USE_SPARSE_MATRIX
