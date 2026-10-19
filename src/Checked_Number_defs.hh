@@ -1049,7 +1049,7 @@ ascii_load(std::istream& s, T& t);
 
 //@} // Input-Output Operators
 
-void throw_result_exception(Result r);
+[[noreturn]] void throw_result_exception(Result r);
 
 /*! \brief Constructs and returns a \c T from PLUS_INFINITY.
 

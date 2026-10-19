@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
-void
+[[noreturn]] void
 throw_result_exception(const Result r) {
   switch (r - V_UNREPRESENTABLE) {
   case V_EMPTY:
