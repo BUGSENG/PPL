@@ -28,12 +28,6 @@ namespace Parma_Polyhedra_Library {
 
 template <typename ITV>
 inline
-Box<ITV>::Status::Status(flags_t mask)
-  : flags(mask) {
-}
-
-template <typename ITV>
-inline
 Box<ITV>::Status::Status(const Status& y)
   : flags(y.flags) {
 }
