@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <sstream>
 #include <cstdlib>
 #include <array>
+#include <streambuf>
 
 namespace {
 
@@ -999,6 +1000,84 @@ within_limit_high_radix_exponents_cancel() {
   return result == V_EQ && actual.raw_value() == 1;
 }
 
+
+// A streambuf is allowed to provide no putback area. This source advances
+// normally but refuses unget; it does not set stream flags itself.
+class Forward_Only_Number_Buffer : public std::streambuf {
+  const std::string text_;
+  std::string::size_type next_ = 0;
+  unsigned putback_calls_ = 0;
+public:
+  explicit Forward_Only_Number_Buffer(const char* text) : text_(text) {}
+  unsigned putback_calls() const { return putback_calls_; }
+protected:
+  int_type underflow() override {
+    return next_ == text_.size() ? traits_type::eof()
+      : traits_type::to_int_type(text_.at(next_));
+  }
+  int_type uflow() override {
+    const int_type value = underflow();
+    if (!traits_type::eq_int_type(value, traits_type::eof()))
+      ++next_;
+    return value;
+  }
+  int_type pbackfail(int_type = traits_type::eof()) override {
+    ++putback_calls_;
+    return traits_type::eof();
+  }
+};
+
+bool
+putback_refusal_rejects_and_recovers(const char* text, const bool exceptions) {
+  Forward_Only_Number_Buffer buffer(text);
+  std::istream source(&buffer);
+  if (exceptions)
+    source.exceptions(std::ios::badbit);
+  Parsed_Rational output(17, ROUND_NOT_NEEDED);
+  bool caught = false;
+  Result result = V_EQ;
+  try {
+    result = input(output, source, ROUND_UP);
+  }
+  catch (const std::ios_base::failure&) {
+    caught = true;
+  }
+  if (caught != exceptions || (!exceptions && result != V_CVT_STR_UNK)
+      || !source.bad() || buffer.putback_calls() != 1)
+    return false;
+  // Neither a failed numeric payload nor its preservation is assumed.
+  // A fresh ordinary stream must still populate the same live destination.
+  std::istringstream recovery("-7/2;tail");
+  if (input(output, recovery, ROUND_DOWN) != V_EQ
+      || output.raw_value() != mpq_class(-7, 2) || recovery.bad())
+    return false;
+  recovery.clear();
+  std::string residual;
+  std::getline(recovery, residual, '\0');
+  return residual == ";tail";
+}
+
+bool
+forward_only_decimal_mantissa_reports_putback_failure() {
+  return putback_refusal_rejects_and_recovers("7;tail", false)
+    && putback_refusal_rejects_and_recovers("-7.5;tail", false)
+    && putback_refusal_rejects_and_recovers(".125;tail", false);
+}
+
+bool
+forward_only_radix_and_exponent_input_reports_putback_failure() {
+  return putback_refusal_rejects_and_recovers("16^^f;tail", false)
+    && putback_refusal_rejects_and_recovers("7e2;tail", false)
+    && putback_refusal_rejects_and_recovers("-0x1.fp+3;tail", false);
+}
+
+bool
+forward_only_numeric_input_respects_the_stream_exception_mask() {
+  return putback_refusal_rejects_and_recovers("7;tail", true)
+    && putback_refusal_rejects_and_recovers("-7.5;tail", true)
+    && putback_refusal_rejects_and_recovers("7e2;tail", true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1055,4 +1134,7 @@ BEGIN_MAIN
   DO_TEST(checked_rational_stream_sequences_keep_owned_snapshots_and_tail);
   DO_TEST(overflowing_radix_two_exponent_is_rejected);
   DO_TEST(within_limit_high_radix_exponents_cancel);
+  DO_TEST(forward_only_decimal_mantissa_reports_putback_failure);
+  DO_TEST(forward_only_radix_and_exponent_input_reports_putback_failure);
+  DO_TEST(forward_only_numeric_input_respects_the_stream_exception_mask);
 END_MAIN
