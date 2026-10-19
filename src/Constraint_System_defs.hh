@@ -382,9 +382,6 @@ private:
   //! Sets the index to indicate that the system has no pending rows.
   void unset_pending_rows();
 
-  //! Sets the index of the first pending row to \p i.
-  void set_index_first_pending_row(dimension_type i);
-
   //! Sets the sortedness flag of the system to \p b.
   void set_sorted(bool b);
 
@@ -406,27 +403,8 @@ private:
   */
   void remove_rows(const std::vector<dimension_type>& indexes);
 
-  //! Makes the system shrink by removing the rows in [first,last).
-  /*!
-    When \p keep_sorted is \p true and the system is sorted, sortedness will
-    be preserved, but this method costs O(num_rows()).
-
-    Otherwise, this method just swaps the rows with the last ones and then
-    removes them, so it costs O(last - first).
-  */
-  void remove_rows(dimension_type first, dimension_type last,
-                   bool keep_sorted = false);
-
   //! Makes the system shrink by removing its \p n trailing rows.
   void remove_trailing_rows(dimension_type n);
-
-  //! Removes all the specified dimensions from the constraint system.
-  /*!
-    The space dimension of the variable with the highest space
-    dimension in \p vars must be at most the space dimension
-    of \p this.
-  */
-  void remove_space_dimensions(const Variables_Set& vars);
 
   //! Shift by \p n positions the coefficients of variables, starting from
   //! the coefficient of \p v. This increases the space dimension by \p n.

@@ -263,11 +263,6 @@ Constraint_System::unset_pending_rows() {
 }
 
 inline void
-Constraint_System::set_index_first_pending_row(const dimension_type i) {
-  sys.set_index_first_pending_row(i);
-}
-
-inline void
 Constraint_System::set_sorted(const bool b) {
   sys.set_sorted(b);
 }
@@ -278,13 +273,6 @@ Constraint_System::remove_row(const dimension_type i, const bool keep_sorted) {
 }
 
 inline void
-Constraint_System::remove_rows(const dimension_type first,
-                               const dimension_type last,
-                               const bool keep_sorted) {
-  sys.remove_rows(first, last, keep_sorted);
-}
-
-inline void
 Constraint_System::remove_rows(const std::vector<dimension_type>& indexes) {
   sys.remove_rows(indexes);
 }
@@ -292,12 +280,6 @@ Constraint_System::remove_rows(const std::vector<dimension_type>& indexes) {
 inline void
 Constraint_System::remove_trailing_rows(const dimension_type n) {
   sys.remove_trailing_rows(n);
-}
-
-inline void
-Constraint_System
-::remove_space_dimensions(const Variables_Set& vars) {
-  sys.remove_space_dimensions(vars);
 }
 
 inline void
