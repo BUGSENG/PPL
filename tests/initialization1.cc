@@ -132,7 +132,12 @@ bool check_integer_division_allocations() {
                            ROUND_DOWN | ROUND_STRICT_RELATION,
                            ROUND_UP | ROUND_STRICT_RELATION}) {
     for (bool checked : {false, true}) {
-      for (T numerator : {T(6), T(-6), T(0), -T(0)}) {
+      for (unsigned index = 0; index != 4; ++index) {
+        // Generate the four exact inputs at runtime, outside the measured loop.
+        volatile int magnitude = index < 2 ? 6 : 0;
+        T numerator = static_cast<T>(magnitude);
+        if (index % 2 != 0)
+          numerator = -numerator;
         volatile T dividend = numerator;
         volatile T divisor = 3;
         T output;
