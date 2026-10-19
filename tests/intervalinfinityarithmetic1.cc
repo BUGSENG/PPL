@@ -19,6 +19,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <limits>
+#include <sstream>
+#include <string>
 
 namespace {
 
@@ -138,6 +141,101 @@ bool inconsistent_second_bound_makes_interval_build_empty() {
   return value.OK() && value.is_empty();
 }
 
+// These policies represent both exact infinity points and the empty interval.
+// The parser must distinguish the literal from an infinity caused by rounding.
+template <typename Test_Interval>
+bool
+same_infinity_brackets_have_their_literal_set(int sign) {
+  static_assert(Test_Interval::info_type::may_be_empty,
+                "empty interval must be representable");
+  static_assert(Test_Interval::info_type::may_contain_infinity
+                  && !Test_Interval::info_type::store_special
+                  && std::numeric_limits<typename Test_Interval::boundary_type>
+                       ::has_infinity,
+                "infinity singleton must be representable");
+  const char* const number = sign < 0 ? "-inf" : "+inf";
+  bool ok = true;
+  for (const bool lower_open : {false, true}) {
+    for (const bool upper_open : {false, true}) {
+      for (const unsigned history : {0U, 1U, 2U}) {
+        Test_Interval actual(EMPTY);
+        if (history == 1) {
+          actual.build(i_constraint(GREATER_THAN, -3),
+                       i_constraint(LESS_THAN, 5));
+        }
+        else if (history == 2) {
+          if (sign < 0)
+            actual.assign(PLUS_INFINITY);
+          else
+            actual.assign(MINUS_INFINITY);
+        }
+        const std::string literal = std::string(lower_open ? "(" : "[")
+          + number + ',' + number + (upper_open ? ")" : "]");
+        std::istringstream input(literal + " frame_end");
+        std::string frame;
+        const bool parsed = static_cast<bool>(input >> actual);
+        if (parsed)
+          input >> frame;
+        bool good = parsed && !input.fail() && frame == "frame_end";
+        if (good) {
+          const bool empty = lower_open || upper_open;
+          Test_Interval expected(EMPTY);
+          if (!empty) {
+            if (sign < 0)
+              expected.assign(MINUS_INFINITY);
+            else
+              expected.assign(PLUS_INFINITY);
+          }
+          good = actual.OK() && actual == expected
+            && (empty ? actual.is_empty()
+                      : actual.is_singleton() && infinity_sign(actual) == sign);
+          nout << literal << ", history=" << history << ", parsed=" << parsed
+               << ", result=" << actual << ", literal-set=" << good << '\n';
+        }
+        ok = good && ok;
+      }
+    }
+  }
+  return ok;
+}
+
+bool
+positive_same_infinity_brackets_preserve_the_literal_set() {
+  return same_infinity_brackets_have_their_literal_set<Extended_Interval>(1);
+}
+
+bool
+negative_same_infinity_brackets_preserve_the_literal_set() {
+  return same_infinity_brackets_have_their_literal_set<Extended_Interval>(-1);
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+template <typename Boundary>
+bool
+native_same_infinity_brackets() {
+  using I = Interval<Boundary,
+    Interval_Info_Bitset<unsigned, Extended_Point_Info_Policy>>;
+  const bool positive = same_infinity_brackets_have_their_literal_set<I>(1);
+  return same_infinity_brackets_have_their_literal_set<I>(-1) && positive;
+}
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+#if PPL_SUPPORTED_FLOAT
+bool float_same_infinity_brackets() {
+  return native_same_infinity_brackets<float>();
+}
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+bool double_same_infinity_brackets() {
+  return native_same_infinity_brackets<double>();
+}
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+bool long_double_same_infinity_brackets() {
+  return native_same_infinity_brackets<long double>();
+}
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+
 } // namespace
 
 BEGIN_MAIN
@@ -151,4 +249,15 @@ BEGIN_MAIN
   DO_TEST(opposite_infinity_differences_retain_the_left_sign);
   DO_TEST(inconsistent_first_bound_makes_interval_build_empty);
   DO_TEST(inconsistent_second_bound_makes_interval_build_empty);
+  DO_TEST(positive_same_infinity_brackets_preserve_the_literal_set);
+  DO_TEST(negative_same_infinity_brackets_preserve_the_literal_set);
+#if PPL_SUPPORTED_FLOAT
+  DO_TEST(float_same_infinity_brackets);
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  DO_TEST(double_same_infinity_brackets);
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  DO_TEST(long_double_same_infinity_brackets);
+#endif // PPL_SUPPORTED_LONG_DOUBLE
 END_MAIN

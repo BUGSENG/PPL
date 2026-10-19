@@ -241,6 +241,14 @@ Interval<Boundary, Info>::Interval(const char* s) {
 }
 
 
+/*! \relates Interval
+  Reads bracketed interval text. When the policy and boundary representation
+  support actual infinity points and empty intervals, equal exact infinite
+  endpoints denote the signed singleton if both brackets are closed, and the
+  empty interval otherwise. A finite input rounded outward to infinity is not
+  an exact infinity endpoint. This rule does not impose exact parsing for
+  representations that cannot hold the indicated singleton or empty result.
+*/
 template <typename Boundary, typename Info>
 inline std::istream&
 operator>>(std::istream& is, Interval<Boundary, Info>& x) {
@@ -321,6 +329,26 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
   fail:
     is.setstate(std::ios::failbit);
     return is;
+  }
+
+  // Exact equal infinities are points, unless either endpoint is excluded.
+  // A boundary-only infinity representation cannot hold such a singleton.
+  if constexpr (Info::may_be_empty && Info::may_contain_infinity
+                && !Info::store_special
+                && std::numeric_limits<Boundary>::has_infinity) {
+    if (lower_r == upper_r
+        && (lower_r == V_EQ_PLUS_INFINITY || lower_r == V_EQ_MINUS_INFINITY)) {
+      if (lower_open || upper_open) {
+        x.assign(EMPTY);
+      }
+      else if (lower_r == V_EQ_PLUS_INFINITY) {
+        x.assign(PLUS_INFINITY);
+      }
+      else {
+        x.assign(MINUS_INFINITY);
+      }
+      return is;
+    }
   }
 
   // Build interval.
