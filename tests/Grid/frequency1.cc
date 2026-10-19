@@ -346,7 +346,14 @@ check_literal_grid_frequency(const Grid& grid, const Linear_Expression& expr,
     return !expected_defined && grid.OK() && grid == saved;
   }
   if (!expected_defined || fd <= 0 || vd <= 0 || fn < 0) return false;
-  const mpq_class frequency(fn, fd), value(vn, vd);
+  mpq_class frequency, value;
+  if (assign_r(frequency.get_num(), fn, ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(frequency.get_den(), fd, ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(value.get_num(), vn, ROUND_NOT_NEEDED) != V_EQ
+      || assign_r(value.get_den(), vd, ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  frequency.canonicalize();
+  value.canonicalize();
   const bool ok = frequency == expected_frequency && value == expected_value
     && grid.OK() && grid == saved;
   if (!ok) {
