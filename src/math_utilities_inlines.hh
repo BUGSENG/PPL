@@ -113,7 +113,7 @@ is_canonical(const mpq_class& x) {
   PPL_DIRTY_TEMP(mpq_class, temp);
   temp = x;
   temp.canonicalize();
-  return temp.get_num() == x.get_num();
+  return temp.get_den() == x.get_den();
 }
 
 } // namespace Parma_Polyhedra_Library

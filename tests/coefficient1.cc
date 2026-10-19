@@ -1167,6 +1167,24 @@ canonical_rational_inspection_accepts_literal_coprime_fractions() {
   return true;
 }
 
+// For q>0, gcd(0,q)=q, so zero is reduced exactly when q==1.
+bool
+canonical_zero_requires_unit_positive_denominator() {
+  mpz_class large_denominator = 1;
+  large_denominator <<= 256;
+  const std::array<mpz_class, 5> denominators
+    = {{1, 3, 17, 65537, large_denominator}};
+  for (const mpz_class& denominator : denominators) {
+    mpq_class raw;
+    raw.get_num() = 0;
+    raw.get_den() = denominator;
+    if (is_canonical(raw) != (denominator == 1)
+        || raw.get_num() != 0 || raw.get_den() != denominator)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1220,4 +1238,5 @@ BEGIN_MAIN
   DO_TEST(canonical_rational_inspection_rejects_negative_denominators);
   DO_TEST(canonical_rational_inspection_rejects_unreduced_positive_denominators);
   DO_TEST(canonical_rational_inspection_accepts_literal_coprime_fractions);
+  DO_TEST(canonical_zero_requires_unit_positive_denominator);
 END_MAIN
