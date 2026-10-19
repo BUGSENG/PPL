@@ -37,11 +37,6 @@ Grid_Generator_System::unset_pending_rows() {
 }
 
 inline void
-Grid_Generator_System::set_index_first_pending_row(const dimension_type i) {
-  sys.set_index_first_pending_row(i);
-}
-
-inline void
 Grid_Generator_System
 ::permute_space_dimensions(const std::vector<Variable>& cycle) {
   return sys.permute_space_dimensions(cycle);

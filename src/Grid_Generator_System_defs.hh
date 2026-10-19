@@ -452,10 +452,6 @@ private:
   */
   void remove_space_dimensions(const Variables_Set& vars);
 
-  //! Shift by \p n positions the coefficients of variables, starting from
-  //! the coefficient of \p v. This increases the space dimension by \p n.
-  void shift_space_dimensions(Variable v, dimension_type n);
-
   //! Sets the index to indicate that the system has no pending rows.
   void unset_pending_rows();
 
@@ -496,9 +492,6 @@ private:
 
   friend bool
   operator==(const Grid_Generator_System& x, const Grid_Generator_System& y);
-
-  //! Sets the index of the first pending row to \p i.
-  void set_index_first_pending_row(dimension_type i);
 
   //! Removes all the invalid lines and parameters.
   /*!
