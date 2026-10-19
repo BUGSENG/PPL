@@ -223,6 +223,18 @@ check_exports(dimension_type dim, const Constraint_System& input) {
   return check_exports<T>(actual, expected);
 }
 
+// A configured bounded Coefficient must hold the literal oracle and its
+// elementary construction intermediates. This only selects test fixtures;
+// it does not change the numerical abstraction being tested.
+bool coefficient_fixture_fits(unsigned required_power) {
+#if PPL_COEFFICIENT_BITS == 0
+  (void) required_power;
+  return true;
+#else
+  return required_power < PPL_COEFFICIENT_BITS - 1;
+#endif // PPL_COEFFICIENT_BITS == 0
+}
+
 template <typename T>
 void
 chain_offsets(Coefficient& large, Coefficient& small) {
@@ -231,13 +243,13 @@ chain_offsets(Coefficient& large, Coefficient& small) {
   small = 1;
   if (!std::numeric_limits<N>::is_exact) {
     large = 1;
-    large <<= std::numeric_limits<N>::digits;
+    mul_2exp_assign(large, large, std::numeric_limits<N>::digits);
   }
   else if (std::numeric_limits<N>::is_bounded) {
     // The initial binary and doubled unary bounds remain finite. Longer
     // paths may still exceed the native range and must not invent equalities.
     large = 1;
-    large <<= std::numeric_limits<N>::digits - 2;
+    mul_2exp_assign(large, large, std::numeric_limits<N>::digits - 2);
     small = large;
   }
 }
@@ -291,8 +303,8 @@ run_test05() {
   typedef typename Octagonal_Shape<T>::coefficient_type N;
   Coefficient denominator = 1;
   if (!std::numeric_limits<N>::is_integer) {
-    denominator <<= std::numeric_limits<N>::is_exact
-      ? 53 : std::numeric_limits<N>::digits;
+    mul_2exp_assign(denominator, denominator, std::numeric_limits<N>::is_exact
+      ? 53 : std::numeric_limits<N>::digits);
   }
   const Variable A(0), B(1);
   Constraint_System fixed;
@@ -385,8 +397,8 @@ run_test07() {
   }
   Coefficient denominator = 1, numerator = 1;
   if (!std::numeric_limits<N>::is_integer) {
-    denominator <<= std::numeric_limits<N>::is_exact
-      ? 53 : std::numeric_limits<N>::digits;
+    mul_2exp_assign(denominator, denominator, std::numeric_limits<N>::is_exact
+      ? 53 : std::numeric_limits<N>::digits);
     numerator = (2*denominator)/3;
     if (numerator % 2 == 0) {
       ++numerator;
@@ -528,8 +540,8 @@ run_test09() {
   typedef typename Octagonal_Shape<T>::coefficient_type N;
   Coefficient denominator = 1, numerator = 1;
   if (!std::numeric_limits<N>::is_integer) {
-    denominator <<= std::numeric_limits<N>::is_exact
-      ? 53 : std::numeric_limits<N>::digits;
+    mul_2exp_assign(denominator, denominator, std::numeric_limits<N>::is_exact
+      ? 53 : std::numeric_limits<N>::digits);
     numerator = (2*denominator)/3;
     if (numerator % 2 == 0) {
       ++numerator;
@@ -583,14 +595,15 @@ run_test10() {
     narrow.insert(64*B <= -4);
     ok = check_exports<T>(2, narrow) && ok;
   }
-  if (std::numeric_limits<N>::digits >= 53
-      || (std::numeric_limits<N>::is_exact
-          && !std::numeric_limits<N>::is_bounded)) {
+  if ((std::numeric_limits<N>::digits >= 53
+       || (std::numeric_limits<N>::is_exact
+           && !std::numeric_limits<N>::is_bounded))
+      && coefficient_fixture_fits(104)) {
     // Large opposite coordinates require accurate sums and differences.
     // Translating their centers by one must preserve their dimension and
     // the exact represented intervals on either side of the large value.
     Coefficient large = 1;
-    large <<= 50;
+    mul_2exp_assign(large, large, 50);
     for (int offset : {-1, 0, 1}) {
       const Coefficient center = large + offset;
       Constraint_System translated;
@@ -634,6 +647,24 @@ run_test11() {
 template <typename T>
 bool
 run_numeric_group(unsigned group) {
+  typedef typename Octagonal_Shape<T>::coefficient_type N;
+  const unsigned offset_power = !std::numeric_limits<N>::is_exact
+    ? std::numeric_limits<N>::digits
+    : std::numeric_limits<N>::is_bounded
+      ? std::numeric_limits<N>::digits - 2 : 2;
+  const unsigned denominator_power = std::numeric_limits<N>::is_integer
+    ? 0 : std::numeric_limits<N>::is_exact
+      ? 53 : std::numeric_limits<N>::digits;
+  // Groups 5 and 9 combine the large translation with a fine denominator.
+  // Groups 4 and 6 only combine integral offsets; group 7 uses its large
+  // offset and denominator in separate objects. Small integer cases remain.
+  const unsigned required_power = group == 5 || group == 9
+    ? 2*(offset_power + denominator_power) + 4
+    : group == 7 ? 2*std::max(offset_power, denominator_power) + 4
+      : 2*offset_power + 4;
+  if ((group >= 4 && group <= 7) || group == 9)
+    if (!coefficient_fixture_fits(required_power))
+      return true;
   switch (group) {
   case 4:
     return run_test04<T>();
@@ -727,7 +758,7 @@ Coefficient reconstruction_dyadic_denominator(unsigned power) {
   if (!std::numeric_limits<N>::is_integer
       && (!std::numeric_limits<N>::is_bounded
           || std::numeric_limits<N>::radix == 2))
-    q <<= power;
+    mul_2exp_assign(q, q, power);
   return q;
 }
 
@@ -807,6 +838,40 @@ reconstruction_pentagon_case(unsigned family, int offset = 1) {
   typedef typename Shape::coefficient_type N;
   const Variable A(family == 6 ? 2 : 0), B(family == 6 ? 0 : 1);
   const Variable C(family == 6 ? 1 : 2), D(3), E(4);
+  const bool fractional = !std::numeric_limits<N>::is_integer;
+  const bool large_center = (!std::numeric_limits<N>::is_bounded
+                            && std::numeric_limits<N>::is_exact)
+    || (fractional && std::numeric_limits<N>::digits >= (family == 3 ? 64 : 53));
+  unsigned denominator_power = fractional ? 3 : 0;
+  unsigned center_power = 3;
+  if (family == 2) {
+    denominator_power = fractional ? 12 : 0;
+    center_power = large_center ? 51 : 3;
+  }
+  else if (family == 3) {
+    denominator_power = fractional ? 64 : 0;
+    center_power = large_center ? 63 : 3;
+  }
+  else if (family == 4) {
+    denominator_power = fractional
+      ? !std::numeric_limits<N>::is_bounded ? 80 : std::numeric_limits<N>::digits
+      : 0;
+    if (fractional && std::numeric_limits<N>::is_bounded)
+      center_power = std::numeric_limits<N>::digits - 2;
+  }
+  else if (family == 7) {
+    denominator_power = 0;
+    if (fractional && std::numeric_limits<N>::is_bounded)
+      center_power = std::numeric_limits<N>::digits > 53 ? 125 : 61;
+  }
+  else if (family == 8) {
+    denominator_power = 0;
+    if (fractional && std::numeric_limits<N>::is_bounded)
+      denominator_power = std::numeric_limits<N>::digits;
+  }
+  // Spare bits cover products of the literal row and vertex coefficients.
+  if (!coefficient_fixture_fits(2*(denominator_power + center_power) + 8))
+    return true;
   Coefficient q = reconstruction_dyadic_denominator<Shape>(3);
   Coefficient scale = 1, center_a = 0, center_b = 0;
   bool exact = family == 1 || family == 5 || family == 6
@@ -818,7 +883,7 @@ reconstruction_pentagon_case(unsigned family, int offset = 1) {
         || (!std::numeric_limits<N>::is_integer
             && std::numeric_limits<N>::digits >= 53)) {
       center_a = 1;
-      center_a <<= 51;
+      mul_2exp_assign(center_a, center_a, 51);
       center_a = (center_a+offset)*q;
       center_b = -(center_a-2*q);
     }
@@ -834,7 +899,7 @@ reconstruction_pentagon_case(unsigned family, int offset = 1) {
         || (!std::numeric_limits<N>::is_integer
             && std::numeric_limits<N>::digits >= 64)) {
       center_a = 1;
-      center_a <<= 63;
+      mul_2exp_assign(center_a, center_a, 63);
       center_a = (center_a+offset)*q;
       center_b = -(center_a+2*q);
     }
@@ -860,7 +925,7 @@ reconstruction_pentagon_case(unsigned family, int offset = 1) {
       && std::numeric_limits<N>::radix == 2;
     scale = 1;
     if (native_float) {
-      scale <<= std::numeric_limits<N>::digits > 53 ? 122 : 58;
+      mul_2exp_assign(scale, scale, std::numeric_limits<N>::digits > 53 ? 122 : 58);
       center_a = 8*scale;
       center_b = -8*scale;
     }
@@ -889,7 +954,7 @@ reconstruction_pentagon_case(unsigned family, int offset = 1) {
     if (!std::numeric_limits<N>::is_integer
         && std::numeric_limits<N>::is_bounded) {
       large = 1;
-      large <<= std::numeric_limits<N>::digits - 2;
+      mul_2exp_assign(large, large, std::numeric_limits<N>::digits - 2);
     }
     literal.add_space_dimensions_and_embed(2);
     literal.add_constraint(D-E >= large);
@@ -1024,7 +1089,8 @@ reconstruction_scaled_duplicate_reverse_insertion() {
 template <typename T>
 bool
 reduction_large_dyadic_triangle() {
-  if constexpr (std::numeric_limits<T>::radix != 2
+  if constexpr (PPL_COEFFICIENT_BITS != 0
+                || std::numeric_limits<T>::radix != 2
                 || std::numeric_limits<T>::digits != 53
                 || std::numeric_limits<T>::max_exponent <= 129) {
     return true;
@@ -1033,7 +1099,7 @@ reduction_large_dyadic_triangle() {
     typedef Octagonal_Shape<T> Shape;
     const Variable A(0), B(1);
     Coefficient h = 1;
-    h <<= 128;
+    mul_2exp_assign(h, h, 128);
     const Coefficient half = h/2;
     const std::array<Constraint, 3> facets
       = {{A >= 0, B >= 0, A+B <= h}};
@@ -1123,7 +1189,7 @@ bool large_midpoint(bool negative) {
                 && std::numeric_limits<T>::max_exponent > 4) {
     const Variable A(0);
     Coefficient h = 1;
-    h <<= std::numeric_limits<T>::max_exponent - 3;
+    mul_2exp_assign(h, h, std::numeric_limits<T>::max_exponent - 3);
     const int sign = negative ? -1 : 1;
     Octagonal_Shape<T> actual(1);
     actual.add_constraint(sign*A >= h);
@@ -1168,7 +1234,7 @@ bool large_positive_path(bool reversed) {
                 && std::numeric_limits<double>::max_exponent > 64) {
     const Variable A(reversed ? 2 : 0), B(1), C(reversed ? 0 : 2);
     Coefficient h = 1;
-    h <<= 61;
+    mul_2exp_assign(h, h, 61);
     Octagonal_Shape<double> actual(3);
     actual.add_constraint(B-A <= 3*h);
     actual.add_constraint(C-B <= 3*h);
@@ -1208,7 +1274,7 @@ bool large_doubled_bound(bool reversed) {
                 && std::numeric_limits<double>::max_exponent > 64) {
     const Variable A(reversed ? 1 : 0), B(reversed ? 0 : 1);
     Coefficient h = 1;
-    h <<= 61;
+    mul_2exp_assign(h, h, 61);
     Octagonal_Shape<double> actual(2);
     actual.add_constraint(A-B <= 3*h);
     Generator_System generators;
@@ -1239,7 +1305,7 @@ bool large_unary_half_sum(bool reversed) {
                 && std::numeric_limits<double>::max_exponent > 64) {
     const Variable A(reversed ? 1 : 0), B(reversed ? 0 : 1);
     Coefficient h = 1;
-    h <<= 61;
+    mul_2exp_assign(h, h, 61);
     Octagonal_Shape<double> actual(2);
     actual.add_constraint(2*A >= -h);
     actual.add_constraint(A <= h);
@@ -1312,7 +1378,7 @@ reduction_cancellation_before_original_bound_doubling() {
                 && std::numeric_limits<double>::max_exponent > 64) {
     const Variable A(0), B(1), C(2), D(3);
     Coefficient h = 1;
-    h <<= std::numeric_limits<std::int64_t>::digits - 2;
+    mul_2exp_assign(h, h, std::numeric_limits<std::int64_t>::digits - 2);
     Octagonal_Shape<double> actual(4);
     actual.add_constraint(B-A <= h);
     actual.add_constraint(C-B <= -1);
@@ -1344,7 +1410,7 @@ reduction_redundant_path_overflows_only_after_distance_doubling() {
                 && std::numeric_limits<double>::max_exponent > 64) {
     const Variable A(0), B(1), C(2);
     Coefficient h = 1;
-    h <<= std::numeric_limits<std::int64_t>::digits - 2;
+    mul_2exp_assign(h, h, std::numeric_limits<std::int64_t>::digits - 2);
     Octagonal_Shape<double> actual(3);
     actual.add_constraint(B-A <= h);
     actual.add_constraint(C-B <= h);
@@ -1397,7 +1463,7 @@ reduction_large_later_unary_half_sum() {
   else {
     const Variable A(0), B(1);
     Coefficient h = 1;
-    h <<= word_bits - 4;
+    mul_2exp_assign(h, h, word_bits - 4);
     Octagonal_Shape<T> actual(2);
     actual.add_constraint(2*A >= -3*h);
     actual.add_constraint(B <= 3*h);
