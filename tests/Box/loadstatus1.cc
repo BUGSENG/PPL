@@ -20,11 +20,72 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 #include <sstream>
 #include <string>
 #include <initializer_list>
 #include <vector>
+namespace Parma_Polyhedra_Library {
+
+struct Box_Status_Test_Access {
+  template <typename Box_Type>
+  static bool conjunctions() {
+    typedef typename Box_Type::Status Status;
+    typedef typename Status::flags_t flags_t;
+    const std::array<flags_t, 8> masks = {{
+      0, Status::EMPTY_UP_TO_DATE, Status::EMPTY,
+      Status::EMPTY_UP_TO_DATE | Status::EMPTY, Status::UNIVERSE,
+      Status::EMPTY_UP_TO_DATE | Status::UNIVERSE,
+      Status::EMPTY | Status::UNIVERSE,
+      Status::EMPTY_UP_TO_DATE | Status::EMPTY | Status::UNIVERSE
+    }};
+    const std::array<std::array<bool, 8>, 7> expected = {{
+      {{true, false, false, false, false, false, false, false}},
+      {{true, true,  false, false, false, false, false, false}},
+      {{true, false, true,  false, false, false, false, false}},
+      {{true, true,  true,  true,  false, false, false, false}},
+      {{true, false, false, false, true,  false, false, false}},
+      {{true, true,  false, false, true,  true,  false, false}},
+      {{true, false, true,  false, true,  false, true,  false}}
+    }};
+    for (std::size_t state = 0; state != expected.size(); ++state) {
+      Status status;
+      if (!status.OK())
+        return false;
+      if (state == 1 || state == 3 || state == 5) {
+        status.set_empty_up_to_date();
+        if (!status.OK())
+          return false;
+      }
+      if (state == 2 || state == 3 || state == 6) {
+        status.set_empty();
+        if (!status.OK())
+          return false;
+      }
+      if (state >= 4) {
+        status.set_universe();
+        if (!status.OK())
+          return false;
+      }
+      // Stale EMPTY and UNIVERSE may coexist without EMPTY_UP_TO_DATE.
+      for (std::size_t query = 0; query != masks.size(); ++query) {
+        if (status.test_all(masks.at(query)) != expected.at(state).at(query))
+          return false;
+      }
+    }
+    return true;
+  }
+};
+
+} // namespace Parma_Polyhedra_Library
+
 namespace {
+
+bool
+private_box_status_tests_conjunctions_of_legal_cached_flags() {
+  return Box_Status_Test_Access::conjunctions<TBox>();
+}
+
 bool valid_box_load_replaces_zero_dimensional_empty() {
   const TBox source(0);
   std::ostringstream output;
@@ -80,4 +141,5 @@ BEGIN_MAIN
   DO_TEST(valid_box_load_replaces_zero_dimensional_empty);
   DO_TEST(valid_box_load_replaces_initialized_state_histories);
   DO_TEST(loaded_box_can_be_mutated_after_empty_replacement);
+  DO_TEST(private_box_status_tests_conjunctions_of_legal_cached_flags);
 END_MAIN

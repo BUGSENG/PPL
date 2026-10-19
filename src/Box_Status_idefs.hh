@@ -41,6 +41,8 @@ site: http://bugseng.com/products/ppl/ . */
 class Status;
 
 class Status {
+  friend struct Box_Status_Test_Access;
+
 public:
   //! By default Status is the empty set of assertion.
   Status();

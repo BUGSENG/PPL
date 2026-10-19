@@ -1788,6 +1788,8 @@ public:
   bool ascii_load(std::istream& s);
 
 private:
+  friend struct Box_Status_Test_Access;
+
   template <typename Other_ITV>
   friend class Parma_Polyhedra_Library::Box;
 
