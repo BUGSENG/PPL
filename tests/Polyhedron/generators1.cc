@@ -24,6 +24,20 @@ site: http://bugseng.com/products/ppl/ . */
 #include <vector>
 #include <sstream>
 
+namespace Parma_Polyhedra_Library {
+
+struct Generator_System_Test_Access {
+  static bool simplify(Generator_System& generators) {
+    if (!generators.OK() || generators.num_pending_rows() != 0) {
+      return false;
+    }
+    generators.simplify();
+    return generators.OK() && generators.num_pending_rows() == 0;
+  }
+};
+
+} // namespace Parma_Polyhedra_Library
+
 namespace {
 
 bool
@@ -687,6 +701,111 @@ generator_metrics_zero_dimensional_points_have_zero_distance() {
   return true;
 }
 
+bool
+simplified_generator_kinds_are_valid(const Generator_System& generators,
+                                    dimension_type expected_lines,
+                                    dimension_type expected_rays) {
+  dimension_type lines = 0;
+  dimension_type rays = 0;
+  for (Generator_System::const_iterator i = generators.begin(),
+         end = generators.end(); i != end; ++i) {
+    if (!i->OK()) {
+      return false;
+    }
+    lines += i->is_line();
+    rays += i->is_ray();
+  }
+  return lines == expected_lines && rays == expected_rays;
+}
+
+bool
+private_generator_simplification_removes_dependent_lines_and_zero_rays() {
+  const Variable A(0), B(1);
+  const C_Polyhedron expected(2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    Generator_System generators(representation);
+    generators.insert(point(A + 2*B));
+    generators.insert(line(A));
+    generators.insert(line(B));
+    generators.insert(line(A + B));
+    generators.insert(ray(A + B));
+    if (C_Polyhedron(generators) != expected) {
+      return false;
+    }
+    const Generator_System source(generators);
+    if (!Generator_System_Test_Access::simplify(generators)
+        || generators.space_dimension() != 2
+        || !simplified_generator_kinds_are_valid(generators, 2, 0)
+        || C_Polyhedron(generators) != expected
+        || C_Polyhedron(source) != expected) {
+      return false;
+    }
+    if (!Generator_System_Test_Access::simplify(generators)
+        || !simplified_generator_kinds_are_valid(generators, 2, 0)
+        || C_Polyhedron(generators) != expected) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+private_generator_simplification_preserves_a_strict_halfplane() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(A > 0);
+  for (Representation representation : {DENSE, SPARSE}) {
+    Generator_System generators(representation);
+    generators.insert(closure_point(0*A + 0*B));
+    generators.insert(point(A + B));
+    generators.insert(line(B));
+    generators.insert(line(2*B));
+    generators.insert(ray(B));
+    generators.insert(ray(A + B));
+    if (NNC_Polyhedron(generators) != expected) {
+      return false;
+    }
+    const Generator_System source(generators);
+    if (!Generator_System_Test_Access::simplify(generators)
+        || generators.space_dimension() != 2
+        || !simplified_generator_kinds_are_valid(generators, 1, 1)
+        || NNC_Polyhedron(generators) != expected
+        || NNC_Polyhedron(source) != expected) {
+      return false;
+    }
+    if (!Generator_System_Test_Access::simplify(generators)
+        || !simplified_generator_kinds_are_valid(generators, 1, 1)
+        || NNC_Polyhedron(generators) != expected) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+private_generator_simplification_preserves_empty_and_zero_dimensional_systems() {
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (dimension_type dimension : {dimension_type(0), dimension_type(2)}) {
+      Generator_System empty(representation);
+      empty.set_space_dimension(dimension);
+      if (!Generator_System_Test_Access::simplify(empty)
+          || empty.space_dimension() != dimension
+          || empty.begin() != empty.end()
+          || C_Polyhedron(empty) != C_Polyhedron(dimension, EMPTY)) {
+        return false;
+      }
+    }
+    Generator_System origin(point(), representation);
+    if (!Generator_System_Test_Access::simplify(origin)
+        || origin.space_dimension() != 0
+        || !simplified_generator_kinds_are_valid(origin, 0, 0)
+        || C_Polyhedron(origin) != C_Polyhedron(0)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -714,4 +833,7 @@ BEGIN_MAIN
   DO_TEST(generator_authentic_token_prefixes_reject_interrupted_signed_rows);
   DO_TEST(generator_metrics_reject_directions_and_different_ambient_dimensions);
   DO_TEST(generator_metrics_zero_dimensional_points_have_zero_distance);
+  DO_TEST(private_generator_simplification_removes_dependent_lines_and_zero_rays);
+  DO_TEST(private_generator_simplification_preserves_a_strict_halfplane);
+  DO_TEST(private_generator_simplification_preserves_empty_and_zero_dimensional_systems);
 END_MAIN

@@ -297,6 +297,8 @@ public:
   void m_swap(Generator_System& y);
 
 private:
+  // Allows focused tests of the private simplification contract.
+  friend struct Generator_System_Test_Access;
 
   bool has_no_rows() const;
 
