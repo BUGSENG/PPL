@@ -768,6 +768,15 @@ half-sum cannot newly overflow in the second pass. This does not exclude
 failure of the first half-sum, of original-bound doubling or of subsequent
 path sums; those have distinct finite-input producers and tests.
 
+A large unsigned Box donor does not necessarily select an infinity
+fallback when converted to a signed propagation temporary. ROUND_DOWN
+converts a positive value above the signed temporary's finite range to its
+largest finite value with a strict relation. The propagation helper handles
+that result as a rounded open bound; the overflow flag alone does not select its
+infinity-abandonment branch. Check the conversion direction and full result
+class when identifying a missing branch, and test the exact coordinate hull
+to ensure that conservative temporary bounds preserve every feasible point.
+
 Apply the same distinction to serialization tests.  A parser branch can
 recognize a status encoding that current serializers never produce.
 Establish whether such an encoding belongs to the supported input format
