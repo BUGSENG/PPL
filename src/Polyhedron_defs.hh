@@ -2059,6 +2059,9 @@ private:
   //! The saturation matrix having generators on its columns.
   Bit_Matrix sat_g;
 
+  // Allows focused tests of the private status contract.
+  friend struct Polyhedron_Status_Test_Access;
+
 #define PPL_IN_Polyhedron_CLASS
 #include "Ph_Status_idefs.hh"
 #undef PPL_IN_Polyhedron_CLASS

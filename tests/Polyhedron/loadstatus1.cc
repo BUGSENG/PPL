@@ -22,7 +22,83 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <sstream>
 #include <vector>
+
+namespace Parma_Polyhedra_Library {
+
+struct Polyhedron_Status_Test_Access {
+  static bool conjunctions() {
+    typedef Polyhedron::Status Status;
+    Status status;
+    if (!status.OK() || !status.test_all(0)
+        || status.test_all(Status::EMPTY)
+        || status.test_all(Status::C_UP_TO_DATE | Status::G_UP_TO_DATE)) {
+      return false;
+    }
+    status.set_empty();
+    if (!status.OK() || !status.test_all(Status::EMPTY)
+        || status.test_all(Status::EMPTY | Status::C_UP_TO_DATE)) {
+      return false;
+    }
+    status.set_zero_dim_univ();
+    status.set_c_up_to_date();
+    status.set_g_up_to_date();
+    status.set_c_minimized();
+    const Status::flags_t present = Status::C_UP_TO_DATE
+      | Status::G_UP_TO_DATE | Status::C_MINIMIZED;
+    return status.OK() && status.test_all(0)
+      && status.test_all(present)
+      && status.test_all(Status::C_UP_TO_DATE | Status::C_MINIMIZED)
+      && !status.test_all(present | Status::G_MINIMIZED)
+      && !status.test_all(Status::EMPTY);
+  }
+
+  static bool reset_zero_dimensional_universe() {
+    typedef Polyhedron::Status Status;
+    Status status;
+    if (!status.OK() || !status.test_zero_dim_univ()) {
+      return false;
+    }
+    status.reset_zero_dim_univ();
+    if (!status.OK() || !status.test_empty()
+        || status.test_zero_dim_univ()) {
+      return false;
+    }
+    const Status::flags_t empty_flags = status.flags;
+    status.reset_zero_dim_univ();
+    if (!status.OK() || status.flags != empty_flags) {
+      return false;
+    }
+    status.set_zero_dim_univ();
+    status.set_c_up_to_date();
+    status.set_g_up_to_date();
+    status.set_c_minimized();
+    status.set_g_minimized();
+    status.set_sat_c_up_to_date();
+    if (!status.OK()) {
+      return false;
+    }
+    const Status::flags_t ordinary_flags = status.flags;
+    status.reset_zero_dim_univ();
+    return status.OK() && status.flags == ordinary_flags
+      && status.test_c_minimized() && status.test_g_minimized()
+      && status.test_sat_c_up_to_date() && !status.test_empty();
+  }
+};
+
+} // namespace Parma_Polyhedra_Library
+
 namespace {
+
+bool
+private_polyhedron_status_tests_conjunctions_of_legal_flags() {
+  return Polyhedron_Status_Test_Access::conjunctions();
+}
+
+bool
+private_polyhedron_status_zero_dimensional_reset_preserves_other_states() {
+  return Polyhedron_Status_Test_Access::reset_zero_dimensional_universe();
+}
+
 template <typename Domain>
 bool replaces_empty_domain_and_zero_dimensional_history() {
   const Variable A(0);
@@ -60,4 +136,6 @@ bool nnc_polyhedron_load_replaces_previous_empty_status() {
 BEGIN_MAIN
   DO_TEST(closed_polyhedron_load_replaces_previous_empty_status);
   DO_TEST(nnc_polyhedron_load_replaces_previous_empty_status);
+  DO_TEST(private_polyhedron_status_tests_conjunctions_of_legal_flags);
+  DO_TEST(private_polyhedron_status_zero_dimensional_reset_preserves_other_states);
 END_MAIN

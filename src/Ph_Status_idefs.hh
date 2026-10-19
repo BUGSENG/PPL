@@ -82,6 +82,8 @@ site: http://bugseng.com/products/ppl/ . */
     <EM>constraints up-to-date</EM> and <EM>generators up-to-date</EM>.
 */
 class Status {
+  friend struct Polyhedron_Status_Test_Access;
+
 public:
   //! By default Status is the <EM>zero-dim universe</EM> assertion.
   Status();
