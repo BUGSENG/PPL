@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 #include <initializer_list>
 #include <vector>
 #include <sstream>
@@ -32,7 +33,117 @@ using std::string;
 using std::fstream;
 using std::ios_base;
 
+namespace Parma_Polyhedra_Library {
+
+struct BD_Shape_Status_Test_Access {
+  template <typename Shape>
+  static bool conjunctions() {
+    typedef typename Shape::Status Status;
+    typedef typename Status::flags_t flags_t;
+    const std::array<flags_t, 8> masks = {{
+      0, Status::EMPTY, Status::SHORTEST_PATH_CLOSED,
+      Status::SHORTEST_PATH_REDUCED,
+      Status::EMPTY | Status::SHORTEST_PATH_CLOSED,
+      Status::EMPTY | Status::SHORTEST_PATH_REDUCED,
+      Status::SHORTEST_PATH_CLOSED | Status::SHORTEST_PATH_REDUCED,
+      Status::EMPTY | Status::SHORTEST_PATH_CLOSED
+        | Status::SHORTEST_PATH_REDUCED
+    }};
+    // A zero mask requests the empty conjunction, not zero-dimensionality.
+    const std::array<std::array<bool, 8>, 4> expected = {{
+      {{true, false, false, false, false, false, false, false}},
+      {{true, true,  false, false, false, false, false, false}},
+      {{true, false, true,  false, false, false, false, false}},
+      {{true, false, true,  true,  false, false, true,  false}}
+    }};
+    for (std::size_t state = 0; state != expected.size(); ++state) {
+      Status status;
+      if (!status.OK())
+        return false;
+      if (state == 1) {
+        status.set_empty();
+        if (!status.OK())
+          return false;
+      }
+      else if (state >= 2) {
+        status.set_shortest_path_closed();
+        if (!status.OK())
+          return false;
+        if (state == 3) {
+          status.set_shortest_path_reduced();
+          if (!status.OK())
+            return false;
+        }
+      }
+      for (std::size_t query = 0; query != masks.size(); ++query) {
+        if (status.test_all(masks.at(query)) != expected.at(state).at(query))
+          return false;
+      }
+    }
+    return true;
+  }
+
+  template <typename Shape>
+  static bool reset_zero_dimensional_universe() {
+    typedef typename Shape::Status Status;
+    Status status;
+    if (!status.OK() || !status.test_zero_dim_univ())
+      return false;
+    status.reset_zero_dim_univ();
+    if (!status.OK() || !status.test_empty() || status.test_zero_dim_univ())
+      return false;
+    const typename Status::flags_t empty_flags = status.flags;
+    status.reset_zero_dim_univ();
+    if (!status.OK() || status.flags != empty_flags)
+      return false;
+
+    status.set_zero_dim_univ();
+    if (!status.OK())
+      return false;
+    status.set_shortest_path_closed();
+    if (!status.OK())
+      return false;
+    const typename Status::flags_t closed_flags = status.flags;
+    status.reset_zero_dim_univ();
+    if (!status.OK() || status.flags != closed_flags
+        || !status.test_shortest_path_closed() || status.test_empty())
+      return false;
+
+    status.set_shortest_path_reduced();
+    if (!status.OK())
+      return false;
+    const typename Status::flags_t reduced_flags = status.flags;
+    status.reset_zero_dim_univ();
+    if (!status.OK() || status.flags != reduced_flags
+        || !status.test_shortest_path_closed()
+        || !status.test_shortest_path_reduced() || status.test_empty())
+      return false;
+
+    status.set_zero_dim_univ();
+    if (!status.OK() || !status.test_zero_dim_univ())
+      return false;
+    status.reset_zero_dim_univ();
+    return status.OK() && status.test_empty()
+      && !status.test_shortest_path_closed()
+      && !status.test_shortest_path_reduced();
+  }
+};
+
+} // namespace Parma_Polyhedra_Library
+
 namespace {
+
+bool
+private_bd_status_tests_conjunctions_of_legal_flags() {
+  return BD_Shape_Status_Test_Access::conjunctions<TBD_Shape>();
+}
+
+bool
+private_bd_status_zero_dimensional_reset_preserves_other_states() {
+  return BD_Shape_Status_Test_Access
+    ::reset_zero_dimensional_universe<TBD_Shape>();
+}
+
 
 const char* my_file = "ascii_dump_load1.dat";
 
@@ -493,4 +604,6 @@ BEGIN_MAIN
   DO_TEST(test09);
   DO_TEST(test10);
   DO_TEST(truncated_redundancy_records_are_rejected_and_fresh_load_recovers);
+  DO_TEST(private_bd_status_tests_conjunctions_of_legal_flags);
+  DO_TEST(private_bd_status_zero_dimensional_reset_preserves_other_states);
 END_MAIN

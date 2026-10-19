@@ -46,6 +46,8 @@ site: http://bugseng.com/products/ppl/ . */
   - <EM>shortest-path reduced</EM> implies <EM>shortest-path closed</EM>.
 */
 class Status {
+  friend struct BD_Shape_Status_Test_Access;
+
 public:
   //! By default Status is the <EM>zero-dim universe</EM> assertion.
   Status();

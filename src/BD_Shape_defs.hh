@@ -2014,6 +2014,8 @@ public:
                                Temp& tmp0, Temp& tmp1, Temp& tmp2);
 
 private:
+  friend struct BD_Shape_Status_Test_Access;
+
   template <typename U> friend class Parma_Polyhedra_Library::BD_Shape;
   template <typename Interval> friend class Parma_Polyhedra_Library::Box;
 
