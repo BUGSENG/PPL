@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <algorithm>
 #include <chrono>
+#include <cfenv>
 #include <memory>
 #include <utility>
 #include <future>
@@ -301,6 +302,43 @@ threadable_forwards_move_only_arguments_and_returns_their_ownership() {
   return !value && returned.get() == original && *returned == 17;
 }
 
+bool
+threadable_restores_worker_rounding_after_return_and_exception() {
+#if PPL_CAN_CONTROL_FPU && defined(FE_TOWARDZERO)
+  const int caller_rounding = std::fegetround();
+  std::promise<bool> outcome;
+  std::future<bool> result = outcome.get_future();
+  std::thread worker([&outcome]() {
+    bool ok = std::fesetround(FE_TOWARDZERO) == 0;
+    try {
+      auto normal = make_threadable([]() {
+        return fpu_get_rounding_direction() == round_fpu_dir(ROUND_DIRECT);
+      });
+      ok = normal() && std::fegetround() == FE_TOWARDZERO && ok;
+      auto throwing = make_threadable([]() {
+        throw Lifecycle_Exception();
+      });
+      bool caught = false;
+      try {
+        throwing();
+      }
+      catch (const Lifecycle_Exception&) {
+        caught = true;
+      }
+      ok = caught && std::fegetround() == FE_TOWARDZERO && ok;
+      outcome.set_value(ok);
+    }
+    catch (...) {
+      outcome.set_exception(std::current_exception());
+    }
+  });
+  Join_Worker lifetime(worker);
+  return result.get() && std::fegetround() == caller_rounding;
+#else
+  return true;
+#endif // PPL_CAN_CONTROL_FPU && defined(FE_TOWARDZERO)
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -310,4 +348,5 @@ BEGIN_MAIN
   DO_TEST(exception_unwinding_unregisters_before_the_worker_thread_exits);
   DO_TEST(normal_return_unregisters_before_the_worker_thread_exits);
   DO_TEST(threadable_forwards_move_only_arguments_and_returns_their_ownership);
+  DO_TEST(threadable_restores_worker_rounding_after_return_and_exception);
 END_MAIN
