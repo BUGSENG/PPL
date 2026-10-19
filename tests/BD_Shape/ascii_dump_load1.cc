@@ -355,11 +355,11 @@ test07() {
   Coefficient large = 4, small = 1;
   if (!std::numeric_limits<N>::is_exact) {
     large = 1;
-    large <<= std::numeric_limits<N>::digits;
+    mul_2exp_assign(large, large, std::numeric_limits<N>::digits);
   }
   else if (std::numeric_limits<N>::is_bounded) {
     large = 1;
-    large <<= std::numeric_limits<N>::digits - 1;
+    mul_2exp_assign(large, large, std::numeric_limits<N>::digits - 1);
     small = large;
   }
   for (int sign : {-1, 1}) {
@@ -455,7 +455,7 @@ test09() {
   bool floating_ok = true;
 #if PPL_SUPPORTED_FLOAT
   Coefficient k = 1;
-  k <<= 24;
+  mul_2exp_assign(k, k, 24);
   Constraint_System floating_input;
   floating_input.insert(C-A <= k);
   floating_input.insert(B-C <= 1);
