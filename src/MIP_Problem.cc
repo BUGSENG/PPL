@@ -32,16 +32,6 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Scalar_Products_inlines.hh"
 #include "math_utilities_defs.hh"
 
-// TODO: Remove this when the sparse working cost has been tested enough.
-#if PPL_USE_SPARSE_MATRIX
-
-// These are needed for the linear_combine() method that takes a Dense_Row and
-// a Sparse_Row.
-#include "Dense_Row_defs.hh"
-#include "Sparse_Row_defs.hh"
-
-#endif // PPL_USE_SPARSE_MATRIX
-
 #ifndef PPL_NOISY_SIMPLEX
 #define PPL_NOISY_SIMPLEX 0
 #endif
@@ -1380,37 +1370,6 @@ PPL::MIP_Problem::linear_combine(Row& x, const Row& y,
   x.normalize();
   WEIGHT_ADD_MUL(31, x_size);
 }
-
-// TODO: Remove this when the sparse working cost has been tested enough.
-#if PPL_USE_SPARSE_MATRIX
-
-void
-PPL::MIP_Problem::linear_combine(Dense_Row& x,
-                                 const Sparse_Row& y,
-                                 const dimension_type k) {
-  PPL_ASSERT(x.size() == y.size());
-  WEIGHT_BEGIN();
-  const dimension_type x_size = x.size();
-  Coefficient_traits::const_reference x_k = x.get(k);
-  Coefficient_traits::const_reference y_k = y.get(k);
-  PPL_ASSERT(y_k != 0 && x_k != 0);
-  // Let g be the GCD between `x[k]' and `y[k]'.
-  // For each i the following computes
-  //   x[i] = x[i]*y[k]/g - y[i]*x[k]/g.
-  PPL_DIRTY_TEMP_COEFFICIENT(normalized_x_k);
-  PPL_DIRTY_TEMP_COEFFICIENT(normalized_y_k);
-  normalize2(x_k, y_k, normalized_x_k, normalized_y_k);
-
-  neg_assign(normalized_y_k);
-  Parma_Polyhedra_Library::linear_combine(x, y, normalized_y_k, normalized_x_k);
-
-  PPL_ASSERT(x[k] == 0);
-
-  x.normalize();
-  WEIGHT_ADD_MUL(83, x_size);
-}
-
-#endif // defined(PPL_USE_SPARSE_MATRIX)
 
 bool
 PPL::MIP_Problem::is_unbounded_obj_function(

@@ -746,29 +746,6 @@ private:
   */
   static void linear_combine(Row& x, const Row& y, const dimension_type k);
 
-  // TODO: Remove this when the sparse working cost has been tested enough.
-#if PPL_USE_SPARSE_MATRIX
-
-  //! Linearly combines \p x with \p y so that <CODE>*this[k]</CODE> is 0.
-  /*!
-    \param x
-    The row that will be combined with \p y object.
-
-    \param y
-    The row that will be combined with \p x object.
-
-    \param k
-    The position of \p *this that have to be \f$0\f$.
-
-    Computes a linear combination of \p x and \p y having
-    the element of index \p k equal to \f$0\f$. Then it assigns
-    the resulting Dense_Row to \p x and normalizes it.
-  */
-  static void linear_combine(Dense_Row& x, const Sparse_Row& y,
-                             const dimension_type k);
-
-#endif // defined(PPL_USE_SPARSE_MATRIX)
-
   static bool is_unbounded_obj_function(
     const Linear_Expression& obj_function,
     const std::vector<std::pair<dimension_type, dimension_type> >& mapping,
