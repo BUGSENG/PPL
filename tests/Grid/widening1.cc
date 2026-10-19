@@ -570,6 +570,138 @@ test19() {
   return ok;
 }
 
+Grid
+stationary_lattice(bool generators, int a_period = 2, int b_period = 3) {
+  const Variable A(0), B(1), C(2);
+  if (generators) {
+    Grid result(3, EMPTY);
+    result.add_grid_generator(grid_point(A + 2*B + 5*C));
+    result.add_grid_generator(parameter(a_period*A));
+    result.add_grid_generator(parameter(b_period*B));
+    return result;
+  }
+  Grid result(3);
+  result.add_congruence((A %= 1) / a_period);
+  result.add_congruence((B %= 2) / b_period);
+  result.add_constraint(C == 5);
+  return result;
+}
+
+Grid
+stationary_plane(bool keep_a, bool keep_b) {
+  const Variable A(0), B(1), C(2);
+  Grid result(3);
+  result.add_constraint(C == 5);
+  if (keep_a)
+    result.add_congruence((A %= 1) / 2);
+  if (keep_b)
+    result.add_congruence((B %= 2) / 3);
+  return result;
+}
+
+// All of the current congruences survive when the only growth is that one
+// previously periodic coordinate becomes free. C==5 and the other period
+// stay identical; no widening token should be consumed.
+bool
+congruence_widening_keeps_stationary_pivots_when_another_coordinate_is_free() {
+  for (bool keep_a : {false, true})
+    for (bool old_generators : {false, true}) {
+      Grid current = stationary_plane(keep_a, !keep_a);
+      const Grid old = stationary_lattice(old_generators);
+      const Grid expected = stationary_plane(keep_a, !keep_a);
+      unsigned tokens = 7;
+      current.congruence_widening_assign(old, &tokens);
+      if (current != expected || old != stationary_lattice(false)
+          || tokens != 7 || !current.contains(old)
+          || !current.OK() || !old.OK())
+        return false;
+    }
+  return true;
+}
+
+// With the same affine hull, freeing every periodic coordinate retains just
+// C==5. This checks the all-selected result even if no proper congruence is
+// left in the receiver.
+bool
+congruence_widening_keeps_a_stationary_affine_hull_without_periods() {
+  for (bool old_generators : {false, true}) {
+    Grid current = stationary_plane(false, false);
+    const Grid old = stationary_lattice(old_generators);
+    const Grid expected = stationary_plane(false, false);
+    current.congruence_widening_assign(old);
+    if (current != expected || old != stationary_lattice(false)
+        || !current.contains(old) || !current.OK() || !old.OK())
+      return false;
+  }
+  return true;
+}
+
+// A period shrink from 4 to 2 (respectively 9 to 3) retains the affine hull
+// but is not stable. Tokens delay precisely this extrapolation; once they
+// are gone both changing periods are removed. Further stationary calls do
+// not consume a newly supplied token.
+bool
+congruence_widening_tokens_delay_period_loss_and_then_remain_stationary() {
+  for (unsigned initial : {0U, 1U, 2U}) {
+    Grid current = stationary_lattice(false);
+    const Grid old = stationary_lattice(true, 4, 9);
+    unsigned tokens = initial;
+    for (unsigned iteration = 0; iteration < initial + 2; ++iteration) {
+      const unsigned before = tokens;
+      current.congruence_widening_assign(old, &tokens);
+      const Grid expected = before != 0 ? stationary_lattice(false)
+                                      : stationary_plane(false, false);
+      if (current != expected || old != stationary_lattice(false, 4, 9)
+          || tokens != (before != 0 ? before - 1 : 0)
+          || !current.contains(old) || !current.OK() || !old.OK())
+        return false;
+    }
+    tokens = 5;
+    current.congruence_widening_assign(old, &tokens);
+    if (current != stationary_plane(false, false) || tokens != 5)
+      return false;
+  }
+  return true;
+}
+
+// One stable diagonal period remains while a different one changes; the
+// widening is sensitive to lattice pivots rather than just affine rank.
+bool
+congruence_widening_retains_the_independent_unchanged_period() {
+  for (bool keep_a : {false, true})
+    for (bool current_generators : {false, true}) {
+      Grid current = stationary_lattice(current_generators);
+      const Grid old = stationary_lattice(!current_generators,
+                                         keep_a ? 2 : 4,
+                                         keep_a ? 9 : 3);
+      const Grid expected = stationary_plane(keep_a, !keep_a);
+      current.congruence_widening_assign(old);
+      if (current != expected
+          || old != stationary_lattice(false, keep_a ? 2 : 4,
+                                              keep_a ? 9 : 3)
+          || !current.contains(old) || !current.OK() || !old.OK())
+        return false;
+    }
+  return true;
+}
+
+// Self-aliasing is valid for this widening. The receiver's equivalent
+// congruence/generator caches must not cause loss of periods or tokens.
+bool
+congruence_widening_self_alias_is_stationary_after_representation_queries() {
+  for (bool generators : {false, true}) {
+    Grid current = stationary_lattice(generators);
+    (void) current.minimized_congruences();
+    (void) current.minimized_grid_generators();
+    const Grid expected = stationary_lattice(false);
+    unsigned tokens = 3;
+    current.congruence_widening_assign(current, &tokens);
+    if (current != expected || tokens != 3 || !current.OK())
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 
@@ -593,4 +725,9 @@ BEGIN_MAIN
   DO_TEST(test17);
   DO_TEST(test18);
   DO_TEST(test19);
+  DO_TEST(congruence_widening_keeps_stationary_pivots_when_another_coordinate_is_free);
+  DO_TEST(congruence_widening_keeps_a_stationary_affine_hull_without_periods);
+  DO_TEST(congruence_widening_tokens_delay_period_loss_and_then_remain_stationary);
+  DO_TEST(congruence_widening_retains_the_independent_unchanged_period);
+  DO_TEST(congruence_widening_self_alias_is_stationary_after_representation_queries);
 END_MAIN
