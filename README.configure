@@ -963,6 +963,19 @@ mangled constructor identity. These are mapping artifacts, not missing
 constructor test inputs. Keep both records in the raw report; do not merge
 unrelated overloads, instantiations or constructor variants by demangled name.
 
+Fatal diagnostic helpers need a separate collection check. Their permanent
+subprocess tests check termination and exact diagnostics, but their children
+exit without the ordinary profiling cleanup. On a toolchain supporting
+continuous profiling, rerunning the same executable with an LLVM_PROFILE_FILE
+pattern containing %p%c can retain those counters. Keep the exact binary/profile
+bindings and label the resulting supplement separately from ordinary
+exit-time collection. Where continuous collection is unavailable, retain
+the behavioral test results separately. Do not change library termination
+behavior or flush profiles from a signal handler to obtain coverage counters.
+Abnormal child termination can distort derived counts around the aborting
+call in the test driver. Use the supplement to establish the diagnostic
+helpers' execution; do not infer normal-return paths from those driver counts.
+
 LLVM's source-based coverage and llvm-cov manuals describe the reports
 and their limitations:
 
