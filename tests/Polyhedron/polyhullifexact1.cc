@@ -1246,6 +1246,76 @@ bhz09_generic_closed_zero_and_empty_pairs_follow_union_laws() {
   return true;
 }
 
+
+// Construct the rectangle [low_a/3,high_a/3] x [-2/5,upper_b/10]
+// from its four vertices, leaving conversion to constraints to the query.
+C_Polyhedron
+bhz09_rational_generator_rectangle(int low_a, int high_a, int upper_b,
+                                    Representation representation) {
+  const Variable A(0), B(1);
+  Generator_System gs(representation);
+  gs.insert(point(10*low_a*A - 12*B, 30));
+  gs.insert(point(10*high_a*A - 12*B, 30));
+  gs.insert(point(10*low_a*A + 3*upper_b*B, 30));
+  gs.insert(point(10*high_a*A + 3*upper_b*B, 30));
+  return C_Polyhedron(gs);
+}
+
+bool
+bhz09_generator_built_rectangles_have_an_exact_rational_union() {
+  const Variable A(0), B(1);
+  C_Polyhedron literal(2);
+  literal.add_constraint(3*A >= 1);
+  literal.add_constraint(3*A <= 7);
+  literal.add_constraint(5*B >= -2);
+  literal.add_constraint(5*B <= 3);
+  // The vertical seam A=4/3 partitions this literal rectangle.
+  // Generator-first inputs initially obtain their dual description by
+  // update_constraints(), unlike the existing constraint-first examples.
+  for (Representation representation : {DENSE, SPARSE}) {
+    const C_Polyhedron left
+      = bhz09_rational_generator_rectangle(1, 4, 6, representation);
+    const C_Polyhedron right
+      = bhz09_rational_generator_rectangle(4, 7, 6, representation);
+    if (!bhz09_exact_union(left, right, literal))
+      return false;
+  }
+  return true;
+}
+
+bool
+bhz09_generator_built_rectangles_reject_a_partial_rational_seam() {
+  const Variable A(0), B(1);
+  C_Polyhedron literal_hull(2);
+  literal_hull.add_constraint(3*A >= 1);
+  literal_hull.add_constraint(3*A <= 7);
+  literal_hull.add_constraint(5*B >= -2);
+  literal_hull.add_constraint(5*B <= 3);
+  literal_hull.add_constraint(15*A + 30*B <= 38);
+  C_Polyhedron first(2, EMPTY), second(2, EMPTY), gap(2, EMPTY);
+  first.add_generator(point(40*A + 18*B, 30));
+  second.add_generator(point(70*A + 3*B, 30));
+  gap.add_generator(point(110*A + 21*B, 60));
+  // (11/6,7/20) is the midpoint of (4/3,3/5) and (7/3,1/10).
+  // It has A>4/3 and B>1/10, so belongs to neither rectangle.
+  // The literal hull has the two bottom endpoints, the two upper left
+  // endpoints, and the upper right endpoint as its five vertices.
+  for (Representation representation : {DENSE, SPARSE}) {
+    const C_Polyhedron left
+      = bhz09_rational_generator_rectangle(1, 4, 6, representation);
+    const C_Polyhedron right
+      = bhz09_rational_generator_rectangle(4, 7, 1, representation);
+    if (!bhz09_nonconvex_union(left, right, first, second, gap))
+      return false;
+    C_Polyhedron ordinary(left);
+    ordinary.upper_bound_assign(right);
+    if (ordinary != literal_hull || !literal_hull.contains(gap)
+        || !ordinary.OK())
+      return false;
+  }
+  return true;
+}
+
 #endif // !defined(DERIVED_TEST)
 
 // Invoke the free generic algorithm explicitly: no member exact-hull
@@ -1580,6 +1650,8 @@ BEGIN_MAIN
   DO_TEST(bhz09_generic_closed_lower_rank_inclusion_is_exact);
   DO_TEST(bhz09_generic_closed_self_union_is_idempotent);
   DO_TEST(bhz09_generic_closed_zero_and_empty_pairs_follow_union_laws);
+  DO_TEST(bhz09_generator_built_rectangles_have_an_exact_rational_union);
+  DO_TEST(bhz09_generator_built_rectangles_reject_a_partial_rational_seam);
 #endif // !defined(DERIVED_TEST)
   DO_TEST(free_hull_exact_interval_unions);
   DO_TEST(free_hull_exact_rectangular_unions);
