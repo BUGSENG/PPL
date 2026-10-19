@@ -844,6 +844,52 @@ pr_optional_step_has_no_ranking() {
     && pr_optional_step_has_no_ranking_for<Octagonal_Shape<mpq_class>>();
 }
 
+
+// An empty transition relation has no ranking obligations. Every affine
+// coefficient tuple is allowed, including the constant at dimension zero.
+template <typename PSET>
+bool
+pr_empty_relation_space_for(bool latent) {
+  for (dimension_type n : {0U, 1U, 2U, 3U}) {
+    if (latent && n == 0)
+      continue;
+    PSET input(2*n, latent ? UNIVERSE : EMPTY);
+    if (latent) {
+      input.add_constraint(Variable(0) >= 1);
+      input.add_constraint(Variable(0) <= 0);
+    }
+    // Do not query input emptiness before calling the public operation.
+    const PSET saved(input);
+    NNC_Polyhedron actual(5, EMPTY);
+    all_affine_ranking_functions_PR(input, actual);
+    const NNC_Polyhedron expected(n + 1, UNIVERSE);
+    Generator witness(point(7*Variable(4)));
+    if (actual.space_dimension() != n + 1 || actual != expected
+        || !actual.OK() || !termination_test_PR(input)
+        || !one_affine_ranking_function_PR(input, witness)
+        || !witness.is_point() || witness.space_dimension() != n + 1
+        || !input.OK() || input != saved)
+      return false;
+  }
+  return true;
+}
+
+bool
+pr_explicit_empty_relation_spaces() {
+  return pr_empty_relation_space_for<C_Polyhedron>(false)
+    && pr_empty_relation_space_for<NNC_Polyhedron>(false)
+    && pr_empty_relation_space_for<BD_Shape<mpq_class>>(false)
+    && pr_empty_relation_space_for<Octagonal_Shape<mpq_class>>(false);
+}
+
+bool
+pr_latent_empty_relation_spaces() {
+  return pr_empty_relation_space_for<C_Polyhedron>(true)
+    && pr_empty_relation_space_for<NNC_Polyhedron>(true)
+    && pr_empty_relation_space_for<BD_Shape<mpq_class>>(true)
+    && pr_empty_relation_space_for<Octagonal_Shape<mpq_class>>(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -879,4 +925,6 @@ BEGIN_MAIN
   DO_TEST(pr_ascending_ray_coefficients);
   DO_TEST(pr_guarded_identity_has_no_ranking);
   DO_TEST(pr_optional_step_has_no_ranking);
+  DO_TEST(pr_explicit_empty_relation_spaces);
+  DO_TEST(pr_latent_empty_relation_spaces);
 END_MAIN
