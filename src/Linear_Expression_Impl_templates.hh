@@ -1197,24 +1197,6 @@ Linear_Expression_Impl<Row>
 
 template <typename Row>
 void
-Linear_Expression_Impl<Row>::construct(const Linear_Expression_Interface& y,
-                                       dimension_type space_dim) {
-  typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
-  typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
-    return construct(*p, space_dim);
-  }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
-    return construct(*sparse_p, space_dim);
-  }
-  else {
-    // Add implementations for new derived classes here.
-    PPL_UNREACHABLE;
-  }
-}
-
-template <typename Row>
-void
 Linear_Expression_Impl<Row>
 ::scalar_product_assign(Coefficient& result,
                         const Linear_Expression_Interface& y,
