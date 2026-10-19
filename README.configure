@@ -820,6 +820,16 @@ can still test replacement, ownership, record boundaries and rejection of
 malformed input.  After a failed load, do not assume an unchanged object
 unless the loader documents that guarantee.
 
+PIP row-sign serialization also depends on when a genuine dump is produced.
+A pending cancellation can interrupt solve() at its first normal checkpoint,
+after tableau admission and before feasibility pivots or parameter branching.
+The valid interrupted object can then contain NEGATIVE or MIXED row signs,
+even though completed solution leaves do not need those states. Such dumps
+provide ordinary loader fixtures: reset the cancellation request, check the
+object, restore its unedited dump, and resume against an exact solution oracle.
+This producer does not establish a normal assignment of UNKNOWN, nor the
+compatibility contract for arbitrary hand-written tableau states.
+
 Some remaining arithmetic branches are excluded by their producers. The
 native floating-point helpers accept ROUND_UP, ROUND_DOWN, ROUND_IGNORE and
 ROUND_NOT_NEEDED, optionally with ROUND_STRICT_RELATION. After masking the
