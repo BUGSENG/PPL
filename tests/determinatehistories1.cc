@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <functional>
+#include <stdexcept>
 #include <vector>
 
 namespace {
@@ -214,6 +215,204 @@ primary_exact_union_retains_the_gap_and_bottom_identities() {
     && first.OK() && second.OK() && bottom.OK();
 }
 
+// Read-only observation must not itself detach a shared representation.
+template <typename Pointset>
+const Pointset&
+observed_pointset(const Determinate<Pointset>& wrapped) {
+  return wrapped.pointset();
+}
+
+bool
+rational_box_lifted_hulls_preserve_both_shared_operands() {
+  using DBox = Determinate<Rational_Box>;
+  const Rational_Box left_box(interval(0, 1));
+  const Rational_Box right_box(interval(3, 4));
+  DBox left(left_box), right(right_box);
+  DBox left_snapshot(left), right_snapshot(right);
+  const auto hull = DBox::lift_op_assign(
+    std::mem_fn(&Rational_Box::upper_bound_assign));
+  hull(left, right);
+  const Rational_Box expected(literal_segment(0, 4));
+  return left.OK() && right.OK() && left_snapshot.OK() && right_snapshot.OK()
+    && observed_pointset(left) == expected
+    && observed_pointset(left_snapshot) == left_box
+    && observed_pointset(right) == right_box
+    && observed_pointset(right_snapshot) == right_box;
+}
+
+bool
+relational_dbm_lifted_meets_match_four_literal_vertices() {
+  using Shape = BD_Shape<mpq_class>;
+  using DShape = Determinate<Shape>;
+  const Variable A(0), B(1);
+  Shape first(2), second(2);
+  first.add_constraint(A >= 0);
+  first.add_constraint(A <= 4);
+  first.add_constraint(B >= 0);
+  first.add_constraint(B <= 4);
+  first.add_constraint(A - B <= 1);
+  second.add_constraint(B >= 1);
+  second.add_constraint(B <= 3);
+  second.add_constraint(B - A <= 1);
+  DShape left(first), right(second);
+  DShape left_snapshot(left), right_snapshot(right);
+  const auto meet = DShape::lift_op_assign(
+    std::mem_fn(&Shape::intersection_assign));
+  meet(left, right);
+  // For 1 <= B <= 3 the differences give B - 1 <= A <= B + 1.
+  Generator_System vertices;
+  vertices.insert(point(B));
+  vertices.insert(point(2*A + B));
+  vertices.insert(point(4*A + 3*B));
+  vertices.insert(point(2*A + 3*B));
+  return left.OK() && right.OK() && left_snapshot.OK() && right_snapshot.OK()
+    && C_Polyhedron(observed_pointset(left)) == C_Polyhedron(vertices)
+    && observed_pointset(left_snapshot) == first
+    && observed_pointset(right) == second
+    && observed_pointset(right_snapshot) == second;
+}
+
+bool
+signed_octagon_lifted_hulls_retain_the_exact_affine_line() {
+  using Shape = Octagonal_Shape<mpq_class>;
+  using DShape = Determinate<Shape>;
+  const Variable A(0), B(1);
+  Generator_System left_vertices, right_vertices, expected_vertices;
+  left_vertices.insert(point(4*B));
+  left_vertices.insert(point(A + 3*B));
+  right_vertices.insert(point(3*A + B));
+  right_vertices.insert(point(4*A));
+  expected_vertices.insert(point(4*B));
+  expected_vertices.insert(point(4*A));
+  const Shape first(left_vertices), second(right_vertices);
+  DShape left(first), right(second), retained(left);
+  const auto hull = DShape::lift_op_assign(
+    std::mem_fn(&Shape::upper_bound_assign));
+  hull(left, right);
+  // The hull is the segment A + B == 4, 0 <= A <= 4, representable by octagons.
+  return left.OK() && right.OK() && retained.OK()
+    && C_Polyhedron(observed_pointset(left)) == C_Polyhedron(expected_vertices)
+    && observed_pointset(retained) == first && observed_pointset(right) == second;
+}
+
+bool
+lifted_nnc_difference_keeps_the_complementary_open_facet() {
+  using DShape = Determinate<NNC_Polyhedron>;
+  const Variable A(0);
+  const NNC_Polyhedron original(interval(0, 5));
+  const NNC_Polyhedron removed(interval(0, 2));
+  DShape left(original), right(removed), retained(left), right_retained(right);
+  const auto difference = DShape::lift_op_assign(
+    std::mem_fn(&NNC_Polyhedron::difference_assign));
+  difference(left, right);
+  NNC_Polyhedron expected(1);
+  expected.add_constraint(A > 2);
+  expected.add_constraint(A <= 5);
+  return left.OK() && right.OK() && retained.OK() && right_retained.OK()
+    && observed_pointset(left) == expected
+    && observed_pointset(retained) == original
+    && observed_pointset(right) == removed
+    && observed_pointset(right_retained) == removed;
+}
+
+bool
+lifted_self_meet_detaches_safely_before_later_mutation() {
+  using Shape = BD_Shape<mpq_class>;
+  using DShape = Determinate<Shape>;
+  const Variable A(0);
+  const Shape original(interval(0, 4));
+  DShape actual(original), first_snapshot(actual), second_snapshot(actual);
+  const auto meet = DShape::lift_op_assign(
+    std::mem_fn(&Shape::intersection_assign));
+  meet(actual, actual);
+  if (!actual.OK() || observed_pointset(actual) != original)
+    return false;
+  actual.pointset().add_constraint(A >= 2);
+  const Shape expected(literal_segment(2, 4));
+  return actual.OK() && first_snapshot.OK() && second_snapshot.OK()
+    && observed_pointset(actual) == expected
+    && observed_pointset(first_snapshot) == original
+    && observed_pointset(second_snapshot) == original;
+}
+
+bool
+real_dimension_errors_preserve_shared_wrapper_values() {
+  Wrapped actual(interval(-2, 3)), snapshot(actual);
+  const Wrapped incompatible(C_Polyhedron(2));
+  const auto meet = Wrapped::lift_op_assign(
+    std::mem_fn(&C_Polyhedron::intersection_assign));
+  bool caught = false;
+  try {
+    meet(actual, incompatible);
+  }
+  catch (const std::invalid_argument&) {
+    caught = true;
+  }
+  // The wrapper may detach before the domain rejects the dimensions. Only
+  // the documented values/invariants, not a private storage identity, matter.
+  return caught && actual.OK() && snapshot.OK() && incompatible.OK()
+    && observed_pointset(actual) == literal_segment(-2, 3)
+    && observed_pointset(snapshot) == literal_segment(-2, 3)
+    && observed_pointset(incompatible).space_dimension() == 2
+    && observed_pointset(incompatible).is_universe();
+}
+
+bool
+lifted_results_outlive_sources_and_survive_assignment_and_swap() {
+  using DBox = Determinate<Rational_Box>;
+  DBox actual(Rational_Box(0, EMPTY)), sibling(actual);
+  {
+    DBox left(Rational_Box(interval(0, 1)));
+    DBox right(Rational_Box(interval(3, 4)));
+    actual = left;
+    const auto hull = DBox::lift_op_assign(
+      std::mem_fn(&Rational_Box::upper_bound_assign));
+    hull(actual, right);
+    sibling = actual;
+    left = DBox(Rational_Box(3, EMPTY));
+    right = DBox(Rational_Box(0));
+  }
+  DBox other(Rational_Box(literal_segment(-7, -7)));
+  swap(actual, other);
+  other.pointset().add_constraint(Variable(0) <= 3);
+  return actual.OK() && other.OK() && sibling.OK()
+    && observed_pointset(actual) == Rational_Box(literal_segment(-7, -7))
+    && observed_pointset(other) == Rational_Box(literal_segment(0, 3))
+    && observed_pointset(sibling) == Rational_Box(literal_segment(0, 4));
+}
+
+bool
+constraint_factories_keep_owned_box_and_octagon_snapshots() {
+  using DBox = Determinate<Rational_Box>;
+  using Shape = Octagonal_Shape<mpq_class>;
+  using DShape = Determinate<Shape>;
+  const Variable A(0), B(1);
+  Constraint_System constraints;
+  constraints.insert(A >= 0);
+  constraints.insert(A <= 3);
+  constraints.insert(B == -2);
+  DBox box(constraints), retained_box(box);
+  DShape octagon(constraints), retained_octagon(octagon);
+  constraints.clear();
+  constraints.insert(A == 19);
+  box.pointset().add_constraint(A >= 2);
+  octagon.pointset().add_constraint(A <= 1);
+  Generator_System box_vertices, octagon_vertices, original_vertices;
+  box_vertices.insert(point(2*A - 2*B));
+  box_vertices.insert(point(3*A - 2*B));
+  octagon_vertices.insert(point(-2*B));
+  octagon_vertices.insert(point(A - 2*B));
+  original_vertices.insert(point(-2*B));
+  original_vertices.insert(point(3*A - 2*B));
+  return box.OK() && retained_box.OK() && octagon.OK() && retained_octagon.OK()
+    && C_Polyhedron(observed_pointset(box)) == C_Polyhedron(box_vertices)
+    && C_Polyhedron(observed_pointset(octagon)) == C_Polyhedron(octagon_vertices)
+    && C_Polyhedron(observed_pointset(retained_box))
+       == C_Polyhedron(original_vertices)
+    && C_Polyhedron(observed_pointset(retained_octagon))
+       == C_Polyhedron(original_vertices);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -225,4 +424,12 @@ BEGIN_MAIN
   DO_TEST(congruence_wrappers_use_exact_rational_cosets_and_shared_identity);
   DO_TEST(const_reverse_and_postfix_traversal_match_owned_forward_snapshots);
   DO_TEST(primary_exact_union_retains_the_gap_and_bottom_identities);
+  DO_TEST(rational_box_lifted_hulls_preserve_both_shared_operands);
+  DO_TEST(relational_dbm_lifted_meets_match_four_literal_vertices);
+  DO_TEST(signed_octagon_lifted_hulls_retain_the_exact_affine_line);
+  DO_TEST(lifted_nnc_difference_keeps_the_complementary_open_facet);
+  DO_TEST(lifted_self_meet_detaches_safely_before_later_mutation);
+  DO_TEST(real_dimension_errors_preserve_shared_wrapper_values);
+  DO_TEST(lifted_results_outlive_sources_and_survive_assignment_and_swap);
+  DO_TEST(constraint_factories_keep_owned_box_and_octagon_snapshots);
 END_MAIN
