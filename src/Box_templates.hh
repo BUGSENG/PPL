@@ -3469,7 +3469,7 @@ Box<ITV>
   }
 
   // Any preimage of an empty polyhedron is empty.
-  if (marked_empty()) {
+  if (status.test_empty_up_to_date() ? status.test_empty() : check_empty()) {
     return;
   }
 

@@ -23,6 +23,180 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+// Check only after the preimage, so querying does not normalize the input cache.
+bool
+cached_preimage_matches(const Rational_Box& actual,
+                        const Rational_Box& expected) {
+  print_constraints(actual, "*** bounded preimage after cache history ***");
+  print_constraints(expected, "*** literal preimage ***");
+  return actual.OK() && actual == expected;
+}
+
+// The public reduction leaves the target interval empty. Query only a copy:
+// the original is still passed directly from its producer to the preimage.
+bool
+latent_empty_target_preimage_nonzero_updates() {
+  const Variable A(0), B(1);
+  for (const int d : {1, -2}) {
+    Rational_Box actual(2);
+    actual.add_constraint(2*A == 1);
+    actual.add_constraint(B == 4);
+    actual.drop_some_non_integer_points();
+    Rational_Box queried_copy(actual);
+    if (!actual.OK() || !queried_copy.is_empty())
+      return false;
+    actual.bounded_affine_preimage(A, d*(A - 2), d*(A + 2), d);
+    if (!cached_preimage_matches(actual, Rational_Box(2, EMPTY)))
+      return false;
+  }
+  return true;
+}
+
+// A constant interval cannot create predecessors of an empty postcondition.
+bool
+latent_empty_target_preimage_constant_updates() {
+  const Variable A(0), B(1);
+  for (const int d : {1, -2}) {
+    Rational_Box actual(2);
+    actual.add_constraint(2*A == 1);
+    actual.add_constraint(B == 4);
+    actual.drop_some_non_integer_points();
+    Rational_Box queried_copy(actual);
+    if (!actual.OK() || !queried_copy.is_empty())
+      return false;
+    actual.bounded_affine_preimage(A, Linear_Expression(-d),
+                                  Linear_Expression(2*d), d);
+    if (!cached_preimage_matches(actual, Rational_Box(2, EMPTY)))
+      return false;
+  }
+  return true;
+}
+
+// The empty interval can belong to an unchanged coordinate instead of A.
+bool
+latent_empty_frame_preimage_preserves_bottom() {
+  const Variable A(0), B(1), C(2);
+  for (const int d : {1, -2}) {
+    for (const bool constant : {false, true}) {
+      Rational_Box actual(3);
+      actual.add_constraint(A >= 1);
+      actual.add_constraint(A <= 2);
+      actual.add_constraint(2*B == 1);
+      actual.add_constraint(C == 7);
+      actual.drop_some_non_integer_points(Variables_Set(B));
+      Rational_Box queried_copy(actual);
+      if (!actual.OK() || !queried_copy.is_empty())
+        return false;
+      if (constant)
+        actual.bounded_affine_preimage(A, Linear_Expression(-d),
+                                      Linear_Expression(2*d), d);
+      else
+        actual.bounded_affine_preimage(A, d*(A - 2), d*(A + 2), d);
+      if (!cached_preimage_matches(actual, Rational_Box(3, EMPTY)))
+        return false;
+    }
+  }
+  return true;
+}
+
+// Both construction and a public emptiness query can certify an empty input.
+bool
+certified_empty_bounded_preimages() {
+  const Variable A(0), B(1);
+  for (const bool reduced : {false, true}) {
+    for (const int d : {1, -2}) {
+      for (const bool constant : {false, true}) {
+        Rational_Box actual(2, reduced ? UNIVERSE : EMPTY);
+        if (reduced) {
+          actual.add_constraint(2*A == 1);
+          actual.add_constraint(B == 4);
+          actual.drop_some_non_integer_points();
+        }
+        if (!actual.is_empty())
+          return false;
+        if (constant)
+          actual.bounded_affine_preimage(A, Linear_Expression(-d),
+                                        Linear_Expression(2*d), d);
+        else
+          actual.bounded_affine_preimage(A, d*(A - 2), d*(A + 2), d);
+        if (!cached_preimage_matches(actual, Rational_Box(2, EMPTY)))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+// [A-2,A+2] meets [1,2] exactly for -1<=A<=4. A constant [-1,2]
+// intersects the output for every old A. The other coordinates are unchanged.
+bool
+certified_nonempty_bounded_preimages() {
+  const Variable A(0), B(1), C(2);
+  for (const int d : {1, -2}) {
+    for (const bool constant : {false, true}) {
+      Rational_Box actual(3);
+      actual.add_constraint(A >= 1);
+      actual.add_constraint(A <= 2);
+      actual.add_constraint(B >= 4);
+      actual.add_constraint(B <= 6);
+      actual.add_constraint(C == 7);
+      if (actual.is_empty())
+        return false;
+      Rational_Box expected(3);
+      expected.add_constraint(B >= 4);
+      expected.add_constraint(B <= 6);
+      expected.add_constraint(C == 7);
+      if (constant)
+        actual.bounded_affine_preimage(A, Linear_Expression(-d),
+                                      Linear_Expression(2*d), d);
+      else {
+        expected.add_constraint(A >= -1);
+        expected.add_constraint(A <= 4);
+        actual.bounded_affine_preimage(A, d*(A - 2), d*(A + 2), d);
+      }
+      if (!cached_preimage_matches(actual, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+// The reduction changes [1/2,7/2] to [1,3] and invalidates its certificate.
+// [A-1,A+1] meets [1,3] iff 0<=A<=4; constant [1,2] allows every old A.
+bool
+uncertified_nonempty_bounded_preimages() {
+  const Variable A(0), B(1), C(2);
+  for (const int d : {1, -2}) {
+    for (const bool constant : {false, true}) {
+      Rational_Box actual(3);
+      actual.add_constraint(2*A >= 1);
+      actual.add_constraint(2*A <= 7);
+      actual.add_constraint(B >= 4);
+      actual.add_constraint(B <= 6);
+      actual.add_constraint(C == 7);
+      actual.drop_some_non_integer_points();
+      Rational_Box queried_copy(actual);
+      if (!actual.OK() || queried_copy.is_empty())
+        return false;
+      Rational_Box expected(3);
+      expected.add_constraint(B >= 4);
+      expected.add_constraint(B <= 6);
+      expected.add_constraint(C == 7);
+      if (constant)
+        actual.bounded_affine_preimage(A, Linear_Expression(d),
+                                      Linear_Expression(2*d), d);
+      else {
+        expected.add_constraint(A >= 0);
+        expected.add_constraint(A <= 4);
+        actual.bounded_affine_preimage(A, d*(A - 1), d*(A + 1), d);
+      }
+      if (!cached_preimage_matches(actual, expected))
+        return false;
+    }
+  }
+  return true;
+}
+
 // Affine image variable is neither expression, denominator 1.
 bool
 test01() {
@@ -892,6 +1066,12 @@ constant_preimage_respects_one_sided_open_endpoints() {
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(latent_empty_target_preimage_nonzero_updates);
+  DO_TEST(latent_empty_target_preimage_constant_updates);
+  DO_TEST(latent_empty_frame_preimage_preserves_bottom);
+  DO_TEST(certified_empty_bounded_preimages);
+  DO_TEST(certified_nonempty_bounded_preimages);
+  DO_TEST(uncertified_nonempty_bounded_preimages);
   DO_TEST(test01);
   DO_TEST(test02);
   DO_TEST(test03);
