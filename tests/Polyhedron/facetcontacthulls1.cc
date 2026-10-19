@@ -23,22 +23,25 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+template <typename Domain>
 bool
-subsumes(const NNC_Polyhedron& ph, const Generator& g) {
+subsumes(const Domain& ph, const Generator& g) {
   return ph.relation_with(g).implies(Poly_Gen_Relation::subsumes());
 }
 
+template <typename Domain>
 bool
-omitted_witness(const NNC_Polyhedron& left, const NNC_Polyhedron& right,
-                const NNC_Polyhedron& hull, const Generator& g) {
+omitted_witness(const Domain& left, const Domain& right,
+                const Domain& hull, const Generator& g) {
   return subsumes(hull, g) && !subsumes(left, g) && !subsumes(right, g);
 }
 
+template <typename Domain>
 bool
-check_pair(const NNC_Polyhedron& left, const NNC_Polyhedron& right,
-           bool exact, const NNC_Polyhedron& literal_hull) {
-  const NNC_Polyhedron saved_left(left), saved_right(right);
-  NNC_Polyhedron forward(left), backward(right), ordinary(left);
+check_pair(const Domain& left, const Domain& right,
+           bool exact, const Domain& literal_hull) {
+  const Domain saved_left(left), saved_right(right);
+  Domain forward(left), backward(right), ordinary(left);
   const bool forward_exact = forward.upper_bound_assign_if_exact(right);
   const bool backward_exact = backward.upper_bound_assign_if_exact(left);
   ordinary.upper_bound_assign(right);
@@ -478,6 +481,28 @@ complete_closed_boundary_ray_completes_the_open_quadrant() {
   return check_pair(interior, boundary, true, hull);
 }
 
+bool
+closed_exact_hull_rejects_an_extending_lower_rank_operand() {
+  const Variable A(0), B(1);
+  C_Polyhedron quadrant(2), boundary_ray(2), boundary_line(2), hull(2);
+  quadrant.add_constraint(A >= 0);
+  quadrant.add_constraint(B >= 0);
+  boundary_ray.add_constraint(A <= 1);
+  boundary_ray.add_constraint(B == 0);
+  boundary_line.add_constraint(B == 0);
+  hull.add_constraint(B >= 0);
+  // The full-dimensional operand has no equality; the second operand's
+  // equality B=0 excludes the quadrant. The same midpoint disproves
+  // convexity with either a leftward boundary ray or a whole line.
+  return subsumes(quadrant, point(2*B))
+    && subsumes(boundary_ray, point(-2*A))
+    && subsumes(boundary_line, point(-2*A))
+    && omitted_witness(quadrant, boundary_ray, hull, point(-A + B))
+    && omitted_witness(quadrant, boundary_line, hull, point(-A + B))
+    && check_pair(quadrant, boundary_ray, false, hull)
+    && check_pair(quadrant, boundary_line, false, hull);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -503,4 +528,5 @@ BEGIN_MAIN
   DO_TEST(bounded_boundary_segment_cannot_complete_an_open_quadrant);
   DO_TEST(boundary_origin_cannot_complete_an_open_quadrant);
   DO_TEST(complete_closed_boundary_ray_completes_the_open_quadrant);
+  DO_TEST(closed_exact_hull_rejects_an_extending_lower_rank_operand);
 END_MAIN
