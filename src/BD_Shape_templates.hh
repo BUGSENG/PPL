@@ -8454,17 +8454,6 @@ BD_Shape<T>::throw_dimension_incompatible(const char* method,
   throw std::invalid_argument(s.str());
 }
 
-template <typename T>
-void
-BD_Shape<T>::throw_expression_too_complex(const char* method,
-                                          const Linear_Expression& le) {
-  using namespace IO_Operators;
-  std::ostringstream s;
-  s << "PPL::BD_Shape::" << method << ":" << std::endl
-    << le << " is too complex.";
-  throw std::invalid_argument(s.str());
-}
-
 
 template <typename T>
 void
