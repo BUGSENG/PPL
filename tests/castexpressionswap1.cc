@@ -44,7 +44,47 @@ swap_constants() {
   return left.linearize(store, forms, after_left) &&
          after_left == before_right;
 }
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+template <typename Boundary, typename Format>
+bool
+free_swap_disjoint_constant_casts_and_self() {
+  using I = Interval<Boundary, Floating_Real_Open_Interval_Info>;
+  using Constant = Constant_Floating_Point_Expression<I, Format>;
+  using Cast = Cast_Floating_Point_Expression<I, Format>;
+  Cast left(new Constant(Boundary(1), Boundary(1)));
+  Cast right(new Constant(Boundary(2), Boundary(2)));
+  typename Cast::FP_Interval_Abstract_Store store(0);
+  typename Cast::FP_Linear_Form_Abstract_Store forms;
+  typename Cast::FP_Linear_Form actual_left, actual_right;
+  typename Cast::FP_Linear_Form before_left, before_right;
+  // Cast linearization includes rounding-error intervals even for exact
+  // constants. Check the concrete witnesses, then preserve those enclosures.
+  if (!left.linearize(store, forms, before_left)
+      || !right.linearize(store, forms, before_right)
+      || !before_left.inhomogeneous_term().contains(Boundary(1))
+      || before_left.inhomogeneous_term().contains(Boundary(2))
+      || !before_right.inhomogeneous_term().contains(Boundary(2))
+      || before_right.inhomogeneous_term().contains(Boundary(1)))
+    return false;
+  // The owned operands are disjoint; neither is an ancestor of the other.
+  Parma_Polyhedra_Library::swap(left, right);
+  if (!left.linearize(store, forms, actual_left)
+      || !right.linearize(store, forms, actual_right)
+      || actual_left != before_right || actual_right != before_left)
+    return false;
+  Parma_Polyhedra_Library::swap(left, left);
+  return left.linearize(store, forms, actual_left)
+    && right.linearize(store, forms, actual_right)
+    && actual_left == before_right && actual_right == before_left;
+}
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+
 #if PPL_SUPPORTED_FLOAT
+bool
+float_free_cast_swap() {
+  return free_swap_disjoint_constant_casts_and_self<float, float_ieee754_single>();
+}
 bool
 float_single_cast_swap() {
   return swap_constants<float, float_ieee754_single>();
@@ -59,6 +99,10 @@ float_quad_cast_swap() {
 }
 #endif // PPL_SUPPORTED_FLOAT
 #if PPL_SUPPORTED_DOUBLE
+bool
+double_free_cast_swap() {
+  return free_swap_disjoint_constant_casts_and_self<double, float_ieee754_double>();
+}
 bool
 double_single_cast_swap() {
   return swap_constants<double, float_ieee754_single>();
@@ -75,11 +119,13 @@ double_quad_cast_swap() {
 }
 BEGIN_MAIN
 #if PPL_SUPPORTED_FLOAT
+  DO_TEST(float_free_cast_swap);
   DO_TEST(float_single_cast_swap);
   DO_TEST(float_double_cast_swap);
   DO_TEST(float_quad_cast_swap);
 #endif // PPL_SUPPORTED_FLOAT
 #if PPL_SUPPORTED_DOUBLE
+  DO_TEST(double_free_cast_swap);
   DO_TEST(double_single_cast_swap);
   DO_TEST(double_double_cast_swap);
   DO_TEST(double_quad_cast_swap);
