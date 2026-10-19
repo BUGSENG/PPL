@@ -22,6 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include <type_traits>
 #include "Coefficient_relocation.hh"
 #include <array>
+#include <cfenv>
+#include <cmath>
 #include <climits>
 #include <memory>
 #include <new>
@@ -1185,6 +1187,250 @@ canonical_zero_requires_unit_positive_denominator() {
   return true;
 }
 
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+class Placement_Environment {
+  std::fenv_t saved;
+  bool held;
+public:
+  Placement_Environment() : held(std::feholdexcept(&saved) == 0) {}
+  ~Placement_Environment() { if (held) std::fesetenv(&saved); }
+  bool valid() const { return held; }
+};
+
+// Exact dyadics, formed independently of every native-to-GMP conversion.
+mpq_class
+placement_dyadic(int exponent) {
+  mpz_class power = 1;
+  const unsigned magnitude = static_cast<unsigned>(exponent < 0
+                                                   ? -exponent : exponent);
+  power <<= magnitude;
+  return exponent < 0 ? mpq_class(1, power) : mpq_class(power);
+}
+
+template <typename Native>
+bool native_integer_special_placement(int kind) {
+  Placement_Environment environment;
+  if (!environment.valid()) return false;
+  for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
+    if (std::fesetround(mode) != 0) return false;
+    for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
+                                   ROUND_DOWN | ROUND_STRICT_RELATION,
+                                   ROUND_UP | ROUND_STRICT_RELATION}) {
+      Native source = kind == 2 ? std::numeric_limits<Native>::quiet_NaN()
+        : kind < 0 ? -std::numeric_limits<Native>::infinity()
+                   : std::numeric_limits<Native>::infinity();
+      Constructed_GMP_Slot<mpz_class> slot;
+      const Result status = Checked::construct_ext
+        <Extended_Number_Policy, Checked_Number_Transparent_Policy<Native>>
+          (slot.storage(), source, direction);
+      slot.mark_live();
+      if (!constructed_special_matches(slot.storage(), status, kind)
+          || std::fegetround() != mode)
+        return false;
+      source = Native(17);
+      if (!constructed_special_matches(slot.storage(), status, kind)
+          || Checked::assign<Extended_Number_Policy,
+              Checked_Number_Transparent_Policy<int>>
+                (slot.storage(), -19, ROUND_NOT_NEEDED) != V_EQ
+          || slot.storage() != -19 || source != Native(17))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename Native>
+bool native_exact_integer_placement_cells() {
+  Placement_Environment environment;
+  if (!environment.valid()) return false;
+  for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
+    if (std::fesetround(mode) != 0) return false;
+    for (int value : {-17, -6, -1, 0, 1, 6, 17}) {
+      volatile int staged = value;
+      const Native source = static_cast<Native>(staged);
+      for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
+                                    ROUND_NOT_NEEDED,
+                                    ROUND_DOWN | ROUND_STRICT_RELATION,
+                                    ROUND_UP | ROUND_STRICT_RELATION}) {
+        Constructed_GMP_Slot<mpz_class> slot;
+        const Result status = Checked::construct_ext
+          <Extended_Number_Policy, Checked_Number_Transparent_Policy<Native>>
+            (slot.storage(), source, direction);
+        slot.mark_live();
+        if (slot.storage() != value || !result_representable(status)
+            || result_class(status) != VC_NORMAL
+            || (result_relation(status) & VR_EQ) == 0
+            || std::fegetround() != mode || source != Native(value))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename Native>
+bool native_delegated_integer_placement_cells() {
+  Placement_Environment environment;
+  if (!environment.valid()) return false;
+  for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
+    if (std::fesetround(mode) != 0) return false;
+    for (int numerator : {-7, -5, -1, 1, 5, 7}) {
+      volatile int staged = numerator;
+      const Native source = Native(staged) / Native(4);
+      Constructed_GMP_Slot<mpz_class> slot;
+      const Result status = Checked::construct_ext
+        <Extended_Number_Policy, Checked_Number_Transparent_Policy<Native>>
+          (slot.storage(), source, ROUND_IGNORE);
+      slot.mark_live();
+      // ROUND_IGNORE delegates to GMP's truncating native constructor.
+      const int expected = numerator / 4;
+      const Result_Relation relation = numerator < 0 ? VR_LT : VR_GT;
+      if (slot.storage() != expected || !result_representable(status)
+          || result_class(status) != VC_NORMAL
+          || (result_relation(status) & relation) == 0
+          || std::fegetround() != mode || source != Native(numerator)/Native(4))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename Native>
+bool native_rational_boundary_placement_cells(unsigned family) {
+  if (std::numeric_limits<Native>::radix != 2) return true;
+  Placement_Environment environment;
+  if (!environment.valid()) return false;
+  const int precision = std::numeric_limits<Native>::digits;
+  const int minimum_exponent = std::numeric_limits<Native>::min_exponent;
+  const int maximum_exponent = std::numeric_limits<Native>::max_exponent;
+  const unsigned cells = family == 1 ? 3U : 2U;
+  for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
+    if (std::fesetround(mode) != 0) return false;
+    for (unsigned cell = 0; cell != cells; ++cell) {
+      volatile Native staged = Native(0);
+      mpq_class magnitude;
+      if (family == 0) {
+        const mpq_class quantum = placement_dyadic(1 - precision);
+        if (cell == 0) {
+          staged = std::nextafter(Native(1), Native(2));
+          magnitude = 1 + quantum;
+        }
+        else {
+          staged = std::nextafter(Native(2), Native(1));
+          magnitude = 2 - quantum;
+        }
+      }
+      else if (family == 1) {
+        const mpq_class least_normal = placement_dyadic(minimum_exponent - 1);
+        const mpq_class quantum = placement_dyadic(minimum_exponent - precision);
+        if (cell == 0) {
+          staged = std::numeric_limits<Native>::min();
+          magnitude = least_normal;
+        }
+        else if (cell == 1) {
+          staged = std::numeric_limits<Native>::denorm_min();
+          magnitude = std::numeric_limits<Native>::has_denorm == std::denorm_present
+            ? quantum : mpq_class(0);
+        }
+        else {
+          staged = std::nextafter(std::numeric_limits<Native>::min(), Native(0));
+          magnitude = std::numeric_limits<Native>::has_denorm == std::denorm_present
+            ? mpq_class(least_normal - quantum) : mpq_class(0);
+        }
+      }
+      else {
+        const mpq_class quantum = placement_dyadic(maximum_exponent - precision);
+        const mpq_class greatest = placement_dyadic(maximum_exponent) - quantum;
+        if (cell == 0) {
+          staged = std::numeric_limits<Native>::max();
+          magnitude = greatest;
+        }
+        else {
+          staged = std::nextafter(std::numeric_limits<Native>::max(), Native(0));
+          magnitude = greatest - quantum;
+        }
+      }
+      for (bool negative : {false, true}) {
+        Native source = negative ? -Native(staged) : Native(staged);
+        const mpq_class expected = negative ? -magnitude : magnitude;
+        for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
+                                      ROUND_NOT_NEEDED,
+                                      ROUND_DOWN | ROUND_STRICT_RELATION,
+                                      ROUND_UP | ROUND_STRICT_RELATION}) {
+          Constructed_GMP_Slot<mpq_class> slot;
+          const Result status = Checked::construct_ext
+            <Extended_Number_Policy, Checked_Number_Transparent_Policy<Native>>
+              (slot.storage(), source, direction);
+          slot.mark_live();
+          if (status != V_EQ || slot.storage() != expected
+              || std::fegetround() != mode)
+            return false;
+          // The GMP result owns its digits; replacing the primitive donor
+          // cannot change the exact rational before its single destruction.
+          source = Native(17);
+          if (slot.storage() != expected) return false;
+          source = negative ? -Native(staged) : Native(staged);
+        }
+      }
+    }
+  }
+  return true;
+}
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+
+bool native_gmp_placement_family(unsigned family) {
+#if !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE)
+  PPL_USED(family);
+#endif // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE)
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+  const auto check = [family](auto sample) {
+    using Native = decltype(sample);
+    switch (family) {
+    case 0: return native_integer_special_placement<Native>(2);
+    case 1: return native_integer_special_placement<Native>(-1);
+    case 2: return native_integer_special_placement<Native>(1);
+    case 3: return native_exact_integer_placement_cells<Native>();
+    case 4: return native_delegated_integer_placement_cells<Native>();
+    default: return native_rational_boundary_placement_cells<Native>(family - 5);
+    }
+  };
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = check(float()) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = check(double()) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+  return ok;
+}
+
+bool native_nan_placement_construction_of_integers() {
+  return native_gmp_placement_family(0);
+}
+bool native_negative_infinity_placement_construction_of_integers() {
+  return native_gmp_placement_family(1);
+}
+bool native_positive_infinity_placement_construction_of_integers() {
+  return native_gmp_placement_family(2);
+}
+bool exact_native_integer_placement_preserves_all_ambient_rounding_modes() {
+  return native_gmp_placement_family(3);
+}
+bool delegated_native_integer_placement_has_the_lower_level_truncation() {
+  return native_gmp_placement_family(4);
+}
+bool native_significand_boundaries_construct_exact_owned_rationals() {
+  return native_gmp_placement_family(5);
+}
+bool native_small_boundaries_construct_exact_owned_rationals() {
+  return native_gmp_placement_family(6);
+}
+bool native_largest_boundaries_construct_exact_owned_rationals() {
+  return native_gmp_placement_family(7);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1239,4 +1485,12 @@ BEGIN_MAIN
   DO_TEST(canonical_rational_inspection_rejects_unreduced_positive_denominators);
   DO_TEST(canonical_rational_inspection_accepts_literal_coprime_fractions);
   DO_TEST(canonical_zero_requires_unit_positive_denominator);
+  DO_TEST(native_nan_placement_construction_of_integers);
+  DO_TEST(native_negative_infinity_placement_construction_of_integers);
+  DO_TEST(native_positive_infinity_placement_construction_of_integers);
+  DO_TEST(exact_native_integer_placement_preserves_all_ambient_rounding_modes);
+  DO_TEST(delegated_native_integer_placement_has_the_lower_level_truncation);
+  DO_TEST(native_significand_boundaries_construct_exact_owned_rationals);
+  DO_TEST(native_small_boundaries_construct_exact_owned_rationals);
+  DO_TEST(native_largest_boundaries_construct_exact_owned_rationals);
 END_MAIN
