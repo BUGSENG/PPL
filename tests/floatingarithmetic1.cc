@@ -3862,6 +3862,255 @@ default_checked_function_errors_and_recovery() {
   return true;
 }
 
+// This policy retains the same finite rounding semantics while declining
+// the optional hardware-inexact observation used to sharpen Result relations.
+template <typename T, bool Observe_Inexact>
+struct Relation_Observation_Policy : Arithmetic_Policy<T, true, true> {
+  static constexpr bool check_fpu_inexact = Observe_Inexact;
+};
+
+#if PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE)
+
+template <typename T>
+bool
+finite_policy_bound(T value, const mpq_class& exact, Rounding_Dir dir,
+                    Result result, bool nearest) {
+  if (!std::isfinite(value) || result_class(result) != VC_NORMAL)
+    return false;
+  const mpq_class actual = exact_value(value);
+  const Result_Relation truth = exact < actual ? VR_LT
+    : exact > actual ? VR_GT : VR_EQ;
+  if ((result_relation(result) & truth) != truth
+      || (round_down(dir) && actual > exact)
+      || (round_up(dir) && actual < exact))
+    return false;
+  if (nearest && actual != exact) {
+    const T toward = round_down(dir)
+      ? std::numeric_limits<T>::infinity()
+      : -std::numeric_limits<T>::infinity();
+    const T neighbor = std::nextafter(value, toward);
+    if (!std::isfinite(neighbor)
+        || (round_down(dir) && exact >= exact_value(neighbor))
+        || (round_up(dir) && exact <= exact_value(neighbor)))
+      return false;
+  }
+  return true;
+}
+
+template <typename T, bool Observe_Inexact>
+bool
+finite_policy_binary_cell(unsigned operation, T x, T y,
+                          const mpq_class& exact, bool aliases = false) {
+  using Number = Checked_Number<T, Relation_Observation_Policy<T, Observe_Inexact>>;
+  for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+    for (bool strict : {false, true}) {
+      const Rounding_Dir dir = strict
+        ? direction | ROUND_STRICT_RELATION : direction;
+      for (unsigned alias = 0; alias != (aliases ? 3U : 1U); ++alias) {
+        Number left, right, output;
+        left.raw_value() = x;
+        right.raw_value() = y;
+        output.raw_value() = T(19);
+        Number& result_value = alias == 1 ? left : alias == 2 ? right : output;
+        const auto saved = fpu_get_rounding_direction();
+        const Result result = operation == 0
+          ? add_assign_r(result_value, left, right, dir)
+          : operation == 1 ? sub_assign_r(result_value, left, right, dir)
+          : operation == 2 ? mul_assign_r(result_value, left, right, dir)
+          : div_assign_r(result_value, left, right, dir);
+        if (fpu_get_rounding_direction() != saved
+            || !finite_policy_bound(result_value.raw_value(), exact, dir,
+                                    result, true)
+            || (alias != 1 && left.raw_value() != x)
+            || (alias != 2 && right.raw_value() != y))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+finite_policy_binary_family(unsigned family) {
+  if constexpr (std::numeric_limits<T>::radix != 2)
+    return true;
+  const T e = std::numeric_limits<T>::epsilon();
+  const T half = e / T(2);
+  const T power = std::ldexp(T(1), std::numeric_limits<T>::digits);
+  struct Cell { T x; T y; unsigned operation; };
+  std::vector<Cell> cells;
+  switch (family) {
+  case 0:
+    cells.push_back({T(1), half, 0});
+    cells.push_back({T(-1), -half, 0});
+    break;
+  case 1:
+    cells.push_back({power, T(1), 0});
+    cells.push_back({-power, T(-1), 0});
+    cells.push_back({power, T(-1), 0});
+    break;
+  case 2:
+    cells.push_back({T(1) + e, T(1), 1});
+    cells.push_back({T(-1), -(T(1) + e), 1});
+    break;
+  case 3:
+    cells.push_back({T(1), -half, 1});
+    cells.push_back({T(-1), half, 1});
+    cells.push_back({half, T(1), 1});
+    break;
+  case 4:
+    cells.push_back({T(1) + e, T(1) - e, 2});
+    cells.push_back({-(T(1) + e), T(1) - e, 2});
+    break;
+  case 5:
+    cells.push_back({T(1), T(3), 3});
+    cells.push_back({T(-1), T(3), 3});
+    cells.push_back({T(1), T(-3), 3});
+    cells.push_back({T(3), T(1), 3});
+    break;
+  default:
+    // Every operation also exercises left- and right-destination aliases.
+    for (unsigned operation = 0; operation != 4; ++operation)
+      cells.push_back({T(7) / T(4), T(-5) / T(8), operation});
+    break;
+  }
+  for (const Cell& c : cells) {
+    const mpq_class x = exact_value(c.x), y = exact_value(c.y);
+    mpq_class exact;
+    switch (c.operation) {
+    case 0: exact = x + y; break;
+    case 1: exact = x - y; break;
+    case 2: exact = x * y; break;
+    default: exact = x / y; break;
+    }
+    if (!finite_policy_binary_cell<T, false>(c.operation, c.x, c.y, exact,
+                                             family == 6)
+        || !finite_policy_binary_cell<T, true>(c.operation, c.x, c.y, exact,
+                                               family == 6))
+      return false;
+  }
+  return true;
+}
+
+template <typename T, bool Observe_Inexact>
+bool
+finite_policy_sqrt_family() {
+  using Number = Checked_Number<T, Relation_Observation_Policy<T, Observe_Inexact>>;
+  const T e = std::numeric_limits<T>::epsilon();
+  for (T x : {T(2), T(9), T(1) - e / T(2)}) {
+    Number input, output;
+    input.raw_value() = x;
+    for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+      const Rounding_Dir dir = direction | ROUND_STRICT_RELATION;
+      const auto saved = fpu_get_rounding_direction();
+      const Result r = sqrt_assign_r(output, input, dir);
+      const T value = output.raw_value();
+      if (fpu_get_rounding_direction() != saved || value < 0
+          || !std::isfinite(value) || result_class(r) != VC_NORMAL)
+        return false;
+      const mpq_class actual = exact_value(value), exact = exact_value(x);
+      const mpq_class square = actual * actual;
+      const Result_Relation truth = square < exact ? VR_GT
+        : square > exact ? VR_LT : VR_EQ;
+      if ((result_relation(r) & truth) != truth
+          || (round_down(dir) && square > exact)
+          || (round_up(dir) && square < exact) || input.raw_value() != x)
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T, bool Observe_Inexact>
+bool
+finite_policy_accumulation_family(bool subtract) {
+  using Number = Checked_Number<T, Relation_Observation_Policy<T, Observe_Inexact>>;
+  const T e = std::numeric_limits<T>::epsilon();
+  for (T accumulator : {T(1), T(-1), e}) {
+    const T x = T(1) + e, y = T(1) - e;
+    const mpq_class product = exact_value(x) * exact_value(y);
+    mpq_class exact = exact_value(accumulator);
+    if (subtract) exact -= product;
+    else exact += product;
+    for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+      Number left, right, output;
+      left.raw_value() = x;
+      right.raw_value() = y;
+      output.raw_value() = accumulator;
+      const Rounding_Dir dir = direction | ROUND_STRICT_RELATION;
+      const auto saved = fpu_get_rounding_direction();
+      const Result r = subtract ? sub_mul_assign_r(output, left, right, dir)
+        : add_mul_assign_r(output, left, right, dir);
+      if (fpu_get_rounding_direction() != saved
+          || !finite_policy_bound(output.raw_value(), exact, dir, r, false)
+          || left.raw_value() != x || right.raw_value() != y)
+        return false;
+    }
+  }
+  return true;
+}
+
+#endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE)
+
+bool
+finite_observation_policy_family(unsigned family) {
+  (void) family;
+  bool result = true;
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+  if (family < 7)
+    result = finite_policy_binary_family<float>(family) && result;
+  else if (family == 7)
+    result = finite_policy_sqrt_family<float, false>()
+      && finite_policy_sqrt_family<float, true>() && result;
+  else
+    result = finite_policy_accumulation_family<float, false>(family == 9)
+      && finite_policy_accumulation_family<float, true>(family == 9) && result;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+  if (family < 7)
+    result = finite_policy_binary_family<double>(family) && result;
+  else if (family == 7)
+    result = finite_policy_sqrt_family<double, false>()
+      && finite_policy_sqrt_family<double, true>() && result;
+  else
+    result = finite_policy_accumulation_family<double, false>(family == 9)
+      && finite_policy_accumulation_family<double, true>(family == 9) && result;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+  return result;
+}
+
+bool inexact_observation_policy_addition_halfway() {
+  return finite_observation_policy_family(0);
+}
+bool inexact_observation_policy_addition_integer_seams() {
+  return finite_observation_policy_family(1);
+}
+bool inexact_observation_policy_subtraction_cancellation() {
+  return finite_observation_policy_family(2);
+}
+bool inexact_observation_policy_subtraction_binade_edges() {
+  return finite_observation_policy_family(3);
+}
+bool inexact_observation_policy_multiplication_quadratic_residuals() {
+  return finite_observation_policy_family(4);
+}
+bool inexact_observation_policy_division_nondyadic_bounds() {
+  return finite_observation_policy_family(5);
+}
+bool inexact_observation_policy_binary_destination_aliases() {
+  return finite_observation_policy_family(6);
+}
+bool inexact_observation_policy_square_root_squared_oracles() {
+  return finite_observation_policy_family(7);
+}
+bool inexact_observation_policy_accumulated_finite_products() {
+  return finite_observation_policy_family(8);
+}
+bool inexact_observation_policy_subtracted_finite_products() {
+  return finite_observation_policy_family(9);
+}
+
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -4020,4 +4269,14 @@ BEGIN_MAIN
   DO_TEST(default_integer_gcd_lcm_bezout_assignment_models);
   DO_TEST(default_rational_power_of_two_assignment_histories);
   DO_TEST(default_checked_function_errors_and_recovery);
+  DO_TEST(inexact_observation_policy_addition_halfway);
+  DO_TEST(inexact_observation_policy_addition_integer_seams);
+  DO_TEST(inexact_observation_policy_subtraction_cancellation);
+  DO_TEST(inexact_observation_policy_subtraction_binade_edges);
+  DO_TEST(inexact_observation_policy_multiplication_quadratic_residuals);
+  DO_TEST(inexact_observation_policy_division_nondyadic_bounds);
+  DO_TEST(inexact_observation_policy_binary_destination_aliases);
+  DO_TEST(inexact_observation_policy_square_root_squared_oracles);
+  DO_TEST(inexact_observation_policy_accumulated_finite_products);
+  DO_TEST(inexact_observation_policy_subtracted_finite_products);
 END_MAIN
