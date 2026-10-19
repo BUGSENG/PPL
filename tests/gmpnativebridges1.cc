@@ -352,6 +352,95 @@ raw_gmp_public_output_preserves_signed_decimal_and_base_formatting() {
     && octal.str() == "-52" && negative == saved && minus_forty_two == -42;
 }
 
+// Global GMP swap overloads retain each complete exact value, including its
+// denominator, while subsequent mutation and destruction remain independent.
+bool
+rational_swap_multilimb_values_and_independent_mutation() {
+  mpz_class a = 1, b = 1;
+  a <<= 257;
+  ++a;
+  b <<= 193;
+  --b;
+  const mpq_class first(a, 11), second(-b, 13);
+  mpq_class left = first, right = second;
+  ::swap(left, right);
+  if (left != second || right != first)
+    return false;
+  left += mpq_class(3, 17);
+  right -= mpq_class(5, 19);
+  return left == second + mpq_class(3, 17)
+    && right == first - mpq_class(5, 19)
+    && first.get_num() == a && first.get_den() == 11
+    && second.get_num() == -b && second.get_den() == 13;
+}
+
+bool
+rational_swap_zero_preserves_signed_fraction_components() {
+  mpq_class zero = 0, negative(-23, 29);
+  ::swap(zero, negative);
+  if (zero.get_num() != -23 || zero.get_den() != 29
+      || negative.get_num() != 0 || negative.get_den() != 1)
+    return false;
+  ::swap(zero, negative);
+  return zero.get_num() == 0 && zero.get_den() == 1
+    && negative.get_num() == -23 && negative.get_den() == 29;
+}
+
+bool
+rational_self_swap_retains_exact_value_and_can_be_reused() {
+  for (const mpq_class& expected : {mpq_class(0), mpq_class(-31, 37)}) {
+    mpq_class value = expected;
+    ::swap(value, value);
+    if (value != expected)
+      return false;
+    value += mpq_class(41, 43);
+    if (value != expected + mpq_class(41, 43))
+      return false;
+  }
+  return true;
+}
+
+bool
+rational_swap_outlives_the_original_owner() {
+  mpq_class survivor(-7, 19);
+  mpz_class large = 1;
+  large <<= 389;
+  large += 3;
+  const mpq_class expected(large, 17);
+  {
+    mpq_class donor = expected;
+    ::swap(survivor, donor);
+    if (donor != mpq_class(-7, 19))
+      return false;
+    donor *= 53;
+  }
+  if (survivor != expected)
+    return false;
+  survivor /= 59;
+  return survivor == expected / 59;
+}
+
+bool
+integer_swap_outlives_the_original_owner() {
+  mpz_class expected = 1;
+  expected <<= 521;
+  expected += 7;
+  mpz_class survivor = -11;
+  {
+    mpz_class donor = expected;
+    ::swap(survivor, donor);
+    if (donor != -11)
+      return false;
+    donor <<= 97;
+  }
+  if (survivor != expected)
+    return false;
+  survivor = -survivor;
+  ::swap(survivor, survivor);
+  return survivor == -expected;
+}
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -364,4 +453,9 @@ BEGIN_MAIN
   DO_TEST(finite_transparent_gmp_absolute_values_preserve_owned_sources);
   DO_TEST(finite_extended_rationals_round_into_unbounded_transparent_integers);
   DO_TEST(raw_gmp_public_output_preserves_signed_decimal_and_base_formatting);
+  DO_TEST(rational_swap_multilimb_values_and_independent_mutation);
+  DO_TEST(rational_swap_zero_preserves_signed_fraction_components);
+  DO_TEST(rational_self_swap_retains_exact_value_and_can_be_reused);
+  DO_TEST(rational_swap_outlives_the_original_owner);
+  DO_TEST(integer_swap_outlives_the_original_owner);
 END_MAIN
