@@ -401,105 +401,6 @@ bool integer_divisions() {
   return result;
 }
 
-void* (*original_allocate)(size_t);
-void* (*original_reallocate)(void*, size_t, size_t);
-void (*original_free)(void*, size_t);
-unsigned long allocation_calls;
-
-void* counted_allocate(size_t bytes) {
-  ++allocation_calls;
-  return original_allocate(bytes);
-}
-
-void* counted_reallocate(void* address, size_t old_bytes, size_t new_bytes) {
-  ++allocation_calls;
-  return original_reallocate(address, old_bytes, new_bytes);
-}
-
-class Count_GMP_Allocations {
-public:
-  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP Count_GMP_Allocations() {
-    mp_get_memory_functions(&original_allocate, &original_reallocate,
-                           &original_free);
-    // Delegate to the existing allocator family, including for objects that
-    // outlive this scope. Restore all callbacks before test stream teardown.
-    mp_set_memory_functions(counted_allocate, counted_reallocate, original_free);
-  }
-  PPL_TEST_UNUSED_WITHOUT_NATIVE_FP ~Count_GMP_Allocations() {
-    mp_set_memory_functions(original_allocate, original_reallocate, original_free);
-  }
-};
-
-template <typename T>
-PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool check_integer_division_allocations() {
-  typedef Arithmetic_Policy<T, true, true> Policy;
-  Count_GMP_Allocations count;
-  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
-                           ROUND_DOWN | ROUND_STRICT_RELATION,
-                           ROUND_UP | ROUND_STRICT_RELATION}) {
-    for (bool checked : {false, true}) {
-      for (T numerator : {T(6), T(-6), T(0), -T(0)}) {
-        volatile T dividend = numerator;
-        volatile T divisor = 3;
-        T output;
-        Result result;
-        const auto call = [&]() {
-          if (checked) {
-            Checked_Number<T, Policy> value;
-            result = idiv_assign_r(value, T(dividend), T(divisor), dir);
-            output = value.raw_value();
-          }
-          else {
-            result = idiv_assign_r(output, T(dividend), T(divisor), dir);
-          }
-        };
-        call();
-        allocation_calls = 0;
-        for (unsigned i = 0; i != 100; ++i) {
-          call();
-        }
-        if (output != numerator / T(3)
-            || std::signbit(output) != std::signbit(numerator)) {
-          nout << "integer division allocation check value mismatch: dir="
-               << dir << ", checked=" << checked << endl;
-          return false;
-        }
-        if (allocation_calls != 0 || result != V_EQ) {
-          nout << "integer division allocated: " << allocation_calls << endl;
-          return false;
-        }
-#if PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
-        if (checked && numerator != 0 && round_strict_relation(dir)) {
-          std::feraiseexcept(FE_INEXACT);
-          call();
-          if (result != V_EQ) {
-            nout << "integer division inexact flag mismatch: dir=" << dir
-                 << ", result=" << result << endl;
-            return false;
-          }
-        }
-#endif // PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
-      }
-    }
-  }
-  return true;
-}
-
-bool integer_division_allocations() {
-  bool result = true;
-#if PPL_SUPPORTED_FLOAT
-  result = result && check_integer_division_allocations<float>();
-#endif // PPL_SUPPORTED_FLOAT
-#if PPL_SUPPORTED_DOUBLE
-  result = result && check_integer_division_allocations<double>();
-#endif // PPL_SUPPORTED_DOUBLE
-#if PPL_SUPPORTED_LONG_DOUBLE
-  result = result && check_integer_division_allocations<long double>();
-#endif // PPL_SUPPORTED_LONG_DOUBLE
-  return result;
-}
-
-
 // GMP-backed checked numbers handle infinities outside native FP arithmetic.
 // Every finite oracle below is a literal rational; error results are checked
 // without inspecting the payload of a failed operation.
@@ -4118,7 +4019,6 @@ bool inexact_observation_policy_subtracted_finite_products() {
 BEGIN_MAIN
   DO_TEST(floating_accumulations);
   DO_TEST(integer_divisions);
-  DO_TEST(integer_division_allocations);
   DO_TEST(rational_extended_order);
   DO_TEST(rational_extended_reflections);
   DO_TEST(rational_extended_integral_rounding);

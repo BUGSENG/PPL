@@ -23,6 +23,10 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_NO_AUTOMATIC_INITIALIZATION
 #include "ppl_header.hh"
 #include <array>
+#include <cfenv>
+#include <cmath>
+#include <cstddef>
+#include <initializer_list>
 #include <exception>
 #include <iostream>
 #include <type_traits>
@@ -30,6 +34,172 @@ site: http://bugseng.com/products/ppl/ . */
 using namespace Parma_Polyhedra_Library;
 
 namespace {
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+// This process installs one forwarding allocator family before any GMP or
+// PPL value exists, and keeps it installed through all finalization lifetimes.
+void* (*original_allocate)(std::size_t);
+void* (*original_reallocate)(void*, std::size_t, std::size_t);
+void (*original_free)(void*, std::size_t);
+unsigned long allocation_calls;
+bool allocation_counting_armed;
+
+void*
+counted_allocate(std::size_t bytes) {
+  if (allocation_counting_armed)
+    ++allocation_calls;
+  return original_allocate(bytes);
+}
+
+void*
+counted_reallocate(void* address, std::size_t old_bytes, std::size_t new_bytes) {
+  if (allocation_counting_armed)
+    ++allocation_calls;
+  return original_reallocate(address, old_bytes, new_bytes);
+}
+
+void
+install_gmp_allocation_counter() {
+  mp_get_memory_functions(&original_allocate, &original_reallocate,
+                         &original_free);
+  mp_set_memory_functions(counted_allocate, counted_reallocate, original_free);
+}
+
+bool
+gmp_allocation_counter_is_installed() {
+  void* (*allocate)(std::size_t);
+  void* (*reallocate)(void*, std::size_t, std::size_t);
+  void (*free)(void*, std::size_t);
+  mp_get_memory_functions(&allocate, &reallocate, &free);
+  return allocate == counted_allocate && reallocate == counted_reallocate
+    && free == original_free;
+}
+
+class Count_GMP_Allocations {
+public:
+  Count_GMP_Allocations() {
+    PPL_ASSERT(!allocation_counting_armed);
+    allocation_calls = 0;
+    allocation_counting_armed = true;
+  }
+  ~Count_GMP_Allocations() {
+    allocation_counting_armed = false;
+  }
+  Count_GMP_Allocations(const Count_GMP_Allocations&) = delete;
+  Count_GMP_Allocations& operator=(const Count_GMP_Allocations&) = delete;
+};
+
+bool
+allocation_measurement_dispatch_and_scope() {
+  // Establish actual GMP dispatch, rather than relying on a vacuous zero.
+  {
+    const Count_GMP_Allocations count;
+    mpz_t probe;
+    mpz_init2(probe, 64);
+    mpz_clear(probe);
+  }
+  if (allocation_counting_armed || allocation_calls == 0)
+    return false;
+  const auto early_return = []() {
+    const Count_GMP_Allocations count;
+    return false;
+  };
+  if (early_return() || allocation_counting_armed)
+    return false;
+  struct Measurement_Exit {};
+  try {
+    const Count_GMP_Allocations count;
+    throw Measurement_Exit();
+  }
+  catch (const Measurement_Exit&) {
+  }
+  return !allocation_counting_armed && gmp_allocation_counter_is_installed();
+}
+
+template <typename T>
+struct Integer_Division_Allocation_Policy : public Check_Overflow_Policy<T> {
+  static const bool check_inf_add_inf = true;
+  static const bool check_inf_sub_inf = true;
+  static const bool check_inf_mul_zero = true;
+  static const bool check_inf_div_inf = true;
+  static const bool check_div_zero = true;
+};
+
+template <typename T>
+bool check_integer_division_allocations() {
+  typedef Integer_Division_Allocation_Policy<T> Policy;
+  for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
+                           ROUND_DOWN | ROUND_STRICT_RELATION,
+                           ROUND_UP | ROUND_STRICT_RELATION}) {
+    for (bool checked : {false, true}) {
+      for (T numerator : {T(6), T(-6), T(0), -T(0)}) {
+        volatile T dividend = numerator;
+        volatile T divisor = 3;
+        T output;
+        Result result;
+        const auto call = [&]() {
+          if (checked) {
+            Checked_Number<T, Policy> value;
+            result = idiv_assign_r(value, T(dividend), T(divisor), dir);
+            output = value.raw_value();
+          }
+          else {
+            result = idiv_assign_r(output, T(dividend), T(divisor), dir);
+          }
+        };
+        call();
+        {
+          const Count_GMP_Allocations count;
+          for (unsigned repetition = 0; repetition != 100; ++repetition) {
+            call();
+          }
+        }
+        const unsigned long calls = allocation_calls;
+        if (output != numerator / T(3)
+            || std::signbit(output) != std::signbit(numerator)) {
+          std::cerr << "integer division allocation check value mismatch: dir="
+                    << dir << ", checked=" << checked << '\n';
+          return false;
+        }
+        if (calls != 0 || result != V_EQ) {
+          std::cerr << "integer division allocated: " << calls << '\n';
+          return false;
+        }
+#if PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
+        if (checked && numerator != 0 && round_strict_relation(dir)) {
+          std::feraiseexcept(FE_INEXACT);
+          call();
+          if (result != V_EQ) {
+            std::cerr << "integer division inexact flag mismatch: dir=" << dir
+                      << ", result=" << result << '\n';
+            return false;
+          }
+        }
+#endif // PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
+      }
+    }
+  }
+  return true;
+}
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+bool
+integer_division_allocations() {
+  bool result = true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  result = allocation_measurement_dispatch_and_scope();
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#if PPL_SUPPORTED_FLOAT
+  result = result && check_integer_division_allocations<float>();
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  result = result && check_integer_division_allocations<double>();
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  result = result && check_integer_division_allocations<long double>();
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return result;
+}
 
 bool
 coefficient_and_expression_constants() {
@@ -242,7 +412,13 @@ run_lifetime(const Test& test) {
     initialize();
     initialized = true;
     // Each test's objects die when its call returns, before finalization.
-    ok = test.run();
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+    if (!gmp_allocation_counter_is_installed() || allocation_counting_armed) {
+      std::cerr << test.name << ": GMP allocation counter was replaced or armed\n";
+    }
+    else
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+      ok = test.run();
   }
   catch (const std::exception& error) {
     std::cerr << test.name << ": " << error.what() << '\n';
@@ -250,6 +426,9 @@ run_lifetime(const Test& test) {
   if (initialized) {
     finalize();
   }
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  ok = gmp_allocation_counter_is_installed() && !allocation_counting_armed && ok;
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 #if PPL_CAN_CONTROL_FPU
   ok = ok && fpu_get_rounding_direction() == before;
 #endif // PPL_CAN_CONTROL_FPU
@@ -267,6 +446,9 @@ rounding_lifetimes() {
     const auto initial = round_fpu_dir(mode);
     fpu_set_rounding_direction(initial);
     initialize();
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+    ok = gmp_allocation_counter_is_installed() && !allocation_counting_armed && ok;
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
     ok = ok && fpu_get_rounding_direction()
       == round_fpu_dir(ROUND_UP);
     {
@@ -280,6 +462,9 @@ rounding_lifetimes() {
     ok = ok && fpu_get_rounding_direction()
       == round_fpu_dir(ROUND_UP);
     finalize();
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+    ok = gmp_allocation_counter_is_installed() && !allocation_counting_armed && ok;
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
     ok = ok && fpu_get_rounding_direction() == initial;
   }
   fpu_set_rounding_direction(original);
@@ -295,7 +480,11 @@ rounding_lifetimes() {
 
 int
 main() {
-  const std::array<Test, 9> tests = {{
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  install_gmp_allocation_counter();
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  const std::array<Test, 10> tests = {{
+    {"integer_division_allocations", integer_division_allocations},
     {"coefficient_and_expression_constants",
      coefficient_and_expression_constants},
     {"constraint_and_generator_descriptions",
