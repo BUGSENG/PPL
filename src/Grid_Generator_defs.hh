@@ -607,12 +607,6 @@ private:
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if the topology
-    of \p *this row is not necessarily closed.
-  */
-  bool is_not_necessarily_closed() const;
-
-  /*! \brief
-    Returns <CODE>true</CODE> if and only if the topology
     of \p *this row is necessarily closed.
   */
   bool is_necessarily_closed() const;
@@ -635,12 +629,6 @@ private:
 
   //! Sets to \p x the topological kind of \p *this row.
   void set_topology(Topology x);
-
-  //! Sets to \p NECESSARILY_CLOSED the topological kind of \p *this row.
-  void set_necessarily_closed();
-
-  //! Sets to \p NOT_NECESSARILY_CLOSED the topological kind of \p *this row.
-  void set_not_necessarily_closed();
 
   //! Sets to \p LINE_OR_EQUALITY the kind of \p *this row.
   void set_is_line_or_equality();

@@ -30,11 +30,6 @@ Grid_Generator::is_necessarily_closed() const {
 }
 
 inline bool
-Grid_Generator::is_not_necessarily_closed() const {
-  return false;
-}
-
-inline bool
 Grid_Generator::is_line_or_equality() const {
   return (kind_ == LINE_OR_EQUALITY);
 }
@@ -63,16 +58,6 @@ inline void
 Grid_Generator::set_topology(const Topology x) {
   PPL_USED(x);
   PPL_ASSERT(x == NECESSARILY_CLOSED);
-}
-
-inline void
-Grid_Generator::set_necessarily_closed() {
-  set_topology(NECESSARILY_CLOSED);
-}
-
-inline void
-Grid_Generator::set_not_necessarily_closed() {
-  set_topology(NOT_NECESSARILY_CLOSED);
 }
 
 inline
