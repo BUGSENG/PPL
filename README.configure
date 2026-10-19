@@ -1063,6 +1063,28 @@ which passes keep_sorted=true. No configure option or numerical input can
 select the false arm through that caller. This caller proof does not claim
 anything about the correctness of that unused arm.
 
+Finite octagon unary bounds can overflow a cross half-sum while an earlier
+unary self-sum remains finite. Let h=2^(emax-3), where emax is the native
+format's maximum exponent. The constraints C<=A<=h and B<=3h have finite
+stored unary bounds 2h and 6h, but their sum 8h overflows. With A ordered
+before B, the small unary self-sum 4h succeeds before the missing cross
+bound is checked. This selects a different certificate rejection from the
+large unary self-sum. The exact shape has vertex (h,3h,h) and recession
+rays (-1,0,-1), (0,0,-1), (0,-1,0); its non-box constraint C-A<=0 also
+prevents the unary-box shortcut. Test the literal geometry, reduction and
+later clipping rather than assuming that every overflowing half-sum reaches
+the same guard.
+
+Some zero DA coordinates have positive counters without their own region
+entry. In the octagon reduction certificate, the common-scale update follows
+a zero-count gap ending at that line. The rounded-reduction fallback has a
+similar mapping after an inactive constexpr arm. A positive enclosing region
+can execute these operations while LLVM's physical-line reconstruction leaves
+their DA records at zero. Check the exact JSON segments and region-entry flags,
+as well as the callee counters, before adding duplicate numerical tests. Keep
+the original DA coordinates and denominators in the report.
+
+
 Constructor initializers can also produce more than one source coordinate
 for a single emitted constructor identity.  Check the actual mappings and
 declaration before interpreting each cold coordinate as another untouched
