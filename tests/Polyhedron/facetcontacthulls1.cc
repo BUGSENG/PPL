@@ -239,6 +239,131 @@ facet_interior_point_does_not_complete_the_facet() {
     && check_pair(left, one_point, false, hull);
 }
 
+bool
+closed_unbounded_wedges_partition_the_quadrant() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron left(2), right(2), hull(2);
+  left.add_constraint(A >= 0);
+  left.add_constraint(B >= A);
+  right.add_constraint(B >= 0);
+  right.add_constraint(A >= B);
+  hull.add_constraint(A >= 0);
+  hull.add_constraint(B >= 0);
+  // Comparing A and B partitions the quadrant, including the seam.
+  return check_pair(left, right, true, hull);
+}
+
+bool
+open_unbounded_wedges_omit_the_positive_diagonal() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron left(2), right(2), hull(2);
+  left.add_constraint(A >= 0);
+  left.add_constraint(B > A);
+  right.add_constraint(B >= 0);
+  right.add_constraint(A > B);
+  hull.add_constraint(A >= 0);
+  hull.add_constraint(B >= 0);
+  hull.add_constraint(A + B > 0);
+  // Positive coordinate axes generate this hull; the origin is absent.
+  // The midpoint (1,1) of (0,2) and (2,0) is missing from the union.
+  return omitted_witness(left, right, hull, point(A + B))
+    && check_pair(left, right, false, hull);
+}
+
+bool
+transverse_affine_planes_have_inexact_universe_hull() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron left(3), right(3), hull(3);
+  left.add_constraint(A == 0);
+  right.add_constraint(B == 0);
+  // Every (a,b,c) is the midpoint of (0,2b,2c) and (2a,0,0).
+  // In particular (1,1,0) lies in the hull but in neither plane.
+  return omitted_witness(left, right, hull, point(A + B))
+    && check_pair(left, right, false, hull);
+}
+
+bool
+parallel_one_sided_rays_have_inexact_halfstrip_hull() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron left(2), right(2), hull(2);
+  left.add_constraint(A >= 0);
+  left.add_constraint(B == 0);
+  right.add_constraint(A >= 0);
+  right.add_constraint(B == 1);
+  hull.add_constraint(A >= 0);
+  hull.add_constraint(B >= 0);
+  hull.add_constraint(B <= 1);
+  // The hull has two endpoint vertices and the shared positive A ray.
+  return omitted_witness(left, right, hull, point(B, 2))
+    && check_pair(left, right, false, hull);
+}
+
+bool
+complete_unbounded_boundary_ray_makes_the_hull_exact() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron left(2), right(2), hull(2);
+  left.add_constraint(A >= 0);
+  left.add_constraint(B > 0);
+  left.add_constraint(B <= 1);
+  right.add_constraint(A >= 0);
+  right.add_constraint(B == 0);
+  hull.add_constraint(A >= 0);
+  hull.add_constraint(B >= 0);
+  hull.add_constraint(B <= 1);
+  // The bottom boundary ray completes the closed halfstrip.
+  return check_pair(left, right, true, hull);
+}
+
+bool
+partial_unbounded_boundary_ray_is_not_an_exact_nnc_hull() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron left(2), right(2), hull(2);
+  left.add_constraint(A >= 0);
+  left.add_constraint(B > 0);
+  left.add_constraint(B <= 1);
+  right.add_constraint(A >= 1);
+  right.add_constraint(B == 0);
+  hull.add_constraint(A >= 0);
+  hull.add_constraint(B >= 0);
+  hull.add_constraint(B <= 1);
+  hull.add_constraint(A + B > 0);
+  // The union is convex, but no finite conjunction of strict/non-strict
+  // linear inequalities retains precisely its partial bottom boundary.
+  // A valid strict inequality has a nonnegative limit at the origin
+  // and is positive at (1,0). Its A coefficient is nonnegative, so it
+  // is positive at every (a,0) with a>0. Thus the hull adds (1/2,0).
+  return omitted_witness(left, right, hull, point(A, 2))
+    && check_pair(left, right, false, hull);
+}
+
+bool
+positive_axis_completes_the_punctured_quadrant() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron left(2), right(2), hull(2);
+  left.add_constraint(A > 0);
+  left.add_constraint(B >= 0);
+  right.add_constraint(A == 0);
+  right.add_constraint(B > 0);
+  hull.add_constraint(A >= 0);
+  hull.add_constraint(B >= 0);
+  hull.add_constraint(A + B > 0);
+  // A>0 or A=0 partitions the nonzero quadrant, including its two rays.
+  return check_pair(left, right, true, hull);
+}
+
+bool
+complementary_relative_halfplanes_complete_an_affine_plane() {
+  const Variable A(0), B(1), C(2);
+  NNC_Polyhedron left(3), right(3), hull(3);
+  left.add_constraint(C == A + B);
+  left.add_constraint(A - B <= 1);
+  right.add_constraint(C == A + B);
+  right.add_constraint(A - B > 1);
+  hull.add_constraint(C == A + B);
+  // A-B<=1 or A-B>1 partitions this rank-two affine subspace.
+  return check_pair(left, right, true, hull);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -250,4 +375,12 @@ BEGIN_MAIN
   DO_TEST(complete_facet_closes_the_tetrahedron);
   DO_TEST(facet_edge_does_not_close_the_tetrahedron_exactly);
   DO_TEST(facet_interior_point_does_not_complete_the_facet);
+  DO_TEST(closed_unbounded_wedges_partition_the_quadrant);
+  DO_TEST(open_unbounded_wedges_omit_the_positive_diagonal);
+  DO_TEST(transverse_affine_planes_have_inexact_universe_hull);
+  DO_TEST(parallel_one_sided_rays_have_inexact_halfstrip_hull);
+  DO_TEST(complete_unbounded_boundary_ray_makes_the_hull_exact);
+  DO_TEST(partial_unbounded_boundary_ray_is_not_an_exact_nnc_hull);
+  DO_TEST(positive_axis_completes_the_punctured_quadrant);
+  DO_TEST(complementary_relative_halfplanes_complete_an_affine_plane);
 END_MAIN
