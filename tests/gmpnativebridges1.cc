@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <limits>
 #include <sstream>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -441,6 +442,234 @@ integer_swap_outlives_the_original_owner() {
 }
 
 
+// Declining hardware-inexact observation must not weaken numeric enclosure.
+template <typename T>
+struct Deferred_Inexact_Bridge_Policy : Check_Overflow_Policy<T> {
+  static constexpr bool check_fpu_inexact = false;
+};
+
+#if PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE)
+
+template <typename T>
+mpq_class bridge_finite_native_value(T value) {
+  // Both selected types are represented exactly by double. GMP's exact
+  // native-to-rational conversion is independent of the reverse operation
+  // whose directed enclosure is checked below.
+  return mpq_class(static_cast<double>(value));
+}
+
+template <typename T>
+bool
+bridge_native_bounds_are_adjacent(T value, const mpq_class& exact,
+                                  Rounding_Dir direction, Result result) {
+  if (!std::isfinite(value) || result_class(result) != VC_NORMAL)
+    return false;
+  const mpq_class actual = bridge_finite_native_value(value);
+  const Result_Relation truth = exact < actual ? VR_LT
+    : exact > actual ? VR_GT : VR_EQ;
+  if ((result_relation(result) & truth) != truth
+      || (round_down(direction) && actual > exact)
+      || (round_up(direction) && actual < exact))
+    return false;
+  if (actual != exact) {
+    const T neighbor = std::nextafter(value, round_down(direction)
+      ? std::numeric_limits<T>::infinity()
+      : -std::numeric_limits<T>::infinity());
+    if (!std::isfinite(neighbor)
+        || (round_down(direction)
+            && bridge_finite_native_value(neighbor) <= exact)
+        || (round_up(direction)
+            && bridge_finite_native_value(neighbor) >= exact))
+      return false;
+  }
+  return true;
+}
+
+template <typename T, typename To>
+bool
+bridge_deferred_native_to_integer() {
+  if constexpr (std::numeric_limits<T>::radix != 2)
+    return true;
+  using Source = Checked_Number<T, Deferred_Inexact_Bridge_Policy<T>>;
+  using Target = Checked_Number<To, Check_Overflow_Policy<To>>;
+  for (int numerator : {7, -7, 1, -1, 8, -8}) {
+    const T value = T(numerator) / T(4);
+    mpq_class exact(numerator, 4);
+    exact.canonicalize();
+    Source source;
+    source.raw_value() = value;
+    for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+      Target output;
+      const auto saved = fpu_get_rounding_direction();
+      const Result result = assign_r(output, source,
+        direction | ROUND_STRICT_RELATION);
+      mpz_class expected;
+      if (round_down(direction))
+        mpz_fdiv_q(expected.get_mpz_t(), exact.get_num().get_mpz_t(),
+                    exact.get_den().get_mpz_t());
+      else
+        mpz_cdiv_q(expected.get_mpz_t(), exact.get_num().get_mpz_t(),
+                    exact.get_den().get_mpz_t());
+      const long literal = expected.get_si();
+      const Result_Relation truth = exact == literal ? VR_EQ
+        : exact > literal ? VR_GT : VR_LT;
+      if (fpu_get_rounding_direction() != saved
+          || result_class(result) != VC_NORMAL
+          || (result_relation(result) & truth) != truth
+          || output.raw_value() != static_cast<To>(literal)
+          || source.raw_value() != value)
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+bridge_deferred_rational_to_native() {
+  if constexpr (std::numeric_limits<T>::radix != 2)
+    return true;
+  using Target = Checked_Number<T, Deferred_Inexact_Bridge_Policy<T>>;
+  mpz_class seam = 1;
+  seam <<= std::numeric_limits<T>::digits;
+  const std::array<mpq_class, 6> cases = {{
+    mpq_class(1, 3), mpq_class(-7, 5), mpq_class(seam + 1),
+    mpq_class(-seam - 1), mpq_class(seam + 1, 3), mpq_class(-seam - 1, 3)
+  }};
+  for (const mpq_class& input : cases) {
+    mpq_class exact(input);
+    exact.canonicalize();
+    Extended_Rational source;
+    source.raw_value() = exact;
+    for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+      Target output;
+      const auto saved = fpu_get_rounding_direction();
+      const Result result = assign_r(output, source,
+        direction | ROUND_STRICT_RELATION);
+      if (fpu_get_rounding_direction() != saved
+          || !bridge_native_bounds_are_adjacent(output.raw_value(), exact,
+                                                direction, result)
+          || source.raw_value() != exact)
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+bridge_deferred_integer_to_native() {
+  if constexpr (std::numeric_limits<T>::radix != 2)
+    return true;
+  using Target = Checked_Number<T, Deferred_Inexact_Bridge_Policy<T>>;
+  mpz_class seam = 1, wide = 1;
+  seam <<= std::numeric_limits<T>::digits;
+  wide <<= 2 * std::numeric_limits<T>::digits + 3;
+  const std::array<mpz_class, 6> cases
+    = {{seam - 1, seam + 1, -seam - 1, wide + 3, -wide - 3, wide}};
+  for (const mpz_class& integer : cases) {
+    Transparent_Integer source;
+    source.raw_value() = integer;
+    for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+      Target output;
+      const auto saved = fpu_get_rounding_direction();
+      const Result result = assign_r(output, source,
+        direction | ROUND_STRICT_RELATION);
+      if (fpu_get_rounding_direction() != saved
+          || !bridge_native_bounds_are_adjacent(output.raw_value(),
+                              mpq_class(integer), direction, result)
+          || source.raw_value() != integer)
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool
+bridge_deferred_native_to_owned_rational() {
+  if constexpr (std::numeric_limits<T>::radix != 2)
+    return true;
+  using Source = Checked_Number<T, Deferred_Inexact_Bridge_Policy<T>>;
+  std::vector<int> exponents = {0, -std::numeric_limits<T>::digits - 3,
+    std::numeric_limits<T>::digits + 3,
+    std::numeric_limits<T>::min_exponent - 1};
+  if (std::numeric_limits<T>::denorm_min() != T(0))
+    exponents.push_back(std::numeric_limits<T>::min_exponent
+                       - std::numeric_limits<T>::digits);
+  for (int exponent : exponents) {
+    for (int sign : {-1, 1}) {
+      mpq_class expected(sign);
+      if (exponent < 0)
+        expected.get_den() <<= static_cast<unsigned>(-exponent);
+      else
+        expected.get_num() <<= static_cast<unsigned>(exponent);
+      Extended_Rational output;
+      {
+        Source source;
+        const T value = std::ldexp(T(sign), exponent);
+        source.raw_value() = value;
+        const auto saved = fpu_get_rounding_direction();
+        if (assign_r(output, source, ROUND_NOT_NEEDED) != V_EQ
+            || fpu_get_rounding_direction() != saved
+            || source.raw_value() != value || output.raw_value() != expected)
+          return false;
+        source.raw_value() = T(0);
+      }
+      if (output.raw_value() != expected)
+        return false;
+      output.raw_value() += mpq_class(7, 11);
+      if (output.raw_value() != expected + mpq_class(7, 11))
+        return false;
+    }
+  }
+  return true;
+}
+
+#endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE)
+
+bool
+deferred_inexact_bridge_family(unsigned family) {
+  (void) family;
+  bool result = true;
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+  if (family == 0)
+    result = bridge_deferred_native_to_integer<float, signed char>()
+      && bridge_deferred_native_to_integer<float, int>() && result;
+  else if (family == 1)
+    result = bridge_deferred_rational_to_native<float>() && result;
+  else if (family == 2)
+    result = bridge_deferred_integer_to_native<float>() && result;
+  else
+    result = bridge_deferred_native_to_owned_rational<float>() && result;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+  if (family == 0)
+    result = bridge_deferred_native_to_integer<double, signed char>()
+      && bridge_deferred_native_to_integer<double, int>() && result;
+  else if (family == 1)
+    result = bridge_deferred_rational_to_native<double>() && result;
+  else if (family == 2)
+    result = bridge_deferred_integer_to_native<double>() && result;
+  else
+    result = bridge_deferred_native_to_owned_rational<double>() && result;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+  return result;
+}
+
+bool deferred_inexact_native_integer_conversion_models() {
+  return deferred_inexact_bridge_family(0);
+}
+bool deferred_inexact_rational_native_precision_bounds() {
+  return deferred_inexact_bridge_family(1);
+}
+bool deferred_inexact_multilimb_integer_native_precision_bounds() {
+  return deferred_inexact_bridge_family(2);
+}
+bool deferred_inexact_native_dyadic_rational_ownership() {
+  return deferred_inexact_bridge_family(3);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -458,4 +687,8 @@ BEGIN_MAIN
   DO_TEST(rational_self_swap_retains_exact_value_and_can_be_reused);
   DO_TEST(rational_swap_outlives_the_original_owner);
   DO_TEST(integer_swap_outlives_the_original_owner);
+  DO_TEST(deferred_inexact_native_integer_conversion_models);
+  DO_TEST(deferred_inexact_rational_native_precision_bounds);
+  DO_TEST(deferred_inexact_multilimb_integer_native_precision_bounds);
+  DO_TEST(deferred_inexact_native_dyadic_rational_ownership);
 END_MAIN
