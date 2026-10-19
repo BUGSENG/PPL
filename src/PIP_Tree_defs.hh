@@ -441,9 +441,6 @@ private:
     //! Destructor.
     ~Tableau();
 
-    //! Tests whether the matrix is integer, i.e., the denominator is 1.
-    bool is_integer() const;
-
     //! Multiplies all coefficients and denominator with ratio.
     void scale(Coefficient_traits::const_reference ratio);
 

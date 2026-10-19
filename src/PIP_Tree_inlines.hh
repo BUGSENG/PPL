@@ -40,11 +40,6 @@ inline
 PIP_Solution_Node::Tableau::~Tableau() {
 }
 
-inline bool
-PIP_Solution_Node::Tableau::is_integer() const {
-  return denom == 1;
-}
-
 inline Coefficient_traits::const_reference
 PIP_Solution_Node::Tableau::denominator() const {
   return denom;
