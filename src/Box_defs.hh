@@ -2256,9 +2256,6 @@ private:
 
   static void throw_constraint_incompatible(const char* method);
 
-  static void throw_expression_too_complex(const char* method,
-                                           const Linear_Expression& le);
-
   static void throw_invalid_argument(const char* method, const char* reason);
   //@} // Exception Throwers
 };
