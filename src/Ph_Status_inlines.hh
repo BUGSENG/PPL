@@ -25,11 +25,6 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 inline
-Polyhedron::Status::Status(flags_t mask)
-  : flags(mask) {
-}
-
-inline
 Polyhedron::Status::Status()
   : flags(ZERO_DIM_UNIV) {
 }
