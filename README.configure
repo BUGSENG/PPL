@@ -766,6 +766,23 @@ helper. Varying valid public expressions therefore cannot exercise these
 private equality arms. This restriction does not apply to the distinct public
 linear-form filter or to equality constraints in ordinary construction.
 
+The public Polyhedron linear-form refinement functions require every input
+coefficient to be bounded. Their initial checks for an unbounded left or right
+form therefore have no route from inputs satisfying that contract. This says
+nothing about overflow in a difference or residual formed later: bounded input
+coefficients can still produce such overflow, and those paths need numerical
+tests. Keep the initial guard counters in the raw report.
+
+The boundary unsigned and signed power-of-two modulo helpers also retain
+infinity guards. Their only callers in PPL are the four lower/upper calls in
+Interval::wrap_assign(). That caller returns before the helpers if either
+endpoint is infinite. It then clears boundary metadata; processing the lower
+endpoint leaves the upper payload and its infinity marker unchanged in PPL's
+provided information policies. Thus these callers do not select either
+helper's infinity arm. This is a current caller restriction, not a restriction
+on ordinary wrapping of unbounded intervals or on downstream direct calls to
+the boundary helpers. Preserve the raw gaps with this explanation.
+
 Rounded BD closure has supported finite-input certificate failures as well.
 A zero native diagonal is insufficient when rounding has hidden a negative
 cycle; exact feasible-potential analysis can reject the cycle after either
