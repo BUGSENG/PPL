@@ -2923,6 +2923,13 @@ PPL::Grid::ascii_load(std::istream& s) {
     }
   }
 
+  // Dumps from older reduction rules may describe a valid grid using
+  // a different minimized form.  Rebuild either cached normal form on demand.
+  if (space_dim > 0 && !marked_empty()) {
+    clear_congruences_minimized();
+    clear_generators_minimized();
+  }
+
   // Check invariants.
   PPL_ASSERT(OK());
   return true;

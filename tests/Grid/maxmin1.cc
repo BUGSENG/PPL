@@ -415,7 +415,9 @@ test11() {
 
   Linear_Expression le = 2*A + B - 3*C;
 
-  Generator exp_pnt1(point(2*B + 0*C));
+  // The centered normal form chooses this point on 2*A + B - 3*C == 2.
+  // It differs from 2*B by the grid line -(3*B + C).
+  Generator exp_pnt1(point(-B - C));
 
   bool ok = check_maximize(gr_gs_min, le, 2, 1, exp_pnt1, "gr_gs_min")
     && check_minimize(gr_gs_min, le, 2, 1, exp_pnt1, "gr_gs_min");

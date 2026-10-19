@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <vector>
+#include <utility>
 
 #include "files.hh"
 #include <string>
@@ -812,6 +813,165 @@ grid_codec_loaded_periods_own_storage_and_transform_independently() {
   return decoded.OK() && decoded == expected;
 }
 
+// A dump certifies cached forms only for the reduction rule that wrote it.
+// Check its mathematical set before and after explicitly rebuilding both forms,
+// and ensure that reading dimension kinds never consumes the next record.
+bool
+grid_codec_reduction_roundtrips(std::string text, const Grid& expected) {
+  (void) expected.minimized_congruences();
+  (void) expected.minimized_grid_generators();
+  for (unsigned round = 0; round != 3; ++round) {
+    Grid decoded(4, EMPTY);
+    std::istringstream input(text + " NEXT_GRID_RECORD");
+    std::string trailer;
+    if (!decoded.ascii_load(input) || !decoded.OK()
+        || !(input >> trailer) || trailer != "NEXT_GRID_RECORD"
+        || decoded != expected || !decoded.contains(expected)
+        || !expected.contains(decoded))
+      return false;
+    (void) decoded.minimized_grid_generators();
+    (void) decoded.minimized_congruences();
+    if (decoded != expected || !decoded.OK())
+      return false;
+    text = current_grid_codec_text(decoded);
+  }
+  return true;
+}
+
+// Records written before the centered remainder was made unique.
+bool
+grid_codec_loads_previous_minimized_generator_records() {
+  const Variable A(0);
+  // These genuine prior dumps use p(2*A), q(3*A): the set 2 + 3 Z.
+  Grid expected(1);
+  expected.add_congruence((A %= -1) / 3);
+  const char* const dumps[] = {
+    R"PPL_GRID(space_dim 1
+-ZE -EM  -CM +GM  -CS +GS  -CP -GP  -SC -SG
+con_sys (not_up-to-date)
+1 x 1 SPARSE
+size 2 1 0 m 0
+gen_sys (up-to-date)
+topology NECESSARILY_CLOSED
+2 x 1 SPARSE (not_sorted)
+index_first_pending 2
+size 3 1 2 0 P
+size 3 0 3 1 Q
+dimension_kinds 0 0
+)PPL_GRID",
+    R"PPL_GRID(space_dim 1
+-ZE -EM  +CM +GM  +CS +GS  -CP -GP  -SC -SG
+con_sys (up-to-date)
+2 x 1 SPARSE
+size 2 1 1 m 3
+size 2 3 0 m 3
+gen_sys (up-to-date)
+topology NECESSARILY_CLOSED
+2 x 1 SPARSE (not_sorted)
+index_first_pending 2
+size 3 1 2 0 P
+size 3 0 3 1 Q
+dimension_kinds 0 0
+)PPL_GRID",
+  };
+  for (const char* dump : dumps)
+    if (!grid_codec_reduction_roundtrips(dump, expected))
+      return false;
+  return true;
+}
+
+// Records written before the centered remainder was made unique.
+bool
+grid_codec_loads_previous_minimized_congruence_records() {
+  const Variable A(0), B(1);
+  // Integral A and 2*A+B divisible by 3 are equivalent to integral A
+  // and A-B divisible by 3, since their sum is 3*A.
+  Grid expected(2);
+  expected.add_congruence((A %= 0) / 1);
+  expected.add_congruence((A - B %= 0) / 3);
+  const char* const dumps[] = {
+    R"PPL_GRID(space_dim 2
+-ZE -EM  +CM -GM  +CS -GS  -CP -GP  -SC -SG
+con_sys (up-to-date)
+3 x 2 SPARSE
+size 3 0 2 1 m 3
+size 3 0 3 0 m 3
+size 3 3 0 0 m 3
+gen_sys (not_up-to-date)
+topology NECESSARILY_CLOSED
+3 x 2 SPARSE (not_sorted)
+index_first_pending 3
+size 4 1 0 0 0 P
+size 4 0 1 0 0 L
+size 4 0 0 1 0 L
+dimension_kinds 0 0 0
+)PPL_GRID",
+    R"PPL_GRID(space_dim 2
+-ZE -EM  +CM +GM  +CS +GS  -CP -GP  -SC -SG
+con_sys (up-to-date)
+3 x 2 SPARSE
+size 3 0 2 1 m 3
+size 3 0 3 0 m 3
+size 3 3 0 0 m 3
+gen_sys (up-to-date)
+topology NECESSARILY_CLOSED
+3 x 2 SPARSE (not_sorted)
+index_first_pending 3
+size 4 1 0 0 0 P
+size 4 0 1 1 1 Q
+size 4 0 0 3 1 Q
+dimension_kinds 0 0 0
+)PPL_GRID",
+  };
+  for (const char* dump : dumps)
+    if (!grid_codec_reduction_roundtrips(dump, expected))
+      return false;
+  return true;
+}
+
+bool
+grid_codec_current_cache_variants_preserve_reduced_sets() {
+  const Variable A(0), B(1), C(2);
+  std::vector<std::pair<Grid, Grid>> cases;
+  for (dimension_type dim : {0U, 2U})
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE})
+      cases.emplace_back(Grid(dim, kind), Grid(dim, kind));
+
+  // 2*A = 2 (mod 3) describes A = 1 + (3/2) Z.
+  Grid expected_period(1);
+  expected_period.add_congruence((2*A %= 2) / 3);
+  Grid generators(1, EMPTY);
+  generators.add_grid_generator(grid_point(2*A, 2));
+  generators.add_grid_generator(parameter(3*A, 2));
+  cases.emplace_back(generators, expected_period);
+  Grid congruences(1);
+  congruences.add_congruence((2*A %= -1) / 3);
+  cases.emplace_back(congruences, expected_period);
+
+  // B is free and 2*C=5, independently of the periodic first coordinate.
+  Grid with_line(3, EMPTY);
+  with_line.add_grid_generator(grid_point(2*A + 3*B + 5*C, 2));
+  with_line.add_grid_generator(parameter(3*A, 2));
+  with_line.add_grid_generator(grid_line(B));
+  Grid expected_line(3);
+  expected_line.add_congruence((2*A %= 2) / 3);
+  expected_line.add_constraint(2*C == 5);
+  cases.emplace_back(with_line, expected_line);
+
+  for (const auto& example : cases)
+    for (unsigned caches = 0; caches != 4; ++caches) {
+      Grid source = example.first;
+      if ((caches & 1U) != 0)
+        (void) source.minimized_grid_generators();
+      if ((caches & 2U) != 0)
+        (void) source.minimized_congruences();
+      if (!grid_codec_reduction_roundtrips(current_grid_codec_text(source),
+                                           example.second))
+        return false;
+    }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -849,4 +1009,7 @@ BEGIN_MAIN
   DO_TEST(grid_codec_recovers_rational_affine_equalities_and_free_axes);
   DO_TEST(grid_codec_preserves_a_lattice_enlarged_after_minimization);
   DO_TEST(grid_codec_loaded_periods_own_storage_and_transform_independently);
+  DO_TEST(grid_codec_loads_previous_minimized_generator_records);
+  DO_TEST(grid_codec_loads_previous_minimized_congruence_records);
+  DO_TEST(grid_codec_current_cache_variants_preserve_reduced_sets);
 END_MAIN

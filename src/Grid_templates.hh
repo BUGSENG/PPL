@@ -290,6 +290,8 @@ Grid::reduce_reduced(Swapping_Vector<typename M::row_type>& rows,
 
   PPL_DIRTY_TEMP_COEFFICIENT(pivot_dim_half);
   pivot_dim_half = (pivot_dim + 1) / 2;
+  PPL_DIRTY_TEMP_COEFFICIENT(pivot_dim_upper);
+  pivot_dim_upper = pivot_dim - pivot_dim_half;
   const Dimension_Kind row_kind = sys_dim_kinds[dim];
   const bool row_is_line_or_equality
     = (row_kind == (generators ? LINE : EQUALITY));
@@ -324,16 +326,16 @@ Grid::reduce_reduced(Swapping_Vector<typename M::row_type>& rows,
       num_rows_to_subtract = row_dim / pivot_dim;
 
       // Ensure that after subtracting num_rows_to_subtract * r_dim
-      // from row_dim, -pivot_dim_half < row_dim <= pivot_dim_half.
+      // from row_dim, -pivot_dim_half < row_dim <= pivot_dim_upper.
       // E.g., if pivot[dim] = 9, then after this reduction
-      // -5 < row_dim <= 5.
+      // -5 < row_dim <= 4.
       row_dim_remainder = row_dim % pivot_dim;
       if (row_dim_remainder < 0) {
         if (row_dim_remainder <= -pivot_dim_half) {
           --num_rows_to_subtract;
         }
       }
-      else if (row_dim_remainder > 0 && row_dim_remainder > pivot_dim_half) {
+      else if (row_dim_remainder > 0 && row_dim_remainder > pivot_dim_upper) {
         ++num_rows_to_subtract;
       }
       // Subtract num_rows_to_subtract copies of pivot from row i.  Only the

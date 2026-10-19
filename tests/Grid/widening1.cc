@@ -702,6 +702,25 @@ congruence_widening_self_alias_is_stationary_after_representation_queries() {
   return true;
 }
 
+// Equal grids must be stationary for the widening, including when their
+// caches originated in different public representations.
+bool
+congruence_widening_is_stationary_across_equivalent_public_representations() {
+  for (bool current_generators : {false, true})
+    for (bool old_generators : {false, true}) {
+      Grid current = stationary_lattice(current_generators);
+      const Grid old = stationary_lattice(old_generators);
+      unsigned tokens = 4;
+      current.congruence_widening_assign(old, &tokens);
+      const Grid expected = stationary_lattice(false);
+      if (current != expected || old != expected || tokens != 4
+          || !current.OK() || !old.OK())
+        return false;
+    }
+  return true;
+}
+
+
 } // namespace
 
 
@@ -730,4 +749,5 @@ BEGIN_MAIN
   DO_TEST(congruence_widening_tokens_delay_period_loss_and_then_remain_stationary);
   DO_TEST(congruence_widening_retains_the_independent_unchanged_period);
   DO_TEST(congruence_widening_self_alias_is_stationary_after_representation_queries);
+  DO_TEST(congruence_widening_is_stationary_across_equivalent_public_representations);
 END_MAIN

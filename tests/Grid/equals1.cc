@@ -269,6 +269,125 @@ test09() {
   return ok;
 }
 
+// The same rational coset can be specified by any point translated by an
+// integer parameter. Odd periods must have one centered representative, just
+// as even periods do; a unit residue shift gives a genuinely different coset.
+bool
+grid_equality_balances_odd_and_even_rational_cosets() {
+  const Variable A(0);
+  for (int period : {1, 2, 3, 4, 5})
+    for (int divisor : {1, 2, 3})
+      for (int point : {-(period + 1)/2, (period + 1)/2})
+        for (int shift : {-1, 0, 1}) {
+          Grid generators(1, EMPTY);
+          generators.add_grid_generator
+            (grid_point((point + shift*period)*A, divisor));
+          generators.add_grid_generator(parameter(period*A, divisor));
+          Grid congruences(1);
+          congruences.add_congruence((divisor*A %= point) / period);
+          (void) generators.minimized_grid_generators();
+          (void) congruences.minimized_grid_generators();
+          if (generators != congruences
+              || !(generators.minimized_grid_generators()
+                   == congruences.minimized_grid_generators())
+              || !generators.contains(congruences)
+              || !congruences.contains(generators)
+              || !generators.OK() || !congruences.OK())
+            return false;
+          (void) generators.minimized_congruences();
+          (void) congruences.minimized_congruences();
+          if (!(generators.minimized_congruences()
+                == congruences.minimized_congruences()))
+            return false;
+          if (period != 1) {
+            Grid different(1);
+            different.add_congruence((divisor*A %= point + 1) / period);
+            if (generators == different || generators.contains(different)
+                || different.contains(generators) || !different.OK())
+              return false;
+          }
+        }
+  return true;
+}
+
+// Adding k*q times d*A-2 to the second congruence preserves its residue
+// modulo p*q, because the first congruence makes d*A-2 a multiple of p.
+// In particular, integral A makes A-B==0 (mod 3) equivalent to 2*A+B==0
+// (mod 3). Query only congruences before the first equality comparison.
+bool
+grid_equality_matches_equivalent_coupled_congruences() {
+  const Variable A(0), B(1);
+  for (int p : {1, 2})
+    for (int q : {3, 4, 5})
+      for (int divisor : {1, 2})
+        for (int slope : {-3, 1, 2})
+          for (int shift : {-1, 1}) {
+            Grid first(2), second(2);
+            first.add_congruence((divisor*A %= 2) / p);
+            second.add_congruence((divisor*A %= 2) / p);
+            first.add_congruence
+              ((p*divisor*B - slope*divisor*A %= -p - 2*slope) / (p*q));
+            second.add_congruence
+              ((p*divisor*B + (-slope + shift*q)*divisor*A
+                %= -p - 2*slope + 2*shift*q) / (p*q));
+            (void) first.minimized_congruences();
+            (void) second.minimized_congruences();
+            if (first != second
+                || !(first.minimized_congruences()
+                     == second.minimized_congruences())
+                || !first.contains(second) || !second.contains(first)
+                || !first.OK() || !second.OK())
+              return false;
+          }
+  return true;
+}
+
+bool
+grid_equality_preserves_affine_lattices_and_free_directions() {
+  const Variable A(0), B(1), C(2);
+  for (int period : {2, 3, 4, 5})
+    for (int divisor : {1, 2})
+      for (int shift : {-1, 1}) {
+        for (int slope : {-2, 1}) {
+          // (d*A,d*B) = (2,-1) + n*(period,slope).
+          Grid generators(2, EMPTY);
+          generators.add_grid_generator
+            (grid_point((2 + shift*period)*A + (-1 + shift*slope)*B,
+                        divisor));
+          generators.add_grid_generator
+            (parameter(period*A + slope*B, divisor));
+          Grid congruences(2);
+          congruences.add_congruence((divisor*A %= 2) / period);
+          congruences.add_constraint
+            (period*divisor*B - slope*divisor*A == -period - 2*slope);
+          (void) generators.minimized_grid_generators();
+          (void) congruences.minimized_grid_generators();
+          if (generators != congruences
+              || !generators.contains(congruences)
+              || !congruences.contains(generators)
+              || !generators.OK() || !congruences.OK())
+            return false;
+        }
+        // The same periodic A with B free and C fixed checks line pivots.
+        Grid generators(3, EMPTY);
+        generators.add_grid_generator
+          (grid_point((2 + shift*period)*A + 3*B + 5*C, divisor));
+        generators.add_grid_generator(parameter(period*A, divisor));
+        generators.add_grid_generator(grid_line(B));
+        Grid congruences(3);
+        congruences.add_congruence((divisor*A %= 2) / period);
+        congruences.add_constraint(divisor*C == 5);
+        (void) generators.minimized_grid_generators();
+        (void) congruences.minimized_grid_generators();
+        if (generators != congruences
+            || !generators.contains(congruences)
+            || !congruences.contains(generators)
+            || !generators.OK() || !congruences.OK())
+          return false;
+      }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -281,4 +400,7 @@ BEGIN_MAIN
   DO_TEST(test07);
   DO_TEST(test08);
   DO_TEST(test09);
+  DO_TEST(grid_equality_balances_odd_and_even_rational_cosets);
+  DO_TEST(grid_equality_matches_equivalent_coupled_congruences);
+  DO_TEST(grid_equality_preserves_affine_lattices_and_free_directions);
 END_MAIN
