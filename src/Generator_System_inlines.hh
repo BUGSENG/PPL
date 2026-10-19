@@ -128,12 +128,6 @@ Generator_System
 
 inline void
 Generator_System
-::shift_space_dimensions(const Variable v, const dimension_type n) {
-  sys.shift_space_dimensions(v, n);
-}
-
-inline void
-Generator_System
 ::permute_space_dimensions(const std::vector<Variable>& cycle) {
   sys.permute_space_dimensions(cycle);
 }
@@ -180,11 +174,6 @@ Generator_System::is_sorted() const {
   return sys.is_sorted();
 }
 
-inline void
-Generator_System::set_index_first_pending_row(const dimension_type i) {
-  sys.set_index_first_pending_row(i);
-}
-
 inline bool
 Generator_System::is_necessarily_closed() const {
   return sys.is_necessarily_closed();
@@ -228,13 +217,6 @@ Generator_System::num_lines_or_equalities() const {
 inline void
 Generator_System::remove_row(const dimension_type i, const bool keep_sorted) {
   sys.remove_row(i, keep_sorted);
-}
-
-inline void
-Generator_System::remove_rows(const dimension_type first,
-                              const dimension_type last,
-                              const bool keep_sorted) {
-  sys.remove_rows(first, last, keep_sorted);
 }
 
 inline void

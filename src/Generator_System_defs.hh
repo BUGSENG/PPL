@@ -308,10 +308,6 @@ private:
   */
   void remove_space_dimensions(const Variables_Set& vars);
 
-  //! Shift by \p n positions the coefficients of variables, starting from
-  //! the coefficient of \p v. This increases the space dimension by \p n.
-  void shift_space_dimensions(Variable v, dimension_type n);
-
   //! Permutes the space dimensions of the matrix.
   /*
     \param cycle
@@ -359,9 +355,6 @@ private:
 
   //! Returns the value of the sortedness flag.
   bool is_sorted() const;
-
-  //! Sets the index of the first pending row to \p i.
-  void set_index_first_pending_row(dimension_type i);
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if
@@ -417,17 +410,6 @@ private:
     removes it, so it costs O(1).
   */
   void remove_row(dimension_type i, bool keep_sorted = false);
-
-  //! Makes the system shrink by removing the rows in [first,last).
-  /*!
-    When \p keep_sorted is \p true and the system is sorted, sortedness will
-    be preserved, but this method costs O(num_rows()).
-
-    Otherwise, this method just swaps the rows with the last ones and then
-    removes them, so it costs O(last - first).
-  */
-  void remove_rows(dimension_type first, dimension_type last,
-                   bool keep_sorted = false);
 
   //! Removes the specified rows. The row ordering of remaining rows is
   //! preserved.
