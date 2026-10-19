@@ -642,6 +642,22 @@ it is not a union of all executed source coordinates. Annotated files
 and detailed LCOV line entries can therefore differ from summary line
 totals. Keep these views separate.
 
+A cold physical line record can also refer to a comment or blank line
+inside an instrumented source span. Check the exact mapping and source text
+before treating every zero DA coordinate as an untested statement. Conversely,
+a line containing C++ tokens can be a declaration, label or control delimiter;
+token presence alone does not establish an executable statement. Keep all
+such raw coordinates while recording their separate explanations.
+
+A source file without emitted mappings needs a different review. Many headers
+only declare members whose bodies are defined in other headers or translation
+units, or contain types, traits and compile-time constants. Find the actual
+implementation before looking for missing tests. Unbuilt prototype families
+such as Affine_Space and Ask_Tell cannot be enabled by varying numerical input;
+check the source lists and configure choices before treating them as supported
+configuration alternatives. Alternative FPU backends need their actual target
+ABI and configuration. Do not force architecture macros in one test client.
+
 For each remaining unexercised function, check whether supported calls
 can reach it in the measured configuration. Private wrappers with no
 callers, unused callback overloads and disabled consistency checks can
