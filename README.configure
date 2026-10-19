@@ -786,6 +786,13 @@ checks and their raw counters. A loader ending in a heavy invariant assertion
 does not by itself promise runtime rejection of every forged complete state;
 establish its supported serialization contract before adding such fixtures.
 
+Limited H79 and BHRZ03 polyhedron extrapolation have a related precondition
+argument. Both require the previous polyhedron y to be contained in x. After
+minimization has established that y is nonempty, every point of y witnesses
+that x is nonempty too. A later empty-x return therefore has no route for a
+valid pair satisfying that inclusion. Retain the guard and its raw coverage
+gap; violating the widening precondition would not be a valid numerical test.
+
 Apply the same distinction to serialization tests.  A parser branch can
 recognize a status encoding that current serializers never produce.
 Establish whether such an encoding belongs to the supported input format
