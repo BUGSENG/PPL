@@ -790,7 +790,6 @@ private:
   // Tests scalar ownership for assertion checks of aliasing preconditions.
   bool coefficient_is_owned(const Coefficient& n) const;
 
-  void construct(const Linear_Expression_Interface& e);
   void construct(const Linear_Expression_Interface& e,
                  dimension_type space_dim);
 
