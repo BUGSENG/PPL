@@ -426,6 +426,58 @@ shared_lineality_preserves_the_missing_recession_wedge() {
     && check_pair(quadrant, boundary, false, hull);
 }
 
+bool
+bounded_boundary_segment_cannot_complete_an_open_quadrant() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron interior(2), segment(2), hull(2);
+  interior.add_constraint(A > 0);
+  interior.add_constraint(B >= 0);
+  segment.add_constraint(A == 0);
+  segment.add_constraint(B >= 0);
+  segment.add_constraint(B <= 1);
+  hull.add_constraint(A >= 0);
+  hull.add_constraint(B >= 0);
+  // The union is convex: a combination using the interior has A>0,
+  // and combinations entirely in the segment stay in that segment.
+  // Nevertheless its least NNC hull is the closed quadrant. An inequality
+  // valid on the open quadrant has nonnegative A and B coefficients;
+  // validity at the origin makes its constant nonnegative too. It therefore
+  // cannot exclude (0,2). A strict inequality also valid at the origin
+  // has a positive constant, so cannot exclude that point either.
+  return omitted_witness(interior, segment, hull, point(2*B))
+    && check_pair(interior, segment, false, hull);
+}
+
+bool
+boundary_origin_cannot_complete_an_open_quadrant() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron interior(2), origin(2, EMPTY), hull(2);
+  interior.add_constraint(A > 0);
+  interior.add_constraint(B >= 0);
+  origin.add_generator(point());
+  hull.add_constraint(A >= 0);
+  hull.add_constraint(B >= 0);
+  // Even the single origin makes every valid strict inequality positive
+  // there; no such inequality can cut off another positive point on the
+  // vertical axis while retaining the whole open quadrant.
+  return omitted_witness(interior, origin, hull, point(B))
+    && check_pair(interior, origin, false, hull);
+}
+
+bool
+complete_closed_boundary_ray_completes_the_open_quadrant() {
+  const Variable A(0), B(1);
+  NNC_Polyhedron interior(2), boundary(2), hull(2);
+  interior.add_constraint(A > 0);
+  interior.add_constraint(B >= 0);
+  boundary.add_constraint(A == 0);
+  boundary.add_constraint(B >= 0);
+  hull.add_constraint(A >= 0);
+  hull.add_constraint(B >= 0);
+  // A>0 and A=0 partition the entire closed quadrant, including its origin.
+  return check_pair(interior, boundary, true, hull);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -448,4 +500,7 @@ BEGIN_MAIN
   DO_TEST(quadrant_and_extending_boundary_ray_have_inexact_halfplane_hull);
   DO_TEST(quadrant_and_boundary_line_have_inexact_halfplane_hull);
   DO_TEST(shared_lineality_preserves_the_missing_recession_wedge);
+  DO_TEST(bounded_boundary_segment_cannot_complete_an_open_quadrant);
+  DO_TEST(boundary_origin_cannot_complete_an_open_quadrant);
+  DO_TEST(complete_closed_boundary_ray_completes_the_open_quadrant);
 END_MAIN
