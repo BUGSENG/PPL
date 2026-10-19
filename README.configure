@@ -686,6 +686,32 @@ removing an element. The donor at that call is nonempty. Retain these guards
 and their raw counters, separately from supported allocation-failure paths
 and from invalid-state invariant diagnostics.
 
+Direct tests of a consistency predicate have a different contract from
+ordinary domain operations. The private Grid and Polyhedron Status classes
+provide individual flag setters and an OK() predicate for the documented
+logical conjunctions. Their existing narrow test accessors can enumerate
+those conjunctions, including inconsistent ones, and verify rejection and
+diagnostics. This does not require placing inconsistent status in a domain,
+forging a machine dump or calling a domain operation on invalid storage.
+Retain the distinction when classifying invariant-checking coverage gaps.
+
+The private Linear_Expression sizing constructor has only one current caller:
+the unequal-dimension Variable subtraction path, which omits the representation
+argument and therefore selects the fixed SPARSE default. Its DENSE arm has no
+route from that caller. This does not apply to the public copy constructors
+that explicitly accept DENSE, or to direct Dense_Row expression implementations.
+
+The polymorphic expression dispatchers recognize the two concrete
+row implementations that PPL constructs. Their remaining PPL_UNREACHABLE arms
+are extension guards for an unsupported third implementation; they are not
+missing dense/sparse arithmetic inputs. Keep these counters in the raw totals.
+
+Grid_Generator's private point-to-parameter conversion has a line-handling
+arm too. Its two current callers pass only points: the constraint-relation
+query selects its POINT case, and difference construction tests is_point()
+before calling. Those producers cannot select the line-to-parameter arm.
+This does not restrict construction of ordinary line or parameter generators.
+
 Some arithmetic paths depend on native widths: the GMP bridges use a
 different implementation when long long is wider than long. Record those
 widths and GMP_NUMB_BITS with the results. Testing that alternative requires
