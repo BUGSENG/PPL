@@ -634,6 +634,83 @@ test17() {
   return check_native_reduction(actual, C_Polyhedron(3, EMPTY)) && ok;
 }
 
+#if PPL_SUPPORTED_DOUBLE
+// This fixture concerns the binary64 scaling limit. Other native formats
+// retain the target's ordinary coefficient-independent minimization groups.
+bool
+binary64_potential_boundary_preserves_exact_chain_facets() {
+  if constexpr (std::numeric_limits<double>::radix != 2
+                || std::numeric_limits<double>::digits != 53
+                || std::numeric_limits<double>::max_exponent <= 61) {
+    nout << "binary64 potential boundary: format not applicable" << endl;
+    return true;
+  }
+  else {
+    using Shape = BD_Shape<double>;
+    const Variable A(0), B(1), C(2), D(3);
+    Coefficient h = 1;
+    h <<= 59;
+    const Coefficient delta = 64;
+    for (bool at_limit : {false, true}) {
+      Coefficient last = 0;
+      if (at_limit)
+        last = -delta;
+      const Coefficient b = -h + delta;
+      const Coefficient c = -2*h + delta;
+      const Coefficient d = c + last;
+      C_Polyhedron literal(4, EMPTY);
+      literal.add_generator(point(b*B + c*C + d*D));
+      literal.add_generator(ray(-B - C - D));
+      literal.add_generator(ray(-C - D));
+      literal.add_generator(ray(-D));
+      literal.add_generator(line(A + B + C + D));
+      // The three independent nonnegative slacks and a common translation
+      // describe exactly B-A<=-H+64, C-B<=-H, D-C<=last.
+      for (unsigned history = 0; history != 3; ++history) {
+        Shape actual(4);
+        actual.add_constraint(B - A <= b);
+        actual.add_constraint(C - B <= -h);
+        actual.add_constraint(D - C <= last);
+        if (history == 1)
+          (void) actual.constraints();
+        else if (history == 2) {
+          Shape cached(actual);
+          (void) cached.minimized_constraints();
+          actual = cached;
+        }
+        const Shape saved(actual);
+        const Constraint_System reduced = actual.minimized_constraints();
+        C_Polyhedron exported(4);
+        exported.add_constraints(reduced);
+        if (exported != literal || actual.affine_dimension() != 4
+            || C_Polyhedron(actual.constraints()) != literal
+            || C_Polyhedron(saved.constraints()) != literal || !actual.OK()) {
+          print_constraints(reduced, "*** potential-boundary reduced rows ***");
+          print_constraints(literal, "*** independent chain-and-slack model ***");
+          return false;
+        }
+        for (auto omitted = reduced.begin(); omitted != reduced.end(); ++omitted) {
+          C_Polyhedron without(4);
+          for (auto i = reduced.begin(); i != reduced.end(); ++i)
+            if (i != omitted)
+              without.add_constraint(*i);
+          if (!without.contains(literal) || without == literal)
+            return false;
+        }
+        Shape rebuilt(4);
+        rebuilt.add_constraints(reduced);
+        const Constraint_System repeated = rebuilt.minimized_constraints();
+        C_Polyhedron reconstructed(4);
+        reconstructed.add_constraints(repeated);
+        if (reconstructed != literal || !rebuilt.OK())
+          return false;
+      }
+    }
+    return true;
+  }
+}
+#endif // PPL_SUPPORTED_DOUBLE
+
 } // namespace
 
 BEGIN_MAIN
@@ -654,4 +731,7 @@ BEGIN_MAIN
   DO_TEST(test15);
   DO_TEST(test16);
   DO_TEST(test17);
+#if PPL_SUPPORTED_DOUBLE
+  DO_TEST_F64(binary64_potential_boundary_preserves_exact_chain_facets);
+#endif // PPL_SUPPORTED_DOUBLE
 END_MAIN
