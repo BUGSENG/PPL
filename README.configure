@@ -777,6 +777,15 @@ infinity-abandonment branch. Check the conversion direction and full result
 class when identifying a missing branch, and test the exact coordinate hull
 to ensure that conservative temporary bounds preserve every feasible point.
 
+Invariant-checking diagnostics are a distinct coverage category. For example,
+Polyhedron::OK() reports inconsistent topology, cache status, dimensions and
+saturation matrices. Its negative arms remain cold when the stated invariants
+hold; a library error could make them execute, so this is a conditional
+explanation rather than a proof that every producer is correct. Retain the
+checks and their raw counters. A loader ending in a heavy invariant assertion
+does not by itself promise runtime rejection of every forged complete state;
+establish its supported serialization contract before adding such fixtures.
+
 Apply the same distinction to serialization tests.  A parser branch can
 recognize a status encoding that current serializers never produce.
 Establish whether such an encoding belongs to the supported input format
