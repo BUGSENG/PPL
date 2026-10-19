@@ -955,6 +955,14 @@ declaration before interpreting each cold coordinate as another untouched
 function.  Preserve the raw coordinates and explain any duplication
 separately; do not mix this explanation with the instantiation counts.
 
+Examples confirmed in the retained coverage exports are the constructors
+of MIP_Problem::RAII_Temporary_Real_Relaxation, I_Constraint_Rel (the Result
+and Relation_Symbol overloads), and Implementation::Wrap_Dim_Translations.
+Each literal-zero placeholder has an executed mapping for the same exact
+mangled constructor identity. These are mapping artifacts, not missing
+constructor test inputs. Keep both records in the raw report; do not merge
+unrelated overloads, instantiations or constructor variants by demangled name.
+
 LLVM's source-based coverage and llvm-cov manuals describe the reports
 and their limitations:
 
