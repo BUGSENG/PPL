@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 
+#include <array>
 #include <stdexcept>
 #include <typeinfo>
 
@@ -139,6 +140,56 @@ the_extended_policy_preserves_representable_result_classes() {
   return true;
 }
 
+bool
+named_result_classes_distinguish_signed_overflow_from_domain_causes() {
+  struct Cell { Result result; int signed_overflow; };
+  const std::array<Cell, 24> cases = {{
+    {V_EMPTY, 0}, {V_EQ, 0}, {V_LT, 0}, {V_GT, 0}, {V_NE, 0},
+    {V_LE, 0}, {V_GE, 0}, {V_LGE, 0}, {V_NAN, 0},
+    {V_CVT_STR_UNK, 0}, {V_DIV_ZERO, 0}, {V_MOD_ZERO, 0},
+    {V_SQRT_NEG, 0}, {V_INF_ADD_INF, 0}, {V_INF_DIV_INF, 0},
+    {V_INF_MOD, 0}, {V_INF_MUL_ZERO, 0}, {V_INF_SUB_INF, 0},
+    {V_LT_INF, -1}, {V_GT_MINUS_INFINITY, -1},
+    {V_EQ_MINUS_INFINITY, -1}, {V_GT_SUP, 1},
+    {V_LT_PLUS_INFINITY, 1}, {V_EQ_PLUS_INFINITY, 1}
+  }};
+  for (const Cell& c : cases) {
+    if (result_overflow(c.result) != c.signed_overflow)
+      return false;
+  }
+  return true;
+}
+
+// Obtain the causes from public finite-input operations, retain the NaN
+// class, and reset the failed destination before observing or reusing it.
+bool
+produced_domain_causes_have_no_signed_overshoot_direction() {
+  using Number = Checked_Number<mpz_class, Debug_WRD_Extended_Number_Policy>;
+  const Number seven(7, ROUND_NOT_NEEDED), zero(0, ROUND_NOT_NEEDED),
+    minus_one(-1, ROUND_NOT_NEEDED);
+  Number output(19, ROUND_NOT_NEEDED);
+  for (unsigned operation = 0; operation != 3; ++operation) {
+    const Result result = operation == 0
+      ? div_assign_r(output, seven, zero, ROUND_IGNORE)
+      : operation == 1
+      ? rem_assign_r(output, seven, zero, ROUND_IGNORE)
+      : sqrt_assign_r(output, minus_one, ROUND_IGNORE);
+    const Result cause = operation == 0 ? V_DIV_ZERO
+      : operation == 1 ? V_MOD_ZERO : V_SQRT_NEG;
+    if (result != cause || result_class(result) != VC_NAN
+        || result_overflow(result) != 0
+        || seven.raw_value() != 7 || zero.raw_value() != 0
+        || minus_one.raw_value() != -1)
+      return false;
+    if (assign_r(output, 23, ROUND_NOT_NEEDED) != V_EQ
+        || output.raw_value() != 23
+        || add_assign_r(output, output, seven, ROUND_NOT_NEEDED) != V_EQ
+        || output.raw_value() != 30)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -150,4 +201,6 @@ BEGIN_MAIN
   DO_TEST(invalid_numeric_inputs_are_domain_errors);
   DO_TEST(undefined_arithmetic_operations_are_domain_errors);
   DO_TEST(the_extended_policy_preserves_representable_result_classes);
+  DO_TEST(named_result_classes_distinguish_signed_overflow_from_domain_causes);
+  DO_TEST(produced_domain_causes_have_no_signed_overshoot_direction);
 END_MAIN
