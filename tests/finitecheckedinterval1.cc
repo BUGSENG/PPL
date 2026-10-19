@@ -22,6 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Rational_Interval.hh"
 #include <initializer_list>
 #include <limits>
+#include <sstream>
+#include <string>
 
 namespace {
 
@@ -249,6 +251,87 @@ checked_signed_overflow_has_directed_bounds_and_safe_finite_recovery() {
     && low_input.raw_value() == low && one.raw_value() == 1;
 }
 
+
+bool
+interval_empty_checks_use_the_same_operation_status_and_geometry() {
+  Rational_Interval empty(EMPTY);
+  const I_Result empty_result = empty.intersect_assign(0);
+  if (empty_result != I_EMPTY || !empty.check_empty(empty_result)
+      || !empty.is_empty() || !empty.OK())
+    return false;
+  Rational_Interval singleton(bounded(-2, 3));
+  const I_Result singleton_result = singleton.intersect_assign(1);
+  if (singleton_result != I_NOT_EMPTY || singleton.check_empty(singleton_result)
+      || singleton != Rational_Interval(mpq_class(1)) || !singleton.OK())
+    return false;
+  Rational_Interval refined(bounded(-2, 3));
+  const mpq_class four(4);
+  const I_Result refined_result = refined.refine_existential(GREATER_THAN, four);
+  // The lower cut becomes A>4 while A<=3 remains: the set is empty.
+  if (refined_result != I_ANY || !refined.check_empty(refined_result)
+      || !refined.is_empty() || !refined.OK())
+    return false;
+  // An extend operation reports I_ANY. Its own resulting geometry supplies
+  // the answer; no decisive status from a different interval is fabricated.
+  const I_Result extended_result = singleton.lower_extend();
+  return extended_result == I_ANY && !singleton.check_empty(extended_result)
+    && singleton.upper() == 1 && singleton.lower_is_domain_inf()
+    && !singleton.is_empty() && singleton.OK();
+}
+
+bool
+scalar_interval_null_policy_retains_no_unsupported_properties_or_records() {
+  Scalar_As_Interval_Info first, second;
+  first.set_boundary_property(LOWER, Boundary_NS::OPEN, true);
+  first.set_boundary_property(UPPER, Boundary_NS::SPECIAL, true);
+  first.set_interval_property(Interval_NS::CARDINALITY_0, true);
+  first.set_interval_property(Interval_NS::CARDINALITY_1, true);
+  first.clear_boundary_properties(LOWER);
+  first.clear();
+  Parma_Polyhedra_Library::swap(first, second);
+  if (first.get_boundary_property(LOWER, Boundary_NS::OPEN)
+      || first.get_boundary_property(UPPER, Boundary_NS::SPECIAL)
+      || first.get_interval_property(Interval_NS::CARDINALITY_0)
+      || first.get_interval_property(Interval_NS::CARDINALITY_1)
+      || second.get_interval_property(Interval_NS::CARDINALITY_IS))
+    return false;
+  std::ostringstream output;
+  output << "prefix ";
+  first.ascii_dump(output);
+  if (output.str() != "prefix ")
+    return false;
+  std::istringstream input("tail");
+  std::string tail;
+  if (!first.ascii_load(input))
+    return false;
+  input >> tail;
+  return tail == "tail";
+}
+
+bool
+scalar_interval_open_policy_roundtrips_its_literal_open_and_closed_records() {
+  for (bool is_open : {false, true}) {
+    Scalar_As_Interval_Info_Open original(is_open), restored(!is_open);
+    std::ostringstream output;
+    original.ascii_dump(output);
+    if (output.str() != (is_open ? "open" : "closed"))
+      return false;
+    std::istringstream input(output.str() + " tail");
+    if (!restored.ascii_load(input)
+        || restored.get_boundary_property(LOWER, Boundary_NS::OPEN) != is_open
+        || restored.get_boundary_property(UPPER, Boundary_NS::OPEN) != is_open
+        || restored.get_boundary_property(LOWER, Boundary_NS::SPECIAL))
+      return false;
+    std::string tail;
+    input >> tail;
+    if (tail != "tail")
+      return false;
+  }
+  Scalar_As_Interval_Info_Open invalid(false), truncated(true);
+  std::istringstream bad("neither"), absent;
+  return !invalid.ascii_load(bad) && !truncated.ascii_load(absent);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -262,4 +345,7 @@ BEGIN_MAIN
   DO_TEST(unsigned_char_square_roots_bound_nonsquares_and_neighboring_values);
   DO_TEST(checked_signed_subtraction_preserves_exact_values_at_finite_limits);
   DO_TEST(checked_signed_overflow_has_directed_bounds_and_safe_finite_recovery);
+  DO_TEST(interval_empty_checks_use_the_same_operation_status_and_geometry);
+  DO_TEST(scalar_interval_null_policy_retains_no_unsupported_properties_or_records);
+  DO_TEST(scalar_interval_open_policy_roundtrips_its_literal_open_and_closed_records);
 END_MAIN
