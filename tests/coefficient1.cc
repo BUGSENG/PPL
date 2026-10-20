@@ -1512,6 +1512,84 @@ bool native_largest_boundaries_construct_exact_owned_rationals() {
   return native_gmp_placement_family(7);
 }
 
+// Exceptional values are constructed through the supported factories. The
+// request mask is deliberately varied independently of the stored value.
+template <typename Raw>
+bool special_classification_request_mask(bool nan, bool infinity, bool sign) {
+  using Number = Checked_Number<Raw, Factory_Extended_Policy>;
+  for (int kind : {-1, 1, 2}) {
+    const Number value = kind == 2 ? std::numeric_limits<Number>::quiet_NaN()
+      : kind < 0 ? minus_infinity<Number>() : plus_infinity<Number>();
+    const Number snapshot(value);
+    const Result complete = kind == 2 ? V_NAN
+      : kind < 0 ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY;
+    for (const Number* observed : {&value, &snapshot}) {
+      const Result partial = observed->classify(nan, infinity, sign);
+      const Result_Class category = result_class(partial);
+      if (kind == 2) {
+        if ((nan || sign) && category != VC_NAN) return false;
+        if (!nan && !sign && infinity
+            && (category == VC_MINUS_INFINITY || category == VC_PLUS_INFINITY))
+          return false;
+      }
+      else {
+        if (nan && category == VC_NAN) return false;
+        if (infinity && category != result_class(complete)) return false;
+        if (!infinity && sign
+            && result_relation(partial) != (kind < 0 ? VR_LT : VR_GT))
+          return false;
+      }
+    }
+    if (value.classify() != complete || snapshot.classify() != complete)
+      return false;
+    Number replaced(snapshot);
+    if (assign_r(replaced, Raw(0), ROUND_NOT_NEEDED) != V_EQ
+        || replaced.classify(true, true, true) != V_EQ
+        || value.classify() != complete || snapshot.classify() != complete)
+      return false;
+  }
+  return true;
+}
+
+bool special_native_request_mask(bool nan, bool infinity, bool sign) {
+  return special_classification_request_mask<char>(nan, infinity, sign)
+    && special_classification_request_mask<signed char>(nan, infinity, sign)
+    && special_classification_request_mask<unsigned char>(nan, infinity, sign)
+    && special_classification_request_mask<short>(nan, infinity, sign)
+    && special_classification_request_mask<unsigned short>(nan, infinity, sign)
+    && special_classification_request_mask<int>(nan, infinity, sign)
+    && special_classification_request_mask<unsigned int>(nan, infinity, sign)
+    && special_classification_request_mask<long>(nan, infinity, sign)
+    && special_classification_request_mask<unsigned long>(nan, infinity, sign)
+    && special_classification_request_mask<long long>(nan, infinity, sign)
+    && special_classification_request_mask<unsigned long long>(nan, infinity, sign);
+}
+
+bool native_special_classification_without_requested_information() {
+  return special_native_request_mask(false, false, false);
+}
+bool native_special_classification_nan_information_only() {
+  return special_native_request_mask(true, false, false);
+}
+bool native_special_classification_infinity_information_only() {
+  return special_native_request_mask(false, true, false);
+}
+bool native_special_classification_nan_and_infinity_information() {
+  return special_native_request_mask(true, true, false);
+}
+bool native_special_classification_sign_information_only() {
+  return special_native_request_mask(false, false, true);
+}
+bool native_special_classification_nan_and_sign_information() {
+  return special_native_request_mask(true, false, true);
+}
+bool native_special_classification_infinity_and_sign_information() {
+  return special_native_request_mask(false, true, true);
+}
+bool native_special_classification_all_requested_information() {
+  return special_native_request_mask(true, true, true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1577,4 +1655,12 @@ BEGIN_MAIN
   DO_TEST(native_significand_boundaries_construct_exact_owned_rationals);
   DO_TEST(native_small_boundaries_construct_exact_owned_rationals);
   DO_TEST(native_largest_boundaries_construct_exact_owned_rationals);
+  DO_TEST(native_special_classification_without_requested_information);
+  DO_TEST(native_special_classification_nan_information_only);
+  DO_TEST(native_special_classification_infinity_information_only);
+  DO_TEST(native_special_classification_nan_and_infinity_information);
+  DO_TEST(native_special_classification_sign_information_only);
+  DO_TEST(native_special_classification_nan_and_sign_information);
+  DO_TEST(native_special_classification_infinity_and_sign_information);
+  DO_TEST(native_special_classification_all_requested_information);
 END_MAIN
