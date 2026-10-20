@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "OR_Matrix_templates.hh"
 #include <array>
 #include <sstream>
+#include <limits>
 #include <string>
 
 namespace {
@@ -396,6 +397,141 @@ or_matrix_checker_propagates_nan_rejection_from_every_cell() {
   return ok;
 }
 
+// These are complete bounded machine frames. Each failed load is destroyed;
+// neither payload validity nor any reset guarantee is assumed after failure.
+template <typename Raw>
+bool or_payload_frame(std::size_t position, const char* token,
+                      bool accepted, const mpq_class& finite,
+                      bool positive_infinity = false) {
+  using Value = Checked_Number<Raw, Extended_Number_Policy>;
+  using Matrix = OR_Matrix<Value>;
+  std::ostringstream text;
+  text << "2\n";
+  for (std::size_t i = 0; i != literal_or_cells.size(); ++i)
+    if (i == position) text << token << ' ';
+    else text << literal_or_cells.at(i) << ' ';
+  text << " FRAME";
+  Matrix target(0);
+  std::istringstream input(text.str());
+  const bool loaded = target.ascii_load(input);
+  if (loaded != accepted) {
+    nout << "OR payload token=" << token << " position=" << position
+         << " loaded=" << loaded << " expected=" << accepted << '\n';
+    return false;
+  }
+  if (!accepted) return true;
+  if (!target.OK() || target.space_dimension() != 2) return false;
+  for (std::size_t i = 0; i != literal_or_cells.size(); ++i) {
+    const Value& value = *(target.element_begin() + i);
+    if (i == position && positive_infinity) {
+      if (!is_plus_infinity(value)) return false;
+    }
+    else {
+      const mpq_class expected = i == position ? finite
+        : mpq_class(literal_or_cells.at(i));
+      if (!equal(value, expected)) return false;
+    }
+  }
+  std::string frame;
+  return bool(input >> frame) && frame == "FRAME";
+}
+
+template <typename Raw>
+bool or_reject_special_payload_family() {
+  for (std::size_t i = 0; i != literal_or_cells.size(); ++i)
+    for (const char* token : {"-inf", "nan", "not-a-coefficient"})
+      if (!or_payload_frame<Raw>(i, token, false, 0)) return false;
+  return true;
+}
+
+bool or_matrix_rejects_negative_infinity_and_nan_at_every_rational_cell() {
+  return or_reject_special_payload_family<mpq_class>();
+}
+bool or_matrix_rejects_negative_infinity_and_nan_at_every_integer_cell() {
+  return or_reject_special_payload_family<signed char>()
+    && or_reject_special_payload_family<mpz_class>();
+}
+bool or_matrix_rejects_negative_infinity_and_nan_at_every_native_cell() {
+  bool good = true;
+#if PPL_SUPPORTED_FLOAT
+  good = or_reject_special_payload_family<float>() && good;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  good = or_reject_special_payload_family<double>() && good;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  good = or_reject_special_payload_family<long double>() && good;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return good;
+}
+
+template <typename Raw>
+bool or_reject_fractional_integer_payload_family() {
+  for (std::size_t i = 0; i != literal_or_cells.size(); ++i)
+    for (const char* token : {"3/2", "-3/2", "1/3"})
+      if (!or_payload_frame<Raw>(i, token, false, 0)) return false;
+  return true;
+}
+bool or_matrix_rejects_inexact_integral_cell_payloads() {
+  return or_reject_fractional_integer_payload_family<signed char>()
+    && or_reject_fractional_integer_payload_family<mpz_class>();
+}
+
+template <typename Raw>
+bool or_reject_nondyadic_native_payload_family() {
+  if constexpr (std::numeric_limits<Raw>::radix != 2) return true;
+  else {
+    for (std::size_t i = 0; i != literal_or_cells.size(); ++i)
+      for (const char* token : {"1/3", "1/10", "-1/10"})
+        if (!or_payload_frame<Raw>(i, token, false, 0)) return false;
+    return true;
+  }
+}
+bool or_matrix_rejects_inexact_native_cell_payloads() {
+  bool good = true;
+#if PPL_SUPPORTED_FLOAT
+  good = or_reject_nondyadic_native_payload_family<float>() && good;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  good = or_reject_nondyadic_native_payload_family<double>() && good;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  good = or_reject_nondyadic_native_payload_family<long double>() && good;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return good;
+}
+
+bool or_matrix_accepts_positive_infinity_at_every_rational_cell() {
+  for (std::size_t i = 0; i != literal_or_cells.size(); ++i)
+    if (!or_payload_frame<mpq_class>(i, "+inf", true, 0, true)) return false;
+  return true;
+}
+bool or_matrix_accepts_exact_fractional_payloads_and_preserves_framing() {
+  for (std::size_t i = 0; i != literal_or_cells.size(); ++i)
+    if (!or_payload_frame<mpq_class>(i, "3/2", true, mpq_class(3, 2))) return false;
+  return true;
+}
+bool or_matrix_equality_distinguishes_dimensions_and_changed_cells() {
+  for (dimension_type size : {dimension_type(0), dimension_type(1), dimension_type(2)}) {
+    OR original(size);
+    for (auto i = original.element_begin(), end = original.element_end(); i != end; ++i)
+      (void) assign_r(*i, mpq_class(0), ROUND_NOT_NEEDED);
+    const OR same(original);
+    OR changed(original);
+    if (!(original == same) || original != same) return false;
+    if (size != 0) {
+      (void) assign_r(*changed.element_begin(), mpq_class(1), ROUND_NOT_NEEDED);
+      if (original == changed || !(original != changed)) return false;
+    }
+    OR different(size + 1);
+    for (auto i = different.element_begin(), end = different.element_end(); i != end; ++i)
+      (void) assign_r(*i, mpq_class(0), ROUND_NOT_NEEDED);
+    if (original == different || different == original
+        || !(original != different) || !(different != original)) return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -413,4 +549,12 @@ BEGIN_MAIN
   DO_TEST(db_row_checker_rejects_policy_valid_nan_in_each_coefficient);
   DO_TEST(db_matrix_checker_propagates_nan_rejection_from_every_row);
   DO_TEST(or_matrix_checker_propagates_nan_rejection_from_every_cell);
+  DO_TEST(or_matrix_rejects_negative_infinity_and_nan_at_every_rational_cell);
+  DO_TEST(or_matrix_rejects_negative_infinity_and_nan_at_every_integer_cell);
+  DO_TEST(or_matrix_rejects_negative_infinity_and_nan_at_every_native_cell);
+  DO_TEST(or_matrix_rejects_inexact_integral_cell_payloads);
+  DO_TEST(or_matrix_rejects_inexact_native_cell_payloads);
+  DO_TEST(or_matrix_accepts_positive_infinity_at_every_rational_cell);
+  DO_TEST(or_matrix_accepts_exact_fractional_payloads_and_preserves_framing);
+  DO_TEST(or_matrix_equality_distinguishes_dimensions_and_changed_cells);
 END_MAIN
