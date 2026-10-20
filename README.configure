@@ -1129,6 +1129,16 @@ ROUND_UP, respectively. The floor dispatch therefore selects inverse rounding,
 and the ceiling dispatch selects direct rounding. Numerical values and the
 ambient hardware mode cannot select their remaining dispatch arms.
 
+The preliminary ext_to_handle() dispatch depends only on the argument type
+and the policy's has_infinity/has_nan constants; it does not inspect its
+argument. Numerical inputs cannot change that dispatch within a fixed
+instantiation. Its subsequent NaN and infinity tests are different: their
+outcomes depend on values when the chosen policy supports those classes.
+For example, finite scaling and modulus histories under the same existing
+checked native policy complement its NaN/infinity histories and establish
+MC/DC pairs. A cold condition mentioning a policy constant therefore needs
+its complete decision and producer reviewed before it is called infeasible.
+
 Interval::refine_universal() checks for an empty receiver before dispatch.
 For NOT_EQUAL, the intervening inequality-only block does not execute or
 modify the receiver. The repeated empty-receiver return in that switch arm
