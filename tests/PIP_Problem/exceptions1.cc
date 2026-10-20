@@ -21,6 +21,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 
+#include <sstream>
+
 namespace {
 
 bool
@@ -360,6 +362,49 @@ reject_parametric_value_query_outside_dimension() {
   return false;
 }
 
+bool
+reject_variable_only_overflow_preserves_solved_parity_problem() {
+  const Variable A(0);
+  for (int rhs = 0; rhs <= 7; ++rhs) {
+    PIP_Problem problem(1);
+    problem.add_constraint(2*A == rhs);
+    const bool feasible = rhs % 2 == 0;
+    const PIP_Problem_Status expected = feasible
+      ? OPTIMIZED_PIP_PROBLEM : UNFEASIBLE_PIP_PROBLEM;
+    if (problem.solve() != expected || !problem.OK()) {
+      return false;
+    }
+    std::ostringstream before;
+    problem.ascii_dump(before);
+    bool caught = false;
+    try {
+      // Only max-1 dimensions are available in this one-dimensional
+      // problem. The variable count alone must therefore be rejected
+      // before any dimension, parameter, status or tree is changed.
+      problem.add_space_dimensions_and_embed(
+        PIP_Problem::max_space_dimension(), 0);
+    }
+    catch (const std::length_error&) {
+      caught = true;
+    }
+    catch (...) {
+      return false;
+    }
+    std::ostringstream after;
+    problem.ascii_dump(after);
+    if (!caught || before.str() != after.str()
+        || problem.space_dimension() != 1
+        || !problem.parameter_space_dimensions().empty()
+        || std::distance(problem.constraints_begin(),
+                         problem.constraints_end()) != 1
+        || problem.is_satisfiable() != feasible
+        || problem.solve() != expected || !problem.OK()) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -378,4 +423,5 @@ BEGIN_MAIN
   DO_TEST(reject_printing_solution_before_solve);
   DO_TEST_F8(reject_parametric_value_query_for_parameter);
   DO_TEST_F8(reject_parametric_value_query_outside_dimension);
+  DO_TEST(reject_variable_only_overflow_preserves_solved_parity_problem);
 END_MAIN
