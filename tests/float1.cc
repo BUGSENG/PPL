@@ -2163,6 +2163,128 @@ bool binary64_finite_exponents_ignore_significand_payload_for_nan_classification
   return true;
 }
 
+// A NaN-only call does not exercise the finite continuation of the same
+// checked native instantiation.  Use exact quarter integers on both sides
+// of each modulus seam, then reuse the actual destination after a fault.
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
+native_binary_scale_finite_recovery(unsigned operation) {
+  using Number = Checked_Number<T, Trapping_Arithmetic_Policy>;
+  for (unsigned exponent : {0U, 1U, 3U, 7U}) {
+    const int modulus = 1 << exponent;
+    for (int numerator :
+         {-67, -33, -17, -16, -15, -1, 0, 1, 15, 16, 17, 33, 67}) {
+      const T raw = T(numerator) / T(4);
+      mpq_class exact(numerator, 4);
+      exact.canonicalize();
+      if (operation == 0)
+        exact *= modulus;
+      else if (operation == 1)
+        exact /= modulus;
+      else {
+        mpz_class remainder;
+        const mpz_class integer_modulus(4 * modulus);
+        const mpz_class integer_numerator(numerator);
+        mpz_fdiv_r(remainder.get_mpz_t(), integer_numerator.get_mpz_t(),
+                   integer_modulus.get_mpz_t());
+        if (operation == 2 && 2 * remainder >= integer_modulus)
+          remainder -= integer_modulus;
+        exact = mpq_class(remainder, mpz_class(4));
+        exact.canonicalize();
+      }
+      for (Rounding_Dir direction : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                                     ROUND_UP | ROUND_STRICT_RELATION}) {
+        for (bool alias : {false, true}) {
+          Number source, separate;
+          if (assign_r(source, raw, ROUND_NOT_NEEDED) != V_EQ)
+            return false;
+          Number &output = alias ? source : separate;
+          const Result result =
+            operation == 0
+              ? mul_2exp_assign_r(output, source, exponent, direction)
+            : operation == 1
+              ? div_2exp_assign_r(output, source, exponent, direction)
+            : operation == 2
+              ? smod_2exp_assign_r(output, source, exponent, direction)
+              : umod_2exp_assign_r(output, source, exponent, direction);
+          if (result_class(result) != VC_NORMAL ||
+              (result_relation(result) & VR_EQ) == 0 ||
+              native_rational_bit_oracle(output.raw_value()) != exact ||
+              (!alias && source.raw_value() != raw)) {
+            nout << "binary scale finite: bytes=" << sizeof(T)
+                 << ", operation=" << operation << ", numerator=" << numerator
+                 << ", exponent=" << exponent << ", direction=" << direction
+                 << ", alias=" << alias << ", result=" << result
+                 << ", actual="
+                 << native_rational_bit_oracle(output.raw_value())
+                 << ", expected=" << exact << '\n';
+            return false;
+          }
+
+          // The operand is a representable quiet NaN; the checked policy
+          // diagnoses it before numerical scaling or modulus is attempted.
+          if (assign_r(output, NOT_A_NUMBER, ROUND_IGNORE) != V_NAN)
+            return false;
+          const Result nan_result =
+            operation == 0
+              ? mul_2exp_assign_r(output, output, exponent, direction)
+            : operation == 1
+              ? div_2exp_assign_r(output, output, exponent, direction)
+            : operation == 2
+              ? smod_2exp_assign_r(output, output, exponent, direction)
+              : umod_2exp_assign_r(output, output, exponent, direction);
+          if (nan_result != V_NAN || !is_not_a_number(output)) {
+            nout << "binary scale NaN: operation=" << operation
+                 << ", result=" << nan_result << '\n';
+            return false;
+          }
+          // Restore independently before inspecting or using a finite value.
+          if (assign_r(output, T(5), ROUND_NOT_NEEDED) != V_EQ ||
+              output.raw_value() != T(5))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+supported_binary_scale_recovery(unsigned operation) {
+  bool good = true;
+#if PPL_SUPPORTED_FLOAT
+  good = native_binary_scale_finite_recovery<float>(operation) && good;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  good = native_binary_scale_finite_recovery<double>(operation) && good;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  good = native_binary_scale_finite_recovery<long double>(operation) && good;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  PPL_USED(operation);
+  return good;
+}
+
+bool
+checked_native_binary_multiplication_handles_finite_aliases_and_nan_recovery() {
+  return supported_binary_scale_recovery(0);
+}
+
+bool
+checked_native_binary_division_handles_finite_aliases_and_nan_recovery() {
+  return supported_binary_scale_recovery(1);
+}
+
+bool
+checked_native_centered_modulus_handles_both_seams_aliases_and_nan_recovery() {
+  return supported_binary_scale_recovery(2);
+}
+
+bool
+checked_native_unsigned_modulus_handles_negative_inputs_aliases_and_nan_recovery() {
+  return supported_binary_scale_recovery(3);
+}
+
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -2226,4 +2348,8 @@ BEGIN_MAIN
   DO_TEST(binary64_high_word_nan_payloads_preserve_quiet_and_signaling_classes);
   DO_TEST(binary64_all_ones_exponents_distinguish_zero_and_nonzero_payloads);
   DO_TEST(binary64_finite_exponents_ignore_significand_payload_for_nan_classification);
+  DO_TEST(checked_native_binary_multiplication_handles_finite_aliases_and_nan_recovery);
+  DO_TEST(checked_native_binary_division_handles_finite_aliases_and_nan_recovery);
+  DO_TEST(checked_native_centered_modulus_handles_both_seams_aliases_and_nan_recovery);
+  DO_TEST(checked_native_unsigned_modulus_handles_negative_inputs_aliases_and_nan_recovery);
 END_MAIN
