@@ -25,7 +25,7 @@ namespace {
 
 // Difference of an empty with a non-empty box.
 bool
-test01() {
+empty_left_difference_stays_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -57,7 +57,7 @@ test01() {
 
 // Difference of a non-empty with an empty box.
 bool
-test02() {
+subtracting_empty_box_preserves_box() {
   Variable A(0);
   Variable B(1);
 
@@ -85,7 +85,7 @@ test02() {
 
 // Both universe.
 bool
-test03() {
+zero_dimensional_universe_minus_itself_is_empty() {
   TBox box1;
   TBox box2;
 
@@ -107,7 +107,7 @@ test03() {
 
 // Intersecting rectangles; difference leaves the original box unchanged.
 bool
-test04() {
+partial_rectangle_difference_preserves_bounding_box() {
   Variable x(0);
   Variable y(1);
 
@@ -144,7 +144,7 @@ test04() {
 // Both are rectangles, second strictly included in first;
 // so the first box is unchanged.
 bool
-test05() {
+subtracting_contradictory_rectangle_preserves_box() {
   Variable x(0);
   Variable y(1);
 
@@ -176,7 +176,7 @@ test05() {
 
 // Both rectangles; original box unchanged.
 bool
-test06() {
+subtracting_covering_rectangle_is_empty() {
   Variable x(0);
   Variable y(1);
 
@@ -208,7 +208,7 @@ test06() {
 
 // Unbounded boxes in 3D; original box is unchanged.
 bool
-test07() {
+subtracting_partial_boundary_preserves_box() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -244,7 +244,7 @@ test07() {
 
 // Both closed rectangles; the difference makes the first strictly smaller.
 bool
-test08() {
+subtracting_adjacent_closed_rectangle_opens_endpoint() {
   Variable A(0);
   Variable B(1);
 
@@ -281,7 +281,7 @@ test08() {
 
 // Both rectangles; difference removes an open section of the original box.
 bool
-test09() {
+subtracting_open_side_keeps_closed_endpoint() {
   Variable A(0);
   Variable B(1);
 
@@ -318,7 +318,7 @@ test09() {
 
 // Both rectangles; difference removes a closed section of the original box.
 bool
-test10() {
+subtracting_closed_side_opens_endpoint() {
   Variable A(0);
   Variable B(1);
 
@@ -355,7 +355,7 @@ test10() {
 
 // Both empty.
 bool
-test11() {
+difference_of_empty_boxes_is_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -382,7 +382,7 @@ test11() {
 
 // Find difference of a rectangle and a boundary edge.
 bool
-test12() {
+subtracting_full_boundary_edge_opens_endpoint() {
   Variable A(0);
   Variable B(1);
 
@@ -418,7 +418,7 @@ test12() {
 
 // Different number of dimensions.
 bool
-test13() {
+reject_difference_between_different_dimensions() {
   TBox box1(3);
   TBox box2(5);
 
@@ -440,7 +440,7 @@ test13() {
 // Difference of 2 closed half spaces, where the second is
 // strictly contained in the first.
 bool
-test14() {
+subtracting_nested_halfspace_creates_open_strip() {
   Variable A(0);
   Variable B(1);
 
@@ -468,7 +468,7 @@ test14() {
 
 // Both universe.
 bool
-test15() {
+positive_dimensional_universe_minus_itself_is_empty() {
   Variable A(0);
 
   TBox box1(1);
@@ -608,21 +608,21 @@ bool cartesian_difference_results_survive_both_operand_owners() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(empty_left_difference_stays_empty);
+  DO_TEST(subtracting_empty_box_preserves_box);
+  DO_TEST(zero_dimensional_universe_minus_itself_is_empty);
+  DO_TEST(partial_rectangle_difference_preserves_bounding_box);
+  DO_TEST(subtracting_contradictory_rectangle_preserves_box);
+  DO_TEST(subtracting_covering_rectangle_is_empty);
+  DO_TEST(subtracting_partial_boundary_preserves_box);
+  DO_TEST(subtracting_adjacent_closed_rectangle_opens_endpoint);
+  DO_TEST(subtracting_open_side_keeps_closed_endpoint);
+  DO_TEST(subtracting_closed_side_opens_endpoint);
+  DO_TEST(difference_of_empty_boxes_is_empty);
+  DO_TEST(subtracting_full_boundary_edge_opens_endpoint);
+  DO_TEST(reject_difference_between_different_dimensions);
+  DO_TEST(subtracting_nested_halfspace_creates_open_strip);
+  DO_TEST(positive_dimensional_universe_minus_itself_is_empty);
   DO_TEST(cartesian_slab_differences_have_literal_complementary_open_faces);
   DO_TEST(removing_cartesian_boundary_faces_preserves_all_other_real_fibers);
   DO_TEST(cartesian_differences_respect_deferred_empty_operands_and_scalar_sets);

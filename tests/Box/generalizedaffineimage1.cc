@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+lower_update_uses_source_minimum() {
   Variable A(0);
   Variable B(1);
 
@@ -53,7 +53,7 @@ test01() {
 }
 
 bool
-test02() {
+equality_update_matches_affine_translation() {
   Variable A(0);
   Variable B(1);
 
@@ -79,7 +79,7 @@ test02() {
 }
 
 bool
-test03() {
+relational_update_preserves_empty_input() {
   Variable A(0);
   Variable B(1);
 
@@ -101,7 +101,7 @@ test03() {
 }
 
 bool
-test04() {
+self_lower_update_shifts_minimum() {
   Variable x(0);
   Variable y(1);
 
@@ -129,7 +129,7 @@ test04() {
 }
 
 bool
-test05() {
+negative_denominator_strict_lower_update_uses_source_maximum() {
   Variable x(0);
   Variable y(1);
 
@@ -157,7 +157,7 @@ test05() {
 }
 
 bool
-test06() {
+constant_strict_upper_update_opens_endpoint() {
   Variable A(0);
   Variable B(1);
 
@@ -184,7 +184,7 @@ test06() {
 }
 
 bool
-test07() {
+constant_lower_update_replaces_old_target_interval() {
   Variable A(0);
   Variable B(1);
 
@@ -213,7 +213,7 @@ test07() {
 }
 
 bool
-test08() {
+self_expression_lower_update_matches_polyhedral_oracle() {
   Variable A(0);
   Variable B(1);
   Linear_Expression e1(A);
@@ -245,7 +245,7 @@ test08() {
 }
 
 bool
-test09() {
+negative_lhs_update_matches_polyhedral_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -278,7 +278,7 @@ test09() {
 }
 
 bool
-test10() {
+other_axis_expression_upper_update_matches_polyhedron() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -310,7 +310,7 @@ test10() {
 }
 
 bool
-test11() {
+scaled_lhs_lower_update_reads_old_rhs() {
   Variable x(0);
   Variable y(1);
 
@@ -338,7 +338,7 @@ test11() {
 }
 
 bool
-test12() {
+constant_lhs_equality_filters_fractional_coordinate() {
   Variable x(0);
   Variable y(1);
 
@@ -367,7 +367,7 @@ test12() {
 }
 
 bool
-test13() {
+multivariate_lhs_halfspace_has_universe_box_hull() {
   Variable A(0);
   Variable B(1);
 
@@ -397,7 +397,7 @@ test13() {
 }
 
 bool
-test14() {
+negative_lhs_equality_matches_polyhedral_copy() {
   Variable A(0);
   Variable B(1);
 
@@ -425,7 +425,7 @@ test14() {
 }
 
 bool
-test15() {
+overlapping_single_axis_equality_uses_old_target() {
   Variable A(0);
   Variable B(1);
 
@@ -453,7 +453,7 @@ test15() {
 }
 
 bool
-test16() {
+constant_lhs_lower_guard_matches_polyhedral_projection() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -484,7 +484,7 @@ test16() {
 }
 
 bool
-test17() {
+constant_lhs_upper_guard_matches_polyhedral_projection() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -516,7 +516,7 @@ test17() {
 }
 
 bool
-test18() {
+multivariate_expression_update_preserves_hidden_emptiness() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -549,7 +549,7 @@ test18() {
 }
 
 bool
-test19() {
+negative_scaled_lhs_update_matches_polyhedral_extrema() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -970,25 +970,25 @@ bool zero_dimensional_constant_relation_images() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
+  DO_TEST(lower_update_uses_source_minimum);
+  DO_TEST(equality_update_matches_affine_translation);
+  DO_TEST(relational_update_preserves_empty_input);
+  DO_TEST(self_lower_update_shifts_minimum);
+  DO_TEST(negative_denominator_strict_lower_update_uses_source_maximum);
+  DO_TEST(constant_strict_upper_update_opens_endpoint);
+  DO_TEST(constant_lower_update_replaces_old_target_interval);
+  DO_TEST(self_expression_lower_update_matches_polyhedral_oracle);
+  DO_TEST(negative_lhs_update_matches_polyhedral_lower_bound);
+  DO_TEST(other_axis_expression_upper_update_matches_polyhedron);
+  DO_TEST(scaled_lhs_lower_update_reads_old_rhs);
+  DO_TEST(constant_lhs_equality_filters_fractional_coordinate);
+  DO_TEST(multivariate_lhs_halfspace_has_universe_box_hull);
+  DO_TEST(negative_lhs_equality_matches_polyhedral_copy);
+  DO_TEST(overlapping_single_axis_equality_uses_old_target);
+  DO_TEST(constant_lhs_lower_guard_matches_polyhedral_projection);
+  DO_TEST(constant_lhs_upper_guard_matches_polyhedral_projection);
+  DO_TEST(multivariate_expression_update_preserves_hidden_emptiness);
+  DO_TEST(negative_scaled_lhs_update_matches_polyhedral_extrema);
   DO_TEST(positive_upper_open_extremum);
   DO_TEST(positive_upper_unbounded_donor);
   DO_TEST(positive_lower_open_extremum);

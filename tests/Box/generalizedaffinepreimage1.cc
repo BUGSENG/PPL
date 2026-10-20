@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+compatible_constant_lower_update_forgets_target() {
   Variable A(0);
   Variable B(1);
 
@@ -55,7 +55,7 @@ test01() {
 }
 
 bool
-test02() {
+incompatible_constant_upper_update_has_empty_preimage() {
   Variable A(0);
   Variable B(1);
 
@@ -82,7 +82,7 @@ test02() {
 }
 
 bool
-test03() {
+negative_self_upper_update_reverses_post_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -109,7 +109,7 @@ test03() {
 }
 
 bool
-test04() {
+positive_self_upper_update_translates_post_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -136,7 +136,7 @@ test04() {
 }
 
 bool
-test05() {
+double_self_upper_update_halves_post_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -163,7 +163,7 @@ test05() {
 }
 
 bool
-test06() {
+negative_double_self_upper_update_derives_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -190,7 +190,7 @@ test06() {
 }
 
 bool
-test07() {
+fixed_positive_contributor_shifts_negative_self_preimage() {
   Variable A(0);
   Variable B(1);
 
@@ -215,7 +215,7 @@ test07() {
 }
 
 bool
-test08() {
+fixed_negative_contributor_shifts_negative_self_preimage() {
   Variable A(0);
   Variable B(1);
 
@@ -242,7 +242,7 @@ test08() {
 }
 
 bool
-test09() {
+positive_other_contributor_matches_polyhedral_preimage() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -271,7 +271,7 @@ test09() {
 }
 
 bool
-test10() {
+negative_other_contributor_matches_polyhedral_preimage() {
   // If the Coefficient type is not wide enough, do nothing.
   if (std::numeric_limits<Coefficient>::is_bounded
       && (std::numeric_limits<Coefficient>::min() > -203
@@ -306,7 +306,7 @@ test10() {
 }
 
 bool
-test11() {
+negative_denominator_unbounded_contributor_matches_oracle() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -335,7 +335,7 @@ test11() {
 }
 
 bool
-test12() {
+negative_denominator_bounded_contributor_matches_oracle() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -365,7 +365,7 @@ test12() {
 }
 
 bool
-test13() {
+negative_denominator_lower_update_uses_upper_post_endpoint() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -394,7 +394,7 @@ test13() {
 }
 
 bool
-test14() {
+negative_denominator_lower_update_with_negative_other_slope() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -424,7 +424,7 @@ test14() {
 }
 
 bool
-test15() {
+unbounded_post_upper_direction_matches_polyhedral_preimage() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -504,7 +504,7 @@ check_preimage(const TBox& input, Variable var, Relation_Symbol rel,
 }
 
 bool
-test16() {
+strictness_and_denominator_signs_select_correct_preimage_endpoint() {
   const Variable A(0), B(1), C(2);
   struct Case {
     Relation_Symbol rel;
@@ -552,7 +552,7 @@ test16() {
 }
 
 bool
-test17() {
+unbounded_relevant_post_endpoint_leaves_source_unrestricted() {
   const Variable A(0), B(1), C(2);
   const std::array<Relation_Symbol, 4> relations = {{
     LESS_THAN, LESS_OR_EQUAL, GREATER_OR_EQUAL, GREATER_THAN
@@ -582,7 +582,7 @@ test17() {
 }
 
 bool
-test18() {
+constant_rhs_preimage_distinguishes_strict_and_nonstrict_relations() {
   const Variable B(1);
   const std::array<Relation_Symbol, 4> relations = {{
     LESS_THAN, LESS_OR_EQUAL, GREATER_OR_EQUAL, GREATER_THAN
@@ -635,7 +635,7 @@ check_expression_preimage(const TBox& input, const Linear_Expression& lhs,
 }
 
 bool
-test19() {
+rhs_independent_of_updated_axes_forgets_all_old_targets() {
   const Variable A(0), B(1), C(2), D(3);
   TBox input(3);
   input.add_constraint(A == 1);
@@ -674,7 +674,7 @@ test19() {
 }
 
 bool
-test20() {
+partially_overlapping_rhs_filters_old_contributor() {
   const Variable A(0), B(1), C(2), D(3);
   TBox input(4);
   input.add_constraint(A == 1);
@@ -700,7 +700,7 @@ test20() {
 }
 
 bool
-test21() {
+difference_equality_preimage_has_universe_updated_coordinate_hull() {
   const Variable A(0), B(1), C(2);
   TBox input(3);
   input.add_constraint(A == 1);
@@ -723,7 +723,7 @@ test21() {
 }
 
 bool
-test22() {
+constant_update_contradiction_survives_target_projection() {
   const Variable A(0), B(1);
   const Rational_Box empty(2, EMPTY);
   const TBox marked_empty(2, EMPTY);
@@ -753,7 +753,7 @@ test22() {
 }
 
 bool
-test23() {
+constant_lhs_preimage_is_ordinary_filtering() {
   const Variable A(0), B(1);
   TBox input(2);
   input.add_constraint(A >= 0);
@@ -779,7 +779,7 @@ test23() {
 }
 
 bool
-test24() {
+invalid_expression_preimages_preserve_input_and_diagnostic() {
   const Variable A(0), B(1);
   struct Case {
     Linear_Expression lhs;
@@ -985,30 +985,30 @@ bool zero_dimensional_constant_relation_preimages() {
 } // namespace
 
 BEGIN_MAIN
-DO_TEST(test01);
-DO_TEST(test02);
-DO_TEST(test03);
-DO_TEST(test04);
-DO_TEST(test05);
-DO_TEST_MAY_OVERFLOW_IF_INEXACT(test06, TBox);
-DO_TEST_F8A_MAY_OVERFLOW_IF_INEXACT(test07, TBox);
-DO_TEST(test08);
-DO_TEST(test09);
-DO_TEST(test10);
-DO_TEST_F8_MAY_OVERFLOW_IF_INEXACT(test11, TBox);
-DO_TEST(test12);
-DO_TEST(test13);
-DO_TEST(test14);
-DO_TEST_F8_MAY_OVERFLOW_IF_INEXACT(test15, TBox);
-DO_TEST(test16);
-DO_TEST(test17);
-DO_TEST(test18);
-DO_TEST(test19);
-DO_TEST(test20);
-DO_TEST(test21);
-DO_TEST(test22);
-DO_TEST(test23);
-DO_TEST(test24);
+DO_TEST(compatible_constant_lower_update_forgets_target);
+DO_TEST(incompatible_constant_upper_update_has_empty_preimage);
+DO_TEST(negative_self_upper_update_reverses_post_lower_bound);
+DO_TEST(positive_self_upper_update_translates_post_lower_bound);
+DO_TEST(double_self_upper_update_halves_post_lower_bound);
+DO_TEST_MAY_OVERFLOW_IF_INEXACT(negative_double_self_upper_update_derives_upper_bound, TBox);
+DO_TEST_F8A_MAY_OVERFLOW_IF_INEXACT(fixed_positive_contributor_shifts_negative_self_preimage, TBox);
+DO_TEST(fixed_negative_contributor_shifts_negative_self_preimage);
+DO_TEST(positive_other_contributor_matches_polyhedral_preimage);
+DO_TEST(negative_other_contributor_matches_polyhedral_preimage);
+DO_TEST_F8_MAY_OVERFLOW_IF_INEXACT(negative_denominator_unbounded_contributor_matches_oracle, TBox);
+DO_TEST(negative_denominator_bounded_contributor_matches_oracle);
+DO_TEST(negative_denominator_lower_update_uses_upper_post_endpoint);
+DO_TEST(negative_denominator_lower_update_with_negative_other_slope);
+DO_TEST_F8_MAY_OVERFLOW_IF_INEXACT(unbounded_post_upper_direction_matches_polyhedral_preimage, TBox);
+DO_TEST(strictness_and_denominator_signs_select_correct_preimage_endpoint);
+DO_TEST(unbounded_relevant_post_endpoint_leaves_source_unrestricted);
+DO_TEST(constant_rhs_preimage_distinguishes_strict_and_nonstrict_relations);
+DO_TEST(rhs_independent_of_updated_axes_forgets_all_old_targets);
+DO_TEST(partially_overlapping_rhs_filters_old_contributor);
+DO_TEST(difference_equality_preimage_has_universe_updated_coordinate_hull);
+DO_TEST(constant_update_contradiction_survives_target_projection);
+DO_TEST(constant_lhs_preimage_is_ordinary_filtering);
+DO_TEST(invalid_expression_preimages_preserve_input_and_diagnostic);
   DO_TEST(open_expression_preimage_positive_equality);
   DO_TEST(open_expression_preimage_negative_equality);
   DO_TEST(open_expression_preimage_unattained_lower_value);

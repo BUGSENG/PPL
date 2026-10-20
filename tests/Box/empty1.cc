@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+contradictory_integer_coordinate_is_empty() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -56,7 +56,7 @@ test01() {
 }
 
 bool
-test02() {
+contradictory_rational_coordinate_is_empty() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -89,7 +89,7 @@ test02() {
 }
 
 bool
-test03() {
+detect_empty_coordinate_among_many_bounds() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -140,7 +140,7 @@ test03() {
 }
 
 bool
-test04() {
+fixed_and_one_sided_coordinates_are_nonempty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -162,7 +162,7 @@ test04() {
 }
 
 bool
-test05() {
+large_scaled_coordinate_bounds_remain_feasible() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -194,7 +194,7 @@ test05() {
 }
 
 bool
-test06() {
+strict_endpoint_excludes_singleton() {
   Variable x(0);
   Variable y(1);
 
@@ -214,11 +214,11 @@ test06() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(contradictory_integer_coordinate_is_empty);
+  DO_TEST(contradictory_rational_coordinate_is_empty);
+  DO_TEST(detect_empty_coordinate_among_many_bounds);
+  DO_TEST(fixed_and_one_sided_coordinates_are_nonempty);
+  DO_TEST(large_scaled_coordinate_bounds_remain_feasible);
+  DO_TEST(strict_endpoint_excludes_singleton);
 END_MAIN
 

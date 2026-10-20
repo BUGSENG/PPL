@@ -48,7 +48,7 @@ public:
 Timeout t;
 
 bool
-test01() {
+contracting_equality_iteration_respects_rational_watchdog() {
   Variable A(0);
   Variable B(1);
 
@@ -112,7 +112,7 @@ test01() {
 }
 
 bool
-test02() {
+large_rational_refinement_timeout_preserves_sound_enclosure() {
   std::stringstream ss;
   ss.str("topology NECESSARILY_CLOSED\n"
          "175 x 80 (not_sorted)\n"
@@ -434,10 +434,10 @@ test02() {
 BEGIN_MAIN
 // Temporarily set to always fail: this is meant to be a test for
 // constraint propagation, rather than syntactical refinement.
-//  DO_TEST(test01);
-  DO_TEST_F(test01);
+//  DO_TEST(contracting_equality_iteration_respects_rational_watchdog);
+  DO_TEST_F(contracting_equality_iteration_respects_rational_watchdog);
   // Temporarily always failing.
   // (Wait for ascii_dump/load to stabilize before correct/restore test.)
-  // DO_TEST_F32(test02);
-  DO_TEST_F(test02);
+  // DO_TEST_F32(large_rational_refinement_timeout_preserves_sound_enclosure);
+  DO_TEST_F(large_rational_refinement_timeout_preserves_sound_enclosure);
 END_MAIN

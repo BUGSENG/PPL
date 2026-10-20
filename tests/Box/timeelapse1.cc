@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+empty_state_or_rate_box_makes_time_elapse_empty() {
   TBox box1(2, EMPTY);
   TBox box2(2);
 
@@ -50,7 +50,7 @@ test01() {
 }
 
 bool
-test02() {
+nonnegative_rates_preserve_nonnegative_orthant() {
   Variable x(0);
   Variable y(1);
 
@@ -80,7 +80,7 @@ test02() {
 }
 
 bool
-test03() {
+unconstrained_rate_axis_removes_its_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -109,7 +109,7 @@ test03() {
 }
 
 bool
-test04() {
+rates_of_both_signs_remove_upper_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -136,7 +136,7 @@ test04() {
 }
 
 bool
-test05() {
+time_elapse_preserves_hidden_emptiness() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -170,7 +170,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_dimension_incompatible_rate_box() {
   Variable x(0);
 
   TBox box1(1);
@@ -403,12 +403,12 @@ bool box_time_elapse_zero_dimension_empty_products_and_rejections_follow_literal
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(empty_state_or_rate_box_makes_time_elapse_empty);
+  DO_TEST(nonnegative_rates_preserve_nonnegative_orthant);
+  DO_TEST(unconstrained_rate_axis_removes_its_bounds);
+  DO_TEST(rates_of_both_signs_remove_upper_bounds);
+  DO_TEST(time_elapse_preserves_hidden_emptiness);
+  DO_TEST(reject_dimension_incompatible_rate_box);
   DO_TEST(finite_negative_velocity_with_fixed_frame);
   DO_TEST(finite_dyadic_positive_velocity);
   DO_TEST(zero_velocity_preserves_open_dyadic_frame);

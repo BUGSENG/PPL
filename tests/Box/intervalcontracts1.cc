@@ -103,7 +103,7 @@ bool known_empty_status(const Box<ITV>& box, bool known, bool empty = false) {
     && (!known || dump.str().find(flag) != std::string::npos);
 }
 
-bool test01() {
+bool disjoint_interval_construction_respects_endpoint_policy() {
   for (bool open_lo : {false, true}) {
     for (bool open_hi : {false, true}) {
       const Rational_Interval context = bounded<Rational_Interval>(0, 2,
@@ -141,7 +141,7 @@ bool test01() {
     && integral.lower_is_boundary_infinity();
 }
 
-bool test02() {
+bool bounded_integer_complement_tries_opposite_side_at_minimum() {
   // The bounded endpoint domain has no predecessor at its minimum. Try the
   // right component before concluding that no disjoint interval exists.
   const int least = std::numeric_limits<int>::min();
@@ -208,7 +208,7 @@ bool floating_complement() {
   return true;
 }
 
-bool test03() {
+bool floating_complement_uses_adjacent_representable_endpoint() {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
   ok = floating_complement<float>() && ok;
@@ -242,7 +242,7 @@ bool intersection_results() {
   return result.intersect_assign(ITV(EMPTY)) == I_EMPTY && result.is_empty();
 }
 
-bool test04() {
+bool intersection_status_matches_actual_rounded_result() {
   if (!intersection_results<Rational_Interval>()
       || !intersection_results<Closed_Rational>()
       || !intersection_results<Integer_Interval>()
@@ -266,7 +266,7 @@ bool test04() {
   return true;
 }
 
-bool test05() {
+bool box_mutations_preserve_lazy_emptiness_cache() {
   const Variable A(0), B(1);
   Rational_Box box(2);
   box.set_interval(B, Rational_Interval(EMPTY));
@@ -292,7 +292,7 @@ bool test05() {
   return !known_empty_status(lazy, true) && lazy.is_empty();
 }
 
-bool test06() {
+bool interval_info_flags_are_independent_and_clearable() {
   Rational_Interval_Info info;
   using namespace Boundary_NS;
   using namespace Interval_NS;
@@ -318,7 +318,7 @@ bool test06() {
     && !info.get_interval_property(CARDINALITY_1);
 }
 
-bool test07() {
+bool box_construction_respects_custom_per_element_info() {
   const Variable A(0), B(1);
   for (unsigned dimension : {0U, 1U, 3U, 32U}) {
     if (!Rational_Box(dimension).is_universe()
@@ -362,7 +362,7 @@ bool test07() {
   return overflow;
 }
 
-bool test08() {
+bool multivariate_constraint_relations_match_polyhedral_oracle() {
   const Variable A(0), B(1);
   for (bool open : {false, true}) {
     for (bool unbounded : {false, true}) {
@@ -387,7 +387,7 @@ bool test08() {
   return true;
 }
 
-bool test09() {
+bool fractional_congruence_relations_respect_open_lattice_endpoint() {
   const Variable A(0), B(1);
   mpq_class lo(1, 3), hi(4, 3);
   Rational_Interval fractional;
@@ -423,7 +423,7 @@ bool test09() {
   return true;
 }
 
-bool test10() {
+bool extended_integer_complement_keeps_infinity_singleton() {
   using Boundary = Checked_Number<signed char, Extended_Integer_Number_Policy>;
   using ITV = Interval<Boundary,
     Interval_Info_Bitset<unsigned, Extended_Integer_Info_Policy>>;
@@ -3211,16 +3211,16 @@ bool direct_closed_interval_closure_preserves_bounds() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(disjoint_interval_construction_respects_endpoint_policy);
+  DO_TEST(bounded_integer_complement_tries_opposite_side_at_minimum);
+  DO_TEST(floating_complement_uses_adjacent_representable_endpoint);
+  DO_TEST(intersection_status_matches_actual_rounded_result);
+  DO_TEST(box_mutations_preserve_lazy_emptiness_cache);
+  DO_TEST(interval_info_flags_are_independent_and_clearable);
+  DO_TEST(box_construction_respects_custom_per_element_info);
+  DO_TEST(multivariate_constraint_relations_match_polyhedral_oracle);
+  DO_TEST(fractional_congruence_relations_respect_open_lattice_endpoint);
+  DO_TEST(extended_integer_complement_keeps_infinity_singleton);
   DO_TEST(interval_lower_extensions);
   DO_TEST(interval_upper_extensions);
   DO_TEST(interval_threshold_bracketing);

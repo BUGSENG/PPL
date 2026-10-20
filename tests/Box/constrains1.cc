@@ -40,7 +40,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+detect_constrained_axes_after_refinement() {
   Variable A(0);
   Variable B(1);
 
@@ -88,7 +88,7 @@ test01() {
 }
 
 bool
-test02() {
+empty_box_constrains_every_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -105,7 +105,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_axis_outside_zero_dimensional_box() {
   Variable A(0);
 
   TBox box(0);
@@ -125,7 +125,7 @@ test03() {
 }
 
 bool
-test04() {
+redundant_unary_bounds_constrain_only_their_axis() {
   Variable A(0);
   Variable B(1);
 
@@ -142,7 +142,7 @@ test04() {
 }
 
 bool
-test05() {
+unconstraining_fixed_axis_removes_its_constraint() {
   Variable A(0);
   Variable B(1);
 
@@ -160,7 +160,7 @@ test05() {
 }
 
 bool
-test06() {
+contradictory_coordinate_constrains_every_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -181,10 +181,10 @@ test06() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(detect_constrained_axes_after_refinement);
+  DO_TEST(empty_box_constrains_every_axis);
+  DO_TEST(reject_axis_outside_zero_dimensional_box);
+  DO_TEST(redundant_unary_bounds_constrain_only_their_axis);
+  DO_TEST(unconstraining_fixed_axis_removes_its_constraint);
+  DO_TEST(contradictory_coordinate_constrains_every_axis);
 END_MAIN

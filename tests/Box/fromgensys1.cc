@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+empty_generator_system_constructs_empty_box() {
   Generator_System gs;
   TBox box(gs);
 
@@ -38,7 +38,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_closure_points_without_included_point() {
   Variable V(10);
 
   Generator_System gs;
@@ -59,7 +59,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_rays_without_included_point() {
   Variable V(10);
 
   Generator_System gs;
@@ -80,7 +80,7 @@ test03() {
 }
 
 bool
-test04() {
+derive_coordinate_bounds_from_points_and_ray() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -108,7 +108,7 @@ test04() {
 }
 
 bool
-test05() {
+derive_bounding_box_from_polyhedral_generators() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -142,7 +142,7 @@ test05() {
 }
 
 bool
-test06() {
+preserve_open_bounds_from_nnc_generators() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -169,7 +169,7 @@ test06() {
 }
 
 bool
-test07() {
+empty_and_zero_dimensional_generators_preserve_dimension() {
   // An empty system retains its ambient dimension.  In dimension zero,
   // a point denotes the unique empty tuple, so its box is the universe.
   const dimension_type dims[] = {0, 1, 4, 9};
@@ -189,7 +189,7 @@ test07() {
 }
 
 bool
-test08() {
+fractional_singleton_preserves_coordinate_divisors() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -204,7 +204,7 @@ test08() {
 }
 
 bool
-test09() {
+rational_point_hull_compares_unlike_divisors() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -228,7 +228,7 @@ test09() {
 }
 
 bool
-test10() {
+closure_only_extrema_produce_open_endpoints() {
   // Only closure points attain these four extrema, hence all are open.
   Variable A(0);
   Variable B(1);
@@ -246,7 +246,7 @@ test10() {
 }
 
 bool
-test11() {
+included_point_witnesses_close_selected_endpoints() {
   // Each included endpoint has a point witness, even if a closure point
   // has the same coordinate.  The other two endpoints remain excluded.
   Variable A(0);
@@ -266,7 +266,7 @@ test11() {
 }
 
 bool
-test12() {
+redundant_closure_points_do_not_open_attained_endpoints() {
   // Redundant closure points cannot open an endpoint attained by a point.
   Variable A(0);
   Variable B(1);
@@ -286,7 +286,7 @@ test12() {
 }
 
 bool
-test13() {
+positive_ray_frees_only_increasing_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -305,7 +305,7 @@ test13() {
 }
 
 bool
-test14() {
+negative_ray_frees_only_decreasing_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -324,7 +324,7 @@ test14() {
 }
 
 bool
-test15() {
+distinct_opposing_rays_free_shared_coordinates() {
   // Opposite coordinate signs in distinct rays free A and B in the box,
   // although the two rays are not opposites of one another.
   Variable A(0);
@@ -344,7 +344,7 @@ test15() {
 }
 
 bool
-test16() {
+line_frees_only_its_nonzero_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -363,7 +363,7 @@ test16() {
 }
 
 bool
-test17() {
+mixed_generators_preserve_open_and_fixed_endpoints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -384,7 +384,7 @@ test17() {
 }
 
 bool
-test18() {
+sparse_directions_preserve_zero_coordinates() {
   // Sparse directions leave their zero coordinates untouched.
   Variable A(0);
   Variable B(1);
@@ -413,7 +413,7 @@ test18() {
 }
 
 bool
-test19() {
+reject_pointless_lines_and_mixed_directions() {
   Variable A(0);
   Variable B(1);
   // The documented rejection applies also to lines and mixtures of
@@ -443,7 +443,7 @@ test19() {
 }
 
 bool
-test20() {
+different_points_can_attain_different_coordinate_endpoints() {
   // The endpoints can be attained by different points: their joint
   // attainment at a corner is not required for the coordinate hull.
   Variable A(0);
@@ -562,26 +562,26 @@ box_of_separated_points_is_the_coordinate_product_not_the_segment() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(empty_generator_system_constructs_empty_box);
+  DO_TEST(reject_closure_points_without_included_point);
+  DO_TEST(reject_rays_without_included_point);
+  DO_TEST(derive_coordinate_bounds_from_points_and_ray);
+  DO_TEST(derive_bounding_box_from_polyhedral_generators);
+  DO_TEST(preserve_open_bounds_from_nnc_generators);
+  DO_TEST(empty_and_zero_dimensional_generators_preserve_dimension);
+  DO_TEST(fractional_singleton_preserves_coordinate_divisors);
+  DO_TEST(rational_point_hull_compares_unlike_divisors);
+  DO_TEST(closure_only_extrema_produce_open_endpoints);
+  DO_TEST(included_point_witnesses_close_selected_endpoints);
+  DO_TEST(redundant_closure_points_do_not_open_attained_endpoints);
+  DO_TEST(positive_ray_frees_only_increasing_coordinates);
+  DO_TEST(negative_ray_frees_only_decreasing_coordinates);
+  DO_TEST(distinct_opposing_rays_free_shared_coordinates);
+  DO_TEST(line_frees_only_its_nonzero_coordinates);
+  DO_TEST(mixed_generators_preserve_open_and_fixed_endpoints);
+  DO_TEST(sparse_directions_preserve_zero_coordinates);
+  DO_TEST(reject_pointless_lines_and_mixed_directions);
+  DO_TEST(different_points_can_attain_different_coordinate_endpoints);
   DO_TEST(box_generator_endpoints_match_interval_topology);
   DO_TEST(box_generator_rays_and_lines_have_literal_one_sided_bounds);
   DO_TEST(box_rejects_nonpoint_systems_then_accepts_the_repaired_generators);

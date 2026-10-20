@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+cc76_widening_retains_next_default_stop_point() {
   Variable x(0);
   Variable y(1);
 
@@ -51,7 +51,7 @@ test01() {
 }
 
 bool
-test02() {
+default_widening_matches_cc76_stop_point_behavior() {
   Variable x(0);
   Variable y(1);
 
@@ -78,7 +78,7 @@ test02() {
 }
 
 bool
-test03() {
+empty_stop_point_range_drops_unstable_endpoint() {
   typedef TBox::interval_type::boundary_type tbt;
   // No stop point indeed.
   tbt stop_points;
@@ -278,9 +278,9 @@ empty_donor_and_universe_do_not_spend() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(cc76_widening_retains_next_default_stop_point);
+  DO_TEST(default_widening_matches_cc76_stop_point_behavior);
+  DO_TEST(empty_stop_point_range_drops_unstable_endpoint);
   DO_TEST(upper_escape_delay_then_widen);
   DO_TEST(lower_escape_two_token_budget);
   DO_TEST(opposing_axes_share_one_token);

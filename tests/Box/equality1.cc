@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+different_dimensions_are_unequal() {
   Variable x(0);
   Variable y(1);
   // Variable z(2);
@@ -46,7 +46,7 @@ test01() {
 }
 
 bool
-test02() {
+empty_zero_dimensional_box_differs_from_universe() {
   TBox box1(0, EMPTY);
   TBox box2(0);
 
@@ -60,7 +60,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_universe_differs_from_empty_box() {
   TBox box1(0);
   TBox box2(0, EMPTY);
 
@@ -74,7 +74,7 @@ test03() {
 }
 
 bool
-test04() {
+redundant_bounds_preserve_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -97,7 +97,7 @@ test04() {
 }
 
 bool
-test05() {
+contradictions_in_different_coordinates_are_equal() {
   Variable A(0);
   Variable B(1);
 
@@ -121,9 +121,9 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(different_dimensions_are_unequal);
+  DO_TEST(empty_zero_dimensional_box_differs_from_universe);
+  DO_TEST(zero_dimensional_universe_differs_from_empty_box);
+  DO_TEST(redundant_bounds_preserve_equality);
+  DO_TEST(contradictions_in_different_coordinates_are_equal);
 END_MAIN

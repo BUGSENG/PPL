@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+fractional_coordinate_interval_excludes_integers() {
   Variable x(0);
   Variable y(1);
 
@@ -49,7 +49,7 @@ test01() {
 }
 
 bool
-test02() {
+open_unit_coordinate_excludes_integers_in_higher_dimension() {
   Variable x(0);
 
   Constraint_System cs;
@@ -70,7 +70,7 @@ test02() {
 }
 
 bool
-test03() {
+separate_fractional_halfspaces_include_integer_points() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -95,7 +95,7 @@ test03() {
 }
 
 bool
-test04() {
+open_unit_interval_excludes_integers() {
   Variable x(0);
 
   Constraint_System cs;
@@ -115,7 +115,7 @@ test04() {
 }
 
 bool
-test05() {
+closed_zero_endpoint_provides_integer_point() {
   Variable x(0);
 
   Constraint_System cs;
@@ -136,7 +136,7 @@ test05() {
 }
 
 bool
-test06() {
+empty_interval_has_no_integer_point() {
   Variable x(0);
 
   Constraint_System cs;
@@ -157,7 +157,7 @@ test06() {
 }
 
 bool
-test07() {
+universe_contains_integer_points() {
   TBox box(1);
 
   print_constraints(box, "*** box ***");
@@ -171,7 +171,7 @@ test07() {
 }
 
 bool
-test08() {
+closed_integer_halfline_contains_integer_points() {
   Variable x(0);
 
   TBox box(1);
@@ -188,7 +188,7 @@ test08() {
 }
 
 bool
-test09() {
+strict_integer_halfline_contains_larger_integer_points() {
   Variable x(0);
 
   TBox box(1);
@@ -386,15 +386,15 @@ bool refined_integer_fibers_transfer_by_swap_without_owner_aliases() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(fractional_coordinate_interval_excludes_integers);
+  DO_TEST(open_unit_coordinate_excludes_integers_in_higher_dimension);
+  DO_TEST(separate_fractional_halfspaces_include_integer_points);
+  DO_TEST(open_unit_interval_excludes_integers);
+  DO_TEST(closed_zero_endpoint_provides_integer_point);
+  DO_TEST(empty_interval_has_no_integer_point);
+  DO_TEST(universe_contains_integer_points);
+  DO_TEST(closed_integer_halfline_contains_integer_points);
+  DO_TEST(strict_integer_halfline_contains_larger_integer_points);
   DO_TEST(integer_corner_witnesses_survive_product_integer_refinement);
   DO_TEST(selected_axes_preserve_fractional_singleton_real_fibers);
   DO_TEST(selected_axes_preserve_open_unselected_intervals_without_integer_points);

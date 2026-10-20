@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+universe_sum_crosses_strict_halfspace() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs(A == 3);
@@ -45,7 +45,7 @@ test01() {
 }
 
 bool
-test02() {
+universe_sum_crosses_closed_halfspace() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs(A <= 3);
@@ -64,7 +64,7 @@ test02() {
 }
 
 bool
-test03() {
+closed_square_sum_crosses_interior_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -88,7 +88,7 @@ test03() {
 }
 
 bool
-test04() {
+closed_square_sum_excludes_equality_above_maximum() {
   Variable A(0);
   Variable B(1);
 
@@ -112,7 +112,7 @@ test04() {
 }
 
 bool
-test05() {
+closed_square_sum_excludes_equality_below_minimum() {
   Variable A(0);
   Variable B(1);
 
@@ -136,7 +136,7 @@ test05() {
 }
 
 bool
-test06() {
+open_coordinate_excludes_sum_at_unattained_maximum() {
   Variable A(0);
   Variable B(1);
 
@@ -160,7 +160,7 @@ test06() {
 }
 
 bool
-test07() {
+closed_square_touches_sum_at_maximum() {
   Variable A(0);
   Variable B(1);
 
@@ -184,7 +184,7 @@ test07() {
 }
 
 bool
-test08() {
+closed_square_implies_sum_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -208,7 +208,7 @@ test08() {
 }
 
 bool
-test09() {
+singleton_sum_saturates_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -231,7 +231,7 @@ test09() {
 }
 
 bool
-test10() {
+weighted_nonnegative_sum_crosses_strict_boundary() {
   Variable A(0);
   Variable B(1);
 
@@ -253,7 +253,7 @@ test10() {
 }
 
 bool
-test11() {
+strict_coordinate_bounds_imply_strict_sum_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -275,7 +275,7 @@ test11() {
 }
 
 bool
-test12() {
+opposite_signed_bounds_exclude_positive_weighted_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -297,7 +297,7 @@ test12() {
 }
 
 bool
-test13() {
+free_coordinates_make_three_axis_constraint_intersect() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -317,7 +317,7 @@ test13() {
 }
 
 bool
-test14() {
+lower_halfline_crosses_interior_equality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -337,7 +337,7 @@ test14() {
 }
 
 bool
-test15() {
+orthant_touches_coordinate_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -358,7 +358,7 @@ test15() {
 }
 
 bool
-test16() {
+bounded_rectangle_touches_coordinate_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -486,22 +486,22 @@ oversized_generator_relation_rejects_without_modification() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
+  DO_TEST(universe_sum_crosses_strict_halfspace);
+  DO_TEST(universe_sum_crosses_closed_halfspace);
+  DO_TEST(closed_square_sum_crosses_interior_equality);
+  DO_TEST(closed_square_sum_excludes_equality_above_maximum);
+  DO_TEST(closed_square_sum_excludes_equality_below_minimum);
+  DO_TEST(open_coordinate_excludes_sum_at_unattained_maximum);
+  DO_TEST(closed_square_touches_sum_at_maximum);
+  DO_TEST(closed_square_implies_sum_upper_bound);
+  DO_TEST(singleton_sum_saturates_upper_bound);
+  DO_TEST(weighted_nonnegative_sum_crosses_strict_boundary);
+  DO_TEST(strict_coordinate_bounds_imply_strict_sum_halfspace);
+  DO_TEST(opposite_signed_bounds_exclude_positive_weighted_halfspace);
+  DO_TEST(free_coordinates_make_three_axis_constraint_intersect);
+  DO_TEST(lower_halfline_crosses_interior_equality);
+  DO_TEST(orthant_touches_coordinate_equality);
+  DO_TEST(bounded_rectangle_touches_coordinate_equality);
   DO_TEST(rational_open_endpoint_relations);
   DO_TEST(oversized_generator_relation_rejects_without_modification);
 END_MAIN

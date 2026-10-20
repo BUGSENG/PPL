@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+report_refined_box_memory() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -55,7 +55,7 @@ test01() {
 
 #if PPL_SUPPORTED_DOUBLE
 
-bool test02() {
+bool report_sine_powerset_memory_before_and_after_filtering() {
   Variable x(0);
   Variable y(1);
 
@@ -120,8 +120,8 @@ bool test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(report_refined_box_memory);
 #if PPL_SUPPORTED_DOUBLE
-  DO_TEST(test02);
+  DO_TEST(report_sine_powerset_memory_before_and_after_filtering);
 #endif
 END_MAIN

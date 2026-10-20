@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+add_redundant_unary_bounds_and_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -52,7 +52,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_ternary_constraint_dimension() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -76,7 +76,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_inequality_system_dimension() {
   Variable x(0);
   Variable y(1);
 
@@ -101,7 +101,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_out_of_space_variable() {
   Variable y(1);
 
   TBox box(1);
@@ -123,7 +123,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_equality_system_dimension() {
   Variable x(0);
   Variable y(1);
 
@@ -148,7 +148,7 @@ test05() {
 }
 
 bool
-test06() {
+detect_singleton_after_opposing_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -174,7 +174,7 @@ test06() {
 }
 
 bool
-test07() {
+recycle_opposing_bounds_into_singleton() {
   Variable A(0);
   Variable B(1);
 
@@ -199,7 +199,7 @@ test07() {
 }
 
 bool
-test08() {
+recycled_bounds_remain_nonempty() {
   Variable A(0);
   Variable B(1);
 
@@ -225,7 +225,7 @@ test08() {
 }
 
 bool
-test09() {
+detect_contradictory_unary_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -249,7 +249,7 @@ test09() {
 }
 
 bool
-test10() {
+recycled_bounds_detect_empty_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -448,16 +448,16 @@ box_constraint_dimensions_reject_oversized_constants_and_rows() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(add_redundant_unary_bounds_and_equality);
+  DO_TEST(reject_ternary_constraint_dimension);
+  DO_TEST(reject_inequality_system_dimension);
+  DO_TEST(reject_out_of_space_variable);
+  DO_TEST(reject_equality_system_dimension);
+  DO_TEST(detect_singleton_after_opposing_bounds);
+  DO_TEST(recycle_opposing_bounds_into_singleton);
+  DO_TEST(recycled_bounds_remain_nonempty);
+  DO_TEST(detect_contradictory_unary_bounds);
+  DO_TEST(recycled_bounds_detect_empty_coordinate);
   DO_TEST(closed_box_admission_rejects_nontrivial_strict_boundaries);
   DO_TEST(box_admission_rejects_relations_before_empty_shortcuts);
   DO_TEST(box_constant_constraint_admission_has_literal_truth_values);

@@ -25,7 +25,7 @@ namespace {
 
 // Minimized rectilinear grid.
 bool
-test01() {
+rectangular_lattice_has_universe_coordinate_hull() {
   Variable A(0);
   Variable B(1);
 
@@ -51,7 +51,7 @@ test01() {
 
 // Skew grid.
 bool
-test02() {
+skew_lattice_has_universe_coordinate_hull() {
   Variable A(0);
   Variable B(1);
 
@@ -77,7 +77,7 @@ test02() {
 
 // Skew grid, with a divisor.
 bool
-test03() {
+fractional_skew_lattice_has_universe_coordinate_hull() {
   Variable A(0);
   Variable B(1);
 
@@ -103,7 +103,7 @@ test03() {
 
 // Grid containing a line.
 bool
-test04() {
+grid_line_and_independent_period_free_all_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -130,7 +130,7 @@ test04() {
 
 // Universe grid.
 bool
-test05() {
+convert_universe_grid() {
   Grid gr(3, UNIVERSE);
 
   print_congruences(gr, "*** gr before ***");
@@ -150,7 +150,7 @@ test05() {
 
 // Grid which is a single point.
 bool
-test06() {
+roundtrip_fractional_grid_singleton() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -192,7 +192,7 @@ test06() {
 
 // Empty grid.
 bool
-test07() {
+roundtrip_empty_grid() {
   Grid gr1(3, EMPTY);
 
   print_congruences(gr1, "*** gr1 before ***");
@@ -226,7 +226,7 @@ test07() {
 
 // A grid with redundant generators.
 bool
-test08() {
+redundant_grid_generators_preserve_fixed_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -255,7 +255,7 @@ test08() {
 
 // A grid defined by congruences.
 bool
-test09() {
+grid_equalities_fix_axis_despite_proper_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -283,7 +283,7 @@ test09() {
 
 // Grid which is a single point.
 bool
-test10() {
+roundtrip_grid_singleton_with_integral_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -325,7 +325,7 @@ test10() {
 
 // An empty grid defined by congruences.
 bool
-test11() {
+roundtrip_inconsistent_congruence_grid() {
   Variable A(0);
 
   Grid gr1(3);
@@ -364,7 +364,7 @@ test11() {
 // Simple grid where all the points have the same value in one of the
 // dimensions (B).
 bool
-test12() {
+grid_parameters_leave_missing_axis_fixed() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -396,7 +396,7 @@ test12() {
 // intervals (B and C) will be reduced before being assigned to the
 // intervals.
 bool
-test13() {
+reduce_fractional_fixed_coordinates_during_grid_conversion() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -426,7 +426,7 @@ test13() {
 
 // Zero dimension empty grid.
 bool
-test14() {
+convert_zero_dimensional_empty_grid() {
   Grid gr(0, EMPTY);
 
   print_congruences(gr, "*** gr before ***");
@@ -446,7 +446,7 @@ test14() {
 
 // Zero dimension universe grid.
 bool
-test15() {
+convert_zero_dimensional_grid_universe() {
   Grid gr(0, UNIVERSE);
 
   print_congruences(gr, "*** gr before ***");
@@ -466,7 +466,7 @@ test15() {
 
 // Simple grid, with a divisor and 2 points.
 bool
-test16() {
+distinct_fractional_grid_points_span_unbounded_axis() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -552,22 +552,22 @@ dyadic_singleton_grid_box_roundtrips_without_losing_coordinates() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
+  DO_TEST(rectangular_lattice_has_universe_coordinate_hull);
+  DO_TEST(skew_lattice_has_universe_coordinate_hull);
+  DO_TEST(fractional_skew_lattice_has_universe_coordinate_hull);
+  DO_TEST(grid_line_and_independent_period_free_all_coordinates);
+  DO_TEST(convert_universe_grid);
+  DO_TEST(roundtrip_fractional_grid_singleton);
+  DO_TEST(roundtrip_empty_grid);
+  DO_TEST(redundant_grid_generators_preserve_fixed_axis);
+  DO_TEST(grid_equalities_fix_axis_despite_proper_congruences);
+  DO_TEST(roundtrip_grid_singleton_with_integral_coordinate);
+  DO_TEST(roundtrip_inconsistent_congruence_grid);
+  DO_TEST(grid_parameters_leave_missing_axis_fixed);
+  DO_TEST(reduce_fractional_fixed_coordinates_during_grid_conversion);
+  DO_TEST(convert_zero_dimensional_empty_grid);
+  DO_TEST(convert_zero_dimensional_grid_universe);
+  DO_TEST(distinct_fractional_grid_points_span_unbounded_axis);
   DO_TEST(box_of_grid_degenerate_states_preserves_ambient_dimension);
   DO_TEST(box_of_a_correlated_lattice_has_free_varying_coordinates);
   DO_TEST(box_of_lattice_and_line_directions_retains_only_fixed_coordinates);

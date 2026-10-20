@@ -27,7 +27,7 @@ namespace {
 
 // Universe and empty bd shape.
 bool
-test01() {
+universe_and_empty_box_have_no_variable_frequency() {
   Variable A(0);
 
   TBox box1(1);
@@ -52,7 +52,7 @@ test01() {
 
 // 0-dimension polyhedra.
 bool
-test02() {
+constant_frequency_on_zero_dimensional_universe() {
   TBox box1(0);
 
   TBox box2(0, EMPTY);
@@ -76,7 +76,7 @@ test02() {
 
 // Non-relational test.
 bool
-test03() {
+fixed_zero_coordinate_has_zero_frequency() {
   Variable A(0);
 
   TBox box(1);
@@ -94,7 +94,7 @@ test03() {
 }
 
 bool
-test04() {
+lower_halfline_has_no_discrete_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -112,7 +112,7 @@ test04() {
 }
 
 bool
-test05() {
+unbounded_coordinate_has_no_discrete_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -131,7 +131,7 @@ test05() {
 }
 
 bool
-test06() {
+fractional_singleton_expression_has_constant_value() {
   Variable A(0);
   Variable B(1);
 
@@ -152,7 +152,7 @@ test06() {
 }
 
 bool
-test07() {
+bounded_axis_minus_free_axis_has_no_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -171,7 +171,7 @@ test07() {
 }
 
 bool
-test08() {
+three_fixed_coordinates_make_constant_expression() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -197,7 +197,7 @@ test08() {
 
 // Non-relational test of an empty box in 1-dimension.
 bool
-test09() {
+contradictory_bounds_have_no_frequency() {
   Variable A(0);
 
   TBox box(1);
@@ -330,15 +330,15 @@ box_frequency_rejects_oversized_declared_constants_before_empty_checks() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(universe_and_empty_box_have_no_variable_frequency);
+  DO_TEST(constant_frequency_on_zero_dimensional_universe);
+  DO_TEST(fixed_zero_coordinate_has_zero_frequency);
+  DO_TEST(lower_halfline_has_no_discrete_frequency);
+  DO_TEST(unbounded_coordinate_has_no_discrete_frequency);
+  DO_TEST(fractional_singleton_expression_has_constant_value);
+  DO_TEST(bounded_axis_minus_free_axis_has_no_frequency);
+  DO_TEST(three_fixed_coordinates_make_constant_expression);
+  DO_TEST(contradictory_bounds_have_no_frequency);
   DO_TEST(box_frequency_of_constants_respects_dimension_and_empty_histories);
   DO_TEST(box_frequency_ignores_only_free_coordinates_with_zero_coefficients);
   DO_TEST(box_frequency_tracks_release_projection_and_assignment);

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+copy_zero_dimensional_empty_box() {
   TBox src(0, EMPTY);
   TBox dst(src);
 
@@ -37,7 +37,7 @@ test01() {
 }
 
 bool
-test02() {
+copy_zero_dimensional_universe() {
   TBox src(0, UNIVERSE);
   TBox dst(src);
 
@@ -50,7 +50,7 @@ test02() {
 }
 
 bool
-test03() {
+copy_high_dimensional_empty_box() {
   TBox src(24, EMPTY);
   TBox dst(src);
 
@@ -63,7 +63,7 @@ test03() {
 }
 
 bool
-test04() {
+copy_high_dimensional_universe() {
   TBox src(24, UNIVERSE);
   TBox dst(src);
 
@@ -76,7 +76,7 @@ test04() {
 }
 
 bool
-test05() {
+convert_rational_pi_iteration_singletons() {
   const int DIM = 10;
   typedef Checked_Number<mpq_class, Checked_Number_Transparent_Policy<mpq_class> > Q;
   Rational_Box src(DIM, UNIVERSE);
@@ -152,7 +152,7 @@ test05() {
 // Different interval policies must rebuild status, including an empty
 // component whose emptiness has not yet been queried on the source box.
 bool
-test06() {
+cross_policy_conversion_rebuilds_empty_and_open_status() {
   const Variable A(0);
   Rational_Box lazy_empty(1);
   lazy_empty.set_interval(A, Rational_Interval(EMPTY));
@@ -185,10 +185,10 @@ test06() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST_F64(test05);
-  DO_TEST(test06);
+  DO_TEST(copy_zero_dimensional_empty_box);
+  DO_TEST(copy_zero_dimensional_universe);
+  DO_TEST(copy_high_dimensional_empty_box);
+  DO_TEST(copy_high_dimensional_universe);
+  DO_TEST_F64(convert_rational_pi_iteration_singletons);
+  DO_TEST(cross_policy_conversion_rebuilds_empty_and_open_status);
 END_MAIN

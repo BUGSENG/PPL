@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+constrain_new_axis_after_embedding() {
   Variable x(0);
   //Variable y(1);
   Variable z(2);
@@ -52,7 +52,7 @@ test01() {
 }
 
 bool
-test02() {
+embed_empty_shapes_to_same_dimension() {
   TBox box1(0, EMPTY);
   TBox box2(1, EMPTY);
 
@@ -71,7 +71,7 @@ test02() {
 }
 
 bool
-test03() {
+embed_zero_dimensional_universe() {
   TBox box(0, UNIVERSE);
 
   print_constraints(box, "*** box ***");
@@ -88,7 +88,7 @@ test03() {
 }
 
 bool
-test04() {
+zero_dimensional_projection_creates_origin() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -114,7 +114,7 @@ test04() {
 }
 
 bool
-test05() {
+projecting_no_dimensions_preserves_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -136,7 +136,7 @@ test05() {
 }
 
 bool
-test06() {
+project_new_coordinates_of_universe_to_zero() {
   //Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -161,7 +161,7 @@ test06() {
 }
 
 bool
-test07() {
+embed_after_removing_higher_dimensions() {
   TBox box(10, UNIVERSE);
 
   box.remove_higher_space_dimensions(5);
@@ -171,7 +171,7 @@ test07() {
 }
 
 bool
-test08() {
+project_new_coordinates_preserves_existing_bound() {
   Variable x(0);
   //Variable y(1);
   Variable z(2);
@@ -197,7 +197,7 @@ test08() {
 }
 
 bool
-test09() {
+project_empty_shapes_to_same_dimension() {
   TBox box1(0, EMPTY);
   TBox box2(1, EMPTY);
 
@@ -216,7 +216,7 @@ test09() {
 }
 
 bool
-test10() {
+project_empty_zero_dimensional_shape() {
   TBox box(0, EMPTY);
 
   print_constraints(box, "*** box ***");
@@ -233,7 +233,7 @@ test10() {
 }
 
 bool
-test11() {
+projected_new_coordinates_are_all_zero() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -259,7 +259,7 @@ test11() {
 }
 
 bool
-test12() {
+adding_no_dimensions_preserves_interval() {
   Variable A(0);
 
   TBox box1(2);
@@ -283,7 +283,7 @@ test12() {
 }
 
 bool
-test13() {
+embed_reduced_shape_and_constrain_new_axis() {
   Variable x(0);
   //Variable y(1);
   Variable z(2);
@@ -315,17 +315,17 @@ test13() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST(constrain_new_axis_after_embedding);
+  DO_TEST(embed_empty_shapes_to_same_dimension);
+  DO_TEST(embed_zero_dimensional_universe);
+  DO_TEST(zero_dimensional_projection_creates_origin);
+  DO_TEST(projecting_no_dimensions_preserves_constraints);
+  DO_TEST(project_new_coordinates_of_universe_to_zero);
+  DO_TEST(embed_after_removing_higher_dimensions);
+  DO_TEST(project_new_coordinates_preserves_existing_bound);
+  DO_TEST(project_empty_shapes_to_same_dimension);
+  DO_TEST(project_empty_zero_dimensional_shape);
+  DO_TEST(projected_new_coordinates_are_all_zero);
+  DO_TEST(adding_no_dimensions_preserves_interval);
+  DO_TEST(embed_reduced_shape_and_constrain_new_axis);
 END_MAIN

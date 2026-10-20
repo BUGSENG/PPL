@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+zero_dimensional_universe_saturates_false_strict_zero_constraint() {
   // The zero-dim universe BDS.
   TBox box(0);
   Poly_Con_Relation rel = box.relation_with(Linear_Expression(0) > 0);
@@ -41,7 +41,7 @@ test01() {
 }
 
 bool
-test02() {
+zero_dimensional_universe_is_disjoint_from_false_strict_constant() {
   // The zero-dim universe box.
   TBox box(0);
   Poly_Con_Relation rel = box.relation_with(Linear_Expression(0) > 1);
@@ -56,7 +56,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_universe_implies_true_strict_constant() {
   // The zero-dim universe box.
   TBox box(0);
   Poly_Con_Relation rel = box.relation_with(Linear_Expression(1) > 0);
@@ -71,7 +71,7 @@ test03() {
 }
 
 bool
-test04() {
+hidden_empty_shape_has_all_strict_constraint_flags() {
   // An empty box.
   TBox box(1);
   box.add_constraint(Linear_Expression(0) >= 1);
@@ -92,7 +92,7 @@ test04() {
 }
 
 bool
-test05() {
+boundary_hyperplane_saturates_excluded_strict_halfspace() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs(A == 3);
@@ -111,7 +111,7 @@ test05() {
 }
 
 bool
-test06() {
+separated_equality_is_disjoint_from_strict_halfspace() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs(A <= 3);
@@ -129,7 +129,7 @@ test06() {
 }
 
 bool
-test07() {
+upper_bounded_axis_crosses_strict_lower_halfspace() {
   Variable A(0);
 
   Constraint_System cs;
@@ -149,7 +149,7 @@ test07() {
 }
 
 bool
-test08() {
+lower_bounded_region_crosses_stricter_relation() {
   Variable A(0);
   Variable B(1);
 
@@ -171,7 +171,7 @@ test08() {
 }
 
 bool
-test09() {
+positive_axis_bound_implies_strict_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -193,7 +193,7 @@ test09() {
 }
 
 bool
-test10() {
+negative_axis_bound_excludes_positive_strict_relation() {
   Variable A(0);
   Variable B(1);
 
@@ -215,7 +215,7 @@ test10() {
 }
 
 bool
-test11() {
+nonempty_shape_saturates_constant_nonstrict_equality() {
   Variable A(0);
 
   TBox box(1);
@@ -234,7 +234,7 @@ test11() {
 }
 
 bool
-test12() {
+nonempty_shape_saturates_false_strict_constant() {
   Variable A(0);
   Variable B(1);
 
@@ -255,7 +255,7 @@ test12() {
 }
 
 bool
-test13() {
+nonempty_shape_saturates_constant_equality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -278,7 +278,7 @@ test13() {
 }
 
 bool
-test14() {
+points_on_wrong_sides_of_fixed_relation_are_not_subsumed() {
   Variable A(0);
   Variable B(1);
 
@@ -299,7 +299,7 @@ test14() {
 }
 
 bool
-test15() {
+negative_ray_is_not_subsumed_by_nonnegative_halfspace() {
   Variable A(0);
 
   TBox box(2);
@@ -317,7 +317,7 @@ test15() {
 }
 
 bool
-test16() {
+axis_line_is_not_subsumed_by_nonnegative_halfspace() {
   Variable A(0);
 
   TBox box(2);
@@ -335,7 +335,7 @@ test16() {
 }
 
 bool
-test17() {
+external_closure_point_is_not_subsumed_by_origin() {
   Variable A(0);
   Variable B(1);
 
@@ -355,7 +355,7 @@ test17() {
 }
 
 bool
-test18() {
+diagonal_ray_violates_fixed_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -375,7 +375,7 @@ test18() {
 }
 
 bool
-test19() {
+external_point_violates_equality_hyperplane() {
   // The system of constraints of the box contains only
   // an equality and the generator `g' is a point.
   Variable A(0);
@@ -395,7 +395,7 @@ test19() {
 }
 
 bool
-test20() {
+strict_relation_checks_nonfirst_coordinate() {
   // The relation is on a variable (B) other than the first.
   Variable A(0);
   Variable B(1);
@@ -680,26 +680,26 @@ short_generator_open_and_excluded_zero_suffix() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(zero_dimensional_universe_saturates_false_strict_zero_constraint);
+  DO_TEST(zero_dimensional_universe_is_disjoint_from_false_strict_constant);
+  DO_TEST(zero_dimensional_universe_implies_true_strict_constant);
+  DO_TEST(hidden_empty_shape_has_all_strict_constraint_flags);
+  DO_TEST(boundary_hyperplane_saturates_excluded_strict_halfspace);
+  DO_TEST(separated_equality_is_disjoint_from_strict_halfspace);
+  DO_TEST(upper_bounded_axis_crosses_strict_lower_halfspace);
+  DO_TEST(lower_bounded_region_crosses_stricter_relation);
+  DO_TEST(positive_axis_bound_implies_strict_halfspace);
+  DO_TEST(negative_axis_bound_excludes_positive_strict_relation);
+  DO_TEST(nonempty_shape_saturates_constant_nonstrict_equality);
+  DO_TEST(nonempty_shape_saturates_false_strict_constant);
+  DO_TEST(nonempty_shape_saturates_constant_equality);
+  DO_TEST(points_on_wrong_sides_of_fixed_relation_are_not_subsumed);
+  DO_TEST(negative_ray_is_not_subsumed_by_nonnegative_halfspace);
+  DO_TEST(axis_line_is_not_subsumed_by_nonnegative_halfspace);
+  DO_TEST(external_closure_point_is_not_subsumed_by_origin);
+  DO_TEST(diagonal_ray_violates_fixed_coordinate);
+  DO_TEST(external_point_violates_equality_hyperplane);
+  DO_TEST(strict_relation_checks_nonfirst_coordinate);
   DO_TEST(closed_dyadic_corner_generators);
   DO_TEST(open_faces_point_and_closure_generators);
   DO_TEST(mixed_open_corner_and_singleton_generators);

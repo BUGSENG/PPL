@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+powerset_widening_covers_expanding_horizontal_components() {
   Variable A(0);
   Variable B(1);
 
@@ -73,5 +73,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(powerset_widening_covers_expanding_horizontal_components);
 END_MAIN

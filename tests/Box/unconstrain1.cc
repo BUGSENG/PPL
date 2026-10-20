@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+unconstrain_single_axis_of_empty_shape() {
   Variable A(0);
   Variable B(1);
 
@@ -42,7 +42,7 @@ test01() {
 }
 
 bool
-test02() {
+unconstrain_all_axes_of_empty_shape() {
   Variable A(0);
   Variable B(1);
 
@@ -61,7 +61,7 @@ test02() {
 }
 
 bool
-test03() {
+unconstrain_only_bounded_axis_leaves_universe() {
   Variable A(0);
   Variable B(1);
 
@@ -81,7 +81,7 @@ test03() {
 }
 
 bool
-test04() {
+unconstrain_singleton_set_leaves_universe() {
   Variable A(0);
   Variable B(1);
 
@@ -102,7 +102,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_axis_set_preserves_zero_dimensional_empty_shape() {
   TBox box(0, EMPTY);
   print_constraints(box, "*** box ***");
 
@@ -119,7 +119,7 @@ test05() {
 }
 
 bool
-test06() {
+empty_axis_set_preserves_zero_dimensional_universe() {
   TBox box(0);
   print_constraints(box, "*** box ***");
 
@@ -136,7 +136,7 @@ test06() {
 }
 
 bool
-test07() {
+reject_far_out_of_space_axis() {
   try {
     TBox box(1);
     // This is an invalid use of the method unconstrain(Variable):
@@ -157,7 +157,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_axis_set_containing_out_of_space_axis() {
   try {
     TBox box(1);
     // This is an invalid use of the method unconstrain(Variable):
@@ -179,7 +179,7 @@ test08() {
 }
 
 bool
-test09() {
+unconstrain_multiple_axes_preserves_other_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -210,7 +210,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_axis_equal_to_space_dimension() {
   try {
     TBox box(128);
     // This is an invalid use of the method unconstrain(Variable):
@@ -373,16 +373,16 @@ bool cylindrical_admission_and_empty_axis_identities_have_valid_followups() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(unconstrain_single_axis_of_empty_shape);
+  DO_TEST(unconstrain_all_axes_of_empty_shape);
+  DO_TEST(unconstrain_only_bounded_axis_leaves_universe);
+  DO_TEST(unconstrain_singleton_set_leaves_universe);
+  DO_TEST(empty_axis_set_preserves_zero_dimensional_empty_shape);
+  DO_TEST(empty_axis_set_preserves_zero_dimensional_universe);
+  DO_TEST(reject_far_out_of_space_axis);
+  DO_TEST(reject_axis_set_containing_out_of_space_axis);
+  DO_TEST(unconstrain_multiple_axes_preserves_other_bounds);
+  DO_TEST(reject_axis_equal_to_space_dimension);
   DO_TEST(selected_cylindrification_preserves_fresh_interval_contradictions);
   DO_TEST(unselected_contradictions_survive_real_axis_release);
   DO_TEST(cylindrical_products_retain_all_unselected_real_coordinates);

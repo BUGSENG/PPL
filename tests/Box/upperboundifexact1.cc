@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+zero_dimensional_exact_hulls_handle_all_degenerate_pairs() {
   TBox box_empty(0, EMPTY);
   TBox box_universe(0, UNIVERSE);
 
@@ -60,7 +60,7 @@ test01() {
 }
 
 bool
-test02() {
+separated_rectangles_reject_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -91,7 +91,7 @@ test02() {
 }
 
 bool
-test03() {
+touching_rectangles_have_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -126,7 +126,7 @@ test03() {
 }
 
 bool
-test04() {
+contained_singleton_has_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -155,7 +155,7 @@ test04() {
 }
 
 bool
-test05() {
+separated_horizontal_components_reject_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -183,7 +183,7 @@ test05() {
 }
 
 bool
-test06() {
+crossing_coordinate_lines_reject_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -208,7 +208,7 @@ test06() {
 }
 
 bool
-test07() {
+opposite_overlapping_halflines_have_universe_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -233,7 +233,7 @@ test07() {
 }
 
 bool
-test08() {
+cross_shaped_union_rejects_exact_box_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -264,7 +264,7 @@ test08() {
 }
 
 bool
-test09() {
+partially_overlapping_rectangles_reject_exact_box_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -365,15 +365,15 @@ bool exact_box_union_rejections_precede_empty_shortcuts_and_allow_recovery() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(zero_dimensional_exact_hulls_handle_all_degenerate_pairs);
+  DO_TEST(separated_rectangles_reject_exact_hull);
+  DO_TEST(touching_rectangles_have_exact_hull);
+  DO_TEST(contained_singleton_has_exact_hull);
+  DO_TEST(separated_horizontal_components_reject_exact_hull);
+  DO_TEST(crossing_coordinate_lines_reject_exact_hull);
+  DO_TEST(opposite_overlapping_halflines_have_universe_hull);
+  DO_TEST(cross_shaped_union_rejects_exact_box_hull);
+  DO_TEST(partially_overlapping_rectangles_reject_exact_box_hull);
   DO_TEST(overlapping_open_slabs_have_literal_exact_product_unions);
   DO_TEST(product_slabs_with_crossed_coordinate_growth_keep_the_missing_corner);
   DO_TEST(separated_and_overlapping_open_unbounded_tails_have_literal_union_decisions);

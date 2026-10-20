@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+fixed_axis_with_free_axis_intersects_proper_congruence() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs(A == 3);
@@ -43,7 +43,7 @@ test01() {
 }
 
 bool
-test02() {
+closed_square_crosses_equality_congruence() {
   Variable A(0);
   Variable B(1);
 
@@ -67,7 +67,7 @@ test02() {
 }
 
 bool
-test03() {
+nonnegative_square_excludes_negative_equality_congruence() {
   Variable A(0);
   Variable B(1);
 
@@ -91,7 +91,7 @@ test03() {
 }
 
 bool
-test04() {
+open_coordinate_excludes_maximal_sum_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -115,7 +115,7 @@ test04() {
 }
 
 bool
-test05() {
+singleton_sum_saturates_periodic_congruence() {
   Variable A(0);
   Variable B(1);
 
@@ -140,7 +140,7 @@ test05() {
 }
 
 bool
-test06() {
+false_constant_congruence_is_disjoint_from_universe() {
 
   TBox box(0);
 
@@ -157,7 +157,7 @@ test06() {
 }
 
 bool
-test07() {
+empty_box_has_all_congruence_relation_flags() {
   Variable A(0);
   Variable B(1);
 
@@ -177,7 +177,7 @@ test07() {
 }
 
 bool
-test08() {
+open_fractional_objective_intersects_interior_lattice_value() {
   Variable A(0);
   Variable B(1);
 
@@ -204,7 +204,7 @@ test08() {
 }
 
 bool
-test09() {
+zero_dimensional_universe_saturates_equality_congruence() {
   // The zero-dim universe box.
   TBox box(0);
 
@@ -222,7 +222,7 @@ test09() {
 }
 
 bool
-test10() {
+odd_singleton_sum_excludes_even_lattice() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -243,7 +243,7 @@ test10() {
 }
 
 bool
-test11() {
+bounded_sum_between_lattice_layers_is_disjoint() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -266,7 +266,7 @@ test11() {
 }
 
 bool
-test12() {
+interval_endpoint_touches_shifted_lattice_layer() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -288,7 +288,7 @@ test12() {
 }
 
 bool
-test13() {
+shifted_lattice_singleton_is_included_and_saturates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -310,7 +310,7 @@ test13() {
 }
 
 bool
-test14() {
+negative_weight_objective_lies_between_lattice_layers() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -332,7 +332,7 @@ test14() {
 }
 
 bool
-test15() {
+bounded_sum_touches_positive_residue_layer() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -354,7 +354,7 @@ test15() {
 }
 
 bool
-test16() {
+large_equivalent_residue_preserves_intersection_relation() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -376,7 +376,7 @@ test16() {
 }
 
 bool
-test17() {
+rational_coordinate_sum_crosses_lattice_layer() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -400,7 +400,7 @@ test17() {
 
 
 bool
-test18() {
+rational_coordinate_sum_misses_widely_spaced_lattice() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -423,7 +423,7 @@ test18() {
 }
 
 bool
-test19() {
+reject_congruence_relation_outside_space() {
   Variable A(0);
   Variable B(1);
 
@@ -445,7 +445,7 @@ test19() {
 }
 
 bool
-test20() {
+zero_dimensional_empty_box_has_all_congruence_flags() {
   // The zero-dim empty box.
   TBox box(0, EMPTY);
   Poly_Con_Relation rel = box.relation_with((Linear_Expression(0) %= 1) / 0);
@@ -883,26 +883,26 @@ box_residue_queries_accept_bounds_beyond_the_coefficient_range() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(fixed_axis_with_free_axis_intersects_proper_congruence);
+  DO_TEST(closed_square_crosses_equality_congruence);
+  DO_TEST(nonnegative_square_excludes_negative_equality_congruence);
+  DO_TEST(open_coordinate_excludes_maximal_sum_equality);
+  DO_TEST(singleton_sum_saturates_periodic_congruence);
+  DO_TEST(false_constant_congruence_is_disjoint_from_universe);
+  DO_TEST(empty_box_has_all_congruence_relation_flags);
+  DO_TEST(open_fractional_objective_intersects_interior_lattice_value);
+  DO_TEST(zero_dimensional_universe_saturates_equality_congruence);
+  DO_TEST(odd_singleton_sum_excludes_even_lattice);
+  DO_TEST(bounded_sum_between_lattice_layers_is_disjoint);
+  DO_TEST(interval_endpoint_touches_shifted_lattice_layer);
+  DO_TEST(shifted_lattice_singleton_is_included_and_saturates);
+  DO_TEST(negative_weight_objective_lies_between_lattice_layers);
+  DO_TEST(bounded_sum_touches_positive_residue_layer);
+  DO_TEST(large_equivalent_residue_preserves_intersection_relation);
+  DO_TEST(rational_coordinate_sum_crosses_lattice_layer);
+  DO_TEST(rational_coordinate_sum_misses_widely_spaced_lattice);
+  DO_TEST(reject_congruence_relation_outside_space);
+  DO_TEST(zero_dimensional_empty_box_has_all_congruence_flags);
   DO_TEST(unbounded_box_affine_images_meet_every_proper_residue);
   DO_TEST(positive_mixed_box_forms_match_literal_residue_witnesses);
   DO_TEST(open_box_affine_endpoints_exclude_only_their_residue_levels);

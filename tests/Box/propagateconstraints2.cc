@@ -351,7 +351,7 @@ propagate_edges(Box<T>& box, const Edge* edges, unsigned n) {
 
 } // namespace
 
-static bool test01() {
+static bool hawaii_network_propagation_encloses_rational_reference() {
   Rational_Box qbox1(126);
 
   qbox1.add_constraint(Variable(0) >= 100000);
@@ -394,7 +394,7 @@ static bool test01() {
   return ok;
 }
 
-static bool test02() {
+static bool upper_bounded_small_graph_propagation_is_sound() {
   Rational_Box qbox1(3);
 
   qbox1.add_constraint(Variable(0) <= 0);
@@ -420,7 +420,7 @@ static bool test02() {
   return ok;
 }
 
-static bool test03() {
+static bool lower_bounded_small_graph_propagation_is_sound() {
   Rational_Box qbox1(3);
 
   qbox1.add_constraint(Variable(0) >= 0);
@@ -447,7 +447,7 @@ static bool test03() {
 }
 
 template <typename F>
-bool test04() {
+bool negative_coefficient_propagation_rounds_upper_bound_outward() {
   const Variable x(0), y(1);
   mpq_class epsilon;
   assign_r(epsilon, std::numeric_limits<F>::epsilon(), ROUND_IGNORE);
@@ -476,16 +476,16 @@ bool test04() {
 }
 
 BEGIN_MAIN
-  DO_TEST_F32(test01);
-  DO_TEST_F16(test02);
-  DO_TEST_F16(test03);
+  DO_TEST_F32(hawaii_network_propagation_encloses_rational_reference);
+  DO_TEST_F16(upper_bounded_small_graph_propagation_is_sound);
+  DO_TEST_F16(lower_bounded_small_graph_propagation_is_sound);
 #if PPL_SUPPORTED_FLOAT
-  DO_TEST(test04<float>);
+  DO_TEST(negative_coefficient_propagation_rounds_upper_bound_outward<float>);
 #endif
 #if PPL_SUPPORTED_DOUBLE
-  DO_TEST(test04<double>);
+  DO_TEST(negative_coefficient_propagation_rounds_upper_bound_outward<double>);
 #endif
 #if PPL_SUPPORTED_LONG_DOUBLE
-  DO_TEST(test04<long double>);
+  DO_TEST(negative_coefficient_propagation_rounds_upper_bound_outward<long double>);
 #endif
 END_MAIN

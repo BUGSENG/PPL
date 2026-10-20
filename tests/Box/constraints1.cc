@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+roundtrip_zero_dimensional_empty_constraints() {
   TBox box1(0, EMPTY);
 
   Rational_Box known_result(box1);
@@ -42,7 +42,7 @@ test01() {
 }
 
 bool
-test02() {
+roundtrip_zero_dimensional_universe_constraints() {
   TBox box1(0, UNIVERSE);
 
   Rational_Box known_result(box1);
@@ -60,7 +60,7 @@ test02() {
 }
 
 bool
-test03() {
+roundtrip_coordinate_bounds_after_containment_query() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -86,7 +86,7 @@ test03() {
 }
 
 bool
-test04() {
+roundtrip_coordinate_bounds_without_prior_query() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -110,7 +110,7 @@ test04() {
 }
 
 bool
-test05() {
+inconsistent_constant_equality_constructs_empty_box() {
   Variable A(0);
 
   Constraint_System cs(Linear_Expression(0) == -1);
@@ -129,7 +129,7 @@ test05() {
 }
 
 bool
-test06() {
+constant_contradiction_preserves_system_dimension() {
   Variable A(0);
 
   Constraint_System cs(Linear_Expression(0) == -1);
@@ -151,10 +151,10 @@ test06() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(roundtrip_zero_dimensional_empty_constraints);
+  DO_TEST(roundtrip_zero_dimensional_universe_constraints);
+  DO_TEST(roundtrip_coordinate_bounds_after_containment_query);
+  DO_TEST(roundtrip_coordinate_bounds_without_prior_query);
+  DO_TEST(inconsistent_constant_equality_constructs_empty_box);
+  DO_TEST(constant_contradiction_preserves_system_dimension);
 END_MAIN

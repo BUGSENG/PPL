@@ -28,7 +28,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+hull_keeps_only_shared_coordinate_bounds() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -58,7 +58,7 @@ test01() {
 }
 
 bool
-test02() {
+hull_of_unbounded_rectangle_drops_missing_endpoints() {
   Variable x(0);
   Variable y(1);
 
@@ -89,7 +89,7 @@ test02() {
 }
 
 bool
-test03() {
+hull_with_empty_right_operand_preserves_box() {
   Variable x(0);
   Variable y(1);
 
@@ -118,7 +118,7 @@ test03() {
 }
 
 bool
-test04() {
+hull_combines_lower_and_upper_coordinate_endpoints() {
   Variable A(0);
   Variable B(1);
 
@@ -151,7 +151,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_hull_between_different_dimensions() {
   TBox box1(12);
   TBox box2(5);
 
@@ -171,7 +171,7 @@ test05() {
 }
 
 bool
-test06() {
+empty_receiver_hull_copies_nonempty_operand() {
   Variable A(0);
 
   TBox box1(1);
@@ -197,7 +197,7 @@ test06() {
 }
 
 bool
-test07() {
+hull_with_universe_removes_finite_bound() {
   Variable x1(0);
 
   TBox box1(1);
@@ -214,7 +214,7 @@ test07() {
 }
 
 bool
-test08() {
+hull_after_affine_image_ignores_contradictory_operand() {
   Variable A(0);
   Variable B(1);
 
@@ -885,14 +885,14 @@ bool stock_difference_unbounded_policies_retain_complementary_faces() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(hull_keeps_only_shared_coordinate_bounds);
+  DO_TEST(hull_of_unbounded_rectangle_drops_missing_endpoints);
+  DO_TEST(hull_with_empty_right_operand_preserves_box);
+  DO_TEST(hull_combines_lower_and_upper_coordinate_endpoints);
+  DO_TEST(reject_hull_between_different_dimensions);
+  DO_TEST(empty_receiver_hull_copies_nonempty_operand);
+  DO_TEST(hull_with_universe_removes_finite_bound);
+  DO_TEST(hull_after_affine_image_ignores_contradictory_operand);
   DO_TEST(rational_hull_closed_endpoint_extrema);
   DO_TEST(rational_hull_tied_open_endpoints);
   DO_TEST(rational_hull_nested_open_intervals);

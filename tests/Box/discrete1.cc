@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+upper_bounded_coordinates_are_not_discrete() {
   Variable x(0);
   Variable y(1);
 
@@ -42,7 +42,7 @@ test01() {
 }
 
 bool
-test02() {
+one_unfixed_coordinate_prevents_discreteness() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -66,7 +66,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_universe_is_discrete() {
   TBox box(0);
 
   print_constraints(box, "*** box ***");
@@ -77,7 +77,7 @@ test03() {
 }
 
 bool
-test04() {
+opposing_coordinate_bounds_force_singleton() {
   Variable A(0);
   Variable B(1);
 
@@ -95,7 +95,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_box_is_discrete() {
   TBox box(2, EMPTY);
 
   print_constraints(box, "*** box ***");
@@ -106,7 +106,7 @@ test05() {
 }
 
 bool
-test06() {
+positive_dimensional_universe_is_not_discrete() {
   TBox box(2);
 
   print_constraints(box, "*** box ***");
@@ -117,7 +117,7 @@ test06() {
 }
 
 bool
-test07() {
+free_axes_prevent_discreteness() {
   Variable A(0);
   Variable B(1);
   Variable D(3);
@@ -134,7 +134,7 @@ test07() {
 }
 
 bool
-test08() {
+partially_fixed_box_is_not_discrete() {
   Variable A(0);
   Variable B(1);
   Variable D(3);
@@ -153,7 +153,7 @@ test08() {
 }
 
 bool
-test09() {
+fully_fixed_box_is_discrete() {
   Variable A(0);
   Variable B(1);
 
@@ -169,7 +169,7 @@ test09() {
 }
 
 bool
-test10() {
+inconsistent_coordinate_is_discrete() {
   Variable A(0);
   Variable B(1);
 
@@ -366,16 +366,16 @@ bool integer_drop_empty_zero_dimensional_and_universe_identities() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(upper_bounded_coordinates_are_not_discrete);
+  DO_TEST(one_unfixed_coordinate_prevents_discreteness);
+  DO_TEST(zero_dimensional_universe_is_discrete);
+  DO_TEST(opposing_coordinate_bounds_force_singleton);
+  DO_TEST(empty_box_is_discrete);
+  DO_TEST(positive_dimensional_universe_is_not_discrete);
+  DO_TEST(free_axes_prevent_discreteness);
+  DO_TEST(partially_fixed_box_is_not_discrete);
+  DO_TEST(fully_fixed_box_is_discrete);
+  DO_TEST(inconsistent_coordinate_is_discrete);
   DO_TEST(integer_drop_closed_dyadic_products_preserve_all_integer_fibers);
   DO_TEST(integer_drop_open_dyadic_products_preserve_attained_integer_faces);
   DO_TEST(integer_drop_closed_integer_products_are_forced_fixed_points);

@@ -32,7 +32,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+refine_system_with_halfline_and_fixed_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -58,7 +58,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_relational_constraint_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -82,7 +82,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_inequality_system_outside_space() {
   Variable x(0);
   Variable y(1);
 
@@ -107,7 +107,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_unary_constraint_outside_space() {
   Variable y(1);
 
   TBox box(1);
@@ -129,7 +129,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_equality_system_outside_space() {
   Variable x(0);
   Variable y(1);
 
@@ -154,7 +154,7 @@ test05() {
 }
 
 bool
-test06() {
+opposing_system_bounds_fix_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -179,7 +179,7 @@ test06() {
 }
 
 bool
-test07() {
+large_flow_equality_system_detects_contradiction() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -424,11 +424,11 @@ test07() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST_F8(test07);
+  DO_TEST(refine_system_with_halfline_and_fixed_coordinate);
+  DO_TEST(reject_relational_constraint_outside_space);
+  DO_TEST(reject_inequality_system_outside_space);
+  DO_TEST(reject_unary_constraint_outside_space);
+  DO_TEST(reject_equality_system_outside_space);
+  DO_TEST(opposing_system_bounds_fix_coordinate);
+  DO_TEST_F8(large_flow_equality_system_detects_contradiction);
 END_MAIN

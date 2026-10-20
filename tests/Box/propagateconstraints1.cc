@@ -31,7 +31,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+propagation_detects_inconsistent_strict_relational_system() {
   Variable A(0);
   Variable B(1);
 
@@ -56,7 +56,7 @@ test01() {
 }
 
 bool
-test02() {
+nonnegative_flow_network_detects_capacity_contradiction() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -160,7 +160,7 @@ test02() {
 }
 
 bool
-test03() {
+bounded_flow_network_detects_inconsistent_demand() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -1921,9 +1921,9 @@ unsigned_negative_pivot_reads_a_high_lower_donor_first() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST_F8(test02);
-  DO_TEST(test03);
+  DO_TEST(propagation_detects_inconsistent_strict_relational_system);
+  DO_TEST_F8(nonnegative_flow_network_detects_capacity_contradiction);
+  DO_TEST(bounded_flow_network_detects_inconsistent_demand);
   DO_TEST(constant_constraint_propagation);
   DO_TEST(bounded_constraint_propagation);
   DO_TEST(mixed_system_contradictions);

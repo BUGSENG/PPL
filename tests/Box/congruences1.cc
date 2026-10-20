@@ -26,7 +26,7 @@ namespace {
 
 // Universe Box constructed from empty congruences
 bool
-test01() {
+empty_congruence_system_constructs_zero_dimensional_universe() {
   Congruence_System cgs;
   TBox box(cgs);
 
@@ -41,7 +41,7 @@ test01() {
 
 // Box constructed from empty congruences and add_congruences()
 bool
-test02() {
+tautological_congruence_preserves_ambient_dimension() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -63,7 +63,7 @@ test02() {
 
 // Box constructed from non-empty congruences
 bool
-test03() {
+equality_congruence_fixes_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -85,7 +85,7 @@ test03() {
 
 // add_recycled_congruences()
 bool
-test04() {
+recycled_congruence_fixes_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -109,7 +109,7 @@ test04() {
 
 // Box constructed from non-empty congruences; congruences().
 bool
-test05() {
+fixed_coordinate_congruences_roundtrip() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -134,7 +134,7 @@ test05() {
 
 // Box constructed from non-empty congruences.
 bool
-test06() {
+relational_equality_contradiction_is_detected_during_refinement() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -160,7 +160,7 @@ test06() {
 
 // add_congruences() for inconsistent equality congruences
 bool
-test07() {
+contradictory_equality_system_makes_box_empty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -185,7 +185,7 @@ test07() {
 
 // add_congruence()
 bool
-test08() {
+successive_inconsistent_equalities_make_box_empty() {
   Variable A(0);
 
   TBox box(1);
@@ -206,7 +206,7 @@ test08() {
 
 // Non-empty Box; minimized_congruences().
 bool
-test09() {
+minimized_congruences_preserve_fixed_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -231,7 +231,7 @@ test09() {
 
 // Empty Box; minimized_congruences().
 bool
-test10() {
+minimized_congruences_preserve_emptiness() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -257,7 +257,7 @@ test10() {
 
 // Zero dimension universe; congruences()
 bool
-test11() {
+zero_dimensional_universe_congruences_roundtrip() {
   TBox box(0);
   TBox box1(box.congruences());
 
@@ -272,7 +272,7 @@ test11() {
 
 // Zero dimension empty; congruences()
 bool
-test12() {
+zero_dimensional_empty_congruences_roundtrip() {
   TBox box(0, EMPTY);
   TBox box1(box.congruences());
 
@@ -286,7 +286,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_high_dimensional_relational_congruence() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -310,7 +310,7 @@ test13() {
 }
 
 bool
-test14() {
+reject_dimension_incompatible_congruence_system() {
   Variable x(0);
   Variable y(1);
 
@@ -335,7 +335,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_out_of_space_equality_congruence() {
   Variable y(1);
 
   TBox box(1);
@@ -599,21 +599,21 @@ bool box_recycling_capabilities_support_independent_donor_lifetimes() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(empty_congruence_system_constructs_zero_dimensional_universe);
+  DO_TEST(tautological_congruence_preserves_ambient_dimension);
+  DO_TEST(equality_congruence_fixes_coordinate);
+  DO_TEST(recycled_congruence_fixes_coordinate);
+  DO_TEST(fixed_coordinate_congruences_roundtrip);
+  DO_TEST(relational_equality_contradiction_is_detected_during_refinement);
+  DO_TEST(contradictory_equality_system_makes_box_empty);
+  DO_TEST(successive_inconsistent_equalities_make_box_empty);
+  DO_TEST(minimized_congruences_preserve_fixed_coordinates);
+  DO_TEST(minimized_congruences_preserve_emptiness);
+  DO_TEST(zero_dimensional_universe_congruences_roundtrip);
+  DO_TEST(zero_dimensional_empty_congruences_roundtrip);
+  DO_TEST(reject_high_dimensional_relational_congruence);
+  DO_TEST(reject_dimension_incompatible_congruence_system);
+  DO_TEST(reject_out_of_space_equality_congruence);
   DO_TEST(box_trivial_proper_congruences_distinguish_truth_and_contradiction);
   DO_TEST(box_congruence_admission_rejects_noninterval_forms_and_recovers);
   DO_TEST(box_congruence_constructors_and_recycling_keep_literal_equalities);

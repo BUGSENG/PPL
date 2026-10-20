@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+minimized_constraints_merge_opposing_bounds_into_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -63,7 +63,7 @@ test01() {
 }
 
 bool
-test02() {
+zero_dimensional_universe_has_no_minimized_constraints() {
   TBox box(0, UNIVERSE);
 
   print_constraints(box, "*** box ***");
@@ -156,8 +156,8 @@ bool minimized_empty_and_universe_exports_keep_their_ambient_dimension() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(minimized_constraints_merge_opposing_bounds_into_equality);
+  DO_TEST(zero_dimensional_universe_has_no_minimized_constraints);
   DO_TEST(minimized_exports_preserve_every_finite_endpoint_and_singleton_equality);
   DO_TEST(minimized_unbounded_tail_exports_do_not_create_a_missing_endpoint);
   DO_TEST(minimized_export_histories_release_cut_and_project_the_literal_frame);

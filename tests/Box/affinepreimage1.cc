@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+copy_preimage_projects_old_target_axis() {
   Variable x(0);
   Variable y(1);
 
@@ -47,7 +47,7 @@ test01() {
 }
 
 bool
-test02() {
+offset_copy_preimage_preserves_source_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -70,7 +70,7 @@ test02() {
 }
 
 bool
-test03() {
+self_translation_preimage_shifts_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -94,7 +94,7 @@ test03() {
 }
 
 bool
-test04() {
+constant_preimage_forgets_valid_target_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -117,7 +117,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_preimage_with_zero_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -141,7 +141,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_preimage_expression_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -240,12 +240,12 @@ bool box_preimage_rejections_precede_empty_shortcuts_and_allow_identity_followup
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(copy_preimage_projects_old_target_axis);
+  DO_TEST(offset_copy_preimage_preserves_source_halfspace);
+  DO_TEST(self_translation_preimage_shifts_lower_bound);
+  DO_TEST(constant_preimage_forgets_valid_target_bound);
+  DO_TEST(reject_preimage_with_zero_denominator);
+  DO_TEST(reject_preimage_expression_outside_space);
   DO_TEST(noninvertible_scaled_assignments_release_the_old_axis_and_keep_other_axes);
   DO_TEST(constant_assignment_preimages_respect_each_open_endpoint);
   DO_TEST(disjoint_nonunit_assignment_ranges_produce_literal_empty_preimages);

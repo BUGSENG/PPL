@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+derive_upper_bounds_from_difference_closure() {
   Variable x(0);
   Variable y(1);
 
@@ -50,7 +50,7 @@ test01() {
 }
 
 bool
-test02() {
+derive_both_coordinate_endpoints_from_difference_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -181,8 +181,8 @@ shape_conversion_forgets_correlations_without_changing_its_source() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(derive_upper_bounds_from_difference_closure);
+  DO_TEST(derive_both_coordinate_endpoints_from_difference_bounds);
   DO_TEST(shape_box_construction_preserves_empty_and_zero_dimensional_histories);
   DO_TEST(closed_shape_conversion_uses_transitive_coordinate_bounds);
   DO_TEST(shape_conversion_retains_exact_dyadic_endpoints_and_free_axes);

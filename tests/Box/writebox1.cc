@@ -38,7 +38,7 @@ check_output(const TBox& box, const char* expected) {
 }
 
 bool
-test01() {
+format_finite_and_infinite_coordinate_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -59,7 +59,7 @@ test01() {
 }
 
 bool
-test02() {
+format_empty_and_contradictory_boxes() {
   Variable x(0);
   Variable y(1);
 
@@ -164,8 +164,8 @@ stream_failure_and_recovery() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(format_finite_and_infinite_coordinate_bounds);
+  DO_TEST(format_empty_and_contradictory_boxes);
   DO_TEST(empty_and_universe_dimensions);
   DO_TEST(singleton_open_and_half_line_coordinates);
   DO_TEST(output_after_boundary_and_empty_state_changes);

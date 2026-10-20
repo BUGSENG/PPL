@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+disjoint_translated_square_needs_one_separating_halfspace() {
   Variable x(0);
   Variable y(1);
 
@@ -53,7 +53,7 @@ test01() {
 }
 
 bool
-test02() {
+disjoint_shifted_rectangle_forgets_nonseparating_coordinate() {
   Variable x(0);
   Variable y(1);
 
@@ -85,7 +85,7 @@ test02() {
 }
 
 bool
-test03() {
+stronger_interval_context_removes_all_input_bounds() {
   Variable x(0);
 
   TBox box1(1);
@@ -115,7 +115,7 @@ test03() {
 }
 
 bool
-test04() {
+context_removes_implied_rectangle_and_fixed_axis_bounds() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -150,7 +150,7 @@ test04() {
 }
 
 bool
-test05() {
+context_keeps_only_missing_direction_of_fixed_coordinate() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -182,7 +182,7 @@ test05() {
 }
 
 bool
-test06() {
+context_removes_shared_fixed_and_lower_bounded_axes() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -211,7 +211,7 @@ test06() {
 }
 
 bool
-test07() {
+empty_zero_dimensional_input_stays_empty_against_universe() {
   TBox box1(0, EMPTY);
   TBox box2;
 
@@ -231,7 +231,7 @@ test07() {
 }
 
 bool
-test08() {
+universe_input_needs_no_context_constraints() {
   Variable A(0);
 
   TBox box1(1);
@@ -255,7 +255,7 @@ test08() {
 }
 
 bool
-test09() {
+weaker_context_removes_only_shared_fixed_coordinate() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -315,7 +315,7 @@ check_context(const TBox& input, const TBox& context,
 }
 
 bool
-test10() {
+separator_search_handles_every_coordinate_position() {
   // Every other coordinate overlaps but retains a bound until the
   // separating coordinate is found.  Its retained half-line alone must
   // prove disjointness, whether it is first, intermediate, or last.
@@ -348,7 +348,7 @@ test10() {
 }
 
 bool
-test11() {
+degenerate_and_self_alias_contexts_preserve_meet() {
   // Empty and zero-dimensional operands use earlier paths: the index fix
   // must preserve their meet and return-value contract too.
   for (unsigned dim : {0U, 3U}) {
@@ -373,7 +373,7 @@ test11() {
 }
 
 bool
-test12() {
+empty_input_expands_to_maximal_disjoint_halfline() {
   // Enlarge an empty input in a bounded context by retaining only a maximal
   // separating half-line. The other coordinates can become unconstrained.
   const Variable B(1);
@@ -463,18 +463,18 @@ bool context_dimension_rejection_preserves_inputs_and_valid_meet_followups() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(disjoint_translated_square_needs_one_separating_halfspace);
+  DO_TEST(disjoint_shifted_rectangle_forgets_nonseparating_coordinate);
+  DO_TEST(stronger_interval_context_removes_all_input_bounds);
+  DO_TEST(context_removes_implied_rectangle_and_fixed_axis_bounds);
+  DO_TEST(context_keeps_only_missing_direction_of_fixed_coordinate);
+  DO_TEST(context_removes_shared_fixed_and_lower_bounded_axes);
+  DO_TEST(empty_zero_dimensional_input_stays_empty_against_universe);
+  DO_TEST(universe_input_needs_no_context_constraints);
+  DO_TEST(weaker_context_removes_only_shared_fixed_coordinate);
+  DO_TEST(separator_search_handles_every_coordinate_position);
+  DO_TEST(degenerate_and_self_alias_contexts_preserve_meet);
+  DO_TEST(empty_input_expands_to_maximal_disjoint_halfline);
   DO_TEST(context_contact_faces_preserve_literal_empty_or_singleton_intersections);
   DO_TEST(context_strict_overlapping_frames_keep_each_independently_derived_bound);
   DO_TEST(empty_box_context_simplification_searches_past_free_axes_and_stays_disjoint);

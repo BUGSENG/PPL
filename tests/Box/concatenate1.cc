@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+concatenate_disjoint_coordinate_blocks() {
   // Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -60,7 +60,7 @@ test01() {
 }
 
 bool
-test02() {
+empty_zero_dimensional_left_operand_absorbs_product() {
   Variable x(0);
   Variable y(1);
 
@@ -84,7 +84,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_universe_preserves_left_operand() {
   Variable x(0);
   Variable y(1);
 
@@ -115,7 +115,7 @@ test03() {
 }
 
 bool
-test04() {
+concatenate_orthant_and_bounded_rectangle() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -155,7 +155,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_zero_dimensional_right_operand_absorbs_product() {
   Variable x(0);
   Variable y(1);
 
@@ -185,7 +185,7 @@ test05() {
    the assertion `box1.OK()' fails.
 */
 bool
-test06() {
+concatenating_contradictory_box_preserves_empty_invariant() {
   Variable x(0);
 
   TBox box1(1);
@@ -323,12 +323,12 @@ bool concatenated_values_own_coordinates_after_donor_replacement_and_swap() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(concatenate_disjoint_coordinate_blocks);
+  DO_TEST(empty_zero_dimensional_left_operand_absorbs_product);
+  DO_TEST(zero_dimensional_universe_preserves_left_operand);
+  DO_TEST(concatenate_orthant_and_bounded_rectangle);
+  DO_TEST(empty_zero_dimensional_right_operand_absorbs_product);
+  DO_TEST(concatenating_contradictory_box_preserves_empty_invariant);
   DO_TEST(cartesian_concatenation_renames_open_bounds_and_fractional_coordinates);
   DO_TEST(concatenation_detects_deferred_empty_factors_after_coordinate_extension);
   DO_TEST(zero_dimensional_factors_obey_literal_cartesian_product_identities);

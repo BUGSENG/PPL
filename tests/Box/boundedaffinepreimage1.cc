@@ -199,7 +199,7 @@ uncertified_nonempty_bounded_preimages() {
 
 // Affine image variable is neither expression, denominator 1.
 bool
-test01() {
+other_axis_update_interval_matches_polyhedral_preimage() {
   Variable x(0);
   Variable y(1);
 
@@ -231,7 +231,7 @@ test01() {
 // With C <= 1 this yields A <= 5/4. B, D and E remain unrestricted, since
 // a sufficiently small old B makes the lower endpoint at most -2.
 bool
-test02() {
+negative_denominator_endpoint_derives_fractional_axis_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -268,7 +268,7 @@ test02() {
 // Affine preimage variable is in lb_expr but not ub_expr, negative
 // denominator.
 bool
-test03() {
+negative_denominator_fixed_target_matches_polyhedral_preimage() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -301,7 +301,7 @@ test03() {
 // Affine preimage variable is in ub_expr but not lb_expr, positive
 // denominator and negative coefficient for the transformed variable.
 bool
-test04() {
+negative_self_lower_endpoint_matches_polyhedral_preimage() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -333,7 +333,7 @@ test04() {
 // Affine preimage variable is in ub_expr but not lb_expr, negative
 // denominator and negative coefficient for the transformed variable.
 bool
-test05() {
+negative_denominator_self_interval_matches_polyhedral_preimage() {
   Variable A(0);
 
   TBox box(1);
@@ -362,7 +362,7 @@ test05() {
 // lb_expr are bounded by the box, and negative coefficient for the
 // transformed variable.
 bool
-test06() {
+two_negative_self_endpoints_match_polyhedral_preimage() {
   Variable x(0);
   Variable y(1);
 
@@ -394,7 +394,7 @@ test06() {
 // Affine preimage variable is in both expressions, the ub_expr and
 // lb_expr are bounded by the box, negative denominator.
 bool
-test07() {
+negative_denominator_sum_preimage_matches_polyhedral_oracle() {
   Variable x(0);
   Variable y(1);
 
@@ -424,7 +424,7 @@ test07() {
 // Affine preimage variable is in both expressions, the ub_expr and
 // lb_expr are bounded by the box, lower bound is open.
 bool
-test08() {
+open_postcondition_with_two_self_endpoints_matches_oracle() {
   Variable x(0);
   Variable y(1);
 
@@ -454,7 +454,7 @@ test08() {
 // Affine preimage variable is in both expressions, the ub_expr has a
 // maximum value but the lb_expr has no minimum, negative denominator.
 bool
-test09() {
+inverted_translated_endpoints_match_negative_denominator_oracle() {
   Variable x(0);
   Variable y(1);
 
@@ -485,7 +485,7 @@ test09() {
 // Negative coefficient for the transformed variable and negative
 // denominator.
 bool
-test10() {
+negative_self_endpoints_preserve_strict_postcondition() {
   Variable x(0);
   Variable y(1);
 
@@ -514,7 +514,7 @@ test10() {
 // maximum value but the lb_expr has no minimum. Box is closed
 // and the affine preimage has a denominator > 1.
 bool
-test11() {
+scaled_other_axis_copy_matches_polyhedral_preimage() {
   Variable x(0);
   Variable y(1);
 
@@ -543,7 +543,7 @@ test11() {
 // maximum value but the lb_expr has no minimum. Box is not closed
 // and the affine preimage has a denominator > 1.
 bool
-test12() {
+unequal_self_slopes_preserve_open_fractional_preimage() {
   Variable x(0);
   Variable y(1);
 
@@ -570,7 +570,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_upper_expression_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -595,7 +595,7 @@ test13() {
 }
 
 bool
-test14() {
+reject_lower_expression_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -620,7 +620,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_zero_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -645,7 +645,7 @@ test15() {
 }
 
 bool
-test16() {
+reject_target_axis_outside_space() {
   Variable x(0);
   Variable y(1);
 
@@ -1072,22 +1072,22 @@ BEGIN_MAIN
   DO_TEST(certified_empty_bounded_preimages);
   DO_TEST(certified_nonempty_bounded_preimages);
   DO_TEST(uncertified_nonempty_bounded_preimages);
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST_MAY_OVERFLOW_IF_INEXACT(test09, TBox);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
+  DO_TEST(other_axis_update_interval_matches_polyhedral_preimage);
+  DO_TEST(negative_denominator_endpoint_derives_fractional_axis_bound);
+  DO_TEST(negative_denominator_fixed_target_matches_polyhedral_preimage);
+  DO_TEST(negative_self_lower_endpoint_matches_polyhedral_preimage);
+  DO_TEST(negative_denominator_self_interval_matches_polyhedral_preimage);
+  DO_TEST(two_negative_self_endpoints_match_polyhedral_preimage);
+  DO_TEST(negative_denominator_sum_preimage_matches_polyhedral_oracle);
+  DO_TEST(open_postcondition_with_two_self_endpoints_matches_oracle);
+  DO_TEST_MAY_OVERFLOW_IF_INEXACT(inverted_translated_endpoints_match_negative_denominator_oracle, TBox);
+  DO_TEST(negative_self_endpoints_preserve_strict_postcondition);
+  DO_TEST(scaled_other_axis_copy_matches_polyhedral_preimage);
+  DO_TEST(unequal_self_slopes_preserve_open_fractional_preimage);
+  DO_TEST(reject_upper_expression_outside_space);
+  DO_TEST(reject_lower_expression_outside_space);
+  DO_TEST(reject_zero_denominator);
+  DO_TEST(reject_target_axis_outside_space);
   DO_TEST(open_lower_halfline_translation);
   DO_TEST(closed_lower_halfline_reflection);
   DO_TEST(open_upper_halfline_scaled_translation);

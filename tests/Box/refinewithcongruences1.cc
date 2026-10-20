@@ -25,7 +25,7 @@ namespace {
 
 // Universe Box constructed from empty congruences
 bool
-test01() {
+empty_congruence_system_constructs_universe() {
   Congruence_System cgs;
   TBox box(cgs);
 
@@ -40,7 +40,7 @@ test01() {
 
 // Box constructed from non-empty congruences and refine_with_congruences()
 bool
-test02() {
+unbounded_relational_equalities_do_not_bound_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -64,7 +64,7 @@ test02() {
 
 // Box constructed from non-empty congruences
 bool
-test03() {
+proper_congruences_leave_equality_fixed_axis_unchanged() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -89,7 +89,7 @@ test03() {
 }
 
 bool
-test04() {
+inconsistent_constant_congruence_system_is_empty() {
   Variable A(0);
 
   Congruence_System cgs;
@@ -109,7 +109,7 @@ test04() {
 
 // Box constructed from non-empty congruences; congruences().
 bool
-test05() {
+refined_equality_hull_roundtrips_through_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -138,7 +138,7 @@ test05() {
 
 // Box constructed from non-empty congruences.
 bool
-test06() {
+relational_equality_conflicts_with_fixed_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -163,7 +163,7 @@ test06() {
 
 // refine_with_congruence()
 bool
-test07() {
+successive_unbounded_equalities_preserve_coordinate_universe() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -184,7 +184,7 @@ test07() {
 
 // Non-empty box; congruences().
 bool
-test08() {
+proper_residues_do_not_change_exported_equality_hull() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -212,7 +212,7 @@ test08() {
 
 // Non-empty Box; minimized_congruences().
 bool
-test09() {
+minimized_refined_congruences_retain_two_fixed_axes() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -239,7 +239,7 @@ test09() {
 
 // Empty Box; minimized_congruences().
 bool
-test10() {
+minimized_refined_congruences_preserve_emptiness() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -266,7 +266,7 @@ test10() {
 
 // Zero dimension universe; congruences()
 bool
-test11() {
+zero_dimensional_universe_equality_hull_roundtrips() {
   TBox box(0);
   TBox box1(box.congruences());
 
@@ -281,7 +281,7 @@ test11() {
 
 // Zero dimension empty; congruences()
 bool
-test12() {
+zero_dimensional_empty_equality_hull_roundtrips() {
   TBox box(0, EMPTY);
   TBox box1(box.congruences());
 
@@ -295,7 +295,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_relational_congruence_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -319,7 +319,7 @@ test13() {
 }
 
 bool
-test14() {
+reject_congruence_system_outside_space() {
   Variable x(0);
   Variable y(1);
 
@@ -344,7 +344,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_equality_congruence_outside_space() {
   Variable y(1);
 
   TBox box(1);
@@ -368,19 +368,19 @@ test15() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(empty_congruence_system_constructs_universe);
+  DO_TEST(unbounded_relational_equalities_do_not_bound_coordinates);
+  DO_TEST(proper_congruences_leave_equality_fixed_axis_unchanged);
+  DO_TEST(inconsistent_constant_congruence_system_is_empty);
+  DO_TEST(refined_equality_hull_roundtrips_through_congruences);
+  DO_TEST(relational_equality_conflicts_with_fixed_coordinates);
+  DO_TEST(successive_unbounded_equalities_preserve_coordinate_universe);
+  DO_TEST(proper_residues_do_not_change_exported_equality_hull);
+  DO_TEST(minimized_refined_congruences_retain_two_fixed_axes);
+  DO_TEST(minimized_refined_congruences_preserve_emptiness);
+  DO_TEST(zero_dimensional_universe_equality_hull_roundtrips);
+  DO_TEST(zero_dimensional_empty_equality_hull_roundtrips);
+  DO_TEST(reject_relational_congruence_outside_space);
+  DO_TEST(reject_congruence_system_outside_space);
+  DO_TEST(reject_equality_congruence_outside_space);
 END_MAIN

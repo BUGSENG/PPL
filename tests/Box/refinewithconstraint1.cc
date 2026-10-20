@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+successive_relational_refinements_derive_strict_fractional_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -69,7 +69,7 @@ test01() {
 }
 
 bool
-test02() {
+relational_lower_bound_uses_other_axis_minimum() {
   Variable A(0);
   Variable B(1);
 
@@ -95,7 +95,7 @@ test02() {
 }
 
 bool
-test03() {
+equality_refinement_fixes_coordinate() {
   Variable A(0);
 
   Constraint_System cs;
@@ -120,7 +120,7 @@ test03() {
 }
 
 bool
-test04() {
+inconsistent_constant_constraint_makes_box_empty() {
   Variable A(0);
 
   TBox box(1);
@@ -342,10 +342,10 @@ bool negative_equality_retains_open_zero_upper_endpoint() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST_F8(successive_relational_refinements_derive_strict_fractional_bounds);
+  DO_TEST(relational_lower_bound_uses_other_axis_minimum);
+  DO_TEST(equality_refinement_fixes_coordinate);
+  DO_TEST(inconsistent_constant_constraint_makes_box_empty);
   DO_TEST(rational_equality_boundaries);
   DO_TEST(rational_strict_mixed_sign_propagation);
   DO_TEST(negative_equality_uses_closed_zero_upper_endpoint);

@@ -45,7 +45,7 @@ find_token(std::istream& f, const char* token, const char* alternative = nullptr
 }
 
 bool
-test01() {
+reject_corrupted_emptiness_cache_token() {
   Variable A(0);
   Variable B(1);
 
@@ -75,7 +75,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_corrupted_empty_status_token() {
   Variable A(0);
   Variable B(1);
 
@@ -104,7 +104,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_corrupted_universe_status_token() {
   Variable A(0);
   Variable B(1);
 
@@ -133,7 +133,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_malformed_interval_lower_marker() {
   Variable A(0);
   Variable B(1);
 
@@ -164,7 +164,7 @@ test04() {
 }
 
 bool
-test05() {
+roundtrip_nonempty_coordinate_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -196,7 +196,7 @@ test05() {
 }
 
 bool
-test06() {
+roundtrip_empty_concatenated_box() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -245,7 +245,7 @@ test06() {
 }
 
 bool
-test07() {
+fixture_token_search_stops_on_missing_or_truncated_input() {
   // A changed or truncated dump must fail the fixture instead of hanging.
   std::istringstream certified("+EUP -EM");
   std::istringstream uncertified("-EUP");
@@ -482,13 +482,13 @@ box_codec_rejects_a_nonnumeric_later_endpoint() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(reject_corrupted_emptiness_cache_token);
+  DO_TEST(reject_corrupted_empty_status_token);
+  DO_TEST(reject_corrupted_universe_status_token);
+  DO_TEST(reject_malformed_interval_lower_marker);
+  DO_TEST(roundtrip_nonempty_coordinate_bounds);
+  DO_TEST(roundtrip_empty_concatenated_box);
+  DO_TEST(fixture_token_search_stops_on_missing_or_truncated_input);
   DO_TEST(box_codec_fresh_roundtrips_initialized_states_and_dyadic_bounds);
   DO_TEST(box_codec_rejects_missing_and_unknown_space_dimension_fields);
   DO_TEST(box_codec_rejects_truncated_interval_endpoints);

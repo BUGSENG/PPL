@@ -25,7 +25,7 @@ namespace {
 
 /* unbounded 2-dimensional box */
 bool
-test01() {
+closed_halfspaces_form_topologically_closed_box() {
   Variable x(0);
   Variable y(1);
 
@@ -43,7 +43,7 @@ test01() {
 
 /* bounded 5-dimensional box */
 bool
-test02() {
+bounded_mixed_singleton_box_is_topologically_closed() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -69,7 +69,7 @@ test02() {
 
 /* 0-dimensional universe box */
 bool
-test03() {
+zero_dimensional_universe_is_topologically_closed() {
   TBox box(0);
 
   print_constraints(box, "*** box ***");
@@ -81,7 +81,7 @@ test03() {
 
 /* 2-dimensional empty box */
 bool
-test04() {
+strict_contradiction_is_topologically_closed_empty_box() {
   Variable A(0);
   Variable B(1);
 
@@ -100,7 +100,7 @@ test04() {
 
 /* 2-dimensional empty box */
 bool
-test05() {
+explicit_empty_box_is_topologically_closed() {
   TBox box(2, EMPTY);
 
   print_constraints(box, "*** box ***");
@@ -112,7 +112,7 @@ test05() {
 
 /* 2-dimensional universe box */
 bool
-test06() {
+positive_dimensional_universe_is_topologically_closed() {
   TBox box(2);
 
   print_constraints(box, "*** box ***");
@@ -124,7 +124,7 @@ test06() {
 
 /* 4-dimensional topologically open box */
 bool
-test07() {
+strict_finite_endpoint_prevents_topological_closure() {
   Variable A(0);
   Variable B(1);
   Variable D(3);
@@ -142,7 +142,7 @@ test07() {
 
 /* 0-dimensional empty box */
 bool
-test08() {
+zero_dimensional_empty_box_is_topologically_closed() {
 
   TBox box(0, EMPTY);
 
@@ -154,7 +154,7 @@ test08() {
 }
 
 bool
-test09() {
+singleton_is_topologically_closed() {
   Variable A(0);
   Variable B(1);
 
@@ -170,7 +170,7 @@ test09() {
 }
 
 bool
-test10() {
+inconsistent_coordinate_bounds_are_topologically_closed() {
   Variable A(0);
   Variable B(1);
 
@@ -189,16 +189,16 @@ test10() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(closed_halfspaces_form_topologically_closed_box);
+  DO_TEST(bounded_mixed_singleton_box_is_topologically_closed);
+  DO_TEST(zero_dimensional_universe_is_topologically_closed);
+  DO_TEST(strict_contradiction_is_topologically_closed_empty_box);
+  DO_TEST(explicit_empty_box_is_topologically_closed);
+  DO_TEST(positive_dimensional_universe_is_topologically_closed);
+  DO_TEST(strict_finite_endpoint_prevents_topological_closure);
+  DO_TEST(zero_dimensional_empty_box_is_topologically_closed);
+  DO_TEST(singleton_is_topologically_closed);
+  DO_TEST(inconsistent_coordinate_bounds_are_topologically_closed);
 END_MAIN
 
 

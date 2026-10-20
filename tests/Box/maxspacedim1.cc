@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+built_in_interval_storage_limits_are_valid() {
   nout << Box<fl_r_oc>::max_space_dimension() << " (fl_r_oc)"
        << endl
        << Box<db_r_oc>::max_space_dimension() << " (db_r_oc)"
@@ -48,7 +48,7 @@ test01() {
 }
 
 bool
-test02() {
+common_dimension_limit_fits_every_builtin_domain() {
   const dimension_type common = max_space_dimension();
   // All built-in domain limits bound the common advertised dimension. A Box
   // using a user-defined interval must consult its own specialization.
@@ -65,6 +65,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(built_in_interval_storage_limits_are_valid);
+  DO_TEST(common_dimension_limit_fits_every_builtin_domain);
 END_MAIN

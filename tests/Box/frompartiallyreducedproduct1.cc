@@ -28,7 +28,7 @@ typedef Domain_Product<C_Polyhedron, Grid>::Smash_Product SProduct;
 typedef Domain_Product<C_Polyhedron, Grid>::Constraints_Product CProduct;
 
 bool
-test01() {
+direct_product_conversion_keeps_componentwise_bounds() {
   Variable A(0);
 
   DProduct dp(1);
@@ -54,7 +54,7 @@ test01() {
 }
 
 bool
-test02() {
+refining_direct_product_enclosure_preserves_bounds() {
   Variable A(0);
 
   DProduct dp(1);
@@ -82,7 +82,7 @@ test02() {
 }
 
 bool
-test03() {
+smash_product_conversion_preserves_empty_interval_component() {
   Variable A(0);
 
   SProduct sp(1);
@@ -103,7 +103,7 @@ test03() {
 }
 
 bool
-test04() {
+constraint_product_detects_inconsistent_singleton_residue() {
   Variable A(0);
 
   CProduct cp(1);
@@ -128,8 +128,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(direct_product_conversion_keeps_componentwise_bounds);
+  DO_TEST(refining_direct_product_enclosure_preserves_bounds);
+  DO_TEST(smash_product_conversion_preserves_empty_interval_component);
+  DO_TEST(constraint_product_detects_inconsistent_singleton_residue);
 END_MAIN

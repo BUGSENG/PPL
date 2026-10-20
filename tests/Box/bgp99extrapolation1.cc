@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+bounded_powerset_extrapolation_preserves_geometric_union() {
   typedef Pointset_Powerset<TBox> Box_Set;
 
   Variable A(0);
@@ -80,5 +80,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(bounded_powerset_extrapolation_preserves_geometric_union);
 END_MAIN

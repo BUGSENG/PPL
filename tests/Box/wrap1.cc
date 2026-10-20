@@ -27,7 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+unsigned_byte_wrap_closes_full_residue_hull() {
   Variable x(0);
   Variable y(1);
   TBox box(2);
@@ -57,7 +57,7 @@ test01() {
 }
 
 bool
-test02() {
+wrapped_value_guard_restricts_coordinate_residues() {
   Variable x(0);
   Variable y(1);
   TBox box(2);
@@ -91,7 +91,7 @@ test02() {
 }
 
 bool
-test03() {
+relational_wrapped_guards_preserve_coordinate_enclosure() {
   Variable x(0);
   Variable y(1);
   TBox box(2);
@@ -125,7 +125,7 @@ test03() {
 }
 
 bool
-test04() {
+fractional_boundary_singleton_respects_wrapping_precision_envelope() {
   Variable x(0);
   TBox box1(1);
   box1.add_constraint(2*x == 511);
@@ -160,7 +160,7 @@ test04() {
 }
 
 bool
-test05() {
+out_of_range_fractional_singleton_distinguishes_overflow_policies() {
   Variable x(0);
   TBox box1(1);
   box1.add_constraint(2*x == 18*256 + 511);
@@ -514,11 +514,11 @@ bool wrapping_no_variables_obeys_constant_guards() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
-  DO_TEST_F8(test02);
-  DO_TEST_F8(test03);
-  DO_TEST_F8(test04);
-  DO_TEST_F8(test05);
+  DO_TEST_F8(unsigned_byte_wrap_closes_full_residue_hull);
+  DO_TEST_F8(wrapped_value_guard_restricts_coordinate_residues);
+  DO_TEST_F8(relational_wrapped_guards_preserve_coordinate_enclosure);
+  DO_TEST_F8(fractional_boundary_singleton_respects_wrapping_precision_envelope);
+  DO_TEST_F8(out_of_range_fractional_singleton_distinguishes_overflow_policies);
   DO_TEST_F8(byte_interval_images);
   DO_TEST_F8(byte_unary_guards);
   DO_TEST_F8(byte_sparse_coordinates);

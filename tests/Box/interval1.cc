@@ -57,7 +57,7 @@ struct My_Interval {
 
 template<typename F>
 bool
-test01() {
+newton_iteration_encloses_square_root_of_two() {
   typename My_Interval<F>::interval_type x;
   x = 2;
   typename My_Interval<F>::interval_type two;
@@ -150,7 +150,7 @@ solve(const std::vector<N>& P,
 }
 
 template <typename N>
-bool test02() {
+bool interval_polynomial_solver_handles_quartic() {
   std::vector<N> P(4);
   // x^4 + 5*x^3 + 7*x^2 + 134*x + 1
   P[3] = 5;
@@ -163,7 +163,7 @@ bool test02() {
 }
 
 template <typename N>
-bool test03() {
+bool interval_polynomial_solver_handles_quadratic_roots() {
   std::vector<N> P(2);
   // x^2 - 1
   P[1] = 0;
@@ -174,7 +174,7 @@ bool test03() {
 }
 
 template <typename N>
-bool test04() {
+bool complex_interval_horner_evaluates_quadratic() {
   std::vector<N> P(2);
   // x^2 - 1
   P[1] = 0;
@@ -191,7 +191,7 @@ bool test04() {
 
 template<typename F>
 bool
-test05() {
+parse_decimal_interval_literal() {
   typename My_Interval<F>::interval_type x("123.00123");
   nout << "x = " << x << endl;
   return true;
@@ -200,7 +200,7 @@ test05() {
 #endif // Any supported native floating-point type.
 
 bool
-test06() {
+existential_disequality_removes_attained_endpoints() {
   Rational_Interval closed(mpq_class(0));
   closed.join_assign(mpq_class(2));
   Rational_Interval lower_open(closed);
@@ -233,7 +233,7 @@ test06() {
 }
 
 bool
-test07() {
+existential_disequality_preserves_unrepresentable_interior_hole() {
   Rational_Interval closed(mpq_class(0));
   closed.join_assign(mpq_class(2));
   Rational_Interval interior(closed);
@@ -262,7 +262,7 @@ test07() {
 }
 
 bool
-test08() {
+existential_disequality_requires_nonempty_witness_set() {
   const Rational_Interval empty(EMPTY);
   const Rational_Interval one(mpq_class(1));
   Rational_Interval no_witness(one);
@@ -291,7 +291,7 @@ Closed_Rational_Interval;
 
 template <typename I>
 bool
-test09() {
+existential_singleton_disequality_handles_scalar_and_alias() {
   const I one(mpq_class(1));
   I same(one);
   same.refine_existential(NOT_EQUAL, one);
@@ -308,7 +308,7 @@ test09() {
 }
 template <typename I>
 bool
-test10() {
+universal_singleton_disequality_handles_scalar_and_alias() {
   const I one(mpq_class(1));
   I same(one);
   same.refine_universal(NOT_EQUAL, one);
@@ -325,7 +325,7 @@ test10() {
 }
 
 bool
-test11() {
+universal_disequality_removes_fully_covered_interval() {
   Rational_Interval closed(mpq_class(0));
   closed.join_assign(mpq_class(2));
   Rational_Interval same(closed);
@@ -344,7 +344,7 @@ test11() {
 }
 
 bool
-test12() {
+universal_disequality_preserves_correct_endpoint_openness() {
   Rational_Interval closed(mpq_class(0));
   closed.join_assign(mpq_class(3));
   Rational_Interval left(mpq_class(-1));
@@ -389,7 +389,7 @@ test12() {
 }
 
 bool
-test13() {
+universal_disequality_takes_hull_of_remaining_pieces() {
   Rational_Interval closed(mpq_class(0));
   closed.join_assign(mpq_class(3));
   Rational_Interval interior(mpq_class(1));
@@ -417,7 +417,7 @@ test13() {
 
 template <typename F>
 bool
-test14() {
+directed_fused_products_enclose_exact_ulp_neighbors() {
   const F epsilon = std::numeric_limits<F>::epsilon();
   const F u = 1 + epsilon;
   mpq_class eps;
@@ -486,7 +486,7 @@ check_interval_context(const ITV& input, const From& context,
 }
 
 bool
-test15() {
+context_simplification_preserves_stricter_equal_endpoint() {
   typedef TBox::interval_type ITV;
   bool ok = true;
   // At an equal numeric endpoint, a closed context cannot replace a
@@ -544,7 +544,7 @@ test15() {
 }
 
 bool
-test16() {
+context_simplification_handles_touching_and_aliasing_intervals() {
   typedef TBox::interval_type ITV;
   bool ok = true;
   for (bool left_open : {false, true}) {
@@ -595,7 +595,7 @@ check_empty_interval_context(const ITV& input, const From& context) {
 }
 
 bool
-test17() {
+context_simplification_handles_empty_and_universe_policies() {
   typedef TBox::interval_type ITV;
   const ITV empty(EMPTY);
   const ITV universe(UNIVERSE);
@@ -1278,45 +1278,45 @@ bool explicit_slow_copy_factory_uses_existing_ownership_trait() {
 BEGIN_MAIN
 
 #if PPL_SUPPORTED_FLOAT
-  DO_TEST(test01<float>);
-  DO_TEST(test02<float>);
-  DO_TEST(test03<float>);
-  DO_TEST(test04<float>);
-  DO_TEST(test05<float>);
-  DO_TEST(test14<float>);
+  DO_TEST(newton_iteration_encloses_square_root_of_two<float>);
+  DO_TEST(interval_polynomial_solver_handles_quartic<float>);
+  DO_TEST(interval_polynomial_solver_handles_quadratic_roots<float>);
+  DO_TEST(complex_interval_horner_evaluates_quadratic<float>);
+  DO_TEST(parse_decimal_interval_literal<float>);
+  DO_TEST(directed_fused_products_enclose_exact_ulp_neighbors<float>);
 #endif // PPL_SUPPORTED_FLOAT
 
 #if PPL_SUPPORTED_DOUBLE
-  DO_TEST(test01<double>);
-  DO_TEST(test02<double>);
-  DO_TEST(test03<double>);
-  DO_TEST(test04<double>);
-  DO_TEST(test05<double>);
-  DO_TEST(test14<double>);
+  DO_TEST(newton_iteration_encloses_square_root_of_two<double>);
+  DO_TEST(interval_polynomial_solver_handles_quartic<double>);
+  DO_TEST(interval_polynomial_solver_handles_quadratic_roots<double>);
+  DO_TEST(complex_interval_horner_evaluates_quadratic<double>);
+  DO_TEST(parse_decimal_interval_literal<double>);
+  DO_TEST(directed_fused_products_enclose_exact_ulp_neighbors<double>);
 #endif // PPL_SUPPORTED_DOUBLE
 
 #if PPL_SUPPORTED_LONG_DOUBLE
-  DO_TEST(test01<long double>);
-  DO_TEST(test02<long double>);
-  DO_TEST(test03<long double>);
-  DO_TEST(test04<long double>);
-  DO_TEST(test05<long double>);
-  DO_TEST(test14<long double>);
+  DO_TEST(newton_iteration_encloses_square_root_of_two<long double>);
+  DO_TEST(interval_polynomial_solver_handles_quartic<long double>);
+  DO_TEST(interval_polynomial_solver_handles_quadratic_roots<long double>);
+  DO_TEST(complex_interval_horner_evaluates_quadratic<long double>);
+  DO_TEST(parse_decimal_interval_literal<long double>);
+  DO_TEST(directed_fused_products_enclose_exact_ulp_neighbors<long double>);
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09<Rational_Interval>);
-  DO_TEST(test09<Closed_Rational_Interval>);
-  DO_TEST(test10<Rational_Interval>);
-  DO_TEST(test10<Closed_Rational_Interval>);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
+  DO_TEST(existential_disequality_removes_attained_endpoints);
+  DO_TEST(existential_disequality_preserves_unrepresentable_interior_hole);
+  DO_TEST(existential_disequality_requires_nonempty_witness_set);
+  DO_TEST(existential_singleton_disequality_handles_scalar_and_alias<Rational_Interval>);
+  DO_TEST(existential_singleton_disequality_handles_scalar_and_alias<Closed_Rational_Interval>);
+  DO_TEST(universal_singleton_disequality_handles_scalar_and_alias<Rational_Interval>);
+  DO_TEST(universal_singleton_disequality_handles_scalar_and_alias<Closed_Rational_Interval>);
+  DO_TEST(universal_disequality_removes_fully_covered_interval);
+  DO_TEST(universal_disequality_preserves_correct_endpoint_openness);
+  DO_TEST(universal_disequality_takes_hull_of_remaining_pieces);
+  DO_TEST(context_simplification_preserves_stricter_equal_endpoint);
+  DO_TEST(context_simplification_handles_touching_and_aliasing_intervals);
+  DO_TEST(context_simplification_handles_empty_and_universe_policies);
 
   DO_TEST(rational_constraint_constant_build_histories);
   DO_TEST(integral_boundary_constraint_constant_build_histories);

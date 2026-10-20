@@ -26,7 +26,7 @@ namespace {
 // An unbounded NNC polyhedron in 4D but bounded in 2D
 // with strict inequality and closure points at the lower bound.
 bool
-test01() {
+strict_relational_halfspace_opens_derived_bounds() {
   Variable x(1);
   Variable y(2);
   Variable z(3);
@@ -62,7 +62,7 @@ test01() {
 // A bounded NNC polyhedron with strict inequalities
 // causing upper and lower bounds of the box to be open.
 bool
-test02() {
+strict_upper_bound_opens_derived_opposite_endpoint() {
   Variable x(0);
   Variable y(1);
 
@@ -94,7 +94,7 @@ test02() {
 
 // An empty polyhedron in 2D defined using strict constraints.
 bool
-test03() {
+contradictory_strict_polyhedron_converts_to_empty_box() {
   Variable x(0);
   Variable y(1);
   NNC_Polyhedron ph(2);
@@ -302,9 +302,9 @@ simplex_pending_closed_contradiction_with_strict_frame() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(strict_relational_halfspace_opens_derived_bounds);
+  DO_TEST(strict_upper_bound_opens_derived_opposite_endpoint);
+  DO_TEST(contradictory_strict_polyhedron_converts_to_empty_box);
   DO_TEST(simplex_open_affine_segment);
   DO_TEST(simplex_strict_triangle);
   DO_TEST(simplex_mixed_open_parallelogram);

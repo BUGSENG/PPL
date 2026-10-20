@@ -47,7 +47,7 @@ Unsigned_Integer_Closed_Interval;
 typedef Box<Unsigned_Integer_Closed_Interval> UILL_Box;
 
 bool
-test01() {
+unsigned_interval_equality_transfers_positive_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -426,7 +426,7 @@ unsigned_sequential_box_filters() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(unsigned_interval_equality_transfers_positive_lower_bound);
   DO_TEST(unsigned_upper_rounding);
   DO_TEST(unsigned_lower_rounding);
   DO_TEST(unsigned_equality_rounding);

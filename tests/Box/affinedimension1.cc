@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+upper_bounded_coordinates_preserve_full_affine_dimension() {
   Variable x(0);
   Variable y(1);
 
@@ -48,7 +48,7 @@ test01() {
 }
 
 bool
-test02() {
+free_axes_and_one_sided_bounds_preserve_full_rank() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -75,7 +75,7 @@ test02() {
 }
 
 bool
-test03() {
+fixed_coordinate_reduces_affine_dimension() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -102,7 +102,7 @@ test03() {
 }
 
 bool
-test04() {
+opposing_bounds_fix_one_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -126,7 +126,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_box_has_zero_affine_dimension() {
   TBox box(2, EMPTY);
 
   print_constraints(box, "*** box ***");
@@ -144,7 +144,7 @@ test05() {
 }
 
 bool
-test06() {
+universe_has_full_affine_dimension() {
   TBox box(2);
 
   print_constraints(box, "*** box ***");
@@ -162,7 +162,7 @@ test06() {
 }
 
 bool
-test07() {
+fully_fixed_coordinates_have_zero_affine_dimension() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -191,7 +191,7 @@ test07() {
 }
 
 bool
-test08() {
+two_fixed_axes_leave_three_affine_dimensions() {
   Variable A(0);
   Variable B(1);
   Variable D(3);
@@ -217,7 +217,7 @@ test08() {
 }
 
 bool
-test09() {
+two_dimensional_singleton_has_zero_affine_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -240,7 +240,7 @@ test09() {
 }
 
 bool
-test10() {
+high_dimensional_empty_box_has_zero_affine_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -261,7 +261,7 @@ test10() {
 }
 
 bool
-test11() {
+zero_dimensional_universe_has_zero_affine_dimension() {
   TBox box(0, UNIVERSE);
 
   const dimension_type affine_dim = box.affine_dimension();
@@ -274,17 +274,17 @@ test11() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(upper_bounded_coordinates_preserve_full_affine_dimension);
+  DO_TEST(free_axes_and_one_sided_bounds_preserve_full_rank);
+  DO_TEST(fixed_coordinate_reduces_affine_dimension);
+  DO_TEST(opposing_bounds_fix_one_coordinate);
+  DO_TEST(empty_box_has_zero_affine_dimension);
+  DO_TEST(universe_has_full_affine_dimension);
+  DO_TEST(fully_fixed_coordinates_have_zero_affine_dimension);
+  DO_TEST(two_fixed_axes_leave_three_affine_dimensions);
+  DO_TEST(two_dimensional_singleton_has_zero_affine_dimension);
+  DO_TEST(high_dimensional_empty_box_has_zero_affine_dimension);
+  DO_TEST(zero_dimensional_universe_has_zero_affine_dimension);
 END_MAIN
 
 

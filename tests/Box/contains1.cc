@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+contradictory_box_does_not_contain_universe() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -50,7 +50,7 @@ test01() {
 }
 
 bool
-test02() {
+zero_dimensional_universe_contains_empty_box() {
   TBox box1;
   TBox box2(0, EMPTY);
 
@@ -68,7 +68,7 @@ test02() {
 }
 
 bool
-test03() {
+empty_box_contains_empty_box() {
   TBox box1(0, EMPTY);
   TBox box2(0, EMPTY);
 
@@ -86,7 +86,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_containment_between_different_dimensions() {
   Variable x(0);
   Variable y(1);
 
@@ -108,7 +108,7 @@ test04() {
 }
 
 bool
-test05() {
+identical_coordinate_bounds_contain_each_other() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -137,7 +137,7 @@ test05() {
 }
 
 bool
-test06() {
+unbounded_axis_contains_fixed_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -332,12 +332,12 @@ qualified_swap_preserves_independent_copies() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(contradictory_box_does_not_contain_universe);
+  DO_TEST(zero_dimensional_universe_contains_empty_box);
+  DO_TEST(empty_box_contains_empty_box);
+  DO_TEST(reject_containment_between_different_dimensions);
+  DO_TEST(identical_coordinate_bounds_contain_each_other);
+  DO_TEST(unbounded_axis_contains_fixed_axis);
   DO_TEST(strict_containment_coordinate_witnesses);
   DO_TEST(strict_containment_equal_closures);
   DO_TEST(strict_containment_opposing_open_faces);

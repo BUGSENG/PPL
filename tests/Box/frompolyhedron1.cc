@@ -27,7 +27,7 @@ namespace {
 // The half-space x >= y has an unbounded projection on both coordinates.
 // Its bounding box is the xy plane - the universal polyhedron.
 bool
-test01() {
+relational_halfspace_has_universe_coordinate_hull() {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2);
@@ -52,7 +52,7 @@ test01() {
 // A non-bounded closed polyhedron in 2D consisting of a wedge bounded
 // by y >= 0 and x >= y.
 bool
-test02() {
+nonnegative_wedge_implies_coordinate_lower_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -80,7 +80,7 @@ test02() {
 
 // A bounded non-rectangular closed polyhedron in 2D.
 bool
-test03() {
+bounded_polygon_implies_fractional_coordinate_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -111,7 +111,7 @@ test03() {
 
 // An unbounded closed polyhedron in 4D but bounded in 2D.
 bool
-test04() {
+partially_bounded_polyhedron_preserves_free_axis() {
   Variable x(1);
   Variable y(2);
   Variable z(3);
@@ -145,7 +145,7 @@ test04() {
 
 // This is the universal, 2-dimensional closed polyhedron.
 bool
-test05() {
+convert_positive_dimensional_polyhedron_universe() {
   C_Polyhedron ph(2);
 
   TBox pbox(ph, POLYNOMIAL_COMPLEXITY);
@@ -166,7 +166,7 @@ test05() {
 
 // A zero-dimensional closed polyhedron.
 bool
-test06() {
+convert_zero_dimensional_polyhedron_universe() {
   C_Polyhedron ph;
 
   TBox pbox(ph, POLYNOMIAL_COMPLEXITY);
@@ -187,7 +187,7 @@ test06() {
 
 // An empty closed polyhedron in 2D.
 bool
-test07() {
+convert_empty_positive_dimensional_polyhedron() {
   C_Polyhedron ph(2, EMPTY);
 
   TBox pbox(ph, POLYNOMIAL_COMPLEXITY);
@@ -208,7 +208,7 @@ test07() {
 
 // A bounded polyhedron that is a single point.
 bool
-test08() {
+convert_polyhedral_singleton() {
   Variable x(0);
   Variable y(1);
 
@@ -236,7 +236,7 @@ test08() {
 
 // A unit square closed polyhedron.
 bool
-test09() {
+convert_unit_square_polyhedron() {
   Variable x(0);
   Variable y(1);
 
@@ -270,7 +270,7 @@ test09() {
 
 // A bounded rectangular closed polyhedron;
 bool
-test10() {
+convert_rectangle_after_generator_materialization() {
   Variable x(0);
   Variable y(1);
 
@@ -303,7 +303,7 @@ test10() {
 
 // A bounded polyhedron having redundant constraints.
 bool
-test11() {
+redundant_polyhedral_equalities_fix_singleton() {
   Variable x(0);
   Variable y(1);
 
@@ -333,7 +333,7 @@ test11() {
 }
 
 bool
-test12() {
+simplex_and_generator_conversions_agree_on_rational_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -365,7 +365,7 @@ test12() {
 }
 
 bool
-test13() {
+convert_one_dimensional_empty_polyhedron() {
   C_Polyhedron ph(1, EMPTY);
 
   TBox box(ph);
@@ -382,7 +382,7 @@ test13() {
 }
 
 bool
-test14() {
+large_sparse_polyhedron_enclosures_preserve_literal_witnesses() {
   Variable X01(0);
   Variable X02(1);
   Variable X03(2);
@@ -699,20 +699,20 @@ cyclic_finite_seed_enclosure() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST_F8(test12);
-  DO_TEST(test13);
-  DO_TEST_F64(test14);
+  DO_TEST(relational_halfspace_has_universe_coordinate_hull);
+  DO_TEST(nonnegative_wedge_implies_coordinate_lower_bounds);
+  DO_TEST(bounded_polygon_implies_fractional_coordinate_bounds);
+  DO_TEST(partially_bounded_polyhedron_preserves_free_axis);
+  DO_TEST(convert_positive_dimensional_polyhedron_universe);
+  DO_TEST(convert_zero_dimensional_polyhedron_universe);
+  DO_TEST(convert_empty_positive_dimensional_polyhedron);
+  DO_TEST(convert_polyhedral_singleton);
+  DO_TEST(convert_unit_square_polyhedron);
+  DO_TEST(convert_rectangle_after_generator_materialization);
+  DO_TEST(redundant_polyhedral_equalities_fix_singleton);
+  DO_TEST_F8(simplex_and_generator_conversions_agree_on_rational_bounds);
+  DO_TEST(convert_one_dimensional_empty_polyhedron);
+  DO_TEST_F64(large_sparse_polyhedron_enclosures_preserve_literal_witnesses);
   DO_TEST(affine_rectangle_pending_constraints);
   DO_TEST(affine_rectangle_generator_histories);
   DO_TEST(cyclic_propagation_enclosure);

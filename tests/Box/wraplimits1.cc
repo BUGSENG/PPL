@@ -38,7 +38,7 @@ Rational_Interval quadrant(Bounded_Integer_Type_Width width,
   return result;
 }
 
-bool test01() {
+bool integer_width_and_overflow_policies_preserve_exact_residue_limits() {
   const Variable A(0);
   const Variables_Set vars(A);
   for (auto width : {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}) {
@@ -83,7 +83,7 @@ bool test01() {
   return true;
 }
 
-bool test02() {
+bool configured_interval_limits_and_empty_variable_set_are_portable() {
   const Variable A(0);
   for (auto width : {BITS_8, BITS_16, BITS_32, BITS_64}) {
     for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
@@ -587,8 +587,8 @@ bool exact_period_public_box_constraint_refinements_keep_literal_ranges() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(integer_width_and_overflow_policies_preserve_exact_residue_limits);
+  DO_TEST(configured_interval_limits_and_empty_variable_set_are_portable);
   DO_TEST(integer_wrap_native_translated_cells);
   DO_TEST(integer_wrap_gmp_translated_cells);
   DO_TEST(integer_wrap_native_discontinuity_witnesses);

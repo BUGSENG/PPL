@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+expand_universe_with_unconstrained_axis() {
   Variable A(0);
 
   TBox box(3);
@@ -43,7 +43,7 @@ test01() {
 }
 
 bool
-test02() {
+expand_empty_shape_preserves_emptiness() {
   //  Variable A(0);
   Variable B(1);
 
@@ -63,7 +63,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_expansion_preserves_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -88,7 +88,7 @@ test03() {
 }
 
 bool
-test04() {
+expand_empty_shape_with_recorded_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -110,7 +110,7 @@ test04() {
 }
 
 bool
-test05() {
+duplicate_nonnegative_axis_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -134,7 +134,7 @@ test05() {
 }
 
 bool
-test06() {
+duplicate_axis_into_two_new_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -160,7 +160,7 @@ test06() {
 }
 
 bool
-test07() {
+expand_bounded_and_fixed_axes_successively() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -194,7 +194,7 @@ test07() {
 }
 
 bool
-test08() {
+expand_empty_bounded_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -219,12 +219,12 @@ test08() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(expand_universe_with_unconstrained_axis);
+  DO_TEST(expand_empty_shape_preserves_emptiness);
+  DO_TEST(zero_expansion_preserves_constraints);
+  DO_TEST(expand_empty_shape_with_recorded_constraints);
+  DO_TEST(duplicate_nonnegative_axis_constraints);
+  DO_TEST(duplicate_axis_into_two_new_coordinates);
+  DO_TEST(expand_bounded_and_fixed_axes_successively);
+  DO_TEST(expand_empty_bounded_axis);
 END_MAIN

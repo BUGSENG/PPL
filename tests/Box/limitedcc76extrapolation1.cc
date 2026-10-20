@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+zero_dimensional_limited_extrapolation_is_identity() {
   TBox box1(0);
   TBox box2(0);
   Constraint_System cs;
@@ -45,7 +45,7 @@ test01() {
 }
 
 bool
-test02() {
+fixed_axis_survives_affine_dimension_growth() {
   Variable A(0);
   Variable B(1);
 
@@ -76,7 +76,7 @@ test02() {
 }
 
 bool
-test03() {
+default_stop_point_and_limit_bound_both_axes() {
   Variable x(0);
   Variable y(1);
 
@@ -114,7 +114,7 @@ test03() {
 }
 
 bool
-test04() {
+satisfied_unary_limit_caps_expanding_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -150,7 +150,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_history_ignores_unsatisfied_limits() {
   Variable x(0);
   Variable y(1);
 
@@ -182,7 +182,7 @@ test05() {
 }
 
 bool
-test06() {
+limited_extrapolation_of_empty_boxes_stays_empty() {
   Variable x(0);
   Variable y(1);
 
@@ -210,7 +210,7 @@ test06() {
 }
 
 bool
-test07() {
+reject_limited_extrapolation_between_different_dimensions() {
   Variable y(1);
 
   TBox box1(1);
@@ -236,7 +236,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_limit_system_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -269,7 +269,7 @@ test08() {
 }
 
 bool
-test09() {
+strict_satisfied_limit_preserves_open_endpoint() {
   Variable x(0);
   Variable y(1);
 
@@ -303,13 +303,13 @@ test09() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(zero_dimensional_limited_extrapolation_is_identity);
+  DO_TEST(fixed_axis_survives_affine_dimension_growth);
+  DO_TEST(default_stop_point_and_limit_bound_both_axes);
+  DO_TEST(satisfied_unary_limit_caps_expanding_axis);
+  DO_TEST(empty_history_ignores_unsatisfied_limits);
+  DO_TEST(limited_extrapolation_of_empty_boxes_stays_empty);
+  DO_TEST(reject_limited_extrapolation_between_different_dimensions);
+  DO_TEST(reject_limit_system_outside_space);
+  DO_TEST(strict_satisfied_limit_preserves_open_endpoint);
 END_MAIN
