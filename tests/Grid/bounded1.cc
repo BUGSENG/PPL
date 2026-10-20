@@ -371,6 +371,115 @@ leading_parameter_makes_grid_unbounded() {
   return ok;
 }
 
+
+// Distinct residues modulo m cannot have a common real representative:
+// A=s+km and A=s+1+jm would imply (k-j)m=1, impossible for m>1.
+// Query boundedness first so that it must discover, rather than inherit,
+// the empty result of the pending congruence intersection.
+bool
+inconsistent_residues_are_bounded_before_empty_cache_update() {
+  const Variable A(0);
+  for (const int modulus : {2, 3, 5}) {
+    for (const int shift : {-4, -1, 0, 3}) {
+      for (const dimension_type dimension : {1U, 2U, 4U}) {
+        Grid grid(dimension);
+        grid.add_congruence((A %= shift) / modulus);
+        grid.add_congruence((A %= shift + 1) / modulus);
+        if (!grid.is_bounded() || !grid.is_empty() || !grid.OK()) {
+          nout << "modulus=" << modulus << " shift=" << shift
+               << " dimension=" << dimension << endl;
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+copied_inconsistent_residues_resolve_independently() {
+  const Variable A(0), B(1);
+  for (const int modulus : {2, 3, 5}) {
+    for (const int shift : {-4, -1, 0, 3}) {
+      Grid source(2);
+      source.add_congruence((A - 2*B %= shift) / modulus);
+      source.add_congruence((A - 2*B %= shift + 1) / modulus);
+      Grid copied(source);
+      Grid assigned(2);
+      assigned = source;
+      if (!copied.is_bounded() || !assigned.is_bounded()
+          || !source.is_bounded() || !copied.is_empty()
+          || !assigned.is_empty() || !source.is_empty())
+        return false;
+      copied.add_grid_generator(grid_point(A + B));
+      Grid expected(2, EMPTY);
+      expected.add_grid_generator(grid_point(A + B));
+      if (copied != expected || !assigned.is_empty() || !source.is_empty())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+inconsistent_affine_equalities_are_bounded_before_empty_cache_update() {
+  const Variable A(0), B(1);
+  for (const int shift : {-4, -1, 0, 3}) {
+    for (const dimension_type dimension : {2U, 3U, 4U}) {
+      Grid grid(dimension);
+      grid.add_congruence((2*A - 3*B == shift) / 0);
+      grid.add_congruence((2*A - 3*B == shift + 1) / 0);
+      if (!grid.is_bounded() || !grid.is_empty() || !grid.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+// The intersection e=s (mod m) with e=s (mod 2m) is e=s (mod 2m).
+// It has infinitely many points, even in one dimension; empty and singleton
+// results must not be inferred merely because generators need rebuilding.
+bool
+compatible_residue_intersections_remain_unbounded() {
+  const Variable A(0), B(1);
+  for (const int modulus : {2, 3, 5}) {
+    for (const int shift : {-4, -1, 0, 3}) {
+      Grid grid(2);
+      grid.add_congruence((A - 2*B %= shift) / modulus);
+      grid.add_congruence((A - 2*B %= shift) / (2*modulus));
+      Grid expected(2);
+      expected.add_congruence((A - 2*B %= shift) / (2*modulus));
+      if (grid.is_bounded() || grid.is_empty() || grid != expected)
+        return false;
+      grid.add_congruence((A - 2*B %= shift + 1) / modulus);
+      if (!grid.is_bounded() || !grid.is_empty())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+lazy_affine_singletons_are_bounded() {
+  for (const dimension_type dimension : {1U, 2U, 4U}) {
+    for (const int shift : {-4, -1, 0, 3}) {
+      Grid grid(dimension);
+      Linear_Expression numerator;
+      numerator.set_space_dimension(dimension);
+      for (dimension_type i = 0; i != dimension; ++i) {
+        const int value = shift + static_cast<int>(i);
+        grid.add_congruence((2*Variable(i) == value) / 0);
+        numerator += value*Variable(i);
+      }
+      Grid expected(dimension, EMPTY);
+      expected.add_grid_generator(grid_point(numerator, 2));
+      if (!grid.is_bounded() || grid.is_empty() || grid != expected)
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -387,4 +496,9 @@ BEGIN_MAIN
   DO_TEST(six_dimensional_singleton_is_bounded);
   DO_TEST(duplicate_points_still_form_bounded_singleton);
   DO_TEST(leading_parameter_makes_grid_unbounded);
+  DO_TEST(inconsistent_residues_are_bounded_before_empty_cache_update);
+  DO_TEST(copied_inconsistent_residues_resolve_independently);
+  DO_TEST(inconsistent_affine_equalities_are_bounded_before_empty_cache_update);
+  DO_TEST(compatible_residue_intersections_remain_unbounded);
+  DO_TEST(lazy_affine_singletons_are_bounded);
 END_MAIN
