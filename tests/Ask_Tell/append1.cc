@@ -63,7 +63,7 @@ remove_dimensions(DEF_Formula& f, const Variables_Set& to_remove) {
 
 namespace {
 
-bool test01() {
+bool display_the_join_of_finite_conjunctive_formulas() {
   Variable X(0);
   Variable Y(1);
   Variable Z(2);
@@ -96,7 +96,7 @@ bool test01() {
 }
 
 bool
-test02() {
+append_groundness_fixpoint_relates_result_to_both_inputs() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -172,7 +172,7 @@ test02() {
 }
 
 bool
-test03() {
+compute_the_polyhedral_append_length_fixpoint() {
   typedef Pointset_Ask_Tell<C_Polyhedron> AT;
 
   Variable A(0);
@@ -258,7 +258,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(display_the_join_of_finite_conjunctive_formulas);
+  DO_TEST(append_groundness_fixpoint_relates_result_to_both_inputs);
+  DO_TEST(compute_the_polyhedral_append_length_fixpoint);
 END_MAIN
