@@ -1362,6 +1362,197 @@ bounded_redundant_signed_equalities() {
   return check_bounded_residue_history(Bounded_Residue_Model::REDUNDANT_ROW);
 }
 
+// All variables and parameters are nonnegative integers. The only active
+// row is 2*A = rhs: odd rhs is impossible, while even rhs fixes A=rhs/2.
+// Every other ordinary variable is unused and therefore has minimum zero.
+bool
+check_fixed_parity_problem(PIP_Problem& problem, int rhs) {
+  const bool expected_feasible = rhs % 2 == 0;
+  if (problem.solve() != (expected_feasible
+                         ? OPTIMIZED_PIP_PROBLEM : UNFEASIBLE_PIP_PROBLEM)
+      || problem.is_satisfiable() != expected_feasible || !problem.OK()) {
+    return false;
+  }
+  const PIP_Tree tree = problem.optimizing_solution();
+  if (!expected_feasible) {
+    return tree == nullptr && problem.solution() == nullptr;
+  }
+  if (tree == nullptr || !tree->OK()) {
+    return false;
+  }
+  const Variables_Set& parameters = problem.parameter_space_dimensions();
+  std::vector<Variable> variables;
+  for (dimension_type i = 0; i < problem.space_dimension(); ++i) {
+    if (parameters.count(i) == 0) {
+      variables.push_back(Variable(i));
+    }
+  }
+  // Parameters are genuinely unused; three independent nonnegative
+  // assignments must all give the same literal lexicographic minimum.
+  for (const int value : {0, 2, 7}) {
+    std::vector<Coefficient> input(problem.space_dimension(), Coefficient(0));
+    for (const auto parameter : parameters) {
+      input[parameter] = value;
+    }
+    std::vector<Coefficient> answer(variables.size());
+    if (!history_tree_values(tree, input, variables, answer)
+        || answer.empty() || answer[0] != rhs / 2) {
+      return false;
+    }
+    for (std::size_t i = 1; i < answer.size(); ++i) {
+      if (answer[i] != 0) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+cached_odd_and_even_parity_queries_preserve_solved_status() {
+  const Variable A(0);
+  for (int rhs = 0; rhs <= 7; ++rhs) {
+    PIP_Problem problem(1);
+    problem.add_constraint(2*A == rhs);
+    // The first query performs lazy solving; the second uses its cache.
+    if (problem.is_satisfiable() != (rhs % 2 == 0)
+        || problem.is_satisfiable() != (rhs % 2 == 0)
+        || !check_fixed_parity_problem(problem, rhs)
+        || !check_fixed_parity_problem(problem, rhs)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+unused_appended_dimensions_preserve_odd_parity_infeasibility() {
+  const Variable A(0);
+  const std::array<std::array<unsigned, 2>, 3> additions = {{
+    {{2, 0}}, {{0, 2}}, {{2, 2}}
+  }};
+  for (int rhs = 0; rhs <= 7; ++rhs) {
+    for (const auto& added : additions) {
+      PIP_Problem problem(1);
+      problem.add_constraint(2*A == rhs);
+      if (!check_fixed_parity_problem(problem, rhs)) {
+        return false;
+      }
+      problem.add_space_dimensions_and_embed(added[0], added[1]);
+      Variables_Set expected_parameters;
+      for (unsigned i = 0; i < added[1]; ++i) {
+        expected_parameters.insert(Variable(1 + added[0] + i));
+      }
+      if (problem.space_dimension() != 1 + added[0] + added[1]
+          || problem.parameter_space_dimensions() != expected_parameters
+          || !check_fixed_parity_problem(problem, rhs)) {
+        return false;
+      }
+      // A no-op embedding must preserve both cached outcomes too.
+      problem.add_space_dimensions_and_embed(0, 0);
+      if (!check_fixed_parity_problem(problem, rhs)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+fresh_unused_parameter_promotion_preserves_odd_parity_infeasibility() {
+  const Variable A(0), B(1), C(2);
+  for (int rhs = 0; rhs <= 7; ++rhs) {
+    PIP_Problem problem(1);
+    problem.add_constraint(2*A == rhs);
+    if (!check_fixed_parity_problem(problem, rhs)) {
+      return false;
+    }
+    // B and C are appended after solving and have not been processed.
+    // A remains an ordinary variable throughout this valid history.
+    problem.add_space_dimensions_and_embed(2, 0);
+    problem.add_to_parameter_space_dimensions(Variables_Set(B));
+    problem.add_to_parameter_space_dimensions(Variables_Set(B));
+    problem.add_to_parameter_space_dimensions(Variables_Set());
+    problem.add_to_parameter_space_dimensions(Variables_Set(C));
+    const Variables_Set expected_parameters(B, C);
+    if (problem.parameter_space_dimensions() != expected_parameters
+        || !check_fixed_parity_problem(problem, rhs)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+additional_compatible_rows_cannot_revive_odd_parity_problems() {
+  const Variable A(0);
+  for (int rhs = 0; rhs <= 7; ++rhs) {
+    PIP_Problem problem(1);
+    problem.add_constraint(2*A == rhs);
+    if (!check_fixed_parity_problem(problem, rhs)) {
+      return false;
+    }
+    problem.add_constraint(A >= 0);
+    if (!check_fixed_parity_problem(problem, rhs)) {
+      return false;
+    }
+    Constraint_System compatible;
+    compatible.insert(A <= 8);
+    compatible.insert(2*A >= 0);
+    problem.add_constraints(compatible);
+    if (!check_fixed_parity_problem(problem, rhs)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+copied_assigned_and_swapped_infeasibility_is_independent_of_clear() {
+  const Variable A(0), B(1);
+  for (const int odd : {1, 3, 7}) {
+    PIP_Problem source(1);
+    source.add_constraint(2*A == odd);
+    if (!check_fixed_parity_problem(source, odd)) {
+      return false;
+    }
+    PIP_Problem copied(source);
+    PIP_Problem assigned(1);
+    assigned.add_constraint(A == 2);
+    if (!check_fixed_parity_problem(assigned, 4)) {
+      return false;
+    }
+    assigned = source;
+    copied.add_space_dimensions_and_embed(1, 0);
+    copied.add_to_parameter_space_dimensions(Variables_Set(B));
+    assigned.add_constraint(A <= 8);
+    if (!check_fixed_parity_problem(copied, odd)
+        || !check_fixed_parity_problem(assigned, odd)) {
+      return false;
+    }
+    PIP_Problem feasible(1);
+    feasible.add_constraint(2*A == 6);
+    if (!check_fixed_parity_problem(feasible, 6)) {
+      return false;
+    }
+    swap(assigned, feasible);
+    if (!check_fixed_parity_problem(assigned, 6)
+        || !check_fixed_parity_problem(feasible, odd)) {
+      return false;
+    }
+    feasible.clear();
+    feasible.add_space_dimensions_and_embed(1, 0);
+    feasible.add_constraint(2*A == 4);
+    if (!check_fixed_parity_problem(feasible, 4)
+        || !check_fixed_parity_problem(source, odd)
+        || !check_fixed_parity_problem(copied, odd)
+        || !check_fixed_parity_problem(assigned, 6)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1412,4 +1603,9 @@ BEGIN_MAIN
   DO_TEST(bounded_signed_and_upper_rows);
   DO_TEST(bounded_equality_slack_regions);
   DO_TEST(bounded_redundant_signed_equalities);
+  DO_TEST(cached_odd_and_even_parity_queries_preserve_solved_status);
+  DO_TEST(unused_appended_dimensions_preserve_odd_parity_infeasibility);
+  DO_TEST(fresh_unused_parameter_promotion_preserves_odd_parity_infeasibility);
+  DO_TEST(additional_compatible_rows_cannot_revive_odd_parity_problems);
+  DO_TEST(copied_assigned_and_swapped_infeasibility_is_independent_of_clear);
 END_MAIN
