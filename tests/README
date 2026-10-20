@@ -59,7 +59,18 @@ demonstrate coverage of that behavior on that platform.
 
 Keep coverage gaps visible when they concern an inactive build choice,
 a private helper without enabled callers, or an invalid-state diagnostic.
-Do not manufacture inconsistent objects just to execute such code.
+Do not manufacture inconsistent domains just to execute numerical operations.
+A consistency checker can be tested directly when its contract defines the
+rejection: keep every component a valid object, check the documented relation
+between components, and restore consistency before any further operation.
+For example, a valid Bit_Row can contain a bit outside its Bit_Matrix's
+declared width.  Exercise only the matrix checker until that bit is removed.
+Likewise, test a standalone status predicate without installing contradictory
+assertions in a domain.  Capture expected diagnostics and restore the stream
+buffer even if an exception occurs.  Use PPL_NDEBUG when selecting expected
+library diagnostics: the public header restores the client's NDEBUG after
+processing the configured library headers.  Such predicate tests do not
+demonstrate that ordinary domain operations can produce the rejected state.
 README.configure explains how to measure coverage and distinguish these
 cases from missing tests of supported behavior.
 
