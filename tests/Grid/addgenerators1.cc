@@ -207,6 +207,107 @@ empty_recycled_generators_preserve_zero_dimensional_universe() {
   return ok;
 }
 
+
+// Inconsistent pending residues denote the empty set before it is cached as
+// empty. Adding one point must therefore produce that singleton; a parameter
+// or line still cannot seed an empty grid. These use only ordinary public
+// mutators and do not read or alter the cache flags.
+bool
+point_insertion_resolves_pending_residue_contradictions() {
+  const Variable A(0), B(1);
+  for (const int modulus : {2, 3, 5}) {
+    for (const int shift : {-4, -1, 0, 3}) {
+      for (const int divisor : {1, 2, 3}) {
+        Grid grid(2);
+        grid.add_congruence((A - 2*B %= shift) / modulus);
+        grid.add_congruence((A - 2*B %= shift + 1) / modulus);
+        const Grid_Generator seed = grid_point((shift + 2)*A - B, divisor);
+        grid.add_grid_generator(seed);
+        Grid expected(2, EMPTY);
+        expected.add_grid_generator(seed);
+        if (grid != expected || grid.is_empty() || !grid.is_bounded()
+            || !grid.OK())
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+parameter_insertion_rejects_pending_residue_contradictions() {
+  const Variable A(0), B(1);
+  for (const int modulus : {2, 3, 5}) {
+    for (const int shift : {-4, -1, 0, 3}) {
+      Grid grid(2);
+      grid.add_congruence((A - 2*B %= shift) / modulus);
+      grid.add_congruence((A - 2*B %= shift + 1) / modulus);
+      bool rejected = false;
+      try {
+        grid.add_grid_generator(parameter(A + B, 2));
+      }
+      catch (const std::invalid_argument&) {
+        rejected = true;
+      }
+      if (!rejected || !grid.is_empty() || !grid.OK())
+        return false;
+      grid.add_grid_generator(grid_point(A - B, 3));
+      Grid expected(2, EMPTY);
+      expected.add_grid_generator(grid_point(A - B, 3));
+      if (grid != expected)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+line_insertion_rejects_pending_residue_contradictions() {
+  const Variable A(0), B(1);
+  for (const int modulus : {2, 3, 5}) {
+    for (const int shift : {-4, -1, 0, 3}) {
+      Grid grid(2);
+      grid.add_congruence((A - 2*B %= shift) / modulus);
+      grid.add_congruence((A - 2*B %= shift + 1) / modulus);
+      bool rejected = false;
+      try {
+        grid.add_grid_generator(grid_line(A + B));
+      }
+      catch (const std::invalid_argument&) {
+        rejected = true;
+      }
+      if (!rejected || !grid.is_empty() || !grid.OK())
+        return false;
+      grid.add_grid_generator(grid_point(A - B));
+      Grid expected(2, EMPTY);
+      expected.add_grid_generator(grid_point(A - B));
+      if (grid != expected)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+point_insertion_preserves_a_nonempty_pending_lattice() {
+  const Variable A(0), B(1);
+  for (const int modulus : {2, 3, 5}) {
+    for (const int shift : {-4, -1, 0, 3}) {
+      Grid grid(2);
+      grid.add_congruence((A - 2*B %= shift) / modulus);
+      grid.add_congruence((A - 2*B %= shift) / (2*modulus));
+      // This seed already belongs to e=shift (mod 2m). Its insertion
+      // must keep the complete lattice, rather than replace it by a point.
+      grid.add_grid_generator(grid_point(shift*A));
+      Grid expected(2);
+      expected.add_congruence((A - 2*B %= shift) / (2*modulus));
+      if (grid != expected || grid.is_bounded() || grid.is_empty())
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -218,4 +319,8 @@ BEGIN_MAIN
   DO_TEST(zero_dimensional_universe_generators_preserve_universe);
   DO_TEST(normalize_divisors_when_parameter_precedes_point);
   DO_TEST(empty_recycled_generators_preserve_zero_dimensional_universe);
+  DO_TEST(point_insertion_resolves_pending_residue_contradictions);
+  DO_TEST(parameter_insertion_rejects_pending_residue_contradictions);
+  DO_TEST(line_insertion_rejects_pending_residue_contradictions);
+  DO_TEST(point_insertion_preserves_a_nonempty_pending_lattice);
 END_MAIN
