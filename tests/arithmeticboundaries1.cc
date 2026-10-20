@@ -227,6 +227,150 @@ bool unsigned_full_width_modulus() {
     && unsigned_modulus_identity<unsigned long long>();
 }
 
+// The raw native interface uses the production transparent policy. All
+// literals and results below fit even the smallest supported native integer;
+// unchecked arithmetic is never asked to overflow or divide by zero.
+template <typename Raw, unsigned Operation>
+bool transparent_binary_native_cells() {
+  const int lower = std::numeric_limits<Raw>::is_signed ? -5 : 0;
+  for (int x = lower; x <= 10; ++x) {
+    for (int y = lower; y <= 10; ++y) {
+      if (Operation == 1 && !std::numeric_limits<Raw>::is_signed && x < y)
+        continue;
+      const int exact = Operation == 0 ? x+y : Operation == 1 ? x-y : x*y;
+      for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+        for (unsigned alias = 0; alias != 3; ++alias) {
+          Raw left = static_cast<Raw>(x), right = static_cast<Raw>(y);
+          Raw separate = Raw(17);
+          Raw& output = alias == 1 ? left : alias == 2 ? right : separate;
+          const Result status = Operation == 0
+            ? add_assign_r(output, left, right, direction)
+            : Operation == 1 ? sub_assign_r(output, left, right, direction)
+                             : mul_assign_r(output, left, right, direction);
+          if (status != V_EQ || exact_integer(output) != exact
+              || (alias != 1 && exact_integer(left) != x)
+              || (alias != 2 && exact_integer(right) != y))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+template <unsigned Operation>
+bool transparent_signed_binary_family() {
+  return transparent_binary_native_cells<signed char, Operation>()
+    && transparent_binary_native_cells<short, Operation>()
+    && transparent_binary_native_cells<int, Operation>()
+    && transparent_binary_native_cells<long, Operation>()
+    && transparent_binary_native_cells<long long, Operation>();
+}
+template <unsigned Operation>
+bool transparent_unsigned_binary_family() {
+  return transparent_binary_native_cells<unsigned char, Operation>()
+    && transparent_binary_native_cells<unsigned short, Operation>()
+    && transparent_binary_native_cells<unsigned int, Operation>()
+    && transparent_binary_native_cells<unsigned long, Operation>()
+    && transparent_binary_native_cells<unsigned long long, Operation>();
+}
+
+bool transparent_signed_addition_preserves_alias_and_source_contracts() {
+  return transparent_signed_binary_family<0>();
+}
+bool transparent_signed_subtraction_preserves_alias_and_source_contracts() {
+  return transparent_signed_binary_family<1>();
+}
+bool transparent_signed_multiplication_preserves_alias_and_source_contracts() {
+  return transparent_signed_binary_family<2>();
+}
+bool transparent_unsigned_addition_preserves_alias_and_source_contracts() {
+  return transparent_unsigned_binary_family<0>();
+}
+bool transparent_unsigned_subtraction_preserves_alias_and_source_contracts() {
+  return transparent_unsigned_binary_family<1>();
+}
+bool transparent_unsigned_multiplication_preserves_alias_and_source_contracts() {
+  return transparent_unsigned_binary_family<2>();
+}
+
+template <typename Raw, bool Absolute>
+bool transparent_unary_native_cells() {
+  for (int x = -17; x <= 17; ++x) {
+    const int exact = Absolute && x >= 0 ? x : -x;
+    for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+      const Raw source = static_cast<Raw>(x);
+      Raw output = Raw(19), alias = source;
+      const Result status = Absolute ? abs_assign_r(output, source, direction)
+                                     : neg_assign_r(output, source, direction);
+      const Result in_place = Absolute ? abs_assign_r(alias, alias, direction)
+                                       : neg_assign_r(alias, alias, direction);
+      if (status != V_EQ || in_place != V_EQ || exact_integer(output) != exact
+          || exact_integer(alias) != exact || exact_integer(source) != x)
+        return false;
+    }
+  }
+  return true;
+}
+template <bool Absolute>
+bool transparent_signed_unary_family() {
+  return transparent_unary_native_cells<signed char, Absolute>()
+    && transparent_unary_native_cells<short, Absolute>()
+    && transparent_unary_native_cells<int, Absolute>()
+    && transparent_unary_native_cells<long, Absolute>()
+    && transparent_unary_native_cells<long long, Absolute>();
+}
+bool transparent_signed_negation_preserves_exact_values_and_aliases() {
+  return transparent_signed_unary_family<false>();
+}
+bool transparent_signed_absolute_value_preserves_exact_values_and_aliases() {
+  return transparent_signed_unary_family<true>();
+}
+
+template <typename Raw>
+bool transparent_quotient_remainder_native_cells() {
+  const int lower = std::numeric_limits<Raw>::is_signed ? -10 : 0;
+  for (int x = lower; x <= 10; ++x) {
+    for (int y = lower; y <= 10; ++y) {
+      if (y == 0) continue;
+      // C++ integer quotient truncates toward zero and the remainder has
+      // the numerator's sign. The bounded int oracle cannot overflow.
+      const int quotient = x/y, remainder = x%y;
+      for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+        for (unsigned alias = 0; alias != 3; ++alias) {
+          Raw left = static_cast<Raw>(x), right = static_cast<Raw>(y);
+          Raw separate = Raw(19);
+          Raw& output = alias == 1 ? left : alias == 2 ? right : separate;
+          if (idiv_assign_r(output, left, right, direction) != V_EQ
+              || exact_integer(output) != quotient
+              || (alias != 1 && exact_integer(left) != x)
+              || (alias != 2 && exact_integer(right) != y)) return false;
+          left = static_cast<Raw>(x); right = static_cast<Raw>(y);
+          if (rem_assign_r(output, left, right, direction) != V_EQ
+              || exact_integer(output) != remainder
+              || (alias != 1 && exact_integer(left) != x)
+              || (alias != 2 && exact_integer(right) != y)) return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+bool transparent_signed_quotients_and_remainders_preserve_literal_identities() {
+  return transparent_quotient_remainder_native_cells<signed char>()
+    && transparent_quotient_remainder_native_cells<short>()
+    && transparent_quotient_remainder_native_cells<int>()
+    && transparent_quotient_remainder_native_cells<long>()
+    && transparent_quotient_remainder_native_cells<long long>();
+}
+bool transparent_unsigned_quotients_and_remainders_preserve_literal_identities() {
+  return transparent_quotient_remainder_native_cells<unsigned char>()
+    && transparent_quotient_remainder_native_cells<unsigned short>()
+    && transparent_quotient_remainder_native_cells<unsigned int>()
+    && transparent_quotient_remainder_native_cells<unsigned long>()
+    && transparent_quotient_remainder_native_cells<unsigned long long>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -236,4 +380,14 @@ BEGIN_MAIN
   DO_TEST(signed_truncating_native_conversion);
   DO_TEST(unsigned_truncating_native_conversion);
   DO_TEST(unsigned_full_width_modulus);
+  DO_TEST(transparent_signed_addition_preserves_alias_and_source_contracts);
+  DO_TEST(transparent_signed_subtraction_preserves_alias_and_source_contracts);
+  DO_TEST(transparent_signed_multiplication_preserves_alias_and_source_contracts);
+  DO_TEST(transparent_unsigned_addition_preserves_alias_and_source_contracts);
+  DO_TEST(transparent_unsigned_subtraction_preserves_alias_and_source_contracts);
+  DO_TEST(transparent_unsigned_multiplication_preserves_alias_and_source_contracts);
+  DO_TEST(transparent_signed_negation_preserves_exact_values_and_aliases);
+  DO_TEST(transparent_signed_absolute_value_preserves_exact_values_and_aliases);
+  DO_TEST(transparent_signed_quotients_and_remainders_preserve_literal_identities);
+  DO_TEST(transparent_unsigned_quotients_and_remainders_preserve_literal_identities);
 END_MAIN
