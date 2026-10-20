@@ -1638,6 +1638,14 @@ PIP_Decision_Node::ascii_load(std::istream& s) {
     return false;
   }
 
+  // Restore non-owning backlinks after loading both subtrees.
+  if (true_child != nullptr) {
+    true_child->set_parent(this);
+  }
+  if (false_child != nullptr) {
+    false_child->set_parent(this);
+  }
+
   // Loaded all info.
   PPL_ASSERT(OK());
   return true;

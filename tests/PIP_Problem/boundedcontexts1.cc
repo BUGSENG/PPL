@@ -432,6 +432,68 @@ bool surviving_increasing_piece_retains_parameter_guard() {return check_piecewis
 bool surviving_decreasing_piece_retains_complement_guard() {return check_piecewise_guard_history(1);}
 bool central_integer_cell_retains_both_piecewise_guards() {return check_piecewise_guard_history(2);}
 
+bool check_loaded_decision_parent_links(bool keep_upper_parameters) {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  Constraint_System constraints;
+  constraints.insert(x >= 0);
+  constraints.insert(x <= 4);
+  constraints.insert(y == 0);
+  constraints.insert(z == 0);
+  constraints.insert(p >= 0);
+  constraints.insert(p <= 2);
+  constraints.insert(q == 0);
+  constraints.insert(x >= p);
+  constraints.insert(x >= 2 - p);
+  PIP_Problem original(5, constraints.begin(), constraints.end(),
+                       Variables_Set(p, q));
+  if (original.solve() != OPTIMIZED_PIP_PROBLEM || !original.OK())
+    return false;
+  std::stringstream stream;
+  original.ascii_dump(stream);
+  PIP_Problem loaded;
+  if (!loaded.ascii_load(stream) || !loaded.OK())
+    return false;
+  if (keep_upper_parameters)
+    loaded.add_constraint(p >= 1);
+  else
+    loaded.add_constraint(p <= 0);
+  if (loaded.solve() != OPTIMIZED_PIP_PROBLEM || !loaded.OK())
+    return false;
+  // Evaluate only inside the new initial parameter context. A symbolic tree
+  // may legitimately omit guards implied by that context.
+  for (int value = 0; value <= 2; ++value) {
+    if (keep_upper_parameters ? value < 1 : value > 0)
+      continue;
+    std::vector<Coefficient> values(5);
+    values.at(p.id()) = value;
+    std::array<Coefficient, 3> answer = {{0, 0, 0}};
+    const int expected = value >= 1 ? value : 2 - value;
+    if (!evaluate_tree(loaded.optimizing_solution(), values, answer)
+        || answer[0] != expected || answer[1] != 0 || answer[2] != 0)
+      return false;
+  }
+  // The first refinement can leave a guarded unary decision. Restrict the
+  // context once more so the guard is genuinely redundant and its child is
+  // merged upward. This also tests backlinks when guard preservation is on.
+  const int fixed_parameter = keep_upper_parameters ? 2 : 0;
+  loaded.add_constraint(p == fixed_parameter);
+  if (loaded.solve() != OPTIMIZED_PIP_PROBLEM || !loaded.OK())
+    return false;
+  std::vector<Coefficient> values(5);
+  values.at(p.id()) = fixed_parameter;
+  std::array<Coefficient, 3> answer = {{0, 0, 0}};
+  return evaluate_tree(loaded.optimizing_solution(), values, answer)
+    && answer[0] == 2 && answer[1] == 0 && answer[2] == 0;
+}
+
+bool loaded_binary_decision_refines_to_increasing_piece() {
+  return check_loaded_decision_parent_links(true);
+}
+
+bool loaded_binary_decision_refines_to_decreasing_piece() {
+  return check_loaded_decision_parent_links(false);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -448,4 +510,6 @@ BEGIN_MAIN
   DO_TEST(surviving_increasing_piece_retains_parameter_guard);
   DO_TEST(surviving_decreasing_piece_retains_complement_guard);
   DO_TEST(central_integer_cell_retains_both_piecewise_guards);
+  DO_TEST(loaded_binary_decision_refines_to_increasing_piece);
+  DO_TEST(loaded_binary_decision_refines_to_decreasing_piece);
 END_MAIN
