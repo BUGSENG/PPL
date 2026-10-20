@@ -229,6 +229,173 @@ bool or_matrix_concatenated_dumps_preserve_the_following_frame_token() {
   return bool(input >> frame) && frame == "FRAME";
 }
 
+// A NaN is a valid object of each Extended_Number_Policy coefficient type,
+// but the DB/OR container invariant excludes it. Exercise only the checker
+// while that invariant is false, then restore a finite literal before any
+// comparison, copy, metric or other matrix operation. Use only backends
+// whose public NaN assignment reports a representable result. The mpq backend
+// additionally sets V_UNREPRESENTABLE; do not inspect a failed payload here.
+template <typename Predicate>
+bool
+container_nan_is_rejected_with_expected_diagnostic(Predicate predicate) {
+  std::ostringstream diagnostic;
+  bool accepted;
+  {
+    struct Restore_Stream {
+      std::streambuf* previous;
+      ~Restore_Stream() { std::cerr.rdbuf(previous); }
+    } restore = {std::cerr.rdbuf(diagnostic.rdbuf())};
+    accepted = predicate();
+  }
+#ifndef PPL_NDEBUG
+  const bool diagnostic_matches
+    = diagnostic.str() == "Not-a-number found in DB_Row.\n";
+#else // defined(PPL_NDEBUG)
+  const bool diagnostic_matches = diagnostic.str().empty();
+#endif // defined(PPL_NDEBUG)
+  if (accepted || !diagnostic_matches)
+    nout << "NaN container checker: accepted=" << accepted
+         << "; diagnostic=" << diagnostic.str() << '\n';
+  return !accepted && diagnostic_matches;
+}
+
+// All finite fixtures below fit exactly in every tested scalar type. Use
+// same-type copies so their exact status does not depend on debug-only
+// ROUND_NOT_NEEDED conversion checks.
+template <typename T>
+bool
+db_row_nan_rejection_and_restoration() {
+  using Value = Checked_Number<T, Extended_Number_Policy>;
+  DB_Row<Value> row(4, 7);
+  for (dimension_type i = 0; i != 4; ++i) {
+    if (assign_r(row[i], T(2 + static_cast<int>(i)), ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+  }
+  if (!row.OK(4, 7))
+    return false;
+  for (dimension_type i = 0; i != 4; ++i) {
+    if (assign_r(row[i], NOT_A_NUMBER, ROUND_IGNORE) != V_NAN
+        || !row[i].OK() || !is_not_a_number(row[i]))
+      return false;
+    const bool rejected = container_nan_is_rejected_with_expected_diagnostic
+      ([&row]() { return row.OK(4, 7); });
+    // Successful overwrite precedes every subsequent row operation.
+    if (assign_r(row[i], T(2 + static_cast<int>(i)), ROUND_NOT_NEEDED) != V_EQ
+        || !rejected || !row.OK(4, 7))
+      return false;
+    for (dimension_type j = 0; j != 4; ++j) {
+      if (row[j] != 2 + static_cast<int>(j))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+db_row_checker_rejects_policy_valid_nan_in_each_coefficient() {
+  bool ok = db_row_nan_rejection_and_restoration<int>()
+    && db_row_nan_rejection_and_restoration<mpz_class>();
+#if PPL_SUPPORTED_FLOAT
+  ok = db_row_nan_rejection_and_restoration<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = db_row_nan_rejection_and_restoration<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+  return ok;
+}
+
+template <typename T>
+bool
+db_matrix_nan_rejection_and_restoration() {
+  using Value = Checked_Number<T, Extended_Number_Policy>;
+  DB_Matrix<Value> matrix(3);
+  for (dimension_type i = 0; i != 3; ++i) {
+    for (dimension_type j = 0; j != 3; ++j) {
+      if (assign_r(matrix[i][j], T(static_cast<int>(3*i + j) - 4),
+                   ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+    }
+  }
+  const DB_Matrix<Value> original(matrix);
+  for (dimension_type i = 0; i != 3; ++i) {
+    for (dimension_type j = 0; j != 3; ++j) {
+      if (assign_r(matrix[i][j], NOT_A_NUMBER, ROUND_IGNORE) != V_NAN
+          || !matrix[i][j].OK() || !is_not_a_number(matrix[i][j]))
+        return false;
+      const bool rejected = container_nan_is_rejected_with_expected_diagnostic
+        ([&matrix]() { return matrix.OK(); });
+      if (assign_r(matrix[i][j], T(static_cast<int>(3*i + j) - 4),
+                   ROUND_NOT_NEEDED) != V_EQ
+          || !rejected || !matrix.OK() || matrix != original)
+        return false;
+      for (dimension_type row = 0; row != 3; ++row) {
+        for (dimension_type column = 0; column != 3; ++column) {
+          if (matrix[row][column] != static_cast<int>(3*row + column) - 4)
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+db_matrix_checker_propagates_nan_rejection_from_every_row() {
+  bool ok = db_matrix_nan_rejection_and_restoration<int>()
+    && db_matrix_nan_rejection_and_restoration<mpz_class>();
+#if PPL_SUPPORTED_FLOAT
+  ok = db_matrix_nan_rejection_and_restoration<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = db_matrix_nan_rejection_and_restoration<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+  return ok;
+}
+
+template <typename T>
+bool
+or_matrix_nan_rejection_and_restoration() {
+  using Value = Checked_Number<T, Extended_Number_Policy>;
+  OR_Matrix<Value> matrix(2);
+  // The 2D pseudo-triangular representation owns 2*2*(2+1) cells.
+  for (dimension_type i = 0; i != 12; ++i) {
+    if (assign_r(*(matrix.element_begin() + i), T(static_cast<int>(i) - 6),
+                 ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+  }
+  const OR_Matrix<Value> original(matrix);
+  for (dimension_type i = 0; i != 12; ++i) {
+    Value& coefficient = *(matrix.element_begin() + i);
+    if (assign_r(coefficient, NOT_A_NUMBER, ROUND_IGNORE) != V_NAN
+        || !coefficient.OK() || !is_not_a_number(coefficient))
+      return false;
+    const bool rejected = container_nan_is_rejected_with_expected_diagnostic
+      ([&matrix]() { return matrix.OK(); });
+    if (assign_r(coefficient, T(static_cast<int>(i) - 6),
+                 ROUND_NOT_NEEDED) != V_EQ
+        || !rejected || !matrix.OK() || matrix != original)
+      return false;
+    for (dimension_type j = 0; j != 12; ++j) {
+      if (*(matrix.element_begin() + j) != static_cast<int>(j) - 6)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+or_matrix_checker_propagates_nan_rejection_from_every_cell() {
+  bool ok = or_matrix_nan_rejection_and_restoration<int>()
+    && or_matrix_nan_rejection_and_restoration<mpz_class>();
+#if PPL_SUPPORTED_FLOAT
+  ok = or_matrix_nan_rejection_and_restoration<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = or_matrix_nan_rejection_and_restoration<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -243,4 +410,7 @@ BEGIN_MAIN
   DO_TEST(or_matrix_rejects_missing_or_nonnumeric_dimension_tokens);
   DO_TEST(or_matrix_rejects_all_truncated_literal_payload_prefixes);
   DO_TEST(or_matrix_concatenated_dumps_preserve_the_following_frame_token);
+  DO_TEST(db_row_checker_rejects_policy_valid_nan_in_each_coefficient);
+  DO_TEST(db_matrix_checker_propagates_nan_rejection_from_every_row);
+  DO_TEST(or_matrix_checker_propagates_nan_rejection_from_every_cell);
 END_MAIN
