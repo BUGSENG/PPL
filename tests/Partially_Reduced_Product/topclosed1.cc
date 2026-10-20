@@ -106,8 +106,8 @@ closedness_component_matrix() {
   for (const int translation : translations) {
     for (int h = 1; h <= 3; ++h) {
       for (unsigned c = 0; c != 5; ++c) {
-        // The mixed-facet Constraints history is held for separate
-        // invariant review; the triangle is tested under Smash only.
+        // The mixed-facet Constraints history is tested separately below
+        // with explicit intersection and invariant checks.
         if (Share_Constraints && c == 3)
           continue;
         P value(2);
@@ -213,6 +213,131 @@ constraints_closedness_survives_closure_and_cached_value_transfers() {
     && closedness_mutation_history<Box_Poly_Constraints>();
 }
 
+bool
+literal_triangle_components(const Open_Box& box, const NNC_Polyhedron& poly,
+                            const Open_Box& projection,
+                            const NNC_Polyhedron& triangle) {
+  // A box is convex. Containing the literal coordinate projection of the
+  // triangle therefore contains its three vertices and their convex hull.
+  return box.space_dimension() == 2 && poly.space_dimension() == 2
+    && box.OK() && poly.OK() && box.contains(projection) && poly == triangle;
+}
+
+template <typename P, bool Box_First>
+bool
+check_nonfixedpoint_triangle(P& value, const Open_Box& projection,
+                            const NNC_Polyhedron& triangle,
+                            const char* stage) {
+  const bool closed = value.is_topologically_closed();
+  bool components;
+  if constexpr (Box_First)
+    components = literal_triangle_components(value.domain1(), value.domain2(),
+                                             projection, triangle);
+  else
+    components = literal_triangle_components(value.domain2(), value.domain1(),
+                                             projection, triangle);
+  const bool invariant = value.OK();
+  if (closed || !components || !invariant) {
+    nout << stage << ": box-first=" << Box_First << " closed=" << closed
+         << " components=" << components << " OK=" << invariant << '\n';
+    return false;
+  }
+  return true;
+}
+
+template <typename P, bool Box_First>
+bool
+nonfixedpoint_constraint_sharing_histories() {
+  const Variable A(0), B(1);
+  const std::array<int, 3> translations = {{-2, 0, 3}};
+  bool ok = true;
+  for (const int t : translations) {
+    for (int h = 1; h <= 3; ++h) {
+      const Linear_Expression u = A - t;
+      const Linear_Expression v = B + t;
+      // The closed triangle has vertices (u,v)=(h,3h),(3h,h),
+      // (7h/3,7h/3), so positivity is strictly redundant.
+      NNC_Polyhedron triangle(2);
+      triangle.refine_with_constraint(u + v >= 4*h);
+      triangle.refine_with_constraint(u + 2*v <= 7*h);
+      triangle.refine_with_constraint(2*u + v <= 7*h);
+      Open_Box projection(2);
+      projection.refine_with_constraint(u >= h);
+      projection.refine_with_constraint(u <= 3*h);
+      projection.refine_with_constraint(v >= h);
+      projection.refine_with_constraint(v <= 3*h);
+      P value(2);
+      value.refine_with_constraint(u > 0);
+      value.refine_with_constraint(v > 0);
+      value.refine_with_constraint(u + v >= 4*h);
+      value.refine_with_constraint(u + 2*v <= 7*h);
+      value.refine_with_constraint(2*u + v <= 7*h);
+      ok = check_nonfixedpoint_triangle<P, Box_First>
+        (value, projection, triangle, "initial reduction") && ok;
+      P saved(value);
+      ok = check_nonfixedpoint_triangle<P, Box_First>
+        (saved, projection, triangle, "copy") && ok;
+      // This redundant public constraint clears the reduction cache.
+      // A second sharing pass may tighten the Box without changing the
+      // represented triangle or invalidating either component.
+      value.refine_with_constraint(u >= -100*h);
+      ok = check_nonfixedpoint_triangle<P, Box_First>
+        (value, projection, triangle, "redundant refinement") && ok;
+      value.m_swap(saved);
+      ok = check_nonfixedpoint_triangle<P, Box_First>
+        (value, projection, triangle, "swap") && ok;
+      saved = value;
+      ok = check_nonfixedpoint_triangle<P, Box_First>
+        (saved, projection, triangle, "assignment") && ok;
+    }
+  }
+  return ok;
+}
+
+bool
+constraints_product_accepts_nonfixedpoint_polyhedron_box_sharing() {
+  return nonfixedpoint_constraint_sharing_histories
+    <Poly_Box_Constraints, false>();
+}
+
+bool
+constraints_product_accepts_nonfixedpoint_box_polyhedron_sharing() {
+  return nonfixedpoint_constraint_sharing_histories
+    <Box_Poly_Constraints, true>();
+}
+
+// A diagnostic checker must reject structurally inconsistent components.
+// Fault injection is confined to this derived test fixture; after injection
+// only OK() and independent component observations are performed.
+template <typename Base>
+class Product_Dimension_Probe : public Base {
+public:
+  Product_Dimension_Probe() : Base(1) {
+    // This public operation runs on a valid pair and clears its reduced flag.
+    this->refine_with_constraint(Variable(0) >= 0);
+  }
+
+  bool rejects_component_dimension_mismatch() {
+    this->d1.add_space_dimensions_and_embed(1);
+    const bool components = this->d1.space_dimension() == 2
+      && this->d2.space_dimension() == 1 && this->d1.OK() && this->d2.OK();
+    const bool rejected = !this->OK();
+    if (!components || !rejected)
+      nout << "dimension fault: valid components=" << components
+           << " rejected=" << rejected << '\n';
+    return components && rejected;
+  }
+};
+
+bool
+product_invariant_rejects_individually_valid_components_of_different_dimensions() {
+  Product_Dimension_Probe<Poly_Box_Constraints> poly_box;
+  Product_Dimension_Probe<Box_Poly_Constraints> box_poly;
+  const bool forward = poly_box.rejects_component_dimension_mismatch();
+  const bool reverse = box_poly.rejects_component_dimension_mismatch();
+  return forward && reverse;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -223,4 +348,7 @@ BEGIN_MAIN
   DO_TEST(constraints_closedness_matches_open_and_closed_literal_facets);
   DO_TEST(smash_closedness_survives_closure_and_cached_value_transfers);
   DO_TEST(constraints_closedness_survives_closure_and_cached_value_transfers);
+  DO_TEST(constraints_product_accepts_nonfixedpoint_polyhedron_box_sharing);
+  DO_TEST(constraints_product_accepts_nonfixedpoint_box_polyhedron_sharing);
+  DO_TEST(product_invariant_rejects_individually_valid_components_of_different_dimensions);
 END_MAIN

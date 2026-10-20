@@ -940,7 +940,15 @@ public:
   */
   bool strictly_contains(const Partially_Reduced_Product& y) const;
 
-  //! Checks if all the invariants are satisfied.
+  //! Checks component dimensions and component invariants.
+  /*!
+    Returns <CODE>true</CODE> if the component dimensions match and both
+    components satisfy their own invariants.
+
+    This check does not certify that the reduction policy has been applied
+    to the current pair. Reapplying that policy can legitimately refine the
+    components further, so it is not used as a fixed-point test.
+  */
   bool OK() const;
 
   //@} // Member Functions that Do Not Modify the Partially_Reduced_Product

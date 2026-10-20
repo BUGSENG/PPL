@@ -462,17 +462,8 @@ Partially_Reduced_Product<D1, D2, R>
 template <typename D1, typename D2, typename R>
 inline bool
 Partially_Reduced_Product<D1, D2, R>::OK() const {
-  if (reduced) {
-    Partially_Reduced_Product<D1, D2, R> dp1 = *this;
-    Partially_Reduced_Product<D1, D2, R> dp2 = *this;
-    /* Force dp1 reduction */
-    dp1.clear_reduced_flag();
-    dp1.reduce();
-    if (dp1 != dp2) {
-      return false;
-    }
-  }
-  return d1.OK() && d2.OK();
+  return d1.space_dimension() == d2.space_dimension()
+    && d1.OK() && d2.OK();
 }
 
 template <typename D1, typename D2, typename R>
