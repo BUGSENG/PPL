@@ -1026,6 +1026,16 @@ zero old sign coefficient is not reached by the current phase-I producers.
 This argument does not assume that the sign coefficient stays equal to one,
 and does not establish the separate primal-basis feasibility invariant.
 
+The mixed-integer incumbent-update predicate has a separate order argument.
+For an optimized relaxation with value v and an existing incumbent b,
+maximization abandons the node when v <= b, and minimization abandons it
+when v >= b. A surviving node therefore has v > b or v < b, respectively.
+If all integer-restricted coordinates are integral, its update predicate
+must be true: either no incumbent exists, or this point strictly improves
+it. The unbounded case returns earlier. A false outcome of that predicate
+cannot be reached by choosing another feasible objective or pivot order.
+Keep this gap visible rather than inventing a contradictory incumbent.
+
 Native floating-point interval text has a more specific rounding rule. It
 reads a finite rational lower bound with ROUND_DOWN and the upper bound with
 ROUND_UP. Negative lower overflow can therefore produce a strictly rounded
