@@ -642,6 +642,26 @@ it is not a union of all executed source coordinates. Annotated files
 and detailed LCOV line entries can therefore differ from summary line
 totals. Keep these views separate.
 
+Branch and MC/DC comparisons also need their aggregation scope. LLVM's
+native summary groups concrete instantiations by their source definition,
+combining the covered and total statistics by their respective maxima.
+It does not require every concrete instantiation to cover every outcome.
+Keep the concrete-instance branch and condition records when selecting
+numeric types or investigating a missing case. Macro expansions have their
+own locations; the native function summary expands branch statistics but
+does not recursively add macro MC/DC records. Do not compare that headline
+with a sum of all concrete condition records as if they were the same metric.
+
+For cumulative MC/DC, merge compatible execution profiles before asking LLVM
+to evaluate independence pairs. Test vectors from separate runs can jointly
+supply a pair absent from either run alone, so OR-ing previously reported
+covered-condition flags loses information. Likewise, adding per-program
+branch totals counts shared library implementations repeatedly. Preserve
+the actual function, instrumentation layout, source and configuration
+identities. Changing a source-root spelling does not make two implementations
+different, but normalizing it requires checking the corresponding source
+contents first; generated files need their own checks.
+
 A cold physical line record can also refer to a comment or blank line
 inside an instrumented source span. Check the exact mapping and source text
 before treating every zero DA coordinate as an untested statement. Conversely,

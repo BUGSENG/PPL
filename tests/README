@@ -49,6 +49,15 @@ mathematical meaning is insufficient.  For operations that update an
 object, useful cases include pending constraints, copies and subsequent
 updates, with checks that independent objects retain their values.
 
+Once the relevant functions and lines execute, inspect missing branch
+outcomes and MC/DC independence pairs before selecting more examples.
+Compare against the cumulative baseline: a condition missing from one test
+program can already be covered by another. Vary mathematical decisions such
+as residue compatibility, boundedness and endpoint inclusion, rather than
+adding inputs that merely repeat the same outcomes. Include public update
+histories when a deferred computation or cached answer changes the path.
+Use descriptive group names stating the behavior checked.
+
 Register each new program and its C++ source in the suite's Makefile.am.
 The Box, BD_Shape, Octagonal_Shape and Concrete_Expression runners select
 their configured numeric instances; preserve that selection rather than
