@@ -46,7 +46,7 @@ public:
 
 Timeout t;
 
-bool test01() {
+bool incremental_integrality_detects_half_integral_equality_infeasibility() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -168,5 +168,5 @@ bool test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(incremental_integrality_detects_half_integral_equality_infeasibility);
 END_MAIN

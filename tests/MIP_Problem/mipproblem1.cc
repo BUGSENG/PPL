@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+large_coefficient_optimum_then_incremental_infeasibility() {
   Variable X01(0);
   Variable X02(1);
   Variable X03(2);
@@ -148,7 +148,7 @@ test01() {
 }
 
 bool
-test02() {
+reoptimize_after_objective_and_mode_changes() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -229,7 +229,7 @@ test02() {
 }
 
 bool
-test03() {
+high_precision_continuous_optimum_matches_polyhedral_optimizer() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -746,7 +746,7 @@ test03() {
 }
 
 bool
-test04() {
+repeat_objective_and_mode_reoptimization_with_status_checks() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -829,7 +829,7 @@ test04() {
 }
 
 bool
-test05() {
+solve_high_precision_continuous_fixture() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -1334,7 +1334,7 @@ test05() {
 }
 
 bool
-test06() {
+progressive_integrality_preserves_integral_polygon_optimum() {
   Variable A(0);
   Variable B(1);
   Linear_Expression cost(A + B);
@@ -1394,7 +1394,7 @@ test06() {
 }
 
 bool
-test07() {
+progressive_integrality_tightens_fractional_polygon_optimum() {
   Variable A(0);
   Variable B(1);
   Linear_Expression cost(A + B);
@@ -1457,7 +1457,7 @@ test07() {
 }
 
 bool
-test08() {
+progressive_integrality_changes_high_precision_optimum() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -1573,7 +1573,7 @@ test08() {
 }
 
 bool
-test09() {
+progressive_integrality_preserves_unit_cube_vertex() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -1647,7 +1647,7 @@ test09() {
 }
 
 bool
-test10() {
+optimize_integer_pairwise_sum_polyhedron() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -1681,14 +1681,14 @@ test10() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F64(test01);
-  DO_TEST_F32(test02);
-  DO_TEST_F64(test03);
-  DO_TEST_F32(test04);
-  DO_TEST_F64(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST_F64(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST_F64(large_coefficient_optimum_then_incremental_infeasibility);
+  DO_TEST_F32(reoptimize_after_objective_and_mode_changes);
+  DO_TEST_F64(high_precision_continuous_optimum_matches_polyhedral_optimizer);
+  DO_TEST_F32(repeat_objective_and_mode_reoptimization_with_status_checks);
+  DO_TEST_F64(solve_high_precision_continuous_fixture);
+  DO_TEST(progressive_integrality_preserves_integral_polygon_optimum);
+  DO_TEST(progressive_integrality_tightens_fractional_polygon_optimum);
+  DO_TEST_F64(progressive_integrality_changes_high_precision_optimum);
+  DO_TEST(progressive_integrality_preserves_unit_cube_vertex);
+  DO_TEST(optimize_integer_pairwise_sum_polyhedron);
 END_MAIN

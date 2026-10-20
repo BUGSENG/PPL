@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+reject_adding_strict_constraint_system() {
   Variable A(0);
   Constraint_System cs;
   cs.insert(A >= 6);
@@ -47,7 +47,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_objective_above_problem_dimension() {
   Variable A(0);
   MIP_Problem mip;
 
@@ -67,7 +67,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_feasible_point_of_infeasible_problem() {
   Variable A(0);
   Constraint_System cs;
   cs.insert(A >= 6);
@@ -88,7 +88,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_optimizing_point_of_unbounded_problem() {
   Variable A(0);
   Constraint_System cs;
   cs.insert(A >= 6);
@@ -108,7 +108,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_objective_evaluation_at_incompatible_point() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs;
@@ -133,7 +133,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_objective_evaluation_on_ray() {
   Variable A(0);
   Constraint_System cs;
   cs.insert(A >= 6);
@@ -156,7 +156,7 @@ test06() {
 }
 
 bool
-test07() {
+reject_problem_above_maximum_dimension() {
   try {
     // This tries to overflow the maximum space dimension.
     MIP_Problem mip(MIP_Problem::max_space_dimension() + 1);
@@ -171,7 +171,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_embedding_above_maximum_dimension() {
   MIP_Problem mip(1);
   try {
     // This tries to overflow the maximum space dimension.
@@ -187,7 +187,7 @@ test08() {
 }
 
 bool
-test09() {
+reject_constructor_objective_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
 
@@ -213,7 +213,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_constraint_system_constructor_dimension_overflow() {
   Variable A(0);
   Variable B(1);
 
@@ -238,7 +238,7 @@ test10() {
 }
 
 bool
-test11() {
+reject_constructor_strict_inequality() {
   Variable A(0);
   Variable B(1);
 
@@ -263,7 +263,7 @@ test11() {
 }
 
 bool
-test12() {
+reject_single_constraint_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -291,7 +291,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_single_strict_constraint() {
   Variable A(0);
   Variable B(1);
 
@@ -317,7 +317,7 @@ test13() {
 }
 
 bool
-test14() {
+reject_added_constraint_system_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -350,7 +350,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_added_system_containing_strict_constraint() {
   Variable A(0);
   Variable B(1);
 
@@ -380,7 +380,7 @@ test15() {
 }
 
 bool
-test16() {
+reject_iterator_constructor_dimension_overflow() {
   Variable A(0);
   Variable B(1);
 
@@ -406,7 +406,7 @@ test16() {
 }
 
 bool
-test17() {
+reject_iterator_constructor_objective_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -433,7 +433,7 @@ test17() {
 }
 
 bool
-test18() {
+reject_iterator_constructor_strict_inequality() {
   Variable A(0);
   Variable B(1);
 
@@ -458,7 +458,7 @@ test18() {
 }
 
 bool
-test19() {
+reject_iterator_constructor_constraint_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
 
@@ -948,25 +948,25 @@ iterator_integer_constructor_recovers_after_late_rejections() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
+  DO_TEST(reject_adding_strict_constraint_system);
+  DO_TEST(reject_objective_above_problem_dimension);
+  DO_TEST(reject_feasible_point_of_infeasible_problem);
+  DO_TEST(reject_optimizing_point_of_unbounded_problem);
+  DO_TEST(reject_objective_evaluation_at_incompatible_point);
+  DO_TEST(reject_objective_evaluation_on_ray);
+  DO_TEST(reject_problem_above_maximum_dimension);
+  DO_TEST(reject_embedding_above_maximum_dimension);
+  DO_TEST(reject_constructor_objective_dimension_mismatch);
+  DO_TEST(reject_constraint_system_constructor_dimension_overflow);
+  DO_TEST(reject_constructor_strict_inequality);
+  DO_TEST(reject_single_constraint_dimension_mismatch);
+  DO_TEST(reject_single_strict_constraint);
+  DO_TEST(reject_added_constraint_system_dimension_mismatch);
+  DO_TEST(reject_added_system_containing_strict_constraint);
+  DO_TEST(reject_iterator_constructor_dimension_overflow);
+  DO_TEST(reject_iterator_constructor_objective_dimension_mismatch);
+  DO_TEST(reject_iterator_constructor_strict_inequality);
+  DO_TEST(reject_iterator_constructor_constraint_dimension_mismatch);
   DO_TEST(constraint_system_constructor_rejects_oversized_empty_dimensions);
   DO_TEST(constraint_system_constructor_rejects_oversized_supported_rows);
   DO_TEST(constraint_system_constructor_reaches_strict_guard_with_valid_objective);

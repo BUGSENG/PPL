@@ -28,7 +28,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+zero_dimensional_satisfiability_then_mode_change() {
   MIP_Problem mip(0);
   mip.is_satisfiable();
   mip.set_optimization_mode(MINIMIZATION);
@@ -37,7 +37,7 @@ test01() {
 }
 
 bool
-test02() {
+embedded_free_dimension_extends_cached_optimizing_point() {
   Variable A(0);
   Variable B(1);
   MIP_Problem mip(1);
@@ -1588,8 +1588,8 @@ integer_index_memory_copy_clear_and_swap_history() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(zero_dimensional_satisfiability_then_mode_change);
+  DO_TEST(embedded_free_dimension_extends_cached_optimizing_point);
   DO_TEST(copy_pending_continuous);
   DO_TEST(copy_solved_integer);
   DO_TEST(copy_infeasible_continuous);

@@ -35,7 +35,7 @@ using std::ios_base;
 namespace {
 
 bool
-test01() {
+roundtrip_solved_continuous_problem() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
   Variable B(1);
@@ -61,7 +61,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_corrupted_mip_space_dimension_header() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
   Variable B(1);
@@ -88,7 +88,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_corrupted_optimization_mode() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
   Variable B(1);
@@ -126,7 +126,7 @@ test03() {
 }
 
 bool
-test04() {
+roundtrip_solved_infeasible_problem() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
   Variable B(1);
@@ -155,7 +155,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_corrupted_tableau_basis() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
   Variable B(1);
@@ -193,7 +193,7 @@ test05() {
 
 // Unfeasible problem, not solved.
 bool
-test06() {
+roundtrip_unsolved_infeasible_problem() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
   Variable B(1);
@@ -221,7 +221,7 @@ test06() {
 
 // Unbounded problem, not solved.
 bool
-test07() {
+roundtrip_unsolved_unbounded_problem() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
   Variable B(1);
@@ -250,7 +250,7 @@ test07() {
 
 // Problem with optimum, not solved.
 bool
-test08() {
+roundtrip_unsolved_bounded_optimum() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
   Variable B(1);
@@ -281,7 +281,7 @@ test08() {
 
 // Unfeasible problem, solved.
 bool
-test09() {
+roundtrip_cached_infeasible_result() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
   Variable B(1);
@@ -311,7 +311,7 @@ test09() {
 
 // Unbounded problem, solved.
 bool
-test10() {
+roundtrip_cached_unbounded_result() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
   Variable B(1);
@@ -341,7 +341,7 @@ test10() {
 
 // Problem with optimum, solved.
 bool
-test11() {
+roundtrip_cached_optimizing_point() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
   Variable B(1);
@@ -372,7 +372,7 @@ test11() {
 
 // Problem with optimum and integer variables, solved.
 bool
-test12() {
+roundtrip_solved_mixed_integer_optimum() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
   Variable B(1);
@@ -881,18 +881,18 @@ bool mip_incomplete_unbounded_dump_prefixes_are_rejected() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST_F8(test03);
-  DO_TEST(test04);
-  DO_TEST_F16(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(roundtrip_solved_continuous_problem);
+  DO_TEST(reject_corrupted_mip_space_dimension_header);
+  DO_TEST_F8(reject_corrupted_optimization_mode);
+  DO_TEST(roundtrip_solved_infeasible_problem);
+  DO_TEST_F16(reject_corrupted_tableau_basis);
+  DO_TEST(roundtrip_unsolved_infeasible_problem);
+  DO_TEST(roundtrip_unsolved_unbounded_problem);
+  DO_TEST(roundtrip_unsolved_bounded_optimum);
+  DO_TEST(roundtrip_cached_infeasible_result);
+  DO_TEST(roundtrip_cached_unbounded_result);
+  DO_TEST(roundtrip_cached_optimizing_point);
+  DO_TEST(roundtrip_solved_mixed_integer_optimum);
   DO_TEST(exact_pricing_pending_roundtrip);
   DO_TEST(exact_pricing_solved_roundtrip);
   DO_TEST(textbook_pricing_pending_roundtrip);

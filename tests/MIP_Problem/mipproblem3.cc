@@ -27,7 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+integer_polygon_maximum_and_minimum_witnesses() {
   Variable A(0);
   Variable B(1);
 
@@ -68,7 +68,7 @@ test01() {
 }
 
 bool
-test02() {
+solve_large_coefficient_mixed_integer_fixture() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs;
@@ -108,7 +108,7 @@ test02() {
 }
 
 bool
-test03() {
+default_zero_dimensional_problem_has_origin_optimum() {
   MIP_Problem mip = MIP_Problem();
 
   if (mip.solve() != OPTIMIZED_MIP_PROBLEM)
@@ -124,7 +124,7 @@ test03() {
 }
 
 bool
-test04() {
+scalar_constraint_changes_zero_dimensional_feasibility() {
   MIP_Problem mip = MIP_Problem();
   mip.add_constraint(Linear_Expression::zero() <= 1);
 
@@ -140,7 +140,7 @@ test04() {
 }
 
 bool
-test05() {
+integer_polygon_optimum_is_literal_vertex() {
   Variable A(0);
   Variable B(1);
 
@@ -174,7 +174,7 @@ test05() {
 }
 
 bool
-test06() {
+exact_steepest_edge_pricing_returns_rational_vertex() {
   Variable A(0);
   Variable B(1);
 
@@ -208,7 +208,7 @@ test06() {
 }
 
 bool
-test07() {
+optimal_value_with_half_integral_unused_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -246,7 +246,7 @@ test07() {
 }
 
 bool
-test08() {
+negative_integer_optimum_has_expected_point() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -764,7 +764,7 @@ test08() {
 }
 
 bool
-test09() {
+high_precision_optimum_has_expected_rational_point() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -819,7 +819,7 @@ test09() {
 }
 
 bool
-test10() {
+large_coefficient_problem_reoptimizes_both_modes() {
   Variable x1(0);
   Variable x2(1);
 
@@ -1565,16 +1565,16 @@ degenerate_chain_long_float_optimum() {
 // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST_F64(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST_F8(test06);
-  DO_TEST(test07);
-  DO_TEST_F64(test08);
-  DO_TEST_F64(test09);
-  DO_TEST_F64(test10);
+  DO_TEST(integer_polygon_maximum_and_minimum_witnesses);
+  DO_TEST_F64(solve_large_coefficient_mixed_integer_fixture);
+  DO_TEST(default_zero_dimensional_problem_has_origin_optimum);
+  DO_TEST(scalar_constraint_changes_zero_dimensional_feasibility);
+  DO_TEST(integer_polygon_optimum_is_literal_vertex);
+  DO_TEST_F8(exact_steepest_edge_pricing_returns_rational_vertex);
+  DO_TEST(optimal_value_with_half_integral_unused_coordinates);
+  DO_TEST_F64(negative_integer_optimum_has_expected_point);
+  DO_TEST_F64(high_precision_optimum_has_expected_rational_point);
+  DO_TEST_F64(large_coefficient_problem_reoptimizes_both_modes);
   DO_TEST(textbook_pricing_optimum);
   DO_TEST(textbook_pricing_unbounded);
   DO_TEST(exact_pricing_competing_columns);
