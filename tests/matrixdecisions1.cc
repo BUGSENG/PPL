@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Bit_Matrix_defs.hh"
 #include <initializer_list>
 #include <sstream>
+#include <vector>
+#include <array>
+#include <type_traits>
 
 namespace {
 
@@ -204,6 +207,127 @@ bool bit_sort_deduplicates_unordered_rows_before_literal_transpose() {
   return bit_matches(matrix, 5, {{0,0,0,0,0}, {0,1,0,0,0}, {1,0,0,0,1}});
 }
 
+std::vector<std::string> codec_tokens(const std::string& text) {
+  std::istringstream input(text);
+  std::vector<std::string> result;
+  std::string word;
+  while (input >> word) result.push_back(word);
+  return result;
+}
+
+std::string codec_prefix(const std::vector<std::string>& words,
+                         std::size_t count, std::size_t corrupt) {
+  std::string text;
+  for (std::size_t i = 0; i != count; ++i) {
+    if (i != 0) text += ' ';
+    text += i == corrupt ? "bad_token" : words[i];
+  }
+  return text;
+}
+
+template <typename Row>
+const char* canonical_row_text() {
+  if constexpr (std::is_same<Row, Sparse_Row>::value)
+    return "size 6 elements 3 [ 0 ]= -2 [ 3 ]= 5 [ 5 ]= 11";
+  else
+    return "size 6 -2 0 0 5 0 11";
+}
+
+template <typename Row>
+bool exact_codec_row(const Row& row) {
+  const std::array<int, 6> expected = {{-2, 0, 0, 5, 0, 11}};
+  if (!row.OK() || row.size() != 6) return false;
+  for (dimension_type i = 0; i != 6; ++i)
+    if (row[i] != expected.at(i)) return false;
+  return true;
+}
+
+template <typename Row>
+bool malformed_row_token_matrix(bool truncate) {
+  const std::string good = canonical_row_text<Row>();
+  const auto words = codec_tokens(good);
+  for (std::size_t token = 0; token != words.size(); ++token) {
+    const std::string bad = truncate ? codec_prefix(words, token, words.size())
+                                    : codec_prefix(words, words.size(), token);
+    std::istringstream input(bad);
+    {
+      Row rejected(3);
+      rejected[1] = 7;
+      if (rejected.ascii_load(input)) {
+        nout << "unexpected row parse: " << bad << '\n';
+        return false;
+      }
+    }
+    // Failed loading promises no recoverable receiver state. Destroy that
+    // receiver without inspection; use a fresh receiver for the good load.
+    input.clear();
+    input.str(good + " tail");
+    Row row(3);
+    if (!row.ascii_load(input) || !exact_codec_row(row)) return false;
+    std::string tail;
+    if (!(input >> tail) || tail != "tail") return false;
+  }
+  return true;
+}
+
+bool sparse_row_codec_rejects_all_truncated_tokens_then_loads_a_fresh_receiver() {
+  return malformed_row_token_matrix<Sparse_Row>(true);
+}
+bool sparse_row_codec_rejects_each_bad_token_then_loads_a_fresh_receiver() {
+  return malformed_row_token_matrix<Sparse_Row>(false);
+}
+bool dense_row_codec_rejects_all_truncated_tokens_then_loads_a_fresh_receiver() {
+  return malformed_row_token_matrix<Dense_Row>(true);
+}
+bool dense_row_codec_rejects_each_bad_token_then_loads_a_fresh_receiver() {
+  return malformed_row_token_matrix<Dense_Row>(false);
+}
+
+template <typename Row>
+bool malformed_matrix_token_matrix(bool truncate) {
+  const std::string good = std::string("2 x 6 ") + canonical_row_text<Row>()
+    + ' ' + canonical_row_text<Row>();
+  const auto words = codec_tokens(good);
+  for (std::size_t token = 0; token != words.size(); ++token) {
+    const std::string bad = truncate ? codec_prefix(words, token, words.size())
+                                    : codec_prefix(words, words.size(), token);
+    std::istringstream input(bad);
+    {
+      Matrix<Row> rejected(1, 2);
+      rejected[0][1] = 13;
+      if (rejected.ascii_load(input)) {
+        nout << "unexpected matrix parse: " << bad << '\n';
+        return false;
+      }
+    }
+    // Counts remain tiny and nonnegative. No malformed input advertises a
+    // huge allocation, inserts an out-of-range sparse key, or forges a row.
+    input.clear();
+    input.str(good + " tail");
+    Matrix<Row> matrix(1, 2);
+    if (!matrix.ascii_load(input) || !matrix.OK()
+        || matrix.num_rows() != 2 || matrix.num_columns() != 6
+        || !exact_codec_row(matrix[0]) || !exact_codec_row(matrix[1]))
+      return false;
+    std::string tail;
+    if (!(input >> tail) || tail != "tail") return false;
+  }
+  return true;
+}
+
+bool sparse_matrix_codec_rejects_all_truncated_tokens_then_loads_a_fresh_receiver() {
+  return malformed_matrix_token_matrix<Sparse_Row>(true);
+}
+bool sparse_matrix_codec_rejects_each_bad_token_then_loads_a_fresh_receiver() {
+  return malformed_matrix_token_matrix<Sparse_Row>(false);
+}
+bool dense_matrix_codec_rejects_all_truncated_tokens_then_loads_a_fresh_receiver() {
+  return malformed_matrix_token_matrix<Dense_Row>(true);
+}
+bool dense_matrix_codec_rejects_each_bad_token_then_loads_a_fresh_receiver() {
+  return malformed_matrix_token_matrix<Dense_Row>(false);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -213,4 +337,12 @@ BEGIN_MAIN
   DO_TEST(equality_rejects_a_different_trailing_coefficient_and_accepts_restore);
   DO_TEST(bit_equality_distinguishes_dimensions_cells_and_owned_copies);
   DO_TEST(bit_sort_deduplicates_unordered_rows_before_literal_transpose);
+  DO_TEST(sparse_row_codec_rejects_all_truncated_tokens_then_loads_a_fresh_receiver);
+  DO_TEST(sparse_row_codec_rejects_each_bad_token_then_loads_a_fresh_receiver);
+  DO_TEST(dense_row_codec_rejects_all_truncated_tokens_then_loads_a_fresh_receiver);
+  DO_TEST(dense_row_codec_rejects_each_bad_token_then_loads_a_fresh_receiver);
+  DO_TEST(sparse_matrix_codec_rejects_all_truncated_tokens_then_loads_a_fresh_receiver);
+  DO_TEST(sparse_matrix_codec_rejects_each_bad_token_then_loads_a_fresh_receiver);
+  DO_TEST(dense_matrix_codec_rejects_all_truncated_tokens_then_loads_a_fresh_receiver);
+  DO_TEST(dense_matrix_codec_rejects_each_bad_token_then_loads_a_fresh_receiver);
 END_MAIN
