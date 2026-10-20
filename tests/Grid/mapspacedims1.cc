@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <array>
 
+
 namespace {
 
 // Empty grid, empty mapping.
@@ -512,6 +513,149 @@ partial_function_copies_and_assignment_have_independent_storage() {
 
 } // namespace
 
+
+namespace {
+
+Grid
+coupled_four_coordinate_lattice() {
+  const Variable A(0), B(1), C(2), D(3);
+  Grid_Generator_System generators;
+  generators.insert(grid_point(3 * A - 2 * B + C, 6));
+  generators.insert(parameter(2 * A + 2 * C));
+  generators.insert(parameter(3 * B + 3 * C));
+  generators.insert(grid_line(D));
+  return Grid(generators);
+}
+
+typedef std::array<int, 4> Coordinate_Row;
+
+// Each expected row below is written in the OUTPUT coordinates. The table
+// is a literal image of the four source rows, not a call to a domain mapping
+// operation. Zero parameter/line images are omitted mathematically.
+bool
+check_literal_coordinate_mapping(
+  const Coordinate_Row &mapping, unsigned output_dimension,
+  const std::array<Coordinate_Row, 4> &expected_rows) {
+  for (unsigned history = 0; history != 4; ++history) {
+    Grid input(coupled_four_coordinate_lattice());
+    if (history == 1) {
+      (void)input.congruences();
+    } else if (history == 2) {
+      (void)input.minimized_congruences();
+    } else if (history == 3) {
+      (void)input.minimized_grid_generators();
+    }
+    Partial_Function function;
+    for (unsigned source = 0; source != 4; ++source) {
+      if (mapping.at(source) >= 0) {
+        function.insert(source, mapping.at(source));
+      }
+    }
+    input.map_space_dimensions(function);
+
+    Grid_Generator_System generators;
+    for (unsigned row = 0; row != 4; ++row) {
+      Linear_Expression expression;
+      expression.set_space_dimension(output_dimension);
+      bool nonzero = false;
+      for (unsigned column = 0; column != output_dimension; ++column) {
+        const int value = expected_rows.at(row).at(column);
+        expression += value * Variable(column);
+        nonzero = nonzero || value != 0;
+      }
+      if (row == 0) {
+        generators.insert(grid_point(expression, 6));
+      } else if (nonzero && row != 3) {
+        generators.insert(parameter(expression, 6));
+      } else if (nonzero) {
+        generators.insert(grid_line(expression));
+      }
+    }
+    const Grid expected(generators);
+    if (input.space_dimension() != output_dimension || input != expected ||
+        !input.OK()) {
+      print_congruences(input, "*** mapped lattice ***");
+      print_generators(expected, "*** literal projected rows ***");
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+swap_preserves_coupled_cosets_and_the_real_axis() {
+  const Coordinate_Row mapping = {{1, 0, 2, 3}};
+  const std::array<Coordinate_Row, 4> rows = {
+    {Coordinate_Row{{-2, 3, 1, 0}}, Coordinate_Row{{0, 12, 12, 0}},
+     Coordinate_Row{{18, 0, 18, 0}}, Coordinate_Row{{0, 0, 0, 1}}}};
+  return check_literal_coordinate_mapping(mapping, 4, rows);
+}
+
+bool
+three_cycle_moves_two_periods_and_their_sum_together() {
+  const Coordinate_Row mapping = {{1, 2, 0, 3}};
+  const std::array<Coordinate_Row, 4> rows = {
+    {Coordinate_Row{{1, 3, -2, 0}}, Coordinate_Row{{12, 12, 0, 0}},
+     Coordinate_Row{{18, 0, 18, 0}}, Coordinate_Row{{0, 0, 0, 1}}}};
+  return check_literal_coordinate_mapping(mapping, 4, rows);
+}
+
+bool
+projection_preserves_the_correlation_with_a_removed_coordinate() {
+  const Coordinate_Row mapping = {{-1, 0, 1, 2}};
+  const std::array<Coordinate_Row, 4> rows = {
+    {Coordinate_Row{{-2, 1, 0, 0}}, Coordinate_Row{{0, 12, 0, 0}},
+     Coordinate_Row{{18, 18, 0, 0}}, Coordinate_Row{{0, 0, 1, 0}}}};
+  return check_literal_coordinate_mapping(mapping, 3, rows);
+}
+
+bool
+projecting_the_free_axis_preserves_both_lattice_parameters() {
+  const Coordinate_Row mapping = {{0, 1, 2, -1}};
+  const std::array<Coordinate_Row, 4> rows = {
+    {Coordinate_Row{{3, -2, 1, 0}}, Coordinate_Row{{12, 0, 12, 0}},
+     Coordinate_Row{{0, 18, 18, 0}}, Coordinate_Row{{0, 0, 0, 0}}}};
+  return check_literal_coordinate_mapping(mapping, 3, rows);
+}
+
+bool
+projection_of_coprime_periods_has_unit_sum_frequency() {
+  const Coordinate_Row mapping = {{-1, -1, 0, -1}};
+  const std::array<Coordinate_Row, 4> rows = {
+    {Coordinate_Row{{1, 0, 0, 0}}, Coordinate_Row{{12, 0, 0, 0}},
+     Coordinate_Row{{18, 0, 0, 0}}, Coordinate_Row{{0, 0, 0, 0}}}};
+  return check_literal_coordinate_mapping(mapping, 1, rows);
+}
+
+bool
+projecting_all_discrete_axes_leaves_the_real_line() {
+  const Coordinate_Row mapping = {{-1, -1, -1, 0}};
+  const std::array<Coordinate_Row, 4> rows = {
+    {Coordinate_Row{{0, 0, 0, 0}}, Coordinate_Row{{0, 0, 0, 0}},
+     Coordinate_Row{{0, 0, 0, 0}}, Coordinate_Row{{1, 0, 0, 0}}}};
+  return check_literal_coordinate_mapping(mapping, 1, rows);
+}
+
+bool
+projecting_the_sum_axis_leaves_independent_rational_cosets() {
+  const Coordinate_Row mapping = {{0, 1, -1, -1}};
+  const std::array<Coordinate_Row, 4> rows = {
+    {Coordinate_Row{{3, -2, 0, 0}}, Coordinate_Row{{12, 0, 0, 0}},
+     Coordinate_Row{{0, 18, 0, 0}}, Coordinate_Row{{0, 0, 0, 0}}}};
+  return check_literal_coordinate_mapping(mapping, 2, rows);
+}
+
+bool
+projecting_every_axis_preserves_nonemptiness_in_zero_dimensions() {
+  const Coordinate_Row mapping = {{-1, -1, -1, -1}};
+  const std::array<Coordinate_Row, 4> rows = {
+    {Coordinate_Row{{0, 0, 0, 0}}, Coordinate_Row{{0, 0, 0, 0}},
+     Coordinate_Row{{0, 0, 0, 0}}, Coordinate_Row{{0, 0, 0, 0}}}};
+  return check_literal_coordinate_mapping(mapping, 0, rows);
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(empty_mapping_preserves_emptiness_while_removing_dimensions);
   DO_TEST(permute_all_grid_coordinates);
@@ -531,4 +675,12 @@ BEGIN_MAIN
   DO_TEST(partial_function_empty_queries_preserve_output);
   DO_TEST(partial_function_sparse_growth_preserves_holes_and_maximum);
   DO_TEST(partial_function_copies_and_assignment_have_independent_storage);
+  DO_TEST(swap_preserves_coupled_cosets_and_the_real_axis);
+  DO_TEST(three_cycle_moves_two_periods_and_their_sum_together);
+  DO_TEST(projection_preserves_the_correlation_with_a_removed_coordinate);
+  DO_TEST(projecting_the_free_axis_preserves_both_lattice_parameters);
+  DO_TEST(projection_of_coprime_periods_has_unit_sum_frequency);
+  DO_TEST(projecting_all_discrete_axes_leaves_the_real_line);
+  DO_TEST(projecting_the_sum_axis_leaves_independent_rational_cosets);
+  DO_TEST(projecting_every_axis_preserves_nonemptiness_in_zero_dimensions);
 END_MAIN
