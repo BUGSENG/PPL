@@ -297,6 +297,198 @@ bool long_double_point_domain_finite_and_mixed_text() {
 }
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 
+
+// Rays have finite members, so they reach endpoint addition rather than the
+// singleton-infinity shortcut. Interval constraints are used only during build.
+Extended_Interval infinite_ray(int sign, int cutoff,
+                               bool finite_open, bool infinite_open) {
+  Extended_Interval result(EMPTY);
+  if (sign < 0) {
+    result.build(i_constraint(finite_open ? LESS_THAN : LESS_OR_EQUAL, cutoff));
+    if (infinite_open)
+      result.remove_inf();
+  }
+  else {
+    result.build(i_constraint(finite_open ? GREATER_THAN : GREATER_OR_EQUAL,
+                              cutoff));
+    if (infinite_open)
+      result.remove_sup();
+  }
+  const Extended_Boundary& finite = sign < 0 ? result.upper() : result.lower();
+  const Extended_Boundary& infinite = sign < 0 ? result.lower() : result.upper();
+  if (!result.OK() || result.is_empty() || result.is_singleton()
+      || finite.raw_value() != cutoff || infinity_sign(infinite) != sign
+      || (sign < 0 ? result.upper_is_open() : result.lower_is_open())
+           != finite_open
+      || (sign < 0 ? result.lower_is_open() : result.upper_is_open())
+           != infinite_open) {
+    nout << "ray fixture does not match its literal endpoints\n";
+    result.assign(EMPTY);
+  }
+  return result;
+}
+
+Extended_Interval extended_bounded_interval(int lower, int upper,
+                                            bool lower_open, bool upper_open) {
+  Extended_Interval result(EMPTY);
+  result.build(i_constraint(lower_open ? GREATER_THAN : GREATER_OR_EQUAL, lower),
+               i_constraint(upper_open ? LESS_THAN : LESS_OR_EQUAL, upper));
+  return result;
+}
+
+Extended_Interval two_infinite_ends(bool lower_open, bool upper_open) {
+  Extended_Interval result(UNIVERSE);
+  if (lower_open)
+    result.remove_inf();
+  if (upper_open)
+    result.remove_sup();
+  if (!result.OK() || result.is_empty() || result.is_singleton()
+      || infinity_sign(result.lower()) != -1
+      || infinity_sign(result.upper()) != 1
+      || result.lower_is_open() != lower_open
+      || result.upper_is_open() != upper_open) {
+    nout << "two-infinity fixture does not match its literal endpoints\n";
+    result.assign(EMPTY);
+  }
+  return result;
+}
+
+bool ray_sum_case(const Extended_Interval& left,
+                  const Extended_Interval& right,
+                  const Extended_Interval& expected, unsigned alias = 0) {
+  if (!left.OK() || !right.OK() || !expected.OK()
+      || left.is_empty() || right.is_empty()
+      || left.is_singleton() || right.is_singleton())
+    return false;
+  Extended_Interval first(left), second(right), separate(EMPTY);
+  Extended_Interval& output = alias == 1 ? first : alias == 2 ? second : separate;
+  output.add_assign(first, second);
+  const bool good = output.OK() && !output.is_empty() && output == expected
+    && (alias == 1 || first == left) && (alias == 2 || second == right);
+  if (!good)
+    nout << "ray sum: left=" << left << ", right=" << right
+         << ", alias=" << alias << ", result=" << output
+         << ", expected=" << expected << '\n';
+  return good;
+}
+
+bool ray_sum_both_orders(const Extended_Interval& left,
+                         const Extended_Interval& right,
+                         const Extended_Interval& expected,
+                         unsigned alias = 0) {
+  const bool forward = ray_sum_case(left, right, expected, alias);
+  return ray_sum_case(right, left, expected, alias) && forward;
+}
+
+bool infinite_ray_plus_finite_interval(int sign) {
+  for (bool finite_open : {false, true}) {
+    for (bool infinite_open : {false, true}) {
+      for (bool lower_open : {false, true}) {
+        for (bool upper_open : {false, true}) {
+          const Extended_Interval ray
+            = infinite_ray(sign, sign, finite_open, infinite_open);
+          const Extended_Interval bounded
+            = extended_bounded_interval(2, 3, lower_open, upper_open);
+          // The finite extreme is the sum of the finite input extremes.
+          // It is attained precisely when both input extremes are attained.
+          const Extended_Interval expected
+            = infinite_ray(sign, sign < 0 ? 2 : 3,
+                           finite_open || (sign < 0 ? upper_open : lower_open),
+                           infinite_open);
+          if (!ray_sum_both_orders(ray, bounded, expected))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool positive_infinite_ray_sums_preserve_finite_endpoint_attainment() {
+  return infinite_ray_plus_finite_interval(1);
+}
+
+bool negative_infinite_ray_sums_preserve_finite_endpoint_attainment() {
+  return infinite_ray_plus_finite_interval(-1);
+}
+
+bool equal_sign_infinite_ray_sums(int sign) {
+  for (bool first_finite_open : {false, true}) {
+    for (bool second_finite_open : {false, true}) {
+      for (bool first_infinite_open : {false, true}) {
+        for (bool second_infinite_open : {false, true}) {
+          const Extended_Interval first
+            = infinite_ray(sign, sign, first_finite_open, first_infinite_open);
+          const Extended_Interval second
+            = infinite_ray(sign, sign*2, second_finite_open,
+                           second_infinite_open);
+          // A finite extreme needs both finite extremes. Infinity instead
+          // needs only one included infinite endpoint and any finite partner.
+          const Extended_Interval expected
+            = infinite_ray(sign, sign*3,
+                           first_finite_open || second_finite_open,
+                           first_infinite_open && second_infinite_open);
+          if (!ray_sum_both_orders(first, second, expected))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool positive_ray_pair_sums_include_infinity_if_either_input_does() {
+  return equal_sign_infinite_ray_sums(1);
+}
+
+bool negative_ray_pair_sums_include_infinity_if_either_input_does() {
+  return equal_sign_infinite_ray_sums(-1);
+}
+
+bool opposite_infinite_rays_have_every_finite_sum() {
+  for (bool negative_finite_open : {false, true}) {
+    for (bool positive_finite_open : {false, true}) {
+      for (bool negative_infinite_open : {false, true}) {
+        for (bool positive_infinite_open : {false, true}) {
+          const Extended_Interval negative
+            = infinite_ray(-1, -2, negative_finite_open, negative_infinite_open);
+          const Extended_Interval positive
+            = infinite_ray(1, 1, positive_finite_open, positive_infinite_open);
+          // Finite partners realize every real sum. Each infinite endpoint
+          // is attained iff that infinity belongs to its corresponding ray;
+          // the undefined opposite-infinity pair contributes no value.
+          const Extended_Interval expected
+            = two_infinite_ends(negative_infinite_open, positive_infinite_open);
+          if (!ray_sum_both_orders(negative, positive, expected))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool infinite_ray_sums_allow_either_input_to_own_the_result() {
+  for (int sign : {-1, 1}) {
+    for (bool first_infinite_open : {false, true}) {
+      for (bool second_infinite_open : {false, true}) {
+        const Extended_Interval first
+          = infinite_ray(sign, sign, true, first_infinite_open);
+        const Extended_Interval second
+          = infinite_ray(sign, sign*2, false, second_infinite_open);
+        const Extended_Interval expected
+          = infinite_ray(sign, sign*3, true,
+                         first_infinite_open && second_infinite_open);
+        for (unsigned alias : {1U, 2U}) {
+          if (!ray_sum_both_orders(first, second, expected, alias))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -331,4 +523,10 @@ BEGIN_MAIN
 #if PPL_SUPPORTED_LONG_DOUBLE
   DO_TEST(long_double_point_domain_finite_and_mixed_text);
 #endif // PPL_SUPPORTED_LONG_DOUBLE
+  DO_TEST(positive_infinite_ray_sums_preserve_finite_endpoint_attainment);
+  DO_TEST(negative_infinite_ray_sums_preserve_finite_endpoint_attainment);
+  DO_TEST(positive_ray_pair_sums_include_infinity_if_either_input_does);
+  DO_TEST(negative_ray_pair_sums_include_infinity_if_either_input_does);
+  DO_TEST(opposite_infinite_rays_have_every_finite_sum);
+  DO_TEST(infinite_ray_sums_allow_either_input_to_own_the_result);
 END_MAIN
