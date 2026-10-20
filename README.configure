@@ -1124,6 +1124,10 @@ true because ROUND_DIRECT is ROUND_UP. Their subsequent ROUND_DOWN and
 source-versus-rounded-value fallback arms therefore have no current route;
 changing the ambient FPU mode does not change that enum comparison. This is
 separate from testing conversions in the supported rounding environment.
+After their NaN checks, the floor and ceiling helpers use ROUND_DOWN and
+ROUND_UP, respectively. The floor dispatch therefore selects inverse rounding,
+and the ceiling dispatch selects direct rounding. Numerical values and the
+ambient hardware mode cannot select their remaining dispatch arms.
 
 Interval::refine_universal() checks for an empty receiver before dispatch.
 For NOT_EQUAL, the intervening inequality-only block does not execute or
