@@ -1502,6 +1502,82 @@ unknown_sign_cache_owned_copy_survives_donor_destruction() {
     && check_serialized_samples(copy, 2);
 }
 
+bool
+pip_nested_false_decision_dump(std::string& machine,
+                               std::string::size_type& child) {
+  const Variable X(0), Y(1), N(2), M(3), P(4), Q(5);
+  Constraint_System rows;
+  rows.insert(X >= N-M);
+  rows.insert(Y >= P-Q);
+  PIP_Problem original(6, rows.begin(), rows.end(), Variables_Set(N, Q));
+  if (original.solve() != OPTIMIZED_PIP_PROBLEM || !original.OK())
+    return false;
+  // The two hinges involve disjoint parameter pairs. Whichever mixed row
+  // is tested first, both its branches retain the other independent hinge.
+  // Their least solution is (max(N-M,0), max(P-Q,0)) in all four regions.
+  const auto matches_literal_hinges = [](const PIP_Problem& problem) {
+    const std::vector<Variable> variables{Variable(0), Variable(1)};
+    for (int n = 0; n <= 3; ++n)
+      for (int m = 0; m <= 3; ++m)
+        for (int p = 0; p <= 3; ++p)
+          for (int q = 0; q <= 3; ++q) {
+            std::vector<Coefficient> values{
+              Coefficient(0), Coefficient(0), Coefficient(n), Coefficient(m),
+              Coefficient(p), Coefficient(q)};
+            std::vector<Coefficient> result(2);
+            const int first = n >= m ? n-m : 0;
+            const int second = p >= q ? p-q : 0;
+            if (!serialized_tree_values(problem.optimizing_solution(), values,
+                                         variables, problem.space_dimension(),
+                                         problem.parameter_space_dimensions(),
+                                         result)
+                || result[0] != first || result[1] != second)
+              return false;
+          }
+    return true;
+  };
+  if (!matches_literal_hinges(original))
+    return false;
+  std::ostringstream output;
+  original.ascii_dump(output);
+  machine = output.str();
+  const std::string marker("false_child: DECISION");
+  child = machine.find(marker);
+  if (child == std::string::npos)
+    return false;
+  child += marker.size();
+  std::istringstream control(machine);
+  PIP_Problem restored;
+  return restored.ascii_load(control) && restored.OK()
+    && matches_literal_hinges(restored);
+}
+
+bool
+reject_nested_false_decision_with_corrupt_base_marker() {
+  std::string machine;
+  std::string::size_type child;
+  if (!pip_nested_false_decision_dump(machine, child))
+    return false;
+  const auto marker = machine.find("constraints_", child);
+  if (marker == std::string::npos)
+    return false;
+  machine.replace(marker, std::string("constraints_").size(),
+                  "invalid_nested_false_constraints");
+  std::istringstream input(machine);
+  PIP_Problem rejected;
+  return !rejected.ascii_load(input);
+}
+
+bool
+reject_truncation_inside_nested_false_decision_base() {
+  std::string machine;
+  std::string::size_type child;
+  if (!pip_nested_false_decision_dump(machine, child))
+    return false;
+  std::istringstream input(machine.substr(0, child));
+  PIP_Problem rejected;
+  return !rejected.ascii_load(input);
+}
 
 } // namespace
 
@@ -1557,4 +1633,6 @@ BEGIN_MAIN
   DO_TEST(unknown_sign_cache_roundtrip_resumes_independent_ceilings);
   DO_TEST(unknown_sign_cache_roundtrip_preserves_pending_lower_cut);
   DO_TEST(unknown_sign_cache_owned_copy_survives_donor_destruction);
+  DO_TEST(reject_nested_false_decision_with_corrupt_base_marker);
+  DO_TEST(reject_truncation_inside_nested_false_decision_base);
 END_MAIN
