@@ -36,7 +36,7 @@ using std::ios_base;
 namespace {
 
 bool
-test01() {
+cleared_problem_roundtrip_has_no_constraints() {
   const char* my_file = "ascii_dump_load1.dat";
 
   Variable A(0);
@@ -65,7 +65,7 @@ test01() {
 }
 
 bool
-test02() {
+trivial_solved_problem_roundtrip_has_no_constraints() {
   const char* my_file = "ascii_dump_load1.dat";
 
   PIP_Problem pip1(3);
@@ -90,7 +90,7 @@ test02() {
 }
 
 bool
-test03() {
+roundtrip_unsolved_inconsistent_constraints() {
   const char* my_file = "ascii_dump_load1.dat";
 
   Variable A(0);
@@ -120,7 +120,7 @@ test03() {
 }
 
 bool
-test04() {
+roundtrip_solved_single_lower_bound() {
   const char* my_file = "ascii_dump_load1.dat";
 
   Variable A(0);
@@ -147,7 +147,7 @@ test04() {
 }
 
 bool
-test05() {
+roundtrip_solved_inconsistent_constraints() {
   const char* my_file = "ascii_dump_load1.dat";
 
   Variable A(0);
@@ -180,7 +180,7 @@ test05() {
 }
 
 bool
-test06() {
+print_default_pip_problem() {
   PIP_Problem pip1;
   using namespace IO_Operators;
   nout << pip1 << endl;
@@ -188,7 +188,7 @@ test06() {
 }
 
 bool
-test07() {
+solved_parameterized_problem_roundtrip_and_memory_queries() {
   Variable X1(0);
   Variable X2(1);
   Variable I0(2);
@@ -228,7 +228,7 @@ test07() {
 }
 
 bool
-test08() {
+artificial_parameter_roundtrip_preserves_ratio() {
   typedef PIP_Tree_Node::Artificial_Parameter Art_Param;
 
   Variable A(0);
@@ -249,7 +249,7 @@ test08() {
 }
 
 bool
-test09() {
+roundtrip_piecewise_solution_tree() {
   Variable i(0);
   Variable j(1);
   Variable n(2);
@@ -313,7 +313,7 @@ check_ascii_token_errors(const string& valid, const char* token,
 }
 
 bool
-test10() {
+reject_malformed_artificial_parameter_tokens() {
   typedef PIP_Tree_Node::Artificial_Parameter Art_Param;
   const Art_Param original(3*Variable(0) + 8, 5);
   std::ostringstream out;
@@ -337,7 +337,7 @@ test10() {
 }
 
 bool
-test11() {
+reject_malformed_solution_tree_and_tableau_tokens() {
   Variable i(0);
   Variable j(1);
   Variable n(2);
@@ -387,7 +387,7 @@ test11() {
 }
 
 bool
-test12() {
+propagate_solution_constraint_load_rejection() {
   PIP_Problem pip(1);
   pip.solve();
 
@@ -418,7 +418,7 @@ test12() {
 }
 
 bool
-test13() {
+solution_expression_memory_is_accounted() {
   const Variable x(0), y(1), p(2), q(3);
   Constraint_System cs;
   cs.insert(x >= p);
@@ -451,7 +451,7 @@ test13() {
 }
 
 bool
-test14() {
+parameter_index_storage_is_accounted() {
   // Before solving, changing the parameter set changes only its node storage.
   PIP_Problem pip(130);
   const memory_size_type empty_storage = pip.external_memory_in_bytes();
@@ -471,7 +471,7 @@ test14() {
 }
 
 bool
-test15() {
+solution_tree_memory_includes_owned_nodes() {
   PIP_Problem empty;
   if (empty.solve() != OPTIMIZED_PIP_PROBLEM) {
     return false;
@@ -509,7 +509,7 @@ test15() {
 }
 
 bool
-test16() {
+artificial_parameter_constructor_normalizes_ratio() {
   typedef PIP_Tree_Node::Artificial_Parameter Art_Param;
   const Variable p(0);
   const Linear_Expression numerators[] = {
@@ -542,7 +542,7 @@ test16() {
 }
 
 bool
-test17() {
+artificial_parameter_load_preserves_valid_reducible_ratio() {
   typedef PIP_Tree_Node::Artificial_Parameter Art_Param;
   const Variable p(0);
   const Art_Param canonical(2*p + 4, 3);
@@ -1343,23 +1343,23 @@ interrupted_mixed_tree_owned_copy_outlives_the_original() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST_F8(test09);
-  DO_TEST(test10);
-  DO_TEST_F8(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
+  DO_TEST(cleared_problem_roundtrip_has_no_constraints);
+  DO_TEST(trivial_solved_problem_roundtrip_has_no_constraints);
+  DO_TEST(roundtrip_unsolved_inconsistent_constraints);
+  DO_TEST(roundtrip_solved_single_lower_bound);
+  DO_TEST(roundtrip_solved_inconsistent_constraints);
+  DO_TEST(print_default_pip_problem);
+  DO_TEST(solved_parameterized_problem_roundtrip_and_memory_queries);
+  DO_TEST(artificial_parameter_roundtrip_preserves_ratio);
+  DO_TEST_F8(roundtrip_piecewise_solution_tree);
+  DO_TEST(reject_malformed_artificial_parameter_tokens);
+  DO_TEST_F8(reject_malformed_solution_tree_and_tableau_tokens);
+  DO_TEST(propagate_solution_constraint_load_rejection);
+  DO_TEST(solution_expression_memory_is_accounted);
+  DO_TEST(parameter_index_storage_is_accounted);
+  DO_TEST(solution_tree_memory_includes_owned_nodes);
+  DO_TEST(artificial_parameter_constructor_normalizes_ratio);
+  DO_TEST(artificial_parameter_load_preserves_valid_reducible_ratio);
   DO_TEST(pending_parametric_ceiling_roundtrip);
   DO_TEST(materialized_two_ceilings_roundtrip);
   DO_TEST(parametric_difference_decision_roundtrip);

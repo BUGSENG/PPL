@@ -28,7 +28,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+embedding_appends_variables_and_parameters() {
   Variable A(0);
   Variable B(1);
   Variable P(2);
@@ -58,7 +58,7 @@ test01() {
 }
 
 bool
-test02() {
+swap_exchanges_parameter_sets() {
   PIP_Problem pip_1(2);
   PIP_Problem pip_2(2);
   pip_2 = pip_1;
@@ -77,7 +77,7 @@ test02() {
 }
 
 bool
-test03() {
+cutting_strategy_is_copied_with_problem() {
   PIP_Problem pip;
   PIP_Problem::Control_Parameter_Value cp;
 
@@ -96,7 +96,7 @@ test03() {
 }
 
 bool
-test04() {
+big_parameter_dimension_can_change_between_parameters() {
   PIP_Problem pip(6);
   Variables_Set params(Variable(3), Variable(5));
   pip.add_to_parameter_space_dimensions(params);
@@ -116,7 +116,7 @@ test04() {
 }
 
 bool
-test05() {
+repeated_solve_preserves_optimized_status() {
   PIP_Problem pip(1);
   bool ok = (pip.solve() == OPTIMIZED_PIP_PROBLEM);
   // Solving again a problem already optimized.
@@ -126,7 +126,7 @@ test05() {
 }
 
 bool
-test06() {
+repeated_solve_preserves_infeasible_status() {
   Variable X(0);
   PIP_Problem pip(1);
   pip.add_constraint(X == -X);
@@ -140,7 +140,7 @@ test06() {
 }
 
 bool
-test07() {
+new_constraint_invalidates_optimized_status() {
   Variable X(0);
   PIP_Problem pip(1);
   pip.add_constraint(X == -X);
@@ -155,7 +155,7 @@ test07() {
 }
 
 bool
-test08() {
+strict_parameter_constraint_is_accepted_at_construction() {
   Variable X(0);
   Variable Y(1);
   Variable Z(2);
@@ -175,7 +175,7 @@ test08() {
 }
 
 bool
-test09() {
+strict_parameter_constraint_is_accepted_incrementally() {
   Variable X(0);
   Variable Y(1);
   Variable Z(2);
@@ -191,7 +191,7 @@ test09() {
 }
 
 bool
-test10() {
+lower_bound_problem_is_satisfiable() {
   Variable A(0);
   Constraint_System cs;
   cs.insert(A >= 5);
@@ -203,7 +203,7 @@ test10() {
 }
 
 bool
-test11() {
+solution_accessor_populates_solution_tree() {
   Variable A(0);
   Constraint_System cs;
   cs.insert(A >= 5);
@@ -215,7 +215,7 @@ test11() {
 }
 
 bool
-test12() {
+optimizing_solution_accessor_populates_solution_tree() {
   Variable A(0);
   Constraint_System cs;
   cs.insert(A >= 5);
@@ -227,7 +227,7 @@ test12() {
 }
 
 bool
-test13() {
+decision_node_downcasts_distinguish_solution_nodes() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -251,7 +251,7 @@ test13() {
 }
 
 bool
-test14() {
+artificial_parameter_equality_swap_and_memory_queries() {
   // Some unit testing on inner class Artificial_Parameter.
   typedef PIP_Tree_Node::Artificial_Parameter Art_Param;
 
@@ -290,7 +290,7 @@ test14() {
 }
 
 bool
-test15() {
+zero_dimension_embedding_keeps_cached_solution() {
   PIP_Problem pip;
   bool ok = (pip.solve() == OPTIMIZED_PIP_PROBLEM);
   // Adding no space dimension at all is a no-op:
@@ -302,7 +302,7 @@ test15() {
 }
 
 bool
-test16() {
+unusual_dimension_order_preserves_parametric_values() {
   // NOTE: adopting a strange dimension ordering to increase code coverage.
   Variable i(2);
   Variable j(3);
@@ -841,22 +841,22 @@ big_parameter_machine_roundtrip_retains_owned_symbolic_optima() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST_F8(test16);
+  DO_TEST(embedding_appends_variables_and_parameters);
+  DO_TEST(swap_exchanges_parameter_sets);
+  DO_TEST(cutting_strategy_is_copied_with_problem);
+  DO_TEST(big_parameter_dimension_can_change_between_parameters);
+  DO_TEST(repeated_solve_preserves_optimized_status);
+  DO_TEST(repeated_solve_preserves_infeasible_status);
+  DO_TEST(new_constraint_invalidates_optimized_status);
+  DO_TEST(strict_parameter_constraint_is_accepted_at_construction);
+  DO_TEST(strict_parameter_constraint_is_accepted_incrementally);
+  DO_TEST(lower_bound_problem_is_satisfiable);
+  DO_TEST(solution_accessor_populates_solution_tree);
+  DO_TEST(optimizing_solution_accessor_populates_solution_tree);
+  DO_TEST(decision_node_downcasts_distinguish_solution_nodes);
+  DO_TEST(artificial_parameter_equality_swap_and_memory_queries);
+  DO_TEST(zero_dimension_embedding_keeps_cached_solution);
+  DO_TEST_F8(unusual_dimension_order_preserves_parametric_values);
 
 #if PPL_GMP_INTEGERS
   DO_TEST(big_parameter_signed_box_lexical_minimum);

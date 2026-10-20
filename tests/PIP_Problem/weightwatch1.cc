@@ -52,7 +52,7 @@ void too_fat() {
 }
 
 bool
-test01() {
+large_parameterized_problem_finishes_within_weight_budget() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -170,5 +170,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F64(test01);
+  DO_TEST_F64(large_parameterized_problem_finishes_within_weight_budget);
 END_MAIN

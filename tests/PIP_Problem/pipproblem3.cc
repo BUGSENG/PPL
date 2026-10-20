@@ -30,7 +30,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+append_parameters_after_solving_variable_problem() {
   Variable i(0);
   Variable j(1);
   Variable n(2);
@@ -70,7 +70,7 @@ test01() {
 }
 
 bool
-test02() {
+append_alternating_variable_parameter_pairs() {
   // NOTE_ changing the order of insertion of variables.
   Variable i(0);
   Variable n(1);
@@ -111,7 +111,7 @@ test02() {
 }
 
 bool
-test03() {
+extend_solved_problem_with_additional_bounded_variable() {
   Variable i(0);
   Variable j(1);
   Variable n(2);
@@ -155,7 +155,7 @@ test03() {
 }
 
 bool
-test04() {
+inconsistent_variable_equalities_are_unsatisfiable() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -1365,10 +1365,10 @@ bounded_redundant_signed_equalities() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
-  DO_TEST_F8(test02);
-  DO_TEST_F8(test03);
-  DO_TEST(test04);
+  DO_TEST_F8(append_parameters_after_solving_variable_problem);
+  DO_TEST_F8(append_alternating_variable_parameter_pairs);
+  DO_TEST_F8(extend_solved_problem_with_additional_bounded_variable);
+  DO_TEST(inconsistent_variable_equalities_are_unsatisfiable);
   DO_TEST(pending_variable_becomes_parameter);
   DO_TEST(incremental_shared_ceiling_rows);
   DO_TEST(incremental_chained_divisibility);

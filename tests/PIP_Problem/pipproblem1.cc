@@ -30,7 +30,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+solve_coupled_parameter_equality_problem() {
   Variable X1(0);
   Variable X2(1);
   Variable I0(2);
@@ -59,7 +59,7 @@ test01() {
 }
 
 bool
-test02() {
+solution_tree_matches_piecewise_lexicographic_oracle() {
   Variable i(0);
   Variable j(1);
   Variable n(2);
@@ -215,7 +215,7 @@ test02() {
 }
 
 bool
-test03() {
+solve_parameterized_coupled_equality() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -241,7 +241,7 @@ test03() {
 }
 
 bool
-test04() {
+copy_solved_tree_owns_independent_nodes() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -277,7 +277,7 @@ test04() {
 }
 
 bool
-test05() {
+parameter_context_lower_bound_simplifies_solution() {
   Variable i(0);
   Variable j(1);
   Variable m(2);
@@ -304,7 +304,7 @@ test05() {
 }
 
 bool
-test06() {
+add_odd_equality_with_even_coefficients_is_infeasible() {
   Variable i(0);
   Variable n(1);
   Variables_Set params(n);
@@ -322,7 +322,7 @@ test06() {
 }
 
 bool
-test07() {
+incremental_constraint_addition_reoptimizes_tree() {
   Variable i(0);
   Variable j(1);
   Variable m(2);
@@ -355,7 +355,7 @@ test07() {
 }
 
 bool
-test08() {
+max_column_strategy_solves_then_clear_resets_problem() {
   Variable i(0);
   Variable j(1);
   Variable m(2);
@@ -388,8 +388,8 @@ test08() {
 }
 
 bool
-test09() {
-  // Same problem as test02, but using CUTTING_STRATEGY_DEEPEST.
+deepest_cut_strategy_preserves_piecewise_solution() {
+  // Same problem as solution_tree_matches_piecewise_lexicographic_oracle, but using CUTTING_STRATEGY_DEEPEST.
   Variable i(0);
   Variable j(1);
   Variable n(2);
@@ -417,8 +417,8 @@ test09() {
 }
 
 bool
-test10() {
-  // Same problem as test02, but using CUTTING_STRATEGY_ALL.
+all_cuts_strategy_preserves_piecewise_solution() {
+  // Same problem as solution_tree_matches_piecewise_lexicographic_oracle, but using CUTTING_STRATEGY_ALL.
   Variable i(0);
   Variable j(1);
   Variable n(2);
@@ -446,7 +446,7 @@ test10() {
 }
 
 bool
-test11() {
+zero_dimensional_problem_has_trivial_solution() {
   // 0-dimension trivial PIP problem.
   PIP_Problem pip;
 
@@ -460,7 +460,7 @@ test11() {
 }
 
 bool
-test12() {
+parameter_only_problem_has_trivial_solution() {
   // Trivial PIP problem, but with 4 parameters.
   PIP_Problem pip;
   pip.add_space_dimensions_and_embed(0, 4);
@@ -475,7 +475,7 @@ test12() {
 }
 
 bool
-test13() {
+variable_only_problem_has_trivial_solution() {
   // Trivial PIP problem with 4 variables.
   PIP_Problem pip;
   pip.add_space_dimensions_and_embed(4, 0);
@@ -490,7 +490,7 @@ test13() {
 }
 
 bool
-test14() {
+free_variables_and_parameters_have_trivial_solution() {
   // Trivial PIP problem with 4 variables and 4 parameters.
   PIP_Problem pip;
   pip.add_space_dimensions_and_embed(4, 4);
@@ -505,7 +505,7 @@ test14() {
 }
 
 bool
-test15() {
+scalar_tautology_preserves_trivial_solution() {
   PIP_Problem pip;
   // Adding trivial satisfiable constraint.
   pip.add_constraint(Linear_Expression(5) == 5);
@@ -520,7 +520,7 @@ test15() {
 }
 
 bool
-test16() {
+scalar_contradiction_has_no_solution() {
   PIP_Problem pip;
   // Adding trivial unsatisfiable constraint.
   pip.add_constraint(Linear_Expression(0) == 1);
@@ -532,7 +532,7 @@ test16() {
 }
 
 bool
-test17() {
+inconsistent_parameter_interval_has_no_solution() {
   PIP_Problem pip;
   pip.add_space_dimensions_and_embed(0, 1);
   // Adding unsatisfiable context constraints.
@@ -547,7 +547,7 @@ test17() {
 }
 
 bool
-test18() {
+inconsistent_parameter_equalities_have_no_solution() {
   PIP_Problem pip;
   pip.add_space_dimensions_and_embed(0, 2);
   // Adding unsatisfiable context constraints.
@@ -564,8 +564,8 @@ test18() {
 }
 
 bool
-test19() {
-  // Same problem as test02, but incrementally adding a parameter constraint
+incremental_parameter_bound_makes_problem_infeasible() {
+  // Same problem as solution_tree_matches_piecewise_lexicographic_oracle, but incrementally adding a parameter constraint
   // making the problem unfeasible.
   Variable i(0);
   Variable j(1);
@@ -595,8 +595,8 @@ test19() {
 }
 
 bool
-test20() {
-  // Same problem as test02, but incrementally adding a parameter constraint
+incremental_lower_parameter_bound_simplifies_tree() {
+  // Same problem as solution_tree_matches_piecewise_lexicographic_oracle, but incrementally adding a parameter constraint
   // making the solution tree simpler.
   Variable i(0);
   Variable j(1);
@@ -631,8 +631,8 @@ test20() {
 }
 
 bool
-test21() {
-  // Same problem as test02, but incrementally adding a parameter constraint
+incremental_upper_parameter_bound_simplifies_tree() {
+  // Same problem as solution_tree_matches_piecewise_lexicographic_oracle, but incrementally adding a parameter constraint
   // making the solution tree simpler.
   Variable i(0);
   Variable j(1);
@@ -667,8 +667,8 @@ test21() {
 }
 
 bool
-test22() {
-  // Same problem as test02, but incrementally adding two parameter constraints
+incremental_combined_parameter_bounds_make_infeasible() {
+  // Same problem as solution_tree_matches_piecewise_lexicographic_oracle, but incrementally adding two parameter constraints
   // making the problem infeasible.
   Variable i(0);
   Variable j(1);
@@ -699,8 +699,8 @@ test22() {
 }
 
 bool
-test23() {
-  // Same problem as test02, but incrementally adding a parameter constraint
+incremental_parameter_cut_removes_decision_level() {
+  // Same problem as solution_tree_matches_piecewise_lexicographic_oracle, but incrementally adding a parameter constraint
   // removing one level in the decision tree.
   Variable i(0);
   Variable j(1);
@@ -735,7 +735,7 @@ test23() {
 }
 
 bool
-test24() {
+big_parameter_supports_negative_lexicographic_minimum() {
   // Minimization problem, using the big parameter trick to allow the
   // variables to be negative.
   Variable x(0);
@@ -762,7 +762,7 @@ test24() {
 }
 
 bool
-test25() {
+substituted_variables_support_lexicographic_maximum() {
   // Lexicographical maximization, using variable substitution.
   Variable x(0);
   Variable y(1);
@@ -788,7 +788,7 @@ test25() {
 }
 
 bool
-test26() {
+solution_node_preserves_two_context_constraints() {
   // Problem generating a solution node with two context constraints.
   Variable x(0);
   Variable y(1);
@@ -949,12 +949,12 @@ check_pivot_strategies(bool reverse) {
 }
 
 bool
-test27() {
+pivot_strategies_agree_for_original_constraint_order() {
   return check_pivot_strategies(false);
 }
 
 bool
-test28() {
+pivot_strategies_agree_for_reversed_constraint_order() {
   return check_pivot_strategies(true);
 }
 
@@ -1044,17 +1044,17 @@ check_sparse_pivot_rows(int offset, int parameter_min) {
 }
 
 bool
-test29() {
+sparse_pivot_row_comparison_with_left_trailing_zero() {
   return check_sparse_pivot_rows(1, 0);
 }
 
 bool
-test30() {
+sparse_pivot_row_comparison_with_right_trailing_zero() {
   return check_sparse_pivot_rows(0, 1);
 }
 
 bool
-test31() {
+bounded_two_parameter_model_matches_lexicographic_enumeration() {
   const Variable x(0), y(1), p(2), q(3);
   for (bool maximum : {false, true}) {
     PIP_Problem problem(4);
@@ -1201,7 +1201,7 @@ check_bounded_pivot_model(const std::array<Constraint, 3>& inequalities,
 }
 
 bool
-test32() {
+proportional_pivot_rows_handle_integer_rounding() {
   const Variable x(0), y(1), p(3), q(4);
   // Proportional rows give equal pivot ratios, including odd p where the
   // integer optimum requires rounding up.
@@ -1213,7 +1213,7 @@ test32() {
 }
 
 bool
-test33() {
+independent_pivot_columns_compare_parameter_bounds() {
   const Variable x(0), y(1), z(2), p(3), q(4);
   // Independent lower bounds compare distinct columns after a pivot.
   return check_bounded_pivot_model(
@@ -1224,7 +1224,7 @@ test33() {
 }
 
 bool
-test34() {
+overlapping_pivot_columns_compare_implicit_zero() {
   const Variable x(0), y(1), z(2), p(3), q(4);
   // Overlapping columns and parameter supports exercise a trailing zero
   // entry during the sparse parameter comparison.
@@ -1236,7 +1236,7 @@ test34() {
 }
 
 bool
-test35() {
+nonbasic_row_comparisons_preserve_shared_column() {
   const Variable x(0), y(1), z(2), p(3), q(4);
   // The shared x column and distinct constants exercise comparisons through
   // nonbasic rows.  Every parameter pair in this family is feasible.
@@ -1248,7 +1248,7 @@ test35() {
 }
 
 bool
-test36() {
+cancelled_parameter_coefficient_compares_with_sparse_zero() {
   const Variable x(0), y(1), z(2), p(3), q(4);
   // Coupled lower bounds compare a cancelled parameter coefficient against
   // an implicit sparse zero, then continue past a zero ratio.
@@ -1260,7 +1260,7 @@ test36() {
 }
 
 bool
-test37() {
+reconstructed_pivot_row_has_equal_ratios() {
   const Variable x(0), y(1), z(2), p(3), q(4);
   // Only the first row initially needs a pivot.  Substituting x=p+y+z
   // makes the other rows y-z>=p+q-4 and z-y>=p+q-4.  Comparing their
@@ -1274,7 +1274,7 @@ test37() {
 }
 
 bool
-test38() {
+reconstructed_pivot_row_has_distinct_ratios() {
   const Variable x(0), y(1), z(2), p(3), q(4);
   // Changing the last coefficient breaks the ratio equality, while both
   // competing columns still occur in the reconstructed row for x.
@@ -1287,7 +1287,7 @@ test38() {
 }
 
 bool
-test39() {
+reconstructed_pivot_row_has_one_nonzero_competing_entry() {
   const Variable x(0), y(1), z(2), p(3), q(4);
   // After x=p+y, the reconstructed x row contains the y column but not
   // the z column.  The two insertion orders exercise both orientations
@@ -1301,7 +1301,7 @@ test39() {
 }
 
 bool
-test40() {
+nonunit_pivot_preserves_rescaled_parameter_coefficients() {
   const Variable x(0), y(1), z(2), p(3), q(4);
   // The nonunit x pivot has a constant and two parameter coefficients.
   // Eliminating x from the next row can rescale the tableau while its
@@ -2135,46 +2135,46 @@ artificial_parameter_padding_is_an_explicit_value_dimension() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST_F8(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST_F8(test05);
-  DO_TEST(test06);
-  DO_TEST_F8(test07);
-  DO_TEST_F8(test08);
-  DO_TEST_F8(test09);
-  DO_TEST_F8(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST_F8(test19);
-  DO_TEST_F8(test20);
-  DO_TEST_F8(test21);
-  DO_TEST_F8(test22);
-  DO_TEST_F8(test23);
-  DO_TEST(test24);
-  DO_TEST(test25);
-  DO_TEST(test26);
-  DO_TEST(test27);
-  DO_TEST(test28);
-  DO_TEST(test29);
-  DO_TEST(test30);
-  DO_TEST(test31);
-  DO_TEST(test32);
-  DO_TEST(test33);
-  DO_TEST(test34);
-  DO_TEST(test35);
-  DO_TEST(test36);
-  DO_TEST(test37);
-  DO_TEST(test38);
-  DO_TEST(test39);
-  DO_TEST(test40);
+  DO_TEST(solve_coupled_parameter_equality_problem);
+  DO_TEST_F8(solution_tree_matches_piecewise_lexicographic_oracle);
+  DO_TEST(solve_parameterized_coupled_equality);
+  DO_TEST(copy_solved_tree_owns_independent_nodes);
+  DO_TEST_F8(parameter_context_lower_bound_simplifies_solution);
+  DO_TEST(add_odd_equality_with_even_coefficients_is_infeasible);
+  DO_TEST_F8(incremental_constraint_addition_reoptimizes_tree);
+  DO_TEST_F8(max_column_strategy_solves_then_clear_resets_problem);
+  DO_TEST_F8(deepest_cut_strategy_preserves_piecewise_solution);
+  DO_TEST_F8(all_cuts_strategy_preserves_piecewise_solution);
+  DO_TEST(zero_dimensional_problem_has_trivial_solution);
+  DO_TEST(parameter_only_problem_has_trivial_solution);
+  DO_TEST(variable_only_problem_has_trivial_solution);
+  DO_TEST(free_variables_and_parameters_have_trivial_solution);
+  DO_TEST(scalar_tautology_preserves_trivial_solution);
+  DO_TEST(scalar_contradiction_has_no_solution);
+  DO_TEST(inconsistent_parameter_interval_has_no_solution);
+  DO_TEST(inconsistent_parameter_equalities_have_no_solution);
+  DO_TEST_F8(incremental_parameter_bound_makes_problem_infeasible);
+  DO_TEST_F8(incremental_lower_parameter_bound_simplifies_tree);
+  DO_TEST_F8(incremental_upper_parameter_bound_simplifies_tree);
+  DO_TEST_F8(incremental_combined_parameter_bounds_make_infeasible);
+  DO_TEST_F8(incremental_parameter_cut_removes_decision_level);
+  DO_TEST(big_parameter_supports_negative_lexicographic_minimum);
+  DO_TEST(substituted_variables_support_lexicographic_maximum);
+  DO_TEST(solution_node_preserves_two_context_constraints);
+  DO_TEST(pivot_strategies_agree_for_original_constraint_order);
+  DO_TEST(pivot_strategies_agree_for_reversed_constraint_order);
+  DO_TEST(sparse_pivot_row_comparison_with_left_trailing_zero);
+  DO_TEST(sparse_pivot_row_comparison_with_right_trailing_zero);
+  DO_TEST(bounded_two_parameter_model_matches_lexicographic_enumeration);
+  DO_TEST(proportional_pivot_rows_handle_integer_rounding);
+  DO_TEST(independent_pivot_columns_compare_parameter_bounds);
+  DO_TEST(overlapping_pivot_columns_compare_implicit_zero);
+  DO_TEST(nonbasic_row_comparisons_preserve_shared_column);
+  DO_TEST(cancelled_parameter_coefficient_compares_with_sparse_zero);
+  DO_TEST(reconstructed_pivot_row_has_equal_ratios);
+  DO_TEST(reconstructed_pivot_row_has_distinct_ratios);
+  DO_TEST(reconstructed_pivot_row_has_one_nonzero_competing_entry);
+  DO_TEST(nonunit_pivot_preserves_rescaled_parameter_coefficients);
   DO_TEST(shared_ceiling_residues);
   DO_TEST(shifted_ceiling_residues);
   DO_TEST(zero_constant_divisibility);

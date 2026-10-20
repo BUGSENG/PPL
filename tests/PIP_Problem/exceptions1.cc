@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+reject_constructor_parameter_outside_dimension() {
   Constraint_System cs;
   Variable x(0);
   Variables_Set params(x);
@@ -45,7 +45,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_iterator_constructor_above_maximum_dimension() {
   Constraint_System cs;
 
   try {
@@ -64,7 +64,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_dimension_constructor_above_maximum() {
   try {
     // This is an incorrect use of the constructor:
     // invalid space dimension required.
@@ -80,7 +80,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_variable_and_parameter_embedding_overflow() {
   PIP_Problem pip;
   try {
     // Adding too many space dimensions.
@@ -96,7 +96,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_constructor_constraint_dimension_mismatch() {
   Variable X(0);
   Variable Y(1);
   Variable Z(2);
@@ -121,7 +121,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_parameter_index_outside_dimension() {
   PIP_Problem pip;
   try {
     // Adding invalid parameter space dimensions.
@@ -138,7 +138,7 @@ test06() {
 }
 
 bool
-test07() {
+reject_added_constraint_dimension_mismatch() {
   PIP_Problem pip;
   try {
     // Adding space dimension incompatible constraint.
@@ -155,7 +155,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_invalid_pip_control_value() {
   PIP_Problem pip;
   try {
     // Setting an invalid control parameter value.
@@ -171,7 +171,7 @@ test08() {
 }
 
 bool
-test09() {
+reject_reclassifying_solved_variable_as_parameter() {
   Variable X1(0);
   Variable X2(1);
   Variable I0(2);
@@ -206,7 +206,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_nonparameter_big_dimension() {
   PIP_Problem pip;
 
   try {
@@ -223,7 +223,7 @@ test10() {
 }
 
 bool
-test11() {
+reject_big_dimension_after_solved_variable_embedding() {
   Variable X1(0);
   Variable X2(1);
   Variable I0(2);
@@ -258,7 +258,7 @@ test11() {
 }
 
 bool
-test12() {
+reject_artificial_parameter_zero_denominator() {
   typedef PIP_Tree_Node::Artificial_Parameter Art_Param;
   Variable A(0);
 
@@ -276,7 +276,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_printing_solution_before_solve() {
   PIP_Problem pip;
   try {
     // Printing the solution before trying to solve the problem.
@@ -292,7 +292,7 @@ test13() {
 }
 
 bool
-test14() {
+reject_parametric_value_query_for_parameter() {
   Variable i(0);
   Variable j(1);
   Variable n(2);
@@ -326,7 +326,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_parametric_value_query_outside_dimension() {
   Variable i(0);
   Variable j(1);
   Variable n(2);
@@ -363,19 +363,19 @@ test15() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST_F8(test14);
-  DO_TEST_F8(test15);
+  DO_TEST(reject_constructor_parameter_outside_dimension);
+  DO_TEST(reject_iterator_constructor_above_maximum_dimension);
+  DO_TEST(reject_dimension_constructor_above_maximum);
+  DO_TEST(reject_variable_and_parameter_embedding_overflow);
+  DO_TEST(reject_constructor_constraint_dimension_mismatch);
+  DO_TEST(reject_parameter_index_outside_dimension);
+  DO_TEST(reject_added_constraint_dimension_mismatch);
+  DO_TEST(reject_invalid_pip_control_value);
+  DO_TEST(reject_reclassifying_solved_variable_as_parameter);
+  DO_TEST(reject_nonparameter_big_dimension);
+  DO_TEST(reject_big_dimension_after_solved_variable_embedding);
+  DO_TEST(reject_artificial_parameter_zero_denominator);
+  DO_TEST(reject_printing_solution_before_solve);
+  DO_TEST_F8(reject_parametric_value_query_for_parameter);
+  DO_TEST_F8(reject_parametric_value_query_outside_dimension);
 END_MAIN
