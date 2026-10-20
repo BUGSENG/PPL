@@ -1918,6 +1918,60 @@ unsigned_negative_pivot_reads_a_high_lower_donor_first() {
   return unsigned_lower_donor_projection(2);
 }
 
+// The intersection A=0, 0<=B<=1, -1<=C<=0, A-H*B-C=0 is exactly
+// the segment (0,0,0)--(0,1/H,-1).  The C pivot has an earlier negative
+// coefficient whose upper donor is positive, unlike a two-term equality.
+// Its coefficient conversion can overflow before the product is formed.
+template <typename Box_Type>
+bool three_term_oversized_negative_donor(bool exact_output) {
+#if PPL_COEFFICIENT_BITS == 0
+  const Variable A(0), B(1), C(2);
+  const Coefficient h = propagation_power_of_two(20000);
+  Rational_Box input(3);
+  input.add_constraint(A == 0);
+  input.add_constraint(B >= 0);
+  input.add_constraint(B <= 1);
+  input.add_constraint(C >= -1);
+  input.add_constraint(C <= 0);
+  const Constraint equality(A - h*B - C == 0);
+  Generator_System endpoints;
+  endpoints.insert(point(0*A + 0*B + 0*C));
+  endpoints.insert(point(B - h*C, h));
+  const C_Polyhedron segment(endpoints);
+  C_Polyhedron intersection(input);
+  intersection.add_constraint(equality);
+  Rational_Box projection(input);
+  projection.add_constraint(h*B <= 1);
+  if (intersection != segment
+      || Rational_Box(segment, ANY_COMPLEXITY) != projection)
+    return false;
+  return check_projection_propagation<Box_Type>(
+    input, equality, projection, exact_output,
+    "three-term equality with an oversized negative upper donor");
+#else
+  PPL_USED(exact_output);
+  return true;
+#endif // PPL_COEFFICIENT_BITS == 0
+}
+
+bool three_term_equality_preserves_the_segment_after_donor_conversion_overflow() {
+  if (!three_term_oversized_negative_donor<Rational_Box>(true))
+    return false;
+#if PPL_SUPPORTED_FLOAT
+  if (!three_term_oversized_negative_donor<Box<fl_r_oc>>(false))
+    return false;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  if (!three_term_oversized_negative_donor<Box<db_r_oc>>(false))
+    return false;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!three_term_oversized_negative_donor<Box<ld_r_oc>>(false))
+    return false;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1980,4 +2034,5 @@ BEGIN_MAIN
   DO_TEST(unsigned_lower_donors_cross_the_temporary_limit);
   DO_TEST(unsigned_mixed_sum_preserves_all_coordinate_projections);
   DO_TEST(unsigned_negative_pivot_reads_a_high_lower_donor_first);
+  DO_TEST(three_term_equality_preserves_the_segment_after_donor_conversion_overflow);
 END_MAIN
