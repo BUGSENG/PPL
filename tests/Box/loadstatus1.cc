@@ -345,6 +345,116 @@ bool empty_box_serialization_requires_only_default_and_universe_assignment() {
     && empty_box_records_use_valid_universe_intervals<Box_Type>()
     && empty_box_reused_receiver_and_framed_histories<Box_Type>();
 }
+// set_interval() deliberately invalidates the cached emptiness result.  Dump
+// before any geometry query: the record must retain that genuinely stale
+// status, and the loader must replace a receiver's previous empty certificate.
+template <typename Box_Type>
+bool stale_nonempty_box_record() {
+  const Variable A(0), B(1);
+  Box_Type coordinate(1);
+  coordinate.add_constraint(2*A >= -3);
+  coordinate.add_constraint(2*A <= 5);
+  Box_Type source(2);
+  source.add_constraint(B == 1);
+  source.set_interval(A, coordinate.get_interval(A));
+  const std::string record = empty_box_codec_dump(source);
+  std::istringstream prefix(record);
+  std::string status;
+  if (!(prefix >> status) || status != "-EUP"
+      || empty_box_codec_dump(source) != record)
+    return false;
+
+  Box_Type decoded(3, EMPTY);
+  std::istringstream input(record + " FRAME_END");
+  if (!decoded.ascii_load(input) || !decoded.OK())
+    return false;
+  std::string trailer;
+  if (!(input >> trailer) || trailer != "FRAME_END")
+    return false;
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(2*A >= -3);
+  expected.add_constraint(2*A <= 5);
+  expected.add_constraint(B == 1);
+  if (NNC_Polyhedron(decoded) != expected || NNC_Polyhedron(source) != expected)
+    return false;
+  const NNC_Polyhedron original_expected(expected);
+  decoded.affine_image(B, 2*B + 1);
+  expected.affine_image(B, 2*B + 1);
+  return decoded.OK() && NNC_Polyhedron(decoded) == expected
+    && NNC_Polyhedron(source) == original_expected;
+}
+
+// An empty coordinate is a valid interval.  Until a public emptiness query,
+// its owner can have a stale nonempty cache; the codec must preserve the empty
+// Cartesian product without inventing initialized payloads or a fresh flag.
+template <typename Box_Type>
+bool stale_empty_box_records() {
+  typedef typename Box_Type::interval_type Interval_Type;
+  Interval_Type empty;
+  empty.assign(EMPTY);
+  for (dimension_type dimension : {1U, 2U, 3U}) {
+    Box_Type source(dimension);
+    source.set_interval(Variable(dimension - 1), empty);
+    const std::string record = empty_box_codec_dump(source);
+    std::istringstream prefix(record);
+    std::string status;
+    if (!(prefix >> status) || status != "-EUP"
+        || empty_box_codec_dump(source) != record)
+      return false;
+    Box_Type decoded(2);
+    std::istringstream input(record + " FRAME_END");
+    if (!decoded.ascii_load(input) || !decoded.OK()
+        || decoded.space_dimension() != dimension || !decoded.is_empty()
+        || NNC_Polyhedron(decoded) != NNC_Polyhedron(dimension, EMPTY)
+        || !source.OK() || !source.is_empty())
+      return false;
+    std::string trailer;
+    if (!(input >> trailer) || trailer != "FRAME_END")
+      return false;
+    decoded.add_space_dimensions_and_embed(1);
+    if (!decoded.OK() || !decoded.is_empty()
+        || decoded.space_dimension() != dimension + 1)
+      return false;
+  }
+  return true;
+}
+
+bool stale_nonempty_box_roundtrip_replaces_a_cached_empty_receiver() {
+  if (!stale_nonempty_box_record<TBox>())
+    return false;
+#if PPL_SUPPORTED_FLOAT
+  if (!stale_nonempty_box_record<Box<fl_r_oc>>())
+    return false;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  if (!stale_nonempty_box_record<Box<db_r_oc>>())
+    return false;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!stale_nonempty_box_record<Box<ld_r_oc>>())
+    return false;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return true;
+}
+
+bool stale_empty_box_roundtrip_preserves_the_empty_cartesian_product() {
+  if (!stale_empty_box_records<TBox>())
+    return false;
+#if PPL_SUPPORTED_FLOAT
+  if (!stale_empty_box_records<Box<fl_r_oc>>())
+    return false;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  if (!stale_empty_box_records<Box<db_r_oc>>())
+    return false;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!stale_empty_box_records<Box<ld_r_oc>>())
+    return false;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return true;
+}
+
 }
 BEGIN_MAIN
   DO_TEST(private_box_status_checker_distinguishes_stale_and_current_emptiness);
@@ -357,4 +467,6 @@ BEGIN_MAIN
   DO_TEST(empty_box_load_replaces_reused_receiver_and_preserves_framing);
   DO_TEST(empty_box_serialization_preserves_independent_bounded_owner);
   DO_TEST(empty_box_serialization_requires_only_default_and_universe_assignment);
+  DO_TEST(stale_nonempty_box_roundtrip_replaces_a_cached_empty_receiver);
+  DO_TEST(stale_empty_box_roundtrip_preserves_the_empty_cartesian_product);
 END_MAIN
