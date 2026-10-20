@@ -25,7 +25,7 @@ namespace {
 
 // Universe grid.
 bool
-test01() {
+folding_universe_preserves_universe() {
   Variable A(0);
   Variable B(1);
 
@@ -47,7 +47,7 @@ test01() {
 
 // Empty grid.
 bool
-test02() {
+folding_empty_grid_preserves_emptiness() {
   Variable A(0);
   Variable B(1);
 
@@ -69,7 +69,7 @@ test02() {
 
 // Trivial fold.
 bool
-test03() {
+empty_dimension_fold_is_identity() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -93,7 +93,7 @@ test03() {
 
 // Simple fold from congruences.
 bool
-test04() {
+fold_congruence_defined_coordinates() {
   Variable A(0);
   Variable B(1);
 
@@ -118,7 +118,7 @@ test04() {
 
 // Simple fold from generators.
 bool
-test05() {
+fold_generator_defined_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -146,7 +146,7 @@ test05() {
 
 // Folding several dimensions into a higher dimension.
 bool
-test06() {
+fold_multiple_coordinates_into_higher_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -174,7 +174,7 @@ test06() {
 
 // Folding dimensions into a lower dimension.
 bool
-test07() {
+fold_coordinates_into_lower_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -202,7 +202,7 @@ test07() {
 
 // Folding dimensions into an intermediate dimension.
 bool
-test08() {
+fold_coordinates_into_intermediate_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -234,7 +234,7 @@ test08() {
 // Test folding dimensions of a relational grid into an intermediate
 // dimension.
 bool
-test09() {
+fold_relational_coordinates_to_universe() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -262,7 +262,7 @@ test09() {
 
 // One dimension.
 bool
-test10() {
+empty_fold_preserves_one_dimensional_residue() {
   Variable A(0);
 
   Grid gr(1);
@@ -284,7 +284,7 @@ test10() {
 // Test folding dimensions of a relational grid into an intermediate
 // dimension, where the resulting grid is smaller than the universe.
 bool
-test11() {
+fold_relational_coordinates_retains_integrality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -312,7 +312,7 @@ test11() {
 
 // Second parameter of greater dimension than grid.
 bool
-test12() {
+fold_rejects_out_of_range_target() {
   Variable A(0);
   Variable B(1);
 
@@ -335,7 +335,7 @@ test12() {
 
 // Highest variable in set of greater dimension than grid.
 bool
-test13() {
+fold_rejects_out_of_range_highest_source() {
   Variable B(1);
 
   Grid gr(3, EMPTY);
@@ -358,7 +358,7 @@ test13() {
 // Dimension of highest variable in set greater than dimension of
 // grid.
 bool
-test14() {
+fold_rejects_source_beyond_single_coordinate_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -442,20 +442,20 @@ fold_correlated_fractional_offsets() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(folding_universe_preserves_universe);
+  DO_TEST(folding_empty_grid_preserves_emptiness);
+  DO_TEST(empty_dimension_fold_is_identity);
+  DO_TEST(fold_congruence_defined_coordinates);
+  DO_TEST(fold_generator_defined_coordinates);
+  DO_TEST(fold_multiple_coordinates_into_higher_coordinate);
+  DO_TEST(fold_coordinates_into_lower_coordinate);
+  DO_TEST(fold_coordinates_into_intermediate_coordinate);
+  DO_TEST(fold_relational_coordinates_to_universe);
+  DO_TEST(empty_fold_preserves_one_dimensional_residue);
+  DO_TEST(fold_relational_coordinates_retains_integrality);
+  DO_TEST(fold_rejects_out_of_range_target);
+  DO_TEST(fold_rejects_out_of_range_highest_source);
+  DO_TEST(fold_rejects_source_beyond_single_coordinate_grid);
   DO_TEST(fold_anchor_difference_and_periods);
   DO_TEST(fold_correlated_fractional_offsets);
 END_MAIN

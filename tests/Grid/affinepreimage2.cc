@@ -25,7 +25,7 @@ namespace {
 
 // Denominator, with generators having a variety of divisors.
 bool
-test01() {
+affine_preimage_updates_every_generator_divisor() {
   Variable A(0);
   Variable B(1);
 
@@ -56,7 +56,7 @@ test01() {
 
 // Negative denominator.
 bool
-test02() {
+negative_denominator_preimage_releases_overwritten_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -80,7 +80,7 @@ test02() {
 
 // Empty grid.
 bool
-test03() {
+affine_preimage_preserves_empty_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -103,7 +103,7 @@ test03() {
 // denominator.
 // Congruences are out-of-date
 bool
-test04() {
+negative_coefficient_and_denominator_preimage_from_generators() {
   Variable A(0);
   Variable B(1);
 
@@ -128,7 +128,7 @@ test04() {
 // denominator.
 // Congruences are up-to-date
 bool
-test05() {
+negative_coefficient_and_denominator_preimage_from_congruences() {
   Variable A(0);
   Variable B(1);
 
@@ -152,7 +152,7 @@ test05() {
 
 // Shift a rectilinear pointed grid along A.
 bool
-test06() {
+translation_preimage_shifts_lattice_residue_backwards() {
   Variable A(0);
   Variable B(1);
 
@@ -177,7 +177,7 @@ test06() {
 
 // Slant a rectilinear pointed grid along A == -B.
 bool
-test07() {
+shear_preimage_couples_coordinates_with_opposite_sign() {
   Variable A(0);
   Variable B(1);
 
@@ -201,7 +201,7 @@ test07() {
 
 // Expand a rectilinear pointed grid to a sequence of lines.
 bool
-test08() {
+coordinate_copy_preimage_expands_lattice_to_parallel_lines() {
   Variable A(0);
   Variable B(1);
 
@@ -225,7 +225,7 @@ test08() {
 
 // Transform a grid into the empty grid.
 bool
-test09() {
+incompatible_coordinate_copy_preimage_is_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -248,7 +248,7 @@ test09() {
 
 // Transform away the constraint on a dimension (B).
 bool
-test10() {
+compatible_coordinate_copy_preimage_releases_target() {
   Variable A(0);
   Variable B(1);
 
@@ -272,7 +272,7 @@ test10() {
 
 // Zero denominator.
 bool
-test11() {
+affine_preimage_rejects_zero_denominator() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -295,7 +295,7 @@ test11() {
 
 // Expression of a greater space dimension than the grid.
 bool
-test12() {
+affine_preimage_rejects_oversized_expression() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -319,7 +319,7 @@ test12() {
 
 // Variable of a greater space dimension than the grid.
 bool
-test13() {
+affine_preimage_rejects_oversized_target_variable() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -345,17 +345,17 @@ test13() {
 
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST(affine_preimage_updates_every_generator_divisor);
+  DO_TEST(negative_denominator_preimage_releases_overwritten_coordinate);
+  DO_TEST(affine_preimage_preserves_empty_grid);
+  DO_TEST(negative_coefficient_and_denominator_preimage_from_generators);
+  DO_TEST(negative_coefficient_and_denominator_preimage_from_congruences);
+  DO_TEST(translation_preimage_shifts_lattice_residue_backwards);
+  DO_TEST(shear_preimage_couples_coordinates_with_opposite_sign);
+  DO_TEST(coordinate_copy_preimage_expands_lattice_to_parallel_lines);
+  DO_TEST(incompatible_coordinate_copy_preimage_is_empty);
+  DO_TEST(compatible_coordinate_copy_preimage_releases_target);
+  DO_TEST(affine_preimage_rejects_zero_denominator);
+  DO_TEST(affine_preimage_rejects_oversized_expression);
+  DO_TEST(affine_preimage_rejects_oversized_target_variable);
 END_MAIN

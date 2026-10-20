@@ -28,7 +28,7 @@ namespace {
 
 // Single point.
 bool
-test01() {
+equivalent_single_point_systems_have_identical_text() {
   Variable A(0);
   Variable B(1);
 
@@ -54,7 +54,7 @@ test01() {
 
 // Many generators.
 bool
-test02() {
+equivalent_multi_generator_systems_have_identical_text() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -84,6 +84,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(equivalent_single_point_systems_have_identical_text);
+  DO_TEST(equivalent_multi_generator_systems_have_identical_text);
 END_MAIN

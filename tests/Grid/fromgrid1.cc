@@ -26,7 +26,7 @@ namespace {
 // Assignment for universe and empty grids of the first ten dimensions.
 
 bool
-test01() {
+assignment_preserves_empty_and_universe_grid_dimensions() {
   bool ok = true;
   for (unsigned int dim = 0; dim < 10; ++dim) {
 
@@ -61,7 +61,7 @@ test01() {
 
 // Copy construct for universe and empty grids of the first ten dimensions.
 bool
-test02() {
+copy_construction_preserves_empty_and_universe_grid_dimensions() {
   bool ok = true;
   for (unsigned int dim = 0; dim < 10; ++dim) {
 
@@ -95,6 +95,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(assignment_preserves_empty_and_universe_grid_dimensions);
+  DO_TEST(copy_construction_preserves_empty_and_universe_grid_dimensions);
 END_MAIN

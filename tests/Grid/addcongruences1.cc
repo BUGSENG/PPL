@@ -27,7 +27,7 @@ namespace {
 
 // add_congruences
 bool
-test01() {
+add_even_coordinate_and_fixed_coordinate_congruences() {
 
   Variable A(0);
   Variable B(1);
@@ -56,7 +56,7 @@ test01() {
 
 // add_recycled_congruences
 bool
-test02() {
+recycle_coupled_modular_congruence() {
   Variable A(0);
   Variable B(1);
 
@@ -81,7 +81,7 @@ test02() {
 
 // add_recycled_congruences(cgs) -- space dimension exception
 bool
-test03() {
+recycled_congruences_reject_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -105,7 +105,7 @@ test03() {
 
 // add_recycled_congruences, empty grid.
 bool
-test04() {
+recycled_modular_congruence_preserves_empty_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -130,7 +130,7 @@ test04() {
 // add_recycled_congruences, add system of single trivial
 // congruence to zero dim grid.
 bool
-test05() {
+recycled_integrality_preserves_zero_dimensional_universe() {
 
   Grid gr(0);
 
@@ -153,7 +153,7 @@ test05() {
 
 // add_congruences(cgs) -- space dimension exception
 bool
-test06() {
+copied_congruences_reject_dimension_mismatch() {
   Variable B(1);
 
   Congruence_System cgs;
@@ -175,7 +175,7 @@ test06() {
 
 // add_recycled_congruences, add to empty grid.
 bool
-test07() {
+recycled_equality_preserves_empty_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -201,7 +201,7 @@ test07() {
 // add_recycled_congruences, add empty system to grid
 // with minimized generators and up to date congruences.
 bool
-test08() {
+empty_recycled_system_preserves_minimal_generators() {
   Variable A(0);
 
   Grid gr(2);
@@ -229,7 +229,7 @@ test08() {
 // add_recycled_congruences, add empty system to grid
 // with up to date congruences and generators.
 bool
-test09() {
+empty_recycled_system_preserves_current_representations() {
   Variable A(0);
 
   Grid gr(2);
@@ -256,7 +256,7 @@ test09() {
 // add_recycled_congruences, add congruence in 1D to
 // universe grid in 2D.
 bool
-test10() {
+recycle_lower_dimensional_congruence_into_universe() {
   Variable A(0);
   Variable B(1);
 
@@ -286,7 +286,7 @@ test10() {
 // add_recycled_congruences, add empty system to grid
 // with minimized congruences and up to date generators.
 bool
-test11() {
+empty_recycled_system_preserves_minimal_congruences() {
   Variable A(0);
 
   Grid gr(2);
@@ -316,15 +316,15 @@ test11() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(add_even_coordinate_and_fixed_coordinate_congruences);
+  DO_TEST(recycle_coupled_modular_congruence);
+  DO_TEST(recycled_congruences_reject_dimension_mismatch);
+  DO_TEST(recycled_modular_congruence_preserves_empty_grid);
+  DO_TEST(recycled_integrality_preserves_zero_dimensional_universe);
+  DO_TEST(copied_congruences_reject_dimension_mismatch);
+  DO_TEST(recycled_equality_preserves_empty_grid);
+  DO_TEST(empty_recycled_system_preserves_minimal_generators);
+  DO_TEST(empty_recycled_system_preserves_current_representations);
+  DO_TEST(recycle_lower_dimensional_congruence_into_universe);
+  DO_TEST(empty_recycled_system_preserves_minimal_congruences);
 END_MAIN

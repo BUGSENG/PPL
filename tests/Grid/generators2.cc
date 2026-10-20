@@ -26,7 +26,7 @@ namespace {
 // recycling_insert(g) where the dimension of g is greater than the
 // generator system.
 bool
-test01() {
+recycled_generator_insertion_extends_system_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -50,5 +50,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(recycled_generator_insertion_extends_system_dimension);
 END_MAIN

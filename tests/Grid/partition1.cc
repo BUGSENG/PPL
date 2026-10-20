@@ -64,7 +64,7 @@ partition(const Grid& p, const Grid& q) {
 }
 
 static bool
-test01() {
+display_partition_of_integer_grid_by_shifted_periodic_subgrid() {
   Variable x(0);
   Variable y(1);
 
@@ -96,5 +96,5 @@ test01() {
 }
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(display_partition_of_integer_grid_by_shifted_periodic_subgrid);
 END_MAIN

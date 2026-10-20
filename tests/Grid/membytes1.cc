@@ -59,7 +59,7 @@ minimize(Grid& gr) {
 }
 
 bool
-test01() {
+report_variable_expression_and_congruence_memory_usage() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -202,7 +202,7 @@ test01() {
 }
 
 bool
-test02() {
+report_grid_determinate_and_powerset_memory_usage() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -270,6 +270,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(report_variable_expression_and_congruence_memory_usage);
+  DO_TEST(report_grid_determinate_and_powerset_memory_usage);
 END_MAIN

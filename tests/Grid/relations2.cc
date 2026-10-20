@@ -25,7 +25,7 @@ namespace {
 
 // A proper congruence and a disjoint point.
 bool
-test01() {
+point_is_disjoint_from_wrong_congruence_residue() {
   Variable A(0);
   Variable B(1);
 
@@ -41,7 +41,7 @@ test01() {
 
 // A proper congruence and an included grid.
 bool
-test02() {
+periodic_parameter_grid_is_included_in_coarser_congruence() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -57,7 +57,7 @@ test02() {
 
 // A proper congruence and an intersected grid.
 bool
-test03() {
+coprime_lattice_period_strictly_intersects_congruence() {
   Variable A(0);
   Variable C(2);
 
@@ -75,7 +75,7 @@ test03() {
 
 // A line and equalities.
 bool
-test04() {
+affine_line_relations_distinguish_equalities() {
   Variable A(0);
   Variable B(1);
 
@@ -95,7 +95,7 @@ test04() {
 
 // Inclusion of a point grid.
 bool
-test05() {
+integral_point_is_included_in_integrality_congruence() {
   Variable A(0);
   Variable B(1);
 
@@ -112,7 +112,7 @@ test05() {
 // Empty grid.
 
 bool
-test06() {
+empty_grid_has_vacuous_congruence_relations() {
   Variable B(1);
 
   Grid gr(2, EMPTY);
@@ -128,7 +128,7 @@ test06() {
 
 // Zero dimension universe grid.
 bool
-test07() {
+zero_dimensional_universe_classifies_constant_congruences() {
   Grid gr;
   print_generators(gr, "*** gr ***");
 
@@ -164,7 +164,7 @@ test07() {
 
 // A congruence and a disjoint grid.
 bool
-test08() {
+normal_equality_is_disjoint_from_generator_lattice() {
   Variable A(0);
   Variable B(1);
 
@@ -182,7 +182,7 @@ test08() {
 
 // A congruence and a disjoint grid.
 bool
-test09() {
+universe_strictly_intersects_proper_congruence() {
   Variable A(0);
   Variable D(3);
 
@@ -198,7 +198,7 @@ test09() {
 
 // Point with a divisor that is greater than zero.
 bool
-test10() {
+rational_singleton_classifies_exact_congruence_boundaries() {
   Variable A(0);
 
   Grid gr(3, EMPTY);
@@ -219,7 +219,7 @@ test10() {
 
 // Grid with a divisor that is greater than zero: separate spaces.
 bool
-test11() {
+rational_parameter_grid_misses_incompatible_equality() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -235,7 +235,7 @@ test11() {
 
 // Grid with a divisor that is greater than zero: inclusion.
 bool
-test12() {
+rational_parameter_grid_satisfies_coarser_integrality() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -252,7 +252,7 @@ test12() {
 
 // Grid with a divisor that is greater than zero: strict intersection.
 bool
-test13() {
+rational_parameter_grid_strictly_intersects_finer_integrality() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -269,7 +269,7 @@ test13() {
 
 // Space dimension exception.
 bool
-test14() {
+congruence_relation_rejects_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
 
@@ -290,7 +290,7 @@ test14() {
 
 // Empty grid, where updating finds the grid empty.
 bool
-test15() {
+equality_update_discovers_empty_grid_before_congruence_relation() {
   Variable A(0);
   Variable B(1);
 
@@ -310,7 +310,7 @@ test15() {
 
 // Generators that require the relation_with(cg) GCD calculation.
 bool
-test16() {
+generator_gcd_detects_disjoint_odd_and_modulus_four_lattices() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -328,7 +328,7 @@ test16() {
 // Strict intersection, where generators require the relation_with(cg)
 // GCD calculation.
 bool
-test17() {
+point_difference_gcd_detects_strict_modular_intersection() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -346,7 +346,7 @@ test17() {
 // Strict intersection, where generators require the relation_with(cg)
 // GCD calculation, with a parameter.
 bool
-test18() {
+parameter_gcd_detects_strict_modular_intersection() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -363,7 +363,7 @@ test18() {
 
 // generators are not up-to-date and the grid is empty.
 bool
-test19() {
+pending_congruences_discover_empty_grid_before_relation() {
   Variable A(0);
 
   Grid gr(1);
@@ -382,7 +382,7 @@ test19() {
 
 // Grid strictly intersects where the inhomogeneous term is non-zero.
 bool
-test20() {
+shifted_congruence_strictly_intersects_integer_grid() {
   Variable A(0);
 
   Grid gr(1);
@@ -457,26 +457,26 @@ bool congruence_queries_discover_latent_empty_grids_and_preserve_rejection_input
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(point_is_disjoint_from_wrong_congruence_residue);
+  DO_TEST(periodic_parameter_grid_is_included_in_coarser_congruence);
+  DO_TEST(coprime_lattice_period_strictly_intersects_congruence);
+  DO_TEST(affine_line_relations_distinguish_equalities);
+  DO_TEST(integral_point_is_included_in_integrality_congruence);
+  DO_TEST(empty_grid_has_vacuous_congruence_relations);
+  DO_TEST(zero_dimensional_universe_classifies_constant_congruences);
+  DO_TEST(normal_equality_is_disjoint_from_generator_lattice);
+  DO_TEST(universe_strictly_intersects_proper_congruence);
+  DO_TEST(rational_singleton_classifies_exact_congruence_boundaries);
+  DO_TEST(rational_parameter_grid_misses_incompatible_equality);
+  DO_TEST(rational_parameter_grid_satisfies_coarser_integrality);
+  DO_TEST(rational_parameter_grid_strictly_intersects_finer_integrality);
+  DO_TEST(congruence_relation_rejects_dimension_mismatch);
+  DO_TEST(equality_update_discovers_empty_grid_before_congruence_relation);
+  DO_TEST(generator_gcd_detects_disjoint_odd_and_modulus_four_lattices);
+  DO_TEST(point_difference_gcd_detects_strict_modular_intersection);
+  DO_TEST(parameter_gcd_detects_strict_modular_intersection);
+  DO_TEST(pending_congruences_discover_empty_grid_before_relation);
+  DO_TEST(shifted_congruence_strictly_intersects_integer_grid);
   DO_TEST(coupled_lattice_residues_distinguish_inclusion_disjointness_and_strict_intersection);
   DO_TEST(coprime_parameter_images_meet_every_residue_but_not_every_sublattice);
   DO_TEST(a_released_real_direction_changes_periodic_residues_to_strict_intersections);

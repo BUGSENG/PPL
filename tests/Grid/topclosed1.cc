@@ -25,7 +25,7 @@ namespace {
 
 // Empty.
 bool
-test01() {
+empty_grid_is_topologically_closed() {
   Grid gr(7, EMPTY);
 
   bool ok = (gr.is_topologically_closed());
@@ -38,7 +38,7 @@ test01() {
 // Zero dimension empty.
 
 bool
-test02() {
+zero_dimensional_empty_grid_is_topologically_closed() {
   Grid gr(0, EMPTY);
 
   bool ok = (gr.is_topologically_closed());
@@ -51,7 +51,7 @@ test02() {
 // Zero dimension universe.
 
 bool
-test03() {
+zero_dimensional_universe_is_topologically_closed() {
   Grid gr(0);
 
   bool ok = (gr.is_topologically_closed());
@@ -64,7 +64,7 @@ test03() {
 // Point.
 
 bool
-test04() {
+singleton_is_topologically_closed_in_each_representation() {
   Variable A(0);
   Variable B(1);
 
@@ -95,7 +95,7 @@ test04() {
 // Line.
 
 bool
-test05() {
+affine_line_is_topologically_closed() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -128,7 +128,7 @@ test05() {
 
 // Rectilinear.
 bool
-test06() {
+rectilinear_lattice_is_topologically_closed() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -162,7 +162,7 @@ test06() {
 
 // Rectilinear with lines.
 bool
-test07() {
+rectilinear_lattice_with_line_is_topologically_closed() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -197,7 +197,7 @@ test07() {
 
 // Skew.
 bool
-test08() {
+skew_lattice_is_topologically_closed() {
   Variable A(0);
   Variable B(1);
 
@@ -231,7 +231,7 @@ test08() {
 
 // Skew with lines.
 bool
-test09() {
+skew_lattice_with_line_is_topologically_closed() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -268,7 +268,7 @@ test09() {
 
 // Plane.
 bool
-test10() {
+embedded_plane_is_topologically_closed() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -304,7 +304,7 @@ test10() {
 
 // Empty.
 bool
-test11() {
+latent_empty_grid_is_topologically_closed() {
   Variable A(0);
 
   Grid gr(3);
@@ -321,15 +321,15 @@ test11() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(empty_grid_is_topologically_closed);
+  DO_TEST(zero_dimensional_empty_grid_is_topologically_closed);
+  DO_TEST(zero_dimensional_universe_is_topologically_closed);
+  DO_TEST(singleton_is_topologically_closed_in_each_representation);
+  DO_TEST(affine_line_is_topologically_closed);
+  DO_TEST(rectilinear_lattice_is_topologically_closed);
+  DO_TEST(rectilinear_lattice_with_line_is_topologically_closed);
+  DO_TEST(skew_lattice_is_topologically_closed);
+  DO_TEST(skew_lattice_with_line_is_topologically_closed);
+  DO_TEST(embedded_plane_is_topologically_closed);
+  DO_TEST(latent_empty_grid_is_topologically_closed);
 END_MAIN

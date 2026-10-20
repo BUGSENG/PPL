@@ -25,7 +25,7 @@ namespace {
 
 // Universe.
 bool
-test01() {
+expanding_universe_preserves_universe() {
   Variable A(0);
 
   Grid gr(3);
@@ -43,7 +43,7 @@ test01() {
 
 // Empty.
 bool
-test02() {
+expanding_empty_grid_preserves_emptiness() {
   Variable B(1);
 
   Grid gr(3, EMPTY);
@@ -61,7 +61,7 @@ test02() {
 
 // Trivial expansion.
 bool
-test03() {
+zero_expansion_preserves_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -83,7 +83,7 @@ test03() {
 
 // From generators, expanding one dimension.
 bool
-test04() {
+expand_coordinate_from_generators() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -110,7 +110,7 @@ test04() {
 
 // From congruences, expanding one dimension.
 bool
-test05() {
+expand_periodic_coordinate_from_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -133,7 +133,7 @@ test05() {
 
 // From congruences, expanding two dimensions.
 bool
-test06() {
+expand_periodic_coordinate_into_two_copies() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -158,7 +158,7 @@ test06() {
 
 // From congruences, with an equality.
 bool
-test07() {
+coordinate_expansion_preserves_unrelated_equality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -186,7 +186,7 @@ test07() {
 
 // Variable of higher space dimension than grid.
 bool
-test08() {
+expansion_rejects_out_of_range_variable() {
   Variable B(1);
 
   Grid gr(1, EMPTY);
@@ -205,7 +205,7 @@ test08() {
 
 // Add more dimensions than are available.
 bool
-test09() {
+expansion_rejects_dimension_capacity_overflow() {
   Variable B(1);
 
   Grid gr(10, EMPTY);
@@ -266,15 +266,15 @@ shared_context_fractional_expansion() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(expanding_universe_preserves_universe);
+  DO_TEST(expanding_empty_grid_preserves_emptiness);
+  DO_TEST(zero_expansion_preserves_grid);
+  DO_TEST(expand_coordinate_from_generators);
+  DO_TEST(expand_periodic_coordinate_from_congruences);
+  DO_TEST(expand_periodic_coordinate_into_two_copies);
+  DO_TEST(coordinate_expansion_preserves_unrelated_equality);
+  DO_TEST(expansion_rejects_out_of_range_variable);
+  DO_TEST(expansion_rejects_dimension_capacity_overflow);
   DO_TEST(independent_fractional_expansion);
   DO_TEST(shared_context_fractional_expansion);
 END_MAIN

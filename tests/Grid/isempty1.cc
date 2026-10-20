@@ -26,7 +26,7 @@ namespace {
 
 // One dimension.
 bool
-test01() {
+one_dimensional_empty_grid_reports_empty() {
   Grid gr(1, EMPTY);
 
   bool ok = (gr.is_empty());
@@ -38,7 +38,7 @@ test01() {
 
 // Many dimensions.
 bool
-test02() {
+multidimensional_empty_grid_reports_empty() {
   Grid gr(6, EMPTY);
 
   bool ok = (gr.is_empty());
@@ -50,7 +50,7 @@ test02() {
 
 // Zero dimension empty.
 bool
-test03() {
+zero_dimensional_empty_grid_reports_empty() {
   Grid gr(0, EMPTY);
 
   bool ok = (gr.is_empty());
@@ -62,7 +62,7 @@ test03() {
 
 // Zero dimension universe.
 bool
-test04() {
+zero_dimensional_universe_reports_nonempty() {
   Grid gr(0);
 
   bool ok = (!gr.is_empty());
@@ -75,7 +75,7 @@ test04() {
 // Universe grid.
 
 bool
-test05() {
+positive_dimensional_universe_reports_nonempty() {
   Grid gr(2);
 
   bool ok = (!gr.is_empty());
@@ -87,7 +87,7 @@ test05() {
 
 // Grid of congruences.
 bool
-test06() {
+consistent_proper_congruence_grid_reports_nonempty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -106,7 +106,7 @@ test06() {
 
 // Empty grid of congruences.
 bool
-test07() {
+false_constant_congruence_grid_reports_empty() {
   Variable C(2);
 
   Congruence_System cgs;
@@ -123,7 +123,7 @@ test07() {
 
 // Grid of generators.
 bool
-test08() {
+point_generator_grid_reports_nonempty() {
   Variable A(0);
   Variable E(4);
   Grid_Generator_System gs;
@@ -140,7 +140,7 @@ test08() {
 
 // Universe grid of generators.
 bool
-test09() {
+line_generated_universe_reports_nonempty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -167,7 +167,7 @@ test09() {
 
 // Minimized congruences.
 bool
-test10() {
+minimized_consistent_congruences_report_nonempty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -189,7 +189,7 @@ test10() {
 
 // Minimized empty congruences.
 bool
-test11() {
+minimized_false_congruence_reports_empty() {
   Variable C(2);
 
   Congruence_System cgs;
@@ -210,7 +210,7 @@ test11() {
 // Minimized universe congruences.
 
 bool
-test12() {
+minimized_tautological_congruence_reports_nonempty() {
   Variable C(2);
 
   Congruence_System cgs;
@@ -230,7 +230,7 @@ test12() {
 
 // Universe after remove_space_dimensions.
 bool
-test13() {
+dimension_removal_preserves_nonempty_projection() {
   Variable A(0);
   Variable C(2);
 
@@ -256,7 +256,7 @@ test13() {
 
 // Empty from a simple constraint.
 bool
-test14() {
+false_constant_equality_reports_empty() {
   Variable C(2);
 
   Congruence_System cgs;
@@ -504,20 +504,20 @@ bool deferred_congruence_conflict_copies_and_swaps_keep_independent_owners() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(one_dimensional_empty_grid_reports_empty);
+  DO_TEST(multidimensional_empty_grid_reports_empty);
+  DO_TEST(zero_dimensional_empty_grid_reports_empty);
+  DO_TEST(zero_dimensional_universe_reports_nonempty);
+  DO_TEST(positive_dimensional_universe_reports_nonempty);
+  DO_TEST(consistent_proper_congruence_grid_reports_nonempty);
+  DO_TEST(false_constant_congruence_grid_reports_empty);
+  DO_TEST(point_generator_grid_reports_nonempty);
+  DO_TEST(line_generated_universe_reports_nonempty);
+  DO_TEST(minimized_consistent_congruences_report_nonempty);
+  DO_TEST(minimized_false_congruence_reports_empty);
+  DO_TEST(minimized_tautological_congruence_reports_nonempty);
+  DO_TEST(dimension_removal_preserves_nonempty_projection);
+  DO_TEST(false_constant_equality_reports_empty);
   DO_TEST(marked_empty_grid_nonemptiness_checks);
   DO_TEST(satisfiable_grid_nonemptiness_checks);
   DO_TEST(latent_empty_grid_check_and_normalization);

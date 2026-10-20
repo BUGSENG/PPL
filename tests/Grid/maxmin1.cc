@@ -91,7 +91,7 @@ check_maximize(Grid& gr, const Linear_Expression& le,
 
 // Empty.
 bool
-test01() {
+empty_grid_has_no_extrema() {
   Grid gr(7, EMPTY);
 
   Coefficient extr_n, extr_d;
@@ -105,7 +105,7 @@ test01() {
 
 // Zero dimension empty.
 bool
-test02() {
+zero_dimensional_empty_grid_has_no_extrema() {
   Grid gr(0, EMPTY);
   print_congruences(gr, "*** gr ***");
 
@@ -116,7 +116,7 @@ test02() {
 
 // Zero dimension universe.
 bool
-test03() {
+zero_dimensional_universe_has_zero_objective_extrema() {
   Grid gr(0);
   print_congruences(gr, "*** gr ***");
 
@@ -132,7 +132,7 @@ test03() {
 
 // Point.
 bool
-test04() {
+rational_singleton_has_exact_linear_objective_extrema() {
   Variable A(0);
   Variable B(1);
 
@@ -172,7 +172,7 @@ test04() {
 
 // Rectilinear line.
 bool
-test05() {
+varying_coordinate_line_has_no_finite_extrema() {
   Variable A(0);
   Variable B(1);
 
@@ -204,7 +204,7 @@ test05() {
 
 // Line.
 bool
-test06() {
+varying_skew_line_has_no_finite_extrema() {
   Variable A(0);
   Variable B(1);
 
@@ -236,7 +236,7 @@ test06() {
 
 // A line along the equality `expr == 0'.
 bool
-test07() {
+annihilated_line_has_zero_objective_extrema() {
   Variable A(0);
   Variable B(1);
 
@@ -277,7 +277,7 @@ test07() {
 
 // A parameter along the equality `expr == 0'.
 bool
-test08() {
+annihilated_parameter_has_zero_objective_extrema() {
   Variable A(0);
   Variable B(1);
 
@@ -319,7 +319,7 @@ test08() {
 
 // Two lines which combine to cover any (affine) line defined by expr.
 bool
-test09() {
+independent_lines_leave_objective_unbounded() {
   Variable A(0);
   Variable B(1);
 
@@ -353,7 +353,7 @@ test09() {
 // In three dimensions, lines and parameters which combine to include
 // expr.
 bool
-test10() {
+mixed_lines_and_parameters_leave_objective_unbounded() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -389,7 +389,7 @@ test10() {
 
 // Grid which bounds a 3D expr.
 bool
-test11() {
+affine_plane_has_constant_objective_and_valid_witnesses() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -437,7 +437,7 @@ test11() {
 
 // Point in 6D.
 bool
-test12() {
+six_dimensional_singleton_has_exact_objective_value() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -486,7 +486,7 @@ test12() {
 // Unbounded grid in 1D where the generator system is up-to-date but
 // not minimized.
 bool
-test13() {
+unminimized_scalar_lattice_has_no_finite_extrema() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -563,7 +563,7 @@ check_failed_extrema(const Grid& gr, const Linear_Expression& expr) {
 
 // Constant objectives retain their value in zero dimensions.
 bool
-test14() {
+zero_dimensional_constant_objectives_keep_their_value() {
   const Grid universe(0);
   const Grid empty(0, EMPTY);
   const int constants[] = {-7, 0, 5};
@@ -578,7 +578,7 @@ test14() {
 
 // Affine objectives on rational points, including both representations.
 bool
-test15() {
+rational_singletons_preserve_affine_objective_constants() {
   Variable A(0);
   Grid from_generators(1, EMPTY);
   from_generators.add_grid_generator(grid_point(A, 2));
@@ -613,7 +613,7 @@ test15() {
 
 // Constant objectives on non-singleton grids and failure controls.
 bool
-test16() {
+constant_objectives_on_non_singletons_and_failure_controls() {
   Variable A(0);
   Variable B(1);
   Grid line(2, EMPTY);
@@ -642,20 +642,20 @@ test16() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
+  DO_TEST(empty_grid_has_no_extrema);
+  DO_TEST(zero_dimensional_empty_grid_has_no_extrema);
+  DO_TEST(zero_dimensional_universe_has_zero_objective_extrema);
+  DO_TEST(rational_singleton_has_exact_linear_objective_extrema);
+  DO_TEST(varying_coordinate_line_has_no_finite_extrema);
+  DO_TEST(varying_skew_line_has_no_finite_extrema);
+  DO_TEST(annihilated_line_has_zero_objective_extrema);
+  DO_TEST(annihilated_parameter_has_zero_objective_extrema);
+  DO_TEST(independent_lines_leave_objective_unbounded);
+  DO_TEST(mixed_lines_and_parameters_leave_objective_unbounded);
+  DO_TEST(affine_plane_has_constant_objective_and_valid_witnesses);
+  DO_TEST(six_dimensional_singleton_has_exact_objective_value);
+  DO_TEST(unminimized_scalar_lattice_has_no_finite_extrema);
+  DO_TEST(zero_dimensional_constant_objectives_keep_their_value);
+  DO_TEST(rational_singletons_preserve_affine_objective_constants);
+  DO_TEST(constant_objectives_on_non_singletons_and_failure_controls);
 END_MAIN

@@ -28,7 +28,7 @@ namespace {
 
 // Add to the universe grid.
 bool
-test01() {
+add_coupled_modulus_to_universe() {
   Variable A(0);
   Variable B(1);
 
@@ -53,7 +53,7 @@ test01() {
 
 // Add to an empty grid.
 bool
-test02() {
+adding_congruence_preserves_empty_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -75,7 +75,7 @@ test02() {
 
 // Add a congruence with less dimensions than the grid.
 bool
-test03() {
+lower_dimensional_congruences_leave_extra_coordinate_free() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -99,7 +99,7 @@ test03() {
 
 // Space dimension exception.
 static bool
-test04() {
+reject_congruence_beyond_grid_dimension() {
   Variable A(0);
   Variable C(2);
 
@@ -120,8 +120,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(add_coupled_modulus_to_universe);
+  DO_TEST(adding_congruence_preserves_empty_grid);
+  DO_TEST(lower_dimensional_congruences_leave_extra_coordinate_free);
+  DO_TEST(reject_congruence_beyond_grid_dimension);
 END_MAIN

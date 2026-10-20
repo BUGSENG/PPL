@@ -23,12 +23,12 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
-// Tests 1 to 13 are equivalent to tests 1 to 13 in
-// generalizedaffineimage1.cc.
+// The initial constant, modular and degenerate expression-image cases
+// mirror the variable-image cases in generalizedaffineimage1.cc.
 
 // Simplest expression.
 bool
-test01() {
+expression_constant_equality_image_fixes_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -54,7 +54,7 @@ test01() {
 
 // Simplest expression, with denominator.
 bool
-test02() {
+scaled_left_constant_image_creates_half_integral_period() {
   Variable A(0);
   Variable B(1);
 
@@ -81,7 +81,7 @@ test02() {
 
 // Simple expression.
 bool
-test03() {
+expression_translation_modular_image() {
   Variable A(0);
   Variable B(1);
 
@@ -107,7 +107,7 @@ test03() {
 
 // Simple expression, with denominator.
 bool
-test04() {
+scaled_left_expression_image_creates_fractional_period() {
   Variable A(0);
   Variable B(1);
 
@@ -133,7 +133,7 @@ test04() {
 
 // Simple expression, with denominator and modulus.
 bool
-test05() {
+scaled_left_modular_image_with_period_three() {
   Variable A(0);
   Variable B(1);
 
@@ -159,7 +159,7 @@ test05() {
 
 // Simple expression, with denominator and modulus.
 bool
-test06() {
+scaled_left_modular_image_matches_generator_lattice() {
   Variable A(0);
   Variable B(1);
 
@@ -185,7 +185,7 @@ test06() {
 
 // Negative denominator.
 bool
-test07() {
+negative_left_coefficient_modular_image() {
   Variable A(0);
   Variable B(1);
 
@@ -211,7 +211,7 @@ test07() {
 
 // Negative modulus.
 bool
-test08() {
+expression_image_handles_negative_modulus() {
   Variable A(0);
   Variable B(1);
 
@@ -237,7 +237,7 @@ test08() {
 
 // Expression of many variables.
 bool
-test09() {
+multivariable_expression_image_combines_periods() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -267,7 +267,7 @@ test09() {
 
 // Equality expression.
 bool
-test10() {
+expression_zero_modulus_image_matches_affine_image() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -296,7 +296,7 @@ test10() {
 
 // Empty grid.
 bool
-test11() {
+expression_modular_image_preserves_marked_empty_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -318,7 +318,7 @@ test11() {
 
 // Empty with congruences.
 bool
-test12() {
+expression_modular_image_preserves_latent_empty_grid() {
   Variable A(0);
 
   Grid gr(1);
@@ -340,7 +340,7 @@ test12() {
 
 // Universe.
 bool
-test13() {
+expression_modular_translation_preserves_universe() {
   Variable A(0);
 
   Grid gr(1);
@@ -360,7 +360,7 @@ test13() {
 
 // Expressions both constants.
 bool
-test14() {
+constant_sides_expression_image_preserves_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -387,7 +387,7 @@ test14() {
 
 // Left hand side constant.
 bool
-test15() {
+constant_left_expression_image_refines_difference_residue() {
   Variable A(0);
   Variable B(1);
 
@@ -413,7 +413,7 @@ test15() {
 
 // Expressions with unique variables.
 bool
-test16() {
+disjoint_variable_expression_image_preserves_relation() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -442,7 +442,7 @@ test16() {
 
 // Simple expressions having common variables.
 bool
-test17() {
+shared_variable_expression_image_forgets_difference_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -465,7 +465,7 @@ test17() {
 
 // Expressions having common variables.
 bool
-test18() {
+shared_variable_modular_image_retains_skew_line() {
   Variable A(0);
   Variable B(1);
 
@@ -490,10 +490,11 @@ test18() {
   return ok;
 }
 
-// The equivalent of test1 from Polyhedron/generalizedaffineimage10.cc
+// The equivalent of expression_equality_image_forgets_overwritten_equalities
+// from Polyhedron/generalizedaffineimage2.cc
 // (expressions with unique variables).
 bool
-test19() {
+expression_equality_image_forgets_overwritten_grid_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -520,7 +521,7 @@ test19() {
 // The incompatible proper congruences have not yet been minimized.
 // Forgetting the left hand side must not create points in an empty grid.
 bool
-test20() {
+latent_empty_expression_image_cannot_create_points() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -539,24 +540,24 @@ test20() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(expression_constant_equality_image_fixes_coordinate);
+  DO_TEST(scaled_left_constant_image_creates_half_integral_period);
+  DO_TEST(expression_translation_modular_image);
+  DO_TEST(scaled_left_expression_image_creates_fractional_period);
+  DO_TEST(scaled_left_modular_image_with_period_three);
+  DO_TEST(scaled_left_modular_image_matches_generator_lattice);
+  DO_TEST(negative_left_coefficient_modular_image);
+  DO_TEST(expression_image_handles_negative_modulus);
+  DO_TEST(multivariable_expression_image_combines_periods);
+  DO_TEST(expression_zero_modulus_image_matches_affine_image);
+  DO_TEST(expression_modular_image_preserves_marked_empty_grid);
+  DO_TEST(expression_modular_image_preserves_latent_empty_grid);
+  DO_TEST(expression_modular_translation_preserves_universe);
+  DO_TEST(constant_sides_expression_image_preserves_grid);
+  DO_TEST(constant_left_expression_image_refines_difference_residue);
+  DO_TEST(disjoint_variable_expression_image_preserves_relation);
+  DO_TEST(shared_variable_expression_image_forgets_difference_equality);
+  DO_TEST(shared_variable_modular_image_retains_skew_line);
+  DO_TEST(expression_equality_image_forgets_overwritten_grid_equalities);
+  DO_TEST(latent_empty_expression_image_cannot_create_points);
 END_MAIN

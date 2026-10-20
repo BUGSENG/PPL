@@ -25,7 +25,7 @@ namespace {
 
 // Simplest expression.
 bool
-test01() {
+inequality_image_forgets_target_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -51,7 +51,7 @@ test01() {
 
 // Empty grid.
 bool
-test02() {
+inequality_image_preserves_marked_empty_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -74,7 +74,7 @@ test02() {
 
 // Empty with congruences.
 bool
-test03() {
+strict_inequality_image_preserves_latent_empty_grid() {
   Variable A(0);
 
   Grid gr(1);
@@ -97,7 +97,7 @@ test03() {
 
 // Zero denominator.
 bool
-test04() {
+inequality_image_rejects_zero_denominator() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -120,7 +120,7 @@ test04() {
 
 // Expression of a greater space dimension than the grid.
 bool
-test05() {
+inequality_image_rejects_oversized_expression() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -144,7 +144,7 @@ test05() {
 
 // Variable of a greater space dimension than the grid.
 bool
-test06() {
+inequality_image_rejects_oversized_target() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -168,7 +168,7 @@ test06() {
 
 // The expression is not EQUAL and there is a non-zero modulus.
 bool
-test07() {
+inequality_image_rejects_nonzero_modulus() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -191,7 +191,7 @@ test07() {
 
 // Expressions having common variables.
 bool
-test08() {
+common_variable_inequality_image_forgets_affected_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -216,7 +216,7 @@ test08() {
 
 // Expressions where one variable is unaffected.
 bool
-test09() {
+inequality_expression_image_preserves_unaffected_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -243,7 +243,7 @@ test09() {
 // Right hand side expression of greater space dimension than the
 // grid.
 bool
-test10() {
+inequality_expression_image_rejects_oversized_right_side() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -266,7 +266,7 @@ test10() {
 
 // Left hand side expression of space dimension greater than the grid.
 bool
-test11() {
+inequality_expression_image_rejects_oversized_left_side() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -289,7 +289,7 @@ test11() {
 
 // Universe.
 bool
-test12() {
+strict_increasing_image_preserves_universe() {
   Variable A(0);
 
   Grid gr(1);
@@ -310,7 +310,7 @@ test12() {
 
 // The relation is not EQUAL and there is a non-zero modulus.
 bool
-test13() {
+strict_expression_image_rejects_modulus_and_oversized_left_side() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -333,7 +333,7 @@ test13() {
 
 // Empty with congruences.
 bool
-test14() {
+strict_expression_image_preserves_latent_empty_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -358,18 +358,18 @@ test14() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(inequality_image_forgets_target_coordinate);
+  DO_TEST(inequality_image_preserves_marked_empty_grid);
+  DO_TEST(strict_inequality_image_preserves_latent_empty_grid);
+  DO_TEST(inequality_image_rejects_zero_denominator);
+  DO_TEST(inequality_image_rejects_oversized_expression);
+  DO_TEST(inequality_image_rejects_oversized_target);
+  DO_TEST(inequality_image_rejects_nonzero_modulus);
+  DO_TEST(common_variable_inequality_image_forgets_affected_coordinates);
+  DO_TEST(inequality_expression_image_preserves_unaffected_coordinate);
+  DO_TEST(inequality_expression_image_rejects_oversized_right_side);
+  DO_TEST(inequality_expression_image_rejects_oversized_left_side);
+  DO_TEST(strict_increasing_image_preserves_universe);
+  DO_TEST(strict_expression_image_rejects_modulus_and_oversized_left_side);
+  DO_TEST(strict_expression_image_preserves_latent_empty_grid);
 END_MAIN

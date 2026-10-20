@@ -25,7 +25,7 @@ namespace {
 
 // Empty.
 bool
-test01() {
+empty_grid_is_discrete() {
   Grid gr(7, EMPTY);
 
   bool ok = (gr.is_discrete());
@@ -37,7 +37,7 @@ test01() {
 
 // Zero dimension empty.
 bool
-test02() {
+zero_dimensional_empty_grid_is_discrete() {
 
   Grid gr(0, EMPTY);
 
@@ -50,7 +50,7 @@ test02() {
 
 // Zero dimension universe.
 bool
-test03() {
+zero_dimensional_universe_is_discrete() {
   Grid gr(0);
 
   bool ok = (gr.is_discrete());
@@ -62,7 +62,7 @@ test03() {
 
 // Point.
 bool
-test04() {
+singleton_discreteness_is_representation_independent() {
   Variable A(0);
   Variable B(1);
 
@@ -92,7 +92,7 @@ test04() {
 
 // Line.
 bool
-test05() {
+continuous_line_is_not_discrete() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -133,7 +133,7 @@ test05() {
 
 // Rectilinear.
 bool
-test06() {
+rectilinear_point_lattice_is_discrete() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -167,7 +167,7 @@ test06() {
 
 // Rectilinear with lines.
 bool
-test07() {
+rectilinear_lattice_with_line_is_not_discrete() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -202,7 +202,7 @@ test07() {
 
 // Skew.
 bool
-test08() {
+skew_point_lattice_is_discrete() {
   Variable A(0);
   Variable B(1);
 
@@ -236,7 +236,7 @@ test08() {
 
 // Skew with lines.
 bool
-test09() {
+skew_lattice_with_line_is_not_discrete() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -273,7 +273,7 @@ test09() {
 
 // Plane.
 bool
-test10() {
+embedded_plane_is_not_discrete() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -309,7 +309,7 @@ test10() {
 
 // Empty.
 bool
-test11() {
+latent_empty_grid_is_discrete() {
   Variable A(0);
 
   Grid gr(3);
@@ -326,15 +326,15 @@ test11() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(empty_grid_is_discrete);
+  DO_TEST(zero_dimensional_empty_grid_is_discrete);
+  DO_TEST(zero_dimensional_universe_is_discrete);
+  DO_TEST(singleton_discreteness_is_representation_independent);
+  DO_TEST(continuous_line_is_not_discrete);
+  DO_TEST(rectilinear_point_lattice_is_discrete);
+  DO_TEST(rectilinear_lattice_with_line_is_not_discrete);
+  DO_TEST(skew_point_lattice_is_discrete);
+  DO_TEST(skew_lattice_with_line_is_not_discrete);
+  DO_TEST(embedded_plane_is_not_discrete);
+  DO_TEST(latent_empty_grid_is_discrete);
 END_MAIN

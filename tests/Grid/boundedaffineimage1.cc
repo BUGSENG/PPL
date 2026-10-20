@@ -25,7 +25,7 @@ namespace {
 
 // Non-empty grid.
 bool
-test01() {
+bounded_affine_image_forgets_updated_grid_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -52,7 +52,7 @@ test01() {
 
 // Empty grid.
 bool
-test02() {
+bounded_affine_image_preserves_empty_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -76,7 +76,7 @@ test02() {
 }
 
 bool
-test03() {
+bounded_affine_image_rejects_zero_denominator() {
   Variable A(0);
   Variable B(1);
 
@@ -100,7 +100,7 @@ test03() {
 }
 
 bool
-test04() {
+bounded_affine_image_rejects_oversized_lower_expression() {
   Variable A(0);
   Variable B(1);
 
@@ -124,7 +124,7 @@ test04() {
 }
 
 bool
-test05() {
+bounded_affine_image_rejects_oversized_upper_expression() {
   Variable A(0);
   Variable B(1);
 
@@ -148,7 +148,7 @@ test05() {
 }
 
 bool
-test06() {
+bounded_affine_image_rejects_oversized_target_variable() {
   Variable A(0);
   Variable B(1);
 
@@ -174,10 +174,10 @@ test06() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(bounded_affine_image_forgets_updated_grid_coordinate);
+  DO_TEST(bounded_affine_image_preserves_empty_grid);
+  DO_TEST(bounded_affine_image_rejects_zero_denominator);
+  DO_TEST(bounded_affine_image_rejects_oversized_lower_expression);
+  DO_TEST(bounded_affine_image_rejects_oversized_upper_expression);
+  DO_TEST(bounded_affine_image_rejects_oversized_target_variable);
 END_MAIN

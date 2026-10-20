@@ -25,7 +25,7 @@ namespace {
 
 // Empty grid and point.
 bool
-test01() {
+empty_grid_subsumes_no_grid_point() {
   Variable A(0);
 
   Grid gr(2, EMPTY);
@@ -38,7 +38,7 @@ test01() {
 
 // Universe and point.
 bool
-test02() {
+universe_subsumes_every_grid_point() {
   Variable A(0);
 
   Grid gr(2);
@@ -51,7 +51,7 @@ test02() {
 
 // Lined grid and point.
 bool
-test03() {
+mixed_line_and_point_grid_subsumes_member_point() {
   Variable A(0);
   Variable B(1);
 
@@ -71,7 +71,7 @@ test03() {
 
 // Equality and point.
 bool
-test04() {
+coordinate_equality_excludes_nonmember_grid_point() {
   Variable A(0);
 
   Grid gr(2);
@@ -86,7 +86,7 @@ test04() {
 
 // Congruences and points.
 bool
-test05() {
+periodic_difference_distinguishes_grid_point_residues() {
   Variable A(0);
   Variable B(1);
 
@@ -103,7 +103,7 @@ test05() {
 
 // Congruence and parameter.
 bool
-test06() {
+half_integral_congruence_subsumes_matching_parameter() {
   Variable A(0);
 
   Grid gr(2);
@@ -118,7 +118,7 @@ test06() {
 
 // Congruence and line.
 bool
-test07() {
+periodic_congruence_does_not_subsume_continuous_grid_line() {
   Variable A(0);
 
   Grid gr(2);
@@ -132,7 +132,7 @@ test07() {
 
 // Space dimension exception.
 bool
-test08() {
+grid_generator_relation_rejects_dimension_mismatch() {
   Variable A(0);
   Variable C(2);
 
@@ -152,7 +152,7 @@ test08() {
 
 // Zero dimension universe grid.
 bool
-test09() {
+zero_dimensional_universe_subsumes_grid_origin() {
   Grid gr(0);
 
   bool ok = (gr.relation_with(grid_point()) == Poly_Gen_Relation::subsumes());
@@ -162,7 +162,7 @@ test09() {
 
 // Empty grid and point.
 bool
-test10() {
+empty_grid_subsumes_no_polyhedral_point() {
   Variable A(0);
 
   Grid gr(2, EMPTY);
@@ -175,7 +175,7 @@ test10() {
 
 // Universe and point.
 bool
-test11() {
+universe_subsumes_every_polyhedral_point() {
   Variable A(0);
 
   Grid gr(2);
@@ -188,7 +188,7 @@ test11() {
 
 // Lined grid and point.
 bool
-test12() {
+mixed_line_and_point_grid_subsumes_polyhedral_point() {
   Variable A(0);
   Variable B(1);
 
@@ -208,7 +208,7 @@ test12() {
 
 // Equality and point.
 bool
-test13() {
+coordinate_equality_excludes_nonmember_polyhedral_point() {
   Variable A(0);
 
   Grid gr(2);
@@ -223,7 +223,7 @@ test13() {
 
 // Congruences and points.
 bool
-test14() {
+periodic_difference_distinguishes_polyhedral_point_residues() {
   Variable A(0);
   Variable B(1);
 
@@ -240,7 +240,7 @@ test14() {
 
 // Congruence and parameter.
 bool
-test15() {
+periodic_congruence_does_not_subsume_ray() {
   Variable A(0);
 
   Grid gr(2);
@@ -255,7 +255,7 @@ test15() {
 
 // Congruence and line.
 bool
-test16() {
+periodic_congruence_does_not_subsume_polyhedral_line() {
   Variable A(0);
 
   Grid gr(2);
@@ -269,7 +269,7 @@ test16() {
 
 // Space dimension exception.
 bool
-test17() {
+polyhedral_generator_relation_rejects_dimension_mismatch() {
   Variable A(0);
   Variable C(2);
 
@@ -289,7 +289,7 @@ test17() {
 
 // Zero dimension universe grid.
 bool
-test18() {
+zero_dimensional_universe_subsumes_polyhedral_origin() {
   Grid gr(0);
 
   bool ok = (gr.relation_with(point()) == Poly_Gen_Relation::subsumes());
@@ -299,7 +299,7 @@ test18() {
 
 // Lined grid and line.
 bool
-test19() {
+line_subsumption_distinguishes_continuous_and_periodic_directions() {
   Variable A(0);
   Variable B(1);
 
@@ -320,7 +320,7 @@ test19() {
 
 // Lined grid and line.
 bool
-test20() {
+closure_point_subsumption_matches_grid_membership() {
   Variable A(0);
   Variable B(1);
 
@@ -701,26 +701,26 @@ bool independent_nnc_and_zero_dimensional_controls_follow_the_hyperplane_definit
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(empty_grid_subsumes_no_grid_point);
+  DO_TEST(universe_subsumes_every_grid_point);
+  DO_TEST(mixed_line_and_point_grid_subsumes_member_point);
+  DO_TEST(coordinate_equality_excludes_nonmember_grid_point);
+  DO_TEST(periodic_difference_distinguishes_grid_point_residues);
+  DO_TEST(half_integral_congruence_subsumes_matching_parameter);
+  DO_TEST(periodic_congruence_does_not_subsume_continuous_grid_line);
+  DO_TEST(grid_generator_relation_rejects_dimension_mismatch);
+  DO_TEST(zero_dimensional_universe_subsumes_grid_origin);
+  DO_TEST(empty_grid_subsumes_no_polyhedral_point);
+  DO_TEST(universe_subsumes_every_polyhedral_point);
+  DO_TEST(mixed_line_and_point_grid_subsumes_polyhedral_point);
+  DO_TEST(coordinate_equality_excludes_nonmember_polyhedral_point);
+  DO_TEST(periodic_difference_distinguishes_polyhedral_point_residues);
+  DO_TEST(periodic_congruence_does_not_subsume_ray);
+  DO_TEST(periodic_congruence_does_not_subsume_polyhedral_line);
+  DO_TEST(polyhedral_generator_relation_rejects_dimension_mismatch);
+  DO_TEST(zero_dimensional_universe_subsumes_polyhedral_origin);
+  DO_TEST(line_subsumption_distinguishes_continuous_and_periodic_directions);
+  DO_TEST(closure_point_subsumption_matches_grid_membership);
   DO_TEST(rational_rank_one_grid_point_membership);
   DO_TEST(skew_rank_two_ordinary_point_membership);
   DO_TEST(rank_two_rational_plane_membership);

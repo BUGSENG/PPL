@@ -25,7 +25,7 @@ namespace {
 
 // From congruences.
 bool
-test01() {
+concatenate_congruence_defined_grids() {
   Variable B(1);
   Variable A(0);
 
@@ -60,7 +60,7 @@ test01() {
 
 // First grid empty.
 bool
-test02() {
+empty_first_grid_makes_concatenation_empty() {
   Variable A(0);
   Variable C(2);
 
@@ -88,7 +88,7 @@ test02() {
 
 // Second grid empty.
 bool
-test03() {
+empty_second_grid_makes_concatenation_empty() {
   Variable A(0);
   Variable C(2);
 
@@ -116,7 +116,7 @@ test03() {
 
 // First grid a universe.
 bool
-test04() {
+concatenate_free_prefix_with_generator_lattice() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -152,7 +152,7 @@ test04() {
 
 // From generators.
 bool
-test05() {
+concatenate_generator_defined_grids() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -195,7 +195,7 @@ test05() {
 
 // First grid empty via the congruence system.
 bool
-test06() {
+latent_empty_first_grid_makes_concatenation_empty() {
   Variable A(0);
 
   Grid gr1(1);
@@ -221,7 +221,7 @@ test06() {
 
 // Second grid empty via the congruence system.
 bool
-test07() {
+latent_empty_second_grid_makes_concatenation_empty() {
   Variable A(0);
 
   Grid gr1(2);
@@ -247,7 +247,7 @@ test07() {
 
 // Zero dimension universe.
 bool
-test08() {
+zero_dimensional_universe_is_left_concatenation_identity() {
   Variable A(0);
 
   Grid gr1(0);
@@ -273,7 +273,7 @@ test08() {
 
 // Zero dimension empty.
 bool
-test09() {
+zero_dimensional_empty_annihilates_concatenation() {
   Variable A(0);
 
   Grid gr1(0, EMPTY);
@@ -299,7 +299,7 @@ test09() {
 #if 0
 // Space dimension exception.
 bool
-test11() {
+concatenation_rejects_dimension_capacity_overflow() {
   Grid gr1(7);
 
   Grid gr2(1);
@@ -328,14 +328,14 @@ test11() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  // DO_TEST(test11);
+  DO_TEST(concatenate_congruence_defined_grids);
+  DO_TEST(empty_first_grid_makes_concatenation_empty);
+  DO_TEST(empty_second_grid_makes_concatenation_empty);
+  DO_TEST(concatenate_free_prefix_with_generator_lattice);
+  DO_TEST(concatenate_generator_defined_grids);
+  DO_TEST(latent_empty_first_grid_makes_concatenation_empty);
+  DO_TEST(latent_empty_second_grid_makes_concatenation_empty);
+  DO_TEST(zero_dimensional_universe_is_left_concatenation_identity);
+  DO_TEST(zero_dimensional_empty_annihilates_concatenation);
+  // DO_TEST(concatenation_rejects_dimension_capacity_overflow);
 END_MAIN

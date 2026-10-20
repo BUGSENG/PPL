@@ -23,7 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 
 static bool
-test01() {
+even_and_odd_disjuncts_equal_integer_grid() {
   Variable x(0);
   Variable y(1);
 
@@ -49,7 +49,7 @@ test01() {
 }
 
 static bool
-test02() {
+incomplete_modulus_three_partition_is_not_integer_grid() {
   Variable x(0);
   Variable y(1);
 
@@ -75,7 +75,7 @@ test02() {
 }
 
 static bool
-test03() {
+transversely_restricted_residue_partition_is_not_full_integer_grid() {
   Variable x(0);
   Variable y(1);
 
@@ -106,7 +106,7 @@ test03() {
 }
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(even_and_odd_disjuncts_equal_integer_grid);
+  DO_TEST(incomplete_modulus_three_partition_is_not_integer_grid);
+  DO_TEST(transversely_restricted_residue_partition_is_not_full_integer_grid);
 END_MAIN

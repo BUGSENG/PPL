@@ -27,7 +27,7 @@ namespace {
 
 // Initially empty.
 bool
-test01() {
+generator_widening_ignores_empty_previous_grid() {
   Variable A(0);
 
   Grid gr1(2, EMPTY);
@@ -53,7 +53,7 @@ test01() {
 
 // Initially non-empty changing to the universe.
 bool
-test02() {
+generator_widening_promotes_growing_scalar_grid_to_universe() {
   Variable A(0);
 
   Grid gr1(1, EMPTY);
@@ -79,7 +79,7 @@ test02() {
 
 // Both empty.
 bool
-test03() {
+generator_widening_preserves_both_empty_grids() {
   Variable A(0);
 
   Grid gr1(1, EMPTY);
@@ -103,7 +103,7 @@ test03() {
 
 // An extra affine dimension as a parameter.
 bool
-test04() {
+generator_widening_handles_new_parameter_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -133,7 +133,7 @@ test04() {
 
 // Widening does not change the grid.
 bool
-test05() {
+generator_widening_preserves_stable_generator_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -166,7 +166,7 @@ test05() {
 
 // Widening adds a line.
 bool
-test06() {
+generator_widening_promotes_unstable_parameter_to_line() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -202,7 +202,7 @@ test06() {
 // Widening should only be applied where the grid to be widened is in
 // strong minimal form.
 bool
-test07() {
+generator_widening_uses_strongly_minimized_representation() {
   Variable A(0);
   Variable B(1);
 
@@ -233,7 +233,7 @@ test07() {
 // This uses the same grids as before but with the given representation
 // not in strong minimal form.
 bool
-test08() {
+generator_widening_normalizes_equivalent_nonminimal_representation() {
   Variable A(0);
   Variable B(1);
 
@@ -263,7 +263,7 @@ test08() {
 
 // Token used.
 bool
-test09() {
+generator_widening_consumes_needed_postponement_token() {
   using namespace IO_Operators;
 
   Variable A(0);
@@ -295,7 +295,7 @@ test09() {
 
 // Token not used.
 bool
-test10() {
+generator_widening_preserves_unused_postponement_token() {
   //  using namespace IO_Operators;
 
   Variable A(0);
@@ -330,7 +330,7 @@ test10() {
 
 // Zero dimension.
 bool
-test11() {
+generator_widening_preserves_zero_dimensional_universe() {
   Grid gr1(0);
 
   print_congruences(gr1, "*** gr1 ***");
@@ -352,7 +352,7 @@ test11() {
 
 // First case of Example 8 in Section 6 of [BagnaraDHMZ05TR].
 bool
-test12() {
+generator_widening_preserves_five_a_plus_b_integrality() {
   Variable A(0);
   Variable B(1);
 
@@ -382,7 +382,7 @@ test12() {
 
 // Second case in Example 8 in Section 6 of [BagnaraDHMZ05TR].
 bool
-test13() {
+generator_widening_preserves_nine_a_plus_b_integrality() {
   Variable A(0);
   Variable B(1);
 
@@ -412,7 +412,7 @@ test13() {
 
 // Space dimension exception.
 bool
-test14() {
+generator_widening_rejects_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -442,7 +442,7 @@ test14() {
 }
 
 bool
-test15() {
+generator_widening_preserves_shifted_odd_lattice() {
   Variable A(0);
   Grid gr1(1);
   gr1.add_congruence((A %= 1) / 2);
@@ -627,21 +627,21 @@ generator_grid_empty_zero_dimension_and_rejected_histories_keep_literal_sets() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST_F8(test12);
-  DO_TEST_F8(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(generator_widening_ignores_empty_previous_grid);
+  DO_TEST(generator_widening_promotes_growing_scalar_grid_to_universe);
+  DO_TEST(generator_widening_preserves_both_empty_grids);
+  DO_TEST(generator_widening_handles_new_parameter_dimension);
+  DO_TEST(generator_widening_preserves_stable_generator_grid);
+  DO_TEST(generator_widening_promotes_unstable_parameter_to_line);
+  DO_TEST(generator_widening_uses_strongly_minimized_representation);
+  DO_TEST(generator_widening_normalizes_equivalent_nonminimal_representation);
+  DO_TEST(generator_widening_consumes_needed_postponement_token);
+  DO_TEST(generator_widening_preserves_unused_postponement_token);
+  DO_TEST(generator_widening_preserves_zero_dimensional_universe);
+  DO_TEST_F8(generator_widening_preserves_five_a_plus_b_integrality);
+  DO_TEST_F8(generator_widening_preserves_nine_a_plus_b_integrality);
+  DO_TEST(generator_widening_rejects_dimension_mismatch);
+  DO_TEST(generator_widening_preserves_shifted_odd_lattice);
   DO_TEST(generator_grid_independent_period_changes_retain_the_literal_affine_plane);
   DO_TEST(generator_grid_unchanged_periods_survive_selective_affine_growth);
   DO_TEST(generator_grid_tokens_delay_loss_then_reach_a_stable_affine_plane);

@@ -25,7 +25,7 @@ namespace {
 
 // Grid of points containing empty grid.
 bool
-test01() {
+point_grid_contains_empty_grid() {
   Variable A(0);
 
   Grid_Generator_System gs;
@@ -45,7 +45,7 @@ test01() {
 
 // Empty grid and grid of points.
 bool
-test02() {
+empty_grid_does_not_contain_point_grid() {
   Variable B(1);
 
   Grid gr1(2, EMPTY);
@@ -66,7 +66,7 @@ test02() {
 
 // Both empty.
 bool
-test03() {
+empty_grid_contains_empty_grid() {
   Grid gr1(4, EMPTY);
 
   Grid gr2(4, EMPTY);
@@ -81,7 +81,7 @@ test03() {
 
 // Zero dimension universes.
 bool
-test04() {
+zero_dimensional_universe_contains_itself() {
   Grid gr1(0);
 
   Grid gr2(0);
@@ -96,7 +96,7 @@ test04() {
 
 // Self containment.
 bool
-test05() {
+grid_contains_itself() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -114,7 +114,7 @@ test05() {
 
 // A grid strictly containing another.
 bool
-test06() {
+periodic_plane_grid_contains_diagonal_sublattice() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -135,9 +135,9 @@ test06() {
   return ok;
 }
 
-// test06, the other way round.
+// periodic_plane_grid_contains_diagonal_sublattice, the other way round.
 bool
-test07() {
+diagonal_sublattice_does_not_contain_periodic_planes() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -160,7 +160,7 @@ test07() {
 
 // CHINA example that showed an error in cgs::is_included_in.
 bool
-test08() {
+distinct_singletons_do_not_contain_each_other() {
   Variable A(0);
 
   Grid gr1(1, EMPTY);
@@ -179,7 +179,7 @@ test08() {
 
 // Space dimension exception
 bool
-test09() {
+containment_rejects_dimension_mismatch() {
   Grid gr1(1, EMPTY);
   gr1.add_grid_generator(grid_point());
 
@@ -200,13 +200,13 @@ test09() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(point_grid_contains_empty_grid);
+  DO_TEST(empty_grid_does_not_contain_point_grid);
+  DO_TEST(empty_grid_contains_empty_grid);
+  DO_TEST(zero_dimensional_universe_contains_itself);
+  DO_TEST(grid_contains_itself);
+  DO_TEST(periodic_plane_grid_contains_diagonal_sublattice);
+  DO_TEST(diagonal_sublattice_does_not_contain_periodic_planes);
+  DO_TEST(distinct_singletons_do_not_contain_each_other);
+  DO_TEST(containment_rejects_dimension_mismatch);
 END_MAIN

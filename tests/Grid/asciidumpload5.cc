@@ -33,7 +33,7 @@ namespace {
 
 // Load the result of a dump.
 bool
-test01() {
+roundtrip_grid_point_generator() {
   const char* my_file = "ascii_dump_load5.dat";
   Variable A(0);
   Variable B(1);
@@ -60,7 +60,7 @@ test01() {
 
 // ascii_load failure.
 bool
-test02() {
+reject_truncated_generator_coefficient_vector() {
   const char* my_file = "ascii_dump_load5.dat";
   Variable A(0);
 
@@ -79,7 +79,7 @@ test02() {
 
 // ascii_load failure.
 bool
-test03() {
+reject_generator_without_kind_marker() {
   const char* my_file = "ascii_dump_load5.dat";
   Variable A(0);
 
@@ -98,7 +98,7 @@ test03() {
 
 // ascii_load failure.
 bool
-test04() {
+reject_generator_with_unknown_kind_marker() {
   const char* my_file = "ascii_dump_load5.dat";
   Variable A(0);
 
@@ -117,7 +117,7 @@ test04() {
 
 // Load and dump a line.
 bool
-test05() {
+roundtrip_grid_line_generator() {
   const char* my_file = "ascii_dump_load5.dat";
   Variable A(0);
   Variable B(0);
@@ -145,9 +145,9 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(roundtrip_grid_point_generator);
+  DO_TEST(reject_truncated_generator_coefficient_vector);
+  DO_TEST(reject_generator_without_kind_marker);
+  DO_TEST(reject_generator_with_unknown_kind_marker);
+  DO_TEST(roundtrip_grid_line_generator);
 END_MAIN

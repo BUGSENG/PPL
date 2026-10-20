@@ -26,7 +26,7 @@ namespace {
 
 // Grids the same, gr defined by generators and known_gr by congruences.
 bool
-test01() {
+generator_lattice_equals_congruence_lattice() {
   Variable A(0);
 
   Grid_Generator_System gs;
@@ -50,7 +50,7 @@ test01() {
 
 // Grids the same, gr defined by congruences and known_gr by generators.
 bool
-test02() {
+congruence_lattice_equals_generator_lattice() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -79,7 +79,7 @@ test02() {
 
 // Grids differ, gr defined by congruences and known_gr by generators.
 bool
-test03() {
+different_generator_and_congruence_lattices_compare_unequal() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -108,7 +108,7 @@ test03() {
 
 // Grids differ by the affine dimension and are defined by points.
 bool
-test04() {
+different_affine_dimensions_compare_unequal() {
   Variable A(0);
   Variable B(1);
 
@@ -136,7 +136,7 @@ test04() {
 // Where the equality of two grids is decided by comparing the number
 // of equalities.
 bool
-test05() {
+different_equality_counts_compare_unequal() {
   Variable A(0);
   Variable B(1);
 
@@ -160,7 +160,7 @@ test05() {
 // Where the equality of two grids is decided by comparing the number
 // of generators.
 bool
-test06() {
+different_generator_counts_compare_unequal() {
   Variable A(0);
 
   Grid gr1(3, EMPTY);
@@ -184,7 +184,7 @@ test06() {
 // Where the equality of two grids is decided by comparing the number
 // of lines.
 bool
-test07() {
+different_line_counts_compare_unequal() {
   Variable A(0);
   Variable B(1);
 
@@ -210,7 +210,7 @@ test07() {
 // No equalities and no lines, number of congruences and generators
 // are the same. But the generators are different.
 bool
-test08() {
+equal_sized_distinct_parameter_systems_compare_unequal() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -241,7 +241,7 @@ test08() {
 // No equalities and no lines, number of congruences and generators
 // are the same. But the generators are syntactically the same.
 bool
-test09() {
+identical_minimized_parameter_systems_compare_equal() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -391,15 +391,15 @@ grid_equality_preserves_affine_lattices_and_free_directions() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(generator_lattice_equals_congruence_lattice);
+  DO_TEST(congruence_lattice_equals_generator_lattice);
+  DO_TEST(different_generator_and_congruence_lattices_compare_unequal);
+  DO_TEST(different_affine_dimensions_compare_unequal);
+  DO_TEST(different_equality_counts_compare_unequal);
+  DO_TEST(different_generator_counts_compare_unequal);
+  DO_TEST(different_line_counts_compare_unequal);
+  DO_TEST(equal_sized_distinct_parameter_systems_compare_unequal);
+  DO_TEST(identical_minimized_parameter_systems_compare_equal);
   DO_TEST(grid_equality_balances_odd_and_even_rational_cosets);
   DO_TEST(grid_equality_matches_equivalent_coupled_congruences);
   DO_TEST(grid_equality_preserves_affine_lattices_and_free_directions);

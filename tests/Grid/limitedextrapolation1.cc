@@ -25,7 +25,7 @@ namespace {
 
 // Initially empty.
 bool
-test01() {
+limited_congruence_extrapolation_empty_argument_preserves_larger_grid() {
   Variable A(0);
 
   Grid gr1(2, EMPTY);
@@ -50,7 +50,7 @@ test01() {
 
 // Empty after minimization.
 bool
-test02() {
+limited_congruence_extrapolation_latent_empty_argument_preserves_larger_grid() {
   Variable A(0);
 
   Grid gr1(1);
@@ -77,7 +77,7 @@ test02() {
 
 // Equivalent of just widening.
 bool
-test03() {
+limited_congruence_extrapolation_without_effective_limits_matches_widening() {
   Variable A(0);
   Variable B(1);
 
@@ -106,7 +106,7 @@ test03() {
 
 // Keep all congruences, including a limiting congruence.
 bool
-test04() {
+limited_congruence_extrapolation_retains_all_applicable_limiting_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -137,7 +137,7 @@ test04() {
 
 // Keep some congruences.
 bool
-test05() {
+limited_congruence_extrapolation_retains_selected_limiting_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -169,7 +169,7 @@ test05() {
 
 // Both universe.
 bool
-test06() {
+limited_congruence_extrapolation_preserves_universe_grids() {
   Variable E(4);
 
   Grid gr1(5);
@@ -191,7 +191,7 @@ test06() {
 
 // Keeping many limiting congruences.
 bool
-test07() {
+limited_congruence_extrapolation_retains_multiple_limiting_congruences() {
   Variable A(0);
   Variable B(1);
 
@@ -222,7 +222,7 @@ test07() {
 
 // Tokens.
 bool
-test08() {
+limited_congruence_extrapolation_consumes_postponement_token() {
   Variable A(0);
   Variable B(1);
 
@@ -257,7 +257,7 @@ test08() {
 
 // 0 tokens.
 bool
-test09() {
+limited_congruence_extrapolation_zero_tokens_perform_extrapolation() {
   Variable A(0);
   Variable B(1);
 
@@ -292,7 +292,7 @@ test09() {
 
 // Zero dimension.
 bool
-test10() {
+limited_congruence_extrapolation_preserves_zero_dimensional_universe() {
   Grid gr1(0);
   print_congruences(gr1, "*** gr1 ***");
 
@@ -315,7 +315,7 @@ test10() {
 
 // Congruences and equalities.
 bool
-test11() {
+limited_congruence_extrapolation_combines_equalities_with_limiting_congruences() {
   Variable A(0);
   Variable B(1);
 
@@ -347,7 +347,7 @@ test11() {
 
 // From generators, with a limiting equality.
 bool
-test12() {
+limited_congruence_extrapolation_uses_limiting_equality_on_generator_input() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -380,7 +380,7 @@ test12() {
 
 // Exception due to space dimensions of grids.
 bool
-test13() {
+limited_congruence_extrapolation_rejects_grid_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -412,7 +412,7 @@ test13() {
 
 // Exception due to space dimension of congruence system.
 bool
-test14() {
+limited_congruence_extrapolation_rejects_oversized_limiting_system() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -444,7 +444,7 @@ test14() {
 
 // Limit with an empty congruence system.
 bool
-test15() {
+limited_congruence_extrapolation_empty_limiting_system_performs_widening() {
   Variable A(0);
 
   Grid gr1(3, EMPTY);
@@ -475,19 +475,19 @@ test15() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(limited_congruence_extrapolation_empty_argument_preserves_larger_grid);
+  DO_TEST(limited_congruence_extrapolation_latent_empty_argument_preserves_larger_grid);
+  DO_TEST(limited_congruence_extrapolation_without_effective_limits_matches_widening);
+  DO_TEST(limited_congruence_extrapolation_retains_all_applicable_limiting_congruences);
+  DO_TEST(limited_congruence_extrapolation_retains_selected_limiting_congruences);
+  DO_TEST(limited_congruence_extrapolation_preserves_universe_grids);
+  DO_TEST(limited_congruence_extrapolation_retains_multiple_limiting_congruences);
+  DO_TEST(limited_congruence_extrapolation_consumes_postponement_token);
+  DO_TEST(limited_congruence_extrapolation_zero_tokens_perform_extrapolation);
+  DO_TEST(limited_congruence_extrapolation_preserves_zero_dimensional_universe);
+  DO_TEST(limited_congruence_extrapolation_combines_equalities_with_limiting_congruences);
+  DO_TEST(limited_congruence_extrapolation_uses_limiting_equality_on_generator_input);
+  DO_TEST(limited_congruence_extrapolation_rejects_grid_dimension_mismatch);
+  DO_TEST(limited_congruence_extrapolation_rejects_oversized_limiting_system);
+  DO_TEST(limited_congruence_extrapolation_empty_limiting_system_performs_widening);
 END_MAIN

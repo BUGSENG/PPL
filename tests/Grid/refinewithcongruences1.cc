@@ -27,7 +27,7 @@ namespace {
 
 // refine_with_congruence()
 bool
-test01() {
+refine_grid_with_independent_periodic_congruences() {
 
   Variable A(0);
   Variable B(1);
@@ -54,7 +54,7 @@ test01() {
 
 // refine_with_congruences()
 bool
-test02() {
+refine_grid_with_coupled_congruence_system() {
 
   Variable A(0);
   Variable B(1);
@@ -82,7 +82,7 @@ test02() {
 
 // Space dimension exception.
 bool
-test03() {
+single_congruence_refinement_rejects_dimension_mismatch() {
   Variable A(0);
   Variable C(2);
 
@@ -102,7 +102,7 @@ test03() {
 
 // Space dimension exception.
 bool
-test04() {
+congruence_system_refinement_rejects_dimension_mismatch() {
   Variable A(0);
   Variable B(2);
 
@@ -126,7 +126,7 @@ test04() {
 
 // refine_with_constraint()
 bool
-test05() {
+incompatible_single_congruence_refinement_makes_grid_empty() {
 
   Variable A(0);
   Variable B(1);
@@ -151,7 +151,7 @@ test05() {
 
 // refine_with_constraints()
 bool
-test06() {
+false_congruence_system_refinement_makes_grid_empty() {
 
   Variable A(0);
   Variable B(1);
@@ -176,7 +176,7 @@ test06() {
 
 // refine_with_constraints()
 bool
-test07() {
+false_constant_congruence_refinement_makes_grid_empty() {
 
   Variable A(0);
   Variable B(1);
@@ -199,11 +199,11 @@ test07() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(refine_grid_with_independent_periodic_congruences);
+  DO_TEST(refine_grid_with_coupled_congruence_system);
+  DO_TEST(single_congruence_refinement_rejects_dimension_mismatch);
+  DO_TEST(congruence_system_refinement_rejects_dimension_mismatch);
+  DO_TEST(incompatible_single_congruence_refinement_makes_grid_empty);
+  DO_TEST(false_congruence_system_refinement_makes_grid_empty);
+  DO_TEST(false_constant_congruence_refinement_makes_grid_empty);
 END_MAIN

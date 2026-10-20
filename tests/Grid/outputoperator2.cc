@@ -28,7 +28,7 @@ namespace {
 
 // Point.
 bool
-test01() {
+equivalent_points_have_identical_text() {
   std::stringstream ss1;
   ss1 << grid_point();
 
@@ -42,7 +42,7 @@ test01() {
 
 // Point type.
 bool
-test02() {
+point_kind_text_is_coordinate_independent() {
   std::stringstream ss1;
   ss1 << grid_point().type();
 
@@ -56,7 +56,7 @@ test02() {
 
 // Parameter type.
 bool
-test03() {
+parameter_kind_text_is_coordinate_independent() {
   Variable A(0);
   Variable B(1);
 
@@ -73,7 +73,7 @@ test03() {
 
 // Line type.
 bool
-test04() {
+line_kind_text_is_scale_independent() {
   Variable A(0);
   Variable B(1);
 
@@ -91,8 +91,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(equivalent_points_have_identical_text);
+  DO_TEST(point_kind_text_is_coordinate_independent);
+  DO_TEST(parameter_kind_text_is_coordinate_independent);
+  DO_TEST(line_kind_text_is_scale_independent);
 END_MAIN

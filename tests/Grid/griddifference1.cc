@@ -25,7 +25,7 @@ namespace {
 
 // Simple grids.
 bool
-test01() {
+integer_lattice_minus_even_lattice_is_odd_lattice() {
   Variable A(0);
 
   Grid gr1(1);
@@ -50,7 +50,7 @@ test01() {
 
 // Both universe.
 bool
-test02() {
+universe_minus_itself_is_empty() {
   Grid gr1;
   print_congruences(gr1, "*** gr1 ***");
   Grid gr2;
@@ -68,7 +68,7 @@ test02() {
 
 // First contained in second.
 bool
-test03() {
+contained_grid_difference_is_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -94,7 +94,7 @@ test03() {
 
 // Second contains single equality.
 bool
-test04() {
+removing_single_equality_keeps_grid_hull() {
   Variable A(0);
   Variable B(1);
 
@@ -119,7 +119,7 @@ test04() {
 
 // First empty.
 bool
-test05() {
+subtracting_empty_grid_is_identity() {
   Variable A(0);
   Variable B(1);
 
@@ -141,7 +141,7 @@ test05() {
 
 // Second empty.
 bool
-test06() {
+empty_grid_minus_nonempty_grid_stays_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -164,7 +164,7 @@ test06() {
 
 // More complex example, from generators.
 bool
-test07() {
+generator_lattice_difference_changes_parameter_parity() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -197,7 +197,7 @@ test07() {
 
 // Zero dimension grids.
 bool
-test08() {
+zero_dimensional_universe_difference_is_empty() {
   Grid gr1(0);
 
   Grid gr2(0);
@@ -216,7 +216,7 @@ test08() {
 // The smallest resulting grid is the first grid, even though the
 // first grid has more points than the second.
 bool
-test09() {
+difference_hull_can_equal_larger_original_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -243,7 +243,7 @@ test09() {
 // Simpler example where the resulting grid contains points.
 
 bool
-test10() {
+integer_lattice_difference_retains_odd_coordinate_difference() {
   Variable A(0);
   Variable B(1);
 
@@ -273,7 +273,7 @@ test10() {
 // Where the 2-complements of more than one congruence are added to
 // the result.
 bool
-test11() {
+difference_joins_multiple_congruence_complements() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -304,7 +304,7 @@ test11() {
 
 // Space dimension exception.
 bool
-test12() {
+grid_difference_rejects_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -457,18 +457,18 @@ noncontained_rational_cut_removes_exactly_the_even_integers() {
 
 } // namespace
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(integer_lattice_minus_even_lattice_is_odd_lattice);
+  DO_TEST(universe_minus_itself_is_empty);
+  DO_TEST(contained_grid_difference_is_empty);
+  DO_TEST(removing_single_equality_keeps_grid_hull);
+  DO_TEST(subtracting_empty_grid_is_identity);
+  DO_TEST(empty_grid_minus_nonempty_grid_stays_empty);
+  DO_TEST(generator_lattice_difference_changes_parameter_parity);
+  DO_TEST(zero_dimensional_universe_difference_is_empty);
+  DO_TEST(difference_hull_can_equal_larger_original_grid);
+  DO_TEST(integer_lattice_difference_retains_odd_coordinate_difference);
+  DO_TEST(difference_joins_multiple_congruence_complements);
+  DO_TEST(grid_difference_rejects_dimension_mismatch);
   DO_TEST(index_two_rational_affine_lattice_has_exact_complement_coset);
   DO_TEST(index_three_rational_affine_lattice_difference_recovers_its_hull);
   DO_TEST(rank_two_rational_parity_cut_has_exact_odd_coset);

@@ -27,7 +27,7 @@ namespace {
 
 // add_recycled_grid_generators -- space dimension exception.
 bool
-test01() {
+recycled_generators_reject_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
 
@@ -50,7 +50,7 @@ test01() {
 
 // add_recycled_grid_generators -- zero dimension universe.
 bool
-test02() {
+recycled_point_preserves_zero_dimensional_universe() {
   Grid_Generator_System gs;
   gs.insert(grid_point());
 
@@ -71,7 +71,7 @@ test02() {
 
 // add_recycled_grid_generators -- zero dimension empty.
 bool
-test03() {
+recycled_point_fills_zero_dimensional_empty_grid() {
   Grid_Generator_System gs;
   gs.insert(grid_point());
 
@@ -93,7 +93,7 @@ test03() {
 // add_recycled_grid_generators -- add system with a single parameter
 // generator to the empty grid.
 bool
-test04() {
+recycled_parameter_system_requires_a_point() {
   Variable A(0);
 
   Grid_Generator_System gs;
@@ -115,7 +115,7 @@ test04() {
 
 // add_recycled_grid_generators -- add an empty system.
 bool
-test05() {
+empty_recycled_generators_preserve_existing_point() {
   Grid_Generator_System gs;
 
   Grid gr(3, EMPTY);
@@ -137,7 +137,7 @@ test05() {
 
 // add_grid_generators -- add a zero dimension universe system.
 bool
-test06() {
+zero_dimensional_universe_generators_preserve_universe() {
   Grid gr(0);
 
   print_generators(gr, "*** gr ***");
@@ -158,7 +158,7 @@ test06() {
 // grid starts with a parameter (test point finding loop in
 // Grid::normalize_divisors(gs, gs)).
 bool
-test07() {
+normalize_divisors_when_parameter_precedes_point() {
   Variable A(0);
 
   Grid_Generator_System gs1;
@@ -189,7 +189,7 @@ test07() {
 // add_recycled_grid_generators -- add to a zero
 // dimension universe grid.
 bool
-test08() {
+empty_recycled_generators_preserve_zero_dimensional_universe() {
   Grid gr(0);
 
   Grid_Generator_System gs2(grid_point());
@@ -210,12 +210,12 @@ test08() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(recycled_generators_reject_dimension_mismatch);
+  DO_TEST(recycled_point_preserves_zero_dimensional_universe);
+  DO_TEST(recycled_point_fills_zero_dimensional_empty_grid);
+  DO_TEST(recycled_parameter_system_requires_a_point);
+  DO_TEST(empty_recycled_generators_preserve_existing_point);
+  DO_TEST(zero_dimensional_universe_generators_preserve_universe);
+  DO_TEST(normalize_divisors_when_parameter_precedes_point);
+  DO_TEST(empty_recycled_generators_preserve_zero_dimensional_universe);
 END_MAIN

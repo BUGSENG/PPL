@@ -27,7 +27,7 @@ namespace {
 
 // Initially empty.
 bool
-test01() {
+default_widening_ignores_empty_previous_grid() {
   Variable A(0);
 
   Grid gr1(2, EMPTY);
@@ -52,7 +52,7 @@ test01() {
 
 // Both empty.
 bool
-test02() {
+default_widening_preserves_both_empty_grids() {
   Variable A(0);
 
   Grid gr1(1);
@@ -78,7 +78,7 @@ test02() {
 
 // Zero dimension.
 bool
-test03() {
+default_widening_preserves_zero_dimensional_universe() {
   Grid gr1(0);
 
   print_congruences(gr1, "*** gr1 ***");
@@ -104,7 +104,7 @@ test03() {
 // Neither generator systems are up-to-date.
 // Should use the congruence widening..
 bool
-test04() {
+current_congruence_systems_select_congruence_widening() {
   Variable A(0);
   Variable B(1);
 
@@ -136,7 +136,7 @@ test04() {
 // Second grid - only the generator system is up-to-date but not minimized.
 // Should use the congruence widening..
 bool
-test05() {
+mixed_left_congruences_and_right_generators_select_congruence_widening() {
   Variable A(0);
   Variable B(1);
 
@@ -171,7 +171,7 @@ test05() {
 // Second grid - only the congruence system is up-to-date but not minimized.
 // Should use the congruence widening..
 bool
-test06() {
+mixed_left_generators_and_right_congruences_select_congruence_widening() {
   Variable A(0);
   Variable B(1);
 
@@ -205,7 +205,7 @@ test06() {
 // Neither congruence systems are up-to-date.
 // Should use the generator widening..
 bool
-test07() {
+stale_congruence_systems_select_generator_widening() {
   Variable A(0);
   Variable B(1);
 
@@ -237,7 +237,7 @@ test07() {
 
 // Tokens.
 bool
-test08() {
+default_widening_consumes_postponement_token() {
   using namespace IO_Operators;
 
   Variable A(0);
@@ -270,7 +270,7 @@ test08() {
 
 // Space dimension exception.
 bool
-test09() {
+default_widening_rejects_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -462,15 +462,15 @@ dispatched_grid_empty_zero_dimension_and_rejected_histories_keep_literal_sets() 
 
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(default_widening_ignores_empty_previous_grid);
+  DO_TEST(default_widening_preserves_both_empty_grids);
+  DO_TEST(default_widening_preserves_zero_dimensional_universe);
+  DO_TEST(current_congruence_systems_select_congruence_widening);
+  DO_TEST(mixed_left_congruences_and_right_generators_select_congruence_widening);
+  DO_TEST(mixed_left_generators_and_right_congruences_select_congruence_widening);
+  DO_TEST(stale_congruence_systems_select_generator_widening);
+  DO_TEST(default_widening_consumes_postponement_token);
+  DO_TEST(default_widening_rejects_dimension_mismatch);
   DO_TEST(dispatched_grid_independent_period_changes_retain_the_literal_affine_plane);
   DO_TEST(dispatched_grid_unchanged_periods_survive_selective_affine_growth);
   DO_TEST(dispatched_grid_tokens_delay_loss_then_reach_a_stable_affine_plane);

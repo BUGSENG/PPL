@@ -25,7 +25,7 @@ namespace {
 
 // Empty grid.
 bool
-test01() {
+roundtrip_empty_grid_through_minimized_generators() {
   Grid gr1(17, EMPTY);
   print_generators(gr1, "*** gr1 ***");
 
@@ -45,7 +45,7 @@ test01() {
 // Universe grid.
 
 bool
-test02() {
+roundtrip_universe_through_minimized_generators() {
   Grid gr1(1);
   print_generators(gr1, "*** gr1 ***");
 
@@ -64,7 +64,7 @@ test02() {
 
 // Zero dimension empty grid.
 bool
-test03() {
+roundtrip_zero_dimensional_empty_through_minimized_generators() {
   Grid gr1(0, EMPTY);
 
   Grid known_gr = gr1;
@@ -82,7 +82,7 @@ test03() {
 
 // Zero dimension universe grid.
 bool
-test04() {
+roundtrip_zero_dimensional_universe_through_minimized_generators() {
   Grid gr1(0);
   print_generators(gr1, "*** gr1 ***");
 
@@ -101,7 +101,7 @@ test04() {
 
 // Skew grid in 3D.
 bool
-test05() {
+roundtrip_skew_grid_through_minimized_generators() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -130,7 +130,7 @@ test05() {
 
 // 3D rectilinear grid defined by congruences.
 bool
-test06() {
+roundtrip_rectilinear_congruences_through_minimized_generators() {
   Variable A(0);
   Variable B(1);
 
@@ -155,7 +155,7 @@ test06() {
 // Get a reference to the empty generators, add a point, use the
 // reference to create a new grid.
 bool
-test07() {
+borrowed_minimized_generators_track_point_insertion() {
   Grid gr1(2, EMPTY);
 
   const Grid_Generator_System& gs = gr1.minimized_grid_generators();
@@ -179,7 +179,7 @@ test07() {
 // In zero dimensions get a reference to the universe generators,
 // empty the grid, and then use the reference to create a new grid.
 bool
-test08() {
+borrowed_zero_dimensional_minimized_generators_track_emptiness() {
   Grid gr1(0);
 
   const Grid_Generator_System& gs = gr1.minimized_grid_generators();
@@ -202,7 +202,7 @@ test08() {
 
 // Empty grid, where updating the generators finds the grid empty.
 bool
-test09() {
+generator_minimization_discovers_inconsistent_equalities() {
   Variable C(2);
 
   Grid gr1(4);
@@ -227,13 +227,13 @@ test09() {
 
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(roundtrip_empty_grid_through_minimized_generators);
+  DO_TEST(roundtrip_universe_through_minimized_generators);
+  DO_TEST(roundtrip_zero_dimensional_empty_through_minimized_generators);
+  DO_TEST(roundtrip_zero_dimensional_universe_through_minimized_generators);
+  DO_TEST(roundtrip_skew_grid_through_minimized_generators);
+  DO_TEST(roundtrip_rectilinear_congruences_through_minimized_generators);
+  DO_TEST(borrowed_minimized_generators_track_point_insertion);
+  DO_TEST(borrowed_zero_dimensional_minimized_generators_track_emptiness);
+  DO_TEST(generator_minimization_discovers_inconsistent_equalities);
 END_MAIN

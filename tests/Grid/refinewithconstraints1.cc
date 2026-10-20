@@ -27,7 +27,7 @@ namespace {
 
 // refine_with_constraint()
 bool
-test01() {
+single_equality_refinement_fixes_coordinate() {
 
   Variable A(0);
   Variable B(1);
@@ -53,7 +53,7 @@ test01() {
 
 // refine_with_constraints()
 bool
-test02() {
+constraint_system_refinement_retains_only_equality() {
 
   Variable A(0);
   Variable B(1);
@@ -80,7 +80,7 @@ test02() {
 
 // Space dimension exception.
 bool
-test03() {
+single_constraint_refinement_rejects_dimension_mismatch() {
   Variable A(0);
   Variable C(2);
 
@@ -100,7 +100,7 @@ test03() {
 
 // Space dimension exception.
 bool
-test04() {
+constraint_system_refinement_rejects_dimension_mismatch() {
   Variable A(0);
   Variable C(2);
 
@@ -123,7 +123,7 @@ test04() {
 
 // refine_with_constraint()
 bool
-test05() {
+incompatible_equality_refinement_makes_grid_empty() {
 
   Variable A(0);
   Variable B(1);
@@ -148,7 +148,7 @@ test05() {
 
 // refine_with_constraints()
 bool
-test06() {
+false_inequality_system_refinement_makes_grid_empty() {
 
   Variable A(0);
   Variable B(1);
@@ -173,7 +173,7 @@ test06() {
 
 // refine_with_constraints()
 bool
-test07() {
+false_constant_upper_bound_refinement_makes_grid_empty() {
 
   Variable A(0);
   Variable B(1);
@@ -196,11 +196,11 @@ test07() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(single_equality_refinement_fixes_coordinate);
+  DO_TEST(constraint_system_refinement_retains_only_equality);
+  DO_TEST(single_constraint_refinement_rejects_dimension_mismatch);
+  DO_TEST(constraint_system_refinement_rejects_dimension_mismatch);
+  DO_TEST(incompatible_equality_refinement_makes_grid_empty);
+  DO_TEST(false_inequality_system_refinement_makes_grid_empty);
+  DO_TEST(false_constant_upper_bound_refinement_makes_grid_empty);
 END_MAIN

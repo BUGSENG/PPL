@@ -27,7 +27,7 @@ namespace {
 
 // Empty grid.
 bool
-test01() {
+roundtrip_empty_grid_through_generators() {
   Grid gr1(7, EMPTY);
 
   Grid known_gr = gr1;
@@ -45,7 +45,7 @@ test01() {
 
 // Universe grid.
 bool
-test02() {
+roundtrip_universe_grid_through_generators() {
   Grid gr1(7);
 
   Grid known_gr = gr1;
@@ -63,7 +63,7 @@ test02() {
 
 // Zero dimension empty grid.
 bool
-test03() {
+roundtrip_empty_zero_dimensional_grid_through_generators() {
   Grid gr1(0, EMPTY);
 
   Grid known_gr = gr1;
@@ -81,7 +81,7 @@ test03() {
 
 // Zero dimension universe grid.
 bool
-test04() {
+roundtrip_zero_dimensional_universe_through_generators() {
   Grid gr1(0);
 
   Grid known_gr = gr1;
@@ -99,7 +99,7 @@ test04() {
 
 // Skew grid in 3D.
 bool
-test05() {
+roundtrip_skew_grid_through_generators() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -125,7 +125,7 @@ test05() {
 
 // 3D rectilinear grid defined by congruences.
 bool
-test06() {
+roundtrip_rectilinear_congruence_grid_through_generators() {
   Variable A(0);
   Variable B(1);
 
@@ -149,7 +149,7 @@ test06() {
 // Get a reference to the empty generators, add a point, use the
 // reference to create a new grid.
 bool
-test07() {
+borrowed_generators_track_first_point_insertion() {
   Grid gr1(3, EMPTY);
 
   const Grid_Generator_System& gs = gr1.grid_generators();
@@ -172,7 +172,7 @@ test07() {
 // In zero dimensions get a reference to the universe generators,
 // empty the grid, and then use the reference to create a new grid.
 bool
-test08() {
+borrowed_zero_dimensional_generators_track_emptiness() {
   Grid gr1(0);
 
   const Grid_Generator_System& gs = gr1.grid_generators();
@@ -194,7 +194,7 @@ test08() {
 
 // Empty grid, where updating the generators finds the grid empty.
 bool
-test09() {
+generator_conversion_discovers_latent_empty_grid() {
   Variable A(0);
 
   Grid gr1(7);
@@ -216,7 +216,7 @@ test09() {
 
 // Skew grid in 3D defined with generators with a non-integral parameter.
 bool
-test10() {
+roundtrip_rational_anchor_and_parameter_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -242,7 +242,7 @@ test10() {
 
 // Grid defined with an integral point but non-integral parameter.
 bool
-test11() {
+roundtrip_integral_anchor_with_rational_parameter() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -268,7 +268,7 @@ test11() {
 
 // Grid defined with an integral point and parameter.
 bool
-test12() {
+roundtrip_integral_anchor_and_parameter_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -295,7 +295,7 @@ test12() {
 // inserted generator system has more space dimensions that
 // the old generator system.
 bool
-test13() {
+insert_larger_dimensional_generator_system() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -325,7 +325,7 @@ test13() {
 
 // test clear() for nonempty generator system.
 bool
-test14() {
+clear_nonempty_generator_system_yields_zero_dimensional_empty_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -355,7 +355,7 @@ test14() {
 // This test showed a bug in the code for clear() in
 // Grid_Generator_System_inlines.hh which is now corrected.
 bool
-test15() {
+clear_empty_generator_system_yields_zero_dimensional_empty_grid() {
   Grid_Generator_System gs;
 
   print_generators(gs, "*** gs ***");
@@ -376,7 +376,7 @@ test15() {
 
 // space_dimension
 bool
-test16() {
+generator_system_reports_ambient_dimension() {
   Variable A(3);
   Variable B(7);
   Variable C(4);
@@ -392,7 +392,7 @@ test16() {
 
 // Recycling_insert
 bool
-test17() {
+recycle_parameter_and_line_generator_system() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -422,7 +422,7 @@ test17() {
 
 // Comparing Systems with different space dimensions
 bool
-test18() {
+different_generator_system_dimensions_define_different_grids() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -740,24 +740,24 @@ empty_grid_generator_streams_keep_literal_false_across_dimension_changes() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST_F8(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
+  DO_TEST(roundtrip_empty_grid_through_generators);
+  DO_TEST(roundtrip_universe_grid_through_generators);
+  DO_TEST(roundtrip_empty_zero_dimensional_grid_through_generators);
+  DO_TEST(roundtrip_zero_dimensional_universe_through_generators);
+  DO_TEST(roundtrip_skew_grid_through_generators);
+  DO_TEST(roundtrip_rectilinear_congruence_grid_through_generators);
+  DO_TEST(borrowed_generators_track_first_point_insertion);
+  DO_TEST(borrowed_zero_dimensional_generators_track_emptiness);
+  DO_TEST(generator_conversion_discovers_latent_empty_grid);
+  DO_TEST(roundtrip_rational_anchor_and_parameter_grid);
+  DO_TEST(roundtrip_integral_anchor_with_rational_parameter);
+  DO_TEST(roundtrip_integral_anchor_and_parameter_grid);
+  DO_TEST_F8(insert_larger_dimensional_generator_system);
+  DO_TEST(clear_nonempty_generator_system_yields_zero_dimensional_empty_grid);
+  DO_TEST(clear_empty_generator_system_yields_zero_dimensional_empty_grid);
+  DO_TEST(generator_system_reports_ambient_dimension);
+  DO_TEST(recycle_parameter_and_line_generator_system);
+  DO_TEST(different_generator_system_dimensions_define_different_grids);
   DO_TEST(zero_recycled_parameter_extends_dimension);
   DO_TEST(recycled_rational_step_system);
   DO_TEST(empty_recycled_system_preserves_zero_extension);

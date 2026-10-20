@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+bounded_difference_shape_conversion_retains_affine_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -48,7 +48,7 @@ test01() {
 }
 
 bool
-test02() {
+inconsistent_bounded_difference_shape_converts_to_empty_grid() {
   Variable A(0);
 
   Constraint_System cs;
@@ -70,6 +70,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(bounded_difference_shape_conversion_retains_affine_equality);
+  DO_TEST(inconsistent_bounded_difference_shape_converts_to_empty_grid);
 END_MAIN

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+box_conversion_retains_fixed_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -47,7 +47,7 @@ test01() {
 }
 
 bool
-test02() {
+box_conversion_recognizes_coincident_bounds_as_equality() {
   Variable A(0);
 
   Constraint_System cs;
@@ -146,8 +146,8 @@ empty_and_zero_dimensional_boxes() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(box_conversion_retains_fixed_coordinate);
+  DO_TEST(box_conversion_recognizes_coincident_bounds_as_equality);
   DO_TEST(rational_singleton_coordinates);
   DO_TEST(interval_affine_hull);
   DO_TEST(empty_and_zero_dimensional_boxes);

@@ -35,7 +35,7 @@ public:
 
 // Negative inhomogeneous term.
 bool
-test01() {
+normalize_negative_inhomogeneous_residue() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -56,7 +56,7 @@ test01() {
 
 // Positive inhomogeneous term.
 bool
-test02() {
+normalize_positive_inhomogeneous_residue() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -77,7 +77,7 @@ test02() {
 
 // Common factors and reducible positive inhomogeneous term.
 bool
-test03() {
+normalize_common_factor_and_reducible_residue() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -98,7 +98,7 @@ test03() {
 
 // Negative first coefficient.
 bool
-test04() {
+normalize_negative_leading_coefficient() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -119,7 +119,7 @@ test04() {
 
 // Constructed with only the %= operator.
 bool
-test05() {
+normalize_default_modulus_congruence_expression() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -143,7 +143,7 @@ test05() {
 
 // Equality congruence (a modulus of 0).
 bool
-test06() {
+normalize_zero_modulus_equality_congruence() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -164,7 +164,7 @@ test06() {
 
 // Constructed from a Constraint with the `/' operator.
 bool
-test07() {
+normalize_constraint_division_congruence() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -185,7 +185,7 @@ test07() {
 
 // Constructed from a Constraint.
 bool
-test08() {
+normalize_congruence_constructed_from_equality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -206,7 +206,7 @@ test08() {
 
 // Set modulus with `/='.
 bool
-test09() {
+normalization_after_modulus_assignment() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -229,7 +229,7 @@ test09() {
 
 // is_tautological and is_inconsistent.
 bool
-test10() {
+classify_tautological_and_inconsistent_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -288,7 +288,7 @@ test10() {
 
 // Negative moduli.
 bool
-test11() {
+normalize_negative_modulus() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -309,7 +309,7 @@ test11() {
 
 // Negative modulus and negative first coefficient.
 bool
-test12() {
+normalize_negative_modulus_and_leading_coefficient() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -332,7 +332,7 @@ test12() {
 
 // Create from empty linear expression.
 bool
-test13() {
+normalize_constant_congruence_expression() {
   Linear_Expression le;
   Test_Congruence a(le %= le);
   a.strong_normalize();
@@ -350,7 +350,7 @@ test13() {
 
 // Linear expressions on both sides.
 bool
-test14() {
+normalize_congruence_with_expressions_on_both_sides() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -371,7 +371,7 @@ test14() {
 
 // Try construct congruence from inequality constraint.
 bool
-test15() {
+reject_congruence_constructed_from_inequality() {
   Variable A(0);
   Variable C(2);
 
@@ -390,7 +390,7 @@ test15() {
 // Try access the coefficient of a space dimension higher than that of
 // a congruence.
 bool
-test16() {
+reject_coefficient_query_beyond_congruence_dimension() {
   Variable A(0);
   Variable C(2);
 
@@ -410,7 +410,7 @@ test16() {
 
 // Check if the congruences are equivalent.
 bool
-test17() {
+scaled_congruences_compare_equivalent() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -573,23 +573,23 @@ bool congruence_authentic_token_prefixes_reject_interrupted_owned_rows() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
+  DO_TEST(normalize_negative_inhomogeneous_residue);
+  DO_TEST(normalize_positive_inhomogeneous_residue);
+  DO_TEST(normalize_common_factor_and_reducible_residue);
+  DO_TEST(normalize_negative_leading_coefficient);
+  DO_TEST(normalize_default_modulus_congruence_expression);
+  DO_TEST(normalize_zero_modulus_equality_congruence);
+  DO_TEST(normalize_constraint_division_congruence);
+  DO_TEST(normalize_congruence_constructed_from_equality);
+  DO_TEST(normalization_after_modulus_assignment);
+  DO_TEST(classify_tautological_and_inconsistent_congruences);
+  DO_TEST(normalize_negative_modulus);
+  DO_TEST(normalize_negative_modulus_and_leading_coefficient);
+  DO_TEST(normalize_constant_congruence_expression);
+  DO_TEST(normalize_congruence_with_expressions_on_both_sides);
+  DO_TEST(reject_congruence_constructed_from_inequality);
+  DO_TEST(reject_coefficient_query_beyond_congruence_dimension);
+  DO_TEST(scaled_congruences_compare_equivalent);
   DO_TEST(constant_left_factory_storage_and_rational_residues);
   DO_TEST(equality_congruence_ambient_copies_have_literal_coordinate_substitution);
   DO_TEST(equality_congruence_dimension_constructor_rejects_inequalities_without_mutation);

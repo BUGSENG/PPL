@@ -25,7 +25,7 @@ namespace {
 
 // add_grid_generator, one variable.
 bool
-test01() {
+two_integer_points_generate_scalar_integrality() {
   Variable A(0);
 
   Grid_Generator_System gs;
@@ -51,7 +51,7 @@ test01() {
 
 // add_grid_generator, two variables.
 bool
-test02() {
+point_insertion_generates_integral_vertical_sequence() {
   Variable A(0);
   Variable B(1);
 
@@ -80,7 +80,7 @@ test02() {
 
 // add_grid_generators
 bool
-test03() {
+join_generator_system_with_vertical_line() {
   Variable A(0);
   Variable B(1);
 
@@ -109,7 +109,7 @@ test03() {
 }
 
 bool
-test04() {
+rational_point_line_and_parameters_match_redundant_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -140,7 +140,7 @@ test04() {
 }
 
 bool
-test05() {
+two_independent_lines_leave_one_affine_equality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -169,7 +169,7 @@ test05() {
 }
 
 bool
-test06() {
+rational_point_lattice_with_free_axis_has_periodic_normals() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -200,7 +200,7 @@ test06() {
 }
 
 bool
-test07() {
+skew_parameter_and_line_retain_affine_plane() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -230,7 +230,7 @@ test07() {
 }
 
 bool
-test08() {
+coordinate_point_differences_generate_integer_lattice() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -261,7 +261,7 @@ test08() {
 }
 
 bool
-test09() {
+vertical_point_sequence_preserves_fixed_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -290,7 +290,7 @@ test09() {
 }
 
 bool
-test10() {
+adding_transverse_point_extends_vertical_lattice() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -320,7 +320,7 @@ test10() {
 }
 
 bool
-test11() {
+rational_anchor_and_two_lines_span_affine_plane() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -349,7 +349,7 @@ test11() {
 }
 
 bool
-test12() {
+quarter_rational_anchor_and_lines_have_fractional_normal() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -378,7 +378,7 @@ test12() {
 
 // Empty grid, one dimension.
 bool
-test13() {
+construct_one_dimensional_empty_grid() {
   Grid gr(1, EMPTY);
 
   Grid known_gr(1, EMPTY);
@@ -392,7 +392,7 @@ test13() {
 
 // Empty grid, many dimensions.
 bool
-test14() {
+construct_high_dimensional_empty_grid() {
   Grid gr(112, EMPTY);
 
   Grid known_gr(112, EMPTY);
@@ -405,7 +405,7 @@ test14() {
 }
 
 bool
-test15() {
+dependent_lines_preserve_fixed_rational_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -434,7 +434,7 @@ test15() {
 }
 
 bool
-test16() {
+rational_extra_points_change_diagonal_lattice_period() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -468,7 +468,7 @@ test16() {
 }
 
 bool
-test17() {
+rational_point_line_and_parameters_match_simplified_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -499,7 +499,7 @@ test17() {
 
 // Universe grid, one dimension.
 bool
-test18() {
+construct_one_dimensional_universe_grid() {
   Grid gr(1);
 
   Grid known_gr(1);
@@ -513,7 +513,7 @@ test18() {
 
 // Universe grid, many dimensions.
 bool
-test19() {
+construct_high_dimensional_universe_grid() {
   Grid gr(21);
 
   Grid known_gr(21);
@@ -527,7 +527,7 @@ test19() {
 
 // Universe grid, zero dimensions.
 bool
-test20() {
+construct_zero_dimensional_universe_grid() {
   Grid gr(0);
 
   Grid known_gr(0);
@@ -541,7 +541,7 @@ test20() {
 
 // Using large values for the coordinates
 bool
-test21() {
+large_rational_point_coordinates_generate_exact_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -596,7 +596,7 @@ test21() {
 
 // Using large values for the coefficients.
 bool
-test22() {
+large_line_coefficients_generate_exact_affine_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -626,7 +626,7 @@ test22() {
 }
 
 bool
-test23() {
+rational_parameter_lattice_matches_redundant_periods() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -659,7 +659,7 @@ test23() {
 }
 
 bool
-test24() {
+rational_parameter_lattice_matches_simplified_periods() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -692,7 +692,7 @@ test24() {
 
 // add_grid_generators, with more rows than columns.
 bool
-test25() {
+generator_system_with_more_rows_than_columns() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -727,7 +727,7 @@ test25() {
 
 // Example from Muller-Olm and Seidl SAS 2005 paper
 bool
-test26() {
+documented_procedure_point_lattice_matches_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -758,7 +758,7 @@ test26() {
 
 // A generator system with only a line.
 bool
-test27() {
+generator_system_without_point_is_rejected() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -780,7 +780,7 @@ test27() {
 
 // A generator system containing a parameter.
 bool
-test28() {
+mixed_line_and_parameter_generators_preserve_discrete_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -806,32 +806,32 @@ test28() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST_F64(test21);
-  DO_TEST_F32(test22);
-  DO_TEST_F8(test23);
-  DO_TEST_F8(test24);
-  DO_TEST_F8(test25);
-  DO_TEST_F8(test26);
-  DO_TEST(test27);
-  DO_TEST(test28);
+  DO_TEST(two_integer_points_generate_scalar_integrality);
+  DO_TEST(point_insertion_generates_integral_vertical_sequence);
+  DO_TEST(join_generator_system_with_vertical_line);
+  DO_TEST(rational_point_line_and_parameters_match_redundant_congruences);
+  DO_TEST(two_independent_lines_leave_one_affine_equality);
+  DO_TEST(rational_point_lattice_with_free_axis_has_periodic_normals);
+  DO_TEST(skew_parameter_and_line_retain_affine_plane);
+  DO_TEST(coordinate_point_differences_generate_integer_lattice);
+  DO_TEST(vertical_point_sequence_preserves_fixed_coordinates);
+  DO_TEST(adding_transverse_point_extends_vertical_lattice);
+  DO_TEST(rational_anchor_and_two_lines_span_affine_plane);
+  DO_TEST(quarter_rational_anchor_and_lines_have_fractional_normal);
+  DO_TEST(construct_one_dimensional_empty_grid);
+  DO_TEST(construct_high_dimensional_empty_grid);
+  DO_TEST(dependent_lines_preserve_fixed_rational_coordinates);
+  DO_TEST(rational_extra_points_change_diagonal_lattice_period);
+  DO_TEST(rational_point_line_and_parameters_match_simplified_congruences);
+  DO_TEST(construct_one_dimensional_universe_grid);
+  DO_TEST(construct_high_dimensional_universe_grid);
+  DO_TEST(construct_zero_dimensional_universe_grid);
+  DO_TEST_F64(large_rational_point_coordinates_generate_exact_congruences);
+  DO_TEST_F32(large_line_coefficients_generate_exact_affine_constraints);
+  DO_TEST_F8(rational_parameter_lattice_matches_redundant_periods);
+  DO_TEST_F8(rational_parameter_lattice_matches_simplified_periods);
+  DO_TEST_F8(generator_system_with_more_rows_than_columns);
+  DO_TEST_F8(documented_procedure_point_lattice_matches_congruences);
+  DO_TEST(generator_system_without_point_is_rejected);
+  DO_TEST(mixed_line_and_parameter_generators_preserve_discrete_axis);
 END_MAIN

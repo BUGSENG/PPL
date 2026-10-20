@@ -25,7 +25,7 @@ namespace {
 
 // Empty.
 bool
-test01() {
+empty_grid_has_zero_affine_dimension() {
   Grid gr(7, EMPTY);
 
   bool ok = (gr.affine_dimension() == 0);
@@ -37,7 +37,7 @@ test01() {
 
 // Zero dimension empty.
 bool
-test02() {
+zero_dimensional_empty_has_zero_affine_dimension() {
   Grid gr(0, EMPTY);
 
   bool ok = (gr.affine_dimension() == 0);
@@ -49,7 +49,7 @@ test02() {
 
 // Zero dimension universe.
 bool
-test03() {
+zero_dimensional_universe_has_zero_affine_dimension() {
   Grid gr(0);
 
   bool ok = (gr.affine_dimension() == 0);
@@ -61,7 +61,7 @@ test03() {
 
 // Point.
 bool
-test04() {
+singleton_affine_dimension_is_representation_independent() {
   Variable A(0);
   Variable B(1);
 
@@ -91,7 +91,7 @@ test04() {
 
 // Line.
 bool
-test05() {
+line_affine_dimension_is_representation_independent() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -125,7 +125,7 @@ test05() {
 
 // Rectilinear.
 bool
-test06() {
+rectilinear_lattice_affine_dimension_is_representation_independent() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -160,7 +160,7 @@ test06() {
 
 // Rectilinear with lines.
 bool
-test07() {
+rectilinear_lattice_with_line_has_two_affine_dimensions() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -196,7 +196,7 @@ test07() {
 
 // Skew.
 bool
-test08() {
+skew_lattice_has_full_affine_dimension() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -232,7 +232,7 @@ test08() {
 
 // Skew with lines.
 bool
-test09() {
+skew_lattice_with_line_has_full_affine_dimension() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -270,7 +270,7 @@ test09() {
 
 // Plane.
 bool
-test10() {
+embedded_plane_has_two_affine_dimensions() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -307,14 +307,14 @@ test10() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(empty_grid_has_zero_affine_dimension);
+  DO_TEST(zero_dimensional_empty_has_zero_affine_dimension);
+  DO_TEST(zero_dimensional_universe_has_zero_affine_dimension);
+  DO_TEST(singleton_affine_dimension_is_representation_independent);
+  DO_TEST(line_affine_dimension_is_representation_independent);
+  DO_TEST(rectilinear_lattice_affine_dimension_is_representation_independent);
+  DO_TEST(rectilinear_lattice_with_line_has_two_affine_dimensions);
+  DO_TEST(skew_lattice_has_full_affine_dimension);
+  DO_TEST(skew_lattice_with_line_has_full_affine_dimension);
+  DO_TEST(embedded_plane_has_two_affine_dimensions);
 END_MAIN

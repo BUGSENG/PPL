@@ -33,7 +33,7 @@ namespace {
 
 // Load the result of a dump.
 bool
-test01() {
+roundtrip_individual_congruence() {
   const char* my_file = "ascii_dump_load3.dat";
   Variable A(0);
   Variable B(1);
@@ -59,7 +59,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_truncated_congruence_coefficient_vector() {
   const char* my_file = "ascii_dump_load3.dat";
   Variable A(0);
 
@@ -77,7 +77,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_congruence_with_invalid_modulus_marker() {
   const char* my_file = "ascii_dump_load3.dat";
   Variable A(0);
 
@@ -95,7 +95,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_congruence_with_missing_modulus_value() {
   const char* my_file = "ascii_dump_load3.dat";
   Variable A(0);
 
@@ -115,8 +115,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(roundtrip_individual_congruence);
+  DO_TEST(reject_truncated_congruence_coefficient_vector);
+  DO_TEST(reject_congruence_with_invalid_modulus_marker);
+  DO_TEST(reject_congruence_with_missing_modulus_value);
 END_MAIN

@@ -23,7 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 
 static bool
-test01() {
+integer_grid_powerset_covers_periodic_subgrid() {
   Variable x(0);
   Variable y(1);
 
@@ -46,7 +46,7 @@ test01() {
 }
 
 static bool
-test02() {
+integer_grid_powerset_covers_fixed_integer_coordinate() {
   Variable x(0);
   Variable y(1);
 
@@ -69,7 +69,7 @@ test02() {
 }
 
 static bool
-test03() {
+transverse_coordinate_integrality_powersets_are_incomparable() {
   Variable x(0);
   Variable y(1);
 
@@ -92,7 +92,7 @@ test03() {
 }
 
 static bool
-test04() {
+nonempty_grid_powerset_strictly_covers_empty_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -111,7 +111,7 @@ test04() {
 }
 
 static bool
-test05() {
+complete_residue_partition_covers_integer_grid() {
   Variable x(0);
   Variable y(1);
 
@@ -140,7 +140,7 @@ test05() {
 }
 
 static bool
-test06() {
+missing_transverse_residues_prevent_powerset_coverage() {
   Variable x(0);
   Variable y(1);
 
@@ -170,10 +170,10 @@ test06() {
 }
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(integer_grid_powerset_covers_periodic_subgrid);
+  DO_TEST(integer_grid_powerset_covers_fixed_integer_coordinate);
+  DO_TEST(transverse_coordinate_integrality_powersets_are_incomparable);
+  DO_TEST(nonempty_grid_powerset_strictly_covers_empty_powerset);
+  DO_TEST(complete_residue_partition_covers_integer_grid);
+  DO_TEST(missing_transverse_residues_prevent_powerset_coverage);
 END_MAIN

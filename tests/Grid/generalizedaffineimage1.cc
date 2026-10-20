@@ -25,7 +25,7 @@ namespace {
 
 // Simplest expression.
 bool
-test01() {
+constant_equality_image_fixes_target_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -49,7 +49,7 @@ test01() {
 
 // Simplest expression, with denominator.
 bool
-test02() {
+constant_modular_image_with_denominator() {
   Variable A(0);
   Variable B(1);
 
@@ -76,7 +76,7 @@ test02() {
 
 // Simple expression.
 bool
-test03() {
+translated_modular_coordinate_image() {
   Variable A(0);
   Variable B(1);
 
@@ -103,7 +103,7 @@ test03() {
 
 // Simple expression, with denominator.
 bool
-test04() {
+translated_modular_image_with_fractional_denominator() {
   Variable A(0);
   Variable B(1);
 
@@ -130,7 +130,7 @@ test04() {
 
 // Simple expression, with denominator and modulus.
 bool
-test05() {
+translated_modular_image_combines_period_and_denominator() {
   Variable A(0);
   Variable B(1);
 
@@ -157,7 +157,7 @@ test05() {
 
 // Negative denominator.
 bool
-test06() {
+generalized_image_handles_negative_denominator() {
   Variable A(0);
   Variable B(1);
 
@@ -184,7 +184,7 @@ test06() {
 
 // Negative modulus.
 bool
-test07() {
+generalized_image_handles_negative_modulus() {
   Variable A(0);
   Variable B(1);
 
@@ -211,7 +211,7 @@ test07() {
 
 // Expression of many variables.
 bool
-test08() {
+multivariable_modular_image_combines_original_and_new_periods() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -242,7 +242,7 @@ test08() {
 // Equality expression comparing
 // generalized_affine_image and affine_image
 bool
-test09() {
+zero_modulus_image_matches_affine_image() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -271,7 +271,7 @@ test09() {
 
 // Empty grid.
 bool
-test10() {
+modular_image_preserves_marked_empty_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -294,7 +294,7 @@ test10() {
 
 // Empty with congruences.
 bool
-test11() {
+modular_image_preserves_latent_empty_grid() {
   Variable A(0);
 
   Grid gr(1);
@@ -317,7 +317,7 @@ test11() {
 
 // Universe.
 bool
-test12() {
+modular_translation_preserves_universe() {
   Variable A(0);
 
   Grid gr(1);
@@ -338,7 +338,7 @@ test12() {
 
 // Zero denominator.
 bool
-test13() {
+modular_image_rejects_zero_denominator() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -361,7 +361,7 @@ test13() {
 
 // Expression of a greater space dimension than the grid.
 bool
-test14() {
+modular_image_rejects_oversized_expression() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -385,7 +385,7 @@ test14() {
 
 // Variable of a greater space dimension than the grid.
 bool
-test15() {
+modular_image_rejects_oversized_target() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -409,7 +409,7 @@ test15() {
 
 // Expressions having common variables.
 bool
-test16() {
+common_variable_expression_image_forgets_affected_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -435,7 +435,7 @@ test16() {
 // Expressions having common variables, where generalized_affine_image
 // must minimize the grid.
 bool
-test17() {
+scaled_common_variable_image_minimizes_congruences() {
   Variable A(0);
   Variable B(1);
 
@@ -459,7 +459,7 @@ test17() {
 
 // Expressions having common variables.
 bool
-test18() {
+scaled_left_expression_changes_difference_modulus() {
   Variable A(0);
   Variable B(1);
 
@@ -484,7 +484,7 @@ test18() {
 // Right hand side expression of greater space dimension than the
 // grid.
 bool
-test19() {
+expression_image_rejects_oversized_right_side() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -507,7 +507,7 @@ test19() {
 
 // Left hand side expression of space dimension greater than the grid.
 bool
-test20() {
+expression_image_rejects_oversized_left_side() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -666,26 +666,26 @@ grid_image_handles_coupled_lhs_and_inequality_hulls() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(constant_equality_image_fixes_target_coordinate);
+  DO_TEST(constant_modular_image_with_denominator);
+  DO_TEST(translated_modular_coordinate_image);
+  DO_TEST(translated_modular_image_with_fractional_denominator);
+  DO_TEST(translated_modular_image_combines_period_and_denominator);
+  DO_TEST(generalized_image_handles_negative_denominator);
+  DO_TEST(generalized_image_handles_negative_modulus);
+  DO_TEST(multivariable_modular_image_combines_original_and_new_periods);
+  DO_TEST(zero_modulus_image_matches_affine_image);
+  DO_TEST(modular_image_preserves_marked_empty_grid);
+  DO_TEST(modular_image_preserves_latent_empty_grid);
+  DO_TEST(modular_translation_preserves_universe);
+  DO_TEST(modular_image_rejects_zero_denominator);
+  DO_TEST(modular_image_rejects_oversized_expression);
+  DO_TEST(modular_image_rejects_oversized_target);
+  DO_TEST(common_variable_expression_image_forgets_affected_coordinates);
+  DO_TEST(scaled_common_variable_image_minimizes_congruences);
+  DO_TEST(scaled_left_expression_changes_difference_modulus);
+  DO_TEST(expression_image_rejects_oversized_right_side);
+  DO_TEST(expression_image_rejects_oversized_left_side);
   DO_TEST(grid_image_rejects_bad_variable_and_expression_contracts);
   DO_TEST(grid_image_rejects_modulated_inequalities_on_nonempty_inputs);
   DO_TEST(grid_image_of_a_point_has_the_literal_modular_parameter);

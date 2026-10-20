@@ -23,7 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <initializer_list>
 
 static bool
-test01() {
+periodic_subgrid_has_finite_approximate_partition() {
   Variable x(0);
   Variable y(1);
 
@@ -60,7 +60,7 @@ test01() {
 }
 
 static bool
-test02() {
+mixed_integral_coordinate_partition_preserves_remainder() {
   Variable x(0);
   Variable y(1);
 
@@ -97,7 +97,7 @@ return i->pointset() == known_gr;
 }
 
 static bool
-test03() {
+nonfinite_partition_still_intersects_all_equalities() {
   Grid p(2);
   p.add_constraint(Variable(0) == 1);
   p.add_constraint(Variable(1) == 2);
@@ -115,7 +115,7 @@ test03() {
 }
 
 static bool
-test04() {
+later_disjoint_equality_finishes_approximate_partition() {
   Grid p(2);
   p.add_constraint(Variable(0) == 1);
   p.add_constraint(Variable(1) == 2);
@@ -359,10 +359,10 @@ continuous_affine_line_has_a_nonfinite_discrete_partition() {
 }
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(periodic_subgrid_has_finite_approximate_partition);
+  DO_TEST(mixed_integral_coordinate_partition_preserves_remainder);
+  DO_TEST(nonfinite_partition_still_intersects_all_equalities);
+  DO_TEST(later_disjoint_equality_finishes_approximate_partition);
   DO_TEST(fractional_three_coset_partition);
   DO_TEST(correlated_fractional_coset_partition);
   DO_TEST(independent_fractional_coset_partition);

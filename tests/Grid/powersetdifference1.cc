@@ -23,7 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 
 static bool
-test01() {
+subtract_residue_rectangle_from_integer_grid_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -70,7 +70,7 @@ test01() {
 }
 
 static bool
-test02() {
+removing_single_coordinate_equality_keeps_grid_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -100,7 +100,7 @@ test02() {
 }
 
 static bool
-test03() {
+subtract_integrality_covering_fixed_coordinate_grid() {
   Variable x(0);
   Variable y(1);
 
@@ -126,7 +126,7 @@ test03() {
 }
 
 static bool
-test04() {
+subtract_transverse_integrality_grid_keeps_grid_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -156,7 +156,7 @@ test04() {
 }
 
 static bool
-test05() {
+subtracting_from_empty_grid_powerset_stays_empty() {
   Variable x(0);
   Variable y(1);
 
@@ -178,7 +178,7 @@ test05() {
 }
 
 static bool
-test06() {
+subtracting_empty_powerset_preserves_disjunct() {
   Variable x(0);
   Variable y(1);
 
@@ -203,7 +203,7 @@ test06() {
 }
 
 static bool
-test07() {
+empty_grid_powerset_is_difference_identity() {
   Variable x(0);
   Variable y(1);
 
@@ -228,7 +228,7 @@ test07() {
 }
 
 static bool
-test08() {
+residue_rectangle_subtraction_has_three_disjunct_remainder() {
   Variable x(0);
   Variable y(1);
 
@@ -275,7 +275,7 @@ test08() {
 }
 
 static bool
-test09() {
+equivalent_zero_modulus_equality_removes_entire_disjunct() {
   Variable x(0);
   Variable y(1);
 
@@ -301,13 +301,13 @@ test09() {
 }
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(subtract_residue_rectangle_from_integer_grid_powerset);
+  DO_TEST(removing_single_coordinate_equality_keeps_grid_hull);
+  DO_TEST(subtract_integrality_covering_fixed_coordinate_grid);
+  DO_TEST(subtract_transverse_integrality_grid_keeps_grid_hull);
+  DO_TEST(subtracting_from_empty_grid_powerset_stays_empty);
+  DO_TEST(subtracting_empty_powerset_preserves_disjunct);
+  DO_TEST(empty_grid_powerset_is_difference_identity);
+  DO_TEST(residue_rectangle_subtraction_has_three_disjunct_remainder);
+  DO_TEST(equivalent_zero_modulus_equality_removes_entire_disjunct);
 END_MAIN

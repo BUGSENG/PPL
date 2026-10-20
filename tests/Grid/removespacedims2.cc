@@ -25,7 +25,7 @@ namespace {
 
 // From congruences.
 bool
-test01() {
+suffix_projection_eliminates_coupled_congruence_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -54,7 +54,7 @@ test01() {
 
 // Empty grid.
 bool
-test02() {
+suffix_projection_preserves_empty_grid() {
   Grid gr(2, EMPTY);
   print_generators(gr, "*** gr ***");
 
@@ -71,7 +71,7 @@ test02() {
 
 // Universe grid.
 bool
-test03() {
+suffix_projection_preserves_universe() {
   Grid gr(7);
   print_generators(gr, "*** gr ***");
 
@@ -88,7 +88,7 @@ test03() {
 
 // From generators.
 bool
-test04() {
+suffix_projection_of_generator_lattice() {
   Variable A(0);
   Variable B(1);
 
@@ -116,7 +116,7 @@ test04() {
 
 // Resulting grid the same.
 bool
-test05() {
+removing_no_higher_dimensions_is_identity() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -141,7 +141,7 @@ test05() {
 
 // Zero dimension universe resulting grid.
 bool
-test06() {
+removing_all_higher_dimensions_yields_zero_dimensional_universe() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -166,7 +166,7 @@ test06() {
 
 // Space dimension exception.
 bool
-test07() {
+suffix_projection_rejects_requested_dimension_growth() {
   Grid gr(1, EMPTY);
   print_generators(gr, "*** gr ***");
 
@@ -184,7 +184,7 @@ test07() {
 
 // From congruences.
 bool
-test08() {
+suffix_projection_preserves_remaining_integral_parameter() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -212,7 +212,7 @@ test08() {
 
 // From congruences.
 bool
-test09() {
+suffix_projection_removes_last_parameter_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -240,7 +240,7 @@ test09() {
 // Where the redundant row with the lowest dim_kinds entry is a
 // congruence or equality.
 bool
-test10() {
+suffix_projection_counts_redundant_lowest_pivot_row() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -436,16 +436,16 @@ latent_inconsistent_phase_dimension_history() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(suffix_projection_eliminates_coupled_congruence_coordinate);
+  DO_TEST(suffix_projection_preserves_empty_grid);
+  DO_TEST(suffix_projection_preserves_universe);
+  DO_TEST(suffix_projection_of_generator_lattice);
+  DO_TEST(removing_no_higher_dimensions_is_identity);
+  DO_TEST(removing_all_higher_dimensions_yields_zero_dimensional_universe);
+  DO_TEST(suffix_projection_rejects_requested_dimension_growth);
+  DO_TEST(suffix_projection_preserves_remaining_integral_parameter);
+  DO_TEST(suffix_projection_removes_last_parameter_coordinate);
+  DO_TEST(suffix_projection_counts_redundant_lowest_pivot_row);
   DO_TEST(minimized_fractional_singleton_suffix);
   DO_TEST(minimized_dependent_suffix);
   DO_TEST(independent_suffix_directions_then_zero_extension);

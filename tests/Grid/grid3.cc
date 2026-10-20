@@ -25,7 +25,7 @@ namespace {
 
 // Grid(cs)
 bool
-test01() {
+construct_grid_from_equality_constraint_system() {
   Variable A(0);
   Variable B(1);
 
@@ -47,7 +47,7 @@ test01() {
 
 // Building from an inequality exception.
 bool
-test02() {
+reject_grid_construction_from_inequality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -70,7 +70,7 @@ test02() {
 
 // Grid(cs), cs empty and resulting grid universe.
 bool
-test03() {
+empty_constraint_system_constructs_zero_dimensional_universe() {
 
   Constraint_System cs;
   print_constraints(cs, "*** cs ***");
@@ -88,7 +88,7 @@ test03() {
 
 // Grid(const cs)
 bool
-test04() {
+construct_grid_from_const_equality_system() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -113,7 +113,7 @@ test04() {
 
 // Grid(const cs), resulting grid empty.
 bool
-test05() {
+inconsistent_const_equalities_construct_empty_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -139,7 +139,7 @@ test05() {
 
 // Space dimension exception.
 bool
-test06() {
+reject_grid_dimension_above_constraint_system_capacity() {
   try {
     Grid gr(Constraint_System::max_space_dimension() + 1);
   }
@@ -154,7 +154,7 @@ test06() {
 
 // Assignment of universe grid, zero dimensions.
 bool
-test07() {
+assign_zero_dimensional_universe_to_empty_grid() {
   Grid gr(0, EMPTY);
 
   gr = Grid(0);
@@ -170,7 +170,7 @@ test07() {
 
 // Space dimension exception.
 bool
-test08() {
+reject_grid_dimension_above_grid_capacity() {
   try {
     Grid gr(Grid::max_space_dimension() + 1);
   }
@@ -185,7 +185,7 @@ test08() {
 
 // Create grid from empty zero dimension constraint system.
 bool
-test09() {
+false_constraint_system_constructs_zero_dimensional_empty_grid() {
   Constraint_System cs(Constraint::zero_dim_false());
 
   Grid gr(cs);
@@ -203,7 +203,7 @@ test09() {
 
 // Create grid from universe zero dimension constraint system.
 bool
-test10() {
+trivial_constraint_system_constructs_zero_dimensional_universe() {
   Constraint_System cs(Constraint::zero_dim_positivity());
 
   Grid gr(cs);
@@ -221,7 +221,7 @@ test10() {
 
 // Create grid from const empty zero dimension constraint system.
 bool
-test11() {
+const_false_constraint_system_constructs_zero_dimensional_empty_grid() {
   const Constraint_System cs(Constraint::zero_dim_false());
 
   Grid gr(cs);
@@ -239,7 +239,7 @@ test11() {
 
 // Create grid from const universe zero dimension constraint system.
 bool
-test12() {
+const_trivial_constraint_system_constructs_zero_dimensional_universe() {
   const Constraint_System cs(Constraint::zero_dim_positivity());
 
   Grid gr(cs);
@@ -322,18 +322,18 @@ recycled_inequality_rejected() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(construct_grid_from_equality_constraint_system);
+  DO_TEST(reject_grid_construction_from_inequality);
+  DO_TEST(empty_constraint_system_constructs_zero_dimensional_universe);
+  DO_TEST(construct_grid_from_const_equality_system);
+  DO_TEST(inconsistent_const_equalities_construct_empty_grid);
+  DO_TEST(reject_grid_dimension_above_constraint_system_capacity);
+  DO_TEST(assign_zero_dimensional_universe_to_empty_grid);
+  DO_TEST(reject_grid_dimension_above_grid_capacity);
+  DO_TEST(false_constraint_system_constructs_zero_dimensional_empty_grid);
+  DO_TEST(trivial_constraint_system_constructs_zero_dimensional_universe);
+  DO_TEST(const_false_constraint_system_constructs_zero_dimensional_empty_grid);
+  DO_TEST(const_trivial_constraint_system_constructs_zero_dimensional_universe);
   DO_TEST(recycled_constraint_geometry);
   DO_TEST(recycled_zero_dim_constraints);
   DO_TEST(recycled_inequality_rejected);

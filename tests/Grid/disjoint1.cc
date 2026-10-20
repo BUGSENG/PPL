@@ -27,7 +27,7 @@ namespace {
 
 // Grid of points and empty grid.
 bool
-test01() {
+point_grid_is_disjoint_from_empty_grid() {
   Variable A(0);
 
   Grid_Generator_System gs;
@@ -46,7 +46,7 @@ test01() {
 
 // Empty grid and grid of points.
 bool
-test02() {
+empty_grid_is_disjoint_from_point_grid() {
   Variable B(1);
 
   Grid gr1(2, EMPTY);
@@ -66,7 +66,7 @@ test02() {
 
 // Both empty.
 bool
-test03() {
+two_empty_grids_are_disjoint() {
   Grid gr1(4, EMPTY);
 
   Grid gr2(4, EMPTY);
@@ -80,7 +80,7 @@ test03() {
 
 // Zero dimension universes.
 bool
-test04() {
+zero_dimensional_universes_intersect() {
   Grid gr1(0);
 
   Grid gr2(0);
@@ -94,7 +94,7 @@ test04() {
 
 // Grid and itself.
 bool
-test05() {
+nonempty_grid_intersects_itself() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -111,7 +111,7 @@ test05() {
 
 // Two grids which alternate AB planes along C.
 bool
-test06() {
+alternating_periodic_planes_are_disjoint() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -135,7 +135,7 @@ test06() {
 
 // A sequence of points and a plane.
 bool
-test07() {
+odd_diagonal_points_miss_coordinate_plane() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -157,7 +157,7 @@ test07() {
 
 // A line and a plane.
 bool
-test08() {
+diagonal_line_intersects_coordinate_plane() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -179,7 +179,7 @@ test08() {
 
 // CHINA contains example that showed an error in cgs::is_included_in.
 bool
-test09() {
+distinct_minimized_singletons_are_disjoint() {
   Variable A(0);
 
   Grid gr1(1, EMPTY);
@@ -199,7 +199,7 @@ test09() {
 
 // Space dimension exception.
 bool
-test10() {
+disjointness_rejects_dimension_mismatch() {
   Grid gr1(1, EMPTY);
   gr1.add_grid_generator(grid_point());
 
@@ -219,7 +219,7 @@ test10() {
 
 // Both empty and both not in minimal form.
 bool
-test11() {
+two_latent_empty_grids_are_disjoint() {
   Variable A(0);
   Grid gr1(1);
   gr1.add_congruence((A %= 1) / 2);
@@ -239,15 +239,15 @@ test11() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(point_grid_is_disjoint_from_empty_grid);
+  DO_TEST(empty_grid_is_disjoint_from_point_grid);
+  DO_TEST(two_empty_grids_are_disjoint);
+  DO_TEST(zero_dimensional_universes_intersect);
+  DO_TEST(nonempty_grid_intersects_itself);
+  DO_TEST(alternating_periodic_planes_are_disjoint);
+  DO_TEST(odd_diagonal_points_miss_coordinate_plane);
+  DO_TEST(diagonal_line_intersects_coordinate_plane);
+  DO_TEST(distinct_minimized_singletons_are_disjoint);
+  DO_TEST(disjointness_rejects_dimension_mismatch);
+  DO_TEST(two_latent_empty_grids_are_disjoint);
 END_MAIN

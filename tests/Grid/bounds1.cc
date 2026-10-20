@@ -25,7 +25,7 @@ namespace {
 
 // Empty.
 bool
-test01() {
+empty_grid_bounds_constant_expression() {
   Grid gr(7, EMPTY);
 
   bool ok = (gr.bounds_from_above(Linear_Expression(0))
@@ -38,7 +38,7 @@ test01() {
 
 // Zero dimension empty.
 bool
-test02() {
+empty_zero_dimensional_grid_bounds_constant_expression() {
   Grid gr(0, EMPTY);
 
   bool ok = (gr.bounds_from_above(Linear_Expression(3))
@@ -51,7 +51,7 @@ test02() {
 
 // Zero dimension universe.
 bool
-test03() {
+zero_dimensional_universe_bounds_constant_expression() {
   Grid gr(0);
 
   bool ok = (gr.bounds_from_above(Linear_Expression(1))
@@ -64,7 +64,7 @@ test03() {
 
 // Point.
 bool
-test04() {
+singleton_bounds_every_linear_form_in_each_representation() {
   Variable A(0);
   Variable B(1);
 
@@ -98,7 +98,7 @@ test04() {
 
 // Rectilinear line.
 bool
-test05() {
+coordinate_line_leaves_nonconstant_linear_form_unbounded() {
   Variable A(0);
   Variable B(1);
 
@@ -134,7 +134,7 @@ test05() {
 
 // Line.
 bool
-test06() {
+skew_line_leaves_varying_linear_form_unbounded() {
   Variable A(0);
   Variable B(1);
 
@@ -169,7 +169,7 @@ test06() {
 
 // A line along expr in the grid.
 bool
-test07() {
+linear_form_orthogonal_to_line_is_bounded() {
   Variable A(0);
   Variable B(1);
 
@@ -205,7 +205,7 @@ test07() {
 
 // A parameter along expr in the grid.
 bool
-test08() {
+linear_form_orthogonal_to_parameter_is_bounded() {
   Variable A(0);
   Variable B(1);
 
@@ -241,7 +241,7 @@ test08() {
 
 // Two lines which combine to cover any line bounded by expr.
 bool
-test09() {
+independent_lines_leave_linear_form_unbounded() {
   Variable A(0);
   Variable B(1);
 
@@ -278,7 +278,7 @@ test09() {
 // In three dimensions, lines and parameters which combine to include
 // expr.
 bool
-test10() {
+mixed_lines_and_parameters_leave_linear_form_unbounded() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -317,7 +317,7 @@ test10() {
 
 // Grid which bounds a 3D expr.
 bool
-test11() {
+annihilated_three_dimensional_linear_form_is_bounded() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -355,7 +355,7 @@ test11() {
 
 // Point in 6D.
 bool
-test12() {
+six_dimensional_singleton_bounds_linear_form() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -397,7 +397,7 @@ test12() {
 
 // Space dimension exception.
 bool
-test13() {
+bound_query_rejects_oversized_expression() {
   Variable A(0);
   Variable B(1);
   Variable D(3);
@@ -423,7 +423,7 @@ test13() {
 
 // The generator system is up-to-date but not minimized.
 bool
-test14() {
+unminimized_distinct_points_leave_coordinate_unbounded() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -440,18 +440,18 @@ test14() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(empty_grid_bounds_constant_expression);
+  DO_TEST(empty_zero_dimensional_grid_bounds_constant_expression);
+  DO_TEST(zero_dimensional_universe_bounds_constant_expression);
+  DO_TEST(singleton_bounds_every_linear_form_in_each_representation);
+  DO_TEST(coordinate_line_leaves_nonconstant_linear_form_unbounded);
+  DO_TEST(skew_line_leaves_varying_linear_form_unbounded);
+  DO_TEST(linear_form_orthogonal_to_line_is_bounded);
+  DO_TEST(linear_form_orthogonal_to_parameter_is_bounded);
+  DO_TEST(independent_lines_leave_linear_form_unbounded);
+  DO_TEST(mixed_lines_and_parameters_leave_linear_form_unbounded);
+  DO_TEST(annihilated_three_dimensional_linear_form_is_bounded);
+  DO_TEST(six_dimensional_singleton_bounds_linear_form);
+  DO_TEST(bound_query_rejects_oversized_expression);
+  DO_TEST(unminimized_distinct_points_leave_coordinate_unbounded);
 END_MAIN

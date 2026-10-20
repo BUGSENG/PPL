@@ -27,7 +27,7 @@ namespace {
 
 // Empty grid.
 bool
-test01() {
+roundtrip_empty_grid_through_minimized_congruences() {
   Grid gr1(4, EMPTY);
   print_congruences(gr1, "*** gr1 ***");
 
@@ -46,7 +46,7 @@ test01() {
 
 // Universe grid.
 bool
-test02() {
+roundtrip_universe_through_minimized_congruences() {
   Grid gr1(6);
 
   Grid known_gr = gr1;
@@ -64,7 +64,7 @@ test02() {
 
 // Zero dimension empty grid.
 bool
-test03() {
+roundtrip_zero_dimensional_empty_through_minimized_congruences() {
   Grid gr1(0, EMPTY);
   print_congruences(gr1, "*** gr1 ***");
 
@@ -87,7 +87,7 @@ test03() {
 
 // Zero dimension universe grid.
 bool
-test04() {
+roundtrip_zero_dimensional_universe_through_minimized_congruences() {
   Grid gr1(0);
   print_congruences(gr1, "*** gr1 ***");
 
@@ -110,7 +110,7 @@ test04() {
 
 // Skew grid in 3D.
 bool
-test05() {
+roundtrip_skew_grid_through_minimized_congruences() {
   Variable A(0);
   Variable B(1);
 
@@ -136,7 +136,7 @@ test05() {
 // Get a reference to the minimized_congruences, empty the grid, use the
 // reference to create a new grid.
 bool
-test06() {
+borrowed_minimized_congruences_track_grid_emptiness() {
   Grid gr1(3);
   gr1.add_congruence(Congruence::zero_dim_integrality());
   print_congruences(gr1, "*** gr1 ***");
@@ -161,7 +161,7 @@ test06() {
 // In zero dimensions get a reference to the universe minimized_congruences,
 // empty the grid, use the reference to create a new grid.
 bool
-test07() {
+borrowed_zero_dimensional_minimized_congruences_track_emptiness() {
   Grid gr1(0);
   gr1.add_congruence(Congruence::zero_dim_integrality());
   print_congruences(gr1, "*** gr1 ***");
@@ -185,7 +185,7 @@ test07() {
 
 // Empty grid, where minimizing the congruences finds the grid empty.
 bool
-test08() {
+congruence_minimization_discovers_inconsistent_equalities() {
   Variable A(0);
 
   Grid gr1(4);
@@ -209,12 +209,12 @@ test08() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(roundtrip_empty_grid_through_minimized_congruences);
+  DO_TEST(roundtrip_universe_through_minimized_congruences);
+  DO_TEST(roundtrip_zero_dimensional_empty_through_minimized_congruences);
+  DO_TEST(roundtrip_zero_dimensional_universe_through_minimized_congruences);
+  DO_TEST(roundtrip_skew_grid_through_minimized_congruences);
+  DO_TEST(borrowed_minimized_congruences_track_grid_emptiness);
+  DO_TEST(borrowed_zero_dimensional_minimized_congruences_track_emptiness);
+  DO_TEST(congruence_minimization_discovers_inconsistent_equalities);
 END_MAIN

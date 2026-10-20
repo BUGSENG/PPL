@@ -25,7 +25,7 @@ namespace {
 
 // Empty grid.
 bool
-test01() {
+extract_constraints_from_empty_grid() {
   Grid gr1(7, EMPTY);
 
   Grid known_gr = gr1;
@@ -44,7 +44,7 @@ test01() {
 
 // Universe grid.
 bool
-test02() {
+extract_constraints_from_universe_grid() {
   Grid gr1(7);
 
   Grid known_gr = gr1;
@@ -64,7 +64,7 @@ test02() {
 
 // Zero dimension empty grid.
 bool
-test03() {
+extract_constraints_from_empty_zero_dimensional_grid() {
   Grid gr1(0, EMPTY);
 
   Constraint_System cs = gr1.constraints();
@@ -80,7 +80,7 @@ test03() {
 
 // Zero dimension universe grid.
 bool
-test04() {
+extract_constraints_from_zero_dimensional_universe() {
   Grid gr1(0);
 
   Grid known_gr = gr1;
@@ -100,7 +100,7 @@ test04() {
 
 // Skew grid in 3D.
 bool
-test05() {
+extracted_equalities_recombine_with_skew_congruences() {
   Variable A(0);
   Variable B(1);
 
@@ -127,7 +127,7 @@ test05() {
 
 // Single point in 2D
 bool
-test06() {
+extracted_equalities_preserve_fixed_coordinate_slice() {
   Variable A(0);
   Variable B(1);
 
@@ -152,7 +152,7 @@ test06() {
 
 // Linear points in 2D
 bool
-test07() {
+extracted_equalities_recombine_with_periodic_line() {
   Variable A(0);
   Variable B(1);
 
@@ -178,7 +178,7 @@ test07() {
 
 // Empty grid.
 bool
-test08() {
+extract_minimized_constraints_from_empty_grid() {
   Grid gr1(7, EMPTY);
 
   Grid known_gr = gr1;
@@ -197,7 +197,7 @@ test08() {
 
 // Universe grid.
 bool
-test09() {
+extract_minimized_constraints_from_universe_grid() {
   Grid gr1(7);
 
   Grid known_gr = gr1;
@@ -217,7 +217,7 @@ test09() {
 
 // Zero dimension empty grid.
 bool
-test10() {
+extract_minimized_constraints_from_empty_zero_dimensional_grid() {
   Grid gr1(0, EMPTY);
 
   Constraint_System cs = gr1.minimized_constraints();
@@ -233,7 +233,7 @@ test10() {
 
 // Zero dimension universe grid.
 bool
-test11() {
+extract_minimized_constraints_from_zero_dimensional_universe() {
   Grid gr1(0);
 
   Grid known_gr = gr1;
@@ -253,7 +253,7 @@ test11() {
 
 // Skew grid in 3D.
 bool
-test12() {
+minimized_equalities_recombine_with_skew_congruences() {
   Variable A(0);
   Variable B(1);
 
@@ -280,7 +280,7 @@ test12() {
 
 // Single point in 2D
 bool
-test13() {
+minimized_equalities_preserve_fixed_coordinate_slice() {
   Variable A(0);
   Variable B(1);
 
@@ -307,7 +307,7 @@ test13() {
 
 // Linear points in 2D
 bool
-test14() {
+minimized_equalities_recombine_with_periodic_line() {
   Variable A(0);
   Variable B(1);
 
@@ -335,18 +335,18 @@ test14() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(extract_constraints_from_empty_grid);
+  DO_TEST(extract_constraints_from_universe_grid);
+  DO_TEST(extract_constraints_from_empty_zero_dimensional_grid);
+  DO_TEST(extract_constraints_from_zero_dimensional_universe);
+  DO_TEST(extracted_equalities_recombine_with_skew_congruences);
+  DO_TEST(extracted_equalities_preserve_fixed_coordinate_slice);
+  DO_TEST(extracted_equalities_recombine_with_periodic_line);
+  DO_TEST(extract_minimized_constraints_from_empty_grid);
+  DO_TEST(extract_minimized_constraints_from_universe_grid);
+  DO_TEST(extract_minimized_constraints_from_empty_zero_dimensional_grid);
+  DO_TEST(extract_minimized_constraints_from_zero_dimensional_universe);
+  DO_TEST(minimized_equalities_recombine_with_skew_congruences);
+  DO_TEST(minimized_equalities_preserve_fixed_coordinate_slice);
+  DO_TEST(minimized_equalities_recombine_with_periodic_line);
 END_MAIN

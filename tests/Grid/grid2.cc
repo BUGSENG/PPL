@@ -25,7 +25,7 @@ namespace {
 
 // add_congruence, one dimension.
 bool
-test01() {
+scalar_even_congruence_generates_even_parameter() {
   Variable A(0);
 
   Congruence_System cgs;
@@ -52,7 +52,7 @@ test01() {
 
 // add_congruence, two dimensions.
 bool
-test02() {
+shifted_coupled_congruence_generates_rational_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -81,7 +81,7 @@ test02() {
 
 // add_congruences, one dimension.
 bool
-test03() {
+add_scalar_modulus_three_system() {
   Variable A(0);
 
   Congruence_System cgs;
@@ -106,7 +106,7 @@ test03() {
 
 // add_congruences, one dimension with factors.
 bool
-test04() {
+add_shifted_scalar_modulus_three_system() {
   Variable A(0);
 
   Congruence_System cgs;
@@ -131,7 +131,7 @@ test04() {
 
 // add_congruences, two dimensions.
 bool
-test05() {
+add_coupled_difference_period_system() {
   Variable A(0);
   Variable B(1);
 
@@ -157,7 +157,7 @@ test05() {
 }
 
 bool
-test06() {
+coupled_integrality_congruences_generate_integer_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -187,7 +187,7 @@ test06() {
 }
 
 bool
-test07() {
+negative_coefficient_congruences_generate_normalized_parameters() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -218,7 +218,7 @@ test07() {
 
 // Adding a false equality.
 bool
-test08() {
+false_constant_equality_makes_congruence_grid_empty() {
   Variable A(0);
 
   Congruence_System cgs;
@@ -239,7 +239,7 @@ test08() {
  }
 
 bool
-test09() {
+independent_even_coordinates_generate_rectilinear_lattice() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -269,7 +269,7 @@ test09() {
 }
 
 bool
-test10() {
+coupled_modulus_five_rows_generate_shifted_lattice() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -301,7 +301,7 @@ test10() {
 }
 
 bool
-test11() {
+fractional_coordinate_and_coupled_modulus_five_rows() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -331,7 +331,7 @@ test11() {
 }
 
 bool
-test12() {
+coordinate_equalities_generate_single_point() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -358,7 +358,7 @@ test12() {
 }
 
 bool
-test13() {
+fixed_coordinate_and_integrality_generate_point_sequence() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -387,7 +387,7 @@ test13() {
 
 // An empty grid constructed from congruences.
 bool
-test14() {
+incompatible_equal_modulus_residues_make_grid_empty() {
   Variable C(2);
 
   Congruence_System cgs;
@@ -410,7 +410,7 @@ test14() {
 // Adding a congruence system with a capacity larger than the capacity
 // of the existing system.
 bool
-test15() {
+add_larger_capacity_congruence_system_preserves_existing_rows() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -449,7 +449,7 @@ test15() {
 // Zero dimension empty grid.
 
 bool
-test16() {
+false_zero_dimensional_congruence_constructs_empty_grid() {
   Congruence_System cgs;
   cgs.insert(Congruence::zero_dim_false());
 
@@ -466,7 +466,7 @@ test16() {
 
 // Zero dimension universe grid.
 bool
-test17() {
+trivial_zero_dimensional_congruence_constructs_universe() {
   Congruence_System cgs;
   cgs.insert(Congruence::zero_dim_integrality());
 
@@ -484,7 +484,7 @@ test17() {
 // add_recycled_congruence, add empty system to zero dimension
 // universe.
 bool
-test18() {
+empty_recycled_congruences_preserve_zero_dimensional_universe() {
   Grid gr(0);
 
   Congruence_System cgs;
@@ -501,7 +501,7 @@ test18() {
 
 // add_recycled_congruence, zero dimension empty.
 bool
-test19() {
+false_recycled_congruence_empties_zero_dimensional_universe() {
   Grid gr(0);
 
   Congruence_System cgs;
@@ -520,7 +520,7 @@ test19() {
 }
 
 bool
-test20() {
+fractional_anchor_with_mixed_modulus_three_rows() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -552,7 +552,7 @@ test20() {
 
 // OK(true) and OK(false) test.
 bool
-test21() {
+grid_invariant_checker_supports_both_verbosity_modes() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -585,7 +585,7 @@ test21() {
 // Non-zero dimension universe when there are two congruences.
 // This showed a bug in Grid_simplify which is now corrected.
 bool
-test22() {
+redundant_zero_equalities_preserve_positive_dimensional_universe() {
   Variable A(0);
   Variable B(1);
 
@@ -607,26 +607,26 @@ test22() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST_F8(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
+  DO_TEST(scalar_even_congruence_generates_even_parameter);
+  DO_TEST(shifted_coupled_congruence_generates_rational_grid);
+  DO_TEST(add_scalar_modulus_three_system);
+  DO_TEST(add_shifted_scalar_modulus_three_system);
+  DO_TEST(add_coupled_difference_period_system);
+  DO_TEST(coupled_integrality_congruences_generate_integer_coordinates);
+  DO_TEST(negative_coefficient_congruences_generate_normalized_parameters);
+  DO_TEST(false_constant_equality_makes_congruence_grid_empty);
+  DO_TEST(independent_even_coordinates_generate_rectilinear_lattice);
+  DO_TEST(coupled_modulus_five_rows_generate_shifted_lattice);
+  DO_TEST(fractional_coordinate_and_coupled_modulus_five_rows);
+  DO_TEST(coordinate_equalities_generate_single_point);
+  DO_TEST(fixed_coordinate_and_integrality_generate_point_sequence);
+  DO_TEST(incompatible_equal_modulus_residues_make_grid_empty);
+  DO_TEST(add_larger_capacity_congruence_system_preserves_existing_rows);
+  DO_TEST(false_zero_dimensional_congruence_constructs_empty_grid);
+  DO_TEST(trivial_zero_dimensional_congruence_constructs_universe);
+  DO_TEST(empty_recycled_congruences_preserve_zero_dimensional_universe);
+  DO_TEST(false_recycled_congruence_empties_zero_dimensional_universe);
+  DO_TEST_F8(fractional_anchor_with_mixed_modulus_three_rows);
+  DO_TEST(grid_invariant_checker_supports_both_verbosity_modes);
+  DO_TEST(redundant_zero_equalities_preserve_positive_dimensional_universe);
 END_MAIN

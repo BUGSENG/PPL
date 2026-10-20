@@ -29,7 +29,7 @@ namespace {
 
 // Joins of grids in powersets shows that series is stabilizing.
 bool
-test01() {
+powerset_grid_widening_stabilizes_join_sequence() {
   Variable A(0);
   Variable B(1);
 
@@ -63,7 +63,7 @@ test01() {
 // Widening falls back to a singleton join of the grids in the larger
 // grid set.
 bool
-test02() {
+powerset_grid_widening_falls_back_to_single_grid_join() {
   Variable A(0);
   Variable B(1);
 
@@ -106,6 +106,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(powerset_grid_widening_stabilizes_join_sequence);
+  DO_TEST(powerset_grid_widening_falls_back_to_single_grid_join);
 END_MAIN

@@ -25,7 +25,7 @@ namespace {
 
 // Grid(ph) - non-empty polyhedron
 bool
-test01() {
+polyhedron_grid_hull_retains_only_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -50,7 +50,7 @@ test01() {
 
 // Grid(ph) - empty polyhedron
 bool
-test02() {
+empty_polyhedron_has_empty_grid_hull() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -75,7 +75,7 @@ test02() {
 
 // Grid(ph) - zero dimension universe polyhedron
 bool
-test03() {
+zero_dimensional_universe_polyhedron_has_universe_grid_hull() {
 
   NNC_Polyhedron ph(0);
   Grid gr(ph);
@@ -91,7 +91,7 @@ test03() {
 
 // Grid(ph) - zero dimension empty polyhedron
 bool
-test04() {
+zero_dimensional_empty_polyhedron_has_empty_grid_hull() {
 
   NNC_Polyhedron ph(0, EMPTY);
   Grid gr(ph);
@@ -107,7 +107,7 @@ test04() {
 
 // Grid(ph) - non-empty polyhedron constructed from generators
 bool
-test05() {
+point_and_ray_polyhedron_grid_hull_is_affine_plane() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -134,7 +134,7 @@ test05() {
 /* Grid(ph) - non-empty and non-universe grid built from
    C_polyhedron constructed from generators */
 bool
-test06() {
+rational_points_and_line_determine_shifted_affine_plane() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -167,7 +167,7 @@ test06() {
 /* Grid(ph) - universe grid built from
    non-universe C_polyhedron constructed from generators */
 bool
-test07() {
+affinely_independent_points_have_universe_grid_hull() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -196,7 +196,7 @@ test07() {
 
 // Grid(ph) - universe polyhedron
 bool
-test08() {
+universe_polyhedron_has_universe_grid_hull() {
 
   NNC_Polyhedron ph(5);
   Grid gr(ph);
@@ -215,7 +215,7 @@ test08() {
    limit allows the detection of implicit equalities from
    any generator system*/
 bool
-test09() {
+integral_points_and_line_determine_shifted_affine_plane() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -249,7 +249,7 @@ test09() {
    C_polyhedron constructed from constraints; The complexity
    is unlimited so it is able to detect the implicit equality */
 bool
-test10() {
+opposite_polyhedral_bounds_produce_grid_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -276,7 +276,7 @@ test10() {
    is limited to be polynomial so it is unable to detect the
    implicit equality */
 bool
-test11() {
+polynomial_conversion_of_polyhedral_opposite_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -302,7 +302,7 @@ test11() {
    is limited to that of simplex so it is unable to detect the
    implicit equality */
 bool
-test12() {
+simplex_conversion_of_polyhedral_opposite_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -349,7 +349,7 @@ check_rational_affine_hull(const NNC_Polyhedron& ph, const Grid& expected) {
 // A rational anchor, a ray and a line span the plane 2A-3B+C=1.
 // The closure point lies in that plane and cannot create discreteness.
 bool
-test13() {
+rational_anchor_ray_and_closure_point_span_affine_plane() {
   const Variable A(0), B(1), C(2);
   Generator_System gs;
   gs.insert(closure_point(C));
@@ -365,7 +365,7 @@ test13() {
 // Removing the segment endpoints does not change its affine hull.
 // The unused C coordinate and rational fixed D coordinate are retained.
 bool
-test14() {
+open_segment_grid_hull_retains_unused_and_fixed_coordinates() {
   const Variable A(0), B(1), C(2), D(3);
   Generator_System gs;
   gs.insert(closure_point(5*A + 5*B + 21*D, 15));
@@ -382,7 +382,7 @@ test14() {
 // A rational singleton has a zero-dimensional affine hull even though
 // its ambient vector space has four dimensions.
 bool
-test15() {
+rational_singleton_grid_hull_has_zero_affine_dimension() {
   const Variable A(0), B(1), C(2), D(3);
   Generator_System gs;
   gs.insert(point(5*A - 7*B + 11*D, 30));
@@ -483,21 +483,21 @@ grid_conversion_detects_pending_polyhedron_inconsistency_when_unlimited() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST_F8(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(polyhedron_grid_hull_retains_only_equalities);
+  DO_TEST(empty_polyhedron_has_empty_grid_hull);
+  DO_TEST(zero_dimensional_universe_polyhedron_has_universe_grid_hull);
+  DO_TEST(zero_dimensional_empty_polyhedron_has_empty_grid_hull);
+  DO_TEST(point_and_ray_polyhedron_grid_hull_is_affine_plane);
+  DO_TEST(rational_points_and_line_determine_shifted_affine_plane);
+  DO_TEST_F8(affinely_independent_points_have_universe_grid_hull);
+  DO_TEST(universe_polyhedron_has_universe_grid_hull);
+  DO_TEST(integral_points_and_line_determine_shifted_affine_plane);
+  DO_TEST(opposite_polyhedral_bounds_produce_grid_equality);
+  DO_TEST(polynomial_conversion_of_polyhedral_opposite_bounds);
+  DO_TEST(simplex_conversion_of_polyhedral_opposite_bounds);
+  DO_TEST(rational_anchor_ray_and_closure_point_span_affine_plane);
+  DO_TEST(open_segment_grid_hull_retains_unused_and_fixed_coordinates);
+  DO_TEST(rational_singleton_grid_hull_has_zero_affine_dimension);
   DO_TEST(grid_conversion_preserves_known_empty_and_zero_dimensional_polyhedra);
   DO_TEST(grid_of_a_relative_open_segment_is_its_full_affine_line);
   DO_TEST(grid_of_a_generator_segment_has_a_line_instead_of_a_discrete_period);

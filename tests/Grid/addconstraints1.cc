@@ -25,7 +25,7 @@ namespace {
 
 // add_constraints(1 == 0) to an empty 0-dimensional grid
 bool
-test01() {
+false_constraint_system_preserves_empty_zero_dimensional_grid() {
 
   Grid gr(0, EMPTY);
 
@@ -47,7 +47,7 @@ test01() {
 
 // add_constraints
 bool
-test02() {
+add_lower_dimensional_coordinate_equality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -73,7 +73,7 @@ test02() {
 
 // add_constraints, resulting grid empty.
 bool
-test03() {
+empty_constraint_system_preserves_universe() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -97,7 +97,7 @@ test03() {
 
 // add_constraints with inconsistency
 bool
-test04() {
+add_coordinate_equality_to_universe() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -124,7 +124,7 @@ test04() {
 
 // add_constraints with inconsistency
 bool
-test05() {
+inconsistent_constant_constraint_makes_grid_empty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -149,7 +149,7 @@ test05() {
 
 // refine_with_constraints
 bool
-test06() {
+refinement_with_false_constant_makes_grid_empty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -175,7 +175,7 @@ test06() {
 
 // add_recycled_constraints
 bool
-test07() {
+recycle_scaled_coupled_equality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -203,7 +203,7 @@ test07() {
 
 // add_recycled_constraints(cs) -- space dimension exception
 bool
-test08() {
+recycled_constraints_reject_oversized_system() {
   Variable A(0);
   Variable B(1);
 
@@ -226,7 +226,7 @@ test08() {
 
 // add_constraints(cs) -- space dimension exception
 bool
-test09() {
+copied_constraints_reject_oversized_system() {
   Variable A(0);
   Variable B(1);
 
@@ -249,7 +249,7 @@ test09() {
 
 // add_recycled_constraints(cs) -- space dimension exception
 bool
-test10() {
+recycled_coupled_equality_reports_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
 
@@ -272,7 +272,7 @@ test10() {
 
 // Construct a congruence system from a constraint system
 bool
-test11() {
+copied_equalities_match_individual_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -305,7 +305,7 @@ test11() {
 
 // add_constraints(cs) -- non-equality constraint in constraint system.
 bool
-test12() {
+reject_inequality_with_matching_grid_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -331,16 +331,16 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(false_constraint_system_preserves_empty_zero_dimensional_grid);
+  DO_TEST(add_lower_dimensional_coordinate_equality);
+  DO_TEST(empty_constraint_system_preserves_universe);
+  DO_TEST(add_coordinate_equality_to_universe);
+  DO_TEST(inconsistent_constant_constraint_makes_grid_empty);
+  DO_TEST(refinement_with_false_constant_makes_grid_empty);
+  DO_TEST(recycle_scaled_coupled_equality);
+  DO_TEST(recycled_constraints_reject_oversized_system);
+  DO_TEST(copied_constraints_reject_oversized_system);
+  DO_TEST(recycled_coupled_equality_reports_dimension_mismatch);
+  DO_TEST(copied_equalities_match_individual_congruences);
+  DO_TEST(reject_inequality_with_matching_grid_dimension);
 END_MAIN

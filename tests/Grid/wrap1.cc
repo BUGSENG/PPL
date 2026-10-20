@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+unsigned_wrap_preserves_coupled_parity_and_integralizes_coordinate() {
   Variable x(0);
   Variable y(1);
   Grid gr(2);
@@ -48,7 +48,7 @@ test01() {
 }
 
 bool
-test02() {
+undefined_unsigned_overflow_forgets_coupling_but_keeps_integrality() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -73,7 +73,7 @@ test02() {
 }
 
 bool
-test03() {
+impossible_unsigned_overflow_retains_transformed_modulus() {
   Variable x(0);
   Variable y(1);
   Grid gr(2);
@@ -96,7 +96,7 @@ test03() {
 }
 
 bool
-test04() {
+unsigned_wrap_preserves_largest_in_range_fixed_value() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -120,7 +120,7 @@ test04() {
 }
 
 bool
-test05() {
+impossible_overflow_selects_same_small_signed_and_unsigned_value() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -147,7 +147,7 @@ test05() {
 }
 
 bool
-test06() {
+impossible_overflow_selects_distinct_signed_and_unsigned_representatives() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -176,7 +176,7 @@ test06() {
 }
 
 bool
-test07() {
+undefined_overflow_preserves_unwrapped_fixed_coordinate() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -202,7 +202,7 @@ test07() {
 
 // Expression with a greater space dimension than the grid.
 bool
-test08() {
+wrapping_rejects_out_of_range_selected_variable() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -228,7 +228,7 @@ test08() {
 
 // Constraint with a greater space dimension than the grid.
 bool
-test09() {
+wrapping_rejects_oversized_context_constraint() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -256,7 +256,7 @@ test09() {
 }
 
 bool
-test10() {
+wrapping_ignores_advisory_constraint_system() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -284,7 +284,7 @@ test10() {
 }
 
 bool
-test11() {
+undefined_overflow_forgets_out_of_range_fixed_coordinate() {
   Variable x(0);
   Variable y(1);
   Grid gr(2);
@@ -307,7 +307,7 @@ test11() {
 }
 
 bool
-test12() {
+unsigned_wrapping_maps_full_period_to_zero() {
   Variable x(0);
   Variable y(1);
   Grid gr(2);
@@ -330,7 +330,7 @@ test12() {
 }
 
 bool
-test13() {
+undefined_overflow_preserves_in_range_fixed_coordinate() {
   Variable x(0);
   Variable y(1);
   Grid gr(2);
@@ -353,7 +353,7 @@ test13() {
 }
 
 bool
-test14() {
+coprime_period_and_wrap_modulus_generate_integrality() {
   Variable x(0);
   Variable y(1);
 
@@ -380,7 +380,7 @@ test14() {
 }
 
 bool
-test15() {
+full_wrap_period_selects_unique_signed_or_unsigned_representative() {
   Variable x(0);
   Variable y(1);
 
@@ -408,7 +408,7 @@ test15() {
 
 
 bool
-test16() {
+wrapping_rejects_fixed_nonintegral_coordinate() {
   Variable x(0);
   Variable y(1);
 
@@ -433,7 +433,7 @@ test16() {
 }
 
 bool
-test17() {
+wrapping_rejects_nonintegral_periodic_residue() {
   Variable x(0);
   Variable y(1);
 
@@ -458,7 +458,7 @@ test17() {
 }
 
 bool
-test18() {
+wrapping_integralizes_compatible_fractional_period() {
   Variable x(0);
   Variable y(1);
 
@@ -485,7 +485,7 @@ test18() {
 }
 
 bool
-test19() {
+undefined_overflow_rejects_fixed_nonintegral_coordinate() {
   Variable x(0);
   Variable y(1);
 
@@ -510,7 +510,7 @@ test19() {
 }
 
 bool
-test20() {
+wrapping_advisory_context_does_not_remove_odd_residue() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -542,7 +542,7 @@ test20() {
 // Wrapping subtracts a multiple of 256; impossible overflow discards
 // out-of-range values, while undefined overflow forgets their value.
 bool
-test21() {
+signed_overflow_modes_distinguish_discard_forget_and_wrap() {
   const Variable A(0), B(1);
   struct Case {
     int value;
@@ -589,7 +589,7 @@ test21() {
 // Wrapping A in (1,2,3)+Z(6,2,0)+R(0,0,1) adds the 256A period.
 // Thus B remains even and A-3B remains -5 modulo 256.
 bool
-test22() {
+single_coordinate_wrapping_preserves_coupled_parameter_period() {
   const Variable A(0), B(1), C(2);
   Grid post(3, EMPTY);
   post.add_grid_generator(grid_point(A + 2*B + 3*C));
@@ -620,7 +620,7 @@ test22() {
 // integrality selects odd parameter indices; its 256 period then gives
 // B=3/2+2Z and 2B-4A=-1 modulo 1024.
 bool
-test23() {
+partial_wrapping_preserves_fractional_unselected_coordinate() {
   const Variable A(0), B(1), C(2);
   Grid actual(3, EMPTY);
   actual.add_grid_generator(grid_point(A + B, 2));
@@ -641,7 +641,7 @@ test23() {
 // A period of 256 has exactly one representative in either eight-bit
 // range.  The signed midpoint belongs to the negative half of that range.
 bool
-test24() {
+full_period_wrapping_selects_signed_midpoint_representative() {
   const Variable A(0), B(1);
   bool ok = true;
   for (int value : {128, 255}) {
@@ -1175,30 +1175,30 @@ staged_width_wrap_retains_joint_residue() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
-  DO_TEST_F8(test02);
-  DO_TEST_F8(test03);
-  DO_TEST_F8(test04);
-  DO_TEST_F8(test05);
-  DO_TEST_F8(test06);
-  DO_TEST_F8(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST_F8(test10);
-  DO_TEST_F8(test11);
-  DO_TEST_F8(test12);
-  DO_TEST_F8(test13);
-  DO_TEST_F16(test14);
-  DO_TEST_F8(test15);
-  DO_TEST_F8(test16);
-  DO_TEST_F8(test17);
-  DO_TEST_F8(test18);
-  DO_TEST_F8(test19);
-  DO_TEST_F8(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
-  DO_TEST(test23);
-  DO_TEST(test24);
+  DO_TEST_F8(unsigned_wrap_preserves_coupled_parity_and_integralizes_coordinate);
+  DO_TEST_F8(undefined_unsigned_overflow_forgets_coupling_but_keeps_integrality);
+  DO_TEST_F8(impossible_unsigned_overflow_retains_transformed_modulus);
+  DO_TEST_F8(unsigned_wrap_preserves_largest_in_range_fixed_value);
+  DO_TEST_F8(impossible_overflow_selects_same_small_signed_and_unsigned_value);
+  DO_TEST_F8(impossible_overflow_selects_distinct_signed_and_unsigned_representatives);
+  DO_TEST_F8(undefined_overflow_preserves_unwrapped_fixed_coordinate);
+  DO_TEST(wrapping_rejects_out_of_range_selected_variable);
+  DO_TEST(wrapping_rejects_oversized_context_constraint);
+  DO_TEST_F8(wrapping_ignores_advisory_constraint_system);
+  DO_TEST_F8(undefined_overflow_forgets_out_of_range_fixed_coordinate);
+  DO_TEST_F8(unsigned_wrapping_maps_full_period_to_zero);
+  DO_TEST_F8(undefined_overflow_preserves_in_range_fixed_coordinate);
+  DO_TEST_F16(coprime_period_and_wrap_modulus_generate_integrality);
+  DO_TEST_F8(full_wrap_period_selects_unique_signed_or_unsigned_representative);
+  DO_TEST_F8(wrapping_rejects_fixed_nonintegral_coordinate);
+  DO_TEST_F8(wrapping_rejects_nonintegral_periodic_residue);
+  DO_TEST_F8(wrapping_integralizes_compatible_fractional_period);
+  DO_TEST_F8(undefined_overflow_rejects_fixed_nonintegral_coordinate);
+  DO_TEST_F8(wrapping_advisory_context_does_not_remove_odd_residue);
+  DO_TEST(signed_overflow_modes_distinguish_discard_forget_and_wrap);
+  DO_TEST(single_coordinate_wrapping_preserves_coupled_parameter_period);
+  DO_TEST(partial_wrapping_preserves_fractional_unselected_coordinate);
+  DO_TEST(full_period_wrapping_selects_signed_midpoint_representative);
   DO_TEST(fractional_period_representatives);
   DO_TEST(fractional_period_controls);
   DO_TEST(fractional_impossible_representatives);

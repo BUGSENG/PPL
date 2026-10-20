@@ -25,7 +25,7 @@ namespace {
 
 // Expressions both constants.
 bool
-test01() {
+constant_expression_modular_preimage() {
   Variable A(0);
   Variable B(1);
 
@@ -52,7 +52,7 @@ test01() {
 
 // Left hand side constant.
 bool
-test02() {
+constant_left_expression_preimage_refines_difference_residue() {
   Variable A(0);
   Variable B(1);
 
@@ -78,7 +78,7 @@ test02() {
 
 // Expressions with unique variables.
 bool
-test03() {
+disjoint_variable_expression_preimage() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -106,7 +106,7 @@ test03() {
 
 // Simple expressions having common variables.
 bool
-test04() {
+common_variable_equality_preimage_fixes_source_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -130,7 +130,7 @@ test04() {
 
 // Expressions having common variables.
 bool
-test05() {
+common_variable_modular_preimage_retains_diagonal_line() {
   Variable A(0);
   Variable B(1);
 
@@ -156,7 +156,7 @@ test05() {
 
 // Expressions having common variables.
 bool
-test06() {
+multivariable_common_expression_preimage() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -182,7 +182,7 @@ test06() {
 // Expressions having common variables, where
 // generalized_affine_preimage must minimize the grid.
 bool
-test07() {
+scaled_rhs_preimage_minimizes_difference_congruence() {
   Variable A(0);
   Variable B(1);
 
@@ -207,7 +207,7 @@ test07() {
 // Expressions having common variables, where
 // generalized_affine_preimage must minimize the grid.
 bool
-test08() {
+scaled_lhs_preimage_changes_difference_period() {
   Variable A(0);
   Variable B(1);
 
@@ -232,7 +232,7 @@ test08() {
 // Right hand side expression of greater space dimension than the
 // grid.
 bool
-test09() {
+expression_preimage_rejects_oversized_right_side() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -255,7 +255,7 @@ test09() {
 
 // Left hand side expression of space dimension greater than the grid.
 bool
-test10() {
+expression_preimage_rejects_oversized_left_side() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -278,7 +278,7 @@ test10() {
 
 // Expressions having common variables, with a negative modulus.
 bool
-test11() {
+negative_modulus_expression_preimage_preserves_periodic_frame() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -305,7 +305,7 @@ test11() {
 // The post-state is nonempty, but its odd A - B cannot be congruent
 // modulo 2 to the even C.  Check emptiness before forgetting A and B.
 bool
-test12() {
+incompatible_odd_and_even_expression_preimage_is_empty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -327,7 +327,7 @@ test12() {
 // Common variables require a temporary dimension, which must be removed
 // even when the intermediate grid is found to be empty.
 bool
-test13() {
+latent_empty_common_expression_preimage_removes_temporary_dimension() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -346,7 +346,7 @@ test13() {
 // A marked empty grid stays empty without introducing a temporary
 // dimension for the common variable.
 bool
-test14() {
+marked_empty_common_expression_preimage_preserves_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -360,18 +360,18 @@ test14() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(constant_expression_modular_preimage);
+  DO_TEST(constant_left_expression_preimage_refines_difference_residue);
+  DO_TEST(disjoint_variable_expression_preimage);
+  DO_TEST(common_variable_equality_preimage_fixes_source_coordinate);
+  DO_TEST(common_variable_modular_preimage_retains_diagonal_line);
+  DO_TEST(multivariable_common_expression_preimage);
+  DO_TEST(scaled_rhs_preimage_minimizes_difference_congruence);
+  DO_TEST(scaled_lhs_preimage_changes_difference_period);
+  DO_TEST(expression_preimage_rejects_oversized_right_side);
+  DO_TEST(expression_preimage_rejects_oversized_left_side);
+  DO_TEST(negative_modulus_expression_preimage_preserves_periodic_frame);
+  DO_TEST(incompatible_odd_and_even_expression_preimage_is_empty);
+  DO_TEST(latent_empty_common_expression_preimage_removes_temporary_dimension);
+  DO_TEST(marked_empty_common_expression_preimage_preserves_dimension);
 END_MAIN

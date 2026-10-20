@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+join_distinct_parallel_point_lattices() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -57,7 +57,7 @@ test01() {
 
 // upper_bound_assign and upper_bound_assign_if_exact - Two empty grids.
 bool
-test03() {
+exact_join_of_empty_grids_is_empty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -81,7 +81,7 @@ test03() {
 
 // upper_bound_assign_if_exact - First grid empty.
 bool
-test04() {
+exact_join_with_empty_left_grid_returns_right() {
   Variable A(0);
 
   Grid gr1(4, EMPTY);
@@ -105,7 +105,7 @@ test04() {
 
 // upper_bound_assign_if_exact - Second grid empty.
 bool
-test05() {
+exact_join_with_empty_right_grid_is_identity() {
   Variable B(1);
 
   Grid gr1(4, EMPTY);
@@ -130,7 +130,7 @@ test05() {
 
 // upper_bound_assign_if_exact - Zero dimension universes.
 bool
-test06() {
+zero_dimensional_universe_join_is_exact() {
   Grid gr1(0);
   print_generators(gr1, "*** gr1 ***");
   Grid gr2(0);
@@ -150,7 +150,7 @@ test06() {
 
 // upper_bound_assign_if_exact - First included in second.
 bool
-test07() {
+exact_join_returns_containing_right_grid() {
   Variable A(0);
 
   Grid gr1(1);
@@ -175,7 +175,7 @@ test07() {
 
 // upper_bound_assign_if_exact - Second included in first.
 bool
-test08() {
+exact_join_preserves_containing_left_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -201,7 +201,7 @@ test08() {
 
 // upper_bound_assign_if_exact - Exact join.
 bool
-test09() {
+complementary_parity_grids_have_exact_join() {
   Variable A(0);
   Variable B(1);
 
@@ -231,7 +231,7 @@ test09() {
 
 // upper_bound_assign_if_exact - Two points (join adds more points).
 bool
-test10() {
+two_distinct_rational_points_have_inexact_grid_join() {
   Variable A(0);
 
   Grid_Generator_System gs1;
@@ -259,7 +259,7 @@ test10() {
 
 // upper_bound_assign_if_exact - Space dimension exception.
 bool
-test11() {
+exact_grid_join_rejects_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -288,7 +288,7 @@ test11() {
 
 // upper_bound_assign - Divisor normalization.
 bool
-test12() {
+join_normalizes_divisors_across_generator_systems() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -325,15 +325,15 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(join_distinct_parallel_point_lattices);
+  DO_TEST(exact_join_of_empty_grids_is_empty);
+  DO_TEST(exact_join_with_empty_left_grid_returns_right);
+  DO_TEST(exact_join_with_empty_right_grid_is_identity);
+  DO_TEST(zero_dimensional_universe_join_is_exact);
+  DO_TEST(exact_join_returns_containing_right_grid);
+  DO_TEST(exact_join_preserves_containing_left_grid);
+  DO_TEST(complementary_parity_grids_have_exact_join);
+  DO_TEST(two_distinct_rational_points_have_inexact_grid_join);
+  DO_TEST(exact_grid_join_rejects_dimension_mismatch);
+  DO_TEST(join_normalizes_divisors_across_generator_systems);
 END_MAIN

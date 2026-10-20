@@ -33,7 +33,7 @@ namespace {
 
 // ascii_load simple test of loading the result of ascii_dump()
 bool
-test01() {
+roundtrip_grid_with_minimized_generators() {
   const char* my_file = "ascii_dump_load2.dat";
   Variable A(0);
   Variable B(1);
@@ -63,7 +63,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_corrupted_dump_space_dimension() {
   const char* my_file = "ascii_dump_load2.dat";
   Variable A(0);
   Variable B(1);
@@ -97,7 +97,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_corrupted_zero_dimensional_status_token() {
   const char* my_file = "ascii_dump_load2.dat";
   Variable A(0);
   Variable B(1);
@@ -129,7 +129,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_corrupted_congruence_section_marker() {
   const char* my_file = "ascii_dump_load2.dat";
   Variable A(0);
   Variable B(1);
@@ -161,7 +161,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_corrupted_current_congruence_matrix_header() {
   const char* my_file = "ascii_dump_load2.dat";
   Variable A(0);
   Variable B(1);
@@ -193,7 +193,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_corrupted_generator_section_marker() {
   const char* my_file = "ascii_dump_load2.dat";
   Variable A(0);
   Variable B(1);
@@ -225,7 +225,7 @@ test06() {
 }
 
 bool
-test07() {
+reject_corrupted_stale_generator_matrix_header() {
   const char* my_file = "ascii_dump_load2.dat";
   Variable A(0);
   Variable B(1);
@@ -257,7 +257,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_invalid_token_after_current_congruence_marker() {
   const char* my_file = "ascii_dump_load2.dat";
   Variable A(0);
   Variable B(1);
@@ -289,7 +289,7 @@ test08() {
 }
 
 bool
-test09() {
+reject_invalid_token_after_stale_generator_marker() {
   const char* my_file = "ascii_dump_load2.dat";
   Variable A(0);
   Variable B(1);
@@ -321,7 +321,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_status_truncated_after_zero_dimensional_flag() {
   const char* my_file = "ascii_dump_load2.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -338,7 +338,7 @@ test10() {
 }
 
 bool
-test11() {
+reject_status_truncated_after_empty_flag() {
   const char* my_file = "ascii_dump_load2.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -355,7 +355,7 @@ test11() {
 }
 
 bool
-test12() {
+reject_status_truncated_after_congruence_minimized_flag() {
   const char* my_file = "ascii_dump_load2.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -372,7 +372,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_status_truncated_after_generator_minimized_flag() {
   const char* my_file = "ascii_dump_load2.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -390,7 +390,7 @@ test13() {
 
 // A grid with a virtual generator.
 bool
-test14() {
+roundtrip_grid_with_virtual_generator_dimension() {
   const char* my_file = "ascii_dump_load2.dat";
   Variable A(0);
   Variable B(1);
@@ -423,7 +423,7 @@ test14() {
 
 // Zero dimension universe.
 bool
-test15() {
+roundtrip_zero_dimensional_universe() {
   const char* my_file = "ascii_dump_load2.dat";
 
   Grid gr1(0);
@@ -448,7 +448,7 @@ test15() {
 
 // Zero dimension empty.
 bool
-test16() {
+roundtrip_zero_dimensional_empty_grid() {
   const char* my_file = "ascii_dump_load2.dat";
 
   Grid gr1(0, EMPTY);
@@ -474,20 +474,20 @@ test16() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
+  DO_TEST(roundtrip_grid_with_minimized_generators);
+  DO_TEST(reject_corrupted_dump_space_dimension);
+  DO_TEST(reject_corrupted_zero_dimensional_status_token);
+  DO_TEST(reject_corrupted_congruence_section_marker);
+  DO_TEST(reject_corrupted_current_congruence_matrix_header);
+  DO_TEST(reject_corrupted_generator_section_marker);
+  DO_TEST(reject_corrupted_stale_generator_matrix_header);
+  DO_TEST(reject_invalid_token_after_current_congruence_marker);
+  DO_TEST(reject_invalid_token_after_stale_generator_marker);
+  DO_TEST(reject_status_truncated_after_zero_dimensional_flag);
+  DO_TEST(reject_status_truncated_after_empty_flag);
+  DO_TEST(reject_status_truncated_after_congruence_minimized_flag);
+  DO_TEST(reject_status_truncated_after_generator_minimized_flag);
+  DO_TEST(roundtrip_grid_with_virtual_generator_dimension);
+  DO_TEST(roundtrip_zero_dimensional_universe);
+  DO_TEST(roundtrip_zero_dimensional_empty_grid);
 END_MAIN

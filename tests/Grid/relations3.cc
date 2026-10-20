@@ -25,7 +25,7 @@ namespace {
 
 // A point and an inequality.
 bool
-test01() {
+singleton_is_included_in_satisfied_inequality() {
   Variable A(0);
   Variable B(1);
 
@@ -40,7 +40,7 @@ test01() {
 
 // A line.
 bool
-test02() {
+affine_line_classifies_halfspaces_and_equalities() {
   Variable A(0);
   Variable B(1);
 
@@ -71,7 +71,7 @@ test02() {
 
 // Inclusion of a point grid.
 bool
-test03() {
+singleton_saturates_its_coordinate_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -89,7 +89,7 @@ test03() {
 // Empty grid.
 
 bool
-test04() {
+empty_grid_has_vacuous_constraint_relations() {
   Variable B(1);
 
   Grid gr(2, EMPTY);
@@ -109,7 +109,7 @@ test04() {
 
 // Zero dimension universe grid.
 bool
-test05() {
+zero_dimensional_universe_classifies_constant_constraints() {
   Grid gr;
   print_generators(gr, "*** gr ***");
 
@@ -138,7 +138,7 @@ test05() {
 
 // A disjoint grid.
 bool
-test06() {
+affine_lattice_is_disjoint_from_parallel_strict_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -159,7 +159,7 @@ test06() {
 
 // Point with a divisor that is greater than zero.
 bool
-test07() {
+rational_singleton_distinguishes_strict_boundary_constraints() {
   Variable A(0);
 
   Grid gr(3, EMPTY);
@@ -184,7 +184,7 @@ test07() {
 
 // Grid with a divisor that is greater than zero: separate spaces.
 bool
-test08() {
+rational_parameter_grid_classifies_impossible_equality_and_false_constant() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -204,7 +204,7 @@ test08() {
 
 // Grid with a divisor that is greater than zero: inclusion.
 bool
-test09() {
+rational_parameter_grid_saturates_true_constant_constraints() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -224,7 +224,7 @@ test09() {
 
 // Grid with a divisor that is greater than zero: strict intersection.
 bool
-test10() {
+rational_lattice_strictly_intersects_coordinate_sum_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -243,7 +243,7 @@ test10() {
 
 // Space dimension exception.
 bool
-test11() {
+constraint_relation_rejects_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
 
@@ -264,7 +264,7 @@ test11() {
 
 // Empty grid, where updating finds the grid empty.
 bool
-test12() {
+equality_update_discovers_empty_grid_before_constraint_relation() {
   Variable A(0);
   Variable B(1);
 
@@ -287,7 +287,7 @@ test12() {
 
 // Generators that require the relation_with(cg) GCD calculation.
 bool
-test13() {
+odd_scalar_lattice_classifies_equality_and_halfspaces() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -304,7 +304,7 @@ test13() {
 // Strict intersection, where generators require the relation_with(cg)
 // GCD calculation.
 bool
-test14() {
+point_difference_lattice_classifies_sum_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -322,7 +322,7 @@ test14() {
 // Strict intersection, where generators require the relation_with(cg)
 // GCD calculation, with a parameter.
 bool
-test15() {
+parameter_lattice_classifies_sum_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -339,7 +339,7 @@ test15() {
 
 // generators are out of date and the grid is empty.
 bool
-test16() {
+pending_congruences_discover_empty_grid_before_constraint_relation() {
   Variable A(0);
   Variable B(1);
 
@@ -362,7 +362,7 @@ test16() {
 
 // A simple example.
 bool
-test17() {
+offset_coordinate_line_classifies_parallel_halfspaces() {
   Variable A(0);
   Variable B(1);
 
@@ -385,7 +385,7 @@ test17() {
 
 // A grid in 3D.
 bool
-test18() {
+periodic_parallel_lines_classify_slanted_plane_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -412,7 +412,7 @@ test18() {
 
 // Zero dimension empty grid.
 bool
-test19() {
+zero_dimensional_empty_grid_has_vacuous_constant_relations() {
   Grid gr(0, EMPTY);
   print_generators(gr, "*** gr ***");
 
@@ -440,9 +440,9 @@ test19() {
   return ok;
 }
 
-// A variant of test06.
+// A variant of affine_lattice_is_disjoint_from_parallel_strict_halfspace.
 bool
-test20() {
+minimized_affine_lattice_preserves_parallel_halfspace_relations() {
   Variable A(0);
   Variable B(1);
 
@@ -525,26 +525,26 @@ bool constraint_dimension_rejections_leave_literal_constant_query_followups_avai
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(singleton_is_included_in_satisfied_inequality);
+  DO_TEST(affine_line_classifies_halfspaces_and_equalities);
+  DO_TEST(singleton_saturates_its_coordinate_equality);
+  DO_TEST(empty_grid_has_vacuous_constraint_relations);
+  DO_TEST(zero_dimensional_universe_classifies_constant_constraints);
+  DO_TEST(affine_lattice_is_disjoint_from_parallel_strict_halfspace);
+  DO_TEST(rational_singleton_distinguishes_strict_boundary_constraints);
+  DO_TEST(rational_parameter_grid_classifies_impossible_equality_and_false_constant);
+  DO_TEST(rational_parameter_grid_saturates_true_constant_constraints);
+  DO_TEST(rational_lattice_strictly_intersects_coordinate_sum_constraints);
+  DO_TEST(constraint_relation_rejects_dimension_mismatch);
+  DO_TEST(equality_update_discovers_empty_grid_before_constraint_relation);
+  DO_TEST(odd_scalar_lattice_classifies_equality_and_halfspaces);
+  DO_TEST(point_difference_lattice_classifies_sum_constraints);
+  DO_TEST(parameter_lattice_classifies_sum_constraints);
+  DO_TEST(pending_congruences_discover_empty_grid_before_constraint_relation);
+  DO_TEST(offset_coordinate_line_classifies_parallel_halfspaces);
+  DO_TEST(periodic_parallel_lines_classify_slanted_plane_constraints);
+  DO_TEST(zero_dimensional_empty_grid_has_vacuous_constant_relations);
+  DO_TEST(minimized_affine_lattice_preserves_parallel_halfspace_relations);
   DO_TEST(nonboundary_affine_annihilator_constraints_have_literal_constant_truth_values);
   DO_TEST(unbounded_lattice_forms_strictly_intersect_halfspaces_and_selected_equality_layers);
   DO_TEST(inequality_queries_discover_latent_empty_grids_before_any_emptiness_prequery);

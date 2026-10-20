@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+equivalent_shifted_context_removes_all_input_congruences() {
   Variable x(0);
   Variable y(1);
 
@@ -50,7 +50,7 @@ test01() {
 }
 
 bool
-test02() {
+disjoint_shifted_context_keeps_separating_parity() {
   Variable x(0);
   Variable y(1);
 
@@ -77,7 +77,7 @@ test02() {
 }
 
 bool
-test03() {
+stronger_context_removes_redundant_coordinate_period() {
   Variable x(0);
   Variable y(1);
 
@@ -105,7 +105,7 @@ test03() {
 }
 
 bool
-test04() {
+context_simplification_keeps_necessary_equality() {
   Variable x(0);
   Variable y(1);
 
@@ -133,7 +133,7 @@ test04() {
 }
 
 bool
-test05() {
+fixed_origin_context_implies_coupled_equality() {
   Variable x(0);
   Variable y(1);
 
@@ -159,7 +159,7 @@ test05() {
 }
 
 bool
-test06() {
+coupled_equality_context_needs_only_one_coordinate_equality() {
   Variable x(0);
   Variable y(1);
 
@@ -188,7 +188,7 @@ test06() {
 }
 
 bool
-test07() {
+coupled_integrality_context_needs_only_one_coordinate_period() {
   Variable x(0);
   Variable y(1);
 
@@ -217,7 +217,7 @@ test07() {
 }
 
 bool
-test08() {
+empty_input_simplifies_to_equality_disjoint_from_context() {
   Variable x(0);
   Variable y(1);
 
@@ -242,7 +242,7 @@ test08() {
 }
 
 bool
-test09() {
+empty_input_simplifies_to_fractional_equality_disjoint_from_integrality() {
   Variable x(0);
   Variable y(1);
 
@@ -267,7 +267,7 @@ test09() {
 }
 
 bool
-test10() {
+empty_input_simplifies_to_odd_equality_disjoint_from_even_context() {
   Variable x(0);
   Variable y(1);
 
@@ -292,7 +292,7 @@ test10() {
 }
 
 bool
-test11() {
+empty_context_allows_universe_simplification() {
   Variable x(0);
   Variable y(1);
 
@@ -316,7 +316,7 @@ test11() {
 }
 
 bool
-test12() {
+context_eliminates_shared_auxiliary_modular_coordinate() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -355,7 +355,7 @@ test12() {
 }
 
 bool
-test13() {
+context_simplification_keeps_necessary_fractional_congruences() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -393,7 +393,7 @@ test13() {
 }
 
 bool
-test14() {
+both_zero_dimensional_empty_grids_simplify_to_universe() {
 
   Grid gr1(0, EMPTY);
 
@@ -414,7 +414,7 @@ test14() {
 }
 
 bool
-test15() {
+zero_dimensional_empty_input_remains_empty_in_universe_context() {
 
   Grid gr1(0, EMPTY);
 
@@ -435,7 +435,7 @@ test15() {
 }
 
 bool
-test16() {
+zero_dimensional_empty_context_allows_universe_result() {
 
   Grid gr1(0);
 
@@ -456,7 +456,7 @@ test16() {
 }
 
 bool
-test17() {
+zero_dimensional_universe_context_preserves_universe() {
 
   Grid gr1(0);
 
@@ -503,7 +503,7 @@ check_contextual_intersection(const Grid& input, const Grid& context,
 // The fractional context has A=1/3+k/2, B=2/3+k/2 and free C.
 // 2A-B=1 modulo 3 requires k=2 modulo 6.
 bool
-test18() {
+fractional_shared_parameter_context_combines_coprime_residues() {
   const Variable A(0), B(1), C(2);
   Grid context(3, EMPTY);
   context.add_grid_generator(grid_point(A + 2*B, 3));
@@ -520,7 +520,7 @@ test18() {
 // The context parameter moves A and B together by an integer, whereas
 // the input requires even steps and also fixes C=A+B.
 bool
-test19() {
+context_simplification_preserves_parameter_parity_and_fixed_sum() {
   const Variable A(0), B(1), C(2);
   Grid context(3, EMPTY);
   context.add_grid_generator(grid_point(2*A + 3*B, 6));
@@ -540,7 +540,7 @@ test19() {
 // The equality A=B conflicts with the fractional context's
 // A-B=-1/3.  The chosen simplification may vary, but its meet is empty.
 bool
-test20() {
+incompatible_fractional_difference_context_preserves_empty_meet() {
   const Variable A(0), B(1), C(2);
   Grid context(3, EMPTY);
   context.add_grid_generator(grid_point(A + 2*B, 3));
@@ -556,24 +556,24 @@ test20() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(equivalent_shifted_context_removes_all_input_congruences);
+  DO_TEST(disjoint_shifted_context_keeps_separating_parity);
+  DO_TEST(stronger_context_removes_redundant_coordinate_period);
+  DO_TEST(context_simplification_keeps_necessary_equality);
+  DO_TEST(fixed_origin_context_implies_coupled_equality);
+  DO_TEST(coupled_equality_context_needs_only_one_coordinate_equality);
+  DO_TEST(coupled_integrality_context_needs_only_one_coordinate_period);
+  DO_TEST(empty_input_simplifies_to_equality_disjoint_from_context);
+  DO_TEST(empty_input_simplifies_to_fractional_equality_disjoint_from_integrality);
+  DO_TEST(empty_input_simplifies_to_odd_equality_disjoint_from_even_context);
+  DO_TEST(empty_context_allows_universe_simplification);
+  DO_TEST(context_eliminates_shared_auxiliary_modular_coordinate);
+  DO_TEST(context_simplification_keeps_necessary_fractional_congruences);
+  DO_TEST(both_zero_dimensional_empty_grids_simplify_to_universe);
+  DO_TEST(zero_dimensional_empty_input_remains_empty_in_universe_context);
+  DO_TEST(zero_dimensional_empty_context_allows_universe_result);
+  DO_TEST(zero_dimensional_universe_context_preserves_universe);
+  DO_TEST(fractional_shared_parameter_context_combines_coprime_residues);
+  DO_TEST(context_simplification_preserves_parameter_parity_and_fixed_sum);
+  DO_TEST(incompatible_fractional_difference_context_preserves_empty_meet);
 END_MAIN

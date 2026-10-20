@@ -26,7 +26,7 @@ namespace {
 
 // Empty grid, empty mapping.
 bool
-test01() {
+empty_mapping_preserves_emptiness_while_removing_dimensions() {
   Partial_Function function;
 
   Grid gr(3, EMPTY);
@@ -45,7 +45,7 @@ test01() {
 
 // Mapping all dimensions.
 bool
-test02() {
+permute_all_grid_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -81,7 +81,7 @@ test02() {
 
 // Mapping all dimensions, with overlap.
 bool
-test03() {
+cyclic_mapping_handles_overlapping_source_and_target_indices() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -115,7 +115,7 @@ test03() {
 
 // Mapping more dimensions than there are in the grid.
 bool
-test04() {
+mapping_ignores_source_indices_beyond_grid_dimension() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -148,7 +148,7 @@ test04() {
 
 // Mapping all dimensions to themselves.
 bool
-test05() {
+identity_coordinate_mapping_preserves_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -177,7 +177,7 @@ test05() {
 
 // Mapping all additional dimensions (in the mapping) to themselves.
 bool
-test06() {
+coordinate_swap_ignores_extra_identity_pairs() {
   Variable A(0);
   Variable B(1);
 
@@ -213,7 +213,7 @@ test06() {
 
 // Mapping new dimensions over existing ones.
 bool
-test07() {
+partial_mapping_discards_unmapped_coordinates() {
   Variable A(0);
   Variable B(1);
 
@@ -246,7 +246,7 @@ test07() {
 
 // Mapping away a dimension in an empty grid.
 bool
-test08() {
+partial_mapping_preserves_empty_grid() {
   Partial_Function function;
   function.insert(0, 1);
   function.insert(1, 0);
@@ -268,7 +268,7 @@ test08() {
 // A minimized grid in which the point contains factors and the
 // divisor is greater than one.
 bool
-test09() {
+map_rational_point_after_generator_minimization() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -300,7 +300,7 @@ test09() {
 
 // The zero-dimensional universe is unchanged by an empty mapping.
 bool
-test10() {
+empty_mapping_preserves_zero_dimensional_universe() {
   Partial_Function function;
   Grid gr(0, UNIVERSE);
 
@@ -316,7 +316,7 @@ test10() {
 
 // The zero-dimensional empty grid is unchanged by an empty mapping.
 bool
-test11() {
+empty_mapping_preserves_zero_dimensional_empty_grid() {
   Partial_Function function;
   Grid gr(0, EMPTY);
 
@@ -332,7 +332,7 @@ test11() {
 
 // Removing all dimensions from a nonempty generator description.
 bool
-test12() {
+empty_mapping_projects_nonempty_generators_to_zero_dimensions() {
   Variable A(0);
   Variable B(1);
 
@@ -355,7 +355,7 @@ test12() {
 
 // A feasible congruence description with generators still out of date.
 bool
-test13() {
+empty_mapping_updates_feasible_congruence_only_grid() {
   Variable A(0);
 
   Grid gr(1, UNIVERSE);
@@ -375,7 +375,7 @@ test13() {
 
 // Contradictory congruences whose emptiness has not yet been detected.
 bool
-test14() {
+empty_mapping_detects_latent_inconsistent_congruences() {
   Variable A(0);
 
   Grid gr(1, UNIVERSE);
@@ -397,7 +397,7 @@ test14() {
 
 // A parameter wholly in a removed dimension disappears under projection.
 bool
-test15() {
+projected_parameter_in_removed_coordinate_disappears() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -513,21 +513,21 @@ partial_function_copies_and_assignment_have_independent_storage() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(empty_mapping_preserves_emptiness_while_removing_dimensions);
+  DO_TEST(permute_all_grid_coordinates);
+  DO_TEST(cyclic_mapping_handles_overlapping_source_and_target_indices);
+  DO_TEST(mapping_ignores_source_indices_beyond_grid_dimension);
+  DO_TEST(identity_coordinate_mapping_preserves_grid);
+  DO_TEST(coordinate_swap_ignores_extra_identity_pairs);
+  DO_TEST(partial_mapping_discards_unmapped_coordinates);
+  DO_TEST(partial_mapping_preserves_empty_grid);
+  DO_TEST(map_rational_point_after_generator_minimization);
+  DO_TEST(empty_mapping_preserves_zero_dimensional_universe);
+  DO_TEST(empty_mapping_preserves_zero_dimensional_empty_grid);
+  DO_TEST(empty_mapping_projects_nonempty_generators_to_zero_dimensions);
+  DO_TEST(empty_mapping_updates_feasible_congruence_only_grid);
+  DO_TEST(empty_mapping_detects_latent_inconsistent_congruences);
+  DO_TEST(projected_parameter_in_removed_coordinate_disappears);
   DO_TEST(partial_function_empty_queries_preserve_output);
   DO_TEST(partial_function_sparse_growth_preserves_holes_and_maximum);
   DO_TEST(partial_function_copies_and_assignment_have_independent_storage);

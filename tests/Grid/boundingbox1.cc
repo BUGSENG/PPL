@@ -27,7 +27,7 @@ namespace {
 
 // Universe box.
 bool
-test01() {
+universe_box_has_universe_grid_hull() {
   Rational_Box box(2);
 
   Grid gr(box);
@@ -43,7 +43,7 @@ test01() {
 
 // A 2D box which is a line parallel to the x axis.
 bool
-test02() {
+box_with_fixed_coordinate_has_line_grid_hull() {
   Variable B(1);
 
   Rational_Box box(2);
@@ -63,7 +63,7 @@ test02() {
 
 // A 2D box that is a point, with divisors.
 bool
-test03() {
+rational_box_singleton_has_point_grid_hull() {
   Variable A(0);
   Variable B(1);
 
@@ -85,7 +85,7 @@ test03() {
 
 // A 3D box which is a 2D plane.
 bool
-test04() {
+box_with_fixed_height_has_plane_grid_hull() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -109,7 +109,7 @@ test04() {
 
 // Zero-dimensional box.
 bool
-test05() {
+zero_dimensional_box_has_zero_dimensional_grid_hull() {
   Rational_Box box(0);
 
   Grid gr(box);
@@ -125,7 +125,7 @@ test05() {
 
 // Empty box in 2D.
 bool
-test06() {
+empty_box_has_empty_grid_hull() {
   Rational_Box box(2);
   box.set_empty();
 
@@ -142,7 +142,7 @@ test06() {
 
 // A 4D box containing a single 3D space.
 bool
-test07() {
+box_with_fixed_fourth_coordinate_has_hyperplane_hull() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -165,7 +165,7 @@ test07() {
 
 // Unit square.
 bool
-test08() {
+unit_square_has_universe_grid_hull() {
   Variable A(0);
   Variable B(1);
 
@@ -188,7 +188,7 @@ test08() {
 
 // Simple box with divisor and an interval bounded only from below.
 bool
-test09() {
+lower_bounded_box_retains_only_fixed_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -210,7 +210,7 @@ test09() {
 
 // Box with a dimension bounded only from above.
 bool
-test10() {
+upper_bounded_box_retains_only_fixed_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -233,7 +233,7 @@ test10() {
 // A box having a dimension with an open bound, where
 // the open bound makes the box empty.
 bool
-test11() {
+inconsistent_open_box_has_empty_grid_hull() {
   Variable A(0);
   Variable B(1);
 
@@ -255,7 +255,7 @@ test11() {
 
 // Zero-dimensional empty box.
 bool
-test12() {
+empty_zero_dimensional_box_has_empty_grid_hull() {
   Rational_Box box(0);
   box.set_empty();
 
@@ -272,7 +272,7 @@ test12() {
 
 // A box from a higher dimension.
 bool
-test13() {
+rational_six_dimensional_box_retains_its_free_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -303,7 +303,7 @@ test13() {
 // A box having a dimension with an open bound, where
 // the open bound does not make the box empty.
 bool
-test14() {
+nonempty_open_box_retains_only_coordinate_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -327,18 +327,18 @@ test14() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST_F8(test13);
-  DO_TEST(test14);
+  DO_TEST(universe_box_has_universe_grid_hull);
+  DO_TEST(box_with_fixed_coordinate_has_line_grid_hull);
+  DO_TEST(rational_box_singleton_has_point_grid_hull);
+  DO_TEST(box_with_fixed_height_has_plane_grid_hull);
+  DO_TEST(zero_dimensional_box_has_zero_dimensional_grid_hull);
+  DO_TEST(empty_box_has_empty_grid_hull);
+  DO_TEST(box_with_fixed_fourth_coordinate_has_hyperplane_hull);
+  DO_TEST(unit_square_has_universe_grid_hull);
+  DO_TEST(lower_bounded_box_retains_only_fixed_coordinate);
+  DO_TEST(upper_bounded_box_retains_only_fixed_coordinate);
+  DO_TEST(inconsistent_open_box_has_empty_grid_hull);
+  DO_TEST(empty_zero_dimensional_box_has_empty_grid_hull);
+  DO_TEST_F8(rational_six_dimensional_box_retains_its_free_axis);
+  DO_TEST(nonempty_open_box_retains_only_coordinate_equality);
 END_MAIN

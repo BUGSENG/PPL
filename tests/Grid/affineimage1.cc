@@ -25,7 +25,7 @@ namespace {
 
 // Variable to be updated does not occur in expression.
 bool
-test01() {
+overwrite_coordinate_absent_from_affine_expression() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -50,7 +50,7 @@ test01() {
 
 // Variable to be updated occurs in expression.
 bool
-test02() {
+self_referential_affine_image_changes_diagonal_period() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -77,7 +77,7 @@ test02() {
 
 // Denominator.
 bool
-test03() {
+rational_affine_image_of_fixed_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -104,7 +104,7 @@ test03() {
 // Invertible transformation with denominator, modulus and up-to-date
 // congruences.
 bool
-test04() {
+rational_invertible_image_from_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -131,7 +131,7 @@ test04() {
 
 // Simple invertible transformation with denominator and modulus.
 bool
-test05() {
+rational_invertible_image_from_generators() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -160,7 +160,7 @@ test05() {
 // Simple invertible transformation with denominator and modulus
 // Congruences are up-to-date and minimized.
 bool
-test06() {
+rational_invertible_image_from_minimized_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -188,7 +188,7 @@ test06() {
 // Invertible transformation which changes the modulus.
 // Congruences are out-of-date.
 bool
-test07() {
+modulus_changing_image_from_generator_lattice() {
   Variable A(0);
   Variable B(1);
 
@@ -216,7 +216,7 @@ test07() {
 // Invertible transformation which changes the modulus.
 // Congruences are up-to-date.
 bool
-test08() {
+modulus_changing_image_from_congruence_lattice() {
   Variable A(0);
   Variable B(1);
 
@@ -243,7 +243,7 @@ test08() {
 // One dimension.
 // Congruences are out-of-date.
 bool
-test09() {
+doubling_image_from_integer_generators() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -267,7 +267,7 @@ test09() {
 // One dimension.
 // Congruences are up-to-date.
 bool
-test10() {
+doubling_image_from_integer_congruence() {
   Variable A(0);
 
   Grid gr = Grid(1);
@@ -291,7 +291,7 @@ test10() {
 // definitions.dox.
 // Congruences are out-of-date.
 bool
-test11() {
+three_step_lattice_image_matches_documented_transformation() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -319,7 +319,7 @@ test11() {
 
 // This example considers the case when the congruences are out-of-date.
 bool
-test12() {
+coordinate_copy_collapses_generator_lattice_to_diagonal() {
   Variable A(0);
   Variable B(1);
 
@@ -346,7 +346,7 @@ test12() {
 // This example is as described at anchor grid_affine_transformation
 // in definitions.dox.
 bool
-test13() {
+coordinate_copy_collapses_congruence_lattice_to_diagonal() {
   Variable A(0);
   Variable B(1);
 
@@ -372,17 +372,17 @@ test13() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST(overwrite_coordinate_absent_from_affine_expression);
+  DO_TEST(self_referential_affine_image_changes_diagonal_period);
+  DO_TEST(rational_affine_image_of_fixed_coordinates);
+  DO_TEST(rational_invertible_image_from_congruences);
+  DO_TEST(rational_invertible_image_from_generators);
+  DO_TEST(rational_invertible_image_from_minimized_congruences);
+  DO_TEST(modulus_changing_image_from_generator_lattice);
+  DO_TEST(modulus_changing_image_from_congruence_lattice);
+  DO_TEST(doubling_image_from_integer_generators);
+  DO_TEST(doubling_image_from_integer_congruence);
+  DO_TEST(three_step_lattice_image_matches_documented_transformation);
+  DO_TEST(coordinate_copy_collapses_generator_lattice_to_diagonal);
+  DO_TEST(coordinate_copy_collapses_congruence_lattice_to_diagonal);
 END_MAIN

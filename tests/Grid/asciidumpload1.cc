@@ -37,7 +37,7 @@ namespace {
 
 // One dimension universe and empty.
 bool
-test01() {
+one_dimensional_empty_and_universe_have_distinct_dumps() {
   Grid gr1(1, EMPTY);
 
   print_congruences(gr1, "*** gr1 ***");
@@ -63,7 +63,7 @@ test01() {
 
 // Many dimensioned universe and empty.
 bool
-test02() {
+multidimensional_empty_and_universe_have_distinct_dumps() {
   Grid gr1(3, EMPTY);
 
   print_congruences(gr1, "*** gr1 ***");
@@ -89,7 +89,7 @@ test02() {
 
 // Universe and empty, mixed dimensions.
 bool
-test03() {
+mixed_dimension_empty_and_universe_have_distinct_dumps() {
   Grid gr1(4, EMPTY);
 
   print_congruences(gr1, "*** gr1 ***");
@@ -115,7 +115,7 @@ test03() {
 
 // Grids of same dimensions.
 bool
-test04() {
+distinct_equal_dimension_grids_have_distinct_dumps() {
   Variable A(0);
   Variable C(2);
 
@@ -147,7 +147,7 @@ test04() {
 
 // Grids of mixed dimensions.
 bool
-test05() {
+distinct_mixed_dimension_grids_have_distinct_dumps() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -180,7 +180,7 @@ test05() {
 
 // ascii_load failure.
 bool
-test06() {
+reject_dump_with_invalid_space_dimension_label() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -197,7 +197,7 @@ test06() {
 
 // ascii_load failure.
 bool
-test07() {
+reject_dump_with_missing_space_dimension_value() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -214,7 +214,7 @@ test07() {
 
 // ascii_load failure.
 bool
-test08() {
+reject_dump_with_unknown_status_token() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -232,7 +232,7 @@ test08() {
 
 // ascii_load failure.
 bool
-test09() {
+reject_dump_with_invalid_congruence_section_label() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -251,7 +251,7 @@ test09() {
 
 // ascii_load failure.
 bool
-test10() {
+reject_dump_with_invalid_congruence_freshness_token() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -270,7 +270,7 @@ test10() {
 
 // ascii_load failure.
 bool
-test11() {
+reject_dump_with_missing_congruence_freshness_token() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -289,7 +289,7 @@ test11() {
 
 // ascii_load failure.
 bool
-test12() {
+reject_dump_with_invalid_congruence_system_header() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -309,7 +309,7 @@ test12() {
 
 // ascii_load failure.
 bool
-test13() {
+reject_dump_containing_invalid_generator_section_label() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -332,7 +332,7 @@ test13() {
 
 // ascii_load failure.
 bool
-test14() {
+reject_dump_containing_invalid_generator_freshness_token() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -355,7 +355,7 @@ test14() {
 
 // ascii_load failure.
 bool
-test15() {
+reject_dump_containing_missing_generator_freshness_token() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -378,7 +378,7 @@ test15() {
 
 // ascii_load failure.
 bool
-test16() {
+reject_dump_containing_invalid_generator_system_header() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -402,7 +402,7 @@ test16() {
 
 // ascii_load failure.
 bool
-test17() {
+reject_dump_containing_invalid_generator_column_count() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -428,7 +428,7 @@ test17() {
 
 // ascii_load failure.
 bool
-test18() {
+reject_dump_containing_invalid_dimension_kinds_label() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -455,7 +455,7 @@ test18() {
 
 // ascii_load failure.
 bool
-test19() {
+reject_dump_containing_truncated_dimension_kinds() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -482,7 +482,7 @@ test19() {
 
 // ascii_load failure.
 bool
-test20() {
+reject_dump_containing_out_of_range_dimension_kind() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -509,7 +509,7 @@ test20() {
 
 // Grid_Status::ascii_load failure.
 bool
-test21() {
+reject_status_with_invalid_generator_current_token() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -528,7 +528,7 @@ test21() {
 
 // Grid_Status::ascii_load failure.
 bool
-test22() {
+reject_status_with_invalid_constraint_pending_token() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -547,7 +547,7 @@ test22() {
 
 // Grid_Status::ascii_load failure.
 bool
-test23() {
+reject_status_with_invalid_generator_pending_token() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -566,7 +566,7 @@ test23() {
 
 // Grid_Status::ascii_load failure.
 bool
-test24() {
+reject_status_with_invalid_congruence_saturation_token() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -585,7 +585,7 @@ test24() {
 
 // Grid_Status::ascii_load failure.
 bool
-test25() {
+reject_status_with_invalid_generator_saturation_token() {
   const char* my_file = "ascii_dump_load1.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -975,31 +975,31 @@ grid_codec_current_cache_variants_preserve_reduced_sets() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
-  DO_TEST(test23);
-  DO_TEST(test24);
-  DO_TEST(test25);
+  DO_TEST(one_dimensional_empty_and_universe_have_distinct_dumps);
+  DO_TEST(multidimensional_empty_and_universe_have_distinct_dumps);
+  DO_TEST(mixed_dimension_empty_and_universe_have_distinct_dumps);
+  DO_TEST(distinct_equal_dimension_grids_have_distinct_dumps);
+  DO_TEST(distinct_mixed_dimension_grids_have_distinct_dumps);
+  DO_TEST(reject_dump_with_invalid_space_dimension_label);
+  DO_TEST(reject_dump_with_missing_space_dimension_value);
+  DO_TEST(reject_dump_with_unknown_status_token);
+  DO_TEST(reject_dump_with_invalid_congruence_section_label);
+  DO_TEST(reject_dump_with_invalid_congruence_freshness_token);
+  DO_TEST(reject_dump_with_missing_congruence_freshness_token);
+  DO_TEST(reject_dump_with_invalid_congruence_system_header);
+  DO_TEST(reject_dump_containing_invalid_generator_section_label);
+  DO_TEST(reject_dump_containing_invalid_generator_freshness_token);
+  DO_TEST(reject_dump_containing_missing_generator_freshness_token);
+  DO_TEST(reject_dump_containing_invalid_generator_system_header);
+  DO_TEST(reject_dump_containing_invalid_generator_column_count);
+  DO_TEST(reject_dump_containing_invalid_dimension_kinds_label);
+  DO_TEST(reject_dump_containing_truncated_dimension_kinds);
+  DO_TEST(reject_dump_containing_out_of_range_dimension_kind);
+  DO_TEST(reject_status_with_invalid_generator_current_token);
+  DO_TEST(reject_status_with_invalid_constraint_pending_token);
+  DO_TEST(reject_status_with_invalid_generator_pending_token);
+  DO_TEST(reject_status_with_invalid_congruence_saturation_token);
+  DO_TEST(reject_status_with_invalid_generator_saturation_token);
   DO_TEST(grid_codec_roundtrips_degenerate_and_lattice_sets);
   DO_TEST(grid_codec_rejects_missing_outer_sections_and_states);
   DO_TEST(grid_codec_rejects_unknown_outer_section_and_state_tokens);

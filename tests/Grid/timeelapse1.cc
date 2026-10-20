@@ -25,7 +25,7 @@ namespace {
 
 // Zero dimension.
 bool
-test01() {
+zero_dimensional_time_elapse_preserves_universe() {
   Grid gr1(0);
   print_generators(gr1, "*** gr1 ***");
   Grid gr2(0);
@@ -44,7 +44,7 @@ test01() {
 
 // Zero dimension, second grid empty.
 bool
-test02() {
+zero_dimensional_empty_rate_makes_time_elapse_empty() {
   Grid gr1(0);
   print_generators(gr1, "*** gr1 ***");
   Grid gr2(0, EMPTY);
@@ -63,7 +63,7 @@ test02() {
 
 // First grid empty.
 bool
-test03() {
+empty_start_grid_has_empty_time_elapse() {
   Variable A(0);
 
   Grid gr1(4, EMPTY);
@@ -86,7 +86,7 @@ test03() {
 
 // Second grid empty.
 bool
-test04() {
+empty_rate_grid_has_empty_time_elapse() {
   Variable A(0);
 
   Grid gr1(4);
@@ -109,7 +109,7 @@ test04() {
 
 // Second grid a single point at the origin.
 bool
-test05() {
+zero_rate_point_preserves_start_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -135,7 +135,7 @@ test05() {
 
 // One dimension grids of equalities.
 bool
-test06() {
+scalar_point_time_elapse_generates_integral_period() {
   Variable A(0);
 
   Grid gr1(1);
@@ -160,7 +160,7 @@ test06() {
 
 // One dimension grids with congruences.
 bool
-test07() {
+scalar_periodic_rate_changes_reachable_residue() {
   Variable A(0);
 
   Grid gr1(1);
@@ -185,7 +185,7 @@ test07() {
 
 // Multi-dimension grids.
 bool
-test08() {
+multidimensional_time_elapse_combines_difference_periods() {
   Variable A(0);
   Variable B(1);
 
@@ -214,7 +214,7 @@ test08() {
 
 // Multi-dimension grids from generators in sub-optimal form.
 bool
-test09() {
+time_elapse_handles_unminimized_generator_systems() {
   Variable A(0);
   Variable D(3);
 
@@ -246,7 +246,7 @@ test09() {
 // A grid of a single point, where the position of the second grid
 // causes the result to be more dense than the second grid.
 bool
-test10() {
+shifted_rate_point_densifies_scalar_period() {
   Variable A(0);
 
   Grid gr1(1);
@@ -271,7 +271,7 @@ test10() {
 
 // Space dimension exception.
 bool
-test11() {
+time_elapse_rejects_dimension_mismatch() {
   Grid gr1(1, EMPTY);
   gr1.add_grid_generator(grid_point());
   print_generators(gr1, "*** gr1 ***");
@@ -293,7 +293,7 @@ test11() {
 
 // Multi-dimension grids with denominators.
 bool
-test12() {
+rational_time_elapse_preserves_generator_divisors() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -451,18 +451,18 @@ bool grid_time_elapse_degenerate_products_and_dimension_recovery_preserve_litera
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST_F8(test12);
+  DO_TEST(zero_dimensional_time_elapse_preserves_universe);
+  DO_TEST(zero_dimensional_empty_rate_makes_time_elapse_empty);
+  DO_TEST(empty_start_grid_has_empty_time_elapse);
+  DO_TEST(empty_rate_grid_has_empty_time_elapse);
+  DO_TEST(zero_rate_point_preserves_start_grid);
+  DO_TEST(scalar_point_time_elapse_generates_integral_period);
+  DO_TEST(scalar_periodic_rate_changes_reachable_residue);
+  DO_TEST(multidimensional_time_elapse_combines_difference_periods);
+  DO_TEST(time_elapse_handles_unminimized_generator_systems);
+  DO_TEST(shifted_rate_point_densifies_scalar_period);
+  DO_TEST(time_elapse_rejects_dimension_mismatch);
+  DO_TEST_F8(rational_time_elapse_preserves_generator_divisors);
   DO_TEST(lazy_time_elapse_operands);
   DO_TEST(rational_velocity_steps_preserve_the_independently_eliminated_residue_system);
   DO_TEST(affine_velocity_families_have_the_independently_derived_least_grid_closure);

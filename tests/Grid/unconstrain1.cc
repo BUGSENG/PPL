@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+single_coordinate_forgetting_preserves_empty_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -42,7 +42,7 @@ test01() {
 }
 
 bool
-test02() {
+coordinate_set_forgetting_preserves_empty_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -61,7 +61,7 @@ test02() {
 }
 
 bool
-test03() {
+single_coordinate_forgetting_preserves_other_integrality() {
   Variable A(0);
   Variable B(1);
 
@@ -83,7 +83,7 @@ test03() {
 }
 
 bool
-test04() {
+coordinate_set_forgetting_preserves_other_integrality() {
   Variable A(0);
   Variable B(1);
 
@@ -106,7 +106,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_selection_preserves_zero_dimensional_empty_grid() {
   Grid gr(0, EMPTY);
   print_generators(gr, "*** gr ***");
 
@@ -123,7 +123,7 @@ test05() {
 }
 
 bool
-test06() {
+empty_selection_preserves_zero_dimensional_universe() {
   Grid gr(0);
   print_generators(gr, "*** gr ***");
 
@@ -140,7 +140,7 @@ test06() {
 }
 
 bool
-test07() {
+single_coordinate_forgetting_rejects_out_of_range_variable() {
   try {
     Grid gr(1);
     // This is an invalid use of the method unconstrain(Variable):
@@ -161,7 +161,7 @@ test07() {
 }
 
 bool
-test08() {
+coordinate_set_forgetting_rejects_out_of_range_variable() {
   try {
     Grid gr(1);
     // This is an invalid use of the method unconstrain(Variable):
@@ -183,7 +183,7 @@ test08() {
 }
 
 bool
-test09() {
+forget_multiple_coordinates_preserves_unselected_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -214,7 +214,7 @@ test09() {
 }
 
 bool
-test10() {
+coordinate_set_forgetting_rejects_oversized_highest_variable() {
   try {
     Grid gr(15);
     // This is an invalid use of the method unconstrain(Variable):
@@ -238,7 +238,7 @@ test10() {
 // Eliminating B leaves A+C=4/3+2Z: the projected parameter steps
 // are 2 and 6, and the continuous line has A+C=0.
 bool
-test11() {
+rational_relational_projection_preserves_sum_period() {
   const Variable A(0), B(1), C(2);
   Grid actual(3, EMPTY);
   actual.add_grid_generator(grid_point(A + 2*B + 3*C, 3));
@@ -260,7 +260,7 @@ test11() {
 // Projecting the lattice steps (2,0),(1,3) onto retained (B,D)
 // leaves D=4/5+3Z and 15B-5D=2+30Z.
 bool
-test12() {
+sparse_coordinate_forgetting_preserves_coupled_residue_frame() {
   const Variable A(0), B(1), C(2), D(3);
   Grid actual(4, EMPTY);
   actual.add_grid_generator(grid_point(A + 2*B + 3*C + 4*D, 5));
@@ -284,7 +284,7 @@ test12() {
 // Existentially forgetting contradictory coordinates cannot turn an
 // empty grid into a nonempty cylinder.  No query minimizes the input first.
 bool
-test13() {
+forgetting_contradictory_coordinates_preserves_latent_emptiness() {
   const Variable A(0), B(1), C(2);
   Grid post(3);
   post.add_constraint(A == B);
@@ -306,17 +306,17 @@ test13() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST(single_coordinate_forgetting_preserves_empty_grid);
+  DO_TEST(coordinate_set_forgetting_preserves_empty_grid);
+  DO_TEST(single_coordinate_forgetting_preserves_other_integrality);
+  DO_TEST(coordinate_set_forgetting_preserves_other_integrality);
+  DO_TEST(empty_selection_preserves_zero_dimensional_empty_grid);
+  DO_TEST(empty_selection_preserves_zero_dimensional_universe);
+  DO_TEST(single_coordinate_forgetting_rejects_out_of_range_variable);
+  DO_TEST(coordinate_set_forgetting_rejects_out_of_range_variable);
+  DO_TEST(forget_multiple_coordinates_preserves_unselected_congruences);
+  DO_TEST(coordinate_set_forgetting_rejects_oversized_highest_variable);
+  DO_TEST(rational_relational_projection_preserves_sum_period);
+  DO_TEST(sparse_coordinate_forgetting_preserves_coupled_residue_frame);
+  DO_TEST(forgetting_contradictory_coordinates_preserves_latent_emptiness);
 END_MAIN

@@ -29,7 +29,7 @@ namespace {
 
 // Grid defined by generators.
 bool
-test01() {
+coordinate_overwrite_preimage_releases_generator_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -54,7 +54,7 @@ test01() {
 
 // Grid defined by congruences.
 bool
-test02() {
+self_referential_preimage_restores_diagonal_period() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -80,7 +80,7 @@ test02() {
 
 // Denominator.
 bool
-test03() {
+rational_preimage_recovers_fixed_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -107,7 +107,7 @@ test03() {
 // Invertible transformation with denominator, modulus and up-to-date
 // congruences.
 bool
-test04() {
+rational_invertible_preimage_from_congruences() {
   Variable A(0);
   Variable B(1);
 
@@ -133,7 +133,7 @@ test04() {
 // Simple invertible transformation with denominator and modulus.
 // Congruences are out-of-date.
 bool
-test05() {
+rational_invertible_preimage_from_generators() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -162,7 +162,7 @@ test05() {
 // Simple invertible transformation with denominator and modulus.
 // Congruences are up-to-date.
 bool
-test06() {
+rational_invertible_preimage_from_current_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -190,7 +190,7 @@ test06() {
 // Invertible transformation which changes the modulus.
 // Congruences are out-of-date.
 bool
-test07() {
+modulus_changing_preimage_from_generator_lattice() {
   Variable A(0);
   Variable B(1);
 
@@ -218,7 +218,7 @@ test07() {
 // Invertible transformation which changes the modulus.
 // Congruences are up-to-date.
 bool
-test08() {
+modulus_changing_preimage_from_congruence_lattice() {
   Variable A(0);
   Variable B(1);
 
@@ -245,7 +245,7 @@ test08() {
 // One dimension.
 // Congruences are out-of-date.
 bool
-test09() {
+doubling_preimage_recovers_integer_generator_lattice() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -270,7 +270,7 @@ test09() {
 // One dimension.
 // Congruences are up-to-date.
 bool
-test10() {
+doubling_preimage_recovers_integer_congruence_lattice() {
   Variable A(0);
 
   Grid gr = Grid(1);
@@ -295,7 +295,7 @@ test10() {
 // grid_affine_transformation in definitions.dox.
 // Congruences are out-of-date.
 bool
-test11() {
+three_step_lattice_preimage_from_generators() {
   Variable A(0);
   Variable B(1);
 
@@ -324,7 +324,7 @@ test11() {
 // grid_affine_transformation in definitions.dox.
 // Congruences are up-to-date.
 bool
-test12() {
+three_step_lattice_preimage_from_congruences() {
   Variable A(0);
   Variable B(1);
 
@@ -354,7 +354,7 @@ test12() {
 // grid_affine_transformation in definitions.dox.
 // Congruences are out-of-date.
 bool
-test13() {
+coordinate_copy_preimage_releases_coordinate_from_generators() {
   Variable A(0);
   Variable B(1);
 
@@ -382,7 +382,7 @@ test13() {
 // grid_affine_transformation in definitions.dox.
 // Congruences are up-to-date.
 bool
-test14() {
+coordinate_copy_preimage_releases_coordinate_from_congruences() {
   Variable A(0);
   Variable B(1);
 
@@ -410,18 +410,18 @@ test14() {
 
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(coordinate_overwrite_preimage_releases_generator_coordinate);
+  DO_TEST(self_referential_preimage_restores_diagonal_period);
+  DO_TEST(rational_preimage_recovers_fixed_coordinates);
+  DO_TEST(rational_invertible_preimage_from_congruences);
+  DO_TEST(rational_invertible_preimage_from_generators);
+  DO_TEST(rational_invertible_preimage_from_current_congruences);
+  DO_TEST(modulus_changing_preimage_from_generator_lattice);
+  DO_TEST(modulus_changing_preimage_from_congruence_lattice);
+  DO_TEST(doubling_preimage_recovers_integer_generator_lattice);
+  DO_TEST(doubling_preimage_recovers_integer_congruence_lattice);
+  DO_TEST(three_step_lattice_preimage_from_generators);
+  DO_TEST(three_step_lattice_preimage_from_congruences);
+  DO_TEST(coordinate_copy_preimage_releases_coordinate_from_generators);
+  DO_TEST(coordinate_copy_preimage_releases_coordinate_from_congruences);
 END_MAIN

@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 // One dimension.
 static bool
-test01() {
+first_negative_point_creates_singleton() {
   Variable A(0);
 
   Grid gr(1, EMPTY);
@@ -46,7 +46,7 @@ test01() {
 
 // Two dimensions.
 static bool
-test02() {
+first_diagonal_point_creates_singleton() {
   Variable A(0);
   Variable B(1);
 
@@ -69,7 +69,7 @@ test02() {
 // Add many generators to grid of two dimensions.
 
 static bool
-test03() {
+point_joins_and_line_leave_one_integral_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -95,7 +95,7 @@ test03() {
 
 // Add generators where one has a divisor.
 static bool
-test04() {
+rational_point_and_line_create_shifted_affine_line() {
   Variable A(0);
   Variable B(1);
 
@@ -123,7 +123,7 @@ test04() {
 
 // Add generators to a grid of a higher space dimension.
 static bool
-test05() {
+lower_dimensional_generators_zero_extend_missing_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -151,7 +151,7 @@ test05() {
 
 // Add a generator to a universe grid.
 static bool
-test06() {
+adding_point_preserves_universe() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -175,7 +175,7 @@ test06() {
 
 // adding a generator with a divisor to a grid of many generators.
 static bool
-test07() {
+rational_parameter_updates_minimized_point_lattice() {
   Variable A(0);
   Variable B(1);
 
@@ -204,7 +204,7 @@ test07() {
 
 // Space dimension exception.
 static bool
-test08() {
+reject_generator_beyond_grid_dimension() {
   Variable A(0);
   Variable C(2);
 
@@ -224,7 +224,7 @@ test08() {
 
 // Zero dimensions empty.
 static bool
-test09() {
+first_point_fills_zero_dimensional_empty_grid() {
   Grid gr(0, EMPTY);
 
   print_congruences(gr, "*** gr ***");
@@ -242,7 +242,7 @@ test09() {
 
 // Zero dimension universe.
 static bool
-test10() {
+adding_point_preserves_zero_dimensional_universe() {
   Grid gr(0);
 
   print_congruences(gr, "*** gr ***");
@@ -260,7 +260,7 @@ test10() {
 
 // Space dimension exception.
 static bool
-test11() {
+reject_line_without_point_in_empty_grid() {
   Variable A(0);
 
   Grid gr(2, EMPTY);
@@ -279,7 +279,7 @@ test11() {
 
 // Try add parameter to empty grid.
 static bool
-test12() {
+reject_parameter_without_point_in_empty_grid() {
   Grid gr(2, EMPTY);
 
   try {
@@ -296,7 +296,7 @@ test12() {
 
 // Try add parameter to zero dimension empty grid.
 static bool
-test13() {
+reject_parameter_without_zero_dimensional_point() {
   Grid gr(0, EMPTY);
 
   try {
@@ -312,17 +312,17 @@ test13() {
 }
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST(first_negative_point_creates_singleton);
+  DO_TEST(first_diagonal_point_creates_singleton);
+  DO_TEST(point_joins_and_line_leave_one_integral_coordinate);
+  DO_TEST(rational_point_and_line_create_shifted_affine_line);
+  DO_TEST(lower_dimensional_generators_zero_extend_missing_coordinates);
+  DO_TEST(adding_point_preserves_universe);
+  DO_TEST(rational_parameter_updates_minimized_point_lattice);
+  DO_TEST(reject_generator_beyond_grid_dimension);
+  DO_TEST(first_point_fills_zero_dimensional_empty_grid);
+  DO_TEST(adding_point_preserves_zero_dimensional_universe);
+  DO_TEST(reject_line_without_point_in_empty_grid);
+  DO_TEST(reject_parameter_without_point_in_empty_grid);
+  DO_TEST(reject_parameter_without_zero_dimensional_point);
 END_MAIN

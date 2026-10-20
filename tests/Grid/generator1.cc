@@ -25,7 +25,7 @@ namespace {
 
 // Point.
 bool
-test01() {
+point_expression_order_preserves_generator_equality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -44,7 +44,7 @@ test01() {
 
 // Point with divisor.
 bool
-test02() {
+scaled_rational_points_compare_equal() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -63,7 +63,7 @@ test02() {
 
 // Line.
 bool
-test03() {
+scaled_grid_lines_compare_equal() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -82,7 +82,7 @@ test03() {
 
 // Parameter.
 bool
-test04() {
+equivalent_parameter_expressions_compare_equal() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -101,7 +101,7 @@ test04() {
 
 // Parameter with divisor.
 bool
-test05() {
+scaled_rational_parameters_compare_equal() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -120,7 +120,7 @@ test05() {
 
 // Negative first coefficient.
 bool
-test06() {
+negative_leading_point_coefficient_preserves_scaling() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -139,7 +139,7 @@ test06() {
 
 // Construction from Generator.
 bool
-test07() {
+scaled_negative_leading_points_have_equal_values() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -158,7 +158,7 @@ test07() {
 
 // Construction from reference to Generator.
 bool
-test08() {
+copy_grid_generator_through_reference() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -180,7 +180,7 @@ test08() {
 
 // Create from empty linear expression.
 bool
-test09() {
+empty_expression_constructs_origin_generator() {
   Linear_Expression le;
   Grid_Generator a(grid_point(le));
 
@@ -196,7 +196,7 @@ test09() {
 
 // Parameter with negative divisor.
 bool
-test10() {
+negative_parameter_divisor_normalizes_sign() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -215,7 +215,7 @@ test10() {
 
 // Point with negative divisor.
 bool
-test11() {
+negative_point_divisor_normalizes_sign() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -234,7 +234,7 @@ test11() {
 
 // Parameter with zero divisor.
 bool
-test12() {
+reject_parameter_with_zero_divisor() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -253,7 +253,7 @@ test12() {
 
 // Point with zero divisor.
 bool
-test13() {
+reject_point_with_zero_divisor() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -272,7 +272,7 @@ test13() {
 
 // Line.
 bool
-test14() {
+reject_zero_direction_grid_line() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -291,7 +291,7 @@ test14() {
 
 // is_equivalent_to() and is_equal_to(): generators have different types
 bool
-test15() {
+generator_kind_distinguishes_equality_and_equivalence() {
   Variable A(0);
 
   Grid_Generator a(grid_point(A));
@@ -320,7 +320,7 @@ test15() {
 
 // is_equivalent_to(): generators have different space dimensions
 bool
-test16() {
+generator_equivalence_checks_space_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -348,7 +348,7 @@ test16() {
 // Getting coefficients of dimensions and rebuilding a generator from
 // them. This is based on Example 6 in Grid_Generator_defs.hh
 bool
-test17() {
+rebuild_parameter_from_coefficients_and_divisor() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -372,7 +372,7 @@ test17() {
 
 // Copy construction of a grid generator.
 bool
-test18() {
+copy_construction_preserves_grid_generator() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -391,7 +391,7 @@ test18() {
 
 // Method zero_dim_point.
 bool
-test19() {
+zero_dimensional_point_factory_matches_origin() {
   Grid_Generator a(Grid_Generator::zero_dim_point());
 
   Grid_Generator b(grid_point());
@@ -406,7 +406,7 @@ test19() {
 
 // Method `type'.
 bool
-test20() {
+point_generators_report_same_kind() {
   Variable C(2);
 
   Grid_Generator::Type a = grid_point(2*C).type();
@@ -423,7 +423,7 @@ test20() {
 
 // Exception when trying to get the divisor of a line.
 bool
-test21() {
+line_generator_has_no_divisor() {
   Variable C(2);
 
   Grid_Generator a = grid_line(2*C);
@@ -443,7 +443,7 @@ test21() {
 }
 
 bool
-test22() {
+identical_negative_coordinate_points_compare_equal() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -733,28 +733,28 @@ zero_parameter_is_redundant_but_preserves_ambient_dimension() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
+  DO_TEST(point_expression_order_preserves_generator_equality);
+  DO_TEST(scaled_rational_points_compare_equal);
+  DO_TEST(scaled_grid_lines_compare_equal);
+  DO_TEST(equivalent_parameter_expressions_compare_equal);
+  DO_TEST(scaled_rational_parameters_compare_equal);
+  DO_TEST(negative_leading_point_coefficient_preserves_scaling);
+  DO_TEST(scaled_negative_leading_points_have_equal_values);
+  DO_TEST(copy_grid_generator_through_reference);
+  DO_TEST(empty_expression_constructs_origin_generator);
+  DO_TEST(negative_parameter_divisor_normalizes_sign);
+  DO_TEST(negative_point_divisor_normalizes_sign);
+  DO_TEST(reject_parameter_with_zero_divisor);
+  DO_TEST(reject_point_with_zero_divisor);
+  DO_TEST(reject_zero_direction_grid_line);
+  DO_TEST(generator_kind_distinguishes_equality_and_equivalence);
+  DO_TEST(generator_equivalence_checks_space_dimension);
+  DO_TEST(rebuild_parameter_from_coefficients_and_divisor);
+  DO_TEST(copy_construction_preserves_grid_generator);
+  DO_TEST(zero_dimensional_point_factory_matches_origin);
+  DO_TEST(point_generators_report_same_kind);
+  DO_TEST(line_generator_has_no_divisor);
+  DO_TEST(identical_negative_coordinate_points_compare_equal);
   DO_TEST(generator_coordinate_swaps);
   DO_TEST(representation_selected_grid_origins);
   DO_TEST(representation_selected_grid_integer_points);

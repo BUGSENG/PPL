@@ -28,7 +28,7 @@ namespace {
 
 // One dimension universe and empty.
 bool
-test01() {
+one_dimensional_empty_and_universe_print_differently() {
   Grid gr1(1, EMPTY);
 
   std::stringstream ss1;
@@ -46,7 +46,7 @@ test01() {
 
 // Many dimensioned universe and empty.
 bool
-test02() {
+multidimensional_empty_and_universe_print_differently() {
   Grid gr1(3, EMPTY);
 
   std::stringstream ss1;
@@ -64,7 +64,7 @@ test02() {
 
 // Universe and empty, mixed dimensions.
 bool
-test03() {
+mixed_dimension_empty_and_universe_print_differently() {
   Grid gr1(4, EMPTY);
 
   std::stringstream ss1;
@@ -82,7 +82,7 @@ test03() {
 
 // Grids of same dimensions.
 bool
-test04() {
+distinct_equal_dimension_grids_print_differently() {
   Variable A(0);
   Variable C(2);
 
@@ -106,7 +106,7 @@ test04() {
 
 // Grids of mixed dimensions.
 bool
-test05() {
+distinct_mixed_dimension_grids_print_differently() {
   Variable A(0);
   Variable C(2);
 
@@ -131,9 +131,9 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(one_dimensional_empty_and_universe_print_differently);
+  DO_TEST(multidimensional_empty_and_universe_print_differently);
+  DO_TEST(mixed_dimension_empty_and_universe_print_differently);
+  DO_TEST(distinct_equal_dimension_grids_print_differently);
+  DO_TEST(distinct_mixed_dimension_grids_print_differently);
 END_MAIN

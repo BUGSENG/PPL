@@ -26,7 +26,7 @@ namespace {
 
 // Empty grid.
 bool
-test01() {
+roundtrip_empty_grid_through_congruences() {
   Grid gr1(7, EMPTY);
 
   Grid known_gr = gr1;
@@ -45,7 +45,7 @@ test01() {
 
 // Universe grid.
 bool
-test02() {
+roundtrip_universe_grid_through_congruences() {
   Grid gr1(7);
 
   Grid known_gr = gr1;
@@ -65,7 +65,7 @@ test02() {
 
 // Zero dimension empty grid.
 bool
-test03() {
+roundtrip_empty_zero_dimensional_grid_through_congruences() {
   Grid gr1(0, EMPTY);
 
   Grid known_gr = gr1;
@@ -84,7 +84,7 @@ test03() {
 
 // Zero dimension universe grid.
 bool
-test04() {
+roundtrip_zero_dimensional_universe_through_congruences() {
   Grid gr1(0);
 
   Grid known_gr = gr1;
@@ -103,7 +103,7 @@ test04() {
 
 // Skew grid in 3D.
 bool
-test05() {
+roundtrip_skew_grid_through_congruences() {
   Variable A(0);
   Variable B(1);
 
@@ -127,7 +127,7 @@ test05() {
 
 // 3D rectilinear grid defined by generators.
 bool
-test06() {
+roundtrip_congruences_after_rectilinear_generator_additions() {
   Variable A(0);
   Variable B(1);
 
@@ -152,7 +152,7 @@ test06() {
 // Get a reference to the congruences, empty the grid, use the
 // reference to create a new grid.
 bool
-test07() {
+borrowed_congruence_system_tracks_grid_becoming_empty() {
   Grid gr1(3);
   gr1.add_congruence(Congruence::zero_dim_integrality());
 
@@ -177,7 +177,7 @@ test07() {
 // In zero dimensions get a reference to the universe congruences,
 // empty the grid, use the reference to create a new grid.
 bool
-test08() {
+borrowed_zero_dimensional_congruences_track_emptiness() {
   Grid gr1(0);
   gr1.add_congruence(Congruence::zero_dim_integrality());
 
@@ -203,7 +203,7 @@ test08() {
 // dimension.
 // This test showed a bug in Congruence_System insert(), now corrected.
 bool
-test09() {
+insert_larger_dimensional_congruence_system() {
   Variable A(0);
   Variable B(1);
 
@@ -234,7 +234,7 @@ test09() {
 // add congruence systems to a congruence system
 // with larger space dimension.
 bool
-test10() {
+insert_smaller_dimensional_congruence_system() {
   Variable A(0);
   Variable B(1);
 
@@ -265,7 +265,7 @@ test10() {
 
 // Test is_equal_to() for same congruence systems.
 bool
-test11() {
+identical_congruence_systems_compare_equal() {
   Variable A(0);
   Variable B(1);
 
@@ -284,7 +284,7 @@ test11() {
 // numbers of congruences.
 // This test showed a bug in Congruence_System is_equal_to(), now corrected.
 bool
-test12() {
+different_congruence_row_counts_compare_unequal() {
   Variable A(0);
   Variable B(1);
 
@@ -304,7 +304,7 @@ test12() {
 // Test is_equal_to() for different congruence systems with the same
 // number of congruences.
 bool
-test13() {
+different_equal_sized_congruence_systems_compare_unequal() {
   Variable A(0);
   Variable B(1);
 
@@ -323,7 +323,7 @@ test13() {
 
 // Test has_linear_equalities() for congruence systems.
 bool
-test14() {
+detect_linear_equality_in_congruence_system() {
   Variable A(0);
   Variable B(1);
 
@@ -341,7 +341,7 @@ test14() {
 
 // Test num_equalities() for congruence systems.
 bool
-test15() {
+count_equalities_and_proper_congruences() {
   Variable A(0);
   Variable B(1);
 
@@ -358,7 +358,7 @@ test15() {
 
 // Add to a non-empty congruence system a nonempty constraint system
 bool
-test16() {
+insert_constraints_into_nonempty_congruence_system() {
   Variable A(0);
   Variable B(1);
 
@@ -800,22 +800,22 @@ minimized_queries_solve_rational_residue_intersections() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
+  DO_TEST(roundtrip_empty_grid_through_congruences);
+  DO_TEST(roundtrip_universe_grid_through_congruences);
+  DO_TEST(roundtrip_empty_zero_dimensional_grid_through_congruences);
+  DO_TEST(roundtrip_zero_dimensional_universe_through_congruences);
+  DO_TEST(roundtrip_skew_grid_through_congruences);
+  DO_TEST(roundtrip_congruences_after_rectilinear_generator_additions);
+  DO_TEST(borrowed_congruence_system_tracks_grid_becoming_empty);
+  DO_TEST(borrowed_zero_dimensional_congruences_track_emptiness);
+  DO_TEST(insert_larger_dimensional_congruence_system);
+  DO_TEST(insert_smaller_dimensional_congruence_system);
+  DO_TEST(identical_congruence_systems_compare_equal);
+  DO_TEST(different_congruence_row_counts_compare_unequal);
+  DO_TEST(different_equal_sized_congruence_systems_compare_unequal);
+  DO_TEST(detect_linear_equality_in_congruence_system);
+  DO_TEST(count_equalities_and_proper_congruences);
+  DO_TEST(insert_constraints_into_nonempty_congruence_system);
   DO_TEST(swap_rational_congruence_columns);
   DO_TEST(three_cycle_rational_system);
   DO_TEST(coefficient_crop_and_existential_projection);

@@ -26,7 +26,7 @@ namespace {
 
 // Empty.
 bool
-test01() {
+empty_grid_contains_no_integer_point() {
   Grid gr(7, EMPTY);
 
   bool ok = (!gr.contains_integer_point());
@@ -38,7 +38,7 @@ test01() {
 
 // Zero dimension empty.
 bool
-test02() {
+zero_dimensional_empty_contains_no_integer_point() {
 
   Grid gr(0, EMPTY);
 
@@ -51,7 +51,7 @@ test02() {
 
 // Zero dimension universe.
 bool
-test03() {
+zero_dimensional_universe_contains_integer_point() {
   Grid gr(0);
 
   bool ok = (gr.contains_integer_point());
@@ -63,7 +63,7 @@ test03() {
 
 // Point.
 bool
-test04() {
+integral_singleton_feasibility_is_representation_independent() {
   Variable A(0);
   Variable B(1);
 
@@ -95,7 +95,7 @@ test04() {
 
 // Line.
 bool
-test05() {
+rational_offset_line_has_no_integer_point() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -136,7 +136,7 @@ test05() {
 
 // Rectilinear.
 bool
-test06() {
+rational_rectilinear_lattice_has_no_integer_point() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -170,7 +170,7 @@ test06() {
 
 // Rectilinear with lines.
 bool
-test07() {
+rectilinear_lattice_with_line_contains_integer_point() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -205,7 +205,7 @@ test07() {
 
 // Skew.
 bool
-test08() {
+skew_lattice_contains_integer_point() {
   Variable A(0);
   Variable B(1);
 
@@ -239,7 +239,7 @@ test08() {
 
 // Empty.
 bool
-test09() {
+inconsistent_equalities_exclude_integer_points() {
   Variable A(0);
 
   Grid gr(3);
@@ -254,7 +254,7 @@ test09() {
 }
 
 bool
-test10() {
+integer_feasibility_query_preserves_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -274,7 +274,7 @@ test10() {
 
 // Integer feasibility is a Diophantine condition, not point-coordinate rounding.
 bool
-test11() {
+scalar_integer_feasibility_obeys_diophantine_residues() {
   Variable A(0);
   const struct {
     int numerator;
@@ -299,7 +299,7 @@ test11() {
 
 // Compatible coprime residues have the integer witness (2,1).
 bool
-test12() {
+coprime_shared_parameter_residues_admit_integer_witness() {
   Variable A(0);
   Variable B(1);
   Grid source(2, EMPTY);
@@ -321,7 +321,7 @@ test12() {
 
 // Each coordinate attains integers, but A-B=1/2 excludes an integer tuple.
 bool
-test13() {
+incompatible_coordinate_parities_exclude_integer_tuple() {
   Variable A(0);
   Variable B(1);
   Grid source(2, EMPTY);
@@ -342,7 +342,7 @@ test13() {
 
 // Free continuous support can supply integrality, but not change a fixed sum.
 bool
-test14() {
+continuous_support_preserves_fixed_sum_integrality_obstruction() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -369,7 +369,7 @@ test14() {
 
 // New congruences after cached generators distinguish half, odd, and no points.
 bool
-test15() {
+pending_congruences_distinguish_half_odd_and_empty_lattices() {
   Variable A(0);
   Variable B(1);
   Grid source(2, EMPTY);
@@ -402,7 +402,7 @@ test15() {
 
 // On a rational line, gcd(3,2)=1 makes 3*A-2*B integral sufficient.
 bool
-test16() {
+rational_line_integer_feasibility_uses_coprime_normal() {
   Variable A(0);
   Variable B(1);
   const struct {
@@ -437,20 +437,20 @@ test16() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
+  DO_TEST(empty_grid_contains_no_integer_point);
+  DO_TEST(zero_dimensional_empty_contains_no_integer_point);
+  DO_TEST(zero_dimensional_universe_contains_integer_point);
+  DO_TEST(integral_singleton_feasibility_is_representation_independent);
+  DO_TEST(rational_offset_line_has_no_integer_point);
+  DO_TEST(rational_rectilinear_lattice_has_no_integer_point);
+  DO_TEST(rectilinear_lattice_with_line_contains_integer_point);
+  DO_TEST(skew_lattice_contains_integer_point);
+  DO_TEST(inconsistent_equalities_exclude_integer_points);
+  DO_TEST(integer_feasibility_query_preserves_grid);
+  DO_TEST(scalar_integer_feasibility_obeys_diophantine_residues);
+  DO_TEST(coprime_shared_parameter_residues_admit_integer_witness);
+  DO_TEST(incompatible_coordinate_parities_exclude_integer_tuple);
+  DO_TEST(continuous_support_preserves_fixed_sum_integrality_obstruction);
+  DO_TEST(pending_congruences_distinguish_half_odd_and_empty_lattices);
+  DO_TEST(rational_line_integer_feasibility_uses_coprime_normal);
 END_MAIN

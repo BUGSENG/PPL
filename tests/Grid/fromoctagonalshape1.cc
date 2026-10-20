@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+octagon_conversion_retains_affine_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -48,7 +48,7 @@ test01() {
 }
 
 bool
-test02() {
+inconsistent_octagon_converts_to_empty_grid() {
   Variable A(0);
 
   Constraint_System cs;
@@ -70,6 +70,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(octagon_conversion_retains_affine_equality);
+  DO_TEST(inconsistent_octagon_converts_to_empty_grid);
 END_MAIN

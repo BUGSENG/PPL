@@ -25,7 +25,7 @@ namespace {
 
 // Simplest expression.
 bool
-test01() {
+constant_equality_and_modular_preimages() {
   Variable A(0);
   Variable B(1);
 
@@ -64,7 +64,7 @@ test01() {
 
 // Simple expression, including positive modulus.
 bool
-test02() {
+constant_preimage_with_positive_modulus() {
   Variable A(0);
   Variable B(1);
 
@@ -103,7 +103,7 @@ test02() {
 
 // Simple expression, including negative modulus.
 bool
-test03() {
+translated_preimage_with_negative_modulus() {
   Variable A(0);
   Variable B(1);
 
@@ -144,7 +144,7 @@ test03() {
 
 // Simple expression, with denominator.
 bool
-test04() {
+rational_equality_and_modular_preimages() {
   Variable A(0);
   Variable B(1);
 
@@ -185,7 +185,7 @@ test04() {
 
 // Negative denominator.
 bool
-test05() {
+negative_denominator_equality_and_modular_preimages() {
   Variable A(0);
   Variable B(1);
 
@@ -226,7 +226,7 @@ test05() {
 
 // Expression of many variables.
 bool
-test06() {
+multivariable_modular_preimage_combines_periods() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -256,7 +256,7 @@ test06() {
 
 // Equality expression.
 bool
-test07() {
+zero_modulus_preimage_matches_affine_preimage() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -285,7 +285,7 @@ test07() {
 
 // Empty grid.
 bool
-test08() {
+modular_preimage_preserves_marked_empty_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -308,7 +308,7 @@ test08() {
 
 // Empty with congruences.
 bool
-test09() {
+modular_preimage_preserves_latent_empty_grid() {
   Variable A(0);
 
   Grid gr(1);
@@ -331,7 +331,7 @@ test09() {
 
 // Universe.
 bool
-test10() {
+modular_translation_preimage_preserves_universe() {
   Variable A(0);
 
   Grid gr(1);
@@ -352,7 +352,7 @@ test10() {
 
 // Zero denominator.
 bool
-test11() {
+modular_preimage_rejects_zero_denominator() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -375,7 +375,7 @@ test11() {
 
 // Expression of a greater space dimension than the grid.
 bool
-test12() {
+modular_preimage_rejects_oversized_expression() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -399,7 +399,7 @@ test12() {
 
 // Variable of a greater space dimension than the grid.
 bool
-test13() {
+modular_preimage_rejects_oversized_target() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -424,7 +424,7 @@ test13() {
 // Expression with a 0 modulus, where the variable occurs in
 // the expression.
 bool
-test14() {
+self_referential_equality_preimage_restores_coupled_parameters() {
   Variable A(0);
   Variable B(1);
 
@@ -453,7 +453,7 @@ test14() {
 // Expression with a negative modulus, where the variable occurs in
 // the expression.
 bool
-test15() {
+self_referential_modular_preimage_with_negative_modulus() {
   Variable A(0);
   Variable B(1);
 
@@ -479,10 +479,10 @@ test15() {
   return ok;
 }
 
-// Test similar to test01 in
+// Test similar to strict_self_referential_preimage_matches_projection in
 // tests/Polyhedron/generalizedaffinepreimage2.cc
 bool
-test16() {
+modular_self_shift_preimage_matches_temporary_dimension_construction() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -518,7 +518,7 @@ test16() {
 // The right hand side has lower dimension than the overwritten variable.
 // C' = (A - 1)/2 modulo 3 and C' = 1 require A = 3 modulo 6.
 bool
-test17() {
+lower_dimensional_rhs_preimage_preserves_target_congruence() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -544,7 +544,7 @@ test17() {
 // The input is nonempty, but C' = A/2 modulo 1 is incompatible with
 // an even A and C' = 1/2.  Forgetting C must not make the result nonempty.
 bool
-test18() {
+incompatible_target_residue_makes_modular_preimage_empty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -567,7 +567,7 @@ test18() {
 // With D = 7, C' = (A + D - 1)/2 modulo 3 and C' = 1
 // require A = -4 modulo 6; B and D keep their fixed values.
 bool
-test19() {
+higher_dimensional_rhs_preimage_preserves_fixed_frame() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -963,25 +963,25 @@ grid_successive_modular_preimages_combine_rational_steps_without_owner_aliases()
 
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
+  DO_TEST(constant_equality_and_modular_preimages);
+  DO_TEST(constant_preimage_with_positive_modulus);
+  DO_TEST(translated_preimage_with_negative_modulus);
+  DO_TEST(rational_equality_and_modular_preimages);
+  DO_TEST(negative_denominator_equality_and_modular_preimages);
+  DO_TEST(multivariable_modular_preimage_combines_periods);
+  DO_TEST(zero_modulus_preimage_matches_affine_preimage);
+  DO_TEST(modular_preimage_preserves_marked_empty_grid);
+  DO_TEST(modular_preimage_preserves_latent_empty_grid);
+  DO_TEST(modular_translation_preimage_preserves_universe);
+  DO_TEST(modular_preimage_rejects_zero_denominator);
+  DO_TEST(modular_preimage_rejects_oversized_expression);
+  DO_TEST(modular_preimage_rejects_oversized_target);
+  DO_TEST(self_referential_equality_preimage_restores_coupled_parameters);
+  DO_TEST(self_referential_modular_preimage_with_negative_modulus);
+  DO_TEST(modular_self_shift_preimage_matches_temporary_dimension_construction);
+  DO_TEST(lower_dimensional_rhs_preimage_preserves_target_congruence);
+  DO_TEST(incompatible_target_residue_makes_modular_preimage_empty);
+  DO_TEST(higher_dimensional_rhs_preimage_preserves_fixed_frame);
   DO_TEST(grid_preimage_rejects_bad_variable_and_expression_contracts);
   DO_TEST(grid_preimage_rejects_modulated_inequalities_on_nonempty_inputs);
   DO_TEST(grid_preimage_has_literal_integer_periods_and_rational_singletons);

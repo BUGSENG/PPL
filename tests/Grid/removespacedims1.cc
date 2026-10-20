@@ -27,7 +27,7 @@ namespace {
 
 // Simple grid.
 bool
-test01() {
+remove_coordinate_from_relational_integral_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -53,7 +53,7 @@ test01() {
 
 // Empty grid.
 bool
-test02() {
+coordinate_removal_preserves_empty_grid() {
   Variable B(1);
 
   Grid gr(4, EMPTY);
@@ -75,7 +75,7 @@ test02() {
 
 // Universe grid.
 bool
-test03() {
+coordinate_removal_preserves_universe() {
   Variable C(2);
   Variable D(3);
 
@@ -98,7 +98,7 @@ test03() {
 
 // From generators.
 bool
-test04() {
+remove_coordinates_from_generator_lattice() {
   Variable A(0);
   Variable B(1);
 
@@ -129,7 +129,7 @@ test04() {
 
 // From congruences.
 bool
-test05() {
+remove_coordinates_from_congruence_lattice() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -166,7 +166,7 @@ test05() {
 
 // Variable set includes first dimension.
 bool
-test06() {
+coordinate_removal_including_first_variable_reindexes_residue() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -194,7 +194,7 @@ test06() {
 
 // The resulting grid contains a parameter that is all zeros.
 bool
-test07() {
+projection_discards_zero_image_parameter() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -223,7 +223,7 @@ test07() {
 
 // The resulting grid contains a line that is all zeros.
 bool
-test08() {
+projection_discards_zero_image_line() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -253,7 +253,7 @@ test08() {
 
 // Empty variable set.
 bool
-test09() {
+empty_dimension_selection_preserves_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -280,7 +280,7 @@ test09() {
 
 // Zero dimension universe resulting grid.
 bool
-test10() {
+removing_all_coordinates_yields_zero_dimensional_universe() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -310,7 +310,7 @@ test10() {
 
 // Space dimension exception.
 bool
-test11() {
+coordinate_removal_rejects_out_of_range_variable() {
   Variable B(1);
 
   Grid gr(1, EMPTY);
@@ -418,17 +418,17 @@ generator_projection_periods() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(remove_coordinate_from_relational_integral_grid);
+  DO_TEST(coordinate_removal_preserves_empty_grid);
+  DO_TEST(coordinate_removal_preserves_universe);
+  DO_TEST(remove_coordinates_from_generator_lattice);
+  DO_TEST(remove_coordinates_from_congruence_lattice);
+  DO_TEST(coordinate_removal_including_first_variable_reindexes_residue);
+  DO_TEST(projection_discards_zero_image_parameter);
+  DO_TEST(projection_discards_zero_image_line);
+  DO_TEST(empty_dimension_selection_preserves_grid);
+  DO_TEST(removing_all_coordinates_yields_zero_dimensional_universe);
+  DO_TEST(coordinate_removal_rejects_out_of_range_variable);
   DO_TEST(fractional_correlated_projection);
   DO_TEST(sparse_fractional_projection);
   DO_TEST(generator_projection_periods);

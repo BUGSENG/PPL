@@ -27,7 +27,7 @@ namespace {
 
 // Universe and empty grid.
 bool
-test01() {
+integer_restriction_preserves_empty_and_integralizes_universe() {
   Variable A(0);
 
   Grid gr1(1);
@@ -47,7 +47,7 @@ test01() {
 
 // 0-dimension grids.
 bool
-test02() {
+integer_restriction_preserves_zero_dimensional_grids() {
   Grid gr1(0);
 
   Grid gr2(0, EMPTY);
@@ -63,7 +63,7 @@ test02() {
 
 // Non-relational test.
 bool
-test03() {
+integer_restriction_strengthens_scalar_periods() {
   Variable A(0);
 
   Grid gr1(1);
@@ -85,7 +85,7 @@ test03() {
 }
 
 bool
-test04() {
+integer_restriction_strengthens_independent_coordinate_periods() {
   Variable A(0);
   Variable B(1);
 
@@ -111,7 +111,7 @@ test04() {
 }
 
 bool
-test05() {
+integer_restriction_preserves_odd_coordinate_lattice() {
   Variable A(0);
   Variable B(1);
 
@@ -130,7 +130,7 @@ test05() {
 }
 
 bool
-test06() {
+integer_restriction_of_rational_relational_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -157,7 +157,7 @@ test06() {
 
 // Universe and empty grid with variable set A.
 bool
-test07() {
+selected_integer_restriction_integralizes_universe_axis() {
   Variable A(0);
 
   Grid gr1(1);
@@ -181,7 +181,7 @@ test07() {
 // 0-dimension grids with empty variable set.
 
 bool
-test08() {
+empty_selection_preserves_zero_dimensional_grids() {
   Grid gr1(0);
 
   Grid gr2(0, EMPTY);
@@ -199,7 +199,7 @@ test08() {
 
 // Non-relational test with variable set A.
 bool
-test09() {
+selected_integer_restriction_strengthens_scalar_periods() {
   Variable A(0);
 
   Grid gr1(1);
@@ -225,7 +225,7 @@ test09() {
 
 // Non-relational test with variable set A.
 bool
-test10() {
+selected_integer_restriction_preserves_unselected_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -253,7 +253,7 @@ test10() {
 
 // Non-relational test with variable set A.
 bool
-test11() {
+selected_integrality_keeps_odd_unselected_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -276,7 +276,7 @@ test11() {
 
 // Relational test with variable set {A, C}.
 bool
-test12() {
+sparse_integrality_restricts_rational_relational_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -305,7 +305,7 @@ test12() {
 
 // Scalar residues are solved in the parameter, rather than by rounding points.
 bool
-test13() {
+scalar_integer_restriction_solves_parameter_residue() {
   Variable A(0);
   const Complexity_Class modes[] = {
     POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY, ANY_COMPLEXITY
@@ -350,7 +350,7 @@ test13() {
 
 // The shared parameter satisfies n == 1 (mod 2) and n == 1 (mod 3).
 bool
-test14() {
+shared_parameter_integer_restriction_combines_coprime_residues() {
   Variable A(0);
   Variable B(1);
   Grid source(2, EMPTY);
@@ -391,7 +391,7 @@ test14() {
 
 // Each coordinate can be integral separately, but their parities conflict.
 bool
-test15() {
+incompatible_coordinate_parities_make_integer_restriction_empty() {
   Variable A(0);
   Variable B(1);
   Grid source(2, EMPTY);
@@ -417,7 +417,7 @@ test15() {
 
 // Integrality changes continuous support into an integer lattice.
 bool
-test16() {
+integer_restriction_turns_continuous_support_into_lattice() {
   Variable A(0);
   Variable B(1);
   Grid source(2, EMPTY);
@@ -446,7 +446,7 @@ test16() {
 
 // A sparse variable selection must preserve the unselected frame.
 bool
-test17() {
+sparse_integer_selection_preserves_unselected_frame() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -474,7 +474,7 @@ test17() {
 
 // Pending compatible and incompatible congruences after both caches exist.
 bool
-test18() {
+pending_congruences_change_integer_restriction_feasibility() {
   Variable A(0);
   Variable B(1);
   Grid source(2, EMPTY);
@@ -498,7 +498,7 @@ test18() {
 
 // Empty selections are identities; invalid selections throw even on emptiness.
 bool
-test19() {
+empty_integer_selection_is_identity_and_invalid_selection_throws() {
   Variable A(0);
   Variable B(1);
   Grid source(1, EMPTY);
@@ -531,7 +531,7 @@ test19() {
 
 // Two independent parameters: n == 1 (mod 6), and m must be even.
 bool
-test20() {
+independent_parameter_restrictions_commute() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -558,24 +558,24 @@ test20() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(integer_restriction_preserves_empty_and_integralizes_universe);
+  DO_TEST(integer_restriction_preserves_zero_dimensional_grids);
+  DO_TEST(integer_restriction_strengthens_scalar_periods);
+  DO_TEST(integer_restriction_strengthens_independent_coordinate_periods);
+  DO_TEST(integer_restriction_preserves_odd_coordinate_lattice);
+  DO_TEST(integer_restriction_of_rational_relational_grid);
+  DO_TEST(selected_integer_restriction_integralizes_universe_axis);
+  DO_TEST(empty_selection_preserves_zero_dimensional_grids);
+  DO_TEST(selected_integer_restriction_strengthens_scalar_periods);
+  DO_TEST(selected_integer_restriction_preserves_unselected_coordinate);
+  DO_TEST(selected_integrality_keeps_odd_unselected_coordinate);
+  DO_TEST(sparse_integrality_restricts_rational_relational_grid);
+  DO_TEST(scalar_integer_restriction_solves_parameter_residue);
+  DO_TEST(shared_parameter_integer_restriction_combines_coprime_residues);
+  DO_TEST(incompatible_coordinate_parities_make_integer_restriction_empty);
+  DO_TEST(integer_restriction_turns_continuous_support_into_lattice);
+  DO_TEST(sparse_integer_selection_preserves_unselected_frame);
+  DO_TEST(pending_congruences_change_integer_restriction_feasibility);
+  DO_TEST(empty_integer_selection_is_identity_and_invalid_selection_throws);
+  DO_TEST(independent_parameter_restrictions_commute);
 END_MAIN

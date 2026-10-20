@@ -27,7 +27,7 @@ namespace {
 
 // Compare a grid to one that is more constrained (due to equalities).
 bool
-test01() {
+certificate_orders_additional_affine_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -55,7 +55,7 @@ test01() {
 // Compare a grid to one that is more constrained (due to proper
 // congruences).
 bool
-test02() {
+certificate_compares_grid_with_additional_proper_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -80,7 +80,7 @@ test02() {
 
 // Compare a grid to an equally constrained one.
 bool
-test03() {
+equally_constrained_grid_does_not_stabilize_certificate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -109,7 +109,7 @@ test03() {
 
 // Compare a grid to one that is less constrained (due to equalities).
 bool
-test04() {
+removing_equalities_stabilizes_grid_certificate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -136,7 +136,7 @@ test04() {
 // Compare a grid to one that is less constrained (due to proper
 // congruences).
 bool
-test05() {
+removing_proper_congruences_stabilizes_grid_certificate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -167,7 +167,7 @@ test05() {
 
 // Compare certificates for zero dimension universe grids.
 bool
-test06() {
+zero_dimensional_universe_certificates_compare_equal() {
   Grid gr1(0);
 
   Grid_Certificate grc1(gr1);
@@ -187,7 +187,7 @@ test06() {
 // Compare a grid to one that is more constrained, where the minimized
 // generators are used for the comparison.
 bool
-test07() {
+certificate_comparison_uses_minimized_generators() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -217,11 +217,11 @@ test07() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(certificate_orders_additional_affine_equalities);
+  DO_TEST(certificate_compares_grid_with_additional_proper_congruences);
+  DO_TEST(equally_constrained_grid_does_not_stabilize_certificate);
+  DO_TEST(removing_equalities_stabilizes_grid_certificate);
+  DO_TEST(removing_proper_congruences_stabilizes_grid_certificate);
+  DO_TEST(zero_dimensional_universe_certificates_compare_equal);
+  DO_TEST(certificate_comparison_uses_minimized_generators);
 END_MAIN

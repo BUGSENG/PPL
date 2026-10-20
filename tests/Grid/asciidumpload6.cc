@@ -33,7 +33,7 @@ namespace {
 
 // Load the result of a dump.
 bool
-test01() {
+roundtrip_grid_generator_system() {
   const char* my_file = "ascii_dump_load6.dat";
   Variable A(0);
   Variable B(1);
@@ -60,7 +60,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_generator_system_with_invalid_row_count() {
   const char* my_file = "ascii_dump_load6.dat";
   Variable A(0);
 
@@ -78,7 +78,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_truncated_generator_system_header() {
   const char* my_file = "ascii_dump_load6.dat";
   Variable A(0);
 
@@ -96,7 +96,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_generator_system_with_invalid_column_count() {
   const char* my_file = "ascii_dump_load6.dat";
   Variable A(0);
 
@@ -114,7 +114,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_generator_system_with_unknown_row_kind() {
   const char* my_file = "ascii_dump_load6.dat";
   Variable A(0);
 
@@ -135,9 +135,9 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(roundtrip_grid_generator_system);
+  DO_TEST(reject_generator_system_with_invalid_row_count);
+  DO_TEST(reject_truncated_generator_system_header);
+  DO_TEST(reject_generator_system_with_invalid_column_count);
+  DO_TEST(reject_generator_system_with_unknown_row_kind);
 END_MAIN

@@ -25,7 +25,7 @@ namespace {
 
 // Empty.
 bool
-test01() {
+empty_grid_is_bounded() {
   Grid gr(7, EMPTY);
 
   bool ok = (gr.is_bounded());
@@ -37,7 +37,7 @@ test01() {
 
 // Zero dimension empty.
 bool
-test02() {
+zero_dimensional_empty_grid_is_bounded() {
   Grid gr(0, EMPTY);
 
   bool ok = (gr.is_bounded());
@@ -49,7 +49,7 @@ test02() {
 
 // Zero dimension universe.
 bool
-test03() {
+zero_dimensional_universe_is_bounded() {
   Grid gr(0);
 
   bool ok = (gr.is_bounded());
@@ -61,7 +61,7 @@ test03() {
 
 // Point.
 bool
-test04() {
+singleton_boundedness_is_representation_independent() {
   Variable A(0);
   Variable B(1);
 
@@ -91,7 +91,7 @@ test04() {
 
 // Line.
 bool
-test05() {
+line_is_unbounded_in_every_representation() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -124,7 +124,7 @@ test05() {
 
 // Rectilinear.
 bool
-test06() {
+rectilinear_lattice_is_unbounded() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -158,7 +158,7 @@ test06() {
 
 // Rectilinear with lines.
 bool
-test07() {
+rectilinear_lattice_with_line_is_unbounded() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -193,7 +193,7 @@ test07() {
 
 // Skew.
 bool
-test08() {
+skew_lattice_is_unbounded() {
   Variable A(0);
   Variable B(1);
 
@@ -227,7 +227,7 @@ test08() {
 
 // Skew with lines.
 bool
-test09() {
+skew_lattice_with_line_is_unbounded() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -263,7 +263,7 @@ test09() {
 
 // Plane.
 bool
-test10() {
+embedded_plane_is_unbounded() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -299,7 +299,7 @@ test10() {
 
 // Point in 6D.
 bool
-test11() {
+six_dimensional_singleton_is_bounded() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -337,7 +337,7 @@ test11() {
 
 // A single point, duplicated.
 bool
-test12() {
+duplicate_points_still_form_bounded_singleton() {
   Variable A(0);
   Variable B(1);
 
@@ -354,7 +354,7 @@ test12() {
 
 // A parameter that comes first in the generator system.
 bool
-test13() {
+leading_parameter_makes_grid_unbounded() {
   Variable A(0);
   Variable B(1);
 
@@ -374,17 +374,17 @@ test13() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST(empty_grid_is_bounded);
+  DO_TEST(zero_dimensional_empty_grid_is_bounded);
+  DO_TEST(zero_dimensional_universe_is_bounded);
+  DO_TEST(singleton_boundedness_is_representation_independent);
+  DO_TEST(line_is_unbounded_in_every_representation);
+  DO_TEST(rectilinear_lattice_is_unbounded);
+  DO_TEST(rectilinear_lattice_with_line_is_unbounded);
+  DO_TEST(skew_lattice_is_unbounded);
+  DO_TEST(skew_lattice_with_line_is_unbounded);
+  DO_TEST(embedded_plane_is_unbounded);
+  DO_TEST(six_dimensional_singleton_is_bounded);
+  DO_TEST(duplicate_points_still_form_bounded_singleton);
+  DO_TEST(leading_parameter_makes_grid_unbounded);
 END_MAIN

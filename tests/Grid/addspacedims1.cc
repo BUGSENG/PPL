@@ -23,7 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 // From congruences, adding to both congruences and generators.
 static bool
-test01() {
+embed_dimensions_with_both_representations_current() {
   Variable A(0);
   Variable C(2);
   Variable E(4);
@@ -51,7 +51,7 @@ test01() {
 
 // An empty grid.
 static bool
-test02() {
+embedding_dimensions_preserves_empty_grid() {
   Grid gr(2, EMPTY);
 
   print_congruences(gr, "*** gr ***");
@@ -69,7 +69,7 @@ test02() {
 
 // A universe grid.
 static bool
-test03() {
+embedding_dimensions_preserves_universe() {
   Grid gr(1);
 
   print_congruences(gr, "*** gr ***");
@@ -87,7 +87,7 @@ test03() {
 
 // From generators.
 static bool
-test04() {
+embed_dimensions_from_point_generators() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -120,7 +120,7 @@ test04() {
 // From congruences, where dimensions are only added to the grid's
 // congruence system.
 static bool
-test05() {
+embed_dimensions_with_only_congruences_current() {
   Variable A(0);
   Variable C(2);
   Variable E(4);
@@ -151,7 +151,7 @@ test05() {
 
 // Space dimension exception.
 static bool
-test06() {
+embedding_dimensions_rejects_capacity_overflow() {
   Grid gr(10);
 
   try {
@@ -168,7 +168,7 @@ test06() {
 
 // Zero dimension universe grid.
 static bool
-test07() {
+embed_zero_dimensional_universe_as_universe() {
   Grid gr(0);
 
   print_congruences(gr, "*** gr ***");
@@ -186,7 +186,7 @@ test07() {
 
 // Add to a grid which has minimized congruences.
 static bool
-test08() {
+embed_dimensions_with_minimized_congruences() {
   Variable A(0);
 
   Grid gr(2);
@@ -211,7 +211,7 @@ test08() {
 // Add to a grid which has out of date congruences and minimized
 // generators.
 static bool
-test09() {
+embed_dimensions_with_minimized_generators() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -240,7 +240,7 @@ test09() {
 
 // From congruences.
 static bool
-test10() {
+project_new_dimensions_to_zero_from_congruences() {
   Variable A(0);
   Variable C(2);
   Variable D(3);
@@ -271,7 +271,7 @@ test10() {
 
 // Empty grid.
 static bool
-test11() {
+projecting_new_dimensions_preserves_empty_grid() {
   Grid gr(2, EMPTY);
 
   print_generators(gr, "*** gr ***");
@@ -289,7 +289,7 @@ test11() {
 
 // Universe grid, compared to congruences.
 static bool
-test12() {
+projected_universe_has_zero_new_coordinate_congruences() {
   Grid gr(1);
 
   print_congruences(gr, "*** gr ***");
@@ -318,7 +318,7 @@ test12() {
 
 // Universe grid, compared to generators.
 static bool
-test13() {
+projected_universe_retains_original_generator_line() {
   Grid gr(1);
 
   print_generators(gr, "*** gr ***");
@@ -343,7 +343,7 @@ test13() {
 
 // From generators.
 static bool
-test14() {
+project_new_dimensions_to_zero_from_generators() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -379,7 +379,7 @@ test14() {
 // From generators, where dimensions are only added to the grid's
 // generator system.
 static bool
-test15() {
+project_dimensions_with_only_generators_current() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -417,7 +417,7 @@ test15() {
 
 // Space dimension exception.
 static bool
-test16() {
+projecting_new_dimensions_rejects_capacity_overflow() {
   Grid gr(10);
 
   try {
@@ -434,7 +434,7 @@ test16() {
 
 // Zero dimension universe grid.
 static bool
-test17() {
+project_zero_dimensional_universe_to_origin() {
   Grid gr(0);
 
   print_congruences(gr, "*** gr ***");
@@ -456,7 +456,7 @@ test17() {
 
 // Add to a grid which has minimized congruences.
 static bool
-test18() {
+project_dimensions_with_minimized_congruences() {
   Variable A(0);
   Variable B(1);
 
@@ -484,7 +484,7 @@ test18() {
 // Add to a grid which has out of date congruences and minimized
 // generators.
 static bool
-test19() {
+project_dimensions_with_minimized_generators() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -581,25 +581,25 @@ zero_dimension_project_composition_literal_origin() {
 }
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
+  DO_TEST(embed_dimensions_with_both_representations_current);
+  DO_TEST(embedding_dimensions_preserves_empty_grid);
+  DO_TEST(embedding_dimensions_preserves_universe);
+  DO_TEST(embed_dimensions_from_point_generators);
+  DO_TEST(embed_dimensions_with_only_congruences_current);
+  DO_TEST(embedding_dimensions_rejects_capacity_overflow);
+  DO_TEST(embed_zero_dimensional_universe_as_universe);
+  DO_TEST(embed_dimensions_with_minimized_congruences);
+  DO_TEST(embed_dimensions_with_minimized_generators);
+  DO_TEST(project_new_dimensions_to_zero_from_congruences);
+  DO_TEST(projecting_new_dimensions_preserves_empty_grid);
+  DO_TEST(projected_universe_has_zero_new_coordinate_congruences);
+  DO_TEST(projected_universe_retains_original_generator_line);
+  DO_TEST(project_new_dimensions_to_zero_from_generators);
+  DO_TEST(project_dimensions_with_only_generators_current);
+  DO_TEST(projecting_new_dimensions_rejects_capacity_overflow);
+  DO_TEST(project_zero_dimensional_universe_to_origin);
+  DO_TEST(project_dimensions_with_minimized_congruences);
+  DO_TEST(project_dimensions_with_minimized_generators);
   DO_TEST(zero_dimension_project_embed_empty_history);
   DO_TEST(zero_dimension_project_composition_literal_origin);
 END_MAIN

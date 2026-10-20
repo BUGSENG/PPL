@@ -25,7 +25,7 @@ namespace {
 
 // Two grids each with one point and two lines
 bool
-test01() {
+join_affine_plane_grids_from_points_and_lines() {
   Variable B(1);
   Variable C(2);
 
@@ -57,7 +57,7 @@ test01() {
 
 // Two universe grids.
 bool
-test02() {
+join_of_universes_is_universe() {
   Grid gr1(3);
   print_generators(gr1, "*** gr1 ***");
   Grid gr2(3);
@@ -76,7 +76,7 @@ test02() {
 
 // Second grid universe.
 bool
-test03() {
+joining_generator_grid_into_universe_preserves_universe() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -106,7 +106,7 @@ test03() {
 
 // Inserting a parameter.
 bool
-test04() {
+joining_parameter_generator_preserves_discrete_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -141,7 +141,7 @@ test04() {
 
 // Out-of-date generators in the first grid.
 bool
-test05() {
+join_updates_stale_left_generator_system() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -175,7 +175,7 @@ test05() {
 
 // Out-of-date generators in the second grid.
 bool
-test06() {
+join_updates_stale_right_generator_system() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -209,7 +209,7 @@ test06() {
 
 // Space dimension exception.
 bool
-test07() {
+grid_join_rejects_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -238,7 +238,7 @@ test07() {
 
 // Out-of-date generators in the first grid, which is empty.
 bool
-test08() {
+join_discovers_latent_empty_left_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -269,7 +269,7 @@ test08() {
 // Here there is an input and output version of each variable
 // A, B being input and A1, B1 the output.
 bool
-test09() {
+procedure_input_output_join_matches_documented_lattice_invariant() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -321,13 +321,13 @@ test09() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST_F8(test09);
+  DO_TEST(join_affine_plane_grids_from_points_and_lines);
+  DO_TEST(join_of_universes_is_universe);
+  DO_TEST(joining_generator_grid_into_universe_preserves_universe);
+  DO_TEST(joining_parameter_generator_preserves_discrete_axis);
+  DO_TEST(join_updates_stale_left_generator_system);
+  DO_TEST(join_updates_stale_right_generator_system);
+  DO_TEST(grid_join_rejects_dimension_mismatch);
+  DO_TEST(join_discovers_latent_empty_left_grid);
+  DO_TEST_F8(procedure_input_output_join_matches_documented_lattice_invariant);
 END_MAIN

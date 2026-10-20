@@ -38,7 +38,7 @@ public:
 
 // Public constructors.
 bool
-test01() {
+construct_and_copy_congruence_system() {
   Test_Congruence_System cgs0;
 
   print_congruences(cgs0, "*** cgs0 ***");
@@ -65,7 +65,7 @@ test01() {
 
 // operator=
 bool
-test02() {
+assign_congruence_system_preserves_rows() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -85,7 +85,7 @@ test02() {
 
 // space_dimension
 bool
-test03() {
+congruence_system_reports_ambient_dimension() {
   Variable A(3);
   Variable B(7);
   Variable C(4);
@@ -101,7 +101,7 @@ test03() {
 
 // clear
 bool
-test04() {
+clear_nonempty_congruence_system_resets_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -120,7 +120,7 @@ test04() {
 
 // insert
 bool
-test05() {
+inserted_periodic_rows_are_counted() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -140,7 +140,7 @@ test05() {
 
 // num_[non_]equalities
 bool
-test06() {
+count_zero_modulus_rows_separately_from_periodic_rows() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -160,7 +160,7 @@ test06() {
 
 // insert, including a row with all terms zero and an equality.
 bool
-test07() {
+count_zero_coefficient_rows_and_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -212,7 +212,7 @@ fails_to_satisfy(const Grid_Generator& g,
 
 // Divisor of 1.
 bool
-test08() {
+integral_generators_satisfy_congruence_systems() {
   Variable A(0);
   Variable B(1);
 
@@ -257,7 +257,7 @@ test08() {
 
 // Divisors greater than 1.
 bool
-test09() {
+rational_generators_satisfy_congruence_systems() {
   Variable A(0);
   Variable B(1);
 
@@ -302,7 +302,7 @@ test09() {
 
 // clear empty congruence system
 bool
-test10() {
+clear_empty_congruence_system_resets_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -322,14 +322,14 @@ test10() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(construct_and_copy_congruence_system);
+  DO_TEST(assign_congruence_system_preserves_rows);
+  DO_TEST(congruence_system_reports_ambient_dimension);
+  DO_TEST(clear_nonempty_congruence_system_resets_dimension);
+  DO_TEST(inserted_periodic_rows_are_counted);
+  DO_TEST(count_zero_modulus_rows_separately_from_periodic_rows);
+  DO_TEST(count_zero_coefficient_rows_and_equalities);
+  DO_TEST(integral_generators_satisfy_congruence_systems);
+  DO_TEST(rational_generators_satisfy_congruence_systems);
+  DO_TEST(clear_empty_congruence_system_resets_dimension);
 END_MAIN

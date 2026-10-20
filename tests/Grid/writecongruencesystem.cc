@@ -27,7 +27,7 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace {
 
 bool
-test01() {
+congruence_system_text_handles_true_false_and_regular_rows() {
   Variable A(0);
   Variable B(1);
 
@@ -56,6 +56,6 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(congruence_system_text_handles_true_false_and_regular_rows);
 END_MAIN
 

@@ -25,7 +25,7 @@ namespace {
 
 // Initially empty.
 bool
-test01() {
+congruence_widening_ignores_empty_previous_grid() {
   Variable A(0);
 
   Grid gr1(2, EMPTY);
@@ -50,7 +50,7 @@ test01() {
 
 // Empty after minimization.
 bool
-test02() {
+congruence_widening_discovers_empty_previous_grid() {
   Variable A(0);
 
   Grid gr1(1);
@@ -77,7 +77,7 @@ test02() {
 
 // Both empty.
 bool
-test03() {
+congruence_widening_preserves_both_empty_grids() {
   Variable A(0);
 
   Grid gr1(1);
@@ -103,7 +103,7 @@ test03() {
 
 // An equality that becomes a congruence.
 bool
-test04() {
+congruence_widening_drops_equality_that_became_periodic() {
   Variable A(0);
   Variable B(1);
 
@@ -132,7 +132,7 @@ test04() {
 
 // Keep all congruences.
 bool
-test05() {
+congruence_widening_preserves_stable_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -163,7 +163,7 @@ test05() {
 
 // Keep some congruences.
 bool
-test06() {
+congruence_widening_keeps_only_stable_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -197,7 +197,7 @@ test06() {
 
 // Already minimized.
 bool
-test07() {
+congruence_widening_reuses_minimized_systems() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -230,7 +230,7 @@ test07() {
 
 // Both universe.
 bool
-test08() {
+congruence_widening_preserves_universe_grids() {
   Grid gr1(5);
   Grid gr2(5);
 
@@ -251,7 +251,7 @@ test08() {
 
 // Widening when increasing to universe.
 bool
-test09() {
+congruence_widening_can_reach_universe() {
   Variable A(0);
 
   Grid gr1(4);
@@ -276,7 +276,7 @@ test09() {
 
 // Tokens.
 bool
-test10() {
+congruence_widening_consumes_postponement_token() {
   using namespace IO_Operators;
 
   Variable A(0);
@@ -308,7 +308,7 @@ test10() {
 
 // Zero dimension.
 bool
-test11() {
+congruence_widening_preserves_zero_dimensional_universe() {
   Grid gr1(0);
 
   print_congruences(gr1, "*** gr1 ***");
@@ -330,7 +330,7 @@ test11() {
 
 // First case of Example 8 in Section 6 of [BagnaraDHMZ05TR].
 bool
-test12() {
+congruence_widening_preserves_five_a_plus_b_integrality() {
   Variable A(0);
   Variable B(1);
 
@@ -360,7 +360,7 @@ test12() {
 
 // Second case in Example 8 in Section 6 of [BagnaraDHMZ05TR].
 bool
-test13() {
+congruence_widening_preserves_nine_a_plus_b_integrality() {
   Variable A(0);
   Variable B(1);
 
@@ -390,7 +390,7 @@ test13() {
 
 // First case in Example 9 in Section 6 of [BagnaraDHMZ05TR].
 bool
-test14() {
+congruence_widening_keeps_shared_coordinate_parity() {
   Variable A(0);
   Variable B(1);
 
@@ -420,7 +420,7 @@ test14() {
 
 // Second case in Example 9 in Section 6 of [BagnaraDHMZ05TR]
 bool
-test15() {
+congruence_widening_recognizes_equivalent_scaled_parity() {
   Variable A(0);
   Variable B(1);
 
@@ -450,7 +450,7 @@ test15() {
 
 // Congruences and equalities.
 bool
-test16() {
+congruence_widening_keeps_shared_difference_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -480,7 +480,7 @@ test16() {
 
 // From generators.
 bool
-test17() {
+congruence_widening_from_rational_generators() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -513,7 +513,7 @@ test17() {
 
 // Space dimension exception.
 bool
-test18() {
+congruence_widening_rejects_dimension_mismatch() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -544,7 +544,7 @@ test18() {
 
 // Minimizing the first congruence system finds the empty grid.
 bool
-test19() {
+congruence_widening_detects_empty_target_during_minimization() {
   Variable A(0);
 
   Grid gr1(3);
@@ -725,25 +725,25 @@ congruence_widening_is_stationary_across_equivalent_public_representations() {
 
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
+  DO_TEST(congruence_widening_ignores_empty_previous_grid);
+  DO_TEST(congruence_widening_discovers_empty_previous_grid);
+  DO_TEST(congruence_widening_preserves_both_empty_grids);
+  DO_TEST(congruence_widening_drops_equality_that_became_periodic);
+  DO_TEST(congruence_widening_preserves_stable_congruences);
+  DO_TEST(congruence_widening_keeps_only_stable_congruences);
+  DO_TEST(congruence_widening_reuses_minimized_systems);
+  DO_TEST(congruence_widening_preserves_universe_grids);
+  DO_TEST(congruence_widening_can_reach_universe);
+  DO_TEST(congruence_widening_consumes_postponement_token);
+  DO_TEST(congruence_widening_preserves_zero_dimensional_universe);
+  DO_TEST(congruence_widening_preserves_five_a_plus_b_integrality);
+  DO_TEST(congruence_widening_preserves_nine_a_plus_b_integrality);
+  DO_TEST(congruence_widening_keeps_shared_coordinate_parity);
+  DO_TEST(congruence_widening_recognizes_equivalent_scaled_parity);
+  DO_TEST(congruence_widening_keeps_shared_difference_equality);
+  DO_TEST(congruence_widening_from_rational_generators);
+  DO_TEST(congruence_widening_rejects_dimension_mismatch);
+  DO_TEST(congruence_widening_detects_empty_target_during_minimization);
   DO_TEST(congruence_widening_keeps_stationary_pivots_when_another_coordinate_is_free);
   DO_TEST(congruence_widening_keeps_a_stationary_affine_hull_without_periods);
   DO_TEST(congruence_widening_tokens_delay_period_loss_and_then_remain_stationary);

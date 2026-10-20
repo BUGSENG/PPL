@@ -25,7 +25,7 @@ namespace {
 
 // One dimension.
 bool
-test01() {
+one_dimensional_universe_reports_universe() {
   Grid gr(1);
 
   bool ok = (gr.is_universe());
@@ -38,7 +38,7 @@ test01() {
 // Many dimensions.
 
 bool
-test02() {
+multidimensional_universe_reports_universe() {
   Grid gr(6);
 
   bool ok = (gr.is_universe());
@@ -51,7 +51,7 @@ test02() {
 // Zero dimension universe.
 
 bool
-test03() {
+zero_dimensional_universe_reports_universe() {
   Grid gr(0);
 
   bool ok = (gr.is_universe());
@@ -64,7 +64,7 @@ test03() {
 // Zero dimension empty.
 
 bool
-test04() {
+zero_dimensional_empty_grid_is_not_universe() {
   Grid gr(0, EMPTY);
 
   bool ok = (!gr.is_universe());
@@ -77,7 +77,7 @@ test04() {
 // Empty grid.
 
 bool
-test05() {
+positive_dimensional_empty_grid_is_not_universe() {
   Grid gr(2, EMPTY);
 
   bool ok = (!gr.is_universe());
@@ -90,7 +90,7 @@ test05() {
 // Grid of congruences.
 
 bool
-test06() {
+proper_congruence_grid_is_not_universe() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -110,7 +110,7 @@ test06() {
 // Universe grid of congruences.
 
 bool
-test07() {
+tautological_constant_congruence_defines_universe() {
   Variable C(2);
 
   Congruence_System cgs;
@@ -128,7 +128,7 @@ test07() {
 // Grid of generators.
 
 bool
-test08() {
+single_point_generator_does_not_define_universe() {
   Variable A(0);
   Variable E(4);
 
@@ -146,7 +146,7 @@ test08() {
 
 // Universe grid of generators.
 bool
-test09() {
+independent_line_generators_define_universe() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -172,7 +172,7 @@ test09() {
 
 // Minimized congruences.
 bool
-test10() {
+minimized_proper_congruence_grid_is_not_universe() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -194,7 +194,7 @@ test10() {
 
 // Minimized universe congruences.
 bool
-test11() {
+minimized_zero_residue_constant_congruence_defines_universe() {
   Variable C(2);
 
   Congruence_System cgs;
@@ -214,7 +214,7 @@ test11() {
 
 // Minimized universe congruences.
 bool
-test12() {
+minimized_multiple_residue_constant_congruence_defines_universe() {
   Variable C(2);
 
   Congruence_System cgs;
@@ -235,7 +235,7 @@ test12() {
 // Universe after remove_space_dimensions.
 
 bool
-test13() {
+removing_constrained_dimension_yields_universe() {
   Variable A(0);
   Variable C(2);
 
@@ -262,7 +262,7 @@ test13() {
 // Empty from a simple constraint.
 
 bool
-test14() {
+trivial_constant_equality_defines_universe() {
   Variable C(2);
 
   Congruence_System cgs;
@@ -284,7 +284,7 @@ test14() {
 // determine that the grid is a strict subset of the universe.
 
 bool
-test15() {
+unminimized_fixed_coordinate_is_not_universe() {
   Variable A(0);
 
   Congruence_System cgs;
@@ -302,19 +302,19 @@ test15() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(one_dimensional_universe_reports_universe);
+  DO_TEST(multidimensional_universe_reports_universe);
+  DO_TEST(zero_dimensional_universe_reports_universe);
+  DO_TEST(zero_dimensional_empty_grid_is_not_universe);
+  DO_TEST(positive_dimensional_empty_grid_is_not_universe);
+  DO_TEST(proper_congruence_grid_is_not_universe);
+  DO_TEST(tautological_constant_congruence_defines_universe);
+  DO_TEST(single_point_generator_does_not_define_universe);
+  DO_TEST(independent_line_generators_define_universe);
+  DO_TEST(minimized_proper_congruence_grid_is_not_universe);
+  DO_TEST(minimized_zero_residue_constant_congruence_defines_universe);
+  DO_TEST(minimized_multiple_residue_constant_congruence_defines_universe);
+  DO_TEST(removing_constrained_dimension_yields_universe);
+  DO_TEST(trivial_constant_equality_defines_universe);
+  DO_TEST(unminimized_fixed_coordinate_is_not_universe);
 END_MAIN

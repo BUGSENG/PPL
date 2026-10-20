@@ -25,7 +25,7 @@ namespace {
 
 // Simple grids, one dimensions.
 bool
-test01() {
+intersect_coprime_scalar_residues() {
   Variable A(0);
 
   Congruence_System cgs1;
@@ -55,7 +55,7 @@ test01() {
 
 // Simple grids, many dimensions.
 bool
-test02() {
+intersect_independent_coordinate_periods() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -88,7 +88,7 @@ test02() {
 
 // First grid empty.
 bool
-test03() {
+empty_left_grid_annihilates_intersection() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -114,7 +114,7 @@ test03() {
 
 // Second grid empty.
 bool
-test04() {
+empty_right_grid_annihilates_intersection() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -140,7 +140,7 @@ test04() {
 
 // First grid universe.
 bool
-test05() {
+universe_left_grid_is_intersection_identity() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -169,7 +169,7 @@ test05() {
 
 // Second grid universe.
 bool
-test06() {
+universe_right_grid_is_intersection_identity() {
   Variable B(1);
   Variable C(2);
 
@@ -198,7 +198,7 @@ test06() {
 // Zero dimension grids.
 
 bool
-test07() {
+intersect_zero_dimensional_congruence_grids() {
   Congruence_System cgs;
   Linear_Expression le;
   cgs.insert((le %= le) / 1);   // (0 %= 0) / 1
@@ -221,7 +221,7 @@ test07() {
 
 // Many dimensioned grids from generators.
 bool
-test08() {
+intersect_generator_defined_multidimensional_grids() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -259,7 +259,7 @@ test08() {
 
 // Space dimension exception.
 bool
-test09() {
+grid_intersection_rejects_dimension_mismatch() {
   Grid gr1(1, EMPTY);
   gr1.add_grid_generator(grid_point());
 
@@ -279,7 +279,7 @@ test09() {
 
 // Both empty and both not in minimal form.
 bool
-test10() {
+intersection_discovers_both_grids_latently_empty() {
   Variable A(0);
   Grid gr1(1);
   gr1.add_congruence((A %= 1) / 2);
@@ -412,16 +412,16 @@ generator_congruence_intersection_history() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(intersect_coprime_scalar_residues);
+  DO_TEST(intersect_independent_coordinate_periods);
+  DO_TEST(empty_left_grid_annihilates_intersection);
+  DO_TEST(empty_right_grid_annihilates_intersection);
+  DO_TEST(universe_left_grid_is_intersection_identity);
+  DO_TEST(universe_right_grid_is_intersection_identity);
+  DO_TEST(intersect_zero_dimensional_congruence_grids);
+  DO_TEST(intersect_generator_defined_multidimensional_grids);
+  DO_TEST(grid_intersection_rejects_dimension_mismatch);
+  DO_TEST(intersection_discovers_both_grids_latently_empty);
   DO_TEST(fractional_crt_intersection);
   DO_TEST(relational_fractional_intersection);
   DO_TEST(incompatible_fractional_intersection);

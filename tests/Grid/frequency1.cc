@@ -28,7 +28,7 @@ namespace {
 
 // Universe and empty grid.
 bool
-test01() {
+universe_and_empty_grid_have_no_coordinate_frequency() {
   Variable A(0);
 
   Grid gr1(1);
@@ -53,7 +53,7 @@ test01() {
 
 // 0-dimension grids.
 bool
-test02() {
+zero_dimensional_universe_has_constant_frequency() {
   Grid gr1(0);
 
   Grid gr2(0, EMPTY);
@@ -77,7 +77,7 @@ test02() {
 
 // Non-relational test.
 bool
-test03() {
+integer_coordinate_has_unit_frequency() {
   Variable A(0);
 
   Grid gr(1);
@@ -95,7 +95,7 @@ test03() {
 }
 
 bool
-test04() {
+free_coordinate_has_no_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -113,7 +113,7 @@ test04() {
 }
 
 bool
-test05() {
+sum_of_integer_coordinates_has_unit_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -133,7 +133,7 @@ test05() {
 }
 
 bool
-test06() {
+integer_and_odd_coordinate_sum_has_even_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -153,7 +153,7 @@ test06() {
 }
 
 bool
-test07() {
+weighted_odd_coordinate_sum_keeps_even_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -173,7 +173,7 @@ test07() {
 }
 
 bool
-test08() {
+rational_coordinate_frequency_has_fractional_period() {
   Variable A(0);
   Variable B(1);
 
@@ -194,7 +194,7 @@ test08() {
 }
 
 bool
-test09() {
+shifted_weighted_odd_coordinates_have_even_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -215,7 +215,7 @@ test09() {
 }
 
 bool
-test10() {
+relational_generator_frequency_preserves_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -244,7 +244,7 @@ test10() {
 }
 
 bool
-test11() {
+fixed_rational_coordinate_has_zero_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -268,7 +268,7 @@ test11() {
 }
 
 bool
-test12() {
+fixed_zero_coordinate_has_zero_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -288,7 +288,7 @@ test12() {
 }
 
 bool
-test13() {
+origin_coordinate_has_zero_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -308,7 +308,7 @@ test13() {
 }
 
 bool
-test14() {
+coupled_parity_congruence_gives_even_coordinate_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -611,20 +611,20 @@ bool frequency_dimension_rejections_and_empty_constant_queries_obey_output_contr
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(universe_and_empty_grid_have_no_coordinate_frequency);
+  DO_TEST(zero_dimensional_universe_has_constant_frequency);
+  DO_TEST(integer_coordinate_has_unit_frequency);
+  DO_TEST(free_coordinate_has_no_frequency);
+  DO_TEST(sum_of_integer_coordinates_has_unit_frequency);
+  DO_TEST(integer_and_odd_coordinate_sum_has_even_frequency);
+  DO_TEST(weighted_odd_coordinate_sum_keeps_even_frequency);
+  DO_TEST(rational_coordinate_frequency_has_fractional_period);
+  DO_TEST(shifted_weighted_odd_coordinates_have_even_frequency);
+  DO_TEST(relational_generator_frequency_preserves_grid);
+  DO_TEST(fixed_rational_coordinate_has_zero_frequency);
+  DO_TEST(fixed_zero_coordinate_has_zero_frequency);
+  DO_TEST(origin_coordinate_has_zero_frequency);
+  DO_TEST(coupled_parity_congruence_gives_even_coordinate_frequency);
   DO_TEST(frequency_coprime_parameter_denominators);
   DO_TEST(frequency_annihilated_line_and_parameter_support);
   DO_TEST(frequency_redundant_reflected_basis_gcd);

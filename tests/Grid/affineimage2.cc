@@ -25,7 +25,7 @@ namespace {
 
 // Denominator, with generators having a variety of divisors.
 bool
-test01() {
+affine_denominator_updates_every_generator_divisor() {
   Variable A(0);
   Variable B(1);
 
@@ -56,7 +56,7 @@ test01() {
 
 // Negative denominator.
 bool
-test02() {
+negative_denominator_maps_singleton_to_rational_point() {
   Variable A(0);
   Variable B(1);
 
@@ -79,7 +79,7 @@ test02() {
 
 // Empty grid.
 bool
-test03() {
+affine_image_preserves_empty_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -100,7 +100,7 @@ test03() {
 
 // Shift a rectilinear pointed grid along A.
 bool
-test04() {
+translation_shifts_rectilinear_lattice_residue() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -126,7 +126,7 @@ test04() {
 
 // Slant a rectilinear pointed grid along A == B.
 bool
-test05() {
+shear_couples_rectilinear_lattice_coordinates() {
   Variable A(0);
   Variable B(1);
 
@@ -152,7 +152,7 @@ test05() {
 
 // Compress a rectilinear pointed grid to a line of points.
 bool
-test06() {
+coordinate_copy_compresses_lattice_to_diagonal() {
   Variable A(0);
   Variable B(1);
 
@@ -178,7 +178,7 @@ test06() {
 
 // Zero denominator.
 bool
-test07() {
+affine_image_rejects_zero_denominator() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -201,7 +201,7 @@ test07() {
 
 // Expression of a greater space dimension than the grid.
 bool
-test08() {
+affine_image_rejects_oversized_expression() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -225,7 +225,7 @@ test08() {
 
 // Variable of a greater space dimension than the grid.
 bool
-test09() {
+affine_image_rejects_oversized_target_variable() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -249,7 +249,7 @@ test09() {
 
 // Based on an example in a paper by Muller-Olm and Seidl in SAS 2005
 bool
-test10() {
+procedure_iteration_matches_muller_olm_seidl_lattice() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -294,7 +294,7 @@ test10() {
 
 // Example from Muller-Olm and Seidl SAS 2005 paper
 bool
-test11() {
+affine_iteration_matches_join_of_generator_states() {
 
   Variable A(0);
   Variable B(1);
@@ -333,7 +333,7 @@ test11() {
 
 // Example from Muller-Olm and Seidl ESOP 2005 paper
 bool
-test12() {
+large_period_affine_iteration_matches_generator_join() {
 
   Variable A(0);
   Variable B(1);
@@ -381,16 +381,16 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST_F16(test10);
-  DO_TEST_F32(test11);
-  DO_TEST_F64(test12);
+  DO_TEST(affine_denominator_updates_every_generator_divisor);
+  DO_TEST(negative_denominator_maps_singleton_to_rational_point);
+  DO_TEST(affine_image_preserves_empty_grid);
+  DO_TEST(translation_shifts_rectilinear_lattice_residue);
+  DO_TEST(shear_couples_rectilinear_lattice_coordinates);
+  DO_TEST(coordinate_copy_compresses_lattice_to_diagonal);
+  DO_TEST(affine_image_rejects_zero_denominator);
+  DO_TEST(affine_image_rejects_oversized_expression);
+  DO_TEST(affine_image_rejects_oversized_target_variable);
+  DO_TEST_F16(procedure_iteration_matches_muller_olm_seidl_lattice);
+  DO_TEST_F32(affine_iteration_matches_join_of_generator_states);
+  DO_TEST_F64(large_period_affine_iteration_matches_generator_join);
 END_MAIN

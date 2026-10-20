@@ -25,7 +25,7 @@ namespace {
 
 // add_constraint
 bool
-test01() {
+add_equality_as_zero_modulus_congruence() {
 
   Variable A(0);
   Variable B(1);
@@ -47,7 +47,7 @@ test01() {
 
 // Add an NNC constraint with add_constraint.
 bool
-test02() {
+add_equality_from_nnc_polyhedron() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -75,7 +75,7 @@ test02() {
 }
 
 bool
-test03() {
+inequality_refinement_preserves_added_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -103,7 +103,7 @@ test03() {
 
 // add_congruence(c), adding equality
 bool
-test04() {
+add_constant_coordinate_as_equality_congruence() {
   Variable D(3);
 
   Grid gr(4);
@@ -124,7 +124,7 @@ test04() {
 
 // add_constraint - an inequality constraint.
 bool
-test05() {
+reject_oversized_inequality_constraint() {
   Variable B(1);
 
   Grid gr(1);
@@ -145,7 +145,7 @@ test05() {
 // add_constraint - inconsistent equality
 // (so that no exception should be thrown).
 bool
-test06() {
+constant_false_lower_bound_makes_grid_empty() {
 
   Variable A(0);
   Variable B(1);
@@ -167,7 +167,7 @@ test06() {
 // add_constraint - inconsistent equality
 // (so that no exception should be thrown).
 bool
-test07() {
+constant_false_upper_bound_makes_grid_empty() {
 
   Variable A(0);
   Variable B(1);
@@ -188,7 +188,7 @@ test07() {
 
 // add_constraint -- space dimension exception
 bool
-test08() {
+reject_oversized_equality_constraint() {
   Variable B(1);
 
   Grid gr(1);
@@ -207,7 +207,7 @@ test08() {
 
 // add_constraints(1 == 0) to an empty 0-dimensional grid
 bool
-test09() {
+false_equality_preserves_empty_zero_dimensional_grid() {
 
   Grid gr(0, EMPTY);
 
@@ -227,13 +227,13 @@ test09() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(add_equality_as_zero_modulus_congruence);
+  DO_TEST(add_equality_from_nnc_polyhedron);
+  DO_TEST(inequality_refinement_preserves_added_equalities);
+  DO_TEST(add_constant_coordinate_as_equality_congruence);
+  DO_TEST(reject_oversized_inequality_constraint);
+  DO_TEST(constant_false_lower_bound_makes_grid_empty);
+  DO_TEST(constant_false_upper_bound_makes_grid_empty);
+  DO_TEST(reject_oversized_equality_constraint);
+  DO_TEST(false_equality_preserves_empty_zero_dimensional_grid);
 END_MAIN

@@ -25,7 +25,7 @@ namespace {
 
 // Empty.
 bool
-test01() {
+topological_closure_preserves_empty_grid() {
   Grid gr(6, EMPTY);
   print_generators(gr, "*** gr ***");
 
@@ -42,7 +42,7 @@ test01() {
 
 // Universe
 bool
-test02() {
+topological_closure_preserves_universe() {
   Grid gr(5);
   print_generators(gr, "*** gr ***");
 
@@ -58,7 +58,7 @@ test02() {
 }
 
 bool
-test03() {
+topological_closure_preserves_mixed_line_and_parameter_grid() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -86,7 +86,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(topological_closure_preserves_empty_grid);
+  DO_TEST(topological_closure_preserves_universe);
+  DO_TEST(topological_closure_preserves_mixed_line_and_parameter_grid);
 END_MAIN

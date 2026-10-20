@@ -91,7 +91,7 @@ check_representations(const Grid_Generator_System& gs,
 }
 
 bool
-test01() {
+axis_line_frees_exactly_its_coordinate() {
   const Variable x(0), y(1), z(2);
   const std::array<int, 3> numerators = {{1, -2, 3}};
   const std::array<dimension_type, 3> axes = {{0, 1, 2}};
@@ -118,7 +118,7 @@ test01() {
 }
 
 bool
-test02() {
+independent_lines_free_their_real_span() {
   const Variable x(0), y(1), z(2);
   Grid_Generator_System plane;
   plane.insert(grid_point(3*z, 2));
@@ -144,7 +144,7 @@ test02() {
 }
 
 bool
-test03() {
+diagonal_line_and_periodic_parameter_still_constrain_coordinates() {
   const Variable x(0), y(1), z(2);
   Grid_Generator_System diagonal;
   diagonal.insert(grid_point(x - 2*y + 3*z, 2));
@@ -171,7 +171,7 @@ test03() {
 }
 
 bool
-test04() {
+singletons_and_latent_empty_grids_constrain_all_coordinates() {
   const Variable x(0), y(1), z(2);
   Grid_Generator_System point;
   point.insert(grid_point(x - 2*y + 3*z, 2));
@@ -190,7 +190,7 @@ test04() {
 }
 
 bool
-test05() {
+constrains_query_rejects_out_of_range_variable() {
   const std::array<dimension_type, 2> dimensions = {{0, 3}};
   const std::array<Degenerate_Element, 2> kinds = {{EMPTY, UNIVERSE}};
   for (const dimension_type dim : dimensions) {
@@ -290,11 +290,11 @@ grid_constrained_coordinates_follow_dimension_changes() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(axis_line_frees_exactly_its_coordinate);
+  DO_TEST(independent_lines_free_their_real_span);
+  DO_TEST(diagonal_line_and_periodic_parameter_still_constrain_coordinates);
+  DO_TEST(singletons_and_latent_empty_grids_constrain_all_coordinates);
+  DO_TEST(constrains_query_rejects_out_of_range_variable);
   DO_TEST(periodic_coupling_constrains_unbounded_projections);
   DO_TEST(grid_constrains_tracks_added_parameters_and_lines);
   DO_TEST(grid_constrained_coordinates_follow_dimension_changes);
