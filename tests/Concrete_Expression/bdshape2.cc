@@ -26,7 +26,7 @@ namespace {
 
 // Tests trivial cases.
 bool
-test01() {
+bd_linear_form_refinement_dimension_and_empty_cases() {
   Variable A(0);
   FP_BD_Shape bd1(0);
   bool ok1 = false;
@@ -65,7 +65,7 @@ test01() {
 
 // Tests [-1, 2] <= [-4, -1] + A and [-4, -1] + A <= [-1, 2].
 bool
-test02() {
+bd_refine_shifted_coordinate_against_interval() {
   Variable A(0);
   Variable B(1);
 
@@ -103,7 +103,7 @@ test02() {
 
 // Tests [3.5, 6] <= [-2.5, 0] - A and [-2.5, 0] - A <= [3.5, 6].
 bool
-test03() {
+bd_refine_negated_coordinate_against_positive_interval() {
   Variable A(0);
   Variable B(1);
 
@@ -141,7 +141,7 @@ test03() {
 
 // Tests [-0.5, 1] + A <= [2.5, 5] + B and [2.5, 5] + B <= [-0.5, 1] + A.
 bool
-test04() {
+bd_refine_difference_with_interval_offsets() {
   Variable A(0);
   Variable B(1);
 
@@ -180,7 +180,7 @@ test04() {
 
 // Tests [1, 3] + A <= [4, 4] - B and [4, 4] - B <= [1, 3] + A.
 bool
-test05() {
+bd_refine_coordinate_sum_via_opposite_sign_forms() {
   Variable A(0);
   Variable B(1);
 
@@ -218,7 +218,7 @@ test05() {
 
 // Tests [1, 4] - A <= [-2, -2] + B and [-2, -2] + B <= [1, 4] - A.
 bool
-test06() {
+bd_refine_negated_sum_via_mixed_sign_forms() {
   Variable A(0);
   Variable B(1);
 
@@ -256,7 +256,7 @@ test06() {
 
 // Tests [-3, -0.5] - A <= [-2, -1] - B and [-2, -1] - B <= [-3, -0.5] - A.
 bool
-test07() {
+bd_refine_reversed_difference_with_negative_offsets() {
   Variable A(0);
   Variable B(1);
 
@@ -295,7 +295,7 @@ test07() {
 
 // Tests [1, 3] * B <= [-1.5, 0] * A.
 bool
-test08() {
+bd_refine_uncertain_scaled_coordinates() {
   Variable A(0);
   Variable B(1);
 
@@ -325,7 +325,7 @@ test08() {
 // Tests [0.25, 0.5] * A + [-2, -1] * B <= [-7, -2]
 // and   [-7, -2] <= [0.25, 0.5] * A + [-2, -1] * B.
 bool
-test09() {
+bd_refine_fractional_combination_against_negative_interval() {
   Variable A(0);
   Variable B(1);
 
@@ -366,7 +366,7 @@ test09() {
 
 // Tests [-5, -1] * A <= [2, 3] * B + [0.5, 1].
 bool
-test10() {
+bd_refine_negative_coefficient_interval_against_positive_term() {
   Variable A(0);
   Variable B(1);
 
@@ -403,7 +403,7 @@ test10() {
 
 // Tests Octagonal_Shape<T>::refine_fp_interval_abstract_store.
 bool
-test11() {
+bd_refine_interval_store_from_unary_bounds() {
   Variable A(0);
   Variable B(1);
   FP_Interval_Abstract_Store store(2);
@@ -447,7 +447,7 @@ test11() {
 
 // Tests - A <= [-1, 0] and [0, 1] <= A.
 bool
-test12() {
+bd_refine_negated_coordinate_against_unit_interval() {
   Variable A(0);
   Variable B(1);
 
@@ -481,7 +481,7 @@ test12() {
 
 // Tests  A <= - B + [-1, 0] and - B + [-1, 0] <= A.
 bool
-test13() {
+bd_refine_coordinate_against_negated_other_with_interval_offset() {
   Variable A(0);
   Variable B(1);
 
@@ -517,7 +517,7 @@ test13() {
 
 // Tests  A <= - A + [-1, 0] and - A + [0, 1] <= A.
 bool
-test14() {
+bd_refine_coordinate_against_negated_self() {
   Variable A(0);
   Variable B(1);
 
@@ -1117,20 +1117,20 @@ alternating_unit_filter_strip_history() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(bd_linear_form_refinement_dimension_and_empty_cases);
+  DO_TEST(bd_refine_shifted_coordinate_against_interval);
+  DO_TEST(bd_refine_negated_coordinate_against_positive_interval);
+  DO_TEST(bd_refine_difference_with_interval_offsets);
+  DO_TEST(bd_refine_coordinate_sum_via_opposite_sign_forms);
+  DO_TEST(bd_refine_negated_sum_via_mixed_sign_forms);
+  DO_TEST(bd_refine_reversed_difference_with_negative_offsets);
+  DO_TEST(bd_refine_uncertain_scaled_coordinates);
+  DO_TEST(bd_refine_fractional_combination_against_negative_interval);
+  DO_TEST(bd_refine_negative_coefficient_interval_against_positive_term);
+  DO_TEST(bd_refine_interval_store_from_unary_bounds);
+  DO_TEST(bd_refine_negated_coordinate_against_unit_interval);
+  DO_TEST(bd_refine_coordinate_against_negated_other_with_interval_offset);
+  DO_TEST(bd_refine_coordinate_against_negated_self);
   DO_TEST(general_refine_unary_bounds);
   DO_TEST(multi_right_refinement);
   DO_TEST(constant_left_nonunit_refinement);

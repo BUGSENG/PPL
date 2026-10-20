@@ -31,7 +31,7 @@ FP_Interval bounded_interval(int lower, int upper) {
   return result;
 }
 
-bool test01() {
+bool interval_affine_image_with_negative_coefficient_and_uncertain_addend() {
   const Variable A(0), B(1);
   FP_Interval_Abstract_Store box(2);
   box.set_interval(A, bounded_interval(1, 2));
@@ -75,7 +75,7 @@ bool empty_and_dimensions() {
   return empty.OK() && empty.is_empty();
 }
 
-bool test02() {
+bool affine_form_image_checks_empty_and_dimension_contracts() {
   return empty_and_dimensions<FP_Interval_Abstract_Store>()
     && empty_and_dimensions<FP_BD_Shape>()
     && empty_and_dimensions<FP_Octagonal_Shape>();
@@ -101,7 +101,7 @@ bool sparse_dyadic_image() {
   return input.OK() && C_Polyhedron(input) == expected;
 }
 
-bool test03() {
+bool sparse_dyadic_affine_image_normalizes_integer_expression() {
   return sparse_dyadic_image<FP_Interval_Abstract_Store>()
     && sparse_dyadic_image<FP_BD_Shape>()
     && sparse_dyadic_image<FP_Octagonal_Shape>()
@@ -127,12 +127,12 @@ bool polyhedral_overflow() {
   return input.OK() && input.is_universe() && input.space_dimension() == 2;
 }
 
-bool test04() {
+bool polyhedral_affine_form_overflow_is_detected() {
   return polyhedral_overflow<C_Polyhedron>()
     && polyhedral_overflow<NNC_Polyhedron>();
 }
 
-bool test05() {
+bool signed_zero_conversion_and_dyadic_inequality_refinement() {
   typedef FP_Interval::boundary_type Boundary;
   for (Boundary zero : {static_cast<Boundary>(0.0),
                         static_cast<Boundary>(-0.0)}) {
@@ -152,7 +152,7 @@ bool test05() {
   return ph.OK() && ph == expected;
 }
 
-bool test06() {
+bool subnormal_affine_coefficient_preserves_exact_rational_value() {
   typedef FP_Interval::boundary_type Boundary;
   if constexpr (std::numeric_limits<Coefficient>::is_bounded) {
     // A native subnormal's rational denominator exceeds bounded Coefficient
@@ -182,10 +182,10 @@ bool test06() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(interval_affine_image_with_negative_coefficient_and_uncertain_addend);
+  DO_TEST(affine_form_image_checks_empty_and_dimension_contracts);
+  DO_TEST(sparse_dyadic_affine_image_normalizes_integer_expression);
+  DO_TEST(polyhedral_affine_form_overflow_is_detected);
+  DO_TEST(signed_zero_conversion_and_dyadic_inequality_refinement);
+  DO_TEST(subnormal_affine_coefficient_preserves_exact_rational_value);
 END_MAIN

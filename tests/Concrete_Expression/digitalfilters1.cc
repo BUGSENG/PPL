@@ -110,7 +110,7 @@ set_M(Coefficient& M, int m) {
 
 // Tests rate limiter using boxes and ignoring rounding errors.
 bool
-test01() {
+box_rate_limiter_without_rounding_is_unbounded() {
   // Input signal.
   Variable X(0);
   // Maximum allowed for |R|.
@@ -196,7 +196,7 @@ test01() {
 // Tests rate limiter using bounded differences and ignoring rounding
 // errors.
 bool
-test02() {
+bd_rate_limiter_without_rounding_is_unbounded() {
   // Input signal.
   Variable X(0);
   // Maximum allowed for |R|.
@@ -286,7 +286,7 @@ test02() {
 // Tests rate limiter using octagonal shapes and ignoring rounding
 // errors.
 bool
-test03() {
+octagonal_rate_limiter_without_rounding_has_finite_bound() {
   // Input signal.
   Variable X(0);
   // Maximum allowed for |R|.
@@ -377,7 +377,7 @@ test03() {
 
 // Tests rate limiter using polyhedra and ignoring rounding errors.
 bool
-test04() {
+polyhedral_rate_limiter_without_rounding_keeps_signal_bound() {
   // Input signal.
   Variable X(0);
   // Maximum allowed for |R|.
@@ -470,7 +470,7 @@ test04() {
 // In order to improve the analysis, the interval domain is used
 // in parallel with bounded differences domain.
 bool
-test05() {
+bd_and_interval_rate_limiter_includes_rounding() {
   // Input signal.
   Variable X(0);
   // Maximum allowed for |R|.
@@ -679,7 +679,7 @@ test05() {
 // In order to improve the analysis, the interval domain is used
 // in parallel with octagons domain.
 bool
-test06() {
+octagonal_and_interval_rate_limiter_includes_rounding() {
   // Input signal.
   Variable X(0);
   // Maximum allowed for |R|.
@@ -888,7 +888,7 @@ test06() {
 // In order to improve the analysis, the interval domain is used
 // in parallel with poyhedra domain.
 bool
-test07() {
+polyhedral_and_interval_rate_limiter_includes_rounding() {
   // Input signal.
   Variable X(0);
   // Maximum allowed for |R|.
@@ -1094,10 +1094,10 @@ test07() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
-  DO_TEST_F8(test02);
-  DO_TEST_F8(test03);
-  DO_TEST_F64A(test04);
+  DO_TEST_F8(box_rate_limiter_without_rounding_is_unbounded);
+  DO_TEST_F8(bd_rate_limiter_without_rounding_is_unbounded);
+  DO_TEST_F8(octagonal_rate_limiter_without_rounding_has_finite_bound);
+  DO_TEST_F64A(polyhedral_rate_limiter_without_rounding_keeps_signal_bound);
 
 #define COND_float  PPL_CPP_EQ(PPL_CPP_FP_FORMAT(ANALYZER_FP_FORMAT), 1)
 #define COND_double PPL_CPP_EQ(PPL_CPP_FP_FORMAT(ANALYZER_FP_FORMAT), 2)
@@ -1109,9 +1109,9 @@ BEGIN_MAIN
 #define PPL_CUSTOM_COND \
   PPL_CPP_OR(COND_F64, PPL_CPP_OR(PPL_CUSTOM_COND_32, PPL_CUSTOM_COND_64))
 
-  COND_DO_TEST(PPL_CUSTOM_COND, test05);
-  COND_DO_TEST(PPL_CUSTOM_COND, test06);
+  COND_DO_TEST(PPL_CUSTOM_COND, bd_and_interval_rate_limiter_includes_rounding);
+  COND_DO_TEST(PPL_CUSTOM_COND, octagonal_and_interval_rate_limiter_includes_rounding);
 
-  DO_TEST_F64(test07);
+  DO_TEST_F64(polyhedral_and_interval_rate_limiter_includes_rounding);
 
 END_MAIN

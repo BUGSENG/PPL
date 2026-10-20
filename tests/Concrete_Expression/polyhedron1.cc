@@ -25,7 +25,7 @@ namespace {
 
 // Tests ph.affine_form_image(B, 3).
 bool
-test01() {
+polyhedral_assign_constant_linear_form() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -57,7 +57,7 @@ test01() {
 
 // Tests ph.affine_form_image(A, A + B + 1).
 bool
-test02() {
+polyhedral_affine_form_shear_preserves_triangle() {
   Variable A(0);
   Variable B(1);
   FP_Interval_Abstract_Store store(2);
@@ -87,7 +87,7 @@ test02() {
 
 // Tests ph.affine_form_image(A, (A + 1) / 2).
 bool
-test03() {
+polyhedral_affine_form_half_scale_translated_quadrant() {
   Variable A(0);
   Variable B(1);
   FP_Interval_Abstract_Store store(2);
@@ -117,7 +117,7 @@ test03() {
 
 // Tests ph.affine_form_image(A, (B + 2) / (-3)).
 bool
-test04() {
+polyhedral_negative_divisor_image_contains_exact_singleton() {
   Variable A(0);
   Variable B(1);
   FP_Interval_Abstract_Store store(2);
@@ -145,7 +145,7 @@ test04() {
 
 // Tests ph.affine_form_image(B, (A - B + 2) / (-3)).
 bool
-test05() {
+polyhedral_negative_divisor_self_image_contains_exact_polygon() {
   Variable A(0);
   Variable B(1);
   FP_Interval_Abstract_Store store(2);
@@ -180,7 +180,7 @@ test05() {
 
 // Tests ph.affine_form_image(A, (-A - 1) / (-1)).
 bool
-test06() {
+polyhedral_double_negation_linear_form_translates_square() {
   Variable A(0);
   Variable B(1);
   FP_Interval_Abstract_Store store(2);
@@ -216,7 +216,7 @@ test06() {
 
 // Tests affine_form_image on NNC_Polyhedron.
 bool
-test07() {
+nnc_affine_form_images_preserve_strict_halfline_boundaries() {
   Variable A(0);
   Variable B(1);
   FP_Interval_Abstract_Store store(2);
@@ -256,21 +256,21 @@ test07() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(polyhedral_assign_constant_linear_form);
+  DO_TEST(polyhedral_affine_form_shear_preserves_triangle);
+  DO_TEST(polyhedral_affine_form_half_scale_translated_quadrant);
   if (sizeof(ANALYZER_FP_FORMAT) == 4) {
-    DO_TEST_F32A(test04);
-    DO_TEST_F64A(test05);
+    DO_TEST_F32A(polyhedral_negative_divisor_image_contains_exact_singleton);
+    DO_TEST_F64A(polyhedral_negative_divisor_self_image_contains_exact_polygon);
   }
   else if (sizeof(ANALYZER_FP_FORMAT) == 8) {
-    DO_TEST_F64A(test04);
-    DO_TEST_F64(test05);
+    DO_TEST_F64A(polyhedral_negative_divisor_image_contains_exact_singleton);
+    DO_TEST_F64(polyhedral_negative_divisor_self_image_contains_exact_polygon);
   }
   else {
-    DO_TEST_F64(test04);
-    DO_TEST_F64(test05);
+    DO_TEST_F64(polyhedral_negative_divisor_image_contains_exact_singleton);
+    DO_TEST_F64(polyhedral_negative_divisor_self_image_contains_exact_polygon);
   }
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(polyhedral_double_negation_linear_form_translates_square);
+  DO_TEST(nnc_affine_form_images_preserve_strict_halfline_boundaries);
 END_MAIN

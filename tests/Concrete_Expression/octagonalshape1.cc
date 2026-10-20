@@ -25,7 +25,7 @@ namespace {
 
 // Tests space_dimensions and trivial cases.
 bool
-test01() {
+octagonal_affine_form_image_dimension_and_empty_cases() {
   Variable A(0);
   Variable B(1);
   FP_Octagonal_Shape oc1(0);
@@ -60,7 +60,7 @@ test01() {
 
 // Tests affine_form_image(A, [-2, 1]).
 bool
-test02() {
+octagonal_assign_interval_constant() {
   Variable A(0);
   Variable B(1);
 
@@ -87,7 +87,7 @@ test02() {
 
 
 // Tests affine_form_image(A, [-1, -1]*A + [0.5, 2]).
-bool test03() {
+bool octagonal_negate_self_with_positive_interval_offset() {
   Variable A(0);
   Variable B(1);
 
@@ -117,7 +117,7 @@ bool test03() {
 
 
 // Tests affine_form_image(B, [1, 1]*B + [-1.5, 3.5]).
-bool test04() {
+bool octagonal_translate_self_with_mixed_interval_offset() {
   Variable A(0);
   Variable B(1);
 
@@ -145,7 +145,7 @@ bool test04() {
 }
 
 // Tests affine_form_image(A, [1, 1]*B + [-2, 0.5]).
-bool test05() {
+bool octagonal_copy_other_coordinate_with_interval_offset() {
   Variable A(0);
   Variable B(1);
 
@@ -174,7 +174,7 @@ bool test05() {
 }
 
 // Tests affine_form_image(B, [1, 1]*A + [-3, 1]).
-bool test06() {
+bool octagonal_copy_first_coordinate_into_second() {
   Variable A(0);
   Variable B(1);
 
@@ -203,7 +203,7 @@ bool test06() {
 }
 
 // Tests affine_form_image(B, [-1, -1]*A + [0, 4]).
-bool test07() {
+bool octagonal_negate_first_coordinate_into_second() {
   Variable A(0);
   Variable B(1);
 
@@ -232,7 +232,7 @@ bool test07() {
 }
 
 // Tests affine_form_image(A, [-1, -1]*B + [0, 2]).
-bool test08() {
+bool octagonal_negate_second_coordinate_into_first() {
   Variable A(0);
   Variable B(1);
 
@@ -261,7 +261,7 @@ bool test08() {
 }
 
 // Tests affine_form_image(B, [-0.5, 0.5]*A).
-bool test09() {
+bool octagonal_assign_zero_crossing_interval_coefficient() {
   Variable A(0);
   Variable B(1);
 
@@ -290,7 +290,7 @@ bool test09() {
 
 // Tests affine_form_image(A, i + i0*A + i1*B) where
 // i = [0, 2], i0 = [1, 1] and i1 = [1, 2].
-bool test10() {
+bool octagonal_assign_sum_with_uncertain_positive_coefficient() {
 
   Variable A(0);
   Variable B(1);
@@ -332,14 +332,14 @@ bool test10() {
 } //namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(octagonal_affine_form_image_dimension_and_empty_cases);
+  DO_TEST(octagonal_assign_interval_constant);
+  DO_TEST(octagonal_negate_self_with_positive_interval_offset);
+  DO_TEST(octagonal_translate_self_with_mixed_interval_offset);
+  DO_TEST(octagonal_copy_other_coordinate_with_interval_offset);
+  DO_TEST(octagonal_copy_first_coordinate_into_second);
+  DO_TEST(octagonal_negate_first_coordinate_into_second);
+  DO_TEST(octagonal_negate_second_coordinate_into_first);
+  DO_TEST(octagonal_assign_zero_crossing_interval_coefficient);
+  DO_TEST(octagonal_assign_sum_with_uncertain_positive_coefficient);
 END_MAIN

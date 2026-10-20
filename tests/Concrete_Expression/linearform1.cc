@@ -34,7 +34,7 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 // in this case the dimension of f2 is strictly greater than
 // the dimension of f1.
 bool
-test01() {
+subtract_higher_dimensional_linear_form() {
   Variable A(0);
   Variable B(1);
 
@@ -56,7 +56,7 @@ test01() {
 }
 
 bool
-test02() {
+variable_and_linear_form_addition_overloads_agree() {
   Variable A(15);
   Variable B(0);
 
@@ -89,7 +89,7 @@ test02() {
 }
 
 bool
-test03() {
+variable_and_linear_form_subtraction_overloads_agree() {
   Variable A(15);
   Variable B(10);
 
@@ -130,7 +130,7 @@ test03() {
 // in this case the dimension of f2 is strictly greater than
 // the dimension of f1.
 bool
-test04() {
+add_higher_dimensional_linear_form() {
   Variable A(0);
   Variable B(1);
 
@@ -152,7 +152,7 @@ test04() {
 // in this case the dimension of v is strictly greater than
 // the dimension of f.
 bool
-test05() {
+add_variable_to_fractionally_scaled_linear_form() {
   Variable A(0);
   Variable B(1);
 
@@ -174,7 +174,7 @@ test05() {
 }
 
 bool
-test06() {
+construct_sparse_high_index_linear_combination() {
   Variable A(0);
   Variable B(1);
   Variable C(16);
@@ -197,7 +197,7 @@ test06() {
 
 // Tests operator==(const Linear_Form<C>& x, const Linear_Form<C>& y).
 bool
-test07() {
+unequal_linear_forms_remain_distinct_after_constant_addition() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -224,7 +224,7 @@ test07() {
 
 // Tests overflows of space dimension.
 bool
-test08() {
+reject_linear_form_dimension_overflow() {
   FP_Linear_Form f;
   Variable A(f.max_space_dimension());
 
@@ -296,7 +296,7 @@ test08() {
 }
 
 bool
-test09() {
+finite_linear_form_overflow_detection() {
   Variable A(0);
   FP_Linear_Form f;
   bool ok1 = !f.overflows();
@@ -310,7 +310,7 @@ test09() {
 }
 
 bool
-test10() {
+canceled_coefficients_preserve_declared_space_dimension() {
   Variable x5(5);
   Variable x2(2);
   FP_Interval x5_coefficient;
@@ -528,16 +528,16 @@ zero_tail_equality_histories() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(subtract_higher_dimensional_linear_form);
+  DO_TEST(variable_and_linear_form_addition_overloads_agree);
+  DO_TEST(variable_and_linear_form_subtraction_overloads_agree);
+  DO_TEST(add_higher_dimensional_linear_form);
+  DO_TEST(add_variable_to_fractionally_scaled_linear_form);
+  DO_TEST(construct_sparse_high_index_linear_combination);
+  DO_TEST(unequal_linear_forms_remain_distinct_after_constant_addition);
+  DO_TEST(reject_linear_form_dimension_overflow);
+  DO_TEST(finite_linear_form_overflow_detection);
+  DO_TEST(canceled_coefficients_preserve_declared_space_dimension);
   DO_TEST(half_relative_error_bounds);
   DO_TEST(ibm_relative_error_bounds);
   DO_TEST(extended_relative_error_bounds);

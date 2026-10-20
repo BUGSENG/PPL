@@ -84,7 +84,7 @@ typedef Integer_Interval Int_Interval;
 
 // Tests division by zero.
 bool
-test01() {
+linearization_rejects_division_by_zero() {
   Floating_Point_Constant<C_Expr> num("3", 2);
   Floating_Point_Constant<C_Expr> den("0", 2);
   Binary_Operator<C_Expr> div(FP_Type, Binary_Operator<C_Expr>::DIV, &num, &den);
@@ -99,7 +99,7 @@ test01() {
 
 // Tests multiplication by zero.
 bool
-test02() {
+linearization_multiplies_by_known_zero() {
   Test_Oracle oracle(FP_Interval_Abstract_Store(2));
   oracle.int_store.set_interval(Variable(0), FP_Interval(0));
   oracle.int_store.set_interval(Variable(1), FP_Interval(10));
@@ -125,7 +125,7 @@ test02() {
 
 // Tests linearization of variables in a given linear form abstract store.
 bool
-test03() {
+variable_linearization_uses_linear_form_store() {
   FP_Linear_Form_Abstract_Store store;
   Variable A(0);
   FP_Linear_Form known_result = FP_Linear_Form(A);
@@ -143,7 +143,7 @@ test03() {
 
 // Tests linearization of A + B.
 bool
-test04() {
+addition_linearization_includes_rounding_error() {
   FP_Interval tmp(0);
   Test_Oracle oracle(FP_Interval_Abstract_Store(2));
   oracle.int_store.set_interval(Variable(0), tmp);
@@ -175,7 +175,7 @@ test04() {
 
 // Tests the linearization of A - B.
 bool
-test05() {
+subtraction_linearization_includes_rounding_error() {
   FP_Interval tmp(0);
   Test_Oracle oracle(FP_Interval_Abstract_Store(2));
   oracle.int_store.set_interval(Variable(0), tmp);
@@ -208,7 +208,7 @@ test05() {
 
 // Tests linearization of A * B where A in [0, 1] and B in [2, 2].
 bool
-test06() {
+multiplication_linearization_uses_singleton_factor() {
   FP_Interval tmp(0);
   tmp.join_assign(1);
   Test_Oracle oracle(FP_Interval_Abstract_Store(2));
@@ -237,7 +237,7 @@ test06() {
 
 // Tests the linearization of A / B where A = [0, 1] and B = [2, 2].
 bool
-test07() {
+division_linearization_uses_singleton_divisor() {
   FP_Interval tmp(0);
   tmp.join_assign(1);
   Test_Oracle oracle(FP_Interval_Abstract_Store(2));
@@ -266,7 +266,7 @@ test07() {
 
 // Tests linearization of cast expressions.
 bool
-test08() {
+cast_linearization_bounds_integer_rounding() {
   Int_Interval i(mpz_class(123456789));
   Integer_Constant<C_Expr> ic_expr(Concrete_Expression_Type::bounded_integer(BITS_32, UNSIGNED, OVERFLOW_WRAPS), i);
   Cast_Operator<C_Expr> cast(FP_Type, &ic_expr);
@@ -302,7 +302,7 @@ test08() {
   one associated index.
 */
 bool
-test09() {
+reference_linearization_joins_possible_dimensions() {
   Test_Oracle oracle(FP_Interval_Abstract_Store(4));
   oracle.int_store.set_interval(Variable(0), FP_Interval(0));
   oracle.int_store.set_interval(Variable(1), FP_Interval(10));
@@ -1046,15 +1046,15 @@ nested_cast_of_stored_affine_history() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(linearization_rejects_division_by_zero);
+  DO_TEST(linearization_multiplies_by_known_zero);
+  DO_TEST(variable_linearization_uses_linear_form_store);
+  DO_TEST(addition_linearization_includes_rounding_error);
+  DO_TEST(subtraction_linearization_includes_rounding_error);
+  DO_TEST(multiplication_linearization_uses_singleton_factor);
+  DO_TEST(division_linearization_uses_singleton_divisor);
+  DO_TEST(cast_linearization_bounds_integer_rounding);
+  DO_TEST(reference_linearization_joins_possible_dimensions);
   DO_TEST(const_oracle_queries);
   DO_TEST(caller_store_unbounded_forms);
   DO_TEST(floating_expression_helpers);

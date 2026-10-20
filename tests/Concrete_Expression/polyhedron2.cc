@@ -29,7 +29,7 @@ namespace {
 
 // Tests incompatible dimensions.
 bool
-test01() {
+polyhedral_linear_form_refinement_rejects_dimension_mismatch() {
   C_Polyhedron pol(1);
   FP_Interval_Abstract_Store store(1);
   store.set_interval(Variable(0), FP_Interval(0));
@@ -55,7 +55,7 @@ test01() {
 
 // Tests A <= [57, 57].
 bool
-test02() {
+polyhedral_linear_form_refinement_imposes_constant_upper_bound() {
   C_Polyhedron ph(1);
   FP_Interval_Abstract_Store store(1);
   store.set_interval(Variable(0), FP_Interval(static_cast<FP_Interval::boundary_type>(1.5)));
@@ -73,7 +73,7 @@ test02() {
 
 // Tests -A <= 0 && A <= 2 && -A <= 1 && -B <= -1 && C = 0.
 bool
-test03() {
+polyhedral_mixed_linear_form_relations_preserve_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -111,7 +111,7 @@ test03() {
 // Tests -A <= -1/3 && A <= 2/3 && -B <= 0 && B <= 1/3
 // and refine_fp_interval_abstract_store.
 bool
-test04() {
+polyhedral_rational_refinement_tightens_interval_store() {
   Variable A(0);
   Variable B(1);
   FP_Interval tmp0(0);
@@ -171,7 +171,7 @@ test04() {
 // Tests (2/3)*B + [-0.5, 0.5] >= (1/3)*A
 // where A = B = [-1, 1].
 bool
-test05() {
+nnc_uncertain_rational_relation_tightens_interval_store() {
   Variable A(0);
   Variable B(1);
   FP_Interval tmp0(-1);
@@ -522,24 +522,24 @@ finite_correlated_boxes_overflow_residual_accumulation() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(polyhedral_linear_form_refinement_rejects_dimension_mismatch);
+  DO_TEST(polyhedral_linear_form_refinement_imposes_constant_upper_bound);
+  DO_TEST(polyhedral_mixed_linear_form_relations_preserve_equalities);
   if (sizeof(ANALYZER_FP_FORMAT) == 4) {
-    DO_TEST_F32(test04);
+    DO_TEST_F32(polyhedral_rational_refinement_tightens_interval_store);
 #ifdef NDEBUG
-    DO_TEST_F16(test05);
+    DO_TEST_F16(nnc_uncertain_rational_relation_tightens_interval_store);
 #else
-    DO_TEST_F64A(test05);
+    DO_TEST_F64A(nnc_uncertain_rational_relation_tightens_interval_store);
 #endif
   }
   else if (sizeof(ANALYZER_FP_FORMAT) == 8) {
-    DO_TEST_F64(test04);
-    DO_TEST_F64A(test05);
+    DO_TEST_F64(polyhedral_rational_refinement_tightens_interval_store);
+    DO_TEST_F64A(nnc_uncertain_rational_relation_tightens_interval_store);
   }
   else {
-    DO_TEST_F64(test04);
-    DO_TEST_F64(test05);
+    DO_TEST_F64(polyhedral_rational_refinement_tightens_interval_store);
+    DO_TEST_F64(nnc_uncertain_rational_relation_tightens_interval_store);
   }
   DO_TEST(finite_max_difference_preserves_negative_halfline);
   DO_TEST(finite_max_difference_preserves_positive_halfline);
