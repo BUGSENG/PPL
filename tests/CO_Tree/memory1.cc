@@ -35,7 +35,7 @@ is_expected_singleton(const CO_Tree& tree) {
 }
 
 bool
-test01() {
+copy_allocation_failures_preserve_the_source_and_allow_retry() {
   CO_Tree source;
   source.insert(3, 5);
   for (long n = 0; n != 2; ++n) {
@@ -70,7 +70,7 @@ test01() {
 }
 
 bool
-test02() {
+assignment_allocation_failures_leave_a_reusable_empty_target() {
   CO_Tree source;
   source.insert(3, 5);
   for (long n = 0; n != 2; ++n) {
@@ -111,7 +111,7 @@ test02() {
 }
 
 bool
-test03() {
+resize_allocation_failures_preserve_values_and_limb_ownership() {
   // Both growth and shrinking allocate the two new backing arrays before
   // consuming any coefficient. Failure at either allocation must preserve
   // every value and its owner, and leave the operation safe to retry.
@@ -257,7 +257,7 @@ private:
 };
 
 bool
-test04() {
+range_construction_releases_allocations_after_iterator_exceptions() {
   std::array<Coefficient, 7> values = {{5, -7, 11, -13, 17, -19, 23}};
 #if PPL_COEFFICIENT_BITS == 0
   for (unsigned k = 0; k != 7; ++k)
@@ -306,10 +306,10 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(copy_allocation_failures_preserve_the_source_and_allow_retry);
+  DO_TEST(assignment_allocation_failures_leave_a_reusable_empty_target);
+  DO_TEST(resize_allocation_failures_preserve_values_and_limb_ownership);
+  DO_TEST(range_construction_releases_allocations_after_iterator_exceptions);
 END_MAIN
 
 #else

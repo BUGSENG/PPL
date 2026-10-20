@@ -69,7 +69,7 @@ has_empty_iterators(CO_Tree& tree) {
 }
 
 bool
-test01() {
+empty_tree_has_equal_begin_and_end_iterators() {
 
   CO_Tree tree;
 
@@ -80,7 +80,7 @@ test01() {
 }
 
 bool
-test02() {
+insert_consecutive_zero_coefficients() {
 
   CO_Tree tree;
 
@@ -94,7 +94,7 @@ test02() {
 }
 
 bool
-test03() {
+ascending_insertions_support_ascending_erasures() {
 
   // Sequential insertion, sequential erase.
 
@@ -113,7 +113,7 @@ test03() {
 }
 
 bool
-test04() {
+ascending_insertions_support_descending_erasures() {
 
   // Sequential insertion, backwards erase.
 
@@ -132,7 +132,7 @@ test04() {
 }
 
 bool
-test05() {
+descending_insertions_support_ascending_erasures() {
 
   // Backwards insertion, sequential erase.
 
@@ -151,7 +151,7 @@ test05() {
 }
 
 bool
-test06() {
+descending_insertions_support_descending_erasures() {
 
   // Backwards insertion, backwards erase.
 
@@ -170,7 +170,7 @@ test06() {
 }
 
 bool
-test07() {
+ascending_insertions_support_permuted_erasures() {
 
   // Sequential insertion, pseudo-random erase.
 
@@ -686,7 +686,7 @@ test07() {
   return true;
 }
 
-bool test08() {
+bool permuted_insertions_support_erasures_in_the_same_order() {
 
   // Pseudo-random insertion, pseudo-random erase (in the same order).
 
@@ -1701,7 +1701,7 @@ bool test08() {
 }
 
 bool
-test09() {
+interleave_permuted_insertions_and_absent_key_erasures() {
 
   // Pseudo-random insertion and erases, pseudo-randomly interleaved.
 
@@ -2212,7 +2212,7 @@ test09() {
 }
 
 bool
-test10() {
+hinted_insertions_and_erasures_return_the_next_key() {
 
   CO_Tree tree;
 
@@ -2252,7 +2252,7 @@ test10() {
 }
 
 bool
-test11() {
+increasing_a_key_suffix_preserves_the_prefix() {
 
   CO_Tree tree;
 
@@ -2304,7 +2304,7 @@ test11() {
 }
 
 bool
-test12() {
+cleared_tree_searches_and_erasures_return_end() {
 
   CO_Tree tree;
 
@@ -2337,7 +2337,7 @@ test12() {
 }
 
 bool
-test13() {
+nearby_bisection_moves_to_lower_exact_keys() {
 
   CO_Tree tree;
 
@@ -2372,7 +2372,7 @@ test13() {
 }
 
 bool
-test14() {
+searching_and_erasing_an_empty_tree_is_safe() {
 
   // Iterating on an empty tree.
 
@@ -2392,7 +2392,7 @@ test14() {
 }
 
 bool
-test15() {
+swapping_mutable_and_const_iterators_preserves_values() {
 
   // Test iterator::swap(), const_iterator::swap(),
   // iterator::operator*() and const_iterator::operator*().
@@ -2440,7 +2440,7 @@ test15() {
 }
 
 bool
-test16() {
+postfix_iterator_steps_follow_key_order() {
 
   // Test iterators' and const_iterators' postfix increment and decrement
   // operators.
@@ -2499,7 +2499,7 @@ test16() {
 }
 
 bool
-test17() {
+empty_copy_assignment_swap_and_reuse_preserve_iterator_caches() {
   CO_Tree empty;
   CO_Tree copy(empty);
   if (!has_empty_iterators(copy))
@@ -2541,7 +2541,7 @@ test17() {
 }
 
 bool
-test18() {
+growth_compaction_and_shrink_preserve_coefficient_limb_ownership() {
   // Exercise growth, compaction, redistribution, erasure paths and shrinking
   // with independently owned coefficients. Surviving values must retain
   // their GMP limb buffers: even a correct but unnecessary deep copy fails
@@ -3238,24 +3238,24 @@ private_const_tree_dereference_observes_stored_coefficients() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
+  DO_TEST(empty_tree_has_equal_begin_and_end_iterators);
+  DO_TEST(insert_consecutive_zero_coefficients);
+  DO_TEST(ascending_insertions_support_ascending_erasures);
+  DO_TEST(ascending_insertions_support_descending_erasures);
+  DO_TEST(descending_insertions_support_ascending_erasures);
+  DO_TEST(descending_insertions_support_descending_erasures);
+  DO_TEST(ascending_insertions_support_permuted_erasures);
+  DO_TEST(permuted_insertions_support_erasures_in_the_same_order);
+  DO_TEST(interleave_permuted_insertions_and_absent_key_erasures);
+  DO_TEST(hinted_insertions_and_erasures_return_the_next_key);
+  DO_TEST(increasing_a_key_suffix_preserves_the_prefix);
+  DO_TEST(cleared_tree_searches_and_erasures_return_end);
+  DO_TEST(nearby_bisection_moves_to_lower_exact_keys);
+  DO_TEST(searching_and_erasing_an_empty_tree_is_safe);
+  DO_TEST(swapping_mutable_and_const_iterators_preserves_values);
+  DO_TEST(postfix_iterator_steps_follow_key_order);
+  DO_TEST(empty_copy_assignment_swap_and_reuse_preserve_iterator_caches);
+  DO_TEST(growth_compaction_and_shrink_preserve_coefficient_limb_ownership);
   DO_TEST(dictionary_insert_overwrite_and_hints);
   DO_TEST(dictionary_erase_successors_and_holes);
   DO_TEST(dictionary_key_shift_history);
@@ -3276,12 +3276,12 @@ END_MAIN
 #else // !PPL_USE_SPARSE_MATRIX
 
 // A fake test to avoid compiler warnings in BEGIN_MAIN.
-bool test01() {
+bool empty_tree_has_equal_begin_and_end_iterators() {
   return true;
 }
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(empty_tree_has_equal_begin_and_end_iterators);
 END_MAIN
 
 #endif // !PPL_USE_SPARSE_MATRIX
