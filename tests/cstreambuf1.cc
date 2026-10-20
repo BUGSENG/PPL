@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "c_streambuf_defs.hh"
 #include "stdiobuf_defs.hh"
 #include <cstdio>
+#include <array>
 #include <memory>
 #include <limits>
 #include <algorithm>
@@ -1352,6 +1353,58 @@ interval_input_exception_mask_preserves_transport_cause() {
   return interval_callback_failures(true);
 }
 
+bool stdio_empty_reads_and_unget_do_not_invent_history() {
+  Literal_File file = make_literal_file("", 0);
+  if (!file) return false;
+  File_Stream_Buffer buffer(file.get());
+  char guard = 'G';
+  return Character_Traits::eq_int_type(buffer.sungetc(), Character_Traits::eof())
+    && Character_Traits::eq_int_type(buffer.sgetc(), Character_Traits::eof())
+    && Character_Traits::eq_int_type(buffer.sungetc(), Character_Traits::eof())
+    && buffer.sgetn(&guard, 1) == 0 && guard == 'G'
+    && Character_Traits::eq_int_type(buffer.sungetc(), Character_Traits::eof());
+}
+bool stdio_explicit_putback_before_read_preserves_the_entire_pending_input() {
+  for (unsigned byte : {0U, 1U, 127U, 128U, 255U}) {
+    Literal_File file = make_literal_file("abc", 3);
+    if (!file) return false;
+    File_Stream_Buffer buffer(file.get());
+    const char replacement = static_cast<char>(byte);
+    if (buffer.sputbackc(replacement)
+        != Character_Traits::to_int_type(replacement))
+      return false;
+    std::array<char, 5> output = {{'x', 'x', 'x', 'x', 'G'}};
+    if (buffer.sgetn(output.data(), 4) != 4
+        || output.at(0) != replacement || output.at(1) != 'a'
+        || output.at(2) != 'b' || output.at(3) != 'c'
+        || output.at(4) != 'G'
+        || !Character_Traits::eq_int_type(buffer.sgetc(),
+                                          Character_Traits::eof()))
+      return false;
+  }
+  return true;
+}
+bool stdio_explicit_putback_replaces_the_last_byte_and_preserves_the_suffix() {
+  for (unsigned byte : {0U, 1U, 65U, 127U, 128U, 255U}) {
+    Literal_File file = make_literal_file("abc", 3);
+    if (!file) return false;
+    File_Stream_Buffer buffer(file.get());
+    const char replacement = static_cast<char>(byte);
+    if (buffer.sbumpc() != Character_Traits::to_int_type('a')
+        || buffer.sputbackc(replacement)
+           != Character_Traits::to_int_type(replacement))
+      return false;
+    std::array<char, 4> output = {{'x', 'x', 'x', 'G'}};
+    if (buffer.sgetn(output.data(), 3) != 3
+        || output.at(0) != replacement || output.at(1) != 'b'
+        || output.at(2) != 'c' || output.at(3) != 'G'
+        || !Character_Traits::eq_int_type(buffer.sbumpc(),
+                                          Character_Traits::eof()))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1409,4 +1462,7 @@ BEGIN_MAIN
   DO_TEST(numeric_input_exception_mask_preserves_transport_cause);
   DO_TEST(interval_input_reports_transport_failure_and_recovers);
   DO_TEST(interval_input_exception_mask_preserves_transport_cause);
+  DO_TEST(stdio_empty_reads_and_unget_do_not_invent_history);
+  DO_TEST(stdio_explicit_putback_before_read_preserves_the_entire_pending_input);
+  DO_TEST(stdio_explicit_putback_replaces_the_last_byte_and_preserves_the_suffix);
 END_MAIN
