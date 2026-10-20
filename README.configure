@@ -856,6 +856,14 @@ round_up(1-H) first and then adding H gives 2. Check exact intersection
 preservation, input enlargement and context preservation rather than requiring
 one particular simplified constraint system or rounded closure history.
 
+Some later BD queries repeat feasibility checks after shortest-path closure
+has certified the unchanged rounded or bounded matrix. A feasible potential
+still witnesses those repeated checks, and incompatible finite unary bounds
+would contradict the same potential. Distinguish these later defensive
+returns from the reachable closure-certificate failures above. Retain their
+counters: this argument assumes the producer established its invariant and
+does not cover an incorrect cache or an arbitrary forged matrix record.
+
 The native octagon reduction certificate checks unary half-sums twice.
 Its initial strong-matrix pass visits every logical pair using a snapshot of
 the unary distances. The later facet pass repeats the same checked addition
@@ -865,6 +873,13 @@ half-sum cannot newly overflow in the second pass. This does not exclude
 failure of the first half-sum, of original-bound doubling or of subsequent
 path sums; those have distinct finite-input producers and tests.
 
+The octagon reduction certificate's zero-size guard also has a narrow
+caller restriction. Its calls occur inside nonredundant-entry selection,
+which requires positive dimension and hence a nonempty 2*d matrix.
+Zero-dimensional public queries return before that selection. This says
+nothing about the certificate's other failure arms or zero-dimensional
+operations in general; keep the raw zero-size counter.
+
 A large unsigned Box donor does not necessarily select an infinity
 fallback when converted to a signed propagation temporary. ROUND_DOWN
 converts a positive value above the signed temporary's finite range to its
@@ -873,6 +888,15 @@ that result as a rounded open bound; the overflow flag alone does not select its
 infinity-abandonment branch. Check the conversion direction and full result
 class when identifying a missing branch, and test the exact coordinate hull
 to ensure that conservative temporary bounds preserve every feasible point.
+
+Other Box abandonment guards follow from the preceding conversion.
+Negating a finite converted value downward stays finite: native floating
+ranges are symmetric, and negating a signed integer minimum downward gives
+the largest finite positive value with a strict relation. Dividing a finite
+numerator by a converted positive integer coefficient of magnitude at least
+one cannot enlarge its magnitude. These restrictions do not apply to an
+oversized negative donor coefficient converted downward, which can reach an
+infinity fallback in a genuine three-term equality with a nonempty segment.
 
 A positive function counter need not give every textual body line a line
 record. For example, an export of the global rational swap wrapper can record
