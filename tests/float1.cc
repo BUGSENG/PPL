@@ -2086,6 +2086,83 @@ format_finite_hexadecimal_comparison_contract() {
   return format_finite_representability_pairs(false);
 }
 
+// Binary64 has an 11-bit exponent and 52-bit trailing significand split
+// across msp/lsp. All-ones exponent is infinite iff all52 payload bits are0;
+// every other payload is NaN, independently of its sign and quiet bit.
+bool binary64_low_word_nan_payloads_are_distinct_from_signed_infinities() {
+  for (bool negative : {false, true}) {
+    for (unsigned bit = 0; bit != 32; ++bit) {
+      float_ieee754_double value;
+      value.msp = UINT32_C(0x7ff00000)
+        | (negative ? UINT32_C(0x80000000) : UINT32_C(0));
+      value.lsp = UINT32_C(1) << bit;
+      if (!value.is_nan() || value.inf_sign() != 0 || value.zero_sign() != 0
+          || value.sign_bit() != negative)
+        return false;
+      value.negate();
+      if (!value.is_nan() || value.inf_sign() != 0
+          || value.sign_bit() == negative)
+        return false;
+    }
+  }
+  return true;
+}
+bool binary64_high_word_nan_payloads_preserve_quiet_and_signaling_classes() {
+  for (bool negative : {false, true}) {
+    for (unsigned bit = 0; bit != 20; ++bit) {
+      float_ieee754_double value;
+      value.msp = UINT32_C(0x7ff00000) | (UINT32_C(1) << bit)
+        | (negative ? UINT32_C(0x80000000) : UINT32_C(0));
+      value.lsp = UINT32_C(0);
+      if (!value.is_nan() || value.inf_sign() != 0 || value.zero_sign() != 0
+          || value.sign_bit() != negative)
+        return false;
+    }
+  }
+  return true;
+}
+bool binary64_all_ones_exponents_distinguish_zero_and_nonzero_payloads() {
+  for (bool negative : {false, true}) {
+    for (uint32_t high : {UINT32_C(0), UINT32_C(1), UINT32_C(0x00080000),
+                           UINT32_C(0x000fffff)}) {
+      for (uint32_t low : {UINT32_C(0), UINT32_C(1), UINT32_C(0xffffffff)}) {
+        float_ieee754_double value;
+        value.msp = UINT32_C(0x7ff00000) | high
+          | (negative ? UINT32_C(0x80000000) : UINT32_C(0));
+        value.lsp = low;
+        const bool nan = high != 0 || low != 0;
+        const int infinity = nan ? 0 : negative ? -1 : 1;
+        if (value.is_nan() != nan || value.inf_sign() != infinity
+            || value.zero_sign() != 0 || value.sign_bit() != negative)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+bool binary64_finite_exponents_ignore_significand_payload_for_nan_classification() {
+  for (bool negative : {false, true}) {
+    for (uint32_t exponent : {UINT32_C(0), UINT32_C(1), UINT32_C(0x3ff),
+                               UINT32_C(0x7fe)}) {
+      for (uint32_t high : {UINT32_C(0), UINT32_C(0x00080000),
+                             UINT32_C(0x000fffff)}) {
+        for (uint32_t low : {UINT32_C(0), UINT32_C(1), UINT32_C(0xffffffff)}) {
+          float_ieee754_double value;
+          value.msp = (exponent << 20) | high
+            | (negative ? UINT32_C(0x80000000) : UINT32_C(0));
+          value.lsp = low;
+          const int zero = exponent == 0 && high == 0 && low == 0
+            ? (negative ? -1 : 1) : 0;
+          if (value.is_nan() || value.inf_sign() != 0
+              || value.zero_sign() != zero || value.sign_bit() != negative)
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -2145,4 +2222,8 @@ BEGIN_MAIN
   DO_TEST(native_integral_quotient_full_significands);
   DO_TEST(format_finite_binary_comparison_contract);
   DO_TEST(format_finite_hexadecimal_comparison_contract);
+  DO_TEST(binary64_low_word_nan_payloads_are_distinct_from_signed_infinities);
+  DO_TEST(binary64_high_word_nan_payloads_preserve_quiet_and_signaling_classes);
+  DO_TEST(binary64_all_ones_exponents_distinguish_zero_and_nonzero_payloads);
+  DO_TEST(binary64_finite_exponents_ignore_significand_payload_for_nan_classification);
 END_MAIN
