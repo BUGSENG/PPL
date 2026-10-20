@@ -939,6 +939,14 @@ object, restore its unedited dump, and resume against an exact solution oracle.
 This producer does not establish a normal assignment of UNKNOWN, nor the
 compatibility contract for arbitrary hand-written tableau states.
 
+The row-sign codec separately recognizes UNKNOWN, the documented default
+meaning that the sign has not yet been computed. Tests of that cache encoding
+can forget only computed sign tokens in a genuine dump, verify that reversing
+those substitutions recovers every original byte, roundtrip the record, and
+resume against an independent solution. This checks cache invalidation and
+the recognized codec state; it does not show that the current solver emits
+UNKNOWN during ordinary execution or support arbitrary tableau edits.
+
 Some remaining arithmetic branches are excluded by their producers. The
 native floating-point helpers accept ROUND_UP, ROUND_DOWN, ROUND_IGNORE and
 ROUND_NOT_NEEDED, optionally with ROUND_STRICT_RELATION. After masking the

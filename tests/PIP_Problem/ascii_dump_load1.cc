@@ -1340,6 +1340,169 @@ interrupted_mixed_tree_owned_copy_outlives_the_original() {
     && check_serialized_samples(copy, 2);
 }
 
+// UNKNOWN is the documented default of the sign cache. Replacing a computed
+// sign by UNKNOWN forgets cached information, without changing the tableau,
+// input constraints, solution, ownership or mathematical problem.
+bool
+pip_dump_with_unknown_sign_cache(const PIP_Problem& problem,
+                                 std::string& changed) {
+  std::ostringstream output;
+  problem.ascii_dump(output);
+  const std::string original = output.str();
+  std::vector<std::pair<std::string::size_type, std::string>> tokens;
+  std::string::size_type begin = 0;
+  while (begin < original.size()) {
+    const auto end = original.find('\n', begin);
+    const auto length = (end == std::string::npos ? original.size() : end)
+      - begin;
+    const std::string line = original.substr(begin, length);
+    std::istringstream input(line);
+    std::string field;
+    if (input >> field && field == "sign") {
+      dimension_type size;
+      if (!(input >> size))
+        return false;
+      auto position = line.find("sign") + 4;
+      position = line.find_first_not_of(" \t\r", position);
+      position = line.find_first_of(" \t\r", position);
+      for (dimension_type i = 0; i != size; ++i) {
+        std::string token;
+        if (!(input >> token)
+            || (token != "UNKNOWN" && token != "ZERO"
+                && token != "POSITIVE" && token != "NEGATIVE"
+                && token != "MIXED"))
+          return false;
+        position = line.find_first_not_of(" \t\r", position);
+        if (position == std::string::npos
+            || line.compare(position, token.size(), token) != 0)
+          return false;
+        if (token != "UNKNOWN")
+          tokens.emplace_back(begin + position, token);
+        position += token.size();
+      }
+      if (input >> field)
+        return false;
+    }
+    begin = end == std::string::npos ? original.size() : end + 1;
+  }
+  if (tokens.empty())
+    return false;
+  changed = original;
+  for (auto i = tokens.rbegin(); i != tokens.rend(); ++i)
+    changed.replace(i->first, i->second.size(), "UNKNOWN");
+  // Independently reverse the edits, including any changes in token length.
+  std::string restored = changed;
+  for (const auto& token : tokens) {
+    const auto position = token.first;
+    if (restored.compare(position, 7, "UNKNOWN") != 0)
+      return false;
+    restored.replace(position, 7, token.second);
+    // Each reversed replacement restores the original offsets immediately.
+  }
+  return restored == original && problem.OK();
+}
+
+bool
+pip_unknown_cache_roundtrip(const PIP_Problem& original,
+                            PIP_Problem& restored) {
+  std::string changed;
+  if (!pip_dump_with_unknown_sign_cache(original, changed))
+    return false;
+  const std::string sentinel("unknown_sign_cache_record_boundary");
+  std::istringstream input(changed + sentinel);
+  std::string trailing, extra;
+  if (!restored.ascii_load(input) || !restored.OK()
+      || !(input >> trailing) || trailing != sentinel || (input >> extra))
+    return false;
+  std::ostringstream output;
+  restored.ascii_dump(output);
+  return output.str() == changed;
+}
+
+bool
+unknown_sign_cache_roundtrip_resumes_single_ceiling() {
+  auto original = pip_literal_ceiling_memory_model();
+  PIP_Problem interrupted, restored;
+  return interrupted_pip_dump(original, interrupted, "NEGATIVE")
+    && pip_unknown_cache_roundtrip(interrupted, restored)
+    && check_serialized_samples(restored, 0)
+    && check_serialized_samples(original, 0);
+}
+
+bool
+unknown_sign_cache_roundtrip_resumes_mixed_difference() {
+  const Variable X(0), N(1), M(2);
+  Constraint_System rows;
+  rows.insert(X >= N-M);
+  PIP_Problem original(3, rows.begin(), rows.end(), Variables_Set(N, M));
+  PIP_Problem interrupted, restored;
+  return interrupted_pip_dump(original, interrupted, "MIXED")
+    && pip_unknown_cache_roundtrip(interrupted, restored)
+    && check_serialized_samples(restored, 2)
+    && check_serialized_samples(original, 2);
+}
+
+bool
+unknown_sign_cache_roundtrip_resumes_equality_parity() {
+  const Variable X(0), N(1);
+  Constraint_System rows;
+  rows.insert(2*X == N);
+  PIP_Problem original(2, rows.begin(), rows.end(), Variables_Set(N));
+  PIP_Problem interrupted, restored;
+  return interrupted_pip_dump(original, interrupted, "NEGATIVE")
+    && pip_unknown_cache_roundtrip(interrupted, restored)
+    && check_serialized_samples(restored, 3)
+    && check_serialized_samples(original, 3);
+}
+
+bool
+unknown_sign_cache_roundtrip_resumes_independent_ceilings() {
+  const Variable X(0), Y(1), N(2);
+  Constraint_System rows;
+  rows.insert(3*X >= N);
+  rows.insert(2*Y >= N+1);
+  PIP_Problem original(3, rows.begin(), rows.end(), Variables_Set(N));
+  PIP_Problem interrupted, restored;
+  return interrupted_pip_dump(original, interrupted, "NEGATIVE")
+    && pip_unknown_cache_roundtrip(interrupted, restored)
+    && check_serialized_samples(restored, 1)
+    && check_serialized_samples(original, 1);
+}
+
+bool
+unknown_sign_cache_roundtrip_preserves_pending_lower_cut() {
+  const Variable X(0);
+  auto original = pip_literal_ceiling_memory_model();
+  if (!check_serialized_samples(original, 0))
+    return false;
+  original.add_constraint(X >= 2);
+  PIP_Problem interrupted, restored;
+  return interrupted_pip_dump(original, interrupted, nullptr)
+    && pip_unknown_cache_roundtrip(interrupted, restored)
+    && check_serialized_samples(restored, 4)
+    && check_serialized_samples(original, 4);
+}
+
+bool
+unknown_sign_cache_owned_copy_survives_donor_destruction() {
+  const Variable X(0), N(1), M(2);
+  PIP_Problem owned;
+  {
+    Constraint_System rows;
+    rows.insert(X >= N-M);
+    PIP_Problem original(3, rows.begin(), rows.end(), Variables_Set(N, M));
+    PIP_Problem interrupted, restored;
+    if (!interrupted_pip_dump(original, interrupted, "MIXED")
+        || !pip_unknown_cache_roundtrip(interrupted, restored))
+      return false;
+    owned = restored;
+  }
+  PIP_Problem copy(owned);
+  return check_serialized_samples(owned, 2)
+    && check_serialized_samples(copy, 2);
+}
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -1388,4 +1551,10 @@ BEGIN_MAIN
   DO_TEST(interrupted_two_variable_ceilings_retain_both_optima);
   DO_TEST(interrupted_pending_cut_retains_a_materialized_rounding_tree);
   DO_TEST(interrupted_mixed_tree_owned_copy_outlives_the_original);
+  DO_TEST(unknown_sign_cache_roundtrip_resumes_single_ceiling);
+  DO_TEST(unknown_sign_cache_roundtrip_resumes_mixed_difference);
+  DO_TEST(unknown_sign_cache_roundtrip_resumes_equality_parity);
+  DO_TEST(unknown_sign_cache_roundtrip_resumes_independent_ceilings);
+  DO_TEST(unknown_sign_cache_roundtrip_preserves_pending_lower_cut);
+  DO_TEST(unknown_sign_cache_owned_copy_survives_donor_destruction);
 END_MAIN
