@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+reject_variable_preimage_zero_denominator() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -54,7 +54,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_variable_preimage_strict_less_relation() {
   Variable x(0);
   Variable y(1);
 
@@ -78,7 +78,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_variable_preimage_strict_greater_relation() {
   Variable x(0);
   Variable y(1);
 
@@ -102,7 +102,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_variable_preimage_rhs_axis_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -128,7 +128,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_variable_preimage_multivariate_rhs_outside_space() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -153,7 +153,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_variable_preimage_target_outside_space() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -179,7 +179,7 @@ test06() {
 }
 
 bool
-test07() {
+scaled_copy_lower_update_tightens_source_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -204,7 +204,7 @@ test07() {
 }
 
 bool
-test08() {
+negative_scaled_copy_lower_update_derives_fractional_source_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -230,7 +230,7 @@ test08() {
 }
 
 bool
-test09() {
+incompatible_negative_scaled_copy_lower_update_is_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -254,7 +254,7 @@ test09() {
 }
 
 bool
-test10() {
+constant_lhs_guard_fixes_source_endpoint() {
   Variable A(0);
   Variable B(1);
 
@@ -283,7 +283,7 @@ test10() {
 }
 
 bool
-test11() {
+constant_lhs_lower_guard_preserves_difference_postcondition() {
   Variable A(0);
   Variable B(1);
 
@@ -314,7 +314,7 @@ test11() {
 }
 
 bool
-test12() {
+constant_lhs_equality_fixes_source_and_preserves_sum_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -345,7 +345,7 @@ test12() {
 }
 
 bool
-test13() {
+offset_lhs_preimage_matches_variable_overload() {
   Variable A(0);
   Variable B(1);
 
@@ -373,7 +373,7 @@ test13() {
 }
 
 bool
-test14() {
+negative_lhs_preimage_matches_reversed_variable_overload() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -404,7 +404,7 @@ test14() {
 }
 
 bool
-test15() {
+negative_lhs_equality_matches_affine_preimage() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -437,7 +437,7 @@ test15() {
 }
 
 bool
-test16() {
+difference_lhs_preimage_preserves_untouched_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -469,7 +469,7 @@ test16() {
 }
 
 bool
-test17() {
+overlapping_difference_rhs_preserves_untouched_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -502,7 +502,7 @@ test17() {
 }
 
 bool
-test18() {
+difference_lhs_with_self_rhs_bounds_old_source() {
   Variable A(0);
   Variable B(1);
 
@@ -530,7 +530,7 @@ test18() {
 }
 
 bool
-test19() {
+partially_overlapping_difference_preimage_tightens_old_source() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -562,7 +562,7 @@ test19() {
 }
 
 bool
-test20() {
+difference_lhs_preimage_keeps_only_untouched_bounded_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -831,26 +831,26 @@ oct_matrix_successive_overwrite_projection() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(reject_variable_preimage_zero_denominator);
+  DO_TEST(reject_variable_preimage_strict_less_relation);
+  DO_TEST(reject_variable_preimage_strict_greater_relation);
+  DO_TEST(reject_variable_preimage_rhs_axis_outside_space);
+  DO_TEST(reject_variable_preimage_multivariate_rhs_outside_space);
+  DO_TEST(reject_variable_preimage_target_outside_space);
+  DO_TEST(scaled_copy_lower_update_tightens_source_lower_bound);
+  DO_TEST(negative_scaled_copy_lower_update_derives_fractional_source_bound);
+  DO_TEST(incompatible_negative_scaled_copy_lower_update_is_empty);
+  DO_TEST(constant_lhs_guard_fixes_source_endpoint);
+  DO_TEST(constant_lhs_lower_guard_preserves_difference_postcondition);
+  DO_TEST(constant_lhs_equality_fixes_source_and_preserves_sum_bound);
+  DO_TEST(offset_lhs_preimage_matches_variable_overload);
+  DO_TEST(negative_lhs_preimage_matches_reversed_variable_overload);
+  DO_TEST(negative_lhs_equality_matches_affine_preimage);
+  DO_TEST(difference_lhs_preimage_preserves_untouched_axis);
+  DO_TEST(overlapping_difference_rhs_preserves_untouched_axis);
+  DO_TEST(difference_lhs_with_self_rhs_bounds_old_source);
+  DO_TEST(partially_overlapping_difference_preimage_tightens_old_source);
+  DO_TEST(difference_lhs_preimage_keeps_only_untouched_bounded_axis);
   DO_TEST(oct_matrix_unit_donor_substitution);
   DO_TEST(oct_matrix_reflected_donor_cutoffs);
   DO_TEST(oct_matrix_overlapping_unit_target);

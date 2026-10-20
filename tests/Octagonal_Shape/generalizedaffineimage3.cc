@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+negative_self_upper_update_uses_old_singleton() {
   Variable x(0);
   Variable y(1);
 
@@ -52,7 +52,7 @@ test01() {
 }
 
 bool
-test02() {
+negative_self_lower_update_uses_old_maximum() {
   Variable x(0);
   Variable y(1);
 
@@ -79,7 +79,7 @@ test02() {
 }
 
 bool
-test03() {
+fractional_self_upper_update_uses_scaled_endpoint() {
   Variable A(0);
   Variable B(1);
 
@@ -104,7 +104,7 @@ test03() {
 }
 
 bool
-test04() {
+self_lower_translation_drops_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -129,7 +129,7 @@ test04() {
 }
 
 bool
-test05() {
+fractional_self_translation_preserves_sum_lower_bound() {
   Variable A(0);
   Variable B(1);
   Linear_Expression expr(2*A + 3);
@@ -156,7 +156,7 @@ test05() {
 }
 
 bool
-test06() {
+fractional_self_upper_update_keeps_untouched_sum_class() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -185,7 +185,7 @@ test06() {
 }
 
 bool
-test07() {
+scaled_self_equality_matches_affine_image() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -211,7 +211,7 @@ test07() {
 }
 
 bool
-test08() {
+negative_self_fractional_lower_update_keeps_unaffected_sum() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -239,7 +239,7 @@ test08() {
 }
 
 bool
-test09() {
+negative_denominator_unbounded_expression_forgets_target() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -266,7 +266,7 @@ test09() {
 }
 
 bool
-test10() {
+multivariate_equality_matches_affine_image() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -292,7 +292,7 @@ test10() {
 }
 
 bool
-test11() {
+reject_relational_image_zero_denominator() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -322,7 +322,7 @@ test11() {
 }
 
 bool
-test12() {
+reject_variable_image_strict_less_relation() {
   Variable x(0);
   Variable y(1);
 
@@ -346,7 +346,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_variable_image_strict_greater_relation() {
   Variable x(0);
   Variable y(1);
 
@@ -370,7 +370,7 @@ test13() {
 }
 
 bool
-test14() {
+reject_variable_image_rhs_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -396,7 +396,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_variable_image_target_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -422,7 +422,7 @@ test15() {
 }
 
 bool
-test16() {
+reject_expression_image_rhs_outside_space() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -448,7 +448,7 @@ test16() {
 }
 
 bool
-test17() {
+reject_expression_image_lhs_outside_space() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -474,7 +474,7 @@ test17() {
 }
 
 bool
-test18() {
+reject_expression_image_strict_greater_relation() {
   Variable x(0);
   Variable y(1);
 
@@ -499,7 +499,7 @@ test18() {
 }
 
 bool
-test19() {
+negative_denominator_other_axis_lower_update_creates_sum() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -533,7 +533,7 @@ test19() {
 }
 
 bool
-test20() {
+positive_other_axis_lower_update_creates_difference() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -621,7 +621,7 @@ check_reflected_image(const TOctagonal_Shape& input, const Variable var,
 }
 
 bool
-test21() {
+self_reflection_preserves_unbounded_equality_chain() {
   const std::array<dimension_type, 3> targets = {{0, 1, 2}};
   const std::array<Relation_Symbol, 2> relations
     = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
@@ -658,7 +658,7 @@ test21() {
 }
 
 bool
-test22() {
+reflected_update_requires_opposite_one_sided_source_bound() {
   const Variable v(0);
   const Variable w(1);
   struct Case {
@@ -698,7 +698,7 @@ test22() {
 }
 
 bool
-test23() {
+bounded_self_reflection_reverses_update_direction() {
   const Variable v(0);
   TOctagonal_Shape input(1);
   input.add_constraint(v >= -2);
@@ -727,7 +727,7 @@ test23() {
 }
 
 bool
-test24() {
+fractional_self_reflection_rounds_sum_bound_outward() {
   const Variable v(0);
   const Variable w(1);
   TOctagonal_Shape input(2);
@@ -783,7 +783,7 @@ test24() {
 }
 
 bool
-test25() {
+large_reflection_offset_keeps_representable_sum_bound() {
   const Variable v(0);
   const Variable w(1);
   TOctagonal_Shape input(2);
@@ -814,29 +814,29 @@ test25() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
-  DO_TEST(test23);
-  DO_TEST(test24);
-  DO_TEST(test25);
+  DO_TEST(negative_self_upper_update_uses_old_singleton);
+  DO_TEST(negative_self_lower_update_uses_old_maximum);
+  DO_TEST(fractional_self_upper_update_uses_scaled_endpoint);
+  DO_TEST(self_lower_translation_drops_upper_bound);
+  DO_TEST(fractional_self_translation_preserves_sum_lower_bound);
+  DO_TEST(fractional_self_upper_update_keeps_untouched_sum_class);
+  DO_TEST(scaled_self_equality_matches_affine_image);
+  DO_TEST(negative_self_fractional_lower_update_keeps_unaffected_sum);
+  DO_TEST(negative_denominator_unbounded_expression_forgets_target);
+  DO_TEST(multivariate_equality_matches_affine_image);
+  DO_TEST(reject_relational_image_zero_denominator);
+  DO_TEST(reject_variable_image_strict_less_relation);
+  DO_TEST(reject_variable_image_strict_greater_relation);
+  DO_TEST(reject_variable_image_rhs_outside_space);
+  DO_TEST(reject_variable_image_target_outside_space);
+  DO_TEST(reject_expression_image_rhs_outside_space);
+  DO_TEST(reject_expression_image_lhs_outside_space);
+  DO_TEST(reject_expression_image_strict_greater_relation);
+  DO_TEST(negative_denominator_other_axis_lower_update_creates_sum);
+  DO_TEST(positive_other_axis_lower_update_creates_difference);
+  DO_TEST(self_reflection_preserves_unbounded_equality_chain);
+  DO_TEST(reflected_update_requires_opposite_one_sided_source_bound);
+  DO_TEST(bounded_self_reflection_reverses_update_direction);
+  DO_TEST(fractional_self_reflection_rounds_sum_bound_outward);
+  DO_TEST(large_reflection_offset_keeps_representable_sum_bound);
 END_MAIN

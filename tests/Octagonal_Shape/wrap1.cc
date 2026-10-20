@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+unsigned_byte_wrap_preserves_octagonal_sum_and_difference_bounds() {
   Variable x(0);
   Variable y(1);
   TOctagonal_Shape oct(2);
@@ -67,7 +67,7 @@ test01() {
 }
 
 bool
-test02() {
+wrapped_value_guard_tightens_octagonal_residues() {
   Variable x(0);
   Variable y(1);
   TOctagonal_Shape oct(2);
@@ -111,7 +111,7 @@ test02() {
 
 #if 0
 bool
-test03() {
+undefined_overflow_forgets_axis_but_preserves_other_interval() {
   Variable x(0);
   Variable y(1);
   TOctagonal_Shape oct(2);
@@ -139,7 +139,7 @@ test03() {
 }
 
 bool
-test04() {
+guarded_undefined_overflow_preserves_other_interval() {
   Variable x(0);
   Variable y(1);
   TOctagonal_Shape oct(2);
@@ -170,7 +170,7 @@ test04() {
 }
 
 bool
-test05() {
+impossible_overflow_intersects_integer_range() {
   Variable x(0);
   Variable y(1);
   TOctagonal_Shape oct(2);
@@ -197,7 +197,7 @@ test05() {
 }
 
 bool
-test06() {
+guarded_impossible_overflow_tightens_finite_axis() {
   Variable x(0);
   Variable y(1);
   TOctagonal_Shape oct(2);
@@ -227,7 +227,7 @@ test06() {
 }
 
 bool
-test07() {
+unbounded_wrap_forgets_scaled_coordinate_relation() {
   Variable x(0);
   Variable y(1);
   TOctagonal_Shape oct(2);
@@ -253,7 +253,7 @@ test07() {
 }
 
 bool
-test08() {
+guarded_unbounded_wrap_retains_ordering() {
   Variable x(0);
   Variable y(1);
   TOctagonal_Shape oct(2);
@@ -281,7 +281,7 @@ test08() {
 }
 
 bool
-test09() {
+joint_bounded_wrap_preserves_scaled_relation_enclosure() {
   Variable x(0);
   Variable y(1);
   TOctagonal_Shape oct(2);
@@ -311,7 +311,7 @@ test09() {
 }
 
 bool
-test10() {
+guarded_joint_wrap_tightens_scaled_relation_enclosure() {
   Variable x(0);
   Variable y(1);
   TOctagonal_Shape oct(2);
@@ -342,7 +342,7 @@ test10() {
 }
 
 bool
-test11() {
+joint_unbounded_wrap_forgets_scaled_relation() {
   Variable x(0);
   Variable y(1);
   TOctagonal_Shape oct(2);
@@ -368,7 +368,7 @@ test11() {
 }
 
 bool
-test12() {
+guarded_joint_unbounded_wrap_retains_ordering() {
   Variable x(0);
   Variable y(1);
   TOctagonal_Shape oct(2);
@@ -469,7 +469,7 @@ collective_wrap_threshold() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
-  DO_TEST_F8(test02);
+  DO_TEST_F8(unsigned_byte_wrap_preserves_octagonal_sum_and_difference_bounds);
+  DO_TEST_F8(wrapped_value_guard_tightens_octagonal_residues);
   DO_TEST_F8(collective_wrap_threshold);
 END_MAIN

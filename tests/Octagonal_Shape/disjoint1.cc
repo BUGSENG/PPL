@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+positive_segments_on_distinct_axes_are_disjoint() {
   Variable A(0);
   Variable B(1);
 
@@ -47,7 +47,7 @@ test01() {
 }
 
 bool
-test02() {
+incompatible_sum_and_unary_bounds_are_disjoint() {
   Variable A(0);
   Variable B(1);
 
@@ -70,7 +70,7 @@ test02() {
 }
 
 bool
-test03() {
+empty_left_operand_is_disjoint() {
   Variable A(0);
   Variable B(1);
 
@@ -88,7 +88,7 @@ test03() {
 }
 
 bool
-test04() {
+opposite_rays_with_a_shared_endpoint_are_not_disjoint() {
   Variable A(0);
   Variable B(1);
 
@@ -113,7 +113,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_right_operand_is_disjoint() {
   Variable A(0);
   Variable B(1);
 
@@ -132,7 +132,7 @@ test05() {
 }
 
 bool
-test06() {
+disjointness_rejects_incompatible_dimensions() {
   Variable x(0);
   Variable y(1);
 
@@ -158,7 +158,7 @@ test06() {
 }
 
 bool
-test07() {
+distinct_parallel_hyperplanes_are_disjoint() {
   Variable A(0);
 
   TOctagonal_Shape oct1(2);
@@ -178,11 +178,11 @@ test07() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(positive_segments_on_distinct_axes_are_disjoint);
+  DO_TEST(incompatible_sum_and_unary_bounds_are_disjoint);
+  DO_TEST(empty_left_operand_is_disjoint);
+  DO_TEST(opposite_rays_with_a_shared_endpoint_are_not_disjoint);
+  DO_TEST(empty_right_operand_is_disjoint);
+  DO_TEST(disjointness_rejects_incompatible_dimensions);
+  DO_TEST(distinct_parallel_hyperplanes_are_disjoint);
 END_MAIN

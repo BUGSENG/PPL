@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+intersection_keeps_the_tighter_unary_sum_and_difference_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -59,7 +59,7 @@ test01() {
 }
 
 bool
-test02() {
+intersection_combines_relations_across_three_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -98,7 +98,7 @@ test02() {
 }
 
 bool
-test03() {
+strong_closure_tightens_a_unary_bound_after_intersection() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -133,7 +133,7 @@ test03() {
 }
 
 bool
-test04() {
+empty_left_operand_makes_intersection_empty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -163,7 +163,7 @@ test04() {
 }
 
 bool
-test05() {
+zero_dimensional_empty_intersect_universe_is_empty() {
   TOctagonal_Shape oc1(0, EMPTY);
   TOctagonal_Shape oc2;
 
@@ -182,7 +182,7 @@ test05() {
 }
 
 bool
-test06() {
+zero_dimensional_universes_intersect_to_universe() {
   TOctagonal_Shape oc1;
   TOctagonal_Shape oc2;
 
@@ -201,7 +201,7 @@ test06() {
 }
 
 bool
-test07() {
+intersection_rejects_incompatible_dimensions() {
   Variable x(0);
   Variable y(1);
 
@@ -227,7 +227,7 @@ test07() {
 }
 
 bool
-test08() {
+empty_right_operand_makes_intersection_empty() {
   Variable A(0);
   Variable B(1);
   // Variable C(2);
@@ -255,7 +255,7 @@ test08() {
 }
 
 bool
-test09() {
+intersection_replaces_weaker_sum_and_difference_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -295,13 +295,13 @@ test09() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(intersection_keeps_the_tighter_unary_sum_and_difference_bounds);
+  DO_TEST(intersection_combines_relations_across_three_coordinates);
+  DO_TEST(strong_closure_tightens_a_unary_bound_after_intersection);
+  DO_TEST(empty_left_operand_makes_intersection_empty);
+  DO_TEST(zero_dimensional_empty_intersect_universe_is_empty);
+  DO_TEST(zero_dimensional_universes_intersect_to_universe);
+  DO_TEST(intersection_rejects_incompatible_dimensions);
+  DO_TEST(empty_right_operand_makes_intersection_empty);
+  DO_TEST(intersection_replaces_weaker_sum_and_difference_bounds);
 END_MAIN

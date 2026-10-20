@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+fully_overlapping_multivariate_preimage_has_universe_octagonal_hull() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -54,7 +54,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_expression_preimage_rhs_outside_space() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -80,7 +80,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_expression_preimage_lhs_outside_space() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -106,7 +106,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_expression_preimage_strict_less_relation() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -132,7 +132,7 @@ test04() {
 }
 
 bool
-test05() {
+scaled_multivariate_lhs_preimage_filters_old_rhs_axis() {
   Variable A(0);
   Variable B(1);
 
@@ -160,7 +160,7 @@ test05() {
 }
 
 bool
-test06() {
+incompatible_sum_postcondition_has_empty_preimage() {
   Variable A(0);
   Variable B(1);
 
@@ -188,7 +188,7 @@ test06() {
 }
 
 bool
-test07() {
+multivariate_constant_update_preimage_forgets_all_updated_axes() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -217,7 +217,7 @@ test07() {
 }
 
 bool
-test08() {
+difference_lhs_constant_preimage_preserves_other_axes() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -250,7 +250,7 @@ test08() {
 }
 
 bool
-test09() {
+incompatible_difference_postcondition_excludes_constant_rhs() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -281,7 +281,7 @@ test09() {
 }
 
 bool
-test10() {
+compatible_difference_postcondition_forgets_updated_axes() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -314,7 +314,7 @@ test10() {
 }
 
 bool
-test11() {
+false_constant_guard_makes_preimage_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -341,7 +341,7 @@ test11() {
 }
 
 bool
-test12() {
+true_constant_guard_preserves_postcondition() {
   Variable A(0);
   Variable B(1);
 
@@ -370,7 +370,7 @@ test12() {
 }
 
 bool
-test13() {
+copy_upper_update_detects_incompatible_difference_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -395,7 +395,7 @@ test13() {
 }
 
 bool
-test14() {
+scaled_copy_upper_update_projects_bounded_target() {
   Variable A(0);
   Variable B(1);
 
@@ -423,7 +423,7 @@ test14() {
 }
 
 bool
-test15() {
+other_axis_upper_update_tightens_source_interval() {
   Variable A(0);
   Variable B(1);
 
@@ -451,7 +451,7 @@ test15() {
 }
 
 bool
-test16() {
+negative_denominator_copy_upper_update_uses_difference_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -479,7 +479,7 @@ test16() {
 }
 
 bool
-test17() {
+negative_copy_upper_update_tightens_both_source_endpoints() {
   Variable A(0);
   Variable B(1);
 
@@ -507,7 +507,7 @@ test17() {
 }
 
 bool
-test18() {
+copy_lower_update_preserves_projected_source_interval() {
   Variable A(0);
   Variable B(1);
 
@@ -535,7 +535,7 @@ test18() {
 }
 
 bool
-test19() {
+negative_denominator_copy_lower_update_projects_target() {
   Variable A(0);
   Variable B(1);
 
@@ -563,7 +563,7 @@ test19() {
 }
 
 bool
-test20() {
+negative_copy_lower_update_derives_fractional_source_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -593,24 +593,24 @@ test20() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(fully_overlapping_multivariate_preimage_has_universe_octagonal_hull);
+  DO_TEST(reject_expression_preimage_rhs_outside_space);
+  DO_TEST(reject_expression_preimage_lhs_outside_space);
+  DO_TEST(reject_expression_preimage_strict_less_relation);
+  DO_TEST(scaled_multivariate_lhs_preimage_filters_old_rhs_axis);
+  DO_TEST(incompatible_sum_postcondition_has_empty_preimage);
+  DO_TEST(multivariate_constant_update_preimage_forgets_all_updated_axes);
+  DO_TEST(difference_lhs_constant_preimage_preserves_other_axes);
+  DO_TEST(incompatible_difference_postcondition_excludes_constant_rhs);
+  DO_TEST(compatible_difference_postcondition_forgets_updated_axes);
+  DO_TEST(false_constant_guard_makes_preimage_empty);
+  DO_TEST(true_constant_guard_preserves_postcondition);
+  DO_TEST(copy_upper_update_detects_incompatible_difference_bound);
+  DO_TEST(scaled_copy_upper_update_projects_bounded_target);
+  DO_TEST(other_axis_upper_update_tightens_source_interval);
+  DO_TEST(negative_denominator_copy_upper_update_uses_difference_bound);
+  DO_TEST(negative_copy_upper_update_tightens_both_source_endpoints);
+  DO_TEST(copy_lower_update_preserves_projected_source_interval);
+  DO_TEST(negative_denominator_copy_lower_update_projects_target);
+  DO_TEST(negative_copy_lower_update_derives_fractional_source_bound);
 END_MAIN

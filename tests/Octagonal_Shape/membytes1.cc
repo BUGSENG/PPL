@@ -23,7 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
-namespace test01_namespace {
+namespace display_memory_queries_during_constraint_insertion_and_export_namespace {
 
 static void
 add_constraint(TOctagonal_Shape& oct, const Constraint& c) {
@@ -38,11 +38,11 @@ add_constraint(TOctagonal_Shape& oct, const Constraint& c) {
        << endl;
 }
 
-} // namespace test01_namespace
+} // namespace display_memory_queries_during_constraint_insertion_and_export_namespace
 
 bool
-test01() {
-  using namespace test01_namespace;
+display_memory_queries_during_constraint_insertion_and_export() {
+  using namespace display_memory_queries_during_constraint_insertion_and_export_namespace;
 
   Variable x(0);
   Variable y(1);
@@ -158,7 +158,7 @@ test01() {
   return true;
 }
 
-bool test02() {
+bool display_memory_queries_for_determinate_and_powerset_wrappers() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -226,6 +226,6 @@ bool test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(display_memory_queries_during_constraint_insertion_and_export);
+  DO_TEST(display_memory_queries_for_determinate_and_powerset_wrappers);
 END_MAIN

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+expanding_a_free_coordinate_keeps_universe() {
   Variable A(0);
 
   TOctagonal_Shape oct1(3);
@@ -43,7 +43,7 @@ test01() {
 }
 
 bool
-test02() {
+expanding_an_empty_octagon_preserves_emptiness() {
   //  Variable A(0);
   Variable B(1);
 
@@ -63,7 +63,7 @@ test02() {
 }
 
 bool
-test03() {
+expanding_by_zero_preserves_existing_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -90,7 +90,7 @@ test03() {
 }
 
 bool
-test04() {
+expanding_the_first_coordinate_of_an_empty_octagon_stays_empty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -113,7 +113,7 @@ test04() {
 }
 
 bool
-test05() {
+expansion_duplicates_unary_and_difference_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -140,7 +140,7 @@ test05() {
 }
 
 bool
-test06() {
+expansion_can_create_two_independent_coordinate_copies() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -170,7 +170,7 @@ test06() {
 }
 
 bool
-test07() {
+successive_expansions_preserve_copied_fixed_and_bounded_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -207,7 +207,7 @@ test07() {
 }
 
 bool
-test08() {
+expanding_the_second_coordinate_of_an_empty_octagon_stays_empty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -231,7 +231,7 @@ test08() {
 }
 
 bool
-test09() {
+expansion_rejects_an_out_of_space_coordinate() {
   Variable x(0);
   Variable y(1);
 
@@ -255,7 +255,7 @@ test09() {
 }
 
 bool
-test10() {
+expansion_rejects_dimensions_above_the_maximum() {
   Variable x(0);
 
   TOctagonal_Shape oct(1);
@@ -360,16 +360,16 @@ expanded_signed_equality_forces_a_copy_to_coincide() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(expanding_a_free_coordinate_keeps_universe);
+  DO_TEST(expanding_an_empty_octagon_preserves_emptiness);
+  DO_TEST(expanding_by_zero_preserves_existing_constraints);
+  DO_TEST(expanding_the_first_coordinate_of_an_empty_octagon_stays_empty);
+  DO_TEST(expansion_duplicates_unary_and_difference_bounds);
+  DO_TEST(expansion_can_create_two_independent_coordinate_copies);
+  DO_TEST(successive_expansions_preserve_copied_fixed_and_bounded_coordinates);
+  DO_TEST(expanding_the_second_coordinate_of_an_empty_octagon_stays_empty);
+  DO_TEST(expansion_rejects_an_out_of_space_coordinate);
+  DO_TEST(expansion_rejects_dimensions_above_the_maximum);
   DO_TEST(expanded_signed_band_copies_have_independent_offsets);
   DO_TEST(expanded_signed_equality_forces_a_copy_to_coincide);
 END_MAIN

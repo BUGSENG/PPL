@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+copy_axis_overwrites_previous_target_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -49,7 +49,7 @@ test01() {
 }
 
 bool
-test02() {
+negated_copy_creates_sum_equality() {
   Variable x(0);
   Variable y(1);
 
@@ -74,7 +74,7 @@ test02() {
 }
 
 bool
-test03() {
+self_translation_updates_difference_bound() {
   Variable x(0);
   Variable y(1);
 
@@ -100,7 +100,7 @@ test03() {
 }
 
 bool
-test04() {
+constant_assignment_fixes_target() {
   Variable x(0);
   Variable y(1);
 
@@ -125,7 +125,7 @@ test04() {
 }
 
 bool
-test05() {
+identity_assignment_preserves_constraints() {
   Variable x(0);
   Variable y(1);
 
@@ -148,7 +148,7 @@ test05() {
 }
 
 bool
-test06() {
+scaled_self_translation_reduces_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -174,7 +174,7 @@ test06() {
 }
 
 bool
-test07() {
+scaled_copy_reduces_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -199,7 +199,7 @@ test07() {
 }
 
 bool
-test08() {
+scaled_offset_copy_reduces_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -224,7 +224,7 @@ test08() {
 }
 
 bool
-test09() {
+positive_self_translation_preserves_nonnegative_axes() {
   Variable A(0);
   Variable B(1);
 
@@ -249,7 +249,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_affine_image_zero_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -279,7 +279,7 @@ test10() {
 }
 
 bool
-test11() {
+reject_copy_rhs_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -305,7 +305,7 @@ test11() {
 }
 
 bool
-test12() {
+reject_multivariate_rhs_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -333,7 +333,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_affine_image_target_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -361,7 +361,7 @@ test13() {
 }
 
 bool
-test14() {
+affine_image_preserves_hidden_empty_input() {
   Variable A(0);
   Variable B(1);
 
@@ -384,7 +384,7 @@ test14() {
 }
 
 bool
-test15() {
+negative_self_fractional_image_creates_sum_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -412,7 +412,7 @@ test15() {
 }
 
 bool
-test16() {
+negative_denominator_copy_preserves_sum_equality() {
   Variable x(0);
   Variable y(1);
 
@@ -438,7 +438,7 @@ test16() {
 }
 
 bool
-test17() {
+translate_rectangle_along_second_axis() {
   Variable x(0);
   Variable y(1);
 
@@ -466,7 +466,7 @@ test17() {
 }
 
 bool
-test18() {
+reflect_and_translate_rectangle_axis() {
   Variable x(0);
   Variable y(1);
 
@@ -494,7 +494,7 @@ test18() {
 }
 
 bool
-test19() {
+self_negation_turns_sum_equality_into_difference() {
   Variable x(0);
   Variable y(1);
 
@@ -589,25 +589,25 @@ test_multiple_free_contributors() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
+  DO_TEST(copy_axis_overwrites_previous_target_bounds);
+  DO_TEST(negated_copy_creates_sum_equality);
+  DO_TEST(self_translation_updates_difference_bound);
+  DO_TEST(constant_assignment_fixes_target);
+  DO_TEST(identity_assignment_preserves_constraints);
+  DO_TEST(scaled_self_translation_reduces_denominator);
+  DO_TEST(scaled_copy_reduces_denominator);
+  DO_TEST(scaled_offset_copy_reduces_denominator);
+  DO_TEST(positive_self_translation_preserves_nonnegative_axes);
+  DO_TEST(reject_affine_image_zero_denominator);
+  DO_TEST(reject_copy_rhs_outside_space);
+  DO_TEST(reject_multivariate_rhs_outside_space);
+  DO_TEST(reject_affine_image_target_outside_space);
+  DO_TEST(affine_image_preserves_hidden_empty_input);
+  DO_TEST(negative_self_fractional_image_creates_sum_bound);
+  DO_TEST(negative_denominator_copy_preserves_sum_equality);
+  DO_TEST(translate_rectangle_along_second_axis);
+  DO_TEST(reflect_and_translate_rectangle_axis);
+  DO_TEST(self_negation_turns_sum_equality_into_difference);
   DO_TEST(test_reflected_free_contributor);
   DO_TEST(test_multiple_free_contributors);
 END_MAIN

@@ -26,7 +26,7 @@ using namespace IO_Operators;
 namespace {
 
 bool
-test01() {
+format_difference_before_positive_sum_equality() {
   Variable x(0);
   Variable y(1);
 
@@ -43,7 +43,7 @@ test01() {
 }
 
 bool
-test02() {
+format_negative_sum_equality_after_difference() {
   Variable x(0);
   Variable y(1);
 
@@ -60,7 +60,7 @@ test02() {
 }
 
 bool
-test03() {
+format_reversed_difference_and_sum_lower_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -77,7 +77,7 @@ test03() {
 }
 
 bool
-test04() {
+format_difference_and_sum_upper_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -94,7 +94,7 @@ test04() {
 }
 
 bool
-test05() {
+format_opposing_difference_bounds_as_equality() {
   Variable x(0);
   Variable y(1);
 
@@ -112,7 +112,7 @@ test05() {
 }
 
 bool
-test06() {
+format_opposing_sum_bounds_as_equality() {
   Variable x(0);
   Variable y(1);
 
@@ -130,7 +130,7 @@ test06() {
 }
 
 bool
-test07() {
+format_high_dimensional_universe() {
   TOctagonal_Shape oc(32, UNIVERSE);
 
   std::stringstream s;
@@ -142,7 +142,7 @@ test07() {
 }
 
 bool
-test08() {
+format_high_dimensional_empty_octagon() {
   TOctagonal_Shape oc(32, EMPTY);
 
   std::stringstream s;
@@ -154,7 +154,7 @@ test08() {
 }
 
 bool
-test09() {
+format_integral_coefficients_with_fractional_fixed_coordinates() {
   Variable x(0);
   Variable y(1);
 
@@ -174,7 +174,7 @@ test09() {
 }
 
 bool
-test10() {
+format_rational_coefficients_with_fractional_fixed_coordinates() {
   Variable x(0);
   Variable y(1);
 
@@ -196,14 +196,14 @@ test10() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(format_difference_before_positive_sum_equality);
+  DO_TEST(format_negative_sum_equality_after_difference);
+  DO_TEST(format_reversed_difference_and_sum_lower_bounds);
+  DO_TEST(format_difference_and_sum_upper_bounds);
+  DO_TEST(format_opposing_difference_bounds_as_equality);
+  DO_TEST(format_opposing_sum_bounds_as_equality);
+  DO_TEST(format_high_dimensional_universe);
+  DO_TEST(format_high_dimensional_empty_octagon);
+  DO_TEST(format_integral_coefficients_with_fractional_fixed_coordinates);
+  DO_TEST(format_rational_coefficients_with_fractional_fixed_coordinates);
 END_MAIN

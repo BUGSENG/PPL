@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+copy_preimage_projects_old_target() {
   Variable x(0);
   Variable y(1);
 
@@ -48,7 +48,7 @@ test01() {
 }
 
 bool
-test02() {
+offset_copy_preimage_preserves_source_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -72,7 +72,7 @@ test02() {
 }
 
 bool
-test03() {
+self_translation_preimage_shifts_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -97,7 +97,7 @@ test03() {
 }
 
 bool
-test04() {
+constant_preimage_forgets_valid_target_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -120,7 +120,7 @@ test04() {
 }
 
 bool
-test05() {
+negative_translation_preimage_raises_lower_endpoint() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -147,7 +147,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_affine_preimage_zero_denominator() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -176,7 +176,7 @@ test06() {
 }
 
 bool
-test07() {
+reject_copy_preimage_rhs_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -203,7 +203,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_affine_preimage_target_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -230,7 +230,7 @@ test08() {
 }
 
 bool
-test09() {
+affine_preimage_preserves_hidden_empty_poststate() {
   Variable A(0);
   Variable B(1);
 
@@ -253,7 +253,7 @@ test09() {
 }
 
 bool
-test10() {
+fractional_self_preimage_derives_negative_upper_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -329,16 +329,16 @@ test_cross_variable_negative_unit_preimage() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(copy_preimage_projects_old_target);
+  DO_TEST(offset_copy_preimage_preserves_source_halfspace);
+  DO_TEST(self_translation_preimage_shifts_lower_bound);
+  DO_TEST(constant_preimage_forgets_valid_target_bound);
+  DO_TEST(negative_translation_preimage_raises_lower_endpoint);
+  DO_TEST(reject_affine_preimage_zero_denominator);
+  DO_TEST(reject_copy_preimage_rhs_outside_space);
+  DO_TEST(reject_affine_preimage_target_outside_space);
+  DO_TEST(affine_preimage_preserves_hidden_empty_poststate);
+  DO_TEST(fractional_self_preimage_derives_negative_upper_bound);
   DO_TEST(test_cross_variable_positive_unit_preimage);
   DO_TEST(test_cross_variable_negative_unit_preimage);
 END_MAIN

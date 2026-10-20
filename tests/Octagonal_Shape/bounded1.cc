@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+unary_halfspace_is_unbounded() {
   Variable x(0);
 
   // This is a non-bounded OS.
@@ -37,7 +37,7 @@ test01() {
 }
 
 bool
-test02() {
+square_is_bounded() {
   Variable x(0);
   Variable y(1);
 
@@ -54,7 +54,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_universe_is_bounded() {
   // This is a universal, zero-dimensional OS.
   TOctagonal_Shape oct;
 
@@ -64,7 +64,7 @@ test03() {
 }
 
 bool
-test04() {
+inconsistent_zero_dimensional_octagon_is_bounded() {
   // This is an empty, zero-dimensional OS.
   TOctagonal_Shape oct;
   oct.add_constraint(Linear_Expression(-3) >= 0);
@@ -75,7 +75,7 @@ test04() {
 }
 
 bool
-test05() {
+positive_dimensional_empty_octagon_is_bounded() {
   // This is an empty OS.
   TOctagonal_Shape oct(4, EMPTY);
 
@@ -85,7 +85,7 @@ test05() {
 }
 
 bool
-test06() {
+bounded_sum_and_difference_form_a_bounded_diamond() {
   Variable x(0);
   Variable y(1);
 
@@ -101,7 +101,7 @@ test06() {
 }
 
 bool
-test07() {
+unary_and_sum_bounds_imply_boundedness() {
   Variable x(0);
   Variable y(1);
 
@@ -121,11 +121,11 @@ test07() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(unary_halfspace_is_unbounded);
+  DO_TEST(square_is_bounded);
+  DO_TEST(zero_dimensional_universe_is_bounded);
+  DO_TEST(inconsistent_zero_dimensional_octagon_is_bounded);
+  DO_TEST(positive_dimensional_empty_octagon_is_bounded);
+  DO_TEST(bounded_sum_and_difference_form_a_bounded_diamond);
+  DO_TEST(unary_and_sum_bounds_imply_boundedness);
 END_MAIN

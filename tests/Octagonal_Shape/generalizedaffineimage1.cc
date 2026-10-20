@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+lower_update_transfers_offset_difference() {
   Variable A(0);
   Variable B(1);
 
@@ -53,7 +53,7 @@ test01() {
 }
 
 bool
-test02() {
+equality_update_matches_affine_translation() {
   Variable A(0);
   Variable B(1);
 
@@ -78,7 +78,7 @@ test02() {
 }
 
 bool
-test03() {
+relational_update_preserves_explicit_empty_input() {
   Variable A(0);
   Variable B(1);
 
@@ -99,7 +99,7 @@ test03() {
 }
 
 bool
-test04() {
+self_lower_update_preserves_projected_other_axis_interval() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -127,7 +127,7 @@ test04() {
 }
 
 bool
-test05() {
+other_axis_lower_update_preserves_source_interval() {
   Variable x(0);
   Variable y(1);
 
@@ -154,7 +154,7 @@ test05() {
 }
 
 bool
-test06() {
+constant_update_preserves_hidden_emptiness() {
   Variable x(0);
   Variable y(1);
 
@@ -178,7 +178,7 @@ test06() {
 }
 
 bool
-test07() {
+constant_equality_update_preserves_empty_input() {
   Variable x(0);
   //  Variable y(1);
 
@@ -198,7 +198,7 @@ test07() {
 }
 
 bool
-test08() {
+constant_upper_update_replaces_target_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -223,7 +223,7 @@ test08() {
 }
 
 bool
-test09() {
+constant_equality_update_matches_affine_assignment() {
   Variable A(0);
   Variable B(1);
 
@@ -246,7 +246,7 @@ test09() {
 }
 
 bool
-test10() {
+constant_lower_update_forgets_old_sum_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -271,7 +271,7 @@ test10() {
 }
 
 bool
-test11() {
+self_upper_translation_preserves_sum_relations() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -300,7 +300,7 @@ test11() {
 }
 
 bool
-test12() {
+self_equality_translation_matches_affine_image() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -326,7 +326,7 @@ test12() {
 }
 
 bool
-test13() {
+self_lower_translation_preserves_difference_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -354,7 +354,7 @@ test13() {
 }
 
 bool
-test14() {
+other_axis_upper_update_retains_difference_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -382,7 +382,7 @@ test14() {
 }
 
 bool
-test15() {
+other_axis_equality_update_matches_affine_copy() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -408,7 +408,7 @@ test15() {
 }
 
 bool
-test16() {
+self_upper_translation_removes_old_lower_endpoint() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -442,7 +442,7 @@ test16() {
 }
 
 bool
-test17() {
+negative_denominator_copy_upper_update_creates_sum_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -476,7 +476,7 @@ test17() {
 }
 
 bool
-test18() {
+negative_denominator_first_axis_copy_creates_sum_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -510,7 +510,7 @@ test18() {
 }
 
 bool
-test19() {
+positive_copy_lower_update_creates_difference_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -544,7 +544,7 @@ test19() {
 }
 
 bool
-test20() {
+negative_denominator_first_axis_copy_creates_sum_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -1055,26 +1055,26 @@ bool self_image_then_reflected_donor_cut() { return self_donor_model(9); }
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(lower_update_transfers_offset_difference);
+  DO_TEST(equality_update_matches_affine_translation);
+  DO_TEST(relational_update_preserves_explicit_empty_input);
+  DO_TEST(self_lower_update_preserves_projected_other_axis_interval);
+  DO_TEST(other_axis_lower_update_preserves_source_interval);
+  DO_TEST(constant_update_preserves_hidden_emptiness);
+  DO_TEST(constant_equality_update_preserves_empty_input);
+  DO_TEST(constant_upper_update_replaces_target_halfspace);
+  DO_TEST(constant_equality_update_matches_affine_assignment);
+  DO_TEST(constant_lower_update_forgets_old_sum_equality);
+  DO_TEST(self_upper_translation_preserves_sum_relations);
+  DO_TEST(self_equality_translation_matches_affine_image);
+  DO_TEST(self_lower_translation_preserves_difference_bound);
+  DO_TEST(other_axis_upper_update_retains_difference_bound);
+  DO_TEST(other_axis_equality_update_matches_affine_copy);
+  DO_TEST(self_upper_translation_removes_old_lower_endpoint);
+  DO_TEST(negative_denominator_copy_upper_update_creates_sum_bound);
+  DO_TEST(negative_denominator_first_axis_copy_creates_sum_bound);
+  DO_TEST(positive_copy_lower_update_creates_difference_bound);
+  DO_TEST(negative_denominator_first_axis_copy_creates_sum_lower_bound);
   DO_TEST(free_positive_donor);
   DO_TEST(free_negative_donor);
   DO_TEST(reverse_scaled_donor);

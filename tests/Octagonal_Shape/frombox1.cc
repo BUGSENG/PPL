@@ -25,7 +25,7 @@ namespace {
 
 // Universe box.
 bool
-test01() {
+box_universe_converts_to_octagonal_universe() {
   Rational_Box box(2);
 
   TOctagonal_Shape oct(box);
@@ -41,7 +41,7 @@ test01() {
 
 // A 2D box which is a line parallel to the x axis.
 bool
-test02() {
+positive_fractional_fixed_coordinate_survives_box_conversion() {
   Variable B(1);
 
   Rational_Box box(2);
@@ -61,7 +61,7 @@ test02() {
 
 // A 2D box that is a point, with divisors.
 bool
-test03() {
+negative_fixed_coordinates_survive_box_conversion() {
   Variable A(0);
   Variable B(1);
 
@@ -85,7 +85,7 @@ test03() {
 
 // A 3D box which is a 2D plane.
 bool
-test04() {
+fixed_last_coordinate_preserves_free_prefix_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -107,7 +107,7 @@ test04() {
 
 // Zero-dimensional box.
 bool
-test05() {
+zero_dimensional_box_universe_converts_to_universe() {
   Rational_Box box(0);
 
   TOctagonal_Shape oct(box);
@@ -123,7 +123,7 @@ test05() {
 
 // Empty box in 2D.
 bool
-test06() {
+explicit_empty_box_converts_to_empty_octagon() {
   Rational_Box box(2);
   box.set_empty();
 
@@ -140,7 +140,7 @@ test06() {
 
 // A 4D box containing a single 3D space.
 bool
-test07() {
+four_dimensional_box_preserves_a_fixed_last_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -163,7 +163,7 @@ test07() {
 
 // Unit square.
 bool
-test08() {
+unit_square_box_converts_to_the_same_octagon() {
   Variable A(0);
   Variable B(1);
 
@@ -190,7 +190,7 @@ test08() {
 
 // Simple box with divisor and an interval bounded only from below.
 bool
-test09() {
+halfline_and_fractional_fixed_coordinate_survive_box_conversion() {
   Variable A(0);
   Variable B(1);
 
@@ -213,7 +213,7 @@ test09() {
 
 // Box with a dimension bounded only from above.
 bool
-test10() {
+fractional_upper_bound_and_fixed_coordinate_survive_box_conversion() {
   Variable A(0);
   Variable B(1);
 
@@ -237,7 +237,7 @@ test10() {
 // A box having a dimension with an open bound, where
 // the open bound makes the box empty.
 bool
-test11() {
+inconsistent_fractional_box_converts_to_empty_octagon() {
   Variable A(0);
   Variable B(1);
 
@@ -262,7 +262,7 @@ test11() {
 
 // Zero-dimensional empty box.
 bool
-test12() {
+zero_dimensional_empty_box_converts_to_empty_octagon() {
   Rational_Box box(0);
   box.set_empty();
 
@@ -279,7 +279,7 @@ test12() {
 
 // A box from a higher dimension.
 bool
-test13() {
+mixed_signed_fractional_singletons_survive_box_conversion() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -313,7 +313,7 @@ test13() {
 // A box having a dimension with an open bound, where
 // the open bound does not make the box empty.
 bool
-test14() {
+stronger_integral_lower_bound_survives_fractional_box_conversion() {
   Variable A(0);
   Variable B(1);
 
@@ -464,20 +464,20 @@ bool box_conversion_results_own_bounds_after_donor_edits_and_destruction() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(box_universe_converts_to_octagonal_universe);
+  DO_TEST(positive_fractional_fixed_coordinate_survives_box_conversion);
+  DO_TEST(negative_fixed_coordinates_survive_box_conversion);
+  DO_TEST(fixed_last_coordinate_preserves_free_prefix_coordinates);
+  DO_TEST(zero_dimensional_box_universe_converts_to_universe);
+  DO_TEST(explicit_empty_box_converts_to_empty_octagon);
+  DO_TEST(four_dimensional_box_preserves_a_fixed_last_coordinate);
+  DO_TEST(unit_square_box_converts_to_the_same_octagon);
+  DO_TEST(halfline_and_fractional_fixed_coordinate_survive_box_conversion);
+  DO_TEST(fractional_upper_bound_and_fixed_coordinate_survive_box_conversion);
+  DO_TEST(inconsistent_fractional_box_converts_to_empty_octagon);
+  DO_TEST(zero_dimensional_empty_box_converts_to_empty_octagon);
+  DO_TEST(mixed_signed_fractional_singletons_survive_box_conversion);
+  DO_TEST(stronger_integral_lower_bound_survives_fractional_box_conversion);
   DO_TEST(strict_box_products_have_literal_closed_corners);
   DO_TEST(mixed_box_rays_and_free_axes_keep_signed_integer_bounds);
   DO_TEST(empty_open_touching_box_is_not_replaced_by_its_endpoint);

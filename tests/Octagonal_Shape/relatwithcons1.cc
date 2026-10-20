@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+zero_dimensional_empty_octagon_has_all_constraint_flags() {
   Variable A(0);
   Variable B(1);
 
@@ -45,7 +45,7 @@ test01() {
 }
 
 bool
-test02() {
+separated_unary_halfspaces_are_disjoint() {
   Variable x(0);
   Variable y(1);
 
@@ -69,7 +69,7 @@ test02() {
 }
 
 bool
-test03() {
+overlapping_unary_halfspaces_strictly_intersect() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -94,7 +94,7 @@ test03() {
 }
 
 bool
-test04() {
+difference_line_crosses_sum_equality() {
   Variable x(0);
   Variable y(1);
 
@@ -118,7 +118,7 @@ test04() {
 }
 
 bool
-test05() {
+sum_and_difference_closure_implies_sum_halfspace() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -147,7 +147,7 @@ test05() {
 }
 
 bool
-test06() {
+lower_bounded_axis_excludes_external_equality() {
   Variable x(0);
   Variable y(1);
 
@@ -174,7 +174,7 @@ test06() {
 }
 
 bool
-test07() {
+nonempty_octagon_excludes_false_constant_constraint() {
   Variable A(0);
   Variable B(1);
 
@@ -198,7 +198,7 @@ test07() {
 }
 
 bool
-test08() {
+fixed_axis_saturates_excluded_strict_halfspace() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -226,7 +226,7 @@ test08() {
 }
 
 bool
-test09() {
+sparse_high_dimensional_octagon_crosses_large_axis_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -342,7 +342,7 @@ test09() {
 }
 
 bool
-test10() {
+negative_difference_interval_excludes_positive_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -365,7 +365,7 @@ test10() {
 }
 
 bool
-test11() {
+zero_dimensional_universe_saturates_tautological_inequality() {
   // The zero-dim universe octagon.
   TOctagonal_Shape oct(0);
 
@@ -383,7 +383,7 @@ test11() {
 }
 
 bool
-test12() {
+zero_dimensional_universe_excludes_false_inequality() {
   // The zero-dim universe octagon.
   TOctagonal_Shape oct(0);
 
@@ -400,7 +400,7 @@ test12() {
 }
 
 bool
-test13() {
+zero_dimensional_universe_implies_positive_constant() {
   // The zero-dim universe octagon.
   TOctagonal_Shape oct(0);
 
@@ -417,7 +417,7 @@ test13() {
 }
 
 bool
-test14() {
+positive_dimensional_empty_octagon_has_all_constraint_flags() {
   Variable A(0);
 
   // An empty octagon.
@@ -438,7 +438,7 @@ test14() {
 }
 
 bool
-test15() {
+sum_equality_saturates_closed_lower_halfspace() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs(A + B == 3);
@@ -458,7 +458,7 @@ test15() {
 }
 
 bool
-test16() {
+sum_upper_halfspace_crosses_closed_lower_halfspace() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs(A + B <= 3);
@@ -477,7 +477,7 @@ test16() {
 }
 
 bool
-test17() {
+triangle_implies_weaker_sum_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -500,7 +500,7 @@ test17() {
 }
 
 bool
-test18() {
+triangle_implies_attained_sum_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -523,7 +523,7 @@ test18() {
 }
 
 bool
-test19() {
+triangle_touches_difference_lower_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -546,7 +546,7 @@ test19() {
 }
 
 bool
-test20() {
+negative_difference_interval_excludes_strict_positive_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -666,26 +666,26 @@ bool three_term_functionals_distinguish_two_real_rays_and_free_support() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST_F8(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(zero_dimensional_empty_octagon_has_all_constraint_flags);
+  DO_TEST(separated_unary_halfspaces_are_disjoint);
+  DO_TEST(overlapping_unary_halfspaces_strictly_intersect);
+  DO_TEST(difference_line_crosses_sum_equality);
+  DO_TEST(sum_and_difference_closure_implies_sum_halfspace);
+  DO_TEST(lower_bounded_axis_excludes_external_equality);
+  DO_TEST(nonempty_octagon_excludes_false_constant_constraint);
+  DO_TEST(fixed_axis_saturates_excluded_strict_halfspace);
+  DO_TEST_F8(sparse_high_dimensional_octagon_crosses_large_axis_bound);
+  DO_TEST(negative_difference_interval_excludes_positive_equality);
+  DO_TEST(zero_dimensional_universe_saturates_tautological_inequality);
+  DO_TEST(zero_dimensional_universe_excludes_false_inequality);
+  DO_TEST(zero_dimensional_universe_implies_positive_constant);
+  DO_TEST(positive_dimensional_empty_octagon_has_all_constraint_flags);
+  DO_TEST(sum_equality_saturates_closed_lower_halfspace);
+  DO_TEST(sum_upper_halfspace_crosses_closed_lower_halfspace);
+  DO_TEST(triangle_implies_weaker_sum_upper_bound);
+  DO_TEST(triangle_implies_attained_sum_lower_bound);
+  DO_TEST(triangle_touches_difference_lower_halfspace);
+  DO_TEST(negative_difference_interval_excludes_strict_positive_bound);
   DO_TEST(positive_dimensional_constant_constraints_obey_vacuous_and_literal_truth);
   DO_TEST(finite_binary_strips_distinguish_strict_boundary_disjointness);
   DO_TEST(three_term_functional_has_literal_box_vertex_extrema);

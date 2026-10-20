@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+folding_universe_reduces_its_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -48,7 +48,7 @@ test01() {
 }
 
 bool
-test02() {
+folding_empty_preserves_emptiness() {
   Variable A(0);
   Variable B(1);
 
@@ -72,7 +72,7 @@ test02() {
 }
 
 bool
-test03() {
+folding_no_coordinates_preserves_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -100,7 +100,7 @@ test03() {
 }
 
 bool
-test04() {
+folding_two_intervals_takes_their_convex_hull() {
   Variable A(0);
   Variable B(1);
 
@@ -130,7 +130,7 @@ test04() {
 }
 
 bool
-test05() {
+folding_two_intervals_into_a_singleton_takes_their_hull() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -164,7 +164,7 @@ test05() {
 
 // Test folding dimensions into a lower dimension.
 bool
-test06() {
+folding_identically_constrained_coordinates_preserves_their_relations() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -199,7 +199,7 @@ test06() {
 }
 
 bool
-test07() {
+folding_fixed_and_relational_coordinates_produces_a_box() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -237,7 +237,7 @@ test07() {
 }
 
 bool
-test08() {
+folding_an_inconsistent_octagon_preserves_emptiness() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -267,7 +267,7 @@ test08() {
 }
 
 bool
-test09() {
+folding_rejects_an_out_of_space_destination() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -302,7 +302,7 @@ test09() {
 }
 
 bool
-test10() {
+folding_rejects_an_out_of_space_source() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -337,7 +337,7 @@ test10() {
 }
 
 bool
-test11() {
+folding_rejects_a_destination_in_the_source_set() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -368,7 +368,7 @@ test11() {
 }
 
 bool
-test12() {
+folding_an_explicitly_empty_octagon_preserves_its_invariant() {
   Variable A(0);
   Variable B(1);
 
@@ -394,7 +394,7 @@ test12() {
 }
 
 bool
-test13() {
+folding_an_embedded_empty_octagon_preserves_its_invariant() {
   Variable A(0);
   Variable B(1);
 
@@ -424,17 +424,17 @@ test13() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST(folding_universe_reduces_its_dimension);
+  DO_TEST(folding_empty_preserves_emptiness);
+  DO_TEST(folding_no_coordinates_preserves_constraints);
+  DO_TEST(folding_two_intervals_takes_their_convex_hull);
+  DO_TEST(folding_two_intervals_into_a_singleton_takes_their_hull);
+  DO_TEST(folding_identically_constrained_coordinates_preserves_their_relations);
+  DO_TEST(folding_fixed_and_relational_coordinates_produces_a_box);
+  DO_TEST(folding_an_inconsistent_octagon_preserves_emptiness);
+  DO_TEST(folding_rejects_an_out_of_space_destination);
+  DO_TEST(folding_rejects_an_out_of_space_source);
+  DO_TEST(folding_rejects_a_destination_in_the_source_set);
+  DO_TEST(folding_an_explicitly_empty_octagon_preserves_its_invariant);
+  DO_TEST(folding_an_embedded_empty_octagon_preserves_its_invariant);
 END_MAIN

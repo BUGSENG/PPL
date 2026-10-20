@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+unbounded_multivariate_upper_update_preserves_projected_axis_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -52,7 +52,7 @@ test01() {
 }
 
 bool
-test02() {
+bounded_negative_contributor_preserves_projected_rectangle() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -85,7 +85,7 @@ test02() {
 }
 
 bool
-test03() {
+positive_free_contributor_derives_fractional_sum_and_difference_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -116,7 +116,7 @@ test03() {
 }
 
 bool
-test04() {
+permuted_positive_free_contributor_preserves_fractional_facets() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -149,7 +149,7 @@ test04() {
 }
 
 bool
-test05() {
+negative_free_contributor_reverses_sum_and_difference_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -180,7 +180,7 @@ test05() {
 }
 
 bool
-test06() {
+negative_denominator_upper_update_uses_correlated_postcondition() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -212,7 +212,7 @@ test06() {
 }
 
 bool
-test07() {
+negative_denominator_upper_update_without_correlation_relaxes_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -241,7 +241,7 @@ test07() {
 }
 
 bool
-test08() {
+negative_denominator_lower_update_uses_opposite_source_halfspace() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -270,7 +270,7 @@ test08() {
 }
 
 bool
-test09() {
+positive_free_contributor_lower_preimage_contains_literal_valid_witness() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -324,7 +324,7 @@ test09() {
 }
 
 bool
-test10() {
+permuted_lower_preimage_preserves_fractional_facets() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -357,7 +357,7 @@ test10() {
 }
 
 bool
-test11() {
+negative_free_contributor_lower_preimage_derives_opposite_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -388,7 +388,7 @@ test11() {
 }
 
 bool
-test12() {
+negative_denominator_lower_preimage_preserves_fractional_facets() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -420,7 +420,7 @@ test12() {
 }
 
 bool
-test13() {
+multiple_free_contributors_lower_preimage_forgets_target() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -449,7 +449,7 @@ test13() {
 }
 
 bool
-test14() {
+multiple_free_contributors_upper_preimage_forgets_target() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -479,7 +479,7 @@ test14() {
 }
 
 bool
-test15() {
+overlapping_expression_preimage_preserves_hidden_emptiness() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -509,7 +509,7 @@ test15() {
 }
 
 bool
-test16() {
+negative_single_axis_lhs_projects_valid_target() {
   Variable A(0);
   Variable B(1);
 
@@ -537,7 +537,7 @@ test16() {
 }
 
 bool
-test17() {
+three_updated_axes_equality_preimage_keeps_only_untouched_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -569,7 +569,7 @@ test17() {
 }
 
 bool
-test18() {
+scaled_single_axis_equality_preimage_preserves_other_facets() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -604,7 +604,7 @@ test18() {
 }
 
 bool
-test19() {
+all_updated_axes_equality_preimage_has_universe_hull() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -637,23 +637,23 @@ test19() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
+  DO_TEST(unbounded_multivariate_upper_update_preserves_projected_axis_bounds);
+  DO_TEST(bounded_negative_contributor_preserves_projected_rectangle);
+  DO_TEST(positive_free_contributor_derives_fractional_sum_and_difference_bounds);
+  DO_TEST(permuted_positive_free_contributor_preserves_fractional_facets);
+  DO_TEST(negative_free_contributor_reverses_sum_and_difference_bounds);
+  DO_TEST(negative_denominator_upper_update_uses_correlated_postcondition);
+  DO_TEST(negative_denominator_upper_update_without_correlation_relaxes_bound);
+  DO_TEST(negative_denominator_lower_update_uses_opposite_source_halfspace);
+  DO_TEST(positive_free_contributor_lower_preimage_contains_literal_valid_witness);
+  DO_TEST(permuted_lower_preimage_preserves_fractional_facets);
+  DO_TEST(negative_free_contributor_lower_preimage_derives_opposite_bounds);
+  DO_TEST(negative_denominator_lower_preimage_preserves_fractional_facets);
+  DO_TEST(multiple_free_contributors_lower_preimage_forgets_target);
+  DO_TEST(multiple_free_contributors_upper_preimage_forgets_target);
+  DO_TEST(overlapping_expression_preimage_preserves_hidden_emptiness);
+  DO_TEST(negative_single_axis_lhs_projects_valid_target);
+  DO_TEST(three_updated_axes_equality_preimage_keeps_only_untouched_bound);
+  DO_TEST(scaled_single_axis_equality_preimage_preserves_other_facets);
+  DO_TEST(all_updated_axes_equality_preimage_has_universe_hull);
 END_MAIN

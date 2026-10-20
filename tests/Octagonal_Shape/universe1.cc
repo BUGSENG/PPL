@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+inconsistent_difference_bounds_are_not_universe() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -43,7 +43,7 @@ test01() {
 }
 
 bool
-test02() {
+unconstrained_positive_dimension_is_universe() {
   TOctagonal_Shape oc(4);
 
   bool universe = oc.is_universe();
@@ -55,7 +55,7 @@ test02() {
 }
 
 bool
-test03() {
+a_bounded_pair_with_a_free_coordinate_is_not_universe() {
   Variable x(0);
   Variable y(1);
 
@@ -74,7 +74,7 @@ test03() {
 }
 
 bool
-test04() {
+unconstrained_zero_dimension_is_universe() {
   TOctagonal_Shape oc(0);
 
   bool universe = oc.is_universe();
@@ -86,7 +86,7 @@ test04() {
 }
 
 bool
-test05() {
+explicitly_empty_octagon_is_not_universe() {
   //  Variable x(0);
 
   TOctagonal_Shape oc(1, EMPTY);
@@ -102,9 +102,9 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(inconsistent_difference_bounds_are_not_universe);
+  DO_TEST(unconstrained_positive_dimension_is_universe);
+  DO_TEST(a_bounded_pair_with_a_free_coordinate_is_not_universe);
+  DO_TEST(unconstrained_zero_dimension_is_universe);
+  DO_TEST(explicitly_empty_octagon_is_not_universe);
 END_MAIN

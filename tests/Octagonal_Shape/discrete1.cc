@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+one_difference_equality_leaves_a_nondiscrete_plane() {
   Variable x(0);
   Variable y(1);
 
@@ -42,7 +42,7 @@ test01() {
 }
 
 bool
-test02() {
+two_independent_difference_equalities_leave_a_nondiscrete_set() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -64,7 +64,7 @@ test02() {
 }
 
 bool
-test03() {
+fixing_one_linked_coordinate_still_leaves_continuous_freedom() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -86,7 +86,7 @@ test03() {
 }
 
 bool
-test04() {
+implicitly_fixed_point_is_discrete() {
   Variable A(0);
   Variable B(1);
 
@@ -103,7 +103,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_octagon_is_discrete() {
   TOctagonal_Shape oct(2, EMPTY);
 
   print_constraints(oct, "*** oct ***");
@@ -114,7 +114,7 @@ test05() {
 }
 
 bool
-test06() {
+positive_dimensional_universe_is_not_discrete() {
   TOctagonal_Shape oct(2);
 
   print_constraints(oct, "*** oct ***");
@@ -125,7 +125,7 @@ test06() {
 }
 
 bool
-test07() {
+nonadjacent_equality_leaves_continuous_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable D(3);
@@ -143,7 +143,7 @@ test07() {
 }
 
 bool
-test08() {
+two_fixed_coordinates_and_a_difference_leave_continuous_freedom() {
   Variable A(0);
   Variable B(1);
   Variable D(3);
@@ -163,7 +163,7 @@ test08() {
 }
 
 bool
-test09() {
+explicit_fixed_point_is_discrete() {
   Variable A(0);
   Variable B(1);
 
@@ -179,7 +179,7 @@ test09() {
 }
 
 bool
-test10() {
+inconsistent_bounds_are_discrete() {
   Variable A(0);
   Variable B(1);
 
@@ -198,14 +198,14 @@ test10() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(one_difference_equality_leaves_a_nondiscrete_plane);
+  DO_TEST(two_independent_difference_equalities_leave_a_nondiscrete_set);
+  DO_TEST(fixing_one_linked_coordinate_still_leaves_continuous_freedom);
+  DO_TEST(implicitly_fixed_point_is_discrete);
+  DO_TEST(empty_octagon_is_discrete);
+  DO_TEST(positive_dimensional_universe_is_not_discrete);
+  DO_TEST(nonadjacent_equality_leaves_continuous_coordinates);
+  DO_TEST(two_fixed_coordinates_and_a_difference_leave_continuous_freedom);
+  DO_TEST(explicit_fixed_point_is_discrete);
+  DO_TEST(inconsistent_bounds_are_discrete);
 END_MAIN

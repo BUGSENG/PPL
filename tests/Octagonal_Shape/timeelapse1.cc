@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+empty_state_or_rate_octagon_makes_time_elapse_empty() {
   TOctagonal_Shape oc1(2, EMPTY);
 
   print_constraints(oc1, "*** oc1 ***");
@@ -59,7 +59,7 @@ test01() {
 }
 
 bool
-test02() {
+positive_rates_remove_initial_triangle_sum_bound() {
   Variable x(0);
   Variable y(1);
 
@@ -91,7 +91,7 @@ test02() {
 }
 
 bool
-test03() {
+free_rate_axis_removes_old_axis_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -121,7 +121,7 @@ test03() {
 }
 
 bool
-test04() {
+positive_rate_cone_expands_vertical_ray_to_quadrant() {
   Variable x(0);
   Variable y(1);
 
@@ -149,7 +149,7 @@ test04() {
 }
 
 bool
-test05() {
+rates_of_both_signs_remove_upper_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -177,7 +177,7 @@ test05() {
 }
 
 bool
-test06() {
+contradictory_state_stays_empty_under_time_elapse() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -212,7 +212,7 @@ test06() {
 }
 
 bool
-test07() {
+nonnegative_rates_preserve_stable_difference_bounds() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -252,7 +252,7 @@ test07() {
 }
 
 bool
-test08() {
+contradictory_rate_shape_makes_time_elapse_empty() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -288,7 +288,7 @@ test08() {
 }
 
 bool
-test09() {
+incompatible_rate_constraints_forget_all_finite_facets() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -326,7 +326,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_dimension_incompatible_rate_octagon() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -357,14 +357,14 @@ test10() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(empty_state_or_rate_octagon_makes_time_elapse_empty);
+  DO_TEST(positive_rates_remove_initial_triangle_sum_bound);
+  DO_TEST(free_rate_axis_removes_old_axis_bounds);
+  DO_TEST(positive_rate_cone_expands_vertical_ray_to_quadrant);
+  DO_TEST(rates_of_both_signs_remove_upper_bounds);
+  DO_TEST(contradictory_state_stays_empty_under_time_elapse);
+  DO_TEST(nonnegative_rates_preserve_stable_difference_bounds);
+  DO_TEST(contradictory_rate_shape_makes_time_elapse_empty);
+  DO_TEST(incompatible_rate_constraints_forget_all_finite_facets);
+  DO_TEST(reject_dimension_incompatible_rate_octagon);
 END_MAIN

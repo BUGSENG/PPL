@@ -28,7 +28,7 @@ namespace {
 
 // Universe and empty bd shape.
 bool
-test01() {
+universe_and_empty_have_no_variable_frequency() {
   Variable A(0);
 
   TOctagonal_Shape os1(1);
@@ -53,7 +53,7 @@ test01() {
 
 // 0-dimension polyhedra.
 bool
-test02() {
+zero_dimensional_constant_has_zero_frequency_only_in_universe() {
   TOctagonal_Shape os1(0);
 
   TOctagonal_Shape os2(0, EMPTY);
@@ -77,7 +77,7 @@ test02() {
 
 // Non-relational test.
 bool
-test03() {
+fixed_zero_coordinate_has_zero_frequency_and_value() {
   Variable A(0);
 
   TOctagonal_Shape os(1);
@@ -95,7 +95,7 @@ test03() {
 }
 
 bool
-test04() {
+varying_halfline_coordinate_has_no_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -113,7 +113,7 @@ test04() {
 }
 
 bool
-test05() {
+varying_coordinate_with_a_difference_bound_has_no_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -132,7 +132,7 @@ test05() {
 }
 
 bool
-test06() {
+fixed_fractional_sum_has_zero_frequency_and_negative_half_value() {
   Variable A(0);
   Variable B(1);
 
@@ -153,7 +153,7 @@ test06() {
 }
 
 bool
-test07() {
+free_coordinate_prevents_a_difference_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -172,7 +172,7 @@ test07() {
 }
 
 bool
-test08() {
+difference_and_fixed_coordinate_determine_a_constant_expression() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -196,7 +196,7 @@ test08() {
 }
 
 bool
-test09() {
+repeat_difference_and_fixed_coordinate_frequency_fixture() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -220,7 +220,7 @@ test09() {
 }
 
 bool
-test10() {
+sum_and_fixed_coordinate_determine_a_constant_expression() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -244,7 +244,7 @@ test10() {
 }
 
 bool
-test11() {
+opposite_equalities_cancel_a_weighted_expression_to_negative_two() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -268,7 +268,7 @@ test11() {
 }
 
 bool
-test12() {
+linked_difference_and_sum_equalities_determine_value_four() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -292,7 +292,7 @@ test12() {
 }
 
 bool
-test13() {
+fractional_difference_frequency_reflects_coefficient_approximation() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -323,7 +323,7 @@ test13() {
 
 // Test of an empty octagonal_shape in 1-dimension.
 bool
-test14() {
+inconsistent_unary_bounds_have_no_frequency() {
   Variable A(0);
 
   TOctagonal_Shape os(1);
@@ -472,20 +472,20 @@ constant_frequency_rejects_declared_dimension_mismatch() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST_MAY_OVERFLOW_IF_INEXACT(test08, TOctagonal_Shape);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(universe_and_empty_have_no_variable_frequency);
+  DO_TEST(zero_dimensional_constant_has_zero_frequency_only_in_universe);
+  DO_TEST(fixed_zero_coordinate_has_zero_frequency_and_value);
+  DO_TEST(varying_halfline_coordinate_has_no_frequency);
+  DO_TEST(varying_coordinate_with_a_difference_bound_has_no_frequency);
+  DO_TEST(fixed_fractional_sum_has_zero_frequency_and_negative_half_value);
+  DO_TEST(free_coordinate_prevents_a_difference_frequency);
+  DO_TEST_MAY_OVERFLOW_IF_INEXACT(difference_and_fixed_coordinate_determine_a_constant_expression, TOctagonal_Shape);
+  DO_TEST(repeat_difference_and_fixed_coordinate_frequency_fixture);
+  DO_TEST(sum_and_fixed_coordinate_determine_a_constant_expression);
+  DO_TEST(opposite_equalities_cancel_a_weighted_expression_to_negative_two);
+  DO_TEST(linked_difference_and_sum_equalities_determine_value_four);
+  DO_TEST(fractional_difference_frequency_reflects_coefficient_approximation);
+  DO_TEST(inconsistent_unary_bounds_have_no_frequency);
   DO_TEST(constant_frequency_distinguishes_empty_and_unique_zero_dimensional_points);
   DO_TEST(mixed_affine_frequencies_are_constant_on_a_free_diagonal);
   DO_TEST(frequency_cache_history_tracks_released_and_renumbered_coordinates);

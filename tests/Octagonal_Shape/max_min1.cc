@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+weighted_difference_objective_attains_triangle_extrema() {
   Variable x1(0);
   Variable x2(1);
 
@@ -64,7 +64,7 @@ test01() {
 }
 
 bool
-test02() {
+difference_objective_attains_triangle_extrema() {
   Variable x1(0);
   Variable x2(1);
 
@@ -102,7 +102,7 @@ test02() {
 }
 
 bool
-test03() {
+three_axis_weighted_objective_uses_sum_facets() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -143,7 +143,7 @@ test03() {
 }
 
 bool
-test04() {
+difference_with_constant_attains_coupled_polytope_extrema() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -184,7 +184,7 @@ test04() {
 }
 
 bool
-test05() {
+unary_objective_uses_sum_and_difference_closure() {
   Variable x1(0);
   Variable x2(1);
 
@@ -221,7 +221,7 @@ test05() {
 }
 
 bool
-test06() {
+positive_dimensional_empty_octagon_has_no_extrema() {
   Variable x1(0);
 
   TOctagonal_Shape oct(1, EMPTY);
@@ -242,7 +242,7 @@ test06() {
 }
 
 bool
-test07() {
+zero_dimensional_empty_octagon_has_no_constant_extrema() {
 
   TOctagonal_Shape oct(0, EMPTY);
 
@@ -262,7 +262,7 @@ test07() {
 }
 
 bool
-test08() {
+zero_dimensional_constant_objective_has_equal_extrema() {
 
   TOctagonal_Shape oct(0);
 
@@ -293,7 +293,7 @@ test08() {
 }
 
 bool
-test09() {
+reject_out_of_space_minimum_without_witness() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -325,7 +325,7 @@ test09() {
 }
 
 bool
-test10() {
+zero_objective_has_zero_dimensional_point_witness() {
   TOctagonal_Shape oct(0);
 
   print_constraints(oct, "*** oct ***");
@@ -366,7 +366,7 @@ test10() {
 }
 
 bool
-test11() {
+nonnegative_sum_has_attained_minimum() {
   Variable A(0);
   Variable B(1);
 
@@ -402,7 +402,7 @@ test11() {
 }
 
 bool
-test12() {
+nonpositive_difference_has_attained_maximum() {
   Variable A(0);
   Variable B(1);
 
@@ -439,7 +439,7 @@ test12() {
 }
 
 bool
-test13() {
+nonpositive_three_axis_expression_has_attained_maximum() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -476,7 +476,7 @@ test13() {
 }
 
 bool
-test14() {
+weighted_difference_sum_has_attained_maximum() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -516,7 +516,7 @@ test14() {
 }
 
 bool
-test15() {
+constant_objective_has_equal_attained_extrema() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -566,7 +566,7 @@ test15() {
 }
 
 bool
-test16() {
+reject_out_of_space_minimum_with_witness() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -597,7 +597,7 @@ test16() {
 }
 
 bool
-test17() {
+positive_rational_objective_reduces_extrema_denominators() {
   Variable A(0);
 
   Octagonal_Shape<mpq_class> oct(1);
@@ -632,7 +632,7 @@ test17() {
 }
 
 bool
-test18() {
+negative_rational_objective_uses_opposite_endpoints() {
   Variable A(0);
 
   Octagonal_Shape<mpq_class> oct(1);
@@ -713,7 +713,7 @@ check_constant_optimum(const TOctagonal_Shape& shape,
 }
 
 bool
-test19() {
+constant_objectives_return_feasible_witnesses_in_all_dimensions() {
   bool ok = true;
   for (unsigned kind = 0; kind != 3; ++kind) {
     const dimension_type dim = kind == 0 ? 0 : 3;
@@ -780,7 +780,7 @@ check_optimization_failure(const TOctagonal_Shape& shape,
 }
 
 bool
-test20() {
+failed_optimization_preserves_outputs_and_dimension_checks() {
   const Variable A(0), B(1);
   bool ok = check_optimization_failure(TOctagonal_Shape(0, EMPTY),
                                        Linear_Expression(42));
@@ -992,26 +992,26 @@ constant_extrema_reject_declared_dimension_mismatch() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST_F8(test03);
-  DO_TEST_F8(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(weighted_difference_objective_attains_triangle_extrema);
+  DO_TEST(difference_objective_attains_triangle_extrema);
+  DO_TEST_F8(three_axis_weighted_objective_uses_sum_facets);
+  DO_TEST_F8(difference_with_constant_attains_coupled_polytope_extrema);
+  DO_TEST(unary_objective_uses_sum_and_difference_closure);
+  DO_TEST(positive_dimensional_empty_octagon_has_no_extrema);
+  DO_TEST(zero_dimensional_empty_octagon_has_no_constant_extrema);
+  DO_TEST(zero_dimensional_constant_objective_has_equal_extrema);
+  DO_TEST(reject_out_of_space_minimum_without_witness);
+  DO_TEST(zero_objective_has_zero_dimensional_point_witness);
+  DO_TEST(nonnegative_sum_has_attained_minimum);
+  DO_TEST(nonpositive_difference_has_attained_maximum);
+  DO_TEST(nonpositive_three_axis_expression_has_attained_maximum);
+  DO_TEST(weighted_difference_sum_has_attained_maximum);
+  DO_TEST(constant_objective_has_equal_attained_extrema);
+  DO_TEST(reject_out_of_space_minimum_with_witness);
+  DO_TEST(positive_rational_objective_reduces_extrema_denominators);
+  DO_TEST(negative_rational_objective_uses_opposite_endpoints);
+  DO_TEST(constant_objectives_return_feasible_witnesses_in_all_dimensions);
+  DO_TEST(failed_optimization_preserves_outputs_and_dimension_checks);
   DO_TEST(zero_dimensional_universe_has_every_constant_extremum);
   DO_TEST(constant_extrema_fail_on_empty_histories_without_changing_outputs);
   DO_TEST(unbounded_diagonal_has_attained_constant_affine_objectives);

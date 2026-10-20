@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+concatenation_shifts_difference_constraints_to_the_appended_coordinates() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -67,7 +67,7 @@ test01() {
 }
 
 bool
-test02() {
+empty_zero_dimensional_left_operand_makes_concatenation_empty() {
   Variable x(0);
   Variable y(1);
 
@@ -93,7 +93,7 @@ test02() {
 }
 
 bool
-test03() {
+empty_zero_dimensional_right_operand_makes_concatenation_empty() {
   Variable x(0);
   Variable y(1);
 
@@ -119,7 +119,7 @@ test03() {
 }
 
 bool
-test04() {
+concatenation_shifts_sum_constraints_to_the_appended_coordinates() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -162,7 +162,7 @@ test04() {
 }
 
 bool
-test05() {
+zero_dimensional_universe_is_a_right_concatenation_identity() {
   TOctagonal_Shape oc1(4);
   print_constraints(oc1, "*** oc1 ***");
 
@@ -181,7 +181,7 @@ test05() {
 }
 
 bool
-test06() {
+zero_dimensional_universe_is_a_left_concatenation_identity() {
   Variable A(0);
   Variable B(1);
 
@@ -206,7 +206,7 @@ test06() {
 }
 
 bool
-test07() {
+concatenating_two_zero_dimensional_empty_octagons_is_empty() {
   TOctagonal_Shape oc1(0, EMPTY);
 
   print_constraints(oc1, "*** oc1 ***");
@@ -225,7 +225,7 @@ test07() {
 }
 
 bool
-test08() {
+concatenation_preserves_distinct_unary_and_difference_bounds() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -270,12 +270,12 @@ test08() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(concatenation_shifts_difference_constraints_to_the_appended_coordinates);
+  DO_TEST(empty_zero_dimensional_left_operand_makes_concatenation_empty);
+  DO_TEST(empty_zero_dimensional_right_operand_makes_concatenation_empty);
+  DO_TEST(concatenation_shifts_sum_constraints_to_the_appended_coordinates);
+  DO_TEST(zero_dimensional_universe_is_a_right_concatenation_identity);
+  DO_TEST(zero_dimensional_universe_is_a_left_concatenation_identity);
+  DO_TEST(concatenating_two_zero_dimensional_empty_octagons_is_empty);
+  DO_TEST(concatenation_preserves_distinct_unary_and_difference_bounds);
 END_MAIN

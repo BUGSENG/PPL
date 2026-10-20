@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+sum_assignment_uses_both_lower_halfspaces() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -53,7 +53,7 @@ test01() {
 }
 
 bool
-test02() {
+sum_assignment_uses_opposite_one_sided_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -81,7 +81,7 @@ test02() {
 }
 
 bool
-test03() {
+self_negation_reverses_unary_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -109,7 +109,7 @@ test03() {
 }
 
 bool
-test04() {
+self_negation_exchanges_sum_and_difference_facets() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -140,7 +140,7 @@ test04() {
 }
 
 bool
-test05() {
+mixed_self_reflection_preserves_bounded_difference_interval() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -177,7 +177,7 @@ test05() {
 }
 
 bool
-test06() {
+negative_average_derives_fractional_sum_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -213,7 +213,7 @@ test06() {
 }
 
 bool
-test07() {
+negative_half_copy_derives_sum_interval() {
   Variable A(0);
   Variable B(1);
 
@@ -242,7 +242,7 @@ test07() {
 }
 
 bool
-test08() {
+positive_half_copy_derives_fractional_difference_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -271,7 +271,7 @@ test08() {
 }
 
 bool
-test09() {
+negative_denominator_half_copy_derives_sum_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -300,7 +300,7 @@ test09() {
 }
 
 bool
-test10() {
+double_negated_half_copy_derives_difference_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -328,7 +328,7 @@ test10() {
 }
 
 bool
-test11() {
+opposite_sign_expression_uses_nonpositive_source_halfspace() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -359,7 +359,7 @@ test11() {
 }
 
 bool
-test12() {
+opposite_sign_expression_uses_nonnegative_source_halfspace() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -390,7 +390,7 @@ test12() {
 }
 
 bool
-test13() {
+unbounded_sum_forgets_target_but_preserves_projection() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -415,7 +415,7 @@ test13() {
 }
 
 bool
-test14() {
+one_sided_sum_assignment_derives_difference_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -444,7 +444,7 @@ test14() {
 }
 
 bool
-test15() {
+negative_denominator_sum_derives_sum_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -474,7 +474,7 @@ test15() {
 }
 
 bool
-test16() {
+reversed_one_sided_sum_assignment_derives_difference_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -502,7 +502,7 @@ test16() {
 }
 
 bool
-test17() {
+negative_denominator_reversed_sum_derives_sum_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -532,21 +532,21 @@ test17() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
+  DO_TEST(sum_assignment_uses_both_lower_halfspaces);
+  DO_TEST(sum_assignment_uses_opposite_one_sided_bounds);
+  DO_TEST(self_negation_reverses_unary_lower_bound);
+  DO_TEST(self_negation_exchanges_sum_and_difference_facets);
+  DO_TEST(mixed_self_reflection_preserves_bounded_difference_interval);
+  DO_TEST(negative_average_derives_fractional_sum_bounds);
+  DO_TEST(negative_half_copy_derives_sum_interval);
+  DO_TEST(positive_half_copy_derives_fractional_difference_bounds);
+  DO_TEST(negative_denominator_half_copy_derives_sum_bounds);
+  DO_TEST(double_negated_half_copy_derives_difference_bounds);
+  DO_TEST(opposite_sign_expression_uses_nonpositive_source_halfspace);
+  DO_TEST(opposite_sign_expression_uses_nonnegative_source_halfspace);
+  DO_TEST(unbounded_sum_forgets_target_but_preserves_projection);
+  DO_TEST(one_sided_sum_assignment_derives_difference_bounds);
+  DO_TEST(negative_denominator_sum_derives_sum_bounds);
+  DO_TEST(reversed_one_sided_sum_assignment_derives_difference_bounds);
+  DO_TEST(negative_denominator_reversed_sum_derives_sum_bounds);
 END_MAIN

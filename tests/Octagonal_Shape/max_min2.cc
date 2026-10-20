@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+optimize_positive_scaled_coordinate_with_negative_offset() {
   Variable A(0);
   Variable B(1);
 
@@ -64,7 +64,7 @@ test01() {
 }
 
 bool
-test02() {
+optimize_negative_scaled_coordinate_with_negative_offset() {
   Variable A(0);
   Variable B(1);
 
@@ -103,7 +103,7 @@ test02() {
 }
 
 bool
-test03() {
+optimize_negative_scaled_coordinate_with_positive_offset() {
   Variable A(0);
   Variable B(1);
 
@@ -142,7 +142,7 @@ test03() {
 }
 
 bool
-test04() {
+optimize_positive_scaled_coordinate_with_positive_offset() {
   Variable A(0);
   Variable B(1);
 
@@ -180,7 +180,7 @@ test04() {
 }
 
 bool
-test05() {
+nonnegative_halfline_has_attained_minimum_only() {
   Variable A(0);
 
   TOctagonal_Shape oct(1);
@@ -214,7 +214,7 @@ test05() {
 }
 
 bool
-test06() {
+nonpositive_halfline_has_attained_maximum_only() {
   Variable A(0);
 
   TOctagonal_Shape oct(1);
@@ -249,7 +249,7 @@ test06() {
 }
 
 bool
-test07() {
+weighted_fractional_objective_returns_exact_optimal_points() {
   Variable A(0);
   Variable B(1);
 
@@ -381,7 +381,7 @@ large_objective_coefficient() {
 }
 
 bool
-test08() {
+large_signed_objective_coefficients_preserve_cancellation() {
   const Coefficient k = large_objective_coefficient();
   bool ok = true;
   for (int other_sign = -1; other_sign <= 1; ++other_sign)
@@ -397,7 +397,7 @@ test08() {
 }
 
 bool
-test09() {
+large_objective_constants_are_converted_exactly() {
   const Coefficient k = large_objective_coefficient();
   bool ok = true;
   for (int other_sign = -1; other_sign <= 1; ++other_sign)
@@ -408,7 +408,7 @@ test09() {
 }
 
 bool
-test10() {
+doubled_unary_matrix_bounds_preserve_half_integral_optima() {
   const Coefficient k = large_objective_coefficient();
   bool ok = true;
   for (int value = -1; value <= 1; value += 2) {
@@ -427,14 +427,14 @@ test10() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(optimize_positive_scaled_coordinate_with_negative_offset);
+  DO_TEST(optimize_negative_scaled_coordinate_with_negative_offset);
+  DO_TEST(optimize_negative_scaled_coordinate_with_positive_offset);
+  DO_TEST(optimize_positive_scaled_coordinate_with_positive_offset);
+  DO_TEST(nonnegative_halfline_has_attained_minimum_only);
+  DO_TEST(nonpositive_halfline_has_attained_maximum_only);
+  DO_TEST(weighted_fractional_objective_returns_exact_optimal_points);
+  DO_TEST(large_signed_objective_coefficients_preserve_cancellation);
+  DO_TEST(large_objective_constants_are_converted_exactly);
+  DO_TEST(doubled_unary_matrix_bounds_preserve_half_integral_optima);
 END_MAIN

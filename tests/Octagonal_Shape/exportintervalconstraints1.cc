@@ -118,7 +118,7 @@ has_bound(const Captured_Destination& dest, dimension_type variable,
 }
 
 bool
-test01() {
+export_finite_unary_bounds_without_touching_extra_destination_coordinates() {
   const Variable A(0), B(1), C(2);
   TOctagonal_Shape oct(3);
   oct.add_constraint(A >= -3);
@@ -135,7 +135,7 @@ test01() {
 }
 
 bool
-test02() {
+export_half_integer_bounds_outward_for_integral_coefficients() {
   const Variable A(0), B(1), C(2);
   TOctagonal_Shape oct(3);
   // Odd unary matrix entries represent half-integer bounds. Export rounds
@@ -160,7 +160,7 @@ test02() {
 }
 
 bool
-test03() {
+export_universe_without_sending_infinite_bounds() {
   for (dimension_type dim : {0, 3}) {
     TOctagonal_Shape oct(dim, UNIVERSE);
     Captured_Destination dest(dim);
@@ -176,7 +176,7 @@ test03() {
 }
 
 bool
-test04() {
+export_empty_with_exactly_one_empty_notification() {
   for (dimension_type dim : {0, 3}) {
     TOctagonal_Shape oct(dim, EMPTY);
     Captured_Destination dest(dim);
@@ -190,7 +190,7 @@ test04() {
 }
 
 bool
-test05() {
+export_detects_a_negative_cycle_before_sending_bounds() {
   const Variable A(0), B(1);
   TOctagonal_Shape oct(2);
   oct.add_constraint(A - B <= -1);
@@ -204,7 +204,7 @@ test05() {
 }
 
 bool
-test06() {
+rejected_upper_bound_stops_export_before_the_matching_lower_bound() {
   const Variable A(0), B(1);
   TOctagonal_Shape oct(2);
   oct.add_constraint(A >= -3);
@@ -220,7 +220,7 @@ test06() {
 }
 
 bool
-test07() {
+rejected_lower_bound_stops_export_before_remaining_coordinates() {
   const Variable A(0), B(1);
   TOctagonal_Shape oct(2);
   oct.add_constraint(A >= -3);
@@ -235,7 +235,7 @@ test07() {
 }
 
 bool
-test08() {
+export_rejects_a_smaller_destination_before_notifications() {
   for (Degenerate_Element kind : {UNIVERSE, EMPTY}) {
     TOctagonal_Shape oct(2, kind);
     Captured_Destination dest(1);
@@ -255,7 +255,7 @@ test08() {
 }
 
 bool
-test09() {
+export_computes_implied_unary_bounds_by_closure() {
   const Variable A(0), B(1);
   TOctagonal_Shape oct(2);
   oct.add_constraint(A - B <= 1);
@@ -273,13 +273,13 @@ test09() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(export_finite_unary_bounds_without_touching_extra_destination_coordinates);
+  DO_TEST(export_half_integer_bounds_outward_for_integral_coefficients);
+  DO_TEST(export_universe_without_sending_infinite_bounds);
+  DO_TEST(export_empty_with_exactly_one_empty_notification);
+  DO_TEST(export_detects_a_negative_cycle_before_sending_bounds);
+  DO_TEST(rejected_upper_bound_stops_export_before_the_matching_lower_bound);
+  DO_TEST(rejected_lower_bound_stops_export_before_remaining_coordinates);
+  DO_TEST(export_rejects_a_smaller_destination_before_notifications);
+  DO_TEST(export_computes_implied_unary_bounds_by_closure);
 END_MAIN

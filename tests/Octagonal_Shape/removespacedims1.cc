@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+removing_a_free_suffix_preserves_retained_unary_bounds() {
   Variable x2(1);
 
   TOctagonal_Shape oct1(3);
@@ -45,7 +45,7 @@ test01() {
 }
 
 bool
-test02() {
+removing_internal_coordinates_keeps_implied_bounds() {
   Variable x2(1);
   Variable x3(2);
   Variable x5(4);
@@ -74,7 +74,7 @@ test02() {
 }
 
 bool
-test03() {
+removing_a_constrained_suffix_preserves_prefix_relations() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -107,7 +107,7 @@ test03() {
 }
 
 bool
-test04() {
+removing_internal_coordinates_from_empty_preserves_emptiness() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -137,7 +137,7 @@ test04() {
 }
 
 bool
-test05() {
+removing_every_coordinate_from_empty_remains_empty() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -167,7 +167,7 @@ test05() {
 }
 
 bool
-test06() {
+suffix_removal_rejects_an_increased_dimension() {
   TOctagonal_Shape oc(5);
 
   try {
@@ -187,7 +187,7 @@ test06() {
 }
 
 bool
-test07() {
+reusing_a_stale_removal_set_rejects_out_of_space_coordinates() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -222,7 +222,7 @@ test07() {
 }
 
 bool
-test08() {
+removing_an_empty_coordinate_set_preserves_the_octagon() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -250,7 +250,7 @@ test08() {
 }
 
 bool
-test09() {
+removing_an_empty_set_from_zero_dimensions_preserves_universe() {
   TOctagonal_Shape oc(0);
 
   print_constraints(oc, "*** oc ***");
@@ -270,7 +270,7 @@ test09() {
 }
 
 bool
-test10() {
+removing_no_suffix_coordinates_preserves_the_octagon() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -300,7 +300,7 @@ test10() {
 }
 
 bool
-test11() {
+removing_the_full_suffix_of_a_nonempty_octagon_produces_zero_dimensional_universe() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -324,7 +324,7 @@ test11() {
 }
 
 bool
-test12() {
+removing_every_coordinate_of_a_nonempty_octagon_produces_zero_dimensional_universe() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -358,16 +358,16 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(removing_a_free_suffix_preserves_retained_unary_bounds);
+  DO_TEST(removing_internal_coordinates_keeps_implied_bounds);
+  DO_TEST(removing_a_constrained_suffix_preserves_prefix_relations);
+  DO_TEST(removing_internal_coordinates_from_empty_preserves_emptiness);
+  DO_TEST(removing_every_coordinate_from_empty_remains_empty);
+  DO_TEST(suffix_removal_rejects_an_increased_dimension);
+  DO_TEST(reusing_a_stale_removal_set_rejects_out_of_space_coordinates);
+  DO_TEST(removing_an_empty_coordinate_set_preserves_the_octagon);
+  DO_TEST(removing_an_empty_set_from_zero_dimensions_preserves_universe);
+  DO_TEST(removing_no_suffix_coordinates_preserves_the_octagon);
+  DO_TEST(removing_the_full_suffix_of_a_nonempty_octagon_produces_zero_dimensional_universe);
+  DO_TEST(removing_every_coordinate_of_a_nonempty_octagon_produces_zero_dimensional_universe);
 END_MAIN

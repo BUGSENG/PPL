@@ -27,7 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+one_equality_in_three_coordinates_has_affine_dimension_two() {
   Variable x(0);
   Variable y(1);
 
@@ -53,7 +53,7 @@ test01() {
 }
 
 bool
-test02() {
+two_independent_equalities_in_five_coordinates_have_rank_two() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -83,7 +83,7 @@ test02() {
 }
 
 bool
-test03() {
+fixed_coordinate_adds_rank_to_two_independent_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -113,7 +113,7 @@ test03() {
 }
 
 bool
-test04() {
+implicit_singleton_has_affine_dimension_zero() {
   Variable A(0);
   Variable B(1);
 
@@ -138,7 +138,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_octagon_has_affine_dimension_zero() {
   TOctagonal_Shape oct(2, EMPTY);
 
   print_constraints(oct, "*** oct ***");
@@ -157,7 +157,7 @@ test05() {
 }
 
 bool
-test06() {
+universe_has_full_affine_dimension() {
   TOctagonal_Shape oct(2);
 
   print_constraints(oct, "*** oct ***");
@@ -176,7 +176,7 @@ test06() {
 }
 
 bool
-test07() {
+equality_between_nonadjacent_coordinates_reduces_affine_dimension() {
   Variable A(0);
   Variable B(1);
   Variable D(3);
@@ -202,7 +202,7 @@ test07() {
 }
 
 bool
-test08() {
+two_fixed_coordinates_and_one_difference_equality_reduce_dimension() {
   Variable A(0);
   Variable B(1);
   Variable D(3);
@@ -230,7 +230,7 @@ test08() {
 }
 
 bool
-test09() {
+explicit_singleton_has_affine_dimension_zero() {
   Variable A(0);
   Variable B(1);
 
@@ -254,7 +254,7 @@ test09() {
 }
 
 bool
-test10() {
+inconsistent_bounds_have_affine_dimension_zero() {
   Variable A(0);
   Variable B(1);
 
@@ -279,7 +279,7 @@ test10() {
 }
 
 bool
-test11() {
+zero_dimensional_universe_has_affine_dimension_zero() {
   TOctagonal_Shape oct(0, UNIVERSE);
 
   const dimension_type affine_dim = oct.affine_dimension();
@@ -598,17 +598,17 @@ binary128_bounded_intervals_cross_the_quarter_candidate_range() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(one_equality_in_three_coordinates_has_affine_dimension_two);
+  DO_TEST(two_independent_equalities_in_five_coordinates_have_rank_two);
+  DO_TEST(fixed_coordinate_adds_rank_to_two_independent_equalities);
+  DO_TEST(implicit_singleton_has_affine_dimension_zero);
+  DO_TEST(empty_octagon_has_affine_dimension_zero);
+  DO_TEST(universe_has_full_affine_dimension);
+  DO_TEST(equality_between_nonadjacent_coordinates_reduces_affine_dimension);
+  DO_TEST(two_fixed_coordinates_and_one_difference_equality_reduce_dimension);
+  DO_TEST(explicit_singleton_has_affine_dimension_zero);
+  DO_TEST(inconsistent_bounds_have_affine_dimension_zero);
+  DO_TEST(zero_dimensional_universe_has_affine_dimension_zero);
   DO_TEST(signed_chain_and_free_tail);
   DO_TEST(two_free_signed_classes);
   DO_TEST(signed_class_with_two_fixed_coordinates);

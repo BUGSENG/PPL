@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+zero_dimensional_universe_contains_itself() {
   TOctagonal_Shape oc1;
   print_constraints(oc1, "*** oc1 ***");
 
@@ -40,7 +40,7 @@ test01() {
 }
 
 bool
-test02() {
+octagonal_halfspaces_contain_an_additional_fixed_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -67,7 +67,7 @@ test02() {
 }
 
 bool
-test03() {
+orthant_contains_its_redundant_sum_refinement() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -97,7 +97,7 @@ test03() {
 }
 
 bool
-test04() {
+nonnegative_octagon_contains_the_origin() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -130,7 +130,7 @@ test04() {
 }
 
 bool
-test05() {
+zero_dimensional_universe_contains_empty_and_universe() {
   TOctagonal_Shape oc1(0);
   print_constraints(oc1, "*** oc1 ***");
 
@@ -152,7 +152,7 @@ test05() {
 }
 
 bool
-test06() {
+successive_equality_refinements_remain_contained() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -194,7 +194,7 @@ test06() {
 }
 
 bool
-test07() {
+negative_cycles_and_unary_conflicts_are_contained_as_empty_sets() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -242,7 +242,7 @@ test07() {
 }
 
 bool
-test08() {
+positive_dimensional_universe_strictly_contains_empty() {
   TOctagonal_Shape oc1(3, UNIVERSE);
 
   print_constraints(oc1, "*** oc1 ***");
@@ -264,7 +264,7 @@ test08() {
 }
 
 bool
-test09() {
+containment_rejects_incompatible_dimensions() {
   Variable x(0);
   Variable y(1);
 
@@ -291,7 +291,7 @@ test09() {
 }
 
 bool
-test10() {
+zero_dimensional_empty_does_not_contain_universe() {
   TOctagonal_Shape oc1(0, EMPTY);
 
   print_constraints(oc1, "*** oc1 ***");
@@ -309,7 +309,7 @@ test10() {
 }
 
 bool
-test11() {
+weaker_sum_bound_prevents_containment_despite_a_fixed_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -336,7 +336,7 @@ test11() {
 }
 
 bool
-test12() {
+empty_octagon_does_not_contain_universe() {
   TOctagonal_Shape oc1(3, EMPTY);
 
   print_constraints(oc1, "*** oc1 ***");
@@ -555,18 +555,18 @@ strict_dimension_exceptions() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(zero_dimensional_universe_contains_itself);
+  DO_TEST(octagonal_halfspaces_contain_an_additional_fixed_coordinate);
+  DO_TEST(orthant_contains_its_redundant_sum_refinement);
+  DO_TEST(nonnegative_octagon_contains_the_origin);
+  DO_TEST(zero_dimensional_universe_contains_empty_and_universe);
+  DO_TEST(successive_equality_refinements_remain_contained);
+  DO_TEST(negative_cycles_and_unary_conflicts_are_contained_as_empty_sets);
+  DO_TEST(positive_dimensional_universe_strictly_contains_empty);
+  DO_TEST(containment_rejects_incompatible_dimensions);
+  DO_TEST(zero_dimensional_empty_does_not_contain_universe);
+  DO_TEST(weaker_sum_bound_prevents_containment_despite_a_fixed_coordinate);
+  DO_TEST(empty_octagon_does_not_contain_universe);
   DO_TEST(strict_signed_segment);
   DO_TEST(strict_equal_signed_presentations);
   DO_TEST(strict_nested_diamonds);

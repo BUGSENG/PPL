@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+coefficient_storage_width_orders_maximum_space_dimensions() {
   nout << Octagonal_Shape<signed char>::max_space_dimension()
        << " (signed char)"
        << endl
@@ -92,6 +92,6 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(coefficient_storage_width_orders_maximum_space_dimensions);
 END_MAIN
 

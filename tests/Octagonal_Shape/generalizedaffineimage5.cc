@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+fractional_negative_combination_derives_sum_upper_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -60,7 +60,7 @@ test01() {
 }
 
 bool
-test02() {
+one_free_positive_unit_contributor_preserves_difference_upper_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -90,7 +90,7 @@ test02() {
 }
 
 bool
-test03() {
+free_positive_unit_axis_preserves_fractional_difference_upper_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -120,7 +120,7 @@ test03() {
 }
 
 bool
-test04() {
+negative_denominator_free_contributor_preserves_sum_upper_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -150,7 +150,7 @@ test04() {
 }
 
 bool
-test05() {
+free_negative_unit_axis_preserves_fractional_sum_upper_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -180,7 +180,7 @@ test05() {
 }
 
 bool
-test06() {
+free_positive_unit_axis_preserves_fractional_difference_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -210,7 +210,7 @@ test06() {
 }
 
 bool
-test07() {
+bounded_other_axis_preserves_free_contributor_difference_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -240,7 +240,7 @@ test07() {
 }
 
 bool
-test08() {
+missing_other_axis_lower_bound_forgets_target_relations() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -267,7 +267,7 @@ test08() {
 }
 
 bool
-test09() {
+negative_denominator_free_axis_preserves_sum_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -297,7 +297,7 @@ test09() {
 }
 
 bool
-test10() {
+negative_free_contributor_preserves_sum_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -329,14 +329,14 @@ test10() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(fractional_negative_combination_derives_sum_upper_bounds);
+  DO_TEST(one_free_positive_unit_contributor_preserves_difference_upper_bound);
+  DO_TEST(free_positive_unit_axis_preserves_fractional_difference_upper_bound);
+  DO_TEST(negative_denominator_free_contributor_preserves_sum_upper_bound);
+  DO_TEST(free_negative_unit_axis_preserves_fractional_sum_upper_bound);
+  DO_TEST(free_positive_unit_axis_preserves_fractional_difference_lower_bound);
+  DO_TEST(bounded_other_axis_preserves_free_contributor_difference_lower_bound);
+  DO_TEST(missing_other_axis_lower_bound_forgets_target_relations);
+  DO_TEST(negative_denominator_free_axis_preserves_sum_lower_bound);
+  DO_TEST(negative_free_contributor_preserves_sum_lower_bound);
 END_MAIN

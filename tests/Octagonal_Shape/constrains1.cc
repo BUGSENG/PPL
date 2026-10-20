@@ -40,7 +40,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+constrained_coordinates_follow_tautologies_equalities_and_unary_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -87,7 +87,7 @@ test01() {
 }
 
 bool
-test02() {
+explicitly_empty_octagon_constrains_every_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -104,7 +104,7 @@ test02() {
 }
 
 bool
-test03() {
+constrains_rejects_a_coordinate_outside_the_space() {
   Variable A(0);
 
   TOctagonal_Shape bds(0);
@@ -124,7 +124,7 @@ test03() {
 }
 
 bool
-test04() {
+repeated_unary_bounds_leave_other_coordinates_free() {
   Variable A(0);
   Variable B(1);
 
@@ -141,7 +141,7 @@ test04() {
 }
 
 bool
-test05() {
+unconstraining_preserves_implied_bounds_on_other_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -162,7 +162,7 @@ test05() {
 }
 
 bool
-test06() {
+difference_constraint_makes_the_second_coordinate_constrained() {
   Variable A(0);
   Variable B(1);
 
@@ -183,7 +183,7 @@ test06() {
 }
 
 bool
-test07() {
+positive_difference_conflict_constrains_even_unmentioned_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -202,7 +202,7 @@ test07() {
 }
 
 bool
-test08() {
+negative_difference_conflict_constrains_even_unmentioned_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -223,12 +223,12 @@ test08() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(constrained_coordinates_follow_tautologies_equalities_and_unary_bounds);
+  DO_TEST(explicitly_empty_octagon_constrains_every_coordinate);
+  DO_TEST(constrains_rejects_a_coordinate_outside_the_space);
+  DO_TEST(repeated_unary_bounds_leave_other_coordinates_free);
+  DO_TEST(unconstraining_preserves_implied_bounds_on_other_coordinates);
+  DO_TEST(difference_constraint_makes_the_second_coordinate_constrained);
+  DO_TEST(positive_difference_conflict_constrains_even_unmentioned_coordinates);
+  DO_TEST(negative_difference_conflict_constrains_even_unmentioned_coordinates);
 END_MAIN

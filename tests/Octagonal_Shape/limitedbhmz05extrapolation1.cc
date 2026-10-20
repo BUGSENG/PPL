@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+dimension_growing_triangle_keeps_only_satisfied_limits() {
   Variable x(0);
   Variable y(1);
 
@@ -67,7 +67,7 @@ test01() {
 }
 
 bool
-test02() {
+finite_limit_retains_expanding_unit_interval() {
   Variable x(0);
 
   Constraint_System cs1;
@@ -100,7 +100,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_empty_limited_widening() {
   TOctagonal_Shape oct1(0, EMPTY);
   TOctagonal_Shape oct2(0, EMPTY);
 
@@ -122,7 +122,7 @@ test03() {
 }
 
 bool
-test04() {
+positive_dimensional_empty_limited_widening() {
   Variable A(0);
   Variable B(1);
 
@@ -148,7 +148,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_history_preserves_difference_halfspace() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -178,7 +178,7 @@ test05() {
 }
 
 bool
-test06() {
+limits_preserve_independent_sum_and_difference_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -225,7 +225,7 @@ test06() {
 }
 
 bool
-test07() {
+reject_limited_widening_between_different_dimensions() {
   Variable y(1);
 
   TOctagonal_Shape oc1(1);
@@ -252,7 +252,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_limiting_constraint_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -288,7 +288,7 @@ test08() {
 }
 
 bool
-test09() {
+reject_strict_limiting_constraint() {
   Variable x(0);
   Variable y(1);
 
@@ -495,15 +495,15 @@ test_satisfied_non_fragment_limit() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(dimension_growing_triangle_keeps_only_satisfied_limits);
+  DO_TEST(finite_limit_retains_expanding_unit_interval);
+  DO_TEST(zero_dimensional_empty_limited_widening);
+  DO_TEST(positive_dimensional_empty_limited_widening);
+  DO_TEST(empty_history_preserves_difference_halfspace);
+  DO_TEST(limits_preserve_independent_sum_and_difference_equalities);
+  DO_TEST(reject_limited_widening_between_different_dimensions);
+  DO_TEST(reject_limiting_constraint_outside_space);
+  DO_TEST(reject_strict_limiting_constraint);
   DO_TEST(test_redundant_fractional_interval_limits);
   DO_TEST(test_fractional_limits_with_stable_equality);
   DO_TEST(test_mixed_representable_limits);

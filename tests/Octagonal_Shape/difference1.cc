@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+empty_left_difference_stays_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -57,7 +57,7 @@ test01() {
 }
 
 bool
-test02() {
+zero_dimensional_universe_minus_itself_is_empty() {
   TOctagonal_Shape oct1(0);
   TOctagonal_Shape oct2(0);
 
@@ -76,7 +76,7 @@ test02() {
 }
 
 bool
-test03() {
+subtracting_interior_point_preserves_interval_hull() {
   Variable A(0);
 
   TOctagonal_Shape oct1(1);
@@ -104,7 +104,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_difference_between_different_dimensions() {
   TOctagonal_Shape oc1(3);
   TOctagonal_Shape oc2(5);
 
@@ -125,7 +125,7 @@ test04() {
 }
 
 bool
-test05() {
+subtracting_empty_octagon_preserves_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -152,7 +152,7 @@ test05() {
 }
 
 bool
-test06() {
+subtracting_origin_from_itself_is_empty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -186,7 +186,7 @@ test06() {
 }
 
 bool
-test07() {
+subtracting_covering_sum_halfspace_is_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -215,7 +215,7 @@ test07() {
 }
 
 bool
-test08() {
+subtracting_sum_strip_tightens_closed_sum_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -501,14 +501,14 @@ dimension_rejection_preserves_operands() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(empty_left_difference_stays_empty);
+  DO_TEST(zero_dimensional_universe_minus_itself_is_empty);
+  DO_TEST(subtracting_interior_point_preserves_interval_hull);
+  DO_TEST(reject_difference_between_different_dimensions);
+  DO_TEST(subtracting_empty_octagon_preserves_constraints);
+  DO_TEST(subtracting_origin_from_itself_is_empty);
+  DO_TEST(subtracting_covering_sum_halfspace_is_empty);
+  DO_TEST(subtracting_sum_strip_tightens_closed_sum_bound);
   DO_TEST(equality_complement_positive_side);
   DO_TEST(equality_complement_negative_side);
   DO_TEST(equality_boundary_requires_closed_hull);

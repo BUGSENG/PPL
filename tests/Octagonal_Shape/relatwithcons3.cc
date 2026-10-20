@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+positive_weighted_sum_implies_attained_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -47,7 +47,7 @@ test01() {
 }
 
 bool
-test02() {
+positive_weighted_sum_excludes_zero_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -70,7 +70,7 @@ test02() {
 }
 
 bool
-test03() {
+signed_weighted_sum_crosses_zero_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -93,7 +93,7 @@ test03() {
 }
 
 bool
-test04() {
+mixed_weight_objective_crosses_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -116,7 +116,7 @@ test04() {
 }
 
 bool
-test05() {
+positive_weight_objective_crosses_lower_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -139,7 +139,7 @@ test05() {
 }
 
 bool
-test06() {
+positive_weight_objective_crosses_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -162,7 +162,7 @@ test06() {
 }
 
 bool
-test07() {
+weighted_upper_bounds_cross_intermediate_lower_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -186,7 +186,7 @@ test07() {
 
 
 bool
-test08() {
+rectangle_weighted_sum_implies_strictly_weaker_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -210,7 +210,7 @@ test08() {
 }
 
 bool
-  test09() {
+  rectangle_weighted_sum_excludes_smaller_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -234,7 +234,7 @@ bool
 }
 
 bool
-test10() {
+rectangle_weighted_sum_implies_attained_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -258,7 +258,7 @@ test10() {
 }
 
 bool
-test11() {
+singleton_weighted_difference_saturates_closed_boundary() {
   Variable A(0);
   Variable B(1);
 
@@ -283,7 +283,7 @@ test11() {
 }
 
 bool
-test12() {
+rectangle_corner_touches_weighted_sum_lower_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -307,7 +307,7 @@ test12() {
 }
 
 bool
-test13() {
+rectangle_weighted_sum_excludes_larger_lower_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -331,7 +331,7 @@ test13() {
 }
 
 bool
-test14() {
+fixed_difference_objective_saturates_excluded_strict_boundary() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs;
@@ -352,7 +352,7 @@ test14() {
 }
 
 bool
-test15() {
+upper_bounded_objective_excludes_strictly_larger_threshold() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs(A - B <= 3);
@@ -371,7 +371,7 @@ test15() {
 }
 
 bool
-test16() {
+lower_bounded_objective_excludes_strictly_smaller_threshold() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs(A - B >= 3);
@@ -390,7 +390,7 @@ test16() {
 }
 
 bool
-test17() {
+lower_bounded_fractional_region_intersects_lattice() {
   Variable A(0);
   Variable B(1);
 
@@ -412,7 +412,7 @@ test17() {
 }
 
 bool
-test18() {
+bounded_coordinate_sum_misses_periodic_layer() {
   Variable A(0);
   Variable B(1);
 
@@ -436,7 +436,7 @@ test18() {
 }
 
 bool
-test19() {
+upper_bounded_fractional_region_intersects_lattice() {
   Variable A(0);
   Variable B(1);
 
@@ -458,7 +458,7 @@ test19() {
 }
 
 bool
-test20() {
+bounded_difference_region_intersects_shifted_lattice() {
   Variable A(0);
   Variable B(1);
 
@@ -515,7 +515,7 @@ check_congruence_interval(int lower, int upper, unsigned denominator,
 }
 
 bool
-test21() {
+fixed_unary_and_difference_values_saturate_lattice_hyperplanes() {
   const Poly_Con_Relation included = Poly_Con_Relation::is_included()
     && Poly_Con_Relation::saturates();
   bool ok = true;
@@ -533,7 +533,7 @@ test21() {
 }
 
 bool
-test22() {
+lattice_relation_distinguishes_touching_and_between_intervals() {
   const Poly_Con_Relation disjoint = Poly_Con_Relation::is_disjoint();
   const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
   bool ok = true;
@@ -563,7 +563,7 @@ test22() {
 }
 
 bool
-test23() {
+congruence_relations_handle_degenerate_and_dimension_cases() {
   const Variable A(0), B(1);
   const Congruence cg = (A %= 0) / 3;
   const Poly_Con_Relation included = Poly_Con_Relation::is_included()
@@ -626,7 +626,7 @@ check_cached_congruence(const Constraint_System& cs,
 }
 
 bool
-test24() {
+large_difference_chains_use_exact_congruence_values() {
   typedef TOctagonal_Shape::coefficient_type Coeff;
   const bool bounded_integer = std::numeric_limits<Coeff>::is_integer
     && std::numeric_limits<Coeff>::is_bounded;
@@ -668,7 +668,7 @@ test24() {
 
 
 bool
-test25() {
+doubled_unary_bounds_preserve_half_integral_lattice_relations() {
   const Variable A(0), B(1);
   const Linear_Expression sum = A+B;
   const Poly_Con_Relation included = Poly_Con_Relation::is_included()
@@ -699,7 +699,7 @@ test25() {
 
 
 bool
-test26() {
+rounded_negative_cycle_has_empty_congruence_relations() {
   typedef TOctagonal_Shape::coefficient_type Coeff;
   if (std::numeric_limits<Coeff>::is_integer
       && std::numeric_limits<Coeff>::is_bounded)
@@ -784,7 +784,7 @@ check_congruence_projection(const char* label, const Constraint_System& cs,
 }
 
 bool
-test27() {
+unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
   const Variable A(0), B(1), C(2), D(3), E(4);
   const Congruence cg = (A %= 0) / 3;
   const Poly_Con_Relation included = Poly_Con_Relation::is_included()
@@ -1015,7 +1015,7 @@ check_integer_cached_congruence(const char* label,
 }
 
 bool
-test28() {
+integer_storage_congruence_relations_survive_public_mutations() {
   // This group exercises integer storage even in the default rational build.
   typedef Octagonal_Shape<mpz_class> Integer_Octagon;
   const Variable A(0), B(1), C(2);
@@ -1119,7 +1119,7 @@ test28() {
 }
 
 bool
-test29() {
+negative_high_index_coefficient_normalizes_half_integral_difference() {
   typedef TOctagonal_Shape::coefficient_type Coeff;
   Coefficient k = 4;
   if (std::numeric_limits<Coeff>::is_bounded
@@ -1161,33 +1161,33 @@ test29() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
-  DO_TEST(test23);
-  DO_TEST(test24);
-  DO_TEST(test25);
-  DO_TEST(test26);
-  DO_TEST(test27);
-  DO_TEST(test28);
-  DO_TEST(test29);
+  DO_TEST(positive_weighted_sum_implies_attained_lower_bound);
+  DO_TEST(positive_weighted_sum_excludes_zero_equality);
+  DO_TEST(signed_weighted_sum_crosses_zero_equality);
+  DO_TEST(mixed_weight_objective_crosses_halfspace);
+  DO_TEST(positive_weight_objective_crosses_lower_halfspace);
+  DO_TEST(positive_weight_objective_crosses_equality);
+  DO_TEST(weighted_upper_bounds_cross_intermediate_lower_halfspace);
+  DO_TEST(rectangle_weighted_sum_implies_strictly_weaker_lower_bound);
+  DO_TEST(rectangle_weighted_sum_excludes_smaller_equality);
+  DO_TEST(rectangle_weighted_sum_implies_attained_lower_bound);
+  DO_TEST(singleton_weighted_difference_saturates_closed_boundary);
+  DO_TEST(rectangle_corner_touches_weighted_sum_lower_halfspace);
+  DO_TEST(rectangle_weighted_sum_excludes_larger_lower_halfspace);
+  DO_TEST(fixed_difference_objective_saturates_excluded_strict_boundary);
+  DO_TEST(upper_bounded_objective_excludes_strictly_larger_threshold);
+  DO_TEST(lower_bounded_objective_excludes_strictly_smaller_threshold);
+  DO_TEST(lower_bounded_fractional_region_intersects_lattice);
+  DO_TEST(bounded_coordinate_sum_misses_periodic_layer);
+  DO_TEST(upper_bounded_fractional_region_intersects_lattice);
+  DO_TEST(bounded_difference_region_intersects_shifted_lattice);
+  DO_TEST(fixed_unary_and_difference_values_saturate_lattice_hyperplanes);
+  DO_TEST(lattice_relation_distinguishes_touching_and_between_intervals);
+  DO_TEST(congruence_relations_handle_degenerate_and_dimension_cases);
+  DO_TEST(large_difference_chains_use_exact_congruence_values);
+  DO_TEST(doubled_unary_bounds_preserve_half_integral_lattice_relations);
+  DO_TEST(rounded_negative_cycle_has_empty_congruence_relations);
+  DO_TEST(unbounded_and_half_sum_objectives_require_exact_global_feasibility);
+  DO_TEST(integer_storage_congruence_relations_survive_public_mutations);
+  DO_TEST(negative_high_index_coefficient_normalizes_half_integral_difference);
 END_MAIN

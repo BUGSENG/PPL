@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+empty_generator_system_constructs_zero_dimensional_empty() {
   Generator_System gs;
   TOctagonal_Shape oct(gs);
 
@@ -38,7 +38,7 @@ test01() {
 }
 
 bool
-test02() {
+closure_points_without_points_are_rejected() {
   Variable V(10);
 
   Generator_System gs;
@@ -63,7 +63,7 @@ test02() {
 }
 
 bool
-test03() {
+rays_without_points_are_rejected() {
   Variable V(10);
 
   Generator_System gs;
@@ -88,7 +88,7 @@ test03() {
 }
 
 bool
-test04() {
+two_points_and_a_diagonal_ray_preserve_bounded_and_linked_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -119,7 +119,7 @@ test04() {
 }
 
 bool
-test05() {
+polyhedral_generators_produce_the_expected_octagonal_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -152,7 +152,7 @@ test05() {
 }
 
 bool
-test06() {
+oblique_rays_forget_nonoctagonal_relations_and_keep_fixed_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -178,7 +178,7 @@ test06() {
 }
 
 bool
-test07() {
+negative_axis_rays_preserve_fixed_zero_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -205,7 +205,7 @@ test07() {
 }
 
 bool
-test08() {
+oblique_lines_keep_only_the_unaffected_fixed_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -229,7 +229,7 @@ test08() {
 }
 
 bool
-test09() {
+axis_lines_keep_the_other_coordinates_fixed() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -506,15 +506,15 @@ test_sparse_relational_frame() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(empty_generator_system_constructs_zero_dimensional_empty);
+  DO_TEST(closure_points_without_points_are_rejected);
+  DO_TEST(rays_without_points_are_rejected);
+  DO_TEST(two_points_and_a_diagonal_ray_preserve_bounded_and_linked_coordinates);
+  DO_TEST(polyhedral_generators_produce_the_expected_octagonal_bounds);
+  DO_TEST(oblique_rays_forget_nonoctagonal_relations_and_keep_fixed_coordinates);
+  DO_TEST(negative_axis_rays_preserve_fixed_zero_coordinates);
+  DO_TEST(oblique_lines_keep_only_the_unaffected_fixed_coordinate);
+  DO_TEST(axis_lines_keep_the_other_coordinates_fixed);
   DO_TEST(test_relational_point_extrema);
   DO_TEST(test_equal_direction_line_kernel);
   DO_TEST(test_opposite_direction_line_kernel);

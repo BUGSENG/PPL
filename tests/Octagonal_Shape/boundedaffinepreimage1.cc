@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+inverted_constant_update_interval_has_empty_preimage() {
   Variable A(0);
   Variable B(1);
 
@@ -52,7 +52,7 @@ test01() {
 }
 
 bool
-test02() {
+constant_interval_preimage_transfers_difference_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -81,7 +81,7 @@ test02() {
 }
 
 bool
-test03() {
+negative_constant_interval_misses_postcondition() {
   Variable A(0);
   Variable B(1);
 
@@ -109,7 +109,7 @@ test03() {
 }
 
 bool
-test04() {
+negative_denominator_inverted_interval_has_empty_preimage() {
   Variable A(0);
   Variable B(1);
 
@@ -137,7 +137,7 @@ test04() {
 }
 
 bool
-test05() {
+self_upper_endpoint_preimage_derives_sum_and_difference_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -169,7 +169,7 @@ test05() {
 }
 
 bool
-test06() {
+negative_self_upper_endpoint_preimage_reverses_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -199,7 +199,7 @@ test06() {
 }
 
 bool
-test07() {
+other_axis_upper_endpoint_preimage_projects_target() {
   Variable A(0);
   Variable B(1);
 
@@ -228,7 +228,7 @@ test07() {
 }
 
 bool
-test08() {
+negative_denominator_endpoint_preimage_tightens_source() {
   Variable A(0);
   Variable B(1);
 
@@ -257,7 +257,7 @@ test08() {
 }
 
 bool
-test09() {
+multivariate_self_endpoint_preimage_derives_fractional_facets() {
   Variable A(0);
   Variable B(1);
 
@@ -290,7 +290,7 @@ test09() {
 }
 
 bool
-test10() {
+negative_denominator_preimage_derives_sum_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -322,7 +322,7 @@ test10() {
 }
 
 bool
-test11() {
+equal_multivariate_endpoints_match_affine_preimage() {
   Variable A(0);
   Variable B(1);
 
@@ -356,7 +356,7 @@ test11() {
 }
 
 bool
-test12() {
+identity_interval_preimage_preserves_octagon() {
   Variable A(0);
   Variable B(1);
 
@@ -383,7 +383,7 @@ test12() {
 }
 
 bool
-test13() {
+unequal_self_slopes_preimage_bounds_both_axes() {
   Variable A(0);
   Variable B(1);
 
@@ -416,7 +416,7 @@ test13() {
 }
 
 bool
-test14() {
+negative_denominator_unequal_slopes_preimage_preserves_facets() {
   Variable A(0);
   Variable B(1);
 
@@ -450,7 +450,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_upper_expression_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -475,7 +475,7 @@ test15() {
 }
 
 bool
-test16() {
+reject_lower_expression_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -500,7 +500,7 @@ test16() {
 }
 
 bool
-test17() {
+reject_zero_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -525,7 +525,7 @@ test17() {
 }
 
 bool
-test18() {
+reject_target_axis_outside_space() {
   Variable x(0);
   Variable y(1);
 
@@ -920,24 +920,24 @@ bounded_preimage_oversized_upper_expression_preserves_receiver() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
+  DO_TEST(inverted_constant_update_interval_has_empty_preimage);
+  DO_TEST(constant_interval_preimage_transfers_difference_bound);
+  DO_TEST(negative_constant_interval_misses_postcondition);
+  DO_TEST(negative_denominator_inverted_interval_has_empty_preimage);
+  DO_TEST(self_upper_endpoint_preimage_derives_sum_and_difference_bounds);
+  DO_TEST(negative_self_upper_endpoint_preimage_reverses_bound);
+  DO_TEST(other_axis_upper_endpoint_preimage_projects_target);
+  DO_TEST(negative_denominator_endpoint_preimage_tightens_source);
+  DO_TEST(multivariate_self_endpoint_preimage_derives_fractional_facets);
+  DO_TEST(negative_denominator_preimage_derives_sum_upper_bound);
+  DO_TEST(equal_multivariate_endpoints_match_affine_preimage);
+  DO_TEST(identity_interval_preimage_preserves_octagon);
+  DO_TEST(unequal_self_slopes_preimage_bounds_both_axes);
+  DO_TEST(negative_denominator_unequal_slopes_preimage_preserves_facets);
+  DO_TEST(reject_upper_expression_outside_space);
+  DO_TEST(reject_lower_expression_outside_space);
+  DO_TEST(reject_zero_denominator);
+  DO_TEST(reject_target_axis_outside_space);
   DO_TEST(constant_endpoint_window);
   DO_TEST(constant_disjoint_window);
   DO_TEST(shifted_free_donor_window);

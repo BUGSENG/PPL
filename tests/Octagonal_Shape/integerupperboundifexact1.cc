@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+zero_dimensional_exact_hulls_handle_all_degenerate_pairs() {
   Octagonal_Shape<mpz_class> oct_empty(0, EMPTY);
   Octagonal_Shape<mpz_class> oct_universe(0, UNIVERSE);
 
@@ -62,7 +62,7 @@ test01() {
 }
 
 bool
-test02() {
+separated_rectangles_reject_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -94,7 +94,7 @@ test02() {
 }
 
 bool
-test03() {
+touching_rectangles_have_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -130,7 +130,7 @@ test03() {
 }
 
 bool
-test04() {
+contained_singleton_has_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -160,7 +160,7 @@ test04() {
 }
 
 bool
-test05() {
+separated_horizontal_components_reject_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -189,7 +189,7 @@ test05() {
 }
 
 bool
-test06() {
+crossing_lines_reject_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -215,7 +215,7 @@ test06() {
 }
 
 bool
-test07() {
+incomparable_halfspaces_reject_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -241,7 +241,7 @@ test07() {
 }
 
 bool
-test08() {
+opposite_difference_halfspaces_cover_universe() {
   Variable x(0);
   Variable y(1);
 
@@ -267,7 +267,7 @@ test08() {
 }
 
 bool
-test09() {
+complementary_difference_cuts_restore_exact_hull() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -303,7 +303,7 @@ test09() {
 }
 
 bool
-test10() {
+complementary_four_axis_cuts_restore_exact_hull() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -337,7 +337,7 @@ test10() {
 }
 
 bool
-test11() {
+high_dimensional_cubes_have_exact_overlap_hull() {
   //  const dimension_type dim = 200;
   const dimension_type dim = 50;
   Constraint_System cs;
@@ -372,7 +372,7 @@ test11() {
 }
 
 bool
-test12() {
+adjacent_integer_pieces_fill_difference_cut() {
   Variable x(0);
   Variable y(1);
 
@@ -413,7 +413,7 @@ test12() {
   is not an upper bound operator (on the domain of rational shapes).
 */
 bool
-test13() {
+integer_tight_closure_joins_translated_diagonal_strips() {
   Variable x(0);
   Variable y(1);
 
@@ -444,7 +444,7 @@ test13() {
 }
 
 bool
-test14() {
+tight_integer_closure_matches_exhaustive_lattice_enumeration() {
   const Variable x(0);
   const Variable y(1);
   const std::array<Linear_Expression, 4> directions = {{x, y, x + y, x - y}};
@@ -516,7 +516,7 @@ test14() {
 }
 
 bool
-test15() {
+integer_hull_handles_empty_and_nonintegral_singleton_operands() {
   const Variable x(0);
   const Variable y(1);
   Octagonal_Shape<mpz_class> target(2);
@@ -556,7 +556,7 @@ test15() {
 }
 
 bool
-test16() {
+odd_unary_bounds_tighten_in_opposite_directions() {
   const Variable x(0);
   const Variable y(1);
   Octagonal_Shape<mpz_class> original(3);
@@ -843,22 +843,22 @@ integer_weighted_cover_second_upper_unary() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
+  DO_TEST(zero_dimensional_exact_hulls_handle_all_degenerate_pairs);
+  DO_TEST(separated_rectangles_reject_exact_hull);
+  DO_TEST(touching_rectangles_have_exact_hull);
+  DO_TEST(contained_singleton_has_exact_hull);
+  DO_TEST(separated_horizontal_components_reject_exact_hull);
+  DO_TEST(crossing_lines_reject_exact_hull);
+  DO_TEST(incomparable_halfspaces_reject_exact_hull);
+  DO_TEST(opposite_difference_halfspaces_cover_universe);
+  DO_TEST(complementary_difference_cuts_restore_exact_hull);
+  DO_TEST(complementary_four_axis_cuts_restore_exact_hull);
+  DO_TEST(high_dimensional_cubes_have_exact_overlap_hull);
+  DO_TEST(adjacent_integer_pieces_fill_difference_cut);
+  DO_TEST(integer_tight_closure_joins_translated_diagonal_strips);
+  DO_TEST(tight_integer_closure_matches_exhaustive_lattice_enumeration);
+  DO_TEST(integer_hull_handles_empty_and_nonintegral_singleton_operands);
+  DO_TEST(odd_unary_bounds_tighten_in_opposite_directions);
   DO_TEST(integer_join_adjacent_layers);
   DO_TEST(integer_join_opposite_parity_endpoints);
   DO_TEST(integer_join_ordered_cube_edges);

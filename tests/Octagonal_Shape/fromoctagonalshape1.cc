@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+direct_copy_construction_preserves_octagonal_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -49,7 +49,7 @@ test01() {
 }
 
 bool
-test02() {
+copy_initialization_preserves_octagonal_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -73,7 +73,7 @@ test02() {
 }
 
 bool
-test03() {
+assignment_replaces_the_previous_space_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -98,7 +98,7 @@ test03() {
 }
 
 bool
-test04() {
+rational_conversion_preserves_octagonal_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -124,8 +124,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(direct_copy_construction_preserves_octagonal_constraints);
+  DO_TEST(copy_initialization_preserves_octagonal_constraints);
+  DO_TEST(assignment_replaces_the_previous_space_dimension);
+  DO_TEST(rational_conversion_preserves_octagonal_constraints);
 END_MAIN

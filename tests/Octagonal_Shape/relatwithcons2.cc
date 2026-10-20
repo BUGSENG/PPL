@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+zero_dimensional_universe_saturates_false_strict_zero_constraint() {
   // The zero-dim universe octagon.
   TOctagonal_Shape oct(0);
 
@@ -42,7 +42,7 @@ test01() {
 }
 
 bool
-test02() {
+zero_dimensional_universe_excludes_false_strict_constant() {
   // The zero-dim universe octagon.
   TOctagonal_Shape oct(0);
 
@@ -59,7 +59,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_universe_implies_true_strict_constant() {
   // The zero-dim universe octagon.
   TOctagonal_Shape oct(0);
 
@@ -76,7 +76,7 @@ test03() {
 }
 
 bool
-test04() {
+empty_octagon_has_all_strict_constraint_flags() {
   Variable A(0);
 
   // An empty octagon.
@@ -97,7 +97,7 @@ test04() {
 }
 
 bool
-test05() {
+sum_equality_saturates_excluded_strict_halfspace() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs(A + B == 3);
@@ -117,7 +117,7 @@ test05() {
 }
 
 bool
-test06() {
+separated_sum_equality_excludes_strict_halfspace() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs(A + B <= 3);
@@ -136,7 +136,7 @@ test06() {
 }
 
 bool
-test07() {
+triangle_implies_weaker_strict_sum_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -159,7 +159,7 @@ test07() {
 }
 
 bool
-test08() {
+triangle_crosses_strict_sum_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -182,7 +182,7 @@ test08() {
 }
 
 bool
-test09() {
+triangle_excludes_strict_difference_above_maximum() {
   Variable A(0);
   Variable B(1);
 
@@ -205,7 +205,7 @@ test09() {
 }
 
 bool
-test10() {
+nonempty_octagon_saturates_constant_nonstrict_equality() {
   Variable A(0);
 
   TOctagonal_Shape oct(1);
@@ -225,7 +225,7 @@ test10() {
 }
 
 bool
-test11() {
+nonempty_octagon_saturates_false_strict_constant() {
   Variable A(0);
   Variable B(1);
 
@@ -247,7 +247,7 @@ test11() {
 }
 
 bool
-test12() {
+nonempty_octagon_saturates_constant_equality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -271,7 +271,7 @@ test12() {
 }
 
 bool
-test13() {
+halfspace_implies_positive_constant_tautology() {
   Variable A(0);
 
   TOctagonal_Shape oct(1);
@@ -290,7 +290,7 @@ test13() {
 }
 
 bool
-test14() {
+reject_constraint_relation_outside_space() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -317,7 +317,7 @@ test14() {
 }
 
 bool
-test15() {
+sum_equality_with_other_bounds_saturates_itself() {
   Variable A(0);
   Variable B(1);
 
@@ -344,7 +344,7 @@ test15() {
 }
 
 bool
-test16() {
+negative_singleton_excludes_zero_equality() {
   Variable A(0);
 
   TOctagonal_Shape oct(1);
@@ -362,7 +362,7 @@ test16() {
 }
 
 bool
-test17() {
+unit_interval_crosses_fractional_equality() {
   // A single point does not subsume another (different) point.
   Variable A(0);
 
@@ -384,7 +384,7 @@ test17() {
 }
 
 bool
-test18() {
+unit_interval_excludes_false_constant_equality() {
   Variable A(0);
 
   TOctagonal_Shape oc(1);
@@ -405,7 +405,7 @@ test18() {
 }
 
 bool
-test19() {
+unit_interval_intersects_integer_congruence() {
   Variable A(0);
 
   TOctagonal_Shape oc(1);
@@ -426,7 +426,7 @@ test19() {
 }
 
 bool
-test20() {
+unbounded_difference_region_intersects_periodic_layer() {
   Variable A(0);
   Variable B(1);
 
@@ -722,26 +722,26 @@ weighted_cached_constraint_history() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(zero_dimensional_universe_saturates_false_strict_zero_constraint);
+  DO_TEST(zero_dimensional_universe_excludes_false_strict_constant);
+  DO_TEST(zero_dimensional_universe_implies_true_strict_constant);
+  DO_TEST(empty_octagon_has_all_strict_constraint_flags);
+  DO_TEST(sum_equality_saturates_excluded_strict_halfspace);
+  DO_TEST(separated_sum_equality_excludes_strict_halfspace);
+  DO_TEST(triangle_implies_weaker_strict_sum_upper_bound);
+  DO_TEST(triangle_crosses_strict_sum_lower_bound);
+  DO_TEST(triangle_excludes_strict_difference_above_maximum);
+  DO_TEST(nonempty_octagon_saturates_constant_nonstrict_equality);
+  DO_TEST(nonempty_octagon_saturates_false_strict_constant);
+  DO_TEST(nonempty_octagon_saturates_constant_equality);
+  DO_TEST(halfspace_implies_positive_constant_tautology);
+  DO_TEST(reject_constraint_relation_outside_space);
+  DO_TEST(sum_equality_with_other_bounds_saturates_itself);
+  DO_TEST(negative_singleton_excludes_zero_equality);
+  DO_TEST(unit_interval_crosses_fractional_equality);
+  DO_TEST(unit_interval_excludes_false_constant_equality);
+  DO_TEST(unit_interval_intersects_integer_congruence);
+  DO_TEST(unbounded_difference_region_intersects_periodic_layer);
   DO_TEST(weighted_lower_positive_ray);
   DO_TEST(weighted_lower_boundary_ray);
   DO_TEST(weighted_lower_crossing_ray);

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+sum_preimage_transfers_unary_bound_to_sum() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -51,7 +51,7 @@ test01() {
 }
 
 bool
-test02() {
+negative_self_preimage_transfers_unary_bound_to_difference() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -78,7 +78,7 @@ test02() {
 }
 
 bool
-test03() {
+difference_preimage_uses_other_nonnegative_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -106,7 +106,7 @@ test03() {
 }
 
 bool
-test04() {
+negative_sum_preimage_derives_sum_upper_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -134,7 +134,7 @@ test04() {
 }
 
 bool
-test05() {
+unbounded_difference_preimage_preserves_other_axis_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -160,7 +160,7 @@ test05() {
 }
 
 bool
-test06() {
+double_self_preimage_derives_fractional_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -187,7 +187,7 @@ test06() {
 }
 
 bool
-test07() {
+scaled_difference_preimage_retains_exact_difference() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -215,7 +215,7 @@ test07() {
 }
 
 bool
-test08() {
+negative_denominator_difference_preimage_reverses_relation() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -242,7 +242,7 @@ test08() {
 }
 
 bool
-test09() {
+positive_self_multivariate_preimage_derives_fractional_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -269,7 +269,7 @@ test09() {
 }
 
 bool
-test10() {
+negative_denominator_self_preimage_forgets_unary_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -295,7 +295,7 @@ test10() {
 }
 
 bool
-test11() {
+negative_denominator_other_axis_preimage_projects_target() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -321,7 +321,7 @@ test11() {
 }
 
 bool
-test12() {
+negative_self_multivariate_preimage_retains_difference_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -349,7 +349,7 @@ test12() {
 }
 
 bool
-test13() {
+positive_self_multivariate_preimage_derives_fractional_upper_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -375,7 +375,7 @@ test13() {
 }
 
 bool
-test14() {
+fixed_contributors_tighten_four_axis_preimage() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -407,18 +407,18 @@ test14() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(sum_preimage_transfers_unary_bound_to_sum);
+  DO_TEST(negative_self_preimage_transfers_unary_bound_to_difference);
+  DO_TEST(difference_preimage_uses_other_nonnegative_axis);
+  DO_TEST(negative_sum_preimage_derives_sum_upper_bound);
+  DO_TEST(unbounded_difference_preimage_preserves_other_axis_bounds);
+  DO_TEST(double_self_preimage_derives_fractional_lower_bound);
+  DO_TEST(scaled_difference_preimage_retains_exact_difference);
+  DO_TEST(negative_denominator_difference_preimage_reverses_relation);
+  DO_TEST(positive_self_multivariate_preimage_derives_fractional_lower_bound);
+  DO_TEST(negative_denominator_self_preimage_forgets_unary_bound);
+  DO_TEST(negative_denominator_other_axis_preimage_projects_target);
+  DO_TEST(negative_self_multivariate_preimage_retains_difference_bound);
+  DO_TEST(positive_self_multivariate_preimage_derives_fractional_upper_bound);
+  DO_TEST(fixed_contributors_tighten_four_axis_preimage);
 END_MAIN

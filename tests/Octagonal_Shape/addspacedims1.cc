@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+embedding_preserves_a_unary_bound_and_adds_free_coordinates() {
   Variable x(0);
 //   Variable y(1);
 //   Variable z(2);
@@ -53,7 +53,7 @@ test01() {
 }
 
 bool
-test02() {
+embedding_empty_spaces_preserves_emptiness() {
   TOctagonal_Shape oc1(0, EMPTY);
   TOctagonal_Shape oc2(1, EMPTY);
 
@@ -72,7 +72,7 @@ test02() {
 }
 
 bool
-test03() {
+projection_adds_zero_coordinates_to_a_halfspace() {
   Variable x(0);
   //  Variable y(1);
   Variable z(2);
@@ -98,7 +98,7 @@ test03() {
 }
 
 bool
-test04() {
+projection_adds_zero_coordinates_to_a_bounded_box() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -132,7 +132,7 @@ test04() {
 }
 
 bool
-test05() {
+adding_no_coordinates_leaves_embedding_and_projection_equal() {
   Variable A(0);
 
   TOctagonal_Shape oc1(2);
@@ -156,7 +156,7 @@ test05() {
 }
 
 bool
-test06() {
+projecting_empty_spaces_preserves_emptiness() {
   TOctagonal_Shape oc1(0, EMPTY);
   TOctagonal_Shape oc2(1, EMPTY);
 
@@ -175,7 +175,7 @@ test06() {
 }
 
 bool
-test07() {
+projecting_the_zero_dimensional_universe_creates_the_origin() {
   Variable A(0);
 
   TOctagonal_Shape oc1(0);
@@ -197,7 +197,7 @@ test07() {
 }
 
 bool
-test08() {
+successive_projections_preserve_old_free_coordinates() {
   //  Variable A(0);
   Variable B(1);
 
@@ -222,12 +222,12 @@ test08() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(embedding_preserves_a_unary_bound_and_adds_free_coordinates);
+  DO_TEST(embedding_empty_spaces_preserves_emptiness);
+  DO_TEST(projection_adds_zero_coordinates_to_a_halfspace);
+  DO_TEST(projection_adds_zero_coordinates_to_a_bounded_box);
+  DO_TEST(adding_no_coordinates_leaves_embedding_and_projection_equal);
+  DO_TEST(projecting_empty_spaces_preserves_emptiness);
+  DO_TEST(projecting_the_zero_dimensional_universe_creates_the_origin);
+  DO_TEST(successive_projections_preserve_old_free_coordinates);
 END_MAIN

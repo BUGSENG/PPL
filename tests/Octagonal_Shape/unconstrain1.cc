@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+unconstraining_one_coordinate_preserves_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -42,7 +42,7 @@ test01() {
 }
 
 bool
-test02() {
+unconstraining_all_coordinates_preserves_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -61,7 +61,7 @@ test02() {
 }
 
 bool
-test03() {
+single_coordinate_unconstraining_keeps_implied_bounds_on_other_coordinates() {
   Variable A(0);
   Variable B(1);
 
@@ -83,7 +83,7 @@ test03() {
 }
 
 bool
-test04() {
+set_unconstraining_keeps_implied_bounds_on_other_coordinates() {
   Variable A(0);
   Variable B(1);
 
@@ -106,7 +106,7 @@ test04() {
 }
 
 bool
-test05() {
+unconstraining_no_coordinates_preserves_zero_dimensional_empty() {
   TOctagonal_Shape os(0, EMPTY);
   print_constraints(os, "*** os ***");
 
@@ -123,7 +123,7 @@ test05() {
 }
 
 bool
-test06() {
+unconstraining_no_coordinates_preserves_zero_dimensional_universe() {
   TOctagonal_Shape os(0);
   print_constraints(os, "*** os ***");
 
@@ -140,7 +140,7 @@ test06() {
 }
 
 bool
-test07() {
+unconstraining_rejects_a_distant_out_of_space_coordinate() {
   try {
     TOctagonal_Shape os(1);
     // This is an invalid use of the method unconstrain(Variable):
@@ -161,7 +161,7 @@ test07() {
 }
 
 bool
-test08() {
+unconstraining_rejects_a_set_with_an_out_of_space_coordinate() {
   try {
     TOctagonal_Shape os(1);
     // This is an invalid use of the method unconstrain(Variable):
@@ -183,7 +183,7 @@ test08() {
 }
 
 bool
-test09() {
+unconstraining_multiple_coordinates_keeps_unrelated_unary_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -213,7 +213,7 @@ test09() {
 }
 
 bool
-test10() {
+unconstraining_rejects_the_first_coordinate_past_the_space() {
   try {
     TOctagonal_Shape os(4);
     // This is an invalid use of the method unconstrain(Variable):
@@ -236,14 +236,14 @@ test10() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(unconstraining_one_coordinate_preserves_empty);
+  DO_TEST(unconstraining_all_coordinates_preserves_empty);
+  DO_TEST(single_coordinate_unconstraining_keeps_implied_bounds_on_other_coordinates);
+  DO_TEST(set_unconstraining_keeps_implied_bounds_on_other_coordinates);
+  DO_TEST(unconstraining_no_coordinates_preserves_zero_dimensional_empty);
+  DO_TEST(unconstraining_no_coordinates_preserves_zero_dimensional_universe);
+  DO_TEST(unconstraining_rejects_a_distant_out_of_space_coordinate);
+  DO_TEST(unconstraining_rejects_a_set_with_an_out_of_space_coordinate);
+  DO_TEST(unconstraining_multiple_coordinates_keeps_unrelated_unary_bounds);
+  DO_TEST(unconstraining_rejects_the_first_coordinate_past_the_space);
 END_MAIN

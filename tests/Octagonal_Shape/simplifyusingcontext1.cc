@@ -48,7 +48,7 @@ check_context_simplification(TOctagonal_Shape x, const TOctagonal_Shape& y,
 }
 
 bool
-test01() {
+disjoint_translated_square_needs_one_separating_halfspace() {
   Variable x(0);
   Variable y(1);
 
@@ -77,7 +77,7 @@ test01() {
 }
 
 bool
-test02() {
+disjoint_diagonal_translation_retains_heuristic_upper_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -111,7 +111,7 @@ test02() {
 }
 
 bool
-test03() {
+stronger_interval_context_removes_all_input_bounds() {
   Variable x(0);
 
   TOctagonal_Shape oct1(1);
@@ -141,7 +141,7 @@ test03() {
 }
 
 bool
-test04() {
+context_removes_implied_rectangle_and_fixed_axis_bounds() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -176,7 +176,7 @@ test04() {
 }
 
 bool
-test05() {
+sum_equality_context_needs_only_one_missing_halfspace() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -210,7 +210,7 @@ test05() {
 }
 
 bool
-test06() {
+context_supplies_fixed_axis_and_implied_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -239,7 +239,7 @@ test06() {
 }
 
 bool
-test07() {
+empty_zero_dimensional_input_stays_empty_against_universe() {
   TOctagonal_Shape oct1(0, EMPTY);
   TOctagonal_Shape oct2;
 
@@ -259,7 +259,7 @@ test07() {
 }
 
 bool
-test08() {
+universe_input_needs_no_context_constraints() {
   Variable A(0);
 
   TOctagonal_Shape oct1(1);
@@ -283,7 +283,7 @@ test08() {
 }
 
 bool
-test09() {
+sum_separating_context_removes_redundant_coordinate_bound() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -317,7 +317,7 @@ test09() {
 }
 
 bool
-test10() {
+nonnegative_context_reduces_origin_to_upper_halfspaces() {
   Variable A(0);
   Variable B(1);
 
@@ -347,7 +347,7 @@ test10() {
 }
 
 bool
-test11() {
+context_simplification_handles_containment_and_empty_pairs() {
   const Variable A(0);
   TOctagonal_Shape universe(1);
   TOctagonal_Shape interval(1);
@@ -367,7 +367,7 @@ test11() {
 }
 
 bool
-test12() {
+degenerate_self_alias_contexts_preserve_meet() {
   for (dimension_type dim = 0; dim != 2; ++dim) {
     const TOctagonal_Shape empty(dim, EMPTY);
     const TOctagonal_Shape universe(dim, UNIVERSE);
@@ -384,7 +384,7 @@ test12() {
 }
 
 bool
-test13() {
+empty_input_finds_unary_difference_or_sum_separator() {
   const Variable A(0);
   const Variable B(1);
   // Both unary directions, then binary-only contexts, exercise the search
@@ -407,7 +407,7 @@ test13() {
 }
 
 bool
-test14() {
+finite_extrema_limit_representable_empty_input_separators() {
   const Variable A(0);
   const Variable B(1);
   typedef TOctagonal_Shape::coefficient_type N;
@@ -455,7 +455,7 @@ test14() {
 }
 
 bool
-test15() {
+unsigned_bounds_cannot_represent_negative_separator() {
   // A finite positive unsigned bound has no finite negative opposite.
   const Variable A(0);
   Octagonal_Shape<uint8_t> context(1);
@@ -470,7 +470,7 @@ test15() {
 }
 
 bool
-test16() {
+universe_context_retains_signed_coherent_facets() {
   // Both signs of unary and binary bounds exercise the stored matrix
   // entries and their coherent mirrors. An unused middle dimension keeps
   // this independent of accidental redundancy marks in one dimension.
@@ -497,7 +497,7 @@ test16() {
 }
 
 bool
-test17() {
+universe_context_retains_both_equality_directions() {
   // With the universe as context, the exact intersection is the input:
   // all directions of a single equality must remain necessary.
   const Variable A(0);
@@ -514,7 +514,7 @@ test17() {
 }
 
 bool
-test18() {
+independent_signed_equality_classes_process_implied_directions() {
   const Variable A(0);
   const Variable B(1);
   const Variable C(2);
@@ -542,7 +542,7 @@ test18() {
 }
 
 bool
-test19() {
+dimension_mismatch_preserves_both_operands() {
   const Variable A(0);
   for (dimension_type dim : {1U, 2U}) {
     TOctagonal_Shape x(dim);
@@ -639,24 +639,24 @@ half_integer_trapezoid_context() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
+  DO_TEST(disjoint_translated_square_needs_one_separating_halfspace);
+  DO_TEST(disjoint_diagonal_translation_retains_heuristic_upper_bounds);
+  DO_TEST(stronger_interval_context_removes_all_input_bounds);
+  DO_TEST(context_removes_implied_rectangle_and_fixed_axis_bounds);
+  DO_TEST(sum_equality_context_needs_only_one_missing_halfspace);
+  DO_TEST(context_supplies_fixed_axis_and_implied_lower_bound);
+  DO_TEST(empty_zero_dimensional_input_stays_empty_against_universe);
+  DO_TEST(universe_input_needs_no_context_constraints);
+  DO_TEST(sum_separating_context_removes_redundant_coordinate_bound);
+  DO_TEST(nonnegative_context_reduces_origin_to_upper_halfspaces);
+  DO_TEST(context_simplification_handles_containment_and_empty_pairs);
+  DO_TEST(degenerate_self_alias_contexts_preserve_meet);
+  DO_TEST(empty_input_finds_unary_difference_or_sum_separator);
+  DO_TEST(finite_extrema_limit_representable_empty_input_separators);
+  DO_TEST(unsigned_bounds_cannot_represent_negative_separator);
+  DO_TEST(universe_context_retains_signed_coherent_facets);
+  DO_TEST(universe_context_retains_both_equality_directions);
+  DO_TEST(independent_signed_equality_classes_process_implied_directions);
+  DO_TEST(dimension_mismatch_preserves_both_operands);
   DO_TEST(half_integer_trapezoid_context);
 END_MAIN

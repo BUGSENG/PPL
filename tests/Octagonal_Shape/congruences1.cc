@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+inconsistent_equality_congruence_round_trip_preserves_emptiness() {
   Variable A(0);
 
   TOctagonal_Shape oct1(2);
@@ -53,7 +53,7 @@ test01() {
 }
 
 bool
-test02() {
+explicit_empty_congruences_round_trip_preserves_dimension() {
   TOctagonal_Shape oct1(3, EMPTY);
 
   print_constraints(oct1, "*** oct1 ***");
@@ -71,7 +71,7 @@ test02() {
 }
 
 bool
-test03() {
+fixed_coordinate_round_trips_through_exported_congruences() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -95,7 +95,7 @@ test03() {
 }
 
 bool
-test04() {
+zero_dimensional_empty_congruences_preserve_emptiness() {
   TOctagonal_Shape oct1(0, EMPTY);
 
   print_constraints(oct1, "*** oct1 ***");
@@ -117,7 +117,7 @@ test04() {
 }
 
 bool
-test05() {
+zero_dimensional_universe_round_trips_through_congruences() {
   TOctagonal_Shape oct1(0);
 
   print_constraints(oct1, "*** oct1 ***");
@@ -135,7 +135,7 @@ test05() {
 }
 
 bool
-test06() {
+proper_congruence_refinement_retains_only_equality_information() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -161,7 +161,7 @@ test06() {
 }
 
 bool
-test07() {
+sum_equality_round_trips_through_refined_congruences() {
   Variable x(0);
   Variable y(1);
 
@@ -394,13 +394,13 @@ bool octagonal_default_widening_preserves_stable_closed_models_and_growth_soundn
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(inconsistent_equality_congruence_round_trip_preserves_emptiness);
+  DO_TEST(explicit_empty_congruences_round_trip_preserves_dimension);
+  DO_TEST(fixed_coordinate_round_trips_through_exported_congruences);
+  DO_TEST(zero_dimensional_empty_congruences_preserve_emptiness);
+  DO_TEST(zero_dimensional_universe_round_trips_through_congruences);
+  DO_TEST(proper_congruence_refinement_retains_only_equality_information);
+  DO_TEST(sum_equality_round_trips_through_refined_congruences);
   DO_TEST(signed_chain_equality_congruences);
   DO_TEST(disconnected_signed_class_congruences);
   DO_TEST(multiple_fixed_coordinate_congruences);

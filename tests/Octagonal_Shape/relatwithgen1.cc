@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+empty_octagon_subsumes_no_point() {
   Variable x(0);
 
   TOctagonal_Shape oct(2, EMPTY);
@@ -47,7 +47,7 @@ test01() {
 }
 
 bool
-test02() {
+zero_dimensional_universe_subsumes_empty_tuple_point() {
   TOctagonal_Shape oct;
   print_constraints(oct, "*** oct ***");
 
@@ -66,7 +66,7 @@ test02() {
 }
 
 bool
-test03() {
+external_point_violates_fixed_axis() {
   Variable A(0);
 
   TOctagonal_Shape oct(2);
@@ -85,7 +85,7 @@ test03() {
 }
 
 bool
-test04() {
+sum_halfspace_distinguishes_opposite_axis_points() {
   Variable A(0);
   Variable B(1);
 
@@ -111,7 +111,7 @@ test04() {
 }
 
 bool
-test05() {
+negative_ray_violates_nonnegative_axis() {
   Variable A(0);
   Variable B(1);
 
@@ -131,7 +131,7 @@ test05() {
 }
 
 bool
-test06() {
+negative_ray_is_subsumed_by_nonpositive_axis() {
   Variable A(0);
   Variable B(1);
 
@@ -151,7 +151,7 @@ test06() {
 }
 
 bool
-test07() {
+axis_line_violates_nonnegative_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -172,7 +172,7 @@ test07() {
 }
 
 bool
-test08() {
+axis_line_violates_fixed_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -192,7 +192,7 @@ test08() {
 }
 
 bool
-test09() {
+external_closure_point_violates_unary_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -213,7 +213,7 @@ test09() {
 }
 
 bool
-test10() {
+positive_diagonal_ray_violates_sum_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -234,7 +234,7 @@ test10() {
 }
 
 bool
-test11() {
+negative_axis_ray_preserves_sum_and_difference_facets() {
   Variable A(0);
   Variable B(1);
 
@@ -256,7 +256,7 @@ test11() {
 }
 
 bool
-test12() {
+reject_generator_relation_outside_space() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -283,7 +283,7 @@ test12() {
 }
 
 bool
-test13() {
+axis_line_violates_one_sided_sum_facets() {
   Variable A(0);
   Variable B(1);
 
@@ -305,7 +305,7 @@ test13() {
 }
 
 bool
-test14() {
+axis_line_violates_sum_and_difference_equalities() {
   Variable A(0);
   Variable B(1);
 
@@ -326,7 +326,7 @@ test14() {
 }
 
 bool
-test15() {
+coordinate_line_violates_difference_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -346,7 +346,7 @@ test15() {
 }
 
 bool
-test16() {
+interior_point_satisfies_difference_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -366,7 +366,7 @@ test16() {
 }
 
 bool
-test17() {
+external_point_violates_difference_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -386,7 +386,7 @@ test17() {
 }
 
 bool
-test18() {
+oblique_line_violates_difference_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -406,7 +406,7 @@ test18() {
 }
 
 bool
-test19() {
+axis_line_violates_coordinate_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -426,7 +426,7 @@ test19() {
 }
 
 bool
-test20() {
+hidden_empty_octagon_does_not_subsume_origin() {
   // A 1D empty shape that is not in minimal form and the point is the origin.
   Variable A(0);
 
@@ -448,7 +448,7 @@ test20() {
 }
 
 bool
-test21() {
+nonzero_singleton_does_not_subsume_origin() {
   // A single point does not subsume another (different) point.
   Variable A(0);
 
@@ -648,27 +648,27 @@ bool large_rational_generators_compare_exactly_against_integer_affine_faces() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
+  DO_TEST(empty_octagon_subsumes_no_point);
+  DO_TEST(zero_dimensional_universe_subsumes_empty_tuple_point);
+  DO_TEST(external_point_violates_fixed_axis);
+  DO_TEST(sum_halfspace_distinguishes_opposite_axis_points);
+  DO_TEST(negative_ray_violates_nonnegative_axis);
+  DO_TEST(negative_ray_is_subsumed_by_nonpositive_axis);
+  DO_TEST(axis_line_violates_nonnegative_halfspace);
+  DO_TEST(axis_line_violates_fixed_coordinate);
+  DO_TEST(external_closure_point_violates_unary_bounds);
+  DO_TEST(positive_diagonal_ray_violates_sum_upper_bound);
+  DO_TEST(negative_axis_ray_preserves_sum_and_difference_facets);
+  DO_TEST(reject_generator_relation_outside_space);
+  DO_TEST(axis_line_violates_one_sided_sum_facets);
+  DO_TEST(axis_line_violates_sum_and_difference_equalities);
+  DO_TEST(coordinate_line_violates_difference_equality);
+  DO_TEST(interior_point_satisfies_difference_halfspace);
+  DO_TEST(external_point_violates_difference_halfspace);
+  DO_TEST(oblique_line_violates_difference_halfspace);
+  DO_TEST(axis_line_violates_coordinate_upper_bound);
+  DO_TEST(hidden_empty_octagon_does_not_subsume_origin);
+  DO_TEST(nonzero_singleton_does_not_subsume_origin);
   DO_TEST(sum_equality_generators);
   DO_TEST(oriented_halfspace_generators);
   DO_TEST(sum_strip_generators);

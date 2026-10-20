@@ -39,7 +39,7 @@ init(dimension_type num_vars) {
 }
 
 bool
-test01(){
+sparse_projection_of_initialized_octagons_is_dimension_independent(){
   Partial_Function function;
   function.insert(0, 1);
   function.insert(1, 0);
@@ -69,6 +69,6 @@ test01(){
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(sparse_projection_of_initialized_octagons_is_dimension_independent);
 END_MAIN
 

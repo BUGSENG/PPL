@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+widening_keeps_stable_difference_bound() {
   Variable x(0);
   Variable y(1);
 
@@ -56,7 +56,7 @@ test01() {
 }
 
 bool
-test02() {
+zero_dimensional_widening_ignores_empty_history() {
   TOctagonal_Shape oc1;
   TOctagonal_Shape oc2(0, EMPTY);
 
@@ -75,7 +75,7 @@ test02() {
 }
 
 bool
-test03() {
+widening_drops_unstable_axis_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -105,7 +105,7 @@ test03() {
 }
 
 bool
-test04() {
+widening_retains_stable_equality_class() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -153,7 +153,7 @@ test04() {
 }
 
 bool
-test05() {
+widening_drops_growing_unary_bounds_after_reduction() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -219,7 +219,7 @@ test05() {
 }
 
 bool
-test06() {
+widening_retains_stable_mixed_sum_and_difference_facets() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -270,7 +270,7 @@ test06() {
 }
 
 bool
-test07() {
+widening_keeps_only_stable_sum_lower_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -307,7 +307,7 @@ test07() {
 }
 
 bool
-test08() {
+widening_preserves_zero_cycle_and_independent_difference() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -349,7 +349,7 @@ test08() {
 }
 
 bool
-test09() {
+hidden_empty_previous_shape_preserves_current_octagon() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -386,7 +386,7 @@ test09() {
 }
 
 bool
-test10() {
+widening_drops_only_growing_coordinate_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -427,7 +427,7 @@ test10() {
 }
 
 bool
-test11() {
+widening_retains_stable_sum_with_fixed_upper_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -471,7 +471,7 @@ test11() {
 }
 
 bool
-test12() {
+widening_hidden_empty_receiver_with_empty_history() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -500,7 +500,7 @@ test12() {
 }
 
 bool
-test13() {
+affine_dimension_growth_preserves_current_triangle() {
   Variable x(0);
   Variable y(1);
 
@@ -536,7 +536,7 @@ test13() {
 }
 
 bool
-test14() {
+reject_widening_between_different_dimensions() {
   TOctagonal_Shape oc1(5);
   TOctagonal_Shape oc2(10);
 
@@ -558,7 +558,7 @@ test14() {
 }
 
 bool
-test15() {
+delay_token_preserves_unstable_axis_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -598,7 +598,7 @@ test15() {
 }
 
 bool
-test16() {
+exhausted_tokens_perform_difference_widening() {
   Variable x(0);
   Variable y(1);
 
@@ -639,7 +639,7 @@ test16() {
 }
 
 bool
-test17() {
+affine_dimension_growth_does_not_consume_delay_tokens() {
   Variable x(0);
   Variable y(1);
 
@@ -685,23 +685,23 @@ test17() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
+  DO_TEST(widening_keeps_stable_difference_bound);
+  DO_TEST(zero_dimensional_widening_ignores_empty_history);
+  DO_TEST(widening_drops_unstable_axis_lower_bound);
+  DO_TEST(widening_retains_stable_equality_class);
+  DO_TEST(widening_drops_growing_unary_bounds_after_reduction);
+  DO_TEST(widening_retains_stable_mixed_sum_and_difference_facets);
+  DO_TEST(widening_keeps_only_stable_sum_lower_bounds);
+  DO_TEST(widening_preserves_zero_cycle_and_independent_difference);
+  DO_TEST(hidden_empty_previous_shape_preserves_current_octagon);
+  DO_TEST(widening_drops_only_growing_coordinate_bound);
+  DO_TEST(widening_retains_stable_sum_with_fixed_upper_bounds);
+  DO_TEST(widening_hidden_empty_receiver_with_empty_history);
+  DO_TEST(affine_dimension_growth_preserves_current_triangle);
+  DO_TEST(reject_widening_between_different_dimensions);
+  DO_TEST(delay_token_preserves_unstable_axis_bound);
+  DO_TEST(exhausted_tokens_perform_difference_widening);
+  DO_TEST(affine_dimension_growth_does_not_consume_delay_tokens);
 END_MAIN
 
 

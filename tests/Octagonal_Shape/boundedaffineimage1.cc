@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+inverted_constant_update_interval_is_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -52,7 +52,7 @@ test01() {
 }
 
 bool
-test02() {
+constant_update_interval_replaces_target_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -83,7 +83,7 @@ test02() {
 }
 
 bool
-test03() {
+negative_denominator_preserves_inverted_interval_emptiness() {
   Variable A(0);
   Variable B(1);
 
@@ -110,7 +110,7 @@ test03() {
 }
 
 bool
-test04() {
+negative_denominator_reverses_constant_endpoints() {
   Variable A(0);
   Variable B(1);
 
@@ -141,7 +141,7 @@ test04() {
 }
 
 bool
-test05() {
+self_upper_endpoint_preserves_difference_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -173,7 +173,7 @@ test05() {
 }
 
 bool
-test06() {
+inconsistent_negative_self_upper_endpoint_is_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -200,7 +200,7 @@ test06() {
 }
 
 bool
-test07() {
+bounded_image_matches_intersection_of_relational_images() {
   Variable A(0);
   Variable B(1);
 
@@ -233,7 +233,7 @@ test07() {
 }
 
 bool
-test08() {
+negative_denominator_other_axis_endpoint_derives_sum_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -265,7 +265,7 @@ test08() {
 }
 
 bool
-test09() {
+multivariate_self_upper_endpoint_bounds_difference() {
   Variable A(0);
   Variable B(1);
 
@@ -297,7 +297,7 @@ test09() {
 }
 
 bool
-test10() {
+negative_denominator_multivariate_endpoint_bounds_sum() {
   Variable A(0);
   Variable B(1);
 
@@ -330,7 +330,7 @@ test10() {
 }
 
 bool
-test11() {
+equal_multivariate_endpoints_enclose_affine_image() {
   Variable A(0);
   Variable B(1);
 
@@ -364,7 +364,7 @@ test11() {
 }
 
 bool
-test12() {
+self_lower_endpoint_and_constant_upper_refine_untouched_axes() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -408,7 +408,7 @@ test12() {
 }
 
 bool
-test13() {
+other_axis_lower_endpoint_preserves_sum_geometry() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -452,7 +452,7 @@ test13() {
 }
 
 bool
-test14() {
+equal_identity_bounds_preserve_octagon() {
   Variable A(0);
   Variable B(1);
 
@@ -479,7 +479,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_upper_expression_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -504,7 +504,7 @@ test15() {
 }
 
 bool
-test16() {
+reject_lower_expression_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -529,7 +529,7 @@ test16() {
 }
 
 bool
-test17() {
+reject_zero_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -554,7 +554,7 @@ test17() {
 }
 
 bool
-test18() {
+reject_target_axis_outside_space() {
   Variable x(0);
   Variable y(1);
 
@@ -642,7 +642,7 @@ check_bounded_image(const TOctagonal_Shape& input, const Variable var,
 }
 
 bool
-test19() {
+signed_other_axis_band_preserves_untouched_correlations() {
   // Overwriting v forgets v = w + 1, while preserving the correlation
   // between w and z.  Both new bounds are exactly octagonal.
   const std::array<dimension_type, 2> target_ids = {{0, 2}};
@@ -678,7 +678,7 @@ test19() {
 }
 
 bool
-test20() {
+self_referential_band_uses_old_target_offset() {
   const Variable v(0);
   const Variable w(1);
   // Keep a trailing unconstrained dimension as well as the old v = w + 1.
@@ -707,7 +707,7 @@ test20() {
 }
 
 bool
-test21() {
+correlated_multivariate_bounds_respect_interval_precision_floor() {
   const Variable p(0);
   const Variable v(1);
   const Variable q(2);
@@ -737,7 +737,7 @@ test21() {
 }
 
 bool
-test22() {
+single_free_contributor_preserves_sum_or_difference_band() {
   // One unbounded contributor can still give an octagonal difference or
   // sum bound.  z = 0 attains the lower bound, and the upper bound is
   // attainable for every z in [0, 2].  All other forms involving v or w
@@ -772,7 +772,7 @@ test22() {
 }
 
 bool
-test23() {
+unrepresentable_free_slopes_forget_only_target_bounds() {
   const Variable v(0);
   const Variable z(1);
   const Variable w(2);
@@ -799,7 +799,7 @@ test23() {
 }
 
 bool
-test24() {
+unbounded_cancellation_preserves_untouched_equalities() {
   const Variable a(0);
   const Variable b(1);
   const Variable c(2);
@@ -821,7 +821,7 @@ test24() {
 }
 
 bool
-test25() {
+bounded_image_preserves_empty_input() {
   // A dimension-valid relation cannot add states to an empty input.
   const Variable a(0);
   const Variable v(1);
@@ -833,7 +833,7 @@ test25() {
 }
 
 bool
-test26() {
+reflected_self_band_uses_unbounded_old_equalities() {
   const Variable w(0);
   const Variable v(1);
   const Variable z(2);
@@ -870,30 +870,30 @@ test26() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
-  DO_TEST(test23);
-  DO_TEST(test24);
-  DO_TEST(test25);
-  DO_TEST(test26);
+  DO_TEST(inverted_constant_update_interval_is_empty);
+  DO_TEST(constant_update_interval_replaces_target_bounds);
+  DO_TEST(negative_denominator_preserves_inverted_interval_emptiness);
+  DO_TEST(negative_denominator_reverses_constant_endpoints);
+  DO_TEST(self_upper_endpoint_preserves_difference_upper_bound);
+  DO_TEST(inconsistent_negative_self_upper_endpoint_is_empty);
+  DO_TEST(bounded_image_matches_intersection_of_relational_images);
+  DO_TEST(negative_denominator_other_axis_endpoint_derives_sum_bound);
+  DO_TEST(multivariate_self_upper_endpoint_bounds_difference);
+  DO_TEST(negative_denominator_multivariate_endpoint_bounds_sum);
+  DO_TEST(equal_multivariate_endpoints_enclose_affine_image);
+  DO_TEST(self_lower_endpoint_and_constant_upper_refine_untouched_axes);
+  DO_TEST(other_axis_lower_endpoint_preserves_sum_geometry);
+  DO_TEST(equal_identity_bounds_preserve_octagon);
+  DO_TEST(reject_upper_expression_outside_space);
+  DO_TEST(reject_lower_expression_outside_space);
+  DO_TEST(reject_zero_denominator);
+  DO_TEST(reject_target_axis_outside_space);
+  DO_TEST(signed_other_axis_band_preserves_untouched_correlations);
+  DO_TEST(self_referential_band_uses_old_target_offset);
+  DO_TEST(correlated_multivariate_bounds_respect_interval_precision_floor);
+  DO_TEST(single_free_contributor_preserves_sum_or_difference_band);
+  DO_TEST(unrepresentable_free_slopes_forget_only_target_bounds);
+  DO_TEST(unbounded_cancellation_preserves_untouched_equalities);
+  DO_TEST(bounded_image_preserves_empty_input);
+  DO_TEST(reflected_self_band_uses_unbounded_old_equalities);
 END_MAIN

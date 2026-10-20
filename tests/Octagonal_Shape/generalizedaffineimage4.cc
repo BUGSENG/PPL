@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+scaled_lhs_upper_update_reads_old_rhs() {
   Variable x(0);
   Variable y(1);
 
@@ -52,7 +52,7 @@ test01() {
 }
 
 bool
-test02() {
+constant_lhs_equality_filters_fractional_coordinate() {
   Variable x(0);
   Variable y(1);
 
@@ -79,7 +79,7 @@ test02() {
 }
 
 bool
-test03() {
+multivariate_lhs_halfspace_has_universe_octagonal_hull() {
   Variable A(0);
   Variable B(1);
 
@@ -105,7 +105,7 @@ test03() {
 }
 
 bool
-test04() {
+negative_lhs_equality_matches_affine_copy() {
   Variable A(0);
   Variable B(1);
 
@@ -132,7 +132,7 @@ test04() {
 }
 
 bool
-test05() {
+overlapping_multivariate_lower_update_forgets_sum_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -158,7 +158,7 @@ test05() {
 }
 
 bool
-test06() {
+multivariate_upper_update_preserves_untouched_axis_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -187,7 +187,7 @@ test06() {
 }
 
 bool
-test07() {
+multivariate_lower_update_preserves_untouched_axis_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -216,7 +216,7 @@ test07() {
 }
 
 bool
-test08() {
+negative_multivariate_lhs_forgets_all_finite_facets() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -244,7 +244,7 @@ test08() {
 }
 
 bool
-test09() {
+negative_single_axis_lhs_preserves_other_equality_class() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -276,7 +276,7 @@ test09() {
 }
 
 bool
-test10() {
+false_constant_guard_makes_image_empty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -304,7 +304,7 @@ test10() {
 }
 
 bool
-test11() {
+partially_overlapping_multivariate_lower_update_keeps_untouched_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -333,7 +333,7 @@ test11() {
 }
 
 bool
-test12() {
+partially_overlapping_multivariate_equality_keeps_untouched_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -364,16 +364,16 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(scaled_lhs_upper_update_reads_old_rhs);
+  DO_TEST(constant_lhs_equality_filters_fractional_coordinate);
+  DO_TEST(multivariate_lhs_halfspace_has_universe_octagonal_hull);
+  DO_TEST(negative_lhs_equality_matches_affine_copy);
+  DO_TEST(overlapping_multivariate_lower_update_forgets_sum_equality);
+  DO_TEST(multivariate_upper_update_preserves_untouched_axis_bound);
+  DO_TEST(multivariate_lower_update_preserves_untouched_axis_bound);
+  DO_TEST(negative_multivariate_lhs_forgets_all_finite_facets);
+  DO_TEST(negative_single_axis_lhs_preserves_other_equality_class);
+  DO_TEST(false_constant_guard_makes_image_empty);
+  DO_TEST(partially_overlapping_multivariate_lower_update_keeps_untouched_axis);
+  DO_TEST(partially_overlapping_multivariate_equality_keeps_untouched_axis);
 END_MAIN

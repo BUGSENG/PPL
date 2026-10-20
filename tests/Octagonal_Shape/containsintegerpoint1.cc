@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+integral_coefficients_approximate_a_fractional_interval_with_integer_points() {
   Variable x(0);
   Variable y(1);
 
@@ -50,7 +50,7 @@ test01() {
 }
 
 bool
-test02() {
+rational_fractional_interval_contains_no_integer_point() {
   Variable x(0);
   Variable y(1);
 
@@ -74,7 +74,7 @@ test02() {
 }
 
 bool
-test03() {
+integer_feasibility_reflects_the_selected_coefficient_approximation() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -102,7 +102,7 @@ test03() {
 }
 
 bool
-test04() {
+unbounded_rational_difference_strip_contains_integer_points() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -127,7 +127,7 @@ test04() {
 }
 
 bool
-test05() {
+inconsistent_integral_bounds_contain_no_integer_point() {
   Variable x(0);
   Variable y(1);
 
@@ -154,7 +154,7 @@ test05() {
 }
 
 bool
-test06() {
+projecting_a_nonempty_octagon_to_zero_dimensions_keeps_an_integer_point() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -189,7 +189,7 @@ test06() {
 
 template <typename T>
 bool
-test07() {
+sum_and_difference_equalities_require_matching_parity() {
   // Bagnara, Hill and Zaffanella, "An Improved Tight Closure Algorithm
   // for Integer Octagonal Constraints", VMCAI 2008, Theorem 3:
   // rational consistency does not suffice when tight coherence fails.
@@ -226,7 +226,7 @@ test07() {
 }
 
 bool
-test08() {
+bounded_strip_integer_feasibility_matches_exhaustive_enumeration() {
   const Variable x(0);
   const Variable y(1);
   // Each row bounds d*(x+y) and d*(x-y), respectively.  The boxes make
@@ -270,7 +270,7 @@ test08() {
 
 template <typename T>
 bool
-test09() {
+universe_empty_and_odd_unary_bounds_have_expected_integer_feasibility() {
   if (!Octagonal_Shape<T>(0).contains_integer_point()
       || Octagonal_Shape<T>(0, EMPTY).contains_integer_point()
       || !Octagonal_Shape<T>(3).contains_integer_point()
@@ -428,17 +428,17 @@ bool three_cycle_nonadjacent_coordinate_order() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07<mpz_class>);
-  DO_TEST(test07<mpq_class>);
-  DO_TEST(test08);
-  DO_TEST(test09<mpz_class>);
-  DO_TEST(test09<mpq_class>);
+  DO_TEST(integral_coefficients_approximate_a_fractional_interval_with_integer_points);
+  DO_TEST(rational_fractional_interval_contains_no_integer_point);
+  DO_TEST(integer_feasibility_reflects_the_selected_coefficient_approximation);
+  DO_TEST(unbounded_rational_difference_strip_contains_integer_points);
+  DO_TEST(inconsistent_integral_bounds_contain_no_integer_point);
+  DO_TEST(projecting_a_nonempty_octagon_to_zero_dimensions_keeps_an_integer_point);
+  DO_TEST(sum_and_difference_equalities_require_matching_parity<mpz_class>);
+  DO_TEST(sum_and_difference_equalities_require_matching_parity<mpq_class>);
+  DO_TEST(bounded_strip_integer_feasibility_matches_exhaustive_enumeration);
+  DO_TEST(universe_empty_and_odd_unary_bounds_have_expected_integer_feasibility<mpz_class>);
+  DO_TEST(universe_empty_and_odd_unary_bounds_have_expected_integer_feasibility<mpq_class>);
   DO_TEST(three_cycle_integral_singletons);
   DO_TEST(three_cycle_half_integral_obstructions);
   DO_TEST(three_cycle_pending_inconsistent_cut);

@@ -27,7 +27,7 @@ namespace {
 // Constructs the polyhedron { x + y == 0, y - z == 0 }
 // from a grid with the same equalities but 1 extra congruence.
 bool
-test01() {
+grid_conversion_keeps_octagonal_equalities_and_forgets_periodicity() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -54,7 +54,7 @@ test01() {
 
 // The grid is the xy plane.
 bool
-test02() {
+grid_universe_converts_to_octagonal_universe() {
   Grid gr(2);
 
   TOctagonal_Shape oct(gr);
@@ -71,7 +71,7 @@ test02() {
 
 // This grid is unbounded.
 bool
-test03() {
+proper_grid_congruences_convert_to_octagonal_universe() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -94,7 +94,7 @@ test03() {
 
 // A zero-dimensional grid.
 bool
-test04() {
+zero_dimensional_grid_universe_converts_to_universe() {
   Grid gr(0);
 
   TOctagonal_Shape oct(gr);
@@ -111,7 +111,7 @@ test04() {
 
 // An empty closed grid in 2D.
 bool
-test05() {
+empty_grid_converts_to_empty_octagon() {
   Grid gr(2, EMPTY);
 
   TOctagonal_Shape oct(gr);
@@ -128,7 +128,7 @@ test05() {
 
 // A single point.
 bool
-test06() {
+grid_equalities_derive_fixed_octagonal_coordinates() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -153,7 +153,7 @@ test06() {
 
 // A zero-dimensional empty grid.
 bool
-test07() {
+zero_dimensional_empty_grid_converts_to_empty_octagon() {
   Grid gr(0, EMPTY);
 
   TOctagonal_Shape oct(gr);
@@ -170,7 +170,7 @@ test07() {
 
 // The grid is the xy plane.
 bool
-test08() {
+universe_grid_constraint_export_constructs_octagonal_universe() {
   Grid gr(2);
   Constraint_System cs = gr.constraints();
 
@@ -286,14 +286,14 @@ bool permuted_lattice_axes_and_donor_lifetime_keep_literal_equalities() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(grid_conversion_keeps_octagonal_equalities_and_forgets_periodicity);
+  DO_TEST(grid_universe_converts_to_octagonal_universe);
+  DO_TEST(proper_grid_congruences_convert_to_octagonal_universe);
+  DO_TEST(zero_dimensional_grid_universe_converts_to_universe);
+  DO_TEST(empty_grid_converts_to_empty_octagon);
+  DO_TEST(grid_equalities_derive_fixed_octagonal_coordinates);
+  DO_TEST(zero_dimensional_empty_grid_converts_to_empty_octagon);
+  DO_TEST(universe_grid_constraint_export_constructs_octagonal_universe);
   DO_TEST(signed_lattice_chain_has_literal_unbounded_affine_hull);
   DO_TEST(independent_lattice_parameters_drop_only_discrete_spacing);
   DO_TEST(congruence_cache_and_singleton_cut_leave_owned_affine_hulls);

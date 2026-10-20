@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+difference_shape_conversion_preserves_unary_and_difference_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -88,7 +88,7 @@ contradictory_bd_source_converts_to_empty_octagon() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(difference_shape_conversion_preserves_unary_and_difference_bounds);
   DO_TEST(empty_bd_conversions_preserve_dimension);
   DO_TEST(contradictory_bd_source_converts_to_empty_octagon);
 END_MAIN

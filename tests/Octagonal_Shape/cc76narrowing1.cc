@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+narrowing_two_positive_dimensional_empty_octagons() {
   TOctagonal_Shape oc1(3, EMPTY);
   TOctagonal_Shape oc2(3, EMPTY);
 
@@ -43,7 +43,7 @@ test01() {
 }
 
 bool
-test02() {
+narrowing_zero_dimensional_empty_with_universe() {
   TOctagonal_Shape oc1(0, EMPTY);
   TOctagonal_Shape oc2(0);
 
@@ -64,7 +64,7 @@ test02() {
 }
 
 bool
-test03() {
+narrowing_positive_dimensional_universes() {
   TOctagonal_Shape oc1(2);
   TOctagonal_Shape oc2(2);
 
@@ -83,7 +83,7 @@ test03() {
 }
 
 bool
-test04() {
+narrowing_two_zero_dimensional_empty_octagons() {
   TOctagonal_Shape oc1(0, EMPTY);
   TOctagonal_Shape oc2(0, EMPTY);
 
@@ -102,7 +102,7 @@ test04() {
 }
 
 bool
-test05() {
+narrowing_zero_dimensional_universes() {
   TOctagonal_Shape oc1(0);
   TOctagonal_Shape oc2(0);
 
@@ -121,7 +121,7 @@ test05() {
 }
 
 bool
-test06() {
+narrowing_retains_fixed_axis_and_updates_sum_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -153,7 +153,7 @@ test06() {
 }
 
 bool
-test07() {
+narrowing_replaces_finite_difference_endpoints() {
   Variable x(0);
   Variable y(1);
 
@@ -190,7 +190,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_narrowing_between_different_dimensions() {
   Variable y(1);
 
   TOctagonal_Shape oc1(1);
@@ -216,7 +216,7 @@ test08() {
 }
 
 bool
-test09() {
+narrowing_preserves_hidden_empty_receiver() {
   Variable x(0);
   Variable y(1);
 
@@ -498,15 +498,15 @@ staged_sum_and_difference_closure_history() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(narrowing_two_positive_dimensional_empty_octagons);
+  DO_TEST(narrowing_zero_dimensional_empty_with_universe);
+  DO_TEST(narrowing_positive_dimensional_universes);
+  DO_TEST(narrowing_two_zero_dimensional_empty_octagons);
+  DO_TEST(narrowing_zero_dimensional_universes);
+  DO_TEST(narrowing_retains_fixed_axis_and_updates_sum_bounds);
+  DO_TEST(narrowing_replaces_finite_difference_endpoints);
+  DO_TEST(reject_narrowing_between_different_dimensions);
+  DO_TEST(narrowing_preserves_hidden_empty_receiver);
   DO_TEST(stable_signed_pentagon_with_free_coordinate);
   DO_TEST(retained_lower_faces_signed_difference_caps);
   DO_TEST(opposite_diagonal_fiber_becomes_triangle);

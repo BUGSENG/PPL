@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+explicit_empty_and_universe_have_opposite_emptiness() {
   Variable A(0);
   Variable B(1);
 
@@ -46,7 +46,7 @@ test01() {
 }
 
 bool
-test02() {
+compatible_unary_and_difference_bounds_are_nonempty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -68,7 +68,7 @@ test02() {
 }
 
 bool
-test03() {
+negative_difference_cycle_distinguishes_inconsistent_and_feasible_systems() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -161,7 +161,7 @@ check_empty_set(TOctagonal_Shape& oct,
 }
 
 bool
-test04() {
+scaled_four_edge_cycles_match_exact_polyhedral_feasibility() {
   bool ok = true;
   for (int last = -2; last <= 0; ++last) {
     const Constraint_System cs = cycle_constraints(last);
@@ -177,7 +177,7 @@ test04() {
 }
 
 bool
-test05() {
+refining_a_cached_feasible_cycle_detects_inconsistency() {
   const Variable C(2), D(3);
   const Constraint_System feasible = cycle_constraints(-1);
   const C_Polyhedron feasible_exact(feasible);
@@ -191,7 +191,7 @@ test05() {
 }
 
 bool
-test06() {
+transforming_an_inconsistent_cycle_preserves_emptiness() {
   const Variable A(0);
   const Constraint_System cs = cycle_constraints(-2);
   bool ok = true;
@@ -223,7 +223,7 @@ test06() {
 }
 
 bool
-test07() {
+incremental_affine_closure_preserves_exact_cycle_feasibility() {
   const Variable C(2), D(3), E(4);
   bool ok = true;
   for (int last = -2; last <= -1; ++last) {
@@ -244,7 +244,7 @@ test07() {
 }
 
 bool
-test08() {
+bounded_integer_overflow_does_not_hide_an_inconsistent_cycle() {
   using Coeff = TOctagonal_Shape::coefficient_type;
   if (!(std::numeric_limits<Coeff>::is_integer
         && std::numeric_limits<Coeff>::is_bounded))
@@ -271,7 +271,7 @@ test08() {
 }
 
 bool
-test09() {
+serialized_cached_float_cycles_preserve_exact_feasibility() {
   using Coeff = TOctagonal_Shape::coefficient_type;
   if (std::numeric_limits<Coeff>::is_exact)
     return true;
@@ -314,13 +314,13 @@ test09() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(explicit_empty_and_universe_have_opposite_emptiness);
+  DO_TEST(compatible_unary_and_difference_bounds_are_nonempty);
+  DO_TEST(negative_difference_cycle_distinguishes_inconsistent_and_feasible_systems);
+  DO_TEST(scaled_four_edge_cycles_match_exact_polyhedral_feasibility);
+  DO_TEST(refining_a_cached_feasible_cycle_detects_inconsistency);
+  DO_TEST(transforming_an_inconsistent_cycle_preserves_emptiness);
+  DO_TEST(incremental_affine_closure_preserves_exact_cycle_feasibility);
+  DO_TEST(bounded_integer_overflow_does_not_hide_an_inconsistent_cycle);
+  DO_TEST(serialized_cached_float_cycles_preserve_exact_feasibility);
 END_MAIN

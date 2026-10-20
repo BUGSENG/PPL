@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+default_stop_point_and_limit_bound_both_axes() {
   Variable x(0);
   Variable y(1);
 
@@ -63,7 +63,7 @@ test01() {
 }
 
 bool
-test02() {
+zero_dimensional_limited_extrapolation_is_identity() {
   TOctagonal_Shape oct1(0);
   TOctagonal_Shape oct2(0);
 
@@ -87,7 +87,7 @@ test02() {
 }
 
 bool
-test03() {
+affine_dimension_growth_preserves_fixed_axis() {
   Variable A(0);
   Variable B(1);
 
@@ -121,7 +121,7 @@ test03() {
 }
 
 bool
-test04() {
+unsatisfied_limits_do_not_restore_unstable_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -154,7 +154,7 @@ test04() {
 }
 
 bool
-test05() {
+satisfied_unary_limit_caps_expanding_axis() {
   Variable A(0);
   Variable B(1);
 
@@ -189,7 +189,7 @@ test05() {
 }
 
 bool
-test06() {
+unsatisfied_sum_limit_is_ignored() {
   Variable A(0);
   Variable B(1);
 
@@ -224,7 +224,7 @@ test06() {
 }
 
 bool
-test07() {
+satisfied_difference_limit_bounds_expanding_axis() {
   Variable A(0);
   Variable B(1);
 
@@ -260,7 +260,7 @@ test07() {
 }
 
 bool
-test08() {
+limited_extrapolation_of_hidden_empty_octagons_is_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -296,7 +296,7 @@ test08() {
 }
 
 bool
-test09() {
+empty_previous_shape_ignores_limits() {
   Variable A(0);
   Variable B(1);
 
@@ -333,7 +333,7 @@ test09() {
 }
 
 bool
-test10() {
+equality_limit_preserves_stable_difference_class() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -374,7 +374,7 @@ test10() {
 }
 
 bool
-test11() {
+empty_history_ignores_non_octagonal_limit() {
   Variable A(0);
   Variable B(1);
 
@@ -411,7 +411,7 @@ test11() {
 }
 
 bool
-test12() {
+explicit_limit_does_not_revive_hidden_empty_receiver() {
   Variable A(0);
   Variable B(1);
 
@@ -444,7 +444,7 @@ test12() {
 }
 
 bool
-test13() {
+hidden_empty_history_preserves_all_current_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -482,7 +482,7 @@ test13() {
 }
 
 bool
-test14() {
+reject_limited_extrapolation_between_different_dimensions() {
   Variable y(1);
 
   TOctagonal_Shape oc1(1);
@@ -509,7 +509,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_limiting_constraint_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -545,7 +545,7 @@ test15() {
 }
 
 bool
-test16() {
+reject_strict_limiting_constraint() {
   Variable x(0);
   Variable y(1);
 
@@ -580,7 +580,7 @@ test16() {
 }
 
 bool
-test17() {
+explicit_empty_octagons_ignore_sum_limit() {
   Variable A(0);
   Variable B(1);
 
@@ -606,7 +606,7 @@ test17() {
 }
 
 bool
-test18() {
+explicit_empty_history_preserves_current_difference_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -801,24 +801,24 @@ test_satisfied_non_fragment_limit() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
+  DO_TEST(default_stop_point_and_limit_bound_both_axes);
+  DO_TEST(zero_dimensional_limited_extrapolation_is_identity);
+  DO_TEST(affine_dimension_growth_preserves_fixed_axis);
+  DO_TEST(unsatisfied_limits_do_not_restore_unstable_bound);
+  DO_TEST(satisfied_unary_limit_caps_expanding_axis);
+  DO_TEST(unsatisfied_sum_limit_is_ignored);
+  DO_TEST(satisfied_difference_limit_bounds_expanding_axis);
+  DO_TEST(limited_extrapolation_of_hidden_empty_octagons_is_empty);
+  DO_TEST(empty_previous_shape_ignores_limits);
+  DO_TEST(equality_limit_preserves_stable_difference_class);
+  DO_TEST(empty_history_ignores_non_octagonal_limit);
+  DO_TEST(explicit_limit_does_not_revive_hidden_empty_receiver);
+  DO_TEST(hidden_empty_history_preserves_all_current_bounds);
+  DO_TEST(reject_limited_extrapolation_between_different_dimensions);
+  DO_TEST(reject_limiting_constraint_outside_space);
+  DO_TEST(reject_strict_limiting_constraint);
+  DO_TEST(explicit_empty_octagons_ignore_sum_limit);
+  DO_TEST(explicit_empty_history_preserves_current_difference_halfspace);
   DO_TEST(test_redundant_fractional_interval_limits);
   DO_TEST(test_fractional_limits_with_stable_equality);
   DO_TEST(test_mixed_representable_limits);

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+extrapolation_keeps_difference_bound_and_default_stop_point() {
   Variable x(0);
   Variable y(1);
 
@@ -57,7 +57,7 @@ test01() {
 }
 
 bool
-test02() {
+default_stop_point_preserves_nonnegative_sum_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -90,7 +90,7 @@ test02() {
 }
 
 bool
-test03() {
+extrapolation_drops_growing_axis_and_preserves_implied_sum() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -135,7 +135,7 @@ test03() {
 }
 
 bool
-test04() {
+zero_dimensional_extrapolation_ignores_empty_history() {
   TOctagonal_Shape oct1(0);
   TOctagonal_Shape oct2(0, EMPTY);
 
@@ -154,7 +154,7 @@ test04() {
 }
 
 bool
-test05() {
+extrapolation_of_empty_octagons_is_empty() {
   TOctagonal_Shape oct1(2, EMPTY);
   TOctagonal_Shape oct2(2, EMPTY);
 
@@ -173,7 +173,7 @@ test05() {
 }
 
 bool
-test06() {
+hidden_empty_history_preserves_current_strip() {
   Variable A(0);
   Variable B(1);
 
@@ -203,7 +203,7 @@ test06() {
 }
 
 bool
-test07() {
+expanding_bound_beyond_stop_points_is_dropped() {
   Variable A(0);
   Variable B(1);
 
@@ -230,7 +230,7 @@ test07() {
 }
 
 bool
-test08() {
+default_stop_point_relaxes_lower_bound_and_keeps_difference() {
   Variable B(1);
   Variable C(2);
 
@@ -260,7 +260,7 @@ test08() {
 }
 
 bool
-test09() {
+explicit_stop_points_preserve_selected_upper_bound() {
   typedef TOctagonal_Shape::coefficient_type_base ctb;
   ctb stop_points[] = { ctb(-2), ctb(-1), ctb(0), ctb(1), ctb(2) };
 
@@ -299,7 +299,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_extrapolation_between_different_dimensions() {
   TOctagonal_Shape oc1(5);
   TOctagonal_Shape oc2(10);
 
@@ -321,7 +321,7 @@ test10() {
 }
 
 bool
-test11() {
+delay_token_preserves_expanding_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -360,7 +360,7 @@ test11() {
 }
 
 bool
-test12() {
+exhausted_tokens_keep_default_stop_point() {
   Variable x(0);
   Variable y(1);
 
@@ -401,7 +401,7 @@ test12() {
 }
 
 bool
-test13() {
+affine_dimension_growth_preserves_tokens_and_triangle() {
   Variable x(0);
   Variable y(1);
 
@@ -444,7 +444,7 @@ test13() {
 }
 
 bool
-test14() {
+delay_token_retains_growing_axis_upper_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -498,18 +498,18 @@ test14() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(extrapolation_keeps_difference_bound_and_default_stop_point);
+  DO_TEST(default_stop_point_preserves_nonnegative_sum_bound);
+  DO_TEST(extrapolation_drops_growing_axis_and_preserves_implied_sum);
+  DO_TEST(zero_dimensional_extrapolation_ignores_empty_history);
+  DO_TEST(extrapolation_of_empty_octagons_is_empty);
+  DO_TEST(hidden_empty_history_preserves_current_strip);
+  DO_TEST(expanding_bound_beyond_stop_points_is_dropped);
+  DO_TEST(default_stop_point_relaxes_lower_bound_and_keeps_difference);
+  DO_TEST(explicit_stop_points_preserve_selected_upper_bound);
+  DO_TEST(reject_extrapolation_between_different_dimensions);
+  DO_TEST(delay_token_preserves_expanding_lower_bound);
+  DO_TEST(exhausted_tokens_keep_default_stop_point);
+  DO_TEST(affine_dimension_growth_preserves_tokens_and_triangle);
+  DO_TEST(delay_token_retains_growing_axis_upper_bound);
 END_MAIN

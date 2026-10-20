@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+expression_update_preserves_hidden_empty_input() {
   Variable x(0);
   Variable y(1);
   Linear_Expression e1(x + 2);
@@ -50,7 +50,7 @@ test01() {
 }
 
 bool
-test02() {
+constant_lhs_equality_preserves_explicit_empty_input() {
   Variable x(0);
   Variable y(1);
   Linear_Expression e1(6);
@@ -73,7 +73,7 @@ test02() {
 }
 
 bool
-test03() {
+constant_rhs_expression_upper_update_replaces_target() {
   Variable A(0);
   Variable B(1);
   Linear_Expression e1(B);
@@ -100,7 +100,7 @@ test03() {
 }
 
 bool
-test04() {
+offset_lhs_equality_fixes_target() {
   Variable A(0);
   Variable B(1);
   Linear_Expression e1(A + 5);
@@ -126,7 +126,7 @@ test04() {
 }
 
 bool
-test05() {
+constant_lhs_guard_tightens_axis_in_sum_equality() {
   Variable A(0);
   Variable B(1);
   Linear_Expression e1(2);
@@ -154,7 +154,7 @@ test05() {
 }
 
 bool
-test06() {
+offset_lhs_upper_update_creates_sum_and_difference_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -187,7 +187,7 @@ test06() {
 }
 
 bool
-test07() {
+offset_lhs_equality_matches_affine_copy() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -215,7 +215,7 @@ test07() {
 }
 
 bool
-test08() {
+offset_lhs_lower_update_preserves_untouched_sum() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -245,7 +245,7 @@ test08() {
 }
 
 bool
-test09() {
+negative_lhs_upper_update_reverses_difference_relation() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -277,7 +277,7 @@ test09() {
 }
 
 bool
-test10() {
+negative_lhs_lower_update_preserves_other_equality_class() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -310,7 +310,7 @@ test10() {
 }
 
 bool
-test11() {
+contradictory_constant_lhs_guard_makes_image_empty() {
   Variable A(0);
   Variable B(1);
   Linear_Expression e1(2);
@@ -341,15 +341,15 @@ test11() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(expression_update_preserves_hidden_empty_input);
+  DO_TEST(constant_lhs_equality_preserves_explicit_empty_input);
+  DO_TEST(constant_rhs_expression_upper_update_replaces_target);
+  DO_TEST(offset_lhs_equality_fixes_target);
+  DO_TEST(constant_lhs_guard_tightens_axis_in_sum_equality);
+  DO_TEST(offset_lhs_upper_update_creates_sum_and_difference_bounds);
+  DO_TEST(offset_lhs_equality_matches_affine_copy);
+  DO_TEST(offset_lhs_lower_update_preserves_untouched_sum);
+  DO_TEST(negative_lhs_upper_update_reverses_difference_relation);
+  DO_TEST(negative_lhs_lower_update_preserves_other_equality_class);
+  DO_TEST(contradictory_constant_lhs_guard_makes_image_empty);
 END_MAIN

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+integer_refinement_rounds_fractional_lower_and_relational_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -53,7 +53,7 @@ test01() {
 }
 
 bool
-test02() {
+integer_refinement_preserves_empty_and_universe() {
   Octagonal_Shape<mpq_class> os1;
   Octagonal_Shape<mpq_class> os2(0, EMPTY);
   Octagonal_Shape<mpq_class> os3(2, EMPTY);
@@ -82,7 +82,7 @@ test02() {
 }
 
 bool
-test03() {
+integer_refinement_preserves_an_integral_difference_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -104,7 +104,7 @@ test03() {
 }
 
 bool
-test04() {
+integer_refinement_preserves_an_integral_coordinate_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -128,7 +128,7 @@ test04() {
 }
 
 bool
-test05() {
+fractional_fixed_coordinate_has_no_integer_refinement() {
   Variable A(0);
   Variable B(1);
 
@@ -149,7 +149,7 @@ test05() {
 }
 
 bool
-test06() {
+integer_refinement_rounds_fractional_upper_and_difference_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -175,7 +175,7 @@ test06() {
 }
 
 bool
-test07() {
+selected_integer_refinement_rounds_only_the_selected_unary_bound() {
   Variable A(0);
   Variable B(1);
   Variables_Set varset_A;
@@ -205,7 +205,7 @@ test07() {
 }
 
 bool
-test08() {
+selected_integer_refinement_preserves_empty_and_universe() {
   Variable A(0);
   Variables_Set varset_A;
   varset_A.insert(A);
@@ -233,7 +233,7 @@ test08() {
 }
 
 bool
-test09() {
+one_integral_coordinate_does_not_force_a_fractional_difference_to_be_integral() {
   Variable A(0);
   Variable B(1);
   Variables_Set varset_A;
@@ -258,7 +258,7 @@ test09() {
 }
 
 bool
-test10() {
+selected_integer_refinement_preserves_an_integral_coordinate_equality() {
   Variable A(0);
   Variable B(1);
   Variables_Set varset_A;
@@ -285,7 +285,7 @@ test10() {
 }
 
 bool
-test11() {
+unselected_fractional_fixed_coordinate_remains_unchanged() {
   Variable A(0);
   Variable B(1);
   Variables_Set varset_B;
@@ -310,7 +310,7 @@ test11() {
 }
 
 bool
-test12() {
+selected_integer_refinement_does_not_round_unselected_relations() {
   Variable A(0);
   Variable B(1);
   Variables_Set varset_A;
@@ -701,18 +701,18 @@ integer_drop_dimension_rejections_precede_policy_and_empty_shortcuts() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(integer_refinement_rounds_fractional_lower_and_relational_bounds);
+  DO_TEST(integer_refinement_preserves_empty_and_universe);
+  DO_TEST(integer_refinement_preserves_an_integral_difference_equality);
+  DO_TEST(integer_refinement_preserves_an_integral_coordinate_equality);
+  DO_TEST(fractional_fixed_coordinate_has_no_integer_refinement);
+  DO_TEST(integer_refinement_rounds_fractional_upper_and_difference_bounds);
+  DO_TEST(selected_integer_refinement_rounds_only_the_selected_unary_bound);
+  DO_TEST(selected_integer_refinement_preserves_empty_and_universe);
+  DO_TEST(one_integral_coordinate_does_not_force_a_fractional_difference_to_be_integral);
+  DO_TEST(selected_integer_refinement_preserves_an_integral_coordinate_equality);
+  DO_TEST(unselected_fractional_fixed_coordinate_remains_unchanged);
+  DO_TEST(selected_integer_refinement_does_not_round_unselected_relations);
   DO_TEST(selected_positive_pair_and_fractional_frame);
   DO_TEST(selected_negative_pair_and_middle_frame);
   DO_TEST(selected_three_coordinate_pair_cuts);

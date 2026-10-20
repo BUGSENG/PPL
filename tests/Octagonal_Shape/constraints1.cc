@@ -27,7 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+exporting_an_inconsistent_octagon_preserves_emptiness() {
   Variable A(0);
 
   TOctagonal_Shape oct1(2);
@@ -50,7 +50,7 @@ test01() {
 }
 
 bool
-test02() {
+exporting_an_explicitly_empty_octagon_preserves_dimension() {
   TOctagonal_Shape oct1(3, EMPTY);
 
   print_constraints(oct1, "*** oct1 ***");
@@ -68,7 +68,7 @@ test02() {
 }
 
 bool
-test03() {
+constraint_round_trip_preserves_unary_and_binary_relations() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -95,7 +95,7 @@ test03() {
 }
 
 bool
-test04() {
+zero_dimensional_empty_constraints_preserve_emptiness() {
   TOctagonal_Shape oct1(0, EMPTY);
 
   print_constraints(oct1, "*** oct1 ***");
@@ -114,7 +114,7 @@ test04() {
 }
 
 bool
-test05() {
+zero_dimensional_universe_round_trips_through_constraints() {
   TOctagonal_Shape oct1(0);
 
   print_constraints(oct1, "*** oct1 ***");
@@ -132,7 +132,7 @@ test05() {
 }
 
 bool
-test06() {
+positive_orthant_round_trips_through_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -156,7 +156,7 @@ test06() {
 }
 
 bool
-test07() {
+fixed_coordinate_and_halfline_round_trip_through_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -180,7 +180,7 @@ test07() {
 }
 
 bool
-test08() {
+sum_equality_round_trips_with_a_unary_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -204,7 +204,7 @@ test08() {
 }
 
 bool
-test09() {
+difference_equality_round_trips_with_a_sum_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -230,7 +230,7 @@ test09() {
 }
 
 bool
-test10() {
+constraint_round_trip_preserves_linked_equalities_and_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -261,7 +261,7 @@ test10() {
 }
 
 bool
-test11() {
+difference_equality_round_trips_with_a_negative_sum_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -287,7 +287,7 @@ test11() {
 }
 
 bool
-test12() {
+inconsistent_constant_equality_empties_the_zero_dimensional_universe() {
 
   TOctagonal_Shape oct1(0);
   oct1.add_constraint(Linear_Expression(1) == 0);
@@ -305,7 +305,7 @@ test12() {
 }
 
 bool
-test13() {
+single_strict_refinements_close_octagonal_relations_and_ignore_nonoctagonal_ones() {
   Variable A(0);
   Variable B(1);
 
@@ -329,7 +329,7 @@ test13() {
 }
 
 bool
-test14() {
+strict_constraint_system_refinement_closes_octagonal_relations() {
   Variable A(0);
   Variable B(1);
 
@@ -358,7 +358,7 @@ test14() {
 // Binary extraction must keep its signed indices in the stored coherent
 // matrix half regardless of coefficient signs or input variable order.
 bool
-test15() {
+all_signed_octagonal_rows_round_trip_and_match_polyhedra() {
   const Variable A(0), C(2);
   for (int first_sign : {-1, 1}) {
     for (int second_sign : {-1, 1}) {
@@ -566,21 +566,21 @@ octagonal_dimension_guards_check_oversized_constants_and_visible_rows() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(exporting_an_inconsistent_octagon_preserves_emptiness);
+  DO_TEST(exporting_an_explicitly_empty_octagon_preserves_dimension);
+  DO_TEST(constraint_round_trip_preserves_unary_and_binary_relations);
+  DO_TEST(zero_dimensional_empty_constraints_preserve_emptiness);
+  DO_TEST(zero_dimensional_universe_round_trips_through_constraints);
+  DO_TEST(positive_orthant_round_trips_through_constraints);
+  DO_TEST(fixed_coordinate_and_halfline_round_trip_through_constraints);
+  DO_TEST(sum_equality_round_trips_with_a_unary_bound);
+  DO_TEST(difference_equality_round_trips_with_a_sum_bound);
+  DO_TEST(constraint_round_trip_preserves_linked_equalities_and_bounds);
+  DO_TEST(difference_equality_round_trips_with_a_negative_sum_bound);
+  DO_TEST(inconsistent_constant_equality_empties_the_zero_dimensional_universe);
+  DO_TEST(single_strict_refinements_close_octagonal_relations_and_ignore_nonoctagonal_ones);
+  DO_TEST(strict_constraint_system_refinement_closes_octagonal_relations);
+  DO_TEST(all_signed_octagonal_rows_round_trip_and_match_polyhedra);
   DO_TEST(octagonal_constraint_system_paths_match_literal_generators);
   DO_TEST(octagonal_unsupported_constraint_forms_reject_before_empty_shortcuts);
   DO_TEST(octagonal_strict_constants_and_nontrivial_boundaries_obey_admission);

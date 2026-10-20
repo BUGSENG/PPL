@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+empty_mapping_projects_universe_to_zero_dimensions() {
   Partial_Function function;
 
   TOctagonal_Shape oc1(3);
@@ -44,7 +44,7 @@ return ok;
 }
 
 bool
-test02() {
+empty_mapping_projects_empty_to_zero_dimensions() {
   Partial_Function function;
 
   TOctagonal_Shape oc1(3, EMPTY);
@@ -64,7 +64,7 @@ test02() {
 }
 
 bool
-test03() {
+permuting_empty_preserves_emptiness_and_codomain_dimension() {
   Partial_Function function;
   function.insert(0, 1);
   function.insert(1, 0);
@@ -86,7 +86,7 @@ test03() {
 }
 
 bool
-test04() {
+mapping_compacts_a_coordinate_gap_and_preserves_difference_bounds() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -118,7 +118,7 @@ test04() {
 }
 
 bool
-test05() {
+mapping_one_retained_coordinate_keeps_implied_unary_bounds() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -150,7 +150,7 @@ test05() {
 }
 
 bool
-test06() {
+mapping_projects_and_reverses_two_retained_coordinates() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -187,7 +187,7 @@ test06() {
 }
 
 bool
-test07() {
+empty_mapping_preserves_zero_dimensional_universe() {
   Partial_Function function;
 
   TOctagonal_Shape oc1;
@@ -207,7 +207,7 @@ test07() {
 }
 
 bool
-test08() {
+permuting_an_inconsistent_cycle_preserves_emptiness() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -491,14 +491,14 @@ map_sparse_source_dense_target() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(empty_mapping_projects_universe_to_zero_dimensions);
+  DO_TEST(empty_mapping_projects_empty_to_zero_dimensions);
+  DO_TEST(permuting_empty_preserves_emptiness_and_codomain_dimension);
+  DO_TEST(mapping_compacts_a_coordinate_gap_and_preserves_difference_bounds);
+  DO_TEST(mapping_one_retained_coordinate_keeps_implied_unary_bounds);
+  DO_TEST(mapping_projects_and_reverses_two_retained_coordinates);
+  DO_TEST(empty_mapping_preserves_zero_dimensional_universe);
+  DO_TEST(permuting_an_inconsistent_cycle_preserves_emptiness);
   DO_TEST(map_reverse_and_inverse);
   DO_TEST(map_asymmetric_four_cycle);
   DO_TEST(map_project_two_mediators);

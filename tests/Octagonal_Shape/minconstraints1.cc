@@ -29,7 +29,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+minimized_export_keeps_one_equality_and_two_essential_interval_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -68,7 +68,7 @@ test01() {
 }
 
 bool
-test02() {
+minimized_singleton_export_is_irredundant_without_requiring_a_particular_basis() {
   Variable A(0);
   Variable B(1);
 
@@ -117,7 +117,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_universe_has_no_minimized_constraints() {
   TOctagonal_Shape oc(0, UNIVERSE);
 
   print_constraints(oc, "*** oc ***");
@@ -256,7 +256,7 @@ chain_offsets(Coefficient& large, Coefficient& small) {
 
 template <typename T>
 bool
-run_test04() {
+run_signed_equality_chains_export_an_exact_native_basis_for_every_order() {
   Coefficient large, small;
   chain_offsets<T>(large, small);
   std::array<unsigned, 3> order = {{0, 1, 2}};
@@ -281,7 +281,7 @@ run_test04() {
 
 template <typename T>
 bool
-run_test05() {
+run_fixed_coordinates_and_half_bounds_export_without_rounding_away_equalities() {
   Coefficient large, small;
   chain_offsets<T>(large, small);
   bool ok = true;
@@ -332,7 +332,7 @@ run_test05() {
 
 template <typename T>
 bool
-run_test06() {
+run_zero_and_negative_cycles_export_the_exact_represented_set() {
   Coefficient large, small;
   chain_offsets<T>(large, small);
   const std::array<std::array<unsigned, 4>, 2> orders = {{{{0, 1, 2, 3}},
@@ -370,7 +370,7 @@ run_test06() {
 
 template <typename T>
 bool
-run_test07() {
+run_mixed_equalities_and_rounded_inequalities_export_an_irredundant_basis() {
   const Variable A(0), B(1), C(2), D(3), E(4);
   Constraint_System mixed;
   mixed.insert(A+B == 1);
@@ -451,7 +451,7 @@ run_test07() {
 
 template <typename T>
 bool
-run_test08() {
+run_export_caches_remain_correct_after_translation_and_refinement() {
   bool ok = true;
   for (dimension_type dim : {0U, 3U}) {
     Octagonal_Shape<T> empty(dim, EMPTY), universe(dim);
@@ -515,7 +515,7 @@ check_widening_export_consumer(Octagonal_Shape<T> x,
 
 template <typename T>
 bool
-run_test09() {
+run_native_reduced_bounds_preserve_context_simplification_and_widening_soundness() {
   const Variable A(0), B(1), C(2), D(3);
   Coefficient large, small;
   chain_offsets<T>(large, small);
@@ -558,7 +558,7 @@ run_test09() {
 
 template <typename T>
 bool
-run_test10() {
+run_finite_intervals_and_free_coordinates_do_not_invent_equalities() {
   const Variable A(0), B(1);
   // Missing unary bounds must not turn a proper, unbounded set into an
   // affine equality. The third coordinate is completely unconstrained.
@@ -620,7 +620,7 @@ run_test10() {
 
 template <typename T>
 bool
-run_test11() {
+run_half_integer_trapezoid_export_removes_only_implied_bounds() {
   const Variable A(0), B(1);
   Constraint_System trapezoid;
   trapezoid.insert(A >= 0);
@@ -667,21 +667,21 @@ run_numeric_group(unsigned group) {
       return true;
   switch (group) {
   case 4:
-    return run_test04<T>();
+    return run_signed_equality_chains_export_an_exact_native_basis_for_every_order<T>();
   case 5:
-    return run_test05<T>();
+    return run_fixed_coordinates_and_half_bounds_export_without_rounding_away_equalities<T>();
   case 6:
-    return run_test06<T>();
+    return run_zero_and_negative_cycles_export_the_exact_represented_set<T>();
   case 7:
-    return run_test07<T>();
+    return run_mixed_equalities_and_rounded_inequalities_export_an_irredundant_basis<T>();
   case 8:
-    return run_test08<T>();
+    return run_export_caches_remain_correct_after_translation_and_refinement<T>();
   case 9:
-    return run_test09<T>();
+    return run_native_reduced_bounds_preserve_context_simplification_and_widening_soundness<T>();
   case 10:
-    return run_test10<T>();
+    return run_finite_intervals_and_free_coordinates_do_not_invent_equalities<T>();
   case 11:
-    return run_test11<T>();
+    return run_half_integer_trapezoid_export_removes_only_implied_bounds<T>();
   default:
     return false;
   }
@@ -710,42 +710,42 @@ run_all_numeric_types(unsigned group) {
 }
 
 bool
-test04() {
+signed_equality_chains_export_an_exact_native_basis_for_every_order() {
   return run_all_numeric_types(4);
 }
 
 bool
-test05() {
+fixed_coordinates_and_half_bounds_export_without_rounding_away_equalities() {
   return run_all_numeric_types(5);
 }
 
 bool
-test06() {
+zero_and_negative_cycles_export_the_exact_represented_set() {
   return run_all_numeric_types(6);
 }
 
 bool
-test07() {
+mixed_equalities_and_rounded_inequalities_export_an_irredundant_basis() {
   return run_all_numeric_types(7);
 }
 
 bool
-test08() {
+export_caches_remain_correct_after_translation_and_refinement() {
   return run_all_numeric_types(8);
 }
 
 bool
-test09() {
+native_reduced_bounds_preserve_context_simplification_and_widening_soundness() {
   return run_all_numeric_types(9);
 }
 
 bool
-test10() {
+finite_intervals_and_free_coordinates_do_not_invent_equalities() {
   return run_all_numeric_types(10);
 }
 
 bool
-test11() {
+half_integer_trapezoid_export_removes_only_implied_bounds() {
   return run_all_numeric_types(11);
 }
 
@@ -1595,17 +1595,17 @@ bool long_double_unbounded_wedge_unary_half_sum_overflow() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(minimized_export_keeps_one_equality_and_two_essential_interval_bounds);
+  DO_TEST(minimized_singleton_export_is_irredundant_without_requiring_a_particular_basis);
+  DO_TEST(zero_dimensional_universe_has_no_minimized_constraints);
+  DO_TEST(signed_equality_chains_export_an_exact_native_basis_for_every_order);
+  DO_TEST(fixed_coordinates_and_half_bounds_export_without_rounding_away_equalities);
+  DO_TEST(zero_and_negative_cycles_export_the_exact_represented_set);
+  DO_TEST(mixed_equalities_and_rounded_inequalities_export_an_irredundant_basis);
+  DO_TEST(export_caches_remain_correct_after_translation_and_refinement);
+  DO_TEST(native_reduced_bounds_preserve_context_simplification_and_widening_soundness);
+  DO_TEST(finite_intervals_and_free_coordinates_do_not_invent_equalities);
+  DO_TEST(half_integer_trapezoid_export_removes_only_implied_bounds);
   DO_TEST(reconstruction_dyadic_clipped_prism);
   DO_TEST(reconstruction_word64_scale_transition);
   DO_TEST(reconstruction_word128_scale_transition);

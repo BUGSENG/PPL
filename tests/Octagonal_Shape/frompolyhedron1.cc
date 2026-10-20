@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+simplex_and_unrestricted_conversion_find_tight_fractional_octagonal_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -58,7 +58,7 @@ test01() {
 }
 
 bool
-test02() {
+explicit_empty_polyhedron_converts_to_empty_octagon() {
   Variable A(0);
   Variable B(1);
 
@@ -79,7 +79,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_polyhedral_universe_converts_to_universe() {
   C_Polyhedron ph(0, UNIVERSE);
 
   TOctagonal_Shape oct1(ph, SIMPLEX_COMPLEXITY);
@@ -97,7 +97,7 @@ test03() {
 }
 
 bool
-test04() {
+positive_dimensional_polyhedral_universe_converts_to_universe() {
 //   Variable A(0);
 //   Variable B(1);
 //   Variable C(2);
@@ -120,7 +120,7 @@ test04() {
 }
 
 bool
-test05() {
+inconsistent_constant_constraints_convert_to_empty_octagon() {
   Variable A(0);
   Variable B(1);
 
@@ -145,7 +145,7 @@ test05() {
 }
 
 bool
-test06() {
+nnc_polyhedron_conversion_closes_strict_octagonal_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -181,7 +181,7 @@ test06() {
 }
 
 bool
-test07() {
+polynomial_conversion_keeps_the_octagonal_constraint_approximation() {
   Variable A(0);
   Variable B(1);
 
@@ -205,7 +205,7 @@ test07() {
 }
 
 bool
-test08() {
+inconsistent_unary_polyhedral_bounds_convert_to_empty_octagon() {
   Variable A(0);
   Variable B(1);
 
@@ -416,14 +416,14 @@ bool typed_opposite_sign_slice_uses_the_documented_domain_hull() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST_F8(simplex_and_unrestricted_conversion_find_tight_fractional_octagonal_bounds);
+  DO_TEST(explicit_empty_polyhedron_converts_to_empty_octagon);
+  DO_TEST(zero_dimensional_polyhedral_universe_converts_to_universe);
+  DO_TEST(positive_dimensional_polyhedral_universe_converts_to_universe);
+  DO_TEST(inconsistent_constant_constraints_convert_to_empty_octagon);
+  DO_TEST(nnc_polyhedron_conversion_closes_strict_octagonal_bounds);
+  DO_TEST(polynomial_conversion_keeps_the_octagonal_constraint_approximation);
+  DO_TEST(inconsistent_unary_polyhedral_bounds_convert_to_empty_octagon);
   DO_TEST(typed_explicit_false_constraint_system_keeps_ambient_dimension);
   DO_TEST(typed_zero_and_positive_dimensional_conversions_keep_origin_and_embedding_distinct);
   DO_TEST(typed_strict_relational_chain_has_literal_closed_hull);

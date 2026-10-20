@@ -27,7 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+failed_strong_closure_allocations_preserve_the_octagon_for_retry() {
   const Variable x(0);
   const Variable y(1);
   for (unsigned reduced = 0; reduced != 2; ++reduced) {
@@ -408,7 +408,7 @@ value_views_from_temporary_cursors() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(failed_strong_closure_allocations_preserve_the_octagon_for_retry);
   DO_TEST(constructed_mutable_end_predecessor);
   DO_TEST(constructed_const_end_and_mutable_conversion);
   DO_TEST(constructed_end_minus_valid_offsets);

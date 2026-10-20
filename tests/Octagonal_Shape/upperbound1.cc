@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+hull_keeps_shared_difference_bound() {
   Variable x1(0);
   Variable x2(1);
 
@@ -53,7 +53,7 @@ test01() {
 }
 
 bool
-test02() {
+hull_keeps_shared_sum_lower_bound() {
   Variable x1(0);
   Variable x2(1);
 
@@ -82,7 +82,7 @@ test02() {
 }
 
 bool
-test03() {
+hull_keeps_shared_unary_and_difference_upper_bounds() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -117,7 +117,7 @@ test03() {
 }
 
 bool
-test04() {
+hull_joins_sum_constraints_and_fixed_coordinate() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -151,7 +151,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_receiver_hull_copies_nonempty_octagon() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -183,7 +183,7 @@ test05() {
 }
 
 bool
-test06() {
+hull_ignores_hidden_empty_operand() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -220,7 +220,7 @@ test06() {
 }
 
 bool
-test07() {
+zero_dimensional_universe_hull_is_identity() {
   TOctagonal_Shape oct1(0, EMPTY);
   TOctagonal_Shape oct2;
 
@@ -239,7 +239,7 @@ test07() {
 }
 
 bool
-test08() {
+universe_hull_remains_universe() {
   TOctagonal_Shape oct1(8);
   TOctagonal_Shape oct2(8);
 
@@ -258,7 +258,7 @@ test08() {
 }
 
 bool
-test09() {
+hull_of_sum_halfspaces_retains_unary_bound() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -289,7 +289,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_hull_with_smaller_dimension() {
   TOctagonal_Shape oc1(12);
   TOctagonal_Shape oc2(5);
 
@@ -309,9 +309,9 @@ test10() {
   return false;
 }
 
-// CHEKME: is this a duplication of test10?
+// CHEKME: is this a duplication of reject_hull_with_smaller_dimension?
 bool
-test11() {
+reject_hull_with_larger_dimension() {
   Variable x(0);
   Variable y(1);
 
@@ -337,7 +337,7 @@ test11() {
 }
 
 bool
-test12() {
+repeated_sum_and_fixed_coordinate_hull_is_consistent() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -373,17 +373,17 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(hull_keeps_shared_difference_bound);
+  DO_TEST(hull_keeps_shared_sum_lower_bound);
+  DO_TEST(hull_keeps_shared_unary_and_difference_upper_bounds);
+  DO_TEST(hull_joins_sum_constraints_and_fixed_coordinate);
+  DO_TEST(empty_receiver_hull_copies_nonempty_octagon);
+  DO_TEST(hull_ignores_hidden_empty_operand);
+  DO_TEST(zero_dimensional_universe_hull_is_identity);
+  DO_TEST(universe_hull_remains_universe);
+  DO_TEST(hull_of_sum_halfspaces_retains_unary_bound);
+  DO_TEST(reject_hull_with_smaller_dimension);
+  DO_TEST(reject_hull_with_larger_dimension);
+  DO_TEST(repeated_sum_and_fixed_coordinate_hull_is_consistent);
 END_MAIN
 
