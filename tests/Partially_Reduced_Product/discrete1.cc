@@ -90,10 +90,131 @@ componentwise_discreteness_can_miss_discrete_intersection() {
   return ok;
 }
 
+typedef Domain_Product<NNC_Polyhedron, Grid>::Smash_Product Poly_Grid_Smash;
+typedef Domain_Product<Grid, NNC_Polyhedron>::Smash_Product Grid_Poly_Smash;
+typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product
+  Poly_Grid_Constraints;
+typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product
+  Grid_Poly_Constraints;
+
+template <typename P, bool Share_Constraints>
+bool
+discreteness_rank_matrix() {
+  const Variable A(0);
+  const Variable B(1);
+  for (unsigned c = 0; c != 10; ++c) {
+    const dimension_type dim = c < 2 ? 0 : (c < 6 ? 1 : 2);
+    P value(dim, (c == 1 || c == 3) ? EMPTY : UNIVERSE);
+    switch (c) {
+    case 4:
+      value.refine_with_congruence((A %= 1) / 3);
+      break;
+    case 5:
+      value.refine_with_constraint(A >= 1);
+      value.refine_with_constraint(A <= 1);
+      break;
+    case 6:
+      value.refine_with_congruence((A %= 0) / 2);
+      break;
+    case 7:
+      value.refine_with_congruence((A %= 0) / 2);
+      value.refine_with_congruence((B %= 1) / 3);
+      break;
+    case 8:
+      value.refine_with_constraint(A >= -2);
+      value.refine_with_constraint(A <= 2);
+      value.refine_with_constraint(B >= 1);
+      value.refine_with_constraint(B <= 1);
+      value.refine_with_congruence((A %= 0) / 2);
+      break;
+    case 9:
+      value.refine_with_congruence((A %= 0) / 2);
+      value.refine_with_congruence((A %= 1) / 2);
+      break;
+    default:
+      break;
+    }
+    // Row 8 has a continuous NNC segment and a grid with a free B coordinate.
+    // Exchanging the equality B == 1 makes only the latter grid discrete.
+    const bool expected = c < 2 || c == 3 || c == 4 || c == 5
+      || c == 7 || c == 9 || (c == 8 && Share_Constraints);
+    if (value.is_discrete() != expected || value.is_discrete() != expected
+        || !value.OK()) {
+      nout << "discreteness rank row " << c << " failed\n";
+      return false;
+    }
+  }
+  return true;
+}
+
+template <typename P>
+bool
+discreteness_mutation_history() {
+  const Variable A(0);
+  const Variable B(1);
+  for (int modulus = 2; modulus <= 5; ++modulus) {
+    P value(2);
+    if (value.is_discrete())
+      return false;
+    value.refine_with_congruence((A %= 1) / modulus);
+    if (value.is_discrete())
+      return false;
+    value.refine_with_congruence((B %= -1) / (modulus + 1));
+    if (!value.is_discrete())
+      return false;
+    P saved(value);
+    value.unconstrain(B);
+    if (value.is_discrete() || !saved.is_discrete())
+      return false;
+    value.m_swap(saved);
+    if (!value.is_discrete() || saved.is_discrete())
+      return false;
+    saved = value;
+    saved.add_space_dimensions_and_embed(1);
+    if (saved.is_discrete())
+      return false;
+    saved.remove_higher_space_dimensions(2);
+    if (!saved.is_discrete())
+      return false;
+    saved.add_space_dimensions_and_project(1);
+    if (!saved.is_discrete() || !saved.OK() || !value.OK())
+      return false;
+  }
+  return true;
+}
+
+bool
+smash_discreteness_distinguishes_lattice_rank_and_polyhedral_points() {
+  return discreteness_rank_matrix<Poly_Grid_Smash, false>()
+    && discreteness_rank_matrix<Grid_Poly_Smash, false>();
+}
+
+bool
+constraints_discreteness_exchanges_only_equalities_needed_for_rank() {
+  return discreteness_rank_matrix<Poly_Grid_Constraints, true>()
+    && discreteness_rank_matrix<Grid_Poly_Constraints, true>();
+}
+
+bool
+smash_discreteness_survives_cached_rank_changes_and_value_transfers() {
+  return discreteness_mutation_history<Poly_Grid_Smash>()
+    && discreteness_mutation_history<Grid_Poly_Smash>();
+}
+
+bool
+constraints_discreteness_survives_cached_rank_changes_and_value_transfers() {
+  return discreteness_mutation_history<Poly_Grid_Constraints>()
+    && discreteness_mutation_history<Grid_Poly_Constraints>();
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(discrete_grid_component_makes_reduced_product_discrete);
   DO_TEST(singleton_polyhedron_component_makes_reduced_product_discrete);
   DO_TEST(componentwise_discreteness_can_miss_discrete_intersection);
+  DO_TEST(smash_discreteness_distinguishes_lattice_rank_and_polyhedral_points);
+  DO_TEST(constraints_discreteness_exchanges_only_equalities_needed_for_rank);
+  DO_TEST(smash_discreteness_survives_cached_rank_changes_and_value_transfers);
+  DO_TEST(constraints_discreteness_survives_cached_rank_changes_and_value_transfers);
 END_MAIN
