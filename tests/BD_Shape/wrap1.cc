@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include "wrap_assign.hh"
 #include <cstdint>
+#include <limits>
 
 namespace {
 
@@ -729,6 +730,169 @@ below_threshold_retains_all_necessary_collective_leaves() {
   return ok;
 }
 
+template <typename Shape>
+bool
+check_empty_wrapping_histories(bool empty_variables) {
+  const Variable x(0), y(1);
+  for (const auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    for (const auto overflow : {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED,
+                                OVERFLOW_IMPOSSIBLE}) {
+      Shape actual(2, empty_variables ? UNIVERSE : EMPTY);
+      if (empty_variables)
+        actual.add_constraint(x - y == 3);
+      const Shape before(actual);
+      const Variables_Set variables = empty_variables
+        ? Variables_Set() : Variables_Set(x, y);
+      for (const bool individually : {false, true}) {
+        actual.wrap_assign(variables, BITS_8, representation, overflow,
+                           nullptr, 0, individually);
+        if (!actual.OK() || actual != before)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+empty_variable_wrapping_without_a_guard_preserves_each_domain() {
+  bool ok = check_empty_wrapping_histories<BD_Shape<mpq_class>>(true);
+  ok = check_empty_wrapping_histories<Octagonal_Shape<mpq_class>>(true) && ok;
+  ok = check_empty_wrapping_histories<C_Polyhedron>(true) && ok;
+  return check_empty_wrapping_histories<NNC_Polyhedron>(true) && ok;
+}
+
+bool
+empty_pointsets_remain_empty_under_each_overflow_policy() {
+  bool ok = check_empty_wrapping_histories<BD_Shape<mpq_class>>(false);
+  ok = check_empty_wrapping_histories<Octagonal_Shape<mpq_class>>(false) && ok;
+  ok = check_empty_wrapping_histories<C_Polyhedron>(false) && ok;
+  return check_empty_wrapping_histories<NNC_Polyhedron>(false) && ok;
+}
+
+template <typename Shape>
+bool
+check_impossible_overflow_cuts_only_crossed_machine_bounds() {
+  const Variable x(0), untouched(1);
+  // Relative to the machine minimum, intersect these integer intervals with
+  // [0,255]. The single-sided cases cross exactly one machine endpoint.
+  const int lower[] = {-4, 10, -4, 256, -4};
+  const int upper[] = {42, 259, 259, 259, -1};
+  const int expected_lower[] = {0, 10, 0};
+  const int expected_upper[] = {42, 255, 255};
+  for (const auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    const int minimum = representation == UNSIGNED ? 0 : -128;
+    for (unsigned scenario = 0; scenario < 5; ++scenario) {
+      Shape source(2);
+      source.add_constraint(x >= minimum + lower[scenario]);
+      source.add_constraint(x <= minimum + upper[scenario]);
+      source.add_constraint(untouched == 11);
+      Shape expected(2, scenario < 3 ? UNIVERSE : EMPTY);
+      if (scenario < 3) {
+        expected.add_constraint(x >= minimum + expected_lower[scenario]);
+        expected.add_constraint(x <= minimum + expected_upper[scenario]);
+        expected.add_constraint(untouched == 11);
+      }
+      for (const bool individually : {false, true}) {
+        Shape actual(source);
+        actual.wrap_assign(Variables_Set(x), BITS_8, representation,
+                           OVERFLOW_IMPOSSIBLE, nullptr, 0, individually);
+        if (!actual.OK() || actual != expected || !source.OK())
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+impossible_overflow_intersects_exactly_the_crossed_machine_bounds() {
+  bool ok = check_impossible_overflow_cuts_only_crossed_machine_bounds<
+    BD_Shape<mpq_class>>();
+  ok = check_impossible_overflow_cuts_only_crossed_machine_bounds<
+    Octagonal_Shape<mpq_class>>() && ok;
+  ok = check_impossible_overflow_cuts_only_crossed_machine_bounds<
+    C_Polyhedron>() && ok;
+  return check_impossible_overflow_cuts_only_crossed_machine_bounds<
+    NNC_Polyhedron>() && ok;
+}
+
+#ifdef PPL_GMP_INTEGERS
+template <typename Shape>
+bool
+check_wrapping_count_overflow_falls_back_to_machine_ranges(bool collective) {
+  const Variable x(0), y(1), untouched(2);
+  Coefficient count = 1;
+  // Each count fits unsigned in the collective case, but count*count does
+  // not. In the single-range case, the count itself does not fit unsigned.
+  mul_2exp_assign(count, count, collective
+    ? std::numeric_limits<unsigned>::digits / 2 + 1
+    : std::numeric_limits<unsigned>::digits);
+  Coefficient upper;
+  mul_2exp_assign(upper, count, 8);
+  --upper;
+  if (!collective)
+    ++upper;
+  Shape source(3), expected(3);
+  Variables_Set variables(x);
+  source.add_constraint(x >= 0);
+  source.add_constraint(x <= upper);
+  expected.add_constraint(x >= 0);
+  expected.add_constraint(x <= 255);
+  if (collective) {
+    variables.insert(y);
+    source.add_constraint(y >= 0);
+    source.add_constraint(y <= upper);
+    expected.add_constraint(y >= 0);
+    expected.add_constraint(y <= 255);
+  }
+  else {
+    // The inclusive endpoint gives 2^digits+1 quadrants, too many for
+    // unsigned even before multiplying collective counts.
+    source.add_constraint(y == 7);
+    expected.add_constraint(y == 7);
+  }
+  source.add_constraint(untouched == 11);
+  expected.add_constraint(untouched == 11);
+  const Shape before(source);
+  for (const bool individually : {false, true}) {
+    if (collective && individually)
+      continue;
+    Shape actual(source);
+    actual.wrap_assign(variables, BITS_8, UNSIGNED, OVERFLOW_WRAPS,
+                       nullptr, std::numeric_limits<unsigned>::max(),
+                       individually);
+    if (!actual.OK() || actual != expected || source != before)
+      return false;
+  }
+  return true;
+}
+
+bool
+unrepresentable_quadrant_count_uses_full_machine_range() {
+  bool ok = check_wrapping_count_overflow_falls_back_to_machine_ranges<
+    BD_Shape<mpq_class>>(false);
+  ok = check_wrapping_count_overflow_falls_back_to_machine_ranges<
+    Octagonal_Shape<mpq_class>>(false) && ok;
+  ok = check_wrapping_count_overflow_falls_back_to_machine_ranges<
+    C_Polyhedron>(false) && ok;
+  return check_wrapping_count_overflow_falls_back_to_machine_ranges<
+    NNC_Polyhedron>(false) && ok;
+}
+
+bool
+collective_quadrant_product_overflow_uses_full_machine_ranges() {
+  bool ok = check_wrapping_count_overflow_falls_back_to_machine_ranges<
+    BD_Shape<mpq_class>>(true);
+  ok = check_wrapping_count_overflow_falls_back_to_machine_ranges<
+    Octagonal_Shape<mpq_class>>(true) && ok;
+  ok = check_wrapping_count_overflow_falls_back_to_machine_ranges<
+    C_Polyhedron>(true) && ok;
+  return check_wrapping_count_overflow_falls_back_to_machine_ranges<
+    NNC_Polyhedron>(true) && ok;
+}
+#endif // defined(PPL_GMP_INTEGERS)
+
 } // namespace
 
 BEGIN_MAIN
@@ -753,4 +917,11 @@ BEGIN_MAIN
   DO_TEST_F8(public_box_specialized_wrapping_is_an_unchanged_control);
   DO_TEST_F8(fallback_work_is_bounded_on_real_numerical_domains);
   DO_TEST_F8(below_threshold_retains_all_necessary_collective_leaves);
+  DO_TEST(empty_variable_wrapping_without_a_guard_preserves_each_domain);
+  DO_TEST(empty_pointsets_remain_empty_under_each_overflow_policy);
+  DO_TEST(impossible_overflow_intersects_exactly_the_crossed_machine_bounds);
+#ifdef PPL_GMP_INTEGERS
+  DO_TEST(unrepresentable_quadrant_count_uses_full_machine_range);
+  DO_TEST(collective_quadrant_product_overflow_uses_full_machine_ranges);
+#endif // defined(PPL_GMP_INTEGERS)
 END_MAIN
