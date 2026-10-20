@@ -208,7 +208,7 @@ template <typename Raw, typename Policy>
 bool assign_cell(Matrix_Number<Raw, Policy>& value, Arithmetic_Cell cell) {
   Result result;
   if (cell.kind == FINITE_CELL)
-    return assign_r(value, cell.finite, ROUND_NOT_NEEDED) == V_EQ;
+    return assign_r(value, Raw(cell.finite), ROUND_NOT_NEEDED) == V_EQ;
   if (cell.kind == MINUS_INFINITY_CELL)
     result = assign_r(value, MINUS_INFINITY, ROUND_IGNORE);
   else if (cell.kind == PLUS_INFINITY_CELL)
@@ -412,7 +412,7 @@ bool checked_binary_matrix(unsigned operation) {
         for (unsigned alias : {0U, 1U, 2U}) {
           Number x, y, separate;
           if (!assign_cell(x, x_cell) || !assign_cell(y, y_cell)
-              || assign_r(separate, 17, ROUND_NOT_NEEDED) != V_EQ)
+              || assign_r(separate, Raw(17), ROUND_NOT_NEEDED) != V_EQ)
             return false;
           Number& output = alias == 1 ? x : alias == 2 ? y : separate;
           const Result status
@@ -432,7 +432,7 @@ bool checked_binary_matrix(unsigned operation) {
             return false;
           }
           // Reuse a failed output only after successful fresh assignment.
-          if (assign_r(output, 7, ROUND_NOT_NEEDED) != V_EQ
+          if (assign_r(output, Raw(7), ROUND_NOT_NEEDED) != V_EQ
               || !cell_is_preserved(output, {FINITE_CELL, 7}))
             return false;
         }
@@ -529,7 +529,7 @@ bool checked_number_theory_matrix(bool least_multiple) {
         for (unsigned alias : {0U, 1U, 2U}) {
           Number x, y, separate;
           if (!assign_cell(x, x_cell) || !assign_cell(y, y_cell)
-              || assign_r(separate, 17, ROUND_NOT_NEEDED) != V_EQ)
+              || assign_r(separate, Raw(17), ROUND_NOT_NEEDED) != V_EQ)
             return false;
           Number& output = alias == 1 ? x : alias == 2 ? y : separate;
           const Result status = least_multiple
@@ -737,7 +737,7 @@ bool checked_accumulated_product_matrix(bool subtract) {
                    << ',' << model.finite << ',' << model.cause << '\n';
               return false;
             }
-            if (assign_r(output, 7, ROUND_NOT_NEEDED) != V_EQ
+            if (assign_r(output, Raw(7), ROUND_NOT_NEEDED) != V_EQ
                 || !cell_is_preserved(output, {FINITE_CELL, 7}))
               return false;
           }
