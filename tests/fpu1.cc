@@ -67,7 +67,7 @@ private:
 };
 
 bool
-test01() {
+set_and_get_every_supported_rounding_direction() {
   Rounding_Guard guard;
   for (const int mode : rounding_modes) {
     fpu_set_rounding_direction(static_cast<fpu_rounding_direction_type>(mode));
@@ -78,7 +78,7 @@ test01() {
 }
 
 bool
-test02() {
+saved_rounding_control_restores_the_default_upward_direction() {
   Rounding_Guard guard;
   // All backends restore the default rounding direction in this case.
   // The IA-32 backend specifically relies on this entry condition.
@@ -100,7 +100,7 @@ test02() {
 #if defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)
 
 bool
-test03() {
+nested_rounding_changes_restore_both_saved_directions() {
   Rounding_Guard guard;
   // These backends save the actual previous direction, so nested changes
   // must restore both saved directions, including every nonzero encoding.
@@ -165,7 +165,7 @@ private:
 };
 
 bool
-test04() {
+rounding_save_restore_preserves_the_inexact_status_flag() {
   Exception_Guard guard;
   if (!guard.valid())
     return false;
@@ -185,7 +185,7 @@ test04() {
 #ifdef FE_DIVBYZERO
 
 bool
-test05() {
+reset_inexact_preserves_other_exceptions_and_rounding() {
   Exception_Guard guard;
   if (!guard.valid())
     return false;
@@ -223,7 +223,7 @@ test05() {
 #if defined(PPL_fpu_sparc_inlines_hh)
 
 bool
-test06() {
+sparc_inexact_status_is_independent_of_the_trap_enable() {
   Exception_Guard guard;
   if (!guard.valid())
     return false;
@@ -255,22 +255,22 @@ main() {
   // Observe startup flags before a backend can change the control word.
   const bool gradual = check_supported_gradual_underflow();
   fpu_initialize_control_functions();
-  const bool set_get = test01();
-  const bool save_restore = test02();
+  const bool set_get = set_and_get_every_supported_rounding_direction();
+  const bool save_restore = saved_rounding_control_restores_the_default_upward_direction();
   bool nested = true;
   bool inexact = true;
   bool reset = true;
   bool masks = true;
 #if defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)
-  nested = test03();
+  nested = nested_rounding_changes_restore_both_saved_directions();
 #endif // defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)
 #if defined(PPL_TEST_FENV_INEXACT)
-  inexact = test04();
+  inexact = rounding_save_restore_preserves_the_inexact_status_flag();
 #ifdef FE_DIVBYZERO
-  reset = test05();
+  reset = reset_inexact_preserves_other_exceptions_and_rounding();
 #endif // defined(FE_DIVBYZERO)
 #if defined(PPL_fpu_sparc_inlines_hh)
-  masks = test06();
+  masks = sparc_inexact_status_is_independent_of_the_trap_enable();
 #endif // defined(PPL_fpu_sparc_inlines_hh)
 #endif // defined(PPL_TEST_FENV_INEXACT)
   if (gradual && set_get && save_restore && nested && inexact && reset && masks)

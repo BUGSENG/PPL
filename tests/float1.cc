@@ -85,7 +85,7 @@ check_quad(const float_ieee754_quad& value, bool nan, int infinity,
 }
 
 bool
-test01() {
+binary128_classification_respects_sign_and_special_encodings() {
   bool ok = true;
   for (const Quad_Case& input : quad_cases) {
     for (bool negative : {false, true}) {
@@ -98,7 +98,7 @@ test01() {
 }
 
 bool
-test02() {
+every_binary128_fraction_bit_distinguishes_nan_from_infinity() {
   // Every fraction bit can distinguish a NaN from an infinity. This also
   // covers the quiet bit and signalling payloads in either fraction word.
   bool ok = true;
@@ -232,7 +232,7 @@ check_native_limits() {
 }
 
 bool
-test03() {
+native_format_limits_preserve_classification_and_rational_transfer() {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
   ok = check_native_limits<float>() && ok;
@@ -257,7 +257,7 @@ check_native_quad() {
       for (bool negative : {false, true}) {
         float_ieee754_quad encoding = quad_encoding(input, negative);
         // Keep native NaNs quiet: signalling encodings are classified
-        // directly through unsigned POD fields in test01 and test02.
+        // directly through unsigned POD fields in binary128_classification_respects_sign_and_special_encodings and every_binary128_fraction_bit_distinguishes_nan_from_infinity.
         if (input.nan) {
           encoding.msp |= UINT64_C(0x0000800000000000);
         }
@@ -278,7 +278,7 @@ check_native_quad() {
 }
 
 bool
-test04() {
+native_binary128_encodings_match_the_raw_format_model() {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
   ok = check_native_quad<float>() && ok;
@@ -2091,10 +2091,10 @@ format_finite_hexadecimal_comparison_contract() {
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(binary128_classification_respects_sign_and_special_encodings);
+  DO_TEST(every_binary128_fraction_bit_distinguishes_nan_from_infinity);
+  DO_TEST(native_format_limits_preserve_classification_and_rational_transfer);
+  DO_TEST(native_binary128_encodings_match_the_raw_format_model);
   DO_TEST(native_narrowing_rounding);
   DO_TEST(mixed_native_float_comparisons);
   DO_TEST(most_significant_bit_positions);
