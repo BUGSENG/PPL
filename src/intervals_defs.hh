@@ -261,7 +261,8 @@ public:
     case V_EQ:
       r = assign_r(to, c.value(), ROUND_CHECK);
       r = result_relation_class(r);
-      PPL_ASSERT(r != V_LT && r != V_GT);
+      // A strict conversion may establish V_LT or V_GT. These inexact
+      // cutoffs use the same empty fallback as other non-V_EQ results.
       if (r == V_EQ) {
         return V_EQ;
       }

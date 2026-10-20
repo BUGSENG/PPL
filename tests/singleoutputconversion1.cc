@@ -279,9 +279,6 @@ bool finite_constraint_conversion_matrix(unsigned family, bool integer) {
       if (selected != family)
         continue;
       const bool exact = cutoff_is_representable<T>(cutoff);
-      // Nonrepresentable equality is a separate held assertion/contract
-      // finding. Keep the independent disequality and exact-point controls.
-      if (relation == V_EQ && !exact) continue;
       const I_Constraint<mpq_class, By_Ref> source(relation, cutoff, true);
       T output(19);
       const Result actual = integer ? source.convert_integer(output)
@@ -382,6 +379,43 @@ bool integer_constant_constraint_matrix_has_no_active_output() {
   return supported_constraint_conversion_matrix(3, true);
 }
 
+bool precise_fractional_equalities_have_no_integer_output_payload() {
+  const mpq_class cutoffs[] = {mpq_class(-13, 4), mpq_class(-1, 3),
+    mpq_class(-1, 2), mpq_class(1, 2), mpq_class(1, 3), mpq_class(13, 4)};
+  for (const mpq_class& cutoff : cutoffs) {
+    // The named cutoff outlives this borrowed descriptor and both calls.
+    const I_Constraint<mpq_class, By_Ref> constraint(V_EQ, cutoff, true);
+    mpz_class upward(19);
+    if (assign_r(upward, cutoff, ROUND_CHECK) != V_LT)
+      return false;
+    mpz_class output(23);
+    if (constraint.convert_real(output) != V_EMPTY
+        || constraint.convert_integer(output) != V_EMPTY
+        || constraint.value() != cutoff)
+      return false;
+    // Both descriptors are inactive. Their output payload is not inspected.
+  }
+  return true;
+}
+
+bool exact_large_integer_equalities_keep_the_confirmed_finite_cutoff() {
+  mpz_class magnitude(1);
+  magnitude <<= 257;
+  magnitude += 19;
+  for (int sign : {-1, 0, 1}) {
+    const mpq_class cutoff(sign*magnitude);
+    const I_Constraint<mpq_class, By_Ref> constraint(V_EQ, cutoff, true);
+    mpz_class real_output(19), integer_output(23);
+    if (constraint.convert_real(real_output) != V_EQ
+        || constraint.convert_integer(integer_output) != V_EQ
+        || real_output != cutoff.get_num()
+        || integer_output != cutoff.get_num()
+        || constraint.value() != cutoff)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -398,4 +432,6 @@ BEGIN_MAIN
   DO_TEST(integer_lower_constraint_matrix_matches_literal_ceiling_sets);
   DO_TEST(integer_disequalities_and_exact_equalities_match_literal_sets);
   DO_TEST(integer_constant_constraint_matrix_has_no_active_output);
+  DO_TEST(precise_fractional_equalities_have_no_integer_output_payload);
+  DO_TEST(exact_large_integer_equalities_keep_the_confirmed_finite_cutoff);
 END_MAIN
