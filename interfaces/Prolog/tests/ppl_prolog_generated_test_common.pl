@@ -113,8 +113,8 @@ write_error(Predicate_name) :-
 
 %%%%%%%%%%%% test data selection       %%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-all_tests(0, [test00, test02]).
-all_tests(1, [test01, test03, test04, test05, test06, test07]).
+all_tests(0, [zero_dimensional_empty, zero_dimensional_universe]).
+all_tests(1, [one_dimensional_empty, one_dimensional_universe, positive_unit_singleton, negative_unit_singleton, upper_unbounded_interval_or_unit_lattice, lower_unbounded_interval_or_even_lattice]).
 
 choose_test(TEST_DATA, Dim) :-
    all_tests(_, Tests),
@@ -156,16 +156,16 @@ predicate_exists(Predicate) :-
 
 %%%%%%%%%%%% predicates for test data %%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-/* Test data for test test00 (an empty object in 0 dimensions) */
+/* Test data for test zero_dimensional_empty (an empty object in 0 dimensions) */
 
-ppl_build_test_data(test00, _Topology, constraints, [0 = 1]).
-ppl_build_test_data(test00, _Topology, generators, []).
-ppl_build_test_data(test00, _Topology, congruences, [(0 =:= 1) / 0]).
-ppl_build_test_data(test00, _Topology, grid_generators, []).
+ppl_build_test_data(zero_dimensional_empty, _Topology, constraints, [0 = 1]).
+ppl_build_test_data(zero_dimensional_empty, _Topology, generators, []).
+ppl_build_test_data(zero_dimensional_empty, _Topology, congruences, [(0 =:= 1) / 0]).
+ppl_build_test_data(zero_dimensional_empty, _Topology, grid_generators, []).
 
-ppl_dimension_test_data(test00, _, 0).
+ppl_dimension_test_data(zero_dimensional_empty, _, 0).
 
-ppl_relation_test_data(test00, constraint, 0 = 1, Rel) :-
+ppl_relation_test_data(zero_dimensional_empty, constraint, 0 = 1, Rel) :-
   Rel = [saturates, is_included, is_disjoint]
   ; Rel = [saturates, is_disjoint, is_included]
   ; Rel = [is_included, is_disjoint, saturates]
@@ -174,8 +174,8 @@ ppl_relation_test_data(test00, constraint, 0 = 1, Rel) :-
   ; Rel = [is_disjoint, saturates, is_included]
   ; Rel = [is_disjoint, is_included]
   ; Rel = [is_included, is_disjoint].
-ppl_relation_test_data(test00, generator, point(0), []).
-ppl_relation_test_data(test00, congruence, (0 =:= 1) / 0, Rel) :-
+ppl_relation_test_data(zero_dimensional_empty, generator, point(0), []).
+ppl_relation_test_data(zero_dimensional_empty, congruence, (0 =:= 1) / 0, Rel) :-
   Rel = [saturates, is_included, is_disjoint]
   ; Rel = [saturates, is_disjoint, is_included]
   ; Rel = [is_included, is_disjoint, saturates]
@@ -184,34 +184,34 @@ ppl_relation_test_data(test00, congruence, (0 =:= 1) / 0, Rel) :-
   ; Rel = [is_disjoint, saturates, is_included]
   ; Rel = [is_disjoint, is_included]
   ; Rel = [is_included, is_disjoint].
-ppl_relation_test_data(test00, grid_generator, grid_point(0), []).
+ppl_relation_test_data(zero_dimensional_empty, grid_generator, grid_point(0), []).
 
-ppl_property_test_data(test00, _, _, is_empty).
-ppl_property_test_data(test00, _, _, is_bounded).
-ppl_property_test_data(test00, _, _, is_topologically_closed).
-ppl_property_test_data(test00, _, _, is_discrete).
+ppl_property_test_data(zero_dimensional_empty, _, _, is_empty).
+ppl_property_test_data(zero_dimensional_empty, _, _, is_bounded).
+ppl_property_test_data(zero_dimensional_empty, _, _, is_topologically_closed).
+ppl_property_test_data(zero_dimensional_empty, _, _, is_discrete).
 
-ppl_bounds_test_data(test00, _, 0, _, true).
+ppl_bounds_test_data(zero_dimensional_empty, _, 0, _, true).
 
-ppl_maxmin_test_data(test00, _Topology, _, _, 0, _, _, _, _, false).
+ppl_maxmin_test_data(zero_dimensional_empty, _Topology, _, _, 0, _, _, _, _, false).
 
-ppl_frequency_test_data(test00, _Topology, _, 0, _, _, _, _, false).
+ppl_frequency_test_data(zero_dimensional_empty, _Topology, _, 0, _, _, _, _, false).
 
-/* Test data for test test01 (an empty object in 1 dimension) */
+/* Test data for test one_dimensional_empty (an empty object in 1 dimension) */
 
-ppl_build_test_data(test01, _Topology, constraints, CS) :-
+ppl_build_test_data(one_dimensional_empty, _Topology, constraints, CS) :-
   (make_vars(1, [A]),
    CS = [A >= 1, A =< 0]).
-ppl_build_test_data(test01, _Topology, generators, []).
-ppl_build_test_data(test01, _Topology, congruences, CS) :-
+ppl_build_test_data(one_dimensional_empty, _Topology, generators, []).
+ppl_build_test_data(one_dimensional_empty, _Topology, congruences, CS) :-
   (make_vars(1, [A]),
    CS = [(A =:= 1) / 2, (A =:= 0) / 2]).
-ppl_build_test_data(test01, _Topology, grid_generators, []).
+ppl_build_test_data(one_dimensional_empty, _Topology, grid_generators, []).
 
-ppl_dimension_test_data(test01, space_dimension, 1).
-ppl_dimension_test_data(test01, affine_dimension, 0).
+ppl_dimension_test_data(one_dimensional_empty, space_dimension, 1).
+ppl_dimension_test_data(one_dimensional_empty, affine_dimension, 0).
 
-ppl_relation_test_data(test01, constraint, 0 = 1, Rel) :-
+ppl_relation_test_data(one_dimensional_empty, constraint, 0 = 1, Rel) :-
   Rel = [saturates, is_included, is_disjoint]
   ; Rel = [saturates, is_disjoint, is_included]
   ; Rel = [is_included, is_disjoint, saturates]
@@ -220,8 +220,8 @@ ppl_relation_test_data(test01, constraint, 0 = 1, Rel) :-
   ; Rel = [is_disjoint, saturates, is_included]
   ; Rel = [is_disjoint, is_included]
   ; Rel = [is_included, is_disjoint].
-ppl_relation_test_data(test01, generator, point(0), []).
-ppl_relation_test_data(test01, congruence, (0 =:= 1) / 0, Rel) :-
+ppl_relation_test_data(one_dimensional_empty, generator, point(0), []).
+ppl_relation_test_data(one_dimensional_empty, congruence, (0 =:= 1) / 0, Rel) :-
   Rel = [saturates, is_included, is_disjoint]
   ; Rel = [saturates, is_disjoint, is_included]
   ; Rel = [is_included, is_disjoint, saturates]
@@ -230,417 +230,417 @@ ppl_relation_test_data(test01, congruence, (0 =:= 1) / 0, Rel) :-
   ; Rel = [is_disjoint, saturates, is_included]
   ; Rel = [is_disjoint, is_included]
   ; Rel = [is_included, is_disjoint].
-ppl_relation_test_data(test01, grid_generator, grid_point(0), []).
+ppl_relation_test_data(one_dimensional_empty, grid_generator, grid_point(0), []).
 
-ppl_property_test_data(test01, _, _, is_empty).
-ppl_property_test_data(test01, _, _, is_bounded).
-ppl_property_test_data(test01, _, _, is_topologically_closed).
-ppl_property_test_data(test01, _, _, is_discrete).
+ppl_property_test_data(one_dimensional_empty, _, _, is_empty).
+ppl_property_test_data(one_dimensional_empty, _, _, is_bounded).
+ppl_property_test_data(one_dimensional_empty, _, _, is_topologically_closed).
+ppl_property_test_data(one_dimensional_empty, _, _, is_discrete).
 
-ppl_bounds_test_data(test01, _, A, _, true) :-
+ppl_bounds_test_data(one_dimensional_empty, _, A, _, true) :-
   make_vars(1, [A]).
 
-ppl_maxmin_test_data(test01, _Topology, _, _, 0, _, _, _, _, false).
+ppl_maxmin_test_data(one_dimensional_empty, _Topology, _, _, 0, _, _, _, _, false).
 
-ppl_frequency_test_data(test01, _Topology, _, 0, _, _, _, _, false).
+ppl_frequency_test_data(one_dimensional_empty, _Topology, _, 0, _, _, _, _, false).
 
-ppl_constrains_test_data(test01, _, true).
+ppl_constrains_test_data(one_dimensional_empty, _, true).
 
-/* Test data for test test02 (a universe object in 0 dimensions) */
+/* Test data for test zero_dimensional_universe (a universe object in 0 dimensions) */
 
-ppl_build_test_data(test02, _Topology, constraints, []).
-ppl_build_test_data(test02, _Topology, generators, [point(0)]).
-ppl_build_test_data(test02, _Topology, congruences, []).
-ppl_build_test_data(test02, _Topology, grid_generators, [grid_point(0)]).
+ppl_build_test_data(zero_dimensional_universe, _Topology, constraints, []).
+ppl_build_test_data(zero_dimensional_universe, _Topology, generators, [point(0)]).
+ppl_build_test_data(zero_dimensional_universe, _Topology, congruences, []).
+ppl_build_test_data(zero_dimensional_universe, _Topology, grid_generators, [grid_point(0)]).
 
-ppl_dimension_test_data(test02, _, 0).
+ppl_dimension_test_data(zero_dimensional_universe, _, 0).
 
-ppl_relation_test_data(test02, constraint, 0 = 0, Rel) :-
+ppl_relation_test_data(zero_dimensional_universe, constraint, 0 = 0, Rel) :-
   Rel = [saturates, is_included] ; Rel = [is_included, saturates]
   ; Rel = [is_included].
-ppl_relation_test_data(test02, generator, point(0), [subsumes]).
-ppl_relation_test_data(test02, congruence, (0 =:= 0) / 0, Rel) :-
+ppl_relation_test_data(zero_dimensional_universe, generator, point(0), [subsumes]).
+ppl_relation_test_data(zero_dimensional_universe, congruence, (0 =:= 0) / 0, Rel) :-
   Rel = [saturates, is_included] ; Rel = [is_included, saturates]
   ; Rel = [is_included].
-ppl_relation_test_data(test02, grid_generator, grid_point(0), [subsumes]).
+ppl_relation_test_data(zero_dimensional_universe, grid_generator, grid_point(0), [subsumes]).
 
-ppl_property_test_data(test02, _, _, is_universe).
-ppl_property_test_data(test02, _, _, is_bounded).
-ppl_property_test_data(test02, _, _, is_topologically_closed).
-ppl_property_test_data(test02, _, _, is_discrete).
-ppl_property_test_data(test02, _, _, contains_integer_point).
+ppl_property_test_data(zero_dimensional_universe, _, _, is_universe).
+ppl_property_test_data(zero_dimensional_universe, _, _, is_bounded).
+ppl_property_test_data(zero_dimensional_universe, _, _, is_topologically_closed).
+ppl_property_test_data(zero_dimensional_universe, _, _, is_discrete).
+ppl_property_test_data(zero_dimensional_universe, _, _, contains_integer_point).
 
-ppl_bounds_test_data(test02, _, 0, _, true).
+ppl_bounds_test_data(zero_dimensional_universe, _, 0, _, true).
 
-ppl_maxmin_test_data(test02, _Topology, constraint, _, 0, 0, 1, true,
+ppl_maxmin_test_data(zero_dimensional_universe, _Topology, constraint, _, 0, 0, 1, true,
                      point(0), true).
-ppl_maxmin_test_data(test02, _Topology, congruence, _, 0, 0, 1, true,
+ppl_maxmin_test_data(zero_dimensional_universe, _Topology, congruence, _, 0, 0, 1, true,
                      grid_point(0), true).
 
-ppl_frequency_test_data(test02, _Topology, _, 0, 0, 1, 0, 1, true).
+ppl_frequency_test_data(zero_dimensional_universe, _Topology, _, 0, 0, 1, 0, 1, true).
 
-/* Test data for test test03 (a universe object in 1 dimension) */
+/* Test data for test one_dimensional_universe (a universe object in 1 dimension) */
 
-ppl_build_test_data(test03, _Topology, constraints, CS) :-
+ppl_build_test_data(one_dimensional_universe, _Topology, constraints, CS) :-
   (make_vars(1, [A]),
    CS = [A = A]).
-ppl_build_test_data(test03, _Topology, generators, GS) :-
+ppl_build_test_data(one_dimensional_universe, _Topology, generators, GS) :-
   (make_vars(1, [A]),
    GS = [point(0), line(A)]).
-ppl_build_test_data(test03, _Topology, congruences, CS) :-
+ppl_build_test_data(one_dimensional_universe, _Topology, congruences, CS) :-
   (make_vars(1, [A]),
    CS = [(A =:= A) / 0]).
-ppl_build_test_data(test03, _Topology, grid_generators, GS) :-
+ppl_build_test_data(one_dimensional_universe, _Topology, grid_generators, GS) :-
   (make_vars(1, [A]),
    GS = [grid_point(0), grid_line(A)]).
 
-ppl_dimension_test_data(test03, _, 1).
+ppl_dimension_test_data(one_dimensional_universe, _, 1).
 
-ppl_relation_test_data(test03, constraint, A = 0, [strictly_intersects]) :-
+ppl_relation_test_data(one_dimensional_universe, constraint, A = 0, [strictly_intersects]) :-
   make_vars(1, [A]).
-ppl_relation_test_data(test03, generator, point(0), [subsumes]).
-ppl_relation_test_data(test03, congruence, (A =:= 0) / 0, [strictly_intersects]) :-
+ppl_relation_test_data(one_dimensional_universe, generator, point(0), [subsumes]).
+ppl_relation_test_data(one_dimensional_universe, congruence, (A =:= 0) / 0, [strictly_intersects]) :-
   make_vars(1, [A]).
-ppl_relation_test_data(test03, grid_generator, grid_point(0), [subsumes]).
+ppl_relation_test_data(one_dimensional_universe, grid_generator, grid_point(0), [subsumes]).
 
-ppl_property_test_data(test03, _, _, is_universe).
-ppl_property_test_data(test03, _, _, is_topologically_closed).
-ppl_property_test_data(test03, _, _, contains_integer_point).
+ppl_property_test_data(one_dimensional_universe, _, _, is_universe).
+ppl_property_test_data(one_dimensional_universe, _, _, is_topologically_closed).
+ppl_property_test_data(one_dimensional_universe, _, _, contains_integer_point).
 
-ppl_bounds_test_data(test03, _, A, _, false) :-
+ppl_bounds_test_data(one_dimensional_universe, _, A, _, false) :-
   make_vars(1, [A]).
 
-ppl_maxmin_test_data(test03, _Topology, _, _, A, _, _, _, _, false) :-
+ppl_maxmin_test_data(one_dimensional_universe, _Topology, _, _, A, _, _, _, _, false) :-
    make_vars(1, [A]).
 
-ppl_frequency_test_data(test03, _Topology, _, 0, 0, 1, 0, 1, true).
+ppl_frequency_test_data(one_dimensional_universe, _Topology, _, 0, 0, 1, 0, 1, true).
 
-ppl_constrains_test_data(test03, _, false).
+ppl_constrains_test_data(one_dimensional_universe, _, false).
 
-/* Test data for test test04 and test05
+/* Test data for test positive_unit_singleton and negative_unit_singleton
    (an object in 1 dimension with a single point) */
 
-ppl_build_test_data(test04, _Topology, constraints, CS) :-
+ppl_build_test_data(positive_unit_singleton, _Topology, constraints, CS) :-
   (make_vars(1, [A]),
    CS = [A = 1]).
 
-ppl_build_test_data(test04, _Topology, generators, GS) :-
+ppl_build_test_data(positive_unit_singleton, _Topology, generators, GS) :-
   (make_vars(1, [A]),
    GS = [point(1*A)]).
-ppl_build_test_data(test04, _Topology, congruences, CS) :-
+ppl_build_test_data(positive_unit_singleton, _Topology, congruences, CS) :-
   (make_vars(1, [A]),
    CS = [(A =:= 1) / 0]).
-ppl_build_test_data(test04, _Topology, grid_generators, GS) :-
+ppl_build_test_data(positive_unit_singleton, _Topology, grid_generators, GS) :-
   (make_vars(1, [A]),
    GS = [grid_point(1*A)]).
 
-ppl_dimension_test_data(test04, space_dimension, 1).
-ppl_dimension_test_data(test04, affine_dimension, 0).
+ppl_dimension_test_data(positive_unit_singleton, space_dimension, 1).
+ppl_dimension_test_data(positive_unit_singleton, affine_dimension, 0).
 
-ppl_relation_test_data(test04, constraint, A = 0, [is_disjoint]) :-
+ppl_relation_test_data(positive_unit_singleton, constraint, A = 0, [is_disjoint]) :-
   make_vars(1, [A]).
-ppl_relation_test_data(test04, generator, point(0), []).
-ppl_relation_test_data(test04, congruence, (A =:= 0) / 0, [is_disjoint]) :-
+ppl_relation_test_data(positive_unit_singleton, generator, point(0), []).
+ppl_relation_test_data(positive_unit_singleton, congruence, (A =:= 0) / 0, [is_disjoint]) :-
   make_vars(1, [A]).
-ppl_relation_test_data(test04, grid_generator, grid_point(0), []).
+ppl_relation_test_data(positive_unit_singleton, grid_generator, grid_point(0), []).
 
-ppl_property_test_data(test04, _, _, is_bounded).
-ppl_property_test_data(test04, _, _, is_topologically_closed).
-ppl_property_test_data(test04, _, _, contains_integer_point).
-ppl_property_test_data(test04, _, _, is_discrete).
+ppl_property_test_data(positive_unit_singleton, _, _, is_bounded).
+ppl_property_test_data(positive_unit_singleton, _, _, is_topologically_closed).
+ppl_property_test_data(positive_unit_singleton, _, _, contains_integer_point).
+ppl_property_test_data(positive_unit_singleton, _, _, is_discrete).
 
-ppl_bounds_test_data(test04, _, A, _, true) :-
+ppl_bounds_test_data(positive_unit_singleton, _, A, _, true) :-
   make_vars(1, [A]).
 
-ppl_maxmin_test_data(test04, _Topology, constraint, _, A, 1, 1, true,
+ppl_maxmin_test_data(positive_unit_singleton, _Topology, constraint, _, A, 1, 1, true,
                      point(A), true) :-
    make_vars(1, [A]).
-ppl_maxmin_test_data(test04, _Topology, congruence, _, A, 1, 1, true,
+ppl_maxmin_test_data(positive_unit_singleton, _Topology, congruence, _, A, 1, 1, true,
              grid_point(A), true) :-
    make_vars(1, [A]).
 
-ppl_frequency_test_data(test04, _Topology, _, A, 0, 1, 1, 1, true) :-
+ppl_frequency_test_data(positive_unit_singleton, _Topology, _, A, 0, 1, 1, 1, true) :-
    make_vars(1, [A]).
 
-ppl_constrains_test_data(test04, _, true).
+ppl_constrains_test_data(positive_unit_singleton, _, true).
 
-ppl_build_test_data(test05, _Topology, constraints, CS) :-
+ppl_build_test_data(negative_unit_singleton, _Topology, constraints, CS) :-
   (make_vars(1, [A]),
    CS = [A = -1]).
-ppl_build_test_data(test05, _Topology, generators, GS) :-
+ppl_build_test_data(negative_unit_singleton, _Topology, generators, GS) :-
   (make_vars(1, [A]),
    GS = [point(-1*A)]).
-ppl_build_test_data(test05, _Topology, congruences, CS) :-
+ppl_build_test_data(negative_unit_singleton, _Topology, congruences, CS) :-
   (make_vars(1, [A]),
    CS = [(A =:= -1) / 0]).
-ppl_build_test_data(test05, _Topology, grid_generators, GS) :-
+ppl_build_test_data(negative_unit_singleton, _Topology, grid_generators, GS) :-
   (make_vars(1, [A]),
    GS = [grid_point(-1*A)]).
 
-ppl_dimension_test_data(test05, space_dimension, 1).
-ppl_dimension_test_data(test05, affine_dimension, 0).
+ppl_dimension_test_data(negative_unit_singleton, space_dimension, 1).
+ppl_dimension_test_data(negative_unit_singleton, affine_dimension, 0).
 
-ppl_relation_test_data(test05, constraint, A = 0, [is_disjoint]) :-
+ppl_relation_test_data(negative_unit_singleton, constraint, A = 0, [is_disjoint]) :-
   make_vars(1, [A]).
-ppl_relation_test_data(test05, generator, point(0), []).
-ppl_relation_test_data(test05, congruence, (A =:= 0) / 0, [is_disjoint]) :-
+ppl_relation_test_data(negative_unit_singleton, generator, point(0), []).
+ppl_relation_test_data(negative_unit_singleton, congruence, (A =:= 0) / 0, [is_disjoint]) :-
   make_vars(1, [A]).
-ppl_relation_test_data(test05, grid_generator, grid_point(0), []).
+ppl_relation_test_data(negative_unit_singleton, grid_generator, grid_point(0), []).
 
-ppl_property_test_data(test05, _, _, is_bounded).
-ppl_property_test_data(test05, _, _, is_topologically_closed).
-ppl_property_test_data(test05, _, _, contains_integer_point).
-ppl_property_test_data(test05, _, _, is_discrete).
+ppl_property_test_data(negative_unit_singleton, _, _, is_bounded).
+ppl_property_test_data(negative_unit_singleton, _, _, is_topologically_closed).
+ppl_property_test_data(negative_unit_singleton, _, _, contains_integer_point).
+ppl_property_test_data(negative_unit_singleton, _, _, is_discrete).
 
-ppl_bounds_test_data(test05, _, A, _, true) :-
+ppl_bounds_test_data(negative_unit_singleton, _, A, _, true) :-
   make_vars(1, [A]).
 
-ppl_maxmin_test_data(test05, _Topology, constraint, _, A, -1, 1, true,
+ppl_maxmin_test_data(negative_unit_singleton, _Topology, constraint, _, A, -1, 1, true,
                      point(-1*A), true) :-
    make_vars(1, [A]).
-ppl_maxmin_test_data(test05, _Topology, congruence, _, A, -1, 1, true,
+ppl_maxmin_test_data(negative_unit_singleton, _Topology, congruence, _, A, -1, 1, true,
              grid_point(-1*A), true) :-
    make_vars(1, [A]).
 
-ppl_frequency_test_data(test05, _Topology, _, A, 0, 1, -1, 1, true) :-
+ppl_frequency_test_data(negative_unit_singleton, _Topology, _, A, 0, 1, -1, 1, true) :-
    make_vars(1, [A]).
 
-ppl_constrains_test_data(test05, _, true).
+ppl_constrains_test_data(negative_unit_singleton, _, true).
 
-/* Test data for test test06,
+/* Test data for test upper_unbounded_interval_or_unit_lattice,
             a non-universe object in 1 dimension with no upper bound */
 
-ppl_build_test_data(test06, T, constraints, CS) :-
+ppl_build_test_data(upper_unbounded_interval_or_unit_lattice, T, constraints, CS) :-
   (\+ T == t_NNC_,
    make_vars(1, [A]),
    CS = [A >= 0]).
-ppl_build_test_data(test06, T, generators, GS) :-
+ppl_build_test_data(upper_unbounded_interval_or_unit_lattice, T, generators, GS) :-
   (\+ T == t_NNC_,
    make_vars(1, [A]),
    GS = [point(0*A), ray(A)]).
-ppl_build_test_data(test06, t_NNC_, constraints, CS) :-
+ppl_build_test_data(upper_unbounded_interval_or_unit_lattice, t_NNC_, constraints, CS) :-
   (make_vars(1, [A]),
    CS = [A > 0]).
-ppl_build_test_data(test06, t_NNC_, generators, GS) :-
+ppl_build_test_data(upper_unbounded_interval_or_unit_lattice, t_NNC_, generators, GS) :-
   (make_vars(1, [A]),
    GS = [point(A), closure_point(0*A), ray(A)]).
-ppl_build_test_data(test06, _Topology, congruences, CS) :-
+ppl_build_test_data(upper_unbounded_interval_or_unit_lattice, _Topology, congruences, CS) :-
   (make_vars(1, [A]),
    CS = [A =:= 0]).
-ppl_build_test_data(test06, _Topology, grid_generators, GS) :-
+ppl_build_test_data(upper_unbounded_interval_or_unit_lattice, _Topology, grid_generators, GS) :-
   (make_vars(1, [A]),
    GS = [grid_point(0*A), parameter(1*A)]).
 
-ppl_dimension_test_data(test06, _, 1).
+ppl_dimension_test_data(upper_unbounded_interval_or_unit_lattice, _, 1).
 
-ppl_relation_test_data(test06, constraint, A =< 3, [strictly_intersects]) :-
+ppl_relation_test_data(upper_unbounded_interval_or_unit_lattice, constraint, A =< 3, [strictly_intersects]) :-
   make_vars(1, [A]).
-ppl_relation_test_data(test06, generator, point(3*A), [subsumes]) :-
+ppl_relation_test_data(upper_unbounded_interval_or_unit_lattice, generator, point(3*A), [subsumes]) :-
   make_vars(1, [A]).
-ppl_relation_test_data(test06, congruence, (2*A =:= 1) / 3,
+ppl_relation_test_data(upper_unbounded_interval_or_unit_lattice, congruence, (2*A =:= 1) / 3,
                                               [strictly_intersects]) :-
   make_vars(1, [A]).
-ppl_relation_test_data(test06, grid_generator, grid_point(3*A), [subsumes]) :-
+ppl_relation_test_data(upper_unbounded_interval_or_unit_lattice, grid_generator, grid_point(3*A), [subsumes]) :-
   make_vars(1, [A]).
 
-ppl_property_test_data(test06, T, _, is_topologically_closed) :-
+ppl_property_test_data(upper_unbounded_interval_or_unit_lattice, T, _, is_topologically_closed) :-
   \+ T == t_NNC_.
-ppl_property_test_data(test06, _, _, contains_integer_point).
-ppl_property_test_data(test06, _, congruence, is_discrete).
+ppl_property_test_data(upper_unbounded_interval_or_unit_lattice, _, _, contains_integer_point).
+ppl_property_test_data(upper_unbounded_interval_or_unit_lattice, _, congruence, is_discrete).
 
-ppl_bounds_test_data(test06, _, A, above, false) :-
+ppl_bounds_test_data(upper_unbounded_interval_or_unit_lattice, _, A, above, false) :-
   make_vars(1, [A]).
-ppl_bounds_test_data(test06, constraint, A, below, true) :-
+ppl_bounds_test_data(upper_unbounded_interval_or_unit_lattice, constraint, A, below, true) :-
   make_vars(1, [A]).
-ppl_bounds_test_data(test06, congruence, A, below, false) :-
+ppl_bounds_test_data(upper_unbounded_interval_or_unit_lattice, congruence, A, below, false) :-
   make_vars(1, [A]).
 
-ppl_maxmin_test_data(test06, T, constraint, maximize, A, _, _, _, _, false) :-
+ppl_maxmin_test_data(upper_unbounded_interval_or_unit_lattice, T, constraint, maximize, A, _, _, _, _, false) :-
    (T = t_ ; T = t_C_), make_vars(1, [A]).
 
-ppl_maxmin_test_data(test06, T, constraint, minimize, A, 0, 1, true,
+ppl_maxmin_test_data(upper_unbounded_interval_or_unit_lattice, T, constraint, minimize, A, 0, 1, true,
                      point(0), true) :-
    (T = t_ ; T = t_C_), make_vars(1, [A]).
-ppl_maxmin_test_data(test06, t_NNC_, constraint, maximize, A, _, _, _,
+ppl_maxmin_test_data(upper_unbounded_interval_or_unit_lattice, t_NNC_, constraint, maximize, A, _, _, _,
                      _, false) :-
    make_vars(1, [A]).
-ppl_maxmin_test_data(test06, t_NNC_, constraint, minimize, A, 0, 1, false,
+ppl_maxmin_test_data(upper_unbounded_interval_or_unit_lattice, t_NNC_, constraint, minimize, A, 0, 1, false,
                      closure_point(0), true) :-
    make_vars(1, [A]).
-ppl_maxmin_test_data(test06, _, congruence, _, A, _, _, _, _, false) :-
+ppl_maxmin_test_data(upper_unbounded_interval_or_unit_lattice, _, congruence, _, A, _, _, _, _, false) :-
    make_vars(1, [A]).
 
-ppl_frequency_test_data(test06, _Topology, constraint, A, _, _, _, _, false) :-
+ppl_frequency_test_data(upper_unbounded_interval_or_unit_lattice, _Topology, constraint, A, _, _, _, _, false) :-
    make_vars(1, [A]).
 
-ppl_frequency_test_data(test06, _Topology, congruence, A, 1, 1, 0, 1, true) :-
+ppl_frequency_test_data(upper_unbounded_interval_or_unit_lattice, _Topology, congruence, A, 1, 1, 0, 1, true) :-
    make_vars(1, [A]).
 
-ppl_constrains_test_data(test06, _, true).
+ppl_constrains_test_data(upper_unbounded_interval_or_unit_lattice, _, true).
 
-/* Test data for test test07,
+/* Test data for test lower_unbounded_interval_or_even_lattice,
     a non-universe object in 1 dimension with no lower bound */
 
-ppl_build_test_data(test07, T, constraints, CS) :-
+ppl_build_test_data(lower_unbounded_interval_or_even_lattice, T, constraints, CS) :-
   (\+ T == t_NNC_,
    make_vars(1, [A]),
    CS = [A =< 0]).
-ppl_build_test_data(test07, T, generators, GS) :-
+ppl_build_test_data(lower_unbounded_interval_or_even_lattice, T, generators, GS) :-
   (\+ T == t_NNC_,
    make_vars(1, [A]),
    GS = [point(0*A), ray(-1*A)]).
-ppl_build_test_data(test07, t_NNC_, constraints, CS) :-
+ppl_build_test_data(lower_unbounded_interval_or_even_lattice, t_NNC_, constraints, CS) :-
   (make_vars(1, [A]),
    CS = [A < 0]).
-ppl_build_test_data(test07, t_NNC_, generators, GS) :-
+ppl_build_test_data(lower_unbounded_interval_or_even_lattice, t_NNC_, generators, GS) :-
   (make_vars(1, [A]),
    GS = [point(A), closure_point(0*A), ray(-1*A)]).
-ppl_build_test_data(test07, _Topology, congruences, CS) :-
+ppl_build_test_data(lower_unbounded_interval_or_even_lattice, _Topology, congruences, CS) :-
   (make_vars(1, [A]),
    CS = [(A =:= 0) / 2]).
-ppl_build_test_data(test07, _Topology, grid_generators, GS) :-
+ppl_build_test_data(lower_unbounded_interval_or_even_lattice, _Topology, grid_generators, GS) :-
   (make_vars(1, [A]),
    GS = [grid_point(0*A), parameter(-2*A)]).
 
-ppl_dimension_test_data(test07, _, 1).
+ppl_dimension_test_data(lower_unbounded_interval_or_even_lattice, _, 1).
 
-ppl_relation_test_data(test07, constraint, A >= -3, [strictly_intersects]) :-
+ppl_relation_test_data(lower_unbounded_interval_or_even_lattice, constraint, A >= -3, [strictly_intersects]) :-
   make_vars(1, [A]).
-ppl_relation_test_data(test07, generator, point(-4*A), [subsumes]) :-
+ppl_relation_test_data(lower_unbounded_interval_or_even_lattice, generator, point(-4*A), [subsumes]) :-
   make_vars(1, [A]).
-ppl_relation_test_data(test07, congruence, (2*A =:= 1) / 3,
+ppl_relation_test_data(lower_unbounded_interval_or_even_lattice, congruence, (2*A =:= 1) / 3,
                                               [strictly_intersects]) :-
   make_vars(1, [A]).
-ppl_relation_test_data(test07, grid_generator, grid_point(6*A), [subsumes]) :-
+ppl_relation_test_data(lower_unbounded_interval_or_even_lattice, grid_generator, grid_point(6*A), [subsumes]) :-
   make_vars(1, [A]).
 
-ppl_property_test_data(test07, T, _, is_topologically_closed) :-
+ppl_property_test_data(lower_unbounded_interval_or_even_lattice, T, _, is_topologically_closed) :-
   \+ T == t_NNC_.
-ppl_property_test_data(test07, _, _, contains_integer_point).
-ppl_property_test_data(test07, _, congruence, is_discrete).
+ppl_property_test_data(lower_unbounded_interval_or_even_lattice, _, _, contains_integer_point).
+ppl_property_test_data(lower_unbounded_interval_or_even_lattice, _, congruence, is_discrete).
 
-ppl_bounds_test_data(test07, _, A, below, false) :-
+ppl_bounds_test_data(lower_unbounded_interval_or_even_lattice, _, A, below, false) :-
   make_vars(1, [A]).
-ppl_bounds_test_data(test07, constraint, A, above, true) :-
+ppl_bounds_test_data(lower_unbounded_interval_or_even_lattice, constraint, A, above, true) :-
   make_vars(1, [A]).
-ppl_bounds_test_data(test07, congruence, A, above, false) :-
+ppl_bounds_test_data(lower_unbounded_interval_or_even_lattice, congruence, A, above, false) :-
   make_vars(1, [A]).
 
-ppl_maxmin_test_data(test07, T, constraint, minimize, A, _, _, _, _, false) :-
+ppl_maxmin_test_data(lower_unbounded_interval_or_even_lattice, T, constraint, minimize, A, _, _, _, _, false) :-
    (T = t_ ; T = t_C_), make_vars(1, [A]).
 
-ppl_maxmin_test_data(test07, T, constraint, maximize, A, 0, 1, true,
+ppl_maxmin_test_data(lower_unbounded_interval_or_even_lattice, T, constraint, maximize, A, 0, 1, true,
                      point(0), true) :-
    (T = t_ ; T = t_C_), make_vars(1, [A]).
-ppl_maxmin_test_data(test07, t_NNC_, constraint, minimize, A, _, _, _,
+ppl_maxmin_test_data(lower_unbounded_interval_or_even_lattice, t_NNC_, constraint, minimize, A, _, _, _,
                      _, false) :-
    make_vars(1, [A]).
-ppl_maxmin_test_data(test07, t_NNC_, constraint, maximize, A, 0, 1, false,
+ppl_maxmin_test_data(lower_unbounded_interval_or_even_lattice, t_NNC_, constraint, maximize, A, 0, 1, false,
                      closure_point(0), true) :-
    make_vars(1, [A]).
-ppl_maxmin_test_data(test07, _, congruence, _, A, _, _, _, _, false) :-
+ppl_maxmin_test_data(lower_unbounded_interval_or_even_lattice, _, congruence, _, A, _, _, _, _, false) :-
    make_vars(1, [A]).
 
-ppl_frequency_test_data(test07, _Topology, constraint, A, _, _, _, _, false) :-
+ppl_frequency_test_data(lower_unbounded_interval_or_even_lattice, _Topology, constraint, A, _, _, _, _, false) :-
    make_vars(1, [A]).
 
-ppl_frequency_test_data(test07, _Topology, congruence, A, 2, 1, 0, 1, true) :-
+ppl_frequency_test_data(lower_unbounded_interval_or_even_lattice, _Topology, congruence, A, 2, 1, 0, 1, true) :-
    make_vars(1, [A]).
 
-ppl_constrains_test_data(test07, _, true).
+ppl_constrains_test_data(lower_unbounded_interval_or_even_lattice, _, true).
 
-/* Test data for test test08,
+/* Test data for test fractional_bounded_interval_or_shifted_lattice,
     a non-universe bounded object in 1 dimension */
 
-ppl_build_test_data(test08, T, constraints, CS) :-
+ppl_build_test_data(fractional_bounded_interval_or_shifted_lattice, T, constraints, CS) :-
   (\+ T == t_NNC_,
    make_vars(1, [A]),
    CS = [2*A >= 3, A =< 5]).
-ppl_build_test_data(test08, T, generators, GS) :-
+ppl_build_test_data(fractional_bounded_interval_or_shifted_lattice, T, generators, GS) :-
   (\+ T == t_NNC_,
    make_vars(1, [A]),
    GS = [point(3*A, 2), point(5*A)]).
-ppl_build_test_data(test08, t_NNC_, constraints, CS) :-
+ppl_build_test_data(fractional_bounded_interval_or_shifted_lattice, t_NNC_, constraints, CS) :-
   (make_vars(1, [A]),
    CS = [2*A > 3, A < 5]).
-ppl_build_test_data(test08, t_NNC_, generators, GS) :-
+ppl_build_test_data(fractional_bounded_interval_or_shifted_lattice, t_NNC_, generators, GS) :-
   (make_vars(1, [A]),
    GS = [point(2*A), closure_point(3*A, 2), closure_point(5*A)]).
-ppl_build_test_data(test08, _Topology, congruences, CS) :-
+ppl_build_test_data(fractional_bounded_interval_or_shifted_lattice, _Topology, congruences, CS) :-
   (make_vars(1, [A]),
    CS = [(2*A =:= 3) / 7]).
-ppl_build_test_data(test08, _Topology, grid_generators, GS) :-
+ppl_build_test_data(fractional_bounded_interval_or_shifted_lattice, _Topology, grid_generators, GS) :-
   (make_vars(1, [A]),
    GS = [grid_point(3*A, 2), parameter(7*A, 2)]).
 
-ppl_dimension_test_data(test08, _, 1).
+ppl_dimension_test_data(fractional_bounded_interval_or_shifted_lattice, _, 1).
 
-ppl_relation_test_data(test08, constraint, A >= 3, [strictly_intersects]) :-
+ppl_relation_test_data(fractional_bounded_interval_or_shifted_lattice, constraint, A >= 3, [strictly_intersects]) :-
   make_vars(1, [A]).
-ppl_relation_test_data(test08, generator, point(5*A, 2), [subsumes]) :-
+ppl_relation_test_data(fractional_bounded_interval_or_shifted_lattice, generator, point(5*A, 2), [subsumes]) :-
   make_vars(1, [A]).
-ppl_relation_test_data(test08, congruence, (2*A =:= 1) / 3,
+ppl_relation_test_data(fractional_bounded_interval_or_shifted_lattice, congruence, (2*A =:= 1) / 3,
                                               [strictly_intersects]) :-
   make_vars(1, [A]).
-ppl_relation_test_data(test08, grid_generator, grid_point(5*A), [subsumes]) :-
+ppl_relation_test_data(fractional_bounded_interval_or_shifted_lattice, grid_generator, grid_point(5*A), [subsumes]) :-
   make_vars(1, [A]).
 
-ppl_property_test_data(test08, T, _, is_topologically_closed) :-
+ppl_property_test_data(fractional_bounded_interval_or_shifted_lattice, T, _, is_topologically_closed) :-
   \+ T == t_NNC_.
-ppl_property_test_data(test08, _, _, contains_integer_point).
-ppl_property_test_data(test08, _, congruence, is_discrete).
+ppl_property_test_data(fractional_bounded_interval_or_shifted_lattice, _, _, contains_integer_point).
+ppl_property_test_data(fractional_bounded_interval_or_shifted_lattice, _, congruence, is_discrete).
 
-ppl_bounds_test_data(test08, constraint, A, above, true) :-
+ppl_bounds_test_data(fractional_bounded_interval_or_shifted_lattice, constraint, A, above, true) :-
   make_vars(1, [A]).
-ppl_bounds_test_data(test08, congruence, A, above, false) :-
+ppl_bounds_test_data(fractional_bounded_interval_or_shifted_lattice, congruence, A, above, false) :-
   make_vars(1, [A]).
-ppl_bounds_test_data(test08, constraint, A, below, true) :-
+ppl_bounds_test_data(fractional_bounded_interval_or_shifted_lattice, constraint, A, below, true) :-
   make_vars(1, [A]).
-ppl_bounds_test_data(test08, congruence, A, below, false) :-
+ppl_bounds_test_data(fractional_bounded_interval_or_shifted_lattice, congruence, A, below, false) :-
   make_vars(1, [A]).
 
-ppl_maxmin_test_data(test08, T, constraint, minimize, A, 3, 2, true,
+ppl_maxmin_test_data(fractional_bounded_interval_or_shifted_lattice, T, constraint, minimize, A, 3, 2, true,
                      point(3*A, 2), true) :-
    (T = t_ ; T = t_C_), make_vars(1, [A]).
 
-ppl_maxmin_test_data(test08, T, constraint, maximize, A, 5, 1, true,
+ppl_maxmin_test_data(fractional_bounded_interval_or_shifted_lattice, T, constraint, maximize, A, 5, 1, true,
                      point(5*A), true) :-
    (T = t_ ; T = t_C_), make_vars(1, [A]).
-ppl_maxmin_test_data(test08, t_NNC_, constraint, minimize, A, 3, 2, false,
+ppl_maxmin_test_data(fractional_bounded_interval_or_shifted_lattice, t_NNC_, constraint, minimize, A, 3, 2, false,
                      closure_point(3*A, 2), true) :-
    make_vars(1, [A]).
-ppl_maxmin_test_data(test08, t_NNC_, constraint, maximize, A, 5, 1, false,
+ppl_maxmin_test_data(fractional_bounded_interval_or_shifted_lattice, t_NNC_, constraint, maximize, A, 5, 1, false,
                      closure_point(5*A), true) :-
    make_vars(1, [A]).
-ppl_maxmin_test_data(test08, _, congruence, _, A, _, _, _, _, false) :-
+ppl_maxmin_test_data(fractional_bounded_interval_or_shifted_lattice, _, congruence, _, A, _, _, _, _, false) :-
    make_vars(1, [A]).
 
-ppl_frequency_test_data(test07, _Topology, constraint, A, _, _, _, _, false) :-
+ppl_frequency_test_data(lower_unbounded_interval_or_even_lattice, _Topology, constraint, A, _, _, _, _, false) :-
    make_vars(1, [A]).
 
-ppl_frequency_test_data(test07, _Topology, congruence, A, 7, 2, 3, 2, true) :-
+ppl_frequency_test_data(lower_unbounded_interval_or_even_lattice, _Topology, congruence, A, 7, 2, 3, 2, true) :-
    make_vars(1, [A]).
 
-ppl_constrains_test_data(test08, _, true).
+ppl_constrains_test_data(fractional_bounded_interval_or_shifted_lattice, _, true).
 
 /* boxes  */
 
-ppl_dimension_test_data(test10, _, 2).
-ppl_dimension_test_data(test11, _, 2).
-ppl_dimension_test_data(test12, _, 2).
+ppl_dimension_test_data(opposite_fractional_halfline_box, _, 2).
+ppl_dimension_test_data(bounded_rectangle_box, _, 2).
+ppl_dimension_test_data(opposite_unit_halfline_box, _, 2).
 
-ppl_build_test_data(test00, _Topology, box, [empty]).
-ppl_build_test_data(test01, _Topology, box, [empty]).
-ppl_build_test_data(test02, _Topology, box, []).
-ppl_build_test_data(test03, _Topology, box, [i(o(minf), o(pinf))]).
-ppl_build_test_data(test04, _Topology, box, [i(c(1), c(1))]).
-ppl_build_test_data(test05, _Topology, box, [i(c(-1), c(-1))]).
-ppl_build_test_data(test06, _Topology, box, [i(c(0), o(pinf))]).
-ppl_build_test_data(test07, _Topology, box, [i(o(minf), c(0))]).
-ppl_build_test_data(test08, _Topology, box, [i(c(3/2), c(5))]).
-ppl_build_test_data(test10, _Topology, box,
+ppl_build_test_data(zero_dimensional_empty, _Topology, box, [empty]).
+ppl_build_test_data(one_dimensional_empty, _Topology, box, [empty]).
+ppl_build_test_data(zero_dimensional_universe, _Topology, box, []).
+ppl_build_test_data(one_dimensional_universe, _Topology, box, [i(o(minf), o(pinf))]).
+ppl_build_test_data(positive_unit_singleton, _Topology, box, [i(c(1), c(1))]).
+ppl_build_test_data(negative_unit_singleton, _Topology, box, [i(c(-1), c(-1))]).
+ppl_build_test_data(upper_unbounded_interval_or_unit_lattice, _Topology, box, [i(c(0), o(pinf))]).
+ppl_build_test_data(lower_unbounded_interval_or_even_lattice, _Topology, box, [i(o(minf), c(0))]).
+ppl_build_test_data(fractional_bounded_interval_or_shifted_lattice, _Topology, box, [i(c(3/2), c(5))]).
+ppl_build_test_data(opposite_fractional_halfline_box, _Topology, box,
                                [i(c(1/2), o(pinf)), i(o(minf), c(-1/2))]).
-ppl_build_test_data(test11, _Topology, box, [i(c(-4), c(1)), i(c(-1), c(1))]).
-ppl_build_test_data(test12, T, box, [i(c(0/2), o(pinf)), i(o(minf), c(1))]) :-
+ppl_build_test_data(bounded_rectangle_box, _Topology, box, [i(c(-4), c(1)), i(c(-1), c(1))]).
+ppl_build_test_data(opposite_unit_halfline_box, T, box, [i(c(0/2), o(pinf)), i(o(minf), c(1))]) :-
   \+ T == t_NNC_.
-ppl_build_test_data(test12, t_NNC_, box, [i(o(0/2), o(pinf)), i(o(minf), o(1))]).
+ppl_build_test_data(opposite_unit_halfline_box, t_NNC_, box, [i(o(0/2), o(pinf)), i(o(minf), o(1))]).

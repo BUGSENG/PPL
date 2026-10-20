@@ -16,7 +16,7 @@ schedule([Task|Tasks], Supertask) :-
   noOverlap(Task, Tasks),
   schedule(Tasks, Supertask).
 
-test1(S) :-
+schedule_three_unit_tasks_in_a_six_unit_horizon(S) :-
   schedule([task(0, 1), task(3, 1), task(S, 1)], task(0, 6)).
-test2(S) :-
+schedule_three_unequal_tasks_in_a_long_horizon(S) :-
   schedule([task(0, 28), task(70, 40), task(S, 35)], task(0, 240)).

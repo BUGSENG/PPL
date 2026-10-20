@@ -17,11 +17,11 @@ reconsult('sumto.clpq').
 sumto(X, 55).
 
 reconsult('schedule.clpq').
-test1(X).
+schedule_three_unit_tasks_in_a_six_unit_horizon(X).
 ;
 ;
 
-test2(X).
+schedule_three_unequal_tasks_in_a_long_horizon(X).
 ;
 ;
 

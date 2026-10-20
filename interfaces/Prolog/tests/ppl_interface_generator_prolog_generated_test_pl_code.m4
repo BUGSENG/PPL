@@ -217,7 +217,7 @@ m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s_code',
 `
 ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s_2_test :-
   (
-   member(TEST_DATA, [test00, test02, test03, test04, test05]),
+   member(TEST_DATA, [zero_dimensional_empty, zero_dimensional_universe, one_dimensional_universe, positive_unit_singleton, negative_unit_singleton]),
    (
     ppl_build_test_data(TEST_DATA, t_@TOPOLOGY@,
                         @BUILD_REPRESENT@s, RS1),
@@ -297,13 +297,13 @@ m4_define(`ppl_@CLASS@_@DIMENSION@_code',
 `
 ppl_@CLASS@_@DIMENSION@_2_test :-
   (
-   choose_test(TEST_DATA, Space_Dim), TEST_DATA \= test07,
+   choose_test(TEST_DATA, Space_Dim), TEST_DATA \= lower_unbounded_interval_or_even_lattice,
     (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
      \+ppl_@CLASS@_@DIMENSION@(PS, 3),
      ppl_@CLASS@_@DIMENSION@(PS, Dim),
      ppl_dimension_test_data(TEST_DATA, @DIMENSION@, Dim1),
-     ((TEST_DATA == test05, @DIMENSION@ == affine_dimension)
+     ((TEST_DATA == negative_unit_singleton, @DIMENSION@ == affine_dimension)
      ->
        true
      ;
@@ -464,7 +464,7 @@ m4_define(`ppl_new_@CLASS@_iterator_from_iterator_code',
 `
 ppl_new_@CLASS@_iterator_from_iterator_2_test :-
   (
-   TEST_DATA = test06, TEST_DATA1 = test07,
+   TEST_DATA = upper_unbounded_interval_or_unit_lattice, TEST_DATA1 = lower_unbounded_interval_or_even_lattice,
    ppl_build_test_data(TEST_DATA, t_@DISJUNCT_TOPOLOGY@, @CONSTRAINER@s, RS),
    ppl_build_test_data(TEST_DATA1, t_@DISJUNCT_TOPOLOGY@, @CONSTRAINER@s, RS1),
    (
@@ -490,7 +490,7 @@ m4_define(`ppl_@CLASS@_drop_disjunct_code',
 `
 ppl_@CLASS@_drop_disjunct_2_test :-
   (
-   TEST_DATA = test06, TEST_DATA1 = test07,
+   TEST_DATA = upper_unbounded_interval_or_unit_lattice, TEST_DATA1 = lower_unbounded_interval_or_even_lattice,
    ppl_build_test_data(TEST_DATA, t_@DISJUNCT_TOPOLOGY@, @CONSTRAINER@s, RS),
    ppl_build_test_data(TEST_DATA1, t_@DISJUNCT_TOPOLOGY@, @CONSTRAINER@s, RS1),
    (
@@ -522,7 +522,7 @@ m4_define(`ppl_@CLASS@_drop_disjuncts_code',
 `
 ppl_@CLASS@_drop_disjuncts_3_test :-
   (
-   TEST_DATA = test06, TEST_DATA1 = test07,
+   TEST_DATA = upper_unbounded_interval_or_unit_lattice, TEST_DATA1 = lower_unbounded_interval_or_even_lattice,
    ppl_build_test_data(TEST_DATA, t_@DISJUNCT_TOPOLOGY@, @CONSTRAINER@s, RS),
    ppl_build_test_data(TEST_DATA1, t_@DISJUNCT_TOPOLOGY@, @CONSTRAINER@s, RS1),
    (
@@ -560,10 +560,10 @@ ppl_@CLASS@_get_disjunct_2_test :-
    all_tests(Space_Dim, Tests),
    (
      clean_ppl_new_@CLASS@_from_space_dimension(Space_Dim, empty, PPS),
-     ppl_@CLASS@_get_disjunct_2_test1(PPS, Tests),
+     ppl_@CLASS@_add_fixture_disjuncts(PPS, Tests),
      ppl_@CLASS@_begin_iterator(PPS, It),
      ppl_@CLASS@_end_iterator(PPS, It_end),
-     ppl_@CLASS@_get_disjunct_2_test2(PPS, It, It_end, Space_Dim),
+     ppl_@CLASS@_check_disjunct_iterator_range(PPS, It, It_end, Space_Dim),
      ppl_@CLASS@_OK(PPS),
      ppl_delete_@CLASS@_iterator(It),
      ppl_delete_@CLASS@_iterator(It_end),
@@ -572,18 +572,18 @@ ppl_@CLASS@_get_disjunct_2_test :-
      fail ; true)
   ).
 
-ppl_@CLASS@_get_disjunct_2_test1(_, []).
-ppl_@CLASS@_get_disjunct_2_test1(PPS, [Test|Tests]) :-
+ppl_@CLASS@_add_fixture_disjuncts(_, []).
+ppl_@CLASS@_add_fixture_disjuncts(PPS, [Test|Tests]) :-
   (
    ppl_build_test_data(Test, t_@DISJUNCT_TOPOLOGY@, @CONSTRAINER@s, RS),
    clean_ppl_new_@DISJUNCT_TOPOLOGY@@DISJUNCT@_from_@CONSTRAINER@s(RS, PS),
    ppl_@CLASS@_add_disjunct(PPS, PS),
    ppl_delete_@DISJUNCT@(PS),
-   ppl_@CLASS@_get_disjunct_2_test1(PPS, Tests),
+   ppl_@CLASS@_add_fixture_disjuncts(PPS, Tests),
    !
   ).
 
-ppl_@CLASS@_get_disjunct_2_test2(PPS, It, It_end, Space_Dim) :-
+ppl_@CLASS@_check_disjunct_iterator_range(PPS, It, It_end, Space_Dim) :-
   (
    (ppl_@CLASS@_iterator_equals_iterator(It, It_end)
    ->
@@ -594,7 +594,7 @@ ppl_@CLASS@_get_disjunct_2_test2(PPS, It, It_end, Space_Dim) :-
      ppl_@DISJUNCT@_OK(PS),
      ppl_@DISJUNCT@_space_dimension(PS, D),
      D = Space_Dim,
-     ppl_@CLASS@_get_disjunct_2_test2(PPS, It, It_end, Space_Dim)
+     ppl_@CLASS@_check_disjunct_iterator_range(PPS, It, It_end, Space_Dim)
    )
   ).
 
@@ -689,8 +689,8 @@ m4_define(`ppl_@CLASS@_@SIMPLIFY@_code',
 ppl_@CLASS@_@SIMPLIFY@_1_test :-
   (
    choose_test(TEST_DATA, Space_Dim),
-   TEST_DATA = test04,
-   \+ TEST_DATA = test00, \+ TEST_DATA = test02,
+   TEST_DATA = positive_unit_singleton,
+   \+ TEST_DATA = zero_dimensional_empty, \+ TEST_DATA = zero_dimensional_universe,
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS1, Space_Dim),
@@ -715,7 +715,7 @@ m4_define(`ppl_@CLASS@_unconstrain_space_dimensions_code',
 ppl_@CLASS@_unconstrain_space_dimensions_2_test :-
   (
    choose_test(TEST_DATA, Space_Dim),
-   \+ TEST_DATA = test00, \+ TEST_DATA = test02,
+   \+ TEST_DATA = zero_dimensional_empty, \+ TEST_DATA = zero_dimensional_universe,
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS1, Space_Dim),
@@ -753,7 +753,7 @@ m4_define(`ppl_@CLASS@_unconstrain_space_dimension_code',
 ppl_@CLASS@_unconstrain_space_dimension_2_test :-
   (
    choose_test(TEST_DATA, Space_Dim),
-   \+ TEST_DATA = test00, \+ TEST_DATA = test02,
+   \+ TEST_DATA = zero_dimensional_empty, \+ TEST_DATA = zero_dimensional_universe,
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS1, Space_Dim),
@@ -779,7 +779,7 @@ m4_define(`ppl_@CLASS@_constrains_code',
 ppl_@CLASS@_constrains_2_test :-
   (
    choose_test(TEST_DATA, Space_Dim),
-   \+ TEST_DATA = test00, \+ TEST_DATA = test02,
+   \+ TEST_DATA = zero_dimensional_empty, \+ TEST_DATA = zero_dimensional_universe,
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS1, Space_Dim),
@@ -803,7 +803,7 @@ m4_define(`ppl_@CLASS@_bounds_from_@ABOVEBELOW@_code',
 ppl_@CLASS@_bounds_from_@ABOVEBELOW@_2_test :-
   (
    choose_test(TEST_DATA, Space_Dim),
-   TEST_DATA \= test05,
+   TEST_DATA \= negative_unit_singleton,
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
      ((
@@ -981,23 +981,23 @@ ppl_@CLASS@_@COMPARISON@_@CLASS@_2_test :-
 
 m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@_code',
 `
-:- discontiguous(ppl_@CLASS@_add_@CLASS_REPRESENT@_2_test1/3).
+:- discontiguous(ppl_@CLASS@_add_@CLASS_REPRESENT@_individually_and_compare_with_batch/3).
 
 ppl_@CLASS@_add_@CLASS_REPRESENT@_2_test :-
   (
-   member(TEST_DATA, [test00, test02, test03, test04, test05]),
+   member(TEST_DATA, [zero_dimensional_empty, zero_dimensional_universe, one_dimensional_universe, positive_unit_singleton, negative_unit_singleton]),
    choose_test(TEST_DATA, Space_Dim),
    ppl_build_test_data(TEST_DATA, t_@TOPOLOGY@, @CLASS_REPRESENT@s, RS),
    ppl_initial_test_system(@CLASS_REPRESENT@, U_or_E),
    ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(Space_Dim, U_or_E, PS),
    ppl_@CLASS@_add_@CLASS_REPRESENT@s(PS, RS),
    ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(Space_Dim, U_or_E, PS1),
-   (ppl_@CLASS@_add_@CLASS_REPRESENT@_2_test1(PS, PS1, RS)
+   (ppl_@CLASS@_add_@CLASS_REPRESENT@_individually_and_compare_with_batch(PS, PS1, RS)
    ->
      fail ; true)
   ).
 
-ppl_@CLASS@_add_@CLASS_REPRESENT@_2_test1(PS, PS1, []) :-
+ppl_@CLASS@_add_@CLASS_REPRESENT@_individually_and_compare_with_batch(PS, PS1, []) :-
   (
    (predicate_exists(ppl_@CLASS@_equals_@CLASS@)
       ->
@@ -1008,10 +1008,10 @@ ppl_@CLASS@_add_@CLASS_REPRESENT@_2_test1(PS, PS1, []) :-
    ppl_delete_@CLASS@(PS),
    ppl_delete_@CLASS@(PS1)
   ).
-ppl_@CLASS@_add_@CLASS_REPRESENT@_2_test1(PS, PS1, [R | RS]) :-
+ppl_@CLASS@_add_@CLASS_REPRESENT@_individually_and_compare_with_batch(PS, PS1, [R | RS]) :-
   (
      ppl_@CLASS@_add_@CLASS_REPRESENT@(PS1, R),
-     ppl_@CLASS@_add_@CLASS_REPRESENT@_2_test1(PS, PS1, RS)
+     ppl_@CLASS@_add_@CLASS_REPRESENT@_individually_and_compare_with_batch(PS, PS1, RS)
   ).
 
 ')
@@ -1020,8 +1020,8 @@ m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@s_code',
 `
 ppl_@CLASS@_add_@CLASS_REPRESENT@s_2_test :-
   (
-   member(TEST_DATA1, [test00, test02, test03, test04, test05]),
-   member(TEST_DATA2, [test00, test02, test03, test04, test05]),
+   member(TEST_DATA1, [zero_dimensional_empty, zero_dimensional_universe, one_dimensional_universe, positive_unit_singleton, negative_unit_singleton]),
+   member(TEST_DATA2, [zero_dimensional_empty, zero_dimensional_universe, one_dimensional_universe, positive_unit_singleton, negative_unit_singleton]),
    choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
    (
      ppl_build_test_data(TEST_DATA1, t_@TOPOLOGY@, @CLASS_REPRESENT@s, RS),
