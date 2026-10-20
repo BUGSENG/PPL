@@ -405,6 +405,126 @@ one_sided_interval_retains_infinite_grid_hyperplanes() {
   return true;
 }
 
+// Two affine congruences have a common plane exactly when a residue in
+// [0,lcm(m,n)) satisfies both. The interval below spans several full
+// periods, so it cannot make a consistent residue class empty or unique.
+bool
+check_affine_congruence_compatibility_table(bool sheared) {
+  const Variable A(0), B(1);
+  const Linear_Expression e = sheared ? 2*A - 3*B : A + 2*B;
+  for (int first_modulus : { 2, 3, 4, 5 }) {
+    for (int second_modulus : { 2, 3, 4, 5 }) {
+      int period = first_modulus;
+      while (period % second_modulus != 0) {
+        period += first_modulus;
+      }
+      for (int first_residue = -2; first_residue <= 2; ++first_residue) {
+        for (int second_residue = -2; second_residue <= 2;
+             ++second_residue) {
+          int residue = 0;
+          unsigned matches = 0;
+          for (int candidate = 0; candidate != period; ++candidate) {
+            if ((candidate - first_residue) % first_modulus == 0
+                && (candidate - second_residue) % second_modulus == 0) {
+              residue = candidate;
+              ++matches;
+            }
+          }
+          // Any two simultaneous residues differ by both moduli and hence
+          // by their least common multiple. This enumeration has at most one.
+          if (matches > 1) {
+            return false;
+          }
+          CGProduct product(2);
+          product.refine_with_constraint(e >= -2*period);
+          product.refine_with_constraint(e <= 2*period);
+          product.refine_with_congruence((e %= first_residue) / first_modulus);
+          product.refine_with_congruence((e %= second_residue)
+                                        / second_modulus);
+          Poly expected_poly(2, matches == 0 ? EMPTY : UNIVERSE);
+          Grid expected_grid(2, matches == 0 ? EMPTY : UNIVERSE);
+          if (matches != 0) {
+            expected_poly.add_constraint(e >= -2*period);
+            expected_poly.add_constraint(e <= 2*period);
+            expected_grid.add_congruence((e %= residue) / period);
+          }
+#ifdef REVERSED_TESTS
+          const Poly& poly = product.domain2();
+          const Grid& grid = product.domain1();
+#else
+          const Poly& poly = product.domain1();
+          const Grid& grid = product.domain2();
+#endif
+          if (!product.OK() || poly != expected_poly || grid != expected_grid) {
+            nout << "affine congruence compatibility: sheared=" << sheared
+                 << " first=" << first_residue << " modulo " << first_modulus
+                 << " second=" << second_residue << " modulo "
+                 << second_modulus << " matches=" << matches << std::endl;
+            print_constraints(poly, "*** actual strip ***");
+            print_constraints(expected_poly, "*** independent strip ***");
+            print_congruences(grid, "*** actual grid ***");
+            print_congruences(expected_grid, "*** enumerated residue grid ***");
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+affine_congruence_compatibility_matches_complete_residue_table() {
+  return check_affine_congruence_compatibility_table(false);
+}
+
+bool
+signed_shear_congruence_compatibility_matches_complete_residue_table() {
+  return check_affine_congruence_compatibility_table(true);
+}
+
+// Opposed bounds are inconsistent when the lower value is greater, or
+// equal with either endpoint open. A proper affine congruence alone is
+// nonempty, so emptiness originates in the polyhedral component here.
+bool
+incompatible_affine_bounds_smash_a_nonempty_congruence_grid() {
+  const Variable A(0), B(1);
+  for (bool sheared : { false, true }) {
+    const Linear_Expression e = sheared ? 2*A - 3*B : A + 2*B;
+    for (int cutoff : { -3, 0, 5 }) {
+      for (int gap : { 0, 1 }) {
+        for (bool lower_open : { false, true }) {
+          for (bool upper_open : { false, true }) {
+            if (gap == 0 && !lower_open && !upper_open) {
+              continue;
+            }
+            for (int modulus : { 2, 3 }) {
+              CGProduct product(2);
+              product.refine_with_congruence((e %= 1) / modulus);
+              product.refine_with_constraint(lower_open ? 2*e > cutoff
+                                                       : 2*e >= cutoff);
+              product.refine_with_constraint(upper_open ? 2*e < cutoff - gap
+                                                       : 2*e <= cutoff - gap);
+              const bool empty = product.domain1().is_empty()
+                && product.domain2().is_empty() && product.is_empty()
+                && product.OK();
+              if (!empty) {
+                nout << "incompatible affine bounds: sheared=" << sheared
+                     << " cutoff=" << cutoff << " gap=" << gap
+                     << " lower_open=" << lower_open
+                     << " upper_open=" << upper_open
+                     << " modulus=" << modulus << std::endl;
+                return false;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -421,4 +541,7 @@ BEGIN_MAIN
   DO_TEST(rational_unique_residue_is_not_rounded_to_integer);
   DO_TEST(one_open_endpoint_retains_two_grid_hyperplanes);
   DO_TEST(one_sided_interval_retains_infinite_grid_hyperplanes);
+  DO_TEST(affine_congruence_compatibility_matches_complete_residue_table);
+  DO_TEST(signed_shear_congruence_compatibility_matches_complete_residue_table);
+  DO_TEST(incompatible_affine_bounds_smash_a_nonempty_congruence_grid);
 END_MAIN
