@@ -58,6 +58,18 @@ adding inputs that merely repeat the same outcomes. Include public update
 histories when a deferred computation or cached answer changes the path.
 Use descriptive group names stating the behavior checked.
 
+For a larger batch, select complete operation families and check their
+cumulative outcome gains before adding further examples. An independent
+finite model can make a broad input matrix precise: interval endpoints
+and the open cells between them form a partition on which set operations
+can be checked by Boolean membership. Include empty sets, singleton
+endpoints, unbounded sets and supported infinity points. For quantified
+relations use the witness set's infimum, supremum and attainment; one
+sample point in an unbounded cell cannot decide an existential comparison.
+Arithmetic matrices should check finite and special operands in each
+position, supported rounding directions and documented result ownership.
+Keep a newly failing family separate while continuing independent families.
+
 Register each new program and its C++ source in the suite's Makefile.am.
 The Box, BD_Shape, Octagonal_Shape and Concrete_Expression runners select
 their configured numeric instances; preserve that selection rather than
