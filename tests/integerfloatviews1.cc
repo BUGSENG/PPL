@@ -312,6 +312,200 @@ raw_double_low_word_carry_and_restore_has_literal_signed_encodings() {
   return true;
 }
 
+// Comparisons at precision seams use exact rational values of the original
+// operands, not a comparison between two rounded copies.
+#if PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE \
+                            || PPL_SUPPORTED_LONG_DOUBLE)
+template <typename Raw>
+mpq_class seam_exact_value(const Raw& value) {
+  if constexpr (std::is_integral<Raw>::value)
+    return mpq_class(std::to_string(value));
+  else if constexpr (std::is_same<Raw, mpz_class>::value
+                     || std::is_same<Raw, mpq_class>::value)
+    return mpq_class(value);
+  else
+    return literal_native_rational(value);
+}
+
+template <typename Left, typename Right>
+bool precision_seam_comparison_cell(const Left& left, const Right& right) {
+  using L = Checked_Number<Left, Extended_Number_Policy>;
+  using R = Checked_Number<Right, Extended_Number_Policy>;
+  const L x(left, ROUND_NOT_NEEDED);
+  const R y(right, ROUND_NOT_NEEDED);
+  const mpq_class exact_x = seam_exact_value(left);
+  const mpq_class exact_y = seam_exact_value(right);
+  const bool eq = exact_x == exact_y, lt = exact_x < exact_y;
+  const bool gt = exact_x > exact_y;
+  const auto mode = fpu_get_rounding_direction();
+  if (equal(x, y) != eq || equal(y, x) != eq
+      || not_equal(x, y) != !eq || not_equal(y, x) != !eq
+      || less_than(x, y) != lt || less_than(y, x) != gt
+      || less_or_equal(x, y) != !gt || less_or_equal(y, x) != !lt
+      || greater_than(x, y) != gt || greater_than(y, x) != lt
+      || greater_or_equal(x, y) != !lt || greater_or_equal(y, x) != !gt
+      || seam_exact_value(x.raw_value()) != exact_x
+      || seam_exact_value(y.raw_value()) != exact_y
+      || fpu_get_rounding_direction() != mode) {
+    nout << "precision seam x=" << exact_x << " y=" << exact_y << '\n';
+    return false;
+  }
+  return true;
+}
+
+template <typename Native, typename Integer>
+bool native_integer_precision_seams() {
+  constexpr int precision = std::numeric_limits<Native>::digits;
+  if constexpr (std::numeric_limits<Native>::radix != 2
+                || precision + 3 >= std::numeric_limits<Integer>::digits
+                || std::numeric_limits<Native>::max_exponent <= precision + 2)
+    return true;
+  else {
+    const Integer power = Integer(1) << precision;
+    const Native center = std::ldexp(Native(1), precision);
+    const std::array<Native, 5> floats = {{center - Native(4), center - Native(1),
+      center, center + Native(2), center + Native(4)}};
+    const std::array<Integer, 7> integers = {{power - Integer(3),
+      power - Integer(1), power, power + Integer(1), power + Integer(2),
+      power + Integer(3), power + Integer(5)}};
+    for (Native f : floats)
+      for (Integer i : integers) {
+        if (!precision_seam_comparison_cell(f, i)) return false;
+        if constexpr (std::numeric_limits<Integer>::is_signed)
+          if (!precision_seam_comparison_cell(-f, Integer(-i))) return false;
+      }
+    return true;
+  }
+}
+
+template <typename Native>
+bool gmp_integer_precision_seams() {
+  if constexpr (std::numeric_limits<Native>::radix != 2)
+    return true;
+  else {
+    for (int extra : {0, 5, 31}) {
+      const int exponent = std::numeric_limits<Native>::digits + extra;
+      if (exponent + 2 >= std::numeric_limits<Native>::max_exponent) continue;
+      const Native center = std::ldexp(Native(1), exponent);
+      const Native previous = std::nextafter(center, Native(0));
+      const Native following = std::nextafter(center,
+                                      std::numeric_limits<Native>::infinity());
+      const mpz_class power = mpz_class(1) << static_cast<unsigned>(exponent);
+      const std::array<mpz_class, 7> integers = {{power - 3, power - 1, power,
+                                                power + 1, power + 2,
+                                                power + 3, power + 5}};
+      for (Native f : {previous, center, following})
+        for (const mpz_class& i : integers)
+          if (!precision_seam_comparison_cell(f, i)
+              || !precision_seam_comparison_cell(-f, mpz_class(-i))) return false;
+    }
+    return true;
+  }
+}
+
+template <typename Native>
+bool rational_floating_precision_seams() {
+  if constexpr (std::numeric_limits<Native>::radix != 2)
+    return true;
+  else {
+    const Native one = Native(1);
+    const std::array<Native, 5> natives = {{Native(0),
+      std::nextafter(one, Native(0)), one,
+      std::nextafter(one, std::numeric_limits<Native>::infinity()), Native(2)}};
+    mpz_class denominator = mpz_class(1)
+      << static_cast<unsigned>(std::numeric_limits<Native>::digits + 2);
+    const std::array<mpq_class, 8> rationals = {{mpq_class(0), mpq_class(1, 3),
+      mpq_class(2, 3), mpq_class(1), mpq_class(4, 3),
+      mpq_class(denominator - 1, denominator),
+      mpq_class(denominator + 1, denominator), mpq_class(2)}};
+    for (Native f : natives)
+      for (const mpq_class& q : rationals)
+        if (!precision_seam_comparison_cell(f, q)
+            || !precision_seam_comparison_cell(-f, mpq_class(-q))) return false;
+    return true;
+  }
+}
+
+template <typename Narrow, typename Wide>
+bool native_cross_precision_seams() {
+  if constexpr (std::numeric_limits<Narrow>::radix != 2
+                || std::numeric_limits<Wide>::radix != 2
+                || std::numeric_limits<Narrow>::digits
+                   >= std::numeric_limits<Wide>::digits)
+    return true;
+  else {
+    const Wide unit = std::ldexp(Wide(1), -std::numeric_limits<Narrow>::digits);
+    const std::array<Wide, 5> wider = {{Wide(1) - unit, Wide(1),
+      Wide(1) + unit, Wide(1) + Wide(2)*unit, Wide(1) + Wide(3)*unit}};
+    const std::array<Narrow, 3> narrower = {{
+      std::nextafter(Narrow(1), Narrow(0)), Narrow(1),
+      std::nextafter(Narrow(1), std::numeric_limits<Narrow>::infinity())}};
+    for (Narrow x : narrower)
+      for (Wide y : wider)
+        if (!precision_seam_comparison_cell(x, y)
+            || !precision_seam_comparison_cell(-x, -y)) return false;
+    return true;
+  }
+}
+#endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+
+bool signed_integer_and_native_float_comparisons_at_precision_seams() {
+  bool good = true;
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+  good = native_integer_precision_seams<float, long long>() && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+  good = native_integer_precision_seams<double, long long>() && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+  return good;
+}
+bool unsigned_integer_and_native_float_comparisons_at_precision_seams() {
+  bool good = true;
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+  good = native_integer_precision_seams<float, unsigned long long>() && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+  good = native_integer_precision_seams<double, unsigned long long>() && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+  return good;
+}
+bool gmp_integer_and_native_float_comparisons_at_precision_seams() {
+  bool good = true;
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+  good = gmp_integer_precision_seams<float>() && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+  good = gmp_integer_precision_seams<double>() && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_LONG_DOUBLE
+  good = gmp_integer_precision_seams<long double>() && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_LONG_DOUBLE
+  return good;
+}
+bool rational_and_native_float_comparisons_at_precision_seams() {
+  bool good = true;
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+  good = rational_floating_precision_seams<float>() && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+  good = rational_floating_precision_seams<double>() && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_LONG_DOUBLE
+  good = rational_floating_precision_seams<long double>() && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_LONG_DOUBLE
+  return good;
+}
+bool native_cross_precision_comparisons_at_representable_neighbors() {
+  bool good = true;
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_DOUBLE
+  good = native_cross_precision_seams<float, double>() && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_DOUBLE
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE && PPL_SUPPORTED_LONG_DOUBLE
+  good = native_cross_precision_seams<double, long double>() && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE && PPL_SUPPORTED_LONG_DOUBLE
+  return good;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -322,4 +516,9 @@ BEGIN_MAIN
   DO_TEST(unsigned_full_width_native_integer_conversions);
   DO_TEST(free_checked_raw_views_stay_bound_to_their_live_owner);
   DO_TEST(raw_double_low_word_carry_and_restore_has_literal_signed_encodings);
+  DO_TEST(signed_integer_and_native_float_comparisons_at_precision_seams);
+  DO_TEST(unsigned_integer_and_native_float_comparisons_at_precision_seams);
+  DO_TEST(gmp_integer_and_native_float_comparisons_at_precision_seams);
+  DO_TEST(rational_and_native_float_comparisons_at_precision_seams);
+  DO_TEST(native_cross_precision_comparisons_at_representable_neighbors);
 END_MAIN
