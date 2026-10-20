@@ -263,6 +263,351 @@ bool nonfloating_inexact_helpers_leave_native_flags_untouched() {
 #endif // PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG && defined(FE_INEXACT)
 }
 
+// Exact small-value models keep every mathematical result within the native
+// destination's range. The residue oracle uses floor division in GMP, rather
+// than the bit masks or fmod implementation under test.
+mpq_class small_canonical_fraction(int numerator, int denominator) {
+  mpq_class value(numerator, denominator);
+  value.canonicalize();
+  return value;
+}
+
+mpq_class residue_model(const mpq_class& value, unsigned exponent,
+                        bool centered) {
+  mpz_class modulus(1);
+  modulus <<= exponent;
+  const mpq_class scaled = value / modulus;
+  mpz_class quotient;
+  mpz_fdiv_q(quotient.get_mpz_t(), scaled.get_num_mpz_t(),
+              scaled.get_den_mpz_t());
+  mpq_class result = value - quotient*modulus;
+  if (centered && 2*result >= modulus)
+    result -= modulus;
+  return result;
+}
+
+template <typename Raw>
+bool finite_integer_residues(bool centered, bool unsigned_source) {
+  using Number = Checked_Number<Raw, Check_Overflow_Policy<Raw>>;
+  for (int value = unsigned_source ? 0 : -19; value <= 19; ++value) {
+    Number source;
+    if (assign_r(source, Raw(value), ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    for (unsigned exponent : {0U, 1U, 2U, 3U, 5U}) {
+      const mpq_class expected = residue_model(mpq_class(value), exponent,
+                                               centered);
+      Number output, alias(source);
+      const Result status = centered
+        ? smod_2exp_assign_r(output, source, exponent, ROUND_UP)
+        : umod_2exp_assign_r(output, source, exponent, ROUND_UP);
+      const Result alias_status = centered
+        ? smod_2exp_assign_r(alias, alias, exponent, ROUND_UP)
+        : umod_2exp_assign_r(alias, alias, exponent, ROUND_UP);
+      const bool negative_unsigned = unsigned_source && expected < 0;
+      const Result expected_status = negative_unsigned ? V_LT_INF : V_EQ;
+      const Raw expected_value = negative_unsigned
+        ? Raw(0) : Raw(expected.get_num().get_si());
+      if (status != expected_status || alias_status != expected_status
+          || output.raw_value() != expected_value
+          || alias.raw_value() != expected_value
+          || source.raw_value() != Raw(value)) {
+        nout << "integer residue: value=" << value << ", exponent="
+             << exponent << ", centered=" << centered << ", unsigned="
+             << unsigned_source << ", exact=" << expected
+             << ", status=" << status << '\n';
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool signed_native_unsigned_residues_match_literal_floor_remainders() {
+  return finite_integer_residues<signed char>(false, false)
+    && finite_integer_residues<short>(false, false)
+    && finite_integer_residues<int>(false, false)
+    && finite_integer_residues<long>(false, false)
+    && finite_integer_residues<long long>(false, false);
+}
+bool signed_native_centered_residues_match_half_open_periods() {
+  return finite_integer_residues<signed char>(true, false)
+    && finite_integer_residues<short>(true, false)
+    && finite_integer_residues<int>(true, false)
+    && finite_integer_residues<long>(true, false)
+    && finite_integer_residues<long long>(true, false);
+}
+bool unsigned_native_unsigned_residues_match_literal_floor_remainders() {
+  return finite_integer_residues<unsigned char>(false, true)
+    && finite_integer_residues<unsigned short>(false, true)
+    && finite_integer_residues<unsigned int>(false, true)
+    && finite_integer_residues<unsigned long>(false, true)
+    && finite_integer_residues<unsigned long long>(false, true);
+}
+bool unsigned_centered_residues_round_negative_values_up_to_zero() {
+  return finite_integer_residues<unsigned char>(true, true)
+    && finite_integer_residues<unsigned short>(true, true)
+    && finite_integer_residues<unsigned int>(true, true)
+    && finite_integer_residues<unsigned long>(true, true)
+    && finite_integer_residues<unsigned long long>(true, true);
+}
+
+bool gmp_residue_matrix(bool rational, bool centered) {
+  for (int numerator = -19; numerator <= 19; ++numerator) {
+    for (int denominator : {1, 3, 4, 5}) {
+      if (!rational && denominator != 1)
+        continue;
+      const mpq_class expected_source = small_canonical_fraction(numerator, denominator);
+      // The rational matrix uses non-unit moduli. The unit-modulus contract
+      // is independently exercised by the integer and native-dyadic lanes.
+      for (unsigned exponent : {1U, 2U, 3U, 5U}) {
+        const mpq_class expected = residue_model(expected_source, exponent,
+                                                 centered);
+        if (rational) {
+          mpq_class source(expected_source), output, alias(source);
+          const Result status = centered
+            ? smod_2exp_assign_r(output, source, exponent, ROUND_CHECK)
+            : umod_2exp_assign_r(output, source, exponent, ROUND_CHECK);
+          const Result alias_status = centered
+            ? smod_2exp_assign_r(alias, alias, exponent, ROUND_CHECK)
+            : umod_2exp_assign_r(alias, alias, exponent, ROUND_CHECK);
+          if (status != V_EQ || alias_status != V_EQ || output != expected
+              || alias != expected || source != expected_source)
+            return false;
+        }
+        else {
+          mpz_class source(numerator), output, alias(source);
+          const Result status = centered
+            ? smod_2exp_assign_r(output, source, exponent, ROUND_CHECK)
+            : umod_2exp_assign_r(output, source, exponent, ROUND_CHECK);
+          const Result alias_status = centered
+            ? smod_2exp_assign_r(alias, alias, exponent, ROUND_CHECK)
+            : umod_2exp_assign_r(alias, alias, exponent, ROUND_CHECK);
+          if (status != V_EQ || alias_status != V_EQ
+              || output != expected.get_num() || alias != expected.get_num()
+              || source != numerator)
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+bool gmp_integer_unsigned_residues_preserve_alias_and_source() {
+  return gmp_residue_matrix(false, false);
+}
+bool gmp_integer_centered_residues_preserve_alias_and_source() {
+  return gmp_residue_matrix(false, true);
+}
+bool rational_unsigned_residues_match_exact_fractional_periods() {
+  return gmp_residue_matrix(true, false);
+}
+bool rational_centered_residues_match_exact_fractional_periods() {
+  return gmp_residue_matrix(true, true);
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+template <typename Raw>
+bool native_dyadic_residue_matrix(bool centered) {
+  Environment_Guard environment;
+  if (!environment.valid()) return false;
+  for (int numerator = -19; numerator <= 19; ++numerator) {
+    const Raw literal = Raw(numerator)/Raw(4);
+    for (unsigned exponent : {0U, 1U, 2U, 3U, 5U}) {
+      const mpq_class expected = residue_model(small_canonical_fraction(numerator, 4),
+                                               exponent, centered);
+      const Raw expected_value = Raw(expected.get_num().get_si())
+        / Raw(expected.get_den().get_si());
+      Raw output(17), alias(literal);
+      const Result status = centered
+        ? smod_2exp_assign_r(output, literal, exponent, ROUND_CHECK)
+        : umod_2exp_assign_r(output, literal, exponent, ROUND_CHECK);
+      const Result alias_status = centered
+        ? smod_2exp_assign_r(alias, alias, exponent, ROUND_CHECK)
+        : umod_2exp_assign_r(alias, alias, exponent, ROUND_CHECK);
+      if (status != V_EQ || alias_status != V_EQ || output != expected_value
+          || alias != expected_value)
+        return false;
+    }
+  }
+  return true;
+}
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+bool supported_dyadic_residues(bool centered) {
+  bool good = true;
+#if PPL_SUPPORTED_FLOAT
+  good = native_dyadic_residue_matrix<float>(centered) && good;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  good = native_dyadic_residue_matrix<double>(centered) && good;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  good = native_dyadic_residue_matrix<long double>(centered) && good;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return good;
+}
+bool native_dyadic_unsigned_residues_match_exact_quarter_points() {
+  return supported_dyadic_residues(false);
+}
+bool native_dyadic_centered_residues_match_exact_quarter_points() {
+  return supported_dyadic_residues(true);
+}
+
+template <typename Raw>
+bool extended_modulus_causes() {
+  using Number = Checked_Number<Raw, Debug_WRD_Extended_Number_Policy>;
+  for (int kind : {-1, 0, 1}) {
+    Number source;
+    const Result initial = kind < 0
+      ? assign_r(source, MINUS_INFINITY, ROUND_IGNORE)
+      : kind > 0 ? assign_r(source, PLUS_INFINITY, ROUND_IGNORE)
+                 : assign_r(source, NOT_A_NUMBER, ROUND_IGNORE);
+    if (!result_representable(initial)) return false;
+    for (unsigned exponent : {0U, 1U, 5U}) {
+      for (bool centered : {false, true}) {
+        Number output;
+        const Result status = centered
+          ? smod_2exp_assign_r(output, source, exponent, ROUND_CHECK)
+          : umod_2exp_assign_r(output, source, exponent, ROUND_CHECK);
+        // Only the status is read after an undefined modulus. Rational NaN
+        // status semantics are a separate held question and are excluded.
+        if (status != (kind == 0 ? V_NAN : V_INF_MOD)
+            || (kind == 0 ? !is_not_a_number(source)
+                          : infinity_sign(source) != kind))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+bool checked_integer_dyadic_moduli_report_nonfinite_causes() {
+  return extended_modulus_causes<int>() && extended_modulus_causes<mpz_class>();
+}
+bool checked_native_dyadic_moduli_report_nonfinite_causes() {
+  bool good = true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  Environment_Guard environment;
+  if (!environment.valid()) return false;
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#if PPL_SUPPORTED_FLOAT
+  good = extended_modulus_causes<float>() && good;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  good = extended_modulus_causes<double>() && good;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  good = extended_modulus_causes<long double>() && good;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return good;
+}
+
+bool rational_binary_scaling_matches_literal_affine_operations() {
+  for (int numerator = -19; numerator <= 19; ++numerator) {
+    const mpq_class source = small_canonical_fraction(numerator, 3);
+    for (unsigned exponent : {0U, 1U, 3U, 5U}) {
+      mpz_class power(1);
+      power <<= exponent;
+      for (unsigned operation = 0; operation != 4; ++operation) {
+        const mpq_class expected = operation == 0 ? mpq_class(source + power)
+          : operation == 1 ? mpq_class(source - power)
+          : operation == 2 ? mpq_class(source * power)
+                           : mpq_class(source / power);
+        mpq_class output, alias(source);
+        Result status, alias_status;
+        switch (operation) {
+        case 0:
+          status = add_2exp_assign_r(output, source, exponent, ROUND_CHECK);
+          alias_status = add_2exp_assign_r(alias, alias, exponent, ROUND_CHECK);
+          break;
+        case 1:
+          status = sub_2exp_assign_r(output, source, exponent, ROUND_CHECK);
+          alias_status = sub_2exp_assign_r(alias, alias, exponent, ROUND_CHECK);
+          break;
+        case 2:
+          status = mul_2exp_assign_r(output, source, exponent, ROUND_CHECK);
+          alias_status = mul_2exp_assign_r(alias, alias, exponent, ROUND_CHECK);
+          break;
+        default:
+          status = div_2exp_assign_r(output, source, exponent, ROUND_CHECK);
+          alias_status = div_2exp_assign_r(alias, alias, exponent, ROUND_CHECK);
+        }
+        if (status != V_EQ || alias_status != V_EQ || output != expected
+            || alias != expected || source != small_canonical_fraction(numerator, 3))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename Raw>
+bool integer_dyadic_division_matrix(bool unsigned_source, bool wide_exponent) {
+  using Number = Checked_Number<Raw, Check_Overflow_Policy<Raw>>;
+  const unsigned width = std::numeric_limits<Raw>::digits
+    + (std::numeric_limits<Raw>::is_signed ? 1U : 0U);
+  for (int value = unsigned_source ? 0 : -19; value <= 19; ++value) {
+    for (unsigned exponent : {wide_exponent ? width : 0U,
+                               wide_exponent ? width + 1 : 1U,
+                               wide_exponent ? width + 7 : 5U}) {
+      mpz_class power(1); power <<= exponent;
+      const mpq_class exact(mpq_class(value)/power);
+      for (bool upward : {false, true}) {
+        mpz_class rounded;
+        if (upward)
+          mpz_cdiv_q(rounded.get_mpz_t(), exact.get_num_mpz_t(),
+                       exact.get_den_mpz_t());
+        else
+          mpz_fdiv_q(rounded.get_mpz_t(), exact.get_num_mpz_t(),
+                       exact.get_den_mpz_t());
+        const Rounding_Dir direction = upward ? ROUND_UP : ROUND_DOWN;
+        const Result expected_status = exact == rounded ? V_EQ
+          : upward ? V_LT : V_GT;
+        Number source, output;
+        if (assign_r(source, Raw(value), ROUND_NOT_NEEDED) != V_EQ)
+          return false;
+        Number alias(source);
+        const Result status = div_2exp_assign_r(output, source, exponent,
+                                                direction);
+        const Result alias_status = div_2exp_assign_r(alias, alias, exponent,
+                                                      direction);
+        if (status != expected_status || alias_status != expected_status
+            || output.raw_value() != Raw(rounded.get_si())
+            || alias.raw_value() != Raw(rounded.get_si())
+            || source.raw_value() != Raw(value))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+bool signed_native_dyadic_division_matches_floor_and_ceiling() {
+  return integer_dyadic_division_matrix<signed char>(false, false)
+    && integer_dyadic_division_matrix<short>(false, false)
+    && integer_dyadic_division_matrix<int>(false, false)
+    && integer_dyadic_division_matrix<long>(false, false)
+    && integer_dyadic_division_matrix<long long>(false, false);
+}
+bool signed_native_wide_dyadic_division_preserves_directed_unit_bounds() {
+  return integer_dyadic_division_matrix<signed char>(false, true)
+    && integer_dyadic_division_matrix<short>(false, true)
+    && integer_dyadic_division_matrix<int>(false, true)
+    && integer_dyadic_division_matrix<long>(false, true)
+    && integer_dyadic_division_matrix<long long>(false, true);
+}
+bool unsigned_native_dyadic_division_matches_floor_and_ceiling() {
+  return integer_dyadic_division_matrix<unsigned char>(true, false)
+    && integer_dyadic_division_matrix<unsigned short>(true, false)
+    && integer_dyadic_division_matrix<unsigned int>(true, false)
+    && integer_dyadic_division_matrix<unsigned long>(true, false)
+    && integer_dyadic_division_matrix<unsigned long long>(true, false);
+}
+bool unsigned_native_wide_dyadic_division_preserves_directed_unit_bounds() {
+  return integer_dyadic_division_matrix<unsigned char>(true, true)
+    && integer_dyadic_division_matrix<unsigned short>(true, true)
+    && integer_dyadic_division_matrix<unsigned int>(true, true)
+    && integer_dyadic_division_matrix<unsigned long>(true, true)
+    && integer_dyadic_division_matrix<unsigned long long>(true, true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -277,4 +622,21 @@ BEGIN_MAIN
   DO_TEST(signed_zero_remainders_report_the_modulus_cause);
   DO_TEST(signed_remainders_recover_after_zero_denominator);
   DO_TEST(nonfloating_inexact_helpers_leave_native_flags_untouched);
+  DO_TEST(signed_native_unsigned_residues_match_literal_floor_remainders);
+  DO_TEST(signed_native_centered_residues_match_half_open_periods);
+  DO_TEST(unsigned_native_unsigned_residues_match_literal_floor_remainders);
+  DO_TEST(unsigned_centered_residues_round_negative_values_up_to_zero);
+  DO_TEST(gmp_integer_unsigned_residues_preserve_alias_and_source);
+  DO_TEST(gmp_integer_centered_residues_preserve_alias_and_source);
+  DO_TEST(rational_unsigned_residues_match_exact_fractional_periods);
+  DO_TEST(rational_centered_residues_match_exact_fractional_periods);
+  DO_TEST(native_dyadic_unsigned_residues_match_exact_quarter_points);
+  DO_TEST(native_dyadic_centered_residues_match_exact_quarter_points);
+  DO_TEST(checked_integer_dyadic_moduli_report_nonfinite_causes);
+  DO_TEST(checked_native_dyadic_moduli_report_nonfinite_causes);
+  DO_TEST(rational_binary_scaling_matches_literal_affine_operations);
+  DO_TEST(signed_native_dyadic_division_matches_floor_and_ceiling);
+  DO_TEST(signed_native_wide_dyadic_division_preserves_directed_unit_bounds);
+  DO_TEST(unsigned_native_dyadic_division_matches_floor_and_ceiling);
+  DO_TEST(unsigned_native_wide_dyadic_division_preserves_directed_unit_bounds);
 END_MAIN
