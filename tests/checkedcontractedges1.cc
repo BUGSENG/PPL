@@ -951,6 +951,264 @@ bool checked_rational_and_native_floats_compare_finite_and_special_values() {
   return good;
 }
 
+// Native endpoints are ordinary integers in a transparent source, even when
+// the same bit pattern is reserved by an extended destination.  Compute the
+// exact input and public destination limits in GMP, before selecting a bound.
+template <typename T>
+mpz_class
+conversion_literal(T value) {
+  return mpz_class(std::to_string(value));
+}
+
+template <typename T>
+T
+native_from_conversion_literal(const mpz_class &value) {
+  if constexpr (std::numeric_limits<T>::is_signed)
+    return static_cast<T>(std::stoll(value.get_str()));
+  else
+    return static_cast<T>(std::stoull(value.get_str()));
+}
+
+template <typename Number>
+mpz_class
+finite_conversion_lower() {
+  return conversion_literal(std::numeric_limits<Number>::min().raw_value());
+}
+
+template <typename Number>
+mpz_class
+finite_conversion_upper() {
+  return conversion_literal(std::numeric_limits<Number>::max().raw_value());
+}
+
+template <typename Output>
+bool
+directed_integer_conversion_matches(const Output &output, Result result,
+                                    const mpz_class &value,
+                                    const mpz_class &lower,
+                                    const mpz_class &upper,
+                                    Rounding_Dir direction) {
+  if (value >= lower && value <= upper)
+    return result == V_EQ && result_class(output.classify()) == VC_NORMAL &&
+           conversion_literal(output.raw_value()) == value;
+  const bool negative = value < lower;
+  const bool inward = negative ? round_up(direction) : round_down(direction);
+  if (inward)
+    return result == (negative ? V_LT_INF : V_GT_SUP) &&
+           result_class(output.classify()) == VC_NORMAL &&
+           conversion_literal(output.raw_value()) ==
+             (negative ? lower : upper);
+  Result expected = negative ? V_GT_MINUS_INFINITY : V_LT_PLUS_INFINITY;
+  if constexpr (std::numeric_limits<Output>::has_infinity)
+    return result == expected && infinity_sign(output) == (negative ? -1 : 1);
+  else {
+    // No output access follows an unrepresentable result.
+    expected = expected | V_UNREPRESENTABLE;
+    return result == expected;
+  }
+}
+
+template <typename To, typename From, bool Extended_Destination,
+          bool Extended_Source = false>
+bool
+finite_native_conversion_pairs() {
+  using To_Policy =
+    typename std::conditional<Extended_Destination, Extended_Number_Policy,
+                              Check_Overflow_Policy<To>>::type;
+  using From_Policy =
+    typename std::conditional<Extended_Source, Extended_Number_Policy,
+                              Check_Overflow_Policy<From>>::type;
+  using Output = Checked_Number<To, To_Policy>;
+  using Input = Checked_Number<From, From_Policy>;
+  const mpz_class lower = finite_conversion_lower<Output>();
+  const mpz_class upper = finite_conversion_upper<Output>();
+  const mpz_class source_lower = finite_conversion_lower<Input>();
+  const mpz_class source_upper = finite_conversion_upper<Input>();
+  const std::array<mpz_class, 13> values = {
+    {source_lower, source_lower + 1, mpz_class(-1), mpz_class(0),
+     mpz_class(1), source_upper - 1, source_upper, lower - 1, lower,
+     lower + 1, upper - 1, upper, upper + 1}};
+  for (const mpz_class &value : values) {
+    if (value < source_lower || value > source_upper)
+      continue;
+    const From raw = native_from_conversion_literal<From>(value);
+    Input input;
+    if (assign_r(input, raw, ROUND_NOT_NEEDED) != V_EQ ||
+        result_class(input.classify()) != VC_NORMAL ||
+        conversion_literal(input.raw_value()) != value)
+      return false;
+    for (Rounding_Dir direction :
+         {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
+          ROUND_UP | ROUND_STRICT_RELATION}) {
+      Output output;
+      if (assign_r(output, To(7), ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+      const Result result = assign_r(output, input, direction);
+      if (!directed_integer_conversion_matches(output, result, value, lower,
+                                               upper, direction) ||
+          result_class(input.classify()) != VC_NORMAL ||
+          conversion_literal(input.raw_value()) != value) {
+        nout << "native conversion: signed="
+             << std::numeric_limits<From>::is_signed << ','
+             << std::numeric_limits<To>::is_signed
+             << ", bytes=" << sizeof(From) << ',' << sizeof(To)
+             << ", extended=" << Extended_Source << ','
+             << Extended_Destination << ", value=" << value
+             << ", lower=" << lower << ", upper=" << upper
+             << ", direction=" << direction << ", result=" << result << '\n';
+        return false;
+      }
+      if (assign_r(output, To(3), ROUND_NOT_NEEDED) != V_EQ ||
+          result_class(output.classify()) != VC_NORMAL ||
+          output.raw_value() != To(3))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+signed_same_width_policy_reservations_are_directed_overflows() {
+  return finite_native_conversion_pairs<signed char, signed char, true>() &&
+         finite_native_conversion_pairs<short, short, true>() &&
+         finite_native_conversion_pairs<int, int, true>() &&
+         finite_native_conversion_pairs<long, long, true>() &&
+         finite_native_conversion_pairs<long long, long long, true>();
+}
+
+bool
+unsigned_same_width_policy_reservations_are_directed_overflows() {
+  return finite_native_conversion_pairs<unsigned char, unsigned char,
+                                        true>() &&
+         finite_native_conversion_pairs<unsigned short, unsigned short,
+                                        true>() &&
+         finite_native_conversion_pairs<unsigned int, unsigned int, true>() &&
+         finite_native_conversion_pairs<unsigned long, unsigned long,
+                                        true>() &&
+         finite_native_conversion_pairs<unsigned long long,
+                                        unsigned long long, true>();
+}
+
+bool
+signed_narrowing_checks_both_finite_endpoints_and_recovers() {
+  return finite_native_conversion_pairs<signed char, short, false>() &&
+         finite_native_conversion_pairs<short, int, false>() &&
+         finite_native_conversion_pairs<int, long long, false>();
+}
+
+bool
+unsigned_narrowing_checks_its_upper_endpoint_and_recovers() {
+  return finite_native_conversion_pairs<unsigned char, unsigned short,
+                                        false>() &&
+         finite_native_conversion_pairs<unsigned short, unsigned int,
+                                        false>() &&
+         finite_native_conversion_pairs<unsigned int, unsigned long long,
+                                        false>();
+}
+
+bool
+signed_to_unsigned_conversion_distinguishes_negative_and_large_inputs() {
+  return finite_native_conversion_pairs<unsigned char, short, false>() &&
+         finite_native_conversion_pairs<unsigned int, long long, false>() &&
+         finite_native_conversion_pairs<unsigned long long, int, false>();
+}
+
+bool
+unsigned_to_signed_conversion_checks_equal_and_unequal_widths() {
+  return finite_native_conversion_pairs<signed char, unsigned short,
+                                        false>() &&
+         finite_native_conversion_pairs<int, unsigned int, false>() &&
+         finite_native_conversion_pairs<long long, unsigned long long,
+                                        false>();
+}
+
+bool
+widening_native_conversions_preserve_signed_and_unsigned_values() {
+  return finite_native_conversion_pairs<long long, signed char, false>() &&
+         finite_native_conversion_pairs<unsigned long long, unsigned char,
+                                        false>() &&
+         finite_native_conversion_pairs<long long, unsigned char, false>();
+}
+
+bool
+widening_extended_destinations_do_not_reserve_source_endpoint_values() {
+  return finite_native_conversion_pairs<long long, signed char, true>() &&
+         finite_native_conversion_pairs<unsigned long long, unsigned char,
+                                        true>() &&
+         finite_native_conversion_pairs<long long, unsigned char, true>();
+}
+
+bool
+finite_extended_sources_keep_their_meaning_across_policy_changes() {
+  return finite_native_conversion_pairs<signed char, int, false, true>() &&
+         finite_native_conversion_pairs<unsigned char, int, false, true>() &&
+         finite_native_conversion_pairs<long long, signed char, false,
+                                        true>() &&
+         finite_native_conversion_pairs<unsigned long long, unsigned char,
+                                        false, true>();
+}
+
+template <typename To, typename From>
+bool
+special_native_conversion_pairs() {
+  using Input = Checked_Number<From, Extended_Number_Policy>;
+  using Output = Checked_Number<To, Check_Overflow_Policy<To>>;
+  const mpz_class lower = finite_conversion_lower<Output>();
+  const mpz_class upper = finite_conversion_upper<Output>();
+  for (int kind : {-1, 0, 1}) {
+    Input input;
+    const Result assigned =
+      kind < 0   ? assign_r(input, MINUS_INFINITY, ROUND_IGNORE)
+      : kind > 0 ? assign_r(input, PLUS_INFINITY, ROUND_IGNORE)
+                 : assign_r(input, NOT_A_NUMBER, ROUND_IGNORE);
+    if (result_class(assigned) != (kind < 0   ? VC_MINUS_INFINITY
+                                   : kind > 0 ? VC_PLUS_INFINITY
+                                              : VC_NAN))
+      return false;
+    for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+      Output output;
+      if (assign_r(output, To(7), ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+      const Result result = assign_r(output, input, direction);
+      if (kind == 0) {
+        if (result != (V_NAN | V_UNREPRESENTABLE) || !is_not_a_number(input))
+          return false;
+      } else {
+        const bool inward =
+          kind < 0 ? round_up(direction) : round_down(direction);
+        const Result expected =
+          inward ? (kind < 0 ? V_LT_INF : V_GT_SUP)
+                 : ((kind < 0 ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY) |
+                    V_UNREPRESENTABLE);
+        if (result != expected || infinity_sign(input) != kind)
+          return false;
+        if (inward && (result_class(output.classify()) != VC_NORMAL ||
+                       conversion_literal(output.raw_value()) !=
+                         (kind < 0 ? lower : upper)))
+          return false;
+      }
+      if (assign_r(output, To(3), ROUND_NOT_NEEDED) != V_EQ ||
+          output.raw_value() != To(3))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+extended_native_symbols_convert_to_finite_signed_bounds_or_diagnose() {
+  return special_native_conversion_pairs<signed char, int>() &&
+         special_native_conversion_pairs<short, signed char>() &&
+         special_native_conversion_pairs<long long, long long>();
+}
+
+bool
+extended_native_symbols_convert_to_finite_unsigned_bounds_or_diagnose() {
+  return special_native_conversion_pairs<unsigned char, int>() &&
+         special_native_conversion_pairs<unsigned int, unsigned char>() &&
+         special_native_conversion_pairs<unsigned long long, long long>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -977,4 +1235,15 @@ BEGIN_MAIN
   DO_TEST(checked_native_precisions_compare_finite_and_special_values);
   DO_TEST(checked_gmp_integer_and_native_floats_compare_finite_and_special_values);
   DO_TEST(checked_rational_and_native_floats_compare_finite_and_special_values);
+  DO_TEST(signed_same_width_policy_reservations_are_directed_overflows);
+  DO_TEST(unsigned_same_width_policy_reservations_are_directed_overflows);
+  DO_TEST(signed_narrowing_checks_both_finite_endpoints_and_recovers);
+  DO_TEST(unsigned_narrowing_checks_its_upper_endpoint_and_recovers);
+  DO_TEST(signed_to_unsigned_conversion_distinguishes_negative_and_large_inputs);
+  DO_TEST(unsigned_to_signed_conversion_checks_equal_and_unequal_widths);
+  DO_TEST(widening_native_conversions_preserve_signed_and_unsigned_values);
+  DO_TEST(widening_extended_destinations_do_not_reserve_source_endpoint_values);
+  DO_TEST(finite_extended_sources_keep_their_meaning_across_policy_changes);
+  DO_TEST(extended_native_symbols_convert_to_finite_signed_bounds_or_diagnose);
+  DO_TEST(extended_native_symbols_convert_to_finite_unsigned_bounds_or_diagnose);
 END_MAIN
