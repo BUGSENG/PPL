@@ -930,7 +930,10 @@ public:
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if each component of \p *this
-    strictly contains the corresponding component of \p y.
+    contains the corresponding component of \p y and at least one of these
+    containments is strict.  This is strictness in the componentwise product
+    order; it need not coincide with strict containment of the intersections
+    represented by the two products.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
