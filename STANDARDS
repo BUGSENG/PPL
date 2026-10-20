@@ -476,7 +476,11 @@ o  Include the header file `ppl_test.hh' to include common declarations
    for test code (see below).
 
 o  Place the test code in test functions that return a Boolean value.
-   Name the test functions test01, test02, etc.
+   Use descriptive names with words separated by underscores. Name the
+   operation and the distinguishing setup or expected behavior, rather
+   than the position of the test in the program. Read the test body and
+   its checks before choosing a name; do not rely on an old comment alone.
+   Retain any name prefix required by the test runner.
 
 o  Each test program should contain no more than 20 test functions.
 
@@ -484,25 +488,26 @@ o  The test functions should be written
 
         // Comment describing the test...
         bool
-        test10() {
+        intersection_with_an_empty_polyhedron_is_empty() {
             // ... test code ...
         }
 
-   where the 10 in `test10' indicates that it is the 10th test function
-   in the program.
+   The name should summarize the main purpose of the test. Its comment
+   can explain the construction, mathematical reasoning and other details.
 
 o  The test functions should return true if the test succeeds and false
    if it fails.
 
 o  If a test requires auxiliary functions and/or classes, put them
-   in a namespace named, e.g., `test10_namespace', which in turn is
-   within the anonymous namespace.
+   in a namespace named after the test, e.g.,
+   `intersection_with_an_empty_polyhedron_namespace', within the anonymous
+   namespace.
 
 o  Following all the test functions, include:
 
         BEGIN_MAIN
-          DO_TEST(test01);
-          DO_TEST(test02);
+          DO_TEST(intersection_with_an_empty_polyhedron_is_empty);
+          DO_TEST(intersection_preserves_common_constraints);
           ...
         END_MAIN
 
@@ -513,13 +518,13 @@ o  If any of the tests is known to fail due to an overflow when the
    integers, then the corresponding test function should be called,
    e.g., as follows
 
-          DO_TEST_F32(test07);
+          DO_TEST_F32(large_coefficients_preserve_exact_bounds);
 
    where the subscript "_F32" means that the overflow is expected for
    all checked integers having 32 bits at most (i.e., 64 bits checked
    integers are not expected to overflow). As an alternative,
 
-          DO_TEST_F32A(test07);
+          DO_TEST_F32A(large_coefficients_preserve_exact_bounds);
 
    means that the overflow is expected, as before, for all checked
    integers having less than 32 bits but in the case of 32 bits checked
@@ -534,13 +539,15 @@ o  If any of the tests _may_ fail due to an overflow (when the library
    coefficients (e.g., the typedef TBD_Shape stands for BD_Shape<float>),
    then the corresponding test function should be called as follows
 
-          DO_TEST_MAY_OVERFLOW_IF_INEXACT(test07, TBD_Shape);
+          DO_TEST_MAY_OVERFLOW_IF_INEXACT(
+            large_coefficients_preserve_exact_bounds, TBD_Shape);
 
 o  If a definite overflow (i.e., independent from exactness) is expected
    for some of the coefficient sizes, then the two macro names above
    can be combined, e.g., as follows
 
-          DO_TEST_F16_MAY_OVERFLOW_IF_INEXACT(test07, TBD_Shape);
+          DO_TEST_F16_MAY_OVERFLOW_IF_INEXACT(
+            large_coefficients_preserve_exact_bounds, TBD_Shape);
 
    meaning that the overflow is expected for 16 (or fewer) bits
    configurations, while it may occur for configurations using more bits
