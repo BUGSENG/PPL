@@ -26,7 +26,7 @@ namespace {
 
 // Powerset of polyhedra: omega_reduce().
 bool
-test01() {
+omega_reduce_removes_contained_polyhedral_interval() {
   Variable x(0);
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
   Constraint_System cs;
@@ -48,7 +48,7 @@ test01() {
 
 // Powerset of boxes: omega_reduce().
 bool
-test02() {
+omega_reduce_removes_contained_box_interval() {
   Variable x(0);
   Pointset_Powerset<TBox> pps_box(1, EMPTY);
   Constraint_System cs;
@@ -68,12 +68,13 @@ test02() {
   return ok;
 }
 
-/* test07() in difference1.cc includes a use of pairwise_reduce
+/* cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union()
+   in difference1.cc includes a use of pairwise_reduce
    for C polyhedra. */
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(omega_reduce_removes_contained_polyhedral_interval);
+  DO_TEST(omega_reduce_removes_contained_box_interval);
 END_MAIN

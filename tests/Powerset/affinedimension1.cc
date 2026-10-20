@@ -25,7 +25,7 @@ namespace {
 
 // Powerset of C polyhedra: affine_dimension().
 bool
-test01() {
+closed_disjuncts_affine_hull_dimension_changes_after_restriction() {
   Variable x(0);
   Variable y(1);
   Variable z(1);
@@ -78,7 +78,7 @@ test01() {
 
 // Powerset of NNC polyhedra: affine_dimension().
 bool
-test02() {
+nnc_disjuncts_affine_hull_dimension_changes_after_restriction() {
   Variable x(0);
   Variable y(1);
   Variable z(1);
@@ -132,6 +132,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(closed_disjuncts_affine_hull_dimension_changes_after_restriction);
+  DO_TEST(nnc_disjuncts_affine_hull_dimension_changes_after_restriction);
 END_MAIN

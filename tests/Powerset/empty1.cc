@@ -26,7 +26,7 @@ namespace {
 
 // Powerset of C polyhedra: empty().
 bool
-test01() {
+populated_polyhedral_powerset_is_structurally_nonempty() {
   Variable x(0);
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
   Constraint_System cs;
@@ -44,7 +44,7 @@ test01() {
 
 // Powerset of C polyhedra: empty().
 bool
-test02() {
+swap_polyhedral_powerset_with_empty_union() {
   Variable x(0);
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
   Constraint_System cs;
@@ -62,7 +62,7 @@ test02() {
 
 // Powerset of C polyhedra: is_empty().
 bool
-test03() {
+zero_dimensional_semantic_emptiness_changes_after_origin_disjunct() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
   bool b = ps.is_empty();
 
@@ -73,7 +73,7 @@ test03() {
 
 // Powerset of NNC polyhedra: is_empty().
 bool
-test04() {
+complementary_half_open_disjuncts_are_nonempty() {
   Variable x(0);
   Constraint_System cs;
   Pointset_Powerset<NNC_Polyhedron> ps(1, EMPTY);
@@ -94,7 +94,7 @@ test04() {
 
 // Powerset of boxes: !empty().
 bool
-test05() {
+populated_box_powerset_is_structurally_nonempty() {
   Variable x(0);
   Pointset_Powerset<TBox> pps_box(1, EMPTY);
   Constraint_System cs;
@@ -112,7 +112,7 @@ test05() {
 
 // Powerset of boxes: empty().
 bool
-test06() {
+swap_box_powerset_with_empty_union() {
   Variable x(0);
   Pointset_Powerset<TBox> pps_box(1, EMPTY);
   Constraint_System cs;
@@ -131,10 +131,10 @@ test06() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(populated_polyhedral_powerset_is_structurally_nonempty);
+  DO_TEST(swap_polyhedral_powerset_with_empty_union);
+  DO_TEST(zero_dimensional_semantic_emptiness_changes_after_origin_disjunct);
+  DO_TEST(complementary_half_open_disjuncts_are_nonempty);
+  DO_TEST(populated_box_powerset_is_structurally_nonempty);
+  DO_TEST(swap_box_powerset_with_empty_union);
 END_MAIN

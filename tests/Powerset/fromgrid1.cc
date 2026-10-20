@@ -26,7 +26,7 @@ namespace {
 
 // Constructs the powerset of polyhedra from a grid.
 bool
-test01() {
+grid_affine_hull_converts_to_polyhedral_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -51,7 +51,7 @@ test01() {
 
 // Constructs the powerset of polyhedra from an empty grid.
 bool
-test02() {
+empty_grid_converts_to_empty_polyhedral_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -68,7 +68,7 @@ test02() {
 
 // Constructs the powerset of polyhedra from a powerset of grids.
 bool
-test03() {
+grid_powerset_convex_conversion_forgets_periodicity() {
   Variable x(0);
   Variable y(1);
 
@@ -95,7 +95,7 @@ test03() {
 
 // Constructs the powerset of bd shapes from a grid.
 bool
-test04() {
+grid_affine_hull_converts_to_bd_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -119,7 +119,7 @@ test04() {
 
 // Constructs the powerset of bd shapes from an empty grid.
 bool
-test05() {
+empty_grid_converts_to_empty_bd_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -136,7 +136,7 @@ test05() {
 
 // Constructs the powerset of bd shapes from a powerset of grids.
 bool
-test06() {
+grid_powerset_converts_to_bd_equalities() {
   Variable x(0);
   Variable y(1);
 
@@ -163,7 +163,7 @@ test06() {
 
 // Constructs the powerset of octagonal_shapes from a grid.
 bool
-test07() {
+grid_affine_hull_converts_to_octagonal_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -187,7 +187,7 @@ test07() {
 
 // Constructs the powerset of octagonal_shapes from an empty grid.
 bool
-test08() {
+empty_grid_converts_to_empty_octagonal_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -204,7 +204,7 @@ test08() {
 
 // Constructs the powerset of octagonal_shapes from a powerset of grids.
 bool
-test09() {
+grid_powerset_converts_to_octagonal_equalities() {
   Variable x(0);
   Variable y(1);
 
@@ -231,7 +231,7 @@ test09() {
 
 // Constructs the powerset of boxes from a grid.
 bool
-test10() {
+grid_affine_hull_converts_to_box_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -255,7 +255,7 @@ test10() {
 
 // Constructs the powerset of boxes from an empty grid.
 bool
-test11() {
+empty_grid_converts_to_empty_box_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -272,7 +272,7 @@ test11() {
 
 // Constructs the powerset of boxes from a powerset of grids.
 bool
-test12() {
+grid_powerset_converts_to_box_equalities() {
   Variable x(0);
   Variable y(1);
 
@@ -299,7 +299,7 @@ test12() {
 
 // Constructs the powerset of grids from a grid.
 bool
-test13() {
+wrap_periodic_grid_as_single_disjunct() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -328,7 +328,7 @@ test13() {
 
 // Constructs the powerset of boxes from an empty grid.
 bool
-test14() {
+empty_grid_box_conversion_preserves_ambient_dimension() {
   Variable x(0);
   Variable y(1);
 
@@ -345,7 +345,7 @@ test14() {
 
 // Constructs the powerset of grids from a powerset of grids.
 bool
-test15() {
+copy_grid_powerset_preserves_congruences() {
   Variable x(0);
   Variable y(1);
 
@@ -375,7 +375,7 @@ test15() {
 // where set of grids is omega reduced but the constructed set
 // of NNC polyhedra is not omega reduced.
 bool
-test16() {
+convex_grid_powerset_conversion_requires_reduction() {
   Variable x(0);
   Variable y(1);
 
@@ -414,20 +414,20 @@ test16() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
+  DO_TEST(grid_affine_hull_converts_to_polyhedral_powerset);
+  DO_TEST(empty_grid_converts_to_empty_polyhedral_powerset);
+  DO_TEST(grid_powerset_convex_conversion_forgets_periodicity);
+  DO_TEST(grid_affine_hull_converts_to_bd_powerset);
+  DO_TEST(empty_grid_converts_to_empty_bd_powerset);
+  DO_TEST(grid_powerset_converts_to_bd_equalities);
+  DO_TEST(grid_affine_hull_converts_to_octagonal_powerset);
+  DO_TEST(empty_grid_converts_to_empty_octagonal_powerset);
+  DO_TEST(grid_powerset_converts_to_octagonal_equalities);
+  DO_TEST(grid_affine_hull_converts_to_box_powerset);
+  DO_TEST(empty_grid_converts_to_empty_box_powerset);
+  DO_TEST(grid_powerset_converts_to_box_equalities);
+  DO_TEST(wrap_periodic_grid_as_single_disjunct);
+  DO_TEST(empty_grid_box_conversion_preserves_ambient_dimension);
+  DO_TEST(copy_grid_powerset_preserves_congruences);
+  DO_TEST(convex_grid_powerset_conversion_requires_reduction);
 END_MAIN

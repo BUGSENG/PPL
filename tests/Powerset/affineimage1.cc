@@ -27,7 +27,7 @@ namespace {
 
 // Powerset of polyhedra: affine_image().
 bool
-test01() {
+affine_image_distributes_over_closed_disjuncts() {
   Variable x(0);
   Variable y(1);
   Pointset_Powerset<C_Polyhedron> c_ps(2, EMPTY);
@@ -70,7 +70,7 @@ test01() {
 
 // Powerset of boxes: affine_image() and intersection_assign().
 bool
-test02() {
+affine_image_then_box_intersection_matches_literal_interval() {
   Variable x(0);
   Constraint_System cs;
   Pointset_Powerset<TBox> ps1(1, EMPTY);
@@ -109,7 +109,7 @@ test02() {
 
 // Powerset of Boxes: affine_image().
 bool
-test03() {
+correlated_box_affine_image_remains_consistent() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -139,7 +139,7 @@ test03() {
 //                          Relation_Symbol relsym,
 //                          const Linear_Expression&).
 bool
-test04() {
+expression_generalized_image_distributes_over_disjuncts() {
   Variable x(0);
   Variable y(1);
   Pointset_Powerset<C_Polyhedron> c_ps(2, EMPTY);
@@ -186,7 +186,7 @@ test04() {
 //                          const Linear_Expression&,
 //                          Coefficient_traits::const_reference)..
 bool
-test05() {
+bounded_affine_image_distributes_over_disjuncts() {
   Variable x(0);
   Variable y(1);
   Pointset_Powerset<C_Polyhedron> c_ps(2, EMPTY);
@@ -334,11 +334,11 @@ bool powerset_image_empty_universe_and_owned_reflection_histories() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(affine_image_distributes_over_closed_disjuncts);
+  DO_TEST(affine_image_then_box_intersection_matches_literal_interval);
+  DO_TEST(correlated_box_affine_image_remains_consistent);
+  DO_TEST(expression_generalized_image_distributes_over_disjuncts);
+  DO_TEST(bounded_affine_image_distributes_over_disjuncts);
   DO_TEST(powerset_negative_denominator_images_preserve_separated_literal_fibers);
   DO_TEST(powerset_positive_denominator_images_transfer_old_graph_relations);
   DO_TEST(powerset_strict_images_preserve_open_boundary_and_denominator_sign);

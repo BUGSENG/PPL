@@ -26,7 +26,7 @@ namespace {
 
 // Powerset of C polyhedra: add_constraint().
 bool
-test01() {
+add_single_constraints_restricts_disjunct() {
   Variable x(0);
   Constraint c = (x >= 0);
   Pointset_Powerset<C_Polyhedron> ps(1, EMPTY);
@@ -41,7 +41,7 @@ test01() {
 
 // Powerset of C polyhedra: add_constraints().
 bool
-test02() {
+add_constraint_system_detects_empty_intersection() {
   Variable x(0);
   Constraint_System cs;
   cs.insert(x >= 3);
@@ -62,6 +62,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(add_single_constraints_restricts_disjunct);
+  DO_TEST(add_constraint_system_detects_empty_intersection);
 END_MAIN

@@ -25,7 +25,7 @@ namespace {
 
 // Powerset of C polyhedra: meet_assign().
 bool
-test01() {
+polyhedral_disjunction_meet_entails_covering_interval() {
   Variable x(0);
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
   Constraint_System cs;
@@ -56,7 +56,7 @@ test01() {
 
 // Powerset of boxes: meet_assign().
 bool
-test02() {
+box_disjunction_meet_entails_covering_interval() {
   Variable x(0);
   Pointset_Powerset<TBox> pps_box(1, EMPTY);
   Constraint_System cs;
@@ -88,6 +88,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(polyhedral_disjunction_meet_entails_covering_interval);
+  DO_TEST(box_disjunction_meet_entails_covering_interval);
 END_MAIN

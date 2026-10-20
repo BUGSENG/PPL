@@ -26,7 +26,7 @@ namespace {
 
 // Powerset of C polyhedra: add_disjunct().
 bool
-test01() {
+add_closed_disjuncts_then_convert_restricted_singleton() {
   Variable x(0);
   Constraint_System cs;
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
@@ -57,7 +57,7 @@ test01() {
 
 // Powerset of NNC polyhedra: add_disjunct().
 bool
-test02() {
+add_complementary_half_open_disjuncts_then_convert_to_closed() {
   Variable x(0);
   Constraint_System cs;
   Pointset_Powerset<NNC_Polyhedron> nnc_ps(1, EMPTY);
@@ -86,7 +86,7 @@ test02() {
 
 // Powerset of C polyhedra: add_disjunct() and drop_disjunct().
 bool
-test03() {
+drop_single_and_range_of_polyhedral_disjuncts() {
   Variable x(0);
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
   Constraint_System cs;
@@ -113,7 +113,7 @@ test03() {
 
 // Powerset of C polyhedra: add_disjunct().
 bool
-test04() {
+inserted_polyhedral_disjuncts_are_independent_values() {
   Variable x(0);
   Variable y(1);
   Pointset_Powerset<C_Polyhedron> c_ps(2, EMPTY);
@@ -154,7 +154,7 @@ test04() {
 
 // Powerset of boxes: add_disjunct().
 bool
-test05() {
+inserted_box_disjuncts_are_independent_values() {
   Variable x(0);
   Variable y(1);
   Pointset_Powerset<TBox> pps_box(2, EMPTY);
@@ -195,7 +195,7 @@ test05() {
 
 // Powerset of boxes: add_disjunct().
 bool
-test06() {
+intersect_overlapping_box_disjuncts_to_singleton() {
   Variable x(0);
 
   Pointset_Powerset<TBox> ps(1, EMPTY);
@@ -229,7 +229,7 @@ test06() {
 
 // Powerset of boxes: add_disjuncts().
 bool
-test07() {
+repeated_box_disjunct_copy_and_hull_check() {
   Variable x(0);
   Variable y(1);
   Pointset_Powerset<TBox> pps_box(2, EMPTY);
@@ -270,7 +270,7 @@ test07() {
 
 // Powerset of boxes: add_disjunct(), drop_disjuncts().
 bool
-test08() {
+drop_single_and_range_of_box_disjuncts() {
   Variable x(0);
   Pointset_Powerset<TBox> pps_box(1, EMPTY);
   Constraint_System cs;
@@ -298,12 +298,12 @@ test08() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(add_closed_disjuncts_then_convert_restricted_singleton);
+  DO_TEST(add_complementary_half_open_disjuncts_then_convert_to_closed);
+  DO_TEST(drop_single_and_range_of_polyhedral_disjuncts);
+  DO_TEST(inserted_polyhedral_disjuncts_are_independent_values);
+  DO_TEST(inserted_box_disjuncts_are_independent_values);
+  DO_TEST(intersect_overlapping_box_disjuncts_to_singleton);
+  DO_TEST(repeated_box_disjunct_copy_and_hull_check);
+  DO_TEST(drop_single_and_range_of_box_disjuncts);
 END_MAIN

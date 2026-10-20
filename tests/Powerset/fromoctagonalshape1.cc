@@ -26,7 +26,7 @@ namespace {
 
 // Constructs the powerset of polyhedra from an octagonal shape.
 bool
-test01() {
+octagonal_halfstrip_converts_to_polyhedral_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -53,7 +53,7 @@ test01() {
 
 // Constructs the powerset of polyhedra from an empty octagonal shape.
 bool
-test02() {
+empty_octagon_converts_to_empty_polyhedral_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -70,7 +70,7 @@ test02() {
 
 // Constructs the powerset of polyhedra from a powerset of octagonal shapes.
 bool
-test03() {
+octagonal_powerset_converts_to_polyhedral_equalities() {
   Variable x(0);
   Variable y(1);
 
@@ -101,7 +101,7 @@ test03() {
 
 // Constructs the powerset of bd shapes from an octagonal shape.
 bool
-test04() {
+octagonal_shape_converts_to_bd_interval_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -128,7 +128,7 @@ test04() {
 
 // Constructs the powerset of bd shapes from an empty octagonal shape.
 bool
-test05() {
+empty_octagon_converts_to_empty_bd_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -145,7 +145,7 @@ test05() {
 
 // Constructs the powerset of bd shapes from a powerset of octagonal shapes.
 bool
-test06() {
+octagonal_singleton_powerset_converts_to_bd_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -176,7 +176,7 @@ test06() {
 
 // Constructs the powerset of octagonal_shapes from an octagonal shape.
 bool
-test07() {
+wrap_octagonal_shape_as_single_disjunct() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -205,7 +205,7 @@ test07() {
 
 // Constructs the powerset of octagonal_shapes from an empty octagonal shape.
 bool
-test08() {
+empty_octagon_converts_to_empty_octagonal_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -223,7 +223,7 @@ test08() {
 // Constructs the powerset of octagonal_shapes from a powerset of
 // octagonal_shapes.
 bool
-test09() {
+copy_octagonal_powerset_preserves_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -254,7 +254,7 @@ test09() {
 
 // Constructs the powerset of boxes from an octagonal shape.
 bool
-test10() {
+octagonal_relations_convert_to_box_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -284,7 +284,7 @@ test10() {
 
 // Constructs the powerset of boxes from an empty octagonal shape.
 bool
-test11() {
+empty_octagon_converts_to_empty_box_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -301,7 +301,7 @@ test11() {
 
 // Constructs the powerset of boxes from a powerset of octagonal shapes.
 bool
-test12() {
+octagonal_singleton_powerset_converts_to_box_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -332,7 +332,7 @@ test12() {
 
 // Constructs the powerset of grids from an octagonal shape.
 bool
-test13() {
+octagonal_relations_convert_to_grid_affine_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -359,7 +359,7 @@ test13() {
 
 // Constructs the powerset of grids from an empty octagonal shape.
 bool
-test14() {
+empty_octagon_converts_to_empty_grid_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -376,7 +376,7 @@ test14() {
 
 // Constructs the powerset of grids from a powerset of octagonal shapes.
 bool
-test15() {
+octagonal_singleton_powerset_converts_to_grid_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -412,19 +412,19 @@ test15() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(octagonal_halfstrip_converts_to_polyhedral_powerset);
+  DO_TEST(empty_octagon_converts_to_empty_polyhedral_powerset);
+  DO_TEST(octagonal_powerset_converts_to_polyhedral_equalities);
+  DO_TEST(octagonal_shape_converts_to_bd_interval_hull);
+  DO_TEST(empty_octagon_converts_to_empty_bd_powerset);
+  DO_TEST(octagonal_singleton_powerset_converts_to_bd_powerset);
+  DO_TEST(wrap_octagonal_shape_as_single_disjunct);
+  DO_TEST(empty_octagon_converts_to_empty_octagonal_powerset);
+  DO_TEST(copy_octagonal_powerset_preserves_bounds);
+  DO_TEST(octagonal_relations_convert_to_box_hull);
+  DO_TEST(empty_octagon_converts_to_empty_box_powerset);
+  DO_TEST(octagonal_singleton_powerset_converts_to_box_powerset);
+  DO_TEST(octagonal_relations_convert_to_grid_affine_hull);
+  DO_TEST(empty_octagon_converts_to_empty_grid_powerset);
+  DO_TEST(octagonal_singleton_powerset_converts_to_grid_powerset);
 END_MAIN

@@ -26,7 +26,7 @@ namespace {
 
 // Constructs the powerset of polyhedra from an empty polyhedron.
 bool
-test01() {
+empty_polyhedron_constructs_empty_union_in_both_topologies() {
   C_Polyhedron c_ph(0, EMPTY);
   Pointset_Powerset<C_Polyhedron> c_ps(c_ph);
 
@@ -43,7 +43,7 @@ test01() {
 
 // Constructs the powerset of polyhedra from a closed polyhedron.
 bool
-test02() {
+wrap_closed_polyhedron_as_single_disjunct() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -76,7 +76,7 @@ test02() {
 
 // Constructs the powerset of polyhedra from an nnc polyhedron.
 bool
-test03() {
+wrap_nnc_polyhedron_as_single_disjunct() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -110,7 +110,7 @@ test03() {
 // Constructs the powerset of nnc polyhedra from a powerset of
 // closed polyhedra.
 bool
-test04() {
+closed_polyhedral_powerset_converts_to_nnc_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -139,7 +139,7 @@ test04() {
 // Constructs the powerset of nnc polyhedra from a powerset of
 // closed polyhedra.
 bool
-test05() {
+converted_polyhedral_disjunct_remains_independently_valid() {
   Variable x(0);
   Variable y(1);
 
@@ -169,7 +169,7 @@ test05() {
 
 // Constructs the powerset of bd shapes from a polyhedron.
 bool
-test06() {
+polyhedron_converts_to_bd_bounds_with_complexity_choice() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -227,7 +227,7 @@ test06() {
 // constraints are inconsistent (i.e., is empty but not marked as
 // empty).
 bool
-test07() {
+latent_empty_polyhedron_bd_conversion_depends_on_complexity() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -261,7 +261,7 @@ test07() {
 
 // Constructs the powerset of bd shapes from an empty polyhedron.
 bool
-test08() {
+empty_polyhedron_converts_to_empty_bd_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -278,7 +278,7 @@ test08() {
 
 // Constructs the powerset of bd shapes from a powerset of polyhedra.
 bool
-test09() {
+polyhedral_powerset_converts_to_bd_bounds_with_complexity_choice() {
   Variable x(0);
   Variable y(1);
 
@@ -317,7 +317,7 @@ test09() {
 
 // Constructs the powerset of octagonal_shapes from a polyhedron.
 bool
-test10() {
+polyhedron_converts_to_octagonal_bounds_with_complexity_choice() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -375,7 +375,7 @@ test10() {
 // constraints are inconsistent (i.e., is empty but not marked as
 // empty).
 bool
-test11() {
+latent_empty_polyhedron_octagonal_conversion_depends_on_complexity() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -409,7 +409,7 @@ test11() {
 
 // Constructs the powerset of octagonal_shapes from an empty polyhedron.
 bool
-test12() {
+empty_polyhedron_converts_to_empty_octagonal_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -426,7 +426,7 @@ test12() {
 
 // Constructs the powerset of octagonal_shapes from a powerset of polyhedra.
 bool
-test13() {
+polyhedral_powerset_converts_to_octagonal_bounds_with_complexity_choice() {
   Variable x(0);
   Variable y(1);
 
@@ -465,7 +465,7 @@ test13() {
 
 // Constructs the powerset of boxes from a polyhedron.
 bool
-test14() {
+polyhedron_converts_to_box_bounds_with_complexity_choice() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -503,7 +503,7 @@ test14() {
 // Constructs the powerset of boxes from a polyhedron whose constraints
 // are inconsistent (i.e., is empty but not marked as empty).
 bool
-test15() {
+latent_empty_polyhedron_box_conversion_depends_on_complexity() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -537,7 +537,7 @@ test15() {
 
 // Constructs the powerset of boxes from an empty polyhedron.
 bool
-test16() {
+empty_polyhedron_converts_to_empty_box_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -554,7 +554,7 @@ test16() {
 
 // Constructs the powerset of boxes from a powerset of polyhedra.
 bool
-test17() {
+polyhedral_powerset_converts_to_box_bounds_with_complexity_choice() {
   Variable x(0);
   Variable y(1);
 
@@ -587,7 +587,7 @@ test17() {
 
 // Constructs the powerset of grids from a polyhedron.
 bool
-test18() {
+polyhedron_grid_conversion_discovers_equalities_by_complexity() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -628,7 +628,7 @@ test18() {
 // Constructs the powerset of grids from a polyhedron whose constraints
 // are inconsistent (i.e., is empty but not marked as empty).
 bool
-test19() {
+latent_empty_polyhedron_grid_conversion_depends_on_complexity() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -660,7 +660,7 @@ test19() {
 
 // Constructs the powerset of grids from an empty polyhedron.
 bool
-test20() {
+empty_polyhedron_converts_to_empty_grid_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -677,7 +677,7 @@ test20() {
 
 // Constructs the powerset of grids from a powerset of polyhedra.
 bool
-test21() {
+polyhedral_powerset_grid_conversion_discovers_equalities_by_complexity() {
   Variable x(0);
   Variable y(1);
 
@@ -829,27 +829,27 @@ nnc_complexity_limits_have_literal_rational_box_endpoint_topology() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
+  DO_TEST(empty_polyhedron_constructs_empty_union_in_both_topologies);
+  DO_TEST(wrap_closed_polyhedron_as_single_disjunct);
+  DO_TEST(wrap_nnc_polyhedron_as_single_disjunct);
+  DO_TEST(closed_polyhedral_powerset_converts_to_nnc_powerset);
+  DO_TEST(converted_polyhedral_disjunct_remains_independently_valid);
+  DO_TEST(polyhedron_converts_to_bd_bounds_with_complexity_choice);
+  DO_TEST(latent_empty_polyhedron_bd_conversion_depends_on_complexity);
+  DO_TEST(empty_polyhedron_converts_to_empty_bd_powerset);
+  DO_TEST(polyhedral_powerset_converts_to_bd_bounds_with_complexity_choice);
+  DO_TEST(polyhedron_converts_to_octagonal_bounds_with_complexity_choice);
+  DO_TEST(latent_empty_polyhedron_octagonal_conversion_depends_on_complexity);
+  DO_TEST(empty_polyhedron_converts_to_empty_octagonal_powerset);
+  DO_TEST(polyhedral_powerset_converts_to_octagonal_bounds_with_complexity_choice);
+  DO_TEST(polyhedron_converts_to_box_bounds_with_complexity_choice);
+  DO_TEST(latent_empty_polyhedron_box_conversion_depends_on_complexity);
+  DO_TEST(empty_polyhedron_converts_to_empty_box_powerset);
+  DO_TEST(polyhedral_powerset_converts_to_box_bounds_with_complexity_choice);
+  DO_TEST(polyhedron_grid_conversion_discovers_equalities_by_complexity);
+  DO_TEST(latent_empty_polyhedron_grid_conversion_depends_on_complexity);
+  DO_TEST(empty_polyhedron_converts_to_empty_grid_powerset);
+  DO_TEST(polyhedral_powerset_grid_conversion_discovers_equalities_by_complexity);
   DO_TEST(nnc_complexity_limits_preserve_strict_correlated_identity);
   DO_TEST(nnc_complexity_limits_close_a_lower_dimensional_open_segment);
   DO_TEST(nnc_complexity_limits_reduce_a_latent_strict_contradiction);

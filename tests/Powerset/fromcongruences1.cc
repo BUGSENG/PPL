@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+empty_congruence_system_constructs_zero_dimensional_universe() {
   Congruence_System cs;
   Pointset_Powerset<C_Polyhedron> ps(cs);
 
@@ -35,7 +35,7 @@ test01() {
 }
 
 bool
-test02() {
+equality_congruences_construct_singleton_disjunct() {
   Variable A(0);
   Variable B(1);
 
@@ -50,7 +50,7 @@ test02() {
 }
 
 bool
-test03() {
+inconsistent_equality_congruences_construct_empty_union() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -70,7 +70,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(empty_congruence_system_constructs_zero_dimensional_universe);
+  DO_TEST(equality_congruences_construct_singleton_disjunct);
+  DO_TEST(inconsistent_equality_congruences_construct_empty_union);
 END_MAIN

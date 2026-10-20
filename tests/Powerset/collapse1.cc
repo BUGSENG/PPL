@@ -25,7 +25,7 @@ namespace {
 
 // Powerset of polyhedra: collapse().
 bool
-test01() {
+collapse_overlapping_polyhedral_intervals_to_hull() {
   Variable x(0);
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
   Constraint_System cs;
@@ -56,7 +56,7 @@ test01() {
 
 // Powerset of boxes: collapse().
 bool
-test02() {
+collapse_overlapping_box_intervals_to_hull() {
   Variable x(0);
   Pointset_Powerset<TBox> pps_box(1, EMPTY);
   Constraint_System cs;
@@ -88,6 +88,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(collapse_overlapping_polyhedral_intervals_to_hull);
+  DO_TEST(collapse_overlapping_box_intervals_to_hull);
 END_MAIN

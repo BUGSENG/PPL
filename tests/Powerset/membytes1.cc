@@ -30,7 +30,7 @@ namespace {
 // Powerset of C polyhedra: total_memory_in_bytes() and
 // external_memory_in_bytes().
 bool
-test01() {
+polyhedral_powerset_memory_queries_on_bottom_and_top() {
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
 
   bool ok = c_ps.is_bottom();
@@ -47,7 +47,7 @@ test01() {
 
 // Powerset of boxes: total_memory_in_bytes() and external_memory_in_bytes().
 bool
-test02() {
+box_powerset_memory_queries_on_bottom_and_top() {
   Pointset_Powerset<TBox> pps_box(1, EMPTY);
 
   bool ok = pps_box.is_bottom();
@@ -360,8 +360,8 @@ bool powerset_codec_rejects_incomplete_required_disjunct_records() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(polyhedral_powerset_memory_queries_on_bottom_and_top);
+  DO_TEST(box_powerset_memory_queries_on_bottom_and_top);
   DO_TEST(powerset_closed_codec_snapshots_own_disjuncts_after_source_mutation);
   DO_TEST(powerset_open_unbounded_codec_keeps_strict_faces_and_free_axes);
   DO_TEST(powerset_valid_codec_replaces_dimensions_empty_and_zero_dimensional_states);

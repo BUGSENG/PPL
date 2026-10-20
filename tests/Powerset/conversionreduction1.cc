@@ -83,7 +83,7 @@ public:
   }
 };
 
-bool test01() {
+bool inexact_convex_conversion_invalidates_reduction() {
   // {0,2} and {1} are incomparable finite sets. Their convex hulls are
   // [0,2] and {1}, so the second destination disjunct becomes redundant.
   Reduction_Probe<Finite_Set> source(1, EMPTY);
@@ -155,7 +155,7 @@ bool exact_conversion(bool preserves_reduction) {
   return converted_empty.OK() && converted_empty.size() == 0;
 }
 
-bool test02() {
+bool exact_conversion_trait_controls_reduction_state() {
   return exact_conversion<C_Polyhedron>(true)
     && exact_conversion<NNC_Polyhedron>(true)
     && exact_conversion<Rational_Box>(true)
@@ -172,7 +172,7 @@ bool native_shape_conversions() {
     && exact_conversion<Octagonal_Shape<T>>(true);
 }
 
-bool test03() {
+bool native_shape_conversion_preserves_only_proven_reduction() {
   bool result = native_shape_conversions<mpz_class>()
     && native_shape_conversions<int8_t>()
     && native_shape_conversions<int16_t>()
@@ -190,7 +190,7 @@ bool test03() {
   return result;
 }
 
-bool test04() {
+bool rational_box_conversion_preserves_open_disjuncts_and_reduction() {
   const Variable A(0);
   Rational_Box open(2);
   open.add_constraint(A > 0);
@@ -221,8 +221,8 @@ bool test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(inexact_convex_conversion_invalidates_reduction);
+  DO_TEST(exact_conversion_trait_controls_reduction_state);
+  DO_TEST(native_shape_conversion_preserves_only_proven_reduction);
+  DO_TEST(rational_box_conversion_preserves_open_disjuncts_and_reduction);
 END_MAIN

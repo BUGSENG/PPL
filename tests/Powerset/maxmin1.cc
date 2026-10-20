@@ -27,7 +27,7 @@ namespace {
 
 // Powerset of C polyhedra: maximize().
 bool
-test01() {
+maximize_zero_dimensional_empty_and_universal_powersets() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
   Coefficient num = 0;
   Coefficient den = 0;
@@ -64,7 +64,7 @@ test01() {
 
 // Powerset of NNC polyhedra: maximize().
 bool
-test02() {
+maximize_nnc_disjunction_handles_open_and_closed_optima() {
   Variable x(0);
   Constraint_System cs;
   Linear_Expression LE = x;
@@ -117,7 +117,7 @@ test02() {
 
 // Powerset of C polyhedra: maximize().
 bool
-test03() {
+maximize_polyhedral_disjunction_returns_rational_witness() {
   Variable x(0);
   Variable y(1);
   Constraint_System cs;
@@ -175,7 +175,7 @@ test03() {
 
 // Powerset of C polyhedra: maximize().
 bool
-test04() {
+maximize_empty_or_unbounded_union_preserves_witness() {
   Variable x(0);
   Linear_Expression LE = x;
 
@@ -206,7 +206,7 @@ test04() {
 
 // Powerset of C polyhedra: minimize().
 bool
-test05() {
+minimize_zero_dimensional_empty_and_universal_powersets() {
   Linear_Expression LE;
   Coefficient num = 0;
   Coefficient den = 0;
@@ -244,7 +244,7 @@ test05() {
 
 // Powerset of NNC polyhedra: minimize().
 bool
-test06() {
+minimize_nnc_disjunction_handles_open_and_closed_optima() {
   Variable x(0);
   Constraint_System cs;
   Linear_Expression LE = x;
@@ -298,7 +298,7 @@ test06() {
 
 // Powerset of C polyhedra: minimize().
 bool
-test07() {
+minimize_polyhedral_disjunction_returns_exact_witness() {
   Variable x(0);
   Variable y(1);
   Constraint_System cs;
@@ -356,7 +356,7 @@ test07() {
 
 // Powerset of C polyhedra: minimize().
 bool
-test08() {
+minimize_empty_or_unbounded_union_preserves_witness() {
   Variable x(0);
   Linear_Expression LE = x;
 
@@ -431,7 +431,7 @@ check_extremum(const Pointset_Powerset<NNC_Polyhedron>& ps,
 
 // Rational extrema on different disjuncts, with different attainment.
 bool
-test09() {
+extrema_on_distinct_disjuncts_have_distinct_attainment() {
   Variable x(0);
   Variable y(1);
   NNC_Polyhedron a(2);
@@ -465,7 +465,7 @@ test09() {
 // An attaining point must be selected whether its disjunct comes before or
 // after a disjunct with an equal but unattained optimum.
 bool
-test10() {
+tied_rational_optima_prefer_attaining_disjunct() {
   Variable x(0);
   Variable y(1);
   for (unsigned closed = 0; closed < 4; ++closed) {
@@ -518,7 +518,7 @@ check_failure(const Pointset_Powerset<NNC_Polyhedron>& ps,
 
 // Empty unions and unbounded disjuncts in either iteration order.
 bool
-test11() {
+empty_and_unbounded_disjunct_order_does_not_affect_extrema() {
   Variable x(0);
   Variable y(1);
   Pointset_Powerset<NNC_Polyhedron> empty(2, EMPTY);
@@ -706,17 +706,17 @@ closed_unbounded_disjunct_orders() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST_F8(test02);
-  DO_TEST_F8(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST_F8(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(maximize_zero_dimensional_empty_and_universal_powersets);
+  DO_TEST_F8(maximize_nnc_disjunction_handles_open_and_closed_optima);
+  DO_TEST_F8(maximize_polyhedral_disjunction_returns_rational_witness);
+  DO_TEST(maximize_empty_or_unbounded_union_preserves_witness);
+  DO_TEST(minimize_zero_dimensional_empty_and_universal_powersets);
+  DO_TEST_F8(minimize_nnc_disjunction_handles_open_and_closed_optima);
+  DO_TEST(minimize_polyhedral_disjunction_returns_exact_witness);
+  DO_TEST(minimize_empty_or_unbounded_union_preserves_witness);
+  DO_TEST(extrema_on_distinct_disjuncts_have_distinct_attainment);
+  DO_TEST(tied_rational_optima_prefer_attaining_disjunct);
+  DO_TEST(empty_and_unbounded_disjunct_order_does_not_affect_extrema);
   DO_TEST(closed_rational_maximum_order);
   DO_TEST(closed_rational_minimum_order);
   DO_TEST(closed_equal_rational_optima);

@@ -26,7 +26,7 @@ namespace {
 
 // Powerset of C polyhedra: contains(), strictly_contains().
 bool
-test01() {
+empty_universal_containment_and_strictness_relations() {
   Pointset_Powerset<C_Polyhedron> ps1(1, EMPTY);
 
   Pointset_Powerset<C_Polyhedron> ps2(1, EMPTY);
@@ -55,7 +55,7 @@ test01() {
 
 // Powerset of C polyhedra: contains(), strictly_contains().
 bool
-test02() {
+redundant_disjuncts_affect_strict_containment_detection() {
   Variable x(0);
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
   Constraint_System cs;
@@ -288,8 +288,8 @@ bool powerset_constraint_queries_preserve_dimension_rejection_and_copies() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(empty_universal_containment_and_strictness_relations);
+  DO_TEST(redundant_disjuncts_affect_strict_containment_detection);
   DO_TEST(exact_closed_union_coverage_and_gap);
   DO_TEST(exact_closed_rectangle_tiling_and_missing_edge);
   DO_TEST(powerset_structural_constraint_query_distinguishes_geometric_cover);

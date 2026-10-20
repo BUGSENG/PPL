@@ -25,7 +25,7 @@ namespace {
 
 // Powerset of C polyhedra: is_disjoint_from().
 bool
-test01() {
+zero_dimensional_disjointness_is_symmetric() {
   Pointset_Powerset<C_Polyhedron> ps1(0, EMPTY);
 
   Pointset_Powerset<C_Polyhedron> ps2(0, EMPTY);
@@ -45,7 +45,7 @@ test01() {
 
 // Powerset of NNC polyhedra: is_disjoint_from().
 bool
-test02() {
+nnc_disjunction_endpoint_contacts_control_disjointness() {
   Variable x(0);
   Constraint_System cs;
   Pointset_Powerset<NNC_Polyhedron> ps1(1, EMPTY);
@@ -81,7 +81,7 @@ test02() {
 
 // Powerset of C polyhedra: is_disjoint_from().
 bool
-test03() {
+positive_dimensional_empty_and_universal_disjointness() {
   Variable x(0);
   Constraint_System cs;
   Pointset_Powerset<C_Polyhedron> ps1(1, EMPTY);
@@ -109,7 +109,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(zero_dimensional_disjointness_is_symmetric);
+  DO_TEST(nnc_disjunction_endpoint_contacts_control_disjointness);
+  DO_TEST(positive_dimensional_empty_and_universal_disjointness);
 END_MAIN

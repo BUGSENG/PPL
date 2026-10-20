@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+context_disjunction_removes_bounds_beside_fixed_coordinate() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -67,7 +67,7 @@ test01() {
 }
 
 bool
-test02() {
+context_disjunction_removes_bounds_beside_lower_halfspace() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -109,7 +109,7 @@ test02() {
 }
 
 bool
-test03() {
+disjoint_context_simplifies_single_disjunct_to_universe() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -149,7 +149,7 @@ test03() {
 }
 
 bool
-test04() {
+partially_overlapping_context_keeps_needed_interval_bounds() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -203,7 +203,7 @@ test04() {
 }
 
 bool
-test05() {
+disjoint_disjunct_is_dropped_before_context_simplification() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -265,7 +265,7 @@ test05() {
 }
 
 bool
-test06() {
+context_relations_remove_dependent_singleton_equalities() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -307,7 +307,7 @@ test06() {
 }
 
 bool
-test07() {
+context_equality_makes_halfspace_redundant() {
   Variable i(0);
   Variable j(1);
 
@@ -339,7 +339,7 @@ test07() {
 }
 
 bool
-test08() {
+union_context_preserves_required_separating_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -379,7 +379,7 @@ test08() {
 }
 
 bool
-test09() {
+nonconvex_context_preserves_original_rectangle() {
   Variable A(0);
   Variable B(1);
 
@@ -1091,15 +1091,15 @@ bool octagonal_empty_context() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST_F8A(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(context_disjunction_removes_bounds_beside_fixed_coordinate);
+  DO_TEST(context_disjunction_removes_bounds_beside_lower_halfspace);
+  DO_TEST(disjoint_context_simplifies_single_disjunct_to_universe);
+  DO_TEST(partially_overlapping_context_keeps_needed_interval_bounds);
+  DO_TEST_F8A(disjoint_disjunct_is_dropped_before_context_simplification);
+  DO_TEST(context_relations_remove_dependent_singleton_equalities);
+  DO_TEST(context_equality_makes_halfspace_redundant);
+  DO_TEST(union_context_preserves_required_separating_halfspace);
+  DO_TEST(nonconvex_context_preserves_original_rectangle);
   DO_TEST(nnc_singleton_context_discards_disjoint_component);
   DO_TEST(nnc_equality_context_keeps_open_unbounded_coordinate);
   DO_TEST(nnc_disconnected_context_preserves_two_rational_pieces);

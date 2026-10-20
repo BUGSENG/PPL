@@ -25,7 +25,7 @@ namespace {
 
 // Powerset of C polyhedra: is_topologically_closed().
 bool
-test01() {
+zero_dimensional_powersets_are_closed() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
   bool b = ps.is_topologically_closed();
 
@@ -36,7 +36,7 @@ test01() {
 
 // Powerset of NNC polyhedra: is_topologically_closed().
 bool
-test02() {
+containing_closed_disjunct_covers_open_endpoints() {
   Variable x(0);
   Constraint_System cs;
   Pointset_Powerset<NNC_Polyhedron> ps(1, EMPTY);
@@ -57,7 +57,7 @@ test02() {
 
 // Powerset of NNC polyhedra: is_topologically_closed().
 bool
-test03() {
+uncovered_open_endpoint_makes_union_nonclosed() {
   Variable x(0);
   Constraint_System cs;
   Pointset_Powerset<NNC_Polyhedron> ps(1, EMPTY);
@@ -78,7 +78,7 @@ test03() {
 
 // Powerset of C polyhedra: is_topologically_closed().
 bool
-test04() {
+closed_empty_and_universal_disjuncts_are_closed() {
   Pointset_Powerset<C_Polyhedron> ps(1, EMPTY);
   bool b = ps.is_topologically_closed();
 
@@ -91,8 +91,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(zero_dimensional_powersets_are_closed);
+  DO_TEST(containing_closed_disjunct_covers_open_endpoints);
+  DO_TEST(uncovered_open_endpoint_makes_union_nonclosed);
+  DO_TEST(closed_empty_and_universal_disjuncts_are_closed);
 END_MAIN

@@ -25,7 +25,7 @@ namespace {
 
 // Construct powerset of polyhedra from a 0 dimension empty constraint system.
 bool
-test01() {
+inconsistent_zero_dimensional_constraints_construct_empty_polyhedral_union() {
   Constraint_System cs = Constraint_System::zero_dim_empty();
   Pointset_Powerset<C_Polyhedron> ps(cs);
   return ps.OK() && ps.is_empty() && ps.space_dimension() == 0;
@@ -33,7 +33,7 @@ test01() {
 
 // Construct powerset of polyhedra from a non-empty constraint system.
 bool
-test02() {
+strict_constraint_system_constructs_nnc_disjunct() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -49,7 +49,7 @@ test02() {
 
 // Construct powerset of bd shapes from a 0 dimension empty constraint system.
 bool
-test03() {
+inconsistent_zero_dimensional_constraints_construct_empty_bd_union() {
   Constraint_System cs = Constraint_System::zero_dim_empty();
   Pointset_Powerset<TBD_Shape> ps(cs);
   return ps.OK() && ps.is_empty() && ps.space_dimension() == 0;
@@ -57,7 +57,7 @@ test03() {
 
 // Construct powerset of bd shapes from non-empty constraint system.
 bool
-test04() {
+difference_constraint_system_constructs_bd_disjunct() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -72,7 +72,7 @@ test04() {
 
 // Construct powerset of octagonal shapes from a 0 dimension empty constraint system.
 bool
-test05() {
+inconsistent_zero_dimensional_constraints_construct_empty_octagonal_union() {
   Constraint_System cs = Constraint_System::zero_dim_empty();
   Pointset_Powerset<TOctagonal_Shape> ps(cs);
   return ps.OK() && ps.is_empty() && ps.space_dimension() == 0;
@@ -80,7 +80,7 @@ test05() {
 
 // Construct powerset of octagonal shapes from non-empty constraint system.
 bool
-test06() {
+octagonal_constraint_system_constructs_octagonal_disjunct() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -96,7 +96,7 @@ test06() {
 
 // Construct powerset of boxes from a 0 dimension empty constraint system.
 bool
-test07() {
+inconsistent_zero_dimensional_constraints_construct_empty_box_union() {
   Constraint_System cs = Constraint_System::zero_dim_empty();
   Pointset_Powerset<TBox> ps(cs);
 
@@ -107,7 +107,7 @@ test07() {
 
 // Construct powerset of boxes from a non-empty constraint system.
 bool
-test08() {
+interval_constraints_construct_box_disjunct() {
   Variable x(0);
   Constraint_System cs;
 
@@ -120,7 +120,7 @@ test08() {
 
 // Construct powerset of grids from a 0 dimension empty constraint system.
 bool
-test09() {
+inconsistent_zero_dimensional_constraints_construct_empty_grid_union() {
   Constraint_System cs = Constraint_System::zero_dim_empty();
   Pointset_Powerset<Grid> ps(cs);
 
@@ -131,7 +131,7 @@ test09() {
 
 // Construct powerset of grids from non-empty constraint system.
 bool
-test10() {
+equality_constraints_construct_grid_disjunct() {
   Variable x(0);
   Constraint_System cs;
 
@@ -144,7 +144,7 @@ test10() {
 // Construct powerset of products from a 0-dim inconsistent constraint system.
   typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product CProduct;
 bool
-test11() {
+inconsistent_zero_dimensional_constraints_construct_product_powerset() {
   Constraint_System cs = Constraint_System::zero_dim_empty();
   Pointset_Powerset<CProduct> pscp(cs);
   return pscp.OK();
@@ -152,7 +152,7 @@ test11() {
 
 // Construct powerset of products from a 1-dim constraint system.
 bool
-test12() {
+product_singleton_can_be_added_as_disjunct() {
   Variable A(0);
 
   CProduct cp(1);
@@ -165,16 +165,16 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(inconsistent_zero_dimensional_constraints_construct_empty_polyhedral_union);
+  DO_TEST(strict_constraint_system_constructs_nnc_disjunct);
+  DO_TEST(inconsistent_zero_dimensional_constraints_construct_empty_bd_union);
+  DO_TEST(difference_constraint_system_constructs_bd_disjunct);
+  DO_TEST(inconsistent_zero_dimensional_constraints_construct_empty_octagonal_union);
+  DO_TEST(octagonal_constraint_system_constructs_octagonal_disjunct);
+  DO_TEST(inconsistent_zero_dimensional_constraints_construct_empty_box_union);
+  DO_TEST(interval_constraints_construct_box_disjunct);
+  DO_TEST(inconsistent_zero_dimensional_constraints_construct_empty_grid_union);
+  DO_TEST(equality_constraints_construct_grid_disjunct);
+  DO_TEST(inconsistent_zero_dimensional_constraints_construct_product_powerset);
+  DO_TEST(product_singleton_can_be_added_as_disjunct);
 END_MAIN

@@ -25,7 +25,7 @@ namespace {
 
 // Uses every public Powerset method.
 bool
-test01() {
+generic_powerset_public_operations_and_collapse() {
   typedef Powerset<FCAIBVP> PSET;
 
   Variable A(0);
@@ -138,7 +138,7 @@ test01() {
 }
 
 bool
-test02() {
+incomparable_then_contained_disjuncts_remain_consistent() {
   Variable X(0);
   Variable Y(1);
 
@@ -153,7 +153,7 @@ test02() {
 }
 
 bool
-test03() {
+contained_then_containing_disjuncts_remain_consistent() {
   Variable X(0);
   Variable Y(1);
 
@@ -168,7 +168,7 @@ test03() {
 }
 
 bool
-test04() {
+invariant_checker_distinguishes_permitted_bottom_disjuncts() {
   typedef Determinate<C_Polyhedron> Disjunct;
   typedef Powerset<Disjunct> PSET;
 
@@ -189,7 +189,7 @@ test04() {
 }
 
 bool
-test05() {
+omega_reduction_removes_bottom_disjunct() {
   typedef Determinate<C_Polyhedron> Disjunct;
   Powerset<Disjunct> ps(Disjunct(C_Polyhedron(1, EMPTY)));
   ps.omega_reduce();
@@ -205,7 +205,7 @@ public:
 };
 
 bool
-test06() {
+invariant_checker_rejects_false_reduction_claim() {
   Reduction_Check_Powerset ps;
   ps.add_disjunct(FCAIBVP(Variable(0)));
   ps.add_disjunct(FCAIBVP(Variable(0)));
@@ -222,10 +222,10 @@ test06() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(generic_powerset_public_operations_and_collapse);
+  DO_TEST(incomparable_then_contained_disjuncts_remain_consistent);
+  DO_TEST(contained_then_containing_disjuncts_remain_consistent);
+  DO_TEST(invariant_checker_distinguishes_permitted_bottom_disjuncts);
+  DO_TEST(omega_reduction_removes_bottom_disjunct);
+  DO_TEST(invariant_checker_rejects_false_reduction_claim);
 END_MAIN

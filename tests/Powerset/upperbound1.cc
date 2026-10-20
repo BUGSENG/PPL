@@ -26,7 +26,7 @@ namespace {
 
 // Powerset of C polyhedra: least_upper_bound_assign().
 bool
-test01() {
+polyhedral_least_upper_bound_preserves_disjunctive_entailment() {
   Variable x(0);
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
   Constraint_System cs;
@@ -58,7 +58,7 @@ test01() {
 
 // Powerset of C polyhedra: upper_bound_assign().
 bool
-test02() {
+polyhedral_upper_bound_preserves_disjunctive_entailment() {
   Variable x(0);
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
   Constraint_System cs;
@@ -90,7 +90,7 @@ test02() {
 
 // Powerset of boxes: upper_bound_assign().
 bool
-test03() {
+box_upper_bound_preserves_disjunctive_entailment() {
   Variable x(0);
   Pointset_Powerset<TBox> pps_box(1, EMPTY);
   Constraint_System cs;
@@ -122,7 +122,7 @@ test03() {
 
 // Powerset of boxes: least_upper_bound_assign().
 bool
-test04() {
+box_least_upper_bound_preserves_disjunctive_entailment() {
   Variable x(0);
   Pointset_Powerset<TBox> pps_box(1, EMPTY);
   Constraint_System cs;
@@ -155,8 +155,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(polyhedral_least_upper_bound_preserves_disjunctive_entailment);
+  DO_TEST(polyhedral_upper_bound_preserves_disjunctive_entailment);
+  DO_TEST(box_upper_bound_preserves_disjunctive_entailment);
+  DO_TEST(box_least_upper_bound_preserves_disjunctive_entailment);
 END_MAIN

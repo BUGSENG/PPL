@@ -30,7 +30,7 @@ namespace {
 // Powerset of C polyhedra: add_space_dimensions_and_embed(),
 // add_space_dimensions_and_project().
 bool
-test01() {
+extend_powerset_dimensions_by_embedding_and_projection() {
   Variable x(0);
 
   C_Polyhedron ph1(1);
@@ -73,7 +73,7 @@ test01() {
 
 // Powerset of C polyhedra: remove_higher_space_dimensions().
 bool
-test02() {
+repeat_powerset_embedding_and_projection_dimension_checks() {
   Variable x(0);
 
   C_Polyhedron ph1(1);
@@ -116,7 +116,7 @@ test02() {
 
 // Powerset of C polyhedra: remove_space_dimensions().
 bool
-test03() {
+remove_selected_powerset_coordinates() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -146,7 +146,7 @@ test03() {
 
 // Powerset of C polyhedra: expand_space_dimension().
 bool
-test04() {
+expand_powerset_coordinate_and_affine_dimension() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -172,7 +172,7 @@ test04() {
 
 // Powerset of C polyhedra: fold_space_dimensions().
 bool
-test05() {
+fold_powerset_coordinates_and_affine_dimension() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -336,11 +336,11 @@ bool powerset_empty_and_zero_dimensional_cylinders_and_maps() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(extend_powerset_dimensions_by_embedding_and_projection);
+  DO_TEST(repeat_powerset_embedding_and_projection_dimension_checks);
+  DO_TEST(remove_selected_powerset_coordinates);
+  DO_TEST(expand_powerset_coordinate_and_affine_dimension);
+  DO_TEST(fold_powerset_coordinates_and_affine_dimension);
   DO_TEST(powerset_single_axis_cylinders_keep_disjunctive_fibers);
   DO_TEST(powerset_multi_axis_cylinders_and_reduction_merge_visible_fibers);
   DO_TEST(powerset_full_permutations_and_partial_maps_have_literal_images);

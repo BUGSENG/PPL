@@ -27,7 +27,7 @@ namespace {
 
 // Powerset of C polyhedra: affine_preimage().
 bool
-test01() {
+affine_preimage_distributes_over_disjuncts() {
   Variable x(0);
   Variable y(1);
   Pointset_Powerset<C_Polyhedron> c_ps(2, EMPTY);
@@ -73,7 +73,7 @@ test01() {
 //                          Relation_Symbol relsym,
 //                          const Linear_Expression&).
 bool
-test02() {
+expression_generalized_preimage_distributes_over_disjuncts() {
   Variable x(0);
   Variable y(1);
   Pointset_Powerset<C_Polyhedron> c_ps(2, EMPTY);
@@ -120,7 +120,7 @@ test02() {
 //                          const Linear_Expression&,
 //                          Coefficient_traits::const_reference).
 bool
-test03() {
+bounded_affine_preimage_distributes_over_disjuncts() {
   Variable x(0);
   Variable y(1);
   Pointset_Powerset<C_Polyhedron> c_ps(2, EMPTY);
@@ -264,9 +264,9 @@ bool powerset_strict_preimages_distinguish_relation_and_post_endpoint_openness()
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(affine_preimage_distributes_over_disjuncts);
+  DO_TEST(expression_generalized_preimage_distributes_over_disjuncts);
+  DO_TEST(bounded_affine_preimage_distributes_over_disjuncts);
   DO_TEST(powerset_negative_denominator_preimages_use_existential_post_endpoints);
   DO_TEST(powerset_positive_denominator_preimages_reverse_literal_halfspaces);
   DO_TEST(powerset_equality_preimages_keep_disjunctive_literal_bands);

@@ -25,7 +25,7 @@ namespace {
 
 // Powerset of C polyhedra: relation_with().
 bool
-test01() {
+singleton_saturates_equality_congruence() {
   Variable x(0);
   Constraint c = (x == 0);
   Pointset_Powerset<C_Polyhedron> ps(1, EMPTY);
@@ -44,7 +44,7 @@ test01() {
 
 // Powerset of C polyhedra: relation_with().
 bool
-test02() {
+one_singleton_matches_equality_congruence() {
   Variable x(0);
 
   C_Polyhedron ph1(1);
@@ -69,7 +69,7 @@ test02() {
 
 // Powerset of C polyhedra: relation_with().
 bool
-test03() {
+both_singletons_miss_equality_congruence() {
   Variable x(0);
 
   C_Polyhedron ph1(1);
@@ -94,7 +94,7 @@ test03() {
 
 // Powerset of C polyhedra: relation_with().
 bool
-test04() {
+unbounded_disjuncts_strictly_intersect_equality_congruence() {
   Variable x(0);
 
   C_Polyhedron ph1(1);
@@ -119,7 +119,7 @@ test04() {
 
 // Powerset of C polyhedra: relation_with().
 bool
-test05() {
+singleton_saturates_equality_constraint() {
   Variable x(0);
   Constraint c = (x == 0);
   Pointset_Powerset<C_Polyhedron> ps(1, EMPTY);
@@ -137,7 +137,7 @@ test05() {
 
 // Powerset of C polyhedra: relation_with().
 bool
-test06() {
+one_singleton_matches_equality_constraint() {
   Variable x(0);
 
   C_Polyhedron ph1(1);
@@ -162,7 +162,7 @@ test06() {
 
 // Powerset of C polyhedra: relation_with().
 bool
-test07() {
+both_singletons_miss_equality_constraint() {
   Variable x(0);
 
   C_Polyhedron ph1(1);
@@ -187,7 +187,7 @@ test07() {
 
 // Powerset of C polyhedra: relation_with().
 bool
-test08() {
+unbounded_disjuncts_strictly_intersect_equality_constraint() {
   Variable x(0);
 
   C_Polyhedron ph1(1);
@@ -212,7 +212,7 @@ test08() {
 
 // Powerset of C polyhedra: relation_with().
 bool
-test09() {
+singleton_union_subsumes_matching_generator() {
   Variable x(0);
 
   C_Polyhedron ph1(1);
@@ -237,7 +237,7 @@ test09() {
 
 // Powerset of C polyhedra: relation_with().
 bool
-test10() {
+union_does_not_subsume_unmatched_generator() {
   Variable x(0);
 
   C_Polyhedron ph1(1);
@@ -261,7 +261,7 @@ test10() {
 }
 
 bool
-test11() {
+opposing_halfspaces_strictly_intersect_intermediate_equality() {
   Variable x(0);
 
   C_Polyhedron ph1(1);
@@ -287,15 +287,15 @@ test11() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(singleton_saturates_equality_congruence);
+  DO_TEST(one_singleton_matches_equality_congruence);
+  DO_TEST(both_singletons_miss_equality_congruence);
+  DO_TEST(unbounded_disjuncts_strictly_intersect_equality_congruence);
+  DO_TEST(singleton_saturates_equality_constraint);
+  DO_TEST(one_singleton_matches_equality_constraint);
+  DO_TEST(both_singletons_miss_equality_constraint);
+  DO_TEST(unbounded_disjuncts_strictly_intersect_equality_constraint);
+  DO_TEST(singleton_union_subsumes_matching_generator);
+  DO_TEST(union_does_not_subsume_unmatched_generator);
+  DO_TEST(opposing_halfspaces_strictly_intersect_intermediate_equality);
 END_MAIN

@@ -28,7 +28,7 @@ namespace {
 
 // Powerset of C polyhedra: refine_with_constraint(), refine_with_congruence().
 bool
-test01() {
+single_constraint_and_congruence_refine_disjuncts() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -76,7 +76,7 @@ test01() {
 // Powerset of C polyhedra: refine_with_constraints(),
 // refine_with_congruences().
 bool
-test02() {
+constraint_and_congruence_systems_refine_disjuncts() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -124,7 +124,7 @@ test02() {
 // Powerset of C polyhedra: refine_with_constraints(),
 // refine_with_congruences() make the powerset empty.
 bool
-test03() {
+contradictory_refinement_systems_empty_union() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -163,7 +163,7 @@ test03() {
 // Powerset of NNC polyhedra: refine_with_constraints(),
 // refine_with_congruences().
 bool
-test04() {
+nnc_refinement_systems_preserve_disjuncts() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -216,8 +216,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(single_constraint_and_congruence_refine_disjuncts);
+  DO_TEST(constraint_and_congruence_systems_refine_disjuncts);
+  DO_TEST(contradictory_refinement_systems_empty_union);
+  DO_TEST(nnc_refinement_systems_preserve_disjuncts);
 END_MAIN

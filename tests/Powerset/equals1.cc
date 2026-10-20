@@ -26,7 +26,7 @@ namespace {
 
 // geometrically_equals().
 bool
-test01() {
+contradictory_box_disjunct_equals_empty_union() {
   Variable x(0);
   Pointset_Powerset<TBox> pps_box(1);
   Constraint_System cs;
@@ -47,7 +47,7 @@ test01() {
 
 // geometrically_equals().
 bool
-test02() {
+redundant_box_bounds_preserve_geometric_equality() {
   Variable x(0);
   Pointset_Powerset<TBox> pps_box(1);
   Constraint_System cs;
@@ -72,6 +72,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(contradictory_box_disjunct_equals_empty_union);
+  DO_TEST(redundant_box_bounds_preserve_geometric_equality);
 END_MAIN

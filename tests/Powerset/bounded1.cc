@@ -25,7 +25,7 @@ namespace {
 
 // Powerset of C polyhedra: is_bounded().
 bool
-test01() {
+zero_dimensional_empty_and_universe_powersets_are_bounded() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
   bool b = ps.is_bounded();
 
@@ -37,7 +37,7 @@ test01() {
 
 // Powerset of NNC polyhedra: is_bounded().
 bool
-test02() {
+unbounded_nnc_disjunct_makes_powerset_unbounded() {
   Variable x(0);
   Constraint_System cs;
   Pointset_Powerset<NNC_Polyhedron> ps(1, EMPTY);
@@ -57,7 +57,7 @@ test02() {
 
 // Powerset of C polyhedra: is_bounded().
 bool
-test03() {
+positive_dimensional_universe_disjunct_is_unbounded() {
   Pointset_Powerset<C_Polyhedron> ps(1, EMPTY);
   bool b = ps.is_bounded();
 
@@ -70,7 +70,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(zero_dimensional_empty_and_universe_powersets_are_bounded);
+  DO_TEST(unbounded_nnc_disjunct_makes_powerset_unbounded);
+  DO_TEST(positive_dimensional_universe_disjunct_is_unbounded);
 END_MAIN

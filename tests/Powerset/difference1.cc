@@ -26,7 +26,7 @@ namespace {
 
 // Powerset of C polyhedra: difference_assign().
 bool
-test01() {
+universe_minus_unit_square_output_smoke() {
   Variable x(0);
   Variable y(1);
   Pointset_Powerset<C_Polyhedron> c_ps1(2, UNIVERSE);
@@ -49,7 +49,7 @@ test01() {
 
 // Powerset of C polyhedra: difference_assign().
 bool
-test02() {
+repeated_unit_square_complement_output_smoke() {
   Variable x(0);
   Variable y(1);
   Pointset_Powerset<C_Polyhedron> c_ps1(2, UNIVERSE);
@@ -72,7 +72,7 @@ test02() {
 
 // Creating a rectangle.
 C_Polyhedron
-aux_test03(int lx, int ly, int dx, int dy) {
+aux_cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union(int lx, int ly, int dx, int dy) {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2, EMPTY);
@@ -86,20 +86,20 @@ aux_test03(int lx, int ly, int dx, int dy) {
 // Powerset of C polyhedra: difference_assign(), meet_assign,
 // upper_bound_assign() and pairwise_reduce().
 bool
-test03() {
+cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union() {
   Pointset_Powerset<C_Polyhedron> cross(2, EMPTY);
-  cross.add_disjunct(aux_test03(0, 3, 9, 3));
-  cross.add_disjunct(aux_test03(3, 0, 3, 9));
+  cross.add_disjunct(aux_cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union(0, 3, 9, 3));
+  cross.add_disjunct(aux_cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union(3, 0, 3, 9));
 
   using namespace IO_Operators;
   nout << "cross = " << cross << endl;
 
   Pointset_Powerset<C_Polyhedron> squares(2, EMPTY);
-  squares.add_disjunct(aux_test03(1, 4, 1, 1));
-  squares.add_disjunct(aux_test03(4, 4, 1, 1));
-  squares.add_disjunct(aux_test03(7, 4, 1, 1));
-  squares.add_disjunct(aux_test03(4, 1, 1, 1));
-  squares.add_disjunct(aux_test03(4, 7, 1, 1));
+  squares.add_disjunct(aux_cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union(1, 4, 1, 1));
+  squares.add_disjunct(aux_cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union(4, 4, 1, 1));
+  squares.add_disjunct(aux_cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union(7, 4, 1, 1));
+  squares.add_disjunct(aux_cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union(4, 1, 1, 1));
+  squares.add_disjunct(aux_cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union(4, 7, 1, 1));
 
   nout << "squares = " << squares << endl;
 
@@ -404,9 +404,9 @@ crossed_lines_minus_their_common_point_leave_four_open_rays() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(universe_minus_unit_square_output_smoke);
+  DO_TEST(repeated_unit_square_complement_output_smoke);
+  DO_TEST(cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union);
   DO_TEST(open_rational_cut_keeps_both_cut_endpoints);
   DO_TEST(closed_rational_cut_removes_both_cut_endpoints);
   DO_TEST(successive_overlapping_cuts_have_literal_residues);

@@ -25,7 +25,7 @@ namespace {
 
 // Powerset of C polyhedra: contains_integer_point() returns false.
 bool
-test01() {
+fractional_box_strip_has_no_integer_point() {
   Variable x(0);
   Variable y(1);
 
@@ -49,7 +49,7 @@ test01() {
 
 // Powerset of C polyhedra: contains_integer_point() returns true.
 bool
-test02() {
+unbounded_difference_halfspace_contains_integer_point() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -74,7 +74,7 @@ test02() {
 
 // Empty 0-dimensional powerset of C polyhedra: contains_integer_point().
 bool
-test03() {
+zero_dimensional_empty_union_has_no_integer_point() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
 
   print_constraints(ps, "*** ps ***");
@@ -89,7 +89,7 @@ test03() {
 
 // Universe 0-dimensional powerset of C polyhedra: contains_integer_point().
 bool
-test04() {
+zero_dimensional_universal_union_contains_integer_tuple() {
   Pointset_Powerset<C_Polyhedron> ps(0);
 
   bool contains = ps.contains_integer_point();
@@ -104,7 +104,7 @@ test04() {
 
 // Empty 1-dimensional powerset of C polyhedra: contains_integer_point().
 bool
-test05() {
+scalar_contradiction_empties_integer_point_candidates() {
   Pointset_Powerset<C_Polyhedron> ps(1);
 
   ps.refine_with_constraint(Linear_Expression(0) == 1);
@@ -122,9 +122,9 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(fractional_box_strip_has_no_integer_point);
+  DO_TEST(unbounded_difference_halfspace_contains_integer_point);
+  DO_TEST(zero_dimensional_empty_union_has_no_integer_point);
+  DO_TEST(zero_dimensional_universal_union_contains_integer_tuple);
+  DO_TEST(scalar_contradiction_empties_integer_point_candidates);
 END_MAIN

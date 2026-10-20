@@ -25,7 +25,7 @@ namespace {
 
 // Powerset of C polyhedra: intersection_assign().
 bool
-test01() {
+intersection_distributes_over_interval_disjunctions() {
   Variable x(0);
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
   Constraint_System cs;
@@ -57,7 +57,7 @@ test01() {
 
 // Powerset of C polyhedra: intersection_assign().
 bool
-test02() {
+empty_and_disjoint_components_absorb_intersection() {
   Variable x(0);
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
   Constraint_System cs;
@@ -99,6 +99,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(intersection_distributes_over_interval_disjunctions);
+  DO_TEST(empty_and_disjoint_components_absorb_intersection);
 END_MAIN

@@ -25,7 +25,7 @@ namespace {
 
 // Powerset of C polyhedra: is_universe().
 bool
-test01() {
+zero_dimensional_universe_detected_after_disjunct_insertion() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
   bool b = !ps.is_universe();
 
@@ -36,7 +36,7 @@ test01() {
 
 // Powerset of NNC polyhedra: is_universe().
 bool
-test02() {
+strict_halfline_disjunction_is_not_universal() {
   Variable x(0);
   Constraint_System cs;
   Pointset_Powerset<NNC_Polyhedron> ps(1, EMPTY);
@@ -57,7 +57,7 @@ test02() {
 
 // Powerset of C polyhedra: is_universe().
 bool
-test03() {
+universal_disjunct_makes_positive_dimensional_union_universal() {
   Pointset_Powerset<C_Polyhedron> ps(1, EMPTY);
   bool b = !ps.is_universe();
 
@@ -69,7 +69,7 @@ test03() {
 
 // Powerset of grids: is_universe().
 bool
-test04() {
+periodic_grid_union_becomes_universal_with_free_grid() {
   Variable A(0);
   Variable B(1);
   Pointset_Powerset<Grid> ps(2, EMPTY);
@@ -161,10 +161,10 @@ proper_unreduced_disjunction() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(zero_dimensional_universe_detected_after_disjunct_insertion);
+  DO_TEST(strict_halfline_disjunction_is_not_universal);
+  DO_TEST(universal_disjunct_makes_positive_dimensional_union_universal);
+  DO_TEST(periodic_grid_union_becomes_universal_with_free_grid);
   DO_TEST(universe_disjunct_reduction);
   DO_TEST(proper_unreduced_disjunction);
 END_MAIN

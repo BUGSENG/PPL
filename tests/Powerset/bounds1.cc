@@ -26,7 +26,7 @@ namespace {
 
 // Powerset of C polyhedra: bounds_from_above(), bounds_from_below().
 bool
-test01() {
+zero_dimensional_constant_expression_is_bounded() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
   Linear_Expression LE;
   bool ok1 = ps.bounds_from_above(LE);
@@ -44,7 +44,7 @@ test01() {
 
 // Powerset of NNC polyhedra: bounds_from_above(), bounds_from_below().
 bool
-test02() {
+unbounded_disjunct_removes_upper_expression_bound() {
   Variable x(0);
   Constraint_System cs;
   Pointset_Powerset<NNC_Polyhedron> ps(1, EMPTY);
@@ -67,7 +67,7 @@ test02() {
 
 // Powerset of C polyhedra: bounds_from_above(), bounds_from_below().
 bool
-test03() {
+empty_and_universal_disjunct_expression_bounds() {
   Variable x(0);
   Pointset_Powerset<C_Polyhedron> ps(1, EMPTY);
   Linear_Expression LE = x;
@@ -89,7 +89,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(zero_dimensional_constant_expression_is_bounded);
+  DO_TEST(unbounded_disjunct_removes_upper_expression_bound);
+  DO_TEST(empty_and_universal_disjunct_expression_bounds);
 END_MAIN

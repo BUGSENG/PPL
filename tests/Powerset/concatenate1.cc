@@ -25,7 +25,7 @@ namespace {
 
 // Powerset of polyhedra: concatenate_assign().
 bool
-test01() {
+self_concatenate_polyhedral_disjunction() {
   Variable x(0);
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
   Constraint_System cs;
@@ -46,7 +46,7 @@ test01() {
 
 // Powerset of boxes: concatenate_assign().
 bool
-test02() {
+self_concatenate_box_disjunction() {
   Variable x(0);
   Pointset_Powerset<TBox> pps_box(1, EMPTY);
   Constraint_System cs;
@@ -254,8 +254,8 @@ zero_velocity_is_identity_and_empty_velocities_annihilate() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(self_concatenate_polyhedral_disjunction);
+  DO_TEST(self_concatenate_box_disjunction);
   DO_TEST(cartesian_product_preserves_four_rational_point_pairs);
   DO_TEST(self_product_preserves_open_and_closed_interval_faces);
   DO_TEST(zero_dimensional_cartesian_unit_and_empty_annihilators);

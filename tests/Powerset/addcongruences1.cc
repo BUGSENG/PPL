@@ -26,7 +26,7 @@ namespace {
 
 // Powerset of C polyhedra: add_congruence().
 bool
-test01() {
+add_single_congruences_preserves_nonempty_disjunct() {
   Variable x(0);
   Congruence cg = (Linear_Expression(0) %= 0);
   Pointset_Powerset<C_Polyhedron> ps(1, EMPTY);
@@ -40,7 +40,7 @@ test01() {
 
 // Powerset of C polyhedra: add_congruences().
 bool
-test02() {
+add_congruence_system_detects_inconsistent_equalities() {
   Variable x(0);
   Congruence_System cgs;
   cgs.insert((x %= 0) / 0);
@@ -61,6 +61,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(add_single_congruences_preserves_nonempty_disjunct);
+  DO_TEST(add_congruence_system_detects_inconsistent_equalities);
 END_MAIN

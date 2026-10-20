@@ -25,7 +25,7 @@ namespace {
 
 // Powerset of C polyhedra: is_discrete().
 bool
-test01() {
+zero_dimensional_powersets_are_discrete() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
   bool b = ps.is_discrete();
 
@@ -37,7 +37,7 @@ test01() {
 
 // Powerset of NNC polyhedra: is_discrete().
 bool
-test02() {
+interval_disjunct_destroys_singleton_discreteness() {
   Variable x(0);
   Constraint_System cs;
   Pointset_Powerset<NNC_Polyhedron> ps(1, EMPTY);
@@ -59,7 +59,7 @@ test02() {
 
 // Powerset of C polyhedra: is_discrete().
 bool
-test03() {
+universal_positive_dimensional_disjunct_is_nondiscrete() {
   Pointset_Powerset<C_Polyhedron> ps(1, EMPTY);
   bool b = ps.is_discrete();
 
@@ -178,9 +178,9 @@ bool powerset_integer_tightening_handles_empty_universe_and_zero_dimensions() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(zero_dimensional_powersets_are_discrete);
+  DO_TEST(interval_disjunct_destroys_singleton_discreteness);
+  DO_TEST(universal_positive_dimensional_disjunct_is_nondiscrete);
   DO_TEST(powerset_integer_tightening_retains_every_literal_integer_witness);
   DO_TEST(powerset_selected_integer_axes_preserve_complete_real_fibers);
   DO_TEST(powerset_empty_integrality_selection_preserves_fractional_regions);

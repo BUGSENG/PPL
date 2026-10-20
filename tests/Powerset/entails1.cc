@@ -25,7 +25,7 @@ namespace {
 
 // Powerset of polyhedra: definitely_entails().
 bool
-test01() {
+bounded_polyhedral_interval_entails_halfline() {
   Variable x(0);
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
   Constraint_System cs;
@@ -45,7 +45,7 @@ test01() {
 
 // Powerset of boxes: definitely_entails().
 bool
-test02() {
+bounded_box_interval_entails_halfline() {
   Variable x(0);
   Pointset_Powerset<TBox> pps_box(1, EMPTY);
   Constraint_System cs;
@@ -66,6 +66,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(bounded_polyhedral_interval_entails_halfline);
+  DO_TEST(bounded_box_interval_entails_halfline);
 END_MAIN

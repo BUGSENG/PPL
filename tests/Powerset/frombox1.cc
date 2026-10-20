@@ -26,7 +26,7 @@ namespace {
 
 // Constructs the powerset of polyhedra from a box.
 bool
-test01() {
+convert_fractional_box_to_polyhedral_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -53,7 +53,7 @@ test01() {
 
 // Constructs the powerset of polyhedra from an empty box.
 bool
-test02() {
+convert_empty_box_to_polyhedral_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -70,7 +70,7 @@ test02() {
 
 // Constructs the powerset of polyhedra from a powerset of boxes.
 bool
-test03() {
+convert_box_powerset_to_polyhedral_equalities() {
   Variable x(0);
   Variable y(1);
 
@@ -101,7 +101,7 @@ test03() {
 
 // Constructs the powerset of bd shapes from a box.
 bool
-test04() {
+convert_box_quadrant_to_bd_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -127,7 +127,7 @@ test04() {
 
 // Constructs the powerset of bd shapes from an empty box.
 bool
-test05() {
+convert_empty_box_to_bd_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -144,7 +144,7 @@ test05() {
 
 // Constructs the powerset of bd shapes from a powerset of boxes.
 bool
-test06() {
+convert_box_powerset_to_bd_equalities() {
   Variable x(0);
   Variable y(1);
 
@@ -174,7 +174,7 @@ test06() {
 
 // Constructs the powerset of octagonal_shapes from a box.
 bool
-test07() {
+convert_box_quadrant_to_octagonal_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -200,7 +200,7 @@ test07() {
 
 // Constructs the powerset of octagonal_shapes from an empty box.
 bool
-test08() {
+convert_empty_box_to_octagonal_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -217,7 +217,7 @@ test08() {
 
 // Constructs the powerset of octagonal_shapes from a powerset of boxes.
 bool
-test09() {
+convert_box_powerset_to_octagonal_equalities() {
   Variable x(0);
   Variable y(1);
 
@@ -247,7 +247,7 @@ test09() {
 
 // Constructs the powerset of boxes from a box.
 bool
-test10() {
+wrap_box_as_single_disjunct() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -276,7 +276,7 @@ test10() {
 
 // Constructs the powerset of boxes from an empty box.
 bool
-test11() {
+convert_empty_box_to_box_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -293,7 +293,7 @@ test11() {
 
 // Constructs the powerset of boxes from a powerset of boxes.
 bool
-test12() {
+copy_box_powerset_with_polynomial_complexity() {
   Variable x(0);
   Variable y(1);
 
@@ -324,7 +324,7 @@ test12() {
 
 // Constructs the powerset of grids from a box.
 bool
-test13() {
+convert_fractional_box_to_grid_affine_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -349,7 +349,7 @@ test13() {
 
 // Constructs the powerset of grids from an empty box.
 bool
-test14() {
+convert_empty_box_to_grid_powerset() {
   Variable x(0);
   Variable y(1);
 
@@ -366,7 +366,7 @@ test14() {
 
 // Constructs the powerset of grids from a powerset of boxes.
 bool
-test15() {
+convert_box_powerset_to_grid_affine_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -401,19 +401,19 @@ test15() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(convert_fractional_box_to_polyhedral_powerset);
+  DO_TEST(convert_empty_box_to_polyhedral_powerset);
+  DO_TEST(convert_box_powerset_to_polyhedral_equalities);
+  DO_TEST(convert_box_quadrant_to_bd_powerset);
+  DO_TEST(convert_empty_box_to_bd_powerset);
+  DO_TEST(convert_box_powerset_to_bd_equalities);
+  DO_TEST(convert_box_quadrant_to_octagonal_powerset);
+  DO_TEST(convert_empty_box_to_octagonal_powerset);
+  DO_TEST(convert_box_powerset_to_octagonal_equalities);
+  DO_TEST(wrap_box_as_single_disjunct);
+  DO_TEST(convert_empty_box_to_box_powerset);
+  DO_TEST(copy_box_powerset_with_polynomial_complexity);
+  DO_TEST(convert_fractional_box_to_grid_affine_hull);
+  DO_TEST(convert_empty_box_to_grid_powerset);
+  DO_TEST(convert_box_powerset_to_grid_affine_hull);
 END_MAIN

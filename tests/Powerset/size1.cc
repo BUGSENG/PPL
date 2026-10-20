@@ -25,7 +25,7 @@ namespace {
 
 // Powerset of C polyhedra: size().
 bool
-test01() {
+polyhedral_powerset_size_counts_inserted_disjuncts() {
   Variable x(0);
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
   Constraint_System cs;
@@ -46,7 +46,7 @@ test01() {
 
 // Powerset of boxes: size().
 bool
-test02() {
+box_powerset_size_counts_inserted_disjuncts() {
   Variable x(0);
   Pointset_Powerset<TBox> pps_box(1, EMPTY);
   Constraint_System cs;
@@ -68,6 +68,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(polyhedral_powerset_size_counts_inserted_disjuncts);
+  DO_TEST(box_powerset_size_counts_inserted_disjuncts);
 END_MAIN

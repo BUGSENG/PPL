@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+construct_zero_dimensional_empty_union() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
 
   bool ok = (ps.OK() && ps.is_empty() && ps.space_dimension() == 0);
@@ -34,7 +34,7 @@ test01() {
 }
 
 bool
-test02() {
+construct_zero_dimensional_universal_union() {
   Pointset_Powerset<C_Polyhedron> ps(0, UNIVERSE);
 
   bool ok = (ps.OK() && ps.is_universe() && ps.space_dimension() == 0);
@@ -43,7 +43,7 @@ test02() {
 }
 
 bool
-test03() {
+construct_positive_dimensional_empty_union() {
   Pointset_Powerset<C_Polyhedron> ps(4, EMPTY);
 
   bool ok = (ps.OK() && ps.is_empty() && ps.space_dimension() == 4);
@@ -52,7 +52,7 @@ test03() {
 }
 
 bool
-test04() {
+construct_positive_dimensional_universal_union() {
   Pointset_Powerset<C_Polyhedron> ps(4, UNIVERSE);
 
   bool ok = (ps.OK() && ps.is_universe() && ps.space_dimension() == 4);
@@ -61,7 +61,7 @@ test04() {
 }
 
 bool
-test05() {
+default_kind_constructs_positive_dimensional_universe() {
   Pointset_Powerset<C_Polyhedron> ps(4);
 
   bool ok = (ps.OK() && ps.is_universe() && ps.space_dimension() == 4);
@@ -71,7 +71,7 @@ test05() {
 
 // Construct powerset from zero dimension empty constraint system.
 bool
-test06() {
+zero_dimensional_empty_constraints_construct_box_union() {
   Constraint_System cs = Constraint_System::zero_dim_empty();
   Pointset_Powerset<TBox> ps(cs);
 
@@ -81,7 +81,7 @@ test06() {
 }
 
 bool
-test07() {
+empty_box_powerset_retains_requested_dimension() {
   Pointset_Powerset<TBox> pps_box(1, EMPTY);
   bool ok = (pps_box.space_dimension() == 1);
   return ok;
@@ -90,11 +90,11 @@ test07() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(construct_zero_dimensional_empty_union);
+  DO_TEST(construct_zero_dimensional_universal_union);
+  DO_TEST(construct_positive_dimensional_empty_union);
+  DO_TEST(construct_positive_dimensional_universal_union);
+  DO_TEST(default_kind_constructs_positive_dimensional_universe);
+  DO_TEST(zero_dimensional_empty_constraints_construct_box_union);
+  DO_TEST(empty_box_powerset_retains_requested_dimension);
 END_MAIN

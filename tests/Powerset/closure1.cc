@@ -26,7 +26,7 @@ namespace {
 // Powerset of C polyhedra: topological_closure_assign().
 
 bool
-test01() {
+closure_relaxes_strict_powerset_halfspace() {
   Variable x(0);
   Pointset_Powerset<NNC_Polyhedron> ps(1);
   Constraint_System cs;
@@ -53,5 +53,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(closure_relaxes_strict_powerset_halfspace);
 END_MAIN
