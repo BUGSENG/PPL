@@ -482,6 +482,65 @@ single_range_fallback_projection() {
   return true;
 }
 
+template <typename Shape>
+bool
+sparse_wrap_guards_wait_for_their_nonzero_coordinates(bool individually) {
+  const Variable A(0), B(1), C(2), D(3);
+  for (bool signed_result : {false, true}) {
+    Shape source(4), expected(4);
+    for (const Variable x : {A, C, D}) {
+      source.add_constraint(x >= 257);
+      source.add_constraint(x <= 259);
+      expected.add_constraint(x >= 1);
+      expected.add_constraint(x <= 2);
+    }
+    source.add_constraint(B == 11);
+    expected.add_constraint(B == 11);
+    Constraint_System guard;
+    Constraint padded(A <= 2);
+    padded.set_space_dimension(3);
+    guard.insert(padded);
+    guard.insert(C <= 2);
+    guard.insert(D <= 2);
+    const Constraint_System original_guard(guard);
+    Variables_Set variables;
+    for (const Variable x : {A, C, D})
+      variables.insert(x);
+    const Variables_Set original_variables(variables);
+    Shape actual(source);
+    // Each input coordinate has one translation, x -> x-256. Applying a
+    // guard involving C or D before that translation would falsely empty
+    // the state. Zero coefficients, including padded ones, permit early use.
+    actual.wrap_assign(variables, BITS_8,
+                       signed_result ? SIGNED_2_COMPLEMENT : UNSIGNED,
+                       OVERFLOW_WRAPS, &guard, 16, individually);
+    if (!actual.OK() || actual != expected || source.is_empty()
+        || variables != original_variables || guard != original_guard)
+      return false;
+  }
+  return true;
+}
+
+bool
+individual_wrap_respects_sparse_and_padded_guard_dependencies() {
+  return sparse_wrap_guards_wait_for_their_nonzero_coordinates<
+    BD_Shape<mpq_class>>(true)
+    && sparse_wrap_guards_wait_for_their_nonzero_coordinates<
+    Octagonal_Shape<mpq_class>>(true)
+    && sparse_wrap_guards_wait_for_their_nonzero_coordinates<
+    C_Polyhedron>(true);
+}
+
+bool
+collective_wrap_respects_the_same_sparse_guard_dependencies() {
+  return sparse_wrap_guards_wait_for_their_nonzero_coordinates<
+    BD_Shape<mpq_class>>(false)
+    && sparse_wrap_guards_wait_for_their_nonzero_coordinates<
+    Octagonal_Shape<mpq_class>>(false)
+    && sparse_wrap_guards_wait_for_their_nonzero_coordinates<
+    C_Polyhedron>(false);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -500,4 +559,6 @@ BEGIN_MAIN
   DO_TEST(individual_guarded_diagonal_hull);
   DO_TEST(collective_guarded_offset_hull);
   DO_TEST(single_range_fallback_projection);
+  DO_TEST(individual_wrap_respects_sparse_and_padded_guard_dependencies);
+  DO_TEST(collective_wrap_respects_the_same_sparse_guard_dependencies);
 END_MAIN
