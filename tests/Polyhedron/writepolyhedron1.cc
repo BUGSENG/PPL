@@ -153,6 +153,41 @@ explicit_newlines_and_zero_widths_skip_only_separator_spaces() {
     && wrap_string("aa   \n   bb", 1, 2, 2) == "aa\n\n bb";
 }
 
+bool commas_at_the_preferred_boundary_remain_inside_unbroken_words() {
+  return wrap_string("ab,cd ef", 0, 2, 20) == "ab,cd\nef"
+    && wrap_string("abc,de fg", 1, 3, 20) == "abc,de\n fg"
+    && wrap_string("a,,b cd", 2, 1, 20) == "a,,\n  b cd";
+}
+bool continuation_boundaries_apply_the_same_comma_selection_rule() {
+  return wrap_string("A\nab,cd ef", 2, 20, 2) == "A\n  ab,cd\n  ef"
+    && wrap_string("A\na,,b cd", 1, 20, 1) == "A\n a,,\n b\n cd";
+}
+bool leading_ascii_whitespace_is_preserved_when_the_line_fits() {
+  for (char space : {' ', '\t', '\r', '\v', '\f'}) {
+    const std::string text = std::string(1, space) + "AB";
+    if (wrap_string(text, 0, 20, 20) != text
+        || wrap_string(text, 3, 3, 3) != text)
+      return false;
+  }
+  return true;
+}
+bool interior_ascii_whitespace_runs_are_preserved_when_the_line_fits() {
+  for (char space : {' ', '\t', '\r', '\v', '\f'}) {
+    for (unsigned count : {2U, 3U, 5U}) {
+      const std::string text = "A" + std::string(count, space) + "B";
+      if (wrap_string(text, 0, 20, 20) != text
+          || wrap_string(text, 2, 20, 20) != text)
+        return false;
+    }
+  }
+  return true;
+}
+bool commas_take_priority_over_later_whitespace_without_rewriting_prefixes() {
+  return wrap_string(" aa,  bb cc", 2, 5, 20) == " aa,\n  bb cc"
+    && wrap_string(" a,  b, cd", 1, 7, 20) == " a,  b,\n cd"
+    && wrap_string("A\n x,  yz ww", 2, 20, 5) == "A\n  x,\n  yz ww";
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -167,4 +202,9 @@ BEGIN_MAIN
   DO_TEST(high_byte_wrapping_preserves_bytes_and_locale);
   DO_TEST(separator_space_runs_are_discarded_after_wrapped_words_and_commas);
   DO_TEST(explicit_newlines_and_zero_widths_skip_only_separator_spaces);
+  DO_TEST(commas_at_the_preferred_boundary_remain_inside_unbroken_words);
+  DO_TEST(continuation_boundaries_apply_the_same_comma_selection_rule);
+  DO_TEST(leading_ascii_whitespace_is_preserved_when_the_line_fits);
+  DO_TEST(interior_ascii_whitespace_runs_are_preserved_when_the_line_fits);
+  DO_TEST(commas_take_priority_over_later_whitespace_without_rewriting_prefixes);
 END_MAIN
