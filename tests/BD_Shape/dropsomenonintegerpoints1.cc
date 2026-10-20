@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+integral_refinement_rounds_fractional_lower_and_difference_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -51,7 +51,7 @@ test01() {
 }
 
 bool
-test02() {
+integral_refinement_preserves_degenerate_shapes() {
   BD_Shape<mpq_class> bds1;
   BD_Shape<mpq_class> bds2(0, EMPTY);
   BD_Shape<mpq_class> bds3(2, EMPTY);
@@ -80,7 +80,7 @@ test02() {
 }
 
 bool
-test03() {
+integral_refinement_preserves_nonnegative_equality_ray() {
   Variable A(0);
   Variable B(1);
 
@@ -102,7 +102,7 @@ test03() {
 }
 
 bool
-test04() {
+integral_refinement_keeps_existing_integer_equalities() {
   Variable A(0);
   Variable B(1);
 
@@ -126,7 +126,7 @@ test04() {
 }
 
 bool
-test05() {
+fractional_fixed_coordinate_has_no_integer_points() {
   Variable A(0);
   Variable B(1);
 
@@ -147,7 +147,7 @@ test05() {
 }
 
 bool
-test06() {
+integral_refinement_rounds_fractional_upper_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -173,7 +173,7 @@ test06() {
 }
 
 bool
-test07() {
+selected_axis_refinement_leaves_other_fractional_bounds() {
   Variable A(0);
   Variable B(1);
   Variables_Set varset_A;
@@ -203,7 +203,7 @@ test07() {
 }
 
 bool
-test08() {
+selected_axis_refinement_preserves_empty_and_universe() {
   Variable A(0);
   Variables_Set varset_A;
   varset_A.insert(A);
@@ -231,7 +231,7 @@ test08() {
 }
 
 bool
-test09() {
+single_integral_axis_preserves_fractional_difference_equality() {
   Variable A(0);
   Variable B(1);
   Variables_Set varset_A;
@@ -256,7 +256,7 @@ test09() {
 }
 
 bool
-test10() {
+selected_integral_axis_preserves_existing_equality() {
   Variable A(0);
   Variable B(1);
   Variables_Set varset_A;
@@ -283,7 +283,7 @@ test10() {
 }
 
 bool
-test11() {
+integral_refinement_of_other_axis_preserves_fractional_singleton() {
   Variable A(0);
   Variable B(1);
   Variables_Set varset_B;
@@ -308,7 +308,7 @@ test11() {
 }
 
 bool
-test12() {
+selected_axis_refinement_rounds_only_its_upper_bound() {
   Variable A(0);
   Variable B(1);
   Variables_Set varset_A;
@@ -711,18 +711,18 @@ integer_drop_dimension_rejections_precede_policy_and_empty_shortcuts() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(integral_refinement_rounds_fractional_lower_and_difference_bounds);
+  DO_TEST(integral_refinement_preserves_degenerate_shapes);
+  DO_TEST(integral_refinement_preserves_nonnegative_equality_ray);
+  DO_TEST(integral_refinement_keeps_existing_integer_equalities);
+  DO_TEST(fractional_fixed_coordinate_has_no_integer_points);
+  DO_TEST(integral_refinement_rounds_fractional_upper_bounds);
+  DO_TEST(selected_axis_refinement_leaves_other_fractional_bounds);
+  DO_TEST(selected_axis_refinement_preserves_empty_and_universe);
+  DO_TEST(single_integral_axis_preserves_fractional_difference_equality);
+  DO_TEST(selected_integral_axis_preserves_existing_equality);
+  DO_TEST(integral_refinement_of_other_axis_preserves_fractional_singleton);
+  DO_TEST(selected_axis_refinement_rounds_only_its_upper_bound);
   DO_TEST(selected_nonadjacent_pair_with_fractional_middle);
   DO_TEST(selected_negative_difference_strip_and_phase);
   DO_TEST(selected_single_coordinate_versus_joint_pair);

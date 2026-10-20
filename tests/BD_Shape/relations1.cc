@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+empty_shape_has_all_constraint_relation_flags() {
   Variable A(0);
 
   TBD_Shape bds(2, EMPTY);
@@ -43,7 +43,7 @@ test01() {
 }
 
 bool
-test02() {
+separated_unary_halfspaces_are_disjoint() {
   // Variable x(0);
   Variable y(1);
 
@@ -64,7 +64,7 @@ test02() {
 }
 
 bool
-test03() {
+overlapping_unary_halfspaces_strictly_intersect() {
   // Variable x(0);
   Variable y(1);
   // Variable z(2);
@@ -86,7 +86,7 @@ test03() {
 }
 
 bool
-test04() {
+stronger_lower_bound_implies_weaker_halfspace() {
   // Variable x(0);
   // Variable y(1);
   Variable z(2);
@@ -108,7 +108,7 @@ test04() {
 }
 
 bool
-test05() {
+fixed_coordinate_saturates_closed_halfspace() {
   Variable x(0);
   // Variable y(1);
 
@@ -130,7 +130,7 @@ test05() {
 }
 
 bool
-test06() {
+fixed_coordinate_saturates_equality_among_other_bounds() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -155,7 +155,7 @@ test06() {
 }
 
 bool
-test07() {
+lower_halfspace_is_disjoint_from_external_equality() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -179,7 +179,7 @@ test07() {
 }
 
 bool
-test08() {
+upper_halfspace_crosses_interior_equality() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -203,7 +203,7 @@ test08() {
 }
 
 bool
-test09() {
+negated_unary_halfspace_crosses_upper_bounded_axis() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -227,7 +227,7 @@ test09() {
 }
 
 bool
-test10() {
+zero_dimensional_universe_saturates_tautological_inequality() {
   // The zero-dim universe BDS.
   TBD_Shape bds(0);
   Poly_Con_Relation rel = bds.relation_with(Linear_Expression(0) >= 0);
@@ -243,7 +243,7 @@ test10() {
 }
 
 bool
-test11() {
+zero_dimensional_universe_rejects_false_inequality() {
   // The zero-dim universe BDS.
   TBD_Shape bds(0);
   Poly_Con_Relation rel = bds.relation_with(Linear_Expression(0) >= 1);
@@ -258,7 +258,7 @@ test11() {
 }
 
 bool
-test12() {
+zero_dimensional_universe_implies_strictly_positive_constant() {
   // The zero-dim universe BDS.
   TBD_Shape bds;
   Poly_Con_Relation rel = bds.relation_with(Linear_Expression(1) >= 0);
@@ -273,7 +273,7 @@ test12() {
 }
 
 bool
-test13() {
+boundary_singleton_saturates_and_excludes_strict_halfspace() {
   Variable x(0);
   // Variable y(1);
 
@@ -295,7 +295,7 @@ test13() {
 }
 
 bool
-test14() {
+fixed_axis_with_other_bounds_excludes_strict_boundary() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -320,7 +320,7 @@ test14() {
 }
 
 bool
-test15() {
+lower_halfline_touches_opposite_closed_halfspace() {
   Variable x(0);
   Variable y(1);
 
@@ -340,7 +340,7 @@ test15() {
 }
 
 bool
-test16() {
+upper_bound_excludes_strictly_larger_values() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -363,7 +363,7 @@ test16() {
 }
 
 bool
-test17() {
+stronger_upper_bound_implies_negated_lower_form() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -386,7 +386,7 @@ test17() {
 }
 
 bool
-test18() {
+positive_dimensional_shape_implies_constant_tautology() {
   Variable A(0);
 
   TBD_Shape bds(1);
@@ -405,7 +405,7 @@ test18() {
 }
 
 bool
-test19() {
+empty_shape_subsumes_no_point() {
   // We verify that a generator is not subsumed by an empty BDS.
   Variable x(0);
 
@@ -425,7 +425,7 @@ test19() {
 }
 
 bool
-test20() {
+zero_dimensional_universe_subsumes_empty_tuple_point() {
   // We verify that a zero-dimensional generator is subsumed
   // by a zero-dimensional, universal BDS.
   TBD_Shape bds;
@@ -541,26 +541,26 @@ bool three_term_functionals_distinguish_two_real_rays_and_free_support() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(empty_shape_has_all_constraint_relation_flags);
+  DO_TEST(separated_unary_halfspaces_are_disjoint);
+  DO_TEST(overlapping_unary_halfspaces_strictly_intersect);
+  DO_TEST(stronger_lower_bound_implies_weaker_halfspace);
+  DO_TEST(fixed_coordinate_saturates_closed_halfspace);
+  DO_TEST(fixed_coordinate_saturates_equality_among_other_bounds);
+  DO_TEST(lower_halfspace_is_disjoint_from_external_equality);
+  DO_TEST(upper_halfspace_crosses_interior_equality);
+  DO_TEST(negated_unary_halfspace_crosses_upper_bounded_axis);
+  DO_TEST(zero_dimensional_universe_saturates_tautological_inequality);
+  DO_TEST(zero_dimensional_universe_rejects_false_inequality);
+  DO_TEST(zero_dimensional_universe_implies_strictly_positive_constant);
+  DO_TEST(boundary_singleton_saturates_and_excludes_strict_halfspace);
+  DO_TEST(fixed_axis_with_other_bounds_excludes_strict_boundary);
+  DO_TEST(lower_halfline_touches_opposite_closed_halfspace);
+  DO_TEST(upper_bound_excludes_strictly_larger_values);
+  DO_TEST(stronger_upper_bound_implies_negated_lower_form);
+  DO_TEST(positive_dimensional_shape_implies_constant_tautology);
+  DO_TEST(empty_shape_subsumes_no_point);
+  DO_TEST(zero_dimensional_universe_subsumes_empty_tuple_point);
   DO_TEST(positive_dimensional_constant_constraints_obey_vacuous_and_literal_truth);
   DO_TEST(finite_binary_strips_distinguish_strict_boundary_disjointness);
   DO_TEST(three_term_functional_has_literal_box_vertex_extrema);

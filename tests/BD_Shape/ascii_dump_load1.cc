@@ -148,9 +148,9 @@ private_bd_status_zero_dimensional_reset_preserves_other_states() {
 const char* my_file = "ascii_dump_load1.dat";
 
 bool
-test01() {
+reject_corrupted_empty_status_token() {
 
-  nout << "test01()" << endl;
+  nout << "reject_corrupted_empty_status_token()" << endl;
 
   Variable A(0);
   Variable B(1);
@@ -182,9 +182,9 @@ test01() {
 }
 
 bool
-test02() {
+reject_corrupted_zero_dimension_status_token() {
 
-  nout << "test02()" << endl;
+  nout << "reject_corrupted_zero_dimension_status_token()" << endl;
 
   Variable A(0);
   Variable B(1);
@@ -216,9 +216,9 @@ test02() {
 }
 
 bool
-test03() {
+reject_corrupted_shortest_path_status_token() {
 
-  nout << "test03()" << endl;
+  nout << "reject_corrupted_shortest_path_status_token()" << endl;
 
   Variable A(0);
   Variable B(1);
@@ -250,9 +250,9 @@ test03() {
 }
 
 bool
-test04() {
+reject_malformed_infinite_matrix_entry() {
 
-  nout << "test04()" << endl;
+  nout << "reject_malformed_infinite_matrix_entry()" << endl;
 
   Variable A(0);
   Variable B(1);
@@ -284,9 +284,9 @@ test04() {
 }
 
 bool
-test05() {
+reject_extra_matrix_payload_after_infinity() {
 
-  nout << "test05()" << endl;
+  nout << "reject_extra_matrix_payload_after_infinity()" << endl;
 
   Variable A(0);
   Variable B(1);
@@ -321,7 +321,7 @@ test05() {
 }
 
 bool
-test06() {
+roundtrip_difference_shape_dump() {
   Variable A(0);
   Variable B(1);
 
@@ -349,7 +349,7 @@ test06() {
 
 
 bool
-test07() {
+loaded_large_equality_chain_recomputes_reduction_cache() {
   typedef TBD_Shape::coefficient_type N;
   const Variable A(0), B(1), C(2);
   Coefficient large = 4, small = 1;
@@ -390,7 +390,7 @@ test07() {
 
 
 bool
-test08() {
+legacy_float_reduction_mask_preserves_essential_equality() {
 #if PPL_SUPPORTED_FLOAT
   // Produced by BD_Shape<float>::minimized_constraints() and ascii_dump()
   // before native-edge reduction. The native matrix defines the chain,
@@ -448,7 +448,7 @@ check_legacy_empty_cache(const char* dump, const Constraint_System& input) {
 }
 
 bool
-test09() {
+legacy_feasibility_cache_rechecks_negative_cycles() {
   // These are unmodified dumps produced through the public is_empty() and
   // ascii_dump() methods before exact feasibility certification was added.
   const Variable A(0), B(1), C(2), D(3);
@@ -493,7 +493,7 @@ test09() {
 
 
 bool
-test10() {
+roundtrip_signed_fractional_singletons() {
   typedef TBD_Shape::coefficient_type N;
   const Variable A(0), B(1);
   struct Example {
@@ -593,16 +593,16 @@ truncated_redundancy_records_are_rejected_and_fresh_load_recovers() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(reject_corrupted_empty_status_token);
+  DO_TEST(reject_corrupted_zero_dimension_status_token);
+  DO_TEST(reject_corrupted_shortest_path_status_token);
+  DO_TEST(reject_malformed_infinite_matrix_entry);
+  DO_TEST(reject_extra_matrix_payload_after_infinity);
+  DO_TEST(roundtrip_difference_shape_dump);
+  DO_TEST(loaded_large_equality_chain_recomputes_reduction_cache);
+  DO_TEST(legacy_float_reduction_mask_preserves_essential_equality);
+  DO_TEST(legacy_feasibility_cache_rechecks_negative_cycles);
+  DO_TEST(roundtrip_signed_fractional_singletons);
   DO_TEST(truncated_redundancy_records_are_rejected_and_fresh_load_recovers);
   DO_TEST(private_bd_status_tests_conjunctions_of_legal_flags);
   DO_TEST(private_bd_status_zero_dimensional_reset_preserves_other_states);

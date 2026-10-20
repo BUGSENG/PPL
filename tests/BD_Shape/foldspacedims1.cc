@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+fold_universe_preserves_universe() {
   Variable A(0);
   Variable B(1);
 
@@ -48,7 +48,7 @@ test01() {
 }
 
 bool
-test02() {
+fold_empty_shape_preserves_emptiness() {
   Variable A(0);
   Variable B(1);
 
@@ -72,7 +72,7 @@ test02() {
 }
 
 bool
-test03() {
+fold_empty_axis_set_preserves_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -100,7 +100,7 @@ test03() {
 }
 
 bool
-test04() {
+fold_disjoint_intervals_takes_interval_hull() {
   Variable A(0);
   Variable B(1);
 
@@ -130,7 +130,7 @@ test04() {
 }
 
 bool
-test05() {
+fold_two_intervals_into_fixed_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -164,7 +164,7 @@ test05() {
 
 // Test folding dimensions into a lower dimension.
 bool
-test06() {
+fold_higher_axes_into_lower_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -199,7 +199,7 @@ test06() {
 }
 
 bool
-test07() {
+fold_fixed_and_bounded_axes_into_middle_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -237,7 +237,7 @@ test07() {
 }
 
 bool
-test08() {
+fold_contradictory_shape_preserves_emptiness() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -267,7 +267,7 @@ test08() {
 }
 
 bool
-test09() {
+fold_empty_shape_after_invariant_check() {
   Variable A(0);
   Variable B(1);
 
@@ -293,7 +293,7 @@ test09() {
 }
 
 bool
-test10() {
+fold_embedded_empty_shape() {
   Variable A(0);
   Variable B(1);
 
@@ -323,14 +323,14 @@ test10() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(fold_universe_preserves_universe);
+  DO_TEST(fold_empty_shape_preserves_emptiness);
+  DO_TEST(fold_empty_axis_set_preserves_constraints);
+  DO_TEST(fold_disjoint_intervals_takes_interval_hull);
+  DO_TEST(fold_two_intervals_into_fixed_axis);
+  DO_TEST(fold_higher_axes_into_lower_axis);
+  DO_TEST(fold_fixed_and_bounded_axes_into_middle_axis);
+  DO_TEST(fold_contradictory_shape_preserves_emptiness);
+  DO_TEST(fold_empty_shape_after_invariant_check);
+  DO_TEST(fold_embedded_empty_shape);
 END_MAIN

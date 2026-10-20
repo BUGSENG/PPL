@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+add_unary_and_equality_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -51,7 +51,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_strict_inequality() {
   Variable x(0);
   Variable y(1);
 
@@ -74,7 +74,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_ternary_constraint_dimension() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -98,7 +98,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_inequality_system_dimension() {
   Variable x(0);
   Variable y(1);
 
@@ -123,7 +123,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_out_of_space_variable() {
   Variable y(1);
 
   TBD_Shape bds(1);
@@ -145,7 +145,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_equality_system_dimension() {
   Variable x(0);
   Variable y(1);
 
@@ -334,12 +334,12 @@ bd_dimension_guards_check_oversized_constants_and_visible_rows() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(add_unary_and_equality_constraints);
+  DO_TEST(reject_strict_inequality);
+  DO_TEST(reject_ternary_constraint_dimension);
+  DO_TEST(reject_inequality_system_dimension);
+  DO_TEST(reject_out_of_space_variable);
+  DO_TEST(reject_equality_system_dimension);
   DO_TEST(bd_constraint_system_paths_match_literal_generators);
   DO_TEST(bd_unsupported_constraint_forms_reject_before_empty_shortcuts);
   DO_TEST(bd_strict_constants_and_nontrivial_boundaries_obey_admission);

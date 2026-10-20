@@ -23,7 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
-namespace test01_namespace {
+namespace report_constraint_and_expression_memory_after_reduction_fixture {
 
 void
 add_constraint(TBD_Shape& bds, const Constraint& c) {
@@ -49,11 +49,11 @@ minimize(TBD_Shape& bds) {
        << endl;
 }
 
-} // namespace test01_namespace
+} // namespace report_constraint_and_expression_memory_after_reduction_fixture
 
 bool
-test01() {
-  using namespace test01_namespace;
+report_constraint_and_expression_memory_after_reduction() {
+  using namespace report_constraint_and_expression_memory_after_reduction_fixture;
 
   Variable x(0);
   Variable y(1);
@@ -167,7 +167,7 @@ test01() {
   return true;
 }
 
-bool test02() {
+bool report_wrapped_shape_and_powerset_memory() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -234,6 +234,6 @@ bool test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(report_constraint_and_expression_memory_after_reduction);
+  DO_TEST(report_wrapped_shape_and_powerset_memory);
 END_MAIN

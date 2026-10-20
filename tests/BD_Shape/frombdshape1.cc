@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+copy_construct_constraint_shape() {
   Variable A(0);
   Variable B(1);
 
@@ -47,7 +47,7 @@ test01() {
 }
 
 bool
-test02() {
+copy_initialize_constraint_shape() {
   Variable A(0);
   Variable B(1);
 
@@ -69,7 +69,7 @@ test02() {
 }
 
 bool
-test03() {
+assignment_resizes_constraint_shape() {
   Variable A(0);
   Variable B(1);
 
@@ -92,7 +92,7 @@ test03() {
 }
 
 bool
-test04() {
+convert_coefficient_type_preserves_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -114,7 +114,7 @@ test04() {
 }
 
 bool
-test05() {
+rational_to_integer_conversion_preserves_emptiness() {
   Variable A(0);
 
   BD_Shape<mpq_class> bds_q(1, UNIVERSE);
@@ -137,9 +137,9 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(copy_construct_constraint_shape);
+  DO_TEST(copy_initialize_constraint_shape);
+  DO_TEST(assignment_resizes_constraint_shape);
+  DO_TEST(convert_coefficient_type_preserves_constraints);
+  DO_TEST(rational_to_integer_conversion_preserves_emptiness);
 END_MAIN

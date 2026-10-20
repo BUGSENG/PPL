@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+optimize_positive_scaled_coordinate_with_negative_offset() {
   Variable A(0);
   Variable B(1);
 
@@ -64,7 +64,7 @@ test01() {
 }
 
 bool
-test02() {
+optimize_negative_scaled_coordinate_with_negative_offset() {
   Variable A(0);
   Variable B(1);
 
@@ -103,7 +103,7 @@ test02() {
 }
 
 bool
-test03() {
+optimize_negative_scaled_coordinate_with_positive_offset() {
   Variable A(0);
   Variable B(1);
 
@@ -142,7 +142,7 @@ test03() {
 }
 
 bool
-test04() {
+optimize_positive_scaled_coordinate_with_positive_offset() {
   Variable A(0);
   Variable B(1);
 
@@ -180,7 +180,7 @@ test04() {
 }
 
 bool
-test05() {
+constant_objective_on_universe_has_attained_extrema() {
   Variable A(0);
   Variable B(1);
 
@@ -216,7 +216,7 @@ test05() {
 }
 
 bool
-test06() {
+nonnegative_halfline_has_attained_minimum_only() {
   Variable A(0);
 
   TBD_Shape bds(1);
@@ -250,7 +250,7 @@ test06() {
 }
 
 bool
-test07() {
+nonpositive_halfline_has_attained_maximum_only() {
   Variable A(0);
 
   TBD_Shape bds(1);
@@ -285,7 +285,7 @@ test07() {
 }
 
 bool
-test08() {
+positive_rational_objective_reduces_extrema_denominators() {
   Variable A(0);
 
   BD_Shape<mpq_class> bds(1);
@@ -322,7 +322,7 @@ test08() {
 }
 
 bool
-test09() {
+negative_rational_objective_uses_opposite_endpoints() {
   Variable A(0);
 
   BD_Shape<mpq_class> bds(1);
@@ -359,7 +359,7 @@ test09() {
 }
 
 bool
-test10() {
+weighted_fractional_objective_returns_feasible_optimal_points() {
   Variable A(0);
   Variable B(1);
 
@@ -485,7 +485,7 @@ large_objective_coefficient() {
 }
 
 bool
-test11() {
+large_objective_coefficients_preserve_sign_and_cancellation() {
   const Coefficient k = large_objective_coefficient();
   bool ok = true;
   for (int difference = 0; difference != 2; ++difference)
@@ -501,7 +501,7 @@ test11() {
 }
 
 bool
-test12() {
+large_objective_constants_are_converted_exactly() {
   const Coefficient k = large_objective_coefficient();
   bool ok = true;
   for (int difference = 0; difference != 2; ++difference)
@@ -512,7 +512,7 @@ test12() {
 }
 
 bool
-test13() {
+fractional_coordinate_denominator_cancels_large_objective_coefficient() {
   typedef TBD_Shape::coefficient_type Coeff;
   if (std::numeric_limits<Coeff>::is_integer)
     return true;
@@ -531,17 +531,17 @@ test13() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST(optimize_positive_scaled_coordinate_with_negative_offset);
+  DO_TEST(optimize_negative_scaled_coordinate_with_negative_offset);
+  DO_TEST(optimize_negative_scaled_coordinate_with_positive_offset);
+  DO_TEST(optimize_positive_scaled_coordinate_with_positive_offset);
+  DO_TEST(constant_objective_on_universe_has_attained_extrema);
+  DO_TEST(nonnegative_halfline_has_attained_minimum_only);
+  DO_TEST(nonpositive_halfline_has_attained_maximum_only);
+  DO_TEST(positive_rational_objective_reduces_extrema_denominators);
+  DO_TEST(negative_rational_objective_uses_opposite_endpoints);
+  DO_TEST(weighted_fractional_objective_returns_feasible_optimal_points);
+  DO_TEST(large_objective_coefficients_preserve_sign_and_cancellation);
+  DO_TEST(large_objective_constants_are_converted_exactly);
+  DO_TEST(fractional_coordinate_denominator_cancels_large_objective_coefficient);
 END_MAIN

@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+inverted_constant_update_interval_has_empty_preimage() {
   Variable A(0);
   Variable B(1);
 
@@ -52,7 +52,7 @@ test01() {
 }
 
 bool
-test02() {
+constant_update_interval_transfers_difference_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -81,7 +81,7 @@ test02() {
 }
 
 bool
-test03() {
+negative_constant_update_interval_misses_postcondition() {
   Variable A(0);
   Variable B(1);
 
@@ -109,7 +109,7 @@ test03() {
 }
 
 bool
-test04() {
+negative_denominator_inverted_interval_has_empty_preimage() {
   Variable A(0);
   Variable B(1);
 
@@ -137,7 +137,7 @@ test04() {
 }
 
 bool
-test05() {
+self_upper_endpoint_transfers_difference_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -169,7 +169,7 @@ test05() {
 }
 
 bool
-test06() {
+negative_self_upper_endpoint_implies_upper_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -199,7 +199,7 @@ test06() {
 }
 
 bool
-test07() {
+other_axis_upper_endpoint_projects_target() {
   Variable A(0);
   Variable B(1);
 
@@ -228,7 +228,7 @@ test07() {
 }
 
 bool
-test08() {
+negative_denominator_other_axis_endpoint_preserves_interval() {
   Variable A(0);
   Variable B(1);
 
@@ -257,7 +257,7 @@ test08() {
 }
 
 bool
-test09() {
+multivariate_self_endpoint_derives_fractional_difference_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -288,7 +288,7 @@ test09() {
 }
 
 bool
-test10() {
+negative_denominator_multivariate_endpoint_derives_unary_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -319,7 +319,7 @@ test10() {
 }
 
 bool
-test11() {
+equal_identity_bounds_preserve_interval() {
   Variable A(0);
 
   TBD_Shape bds(1);
@@ -343,7 +343,7 @@ test11() {
 }
 
 bool
-test12() {
+integer_coefficients_preserve_valid_fractional_copy_preimage() {
   Variable A(0);
   Variable C(2);
 
@@ -722,18 +722,18 @@ bounded_preimage_oversized_upper_expression_preserves_receiver() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(inverted_constant_update_interval_has_empty_preimage);
+  DO_TEST(constant_update_interval_transfers_difference_lower_bound);
+  DO_TEST(negative_constant_update_interval_misses_postcondition);
+  DO_TEST(negative_denominator_inverted_interval_has_empty_preimage);
+  DO_TEST(self_upper_endpoint_transfers_difference_lower_bound);
+  DO_TEST(negative_self_upper_endpoint_implies_upper_halfspace);
+  DO_TEST(other_axis_upper_endpoint_projects_target);
+  DO_TEST(negative_denominator_other_axis_endpoint_preserves_interval);
+  DO_TEST(multivariate_self_endpoint_derives_fractional_difference_bound);
+  DO_TEST(negative_denominator_multivariate_endpoint_derives_unary_bound);
+  DO_TEST(equal_identity_bounds_preserve_interval);
+  DO_TEST(integer_coefficients_preserve_valid_fractional_copy_preimage);
   DO_TEST(constant_endpoint_window);
   DO_TEST(constant_disjoint_window);
   DO_TEST(shifted_free_donor_window);

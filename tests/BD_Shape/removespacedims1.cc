@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+remove_intermediate_axes_preserves_implied_bounds() {
   // Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -59,7 +59,7 @@ test01() {
 }
 
 bool
-test02() {
+remove_every_axis_of_nonempty_shape() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -104,7 +104,7 @@ test02() {
 }
 
 bool
-test03() {
+removing_contradictory_axes_preserves_emptiness() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -136,7 +136,7 @@ test03() {
 }
 
 bool
-test04() {
+remove_higher_axes_down_to_zero_dimensions() {
   Variable x1(0);
   Variable x2(1);
 
@@ -158,7 +158,7 @@ test04() {
 }
 
 bool
-test05() {
+remove_higher_axes_preserves_hidden_emptiness() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -185,7 +185,7 @@ test05() {
 }
 
 bool
-test06() {
+remove_suffix_preserves_prefix_constraints() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -218,7 +218,7 @@ test06() {
 }
 
 bool
-test07() {
+removing_empty_suffix_is_identity() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -243,7 +243,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_suffix_start_beyond_space_dimension() {
   TBD_Shape bds(5);
 
   try {
@@ -262,7 +262,7 @@ test08() {
 }
 
 bool
-test09() {
+reject_stale_axis_after_previous_projection() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -296,7 +296,7 @@ test09() {
 }
 
 bool
-test10() {
+remove_suffix_after_constraint_minimization() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -331,7 +331,7 @@ test10() {
 }
 
 bool
-test11() {
+remove_explicit_suffix_set_after_minimization() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -417,16 +417,16 @@ empty_dimension_removal_preserves_lazy_and_reduced_affine_bands() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(remove_intermediate_axes_preserves_implied_bounds);
+  DO_TEST(remove_every_axis_of_nonempty_shape);
+  DO_TEST(removing_contradictory_axes_preserves_emptiness);
+  DO_TEST(remove_higher_axes_down_to_zero_dimensions);
+  DO_TEST(remove_higher_axes_preserves_hidden_emptiness);
+  DO_TEST(remove_suffix_preserves_prefix_constraints);
+  DO_TEST(removing_empty_suffix_is_identity);
+  DO_TEST(reject_suffix_start_beyond_space_dimension);
+  DO_TEST(reject_stale_axis_after_previous_projection);
+  DO_TEST(remove_suffix_after_constraint_minimization);
+  DO_TEST(remove_explicit_suffix_set_after_minimization);
   DO_TEST(empty_dimension_removal_preserves_lazy_and_reduced_affine_bands);
 END_MAIN

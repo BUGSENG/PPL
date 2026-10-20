@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+equal_bounds_copy_axis() {
   Variable x(0);
   Variable y(1);
 
@@ -50,7 +50,7 @@ test01() {
 }
 
 bool
-test02() {
+equal_bounds_translate_self() {
   Variable x(0);
   Variable y(1);
 
@@ -76,7 +76,7 @@ test02() {
 }
 
 bool
-test03() {
+equal_constant_bounds_fix_target() {
   Variable x(0);
   Variable y(1);
 
@@ -101,7 +101,7 @@ test03() {
 }
 
 bool
-test04() {
+equal_identity_bounds_preserve_shape() {
   Variable x(0);
   Variable y(1);
 
@@ -124,7 +124,7 @@ test04() {
 }
 
 bool
-test05() {
+scaled_equal_bounds_translate_self() {
   Variable x(0);
   Variable y(1);
 
@@ -151,7 +151,7 @@ test05() {
 }
 
 bool
-test06() {
+scaled_equal_bounds_copy_axis() {
   Variable x(0);
   Variable y(1);
 
@@ -176,7 +176,7 @@ test06() {
 }
 
 bool
-test07() {
+equal_negative_self_bounds_preserve_difference_interval() {
   Variable x(0);
   Variable y(1);
 
@@ -207,7 +207,7 @@ test07() {
 }
 
 bool
-test08() {
+constant_lower_bound_survives_unbounded_upper_expression() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -242,7 +242,7 @@ test08() {
 }
 
 bool
-test09() {
+self_upper_expression_retains_finite_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -274,7 +274,7 @@ test09() {
 }
 
 bool
-test10() {
+negative_self_lower_expression_retains_finite_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -304,7 +304,7 @@ test10() {
 }
 
 bool
-test11() {
+fractional_negative_self_lower_bound_is_preserved() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -335,7 +335,7 @@ test11() {
 }
 
 bool
-test12() {
+negative_denominator_unbounded_expressions_forget_target() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -365,7 +365,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_upper_expression_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -390,7 +390,7 @@ test13() {
 }
 
 bool
-test14() {
+reject_lower_expression_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -415,7 +415,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_zero_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -440,7 +440,7 @@ test15() {
 }
 
 bool
-test16() {
+reject_target_axis_outside_space() {
   Variable x(0);
   Variable y(1);
 
@@ -520,7 +520,7 @@ check_bounded_image(const TBD_Shape& input, const Variable var,
 }
 
 bool
-test17() {
+self_referential_upper_bound_uses_old_target() {
   const Variable v(0), w(1), z(2);
   const std::array<int, 2> denominators = {{1, -2}};
   for (const int d : denominators) {
@@ -568,7 +568,7 @@ test17() {
 }
 
 bool
-test18() {
+single_free_contributor_preserves_only_representable_slopes() {
   const Variable v(0), w(1), z(2);
   struct Case {
     int coefficient;
@@ -604,7 +604,7 @@ test18() {
 }
 
 bool
-test19() {
+multiple_free_contributors_preserve_finite_lower_bound() {
   const Variable v(0), w(1), y(2), z(3);
   TBD_Shape input(4);
   input.add_constraint(z >= 0);
@@ -628,23 +628,23 @@ test19() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
+  DO_TEST(equal_bounds_copy_axis);
+  DO_TEST(equal_bounds_translate_self);
+  DO_TEST(equal_constant_bounds_fix_target);
+  DO_TEST(equal_identity_bounds_preserve_shape);
+  DO_TEST(scaled_equal_bounds_translate_self);
+  DO_TEST(scaled_equal_bounds_copy_axis);
+  DO_TEST(equal_negative_self_bounds_preserve_difference_interval);
+  DO_TEST(constant_lower_bound_survives_unbounded_upper_expression);
+  DO_TEST(self_upper_expression_retains_finite_bound);
+  DO_TEST(negative_self_lower_expression_retains_finite_bound);
+  DO_TEST(fractional_negative_self_lower_bound_is_preserved);
+  DO_TEST(negative_denominator_unbounded_expressions_forget_target);
+  DO_TEST(reject_upper_expression_outside_space);
+  DO_TEST(reject_lower_expression_outside_space);
+  DO_TEST(reject_zero_denominator);
+  DO_TEST(reject_target_axis_outside_space);
+  DO_TEST(self_referential_upper_bound_uses_old_target);
+  DO_TEST(single_free_contributor_preserves_only_representable_slopes);
+  DO_TEST(multiple_free_contributors_preserve_finite_lower_bound);
 END_MAIN

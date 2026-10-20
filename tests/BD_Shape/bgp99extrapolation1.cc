@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+bounded_powerset_extrapolation_widens_newest_strip() {
   typedef Pointset_Powerset<TBD_Shape> BDS_Set;
 
   Variable A(0);
@@ -204,7 +204,7 @@ one_rectangle_two_donors() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(bounded_powerset_extrapolation_widens_newest_strip);
   DO_TEST(unlimited_and_single_component_budgets);
   DO_TEST(matched_growth_and_unmatched_row);
   DO_TEST(one_rectangle_two_donors);

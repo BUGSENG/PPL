@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+different_dimensions_are_unequal() {
   Variable x(0);
   Variable y(1);
   // Variable z(2);
@@ -48,7 +48,7 @@ test01() {
 }
 
 bool
-test02() {
+empty_zero_dimensional_shape_differs_from_universe() {
   TBD_Shape bds1(0, EMPTY);
   TBD_Shape bds2(0);
 
@@ -62,7 +62,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_universe_differs_from_empty_shape() {
   TBD_Shape bds1(0);
   TBD_Shape bds2(0, EMPTY);
 
@@ -76,7 +76,7 @@ test03() {
 }
 
 bool
-test04() {
+negative_cycle_differs_from_feasible_strip() {
   Variable A(0);
   Variable B(1);
 
@@ -98,7 +98,7 @@ test04() {
 }
 
 bool
-test05() {
+feasible_strip_differs_from_negative_cycle() {
   Variable A(0);
   Variable B(1);
 
@@ -122,9 +122,9 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(different_dimensions_are_unequal);
+  DO_TEST(empty_zero_dimensional_shape_differs_from_universe);
+  DO_TEST(zero_dimensional_universe_differs_from_empty_shape);
+  DO_TEST(negative_cycle_differs_from_feasible_strip);
+  DO_TEST(feasible_strip_differs_from_negative_cycle);
 END_MAIN

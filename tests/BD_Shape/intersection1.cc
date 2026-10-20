@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+intersect_complementary_unary_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -54,7 +54,7 @@ test01() {
 }
 
 bool
-test02() {
+intersect_bounds_with_extra_free_coordinate() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -89,7 +89,7 @@ test02() {
 }
 
 bool
-test03() {
+intersect_rectangles_and_tighten_existing_bounds() {
   Variable x(0);
   Variable y(1);
   // Variable z(2);
@@ -127,7 +127,7 @@ test03() {
 }
 
 bool
-test04() {
+intersection_with_empty_left_operand_is_empty() {
   Variable x(0);
   Variable y(1);
   // Variable z(2);
@@ -159,7 +159,7 @@ test04() {
 }
 
 bool
-test05() {
+intersection_with_empty_right_operand_is_empty() {
   Variable x(0);
   Variable y(1);
   // Variable z(2);
@@ -191,7 +191,7 @@ test05() {
 }
 
 bool
-test06() {
+intersect_zero_dimensional_universes() {
   TBD_Shape bds1;
   TBD_Shape bds2;
 
@@ -210,7 +210,7 @@ test06() {
 }
 
 bool
-test07() {
+universe_intersection_copies_constraints() {
   Variable x(0);
   Variable y(1);
   // Variable z(2);
@@ -237,7 +237,7 @@ test07() {
 }
 
 bool
-test08() {
+intersection_from_unconstrained_receiver_preserves_operand() {
   Variable x(0);
   Variable y(1);
   // Variable z(2);
@@ -263,7 +263,7 @@ test08() {
 }
 
 bool
-test09() {
+reject_intersection_with_larger_dimension() {
   Variable x(0);
   Variable y(1);
 
@@ -288,7 +288,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_intersection_of_incompatible_universes() {
   TBD_Shape bds1(7);
   TBD_Shape bds2(15);
 
@@ -308,7 +308,7 @@ test10() {
 }
 
 bool
-test11() {
+empty_shape_intersection_universe_stays_empty() {
   TBD_Shape bds1(3, EMPTY);
   TBD_Shape bds2(3);
 
@@ -327,7 +327,7 @@ test11() {
 }
 
 bool
-test12() {
+universe_intersection_empty_shape_becomes_empty() {
   TBD_Shape bds1(3);
   TBD_Shape bds2(3, EMPTY);
 
@@ -348,16 +348,16 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(intersect_complementary_unary_bounds);
+  DO_TEST(intersect_bounds_with_extra_free_coordinate);
+  DO_TEST(intersect_rectangles_and_tighten_existing_bounds);
+  DO_TEST(intersection_with_empty_left_operand_is_empty);
+  DO_TEST(intersection_with_empty_right_operand_is_empty);
+  DO_TEST(intersect_zero_dimensional_universes);
+  DO_TEST(universe_intersection_copies_constraints);
+  DO_TEST(intersection_from_unconstrained_receiver_preserves_operand);
+  DO_TEST(reject_intersection_with_larger_dimension);
+  DO_TEST(reject_intersection_of_incompatible_universes);
+  DO_TEST(empty_shape_intersection_universe_stays_empty);
+  DO_TEST(universe_intersection_empty_shape_becomes_empty);
 END_MAIN

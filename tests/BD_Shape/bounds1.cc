@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+constants_and_empty_shapes_are_bounded_in_requested_directions() {
   Variable A(0);
 
   TBD_Shape bds1;
@@ -40,7 +40,7 @@ test01() {
 }
 
 bool
-test02() {
+nonnegative_sum_is_only_lower_bounded() {
   Variable A(0);
   Variable B(1);
 
@@ -56,7 +56,7 @@ test02() {
 }
 
 bool
-test03() {
+nonpositive_difference_is_only_upper_bounded() {
   Variable A(0);
   Variable B(1);
 
@@ -73,7 +73,7 @@ test03() {
 }
 
 bool
-test04() {
+unary_and_difference_sum_is_upper_bounded() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -91,7 +91,7 @@ test04() {
 }
 
 bool
-test05() {
+weighted_difference_sum_is_upper_bounded() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -112,7 +112,7 @@ test05() {
 }
 
 bool
-test06() {
+weighted_difference_sum_is_lower_bounded() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -133,7 +133,7 @@ test06() {
 }
 
 bool
-test07() {
+inconsistent_difference_bounds_make_every_expression_bounded() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -155,7 +155,7 @@ test07() {
 }
 
 bool
-test08() {
+constant_expression_is_bounded_both_ways() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -176,7 +176,7 @@ test08() {
 }
 
 bool
-test09() {
+reject_lower_bound_query_for_out_of_space_expression() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -201,7 +201,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_upper_bound_query_for_out_of_space_expression() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -226,7 +226,7 @@ test10() {
 }
 
 bool
-test11() {
+universe_difference_is_unbounded_both_ways() {
   Variable A(0);
   Variable B(1);
 
@@ -240,7 +240,7 @@ test11() {
 }
 
 bool
-test12() {
+universe_sum_is_unbounded_both_ways() {
   Variable A(0);
   Variable B(1);
 
@@ -256,16 +256,16 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(constants_and_empty_shapes_are_bounded_in_requested_directions);
+  DO_TEST(nonnegative_sum_is_only_lower_bounded);
+  DO_TEST(nonpositive_difference_is_only_upper_bounded);
+  DO_TEST(unary_and_difference_sum_is_upper_bounded);
+  DO_TEST(weighted_difference_sum_is_upper_bounded);
+  DO_TEST(weighted_difference_sum_is_lower_bounded);
+  DO_TEST(inconsistent_difference_bounds_make_every_expression_bounded);
+  DO_TEST(constant_expression_is_bounded_both_ways);
+  DO_TEST(reject_lower_bound_query_for_out_of_space_expression);
+  DO_TEST(reject_upper_bound_query_for_out_of_space_expression);
+  DO_TEST(universe_difference_is_unbounded_both_ways);
+  DO_TEST(universe_sum_is_unbounded_both_ways);
 END_MAIN

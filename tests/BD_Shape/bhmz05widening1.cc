@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+widening_keeps_stable_difference_bound() {
   Variable x(0);
   Variable y(1);
 
@@ -55,7 +55,7 @@ test01() {
 }
 
 bool
-test02() {
+zero_dimensional_widening_with_empty_history_preserves_universe() {
   TBD_Shape bds1;
   TBD_Shape bds2(0, EMPTY);
 
@@ -74,7 +74,7 @@ test02() {
 }
 
 bool
-test03() {
+widening_retains_equal_axes_and_stable_lower_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -121,7 +121,7 @@ test03() {
 }
 
 bool
-test04() {
+reduced_history_can_drop_redundantly_implied_difference_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -149,7 +149,7 @@ test04() {
 }
 
 bool
-test05() {
+widening_two_hidden_empty_shapes_stays_empty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -179,7 +179,7 @@ test05() {
 }
 
 TBD_Shape
-aux_test06(int i, Variable a, Variable b, Variable c) {
+make_growing_difference_strip(int i, Variable a, Variable b, Variable c) {
   TBD_Shape bds(3);
   if (i == 0) {
     bds.add_constraint(0 <= a-b);
@@ -206,12 +206,12 @@ aux_test06(int i, Variable a, Variable b, Variable c) {
 }
 
 bool
-test06() {
+reclosed_widening_history_converges_on_difference_strip() {
   Variable a(0);
   Variable b(1);
   Variable c(2);
   unsigned i = 0;
-  TBD_Shape m_i = aux_test06(i, a, b, c);
+  TBD_Shape m_i = make_growing_difference_strip(i, a, b, c);
   TBD_Shape m_i_next;
   while (i < 100) {
 
@@ -219,7 +219,7 @@ test06() {
     nout << "*** m_" << i << " ***" << endl
          << m_i << endl;
 
-    m_i_next = aux_test06(++i, a, b, c);
+    m_i_next = make_growing_difference_strip(++i, a, b, c);
     m_i_next.upper_bound_assign(m_i);
     m_i_next.BHMZ05_widening_assign(m_i);
     // Force closure.
@@ -244,7 +244,7 @@ test06() {
 }
 
 bool
-test07() {
+empty_previous_shape_preserves_current_shape() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -273,7 +273,7 @@ test07() {
 }
 
 bool
-test08() {
+affine_dimension_increase_preserves_current_geometry() {
   Variable x(0);
   Variable y(1);
 
@@ -307,7 +307,7 @@ test08() {
 }
 
 bool
-test09() {
+reject_widening_between_different_dimensions() {
   TBD_Shape bds1(5);
   TBD_Shape bds2(10);
 
@@ -329,7 +329,7 @@ test09() {
 
 
 bool
-test10() {
+large_equality_class_survives_unstable_translation_bound() {
   typedef TBD_Shape::coefficient_type N;
   Coefficient large = 4, small = 1;
   if (!std::numeric_limits<N>::is_exact) {
@@ -369,7 +369,7 @@ test10() {
 
 
 bool
-test11() {
+tokens_delay_loss_of_translation_upper_bound() {
   const Variable A(0), B(1);
   TBD_Shape previous(2);
   previous.add_constraint(A - B == 1);
@@ -402,7 +402,7 @@ test11() {
 }
 
 bool
-test12() {
+exact_or_dimension_growing_steps_preserve_tokens() {
   const Variable A(0), B(1);
   TBD_Shape previous(2);
   previous.add_constraint(A - B == 1);
@@ -435,16 +435,16 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(widening_keeps_stable_difference_bound);
+  DO_TEST(zero_dimensional_widening_with_empty_history_preserves_universe);
+  DO_TEST(widening_retains_equal_axes_and_stable_lower_bounds);
+  DO_TEST(reduced_history_can_drop_redundantly_implied_difference_bound);
+  DO_TEST(widening_two_hidden_empty_shapes_stays_empty);
+  DO_TEST(reclosed_widening_history_converges_on_difference_strip);
+  DO_TEST(empty_previous_shape_preserves_current_shape);
+  DO_TEST(affine_dimension_increase_preserves_current_geometry);
+  DO_TEST(reject_widening_between_different_dimensions);
+  DO_TEST(large_equality_class_survives_unstable_translation_bound);
+  DO_TEST(tokens_delay_loss_of_translation_upper_bound);
+  DO_TEST(exact_or_dimension_growing_steps_preserve_tokens);
 END_MAIN

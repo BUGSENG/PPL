@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+single_difference_equality_reduces_affine_dimension() {
   Variable x(0);
   Variable y(1);
 
@@ -50,7 +50,7 @@ test01() {
 }
 
 bool
-test02() {
+independent_difference_equalities_reduce_affine_dimension() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -80,7 +80,7 @@ test02() {
 }
 
 bool
-test03() {
+fixed_axis_and_difference_classes_determine_rank() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -110,7 +110,7 @@ test03() {
 }
 
 bool
-test04() {
+opposing_cycle_bounds_force_zero_affine_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -135,7 +135,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_shape_has_zero_affine_dimension() {
   TBD_Shape bds(2, EMPTY);
 
   print_constraints(bds, "*** bds ***");
@@ -154,7 +154,7 @@ test05() {
 }
 
 bool
-test06() {
+universe_has_full_affine_dimension() {
   TBD_Shape bds(2);
 
   print_constraints(bds, "*** bds ***");
@@ -173,7 +173,7 @@ test06() {
 }
 
 bool
-test07() {
+offset_equality_with_free_axes_reduces_rank_once() {
   Variable A(0);
   Variable B(1);
   Variable D(3);
@@ -199,7 +199,7 @@ test07() {
 }
 
 bool
-test08() {
+fixed_coordinates_and_offset_equality_combine_ranks() {
   Variable A(0);
   Variable B(1);
   Variable D(3);
@@ -227,7 +227,7 @@ test08() {
 }
 
 bool
-test09() {
+singleton_has_zero_affine_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -251,7 +251,7 @@ test09() {
 }
 
 bool
-test10() {
+inconsistent_difference_bounds_have_zero_affine_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -276,7 +276,7 @@ test10() {
 }
 
 bool
-test11() {
+zero_dimensional_universe_has_zero_affine_dimension() {
   TBD_Shape bds(0, UNIVERSE);
 
   const dimension_type affine_dim = bds.affine_dimension();
@@ -341,7 +341,7 @@ equality_chain_constants(Coefficient& large, Coefficient& small) {
 }
 
 bool
-test12() {
+large_equality_chains_preserve_exact_rank_across_permutations() {
   Coefficient large, small;
   equality_chain_constants(large, small);
   const int orders[6][3]
@@ -365,7 +365,7 @@ test12() {
 }
 
 bool
-test13() {
+anchored_and_partial_equality_classes_preserve_rank() {
   Coefficient large, small;
   equality_chain_constants(large, small);
   const int orders[2][3] = {{0, 1, 2}, {0, 2, 1}};
@@ -392,7 +392,7 @@ test13() {
 }
 
 bool
-test14() {
+zero_and_negative_cycles_determine_equality_hull() {
   Coefficient large, small;
   equality_chain_constants(large, small);
   const int orders[3][4] = {{0, 1, 2, 3}, {1, 0, 2, 3}, {0, 2, 1, 3}};
@@ -426,7 +426,7 @@ test14() {
 }
 
 bool
-test15() {
+degenerate_and_small_equality_hulls_have_expected_rank() {
   Constraint_System none;
   bool ok = true;
   for (dimension_type dim = 0; dim <= 3; dim += 3) {
@@ -453,7 +453,7 @@ test15() {
 }
 
 bool
-test16() {
+large_fixed_coordinates_distinguish_singletons_and_emptiness() {
   Coefficient large, small;
   equality_chain_constants(large, small);
   typedef TBD_Shape::coefficient_type Coeff;
@@ -499,7 +499,7 @@ test16() {
 }
 
 bool
-test17() {
+projected_tiny_contradiction_exports_empty_equality_hull() {
   typedef TBD_Shape::coefficient_type Coeff;
   if (std::numeric_limits<Coeff>::is_exact)
     return true;
@@ -524,7 +524,7 @@ test17() {
 }
 
 bool
-test18() {
+bounded_equality_ray_preserves_rank_near_coefficient_limit() {
   Coefficient large, small;
   equality_chain_constants(large, small);
   const Variable A(0), B(1);
@@ -541,22 +541,22 @@ test18() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
+  DO_TEST(single_difference_equality_reduces_affine_dimension);
+  DO_TEST(independent_difference_equalities_reduce_affine_dimension);
+  DO_TEST(fixed_axis_and_difference_classes_determine_rank);
+  DO_TEST(opposing_cycle_bounds_force_zero_affine_dimension);
+  DO_TEST(empty_shape_has_zero_affine_dimension);
+  DO_TEST(universe_has_full_affine_dimension);
+  DO_TEST(offset_equality_with_free_axes_reduces_rank_once);
+  DO_TEST(fixed_coordinates_and_offset_equality_combine_ranks);
+  DO_TEST(singleton_has_zero_affine_dimension);
+  DO_TEST(inconsistent_difference_bounds_have_zero_affine_dimension);
+  DO_TEST(zero_dimensional_universe_has_zero_affine_dimension);
+  DO_TEST(large_equality_chains_preserve_exact_rank_across_permutations);
+  DO_TEST(anchored_and_partial_equality_classes_preserve_rank);
+  DO_TEST(zero_and_negative_cycles_determine_equality_hull);
+  DO_TEST(degenerate_and_small_equality_hulls_have_expected_rank);
+  DO_TEST(large_fixed_coordinates_distinguish_singletons_and_emptiness);
+  DO_TEST(projected_tiny_contradiction_exports_empty_equality_hull);
+  DO_TEST(bounded_equality_ray_preserves_rank_near_coefficient_limit);
 END_MAIN

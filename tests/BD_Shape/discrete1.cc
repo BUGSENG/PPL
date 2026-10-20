@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+bounded_difference_with_free_axis_is_not_discrete() {
   Variable x(0);
   Variable y(1);
 
@@ -42,7 +42,7 @@ test01() {
 }
 
 bool
-test02() {
+two_difference_equalities_leave_continuous_directions() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -64,7 +64,7 @@ test02() {
 }
 
 bool
-test03() {
+fixed_axis_does_not_make_partial_equalities_discrete() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -86,7 +86,7 @@ test03() {
 }
 
 bool
-test04() {
+opposing_difference_bounds_force_singleton() {
   Variable A(0);
   Variable B(1);
 
@@ -103,7 +103,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_shape_is_discrete() {
   TBD_Shape bds(2, EMPTY);
 
   print_constraints(bds, "*** bds ***");
@@ -114,7 +114,7 @@ test05() {
 }
 
 bool
-test06() {
+positive_dimensional_universe_is_not_discrete() {
   TBD_Shape bds(2);
 
   print_constraints(bds, "*** bds ***");
@@ -125,7 +125,7 @@ test06() {
 }
 
 bool
-test07() {
+one_difference_equality_leaves_continuous_directions() {
   Variable A(0);
   Variable B(1);
   Variable D(3);
@@ -143,7 +143,7 @@ test07() {
 }
 
 bool
-test08() {
+partially_fixed_shape_is_not_discrete() {
   Variable A(0);
   Variable B(1);
   Variable D(3);
@@ -163,7 +163,7 @@ test08() {
 }
 
 bool
-test09() {
+fully_fixed_shape_is_discrete() {
   Variable A(0);
   Variable B(1);
 
@@ -179,7 +179,7 @@ test09() {
 }
 
 bool
-test10() {
+inconsistent_unary_and_difference_bounds_are_discrete() {
   Variable A(0);
   Variable B(1);
 
@@ -198,16 +198,16 @@ test10() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(bounded_difference_with_free_axis_is_not_discrete);
+  DO_TEST(two_difference_equalities_leave_continuous_directions);
+  DO_TEST(fixed_axis_does_not_make_partial_equalities_discrete);
+  DO_TEST(opposing_difference_bounds_force_singleton);
+  DO_TEST(empty_shape_is_discrete);
+  DO_TEST(positive_dimensional_universe_is_not_discrete);
+  DO_TEST(one_difference_equality_leaves_continuous_directions);
+  DO_TEST(partially_fixed_shape_is_not_discrete);
+  DO_TEST(fully_fixed_shape_is_discrete);
+  DO_TEST(inconsistent_unary_and_difference_bounds_are_discrete);
 END_MAIN
 
 

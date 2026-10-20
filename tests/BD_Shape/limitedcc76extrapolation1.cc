@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+zero_dimensional_limited_extrapolation_is_identity() {
   TBD_Shape bds1(0);
   TBD_Shape bds2(0);
   Constraint_System cs;
@@ -45,7 +45,7 @@ test01() {
 }
 
 bool
-test02() {
+fixed_axis_survives_affine_dimension_growth() {
   Variable A(0);
   Variable B(1);
 
@@ -77,7 +77,7 @@ test02() {
 }
 
 bool
-test03() {
+unsatisfied_limits_do_not_restore_unstable_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -108,7 +108,7 @@ test03() {
 }
 
 bool
-test04() {
+satisfied_unary_limit_caps_expanding_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -144,7 +144,7 @@ test04() {
 }
 
 bool
-test05() {
+unsatisfied_non_difference_limits_preserve_only_stable_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -178,7 +178,7 @@ test05() {
 }
 
 bool
-test06() {
+satisfied_difference_limit_bounds_expanding_axis() {
   Variable A(0);
   Variable B(1);
 
@@ -213,7 +213,7 @@ test06() {
 }
 
 bool
-test07() {
+limited_extrapolation_of_two_empty_shapes_stays_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -248,7 +248,7 @@ test07() {
 }
 
 bool
-test08() {
+empty_previous_shape_ignores_limits() {
   Variable A(0);
   Variable B(1);
 
@@ -282,7 +282,7 @@ test08() {
 }
 
 bool
-test09() {
+equality_limit_preserves_stable_difference_class() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -322,7 +322,7 @@ test09() {
 }
 
 bool
-test10() {
+default_stop_point_and_limit_bound_both_axes() {
   Variable x(0);
   Variable y(1);
 
@@ -361,7 +361,7 @@ test10() {
 }
 
 bool
-test11() {
+explicit_empty_operands_ignore_limits() {
   Variable x(0);
   Variable y(1);
 
@@ -389,7 +389,7 @@ test11() {
 }
 
 bool
-test12() {
+hidden_empty_receiver_stays_empty_with_empty_history() {
   Variable x(0);
   Variable y(1);
 
@@ -422,7 +422,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_limited_extrapolation_between_different_dimensions() {
   Variable y(1);
 
   TBD_Shape bds1(1);
@@ -448,7 +448,7 @@ test13() {
 }
 
 bool
-test14() {
+reject_limit_system_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -483,7 +483,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_strict_limiting_constraint() {
   Variable x(0);
   Variable y(1);
 
@@ -519,7 +519,7 @@ test15() {
 // A == 4 is not satisfied by the whole current interval, even though
 // its lower-bound direction is satisfied.
 bool
-test16() {
+partially_satisfied_equality_is_not_selected_as_limit() {
   const Variable A(0);
 
   TBD_Shape previous(1);
@@ -547,7 +547,7 @@ test16() {
 // Selecting A <= 4 before A == 4 has already filled one direction of
 // the equality.  Reversing their order must give the same result.
 bool
-test17() {
+equality_limit_selection_is_independent_of_row_order() {
   const Variable A(0), B(1);
   C_Polyhedron expected(2);
   expected.add_constraint(A == 4);
@@ -644,22 +644,22 @@ test_satisfied_non_fragment_limit() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
+  DO_TEST(zero_dimensional_limited_extrapolation_is_identity);
+  DO_TEST(fixed_axis_survives_affine_dimension_growth);
+  DO_TEST(unsatisfied_limits_do_not_restore_unstable_bound);
+  DO_TEST(satisfied_unary_limit_caps_expanding_axis);
+  DO_TEST(unsatisfied_non_difference_limits_preserve_only_stable_bound);
+  DO_TEST(satisfied_difference_limit_bounds_expanding_axis);
+  DO_TEST(limited_extrapolation_of_two_empty_shapes_stays_empty);
+  DO_TEST(empty_previous_shape_ignores_limits);
+  DO_TEST(equality_limit_preserves_stable_difference_class);
+  DO_TEST(default_stop_point_and_limit_bound_both_axes);
+  DO_TEST(explicit_empty_operands_ignore_limits);
+  DO_TEST(hidden_empty_receiver_stays_empty_with_empty_history);
+  DO_TEST(reject_limited_extrapolation_between_different_dimensions);
+  DO_TEST(reject_limit_system_outside_space);
+  DO_TEST(reject_strict_limiting_constraint);
+  DO_TEST(partially_satisfied_equality_is_not_selected_as_limit);
+  DO_TEST(equality_limit_selection_is_independent_of_row_order);
   DO_TEST(test_satisfied_non_fragment_limit);
 END_MAIN

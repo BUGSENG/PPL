@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+zero_dimensional_integer_hulls_handle_all_degenerate_pairs() {
   BD_Shape<mpz_class> bds_empty(0, EMPTY);
   BD_Shape<mpz_class> bds_universe(0, UNIVERSE);
 
@@ -62,7 +62,7 @@ test01() {
 }
 
 bool
-test02() {
+separated_integer_rectangles_reject_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -94,7 +94,7 @@ test02() {
 }
 
 bool
-test03() {
+touching_integer_rectangles_have_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -130,7 +130,7 @@ test03() {
 }
 
 bool
-test04() {
+contained_singleton_has_exact_integer_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -160,7 +160,7 @@ test04() {
 }
 
 bool
-test05() {
+separated_horizontal_integer_components_reject_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -189,7 +189,7 @@ test05() {
 }
 
 bool
-test06() {
+crossing_integer_lines_reject_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -215,7 +215,7 @@ test06() {
 }
 
 bool
-test07() {
+incomparable_integer_halfspaces_reject_exact_hull() {
   Variable x(0);
   Variable y(1);
 
@@ -241,7 +241,7 @@ test07() {
 }
 
 bool
-test08() {
+opposite_integer_difference_halfspaces_cover_universe() {
   Variable x(0);
   Variable y(1);
 
@@ -267,7 +267,7 @@ test08() {
 }
 
 bool
-test09() {
+complementary_integer_cuts_restore_exact_hull() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -301,7 +301,7 @@ test09() {
 }
 
 bool
-test10() {
+high_dimensional_integer_cubes_have_exact_overlap_hull() {
   // const dimension_type dim = 500;
   const dimension_type dim = 50;
   Constraint_System cs;
@@ -336,7 +336,7 @@ test10() {
 }
 
 bool
-test11() {
+adjacent_integer_pieces_fill_difference_cut() {
   Variable x(0);
   Variable y(1);
 
@@ -373,7 +373,7 @@ test11() {
 
 
 bool
-test12() {
+exact_integer_hull_discovers_overflow_hidden_emptiness() {
   const Variable A(0), B(1), C(2), D(3);
   BD_Shape<int8_t> empty(4);
   empty.add_constraint(A-C <= 64);
@@ -490,18 +490,18 @@ integer_join_overflowed_offset() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(zero_dimensional_integer_hulls_handle_all_degenerate_pairs);
+  DO_TEST(separated_integer_rectangles_reject_exact_hull);
+  DO_TEST(touching_integer_rectangles_have_exact_hull);
+  DO_TEST(contained_singleton_has_exact_integer_hull);
+  DO_TEST(separated_horizontal_integer_components_reject_exact_hull);
+  DO_TEST(crossing_integer_lines_reject_exact_hull);
+  DO_TEST(incomparable_integer_halfspaces_reject_exact_hull);
+  DO_TEST(opposite_integer_difference_halfspaces_cover_universe);
+  DO_TEST(complementary_integer_cuts_restore_exact_hull);
+  DO_TEST(high_dimensional_integer_cubes_have_exact_overlap_hull);
+  DO_TEST(adjacent_integer_pieces_fill_difference_cut);
+  DO_TEST(exact_integer_hull_discovers_overflow_hidden_emptiness);
   DO_TEST(integer_join_adjacent_and_separated_points);
   DO_TEST(integer_join_overflowed_owners);
   DO_TEST(integer_join_overflowed_offset);

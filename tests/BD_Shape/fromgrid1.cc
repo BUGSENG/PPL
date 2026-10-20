@@ -27,7 +27,7 @@ namespace {
 // Constructs the polyhedron { x - y == 0, y - z == 0 }
 // from a grid with the same equalities but 1 extra congruence.
 bool
-test01() {
+convert_grid_equalities_ignoring_proper_congruence() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -54,7 +54,7 @@ test01() {
 
 // The grid is the xy plane.
 bool
-test02() {
+convert_grid_universe() {
   Grid gr(2);
 
   TBD_Shape bds(gr);
@@ -71,7 +71,7 @@ test02() {
 
 // This grid is unbounded.
 bool
-test03() {
+proper_congruences_without_equalities_give_universe() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -94,7 +94,7 @@ test03() {
 
 // A zero-dimensional grid.
 bool
-test04() {
+convert_zero_dimensional_grid_universe() {
   Grid gr(0);
 
   TBD_Shape bds(gr);
@@ -111,7 +111,7 @@ test04() {
 
 // An empty closed grid in 2D.
 bool
-test05() {
+convert_empty_positive_dimensional_grid() {
   Grid gr(2, EMPTY);
 
   TBD_Shape bds(gr);
@@ -128,7 +128,7 @@ test05() {
 
 // A single point.
 bool
-test06() {
+convert_fixed_grid_axes_with_free_coordinate() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -153,7 +153,7 @@ test06() {
 
 // A zero-dimensional empty grid.
 bool
-test07() {
+convert_zero_dimensional_empty_grid() {
   Grid gr(0, EMPTY);
 
   TBD_Shape bds(gr);
@@ -170,7 +170,7 @@ test07() {
 
 // The grid is the xy plane.
 bool
-test08() {
+construct_from_universe_grid_constraints() {
   Grid gr(2);
   Constraint_System cs = gr.constraints();
 
@@ -188,7 +188,7 @@ test08() {
 
 // An empty grid, but not known to be so (yet).
 bool
-test09() {
+detect_inconsistent_grid_congruences_before_conversion() {
   Variable A(0);
   Grid gr(1);
   gr.add_congruence((A %= 0) / 2);
@@ -306,15 +306,15 @@ bool permuted_lattice_axes_and_donor_lifetime_keep_literal_equalities() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(convert_grid_equalities_ignoring_proper_congruence);
+  DO_TEST(convert_grid_universe);
+  DO_TEST(proper_congruences_without_equalities_give_universe);
+  DO_TEST(convert_zero_dimensional_grid_universe);
+  DO_TEST(convert_empty_positive_dimensional_grid);
+  DO_TEST(convert_fixed_grid_axes_with_free_coordinate);
+  DO_TEST(convert_zero_dimensional_empty_grid);
+  DO_TEST(construct_from_universe_grid_constraints);
+  DO_TEST(detect_inconsistent_grid_congruences_before_conversion);
   DO_TEST(signed_lattice_chain_has_literal_unbounded_affine_hull);
   DO_TEST(independent_lattice_parameters_drop_only_discrete_spacing);
   DO_TEST(congruence_cache_and_singleton_cut_leave_owned_affine_hulls);

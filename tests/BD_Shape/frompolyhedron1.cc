@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+simplex_and_generator_conversions_agree_on_rational_hull() {
   Variable A(0);
   Variable B(1);
 
@@ -366,7 +366,7 @@ bool typed_opposite_sign_slice_uses_the_documented_domain_hull() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
+  DO_TEST_F8(simplex_and_generator_conversions_agree_on_rational_hull);
   DO_TEST(constructor_zero_dimension);
   DO_TEST(constructor_fractional_strip);
   DO_TEST(constructor_nnc_triangle_closure);

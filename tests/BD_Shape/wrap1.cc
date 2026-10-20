@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+unsigned_byte_wrap_preserves_difference_enclosure() {
   Variable x(0);
   Variable y(1);
   TBD_Shape bd(2);
@@ -66,7 +66,7 @@ test01() {
 }
 
 bool
-test02() {
+wrapped_value_guard_tightens_residue_difference_bounds() {
   Variable x(0);
   Variable y(1);
   TBD_Shape bd(2);
@@ -485,8 +485,8 @@ single_range_fallback_projection() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
-  DO_TEST_F8(test02);
+  DO_TEST_F8(unsigned_byte_wrap_preserves_difference_enclosure);
+  DO_TEST_F8(wrapped_value_guard_tightens_residue_difference_bounds);
   DO_TEST_F8(collective_wrap_threshold);
   DO_TEST(signed_positive_translation);
   DO_TEST(signed_negative_translation);

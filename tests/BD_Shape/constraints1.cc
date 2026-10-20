@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+roundtrip_zero_dimensional_empty_constraints() {
   TBD_Shape bds1(0, EMPTY);
 
   BD_Shape<mpq_class> known_result(bds1);
@@ -42,7 +42,7 @@ test01() {
 }
 
 bool
-test02() {
+roundtrip_zero_dimensional_universe_constraints() {
   TBD_Shape bds1(0, UNIVERSE);
 
   BD_Shape<mpq_class> known_result(bds1);
@@ -60,7 +60,7 @@ test02() {
 }
 
 bool
-test03() {
+roundtrip_closed_difference_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -88,7 +88,7 @@ test03() {
 }
 
 bool
-test04() {
+roundtrip_difference_equality_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -114,7 +114,7 @@ test04() {
 }
 
 bool
-test05() {
+inconsistent_constant_equality_is_empty() {
 
   TBD_Shape bds1(0);
   bds1.add_constraint(Linear_Expression(1) == 0);
@@ -132,7 +132,7 @@ test05() {
 }
 
 bool
-test06() {
+refinement_closes_strict_difference_bounds_and_ignores_nonrepresentable_row() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -159,7 +159,7 @@ test06() {
 }
 
 bool
-test07() {
+system_refinement_keeps_representable_difference_rows() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -185,11 +185,11 @@ test07() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(roundtrip_zero_dimensional_empty_constraints);
+  DO_TEST(roundtrip_zero_dimensional_universe_constraints);
+  DO_TEST(roundtrip_closed_difference_constraints);
+  DO_TEST(roundtrip_difference_equality_constraints);
+  DO_TEST(inconsistent_constant_equality_is_empty);
+  DO_TEST(refinement_closes_strict_difference_bounds_and_ignores_nonrepresentable_row);
+  DO_TEST(system_refinement_keeps_representable_difference_rows);
 END_MAIN

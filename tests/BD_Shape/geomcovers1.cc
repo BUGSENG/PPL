@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+adjacent_intervals_cover_crossing_interval() {
   Variable x(0);
 
   Constraint_System cs1, cs2, cs3, cs4;
@@ -66,5 +66,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(adjacent_intervals_cover_crossing_interval);
 END_MAIN

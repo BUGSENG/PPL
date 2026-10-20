@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+perpendicular_offset_segments_are_disjoint() {
   Variable A(0);
   Variable B(1);
 
@@ -47,7 +47,7 @@ test01() {
 }
 
 bool
-test02() {
+universe_intersects_nonempty_shape() {
   Variable A(0);
   Variable B(1);
 
@@ -67,7 +67,7 @@ test02() {
 }
 
 bool
-test03() {
+negative_cycle_shape_is_disjoint_from_bounded_shape() {
   Variable x1(0);
   Variable x2(1);
 
@@ -98,7 +98,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_disjointness_between_different_dimensions() {
   Variable x(0);
   Variable y(1);
 
@@ -124,7 +124,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_left_operand_is_disjoint() {
   Variable A(0);
   Variable B(1);
 
@@ -142,7 +142,7 @@ test05() {
 }
 
 bool
-test06() {
+empty_right_operand_is_disjoint() {
   Variable A(0);
   Variable B(1);
 
@@ -161,7 +161,7 @@ test06() {
 }
 
 bool
-test07() {
+different_parallel_hyperplanes_are_disjoint() {
   Variable A(0);
 
   TBD_Shape bds1(2);
@@ -181,11 +181,11 @@ test07() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(perpendicular_offset_segments_are_disjoint);
+  DO_TEST(universe_intersects_nonempty_shape);
+  DO_TEST(negative_cycle_shape_is_disjoint_from_bounded_shape);
+  DO_TEST(reject_disjointness_between_different_dimensions);
+  DO_TEST(empty_left_operand_is_disjoint);
+  DO_TEST(empty_right_operand_is_disjoint);
+  DO_TEST(different_parallel_hyperplanes_are_disjoint);
 END_MAIN

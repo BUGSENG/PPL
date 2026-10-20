@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+limiting_constraints_keep_only_satisfied_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -90,7 +90,7 @@ check_limited_h79_result(const TBD_Shape& result,
 }
 
 bool
-test02() {
+nonrepresentable_limit_is_approximated_with_rectangular_limits() {
   const Variable A(0), B(1);
   TBD_Shape previous(2);
   previous.add_constraint(A >= 0);
@@ -123,7 +123,7 @@ test02() {
 }
 
 bool
-test03() {
+single_relational_limit_produces_triangle_difference_hull() {
   const Variable A(0), B(1);
   TBD_Shape previous(2);
   previous.add_constraint(A >= 0);
@@ -170,7 +170,7 @@ rejects_invalid_h79_limit(const TBD_Shape& current,
 }
 
 bool
-test04() {
+invalid_limits_leave_current_geometry_unchanged() {
   const Variable A(0), B(1), C(2);
   TBD_Shape previous(2);
   previous.add_constraint(A >= 0);
@@ -201,8 +201,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(limiting_constraints_keep_only_satisfied_bounds);
+  DO_TEST(nonrepresentable_limit_is_approximated_with_rectangular_limits);
+  DO_TEST(single_relational_limit_produces_triangle_difference_hull);
+  DO_TEST(invalid_limits_leave_current_geometry_unchanged);
 END_MAIN

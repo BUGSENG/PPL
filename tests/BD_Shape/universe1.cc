@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+constrained_shape_is_not_universe() {
   Variable x(0);
   Variable y(1);
 
@@ -43,7 +43,7 @@ test01() {
 }
 
 bool
-test02() {
+unconstrained_positive_dimension_is_universe() {
   TBD_Shape bds(4);
 
   bool universe = bds.is_universe();
@@ -55,7 +55,7 @@ test02() {
 }
 
 bool
-test03() {
+unconstrained_zero_dimension_is_universe() {
   TBD_Shape bds(0);
 
   bool universe = bds.is_universe();
@@ -67,7 +67,7 @@ test03() {
 }
 
 bool
-test04() {
+empty_shape_is_not_universe() {
   TBD_Shape bds(20, EMPTY);
 
   bool universe = bds.is_universe();
@@ -81,8 +81,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(constrained_shape_is_not_universe);
+  DO_TEST(unconstrained_positive_dimension_is_universe);
+  DO_TEST(unconstrained_zero_dimension_is_universe);
+  DO_TEST(empty_shape_is_not_universe);
 END_MAIN

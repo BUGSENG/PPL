@@ -28,7 +28,7 @@ namespace {
 
 // Universe and empty bd shape.
 bool
-test01() {
+universe_and_empty_shape_have_no_variable_frequency() {
   Variable A(0);
 
   TBD_Shape bds1(1);
@@ -57,7 +57,7 @@ test01() {
 
 // 0-dimension polyhedra.
 bool
-test02() {
+constant_frequency_on_zero_dimensional_universe() {
   TBD_Shape bds1(0);
 
   TBD_Shape bds2(0, EMPTY);
@@ -86,7 +86,7 @@ test02() {
 
 // Non-relational test.
 bool
-test03() {
+fixed_zero_coordinate_has_zero_frequency() {
   Variable A(0);
 
   TBD_Shape bds(1);
@@ -106,7 +106,7 @@ test03() {
 }
 
 bool
-test04() {
+lower_halfspace_has_no_discrete_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -126,7 +126,7 @@ test04() {
 }
 
 bool
-test05() {
+bounded_difference_halfspace_has_no_variable_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -147,7 +147,7 @@ test05() {
 }
 
 bool
-test06() {
+singleton_expression_has_constant_zero_value() {
   Variable A(0);
   Variable B(1);
 
@@ -169,7 +169,7 @@ test06() {
 }
 
 bool
-test07() {
+bounded_axis_minus_free_axis_has_no_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -190,7 +190,7 @@ test07() {
 }
 
 bool
-test08() {
+difference_equality_and_fixed_axis_make_constant_expression() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -215,7 +215,7 @@ test08() {
 }
 
 bool
-test09() {
+fractional_difference_frequency_reflects_coefficient_rounding() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -245,7 +245,7 @@ test09() {
 
 // Non-relational test of an empty bd_shape in 1-dimension.
 bool
-test10() {
+contradictory_bounds_have_no_frequency() {
   Variable A(0);
 
   TBD_Shape bds(1);
@@ -394,16 +394,16 @@ constant_frequency_rejects_declared_dimension_mismatch() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(universe_and_empty_shape_have_no_variable_frequency);
+  DO_TEST(constant_frequency_on_zero_dimensional_universe);
+  DO_TEST(fixed_zero_coordinate_has_zero_frequency);
+  DO_TEST(lower_halfspace_has_no_discrete_frequency);
+  DO_TEST(bounded_difference_halfspace_has_no_variable_frequency);
+  DO_TEST(singleton_expression_has_constant_zero_value);
+  DO_TEST(bounded_axis_minus_free_axis_has_no_frequency);
+  DO_TEST(difference_equality_and_fixed_axis_make_constant_expression);
+  DO_TEST(fractional_difference_frequency_reflects_coefficient_rounding);
+  DO_TEST(contradictory_bounds_have_no_frequency);
   DO_TEST(constant_frequency_distinguishes_empty_and_unique_zero_dimensional_points);
   DO_TEST(mixed_affine_frequencies_are_constant_on_a_free_diagonal);
   DO_TEST(frequency_cache_history_tracks_released_and_renumbered_coordinates);

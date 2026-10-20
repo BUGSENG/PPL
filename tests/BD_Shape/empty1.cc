@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+negative_pair_cycle_is_empty() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -56,7 +56,7 @@ test01() {
 }
 
 bool
-test02() {
+negative_difference_sum_detects_emptiness() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -89,7 +89,7 @@ test02() {
 }
 
 bool
-test03() {
+detect_empty_multi_axis_constraint_graph() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -140,7 +140,7 @@ test03() {
 }
 
 bool
-test04() {
+fixed_axis_and_one_sided_difference_are_nonempty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -162,7 +162,7 @@ test04() {
 }
 
 bool
-test05() {
+large_cycle_bounds_remain_feasible() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -208,7 +208,7 @@ check_feasibility(TBD_Shape& actual, const C_Polyhedron& expected) {
 }
 
 bool
-test06() {
+tiny_contradiction_in_equalities_survives_rounding() {
   const Variable A(0), B(1), C(2), D(3);
   typedef TBD_Shape::coefficient_type N;
   Coefficient scale = 1;
@@ -247,7 +247,7 @@ test06() {
 }
 
 bool
-test07() {
+negative_cycle_survives_bounded_intermediate_overflow() {
   const Variable A(0), B(1), C(2), D(3);
   typedef TBD_Shape::coefficient_type N;
   Coefficient k = 4;
@@ -287,7 +287,7 @@ test07() {
 }
 
 bool
-test08() {
+affine_preimage_detects_hidden_negative_cycle() {
   const Variable A(0), B(1), C(2), D(3), E(4);
   typedef TBD_Shape::coefficient_type N;
   const bool bounded_integer = std::numeric_limits<N>::is_integer
@@ -335,7 +335,7 @@ test08() {
 
 
 bool
-test09() {
+widely_separated_narrow_intervals_remain_feasible() {
   const Variable A(0), B(1);
   typedef TBD_Shape::coefficient_type N;
   Coefficient denominator = 1;
@@ -385,14 +385,14 @@ test09() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(negative_pair_cycle_is_empty);
+  DO_TEST(negative_difference_sum_detects_emptiness);
+  DO_TEST(detect_empty_multi_axis_constraint_graph);
+  DO_TEST(fixed_axis_and_one_sided_difference_are_nonempty);
+  DO_TEST(large_cycle_bounds_remain_feasible);
+  DO_TEST(tiny_contradiction_in_equalities_survives_rounding);
+  DO_TEST(negative_cycle_survives_bounded_intermediate_overflow);
+  DO_TEST(affine_preimage_detects_hidden_negative_cycle);
+  DO_TEST(widely_separated_narrow_intervals_remain_feasible);
 END_MAIN
 

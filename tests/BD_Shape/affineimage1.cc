@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+copy_axis_overwrites_previous_target_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -49,7 +49,7 @@ test01() {
 }
 
 bool
-test02() {
+translate_axis_updates_unary_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -75,7 +75,7 @@ test02() {
 }
 
 bool
-test03() {
+assign_constant_fixes_target_axis() {
   Variable x(0);
   Variable y(1);
 
@@ -100,7 +100,7 @@ test03() {
 }
 
 bool
-test04() {
+identity_assignment_preserves_constraints() {
   Variable x(0);
   Variable y(1);
 
@@ -123,7 +123,7 @@ test04() {
 }
 
 bool
-test05() {
+scaled_self_translation_reduces_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -149,7 +149,7 @@ test05() {
 }
 
 bool
-test06() {
+scaled_copy_reduces_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -174,7 +174,7 @@ test06() {
 }
 
 bool
-test07() {
+scaled_offset_copy_reduces_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -199,7 +199,7 @@ test07() {
 }
 
 bool
-test08() {
+negative_denominator_combination_encloses_extrema() {
   Variable x(0);
   Variable y(1);
 
@@ -229,7 +229,7 @@ test08() {
 }
 
 bool
-test09() {
+mixed_sign_three_axis_image_keeps_finite_upper_bound() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -256,7 +256,7 @@ test09() {
 }
 
 bool
-test10() {
+negative_denominator_image_keeps_one_sided_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -289,7 +289,7 @@ test10() {
 }
 
 bool
-test11() {
+unbounded_expression_operand_frees_target() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -313,7 +313,7 @@ test11() {
 }
 
 bool
-test12() {
+reject_translation_with_zero_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -342,7 +342,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_target_axis_outside_space() {
   Variable x(0);
   Variable y(1);
 
@@ -366,7 +366,7 @@ test13() {
 }
 
 bool
-test14() {
+reject_expression_axis_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -392,7 +392,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_scaled_image_with_zero_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -484,7 +484,7 @@ check_translation(const TBD_Shape& input, Variable var,
 }
 
 bool
-test16() {
+translation_recomputes_rounded_difference_closure() {
   const bool bounded_integer
     = std::numeric_limits<TBD_Shape::coefficient_type>::is_integer
       && std::numeric_limits<TBD_Shape::coefficient_type>::is_bounded;
@@ -528,7 +528,7 @@ test16() {
 }
 
 bool
-test17() {
+translation_preserves_finite_bounds_across_integer_overflow() {
   if (!(std::numeric_limits<TBD_Shape::coefficient_type>::is_integer
         && std::numeric_limits<TBD_Shape::coefficient_type>::is_bounded)) {
     return true;
@@ -574,7 +574,7 @@ test17() {
 }
 
 bool
-test18() {
+fractional_translation_invalidates_old_reduction_safely() {
   const Variable A(0), C(1);
   for (const int denominator : {2, -2}) {
     TBD_Shape input(2);
@@ -602,7 +602,7 @@ test18() {
 }
 
 bool
-test19() {
+translation_handles_degenerate_identity_and_preimage_paths() {
   const Variable A(0), C(1);
   for (const Degenerate_Element kind : {EMPTY, UNIVERSE}) {
     const TBD_Shape input(2, kind);
@@ -738,25 +738,25 @@ test_multiple_free_contributors() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
+  DO_TEST(copy_axis_overwrites_previous_target_bounds);
+  DO_TEST(translate_axis_updates_unary_bounds);
+  DO_TEST(assign_constant_fixes_target_axis);
+  DO_TEST(identity_assignment_preserves_constraints);
+  DO_TEST(scaled_self_translation_reduces_denominator);
+  DO_TEST(scaled_copy_reduces_denominator);
+  DO_TEST(scaled_offset_copy_reduces_denominator);
+  DO_TEST(negative_denominator_combination_encloses_extrema);
+  DO_TEST(mixed_sign_three_axis_image_keeps_finite_upper_bound);
+  DO_TEST(negative_denominator_image_keeps_one_sided_bound);
+  DO_TEST(unbounded_expression_operand_frees_target);
+  DO_TEST(reject_translation_with_zero_denominator);
+  DO_TEST(reject_target_axis_outside_space);
+  DO_TEST(reject_expression_axis_outside_space);
+  DO_TEST(reject_scaled_image_with_zero_denominator);
+  DO_TEST(translation_recomputes_rounded_difference_closure);
+  DO_TEST(translation_preserves_finite_bounds_across_integer_overflow);
+  DO_TEST(fractional_translation_invalidates_old_reduction_safely);
+  DO_TEST(translation_handles_degenerate_identity_and_preimage_paths);
   DO_TEST(test_unit_free_contributor);
   DO_TEST(test_multiple_free_contributors);
 END_MAIN

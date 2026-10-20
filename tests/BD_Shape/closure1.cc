@@ -339,7 +339,7 @@ add_edges(BD_Shape<T>& bds, const Edge* edges, unsigned n) {
 }
 
 bool
-test01() {
+hawaii_graph_closure_contains_rational_reference() {
   BD_Shape<mpq_class> qbds1(126);
   add_edges(qbds1, hawaii, sizeof(hawaii)/sizeof(Edge));
 
@@ -354,7 +354,7 @@ test01() {
 }
 
 bool
-test02() {
+rounded_floyd_closure_can_tighten_on_second_pass() {
   // This test shows that the Floyd-Warshall algorithm does not compute
   // the shortest path closure when using a floating point datatype.
   // In particular, here it is shown that FW is not idempotent.
@@ -437,7 +437,7 @@ test02() {
 }
 
 bool
-test03() {
+rounded_floyd_closure_can_tighten_on_third_pass() {
 
   // Detect and systematically ignore overflows (which can only be
   // due to configurations using bounded integer coefficients).
@@ -658,7 +658,7 @@ check_rounded_closure_state(const std::array<int, 3>& order,
 }
 
 bool
-test04() {
+rounded_closure_is_sound_across_variable_orders() {
   typedef TBD_Shape::coefficient_type Coeff;
   const bool bounded_integer = std::numeric_limits<Coeff>::is_integer
     && std::numeric_limits<Coeff>::is_bounded;
@@ -763,10 +763,10 @@ bool bd_default_widening_preserves_stable_closed_models_and_growth_soundness() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F32(test01);
-  DO_TEST_MAY_OVERFLOW_IF_INEXACT(test02, TBD_Shape);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST_F32(hawaii_graph_closure_contains_rational_reference);
+  DO_TEST_MAY_OVERFLOW_IF_INEXACT(rounded_floyd_closure_can_tighten_on_second_pass, TBD_Shape);
+  DO_TEST(rounded_floyd_closure_can_tighten_on_third_pass);
+  DO_TEST(rounded_closure_is_sound_across_variable_orders);
   DO_TEST(bd_recycled_equalities_outlive_donors_in_closed_segment);
   DO_TEST(bd_recycled_contradiction_and_assignment_keep_closed_empty_states);
   DO_TEST(bd_recycling_capabilities_and_degenerate_closure_lifetimes);

@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+negative_self_upper_update_fixes_finite_endpoint() {
   Variable x(0);
   Variable y(1);
 
@@ -52,7 +52,7 @@ test01() {
 }
 
 bool
-test02() {
+negative_self_lower_update_uses_old_maximum() {
   Variable x(0);
   Variable y(1);
 
@@ -78,7 +78,7 @@ test02() {
 }
 
 bool
-test03() {
+fractional_self_upper_update_uses_scaled_endpoint() {
   Variable A(0);
   Variable B(1);
 
@@ -103,7 +103,7 @@ test03() {
 }
 
 bool
-test04() {
+self_lower_translation_drops_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -128,7 +128,7 @@ test04() {
 }
 
 bool
-test05() {
+fractional_self_offset_retains_difference_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -153,7 +153,7 @@ test05() {
 }
 
 bool
-test06() {
+fractional_self_upper_update_keeps_unary_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -182,7 +182,7 @@ test06() {
 }
 
 bool
-test07() {
+scaled_self_equality_matches_affine_image() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -209,7 +209,7 @@ test07() {
 }
 
 bool
-test08() {
+negative_self_fractional_lower_update_keeps_unaffected_relation() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -237,7 +237,7 @@ test08() {
 }
 
 bool
-test09() {
+negative_denominator_unbounded_update_forgets_target() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -264,7 +264,7 @@ test09() {
 }
 
 bool
-test10() {
+multivariate_equality_matches_affine_image() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -291,7 +291,7 @@ test10() {
 }
 
 bool
-test11() {
+expression_equality_with_constant_fixes_target() {
   Variable A(0);
   Variable B(1);
   Linear_Expression e1(A);
@@ -318,7 +318,7 @@ test11() {
 }
 
 bool
-test12() {
+overlapping_expression_equality_uses_old_target() {
   Variable A(0);
   Variable B(1);
   Linear_Expression e1(B - 3);
@@ -347,7 +347,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_strict_less_relation_for_variable_image() {
   Variable x(0);
   Variable y(1);
 
@@ -370,7 +370,7 @@ test13() {
 }
 
 bool
-test14() {
+reject_strict_greater_relation_for_variable_image() {
   Variable x(0);
   Variable y(1);
 
@@ -393,7 +393,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_zero_denominator_for_relational_image() {
   Variable x(0);
   Variable y(1);
 
@@ -418,7 +418,7 @@ test15() {
 }
 
 bool
-test16() {
+reject_rhs_axis_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -443,7 +443,7 @@ test16() {
 }
 
 bool
-test17() {
+reject_expression_rhs_outside_space() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -469,7 +469,7 @@ test17() {
 }
 
 bool
-test18() {
+reject_expression_lhs_outside_space() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -560,7 +560,7 @@ check_expression_image(const TBD_Shape& input,
 }
 
 bool
-test19() {
+negative_lhs_coefficient_reverses_difference_relation() {
   const Variable w(0);
   const Variable v(2);
   const Variable z(3);
@@ -596,7 +596,7 @@ test19() {
 }
 
 bool
-test20() {
+two_updated_axes_keep_only_new_difference_relation() {
   const Variable x(0);
   const Variable w(1);
   const Variable y(2);
@@ -641,7 +641,7 @@ test20() {
 }
 
 bool
-test21() {
+overlapping_rhs_reads_old_updated_coordinates() {
   const Variable x(0);
   const Variable w(1);
   const Variable y(2);
@@ -683,7 +683,7 @@ test21() {
 }
 
 bool
-test22() {
+constant_lhs_guard_preserves_old_correlations() {
   const Variable w(0);
   const Variable x(1);
   const Variable y(2);
@@ -716,7 +716,7 @@ test22() {
 }
 
 bool
-test23() {
+expression_image_handles_zero_dimensions_and_empty_input() {
   const TBD_Shape universe(0);
   const TBD_Shape empty(0, EMPTY);
   const BD_Shape<mpq_class> universe_result(0);
@@ -736,7 +736,7 @@ test23() {
 }
 
 bool
-test24() {
+unsupported_expression_relations_preserve_input() {
   const Variable x(0);
   const Variable y(1);
   TBD_Shape input(2);
@@ -765,28 +765,28 @@ test24() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
-  DO_TEST(test23);
-  DO_TEST(test24);
+  DO_TEST(negative_self_upper_update_fixes_finite_endpoint);
+  DO_TEST(negative_self_lower_update_uses_old_maximum);
+  DO_TEST(fractional_self_upper_update_uses_scaled_endpoint);
+  DO_TEST(self_lower_translation_drops_upper_bound);
+  DO_TEST(fractional_self_offset_retains_difference_lower_bound);
+  DO_TEST(fractional_self_upper_update_keeps_unary_bound);
+  DO_TEST(scaled_self_equality_matches_affine_image);
+  DO_TEST(negative_self_fractional_lower_update_keeps_unaffected_relation);
+  DO_TEST(negative_denominator_unbounded_update_forgets_target);
+  DO_TEST(multivariate_equality_matches_affine_image);
+  DO_TEST(expression_equality_with_constant_fixes_target);
+  DO_TEST(overlapping_expression_equality_uses_old_target);
+  DO_TEST(reject_strict_less_relation_for_variable_image);
+  DO_TEST(reject_strict_greater_relation_for_variable_image);
+  DO_TEST(reject_zero_denominator_for_relational_image);
+  DO_TEST(reject_rhs_axis_outside_space);
+  DO_TEST(reject_expression_rhs_outside_space);
+  DO_TEST(reject_expression_lhs_outside_space);
+  DO_TEST(negative_lhs_coefficient_reverses_difference_relation);
+  DO_TEST(two_updated_axes_keep_only_new_difference_relation);
+  DO_TEST(overlapping_rhs_reads_old_updated_coordinates);
+  DO_TEST(constant_lhs_guard_preserves_old_correlations);
+  DO_TEST(expression_image_handles_zero_dimensions_and_empty_input);
+  DO_TEST(unsupported_expression_relations_preserve_input);
 END_MAIN

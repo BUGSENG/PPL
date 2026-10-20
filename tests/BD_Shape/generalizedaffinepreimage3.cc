@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+multivariate_equality_preimage_preserves_only_untouched_axes() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -62,7 +62,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_expression_preimage_rhs_outside_space() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -88,7 +88,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_expression_preimage_lhs_outside_space() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -113,7 +113,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_expression_preimage_strict_greater_relation() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -137,7 +137,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_expression_preimage_strict_less_relation() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -163,10 +163,10 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(multivariate_equality_preimage_preserves_only_untouched_axes);
+  DO_TEST(reject_expression_preimage_rhs_outside_space);
+  DO_TEST(reject_expression_preimage_lhs_outside_space);
+  DO_TEST(reject_expression_preimage_strict_greater_relation);
+  DO_TEST(reject_expression_preimage_strict_less_relation);
 END_MAIN
 

@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+positive_coordinate_sum_excludes_negative_upper_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -48,7 +48,7 @@ test01() {
 }
 
 bool
-test02() {
+positive_coordinate_sum_implies_nonnegative_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -71,7 +71,7 @@ test02() {
 }
 
 bool
-test03() {
+positive_coordinate_sum_excludes_zero_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -94,7 +94,7 @@ test03() {
 }
 
 bool
-test04() {
+signed_coordinate_sum_crosses_zero_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -117,7 +117,7 @@ test04() {
 }
 
 bool
-test05() {
+mixed_weight_objective_crosses_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -140,7 +140,7 @@ test05() {
 }
 
 bool
-test06() {
+positive_weight_objective_crosses_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -163,7 +163,7 @@ test06() {
 }
 
 bool
-test07() {
+weighted_upper_bounds_exclude_strict_external_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -186,7 +186,7 @@ test07() {
 }
 
 bool
-test08() {
+weighted_upper_bounds_exclude_closed_external_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -209,7 +209,7 @@ test08() {
 }
 
 bool
-test09() {
+rectangle_sum_implies_strictly_weaker_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -233,7 +233,7 @@ test09() {
 }
 
 bool
-  test10() {
+  rectangle_sum_excludes_smaller_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -257,7 +257,7 @@ bool
 }
 
 bool
-test11() {
+rectangle_sum_implies_attained_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -281,7 +281,7 @@ test11() {
 }
 
 bool
-test12() {
+singleton_sum_saturates_closed_boundary() {
   Variable A(0);
   Variable B(1);
 
@@ -306,7 +306,7 @@ test12() {
 }
 
 bool
-test13() {
+rectangle_corner_touches_sum_lower_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -330,7 +330,7 @@ test13() {
 }
 
 bool
-test14() {
+rectangle_sum_excludes_larger_lower_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -354,7 +354,7 @@ test14() {
 }
 
 bool
-test15() {
+fixed_difference_objective_saturates_excluded_strict_boundary() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs;
@@ -375,7 +375,7 @@ test15() {
 }
 
 bool
-test16() {
+upper_bounded_objective_excludes_strictly_larger_threshold() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs(A - B <= 3);
@@ -394,7 +394,7 @@ test16() {
 }
 
 bool
-test17() {
+lower_bounded_objective_excludes_strictly_smaller_threshold() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs(A - B >= 3);
@@ -687,23 +687,23 @@ bool large_rational_generators_compare_exactly_against_integer_affine_faces() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
+  DO_TEST(positive_coordinate_sum_excludes_negative_upper_halfspace);
+  DO_TEST(positive_coordinate_sum_implies_nonnegative_halfspace);
+  DO_TEST(positive_coordinate_sum_excludes_zero_equality);
+  DO_TEST(signed_coordinate_sum_crosses_zero_equality);
+  DO_TEST(mixed_weight_objective_crosses_halfspace);
+  DO_TEST(positive_weight_objective_crosses_equality);
+  DO_TEST(weighted_upper_bounds_exclude_strict_external_halfspace);
+  DO_TEST(weighted_upper_bounds_exclude_closed_external_halfspace);
+  DO_TEST(rectangle_sum_implies_strictly_weaker_lower_bound);
+  DO_TEST(rectangle_sum_excludes_smaller_equality);
+  DO_TEST(rectangle_sum_implies_attained_lower_bound);
+  DO_TEST(singleton_sum_saturates_closed_boundary);
+  DO_TEST(rectangle_corner_touches_sum_lower_halfspace);
+  DO_TEST(rectangle_sum_excludes_larger_lower_halfspace);
+  DO_TEST(fixed_difference_objective_saturates_excluded_strict_boundary);
+  DO_TEST(upper_bounded_objective_excludes_strictly_larger_threshold);
+  DO_TEST(lower_bounded_objective_excludes_strictly_smaller_threshold);
   DO_TEST(proper_congruence_functional_relations);
   DO_TEST(correlated_polygon_boundary_relations);
   DO_TEST(wedge_and_strip_generator_relations);

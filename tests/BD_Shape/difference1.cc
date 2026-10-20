@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+empty_left_difference_stays_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -54,7 +54,7 @@ test01() {
 }
 
 bool
-test02() {
+zero_dimensional_universe_minus_itself_is_empty() {
   TBD_Shape bds1;
   TBD_Shape bds2;
 
@@ -75,7 +75,7 @@ test02() {
 }
 
 bool
-test03() {
+rectangle_difference_retains_diagonal_separation() {
   Variable x(0);
   Variable y(1);
 
@@ -111,7 +111,7 @@ test03() {
 }
 
 bool
-test04() {
+subtracting_empty_shape_preserves_shape() {
   Variable x(0);
   Variable y(1);
 
@@ -142,7 +142,7 @@ test04() {
 }
 
 bool
-test05() {
+subtracting_covering_rectangle_is_empty() {
   Variable x(0);
   Variable y(1);
 
@@ -173,7 +173,7 @@ test05() {
 }
 
 bool
-test06() {
+subtracting_partial_boundary_preserves_closed_shape() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -208,7 +208,7 @@ test06() {
 }
 
 bool
-test07() {
+subtracting_full_side_tightens_closed_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -244,7 +244,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_difference_between_different_dimensions() {
   TBD_Shape bds1(3);
   TBD_Shape bds2(5);
 
@@ -520,14 +520,14 @@ dimension_rejection_preserves_operands() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(empty_left_difference_stays_empty);
+  DO_TEST(zero_dimensional_universe_minus_itself_is_empty);
+  DO_TEST(rectangle_difference_retains_diagonal_separation);
+  DO_TEST(subtracting_empty_shape_preserves_shape);
+  DO_TEST(subtracting_covering_rectangle_is_empty);
+  DO_TEST(subtracting_partial_boundary_preserves_closed_shape);
+  DO_TEST(subtracting_full_side_tightens_closed_bound);
+  DO_TEST(reject_difference_between_different_dimensions);
   DO_TEST(equality_complement_positive_side);
   DO_TEST(equality_complement_negative_side);
   DO_TEST(equality_boundary_requires_closed_hull);

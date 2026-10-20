@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+narrowing_replaces_finite_endpoints_from_larger_operand() {
   Variable x(0);
   Variable y(1);
 
@@ -60,7 +60,7 @@ test01() {
 }
 
 bool
-test02() {
+narrowing_keeps_unbounded_operand_coordinates() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -99,7 +99,7 @@ test02() {
 }
 
 bool
-test03() {
+narrowing_preserves_hidden_empty_receiver() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -129,7 +129,7 @@ test03() {
 }
 
 bool
-test04() {
+narrowing_of_two_inconsistent_shapes_is_empty() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -160,7 +160,7 @@ test04() {
 }
 
 bool
-test05() {
+narrowing_zero_dimensional_empty_receiver() {
   TBD_Shape bds1;
   TBD_Shape bds2(0, EMPTY);
   BD_Shape<mpq_class> known_result(bds2);
@@ -178,7 +178,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_narrowing_between_different_dimensions() {
   Variable y(1);
 
   TBD_Shape bds1(1);
@@ -527,12 +527,12 @@ unbounded_recession_chain_retains_missing_gap() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(narrowing_replaces_finite_endpoints_from_larger_operand);
+  DO_TEST(narrowing_keeps_unbounded_operand_coordinates);
+  DO_TEST(narrowing_preserves_hidden_empty_receiver);
+  DO_TEST(narrowing_of_two_inconsistent_shapes_is_empty);
+  DO_TEST(narrowing_zero_dimensional_empty_receiver);
+  DO_TEST(reject_narrowing_between_different_dimensions);
   DO_TEST(stable_closed_difference_chain);
   DO_TEST(retained_lower_faces_and_difference_caps);
   DO_TEST(retained_affine_fiber_closes_transferred_bounds);

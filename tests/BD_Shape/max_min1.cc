@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+universe_nonconstant_objective_is_unbounded() {
   Variable x1(0);
   Variable x2(1);
 
@@ -49,7 +49,7 @@ test01() {
 }
 
 bool
-test02() {
+empty_shape_has_no_optimum() {
   Variable x1(0);
   Variable x2(1);
 
@@ -72,7 +72,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_zero_objective_has_point_witness() {
 
   TBD_Shape bds(0);
 
@@ -114,7 +114,7 @@ test03() {
 }
 
 bool
-test04() {
+nonnegative_sum_has_attained_minimum() {
   Variable A(0);
   Variable B(1);
 
@@ -150,7 +150,7 @@ test04() {
 }
 
 bool
-test05() {
+nonpositive_difference_has_attained_maximum() {
   Variable A(0);
   Variable B(1);
 
@@ -187,7 +187,7 @@ test05() {
 }
 
 bool
-test06() {
+nonpositive_three_axis_expression_has_attained_maximum() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -224,7 +224,7 @@ test06() {
 }
 
 bool
-test07() {
+weighted_difference_sum_has_attained_maximum() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -264,7 +264,7 @@ test07() {
 }
 
 bool
-test08() {
+weighted_difference_sum_has_attained_minimum() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -304,7 +304,7 @@ test08() {
 }
 
 bool
-test09() {
+inconsistent_shape_has_no_objective_extrema() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -331,7 +331,7 @@ test09() {
 }
 
 bool
-test10() {
+constant_objective_has_equal_attained_extrema() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -381,7 +381,7 @@ test10() {
 }
 
 bool
-test11() {
+reject_minimum_expression_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -412,7 +412,7 @@ test11() {
 }
 
 bool
-test12() {
+reject_maximum_expression_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -443,7 +443,7 @@ test12() {
 }
 
 bool
-test13() {
+optimize_coordinate_with_negative_constant() {
   Variable A(0);
   Variable B(1);
 
@@ -483,7 +483,7 @@ test13() {
 }
 
 bool
-test14() {
+optimize_coordinate_with_positive_constant() {
   Variable A(0);
   Variable B(1);
 
@@ -523,7 +523,7 @@ test14() {
 }
 
 bool
-test15() {
+optimize_negated_coordinate_with_positive_constant() {
   Variable A(0);
   Variable B(1);
 
@@ -561,7 +561,7 @@ test15() {
 }
 
 bool
-test16() {
+optimize_negated_coordinate_with_negative_constant() {
   Variable A(0);
   Variable B(1);
 
@@ -599,7 +599,7 @@ test16() {
 }
 
 bool
-test17() {
+optimize_difference_with_negative_constant() {
   Variable A(0);
   Variable B(1);
 
@@ -639,7 +639,7 @@ test17() {
 }
 
 bool
-test18() {
+optimize_difference_with_positive_constant() {
   Variable A(0);
   Variable B(1);
 
@@ -679,7 +679,7 @@ test18() {
 }
 
 bool
-test19() {
+optimize_reversed_difference_with_positive_constant() {
   Variable A(0);
   Variable B(1);
 
@@ -717,7 +717,7 @@ test19() {
 }
 
 bool
-test20() {
+optimize_reversed_difference_with_negative_constant() {
   Variable A(0);
   Variable B(1);
 
@@ -947,26 +947,26 @@ constant_extrema_reject_declared_dimension_mismatch() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(universe_nonconstant_objective_is_unbounded);
+  DO_TEST(empty_shape_has_no_optimum);
+  DO_TEST(zero_dimensional_zero_objective_has_point_witness);
+  DO_TEST(nonnegative_sum_has_attained_minimum);
+  DO_TEST(nonpositive_difference_has_attained_maximum);
+  DO_TEST(nonpositive_three_axis_expression_has_attained_maximum);
+  DO_TEST(weighted_difference_sum_has_attained_maximum);
+  DO_TEST(weighted_difference_sum_has_attained_minimum);
+  DO_TEST(inconsistent_shape_has_no_objective_extrema);
+  DO_TEST(constant_objective_has_equal_attained_extrema);
+  DO_TEST(reject_minimum_expression_outside_space);
+  DO_TEST(reject_maximum_expression_outside_space);
+  DO_TEST(optimize_coordinate_with_negative_constant);
+  DO_TEST(optimize_coordinate_with_positive_constant);
+  DO_TEST(optimize_negated_coordinate_with_positive_constant);
+  DO_TEST(optimize_negated_coordinate_with_negative_constant);
+  DO_TEST(optimize_difference_with_negative_constant);
+  DO_TEST(optimize_difference_with_positive_constant);
+  DO_TEST(optimize_reversed_difference_with_positive_constant);
+  DO_TEST(optimize_reversed_difference_with_negative_constant);
   DO_TEST(zero_dimensional_universe_has_every_constant_extremum);
   DO_TEST(constant_extrema_fail_on_empty_histories_without_changing_outputs);
   DO_TEST(unbounded_diagonal_has_attained_constant_affine_objectives);

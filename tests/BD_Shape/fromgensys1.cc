@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+empty_generator_system_constructs_empty_shape() {
   Generator_System gs;
   TBD_Shape bds(gs);
 
@@ -38,7 +38,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_closure_points_without_included_point() {
   Variable V(10);
 
   Generator_System gs;
@@ -59,7 +59,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_rays_without_included_point() {
   Variable V(10);
 
   Generator_System gs;
@@ -80,7 +80,7 @@ test03() {
 }
 
 bool
-test04() {
+derive_difference_bounds_from_points_and_ray() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -111,7 +111,7 @@ test04() {
 }
 
 bool
-test05() {
+derive_difference_hull_from_polyhedral_generators() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -391,11 +391,11 @@ test_sparse_relational_frame() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(empty_generator_system_constructs_empty_shape);
+  DO_TEST(reject_closure_points_without_included_point);
+  DO_TEST(reject_rays_without_included_point);
+  DO_TEST(derive_difference_bounds_from_points_and_ray);
+  DO_TEST(derive_difference_hull_from_polyhedral_generators);
   DO_TEST(test_relational_point_extrema);
   DO_TEST(test_equal_direction_line_kernel);
   DO_TEST(test_opposite_direction_line_kernel);

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+construct_zero_dimensional_empty_shape() {
   TBD_Shape bds(0, EMPTY);
 
   bool ok = (bds.OK() && bds.is_empty() && bds.space_dimension() == 0);
@@ -35,7 +35,7 @@ test01() {
 }
 
 bool
-test02() {
+construct_zero_dimensional_universe() {
   TBD_Shape bds(0, UNIVERSE);
 
   bool ok = (bds.OK() && bds.is_universe() && bds.space_dimension() == 0);
@@ -46,7 +46,7 @@ test02() {
 }
 
 bool
-test03() {
+construct_positive_dimensional_empty_shape() {
   TBD_Shape bds(4, EMPTY);
 
   bool ok = (bds.OK() && bds.is_empty() && bds.space_dimension() == 4);
@@ -57,7 +57,7 @@ test03() {
 }
 
 bool
-test04() {
+construct_positive_dimensional_universe() {
   TBD_Shape bds(4, UNIVERSE);
 
   bool ok = (bds.OK() && bds.is_universe() && bds.space_dimension() == 4);
@@ -68,7 +68,7 @@ test04() {
 }
 
 bool
-test05() {
+contradictory_bounds_preserve_ambient_dimension() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -89,7 +89,7 @@ test05() {
 }
 
 bool
-test06() {
+bounded_rectangle_preserves_ambient_dimension() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -112,10 +112,10 @@ test06() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(construct_zero_dimensional_empty_shape);
+  DO_TEST(construct_zero_dimensional_universe);
+  DO_TEST(construct_positive_dimensional_empty_shape);
+  DO_TEST(construct_positive_dimensional_universe);
+  DO_TEST(contradictory_bounds_preserve_ambient_dimension);
+  DO_TEST(bounded_rectangle_preserves_ambient_dimension);
 END_MAIN

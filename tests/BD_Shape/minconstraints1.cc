@@ -29,7 +29,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+minimization_merges_opposing_bounds_and_derived_endpoint() {
   Variable A(0);
   Variable B(1);
 
@@ -68,7 +68,7 @@ test01() {
 }
 
 bool
-test02() {
+zero_dimensional_universe_has_no_minimized_constraints() {
   TBD_Shape bds(0, UNIVERSE);
 
   print_constraints(bds, "*** bds ***");
@@ -115,7 +115,7 @@ check_chain_exports(const Constraint_System& input) {
 }
 
 bool
-test03() {
+equality_chain_export_avoids_rounded_offset_sum() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -140,7 +140,7 @@ test03() {
 }
 
 bool
-test04() {
+anchored_equality_export_preserves_binary_edge() {
   Variable A(0);
   Variable B(1);
 
@@ -220,7 +220,7 @@ native_chain_constants(Coefficient& large, Coefficient& small) {
 }
 
 bool
-test05() {
+native_equality_reduction_handles_permuted_leaders() {
   Coefficient large, small;
   native_chain_constants(large, small);
   std::array<unsigned, 3> order = {{0, 1, 2}};
@@ -247,7 +247,7 @@ test05() {
 }
 
 bool
-test06() {
+native_reduction_distinguishes_zero_and_negative_cycles() {
   Coefficient large, small;
   native_chain_constants(large, small);
   const std::array<std::array<unsigned, 4>, 2> orders = {{{{0, 1, 2, 3}},
@@ -271,7 +271,7 @@ test06() {
 }
 
 bool
-test07() {
+native_reduction_preserves_tight_fractional_inequalities() {
   typedef TBD_Shape::coefficient_type N;
   const Variable B(0), C(1), D(2);
   Coefficient denominator = 1, numerator = 1;
@@ -303,7 +303,7 @@ test07() {
 }
 
 bool
-test08() {
+projected_tiny_contradiction_invalidates_equality_forest() {
   typedef TBD_Shape::coefficient_type N;
   if (std::numeric_limits<N>::is_exact)
     return true;
@@ -322,7 +322,7 @@ test08() {
 }
 
 bool
-test09() {
+mutation_invalidates_cached_native_reduction() {
   bool ok = true;
   for (dimension_type dim : {0U, 3U}) {
     TBD_Shape empty(dim, EMPTY), universe(dim);
@@ -435,7 +435,7 @@ check_basis_strip(const Coefficient& numerator,
 }
 
 bool
-test10() {
+smallest_dyadic_strip_preserves_all_vertices() {
   Coefficient numerator, denominator;
   basis_dyadic_scale(
     basis_small_exponent<TBD_Shape::coefficient_type_base>(),
@@ -446,7 +446,7 @@ test10() {
 }
 
 bool
-test11() {
+dyadic_strip_reduction_crosses_finite_scale_boundary() {
   typedef TBD_Shape::coefficient_type_base Base;
   int exponent;
   if constexpr (std::is_floating_point<Base>::value
@@ -470,7 +470,7 @@ test11() {
 }
 
 bool
-test12() {
+wide_equality_offset_preserves_unbounded_strip_hull() {
   const Variable A(0), B(1), C(2);
   const Coefficient large = basis_wide_offset();
   bool ok = true;
@@ -492,7 +492,7 @@ test12() {
 }
 
 bool
-test13() {
+mixed_scale_equality_classes_preserve_literal_polygon() {
   const Variable A(0), B(1), C(2), D(3), E(4);
   Coefficient numerator, denominator;
   basis_dyadic_scale(
@@ -523,7 +523,7 @@ test13() {
 }
 
 bool
-test14() {
+large_cancelling_cycle_offsets_preserve_triangle() {
   typedef TBD_Shape::coefficient_type_base Base;
   const Variable A(0), B(1), C(2);
   Coefficient first = 1;
@@ -554,7 +554,7 @@ test14() {
 }
 
 bool
-test15() {
+projection_preserves_dyadic_equality_class_bounds() {
   const Variable A(0), B(1), C(2), D(3);
   Coefficient numerator, denominator;
   basis_dyadic_scale(
@@ -582,7 +582,7 @@ test15() {
 }
 
 bool
-test16() {
+cut_and_complementary_hull_rebuild_original_strip() {
   const Variable A(0), B(1), C(2);
   Coefficient numerator, denominator;
   basis_dyadic_scale(
@@ -612,7 +612,7 @@ test16() {
 }
 
 bool
-test17() {
+tight_dyadic_cycle_becomes_empty_after_edge_tightening() {
   const Variable A(0), B(1), C(2);
   Coefficient numerator, denominator;
   basis_dyadic_scale(
@@ -714,23 +714,23 @@ binary64_potential_boundary_preserves_exact_chain_facets() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
+  DO_TEST(minimization_merges_opposing_bounds_and_derived_endpoint);
+  DO_TEST(zero_dimensional_universe_has_no_minimized_constraints);
+  DO_TEST(equality_chain_export_avoids_rounded_offset_sum);
+  DO_TEST(anchored_equality_export_preserves_binary_edge);
+  DO_TEST(native_equality_reduction_handles_permuted_leaders);
+  DO_TEST(native_reduction_distinguishes_zero_and_negative_cycles);
+  DO_TEST(native_reduction_preserves_tight_fractional_inequalities);
+  DO_TEST(projected_tiny_contradiction_invalidates_equality_forest);
+  DO_TEST(mutation_invalidates_cached_native_reduction);
+  DO_TEST(smallest_dyadic_strip_preserves_all_vertices);
+  DO_TEST(dyadic_strip_reduction_crosses_finite_scale_boundary);
+  DO_TEST(wide_equality_offset_preserves_unbounded_strip_hull);
+  DO_TEST(mixed_scale_equality_classes_preserve_literal_polygon);
+  DO_TEST(large_cancelling_cycle_offsets_preserve_triangle);
+  DO_TEST(projection_preserves_dyadic_equality_class_bounds);
+  DO_TEST(cut_and_complementary_hull_rebuild_original_strip);
+  DO_TEST(tight_dyadic_cycle_becomes_empty_after_edge_tightening);
 #if PPL_SUPPORTED_DOUBLE
   DO_TEST_F64(binary64_potential_boundary_preserves_exact_chain_facets);
 #endif // PPL_SUPPORTED_DOUBLE

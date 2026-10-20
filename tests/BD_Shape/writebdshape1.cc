@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+format_ordered_unary_and_difference_constraints() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -77,7 +77,7 @@ test01() {
 }
 
 bool
-test02() {
+format_empty_and_universe_in_all_dimensions() {
   std::stringstream s;
   using namespace IO_Operators;
 
@@ -119,7 +119,7 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(format_ordered_unary_and_difference_constraints);
+  DO_TEST(format_empty_and_universe_in_all_dimensions);
 END_MAIN
 

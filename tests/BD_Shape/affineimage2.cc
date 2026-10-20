@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+negate_self_reverses_unary_bound() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -51,7 +51,7 @@ test01() {
 }
 
 bool
-test02() {
+negated_copy_transfers_lower_bound() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -78,7 +78,7 @@ test02() {
 }
 
 bool
-test03() {
+negated_offset_copy_encloses_interval() {
   Variable x(0);
   Variable y(1);
 
@@ -105,7 +105,7 @@ test03() {
 }
 
 bool
-test04() {
+negative_denominator_copy_preserves_difference_equality() {
   Variable x(0);
   Variable y(1);
 
@@ -131,7 +131,7 @@ test04() {
 }
 
 bool
-test05() {
+positive_denominator_negated_copy_encloses_interval() {
   Variable x(0);
   Variable y(1);
 
@@ -158,7 +158,7 @@ test05() {
 }
 
 bool
-test06() {
+positive_self_scaling_preserves_difference_interval() {
   Variable x(0);
   Variable y(1);
 
@@ -188,7 +188,7 @@ test06() {
 }
 
 bool
-test07() {
+negative_self_scaling_reverses_difference_interval() {
   Variable x(0);
   Variable y(1);
 
@@ -218,7 +218,7 @@ test07() {
 }
 
 bool
-test08() {
+mixed_sign_positive_denominator_image_encloses_extrema() {
   Variable x(0);
   Variable y(1);
 
@@ -246,7 +246,7 @@ test08() {
 }
 
 bool
-test09() {
+negative_self_and_other_coefficients_enclose_extrema() {
   Variable x(0);
   Variable y(1);
 
@@ -274,7 +274,7 @@ test09() {
 }
 
 bool
-test10() {
+negative_denominator_image_preserves_difference_interval() {
   Variable x(0);
   Variable y(1);
 
@@ -304,7 +304,7 @@ test10() {
 }
 
 bool
-test11() {
+multi_axis_fractional_image_derives_relational_upper_bounds() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -336,15 +336,15 @@ test11() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(negate_self_reverses_unary_bound);
+  DO_TEST(negated_copy_transfers_lower_bound);
+  DO_TEST(negated_offset_copy_encloses_interval);
+  DO_TEST(negative_denominator_copy_preserves_difference_equality);
+  DO_TEST(positive_denominator_negated_copy_encloses_interval);
+  DO_TEST(positive_self_scaling_preserves_difference_interval);
+  DO_TEST(negative_self_scaling_reverses_difference_interval);
+  DO_TEST(mixed_sign_positive_denominator_image_encloses_extrema);
+  DO_TEST(negative_self_and_other_coefficients_enclose_extrema);
+  DO_TEST(negative_denominator_image_preserves_difference_interval);
+  DO_TEST(multi_axis_fractional_image_derives_relational_upper_bounds);
 END_MAIN

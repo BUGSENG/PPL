@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+nonempty_shape_contains_negative_cycle_empty_shape() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -52,7 +52,7 @@ test01() {
 }
 
 bool
-test02() {
+zero_dimensional_universe_contains_empty_shape() {
   TBD_Shape bds1;
   TBD_Shape bds2(0, EMPTY);
 
@@ -70,7 +70,7 @@ test02() {
 }
 
 bool
-test03() {
+empty_shape_contains_empty_shape() {
   TBD_Shape bds1(0, EMPTY);
   TBD_Shape bds2(0, EMPTY);
 
@@ -88,7 +88,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_containment_between_different_dimensions() {
   Variable x(0);
   Variable y(1);
 
@@ -114,7 +114,7 @@ test04() {
 }
 
 bool
-test05() {
+redundant_difference_preserves_containment() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -144,7 +144,7 @@ test05() {
 }
 
 bool
-test06() {
+looser_difference_bound_prevents_containment() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -171,7 +171,7 @@ test06() {
 }
 
 bool
-test07() {
+empty_shape_does_not_contain_universe() {
   TBD_Shape bds1(3, EMPTY);
 
   print_constraints(bds1, "*** bds1 ***");
@@ -373,13 +373,13 @@ strict_dimension_exceptions() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(nonempty_shape_contains_negative_cycle_empty_shape);
+  DO_TEST(zero_dimensional_universe_contains_empty_shape);
+  DO_TEST(empty_shape_contains_empty_shape);
+  DO_TEST(reject_containment_between_different_dimensions);
+  DO_TEST(redundant_difference_preserves_containment);
+  DO_TEST(looser_difference_bound_prevents_containment);
+  DO_TEST(empty_shape_does_not_contain_universe);
   DO_TEST(strict_relational_segment);
   DO_TEST(strict_equal_presentations);
   DO_TEST(strict_incomparable_triangles);

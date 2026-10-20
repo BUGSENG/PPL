@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+contradictory_constant_congruence_roundtrips_emptiness() {
   Variable A(0);
 
   TBD_Shape bds1(2);
@@ -52,7 +52,7 @@ test01() {
 }
 
 bool
-test02() {
+empty_shape_congruences_preserve_dimension() {
   TBD_Shape bds1(3, EMPTY);
 
   print_constraints(bds1, "*** bds1 ***");
@@ -70,7 +70,7 @@ test02() {
 }
 
 bool
-test03() {
+fixed_coordinate_roundtrips_through_added_congruences() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -94,7 +94,7 @@ test03() {
 }
 
 bool
-test04() {
+empty_zero_dimensional_congruences_report_dimension() {
   TBD_Shape bds1(0, EMPTY);
 
   print_constraints(bds1, "*** bds1 ***");
@@ -116,7 +116,7 @@ test04() {
 }
 
 bool
-test05() {
+zero_dimensional_universe_congruences_roundtrip() {
   TBD_Shape bds1(0);
 
   print_constraints(bds1, "*** bds1 ***");
@@ -134,7 +134,7 @@ test05() {
 }
 
 bool
-test06() {
+inconsistent_equalities_roundtrip_as_empty_congruences() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -159,7 +159,7 @@ test06() {
 }
 
 bool
-test07() {
+adding_empty_zero_dimensional_congruences_preserves_emptiness() {
   TBD_Shape bds1(0, EMPTY);
 
   print_constraints(bds1, "*** bds1 ***");
@@ -179,7 +179,7 @@ test07() {
 }
 
 bool
-test08() {
+proper_congruences_do_not_alter_equality_hull() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -361,14 +361,14 @@ exact_graph_congruence_queries_match_rational_endpoint_cells() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(contradictory_constant_congruence_roundtrips_emptiness);
+  DO_TEST(empty_shape_congruences_preserve_dimension);
+  DO_TEST(fixed_coordinate_roundtrips_through_added_congruences);
+  DO_TEST(empty_zero_dimensional_congruences_report_dimension);
+  DO_TEST(zero_dimensional_universe_congruences_roundtrip);
+  DO_TEST(inconsistent_equalities_roundtrip_as_empty_congruences);
+  DO_TEST(adding_empty_zero_dimensional_congruences_preserves_emptiness);
+  DO_TEST(proper_congruences_do_not_alter_equality_hull);
   DO_TEST(exact_mip_congruence_queries_respect_empty_sets);
   DO_TEST(exact_mip_congruence_queries_match_literal_intervals);
   DO_TEST(exact_graph_congruence_queries_detect_all_negative_components);

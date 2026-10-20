@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+extrapolation_keeps_stable_difference_and_default_stop_point() {
   Variable x(0);
   Variable y(1);
 
@@ -57,7 +57,7 @@ test01() {
 }
 
 bool
-test02() {
+limited_extrapolation_preserves_implied_nonnegative_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -132,7 +132,7 @@ test02() {
 }
 
 bool
-test03() {
+closed_extrapolation_drops_growing_unary_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -209,7 +209,7 @@ test03() {
 }
 
 bool
-test04() {
+default_stop_points_preserve_small_expanding_interval() {
   Variable A(0);
   Variable B(1);
 
@@ -240,7 +240,7 @@ test04() {
 }
 
 TBD_Shape
-aux_test05(int i, Variable a, Variable b, Variable c) {
+make_growing_difference_strip(int i, Variable a, Variable b, Variable c) {
   TBD_Shape bds(3);
   if (i == 0) {
     bds.add_constraint(0 <= a-b);
@@ -267,12 +267,12 @@ aux_test05(int i, Variable a, Variable b, Variable c) {
 }
 
 bool
-test05() {
+empty_stop_point_extrapolation_reclosed_history_stabilizes() {
   Variable a(0);
   Variable b(1);
   Variable c(2);
   unsigned i = 0;
-  TBD_Shape m_i = aux_test05(i, a, b, c);
+  TBD_Shape m_i = make_growing_difference_strip(i, a, b, c);
   TBD_Shape m_i_next;
   while (i < 100) {
 
@@ -280,7 +280,7 @@ test05() {
     nout << "*** m_" << i << " ***" << endl
          << m_i << endl;
 
-    m_i_next = aux_test05(++i, a, b, c);
+    m_i_next = make_growing_difference_strip(++i, a, b, c);
     TBD_Shape::coefficient_type_base* no_stop_points = nullptr;
     m_i_next.CC76_extrapolation_assign(m_i, no_stop_points, no_stop_points);
     m_i_next.upper_bound_assign(m_i);
@@ -299,7 +299,7 @@ test05() {
 }
 
 bool
-test06() {
+zero_dimensional_universe_ignores_empty_history() {
   TBD_Shape bds1(0);
 
   TBD_Shape bds2(0, EMPTY);
@@ -320,7 +320,7 @@ test06() {
 }
 
 bool
-test07() {
+empty_shapes_extrapolate_to_empty_shape() {
   TBD_Shape bds1(2, EMPTY);
   TBD_Shape bds2(2, EMPTY);
   BD_Shape<mpq_class> known_result(bds2);
@@ -339,7 +339,7 @@ test07() {
 }
 
 bool
-test08() {
+empty_previous_difference_cycle_preserves_current_shape() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -370,7 +370,7 @@ test08() {
 }
 
 bool
-test09() {
+default_stop_point_preserves_upper_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -397,7 +397,7 @@ test09() {
 }
 
 bool
-test10() {
+extrapolation_retains_stable_implied_difference() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -429,7 +429,7 @@ test10() {
 }
 
 bool
-test11() {
+reject_extrapolation_with_smaller_dimension() {
   TBD_Shape bds1(1);
   TBD_Shape bds2(2);
 
@@ -450,7 +450,7 @@ test11() {
 }
 
 bool
-test12() {
+reject_extrapolation_between_large_incompatible_dimensions() {
   TBD_Shape bds1(5);
   TBD_Shape bds2(10);
 
@@ -472,7 +472,7 @@ test12() {
 
 
 bool
-test13() {
+tokens_delay_extrapolation_to_next_stop_point() {
   const Variable A(0), B(1);
   typedef TBD_Shape::coefficient_type_base Base;
   Base stop_points[] = { Base(0), Base(4), Base(8) };
@@ -510,7 +510,7 @@ test13() {
 }
 
 bool
-test14() {
+last_stop_point_exhaustion_drops_only_growing_axis_bound() {
   const Variable A(0), B(1);
   typedef TBD_Shape::coefficient_type_base Base;
   Base stop_points[] = { Base(0), Base(2), Base(4) };
@@ -553,18 +553,18 @@ test14() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(extrapolation_keeps_stable_difference_and_default_stop_point);
+  DO_TEST(limited_extrapolation_preserves_implied_nonnegative_bounds);
+  DO_TEST(closed_extrapolation_drops_growing_unary_bounds);
+  DO_TEST(default_stop_points_preserve_small_expanding_interval);
+  DO_TEST(empty_stop_point_extrapolation_reclosed_history_stabilizes);
+  DO_TEST(zero_dimensional_universe_ignores_empty_history);
+  DO_TEST(empty_shapes_extrapolate_to_empty_shape);
+  DO_TEST(empty_previous_difference_cycle_preserves_current_shape);
+  DO_TEST(default_stop_point_preserves_upper_halfspace);
+  DO_TEST(extrapolation_retains_stable_implied_difference);
+  DO_TEST(reject_extrapolation_with_smaller_dimension);
+  DO_TEST(reject_extrapolation_between_large_incompatible_dimensions);
+  DO_TEST(tokens_delay_extrapolation_to_next_stop_point);
+  DO_TEST(last_stop_point_exhaustion_drops_only_growing_axis_bound);
 END_MAIN

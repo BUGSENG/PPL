@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+hull_keeps_shared_unary_and_difference_bounds() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -58,7 +58,7 @@ test01() {
 }
 
 bool
-test02() {
+hull_joins_rectangles_with_difference_constraints() {
   Variable x(0);
   Variable y(1);
 
@@ -95,7 +95,7 @@ test02() {
 }
 
 bool
-test03() {
+hull_with_empty_right_operand_preserves_shape() {
   Variable x(0);
   Variable y(1);
 
@@ -126,7 +126,7 @@ test03() {
 }
 
 bool
-test04() {
+hull_tightens_all_closed_difference_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -163,7 +163,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_hull_with_smaller_dimension() {
   TBD_Shape bds1(12);
   TBD_Shape bds2(5);
 
@@ -183,7 +183,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_hull_with_larger_dimension() {
   Variable x(0);
   Variable y(1);
 
@@ -208,7 +208,7 @@ test06() {
 }
 
 bool
-test07() {
+empty_receiver_hull_copies_nonempty_operand() {
   Variable A(0);
 
   TBD_Shape bds1(1);
@@ -234,7 +234,7 @@ test07() {
 }
 
 bool
-test08() {
+hull_after_minimization_drops_unshared_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -268,12 +268,12 @@ test08() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(hull_keeps_shared_unary_and_difference_bounds);
+  DO_TEST(hull_joins_rectangles_with_difference_constraints);
+  DO_TEST(hull_with_empty_right_operand_preserves_shape);
+  DO_TEST(hull_tightens_all_closed_difference_bounds);
+  DO_TEST(reject_hull_with_smaller_dimension);
+  DO_TEST(reject_hull_with_larger_dimension);
+  DO_TEST(empty_receiver_hull_copies_nonempty_operand);
+  DO_TEST(hull_after_minimization_drops_unshared_bound);
 END_MAIN

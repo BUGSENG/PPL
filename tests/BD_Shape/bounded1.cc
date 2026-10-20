@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+unary_halfspace_is_unbounded() {
   Variable x(0);
 
   // This is a non-bounded BDS.
@@ -37,7 +37,7 @@ test01() {
 }
 
 bool
-test02() {
+square_is_bounded() {
   Variable x(0);
   Variable y(1);
 
@@ -54,7 +54,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_universe_is_bounded() {
   // This is a universal, zero-dimensional BDS.
   TBD_Shape bds;
 
@@ -64,7 +64,7 @@ test03() {
 }
 
 bool
-test04() {
+inconsistent_zero_dimensional_shape_is_bounded() {
   // This is an empty, zero-dimensional BDS.
   TBD_Shape bds;
   bds.add_constraint(Linear_Expression(-3) >= 0);
@@ -75,7 +75,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_shape_is_bounded() {
   // This is an empty BDS.
   TBD_Shape bds(4, EMPTY);
 
@@ -87,9 +87,9 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(unary_halfspace_is_unbounded);
+  DO_TEST(square_is_bounded);
+  DO_TEST(zero_dimensional_universe_is_bounded);
+  DO_TEST(inconsistent_zero_dimensional_shape_is_bounded);
+  DO_TEST(empty_shape_is_bounded);
 END_MAIN

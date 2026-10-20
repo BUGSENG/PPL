@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+equality_preimage_preserves_independent_fractional_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -55,7 +55,7 @@ test01() {
 }
 
 bool
-test02() {
+constant_lower_update_meets_upper_bounded_poststate() {
   Variable A(0);
   Variable B(1);
 
@@ -80,7 +80,7 @@ test02() {
 }
 
 bool
-test03() {
+equality_preimage_preserves_hidden_empty_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -107,7 +107,7 @@ test03() {
 }
 
 bool
-test04() {
+scaled_copy_upper_update_filters_source_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -132,7 +132,7 @@ test04() {
 }
 
 bool
-test05() {
+copy_lower_update_projects_target() {
   Variable A(0);
   Variable B(1);
 
@@ -157,7 +157,7 @@ test05() {
 }
 
 bool
-test06() {
+expression_copy_lower_update_preserves_source_bound() {
   Variable A(0);
   Variable B(1);
   Linear_Expression e1(A);
@@ -184,7 +184,7 @@ test06() {
 }
 
 bool
-test07() {
+overlapping_difference_lhs_forgets_updated_axes() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -212,7 +212,7 @@ test07() {
 }
 
 bool
-test08() {
+constant_rhs_difference_preimage_preserves_untouched_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -240,7 +240,7 @@ test08() {
 }
 
 bool
-test09() {
+disjoint_rhs_difference_preimage_preserves_untouched_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -268,7 +268,7 @@ test09() {
 }
 
 bool
-test10() {
+false_constant_guard_makes_preimage_empty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -296,7 +296,7 @@ test10() {
 }
 
 bool
-test11() {
+sum_lhs_preimage_forgets_both_updated_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -325,7 +325,7 @@ test11() {
 }
 
 bool
-test12() {
+overlapping_sum_lhs_preimage_preserves_untouched_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -355,7 +355,7 @@ test12() {
 }
 
 bool
-test13() {
+difference_lhs_with_overlapping_rhs_bounds_old_axis() {
   Variable A(0);
   Variable B(1);
   Linear_Expression e1(B - A);
@@ -382,7 +382,7 @@ test13() {
 }
 
 bool
-test14() {
+multivariate_equality_preimage_has_universe_difference_hull() {
   Variable A(0);
   Variable B(1);
   Linear_Expression e1(B - A);
@@ -408,7 +408,7 @@ test14() {
 }
 
 bool
-test15() {
+partially_overlapping_difference_rhs_preserves_untouched_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -437,7 +437,7 @@ test15() {
 }
 
 bool
-test16() {
+unbounded_target_postcondition_projects_to_other_axes() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -466,7 +466,7 @@ test16() {
 }
 
 bool
-test17() {
+self_overlapping_equality_preimage_keeps_other_difference_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -498,7 +498,7 @@ test17() {
 }
 
 bool
-test18() {
+incompatible_difference_postcondition_has_empty_preimage() {
   Variable A(0);
   Variable B(1);
   Linear_Expression e1(A - B);
@@ -525,7 +525,7 @@ test18() {
 }
 
 bool
-test19() {
+scaled_difference_preimage_transfers_untouched_difference_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -554,7 +554,7 @@ test19() {
 }
 
 bool
-test20() {
+three_axis_equality_preimage_forgets_updated_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -625,7 +625,7 @@ check_negative_lhs_preimage(const TBD_Shape& post,
 }
 
 bool
-test21() {
+negative_lhs_self_overlap_reverses_preimage_direction() {
   const Variable A(0), B(1), C(2);
   TBD_Shape post(3);
   post.add_constraint(A >= 1);
@@ -661,7 +661,7 @@ test21() {
 }
 
 bool
-test22() {
+negative_lhs_copy_transfers_bounds_and_forgets_target() {
   const Variable A(0), B(1), C(2);
   TBD_Shape post(3);
   post.add_constraint(A >= 1);
@@ -688,7 +688,7 @@ test22() {
 }
 
 bool
-test23() {
+negative_lhs_preimage_preserves_empty_poststate() {
   const Variable A(0), B(1);
   const TBD_Shape post(3, EMPTY);
   const C_Polyhedron expected(3, EMPTY);
@@ -936,29 +936,29 @@ bd_matrix_successive_overwrite_projection() {
 
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
-  DO_TEST(test23);
+  DO_TEST(equality_preimage_preserves_independent_fractional_bounds);
+  DO_TEST(constant_lower_update_meets_upper_bounded_poststate);
+  DO_TEST(equality_preimage_preserves_hidden_empty_coordinate);
+  DO_TEST(scaled_copy_upper_update_filters_source_bound);
+  DO_TEST(copy_lower_update_projects_target);
+  DO_TEST(expression_copy_lower_update_preserves_source_bound);
+  DO_TEST(overlapping_difference_lhs_forgets_updated_axes);
+  DO_TEST(constant_rhs_difference_preimage_preserves_untouched_axis);
+  DO_TEST(disjoint_rhs_difference_preimage_preserves_untouched_axis);
+  DO_TEST(false_constant_guard_makes_preimage_empty);
+  DO_TEST(sum_lhs_preimage_forgets_both_updated_coordinates);
+  DO_TEST(overlapping_sum_lhs_preimage_preserves_untouched_axis);
+  DO_TEST(difference_lhs_with_overlapping_rhs_bounds_old_axis);
+  DO_TEST(multivariate_equality_preimage_has_universe_difference_hull);
+  DO_TEST(partially_overlapping_difference_rhs_preserves_untouched_lower_bound);
+  DO_TEST(unbounded_target_postcondition_projects_to_other_axes);
+  DO_TEST(self_overlapping_equality_preimage_keeps_other_difference_bounds);
+  DO_TEST(incompatible_difference_postcondition_has_empty_preimage);
+  DO_TEST(scaled_difference_preimage_transfers_untouched_difference_bound);
+  DO_TEST(three_axis_equality_preimage_forgets_updated_coordinates);
+  DO_TEST(negative_lhs_self_overlap_reverses_preimage_direction);
+  DO_TEST(negative_lhs_copy_transfers_bounds_and_forgets_target);
+  DO_TEST(negative_lhs_preimage_preserves_empty_poststate);
   DO_TEST(bd_matrix_unit_donor_substitution);
   DO_TEST(bd_matrix_reflected_donor_cutoffs);
   DO_TEST(bd_matrix_overlapping_unit_target);

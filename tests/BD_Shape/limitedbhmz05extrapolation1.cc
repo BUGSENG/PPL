@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+retain_only_satisfied_limiting_halfspaces() {
   Variable x(0);
   Variable y(1);
 
@@ -61,7 +61,7 @@ test01() {
 }
 
 bool
-test02() {
+limit_expanding_triangle_with_finite_axis_bound() {
   Variable x(0);
   Variable y(1);
 
@@ -107,7 +107,7 @@ test02() {
 }
 
 bool
-test03() {
+limited_widening_of_two_empty_shapes_stays_empty() {
   Variable x(0);
   Variable y(1);
 
@@ -149,7 +149,7 @@ test03() {
 }
 
 bool
-test04() {
+empty_history_ignores_limiting_constraints() {
   Variable x(0);
   Variable y(1);
 
@@ -192,7 +192,7 @@ test04() {
 }
 
 bool
-test05() {
+zero_dimensional_limited_widening_is_identity() {
   TBD_Shape bds1;
   TBD_Shape bds2;
   Constraint_System cs;
@@ -214,7 +214,7 @@ test05() {
 }
 
 bool
-test06() {
+higher_dimensional_limit_preserves_stable_axis() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -265,7 +265,7 @@ test06() {
 }
 
 bool
-test07() {
+fixed_equality_survives_unstable_third_axis() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -311,7 +311,7 @@ test07() {
 }
 
 bool
-test08() {
+non_difference_limit_is_approximated_safely() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -362,7 +362,7 @@ test08() {
 }
 
 bool
-test09() {
+difference_limit_preserves_stable_triangle() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -413,7 +413,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_limit_system_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -448,7 +448,7 @@ test10() {
 }
 
 bool
-test11() {
+reject_limited_widening_between_different_dimensions() {
   Variable y(1);
 
   TBD_Shape bds1(1);
@@ -474,7 +474,7 @@ test11() {
 }
 
 bool
-test12() {
+reject_strict_limiting_constraint() {
   Variable x(0);
   Variable y(1);
 
@@ -510,7 +510,7 @@ test12() {
 // A == 4 is not satisfied by the whole current interval, even though
 // its lower-bound direction is satisfied.
 bool
-test13() {
+partially_satisfied_equality_is_not_selected_as_limit() {
   const Variable A(0);
 
   TBD_Shape previous(1);
@@ -538,7 +538,7 @@ test13() {
 // Selecting A <= 4 before A == 4 has already filled one direction of
 // the equality.  Reversing their order must give the same result.
 bool
-test14() {
+equality_limit_selection_is_independent_of_row_order() {
   const Variable A(0), B(1);
   C_Polyhedron expected(2);
   expected.add_constraint(A == 4);
@@ -633,19 +633,19 @@ test_satisfied_non_fragment_limit() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(retain_only_satisfied_limiting_halfspaces);
+  DO_TEST(limit_expanding_triangle_with_finite_axis_bound);
+  DO_TEST(limited_widening_of_two_empty_shapes_stays_empty);
+  DO_TEST(empty_history_ignores_limiting_constraints);
+  DO_TEST(zero_dimensional_limited_widening_is_identity);
+  DO_TEST(higher_dimensional_limit_preserves_stable_axis);
+  DO_TEST(fixed_equality_survives_unstable_third_axis);
+  DO_TEST(non_difference_limit_is_approximated_safely);
+  DO_TEST(difference_limit_preserves_stable_triangle);
+  DO_TEST(reject_limit_system_outside_space);
+  DO_TEST(reject_limited_widening_between_different_dimensions);
+  DO_TEST(reject_strict_limiting_constraint);
+  DO_TEST(partially_satisfied_equality_is_not_selected_as_limit);
+  DO_TEST(equality_limit_selection_is_independent_of_row_order);
   DO_TEST(test_satisfied_non_fragment_limit);
 END_MAIN

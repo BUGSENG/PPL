@@ -40,7 +40,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+detect_constrained_axes_after_refinement() {
   Variable A(0);
   Variable B(1);
 
@@ -87,7 +87,7 @@ test01() {
 }
 
 bool
-test02() {
+empty_shape_constrains_every_axis() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -104,7 +104,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_axis_outside_zero_dimensional_shape() {
   Variable A(0);
 
   TBD_Shape bds(0);
@@ -124,7 +124,7 @@ test03() {
 }
 
 bool
-test04() {
+redundant_unary_bounds_constrain_only_their_axis() {
   Variable A(0);
   Variable B(1);
 
@@ -141,7 +141,7 @@ test04() {
 }
 
 bool
-test05() {
+unconstraining_fixed_axis_removes_its_constraint() {
   Variable A(0);
   Variable B(1);
 
@@ -159,7 +159,7 @@ test05() {
 }
 
 bool
-test06() {
+difference_constraint_constrains_both_axes() {
   Variable A(0);
   Variable B(1);
 
@@ -180,7 +180,7 @@ test06() {
 }
 
 bool
-test07() {
+negative_difference_cycle_constrains_all_axes() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -199,7 +199,7 @@ test07() {
 }
 
 bool
-test08() {
+contradictory_shifted_difference_constrains_all_axes() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -220,12 +220,12 @@ test08() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(detect_constrained_axes_after_refinement);
+  DO_TEST(empty_shape_constrains_every_axis);
+  DO_TEST(reject_axis_outside_zero_dimensional_shape);
+  DO_TEST(redundant_unary_bounds_constrain_only_their_axis);
+  DO_TEST(unconstraining_fixed_axis_removes_its_constraint);
+  DO_TEST(difference_constraint_constrains_both_axes);
+  DO_TEST(negative_difference_cycle_constrains_all_axes);
+  DO_TEST(contradictory_shifted_difference_constrains_all_axes);
 END_MAIN

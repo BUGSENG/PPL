@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+reject_constraint_relation_outside_space() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -50,7 +50,7 @@ test01() {
 }
 
 bool
-test02() {
+non_difference_halfspace_strictly_intersects() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -66,7 +66,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_generator_relation_outside_space() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -92,7 +92,7 @@ test03() {
 }
 
 bool
-test04() {
+negative_singleton_excludes_zero_hyperplane() {
   Variable A(0);
 
   TBD_Shape bds(1);
@@ -110,7 +110,7 @@ test04() {
 }
 
 bool
-test05() {
+negative_singleton_excludes_nonnegative_halfspace() {
   Variable A(0);
 
   TBD_Shape bds(1);
@@ -128,7 +128,7 @@ test05() {
 }
 
 bool
-test06() {
+negative_singleton_excludes_smaller_upper_halfspace() {
   Variable A(0);
 
   TBD_Shape bds(1);
@@ -146,7 +146,7 @@ test06() {
 }
 
 bool
-test07() {
+negative_singleton_saturates_its_equality() {
   Variable A(0);
 
   TBD_Shape bds(1);
@@ -165,7 +165,7 @@ test07() {
 }
 
 bool
-test08() {
+offset_difference_line_excludes_zero_difference() {
   Variable A(0);
   Variable B(1);
 
@@ -184,7 +184,7 @@ test08() {
 }
 
 bool
-test09() {
+negative_difference_line_excludes_nonnegative_difference() {
   Variable A(0);
   Variable B(1);
 
@@ -203,7 +203,7 @@ test09() {
 }
 
 bool
-test10() {
+negative_difference_line_excludes_smaller_difference() {
   Variable A(0);
   Variable B(1);
 
@@ -222,7 +222,7 @@ test10() {
 }
 
 bool
-test11() {
+offset_difference_line_saturates_its_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -242,7 +242,7 @@ test11() {
 }
 
 bool
-test12() {
+offset_difference_line_excludes_parallel_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -261,7 +261,7 @@ test12() {
 }
 
 bool
-test13() {
+hidden_empty_shape_does_not_subsume_origin() {
   // A 1D empty BDS that is not in minimal form and the point is the origin.
   Variable A(0);
 
@@ -283,7 +283,7 @@ test13() {
 }
 
 bool
-test14() {
+nonzero_singleton_does_not_subsume_origin() {
   // A single point does not subsume another (different) point.
   Variable A(0);
 
@@ -304,7 +304,7 @@ test14() {
 }
 
 bool
-test15() {
+singleton_does_not_subsume_distinct_fractional_point() {
   // A single point does not subsume another (different) point.
   Variable A(0);
 
@@ -325,7 +325,7 @@ test15() {
 }
 
 bool
-test16() {
+unit_interval_strictly_intersects_fractional_equality() {
   // A single point does not subsume another (different) point.
   Variable A(0);
 
@@ -347,7 +347,7 @@ test16() {
 }
 
 bool
-test17() {
+unit_interval_excludes_false_constant_equality() {
   Variable A(0);
 
   TBD_Shape bds(1);
@@ -368,7 +368,7 @@ test17() {
 }
 
 bool
-test18() {
+unit_interval_intersects_integer_congruence() {
   Variable A(0);
 
   TBD_Shape bds(1);
@@ -389,7 +389,7 @@ test18() {
 }
 
 bool
-test19() {
+bounded_difference_region_intersects_lattice_layer() {
   Variable A(0);
   Variable B(1);
 
@@ -413,7 +413,7 @@ test19() {
 }
 
 bool
-test20() {
+bounded_difference_region_excludes_external_lattice_layer() {
   Variable A(0);
   Variable B(1);
 
@@ -470,7 +470,7 @@ check_congruence_interval(int lower, int upper, unsigned denominator,
 }
 
 bool
-test21() {
+fixed_unary_and_difference_values_saturate_lattice_hyperplanes() {
   const Poly_Con_Relation included = Poly_Con_Relation::is_included()
     && Poly_Con_Relation::saturates();
   bool ok = true;
@@ -488,7 +488,7 @@ test21() {
 }
 
 bool
-test22() {
+lattice_relation_distinguishes_touching_and_between_intervals() {
   const Poly_Con_Relation disjoint = Poly_Con_Relation::is_disjoint();
   const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
   bool ok = true;
@@ -518,7 +518,7 @@ test22() {
 }
 
 bool
-test23() {
+congruence_relations_handle_degenerate_and_dimension_cases() {
   const Variable A(0), B(1);
   const Congruence cg = (A %= 0) / 3;
   const Poly_Con_Relation included = Poly_Con_Relation::is_included()
@@ -581,7 +581,7 @@ check_cached_congruence(const Constraint_System& cs,
 }
 
 bool
-test24() {
+large_difference_chains_use_exact_congruence_values() {
   typedef TBD_Shape::coefficient_type Coeff;
   const bool bounded_integer = std::numeric_limits<Coeff>::is_integer
     && std::numeric_limits<Coeff>::is_bounded;
@@ -662,7 +662,7 @@ check_congruence_projection(const char* label, const Constraint_System& cs,
 }
 
 bool
-test25() {
+unbounded_objectives_still_require_global_feasibility() {
   const Variable A(0), B(1), C(2), D(3), E(4);
   const Congruence cg = (A %= 0) / 3;
   const Poly_Con_Relation included = Poly_Con_Relation::is_included()
@@ -776,29 +776,29 @@ test25() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
-  DO_TEST(test23);
-  DO_TEST(test24);
-  DO_TEST(test25);
+  DO_TEST(reject_constraint_relation_outside_space);
+  DO_TEST(non_difference_halfspace_strictly_intersects);
+  DO_TEST(reject_generator_relation_outside_space);
+  DO_TEST(negative_singleton_excludes_zero_hyperplane);
+  DO_TEST(negative_singleton_excludes_nonnegative_halfspace);
+  DO_TEST(negative_singleton_excludes_smaller_upper_halfspace);
+  DO_TEST(negative_singleton_saturates_its_equality);
+  DO_TEST(offset_difference_line_excludes_zero_difference);
+  DO_TEST(negative_difference_line_excludes_nonnegative_difference);
+  DO_TEST(negative_difference_line_excludes_smaller_difference);
+  DO_TEST(offset_difference_line_saturates_its_equality);
+  DO_TEST(offset_difference_line_excludes_parallel_equality);
+  DO_TEST(hidden_empty_shape_does_not_subsume_origin);
+  DO_TEST(nonzero_singleton_does_not_subsume_origin);
+  DO_TEST(singleton_does_not_subsume_distinct_fractional_point);
+  DO_TEST(unit_interval_strictly_intersects_fractional_equality);
+  DO_TEST(unit_interval_excludes_false_constant_equality);
+  DO_TEST(unit_interval_intersects_integer_congruence);
+  DO_TEST(bounded_difference_region_intersects_lattice_layer);
+  DO_TEST(bounded_difference_region_excludes_external_lattice_layer);
+  DO_TEST(fixed_unary_and_difference_values_saturate_lattice_hyperplanes);
+  DO_TEST(lattice_relation_distinguishes_touching_and_between_intervals);
+  DO_TEST(congruence_relations_handle_degenerate_and_dimension_cases);
+  DO_TEST(large_difference_chains_use_exact_congruence_values);
+  DO_TEST(unbounded_objectives_still_require_global_feasibility);
 END_MAIN

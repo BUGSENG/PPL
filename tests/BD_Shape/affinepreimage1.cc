@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+copy_preimage_projects_old_target_axis() {
   Variable x(0);
   Variable y(1);
 
@@ -48,7 +48,7 @@ test01() {
 }
 
 bool
-test02() {
+offset_copy_preimage_detects_difference_contradiction() {
   Variable A(0);
   Variable B(1);
 
@@ -72,7 +72,7 @@ test02() {
 }
 
 bool
-test03() {
+self_translation_preimage_shifts_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -96,7 +96,7 @@ test03() {
 }
 
 bool
-test04() {
+constant_preimage_forgets_valid_target_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -119,7 +119,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_preimage_with_zero_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -144,7 +144,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_preimage_expression_outside_space() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -169,7 +169,7 @@ test06() {
 }
 
 bool
-test07() {
+negative_denominator_preimage_retains_unaffected_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -195,7 +195,7 @@ test07() {
 }
 
 bool
-test08() {
+positive_self_preimage_tightens_unary_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -222,7 +222,7 @@ test08() {
 }
 
 bool
-test09() {
+positive_self_preimage_preserves_independent_halfspaces() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -249,7 +249,7 @@ test09() {
 }
 
 bool
-test10() {
+sign_reversing_self_preimage_forgets_unrepresentable_relation() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -275,7 +275,7 @@ test10() {
 }
 
 bool
-test11() {
+positive_ratio_self_preimage_retains_independent_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -301,7 +301,7 @@ test11() {
 }
 
 bool
-test12() {
+multi_axis_preimage_uses_fixed_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -332,7 +332,7 @@ test12() {
 }
 
 bool
-test13() {
+negation_preimage_reverses_halfspace() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -359,7 +359,7 @@ test13() {
 }
 
 bool
-test14() {
+double_negation_preimage_is_identity() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -383,7 +383,7 @@ test14() {
 }
 
 bool
-test15() {
+negative_offset_preimage_transfers_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -410,7 +410,7 @@ test15() {
 }
 
 bool
-test16() {
+fractional_image_preserves_negative_upper_bound() {
   Variable A(0);
 
   TBD_Shape bds(1);
@@ -499,7 +499,7 @@ check_unit_preimage(const TBD_Shape& post, Variable var, Variable source,
 }
 
 bool
-test17() {
+unit_copy_preimage_transfers_both_relational_orientations() {
   const Variable C(2), D(3);
   for (const dimension_type target : {0, 1}) {
     const Variable A(target), B(1 - target);
@@ -532,7 +532,7 @@ test17() {
 }
 
 bool
-test18() {
+unit_copy_preimage_checks_exact_substitution_consistency() {
   const Variable A(0), B(1), C(2);
   for (int test_case = 0; test_case != 8; ++test_case) {
     TBD_Shape post(3);
@@ -590,7 +590,7 @@ test18() {
 }
 
 bool
-test19() {
+fractional_unit_copy_preimage_rounds_outward() {
   const Variable A(0), B(1), C(2), D(3);
   TBD_Shape post(4);
   post.add_constraint(A >= 1);
@@ -647,7 +647,7 @@ test19() {
 }
 
 bool
-test20() {
+unit_copy_preimage_preserves_cache_and_degenerate_states() {
   const Variable A(0), B(1), C(2);
   for (const Degenerate_Element kind : {EMPTY, UNIVERSE}) {
     const TBD_Shape post(3, kind);
@@ -693,7 +693,7 @@ test20() {
 }
 
 bool
-test21() {
+unit_copy_preimage_recomputes_rounded_closure() {
   if (std::numeric_limits<TBD_Shape::coefficient_type>::is_bounded
       && std::numeric_limits<TBD_Shape::coefficient_type>::digits < 24) {
     return true;
@@ -765,26 +765,26 @@ translated_copy_preserves_stronger_lower_bound() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
+  DO_TEST(copy_preimage_projects_old_target_axis);
+  DO_TEST(offset_copy_preimage_detects_difference_contradiction);
+  DO_TEST(self_translation_preimage_shifts_lower_bound);
+  DO_TEST(constant_preimage_forgets_valid_target_bound);
+  DO_TEST(reject_preimage_with_zero_denominator);
+  DO_TEST(reject_preimage_expression_outside_space);
+  DO_TEST(negative_denominator_preimage_retains_unaffected_bounds);
+  DO_TEST(positive_self_preimage_tightens_unary_bound);
+  DO_TEST(positive_self_preimage_preserves_independent_halfspaces);
+  DO_TEST(sign_reversing_self_preimage_forgets_unrepresentable_relation);
+  DO_TEST(positive_ratio_self_preimage_retains_independent_bounds);
+  DO_TEST(multi_axis_preimage_uses_fixed_coordinates);
+  DO_TEST(negation_preimage_reverses_halfspace);
+  DO_TEST(double_negation_preimage_is_identity);
+  DO_TEST(negative_offset_preimage_transfers_lower_bound);
+  DO_TEST(fractional_image_preserves_negative_upper_bound);
+  DO_TEST(unit_copy_preimage_transfers_both_relational_orientations);
+  DO_TEST(unit_copy_preimage_checks_exact_substitution_consistency);
+  DO_TEST(fractional_unit_copy_preimage_rounds_outward);
+  DO_TEST(unit_copy_preimage_preserves_cache_and_degenerate_states);
+  DO_TEST(unit_copy_preimage_recomputes_rounded_closure);
   DO_TEST(translated_copy_preserves_stronger_lower_bound);
 END_MAIN

@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+compatible_constant_lower_update_forgets_target() {
   Variable A(0);
   Variable B(1);
 
@@ -51,7 +51,7 @@ test01() {
 }
 
 bool
-test02() {
+incompatible_constant_upper_update_has_empty_preimage() {
   Variable A(0);
   Variable B(1);
 
@@ -75,7 +75,7 @@ test02() {
 }
 
 bool
-test03() {
+negative_self_upper_update_reverses_post_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -101,7 +101,7 @@ test03() {
 }
 
 bool
-test04() {
+positive_self_upper_update_translates_post_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -127,7 +127,7 @@ test04() {
 }
 
 bool
-test05() {
+double_self_upper_update_halves_post_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -153,7 +153,7 @@ test05() {
 }
 
 bool
-test06() {
+negative_double_self_upper_update_derives_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -179,7 +179,7 @@ test06() {
 }
 
 bool
-test07() {
+fixed_positive_contributor_tightens_negative_self_preimage() {
   Variable A(0);
   Variable B(1);
 
@@ -205,7 +205,7 @@ test07() {
 }
 
 bool
-test08() {
+fixed_negative_contributor_tightens_negative_self_preimage() {
   Variable A(0);
   Variable B(1);
 
@@ -231,7 +231,7 @@ test08() {
 }
 
 bool
-test09() {
+positive_free_contributor_derives_fractional_difference_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -262,7 +262,7 @@ test09() {
 }
 
 bool
-test10() {
+negative_bounded_contributor_derives_fractional_upper_bounds() {
   // If the Coefficient type is not wide enough, do nothing.
   if (std::numeric_limits<Coefficient>::is_bounded
       && (std::numeric_limits<Coefficient>::min() > -203
@@ -301,7 +301,7 @@ test10() {
 }
 
 bool
-test11() {
+negative_denominator_unbounded_contributor_forgets_target() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -329,7 +329,7 @@ test11() {
 }
 
 bool
-test12() {
+negative_denominator_bounded_contributor_derives_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -362,7 +362,7 @@ test12() {
 }
 
 bool
-test13() {
+negative_denominator_lower_update_derives_upper_difference_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -393,7 +393,7 @@ test13() {
 }
 
 bool
-test14() {
+negative_denominator_lower_update_uses_opposite_endpoint() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -426,7 +426,7 @@ test14() {
 }
 
 bool
-test15() {
+unbounded_post_upper_direction_forgets_target() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -1070,21 +1070,21 @@ generalized_preimage_unsupported_relations_preserve_receiver() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(compatible_constant_lower_update_forgets_target);
+  DO_TEST(incompatible_constant_upper_update_has_empty_preimage);
+  DO_TEST(negative_self_upper_update_reverses_post_lower_bound);
+  DO_TEST(positive_self_upper_update_translates_post_lower_bound);
+  DO_TEST(double_self_upper_update_halves_post_lower_bound);
+  DO_TEST(negative_double_self_upper_update_derives_upper_bound);
+  DO_TEST(fixed_positive_contributor_tightens_negative_self_preimage);
+  DO_TEST(fixed_negative_contributor_tightens_negative_self_preimage);
+  DO_TEST(positive_free_contributor_derives_fractional_difference_bounds);
+  DO_TEST(negative_bounded_contributor_derives_fractional_upper_bounds);
+  DO_TEST(negative_denominator_unbounded_contributor_forgets_target);
+  DO_TEST(negative_denominator_bounded_contributor_derives_lower_bound);
+  DO_TEST(negative_denominator_lower_update_derives_upper_difference_bounds);
+  DO_TEST(negative_denominator_lower_update_uses_opposite_endpoint);
+  DO_TEST(unbounded_post_upper_direction_forgets_target);
   DO_TEST(noninvertible_triangular_preimages);
   DO_TEST(noninvertible_signed_support_preimages);
   DO_TEST(noninvertible_free_contributor_preimages);

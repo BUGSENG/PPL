@@ -25,7 +25,7 @@ namespace {
 
 // Universe box.
 bool
-test01() {
+convert_box_universe() {
   Rational_Box box(2);
 
   TBD_Shape bds(box);
@@ -41,7 +41,7 @@ test01() {
 
 // A 2D box which is a line parallel to the x axis.
 bool
-test02() {
+convert_fractional_horizontal_line() {
   Variable B(1);
 
   Rational_Box box(2);
@@ -61,7 +61,7 @@ test02() {
 
 // A 2D box that is a point, with divisors.
 bool
-test03() {
+convert_fractional_singleton() {
   Variable A(0);
   Variable B(1);
 
@@ -85,7 +85,7 @@ test03() {
 
 // A 3D box which is a 2D plane.
 bool
-test04() {
+convert_fixed_coordinate_plane() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -107,7 +107,7 @@ test04() {
 
 // Zero-dimensional box.
 bool
-test05() {
+convert_zero_dimensional_universe() {
   Rational_Box box(0);
 
   TBD_Shape bds(box);
@@ -123,7 +123,7 @@ test05() {
 
 // Empty box in 2D.
 bool
-test06() {
+convert_empty_positive_dimensional_box() {
   Rational_Box box(2);
   box.set_empty();
 
@@ -140,7 +140,7 @@ test06() {
 
 // A 4D box containing a single 3D space.
 bool
-test07() {
+convert_fixed_coordinate_hyperplane() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -163,7 +163,7 @@ test07() {
 
 // Unit square.
 bool
-test08() {
+convert_unit_square() {
   Variable A(0);
   Variable B(1);
 
@@ -190,7 +190,7 @@ test08() {
 
 // Simple box with divisor and an interval bounded only from below.
 bool
-test09() {
+convert_fractional_axis_with_lower_halfline() {
   Variable A(0);
   Variable B(1);
 
@@ -213,7 +213,7 @@ test09() {
 
 // Box with a dimension bounded only from above.
 bool
-test10() {
+convert_fractional_axis_with_upper_halfline() {
   Variable A(0);
   Variable B(1);
 
@@ -237,7 +237,7 @@ test10() {
 // A box having a dimension with an open bound, where
 // the open bound makes the box empty.
 bool
-test11() {
+convert_box_with_contradictory_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -259,7 +259,7 @@ test11() {
 
 // Zero-dimensional empty box.
 bool
-test12() {
+convert_zero_dimensional_empty_box() {
   Rational_Box box(0);
   box.set_empty();
 
@@ -276,7 +276,7 @@ test12() {
 
 // A box from a higher dimension.
 bool
-test13() {
+convert_high_dimensional_fractional_singleton() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -310,7 +310,7 @@ test13() {
 // A box having a dimension with an open bound, where
 // the open bound does not make the box empty.
 bool
-test14() {
+convert_consistent_fixed_and_lower_bounded_axes() {
   Variable A(0);
   Variable B(1);
 
@@ -334,7 +334,7 @@ test14() {
 }
 
 bool
-test15() {
+detect_empty_box_before_conversion() {
   Variable A(0);
 
   Rational_Box box(1);
@@ -480,21 +480,21 @@ bool box_conversion_results_own_bounds_after_donor_edits_and_destruction() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(convert_box_universe);
+  DO_TEST(convert_fractional_horizontal_line);
+  DO_TEST(convert_fractional_singleton);
+  DO_TEST(convert_fixed_coordinate_plane);
+  DO_TEST(convert_zero_dimensional_universe);
+  DO_TEST(convert_empty_positive_dimensional_box);
+  DO_TEST(convert_fixed_coordinate_hyperplane);
+  DO_TEST(convert_unit_square);
+  DO_TEST(convert_fractional_axis_with_lower_halfline);
+  DO_TEST(convert_fractional_axis_with_upper_halfline);
+  DO_TEST(convert_box_with_contradictory_coordinate);
+  DO_TEST(convert_zero_dimensional_empty_box);
+  DO_TEST(convert_high_dimensional_fractional_singleton);
+  DO_TEST(convert_consistent_fixed_and_lower_bounded_axes);
+  DO_TEST(detect_empty_box_before_conversion);
   DO_TEST(strict_box_products_have_literal_closed_corners);
   DO_TEST(mixed_box_rays_and_free_axes_keep_signed_integer_bounds);
   DO_TEST(empty_open_touching_box_is_not_replaced_by_its_endpoint);

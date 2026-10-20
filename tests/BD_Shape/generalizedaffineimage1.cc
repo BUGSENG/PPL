@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+lower_update_transfers_offset_difference() {
   Variable A(0);
   Variable B(1);
 
@@ -54,7 +54,7 @@ test01() {
 }
 
 bool
-test02() {
+equality_update_matches_affine_translation() {
   Variable A(0);
   Variable B(1);
 
@@ -79,7 +79,7 @@ test02() {
 }
 
 bool
-test03() {
+relational_update_preserves_empty_input() {
   Variable A(0);
   Variable B(1);
 
@@ -100,7 +100,7 @@ test03() {
 }
 
 bool
-test04() {
+self_lower_update_preserves_implied_difference_bound() {
   Variable x(0);
   Variable y(1);
 
@@ -129,7 +129,7 @@ test04() {
 }
 
 bool
-test05() {
+other_axis_lower_update_preserves_source_interval() {
   Variable x(0);
   Variable y(1);
 
@@ -156,7 +156,7 @@ test05() {
 }
 
 bool
-test06() {
+self_expression_lower_update_forgets_upper_bound() {
   Variable A(0);
   Variable B(1);
   Linear_Expression e1(A);
@@ -186,7 +186,7 @@ test06() {
 }
 
 bool
-test07() {
+constant_lower_update_forgets_old_target_relations() {
   Variable A(0);
   Variable B(1);
 
@@ -214,7 +214,7 @@ test07() {
 }
 
 bool
-test08() {
+negated_lhs_upper_update_imposes_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -248,7 +248,7 @@ test08() {
 }
 
 bool
-test09() {
+expression_upper_update_transfers_source_offset() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -281,7 +281,7 @@ test09() {
 }
 
 bool
-test10() {
+constant_upper_update_replaces_old_target_interval() {
   Variable A(0);
   Variable B(1);
 
@@ -307,7 +307,7 @@ test10() {
 }
 
 bool
-test11() {
+scaled_lhs_upper_update_uses_old_rhs_value() {
   Variable x(0);
   Variable y(1);
 
@@ -333,7 +333,7 @@ test11() {
 }
 
 bool
-test12() {
+constant_lhs_equality_filters_existing_coordinates() {
   Variable x(0);
   Variable y(1);
 
@@ -358,7 +358,7 @@ test12() {
 }
 
 bool
-test13() {
+multivariate_lhs_update_has_universe_difference_hull() {
   Variable A(0);
   Variable B(1);
 
@@ -382,7 +382,7 @@ test13() {
 }
 
 bool
-test14() {
+negative_lhs_equality_matches_affine_copy() {
   Variable A(0);
   Variable B(1);
 
@@ -408,7 +408,7 @@ test14() {
 }
 
 bool
-test15() {
+overlapping_multivariate_lower_update_forgets_old_equalities() {
   Variable A(0);
   Variable B(1);
 
@@ -431,7 +431,7 @@ test15() {
 }
 
 bool
-test16() {
+multivariate_upper_update_preserves_untouched_axis_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -458,7 +458,7 @@ test16() {
 }
 
 bool
-test17() {
+multivariate_lower_update_preserves_untouched_axis_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -484,7 +484,7 @@ test17() {
 }
 
 bool
-test18() {
+overlapping_negative_lhs_preserves_untouched_derived_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -511,7 +511,7 @@ test18() {
 }
 
 bool
-test19() {
+negative_single_axis_lhs_preserves_other_equality_class() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -539,7 +539,7 @@ test19() {
 }
 
 bool
-test20() {
+false_constant_guard_makes_image_empty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -648,7 +648,7 @@ check_variable_image(const TBD_Shape& input, const Variable var,
 }
 
 bool
-test21() {
+free_contributor_slope_controls_representable_difference_bounds() {
   const Variable v(0), w(1), z(2);
   struct Case {
     int coefficient;
@@ -696,7 +696,7 @@ test21() {
 }
 
 bool
-test22() {
+fractional_multivariate_update_derives_corner_extrema() {
   const Variable v(0), x(1), y(2);
   const std::array<int, 2> signs = {{1, -1}};
   const std::array<Relation_Symbol, 2> relations
@@ -740,7 +740,7 @@ test22() {
 }
 
 bool
-test23() {
+unbounded_cancellation_preserves_untouched_equality() {
   const Variable v(0), a(1), b(2);
   const std::array<Relation_Symbol, 2> relations
     = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
@@ -775,7 +775,7 @@ test23() {
 }
 
 bool
-test24() {
+reflected_axis_update_uses_opposite_source_bound() {
   const Variable v(0), w(1), z(2);
   const std::array<Relation_Symbol, 2> relations
     = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
@@ -813,7 +813,7 @@ test24() {
 }
 
 bool
-test25() {
+self_offset_update_retains_untouched_difference_chain() {
   const Variable v(0), w(1), z(2);
   const std::array<Relation_Symbol, 2> relations
     = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
@@ -1292,31 +1292,31 @@ bool self_image_then_reflected_donor_cut() { return self_donor_model(9); }
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
-  DO_TEST(test23);
-  DO_TEST(test24);
-  DO_TEST(test25);
+  DO_TEST(lower_update_transfers_offset_difference);
+  DO_TEST(equality_update_matches_affine_translation);
+  DO_TEST(relational_update_preserves_empty_input);
+  DO_TEST(self_lower_update_preserves_implied_difference_bound);
+  DO_TEST(other_axis_lower_update_preserves_source_interval);
+  DO_TEST(self_expression_lower_update_forgets_upper_bound);
+  DO_TEST(constant_lower_update_forgets_old_target_relations);
+  DO_TEST(negated_lhs_upper_update_imposes_lower_bound);
+  DO_TEST(expression_upper_update_transfers_source_offset);
+  DO_TEST(constant_upper_update_replaces_old_target_interval);
+  DO_TEST(scaled_lhs_upper_update_uses_old_rhs_value);
+  DO_TEST(constant_lhs_equality_filters_existing_coordinates);
+  DO_TEST(multivariate_lhs_update_has_universe_difference_hull);
+  DO_TEST(negative_lhs_equality_matches_affine_copy);
+  DO_TEST(overlapping_multivariate_lower_update_forgets_old_equalities);
+  DO_TEST(multivariate_upper_update_preserves_untouched_axis_bound);
+  DO_TEST(multivariate_lower_update_preserves_untouched_axis_bound);
+  DO_TEST(overlapping_negative_lhs_preserves_untouched_derived_bound);
+  DO_TEST(negative_single_axis_lhs_preserves_other_equality_class);
+  DO_TEST(false_constant_guard_makes_image_empty);
+  DO_TEST(free_contributor_slope_controls_representable_difference_bounds);
+  DO_TEST(fractional_multivariate_update_derives_corner_extrema);
+  DO_TEST(unbounded_cancellation_preserves_untouched_equality);
+  DO_TEST(reflected_axis_update_uses_opposite_source_bound);
+  DO_TEST(self_offset_update_retains_untouched_difference_chain);
   DO_TEST(free_positive_donor);
   DO_TEST(free_negative_donor);
   DO_TEST(reverse_scaled_donor);

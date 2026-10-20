@@ -47,7 +47,7 @@ check_context_simplification(TBD_Shape x, const TBD_Shape& y,
 }
 
 bool
-test01() {
+disjoint_translated_square_needs_one_separating_halfspace() {
   Variable x(0);
   Variable y(1);
 
@@ -76,7 +76,7 @@ test01() {
 }
 
 bool
-test02() {
+disjoint_diagonal_translation_retains_heuristic_upper_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -110,7 +110,7 @@ test02() {
 }
 
 bool
-test03() {
+stronger_interval_context_removes_all_input_bounds() {
   Variable x(0);
 
   TBD_Shape bds1(1);
@@ -140,7 +140,7 @@ test03() {
 }
 
 bool
-test04() {
+context_removes_implied_rectangle_and_fixed_axis_bounds() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -175,7 +175,7 @@ test04() {
 }
 
 bool
-test05() {
+context_keeps_only_missing_direction_of_fixed_coordinate() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -207,7 +207,7 @@ test05() {
 }
 
 bool
-test06() {
+context_supplies_fixed_axis_and_implied_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -236,7 +236,7 @@ test06() {
 }
 
 bool
-test07() {
+empty_zero_dimensional_input_stays_empty_against_universe() {
   TBD_Shape bds1(0, EMPTY);
   TBD_Shape bds2;
 
@@ -256,7 +256,7 @@ test07() {
 }
 
 bool
-test08() {
+universe_input_needs_no_context_constraints() {
   Variable A(0);
 
   TBD_Shape bds1(1);
@@ -280,7 +280,7 @@ test08() {
 }
 
 bool
-test09() {
+weaker_context_removes_only_shared_fixed_coordinate() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -313,7 +313,7 @@ test09() {
 }
 
 bool
-test10() {
+context_simplification_handles_containment_and_empty_pairs() {
   const Variable A(0);
   TBD_Shape universe(1);
   TBD_Shape interval(1);
@@ -333,7 +333,7 @@ test10() {
 }
 
 bool
-test11() {
+self_alias_and_zero_dimensional_contexts_preserve_meet() {
   for (dimension_type dim = 0; dim != 2; ++dim) {
     const TBD_Shape empty(dim, EMPTY);
     const TBD_Shape universe(dim, UNIVERSE);
@@ -350,7 +350,7 @@ test11() {
 }
 
 bool
-test12() {
+empty_input_finds_unary_or_difference_separator() {
   const Variable A(0);
   const Variable B(1);
   // Both unary directions, then binary-only contexts, exercise the search
@@ -369,7 +369,7 @@ test12() {
 }
 
 bool
-test13() {
+finite_extrema_limit_representable_empty_input_separators() {
   const Variable A(0);
   const Variable B(1);
   typedef TBD_Shape::coefficient_type N;
@@ -416,7 +416,7 @@ test13() {
 }
 
 bool
-test14() {
+unsigned_bounds_cannot_represent_negative_separator() {
   // A finite positive unsigned bound has no finite negative opposite.
   const Variable A(0);
   BD_Shape<uint8_t> context(1);
@@ -431,7 +431,7 @@ test14() {
 }
 
 bool
-test15() {
+universe_context_retains_both_equality_directions() {
   // With the universe as context, the exact intersection is the input:
   // all directions of a single equality must remain necessary.
   const Variable A(0);
@@ -452,7 +452,7 @@ test15() {
 }
 
 bool
-test16() {
+independent_equality_classes_process_implied_directions() {
   const Variable A(0);
   const Variable B(1);
   const Variable C(2);
@@ -478,7 +478,7 @@ test16() {
 }
 
 bool
-test17() {
+dimension_mismatch_preserves_both_operands() {
   const Variable A(0);
   for (dimension_type dim : {1U, 2U}) {
     TBD_Shape x(dim);
@@ -503,7 +503,7 @@ test17() {
 
 
 bool
-test18() {
+large_equality_chains_preserve_exact_context_intersection() {
   typedef TBD_Shape::coefficient_type N;
   Coefficient large = 4, small = 1;
   if (!std::numeric_limits<N>::is_exact) {
@@ -536,7 +536,7 @@ test18() {
 }
 
 bool
-test19() {
+nonleader_fractional_bound_survives_context_equality() {
   typedef TBD_Shape::coefficient_type N;
   if (std::numeric_limits<N>::is_integer)
     return true;
@@ -562,7 +562,7 @@ test19() {
 }
 
 bool
-test20() {
+projected_hidden_empty_input_is_detected_in_both_operand_orders() {
   typedef TBD_Shape::coefficient_type N;
   if (std::numeric_limits<N>::is_exact)
     return true;
@@ -710,26 +710,26 @@ rounded_context_common_axis_is_implied() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(disjoint_translated_square_needs_one_separating_halfspace);
+  DO_TEST(disjoint_diagonal_translation_retains_heuristic_upper_bounds);
+  DO_TEST(stronger_interval_context_removes_all_input_bounds);
+  DO_TEST(context_removes_implied_rectangle_and_fixed_axis_bounds);
+  DO_TEST(context_keeps_only_missing_direction_of_fixed_coordinate);
+  DO_TEST(context_supplies_fixed_axis_and_implied_lower_bound);
+  DO_TEST(empty_zero_dimensional_input_stays_empty_against_universe);
+  DO_TEST(universe_input_needs_no_context_constraints);
+  DO_TEST(weaker_context_removes_only_shared_fixed_coordinate);
+  DO_TEST(context_simplification_handles_containment_and_empty_pairs);
+  DO_TEST(self_alias_and_zero_dimensional_contexts_preserve_meet);
+  DO_TEST(empty_input_finds_unary_or_difference_separator);
+  DO_TEST(finite_extrema_limit_representable_empty_input_separators);
+  DO_TEST(unsigned_bounds_cannot_represent_negative_separator);
+  DO_TEST(universe_context_retains_both_equality_directions);
+  DO_TEST(independent_equality_classes_process_implied_directions);
+  DO_TEST(dimension_mismatch_preserves_both_operands);
+  DO_TEST(large_equality_chains_preserve_exact_context_intersection);
+  DO_TEST(nonleader_fractional_bound_survives_context_equality);
+  DO_TEST(projected_hidden_empty_input_is_detected_in_both_operand_orders);
 #if PPL_SUPPORTED_FLOAT
   DO_TEST(rounded_context_cycle_certification<float>);
   DO_TEST(rounded_context_all_selected_chain<float>);

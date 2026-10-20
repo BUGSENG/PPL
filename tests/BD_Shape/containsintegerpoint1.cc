@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+integral_coefficients_round_fractional_bounds_to_include_integers() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -49,7 +49,7 @@ test01() {
 }
 
 bool
-test02() {
+rational_coefficients_preserve_integer_free_interval() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -74,7 +74,7 @@ test02() {
 }
 
 bool
-test03() {
+integer_feasibility_reflects_coefficient_rounding() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -102,7 +102,7 @@ test03() {
 }
 
 bool
-test04() {
+unbounded_rational_difference_contains_integer_points() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -129,8 +129,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(integral_coefficients_round_fractional_bounds_to_include_integers);
+  DO_TEST(rational_coefficients_preserve_integer_free_interval);
+  DO_TEST(integer_feasibility_reflects_coefficient_rounding);
+  DO_TEST(unbounded_rational_difference_contains_integer_points);
 END_MAIN

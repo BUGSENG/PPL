@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+octagonal_sum_bounds_imply_unary_difference_hull() {
   Variable A(0);
   Variable B(1);
 
@@ -51,7 +51,7 @@ test01() {
 }
 
 bool
-test02() {
+inconsistent_octagonal_sum_bounds_give_empty_shape() {
   Variable A(0);
   Variable B(1);
 
@@ -74,6 +74,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(octagonal_sum_bounds_imply_unary_difference_hull);
+  DO_TEST(inconsistent_octagonal_sum_bounds_give_empty_shape);
 END_MAIN

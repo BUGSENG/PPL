@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+h79_widening_keeps_stable_difference_bound() {
   Variable x(0);
   Variable y(1);
 
@@ -57,5 +57,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(h79_widening_keeps_stable_difference_bound);
 END_MAIN
