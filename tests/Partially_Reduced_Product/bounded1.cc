@@ -49,8 +49,139 @@ coordinate_equalities_make_product_bounded() {
   return ok;
 }
 
+typedef Domain_Product<NNC_Polyhedron, Grid>::Smash_Product Poly_Grid_Smash;
+typedef Domain_Product<Grid, NNC_Polyhedron>::Smash_Product Grid_Poly_Smash;
+typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product
+  Poly_Grid_Constraints;
+typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product
+  Grid_Poly_Constraints;
+
+// Every row has a literal geometric oracle.  Proper congruences constrain
+// spacing, not magnitude; a free coordinate makes a nonempty set unbounded.
+template <typename P>
+bool
+boundedness_geometry_matrix() {
+  const Variable A(0);
+  const Variable B(1);
+  for (unsigned c = 0; c != 12; ++c) {
+    const dimension_type dim = c < 2 ? 0 : (c < 9 ? 1 : 2);
+    P value(dim, (c == 1 || c == 3) ? EMPTY : UNIVERSE);
+    switch (c) {
+    case 4:
+      value.refine_with_constraint(A >= -2);
+      value.refine_with_constraint(A <= 3);
+      break;
+    case 5:
+      value.refine_with_constraint(A > -2);
+      value.refine_with_constraint(A < 3);
+      break;
+    case 6:
+      value.refine_with_constraint(A >= -2);
+      break;
+    case 7:
+      value.refine_with_congruence((A %= 1) / 3);
+      break;
+    case 8:
+      value.refine_with_constraint(A >= 1);
+      value.refine_with_constraint(A <= 1);
+      break;
+    case 9:
+      value.refine_with_constraint(A + B == 1);
+      break;
+    case 10:
+      value.refine_with_constraint(A >= -2);
+      value.refine_with_constraint(A <= 2);
+      value.refine_with_constraint(B == 1);
+      value.refine_with_congruence((A %= 0) / 2);
+      break;
+    case 11:
+      value.refine_with_constraint(A < 0);
+      value.refine_with_constraint(A >= 0);
+      break;
+    default:
+      break;
+    }
+    const bool expected = c < 2 || c == 3 || c == 4 || c == 5
+      || c == 8 || c == 10 || c == 11;
+    // The first query reduces a dirty value; the second uses its cached flag.
+    if (value.is_bounded() != expected || value.is_bounded() != expected
+        || !value.OK()) {
+      nout << "boundedness geometry row " << c << " failed\n";
+      return false;
+    }
+  }
+  return true;
+}
+
+template <typename P>
+bool
+boundedness_mutation_history() {
+  const Variable A(0);
+  const Variable B(1);
+  for (int lower = -3; lower <= 2; ++lower) {
+    P value(1);
+    if (value.is_bounded())
+      return false;
+    value.refine_with_constraint(A >= lower);
+    if (value.is_bounded())
+      return false;
+    value.refine_with_constraint(A <= lower + 2);
+    if (!value.is_bounded())
+      return false;
+    P copy(value);
+    value.add_space_dimensions_and_embed(1);
+    if (value.is_bounded() || !copy.is_bounded())
+      return false;
+    value.refine_with_constraint(B == lower);
+    if (!value.is_bounded())
+      return false;
+    value.unconstrain(A);
+    if (value.is_bounded())
+      return false;
+    value.m_swap(copy);
+    if (!value.is_bounded() || copy.is_bounded())
+      return false;
+    copy = value;
+    copy.add_space_dimensions_and_project(1);
+    if (!copy.is_bounded())
+      return false;
+    copy.remove_higher_space_dimensions(1);
+    if (!copy.is_bounded() || !copy.OK() || !value.OK())
+      return false;
+  }
+  return true;
+}
+
+bool
+smash_boundedness_matches_literal_geometry_in_both_orders() {
+  return boundedness_geometry_matrix<Poly_Grid_Smash>()
+    && boundedness_geometry_matrix<Grid_Poly_Smash>();
+}
+
+bool
+constraints_boundedness_matches_literal_geometry_in_both_orders() {
+  return boundedness_geometry_matrix<Poly_Grid_Constraints>()
+    && boundedness_geometry_matrix<Grid_Poly_Constraints>();
+}
+
+bool
+smash_boundedness_survives_cached_mutations_and_value_transfers() {
+  return boundedness_mutation_history<Poly_Grid_Smash>()
+    && boundedness_mutation_history<Grid_Poly_Smash>();
+}
+
+bool
+constraints_boundedness_survives_cached_mutations_and_value_transfers() {
+  return boundedness_mutation_history<Poly_Grid_Constraints>()
+    && boundedness_mutation_history<Grid_Poly_Constraints>();
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(coordinate_equalities_make_product_bounded);
+  DO_TEST(smash_boundedness_matches_literal_geometry_in_both_orders);
+  DO_TEST(constraints_boundedness_matches_literal_geometry_in_both_orders);
+  DO_TEST(smash_boundedness_survives_cached_mutations_and_value_transfers);
+  DO_TEST(constraints_boundedness_survives_cached_mutations_and_value_transfers);
 END_MAIN
