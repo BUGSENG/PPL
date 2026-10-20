@@ -376,7 +376,7 @@ warm_up() {
 }
 
 bool
-test01() {
+calibrate_virtual_handler_allocation_accounting() {
   using namespace Watchdog_Test_Library::Implementation::Watchdog;
   const long before = Timer::allocations();
   // Explicit allocation avoids permitted new-expression elision.
@@ -420,12 +420,12 @@ rejected_duration(long csecs) {
 }
 
 bool
-test02() {
+reject_zero_watchdog_duration() {
   return rejected_duration<false>(0) && rejected_duration<true>(0);
 }
 
 bool
-test03() {
+reject_negative_watchdog_durations() {
   return rejected_duration<false>(-1) && rejected_duration<true>(-1)
     && rejected_duration<false>(LONG_MIN)
     && rejected_duration<true>(LONG_MIN);
@@ -452,7 +452,7 @@ failed_allocation(long countdown) {
 }
 
 bool
-test04() {
+first_pending_node_allocation_failure_rolls_back() {
   // Run both first-node failures before a successful registration has
   // populated the pending queue's free list.
   return failed_allocation<false>(1) && failed_allocation<true>(1)
@@ -460,7 +460,7 @@ test04() {
 }
 
 bool
-test05() {
+handler_allocation_failure_rolls_back() {
   return failed_allocation<false>(0) && failed_allocation<true>(0)
     && retry<false>(false) && retry<true>(true);
 }
@@ -487,7 +487,7 @@ failed_initial_set() {
 }
 
 bool
-test06() {
+initial_timer_set_failure_releases_handler() {
   // The one cached node makes handler ownership measurable independently
   // of the pending queue's intentional node cache.
   return warm_up() && failed_initial_set<false>()
@@ -543,13 +543,13 @@ failed_existing(bool node_allocation, bool expire) {
 }
 
 bool
-test07() {
+existing_timer_failure_preserves_registered_watchdog() {
   return failed_existing<false>(false, true)
     && failed_existing<true>(false, false);
 }
 
 bool
-test08() {
+second_pending_node_failure_preserves_registered_watchdog() {
   // Until this point successful registrations need only one cached node.
   // The existing watcher consumes it, so the next node must be allocated.
   return failed_existing<false>(true, true)
@@ -609,7 +609,7 @@ failed_earlier_set(bool expire) {
 }
 
 bool
-test09() {
+earlier_deadline_timer_set_failure_rolls_back() {
   return failed_earlier_set<false>(true)
     && failed_earlier_set<true>(false);
 }
@@ -666,7 +666,7 @@ equal_deadlines() {
 }
 
 bool
-test10() {
+successful_rearm_preserves_pending_order() {
   return successful_rearm<false>(true) && successful_rearm<true>(true)
     && successful_rearm<false>(false) && successful_rearm<true>(false)
     && equal_deadlines<false>() && equal_deadlines<true>();
@@ -727,7 +727,7 @@ failed_last_stop(bool replace_before_expiration, long replacement_duration) {
 }
 
 bool
-test11() {
+failed_last_timer_stop_has_safe_fallback() {
   return warm_up()
     && failed_last_stop<false>(false, 0)
     && failed_last_stop<true>(false, 0)
@@ -777,13 +777,13 @@ failed_first_cancellation(bool fail_read) {
 }
 
 bool
-test12() {
+failed_first_cancellation_restores_earlier_expiration() {
   return failed_first_cancellation<false>(true)
     && failed_first_cancellation<true>(true);
 }
 
 bool
-test13() {
+failed_first_cancellation_preserves_later_expiration() {
   return failed_first_cancellation<false>(false)
     && failed_first_cancellation<true>(false);
 }
@@ -824,7 +824,7 @@ cancel_without_timer_change(bool equal_deadline) {
 }
 
 bool
-test14() {
+nonleading_cancellation_does_not_rearm_timer() {
   return cancel_without_timer_change<false>(false)
     && cancel_without_timer_change<true>(false)
     && cancel_without_timer_change<false>(true)
@@ -878,7 +878,7 @@ chained_cancellation(bool fail_second_read) {
 }
 
 bool
-test15() {
+chained_cancellation_preserves_pending_deadlines() {
   return chained_cancellation<false>(false)
     && chained_cancellation<true>(false)
     && chained_cancellation<false>(true)
@@ -914,7 +914,7 @@ failed_stop_while_unwinding() {
 }
 
 bool
-test16() {
+timer_stop_failure_during_unwinding_is_contained() {
   return warm_up() && failed_stop_while_unwinding<false>()
     && failed_stop_while_unwinding<true>();
 }
@@ -961,7 +961,7 @@ queued_cancellation() {
 }
 
 bool
-test17() {
+queued_expiration_survives_other_cancellation() {
   return queued_cancellation<false>() && queued_cancellation<true>();
 }
 
@@ -996,7 +996,7 @@ failed_error_allocation() {
 }
 
 bool
-test18() {
+error_construction_allocation_failure_preserves_ownership() {
   return failed_error_allocation<false>() && failed_error_allocation<true>();
 }
 
@@ -1035,7 +1035,7 @@ preserved_caller_mask() {
 }
 
 bool
-test19() {
+watchdog_transactions_preserve_caller_signal_mask() {
   return preserved_caller_mask<false>() && preserved_caller_mask<true>();
 }
 
@@ -1089,7 +1089,7 @@ stale_notification(bool retime, bool coalesce) {
 }
 
 bool
-test20() {
+stale_notification_does_not_expire_replacement() {
   // Repeated stale deliveries come from successive timer generations;
   // a one-shot expiration itself can leave only one pending instance.
   return stale_notification<false>(false, false)
@@ -1099,7 +1099,7 @@ test20() {
 }
 
 bool
-test21() {
+delayed_stale_notification_does_not_expire_replacement() {
   return stale_notification<false>(true, false)
     && stale_notification<true>(true, false)
     && stale_notification<false>(true, false)
@@ -1107,7 +1107,7 @@ test21() {
 }
 
 bool
-test22() {
+coalesced_stale_and_current_notification_expires_once() {
   // The old and current expirations coalesce into a single pending signal.
   // Sampling zero must still allow the current event to expire once.
   return stale_notification<false>(false, true)
@@ -1141,7 +1141,7 @@ sample_expiration(bool fail_read) {
 }
 
 bool
-test23() {
+timer_sample_expiration_is_dispatched_once() {
   return sample_expiration<false>(false) && sample_expiration<true>(false)
     && sample_expiration<false>(true) && sample_expiration<true>(true);
 }
@@ -1181,7 +1181,7 @@ publication_expiration() {
 }
 
 bool
-test24() {
+expiration_during_timer_publication_is_dispatched_once() {
   return publication_expiration<false>() && publication_expiration<true>();
 }
 
@@ -1221,7 +1221,7 @@ construction_failure_with_pending_expiration() {
 }
 
 bool
-test25() {
+constructor_failure_preserves_pending_expiration() {
   return warm_up() && construction_failure_with_pending_expiration<false>()
     && construction_failure_with_pending_expiration<true>();
 }
@@ -1268,7 +1268,7 @@ failed_constructor_block() {
 }
 
 bool
-test26() {
+constructor_signal_block_failure_rolls_back() {
   return warm_up() && failed_constructor_block<false>()
     && failed_constructor_block<true>();
 }
@@ -1298,7 +1298,7 @@ expiration_before_destructor_block() {
 }
 
 bool
-test27() {
+expiration_before_destructor_block_is_safe() {
   return expiration_before_destructor_block<false>()
     && expiration_before_destructor_block<true>();
 }
@@ -1356,25 +1356,25 @@ fatal_mask_failure(Fatal_Mask_Failure failure) {
 }
 
 bool
-test28() {
+fatal_destructor_block_failure_calls_terminate() {
   return fatal_mask_failure<false>(Fatal_Mask_Failure::destructor_block)
     && fatal_mask_failure<true>(Fatal_Mask_Failure::destructor_block);
 }
 
 bool
-test29() {
+fatal_destructor_mask_restore_failure_calls_terminate() {
   return fatal_mask_failure<false>(Fatal_Mask_Failure::destructor_restore)
     && fatal_mask_failure<true>(Fatal_Mask_Failure::destructor_restore);
 }
 
 bool
-test30() {
+fatal_constructor_mask_restore_failure_calls_terminate() {
   return fatal_mask_failure<false>(Fatal_Mask_Failure::constructor_restore)
     && fatal_mask_failure<true>(Fatal_Mask_Failure::constructor_restore);
 }
 
 bool
-test31() {
+fatal_unwinding_mask_restore_failure_calls_terminate() {
   return fatal_mask_failure<false>(Fatal_Mask_Failure::unwinding_restore)
     && fatal_mask_failure<true>(Fatal_Mask_Failure::unwinding_restore);
 }
@@ -1415,7 +1415,7 @@ dispatch_errno(bool survivor) {
 }
 
 bool
-test32() {
+signal_dispatch_preserves_errno() {
   return dispatch_errno<false>(false) && dispatch_errno<true>(false)
     && dispatch_errno<false>(true) && dispatch_errno<true>(true);
 }
@@ -1520,7 +1520,7 @@ failed_dispatch_rearm(bool legacy_critical) {
 }
 
 bool
-test33() {
+dispatch_rearm_failure_preserves_timer_progress() {
   return failed_dispatch_rearm<false>(false)
     && failed_dispatch_rearm<true>(false);
 }
@@ -1560,7 +1560,7 @@ legacy_dispatch_rearm() {
 }
 
 bool
-test34() {
+legacy_dispatch_rearm_uses_correct_callback() {
   return legacy_dispatch_rearm<false>() && legacy_dispatch_rearm<true>()
     && failed_dispatch_rearm<false>(true)
     && failed_dispatch_rearm<true>(true);
@@ -1614,7 +1614,7 @@ fatal_time_overflow(int operation) {
 }
 
 bool
-test35() {
+fatal_time_arithmetic_overflow_calls_terminate() {
   return fatal_time_overflow(0) && fatal_time_overflow(1)
     && fatal_time_overflow(2);
 }
@@ -1695,7 +1695,7 @@ malformed_registration(Timer::Malformed_Get kind) {
 }
 
 bool
-test36() {
+malformed_registration_timeval_is_rejected() {
   if (!warm_up() || !valid_upper_fraction())
     return false;
   for (const auto kind : malformed_values) {
@@ -1740,7 +1740,7 @@ malformed_cancellation(Timer::Malformed_Get kind) {
 }
 
 bool
-test37() {
+malformed_cancellation_timeval_is_contained() {
   for (const auto kind : malformed_values) {
     if (!malformed_cancellation<false>(kind)
         || !malformed_cancellation<true>(kind))
@@ -1827,7 +1827,7 @@ unavailable_stale_snapshot() {
 }
 
 bool
-test38() {
+malformed_expiration_snapshots_are_contained() {
   for (const auto kind : malformed_values) {
     if (!malformed_expiration<false>(kind, false)
         || !malformed_expiration<true>(kind, false)
@@ -1932,7 +1932,7 @@ huge_pending_duration() {
 }
 
 bool
-test39() {
+chunk_boundary_and_huge_durations_remain_representable() {
   return warm_up()
     && chunk_boundary<false>(timer_chunk - 1)
     && chunk_boundary<true>(timer_chunk - 1)
@@ -2021,7 +2021,7 @@ chunk_insertion(Chunk_Insertion order) {
 }
 
 bool
-test40() {
+insert_earlier_equal_and_later_chunked_deadlines() {
   return chunk_insertion<false>(Chunk_Insertion::earlier)
     && chunk_insertion<true>(Chunk_Insertion::earlier)
     && chunk_insertion<false>(Chunk_Insertion::equal)
@@ -2191,7 +2191,7 @@ deferred_chunk() {
 }
 
 bool
-test41() {
+retained_masked_and_deferred_chunks_preserve_expiration() {
   return retained_chunk<false>(true) && retained_chunk<true>(true)
     && retained_chunk<false>(false) && retained_chunk<true>(false)
     && masked_chunk<false>(false) && masked_chunk<true>(false)
@@ -2205,14 +2205,55 @@ int
 main(int argc, char** argv) {
   sigemptyset(&Timer::blocked_signals);
   Watchdog::initialize();
-  bool (*const tests[])() = {
-    test01, test02, test03, test04, test05,
-    test06, test07, test08, test09, test10,
-    test11, test12, test13, test14, test15, test16, test17, test18, test19,
-    test20, test21, test22, test23, test24, test25, test26, test27,
-    test28, test29, test30, test31, test32, test33, test34, test35,
-    test36, test37, test38, test39, test40, test41
+  struct Test_Entry {
+    const char* name;
+    bool (*function)();
   };
+#define WATCHDOG_TEST_ENTRY(name) {#name, name}
+  const Test_Entry tests[] = {
+    WATCHDOG_TEST_ENTRY(calibrate_virtual_handler_allocation_accounting),
+    WATCHDOG_TEST_ENTRY(reject_zero_watchdog_duration),
+    WATCHDOG_TEST_ENTRY(reject_negative_watchdog_durations),
+    WATCHDOG_TEST_ENTRY(first_pending_node_allocation_failure_rolls_back),
+    WATCHDOG_TEST_ENTRY(handler_allocation_failure_rolls_back),
+    WATCHDOG_TEST_ENTRY(initial_timer_set_failure_releases_handler),
+    WATCHDOG_TEST_ENTRY(existing_timer_failure_preserves_registered_watchdog),
+    WATCHDOG_TEST_ENTRY(second_pending_node_failure_preserves_registered_watchdog),
+    WATCHDOG_TEST_ENTRY(earlier_deadline_timer_set_failure_rolls_back),
+    WATCHDOG_TEST_ENTRY(successful_rearm_preserves_pending_order),
+    WATCHDOG_TEST_ENTRY(failed_last_timer_stop_has_safe_fallback),
+    WATCHDOG_TEST_ENTRY(failed_first_cancellation_restores_earlier_expiration),
+    WATCHDOG_TEST_ENTRY(failed_first_cancellation_preserves_later_expiration),
+    WATCHDOG_TEST_ENTRY(nonleading_cancellation_does_not_rearm_timer),
+    WATCHDOG_TEST_ENTRY(chained_cancellation_preserves_pending_deadlines),
+    WATCHDOG_TEST_ENTRY(timer_stop_failure_during_unwinding_is_contained),
+    WATCHDOG_TEST_ENTRY(queued_expiration_survives_other_cancellation),
+    WATCHDOG_TEST_ENTRY(error_construction_allocation_failure_preserves_ownership),
+    WATCHDOG_TEST_ENTRY(watchdog_transactions_preserve_caller_signal_mask),
+    WATCHDOG_TEST_ENTRY(stale_notification_does_not_expire_replacement),
+    WATCHDOG_TEST_ENTRY(delayed_stale_notification_does_not_expire_replacement),
+    WATCHDOG_TEST_ENTRY(coalesced_stale_and_current_notification_expires_once),
+    WATCHDOG_TEST_ENTRY(timer_sample_expiration_is_dispatched_once),
+    WATCHDOG_TEST_ENTRY(expiration_during_timer_publication_is_dispatched_once),
+    WATCHDOG_TEST_ENTRY(constructor_failure_preserves_pending_expiration),
+    WATCHDOG_TEST_ENTRY(constructor_signal_block_failure_rolls_back),
+    WATCHDOG_TEST_ENTRY(expiration_before_destructor_block_is_safe),
+    WATCHDOG_TEST_ENTRY(fatal_destructor_block_failure_calls_terminate),
+    WATCHDOG_TEST_ENTRY(fatal_destructor_mask_restore_failure_calls_terminate),
+    WATCHDOG_TEST_ENTRY(fatal_constructor_mask_restore_failure_calls_terminate),
+    WATCHDOG_TEST_ENTRY(fatal_unwinding_mask_restore_failure_calls_terminate),
+    WATCHDOG_TEST_ENTRY(signal_dispatch_preserves_errno),
+    WATCHDOG_TEST_ENTRY(dispatch_rearm_failure_preserves_timer_progress),
+    WATCHDOG_TEST_ENTRY(legacy_dispatch_rearm_uses_correct_callback),
+    WATCHDOG_TEST_ENTRY(fatal_time_arithmetic_overflow_calls_terminate),
+    WATCHDOG_TEST_ENTRY(malformed_registration_timeval_is_rejected),
+    WATCHDOG_TEST_ENTRY(malformed_cancellation_timeval_is_contained),
+    WATCHDOG_TEST_ENTRY(malformed_expiration_snapshots_are_contained),
+    WATCHDOG_TEST_ENTRY(chunk_boundary_and_huge_durations_remain_representable),
+    WATCHDOG_TEST_ENTRY(insert_earlier_equal_and_later_chunked_deadlines),
+    WATCHDOG_TEST_ENTRY(retained_masked_and_deferred_chunks_preserve_expiration),
+  };
+#undef WATCHDOG_TEST_ENTRY
   const int count = static_cast<int>(sizeof(tests) / sizeof(tests[0]));
   int selected = 0;
   if (argc == 2)
@@ -2223,11 +2264,11 @@ main(int argc, char** argv) {
     if (selected != 0 && selected != i + 1)
       continue;
     if (std::getenv("PPL_NOISY_TESTS") != nullptr)
-      std::cout << "=== test" << i + 1 << " ===\n";
+      std::cout << "=== " << tests[i].name << " ===\n";
     // Stop after a failure: an old implementation can leave an event
     // referring to the failed constructor's already unwound stack.
-    if (!tests[i]()) {
-      std::cerr << "test" << i + 1 << " failed\n";
+    if (!tests[i].function()) {
+      std::cerr << tests[i].name << " failed\n";
       return 1;
     }
   }

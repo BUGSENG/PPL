@@ -39,7 +39,7 @@ do_interrupt() {
 }
 
 bool
-test01() {
+native_watchdog_interrupts_busy_loop() {
   const int csecs = 10;
   try {
     bool ok;
@@ -76,7 +76,7 @@ test01() {
 }
 
 bool
-test02() {
+time_comparisons_and_saturating_arithmetic_match_exact_microseconds() {
   typedef Parma_Polyhedra_Library::Implementation::Watchdog::Time Time;
   const Time intervals[] = {
     Time(), Time(1), Time(2), Time(0, 999999), Time(1, 0),
@@ -187,7 +187,7 @@ private:
 #endif // PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
 
 bool
-test03() {
+canceled_pending_signal_does_not_expire_replacement() {
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
 #if defined(__CYGWIN__) || defined(__gnu_hurd__) || defined(PPL_PROFILING)
   const int timer = ITIMER_REAL;
@@ -309,7 +309,7 @@ native_huge_timeout(int timer) {
 #endif // PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
 
 bool
-test04() {
+native_huge_timeout_is_split_without_kernel_wrap() {
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
 #if defined(__CYGWIN__) || defined(__gnu_hurd__) || defined(PPL_PROFILING)
   const int timer = ITIMER_REAL;
@@ -325,8 +325,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(native_watchdog_interrupts_busy_loop);
+  DO_TEST(time_comparisons_and_saturating_arithmetic_match_exact_microseconds);
+  DO_TEST(canceled_pending_signal_does_not_expire_replacement);
+  DO_TEST(native_huge_timeout_is_split_without_kernel_wrap);
 END_MAIN
