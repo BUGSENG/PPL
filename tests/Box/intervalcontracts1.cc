@@ -3426,6 +3426,115 @@ bool universal_equality_requires_a_singleton_witness_set() {
   return extended_interval_quantifier_matrix(EQUAL, true);
 }
 
+bool
+assignment_preserves_open_and_closed_infinite_endpoints() {
+  for (const bool lower : {false, true}) {
+    for (const bool open : {false, true}) {
+      for (const unsigned index : {1U, 2U, 3U}) {
+        const int cutoff = index == 1 ? -2 : index == 2 ? 0 : 3;
+        Exact_Extended_Interval source(UNIVERSE), actual(UNIVERSE);
+        if (lower) {
+          if (open)
+            source.remove_inf();
+          else
+            actual.remove_inf();
+          source.add_constraint(i_constraint(LESS_OR_EQUAL, cutoff));
+        }
+        else {
+          if (open)
+            source.remove_sup();
+          else
+            actual.remove_sup();
+          source.add_constraint(i_constraint(GREATER_OR_EQUAL, cutoff));
+        }
+        const Endpoint_Model expected = lower
+          ? Endpoint_Model{0, index, open, false, false}
+          : Endpoint_Model{index, 4, false, open, false};
+        if (!matches_endpoint_model(source, expected))
+          return false;
+        actual.assign(source);
+        if (!matches_endpoint_model(actual, expected)
+            || !matches_endpoint_model(source, expected))
+          return false;
+        // Self-assignment has the same membership contract.
+        actual.assign(actual);
+        if (!matches_endpoint_model(actual, expected)
+            || !matches_endpoint_model(source, expected))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+extended_interval_set_matrix(unsigned operation) {
+  const auto models = endpoint_models();
+  for (const auto& xm : models) {
+    const Exact_Extended_Interval x = endpoint_interval(xm);
+    if (!matches_endpoint_model(x, xm))
+      return false;
+    const unsigned xmask = endpoint_mask(xm);
+    for (const auto& ym : models) {
+      const Exact_Extended_Interval y = endpoint_interval(ym);
+      if (!matches_endpoint_model(y, ym))
+        return false;
+      const unsigned ymask = endpoint_mask(ym);
+      const unsigned mask = operation == 0 ? xmask | ymask
+                           : operation == 1 ? xmask & ymask : xmask & ~ymask;
+      const Endpoint_Model expected = endpoint_hull(mask);
+      for (unsigned owner = 0; owner != 3; ++owner) {
+        Exact_Extended_Interval left(x), right(y), result(EMPTY);
+        Exact_Extended_Interval& out = owner == 0 ? result
+                                           : owner == 1 ? left : right;
+        if (operation == 0)
+          out.join_assign(left, right);
+        else if (operation == 1)
+          out.intersect_assign(left, right);
+        else
+          out.difference_assign(left, right);
+        if (!matches_endpoint_model(out, expected)
+            || (owner != 1 && !matches_endpoint_model(left, xm))
+            || (owner != 2 && !matches_endpoint_model(right, ym))) {
+          nout << "set operation=" << operation << " owner=" << owner
+               << " xmask=" << xmask << " ymask=" << ymask << '\n';
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool extended_interval_hulls_match_endpoint_and_cell_unions() {
+  return extended_interval_set_matrix(0);
+}
+bool extended_interval_intersections_match_endpoint_and_cell_meets() {
+  return extended_interval_set_matrix(1);
+}
+bool extended_interval_differences_match_hulls_of_literal_set_differences() {
+  return extended_interval_set_matrix(2);
+}
+
+bool existential_strict_less_matches_supremum_attainment() {
+  return extended_interval_quantifier_matrix(LESS_THAN, false);
+}
+bool existential_weak_less_matches_supremum_attainment() {
+  return extended_interval_quantifier_matrix(LESS_OR_EQUAL, false);
+}
+bool existential_strict_greater_matches_infimum_attainment() {
+  return extended_interval_quantifier_matrix(GREATER_THAN, false);
+}
+bool existential_weak_greater_matches_infimum_attainment() {
+  return extended_interval_quantifier_matrix(GREATER_OR_EQUAL, false);
+}
+bool existential_equality_matches_set_intersection() {
+  return extended_interval_quantifier_matrix(EQUAL, false);
+}
+bool universal_disequality_matches_hulls_of_set_differences() {
+  return extended_interval_quantifier_matrix(NOT_EQUAL, true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -3573,4 +3682,14 @@ BEGIN_MAIN
   DO_TEST(universal_strict_greater_matches_supremum_attainment);
   DO_TEST(universal_weak_greater_matches_supremum_attainment);
   DO_TEST(universal_equality_requires_a_singleton_witness_set);
+  DO_TEST(assignment_preserves_open_and_closed_infinite_endpoints);
+  DO_TEST(extended_interval_hulls_match_endpoint_and_cell_unions);
+  DO_TEST(extended_interval_intersections_match_endpoint_and_cell_meets);
+  DO_TEST(extended_interval_differences_match_hulls_of_literal_set_differences);
+  DO_TEST(existential_strict_less_matches_supremum_attainment);
+  DO_TEST(existential_weak_less_matches_supremum_attainment);
+  DO_TEST(existential_strict_greater_matches_infimum_attainment);
+  DO_TEST(existential_weak_greater_matches_infimum_attainment);
+  DO_TEST(existential_equality_matches_set_intersection);
+  DO_TEST(universal_disequality_matches_hulls_of_set_differences);
 END_MAIN

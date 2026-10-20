@@ -457,11 +457,11 @@ adjust_boundary(const Boundary_Type type, T& x, Info& info,
       FALLTHROUGH;
       // Fall through.
     case V_EQ_MINUS_INFINITY:
-      if (!Info::store_special) {
-        return r;
-      }
       if (open) {
         info.set_boundary_property(type, OPEN);
+      }
+      if (!Info::store_special) {
+        return r;
       }
       return special_set_boundary_infinity(type, x, info);
     case V_EQ_PLUS_INFINITY:
@@ -492,11 +492,11 @@ adjust_boundary(const Boundary_Type type, T& x, Info& info,
       FALLTHROUGH;
       // Fall through.
     case V_EQ_PLUS_INFINITY:
-      if (!Info::store_special) {
-        return r;
-      }
       if (open) {
         info.set_boundary_property(type, OPEN);
+      }
+      if (!Info::store_special) {
+        return r;
       }
       return special_set_boundary_infinity(type, x, info);
     case V_EQ_MINUS_INFINITY:
