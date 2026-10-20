@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "wrap_assign.hh"
+#include <cstdint>
 
 namespace {
 
@@ -541,6 +543,192 @@ collective_wrap_respects_the_same_sparse_guard_dependencies() {
     C_Polyhedron>(false);
 }
 
+bool
+generic_box_fallback_preserves_the_guard_after_queued_bounds() {
+  const Variable A(0), B(1);
+  for (const int limit : {0, 3, 10, 127, 255}) {
+    Rational_Box initial(2), expected(2);
+    for (const Variable x : {A, B}) {
+      initial.add_constraint(x >= 0);
+      initial.add_constraint(x <= 256);
+      expected.add_constraint(x >= 0);
+      expected.add_constraint(x <= 255);
+    }
+    const Rational_Box source(initial);
+    Rational_Box actual(source);
+    Constraint_System guard;
+    guard.insert(A + B <= limit);
+    const Constraint_System saved_guard(guard);
+    const Variables_Set variables(A, B);
+    const Variables_Set saved_variables(variables);
+
+    // A is queued; B makes the collective product exceed 3. In the retained
+    // leaf, the first guard sees two unbounded coordinates. Bounding A before
+    // the second guard derives B <= limit; B's bounds are added afterwards.
+    expected.add_constraint(B <= limit);
+    Implementation::wrap_assign(actual, variables, BITS_8, UNSIGNED,
+                                OVERFLOW_WRAPS, &guard, 3, false,
+                                "Rational_Box generic guard control");
+    print_constraints(actual, "*** generic fallback with guard ***");
+    print_constraints(expected, "*** guard-order oracle ***");
+    if (!actual.OK() || actual != expected || !source.OK()
+        || source != initial || guard != saved_guard
+        || variables != saved_variables)
+      return false;
+  }
+  return true;
+}
+
+bool
+public_box_specialized_wrapping_is_an_unchanged_control() {
+  const Variable A(0), B(1);
+  for (const int limit : {0, 3, 10, 127, 255}) {
+    Rational_Box initial(2), expected(2);
+    for (const Variable x : {A, B}) {
+      initial.add_constraint(x >= 0);
+      initial.add_constraint(x <= 256);
+      expected.add_constraint(x >= 0);
+      expected.add_constraint(x <= 255);
+    }
+    const Rational_Box source(initial);
+    Rational_Box actual(source);
+    Constraint_System guard;
+    guard.insert(A + B <= limit);
+    const Constraint_System saved_guard(guard);
+    const Variables_Set variables(A, B);
+    const Variables_Set saved_variables(variables);
+
+    // The public Box member uses its specialized implementation. Its interval
+    // guard extraction ignores this two-variable constraint, independently of
+    // the generic implementation exercised by the preceding control.
+    actual.wrap_assign(variables, BITS_8, UNSIGNED, OVERFLOW_WRAPS,
+                       &guard, 3, false);
+    print_constraints(actual, "*** specialized Box wrapping control ***");
+    if (!actual.OK() || actual != expected || !source.OK()
+        || source != initial || guard != saved_guard
+        || variables != saved_variables)
+      return false;
+  }
+  return true;
+}
+
+// Forward every numerical operation to a real domain. Count only the joins
+// performed by the generic collective helper's leaves, without timing limits
+// or instrumentation in the library.
+template <typename Base>
+class Counting_Wrap_Pointset : public Base {
+public:
+  using Base::Base;
+  static std::uint64_t joins;
+
+  void upper_bound_assign(const Counting_Wrap_Pointset& other) {
+    ++joins;
+    Base::upper_bound_assign(other);
+  }
+};
+
+template <typename Base>
+std::uint64_t Counting_Wrap_Pointset<Base>::joins = 0;
+
+template <typename Base>
+bool
+check_bounded_collective_fallback(const char* name) {
+  bool ok = true;
+  for (const unsigned queued : {1U, 2U, 3U}) {
+    const dimension_type dimension = queued + 2;
+    const unsigned threshold = (1U << (queued + 1)) - 1;
+    Counting_Wrap_Pointset<Base> actual(dimension);
+    Base initial(dimension), expected(dimension);
+    Variables_Set variables;
+    for (dimension_type i = 0; i < dimension; ++i) {
+      const Variable x(i);
+      actual.add_constraint(x >= 0);
+      actual.add_constraint(x <= 256);
+      initial.add_constraint(x >= 0);
+      initial.add_constraint(x <= 256);
+      expected.add_constraint(x >= 0);
+      expected.add_constraint(x <= 255);
+      variables.insert(x);
+    }
+    const Counting_Wrap_Pointset<Base> source(actual);
+    const Variables_Set saved_variables(variables);
+    Counting_Wrap_Pointset<Base>::joins = 0;
+    Implementation::wrap_assign(actual, variables, BITS_8, UNSIGNED,
+                                OVERFLOW_WRAPS, nullptr, threshold, false,
+                                name);
+    const std::uint64_t joins = Counting_Wrap_Pointset<Base>::joins;
+    nout << name << ": queued=" << queued << ", joins=" << joins
+         << ", obsolete product=" << (1U << queued) << '\n';
+
+    // Each coordinate spans quadrants 0 and 1. The next coordinate exceeds
+    // thresholds 3, 7 or 15, leaving 2, 4 or 8 obsolete leaves in the old code.
+    // After projection they all represent the same cylinder: keep one leaf.
+    const bool valid = actual.OK() && actual == expected
+      && source.OK() && source == initial && variables == saved_variables;
+    ok = valid && joins == 1 && ok;
+  }
+  return ok;
+}
+
+bool
+fallback_work_is_bounded_on_real_numerical_domains() {
+  // Invoke every domain control even when an earlier domain fails.
+  bool ok = check_bounded_collective_fallback<Rational_Box>("Rational_Box");
+  ok = check_bounded_collective_fallback<BD_Shape<mpq_class>>("BD_Shape")
+    && ok;
+  ok = check_bounded_collective_fallback<Octagonal_Shape<mpq_class>>(
+    "Octagonal_Shape") && ok;
+  ok = check_bounded_collective_fallback<C_Polyhedron>("C_Polyhedron") && ok;
+  ok = check_bounded_collective_fallback<NNC_Polyhedron>("NNC_Polyhedron")
+    && ok;
+  return ok;
+}
+
+template <typename Base>
+bool
+check_retained_collective_enumeration(const char* name) {
+  const dimension_type dimension = 3;
+  Counting_Wrap_Pointset<Base> actual(dimension);
+  Base initial(dimension), expected(dimension);
+  Variables_Set variables;
+  for (dimension_type i = 0; i < dimension; ++i) {
+    const Variable x(i);
+    actual.add_constraint(x >= 0);
+    actual.add_constraint(x <= 256);
+    initial.add_constraint(x >= 0);
+    initial.add_constraint(x <= 256);
+    expected.add_constraint(x >= 0);
+    expected.add_constraint(x <= 255);
+    variables.insert(x);
+  }
+  const Counting_Wrap_Pointset<Base> source(actual);
+  const Variables_Set saved_variables(variables);
+  Counting_Wrap_Pointset<Base>::joins = 0;
+  Implementation::wrap_assign(actual, variables, BITS_8, UNSIGNED,
+                              OVERFLOW_WRAPS, nullptr, 8, false, name);
+  const std::uint64_t joins = Counting_Wrap_Pointset<Base>::joins;
+  nout << name << ": below-threshold joins=" << joins << '\n';
+
+  // Three independent two-quadrant ranges require exactly eight leaves.
+  // Reaching the threshold is permitted: only exceeding it causes fallback.
+  return joins == 8 && actual.OK() && actual == expected
+    && source.OK() && source == initial && variables == saved_variables;
+}
+
+bool
+below_threshold_retains_all_necessary_collective_leaves() {
+  bool ok = check_retained_collective_enumeration<Rational_Box>("Rational_Box");
+  ok = check_retained_collective_enumeration<BD_Shape<mpq_class>>("BD_Shape")
+    && ok;
+  ok = check_retained_collective_enumeration<Octagonal_Shape<mpq_class>>(
+    "Octagonal_Shape") && ok;
+  ok = check_retained_collective_enumeration<C_Polyhedron>("C_Polyhedron")
+    && ok;
+  ok = check_retained_collective_enumeration<NNC_Polyhedron>("NNC_Polyhedron")
+    && ok;
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -559,6 +747,10 @@ BEGIN_MAIN
   DO_TEST(individual_guarded_diagonal_hull);
   DO_TEST(collective_guarded_offset_hull);
   DO_TEST(single_range_fallback_projection);
-  DO_TEST(individual_wrap_respects_sparse_and_padded_guard_dependencies);
-  DO_TEST(collective_wrap_respects_the_same_sparse_guard_dependencies);
+  DO_TEST_F8(individual_wrap_respects_sparse_and_padded_guard_dependencies);
+  DO_TEST_F8(collective_wrap_respects_the_same_sparse_guard_dependencies);
+  DO_TEST_F8(generic_box_fallback_preserves_the_guard_after_queued_bounds);
+  DO_TEST_F8(public_box_specialized_wrapping_is_an_unchanged_control);
+  DO_TEST_F8(fallback_work_is_bounded_on_real_numerical_domains);
+  DO_TEST_F8(below_threshold_retains_all_necessary_collective_leaves);
 END_MAIN

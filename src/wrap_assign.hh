@@ -350,6 +350,7 @@ wrap_assign(PSET& pointset,
           full_range_bounds.insert(min_value <= y);
           full_range_bounds.insert(y <= max_value);
         }
+        translations.clear();
         goto set_full_range;
       }
     }
@@ -380,7 +381,9 @@ wrap_assign(PSET& pointset,
     }
   }
 
-  if (!translations.empty()) {
+  // After abandoning translations, retain one leaf so that guards are
+  // refined both before and after the queued dimensions receive their bounds.
+  if (!translations.empty() || collective_wrap_too_complex) {
     if (wrap_individually) {
       PPL_ASSERT(cs_p != nullptr);
       wrap_assign_ind(pointset, dimensions_to_be_translated,
