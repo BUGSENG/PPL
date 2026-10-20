@@ -36,7 +36,7 @@ public class Parma_Polyhedra_Library_test2 {
 
     // Signal-based timeouts are rejected independently of build mode and
     // argument validity, before any timer or threshold state can be changed.
-    public static boolean test01() {
+    public static boolean test_wall_clock_timeouts_are_rejected_for_every_argument() {
         for (int csecs : new int[] {
                 Integer.MIN_VALUE, -1, 0, 1, 50, Integer.MAX_VALUE }) {
             if (!rejects_timeout_operation(
@@ -49,7 +49,7 @@ public class Parma_Polyhedra_Library_test2 {
     }
 
     // This code tests the deterministic timeout functions.
-    public static boolean test02() {
+    public static boolean test_deterministic_timeouts_expire_or_are_rejected_in_thread_safe_builds() {
         int weight = 2000;
         if (Boolean.getBoolean("ppl.thread_safe")) {
             boolean set_rejected = rejects_timeout_operation(
@@ -75,7 +75,7 @@ public class Parma_Polyhedra_Library_test2 {
         return false;
     }
 
-    public static boolean test03() {
+    public static boolean test_disequality_constraint_is_rejected() {
         Linear_Expression_Variable le_a
             = new Linear_Expression_Variable(new Variable(0));
         Linear_Expression le_zero
@@ -100,7 +100,7 @@ public class Parma_Polyhedra_Library_test2 {
     // Rejecting either signal-timeout operation must not cancel the distinct
     // deterministic threshold. The bounded loop is a control on retained
     // cancellation state, not a test that arms an operating-system timer.
-    public static boolean test04() {
+    public static boolean test_rejected_wall_clock_calls_preserve_an_active_deterministic_timeout() {
         if (Boolean.getBoolean("ppl.thread_safe"))
             return true;
         Parma_Polyhedra_Library.set_deterministic_timeout(2000, 0);

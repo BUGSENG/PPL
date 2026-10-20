@@ -32,7 +32,7 @@ public class Variable_Output_test1 {
         }
     }
 
-    public static boolean test01() {
+    public static boolean test_custom_variable_names_propagate_to_constraints_and_polyhedra() {
         Variable A = new Variable(0);
         Variable B = new Variable(1);
         Variable C = new Variable(2);
@@ -80,7 +80,7 @@ public class Variable_Output_test1 {
         return ok;
     }
 
-    public static boolean test02() {
+    public static boolean test_replacing_and_clearing_stringifiers_preserves_callback_lifetimes() {
         Variable A = new Variable(0);
         // Replace a stringifier after the native setter has returned, then
         // clear it twice. Cached JNI references must survive these calls.
@@ -95,7 +95,7 @@ public class Variable_Output_test1 {
         return A.toString().equals("A");
     }
 
-    public static boolean test03() {
+    public static boolean test_wide_variable_identifiers_are_preserved_or_explicitly_rejected() {
         PIP_Problem pip = new PIP_Problem(0);
         Variable.setStringifier(new Custom_Variable_Stringifier("wide_"));
         try {

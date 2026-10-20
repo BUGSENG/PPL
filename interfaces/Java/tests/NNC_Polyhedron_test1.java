@@ -34,7 +34,7 @@ public class NNC_Polyhedron_test1 {
         }
     }
 
-    public static boolean test01() {
+    public static boolean test_strict_constraint_inclusion_matches_the_added_relation() {
         Variable X = new Variable(0);
         Variable Y = new Variable(1);
         Variable Z = new Variable(2);
@@ -65,7 +65,7 @@ public class NNC_Polyhedron_test1 {
         return rel.implies(Poly_Con_Relation.is_included());
     }
 
-    public static boolean test02() {
+    public static boolean test_positive_dimensional_nnc_universe_has_no_minimized_constraints() {
         // Test if `minimized_constraints' returns an empty Constraint_System
         // if the Polyhedron is built from universe with a dimension greater
         // than zero.
@@ -77,7 +77,7 @@ public class NNC_Polyhedron_test1 {
         return cs.isEmpty();
     }
 
-    public static boolean test03() {
+    public static boolean test_ms_termination_accepts_the_constrained_transition_relation() {
         // Test termination methods.
         Variable X1 = new Variable(0);
         Variable X2 = new Variable(1);

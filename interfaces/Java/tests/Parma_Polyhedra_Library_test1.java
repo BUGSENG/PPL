@@ -35,7 +35,7 @@ public class Parma_Polyhedra_Library_test1 {
     }
 
     // This code tests the Parma_Polyhedra_Library methods.
-    public static boolean test01() {
+    public static boolean test_display_library_metadata_and_restore_rounding() {
 
     PPL_Test.print_if_noisy("Version Major: ");
     PPL_Test.println_if_noisy(Parma_Polyhedra_Library.version_major());

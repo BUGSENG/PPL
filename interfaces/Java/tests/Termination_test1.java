@@ -28,7 +28,7 @@ public class Termination_test1 {
         System.loadLibrary("ppl_java");
     }
 
-    public static boolean test01() throws Exception {
+    public static boolean test_universal_self_loops_have_no_termination_proof_or_affine_ranking() throws Exception {
         // Universal transitions include every self-loop, so neither a
         // termination proof nor an affine ranking function exists.
         Generator ranking = Generator.point(

@@ -35,7 +35,7 @@ public class C_Polyhedron_test1 {
     }
 
     // This code tests the method `map_space_dimension(pfunc)'.
-    public static boolean test01() {
+    public static boolean test_coordinate_permutation_maps_points_rays_and_lines() {
         Partial_Function partial_function = new Partial_Function();
         partial_function.insert(0, 2);
         partial_function.insert(2, 0);
@@ -79,7 +79,7 @@ public class C_Polyhedron_test1 {
     }
 
 
-    public static boolean test02() {
+    public static boolean test_positive_dimensional_universe_has_no_minimized_constraints() {
         // Test if `minimized_constraints' returns an empty Constraint_System
         // if the Polyhedron is built from universe with a dimension greater
         // than zero.
@@ -91,7 +91,7 @@ public class C_Polyhedron_test1 {
         return cs.isEmpty();
     }
 
-    public static boolean test03() {
+    public static boolean test_selected_then_full_integrality_refinement_removes_a_fractional_segment() {
         Variable A = new Variable(0);
         Variable B = new Variable(1);
         Generator_System gs = new Generator_System();
@@ -112,7 +112,7 @@ public class C_Polyhedron_test1 {
         return ok;
     }
 
-    public static boolean test04() {
+    public static boolean test_zero_dimensional_constant_has_a_frequency() {
         Coefficient freq_n = new Coefficient(0);
         Coefficient freq_d = new Coefficient(0);
         Coefficient val_n = new Coefficient(0);

@@ -36,7 +36,7 @@ public class MIP_Problem_test1 {
     }
 
     // This code tests the MIP_Problem methods.
-    public static boolean test01() {
+    public static boolean test_problem_construction_copying_and_dimension_embedding_preserve_metadata() {
         Variable A = new Variable(0);
         Variable B = new Variable(1);
         Variable C = new Variable(2);
@@ -107,7 +107,7 @@ public class MIP_Problem_test1 {
     }
 
     // This code tests more MIP_Problem methods.
-    public static boolean test02() {
+    public static boolean test_integral_optimization_status_points_values_and_pricing_controls() {
         Variable A = new Variable(0);
         Linear_Expression_Variable le_a = new Linear_Expression_Variable(A);
         Coefficient coeff_0 = new Coefficient(0);

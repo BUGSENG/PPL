@@ -46,7 +46,7 @@ public class PIP_Problem_test1 {
     }
 
     // This code tests the PIP_Problem methods.
-    public static boolean test01() {
+    public static boolean test_problem_construction_and_embedding_preserve_parameter_dimensions() {
         Variable A = new Variable(0);
         Variable B = new Variable(1);
         Variable C = new Variable(2);
@@ -114,7 +114,7 @@ public class PIP_Problem_test1 {
     }
 
     // This code tests more PIP_Problem methods.
-    public static boolean test02() {
+    public static boolean test_parameterized_solving_and_heuristic_controls_preserve_validity() {
         Variable A = new Variable(0);
         Variable B = new Variable(1);
         Linear_Expression_Variable le_a = new Linear_Expression_Variable(A);
@@ -209,7 +209,7 @@ public class PIP_Problem_test1 {
 
 
     // This code tests PIP_Tree and its methods.
-    public static boolean test03() {
+    public static boolean test_unconditional_solution_nodes_have_no_artificial_parameters() {
         Variable A = new Variable(0);
         Variable B = new Variable(1);
         Variable C = new Variable(2);
@@ -305,8 +305,8 @@ public class PIP_Problem_test1 {
         return true;
    }
 
-   // This code is based on test02 in pipproblem1.cc.
-    public static boolean test04() {
+   // This code is based on solution_tree_matches_piecewise_lexicographic_oracle in pipproblem1.cc.
+    public static boolean test_piecewise_solution_tree_exposes_decisions_and_artificial_parameters() {
         Variable I = new Variable(0);
         Variable J = new Variable(1);
         Variable N = new Variable(2);
@@ -477,7 +477,7 @@ public class PIP_Problem_test1 {
       return true;
     }
 
-    public static boolean test05() {
+    public static boolean test_large_parametric_value_identifier_is_rejected_without_truncation() {
         PIP_Problem pip = new PIP_Problem(1);
         try {
             PIP_Solution_Node solution = pip.solution().as_solution();
@@ -495,7 +495,7 @@ public class PIP_Problem_test1 {
         }
     }
 
-    public static boolean test06() {
+    public static boolean test_explicit_finalization_after_free_resolves_the_native_finalizer() {
         Finalizable_PIP_Problem pip = new Finalizable_PIP_Problem();
         boolean ok;
         try {

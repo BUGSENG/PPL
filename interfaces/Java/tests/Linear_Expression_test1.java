@@ -43,7 +43,7 @@ public class Linear_Expression_test1 {
             new Linear_Expression_Coefficient(new Coefficient(0)));
     }
 
-    public static boolean test01() {
+    public static boolean test_variable_expression_conversion_adds_a_constraint() {
         MIP_Problem mip = new MIP_Problem(1);
         try {
             Linear_Expression expression
@@ -56,7 +56,7 @@ public class Linear_Expression_test1 {
         }
     }
 
-    public static boolean test02() {
+    public static boolean test_expression_callback_failure_preserves_the_exception_and_problem() {
         final RuntimeException failure = new RuntimeException("Variable callback");
         Variable variable = new Variable(0) {
             public long id() {
@@ -83,7 +83,7 @@ public class Linear_Expression_test1 {
         }
     }
 
-    public static boolean test03() {
+    public static boolean test_negative_callback_variable_identifier_is_rejected() {
         Variable variable = new Variable(0) {
             public long id() {
                 return -1;
@@ -121,7 +121,7 @@ public class Linear_Expression_test1 {
             congruences };
     }
 
-    public static boolean test04() {
+    public static boolean test_printable_expression_wrappers_have_nonempty_string_representations() {
         Linear_Expression expression = new Callback_Expression(new Variable(0));
         for (Object object : printable_objects(expression)) {
             PPL_Test.println_if_noisy("Normal toString: "
@@ -133,7 +133,7 @@ public class Linear_Expression_test1 {
         return true;
     }
 
-    public static boolean test05() {
+    public static boolean test_printing_propagates_the_original_callback_exception() {
         final RuntimeException failure = new RuntimeException("Printing callback");
         Variable variable = new Variable(0) {
             public long id() {
@@ -156,7 +156,7 @@ public class Linear_Expression_test1 {
         return true;
     }
 
-    public static boolean test06() {
+    public static boolean test_constraint_iterator_failures_leave_the_problem_unchanged() {
         final Constraint constraint = lower_bound(
             new Linear_Expression_Variable(new Variable(0)));
         // Fail in the initial hasNext(), next(), or the later hasNext(),

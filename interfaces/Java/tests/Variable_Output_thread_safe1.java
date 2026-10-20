@@ -70,7 +70,7 @@ public class Variable_Output_thread_safe1 {
         }
     }
 
-    public static boolean test01() {
+    public static boolean test_parallel_threads_keep_independent_variable_stringifiers() {
         final int num_threads = 50;
         PPL_Thread[] threads = new PPL_Thread[num_threads];
         PPL_Thread.outputs = new String[num_threads];
