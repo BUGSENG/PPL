@@ -30,7 +30,7 @@ namespace {
 
 // intersection_assign()
 bool
-test01() {
+product_intersection_combines_opposite_coordinate_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -59,7 +59,7 @@ test01() {
 
 // intersection_assign()
 bool
-test02() {
+product_intersection_combines_bound_with_fixed_other_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -89,7 +89,7 @@ test02() {
 
 // intersection_assign()
 bool
-test03() {
+product_intersection_detects_incompatible_residues() {
   Variable A(0);
   Variable B(1);
 
@@ -117,7 +117,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(product_intersection_combines_opposite_coordinate_bounds);
+  DO_TEST(product_intersection_combines_bound_with_fixed_other_coordinate);
+  DO_TEST(product_intersection_detects_incompatible_residues);
 END_MAIN

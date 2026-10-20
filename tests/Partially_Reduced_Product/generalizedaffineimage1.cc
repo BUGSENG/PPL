@@ -31,7 +31,7 @@ namespace {
 
 // generalized_affine_image(v, EQUAL, e)
 bool
-test01() {
+generalized_coordinate_image_preserves_product_difference_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -61,7 +61,7 @@ test01() {
 
 // generalized_affine_image(v, EQUAL, e, d)
 bool
-test02() {
+rational_generalized_coordinate_image_preserves_product_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -88,7 +88,7 @@ test02() {
 
 // generalized_affine_preimage(v, GREATER_OR_EQUAL, e)
 bool
-test03() {
+inequality_coordinate_preimage_tightens_product_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -115,7 +115,7 @@ test03() {
 
 // generalized_affine_preimage(v, EQUAL, e, d),
 bool
-test04() {
+rational_coordinate_preimage_preserves_product_integrality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -140,7 +140,7 @@ test04() {
 
 // generalized_affine_image(lhs, relsym, rhs)
 bool
-test05() {
+inequality_expression_image_preserves_product_sum_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -167,7 +167,7 @@ test05() {
 
 // generalized_affine_image(lhs, EQUAL, rhs),
 bool
-test06() {
+equality_expression_image_preserves_product_coupled_congruence() {
   Variable A(0);
   Variable B(1);
 
@@ -194,7 +194,7 @@ test06() {
 
 // generalized_affine_preimage(lhs, relsym, rhs).
 bool
-test07() {
+inequality_expression_preimage_updates_product_relations() {
   Variable A(0);
   Variable B(1);
 
@@ -224,7 +224,7 @@ test07() {
 
 // generalized_affine_preimage(lhs, EQUAL, rhs)
 bool
-test08() {
+equality_expression_preimage_shares_scaled_difference_equality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -249,12 +249,12 @@ test08() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(generalized_coordinate_image_preserves_product_difference_bound);
+  DO_TEST(rational_generalized_coordinate_image_preserves_product_lower_bound);
+  DO_TEST(inequality_coordinate_preimage_tightens_product_upper_bound);
+  DO_TEST(rational_coordinate_preimage_preserves_product_integrality);
+  DO_TEST(inequality_expression_image_preserves_product_sum_bound);
+  DO_TEST(equality_expression_image_preserves_product_coupled_congruence);
+  DO_TEST(inequality_expression_preimage_updates_product_relations);
+  DO_TEST(equality_expression_preimage_shares_scaled_difference_equality);
 END_MAIN

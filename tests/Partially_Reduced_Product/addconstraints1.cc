@@ -34,7 +34,7 @@ namespace {
 
 // Product(dims, type); == and !=
 bool
-test01() {
+incompatible_residues_make_smash_product_equal_empty() {
   Variable A(0);
 
   SProduct sp1(3);
@@ -60,7 +60,7 @@ test01() {
 
 // operator=
 bool
-test02() {
+copy_assignment_preserves_latent_empty_smash_product() {
   Variable A(0);
   Variable B(1);
 
@@ -93,7 +93,7 @@ test02() {
 
 // ok(), is reduced.
 bool
-test15() {
+reduced_smash_product_preserves_empty_component() {
   Variable A(0);
   Variable B(1);
 
@@ -133,7 +133,7 @@ test15() {
 
 // Building from inequality constraints()
 bool
-test16() {
+inequality_system_construction_expects_invalid_argument() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -156,7 +156,7 @@ test16() {
 
 // Building from equality congruences()
 bool
-test17() {
+construct_smash_product_from_equality_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -180,7 +180,7 @@ test17() {
 
 // refine_with_congruences
 bool
-test18() {
+refine_smash_product_with_coupled_congruence_system() {
   Variable A(0);
   Variable B(1);
 
@@ -208,7 +208,7 @@ test18() {
 
 // add_recycled_congruences
 bool
-test19() {
+recycle_periodic_and_equality_rows_into_both_product_policies() {
   Variable A(0);
   Variable B(1);
 
@@ -242,7 +242,7 @@ test19() {
 
 // add_recycled_congruences
 bool
-test20() {
+recycle_redundant_coupled_periods_into_both_product_policies() {
   Variable A(0);
   Variable B(1);
 
@@ -279,6 +279,6 @@ test20() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(incompatible_residues_make_smash_product_equal_empty);
+  DO_TEST(copy_assignment_preserves_latent_empty_smash_product);
 END_MAIN

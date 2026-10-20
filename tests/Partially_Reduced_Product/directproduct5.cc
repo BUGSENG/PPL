@@ -60,7 +60,7 @@ namespace {
 
 // refine_with_constraints
 bool
-test01() {
+refine_direct_product_with_coordinate_bound_and_equality() {
 
   Variable A(0);
   Variable B(1);
@@ -91,7 +91,7 @@ test01() {
 
 // refine_with_constraints
 bool
-test02() {
+refine_direct_product_with_relational_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -118,7 +118,7 @@ test02() {
 
 // refine_with_constraints
 bool
-test03() {
+refine_direct_product_with_sum_equality_and_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -145,7 +145,7 @@ test03() {
 
 // refine_with_constraints
 bool
-test04() {
+refine_direct_product_with_difference_equality_and_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -175,7 +175,7 @@ test04() {
 
 // refine_with_congruences
 bool
-test05() {
+refine_direct_product_with_even_coordinate_and_fixed_coordinate() {
 
   Variable A(0);
   Variable B(1);
@@ -206,7 +206,7 @@ test05() {
 
 // refine_with_congruences
 bool
-test06() {
+refine_direct_product_with_period_and_sum_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -236,7 +236,7 @@ test06() {
 
 // refine_with_congruences
 bool
-test07() {
+refine_direct_product_with_coupled_period() {
   Variable A(0);
   Variable B(1);
 
@@ -263,7 +263,7 @@ test07() {
 
 // refine_with_congruences
 bool
-test08() {
+refine_direct_product_with_period_and_difference_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -294,7 +294,7 @@ test08() {
 #if !Box_Class
 // relation_with a generator
 bool
-test09() {
+universe_direct_product_subsumes_generator() {
   Variable A(0);
   Variable B(1);
 
@@ -312,7 +312,7 @@ test09() {
 
 // relation_with a constraint
 bool
-test10() {
+universe_direct_product_constraint_relation_is_conservative() {
   Variable A(0);
   Variable B(1);
 
@@ -330,7 +330,7 @@ test10() {
 
 // Empty product; relation_with a constraint.
 bool
-test11() {
+incompatible_component_equalities_constraint_relations() {
   Variable A(0);
   Variable B(1);
 
@@ -357,7 +357,7 @@ test11() {
 #if !Octagonal_Shape_Class && !BD_Shape_Class && !Box_Class
 // A product in 3D; relation_with a constraint.
 bool
-test12() {
+three_dimensional_direct_product_constraint_relations() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -413,7 +413,7 @@ test12() {
 
 // A product where the components strictly intersect the constraint.
 bool
-test13() {
+strict_component_constraint_intersections_remain_conservative() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -447,7 +447,7 @@ test13() {
 
 // relation_with a congruence
 bool
-test14() {
+universe_direct_product_congruence_relation_is_conservative() {
   Variable A(0);
   Variable B(1);
 
@@ -467,7 +467,7 @@ test14() {
 
 // Empty product; relation_with a congruence.
 bool
-test15() {
+incompatible_component_equalities_congruence_relations() {
   Variable A(0);
   Variable B(1);
 
@@ -489,7 +489,7 @@ test15() {
 
 // A product in 3D; relation_with a congruence.
 bool
-test16() {
+three_dimensional_direct_product_congruence_relations() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -546,7 +546,7 @@ test16() {
 
 // A product where the components strictly intersect the congruence.
 bool
-test17() {
+strict_component_congruence_intersections_remain_conservative() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -576,25 +576,25 @@ test17() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(refine_direct_product_with_coordinate_bound_and_equality);
+  DO_TEST(refine_direct_product_with_relational_upper_bound);
+  DO_TEST(refine_direct_product_with_sum_equality_and_lower_bound);
+  DO_TEST(refine_direct_product_with_difference_equality_and_lower_bound);
+  DO_TEST(refine_direct_product_with_even_coordinate_and_fixed_coordinate);
+  DO_TEST(refine_direct_product_with_period_and_sum_equality);
+  DO_TEST(refine_direct_product_with_coupled_period);
+  DO_TEST(refine_direct_product_with_period_and_difference_equality);
 #if !Box_Class
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(universe_direct_product_subsumes_generator);
+  DO_TEST(universe_direct_product_constraint_relation_is_conservative);
+  DO_TEST(incompatible_component_equalities_constraint_relations);
 #endif
 #if !BD_Shape_Class && !Octagonal_Shape_Class && !Box_Class
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
+  DO_TEST(three_dimensional_direct_product_constraint_relations);
+  DO_TEST(strict_component_constraint_intersections_remain_conservative);
+  DO_TEST(universe_direct_product_congruence_relation_is_conservative);
+  DO_TEST(incompatible_component_equalities_congruence_relations);
+  DO_TEST(three_dimensional_direct_product_congruence_relations);
+  DO_TEST(strict_component_congruence_intersections_remain_conservative);
 #endif
 END_MAIN

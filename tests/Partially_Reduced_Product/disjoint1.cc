@@ -33,7 +33,7 @@ namespace {
 
 // is_disjoint_from(prp), due to the Polyhedra.
 bool
-test01() {
+disjoint_polyhedron_components_imply_reduced_product_disjointness() {
   Variable B(1);
 
   Product prp1(12);
@@ -52,7 +52,7 @@ test01() {
 
 // is_disjoint_from(prp), due to the Grids.
 bool
-test02() {
+disjoint_grid_components_imply_reduced_product_disjointness() {
   Variable A(0);
 
   Product prp1(3);
@@ -73,7 +73,7 @@ test02() {
 
 // is_disjoint_from(prp), due to either.
 bool
-test03() {
+either_component_can_establish_reduced_product_disjointness() {
   Variable A(0);
 
   Product prp1(3);
@@ -95,7 +95,7 @@ test03() {
 
 // is_disjoint_from(prp), due to both.
 bool
-test04() {
+intersecting_components_do_not_establish_reduced_product_disjointness() {
   Variable A(0);
 
   Product prp1(3);
@@ -119,7 +119,7 @@ test04() {
 // products (i.e. the prp1 and prp2 polyhedron components intersect, as
 // do the grid components).
 bool
-test05() {
+relational_contradiction_establishes_product_disjointness() {
   Variable A(0);
   Variable B(1);
 
@@ -153,9 +153,9 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(disjoint_polyhedron_components_imply_reduced_product_disjointness);
+  DO_TEST(disjoint_grid_components_imply_reduced_product_disjointness);
+  DO_TEST(either_component_can_establish_reduced_product_disjointness);
+  DO_TEST(intersecting_components_do_not_establish_reduced_product_disjointness);
+  DO_TEST(relational_contradiction_establishes_product_disjointness);
 END_MAIN

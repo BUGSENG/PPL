@@ -52,7 +52,7 @@ check_components(const CGProduct& cgp,
 // Congruences_Reduction with non-strict constraints and
 // equality found. Positive coefficients.
 bool
-test01() {
+congruence_reduction_finds_unique_positive_bounded_residue() {
   Variable A(0);
   Variable B(1);
 
@@ -85,7 +85,7 @@ test01() {
 // Congruences_Reduction with non-strict constraints and
 // equality found. Negative coefficients.
 bool
-test02() {
+congruence_reduction_finds_unique_negative_bounded_residue() {
   Variable A(0);
   Variable B(1);
 
@@ -119,7 +119,7 @@ test02() {
 // Congruences_Reduction with non-strict constraints and
 // equality found.
 bool
-test03() {
+congruence_reduction_finds_unique_closed_interval_residue() {
   Variable A(0);
   Variable B(1);
 
@@ -153,7 +153,7 @@ test03() {
 // Congruences_Reduction with strict lower bound and an equality
 // is found.
 bool
-test04() {
+congruence_reduction_uses_strict_lower_endpoint() {
   Variable A(0);
   Variable B(1);
 
@@ -186,7 +186,7 @@ test04() {
 // Congruences_Reduction with strict upper bound and an equality
 // is found.
 bool
-test05() {
+congruence_reduction_uses_strict_upper_endpoint() {
   Variable A(0);
   Variable B(1);
 
@@ -218,7 +218,7 @@ test05() {
 
 // Congruences_Reduction where emptiness is found.
 bool
-test06() {
+congruence_reduction_detects_interval_without_grid_point() {
   Variable A(0);
   Variable B(1);
 
@@ -249,7 +249,7 @@ test06() {
 // Congruences_Reduction that calls constraints()
 // and hence reduce().
 bool
-test07() {
+constraint_query_triggers_congruence_product_reduction() {
   Variable A(0);
 
   CGProduct cgp(1);
@@ -290,7 +290,7 @@ test07() {
 // (BagnaraDHMZ05TR, Section 2.3).  Neither adjacent hyperplane meets
 // this open interval, so both product components must become empty.
 bool
-test08() {
+open_interval_between_adjacent_grid_planes_is_empty() {
   Variable A(0);
   CGProduct cgp(1);
   cgp.refine_with_constraint(A > -2);
@@ -306,7 +306,7 @@ test08() {
 // exactly the two endpoints.  The reduction must share A = 1 with
 // both components, including when their order is reversed.
 bool
-test09() {
+open_endpoints_leave_unique_grid_hyperplane() {
   Variable A(0);
   CGProduct cgp(1);
   cgp.refine_with_constraint(A > -2);
@@ -324,7 +324,7 @@ test09() {
 // reduction must then retain the interval and the original grid;
 // it must not select a single plane or replace the grid by an equality.
 bool
-test10() {
+closed_endpoints_retain_multiple_grid_hyperplanes() {
   Variable A(0);
   CGProduct cgp(1);
   cgp.refine_with_constraint(A >= -2);
@@ -342,7 +342,7 @@ test10() {
 // Rational grid points must not be rounded to integers: the solutions
 // are A = (1 + 3*k)/2, and only 1/2 lies strictly between -1 and 2.
 bool
-test11() {
+rational_unique_residue_is_not_rounded_to_integer() {
   Variable A(0);
   CGProduct cgp(1);
   cgp.refine_with_constraint(A > -1);
@@ -360,7 +360,7 @@ test11() {
 // hyperplanes: {-2,1} in [-2,4), or {1,4} in (-2,4].  Neither case
 // justifies replacing the congruence by a single equality.
 bool
-test12() {
+one_open_endpoint_retains_two_grid_hyperplanes() {
   Variable A(0);
   for (unsigned lower_open = 0; lower_open != 2; ++lower_open) {
     const Constraint lower = lower_open ? A > -2 : A >= -2;
@@ -386,7 +386,7 @@ test12() {
 // Congruences reduction must retain both components, including when
 // maximization succeeds but minimization is unbounded.
 bool
-test13() {
+one_sided_interval_retains_infinite_grid_hyperplanes() {
   Variable A(0);
   for (unsigned upper_bound = 0; upper_bound != 2; ++upper_bound) {
     const Constraint bound = upper_bound ? A <= 4 : A >= -2;
@@ -408,17 +408,17 @@ test13() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST(congruence_reduction_finds_unique_positive_bounded_residue);
+  DO_TEST(congruence_reduction_finds_unique_negative_bounded_residue);
+  DO_TEST(congruence_reduction_finds_unique_closed_interval_residue);
+  DO_TEST(congruence_reduction_uses_strict_lower_endpoint);
+  DO_TEST(congruence_reduction_uses_strict_upper_endpoint);
+  DO_TEST(congruence_reduction_detects_interval_without_grid_point);
+  DO_TEST(constraint_query_triggers_congruence_product_reduction);
+  DO_TEST(open_interval_between_adjacent_grid_planes_is_empty);
+  DO_TEST(open_endpoints_leave_unique_grid_hyperplane);
+  DO_TEST(closed_endpoints_retain_multiple_grid_hyperplanes);
+  DO_TEST(rational_unique_residue_is_not_rounded_to_integer);
+  DO_TEST(one_open_endpoint_retains_two_grid_hyperplanes);
+  DO_TEST(one_sided_interval_retains_infinite_grid_hyperplanes);
 END_MAIN

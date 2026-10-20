@@ -30,7 +30,7 @@ namespace {
 
 // time_elapse_assign(y)
 bool
-test01() {
+product_time_elapse_preserves_remaining_coordinate_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -72,7 +72,7 @@ test01() {
 // time_elapse_assign(y) where the initial products are not reduced
 // and the second product has non-intersecting single point components.
 bool
-test02() {
+product_time_elapse_handles_disjoint_point_rate_components() {
   Variable A(0);
 
 
@@ -109,6 +109,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
-  DO_TEST(test02);
+  DO_TEST_F8(product_time_elapse_preserves_remaining_coordinate_bound);
+  DO_TEST(product_time_elapse_handles_disjoint_point_rate_components);
 END_MAIN

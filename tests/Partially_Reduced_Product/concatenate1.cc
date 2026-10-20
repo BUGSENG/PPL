@@ -30,7 +30,7 @@ namespace {
 
 // concatenate_assign()
 bool
-test01() {
+concatenation_reindexes_product_bounds_and_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -65,5 +65,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(concatenation_reindexes_product_bounds_and_congruences);
 END_MAIN

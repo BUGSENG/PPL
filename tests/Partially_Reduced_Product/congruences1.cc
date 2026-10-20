@@ -33,7 +33,7 @@ namespace {
 
 // congruences()
 bool
-test01() {
+extract_congruences_from_constraints_product() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -60,7 +60,7 @@ test01() {
 
 // minimized_congruences()
 bool
-test02() {
+extract_minimized_congruences_after_bound_refinement() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -89,6 +89,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(extract_congruences_from_constraints_product);
+  DO_TEST(extract_minimized_congruences_after_bound_refinement);
 END_MAIN

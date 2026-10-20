@@ -46,7 +46,7 @@ namespace {
 
 // Product(dims, type); == and !=
 bool
-test01() {
+incompatible_residues_empty_both_product_reduction_policies() {
   Variable A(0);
 
   SProduct sp1(3);
@@ -80,7 +80,7 @@ test01() {
 
 // operator=
 bool
-test02() {
+assignment_preserves_empty_smash_and_constraints_products() {
   Variable A(0);
   Variable B(1);
 
@@ -110,7 +110,7 @@ test02() {
 
 // Copy constructor.
 bool
-test03() {
+copy_construction_preserves_product_components() {
   Variable A(0);
   Variable B(2);
 
@@ -139,7 +139,7 @@ test03() {
 
 // affine_dimension()
 bool
-test04() {
+product_affine_dimension_tracks_shared_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -173,7 +173,7 @@ test04() {
 
 // congruences()
 bool
-test05() {
+congruence_queries_trigger_product_reduction() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -213,7 +213,7 @@ test05() {
 
 // minimized_congruences()
 bool
-test06() {
+minimized_congruence_queries_trigger_product_reduction() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -254,7 +254,7 @@ test06() {
 
 // constraints()
 bool
-test07() {
+constraint_queries_combine_product_components() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -301,7 +301,7 @@ test07() {
 
 // minimized_constraints()
 bool
-test08() {
+minimized_constraint_queries_combine_product_components() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -348,7 +348,7 @@ test08() {
 
 // is_empty() where both domain objects have points.
 bool
-test09() {
+consistent_components_keep_both_product_policies_nonempty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -379,7 +379,7 @@ test09() {
 
 // is_empty().
 bool
-test10() {
+inconsistent_polyhedral_bounds_empty_both_product_policies() {
   Variable A(0);
 
   SProduct sp(3);
@@ -407,7 +407,7 @@ test10() {
 
 // is_topologically_closed().
 bool
-test11() {
+product_closedness_tracks_strict_polyhedral_boundary() {
   Variable A(0);
 
   SProduct sp(3);
@@ -461,7 +461,7 @@ test11() {
 
 // is_disjoint_from().
 bool
-test12() {
+product_disjointness_detects_incompatible_fixed_coordinates() {
   Variable B(1);
 
   SProduct sp1(4);
@@ -502,7 +502,7 @@ test12() {
 
 // is_bounded().
 bool
-test13() {
+empty_reduced_products_are_bounded() {
   Variable A(0);
   Variable B(1);
 
@@ -539,7 +539,7 @@ test13() {
 
 // ok(), not reduced.
 bool
-test14() {
+invariant_checks_accept_unreduced_empty_products() {
   Variable A(0);
   Variable B(1);
 
@@ -592,7 +592,7 @@ test14() {
 
 // ok(), is reduced.
 bool
-test15() {
+invariant_checks_preserve_reduced_empty_products() {
   Variable A(0);
   Variable B(1);
 
@@ -667,7 +667,7 @@ test15() {
 
 // Building from inequality constraints()
 bool
-test16() {
+construct_products_from_inequality_constraint_system() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -690,7 +690,7 @@ test16() {
 
 // Building from equality congruences()
 bool
-test17() {
+construct_products_from_equality_congruence_systems() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -717,7 +717,7 @@ test17() {
 
 // refine_with_congruences
 bool
-test18() {
+refine_both_product_policies_with_coupled_congruences() {
   Variable A(0);
   Variable B(1);
 
@@ -750,7 +750,7 @@ test18() {
 
 // add_recycled_congruences
 bool
-test19() {
+recycle_periodic_and_equality_rows_into_both_products() {
   Variable A(0);
   Variable B(1);
 
@@ -784,7 +784,7 @@ test19() {
 
 // add_recycled_congruences
 bool
-test20() {
+recycle_redundant_coupled_periods_into_both_products() {
   Variable A(0);
   Variable B(1);
 
@@ -821,24 +821,24 @@ test20() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(incompatible_residues_empty_both_product_reduction_policies);
+  DO_TEST(assignment_preserves_empty_smash_and_constraints_products);
+  DO_TEST(copy_construction_preserves_product_components);
+  DO_TEST(product_affine_dimension_tracks_shared_equalities);
+  DO_TEST(congruence_queries_trigger_product_reduction);
+  DO_TEST(minimized_congruence_queries_trigger_product_reduction);
+  DO_TEST(constraint_queries_combine_product_components);
+  DO_TEST(minimized_constraint_queries_combine_product_components);
+  DO_TEST(consistent_components_keep_both_product_policies_nonempty);
+  DO_TEST(inconsistent_polyhedral_bounds_empty_both_product_policies);
+  DO_TEST(product_closedness_tracks_strict_polyhedral_boundary);
+  DO_TEST(product_disjointness_detects_incompatible_fixed_coordinates);
+  DO_TEST(empty_reduced_products_are_bounded);
+  DO_TEST(invariant_checks_accept_unreduced_empty_products);
+  DO_TEST(invariant_checks_preserve_reduced_empty_products);
+  DO_TEST(construct_products_from_inequality_constraint_system);
+  DO_TEST(construct_products_from_equality_congruence_systems);
+  DO_TEST(refine_both_product_policies_with_coupled_congruences);
+  DO_TEST(recycle_periodic_and_equality_rows_into_both_products);
+  DO_TEST(recycle_redundant_coupled_periods_into_both_products);
 END_MAIN

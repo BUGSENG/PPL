@@ -33,7 +33,7 @@ namespace {
 // is_topologically_closed() where the NNC Polyhedron is topologically
 // open.
 bool
-test01() {
+componentwise_closedness_keeps_open_polyhedron_status() {
   Variable A(0);
 
   Product prp(3);
@@ -51,7 +51,7 @@ test01() {
 // is_topologically_closed() where the Polyhedron is topologically
 // closed.
 bool
-test02() {
+closed_polyhedron_component_gives_closed_product() {
   Variable A(0);
 
   Product prp(3);
@@ -69,7 +69,7 @@ test02() {
 // is_topologically_closed() where the Polyhedron is topologically
 // open and the intersection is closed.
 bool
-test03() {
+componentwise_closedness_can_miss_closed_intersection() {
   Variable A(0);
 
   Product prp(3);
@@ -87,7 +87,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(componentwise_closedness_keeps_open_polyhedron_status);
+  DO_TEST(closed_polyhedron_component_gives_closed_product);
+  DO_TEST(componentwise_closedness_can_miss_closed_intersection);
 END_MAIN

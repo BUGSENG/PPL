@@ -30,7 +30,7 @@ namespace {
 
 // drop_some_non_integer_points(ANY_COMPLEXITY)
 bool
-test01() {
+integer_restriction_preserves_product_bounds_and_adds_integrality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -63,7 +63,7 @@ test01() {
 // where the initial products are not reduced
 // and the second product has non-intersecting single point components.
 bool
-test02() {
+integer_restriction_of_unreduced_universe_product() {
   Variable A(0);
 
 
@@ -89,7 +89,7 @@ test02() {
 
 // drop_some_non_integer_points(vars, ANY_COMPLEXITY)
 bool
-test03() {
+selected_integer_restriction_preserves_unselected_product_frame() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -124,7 +124,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(integer_restriction_preserves_product_bounds_and_adds_integrality);
+  DO_TEST(integer_restriction_of_unreduced_universe_product);
+  DO_TEST(selected_integer_restriction_preserves_unselected_product_frame);
 END_MAIN

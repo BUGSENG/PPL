@@ -43,7 +43,7 @@ namespace {
 // Constraints_Reduction with non-strict constraints and
 // equality found. Positive coefficients.
 bool
-test01() {
+constraint_reduction_shares_positive_rational_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -74,7 +74,7 @@ test01() {
 // Constraints_Reduction with non-strict constraints and
 // equality found. Negative coefficients.
 bool
-test02() {
+constraint_reduction_shares_negative_rational_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -106,7 +106,7 @@ test02() {
 // Constraints_Reduction with strict lower bound and an equality
 // is found.
 bool
-test03() {
+constraint_reduction_detects_inconsistent_strict_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -136,7 +136,7 @@ test03() {
 // Constraints_Reduction with strict upper bound and an equality
 // is found.
 bool
-test04() {
+constraint_reduction_with_strict_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -168,7 +168,7 @@ test04() {
 
 // Constraints_Reduction where emptiness is found.
 bool
-test05() {
+constraint_reduction_detects_interval_grid_incompatibility() {
   Variable A(0);
   Variable B(1);
 
@@ -198,7 +198,7 @@ test05() {
 
 // Constraints_Reduction where emptiness is found.
 bool
-test06() {
+constraint_reduction_detects_fixed_coordinate_grid_incompatibility() {
   Variable A(0);
   Variable B(1);
 
@@ -229,7 +229,7 @@ test06() {
 // Constraints_Reduction that calls constraints()
 // and hence reduce().
 bool
-test07() {
+constraint_query_triggers_constraints_product_reduction() {
   Variable A(0);
 
   PolyGrid cp(1);
@@ -268,7 +268,7 @@ test07() {
 }
 
 bool
-test08() {
+relational_constraints_reduce_coupled_product_components() {
   Variable A(0);
   Variable B(1);
 
@@ -303,7 +303,7 @@ test08() {
 
 #if 0
 bool
-test09() {
+coordinate_bounds_reduce_constraints_product() {
   Variable A(0);
   Variable B(1);
 
@@ -338,7 +338,7 @@ test09() {
 
 // space_dimension()
 bool
-test10() {
+constraint_reduction_preserves_ambient_dimension() {
   Variable A(0);
   Variable E(4);
 
@@ -360,7 +360,7 @@ test10() {
 #if 0
 // Example taken from SenS07 (figure 5(a)
 bool
-test11() {
+box_affine_reduction_with_mixed_sign_coordinate_range() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -461,7 +461,7 @@ test11() {
 
 // Example taken from SenS07 (figure 5(b)
 bool
-test12() {
+box_affine_reduction_with_positive_coordinate_range() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -542,16 +542,16 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-//DO_TEST(test09);
-  DO_TEST(test10);
-//DO_TEST_F8(test11);
-//DO_TEST(test12);
+  DO_TEST(constraint_reduction_shares_positive_rational_equality);
+  DO_TEST(constraint_reduction_shares_negative_rational_equality);
+  DO_TEST(constraint_reduction_detects_inconsistent_strict_lower_bound);
+  DO_TEST(constraint_reduction_with_strict_upper_bound);
+  DO_TEST(constraint_reduction_detects_interval_grid_incompatibility);
+  DO_TEST(constraint_reduction_detects_fixed_coordinate_grid_incompatibility);
+  DO_TEST(constraint_query_triggers_constraints_product_reduction);
+  DO_TEST(relational_constraints_reduce_coupled_product_components);
+//DO_TEST(coordinate_bounds_reduce_constraints_product);
+  DO_TEST(constraint_reduction_preserves_ambient_dimension);
+//DO_TEST_F8(box_affine_reduction_with_mixed_sign_coordinate_range);
+//DO_TEST(box_affine_reduction_with_positive_coordinate_range);
 END_MAIN

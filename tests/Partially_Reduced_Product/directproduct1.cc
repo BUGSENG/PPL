@@ -32,7 +32,7 @@ namespace {
 
 // Universe product in 0 dimensions
 bool
-test01() {
+default_direct_product_is_zero_dimensional_universe() {
   Product dp1;
 
   Product dp2(0, UNIVERSE);
@@ -49,7 +49,7 @@ test01() {
 
 // Empty product(dims, type)
 bool
-test02() {
+construct_empty_direct_product() {
   Product dp(3, EMPTY);
 
   bool ok = (dp.is_empty());
@@ -62,7 +62,7 @@ test02() {
 
 // Check equalities are not propagated between components
 bool
-test03() {
+direct_product_does_not_propagate_component_equalities() {
   Variable A(0);
 
   Product dp(3);
@@ -85,7 +85,7 @@ test03() {
 
 // Check emptiness is not propagated between components
 bool
-test04() {
+direct_product_does_not_propagate_component_emptiness() {
   Variable A(0);
 
   Product dp(3);
@@ -108,8 +108,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(default_direct_product_is_zero_dimensional_universe);
+  DO_TEST(construct_empty_direct_product);
+  DO_TEST(direct_product_does_not_propagate_component_equalities);
+  DO_TEST(direct_product_does_not_propagate_component_emptiness);
 END_MAIN

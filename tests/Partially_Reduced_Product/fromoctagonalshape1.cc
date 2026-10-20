@@ -33,7 +33,7 @@ namespace {
 
 // Product(os).
 bool
-test01() {
+octagon_conversion_preserves_sum_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -59,5 +59,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(octagon_conversion_preserves_sum_lower_bound);
 END_MAIN

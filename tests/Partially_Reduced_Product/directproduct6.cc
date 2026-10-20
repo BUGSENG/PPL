@@ -63,7 +63,7 @@ namespace {
 
 // Empty.
 bool
-test01() {
+direct_product_empty_product_bounds_constant_expression() {
   Product dp(7, EMPTY);
 
   bool ok = (dp.bounds_from_above(Linear_Expression(0))
@@ -77,7 +77,7 @@ test01() {
 
 // Zero dimension empty.
 bool
-test02() {
+direct_product_zero_dimensional_empty_product_bounds_constant_expression() {
   Product dp(0, EMPTY);
 
   bool ok = (dp.bounds_from_above(Linear_Expression(3))
@@ -91,7 +91,7 @@ test02() {
 
 // Zero dimension universe.
 bool
-test03() {
+direct_product_zero_dimensional_universe_bounds_constant_expression() {
   Product dp(0);
 
   bool ok = (dp.bounds_from_above(Linear_Expression(1))
@@ -105,7 +105,7 @@ test03() {
 
 // Point.
 bool
-test04() {
+direct_product_rational_singleton_product_bounds_linear_form() {
   Variable A(0);
   Variable B(1);
 
@@ -125,7 +125,7 @@ test04() {
 
 // only one component is bounded.
 bool
-test05() {
+direct_product_one_bounded_component_bounds_shared_linear_form() {
   Variable A(0);
   Variable B(1);
 
@@ -153,7 +153,7 @@ test05() {
 
 // Line and neither component is bounded.
 bool
-test06() {
+direct_product_line_product_leaves_varying_linear_form_unbounded() {
   Variable A(0);
   Variable B(1);
 
@@ -173,7 +173,7 @@ test06() {
 
 // Empty. maximize() and minimize()
 bool
-test07() {
+direct_product_empty_product_has_no_extrema() {
   Product dp(7, EMPTY);
 
   Coefficient extr_n;
@@ -190,7 +190,7 @@ test07() {
 
 // Zero dimension empty.
 bool
-test08() {
+direct_product_zero_dimensional_empty_product_has_no_extrema() {
   Product dp(0, EMPTY);
 
   Coefficient extr_n;
@@ -209,7 +209,7 @@ test08() {
 
 // Zero dimension universe.
 bool
-test09() {
+direct_product_zero_dimensional_universe_has_constant_extrema() {
   Product dp(0);
 
   Coefficient extr_n, extr_d;
@@ -227,7 +227,7 @@ test09() {
 
 // Point.
 bool
-test10() {
+direct_product_rational_singleton_product_has_exact_extrema_and_witnesses() {
   Variable A(0);
   Variable B(1);
 
@@ -267,7 +267,7 @@ test10() {
 
 // only one component is bounded.
 bool
-test11() {
+direct_product_componentwise_extrema_select_tighter_available_component() {
   Variable A(0);
   Variable B(1);
 
@@ -313,7 +313,7 @@ test11() {
 
 // Line and neither component is bounded.
 bool
-test12() {
+direct_product_line_product_has_no_finite_extrema() {
   Variable A(0);
   Variable B(1);
 
@@ -344,7 +344,7 @@ test12() {
 
 // only one component is strictly bounded.
 bool
-test13() {
+direct_product_componentwise_extrema_of_strict_difference_interval() {
   Variable A(0);
   Variable B(1);
 
@@ -402,7 +402,7 @@ test13() {
 #if !Box_Class
 // Non-empty product. bounded_affine_image/3
 bool
-test14() {
+direct_product_bounded_affine_image_preserves_product_frame() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -435,7 +435,7 @@ test14() {
 
 // Empty product component. bounded_affine_image/3
 bool
-test15() {
+direct_product_bounded_affine_image_preserves_empty_product_component() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -462,7 +462,7 @@ test15() {
 
 // Non-empty product. bounded_affine_preimage/3
 bool
-test16() {
+direct_product_bounded_affine_preimage_preserves_product_frame() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -495,7 +495,7 @@ test16() {
 
 // Empty product. bounded_affine_preimage/3
 bool
-test17() {
+direct_product_bounded_affine_preimage_preserves_empty_product() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -527,7 +527,7 @@ typedef Domain_Product<NNC_Polyhedron, Grid>::Direct_Product NNCPoly_Grid;
 
 // TBox_Grid(nnc_polyhedron, POLYNOMIAL_COMPLEXITY).
 bool
-test18() {
+direct_product_polynomial_polyhedron_conversion_matches_box_grid_product() {
   Variable x(0);
   Variable y(1);
 
@@ -559,7 +559,7 @@ test18() {
 
 // Copy constructor.
 bool
-test19() {
+direct_product_complexity_limited_copy_preserves_polyhedron_grid_product() {
   Variable A(0);
 
   const Constraint_System cs(A >= 0);
@@ -586,7 +586,7 @@ test19() {
 
 // Constructing an NNCPoly_Grid from a TBox_Grid.
 bool
-test20() {
+direct_product_convert_box_grid_product_to_polyhedron_grid_product() {
   Variable A(0);
 
   const Constraint_System cs(A >= 0);
@@ -616,7 +616,7 @@ test20() {
 
 // Constructing an NNCPoly_Grid from a Grid_TBox.
 bool
-test21() {
+direct_product_convert_reversed_grid_box_product_to_polyhedron_grid_product() {
   Variable A(0);
 
   const Constraint_System cs(A >= 0);
@@ -646,7 +646,7 @@ test21() {
 
 // Attempt to construct a product with too many dimensions.
 bool
-test22() {
+direct_product_rejects_dimension_capacity_overflow() {
   try {
     // This is an invalid use of the constructor of a product:
     // it is illegal to (try to) build a product with a dimensions
@@ -668,28 +668,28 @@ test22() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST(direct_product_empty_product_bounds_constant_expression);
+  DO_TEST(direct_product_zero_dimensional_empty_product_bounds_constant_expression);
+  DO_TEST(direct_product_zero_dimensional_universe_bounds_constant_expression);
+  DO_TEST(direct_product_rational_singleton_product_bounds_linear_form);
+  DO_TEST(direct_product_one_bounded_component_bounds_shared_linear_form);
+  DO_TEST(direct_product_line_product_leaves_varying_linear_form_unbounded);
+  DO_TEST(direct_product_empty_product_has_no_extrema);
+  DO_TEST(direct_product_zero_dimensional_empty_product_has_no_extrema);
+  DO_TEST(direct_product_zero_dimensional_universe_has_constant_extrema);
+  DO_TEST(direct_product_rational_singleton_product_has_exact_extrema_and_witnesses);
+  DO_TEST(direct_product_componentwise_extrema_select_tighter_available_component);
+  DO_TEST(direct_product_line_product_has_no_finite_extrema);
+  DO_TEST(direct_product_componentwise_extrema_of_strict_difference_interval);
 #if !Box_Class
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
+  DO_TEST(direct_product_bounded_affine_image_preserves_product_frame);
+  DO_TEST(direct_product_bounded_affine_image_preserves_empty_product_component);
+  DO_TEST(direct_product_bounded_affine_preimage_preserves_product_frame);
+  DO_TEST(direct_product_bounded_affine_preimage_preserves_empty_product);
 #endif
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
+  DO_TEST(direct_product_polynomial_polyhedron_conversion_matches_box_grid_product);
+  DO_TEST(direct_product_complexity_limited_copy_preserves_polyhedron_grid_product);
+  DO_TEST(direct_product_convert_box_grid_product_to_polyhedron_grid_product);
+  DO_TEST(direct_product_convert_reversed_grid_box_product_to_polyhedron_grid_product);
+  DO_TEST(direct_product_rejects_dimension_capacity_overflow);
 END_MAIN

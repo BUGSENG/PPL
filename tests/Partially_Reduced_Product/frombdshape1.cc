@@ -33,7 +33,7 @@ namespace {
 
 // Product(bds).
 bool
-test01() {
+bounded_difference_shape_conversion_preserves_product_relation() {
   Variable A(0);
   Variable B(1);
 
@@ -59,5 +59,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(bounded_difference_shape_conversion_preserves_product_relation);
 END_MAIN

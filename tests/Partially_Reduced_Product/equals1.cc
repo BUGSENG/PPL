@@ -32,7 +32,7 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 bool
-test01() {
+copied_product_preserves_bounds_and_modular_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -53,7 +53,7 @@ test01() {
 }
 
 bool
-test02() {
+bounded_modular_product_differs_from_universe() {
   Variable A(0);
   Variable B(1);
 
@@ -76,6 +76,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(copied_product_preserves_bounds_and_modular_equality);
+  DO_TEST(bounded_modular_product_differs_from_universe);
 END_MAIN

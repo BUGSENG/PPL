@@ -32,7 +32,7 @@ namespace {
 
 // is_empty() where both domain objects have points.
 bool
-test01() {
+consistent_nonempty_components_give_nonempty_product() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -51,7 +51,7 @@ test01() {
 
 // is_empty() where one domain object is empty.
 bool
-test02() {
+inconsistent_grid_component_makes_product_empty() {
   Variable A(0);
 
   Product prp(3);
@@ -69,7 +69,7 @@ test02() {
 
 // is_empty() where both domain objects are empty.
 bool
-test03() {
+inconsistent_shared_equalities_make_product_empty() {
   Variable A(0);
 
   Product prp(3);
@@ -87,7 +87,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(consistent_nonempty_components_give_nonempty_product);
+  DO_TEST(inconsistent_grid_component_makes_product_empty);
+  DO_TEST(inconsistent_shared_equalities_make_product_empty);
 END_MAIN

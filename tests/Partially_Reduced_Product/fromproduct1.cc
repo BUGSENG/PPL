@@ -34,7 +34,7 @@ namespace {
 
 // Copy constructor.
 bool
-test01() {
+copy_direct_product_preserves_relational_equality() {
   Variable A(0);
   Variable C(2);
 
@@ -52,7 +52,7 @@ test01() {
 }
 
 bool
-test02() {
+convert_direct_product_to_constraints_reduced_product() {
   Variable A(0);
   Variable C(2);
 
@@ -77,7 +77,7 @@ typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product NNCPoly_Grid;
 
 // Copy constructor.
 bool
-test03() {
+complexity_limited_product_copy_preserves_bounds() {
   Variable A(0);
 
   const Constraint_System cs(A >= 0);
@@ -104,7 +104,7 @@ test03() {
 
 // Constructing an NNCPoly_Grid from a TBox_Grid.
 bool
-test04() {
+convert_box_grid_product_to_polyhedron_grid() {
   Variable A(0);
 
   const Constraint_System cs(A >= 0);
@@ -134,7 +134,7 @@ test04() {
 
 // Constructing an NNCPoly_Grid from a Grid_TBox.
 bool
-test05() {
+convert_reversed_grid_box_product_to_polyhedron_grid() {
   Variable A(0);
 
   const Constraint_System cs(A >= 0);
@@ -169,9 +169,9 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(copy_direct_product_preserves_relational_equality);
+  DO_TEST(convert_direct_product_to_constraints_reduced_product);
+  DO_TEST(complexity_limited_product_copy_preserves_bounds);
+  DO_TEST(convert_box_grid_product_to_polyhedron_grid);
+  DO_TEST(convert_reversed_grid_box_product_to_polyhedron_grid);
 END_MAIN

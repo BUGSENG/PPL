@@ -61,7 +61,7 @@ namespace {
 // The initial product is empty with 1 space dimension
 // and this dimension is removed.
 bool
-test01() {
+remove_last_dimension_from_empty_reduced_products() {
   Variable A(0);
 
   SProduct sp1(1);
@@ -109,7 +109,7 @@ test01() {
 // upper_bound_assign(cp2)
 // The first product is empty and the second a single point in 1D
 bool
-test02() {
+join_empty_products_with_singleton_preserves_invariants() {
   Variable A(0);
 
   SProduct sp1(1);
@@ -149,7 +149,7 @@ test02() {
 
 // refine_with_constraints() and refine_with_congruences()
 bool
-test03() {
+individual_constraint_and_congruence_refinements_match_literal_product() {
   Variable A(0);
   Variable B(1);
 
@@ -211,7 +211,7 @@ test03() {
 
 // refine_with_constraints() and refine_with_congruences()
 bool
-test04() {
+system_constraint_and_congruence_refinements_match_literal_product() {
   Variable A(0);
   Variable B(1);
 
@@ -270,8 +270,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(remove_last_dimension_from_empty_reduced_products);
+  DO_TEST(join_empty_products_with_singleton_preserves_invariants);
+  DO_TEST(individual_constraint_and_congruence_refinements_match_literal_product);
+  DO_TEST(system_constraint_and_congruence_refinements_match_literal_product);
 END_MAIN

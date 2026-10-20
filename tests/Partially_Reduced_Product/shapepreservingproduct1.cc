@@ -35,7 +35,7 @@ namespace {
 // Shape_Preserving_Reduction with non-strict constraints and
 // equality found. Positive coefficients.
 bool
-test01() {
+shape_preserving_reduction_finds_unique_positive_residue() {
   Variable A(0);
   Variable B(1);
 
@@ -63,7 +63,7 @@ test01() {
 // Shape_Preserving_Reduction with non-strict constraints and
 // constraints tightened. Negative coefficients.
 bool
-test02() {
+shape_preserving_reduction_tightens_negative_rational_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -90,7 +90,7 @@ test02() {
 
 // Shape_Preserving_Reduction with strict bounds.
 bool
-test03() {
+shape_preserving_reduction_tightens_strict_interval() {
   Variable A(0);
   Variable B(1);
 
@@ -118,7 +118,7 @@ test03() {
 // Shape_Preserving_Reduction where an equality is found, not found
 // by the congruences reduction.
 bool
-test04() {
+shape_preserving_reduction_finds_relational_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -149,7 +149,7 @@ test04() {
 // Inside (-2, 3) the extreme points are -1 and 2.  Shape-preserving
 // reduction tightens the interval to those bounds and retains the grid.
 bool
-test05() {
+shape_preserving_reduction_uses_extreme_grid_hyperplanes() {
   Variable A(0);
   SHPProduct shpp(1);
   shpp.refine_with_constraint(A > -2);
@@ -179,7 +179,7 @@ test05() {
 // Both components are nonempty, but no even integer lies strictly
 // between 0 and 2.  Congruence reduction must empty both components.
 bool
-test06() {
+shape_preserving_reduction_propagates_empty_intersection() {
   Variable A(0);
   Poly poly(2);
   poly.add_constraint(A > 0);
@@ -202,7 +202,7 @@ test06() {
 // A nonconstant expression has no discrete frequency in the universe
 // grid.  It cannot tighten this halfspace, so both components stay as is.
 bool
-test07() {
+universe_grid_frequency_cannot_tighten_halfspace() {
   Variable A(0);
   Variable B(1);
   Poly known_poly(2);
@@ -398,13 +398,13 @@ affine_update_and_single_level_history() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(shape_preserving_reduction_finds_unique_positive_residue);
+  DO_TEST(shape_preserving_reduction_tightens_negative_rational_bounds);
+  DO_TEST(shape_preserving_reduction_tightens_strict_interval);
+  DO_TEST(shape_preserving_reduction_finds_relational_equality);
+  DO_TEST(shape_preserving_reduction_uses_extreme_grid_hyperplanes);
+  DO_TEST(shape_preserving_reduction_propagates_empty_intersection);
+  DO_TEST(universe_grid_frequency_cannot_tighten_halfspace);
   DO_TEST(correlated_rational_strip);
   DO_TEST(oblique_signed_facets);
   DO_TEST(derived_sum_equality);

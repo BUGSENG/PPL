@@ -30,7 +30,7 @@ namespace {
 
 // affine_image()
 bool
-test01() {
+affine_image_preserves_product_bounds_and_modular_information() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -58,7 +58,7 @@ test01() {
 
 // affine_preimage()
 bool
-test02() {
+affine_preimage_preserves_product_coupling_and_integrality() {
   Variable A(0);
   Variable B(1);
 
@@ -82,6 +82,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(affine_image_preserves_product_bounds_and_modular_information);
+  DO_TEST(affine_preimage_preserves_product_coupling_and_integrality);
 END_MAIN

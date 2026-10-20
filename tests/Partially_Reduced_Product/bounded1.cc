@@ -32,7 +32,7 @@ namespace {
 
 // is_bounded().
 bool
-test01() {
+coordinate_equalities_make_product_bounded() {
   Variable A(0);
   Variable B(1);
 
@@ -52,5 +52,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(coordinate_equalities_make_product_bounded);
 END_MAIN

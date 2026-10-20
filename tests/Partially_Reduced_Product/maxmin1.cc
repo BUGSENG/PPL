@@ -31,7 +31,7 @@ namespace {
 
 // Empty. maximize() and minimize()
 bool
-test01() {
+empty_product_has_no_extrema() {
   Product prp(7, EMPTY);
 
   Coefficient extr_n;
@@ -48,7 +48,7 @@ test01() {
 
 // Zero dimension empty.
 bool
-test02() {
+zero_dimensional_empty_product_has_no_extrema() {
   Product prp(0, EMPTY);
 
   Coefficient extr_n;
@@ -67,7 +67,7 @@ test02() {
 
 // Zero dimension universe.
 bool
-test03() {
+zero_dimensional_universe_has_constant_extrema() {
   Product prp(0);
 
   Coefficient extr_n, extr_d;
@@ -85,7 +85,7 @@ test03() {
 
 // Point.
 bool
-test04() {
+rational_singleton_product_has_exact_extrema_and_witnesses() {
   Variable A(0);
   Variable B(1);
 
@@ -126,7 +126,7 @@ test04() {
 
 // only one component is bounded.
 bool
-test05() {
+single_bounded_component_supplies_product_extrema() {
   Variable A(0);
   Variable B(1);
 
@@ -166,7 +166,7 @@ test05() {
 
 // Line and neither component is bounded.
 bool
-test06() {
+free_coordinate_line_makes_product_objective_unbounded() {
   Variable A(0);
   Variable B(1);
 
@@ -197,7 +197,7 @@ test06() {
 
 // only one component is strictly bounded.
 bool
-test07() {
+strict_component_endpoints_are_not_attained() {
   Variable A(0);
   Variable B(1);
 
@@ -288,7 +288,7 @@ check_band(const NNC_Polyhedron& band, bool attained) {
 }
 
 bool
-test08() {
+tighter_polyhedron_bounds_override_looser_box_bounds() {
   Variable A(0);
   Variable B(1);
   NNC_Polyhedron band(2);
@@ -322,7 +322,7 @@ check_interval(const NNC_Polyhedron& interval,
 // A closed component and an NNC component give equal numerical bounds.
 // An open endpoint excludes attainment, whichever component comes first.
 bool
-test09() {
+equal_numerical_bounds_preserve_open_endpoint_nonattainment() {
   Variable A(0);
   typedef Domain_Product<C_Polyhedron, NNC_Polyhedron>
     ::Direct_Product Closed_Open;
@@ -360,7 +360,7 @@ check_no_extrema(const P& prp) {
 
 // Both empty and unbounded inputs leave every output argument untouched.
 bool
-test10() {
+failed_extrema_leave_all_output_arguments_untouched() {
   typedef Domain_Product<Rational_Box, NNC_Polyhedron>
     ::Constraints_Product Box_Poly;
   typedef Domain_Product<NNC_Polyhedron, Rational_Box>
@@ -398,7 +398,7 @@ check_component_bound() {
 }
 
 bool
-test11() {
+componentwise_grid_polyhedron_bound_can_exceed_intersection_optimum() {
   typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product Poly_Grid;
   typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product Grid_Poly;
   return check_component_bound<Poly_Grid>()
@@ -409,15 +409,15 @@ test11() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(empty_product_has_no_extrema);
+  DO_TEST(zero_dimensional_empty_product_has_no_extrema);
+  DO_TEST(zero_dimensional_universe_has_constant_extrema);
+  DO_TEST(rational_singleton_product_has_exact_extrema_and_witnesses);
+  DO_TEST(single_bounded_component_supplies_product_extrema);
+  DO_TEST(free_coordinate_line_makes_product_objective_unbounded);
+  DO_TEST(strict_component_endpoints_are_not_attained);
+  DO_TEST(tighter_polyhedron_bounds_override_looser_box_bounds);
+  DO_TEST(equal_numerical_bounds_preserve_open_endpoint_nonattainment);
+  DO_TEST(failed_extrema_leave_all_output_arguments_untouched);
+  DO_TEST(componentwise_grid_polyhedron_bound_can_exceed_intersection_optimum);
 END_MAIN

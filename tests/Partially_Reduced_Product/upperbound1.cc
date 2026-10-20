@@ -31,7 +31,7 @@ namespace {
 
 // upper_bound_assign(prp2)
 bool
-test01() {
+product_join_combines_coordinate_bounds_and_period() {
   Variable A(0);
   Variable B(1);
 
@@ -62,7 +62,7 @@ test01() {
 // upper_bound_assign(cp2)
 // The first product is empty and the second a single point in 1D
 bool
-test02() {
+joining_latent_empty_product_with_singleton_returns_singleton() {
   Variable A(0);
 
   Product prp1(1);
@@ -91,7 +91,7 @@ test02() {
 
 // upper_bound_assign_if_exact()
 bool
-test03() {
+exact_product_join_preserves_shared_coordinate_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -119,7 +119,7 @@ test03() {
 
 // upper_bound_assign_if_exact()
 bool
-test04() {
+exact_product_join_handles_reduced_empty_components() {
   Variable A(0);
   Variable B(1);
 
@@ -479,10 +479,10 @@ componentwise_exact_join() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(product_join_combines_coordinate_bounds_and_period);
+  DO_TEST(joining_latent_empty_product_with_singleton_returns_singleton);
+  DO_TEST(exact_product_join_preserves_shared_coordinate_equality);
+  DO_TEST(exact_product_join_handles_reduced_empty_components);
   DO_TEST(diamond_join_reduction_state);
   DO_TEST(checkerboard_join_reduction_state);
   DO_TEST(inexact_join_preserves_inputs);

@@ -46,7 +46,7 @@ namespace {
 
 // relation_with a generator
 bool
-test01() {
+product_generator_relation_distinguishes_nonmember_point() {
   Variable A(0);
   Variable B(1);
 
@@ -90,7 +90,7 @@ test01() {
 
 // Empty smash product; relation_with a constraint.
 bool
-test02() {
+empty_smash_product_has_vacuous_constraint_relations() {
   Variable A(0);
   Variable B(1);
 
@@ -116,7 +116,7 @@ test02() {
 
 // Empty constraints product; relation_with a constraint.
 bool
-test03() {
+empty_constraints_product_has_vacuous_constraint_relations() {
   Variable A(0);
   Variable B(1);
 
@@ -142,7 +142,7 @@ test03() {
 
 // Non-empty smash product; relation_with a constraint.
 bool
-test04() {
+nonempty_smash_product_classifies_relational_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -177,7 +177,7 @@ test04() {
 
 // A non-empty constraints product; relation_with a constraint.
 bool
-test05() {
+nonempty_constraints_product_classifies_relational_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -213,7 +213,7 @@ test05() {
 
 // Non-empty smash product; relation_with a congruence.
 bool
-test06() {
+nonempty_smash_product_classifies_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -255,7 +255,7 @@ test06() {
 
 // A non-empty constraints product; relation_with a congruence.
 bool
-test07() {
+nonempty_constraints_product_classifies_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -298,7 +298,7 @@ test07() {
 
 // Smash product; bounds_from_above() and bounds_from_below() when bounded.
 bool
-test08() {
+smash_product_bounds_fixed_linear_form() {
   Variable A(0);
   Variable B(1);
 
@@ -320,7 +320,7 @@ test08() {
 // Constraints product; bounds_from_above() and bounds_from_below()
 // when bounded.
 bool
-  test09() {
+  constraints_product_bounds_fixed_linear_form() {
   Variable A(0);
   Variable B(1);
 
@@ -342,7 +342,7 @@ bool
 // Smash product; bounds_from_above() and bounds_from_below()
 // when not bounded.
 bool
-test10() {
+smash_product_free_coordinate_leaves_form_unbounded() {
   Variable A(0);
   Variable B(1);
 
@@ -365,7 +365,7 @@ test10() {
 // Constraints product; bounds_from_above() and bounds_from_below()
 // when it is not bounded.
 bool
-test11() {
+smash_product_has_no_upper_or_lower_bound_for_difference_form() {
   Variable A(0);
   Variable B(1);
 
@@ -387,7 +387,7 @@ test11() {
 
 // Smash product; maximize() and minimize() when bounded.
 bool
-test12() {
+smash_product_extrema_follow_coupled_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -427,7 +427,7 @@ test12() {
 
 // Constraints product; maximize() and minimize() when bounded.
 bool
-test13() {
+constraints_product_extrema_detect_later_incompatible_residue() {
   Variable A(0);
   Variable B(1);
 
@@ -480,7 +480,7 @@ test13() {
 // Smash and constraints product; maximize() and minimize()
 // when not bounded.
 bool
-test14() {
+both_product_policies_reject_unbounded_objective() {
   Variable A(0);
   Variable B(1);
 
@@ -525,7 +525,7 @@ test14() {
 
 // Smash product; bounded_affine_image/3
 bool
-test15() {
+smash_product_bounded_affine_image_preserves_sum_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -556,7 +556,7 @@ test15() {
 
 // Constraints product; bounded_affine_image/3.
 bool
-test16() {
+constraints_product_bounded_affine_image_preserves_sum_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -589,7 +589,7 @@ test16() {
 
 // Smash product; bounded_affine_preimage/3.
 bool
-test17() {
+smash_product_bounded_affine_preimage_preserves_frame() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -622,7 +622,7 @@ test17() {
 
 // Constraints product; bounded_affine_preimage/3.
 bool
-test18() {
+constraints_product_bounded_affine_preimage_preserves_frame() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -657,7 +657,7 @@ test18() {
 
 // concatenate_assign()
 bool
-test19() {
+smash_concatenation_propagates_unreduced_empty_operand() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -691,7 +691,7 @@ test19() {
 }
 
 bool
-test20() {
+constraints_concatenation_handles_unreduced_operand() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -731,24 +731,24 @@ test20() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(product_generator_relation_distinguishes_nonmember_point);
+  DO_TEST(empty_smash_product_has_vacuous_constraint_relations);
+  DO_TEST(empty_constraints_product_has_vacuous_constraint_relations);
+  DO_TEST(nonempty_smash_product_classifies_relational_constraints);
+  DO_TEST(nonempty_constraints_product_classifies_relational_constraints);
+  DO_TEST(nonempty_smash_product_classifies_congruences);
+  DO_TEST(nonempty_constraints_product_classifies_congruences);
+  DO_TEST(smash_product_bounds_fixed_linear_form);
+  DO_TEST(constraints_product_bounds_fixed_linear_form);
+  DO_TEST(smash_product_free_coordinate_leaves_form_unbounded);
+  DO_TEST(smash_product_has_no_upper_or_lower_bound_for_difference_form);
+  DO_TEST(smash_product_extrema_follow_coupled_equality);
+  DO_TEST(constraints_product_extrema_detect_later_incompatible_residue);
+  DO_TEST(both_product_policies_reject_unbounded_objective);
+  DO_TEST(smash_product_bounded_affine_image_preserves_sum_bound);
+  DO_TEST(constraints_product_bounded_affine_image_preserves_sum_bound);
+  DO_TEST(smash_product_bounded_affine_preimage_preserves_frame);
+  DO_TEST(constraints_product_bounded_affine_preimage_preserves_frame);
+  DO_TEST(smash_concatenation_propagates_unreduced_empty_operand);
+  DO_TEST(constraints_concatenation_handles_unreduced_operand);
 END_MAIN

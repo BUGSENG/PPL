@@ -60,7 +60,7 @@ namespace {
 
 // space_dimension()
 bool
-test01() {
+direct_product_reports_ambient_dimension() {
   Variable A(0);
   Variable E(4);
 
@@ -84,7 +84,7 @@ test01() {
 
 // affine_dimension()
 bool
-test02() {
+direct_product_affine_dimension_tracks_component_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -134,7 +134,7 @@ test02() {
 
 // contains()
 bool
-test03() {
+direct_product_containment_combines_bounds_and_periods() {
   Variable A(0);
 
   Product dp1(1);
@@ -166,7 +166,7 @@ test03() {
 
 // strictly_contains()
 bool
-test04() {
+direct_product_strict_containment_distinguishes_equality() {
   Variable A(0);
 
   Product dp1(1);
@@ -198,7 +198,7 @@ test04() {
 
 // intersection_assign()
 bool
-test05() {
+direct_product_intersection_combines_component_refinements() {
   Variable A(0);
   Variable B(1);
 
@@ -256,7 +256,7 @@ test05() {
 
 // upper_bound_assign(dp2)
 bool
-test06() {
+direct_product_join_combines_coordinate_bound_and_period() {
   Variable A(0);
   Variable B(1);
 
@@ -286,7 +286,7 @@ test06() {
 
 // upper_bound_assign_if_exact()
 bool
-test07() {
+exact_direct_product_join_preserves_shared_coordinate_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -314,7 +314,7 @@ test07() {
 
 // difference_assign()
 bool
-test08() {
+direct_product_difference_refines_difference_period() {
   Variable A(0);
   Variable B(1);
 
@@ -344,7 +344,7 @@ test08() {
 
 // add_space_dimensions_and_embed()
 bool
-test09() {
+embed_direct_product_dimensions_as_free_coordinates() {
   Variable A(0);
   Variable B(1);
 
@@ -368,7 +368,7 @@ test09() {
 
 // add_space_dimensions_and_project()
 bool
-test10() {
+project_new_direct_product_dimensions_to_zero() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -394,7 +394,7 @@ test10() {
 
 // concatenate_assign()
 bool
-test11() {
+concatenate_direct_product_coordinate_frames() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -428,7 +428,7 @@ test11() {
 
 // remove_space_dimensions()
 bool
-test12() {
+remove_selected_direct_product_coordinates() {
   Variable A(0);
   Variable C(2);
   Variable D(3);
@@ -458,7 +458,7 @@ test12() {
 
 // remove_higher_space_dimensions()
 bool
-test13() {
+remove_higher_direct_product_coordinates() {
   Variable A(0);
   Variable C(2);
   Variable D(3);
@@ -484,7 +484,7 @@ test13() {
 
 // map_space_dimensions()
 bool
-test14() {
+map_direct_product_coordinates_preserves_coupled_period() {
   Variable A(0);
   Variable B(1);
 
@@ -512,7 +512,7 @@ test14() {
 
 // expand_space_dimension()
 bool
-  test15() {
+  expand_direct_product_coordinate_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -540,7 +540,7 @@ bool
 
 // fold_space_dimensions()
 bool
-test16() {
+fold_direct_product_coordinate_bounds_and_periods() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -574,7 +574,7 @@ test16() {
 
 // time_elapse_assign(y)
 bool
-test17() {
+direct_product_time_elapse_preserves_remaining_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -615,7 +615,7 @@ test17() {
 
 // topological_closure_assign
 bool
-test18() {
+direct_product_closure_closes_strict_polyhedral_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -646,7 +646,7 @@ test18() {
 
 // widening_assign
 bool
-test19() {
+direct_product_widening_keeps_stable_coordinate_period() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -695,27 +695,27 @@ test19() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(direct_product_reports_ambient_dimension);
+  DO_TEST(direct_product_affine_dimension_tracks_component_equalities);
+  DO_TEST(direct_product_containment_combines_bounds_and_periods);
+  DO_TEST(direct_product_strict_containment_distinguishes_equality);
+  DO_TEST(direct_product_intersection_combines_component_refinements);
+  DO_TEST(direct_product_join_combines_coordinate_bound_and_period);
 #if C_Poly_Class
-  DO_TEST_F8A(test07);
+  DO_TEST_F8A(exact_direct_product_join_preserves_shared_coordinate_equality);
 #else
-  DO_TEST(test07);
+  DO_TEST(exact_direct_product_join_preserves_shared_coordinate_equality);
 #endif
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST_F8(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
+  DO_TEST(direct_product_difference_refines_difference_period);
+  DO_TEST(embed_direct_product_dimensions_as_free_coordinates);
+  DO_TEST(project_new_direct_product_dimensions_to_zero);
+  DO_TEST(concatenate_direct_product_coordinate_frames);
+  DO_TEST(remove_selected_direct_product_coordinates);
+  DO_TEST(remove_higher_direct_product_coordinates);
+  DO_TEST(map_direct_product_coordinates_preserves_coupled_period);
+  DO_TEST(expand_direct_product_coordinate_constraints);
+  DO_TEST(fold_direct_product_coordinate_bounds_and_periods);
+  DO_TEST_F8(direct_product_time_elapse_preserves_remaining_lower_bound);
+  DO_TEST(direct_product_closure_closes_strict_polyhedral_bounds);
+  DO_TEST(direct_product_widening_keeps_stable_coordinate_period);
 END_MAIN

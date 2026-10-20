@@ -33,7 +33,7 @@ namespace {
 
 // Product(grid).
 bool
-test01() {
+grid_conversion_preserves_integral_coordinate() {
   Variable A(0);
 
   const Congruence_System cgs(A %= 0);
@@ -56,5 +56,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(grid_conversion_preserves_integral_coordinate);
 END_MAIN

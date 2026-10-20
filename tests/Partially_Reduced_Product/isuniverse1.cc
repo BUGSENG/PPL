@@ -32,7 +32,7 @@ namespace {
 
 // is_universe() where both domain objects are empty.
 bool
-test01() {
+empty_product_is_not_universe() {
   Product prp(3, EMPTY);
 
   bool ok = !prp.is_universe();
@@ -45,7 +45,7 @@ test01() {
 
 // is_universe() where one domain object is universe.
 bool
-test02() {
+inconsistent_grid_component_prevents_universe_product() {
   Variable A(0);
 
   Product prp(3);
@@ -62,7 +62,7 @@ test02() {
 
 // is_universe() where both domain objects are universe.
 bool
-test03() {
+universe_components_give_universe_product() {
   Product prp(3);
 
   bool ok = prp.is_universe();
@@ -76,7 +76,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(empty_product_is_not_universe);
+  DO_TEST(inconsistent_grid_component_prevents_universe_product);
+  DO_TEST(universe_components_give_universe_product);
 END_MAIN

@@ -33,7 +33,7 @@ namespace {
 
 // relation_with a generator
 bool
-test01() {
+universe_product_subsumes_generator() {
   Variable A(0);
   Variable B(1);
 
@@ -51,7 +51,7 @@ test01() {
 
 // relation_with a constraint
 bool
-test02() {
+universe_product_constraint_relation_is_conservative() {
   Variable A(0);
   Variable B(1);
 
@@ -69,7 +69,7 @@ test02() {
 
 // Empty product; relation_with a constraint.
 bool
-test03() {
+incompatible_component_equalities_constraint_relations() {
   Variable A(0);
   Variable B(1);
 
@@ -94,7 +94,7 @@ test03() {
 
 // A product in 3D; relation_with a constraint.
 bool
-test04() {
+three_dimensional_product_constraint_relations() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -145,7 +145,7 @@ test04() {
 
 // A product where the components strictly intersect the constraint.
 bool
-test05() {
+strict_component_constraint_intersections_remain_conservative() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -179,7 +179,7 @@ test05() {
 
 // relation_with a congruence
 bool
-test06() {
+universe_product_congruence_relation_is_conservative() {
   Variable A(0);
   Variable B(1);
 
@@ -199,7 +199,7 @@ test06() {
 
 // Empty product; relation_with a congruence.
 bool
-test07() {
+incompatible_component_equalities_congruence_relations() {
   Variable A(0);
   Variable B(1);
 
@@ -221,7 +221,7 @@ test07() {
 
 // A product in 3D; relation_with a congruence.
 bool
-test08() {
+three_dimensional_product_congruence_relations() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -273,7 +273,7 @@ test08() {
 
 // A product where the components strictly intersect the congruence.
 bool
-test09() {
+strict_component_congruence_intersections_remain_conservative() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -522,15 +522,15 @@ relation_queries_after_affine_updates() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(universe_product_subsumes_generator);
+  DO_TEST(universe_product_constraint_relation_is_conservative);
+  DO_TEST(incompatible_component_equalities_constraint_relations);
+  DO_TEST(three_dimensional_product_constraint_relations);
+  DO_TEST(strict_component_constraint_intersections_remain_conservative);
+  DO_TEST(universe_product_congruence_relation_is_conservative);
+  DO_TEST(incompatible_component_equalities_congruence_relations);
+  DO_TEST(three_dimensional_product_congruence_relations);
+  DO_TEST(strict_component_congruence_intersections_remain_conservative);
   DO_TEST(lattice_points_and_open_halfspace);
   DO_TEST(directional_generator_certificates);
   DO_TEST(rational_closure_point_certificates);

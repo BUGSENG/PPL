@@ -38,7 +38,7 @@ namespace {
 
 // Universe.
 bool
-test01() {
+roundtrip_universe_direct_product() {
   const char* my_file = "ascii_dump_load1.dat";
 
   No_Reduction_Product dp1(3);
@@ -60,7 +60,7 @@ test01() {
 
 // Congruence.
 bool
-test02() {
+roundtrip_direct_product_with_congruence() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
 
@@ -84,7 +84,7 @@ test02() {
 
 // Constraint.
 bool
-test03() {
+roundtrip_direct_product_with_strict_constraint() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
 
@@ -108,7 +108,7 @@ test03() {
 
 // Congruence and constraint.
 bool
-test04() {
+roundtrip_direct_product_with_constraint_and_congruence() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
   Variable B(1);
@@ -134,7 +134,7 @@ test04() {
 
 // Many dimensions.
 bool
-test05() {
+roundtrip_multidimensional_relational_direct_product() {
   const char* my_file = "ascii_dump_load1.dat";
   Variable A(0);
   Variable B(1);
@@ -162,7 +162,7 @@ test05() {
 
 // Empty.
 bool
-test06() {
+roundtrip_empty_direct_product() {
   const char* my_file = "ascii_dump_load1.dat";
 
   No_Reduction_Product dp1(7, EMPTY);
@@ -184,7 +184,7 @@ test06() {
 
 // Zero-dimension empty.
 bool
-test07() {
+roundtrip_zero_dimensional_empty_direct_product() {
   const char* my_file = "ascii_dump_load1.dat";
 
   No_Reduction_Product dp1(0, EMPTY);
@@ -206,7 +206,7 @@ test07() {
 
 // Zero-dimension universe.
 bool
-test08() {
+roundtrip_zero_dimensional_universe_direct_product() {
   const char* my_file = "ascii_dump_load1.dat";
 
   No_Reduction_Product dp1(0);
@@ -462,14 +462,14 @@ product_second_component_load_rejections() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(roundtrip_universe_direct_product);
+  DO_TEST(roundtrip_direct_product_with_congruence);
+  DO_TEST(roundtrip_direct_product_with_strict_constraint);
+  DO_TEST(roundtrip_direct_product_with_constraint_and_congruence);
+  DO_TEST(roundtrip_multidimensional_relational_direct_product);
+  DO_TEST(roundtrip_empty_direct_product);
+  DO_TEST(roundtrip_zero_dimensional_empty_direct_product);
+  DO_TEST(roundtrip_zero_dimensional_universe_direct_product);
   DO_TEST(fractional_lattice_strip_roundtrip);
   DO_TEST(reversed_fractional_lattice_strip_roundtrip);
   DO_TEST(loaded_product_cut_and_phase_history);

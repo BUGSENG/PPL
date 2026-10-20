@@ -40,11 +40,11 @@ typedef Domain_Product<Grid, Poly>::Constraints_Product CProduct;
 
 namespace {
 
-// Tests 1-10 are for just the Smash_Product domains.
+// The following cases exercise the Smash_Product domains.
 
 // space_dimension()
 bool
-test01() {
+smash_product_reports_ambient_dimension() {
   Variable A(0);
   Variable E(4);
 
@@ -67,7 +67,7 @@ test01() {
 
 // affine_dimension()
 bool
-test02() {
+smash_product_affine_dimension_tracks_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -95,7 +95,7 @@ test02() {
 
 // contains()
 bool
-test03() {
+smash_product_contains_and_strictly_contains_refinements() {
   Variable A(0);
 
   SProduct sp1(1);
@@ -150,7 +150,7 @@ test03() {
 
 // intersection_assign()
 bool
-test04() {
+smash_product_intersection_combines_bounds_and_periods() {
   Variable A(0);
   Variable B(1);
 
@@ -193,7 +193,7 @@ test04() {
 
 // upper_bound_assign(sp2)
 bool
-test05() {
+smash_product_join_combines_fixed_points() {
   Variable A(0);
   Variable B(1);
 
@@ -229,7 +229,7 @@ test05() {
 
 // upper_bound_assign_if_exact()
 bool
-test06() {
+exact_smash_product_join_propagates_empty_grid_component() {
   Variable A(0);
   Variable B(1);
 
@@ -294,7 +294,7 @@ test06() {
 
 // difference_assign(sp2)
 bool
-test07() {
+smash_product_difference_of_fixed_coordinate_states() {
   Variable A(0);
   Variable B(1);
 
@@ -332,7 +332,7 @@ test07() {
 
 // time_elapse_assign(y)
 bool
-test08() {
+smash_product_time_elapse_preserves_remaining_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -372,7 +372,7 @@ test08() {
 
 // topological_closure_assign
 bool
-test09() {
+smash_product_topological_closure_closes_boundary() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -410,7 +410,7 @@ test09() {
 
 // widening_assign
 bool
-test10() {
+smash_product_widening_preserves_stable_period() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -456,11 +456,11 @@ test10() {
   return smash_ok;
 }
 
-// Tests 11-20 are for just the Constraints_Product domain.
+// The following cases exercise the Constraints_Product domain.
 
 // space_dimension()
 bool
-test11() {
+constraints_product_reports_ambient_dimension() {
   Variable A(0);
   Variable E(4);
 
@@ -481,7 +481,7 @@ test11() {
 
 // affine_dimension()
 bool
-test12() {
+constraints_product_affine_dimension_tracks_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -509,7 +509,7 @@ test12() {
 
 // contains()
 bool
-test13() {
+constraints_product_contains_and_strictly_contains_refinements() {
   Variable A(0);
 
   CProduct cp1(1);
@@ -562,7 +562,7 @@ test13() {
 
 // intersection_assign()
 bool
-test14() {
+constraints_product_intersection_combines_bounds_and_periods() {
   Variable A(0);
   Variable B(1);
 
@@ -606,7 +606,7 @@ test14() {
 
 // upper_bound_assign(cp2)
 bool
-test15() {
+constraints_product_join_combines_fixed_points() {
   Variable A(0);
 
   CProduct cp(1);
@@ -644,7 +644,7 @@ test15() {
 
 // upper_bound_assign_if_exact()
 bool
-test16() {
+exact_constraints_product_join_respects_reduction() {
   Variable A(0);
   Variable B(1);
 
@@ -706,7 +706,7 @@ test16() {
 
 // difference_assign(cp2)
 bool
-test17() {
+constraints_product_difference_of_fixed_coordinate_states() {
   Variable A(0);
   Variable B(1);
 
@@ -744,7 +744,7 @@ test17() {
 
 // time_elapse_assign(y)
 bool
-test18() {
+constraints_product_time_elapse_preserves_remaining_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -784,7 +784,7 @@ test18() {
 
 // topological_closure_assign
 bool
-test19() {
+constraints_product_topological_closure_closes_boundary() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -822,7 +822,7 @@ test19() {
 
 // widening_assign
 bool
-test20() {
+constraints_product_widening_preserves_stable_period() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -871,7 +871,7 @@ test20() {
 // time_elapse_assign(y) where the initial products are not reduced
 // and only one component of the second product is empty.
 bool
-test21() {
+time_elapse_reduces_empty_rate_component_before_operation() {
   Variable A(0);
 
   CProduct cp1(1);
@@ -899,7 +899,7 @@ test21() {
 // time_elapse_assign(y) where the initial products are not reduced
 // and the second product has non-intersecting single point components.
 bool
-test22() {
+time_elapse_handles_disjoint_point_rate_components() {
   Variable A(0);
 
 
@@ -934,26 +934,26 @@ test22() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST_F8(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST_F8(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
+  DO_TEST(smash_product_reports_ambient_dimension);
+  DO_TEST(smash_product_affine_dimension_tracks_equalities);
+  DO_TEST(smash_product_contains_and_strictly_contains_refinements);
+  DO_TEST(smash_product_intersection_combines_bounds_and_periods);
+  DO_TEST(smash_product_join_combines_fixed_points);
+  DO_TEST(exact_smash_product_join_propagates_empty_grid_component);
+  DO_TEST(smash_product_difference_of_fixed_coordinate_states);
+  DO_TEST_F8(smash_product_time_elapse_preserves_remaining_lower_bound);
+  DO_TEST(smash_product_topological_closure_closes_boundary);
+  DO_TEST(smash_product_widening_preserves_stable_period);
+  DO_TEST(constraints_product_reports_ambient_dimension);
+  DO_TEST(constraints_product_affine_dimension_tracks_equalities);
+  DO_TEST(constraints_product_contains_and_strictly_contains_refinements);
+  DO_TEST(constraints_product_intersection_combines_bounds_and_periods);
+  DO_TEST(constraints_product_join_combines_fixed_points);
+  DO_TEST(exact_constraints_product_join_respects_reduction);
+  DO_TEST(constraints_product_difference_of_fixed_coordinate_states);
+  DO_TEST_F8(constraints_product_time_elapse_preserves_remaining_lower_bound);
+  DO_TEST(constraints_product_topological_closure_closes_boundary);
+  DO_TEST(constraints_product_widening_preserves_stable_period);
+  DO_TEST(time_elapse_reduces_empty_rate_component_before_operation);
+  DO_TEST(time_elapse_handles_disjoint_point_rate_components);
 END_MAIN

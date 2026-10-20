@@ -30,7 +30,7 @@ namespace {
 
 // topological_closure_assign
 bool
-test01() {
+product_closure_closes_strict_polyhedral_boundary() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -62,5 +62,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(product_closure_closes_strict_polyhedral_boundary);
 END_MAIN

@@ -31,7 +31,7 @@ namespace {
 
 // contains()
 bool
-test01() {
+product_containment_combines_bounds_and_modular_information() {
   Variable A(0);
 
   Product prp1(1);
@@ -63,7 +63,7 @@ test01() {
 
 // strictly_contains()
 bool
-test02() {
+strict_product_containment_distinguishes_equal_components() {
   Variable A(0);
 
   Product prp1(1);
@@ -96,6 +96,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(product_containment_combines_bounds_and_modular_information);
+  DO_TEST(strict_product_containment_distinguishes_equal_components);
 END_MAIN

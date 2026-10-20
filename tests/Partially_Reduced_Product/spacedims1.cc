@@ -37,7 +37,7 @@ namespace {
 
 // add_space_dimensions_and_embed()
 bool
-test01() {
+embed_product_dimensions_as_free_coordinates() {
   Variable A(0);
   Variable B(1);
 
@@ -61,7 +61,7 @@ test01() {
 
 // add_space_dimensions_and_project()
 bool
-test02() {
+project_new_product_dimensions_to_zero() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -87,7 +87,7 @@ test02() {
 
 // remove_space_dimensions()
 bool
-test03() {
+remove_selected_product_coordinates() {
   Variable A(0);
   Variable C(2);
   Variable D(3);
@@ -117,7 +117,7 @@ test03() {
 
 // remove_higher_space_dimensions()
 bool
-test04() {
+remove_higher_product_coordinates() {
   Variable A(0);
   Variable C(2);
   Variable D(3);
@@ -143,7 +143,7 @@ test04() {
 
 // map_space_dimensions()
 bool
-test05() {
+map_product_coordinates_preserves_coupled_period() {
   Variable A(0);
   Variable B(1);
 
@@ -171,7 +171,7 @@ test05() {
 
 // expand_space_dimension()
 bool
-  test06() {
+  expand_product_coordinate_bounds_and_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -199,7 +199,7 @@ bool
 
 // fold_space_dimensions()
 bool
-test07() {
+fold_product_coordinate_bounds_and_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -233,7 +233,7 @@ test07() {
 
 // max_space_dimension().
 bool
-test08() {
+product_dimension_capacity_is_bounded_by_components() {
   dimension_type msd1 = NNC_Polyhedron::max_space_dimension();
   nout << "NNCPolyhedron max space dimension = "
        << msd1 << endl;
@@ -251,7 +251,7 @@ test08() {
 
 // Attempt to construct a product with too many dimensions.
 bool
-test09() {
+product_construction_rejects_dimension_capacity_overflow() {
   try {
     // This is an invalid use of the constructor of a product:
     // it is illegal to (try to) build a product with a dimension
@@ -353,15 +353,15 @@ bool product_empty_universe_and_identity_projection_histories() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(embed_product_dimensions_as_free_coordinates);
+  DO_TEST(project_new_product_dimensions_to_zero);
+  DO_TEST(remove_selected_product_coordinates);
+  DO_TEST(remove_higher_product_coordinates);
+  DO_TEST(map_product_coordinates_preserves_coupled_period);
+  DO_TEST(expand_product_coordinate_bounds_and_congruences);
+  DO_TEST(fold_product_coordinate_bounds_and_congruences);
+  DO_TEST(product_dimension_capacity_is_bounded_by_components);
+  DO_TEST(product_construction_rejects_dimension_capacity_overflow);
   DO_TEST(product_cylindrification_releases_equalities_with_literal_remaining_bounds);
   DO_TEST(product_multi_axis_cylinders_keep_independent_modular_factors);
   DO_TEST(product_partial_reordering_maps_bounded_and_discrete_factors);

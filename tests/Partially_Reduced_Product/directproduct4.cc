@@ -60,7 +60,7 @@ namespace {
 
 // affine_image()
 bool
-test01() {
+affine_image_updates_direct_product_bounds_and_periods() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -88,7 +88,7 @@ test01() {
 
 // affine_preimage()
 bool
-test02() {
+affine_preimage_updates_direct_product_coupling() {
   Variable A(0);
   Variable B(1);
 
@@ -112,7 +112,7 @@ test02() {
 #if !Box_Class
 // generalized_affine_image(v, EQUAL, e)
 bool
-test03() {
+generalized_coordinate_image_preserves_difference_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -142,7 +142,7 @@ test03() {
 
 // generalized_affine_image(v, EQUAL, e, d)
 bool
-test04() {
+rational_generalized_coordinate_image_preserves_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -169,7 +169,7 @@ test04() {
 
 // generalized_affine_preimage(v, GREATER_OR_EQUAL, e)
 bool
-test05() {
+inequality_coordinate_preimage_tightens_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -196,7 +196,7 @@ test05() {
 
 // generalized_affine_preimage(v, EQUAL, e, d),
 bool
-test06() {
+rational_equality_coordinate_preimage_preserves_integrality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -221,7 +221,7 @@ test06() {
 
 // generalized_affine_image(lhs, relsym, rhs)
 bool
-test07() {
+inequality_expression_image_preserves_sum_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -249,7 +249,7 @@ test07() {
 // generalized_affine_image(lhs, EQUAL, rhs),
 // refine_with_congruences(cgs)
 bool
-test08() {
+equality_expression_image_preserves_coupled_congruence() {
   Variable A(0);
   Variable B(1);
 
@@ -276,7 +276,7 @@ test08() {
 
 // generalized_affine_preimage(lhs, relsym, rhs), refine_with_constraints(cs)
 bool
-test09() {
+inequality_expression_preimage_updates_relational_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -306,7 +306,7 @@ test09() {
 
 // generalized_affine_preimage(lhs, EQUAL, rhs)
 bool
-test10() {
+equality_expression_preimage_preserves_componentwise_contract() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -342,16 +342,16 @@ test10() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(affine_image_updates_direct_product_bounds_and_periods);
+  DO_TEST(affine_preimage_updates_direct_product_coupling);
 #if !Box_Class
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(generalized_coordinate_image_preserves_difference_lower_bound);
+  DO_TEST(rational_generalized_coordinate_image_preserves_lower_bound);
+  DO_TEST(inequality_coordinate_preimage_tightens_upper_bound);
+  DO_TEST(rational_equality_coordinate_preimage_preserves_integrality);
+  DO_TEST(inequality_expression_image_preserves_sum_lower_bound);
+  DO_TEST(equality_expression_image_preserves_coupled_congruence);
+  DO_TEST(inequality_expression_preimage_updates_relational_bounds);
+  DO_TEST(equality_expression_preimage_preserves_componentwise_contract);
 #endif
 END_MAIN

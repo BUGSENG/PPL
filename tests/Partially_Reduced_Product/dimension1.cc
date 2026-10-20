@@ -31,7 +31,7 @@ namespace {
 
 // space_dimension()
 bool
-test01() {
+product_reports_ambient_dimension_after_refinement() {
   Variable A(0);
   Variable E(4);
 
@@ -51,7 +51,7 @@ test01() {
 
 // affine_dimension()
 bool
-test02() {
+product_affine_dimension_decreases_with_added_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -77,6 +77,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(product_reports_ambient_dimension_after_refinement);
+  DO_TEST(product_affine_dimension_decreases_with_added_equalities);
 END_MAIN

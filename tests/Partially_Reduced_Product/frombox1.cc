@@ -33,7 +33,7 @@ namespace {
 
 // Product(bounding_box)
 bool
-test01() {
+box_conversion_shares_fixed_coordinate_with_grid() {
   Variable A(0);
   Variable B(1);
 
@@ -57,7 +57,7 @@ test01() {
 }
 
 bool
-test02() {
+open_box_conversion_preserves_strict_lower_bound() {
   Variable A(0);
 
   const Constraint_System cs(A > 0);
@@ -80,6 +80,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(box_conversion_shares_fixed_coordinate_with_grid);
+  DO_TEST(open_box_conversion_preserves_strict_lower_bound);
 END_MAIN

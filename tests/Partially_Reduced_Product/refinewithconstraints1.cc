@@ -33,7 +33,7 @@ namespace {
 
 // Refine with an equality constraint.
 bool
-test01() {
+refine_product_with_coordinate_equality() {
   Variable A(0);
 
   Product prp(1);
@@ -53,7 +53,7 @@ test01() {
 
 // Refine with a proper constraint.
 bool
-test02() {
+refine_product_with_coordinate_lower_bound() {
   Variable A(0);
 
   Product prp(1);
@@ -73,7 +73,7 @@ test02() {
 
 // Refine with constraints.
 bool
-test03() {
+refine_product_with_coupled_constraint_system() {
   Variable A(0);
   Variable B(1);
 
@@ -98,7 +98,7 @@ test03() {
 
 // Universe product with 0 dimensions.
 bool
-test04() {
+false_constant_constraint_empties_zero_dimensional_product() {
 
   Product prp(0);
   prp.refine_with_constraint(Linear_Expression(0) >= 1);
@@ -115,7 +115,7 @@ test04() {
 
 // Empty product with 0 dimensions.
 bool
-test05() {
+true_constraint_preserves_zero_dimensional_empty_product() {
 
   Product prp(0, EMPTY);
   prp.refine_with_constraint(Linear_Expression(0) == 0);
@@ -132,7 +132,7 @@ test05() {
 
 // refine_with_constraints
 bool
-test06() {
+refine_product_with_coordinate_bound_and_equality() {
 
   Variable A(0);
   Variable B(1);
@@ -163,7 +163,7 @@ test06() {
 
 // refine_with_constraints
 bool
-test07() {
+refine_product_with_relational_upper_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -190,7 +190,7 @@ test07() {
 
 // refine_with_constraints
 bool
-test08() {
+refine_product_with_sum_equality_and_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -217,7 +217,7 @@ test08() {
 
 // refine_with_constraints
 bool
-test09() {
+refine_product_with_difference_equality_and_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -247,7 +247,7 @@ test09() {
 
 // refine_with_constraints() and refine_with_congruences()
 bool
-test10() {
+individual_constraint_and_congruence_refinement_match_product() {
   Variable A(0);
   Variable B(1);
 
@@ -287,7 +287,7 @@ test10() {
 
 // refine_with_constraints() and refine_with_congruences()
 bool
-test11() {
+system_constraint_and_congruence_refinement_match_product() {
   Variable A(0);
   Variable B(1);
 
@@ -326,15 +326,15 @@ test11() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(refine_product_with_coordinate_equality);
+  DO_TEST(refine_product_with_coordinate_lower_bound);
+  DO_TEST(refine_product_with_coupled_constraint_system);
+  DO_TEST(false_constant_constraint_empties_zero_dimensional_product);
+  DO_TEST(true_constraint_preserves_zero_dimensional_empty_product);
+  DO_TEST(refine_product_with_coordinate_bound_and_equality);
+  DO_TEST(refine_product_with_relational_upper_bound);
+  DO_TEST(refine_product_with_sum_equality_and_lower_bound);
+  DO_TEST(refine_product_with_difference_equality_and_lower_bound);
+  DO_TEST(individual_constraint_and_congruence_refinement_match_product);
+  DO_TEST(system_constraint_and_congruence_refinement_match_product);
 END_MAIN

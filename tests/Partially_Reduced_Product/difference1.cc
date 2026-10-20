@@ -30,7 +30,7 @@ namespace {
 
 // difference_assign()
 bool
-test01() {
+product_difference_refines_bound_and_difference_period() {
   Variable A(0);
   Variable B(1);
 
@@ -60,7 +60,7 @@ test01() {
 
 // difference_assign()
 bool
-test02() {
+product_difference_handles_fixed_coordinate_complement() {
   Variable A(0);
   Variable B(1);
 
@@ -98,7 +98,7 @@ test02() {
 
 // difference_assign() where difference is not reduced.
 bool
-test03() {
+product_difference_reduction_detects_empty_remainder() {
   Variable A(0);
   Variable B(1);
 
@@ -133,7 +133,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(product_difference_refines_bound_and_difference_period);
+  DO_TEST(product_difference_handles_fixed_coordinate_complement);
+  DO_TEST(product_difference_reduction_detects_empty_remainder);
 END_MAIN

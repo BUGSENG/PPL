@@ -33,7 +33,7 @@ namespace {
 
 // constraints()
 bool
-test01() {
+extract_constraints_shared_between_product_components() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -63,7 +63,7 @@ test01() {
 
 // minimized_constraints()
 bool
-test02() {
+extract_minimized_constraints_after_product_reduction() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -148,8 +148,8 @@ bool product_free_axis_queries_survive_reduction_copy_and_intersection() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(extract_constraints_shared_between_product_components);
+  DO_TEST(extract_minimized_constraints_after_product_reduction);
   DO_TEST(product_constraint_queries_separate_interval_discrete_and_free_axes);
   DO_TEST(product_queries_follow_single_and_multi_axis_release);
   DO_TEST(product_queries_distinguish_constant_equalities_and_finite_lattices);

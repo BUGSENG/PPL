@@ -33,7 +33,7 @@ namespace {
 
 // add_recycled_congruences
 bool
-test01() {
+recycle_periodic_congruence_and_coordinate_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -62,7 +62,7 @@ test01() {
 
 // add_recycled_congruences
 bool
-test02() {
+recycle_redundant_periods_and_difference_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -94,6 +94,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(recycle_periodic_congruence_and_coordinate_equality);
+  DO_TEST(recycle_redundant_periods_and_difference_equality);
 END_MAIN

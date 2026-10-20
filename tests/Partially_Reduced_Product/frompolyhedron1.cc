@@ -33,7 +33,7 @@ namespace {
 
 // Product(c_polyhedron).
 bool
-test01() {
+closed_polyhedron_conversion_preserves_fixed_coordinate() {
   Variable A(0);
 
   const Constraint_System cs(A == 0);
@@ -55,7 +55,7 @@ test01() {
 
 // Product(nnc_polyhedron).
 bool
-test02() {
+nnc_polyhedron_conversion_preserves_strict_halfline() {
   Variable A(0);
 
   const Constraint_System cs(A > 0);
@@ -79,7 +79,7 @@ typedef Domain_Product<TBox, Grid>::Constraints_Product TBox_Grid;
 
 // TBox_Grid(nnc_polyhedron, POLYNOMIAL_COMPLEXITY).
 bool
-test03() {
+polynomial_polyhedron_conversion_matches_box_grid_components() {
   Variable x(0);
   Variable y(1);
 
@@ -112,7 +112,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(closed_polyhedron_conversion_preserves_fixed_coordinate);
+  DO_TEST(nnc_polyhedron_conversion_preserves_strict_halfline);
+  DO_TEST(polynomial_polyhedron_conversion_matches_box_grid_components);
 END_MAIN

@@ -32,7 +32,7 @@ namespace {
 
 // is_discrete(), due to grid.
 bool
-test01() {
+discrete_grid_component_makes_reduced_product_discrete() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -53,7 +53,7 @@ test01() {
 
 // is_discrete(), due to polyhedron.
 bool
-test02() {
+singleton_polyhedron_component_makes_reduced_product_discrete() {
   Variable A(0);
   Variable B(1);
 
@@ -73,7 +73,7 @@ test02() {
 // is_discrete() is false, as the components are not discrete
 // although the intersection is discrete..
 bool
-test03() {
+componentwise_discreteness_can_miss_discrete_intersection() {
   Variable A(0);
   Variable B(1);
 
@@ -93,7 +93,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(discrete_grid_component_makes_reduced_product_discrete);
+  DO_TEST(singleton_polyhedron_component_makes_reduced_product_discrete);
+  DO_TEST(componentwise_discreteness_can_miss_discrete_intersection);
 END_MAIN

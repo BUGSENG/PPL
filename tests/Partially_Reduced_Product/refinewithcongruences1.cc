@@ -33,7 +33,7 @@ namespace {
 
 // Refine with an equality congruence.
 bool
-test01() {
+refine_product_with_zero_modulus_coordinate_equality() {
   Variable A(0);
 
   Product prp(1);
@@ -53,7 +53,7 @@ test01() {
 
 // Refine with a proper congruence.
 bool
-test02() {
+refine_product_with_proper_coordinate_period() {
   Variable A(0);
 
   Product prp(1);
@@ -73,7 +73,7 @@ test02() {
 
 // Refine with congruences.
 bool
-test03() {
+refine_product_with_rational_period_and_sum_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -98,7 +98,7 @@ test03() {
 
 // Universe product with 0 dimensions.
 bool
-test04() {
+false_constant_congruence_empties_zero_dimensional_product() {
 
   Product prp(0);
   prp.refine_with_congruence((Linear_Expression(0) == 1) / 2);
@@ -115,7 +115,7 @@ test04() {
 
 // Empty product with 0 dimensions.
 bool
-test05() {
+true_congruence_preserves_zero_dimensional_empty_product() {
 
   Product prp(0, EMPTY);
   prp.refine_with_congruence((Linear_Expression(0) == 0) / 0);
@@ -132,7 +132,7 @@ test05() {
 
 // refine_with_congruences
 bool
-test06() {
+refine_product_with_independent_even_coordinate_congruences() {
 
   Variable A(0);
   Variable B(1);
@@ -163,7 +163,7 @@ test06() {
 
 // refine_with_congruences
 bool
-test07() {
+refine_product_with_even_period_and_sum_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -193,7 +193,7 @@ test07() {
 
 // refine_with_congruences
 bool
-test08() {
+refine_product_with_coupled_even_period() {
   Variable A(0);
   Variable B(1);
 
@@ -220,7 +220,7 @@ test08() {
 
 // refine_with_congruences
 bool
-test09() {
+refine_product_with_even_period_and_difference_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -251,13 +251,13 @@ test09() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(refine_product_with_zero_modulus_coordinate_equality);
+  DO_TEST(refine_product_with_proper_coordinate_period);
+  DO_TEST(refine_product_with_rational_period_and_sum_equality);
+  DO_TEST(false_constant_congruence_empties_zero_dimensional_product);
+  DO_TEST(true_congruence_preserves_zero_dimensional_empty_product);
+  DO_TEST(refine_product_with_independent_even_coordinate_congruences);
+  DO_TEST(refine_product_with_even_period_and_sum_equality);
+  DO_TEST(refine_product_with_coupled_even_period);
+  DO_TEST(refine_product_with_even_period_and_difference_equality);
 END_MAIN

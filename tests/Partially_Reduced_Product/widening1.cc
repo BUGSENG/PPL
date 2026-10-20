@@ -30,7 +30,7 @@ namespace {
 
 // widening_assign
 bool
-test01() {
+product_widening_preserves_stable_coordinate_period() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -420,7 +420,7 @@ strip_box_lazy_reduction() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(product_widening_preserves_stable_coordinate_period);
   DO_TEST(box_threshold_reduction_state);
   DO_TEST(grid_box_lazy_reduction);
   DO_TEST(grid_box_widening_history);

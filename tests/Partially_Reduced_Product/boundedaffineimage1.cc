@@ -31,7 +31,7 @@ namespace {
 
 // Empty.
 bool
-test01() {
+empty_product_bounds_constant_expression() {
   Product prp(7, EMPTY);
 
   bool ok = (prp.bounds_from_above(Linear_Expression(0))
@@ -45,7 +45,7 @@ test01() {
 
 // Zero dimension empty.
 bool
-test02() {
+zero_dimensional_empty_product_bounds_constant_expression() {
   Product prp(0, EMPTY);
 
   bool ok = (prp.bounds_from_above(Linear_Expression(3))
@@ -59,7 +59,7 @@ test02() {
 
 // Zero dimension universe.
 bool
-test03() {
+zero_dimensional_universe_bounds_constant_expression() {
   Product prp(0);
 
   bool ok = (prp.bounds_from_above(Linear_Expression(1))
@@ -73,7 +73,7 @@ test03() {
 
 // Point.
 bool
-test04() {
+rational_singleton_product_bounds_linear_form() {
   Variable A(0);
   Variable B(1);
 
@@ -93,7 +93,7 @@ test04() {
 
 // only one component is bounded.
 bool
-test05() {
+one_bounded_component_bounds_shared_linear_form() {
   Variable A(0);
   Variable B(1);
 
@@ -114,7 +114,7 @@ test05() {
 
 // Line and neither component is bounded.
 bool
-test06() {
+line_product_leaves_varying_linear_form_unbounded() {
   Variable A(0);
   Variable B(1);
 
@@ -134,7 +134,7 @@ test06() {
 
 // Non-empty product. bounded_affine_image/3
 bool
-test07() {
+bounded_affine_image_preserves_product_frame() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -167,7 +167,7 @@ test07() {
 
 // Empty product component. bounded_affine_image/3
 bool
-test08() {
+bounded_affine_image_preserves_empty_product_component() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -194,7 +194,7 @@ test08() {
 
 // Non-empty product. bounded_affine_preimage/3
 bool
-test09() {
+bounded_affine_preimage_preserves_product_frame() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -227,7 +227,7 @@ test09() {
 
 // Empty product. bounded_affine_preimage/3
 bool
-test10() {
+bounded_affine_preimage_preserves_empty_product() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -255,14 +255,14 @@ test10() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(empty_product_bounds_constant_expression);
+  DO_TEST(zero_dimensional_empty_product_bounds_constant_expression);
+  DO_TEST(zero_dimensional_universe_bounds_constant_expression);
+  DO_TEST(rational_singleton_product_bounds_linear_form);
+  DO_TEST(one_bounded_component_bounds_shared_linear_form);
+  DO_TEST(line_product_leaves_varying_linear_form_unbounded);
+  DO_TEST(bounded_affine_image_preserves_product_frame);
+  DO_TEST(bounded_affine_image_preserves_empty_product_component);
+  DO_TEST(bounded_affine_preimage_preserves_product_frame);
+  DO_TEST(bounded_affine_preimage_preserves_empty_product);
 END_MAIN

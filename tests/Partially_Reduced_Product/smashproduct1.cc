@@ -34,7 +34,7 @@ namespace {
 
 // Product(dims, type); == and !=
 bool
-test01() {
+incompatible_residues_make_smash_product_empty() {
   Variable A(0);
 
   SProduct sp1(3);
@@ -60,7 +60,7 @@ test01() {
 
 // operator=
 bool
-test02() {
+assignment_preserves_latent_empty_smash_product() {
   Variable A(0);
   Variable B(1);
 
@@ -83,7 +83,7 @@ test02() {
 
 // ok(), not reduced.
 bool
-test03() {
+unreduced_empty_smash_product_passes_invariant_check() {
   Variable A(0);
   Variable B(1);
 
@@ -104,7 +104,7 @@ test03() {
 
 // ok(), is reduced.
 bool
-test04() {
+constraint_query_propagates_smash_product_emptiness() {
   Variable A(0);
   Variable B(1);
 
@@ -130,7 +130,7 @@ test04() {
 
 // Building from inequality constraints()
 bool
-test05() {
+construct_smash_product_from_inequality_system() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -153,7 +153,7 @@ test05() {
 
 // Building from equality congruences()
 bool
-test06() {
+construct_smash_product_from_equality_congruences() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -176,7 +176,7 @@ test06() {
 
 // refine_with_congruences
 bool
-test07() {
+refine_smash_product_with_coupled_congruence_system() {
   Variable A(0);
   Variable B(1);
 
@@ -204,7 +204,7 @@ test07() {
 
 // is_bounded().
 bool
-test08() {
+empty_smash_product_is_bounded() {
   Variable A(0);
   Variable B(1);
 
@@ -226,7 +226,7 @@ test08() {
 
 // space_dimension()
 bool
-test09() {
+smash_product_reports_ambient_dimension() {
   Variable A(0);
   Variable E(4);
 
@@ -245,7 +245,7 @@ test09() {
 
 // affine_dimension()
 bool
-test10() {
+smash_product_affine_dimension_tracks_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -273,7 +273,7 @@ test10() {
 
 // contains()
 bool
-test11() {
+smash_product_contains_and_strictly_contains_refinements() {
   Variable A(0);
 
   SProduct sp1(1);
@@ -328,7 +328,7 @@ test11() {
 
 // intersection_assign()
 bool
-test12() {
+smash_product_intersection_combines_bounds_and_periods() {
   Variable A(0);
   Variable B(1);
 
@@ -371,7 +371,7 @@ test12() {
 
 // upper_bound_assign(sp2)
 bool
-test13() {
+smash_product_join_combines_fixed_points() {
   Variable A(0);
   Variable B(1);
 
@@ -407,7 +407,7 @@ test13() {
 
 // upper_bound_assign_if_exact()
 bool
-test14() {
+exact_smash_product_join_propagates_empty_grid_component() {
   Variable A(0);
   Variable B(1);
 
@@ -472,7 +472,7 @@ test14() {
 
 // difference_assign(sp2)
 bool
-test15() {
+smash_product_difference_of_fixed_coordinate_states() {
   Variable A(0);
   Variable B(1);
 
@@ -510,7 +510,7 @@ test15() {
 
 // time_elapse_assign(y)
 bool
-test16() {
+smash_product_time_elapse_preserves_remaining_lower_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -550,7 +550,7 @@ test16() {
 
 // topological_closure_assign
 bool
-test17() {
+smash_product_topological_closure_closes_boundary() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -588,7 +588,7 @@ test17() {
 
 // widening_assign
 bool
-test18() {
+smash_product_widening_preserves_stable_period() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -637,22 +637,22 @@ test18() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST_F8(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
+  DO_TEST(incompatible_residues_make_smash_product_empty);
+  DO_TEST(assignment_preserves_latent_empty_smash_product);
+  DO_TEST(unreduced_empty_smash_product_passes_invariant_check);
+  DO_TEST(constraint_query_propagates_smash_product_emptiness);
+  DO_TEST(construct_smash_product_from_inequality_system);
+  DO_TEST(construct_smash_product_from_equality_congruences);
+  DO_TEST(refine_smash_product_with_coupled_congruence_system);
+  DO_TEST(empty_smash_product_is_bounded);
+  DO_TEST(smash_product_reports_ambient_dimension);
+  DO_TEST(smash_product_affine_dimension_tracks_equalities);
+  DO_TEST(smash_product_contains_and_strictly_contains_refinements);
+  DO_TEST(smash_product_intersection_combines_bounds_and_periods);
+  DO_TEST(smash_product_join_combines_fixed_points);
+  DO_TEST(exact_smash_product_join_propagates_empty_grid_component);
+  DO_TEST(smash_product_difference_of_fixed_coordinate_states);
+  DO_TEST_F8(smash_product_time_elapse_preserves_remaining_lower_bound);
+  DO_TEST(smash_product_topological_closure_closes_boundary);
+  DO_TEST(smash_product_widening_preserves_stable_period);
 END_MAIN

@@ -62,7 +62,7 @@ namespace {
 
 // is_empty() where both domain objects have points.
 bool
-test01() {
+nonempty_components_give_nonempty_direct_product() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -81,7 +81,7 @@ test01() {
 
 // is_empty() where one domain object is empty.
 bool
-test02() {
+empty_grid_component_makes_direct_product_empty() {
   Variable A(0);
 
   Product dp(3);
@@ -99,7 +99,7 @@ test02() {
 
 // is_empty() where both domain objects are empty.
 bool
-test03() {
+both_empty_components_make_direct_product_empty() {
   Variable A(0);
 
   Product dp(3);
@@ -116,7 +116,7 @@ test03() {
 
 // is_universe() where both domain objects are empty.
 bool
-test04() {
+empty_direct_product_is_not_universe() {
   Product dp(3, EMPTY);
 
   bool ok = !dp.is_universe();
@@ -129,7 +129,7 @@ test04() {
 
 // is_universe() where one domain object is universe.
 bool
-test05() {
+one_universe_component_does_not_make_universe_product() {
   Variable A(0);
 
   Product dp(3);
@@ -146,7 +146,7 @@ test05() {
 
 // is_universe() where both domain objects are universe.
 bool
-test06() {
+universe_components_make_universe_direct_product() {
   Product dp(3);
 
   bool ok = dp.is_universe();
@@ -160,7 +160,7 @@ test06() {
 // is_topologically_closed() where the NNC Polyhedron is topologically
 // open.
 bool
-test07() {
+direct_product_closedness_tracks_polyhedron_boundary() {
   Variable A(0);
 
   Product dp(3);
@@ -183,7 +183,7 @@ test07() {
 // is_topologically_closed() where the Polyhedron is topologically
 // closed.
 bool
-test08() {
+closed_polyhedron_component_gives_closed_direct_product() {
   Variable A(0);
 
   Product dp(3);
@@ -201,7 +201,7 @@ test08() {
 // is_topologically_closed() where the Polyhedron is topologically
 // open and the intersection is closed.
 bool
-test09() {
+componentwise_closedness_uses_selected_boundary_precision() {
   Variable A(0);
 
   Product dp(3);
@@ -224,7 +224,7 @@ test09() {
 
 // is_disjoint_from(dp), due to the Polyhedra.
 bool
-test10() {
+disjoint_polyhedron_components_imply_product_disjointness() {
   Variable B(1);
 
   Product dp1(12);
@@ -243,7 +243,7 @@ test10() {
 
 // is_disjoint_from(dp), due to the Grids.
 bool
-test11() {
+disjoint_grid_components_imply_product_disjointness() {
   Variable A(0);
 
   Product dp1(3);
@@ -264,7 +264,7 @@ test11() {
 
 // is_disjoint_from(dp), due to either.
 bool
-test12() {
+either_component_can_establish_product_disjointness() {
   Variable A(0);
 
   Product dp1(3);
@@ -286,7 +286,7 @@ test12() {
 
 // is_disjoint_from(dp), due to both.
 bool
-test13() {
+intersecting_components_do_not_establish_product_disjointness() {
   Variable A(0);
 
   Product dp1(3);
@@ -310,7 +310,7 @@ test13() {
 // products (i.e. the dp1 and dp2 polyhedron components intersect, as
 // do the grid components).
 bool
-test14() {
+relational_disjointness_depends_on_component_precision() {
   Variable A(0);
   Variable B(1);
 
@@ -347,7 +347,7 @@ test14() {
 
 // is_discrete(), due to grid.
 bool
-test15() {
+discrete_grid_component_makes_direct_product_discrete() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -368,7 +368,7 @@ test15() {
 
 // is_discrete(), due to polyhedron.
 bool
-test16() {
+singleton_polyhedron_component_makes_direct_product_discrete() {
   Variable A(0);
   Variable B(1);
 
@@ -388,7 +388,7 @@ test16() {
 // is_discrete() is false, as the components are not discrete
 // although the intersection is discrete..
 bool
-test17() {
+componentwise_discreteness_can_miss_discrete_intersection() {
   Variable A(0);
   Variable B(1);
 
@@ -407,7 +407,7 @@ test17() {
 
 // is_bounded(), due to polyhedron.
 bool
-test18() {
+bounded_polyhedron_component_bounds_direct_product() {
   Variable A(0);
   Variable B(1);
 
@@ -428,7 +428,7 @@ test18() {
 
 // is_bounded(), due to grid.
 bool
-test19() {
+singleton_grid_component_bounds_direct_product() {
   Variable A(0);
   Variable B(1);
 
@@ -448,23 +448,23 @@ test19() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
+  DO_TEST(nonempty_components_give_nonempty_direct_product);
+  DO_TEST(empty_grid_component_makes_direct_product_empty);
+  DO_TEST(both_empty_components_make_direct_product_empty);
+  DO_TEST(empty_direct_product_is_not_universe);
+  DO_TEST(one_universe_component_does_not_make_universe_product);
+  DO_TEST(universe_components_make_universe_direct_product);
+  DO_TEST(direct_product_closedness_tracks_polyhedron_boundary);
+  DO_TEST(closed_polyhedron_component_gives_closed_direct_product);
+  DO_TEST(componentwise_closedness_uses_selected_boundary_precision);
+  DO_TEST(disjoint_polyhedron_components_imply_product_disjointness);
+  DO_TEST(disjoint_grid_components_imply_product_disjointness);
+  DO_TEST(either_component_can_establish_product_disjointness);
+  DO_TEST(intersecting_components_do_not_establish_product_disjointness);
+  DO_TEST(relational_disjointness_depends_on_component_precision);
+  DO_TEST(discrete_grid_component_makes_direct_product_discrete);
+  DO_TEST(singleton_polyhedron_component_makes_direct_product_discrete);
+  DO_TEST(componentwise_discreteness_can_miss_discrete_intersection);
+  DO_TEST(bounded_polyhedron_component_bounds_direct_product);
+  DO_TEST(singleton_grid_component_bounds_direct_product);
 END_MAIN
