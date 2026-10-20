@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <cstdlib>
+#include <initializer_list>
 
 namespace {
 
@@ -371,6 +373,153 @@ coordinate_copy_collapses_congruence_lattice_to_diagonal() {
 
 } // namespace
 
+
+namespace {
+
+// A = 1/2 + 2m, B = -1/3 + 3n, C = 4, for integers m and n.
+// The optional free B coordinate replaces its integer parameter by a line.
+Grid
+rational_affine_source(bool free_b) {
+  const Variable A(0), B(1), C(2);
+  Grid result(3);
+  result.add_congruence((2 *A %= 1) / 4);
+  if (!free_b) {
+    result.add_congruence((3 *B %= -1) / 9);
+  }
+  result.add_constraint(C == 4);
+  return result;
+}
+
+void
+warm_affine_source(Grid &input, unsigned history) {
+  switch (history) {
+  case 1:
+    (void)input.grid_generators();
+    break;
+  case 2:
+    (void)input.minimized_congruences();
+    break;
+  case 3:
+    (void)input.minimized_grid_generators();
+    break;
+  default:
+    break;
+  }
+}
+
+// The expected congruences are obtained by eliminating the OLD coordinate:
+// 2*old_A = 1 mod 4 and d*new_A = a*old_A+b*B+c*C+e.
+// If a is zero, old_A is existentially discarded, leaving one equality.
+bool
+check_rational_lattice_image(int a, int b, int c, int e, int d,
+                             bool free_b = false) {
+  const Variable A(0), B(1), C(2);
+  for (unsigned history = 0; history != 4; ++history) {
+    for (Representation representation : {DENSE, SPARSE}) {
+      Grid input(rational_affine_source(free_b));
+      warm_affine_source(input, history);
+      Linear_Expression expression(a * A + b * B + c * C + e);
+      expression.set_representation(representation);
+      input.affine_image(A, expression, d);
+
+      Grid expected(3);
+      expected.add_constraint(C == 4);
+      if (!free_b) {
+        expected.add_congruence((3 *B %= -1) / 9);
+      }
+      if (a != 0) {
+        expected.add_congruence((2 *d *A - 2 *b *B - 2 *c *C - 2 *e %= a) /
+                                (4 * std::abs(a)));
+      } else {
+        expected.add_constraint(d * A - b * B - c * C == e);
+      }
+      if (input != expected || !input.OK()) {
+        print_congruences(input, "*** affine image ***");
+        print_congruences(expected, "*** eliminated-coordinate oracle ***");
+        return false;
+      }
+
+      // Every original integer parameter pair supplies a literal image point.
+      // This supplements, rather than replaces, the full congruence proof.
+      for (int m : {-2, 0, 3}) {
+        for (int n : {-1, 0, 2}) {
+          const int old_a = 3 + 12 * m;
+          const int old_b = -2 + 18 * n;
+          int divisor = 6 * d;
+          Linear_Expression point_expression(
+            (a * old_a + b * old_b + 24 * c + 6 * e) * A + d * old_b * B +
+            24 * d * C);
+          if (divisor < 0) {
+            divisor = -divisor;
+            point_expression *= -1;
+          }
+          if (!input.relation_with(grid_point(point_expression, divisor))
+                 .implies(Poly_Gen_Relation::subsumes())) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+unit_shears_preserve_coupled_rational_cosets() {
+  return check_rational_lattice_image(1, 1, 0, 0, 1) &&
+         check_rational_lattice_image(1, -2, 0, 0, 1);
+}
+
+bool
+nonunit_self_coefficients_change_lattice_periods() {
+  return check_rational_lattice_image(2, 1, 0, 1, 1) &&
+         check_rational_lattice_image(-3, 2, 0, -2, 1);
+}
+
+bool
+fractional_images_preserve_exact_mixed_congruences() {
+  return check_rational_lattice_image(3, -2, 1, 5, 2) &&
+         check_rational_lattice_image(2, 3, -1, -4, 5);
+}
+
+bool
+negative_denominators_reverse_all_affine_numerators() {
+  return check_rational_lattice_image(3, 1, 2, -7, -2) &&
+         check_rational_lattice_image(-2, -3, -1, 4, -5);
+}
+
+bool
+fixed_coordinate_offsets_survive_large_signed_translations() {
+  return check_rational_lattice_image(1, 0, 3, -17, 3) &&
+         check_rational_lattice_image(-1, 0, -2, 11, 2);
+}
+
+bool
+singular_donor_images_drop_only_the_old_target_lattice() {
+  return check_rational_lattice_image(0, 3, 1, -2, 2) &&
+         check_rational_lattice_image(0, -2, -1, 5, 3);
+}
+
+bool
+constant_images_keep_unmodified_coordinate_cosets() {
+  return check_rational_lattice_image(0, 0, 0, 7, 3) &&
+         check_rational_lattice_image(0, 0, 0, -5, -2);
+}
+
+bool
+invertible_images_preserve_a_transverse_real_line() {
+  return check_rational_lattice_image(2, 3, 0, 1, 5, true) &&
+         check_rational_lattice_image(-1, -2, 1, 3, -2, true);
+}
+
+bool
+singular_images_turn_real_donors_into_affine_lines() {
+  return check_rational_lattice_image(0, 2, 1, -3, 3, true) &&
+         check_rational_lattice_image(0, -1, 0, 4, 2, true);
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(overwrite_coordinate_absent_from_affine_expression);
   DO_TEST(self_referential_affine_image_changes_diagonal_period);
@@ -385,4 +534,13 @@ BEGIN_MAIN
   DO_TEST(three_step_lattice_image_matches_documented_transformation);
   DO_TEST(coordinate_copy_collapses_generator_lattice_to_diagonal);
   DO_TEST(coordinate_copy_collapses_congruence_lattice_to_diagonal);
+  DO_TEST(unit_shears_preserve_coupled_rational_cosets);
+  DO_TEST(nonunit_self_coefficients_change_lattice_periods);
+  DO_TEST(fractional_images_preserve_exact_mixed_congruences);
+  DO_TEST(negative_denominators_reverse_all_affine_numerators);
+  DO_TEST(fixed_coordinate_offsets_survive_large_signed_translations);
+  DO_TEST(singular_donor_images_drop_only_the_old_target_lattice);
+  DO_TEST(constant_images_keep_unmodified_coordinate_cosets);
+  DO_TEST(invertible_images_preserve_a_transverse_real_line);
+  DO_TEST(singular_images_turn_real_donors_into_affine_lines);
 END_MAIN
