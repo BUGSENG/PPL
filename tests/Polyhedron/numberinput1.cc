@@ -1078,6 +1078,108 @@ forward_only_numeric_input_respects_the_stream_exception_mask() {
     && putback_refusal_rejects_and_recovers("7e2;tail", true);
 }
 
+struct Exception_Token {
+  const char *text;
+  mpq_class expected;
+};
+
+bool
+rational_eof_exception_cells(const std::vector<Exception_Token> &cells) {
+  for (const Exception_Token &cell : cells) {
+    for (std::ios_base::iostate mask :
+         {std::ios_base::eofbit, std::ios_base::failbit,
+          std::ios_base::eofbit | std::ios_base::failbit}) {
+      // A delimiter keeps every parser lookahead inside the stream. The
+      // exception mask must not alter the exact rational or consume its tail.
+      std::istringstream delimited(std::string(cell.text) + ";tail");
+      delimited.exceptions(mask);
+      mpq_class value(23);
+      if (Checked::input_mpq(value, delimited) != V_EQ ||
+          value != cell.expected ||
+          delimited.rdstate() != std::ios_base::goodbit)
+        return false;
+      delimited.exceptions(std::ios_base::goodbit);
+      std::string residual;
+      std::getline(delimited, residual, '\0');
+      if (residual != ";tail")
+        return false;
+
+      // The same finite token without a delimiter performs an EOF read.
+      // Standard stream exceptions propagate. No failed payload is inspected.
+      std::istringstream exhausted(cell.text);
+      exhausted.exceptions(mask);
+      bool caught = false;
+      try {
+        Checked::input_mpq(value, exhausted);
+      } catch (const std::ios_base::failure &) {
+        caught = true;
+      }
+      if (!caught || !exhausted.eof() || !exhausted.fail())
+        return false;
+      exhausted.exceptions(std::ios_base::goodbit);
+      // Recovery establishes its value through a fresh complete frame.
+      std::istringstream fresh("-7/9;tail");
+      if (Checked::input_mpq(value, fresh) != V_EQ ||
+          value != mpq_class(-7, 9))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+rational_integer_eof_propagates_enabled_stream_exceptions() {
+  return rational_eof_exception_cells(
+    {{"12", mpq_class(12)}, {"-17", mpq_class(-17)}});
+}
+
+bool
+rational_decimal_eof_propagates_enabled_stream_exceptions() {
+  return rational_eof_exception_cells(
+    {{".125", mpq_class(1, 8)}, {"-7.5", mpq_class(-15, 2)}});
+}
+
+bool
+rational_exponent_eof_propagates_enabled_stream_exceptions() {
+  return rational_eof_exception_cells(
+    {{"3e-2", mpq_class(3, 100)}, {"-7*^2", mpq_class(-700)}});
+}
+
+bool
+rational_radix_eof_propagates_enabled_stream_exceptions() {
+  return rational_eof_exception_cells(
+    {{"0x1.fp+3", mpq_class(31, 2)}, {"16^^a.8", mpq_class(21, 2)}});
+}
+
+bool
+rational_denominator_eof_propagates_enabled_stream_exceptions() {
+  return rational_eof_exception_cells(
+    {{"-12/5", mpq_class(-12, 5)}, {"0x1.f/0x2", mpq_class(31, 32)}});
+}
+
+bool
+rational_syntax_rejection_obeys_failbit_exceptions_without_payload_assumptions() {
+  for (const char *text : {";tail", "1/;tail", "3e+;tail", "0x;tail",
+                           "1^^0;tail", "37^^1;tail", "nox;tail"}) {
+    std::istringstream input(text);
+    input.exceptions(std::ios_base::failbit);
+    mpq_class value(23);
+    bool caught = false;
+    try {
+      Checked::input_mpq(value, input);
+    } catch (const std::ios_base::failure &) {
+      caught = true;
+    }
+    if (!caught || !input.fail())
+      return false;
+    input.exceptions(std::ios_base::goodbit);
+    std::istringstream fresh("5/7;tail");
+    if (Checked::input_mpq(value, fresh) != V_EQ || value != mpq_class(5, 7))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1137,4 +1239,10 @@ BEGIN_MAIN
   DO_TEST(forward_only_decimal_mantissa_reports_putback_failure);
   DO_TEST(forward_only_radix_and_exponent_input_reports_putback_failure);
   DO_TEST(forward_only_numeric_input_respects_the_stream_exception_mask);
+  DO_TEST(rational_integer_eof_propagates_enabled_stream_exceptions);
+  DO_TEST(rational_decimal_eof_propagates_enabled_stream_exceptions);
+  DO_TEST(rational_exponent_eof_propagates_enabled_stream_exceptions);
+  DO_TEST(rational_radix_eof_propagates_enabled_stream_exceptions);
+  DO_TEST(rational_denominator_eof_propagates_enabled_stream_exceptions);
+  DO_TEST(rational_syntax_rejection_obeys_failbit_exceptions_without_payload_assumptions);
 END_MAIN
