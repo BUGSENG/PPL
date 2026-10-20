@@ -31,6 +31,47 @@ namespace Parma_Polyhedra_Library {
 
 struct Octagonal_Shape_Status_Test_Access {
   template <typename Shape>
+  static bool exhaustive_invariants() {
+    typedef typename Shape::Status Status;
+    unsigned accepted = 0;
+    for (unsigned conjunction = 0; conjunction != 4; ++conjunction) {
+      const bool empty = conjunction & 1;
+      const bool closed = conjunction & 2;
+      const bool expected = !(empty && closed);
+      Status status;
+      if (empty)
+        status.set_empty();
+      if (closed)
+        status.set_strongly_closed();
+      std::ostringstream diagnostic;
+      bool actual;
+      {
+        struct Restore {
+          std::streambuf* previous;
+          ~Restore() { std::cerr.rdbuf(previous); }
+        } restore = {std::cerr.rdbuf(diagnostic.rdbuf())};
+        actual = status.OK();
+      }
+      const char* const message
+        = "The empty flag is incompatible with any other one.\n";
+      std::string expected_diagnostic;
+#ifndef PPL_NDEBUG
+      if (!expected)
+        expected_diagnostic = message;
+#else
+      static_cast<void>(message);
+#endif // !defined(PPL_NDEBUG)
+      if (actual != expected || diagnostic.str() != expected_diagnostic) {
+        nout << "conjunction=" << conjunction << " expected=" << expected
+             << " actual=" << actual << " diagnostic=" << diagnostic.str();
+        return false;
+      }
+      accepted += actual;
+    }
+    return accepted == 3;
+  }
+
+  template <typename Shape>
   static bool conjunctions() {
     typedef typename Shape::Status Status;
     typedef typename Status::flags_t flags_t;
@@ -104,6 +145,12 @@ struct Octagonal_Shape_Status_Test_Access {
 } // namespace Parma_Polyhedra_Library
 
 namespace {
+
+bool
+private_octagonal_status_checker_enforces_empty_exclusivity() {
+  return Octagonal_Shape_Status_Test_Access::exhaustive_invariants<TOctagonal_Shape>();
+}
+
 
 bool
 private_octagonal_status_tests_conjunctions_of_legal_flags() {
@@ -443,9 +490,83 @@ roundtrip_signed_fractional_singletons() {
   return ok;
 }
 
+
+// Derive each malformed prefix from a complete dump written by the public
+// API. A failed receiver is only destroyed. The independently specified sets
+// are checked with fresh receivers, so no post-failure guarantee is assumed.
+bool
+octagonal_status_records_reject_each_missing_or_malformed_required_word() {
+  const std::array<const char*, 3> names = {{"ZE", "EM", "SC"}};
+  const Variable A(0), B(1);
+  for (unsigned scenario = 0; scenario != 5; ++scenario) {
+    const dimension_type dimension = scenario < 2 ? 0 : 2;
+    const bool empty = scenario == 1 || scenario == 2;
+    TOctagonal_Shape source(dimension, empty ? EMPTY : UNIVERSE);
+    C_Polyhedron expected(dimension, empty ? EMPTY : UNIVERSE);
+    if (scenario == 4) {
+      source.add_constraint(A >= -2);
+      source.add_constraint(A <= 3);
+      source.add_constraint(B == 1);
+      expected.add_constraint(A >= -2);
+      expected.add_constraint(A <= 3);
+      expected.add_constraint(B == 1);
+      static_cast<void>(source.minimized_constraints());
+    }
+    std::ostringstream output;
+    source.ascii_dump(output);
+    const std::string complete = output.str();
+    std::istringstream fields(complete);
+    std::string header;
+    dimension_type encoded_dimension;
+    if (!(fields >> header >> encoded_dimension) || header != "space_dim"
+        || encoded_dimension != dimension)
+      return false;
+    for (const char* name : names) {
+      fields >> std::ws;
+      const std::streamoff offset
+        = static_cast<std::streamoff>(fields.tellg());
+      std::string word;
+      if (offset < 0 || !(fields >> word) || word.size() < 2
+          || (word[0] != '+' && word[0] != '-') || word.substr(1) != name)
+        return false;
+      for (unsigned damage = 0; damage != 4; ++damage) {
+        std::string malformed(complete);
+        const std::size_t position = static_cast<std::size_t>(offset);
+        if (damage == 0)
+          malformed.resize(position);
+        else if (damage == 1)
+          malformed.replace(position, 1, "?");
+        else if (damage == 2)
+          malformed.replace(position + 1, word.size() - 1, "UNKNOWN_FIELD");
+        else
+          malformed.replace(position + word.size(), 0, "_SUFFIX");
+        TOctagonal_Shape rejected;
+        std::istringstream input(malformed);
+        if (rejected.ascii_load(input)) {
+          nout << "scenario=" << scenario << " field=" << name
+               << " damage=" << damage << '\n';
+          return false;
+        }
+      }
+    }
+    TOctagonal_Shape recovered;
+    std::istringstream input(complete + " FRAME_END");
+    std::string frame;
+    if (!recovered.ascii_load(input) || !(input >> frame)
+        || frame != "FRAME_END" || !recovered.OK()
+        || recovered.space_dimension() != dimension
+        || C_Polyhedron(recovered.constraints()) != expected
+        || !source.OK() || C_Polyhedron(source.constraints()) != expected)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(private_octagonal_status_checker_enforces_empty_exclusivity);
+  DO_TEST(octagonal_status_records_reject_each_missing_or_malformed_required_word);
   DO_TEST(roundtrip_difference_octagon_dump);
   DO_TEST(reject_corrupted_dump_header);
   DO_TEST(reject_corrupted_empty_status_token);
