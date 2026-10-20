@@ -137,6 +137,45 @@ copied_values_are_independent() {
     && matches_integer(original, BITS_8, UNSIGNED, OVERFLOW_WRAPS);
 }
 
+// These are diagnostic tests, not numerical expression types.  An unnamed
+// value inside an enumeration's C++ value range is valid to construct.  Feed
+// it through the public factory and inspect only the returned value's OK()
+// predicate; do not use it to construct or evaluate a concrete expression.
+bool
+unnamed_integer_widths_fail_the_invariant_check() {
+  // The largest named width is 128, so values from 0 through 255 are in
+  // the enumeration's value range.  None of these three widths is named.
+  const unsigned int invalid_widths[] = {0, 24, 255};
+  for (const unsigned int width : invalid_widths) {
+    const auto type = Concrete_Expression_Type::bounded_integer(
+      static_cast<Bounded_Integer_Type_Width>(width),
+      SIGNED_2_COMPLEMENT, OVERFLOW_IMPOSSIBLE);
+    const Concrete_Expression_Type copy(type);
+    if (type.OK() || copy.OK()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+unnamed_integer_overflow_fails_the_invariant_check() {
+  // The named values are 0, 1 and 2; 3 is in the enumeration's value range.
+  const auto type = Concrete_Expression_Type::bounded_integer(
+    BITS_32, UNSIGNED, static_cast<Bounded_Integer_Type_Overflow>(3));
+  const Concrete_Expression_Type copy(type);
+  return !type.OK() && !copy.OK();
+}
+
+bool
+unnamed_floating_format_fails_the_invariant_check() {
+  // The seven named values are 0 through 6; 7 is in the value range.
+  const auto type = Concrete_Expression_Type::floating_point(
+    static_cast<Floating_Point_Format>(7));
+  const Concrete_Expression_Type copy(type);
+  return !type.OK() && !copy.OK();
+}
+
 struct Test {
   const char* name;
   bool (*run)();
@@ -146,7 +185,7 @@ struct Test {
 
 int
 main() {
-  const std::array<Test, 4> tests = {{
+  const std::array<Test, 7> tests = {{
     {"bounded_integer_metadata",
      bounded_integer_metadata},
     {"floating_format_metadata",
@@ -154,7 +193,13 @@ main() {
     {"assignment_replaces_the_discriminator",
      assignment_replaces_the_discriminator},
     {"copied_values_are_independent",
-     copied_values_are_independent}
+     copied_values_are_independent},
+    {"unnamed_integer_widths_fail_the_invariant_check",
+     unnamed_integer_widths_fail_the_invariant_check},
+    {"unnamed_integer_overflow_fails_the_invariant_check",
+     unnamed_integer_overflow_fails_the_invariant_check},
+    {"unnamed_floating_format_fails_the_invariant_check",
+     unnamed_floating_format_fails_the_invariant_check}
   }};
   initialize();
   bool ok = true;
