@@ -489,6 +489,267 @@ bool infinite_ray_sums_allow_either_input_to_own_the_result() {
   return true;
 }
 
+// Build literal rational expected endpoints independently of interval arithmetic.
+Extended_Interval rational_ray(int sign, const mpq_class& cutoff,
+                               bool finite_open, bool infinite_open) {
+  Extended_Interval result(EMPTY);
+  result.build(i_constraint(sign < 0
+                             ? (finite_open ? LESS_THAN : LESS_OR_EQUAL)
+                             : (finite_open ? GREATER_THAN : GREATER_OR_EQUAL),
+                            cutoff, true));
+  if (infinite_open) {
+    if (sign < 0) result.remove_inf();
+    else result.remove_sup();
+  }
+  const auto& finite = sign < 0 ? result.upper() : result.lower();
+  const auto& infinite = sign < 0 ? result.lower() : result.upper();
+  if (!result.OK() || result.is_empty() || result.is_singleton()
+      || finite.raw_value() != cutoff || infinity_sign(infinite) != sign
+      || (sign < 0 ? result.upper_is_open() : result.lower_is_open())
+           != finite_open
+      || (sign < 0 ? result.lower_is_open() : result.upper_is_open())
+           != infinite_open)
+    result.assign(EMPTY);
+  return result;
+}
+
+Extended_Interval rational_bounded(const mpq_class& lower,
+                                   const mpq_class& upper,
+                                   bool lower_open, bool upper_open) {
+  Extended_Interval result(EMPTY);
+  result.build(i_constraint(lower_open ? GREATER_THAN : GREATER_OR_EQUAL, lower, true),
+               i_constraint(upper_open ? LESS_THAN : LESS_OR_EQUAL, upper, true));
+  if (!result.OK() || result.is_empty()
+      || result.lower().raw_value() != lower
+      || result.upper().raw_value() != upper
+      || result.lower_is_open() != lower_open
+      || result.upper_is_open() != upper_open)
+    result.assign(EMPTY);
+  return result;
+}
+
+bool extended_arithmetic_case(unsigned operation, const Extended_Interval& left,
+                               const Extended_Interval& right,
+                               const Extended_Interval& expected) {
+  if (!left.OK() || !right.OK() || !expected.OK()
+      || left.is_empty() || right.is_empty() || expected.is_empty())
+    return false;
+  for (unsigned alias : {0U, 1U, 2U}) {
+    Extended_Interval first(left), second(right), separate(EMPTY);
+    Extended_Interval& output = alias == 1 ? first : alias == 2 ? second : separate;
+    if (operation == 0) output.sub_assign(first, second);
+    else if (operation == 1) output.mul_assign(first, second);
+    else output.div_assign(first, second);
+    if (!output.OK() || output != expected
+        || (alias != 1 && first != left) || (alias != 2 && second != right)) {
+      nout << "extended arithmetic: op=" << operation << ", alias=" << alias
+           << ", left=" << left << ", right=" << right
+           << ", result=" << output << ", expected=" << expected << '\n';
+      return false;
+    }
+  }
+  return true;
+}
+
+bool signed_ray_product_matrix(int first_sign, int second_sign) {
+  for (bool first_finite_open : {false, true}) {
+    for (bool second_finite_open : {false, true}) {
+      for (bool first_infinite_open : {false, true}) {
+        for (bool second_infinite_open : {false, true}) {
+          const auto first = infinite_ray(first_sign, first_sign,
+                                          first_finite_open, first_infinite_open);
+          const auto second = infinite_ray(second_sign, second_sign*2,
+                                           second_finite_open, second_infinite_open);
+          // The nonzero rays have a fixed sign. Their finite extreme needs
+          // both finite extremes; infinity needs either infinite endpoint.
+          const auto expected = infinite_ray(first_sign*second_sign,
+                                              first_sign*second_sign*2,
+                                              first_finite_open || second_finite_open,
+                                              first_infinite_open && second_infinite_open);
+          if (!extended_arithmetic_case(1, first, second, expected)
+              || !extended_arithmetic_case(1, second, first, expected))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool positive_ray_products_track_finite_and_infinite_attainment() {
+  return signed_ray_product_matrix(1, 1);
+}
+bool negative_ray_products_have_positive_exact_ranges() {
+  return signed_ray_product_matrix(-1, -1);
+}
+bool opposite_sign_ray_products_have_negative_exact_ranges() {
+  return signed_ray_product_matrix(1, -1)
+    && signed_ray_product_matrix(-1, 1);
+}
+
+bool nonzero_bounded_factors_preserve_ray_infinity_inclusion() {
+  for (int ray_sign : {-1, 1}) {
+    for (int bounded_sign : {-1, 1}) {
+      for (bool finite_open : {false, true}) {
+        for (bool infinite_open : {false, true}) {
+          for (bool near_open : {false, true}) {
+            for (bool far_open : {false, true}) {
+              const auto ray = infinite_ray(ray_sign, ray_sign,
+                                            finite_open, infinite_open);
+              const auto bounded = extended_bounded_interval(
+                bounded_sign < 0 ? -3 : 2, bounded_sign < 0 ? -2 : 3,
+                bounded_sign < 0 ? far_open : near_open,
+                bounded_sign < 0 ? near_open : far_open);
+              const int sign = ray_sign*bounded_sign;
+              const auto expected = infinite_ray(sign, sign*2,
+                                                  finite_open || near_open,
+                                                  infinite_open);
+              if (!extended_arithmetic_case(1, ray, bounded, expected)
+                  || !extended_arithmetic_case(1, bounded, ray, expected))
+                return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool bounded_numerators_over_rays_attain_zero_only_at_infinity() {
+  for (int numerator_sign : {-1, 1}) {
+    for (int denominator_sign : {-1, 1}) {
+      for (bool near_open : {false, true}) {
+        for (bool far_open : {false, true}) {
+          for (bool denominator_finite_open : {false, true}) {
+            for (bool denominator_infinite_open : {false, true}) {
+              const auto numerator = extended_bounded_interval(
+                numerator_sign < 0 ? -3 : 1, numerator_sign < 0 ? -1 : 3,
+                numerator_sign < 0 ? far_open : near_open,
+                numerator_sign < 0 ? near_open : far_open);
+              const auto denominator = infinite_ray(denominator_sign,
+                denominator_sign*2, denominator_finite_open,
+                denominator_infinite_open);
+              const bool positive = numerator_sign == denominator_sign;
+              const mpq_class lower = positive ? mpq_class(0) : mpq_class(-3, 2);
+              const mpq_class upper = positive ? mpq_class(3, 2) : mpq_class(0);
+              const bool finite_open = far_open || denominator_finite_open;
+              const auto expected = rational_bounded(lower, upper,
+                positive ? denominator_infinite_open : finite_open,
+                positive ? finite_open : denominator_infinite_open);
+              if (!extended_arithmetic_case(2, numerator, denominator, expected))
+                return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool ray_numerators_over_bounded_sets_preserve_infinity_inclusion() {
+  for (int numerator_sign : {-1, 1}) {
+    for (int denominator_sign : {-1, 1}) {
+      for (bool numerator_finite_open : {false, true}) {
+        for (bool numerator_infinite_open : {false, true}) {
+          for (bool near_open : {false, true}) {
+            for (bool far_open : {false, true}) {
+              const auto numerator = infinite_ray(numerator_sign, numerator_sign,
+                numerator_finite_open, numerator_infinite_open);
+              const auto denominator = extended_bounded_interval(
+                denominator_sign < 0 ? -3 : 2, denominator_sign < 0 ? -2 : 3,
+                denominator_sign < 0 ? far_open : near_open,
+                denominator_sign < 0 ? near_open : far_open);
+              const int sign = numerator_sign*denominator_sign;
+              const auto expected = rational_ray(sign, mpq_class(sign, 3),
+                numerator_finite_open || far_open, numerator_infinite_open);
+              if (!extended_arithmetic_case(2, numerator, denominator, expected))
+                return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool ray_quotients_include_zero_and_infinity_independently() {
+  for (int numerator_sign : {-1, 1}) {
+    for (int denominator_sign : {-1, 1}) {
+      for (bool numerator_finite_open : {false, true}) {
+        for (bool numerator_infinite_open : {false, true}) {
+          for (bool denominator_finite_open : {false, true}) {
+            for (bool denominator_infinite_open : {false, true}) {
+              const auto numerator = infinite_ray(numerator_sign, numerator_sign,
+                numerator_finite_open, numerator_infinite_open);
+              const auto denominator = infinite_ray(denominator_sign,
+                denominator_sign*2, denominator_finite_open,
+                denominator_infinite_open);
+              const int sign = numerator_sign*denominator_sign;
+              // Every finite value with this sign is attainable. Zero needs
+              // an included denominator infinity; infinity needs an included
+              // numerator infinity. The infinity/infinity pair is undefined.
+              const auto expected = infinite_ray(sign, 0,
+                denominator_infinite_open, numerator_infinite_open);
+              if (!extended_arithmetic_case(2, numerator, denominator, expected))
+                return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool opposite_ray_differences_preserve_endpoint_attainment() {
+  for (int sign : {-1, 1}) {
+    for (bool first_finite_open : {false, true}) {
+      for (bool second_finite_open : {false, true}) {
+        for (bool first_infinite_open : {false, true}) {
+          for (bool second_infinite_open : {false, true}) {
+            const auto first = infinite_ray(sign, sign,
+              first_finite_open, first_infinite_open);
+            const auto second = infinite_ray(-sign, -sign*2,
+              second_finite_open, second_infinite_open);
+            const auto expected = infinite_ray(sign, sign*3,
+              first_finite_open || second_finite_open,
+              first_infinite_open && second_infinite_open);
+            if (!extended_arithmetic_case(0, first, second, expected))
+              return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool equal_sign_ray_differences_have_every_finite_value() {
+  for (int sign : {-1, 1}) {
+    for (bool first_finite_open : {false, true}) {
+      for (bool second_finite_open : {false, true}) {
+        for (bool first_infinite_open : {false, true}) {
+          for (bool second_infinite_open : {false, true}) {
+            const auto first = infinite_ray(sign, sign,
+              first_finite_open, first_infinite_open);
+            const auto second = infinite_ray(sign, sign*2,
+              second_finite_open, second_infinite_open);
+            const auto expected = two_infinite_ends(
+              sign < 0 ? first_infinite_open : second_infinite_open,
+              sign < 0 ? second_infinite_open : first_infinite_open);
+            if (!extended_arithmetic_case(0, first, second, expected))
+              return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -529,4 +790,13 @@ BEGIN_MAIN
   DO_TEST(negative_ray_pair_sums_include_infinity_if_either_input_does);
   DO_TEST(opposite_infinite_rays_have_every_finite_sum);
   DO_TEST(infinite_ray_sums_allow_either_input_to_own_the_result);
+  DO_TEST(positive_ray_products_track_finite_and_infinite_attainment);
+  DO_TEST(negative_ray_products_have_positive_exact_ranges);
+  DO_TEST(opposite_sign_ray_products_have_negative_exact_ranges);
+  DO_TEST(nonzero_bounded_factors_preserve_ray_infinity_inclusion);
+  DO_TEST(bounded_numerators_over_rays_attain_zero_only_at_infinity);
+  DO_TEST(ray_numerators_over_bounded_sets_preserve_infinity_inclusion);
+  DO_TEST(ray_quotients_include_zero_and_infinity_independently);
+  DO_TEST(opposite_ray_differences_preserve_endpoint_attainment);
+  DO_TEST(equal_sign_ray_differences_have_every_finite_value);
 END_MAIN
