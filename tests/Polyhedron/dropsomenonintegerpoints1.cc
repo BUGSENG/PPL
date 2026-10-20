@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+tighten_fractional_closed_halfspaces_to_integer_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -52,7 +52,7 @@ test01() {
 }
 
 bool
-test02() {
+integer_tightening_preserves_zero_universe_and_empty() {
   C_Polyhedron ph1;
   C_Polyhedron ph2(2, EMPTY);
 
@@ -74,7 +74,7 @@ test02() {
 }
 
 bool
-test03() {
+integral_diagonal_halfline_is_unchanged() {
   Variable A(0);
   Variable B(1);
 
@@ -96,7 +96,7 @@ test03() {
 }
 
 bool
-test04() {
+tighten_after_pending_diagonal_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -121,7 +121,7 @@ test04() {
 }
 
 bool
-test05() {
+fractional_fixed_coordinate_makes_integer_tightening_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -143,7 +143,7 @@ test05() {
 }
 
 bool
-test06() {
+tighten_fractional_upper_halfspaces_smoke() {
   Variable A(0);
   Variable B(1);
 
@@ -166,7 +166,7 @@ test06() {
 // The empty coordinate tuple is an integer point. Tightening all zero
 // coordinates agrees with explicitly selecting no coordinates.
 bool
-test07() {
+zero_dimensional_integer_tightening_preserves_empty_tuple() {
   const Complexity_Class complexities[] = {
     ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY
   };
@@ -607,13 +607,13 @@ nonunit_facets_all_and_explicit_coordinate_selection() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(tighten_fractional_closed_halfspaces_to_integer_bounds);
+  DO_TEST(integer_tightening_preserves_zero_universe_and_empty);
+  DO_TEST(integral_diagonal_halfline_is_unchanged);
+  DO_TEST(tighten_after_pending_diagonal_constraints);
+  DO_TEST(fractional_fixed_coordinate_makes_integer_tightening_empty);
+  DO_TEST(tighten_fractional_upper_halfspaces_smoke);
+  DO_TEST(zero_dimensional_integer_tightening_preserves_empty_tuple);
   DO_TEST(generator_only_fractional_unselected_frame);
   DO_TEST(generator_only_correlated_half_lattice);
   DO_TEST(pending_generators_expand_fractional_square);

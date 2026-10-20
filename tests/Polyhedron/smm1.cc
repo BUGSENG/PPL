@@ -28,7 +28,7 @@ namespace Parma_Polyhedra_Library {
 
 namespace {
 
-namespace test01_namespace {
+namespace send_more_money_has_unique_digit_solution_namespace {
 
 // The classic cryptarithmetic puzzle:
 //
@@ -89,10 +89,10 @@ constraints(C_Polyhedron& ph,
   less_than(ph, R, S);
 }
 
-} // namespace test01_namespace
+} // namespace send_more_money_has_unique_digit_solution_namespace
 
 bool
-test01() {
+send_more_money_has_unique_digit_solution() {
   Variable S(0);
   Variable E(1);
   Variable N(2);
@@ -109,7 +109,7 @@ test01() {
       for (int C3 = 0; C3 <= 1; ++C3)
         for (int C4 = 0; C4 <= 1; ++C4) {
           C_Polyhedron ph(8);
-          test01_namespace::constraints(ph,
+          send_more_money_has_unique_digit_solution_namespace::constraints(ph,
                                         S, E, N, D, M, O, R, Y,
                                         C1, C2, C3, C4);
           if (ph.is_empty())
@@ -146,5 +146,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
+  DO_TEST_F8(send_more_money_has_unique_digit_solution);
 END_MAIN

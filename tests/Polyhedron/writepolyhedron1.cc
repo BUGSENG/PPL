@@ -29,7 +29,7 @@ using namespace IO_Operators;
 namespace {
 
 bool
-test01() {
+print_inconsistent_polyhedron_as_false() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -50,7 +50,7 @@ test01() {
 }
 
 bool
-test02() {
+print_zero_dimensional_universe_as_true() {
   NNC_Polyhedron ph1;
 
   C_Polyhedron ph(ph1.constraints());
@@ -156,8 +156,8 @@ explicit_newlines_and_zero_widths_skip_only_separator_spaces() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(print_inconsistent_polyhedron_as_false);
+  DO_TEST(print_zero_dimensional_universe_as_true);
   DO_TEST(terminators_and_explicit_newlines);
   DO_TEST(commas_remain_with_the_preceding_text);
   DO_TEST(whitespace_at_and_before_the_preferred_boundary);

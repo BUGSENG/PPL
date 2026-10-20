@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+minimized_zero_dimensional_universe_has_no_constraints() {
   NNC_Polyhedron ph1;
 
   Constraint_System cs = ph1.minimized_constraints();
@@ -45,7 +45,7 @@ test01() {
 }
 
 bool
-test02() {
+minimize_mixed_open_and_closed_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -63,7 +63,7 @@ test02() {
 
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(minimized_zero_dimensional_universe_has_no_constraints);
+  DO_TEST(minimize_mixed_open_and_closed_bounds);
 END_MAIN
 

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+congruence_refinement_keeps_equalities_across_topologies() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -52,7 +52,7 @@ test01() {
 }
 
 bool
-test02() {
+congruence_refinement_preserves_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -73,7 +73,7 @@ test02() {
 }
 
 bool
-test03() {
+proper_congruence_refinement_is_ignored_beside_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -98,7 +98,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(congruence_refinement_keeps_equalities_across_topologies);
+  DO_TEST(congruence_refinement_preserves_empty);
+  DO_TEST(proper_congruence_refinement_is_ignored_beside_equality);
 END_MAIN

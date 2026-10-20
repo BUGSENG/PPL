@@ -24,10 +24,10 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
-// Same test as test02, but using C_Polyhedron.
+// Same test as bgp_nnc_disjunct_extrapolation_preserves_expected_strips, but using C_Polyhedron.
 // This overflows when using 8-bit coefficients.
 bool
-test01() {
+bgp_closed_disjunct_extrapolation_preserves_expected_strips() {
   Variable A(0);
   Variable B(1);
 
@@ -135,10 +135,10 @@ test01() {
   return ok;
 }
 
-// Same test as test01, but using NNC_Polyhedron.
+// Same test as bgp_closed_disjunct_extrapolation_preserves_expected_strips, but using NNC_Polyhedron.
 // This only overflows when using 8-bit coefficients with assertions on.
 bool
-test02() {
+bgp_nnc_disjunct_extrapolation_preserves_expected_strips() {
   Variable A(0);
   Variable B(1);
 
@@ -249,6 +249,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
-  DO_TEST_F8A(test02);
+  DO_TEST_F8(bgp_closed_disjunct_extrapolation_preserves_expected_strips);
+  DO_TEST_F8A(bgp_nnc_disjunct_extrapolation_preserves_expected_strips);
 END_MAIN

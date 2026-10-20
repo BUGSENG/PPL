@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+import_nnc_halfspace_generators_above_existing_point() {
   Variable A(0);
   Variable B(1);
 
@@ -57,7 +57,7 @@ test01() {
 }
 
 bool
-test02() {
+import_nnc_singleton_into_closed_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -88,7 +88,7 @@ test02() {
 }
 
 bool
-test03() {
+omit_closure_points_when_importing_nnc_ray() {
   Variable A(0);
   Variable B(1);
 
@@ -122,7 +122,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(import_nnc_halfspace_generators_above_existing_point);
+  DO_TEST(import_nnc_singleton_into_closed_empty);
+  DO_TEST(omit_closure_points_when_importing_nnc_ray);
 END_MAIN

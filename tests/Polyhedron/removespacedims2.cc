@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+suffix_and_selected_projection_agree_for_nnc() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -59,7 +59,7 @@ test01() {
 }
 
 bool
-test02() {
+project_nnc_generator_polyhedron_to_halfline() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -92,6 +92,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(suffix_and_selected_projection_agree_for_nnc);
+  DO_TEST(project_nnc_generator_polyhedron_to_halfline);
 END_MAIN

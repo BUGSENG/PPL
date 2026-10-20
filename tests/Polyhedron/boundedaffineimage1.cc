@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+bounded_image_matches_independent_bound_intersection() {
   Variable A(0);
   Variable B(1);
 
@@ -56,7 +56,7 @@ test01() {
 }
 
 bool
-test02() {
+bounded_self_referential_image_matches_intersection() {
   Variable A(0);
   Variable B(1);
 
@@ -90,7 +90,7 @@ test02() {
 }
 
 bool
-test03() {
+inconsistent_image_interval_is_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -113,7 +113,7 @@ test03() {
 }
 
 bool
-test04() {
+equal_negative_denominator_bounds_with_negative_slope() {
   Variable x(0);
   Variable y(1);
 
@@ -147,7 +147,7 @@ test04() {
 }
 
 bool
-test05() {
+equal_negative_denominator_bounds_with_positive_slope() {
   Variable x(0);
   Variable y(1);
 
@@ -181,7 +181,7 @@ test05() {
 }
 
 bool
-test06() {
+equal_positive_denominator_bounds_with_negative_slope() {
   Variable x(0);
   Variable y(1);
 
@@ -215,7 +215,7 @@ test06() {
 }
 
 bool
-test07() {
+bounded_image_preserves_empty() {
   Variable A(0);
 
   C_Polyhedron ph(1);
@@ -331,13 +331,13 @@ bool bounded_image_rejections_preserve_literal_inputs_and_allow_identity_followu
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST_F8(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(bounded_image_matches_independent_bound_intersection);
+  DO_TEST_F8(bounded_self_referential_image_matches_intersection);
+  DO_TEST(inconsistent_image_interval_is_empty);
+  DO_TEST(equal_negative_denominator_bounds_with_negative_slope);
+  DO_TEST(equal_negative_denominator_bounds_with_positive_slope);
+  DO_TEST(equal_positive_denominator_bounds_with_negative_slope);
+  DO_TEST(bounded_image_preserves_empty);
   DO_TEST(negative_denominator_upper_only_old_value_keeps_the_exact_retained_frame);
   DO_TEST(negative_denominator_lower_only_old_value_keeps_the_exact_retained_frame);
   DO_TEST(both_old_value_bounds_use_one_common_witness_and_restore_ambient_dimension);

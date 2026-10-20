@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+constraints_roundtrip_explicit_contradiction() {
   Variable A(0);
 
   C_Polyhedron ph1(2);
@@ -47,7 +47,7 @@ test01() {
 }
 
 bool
-test02() {
+constraints_roundtrip_empty_positive_dimension() {
   C_Polyhedron ph1(3, EMPTY);
 
   print_constraints(ph1, "*** ph1 ***");
@@ -65,7 +65,7 @@ test02() {
 }
 
 bool
-test03() {
+constraints_roundtrip_zero_dimensional_empty() {
   C_Polyhedron ph1(0);
   ph1.add_constraint(Linear_Expression::zero() == 1);
   C_Polyhedron known_result(ph1);
@@ -82,7 +82,7 @@ test03() {
 }
 
 bool
-test04() {
+constraints_roundtrip_pending_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -106,7 +106,7 @@ test04() {
 }
 
 bool
-test05() {
+constraints_roundtrip_pending_generator_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -131,7 +131,7 @@ test05() {
 }
 
 bool
-test06() {
+exported_constraints_are_independently_mutable() {
   Variable A(0);
   Variable B(1);
 
@@ -516,12 +516,12 @@ polyhedron_public_status_histories_roundtrip() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(constraints_roundtrip_explicit_contradiction);
+  DO_TEST(constraints_roundtrip_empty_positive_dimension);
+  DO_TEST(constraints_roundtrip_zero_dimensional_empty);
+  DO_TEST(constraints_roundtrip_pending_quadrant);
+  DO_TEST(constraints_roundtrip_pending_generator_quadrant);
+  DO_TEST(exported_constraints_are_independently_mutable);
   DO_TEST(constant_universe_equivalence);
   DO_TEST(constant_empty_equivalence_independence);
   DO_TEST(scaled_strict_halfspaces);

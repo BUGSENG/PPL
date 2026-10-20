@@ -27,7 +27,7 @@ using namespace IO_Operators;
 namespace {
 
 bool
-test01() {
+cone_subsumes_interior_ray() {
   Variable x(0);
   Variable y(1);
 
@@ -51,7 +51,7 @@ test01() {
 }
 
 bool
-test02() {
+empty_does_not_subsume_point() {
   Variable x(0);
 
   C_Polyhedron ph(2, EMPTY);
@@ -71,7 +71,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_universe_subsumes_origin() {
   C_Polyhedron ph;
   print_constraints(ph, "*** ph ***");
 
@@ -89,7 +89,7 @@ test03() {
 }
 
 bool
-test04() {
+halfplane_subsumes_interior_point() {
   Variable x(0);
   Variable y(1);
 
@@ -114,7 +114,7 @@ test04() {
 }
 
 bool
-test05() {
+singleton_is_included_in_positive_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -134,7 +134,7 @@ test05() {
 }
 
 bool
-test06() {
+empty_relation_saturates_every_constraint() {
   Variable y(1);
 
   C_Polyhedron ph(2, EMPTY);
@@ -156,7 +156,7 @@ test06() {
 }
 
 bool
-test07() {
+zero_dimensional_scalar_constraint_relations() {
   Poly_Con_Relation rel = Poly_Con_Relation::nothing();
   Poly_Con_Relation known_result = Poly_Con_Relation::nothing();
 
@@ -224,7 +224,7 @@ test07() {
 }
 
 bool
-test08() {
+affine_equality_disjoint_from_separated_halfspaces() {
   Variable x(0);
   Variable y(1);
 
@@ -250,7 +250,7 @@ test08() {
 }
 
 bool
-test09() {
+zero_strict_scalar_relation_saturates_boundary() {
   // The zero-dim universe polyhedron.
   C_Polyhedron ph;
   Poly_Con_Relation rel = ph.relation_with(Linear_Expression(0) > 0);
@@ -265,7 +265,7 @@ test09() {
 }
 
 bool
-test10() {
+false_strict_scalar_relation_is_disjoint() {
   // The zero-dim universe polyhedron.
   C_Polyhedron ph;
   Poly_Con_Relation rel = ph.relation_with(Linear_Expression(0) > 1);
@@ -279,7 +279,7 @@ test10() {
 }
 
 bool
-test11() {
+true_strict_scalar_relation_is_included() {
   // The zero-dim universe polyhedron.
   C_Polyhedron ph;
   Poly_Con_Relation rel = ph.relation_with(Linear_Expression(1) > 0);
@@ -293,7 +293,7 @@ test11() {
 }
 
 bool
-test12() {
+empty_relation_with_strict_halfspace() {
   // An empty polyhedron.
   C_Polyhedron ph(1);
   ph.add_constraint(Linear_Expression(0) >= 1);
@@ -311,7 +311,7 @@ test12() {
 }
 
 bool
-test13() {
+affine_hyperplane_saturates_excluded_strict_boundary() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs(A + B == 3);
@@ -329,7 +329,7 @@ test13() {
 }
 
 bool
-test14() {
+closed_halfspace_is_disjoint_from_opposite_strict_halfspace() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs(A + B <= 3);
@@ -346,7 +346,7 @@ test14() {
 }
 
 bool
-test15() {
+bounded_triangle_is_included_in_loose_strict_halfspace() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs;
@@ -366,7 +366,7 @@ test15() {
 }
 
 bool
-test16() {
+triangle_strictly_intersects_boundary_cut() {
   Variable A(0);
   Variable B(1);
   Constraint_System cs;
@@ -386,7 +386,7 @@ test16() {
 }
 
 bool
-test17() {
+affine_line_does_not_subsume_off_line_point() {
   Variable A(0);
 
   C_Polyhedron ph(2);
@@ -403,7 +403,7 @@ test17() {
 }
 
 bool
-test18() {
+segment_saturates_orthogonal_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -427,7 +427,7 @@ test18() {
 }
 
 bool
-test19() {
+halfspace_does_not_subsume_negative_ray() {
   Variable A(0);
 
   C_Polyhedron ph(2);
@@ -443,7 +443,7 @@ test19() {
 }
 
 bool
-test20() {
+halfspace_does_not_subsume_crossing_line() {
   Variable A(0);
 
   C_Polyhedron ph(2);
@@ -711,26 +711,26 @@ generator_cut_and_dimension_relation_history() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(cone_subsumes_interior_ray);
+  DO_TEST(empty_does_not_subsume_point);
+  DO_TEST(zero_dimensional_universe_subsumes_origin);
+  DO_TEST(halfplane_subsumes_interior_point);
+  DO_TEST(singleton_is_included_in_positive_halfspace);
+  DO_TEST(empty_relation_saturates_every_constraint);
+  DO_TEST(zero_dimensional_scalar_constraint_relations);
+  DO_TEST(affine_equality_disjoint_from_separated_halfspaces);
+  DO_TEST(zero_strict_scalar_relation_saturates_boundary);
+  DO_TEST(false_strict_scalar_relation_is_disjoint);
+  DO_TEST(true_strict_scalar_relation_is_included);
+  DO_TEST(empty_relation_with_strict_halfspace);
+  DO_TEST(affine_hyperplane_saturates_excluded_strict_boundary);
+  DO_TEST(closed_halfspace_is_disjoint_from_opposite_strict_halfspace);
+  DO_TEST(bounded_triangle_is_included_in_loose_strict_halfspace);
+  DO_TEST(triangle_strictly_intersects_boundary_cut);
+  DO_TEST(affine_line_does_not_subsume_off_line_point);
+  DO_TEST(segment_saturates_orthogonal_equality);
+  DO_TEST(halfspace_does_not_subsume_negative_ray);
+  DO_TEST(halfspace_does_not_subsume_crossing_line);
   DO_TEST(generator_negative_ray_closed_cuts);
   DO_TEST(opposing_generator_rays_affine_span);
   DO_TEST(generator_line_and_ray_halfplane);

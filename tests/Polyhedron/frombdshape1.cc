@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+convert_bounded_difference_constraints_to_polyhedron() {
   Variable A(0);
   Variable B(1);
 
@@ -51,5 +51,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(convert_bounded_difference_constraints_to_polyhedron);
 END_MAIN

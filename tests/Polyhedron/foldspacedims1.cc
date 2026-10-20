@@ -26,7 +26,7 @@ namespace {
 
 // Test with a universe polyhedron.
 bool
-test01() {
+fold_universe_reduces_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -51,7 +51,7 @@ test01() {
 
 // Test with an empty polyhedron.
 bool
-test02() {
+fold_empty_preserves_emptiness() {
   Variable A(0);
   Variable B(1);
 
@@ -76,7 +76,7 @@ test02() {
 
 // Trivial fold.
 bool
-test03() {
+empty_fold_set_preserves_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -105,7 +105,7 @@ test03() {
 
 // Test as given in [GopanDMDRS04] on page 519.
 bool
-test04() {
+fold_gopan_example_to_interval() {
   Variable A(0);
   Variable B(1);
 
@@ -138,7 +138,7 @@ test04() {
 // example given in [GopanDMDRS04] on page 519 and folds it to recover
 // the unexpanded polyhedron.
 bool
-test05() {
+fold_expanded_example_recovers_original() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -176,7 +176,7 @@ test05() {
 
 // Test folding several dimensions into a higher dimension.
 bool
-test06() {
+fold_multiple_coordinates_into_higher_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -210,7 +210,7 @@ test06() {
 
 // Test fold_space_dimensions() when there are rays.
 bool
-test07() {
+fold_rays_preserves_expected_cone() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -243,7 +243,7 @@ test07() {
 
 // Test folding dimensions into a lower dimension.
 bool
-test08() {
+fold_coordinates_into_lower_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -279,7 +279,7 @@ test08() {
 
 // Test folding dimensions into an intermediate dimension.
 bool
-test09() {
+fold_coordinates_into_intermediate_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -502,20 +502,20 @@ bool fold_noop_and_latent_empty_histories_preserve_or_reduce_the_literal_frame()
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  // test06() only fails when using C_Polyhedron and 8 bit coefficients.
+  DO_TEST(fold_universe_reduces_dimension);
+  DO_TEST(fold_empty_preserves_emptiness);
+  DO_TEST(empty_fold_set_preserves_constraints);
+  DO_TEST(fold_gopan_example_to_interval);
+  DO_TEST(fold_expanded_example_recovers_original);
+  // fold_multiple_coordinates_into_higher_coordinate() only fails when using C_Polyhedron and 8 bit coefficients.
 #ifdef DERIVED_TEST
-  DO_TEST(test06);
+  DO_TEST(fold_multiple_coordinates_into_higher_coordinate);
 #else
-  DO_TEST_F8(test06);
+  DO_TEST_F8(fold_multiple_coordinates_into_higher_coordinate);
 #endif // !defined(DERIVED_TEST)
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(fold_rays_preserves_expected_cone);
+  DO_TEST(fold_coordinates_into_lower_coordinate);
+  DO_TEST(fold_coordinates_into_intermediate_coordinate);
   DO_TEST(folding_correlated_coordinates_into_middle);
   DO_TEST(folding_parallel_affine_fibers);
   DO_TEST(folding_pending_generator_interval);

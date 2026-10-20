@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+vertexless_square_has_four_boundary_and_four_edge_generators() {
   Variable x(0);
   Variable y(1);
 
@@ -83,7 +83,7 @@ test01() {
 }
 
 bool
-test02() {
+scaled_vertexless_square_has_minimal_edge_generators() {
   Variable x(0);
   Variable y(1);
 
@@ -144,7 +144,7 @@ test02() {
 }
 
 bool
-test03() {
+vertexless_square_redundant_edge_points_are_removed() {
   Variable x(0);
   Variable y(1);
 
@@ -210,7 +210,7 @@ test03() {
 }
 
 bool
-test04() {
+open_square_needs_one_interior_point() {
   Variable x(0);
   Variable y(1);
 
@@ -271,7 +271,7 @@ test04() {
 }
 
 bool
-test05() {
+minimize_hulled_open_intervals_removes_redundant_generators() {
   Variable x(0);
 
   Constraint_System cs;
@@ -334,7 +334,7 @@ test05() {
 }
 
 bool
-test06() {
+redundant_strict_bound_is_removed_from_closed_subinterval() {
   Variable x(0);
 
   Constraint_System cs;
@@ -368,7 +368,7 @@ test06() {
 }
 
 bool
-test07() {
+coincident_points_and_closure_points_minimize_to_endpoints() {
   Variable A(0);
   Variable B(1);
 
@@ -491,12 +491,12 @@ allocation_failures_restore_nnc_minimization_topology() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8A(test01);
-  DO_TEST_F8(test02);
-  DO_TEST(test03);
-  DO_TEST_F8(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST_F8A(vertexless_square_has_four_boundary_and_four_edge_generators);
+  DO_TEST_F8(scaled_vertexless_square_has_minimal_edge_generators);
+  DO_TEST(vertexless_square_redundant_edge_points_are_removed);
+  DO_TEST_F8(open_square_needs_one_interior_point);
+  DO_TEST(minimize_hulled_open_intervals_removes_redundant_generators);
+  DO_TEST(redundant_strict_bound_is_removed_from_closed_subinterval);
+  DO_TEST(coincident_points_and_closure_points_minimize_to_endpoints);
   DO_TEST(allocation_failures_restore_nnc_minimization_topology);
 END_MAIN

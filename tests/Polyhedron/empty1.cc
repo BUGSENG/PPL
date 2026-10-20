@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+zero_dimensional_empty_matches_empty_generator_system() {
   // This is the easy way to create
   // the empty polyhedron in the zero-dimension space.
   C_Polyhedron ph1(0, EMPTY);
@@ -303,7 +303,7 @@ bool deferred_constraint_conflict_copies_and_swaps_keep_independent_owners() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(zero_dimensional_empty_matches_empty_generator_system);
   DO_TEST(marked_empty_polyhedron_nonemptiness_checks);
   DO_TEST(satisfiable_polyhedron_nonemptiness_checks);
   DO_TEST(latent_empty_polyhedron_check_and_normalization);

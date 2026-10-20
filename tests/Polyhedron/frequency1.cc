@@ -28,7 +28,7 @@ namespace {
 
 // Universe and empty polyhedron.
 bool
-test01() {
+variable_frequency_fails_for_universe_and_empty() {
   Variable A(0);
 
   C_Polyhedron ph1(1);
@@ -53,7 +53,7 @@ test01() {
 
 // 0-dimension polyhedra.
 bool
-test02() {
+constant_frequency_in_zero_dimensions() {
   C_Polyhedron ph1(0);
 
   C_Polyhedron ph2(0, EMPTY);
@@ -77,7 +77,7 @@ test02() {
 
 // Non-relational test.
 bool
-test03() {
+singleton_coordinate_has_zero_frequency() {
   Variable A(0);
 
   C_Polyhedron ph(1);
@@ -95,7 +95,7 @@ test03() {
 }
 
 bool
-test04() {
+halfspace_coordinate_has_no_discrete_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -113,7 +113,7 @@ test04() {
 }
 
 bool
-test05() {
+relationally_unbounded_coordinate_has_no_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -132,7 +132,7 @@ test05() {
 }
 
 bool
-test06() {
+singleton_affine_expression_has_rational_value() {
   Variable A(0);
   Variable B(1);
 
@@ -152,7 +152,7 @@ test06() {
 }
 
 bool
-test07() {
+open_interval_expression_has_no_frequency() {
   Variable A(0);
   Variable B(1);
 
@@ -171,7 +171,7 @@ test07() {
 }
 
 bool
-test08() {
+equality_reduction_computes_fractional_constant_frequency() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -194,7 +194,7 @@ test08() {
 }
 
 bool
-test09() {
+equality_reduction_computes_integral_constant_frequency() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -479,15 +479,15 @@ level_affine_copy_and_cut_history() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(variable_frequency_fails_for_universe_and_empty);
+  DO_TEST(constant_frequency_in_zero_dimensions);
+  DO_TEST(singleton_coordinate_has_zero_frequency);
+  DO_TEST(halfspace_coordinate_has_no_discrete_frequency);
+  DO_TEST(relationally_unbounded_coordinate_has_no_frequency);
+  DO_TEST(singleton_affine_expression_has_rational_value);
+  DO_TEST(open_interval_expression_has_no_frequency);
+  DO_TEST(equality_reduction_computes_fractional_constant_frequency);
+  DO_TEST(equality_reduction_computes_integral_constant_frequency);
   DO_TEST(rational_segment_common_level);
   DO_TEST(rational_segment_varying_levels);
   DO_TEST(nnc_open_segment_common_level);

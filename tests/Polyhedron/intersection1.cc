@@ -25,7 +25,7 @@ namespace {
 
 // Intersection of an icosahedron with a column.
 bool
-test01() {
+intersect_icosahedron_with_column() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -85,7 +85,7 @@ test01() {
 }
 
 int
-aux_test02(const C_Polyhedron& ph) {
+aux_pyramid_height_slices_have_expected_vertex_counts(const C_Polyhedron& ph) {
   if (ph.is_empty() || ph.space_dimension() == 0)
     return 0;
 
@@ -101,7 +101,7 @@ aux_test02(const C_Polyhedron& ph) {
 
 // Intersection of a pyramid with an half-space of variable height.
 bool
-test02() {
+pyramid_height_slices_have_expected_vertex_counts() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -147,7 +147,7 @@ test02() {
     computed_result.intersection_assign(hyper_space_above);
 
     if (ok
-        && aux_test02(computed_result) != ph_nv[i].num_points_above)
+        && aux_pyramid_height_slices_have_expected_vertex_counts(computed_result) != ph_nv[i].num_points_above)
       ok = false;
 
     print_constraints(hyper_space_above, "*** hyper_space_above ***");
@@ -161,7 +161,7 @@ test02() {
     computed_result.intersection_assign(hyper_space_below);
 
     if (ok
-        && aux_test02(computed_result) != ph_nv[i].num_points_below)
+        && aux_pyramid_height_slices_have_expected_vertex_counts(computed_result) != ph_nv[i].num_points_below)
       ok = false;
 
     print_constraints(hyper_space_below, "*** hyper_space_below ***");
@@ -172,7 +172,7 @@ test02() {
 }
 
 bool
-test03() {
+intersect_diagonal_strip_with_unit_square() {
   Variable x(0);
   Variable y(1);
 
@@ -207,7 +207,7 @@ test03() {
 }
 
 bool
-test04() {
+empty_right_operand_absorbs_intersection() {
   Variable x(0);
   Variable y(1);
 
@@ -239,7 +239,7 @@ test04() {
 }
 
 bool
-test05() {
+intersect_halfspace_with_generator_halfplane() {
   Variable x(0);
   Variable y(1);
 
@@ -268,7 +268,7 @@ test05() {
 }
 
 bool
-test06() {
+intersect_translated_generator_squares() {
   Variable x(0);
   Variable y(1);
 
@@ -305,7 +305,7 @@ test06() {
 }
 
 bool
-aux_test07(C_Polyhedron& ph1,
+aux_intersection_empty_and_self_alias_combinations(C_Polyhedron& ph1,
            const C_Polyhedron& ph2,
            // Note intentional call-by-value!
            C_Polyhedron known_result) {
@@ -321,7 +321,7 @@ aux_test07(C_Polyhedron& ph1,
 }
 
 bool
-test07() {
+intersection_empty_and_self_alias_combinations() {
   Variable x(0);
   Variable y(1);
 
@@ -339,15 +339,15 @@ test07() {
   C_Polyhedron ph2_3(ph2_1);
   C_Polyhedron ph2_4(ph2_1);
 
-  bool ok = aux_test07(ph1_1, ph2_1, ph2_1)
-    && aux_test07(ph2_2, ph1_2, ph2_2)
-    && aux_test07(ph2_3, ph2_4, ph2_3);
+  bool ok = aux_intersection_empty_and_self_alias_combinations(ph1_1, ph2_1, ph2_1)
+    && aux_intersection_empty_and_self_alias_combinations(ph2_2, ph1_2, ph2_2)
+    && aux_intersection_empty_and_self_alias_combinations(ph2_3, ph2_4, ph2_3);
 
   return ok;
 }
 
 bool
-test08() {
+empty_intersected_with_axis_equality_stays_empty() {
   Variable A(0);
 
   C_Polyhedron ph1(2, EMPTY);
@@ -369,7 +369,7 @@ test08() {
 }
 
 bool
-test09() {
+zero_dimensional_origin_preserves_universe() {
   C_Polyhedron ph1;
   C_Polyhedron ph2(0, EMPTY);
   ph2.add_generator(point());
@@ -389,7 +389,7 @@ test09() {
 }
 
 bool
-test10() {
+empty_intersected_with_diagonal_halfspace_stays_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -412,7 +412,7 @@ test10() {
 }
 
 bool
-test11() {
+zero_dimensional_universe_self_intersection() {
   C_Polyhedron ph1;
   C_Polyhedron ph2;
 
@@ -431,7 +431,7 @@ test11() {
 }
 
 bool
-test12() {
+copied_pending_constraints_intersect_consistently() {
   Variable A(0);
   Variable B(1);
 
@@ -460,7 +460,7 @@ test12() {
 }
 
 bool
-test13() {
+copied_pending_generator_systems_intersect_consistently() {
   Variable A(0);
   Variable B(1);
 
@@ -495,17 +495,17 @@ test13() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST_F8A(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST(intersect_icosahedron_with_column);
+  DO_TEST_F8A(pyramid_height_slices_have_expected_vertex_counts);
+  DO_TEST(intersect_diagonal_strip_with_unit_square);
+  DO_TEST(empty_right_operand_absorbs_intersection);
+  DO_TEST(intersect_halfspace_with_generator_halfplane);
+  DO_TEST(intersect_translated_generator_squares);
+  DO_TEST(intersection_empty_and_self_alias_combinations);
+  DO_TEST(empty_intersected_with_axis_equality_stays_empty);
+  DO_TEST(zero_dimensional_origin_preserves_universe);
+  DO_TEST(empty_intersected_with_diagonal_halfspace_stays_empty);
+  DO_TEST(zero_dimensional_universe_self_intersection);
+  DO_TEST(copied_pending_constraints_intersect_consistently);
+  DO_TEST(copied_pending_generator_systems_intersect_consistently);
 END_MAIN

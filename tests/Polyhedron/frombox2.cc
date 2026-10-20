@@ -25,7 +25,7 @@ namespace {
 
 // An unbounded box in 4D but bounded in 2D with strict inequalities.
 bool
-test01() {
+convert_partly_bounded_box_preserves_strict_endpoints() {
   Variable x(1);
   Variable y(2);
   Variable z(3);
@@ -57,7 +57,7 @@ test01() {
 // A bounded NNC polyhedron with strict inequalities
 // causing upper and lower bounds of the box to be open.
 bool
-test02() {
+convert_bounded_box_preserves_open_endpoints() {
   Variable x(1);
   Variable y(2);
 
@@ -85,7 +85,7 @@ test02() {
 
 // An empty box in 2D.
 bool
-test03() {
+convert_empty_box_to_nnc() {
   Rational_Box box(2);
   box.set_empty();
 
@@ -104,7 +104,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST_F8A(test02);
-  DO_TEST(test03);
+  DO_TEST(convert_partly_bounded_box_preserves_strict_endpoints);
+  DO_TEST_F8A(convert_bounded_box_preserves_open_endpoints);
+  DO_TEST(convert_empty_box_to_nnc);
 END_MAIN

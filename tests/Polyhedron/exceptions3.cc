@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+reject_variable_at_maximum_dimension() {
   try {
     // This is an invalid use of the constructor of a Variable:
     // it is illegal to (try to) build a variable with an id()
@@ -47,7 +47,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_expression_from_oversized_variable() {
   try {
     Variable v(Linear_Expression::max_space_dimension());
     // This is an invalid use of the constructor of a Linear_Expression:
@@ -68,7 +68,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_adding_oversized_variable_to_expression() {
   try {
     Variable v(Linear_Expression::max_space_dimension());
     // This is an invalid use of the constructor of a Linear_Expression:
@@ -90,7 +90,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_subtracting_oversized_variable_from_expression() {
   try {
     Variable v(Linear_Expression::max_space_dimension());
     // This is an invalid use of the constructor of a Linear_Expression:
@@ -112,7 +112,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_polyhedron_above_maximum_dimension() {
   try {
     // This is an invalid use of the constructor of a polyhedron:
     // it is illegal to (try to) build a polyhedron with a dimensions
@@ -132,7 +132,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_embedding_above_maximum_dimension() {
   try {
     C_Polyhedron ph(1);
     // This is an invalid use of the method for adding dimensions:
@@ -153,7 +153,7 @@ test06() {
 }
 
 bool
-test07() {
+reject_projection_above_maximum_dimension() {
   try {
     C_Polyhedron ph(1);
     // This is an invalid use of the method for adding dimensions:
@@ -174,7 +174,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_concatenation_above_maximum_dimension() {
   try {
     C_Polyhedron ph(C_Polyhedron::max_space_dimension(), EMPTY);
     // This is an invalid use of the method for concatenating polyhedra:
@@ -196,7 +196,7 @@ test08() {
 }
 
 bool
-test09() {
+reject_expansion_above_maximum_dimension() {
   try {
     C_Polyhedron ph(1);
     // This is an invalid use of the method for expanding space dimensions:
@@ -221,13 +221,13 @@ test09() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(reject_variable_at_maximum_dimension);
+  DO_TEST(reject_expression_from_oversized_variable);
+  DO_TEST(reject_adding_oversized_variable_to_expression);
+  DO_TEST(reject_subtracting_oversized_variable_from_expression);
+  DO_TEST(reject_polyhedron_above_maximum_dimension);
+  DO_TEST(reject_embedding_above_maximum_dimension);
+  DO_TEST(reject_projection_above_maximum_dimension);
+  DO_TEST(reject_concatenation_above_maximum_dimension);
+  DO_TEST(reject_expansion_above_maximum_dimension);
 END_MAIN

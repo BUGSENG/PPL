@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+assign_constant_offset_to_unconstrained_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -48,7 +48,7 @@ test01() {
 }
 
 bool
-test02() {
+invertible_shear_preserves_triangle() {
   Variable A(0);
   Variable B(1);
 
@@ -74,7 +74,7 @@ test02() {
 }
 
 bool
-test03() {
+half_scale_translated_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -100,7 +100,7 @@ test03() {
 }
 
 bool
-test04() {
+negative_denominator_maps_singleton() {
   Variable A(0);
   Variable B(1);
 
@@ -122,7 +122,7 @@ test04() {
 }
 
 bool
-test05() {
+negative_denominator_maps_bounded_polygon() {
   Variable A(0);
   Variable B(1);
 
@@ -150,7 +150,7 @@ test05() {
 }
 
 bool
-test06() {
+affine_image_preserves_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -170,7 +170,7 @@ test06() {
 }
 
 bool
-test07() {
+double_negation_translates_square() {
   Variable A(0);
   Variable B(1);
 
@@ -200,7 +200,7 @@ test07() {
 }
 
 bool
-test08() {
+equivalent_self_referential_images_after_pending_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -225,7 +225,7 @@ test08() {
 }
 
 bool
-test09() {
+equivalent_noninvertible_images_after_pending_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -252,13 +252,13 @@ test09() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(assign_constant_offset_to_unconstrained_coordinate);
+  DO_TEST(invertible_shear_preserves_triangle);
+  DO_TEST(half_scale_translated_quadrant);
+  DO_TEST(negative_denominator_maps_singleton);
+  DO_TEST(negative_denominator_maps_bounded_polygon);
+  DO_TEST(affine_image_preserves_empty);
+  DO_TEST(double_negation_translates_square);
+  DO_TEST(equivalent_self_referential_images_after_pending_constraints);
+  DO_TEST(equivalent_noninvertible_images_after_pending_constraints);
 END_MAIN

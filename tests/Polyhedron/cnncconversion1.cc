@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+closed_to_nnc_conversion_preserves_halfspaces() {
   Variable A(0);
   Variable B(1);
 
@@ -48,7 +48,7 @@ test01() {
 }
 
 bool
-test02() {
+nnc_to_closed_conversion_relaxes_strict_bound() {
   Variable x(0);
   Variable y(1);
 
@@ -70,7 +70,7 @@ test02() {
 }
 
 bool
-test03() {
+close_open_triangle() {
   Variable A(0);
   Variable B(1);
 
@@ -94,7 +94,7 @@ test03() {
 }
 
 bool
-test04() {
+convert_universe_with_polynomial_complexity() {
 
   C_Polyhedron ph(4, UNIVERSE);
 
@@ -110,7 +110,7 @@ test04() {
 }
 
 bool
-test05() {
+nnc_to_closed_conversion_preserves_equalities_and_relaxes_facets() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -221,11 +221,11 @@ closed_assignment_owns_an_independent_result() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(closed_to_nnc_conversion_preserves_halfspaces);
+  DO_TEST(nnc_to_closed_conversion_relaxes_strict_bound);
+  DO_TEST(close_open_triangle);
+  DO_TEST(convert_universe_with_polynomial_complexity);
+  DO_TEST(nnc_to_closed_conversion_preserves_equalities_and_relaxes_facets);
   DO_TEST(closed_assignment_includes_triangle_vertices);
   DO_TEST(closed_assignment_replaces_dimension_and_degenerate_state);
   DO_TEST(closed_assignment_owns_an_independent_result);

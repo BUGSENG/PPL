@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-aux_test01(const C_Polyhedron& p,
+aux_partition_intersecting_segment_and_rectangle(const C_Polyhedron& p,
            const C_Polyhedron& q,
            const std::pair<C_Polyhedron,
            Pointset_Powerset<NNC_Polyhedron> >& partition) {
@@ -57,7 +57,7 @@ aux_test01(const C_Polyhedron& p,
 }
 
 bool
-test01() {
+partition_intersecting_segment_and_rectangle() {
   Variable x(0);
   Variable y(1);
 
@@ -84,7 +84,7 @@ test01() {
   nout << "  +++ p inters q +++" << endl << "  " << result.first << endl;
   nout << "  +++    rest    +++" << endl << "  " << result.second << endl;
 
-  if (!aux_test01(p, q, result))
+  if (!aux_partition_intersecting_segment_and_rectangle(p, q, result))
     return false;
 
   result = linear_partition(q, p);
@@ -93,11 +93,11 @@ test01() {
   nout << "  +++ q inters p +++" << endl << "  " << result.first << endl;
   nout << "  +++    rest    +++" << endl << "  " << result.second << endl;
 
-  return aux_test01(q, p, result);
+  return aux_partition_intersecting_segment_and_rectangle(q, p, result);
 }
 
 bool
-aux_test02(const C_Polyhedron& p,
+aux_partition_disjoint_segment_and_rectangle(const C_Polyhedron& p,
            const C_Polyhedron& q,
            const std::pair<C_Polyhedron,
            Pointset_Powerset<NNC_Polyhedron> >& partition) {
@@ -130,7 +130,7 @@ aux_test02(const C_Polyhedron& p,
 }
 
 bool
-test02() {
+partition_disjoint_segment_and_rectangle() {
   Variable x(0);
   Variable y(1);
 
@@ -157,7 +157,7 @@ test02() {
   nout << "  +++ p inters q +++" << endl << "  " << result.first << endl;
   nout << "  +++    rest    +++" << endl << "  " << result.second << endl;
 
-  if (!aux_test01(p, q, result))
+  if (!aux_partition_intersecting_segment_and_rectangle(p, q, result))
     return false;
 
   result = linear_partition(q, p);
@@ -166,11 +166,11 @@ test02() {
   nout << "  +++ q inters p +++" << endl << "  " << result.first << endl;
   nout << "  +++    rest    +++" << endl << "  " << result.second << endl;
 
-  return aux_test02(q, p, result);
+  return aux_partition_disjoint_segment_and_rectangle(q, p, result);
 }
 
 bool
-aux_test03(const C_Polyhedron& p,
+aux_partition_nested_rectangles(const C_Polyhedron& p,
            const C_Polyhedron& q,
            const std::pair<C_Polyhedron,
            Pointset_Powerset<NNC_Polyhedron> >& partition) {
@@ -203,7 +203,7 @@ aux_test03(const C_Polyhedron& p,
 }
 
 bool
-test03() {
+partition_nested_rectangles() {
   Variable x(0);
   Variable y(1);
 
@@ -231,7 +231,7 @@ test03() {
   nout << "  +++ p inters q +++" << endl << "  " << result.first << endl;
   nout << "  +++    rest    +++" << endl << "  " << result.second << endl;
 
-  if (!aux_test03(p, q, result))
+  if (!aux_partition_nested_rectangles(p, q, result))
     return false;
 
   result = linear_partition(q, p);
@@ -240,20 +240,20 @@ test03() {
   nout << "  +++ q inters p +++" << endl << "  " << result.first << endl;
   nout << "  +++    rest    +++" << endl << "  " << result.second << endl;
 
-  return aux_test03(q, p, result);
+  return aux_partition_nested_rectangles(q, p, result);
 }
 
 // Compute the complement.
 template <typename PH>
 Pointset_Powerset<NNC_Polyhedron>
-aux_test04(const PH& ph) {
+aux_polyhedral_complement_is_disjoint_and_exhaustive(const PH& ph) {
   std::pair<PH, Pointset_Powerset<NNC_Polyhedron> > partition
     = linear_partition(ph, PH(ph.space_dimension(), UNIVERSE));
   return partition.second;
 }
 
 bool
-test04() {
+polyhedral_complement_is_disjoint_and_exhaustive() {
   Variable x(0);
   Variable y(1);
 
@@ -267,7 +267,7 @@ test04() {
 
   nout << "p = " << p << endl;
 
-  Pointset_Powerset<NNC_Polyhedron> p_c = aux_test04(p);
+  Pointset_Powerset<NNC_Polyhedron> p_c = aux_polyhedral_complement_is_disjoint_and_exhaustive(p);
 
   nout << "complement(p) = " << p_c << endl;
 
@@ -296,7 +296,7 @@ test04() {
 
   nout << "q = " << q << endl;
 
-  Pointset_Powerset<NNC_Polyhedron> q_c = aux_test04(q);
+  Pointset_Powerset<NNC_Polyhedron> q_c = aux_polyhedral_complement_is_disjoint_and_exhaustive(q);
 
   nout << "complement(q) = " << q_c << endl;
 
@@ -323,8 +323,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(partition_intersecting_segment_and_rectangle);
+  DO_TEST(partition_disjoint_segment_and_rectangle);
+  DO_TEST(partition_nested_rectangles);
+  DO_TEST(polyhedral_complement_is_disjoint_and_exhaustive);
 END_MAIN

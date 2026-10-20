@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+remove_selected_coordinates_from_singleton() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -55,7 +55,7 @@ test01() {
 }
 
 bool
-test02() {
+remove_alternating_coordinates_from_high_dimensional_singleton() {
   Generator_System gs;
 
   // Creating 10 points.
@@ -108,7 +108,7 @@ test02() {
 }
 
 bool
-test03() {
+removing_coordinates_preserves_empty() {
   Variable y(1);
   Variable z(2);
   Variable w(6);
@@ -135,7 +135,7 @@ test03() {
 }
 
 bool
-test04() {
+truncate_singleton_suffix() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -162,7 +162,7 @@ test04() {
 }
 
 bool
-test05() {
+truncate_empty_to_zero_dimensions() {
   C_Polyhedron ph(4, EMPTY);
 
   print_constraints(ph, "*** ph ***");
@@ -179,7 +179,7 @@ test05() {
 }
 
 bool
-test06() {
+remove_all_coordinates_by_both_public_methods() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -212,7 +212,7 @@ test06() {
 }
 
 bool
-test07() {
+empty_coordinate_removal_preserves_ray() {
   Variable A(0);
   Generator_System gs;
   gs.insert(point());
@@ -238,7 +238,7 @@ test07() {
 }
 
 bool
-test08() {
+unchanged_higher_dimension_limit_is_noop() {
   Variable A(0);
 
   C_Polyhedron ph(2);
@@ -258,7 +258,7 @@ test08() {
 }
 
 bool
-test09() {
+truncate_rational_singleton_preserves_divisor() {
   Variable A(0);
   Variable B(1);
 
@@ -409,19 +409,19 @@ projection_compacts_cached_fixed_coordinates() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(remove_selected_coordinates_from_singleton);
 #ifdef DERIVED_TEST
-  DO_TEST_F8A(test02);
+  DO_TEST_F8A(remove_alternating_coordinates_from_high_dimensional_singleton);
 #else
-  DO_TEST_F8(test02);
+  DO_TEST_F8(remove_alternating_coordinates_from_high_dimensional_singleton);
 #endif // !defined(DERIVED_TEST)
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(removing_coordinates_preserves_empty);
+  DO_TEST(truncate_singleton_suffix);
+  DO_TEST(truncate_empty_to_zero_dimensions);
+  DO_TEST(remove_all_coordinates_by_both_public_methods);
+  DO_TEST(empty_coordinate_removal_preserves_ray);
+  DO_TEST(unchanged_higher_dimension_limit_is_noop);
+  DO_TEST(truncate_rational_singleton_preserves_divisor);
   DO_TEST(projection_nonsuffix_equalities_and_free_coordinate);
   DO_TEST(projection_pending_constraint_affine_chain);
   DO_TEST(projection_pending_generator_cone_and_line);

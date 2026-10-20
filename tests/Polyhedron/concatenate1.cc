@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+concatenate_independent_constraint_cones() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -61,7 +61,7 @@ test01() {
 }
 
 bool
-test02() {
+concatenate_empty_left_factor() {
   Variable x(0);
   Variable y(1);
 
@@ -88,7 +88,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_universe_is_left_product_identity() {
   Variable x(0);
   Variable y(1);
 
@@ -113,7 +113,7 @@ test03() {
 }
 
 bool
-test04() {
+concatenate_generator_square_and_segment() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -153,7 +153,7 @@ test04() {
 }
 
 bool
-test05() {
+zero_dimensional_universe_is_right_product_identity() {
   Variable A(0);
   Variable B(1);
 
@@ -178,7 +178,7 @@ test05() {
 }
 
 bool
-test06() {
+concatenate_pending_constraint_factors() {
   Variable A(0);
   Variable B(1);
 
@@ -207,7 +207,7 @@ test06() {
 }
 
 bool
-test07() {
+concatenate_pending_generator_factors() {
   Variable A(0);
   Variable B(1);
 
@@ -237,7 +237,7 @@ test07() {
 }
 
 bool
-test08() {
+concatenate_redundant_vertices_with_fixed_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -528,14 +528,14 @@ product_empty_then_extend() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(concatenate_independent_constraint_cones);
+  DO_TEST(concatenate_empty_left_factor);
+  DO_TEST(zero_dimensional_universe_is_left_product_identity);
+  DO_TEST(concatenate_generator_square_and_segment);
+  DO_TEST(zero_dimensional_universe_is_right_product_identity);
+  DO_TEST(concatenate_pending_constraint_factors);
+  DO_TEST(concatenate_pending_generator_factors);
+  DO_TEST(concatenate_redundant_vertices_with_fixed_coordinate);
   DO_TEST(product_pending_constraints);
   DO_TEST(product_pending_generators);
   DO_TEST(product_mixed_cached_descriptions);

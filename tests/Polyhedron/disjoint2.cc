@@ -48,7 +48,7 @@ half_strip(const Generator& p,
 }
 
 bool
-test01() {
+nnc_half_strip_intersects_sloping_cone() {
   Variable A(0);
   Variable B(1);
 
@@ -69,7 +69,7 @@ test01() {
 }
 
 bool
-test02() {
+open_offset_half_strip_excludes_contact() {
   Variable A(0);
   Variable B(1);
 
@@ -85,7 +85,7 @@ test02() {
 }
 
 bool
-test03() {
+open_opposite_half_strip_excludes_boundary() {
   Variable A(0);
   Variable B(1);
 
@@ -101,7 +101,7 @@ test03() {
 }
 
 bool
-test04() {
+closure_only_cone_contact_is_disjoint() {
   Variable A(0);
   Variable B(1);
 
@@ -124,8 +124,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(nnc_half_strip_intersects_sloping_cone);
+  DO_TEST(open_offset_half_strip_excludes_contact);
+  DO_TEST(open_opposite_half_strip_excludes_boundary);
+  DO_TEST(closure_only_cone_contact_is_disjoint);
 END_MAIN

@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+polygon_extrema_return_exact_rational_witnesses() {
   Variable x1(0);
   Variable x2(1);
 
@@ -75,7 +75,7 @@ test01() {
 }
 
 bool
-test02() {
+three_variable_extrema_return_exact_witnesses() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -131,7 +131,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_constant_extrema() {
   C_Polyhedron ph(0);
 
   print_constraints(ph, "*** ph ***");
@@ -172,7 +172,7 @@ test03() {
 }
 
 bool
-test04() {
+empty_extrema_leave_witness_unchanged() {
   C_Polyhedron ph(2, EMPTY);
 
   print_constraints(ph, "*** ph ***");
@@ -483,10 +483,10 @@ zero_dimensional_constants_distinguish_empty_from_origin() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST_F8(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(polygon_extrema_return_exact_rational_witnesses);
+  DO_TEST_F8(three_variable_extrema_return_exact_witnesses);
+  DO_TEST(zero_dimensional_constant_extrema);
+  DO_TEST(empty_extrema_leave_witness_unchanged);
   DO_TEST(constraint_only_first_extrema);
   DO_TEST(cached_pending_triangle_extrema);
   DO_TEST(strict_pending_segment_extrema);

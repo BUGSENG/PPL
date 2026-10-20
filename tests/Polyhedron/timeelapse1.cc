@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+square_time_elapse_with_horizontal_free_rates() {
   Variable x(0);
   Variable y(1);
 
@@ -55,7 +55,7 @@ test01() {
 }
 
 bool
-test02() {
+empty_argument_absorbs_time_elapse() {
   C_Polyhedron ph1(0, EMPTY);
   C_Polyhedron ph2;
 
@@ -90,7 +90,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_rate_preserves_segment() {
   Variable A(0);
   Variable B(1);
 
@@ -118,7 +118,7 @@ test03() {
 }
 
 bool
-test04() {
+zero_dimensional_empty_rate_absorbs_time_elapse() {
   C_Polyhedron ph1;
   C_Polyhedron ph2(0, EMPTY);
 
@@ -137,7 +137,7 @@ test04() {
 }
 
 bool
-test05() {
+time_elapse_agrees_for_pending_constraint_and_generator_histories() {
   Variable A(0);
   Variable B(1);
 
@@ -177,7 +177,7 @@ test05() {
 }
 
 bool
-test06() {
+disjunctive_time_elapse_preserves_each_component() {
   Variable x(0);
   Variable y(1);
 
@@ -320,12 +320,12 @@ bool time_elapse_admission_and_empty_histories_keep_literal_sets() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(square_time_elapse_with_horizontal_free_rates);
+  DO_TEST(empty_argument_absorbs_time_elapse);
+  DO_TEST(zero_rate_preserves_segment);
+  DO_TEST(zero_dimensional_empty_rate_absorbs_time_elapse);
+  DO_TEST(time_elapse_agrees_for_pending_constraint_and_generator_histories);
+  DO_TEST(disjunctive_time_elapse_preserves_each_component);
   DO_TEST(generator_only_segment_and_line_histories_have_literal_signed_ray_images);
   DO_TEST(independent_velocity_vertices_generate_the_literal_positive_quadrant);
   DO_TEST(signed_time_elapse_preserves_the_initial_open_extreme_that_cannot_be_crossed);

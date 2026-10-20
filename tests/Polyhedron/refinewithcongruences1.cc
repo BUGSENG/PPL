@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+proper_congruence_refinement_preserves_universe() {
   Variable A(0);
   Variable B(1);
 
@@ -49,7 +49,7 @@ test01() {
 }
 
 bool
-test02() {
+inconsistent_constant_congruence_refinement_empties_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -74,7 +74,7 @@ test02() {
 }
 
 bool
-test03() {
+proper_single_congruence_does_not_constrain_universe() {
   Variable A(0);
 
   C_Polyhedron ph(3);
@@ -93,7 +93,7 @@ test03() {
 }
 
 bool
-test04() {
+congruence_system_refinement_preserves_empty() {
   Variable A(0);
 
   C_Polyhedron ph(3, EMPTY);
@@ -116,7 +116,7 @@ test04() {
 }
 
 bool
-test05() {
+inconsistent_scalar_congruence_empties_zero_dimensional_universe() {
   C_Polyhedron ph;
   ph.refine_with_congruence(Linear_Expression(-2) %= 0);
 
@@ -138,7 +138,7 @@ test05() {
 }
 
 bool
-test06() {
+proper_congruence_does_not_change_generator_cone() {
   Variable A(0);
   Variable B(1);
 
@@ -169,7 +169,7 @@ test06() {
 }
 
 bool
-test07() {
+equality_congruence_refines_to_diagonal() {
   Variable A(0);
   Variable B(1);
 
@@ -194,7 +194,7 @@ test07() {
 }
 
 bool
-test08() {
+zero_modulus_congruence_refines_to_diagonal() {
   Variable A(0);
   Variable B(1);
 
@@ -219,7 +219,7 @@ test08() {
 }
 
 bool
-test09() {
+equality_is_kept_while_proper_congruence_is_ignored() {
   Variable A(0);
   Variable B(1);
 
@@ -245,7 +245,7 @@ test09() {
 }
 
 bool
-test10() {
+nnc_equality_congruence_refines_to_diagonal() {
   Variable A(0);
   Variable B(1);
 
@@ -270,7 +270,7 @@ test10() {
 }
 
 bool
-test11() {
+nnc_equality_is_kept_while_proper_congruence_is_ignored() {
   Variable A(0);
   Variable B(1);
 
@@ -296,7 +296,7 @@ test11() {
 }
 
 bool
-test12() {
+inconsistent_scalar_equality_congruence_empties_universe() {
   C_Polyhedron ph;
   ph.refine_with_congruence(Linear_Expression(-2) %= 0);
 
@@ -320,16 +320,16 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(proper_congruence_refinement_preserves_universe);
+  DO_TEST(inconsistent_constant_congruence_refinement_empties_halfspace);
+  DO_TEST(proper_single_congruence_does_not_constrain_universe);
+  DO_TEST(congruence_system_refinement_preserves_empty);
+  DO_TEST(inconsistent_scalar_congruence_empties_zero_dimensional_universe);
+  DO_TEST(proper_congruence_does_not_change_generator_cone);
+  DO_TEST(equality_congruence_refines_to_diagonal);
+  DO_TEST(zero_modulus_congruence_refines_to_diagonal);
+  DO_TEST(equality_is_kept_while_proper_congruence_is_ignored);
+  DO_TEST(nnc_equality_congruence_refines_to_diagonal);
+  DO_TEST(nnc_equality_is_kept_while_proper_congruence_is_ignored);
+  DO_TEST(inconsistent_scalar_equality_congruence_empties_universe);
 END_MAIN

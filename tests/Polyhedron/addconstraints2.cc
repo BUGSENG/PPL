@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+add_lower_dimensional_nnc_equality_to_closed_cone() {
   Variable A(0);
   Variable B(1);
 
@@ -54,7 +54,7 @@ test01() {
 }
 
 bool
-test02() {
+add_nnc_bounds_to_larger_closed_space() {
   Variable A(0);
   Variable B(1);
 
@@ -87,6 +87,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(add_lower_dimensional_nnc_equality_to_closed_cone);
+  DO_TEST(add_nnc_bounds_to_larger_closed_space);
 END_MAIN

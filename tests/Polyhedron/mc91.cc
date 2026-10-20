@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+mccarthy_ninety_one_analysis_reaches_expected_fixpoint() {
   typedef Pointset_Powerset<C_Polyhedron> PCS;
 
   Variable A(0);
@@ -112,5 +112,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
+  DO_TEST_F8(mccarthy_ninety_one_analysis_reaches_expected_fixpoint);
 END_MAIN

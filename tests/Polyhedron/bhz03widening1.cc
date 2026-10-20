@@ -27,7 +27,7 @@ namespace {
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
 const C_Polyhedron&
-aux1_test01(unsigned n) {
+aux1_bhz_disjunctive_chain_stabilizes(unsigned n) {
   Variable x(0);
   Variable y(1);
 
@@ -64,7 +64,7 @@ aux1_test01(unsigned n) {
   }
 
   if (p[n].is_universe()) {
-    p[n] = aux1_test01(n-4);
+    p[n] = aux1_bhz_disjunctive_chain_stabilizes(n-4);
     p[n].affine_image(x, 2*x);
     p[n].affine_image(y, 8 - 2*y);
   }
@@ -73,13 +73,13 @@ aux1_test01(unsigned n) {
 }
 
 Pointset_Powerset<C_Polyhedron>
-aux2_test01(unsigned n) {
+aux2_bhz_disjunctive_chain_stabilizes(unsigned n) {
   Pointset_Powerset<C_Polyhedron> s(2, EMPTY);
   if (n == 0) {
 
     nout << "S0 = { P0 }" << endl;
 
-    s.add_disjunct(aux1_test01(0));
+    s.add_disjunct(aux1_bhz_disjunctive_chain_stabilizes(0));
     return s;
   }
 
@@ -92,8 +92,8 @@ aux2_test01(unsigned n) {
          << "P" << p_base + 1 << ", "
          << "P" << p_base + 3 << " }" << endl;
 
-    s.add_disjunct(aux1_test01(p_base + 1));
-    s.add_disjunct(aux1_test01(p_base + 3));
+    s.add_disjunct(aux1_bhz_disjunctive_chain_stabilizes(p_base + 1));
+    s.add_disjunct(aux1_bhz_disjunctive_chain_stabilizes(p_base + 3));
     break;
   case 2:
 
@@ -101,8 +101,8 @@ aux2_test01(unsigned n) {
          << "P" << p_base + 2 << ", "
          << "P" << p_base + 3 << " }" << endl;
 
-    s.add_disjunct(aux1_test01(p_base + 2));
-    s.add_disjunct(aux1_test01(p_base + 3));
+    s.add_disjunct(aux1_bhz_disjunctive_chain_stabilizes(p_base + 2));
+    s.add_disjunct(aux1_bhz_disjunctive_chain_stabilizes(p_base + 3));
     break;
   case 0:
 
@@ -110,30 +110,30 @@ aux2_test01(unsigned n) {
          << "P" << p_base + 2 << ", "
          << "P" << p_base + 4 << " }" << endl;
 
-    s.add_disjunct(aux1_test01(p_base + 2));
-    s.add_disjunct(aux1_test01(p_base + 4));
+    s.add_disjunct(aux1_bhz_disjunctive_chain_stabilizes(p_base + 2));
+    s.add_disjunct(aux1_bhz_disjunctive_chain_stabilizes(p_base + 4));
     break;
   }
   return s;
 }
 
 void
-aux3_test01(std::ostream& s, const Variable v) {
+aux3_bhz_disjunctive_chain_stabilizes(std::ostream& s, const Variable v) {
   s << char('x' + v.id());
 }
 
 bool
-test01() {
+bhz_disjunctive_chain_stabilizes() {
   // Install the alternate output function.
-  Variable::set_output_function(aux3_test01);
+  Variable::set_output_function(aux3_bhz_disjunctive_chain_stabilizes);
 
-  Pointset_Powerset<C_Polyhedron> T = aux2_test01(0);
+  Pointset_Powerset<C_Polyhedron> T = aux2_bhz_disjunctive_chain_stabilizes(0);
 
   nout << "T0 = " << T << endl;
 
   bool converged = false;
   for (unsigned n = 1; !converged && n <= 20; ++n) {
-    Pointset_Powerset<C_Polyhedron> Sn = aux2_test01(n);
+    Pointset_Powerset<C_Polyhedron> Sn = aux2_bhz_disjunctive_chain_stabilizes(n);
 
     nout << "S" << n << " = " << Sn << endl;
 
@@ -153,7 +153,7 @@ test01() {
 }
 
 bool
-test02() {
+bhz_widening_covers_staggered_segments() {
   Variable A(0);
   Variable B(1);
 
@@ -195,7 +195,7 @@ test02() {
 }
 
 bool
-test03() {
+bhz_widening_adds_expected_residual_disjunct() {
   Variable X(0);
   Variable Y(1);
 
@@ -258,7 +258,7 @@ test03() {
 }
 
 const C_Polyhedron&
-aux1_test04(unsigned n) {
+aux1_bhz_alternate_chain_stabilizes(unsigned n) {
   Variable x(0);
   Variable y(1);
   static std::vector<C_Polyhedron> p;
@@ -294,7 +294,7 @@ aux1_test04(unsigned n) {
   }
 
   if (p[n].is_universe()) {
-    p[n] = aux1_test04(n-4);
+    p[n] = aux1_bhz_alternate_chain_stabilizes(n-4);
     p[n].affine_image(x, 2*x);
     p[n].affine_image(y, 8 - 2*y);
   }
@@ -303,13 +303,13 @@ aux1_test04(unsigned n) {
 }
 
 Pointset_Powerset<C_Polyhedron>
-aux2_test04(unsigned n) {
+aux2_bhz_alternate_chain_stabilizes(unsigned n) {
   Pointset_Powerset<C_Polyhedron> s(2, EMPTY);
   if (n == 0) {
 
     nout << "S0 = { P0 }" << endl;
 
-    s.add_disjunct(aux1_test04(0));
+    s.add_disjunct(aux1_bhz_alternate_chain_stabilizes(0));
     return s;
   }
 
@@ -322,8 +322,8 @@ aux2_test04(unsigned n) {
          << "P" << p_base + 1 << ", "
          << "P" << p_base + 3 << " }" << endl;
 
-    s.add_disjunct(aux1_test04(p_base + 1));
-    s.add_disjunct(aux1_test04(p_base + 3));
+    s.add_disjunct(aux1_bhz_alternate_chain_stabilizes(p_base + 1));
+    s.add_disjunct(aux1_bhz_alternate_chain_stabilizes(p_base + 3));
     break;
   case 2:
 
@@ -331,8 +331,8 @@ aux2_test04(unsigned n) {
          << "P" << p_base + 2 << ", "
          << "P" << p_base + 3 << " }" << endl;
 
-    s.add_disjunct(aux1_test04(p_base + 2));
-    s.add_disjunct(aux1_test04(p_base + 3));
+    s.add_disjunct(aux1_bhz_alternate_chain_stabilizes(p_base + 2));
+    s.add_disjunct(aux1_bhz_alternate_chain_stabilizes(p_base + 3));
     break;
   case 0:
 
@@ -340,30 +340,30 @@ aux2_test04(unsigned n) {
          << "P" << p_base + 2 << ", "
          << "P" << p_base + 4 << " }" << endl;
 
-    s.add_disjunct(aux1_test04(p_base + 2));
-    s.add_disjunct(aux1_test04(p_base + 4));
+    s.add_disjunct(aux1_bhz_alternate_chain_stabilizes(p_base + 2));
+    s.add_disjunct(aux1_bhz_alternate_chain_stabilizes(p_base + 4));
     break;
   }
   return s;
 }
 
 void
-aux3_test04(std::ostream& s, const Variable v) {
+aux3_bhz_alternate_chain_stabilizes(std::ostream& s, const Variable v) {
   s << char('x' + v.id());
 }
 
 bool
-test04() {
+bhz_alternate_chain_stabilizes() {
   // Install the alternate output function.
-  Variable::set_output_function(aux3_test04);
+  Variable::set_output_function(aux3_bhz_alternate_chain_stabilizes);
 
-  Pointset_Powerset<C_Polyhedron> T = aux2_test04(0);
+  Pointset_Powerset<C_Polyhedron> T = aux2_bhz_alternate_chain_stabilizes(0);
 
   nout << "T0 = " << T << endl;
 
   bool converged = false;
   for (unsigned n = 1; !converged && n <= 20; ++n) {
-    Pointset_Powerset<C_Polyhedron> Sn = aux2_test04(n);
+    Pointset_Powerset<C_Polyhedron> Sn = aux2_bhz_alternate_chain_stabilizes(n);
 
     nout << "S" << n << " = " << Sn << endl;
 
@@ -383,7 +383,7 @@ test04() {
 }
 
 bool
-test05() {
+bhz_alternate_segment_pairing_covers_inputs() {
   Variable A(0);
   Variable B(1);
 
@@ -425,7 +425,7 @@ test05() {
 }
 
 bool
-test06() {
+bhz_widening_collapses_to_polyhedral_hull() {
   Variable X(0);
   Variable Y(1);
 
@@ -493,7 +493,7 @@ test06() {
 // This tests the first case of the widening definition when the widening
 // does nothing as the lgo for the poly-hull is decreasing.
 bool
-test07() {
+decreasing_hull_certificate_preserves_disjunction() {
   Variable X(0);
   Variable Y(1);
 
@@ -567,7 +567,7 @@ test07() {
 // does nothing; the poly-hull is stable with respect to the certificate
 // and the multiset ordering for this certificate is decreasing.
 bool
-test08() {
+decreasing_multiset_certificate_preserves_disjunction() {
   Variable X(0);
   Variable Y(1);
 
@@ -636,7 +636,7 @@ test08() {
 // This tests the first case of the widening definition when the widening
 // of the elements of the set reduces the multiset ordering.
 bool
-test09() {
+element_widening_decreases_multiset_order() {
   Variable X(0);
   Variable Y(1);
 
@@ -710,7 +710,7 @@ test09() {
 // Concrete polyhedra must use the same certificate calculation as their
 // Polyhedron base, without converting strict constraints to closed ones.
 bool
-test10() {
+concrete_and_base_certificates_agree() {
   Variable X(0);
   NNC_Polyhedron open(1);
   open.add_constraint(X > 0);
@@ -736,7 +736,7 @@ test10() {
 // Moving a strict lower bound makes H79 discard it.  The powerset
 // widening must therefore reach the universe and then remain stable.
 bool
-test11() {
+moving_strict_bound_widens_to_stable_universe() {
   Variable X(0);
   NNC_Polyhedron previous(1);
   previous.add_constraint(X > 1);
@@ -1137,17 +1137,17 @@ h79_lazy_disjunct_certificates_after_hull_facet_growth() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST_F8(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST_F8(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST_F8(bhz_disjunctive_chain_stabilizes);
+  DO_TEST(bhz_widening_covers_staggered_segments);
+  DO_TEST(bhz_widening_adds_expected_residual_disjunct);
+  DO_TEST_F8(bhz_alternate_chain_stabilizes);
+  DO_TEST(bhz_alternate_segment_pairing_covers_inputs);
+  DO_TEST(bhz_widening_collapses_to_polyhedral_hull);
+  DO_TEST(decreasing_hull_certificate_preserves_disjunction);
+  DO_TEST(decreasing_multiset_certificate_preserves_disjunction);
+  DO_TEST_F8(element_widening_decreases_multiset_order);
+  DO_TEST(concrete_and_base_certificates_agree);
+  DO_TEST(moving_strict_bound_widens_to_stable_universe);
   DO_TEST(nnc_h79_multiset_stabilization);
   DO_TEST(nnc_h79_multiset_nonstabilization);
   DO_TEST(nnc_h79_mixed_affine_certificates);

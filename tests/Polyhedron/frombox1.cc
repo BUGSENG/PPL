@@ -27,7 +27,7 @@ namespace {
 // Constructs the polyhedron { x >= 0, x <= 1/2, y >= 0 }
 // from the corresponding box.
 bool
-test01() {
+convert_fractional_box_strip() {
   Variable x(0);
   Variable y(1);
 
@@ -54,7 +54,7 @@ test01() {
 
 // The box is the xy plane.
 bool
-test02() {
+convert_universal_box() {
   Rational_Box box(2);
 
   C_Polyhedron ph(box);
@@ -71,7 +71,7 @@ test02() {
 
 // This box is the closed +ve quadrant.
 bool
-test03() {
+convert_positive_quadrant_box() {
   Variable x(0);
   Variable y(1);
 
@@ -95,7 +95,7 @@ test03() {
 
 // A bounded box in 2D.
 bool
-test04() {
+convert_bounded_rational_box() {
   Variable x(0);
   Variable y(1);
 
@@ -124,7 +124,7 @@ test04() {
 
 // An unbounded closed box in 4D but bounded in 2D.
 bool
-test05() {
+convert_partly_bounded_four_dimensional_box() {
   Variable x(1);
   Variable y(2);
   Variable z(3);
@@ -155,7 +155,7 @@ test05() {
 
 // A zero-dimensional box.
 bool
-test06() {
+convert_zero_dimensional_box() {
   Rational_Box box(0);
 
   C_Polyhedron ph(box);
@@ -172,7 +172,7 @@ test06() {
 
 // An empty closed box in 2D.
 bool
-test07() {
+convert_empty_box() {
   Rational_Box box(2);
   box.set_empty();
 
@@ -190,7 +190,7 @@ test07() {
 
 // A single point.
 bool
-test08() {
+convert_singleton_box() {
   Variable x(0);
   Variable y(1);
 
@@ -214,7 +214,7 @@ test08() {
 
 // A closed unit square.
 bool
-test09() {
+convert_closed_unit_box() {
   Variable x(0);
   Variable y(1);
 
@@ -399,15 +399,15 @@ mixed_open_closed_rational_rectangle() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(convert_fractional_box_strip);
+  DO_TEST(convert_universal_box);
+  DO_TEST(convert_positive_quadrant_box);
+  DO_TEST(convert_bounded_rational_box);
+  DO_TEST(convert_partly_bounded_four_dimensional_box);
+  DO_TEST(convert_zero_dimensional_box);
+  DO_TEST(convert_empty_box);
+  DO_TEST(convert_singleton_box);
+  DO_TEST(convert_closed_unit_box);
   DO_TEST(same_positive_numerator_distinct_denominators);
   DO_TEST(same_negative_numerator_distinct_denominators);
   DO_TEST(open_lower_rational_cut_with_closed_upper);

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+nnc_time_elapse_closes_rate_endpoint_rays() {
   Variable x(0);
   Variable y(1);
 
@@ -62,7 +62,7 @@ test01() {
 }
 
 bool
-test02() {
+positive_diagonal_rate_preserves_open_quadrant() {
   Variable x(0);
   Variable y(1);
 
@@ -90,7 +90,7 @@ test02() {
 }
 
 bool
-test03() {
+nnc_time_elapse_adds_horizontal_recession_direction() {
   Variable x(0);
   Variable y(1);
 
@@ -125,7 +125,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(nnc_time_elapse_closes_rate_endpoint_rays);
+  DO_TEST(positive_diagonal_rate_preserves_open_quadrant);
+  DO_TEST(nnc_time_elapse_adds_horizontal_recession_direction);
 END_MAIN

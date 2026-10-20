@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+add_origin_to_line_and_vertex_strip() {
   Variable x(0);
   Variable y(1);
 
@@ -54,7 +54,7 @@ test01() {
 }
 
 bool
-test02() {
+populate_empty_with_origin_and_line() {
   Variable x(0);
 
   C_Polyhedron ph1(2, EMPTY);
@@ -79,7 +79,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_origin_is_idempotent() {
   C_Polyhedron ph;
   ph.add_generator(point());
 
@@ -102,7 +102,7 @@ test03() {
 }
 
 bool
-test04() {
+generators_revive_inconsistent_axis_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -132,7 +132,7 @@ test04() {
 }
 
 bool
-test05() {
+generators_revive_empty_as_diagonal_ray() {
   Variable x(0);
   Variable y(1);
 
@@ -163,7 +163,7 @@ test05() {
 }
 
 bool
-test06() {
+combine_horizontal_and_diagonal_rays() {
   Variable x(0);
   Variable y(1);
 
@@ -196,7 +196,7 @@ test06() {
 }
 
 bool
-test07() {
+empty_generator_system_preserves_halfspace() {
   Variable A(0);
 
   C_Polyhedron ph(2);
@@ -217,7 +217,7 @@ test07() {
 }
 
 bool
-test08() {
+origin_revives_zero_dimensional_empty() {
   C_Polyhedron ph(0, EMPTY);
 
   print_generators(ph, "*** ph ***");
@@ -239,7 +239,7 @@ test08() {
 }
 
 bool
-test09() {
+copied_pending_constraints_accept_same_generators() {
   Variable A(0);
 
   C_Polyhedron ph(2);
@@ -264,7 +264,7 @@ test09() {
 }
 
 bool
-test10() {
+copied_pending_lines_accept_same_generator_system() {
   Variable A(0);
   Variable B(1);
 
@@ -298,7 +298,7 @@ test10() {
 }
 
 bool
-test11() {
+origin_revives_one_dimensional_empty() {
   C_Polyhedron ph(1, EMPTY);
   Generator_System gs(point());
 
@@ -317,7 +317,7 @@ test11() {
 }
 
 bool
-test12() {
+singleton_system_revives_zero_dimensional_empty() {
   C_Polyhedron ph(0, EMPTY);
   print_constraints(ph, "*** ph ***");
 
@@ -337,16 +337,16 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(add_origin_to_line_and_vertex_strip);
+  DO_TEST(populate_empty_with_origin_and_line);
+  DO_TEST(zero_dimensional_origin_is_idempotent);
+  DO_TEST(generators_revive_inconsistent_axis_bounds);
+  DO_TEST(generators_revive_empty_as_diagonal_ray);
+  DO_TEST(combine_horizontal_and_diagonal_rays);
+  DO_TEST(empty_generator_system_preserves_halfspace);
+  DO_TEST(origin_revives_zero_dimensional_empty);
+  DO_TEST(copied_pending_constraints_accept_same_generators);
+  DO_TEST(copied_pending_lines_accept_same_generator_system);
+  DO_TEST(origin_revives_one_dimensional_empty);
+  DO_TEST(singleton_system_revives_zero_dimensional_empty);
 END_MAIN

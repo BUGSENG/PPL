@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+h79_empty_arguments_preserve_expected_operands() {
   Variable x(0);
   Variable y(1);
 
@@ -62,7 +62,7 @@ test01() {
 }
 
 bool
-test02() {
+h79_discards_unstable_coordinate_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -91,7 +91,7 @@ test02() {
 }
 
 bool
-test03() {
+h79_rotating_ray_keeps_only_horizontal_boundary() {
   Variable A(0);
   Variable B(1);
 
@@ -123,7 +123,7 @@ test03() {
 }
 
 bool
-test04() {
+h79_zero_dimensional_universe_above_empty() {
   C_Polyhedron ph1;
   C_Polyhedron ph2(0, EMPTY);
 
@@ -143,7 +143,7 @@ test04() {
 }
 
 bool
-test05() {
+h79_keeps_stable_sloping_facet() {
   Variable A(0);
   Variable B(1);
 
@@ -174,7 +174,7 @@ test05() {
 }
 
 bool
-test06() {
+h79_incompatible_constraints_widen_to_universe() {
   Variable A(0);
   Variable B(1);
 
@@ -200,7 +200,7 @@ test06() {
 }
 
 bool
-test07() {
+h79_pending_horizontal_line_keeps_upper_halfplane() {
   Variable A(0);
   Variable B(1);
 
@@ -236,7 +236,7 @@ test07() {
 // see Section 7 of BagnaraHRZ05SCP.  Redundant constraints must not turn
 // this stable step into a token-consuming step.
 bool
-test08() {
+stable_h79_widening_keeps_tokens() {
   Variable A(0);
 
   C_Polyhedron previous(1);
@@ -260,7 +260,7 @@ test08() {
 // bound.  The next step must discard that bound, without underflowing the
 // counter.  The lower bound zero is stable throughout.
 bool
-test09() {
+interval_h79_widening_spends_last_token() {
   Variable A(0);
 
   C_Polyhedron previous(1);
@@ -293,7 +293,7 @@ test09() {
 // previous interval.  This exercises the generator-based computation
 // without spending a token merely because the arguments differ.
 bool
-test10() {
+exact_generator_halfline_keeps_tokens() {
   Variable A(0);
 
   C_Polyhedron previous(1);
@@ -320,7 +320,7 @@ test10() {
 // no constraint query may precede the widening, since that would bypass
 // the generator-based computation.
 bool
-test11() {
+generator_interval_widening_spends_last_token() {
   Variable A(0);
 
   C_Polyhedron previous(1);
@@ -697,17 +697,17 @@ pending_unbounded_dimension_growth_preserves_budget() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(h79_empty_arguments_preserve_expected_operands);
+  DO_TEST(h79_discards_unstable_coordinate_lower_bound);
+  DO_TEST(h79_rotating_ray_keeps_only_horizontal_boundary);
+  DO_TEST(h79_zero_dimensional_universe_above_empty);
+  DO_TEST(h79_keeps_stable_sloping_facet);
+  DO_TEST(h79_incompatible_constraints_widen_to_universe);
+  DO_TEST(h79_pending_horizontal_line_keeps_upper_halfplane);
+  DO_TEST(stable_h79_widening_keeps_tokens);
+  DO_TEST(interval_h79_widening_spends_last_token);
+  DO_TEST(exact_generator_halfline_keeps_tokens);
+  DO_TEST(generator_interval_widening_spends_last_token);
   DO_TEST(pending_axis_segment_to_signed_ray);
   DO_TEST(pending_axis_triangle_to_signed_orthant);
   DO_TEST(pending_rational_oblique_segment_to_ray);

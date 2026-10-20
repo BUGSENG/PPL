@@ -24,17 +24,17 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 void
-aux_test01(std::ostream& s, const Variable v) {
+aux_hull_separate_affine_images_of_opposite_half_lines(std::ostream& s, const Variable v) {
   s << char('i' + v.id());
 }
 
 bool
-test01() {
+hull_separate_affine_images_of_opposite_half_lines() {
   Variable i(0);
   Variable j(1);
 
   // Install the alternate output function.
-  Variable::set_output_function(aux_test01);
+  Variable::set_output_function(aux_hull_separate_affine_images_of_opposite_half_lines);
 
   NNC_Polyhedron p1(2);
   p1.add_constraint(j == 0);
@@ -69,5 +69,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(hull_separate_affine_images_of_opposite_half_lines);
 END_MAIN

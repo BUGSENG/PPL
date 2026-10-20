@@ -65,7 +65,7 @@ worker_code(int index, dimension_type space_dim) {
 }
 
 bool
-test01() {
+interruption_propagates_worker_exception_through_future() {
   std::vector<std::thread> threads;
   std::vector<std::future<std::string>> futures;
 
@@ -342,7 +342,7 @@ threadable_restores_worker_rounding_after_return_and_exception() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(interruption_propagates_worker_exception_through_future);
   DO_TEST(registered_interrupt_is_delivered_after_a_synchronized_request);
   DO_TEST(unregistered_default_and_joined_threads_reject_interrupt_requests);
   DO_TEST(exception_unwinding_unregisters_before_the_worker_thread_exits);

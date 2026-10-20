@@ -23,7 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
-namespace test01_namespace {
+namespace report_expression_and_polyhedron_memory_during_mutation_namespace {
 
 void
 add_constraint(C_Polyhedron& ph, const Constraint& c) {
@@ -62,11 +62,11 @@ minimize(C_Polyhedron& ph) {
        << endl;
 }
 
-} // namespace test01_namespace
+} // namespace report_expression_and_polyhedron_memory_during_mutation_namespace
 
 bool
-test01() {
-  using namespace test01_namespace;
+report_expression_and_polyhedron_memory_during_mutation() {
+  using namespace report_expression_and_polyhedron_memory_during_mutation_namespace;
 
   Variable x(0);
   Variable y(1);
@@ -217,7 +217,7 @@ test01() {
   return true;
 }
 
-bool test02() {
+bool report_domain_and_powerset_memory_ownership() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -285,6 +285,6 @@ bool test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
-  DO_TEST_F8A(test02);
+  DO_TEST_F8(report_expression_and_polyhedron_memory_during_mutation);
+  DO_TEST_F8A(report_domain_and_powerset_memory_ownership);
 END_MAIN

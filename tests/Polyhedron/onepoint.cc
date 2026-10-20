@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+rational_singleton_generator_matches_coordinate_equalities() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -51,5 +51,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
+  DO_TEST_F8(rational_singleton_generator_matches_coordinate_equalities);
 END_MAIN

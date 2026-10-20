@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+exact_nnc_hull_adds_missing_interval_endpoint() {
   Variable x(0);
 
   NNC_Polyhedron ph1(1, UNIVERSE);
@@ -51,7 +51,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_exact_nnc_hull_with_isolated_boundary_point() {
   Variable x(0);
   Variable y(1);
 
@@ -81,7 +81,7 @@ test02() {
 }
 
 bool
-test03() {
+exact_nnc_hull_fills_missing_square_vertices() {
   Variable x(0);
   Variable y(1);
 
@@ -117,7 +117,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_exact_nnc_hull_with_missing_cross_section() {
   Variable x(0);
   Variable y(1);
 
@@ -146,7 +146,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_exact_nnc_hull_open_square_and_isolated_side_point() {
   Variable x(0);
   Variable y(1);
 
@@ -175,7 +175,7 @@ test05() {
 }
 
 bool
-test06() {
+exact_nnc_hull_closes_entire_open_side() {
   Variable x(0);
   Variable y(1);
 
@@ -209,7 +209,7 @@ test06() {
 }
 
 bool
-test07() {
+reject_exact_nnc_hull_half_open_strip_and_single_point() {
   Variable x(0);
   Variable y(1);
 
@@ -236,7 +236,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_exact_nnc_hull_rectangles_missing_shared_facet() {
   Variable x(0);
   Variable y(1);
 
@@ -267,7 +267,7 @@ test08() {
 }
 
 bool
-test09() {
+exact_nnc_hull_overlapping_half_open_generator_polygons() {
   Variable x(0);
   Variable y(1);
 
@@ -303,7 +303,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_exact_nnc_hull_adjacent_open_rectangles() {
   Variable x(0);
   Variable y(1);
 
@@ -334,7 +334,7 @@ test10() {
 }
 
 bool
-test11() {
+exact_nnc_hull_with_included_shared_facet() {
   Variable x(0);
   Variable y(1);
 
@@ -369,7 +369,7 @@ test11() {
 }
 
 bool
-test12() {
+exact_nnc_hull_adjacent_open_boxes() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -411,7 +411,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_exact_nnc_hull_with_partially_missing_boundary() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -611,19 +611,19 @@ adjacent_sheared_slabs_with_shared_open_edges() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST(exact_nnc_hull_adds_missing_interval_endpoint);
+  DO_TEST(reject_exact_nnc_hull_with_isolated_boundary_point);
+  DO_TEST(exact_nnc_hull_fills_missing_square_vertices);
+  DO_TEST(reject_exact_nnc_hull_with_missing_cross_section);
+  DO_TEST(reject_exact_nnc_hull_open_square_and_isolated_side_point);
+  DO_TEST(exact_nnc_hull_closes_entire_open_side);
+  DO_TEST(reject_exact_nnc_hull_half_open_strip_and_single_point);
+  DO_TEST(reject_exact_nnc_hull_rectangles_missing_shared_facet);
+  DO_TEST(exact_nnc_hull_overlapping_half_open_generator_polygons);
+  DO_TEST(reject_exact_nnc_hull_adjacent_open_rectangles);
+  DO_TEST(exact_nnc_hull_with_included_shared_facet);
+  DO_TEST(exact_nnc_hull_adjacent_open_boxes);
+  DO_TEST(reject_exact_nnc_hull_with_partially_missing_boundary);
   DO_TEST(exact_affine_boundary_line);
   DO_TEST(partial_affine_boundary_ray);
   DO_TEST(parallel_affine_lines_have_nonconvex_union);

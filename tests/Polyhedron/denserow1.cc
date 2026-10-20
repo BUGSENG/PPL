@@ -66,7 +66,7 @@ has_capacity(const Dense_Row& row, dimension_type expected) {
 }
 
 bool
-test01() {
+assign_sparse_row_reuses_or_grows_dense_capacity() {
   struct Assignment {
     dimension_type size;
     dimension_type capacity;
@@ -127,7 +127,7 @@ test01() {
 }
 
 bool
-test02() {
+sparse_to_dense_allocation_failure_preserves_rows() {
   // Fail the C++ backing allocation; no GMP allocation hook is involved.
   const std::array<dimension_type, 2> sizes = {{2, 0}};
   for (dimension_type size : sizes) {
@@ -234,12 +234,12 @@ test_resizes(bool same_capacity) {
 }
 
 bool
-test03() {
+resize_dense_rows_with_allocation_success() {
   return test_resizes(true);
 }
 
 bool
-test04() {
+resize_dense_rows_with_allocation_failure() {
   return test_resizes(false);
 }
 
@@ -1537,10 +1537,10 @@ dense_capacity_copy_allocation_failure_preserves_donor() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(assign_sparse_row_reuses_or_grows_dense_capacity);
+  DO_TEST(sparse_to_dense_allocation_failure_preserves_rows);
+  DO_TEST(resize_dense_rows_with_allocation_success);
+  DO_TEST(resize_dense_rows_with_allocation_failure);
   DO_TEST(test_proportional_equalities);
   DO_TEST(checked_row_capacity_byte_extent);
   DO_TEST(checked_row_wrapped_extent_is_rejected);

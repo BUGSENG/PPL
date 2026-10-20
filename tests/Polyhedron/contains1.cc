@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+halfline_contains_segment_strictly() {
   Variable x(0);
   Variable y(1);
 
@@ -65,7 +65,7 @@ test01() {
 }
 
 bool
-test02() {
+crossing_line_and_halfspace_are_incomparable() {
   Variable x(0);
   Variable y(1);
 
@@ -108,6 +108,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(halfline_contains_segment_strictly);
+  DO_TEST(crossing_line_and_halfspace_are_incomparable);
 END_MAIN

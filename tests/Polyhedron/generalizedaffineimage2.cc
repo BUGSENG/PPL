@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+strict_upper_image_of_half_open_polygon() {
   Variable A(0);
   Variable B(1);
 
@@ -55,7 +55,7 @@ test01() {
 }
 
 bool
-test02() {
+scaled_expression_lower_image_matches_variable_image() {
   Variable A(0);
   Variable B(1);
 
@@ -82,7 +82,7 @@ test02() {
 }
 
 bool
-test03() {
+scaled_negative_denominator_image_matches_variable_image() {
   Variable A(0);
   Variable B(1);
 
@@ -109,7 +109,7 @@ test03() {
 }
 
 bool
-test04() {
+scaled_self_referential_upper_image_matches_variable_image() {
   Variable A(0);
   Variable B(1);
 
@@ -136,7 +136,7 @@ test04() {
 }
 
 bool
-test05() {
+scaled_strict_image_matches_variable_image() {
   Variable A(0);
   Variable B(1);
 
@@ -162,7 +162,7 @@ test05() {
 }
 
 bool
-test06() {
+scaled_equality_image_matches_variable_image() {
   Variable A(0);
   Variable B(1);
 
@@ -187,7 +187,7 @@ test06() {
 }
 
 bool
-test07() {
+scaled_multi_variable_image_preserves_semantics() {
   Variable A(0);
   Variable B(1);
 
@@ -216,7 +216,7 @@ test07() {
 }
 
 bool
-test08() {
+strict_self_referential_lower_image() {
   Variable A(0);
   Variable B(1);
 
@@ -245,7 +245,7 @@ test08() {
 }
 
 bool
-test09() {
+constant_left_equality_image_refines_sum() {
   Variable A(0);
   Variable B(1);
 
@@ -270,7 +270,7 @@ test09() {
 }
 
 bool
-test10() {
+constant_left_upper_relation_refines_sum() {
   Variable A(0);
   Variable B(1);
 
@@ -297,7 +297,7 @@ test10() {
 }
 
 bool
-test11() {
+constant_left_lower_relation_refines_sum() {
   Variable A(0);
   Variable B(1);
 
@@ -322,7 +322,7 @@ test11() {
 }
 
 bool
-test12() {
+constant_left_strict_upper_relation_refines_sum() {
   Variable A(0);
   Variable B(1);
 
@@ -347,7 +347,7 @@ test12() {
 }
 
 bool
-test13() {
+constant_left_strict_lower_relation_refines_sum() {
   Variable A(0);
   Variable B(1);
 
@@ -372,7 +372,7 @@ test13() {
 }
 
 bool
-test14() {
+expression_equality_image_forgets_overwritten_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -400,7 +400,7 @@ test14() {
 }
 
 bool
-test15() {
+expression_lower_image_keeps_literal_halfspace() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -428,7 +428,7 @@ test15() {
 }
 
 bool
-test16() {
+expression_upper_image_keeps_existing_and_new_relations() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -455,7 +455,7 @@ test16() {
 }
 
 bool
-test17() {
+strict_expression_image_preserves_unaffected_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -482,7 +482,7 @@ test17() {
 }
 
 bool
-test18() {
+shifted_strict_expression_image_preserves_unaffected_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -509,7 +509,7 @@ test18() {
 }
 
 bool
-test19() {
+multi_variable_strict_image_of_square() {
   Variable A(0);
   Variable B(1);
 
@@ -779,25 +779,25 @@ sequential_overlapping_image_histories() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST_F8(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
+  DO_TEST(strict_upper_image_of_half_open_polygon);
+  DO_TEST(scaled_expression_lower_image_matches_variable_image);
+  DO_TEST(scaled_negative_denominator_image_matches_variable_image);
+  DO_TEST_F8(scaled_self_referential_upper_image_matches_variable_image);
+  DO_TEST(scaled_strict_image_matches_variable_image);
+  DO_TEST(scaled_equality_image_matches_variable_image);
+  DO_TEST(scaled_multi_variable_image_preserves_semantics);
+  DO_TEST(strict_self_referential_lower_image);
+  DO_TEST(constant_left_equality_image_refines_sum);
+  DO_TEST(constant_left_upper_relation_refines_sum);
+  DO_TEST(constant_left_lower_relation_refines_sum);
+  DO_TEST(constant_left_strict_upper_relation_refines_sum);
+  DO_TEST(constant_left_strict_lower_relation_refines_sum);
+  DO_TEST(expression_equality_image_forgets_overwritten_equalities);
+  DO_TEST(expression_lower_image_keeps_literal_halfspace);
+  DO_TEST(expression_upper_image_keeps_existing_and_new_relations);
+  DO_TEST(strict_expression_image_preserves_unaffected_bounds);
+  DO_TEST(shifted_strict_expression_image_preserves_unaffected_bounds);
+  DO_TEST(multi_variable_strict_image_of_square);
   DO_TEST(overlapping_signed_image_matrix);
   DO_TEST(generator_first_image_attainment);
   DO_TEST(disjoint_expression_image_fibers);

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+reject_closed_construction_from_strict_constraints() {
   Variable x(0);
   Variable y(1);
 
@@ -49,7 +49,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_closed_construction_from_closure_points() {
   Variable x(0);
   Variable y(1);
 
@@ -76,7 +76,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_strict_constraint_in_closed_polyhedron() {
   Variable x(0);
   Variable y(1);
 
@@ -98,7 +98,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_closure_point_in_closed_polyhedron() {
   C_Polyhedron ph(3, EMPTY);
 
   try {
@@ -117,7 +117,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_strict_bound_system_in_closed_polyhedron() {
   Variable x(0);
   Variable y(1);
 
@@ -145,7 +145,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_strict_relational_system_in_closed_polyhedron() {
   Variable x(0);
   Variable y(1);
 
@@ -170,7 +170,7 @@ test06() {
 }
 
 bool
-test07() {
+reject_concatenation_across_topologies() {
   Variable x(0);
   Variable y(1);
 
@@ -197,7 +197,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_boundary_generator_system_in_closed_polyhedron() {
   Variable x(0);
   Variable y(1);
 
@@ -225,7 +225,7 @@ test08() {
 }
 
 bool
-test09() {
+reject_closure_ray_system_in_closed_polyhedron() {
   Variable x(0);
   Variable y(1);
 
@@ -251,7 +251,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_strict_expression_image_for_closed_topology() {
   Variable A(0);
   Variable B(1);
 
@@ -276,7 +276,7 @@ test10() {
 }
 
 bool
-test11() {
+reject_closed_intersection_with_nnc_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -306,7 +306,7 @@ test11() {
 }
 
 bool
-test12() {
+reject_closed_intersection_with_nnc_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -336,7 +336,7 @@ test12() {
 }
 
 bool
-test14() {
+reject_hull_across_topologies() {
   Variable A(0);
   Variable B(1);
 
@@ -370,7 +370,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_difference_across_topologies() {
   Variable A(0);
   Variable B(1);
 
@@ -405,7 +405,7 @@ test15() {
 }
 
 bool
-test16() {
+reject_h79_widening_across_topologies() {
   Variable A(0);
   Variable B(1);
 
@@ -438,7 +438,7 @@ test16() {
 }
 
 bool
-test17() {
+reject_limited_h79_across_topologies() {
   Variable A(0);
   Variable B(1);
 
@@ -476,7 +476,7 @@ test17() {
 }
 
 bool
-test18() {
+reject_strict_limits_for_closed_h79_extrapolation() {
   Variable A(0);
   Variable B(1);
 
@@ -514,7 +514,7 @@ test18() {
 }
 
 bool
-test19() {
+reject_time_elapse_across_topologies() {
   Variable A(0);
   Variable B(1);
 
@@ -548,7 +548,7 @@ test19() {
 }
 
 bool
-test20() {
+reject_closed_contains_nnc() {
   Variable A(0);
 
   C_Polyhedron ph1(1);
@@ -576,7 +576,7 @@ test20() {
 }
 
 bool
-test21() {
+reject_closed_construction_from_const_strict_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -605,7 +605,7 @@ test21() {
 }
 
 bool
-test22() {
+reject_closed_construction_from_const_closure_generators() {
   Variable A(0);
 
   Generator_System gs1;
@@ -634,7 +634,7 @@ test22() {
 }
 
 bool
-test23() {
+reject_closure_point_for_zero_dimensional_empty() {
   NNC_Polyhedron ph(0, EMPTY);
 
   try {
@@ -653,7 +653,7 @@ test23() {
 }
 
 bool
-test24() {
+reject_closure_only_system_for_zero_dimensional_empty() {
   NNC_Polyhedron ph(0, EMPTY);
 
   print_constraints(ph, "*** ph ***");
@@ -678,7 +678,7 @@ test24() {
 }
 
 bool
-test25() {
+repeat_closure_only_system_rejection_for_zero_dimensional_empty() {
   NNC_Polyhedron ph(0, EMPTY);
 
   print_constraints(ph, "*** ph ***");
@@ -703,7 +703,7 @@ test25() {
 }
 
 bool
-test26() {
+reject_nnc_contains_closed() {
   Variable A(0);
 
   NNC_Polyhedron ph1(1);
@@ -731,7 +731,7 @@ test26() {
 }
 
 bool
-test27() {
+reject_nnc_limited_h79_with_closed_previous_and_strict_limits() {
   Variable A(0);
   Variable B(1);
 
@@ -770,7 +770,7 @@ test27() {
 }
 
 bool
-test28() {
+reject_bhrz_widening_across_topologies() {
   Variable A(0);
   Variable B(1);
 
@@ -801,7 +801,7 @@ test28() {
 }
 
 bool
-test29() {
+reject_closure_point_with_zero_denominator() {
   Variable A(0);
   Variable B(1);
 
@@ -823,7 +823,7 @@ test29() {
 }
 
 bool
-test30() {
+reject_swap_across_topologies() {
   Variable A(0);
   Variable B(1);
 
@@ -850,7 +850,7 @@ test30() {
 }
 
 bool
-test31() {
+reject_strict_variable_image_for_closed_topology() {
   Variable A(0);
 
   C_Polyhedron ph(1);
@@ -875,34 +875,34 @@ test31() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
-  DO_TEST(test23);
-  DO_TEST(test24);
-  DO_TEST(test25);
-  DO_TEST(test26);
-  DO_TEST(test27);
-  DO_TEST(test28);
-  DO_TEST(test29);
-  DO_TEST(test30);
-  DO_TEST(test31);
+  DO_TEST(reject_closed_construction_from_strict_constraints);
+  DO_TEST(reject_closed_construction_from_closure_points);
+  DO_TEST(reject_strict_constraint_in_closed_polyhedron);
+  DO_TEST(reject_closure_point_in_closed_polyhedron);
+  DO_TEST(reject_strict_bound_system_in_closed_polyhedron);
+  DO_TEST(reject_strict_relational_system_in_closed_polyhedron);
+  DO_TEST(reject_concatenation_across_topologies);
+  DO_TEST(reject_boundary_generator_system_in_closed_polyhedron);
+  DO_TEST(reject_closure_ray_system_in_closed_polyhedron);
+  DO_TEST(reject_strict_expression_image_for_closed_topology);
+  DO_TEST(reject_closed_intersection_with_nnc_halfspace);
+  DO_TEST(reject_closed_intersection_with_nnc_quadrant);
+  DO_TEST(reject_hull_across_topologies);
+  DO_TEST(reject_difference_across_topologies);
+  DO_TEST(reject_h79_widening_across_topologies);
+  DO_TEST(reject_limited_h79_across_topologies);
+  DO_TEST(reject_strict_limits_for_closed_h79_extrapolation);
+  DO_TEST(reject_time_elapse_across_topologies);
+  DO_TEST(reject_closed_contains_nnc);
+  DO_TEST(reject_closed_construction_from_const_strict_constraints);
+  DO_TEST(reject_closed_construction_from_const_closure_generators);
+  DO_TEST(reject_closure_point_for_zero_dimensional_empty);
+  DO_TEST(reject_closure_only_system_for_zero_dimensional_empty);
+  DO_TEST(repeat_closure_only_system_rejection_for_zero_dimensional_empty);
+  DO_TEST(reject_nnc_contains_closed);
+  DO_TEST(reject_nnc_limited_h79_with_closed_previous_and_strict_limits);
+  DO_TEST(reject_bhrz_widening_across_topologies);
+  DO_TEST(reject_closure_point_with_zero_denominator);
+  DO_TEST(reject_swap_across_topologies);
+  DO_TEST(reject_strict_variable_image_for_closed_topology);
 END_MAIN

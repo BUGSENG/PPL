@@ -303,7 +303,7 @@ computation(std::vector<NNC_Polyhedron>& ph, bool enhanced) {
 }
 
 bool
-test01() {
+dual_hypercube_intersection_matches_standard_and_enhanced_cardinalities() {
   std::vector<NNC_Polyhedron> ph;
 
 #if EXP_EVAL
@@ -386,5 +386,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F64A(test01);
+  DO_TEST_F64A(dual_hypercube_intersection_matches_standard_and_enhanced_cardinalities);
 END_MAIN

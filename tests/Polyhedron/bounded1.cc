@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+halfspace_is_unbounded() {
   Variable x(0);
   Variable y(1);
 
@@ -38,7 +38,7 @@ test01() {
 }
 
 bool
-test02() {
+square_is_bounded() {
   Variable x(0);
   Variable y(1);
 
@@ -55,7 +55,7 @@ test02() {
 }
 
 bool
-test03() {
+zero_dimensional_universe_is_bounded() {
   Variable x(0);
   Variable y(1);
 
@@ -68,7 +68,7 @@ test03() {
 }
 
 bool
-test04() {
+zero_dimensional_contradiction_is_bounded() {
   Variable x(0);
   Variable y(1);
 
@@ -82,7 +82,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_positive_dimensional_polyhedron_is_bounded() {
   Variable x(0);
   Variable y(1);
 
@@ -245,11 +245,11 @@ pending_recession_clipping_boundedness() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(halfspace_is_unbounded);
+  DO_TEST(square_is_bounded);
+  DO_TEST(zero_dimensional_universe_is_bounded);
+  DO_TEST(zero_dimensional_contradiction_is_bounded);
+  DO_TEST(empty_positive_dimensional_polyhedron_is_bounded);
   DO_TEST(constraint_only_first_boundedness);
   DO_TEST(cached_generators_pending_boundedness);
   DO_TEST(strict_face_first_boundedness);

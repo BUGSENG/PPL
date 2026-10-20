@@ -33,7 +33,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+sparse_row_resize_changes_logical_dimension() {
 
   Sparse_Row row(5);
 
@@ -49,7 +49,7 @@ test01() {
 }
 
 bool
-test02() {
+sparse_row_iterators_visit_stored_coefficients() {
 
   Sparse_Row row(5);
 
@@ -136,7 +136,7 @@ test02() {
 }
 
 bool
-test03() {
+sparse_row_reset_single_and_half_open_ranges() {
 
   Sparse_Row row(10);
 
@@ -176,7 +176,7 @@ test03() {
 }
 
 bool
-test04() {
+sparse_row_swap_coefficients_transfers_stored_zero_state() {
 
   Sparse_Row row(2);
 
@@ -245,7 +245,7 @@ test04() {
   return true;
 }
 
-class test05_functor {
+class combine_sparse_rows_over_first_support_functor {
 public:
 
   inline void
@@ -260,7 +260,7 @@ public:
 };
 
 bool
-test05() {
+combine_sparse_rows_over_first_support() {
 
   Sparse_Row x(9);
 
@@ -288,7 +288,7 @@ test05() {
 
   // x *= 2 - y
 
-  x.combine_needs_first(y, test05_functor(), test05_functor());
+  x.combine_needs_first(y, combine_sparse_rows_over_first_support_functor(), combine_sparse_rows_over_first_support_functor());
 
   // x: ******221
   // (`*' is an unstored zero)
@@ -323,7 +323,7 @@ test05() {
   return true;
 }
 
-class test06_functor {
+class combine_sparse_row_with_itself_functor {
 public:
 
   inline void
@@ -337,7 +337,7 @@ public:
 };
 
 bool
-test06() {
+combine_sparse_row_with_itself() {
 
   Sparse_Row x(3);
 
@@ -346,7 +346,7 @@ test06() {
 
   // x: *01
 
-  x.combine(x, test06_functor(), test06_functor(), test06_functor());
+  x.combine(x, combine_sparse_row_with_itself_functor(), combine_sparse_row_with_itself_functor(), combine_sparse_row_with_itself_functor());
 
   // x: *02
 
@@ -362,7 +362,7 @@ test06() {
   return true;
 }
 
-class test07_functor_1 {
+class combine_sparse_rows_with_distinct_support_callbacks_functor_1 {
 public:
 
   inline void
@@ -376,7 +376,7 @@ public:
   }
 };
 
-class test07_functor_2 {
+class combine_sparse_rows_with_distinct_support_callbacks_functor_2 {
 public:
 
   inline void
@@ -387,7 +387,7 @@ public:
 };
 
 bool
-test07() {
+combine_sparse_rows_with_distinct_support_callbacks() {
 
   Sparse_Row x(16);
 
@@ -427,7 +427,7 @@ test07() {
 
   // x = (x % 2) - (y % 2)
 
-  x.combine(y, test07_functor_1(), test07_functor_1(), test07_functor_2());
+  x.combine(y, combine_sparse_rows_with_distinct_support_callbacks_functor_1(), combine_sparse_rows_with_distinct_support_callbacks_functor_1(), combine_sparse_rows_with_distinct_support_callbacks_functor_2());
 
   //    0123456789ABCDEF
   // x: ******-**1*1**-*
@@ -457,7 +457,7 @@ test07() {
 }
 
 bool
-test08() {
+sparse_row_lower_bounds_with_hinted_and_const_iterators() {
 
   Sparse_Row row(4);
 
@@ -513,7 +513,7 @@ test08() {
 }
 
 bool
-test09() {
+construct_sparse_row_from_dense_zero_and_nonzero_entries() {
   // These test the construction of a Sparse_Row from a Dense_Row.
   {
     Dense_Row dense(3);
@@ -600,7 +600,7 @@ test09() {
 }
 
 bool
-test10() {
+construct_larger_dense_row_from_sparse_source() {
   Sparse_Row sparse(2);
   Dense_Row dense(sparse, 8, 8);
   return true;
@@ -742,12 +742,12 @@ test_mixed_combinations(bool ranged) {
 }
 
 bool
-test11() {
+mixed_dense_sparse_combination_without_common_first_entry() {
   return test_mixed_combinations(false);
 }
 
 bool
-test12() {
+mixed_dense_sparse_combination_with_common_first_entry() {
   return test_mixed_combinations(true);
 }
 
@@ -854,7 +854,7 @@ row_distinct_addition_merge() {
     std::vector<Coefficient> expected(lefts[k]);
     for (std::size_t i = 0; i < expected.size(); ++i)
       expected[i] += rights[k][i];
-    x.combine(y, test06_functor(), test06_functor(), test06_functor());
+    x.combine(y, combine_sparse_row_with_itself_functor(), combine_sparse_row_with_itself_functor(), combine_sparse_row_with_itself_functor());
     if (!check_row_values(x, expected) || !check_row_values(y, rights[k]))
       return false;
   }
@@ -866,16 +866,16 @@ row_first_support_filter_and_tails() {
   Sparse_Row x = literal_sparse_row({3, 0, -2, 0, 5, 0, 0, 7});
   const Sparse_Row y = literal_sparse_row({2, 4, -1, 0, 0, 6, 0, 2});
   // Coordinatewise x*(2-y): absent x stays zero, absent y doubles x.
-  x.combine_needs_first(y, test05_functor(), test05_functor());
+  x.combine_needs_first(y, combine_sparse_rows_over_first_support_functor(), combine_sparse_rows_over_first_support_functor());
   if (!check_row_values(x, {0, 0, -6, 0, 10, 0, 0, 0})
       || !check_row_values(y, {2, 4, -1, 0, 0, 6, 0, 2}))
     return false;
   const Sparse_Row empty(8);
-  x.combine_needs_first(empty, test05_functor(), test05_functor());
+  x.combine_needs_first(empty, combine_sparse_rows_over_first_support_functor(), combine_sparse_rows_over_first_support_functor());
   if (!check_row_values(x, {0, 0, -12, 0, 20, 0, 0, 0}))
     return false;
   Sparse_Row zero(8);
-  zero.combine_needs_first(y, test05_functor(), test05_functor());
+  zero.combine_needs_first(y, combine_sparse_rows_over_first_support_functor(), combine_sparse_rows_over_first_support_functor());
   return check_row_values(zero, std::vector<Coefficient>(8, Coefficient(0)));
 }
 
@@ -883,16 +883,16 @@ bool
 row_second_support_addition_and_tails() {
   Sparse_Row x = literal_sparse_row({3, 0, -2, 0, 5, 0, 0, 7});
   const Sparse_Row y = literal_sparse_row({-3, 4, 2, 0, 0, 6, 0, -7});
-  x.combine_needs_second(y, test06_functor(), test06_functor());
+  x.combine_needs_second(y, combine_sparse_row_with_itself_functor(), combine_sparse_row_with_itself_functor());
   if (!check_row_values(x, {0, 4, 0, 0, 5, 6, 0, 0})
       || !check_row_values(y, {-3, 4, 2, 0, 0, 6, 0, -7}))
     return false;
   Sparse_Row zero(8);
-  zero.combine_needs_second(y, test06_functor(), test06_functor());
+  zero.combine_needs_second(y, combine_sparse_row_with_itself_functor(), combine_sparse_row_with_itself_functor());
   if (!check_row_values(zero, {-3, 4, 2, 0, 0, 6, 0, -7}))
     return false;
   const Sparse_Row empty(8);
-  x.combine_needs_second(empty, test06_functor(), test06_functor());
+  x.combine_needs_second(empty, combine_sparse_row_with_itself_functor(), combine_sparse_row_with_itself_functor());
   return check_row_values(x, {0, 4, 0, 0, 5, 6, 0, 0});
 }
 
@@ -1485,18 +1485,18 @@ sparse_general_product_of_disjoint_supports_is_zero() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(sparse_row_resize_changes_logical_dimension);
+  DO_TEST(sparse_row_iterators_visit_stored_coefficients);
+  DO_TEST(sparse_row_reset_single_and_half_open_ranges);
+  DO_TEST(sparse_row_swap_coefficients_transfers_stored_zero_state);
+  DO_TEST(combine_sparse_rows_over_first_support);
+  DO_TEST(combine_sparse_row_with_itself);
+  DO_TEST(combine_sparse_rows_with_distinct_support_callbacks);
+  DO_TEST(sparse_row_lower_bounds_with_hinted_and_const_iterators);
+  DO_TEST(construct_sparse_row_from_dense_zero_and_nonzero_entries);
+  DO_TEST(construct_larger_dense_row_from_sparse_source);
+  DO_TEST(mixed_dense_sparse_combination_without_common_first_entry);
+  DO_TEST(mixed_dense_sparse_combination_with_common_first_entry);
   DO_TEST(row_reset_windows_and_clear);
   DO_TEST(row_insert_delete_shift_history);
   DO_TEST(row_const_and_hinted_hole_queries);
@@ -1535,12 +1535,12 @@ END_MAIN
 #else // !PPL_USE_SPARSE_MATRIX
 
 // A dummy test to avoid compiler warnings in BEGIN_MAIN.
-bool test01() {
+bool sparse_row_resize_changes_logical_dimension() {
   return true;
 }
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(sparse_row_resize_changes_logical_dimension);
 END_MAIN
 
 #endif // !PPL_USE_SPARSE_MATRIX

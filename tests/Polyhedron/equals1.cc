@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+differently_scaled_constraints_describe_same_polygon() {
   Variable A(0);
   Variable B(1);
 
@@ -170,6 +170,6 @@ equal_generator_counts_do_not_hide_different_lineality() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F32(test01);
+  DO_TEST_F32(differently_scaled_constraints_describe_same_polygon);
   DO_TEST(equal_generator_counts_do_not_hide_different_lineality);
 END_MAIN

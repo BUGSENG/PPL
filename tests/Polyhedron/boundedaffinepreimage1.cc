@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+bounded_preimage_matches_explicit_existential_projection() {
   Variable A(0);
   Variable B(1);
 
@@ -57,7 +57,7 @@ test01() {
 }
 
 bool
-test02() {
+self_referential_bounded_preimage_matches_projection() {
   Variable A(0);
   Variable B(1);
 
@@ -92,7 +92,7 @@ test02() {
 }
 
 bool
-test03() {
+reversed_preimage_interval_is_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -118,7 +118,7 @@ test03() {
 // The postcondition is 0<=B<=2, B<=A'<=B+2.  Intersecting that
 // interval with [(A+1)/2,(A+5)/2] gives -5<=A-2B<=3.
 bool
-test04() {
+rational_preimage_bounds_preserve_exact_strip() {
   const Variable A(0), B(1);
   Generator_System gs;
   gs.insert(point());
@@ -155,7 +155,7 @@ test04() {
 // post interval everywhere, or miss it everywhere.  The former leaves
 // the old coordinate unrestricted; the latter has no preimage.
 bool
-test05() {
+independent_preimage_bounds_free_or_empty_overwritten_coordinate() {
   const Variable A(0), B(1);
   Generator_System gs;
   gs.insert(point());
@@ -195,7 +195,7 @@ test05() {
 // Open post endpoints remain open after existential projection:
 // (B,B+2) intersects [A,A+1] iff -1<A-B<2.
 bool
-test06() {
+strict_post_endpoints_remain_open_after_preimage() {
   const Variable A(0), B(1);
   Generator_System gs;
   gs.insert(closure_point());
@@ -338,12 +338,12 @@ bounded_preimage_handles_impossible_and_constant_update_intervals() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST_F8(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(bounded_preimage_matches_explicit_existential_projection);
+  DO_TEST_F8(self_referential_bounded_preimage_matches_projection);
+  DO_TEST(reversed_preimage_interval_is_empty);
+  DO_TEST(rational_preimage_bounds_preserve_exact_strip);
+  DO_TEST(independent_preimage_bounds_free_or_empty_overwritten_coordinate);
+  DO_TEST(strict_post_endpoints_remain_open_after_preimage);
   DO_TEST(bounded_preimage_rejects_parameters_before_empty_shortcuts);
   DO_TEST(bounded_preimage_eliminates_a_free_old_coordinate_with_both_signs);
   DO_TEST(bounded_preimage_retains_self_dependent_strip_boundaries);

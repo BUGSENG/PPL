@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+hull_two_latent_empty_nnc_polyhedra_is_empty() {
   Variable i(0);
   Variable j(1);
 
@@ -53,5 +53,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(hull_two_latent_empty_nnc_polyhedra_is_empty);
 END_MAIN

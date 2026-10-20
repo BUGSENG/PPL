@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+unconstrained_positive_dimensional_polyhedron_is_universal() {
   C_Polyhedron ph(3);
   print_constraints(ph, "*** ph ***");
 
@@ -39,7 +39,7 @@ test01() {
 }
 
 bool
-test02() {
+explicit_equality_and_bound_are_nonuniversal() {
   Variable x(0);
   Variable z(2);
 
@@ -60,7 +60,7 @@ test02() {
 }
 
 bool
-test03() {
+cached_segment_constraints_are_nonuniversal() {
   Variable x(0);
   Variable y(1);
 
@@ -83,7 +83,7 @@ test03() {
 }
 
 bool
-test04() {
+bounded_coordinate_cylinder_is_nonuniversal() {
   Variable x(0);
   Variable y(1);
 
@@ -107,7 +107,7 @@ test04() {
 }
 
 bool
-test05() {
+relational_halfspace_is_nonuniversal() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -128,7 +128,7 @@ test05() {
 }
 
 bool
-test06() {
+three_rays_span_universal_plane() {
   Variable x(0);
   Variable y(1);
 
@@ -164,7 +164,7 @@ check_universe_history(C_Polyhedron& actual, const C_Polyhedron& expected,
 }
 
 bool
-test07() {
+pending_point_makes_nonuniversal_segment() {
   const Variable A(0), B(1);
   C_Polyhedron ph(2, EMPTY);
   ph.add_generator(point());
@@ -180,7 +180,7 @@ test07() {
 }
 
 bool
-test08() {
+pending_line_and_opposite_rays_complete_universe() {
   const Variable A(0), B(1);
   C_Polyhedron ph(2, EMPTY);
   ph.add_generator(point());
@@ -207,7 +207,7 @@ test08() {
 }
 
 bool
-test09() {
+redundant_pending_point_preserves_universe() {
   const Variable A(0), B(1);
   C_Polyhedron ph(2);
   (void) ph.minimized_generators();
@@ -219,7 +219,7 @@ test09() {
 }
 
 bool
-test10() {
+independent_diagonal_lines_complete_universe() {
   const Variable A(0), B(1);
   C_Polyhedron ph(2, EMPTY);
   ph.add_generator(point());
@@ -242,7 +242,7 @@ test10() {
 }
 
 bool
-test11() {
+negative_diagonal_ray_completes_positive_cone_to_universe() {
   const Variable A(0), B(1);
   C_Polyhedron ph(2, EMPTY);
   ph.add_generator(point());
@@ -333,17 +333,17 @@ bool trivial_strict_cuts_have_literal_empty_or_universe_effects_in_every_ambient
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(unconstrained_positive_dimensional_polyhedron_is_universal);
+  DO_TEST(explicit_equality_and_bound_are_nonuniversal);
+  DO_TEST(cached_segment_constraints_are_nonuniversal);
+  DO_TEST(bounded_coordinate_cylinder_is_nonuniversal);
+  DO_TEST(relational_halfspace_is_nonuniversal);
+  DO_TEST(three_rays_span_universal_plane);
+  DO_TEST(pending_point_makes_nonuniversal_segment);
+  DO_TEST(pending_line_and_opposite_rays_complete_universe);
+  DO_TEST(redundant_pending_point_preserves_universe);
+  DO_TEST(independent_diagonal_lines_complete_universe);
+  DO_TEST(negative_diagonal_ray_completes_positive_cone_to_universe);
   DO_TEST(first_point_queries_a_minimized_generator_singleton_before_any_dual_materialization);
   DO_TEST(four_skew_rays_positively_span_the_literal_translated_three_dimensional_space);
   DO_TEST(a_plane_and_opposite_transverse_rays_have_literal_halfspace_and_universe_stages);

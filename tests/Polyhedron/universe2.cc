@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+nnc_universe_and_scalar_truth_queries() {
   NNC_Polyhedron ph1(4);
   NNC_Polyhedron ph2(3);
   NNC_Polyhedron ph3(3);
@@ -142,7 +142,7 @@ bool included_endpoint_and_opposite_ray_histories_change_an_open_interval_into_l
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(nnc_universe_and_scalar_truth_queries);
   DO_TEST(closure_only_box_faces_and_interior_points_keep_the_unbounded_axis_distinction);
   DO_TEST(an_open_halfspace_becomes_universe_only_after_a_transverse_negative_ray);
   DO_TEST(zero_dimensional_lifts_distinguish_embedded_free_space_from_projected_origin);

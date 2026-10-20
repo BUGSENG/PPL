@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+relational_lower_image_of_bounded_polygon() {
   Variable A(0);
   Variable B(1);
 
@@ -53,7 +53,7 @@ test01() {
 }
 
 bool
-test02() {
+negative_denominator_lower_image() {
   Variable A(0);
   Variable B(1);
 
@@ -82,7 +82,7 @@ test02() {
 }
 
 bool
-test03() {
+negative_denominator_self_referential_upper_image() {
   Variable A(0);
   Variable B(1);
 
@@ -111,7 +111,7 @@ test03() {
 }
 
 bool
-test04() {
+generalized_equality_image_matches_affine_image() {
   Variable A(0);
   Variable B(1);
 
@@ -137,7 +137,7 @@ test04() {
 }
 
 bool
-test05() {
+expression_image_forgets_left_side_variables() {
   Variable A(0);
   Variable B(1);
 
@@ -164,7 +164,7 @@ test05() {
 }
 
 bool
-test06() {
+generalized_variable_image_preserves_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -185,7 +185,7 @@ test06() {
 }
 
 bool
-test07() {
+generalized_expression_image_preserves_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -206,7 +206,7 @@ test07() {
 }
 
 bool
-test08() {
+latent_empty_variable_image_remains_empty() {
   Variable A(0);
 
   C_Polyhedron ph(1);
@@ -229,7 +229,7 @@ test08() {
 }
 
 bool
-test09() {
+latent_empty_expression_image_remains_empty() {
   Variable A(0);
 
   C_Polyhedron ph(1);
@@ -255,13 +255,13 @@ test09() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST_F8(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(relational_lower_image_of_bounded_polygon);
+  DO_TEST(negative_denominator_lower_image);
+  DO_TEST_F8(negative_denominator_self_referential_upper_image);
+  DO_TEST(generalized_equality_image_matches_affine_image);
+  DO_TEST(expression_image_forgets_left_side_variables);
+  DO_TEST(generalized_variable_image_preserves_empty);
+  DO_TEST(generalized_expression_image_preserves_empty);
+  DO_TEST(latent_empty_variable_image_remains_empty);
+  DO_TEST(latent_empty_expression_image_remains_empty);
 END_MAIN

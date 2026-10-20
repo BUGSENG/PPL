@@ -35,7 +35,7 @@ shift_rename_add(const C_Polyhedron& p,
 } // namespace
 
 static bool
-test01() {
+append_length_analysis_reaches_sum_invariant() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -105,7 +105,7 @@ test01() {
 }
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(append_length_analysis_reaches_sum_invariant);
 END_MAIN
 
 

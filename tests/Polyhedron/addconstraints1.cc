@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+zero_dimensional_constraint_system_truth() {
   // For const-correctness, making a copy is required.
   Constraint_System cs1 = Constraint_System::zero_dim_empty();
   C_Polyhedron ph1;
@@ -57,7 +57,7 @@ test01() {
 }
 
 bool
-test02() {
+empty_constraint_system_preserves_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -82,7 +82,7 @@ test02() {
 }
 
 bool
-test03() {
+inconsistent_scalar_constraint_empties_halfspace() {
   Variable x(0);
   Variable y(1);
 
@@ -107,7 +107,7 @@ test03() {
 }
 
 bool
-test04() {
+empty_system_preserves_cylindrical_bound() {
   Variable x(0);
 
   C_Polyhedron ph(3);
@@ -129,7 +129,7 @@ test04() {
 }
 
 bool
-test05() {
+constraints_preserve_empty() {
   Variable x(0);
 
   C_Polyhedron ph(3, EMPTY);
@@ -152,7 +152,7 @@ test05() {
 }
 
 bool
-test06() {
+add_coupled_halfspaces_to_universe() {
   Variable x(0);
   Variable y(1);
 
@@ -179,7 +179,7 @@ test06() {
 }
 
 bool
-test07() {
+inconsistent_added_bounds_make_empty() {
   Variable x(0);
   Variable y(1);
 
@@ -205,7 +205,7 @@ test07() {
 }
 
 bool
-test08() {
+scalar_contradiction_preserves_empty() {
   C_Polyhedron ph;
   ph.add_constraint(Linear_Expression(-2) >= 0);
 
@@ -227,7 +227,7 @@ test08() {
 }
 
 bool
-test09() {
+clip_generator_cone_with_upper_bound() {
   Variable x(0);
   Variable y(1);
 
@@ -259,7 +259,7 @@ test09() {
 }
 
 bool
-test10() {
+constraints_preserve_two_dimensional_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -283,7 +283,7 @@ test10() {
 }
 
 bool
-test11() {
+copied_pending_equalities_have_same_effect() {
   Variable A(0);
   Variable B(1);
 
@@ -308,7 +308,7 @@ test11() {
 }
 
 bool
-test12() {
+constrain_copied_pending_generator_lines() {
   Variable A(0);
   Variable B(1);
 
@@ -344,16 +344,16 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(zero_dimensional_constraint_system_truth);
+  DO_TEST(empty_constraint_system_preserves_quadrant);
+  DO_TEST(inconsistent_scalar_constraint_empties_halfspace);
+  DO_TEST(empty_system_preserves_cylindrical_bound);
+  DO_TEST(constraints_preserve_empty);
+  DO_TEST(add_coupled_halfspaces_to_universe);
+  DO_TEST(inconsistent_added_bounds_make_empty);
+  DO_TEST(scalar_contradiction_preserves_empty);
+  DO_TEST(clip_generator_cone_with_upper_bound);
+  DO_TEST(constraints_preserve_two_dimensional_empty);
+  DO_TEST(copied_pending_equalities_have_same_effect);
+  DO_TEST(constrain_copied_pending_generator_lines);
 END_MAIN

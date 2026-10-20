@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+wrap_bounded_unsigned_relation() {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2);
@@ -56,7 +56,7 @@ test01() {
 }
 
 bool
-test02() {
+wrap_bounded_unsigned_relation_under_guard() {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2);
@@ -87,7 +87,7 @@ test02() {
 }
 
 bool
-test03() {
+undefined_overflow_forgets_bounded_unsigned_relation() {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2);
@@ -115,7 +115,7 @@ test03() {
 }
 
 bool
-test04() {
+undefined_overflow_retains_guarded_unsigned_bounds() {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2);
@@ -146,7 +146,7 @@ test04() {
 }
 
 bool
-test05() {
+impossible_overflow_preserves_bounded_unsigned_equality() {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2);
@@ -173,7 +173,7 @@ test05() {
 }
 
 bool
-test06() {
+impossible_overflow_with_guard_tightens_bounds() {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2);
@@ -203,7 +203,7 @@ test06() {
 }
 
 bool
-test07() {
+wrap_unbounded_relation_to_unsigned_box() {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2);
@@ -229,7 +229,7 @@ test07() {
 }
 
 bool
-test08() {
+wrap_unbounded_relation_under_order_guard() {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2);
@@ -257,7 +257,7 @@ test08() {
 }
 
 bool
-test09() {
+relational_wrap_with_explicit_precision() {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2);
@@ -287,7 +287,7 @@ test09() {
 }
 
 bool
-test10() {
+relational_wrap_guard_with_explicit_precision() {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2);
@@ -318,7 +318,7 @@ test10() {
 }
 
 bool
-test11() {
+unbounded_wrap_with_explicit_precision() {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2);
@@ -344,7 +344,7 @@ test11() {
 }
 
 bool
-test12() {
+guarded_unbounded_wrap_with_explicit_precision() {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2);
@@ -372,7 +372,7 @@ test12() {
 }
 
 bool
-test13() {
+wrap_sloping_unsigned_triangle() {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2);
@@ -402,7 +402,7 @@ test13() {
 }
 
 bool
-test14() {
+wrap_sloping_triangle_under_order_guard() {
   Variable x(0);
   Variable y(1);
   C_Polyhedron ph(2);
@@ -433,7 +433,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_wrap_guard_with_empty_variable_set() {
   C_Polyhedron ph(1);
   print_constraints(ph, "*** ph ***");
 
@@ -458,7 +458,7 @@ test15() {
 }
 
 bool
-test16() {
+empty_wrap_variable_set_applies_scalar_contradiction() {
   C_Polyhedron ph(1);
   print_constraints(ph, "*** ph ***");
 
@@ -486,7 +486,7 @@ test16() {
 }
 
 bool
-test17() {
+empty_wrap_variable_set_preserves_scalar_tautology() {
   C_Polyhedron ph(1);
   print_constraints(ph, "*** ph ***");
 
@@ -513,7 +513,7 @@ test17() {
 }
 
 bool
-test18() {
+reject_wrap_variable_set_beyond_dimension() {
   C_Polyhedron ph(1);
   print_constraints(ph, "*** ph ***");
 
@@ -539,7 +539,7 @@ test18() {
 }
 
 bool
-test19() {
+wrap_distinct_large_coordinates_to_guarded_adjacent_values() {
   Variable x(0);
   Variable y(1);
 
@@ -568,7 +568,7 @@ test19() {
 }
 
 bool
-test20() {
+wrap_preserves_fractional_unwrapped_coordinate() {
   Variable x(0);
   Variable y(1);
 
@@ -920,26 +920,26 @@ guarded_modular_rewrap_and_empty_history() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F16(test01);
-  DO_TEST_F16(test02);
-  DO_TEST_F16A(test03);
-  DO_TEST_F8(test04);
-  DO_TEST_F16(test05);
-  DO_TEST_F16(test06);
-  DO_TEST_F8(test07);
-  DO_TEST_F8(test08);
-  DO_TEST_F16(test09);
-  DO_TEST_F16(test10);
-  DO_TEST_F8(test11);
-  DO_TEST_F8(test12);
-  DO_TEST_F16(test13);
-  DO_TEST_F8(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST_F8(test19);
-  DO_TEST_F8(test20);
+  DO_TEST_F16(wrap_bounded_unsigned_relation);
+  DO_TEST_F16(wrap_bounded_unsigned_relation_under_guard);
+  DO_TEST_F16A(undefined_overflow_forgets_bounded_unsigned_relation);
+  DO_TEST_F8(undefined_overflow_retains_guarded_unsigned_bounds);
+  DO_TEST_F16(impossible_overflow_preserves_bounded_unsigned_equality);
+  DO_TEST_F16(impossible_overflow_with_guard_tightens_bounds);
+  DO_TEST_F8(wrap_unbounded_relation_to_unsigned_box);
+  DO_TEST_F8(wrap_unbounded_relation_under_order_guard);
+  DO_TEST_F16(relational_wrap_with_explicit_precision);
+  DO_TEST_F16(relational_wrap_guard_with_explicit_precision);
+  DO_TEST_F8(unbounded_wrap_with_explicit_precision);
+  DO_TEST_F8(guarded_unbounded_wrap_with_explicit_precision);
+  DO_TEST_F16(wrap_sloping_unsigned_triangle);
+  DO_TEST_F8(wrap_sloping_triangle_under_order_guard);
+  DO_TEST(reject_wrap_guard_with_empty_variable_set);
+  DO_TEST(empty_wrap_variable_set_applies_scalar_contradiction);
+  DO_TEST(empty_wrap_variable_set_preserves_scalar_tautology);
+  DO_TEST(reject_wrap_variable_set_beyond_dimension);
+  DO_TEST_F8(wrap_distinct_large_coordinates_to_guarded_adjacent_values);
+  DO_TEST_F8(wrap_preserves_fractional_unwrapped_coordinate);
   DO_TEST_F8(collective_wrap_threshold);
   DO_TEST_F16(unsigned_staged_unary_modular_guard);
   DO_TEST_F16(unsigned_coupled_order_modular_guard);

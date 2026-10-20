@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+intersect_generator_cone_with_congruence_equality() {
   Variable x(0);
   Variable y(1);
 
@@ -57,7 +57,7 @@ test01() {
 }
 
 bool
-test02() {
+congruence_system_preserves_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -82,7 +82,7 @@ test02() {
 }
 
 bool
-test03() {
+empty_congruence_system_preserves_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -107,7 +107,7 @@ test03() {
 }
 
 bool
-test04() {
+inconsistent_constant_congruence_empties_halfspace() {
   Variable x(0);
   Variable y(1);
 
@@ -132,7 +132,7 @@ test04() {
   return ok;
 }
 
-bool test05() {
+bool inconsistent_congruence_preserves_zero_dimensional_empty() {
   C_Polyhedron ph;
   ph.add_constraint(Linear_Expression(-2) >= 0);
 
@@ -155,7 +155,7 @@ bool test05() {
 }
 
 bool
-test06() {
+divisible_constant_congruence_with_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -180,7 +180,7 @@ test06() {
 }
 
 bool
-test07() {
+recycle_tautology_and_fixed_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -207,7 +207,7 @@ test07() {
 }
 
 bool
-test08() {
+recycle_redundant_equalities_with_divisible_constant() {
   Variable A(0);
   Variable B(1);
 
@@ -289,14 +289,14 @@ recycled_proper_constant_contradiction() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(intersect_generator_cone_with_congruence_equality);
+  DO_TEST(congruence_system_preserves_empty);
+  DO_TEST(empty_congruence_system_preserves_bounds);
+  DO_TEST(inconsistent_constant_congruence_empties_halfspace);
+  DO_TEST(inconsistent_congruence_preserves_zero_dimensional_empty);
+  DO_TEST(divisible_constant_congruence_with_equality);
+  DO_TEST(recycle_tautology_and_fixed_coordinate);
+  DO_TEST(recycle_redundant_equalities_with_divisible_constant);
   DO_TEST(proper_constant_contradiction_after_equalities);
   DO_TEST(recycled_proper_constant_contradiction);
 END_MAIN

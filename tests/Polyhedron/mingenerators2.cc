@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+minimized_generators_roundtrip_zero_dimensional_nnc_universe() {
   NNC_Polyhedron ph1;
 
   Generator_System gs = ph1.minimized_generators();
@@ -43,5 +43,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(minimized_generators_roundtrip_zero_dimensional_nnc_universe);
 END_MAIN

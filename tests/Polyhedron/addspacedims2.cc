@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+project_open_square_with_cached_generators() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -63,7 +63,7 @@ test01() {
 }
 
 bool
-test02() {
+embed_open_interval_from_both_representations() {
   Variable x(0);
 
   NNC_Polyhedron ph1(1);
@@ -95,7 +95,7 @@ test02() {
 }
 
 bool
-test03() {
+project_open_interval_from_both_representations() {
   Variable x(0);
 
   NNC_Polyhedron ph1(1);
@@ -127,7 +127,7 @@ test03() {
 }
 
 bool
-test04() {
+embed_half_open_generator_interval() {
   Variable A(0);
 
   NNC_Polyhedron ph(1, EMPTY);
@@ -152,7 +152,7 @@ test04() {
 }
 
 bool
-test05() {
+embed_ray_after_pending_generator_addition() {
   Variable A(0);
   Variable B(1);
 
@@ -183,7 +183,7 @@ test05() {
 }
 
 bool
-test06() {
+embed_positive_quadrant_after_minimization() {
   Variable A(0);
   Variable B(1);
 
@@ -215,7 +215,7 @@ test06() {
 }
 
 bool
-test07() {
+self_assignment_after_embedding_keeps_row_capacity() {
   Variable A(0);
 
   C_Polyhedron ph1(2);
@@ -238,11 +238,11 @@ test07() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(project_open_square_with_cached_generators);
+  DO_TEST(embed_open_interval_from_both_representations);
+  DO_TEST(project_open_interval_from_both_representations);
+  DO_TEST(embed_half_open_generator_interval);
+  DO_TEST(embed_ray_after_pending_generator_addition);
+  DO_TEST(embed_positive_quadrant_after_minimization);
+  DO_TEST(self_assignment_after_embedding_keeps_row_capacity);
 END_MAIN

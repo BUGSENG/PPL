@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+widening_preserves_cube_above_square_face() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -62,7 +62,7 @@ test01() {
 }
 
 bool
-test02() {
+widening_preserves_containing_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -88,7 +88,7 @@ test02() {
 }
 
 bool
-test03() {
+widening_preserves_triangle_above_square() {
   Variable A(0);
   Variable B(1);
 
@@ -120,7 +120,7 @@ test03() {
 }
 
 bool
-test04() {
+widening_open_triangles_retains_horizontal_strip() {
   Variable A(0);
   Variable B(1);
 
@@ -153,7 +153,7 @@ test04() {
 }
 
 bool
-test05() {
+widening_relaxed_triangle_adds_combined_facets() {
   Variable A(0);
   Variable B(1);
 
@@ -185,7 +185,7 @@ test05() {
 }
 
 bool
-test06() {
+widening_nested_sloping_cones_reaches_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -214,7 +214,7 @@ test06() {
 }
 
 bool
-test07() {
+widening_three_dimensional_rays_reaches_orthant() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -251,7 +251,7 @@ test07() {
 }
 
 bool
-test08() {
+widening_with_horizontal_line_retains_remaining_orthant() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -287,7 +287,7 @@ test08() {
 }
 
 const Generator_System&
-aux1_test09() {
+aux1_widening_five_dimensional_chain_stabilizes() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -309,14 +309,14 @@ aux1_test09() {
 }
 
 C_Polyhedron
-aux2_test09(unsigned n) {
+aux2_widening_five_dimensional_chain_stabilizes(unsigned n) {
   Variable A(0);
   Variable B(1);
   Variable C(2);
   Variable D(3);
   Variable E(4);
 
-  C_Polyhedron ph(aux1_test09());
+  C_Polyhedron ph(aux1_widening_five_dimensional_chain_stabilizes());
   n += 2;
   ph.add_generator(ray(A + (n-1)*B + E));
   if (n % 2 == 0) {
@@ -334,7 +334,7 @@ aux2_test09(unsigned n) {
 }
 
 bool
-test09() {
+widening_five_dimensional_chain_stabilizes() {
   // Chain condition for widenings:
   // for each increasing chain of descriptions p_0, p_1, ..., p_i, ...,
   // the sequence q_0, q_1, ..., q_i, ... defined by q_0 = p_0 and
@@ -346,13 +346,13 @@ test09() {
   Variable E(4);
 
   // Initialization: set q_0.
-  C_Polyhedron q_i_minus_1 = aux2_test09(0);
+  C_Polyhedron q_i_minus_1 = aux2_widening_five_dimensional_chain_stabilizes(0);
 
   for (unsigned i = 1; i <= 100; ++i) {
     print_generators(q_i_minus_1.generators(),
                      "*** Result of the previous iteration ***");
 
-    C_Polyhedron p_i = aux2_test09(i);
+    C_Polyhedron p_i = aux2_widening_five_dimensional_chain_stabilizes(i);
     print_generators(p_i.generators(), "*** New stuff ***");
 
     C_Polyhedron q_i = q_i_minus_1;
@@ -387,7 +387,7 @@ test09() {
 }
 
 bool
-test10() {
+widening_zero_dimensional_universe_above_empty() {
   C_Polyhedron ph1;
   C_Polyhedron ph2(0, EMPTY);
 
@@ -406,7 +406,7 @@ test10() {
 }
 
 bool
-test11() {
+widening_halfspace_above_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -432,7 +432,7 @@ test11() {
 }
 
 bool
-test12() {
+widening_steeper_positive_ray_reaches_first_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -465,7 +465,7 @@ test12() {
 }
 
 bool
-test13() {
+widening_steeper_negative_horizontal_ray_reaches_second_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -498,7 +498,7 @@ test13() {
 }
 
 bool
-test14() {
+widening_negative_rays_reaches_third_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -531,7 +531,7 @@ test14() {
 }
 
 bool
-test15() {
+widening_downward_positive_ray_reaches_fourth_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -564,7 +564,7 @@ test15() {
 }
 
 bool
-test16() {
+widening_shallower_positive_ray_reaches_first_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -597,7 +597,7 @@ test16() {
 }
 
 bool
-test17() {
+widening_shallower_negative_ray_reaches_second_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -630,7 +630,7 @@ test17() {
 }
 
 bool
-test18() {
+widening_shallower_negative_downward_ray_reaches_third_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -663,7 +663,7 @@ test18() {
 }
 
 bool
-test19() {
+widening_shallower_positive_downward_ray_reaches_fourth_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -696,7 +696,7 @@ test19() {
 }
 
 bool
-test20() {
+widening_opposite_horizontal_rays_reaches_upper_halfplane() {
   Variable A(0);
   Variable B(1);
 
@@ -731,7 +731,7 @@ test20() {
 // BagnaraHRZ05SCP must preserve the token budget, including when the
 // inputs have different constraint representations.
 bool
-test21() {
+stable_widening_keeps_tokens() {
   Variable A(0);
 
   C_Polyhedron previous(1);
@@ -755,7 +755,7 @@ test21() {
 // can therefore be retained without spending a token, even though the
 // arguments differ.
 bool
-test22() {
+certificate_decrease_keeps_tokens() {
   Variable A(0);
 
   C_Polyhedron previous(1);
@@ -778,7 +778,7 @@ test22() {
 // the first upper bound; the next widening must produce the half-line
 // with the unchanged lower bound.  See BagnaraHRZ05SCP, Section 7.
 bool
-test23() {
+widening_spends_last_token_before_extrapolating() {
   Variable A(0);
 
   C_Polyhedron previous(1);
@@ -858,7 +858,7 @@ check_combined_facets(const bool strict, const bool embedded,
 }
 
 bool
-test24() {
+combined_facet_widening_across_topologies_and_representations() {
   bool ok = true;
   for (unsigned embedded = 0; embedded != 2; ++embedded) {
     for (unsigned generators = 0; generators != 2; ++generators) {
@@ -912,7 +912,7 @@ check_singleton_facets(const bool strict, const bool from_generators) {
 }
 
 bool
-test25() {
+singleton_facet_widening_across_topologies() {
   bool ok = true;
   for (unsigned generators = 0; generators != 2; ++generators) {
     ok &= check_singleton_facets<C_Polyhedron>(false, generators);
@@ -928,7 +928,7 @@ test25() {
 // points then give evolution rays spanning the plane.  Widening must not
 // return the bounded intermediate triangle merely because it improves H79.
 bool
-test26() {
+unstable_facet_combination_widens_to_universe() {
   Variable A(0);
   Variable B(1);
   Generator_System old_gs;
@@ -950,7 +950,7 @@ test26() {
 }
 
 bool
-test27() {
+genuine_h79_boundary_does_not_keep_spurious_facet() {
   Variable A(0);
   Variable B(1);
   for (unsigned strict = 0; strict != 2; ++strict) {
@@ -989,31 +989,31 @@ test27() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
-  DO_TEST(test23);
-  DO_TEST(test24);
-  DO_TEST(test25);
-  DO_TEST(test26);
-  DO_TEST(test27);
+  DO_TEST(widening_preserves_cube_above_square_face);
+  DO_TEST(widening_preserves_containing_halfspace);
+  DO_TEST(widening_preserves_triangle_above_square);
+  DO_TEST(widening_open_triangles_retains_horizontal_strip);
+  DO_TEST(widening_relaxed_triangle_adds_combined_facets);
+  DO_TEST(widening_nested_sloping_cones_reaches_quadrant);
+  DO_TEST(widening_three_dimensional_rays_reaches_orthant);
+  DO_TEST(widening_with_horizontal_line_retains_remaining_orthant);
+  DO_TEST(widening_five_dimensional_chain_stabilizes);
+  DO_TEST(widening_zero_dimensional_universe_above_empty);
+  DO_TEST(widening_halfspace_above_empty);
+  DO_TEST(widening_steeper_positive_ray_reaches_first_quadrant);
+  DO_TEST(widening_steeper_negative_horizontal_ray_reaches_second_quadrant);
+  DO_TEST(widening_negative_rays_reaches_third_quadrant);
+  DO_TEST(widening_downward_positive_ray_reaches_fourth_quadrant);
+  DO_TEST(widening_shallower_positive_ray_reaches_first_quadrant);
+  DO_TEST(widening_shallower_negative_ray_reaches_second_quadrant);
+  DO_TEST(widening_shallower_negative_downward_ray_reaches_third_quadrant);
+  DO_TEST(widening_shallower_positive_downward_ray_reaches_fourth_quadrant);
+  DO_TEST(widening_opposite_horizontal_rays_reaches_upper_halfplane);
+  DO_TEST(stable_widening_keeps_tokens);
+  DO_TEST(certificate_decrease_keeps_tokens);
+  DO_TEST(widening_spends_last_token_before_extrapolating);
+  DO_TEST(combined_facet_widening_across_topologies_and_representations);
+  DO_TEST(singleton_facet_widening_across_topologies);
+  DO_TEST(unstable_facet_combination_widens_to_universe);
+  DO_TEST(genuine_h79_boundary_does_not_keep_spurious_facet);
 END_MAIN

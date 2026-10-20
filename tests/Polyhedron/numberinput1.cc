@@ -93,7 +93,7 @@ aux_test(std::string input_string,
 
 // Testing symbols.
 bool
-test01() {
+parse_infinity_and_nan_symbols() {
   return aux_test("inf", "+inf", "", V_EQ_PLUS_INFINITY)
     && aux_test("InF", "+inf", "", V_EQ_PLUS_INFINITY)
     && aux_test("+inF", "+inf", "", V_EQ_PLUS_INFINITY)
@@ -107,7 +107,7 @@ test01() {
 
 // Testing symbols with trailing input and errors.
 bool
-test02() {
+parse_special_symbols_with_trailing_input() {
   return aux_test("nAn+", "nan", "+", V_NAN)
     && aux_test("naN/", "nan", "/", V_NAN)
     && aux_test("nAN/0", "nan", "/0", V_NAN)
@@ -120,7 +120,7 @@ test02() {
 
 // Testing integers.
 bool
-test03() {
+parse_integer_signs_and_whitespace() {
   return aux_test("  -  2", "nan", "  2", V_CVT_STR_UNK)
     && aux_test("15", "15", "", V_EQ)
     && aux_test("34976098", "34976098", "", V_EQ)
@@ -140,7 +140,7 @@ test03() {
 
 // Testing fractions.
 bool
-test04() {
+parse_decimal_fractions() {
   return aux_test("71.3", "713/10", "", V_EQ)
     && aux_test("0.123456", "1929/15625", "", V_EQ)
     && aux_test("12345678910111213141516.12345678910111213141516",
@@ -158,7 +158,7 @@ test04() {
 
 // Testing exponent.
 bool
-test05() {
+parse_decimal_exponents() {
   return aux_test("15e1", "150", "", V_EQ)
     && aux_test("15*^8", "1500000000", "", V_EQ)
     && aux_test("1*^009", "1000000000", "", V_EQ)
@@ -185,7 +185,7 @@ test05() {
 
 // Testing exponent size limit.
 bool
-test06() {
+reject_oversized_exponents() {
   std::stringstream ss;
   ss << "1e" << (LONG_MAX / 10) + 1 << "0";
   std::stringstream ss2;
@@ -196,7 +196,7 @@ test06() {
 
 // Testing hexadecimals.
 bool
-test07() {
+parse_hexadecimal_integers() {
   return aux_test("0x", "nan", "", V_CVT_STR_UNK)
     && aux_test("0xx", "nan", "x", V_CVT_STR_UNK)
     && aux_test("0x0.f", "15/16", "", V_EQ)
@@ -219,7 +219,7 @@ test07() {
 
 // Testing hexadecimals fractions and exponents.
 bool
-test08() {
+parse_hexadecimal_fractions_and_exponents() {
   return
     // Fraction.
     aux_test("0xfa.a", "2005/8", "", V_EQ)
@@ -245,7 +245,7 @@ test08() {
 
 // Testing bases.
 bool
-test09() {
+parse_explicit_radix_integers() {
   return aux_test("3^^", "nan", "", V_CVT_STR_UNK)
     && aux_test("3^^z", "nan", "z", V_CVT_STR_UNK)
     && aux_test("^^3", "nan", "^^3", V_CVT_STR_UNK)
@@ -266,7 +266,7 @@ test09() {
 
 // Testing bases with fractions and exponents.
 bool
-test10() {
+parse_explicit_radix_fractions_and_exponents() {
   return
     // Fraction.
     aux_test("2^^11.1", "7/2", "", V_EQ)
@@ -286,7 +286,7 @@ test10() {
 
 // Testing denominators.
 bool
-test11() {
+parse_zero_and_finite_denominators() {
   return aux_test("15/0", "nan", "", V_NAN)
     && aux_test("15/1", "15", "", V_EQ)
     && aux_test("15/3", "5", "", V_EQ)
@@ -296,7 +296,7 @@ test11() {
 
 // Testing denominators with fractions and exponents.
 bool
-test12() {
+parse_fraction_denominator_exponents() {
   return
     // Fraction.
     aux_test("27.9/3.1", "9", "", V_EQ)
@@ -315,7 +315,7 @@ test12() {
 
 // Testing denominators with hexadecimals and bases.
 bool
-test13() {
+parse_hexadecimal_and_explicit_radix_denominators() {
   return
     // Hexadecimal.
     aux_test("0xf/0x3", "5", "", V_EQ)
@@ -331,7 +331,7 @@ test13() {
 
 // Testing a very large number.
 bool
-test14() {
+parse_arbitrary_precision_integer() {
   return aux_test(LARGE_NUM, LARGE_NUM, "", V_EQ);
 }
 
@@ -389,7 +389,7 @@ test_floating_roundtrip() {
 // Floating output must keep the sign before any leading fractional zeroes,
 // and the input parser must consume precisely the resulting decimal token.
 bool
-test15() {
+floating_decimal_roundtrip_preserves_negative_fraction_sign() {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
   ok = test_floating_roundtrip<float>() && ok;
@@ -1081,21 +1081,21 @@ forward_only_numeric_input_respects_the_stream_exception_mask() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(parse_infinity_and_nan_symbols);
+  DO_TEST(parse_special_symbols_with_trailing_input);
+  DO_TEST(parse_integer_signs_and_whitespace);
+  DO_TEST(parse_decimal_fractions);
+  DO_TEST(parse_decimal_exponents);
+  DO_TEST(reject_oversized_exponents);
+  DO_TEST(parse_hexadecimal_integers);
+  DO_TEST(parse_hexadecimal_fractions_and_exponents);
+  DO_TEST(parse_explicit_radix_integers);
+  DO_TEST(parse_explicit_radix_fractions_and_exponents);
+  DO_TEST(parse_zero_and_finite_denominators);
+  DO_TEST(parse_fraction_denominator_exponents);
+  DO_TEST(parse_hexadecimal_and_explicit_radix_denominators);
+  DO_TEST(parse_arbitrary_precision_integer);
+  DO_TEST(floating_decimal_roundtrip_preserves_negative_fraction_sign);
   DO_TEST(high_base_fractional_digits);
   DO_TEST(high_base_explicit_fractional_exponents);
   DO_TEST(exponent_letter_digit_boundary);

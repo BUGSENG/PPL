@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+fractional_coordinate_strip_has_no_integer_point() {
   Variable x(0);
   Variable y(1);
 
@@ -50,7 +50,7 @@ test01() {
 }
 
 bool
-test02() {
+rational_difference_strip_contains_integer_point() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -75,7 +75,7 @@ test02() {
 }
 
 bool
-test03() {
+fractional_difference_strip_has_no_integer_point() {
   Variable x(0);
   Variable y(1);
 
@@ -97,7 +97,7 @@ test03() {
 }
 
 bool
-test04() {
+strict_sum_strip_excludes_integer_lattice() {
   Variable x(0);
   Variable y(1);
 
@@ -119,7 +119,7 @@ test04() {
 }
 
 bool
-test05() {
+scalar_contradiction_has_no_integer_point() {
   C_Polyhedron ph(2);
   ph.add_constraint(Linear_Expression(0) >= 1);
 
@@ -134,7 +134,7 @@ test05() {
 }
 
 bool
-test06() {
+strict_scalar_contradiction_has_no_integer_point() {
   NNC_Polyhedron ph(2);
   ph.add_constraint(Linear_Expression(1) > 1);
 
@@ -149,7 +149,7 @@ test06() {
 }
 
 bool
-test07() {
+scalar_tautology_contains_integer_point() {
   NNC_Polyhedron ph(2);
   ph.add_constraint(Linear_Expression(1) >= 0);
 
@@ -164,7 +164,7 @@ test07() {
 }
 
 bool
-test08() {
+coprime_fractional_bounds_tighten_to_integer_candidates() {
   const Variable x(0);
   const int lower[] = {-3, 3, -5};
   const int upper[] = {-1, 5, -3};
@@ -183,7 +183,7 @@ test08() {
 }
 
 bool
-test09() {
+odd_equality_with_even_coefficients_has_no_integer_point() {
   const Variable x(0), y(1);
   C_Polyhedron ph(2);
   ph.add_constraint(6*x + 10*y == 7);
@@ -858,15 +858,15 @@ fractional_singleton_integer_query() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
+  DO_TEST(fractional_coordinate_strip_has_no_integer_point);
+  DO_TEST(rational_difference_strip_contains_integer_point);
+  DO_TEST(fractional_difference_strip_has_no_integer_point);
+  DO_TEST(strict_sum_strip_excludes_integer_lattice);
+  DO_TEST(scalar_contradiction_has_no_integer_point);
+  DO_TEST(strict_scalar_contradiction_has_no_integer_point);
+  DO_TEST(scalar_tautology_contains_integer_point);
+  DO_TEST(coprime_fractional_bounds_tighten_to_integer_candidates);
+  DO_TEST(odd_equality_with_even_coefficients_has_no_integer_point);
   DO_TEST(strict_positive_nonunit_sum_gap);
   DO_TEST(strict_negative_nonunit_sum_gap);
   DO_TEST(strict_negative_cutoff_integer_boundary);

@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+strict_self_referential_preimage_matches_projection() {
   Variable A(0);
   Variable B(1);
 
@@ -157,7 +157,7 @@ multi_variable_preimages(bool nnc) {
 }
 
 bool
-test02() {
+multi_variable_preimages_across_topologies() {
   return multi_variable_preimages<C_Polyhedron>(false)
     && multi_variable_preimages<NNC_Polyhedron>(true);
 }
@@ -195,13 +195,13 @@ negative_nonunit_preimages(bool nnc) {
 }
 
 bool
-test03() {
+negative_nonunit_expression_preimages() {
   return negative_nonunit_preimages<C_Polyhedron>(false)
     && negative_nonunit_preimages<NNC_Polyhedron>(true);
 }
 
 bool
-test04() {
+constant_guard_preimages_include_zero_dimensions() {
   const Variable A(0), B(1);
   NNC_Polyhedron post(2);
   post.add_constraint(A > 0);
@@ -232,7 +232,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_and_contradictory_expression_preimages() {
   const Variable A(0), B(1), C(2);
   for (bool overlap : {false, true}) {
     const Linear_Expression lhs(A + B);
@@ -273,7 +273,7 @@ reject_expression_preimage(const PH& post, const Linear_Expression& lhs,
 }
 
 bool
-test06() {
+reject_expression_preimage_dimension_and_relation_mismatches() {
   const Variable A(0), B(1);
   C_Polyhedron closed(1);
   closed.add_constraint(A >= 0);
@@ -554,12 +554,12 @@ correlated_preimage_pending_cut_histories() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(strict_self_referential_preimage_matches_projection);
+  DO_TEST(multi_variable_preimages_across_topologies);
+  DO_TEST(negative_nonunit_expression_preimages);
+  DO_TEST(constant_guard_preimages_include_zero_dimensions);
+  DO_TEST(empty_and_contradictory_expression_preimages);
+  DO_TEST(reject_expression_preimage_dimension_and_relation_mismatches);
   DO_TEST(overlapping_signed_preimage_matrix);
   DO_TEST(triangular_generator_preimage_attainment);
   DO_TEST(disjoint_rhs_preimage_cutoff_matrix);

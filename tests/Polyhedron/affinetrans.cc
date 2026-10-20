@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+compare_square_affine_image_and_preimage() {
   Variable x(0);
   Variable y(1);
 
@@ -76,5 +76,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(compare_square_affine_image_and_preimage);
 END_MAIN

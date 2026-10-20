@@ -109,7 +109,7 @@ fix_point(C_Polyhedron& start, C_Polyhedron& induct, C_Polyhedron& finish,
 } // namespace
 
 static bool
-test01() {
+append_length_fixpoint_with_alternate_iteration() {
   C_Polyhedron start;
   C_Polyhedron induct;
   C_Polyhedron expect;
@@ -126,5 +126,5 @@ test01() {
 }
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(append_length_fixpoint_with_alternate_iteration);
 END_MAIN

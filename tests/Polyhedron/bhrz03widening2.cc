@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+widening_opposed_vertical_rays_keeps_left_halfplane() {
   Variable A(0);
   Variable B(1);
 
@@ -56,7 +56,7 @@ test01() {
 }
 
 bool
-test02() {
+widening_opposed_horizontal_rays_keeps_lower_halfplane() {
   Variable A(0);
   Variable B(1);
 
@@ -88,7 +88,7 @@ test02() {
 }
 
 bool
-test03() {
+widening_opposed_vertical_rays_keeps_right_halfplane() {
   Variable A(0);
   Variable B(1);
 
@@ -120,7 +120,7 @@ test03() {
 }
 
 bool
-test04() {
+widening_opposed_horizontal_rays_keeps_upper_halfplane() {
   Variable A(0);
   Variable B(1);
 
@@ -152,7 +152,7 @@ test04() {
 }
 
 bool
-test05() {
+reflected_vertical_ray_widening_keeps_left_halfplane() {
   Variable A(0);
   Variable B(1);
 
@@ -184,7 +184,7 @@ test05() {
 }
 
 bool
-test06() {
+reflected_horizontal_ray_widening_keeps_lower_halfplane() {
   Variable A(0);
   Variable B(1);
 
@@ -216,7 +216,7 @@ test06() {
 }
 
 bool
-test07() {
+reflected_vertical_ray_widening_keeps_right_halfplane() {
   Variable A(0);
   Variable B(1);
 
@@ -250,11 +250,11 @@ test07() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(widening_opposed_vertical_rays_keeps_left_halfplane);
+  DO_TEST(widening_opposed_horizontal_rays_keeps_lower_halfplane);
+  DO_TEST(widening_opposed_vertical_rays_keeps_right_halfplane);
+  DO_TEST(widening_opposed_horizontal_rays_keeps_upper_halfplane);
+  DO_TEST(reflected_vertical_ray_widening_keeps_left_halfplane);
+  DO_TEST(reflected_horizontal_ray_widening_keeps_lower_halfplane);
+  DO_TEST(reflected_vertical_ray_widening_keeps_right_halfplane);
 END_MAIN

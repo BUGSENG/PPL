@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+strict_halfspace_tightening_agrees_across_representations() {
   Variable A(0);
   Variable B(1);
 
@@ -53,7 +53,7 @@ test01() {
 }
 
 bool
-test02() {
+nnc_integer_tightening_preserves_zero_universe_and_empty() {
   NNC_Polyhedron ph1;
   NNC_Polyhedron ph2(2, EMPTY);
 
@@ -75,7 +75,7 @@ test02() {
 }
 
 bool
-test03() {
+closed_integral_diagonal_is_unchanged() {
   Variable A(0);
   Variable B(1);
 
@@ -97,7 +97,7 @@ test03() {
 }
 
 bool
-test04() {
+strict_pending_diagonal_tightens_to_one() {
   Variable A(0);
   Variable B(1);
 
@@ -122,7 +122,7 @@ test04() {
 }
 
 bool
-test05() {
+pending_closure_ray_tightens_positive_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -149,7 +149,7 @@ test05() {
 }
 
 bool
-test06() {
+tighten_selected_fractional_coordinates_in_sequence() {
   Variable A(0);
   Variable B(1);
 
@@ -183,7 +183,7 @@ test06() {
 }
 
 bool
-test07() {
+normalize_strict_bound_before_integer_gcd_tightening() {
   const Variable A(0);
   const Constraint strict[] = {
     2*A + 1 > 0, 2*A - 1 > 0, 2*A + 3 > 0, -2*A + 1 > 0
@@ -212,11 +212,11 @@ test07() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(strict_halfspace_tightening_agrees_across_representations);
+  DO_TEST(nnc_integer_tightening_preserves_zero_universe_and_empty);
+  DO_TEST(closed_integral_diagonal_is_unchanged);
+  DO_TEST(strict_pending_diagonal_tightens_to_one);
+  DO_TEST(pending_closure_ray_tightens_positive_coordinate);
+  DO_TEST(tighten_selected_fractional_coordinates_in_sequence);
+  DO_TEST(normalize_strict_bound_before_integer_gcd_tightening);
 END_MAIN

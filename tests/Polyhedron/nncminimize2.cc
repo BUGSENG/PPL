@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+large_five_dimensional_generator_set_minimizes_consistently() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -75,5 +75,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F64(test01);
+  DO_TEST_F64(large_five_dimensional_generator_set_minimizes_consistently);
 END_MAIN

@@ -28,7 +28,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+randomized_linear_system_serialization_roundtrip() {
   const char* data_file = "linearsystem1.dat";
 
   Variable A(0);
@@ -357,7 +357,7 @@ generator_processed_range_removals() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(randomized_linear_system_serialization_roundtrip);
   DO_TEST(sort_cancellation_preserves_rows);
   DO_TEST(constraint_pending_range_removals);
   DO_TEST(generator_pending_range_removals);

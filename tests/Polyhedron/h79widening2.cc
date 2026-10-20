@@ -25,7 +25,7 @@ namespace {
 
 // This is the example of Figure 3 in [BagnaraRZH02TR].
 bool
-test01() {
+nnc_h79_equal_representations_remain_equal() {
   Variable A(0);
 
   NNC_Polyhedron ph1(1);
@@ -60,7 +60,7 @@ test01() {
 // spent, widening the upper endpoint must preserve the strict lower
 // boundary, rather than introducing zero into the result.
 bool
-test02() {
+nnc_h79_tokens_preserve_strict_lower_boundary() {
   Variable A(0);
 
   NNC_Polyhedron previous(1);
@@ -90,7 +90,7 @@ test02() {
 }
 
 bool
-test03() {
+strict_triangle_h79_widening_preserves_open_facets() {
   const Variable x(0), y(1);
   Generator_System generators;
   generators.insert(closure_point(0*x + 0*y));
@@ -137,7 +137,7 @@ test03() {
 }
 
 bool
-test04() {
+redundant_strict_guards_do_not_restrict_closed_triangle_widening() {
   const Variable x(0), y(1);
   Generator_System generators;
   generators.insert(point(x + y, 4));
@@ -182,8 +182,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(nnc_h79_equal_representations_remain_equal);
+  DO_TEST(nnc_h79_tokens_preserve_strict_lower_boundary);
+  DO_TEST(strict_triangle_h79_widening_preserves_open_facets);
+  DO_TEST(redundant_strict_guards_do_not_restrict_closed_triangle_widening);
 END_MAIN

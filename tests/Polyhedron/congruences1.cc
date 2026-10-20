@@ -25,7 +25,7 @@ namespace {
 
 // Empty polyhedron.
 bool
-test01() {
+congruence_export_roundtrips_empty() {
   C_Polyhedron ph1(7, EMPTY);
 
   C_Polyhedron known_ph = ph1;
@@ -44,7 +44,7 @@ test01() {
 
 // Universe polyhedron.
 bool
-test02() {
+congruence_export_roundtrips_universe() {
   C_Polyhedron ph1(7);
 
   C_Polyhedron known_ph = ph1;
@@ -64,7 +64,7 @@ test02() {
 
 // Zero dimension empty polyhedron.
 bool
-test03() {
+zero_dimensional_empty_congruences() {
   C_Polyhedron ph1(0, EMPTY);
 
   Congruence_System cgs = ph1.congruences();
@@ -80,7 +80,7 @@ test03() {
 
 // Zero dimension universe polyhedron.
 bool
-test04() {
+zero_dimensional_universe_congruences() {
   C_Polyhedron ph1(0);
 
   C_Polyhedron known_ph = ph1;
@@ -100,7 +100,7 @@ test04() {
 
 // Polyhedron in 3D.
 bool
-test05() {
+export_explicit_affine_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -126,7 +126,7 @@ test05() {
 
 // Polyhedron in 3D with implied equality.
 bool
-test06() {
+export_implied_affine_equalities() {
   Variable A(0);
   Variable B(1);
 
@@ -152,7 +152,7 @@ test06() {
 
 // Empty polyhedron.
 bool
-test07() {
+minimized_congruence_export_roundtrips_empty() {
   C_Polyhedron ph1(7, EMPTY);
 
   C_Polyhedron known_ph = ph1;
@@ -171,7 +171,7 @@ test07() {
 
 // Universe polyhedron.
 bool
-test08() {
+minimized_congruence_export_roundtrips_universe() {
   C_Polyhedron ph1(7);
 
   C_Polyhedron known_ph = ph1;
@@ -191,7 +191,7 @@ test08() {
 
 // Zero dimension empty polyhedron.
 bool
-test09() {
+minimized_zero_dimensional_empty_congruences() {
   C_Polyhedron ph1(0, EMPTY);
 
   Congruence_System cgs = ph1.minimized_congruences();
@@ -207,7 +207,7 @@ test09() {
 
 // Zero dimension universe polyhedron.
 bool
-test10() {
+minimized_zero_dimensional_universe_congruences() {
   C_Polyhedron ph1(0);
 
   C_Polyhedron known_ph = ph1;
@@ -227,7 +227,7 @@ test10() {
 
 // Polyhedron in 3D.
 bool
-test11() {
+minimized_export_explicit_affine_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -253,7 +253,7 @@ test11() {
 
 // Polyhedron in 3D with implied equality.
 bool
-test12() {
+minimized_export_implied_affine_equalities() {
   Variable A(0);
   Variable B(1);
 
@@ -277,7 +277,7 @@ test12() {
   return ok;
 }
 
-bool test13() {
+bool ignore_proper_constant_congruence_beside_equality() {
   Variable x(0);
   Variable y(1);
 
@@ -299,7 +299,7 @@ bool test13() {
   return ok;
 }
 
-bool test14() {
+bool proper_congruence_constraint_conversion_is_universal() {
   Variable x(0);
   Variable y(1);
 
@@ -322,7 +322,7 @@ bool test14() {
 }
 
 // A similar test to the previous test but with 0 dimensions.
-bool test15() {
+bool empty_congruence_constraint_conversion_is_universal() {
   Variable x(0);
 
   Congruence_System cgs;
@@ -539,21 +539,21 @@ congruence_queries_describe_the_affine_hull() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(congruence_export_roundtrips_empty);
+  DO_TEST(congruence_export_roundtrips_universe);
+  DO_TEST(zero_dimensional_empty_congruences);
+  DO_TEST(zero_dimensional_universe_congruences);
+  DO_TEST(export_explicit_affine_equality);
+  DO_TEST(export_implied_affine_equalities);
+  DO_TEST(minimized_congruence_export_roundtrips_empty);
+  DO_TEST(minimized_congruence_export_roundtrips_universe);
+  DO_TEST(minimized_zero_dimensional_empty_congruences);
+  DO_TEST(minimized_zero_dimensional_universe_congruences);
+  DO_TEST(minimized_export_explicit_affine_equality);
+  DO_TEST(minimized_export_implied_affine_equalities);
+  DO_TEST(ignore_proper_constant_congruence_beside_equality);
+  DO_TEST(proper_congruence_constraint_conversion_is_universal);
+  DO_TEST(empty_congruence_constraint_conversion_is_universal);
   DO_TEST(closed_recycled_congruence_equalities);
   DO_TEST(nnc_recycled_congruence_equalities);
   DO_TEST(closed_recycled_congruence_empty_and_universe);

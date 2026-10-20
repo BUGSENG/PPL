@@ -26,7 +26,7 @@ using namespace IO_Operators;
 namespace {
 
 bool
-test01() {
+strict_cone_excludes_boundary_and_exterior_points() {
   Variable A(0);
   Variable B(1);
 
@@ -46,7 +46,7 @@ test01() {
 }
 
 bool
-test02() {
+singleton_saturates_diagonal_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -66,7 +66,7 @@ test02() {
 }
 
 bool
-test03() {
+halfplane_strictly_intersects_closed_cut() {
   Variable A(0);
   Variable B(1);
 
@@ -89,7 +89,7 @@ test03() {
 }
 
 bool
-test04() {
+halfplane_strictly_intersects_open_cut() {
   Variable A(0);
   Variable B(1);
 
@@ -111,7 +111,7 @@ test04() {
 }
 
 bool
-test05() {
+alternate_generator_order_strictly_intersects_closed_cut() {
   Variable A(0);
   Variable B(1);
 
@@ -139,7 +139,7 @@ test05() {
 }
 
 bool
-test06() {
+vertical_line_strictly_intersects_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -169,7 +169,7 @@ test06() {
 }
 
 bool
-test07() {
+vertical_ray_strictly_intersects_horizontal_cut() {
   Variable A(0);
   Variable B(1);
 
@@ -191,7 +191,7 @@ test07() {
 }
 
 bool
-test08() {
+segment_straddles_vertical_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -213,7 +213,7 @@ test08() {
 }
 
 bool
-test09() {
+two_ray_cone_strictly_intersects_open_horizontal_cut() {
   Variable A(0);
   Variable B(1);
 
@@ -236,7 +236,7 @@ test09() {
 }
 
 bool
-test10() {
+positive_ray_cone_is_disjoint_from_negative_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -259,7 +259,7 @@ test10() {
 }
 
 bool
-test11() {
+closure_point_outside_affine_line_is_not_subsumed() {
   Variable A(0);
   Variable B(1);
 
@@ -277,7 +277,7 @@ test11() {
 }
 
 bool
-test12() {
+line_in_unused_coordinate_is_not_subsumed() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -300,16 +300,16 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(strict_cone_excludes_boundary_and_exterior_points);
+  DO_TEST(singleton_saturates_diagonal_equality);
+  DO_TEST(halfplane_strictly_intersects_closed_cut);
+  DO_TEST(halfplane_strictly_intersects_open_cut);
+  DO_TEST(alternate_generator_order_strictly_intersects_closed_cut);
+  DO_TEST(vertical_line_strictly_intersects_equality);
+  DO_TEST(vertical_ray_strictly_intersects_horizontal_cut);
+  DO_TEST(segment_straddles_vertical_halfspace);
+  DO_TEST(two_ray_cone_strictly_intersects_open_horizontal_cut);
+  DO_TEST(positive_ray_cone_is_disjoint_from_negative_halfspace);
+  DO_TEST(closure_point_outside_affine_line_is_not_subsumed);
+  DO_TEST(line_in_unused_coordinate_is_not_subsumed);
 END_MAIN

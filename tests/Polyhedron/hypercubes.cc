@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+enumerate_high_dimensional_unit_hypercube_vertices() {
   const dimension_type first_dim = 10;
   const dimension_type last_dim = 16;
 
@@ -51,5 +51,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(enumerate_high_dimensional_unit_hypercube_vertices);
 END_MAIN

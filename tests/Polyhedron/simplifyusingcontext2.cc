@@ -27,7 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+strict_halfline_under_opposite_context_keeps_separator() {
   Variable A(0);
 
   NNC_Polyhedron ph1(1);
@@ -97,7 +97,7 @@ check_simplification(const char* label, NNC_Polyhedron& actual,
 }
 
 bool
-test02() {
+empty_input_remains_disjoint_under_varied_nnc_contexts() {
   const Variable A(0);
   const std::array<Constraint, 3> contexts = {{A == 0, A >= 0, A > 0}};
   const std::array<const char*, 3> labels
@@ -116,7 +116,7 @@ test02() {
 }
 
 bool
-test03() {
+jointly_inconsistent_bounds_under_open_simplex() {
   const Variable A(0), B(1);
   NNC_Polyhedron context(2);
   context.add_constraint(A > 0);
@@ -136,7 +136,7 @@ test03() {
 }
 
 bool
-test04() {
+excluded_touching_boundary_preserves_empty_context_meet() {
   const Variable A(0), B(1);
   NNC_Polyhedron context(2);
   context.add_constraint(A >= 0);
@@ -157,7 +157,7 @@ test04() {
 }
 
 bool
-test05() {
+open_halfspace_and_strip_contexts_exclude_closure_only_contacts() {
   const Variable A(0), B(1);
   const NNC_Polyhedron empty(2, EMPTY);
   NNC_Polyhedron halfspace(2), outside(2);
@@ -183,7 +183,7 @@ test05() {
 }
 
 bool
-test06() {
+context_preserves_masked_equalities_and_strict_boundaries() {
   const Variable A(0), B(1);
   NNC_Polyhedron actual(2), context(2), expected(2);
   actual.add_constraint(A <= 0);
@@ -205,7 +205,7 @@ test06() {
 }
 
 bool
-test07() {
+strict_self_context_preserves_meet() {
   const Variable A(0), B(1);
   NNC_Polyhedron actual(2);
   actual.add_constraint(A > 0);
@@ -216,7 +216,7 @@ test07() {
 }
 
 bool
-test08() {
+context_degenerate_and_contained_cases_preserve_semantics() {
   const Variable A(0);
   NNC_Polyhedron original(2), contained(2);
   original.add_constraint(A > 0);
@@ -347,13 +347,13 @@ bool allocation_failures_restore_nnc_context_topology() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(strict_halfline_under_opposite_context_keeps_separator);
+  DO_TEST(empty_input_remains_disjoint_under_varied_nnc_contexts);
+  DO_TEST(jointly_inconsistent_bounds_under_open_simplex);
+  DO_TEST(excluded_touching_boundary_preserves_empty_context_meet);
+  DO_TEST(open_halfspace_and_strip_contexts_exclude_closure_only_contacts);
+  DO_TEST(context_preserves_masked_equalities_and_strict_boundaries);
+  DO_TEST(strict_self_context_preserves_meet);
+  DO_TEST(context_degenerate_and_contained_cases_preserve_semantics);
   DO_TEST(allocation_failures_restore_nnc_context_topology);
 END_MAIN

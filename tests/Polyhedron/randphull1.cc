@@ -29,7 +29,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
-namespace test01_namespace {
+namespace random_point_hulls_remain_nonempty_namespace {
 
 int
 count_points(const C_Polyhedron& ph) {
@@ -42,10 +42,10 @@ count_points(const C_Polyhedron& ph) {
   return count;
 }
 
-} // namespace test01_namespace
+} // namespace random_point_hulls_remain_nonempty_namespace
 
 bool
-test01() {
+random_point_hulls_remain_nonempty() {
   // Set up a random numbers' generator.
   gmp_randclass rg(gmp_randinit_default);
 
@@ -55,7 +55,7 @@ test01() {
 
   const int maxc = 10000;
   C_Polyhedron ph(3, EMPTY);
-  nout << test01_namespace::count_points(ph) << endl;
+  nout << random_point_hulls_remain_nonempty_namespace::count_points(ph) << endl;
   for (int n = 1; n <= 200; ++n) {
     const Coefficient cx = mpz_class(rg.get_z_range(maxc));
     const Coefficient cy = mpz_class(rg.get_z_range(maxc));
@@ -63,13 +63,13 @@ test01() {
     ph.add_generator(point(cx*x + cy*y + cz*z));
     if (ph.is_empty())
       return false;
-    nout << test01_namespace::count_points(ph) << endl;
+    nout << random_point_hulls_remain_nonempty_namespace::count_points(ph) << endl;
   }
   return true;
 }
 
 
-namespace test02_namespace {
+namespace random_polytope_minimization_preserves_expected_counts_namespace {
 
 // Compute random polytopes by generating points on the surface
 // of an n-dimensional sphere.
@@ -149,10 +149,10 @@ random_polytope(C_Polyhedron& ph,
   set_rounding_for_PPL();
 }
 
-} // namespace test02_namespace
+} // namespace random_polytope_minimization_preserves_expected_counts_namespace
 
 bool
-test02() {
+random_polytope_minimization_preserves_expected_counts() {
   for (unsigned dimension = 2;
 #ifdef NDEBUG
        dimension <= 6;
@@ -161,7 +161,7 @@ test02() {
 #endif
        ++dimension) {
     C_Polyhedron ph(dimension, EMPTY);
-    test02_namespace::random_polytope(ph, dimension, dimension*dimension);
+    random_polytope_minimization_preserves_expected_counts_namespace::random_polytope(ph, dimension, dimension*dimension);
     // Count the number of constraints.
     const Constraint_System& cs = ph.minimized_constraints();
     unsigned num_constraints = 0;
@@ -190,6 +190,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F64(test01);
-  DO_TEST_F64(test02);
+  DO_TEST_F64(random_point_hulls_remain_nonempty);
+  DO_TEST_F64(random_polytope_minimization_preserves_expected_counts);
 END_MAIN

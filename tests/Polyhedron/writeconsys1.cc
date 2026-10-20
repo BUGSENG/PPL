@@ -26,7 +26,7 @@ using namespace IO_Operators;
 namespace {
 
 bool
-test01() {
+print_mixed_constraint_system_with_contradiction() {
   Variable A(0);
   Variable B(1);
 
@@ -43,7 +43,7 @@ test01() {
 }
 
 bool
-test02() {
+print_empty_constraint_system_as_true() {
   Variable A(0);
   Variable B(1);
 
@@ -57,7 +57,7 @@ test02() {
 }
 
 bool
-test03() {
+omit_tautological_constraint_from_output() {
   Variable A(0);
 
   Constraint_System cs;
@@ -75,7 +75,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(print_mixed_constraint_system_with_contradiction);
+  DO_TEST(print_empty_constraint_system_as_true);
+  DO_TEST(omit_tautological_constraint_from_output);
 END_MAIN

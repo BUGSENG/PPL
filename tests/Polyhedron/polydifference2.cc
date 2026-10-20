@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+nnc_square_minus_boundary_line_opens_facet() {
   Variable x(0);
   Variable y(1);
 
@@ -66,7 +66,7 @@ test01() {
 }
 
 bool
-test02() {
+quadrant_minus_open_halfspace_keeps_closed_cut() {
   Variable A(0);
   Variable B(1);
 
@@ -96,7 +96,7 @@ test02() {
 }
 
 bool
-test03() {
+unbounded_polygon_difference_keeps_upper_wedge() {
   Variable x(0);
   Variable y(1);
 
@@ -141,7 +141,7 @@ test03() {
 }
 
 bool
-test04() {
+universe_minus_latent_empty_is_unchanged() {
   Variable A(0);
 
   C_Polyhedron ph1(1);
@@ -167,8 +167,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST(nnc_square_minus_boundary_line_opens_facet);
+  DO_TEST(quadrant_minus_open_halfspace_keeps_closed_cut);
+  DO_TEST(unbounded_polygon_difference_keeps_upper_wedge);
+  DO_TEST(universe_minus_latent_empty_is_unchanged);
 END_MAIN

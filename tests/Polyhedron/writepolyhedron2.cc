@@ -26,7 +26,7 @@ using namespace IO_Operators;
 namespace {
 
 bool
-test01() {
+print_minimized_strict_four_dimensional_facets() {
   Variable x1(0);
   Variable x2(1);
   Variable x3(2);
@@ -61,5 +61,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(print_minimized_strict_four_dimensional_facets);
 END_MAIN

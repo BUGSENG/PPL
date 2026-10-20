@@ -37,7 +37,7 @@ using std::ios_base;
 namespace {
 
 bool
-test01() {
+load_cached_equality_and_halfspace() {
   const char* my_file = "ascii_dump_load3.dat";
   Variable A(0);
   Variable B(1);
@@ -60,7 +60,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_corrupted_constraint_relation() {
   const char* my_file = "ascii_dump_load3.dat";
   Variable A(0);
   Variable B(1);
@@ -92,7 +92,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_corrupted_enlarged_constraint_row() {
   const char* my_file = "ascii_dump_load3.dat";
   Variable A(0);
   Variable B(1);
@@ -129,7 +129,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_corrupted_topology_token() {
   const char* my_file = "ascii_dump_load3.dat";
   Variable A(0);
   Variable B(1);
@@ -161,7 +161,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_corrupted_matrix_dimensions() {
   const char* my_file = "ascii_dump_load3.dat";
   Variable A(0);
   Variable B(1);
@@ -193,7 +193,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_corrupted_sortedness_token() {
   const char* my_file = "ascii_dump_load3.dat";
   Variable A(0);
   Variable B(1);
@@ -225,7 +225,7 @@ test06() {
 }
 
 bool
-test07() {
+reject_nonnumeric_constraint_saturation_dimensions() {
   const char* my_file = "ascii_dump_load3.dat";
   Variable A(0);
   Variable B(1);
@@ -262,7 +262,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_truncated_constraint_saturation_header() {
   const char* my_file = "ascii_dump_load3.dat";
   Variable A(0);
   Variable B(1);
@@ -296,7 +296,7 @@ test08() {
 }
 
 bool
-test09() {
+reject_truncated_constraint_row() {
   const char* my_file = "ascii_dump_load3.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -317,7 +317,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_truncated_generator_row() {
   const char* my_file = "ascii_dump_load3.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -344,7 +344,7 @@ test10() {
 }
 
 bool
-test11() {
+reject_truncated_constraint_matrix_dimensions() {
   const char* my_file = "ascii_dump_load3.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -364,7 +364,7 @@ test11() {
 }
 
 bool
-test12() {
+reject_missing_topology_value() {
   const char* my_file = "ascii_dump_load3.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -383,7 +383,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_truncated_nnc_saturation_matrix() {
   const char* my_file = "ascii_dump_load3.dat";
   fstream f;
   open(f, my_file, ios_base::out);
@@ -1172,19 +1172,19 @@ generator_codec_rejects_kind_labels_inconsistent_with_affine_payloads() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST(load_cached_equality_and_halfspace);
+  DO_TEST(reject_corrupted_constraint_relation);
+  DO_TEST(reject_corrupted_enlarged_constraint_row);
+  DO_TEST(reject_corrupted_topology_token);
+  DO_TEST(reject_corrupted_matrix_dimensions);
+  DO_TEST(reject_corrupted_sortedness_token);
+  DO_TEST(reject_nonnumeric_constraint_saturation_dimensions);
+  DO_TEST(reject_truncated_constraint_saturation_header);
+  DO_TEST(reject_truncated_constraint_row);
+  DO_TEST(reject_truncated_generator_row);
+  DO_TEST(reject_truncated_constraint_matrix_dimensions);
+  DO_TEST(reject_missing_topology_value);
+  DO_TEST(reject_truncated_nnc_saturation_matrix);
   DO_TEST(polyhedron_codec_roundtrips_both_topologies_and_ambient_dimensions);
   DO_TEST(polyhedron_codec_rejects_truncated_outer_sections_and_payloads);
   DO_TEST(polyhedron_codec_rejects_unknown_section_and_cache_tokens);

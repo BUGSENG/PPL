@@ -27,7 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+simplify_icosahedron_under_column_context() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -83,7 +83,7 @@ test01() {
 }
 
 bool
-test02() {
+simplify_polyhedron_under_overlapping_icosahedral_context() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -131,7 +131,7 @@ test02() {
 }
 
 bool
-test03() {
+redundant_interval_context_allows_universe() {
   Variable x(0);
 
   C_Polyhedron ph1(1);
@@ -161,7 +161,7 @@ test03() {
 }
 
 bool
-test04() {
+simplify_three_variable_bounds_to_one_halfspace() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -196,7 +196,7 @@ test04() {
 }
 
 bool
-test05() {
+context_removes_dependent_equality() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -227,7 +227,7 @@ test05() {
 }
 
 bool
-test06() {
+context_retains_required_coordinate_equality() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -256,7 +256,7 @@ test06() {
 }
 
 bool
-test07() {
+singleton_context_simplification_keeps_equalities() {
   Variable x(0);
   Variable y(1);
 
@@ -283,7 +283,7 @@ test07() {
 }
 
 bool
-test08() {
+opposite_quadrants_keep_touching_bounds() {
   Variable x(0);
   Variable y(1);
 
@@ -310,7 +310,7 @@ test08() {
 }
 
 bool
-test09() {
+universe_under_equality_context_is_unchanged() {
   Variable A(0);
 
   C_Polyhedron ph1(1);
@@ -334,7 +334,7 @@ test09() {
 }
 
 bool
-test10() {
+disjoint_context_removes_redundant_lower_bounds() {
   Variable i(0);
   Variable j(1);
   Variable k(2);
@@ -366,7 +366,7 @@ test10() {
 }
 
 bool
-test11() {
+zero_dimensional_empty_under_universe_stays_empty() {
   C_Polyhedron ph1(0, EMPTY);
   C_Polyhedron ph2;
 
@@ -386,7 +386,7 @@ test11() {
 }
 
 bool
-test12() {
+zero_dimensional_empty_under_empty_simplifies_to_universe() {
 
   C_Polyhedron ph1(0, EMPTY);
 
@@ -407,7 +407,7 @@ test12() {
 }
 
 bool
-test13() {
+zero_dimensional_empty_under_universe_reports_disjoint() {
 
   C_Polyhedron ph1(0, EMPTY);
 
@@ -428,7 +428,7 @@ test13() {
 }
 
 bool
-test14() {
+zero_dimensional_universe_under_empty_reports_disjoint() {
 
   C_Polyhedron ph1(0, UNIVERSE);
 
@@ -449,7 +449,7 @@ test14() {
 }
 
 bool
-test15() {
+zero_dimensional_universe_under_universe_reports_intersection() {
 
   C_Polyhedron ph1(0, UNIVERSE);
 
@@ -510,7 +510,7 @@ check_simplification(const char* label, C_Polyhedron& actual,
 }
 
 bool
-test16() {
+generator_halfspace_context_detects_inconsistent_equalities() {
   const Variable A(0), B(1);
   C_Polyhedron context(2, EMPTY);
   context.add_generator(point(0*A + 0*B));
@@ -531,7 +531,7 @@ test16() {
 }
 
 bool
-test17() {
+context_removes_shared_explicit_equality() {
   const Variable A(0), B(1);
   C_Polyhedron origin(2);
   origin.add_constraint(A == 0);
@@ -550,7 +550,7 @@ test17() {
 }
 
 bool
-test18() {
+context_removes_dependent_masked_equalities() {
   const Variable A(0), B(1), C(2);
   C_Polyhedron nonnegative(3);
   nonnegative.add_constraint(A >= 0);
@@ -930,24 +930,24 @@ nnc_strict_feasible_prefix_contexts() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8A(test01);
-  DO_TEST_F8(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
+  DO_TEST_F8A(simplify_icosahedron_under_column_context);
+  DO_TEST_F8(simplify_polyhedron_under_overlapping_icosahedral_context);
+  DO_TEST(redundant_interval_context_allows_universe);
+  DO_TEST(simplify_three_variable_bounds_to_one_halfspace);
+  DO_TEST(context_removes_dependent_equality);
+  DO_TEST(context_retains_required_coordinate_equality);
+  DO_TEST(singleton_context_simplification_keeps_equalities);
+  DO_TEST(opposite_quadrants_keep_touching_bounds);
+  DO_TEST(universe_under_equality_context_is_unchanged);
+  DO_TEST(disjoint_context_removes_redundant_lower_bounds);
+  DO_TEST(zero_dimensional_empty_under_universe_stays_empty);
+  DO_TEST(zero_dimensional_empty_under_empty_simplifies_to_universe);
+  DO_TEST(zero_dimensional_empty_under_universe_reports_disjoint);
+  DO_TEST(zero_dimensional_universe_under_empty_reports_disjoint);
+  DO_TEST(zero_dimensional_universe_under_universe_reports_intersection);
+  DO_TEST(generator_halfspace_context_detects_inconsistent_equalities);
+  DO_TEST(context_removes_shared_explicit_equality);
+  DO_TEST(context_removes_dependent_masked_equalities);
   DO_TEST(dyadic_crossing_interval_context_matrix);
   DO_TEST(reflected_dyadic_polygon_contexts);
   DO_TEST(rational_equality_slice_contexts);

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+unconstrain_coordinate_preserves_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -42,7 +42,7 @@ test01() {
 }
 
 bool
-test02() {
+unconstrain_coordinate_set_preserves_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -61,7 +61,7 @@ test02() {
 }
 
 bool
-test03() {
+unconstrain_diagonal_coordinate_transfers_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -83,7 +83,7 @@ test03() {
 }
 
 bool
-test04() {
+unconstrain_singleton_set_transfers_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -106,7 +106,7 @@ test04() {
 }
 
 bool
-test05() {
+unconstrain_no_coordinates_preserves_zero_empty() {
   C_Polyhedron ph(0, EMPTY);
   print_generators(ph, "*** ph ***");
 
@@ -123,7 +123,7 @@ test05() {
 }
 
 bool
-test06() {
+unconstrain_no_coordinates_preserves_zero_universe() {
   C_Polyhedron ph(0);
   print_generators(ph, "*** ph ***");
 
@@ -140,7 +140,7 @@ test06() {
 }
 
 bool
-test07() {
+reject_unconstrain_distant_coordinate() {
   try {
     C_Polyhedron ph(1);
     // This is an invalid use of the method unconstrain(Variable):
@@ -161,7 +161,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_unconstrain_set_with_out_of_range_coordinate() {
   try {
     C_Polyhedron ph(1);
     // This is an invalid use of the method unconstrain(Variable):
@@ -183,7 +183,7 @@ test08() {
 }
 
 bool
-test09() {
+unconstrain_multiple_coordinates_preserves_implied_remaining_bound() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -213,7 +213,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_unconstrain_coordinate_at_dimension() {
   try {
     C_Polyhedron ph(8);
     // This is an invalid use of the method unconstrain(Variable):
@@ -354,16 +354,16 @@ all_coordinates_free_projection() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(unconstrain_coordinate_preserves_empty);
+  DO_TEST(unconstrain_coordinate_set_preserves_empty);
+  DO_TEST(unconstrain_diagonal_coordinate_transfers_lower_bound);
+  DO_TEST(unconstrain_singleton_set_transfers_lower_bound);
+  DO_TEST(unconstrain_no_coordinates_preserves_zero_empty);
+  DO_TEST(unconstrain_no_coordinates_preserves_zero_universe);
+  DO_TEST(reject_unconstrain_distant_coordinate);
+  DO_TEST(reject_unconstrain_set_with_out_of_range_coordinate);
+  DO_TEST(unconstrain_multiple_coordinates_preserves_implied_remaining_bound);
+  DO_TEST(reject_unconstrain_coordinate_at_dimension);
   DO_TEST(rational_generator_cylinder);
   DO_TEST(coupled_segment_projection_histories);
   DO_TEST(latent_empty_projection_histories);

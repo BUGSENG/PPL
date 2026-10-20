@@ -25,7 +25,7 @@ namespace {
 
 // Positive time elapse between: the origin and an open half-plane.
 bool
-test01() {
+positive_time_from_origin_with_open_halfplane() {
   Variable x(0);
   Variable y(1);
 
@@ -53,7 +53,7 @@ test01() {
 
 // Positive time elapse between: a square without a side and a half-strip.
 bool
-test02() {
+positive_time_from_half_open_square_with_half_strip() {
   Variable x(0);
   Variable y(1);
 
@@ -86,7 +86,7 @@ test02() {
 
 // Positive time elapse between: a closed square and an unbounded C-polyhedron.
 bool
-test03() {
+positive_time_from_square_with_closed_rate_polyhedron() {
   Variable x(0);
   Variable y(1);
 
@@ -119,9 +119,9 @@ test03() {
   return ok;
 }
 
-// The same as test03, but with two NNC polyhedra.
+// The same as positive_time_from_square_with_closed_rate_polyhedron, but with two NNC polyhedra.
 bool
-test04() {
+positive_time_from_square_with_nnc_rate_polyhedron() {
   Variable x(0);
   Variable y(1);
 
@@ -154,7 +154,7 @@ test04() {
 
 // Positive time elapse between the universe and a point.
 bool
-test05() {
+positive_time_from_universe_with_point() {
   Variable x(0);
   Variable y(1);
 
@@ -180,7 +180,7 @@ test05() {
 
 // Positive time elapse between a point and the universe.
 bool
-test06() {
+positive_time_from_point_with_universe() {
   Variable x(0);
   Variable y(1);
 
@@ -206,7 +206,7 @@ test06() {
 // Positive time elapse between two rational points with different
 // denominators.
 bool
-test07() {
+positive_time_between_rational_points() {
   Variable x(0);
   Variable y(1);
 
@@ -234,7 +234,7 @@ test07() {
 
 // Positive time elapse between Polyhedra with two different dimensions.
 bool
-test08() {
+reject_positive_time_dimension_mismatch() {
   Variable x(0);
   Variable y(1);
 
@@ -268,7 +268,7 @@ test08() {
 // Positive time elapse between two zero-dimensional polyhedra where
 // the second one is empty.
 bool
-test09() {
+zero_dimensional_empty_rate_absorbs_positive_time() {
   Variable x(0);
   Variable y(1);
 
@@ -289,7 +289,7 @@ test09() {
 
 // Positive time elapse between a polyhedron and the empty polyhedron.
 bool
-test10() {
+empty_rate_absorbs_positive_time() {
   Variable x(0);
   Variable y(1);
 
@@ -312,7 +312,7 @@ test10() {
 
 // Positive time elapse between the empty polyhedron and another polyhedron.
 bool
-test11() {
+empty_initial_state_absorbs_positive_time() {
   Variable x(0);
   Variable y(1);
 
@@ -336,7 +336,7 @@ test11() {
 // Positive time elapse between an empty polyhedron with non-processed
 // pending constraints and a normal polyhedron.
 bool
-test12() {
+latent_empty_initial_state_absorbs_positive_time() {
   Variable x(0);
   Variable y(1);
 
@@ -374,7 +374,7 @@ test12() {
 // Positive time elapse between a normal polyhedron and an empty
 // polyhedron with non-processed pending constraints.
 bool
-test13() {
+latent_empty_rate_absorbs_positive_time() {
   Variable x(0);
   Variable y(1);
 
@@ -577,20 +577,20 @@ closed_positive_time_elapse_boundaries() {
 
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(positive_time_from_origin_with_open_halfplane);
+  DO_TEST(positive_time_from_half_open_square_with_half_strip);
+  DO_TEST(positive_time_from_square_with_closed_rate_polyhedron);
+  DO_TEST(positive_time_from_square_with_nnc_rate_polyhedron);
+  DO_TEST(positive_time_from_universe_with_point);
+  DO_TEST(positive_time_from_point_with_universe);
+  DO_TEST(positive_time_between_rational_points);
 
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST(reject_positive_time_dimension_mismatch);
+  DO_TEST(zero_dimensional_empty_rate_absorbs_positive_time);
+  DO_TEST(empty_rate_absorbs_positive_time);
+  DO_TEST(empty_initial_state_absorbs_positive_time);
+  DO_TEST(latent_empty_initial_state_absorbs_positive_time);
+  DO_TEST(latent_empty_rate_absorbs_positive_time);
   DO_TEST(latent_empty_positive_time_elapse);
   DO_TEST(zero_velocity_strict_segment);
   DO_TEST(zero_rate_controls_strict_endpoint);

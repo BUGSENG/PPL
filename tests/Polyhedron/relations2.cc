@@ -26,7 +26,7 @@ using namespace IO_Operators;
 namespace {
 
 bool
-test01() {
+line_and_halfstrip_strictly_intersect_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -54,7 +54,7 @@ test01() {
 }
 
 bool
-test02() {
+vertical_line_strictly_intersects_open_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -73,7 +73,7 @@ test02() {
 }
 
 bool
-test03() {
+pending_constraints_exclude_diagonal_ray() {
   Variable A(0);
   Variable B(1);
 
@@ -95,7 +95,7 @@ test03() {
 }
 
 bool
-test04() {
+pending_generator_quadrant_strictly_intersects_equality() {
   Variable A(0);
   Variable B(1);
 
@@ -118,7 +118,7 @@ test04() {
 }
 
 bool
-test05() {
+line_and_halfstrip_strictly_intersect_periodic_layers() {
   Variable A(0);
   Variable B(1);
 
@@ -146,7 +146,7 @@ test05() {
 }
 
 bool
-test06() {
+singleton_saturates_integral_congruence() {
   Variable A(0);
   Variable B(1);
 
@@ -165,7 +165,7 @@ test06() {
 }
 
 bool
-test07() {
+bounded_interval_is_disjoint_from_shifted_layers() {
   Variable A(0);
 
   C_Polyhedron ph(2);
@@ -187,7 +187,7 @@ test07() {
 }
 
 bool
-test08() {
+rational_fixed_coordinate_misses_periodic_layers() {
   Variable A(0);
   Variable B(1);
 
@@ -261,7 +261,7 @@ check_rational_singleton(int numerator, unsigned denominator,
 }
 
 bool
-test09() {
+normalized_singletons_preserve_congruence_coefficients() {
   // Equality normalization may reverse the sign and remove common factors.
   // Point divisors must also be retained when selecting congruence layers.
   bool ok = true;
@@ -287,7 +287,7 @@ test09() {
 }
 
 bool
-test10() {
+large_negative_cancellation_preserves_layer_shift() {
   // Preserve the originally observed large, negative shifted cancellation.
   // A-B=-1, B=0 makes -K*(A-B)-(K-1) equal to 1, which is not 2 modulo 3.
   const Variable A(0), B(1);
@@ -307,7 +307,7 @@ test10() {
 }
 
 bool
-test11() {
+rational_interval_endpoint_layer_contacts() {
   // The congruence layers are A=1/2+2*k. The interval [-5/2,-3/2]
   // meets only the layer at its upper endpoint, while [-11/6,-5/3]
   // lies strictly between the adjacent layers -7/2 and -3/2.
@@ -340,7 +340,7 @@ test11() {
 }
 
 bool
-test12() {
+open_interval_endpoints_control_layer_intersection() {
   // Opening the only congruence-layer endpoint removes the intersection.
   // Conversely, A in (-3/2,1/2) misses both neighboring layers: each
   // closed variant meets the corresponding retained endpoint.
@@ -365,7 +365,7 @@ test12() {
 }
 
 bool
-test13() {
+rational_generator_projection_preserves_layer_contacts() {
   // Exercise normalized divisor signs in a generator representation:
   // A=-11/6 and A=-5/3. Its projection stays between congruence layers.
   const Variable A(0), B(1);
@@ -389,7 +389,7 @@ test13() {
 }
 
 bool
-test14() {
+unbounded_projection_meets_layers_while_fixed_projection_misses() {
   // Unbounded projection meets infinitely many layers, whereas a free
   // orthogonal coordinate does not change a fixed non-layer projection.
   const Variable A(0), B(1);
@@ -412,7 +412,7 @@ test14() {
 }
 
 bool
-test15() {
+scalar_congruence_truth_and_zero_modulus_relations() {
   const Congruence true_cg = (Linear_Expression(0) %= 0) / 2;
   const Congruence false_cg = (Linear_Expression(1) %= 0) / 2;
   const Poly_Con_Relation included = Poly_Con_Relation::saturates()
@@ -479,7 +479,7 @@ test15() {
 
 
 bool
-test16() {
+retained_boundary_point_witnesses_congruence_intersection() {
   // Select an off-layer point before the endpoint on the layer. Merely
   // containing the polyhedron in the slab between layers does not imply
   // disjointness: a retained boundary point is an intersection witness.
@@ -534,20 +534,20 @@ test16() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
+  DO_TEST(line_and_halfstrip_strictly_intersect_equality);
+  DO_TEST(vertical_line_strictly_intersects_open_halfspace);
+  DO_TEST(pending_constraints_exclude_diagonal_ray);
+  DO_TEST(pending_generator_quadrant_strictly_intersects_equality);
+  DO_TEST(line_and_halfstrip_strictly_intersect_periodic_layers);
+  DO_TEST(singleton_saturates_integral_congruence);
+  DO_TEST(bounded_interval_is_disjoint_from_shifted_layers);
+  DO_TEST(rational_fixed_coordinate_misses_periodic_layers);
+  DO_TEST(normalized_singletons_preserve_congruence_coefficients);
+  DO_TEST(large_negative_cancellation_preserves_layer_shift);
+  DO_TEST(rational_interval_endpoint_layer_contacts);
+  DO_TEST(open_interval_endpoints_control_layer_intersection);
+  DO_TEST(rational_generator_projection_preserves_layer_contacts);
+  DO_TEST(unbounded_projection_meets_layers_while_fixed_projection_misses);
+  DO_TEST(scalar_congruence_truth_and_zero_modulus_relations);
+  DO_TEST(retained_boundary_point_witnesses_congruence_intersection);
 END_MAIN

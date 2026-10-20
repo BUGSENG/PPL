@@ -26,7 +26,7 @@ namespace {
 
 // Test with a universe polyhedron.
 bool
-test01() {
+expand_universe_adds_free_coordinate() {
   Variable A(0);
 
   C_Polyhedron ph1(3);
@@ -46,7 +46,7 @@ test01() {
 
 // Test with an empty polyhedron.
 bool
-test02() {
+expand_empty_preserves_emptiness() {
   //  Variable A(0);
   Variable B(1);
 
@@ -67,7 +67,7 @@ test02() {
 
 // Test trivial expansion.
 bool
-test03() {
+zero_expansion_preserves_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -95,7 +95,7 @@ test03() {
 
 // Test with given generators.
 bool
-test04() {
+expand_generator_triangle_matches_literal_vertices() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -125,7 +125,7 @@ test04() {
 
 // Test with given constraints.
 bool
-test05() {
+expand_coupled_inequalities_into_one_copy() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -153,7 +153,7 @@ test05() {
 
 // Test using constraints expanding 2 dimensions.
 bool
-test06() {
+expand_coupled_inequalities_into_two_copies() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -184,7 +184,7 @@ test06() {
 
 // Test using constraints with equality constraint.
 bool
-test07() {
+expand_equalities_and_folded_relations() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -222,7 +222,7 @@ test07() {
 
 // Test as given in [GopanDMDRS04] on page 519.
 bool
-test08() {
+expand_interval_matches_gopan_example() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -461,14 +461,14 @@ bool latent_empty_and_signed_affine_expansion_histories_keep_literal_dimensions(
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(expand_universe_adds_free_coordinate);
+  DO_TEST(expand_empty_preserves_emptiness);
+  DO_TEST(zero_expansion_preserves_constraints);
+  DO_TEST(expand_generator_triangle_matches_literal_vertices);
+  DO_TEST(expand_coupled_inequalities_into_one_copy);
+  DO_TEST(expand_coupled_inequalities_into_two_copies);
+  DO_TEST(expand_equalities_and_folded_relations);
+  DO_TEST(expand_interval_matches_gopan_example);
   DO_TEST(expansion_pending_constraint_fiber);
   DO_TEST(expansion_pending_generator_fiber);
   DO_TEST(expansion_free_line_coordinates);

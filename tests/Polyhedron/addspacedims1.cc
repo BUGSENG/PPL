@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+project_square_into_zero_new_coordinate() {
   Variable x(0);
   Variable y(1);
 
@@ -55,7 +55,7 @@ test01() {
 }
 
 bool
-test02() {
+enlarge_empty_by_projection_and_embedding() {
   C_Polyhedron ph(3, EMPTY);
 
   print_constraints(ph, "*** ph ***");
@@ -78,7 +78,7 @@ test02() {
 }
 
 bool
-test03() {
+repeated_embedding_adds_independent_lines() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -118,7 +118,7 @@ test03() {
 }
 
 bool
-test04() {
+zero_dimensional_projection_ignores_cached_constraints() {
   C_Polyhedron ph1;
 
   print_generators(ph1, "*** ph1 ***");
@@ -142,7 +142,7 @@ test04() {
 }
 
 bool
-test05() {
+projected_coordinate_is_zero() {
   Variable C(2);
 
   C_Polyhedron ph(2);
@@ -163,7 +163,7 @@ test05() {
 }
 
 bool
-test06() {
+zero_dimension_additions_are_noops() {
   Variable A(0);
 
   C_Polyhedron ph1(2);
@@ -191,10 +191,10 @@ test06() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(project_square_into_zero_new_coordinate);
+  DO_TEST(enlarge_empty_by_projection_and_embedding);
+  DO_TEST(repeated_embedding_adds_independent_lines);
+  DO_TEST(zero_dimensional_projection_ignores_cached_constraints);
+  DO_TEST(projected_coordinate_is_zero);
+  DO_TEST(zero_dimension_additions_are_noops);
 END_MAIN

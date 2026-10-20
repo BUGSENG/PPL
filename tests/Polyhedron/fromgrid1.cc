@@ -27,7 +27,7 @@ namespace {
 // Constructs the polyhedron { x + y == 0, y - z == 0 }
 // from a grid with the same equalities but 1 extra congruence.
 bool
-test01() {
+grid_conversion_keeps_equalities_and_forgets_periodicity() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -54,7 +54,7 @@ test01() {
 
 // The grid is the xy plane.
 bool
-test02() {
+convert_universal_grid_to_polyhedron() {
   Grid gr(2);
 
   C_Polyhedron ph(gr);
@@ -71,7 +71,7 @@ test02() {
 
 // This grid is unbounded.
 bool
-test03() {
+proper_grid_congruences_have_universal_convex_hull() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -94,7 +94,7 @@ test03() {
 
 // A zero-dimensional grid.
 bool
-test04() {
+convert_zero_dimensional_universal_grid() {
   Grid gr(0);
 
   C_Polyhedron ph(gr);
@@ -111,7 +111,7 @@ test04() {
 
 // An empty closed grid in 2D.
 bool
-test05() {
+convert_positive_dimensional_empty_grid() {
   Grid gr(2, EMPTY);
 
   C_Polyhedron ph(gr);
@@ -128,7 +128,7 @@ test05() {
 
 // A single point.
 bool
-test06() {
+convert_grid_affine_point_with_free_coordinate() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -153,7 +153,7 @@ test06() {
 
 // A zero-dimensional empty grid.
 bool
-test07() {
+convert_zero_dimensional_empty_grid() {
   Grid gr(0, EMPTY);
 
   C_Polyhedron ph(gr);
@@ -170,7 +170,7 @@ test07() {
 
 // The grid is the xy plane.
 bool
-test08() {
+construct_from_universal_grid_constraint_export() {
   Grid gr(2);
   Constraint_System cs = gr.constraints();
 
@@ -189,12 +189,12 @@ test08() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(grid_conversion_keeps_equalities_and_forgets_periodicity);
+  DO_TEST(convert_universal_grid_to_polyhedron);
+  DO_TEST(proper_grid_congruences_have_universal_convex_hull);
+  DO_TEST(convert_zero_dimensional_universal_grid);
+  DO_TEST(convert_positive_dimensional_empty_grid);
+  DO_TEST(convert_grid_affine_point_with_free_coordinate);
+  DO_TEST(convert_zero_dimensional_empty_grid);
+  DO_TEST(construct_from_universal_grid_constraint_export);
 END_MAIN

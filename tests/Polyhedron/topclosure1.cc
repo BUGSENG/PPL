@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+closure_agrees_across_constraint_and_generator_representations() {
   Variable A(0);
   Variable B(1);
 
@@ -53,7 +53,7 @@ test01() {
 }
 
 bool
-test02() {
+closure_preserves_zero_universe_and_empty() {
   NNC_Polyhedron ph1;
   NNC_Polyhedron ph2(2, EMPTY);
 
@@ -75,7 +75,7 @@ test02() {
 }
 
 bool
-test03() {
+closed_diagonal_halfline_is_unchanged() {
   Variable A(0);
   Variable B(1);
 
@@ -97,7 +97,7 @@ test03() {
 }
 
 bool
-test04() {
+closure_relaxes_pending_strict_diagonal_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -122,7 +122,7 @@ test04() {
 }
 
 bool
-test05() {
+closure_completes_pending_generator_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -210,11 +210,11 @@ bool closure_commutes_with_the_independently_eliminated_invertible_shear() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(closure_agrees_across_constraint_and_generator_representations);
+  DO_TEST(closure_preserves_zero_universe_and_empty);
+  DO_TEST(closed_diagonal_halfline_is_unchanged);
+  DO_TEST(closure_relaxes_pending_strict_diagonal_bound);
+  DO_TEST(closure_completes_pending_generator_quadrant);
   DO_TEST(every_strict_triangle_face_closes_to_the_literal_closed_triangle_in_both_cache_origins);
   DO_TEST(pending_inconsistent_strict_cuts_close_to_empty_without_an_emptiness_prequery);
   DO_TEST(closing_a_lower_dimensional_open_segment_attains_both_literal_affine_endpoints);

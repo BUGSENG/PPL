@@ -39,7 +39,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+randomized_dense_matrix_serialization_roundtrip() {
   Variable A(0);
   Variable B(1);
   Random_Number_Generator r;
@@ -77,7 +77,7 @@ test01() {
 }
 
 bool
-test02() {
+sparse_matrix_resize_adds_zero_rows_and_columns() {
 
   Matrix<Sparse_Row> matrix(3, 4);
 
@@ -107,7 +107,7 @@ test02() {
 }
 
 bool
-test03() {
+sparse_matrix_permutation_cycles() {
 
   Matrix<Sparse_Row> matrix(3, 6);
 
@@ -179,7 +179,7 @@ test03() {
 }
 
 bool
-test04() {
+sparse_matrix_swap_exchanges_dimensions_and_storage() {
   Matrix<Sparse_Row> large(2,5);
   Matrix<Sparse_Row> tall(6,3);
 
@@ -211,7 +211,7 @@ test04() {
 }
 
 bool
-test05() {
+sparse_matrix_iterators_visit_rows_in_order() {
 
   Matrix<Sparse_Row> x(2, 3);
 
@@ -262,7 +262,7 @@ test05() {
 }
 
 bool
-test06() {
+append_sparse_matrix_row_copy() {
 
   Matrix<Sparse_Row> matrix(3, 5);
 
@@ -362,7 +362,7 @@ dense_row_matches(const Dense_Row& row,
 }
 
 bool
-test07() {
+dense_row_zero_insertion_preserves_values_and_limbs() {
   // Exercise insertion both with reallocation and within spare capacity.
   // Cover overlapping, adjacent and separated source/destination ranges,
   // insertion at either end, and zero-position shifts that leave objects alone.
@@ -403,7 +403,7 @@ test07() {
 }
 
 bool
-test08() {
+dense_row_resize_reuses_and_relocates_live_coefficients() {
   Dense_Row row(8);
   std::vector<Coefficient> values;
   std::vector<const void*> limbs;
@@ -457,7 +457,7 @@ test08() {
 }
 
 bool
-test09() {
+dense_row_copies_own_independent_limbs() {
   Dense_Row original(80);
   for (unsigned k = 0; k != 80; ++k)
     original[k] = relocation_value(k);
@@ -486,7 +486,7 @@ test09() {
 }
 
 bool
-test10() {
+dense_row_allocation_failures_preserve_owned_prefix() {
   // Failure of the backing allocation must leave existing coefficients owned
   // by the row, including when resize has already discarded a suffix.
   for (unsigned operation = 0; operation != 4; ++operation) {
@@ -532,7 +532,7 @@ test10() {
 }
 
 bool
-test11() {
+dense_matrix_column_removal_reuses_owned_coefficients() {
   Matrix<Dense_Row> dense(3, 5);
   Matrix<Sparse_Row> sparse(3, 5);
   std::vector<std::vector<Coefficient> > values(3);
@@ -1132,17 +1132,17 @@ matrix_checks_recycled_row_preconditions() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
+  DO_TEST(randomized_dense_matrix_serialization_roundtrip);
+  DO_TEST(sparse_matrix_resize_adds_zero_rows_and_columns);
+  DO_TEST(sparse_matrix_permutation_cycles);
+  DO_TEST(sparse_matrix_swap_exchanges_dimensions_and_storage);
+  DO_TEST(sparse_matrix_iterators_visit_rows_in_order);
+  DO_TEST(append_sparse_matrix_row_copy);
+  DO_TEST(dense_row_zero_insertion_preserves_values_and_limbs);
+  DO_TEST(dense_row_resize_reuses_and_relocates_live_coefficients);
+  DO_TEST(dense_row_copies_own_independent_limbs);
+  DO_TEST(dense_row_allocation_failures_preserve_owned_prefix);
+  DO_TEST(dense_matrix_column_removal_reuses_owned_coefficients);
   DO_TEST(bit_matrix_rectangular_transposition_preserves_literals);
   DO_TEST(bit_matrix_resize_and_trailing_zero_columns);
   DO_TEST(bit_matrix_recycles_rows_through_repeated_growth);

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+empty_dimension_map_projects_universe_to_zero() {
   Partial_Function function;
 
   C_Polyhedron ph1(3);
@@ -44,7 +44,7 @@ test01() {
 }
 
 bool
-test02() {
+empty_dimension_map_projects_empty_to_zero() {
   Partial_Function function;
 
   C_Polyhedron ph1(3, EMPTY);
@@ -64,7 +64,7 @@ test02() {
 }
 
 bool
-test03() {
+permute_generator_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -100,7 +100,7 @@ test03() {
 }
 
 bool
-test04() {
+project_and_permute_rays() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -135,7 +135,7 @@ test04() {
 }
 
 bool
-test05() {
+identity_dimension_map_preserves_square() {
   Variable A(0);
   Variable B(1);
 
@@ -165,7 +165,7 @@ test05() {
 }
 
 bool
-test06() {
+partial_swap_map_preserves_empty() {
   Partial_Function function;
   function.insert(0, 1);
   function.insert(1, 0);
@@ -187,7 +187,7 @@ test06() {
 }
 
 bool
-test07() {
+rotate_constraint_and_generator_representations_roundtrip() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -257,7 +257,7 @@ test07() {
 }
 
 bool
-test08() {
+rotate_independent_lower_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -290,7 +290,7 @@ test08() {
 }
 
 bool
-test09() {
+swap_equality_coordinates_normalizes_sign() {
   Variable A(0);
   Variable B(1);
 
@@ -317,7 +317,7 @@ test09() {
 }
 
 bool
-test10() {
+projection_removes_free_and_nonnegative_directions() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -359,7 +359,7 @@ test10() {
 }
 
 bool
-test11() {
+projection_preserves_mixed_line_as_free_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -399,7 +399,7 @@ test11() {
 }
 
 bool
-test12() {
+projection_preserves_strict_positive_ray() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -442,7 +442,7 @@ test12() {
 }
 
 bool
-test13() {
+projection_preserves_rational_segment_endpoints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -487,22 +487,22 @@ test13() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  // test07() only fails when using C_Polyhedron and 8 bit coefficients.
+  DO_TEST(empty_dimension_map_projects_universe_to_zero);
+  DO_TEST(empty_dimension_map_projects_empty_to_zero);
+  DO_TEST(permute_generator_coordinates);
+  DO_TEST(project_and_permute_rays);
+  DO_TEST(identity_dimension_map_preserves_square);
+  DO_TEST(partial_swap_map_preserves_empty);
+  // rotate_constraint_and_generator_representations_roundtrip() only fails when using C_Polyhedron and 8 bit coefficients.
 #ifdef DERIVED_TEST
-  DO_TEST(test07);
+  DO_TEST(rotate_constraint_and_generator_representations_roundtrip);
 #else
-  DO_TEST_F8(test07);
+  DO_TEST_F8(rotate_constraint_and_generator_representations_roundtrip);
 #endif // !defined(DERIVED_TEST)
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST(rotate_independent_lower_bounds);
+  DO_TEST(swap_equality_coordinates_normalizes_sign);
+  DO_TEST(projection_removes_free_and_nonnegative_directions);
+  DO_TEST(projection_preserves_mixed_line_as_free_coordinate);
+  DO_TEST(projection_preserves_strict_positive_ray);
+  DO_TEST(projection_preserves_rational_segment_endpoints);
 END_MAIN

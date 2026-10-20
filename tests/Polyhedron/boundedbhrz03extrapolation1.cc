@@ -27,17 +27,17 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 void
-aux_test01(std::ostream& s, const Variable v) {
+aux_bounded_bhrz_loop_preserves_relational_invariant(std::ostream& s, const Variable v) {
   s << char('i' + v.id());
 }
 
 bool
-test01() {
+bounded_bhrz_loop_preserves_relational_invariant() {
   Variable::output_function_type* old_output_function
     = Variable::get_output_function();
 
   try {
-    Variable::set_output_function(aux_test01);
+    Variable::set_output_function(aux_bounded_bhrz_loop_preserves_relational_invariant);
     Variable i(0);
     Variable j(1);
     Variable k(2);
@@ -113,7 +113,7 @@ test01() {
   }
 }
 
-bool test02() {
+bool bounded_bhrz_interval_growth_keeps_lower_bound() {
   Variable x(0);
 
   C_Polyhedron P1(1);
@@ -371,8 +371,8 @@ contracts_boundedbhrz03extrapolation1_bounded_dyadic_growth_obeys_independent_st
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8A(test01);
-  DO_TEST(test02);
+  DO_TEST_F8A(bounded_bhrz_loop_preserves_relational_invariant);
+  DO_TEST(bounded_bhrz_interval_growth_keeps_lower_bound);
   DO_TEST(contracts_boundedbhrz03extrapolation1_empty_limits_use_the_literal_interval_widening_and_token_history);
   DO_TEST(contracts_boundedbhrz03extrapolation1_topology_and_strict_limit_contracts_preserve_rejected_inputs);
   DO_TEST(contracts_boundedbhrz03extrapolation1_dimension_contracts_precede_empty_shortcuts_and_allow_recovery);

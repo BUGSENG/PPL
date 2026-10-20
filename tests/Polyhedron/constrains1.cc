@@ -41,7 +41,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+coordinate_dependence_through_constraint_and_generator_history() {
   Variable A(0);
   Variable B(1);
 
@@ -88,7 +88,7 @@ test01() {
 }
 
 bool
-test02() {
+empty_constrains_all_coordinates() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -105,7 +105,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_out_of_range_constrains_query() {
   Variable A(0);
 
   C_Polyhedron ph(0);
@@ -125,7 +125,7 @@ test03() {
 }
 
 bool
-test04() {
+pending_tighter_bound_constrains_only_its_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -143,7 +143,7 @@ test04() {
 }
 
 bool
-test05() {
+opposite_pending_rays_free_one_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -162,7 +162,7 @@ test05() {
 }
 
 bool
-test06() {
+relational_bound_constrains_both_coordinates() {
   Variable A(0);
   Variable B(1);
 
@@ -183,7 +183,7 @@ test06() {
 }
 
 bool
-test07() {
+inconsistent_relational_bounds_constrain_every_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -202,7 +202,7 @@ test07() {
 }
 
 bool
-test08() {
+pending_constraint_contradiction_constrains_free_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -456,14 +456,14 @@ pending_redundant_generators_preserve_full_lineality() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(coordinate_dependence_through_constraint_and_generator_history);
+  DO_TEST(empty_constrains_all_coordinates);
+  DO_TEST(reject_out_of_range_constrains_query);
+  DO_TEST(pending_tighter_bound_constrains_only_its_coordinate);
+  DO_TEST(opposite_pending_rays_free_one_coordinate);
+  DO_TEST(relational_bound_constrains_both_coordinates);
+  DO_TEST(inconsistent_relational_bounds_constrain_every_coordinate);
+  DO_TEST(pending_constraint_contradiction_constrains_free_coordinate);
   DO_TEST(axis_line_generator_history);
   DO_TEST(opposing_rays_generator_history);
   DO_TEST(non_axis_and_one_sided_generator_controls);

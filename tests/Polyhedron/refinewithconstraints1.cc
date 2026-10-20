@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+empty_refinement_system_preserves_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -49,7 +49,7 @@ test01() {
 }
 
 bool
-test02() {
+inconsistent_scalar_refinement_empties_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -74,7 +74,7 @@ test02() {
 }
 
 bool
-test03() {
+weaker_refinement_preserves_existing_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -99,7 +99,7 @@ test03() {
 }
 
 bool
-test04() {
+refinement_system_preserves_empty() {
   Variable A(0);
 
   C_Polyhedron ph(3, EMPTY);
@@ -122,7 +122,7 @@ test04() {
 }
 
 bool
-test05() {
+scalar_refinement_preserves_zero_dimensional_empty() {
   C_Polyhedron ph;
   ph.refine_with_constraint(Linear_Expression(-2) >= 0);
 
@@ -144,7 +144,7 @@ test05() {
 }
 
 bool
-test06() {
+strict_refinement_clips_closed_generator_cone() {
   Variable A(0);
   Variable B(1);
 
@@ -176,7 +176,7 @@ test06() {
 }
 
 bool
-test07() {
+equality_system_refines_to_diagonal() {
   Variable A(0);
   Variable B(1);
 
@@ -201,7 +201,7 @@ test07() {
 }
 
 bool
-test08() {
+closed_refinement_relaxes_strict_diagonal_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -226,7 +226,7 @@ test08() {
 }
 
 bool
-test09() {
+mixed_refinement_keeps_equality_and_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -253,7 +253,7 @@ test09() {
 }
 
 bool
-test10() {
+nnc_refinement_preserves_strict_diagonal_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -278,7 +278,7 @@ test10() {
 }
 
 bool
-test11() {
+nnc_mixed_refinement_preserves_strictness() {
   Variable A(0);
   Variable B(1);
 
@@ -347,7 +347,7 @@ rectangle() {
 }
 
 bool
-test12() {
+refine_constraint_only_rectangle_with_nnc_equality() {
   Variable A(0);
   Variable B(1);
   // A constraint-only receiver has not materialized its generators.
@@ -368,7 +368,7 @@ test12() {
 }
 
 bool
-test13() {
+refine_cached_rectangle_with_nnc_antidiagonal() {
   Variable A(0);
   Variable B(1);
   C_Polyhedron ph(rectangle());
@@ -390,7 +390,7 @@ test13() {
 }
 
 bool
-test14() {
+refine_generator_box_with_coupled_rational_equalities() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -422,7 +422,7 @@ test14() {
 }
 
 bool
-test15() {
+refine_pending_generator_square_with_nnc_equality() {
   Variable A(0);
   Variable B(1);
   Generator_System gs;
@@ -448,7 +448,7 @@ test15() {
 }
 
 bool
-test16() {
+refine_pending_bounds_with_nnc_rational_equality() {
   Variable A(0);
   Variable B(1);
   C_Polyhedron ph(rectangle());
@@ -470,7 +470,7 @@ test16() {
 }
 
 bool
-test17() {
+repeated_nnc_equalities_reduce_affine_dimension() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -557,22 +557,22 @@ cached_closed_polyhedra_accept_individual_nnc_closed_rows() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
+  DO_TEST(empty_refinement_system_preserves_quadrant);
+  DO_TEST(inconsistent_scalar_refinement_empties_halfspace);
+  DO_TEST(weaker_refinement_preserves_existing_bound);
+  DO_TEST(refinement_system_preserves_empty);
+  DO_TEST(scalar_refinement_preserves_zero_dimensional_empty);
+  DO_TEST(strict_refinement_clips_closed_generator_cone);
+  DO_TEST(equality_system_refines_to_diagonal);
+  DO_TEST(closed_refinement_relaxes_strict_diagonal_bound);
+  DO_TEST(mixed_refinement_keeps_equality_and_halfspace);
+  DO_TEST(nnc_refinement_preserves_strict_diagonal_bound);
+  DO_TEST(nnc_mixed_refinement_preserves_strictness);
+  DO_TEST(refine_constraint_only_rectangle_with_nnc_equality);
+  DO_TEST(refine_cached_rectangle_with_nnc_antidiagonal);
+  DO_TEST(refine_generator_box_with_coupled_rational_equalities);
+  DO_TEST(refine_pending_generator_square_with_nnc_equality);
+  DO_TEST(refine_pending_bounds_with_nnc_rational_equality);
+  DO_TEST(repeated_nnc_equalities_reduce_affine_dimension);
   DO_TEST(cached_closed_polyhedra_accept_individual_nnc_closed_rows);
 END_MAIN

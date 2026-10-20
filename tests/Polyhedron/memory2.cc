@@ -160,8 +160,8 @@ cxx_realloc(void* q, size_t old_size, size_t new_size) {
 }
 
 void
-test1() {
-  nout << "test1()" << endl;
+matrix_construction_allocation_failure_releases_storage() {
+  nout << "matrix_construction_allocation_failure_releases_storage()" << endl;
 
   reset_allocators(6, ULONG_MAX);
   try {
@@ -249,22 +249,22 @@ test_every_allocation(const dimension_type d, const Threshold threshold) {
 }
 
 void
-test2() {
-  nout << "test2()" << endl;
+exhaust_malloc_failures_in_dense_matrix_growth() {
+  nout << "exhaust_malloc_failures_in_dense_matrix_growth()" << endl;
   test_every_allocation(5, Malloc);
 }
 
 void
-test3() {
-  nout << "test3()" << endl;
+exhaust_realloc_failures_in_dense_matrix_growth() {
+  nout << "exhaust_realloc_failures_in_dense_matrix_growth()" << endl;
   test_every_allocation(10, Realloc);
 }
 
 
 void
-test4() {
+dense_row_shift_failure_preserves_live_coefficients() {
 #if PPL_COEFFICIENT_BITS == 0
-  nout << "test4()" << endl;
+  nout << "dense_row_shift_failure_preserves_live_coefficients()" << endl;
   // Reallocation constructs the zeroes before transferring any ownership;
   // an in-place shift consumes the source slots before reconstructing them.
   const dimension_type capacities[] = { 8, 32 };
@@ -363,10 +363,10 @@ main() TRY {
 
   set_handlers();
 
-  test1();
-  test2();
-  test3();
-  test4();
+  matrix_construction_allocation_failure_releases_storage();
+  exhaust_malloc_failures_in_dense_matrix_growth();
+  exhaust_realloc_failures_in_dense_matrix_growth();
+  dense_row_shift_failure_preserves_live_coefficients();
 
   return 0;
 }

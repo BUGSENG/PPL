@@ -39,7 +39,7 @@ const char* const my_file = "ascii_dump_load2.dat";
 #endif // defined(DERIVED_TEST)
 
 bool
-test01() {
+reject_truncated_after_constraints_current_flag() {
   fstream f;
   open(f, my_file, ios_base::out);
   f << "space_dim 2\n"
@@ -55,7 +55,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_inconsistent_saturation_flag_without_generators() {
   fstream f;
   open(f, my_file, ios_base::out);
   f << "space_dim 2\n"
@@ -71,7 +71,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_truncated_after_generators_current_flag() {
   fstream f;
   open(f, my_file, ios_base::out);
   f << "space_dim 2\n"
@@ -87,7 +87,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_truncated_before_generator_saturation_flag() {
   fstream f;
   open(f, my_file, ios_base::out);
   f << "space_dim 2\n"
@@ -103,7 +103,7 @@ test04() {
 }
 
 bool
-test05() {
+roundtrip_cached_diagonal_ray() {
   Variable A(0);
   Variable B(1);
 
@@ -131,9 +131,9 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(reject_truncated_after_constraints_current_flag);
+  DO_TEST(reject_inconsistent_saturation_flag_without_generators);
+  DO_TEST(reject_truncated_after_generators_current_flag);
+  DO_TEST(reject_truncated_before_generator_saturation_flag);
+  DO_TEST(roundtrip_cached_diagonal_ray);
 END_MAIN

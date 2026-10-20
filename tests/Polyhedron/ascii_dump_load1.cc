@@ -49,7 +49,7 @@ find_token(std::istream& input, const char* token) {
 }
 
 bool
-test01() {
+roundtrip_minimized_unbounded_polyhedron() {
   Variable A(0);
   Variable B(1);
 
@@ -75,7 +75,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_corrupted_space_dimension_label() {
   Variable A(0);
   Variable B(1);
 
@@ -98,7 +98,7 @@ test02() {
 }
 
 bool
-test03() {
+reject_nonnumeric_space_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -127,7 +127,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_corrupted_status_flag() {
   Variable A(0);
   Variable B(1);
 
@@ -156,7 +156,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_corrupted_constraint_system_label() {
   Variable A(0);
   Variable B(1);
 
@@ -185,7 +185,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_invalid_current_constraint_status() {
   Variable A(0);
   Variable B(1);
 
@@ -214,7 +214,7 @@ test06() {
 }
 
 bool
-test07() {
+reject_corrupted_generator_system_label() {
   Variable A(0);
   Variable B(1);
 
@@ -243,7 +243,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_invalid_stale_generator_status() {
   Variable A(0);
   Variable B(1);
 
@@ -272,7 +272,7 @@ test08() {
 }
 
 bool
-test09() {
+reject_corrupted_constraint_saturation_label() {
   Variable A(0);
   Variable B(1);
 
@@ -301,7 +301,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_corrupted_generator_saturation_label() {
   Variable A(0);
   Variable B(1);
 
@@ -330,7 +330,7 @@ test10() {
 }
 
 bool
-test11() {
+reject_extra_token_before_constraint_topology() {
   Variable A(0);
   Variable B(1);
 
@@ -359,7 +359,7 @@ test11() {
 }
 
 bool
-test12() {
+reject_extra_token_before_generator_topology() {
   Variable A(0);
   Variable B(1);
 
@@ -388,7 +388,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_extra_token_before_constraint_saturation() {
   Variable A(0);
   Variable B(1);
 
@@ -417,7 +417,7 @@ test13() {
 }
 
 bool
-test14() {
+reject_extra_token_before_generator_saturation() {
   Variable A(0);
   Variable B(1);
 
@@ -446,7 +446,7 @@ test14() {
 }
 
 bool
-test15() {
+roundtrip_zero_dimensional_universe() {
   C_Polyhedron ph1;
 
   fstream f;
@@ -465,7 +465,7 @@ test15() {
 }
 
 bool
-test16() {
+roundtrip_positive_dimensional_empty() {
   C_Polyhedron ph1(2, EMPTY);
 
   fstream f;
@@ -484,7 +484,7 @@ test16() {
 }
 
 bool
-test17() {
+reject_truncated_after_zero_dimension_flag() {
   fstream f;
   open(f, my_file, ios_base::out);
   f << "space_dim 2\n"
@@ -500,7 +500,7 @@ test17() {
 }
 
 bool
-test18() {
+reject_truncated_after_empty_flag() {
   fstream f;
   open(f, my_file, ios_base::out);
   f << "space_dim 2\n"
@@ -516,7 +516,7 @@ test18() {
 }
 
 bool
-test19() {
+reject_truncated_after_constraint_minimality_flag() {
   fstream f;
   open(f, my_file, ios_base::out);
   f << "space_dim 2\n"
@@ -532,7 +532,7 @@ test19() {
 }
 
 bool
-test20() {
+reject_truncated_after_generator_minimality_flag() {
   fstream f;
   open(f, my_file, ios_base::out);
   f << "space_dim 2\n"
@@ -566,25 +566,25 @@ token_search_handles_missing_and_truncated_input() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
+  DO_TEST(roundtrip_minimized_unbounded_polyhedron);
+  DO_TEST(reject_corrupted_space_dimension_label);
+  DO_TEST(reject_nonnumeric_space_dimension);
+  DO_TEST(reject_corrupted_status_flag);
+  DO_TEST(reject_corrupted_constraint_system_label);
+  DO_TEST(reject_invalid_current_constraint_status);
+  DO_TEST(reject_corrupted_generator_system_label);
+  DO_TEST(reject_invalid_stale_generator_status);
+  DO_TEST(reject_corrupted_constraint_saturation_label);
+  DO_TEST(reject_corrupted_generator_saturation_label);
+  DO_TEST(reject_extra_token_before_constraint_topology);
+  DO_TEST(reject_extra_token_before_generator_topology);
+  DO_TEST(reject_extra_token_before_constraint_saturation);
+  DO_TEST(reject_extra_token_before_generator_saturation);
+  DO_TEST(roundtrip_zero_dimensional_universe);
+  DO_TEST(roundtrip_positive_dimensional_empty);
+  DO_TEST(reject_truncated_after_zero_dimension_flag);
+  DO_TEST(reject_truncated_after_empty_flag);
+  DO_TEST(reject_truncated_after_constraint_minimality_flag);
+  DO_TEST(reject_truncated_after_generator_minimality_flag);
   DO_TEST(token_search_handles_missing_and_truncated_input);
 END_MAIN

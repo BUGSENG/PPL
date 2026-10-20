@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+limited_h79_keeps_upper_threshold_and_stable_relations() {
   Variable x(0);
   Variable y(1);
 
@@ -71,7 +71,7 @@ test01() {
 }
 
 bool
-test02() {
+limited_h79_expands_triangle_to_selected_threshold() {
   Variable x(0);
   Variable y(1);
 
@@ -113,7 +113,7 @@ test02() {
 }
 
 bool
-test03() {
+limited_h79_from_singleton_keeps_lower_threshold() {
   Variable x(0);
 
   Constraint_System cs1;
@@ -146,7 +146,7 @@ test03() {
 }
 
 bool
-test04() {
+limited_h79_empty_previous_preserves_current() {
   Variable A(0);
   Variable B(1);
 
@@ -177,7 +177,7 @@ test04() {
 }
 
 bool
-test05() {
+limited_h79_empty_operands_remain_empty() {
   Variable B(1);
 
   C_Polyhedron ph1(2, EMPTY);
@@ -204,7 +204,7 @@ test05() {
 }
 
 bool
-test06() {
+limited_h79_zero_dimensional_tautological_limit() {
   C_Polyhedron ph1;
 
   C_Polyhedron ph2;
@@ -229,7 +229,7 @@ test06() {
 }
 
 bool
-test07() {
+latent_empty_previous_preserves_current_universe() {
   Variable A(0);
   Variable B(1);
 
@@ -480,13 +480,13 @@ contracts_limitedh79extrapolation1_generator_only_affine_rank_growth_obeys_liter
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(limited_h79_keeps_upper_threshold_and_stable_relations);
+  DO_TEST(limited_h79_expands_triangle_to_selected_threshold);
+  DO_TEST(limited_h79_from_singleton_keeps_lower_threshold);
+  DO_TEST(limited_h79_empty_previous_preserves_current);
+  DO_TEST(limited_h79_empty_operands_remain_empty);
+  DO_TEST(limited_h79_zero_dimensional_tautological_limit);
+  DO_TEST(latent_empty_previous_preserves_current_universe);
   DO_TEST(contracts_limitedh79extrapolation1_empty_limits_use_the_literal_interval_widening_and_token_history);
   DO_TEST(contracts_limitedh79extrapolation1_topology_and_strict_limit_contracts_preserve_rejected_inputs);
   DO_TEST(contracts_limitedh79extrapolation1_dimension_contracts_precede_empty_shortcuts_and_allow_recovery);

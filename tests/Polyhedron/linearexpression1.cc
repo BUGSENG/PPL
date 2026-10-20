@@ -38,7 +38,7 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 // in this case the dimension of e2 is strictly greater than
 // the dimension of e1.
 bool
-test01() {
+subtract_higher_dimensional_expression() {
   Variable A(0);
   Variable B(1);
 
@@ -57,7 +57,7 @@ test01() {
 }
 
 bool
-test02() {
+variable_and_expression_addition_overloads_agree() {
   Variable A(15);
   Variable B(0);
 
@@ -94,7 +94,7 @@ test02() {
 }
 
 bool
-test03() {
+variable_and_expression_subtraction_overloads_agree() {
   Variable A(15);
   Variable B(10);
 
@@ -2180,9 +2180,9 @@ bool sparse_sparse_scaled_equality_unmatched_suffixes() { return scaled_equality
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(subtract_higher_dimensional_expression);
+  DO_TEST(variable_and_expression_addition_overloads_agree);
+  DO_TEST(variable_and_expression_subtraction_overloads_agree);
   DO_TEST(linear_combination_coefficients);
   DO_TEST(linear_expression_ordering);
   DO_TEST(linear_combination_destination_tails);

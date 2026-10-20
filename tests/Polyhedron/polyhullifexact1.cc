@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+exact_hull_zero_dimensional_empty_universe_combinations() {
   C_Polyhedron ph_empty(0, EMPTY);
   C_Polyhedron ph_universe(0, UNIVERSE);
 
@@ -61,7 +61,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_exact_hull_of_separated_rectangles() {
   Variable x(0);
   Variable y(1);
 
@@ -92,7 +92,7 @@ test02() {
 }
 
 bool
-test03() {
+exact_hull_of_adjacent_closed_rectangles() {
   Variable x(0);
   Variable y(1);
 
@@ -127,7 +127,7 @@ test03() {
 }
 
 bool
-test04() {
+exact_hull_with_contained_singleton() {
   Variable x(0);
   Variable y(1);
 
@@ -156,7 +156,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_exact_hull_of_separated_halfline_and_strip() {
   Variable x(0);
   Variable y(1);
 
@@ -184,7 +184,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_exact_hull_of_crossing_affine_lines() {
   Variable x(0);
   Variable y(1);
 
@@ -209,7 +209,7 @@ test06() {
 }
 
 bool
-test07() {
+reject_exact_hull_of_noncomplementary_halfspaces() {
   Variable x(0);
   Variable y(1);
 
@@ -234,7 +234,7 @@ test07() {
 }
 
 bool
-test08() {
+exact_hull_of_complementary_closed_halfspaces() {
   Variable x(0);
   Variable y(1);
 
@@ -259,7 +259,7 @@ test08() {
 }
 
 bool
-test09() {
+exact_hull_of_overlapping_icosahedral_prisms() {
   Variable w(0);
   Variable x(1);
   Variable y(2);
@@ -315,7 +315,7 @@ test09() {
 }
 
 bool
-test10() {
+exact_hull_large_coefficient_high_dimensional_inputs() {
   Variable X01(0);
   Variable X02(1);
   Variable X03(2);
@@ -420,7 +420,7 @@ test10() {
 }
 
 bool
-test11() {
+exact_hull_of_overlapping_intervals() {
   const dimension_type dim = 5;
   Constraint_System cs;
   for (dimension_type i = 1; i < dim; ++i) {
@@ -1607,17 +1607,17 @@ member_exact_union_of_known_empty_receiver_keeps_literal_domain() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST_F8(test09);
-  DO_TEST_F64(test10);
-  DO_TEST(test11);
+  DO_TEST(exact_hull_zero_dimensional_empty_universe_combinations);
+  DO_TEST(reject_exact_hull_of_separated_rectangles);
+  DO_TEST(exact_hull_of_adjacent_closed_rectangles);
+  DO_TEST(exact_hull_with_contained_singleton);
+  DO_TEST(reject_exact_hull_of_separated_halfline_and_strip);
+  DO_TEST(reject_exact_hull_of_crossing_affine_lines);
+  DO_TEST(reject_exact_hull_of_noncomplementary_halfspaces);
+  DO_TEST(exact_hull_of_complementary_closed_halfspaces);
+  DO_TEST_F8(exact_hull_of_overlapping_icosahedral_prisms);
+  DO_TEST_F64(exact_hull_large_coefficient_high_dimensional_inputs);
+  DO_TEST(exact_hull_of_overlapping_intervals);
   DO_TEST(opposing_recession_rays);
   DO_TEST(halfplane_quadrant_nonconvex_union);
   DO_TEST(latent_empty_exact_unions);

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+closed_empty_and_zero_universe_are_topologically_closed() {
   Variable A(0);
 
   C_Polyhedron ph1(1);
@@ -46,7 +46,7 @@ test01() {
 }
 
 bool
-test02() {
+missing_interval_endpoint_is_not_closed() {
   Variable A(0);
 
   NNC_Polyhedron ph1(1, EMPTY);
@@ -65,7 +65,7 @@ test02() {
 }
 
 bool
-test03() {
+redundant_closure_points_on_line_are_closed() {
   Variable A(0);
   Variable B(1);
 
@@ -100,7 +100,7 @@ check_closed_history(NNC_Polyhedron& actual,
 }
 
 bool
-test04() {
+pending_endpoints_progressively_close_interval() {
   const Variable A(0);
   Generator_System generators;
   generators.insert(closure_point());
@@ -132,7 +132,7 @@ test04() {
 }
 
 bool
-test05() {
+latent_empty_strict_contradiction_is_closed() {
   const Variable A(0);
   Constraint_System constraints;
   constraints.insert(A > 0);
@@ -148,9 +148,9 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(closed_empty_and_zero_universe_are_topologically_closed);
+  DO_TEST(missing_interval_endpoint_is_not_closed);
+  DO_TEST(redundant_closure_points_on_line_are_closed);
+  DO_TEST(pending_endpoints_progressively_close_interval);
+  DO_TEST(latent_empty_strict_contradiction_is_closed);
 END_MAIN

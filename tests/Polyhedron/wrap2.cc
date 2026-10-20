@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+relational_wrap_splits_corner_box_under_sum_guard() {
   Variable x(0);
   Variable y(1);
 
@@ -57,7 +57,7 @@ test01() {
 }
 
 bool
-test02() {
+independent_wrap_preserves_guarded_sum_bound() {
   Variable x(0);
   Variable y(1);
 
@@ -92,6 +92,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
-  DO_TEST_F16(test02);
+  DO_TEST_F8(relational_wrap_splits_corner_box_under_sum_guard);
+  DO_TEST_F16(independent_wrap_preserves_guarded_sum_bound);
 END_MAIN

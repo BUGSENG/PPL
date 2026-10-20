@@ -46,7 +46,7 @@ void too_fat() {
   throw Deterministic_Timeout();
 }
 
-bool test01() {
+bool relaxed_integer_feasibility_finishes_before_weight_timeout() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -110,7 +110,7 @@ bool test01() {
   }
 }
 
-bool test02() {
+bool strict_integer_infeasibility_reaches_weight_timeout() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -174,7 +174,7 @@ bool test02() {
   }
 }
 
-bool test03() {
+bool projected_integer_infeasibility_reaches_weight_timeout() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -193,7 +193,7 @@ bool test03() {
 
   try {
     Weightwatch ww(1000000000, too_fat);
-    // Polyhedron ph is the projection of the polyehdron of test01
+    // Polyhedron ph is the projection of the polyehdron of relaxed_integer_feasibility_finishes_before_weight_timeout
     // onto a lower dimensional space: the performance issue of previous
     // test does not depend on high dimension vector space.
     const bool contains = ph.contains_integer_point();
@@ -237,7 +237,7 @@ delta_is_invalid(unsigned long unscaled, unsigned scale) {
   }
 }
 
-bool test04() {
+bool weight_delta_conversion_matches_exact_shift_arithmetic() {
   typedef Weightwatch_Traits::Delta Delta;
   const unsigned width = std::numeric_limits<Delta>::digits;
   const Delta maximum = std::numeric_limits<Delta>::max();
@@ -261,7 +261,7 @@ bool test04() {
     && delta_equals(unscaled_maximum, scale, maximum - (factor - 1));
 }
 
-bool test05() {
+bool reject_weight_delta_shift_beyond_width() {
   const unsigned width
     = std::numeric_limits<Weightwatch_Traits::Delta>::digits;
   return delta_is_invalid(1, width)
@@ -269,7 +269,7 @@ bool test05() {
     && delta_is_invalid(1, std::numeric_limits<unsigned>::max());
 }
 
-bool test06() {
+bool reject_weight_delta_multiplication_overflow() {
   const unsigned width
     = std::numeric_limits<Weightwatch_Traits::Delta>::digits;
   const unsigned unscaled_width = std::numeric_limits<unsigned long>::digits;
@@ -361,7 +361,7 @@ private:
   long saved_countdown;
 };
 
-bool test07() {
+bool virtual_watcher_handlers_release_allocated_storage() {
   // Both virtual deleting destructors must reach the replacement deallocator;
   // otherwise an allocation-balance test would not observe handler ownership.
   namespace Watchdog = Parma_Polyhedra_Library::Implementation::Watchdog;
@@ -454,19 +454,19 @@ constructor_failure(Constructor_Failure failure) {
     && Test_Allocation::outstanding == before + 1;
 }
 
-bool test08() {
+bool invalid_deadline_constructor_preserves_ownership() {
   const bool function = constructor_failure<0, true>(INVALID_DEADLINE);
   const bool flag = constructor_failure<1, false>(INVALID_DEADLINE);
   return function && flag;
 }
 
-bool test09() {
+bool handler_allocation_failure_preserves_watcher_state() {
   const bool function = constructor_failure<2, true>(HANDLER_ALLOCATION);
   const bool flag = constructor_failure<3, false>(HANDLER_ALLOCATION);
   return function && flag;
 }
 
-bool test10() {
+bool pending_allocation_failure_preserves_watcher_state() {
   const bool function = constructor_failure<4, true>(PENDING_ALLOCATION);
   const bool flag = constructor_failure<5, false>(PENDING_ALLOCATION);
   return function && flag;
@@ -523,19 +523,19 @@ second_insertion_failure(bool expire) {
     && Test_Allocation::outstanding == before + 1;
 }
 
-bool test11() {
+bool failed_second_insertion_preserves_expiring_watcher() {
   const bool function = second_insertion_failure<6, true>(true);
   const bool flag = second_insertion_failure<7, false>(true);
   return function && flag;
 }
 
-bool test12() {
+bool failed_second_insertion_preserves_unexpired_watcher() {
   const bool function = second_insertion_failure<8, true>(false);
   const bool flag = second_insertion_failure<9, false>(false);
   return function && flag;
 }
 
-bool test13() {
+bool threshold_conversion_failure_preserves_watcher_state() {
   const bool function = constructor_failure<10, true>(THRESHOLD_CONVERSION);
   const bool flag = constructor_failure<11, false>(THRESHOLD_CONVERSION);
   return function && flag;
@@ -544,17 +544,17 @@ bool test13() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F32(test01);
-  DO_TEST_F32(test02);
-  DO_TEST_F32(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
+  DO_TEST_F32(relaxed_integer_feasibility_finishes_before_weight_timeout);
+  DO_TEST_F32(strict_integer_infeasibility_reaches_weight_timeout);
+  DO_TEST_F32(projected_integer_infeasibility_reaches_weight_timeout);
+  DO_TEST(weight_delta_conversion_matches_exact_shift_arithmetic);
+  DO_TEST(reject_weight_delta_shift_beyond_width);
+  DO_TEST(reject_weight_delta_multiplication_overflow);
+  DO_TEST(virtual_watcher_handlers_release_allocated_storage);
+  DO_TEST(invalid_deadline_constructor_preserves_ownership);
+  DO_TEST(handler_allocation_failure_preserves_watcher_state);
+  DO_TEST(pending_allocation_failure_preserves_watcher_state);
+  DO_TEST(failed_second_insertion_preserves_expiring_watcher);
+  DO_TEST(failed_second_insertion_preserves_unexpired_watcher);
+  DO_TEST(threshold_conversion_failure_preserves_watcher_state);
 END_MAIN

@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+print_constraint_relation_nothing() {
   Poly_Con_Relation rel = Poly_Con_Relation::nothing();
   std::stringstream s;
   using namespace IO_Operators;
@@ -36,7 +36,7 @@ test01() {
 }
 
 bool
-test02() {
+print_constraint_relation_disjoint() {
   Poly_Con_Relation rel = Poly_Con_Relation::is_disjoint();
   std::stringstream s;
   using namespace IO_Operators;
@@ -46,7 +46,7 @@ test02() {
 }
 
 bool
-test03() {
+print_constraint_relation_strict_intersection() {
   Poly_Con_Relation rel = Poly_Con_Relation::strictly_intersects();
   std::stringstream s;
   using namespace IO_Operators;
@@ -56,7 +56,7 @@ test03() {
 }
 
 bool
-test04() {
+print_constraint_relation_inclusion() {
   Poly_Con_Relation rel = Poly_Con_Relation::is_included();
   std::stringstream s;
   using namespace IO_Operators;
@@ -66,7 +66,7 @@ test04() {
 }
 
 bool
-test05() {
+print_constraint_relation_saturation() {
   Poly_Con_Relation rel = Poly_Con_Relation::saturates();
   std::stringstream s;
   using namespace IO_Operators;
@@ -76,7 +76,7 @@ test05() {
 }
 
 bool
-test06() {
+print_generator_relation_nothing() {
   Poly_Gen_Relation rel = Poly_Gen_Relation::nothing();
   std::stringstream s;
   using namespace IO_Operators;
@@ -86,7 +86,7 @@ test06() {
 }
 
 bool
-test07() {
+print_generator_relation_subsumption() {
   Poly_Gen_Relation rel = Poly_Gen_Relation::subsumes();
   std::stringstream s;
   using namespace IO_Operators;
@@ -368,13 +368,13 @@ bool equal_grids_have_semantic_hashes() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
+  DO_TEST(print_constraint_relation_nothing);
+  DO_TEST(print_constraint_relation_disjoint);
+  DO_TEST(print_constraint_relation_strict_intersection);
+  DO_TEST(print_constraint_relation_inclusion);
+  DO_TEST(print_constraint_relation_saturation);
+  DO_TEST(print_generator_relation_nothing);
+  DO_TEST(print_generator_relation_subsumption);
   DO_TEST(constraint_relation_assertion_set_table);
   DO_TEST(generator_relation_assertion_set_table);
   DO_TEST(named_relation_and_valid_enum_presentations);

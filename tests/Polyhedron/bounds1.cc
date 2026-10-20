@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+constants_and_empty_sets_are_bounded() {
   Variable A(0);
 
   C_Polyhedron ph1;
@@ -40,7 +40,7 @@ test01() {
 }
 
 bool
-test02() {
+positive_coordinate_sum_has_only_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -297,8 +297,8 @@ strict_face_first_directional_bounds() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(constants_and_empty_sets_are_bounded);
+  DO_TEST(positive_coordinate_sum_has_only_lower_bound);
   DO_TEST(affine_line_bounds);
   DO_TEST(single_ray_bounds);
   DO_TEST(opposed_ray_bounds);

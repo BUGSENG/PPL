@@ -26,7 +26,7 @@ using namespace IO_Operators;
 namespace {
 
 bool
-test01() {
+print_point_ray_and_line_generators() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -47,7 +47,7 @@ test01() {
 }
 
 bool
-test02() {
+print_empty_generator_system_as_false() {
   C_Polyhedron ph(3, EMPTY);
 
   Generator_System gs = ph.generators();
@@ -61,7 +61,7 @@ test02() {
 }
 
 bool
-test03() {
+print_generator_expression_and_rational_divisor() {
   Variable A(0);
   Variable B(1);
 
@@ -82,7 +82,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(print_point_ray_and_line_generators);
+  DO_TEST(print_empty_generator_system_as_false);
+  DO_TEST(print_generator_expression_and_rational_divisor);
 END_MAIN

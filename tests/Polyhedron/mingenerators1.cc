@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+minimized_generators_remove_redundant_halfplane_directions() {
   Variable A(0);
   Variable B(1);
 
@@ -57,7 +57,7 @@ test01() {
 }
 
 bool
-test02() {
+minimized_generator_export_preserves_empty() {
   C_Polyhedron ph1(2, EMPTY);
 
   print_generators(ph1, "*** ph1 ***");
@@ -79,6 +79,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(minimized_generators_remove_redundant_halfplane_directions);
+  DO_TEST(minimized_generator_export_preserves_empty);
 END_MAIN

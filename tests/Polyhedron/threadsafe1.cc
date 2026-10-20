@@ -43,23 +43,23 @@ compute_image(C_Polyhedron* ph) {
 }
 
 void
-test01_aux(C_Polyhedron* ph) {
+concurrent_manual_thread_initialization_preserves_polyhedra_aux(C_Polyhedron* ph) {
   // Perform thread initialization (and finalization on exit).
   Parma_Polyhedra_Library::Thread_Init thread_init;
   compute_image(ph);
 }
 
 bool
-test01() {
+concurrent_manual_thread_initialization_preserves_polyhedra() {
   C_Polyhedron ph1 = build_polyhedron();
   C_Polyhedron ph2(ph1);
   C_Polyhedron ph3(ph1);
   C_Polyhedron ph4(ph1);
 
-  std::thread t1(test01_aux, &ph1);
-  std::thread t2(test01_aux, &ph2);
-  std::thread t3(test01_aux, &ph3);
-  std::thread t4(test01_aux, &ph4);
+  std::thread t1(concurrent_manual_thread_initialization_preserves_polyhedra_aux, &ph1);
+  std::thread t2(concurrent_manual_thread_initialization_preserves_polyhedra_aux, &ph2);
+  std::thread t3(concurrent_manual_thread_initialization_preserves_polyhedra_aux, &ph3);
+  std::thread t4(concurrent_manual_thread_initialization_preserves_polyhedra_aux, &ph4);
   t1.join();
   t2.join();
   t3.join();
@@ -68,9 +68,9 @@ test01() {
   return ok;
 }
 
-// Same as test01, but using make_threadable helper.
+// Same as concurrent_manual_thread_initialization_preserves_polyhedra, but using make_threadable helper.
 bool
-test02() {
+concurrent_make_threadable_preserves_polyhedra() {
   C_Polyhedron ph1 = build_polyhedron();
   C_Polyhedron ph2(ph1);
   C_Polyhedron ph3(ph1);
@@ -92,7 +92,7 @@ test02() {
 
 // Another thread's work must not change the calling thread's weight.
 bool
-test03() {
+weight_accounting_is_thread_local() {
   const Weightwatch_Traits::Threshold before = Weightwatch_Traits::get();
   std::future<bool> worker = std::async(std::launch::async, []() {
     Thread_Init thread_init;
@@ -129,7 +129,7 @@ private:
 
 // An assertion in another thread must not suppress ordinary accounting.
 bool
-test04() {
+assertion_guard_is_thread_local() {
   std::promise<void> entered;
   std::future<void> ready = entered.get_future();
   std::promise<void> release;
@@ -161,7 +161,7 @@ test04() {
 
 // Nested assertion guards and exception unwinding must restore accounting.
 bool
-test05() {
+nested_assertion_unwinding_restores_weight_accounting() {
   const Weightwatch_Traits::Threshold before = Weightwatch_Traits::get();
   bool ok = !In_Assert::asserting();
   {
@@ -198,13 +198,13 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(concurrent_manual_thread_initialization_preserves_polyhedra);
+  DO_TEST(concurrent_make_threadable_preserves_polyhedra);
 #if !defined(NDEBUG) || !PPL_PROFILE_ADD_WEIGHT
-  DO_TEST(test03);
+  DO_TEST(weight_accounting_is_thread_local);
 #endif
 #ifndef NDEBUG
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(assertion_guard_is_thread_local);
+  DO_TEST(nested_assertion_unwinding_restores_weight_accounting);
 #endif
 END_MAIN

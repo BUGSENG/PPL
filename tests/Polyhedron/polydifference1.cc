@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+triangle_difference_keeps_lower_trapezoid() {
   Variable x(0);
   Variable y(1);
 
@@ -72,7 +72,7 @@ test01() {
 }
 
 bool
-test02() {
+zero_dimensional_universe_minus_itself_is_empty() {
   C_Polyhedron ph1;
   C_Polyhedron ph2;
 
@@ -93,7 +93,7 @@ test02() {
 }
 
 bool
-test03() {
+segment_minus_universe_is_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -123,7 +123,7 @@ test03() {
 }
 
 bool
-test04() {
+closed_interval_minus_interior_point_keeps_convex_hull() {
   Variable A(0);
 
   C_Polyhedron ph1(1);
@@ -147,7 +147,7 @@ test04() {
 }
 
 bool
-test05() {
+empty_minus_diagonal_line_is_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -170,7 +170,7 @@ test05() {
 }
 
 bool
-test06() {
+affine_line_minus_empty_is_unchanged() {
   Variable A(0);
   Variable B(1);
 
@@ -195,10 +195,10 @@ test06() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(triangle_difference_keeps_lower_trapezoid);
+  DO_TEST(zero_dimensional_universe_minus_itself_is_empty);
+  DO_TEST(segment_minus_universe_is_empty);
+  DO_TEST(closed_interval_minus_interior_point_keeps_convex_hull);
+  DO_TEST(empty_minus_diagonal_line_is_empty);
+  DO_TEST(affine_line_minus_empty_is_unchanged);
 END_MAIN

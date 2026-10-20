@@ -28,7 +28,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+widening_strict_sloping_bounds_keeps_closed_lower_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -58,7 +58,7 @@ test01() {
 }
 
 bool
-test02() {
+widening_nnc_three_dimensional_rays_keeps_open_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -97,7 +97,7 @@ test02() {
 }
 
 Generator_System
-aux1_test03(const Coefficient& half_side) {
+aux1_widening_rotating_planar_chain_stabilizes_at_universe(const Coefficient& half_side) {
   // Square.
   Variable A(0);
   Variable B(1);
@@ -110,7 +110,7 @@ aux1_test03(const Coefficient& half_side) {
 }
 
 Generator_System
-aux2_test03(const Coefficient& half_diagonal) {
+aux2_widening_rotating_planar_chain_stabilizes_at_universe(const Coefficient& half_diagonal) {
   // Rhombus.
   Variable A(0);
   Variable B(1);
@@ -123,7 +123,7 @@ aux2_test03(const Coefficient& half_diagonal) {
 }
 
 C_Polyhedron
-aux3_test03(unsigned n) {
+aux3_widening_rotating_planar_chain_stabilizes_at_universe(unsigned n) {
 
   Coefficient half_diagonal = 2;
   for (unsigned i = n / 8; i-- > 0; ) {
@@ -134,15 +134,15 @@ aux3_test03(unsigned n) {
   Generator_System gs;
   if (n % 8 < 4) {
     half_side /= 2;
-    gs = aux1_test03(half_side);
-    Generator_System gs2 = aux2_test03(half_diagonal);
+    gs = aux1_widening_rotating_planar_chain_stabilizes_at_universe(half_side);
+    Generator_System gs2 = aux2_widening_rotating_planar_chain_stabilizes_at_universe(half_diagonal);
     Generator_System::const_iterator gi = gs2.begin();
     for (int i = n % 8; i-- > 0; )
       gs.insert(*gi++);
   }
   else {
-    gs = aux2_test03(half_diagonal);
-    Generator_System gs2 = aux1_test03(half_side);
+    gs = aux2_widening_rotating_planar_chain_stabilizes_at_universe(half_diagonal);
+    Generator_System gs2 = aux1_widening_rotating_planar_chain_stabilizes_at_universe(half_side);
     Generator_System::const_iterator gi = gs2.begin();
     for (int i = n % 8 - 4; i-- > 0; )
       gs.insert(*gi++);
@@ -153,20 +153,20 @@ aux3_test03(unsigned n) {
 }
 
 bool
-test03() {
+widening_rotating_planar_chain_stabilizes_at_universe() {
   // Chain condition for widenings:
   // for each increasing chain of descriptions p_0, p_1, ..., p_i, ...,
   // the sequence q_0, q_1, ..., q_i, ... defined by q_0 = p_0 and
   // for each i >= 1, q_i = q_{i-1} \nabla p_i is ultimately stationary.
 
   // Initialization: set q_0.
-  C_Polyhedron q_i_minus_1 = aux3_test03(0);
+  C_Polyhedron q_i_minus_1 = aux3_widening_rotating_planar_chain_stabilizes_at_universe(0);
 
   for (unsigned i = 1; i <= 100; ++i) {
     print_generators(q_i_minus_1.generators(),
                      "*** Result of the previous iteration ***");
 
-    C_Polyhedron p_i = aux3_test03(i);
+    C_Polyhedron p_i = aux3_widening_rotating_planar_chain_stabilizes_at_universe(i);
     print_generators(p_i.generators(), "*** New stuff ***");
 
     C_Polyhedron q_i = q_i_minus_1;
@@ -194,7 +194,7 @@ test03() {
 }
 
 Generator_System
-aux1_test04() {
+aux1_widening_alternate_rotating_chain_stabilizes_at_universe() {
   Variable A(0);
   Variable B(1);
   Generator_System new_gs;
@@ -206,7 +206,7 @@ aux1_test04() {
 }
 
 Generator
-aux2_test04(const Generator& p1, const Generator& p2, unsigned magic_number) {
+aux2_widening_alternate_rotating_chain_stabilizes_at_universe(const Generator& p1, const Generator& p2, unsigned magic_number) {
   // Splitting segment.
   Linear_Expression expr1(p1.expression());
   Linear_Expression expr2(p2.expression());
@@ -224,7 +224,7 @@ aux2_test04(const Generator& p1, const Generator& p2, unsigned magic_number) {
 }
 
 Generator_System
-aux3_test04(const Generator_System& gs, unsigned magic_number) {
+aux3_widening_alternate_rotating_chain_stabilizes_at_universe(const Generator_System& gs, unsigned magic_number) {
   // Double generators.
   Generator_System new_gs;
   Generator_System::const_iterator i = gs.begin();
@@ -234,11 +234,11 @@ aux3_test04(const Generator_System& gs, unsigned magic_number) {
     new_gs.insert(g);
     ++i;
     if (i != gs_end)
-      new_gs.insert(aux2_test04(g, *i, magic_number));
+      new_gs.insert(aux2_widening_alternate_rotating_chain_stabilizes_at_universe(g, *i, magic_number));
     else {
       // Split the last segment.
       Generator_System::const_iterator gs_begin = gs.begin();
-      new_gs.insert(aux2_test04(g, *gs_begin, magic_number));
+      new_gs.insert(aux2_widening_alternate_rotating_chain_stabilizes_at_universe(g, *gs_begin, magic_number));
       break;
     }
   }
@@ -246,24 +246,24 @@ aux3_test04(const Generator_System& gs, unsigned magic_number) {
 }
 
 C_Polyhedron
-aux4_test04(unsigned n) {
+aux4_widening_alternate_rotating_chain_stabilizes_at_universe(unsigned n) {
 
   unsigned needed_vertices = n + 4;
 
   unsigned magic_number = 1;
   unsigned magic_factor = 4;
-  Generator_System gs = aux1_test04();
+  Generator_System gs = aux1_widening_alternate_rotating_chain_stabilizes_at_universe();
   unsigned gs_vertices = 4;
 
   while (gs_vertices * 2 <= needed_vertices) {
     magic_number *= magic_factor;
-    gs = aux3_test04(gs, magic_number);
+    gs = aux3_widening_alternate_rotating_chain_stabilizes_at_universe(gs, magic_number);
     gs_vertices *= 2;
   }
 
   if (gs_vertices < needed_vertices) {
     magic_number *= magic_factor;
-    Generator_System gs2 = aux3_test04(gs, magic_number);
+    Generator_System gs2 = aux3_widening_alternate_rotating_chain_stabilizes_at_universe(gs, magic_number);
     Generator_System::const_iterator gs2_i = gs2.begin();
     for ( ; gs_vertices < needed_vertices; ++gs_vertices) {
       // Skip the even indexed vertices of gs2.
@@ -278,20 +278,20 @@ aux4_test04(unsigned n) {
 }
 
 bool
-test04() {
+widening_alternate_rotating_chain_stabilizes_at_universe() {
   // Chain condition for widenings:
   // for each increasing chain of descriptions p_0, p_1, ..., p_i, ...,
   // the sequence q_0, q_1, ..., q_i, ... defined by q_0 = p_0 and
   // for each i >= 1, q_i = q_{i-1} \nabla p_i is ultimately stationary.
 
   // Initialization: set q_0.
-  C_Polyhedron q_i_minus_1 = aux4_test04(0);
+  C_Polyhedron q_i_minus_1 = aux4_widening_alternate_rotating_chain_stabilizes_at_universe(0);
 
   for (unsigned i = 1; i <= 100; ++i) {
     print_generators(q_i_minus_1.generators(),
                      "*** Result of the previous iteration ***");
 
-    C_Polyhedron p_i = aux4_test04(i);
+    C_Polyhedron p_i = aux4_widening_alternate_rotating_chain_stabilizes_at_universe(i);
     print_generators(p_i.generators(), "*** New stuff ***");
 
     C_Polyhedron q_i = q_i_minus_1;
@@ -319,7 +319,7 @@ test04() {
 }
 
 Generator_System
-aux1_test05() {
+aux1_widening_spatial_chain_retains_coordinate_order() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -333,7 +333,7 @@ aux1_test05() {
 }
 
 Generator
-aux2_test05(const Generator& r1, const Generator& r2, unsigned magic_number) {
+aux2_widening_spatial_chain_retains_coordinate_order(const Generator& r1, const Generator& r2, unsigned magic_number) {
   // Splitting facet.
   //  Variable A(0);
   //  Variable B(1);
@@ -349,7 +349,7 @@ aux2_test05(const Generator& r1, const Generator& r2, unsigned magic_number) {
 }
 
 Generator_System
-aux3_test05(const Generator_System& gs, unsigned magic_number) {
+aux3_widening_spatial_chain_retains_coordinate_order(const Generator_System& gs, unsigned magic_number) {
   // Double generators.
   Generator_System new_gs;
   Generator_System::const_iterator i = gs.begin();
@@ -359,11 +359,11 @@ aux3_test05(const Generator_System& gs, unsigned magic_number) {
     new_gs.insert(g);
     ++i;
     if (i != gs_end)
-      new_gs.insert(aux2_test05(g, *i, magic_number));
+      new_gs.insert(aux2_widening_spatial_chain_retains_coordinate_order(g, *i, magic_number));
     else {
       // Split the last facet.
       Generator_System::const_iterator gs_begin = gs.begin();
-      new_gs.insert(aux2_test05(g, *gs_begin, magic_number));
+      new_gs.insert(aux2_widening_spatial_chain_retains_coordinate_order(g, *gs_begin, magic_number));
       break;
     }
   }
@@ -371,22 +371,22 @@ aux3_test05(const Generator_System& gs, unsigned magic_number) {
 }
 
 C_Polyhedron
-aux4_test05(unsigned n) {
+aux4_widening_spatial_chain_retains_coordinate_order(unsigned n) {
   unsigned needed_facets = n + 4;
   unsigned magic_number = 1;
   unsigned magic_factor = 4;
-  Generator_System gs = aux1_test05();
+  Generator_System gs = aux1_widening_spatial_chain_retains_coordinate_order();
   unsigned gs_facets = 4;
 
   while (gs_facets * 2 <= needed_facets) {
     magic_number *= magic_factor;
-    gs = aux3_test05(gs, magic_number);
+    gs = aux3_widening_spatial_chain_retains_coordinate_order(gs, magic_number);
     gs_facets *= 2;
   }
 
   if (gs_facets < needed_facets) {
     magic_number *= magic_factor;
-    Generator_System gs2 = aux3_test05(gs, magic_number);
+    Generator_System gs2 = aux3_widening_spatial_chain_retains_coordinate_order(gs, magic_number);
     Generator_System::const_iterator gs2_i = gs2.begin();
     for ( ; gs_facets < needed_facets; ++gs_facets) {
       // Skip the even indexed facets of gs2.
@@ -401,7 +401,7 @@ aux4_test05(unsigned n) {
 }
 
 bool
-test05() {
+widening_spatial_chain_retains_coordinate_order() {
   // Chain condition for widenings:
   // for each increasing chain of descriptions p_0, p_1, ..., p_i, ...,
   // the sequence q_0, q_1, ..., q_i, ... defined by q_0 = p_0 and
@@ -411,12 +411,12 @@ test05() {
   Variable C(2);
 
   // Initialization: set q_0.
-  C_Polyhedron q_i_minus_1 = aux4_test05(0);
+  C_Polyhedron q_i_minus_1 = aux4_widening_spatial_chain_retains_coordinate_order(0);
 
   for (unsigned i = 1; i <= 100; ++i) {
     print_generators(q_i_minus_1, "*** Result of the previous iteration ***");
 
-    C_Polyhedron p_i = aux4_test05(i);
+    C_Polyhedron p_i = aux4_widening_spatial_chain_retains_coordinate_order(i);
     print_generators(p_i, "*** New stuff ***");
 
     C_Polyhedron q_i = q_i_minus_1;
@@ -443,7 +443,7 @@ test05() {
 }
 
 bool
-test06() {
+widening_finite_vertices_with_rotating_ray() {
   Variable A(0);
   Variable B(1);
 
@@ -478,7 +478,7 @@ test06() {
 }
 
 bool
-test07() {
+widening_opposed_rays_retains_sloping_halfspace() {
   Variable A(0);
   Variable B(1);
 
@@ -513,7 +513,7 @@ test07() {
 }
 
 bool
-test08() {
+widening_rational_evolution_vertex_and_rays() {
   Variable A(0);
   Variable B(1);
 
@@ -562,7 +562,7 @@ test08() {
 }
 
 bool
-test09() {
+widening_closure_vertices_gives_open_horizontal_strip() {
   Variable A(0);
   Variable B(1);
 
@@ -598,7 +598,7 @@ test09() {
 }
 
 bool
-test10() {
+widening_lost_boundary_point_adds_downward_ray() {
   Variable A(0);
   Variable B(1);
 
@@ -871,16 +871,16 @@ certificate_equal_profiles_do_not_certify_growth() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST_F8(test04);
-  DO_TEST_F8(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST_F8(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
+  DO_TEST(widening_strict_sloping_bounds_keeps_closed_lower_bound);
+  DO_TEST(widening_nnc_three_dimensional_rays_keeps_open_coordinate);
+  DO_TEST(widening_rotating_planar_chain_stabilizes_at_universe);
+  DO_TEST_F8(widening_alternate_rotating_chain_stabilizes_at_universe);
+  DO_TEST_F8(widening_spatial_chain_retains_coordinate_order);
+  DO_TEST(widening_finite_vertices_with_rotating_ray);
+  DO_TEST(widening_opposed_rays_retains_sloping_halfspace);
+  DO_TEST_F8(widening_rational_evolution_vertex_and_rays);
+  DO_TEST(widening_closure_vertices_gives_open_horizontal_strip);
+  DO_TEST(widening_lost_boundary_point_adds_downward_ray);
   DO_TEST(certificate_literal_component_order_matrix);
   DO_TEST(certificate_comparator_orders_distinct_component_profiles);
   DO_TEST(certificate_default_and_zero_dimensional_copy);

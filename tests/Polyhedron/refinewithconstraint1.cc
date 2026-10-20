@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+closed_refinement_relaxes_imported_nnc_strict_bounds() {
   Variable A(0);
   Variable B(1);
 
@@ -53,7 +53,7 @@ test01() {
 }
 
 bool
-test02() {
+equality_refinement_preserves_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -73,7 +73,7 @@ test02() {
 }
 
 bool
-test03() {
+closed_refinement_relaxes_new_strict_coordinate_bound() {
   Variable A(0);
   Variable B(1);
 
@@ -101,7 +101,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(closed_refinement_relaxes_imported_nnc_strict_bounds);
+  DO_TEST(equality_refinement_preserves_empty);
+  DO_TEST(closed_refinement_relaxes_new_strict_coordinate_bound);
 END_MAIN

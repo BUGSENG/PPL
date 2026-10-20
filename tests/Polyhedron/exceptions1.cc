@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+reject_point_with_zero_denominator() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -46,7 +46,7 @@ test01() {
 }
 
 bool
-test02() {
+reject_affine_image_zero_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -75,7 +75,7 @@ test02() {
 
 
 bool
-test03() {
+reject_hull_between_zero_and_positive_dimensions() {
   Variable x(0);
   Variable y(1);
 
@@ -99,7 +99,7 @@ test03() {
 }
 
 bool
-test04() {
+reject_generator_system_without_point() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -124,7 +124,7 @@ test04() {
 }
 
 bool
-test05() {
+reject_removing_previously_removed_coordinate() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -157,7 +157,7 @@ test05() {
 }
 
 bool
-test06() {
+reject_affine_image_target_out_of_range() {
   Variable x(0);
   Variable y(1);
 
@@ -181,7 +181,7 @@ test06() {
 }
 
 bool
-test07() {
+reject_affine_image_expression_out_of_range() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -207,7 +207,7 @@ test07() {
 }
 
 bool
-test08() {
+reject_affine_preimage_zero_denominator() {
   Variable x(0);
   Variable y(1);
 
@@ -232,7 +232,7 @@ test08() {
 }
 
 bool
-test09() {
+reject_affine_preimage_target_out_of_range() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -260,7 +260,7 @@ test09() {
 }
 
 bool
-test10() {
+reject_affine_preimage_expression_out_of_range() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -288,7 +288,7 @@ test10() {
 }
 
 bool
-test11() {
+reject_intersection_between_two_and_three_dimensions() {
   Variable x(0);
   Variable y(1);
 
@@ -313,7 +313,7 @@ test11() {
 }
 
 bool
-test12() {
+reject_intersection_between_seven_and_fifteen_dimensions() {
   C_Polyhedron ph1(7);
 
   C_Polyhedron ph2(15);
@@ -334,7 +334,7 @@ test12() {
 }
 
 bool
-test13() {
+reject_generator_system_beyond_ambient_dimension() {
   Variable w(4);
 
   C_Polyhedron ph(2, EMPTY);
@@ -358,7 +358,7 @@ test13() {
 }
 
 bool
-test14() {
+reject_higher_dimension_removal_that_increases_dimension() {
   C_Polyhedron ph(5);
 
   try {
@@ -377,7 +377,7 @@ test14() {
 }
 
 bool
-test15() {
+reject_inequality_system_beyond_ambient_dimension() {
   Variable x(0);
   Variable y(1);
 
@@ -402,7 +402,7 @@ test15() {
 }
 
 bool
-test16() {
+reject_single_constraint_beyond_ambient_dimension() {
   Variable y(1);
 
   C_Polyhedron ph(1);
@@ -424,7 +424,7 @@ test16() {
 }
 
 bool
-test17() {
+reject_equality_system_beyond_ambient_dimension() {
   Variable x(0);
   Variable y(1);
 
@@ -449,7 +449,7 @@ test17() {
 }
 
 bool
-test18() {
+reject_hull_of_generator_polyhedra_with_different_dimensions() {
   Variable x(0);
   Variable y(1);
 
@@ -481,7 +481,7 @@ test18() {
 }
 
 bool
-test19() {
+reject_point_beyond_ambient_dimension() {
   Variable x(0);
   Variable y(1);
 
@@ -503,7 +503,7 @@ test19() {
 }
 
 bool
-test20() {
+reject_line_system_beyond_ambient_dimension() {
   Variable x(0);
   Variable y(1);
 
@@ -529,7 +529,7 @@ test20() {
 }
 
 bool
-test21() {
+reject_constraint_relation_beyond_ambient_dimension() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -556,7 +556,7 @@ test21() {
 }
 
 bool
-test22() {
+reject_generator_relation_beyond_ambient_dimension() {
   Variable z(2);
 
   C_Polyhedron ph(2);
@@ -579,7 +579,7 @@ test22() {
 }
 
 bool
-test23() {
+reject_h79_widening_dimension_mismatch() {
   C_Polyhedron ph1(5);
   C_Polyhedron ph2(10);
 
@@ -600,7 +600,7 @@ test23() {
 }
 
 bool
-test24() {
+reject_limited_h79_input_dimension_mismatch() {
   Variable y(1);
 
   C_Polyhedron ph1(1);
@@ -626,7 +626,7 @@ test24() {
 }
 
 bool
-test25() {
+reject_limited_h79_limit_dimension_mismatch() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -661,7 +661,7 @@ test25() {
 }
 
 bool
-test26() {
+reject_contains_dimension_mismatch() {
   Variable x(0);
   Variable y(1);
 
@@ -687,7 +687,7 @@ test26() {
 }
 
 bool
-test27() {
+reject_single_generator_beyond_ambient_dimension() {
   Variable x(0);
 
   C_Polyhedron ph(2, EMPTY);
@@ -710,7 +710,7 @@ test27() {
 }
 
 bool
-test28() {
+reject_ray_only_system_for_empty_polyhedron() {
   Variable x(0);
   Variable y(1);
 
@@ -735,7 +735,7 @@ test28() {
 }
 
 bool
-test29() {
+reject_line_only_system_for_empty_polyhedron() {
   Variable x(0);
   Variable y(1);
 
@@ -761,7 +761,7 @@ test29() {
 }
 
 bool
-test30() {
+reject_difference_dimension_mismatch() {
 
   C_Polyhedron ph1(3);
   C_Polyhedron ph2(5);
@@ -782,7 +782,7 @@ test30() {
 }
 
 bool
-test31() {
+reject_time_elapse_dimension_mismatch() {
   C_Polyhedron ph1(3);
   C_Polyhedron ph2(8);
 
@@ -802,7 +802,7 @@ test31() {
 }
 
 bool
-test32() {
+reject_const_generator_system_without_point() {
   Variable A(0);
   Variable B(1);
 
@@ -831,7 +831,7 @@ test32() {
 }
 
 bool
-test33() {
+reject_single_ray_for_empty_polyhedron() {
   Variable A(0);
 
   C_Polyhedron ph1(2, EMPTY);
@@ -854,7 +854,7 @@ test33() {
 }
 
 bool
-test34() {
+reject_bound_query_expression_beyond_ambient_dimension() {
   Variable A(0);
   Variable B(1);
 
@@ -879,7 +879,7 @@ test34() {
 }
 
 bool
-test35() {
+reject_mixed_direction_system_for_empty_polyhedron() {
   Variable A(0);
   Variable B(1);
 
@@ -908,7 +908,7 @@ test35() {
 }
 
 bool
-test36() {
+reject_positive_ray_system_for_empty_polyhedron() {
   Variable A(0);
   Variable B(1);
 
@@ -937,7 +937,7 @@ test36() {
 }
 
 bool
-test37() {
+reject_bhrz_widening_dimension_mismatch() {
   C_Polyhedron ph1(5);
   C_Polyhedron ph2(10);
 
@@ -958,7 +958,7 @@ test37() {
 }
 
 bool
-test38() {
+reject_generalized_affine_image_zero_denominator() {
   Variable A(0);
   Variable B(1);
 
@@ -983,7 +983,7 @@ test38() {
 }
 
 bool
-test39() {
+reject_generalized_affine_image_expression_out_of_range() {
   Variable A(0);
   Variable B(1);
 
@@ -1006,7 +1006,7 @@ test39() {
 }
 
 bool
-test40() {
+reject_generalized_affine_image_target_out_of_range() {
   Variable A(0);
   Variable B(1);
 
@@ -1030,7 +1030,7 @@ test40() {
 }
 
 bool
-test41() {
+reject_expression_image_right_side_out_of_range() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -1055,7 +1055,7 @@ test41() {
 }
 
 bool
-test42() {
+reject_expression_image_left_side_out_of_range() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -1080,7 +1080,7 @@ test42() {
 }
 
 bool
-test43() {
+reject_zero_direction_ray() {
   Generator_System gs;
   Linear_Expression e;
   try {
@@ -1099,7 +1099,7 @@ test43() {
 }
 
 bool
-test44() {
+reject_zero_direction_line() {
   Generator_System gs;
   Linear_Expression e;
   try {
@@ -1118,7 +1118,7 @@ test44() {
 }
 
 bool
-test45() {
+reject_generator_coefficient_out_of_range() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -1142,7 +1142,7 @@ test45() {
 }
 
 bool
-test46() {
+reject_line_divisor_query() {
   Variable A(0);
   Variable B(1);
 
@@ -1162,7 +1162,7 @@ test46() {
 }
 
 bool
-test47() {
+reject_constraint_coefficient_out_of_range() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -1186,7 +1186,7 @@ test47() {
 }
 
 bool
-test48() {
+reject_bounded_affine_image_zero_denominator() {
   Variable A(0);
   Variable B(1);
 
@@ -1210,7 +1210,7 @@ test48() {
 }
 
 bool
-test49() {
+reject_bounded_image_lower_expression_out_of_range() {
   Variable A(0);
   Variable B(1);
 
@@ -1234,7 +1234,7 @@ test49() {
 }
 
 bool
-test50() {
+reject_bounded_image_upper_expression_out_of_range() {
   Variable A(0);
   Variable B(1);
 
@@ -1258,7 +1258,7 @@ test50() {
 }
 
 bool
-test51() {
+reject_bounded_image_target_out_of_range() {
   Variable A(0);
   Variable B(1);
 
@@ -1282,7 +1282,7 @@ test51() {
 }
 
 bool
-test52() {
+reject_powerset_disjunct_dimension_mismatch() {
   Variable A(0);
 
   C_Polyhedron ph(1);
@@ -1306,7 +1306,7 @@ test52() {
 }
 
 bool
-test53() {
+reject_refinement_constraint_out_of_range() {
   Variable y(1);
 
   C_Polyhedron ph(1);
@@ -1328,7 +1328,7 @@ test53() {
 }
 
 bool
-test54() {
+reject_refinement_constraint_system_out_of_range() {
   Variable x(0);
   Variable y(1);
 
@@ -1353,7 +1353,7 @@ test54() {
 }
 
 bool
-test55() {
+reject_refinement_congruence_out_of_range() {
   Variable y(1);
 
   C_Polyhedron ph(1);
@@ -1375,7 +1375,7 @@ test55() {
 }
 
 bool
-test56() {
+reject_refinement_congruence_system_out_of_range() {
   Variable x(0);
   Variable y(1);
 
@@ -1402,60 +1402,60 @@ test56() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
-  DO_TEST(test23);
-  DO_TEST(test24);
-  DO_TEST(test25);
-  DO_TEST(test26);
-  DO_TEST(test27);
-  DO_TEST(test28);
-  DO_TEST(test29);
-  DO_TEST(test30);
-  DO_TEST(test31);
-  DO_TEST(test32);
-  DO_TEST(test33);
-  DO_TEST(test34);
-  DO_TEST(test35);
-  DO_TEST(test36);
-  DO_TEST(test37);
-  DO_TEST(test38);
-  DO_TEST(test39);
-  DO_TEST(test40);
-  DO_TEST(test41);
-  DO_TEST(test42);
-  DO_TEST(test43);
-  DO_TEST(test44);
-  DO_TEST(test45);
-  DO_TEST(test46);
-  DO_TEST(test47);
-  DO_TEST(test48);
-  DO_TEST(test49);
-  DO_TEST(test50);
-  DO_TEST(test51);
-  DO_TEST(test52);
-  DO_TEST(test53);
-  DO_TEST(test54);
-  DO_TEST(test55);
-  DO_TEST(test56);
+  DO_TEST(reject_point_with_zero_denominator);
+  DO_TEST(reject_affine_image_zero_denominator);
+  DO_TEST(reject_hull_between_zero_and_positive_dimensions);
+  DO_TEST(reject_generator_system_without_point);
+  DO_TEST(reject_removing_previously_removed_coordinate);
+  DO_TEST(reject_affine_image_target_out_of_range);
+  DO_TEST(reject_affine_image_expression_out_of_range);
+  DO_TEST(reject_affine_preimage_zero_denominator);
+  DO_TEST(reject_affine_preimage_target_out_of_range);
+  DO_TEST(reject_affine_preimage_expression_out_of_range);
+  DO_TEST(reject_intersection_between_two_and_three_dimensions);
+  DO_TEST(reject_intersection_between_seven_and_fifteen_dimensions);
+  DO_TEST(reject_generator_system_beyond_ambient_dimension);
+  DO_TEST(reject_higher_dimension_removal_that_increases_dimension);
+  DO_TEST(reject_inequality_system_beyond_ambient_dimension);
+  DO_TEST(reject_single_constraint_beyond_ambient_dimension);
+  DO_TEST(reject_equality_system_beyond_ambient_dimension);
+  DO_TEST(reject_hull_of_generator_polyhedra_with_different_dimensions);
+  DO_TEST(reject_point_beyond_ambient_dimension);
+  DO_TEST(reject_line_system_beyond_ambient_dimension);
+  DO_TEST(reject_constraint_relation_beyond_ambient_dimension);
+  DO_TEST(reject_generator_relation_beyond_ambient_dimension);
+  DO_TEST(reject_h79_widening_dimension_mismatch);
+  DO_TEST(reject_limited_h79_input_dimension_mismatch);
+  DO_TEST(reject_limited_h79_limit_dimension_mismatch);
+  DO_TEST(reject_contains_dimension_mismatch);
+  DO_TEST(reject_single_generator_beyond_ambient_dimension);
+  DO_TEST(reject_ray_only_system_for_empty_polyhedron);
+  DO_TEST(reject_line_only_system_for_empty_polyhedron);
+  DO_TEST(reject_difference_dimension_mismatch);
+  DO_TEST(reject_time_elapse_dimension_mismatch);
+  DO_TEST(reject_const_generator_system_without_point);
+  DO_TEST(reject_single_ray_for_empty_polyhedron);
+  DO_TEST(reject_bound_query_expression_beyond_ambient_dimension);
+  DO_TEST(reject_mixed_direction_system_for_empty_polyhedron);
+  DO_TEST(reject_positive_ray_system_for_empty_polyhedron);
+  DO_TEST(reject_bhrz_widening_dimension_mismatch);
+  DO_TEST(reject_generalized_affine_image_zero_denominator);
+  DO_TEST(reject_generalized_affine_image_expression_out_of_range);
+  DO_TEST(reject_generalized_affine_image_target_out_of_range);
+  DO_TEST(reject_expression_image_right_side_out_of_range);
+  DO_TEST(reject_expression_image_left_side_out_of_range);
+  DO_TEST(reject_zero_direction_ray);
+  DO_TEST(reject_zero_direction_line);
+  DO_TEST(reject_generator_coefficient_out_of_range);
+  DO_TEST(reject_line_divisor_query);
+  DO_TEST(reject_constraint_coefficient_out_of_range);
+  DO_TEST(reject_bounded_affine_image_zero_denominator);
+  DO_TEST(reject_bounded_image_lower_expression_out_of_range);
+  DO_TEST(reject_bounded_image_upper_expression_out_of_range);
+  DO_TEST(reject_bounded_image_target_out_of_range);
+  DO_TEST(reject_powerset_disjunct_dimension_mismatch);
+  DO_TEST(reject_refinement_constraint_out_of_range);
+  DO_TEST(reject_refinement_constraint_system_out_of_range);
+  DO_TEST(reject_refinement_congruence_out_of_range);
+  DO_TEST(reject_refinement_congruence_system_out_of_range);
 END_MAIN

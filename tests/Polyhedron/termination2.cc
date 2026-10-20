@@ -27,7 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+universal_transition_has_no_termination_proof() {
   C_Polyhedron ph1(2);
   C_Polyhedron ph2(4);
   bool ok1 = !termination_test_MS(ph1) && !termination_test_PR(ph1);
@@ -37,7 +37,7 @@ test01() {
 }
 
 bool
-test02() {
+empty_transition_terminates_vacuously() {
   C_Polyhedron ph1(2, EMPTY);
   C_Polyhedron ph2(4, EMPTY);
   bool ok1 = termination_test_MS(ph1) && termination_test_PR(ph1);
@@ -47,7 +47,7 @@ test02() {
 }
 
 bool
-test03() {
+empty_post_relation_terminates_vacuously() {
   C_Polyhedron ph1(2);
   C_Polyhedron ph2(4, EMPTY);
   bool ok = termination_test_MS_2(ph1, ph2)
@@ -56,7 +56,7 @@ test03() {
 }
 
 bool
-test04() {
+empty_precondition_terminates_vacuously() {
   C_Polyhedron ph1(2, EMPTY);
   C_Polyhedron ph2(4);
   bool ok = termination_test_PR_2(ph1, ph2);
@@ -65,7 +65,7 @@ test04() {
 }
 
 bool
-test05() {
+universal_transition_has_no_ranking_witness() {
   C_Polyhedron ph1(2);
   C_Polyhedron ph2(4);
   Generator witness(point());
@@ -77,7 +77,7 @@ test05() {
 }
 
 bool
-test06() {
+empty_transition_has_ranking_witness() {
   C_Polyhedron ph1(2, EMPTY);
   C_Polyhedron ph2(4, EMPTY);
   Generator witness(point());
@@ -89,7 +89,7 @@ test06() {
 }
 
 bool
-test07() {
+empty_precondition_has_ranking_witness() {
   C_Polyhedron ph1(2, EMPTY);
   C_Polyhedron ph2(4);
   Generator witness(point());
@@ -99,7 +99,7 @@ test07() {
 }
 
 bool
-test08() {
+empty_post_relation_has_ranking_witness() {
   C_Polyhedron ph1(2);
   C_Polyhedron ph2(4, EMPTY);
   Generator witness(point());
@@ -109,7 +109,7 @@ test08() {
 }
 
 bool
-test09() {
+universal_transition_has_empty_ranking_space() {
   C_Polyhedron ph1(2);
   C_Polyhedron ph2(4);
   C_Polyhedron c_mu_space;
@@ -129,7 +129,7 @@ test09() {
 }
 
 bool
-test10() {
+empty_transition_has_universal_ranking_space() {
   C_Polyhedron ph_before(2, EMPTY);
   C_Polyhedron ph_after(4, EMPTY);
   C_Polyhedron c_mu_space;
@@ -208,7 +208,7 @@ check_pr_space(const PH& before, const PH& after,
 }
 
 bool
-test11() {
+strict_half_step_loop_has_positive_ranking_slope() {
   const Variable x(0);
   const Variable old_x(1);
 
@@ -224,7 +224,7 @@ test11() {
 }
 
 bool
-test12() {
+two_counter_updates_have_exact_decrease_inequality() {
   const Variable x(0);
   const Variable y(1);
   const Variable old_x(2);
@@ -252,7 +252,7 @@ test12() {
 }
 
 bool
-test13() {
+unchanged_free_or_fixed_coordinate_controls_ranking_coefficient() {
   const Variable x(0);
   const Variable y(1);
   const Variable old_x(2);
@@ -282,7 +282,7 @@ test13() {
 }
 
 bool
-test14() {
+affine_dependency_allows_negative_ranking_coefficients() {
   const Variable x(0);
   const Variable y(1);
   const Variable old_x(2);
@@ -1200,20 +1200,20 @@ direct_ms_empty_relation_with_line_of_slopes() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
+  DO_TEST(universal_transition_has_no_termination_proof);
+  DO_TEST(empty_transition_terminates_vacuously);
+  DO_TEST(empty_post_relation_terminates_vacuously);
+  DO_TEST(empty_precondition_terminates_vacuously);
+  DO_TEST(universal_transition_has_no_ranking_witness);
+  DO_TEST(empty_transition_has_ranking_witness);
+  DO_TEST(empty_precondition_has_ranking_witness);
+  DO_TEST(empty_post_relation_has_ranking_witness);
+  DO_TEST(universal_transition_has_empty_ranking_space);
+  DO_TEST(empty_transition_has_universal_ranking_space);
+  DO_TEST(strict_half_step_loop_has_positive_ranking_slope);
+  DO_TEST(two_counter_updates_have_exact_decrease_inequality);
+  DO_TEST(unchanged_free_or_fixed_coordinate_controls_ranking_coefficient);
+  DO_TEST(affine_dependency_allows_negative_ranking_coefficients);
   DO_TEST(ms_quasi_closed_spaces);
   DO_TEST(ms_quasi_generator_directions);
   DO_TEST(ms_quasi_open_half_step);

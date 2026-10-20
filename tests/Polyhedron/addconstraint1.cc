@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+import_nonstrict_nnc_constraints_into_closed_polyhedron() {
   Variable A(0);
   Variable B(1);
 
@@ -51,7 +51,7 @@ test01() {
 }
 
 bool
-test02() {
+equality_preserves_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -71,7 +71,7 @@ test02() {
 }
 
 bool
-test03() {
+add_independent_bound_after_redundant_constraint() {
   Variable A(0);
   Variable B(1);
 
@@ -188,9 +188,9 @@ constraint_crop_then_shift_places_retained_coefficient() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(import_nonstrict_nnc_constraints_into_closed_polyhedron);
+  DO_TEST(equality_preserves_empty);
+  DO_TEST(add_independent_bound_after_redundant_constraint);
   DO_TEST(constraint_coefficient_crop_is_not_existential_projection);
   DO_TEST(constraint_crop_retains_strict_boundary_and_rational_equality);
   DO_TEST(constraint_crop_then_shift_places_retained_coefficient);

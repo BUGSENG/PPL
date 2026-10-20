@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+hull_quadrant_with_exterior_vertices() {
   Variable x(0);
   Variable y(1);
 
@@ -64,7 +64,7 @@ test01() {
 }
 
 bool
-test02() {
+hull_from_empty_recovers_diagonal_ray() {
   Variable x(0);
   Variable y(1);
 
@@ -93,7 +93,7 @@ test02() {
 }
 
 bool
-test03() {
+hull_adjacent_squares_to_rectangle() {
   Variable x(0);
   Variable y(1);
 
@@ -128,7 +128,7 @@ test03() {
 }
 
 bool
-aux_test04(C_Polyhedron& ph1, const C_Polyhedron& ph2,
+aux_hull_empty_and_self_alias_combinations(C_Polyhedron& ph1, const C_Polyhedron& ph2,
            // Note intentional call-by-value!
            C_Polyhedron known_result) {
   print_constraints(ph1, "*** ph1 ***");
@@ -142,7 +142,7 @@ aux_test04(C_Polyhedron& ph1, const C_Polyhedron& ph2,
 }
 
 bool
-test04() {
+hull_empty_and_self_alias_combinations() {
   Variable x(0);
   Variable y(1);
 
@@ -160,15 +160,15 @@ test04() {
   C_Polyhedron ph2_3(ph2_1);
   C_Polyhedron ph2_4(ph2_1);
 
-  bool ok = aux_test04(ph1_1, ph2_1, ph1_1)
-    && aux_test04(ph2_2, ph1_2, ph1_2)
-    && aux_test04(ph2_3, ph2_4, ph2_3);
+  bool ok = aux_hull_empty_and_self_alias_combinations(ph1_1, ph2_1, ph1_1)
+    && aux_hull_empty_and_self_alias_combinations(ph2_2, ph1_2, ph1_2)
+    && aux_hull_empty_and_self_alias_combinations(ph2_3, ph2_4, ph2_3);
 
   return ok;
 }
 
 bool
-test05() {
+hull_generator_cone_with_empty_is_unchanged() {
   Variable A(0);
   Variable B(1);
 
@@ -194,7 +194,7 @@ test05() {
 }
 
 bool
-test06() {
+zero_dimensional_universe_hull_is_idempotent() {
   C_Polyhedron ph1;
   C_Polyhedron ph2;
 
@@ -214,7 +214,7 @@ test06() {
 }
 
 bool
-test07() {
+hull_cached_strip_with_vertical_ray_reaches_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -250,7 +250,7 @@ test07() {
 }
 
 bool
-test08() {
+hull_constraint_halfspace_with_empty_is_unchanged() {
   Variable A(0);
   Variable B(1);
 
@@ -273,7 +273,7 @@ test08() {
 }
 
 bool
-test09() {
+zero_dimensional_hull_preserves_universe() {
   C_Polyhedron ph1;
   C_Polyhedron ph2;
 
@@ -292,7 +292,7 @@ test09() {
 }
 
 bool
-test10() {
+copied_pending_constraints_have_equal_hulls() {
   Variable A(0);
   Variable B(1);
 
@@ -322,7 +322,7 @@ test10() {
 }
 
 bool
-test11() {
+copied_pending_generators_have_equal_hulls() {
   Variable A(0);
   Variable B(1);
 
@@ -356,7 +356,7 @@ test11() {
 }
 
 bool
-test12() {
+hull_containing_halfspace_absorbs_quadrant() {
   // Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -383,16 +383,16 @@ test12() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
+  DO_TEST(hull_quadrant_with_exterior_vertices);
+  DO_TEST(hull_from_empty_recovers_diagonal_ray);
+  DO_TEST(hull_adjacent_squares_to_rectangle);
+  DO_TEST(hull_empty_and_self_alias_combinations);
+  DO_TEST(hull_generator_cone_with_empty_is_unchanged);
+  DO_TEST(zero_dimensional_universe_hull_is_idempotent);
+  DO_TEST(hull_cached_strip_with_vertical_ray_reaches_quadrant);
+  DO_TEST(hull_constraint_halfspace_with_empty_is_unchanged);
+  DO_TEST(zero_dimensional_hull_preserves_universe);
+  DO_TEST(copied_pending_constraints_have_equal_hulls);
+  DO_TEST(copied_pending_generators_have_equal_hulls);
+  DO_TEST(hull_containing_halfspace_absorbs_quadrant);
 END_MAIN

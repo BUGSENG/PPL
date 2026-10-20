@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+ms_all_rankings_for_halving_loop() {
   Variable xp1(0);
   Variable xp2(1);
   Variable x1(2);
@@ -56,7 +56,7 @@ test01() {
 }
 
 bool
-test02() {
+ms_ranking_witness_for_halving_loop() {
   Variable xp1(0);
   Variable xp2(1);
   Variable x1(2);
@@ -84,7 +84,7 @@ test02() {
 }
 
 bool
-test03() {
+ms_proves_halving_loop_termination() {
   Variable xp1(0);
   Variable xp2(1);
   Variable x1(2);
@@ -100,7 +100,7 @@ test03() {
 }
 
 bool
-test04() {
+pr_all_rankings_for_halving_loop() {
   Variable xp1(0);
   Variable xp2(1);
   Variable x1(2);
@@ -130,7 +130,7 @@ test04() {
 }
 
 bool
-test05() {
+pr_ranking_witness_for_halving_loop() {
   Variable xp1(0);
   Variable xp2(1);
   Variable x1(2);
@@ -158,7 +158,7 @@ test05() {
 }
 
 bool
-test06() {
+pr_split_relation_proves_difference_decrease() {
   C_Polyhedron ph_before(2);
   {
     Variable x1(0);
@@ -181,7 +181,7 @@ test06() {
 }
 
 bool
-test07() {
+bd_shape_decrement_loop_terminates() {
   Variable xp1(0);
   Variable xp2(1);
   Variable x1(2);
@@ -197,7 +197,7 @@ test07() {
 }
 
 bool
-test08() {
+ms_proves_decrement_with_fixed_parameter() {
   Variable xp1(0);
   Variable xp2(1);
   Variable x1(2);
@@ -213,7 +213,7 @@ test08() {
 }
 
 bool
-test09() {
+pr_proves_decrement_with_fixed_parameter() {
   Variable xp1(0);
   Variable xp2(1);
   Variable x1(2);
@@ -229,7 +229,7 @@ test09() {
 }
 
 bool
-test10() {
+ms_proves_difference_bound_despite_increment() {
   C_Polyhedron ph(10);
   {
     Variable x1(5);
@@ -264,7 +264,7 @@ test10() {
 }
 
 bool
-test11() {
+ms_split_relation_proves_difference_bound() {
   C_Polyhedron ph_before(5);
   {
     Variable x1(0);
@@ -300,7 +300,7 @@ test11() {
 }
 
 bool
-test12() {
+ms_split_relation_handles_reset_coordinate() {
   C_Polyhedron ph_before(2);
   {
     Variable x1(0);
@@ -325,7 +325,7 @@ test12() {
 }
 
 bool
-test13() {
+pr_split_relation_handles_reset_coordinate() {
   C_Polyhedron ph_before(2);
   {
     Variable x1(0);
@@ -350,7 +350,7 @@ test13() {
 }
 
 bool
-test14() {
+pr_single_relation_handles_reset_coordinate() {
   C_Polyhedron ph(4);
   {
     Variable x1(2);
@@ -370,7 +370,7 @@ test14() {
 
 
 bool
-test15() {
+ms_rejects_transition_without_guaranteed_decrease() {
   Variable xp1(0);
   Variable x1(1);
   C_Polyhedron ph(2);
@@ -381,7 +381,7 @@ test15() {
 }
 
 bool
-test16() {
+pr_rejects_transition_without_guaranteed_decrease() {
   Variable xp1(0);
   Variable x1(1);
   C_Polyhedron ph(2);
@@ -392,7 +392,7 @@ test16() {
 }
 
 bool
-test17() {
+ms_rejects_fixed_coordinate_transition() {
   Variable xp1(0);
   Variable xp2(1);
   Variable x1(2);
@@ -409,7 +409,7 @@ test17() {
 }
 
 bool
-test18() {
+pr_rejects_fixed_coordinate_transition() {
   Variable xp1(0);
   Variable xp2(1);
   Variable x1(2);
@@ -426,7 +426,7 @@ test18() {
 }
 
 bool
-test19() {
+pr_witness_uses_difference_of_coordinates() {
   Variable D(0);
   Variable E(1);
   Variable F(2);
@@ -459,7 +459,7 @@ test19() {
 }
 
 bool
-test20() {
+ms_witness_uses_affine_offset_and_coordinate_difference() {
   Variable D(0);
   Variable E(1);
   Variable F(2);
@@ -492,13 +492,13 @@ test20() {
 }
 
 bool
-test21() {
+pr_rejects_unconstrained_transition() {
   C_Polyhedron ph(2);
   return !termination_test_PR(ph);
 }
 
 bool
-test22() {
+pr_all_rankings_handles_unconstrained_transition() {
   C_Polyhedron ph(2);
   NNC_Polyhedron mu_space;
   all_affine_ranking_functions_PR(ph, mu_space);
@@ -893,28 +893,28 @@ pr_latent_empty_relation_spaces() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
-  DO_TEST(test16);
-  DO_TEST(test17);
-  DO_TEST(test18);
-  DO_TEST(test19);
-  DO_TEST(test20);
-  DO_TEST(test21);
-  DO_TEST(test22);
+  DO_TEST(ms_all_rankings_for_halving_loop);
+  DO_TEST(ms_ranking_witness_for_halving_loop);
+  DO_TEST(ms_proves_halving_loop_termination);
+  DO_TEST(pr_all_rankings_for_halving_loop);
+  DO_TEST(pr_ranking_witness_for_halving_loop);
+  DO_TEST(pr_split_relation_proves_difference_decrease);
+  DO_TEST(bd_shape_decrement_loop_terminates);
+  DO_TEST(ms_proves_decrement_with_fixed_parameter);
+  DO_TEST(pr_proves_decrement_with_fixed_parameter);
+  DO_TEST(ms_proves_difference_bound_despite_increment);
+  DO_TEST(ms_split_relation_proves_difference_bound);
+  DO_TEST(ms_split_relation_handles_reset_coordinate);
+  DO_TEST(pr_split_relation_handles_reset_coordinate);
+  DO_TEST(pr_single_relation_handles_reset_coordinate);
+  DO_TEST(ms_rejects_transition_without_guaranteed_decrease);
+  DO_TEST(pr_rejects_transition_without_guaranteed_decrease);
+  DO_TEST(ms_rejects_fixed_coordinate_transition);
+  DO_TEST(pr_rejects_fixed_coordinate_transition);
+  DO_TEST(pr_witness_uses_difference_of_coordinates);
+  DO_TEST(ms_witness_uses_affine_offset_and_coordinate_difference);
+  DO_TEST(pr_rejects_unconstrained_transition);
+  DO_TEST(pr_all_rankings_handles_unconstrained_transition);
   DO_TEST(pr_decision_rejects_odd_dimensions);
   DO_TEST(pr_witness_rejection_preserves_output_odd);
   DO_TEST(pr_space_rejection_preserves_output_odd);

@@ -28,7 +28,7 @@ namespace {
 // Note that we have had to add a closure operator as an action
 // for each of the transitions. Without this, the results are empty.
 bool
-test01() {
+water_monitor_reaches_expected_locations() {
   Variable w(0);
   Variable x(1);
   NNC_Polyhedron ph0(2, EMPTY);
@@ -164,7 +164,7 @@ test01() {
 // The Fischer protocol example where we make the exclusion variable
 // one of the variables of the automaton.
 bool
-test02() {
+fischer_protocol_reaches_expected_locations() {
   Variable x1(0);
   Variable x2(1);
   Variable a(2);
@@ -340,7 +340,7 @@ test02() {
 
 // The Scheduler example using the Polyhedron domain.
 bool
-test03() {
+polyhedral_scheduler_reaches_expected_invariants() {
   Variable c1(0);
   Variable c2(1);
   Variable x1(2);
@@ -593,7 +593,7 @@ disjunct_covers(Pointset_Powerset<NNC_Polyhedron>& ps1,
 
 // The Scheduler example using powersets.
 bool
-test04() {
+disjunctive_scheduler_reaches_expected_invariants() {
   Variable x1(0);
   Variable x2(1);
   Variable k1(2);
@@ -852,8 +852,8 @@ test04() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
-  DO_TEST_F8(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
+  DO_TEST_F8(water_monitor_reaches_expected_locations);
+  DO_TEST_F8(fischer_protocol_reaches_expected_locations);
+  DO_TEST(polyhedral_scheduler_reaches_expected_invariants);
+  DO_TEST(disjunctive_scheduler_reaches_expected_invariants);
 END_MAIN

@@ -25,7 +25,7 @@ namespace {
 
 // Test using constraints for NNC polyhedron.
 bool
-test01() {
+expand_strict_constraints_into_two_copies() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -60,7 +60,7 @@ test01() {
 
 // Test using generators for NNC polyhedron.
 bool
-test02() {
+expand_nnc_generators_with_closure_vertices() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -96,6 +96,6 @@ test02() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(expand_strict_constraints_into_two_copies);
+  DO_TEST(expand_nnc_generators_with_closure_vertices);
 END_MAIN

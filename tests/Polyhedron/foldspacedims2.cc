@@ -25,7 +25,7 @@ namespace {
 
 // Test with an empty polyhedron.
 bool
-test01() {
+fold_nnc_empty_preserves_emptiness() {
   Variable A(0);
   Variable B(1);
 
@@ -50,7 +50,7 @@ test01() {
 
 // Trivial fold.
 bool
-test02() {
+empty_fold_set_preserves_strict_constraints() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -79,7 +79,7 @@ test02() {
 
 // Test as given in [GopanDMDRS04] on page 519 but with strict constraints.
 bool
-test03() {
+fold_open_gopan_example_to_open_interval() {
   Variable A(0);
   Variable B(1);
 
@@ -110,7 +110,7 @@ test03() {
 
 // Test folding several dimensions into a higher dimension.
 bool
-test04() {
+fold_open_coordinates_into_higher_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -144,7 +144,7 @@ test04() {
 
 // Test folding dimensions into a lower dimension.
 bool
-test05() {
+fold_open_coordinates_into_lower_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -180,7 +180,7 @@ test05() {
 
 // Test folding dimensions into an intermediate dimension.
 bool
-test06() {
+fold_open_coordinates_into_intermediate_coordinate() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -220,10 +220,10 @@ test06() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST_F8(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(fold_nnc_empty_preserves_emptiness);
+  DO_TEST(empty_fold_set_preserves_strict_constraints);
+  DO_TEST_F8(fold_open_gopan_example_to_open_interval);
+  DO_TEST(fold_open_coordinates_into_higher_coordinate);
+  DO_TEST(fold_open_coordinates_into_lower_coordinate);
+  DO_TEST(fold_open_coordinates_into_intermediate_coordinate);
 END_MAIN

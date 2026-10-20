@@ -22,7 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 
 static bool
-test01() {
+limited_bhrz_extrapolation_keeps_selected_finite_facets() {
   Variable A(0);
   Variable B(1);
 
@@ -540,7 +540,7 @@ contracts_limitedbhrz03extrapolation1_generator_only_affine_rank_growth_obeys_li
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
+  DO_TEST(limited_bhrz_extrapolation_keeps_selected_finite_facets);
   DO_TEST(marked_empty_previous_retains_dyadic_strip);
   DO_TEST(latent_empty_previous_retains_pending_frame);
   DO_TEST(marked_empty_current_accepts_latent_empty_previous);

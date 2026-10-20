@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 const C_Polyhedron&
-aux1_test01(unsigned n) {
+aux1_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(unsigned n) {
   Variable x(0);
   Variable y(1);
 
@@ -62,7 +62,7 @@ aux1_test01(unsigned n) {
   }
 
   if (p[n].is_universe()) {
-    p[n] = aux1_test01(n-4);
+    p[n] = aux1_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(n-4);
     p[n].affine_image(x, 2*x);
     p[n].affine_image(y, 8 - 2*y);
   }
@@ -71,13 +71,13 @@ aux1_test01(unsigned n) {
 }
 
 Pointset_Powerset<C_Polyhedron>
-aux2_test01(unsigned n) {
+aux2_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(unsigned n) {
   Pointset_Powerset<C_Polyhedron> s(2, EMPTY);
   if (n == 0) {
 
     nout << "S0 = { P0 }" << endl;
 
-    s.add_disjunct(aux1_test01(0));
+    s.add_disjunct(aux1_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(0));
     return s;
   }
 
@@ -90,8 +90,8 @@ aux2_test01(unsigned n) {
          << "P" << p_base + 1 << ", "
          << "P" << p_base + 3 << " }" << endl;
 
-    s.add_disjunct(aux1_test01(p_base + 1));
-    s.add_disjunct(aux1_test01(p_base + 3));
+    s.add_disjunct(aux1_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(p_base + 1));
+    s.add_disjunct(aux1_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(p_base + 3));
     break;
   case 2:
 
@@ -99,8 +99,8 @@ aux2_test01(unsigned n) {
          << "P" << p_base + 2 << ", "
          << "P" << p_base + 3 << " }" << endl;
 
-    s.add_disjunct(aux1_test01(p_base + 2));
-    s.add_disjunct(aux1_test01(p_base + 3));
+    s.add_disjunct(aux1_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(p_base + 2));
+    s.add_disjunct(aux1_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(p_base + 3));
     break;
   case 0:
 
@@ -108,24 +108,24 @@ aux2_test01(unsigned n) {
          << "P" << p_base + 2 << ", "
          << "P" << p_base + 4 << " }" << endl;
 
-    s.add_disjunct(aux1_test01(p_base + 2));
-    s.add_disjunct(aux1_test01(p_base + 4));
+    s.add_disjunct(aux1_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(p_base + 2));
+    s.add_disjunct(aux1_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(p_base + 4));
     break;
   }
   return s;
 }
 
 void
-aux3_test01(std::ostream& s, const Variable v) {
+aux3_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(std::ostream& s, const Variable v) {
   s << char('x' + v.id());
 }
 
 bool
-test01() {
+bgp_extrapolation_fails_to_stabilize_increasing_disjunction() {
   // Install the alternate output function.
-  Variable::set_output_function(aux3_test01);
+  Variable::set_output_function(aux3_bgp_extrapolation_fails_to_stabilize_increasing_disjunction);
 
-  Pointset_Powerset<C_Polyhedron> T = aux2_test01(0);
+  Pointset_Powerset<C_Polyhedron> T = aux2_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(0);
 
   using namespace Parma_Polyhedra_Library::IO_Operators;
 
@@ -133,7 +133,7 @@ test01() {
 
   bool converged = false;
   for (unsigned n = 1; !converged && n <= 20; ++n) {
-    Pointset_Powerset<C_Polyhedron> Sn = aux2_test01(n);
+    Pointset_Powerset<C_Polyhedron> Sn = aux2_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(n);
 
     nout << "S" << n << " = " << Sn << endl;
 
@@ -298,7 +298,7 @@ one_triangle_two_donor_facets() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F16(test01);
+  DO_TEST_F16(bgp_extrapolation_fails_to_stabilize_increasing_disjunction);
   DO_TEST(oblique_closed_or_open_ray_history);
   DO_TEST(budget_collapse_retains_oblique_line);
   DO_TEST(one_triangle_two_donor_facets);

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+square_without_vertices_contains_inner_generator_polygon() {
   Variable x(0);
   Variable y(1);
 
@@ -60,7 +60,7 @@ test01() {
 }
 
 bool
-test02() {
+open_quadrant_does_not_contain_diagonal_line() {
   Variable A(0);
   Variable B(1);
 
@@ -82,7 +82,7 @@ test02() {
 }
 
 bool
-test03() {
+cone_contains_diagonal_face() {
   Variable A(0);
   Variable B(1);
 
@@ -102,7 +102,7 @@ test03() {
 }
 
 bool
-test04() {
+closed_cone_strictly_contains_open_facet() {
   Variable A(0);
   Variable B(1);
 
@@ -122,7 +122,7 @@ test04() {
 }
 
 bool
-test05() {
+opposite_cones_are_unequal() {
   Variable A(0);
   Variable B(1);
 
@@ -144,7 +144,7 @@ test05() {
 }
 
 bool
-test06() {
+closed_quadrant_strictly_contains_half_open_quadrant() {
   Variable A(0);
   Variable B(1);
 
@@ -166,10 +166,10 @@ test06() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(square_without_vertices_contains_inner_generator_polygon);
+  DO_TEST(open_quadrant_does_not_contain_diagonal_line);
+  DO_TEST(cone_contains_diagonal_face);
+  DO_TEST(closed_cone_strictly_contains_open_facet);
+  DO_TEST(opposite_cones_are_unequal);
+  DO_TEST(closed_quadrant_strictly_contains_half_open_quadrant);
 END_MAIN

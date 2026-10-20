@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+horizontal_ray_removes_redundant_vertices() {
   Variable A(0);
   Variable B(1);
 
@@ -53,7 +53,7 @@ test01() {
 }
 
 bool
-test02() {
+empty_generator_system_retains_space_dimension() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -92,7 +92,7 @@ test02() {
 }
 
 bool
-test03() {
+origin_makes_zero_dimensional_empty_universal() {
   C_Polyhedron ph(0, EMPTY);
   print_constraints(ph, "*** ph ***");
 
@@ -123,7 +123,7 @@ add_nnc_generator(C_Polyhedron& target, const NNC_Polyhedron& donor,
 }
 
 bool
-test04() {
+import_rational_nnc_point_into_closed_segment() {
   const Variable A(0), B(1);
   NNC_Polyhedron donor(2);
   donor.add_constraint(3*A == 1);
@@ -144,7 +144,7 @@ test04() {
 }
 
 bool
-test05() {
+import_nnc_diagonal_line() {
   const Variable A(0), B(1);
   NNC_Polyhedron donor(2);
   donor.add_constraint(A == B);
@@ -162,7 +162,7 @@ test05() {
 }
 
 bool
-test06() {
+import_nnc_vertical_ray_after_horizontal_line() {
   const Variable A(0), B(1);
   NNC_Polyhedron donor(2);
   donor.add_constraint(A == 0);
@@ -184,10 +184,10 @@ test06() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(horizontal_ray_removes_redundant_vertices);
+  DO_TEST(empty_generator_system_retains_space_dimension);
+  DO_TEST(origin_makes_zero_dimensional_empty_universal);
+  DO_TEST(import_rational_nnc_point_into_closed_segment);
+  DO_TEST(import_nnc_diagonal_line);
+  DO_TEST(import_nnc_vertical_ray_after_horizontal_line);
 END_MAIN

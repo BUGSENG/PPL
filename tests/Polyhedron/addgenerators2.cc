@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+add_nnc_boundary_points_to_open_square() {
   Variable x(0);
   Variable y(1);
 
@@ -71,7 +71,7 @@ test01() {
 }
 
 bool
-test02() {
+nnc_singleton_keeps_ambient_dimension() {
   Variable x(0);
   Variable y(1);
   Variable z(2);
@@ -93,7 +93,7 @@ test02() {
 }
 
 bool
-test03() {
+import_closed_nnc_quadrant_generators() {
   Variable A(0);
   Variable B(1);
 
@@ -130,7 +130,7 @@ test03() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
+  DO_TEST(add_nnc_boundary_points_to_open_square);
+  DO_TEST(nnc_singleton_keeps_ambient_dimension);
+  DO_TEST(import_closed_nnc_quadrant_generators);
 END_MAIN

@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+convert_octagonal_constraints_to_polyhedron() {
   Variable A(0);
   Variable B(1);
 
@@ -50,5 +50,5 @@ test01() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(test01);
+  DO_TEST_F8(convert_octagonal_constraints_to_polyhedron);
 END_MAIN

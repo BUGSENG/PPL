@@ -41,7 +41,7 @@ struct Generator_System_Test_Access {
 namespace {
 
 bool
-test01() {
+normalize_negative_point_divisor() {
   Variable x(0);
   Variable y(1);
 
@@ -67,7 +67,7 @@ test01() {
 }
 
 bool
-test02() {
+inconsistent_constraints_export_empty_generator_system() {
   Variable x(0);
   Variable y(1);
 
@@ -93,7 +93,7 @@ test02() {
 }
 
 bool
-test03() {
+empty_and_zero_dimensional_generator_exports() {
   Variable A(0);
 
   C_Polyhedron ph1(2, EMPTY);
@@ -127,7 +127,7 @@ test03() {
 }
 
 bool
-test04() {
+construct_from_const_empty_generator_system() {
   const Generator_System gs;
 
   C_Polyhedron ph(gs);
@@ -142,7 +142,7 @@ test04() {
 }
 
 bool
-test05() {
+construct_from_const_singleton_generator_export() {
   Generator_System gs1;
   gs1.insert(point());
 
@@ -163,7 +163,7 @@ test05() {
 }
 
 bool
-test06() {
+generator_export_roundtrips_pending_quadrant_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -187,7 +187,7 @@ test06() {
 }
 
 bool
-test07() {
+generator_export_roundtrips_pending_quadrant_rays() {
   Variable A(0);
   Variable B(1);
 
@@ -212,7 +212,7 @@ test07() {
 }
 
 bool
-test08() {
+exported_generators_accept_independent_redundant_points() {
   Variable A(0);
   Variable B(1);
 
@@ -809,14 +809,14 @@ private_generator_simplification_preserves_empty_and_zero_dimensional_systems() 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
+  DO_TEST(normalize_negative_point_divisor);
+  DO_TEST(inconsistent_constraints_export_empty_generator_system);
+  DO_TEST(empty_and_zero_dimensional_generator_exports);
+  DO_TEST(construct_from_const_empty_generator_system);
+  DO_TEST(construct_from_const_singleton_generator_export);
+  DO_TEST(generator_export_roundtrips_pending_quadrant_constraints);
+  DO_TEST(generator_export_roundtrips_pending_quadrant_rays);
+  DO_TEST(exported_generators_accept_independent_redundant_points);
   DO_TEST(representation_selected_origins);
   DO_TEST(representation_selected_integer_points);
   DO_TEST(representation_selected_half_open_generator_segment);

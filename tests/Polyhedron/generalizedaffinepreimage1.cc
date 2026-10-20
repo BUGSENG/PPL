@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+lower_preimage_uses_postcondition_upper_endpoint() {
   Variable A(0);
   Variable B(1);
 
@@ -52,7 +52,7 @@ test01() {
 }
 
 bool
-test02() {
+negative_denominator_lower_preimage_frees_old_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -81,7 +81,7 @@ test02() {
 }
 
 bool
-test03() {
+self_referential_negative_denominator_preimage_matches_projection() {
   Variable A(0);
   Variable B(1);
 
@@ -117,7 +117,7 @@ test03() {
 // A' ranges over [1,3].  The strict relation has a solution precisely
 // when its right-hand side lies beyond the corresponding endpoint.
 bool
-test04() {
+strict_preimage_relations_select_exact_post_endpoints() {
   const Variable A(0), B(1);
   NNC_Polyhedron post(2);
   post.add_constraint(A >= 1);
@@ -165,7 +165,7 @@ test04() {
 // When A does not occur on the right, existence of A' is an endpoint
 // condition on B, and the old value of A is unrestricted.
 bool
-test05() {
+independent_preimage_relations_leave_old_coordinate_free() {
   const Variable A(0), B(1);
   Generator_System gs;
   gs.insert(point(A - 6*B));
@@ -217,7 +217,7 @@ test05() {
 // A' rel (-A+B+1).  Both descriptions of that quotient have the same
 // literal half-space preimage, including its open or closed boundary.
 bool
-test06() {
+affine_post_equality_cancels_preserved_coordinate() {
   const Variable A(0), B(1);
   Generator_System gs;
   gs.insert(point(A));
@@ -394,12 +394,12 @@ generalized_preimage_of_a_coupled_lhs_uses_the_post_sum() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST_F8(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
+  DO_TEST(lower_preimage_uses_postcondition_upper_endpoint);
+  DO_TEST(negative_denominator_lower_preimage_frees_old_coordinate);
+  DO_TEST_F8(self_referential_negative_denominator_preimage_matches_projection);
+  DO_TEST(strict_preimage_relations_select_exact_post_endpoints);
+  DO_TEST(independent_preimage_relations_leave_old_coordinate_free);
+  DO_TEST(affine_post_equality_cancels_preserved_coordinate);
   DO_TEST(generalized_preimage_rejects_dimensions_denominators_and_disequalities);
   DO_TEST(generalized_preimage_distinguishes_closed_and_open_relation_contracts);
   DO_TEST(generalized_preimage_reverses_literal_halfspaces_with_both_signs);

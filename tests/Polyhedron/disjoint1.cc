@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+orthogonal_displaced_segments_are_disjoint() {
   Variable A(0);
   Variable B(1);
 
@@ -62,7 +62,7 @@ half_strip(const Generator& p, const Linear_Expression& e) {
 }
 
 bool
-test02() {
+closed_half_strip_intersects_sloping_cone() {
   Variable A(0);
   Variable B(1);
 
@@ -82,7 +82,7 @@ test02() {
 }
 
 bool
-test03() {
+offset_closed_half_strips_touch() {
   Variable A(0);
   Variable B(1);
 
@@ -98,7 +98,7 @@ test03() {
 }
 
 bool
-test04() {
+opposite_closed_half_strips_share_boundary() {
   Variable A(0);
   Variable B(1);
 
@@ -114,7 +114,7 @@ test04() {
 }
 
 bool
-test05() {
+closed_half_strip_meets_cone_at_origin() {
   Variable A(0);
   Variable B(1);
 
@@ -136,9 +136,9 @@ test05() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(orthogonal_displaced_segments_are_disjoint);
+  DO_TEST(closed_half_strip_intersects_sloping_cone);
+  DO_TEST(offset_closed_half_strips_touch);
+  DO_TEST(opposite_closed_half_strips_share_boundary);
+  DO_TEST(closed_half_strip_meets_cone_at_origin);
 END_MAIN

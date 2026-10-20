@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+translate_generator_strip_backward() {
   Variable A(0);
   Variable B(1);
 
@@ -55,7 +55,7 @@ test01() {
 }
 
 bool
-test02() {
+substitute_sum_into_equalities_and_bounds() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -82,7 +82,7 @@ test02() {
 }
 
 bool
-test03() {
+noninvertible_preimage_forgets_replaced_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -108,7 +108,7 @@ test03() {
 }
 
 bool
-test04() {
+generator_cone_preimage_is_halfspace() {
   Variable x(0);
   Variable y(1);
 
@@ -134,7 +134,7 @@ test04() {
 }
 
 bool
-test05() {
+divide_affine_self_preimage() {
   Variable A(0);
   Variable B(1);
 
@@ -158,7 +158,7 @@ test05() {
 }
 
 bool
-test06() {
+divide_noninvertible_preimage() {
   Variable A(0);
   Variable B(1);
   C_Polyhedron ph(2);
@@ -180,7 +180,7 @@ test06() {
 }
 
 bool
-test07() {
+reflection_with_negative_denominator() {
   Variable A(0);
   Variable B(1);
 
@@ -206,7 +206,7 @@ test07() {
 }
 
 bool
-test08() {
+affine_preimage_preserves_empty() {
   Variable A(0);
   Variable B(1);
 
@@ -226,7 +226,7 @@ test08() {
 }
 
 bool
-test09() {
+translate_square_backward_with_double_negation() {
   Variable A(0);
   Variable B(1);
 
@@ -252,7 +252,7 @@ test09() {
 }
 
 bool
-test10() {
+copy_coordinate_preimage_forces_boundary() {
   Variable A(0);
   Variable B(1);
 
@@ -277,7 +277,7 @@ test10() {
 }
 
 bool
-test11() {
+equivalent_self_preimages_after_pending_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -301,7 +301,7 @@ test11() {
 }
 
 bool
-test12() {
+equivalent_noninvertible_preimages_after_pending_constraints() {
   Variable A(0);
   Variable B(1);
 
@@ -325,7 +325,7 @@ test12() {
 }
 
 bool
-test13() {
+constant_preimage_creates_free_line() {
   Variable A(0);
   Variable B(1);
 
@@ -355,7 +355,7 @@ test13() {
 }
 
 bool
-test14() {
+invertible_image_preimage_roundtrip() {
   Variable A(0);
   Variable B(1);
 
@@ -385,7 +385,7 @@ test14() {
 }
 
 bool
-test15() {
+noninvertible_image_preimage_loses_old_coordinate() {
   Variable A(0);
   Variable B(1);
 
@@ -574,21 +574,21 @@ sequential_affine_cache_histories() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
-  DO_TEST(test06);
-  DO_TEST(test07);
-  DO_TEST(test08);
-  DO_TEST(test09);
-  DO_TEST(test10);
-  DO_TEST(test11);
-  DO_TEST(test12);
-  DO_TEST(test13);
-  DO_TEST(test14);
-  DO_TEST(test15);
+  DO_TEST(translate_generator_strip_backward);
+  DO_TEST(substitute_sum_into_equalities_and_bounds);
+  DO_TEST(noninvertible_preimage_forgets_replaced_coordinate);
+  DO_TEST(generator_cone_preimage_is_halfspace);
+  DO_TEST(divide_affine_self_preimage);
+  DO_TEST(divide_noninvertible_preimage);
+  DO_TEST(reflection_with_negative_denominator);
+  DO_TEST(affine_preimage_preserves_empty);
+  DO_TEST(translate_square_backward_with_double_negation);
+  DO_TEST(copy_coordinate_preimage_forces_boundary);
+  DO_TEST(equivalent_self_preimages_after_pending_constraints);
+  DO_TEST(equivalent_noninvertible_preimages_after_pending_constraints);
+  DO_TEST(constant_preimage_creates_free_line);
+  DO_TEST(invertible_image_preimage_roundtrip);
+  DO_TEST(noninvertible_image_preimage_loses_old_coordinate);
   DO_TEST(signed_affine_endpoint_matrix);
   DO_TEST(noninvertible_affine_endpoint_matrix);
   DO_TEST(correlated_affine_substitution_matrix);

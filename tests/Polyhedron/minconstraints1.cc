@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+minimized_constraints_remove_redundant_halfspaces() {
   Variable A(0);
   Variable B(1);
 
@@ -49,7 +49,7 @@ test01() {
 }
 
 bool
-test02() {
+minimized_constraints_roundtrip_empty_polyhedron() {
   C_Polyhedron ph1(2, EMPTY);
 
   print_constraints(ph1, "*** ph1 ***");
@@ -152,8 +152,8 @@ explicit_redundant_equalities_point_bookkeeping_geometry() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
+  DO_TEST(minimized_constraints_remove_redundant_halfspaces);
+  DO_TEST(minimized_constraints_roundtrip_empty_polyhedron);
   DO_TEST(implicit_equalities_ray_bookkeeping_geometry);
   DO_TEST(explicit_redundant_equalities_ray_bookkeeping_geometry);
   DO_TEST(explicit_redundant_equalities_point_bookkeeping_geometry);

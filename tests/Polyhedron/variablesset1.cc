@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 bool
-test01() {
+variable_set_range_and_insertions_form_complete_interval() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -50,7 +50,7 @@ test01() {
 }
 
 bool
-test02() {
+reversed_variable_range_is_empty() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -67,7 +67,7 @@ test02() {
 }
 
 bool
-test03() {
+empty_iterator_range_constructs_empty_variable_set() {
   Variable first(Variable::max_space_dimension()-1);
   Variable last(0);
 
@@ -80,7 +80,7 @@ test03() {
 }
 
 bool
-test04() {
+variable_set_standard_union_difference_intersection() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -129,7 +129,7 @@ test04() {
 
 
 bool
-test05() {
+variable_set_space_dimension_tracks_largest_index() {
   Variable A(0);
 
   Variables_Set v_set;
@@ -251,11 +251,11 @@ variable_ordered_set_deduplicates_and_retains_extremes() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(test01);
-  DO_TEST(test02);
-  DO_TEST(test03);
-  DO_TEST(test04);
-  DO_TEST(test05);
+  DO_TEST(variable_set_range_and_insertions_form_complete_interval);
+  DO_TEST(reversed_variable_range_is_empty);
+  DO_TEST(empty_iterator_range_constructs_empty_variable_set);
+  DO_TEST(variable_set_standard_union_difference_intersection);
+  DO_TEST(variable_set_space_dimension_tracks_largest_index);
   DO_TEST(variables_set_owned_memory_and_independent_copies);
   DO_TEST(variables_set_memory_swap_and_empty_history);
   DO_TEST(variable_comparisons_order_valid_index_boundaries);
