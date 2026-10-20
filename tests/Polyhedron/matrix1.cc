@@ -1129,6 +1129,61 @@ matrix_checks_recycled_row_preconditions() {
 #endif // !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
 }
 
+// These are direct checker tests, not numerical operations on a malformed
+// domain. Each row remains a valid nonnegative GMP bit set. Only the
+// matrix's declared-width condition is temporarily false, and OK() is the
+// only matrix operation used until the offending bits have been removed.
+bool
+bit_matrix_checker_matches_declared_width_after_public_row_mutations() {
+  for (dimension_type width : {dimension_type(0), dimension_type(1),
+       dimension_type(GMP_NUMB_BITS - 1), dimension_type(GMP_NUMB_BITS),
+       dimension_type(GMP_NUMB_BITS + 1), dimension_type(2*GMP_NUMB_BITS + 3)}) {
+    Bit_Matrix matrix(3, width);
+    for (dimension_type i = 0; i != 3; ++i) {
+      if (width != 0)
+        matrix[i].set((i*7) % width);
+    }
+    const Bit_Matrix original(matrix);
+    // The subset mask independently specifies which rows have a set bit
+    // outside [0,width). The checker must accept exactly the empty subset.
+    for (unsigned subset = 0; subset != 8; ++subset) {
+      for (dimension_type i = 0; i != 3; ++i) {
+        if ((subset & (1U << i)) != 0)
+          matrix[i].set(width + i*GMP_NUMB_BITS);
+      }
+      std::ostringstream diagnostic;
+      bool accepted;
+      {
+        struct Restore_Stream {
+          std::streambuf* previous;
+          ~Restore_Stream() { std::cerr.rdbuf(previous); }
+        } restore = {std::cerr.rdbuf(diagnostic.rdbuf())};
+        accepted = matrix.OK();
+      }
+      const bool expected = subset == 0;
+      bool diagnostic_matches = diagnostic.str().empty();
+#ifndef PPL_NDEBUG
+      diagnostic_matches = expected ? diagnostic_matches
+        : diagnostic.str().find("is a row with too many bits!")
+            != std::string::npos;
+#endif // !defined(PPL_NDEBUG)
+      for (dimension_type i = 0; i != 3; ++i) {
+        if ((subset & (1U << i)) != 0)
+          matrix[i].clear(width + i*GMP_NUMB_BITS);
+      }
+      if (accepted != expected || !diagnostic_matches
+          || !matrix.OK() || matrix != original) {
+        nout << "bit-width checker: width=" << width
+             << "; out-of-width rows=" << subset
+             << "; accepted=" << accepted
+             << "; diagnostic=" << diagnostic.str() << '\n';
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1156,4 +1211,5 @@ BEGIN_MAIN
   DO_TEST(matrix_recycles_external_sparse_rows);
   DO_TEST(matrix_copies_its_own_rows_before_growth);
   DO_TEST(matrix_checks_recycled_row_preconditions);
+  DO_TEST(bit_matrix_checker_matches_declared_width_after_public_row_mutations);
 END_MAIN
