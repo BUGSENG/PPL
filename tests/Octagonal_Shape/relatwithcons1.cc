@@ -663,6 +663,67 @@ bool three_term_functionals_distinguish_two_real_rays_and_free_support() {
                                        false, 0, false, 0);
 }
 
+// A zero-dimensional nonempty shape consists of the unique empty tuple.
+// A constant expression is true or false there by its literal integer value;
+// saturation means that value is zero, independently of strictness.
+bool
+constant_relation_matrix(unsigned kind, bool empty) {
+  for (dimension_type dim : {dimension_type(0), dimension_type(1),
+                             dimension_type(3)}) {
+    for (int constant : {-11, -1, 0, 1, 13}) {
+      TOctagonal_Shape shape(dim, empty ? EMPTY : UNIVERSE);
+      const TOctagonal_Shape original(shape);
+      const Linear_Expression expression(constant);
+      Constraint constraint(expression == 0);
+      if (kind == 1)
+        constraint = (expression >= 0);
+      else if (kind == 2)
+        constraint = (expression > 0);
+      const bool truth = kind == 0 ? constant == 0
+                        : kind == 1 ? constant >= 0 : constant > 0;
+      Poly_Con_Relation expected = empty
+        ? Poly_Con_Relation::is_included()
+            && Poly_Con_Relation::is_disjoint()
+            && Poly_Con_Relation::saturates()
+        : truth ? Poly_Con_Relation::is_included()
+                : Poly_Con_Relation::is_disjoint();
+      if (!empty && constant == 0)
+        expected = expected && Poly_Con_Relation::saturates();
+      for (unsigned repetition = 0; repetition != 2; ++repetition) {
+        const Poly_Con_Relation actual = shape.relation_with(constraint);
+        if (actual != expected || !shape.OK() || shape != original) {
+          nout << "constant relation kind=" << kind << " dimension=" << dim
+               << " constant=" << constant << " empty=" << empty << '\n';
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+constant_equalities_use_literal_truth_and_zero_saturation() {
+  return constant_relation_matrix(0, false);
+}
+
+bool
+constant_weak_inequalities_use_literal_truth_and_zero_saturation() {
+  return constant_relation_matrix(1, false);
+}
+
+bool
+constant_strict_inequalities_separate_saturation_from_inclusion() {
+  return constant_relation_matrix(2, false);
+}
+
+bool
+empty_shapes_satisfy_every_constant_constraint_relation() {
+  return constant_relation_matrix(0, true)
+    && constant_relation_matrix(1, true)
+    && constant_relation_matrix(2, true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -690,4 +751,8 @@ BEGIN_MAIN
   DO_TEST(finite_binary_strips_distinguish_strict_boundary_disjointness);
   DO_TEST(three_term_functional_has_literal_box_vertex_extrema);
   DO_TEST(three_term_functionals_distinguish_two_real_rays_and_free_support);
+  DO_TEST(constant_equalities_use_literal_truth_and_zero_saturation);
+  DO_TEST(constant_weak_inequalities_use_literal_truth_and_zero_saturation);
+  DO_TEST(constant_strict_inequalities_separate_saturation_from_inclusion);
+  DO_TEST(empty_shapes_satisfy_every_constant_constraint_relation);
 END_MAIN
