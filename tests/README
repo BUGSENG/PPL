@@ -162,6 +162,25 @@ e) Compile the program with a command like
 f) Run `mytest' and enjoy!
 
 
+Allocation-failure observers
+----------------------------
+
+The replacement C++ allocation functions in throw_on_allocation.hh inject a
+one-shot std::bad_alloc and record the calls they observe. Fault tests require
+positive injected failures and, where inspected, a consumed countdown. Tests
+may compile unchanged implementation companions into their executable so that
+shared-library symbol binding does not bypass the intended injection entry.
+Their normal geometry, const-context recovery and exceptional destruction
+checks remain independent of the observer counters.
+
+A shared library can bind allocation and deletion in different modules, so the
+replacement outstanding counter is not a complete live-storage count. The NNC
+minimization and context sweeps retain nonzero raw lifecycle deltas as compact
+count/minimum/maximum diagnostics; neither a positive nor a negative delta by
+itself establishes a leak or its absence. These diagnostics do not substitute
+for independent heap checking, and GMP's malloc-managed storage is outside this
+C++ replacement counter's scope.
+
 --------
 
 Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>

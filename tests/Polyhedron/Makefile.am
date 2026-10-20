@@ -412,6 +412,7 @@ checkedint1_SOURCES = checkedint1.cc
 numberinput1_SOURCES = numberinput1.cc
 
 nncminimize1_SOURCES = nncminimize1.cc \
+	nncminimize1_polyhedron_public.cc \
 	nncminimize1_polyhedron_nonpublic.cc \
 	nncminimize1_mip_problem.cc
 nncminimize1_CPPFLAGS = $(AM_CPPFLAGS)

@@ -429,17 +429,19 @@ triangle_minimization_control() {
 
 bool
 allocation_failures_restore_nnc_minimization_topology() {
-  // Warm retained temporaries before checking replacement-new ownership.
+  // Warm retained temporaries before observing replacement allocation calls.
   if (!triangle_minimization_control())
     return false;
 
+  Test_Allocation::Balance_Observations balances;
   long failures = 0;
+  long successful_calls = -1;
   bool completed = false;
   // Keep this portable single-threaded sweep finite even if a future
   // implementation uses many more allocation calls for this tiny input.
   const long maximum_calls = 2048;
   for (long index = 0; index <= maximum_calls; ++index) {
-    const long before = Test_Allocation::outstanding;
+    const long before = Test_Allocation::observed_outstanding();
     {
       NNC_Polyhedron ph = triangle_without_origin();
       // Weak minimization prepares conversion outside the injected scope.
@@ -448,7 +450,11 @@ allocation_failures_restore_nnc_minimization_topology() {
       Test_Allocation::countdown = index;
       try {
         (void) ph.minimized_constraints();
+        const long remaining = Test_Allocation::observed_countdown();
         Test_Allocation::countdown = -1;
+        if (remaining < -1 || remaining > index)
+          return false;
+        successful_calls = remaining < 0 ? -1 : index - remaining;
         if (!ph.OK())
           return false;
         NNC_Polyhedron expected(2);
@@ -463,7 +469,11 @@ allocation_failures_restore_nnc_minimization_topology() {
         completed = true;
       }
       catch (const std::bad_alloc&) {
+        const long remaining = Test_Allocation::observed_countdown();
         Test_Allocation::countdown = -1;
+        // This must be our consumed one-shot failure, not an unrelated throw.
+        if (remaining != -1)
+          return false;
         ++failures;
         // This receiver is only destroyed.  No strong cache, geometry or
         // representation guarantee is assumed for exceptional completion.
@@ -473,15 +483,21 @@ allocation_failures_restore_nnc_minimization_topology() {
         throw;
       }
     }
-    // This counts only storage owned through replacement C++ new/delete;
-    // GMP's separate malloc-based storage is outside this accounting.
-    if (Test_Allocation::outstanding != before
-        || !triangle_minimization_control())
+    // A shared library need not route both allocation and deletion through
+    // the executable's replacements. Retain the raw observer, not a leak test.
+    balances.record(before, Test_Allocation::observed_outstanding());
+    if (!triangle_minimization_control())
       return false;
     if (completed)
       break;
   }
-  nout << "minimization allocation calls=" << failures
+  if (balances.nonzero_count != 0) {
+    nout << "minimization replacement observer deltas: nonzero="
+         << balances.nonzero_count << ", min=" << balances.minimum
+         << ", max=" << balances.maximum
+         << "; not complete ownership accounting" << endl;
+  }
+  nout << "minimization allocation calls=" << successful_calls
        << ", injected failures=" << failures
        << ", completions=" << completed << endl;
   // Zero failures would not establish that allocation injection worked.

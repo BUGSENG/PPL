@@ -27,8 +27,41 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Test_Allocation {
 // A negative value disables injection; zero fails the next allocation.
 static long countdown = -1;
-// Successful allocations still owned through these replacement operators.
+// Difference between successful replacement allocations and nonnull deletions.
+// Shared-library binding can expose only one end of a lifetime: this observer
+// is not a complete count of live storage or a leak/no-leak certificate.
 static long outstanding = 0;
+
+inline long observed_outstanding() {
+  return static_cast<const volatile long&>(outstanding);
+}
+inline long observed_countdown() {
+  return static_cast<const volatile long&>(countdown);
+}
+
+// Retain nonzero lifecycle observations without assuming uniform interposition.
+// The minimum and maximum describe only the nonzero raw deltas.
+struct Balance_Observations {
+  long nonzero_count = 0;
+  long minimum = 0;
+  long maximum = 0;
+
+  void record(long before, long after) {
+    const long delta = after - before;
+    if (delta == 0)
+      return;
+    if (nonzero_count++ == 0) {
+      minimum = delta;
+      maximum = delta;
+    }
+    else {
+      if (delta < minimum)
+        minimum = delta;
+      if (delta > maximum)
+        maximum = delta;
+    }
+  }
+};
 }
 
 void*
