@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <array>
 #include <stdexcept>
 #include <vector>
+#include <sstream>
 
 namespace {
 
@@ -130,7 +131,10 @@ Coefficient evaluate(const Linear_Expression& expression,
                        const std::vector<Coefficient>& values) {
   Coefficient result = expression.inhomogeneous_term();
   for (auto i = expression.begin(), end = expression.end(); i != end; ++i)
-    result += *i * values.at(i.variable().id());
+    if (*i != 0 && i.variable().id() < 3)
+      throw std::runtime_error("unknown variable in a parameter expression");
+    else
+      result += *i * values.at(i.variable().id());
   return result;
 }
 
@@ -266,6 +270,168 @@ bool diophantine_parameter_context_optima() { return check_model(Model::DIOPHANT
 bool parameter_window_capacity_optima() { return check_model(Model::WINDOW_CONTEXT); }
 bool strict_lattice_context_optima() { return check_model(Model::STRICT_CONTEXT); }
 
+bool check_refined_solution(PIP_Problem& problem, Model model, unsigned stage = 0) {
+  const Variable p(3), q(4);
+  const PIP_Tree tree = problem.optimizing_solution();
+  if (!problem.OK() || (tree != nullptr && !tree->OK()))
+    return false;
+  unsigned feasible_pairs = 0;
+  bool all_match = true;
+  for (int pv = 0; pv <= 6; ++pv) {
+    for (int qv = 0; qv <= 6; ++qv) {
+      if (!in_context(model, pv, qv)) {
+        // A symbolic tree may omit guards implied by its initial context.
+        // Never evaluate it outside that context. Fix the public problem
+        // instead, and demand the literal context contradiction be infeasible.
+        PIP_Problem fixed(problem);
+        fixed.add_constraint(p == pv);
+        fixed.add_constraint(q == qv);
+        if (fixed.solve() != UNFEASIBLE_PIP_PROBLEM
+            || fixed.solution() != nullptr || !fixed.OK())
+          return false;
+        continue;
+      }
+      bool found = false;
+      std::array<Coefficient, 3> expected = {{0, 0, 0}};
+      for (int xv = 0; xv <= 6 && !found; ++xv) {
+        for (int yv = 0; yv <= 6 && !found; ++yv) {
+          for (int zv = 0; zv <= 6; ++zv) {
+            if (admitted(model, xv, yv, zv, pv, qv)
+                && (stage == 0 || xv+yv+zv <= pv+qv)
+                && (stage < 2 || 2*xv+yv >= qv+1)
+                && (stage < 3 || 2*zv+yv <= pv+3)) {
+              found = true;
+              expected = {{xv, yv, zv}};
+              break;
+            }
+          }
+        }
+      }
+      std::vector<Coefficient> values(5);
+      values.at(p.id()) = pv;
+      values.at(q.id()) = qv;
+      std::array<Coefficient, 3> actual = {{0, 0, 0}};
+      const bool feasible = evaluate_tree(tree, values, actual);
+      if (feasible != found || (feasible && actual != expected)) {
+        nout << "model=" << static_cast<int>(model)
+             << " p=" << pv << " q=" << qv << " expected feasible=" << found
+             << " got=" << feasible << " actual=(" << actual[0] << "," << actual[1] << "," << actual[2] << ") expected=(" << expected[0] << "," << expected[1] << "," << expected[2] << ")" << std::endl;
+        all_match = false;
+      }
+      feasible_pairs += found ? 1U : 0U;
+    }
+  }
+  // Literal parameter-cell counts provide a second nonvacuity check. Every
+  // context and every unknown tuple lies in the explicit finite cube.
+  const std::array<unsigned, 9> counts = {{49, 16, 49, 7, 4, 33, 3, 40, 17}};
+  const std::array<std::array<unsigned, 3>, 9> history_counts =
+    {{{{49, 39, 37}},
+      {{0, 0, 0}},
+      {{48, 42, 40}},
+      {{7, 3, 3}},
+      {{3, 1, 1}},
+      {{33, 17, 14}},
+      {{3, 3, 3}},
+      {{40, 39, 39}},
+      {{17, 17, 17}}}};
+  const unsigned expected_count = stage == 0
+    ? counts.at(static_cast<std::size_t>(model))
+    : history_counts.at(static_cast<std::size_t>(model)).at(stage-1);
+  nout << "model=" << static_cast<int>(model)
+       << " feasible parameter pairs=" << feasible_pairs << std::endl;
+  return all_match && feasible_pairs == expected_count && problem.OK();
+}
+
+
+// Bounds are literal and small, so the scalar nested loops exhaust all cells.
+bool incremental_quotient_guards_match_all_bounded_parameter_cells() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  const Constraint_System constraints = rows(Model::OPPOSED_WINDOWS);
+  bool all_match = true;
+  unsigned histories = 0;
+  for (const auto cutting : {PIP_Problem::CUTTING_STRATEGY_FIRST,
+                             PIP_Problem::CUTTING_STRATEGY_DEEPEST,
+                             PIP_Problem::CUTTING_STRATEGY_ALL}) {
+    for (const auto pivot : {PIP_Problem::PIVOT_ROW_STRATEGY_FIRST,
+                             PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN}) {
+      PIP_Problem problem(5, constraints.begin(), constraints.end(), Variables_Set(p,q));
+      problem.set_control_parameter(cutting);
+      problem.set_control_parameter(pivot);
+      nout << "quotient history cutting=" << cutting << " pivot=" << pivot << '\n';
+      for (unsigned stage = 0; stage != 4; ++stage) {
+        if (stage==1) problem.add_constraint(x+y+z <= p+q);
+        if (stage==2) problem.add_constraint(2*x+y >= q+1);
+        if (stage==3) problem.add_constraint(2*z+y <= p+3);
+        if (!check_refined_solution(problem, Model::OPPOSED_WINDOWS, stage))
+          all_match = false;
+      }
+      ++histories;
+    }
+  }
+  nout << "checked quotient histories=" << histories << " cells=" << histories*4*49 << '\n';
+  return all_match;
+}
+
+// The lower envelope is the literal function max(p,N-p). Restricting x
+// against either affine piece retains only the appropriate side of the V.
+bool check_piecewise_guard_history(unsigned bound_kind) {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  bool all_match = true;
+  unsigned cells = 0;
+  for (const int n : {2,3,4,5}) {
+    for (const auto pivot : {PIP_Problem::PIVOT_ROW_STRATEGY_FIRST,
+                             PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN}) {
+      Constraint_System cs;
+      cs.insert(x>=0); cs.insert(x<=n); cs.insert(y==0); cs.insert(z==0);
+      cs.insert(p>=0); cs.insert(p<=n); cs.insert(q==0);
+      cs.insert(x>=p); cs.insert(x>=n-p);
+      PIP_Problem problem(5,cs.begin(),cs.end(),Variables_Set(p,q));
+      problem.set_control_parameter(PIP_Problem::CUTTING_STRATEGY_FIRST);
+      problem.set_control_parameter(pivot);
+      for (unsigned stage=0;stage!=2;++stage) {
+        if (stage==1) {
+          if (bound_kind==0) problem.add_constraint(x<=p);
+          else if (bound_kind==1) problem.add_constraint(x<=n-p);
+          else problem.add_constraint(2*x<=n+1);
+        }
+        problem.solve();
+        if (!problem.OK()) return false;
+        for (int pv=0;pv<=n;++pv) {
+          const int lower = pv>n-pv ? pv:n-pv;
+          const bool expected = stage==0 || (bound_kind==0 ? lower<=pv
+            : bound_kind==1 ? lower<=n-pv : 2*lower<=n+1);
+          std::vector<Coefficient> values(5); values[3]=pv;
+          std::array<Coefficient,3> answer={{0,0,0}};
+          const bool feasible=evaluate_tree(problem.optimizing_solution(),values,answer);
+          if (feasible!=expected || (feasible && (answer[0]!=lower || answer[1]!=0 || answer[2]!=0))) {
+            nout << "piecewise mismatch kind=" << bound_kind << " N=" << n << " p=" << pv << " stage=" << stage << " expected=" << expected << " actual=" << feasible << " x=" << answer[0] << '\n';
+            all_match=false;
+          }
+          ++cells;
+        }
+        std::stringstream dumped; problem.ascii_dump(dumped);
+        PIP_Problem loaded; if (!loaded.ascii_load(dumped) || !loaded.OK()) return false;
+        PIP_Problem copied(problem);
+        for (int pv=0;pv<=n;++pv) {
+          std::vector<Coefficient> values(5); values[3]=pv;
+          std::array<Coefficient,3> a={{0,0,0}},b={{0,0,0}},c={{0,0,0}};
+          const bool f=evaluate_tree(problem.optimizing_solution(),values,a);
+          const bool g=evaluate_tree(loaded.optimizing_solution(),values,b);
+          const bool h=evaluate_tree(copied.optimizing_solution(),values,c);
+          if (f!=g || f!=h || (f && (a!=b || a!=c))) return false;
+        }
+        // The next mutation also exercises a copied solved cache.
+        if (stage==0 && bound_kind==0) problem.m_swap(copied);
+      }
+    }
+  }
+  nout << "piecewise kind=" << bound_kind << " direct cells=" << cells << " copied/loaded cells=" << 2*cells << '\n';
+  return all_match;
+}
+bool surviving_increasing_piece_retains_parameter_guard() {return check_piecewise_guard_history(0);}
+bool surviving_decreasing_piece_retains_complement_guard() {return check_piecewise_guard_history(1);}
+bool central_integer_cell_retains_both_piecewise_guards() {return check_piecewise_guard_history(2);}
+
 } // namespace
 
 BEGIN_MAIN
@@ -278,4 +444,8 @@ BEGIN_MAIN
   DO_TEST(diophantine_parameter_context_optima);
   DO_TEST(parameter_window_capacity_optima);
   DO_TEST(strict_lattice_context_optima);
+  DO_TEST(incremental_quotient_guards_match_all_bounded_parameter_cells);
+  DO_TEST(surviving_increasing_piece_retains_parameter_guard);
+  DO_TEST(surviving_decreasing_piece_retains_complement_guard);
+  DO_TEST(central_integer_cell_retains_both_piecewise_guards);
 END_MAIN

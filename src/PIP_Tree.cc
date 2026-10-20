@@ -1446,39 +1446,35 @@ PIP_Decision_Node::solve(const PIP_Problem& pip,
   }
 
   if (has_false_child && false_child == nullptr) {
-    // False child has become unfeasible: merge this node's artificials with
-    // the true child, while removing the local parameter constraints, which
-    // are no longer discriminative.
+    // The true child is valid only under this node's guard.  A failed
+    // false child does not make the guard redundant with the context.
 #ifdef NOISY_PIP_TREE_STRUCTURE
     indent_and_print(std::cerr, indent_level,
                      "=== DECISION: ELSE BRANCH NOW UNFEASIBLE\n");
     indent_and_print(std::cerr, indent_level,
-                     "==> merge then branch with parent.\n");
+                     "==> retain guard and then branch.\n");
 #endif
-    PIP_Tree_Node* const node = true_child;
-    node->parent_merge();
-    node->set_parent(parent());
-    true_child = nullptr;
-    delete this;
-    PPL_ASSERT(node->OK());
-    return node;
+    PPL_ASSERT(OK());
+    return this;
   }
   else if (has_true_child && true_child == nullptr) {
-    // True child has become unfeasible: merge this node's artificials
-    // with the false child.
+    // Keep the surviving false branch under the complement of its guard.
+    // Parameter values are integers, so !(e >= 0) is -e - 1 >= 0.
+    PPL_ASSERT(1 == Implementation::num_constraints(constraints_));
+    Constraint_System complemented;
+    complemented.insert(-Linear_Expression(constraints_.begin()->expression())
+                         >= 1);
+    swap(constraints_, complemented);
+    true_child = false_child;
+    false_child = nullptr;
 #ifdef NOISY_PIP_TREE_STRUCTURE
     indent_and_print(std::cerr, indent_level,
                      "=== DECISION: THEN BRANCH NOW UNFEASIBLE\n");
     indent_and_print(std::cerr, indent_level,
-                     "==> merge else branch with parent.\n");
+                     "==> retain complemented guard and else branch.\n");
 #endif
-    PIP_Tree_Node* const node = false_child;
-    node->parent_merge();
-    node->set_parent(parent());
-    false_child = nullptr;
-    delete this;
-    PPL_ASSERT(node->OK());
-    return node;
+    PPL_ASSERT(OK());
+    return this;
   }
   else if (check_feasible_context) {
     // Test all constraints for redundancy with the context, and eliminate
