@@ -266,7 +266,10 @@ check_extremum(const P& prp, const Linear_Expression& expr, bool maximize,
     return false;
   }
   Coefficient value = expr.inhomogeneous_term()*g.divisor();
-  for (dimension_type i = 0; i < expr.space_dimension(); ++i) {
+  // A lower-dimensional point has implicit zero trailing coordinates.
+  const dimension_type common_dimension
+    = std::min(expr.space_dimension(), g.space_dimension());
+  for (dimension_type i = 0; i < common_dimension; ++i) {
     value += expr.coefficient(Variable(i))*g.coefficient(Variable(i));
   }
   print_generator(g, "*** extremum witness ***");
@@ -406,6 +409,115 @@ componentwise_grid_polyhedron_bound_can_exceed_intersection_optimum() {
     && check_no_extrema(Grid_Poly(1));
 }
 
+// Every affine line below has two unbounded coordinate projections.
+// On the line d*e=n, however, k*e+c is the attained constant (k*n+c*d)/d.
+// This separates the box component's missing bound from the polyhedron's
+// exact bound, and also checks rational constants supplied by the grid.
+template <typename P>
+bool
+check_affine_line_extrema_table() {
+  const Variable A(0), B(1);
+  for (bool sheared : { false, true }) {
+    const Linear_Expression e = sheared ? 2*A - 3*B : A + 2*B;
+    for (int numerator : { -3, 0, 7 }) {
+      for (int denominator : { 2, 3, 5 }) {
+        NNC_Polyhedron line(2);
+        line.add_constraint(denominator*e == numerator);
+        const NNC_Polyhedron saved_line(line);
+        const P product(line);
+        for (int scale : { -2, 0, 3 }) {
+          for (int offset : { -4, 1 }) {
+            const Linear_Expression objective = scale*e + offset;
+            const Coefficient expected_n
+              = scale*numerator + offset*denominator;
+            // For a constant objective the componentwise API may select
+            // a point in the unbounded box rather than in the intersection.
+            // Its value is still the stated constant; do not overspecify
+            // intersection membership for that documented case.
+            const NNC_Polyhedron witness_domain = scale == 0
+              ? NNC_Polyhedron(2, UNIVERSE) : line;
+            if (!check_extremum(product, objective, false, expected_n,
+                                Coefficient(denominator), true, witness_domain)
+                || !check_extremum(product, objective, true, expected_n,
+                                   Coefficient(denominator), true,
+                                   witness_domain)) {
+              nout << "affine line extrema: sheared=" << sheared
+                   << " numerator=" << numerator
+                   << " denominator=" << denominator
+                   << " scale=" << scale << " offset=" << offset
+                   << std::endl;
+              return false;
+            }
+          }
+        }
+        // The kernel direction (-b,a) has nonzero A coordinate, so A
+        // remains unbounded in both directions on either affine line.
+        if (!check_no_extrema(product) || !product.OK() || line != saved_line) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+box_polyhedron_affine_line_extrema_use_the_bounded_component() {
+  typedef Domain_Product<Rational_Box, NNC_Polyhedron>
+    ::Constraints_Product Box_Poly;
+  typedef Domain_Product<NNC_Polyhedron, Rational_Box>
+    ::Constraints_Product Poly_Box;
+  return check_affine_line_extrema_table<Box_Poly>()
+    && check_affine_line_extrema_table<Poly_Box>();
+}
+
+bool
+grid_polyhedron_affine_line_extrema_preserve_rational_constants() {
+  typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product Grid_Poly;
+  typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product Poly_Grid;
+  return check_affine_line_extrema_table<Grid_Poly>()
+    && check_affine_line_extrema_table<Poly_Grid>();
+}
+
+template <typename P>
+bool
+check_empty_product_extrema_histories() {
+  const Variable A(0), B(1);
+  const P empty(2, EMPTY);
+  if (!empty.is_empty() || !check_no_extrema(empty)) {
+    return false;
+  }
+  P contradictory_bounds(2);
+  contradictory_bounds.refine_with_constraint(A + 2*B > 0);
+  contradictory_bounds.refine_with_constraint(A + 2*B <= 0);
+  if (!contradictory_bounds.is_empty()
+      || !check_no_extrema(contradictory_bounds)) {
+    return false;
+  }
+  P contradictory_congruences(2);
+  contradictory_congruences.refine_with_congruence((A %= 0) / 2);
+  contradictory_congruences.refine_with_congruence((A %= 1) / 2);
+  if (!contradictory_congruences.is_empty()
+      || !check_no_extrema(contradictory_congruences)) {
+    return false;
+  }
+  P replaced(2);
+  replaced = contradictory_congruences;
+  const P copied(replaced);
+  return replaced.is_empty() && copied.is_empty()
+    && check_no_extrema(replaced) && check_no_extrema(copied)
+    && empty.OK() && contradictory_bounds.OK()
+    && contradictory_congruences.OK() && replaced.OK() && copied.OK();
+}
+
+bool
+empty_grid_polyhedron_histories_preserve_all_extremum_outputs() {
+  typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product Grid_Poly;
+  typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product Poly_Grid;
+  return check_empty_product_extrema_histories<Grid_Poly>()
+    && check_empty_product_extrema_histories<Poly_Grid>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -420,4 +532,7 @@ BEGIN_MAIN
   DO_TEST(equal_numerical_bounds_preserve_open_endpoint_nonattainment);
   DO_TEST(failed_extrema_leave_all_output_arguments_untouched);
   DO_TEST(componentwise_grid_polyhedron_bound_can_exceed_intersection_optimum);
+  DO_TEST(box_polyhedron_affine_line_extrema_use_the_bounded_component);
+  DO_TEST(grid_polyhedron_affine_line_extrema_preserve_rational_constants);
+  DO_TEST(empty_grid_polyhedron_histories_preserve_all_extremum_outputs);
 END_MAIN
