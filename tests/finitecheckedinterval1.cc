@@ -479,6 +479,63 @@ gmp_rational_swap_handles_zero_and_self_without_losing_canonical_values() {
   return nonzero == mpq_class(-7, 11) && zero == 0 && zero.get_den() == 1;
 }
 
+// These are direct tests of the production boundary helpers with their
+// actual scalar information object, not a new Interval policy or a claim
+// about a public Rational_Interval call path.
+template <typename T>
+bool
+exact_scalar_has_finite_neighbors_but_no_domain_extreme(const T& value) {
+  const T saved(value);
+  const T below = value - 1;
+  const T above = value + 1;
+  return below < value && value < above
+    && !Boundary_NS::is_domain_inf(LOWER, value, SCALAR_INFO)
+    && !Boundary_NS::is_domain_sup(UPPER, value, SCALAR_INFO)
+    && value == saved;
+}
+
+template <typename T>
+bool
+signed_scalar_extremes_match_native_limits() {
+  const T least = std::numeric_limits<T>::min();
+  const T greatest = std::numeric_limits<T>::max();
+  for (T value : {least, T(0), greatest}) {
+    if (Boundary_NS::is_domain_inf(LOWER, value, SCALAR_INFO)
+          != (value == least)
+        || Boundary_NS::is_domain_sup(UPPER, value, SCALAR_INFO)
+          != (value == greatest))
+      return false;
+  }
+  return true;
+}
+
+bool
+scalar_domain_extremes_distinguish_unbounded_exact_and_bounded_native_types() {
+  // Z and Q have no least or greatest member: x-1 and x+1 witness both
+  // strict neighbors for every finite x, including magnitudes beyond long.
+  mpz_class magnitude = 1;
+  magnitude <<= 257;
+  magnitude += 19;
+  const mpz_class integers[] = {-magnitude, -1, 0, 1, magnitude};
+  for (const mpz_class& value : integers) {
+    if (!exact_scalar_has_finite_neighbors_but_no_domain_extreme(value))
+      return false;
+  }
+  mpq_class rationals[] = {mpq_class(-magnitude, 7), mpq_class(-3, 2),
+                           mpq_class(0), mpq_class(5, 3),
+                           mpq_class(magnitude, 11)};
+  for (mpq_class& value : rationals) {
+    value.canonicalize();
+    if (!exact_scalar_has_finite_neighbors_but_no_domain_extreme(value))
+      return false;
+  }
+  // Conversely, native bounded integer domains really include their two
+  // extremal values. Zero is an independent interior control.
+  return signed_scalar_extremes_match_native_limits<signed char>()
+    && signed_scalar_extremes_match_native_limits<short>()
+    && signed_scalar_extremes_match_native_limits<long long>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -501,4 +558,5 @@ BEGIN_MAIN
   DO_TEST(integer_info_cardinality_records_preserve_stream_base_and_trailing_tokens);
   DO_TEST(gmp_rational_swap_exchanges_large_owned_numerators_and_denominators);
   DO_TEST(gmp_rational_swap_handles_zero_and_self_without_losing_canonical_values);
+  DO_TEST(scalar_domain_extremes_distinguish_unbounded_exact_and_bounded_native_types);
 END_MAIN
