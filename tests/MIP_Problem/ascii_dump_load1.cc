@@ -878,6 +878,75 @@ bool mip_incomplete_unbounded_dump_prefixes_are_rejected() {
     && every_incomplete_solver_dump_prefix(source);
 }
 
+// A closing token follows a valid numeric count. Corrupting only that
+// delimiter exercises a different contract from corrupting the count.
+// Each failed destination is destroyed without inspecting its partial state.
+bool
+reject_mip_delimiter_at(const string& valid, string::size_type position,
+                        const char* expected) {
+  const string token(expected);
+  if (position == string::npos || valid.compare(position, token.size(), token)) {
+    return false;
+  }
+  std::istringstream missing_input(valid.substr(0, position));
+  MIP_Problem missing;
+  if (missing.ascii_load(missing_input)) {
+    return false;
+  }
+  string changed(valid);
+  changed.replace(position, token.size(), "UNEXPECTED_DELIMITER");
+  std::istringstream changed_input(changed);
+  MIP_Problem rejected;
+  return !rejected.ascii_load(changed_input);
+}
+
+bool
+mip_counted_sections_reject_wrong_closing_tokens() {
+  string valid;
+  if (!mixed_serialization_control(valid)) {
+    return false;
+  }
+  for (const char* section : {"input_cs(", "working_cost(",
+                              "base(", "mapping("}) {
+    const string::size_type start = valid.find(section);
+    const string::size_type closer = valid.find(')', start);
+    if (start == string::npos
+        || !reject_mip_delimiter_at(valid, closer, ")")) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+mip_mapping_rows_reject_each_wrong_second_arrow() {
+  string valid;
+  if (!mixed_serialization_control(valid)) {
+    return false;
+  }
+  const string::size_type start = valid.find("mapping(");
+  const string::size_type end = valid.find("integer_variables", start);
+  if (start == string::npos || end == string::npos) {
+    return false;
+  }
+  unsigned rows = 0;
+  string::size_type position = start;
+  while (true) {
+    const string::size_type first = valid.find("->", position);
+    if (first == string::npos || first >= end) {
+      break;
+    }
+    const string::size_type second = valid.find("->", first + 2);
+    if (second == string::npos || second >= end
+        || !reject_mip_delimiter_at(valid, second, "->")) {
+      return false;
+    }
+    position = second + 2;
+    ++rows;
+  }
+  return rows != 0;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -915,4 +984,6 @@ BEGIN_MAIN
   DO_TEST(mip_incomplete_phase_one_satisfiable_dump_prefixes_are_rejected);
   DO_TEST(mip_incomplete_optimized_integer_dump_prefixes_are_rejected);
   DO_TEST(mip_incomplete_unbounded_dump_prefixes_are_rejected);
+  DO_TEST(mip_counted_sections_reject_wrong_closing_tokens);
+  DO_TEST(mip_mapping_rows_reject_each_wrong_second_arrow);
 END_MAIN
