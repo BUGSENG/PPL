@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <initializer_list>
+#include <vector>
 
 namespace {
 
@@ -1317,6 +1318,482 @@ generalized_disequality_has_the_literal_closed_segment_hull() {
     && left.OK() && right.OK() && left == saved_left && right == saved_right;
 }
 
+// The oracle clips rational polygons directly; it does not refine another
+// numerical abstraction or ask a library optimizer to construct expected data.
+struct Dispatch_Point {
+  mpq_class x;
+  mpq_class y;
+};
+
+typedef std::vector<Dispatch_Point> Dispatch_Polygon;
+typedef std::vector<Dispatch_Polygon> Dispatch_Pieces;
+
+struct Dispatch_Interval {
+  int lower;
+  int upper;
+};
+
+Dispatch_Polygon
+dispatch_clip(const Dispatch_Polygon& polygon, int x_coefficient,
+              int y_coefficient, int bound) {
+  Dispatch_Polygon result;
+  if (polygon.empty())
+    return result;
+  Dispatch_Point previous = polygon.back();
+  mpq_class previous_distance
+    = x_coefficient*previous.x + y_coefficient*previous.y - bound;
+  for (const Dispatch_Point& current : polygon) {
+    const mpq_class current_distance
+      = x_coefficient*current.x + y_coefficient*current.y - bound;
+    if ((previous_distance <= 0) != (current_distance <= 0)) {
+      const mpq_class fraction
+        = previous_distance / (previous_distance - current_distance);
+      result.push_back({previous.x + fraction*(current.x - previous.x),
+                        previous.y + fraction*(current.y - previous.y)});
+    }
+    if (current_distance <= 0)
+      result.push_back(current);
+    previous = current;
+    previous_distance = current_distance;
+  }
+  return result;
+}
+
+Dispatch_Pieces
+dispatch_rectangle() {
+  return {{{-3, -2}, {2, -2}, {2, 3}, {-3, 3}}};
+}
+
+Dispatch_Pieces
+dispatch_filter(const Dispatch_Pieces& input, Dispatch_Interval left,
+                Dispatch_Interval right, unsigned left_variable,
+                unsigned right_variable, int bound) {
+  Dispatch_Pieces result;
+  for (const Dispatch_Polygon& polygon : input) {
+    for (int x_sign : {-1, 1}) {
+      for (int y_sign : {-1, 1}) {
+        Dispatch_Polygon part = dispatch_clip(polygon, -x_sign, 0, 0);
+        part = dispatch_clip(part, 0, -y_sign, 0);
+        const int signs[] = {x_sign, y_sign};
+        const int left_coefficient
+          = signs[left_variable] > 0 ? left.lower : left.upper;
+        const int right_coefficient
+          = signs[right_variable] > 0 ? right.upper : right.lower;
+        int coefficients[] = {0, 0};
+        coefficients[left_variable] += left_coefficient;
+        coefficients[right_variable] -= right_coefficient;
+        part = dispatch_clip(part, coefficients[0], coefficients[1], bound);
+        if (!part.empty())
+          result.push_back(part);
+      }
+    }
+  }
+  return result;
+}
+
+Dispatch_Pieces
+dispatch_image(const Dispatch_Pieces& input, unsigned target,
+               Dispatch_Interval x_coefficient,
+               Dispatch_Interval y_coefficient,
+               Dispatch_Interval constant) {
+  Dispatch_Polygon result;
+  for (const Dispatch_Polygon& polygon : input) {
+    for (const Dispatch_Point& source : polygon) {
+      for (int x : {x_coefficient.lower, x_coefficient.upper}) {
+        for (int y : {y_coefficient.lower, y_coefficient.upper}) {
+          for (int offset : {constant.lower, constant.upper}) {
+            Dispatch_Point image = source;
+            const mpq_class value = x*source.x + y*source.y + offset;
+            if (target == 0)
+              image.x = value;
+            else
+              image.y = value;
+            result.push_back(image);
+          }
+        }
+      }
+    }
+  }
+  return {result};
+}
+
+C_Polyhedron
+dispatch_polyhedron(const Dispatch_Pieces& pieces,
+                    const Dispatch_Polygon& rays = Dispatch_Polygon()) {
+  const Variable A(0), B(1), C(2);
+  Generator_System generators;
+  generators.set_space_dimension(3);
+  for (const Dispatch_Polygon& polygon : pieces) {
+    for (const Dispatch_Point& p : polygon) {
+      const mpz_class divisor = p.x.get_den()*p.y.get_den();
+      const mpz_class x = p.x.get_num()*p.y.get_den();
+      const mpz_class y = p.y.get_num()*p.x.get_den();
+      Coefficient x_numerator, y_numerator, denominator;
+      assign_r(x_numerator, x, ROUND_NOT_NEEDED);
+      assign_r(y_numerator, y, ROUND_NOT_NEEDED);
+      assign_r(denominator, divisor, ROUND_NOT_NEEDED);
+      generators.insert(point(x_numerator*A + y_numerator*B
+                              + 5*denominator*C, denominator));
+    }
+  }
+  for (const Dispatch_Point& direction : rays) {
+    const mpz_class x = direction.x.get_num()*direction.y.get_den();
+    const mpz_class y = direction.y.get_num()*direction.x.get_den();
+    Coefficient x_numerator, y_numerator;
+    assign_r(x_numerator, x, ROUND_NOT_NEEDED);
+    assign_r(y_numerator, y, ROUND_NOT_NEEDED);
+    if (x_numerator != 0 || y_numerator != 0)
+      generators.insert(ray(x_numerator*A + y_numerator*B));
+  }
+  return C_Polyhedron(generators);
+}
+
+FP_Interval
+dispatch_interval(Dispatch_Interval bounds) {
+  FP_Interval result(static_cast<FP_Interval::boundary_type>(bounds.lower));
+  result.join_assign(static_cast<FP_Interval::boundary_type>(bounds.upper));
+  return result;
+}
+
+FP_Linear_Form
+dispatch_form(Dispatch_Interval coefficient, unsigned variable,
+              Dispatch_Interval constant) {
+  FP_Linear_Form result((Variable(variable)));
+  result *= dispatch_interval(coefficient);
+  result += dispatch_interval(constant);
+  return result;
+}
+
+mpq_class
+dispatch_fraction(const Coefficient& numerator, const Coefficient& denominator) {
+  mpq_class result;
+  assign_r(result.get_num(), numerator, ROUND_NOT_NEEDED);
+  assign_r(result.get_den(), denominator, ROUND_NOT_NEEDED);
+  result.canonicalize();
+  return result;
+}
+
+bool
+dispatch_queries_match_literal_supports(const FP_Octagonal_Shape& shape,
+                                       const Dispatch_Pieces& pieces) {
+  const C_Polyhedron actual(shape);
+  const FP_Octagonal_Shape saved(shape);
+  FP_Interval_Abstract_Store intervals(3);
+  shape.refine_fp_interval_abstract_store(intervals);
+  if (!C_Polyhedron(intervals).contains(actual)
+      || C_Polyhedron(shape) != C_Polyhedron(saved))
+    return false;
+  for (unsigned variable : {0U, 1U}) {
+    bool first = true;
+    mpq_class minimum, maximum;
+    for (const Dispatch_Polygon& polygon : pieces) {
+      for (const Dispatch_Point& p : polygon) {
+        const mpq_class& value = variable == 0 ? p.x : p.y;
+        if (first || value < minimum)
+          minimum = value;
+        if (first || value > maximum)
+          maximum = value;
+        first = false;
+      }
+    }
+    if (first)
+      return false;
+    Coefficient numerator, denominator;
+    bool included = false;
+    Generator witness(point());
+    if (!shape.maximize(Variable(variable), numerator, denominator,
+                        included, witness)
+        || dispatch_fraction(numerator, denominator) < maximum
+        || !included
+        || !actual.relation_with(witness).implies(Poly_Gen_Relation::subsumes()))
+      return false;
+    if (!shape.minimize(Variable(variable), numerator, denominator,
+                        included, witness)
+        || dispatch_fraction(numerator, denominator) > minimum
+        || !included
+        || !actual.relation_with(witness).implies(Poly_Gen_Relation::subsumes()))
+      return false;
+  }
+  return shape.OK() && intervals.OK();
+}
+
+bool
+dispatch_check_filter(Dispatch_Interval left_coefficient,
+                      Dispatch_Interval right_coefficient,
+                      unsigned left_variable, unsigned right_variable,
+                      int bound, bool require_exact, unsigned& checked,
+                      unsigned& excluded_empty) {
+  const Dispatch_Pieces rectangle = dispatch_rectangle();
+  const Dispatch_Pieces pieces = dispatch_filter(rectangle, left_coefficient,
+    right_coefficient, left_variable, right_variable, bound);
+  // The public floating filter assumes a reachable analyzer state. Avoid
+  // constant contradictions and other mathematically empty intersections.
+  if (pieces.empty()) {
+    ++excluded_empty;
+    return true;
+  }
+  const C_Polyhedron input = dispatch_polyhedron(rectangle);
+  const C_Polyhedron literal = dispatch_polyhedron(pieces);
+  const FP_Octagonal_Shape original(input);
+  FP_Octagonal_Shape result(original);
+  const FP_Linear_Form left
+    = dispatch_form(left_coefficient, left_variable, {0, 0});
+  const FP_Linear_Form right
+    = dispatch_form(right_coefficient, right_variable, {bound, bound});
+  const FP_Linear_Form saved_left(left), saved_right(right);
+  result.refine_with_linear_form_inequality(left, right);
+  const C_Polyhedron actual(result);
+  const bool ok = result.OK() && actual.contains(literal)
+    && input.contains(actual) && (!require_exact || actual == literal)
+    && C_Polyhedron(original) == input
+    && left == saved_left && right == saved_right;
+  ++checked;
+  if (!ok) {
+    nout << "filter coefficients=[" << left_coefficient.lower << ','
+         << left_coefficient.upper << "],[" << right_coefficient.lower << ','
+         << right_coefficient.upper << "], variables=" << left_variable << ','
+         << right_variable << ", bound=" << bound << endl;
+    print_constraints(actual, "*** interval-form filter actual ***");
+    print_constraints(literal, "*** independent clipped polygon hull ***");
+  }
+  return ok;
+}
+
+bool
+singleton_linear_filter_dispatch_matrix() {
+  unsigned checked = 0, excluded_empty = 0;
+  for (int left : {-2, -1, 0, 1, 2}) {
+    for (int right : {-2, -1, 0, 1, 2}) {
+      for (unsigned left_variable : {0U, 1U}) {
+        for (unsigned right_variable : {0U, 1U}) {
+          for (int bound : {-2, 0, 2}) {
+            const bool unit_coefficients
+              = left >= -1 && left <= 1 && right >= -1 && right <= 1;
+            const bool representable
+              = true || left_variable == right_variable
+                || left == 0 || right == 0 || left == right;
+            if (!dispatch_check_filter({left, left}, {right, right},
+                left_variable, right_variable, bound,
+                unit_coefficients && representable, checked, excluded_empty))
+              return false;
+          }
+        }
+      }
+    }
+  }
+  nout << "singleton filter matrix: checked=" << checked
+       << ", excluded_empty=" << excluded_empty << endl;
+  return checked + excluded_empty == 300;
+}
+
+bool
+interval_linear_filter_dispatch_matrix() {
+  const Dispatch_Interval coefficients[]
+    = {{-2, -1}, {-1, 0}, {0, 1}, {1, 2}, {-1, 1}};
+  unsigned checked = 0, excluded_empty = 0;
+  for (Dispatch_Interval left : coefficients) {
+    for (Dispatch_Interval right : coefficients) {
+      for (unsigned left_variable : {0U, 1U}) {
+        for (unsigned right_variable : {0U, 1U}) {
+          for (int bound : {0, 2}) {
+            if (!dispatch_check_filter(left, right, left_variable,
+                right_variable, bound, false, checked, excluded_empty))
+              return false;
+          }
+        }
+      }
+    }
+  }
+  nout << "interval filter matrix: checked=" << checked
+       << ", excluded_empty=" << excluded_empty << endl;
+  return checked == 200 && excluded_empty == 0;
+}
+
+bool
+affine_form_assignment_dispatch_matrix() {
+  const Dispatch_Interval coefficients[]
+    = {{-2, -2}, {-1, -1}, {0, 0}, {1, 1}, {2, 2},
+       {-1, 0}, {0, 1}, {-1, 1}};
+  const Dispatch_Interval constants[]
+    = {{-1, -1}, {0, 0}, {-1, 0}, {0, 1}};
+  const Dispatch_Pieces rectangle = dispatch_rectangle();
+  const C_Polyhedron input = dispatch_polyhedron(rectangle);
+  unsigned checked = 0;
+  for (Dispatch_Interval x : coefficients) {
+    for (Dispatch_Interval y : coefficients) {
+      for (Dispatch_Interval constant : constants) {
+        const FP_Linear_Form first = dispatch_form(x, 0, constant);
+        const FP_Linear_Form second = dispatch_form(y, 1, {0, 0});
+        const FP_Linear_Form form = first + second;
+        const FP_Linear_Form saved_form(form);
+        for (unsigned target : {0U, 1U}) {
+          const Dispatch_Pieces pieces
+            = dispatch_image(rectangle, target, x, y, constant);
+          const C_Polyhedron literal = dispatch_polyhedron(pieces);
+          const FP_Octagonal_Shape original(input);
+          FP_Octagonal_Shape result(original);
+          result.affine_form_image(Variable(target), form);
+          C_Polyhedron unchanged_coordinate(3);
+          const Variable other(1 - target), C(2);
+          unchanged_coordinate.add_constraint(other >= (target == 0 ? -2 : -3));
+          unchanged_coordinate.add_constraint(other <= (target == 0 ? 3 : 2));
+          unchanged_coordinate.add_constraint(C == 5);
+          const C_Polyhedron actual(result);
+          if (!result.OK() || !actual.contains(literal)
+              || !unchanged_coordinate.contains(actual)
+              || C_Polyhedron(original) != input || form != saved_form
+              || !dispatch_queries_match_literal_supports(result, pieces)) {
+            nout << "assignment coefficients=[" << x.lower << ',' << x.upper
+                 << "],[" << y.lower << ',' << y.upper << "], constant=["
+                 << constant.lower << ',' << constant.upper << "], target="
+                 << target << endl;
+            print_constraints(actual, "*** affine-form image actual ***");
+            print_constraints(literal, "*** independent image hull ***");
+            return false;
+          }
+          ++checked;
+        }
+      }
+    }
+  }
+  nout << "affine-form assignment matrix: checked=" << checked << endl;
+  return checked == 512;
+}
+
+bool
+sequential_linear_filters_assignments_and_store_queries() {
+  const Dispatch_Interval intervals[] = {{-1, 0}, {0, 1}, {-1, 1}};
+  const Dispatch_Pieces rectangle = dispatch_rectangle();
+  const C_Polyhedron input = dispatch_polyhedron(rectangle);
+  unsigned checked = 0;
+  for (int coefficient : {-1, 1, 2}) {
+    for (Dispatch_Interval interval : intervals) {
+      for (unsigned first_variable : {0U, 1U}) {
+        for (unsigned second_variable : {0U, 1U}) {
+          const Dispatch_Interval scalar = {coefficient, coefficient};
+          Dispatch_Pieces pieces = dispatch_filter(rectangle, scalar, interval,
+            first_variable, second_variable, 2);
+          pieces = dispatch_filter(pieces, {1, 1}, {-1, -1},
+            second_variable, first_variable, 2);
+          if (pieces.empty())
+            return false;
+          const FP_Octagonal_Shape original(input);
+          FP_Octagonal_Shape result(original);
+          const FP_Linear_Form first_left
+            = dispatch_form(scalar, first_variable, {0, 0});
+          const FP_Linear_Form first_right
+            = dispatch_form(interval, second_variable, {2, 2});
+          const FP_Linear_Form second_left
+            = dispatch_form({1, 1}, second_variable, {0, 0});
+          const FP_Linear_Form second_right
+            = dispatch_form({-1, -1}, first_variable, {2, 2});
+          result.refine_with_linear_form_inequality(first_left, first_right);
+          const C_Polyhedron after_first(result);
+          result.refine_with_linear_form_inequality(second_left, second_right);
+          const C_Polyhedron after_second(result);
+          if (!after_first.contains(after_second)
+              || !after_second.contains(dispatch_polyhedron(pieces)))
+            return false;
+          const Dispatch_Interval constant = {-1, 1};
+          const FP_Linear_Form assignment
+            = dispatch_form(interval, 0, constant) + dispatch_form(scalar, 1, {0, 0});
+          const FP_Linear_Form saved_assignment(assignment);
+          const Dispatch_Pieces image
+            = dispatch_image(pieces, first_variable, interval, scalar, constant);
+          result.affine_form_image(Variable(first_variable), assignment);
+          if (!result.OK() || !C_Polyhedron(result).contains(dispatch_polyhedron(image))
+              || !dispatch_queries_match_literal_supports(result, image)
+              || C_Polyhedron(original) != input || assignment != saved_assignment)
+            return false;
+          ++checked;
+        }
+      }
+    }
+  }
+  nout << "filter/assignment/query histories: checked=" << checked << endl;
+  return checked == 36;
+}
+
+// Half-strips, a line-times-segment and a quadrant carry literal recession
+// generators. Transforming each endpoint/ray with each coefficient endpoint
+// gives exact affine images before the domain's representational approximation.
+bool
+unbounded_unit_assignments_preserve_literal_recession_geometry() {
+  const Dispatch_Interval constants[]
+    = {{0, 0}, {-1, 0}, {0, 1}};
+  unsigned checked = 0;
+  for (unsigned geometry : {0U, 1U, 2U, 3U}) {
+    Dispatch_Pieces vertices;
+    Dispatch_Polygon rays;
+    if (geometry == 0) {
+      vertices = {{{-3, -2}, {2, -2}}};
+      rays = {{0, 1}};
+    }
+    else if (geometry == 1) {
+      vertices = {{{-3, 3}, {2, 3}}};
+      rays = {{0, -1}};
+    }
+    else if (geometry == 2) {
+      vertices = {{{0, -2}, {0, 3}}};
+      rays = {{-1, 0}, {1, 0}};
+    }
+    else {
+      vertices = {{{-3, 3}}};
+      rays = {{1, 0}, {0, -1}};
+    }
+    const C_Polyhedron input = dispatch_polyhedron(vertices, rays);
+    for (int sign : {-1, 1}) {
+      for (unsigned source : {0U, 1U}) {
+        for (unsigned target : {0U, 1U}) {
+          for (Dispatch_Interval constant : constants) {
+            const Dispatch_Interval x = source == 0
+              ? Dispatch_Interval{sign, sign} : Dispatch_Interval{0, 0};
+            const Dispatch_Interval y = source == 1
+              ? Dispatch_Interval{sign, sign} : Dispatch_Interval{0, 0};
+            const Dispatch_Pieces image
+              = dispatch_image(vertices, target, x, y, constant);
+            Dispatch_Polygon image_rays;
+            for (const Dispatch_Point& ray : rays) {
+              Dispatch_Point image_ray = ray;
+              const mpq_class value = sign*(source == 0 ? ray.x : ray.y);
+              if (target == 0)
+                image_ray.x = value;
+              else
+                image_ray.y = value;
+              if (image_ray.x != 0 || image_ray.y != 0)
+                image_rays.push_back(image_ray);
+            }
+            const C_Polyhedron literal = dispatch_polyhedron(image, image_rays);
+            const FP_Octagonal_Shape original(input);
+            FP_Octagonal_Shape result(original);
+            const FP_Linear_Form form
+              = dispatch_form({sign, sign}, source, constant);
+            const FP_Linear_Form saved_form(form);
+            result.affine_form_image(Variable(target), form);
+            const C_Polyhedron actual(result);
+            const bool representable
+              = true || source == target || sign == 1;
+            if (!result.OK() || !actual.contains(literal)
+                || (representable && actual != literal)
+                || C_Polyhedron(original) != input || form != saved_form) {
+              nout << "unbounded unit image: geometry=" << geometry
+                   << ", sign=" << sign << ", source=" << source
+                   << ", target=" << target << ", constant=["
+                   << constant.lower << ',' << constant.upper << ']' << endl;
+              print_constraints(actual, "*** unbounded unit image actual ***");
+              print_constraints(literal, "*** literal point/ray image ***");
+              return false;
+            }
+            ++checked;
+          }
+        }
+      }
+    }
+  }
+  nout << "unbounded unit assignments: checked=" << checked << endl;
+  return checked == 96;
+}
+
 } //namespace
 
 BEGIN_MAIN
@@ -1355,4 +1832,9 @@ BEGIN_MAIN
   DO_TEST(negative_interval_coefficient_coordinate_quadrants);
   DO_TEST(alternating_unit_filter_strip_history);
   DO_TEST(generalized_disequality_has_the_literal_closed_segment_hull);
+  DO_TEST(singleton_linear_filter_dispatch_matrix);
+  DO_TEST(interval_linear_filter_dispatch_matrix);
+  DO_TEST(affine_form_assignment_dispatch_matrix);
+  DO_TEST(sequential_linear_filters_assignments_and_store_queries);
+  DO_TEST(unbounded_unit_assignments_preserve_literal_recession_geometry);
 END_MAIN
