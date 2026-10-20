@@ -783,6 +783,174 @@ bool checked_subtract_multiply_accumulator_and_operand_policy_matrix() {
   return checked_accumulated_product_policy_matrix(true);
 }
 
+// Exercise the mixed operand policies separately from the same-policy matrix.
+// The destination policy controls checking; input policies describe their
+// existing representations. Reuse the independent exact arithmetic model.
+template <typename Raw, typename Left_Policy, typename Right_Policy>
+bool checked_accumulated_policy_matrix(bool subtract) {
+  using Output = Matrix_Number<Raw, Debug_WRD_Extended_Number_Policy>;
+  for (const Arithmetic_Cell z_cell : ARITHMETIC_CELLS) {
+    for (const Arithmetic_Cell x_cell : ARITHMETIC_CELLS) {
+      for (const Arithmetic_Cell y_cell : ARITHMETIC_CELLS) {
+        const Arithmetic_Model model
+          = accumulated_product_model(subtract, z_cell, x_cell, y_cell);
+        for (const Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
+                 ROUND_DOWN | ROUND_STRICT_RELATION,
+                 ROUND_UP | ROUND_STRICT_RELATION}) {
+          Output output;
+          Matrix_Number<Raw, Left_Policy> x;
+          Matrix_Number<Raw, Right_Policy> y;
+          if (!assign_cell(output, z_cell) || !assign_cell(x, x_cell)
+              || !assign_cell(y, y_cell)) return false;
+          const Result status = subtract
+            ? sub_mul_assign_r(output, x, y, direction)
+            : add_mul_assign_r(output, x, y, direction);
+          if (!arithmetic_result_matches(output, status, model, direction)
+              || !cell_is_preserved(x, x_cell) || !cell_is_preserved(y, y_cell)) {
+            nout << "accumulated matrix: subtract=" << subtract
+                 << ", bytes=" << sizeof(Raw) << ", z=(" << z_cell.kind
+                 << ',' << z_cell.finite << "), x=(" << x_cell.kind << ','
+                 << x_cell.finite << "), y=(" << y_cell.kind << ','
+                 << y_cell.finite << "), dir=" << direction
+                 << ", result=" << status << ", expected=" << model.kind
+                 << ',' << model.finite << ',' << model.cause << '\n';
+            return false;
+          }
+          if (assign_r(output, Raw(7), ROUND_NOT_NEEDED) != V_EQ
+              || !cell_is_preserved(output, {FINITE_CELL, 7})) return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+template <typename Raw>
+bool checked_accumulated_raw_matrix(bool subtract) {
+  // Both are shipped policies. The checked destination diagnoses every
+  // undefined extended operation; no unchecked source operation is invoked.
+  return checked_accumulated_policy_matrix<Raw, Extended_Number_Policy,
+    Debug_WRD_Extended_Number_Policy>(subtract)
+    && checked_accumulated_policy_matrix<Raw, Debug_WRD_Extended_Number_Policy,
+      Extended_Number_Policy>(subtract);
+}
+
+bool supported_accumulated_policy_matrix(bool subtract) {
+  std::fenv_t saved;
+  if (std::feholdexcept(&saved) != 0) return false;
+  bool good = checked_accumulated_raw_matrix<signed char>(subtract)
+    && checked_accumulated_raw_matrix<int>(subtract)
+    && checked_accumulated_raw_matrix<mpz_class>(subtract);
+  // Rational NaN representation/return status is a separate held question.
+  // Do not use a payload after an unrepresentable NaN assignment.
+#if PPL_SUPPORTED_FLOAT
+  good = checked_accumulated_raw_matrix<float>(subtract) && good;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  good = checked_accumulated_raw_matrix<double>(subtract) && good;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  good = checked_accumulated_raw_matrix<long double>(subtract) && good;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return std::fesetenv(&saved) == 0 && good;
+}
+
+bool checked_add_multiply_cross_policy_three_operand_matrix() {
+  return supported_accumulated_policy_matrix(false);
+}
+bool checked_subtract_multiply_cross_policy_three_operand_matrix() {
+  return supported_accumulated_policy_matrix(true);
+}
+
+template <typename Left_Raw, typename Right_Raw>
+bool heterogeneous_comparison_cells() {
+  using Left_Policy = Debug_WRD_Extended_Number_Policy;
+  using Right_Policy = Extended_Number_Policy;
+  for (const Arithmetic_Cell x_cell : ARITHMETIC_CELLS) {
+    if (std::is_same<Left_Raw, mpq_class>::value && x_cell.kind == NAN_CELL)
+      continue;
+    for (const Arithmetic_Cell y_cell : ARITHMETIC_CELLS) {
+      if (std::is_same<Right_Raw, mpq_class>::value && y_cell.kind == NAN_CELL)
+        continue;
+      Matrix_Number<Left_Raw, Left_Policy> x;
+      Matrix_Number<Right_Raw, Right_Policy> y;
+      if (!assign_cell(x, x_cell) || !assign_cell(y, y_cell)) return false;
+      const Result_Relation expected = comparison_model(x_cell, y_cell);
+      const Result_Relation actual
+        = Checked::cmp_ext<Left_Policy, Right_Policy>(x.raw_value(), y.raw_value());
+      if (actual != expected || equal(x, y) != (expected == VR_EQ)
+          || not_equal(x, y) != (expected != VR_EQ)
+          || less_than(x, y) != (expected == VR_LT)
+          || less_or_equal(x, y) != (expected == VR_LT || expected == VR_EQ)
+          || greater_than(x, y) != (expected == VR_GT)
+          || greater_or_equal(x, y) != (expected == VR_GT || expected == VR_EQ)
+          || !cell_is_preserved(x, x_cell) || !cell_is_preserved(y, y_cell)) {
+        nout << "heterogeneous comparison: bytes=" << sizeof(Left_Raw) << ','
+             << sizeof(Right_Raw) << ", x=(" << x_cell.kind << ','
+             << x_cell.finite << "), y=(" << y_cell.kind << ',' << y_cell.finite
+             << "), expected=" << expected << ", computed=" << actual << '\n';
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename Left, typename Right>
+bool heterogeneous_comparison_pair() {
+  std::fenv_t saved;
+  if (std::feholdexcept(&saved) != 0) return false;
+  const bool good = heterogeneous_comparison_cells<Left, Right>()
+    && heterogeneous_comparison_cells<Right, Left>();
+  return std::fesetenv(&saved) == 0 && good;
+}
+
+bool checked_mixed_integer_widths_compare_finite_and_special_values() {
+  return heterogeneous_comparison_pair<signed char, long long>();
+}
+bool checked_gmp_and_native_integers_compare_finite_and_special_values() {
+  return heterogeneous_comparison_pair<mpz_class, int>();
+}
+bool checked_rational_and_native_integers_compare_finite_and_special_values() {
+  return heterogeneous_comparison_pair<mpq_class, int>();
+}
+bool checked_native_precisions_compare_finite_and_special_values() {
+  bool good = true;
+#if PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_DOUBLE
+  good = heterogeneous_comparison_pair<float, double>() && good;
+#endif // PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_DOUBLE && PPL_SUPPORTED_LONG_DOUBLE
+  good = heterogeneous_comparison_pair<double, long double>() && good;
+#endif // PPL_SUPPORTED_DOUBLE && PPL_SUPPORTED_LONG_DOUBLE
+  return good;
+}
+bool checked_gmp_integer_and_native_floats_compare_finite_and_special_values() {
+  bool good = true;
+#if PPL_SUPPORTED_FLOAT
+  good = heterogeneous_comparison_pair<mpz_class, float>() && good;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  good = heterogeneous_comparison_pair<mpz_class, double>() && good;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  good = heterogeneous_comparison_pair<mpz_class, long double>() && good;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return good;
+}
+bool checked_rational_and_native_floats_compare_finite_and_special_values() {
+  bool good = true;
+#if PPL_SUPPORTED_FLOAT
+  good = heterogeneous_comparison_pair<mpq_class, float>() && good;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  good = heterogeneous_comparison_pair<mpq_class, double>() && good;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  good = heterogeneous_comparison_pair<mpq_class, long double>() && good;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return good;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -801,4 +969,12 @@ BEGIN_MAIN
   DO_TEST(checked_ordering_and_unordered_special_value_matrix);
   DO_TEST(checked_add_multiply_accumulator_and_operand_policy_matrix);
   DO_TEST(checked_subtract_multiply_accumulator_and_operand_policy_matrix);
+  DO_TEST(checked_add_multiply_cross_policy_three_operand_matrix);
+  DO_TEST(checked_subtract_multiply_cross_policy_three_operand_matrix);
+  DO_TEST(checked_mixed_integer_widths_compare_finite_and_special_values);
+  DO_TEST(checked_gmp_and_native_integers_compare_finite_and_special_values);
+  DO_TEST(checked_rational_and_native_integers_compare_finite_and_special_values);
+  DO_TEST(checked_native_precisions_compare_finite_and_special_values);
+  DO_TEST(checked_gmp_integer_and_native_floats_compare_finite_and_special_values);
+  DO_TEST(checked_rational_and_native_floats_compare_finite_and_special_values);
 END_MAIN
