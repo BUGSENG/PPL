@@ -1579,6 +1579,35 @@ reject_truncation_inside_nested_false_decision_base() {
   return !rejected.ascii_load(input);
 }
 
+bool
+pip_constraint_count_rejects_an_unexpected_closing_token() {
+  string ceiling;
+  if (!ceiling_serialization_control(ceiling)) {
+    return false;
+  }
+  std::ostringstream fresh_dump;
+  const PIP_Problem fresh;
+  fresh.ascii_dump(fresh_dump);
+  for (const string& valid : {fresh_dump.str(), ceiling}) {
+    const string::size_type section = valid.find("input_cs(");
+    const string::size_type closer = valid.find(')', section);
+    if (section == string::npos || closer == string::npos) {
+      return false;
+    }
+    // Only the required ')' token is changed. The preceding count,
+    // complete remainder and the source's verified solution stay intact.
+    string changed(valid);
+    changed.replace(closer, 1, "UNEXPECTED_DELIMITER");
+    std::istringstream input(changed);
+    PIP_Problem rejected;
+    if (rejected.ascii_load(input)) {
+      return false;
+    }
+    // No operation observes a destination after an unsuccessful load.
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1635,4 +1664,5 @@ BEGIN_MAIN
   DO_TEST(unknown_sign_cache_owned_copy_survives_donor_destruction);
   DO_TEST(reject_nested_false_decision_with_corrupt_base_marker);
   DO_TEST(reject_truncation_inside_nested_false_decision_base);
+  DO_TEST(pip_constraint_count_rejects_an_unexpected_closing_token);
 END_MAIN
