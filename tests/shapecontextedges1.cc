@@ -35,8 +35,8 @@ context_rows(unsigned scenario, Constraint_System& input,
   const unsigned precision = std::numeric_limits<T>::is_exact
     ? 24U : static_cast<unsigned>(std::numeric_limits<T>::digits);
   Coefficient large = 1, denominator = 1;
-  large <<= precision + 4;
-  denominator <<= precision + 4;
+  mul_2exp_assign(large, large, precision + 4);
+  mul_2exp_assign(denominator, denominator, precision + 4);
   if (scenario == 0) {
     // A long parallelogram: 0<=A<=large, 0<=B-A<=1/denominator.
     input.insert(A >= 0);
