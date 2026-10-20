@@ -21,6 +21,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 
+#include <vector>
+
 namespace {
 
 bool
@@ -181,6 +183,282 @@ import_nnc_vertical_ray_after_horizontal_line() {
   return ok;
 }
 
+// These are public construction histories, not hand-edited status flags.
+// In the pending case, materialize a nonempty generator cache before adding
+// the incompatible rows; the operation under test must discover emptiness.
+enum class Empty_Receiver_History {
+  MARKED_EMPTY, UNCONVERTED_CONSTRAINTS, PENDING_CONSTRAINTS
+};
+
+C_Polyhedron
+empty_receiver(Empty_Receiver_History history) {
+  const Variable A(0), B(1);
+  if (history == Empty_Receiver_History::MARKED_EMPTY) {
+    return C_Polyhedron(2, EMPTY);
+  }
+  if (history == Empty_Receiver_History::UNCONVERTED_CONSTRAINTS) {
+    Constraint_System rows;
+    rows.insert(A >= 1);
+    rows.insert(A <= 0);
+    rows.insert(B == 0);
+    return C_Polyhedron(rows);
+  }
+  C_Polyhedron result(2);
+  result.add_constraint(A >= 0);
+  result.add_constraint(A <= 4);
+  result.add_constraint(B == 0);
+  (void) result.minimized_generators();
+  result.add_constraint(A >= 1);
+  result.add_constraint(A <= 0);
+  return result;
+}
+
+C_Polyhedron
+literal_rational_point(int first, int second, int denominator) {
+  const Variable A(0), B(1);
+  C_Polyhedron result(2);
+  result.add_constraint(denominator*A == first);
+  result.add_constraint(denominator*B == second);
+  return result;
+}
+
+bool
+point_insertion_resolves_every_deferred_empty_receiver_to_a_singleton() {
+  const Variable A(0), B(1);
+  for (const auto history : {Empty_Receiver_History::MARKED_EMPTY,
+                             Empty_Receiver_History::UNCONVERTED_CONSTRAINTS,
+                             Empty_Receiver_History::PENDING_CONSTRAINTS}) {
+    for (const int first : {-3, 0, 5}) {
+      for (const int second : {-2, 0, 7}) {
+        for (const int denominator : {1, 2, 3}) {
+          C_Polyhedron actual = empty_receiver(history);
+          const C_Polyhedron untouched(actual);
+          actual.add_generator(point(first*A + second*B, denominator));
+          const C_Polyhedron expected
+            = literal_rational_point(first, second, denominator);
+          if (actual != expected || !actual.OK()
+              || !untouched.is_empty() || untouched.space_dimension() != 2
+              || !untouched.OK()) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+nonpoint_rejection_after_deferred_emptiness_allows_exact_point_recovery() {
+  const Variable A(0), B(1);
+  std::vector<Generator> unsupported = {ray(A), ray(-A), line(A + B)};
+#ifdef DERIVED_TEST
+  unsupported.push_back(closure_point(A + B));
+#endif // defined(DERIVED_TEST)
+  for (const auto history : {Empty_Receiver_History::MARKED_EMPTY,
+                             Empty_Receiver_History::UNCONVERTED_CONSTRAINTS,
+                             Empty_Receiver_History::PENDING_CONSTRAINTS}) {
+    for (const auto& seed : unsupported) {
+      C_Polyhedron actual = empty_receiver(history);
+      const C_Polyhedron untouched(actual);
+      bool rejected = false;
+      try {
+        actual.add_generator(seed);
+      }
+      catch (const std::invalid_argument&) {
+        rejected = true;
+      }
+      if (!rejected || !actual.is_empty() || !actual.OK()
+          || !untouched.is_empty() || !untouched.OK()) {
+        return false;
+      }
+      actual.add_generator(point(2*A - 3*B, 2));
+      if (actual != literal_rational_point(2, -3, 2) || !actual.OK()
+          || !untouched.is_empty()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+compatible_pending_rows_and_lazy_constraints_keep_literal_generator_hulls() {
+  const Variable A(0), B(1);
+  for (const bool pending : {false, true}) {
+    for (const unsigned kind : {0U, 1U, 2U, 3U}) {
+      for (const int upper : {5, 6, 9}) {
+        Constraint_System rows;
+        rows.insert(A >= (pending ? 0 : 1));
+        rows.insert(A <= 4);
+        rows.insert(B == 0);
+        C_Polyhedron actual(rows);
+        if (pending) {
+          (void) actual.minimized_generators();
+          actual.add_constraint(A >= 1);
+        }
+        const C_Polyhedron untouched(actual);
+        C_Polyhedron bulk(actual);
+        Generator_System additions;
+        C_Polyhedron expected(2);
+        expected.add_constraint(B == 0);
+        if (kind == 0) {
+          actual.add_generator(point(upper*A));
+          additions.insert(point(upper*A));
+          expected.add_constraint(A >= 1);
+          expected.add_constraint(A <= upper);
+        }
+        else if (kind == 1) {
+          actual.add_generator(ray(A));
+          additions.insert(ray(A));
+          expected.add_constraint(A >= 1);
+        }
+        else if (kind == 2) {
+          actual.add_generator(ray(-A));
+          additions.insert(ray(-A));
+          expected.add_constraint(A <= 4);
+        }
+        else {
+          actual.add_generator(line(A));
+          additions.insert(line(A));
+        }
+        C_Polyhedron original(2);
+        original.add_constraint(A >= 1);
+        original.add_constraint(A <= 4);
+        original.add_constraint(B == 0);
+        bulk.add_generators(additions);
+        if (actual != expected || bulk != expected || !bulk.OK()
+            || untouched != original
+            || !actual.OK() || !untouched.OK()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+bulk_generators_replace_deferred_empty_receivers_with_literal_sets() {
+  const Variable A(0), B(1);
+  for (const auto history : {Empty_Receiver_History::MARKED_EMPTY,
+                             Empty_Receiver_History::UNCONVERTED_CONSTRAINTS,
+                             Empty_Receiver_History::PENDING_CONSTRAINTS}) {
+    for (const int first : {-3, 0, 5}) {
+      for (const int second : {-2, 0, 7}) {
+        for (const unsigned kind : {0U, 1U, 2U}) {
+          C_Polyhedron actual = empty_receiver(history);
+          const C_Polyhedron untouched(actual);
+          Generator_System inserted;
+          inserted.insert(point(first*A + second*B));
+          C_Polyhedron expected(2);
+          expected.add_constraint(B == second);
+          if (kind == 0) {
+            inserted.insert(point((first + 2)*A + second*B));
+            expected.add_constraint(A >= first);
+            expected.add_constraint(A <= first + 2);
+          }
+          else if (kind == 1) {
+            inserted.insert(ray(A));
+            expected.add_constraint(A >= first);
+          }
+          else {
+            inserted.insert(line(A));
+          }
+          const Generator_System saved(inserted);
+          actual.add_generators(inserted);
+          if (actual != expected || !actual.OK() || inserted != saved
+              || !untouched.is_empty() || !untouched.OK()) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+lazy_empty_generator_and_constraint_queries_keep_their_exact_contracts() {
+  const Variable A(0), B(1);
+  const std::vector<Constraint> queries = {
+    A >= 0, A == 2, A + B <= -3, 2*A - B == 1
+  };
+  for (const auto history : {Empty_Receiver_History::MARKED_EMPTY,
+                             Empty_Receiver_History::UNCONVERTED_CONSTRAINTS,
+                             Empty_Receiver_History::PENDING_CONSTRAINTS}) {
+    C_Polyhedron generators_first = empty_receiver(history);
+    const Generator_System& generators = generators_first.generators();
+    if (!generators.empty() || generators.space_dimension() != 2
+        || !generators_first.is_empty() || !generators_first.OK()) {
+      return false;
+    }
+    for (const auto& query : queries) {
+      C_Polyhedron relation_first = empty_receiver(history);
+      const Poly_Con_Relation relation = relation_first.relation_with(query);
+      // The empty set is included in and disjoint from every constraint,
+      // and vacuously saturates every boundary hyperplane.
+      if (!relation.implies(Poly_Con_Relation::is_included())
+          || !relation.implies(Poly_Con_Relation::is_disjoint())
+          || !relation.implies(Poly_Con_Relation::saturates())
+          || !relation_first.is_empty() || !relation_first.OK()) {
+        return false;
+      }
+      relation_first.add_generator(point(A - 2*B));
+      if (relation_first != literal_rational_point(1, -2, 1)
+          || !relation_first.OK()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+compatible_pending_queries_retain_literal_interval_generators_and_relations() {
+  const Variable A(0), B(1);
+  const std::vector<Constraint> queries = {
+    A >= 0, A == 2, A + B <= -3, 2*A - B == 1
+  };
+  for (const bool pending : {false, true}) {
+    for (unsigned query_index = 0; query_index != queries.size();
+         ++query_index) {
+      Constraint_System rows;
+      rows.insert(A >= (pending ? 0 : 1));
+      rows.insert(A <= 4);
+      rows.insert(B == 0);
+      C_Polyhedron relation_first(rows);
+      if (pending) {
+        (void) relation_first.minimized_generators();
+        relation_first.add_constraint(A >= 1);
+      }
+      C_Polyhedron generators_first(relation_first);
+      C_Polyhedron expected(2);
+      expected.add_constraint(A >= 1);
+      expected.add_constraint(A <= 4);
+      expected.add_constraint(B == 0);
+      const Poly_Con_Relation relation
+        = relation_first.relation_with(queries[query_index]);
+      // [1,4]x{0} is included in A>=0, meets A==2 and is disjoint
+      // from A+B<=-3 and 2*A-B==1. None is saturated everywhere.
+      if (relation.implies(Poly_Con_Relation::is_included())
+            != (query_index == 0)
+          || relation.implies(Poly_Con_Relation::is_disjoint())
+            != (query_index >= 2)
+          || relation.implies(Poly_Con_Relation::saturates())
+          || relation_first != expected || !relation_first.OK()) {
+        return false;
+      }
+      const C_Polyhedron rebuilt(generators_first.generators());
+      if (rebuilt != expected || generators_first != expected
+          || !rebuilt.OK() || !generators_first.OK()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -190,4 +468,10 @@ BEGIN_MAIN
   DO_TEST(import_rational_nnc_point_into_closed_segment);
   DO_TEST(import_nnc_diagonal_line);
   DO_TEST(import_nnc_vertical_ray_after_horizontal_line);
+  DO_TEST(point_insertion_resolves_every_deferred_empty_receiver_to_a_singleton);
+  DO_TEST(nonpoint_rejection_after_deferred_emptiness_allows_exact_point_recovery);
+  DO_TEST(compatible_pending_rows_and_lazy_constraints_keep_literal_generator_hulls);
+  DO_TEST(bulk_generators_replace_deferred_empty_receivers_with_literal_sets);
+  DO_TEST(lazy_empty_generator_and_constraint_queries_keep_their_exact_contracts);
+  DO_TEST(compatible_pending_queries_retain_literal_interval_generators_and_relations);
 END_MAIN
