@@ -1036,6 +1036,18 @@ it. The unbounded case returns earlier. A false outcome of that predicate
 cannot be reached by choosing another feasible objective or pivot order.
 Keep this gap visible rather than inventing a contradictory incumbent.
 
+Some MC/DC gaps arise from logically dependent condition classifications.
+For a nonempty zero-dimensional BD_Shape or Octagonal_Shape, a constant
+constraint is tested by
+  (is_equality && constant != 0) || (is_inequality && constant < 0).
+The first condition is always evaluated, and is_inequality is the logical
+complement of is_equality. A pair independently changing the inequality
+condition while retaining that first condition cannot exist. Enumerating
+equality, weak inequality and strict inequality with negative, zero and
+positive constants still tests the complete mathematical behavior: truth
+is decided by the constant, and saturation means that it is zero. Retain
+the coupled-condition coverage gap with that explanation.
+
 Native floating-point interval text has a more specific rounding rule. It
 reads a finite rational lower bound with ROUND_DOWN and the upper bound with
 ROUND_UP. Negative lower overflow can therefore produce a strictly rounded
