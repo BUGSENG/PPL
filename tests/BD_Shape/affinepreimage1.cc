@@ -762,6 +762,71 @@ translated_copy_preserves_stronger_lower_bound() {
   return true;
 }
 
+
+bool
+unit_preimage_literal_interval_history(int alo, int ahi, int blo, int bhi,
+                                       bool relative) {
+  const Variable A(0), B(1), C(2);
+  for (bool reverse : {false, true})
+    for (bool warm : {false, true})
+      for (int denominator : {1, 2, -1, -2}) {
+        const Variable target(reverse ? B : A), donor(reverse ? A : B);
+        BD_Shape<mpq_class> shape(relative ? 3 : 2);
+        const Linear_Expression a = relative ? Linear_Expression(target - C)
+                                             : Linear_Expression(target);
+        const Linear_Expression b =
+          relative ? Linear_Expression(donor - C) : Linear_Expression(donor);
+        shape.add_constraint(a >= alo);
+        shape.add_constraint(a <= ahi);
+        shape.add_constraint(b >= blo);
+        shape.add_constraint(b <= bhi);
+        if (relative) {
+          shape.add_constraint(C >= -2);
+          shape.add_constraint(C <= 2);
+        }
+        if (warm)
+          (void) shape.minimized_constraints();
+        shape.affine_preimage(target, denominator * donor, denominator);
+        C_Polyhedron expected(relative ? 3 : 2);
+        const int low = alo > blo ? alo : blo, high = ahi < bhi ? ahi : bhi;
+        expected.add_constraint(b >= low);
+        expected.add_constraint(b <= high);
+        if (relative) {
+          expected.add_constraint(C >= -2);
+          expected.add_constraint(C <= 2);
+        }
+        if (!shape.OK() || C_Polyhedron(shape) != expected)
+          return false;
+        // Reapplying the same substitution is idempotent after target is
+        // free.
+        shape.affine_preimage(target, donor);
+        if (!shape.OK() || C_Polyhedron(shape) != expected)
+          return false;
+      }
+  return true;
+}
+
+bool
+copy_preimage_retains_stronger_donor_lower_bound() {
+  return unit_preimage_literal_interval_history(-5, 3, -1, 5, false);
+}
+
+bool
+copy_preimage_retains_stronger_donor_upper_bound() {
+  return unit_preimage_literal_interval_history(-1, 5, -5, 3, false);
+}
+
+bool
+copy_preimage_equal_intervals_preserve_closed_cache() {
+  return unit_preimage_literal_interval_history(-2, 4, -2, 4, false);
+}
+
+bool
+copy_preimage_transfers_relative_lower_and_upper_bounds() {
+  return unit_preimage_literal_interval_history(-5, 3, -1, 5, true) &&
+         unit_preimage_literal_interval_history(-1, 5, -5, 3, true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -787,4 +852,8 @@ BEGIN_MAIN
   DO_TEST(unit_copy_preimage_preserves_cache_and_degenerate_states);
   DO_TEST(unit_copy_preimage_recomputes_rounded_closure);
   DO_TEST(translated_copy_preserves_stronger_lower_bound);
+  DO_TEST(copy_preimage_retains_stronger_donor_lower_bound);
+  DO_TEST(copy_preimage_retains_stronger_donor_upper_bound);
+  DO_TEST(copy_preimage_equal_intervals_preserve_closed_cache);
+  DO_TEST(copy_preimage_transfers_relative_lower_and_upper_bounds);
 END_MAIN
