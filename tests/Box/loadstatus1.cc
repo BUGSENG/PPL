@@ -30,6 +30,49 @@ namespace Parma_Polyhedra_Library {
 
 struct Box_Status_Test_Access {
   template <typename Box_Type>
+  static bool exhaustive_invariants() {
+    typedef typename Box_Type::Status Status;
+    unsigned accepted = 0;
+    for (unsigned conjunction = 0; conjunction != 8; ++conjunction) {
+      const bool current = conjunction & 1;
+      const bool empty = conjunction & 2;
+      const bool universe = conjunction & 4;
+      // A stale empty assertion has no meaning until refreshed. Only the
+      // conjunction of current emptiness and universality is contradictory.
+      const bool expected = !(current && empty && universe);
+      Status status;
+      if (current)
+        status.set_empty_up_to_date();
+      if (empty)
+        status.set_empty();
+      if (universe)
+        status.set_universe();
+      std::ostringstream diagnostic;
+      bool actual;
+      {
+        struct Restore {
+          std::streambuf* previous;
+          ~Restore() { std::cerr.rdbuf(previous); }
+        } restore = {std::cerr.rdbuf(diagnostic.rdbuf())};
+        actual = status.OK();
+      }
+      std::string expected_diagnostic;
+#ifndef PPL_NDEBUG
+      if (!expected)
+        expected_diagnostic
+          = "The status asserts emptiness and universality at the same time.\n";
+#endif // !defined(PPL_NDEBUG)
+      if (actual != expected || diagnostic.str() != expected_diagnostic) {
+        nout << "conjunction=" << conjunction << " expected=" << expected
+             << " actual=" << actual << " diagnostic=" << diagnostic.str();
+        return false;
+      }
+      accepted += actual;
+    }
+    return accepted == 7;
+  }
+
+  template <typename Box_Type>
   static bool conjunctions() {
     typedef typename Box_Type::Status Status;
     typedef typename Status::flags_t flags_t;
@@ -81,6 +124,11 @@ struct Box_Status_Test_Access {
 } // namespace Parma_Polyhedra_Library
 
 namespace {
+
+bool
+private_box_status_checker_distinguishes_stale_and_current_emptiness() {
+  return Box_Status_Test_Access::exhaustive_invariants<TBox>();
+}
 
 bool
 private_box_status_tests_conjunctions_of_legal_cached_flags() {
@@ -299,6 +347,7 @@ bool empty_box_serialization_requires_only_default_and_universe_assignment() {
 }
 }
 BEGIN_MAIN
+  DO_TEST(private_box_status_checker_distinguishes_stale_and_current_emptiness);
   DO_TEST(valid_box_load_replaces_zero_dimensional_empty);
   DO_TEST(valid_box_load_replaces_initialized_state_histories);
   DO_TEST(loaded_box_can_be_mutated_after_empty_replacement);
