@@ -620,6 +620,14 @@ public:
                      || Is_Interval<From>::value, I_Result>::type
   assign(const From& x);
 
+  /*! \brief
+    Tests whether the union of the two represented intervals has no gap.
+
+    \pre
+    Both operands are nonempty and neither is a singleton at infinity.
+    This geometric test does not certify exact endpoint conversion between
+    different boundary or information policies.
+  */
   template <typename Type>
   typename Enable_If<Is_Singleton<Type>::value
                      || Is_Interval<Type>::value, bool>::type

@@ -309,6 +309,10 @@ template <typename Type>
 inline typename Enable_If<Is_Singleton<Type>::value
                           || Is_Interval<Type>::value, bool>::type
 Interval<Boundary, Info>::can_be_exactly_joined_to(const Type& x) const {
+  PPL_ASSERT(!check_empty_arg(*this));
+  PPL_ASSERT(!check_empty_arg(x));
+  PPL_ASSERT(Parma_Polyhedra_Library::infinity_sign(*this) == 0);
+  PPL_ASSERT(Parma_Polyhedra_Library::infinity_sign(x) == 0);
   PPL_DIRTY_TEMP(Boundary, b);
   if (gt(LOWER, lower(), info(), UPPER, f_upper(x), f_info(x))) {
     b = lower();

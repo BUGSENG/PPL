@@ -29,6 +29,13 @@ site: http://bugseng.com/products/ppl/ . */
 #include <sstream>
 #include <type_traits>
 
+#if !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+#include <cerrno>
+#include <csignal>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif // !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+
 namespace {
 
 struct Closed_Rational_Policy : Rational_Interval_Info_Policy {
@@ -3535,6 +3542,168 @@ bool universal_disequality_matches_hulls_of_set_differences() {
   return extended_interval_quantifier_matrix(NOT_EQUAL, true);
 }
 
+bool
+restricted_joinability_endpoint_matrix(bool unbounded) {
+  const auto models = endpoint_models();
+  for (const auto& xm : models) {
+    if (xm.empty || (xm.lo == xm.hi && (xm.lo == 0 || xm.lo == 4)))
+      continue;
+    for (const auto& ym : models) {
+      if (ym.empty || (ym.lo == ym.hi && (ym.lo == 0 || ym.lo == 4)))
+        continue;
+      const bool has_unbounded_endpoint
+        = xm.lo == 0 || xm.hi == 4 || ym.lo == 0 || ym.hi == 4;
+      if (has_unbounded_endpoint != unbounded)
+        continue;
+      const Exact_Extended_Interval x = endpoint_interval(xm);
+      const Exact_Extended_Interval y = endpoint_interval(ym);
+      const unsigned joined = endpoint_mask(xm) | endpoint_mask(ym);
+      const bool expected = endpoint_mask(endpoint_hull(joined)) == joined;
+      if (x.can_be_exactly_joined_to(y) != expected
+          || !matches_endpoint_model(x, xm) || !matches_endpoint_model(y, ym)) {
+        nout << "restricted joinability xmask=" << endpoint_mask(xm)
+             << " ymask=" << endpoint_mask(ym) << '\n';
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+restricted_finite_joinability_matches_gap_free_endpoint_unions() {
+  return restricted_joinability_endpoint_matrix(false);
+}
+
+bool
+restricted_unbounded_joinability_matches_gap_free_endpoint_unions() {
+  return restricted_joinability_endpoint_matrix(true);
+}
+
+bool
+restricted_geometric_joinability_is_not_an_endpoint_conversion_certificate() {
+  Native_Integer left(EMPTY);
+  left.build(i_constraint(GREATER_OR_EQUAL, 0),
+             i_constraint(LESS_OR_EQUAL, 1));
+  const mpq_class upper(3, 2);
+  Exact_Extended_Interval right(EMPTY);
+  right.build(i_constraint(GREATER_OR_EQUAL, 1),
+              i_constraint(LESS_OR_EQUAL, upper, true));
+  // [0,1] union [1,3/2] has no gap, but its upper endpoint cannot be
+  // stored exactly by the int-boundary receiver. Both operands satisfy
+  // the nonempty, non-infinity-singleton preconditions in either order.
+  return left.can_be_exactly_joined_to(right)
+    && right.can_be_exactly_joined_to(left)
+    && left.OK() && right.OK()
+    && left.lower() == 0 && left.upper() == 1
+    && right.lower().raw_value() == 1 && right.upper().raw_value() == upper;
+}
+
+#if !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+
+void
+joinability_assertion_abort(int) {
+  // Avoid core files and desktop crash reports from these deliberate failures.
+  _exit(78);
+}
+
+void
+violate_restricted_joinability_contract(unsigned which) {
+  Exact_Extended_Interval receiver(UNIVERSE), argument(UNIVERSE);
+  receiver.assign(0);
+  argument.assign(0);
+  switch (which) {
+  case 0: receiver.assign(EMPTY); break;
+  case 1: argument.assign(EMPTY); break;
+  case 2: receiver.assign(MINUS_INFINITY); break;
+  case 3: receiver.assign(PLUS_INFINITY); break;
+  case 4: argument.assign(MINUS_INFINITY); break;
+  case 5: argument.assign(PLUS_INFINITY); break;
+  default: _exit(90);
+  }
+  (void) receiver.can_be_exactly_joined_to(argument);
+}
+
+bool
+restricted_joinability_assertions() {
+  for (unsigned which = 0; which != 6; ++which) {
+    std::array<int, 2> descriptors;
+    if (pipe(descriptors.data()) != 0)
+      return false;
+    std::cout.flush();
+    std::cerr.flush();
+    const pid_t child = fork();
+    if (child == -1) {
+      close(descriptors[0]);
+      close(descriptors[1]);
+      return false;
+    }
+    if (child == 0) {
+      close(descriptors[0]);
+      if (dup2(descriptors[1], STDERR_FILENO) == -1
+          || std::signal(SIGABRT, joinability_assertion_abort) == SIG_ERR)
+        _exit(91);
+      close(descriptors[1]);
+      alarm(5);
+      try {
+        violate_restricted_joinability_contract(which);
+      }
+      catch (...) {
+        _exit(92);
+      }
+      _exit(93);
+    }
+    close(descriptors[1]);
+    std::string diagnostic;
+    std::array<char, 512> buffer;
+    bool read_ok = true;
+    for (;;) {
+      const ssize_t count = read(descriptors[0], buffer.data(), buffer.size());
+      if (count > 0)
+        diagnostic.append(buffer.data(), static_cast<size_t>(count));
+      else if (count == 0)
+        break;
+      else if (errno != EINTR) {
+        read_ok = false;
+        break;
+      }
+    }
+    close(descriptors[0]);
+    int status = 0;
+    pid_t waited;
+    do {
+      waited = waitpid(child, &status, 0);
+    } while (waited == -1 && errno == EINTR);
+    const char* expected = which == 0 ? "!check_empty_arg(*this)"
+      : which == 1 ? "!check_empty_arg(x)"
+      : which < 4 ? "Parma_Polyhedra_Library::infinity_sign(*this) == 0"
+                  : "Parma_Polyhedra_Library::infinity_sign(x) == 0";
+    const bool good = read_ok && waited == child && WIFEXITED(status)
+      && WEXITSTATUS(status) == 78
+      && diagnostic.find(expected) != std::string::npos;
+    nout << "restricted joinability assertion: case=" << which
+         << "; checked=" << good << '\n';
+    if (!good) {
+      nout << diagnostic;
+      return false;
+    }
+  }
+  return true;
+}
+
+#endif // !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+
+bool
+restricted_joinability_debug_guards_reject_each_precondition_violation() {
+#if !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+  return restricted_joinability_assertions();
+#else
+  nout << "restricted joinability assertion subprocesses require library "
+          "assertions and POSIX.\n";
+  return true;
+#endif // !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -3692,4 +3861,8 @@ BEGIN_MAIN
   DO_TEST(existential_weak_greater_matches_infimum_attainment);
   DO_TEST(existential_equality_matches_set_intersection);
   DO_TEST(universal_disequality_matches_hulls_of_set_differences);
+  DO_TEST(restricted_finite_joinability_matches_gap_free_endpoint_unions);
+  DO_TEST(restricted_unbounded_joinability_matches_gap_free_endpoint_unions);
+  DO_TEST(restricted_geometric_joinability_is_not_an_endpoint_conversion_certificate);
+  DO_TEST(restricted_joinability_debug_guards_reject_each_precondition_violation);
 END_MAIN
