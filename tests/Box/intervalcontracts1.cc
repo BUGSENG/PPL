@@ -3208,6 +3208,224 @@ bool direct_closed_interval_closure_preserves_bounds() {
   return value == saved && value.OK() && value.is_topologically_closed();
 }
 
+// The same point-admitting rational policy used by the infinity arithmetic
+// tests: ordinary exact assignment is supported as well as special values.
+struct Exact_Extended_Number_Policy
+  : Checked_Number_Transparent_Policy<mpq_class> {
+  static constexpr bool has_infinity = true;
+  static constexpr bool has_nan = true;
+};
+using Exact_Extended_Number = Checked_Number<mpq_class,
+  Exact_Extended_Number_Policy>;
+using Exact_Extended_Interval = Interval<Exact_Extended_Number,
+  Interval_Info_Bitset<unsigned, Extended_Open_Policy>>;
+
+// Endpoints come from {-infinity,-2,0,3,+infinity}. Between consecutive
+// endpoints there is a nonempty open cell. Thus nine atoms (five endpoints
+// and four cells) exactly describe every set below, including both infinity
+// points. Boolean set operations are independent of interval implementation.
+struct Endpoint_Model {
+  unsigned lo;
+  unsigned hi;
+  bool open_lo;
+  bool open_hi;
+  bool empty;
+};
+
+unsigned
+endpoint_mask(const Endpoint_Model& x) {
+  unsigned mask = 0;
+  if (!x.empty) {
+    for (unsigned atom = 0; atom != 9; ++atom) {
+      const bool above = atom > 2*x.lo
+        || (atom == 2*x.lo && !x.open_lo);
+      const bool below = atom < 2*x.hi
+        || (atom == 2*x.hi && !x.open_hi);
+      if (above && below)
+        mask |= 1U << atom;
+    }
+  }
+  return mask;
+}
+
+Endpoint_Model
+endpoint_hull(unsigned mask) {
+  if (mask == 0)
+    return {0, 0, false, false, true};
+  unsigned first = 0;
+  unsigned last = 8;
+  while ((mask & (1U << first)) == 0)
+    ++first;
+  while ((mask & (1U << last)) == 0)
+    --last;
+  return {first/2, (last+1)/2, first%2 != 0, last%2 != 0, false};
+}
+
+bool
+matches_endpoint_model(const Exact_Extended_Interval& x,
+                       const Endpoint_Model& expected) {
+  if (!x.OK() || x.is_empty() != expected.empty)
+    return false;
+  if (expected.empty)
+    return true;
+  if (x.lower_is_open() != expected.open_lo
+      || x.upper_is_open() != expected.open_hi)
+    return false;
+  const int finite[] = {0, -2, 0, 3, 0};
+  const int lower_sign = Boundary_NS::infinity_sign(LOWER, x.lower(), x.info());
+  const int upper_sign = Boundary_NS::infinity_sign(UPPER, x.upper(), x.info());
+  const auto sign = [](unsigned endpoint) {
+    return endpoint == 0 ? -1 : endpoint == 4 ? 1 : 0;
+  };
+  return lower_sign == sign(expected.lo) && upper_sign == sign(expected.hi)
+    && (lower_sign != 0 || x.lower().raw_value() == finite[expected.lo])
+    && (upper_sign != 0 || x.upper().raw_value() == finite[expected.hi]);
+}
+
+Exact_Extended_Interval
+endpoint_interval(const Endpoint_Model& x) {
+  Exact_Extended_Interval result(x.empty ? EMPTY : UNIVERSE);
+  if (x.empty)
+    return result;
+  if (x.lo == x.hi && (x.lo == 0 || x.lo == 4)) {
+    if (x.lo == 0)
+      result.assign(MINUS_INFINITY);
+    else
+      result.assign(PLUS_INFINITY);
+    return result;
+  }
+  const int finite[] = {0, -2, 0, 3, 0};
+  if (x.lo != 0)
+    result.add_constraint(i_constraint(x.open_lo ? GREATER_THAN
+                                                 : GREATER_OR_EQUAL,
+                                       finite[x.lo]));
+  else if (x.open_lo)
+    result.remove_inf();
+  if (x.hi != 4)
+    result.add_constraint(i_constraint(x.open_hi ? LESS_THAN : LESS_OR_EQUAL,
+                                       finite[x.hi]));
+  else if (x.open_hi)
+    result.remove_sup();
+  return result;
+}
+
+std::vector<Endpoint_Model>
+endpoint_models() {
+  std::vector<Endpoint_Model> result{{0, 0, false, false, true}};
+  for (unsigned lo = 0; lo != 5; ++lo) {
+    for (unsigned hi = lo; hi != 5; ++hi) {
+      for (bool open_lo : {false, true}) {
+        for (bool open_hi : {false, true}) {
+          if (lo != hi || (!open_lo && !open_hi))
+            result.push_back({lo, hi, open_lo, open_hi, false});
+        }
+      }
+    }
+  }
+  return result;
+}
+
+bool
+extended_interval_containment_and_disjointness_match_literal_sets() {
+  const auto models = endpoint_models();
+  for (const auto& xm : models) {
+    const Exact_Extended_Interval x = endpoint_interval(xm);
+    if (!matches_endpoint_model(x, xm))
+      return false;
+    const unsigned xmask = endpoint_mask(xm);
+    for (const auto& ym : models) {
+      const Exact_Extended_Interval y = endpoint_interval(ym);
+      if (!matches_endpoint_model(y, ym))
+        return false;
+      const unsigned ymask = endpoint_mask(ym);
+      if (x.contains(y) != ((ymask & ~xmask) == 0)
+          || x.strictly_contains(y) != (xmask != ymask
+                                        && (ymask & ~xmask) == 0)
+          || x.is_disjoint_from(y) != ((xmask & ymask) == 0))
+        return false;
+    }
+  }
+  return true;
+}
+
+// Quantification uses the literal infimum/supremum and its attainment.
+// This includes empty witness sets and actual infinity singleton values.
+Endpoint_Model
+quantified_endpoint_model(const Endpoint_Model& x,
+                          const Endpoint_Model& y,
+                          Relation_Symbol relation, bool universal) {
+  const unsigned xmask = endpoint_mask(x);
+  const unsigned ymask = endpoint_mask(y);
+  if (y.empty)
+    return universal ? x : endpoint_hull(0);
+  if (relation == EQUAL) {
+    const bool singleton = y.lo == y.hi;
+    return endpoint_hull(universal && !singleton ? 0 : xmask & ymask);
+  }
+  if (relation == NOT_EQUAL) {
+    const bool singleton = y.lo == y.hi;
+    return !universal && !singleton ? x : endpoint_hull(xmask & ~ymask);
+  }
+  const bool less = relation == LESS_THAN || relation == LESS_OR_EQUAL;
+  const bool strict = relation == LESS_THAN || relation == GREATER_THAN;
+  Endpoint_Model restriction{0, 4, false, false, false};
+  if (less) {
+    restriction.hi = universal ? y.lo : y.hi;
+    restriction.open_hi = universal ? strict && !y.open_lo
+                                    : strict || y.open_hi;
+  }
+  else {
+    restriction.lo = universal ? y.hi : y.lo;
+    restriction.open_lo = universal ? strict && !y.open_hi
+                                    : strict || y.open_lo;
+  }
+  return endpoint_hull(xmask & endpoint_mask(restriction));
+}
+
+bool
+extended_interval_quantifier_matrix(Relation_Symbol relation, bool universal) {
+  const auto models = endpoint_models();
+  for (const auto& xm : models) {
+    const Exact_Extended_Interval x = endpoint_interval(xm);
+    for (const auto& ym : models) {
+      const Exact_Extended_Interval y = endpoint_interval(ym);
+      Exact_Extended_Interval actual(x);
+      if (universal)
+        actual.refine_universal(relation, y);
+      else
+        actual.refine_existential(relation, y);
+      const auto expected = quantified_endpoint_model(xm, ym, relation, universal);
+      if (!matches_endpoint_model(actual, expected)
+          || !matches_endpoint_model(x, xm) || !matches_endpoint_model(y, ym)) {
+        nout << "quantifier universal=" << universal << " relation=" << relation
+             << " xmask=" << endpoint_mask(xm)
+             << " ymask=" << endpoint_mask(ym) << '\n';
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool existential_disequality_distinguishes_singleton_witnesses() {
+  return extended_interval_quantifier_matrix(NOT_EQUAL, false);
+}
+bool universal_strict_less_matches_infimum_attainment() {
+  return extended_interval_quantifier_matrix(LESS_THAN, true);
+}
+bool universal_weak_less_matches_infimum_attainment() {
+  return extended_interval_quantifier_matrix(LESS_OR_EQUAL, true);
+}
+bool universal_strict_greater_matches_supremum_attainment() {
+  return extended_interval_quantifier_matrix(GREATER_THAN, true);
+}
+bool universal_weak_greater_matches_supremum_attainment() {
+  return extended_interval_quantifier_matrix(GREATER_OR_EQUAL, true);
+}
+bool universal_equality_requires_a_singleton_witness_set() {
+  return extended_interval_quantifier_matrix(EQUAL, true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -3348,4 +3566,11 @@ BEGIN_MAIN
   DO_TEST(direct_empty_integer_fibers);
   DO_TEST(direct_unbounded_integer_hulls);
   DO_TEST(direct_closed_interval_closure_preserves_bounds);
+  DO_TEST(extended_interval_containment_and_disjointness_match_literal_sets);
+  DO_TEST(existential_disequality_distinguishes_singleton_witnesses);
+  DO_TEST(universal_strict_less_matches_infimum_attainment);
+  DO_TEST(universal_weak_less_matches_infimum_attainment);
+  DO_TEST(universal_strict_greater_matches_supremum_attainment);
+  DO_TEST(universal_weak_greater_matches_supremum_attainment);
+  DO_TEST(universal_equality_requires_a_singleton_witness_set);
 END_MAIN
