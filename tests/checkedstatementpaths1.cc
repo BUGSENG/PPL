@@ -608,6 +608,33 @@ bool unsigned_native_wide_dyadic_division_preserves_directed_unit_bounds() {
     && integer_dyadic_division_matrix<unsigned long long>(true, true);
 }
 
+bool rational_unit_centering_matrix(bool odd_denominator) {
+  for (int denominator : {1, 2, 3, 4, 5, 7, 8, 9, 17}) {
+    if ((denominator > 1 && denominator % 2 != 0) != odd_denominator)
+      continue;
+    for (int numerator = -2*denominator;
+         numerator <= 2*denominator; ++numerator) {
+      const mpq_class input = small_canonical_fraction(numerator, denominator);
+      const mpq_class expected = residue_model(input, 0, true);
+      mpq_class source(input), output(17), alias(input);
+      if (smod_2exp_assign_r(output, source, 0, ROUND_CHECK) != V_EQ
+          || smod_2exp_assign_r(alias, alias, 0, ROUND_CHECK) != V_EQ
+          || source != input || output != expected || alias != expected)
+        return false;
+      // The unit period is half-open: -1/2 belongs, +1/2 wraps to -1/2.
+      if (output < mpq_class(-1, 2) || output >= mpq_class(1, 2))
+        return false;
+    }
+  }
+  return true;
+}
+bool rational_unit_centering_preserves_exact_odd_denominator_periods() {
+  return rational_unit_centering_matrix(true);
+}
+bool rational_unit_centering_handles_integral_and_even_denominator_points() {
+  return rational_unit_centering_matrix(false);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -639,4 +666,6 @@ BEGIN_MAIN
   DO_TEST(signed_native_wide_dyadic_division_preserves_directed_unit_bounds);
   DO_TEST(unsigned_native_dyadic_division_matches_floor_and_ceiling);
   DO_TEST(unsigned_native_wide_dyadic_division_preserves_directed_unit_bounds);
+  DO_TEST(rational_unit_centering_preserves_exact_odd_denominator_periods);
+  DO_TEST(rational_unit_centering_handles_integral_and_even_denominator_points);
 END_MAIN

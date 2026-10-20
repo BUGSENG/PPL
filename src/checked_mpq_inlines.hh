@@ -411,9 +411,15 @@ smod_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
               Rounding_Dir) {
   mpz_mul_2exp(to.get_den().get_mpz_t(), x.get_den().get_mpz_t(), exp);
   mpz_fdiv_r(to.get_num().get_mpz_t(), x.get_num().get_mpz_t(), to.get_den().get_mpz_t());
+  const bool odd = mpz_odd_p(to.get_den().get_mpz_t()) != 0;
   mpz_fdiv_q_2exp(to.get_den().get_mpz_t(), to.get_den().get_mpz_t(), 1);
-  bool neg = to.get_num() >= to.get_den();
+  const int comparison = mpz_cmp(to.get_num().get_mpz_t(),
+                                 to.get_den().get_mpz_t());
+  bool neg = comparison >= static_cast<int>(odd);
   mpz_mul_2exp(to.get_den().get_mpz_t(), to.get_den().get_mpz_t(), 1);
+  if (odd) {
+    mpz_setbit(to.get_den().get_mpz_t(), 0);
+  }
   if (neg) {
     to.get_num() -= to.get_den();
   }
