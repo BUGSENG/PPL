@@ -317,6 +317,139 @@ bool time_elapse_admission_and_empty_histories_keep_literal_sets() {
 #endif // !defined(DERIVED_TEST)
   return true;
 }
+enum class Flow_History { UNCONVERTED, MINIMIZED, PENDING };
+
+C_Polyhedron
+flow_interval(int lower, int upper, Flow_History history) {
+  const Variable A(0), B(1);
+  Constraint_System rows;
+  rows.insert(A >= (history == Flow_History::PENDING ? lower - 1 : lower));
+  rows.insert(A <= (history == Flow_History::PENDING ? upper + 1 : upper));
+  rows.insert(B == 0);
+  C_Polyhedron result(rows);
+  if (history != Flow_History::UNCONVERTED) {
+    (void) result.minimized_generators();
+  }
+  if (history == Flow_History::PENDING) {
+    result.add_constraint(A >= lower);
+    result.add_constraint(A <= upper);
+  }
+  return result;
+}
+
+C_Polyhedron
+empty_flow_operand(unsigned history) {
+  const Variable A(0), B(1);
+  if (history == 0) {
+    return C_Polyhedron(2, EMPTY);
+  }
+  if (history == 1) {
+    Constraint_System rows;
+    rows.insert(A >= 1);
+    rows.insert(A <= 0);
+    rows.insert(B == 0);
+    return C_Polyhedron(rows);
+  }
+  C_Polyhedron result = flow_interval(0, 4, Flow_History::MINIMIZED);
+  result.add_constraint(A >= 1);
+  result.add_constraint(A <= 0);
+  return result;
+}
+
+bool
+pending_empty_initial_sets_absorb_all_literal_rate_signs() {
+  for (const unsigned empty_history : {0U, 1U, 2U}) {
+    for (const auto rate_history : {Flow_History::UNCONVERTED,
+                                   Flow_History::MINIMIZED,
+                                   Flow_History::PENDING}) {
+      for (const int sign : {-1, 0, 1}) {
+        const int lower = sign < 0 ? -2 : sign;
+        const int upper = sign > 0 ? 2 : sign;
+        C_Polyhedron initial = empty_flow_operand(empty_history);
+        const C_Polyhedron independent(initial);
+        const C_Polyhedron rate = flow_interval(lower, upper, rate_history);
+        const C_Polyhedron literal_rate
+          = flow_interval(lower, upper, Flow_History::UNCONVERTED);
+        initial.time_elapse_assign(rate);
+        if (!initial.is_empty() || initial.space_dimension() != 2
+            || !independent.is_empty() || rate != literal_rate
+            || !initial.OK() || !rate.OK() || !independent.OK()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+pending_empty_rate_sets_absorb_each_initial_cache_history() {
+  for (const unsigned empty_history : {0U, 1U, 2U}) {
+    for (const auto initial_history : {Flow_History::UNCONVERTED,
+                                      Flow_History::MINIMIZED,
+                                      Flow_History::PENDING}) {
+      for (const int lower : {-3, 0, 5}) {
+        C_Polyhedron initial
+          = flow_interval(lower, lower + 2, initial_history);
+        const C_Polyhedron independent(initial);
+        const C_Polyhedron rate = empty_flow_operand(empty_history);
+        initial.time_elapse_assign(rate);
+        const C_Polyhedron original
+          = flow_interval(lower, lower + 2, Flow_History::UNCONVERTED);
+        if (!initial.is_empty() || initial.space_dimension() != 2
+            || independent != original || !rate.is_empty()
+            || !initial.OK() || !rate.OK() || !independent.OK()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+pending_signed_rate_intervals_have_literal_nonnegative_time_cones() {
+  const Variable A(0), B(1);
+  for (const auto initial_history : {Flow_History::UNCONVERTED,
+                                    Flow_History::MINIMIZED,
+                                    Flow_History::PENDING}) {
+    for (const auto rate_history : {Flow_History::UNCONVERTED,
+                                   Flow_History::MINIMIZED,
+                                   Flow_History::PENDING}) {
+      for (const int lower : {-3, 0, 5}) {
+        for (const int sign : {-1, 0, 1}) {
+          C_Polyhedron initial
+            = flow_interval(lower, lower + 2, initial_history);
+          const C_Polyhedron independent(initial);
+          const int rate_lower = sign < 0 ? -2 : sign;
+          const int rate_upper = sign > 0 ? 2 : sign;
+          const C_Polyhedron rate
+            = flow_interval(rate_lower, rate_upper, rate_history);
+          initial.time_elapse_assign(rate);
+          C_Polyhedron expected(2);
+          expected.add_constraint(B == 0);
+          if (sign >= 0) {
+            expected.add_constraint(A >= lower);
+          }
+          if (sign <= 0) {
+            expected.add_constraint(A <= lower + 2);
+          }
+          const C_Polyhedron original
+            = flow_interval(lower, lower + 2, Flow_History::UNCONVERTED);
+          const C_Polyhedron expected_rate
+            = flow_interval(rate_lower, rate_upper, Flow_History::UNCONVERTED);
+          if (initial != expected || independent != original
+              || rate != expected_rate || !initial.OK()
+              || !independent.OK() || !rate.OK()) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -330,4 +463,7 @@ BEGIN_MAIN
   DO_TEST(independent_velocity_vertices_generate_the_literal_positive_quadrant);
   DO_TEST(signed_time_elapse_preserves_the_initial_open_extreme_that_cannot_be_crossed);
   DO_TEST(time_elapse_admission_and_empty_histories_keep_literal_sets);
+  DO_TEST(pending_empty_initial_sets_absorb_all_literal_rate_signs);
+  DO_TEST(pending_empty_rate_sets_absorb_each_initial_cache_history);
+  DO_TEST(pending_signed_rate_intervals_have_literal_nonnegative_time_cones);
 END_MAIN
