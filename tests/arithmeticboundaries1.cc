@@ -25,6 +25,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include <array>
 #include <limits>
 #include <string>
+#include <cfenv>
+#include <cmath>
 
 namespace {
 
@@ -628,6 +630,324 @@ transparent_unsigned_subtract_multiply_preserves_exact_accumulator_aliases() {
     && transparent_fused_cells<unsigned long long>(true);
 }
 
+
+#if PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+// Each input is an exact dyadic. The integer quotient is computed by GMP,
+// independently of the implementation and std::rint. PPL operations are
+// executed under the documented library rounding mode.
+template <typename To, typename From>
+bool native_directed_integer_cells(bool seams) {
+  using Number = Checked_Number<To, Check_Overflow_Policy<To>>;
+  std::fenv_t original;
+  if (std::fegetenv(&original) != 0) return false;
+  bool good = true;
+  set_rounding_for_PPL();
+  {
+    std::vector<std::pair<From, mpq_class>> cells;
+    if (!seams) {
+      for (int n : {-251, -17, -15, -9, -8, -7, -1, 0, 1, 7, 8, 9, 15, 17, 251}) {
+        if (!std::numeric_limits<To>::is_signed && n < 0) continue;
+        mpq_class exact(n, 8);
+        exact.canonicalize();
+        cells.emplace_back(From(n)/From(8), exact);
+      }
+    }
+    else {
+      const int exp = std::min(std::numeric_limits<To>::digits-2,
+                               std::numeric_limits<From>::digits-2);
+      const mpz_class power = mpz_class(1) << exp;
+      for (int offset : {-3, -2, -1, 0, 1, 2, 3}) {
+        const mpq_class integer(power + offset);
+        const From native = std::ldexp(From(1), exp) + From(offset);
+        cells.emplace_back(native, integer);
+        if (std::numeric_limits<To>::is_signed) cells.emplace_back(-native, -integer);
+      }
+    }
+    for (const auto& cell : cells) {
+      const From input = cell.first;
+      const mpq_class& exact = cell.second;
+      for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP,
+          ROUND_DOWN | ROUND_STRICT_RELATION,
+          ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE}) {
+        mpz_class expected;
+        if (round_down(direction))
+          mpz_fdiv_q(expected.get_mpz_t(), exact.get_num().get_mpz_t(),
+                      exact.get_den().get_mpz_t());
+        else if (round_up(direction))
+          mpz_cdiv_q(expected.get_mpz_t(), exact.get_num().get_mpz_t(),
+                      exact.get_den().get_mpz_t());
+        else
+          mpz_tdiv_q(expected.get_mpz_t(), exact.get_num().get_mpz_t(),
+                      exact.get_den().get_mpz_t());
+        Number output;
+        const int saved_rounding = std::fegetround();
+        const Result status = assign_r(output, input, direction);
+        const mpz_class actual = exact_integer(output.raw_value());
+        const Result_Relation truth = exact < actual ? VR_LT
+          : exact > actual ? VR_GT : VR_EQ;
+        if (actual != expected || result_class(status) != VC_NORMAL
+            || (round_strict_relation(direction)
+                ? result_relation(status) != truth
+                : (result_relation(status) & truth) == 0)
+            || std::fegetround() != saved_rounding) {
+          nout << "directed integer cell: signed="
+               << std::numeric_limits<To>::is_signed << ", target bits="
+               << std::numeric_limits<To>::digits << ", source bits="
+               << std::numeric_limits<From>::digits
+               << ", exact=" << exact << ", direction=" << direction
+               << ", expected=" << expected << ", actual=" << actual
+               << ", status=" << status << '\n';
+          good = false;
+        }
+      }
+    }
+  }
+  return std::fesetenv(&original) == 0 && good;
+}
+
+template <typename From>
+bool native_directed_integer_targets(bool unsigned_targets, bool seams) {
+  if (unsigned_targets)
+    return native_directed_integer_cells<unsigned char, From>(seams)
+      && native_directed_integer_cells<unsigned short, From>(seams)
+      && native_directed_integer_cells<unsigned int, From>(seams)
+      && native_directed_integer_cells<unsigned long, From>(seams)
+      && native_directed_integer_cells<unsigned long long, From>(seams);
+  return native_directed_integer_cells<signed char, From>(seams)
+    && native_directed_integer_cells<short, From>(seams)
+    && native_directed_integer_cells<int, From>(seams)
+    && native_directed_integer_cells<long, From>(seams)
+    && native_directed_integer_cells<long long, From>(seams);
+}
+#endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+
+bool native_directed_integer_sources(bool unsigned_targets, bool seams) {
+  (void) unsigned_targets;
+  (void) seams;
+  bool good = true;
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+  good = native_directed_integer_targets<float>(unsigned_targets, seams) && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+  good = native_directed_integer_targets<double>(unsigned_targets, seams) && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_LONG_DOUBLE
+  good = native_directed_integer_targets<long double>(unsigned_targets, seams) && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_LONG_DOUBLE
+  return good;
+}
+bool signed_native_fraction_conversion_respects_both_directed_bounds() {
+  return native_directed_integer_sources(false, false);
+}
+bool unsigned_native_fraction_conversion_respects_both_directed_bounds() {
+  return native_directed_integer_sources(true, false);
+}
+bool signed_native_exact_integer_conversion_preserves_precision_seams() {
+  return native_directed_integer_sources(false, true);
+}
+bool unsigned_native_exact_integer_conversion_preserves_precision_seams() {
+  return native_directed_integer_sources(true, true);
+}
+
+
+#if PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+template <typename To, typename From, bool Extended>
+bool
+native_outside_integer_range_cells() {
+  using Policy = typename std::conditional<Extended, Extended_Number_Policy,
+                                           Check_Overflow_Policy<To>>::type;
+  using Number = Checked_Number<To, Policy>;
+  const mpz_class minimum = exact_integer(std::numeric_limits<Number>::min().raw_value());
+  const mpz_class maximum = exact_integer(std::numeric_limits<Number>::max().raw_value());
+  std::fenv_t original;
+  if (std::fegetenv(&original) != 0)
+    return false;
+  set_rounding_for_PPL();
+  bool good = true;
+  // Powers of two are represented exactly by every supported native source.
+  // They lie strictly outside both the native and extended finite ranges.
+  const int exponent = std::numeric_limits<To>::digits + 1;
+  const From magnitude = std::ldexp(From(1), exponent);
+  const mpz_class power = mpz_class(1) << exponent;
+  for (int sign : {-1, 1}) {
+    const From source = sign < 0 ? -magnitude : magnitude;
+    const mpz_class exact = sign < 0 ? -power : power;
+    for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP,
+         ROUND_DOWN | ROUND_STRICT_RELATION,
+         ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE}) {
+      Number output;
+      if (assign_r(output, To(7), ROUND_NOT_NEEDED) != V_EQ) {
+        good = false;
+        continue;
+      }
+      const int saved_rounding = std::fegetround();
+      const Result status = assign_r(output, source, direction);
+      if (!gmp_integer_conversion_observation(output, status, exact, minimum,
+                                               maximum, direction)
+          || std::fegetround() != saved_rounding) {
+        nout << "outside native-to-integer range: target bits="
+             << std::numeric_limits<To>::digits << ", source bits="
+             << std::numeric_limits<From>::digits << ", extended=" << Extended
+             << ", exact=" << exact << ", direction=" << direction
+             << ", status=" << status << '\n';
+        good = false;
+      }
+      // Do not inspect an unrepresentable payload. Recovery is independent.
+      if (assign_r(output, To(3), ROUND_NOT_NEEDED) != V_EQ
+          || add_assign_r(output, output, To(2), ROUND_NOT_NEEDED) != V_EQ
+          || output.raw_value() != To(5))
+        good = false;
+    }
+  }
+  return std::fesetenv(&original) == 0 && good;
+}
+
+template <typename To, typename From, bool Extended>
+bool
+native_special_integer_conversion_cells() {
+  using Policy = typename std::conditional<Extended, Extended_Number_Policy,
+                                           Check_Overflow_Policy<To>>::type;
+  using Number = Checked_Number<To, Policy>;
+  const mpz_class minimum = exact_integer(std::numeric_limits<Number>::min().raw_value());
+  const mpz_class maximum = exact_integer(std::numeric_limits<Number>::max().raw_value());
+  std::fenv_t original;
+  if (std::fegetenv(&original) != 0)
+    return false;
+  set_rounding_for_PPL();
+  bool good = true;
+  for (int kind : {-1, 0, 1}) {
+    const From source = kind < 0 ? -std::numeric_limits<From>::infinity()
+      : kind > 0 ? std::numeric_limits<From>::infinity()
+      : std::numeric_limits<From>::quiet_NaN();
+    for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP,
+         ROUND_DOWN | ROUND_STRICT_RELATION,
+         ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE}) {
+      Number output;
+      if (assign_r(output, To(7), ROUND_NOT_NEEDED) != V_EQ) {
+        good = false;
+        continue;
+      }
+      const int saved_rounding = std::fegetround();
+      const Result status = assign_r(output, source, direction);
+      bool cell_good;
+      if (kind == 0) {
+        cell_good = status == (Extended ? V_NAN : V_NAN | V_UNREPRESENTABLE);
+        if constexpr (Extended)
+          cell_good = cell_good && is_not_a_number(output);
+      }
+      else if constexpr (Extended) {
+        cell_good = status == (kind < 0 ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY)
+          && infinity_sign(output) == kind;
+      }
+      else {
+        const bool inward = kind < 0 ? round_up(direction) : round_down(direction);
+        const Result expected = inward ? (kind < 0 ? V_LT_INF : V_GT_SUP)
+          : ((kind < 0 ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY) | V_UNREPRESENTABLE);
+        cell_good = status == expected;
+        if (inward)
+          cell_good = cell_good && result_class(output.classify()) == VC_NORMAL
+            && exact_integer(output.raw_value()) == (kind < 0 ? minimum : maximum);
+      }
+      if (!cell_good || std::fegetround() != saved_rounding) {
+        nout << "special native-to-integer conversion: kind=" << kind
+             << ", target bits=" << std::numeric_limits<To>::digits
+             << ", source bits=" << std::numeric_limits<From>::digits
+             << ", extended=" << Extended << ", direction=" << direction
+             << ", status=" << status << '\n';
+        good = false;
+      }
+      if (assign_r(output, To(3), ROUND_NOT_NEEDED) != V_EQ
+          || add_assign_r(output, output, To(2), ROUND_NOT_NEEDED) != V_EQ
+          || output.raw_value() != To(5))
+        good = false;
+    }
+  }
+  return std::fesetenv(&original) == 0 && good;
+}
+
+template <typename To, typename From, bool Extended, bool Special>
+bool
+native_integer_boundary_cell() {
+  if constexpr (Special)
+    return native_special_integer_conversion_cells<To, From, Extended>();
+  else
+    return native_outside_integer_range_cells<To, From, Extended>();
+}
+
+template <typename From, bool Extended, bool Special>
+bool
+native_integer_boundary_targets(bool unsigned_targets) {
+  if (unsigned_targets)
+    return native_integer_boundary_cell<unsigned char, From, Extended, Special>()
+      && native_integer_boundary_cell<unsigned short, From, Extended, Special>()
+      && native_integer_boundary_cell<unsigned int, From, Extended, Special>()
+      && native_integer_boundary_cell<unsigned long, From, Extended, Special>()
+      && native_integer_boundary_cell<unsigned long long, From, Extended, Special>();
+  return native_integer_boundary_cell<signed char, From, Extended, Special>()
+    && native_integer_boundary_cell<short, From, Extended, Special>()
+    && native_integer_boundary_cell<int, From, Extended, Special>()
+    && native_integer_boundary_cell<long, From, Extended, Special>()
+    && native_integer_boundary_cell<long long, From, Extended, Special>();
+}
+#endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+
+template <bool Extended, bool Special>
+bool
+native_integer_boundary_sources(bool unsigned_targets) {
+  (void) unsigned_targets;
+  bool good = true;
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+  good = native_integer_boundary_targets<float, Extended, Special>(unsigned_targets) && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+  good = native_integer_boundary_targets<double, Extended, Special>(unsigned_targets) && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
+#if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_LONG_DOUBLE
+  good = native_integer_boundary_targets<long double, Extended, Special>(unsigned_targets) && good;
+#endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_LONG_DOUBLE
+  return good;
+}
+
+bool
+native_finite_overflow_selects_finite_signed_integer_bounds_and_recovers() {
+  return native_integer_boundary_sources<false, false>(false);
+}
+
+bool
+native_finite_overflow_selects_finite_unsigned_integer_bounds_and_recovers() {
+  return native_integer_boundary_sources<false, false>(true);
+}
+
+bool
+native_special_symbols_select_finite_signed_integer_bounds_and_recovers() {
+  return native_integer_boundary_sources<false, true>(false);
+}
+
+bool
+native_special_symbols_select_finite_unsigned_integer_bounds_and_recovers() {
+  return native_integer_boundary_sources<false, true>(true);
+}
+
+bool
+native_finite_overflow_selects_extended_signed_integer_bounds_and_recovers() {
+  return native_integer_boundary_sources<true, false>(false);
+}
+
+bool
+native_finite_overflow_selects_extended_unsigned_integer_bounds_and_recovers() {
+  return native_integer_boundary_sources<true, false>(true);
+}
+
+bool
+native_special_symbols_select_extended_signed_integer_bounds_and_recovers() {
+  return native_integer_boundary_sources<true, true>(false);
+}
+
+bool
+native_special_symbols_select_extended_unsigned_integer_bounds_and_recovers() {
+  return native_integer_boundary_sources<true, true>(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -663,4 +983,16 @@ BEGIN_MAIN
   DO_TEST(transparent_signed_subtract_multiply_preserves_exact_accumulator_aliases);
   DO_TEST(transparent_unsigned_add_multiply_preserves_exact_accumulator_aliases);
   DO_TEST(transparent_unsigned_subtract_multiply_preserves_exact_accumulator_aliases);
+  DO_TEST(signed_native_fraction_conversion_respects_both_directed_bounds);
+  DO_TEST(unsigned_native_fraction_conversion_respects_both_directed_bounds);
+  DO_TEST(signed_native_exact_integer_conversion_preserves_precision_seams);
+  DO_TEST(unsigned_native_exact_integer_conversion_preserves_precision_seams);
+  DO_TEST(native_finite_overflow_selects_finite_signed_integer_bounds_and_recovers);
+  DO_TEST(native_finite_overflow_selects_finite_unsigned_integer_bounds_and_recovers);
+  DO_TEST(native_special_symbols_select_finite_signed_integer_bounds_and_recovers);
+  DO_TEST(native_special_symbols_select_finite_unsigned_integer_bounds_and_recovers);
+  DO_TEST(native_finite_overflow_selects_extended_signed_integer_bounds_and_recovers);
+  DO_TEST(native_finite_overflow_selects_extended_unsigned_integer_bounds_and_recovers);
+  DO_TEST(native_special_symbols_select_extended_signed_integer_bounds_and_recovers);
+  DO_TEST(native_special_symbols_select_extended_unsigned_integer_bounds_and_recovers);
 END_MAIN
