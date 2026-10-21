@@ -277,6 +277,191 @@ concatenating_free_blocks_after_the_zero_dimensional_unit_keeps_exact_coordinate
     && !actual.constrains(Variable(2)) && !actual.constrains(Variable(3));
 }
 
+template <typename Raw>
+bool
+minimal_right_empty_product() {
+  BD_Shape<Raw> left(1);
+  const BD_Shape<Raw> right(2, EMPTY);
+  left.concatenate_assign(right);
+  nout << "minimal: dimension=" << left.space_dimension()
+       << " empty=" << left.is_empty() << '\n';
+  return left.space_dimension() == 3 && left.is_empty() && left.OK();
+}
+
+template <typename Raw>
+bool
+cartesian_empty_product_table() {
+  bool ok = true;
+  for (dimension_type left_dimension :
+       {dimension_type(0), dimension_type(1), dimension_type(3)}) {
+    for (dimension_type right_dimension :
+         {dimension_type(0), dimension_type(2), dimension_type(4)}) {
+      for (bool empty_left : {false, true}) {
+        // Test nonempty, explicitly empty and inconsistent right operands.
+        for (unsigned right_state = 0; right_state != 3; ++right_state) {
+          BD_Shape<Raw> left(left_dimension,
+                            empty_left ? EMPTY : UNIVERSE);
+          BD_Shape<Raw> right(right_dimension,
+                             right_state == 1 ? EMPTY : UNIVERSE);
+          if (!empty_left && left_dimension != 0)
+            left.add_constraint(Variable(0) == -1);
+          if (right_state == 0 && right_dimension != 0)
+            right.add_constraint(Variable(0) == 2);
+          if (right_state == 2) {
+            if (right_dimension == 0)
+              right.add_constraint(Linear_Expression(0) == 1);
+            else {
+              right.add_constraint(Variable(0) >= 3);
+              right.add_constraint(Variable(0) <= 2);
+            }
+          }
+          const BD_Shape<Raw> saved_right(right);
+          left.concatenate_assign(right);
+          const dimension_type dim = left_dimension + right_dimension;
+          const bool expected_empty = empty_left || right_state != 0;
+          bool cell = left.space_dimension() == dim
+            && left.is_empty() == expected_empty && left.OK()
+            && right == saved_right && right.OK();
+          if (!expected_empty) {
+            Constraint_System expected;
+            expected.set_space_dimension(dim);
+            if (left_dimension != 0)
+              expected.insert(Variable(0) == -1);
+            if (right_dimension != 0)
+              expected.insert(Variable(left_dimension) == 2);
+            cell = C_Polyhedron(left.constraints()) == C_Polyhedron(expected)
+              && cell;
+          }
+          if (!cell)
+            nout << "product mismatch: left_dim=" << left_dimension
+                 << " right_dim=" << right_dimension
+                 << " left_empty=" << empty_left
+                 << " right_state=" << right_state
+                 << " expected_empty=" << expected_empty
+                 << " actual_empty=" << left.is_empty() << '\n';
+          ok = cell && ok;
+        }
+      }
+    }
+  }
+  return ok;
+}
+
+
+// An independent oracle: these constraints are literal coordinates of
+// X x X, rather than a copied or concatenated instance of X.
+template <typename Raw>
+bool
+self_product_table() {
+  bool ok = true;
+  unsigned cells = 0;
+  for (dimension_type dimension :
+       {dimension_type(0), dimension_type(1), dimension_type(3)}) {
+    for (unsigned state = 0; state != 4; ++state) {
+      // 0: universe; 1: explicit empty; 2: inconsistent constraints;
+      // 3: a nonempty shape with fixed and relational coordinates.
+      BD_Shape<Raw> shape(dimension, state == 1 ? EMPTY : UNIVERSE);
+      if (state == 2) {
+        if (dimension == 0)
+          shape.add_constraint(Linear_Expression(0) == 1);
+        else {
+          shape.add_constraint(Variable(0) >= 3);
+          shape.add_constraint(Variable(0) <= 2);
+        }
+      }
+      if (state == 3 && dimension != 0) {
+        shape.add_constraint(Variable(0) == -1);
+        if (dimension == 3) {
+          shape.add_constraint(Variable(1) >= 2);
+          shape.add_constraint(Variable(1) <= 5);
+          shape.add_constraint(Variable(2) - Variable(1) == 2);
+        }
+      }
+      shape.concatenate_assign(shape);
+      const bool expected_empty = state == 1 || state == 2;
+      bool cell = shape.space_dimension() == 2*dimension
+        && shape.is_empty() == expected_empty && shape.OK();
+      if (!expected_empty) {
+        Constraint_System expected;
+        expected.set_space_dimension(2*dimension);
+        if (state == 3 && dimension == 1) {
+          expected.insert(Variable(0) == -1);
+          expected.insert(Variable(1) == -1);
+        }
+        if (state == 3 && dimension == 3) {
+          expected.insert(Variable(0) == -1);
+          expected.insert(Variable(1) >= 2);
+          expected.insert(Variable(1) <= 5);
+          expected.insert(Variable(2) - Variable(1) == 2);
+          expected.insert(Variable(3) == -1);
+          expected.insert(Variable(4) >= 2);
+          expected.insert(Variable(4) <= 5);
+          expected.insert(Variable(5) - Variable(4) == 2);
+        }
+        cell = C_Polyhedron(shape.constraints()) == C_Polyhedron(expected)
+          && cell;
+      }
+      nout << "self-product: input_dimension=" << dimension
+           << " state=" << state
+           << " result_dimension=" << shape.space_dimension()
+           << " empty=" << shape.is_empty()
+           << " pass=" << cell << '\n';
+      ++cells;
+      ok = cell && ok;
+    }
+  }
+  nout << "self-product cells=" << cells << '\n';
+  return ok;
+}
+
+bool
+self_products_preserve_emptiness_and_coordinate_constraints() {
+  bool ok = self_product_table<mpq_class>();
+  ok = self_product_table<mpz_class>() && ok;
+#if PPL_SUPPORTED_FLOAT
+  ok = self_product_table<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = self_product_table<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = self_product_table<long double>() && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+bool
+positive_dimensional_empty_right_operand_absorbs_product() {
+  bool ok = minimal_right_empty_product<mpq_class>();
+  ok = minimal_right_empty_product<mpz_class>() && ok;
+#if PPL_SUPPORTED_FLOAT
+  ok = minimal_right_empty_product<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = minimal_right_empty_product<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = minimal_right_empty_product<long double>() && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+bool
+empty_product_states_preserve_absorption_and_dimension_addition() {
+  bool ok = cartesian_empty_product_table<mpq_class>();
+  ok = cartesian_empty_product_table<mpz_class>() && ok;
+#if PPL_SUPPORTED_FLOAT
+  ok = cartesian_empty_product_table<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = cartesian_empty_product_table<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = cartesian_empty_product_table<long double>() && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -288,4 +473,7 @@ BEGIN_MAIN
   DO_TEST(zero_dimensional_universe_as_left_operand_preserves_the_complete_right_shape);
   DO_TEST(zero_dimensional_unit_between_nonempty_factors_preserves_product_associativity);
   DO_TEST(concatenating_free_blocks_after_the_zero_dimensional_unit_keeps_exact_coordinate_offsets);
+  DO_TEST(positive_dimensional_empty_right_operand_absorbs_product);
+  DO_TEST(empty_product_states_preserve_absorption_and_dimension_addition);
+  DO_TEST(self_products_preserve_emptiness_and_coordinate_constraints);
 END_MAIN

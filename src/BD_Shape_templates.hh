@@ -932,6 +932,10 @@ BD_Shape<T>::concatenate_assign(const BD_Shape& y) {
   // except the constraints as `y(i) >= cost' or `y(i) <= cost', that are
   // placed in the right position on the new matrix.
   add_space_dimensions_and_embed(y_space_dim);
+  if (y.marked_empty()) {
+    set_empty();
+    return;
+  }
   const dimension_type new_space_dim = x_space_dim + y_space_dim;
   for (dimension_type i = x_space_dim + 1; i <= new_space_dim; ++i) {
     DB_Row<N>& dbm_i = dbm[i];
