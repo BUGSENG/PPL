@@ -737,6 +737,170 @@ test_multiple_free_contributors() {
 
 } // namespace
 
+namespace {
+
+enum Reflected_Axis_Model {
+  REFLECT_UPPER_HALFLINE,
+  REFLECT_LOWER_HALFLINE,
+  REFLECT_FREE_DONOR,
+  REFLECT_BOUNDED_DONOR,
+  REFLECT_SELF,
+  REFLECT_SELF_TWICE,
+  REFLECT_LINKED_FRAME,
+  REFLECT_COPY_THEN_SELF
+};
+
+void
+insert_reflected_endpoint(Constraint_System& rows, Variable v,
+                          const mpq_class& value, bool lower) {
+  Coefficient n, d;
+  assign_r(n, value.get_num(), ROUND_NOT_NEEDED);
+  assign_r(d, value.get_den(), ROUND_NOT_NEEDED);
+  rows.insert(lower ? d*v >= n : d*v <= n);
+}
+
+// The exact image v'=-w+c has unary range c-range(w). A sum equality
+// v'+w=c is outside the bounded-difference language; its best DB hull is
+// exactly these unary bounds together with the untouched frame rows.
+bool
+reflected_axis_history(Reflected_Axis_Model model) {
+  for (unsigned axis : {0U, 2U}) {
+    const Variable target(axis), donor(2 - axis), frame(1), fixed(3);
+    for (int denominator : {1, -2, 3}) {
+      for (int offset : {-3, 2}) {
+        mpq_class c(offset, denominator);
+        c.canonicalize();
+        for (bool warm : {false, true}) {
+          Constraint_System rows;
+          rows.insert(target >= -2);
+          rows.insert(target <= 3);
+          rows.insert(fixed == 5);
+          if (model == REFLECT_LINKED_FRAME) {
+            rows.insert(donor - frame == 2);
+          }
+          else {
+            rows.insert(frame >= -1);
+            rows.insert(frame <= 4);
+          }
+          const bool self = model == REFLECT_SELF
+            || model == REFLECT_SELF_TWICE;
+          const bool finite_lower = model != REFLECT_UPPER_HALFLINE
+            && model != REFLECT_FREE_DONOR;
+          const bool finite_upper = model != REFLECT_LOWER_HALFLINE
+            && model != REFLECT_FREE_DONOR;
+          if (finite_lower) {
+            rows.insert(donor >= -2);
+          }
+          if (finite_upper) {
+            rows.insert(donor <= 3);
+          }
+          BD_Shape<mpq_class> actual(rows);
+          if (warm) {
+            actual.minimized_constraints();
+          }
+          const C_Polyhedron saved(actual.constraints());
+          const Variable source = self ? target : donor;
+          actual.affine_image(target,
+                              -denominator*source + offset,
+                              denominator);
+          const bool twice = model == REFLECT_SELF_TWICE
+            || model == REFLECT_COPY_THEN_SELF;
+          if (twice) {
+            actual.affine_image(target,
+                                -denominator*target + offset,
+                                denominator);
+          }
+          Constraint_System expected_rows;
+          expected_rows.insert(fixed == 5);
+          if (model == REFLECT_LINKED_FRAME) {
+            expected_rows.insert(donor - frame == 2);
+          }
+          else {
+            expected_rows.insert(frame >= -1);
+            expected_rows.insert(frame <= 4);
+          }
+          if (finite_lower) {
+            expected_rows.insert(donor >= -2);
+          }
+          if (finite_upper) {
+            expected_rows.insert(donor <= 3);
+          }
+          if (self || finite_upper) {
+            insert_reflected_endpoint(expected_rows, target,
+                                       twice ? mpq_class(-2) : c - 3, true);
+          }
+          if (self || finite_lower) {
+            insert_reflected_endpoint(expected_rows, target,
+                                       twice ? mpq_class(3) : c + 2, false);
+          }
+          const C_Polyhedron expected(expected_rows);
+          C_Polyhedron exact(saved);
+          exact.affine_image(target,
+                             -denominator*source + offset,
+                             denominator);
+          if (twice) {
+            exact.affine_image(target,
+                               -denominator*target + offset,
+                               denominator);
+          }
+          const C_Polyhedron result(actual.constraints());
+          if (!actual.OK() || result != expected || !result.contains(exact)) {
+            nout << "reflected axis: model=" << model << " axis=" << axis
+                 << " denominator=" << denominator << " offset=" << offset
+                 << " warm=" << warm << '\n';
+            print_constraints(result, "*** computed reflected DB hull ***");
+            print_constraints(expected, "*** literal reflected DB hull ***");
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+reflected_upper_halfline_has_only_a_finite_target_lower_bound() {
+  return reflected_axis_history(REFLECT_UPPER_HALFLINE);
+}
+
+bool
+reflected_lower_halfline_has_only_a_finite_target_upper_bound() {
+  return reflected_axis_history(REFLECT_LOWER_HALFLINE);
+}
+
+bool
+reflected_free_donor_removes_every_old_target_bound() {
+  return reflected_axis_history(REFLECT_FREE_DONOR);
+}
+
+bool
+reflected_bounded_donor_has_the_literal_difference_hull() {
+  return reflected_axis_history(REFLECT_BOUNDED_DONOR);
+}
+
+bool
+self_reflection_reverses_signed_rational_endpoints() {
+  return reflected_axis_history(REFLECT_SELF);
+}
+
+bool
+two_self_reflections_restore_the_original_axis_interval() {
+  return reflected_axis_history(REFLECT_SELF_TWICE);
+}
+
+bool
+reflected_copy_preserves_the_donor_frame_equality() {
+  return reflected_axis_history(REFLECT_LINKED_FRAME);
+}
+
+bool
+reflected_copy_then_self_reflection_restores_the_donor_range() {
+  return reflected_axis_history(REFLECT_COPY_THEN_SELF);
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(copy_axis_overwrites_previous_target_bounds);
   DO_TEST(translate_axis_updates_unary_bounds);
@@ -759,4 +923,12 @@ BEGIN_MAIN
   DO_TEST(translation_handles_degenerate_identity_and_preimage_paths);
   DO_TEST(test_unit_free_contributor);
   DO_TEST(test_multiple_free_contributors);
+  DO_TEST(reflected_upper_halfline_has_only_a_finite_target_lower_bound);
+  DO_TEST(reflected_lower_halfline_has_only_a_finite_target_upper_bound);
+  DO_TEST(reflected_free_donor_removes_every_old_target_bound);
+  DO_TEST(reflected_bounded_donor_has_the_literal_difference_hull);
+  DO_TEST(self_reflection_reverses_signed_rational_endpoints);
+  DO_TEST(two_self_reflections_restore_the_original_axis_interval);
+  DO_TEST(reflected_copy_preserves_the_donor_frame_equality);
+  DO_TEST(reflected_copy_then_self_reflection_restores_the_donor_range);
 END_MAIN
