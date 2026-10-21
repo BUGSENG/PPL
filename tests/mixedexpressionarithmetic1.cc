@@ -199,6 +199,99 @@ large_coefficients_are_exact_and_owned_after_sources_are_replaced() {
 
 } // namespace
 
+
+namespace {
+
+template <typename Destination_Row, typename Source_Row>
+bool
+zero_weighted_subranges_match_literal_coefficients() {
+  const Values left = small_values({3, -2, 0, 5, -7, 1});
+  const Values right = small_values({8, 0, 2, -1, 0, 4});
+  const Coefficient zero(0);
+  const auto source = literal<Source_Row>(right);
+  for (dimension_type start = 0; start <= left.size(); ++start)
+    for (dimension_type end = start; end <= left.size(); ++end) {
+      auto actual = literal<Destination_Row>(left);
+      Values expected(left);
+      for (dimension_type slot = start; slot < end; ++slot)
+        expected[slot] = 0;
+      // An empty range changes no coefficient. A proper prefix must not
+      // erase any later coefficient, even when it is stored sparsely.
+      actual.linear_combine_lax(source, zero, zero, start, end);
+      if (!matches(actual, expected) || !matches(source, right)) {
+        nout << "zero-weighted subrange [" << start << ',' << end << ")\n";
+        return false;
+      }
+    }
+  return true;
+}
+
+bool
+zero_weighted_ranges_clear_only_the_selected_literal_slots() {
+  return zero_weighted_subranges_match_literal_coefficients<Dense_Row, Dense_Row>()
+    && zero_weighted_subranges_match_literal_coefficients<Dense_Row, Sparse_Row>()
+    && zero_weighted_subranges_match_literal_coefficients<Sparse_Row, Dense_Row>()
+    && zero_weighted_subranges_match_literal_coefficients<Sparse_Row, Sparse_Row>();
+}
+
+template <typename Destination_Row, typename Source_Row>
+bool
+unit_weighted_short_sources_preserve_literal_tails() {
+  const Values left = small_values({3, -2, 0, 5, -7, 1});
+  const Values complete_right = small_values({8, 0, 2, -1, 0});
+  const Coefficient one(1);
+  for (dimension_type length : {1U, 2U, 3U, 5U}) {
+    const Values right(complete_right.begin(), complete_right.begin() + length);
+    const auto source = literal<Source_Row>(right);
+    for (int weight : {-2, 0, 3}) {
+      auto actual = literal<Destination_Row>(left);
+      const Coefficient other_weight(weight);
+      Values expected(left);
+      for (dimension_type slot = 0; slot < length; ++slot)
+        expected[slot] += other_weight * right[slot];
+      actual.linear_combine_lax(source, one, other_weight);
+      if (!matches(actual, expected) || !matches(source, right)) {
+        nout << "short source length=" << length << ", weight=" << weight << '\n';
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+unit_left_weight_preserves_every_unmatched_destination_coefficient() {
+  return unit_weighted_short_sources_preserve_literal_tails<Dense_Row, Dense_Row>()
+    && unit_weighted_short_sources_preserve_literal_tails<Dense_Row, Sparse_Row>()
+    && unit_weighted_short_sources_preserve_literal_tails<Sparse_Row, Dense_Row>()
+    && unit_weighted_short_sources_preserve_literal_tails<Sparse_Row, Sparse_Row>();
+}
+
+template <typename Row>
+bool
+empty_dimension_removal_preserves_literal_expression() {
+  for (const Values& values : {small_values({0}), small_values({-3}),
+                              small_values({0, 0, 0, 0}),
+                              small_values({3, -2, 0, 5, 0})}) {
+    auto actual = literal<Row>(values);
+    actual.remove_space_dimensions(Variables_Set());
+    if (!matches(actual, values)) return false;
+    // Repeat after the first no-op so no pending bookkeeping can hide a
+    // later change of dimension or of the constant coefficient.
+    actual.remove_space_dimensions(Variables_Set());
+    if (!matches(actual, values)) return false;
+  }
+  return true;
+}
+
+bool
+removing_no_variables_preserves_scalar_zero_and_nonscalar_expressions() {
+  return empty_dimension_removal_preserves_literal_expression<Dense_Row>()
+    && empty_dimension_removal_preserves_literal_expression<Sparse_Row>();
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(sparse_addition_merges_dense_holes_signs_and_cancellation);
   DO_TEST(dense_subtraction_merges_sparse_holes_signs_and_cancellation);
@@ -208,4 +301,7 @@ BEGIN_MAIN
   DO_TEST(complete_cancellation_retains_the_requested_ambient_dimension);
   DO_TEST(alternating_updates_restore_values_and_leave_both_sources_unchanged);
   DO_TEST(large_coefficients_are_exact_and_owned_after_sources_are_replaced);
+  DO_TEST(zero_weighted_ranges_clear_only_the_selected_literal_slots);
+  DO_TEST(unit_left_weight_preserves_every_unmatched_destination_coefficient);
+  DO_TEST(removing_no_variables_preserves_scalar_zero_and_nonscalar_expressions);
 END_MAIN
