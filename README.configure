@@ -925,6 +925,16 @@ that call line from its LCOV DA records. Compare the bound JSON regions and
 LCOV records before interpreting such a gap. Function execution alone is not
 a new physical-line hit; retain the original exports and raw coordinates.
 
+Zero-width macro branch coordinates also need expansion-aware review. In an
+LLVM 23 MC/DC export, a signed-short to signed-char checked conversion records
+52 calls and 12 executions of each overflow return, while its two enclosing
+zero-width CHECK_P coordinates both report zero true and false counts. The
+expanded macro records do report both outcomes. Compare the exact concrete
+function, expansion files and executed return regions before interpreting
+such coordinates as missing overflow tests. This observation does not prove
+that every zero-width macro coordinate is an artifact; keep the original
+counters and denominators and assess other sites separately.
+
 Invariant-checking diagnostics are a distinct coverage category. For example,
 Polyhedron::OK() reports inconsistent topology, cache status, dimensions and
 saturation matrices. Its negative arms remain cold when the stated invariants
@@ -1216,6 +1226,26 @@ both saved and incoming costs are negative at the sign comparison. They
 cannot be zero or have different signs. Ratio comparisons after this
 shortcut still require positive/negative/equal ordering cases; the invariant
 does not exclude those cases.
+
+Complementary conditions can also leave a precise MC/DC obligation unsatisfied
+although both Boolean outcomes execute. LLVM compares condition values only
+where both test vectors evaluated that condition; skipped conditions are
+DontCare. If changing the selected condition necessarily changes another
+condition evaluated in both vectors, the pair cannot isolate its effect.
+
+In Generator_System::relation_with(), four decisions combine sp_sign > 0
+with a later sp_sign < 0 or sp_sign <= 0 test. Zero scalar products have
+already been handled, so the later sign test is exactly the complement
+of the first, always-evaluated sign test. No independence pair can isolate
+that later condition. This does not make either sign or decision outcome
+unreachable, or remove the need to test the relation-state combinations.
+
+The finite-bound pruning decision in MIP_Problem::solve_mip() similarly
+cannot isolate its later MINIMIZATION test. Reaching that test requires
+an incumbent, so the earlier MAXIMIZATION test was also evaluated. The
+two supported modes are complementary; changing bounds or branch order
+cannot break that dependency. This is a restriction on that condition's
+independence pair, not on the feasibility of either pruning outcome.
 
 MIP incumbent replacement is similarly constrained by earlier pruning.
 For a finite relaxation value v and an existing incumbent b, maximization
