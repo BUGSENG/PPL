@@ -356,6 +356,134 @@ generator_processed_range_removals() {
 
 } // namespace
 
+
+namespace {
+
+template <typename Row>
+bool
+single_removal_preserves_row_classes(const Representation representation,
+                                    dimension_type count,
+                                    dimension_type boundary,
+                                    dimension_type removed,
+                                    bool sorted, bool keep_sorted) {
+  typedef Linear_System<Row> System;
+  System actual(NECESSARILY_CLOSED, representation);
+  if (!sorted) actual.set_sorted(false);
+  for (dimension_type i = 0; i < boundary; ++i)
+    actual.insert(Labelled_Row<Row>::make(i+1));
+  if (sorted) actual.sort_rows();
+  for (dimension_type i = boundary; i < count; ++i)
+    actual.insert_pending(Labelled_Row<Row>::make(i+1));
+  const System before(actual, typename System::With_Pending());
+  if (!before.OK() || before.num_rows() != count
+      || before.first_pending_row() != boundary) return false;
+  std::vector<Row> processed, pending;
+  for (dimension_type i = 0; i < count; ++i) {
+    if (i == removed) continue;
+    (i < boundary ? processed : pending).push_back(before[i]);
+  }
+  const std::vector<Row> ordered_processed(processed);
+  const dimension_type expected_boundary = boundary - (removed < boundary ? 1 : 0);
+  actual.remove_row(removed, keep_sorted);
+  if (!actual.OK() || actual.num_rows() != count-1
+      || actual.first_pending_row() != expected_boundary) return false;
+  if (sorted && keep_sorted) {
+    if (!actual.is_sorted()) return false;
+    for (dimension_type i = 0; i < expected_boundary; ++i)
+      if (!actual[i].is_equal_to(ordered_processed[i])) return false;
+  }
+  for (dimension_type i = 0; i < actual.num_rows(); ++i) {
+    std::vector<Row>& expected = i < expected_boundary ? processed : pending;
+    bool found = false;
+    for (auto j = expected.begin(); j != expected.end(); ++j) {
+      if (actual[i].is_equal_to(*j)) {
+        expected.erase(j); found = true; break;
+      }
+    }
+    if (!found) return false;
+  }
+  if (!processed.empty() || !pending.empty()) return false;
+  // The same row type is usable immediately after the deletion, including
+  // deletion of the sole row and a pending suffix of a sorted prefix.
+  actual.insert_pending(Labelled_Row<Row>::make(count+1));
+  return actual.OK() && actual.num_rows() == count
+    && actual.first_pending_row() == expected_boundary;
+}
+
+template <typename Row>
+bool
+single_row_removal_matrix() {
+  unsigned cases = 0;
+  for (const Representation representation : {DENSE, SPARSE})
+    for (dimension_type count = 1; count <= 7; ++count)
+      for (dimension_type boundary = 0; boundary <= count; ++boundary)
+        for (dimension_type removed = 0; removed < count; ++removed)
+          for (bool sorted : {false, true})
+            for (bool keep_sorted : {false, true}) {
+              if (!single_removal_preserves_row_classes<Row>(representation,
+                    count, boundary, removed, sorted, keep_sorted)) {
+                nout << "single row removal: representation=" << representation
+                     << ", count=" << count << ", processed=" << boundary
+                     << ", removed=" << removed << ", sorted=" << sorted
+                     << ", keep_sorted=" << keep_sorted << '\n';
+                return false;
+              }
+              ++cases;
+            }
+  nout << "checked " << cases << " single-row removal histories" << '\n';
+  return true;
+}
+
+bool
+constraint_single_row_removal_preserves_processed_and_pending_multisets() {
+  return single_row_removal_matrix<Constraint>();
+}
+
+bool
+generator_single_row_removal_preserves_processed_and_pending_multisets() {
+  return single_row_removal_matrix<Generator>();
+}
+
+bool
+pure_equality_simplification_preserves_the_literal_affine_space() {
+  const Variable A(0), B(1), C(2);
+  for (const Representation representation : {DENSE, SPARSE})
+    for (dimension_type dim : {1U, 3U})
+      for (unsigned copies : {2U, 3U, 5U}) {
+        Linear_System<Constraint> rows(NECESSARILY_CLOSED, representation);
+        C_Polyhedron expected(dim);
+        if (dim == 1) {
+          for (unsigned i = 0; i < copies; ++i) rows.insert(A == 2);
+          expected.add_constraint(A == 2);
+        }
+        else {
+          rows.insert(A-B == 1);
+          rows.insert(B-C == 2);
+          // The third row follows by adding the first two; extra copies of
+          // either equation also leave exactly the same affine space.
+          rows.insert(A-C == 3);
+          for (unsigned i = 0; i < copies; ++i) rows.insert(A-B == 1);
+          expected.add_constraint(A-B == 1);
+          expected.add_constraint(B-C == 2);
+        }
+        rows.set_space_dimension(dim);
+        if (!rows.OK() || rows.num_pending_rows() != 0) return false;
+        for (unsigned repeat = 0; repeat < 2; ++repeat) {
+          rows.simplify();
+          C_Polyhedron actual(dim);
+          for (dimension_type i = 0; i < rows.num_rows(); ++i) {
+            if (!rows[i].is_equality() || !rows[i].OK()) return false;
+            actual.add_constraint(rows[i]);
+          }
+          if (!rows.OK() || rows.num_pending_rows() != 0
+              || actual != expected) return false;
+        }
+      }
+  return true;
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(randomized_linear_system_serialization_roundtrip);
   DO_TEST(sort_cancellation_preserves_rows);
@@ -363,4 +491,7 @@ BEGIN_MAIN
   DO_TEST(generator_pending_range_removals);
   DO_TEST(constraint_processed_range_removals);
   DO_TEST(generator_processed_range_removals);
+  DO_TEST(constraint_single_row_removal_preserves_processed_and_pending_multisets);
+  DO_TEST(generator_single_row_removal_preserves_processed_and_pending_multisets);
+  DO_TEST(pure_equality_simplification_preserves_the_literal_affine_space);
 END_MAIN
