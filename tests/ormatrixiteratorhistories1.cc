@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include "OR_Matrix_defs.hh"
 #include <array>
+#include <cstdint>
 
 namespace {
 
@@ -230,9 +231,104 @@ clear_and_regrowth_release_old_views_and_preserve_independent_values() {
 
 } // namespace
 
+namespace {
+
+// The capacity helper consumes a bounded 32-bit radicand. Verify its floor
+// characterization using division, so neither square can overflow.
+bool
+capacity_root_matches_integer_floor(dimension_type value) {
+  const dimension_type root = Parma_Polyhedra_Library::isqrt(value);
+  return (root == 0 ? value == 0 : root <= value/root)
+    && root + 1 > value/(root + 1);
+}
+
+bool
+capacity_integer_roots_cover_zero_and_every_small_radicand() {
+  for (dimension_type value = 0; value != 4096; ++value)
+    if (!capacity_root_matches_integer_floor(value))
+      return false;
+  return true;
+}
+
+bool
+capacity_integer_roots_bracket_every_bounded_perfect_square() {
+  for (dimension_type root = 1; root <= 65535; ++root) {
+    const dimension_type square = root*root;
+    if (Parma_Polyhedra_Library::isqrt(square) != root
+        || Parma_Polyhedra_Library::isqrt(square - 1) != root - 1
+        || !capacity_root_matches_integer_floor(square + 1))
+      return false;
+  }
+  return true;
+}
+
+bool
+capacity_integer_roots_cross_every_binary_digit_boundary() {
+  dimension_type power = 1;
+  for (unsigned bit = 0; bit != 32; ++bit) {
+    if (!capacity_root_matches_integer_floor(power)
+        || !capacity_root_matches_integer_floor(power - 1)
+        || !capacity_root_matches_integer_floor(power + 1))
+      return false;
+    if (bit != 31)
+      power *= 2;
+  }
+  return true;
+}
+
+bool
+capacity_integer_roots_preserve_the_upper_bounded_word_neighbors() {
+  const dimension_type largest = static_cast<dimension_type>(UINT32_MAX);
+  for (dimension_type distance = 0; distance != 1024; ++distance)
+    if (!capacity_root_matches_integer_floor(largest - distance))
+      return false;
+  return Parma_Polyhedra_Library::isqrt(largest) == 65535;
+}
+
+bool
+equal_dimension_growth_preserves_every_live_triangular_cell() {
+  for (dimension_type dimension = 0; dimension != 9; ++dimension) {
+    Matrix actual(dimension);
+    int next = -23;
+    for (auto i = actual.element_begin(), end = actual.element_end(); i != end; ++i) {
+      if (assign_r(*i, mpq_class(next), ROUND_NOT_NEEDED) != V_EQ)
+        return false;
+      next = next == 23 ? -23 : next + 1;
+    }
+    const Matrix expected(actual);
+    for (unsigned repeat = 0; repeat != 3; ++repeat) {
+      actual.grow(dimension);
+      if (!actual.OK() || actual != expected)
+        return false;
+      actual.resize_no_copy(dimension);
+      if (!actual.OK() || actual != expected)
+        return false;
+    }
+    actual.grow(dimension + 1);
+    if (!actual.OK() || actual.space_dimension() != dimension + 1)
+      return false;
+    auto old = expected.element_begin(), old_end = expected.element_end();
+    auto now = actual.element_begin();
+    for (; old != old_end; ++old, ++now)
+      if (*old != *now)
+        return false;
+    for (auto end = actual.element_end(); now != end; ++now)
+      if (!is_plus_infinity(*now))
+        return false;
+  }
+  return true;
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(mutable_and_const_orders_match_all_live_row_and_endpoint_indices);
   DO_TEST(postfix_decrement_returns_the_old_cursor_across_every_row_width_pair);
   DO_TEST(returned_mutable_cursor_writes_its_old_row_without_retargeting_other_caches);
   DO_TEST(clear_and_regrowth_release_old_views_and_preserve_independent_values);
+  DO_TEST(capacity_integer_roots_cover_zero_and_every_small_radicand);
+  DO_TEST(capacity_integer_roots_bracket_every_bounded_perfect_square);
+  DO_TEST(capacity_integer_roots_cross_every_binary_digit_boundary);
+  DO_TEST(capacity_integer_roots_preserve_the_upper_bounded_word_neighbors);
+  DO_TEST(equal_dimension_growth_preserves_every_live_triangular_cell);
 END_MAIN
