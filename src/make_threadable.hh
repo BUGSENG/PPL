@@ -40,7 +40,7 @@ public:
     : fun(f) {}
 
   template <typename... Args>
-  typename std::result_of<Function(Args...)>::type
+  typename std::invoke_result<Function, Args...>::type
   operator()(Args&&... args) const {
     Thread_Init thread_init;
     return fun(std::forward<Args>(args)...);
@@ -69,7 +69,7 @@ public:
     : fun(f) {}
 
   template <typename... Args>
-  typename std::result_of<Function(Args...)>::type
+  typename std::invoke_result<Function, Args...>::type
   operator()(Args&&... args) const {
     Thread_Init thread_init;
     Abandon_Init abandon_init;

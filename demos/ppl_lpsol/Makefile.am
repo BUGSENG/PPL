@@ -56,8 +56,8 @@ dummy.cc
 
 if GCC
 
-# We cannot use -std=c89 because of the definition of sigaction in <signal.h>.
-ppl_lpsol_CFLAGS = -pedantic -std=gnu89
+# Use the configured C18 mode; the source selects its POSIX interfaces.
+ppl_lpsol_CFLAGS = -pedantic
 endif GCC
 
 ppl_lpsol_LDADD = \

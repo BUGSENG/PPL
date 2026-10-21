@@ -32,18 +32,68 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
-//! An incrementally built injective partial function on dimension indices.
+/*! \brief
+  An incrementally built injective partial function on dimension indices.
+
+  @satisfies PPL-SPEC-000001 Represents the partial coordinate-map value type.
+  @satisfies PPL-SPEC-000007 Releases the map's owned storage on destruction.
+*/
 class Partial_Function {
 public:
   /*! \brief
     Default constructor: builds a function with empty codomain
     (i.e., always undefined).
+
+    @satisfies PPL-SPEC-000002 Establishes the empty initial map.
   */
   Partial_Function();
 
   /*! \brief
+    Builds an independent copy of \p source.
+
+    @satisfies PPL-SPEC-000007 Provides independent copy construction.
+  */
+  Partial_Function(const Partial_Function& source) = default;
+
+  /*! \brief
+    Replaces this map with an independent copy of \p source.
+
+    If copying fails, both maps remain unchanged. Self-assignment
+    preserves the map. Returns a reference to \p *this.
+
+    @satisfies PPL-SPEC-000007 Provides strong copy assignment.
+  */
+  Partial_Function& operator=(const Partial_Function& source);
+
+  /*! \brief
+    Transfers the map from \p source, leaving \p source empty.
+
+    If construction of the empty representation fails, \p source
+    remains unchanged.
+
+    @satisfies PPL-SPEC-000009 Provides move construction and source reuse.
+  */
+  Partial_Function(Partial_Function&& source)
+    noexcept(noexcept(std::vector<dimension_type>())
+#ifndef NDEBUG
+             && noexcept(std::set<dimension_type>())
+#endif
+             );
+
+  /*! \brief
+    Replaces this map with the map from \p source, leaving \p source empty.
+
+    Self-move-assignment preserves the map. Returns a reference to \p *this.
+
+    @satisfies PPL-SPEC-000010 Provides move assignment and source reuse.
+  */
+  Partial_Function& operator=(Partial_Function&& source) noexcept;
+
+  /*! \brief
     Returns \c true if and only if the represented partial function
     has an empty codomain (i.e., it is always undefined).
+
+    @satisfies PPL-SPEC-000005 Provides the exact empty-codomain query.
   */
   bool has_empty_codomain() const;
 
@@ -52,15 +102,24 @@ public:
 
     \exception std::runtime_error
     Thrown if called when \p *this has an empty codomain.
+
+    @satisfies PPL-SPEC-000006 Provides maximum-image and empty-map outcomes.
   */
   dimension_type max_in_codomain() const;
 
   /*! \brief
     If \p *this maps \p i to a value \c k, assigns \c k to \p j and
     returns \c true; otherwise, \p j is unchanged and \c false is returned.
+
+    @satisfies PPL-SPEC-000004 Provides lookup with unchanged output on absence.
   */
   bool maps(dimension_type i, dimension_type& j) const;
 
+  /*! \brief
+    Writes a diagnostic representation of the map to \p s.
+
+    @satisfies PPL-SPEC-000008 Provides diagnostic printing.
+  */
   void print(std::ostream& s) const;
 
   /*! \brief
@@ -70,12 +129,19 @@ public:
     Neither \p i nor \p j equals not_a_dimension(); \p i is not
     already in the domain and \p j is not already in the codomain.
 
-    The domain and codomain uniqueness requirements are checked by
-    debug assertions. Violating a precondition has undefined behavior.
+    These preconditions are checked by debug assertions.
+    Violating a precondition has undefined behavior.
+
+    Storage-capacity or allocation failure leaves the map unchanged.
+
+    @satisfies PPL-SPEC-000003 Provides injective insertion.
   */
   void insert(dimension_type i, dimension_type j);
 
 private:
+  //! Exchanges the complete map representations without throwing.
+  void m_swap(Partial_Function& y) noexcept;
+
   std::vector<dimension_type> vec;
   dimension_type max;
 #ifndef NDEBUG

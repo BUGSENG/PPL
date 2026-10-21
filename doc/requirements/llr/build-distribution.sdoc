@@ -1,0 +1,105 @@
+[DOCUMENT]
+TITLE: Low-Level Requirements: Build and Distribution
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[LLR]
+UID: PPL-LLR-000216
+TITLE: Core build prerequisite validation
+STATUS: DRAFT
+COMPONENT: BUILD_DISTRIBUTION
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Review
+STATEMENT: >>>
+The configuration process shall select and verify C++20 language mode for PPL C++ compilation and, when selected components require C compilation, C18 language mode for those components. It shall establish that the selected compilers and standard libraries support the facilities required by those components, and that a compatible GMP installation provides the required C++ interface and documented minimum supported library version. It shall report an error when a required prerequisite cannot be established by the applicable configuration checks, without silently substituting a different language edition.
+<<<
+RATIONALE: >>>
+The selected production-language baselines and exact arithmetic depend on explicitly checked compiler modes, required language and standard-library facilities, and a compatible GMP installation. Compiler acceptance of some language constructs alone cannot establish the mode used for the selected build components.
+<<<
+VERIFICATION_CRITERIA: >>>
+For supported selections, inspect configuration results and actual compilation commands across the selected components, including generated native bindings, to establish C++20 mode for C++ compilation and C18 mode wherever C compilation is required. Check the required compiler and standard-library facilities, GMP C++ interface, compatibility and documented minimum version. Configuration tests reject unavailable required modes or facilities, missing GMP C++ support and insufficient GMP versions, without silently falling back to another language edition. Cross-compilation evidence distinguishes compile and link checks from checks requiring target execution; an unexecuted target check is not recorded as passed. Review the configuration's error reporting when a required prerequisite cannot be established.
+<<<
+SOURCE: >>>
+README.configure, Using the Right Version of GMP and Using the Right C and C++ Compilers; configure.ac, C++ language and GMP checks; m4/ac_check_cxx17.m4; m4/ac_check_gmp.m4.
+<<<
+COMMENT: >>>
+The documented GMP minimum is version 6.3.0. Cross-compilation does not by itself establish that the target library version matches the headers. Production-language obligations are defined by [LINK: PPL-LLR-000410] and [LINK: PPL-LLR-000412]; they do not automatically define an additional minimum client compilation-language promise. Verification covers compiler-mode selection, required-facility and GMP prerequisite checks, and their failure behavior. Inspection of configuration results, compilation commands and dependency evidence verifies those checks; optional-component prerequisites are covered by [LINK: PPL-LLR-000440].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000010
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000217
+TITLE: Installation of configured public artifacts
+STATUS: DRAFT
+COMPONENT: BUILD_DISTRIBUTION
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Review
+STATEMENT: >>>
+The installation process shall install the public headers, libraries and selected language-interface artifacts needed by a client of the configured build into the selected installation directories. The installed distribution shall make available authoritative information identifying the library version, coefficient configuration, enabled interfaces, configured non-C++ binding instantiations, supported C++ template families and applicable numerical-profile restrictions, and the compilation, linking and runtime dependencies required by its supported clients. A supported client shall be usable without files left in the originating source or build directory.
+<<<
+RATIONALE: Clients must be able to use the installed build without depending on files left in its source or build directory.
+VERIFICATION_CRITERIA: >>>
+Check a staged installation for the selected public artifacts and published configuration information, including version, coefficients, enabled interfaces and configured non-C++ binding instantiations. Review the supported C++ template families and numerical-profile restrictions without requiring enumeration of arbitrary client-created template instances. Compile, link or load representative clients using only the installed artifacts and their documented external dependencies. Check that client compilation and linking information and runtime dependency descriptions match the installed configuration, including static and shared artifacts where supported.
+<<<
+SOURCE: >>>
+INSTALL, Installation Names; src/Makefile.am, installed public header and library; interfaces/C/Makefile.am; interfaces/Java/README.java; interfaces/OCaml/README.ocaml; src/ppl-config.cc.in; interfaces/C/ppl_c_header.h, version and coefficient queries.
+<<<
+COMMENT: >>>
+Verification covers installation outputs, installed configuration identification and client compilation, linking and runtime dependency information. Staged-installation client checks verify behavior; direct artifact and metadata inspection verifies completeness and consistency. Runtime search paths and compatible third-party dependencies remain client deployment prerequisites. [LINK: PPL-LLR-000311] owns public C++ facility exposure, not installation packaging. Source-archive completeness is governed by [LINK: PPL-LLR-000218].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000010
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000218
+TITLE: Source distribution build completeness
+STATUS: DRAFT
+COMPONENT: BUILD_DISTRIBUTION
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Review
+STATEMENT: >>>
+A PPL source distribution shall contain the build descriptions, distributed interface-generation inputs, headers and implementation sources needed to build its selected components with the documented external prerequisites. Its build shall not depend on undistributed files from the development checkout.
+<<<
+RATIONALE: A released archive must be independently buildable rather than relying on the originating developer's workspace.
+VERIFICATION_CRITERIA: Build and installation checks succeed from a freshly unpacked distribution in a separate directory with only the documented external prerequisites; review covers the distributed inputs of generated interfaces.
+SOURCE: README.configure, The Standard Thing and Using the Git Sources; Makefile.am, distribution inputs; interfaces/Makefile.am; interfaces/C/Makefile.am; src/Makefile.am.
+COMMENT: >>>
+Verification covers the source-archive composition and build inputs. Direct distribution-input inspection and builds from independently unpacked archives verify completeness, with evidence identifying selected components and external prerequisites. Third-party compilers, runtimes and arithmetic libraries need not be bundled. Installed-client behavior is governed separately by [LINK: PPL-LLR-000217].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000010
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000440
+TITLE: Optional-component prerequisite identification
+STATUS: DRAFT
+COMPONENT: BUILD_DISTRIBUTION
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+For each selected optional component, configuration shall establish the required generation tools executable on the build machine, and runtime development facilities, headers and libraries compatible with the component's execution environment. During cross-compilation, build-machine tool checks shall remain distinct from target-facility checks, and an unperformed target-execution check shall not be treated as successful. When prerequisites are unavailable, the configuration process shall follow its declared rejection or automatic-disabling policy and identify which components are enabled or disabled and why. It shall not silently advertise a component set different from the one it actually configures.
+<<<
+RATIONALE: >>>
+Core compiler and GMP validation alone cannot establish that optional language interfaces or distributed tools can be generated, built and used. A generation tool running on the build machine and a runtime library for the target component serve different roles; availability of one does not establish compatibility of the other.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exercise representative explicit selections and automatic detection with available and missing prerequisites, including non-C++ binding generation tools, Java native-header generation, selected OCaml and Prolog runtime dependencies, and optional tool input libraries. Inspect diagnostics and the resulting enabled component set. During cross-compilation, distinguish generation-tool execution on the build machine from target header, link and runtime checks; check that target execution not performed is recorded as unresolved rather than passed. Include a case with usable build tools but incompatible target development facilities. Compare published installation metadata with the actual configured result.
+<<<
+SOURCE: >>>
+README.configure: Configuring the Language Interfaces and Programs that Come with the Library; configure.ac: optional interface, M4, runtime and tool selection; interfaces/Java/README.java; interfaces/OCaml/README.ocaml; interfaces/Prolog/Prolog_interface.dox; demos/ppl_lpsol/Makefile.am: optional input-library linkage.
+<<<
+COMMENT: >>>
+Verification covers optional-component selection, prerequisite checks, unavailable-component diagnostics and resulting feature identification. Configuration scenario checks verify behavior; direct review of dependency checks and selection records verifies coverage. [LINK: PPL-LLR-000216] owns core language and GMP prerequisites, [LINK: PPL-LLR-000215] owns generated-type dependencies, and [LINK: PPL-LLR-000217] owns installed-client information. No additional runtime or generation dependency is required for a component that is not selected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000010
+  ROLE: Refines

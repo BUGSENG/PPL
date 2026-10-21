@@ -1,0 +1,206 @@
+[DOCUMENT]
+TITLE: PPL controlled vocabularies
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[TEXT]
+TITLE: COMPONENT
+STATEMENT: >>>
+Choose exactly one primary semantic subject from this list:
+
+* LIBRARY_WIDE: Library-wide guarantees and conventions; not a placeholder for an undecided subject.
+* NUMERICS: Coefficients, checked arithmetic, conversions, rounding and floating-point support.
+* GEOMETRIC_DESCRIPTORS: Coordinates, variables, expressions, constraints, congruences, generators and their systems.
+* INTERVALS_BOXES: Intervals and Cartesian-product box abstractions.
+* POLYHEDRA: Closed and not necessarily closed convex polyhedra.
+* GRIDS: Rational grids and their operations.
+* BOUNDED_DIFFERENCES: Bounded difference shapes and their operations.
+* OCTAGONS: Octagonal shapes and their operations.
+* DOMAIN_COMBINATIONS: Finite powersets and combinations such as reduced products.
+* EXPRESSION_ANALYSIS: Abstract numerical expression evaluation and linearization.
+* MIP_SOLVER: Mixed-integer linear programming.
+* PIP_SOLVER: Parametric integer programming.
+* TERMINATION_ANALYSIS: Ranking-function synthesis and termination analysis.
+* RUNTIME: Initialization, thread support, resources, interruptions and watchdogs.
+* CORE_DATA_STRUCTURES: Reusable storage, maps, rows, matrices, containers and iterators.
+* C_INTERFACE: Contracts specific to the C interface.
+* JAVA_INTERFACE: Contracts specific to the Java interface.
+* OCAML_INTERFACE: Contracts specific to the OCaml interface.
+* PROLOG_INTERFACE: Contracts specific to the supported Prolog interfaces.
+* BINDING_INFRASTRUCTURE: Shared binding generation and supported instantiation machinery.
+* BUILD_DISTRIBUTION: Configuration, build, installation, packaging and distribution.
+* COMMAND_LINE_TOOLS: Distributed command-line programs and their behavior.
+
+C++ requirements use the domain or subject component; there is no generic C++
+component. Classify tests by their subject, not their directory. Domain-owned
+private structures stay with that domain; reusable structure contracts use
+CORE_DATA_STRUCTURES. Experimental files do not establish supported product
+capabilities: no Python interface, AskTell or AffineSpace component is assumed.
+<<<
+
+[TEXT]
+TITLE: APPLICABILITY composition
+STATEMENT: >>>
+Use ALL alone, or a comma-separated collection of the tokens below.
+Within a facet, values are alternatives (OR); across facets they are
+conjunctive conditions (AND). An omitted facet imposes no additional restriction
+on the valid contexts addressed by the requirement. An omitted field is
+incomplete metadata. Reject expressions with no valid supported context.
+
+These tokens are a reviewed vocabulary, not independent claims that every
+combination is supported or that each feature is a configuration switch.
+<<<
+
+[TEXT]
+TITLE: Interface
+STATEMENT: >>>
+* IF_CPP
+* IF_C
+* IF_JAVA
+* IF_OCAML
+* IF_PROLOG_CIAO
+* IF_PROLOG_GNU
+* IF_PROLOG_SICSTUS
+* IF_PROLOG_SWI
+* IF_PROLOG_XSB
+* IF_PROLOG_YAP
+
+Selects a language-interface artifact or use context. Several interfaces may be enabled in the same build. It does not promise that all C++ facilities are exposed in every binding.
+<<<
+
+[TEXT]
+TITLE: Global coefficient representation
+STATEMENT: >>>
+* COEFF_MPZ
+* COEFF_CHECKED_I8
+* COEFF_CHECKED_I16
+* COEFF_CHECKED_I32
+* COEFF_CHECKED_I64
+* COEFF_NATIVE_I8
+* COEFF_NATIVE_I16
+* COEFF_NATIVE_I32
+* COEFF_NATIVE_I64
+
+Selects the configured global coefficient kind. Checked and native fixed-width arithmetic are distinct. There is no registered 128-bit global-coefficient choice.
+<<<
+
+[TEXT]
+TITLE: Scalar instantiation
+STATEMENT: >>>
+* SCALAR_MPZ
+* SCALAR_MPQ
+* SCALAR_I8
+* SCALAR_I16
+* SCALAR_I32
+* SCALAR_I64
+* SCALAR_U8
+* SCALAR_U16
+* SCALAR_U32
+* SCALAR_U64
+* SCALAR_FLOAT
+* SCALAR_DOUBLE
+* SCALAR_LONG_DOUBLE
+
+Selects a scalar type family in a supported template or binding instantiation. This is independent of the global coefficient. A token does not assert that every domain accepts that scalar. Wrappers and interval endpoint policies require separate treatment when a contract depends on them.
+<<<
+
+[TEXT]
+TITLE: Native 128-bit integer capability
+STATEMENT: >>>
+* INT128_AVAILABLE
+* INT128_UNAVAILABLE
+
+INT128_AVAILABLE denotes the internal capability predicate: the compiler defines __SIZEOF_INT128__ and the standard numeric limits are specialized for both signed and unsigned native 128-bit types. In the current octagonal reduction certificate, actual use additionally requires a noninteger base scalar with more than 53 significand bits. Availability alone does not imply use by every operation. This is not a global-coefficient choice or a promise of a public scalar instantiation.
+<<<
+
+[TEXT]
+TITLE: Modeled integer width
+STATEMENT: >>>
+* MODELED_INT_BITS_8
+* MODELED_INT_BITS_16
+* MODELED_INT_BITS_32
+* MODELED_INT_BITS_64
+* MODELED_INT_BITS_128
+
+Selects an analyzed or wrapped integer width passed to a numerical operation. Modeling 128-bit values is independent of native 128-bit machine arithmetic.
+<<<
+
+[TEXT]
+TITLE: Topology
+STATEMENT: >>>
+* TOPOLOGY_CLOSED
+* TOPOLOGY_NNC
+
+Selects a topology-sensitive domain or operation context. NNC means not necessarily closed; it includes closed instances. This facet is used only where the subject distinguishes those topology families.
+<<<
+
+[TEXT]
+TITLE: Thread support
+STATEMENT: >>>
+* THREAD_SAFE_BUILD
+* NON_THREAD_SAFE_BUILD
+
+Selects the configured thread-support regime. Thread-safe support does not imply unrestricted concurrent access to the same mutable object.
+<<<
+
+[TEXT]
+TITLE: Native floating-point support
+STATEMENT: >>>
+* NATIVE_FP_AVAILABLE
+* NATIVE_FP_UNAVAILABLE
+
+Selects availability of the native floating-point support required by a facility. This is distinct from the floating-point format being modeled by an analysis.
+<<<
+
+[TEXT]
+TITLE: Watchdog support
+STATEMENT: >>>
+* WATCHDOG_AVAILABLE
+* WATCHDOG_UNAVAILABLE
+
+Selects availability of watchdog support. Absence is a valid context for a fallback, rejection or availability-reporting obligation.
+<<<
+
+[TEXT]
+TITLE: GMP relocation extension
+STATEMENT: >>>
+* GMP_RELOCATION_V2
+* GMP_RELOCATION_NONE
+
+Selects availability of the version-2 GMP relocation extension used by the corresponding optional support.
+<<<
+
+[TEXT]
+TITLE: Assertion regime
+STATEMENT: >>>
+* ASSERTIONS_OFF
+* ASSERTIONS_STANDARD
+* ASSERTIONS_EXTRA
+
+Selects disabled assertions, standard assertions or extra expensive assertions. These are build regimes, not a claim that invalid client input is checked in every mode.
+<<<
+
+[TEXT]
+TITLE: Link artifact
+STATEMENT: >>>
+* LINK_STATIC
+* LINK_SHARED
+
+Selects a static or shared library artifact. A build can produce both artifacts; this facet describes the artifact under consideration.
+<<<
+
+[TEXT]
+TITLE: Vocabulary definition and extension
+STATEMENT: >>>
+Coefficient choices and binding instantiations are defined by ``configure.ac``;
+integer widths by ``src/globals_types.hh``; native-integer support by
+``src/C_Integer.hh`` and ``src/checked_numeric_limits.hh``; and the native-128-bit
+predicate by ``src/Octagonal_Shape_templates.hh``. Runtime facets identify build
+and support distinctions and are interpreted in the assessed build context.
+
+Do not infer supported combinations from tokens alone. Add further scalar,
+platform, arithmetic-policy or configuration distinctions only when an actual
+requirement needs them. Keep exact token spelling stable when definitions do
+not change. A semantic change requires an explicit vocabulary review.
+<<<

@@ -1,0 +1,359 @@
+[DOCUMENT]
+TITLE: Safe and secure implementation and development
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[TEXT]
+TITLE: Production scope of the C and C++ baselines
+STATEMENT: >>>
+For [LINK: PPL-LLR-000410] through [LINK: PPL-LLR-000413], PPL-maintained production code
+includes library code, native binding implementations, distributed command-line
+tools, public and internal headers, and generated production code. The applicable
+language and coding baseline follows the implementation language, not the
+identity of the exposed interface. For example, a C interface implemented in
+C++ is subject to the C++ baseline. Public C headers used from both C and C++
+are assessed against the corresponding language requirements in each context.
+
+These requirements use LIBRARY_WIDE and ALL because they address the production
+implementation across components and supported configurations. IF_CPP and IF_C
+identify interface contexts; they do not select implementation languages.
+
+External dependencies are assessed under [LINK: PPL-LLR-000404]. Development and
+verification tools, including generators, are assessed under [LINK: PPL-LLR-000407].
+Tests and generator implementations remain subject to the general applicability
+and tool-reliance assessments.
+<<<
+
+[TEXT]
+TITLE: C++20 language-baseline deviation
+STATEMENT: >>>
+The selected baselines are ISO/IEC 14882:2020 (C++20), MISRA C++:2023
+incorporating Technical Corrigendum 1, ISO/IEC 9899:2018 (C18), and MISRA C:2025.
+C++20 use with the selected MISRA C++ baseline requires an explicit documented
+language-baseline deviation. Technical Corrigendum 1 remains selected.
+
+Prepare, assess and review that deviation under [LINK: PPL-LLR-000405] and
+[LINK: PPL-LLR-000411], identifying the affected language-baseline provisions,
+scope, justification, safety and security consequences, necessary compensating
+measures and approval.
+
+Normative standards are cited by their exact editions and corrigenda. Research
+references do not replace the governing standards with secondary publications.
+<<<
+
+[LLR]
+UID: PPL-LLR-000401
+TITLE: Language and coding-subset conformance
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Analysis, Inspection, Review
+STATEMENT: >>>
+Each part of the PPL implementation shall conform to an explicitly identified standardized language edition and a documented safe and secure coding subset. The subset shall define the rules governing reliance on undefined, unspecified and implementation-defined behavior.
+<<<
+RATIONALE: >>>
+Conformance can be assessed only against identified language and coding rules. Explicit treatment of behavior whose meaning is absent from, left open by, or delegated by the language standard prevents unsupported portability, safety and security assumptions.
+<<<
+VERIFICATION_CRITERIA: >>>
+For the defined implementation scope, inspect the assignments to language editions and coding subsets for uncovered or conflicting parts. Review the subset rules governing undefined, unspecified and implementation-defined behavior. Assess the implementation and its documented assumptions against the assigned rules in the configurations for which conformance is claimed.
+<<<
+COMMENT: >>>
+[LINK: PPL-LLR-000410] through [LINK: PPL-LLR-000413] select the production C and C++ language and coding baselines within the production scope described above. The C++20 baseline requires the explicit documented language-baseline deviation under [LINK: PPL-LLR-000405] and [LINK: PPL-LLR-000411]. Language and coding-subset assessment also covers maintained Java, OCaml and Prolog production code, including relevant runtime or dialect assumptions. Direct verification reviews language and subset assignments and assesses maintained and generated implementation code against those assignments.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000012
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000402
+TITLE: Controlled use of language extensions
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Inspection, Review
+STATEMENT: >>>
+A language extension shall be used only where compatible with the governing language, coding-subset and standards obligations. Its purpose, semantics, supported configurations and safety and security justification shall be documented and verified.
+<<<
+RATIONALE: >>>
+An extension can introduce behavior outside the selected standardized language or assumptions not shared by all toolchains. Its documented purpose and verified semantics must therefore be assessed against the obligations that govern its use.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect each identified extension's purpose, semantics, supported configurations and safety and security justification. Check compatibility against the actual governing obligations and review the evidence supporting its claimed semantics in those configurations. Where semantic tests contribute to verification, compare their observations with the documented semantics rather than treating successful compilation alone as proof of compatibility.
+<<<
+COMMENT: >>>
+Native 128-bit integer use is an extension-assessment case, not a public numeric-profile guarantee. Project approval cannot override a prohibition in a governing language, coding-subset or standards obligation. Direct verification assesses actual extension use, governing obligations, documented semantics and configuration-specific justification, using analysis and semantic tests where required.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000012
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000403
+TITLE: Standards applicability and conformance
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Analysis, Inspection, Review
+STATEMENT: >>>
+PPL development, verification and maintenance shall satisfy the applicable requirements of the ISO 26262:2018 series and ISO/SAE 21434:2021. Applicability shall be defined for the library's development, verification and maintenance activities and supported uses, with justified decisions identifying the applicable parts and provisions, amendments and relevant assurance classifications.
+<<<
+RATIONALE: >>>
+A shared functional-safety and cybersecurity baseline supports use of the library in systems governed by these standards. Applicability distinguishes library and lifecycle obligations from provisions specific to an integrating system.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect the applicability decisions against the ISO 26262:2018 series and ISO/SAE 21434:2021, including the applicable parts, provisions, amendments, activity scope and assurance classifications. Compare development, verification and maintenance evidence with those applicable requirements. Check that the library assessment identifies its integration assumptions without assigning a single application-specific assurance classification to every use.
+<<<
+SOURCE: >>>
+https://www.iso.org/standard/68383.html: ISO 26262-1:2018 and the functional-safety series.
+https://www.iso.org/standard/70918.html: ISO/SAE 21434:2021, Road vehicles — Cybersecurity engineering.
+<<<
+COMMENT: >>>
+[LINK: PPL-LLR-000410] through [LINK: PPL-LLR-000413] select production C and C++ language and MISRA baselines, including the explicit documented C++20 language-baseline deviation required under [LINK: PPL-LLR-000405] and [LINK: PPL-LLR-000411]. Standards-baseline assessment covers lifecycle standards, assurance classifications and applicability of their provisions. Direct verification assesses actual development, verification and maintenance activity records and results against the applicable provisions.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000012
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000404
+TITLE: Generated code and external dependencies
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Analysis, Inspection, Review
+STATEMENT: >>>
+Generated implementation code shall satisfy its applicable language and coding-subset obligations. Reliance on external libraries and runtime components shall be supported by an assessment identifying their versions, relevant assumptions, known limitations and assurance obligations.
+<<<
+RATIONALE: >>>
+Generation changes how implementation code is produced, not the obligations governing that code. External libraries and runtimes can affect the validity of PPL's safety and security claims even when their maintenance is outside the project.
+<<<
+VERIFICATION_CRITERIA: >>>
+Assess generated implementation output against its assigned language edition and coding subset in the configurations covered by the conformance claim. Inspect the reliance assessments for the external libraries and runtime components used in that claim, checking the identified versions, assumptions, known limitations and assurance obligations against the available evidence.
+<<<
+COMMENT: >>>
+Generated implementation code remains within its applicable conformance scope. External origin does not establish a blanket exemption. Direct verification assesses generated output against its assigned language and coding subset and reviews dependency versions, assumptions, limitations and assurance assessments against the available evidence.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000012
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000405
+TITLE: Permitted deviations
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Analysis, Inspection, Review
+STATEMENT: >>>
+Every deviation from an applicable obligation shall identify the affected rule, scope, justification, assessed safety and security consequences, necessary compensating measures and approval. A deviation shall be accepted only where the governing obligation permits it and its conditions are satisfied.
+<<<
+RATIONALE: >>>
+A documented project decision is not sufficient to set aside a governing obligation. Reviewable deviation records distinguish permitted, justified departures from unresolved nonconformance.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect deviation records for the affected rule, scope, justification, safety and security consequences, necessary compensating measures and approval. Include the explicit C++20 language-baseline deviation required by [LINK: PPL-LLR-000411]. Compare each accepted deviation with the governing obligation to establish that the departure is permitted and that its acceptance conditions are satisfied. Treat a prohibited or unsupported departure as unresolved rather than as an approved exception.
+<<<
+COMMENT: >>>
+The C++20/MISRA C++:2023 baseline requires an explicit documented language-baseline deviation under [LINK: PPL-LLR-000411]. A project exception cannot authorize a language extension or other departure prohibited by a governing obligation. Direct verification reviews each deviation's governing permission, scope, assessment, acceptance conditions and approval evidence, and assesses the implementation and effectiveness of necessary compensating measures.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000012
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000406
+TITLE: Conformance evidence
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Analysis, Inspection, Review
+STATEMENT: >>>
+Each conformance claim shall be supported by reviewable evidence identifying the assessed PPL source version, configurations, applicable obligations and verification results. Findings shall have documented dispositions, and unmet obligations and evidence gaps shall remain explicit.
+<<<
+RATIONALE: >>>
+A conformance claim must be assessable for a specific implementation and configuration. Explicit findings and evidence gaps prevent a successful activity or tool invocation from being mistaken for demonstrated satisfaction of every obligation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Select conformance claims and follow their evidence to the assessed source version, configurations, applicable obligations and verification results. Review finding dispositions and confirm that unmet obligations, limitations and evidence gaps remain visible. Check that evidence for another version or configuration is not presented as applicable without its supporting assessment.
+<<<
+COMMENT: >>>
+Direct verification reviews each claim's assessed source version, configurations, applicable obligations, verification results and finding dispositions, and checks that cited evidence supports the claim within its assessed scope. The production language and coding baselines are specified by [LINK: PPL-LLR-000410] through [LINK: PPL-LLR-000413]; the C++20 language-baseline deviation is governed by [LINK: PPL-LLR-000405] and [LINK: PPL-LLR-000411].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000012
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000407
+TITLE: Adequacy of relied-upon tools
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Analysis, Inspection, Review
+STATEMENT: >>>
+Development and verification tools whose outputs are relied upon for conformance shall be assessed for their intended use, version, configuration and relevant limitations. Validation or qualification required by the applicable standards shall be completed before relying on those outputs.
+<<<
+RATIONALE: >>>
+The significance of a tool result depends on its intended use and limitations. Any validation or qualification obligation follows from the selected standards and the reliance placed on the result.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect the assessments for development and verification outputs relied upon by the conformance claim. Check the intended use, tool version, configuration and relevant limitations. Determine what validation or qualification the applicable standards require for that reliance, and inspect evidence that the required work was completed before the outputs were relied upon.
+<<<
+COMMENT: >>>
+Direct verification assesses intended reliance on each relevant tool output, its version, configuration and limitations, and evidence that required validation or qualification was completed before reliance.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000012
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000408
+TITLE: Preservation of conformance through change
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Analysis, Inspection, Review
+STATEMENT: >>>
+Changes to PPL, its language or coding subsets, applicable standards, dependencies or relied-upon tools shall be assessed for their effect on conformance. Affected verification and evidence shall be updated before conformance of the changed version is accepted.
+<<<
+RATIONALE: >>>
+Evidence accepted for one baseline can become invalid after an implementation, dependency, tool or governing-obligation change. Impact assessment identifies which claims and verification results remain applicable.
+<<<
+VERIFICATION_CRITERIA: >>>
+Review change records covering the implementation, language or coding subsets, applicable standards, dependencies and relied-upon tools. Inspect their conformance-impact assessments and follow affected obligations to the updated verification and evidence. Check that acceptance of conformance for the changed version follows those updates, and review the basis for any conclusion that evidence remains unaffected.
+<<<
+COMMENT: >>>
+Direct verification reviews change-impact assessments, affected obligations and verification, updated evidence, and the sequence leading to acceptance of conformance for the changed version. It also reviews the basis for retaining unaffected evidence.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000012
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000409
+TITLE: Safety-defect and vulnerability management
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Inspection, Review
+STATEMENT: >>>
+Potential safety defects and cybersecurity vulnerabilities affecting PPL or its relied-upon dependencies shall be assessed and tracked to a documented disposition. The assessment shall identify affected supported versions, and corrective changes shall be verified before release.
+<<<
+RATIONALE: >>>
+A potential defect or vulnerability can affect multiple maintained versions and can originate in a relied-upon dependency. Documented assessment and verified corrections support justified release decisions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect recorded potential safety defects and vulnerabilities for an assessment, affected supported versions and a documented disposition. For corrective changes, review the verification evidence and its completion before release. Where tests support that verification, check that the cases address the corrected behavior and relevant affected behavior rather than merely execute the changed code.
+<<<
+COMMENT: >>>
+Direct verification reviews potential-defect and vulnerability assessments, affected supported versions, dispositions, corrective verification results and their completion before release.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000012
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000410
+TITLE: C++ language baseline
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Inspection, Review
+STATEMENT: >>>
+PPL-maintained production C++ code shall conform to ISO/IEC 14882:2020 (C++20). This obligation includes generated C++ implementation code and headers in their C++ use contexts. PPL C++ translation units shall be compiled in C++20 language mode. Any use of language extensions shall satisfy [LINK: PPL-LLR-000402].
+<<<
+RATIONALE: >>>
+A fixed standardized language edition gives implementation, generation, compilation and verification a common semantic baseline. Assessing headers in their use contexts prevents an interface label from concealing C++ implementation obligations.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect the production-source and generated-output inventory for complete identification of C++ code and header use contexts. Review the compilation commands for the assessed configurations, including native bindings and distributed command-line tools, to establish use of C++20 language mode. Compile the applicable production translation units and representative header use contexts with the required facilities. Assess actual maintained and generated code against ISO/IEC 14882:2020 and review identified language extensions against [LINK: PPL-LLR-000402]. Successful compilation alone does not establish language conformance.
+<<<
+COMMENT: >>>
+The production scope follows implementation language. Build prerequisite checks are addressed separately by [LINK: PPL-LLR-000216]; they do not impose a minimum compilation language on every client program. Direct verification assesses source and generated code, compilation evidence and actual compilation modes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000012
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000411
+TITLE: MISRA C++ compliance
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Analysis, Inspection, Review
+STATEMENT: >>>
+PPL-maintained production C++ code shall comply with MISRA C++:2023 incorporating Technical Corrigendum 1. Use of the C++20 language baseline shall be covered by an explicit documented language-baseline deviation satisfying [LINK: PPL-LLR-000405]. Compliance shall include the associated compliance provisions and assessment at the analysis scopes prescribed by the guidelines. Any other deviations shall also satisfy [LINK: PPL-LLR-000405], and conformance evidence shall satisfy [LINK: PPL-LLR-000406].
+<<<
+RATIONALE: >>>
+An identified coding-guideline edition and corrigendum provide a common basis for assessing safe and secure C++ implementation. Guideline-required analysis scopes and compliance provisions are necessary to support a meaningful conformance claim for a library and its integration contexts.
+<<<
+VERIFICATION_CRITERIA: >>>
+Verify TC1's exact publication identifier and the supporting normative provisions against the authoritative MISRA C++:2023 and TC1 texts. Inspect their applicable compliance provisions. Review the explicit C++20 language-baseline deviation for its affected provisions, scope, justification, assessed safety and security consequences, necessary compensating measures and approval under [LINK: PPL-LLR-000405]. Review guideline applicability and an assessment plan covering the production scope, assessed configurations and each prescribed translation-unit, system or program analysis scope. Assess actual maintained and generated C++ code, including manual assessment of applicable rules and directives not discharged by automated analysis. Review findings, permitted deviations and conformance evidence against [LINK: PPL-LLR-000405] and [LINK: PPL-LLR-000406]. Identify the integration assumptions and evidence still required from a client or whole-program assessment; do not infer arbitrary client-program compliance from assessment of the library alone. Tool support or an absence of reported findings does not establish that all applicable obligations are satisfied.
+<<<
+COMMENT: >>>
+The production scope follows implementation language. C++20 use requires the explicit documented language-baseline deviation under [LINK: PPL-LLR-000405]; Technical Corrigendum 1 remains part of the selected MISRA C++ baseline. No project deviation can override a prohibited governing obligation. Direct verification assesses actual source and generated output at the required analysis scopes, supported by reviewed applicability, deviation and evidence records.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000012
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000412
+TITLE: C language baseline
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Inspection, Review
+STATEMENT: >>>
+PPL-maintained production C code shall conform to ISO/IEC 9899:2018 (C18). This obligation includes generated C implementation code and headers in their C use contexts. PPL C translation units shall be compiled in C18 language mode. Any use of language extensions shall satisfy [LINK: PPL-LLR-000402].
+<<<
+RATIONALE: >>>
+A fixed standardized C edition gives production C implementations and their verification a common semantic baseline. Checking headers in C use contexts protects the C contract independently of the implementation language of a binding.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect the production-source and generated-output inventory for complete identification of C code and header use contexts. Review the compilation commands for the assessed configurations, including selected distributed command-line tools, to establish use of C18 language mode. Compile the applicable production translation units and representative header use contexts with the required facilities. Assess actual maintained and generated C code against ISO/IEC 9899:2018 and review identified language extensions against [LINK: PPL-LLR-000402]. Assess public headers exposed to C in their supported C use contexts even where the implementation is C++. Successful compilation alone does not establish language conformance.
+<<<
+COMMENT: >>>
+The production scope follows implementation language; IF_C identifies an interface context. [LINK: PPL-LLR-000216] addresses prerequisite checks when selected components require C compilation. Direct verification assesses source and generated code, compilation evidence and actual compilation modes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000012
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000413
+TITLE: MISRA C compliance
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Analysis, Inspection, Review
+STATEMENT: >>>
+PPL-maintained production C code shall comply with MISRA C:2025. Compliance shall include the associated compliance provisions and assessment at the analysis scopes prescribed by the guidelines. Any deviations shall satisfy [LINK: PPL-LLR-000405], and conformance evidence shall satisfy [LINK: PPL-LLR-000406].
+<<<
+RATIONALE: >>>
+An identified coding-guideline edition provides an assessable basis for safe and secure C implementation. Applying its compliance provisions and required analysis scopes prevents a partial source check from being presented as a complete conformance claim.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect the identified MISRA C:2025 text and its applicable compliance provisions, including their application to the selected C18 baseline. Review guideline applicability and an assessment plan covering the production scope, assessed configurations and each prescribed translation-unit, system or program analysis scope. Assess actual maintained and generated C code and headers in their C use contexts, including manual assessment of applicable rules and directives not discharged by automated analysis. Review findings, permitted deviations and conformance evidence against [LINK: PPL-LLR-000405] and [LINK: PPL-LLR-000406]. Identify integration assumptions and any client or whole-program evidence required beyond the library assessment. Tool support or an absence of reported findings does not establish that all applicable obligations are satisfied.
+<<<
+COMMENT: >>>
+The production scope follows implementation language. No project deviation can override a prohibited governing obligation. Direct verification assesses actual source and generated output at the required analysis scopes, supported by reviewed applicability, deviation and evidence records.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000012
+  ROLE: Refines

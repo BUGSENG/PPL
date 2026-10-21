@@ -48,14 +48,17 @@ $(SED) -e 's/ppl_c_/-DPPL_TEST_/g' -e 's/\.lo//g'`
 
 if GCC
 
+AM_CFLAGS = -pedantic
+
+# Exercise older client-header modes separately from the configured C18 build.
 if HOST_OS_MINGW
 
 # MinGW's <stdlib.h> cannot be compiled in c89 mode.
-AM_CFLAGS = -pedantic -std=gnu89
+legacy_c_client_flags = -std=gnu89
 
 else !HOST_OS_MINGW
 
-AM_CFLAGS = -pedantic -std=c89
+legacy_c_client_flags = -std=c89
 endif !HOST_OS_MINGW
 
 endif GCC
@@ -174,6 +177,12 @@ check-local:
 	  "$(top_srcdir)" "$(top_builddir)" "$(M4)" \
 	  $(CC) $(DEFS) $(DEFAULT_INCLUDES) @extra_includes@ $(CPPFLAGS) \
 	  $(AM_CFLAGS) $(CFLAGS)
+if GCC
+	$(SHELL) "$(srcdir)/check_domain_dependencies" \
+	  "$(top_srcdir)" "$(top_builddir)" "$(M4)" \
+	  $(CC) $(DEFS) $(DEFAULT_INCLUDES) @extra_includes@ $(CPPFLAGS) \
+	  $(AM_CFLAGS) $(CFLAGS) $(legacy_c_client_flags)
+endif GCC
 
 $(top_builddir)/interfaces/C/libppl_c.la:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces/C libppl_c.la

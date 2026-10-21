@@ -32,6 +32,50 @@ Partial_Function::Partial_Function()
   : max(0) {
 }
 
+inline Partial_Function&
+Partial_Function::operator=(const Partial_Function& source) {
+  if (this != &source) {
+    Partial_Function copy(source);
+    m_swap(copy);
+  }
+  return *this;
+}
+
+inline
+Partial_Function::Partial_Function(Partial_Function&& source)
+  noexcept(noexcept(std::vector<dimension_type>())
+#ifndef NDEBUG
+           && noexcept(std::set<dimension_type>())
+#endif
+           )
+  : max(0) {
+  m_swap(source);
+}
+
+inline Partial_Function&
+Partial_Function::operator=(Partial_Function&& source) noexcept {
+  if (this != &source) {
+    vec.clear();
+    max = 0;
+#ifndef NDEBUG
+    codomain.clear();
+#endif
+    m_swap(source);
+  }
+  return *this;
+}
+
+inline void
+Partial_Function::m_swap(Partial_Function& y) noexcept {
+  vec.swap(y.vec);
+  const dimension_type old_max = max;
+  max = y.max;
+  y.max = old_max;
+#ifndef NDEBUG
+  codomain.swap(y.codomain);
+#endif
+}
+
 inline bool
 Partial_Function::has_empty_codomain() const {
   PPL_ASSERT(vec.empty() == codomain.empty());
@@ -51,20 +95,31 @@ Partial_Function::max_in_codomain() const {
 
 inline void
 Partial_Function::insert(dimension_type i, dimension_type j) {
+  PPL_ASSERT(i != not_a_dimension() && j != not_a_dimension());
+  PPL_ASSERT(i >= vec.size() || vec[i] == not_a_dimension());
 #ifndef NDEBUG
   // The partial function has to be an injective map.
-  std::pair<std::set<dimension_type>::iterator, bool> s = codomain.insert(j);
-  PPL_ASSERT(s.second);
+  PPL_ASSERT(codomain.find(j) == codomain.end());
+  const std::set<dimension_type>::iterator codomain_entry
+    = codomain.insert(j).first;
 #endif // #ifndef NDEBUG
 
   // Expand `vec' if needed.
   const dimension_type sz = vec.size();
   if (i >= sz) {
+#ifndef NDEBUG
+    try {
+#endif
     vec.insert(vec.end(), i - sz + 1, not_a_dimension());
+#ifndef NDEBUG
+    }
+    catch (...) {
+      codomain.erase(codomain_entry);
+      throw;
+    }
+#endif
   }
 
-  // We cannot remap the same index to another one.
-  PPL_ASSERT(i < vec.size() && vec[i] == not_a_dimension());
   vec[i] = j;
 
   // Maybe update `max'.

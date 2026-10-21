@@ -1,0 +1,139 @@
+[DOCUMENT]
+TITLE: Termination analysis low-level requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[LLR]
+UID: PPL-LLR-000121
+TITLE: Transition-coordinate interpretation
+STATUS: DRAFT
+COMPONENT: TERMINATION_ANALYSIS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+Termination analysis shall interpret transition coordinates consistently with the documented before-state and after-state ordering. For paired inputs it shall analyze the conjunction of the before-state restriction and transition relation after aligning their coordinate meanings. Inputs with incompatible state dimensions shall be rejected rather than analyzed under a different ordering.
+<<<
+RATIONALE: >>>
+A sound ranking argument for an incorrectly aligned transition relation does not establish termination of the intended loop.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare single-relation and paired-input encodings of the same transitions, including coordinate permutations and zero-dimensional states. Check rejection of odd single-relation dimensions and paired dimensions that do not describe matching before and after states. Include paired inputs whose conjunction is empty although each input is nonempty.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraMPZ12IC | Section 3 and Section 4.3 (transition relations and imperative-loop encoding; author manuscript).
+<<<
+SOURCE: >>>
+https://www.cs.unipr.it/~bagnara/Papers/PDF/IC12.pdf: author manuscript of the journal article.
+src/termination_defs.hh: single-relation and paired-input coordinate conventions.
+src/termination_templates.hh: dimension validation, coordinate shifting, and conjunction of before and after constraints.
+tests/Polyhedron/termination1.cc and tests/Polyhedron/termination2.cc: ranking and transition-model tests.
+<<<
+COMMENT: >>>
+Verification covers the accepted transition encodings, before/after coordinate mapping, paired-input interpretation and dimension-validation contracts. Use the stated comparisons and rejection cases to verify those contracts together with analysis of coordinate alignment. Successful mathematical results assume valid inputs, documented caller preconditions, and arithmetic representable under the selected configuration; resource or arithmetic failures are not successful results.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000006
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000122
+TITLE: Sound positive results and inconclusive negative results
+STATUS: DRAFT
+COMPONENT: TERMINATION_ANALYSIS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+Under the selected analysis operation's stated input and computational-arithmetic preconditions, a positive termination-analysis result shall certify termination of every loop whose transition relation is contained in the supplied approximation, under the mathematical state semantics of the selected analysis method. Within that scope, a completed ranking-function search that does not establish an affine ranking function shall report an inconclusive result and shall not be interpreted as proof of nontermination, even when the supplied relation is exact.
+<<<
+RATIONALE: >>>
+Affine ranking functions are sufficient termination arguments, but terminating loops need not admit a ranking function of the supported form. A completed search without such a function is distinct from a computation outside its stated preconditions or a reported computational failure; neither establishes a termination certificate.
+<<<
+VERIFICATION_CRITERIA: >>>
+Establish the selected analysis operation's stated input and computational-arithmetic preconditions for numerical evidence cases. Review the soundness argument connecting represented transitions to the selected ranking obligations. Test positive decreasing-loop models, nondecreasing models, empty relations, and examples requiring a different form of ranking argument. Verify that user-facing outcome descriptions preserve the distinction between inconclusiveness and nontermination. Apparent completion of unchecked arithmetic does not establish the preconditions or justify accepting a positive certificate.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraMPZ12IC | Section 3, Section 4.2 and Section 5 (ranking conditions and termination methods; author manuscript).
+<<<
+SOURCE: >>>
+https://www.cs.unipr.it/~bagnara/Papers/PDF/IC12.pdf: author manuscript of the journal article.
+src/termination_defs.hh: termination-test and witness-query return contracts explicitly describe unsuccessful tests as inconclusive.
+src/termination_templates.hh and src/termination.cc: ranking reductions.
+tests/Polyhedron/termination1.cc and tests/Polyhedron/termination2.cc: positive and unsuccessful synthesis cases.
+<<<
+COMMENT: >>>
+Verification covers termination-query outcome contracts, including the mathematical meaning of a positive answer and the inconclusive meaning of unsuccessful ranking-function discovery within the normative scope. The contracts make the input and computational-arithmetic preconditions precise; they do not introduce permission to accept an unsound positive result in that scope. Verify the contracts using the stated soundness analysis and positive, negative and inconclusive examples. Unsuccessful ranking-function discovery is not a nontermination decision.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000006
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000123
+TITLE: Ranking-witness validity
+STATUS: DRAFT
+COMPONENT: TERMINATION_ANALYSIS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+Under the selected analysis operation's stated input and computational-arithmetic preconditions, a reported ranking witness's coefficients shall encode an affine function satisfying the lower-bound and decrease obligations of the selected documented ranking method over every represented transition.
+
+The coefficient ordering and state-coordinate interpretation shall remain consistent between synthesis, witness extraction and subsequent inspection.
+<<<
+RATIONALE: >>>
+A returned witness must substantiate the positive result and be independently checkable against the transition model within the analysis operation's declared input and computational-arithmetic scope. The coefficient-layout convention is distinct from that numerical precondition and remains consistent wherever the witness is interpreted.
+<<<
+VERIFICATION_CRITERIA: >>>
+Establish the selected analysis operation's stated input and computational-arithmetic preconditions for numerical evidence cases. Decode witness coefficients independently and reduce their lower-bound and decrease obligations to checks over the original rational transition constraints. Cover both supported ranking methods, the single and paired encodings, negative state values, and strict transition inequalities. Check the witness dimension and constant-term position independently of arithmetic-profile assumptions. A returned witness is not verified merely because unchecked execution completed.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraMPZ12IC | Section 4.2, Equations (16)-(17), and Section 5 (affine ranking witnesses; author manuscript).
+<<<
+SOURCE: >>>
+https://www.cs.unipr.it/~bagnara/Papers/PDF/IC12.pdf: author manuscript of the journal article.
+src/termination_defs.hh: witness coefficient ordering and the supported ranking-method contracts.
+src/termination.cc: ranking-witness extraction.
+tests/Polyhedron/termination1.cc: known ranking witnesses and spaces for independently described loop models.
+<<<
+COMMENT: >>>
+Verification covers ranking-witness construction and extraction contracts, coefficient ordering and before/after coordinate interpretation. The contracts make the numerical preconditions precise without qualifying the separate layout-consistency obligation. Verify returned witnesses by the stated independent lower-bound and decrease checks and method-specific mathematical analysis.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000006
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000124
+TITLE: Normalized ranking-function spaces
+STATUS: DRAFT
+COMPONENT: TERMINATION_ANALYSIS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+For valid transition data satisfying the analysis operation's stated input and computational-arithmetic preconditions, the coefficient space returned by the normalized all-ranking-functions analysis based on the Mesnard-Serebrenik method shall represent exactly the affine functions that are nonnegative before every represented rational transition and decrease by at least one on that transition. Within that scope, an empty transition relation shall yield the universal coefficient space, and an empty coefficient space shall indicate absence of a normalized affine ranking function and remain inconclusive for termination.
+<<<
+RATIONALE: >>>
+The result is a mathematical set of ranking coefficients, with vacuous obligations for an empty relation, rather than a general decision procedure for program termination. Its exactness guarantee depends on the declared input and computational-arithmetic preconditions, including intermediate calculations, rather than on apparent completion alone.
+<<<
+VERIFICATION_CRITERIA: >>>
+Establish the analysis operation's stated input and computational-arithmetic preconditions for numerical evidence cases. Check expected coefficient polyhedra for simple rational relations and verify sampled coefficient membership through independent lower-bound and decrease checks. Include empty relations produced by contradictory strict constraints and by paired-input conjunction, nonempty strict relations, and nonempty relations without normalized affine rankings. Unchecked completion alone does not establish exact coefficient-space computation.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraMPZ12IC | Section 4.2, Theorem 4.4 and Equations (16)-(20) (normalized coefficient spaces; author manuscript).
+<<<
+SOURCE: >>>
+https://www.cs.unipr.it/~bagnara/Papers/PDF/IC12.pdf: author manuscript of the journal article.
+src/termination_defs.hh: normalized all-ranking-functions contracts, unit decrease, rational-transition scope, empty-relation universe, and inconclusiveness.
+src/termination_templates.hh: preservation of strict constraints when deciding transition emptiness.
+tests/Polyhedron/termination1.cc and tests/Polyhedron/termination2.cc: ranking-space and emptiness cases.
+<<<
+COMMENT: >>>
+Verification covers the normalized all-ranking-functions result, coefficient-space interpretation and empty-transition or empty-result contracts. The normative contracts make the delegated input and computational-arithmetic preconditions precise and preserve exactness within that scope. Verify the stated equivalence by method-specific analysis and the independent coefficient-space cases in the criteria.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000006
+  ROLE: Refines

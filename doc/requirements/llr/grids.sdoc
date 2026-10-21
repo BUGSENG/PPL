@@ -1,0 +1,164 @@
+[DOCUMENT]
+TITLE: Rational grids
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[LLR]
+UID: PPL-LLR-000041
+TITLE: Rational-grid meaning
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+A rational grid shall denote the solutions of a finite system of rational linear congruences, including the empty grid and the universe grid in every supported space dimension.
+<<<
+RATIONALE: >>>
+Grid membership combines affine equalities and periodic restrictions; it is not restricted to the integer points of a convex polyhedron.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use exact congruence calculations to check affine subspaces, discrete periodic sets, rational offsets and inconsistent systems. Include empty and universe grids in zero dimensions.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | whole work (background)
+<<<
+SOURCE: >>>
+doc/definitions.dox: Rational Grids; Congruences and Congruence Relations.
+src/Grid_defs.hh: grid domain semantics.
+<<<
+COMMENT: >>>
+Verification covers grid value types, congruence interpretation and distinguished elements. Related obligations: [LINK: PPL-LLR-000427].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000042
+TITLE: Equivalent grid representations
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+Assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions,
+successful conversion between a grid's congruence description and its generator description shall preserve the represented grid, with grid parameters retaining integer displacement and grid lines retaining arbitrary real displacement.
+<<<
+RATIONALE: >>>
+The two descriptions must agree on periodicity as well as affine geometry.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently derive dual descriptions of rational grids containing points, periodic parameters and continuous directions. Check conversion in both directions, redundant descriptions and grids without generating points.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | whole work (background)
+<<<
+SOURCE: >>>
+doc/definitions.dox: Points, Parameters and Lines; The Grid Generator Representation; Minimized Grid Representations.
+src/Grid_defs.hh: grid representations.
+src/Grid_conversion.cc: representation conversion.
+<<<
+COMMENT: >>>
+Verification covers grid representation conversion and generator interpretation. Related obligations: [LINK: PPL-LLR-000303], [LINK: PPL-LLR-000420].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000043
+TITLE: Grid intersection and grid hull
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+Assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions,
+for dimension-compatible grids, a successful intersection shall denote their exact set intersection and a successful grid hull shall denote the least rational grid containing both inputs.
+<<<
+RATIONALE: >>>
+The least containing grid can include points absent from the union, so the hull must not be interpreted as exact disjunction.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compute simple periodic intersections and containing grids by exact arithmetic on residues and rational generators. Include incompatible periods, shifted grids, continuous directions and empty operands.
+<<<
+SOURCE: >>>
+doc/definitions.dox: Rational Grids; Operations on Rational Grids.
+src/Grid_defs.hh: intersection and upper-bound contracts.
+<<<
+COMMENT: >>>
+Verification covers grid intersection and hull operations. Related obligations: [LINK: PPL-LLR-000424].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000044
+TITLE: Rational affine transformations of grids
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+Assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions,
+for a valid deterministic rational affine transformation, successful grid image and inverse-image operations shall denote the exact image and exact inverse image of the input grid under that transformation.
+<<<
+RATIONALE: >>>
+Affine transformations must preserve the appropriate combination of equalities, periods and continuous directions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compute images and preimages independently from rational congruences and generators. Include rational scaling, translations, constant assignments, noninvertible maps and empty grids.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | whole work (background)
+<<<
+SOURCE: >>>
+doc/definitions.dox: Affine Images and Preimages for Grids.
+src/Grid_defs.hh: affine image and preimage contracts.
+<<<
+COMMENT: >>>
+Verification covers grid affine-image and inverse-image operations, retaining this exactness requirement. Related obligations: [LINK: PPL-LLR-000422].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000433
+TITLE: Rational-grid widening facilities
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide widening facilities for rational grids. Assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions, a supported widening shall contain its input grids and shall stabilize its prescribed iteration on ascending sequences satisfying the stated inclusion and finite-delay conditions.
+<<<
+RATIONALE: >>>
+Grid joins alone do not ensure finite stabilization of ascending iterations. Congruence- and generator-based widening need the same stated soundness and convergence obligations.
+<<<
+VERIFICATION_CRITERIA: >>>
+Review the convergence argument for each supported grid widening and check containment during independently described ascending iterations. Include changing periods, affine equalities, empty and universe grids, alternate representations and exhaustion of a finite delay budget.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Whole work (background on grid operations).
+<<<
+SOURCE: >>>
+doc/definitions.dox: Grid Widening Operators; Grid Widening with Tokens.
+src/Grid_defs.hh: congruence, generator and default grid widening.
+src/Grid_widenings.cc: supported grid widening algorithms.
+<<<
+COMMENT: >>>
+The cited proceedings article provides background on the grid construction.
+
+Verification covers grid widening operations, representation choices and inclusion or delay preconditions. Related obligations: [LINK: PPL-LLR-000041], [LINK: PPL-LLR-000042], [LINK: PPL-LLR-000043], [LINK: PPL-LLR-000430].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines

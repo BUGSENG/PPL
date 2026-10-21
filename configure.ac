@@ -153,6 +153,9 @@ save_CFLAGS="$CFLAGS"
 AC_PROG_CC
 CFLAGS="$save_CFLAGS"
 
+# Select the C18 baseline independently of the compiler default and caller flags.
+PPL_REQUIRE_C18
+
 AM_CONDITIONAL(GCC, test x"$GCC" = xyes)
 
 # Intel LLVM uses Clang's GNU-compatible interface.  Its optimized C main
@@ -196,7 +199,7 @@ then
   AC_MSG_CHECKING([whether we are actually using llvm-gcc])
   AC_LANG_PUSH(C)
   save_CFLAGS="$CFLAGS"
-  CFLAGS="-fplugin-arg-dragonegg-emit-ir -S"
+  CFLAGS="$ppl_c18_flag -fplugin-arg-dragonegg-emit-ir -S"
   AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
 int main() {
   return 0;
@@ -216,9 +219,9 @@ save_CXXFLAGS="$CXXFLAGS"
 AC_PROG_CXX
 CXXFLAGS="$save_CXXFLAGS"
 
-# Select C++17 explicitly, including when the compiler defaults to a newer
+# Select C++20 explicitly, including when the compiler defaults to a newer
 # standard or user-supplied flags select a different one.
-PPL_REQUIRE_CXX17
+PPL_REQUIRE_CXX20
 
 # The clang++ compiler masquerades as g++, but we want to know.
 if test x"$GXX" = xyes
@@ -245,7 +248,7 @@ then
   AC_MSG_CHECKING([whether we are actually using llvm-g++])
   AC_LANG_PUSH(C++)
   save_CXXFLAGS="$CXXFLAGS"
-  CXXFLAGS="$ppl_cxx17_flag -fplugin-arg-dragonegg-emit-ir -S"
+  CXXFLAGS="$ppl_cxx20_flag -fplugin-arg-dragonegg-emit-ir -S"
   AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
 int main() {
   return 0;
@@ -266,13 +269,13 @@ AC_PROG_EGREP
 AC_PROG_SED
 AC_PROG_CXXCPP
 # Autoconf's preprocessor checks do not use CXXFLAGS.
-CXXCPP="$CXXCPP $ppl_cxx17_flag"
+CXXCPP="$CXXCPP $ppl_cxx20_flag"
 AC_LANG_PUSH(C++)
 AC_PREPROC_IFELSE([AC_LANG_SOURCE([[
-#if __cplusplus != 201703L
-#error C++17 language mode is required
+#if __cplusplus != 202002L
+#error C++20 language mode is required
 #endif
-]])], [], [AC_MSG_ERROR([the C++ preprocessor must support C++17 (see config.log)])])
+]])], [], [AC_MSG_ERROR([the C++ preprocessor must support C++20 (see config.log)])])
 AC_LANG_POP(C++)
 AC_PROG_MAKE_SET
 AC_PROG_INSTALL

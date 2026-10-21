@@ -146,11 +146,18 @@ library.  These switches are
   --with-cflags=XXX       add XXX to the options for the C compiler
   --with-cxxflags=XXX     add XXX to the options for the C++ compiler
 
-PPL requires C++17.  The configure script checks for a compiler option
-that selects C++17 and uses it for C++ configuration checks and builds,
+PPL requires C++20.  The configure script checks for a compiler option
+that selects C++20 and uses it for C++ configuration checks and builds,
 including thread-safe builds.  This option takes precedence over
 language-standard options in `CXXFLAGS' and `--with-cxxflags'.  Compilers
-that cannot provide C++17 are rejected during configuration.
+that cannot provide C++20 are rejected during configuration.
+
+PPL requires C18 (ISO/IEC 9899:2018), also called C17 by compilers.
+The configure script selects this mode explicitly for C configuration
+checks and builds, taking precedence over language-standard options in
+`CFLAGS' and `--with-cflags'.  Compilers that cannot provide this mode
+are rejected.  C-interface header compatibility with older C clients is
+checked separately from the C18 project build.
 
 Among other things, the ability to specify the C and C++ compilation
 flags allows you to use special compilation options ---such as
@@ -161,7 +168,7 @@ Let us take the occasion to stress, once again, the fact that you
 must use a compatible C++ ABI and runtime library for the C++ interface of
 GMP, the PPL and your application, if it uses the C++ interface of the PPL.
 Using the same compiler and options is one way to ensure compatibility.
-For example, if you have installed a C++17-capable toolchain and built
+For example, if you have installed a C++20-capable toolchain and built
 GMP with it, select that toolchain and GMP installation together:
 
   /path/to/ppl/configure \
@@ -583,7 +590,7 @@ source paths:
   $ make -j14 coverage
 
 Add the usual GMP and other configuration options as needed.  Choose
-the job count for the machine.  C++17 is selected automatically, as in
+the job count for the machine.  C++20 is selected automatically, as in
 ordinary builds.  Assertions and optimization retain their ordinary
 configure meanings; the example enables assertions and disables
 optimization explicitly.  Run `make clean' before changing

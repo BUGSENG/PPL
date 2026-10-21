@@ -41,14 +41,16 @@ include $(top_srcdir)/tests/test_driver.am
 TESTS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
   initialization1 expressiontype1 version1 pendinglist1 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
-  bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
+  bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 partialfunction1 \
+  floatingarithmetic1 mixedboundary1 \
   linearexpressionalias1 linearformstorage1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
   initialization1 expressiontype1 version1 pendinglist1 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
-  bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 floatingarithmetic1 mixedboundary1 \
+  bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 partialfunction1 \
+  floatingarithmetic1 mixedboundary1 \
   linearexpressionalias1 linearformstorage1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
@@ -98,6 +100,8 @@ bitmatrixmemory1_SOURCES = bitmatrixmemory1.cc bitmatrixmemory1_impl.cc
 bitmatrixmemory1_LDADD = $(float1_LDADD)
 dbmatrixgrowth1_SOURCES = dbmatrixgrowth1.cc
 dbmatrixgrowth1_LDADD = $(float1_LDADD)
+partialfunction1_SOURCES = partialfunction1.cc
+partialfunction1_LDADD = $(float1_LDADD)
 floatingarithmetic1_SOURCES = floatingarithmetic1.cc
 floatingarithmetic1_LDADD = $(float1_LDADD)
 mixedboundary1_SOURCES = mixedboundary1.cc

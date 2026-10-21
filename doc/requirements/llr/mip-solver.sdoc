@@ -1,0 +1,128 @@
+[DOCUMENT]
+TITLE: Mixed integer programming low-level requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[LLR]
+UID: PPL-LLR-000101
+TITLE: Mixed integer problem interpretation
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+The mixed integer solver shall interpret a supported problem as a finite set of linear equalities and non-strict inequalities over the declared vector space, together with a linear objective, an optimization direction, and a designated subset of integer coordinates. Coordinates outside that subset shall remain real-valued. The solver shall reject strict inequalities and dimension-incompatible problem data through the documented input-validation mechanism.
+<<<
+RATIONALE: >>>
+Correct optimization depends on preserving the distinction between integer and real coordinates and on avoiding silent reinterpretation of unsupported constraints.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare bounded mixed integer instances against independent enumeration of integer coordinates and rational optimization of the remaining coordinates. Include empty integer subsets, all-integer problems, zero-dimensional problems, strict-inequality rejection, and incompatible constraint, objective, and integer-coordinate dimensions.
+<<<
+BIBLIOGRAPHY: >>>
+Schrijver99 | Whole work; background on linear and integer programming, not a source for interface-specific obligations.
+<<<
+SOURCE: >>>
+src/MIP_Problem_defs.hh: class overview and construction preconditions define the feasible region, integer-coordinate subset, objective, optimization direction, and rejection of strict inequalities and incompatible dimensions.
+tests/MIP_Problem/exceptions1.cc: input-validation cases.
+tests/MIP_Problem/enumeratedmodels1.cc: bounded independently evaluated problem models.
+<<<
+COMMENT: >>>
+Verification covers mixed-integer problem construction and validation, including coordinate interpretation, permitted constraints and designated integer coordinates. Verification uses independently interpreted finite problem models and invalid-input cases. Successful mathematical results assume valid inputs, documented caller preconditions, and arithmetic representable under the selected configuration; resource or arithmetic failures are not successful results.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000005
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000102
+TITLE: Correct completed optimization outcomes
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+When an optimization request completes successfully within the configured arithmetic preconditions, the mixed integer solver shall distinguish infeasibility, unboundedness in the requested optimization direction, and attainment of a finite optimum. Infeasibility shall mean that no point satisfies both the linear constraints and the designated integrality restrictions; unboundedness shall require feasibility.
+<<<
+RATIONALE: >>>
+Clients need to distinguish absence of feasible solutions from absence of a finite objective bound.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exercise independently justified infeasible, feasible unbounded, and finite-optimum cases in both optimization directions. Include problems whose real relaxation is feasible but whose integer restrictions make them infeasible. Confirm the same mathematical outcome under the documented pricing choices for cases that complete without arithmetic or resource errors.
+<<<
+BIBLIOGRAPHY: >>>
+Schrijver99 | Whole work; background on feasibility and optimization classification.
+<<<
+SOURCE: >>>
+src/MIP_Problem_types.hh: three solver outcome meanings.
+src/MIP_Problem_defs.hh: feasibility and optimization result contracts.
+tests/MIP_Problem/mipproblem1.cc and tests/MIP_Problem/enumeratedmodels1.cc: optimization outcome and bounded-model checks.
+<<<
+COMMENT: >>>
+Verification covers completed mixed-integer solver outcomes and their access conditions. Analysis and independent models distinguish infeasibility, feasible unboundedness and a finite attained optimum; arithmetic or resource failures are not solver conclusions. Successful mathematical results assume valid inputs, documented caller preconditions, and arithmetic representable under the selected configuration; resource or arithmetic failures are not successful results.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000005
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000103
+TITLE: Feasible and optimal witnesses
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+For valid problem data satisfying the solve and result-access operations' stated input and computational-arithmetic preconditions, a feasible witness returned from a successfully solved feasible mixed integer problem shall satisfy every constraint and every designated integrality restriction. Under the same conditions, an optimal witness returned from a successfully optimized problem shall additionally attain the reported objective value, and objective values shall be represented as rational values without loss of information.
+
+Requests for witnesses that do not exist shall be rejected through the documented result-access mechanism.
+<<<
+RATIONALE: >>>
+A solver status is useful to clients only when its associated witness and objective value have matching mathematical meaning. The numerical guarantee depends on the declared computational preconditions for solving and result access; accepting an unchecked calculation as completed does not establish that guarantee. Unavailable-result rejection is a separate access obligation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Establish the solve and result-access operations' stated input and computational-arithmetic preconditions for numerical evidence cases. Evaluate each returned point against an independent scalar form of the original constraints and check integral coordinates. Independently evaluate the objective and compare rational values by cross multiplication. Cover feasible unbounded problems, infeasible problems, and requests for an optimum in both cases. Check unavailable-witness rejection separately from the numerical guarantee and do not accept unchecked completion alone as proof of valid arithmetic.
+<<<
+SOURCE: >>>
+src/MIP_Problem_defs.hh: objective evaluation, feasible-point, optimizing-point, and optimal-value contracts.
+tests/MIP_Problem/mipfeasibilityhistories1.cc: literal feasibility witnesses and optimum checks across solver histories.
+<<<
+COMMENT: >>>
+Verification covers feasible and optimal witness access, objective evaluation and unavailable-result rejection. The normative contracts make the input and computational-arithmetic conditions of the numerical clauses precise without qualifying the separate unavailable-result rejection obligation. Verification substitutes returned witnesses into the original mathematical constraints and objective rather than relying only on the reported solver status.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000005
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000104
+TITLE: Incremental problem changes preserve semantics
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+After supported additions of dimensions, constraints, or integer-coordinate restrictions, or changes of the objective or optimization direction, subsequent mixed integer solver queries shall describe the modified problem. Previously computed feasibility and optimality results shall not be reused when they are invalid for the modified problem.
+<<<
+RATIONALE: >>>
+Incremental reuse must preserve the result of solving the current mathematical problem rather than the history of earlier queries.
+<<<
+VERIFICATION_CRITERIA: >>>
+At each step of a change sequence, compare completed queries with a newly constructed equivalent problem and independent bounded-model results where available. Cover feasible-to-infeasible changes, changed optimal values, integer restrictions added after feasibility queries, and dimensions added after optimization.
+<<<
+SOURCE: >>>
+src/MIP_Problem_defs.hh: incremental solver overview and problem modification operations.
+src/MIP_Problem.cc: state updates for added constraints and integer-coordinate restrictions.
+tests/MIP_Problem/mipfeasibilityhistories1.cc: repeated queries and problem changes.
+<<<
+COMMENT: >>>
+Verification covers incremental mixed-integer problem changes and subsequent query validity. Verification compares modified problems with freshly reconstructed equivalents and checks that invalidated results are not exposed as current. Successful mathematical results assume valid inputs, documented caller preconditions, and arithmetic representable under the selected configuration; resource or arithmetic failures are not successful results.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000005
+  ROLE: Refines

@@ -1,0 +1,470 @@
+[DOCUMENT]
+TITLE: Common numerical-domain operations
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[LLR]
+UID: PPL-LLR-000417
+TITLE: Coordinate removal and existential projection
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide coordinate-removal operations for supported pointset domains. Coordinate removal shall have the concrete meaning of retaining exactly those valuations of the remaining coordinates for which the original set has an extension, in the declared remaining-coordinate order. For valid inputs satisfying the operation's stated computational-arithmetic preconditions, including those governing all intermediate calculations, a successfully completed abstract result shall contain that existential projection and satisfy the domain's stated exactness or precision guarantee.
+<<<
+RATIONALE: >>>
+Removing a coordinate eliminates its value existentially; it does not fix the coordinate to zero or merely erase stored coefficients.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive low-dimensional projections independently, including eliminated equalities, retained relations between surviving coordinates, empty and universe sets, and removal of all or no coordinates. Check coordinate order and apply equality only where the domain and numeric profile guarantee an exact projection.
+<<<
+SOURCE: >>>
+doc/definitions.dox: Removing Dimensions from the Vector Space.
+src/Polyhedron_defs.hh: coordinate removal.
+src/Grid_defs.hh: grid coordinate removal.
+src/BD_Shape_defs.hh and src/Octagonal_Shape_defs.hh: weakly relational coordinate removal.
+<<<
+COMMENT: >>>
+Verification covers coordinate-removal operations and their domain-specific projection and ordering guarantees. Related obligations: [LINK: PPL-LLR-000443], [LINK: PPL-LLR-000011], [LINK: PPL-LLR-000419], [LINK: PPL-LLR-000301].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000418
+TITLE: Distinguished coordinate extensions
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide the supported pointset-domain extensions that add unconstrained coordinates and that add coordinates fixed to zero. Unconstrained extension shall mean adjoining unrestricted coordinates; zero-coordinate extension shall mean adjoining coordinates fixed to zero. Both meanings shall retain the identities of the original coordinates and apply also to zero-dimensional input sets. For valid inputs satisfying the operation's stated computational-arithmetic preconditions, including those governing all intermediate calculations, a successfully completed extension shall denote its specified extension, preserving the original coordinates and their relationships while applying the selected condition to every new coordinate.
+<<<
+RATIONALE: >>>
+An unconstrained extension and an extension at zero have different concrete meanings even though both increase the space dimension.
+<<<
+VERIFICATION_CRITERIA: >>>
+Construct independent product-with-space and product-with-zero-set oracles for each supported extension. Include empty and universe inputs, zero new coordinates, zero-dimensional inputs and original coordinate equalities. Verify the positions assigned to new coordinates.
+<<<
+SOURCE: >>>
+doc/definitions.dox: Adding New Dimensions to the Vector Space.
+src/Polyhedron_defs.hh: unconstrained and zero-coordinate extension.
+src/Box_defs.hh and src/Grid_defs.hh: dimension extension contracts.
+<<<
+COMMENT: >>>
+Verification covers dimension-extension operations, placement of new coordinates and zero-dimensional behavior. Related obligations: [LINK: PPL-LLR-000444], [LINK: PPL-LLR-000011], [LINK: PPL-LLR-000022], [LINK: PPL-LLR-000417].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000419
+TITLE: Coordinate remapping semantics
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide supported coordinate-remapping operations for pointset domains. The concrete meaning of a valid mapping shall follow the specified source-to-target correspondence for surviving values and existentially eliminate coordinates outside the mapping. For valid inputs satisfying the operation's stated computational-arithmetic preconditions, including those governing all intermediate calculations, a successfully completed remapping result shall contain the exact remapped set and satisfy the operation's stated exactness or precision guarantee.
+<<<
+RATIONALE: >>>
+Coordinate names and their order must remain consistent across descriptors, domains and solver inputs; storage reindexing alone is insufficient to define domain remapping.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare remapping with independently calculated projection and permutation results. Include sparse maps, reordered images, an empty map, unchanged mappings and removal of constrained coordinates. Apply only mappings satisfying the documented injectivity, range and output-coordinate conditions.
+<<<
+SOURCE: >>>
+src/Polyhedron_defs.hh: space-dimension mapping.
+src/Grid_defs.hh and src/Box_defs.hh: mapping contracts.
+src/Partial_Function_defs.hh: valid injective partial maps.
+<<<
+COMMENT: >>>
+Verification covers pointset coordinate-remapping operations, valid-map preconditions and output dimension. Related obligations: [LINK: PPL-LLR-000444], [LINK: PPL-LLR-000011], [LINK: PPL-LLR-000141], [LINK: PPL-LLR-000417].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000420
+TITLE: Sound conversion between numerical abstractions
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide the documented supported conversions between numerical abstractions. A supported conversion's source and target shall interpret corresponding coordinates consistently. Exactness, optimality and permitted precision loss shall be defined for each supported source-and-target combination and any selected complexity policy. For valid inputs satisfying the operation's stated computational-arithmetic preconditions, including those governing all intermediate calculations, a successfully completed conversion shall preserve that coordinate meaning and contain every point represented by the source.
+<<<
+RATIONALE: >>>
+Changing abstract domains can intentionally lose information. Representation conversion within one domain is a distinct operation and can retain stronger equality guarantees.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare conversions with independently described source sets in small dimensions. Check inclusion for every assessed conversion, and equality or best precision only for combinations and complexity choices that guarantee it. Include strict boundaries, periodic grids, empty sets and zero-dimensional inputs.
+<<<
+SOURCE: >>>
+doc/definitions.dox: Generic Operations on Semantic Geometric Descriptors, cross-domain constructors.
+src/Box_defs.hh: conversion precision and complexity policies.
+src/Polyhedron_defs.hh and src/Grid_defs.hh: conversions from other domains.
+<<<
+COMMENT: >>>
+Verification covers cross-domain constructors and conversion operations, supported domain pairs and selected precision policies. Related obligations: [LINK: PPL-LLR-000032], [LINK: PPL-LLR-000042], [LINK: PPL-LLR-000301].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000421
+TITLE: Constraint and congruence refinement
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide constraint and congruence refinement for its documented supported pointset domains. Under the arithmetic preconditions, a successful refinement shall retain every input point satisfying the supplied conditions without introducing points outside the input set. Each domain shall identify its accepted descriptor classes and the precision guaranteed for them; unsupported descriptor forms shall follow the operation's declared rejection or conservative-approximation behavior.
+<<<
+RATIONALE: >>>
+The exact meaning of a descriptor is separate from the ability of a domain to represent its conjunction with the current abstract state.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent conjunctions of input sets and descriptors to check inclusion of satisfying points and absence of newly introduced outside points. Cover admitted and nonadmitted forms, tautologies, contradictions, strict boundaries and proper congruences. Distinguish exact insertion, best abstraction and conservative refinement where their contracts differ.
+<<<
+SOURCE: >>>
+doc/definitions.dox: Constraint Geometric Descriptors and interaction with semantic descriptors.
+src/Polyhedron_defs.hh: addition versus refinement.
+src/Box_defs.hh, src/BD_Shape_defs.hh, src/Octagonal_Shape_defs.hh and src/Grid_defs.hh: descriptor support.
+<<<
+COMMENT: >>>
+Verification covers descriptor insertion and refinement operations, accepted forms, compatibility and precision or rejection outcomes. Related obligations: [LINK: PPL-LLR-000013], [LINK: PPL-LLR-000014], [LINK: PPL-LLR-000052], [LINK: PPL-LLR-000062], [LINK: PPL-LLR-000301].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000422
+TITLE: Sound affine forward and backward transfers
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide forward-image and backward-preimage operations for the supported rational affine functions and relations of its pointset domains. Under their arithmetic preconditions, successful results shall contain the exact image or preimage defined by the operation, and the supported domain and transformation class shall determine the stated exactness or other precision guarantee.
+<<<
+RATIONALE: >>>
+Forward and backward analysis require a defined relational meaning even when a restricted domain approximates the result.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive images and inverse images independently for deterministic assignments, noninvertible maps and supported relational or bounded updates. Include negative scaling, equalities, strict conditions, empty sets and unconstrained variables. Check domain-specific exactness where guaranteed and sound inclusion elsewhere.
+<<<
+SOURCE: >>>
+doc/definitions.dox: Images and Preimages of Affine Transfer Relations; Generalized Affine Relations; Single-Update Bounded Affine Relations.
+src/Polyhedron_defs.hh and src/Grid_defs.hh: exact deterministic affine operations.
+src/Box_defs.hh, src/BD_Shape_defs.hh and src/Octagonal_Shape_defs.hh: restricted-domain affine approximations.
+<<<
+COMMENT: >>>
+This shared soundness obligation does not weaken the exact deterministic rational guarantees in the linked polyhedral and grid obligations.
+
+Verification covers forward and backward affine transfer operations, admitted relations and domain-specific precision. Related obligations: [LINK: PPL-LLR-000034], [LINK: PPL-LLR-000044], [LINK: PPL-LLR-000082], [LINK: PPL-LLR-000301].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000423
+TITLE: Domain-specific time-elapse abstraction
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide its supported pointset time-elapse operations with a defined domain-specific progression semantics. Under the arithmetic preconditions, a completed result shall contain every state generated by that semantics: nonnegative real-time multiples for ordinary polyhedral time elapse and integer multiples for grid time elapse. Any positive-time variant shall distinguish strictly positive time from the ordinary variant, and exactness or least-domain-enclosure guarantees shall be stated for the supported operation.
+<<<
+RATIONALE: >>>
+The progression parameter and the abstract domain hull both affect time-elapse meaning; grid progression is not ordinary continuous-time progression.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently derive generated sets and their required domain enclosures. Include zero time, negative direction values, strictly positive-time boundary cases where supported, empty source or direction sets and grid examples whose generated set is not itself a grid. Check only the precision promised for the assessed domain and variant.
+<<<
+BIBLIOGRAPHY: >>>
+HalbwachsPR97 | Whole work (background on continuous time-elapse analysis).
+BenerecettiFM13 | Whole work (background on polyhedral safety control and time-elapse analysis).
+<<<
+SOURCE: >>>
+doc/definitions.dox: Time-Elapse Operator; Positive Time-Elapse Operator; Grid Time-Elapse.
+src/Polyhedron_defs.hh: ordinary and positive-time operations.
+src/Grid_defs.hh: grid progression.
+src/Box_defs.hh, src/BD_Shape_defs.hh and src/Octagonal_Shape_defs.hh: time-elapse abstractions.
+<<<
+COMMENT: >>>
+Verification covers time-elapse operations, progression parameters, topology and domain-specific hull guarantees. Related obligations: [LINK: PPL-LLR-000301], [LINK: PPL-LLR-000425].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000424
+TITLE: Abstract set-difference semantics
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide abstract set-difference operations for its documented supported pointset domains. Under their arithmetic preconditions, a completed result shall contain every point in the first operand that is absent from the second; exactness or least-domain-enclosure guarantees shall be defined per domain rather than assuming that every result is the set-theoretic difference.
+<<<
+RATIONALE: >>>
+A difference of representable sets can be nonconvex or outside the result domain, so a sound abstract difference may retain removed points or fill gaps.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare with independently derived set differences for overlapping, disjoint, equal and empty operands. Include removal of a boundary, an equality and an interior region. For products, check both component-exclusion alternatives, all supported reduction policies and component orders, and a singleton at zero subtracted by an odd-integer grid. Include self-subtraction, empty and zero-dimensional cases, dimension mismatch, nonintegral witnesses and histories that change reduction state. Check sound inclusion and any domain-specific optimality, without requiring the abstract result to be disjoint from the second operand.
+<<<
+SOURCE: >>>
+doc/definitions.dox: Convex Polyhedral Difference.
+src/Polyhedron_defs.hh, src/Box_defs.hh, src/Grid_defs.hh, src/BD_Shape_defs.hh and src/Octagonal_Shape_defs.hh: abstract difference contracts.
+src/Pointset_Powerset_defs.hh: powerset difference.
+src/Partially_Reduced_Product_defs.hh and src/Partially_Reduced_Product_inlines.hh; tests/Partially_Reduced_Product/difference1.cc and tests/Partially_Reduced_Product/directproduct3.cc.
+<<<
+COMMENT: >>>
+Verification covers abstract difference operations, compatibility conditions and per-domain exactness or enclosure guarantees. Related obligations: [LINK: PPL-LLR-000033], [LINK: PPL-LLR-000043], [LINK: PPL-LLR-000429], [LINK: PPL-LLR-000301].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000425
+TITLE: Topological closure and closure approximation
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide topological-closure operations for its supported real pointset domains. Under their arithmetic preconditions, completed results shall contain the exact topological closure of the input. For primitive domains whose admitted representation can express that closure, the result shall be exact; compound-domain closure shall retain its stated precision and shall not inherit exactness solely from exact component closures.
+<<<
+RATIONALE: >>>
+Closing component sets and then intersecting them need not equal closing their intersection. Ordinary topological closure is also distinct from graph normalization used internally by weakly relational domains.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently derive closures of open and partially open sets, closed sets and empty sets. Check identity on closed primitive sets and exactness where the profile admits the closed endpoints. For compound domains, examine cases where component intersections lose boundary points or are empty and verify the stated containment or stronger guarantee.
+<<<
+SOURCE: >>>
+src/Polyhedron_defs.hh: topological closure.
+src/Box_defs.hh and src/Interval_defs.hh: closing supported interval bounds.
+src/Grid_defs.hh, src/BD_Shape_defs.hh and src/Octagonal_Shape_defs.hh: closed primitive domains.
+src/Partially_Reduced_Product_defs.hh: componentwise closure.
+<<<
+COMMENT: >>>
+Verification covers topological-closure operations and the supported topology, endpoint policies and compound precision. Related obligations: [LINK: PPL-LLR-000021], [LINK: PPL-LLR-000031], [LINK: PPL-LLR-000074], [LINK: PPL-LLR-000303].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000426
+TITLE: Context-preserving simplification
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide its supported context-based simplification operations. Under their arithmetic preconditions, simplification shall preserve the intersection of the input set with the supplied context and satisfy the domain's stated simplification guarantee. Preservation inside the context shall not be presented as preservation or enlargement of the whole input outside that context unless the operation also guarantees it.
+<<<
+RATIONALE: >>>
+Primitive-domain simplification can be an enlargement, while powerset simplification may discard disjuncts disjoint from the context. Both must retain the relevant intersection.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently compare the original and resulting intersections with the context. Include empty and disjoint contexts, redundant conditions, primitive-domain enlargement and powerset removal of context-disjoint disjuncts. Check the operation's stated simplification measure and interpret any Boolean result using its one-sided or exact guarantee.
+<<<
+SOURCE: >>>
+doc/definitions.dox: Meet-Preserving Enlargement and Simplification; Powerset Meet-Preserving Simplification.
+src/Pointset_Powerset_defs.hh: discarding disjuncts outside context and return meaning.
+src/Polyhedron_defs.hh, src/BD_Shape_defs.hh and src/Octagonal_Shape_defs.hh: primitive simplification contracts.
+<<<
+COMMENT: >>>
+Verification covers context-simplification operations, intersection-preservation guarantees, simplification measures and result meanings. Related obligations: [LINK: PPL-LLR-000072], [LINK: PPL-LLR-000302], [LINK: PPL-LLR-000303].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000427
+TITLE: Preservation of integer points in integer restriction
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide integer-point restriction for the documented supported pointset domains and selected-coordinate variants. Under the arithmetic preconditions, the result shall contain every input point integral on the selected coordinates and shall introduce no point outside the input set. Grid restriction shall compute the exact intersection with those integer-coordinate requirements; other domains shall retain their stated precision without implying that every remaining point is integral.
+<<<
+RATIONALE: >>>
+A sound integer restriction may leave noninteger points in a convex abstraction, while rational grids can represent the selected integer restriction exactly.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare selected-coordinate integer points before and after restriction using independent enumeration in bounded examples and analytic descriptions in unbounded cases. Check exact lattice intersection for grids, unselected fractional coordinates, an empty coordinate selection and empty inputs. For approximate domains, verify preservation without requiring elimination of all fractional points.
+<<<
+SOURCE: >>>
+src/Grid_defs.hh: exact integer lattice intersection and selected-coordinate semantics.
+src/Polyhedron_defs.hh, src/Box_defs.hh, src/BD_Shape_defs.hh and src/Octagonal_Shape_defs.hh: discarding some noninteger points.
+<<<
+COMMENT: >>>
+Verification covers integer-restriction operations, selected-coordinate interpretation and exact versus approximate guarantees. Related obligations: [LINK: PPL-LLR-000064], [LINK: PPL-LLR-000041], [LINK: PPL-LLR-000301].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000428
+TITLE: Modeled bounded-integer arithmetic and wrapping
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+For coordinates assumed to denote integer values, PPL shall provide bounded-integer abstraction for the supported modeled widths, representations and overflow interpretations. Under the computational arithmetic preconditions, results shall conservatively contain the selected concrete arithmetic outcomes. Wrapping shall mean modular reduction interpreted in the selected signed or unsigned representation; undefined-result overflow shall permit arbitrary arithmetic results; impossible-overflow semantics shall include only transitions in which overflow does not affect the state.
+<<<
+RATIONALE: >>>
+Modeled machine overflow is a property of the analyzed arithmetic, not a permission for the arithmetic computing its abstraction to overflow.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive independent concrete outcomes at signed and unsigned range boundaries for each assessed width and overflow mode. Include negative unwrapped values, joint and coordinatewise approximation choices, supplied guard conditions and range-crossing values. Check the specifically supported 128-bit cases without assuming native scalar support, and keep arithmetic-result uncertainty distinct from other effects of language undefined behavior.
+<<<
+BIBLIOGRAPHY: >>>
+SimonK07 | Whole work (background on wrapping-based bounded-integer analysis).
+<<<
+SOURCE: >>>
+doc/definitions.dox: Approximating Bounded Integers; Wrapping Operator.
+src/globals_types.hh: modeled widths, representations and overflow meanings.
+src/wrap_assign.hh: shared bounded-integer abstraction.
+src/Polyhedron_defs.hh and src/Grid_defs.hh: wrapping contracts and integer-coordinate assumptions.
+<<<
+COMMENT: >>>
+Modeled 128-bit behavior does not introduce a global 128-bit coefficient choice or a public native 128-bit scalar profile. The cited conference work provides background on the wrapping construction described in the manual.
+
+Verification covers bounded-integer abstraction and wrapping operations, supported widths, input assumptions, guards and precision controls. Related obligations: [LINK: PPL-LLR-000081], [LINK: PPL-LLR-000003], [LINK: PPL-LLR-000301].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000431
+TITLE: Mathematical query capabilities and logical outcomes
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide mathematical-property and set-relation query families for its supported pointset domains, including emptiness and the domain-appropriate inclusion, equality, disjointness and boundedness capabilities. For each supported query, the per-domain guarantee shall identify whether its outcome is an exact decision, a sufficient test or an inconclusive result; a guarantee for a primitive domain shall not be assumed for a compound domain or a different numeric profile.
+<<<
+RATIONALE: >>>
+The general logical rule for sufficient tests does not identify which query capabilities exist or which conclusions their domains support.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect the allocation of query families and guarantees to supported domains and profiles. Compare representative answers with independent finite or geometric models, including empty and zero-dimensional sets and compound objects whose nonempty components have an empty intersection. Exercise positive, negative and admitted inconclusive outcomes according to the identified guarantee.
+<<<
+SOURCE: >>>
+doc/definitions.dox: Generic Operations on Semantic Geometric Descriptors; Relation-With Operators.
+src/Box_defs.hh, src/Grid_defs.hh, src/Polyhedron_defs.hh, src/BD_Shape_defs.hh and src/Octagonal_Shape_defs.hh: property and set queries.
+src/Partially_Reduced_Product_defs.hh: sufficient componentwise tests.
+<<<
+COMMENT: >>>
+Query availability and guarantees depend on domain and profile; uniform exactness and every query family are not required from every domain.
+
+Verification covers domain-property, comparison and relation query operations and their per-domain result classifications. Related obligations: [LINK: PPL-LLR-000073], [LINK: PPL-LLR-000302], [LINK: PPL-LLR-000432].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000432
+TITLE: Directional bounds, extrema and attainment
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide directional-bound and extremum queries for the documented supported pointset domains. Under the arithmetic preconditions, a reported upper bound shall bound all admitted objective values from above and a lower bound shall bound them from below. The per-domain result contract shall distinguish a conservative bound from an established supremum or infimum and shall identify whether success, attainment and any witness concern the represented set or only a supplying component.
+<<<
+RATIONALE: >>>
+A useful component-derived bound need not be the exact extremum of the product intersection, and successful bound computation alone need not prove that the intersection is nonempty.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently derive objective bounds, exact extrema and attainment for small open, closed, empty and unbounded sets. Check the promised witness meaning and exactness separately from the bound inequality. Include products whose component extremum is not attained in the intersection and products with empty intersections but nonempty components.
+<<<
+SOURCE: >>>
+src/Polyhedron_defs.hh: directional bounds and extremum witnesses.
+src/Box_defs.hh, src/Grid_defs.hh, src/BD_Shape_defs.hh and src/Octagonal_Shape_defs.hh: domain bounds and optimization.
+src/Partially_Reduced_Product_defs.hh: component-derived bounds, nonemptiness and attainment limits.
+<<<
+COMMENT: >>>
+Verification covers directional boundedness, extremum and witness operations and their domain-specific outcome meanings. Related obligations: [LINK: PPL-LLR-000003], [LINK: PPL-LLR-000301], [LINK: PPL-LLR-000302], [LINK: PPL-LLR-000431].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
