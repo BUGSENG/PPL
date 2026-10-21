@@ -263,6 +263,192 @@ constraints_containment_survives_unconstraining_and_cached_value_transfers() {
     && containment_mutation_history<Grid_Poly_Constraints>();
 }
 
+
+typedef Domain_Product<NNC_Polyhedron, Grid>::Direct_Product Poly_Grid_Direct;
+typedef Domain_Product<Grid, NNC_Polyhedron>::Direct_Product Grid_Poly_Direct;
+
+struct Equality_Lattice {
+  int residue;
+  int period;
+  int scale;
+};
+
+const std::array<Equality_Lattice, 8> equality_lattices = {{
+  {0, 2, 1}, {1, 2, 1}, {0, 3, 1}, {1, 3, 1},
+  {2, 4, 1}, {-2, 4, 1}, {7, 3, 1}, {1, 3, 2}
+}};
+
+int
+canonical_residue(const Equality_Lattice& lattice) {
+  const int residue = lattice.residue % lattice.period;
+  return residue < 0 ? residue + lattice.period : residue;
+}
+
+template <typename P>
+P
+equality_model(unsigned geometry, unsigned lattice_index) {
+  const Variable A(0);
+  P value(1);
+  // The eight distinct intervals have width at least twelve when bounded,
+  // so each meets every lattice below. None has a singleton affine hull.
+  if (geometry != 0 && geometry != 7) {
+    const int lower = geometry == 5 ? -5 : -6;
+    if (geometry == 2 || geometry == 4)
+      value.refine_with_constraint(A > lower);
+    else
+      value.refine_with_constraint(A >= lower);
+  }
+  if (geometry != 0 && geometry != 6) {
+    const int upper = geometry == 5 ? 7 : 6;
+    if (geometry == 2 || geometry == 3)
+      value.refine_with_constraint(A < upper);
+    else
+      value.refine_with_constraint(A <= upper);
+  }
+  const Equality_Lattice& lattice = equality_lattices[lattice_index];
+  value.refine_with_congruence((lattice.scale*A
+                               %= lattice.scale*lattice.residue)
+                              / (lattice.scale*lattice.period));
+  return value;
+}
+
+template <typename P>
+bool
+componentwise_equality_geometry_and_lattice_matrix() {
+  std::vector<P> values;
+  for (unsigned geometry = 0; geometry != 8; ++geometry)
+    for (unsigned lattice = 0; lattice != equality_lattices.size(); ++lattice)
+      values.push_back(equality_model<P>(geometry, lattice));
+  for (unsigned i = 0; i != values.size(); ++i) {
+    for (unsigned j = 0; j != values.size(); ++j) {
+      const Equality_Lattice& left = equality_lattices[i % 8];
+      const Equality_Lattice& right = equality_lattices[j % 8];
+      // Equality is specified componentwise. Positive-width interval bounds
+      // are unchanged by reduction, and proper congruences add no equality
+      // to a polyhedron. Two one-dimensional cosets are equal exactly when
+      // their positive periods and canonical residues are equal.
+      const bool expected = i / 8 == j / 8
+        && left.period == right.period
+        && canonical_residue(left) == canonical_residue(right);
+      if ((values[i] == values[j]) != expected
+          || (values[j] == values[i]) != expected
+          || (values[i] != values[j]) == expected
+          || !values[i].OK() || !values[j].OK()) {
+        nout << "equality models " << i << ", " << j << " failed\n";
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename P>
+bool
+equality_survives_caching_transfers_and_dimension_changes() {
+  const Variable A(0), B(1);
+  P original = equality_model<P>(1, 4);
+  P equivalent = equality_model<P>(1, 5);
+  if (original != equivalent)
+    return false;
+  (void) original.domain1();
+  (void) original.domain2();
+  P saved(original);
+  // An idempotent refinement clears the lazy reduction flag without changing
+  // either interval or lattice; cached and dirty comparisons must agree.
+  equivalent.refine_with_constraint(A <= 6);
+  if (original != equivalent || equivalent != saved)
+    return false;
+  original.refine_with_constraint(A >= -5);
+  if (original == saved || saved == original)
+    return false;
+  P assigned(1, EMPTY);
+  assigned = original;
+  if (assigned != original)
+    return false;
+  saved.m_swap(original);
+  if (original != equivalent || saved != assigned)
+    return false;
+  // Different dimensions compare unequal, as promised by operator==.
+  assigned.add_space_dimensions_and_embed(1);
+  if (assigned == saved || saved == assigned)
+    return false;
+  P extended(saved);
+  extended.add_space_dimensions_and_embed(1);
+  if (assigned != extended)
+    return false;
+  assigned.refine_with_constraint(B == 3);
+  if (assigned == extended || extended == assigned)
+    return false;
+  extended.refine_with_congruence((B %= 3) / 0);
+  if (assigned != extended)
+    return false;
+  assigned.remove_higher_space_dimensions(1);
+  if (assigned != saved || !assigned.OK() || !extended.OK()
+      || !original.OK() || !equivalent.OK())
+    return false;
+  return true;
+}
+
+bool
+direct_polyhedron_grid_equality_matches_independent_interval_and_coset_models() {
+  return componentwise_equality_geometry_and_lattice_matrix<Poly_Grid_Direct>();
+}
+
+bool
+direct_polyhedron_grid_equality_survives_cache_and_value_histories() {
+  return equality_survives_caching_transfers_and_dimension_changes<Poly_Grid_Direct>();
+}
+
+bool
+direct_grid_polyhedron_equality_matches_independent_interval_and_coset_models() {
+  return componentwise_equality_geometry_and_lattice_matrix<Grid_Poly_Direct>();
+}
+
+bool
+direct_grid_polyhedron_equality_survives_cache_and_value_histories() {
+  return equality_survives_caching_transfers_and_dimension_changes<Grid_Poly_Direct>();
+}
+
+bool
+smash_polyhedron_grid_equality_matches_independent_interval_and_coset_models() {
+  return componentwise_equality_geometry_and_lattice_matrix<Poly_Grid_Smash>();
+}
+
+bool
+smash_polyhedron_grid_equality_survives_cache_and_value_histories() {
+  return equality_survives_caching_transfers_and_dimension_changes<Poly_Grid_Smash>();
+}
+
+bool
+smash_grid_polyhedron_equality_matches_independent_interval_and_coset_models() {
+  return componentwise_equality_geometry_and_lattice_matrix<Grid_Poly_Smash>();
+}
+
+bool
+smash_grid_polyhedron_equality_survives_cache_and_value_histories() {
+  return equality_survives_caching_transfers_and_dimension_changes<Grid_Poly_Smash>();
+}
+
+bool
+constraints_polyhedron_grid_equality_matches_independent_interval_and_coset_models() {
+  return componentwise_equality_geometry_and_lattice_matrix<Poly_Grid_Constraints>();
+}
+
+bool
+constraints_polyhedron_grid_equality_survives_cache_and_value_histories() {
+  return equality_survives_caching_transfers_and_dimension_changes<Poly_Grid_Constraints>();
+}
+
+bool
+constraints_grid_polyhedron_equality_matches_independent_interval_and_coset_models() {
+  return componentwise_equality_geometry_and_lattice_matrix<Grid_Poly_Constraints>();
+}
+
+bool
+constraints_grid_polyhedron_equality_survives_cache_and_value_histories() {
+  return equality_survives_caching_transfers_and_dimension_changes<Grid_Poly_Constraints>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -272,4 +458,16 @@ BEGIN_MAIN
   DO_TEST(constraints_containment_and_strictness_match_interval_and_divisibility_oracles);
   DO_TEST(smash_containment_survives_unconstraining_and_cached_value_transfers);
   DO_TEST(constraints_containment_survives_unconstraining_and_cached_value_transfers);
+  DO_TEST(direct_polyhedron_grid_equality_matches_independent_interval_and_coset_models);
+  DO_TEST(direct_polyhedron_grid_equality_survives_cache_and_value_histories);
+  DO_TEST(direct_grid_polyhedron_equality_matches_independent_interval_and_coset_models);
+  DO_TEST(direct_grid_polyhedron_equality_survives_cache_and_value_histories);
+  DO_TEST(smash_polyhedron_grid_equality_matches_independent_interval_and_coset_models);
+  DO_TEST(smash_polyhedron_grid_equality_survives_cache_and_value_histories);
+  DO_TEST(smash_grid_polyhedron_equality_matches_independent_interval_and_coset_models);
+  DO_TEST(smash_grid_polyhedron_equality_survives_cache_and_value_histories);
+  DO_TEST(constraints_polyhedron_grid_equality_matches_independent_interval_and_coset_models);
+  DO_TEST(constraints_polyhedron_grid_equality_survives_cache_and_value_histories);
+  DO_TEST(constraints_grid_polyhedron_equality_matches_independent_interval_and_coset_models);
+  DO_TEST(constraints_grid_polyhedron_equality_survives_cache_and_value_histories);
 END_MAIN
