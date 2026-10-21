@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <sstream>
+#include <limits>
 
 namespace {
 
@@ -1160,6 +1162,170 @@ negative_high_index_coefficient_normalizes_half_integral_difference() {
 
 } // namespace
 
+
+namespace {
+
+enum Native_Strip_Query {
+  NATIVE_STRIP_ENDPOINTS,
+  NATIVE_STRIP_SHIFTED_PHASE,
+  NATIVE_STRIP_GAP,
+  NATIVE_STRIP_SINGLE_LAYER,
+  NATIVE_STRIP_ROUNDTRIP_PERMUTATION,
+  NATIVE_STRIP_LATE_EMPTY
+};
+
+// In exact arithmetic q=sign*large+fixed has image [4k,5k] and
+// sign*large>=-7k. With k=2^(emax-4), the cached bounds 14k and -4k
+// are finite but their certificate subtraction 18k overflows. The same
+// model at significand scale supplies an ordinary finite control.
+template <typename Raw>
+bool
+native_strip_query_history(Native_Strip_Query kind) {
+#if PPL_GMP_INTEGERS
+  for (bool near_limit : {false, true}) {
+    const int exponent = near_limit
+      ? std::numeric_limits<Raw>::max_exponent - 4
+      : std::numeric_limits<Raw>::digits + 2;
+    Coefficient k = 1;
+    mul_2exp_assign(k, k, exponent);
+    for (unsigned axis = 0; axis != 2; ++axis) {
+      const Variable large(axis), fixed(1 - axis);
+      for (int sign : {-1, 1}) {
+        const Linear_Expression q(sign*large + fixed);
+        Constraint_System rows;
+        rows.insert(sign*large >= -7*k);
+        rows.insert(q >= 4*k);
+        rows.insert(q <= (kind == NATIVE_STRIP_SINGLE_LAYER ? 4*k : 5*k));
+        for (int query_sign : {-1, 1}) {
+          const Linear_Expression expression(query_sign*q);
+          Octagonal_Shape<Raw> actual(rows);
+          Congruence query = (expression %= 0) / k;
+          Poly_Con_Relation expected = Poly_Con_Relation::strictly_intersects();
+          if (kind == NATIVE_STRIP_SHIFTED_PHASE) {
+            // Every interval of length k contains the shifted layer k/2+kZ.
+            query = (2*expression %= k) / (2*k);
+          }
+          else if (kind == NATIVE_STRIP_GAP) {
+            // Neither [4k,5k] nor [-5k,-4k] meets 2k+4kZ.
+            query = (expression %= 2*k) / (4*k);
+            expected = Poly_Con_Relation::is_disjoint();
+          }
+          else if (kind == NATIVE_STRIP_SINGLE_LAYER) {
+            expected = Poly_Con_Relation::is_included()
+              && Poly_Con_Relation::saturates();
+          }
+          else if (kind == NATIVE_STRIP_LATE_EMPTY) {
+            // Do not ask is_empty first: the public relation query must
+            // discover this explicit contradictory strip itself.
+            actual.add_constraint(q <= 3*k);
+            expected = Poly_Con_Relation::is_included()
+              && Poly_Con_Relation::is_disjoint()
+              && Poly_Con_Relation::saturates();
+          }
+          const Poly_Con_Relation result = actual.relation_with(query);
+          if (result != expected || !actual.OK()) {
+            nout << "native strip: kind=" << kind << " axis=" << axis
+                 << " sign=" << sign << " query_sign=" << query_sign
+                 << " near_limit=" << near_limit << '\n';
+            return false;
+          }
+          if (kind == NATIVE_STRIP_LATE_EMPTY) {
+            if (!C_Polyhedron(actual.constraints()).is_empty()) {
+              return false;
+            }
+          }
+          else if (C_Polyhedron(actual.constraints()) != C_Polyhedron(rows)) {
+            return false;
+          }
+          if (kind == NATIVE_STRIP_SINGLE_LAYER) {
+            const Congruence excluded = (2*expression %= k) / (2*k);
+            if (actual.relation_with(excluded)
+                != Poly_Con_Relation::is_disjoint()) {
+              return false;
+            }
+          }
+          if (kind == NATIVE_STRIP_ROUNDTRIP_PERMUTATION) {
+            const Octagonal_Shape<Raw> saved(actual);
+            Partial_Function permutation;
+            permutation.insert(0, 1);
+            permutation.insert(1, 0);
+            actual.map_space_dimensions(permutation);
+            const Linear_Expression permuted_q(sign*fixed + large);
+            Constraint_System permuted_rows;
+            permuted_rows.insert(sign*fixed >= -7*k);
+            permuted_rows.insert(permuted_q >= 4*k);
+            permuted_rows.insert(permuted_q <= 5*k);
+            std::ostringstream dump;
+            actual.ascii_dump(dump);
+            Octagonal_Shape<Raw> loaded;
+            std::istringstream input(dump.str());
+            if (!loaded.ascii_load(input)
+                || loaded.relation_with((query_sign*permuted_q %= 0) / k)
+                     != expected
+                || !loaded.OK()
+                || C_Polyhedron(loaded.constraints())
+                     != C_Polyhedron(permuted_rows)
+                || C_Polyhedron(saved.constraints()) != C_Polyhedron(rows)) {
+              return false;
+            }
+          }
+        }
+      }
+    }
+  }
+#else
+  (void) kind;
+#endif
+  return true;
+}
+
+bool
+native_strip_all_formats(Native_Strip_Query kind) {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = native_strip_query_history<float>(kind) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = native_strip_query_history<double>(kind) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = native_strip_query_history<long double>(kind) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+bool
+native_coupled_strips_keep_exact_congruence_endpoints_after_certificate_overflow() {
+  return native_strip_all_formats(NATIVE_STRIP_ENDPOINTS);
+}
+
+bool
+native_translated_strips_preserve_the_congruence_phase() {
+  return native_strip_all_formats(NATIVE_STRIP_SHIFTED_PHASE);
+}
+
+bool
+native_coupled_strips_reject_layers_beyond_both_closed_endpoints() {
+  return native_strip_all_formats(NATIVE_STRIP_GAP);
+}
+
+bool
+native_coupled_singletons_saturate_only_their_affine_layer() {
+  return native_strip_all_formats(NATIVE_STRIP_SINGLE_LAYER);
+}
+
+bool
+native_coupled_queries_preserve_roundtrips_and_axis_permutations() {
+  return native_strip_all_formats(NATIVE_STRIP_ROUNDTRIP_PERMUTATION);
+}
+
+bool
+native_coupled_congruence_queries_discover_late_empty_intersections() {
+  return native_strip_all_formats(NATIVE_STRIP_LATE_EMPTY);
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(positive_weighted_sum_implies_attained_lower_bound);
   DO_TEST(positive_weighted_sum_excludes_zero_equality);
@@ -1190,4 +1356,10 @@ BEGIN_MAIN
   DO_TEST(unbounded_and_half_sum_objectives_require_exact_global_feasibility);
   DO_TEST(integer_storage_congruence_relations_survive_public_mutations);
   DO_TEST(negative_high_index_coefficient_normalizes_half_integral_difference);
+  DO_TEST(native_coupled_strips_keep_exact_congruence_endpoints_after_certificate_overflow);
+  DO_TEST(native_translated_strips_preserve_the_congruence_phase);
+  DO_TEST(native_coupled_strips_reject_layers_beyond_both_closed_endpoints);
+  DO_TEST(native_coupled_singletons_saturate_only_their_affine_layer);
+  DO_TEST(native_coupled_queries_preserve_roundtrips_and_axis_permutations);
+  DO_TEST(native_coupled_congruence_queries_discover_late_empty_intersections);
 END_MAIN
