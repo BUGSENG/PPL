@@ -20,6 +20,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <algorithm>
+#include <stdexcept>
+#include <vector>
 
 namespace {
 
@@ -456,6 +459,267 @@ bool congruence_queries_discover_latent_empty_grids_and_preserve_rejection_input
 }
 } // namespace
 
+namespace {
+
+struct Scalar_Image_Row {
+  enum Kind { POINT, PARAMETER, LINE } kind;
+  int a;
+  int b;
+  int divisor;
+};
+
+struct Scalar_Image_Query {
+  int a;
+  int b;
+  int constant;
+  int modulus;
+};
+
+// Compute the complete affine image from literal rational generators.  This
+// oracle does not use a Grid conversion, minimized representation or query.
+Poly_Con_Relation
+literal_scalar_image_relation(const std::vector<Scalar_Image_Row>& rows,
+                              const Scalar_Image_Query& query) {
+  mpq_class origin;
+  bool found_point = false;
+  std::vector<mpq_class> directions;
+  for (const Scalar_Image_Row& row : rows) {
+    mpq_class value(query.a * row.a + query.b * row.b, row.divisor);
+    value.canonicalize();
+    if (row.kind == Scalar_Image_Row::LINE) {
+      if (value != 0) {
+        return Poly_Con_Relation::strictly_intersects();
+      }
+    }
+    else if (row.kind == Scalar_Image_Row::PARAMETER) {
+      directions.push_back(value);
+    }
+    else if (found_point) {
+      directions.push_back(value + query.constant - origin);
+    }
+    else {
+      origin = value + query.constant;
+      found_point = true;
+    }
+  }
+  // Every model below contains at least one supporting point.
+  if (!found_point) {
+    throw std::logic_error("scalar-image model has no point");
+  }
+  mpz_class scale = origin.get_den();
+  for (const mpq_class& direction : directions) {
+    mpz_lcm(scale.get_mpz_t(), scale.get_mpz_t(),
+            direction.get_den().get_mpz_t());
+  }
+  const mpq_class scaled_origin = origin * scale;
+  const mpz_class residue = scaled_origin.get_num();
+  mpz_class period = 0;
+  for (const mpq_class& direction : directions) {
+    const mpq_class scaled_direction = direction * scale;
+    mpz_gcd(period.get_mpz_t(), period.get_mpz_t(),
+            scaled_direction.get_num().get_mpz_t());
+  }
+  if (query.modulus == 0) {
+    if (period == 0) {
+      return residue == 0
+        ? Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates()
+        : Poly_Con_Relation::is_disjoint();
+    }
+    return residue % period == 0
+      ? Poly_Con_Relation::strictly_intersects()
+      : Poly_Con_Relation::is_disjoint();
+  }
+  const mpz_class modulus = query.modulus * scale;
+  if (residue % modulus == 0 && period % modulus == 0) {
+    return Poly_Con_Relation::is_included();
+  }
+  mpz_class intersection_period;
+  mpz_gcd(intersection_period.get_mpz_t(), period.get_mpz_t(),
+          modulus.get_mpz_t());
+  return residue % intersection_period == 0
+    ? Poly_Con_Relation::strictly_intersects()
+    : Poly_Con_Relation::is_disjoint();
+}
+
+bool
+check_scalar_image_orders_and_histories(
+    const std::vector<Scalar_Image_Row>& rows,
+    const std::vector<Scalar_Image_Query>& queries) {
+  const Variable A(0), B(1);
+  std::vector<unsigned> order;
+  for (unsigned i = 0; i != rows.size(); ++i) {
+    order.push_back(i);
+  }
+  do {
+    for (Representation representation : {DENSE, SPARSE}) {
+      for (unsigned history = 0; history != 4; ++history) {
+        for (const Scalar_Image_Query& query : queries) {
+          Grid_Generator_System generators;
+          for (unsigned index : order) {
+            const Scalar_Image_Row& row = rows.at(index);
+            Linear_Expression expression(row.a * A + row.b * B);
+            expression.set_space_dimension(2);
+            expression.set_representation(representation);
+            if (row.kind == Scalar_Image_Row::POINT) {
+              generators.insert(grid_point(expression, row.divisor));
+            }
+            else if (row.kind == Scalar_Image_Row::PARAMETER) {
+              generators.insert(parameter(expression, row.divisor));
+            }
+            else {
+              generators.insert(grid_line(expression));
+            }
+          }
+          Grid input(generators);
+          if (history == 1) {
+            input.congruences();
+          }
+          else if (history == 2) {
+            input.minimized_congruences();
+          }
+          else if (history == 3) {
+            input.minimized_grid_generators();
+          }
+          const Grid saved(input);
+          Linear_Expression expression(query.a * A + query.b * B
+                                       + query.constant);
+          expression.set_space_dimension(2);
+          expression.set_representation(representation);
+          const Congruence congruence = (expression %= 0) / query.modulus;
+          const Poly_Con_Relation expected
+            = literal_scalar_image_relation(rows, query);
+          const Poly_Con_Relation actual = input.relation_with(congruence);
+          if (actual != expected) {
+            nout << "scalar-image mismatch: order=";
+            for (unsigned index : order) {
+              nout << index << ' ';
+            }
+            nout << "representation=" << representation
+                 << ", history=" << history << ", query=("
+                 << query.a << ',' << query.b << ',' << query.constant
+                 << "; modulus=" << query.modulus << ")\n"
+                 << "actual=";
+            actual.ascii_dump(nout);
+            nout << ", expected=";
+            expected.ascii_dump(nout);
+            nout << '\n';
+            return false;
+          }
+          // Comparison is deliberately last: it may minimize a representation,
+          // and each next query starts again from a fresh generator system.
+          if (!input.OK() || input != saved) {
+            return false;
+          }
+        }
+      }
+    }
+  } while (std::next_permutation(order.begin(), order.end()));
+  return true;
+}
+
+std::vector<Scalar_Image_Query>
+one_axis_scalar_queries() {
+  return {{1, 0, 0, 0}, {1, 0, -1, 0}, {1, 0, 0, 1},
+          {1, 0, 0, 2}, {1, 0, -1, 2}, {1, 0, 0, 3},
+          {1, 0, -1, 3}, {-2, 0, 1, 3}, {2, 0, -1, 0},
+          {2, 0, -1, 3}, {0, 0, 0, 0}, {0, 0, 1, 0}};
+}
+
+bool
+prefix_parameters_preserve_strict_congruence_intersection() {
+  return check_scalar_image_orders_and_histories(
+    {{Scalar_Image_Row::PARAMETER, 2, 0, 1},
+     {Scalar_Image_Row::POINT, 1, 0, 1}}, {{1, 0, 0, 3}});
+}
+
+bool
+rational_supporting_points_scale_the_congruence_modulus() {
+  return check_scalar_image_orders_and_histories(
+    {{Scalar_Image_Row::POINT, 1, 0, 2}}, one_axis_scalar_queries());
+}
+
+bool
+rational_parameter_cosets_use_common_numerator_units() {
+  return check_scalar_image_orders_and_histories(
+    {{Scalar_Image_Row::PARAMETER, 2, 0, 3},
+     {Scalar_Image_Row::POINT, 1, 0, 2}}, one_axis_scalar_queries());
+}
+
+bool
+prefix_parameters_can_reach_a_nonzero_supporting_point_equality() {
+  return check_scalar_image_orders_and_histories(
+    {{Scalar_Image_Row::PARAMETER, 2, 0, 1},
+     {Scalar_Image_Row::POINT, 4, 0, 1}}, one_axis_scalar_queries());
+}
+
+bool
+odd_equality_cosets_remain_disjoint_in_every_generator_order() {
+  return check_scalar_image_orders_and_histories(
+    {{Scalar_Image_Row::PARAMETER, 2, 0, 1},
+     {Scalar_Image_Row::POINT, 1, 0, 1}}, one_axis_scalar_queries());
+}
+
+bool
+rational_point_differences_contribute_integer_periods() {
+  return check_scalar_image_orders_and_histories(
+    {{Scalar_Image_Row::PARAMETER, 4, 0, 3},
+     {Scalar_Image_Row::POINT, 1, 0, 2},
+     {Scalar_Image_Row::POINT, 5, 0, 6}}, one_axis_scalar_queries());
+}
+
+bool
+coprime_prefix_parameters_meet_all_integer_residue_classes() {
+  return check_scalar_image_orders_and_histories(
+    {{Scalar_Image_Row::PARAMETER, 2, 0, 1},
+     {Scalar_Image_Row::PARAMETER, 3, 0, 1},
+     {Scalar_Image_Row::POINT, 1, 0, 1}}, one_axis_scalar_queries());
+}
+
+bool
+coarse_congruences_include_all_translates_of_the_supporting_point() {
+  return check_scalar_image_orders_and_histories(
+    {{Scalar_Image_Row::PARAMETER, 6, 0, 1},
+     {Scalar_Image_Row::POINT, 3, 0, 1}}, one_axis_scalar_queries());
+}
+
+bool
+proper_coset_relations_preserve_shifted_disjointness() {
+  return check_scalar_image_orders_and_histories(
+    {{Scalar_Image_Row::PARAMETER, 6, 0, 1},
+     {Scalar_Image_Row::POINT, 1, 0, 1}}, one_axis_scalar_queries());
+}
+
+bool
+transverse_real_lines_force_strict_modular_and_equality_intersection() {
+  return check_scalar_image_orders_and_histories(
+    {{Scalar_Image_Row::LINE, 1, 0, 1},
+     {Scalar_Image_Row::PARAMETER, 0, 2, 1},
+     {Scalar_Image_Row::POINT, 1, 1, 2}},
+    {{1, 0, 0, 0}, {1, 0, 0, 3}, {-1, 2, -1, 5},
+     {0, 1, 0, 1}, {0, 2, -1, 4}, {0, 2, -1, 0}});
+}
+
+bool
+orthogonal_real_lines_preserve_discrete_rational_residue_questions() {
+  return check_scalar_image_orders_and_histories(
+    {{Scalar_Image_Row::LINE, 0, 1, 1},
+     {Scalar_Image_Row::PARAMETER, 2, 0, 3},
+     {Scalar_Image_Row::POINT, 1, 0, 2}}, one_axis_scalar_queries());
+}
+
+bool
+coupled_rational_generators_classify_normal_and_transverse_queries() {
+  return check_scalar_image_orders_and_histories(
+    {{Scalar_Image_Row::PARAMETER, 2, 1, 3},
+     {Scalar_Image_Row::POINT, 1, -1, 2},
+     {Scalar_Image_Row::POINT, 5, 1, 6},
+     {Scalar_Image_Row::LINE, 1, -2, 1}},
+    {{2, 1, 0, 0}, {2, 1, 0, 1}, {2, 1, -1, 2},
+     {-2, -1, 1, 3}, {1, 0, 0, 0}, {1, 0, -1, 5}});
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(point_is_disjoint_from_wrong_congruence_residue);
   DO_TEST(periodic_parameter_grid_is_included_in_coarser_congruence);
@@ -481,4 +745,16 @@ BEGIN_MAIN
   DO_TEST(coprime_parameter_images_meet_every_residue_but_not_every_sublattice);
   DO_TEST(a_released_real_direction_changes_periodic_residues_to_strict_intersections);
   DO_TEST(congruence_queries_discover_latent_empty_grids_and_preserve_rejection_inputs);
+  DO_TEST(prefix_parameters_preserve_strict_congruence_intersection);
+  DO_TEST(rational_supporting_points_scale_the_congruence_modulus);
+  DO_TEST(rational_parameter_cosets_use_common_numerator_units);
+  DO_TEST(prefix_parameters_can_reach_a_nonzero_supporting_point_equality);
+  DO_TEST(odd_equality_cosets_remain_disjoint_in_every_generator_order);
+  DO_TEST(rational_point_differences_contribute_integer_periods);
+  DO_TEST(coprime_prefix_parameters_meet_all_integer_residue_classes);
+  DO_TEST(coarse_congruences_include_all_translates_of_the_supporting_point);
+  DO_TEST(proper_coset_relations_preserve_shifted_disjointness);
+  DO_TEST(transverse_real_lines_force_strict_modular_and_equality_intersection);
+  DO_TEST(orthogonal_real_lines_preserve_discrete_rational_residue_questions);
+  DO_TEST(coupled_rational_generators_classify_normal_and_transverse_queries);
 END_MAIN

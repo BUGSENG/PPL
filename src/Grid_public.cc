@@ -430,10 +430,18 @@ PPL::Grid::relation_with(const Congruence& cg) const {
   PPL_DIRTY_TEMP_COEFFICIENT(sp);
 
   bool known_to_intersect = false;
+  bool divisor_initialized = false;
+  bool parameter_precedes_point = false;
 
   for (Grid_Generator_System::const_iterator i = gen_sys.begin(),
          i_end = gen_sys.end(); i != i_end; ++i) {
     const Grid_Generator& g = *i;
+    if (!divisor_initialized && !g.is_line()) {
+      // Points and parameters share a divisor.  Use their common numerator
+      // units for both scalar products and the congruence modulus.
+      div *= g.divisor();
+      divisor_initialized = true;
+    }
     Scalar_Products::assign(sp, cg, g);
 
     switch (g.type()) {
@@ -441,6 +449,14 @@ PPL::Grid::relation_with(const Congruence& cg) const {
     case Grid_Generator::POINT:
       if (cg.is_proper_congruence()) {
         sp %= div;
+      }
+      if (parameter_precedes_point) {
+        parameter_precedes_point = false;
+        if (sp == 0 || (cg.is_equality() && sp % div == 0)) {
+          // Earlier nonzero parameters preclude inclusion, but their subgroup
+          // contains a translation of this first point that satisfies cg.
+          return Poly_Con_Relation::strictly_intersects();
+        }
       }
       if (sp == 0) {
         // The point satisfies the congruence.
@@ -483,7 +499,7 @@ PPL::Grid::relation_with(const Congruence& cg) const {
 
     case Grid_Generator::PARAMETER:
       if (cg.is_proper_congruence()) {
-        sp %= (div * g.divisor());
+        sp %= div;
       }
       if (sp == 0) {
         // Parameter g satisfies the cg so the relation depends
@@ -494,6 +510,9 @@ PPL::Grid::relation_with(const Congruence& cg) const {
         // At least one point satisfies cg.  However, the sum of such
         // a point and the parameter g fails to satisfy cg (due to g).
         return Poly_Con_Relation::strictly_intersects();
+      }
+      if (point_sp == 0) {
+        parameter_precedes_point = true;
       }
       // Find the GCD between sp and the previous GCD.
       gcd_assign(div, div, sp);
