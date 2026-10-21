@@ -1173,6 +1173,16 @@ as well as the callee counters, before adding duplicate numerical tests. Keep
 the original DA coordinates and denominators in the report.
 
 
+Some symbolic row-loader checks are constrained by their token producers.
+Constraint::ascii_load() selects equality exactly for the "=" token; its
+other accepted tokens select inequality. The later EQUALITY-case rejection
+of a token different from "=" therefore has no route in that call sequence.
+Generator::ascii_load() likewise selects a line exactly for "L", excluding
+its later LINE-case rejection of a different token. Topology conversion
+does not change either kind flag. These narrow producer proofs do not
+exclude unknown-token rejection, topology handling or other malformed-input
+paths. Keep those distinctions in the raw coverage classification.
+
 Constructor initializers can also produce more than one source coordinate
 for a single emitted constructor identity.  Check the actual mappings and
 declaration before interpreting each cold coordinate as another untouched
