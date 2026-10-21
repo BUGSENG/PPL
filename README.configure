@@ -1203,6 +1203,28 @@ does not change either kind flag. These narrow producer proofs do not
 exclude unknown-token rejection, topology handling or other malformed-input
 paths. Keep those distinctions in the raw coverage classification.
 
+Grid::simplify_using_context_assign() has a related end-of-loop invariant.
+Its non-redundant congruence list is nonempty whenever the selection loop
+is entered. Starting from the context, adding all those congruences gives
+exactly the original intersection: the omitted congruences are already
+implied by the context. At the latest, the final insertion therefore makes
+w empty when the target intersection is empty, or makes w included in the
+target when it is nonempty. The loop returns at that insertion. Its normal
+end condition cannot become false on valid input. This does not exclude
+earlier insertions, the empty/nonempty distinction or the generator-ranking
+decisions, which need their own outcome tests.
+
+Floating-point coverage tests must respect the library's rounding-mode
+contract. After changing the hardware mode, call set_rounding_for_PPL()
+before using PPL abstractions based on floating-point numbers, as required
+by Init_defs.hh. Save and restore the complete environment around the test.
+The round_direct() predicate compares Rounding_Dir encodings; it does not
+query the current hardware mode. In particular, ROUND_DIRECT is ROUND_UP,
+so changing fesetround() cannot select a round_direct(ROUND_DOWN) outcome.
+Do not treat failures caused by violating the floating-point environment
+precondition as evidence for a library repair. Keep such cold mapping
+outcomes in the raw reports and classify the precise fixed predicate.
+
 Constructor initializers can also produce more than one source coordinate
 for a single emitted constructor identity.  Check the actual mappings and
 declaration before interpreting each cold coordinate as another untouched
