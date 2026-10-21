@@ -220,6 +220,103 @@ negative_difference_conflict_constrains_even_unmentioned_coordinates() {
   return ok;
 }
 
+
+// A proper signed binary halfspace restricts each named coordinate when
+// the other is fixed. Unmentioned coordinates remain independent.
+template <typename Raw>
+bool
+binary_coordinate_dependency_history(unsigned history) {
+  for (dimension_type dimension : {dimension_type(3), dimension_type(5)}) {
+    for (dimension_type low : {dimension_type(0), dimension - 2}) {
+      const Variable A(low), B(dimension - 1);
+      for (int first : {-1, 1}) {
+        for (int second : {-1, 1}) {
+          Octagonal_Shape<Raw> actual(dimension);
+          actual.add_constraint(first*A + second*B <= 3);
+          if (history == 2)
+            actual.add_constraint(A == 0);
+          if (history == 3) {
+            actual.add_constraint(first*A + second*B >= 4);
+            // Query a free coordinate first: the query must discover that
+            // the entire shape is empty before caching its answer.
+            for (dimension_type i = 0; i != dimension; ++i)
+              if (i != A.id() && i != B.id()
+                  && !actual.constrains(Variable(i)))
+                return false;
+          }
+          if (history == 1 || history == 2)
+            actual.unconstrain(A);
+          for (dimension_type i = 0; i != dimension; ++i) {
+            const bool expected = history == 3 || (history == 2 ? i == B.id()
+              : history == 1 ? false : i == A.id() || i == B.id());
+            if (actual.constrains(Variable(i)) != expected
+                || actual.constrains(Variable(i)) != expected)
+              return false;
+          }
+          if (history == 0) {
+            Partial_Function swap;
+            for (dimension_type i = 0; i != dimension; ++i)
+              swap.insert(i, dimension - 1 - i);
+            actual.map_space_dimensions(swap);
+            for (dimension_type i = 0; i != dimension; ++i) {
+              const bool expected = i == dimension - 1 - A.id()
+                || i == dimension - 1 - B.id();
+              if (actual.constrains(Variable(i)) != expected)
+                return false;
+            }
+          }
+          if (!actual.OK())
+            return false;
+          if (history == 3) {
+            actual = Octagonal_Shape<Raw>(dimension);
+            if (actual.is_empty())
+              return false;
+            for (dimension_type i = 0; i != dimension; ++i)
+              if (actual.constrains(Variable(i)))
+                return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool binary_dependency_supported_types([[maybe_unused]] unsigned history) {
+  bool ok = binary_coordinate_dependency_history<mpq_class>(history)
+    && binary_coordinate_dependency_history<mpz_class>(history);
+#if PPL_SUPPORTED_FLOAT
+  ok = binary_coordinate_dependency_history<float>(history) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = binary_coordinate_dependency_history<double>(history) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = binary_coordinate_dependency_history<long double>(history) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+bool
+one_sided_binary_dependencies_follow_signed_coordinate_permutations() {
+  return binary_dependency_supported_types(0);
+}
+
+bool
+forgetting_one_axis_of_a_single_binary_halfspace_frees_both_axes() {
+  return binary_dependency_supported_types(1);
+}
+
+bool
+forgetting_a_fixed_axis_keeps_the_implied_bound_on_the_other_axis() {
+  return binary_dependency_supported_types(2);
+}
+
+bool
+binary_conflicts_constrain_free_axes_until_assignment_restores_the_universe() {
+  return binary_dependency_supported_types(3);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -231,4 +328,8 @@ BEGIN_MAIN
   DO_TEST(difference_constraint_makes_the_second_coordinate_constrained);
   DO_TEST(positive_difference_conflict_constrains_even_unmentioned_coordinates);
   DO_TEST(negative_difference_conflict_constrains_even_unmentioned_coordinates);
+  DO_TEST(one_sided_binary_dependencies_follow_signed_coordinate_permutations);
+  DO_TEST(forgetting_one_axis_of_a_single_binary_halfspace_frees_both_axes);
+  DO_TEST(forgetting_a_fixed_axis_keeps_the_implied_bound_on_the_other_axis);
+  DO_TEST(binary_conflicts_constrain_free_axes_until_assignment_restores_the_universe);
 END_MAIN
