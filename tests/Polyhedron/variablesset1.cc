@@ -20,6 +20,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <vector>
+#include <string>
+#include <sstream>
 #include <array>
 #include <set>
 
@@ -250,6 +253,138 @@ variable_ordered_set_deduplicates_and_retains_extremes() {
 
 } // namespace
 
+namespace {
+
+std::string
+literal_variables_frame(const std::vector<unsigned>& indices,
+                        const std::string& whitespace = " ") {
+  std::ostringstream out;
+  out << "variables(" << whitespace << indices.size() << whitespace << ')';
+  for (unsigned index : indices) out << whitespace << index;
+  return out.str();
+}
+
+bool
+literal_variables_payload(const Variables_Set& result,
+                          const std::vector<unsigned>& indices) {
+  if (!result.OK() || result.size() != indices.size()) return false;
+  auto actual = result.begin();
+  for (unsigned expected : indices) {
+    if (actual == result.end() || *actual != expected) return false;
+    ++actual;
+  }
+  return actual == result.end()
+    && result.space_dimension() == (indices.empty() ? 0 : indices.back()+1);
+}
+
+bool
+valid_variables_frame(const std::vector<unsigned>& indices,
+                      const std::string& whitespace) {
+  const std::string frame = literal_variables_frame(indices, whitespace);
+  Variables_Set receiver(Variable(23));
+  std::istringstream input(frame + " FRAME");
+  std::string sentinel;
+  if (!receiver.ascii_load(input) || !literal_variables_payload(receiver, indices)
+      || !(input >> sentinel) || sentinel != "FRAME") return false;
+  std::ostringstream dumped;
+  receiver.ascii_dump(dumped);
+  Variables_Set copied;
+  std::istringstream second(dumped.str() + " FRAME");
+  return copied.ascii_load(second) && literal_variables_payload(copied, indices)
+    && (second >> sentinel) && sentinel == "FRAME";
+}
+
+bool
+empty_variable_set_machine_frames_replace_a_nonempty_receiver() {
+  for (const std::string& whitespace : {std::string(" "), std::string("\n"),
+                                        std::string("\t \n")}) {
+    if (!valid_variables_frame({}, whitespace)) return false;
+  }
+  return true;
+}
+
+bool
+sparse_variable_set_machine_frames_preserve_literal_indices_and_framing() {
+  for (const std::vector<unsigned>& indices : {
+         std::vector<unsigned>{0}, {3}, {0, 1}, {0, 3, 17}, {2, 5, 9, 23}}) {
+    for (const std::string& whitespace : {std::string(" "), std::string("\n"),
+                                          std::string("\t \n")}) {
+      if (!valid_variables_frame(indices, whitespace)) return false;
+    }
+  }
+  return true;
+}
+
+bool
+variable_set_machine_input_rejects_wrong_opening_markers() {
+  for (const std::string& marker : std::vector<std::string>{"variable(", "Variables(", "variables",
+                                   "(", "size"}) {
+    for (unsigned count : {0U, 1U, 3U}) {
+      Variables_Set rejected;
+      std::istringstream input(marker + " " + std::to_string(count)
+                               + " ) 0 3 17");
+      if (rejected.ascii_load(input)) return false;
+    }
+  }
+  return true;
+}
+
+bool
+variable_set_machine_input_rejects_wrong_count_closers() {
+  for (const std::string& closer : std::vector<std::string>{"]", "}", "(", "variables(", "end"}) {
+    for (unsigned count : {0U, 1U, 3U}) {
+      Variables_Set rejected;
+      std::istringstream input("variables( " + std::to_string(count)
+                               + " " + closer + " 0 3 17");
+      if (rejected.ascii_load(input)) return false;
+    }
+  }
+  return true;
+}
+
+bool
+variable_set_machine_input_rejects_all_bounded_truncated_frames() {
+  for (const std::vector<unsigned>& indices : {
+         std::vector<unsigned>{}, {0}, {0, 3, 17}, {2, 5, 9, 23}}) {
+    std::istringstream tokenizer(literal_variables_frame(indices));
+    std::vector<std::string> tokens;
+    for (std::string token; tokenizer >> token; ) tokens.push_back(token);
+    std::string prefix;
+    for (const std::string& token : tokens) {
+      Variables_Set rejected;
+      std::istringstream input(prefix);
+      if (rejected.ascii_load(input)) return false;
+      // Failed receivers are destroyed without inspecting/resetting them.
+      prefix += token + ' ';
+    }
+  }
+  return true;
+}
+
+bool
+variable_set_machine_input_rejects_nonnumeric_counts_and_indices() {
+  for (const std::string& bad : std::vector<std::string>{"invalid", "?", "none"}) {
+    {
+      Variables_Set rejected;
+      std::istringstream input("variables( " + bad + " ) 0");
+      if (rejected.ascii_load(input)) return false;
+    }
+    for (unsigned position = 0; position != 3; ++position) {
+      std::ostringstream frame;
+      frame << "variables( 3 )";
+      for (unsigned index = 0; index != 3; ++index) {
+        frame << ' ' << (index == position ? bad : std::to_string(index));
+      }
+      Variables_Set rejected;
+      std::istringstream input(frame.str());
+      if (rejected.ascii_load(input)) return false;
+    }
+  }
+  return true;
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(variable_set_range_and_insertions_form_complete_interval);
   DO_TEST(reversed_variable_range_is_empty);
@@ -260,4 +395,10 @@ BEGIN_MAIN
   DO_TEST(variables_set_memory_swap_and_empty_history);
   DO_TEST(variable_comparisons_order_valid_index_boundaries);
   DO_TEST(variable_ordered_set_deduplicates_and_retains_extremes);
+  DO_TEST(empty_variable_set_machine_frames_replace_a_nonempty_receiver);
+  DO_TEST(sparse_variable_set_machine_frames_preserve_literal_indices_and_framing);
+  DO_TEST(variable_set_machine_input_rejects_wrong_opening_markers);
+  DO_TEST(variable_set_machine_input_rejects_wrong_count_closers);
+  DO_TEST(variable_set_machine_input_rejects_all_bounded_truncated_frames);
+  DO_TEST(variable_set_machine_input_rejects_nonnumeric_counts_and_indices);
 END_MAIN
