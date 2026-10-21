@@ -1220,6 +1220,61 @@ bool linear_form_documented_interval_composition() {
 
 }
 
+
+namespace {
+
+template <typename Interval_Type>
+bool
+reject_sparse_expression_above_form_dimension_limit() {
+  using Tested_Form = Linear_Form<Interval_Type>;
+  const dimension_type form_limit = Tested_Form::max_space_dimension();
+  const dimension_type expression_limit = Linear_Expression::max_space_dimension();
+  if (form_limit >= expression_limit) {
+    nout << "The expression limit leaves no dimension above this form limit.\n";
+    return true;
+  }
+  for (dimension_type dimension : {form_limit + 1, expression_limit}) {
+    // A sparse expression records its ambient dimension without allocating
+    // a dense coefficient vector. Both counts are valid expression sizes.
+    Linear_Expression expression(SPARSE);
+    expression.set_inhomogeneous_term(3);
+    expression.set_space_dimension(dimension);
+    bool rejected = false;
+    try {
+      const Tested_Form too_large(expression);
+      (void) too_large;
+    }
+    catch (const std::length_error&) {
+      rejected = true;
+    }
+    if (!rejected || !expression.OK()
+        || expression.space_dimension() != dimension
+        || expression.inhomogeneous_term() != 3)
+      return false;
+    // The rejected source remains usable. A small dimension must convert
+    // to the literal coefficient vector [3,2,0,0] immediately afterward.
+    expression.set_space_dimension(3);
+    expression.set_coefficient(Variable(0), 2);
+    const Tested_Form small(expression);
+    if (!small.OK() || small.space_dimension() != 3
+        || small.inhomogeneous_term() != Interval_Type(3)
+        || small.coefficient(Variable(0)) != Interval_Type(2)
+        || small.coefficient(Variable(1)) != Interval_Type(0)
+        || small.coefficient(Variable(2)) != Interval_Type(0))
+      return false;
+  }
+  return true;
+}
+
+bool
+linear_form_rejects_valid_sparse_expressions_above_its_vector_limit() {
+  return reject_sparse_expression_above_form_dimension_limit<rt_r_oc>()
+    && reject_sparse_expression_above_form_dimension_limit<Rational_Interval>()
+    && reject_sparse_expression_above_form_dimension_limit<Integer_Interval>();
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(zero_storage_and_queries);
   DO_TEST(unequal_dimension_interval_arithmetic);
@@ -1264,4 +1319,5 @@ BEGIN_MAIN
   DO_TEST(integer_interval_form_scalar_update_model);
   DO_TEST(integer_interval_qualified_swap_retains_dimensions_and_snapshots);
   DO_TEST(linear_form_documented_interval_composition);
+  DO_TEST(linear_form_rejects_valid_sparse_expressions_above_its_vector_limit);
 END_MAIN
