@@ -4331,14 +4331,14 @@ Box<ITV>::CC76_narrowing_assign(const T& y) {
     ITV& x_i = seq[i];
     const ITV& y_i = y.seq[i];
     if (!x_i.lower_is_boundary_infinity()
-        && !y_i.lower_is_boundary_infinity()
-        && x_i.lower() != y_i.lower()) {
-      x_i.lower() = y_i.lower();
+        && !y_i.lower_is_boundary_infinity()) {
+      Boundary_NS::min_assign(Boundary_NS::LOWER, x_i.lower(), x_i.info(),
+                               Boundary_NS::LOWER, y_i.lower(), y_i.info());
     }
     if (!x_i.upper_is_boundary_infinity()
-        && !y_i.upper_is_boundary_infinity()
-        && x_i.upper() != y_i.upper()) {
-      x_i.upper() = y_i.upper();
+        && !y_i.upper_is_boundary_infinity()) {
+      Boundary_NS::max_assign(Boundary_NS::UPPER, x_i.upper(), x_i.info(),
+                               Boundary_NS::UPPER, y_i.upper(), y_i.info());
     }
   }
   PPL_ASSERT(OK());

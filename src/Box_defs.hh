@@ -1465,6 +1465,10 @@ public:
     \param y
     A Box that <EM>must</EM> contain \p *this.
 
+    Where both current and previous endpoints are finite, the complete
+    previous boundary is retained, including whether it is open or closed.
+    A previous infinite endpoint leaves the current endpoint unchanged.
+
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
 
