@@ -71,9 +71,102 @@ inconsistent_octagonal_sum_bounds_give_empty_shape() {
   return ok;
 }
 
+
+// Both zero-dimensional abstract values are represented exactly by conversion;
+// a subsequent embedding must preserve whether the unique point exists.
+bool
+zero_dimensional_octagonal_conversion_preserves_the_unique_point_or_empty_set() {
+  for (Degenerate_Element kind : {UNIVERSE, EMPTY}) {
+    const TOctagonal_Shape source(0, kind);
+    const TOctagonal_Shape saved(source);
+    TBD_Shape converted(source);
+    if (converted.space_dimension() != 0
+        || converted.is_empty() != (kind == EMPTY)
+        || source != saved || !converted.OK() || !source.OK())
+      return false;
+    converted.add_space_dimensions_and_embed(3);
+    const TBD_Shape expected(3, kind);
+    if (converted != expected || !converted.OK())
+      return false;
+  }
+  return true;
+}
+
+
+
+template <typename Raw>
+bool
+signed_octagonal_triangle_conversion(unsigned history) {
+  const Variable A(0), B(1), C(2);
+  for (int sign : {-1, 1}) {
+    Constraint_System input;
+    input.insert(sign*A >= 0);
+    input.insert(sign*B >= 0);
+    input.insert(sign*A+sign*B <= 2);
+    input.insert(C == -1);
+    Octagonal_Shape<Raw> source(input);
+    if (history == 1)
+      (void) source.minimized_constraints();
+    if (history == 2) {
+      source.add_constraint(sign*A <= 1);
+      input.insert(sign*A <= 1);
+    }
+    const Octagonal_Shape<Raw> saved(source);
+    const TBD_Shape converted(source);
+    // The signed triangle's difference hull is its unary box: the two
+    // opposite corners attain both difference extremes. A<=1 clips just
+    // the corresponding unary endpoint. The fixed C contributes no new
+    // correlations beyond those unary bounds.
+    Constraint_System literal;
+    literal.insert(sign*A >= 0);
+    literal.insert(sign*A <= (history == 2 ? 1 : 2));
+    literal.insert(sign*B >= 0);
+    literal.insert(sign*B <= 2);
+    literal.insert(C == -1);
+    if (C_Polyhedron(converted.constraints()) != C_Polyhedron(literal)
+        || source != saved || !source.OK() || !converted.OK())
+      return false;
+  }
+  return true;
+}
+
+bool signed_triangle_supported_types(unsigned history) {
+  bool ok = signed_octagonal_triangle_conversion<mpq_class>(history)
+    && signed_octagonal_triangle_conversion<mpz_class>(history);
+#if PPL_SUPPORTED_FLOAT
+  ok = signed_octagonal_triangle_conversion<float>(history) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = signed_octagonal_triangle_conversion<double>(history) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = signed_octagonal_triangle_conversion<long double>(history) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+bool
+signed_octagonal_triangles_convert_to_their_literal_difference_hulls() {
+  return signed_triangle_supported_types(0);
+}
+
+bool
+minimizing_the_octagonal_source_preserves_its_difference_conversion() {
+  return signed_triangle_supported_types(1);
+}
+
+bool
+clipping_an_octagonal_source_refreshes_its_difference_conversion() {
+  return signed_triangle_supported_types(2);
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(octagonal_sum_bounds_imply_unary_difference_hull);
   DO_TEST(inconsistent_octagonal_sum_bounds_give_empty_shape);
+  DO_TEST(zero_dimensional_octagonal_conversion_preserves_the_unique_point_or_empty_set);
+  DO_TEST(signed_octagonal_triangles_convert_to_their_literal_difference_hulls);
+  DO_TEST(minimizing_the_octagonal_source_preserves_its_difference_conversion);
+  DO_TEST(clipping_an_octagonal_source_refreshes_its_difference_conversion);
 END_MAIN
