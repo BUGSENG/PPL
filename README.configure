@@ -999,15 +999,7 @@ inverse rounding handles DOWN. Their remaining save/restore fallback is
 therefore inactive for the currently supported directions. Do not manufacture
 an unsupported direction value merely to exercise that branch.
 
-A similar invariant applies to sparse exact steepest-edge MIP pricing.
-Candidate column indices come from existing working-cost entries. The
-subsequent normalization changes only separately owned denominators, leaving
-those indices and the working-cost row unchanged. The final lower_bound
-must therefore find each candidate entry; its missing-entry fallback has no
-route from a well-formed problem. Keep these raw coverage gaps visible with
-the producer and lookup argument, separately from missing numerical tests.
-
-Two other MIP branches have narrower producer explanations. The reserved
+Two MIP branches have narrow producer explanations. The reserved
 mapping entry for the inhomogeneous column is created as (0, 0), both when
 initializing a tableau and when restoring its dump. Problem-variable entries
 are appended after it; column deletion only decrements indices larger than
@@ -1025,16 +1017,6 @@ column removal rebuilds that working objective first, so the fallback for a
 zero old sign coefficient is not reached by the current phase-I producers.
 This argument does not assume that the sign coefficient stays equal to one,
 and does not establish the separate primal-basis feasibility invariant.
-
-The mixed-integer incumbent-update predicate has a separate order argument.
-For an optimized relaxation with value v and an existing incumbent b,
-maximization abandons the node when v <= b, and minimization abandons it
-when v >= b. A surviving node therefore has v > b or v < b, respectively.
-If all integer-restricted coordinates are integral, its update predicate
-must be true: either no incumbent exists, or this point strictly improves
-it. The unbounded case returns earlier. A false outcome of that predicate
-cannot be reached by choosing another feasible objective or pivot order.
-Keep this gap visible rather than inventing a contradictory incumbent.
 
 Some MC/DC gaps arise from logically dependent condition classifications.
 For a nonempty zero-dimensional BD_Shape or Octagonal_Shape, a constant
@@ -1058,14 +1040,6 @@ sign cases, the directed overflow helpers return the finite signed maximum,
 not the reversed infinite result class. Explicit infinity tokens are a
 separate producer and report exact infinity. Do not fabricate result enums
 to cover a class that those finite native input directions cannot produce.
-
-The PIP compatibility pivot helper has another producer restriction. It
-collects candidates only from rows whose constant term is strictly negative,
-and every stored candidate cost is copied from such a constant. Replacing a
-candidate preserves that sign; the later tie-breaking helper copies costs
-without changing them. Its zero-cost and opposite-sign fallbacks therefore
-have no route from the current producer. Keep those coverage gaps visible
-with this invariant instead of constructing an inconsistent private tableau.
 
 The Podelski--Rybalchenko ranking helpers constrain every retained Farkas
 multiplier to be nonnegative. Coordinate projection preserves that property.
@@ -1236,11 +1210,12 @@ different caller and must be assessed separately.
 
 In PIP compatibility pivot selection, rows enter the candidate map only
 when their constant term is negative. A saved cost is initialized from
-such a term, and every replacement also uses such a term. By induction,
-both saved and incoming costs are negative at the sign comparison. Their
-signs cannot differ. Ratio comparisons after this shortcut still require
-positive/negative/equal ordering cases; the invariant does not exclude
-those cases.
+such a term, and every replacement also uses such a term. The later
+tie-breaking helper copies costs without changing them. By induction,
+both saved and incoming costs are negative at the sign comparison. They
+cannot be zero or have different signs. Ratio comparisons after this
+shortcut still require positive/negative/equal ordering cases; the invariant
+does not exclude those cases.
 
 MIP incumbent replacement is similarly constrained by earlier pruning.
 For a finite relaxation value v and an existing incumbent b, maximization
