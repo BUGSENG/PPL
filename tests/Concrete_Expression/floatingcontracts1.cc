@@ -1232,6 +1232,92 @@ division_unbounded_sign_separated_denominators() {
   return true;
 }
 
+
+// Empty intervals remain bounded under these two empty-enabled policies.
+// Closed_Extended_Interval_Info forbids empty values and is excluded here.
+// Selection must
+// return before evaluating an empty operand's reversed endpoint pair.
+template <typename ITV>
+bool empty_multiplication_selection_for(unsigned scenario) {
+  const ITV empty(EMPTY);
+  const ITV finite = interval<ITV>(-2, 3);
+  const ITV unbounded(UNIVERSE);
+  if (!empty.OK() || !empty.is_empty() || !empty.is_bounded())
+    return false;
+  const ITV& first = scenario == 1 ? finite
+    : scenario == 3 ? unbounded : empty;
+  const ITV& second = scenario == 0 ? finite
+    : scenario == 4 ? unbounded : empty;
+  const ITV saved_first(first), saved_second(second);
+  const auto rounding = fpu_get_rounding_direction();
+  for (bool stale_choice : {false, true}) {
+    bool intervalize_first = stale_choice;
+    if (!Implementation::select_multiplication_operand(first, second,
+                                                       intervalize_first)
+        || intervalize_first != (scenario != 3)
+        || first != saved_first || second != saved_second
+        || fpu_get_rounding_direction() != rounding)
+      return false;
+  }
+  return true;
+}
+
+template <unsigned First, unsigned Last>
+bool empty_multiplication_selection_policies() {
+  using Boundary = FP_Interval::boundary_type;
+  for (unsigned scenario = First; scenario != Last; ++scenario)
+    if (!empty_multiplication_selection_for<FP_Interval>(scenario)
+        || !empty_multiplication_selection_for<
+             Interval<Boundary, Tracked_Interval_Info>>(scenario))
+      return false;
+  return true;
+}
+
+bool multiplication_selection_accepts_each_empty_operand_order() {
+  return empty_multiplication_selection_policies<0, 2>();
+}
+
+bool multiplication_selection_of_two_empty_operands_is_stable() {
+  return empty_multiplication_selection_policies<2, 3>();
+}
+
+bool multiplication_selection_keeps_empty_and_unbounded_states_distinct() {
+  return empty_multiplication_selection_policies<3, 5>();
+}
+
+template <typename ITV>
+bool exact_dyadic_multiplication_width_matrix_for() {
+  const auto rounding = fpu_get_rounding_direction();
+  for (int left_center : {-8, 0, 8})
+    for (int right_center : {-8, 0, 8})
+      for (int left_width : {0, 1, 2, 3, 7, 8, 16})
+        for (int right_width : {0, 1, 2, 3, 7, 8, 16}) {
+          const ITV left = interval<ITV>(left_center,
+                                         left_center + left_width);
+          const ITV right = interval<ITV>(right_center,
+                                          right_center + right_width);
+          const ITV saved_left(left), saved_right(right);
+          // All endpoints and half-widths are small dyadic values.  Their
+          // arithmetic is exact, so comparison reduces to integer widths.
+          bool first = left_width > right_width;
+          if (!Implementation::select_multiplication_operand(left, right, first)
+              || first != (left_width <= right_width)
+              || left != saved_left || right != saved_right
+              || fpu_get_rounding_direction() != rounding)
+            return false;
+        }
+  return true;
+}
+
+bool multiplication_selection_matches_exact_dyadic_widths_and_ties() {
+  using Boundary = FP_Interval::boundary_type;
+  return exact_dyadic_multiplication_width_matrix_for<FP_Interval>()
+    && exact_dyadic_multiplication_width_matrix_for<
+         Interval<Boundary, Closed_Extended_Interval_Info>>()
+    && exact_dyadic_multiplication_width_matrix_for<
+         Interval<Boundary, Tracked_Interval_Info>>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1268,4 +1354,8 @@ BEGIN_MAIN
   DO_TEST(reference_partial_hull_failure_recovery);
   DO_TEST(product_unbounded_information_recovery);
   DO_TEST(division_unbounded_sign_separated_denominators);
+  DO_TEST(multiplication_selection_accepts_each_empty_operand_order);
+  DO_TEST(multiplication_selection_of_two_empty_operands_is_stable);
+  DO_TEST(multiplication_selection_keeps_empty_and_unbounded_states_distinct);
+  DO_TEST(multiplication_selection_matches_exact_dyadic_widths_and_ties);
 END_MAIN
