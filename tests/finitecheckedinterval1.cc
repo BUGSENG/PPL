@@ -21,6 +21,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include "Rational_Interval.hh"
 #include "Integer_Interval.hh"
+#include <algorithm>
+#include <array>
+#include <vector>
 #include <iomanip>
 #include <initializer_list>
 #include <limits>
@@ -536,6 +539,205 @@ scalar_domain_extremes_distinguish_unbounded_exact_and_bounded_native_types() {
     && signed_scalar_extremes_match_native_limits<long long>();
 }
 
+
+// Disjoint subtraction preserves every source point in either ordering.
+bool
+rational_interval_difference_preserves_both_strictly_disjoint_orders() {
+  const Rational_Interval left = bounded(-3, -1);
+  const Rational_Interval right = bounded(2, 5);
+  Rational_Interval from_left(left), from_right(right);
+  from_left.difference_assign(right);
+  from_right.difference_assign(left);
+  return from_left.OK() && from_right.OK()
+    && from_left == left && from_right == right;
+}
+
+bool
+rational_interval_topological_closure_observes_each_finite_open_boundary() {
+  const Rational_Interval closed = bounded(-2, 3);
+  for (bool lower_open : {false, true}) {
+    for (bool upper_open : {false, true}) {
+      const Rational_Interval original = bounded(-2, 3, lower_open, upper_open);
+      if (original.is_topologically_closed() != (!lower_open && !upper_open))
+        return false;
+      Rational_Interval closure(original);
+      closure.topological_closure_assign();
+      if (!closure.OK() || closure != closed || !closure.is_topologically_closed())
+        return false;
+    }
+  }
+  return true;
+}
+
+// These models use only exact rational points and open segments. Their
+// union is the complete arrangement of the four input endpoints, so testing
+// one midpoint per segment determines every component of A minus B.
+struct Exact_Interval_Atom {
+  mpq_class lower;
+  mpq_class upper;
+  bool lower_open;
+  bool upper_open;
+};
+
+bool atom_contains(const Exact_Interval_Atom& x, const mpq_class& point) {
+  return (point > x.lower || (point == x.lower && !x.lower_open))
+    && (point < x.upper || (point == x.upper && !x.upper_open));
+}
+
+Rational_Interval exact_difference_hull(const Exact_Interval_Atom& a,
+                                       const Exact_Interval_Atom& b) {
+  std::vector<mpq_class> cuts = {a.lower, a.upper, b.lower, b.upper};
+  std::sort(cuts.begin(), cuts.end());
+  cuts.erase(std::unique(cuts.begin(), cuts.end()), cuts.end());
+  bool nonempty = false, lower_open = false, upper_open = false;
+  mpq_class lower(0), upper(0);
+  for (std::size_t i = 0; i < cuts.size(); ++i) {
+    if (atom_contains(a, cuts[i]) && !atom_contains(b, cuts[i])) {
+      if (!nonempty) {
+        lower = cuts[i];
+        lower_open = false;
+      }
+      upper = cuts[i];
+      upper_open = false;
+      nonempty = true;
+    }
+    if (i + 1 < cuts.size()) {
+      const mpq_class midpoint = (cuts[i] + cuts[i+1])/2;
+      if (atom_contains(a, midpoint) && !atom_contains(b, midpoint)) {
+        if (!nonempty) {
+          lower = cuts[i];
+          lower_open = true;
+        }
+        upper = cuts[i+1];
+        upper_open = true;
+        nonempty = true;
+      }
+    }
+  }
+  return nonempty ? bounded(lower, upper, lower_open, upper_open)
+                  : Rational_Interval(EMPTY);
+}
+
+unsigned difference_geometry(const Exact_Interval_Atom& a,
+                             const Exact_Interval_Atom& b) {
+  if (a.lower == a.upper || b.lower == b.upper)
+    return 5;
+  if (b.upper <= a.lower || b.lower >= a.upper)
+    return 0;
+  if (b.lower <= a.lower && b.upper >= a.upper)
+    return 1;
+  if (b.lower <= a.lower)
+    return 2;
+  if (b.upper >= a.upper)
+    return 3;
+  return 4;
+}
+
+bool rational_interval_difference_atom_matrix(unsigned geometry) {
+  const std::array<mpq_class, 5> cuts = {{mpq_class(-3, 2), mpq_class(-1, 2),
+                                       mpq_class(0), mpq_class(1), mpq_class(2)}};
+  std::vector<Exact_Interval_Atom> atoms;
+  for (unsigned i = 0; i < cuts.size(); ++i) {
+    for (unsigned j = i; j < cuts.size(); ++j) {
+      for (bool lower_open : {false, true}) {
+        for (bool upper_open : {false, true}) {
+          if (i == j && (lower_open || upper_open))
+            continue;
+          atoms.push_back({cuts[i], cuts[j], lower_open, upper_open});
+        }
+      }
+    }
+  }
+  unsigned cases = 0;
+  for (const Exact_Interval_Atom& a : atoms) {
+    for (const Exact_Interval_Atom& b : atoms) {
+      if (difference_geometry(a, b) != geometry)
+        continue;
+      ++cases;
+      const Rational_Interval source = bounded(a.lower, a.upper,
+                                               a.lower_open, a.upper_open);
+      const Rational_Interval removed = bounded(b.lower, b.upper,
+                                                b.lower_open, b.upper_open);
+      const Rational_Interval saved_removed(removed);
+      const Rational_Interval expected = exact_difference_hull(a, b);
+      Rational_Interval actual(source);
+      actual.difference_assign(removed);
+      if (!actual.OK() || actual != expected || removed != saved_removed) {
+        nout << "difference geometry=" << geometry << ", A=" << source
+             << ", B=" << removed << ", expected hull=" << expected
+             << ", actual=" << actual << '\n';
+        return false;
+      }
+      Rational_Interval self(source);
+      self.difference_assign(self);
+      if (!self.OK() || !self.is_empty())
+        return false;
+    }
+  }
+  return cases != 0;
+}
+
+bool rational_difference_separated_and_touching_endpoints_match_exact_atoms() {
+  return rational_interval_difference_atom_matrix(0);
+}
+bool rational_difference_covering_intervals_preserve_excluded_endpoint_points() {
+  return rational_interval_difference_atom_matrix(1);
+}
+bool rational_difference_left_cuts_complement_each_endpoint_openness() {
+  return rational_interval_difference_atom_matrix(2);
+}
+bool rational_difference_right_cuts_complement_each_endpoint_openness() {
+  return rational_interval_difference_atom_matrix(3);
+}
+bool rational_difference_interior_holes_have_the_original_convex_hull() {
+  return rational_interval_difference_atom_matrix(4);
+}
+bool rational_difference_singleton_operands_match_exact_point_membership() {
+  return rational_interval_difference_atom_matrix(5);
+}
+
+bool rational_unbounded_interval_closure_ignores_only_infinite_open_endpoints() {
+  for (bool finite_open : {false, true}) {
+    Rational_Interval below(EMPTY), above(EMPTY);
+    below.build(i_constraint(finite_open ? LESS_THAN : LESS_OR_EQUAL,
+                              mpq_class(3), true));
+    above.build(i_constraint(finite_open ? GREATER_THAN : GREATER_OR_EQUAL,
+                              mpq_class(-2), true));
+    if (below.is_topologically_closed() != !finite_open
+        || above.is_topologically_closed() != !finite_open)
+      return false;
+    Rational_Interval closed_below(EMPTY), closed_above(EMPTY);
+    closed_below.build(i_constraint(LESS_OR_EQUAL, mpq_class(3), true));
+    closed_above.build(i_constraint(GREATER_OR_EQUAL, mpq_class(-2), true));
+    below.topological_closure_assign();
+    above.topological_closure_assign();
+    if (!below.OK() || !above.OK() || below != closed_below
+        || above != closed_above || !below.is_topologically_closed()
+        || !above.is_topologically_closed())
+      return false;
+  }
+  return Rational_Interval(UNIVERSE).is_topologically_closed()
+    && Rational_Interval(EMPTY).is_topologically_closed();
+}
+
+bool rational_interval_difference_respects_empty_and_universe_identities() {
+  for (bool lower_open : {false, true}) {
+    for (bool upper_open : {false, true}) {
+      const Rational_Interval finite = bounded(-2, 3, lower_open, upper_open);
+      Rational_Interval subtract_empty(finite), subtract_universe(finite);
+      Rational_Interval from_empty(EMPTY);
+      subtract_empty.difference_assign(Rational_Interval(EMPTY));
+      subtract_universe.difference_assign(Rational_Interval(UNIVERSE));
+      from_empty.difference_assign(finite);
+      if (!subtract_empty.OK() || subtract_empty != finite
+          || !subtract_universe.OK() || !subtract_universe.is_empty()
+          || !from_empty.OK() || !from_empty.is_empty())
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -559,4 +761,14 @@ BEGIN_MAIN
   DO_TEST(gmp_rational_swap_exchanges_large_owned_numerators_and_denominators);
   DO_TEST(gmp_rational_swap_handles_zero_and_self_without_losing_canonical_values);
   DO_TEST(scalar_domain_extremes_distinguish_unbounded_exact_and_bounded_native_types);
+  DO_TEST(rational_interval_difference_preserves_both_strictly_disjoint_orders);
+  DO_TEST(rational_interval_topological_closure_observes_each_finite_open_boundary);
+  DO_TEST(rational_difference_separated_and_touching_endpoints_match_exact_atoms);
+  DO_TEST(rational_difference_covering_intervals_preserve_excluded_endpoint_points);
+  DO_TEST(rational_difference_left_cuts_complement_each_endpoint_openness);
+  DO_TEST(rational_difference_right_cuts_complement_each_endpoint_openness);
+  DO_TEST(rational_difference_interior_holes_have_the_original_convex_hull);
+  DO_TEST(rational_difference_singleton_operands_match_exact_point_membership);
+  DO_TEST(rational_unbounded_interval_closure_ignores_only_infinite_open_endpoints);
+  DO_TEST(rational_interval_difference_respects_empty_and_universe_identities);
 END_MAIN
