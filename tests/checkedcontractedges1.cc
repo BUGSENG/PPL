@@ -1209,6 +1209,227 @@ extended_native_symbols_convert_to_finite_unsigned_bounds_or_diagnose() {
          special_native_conversion_pairs<unsigned long long, long long>();
 }
 
+template <typename Raw>
+mpz_class sum_filter_exact_integer(Raw value) {
+  return mpz_class(std::to_string(value));
+}
+
+template <typename Raw>
+bool checked_three_term_sum_retains_prefix_inexactness_for() {
+  using Number = Checked_Number<Raw, Debug_WRD_Extended_Number_Policy>;
+  const Raw maximum = std::numeric_limits<Number>::max().raw_value();
+  const Raw magnitude = static_cast<Raw>(maximum/2 + maximum/4);
+  const Raw negative = static_cast<Raw>(-magnitude);
+  for (unsigned scenario = 0; scenario != 3; ++scenario) {
+    const Raw a = scenario == 0 ? Raw(10) : magnitude;
+    const Raw b = scenario == 0 ? Raw(20) : scenario == 1 ? magnitude : Raw(0);
+    const Raw c = scenario == 0 ? Raw(-5) : scenario == 1 ? negative : magnitude;
+    Number x, y, z, sum;
+    if (assign_r(x, a, ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(y, b, ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(z, c, ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(sum, Raw(17), ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    const Number* const operands[] = {&x, &y, &z};
+    const bool exact = Implementation::checked_sum_assign<3>(sum, operands,
+                                                            ROUND_DOWN);
+    const mpz_class expected = scenario == 0 ? mpz_class(25)
+      : scenario == 1 ? sum_filter_exact_integer(maximum)
+                        - sum_filter_exact_integer(magnitude)
+                      : sum_filter_exact_integer(maximum);
+    if (exact != (scenario == 0) || result_class(sum.classify()) != VC_NORMAL
+        || sum_filter_exact_integer(sum.raw_value()) != expected
+        || x.raw_value() != a || y.raw_value() != b || z.raw_value() != c)
+      return false;
+  }
+  return true;
+}
+
+bool checked_three_term_sum_keeps_a_clamped_prefix_inexact_after_recovery() {
+  return checked_three_term_sum_retains_prefix_inexactness_for<signed char>()
+    && checked_three_term_sum_retains_prefix_inexactness_for<short>()
+    && checked_three_term_sum_retains_prefix_inexactness_for<int>()
+    && checked_three_term_sum_retains_prefix_inexactness_for<long>()
+    && checked_three_term_sum_retains_prefix_inexactness_for<long long>();
+}
+
+template <typename Raw>
+bool checked_three_term_comparison_recovers_exact_originals_for() {
+  using Number = Checked_Number<Raw, Debug_WRD_Extended_Number_Policy>;
+  const Raw maximum = std::numeric_limits<Number>::max().raw_value();
+  const Raw magnitude = static_cast<Raw>(maximum/2 + maximum/4);
+  for (bool cancellation_on_left : {false, true}) {
+    for (int offset : {-1, 0, 1}) {
+      const std::array<Raw, 3> cancellation = {{magnitude, magnitude,
+                                               static_cast<Raw>(-magnitude)}};
+      const std::array<Raw, 3> nearby = {{Raw(0), magnitude,
+                                          static_cast<Raw>(offset)}};
+      const std::array<Raw, 3>& l = cancellation_on_left ? cancellation : nearby;
+      const std::array<Raw, 3>& r = cancellation_on_left ? nearby : cancellation;
+      std::array<Number, 3> left, right;
+      mpz_class left_sum(0), right_sum(0);
+      for (unsigned i = 0; i != 3; ++i) {
+        if (assign_r(left[i], l[i], ROUND_NOT_NEEDED) != V_EQ
+            || assign_r(right[i], r[i], ROUND_NOT_NEEDED) != V_EQ)
+          return false;
+        left_sum += sum_filter_exact_integer(l[i]);
+        right_sum += sum_filter_exact_integer(r[i]);
+      }
+      const Number* const lp[] = {&left[0], &left[1], &left[2]};
+      const Number* const rp[] = {&right[0], &right[1], &right[2]};
+      if (Implementation::checked_sum_less<3, 3>(lp, rp)
+            != (left_sum < right_sum))
+        return false;
+      for (unsigned i = 0; i != 3; ++i)
+        if (left[i].raw_value() != l[i] || right[i].raw_value() != r[i])
+          return false;
+    }
+  }
+  return true;
+}
+
+bool checked_three_term_comparisons_use_originals_after_prefix_overflow() {
+  return checked_three_term_comparison_recovers_exact_originals_for<signed char>()
+    && checked_three_term_comparison_recovers_exact_originals_for<short>()
+    && checked_three_term_comparison_recovers_exact_originals_for<int>()
+    && checked_three_term_comparison_recovers_exact_originals_for<long>()
+    && checked_three_term_comparison_recovers_exact_originals_for<long long>();
+}
+
+// All source bounds are finite.  A directed prefix may saturate to a finite
+// endpoint or infinity before an opposite-signed third addend is processed.
+// The oracle uses unbounded integers and models each directed addition.
+template <typename Raw>
+bool directed_checked_sum_matrix_for() {
+  using Number = Checked_Number<Raw, Debug_WRD_Extended_Number_Policy>;
+  const Raw maximum = std::numeric_limits<Number>::max().raw_value();
+  const Raw minimum = std::numeric_limits<Number>::min().raw_value();
+  const Raw a = static_cast<Raw>(maximum/2 + maximum/4);
+  const Raw n = static_cast<Raw>(-a);
+  const std::array<std::array<Raw, 3>, 10> cells = {{{{a, a, n}},
+    {{n, n, a}}, {{a, 0, a}}, {{n, 0, n}}, {{maximum, 0, -1}},
+    {{minimum, 0, 1}}, {{maximum, -1, 1}}, {{minimum, 1, -1}},
+    {{1, -1, 0}}, {{-1, 1, 0}}}};
+  const mpz_class lo = sum_filter_exact_integer(minimum);
+  const mpz_class hi = sum_filter_exact_integer(maximum);
+  for (const auto& cell : cells) {
+    for (const Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+      std::array<Number, 3> inputs;
+      for (unsigned i = 0; i != 3; ++i)
+        if (assign_r(inputs[i], cell[i], ROUND_NOT_NEEDED) != V_EQ)
+          return false;
+      const Number* const operands[] = {&inputs[0], &inputs[1], &inputs[2]};
+      Number actual;
+      const bool exact = Implementation::checked_sum_assign<3>(actual, operands,
+                                                              direction);
+      mpz_class expected = sum_filter_exact_integer(cell[0]);
+      int infinity = 0;
+      bool expected_exact = true;
+      for (unsigned i = 1; i != 3; ++i) {
+        if (infinity != 0)
+          continue;
+        expected += sum_filter_exact_integer(cell[i]);
+        if (expected > hi) {
+          expected_exact = false;
+          if (direction == ROUND_UP)
+            infinity = 1;
+          else
+            expected = hi;
+        }
+        else if (expected < lo) {
+          expected_exact = false;
+          if (direction == ROUND_DOWN)
+            infinity = -1;
+          else
+            expected = lo;
+        }
+      }
+      if (exact != expected_exact
+          || (infinity > 0 ? !is_plus_infinity(actual)
+              : infinity < 0 ? !is_minus_infinity(actual)
+              : result_class(actual.classify()) != VC_NORMAL
+                || sum_filter_exact_integer(actual.raw_value()) != expected))
+        return false;
+      for (unsigned i = 0; i != 3; ++i)
+        if (inputs[i].raw_value() != cell[i])
+          return false;
+    }
+  }
+  return true;
+}
+
+bool directed_checked_sums_match_sequential_saturation_and_keep_sources() {
+  return directed_checked_sum_matrix_for<signed char>()
+    && directed_checked_sum_matrix_for<short>()
+    && directed_checked_sum_matrix_for<int>()
+    && directed_checked_sum_matrix_for<long>()
+    && directed_checked_sum_matrix_for<long long>();
+}
+
+template <unsigned Left_Count, unsigned Right_Count, typename Raw>
+bool exact_checked_sum_order_matrix_for() {
+  using Number = Checked_Number<Raw, Debug_WRD_Extended_Number_Policy>;
+  const Raw maximum = std::numeric_limits<Number>::max().raw_value();
+  const Raw minimum = std::numeric_limits<Number>::min().raw_value();
+  const Raw a = static_cast<Raw>(maximum/2 + maximum/4);
+  const Raw n = static_cast<Raw>(-a);
+  const std::array<std::array<Raw, 3>, 12> cells = {{{{a, a, n}},
+    {{n, n, a}}, {{a, a, 0}}, {{n, n, 0}}, {{a, 0, -1}}, {{a, 0, 0}},
+    {{a, 0, 1}}, {{n, 0, -1}}, {{n, 0, 0}}, {{n, 0, 1}},
+    {{maximum, -1, 0}}, {{minimum, 1, 0}}}};
+  for (const auto& l : cells) {
+    for (const auto& r : cells) {
+      std::array<Number, 3> left, right;
+      mpz_class lhs(0), rhs(0);
+      for (unsigned i = 0; i != 3; ++i) {
+        if (assign_r(left[i], l[i], ROUND_NOT_NEEDED) != V_EQ
+            || assign_r(right[i], r[i], ROUND_NOT_NEEDED) != V_EQ)
+          return false;
+        if (i < Left_Count)
+          lhs += sum_filter_exact_integer(l[i]);
+        if (i < Right_Count)
+          rhs += sum_filter_exact_integer(r[i]);
+      }
+      const Number* const lp[] = {&left[0], &left[1], &left[2]};
+      const Number* const rp[] = {&right[0], &right[1], &right[2]};
+      Number bound;
+      const bool exact = Implementation::checked_sum_assign<Left_Count>
+        (bound, lp, ROUND_UP);
+      if (Implementation::checked_sum_less<Left_Count, Right_Count>(lp, rp)
+              != (lhs < rhs)
+          || Implementation::checked_sum_less<Left_Count, Right_Count>
+               (lp, rp, bound, exact) != (lhs < rhs))
+        return false;
+      for (unsigned i = 0; i != 3; ++i)
+        if (left[i].raw_value() != l[i] || right[i].raw_value() != r[i])
+          return false;
+    }
+  }
+  return true;
+}
+
+template <unsigned Left_Count, unsigned Right_Count>
+bool exact_checked_sum_order_widths() {
+  return exact_checked_sum_order_matrix_for<Left_Count, Right_Count, signed char>()
+    && exact_checked_sum_order_matrix_for<Left_Count, Right_Count, short>()
+    && exact_checked_sum_order_matrix_for<Left_Count, Right_Count, int>()
+    && exact_checked_sum_order_matrix_for<Left_Count, Right_Count, long>()
+    && exact_checked_sum_order_matrix_for<Left_Count, Right_Count, long long>();
+}
+
+bool two_term_sum_order_matches_exact_original_addends() {
+  return exact_checked_sum_order_widths<2, 2>();
+}
+
+bool mixed_arity_sum_order_matches_exact_original_addends() {
+  return exact_checked_sum_order_widths<2, 3>()
+    && exact_checked_sum_order_widths<3, 2>();
+}
+
+bool three_term_sum_order_matches_exact_original_addends() {
+  return exact_checked_sum_order_widths<3, 3>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1246,4 +1467,10 @@ BEGIN_MAIN
   DO_TEST(finite_extended_sources_keep_their_meaning_across_policy_changes);
   DO_TEST(extended_native_symbols_convert_to_finite_signed_bounds_or_diagnose);
   DO_TEST(extended_native_symbols_convert_to_finite_unsigned_bounds_or_diagnose);
+  DO_TEST(checked_three_term_sum_keeps_a_clamped_prefix_inexact_after_recovery);
+  DO_TEST(checked_three_term_comparisons_use_originals_after_prefix_overflow);
+  DO_TEST(directed_checked_sums_match_sequential_saturation_and_keep_sources);
+  DO_TEST(two_term_sum_order_matches_exact_original_addends);
+  DO_TEST(mixed_arity_sum_order_matches_exact_original_addends);
+  DO_TEST(three_term_sum_order_matches_exact_original_addends);
 END_MAIN
