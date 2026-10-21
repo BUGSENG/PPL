@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include "Grid_Certificate_defs.hh"
 #include <array>
+#include <vector>
 
 namespace {
 
@@ -97,6 +98,75 @@ bool dual_history_rational_point_certificate() {
   return certificate_from_box_generators(4);
 }
 
+
+bool
+box_grid_is_certified_before_either_current_system_is_minimized() {
+  for (dimension_type fixed = 0; fixed != 5; ++fixed) {
+    Box<rt_r_oc> box(4);
+    Grid literal(4);
+    for (dimension_type i = 0; i != 4; ++i) {
+      const Variable coordinate(i);
+      if (i < fixed) {
+        box.add_constraint((int(i) + 2)*coordinate == 2*int(i) + 1);
+        literal.add_constraint((int(i) + 2)*coordinate == 2*int(i) + 1);
+      }
+      else {
+        box.add_constraint(coordinate > -2);
+        box.add_constraint(coordinate < 3);
+      }
+    }
+    Grid actual(box);
+    // No query is allowed before this certificate: Grid(box) has two current
+    // representations and neither has been declared minimized.
+    const Grid_Certificate actual_certificate(actual);
+    const Grid_Certificate literal_certificate(literal);
+    if (actual_certificate.compare(literal_certificate) != 0
+        || literal_certificate.compare(actual) != 0
+        || actual != literal || !actual.OK() || !literal.OK())
+      return false;
+  }
+  return true;
+}
+
+Grid
+literal_rank_grid(unsigned equalities, unsigned discrete_axes) {
+  Grid value(4);
+  for (dimension_type i = 0; i != 4; ++i) {
+    const Variable coordinate(i);
+    if (i < equalities)
+      value.add_constraint((int(i) + 2)*coordinate == 2*int(i) + 1);
+    else if (i < equalities + discrete_axes)
+      value.add_congruence(((int(i) + 2)*coordinate %= 1)
+                          / (2*int(i) + 3));
+  }
+  return value;
+}
+
+bool
+certificate_comparisons_follow_affine_codimension_then_discrete_rank() {
+  std::vector<Grid> grids;
+  std::vector<Grid_Certificate> certificates;
+  std::vector<std::pair<unsigned, unsigned>> ranks;
+  for (unsigned fixed = 0; fixed != 5; ++fixed) {
+    for (unsigned discrete = 0; discrete != 5 - fixed; ++discrete) {
+      grids.push_back(literal_rank_grid(fixed, discrete));
+      certificates.emplace_back(grids.back());
+      ranks.emplace_back(fixed, discrete);
+    }
+  }
+  for (unsigned i = 0; i != ranks.size(); ++i) {
+    for (unsigned j = 0; j != ranks.size(); ++j) {
+      const int expected = ranks[i] < ranks[j] ? -1
+        : ranks[i] == ranks[j] ? 0 : 1;
+      if (certificates[i].compare(certificates[j]) != expected
+          || certificates[i].compare(grids[j]) != expected
+          || certificates[j].compare(certificates[i]) != -expected)
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -104,4 +174,6 @@ BEGIN_MAIN
   DO_TEST(dual_history_rational_hyperplane_certificate);
   DO_TEST(dual_history_rational_plane_certificate);
   DO_TEST(dual_history_rational_point_certificate);
+  DO_TEST(box_grid_is_certified_before_either_current_system_is_minimized);
+  DO_TEST(certificate_comparisons_follow_affine_codimension_then_discrete_rank);
 END_MAIN
