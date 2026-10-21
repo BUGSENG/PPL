@@ -343,6 +343,32 @@ constrain_copied_pending_generator_lines() {
 
 } // namespace
 
+
+namespace {
+
+bool
+closed_polyhedra_accept_strict_contradictions_in_recycled_constraint_systems() {
+  for (Representation representation : {DENSE, SPARSE})
+    for (dimension_type dim : {0U, 2U})
+      for (Degenerate_Element kind : {EMPTY, UNIVERSE})
+        for (int constant : {-1, 0}) {
+          Constraint_System constraints(representation);
+          constraints.insert(Linear_Expression(constant) > 0);
+          if (dim != 0) constraints.insert(Variable(0) >= 1);
+          C_Polyhedron actual(dim, kind);
+          // Every strict row is a contradiction, so their conjunction is
+          // the empty set and is representable in the closed topology.
+          actual.add_recycled_constraints(constraints);
+          // The recycled system is only safe to destroy; do not inspect it.
+          if (actual != C_Polyhedron(dim, EMPTY)
+              || actual.space_dimension() != dim || !actual.OK())
+            return false;
+        }
+  return true;
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(zero_dimensional_constraint_system_truth);
   DO_TEST(empty_constraint_system_preserves_quadrant);
@@ -356,4 +382,5 @@ BEGIN_MAIN
   DO_TEST(constraints_preserve_two_dimensional_empty);
   DO_TEST(copied_pending_equalities_have_same_effect);
   DO_TEST(constrain_copied_pending_generator_lines);
+  DO_TEST(closed_polyhedra_accept_strict_contradictions_in_recycled_constraint_systems);
 END_MAIN
