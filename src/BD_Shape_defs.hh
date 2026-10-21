@@ -2343,8 +2343,15 @@ private:
                             const Linear_Form<Interval<T, Interval_Info> >& right);
 
   /*! \brief
-    Auxiliary function for refine with linear form that handle
-    the general case: \f$ax + b = cy + d\f$
+    Refines a linear-form inequality with one unit-coefficient variable
+    on the left.
+
+    \pre
+    The left operand has exactly one nonzero variable coefficient,
+    equal to the singleton interval \f$[1,1]\f$ or \f$[-1,-1]\f$.
+    The right operand is constant or has exactly one such unit coefficient.
+    The caller uses general_refine() for other forms with one variable
+    on the left.
   */
   template <typename Interval_Info>
   void
