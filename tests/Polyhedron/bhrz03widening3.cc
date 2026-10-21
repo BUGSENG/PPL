@@ -21,6 +21,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include "BHRZ03_Certificate_defs.hh"
+#include "H79_Certificate_defs.hh"
+#include <sstream>
 #include <array>
 #include <set>
 #include <vector>
@@ -868,6 +870,230 @@ certificate_equal_profiles_do_not_certify_growth() {
     && !certificate.is_stabilizing(larger);
 }
 
+
+// Every profile below is counted from a literal three-dimensional polytope
+// or cone. The components are affine dimension, lineality, constraints,
+// points, then ray counts with zero, one and two null coordinates.
+struct Spatial_Certificate_Model {
+  C_Polyhedron polyhedron;
+  std::array<dimension_type, 7> profile;
+};
+
+std::vector<Spatial_Certificate_Model>
+spatial_certificate_models() {
+  const Variable A(0), B(1), C(2);
+  std::vector<Spatial_Certificate_Model> models;
+  C_Polyhedron p(3);
+  p.add_constraint(A == 0); p.add_constraint(B == 0); p.add_constraint(C == 0);
+  models.push_back({p, {{0, 0, 3, 1, 0, 0, 0}}});
+  p = C_Polyhedron(3);
+  p.add_constraint(B == 0); p.add_constraint(C == 0);
+  models.push_back({p, {{1, 1, 2, 1, 0, 0, 0}}});
+  p.add_constraint(A >= 0);
+  models.push_back({p, {{1, 0, 3, 1, 0, 0, 1}}});
+  p.add_constraint(A <= 1);
+  models.push_back({p, {{1, 0, 4, 2, 0, 0, 0}}});
+  p = C_Polyhedron(3); p.add_constraint(C == 0);
+  models.push_back({p, {{2, 2, 1, 1, 0, 0, 0}}});
+  p.add_constraint(A >= 0); p.add_constraint(B >= 0);
+  models.push_back({p, {{2, 0, 3, 1, 0, 0, 2}}});
+  p.add_constraint(A+B <= 2);
+  models.push_back({p, {{2, 0, 4, 3, 0, 0, 0}}});
+  p = C_Polyhedron(3); p.add_constraint(C == 0);
+  p.add_constraint(A >= 0); p.add_constraint(A <= 1);
+  p.add_constraint(B >= 0); p.add_constraint(B <= 1);
+  models.push_back({p, {{2, 0, 5, 4, 0, 0, 0}}});
+  models.push_back({C_Polyhedron(3), {{3, 3, 0, 1, 0, 0, 0}}});
+  p = C_Polyhedron(3); p.add_constraint(A >= 0);
+  models.push_back({p, {{3, 2, 1, 1, 0, 0, 1}}});
+  p.add_constraint(B >= 0); p.add_constraint(C >= 0);
+  models.push_back({p, {{3, 0, 3, 1, 0, 0, 3}}});
+  p = C_Polyhedron(3);
+  p.add_constraint(A >= B); p.add_constraint(A >= -B); p.add_constraint(C >= 0);
+  // Rays (1,1,0),(1,-1,0),(0,0,1).
+  models.push_back({p, {{3, 0, 3, 1, 0, 2, 1}}});
+  p = C_Polyhedron(3);
+  p.add_constraint(3*A >= B+C); p.add_constraint(B >= A); p.add_constraint(C >= A);
+  // Rays (1,1,1),(1,2,1),(1,1,2).
+  models.push_back({p, {{3, 0, 3, 1, 3, 0, 0}}});
+  p = C_Polyhedron(3);
+  p.add_constraint(A >= 0); p.add_constraint(B >= 0); p.add_constraint(C >= 0);
+  p.add_constraint(A+B+C <= 2);
+  models.push_back({p, {{3, 0, 4, 4, 0, 0, 0}}});
+  p = C_Polyhedron(3);
+  p.add_constraint(A >= 0); p.add_constraint(B >= 0); p.add_constraint(C >= 0);
+  p.add_constraint(2*A+C <= 2); p.add_constraint(2*B+C <= 2);
+  // Square base at C=0 and apex (0,0,2): five facets and five vertices.
+  models.push_back({p, {{3, 0, 5, 5, 0, 0, 0}}});
+  p = C_Polyhedron(3);
+  p.add_constraint(A >= 0); p.add_constraint(B >= 0); p.add_constraint(A+B <= 2);
+  p.add_constraint(C >= 0); p.add_constraint(C <= 2);
+  models.push_back({p, {{3, 0, 5, 6, 0, 0, 0}}});
+  p = C_Polyhedron(3);
+  p.add_constraint(A >= 0); p.add_constraint(A <= 2);
+  p.add_constraint(B >= 0); p.add_constraint(B <= 2);
+  p.add_constraint(C >= 0); p.add_constraint(C <= 2);
+  models.push_back({p, {{3, 0, 6, 8, 0, 0, 0}}});
+  return models;
+}
+
+C_Polyhedron
+spatial_certificate_input(const C_Polyhedron& source,
+                           Representation representation, bool generator_first) {
+  if (generator_first) {
+    Generator_System rows(source.generators(), representation);
+    return C_Polyhedron(rows);
+  }
+  Constraint_System rows(source.constraints(), representation);
+  rows.set_space_dimension(3);
+  return C_Polyhedron(rows);
+}
+
+bool
+spatial_certificate_orders_match_independently_counted_profiles() {
+  const auto models = spatial_certificate_models();
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (bool generator_first : {false, true}) {
+      std::vector<BHRZ03_Certificate> certificates;
+      std::vector<H79_Certificate> h79;
+      for (const auto& model : models) {
+        const C_Polyhedron input = spatial_certificate_input(model.polyhedron,
+                                               representation, generator_first);
+        certificates.emplace_back(input);
+        h79.emplace_back(input);
+        if (!certificates.back().OK() || input != model.polyhedron)
+          return false;
+      }
+      for (std::size_t i = 0; i != models.size(); ++i) {
+        for (std::size_t j = 0; j != models.size(); ++j) {
+          const auto& x = models[i].profile;
+          const auto& y = models[j].profile;
+          const int expected = x < y ? -1 : y < x ? 1 : 0;
+          const std::array<dimension_type, 2> hx = {{x[0], x[2]}};
+          const std::array<dimension_type, 2> hy = {{y[0], y[2]}};
+          const int expected_h79 = hx < hy ? -1 : hy < hx ? 1 : 0;
+          if (certificates[i].compare(certificates[j]) != expected
+              || h79[i].compare(h79[j]) != expected_h79)
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+spatial_vertex_growth_case(const Linear_Expression& u,
+                           const Linear_Expression& v,
+                           const Linear_Expression& w,
+                           Representation representation, unsigned history) {
+  C_Polyhedron pyramid(3), prism(3);
+  pyramid.add_constraint(u >= 0); pyramid.add_constraint(v >= 0);
+  pyramid.add_constraint(w >= 0);
+  pyramid.add_constraint(2*u+w <= 2); pyramid.add_constraint(2*v+w <= 2);
+  prism.add_constraint(u >= 0); prism.add_constraint(v >= 0);
+  prism.add_constraint(u+v <= 2); prism.add_constraint(w >= 0);
+  prism.add_constraint(w <= 2);
+  const C_Polyhedron literal_pyramid(pyramid), literal_prism(prism);
+  pyramid = spatial_certificate_input(pyramid, representation, history == 1);
+  prism = spatial_certificate_input(prism, representation, history == 1);
+  if (history == 2) {
+    std::stringstream first, second;
+    pyramid.ascii_dump(first); prism.ascii_dump(second);
+    if (!pyramid.ascii_load(first) || !prism.ascii_load(second))
+      return false;
+  }
+  else if (history == 3) {
+    pyramid.add_constraint(u >= -1);
+    prism.add_constraint(u+v <= 3);
+  }
+  // The pyramid's five vertices satisfy the prism inequalities. Both have
+  // five nonredundant facets and no lineality, but the prism has six vertices.
+  const BHRZ03_Certificate old(pyramid), old_copy(old);
+  const H79_Certificate coarse(pyramid);
+  for (unsigned repeat = 0; repeat != 2; ++repeat) {
+    if (old.compare(prism) != -1 || old.is_stabilizing(prism)
+        || old_copy.compare(prism) != -1 || coarse.compare(prism) != 0
+        || !old.OK() || !old_copy.OK())
+      return false;
+  }
+  // Check inclusion only after the first certificate queries, so the oracle
+  // does not prepopulate the very caches whose histories are under test.
+  return prism.strictly_contains(pyramid) && pyramid == literal_pyramid
+    && prism == literal_prism && pyramid.OK() && prism.OK();
+}
+
+bool
+spatial_vertex_growth_with_equal_facet_counts_is_not_stabilizing() {
+  const Variable A(0), B(1), C(2);
+  for (Representation representation : {DENSE, SPARSE})
+    for (unsigned history = 0; history != 4; ++history)
+      if (!spatial_vertex_growth_case(A, B, C, representation, history))
+        return false;
+  return true;
+}
+
+bool
+spatial_vertex_growth_survives_invertible_coordinate_changes() {
+  for (unsigned rotation = 0; rotation != 3; ++rotation) {
+    const Variable A(rotation), B((rotation+1)%3), C((rotation+2)%3);
+    for (int sign : {-1, 1})
+      for (int scale : {1, 2})
+        for (int offset : {-1, 0, 2})
+          for (Representation representation : {DENSE, SPARSE})
+            if (!spatial_vertex_growth_case(sign*scale*A+offset,
+                      scale*B-offset, scale*C+1, representation, 0))
+              return false;
+  }
+  return true;
+}
+
+bool
+spatial_certificate_snapshots_survive_assignment_and_donor_replacement() {
+  const Variable A(0), B(1), C(2);
+  const auto models = spatial_certificate_models();
+  for (Representation representation : {DENSE, SPARSE}) {
+    C_Polyhedron donor = spatial_certificate_input(models[14].polyhedron,
+                                                   representation, false);
+    const BHRZ03_Certificate snapshot(donor), copied(snapshot);
+    donor = models[15].polyhedron;
+    const C_Polyhedron saved_donor(donor);
+    if (snapshot.compare(donor) != -1 || copied.compare(donor) != -1)
+      return false;
+    donor = C_Polyhedron(3);
+    donor.add_constraint(A == -7); donor.add_constraint(B == 3);
+    donor.add_constraint(C == 5);
+    const BHRZ03_Certificate expected(models[14].polyhedron);
+    if (snapshot.compare(expected) != 0 || copied.compare(expected) != 0
+        || snapshot.compare(saved_donor) != -1 || !snapshot.OK())
+      return false;
+  }
+  return true;
+}
+
+bool
+spatial_growth_chain_distinguishes_points_facets_and_lineality() {
+  const auto models = spatial_certificate_models();
+  const C_Polyhedron& pyramid = models[14].polyhedron;
+  const C_Polyhedron& prism = models[15].polyhedron;
+  const C_Polyhedron& orthant = models[10].polyhedron;
+  const C_Polyhedron& universe = models[8].polyhedron;
+  const std::array<const C_Polyhedron*, 4> chain =
+    {{&pyramid, &prism, &orthant, &universe}};
+  const std::array<int, 3> bhrz_result = {{-1, 1, 1}};
+  const std::array<int, 3> h79_result = {{0, 1, 1}};
+  for (std::size_t i = 0; i != bhrz_result.size(); ++i) {
+    const BHRZ03_Certificate fine(*chain[i]);
+    const H79_Certificate coarse(*chain[i]);
+    if (fine.compare(*chain[i+1]) != bhrz_result[i]
+        || fine.is_stabilizing(*chain[i+1]) != (bhrz_result[i] == 1)
+        || coarse.compare(*chain[i+1]) != h79_result[i]
+        || !chain[i+1]->strictly_contains(*chain[i]))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -890,4 +1116,9 @@ BEGIN_MAIN
   DO_TEST(certificate_vertex_count_decrease_is_stabilizing);
   DO_TEST(certificate_ray_histograms_distinguish_growth_histories);
   DO_TEST(certificate_equal_profiles_do_not_certify_growth);
+  DO_TEST(spatial_certificate_orders_match_independently_counted_profiles);
+  DO_TEST(spatial_vertex_growth_with_equal_facet_counts_is_not_stabilizing);
+  DO_TEST(spatial_vertex_growth_survives_invertible_coordinate_changes);
+  DO_TEST(spatial_certificate_snapshots_survive_assignment_and_donor_replacement);
+  DO_TEST(spatial_growth_chain_distinguishes_points_facets_and_lineality);
 END_MAIN
