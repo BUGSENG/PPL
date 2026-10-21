@@ -1043,6 +1043,168 @@ nested_cast_of_stored_affine_history() {
   return true;
 }
 
+
+// A reference can have bounded symbolic coefficients while its oracle value
+// is unbounded.  This exercises division's intervalized denominator check.
+class Division_Interval_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
+public:
+  explicit Division_Interval_Oracle(const FP_Interval& denominator)
+    : denominator_value(denominator) {
+  }
+
+  bool get_interval(dimension_type dim, FP_Interval& result) const override {
+    ++interval_queries;
+    if (dim != 0 || !interval_available)
+      return false;
+    result = denominator_value;
+    return true;
+  }
+
+  bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>& expr,
+                             FP_Interval& result) const override {
+    ++numerator_queries;
+    return delegate.get_fp_constant_value(expr, result);
+  }
+
+  bool get_integer_expr_value(const Concrete_Expression<C_Expr>&,
+                              FP_Interval&) const override {
+    return false;
+  }
+
+  bool get_associated_dimensions(const Approximable_Reference<C_Expr>& expr,
+                                 std::set<dimension_type>& result)
+    const override {
+    result = expr.dimensions;
+    return true;
+  }
+
+  FP_Interval denominator_value;
+  bool interval_available = true;
+  mutable unsigned interval_queries = 0;
+  mutable unsigned numerator_queries = 0;
+  Test_Oracle delegate;
+};
+
+bool
+division_interval_oracle_case(const FP_Interval& denominator,
+                              bool expect_success,
+                              std::initializer_list<mpq_class> samples) {
+  const FP_Interval saved_denominator(denominator);
+  Division_Interval_Oracle oracle(denominator);
+  const Floating_Point_Constant<C_Expr> numerator("3", 2);
+  const Approximable_Reference<C_Expr> reference(FP_Type,
+                                                Int_Interval(mpz_class(0)), 0);
+  const Binary_Operator<C_Expr> quotient(FP_Type, Binary_Operator<C_Expr>::DIV,
+                                        &numerator, &reference);
+  const FP_Linear_Form_Abstract_Store history;
+  FP_Linear_Form result;
+  const bool success = linearize(quotient, oracle, history, result);
+  if (success != expect_success || oracle.interval_queries != 1
+      || oracle.numerator_queries != (expect_success ? 1u : 0u)
+      || oracle.denominator_value != saved_denominator || !history.empty()) {
+    nout << "division oracle success = " << success
+         << ", expected = " << expect_success
+         << ", numerator queries = " << oracle.numerator_queries << endl;
+    return false;
+  }
+  // No result-payload promise is imposed after failed linearization.
+  if (!success)
+    return true;
+  if (result.space_dimension() != 0 || result.overflows())
+    return false;
+  const FP_Interval& actual = result.inhomogeneous_term();
+  for (const mpq_class& sample : samples) {
+    if (!actual.contains(FP_Interval(sample))) {
+      nout << "linearized quotient excludes exact rational sample "
+           << sample << endl;
+      return false;
+    }
+  }
+  return true;
+}
+
+bool
+division_rejects_zero_in_bounded_and_unbounded_oracle_intervals() {
+  FP_Interval lower_halfline(0), upper_halfline(0), crossing(-1);
+  lower_halfline.lower_extend();
+  upper_halfline.upper_extend();
+  crossing.join_assign(1);
+  for (const FP_Interval& denominator : {FP_Interval(0), crossing,
+                                        lower_halfline, upper_halfline,
+                                        FP_Interval(UNIVERSE)}) {
+    if (!denominator.contains(FP_Interval(0))
+        || !division_interval_oracle_case(denominator, false, {}))
+      return false;
+  }
+  return true;
+}
+
+bool
+division_by_positive_unbounded_oracle_intervals_encloses_exact_samples() {
+  FP_Interval denominator(1);
+  denominator.upper_extend();
+  // For d in [1,+infinity), 3/d is in (0,3]. Zero is the limiting endpoint
+  // of its interval hull; the other samples have d=1,2,4,64.
+  return denominator.lower() == 1 && denominator.upper_is_boundary_infinity()
+    && division_interval_oracle_case(denominator, true,
+                                     {0, 3, mpq_class(3, 2),
+                                      mpq_class(3, 4), mpq_class(3, 64)});
+}
+
+bool
+division_by_negative_unbounded_oracle_intervals_encloses_exact_samples() {
+  FP_Interval denominator(-1);
+  denominator.lower_extend();
+  // Reflection gives [-3,0), with the same limiting endpoint.
+  return denominator.lower_is_boundary_infinity() && denominator.upper() == -1
+    && division_interval_oracle_case(denominator, true,
+                                     {0, -3, mpq_class(-3, 2),
+                                      mpq_class(-3, 4), mpq_class(-3, 64)});
+}
+
+bool
+division_by_finite_oracle_bands_preserves_both_signs() {
+  FP_Interval positive(1), negative(-2);
+  positive.join_assign(2);
+  negative.join_assign(-1);
+  // [1,2] gives [3/2,3]; [-2,-1] gives [-3,-3/2]. All samples are dyadic,
+  // so the expected values do not depend on a decimal parser or FPU mode.
+  return division_interval_oracle_case(positive, true,
+                                       {mpq_class(3, 2), 2, 3})
+    && division_interval_oracle_case(negative, true,
+                                     {-3, -2, mpq_class(-3, 2)});
+}
+
+bool
+division_oracle_recovers_after_unavailable_and_zero_containing_values() {
+  FP_Interval positive(1);
+  positive.upper_extend();
+  Division_Interval_Oracle oracle(positive);
+  const Floating_Point_Constant<C_Expr> numerator("3", 2);
+  const Approximable_Reference<C_Expr> reference(FP_Type,
+                                                Int_Interval(mpz_class(0)), 0);
+  const Binary_Operator<C_Expr> quotient(FP_Type, Binary_Operator<C_Expr>::DIV,
+                                        &numerator, &reference);
+  const FP_Linear_Form_Abstract_Store history;
+  FP_Linear_Form result;
+  oracle.interval_available = false;
+  if (linearize(quotient, oracle, history, result)
+      || oracle.interval_queries != 1 || oracle.numerator_queries != 0)
+    return false;
+  oracle.interval_available = true;
+  oracle.denominator_value.assign(UNIVERSE);
+  if (linearize(quotient, oracle, history, result)
+      || oracle.interval_queries != 2 || oracle.numerator_queries != 0)
+    return false;
+  oracle.denominator_value = positive;
+  return linearize(quotient, oracle, history, result)
+    && oracle.interval_queries == 3 && oracle.numerator_queries == 1
+    && result.space_dimension() == 0 && !result.overflows()
+    && result.inhomogeneous_term().contains(FP_Interval(3))
+    && result.inhomogeneous_term().contains(FP_Interval(mpq_class(3, 2)))
+    && history.empty();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1072,4 +1234,9 @@ BEGIN_MAIN
   DO_TEST(signed_dyadic_narrowing_neighbors);
   DO_TEST(cast_oracle_unavailable_and_recovery);
   DO_TEST(nested_cast_of_stored_affine_history);
+  DO_TEST(division_rejects_zero_in_bounded_and_unbounded_oracle_intervals);
+  DO_TEST(division_by_positive_unbounded_oracle_intervals_encloses_exact_samples);
+  DO_TEST(division_by_negative_unbounded_oracle_intervals_encloses_exact_samples);
+  DO_TEST(division_by_finite_oracle_bands_preserves_both_signs);
+  DO_TEST(division_oracle_recovers_after_unavailable_and_zero_containing_values);
 END_MAIN
