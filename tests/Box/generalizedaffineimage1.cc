@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 
 namespace {
 
@@ -969,6 +970,233 @@ bool zero_dimensional_constant_relation_images() {
 
 } // namespace
 
+namespace {
+
+typedef Box<rt_r_oc> Relational_Image_Box;
+
+struct Image_Range {
+  int lower;
+  int upper;
+  bool lower_finite;
+  bool upper_finite;
+  bool lower_open;
+  bool upper_open;
+};
+
+enum Variable_Image_Model {
+  IMAGE_UNBOUNDED_SUPREMUM,
+  IMAGE_UNBOUNDED_INFIMUM,
+  IMAGE_SIGNED_DENOMINATOR,
+  IMAGE_OLD_TARGET,
+  IMAGE_MIXED_DONORS,
+  IMAGE_RATIONAL_CONSTANT,
+  IMAGE_BOTH_EXTREMA_UNBOUNDED,
+  IMAGE_LATE_EMPTY_FRAME
+};
+
+void
+insert_image_range(Constraint_System& rows, Variable v,
+                   const Image_Range& range) {
+  if (range.lower_finite) {
+    rows.insert(range.lower_open ? 2*v > range.lower : 2*v >= range.lower);
+  }
+  if (range.upper_finite) {
+    rows.insert(range.upper_open ? 2*v < range.upper : 2*v <= range.upper);
+  }
+}
+
+void
+insert_image_rational_bound(Constraint_System& rows, Variable v,
+                            const mpq_class& q, bool lower, bool open) {
+  Coefficient n, d;
+  assign_r(n, q.get_num(), ROUND_NOT_NEEDED);
+  assign_r(d, q.get_den(), ROUND_NOT_NEEDED);
+  if (lower) {
+    rows.insert(open ? d*v > n : d*v >= n);
+  }
+  else {
+    rows.insert(open ? d*v < n : d*v <= n);
+  }
+}
+
+// A linear expression over a Cartesian product has the Minkowski sum of
+// its scalar intervals as exact image. Strict relational images open the
+// appropriate finite extremum; an infinite extremum leaves a free axis.
+bool
+variable_relational_image_history(Variable_Image_Model model) {
+  for (unsigned target_id : {0U, 1U}) {
+    const Variable target(target_id), donor(1 - target_id), frame(2);
+    for (int denominator : {-3, 2}) {
+      for (int offset : {-2, 3}) {
+        for (bool warm : {false, true}) {
+          std::array<Image_Range, 3> ranges = {{
+            {-3, 5, true, true, false, true},
+            {-1, 3, true, true, true, false},
+            {10, 10, true, true, false, false}
+          }};
+          ranges.at(target_id) = {-3, 5, true, true, false, true};
+          ranges.at(donor.id()) = {-1, 3, true, true, true, false};
+          std::array<int, 3> coefficients = {{0, 0, 0}};
+          coefficients.at(donor.id()) = 2;
+          std::vector<Relation_Symbol> relations = {
+            LESS_THAN, LESS_OR_EQUAL, EQUAL, GREATER_OR_EQUAL, GREATER_THAN
+          };
+          if (model == IMAGE_UNBOUNDED_SUPREMUM) {
+            ranges.at(donor.id()).upper_finite = false;
+            coefficients.at(donor.id()) = denominator;
+            relations = {LESS_THAN, LESS_OR_EQUAL};
+          }
+          else if (model == IMAGE_UNBOUNDED_INFIMUM) {
+            ranges.at(donor.id()).lower_finite = false;
+            coefficients.at(donor.id()) = denominator;
+            relations = {GREATER_THAN, GREATER_OR_EQUAL};
+          }
+          else if (model == IMAGE_OLD_TARGET) {
+            coefficients.at(donor.id()) = 0;
+            coefficients.at(target_id) = -3;
+          }
+          else if (model == IMAGE_MIXED_DONORS) {
+            coefficients.at(target_id) = 1;
+            coefficients.at(donor.id()) = -2;
+          }
+          else if (model == IMAGE_RATIONAL_CONSTANT) {
+            coefficients.at(donor.id()) = 0;
+          }
+          else if (model == IMAGE_BOTH_EXTREMA_UNBOUNDED) {
+            ranges.at(target_id).upper_finite = false;
+            ranges.at(donor.id()).upper_finite = false;
+            coefficients.at(target_id) = 1;
+            coefficients.at(donor.id()) = -2;
+          }
+          Constraint_System input_rows;
+          for (dimension_type i = 0; i != 3; ++i) {
+            insert_image_range(input_rows, Variable(i), ranges.at(i));
+          }
+          Linear_Expression expression(offset);
+          mpq_class lower(offset), upper(offset);
+          bool lower_finite = true, upper_finite = true;
+          bool lower_open = false, upper_open = false;
+          for (dimension_type i = 0; i != 3; ++i) {
+            const int a = coefficients.at(i);
+            expression += a*Variable(i);
+            if (a == 0) {
+              continue;
+            }
+            const Image_Range& r = ranges.at(i);
+            lower_finite = lower_finite
+              && (a > 0 ? r.lower_finite : r.upper_finite);
+            upper_finite = upper_finite
+              && (a > 0 ? r.upper_finite : r.lower_finite);
+            lower += mpq_class(a*(a > 0 ? r.lower : r.upper), 2);
+            upper += mpq_class(a*(a > 0 ? r.upper : r.lower), 2);
+            lower_open = lower_open || (a > 0 ? r.lower_open : r.upper_open);
+            upper_open = upper_open || (a > 0 ? r.upper_open : r.lower_open);
+          }
+          lower /= denominator;
+          upper /= denominator;
+          if (denominator < 0) {
+            using std::swap;
+            swap(lower, upper);
+            swap(lower_finite, upper_finite);
+            swap(lower_open, upper_open);
+          }
+          for (Relation_Symbol relation : relations) {
+            Relational_Image_Box input(input_rows);
+            if (model == IMAGE_LATE_EMPTY_FRAME) {
+              const rt_r_oc empty(EMPTY);
+              input.set_interval(frame, empty);
+            }
+            if (warm && model != IMAGE_LATE_EMPTY_FRAME) {
+              input.constraints();
+            }
+            const Relational_Image_Box saved(input);
+            Relational_Image_Box actual(input);
+            actual.generalized_affine_image(target, relation,
+                                             expression, denominator);
+            Constraint_System expected_rows;
+            for (dimension_type i = 0; i != 3; ++i) {
+              if (i != target_id) {
+                insert_image_range(expected_rows, Variable(i), ranges.at(i));
+              }
+            }
+            if (lower_finite && (relation == EQUAL
+                                || relation == GREATER_OR_EQUAL
+                                || relation == GREATER_THAN)) {
+              insert_image_rational_bound(expected_rows, target, lower, true,
+                                           lower_open || relation == GREATER_THAN);
+            }
+            if (upper_finite && (relation == EQUAL
+                                || relation == LESS_OR_EQUAL
+                                || relation == LESS_THAN)) {
+              insert_image_rational_bound(expected_rows, target, upper, false,
+                                           upper_open || relation == LESS_THAN);
+            }
+            const NNC_Polyhedron expected = model == IMAGE_LATE_EMPTY_FRAME
+              ? NNC_Polyhedron(3, EMPTY) : NNC_Polyhedron(expected_rows);
+            const NNC_Polyhedron original = model == IMAGE_LATE_EMPTY_FRAME
+              ? NNC_Polyhedron(3, EMPTY) : NNC_Polyhedron(input_rows);
+            if (!actual.OK() || !input.OK()
+                || NNC_Polyhedron(actual.constraints()) != expected
+                || NNC_Polyhedron(saved.constraints()) != original
+                || NNC_Polyhedron(input.constraints()) != original) {
+              nout << "variable relational image: model=" << model
+                   << " target=" << target_id << " d=" << denominator
+                   << " offset=" << offset << " relation=" << relation
+                   << " warm=" << warm << '\n';
+              print_constraints(actual, "*** computed relational image ***");
+              print_constraints(expected, "*** literal interval image ***");
+              return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+strict_variable_upper_images_with_infinite_suprema_keep_a_free_target() {
+  return variable_relational_image_history(IMAGE_UNBOUNDED_SUPREMUM);
+}
+
+bool
+strict_variable_lower_images_with_infinite_infima_keep_a_free_target() {
+  return variable_relational_image_history(IMAGE_UNBOUNDED_INFIMUM);
+}
+
+bool
+signed_denominators_reverse_finite_relational_endpoint_roles() {
+  return variable_relational_image_history(IMAGE_SIGNED_DENOMINATOR);
+}
+
+bool
+variable_relational_images_read_the_old_target_interval() {
+  return variable_relational_image_history(IMAGE_OLD_TARGET);
+}
+
+bool
+mixed_donor_variable_images_have_the_literal_minkowski_interval() {
+  return variable_relational_image_history(IMAGE_MIXED_DONORS);
+}
+
+bool
+rational_constant_variable_images_preserve_the_unmodified_frame() {
+  return variable_relational_image_history(IMAGE_RATIONAL_CONSTANT);
+}
+
+bool
+oppositely_signed_unbounded_donors_make_both_image_extrema_infinite() {
+  return variable_relational_image_history(IMAGE_BOTH_EXTREMA_UNBOUNDED);
+}
+
+bool
+variable_relational_images_discover_a_stale_empty_frame() {
+  return variable_relational_image_history(IMAGE_LATE_EMPTY_FRAME);
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(lower_update_uses_source_minimum);
   DO_TEST(equality_update_matches_affine_translation);
@@ -1004,4 +1232,12 @@ BEGIN_MAIN
   DO_TEST(variable_image_rejects_invalid_updates_without_mutation);
   DO_TEST(expression_image_rejects_invalid_updates_without_mutation);
   DO_TEST(zero_dimensional_constant_relation_images);
+  DO_TEST(strict_variable_upper_images_with_infinite_suprema_keep_a_free_target);
+  DO_TEST(strict_variable_lower_images_with_infinite_infima_keep_a_free_target);
+  DO_TEST(signed_denominators_reverse_finite_relational_endpoint_roles);
+  DO_TEST(variable_relational_images_read_the_old_target_interval);
+  DO_TEST(mixed_donor_variable_images_have_the_literal_minkowski_interval);
+  DO_TEST(rational_constant_variable_images_preserve_the_unmodified_frame);
+  DO_TEST(oppositely_signed_unbounded_donors_make_both_image_extrema_infinite);
+  DO_TEST(variable_relational_images_discover_a_stale_empty_frame);
 END_MAIN
