@@ -692,6 +692,42 @@ congruence_machine_input_rejects_missing_or_nonnumeric_moduli() {
 
 } // namespace
 
+
+namespace {
+
+bool
+translated_nonconstant_equalities_are_satisfiable_but_not_tautological() {
+  for (Representation representation : {DENSE, SPARSE})
+    for (dimension_type dim : {1U, 4U})
+      for (dimension_type axis = 0; axis != dim; ++axis)
+        for (int coefficient : {-3, -1, 1, 2})
+          for (int constant : {-5, -1, 1, 4}) {
+            const Variable v(axis);
+            const Linear_Expression expression
+              = coefficient*v + constant + 0*Variable(dim-1);
+            const Congruence actual(expression == 0, representation);
+            const Congruence saved(actual);
+            // a*x+b=0 has the rational solution x=-b/a whenever a!=0,
+            // while x=-b/a+1 is not a solution. Other coordinates are zero.
+            Grid solutions(dim);
+            solutions.add_congruence(actual);
+            const Linear_Expression numerator = -constant*v + 0*Variable(dim-1);
+            const Linear_Expression displaced
+              = (-constant+coefficient)*v + 0*Variable(dim-1);
+            if (!actual.is_equality() || actual.is_tautological()
+                || actual.is_inconsistent() || !actual.OK()
+                || !solutions.relation_with(grid_point(numerator, coefficient))
+                      .implies(Poly_Gen_Relation::subsumes())
+                || solutions.relation_with(grid_point(displaced, coefficient))
+                     .implies(Poly_Gen_Relation::subsumes())
+                || actual != saved || !solutions.OK())
+              return false;
+          }
+  return true;
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(normalize_negative_inhomogeneous_residue);
   DO_TEST(normalize_positive_inhomogeneous_residue);
@@ -719,4 +755,5 @@ BEGIN_MAIN
   DO_TEST(congruence_equality_frames_preserve_literal_zero_moduli);
   DO_TEST(congruence_machine_input_rejects_wrong_modulus_markers);
   DO_TEST(congruence_machine_input_rejects_missing_or_nonnumeric_moduli);
+  DO_TEST(translated_nonconstant_equalities_are_satisfiable_but_not_tautological);
 END_MAIN
