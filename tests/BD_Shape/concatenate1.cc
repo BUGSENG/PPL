@@ -191,6 +191,92 @@ empty_zero_dimensional_right_operand_absorbs_product() {
   return ok;
 }
 
+
+// The singleton zero-dimensional universe is the Cartesian-product unit.
+// Its left occurrence must enter the ordinary nonempty concatenation path.
+bool
+zero_dimensional_universe_as_left_operand_preserves_the_complete_right_shape() {
+  const Variable A(0), B(1), C(2);
+  for (unsigned history = 0; history != 4; ++history) {
+    Constraint_System input;
+    input.set_space_dimension(3);
+    input.insert(A-B == -2);
+    input.insert(B >= -1);
+    input.insert(B <= 3);
+    input.insert(C-A <= 4);
+    TBD_Shape right(input);
+    if (history == 1)
+      (void) right.minimized_constraints();
+    if (history == 2)
+      right.add_constraint(C >= -3);
+    if (history == 3)
+      right.add_constraint(A-B >= 0);
+    const TBD_Shape saved(right);
+    TBD_Shape product(0, UNIVERSE);
+    product.concatenate_assign(right);
+    if (product.space_dimension() != right.space_dimension()
+        || product != right || right != saved
+        || !product.OK() || !right.OK())
+      return false;
+  }
+  return true;
+}
+
+
+
+bool
+zero_dimensional_unit_between_nonempty_factors_preserves_product_associativity() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System first_rows;
+  first_rows.insert(A-B == -2);
+  first_rows.insert(B >= -1);
+  first_rows.insert(B <= 3);
+  Constraint_System last_rows;
+  last_rows.set_space_dimension(3);
+  last_rows.insert(C-A <= 4);
+  last_rows.insert(B == 2);
+  const TBD_Shape first(first_rows), last(last_rows), unit(0);
+  TBD_Shape left(first), right(unit);
+  left.concatenate_assign(unit);
+  left.concatenate_assign(last);
+  right.concatenate_assign(last);
+  TBD_Shape alternate(first);
+  alternate.concatenate_assign(right);
+  Constraint_System literal(first_rows);
+  literal.set_space_dimension(5);
+  for (auto row = last_rows.begin(); row != last_rows.end(); ++row) {
+    Linear_Expression expression(row->inhomogeneous_term());
+    for (dimension_type i = 0; i != 3; ++i)
+      expression += row->coefficient(Variable(i))*Variable(i+2);
+    literal.insert(row->is_equality() ? expression == 0 : expression >= 0);
+  }
+  return left.space_dimension() == 5 && alternate.space_dimension() == 5
+    && C_Polyhedron(left.constraints()) == C_Polyhedron(literal)
+    && left == alternate && left.OK() && alternate.OK()
+    && first == TBD_Shape(first_rows) && last == TBD_Shape(last_rows);
+}
+
+bool
+concatenating_free_blocks_after_the_zero_dimensional_unit_keeps_exact_coordinate_offsets() {
+  const Variable A(0), B(1);
+  TBD_Shape actual(0), first(2);
+  first.add_constraint(A == -1);
+  first.add_constraint(B-A <= 3);
+  actual.concatenate_assign(first);
+  actual.concatenate_assign(TBD_Shape(2));
+  TBD_Shape last(1);
+  last.add_constraint(A >= 5);
+  actual.concatenate_assign(last);
+  Constraint_System literal;
+  literal.set_space_dimension(5);
+  literal.insert(A == -1);
+  literal.insert(B-A <= 3);
+  literal.insert(Variable(4) >= 5);
+  return actual.space_dimension() == 5 && actual.OK()
+    && C_Polyhedron(actual.constraints()) == C_Polyhedron(literal)
+    && !actual.constrains(Variable(2)) && !actual.constrains(Variable(3));
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -199,4 +285,7 @@ BEGIN_MAIN
   DO_TEST(zero_dimensional_universe_preserves_left_operand);
   DO_TEST(concatenate_orthant_and_bounded_rectangle);
   DO_TEST(empty_zero_dimensional_right_operand_absorbs_product);
+  DO_TEST(zero_dimensional_universe_as_left_operand_preserves_the_complete_right_shape);
+  DO_TEST(zero_dimensional_unit_between_nonempty_factors_preserves_product_associativity);
+  DO_TEST(concatenating_free_blocks_after_the_zero_dimensional_unit_keeps_exact_coordinate_offsets);
 END_MAIN
