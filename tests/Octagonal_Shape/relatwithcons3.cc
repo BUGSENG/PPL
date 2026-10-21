@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <array>
 #include <sstream>
 #include <limits>
 
@@ -1324,6 +1325,348 @@ native_coupled_congruence_queries_discover_late_empty_intersections() {
   return native_strip_all_formats(NATIVE_STRIP_LATE_EMPTY);
 }
 
+
+struct Literal_Query_Interval {
+  int lower;
+  int upper;
+  int denominator;
+};
+
+// Every interval is closed. Unary octagonal storage represents halves exactly,
+// including with integer coefficients, because its unary bounds are doubled.
+const std::array<std::array<Literal_Query_Interval, 2>, 4> unary_query_intervals = {{
+  {{{1, 2, 1}, {1, 3, 2}}},
+  {{{-3, -1, 1}, {-3, -1, 2}}},
+  {{{-1, 1, 1}, {-1, 1, 2}}},
+  {{{1, 1, 1}, {1, 1, 2}}}
+}};
+const std::array<std::array<Literal_Query_Interval, 2>, 4> binary_query_intervals = {{
+  {{{1, 2, 1}, {4, 7, 1}}},
+  {{{-3, -1, 1}, {-7, -4, 1}}},
+  {{{-2, 2, 1}, {-1, 3, 1}}},
+  {{{1, 1, 1}, {-2, -2, 1}}}
+}};
+
+Poly_Con_Relation
+literal_periodic_interval_relation(const Literal_Query_Interval& interval,
+                                    int scale, int residue, int period) {
+  const int denominator = interval.denominator;
+  const int lower = scale*(scale < 0 ? interval.upper : interval.lower);
+  const int upper = scale*(scale < 0 ? interval.lower : interval.upper);
+  // The first member of residue+period*Z not below lower/denominator
+  // has index ceil((lower-residue*denominator)/(period*denominator)).
+  const int numerator = lower - residue*denominator;
+  const int divisor = period*denominator;
+  int index = numerator/divisor;
+  if (numerator%divisor > 0)
+    ++index;
+  const int first = (residue + period*index)*denominator;
+  if (first > upper)
+    return Poly_Con_Relation::is_disjoint();
+  if (lower == upper)
+    return Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates();
+  return Poly_Con_Relation::strictly_intersects();
+}
+
+template <typename Raw>
+bool
+check_literal_congruence_interval(Octagonal_Shape<Raw>& actual,
+                                 const Linear_Expression& expression,
+                                 const Literal_Query_Interval& interval) {
+  for (int scale : {-3, -1, 1, 2}) {
+    for (int period : {2, 3, 5}) {
+      for (int residue : {-1, 0, 1, 4}) {
+        const Poly_Con_Relation expected
+          = literal_periodic_interval_relation(interval, scale, residue, period);
+        const Congruence query = (scale*expression %= residue) / period;
+        if (actual.relation_with(query) != expected
+            || actual.relation_with(query) != expected) {
+          nout << "literal interval query: lower=" << interval.lower
+               << " upper=" << interval.upper
+               << " denominator=" << interval.denominator
+               << " scale=" << scale << " residue=" << residue
+               << " period=" << period << '\n';
+          return false;
+        }
+      }
+    }
+  }
+  // Exact rational optimization verifies the complete projection separately;
+  // no other proper-congruence classifier supplies an expected relation.
+  const C_Polyhedron reference(actual.constraints());
+  Coefficient numerator, denominator;
+  bool attained = false;
+  return reference.minimize(expression, numerator, denominator, attained)
+    && interval.denominator*numerator == interval.lower*denominator && attained
+    && reference.maximize(expression, numerator, denominator, attained)
+    && interval.denominator*numerator == interval.upper*denominator && attained
+    && actual.OK();
+}
+
+template <typename Raw>
+bool
+unary_free_coordinate_matrix(unsigned kind) {
+  for (const Literal_Query_Interval& interval : unary_query_intervals.at(kind)) {
+    for (dimension_type dimension : {2U, 4U}) {
+      for (dimension_type axis : {dimension_type(0), dimension - 1}) {
+        const Variable A(axis);
+        for (int sign : {-1, 1}) {
+          const Linear_Expression expression(sign*A);
+          Constraint_System rows;
+          rows.set_space_dimension(dimension);
+          rows.insert(interval.denominator*expression >= interval.lower);
+          rows.insert(interval.denominator*expression <= interval.upper);
+          Octagonal_Shape<Raw> actual(rows);
+          if (!check_literal_congruence_interval(actual, expression, interval)
+              || C_Polyhedron(actual.constraints()) != C_Polyhedron(rows))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+template <typename Raw>
+bool
+binary_one_sided_strip_matrix(unsigned kind) {
+  for (const Literal_Query_Interval& interval : binary_query_intervals.at(kind)) {
+    for (unsigned axis = 0; axis != 2; ++axis) {
+      const Variable A(axis), B(1 - axis);
+      for (int sign : {-1, 1}) {
+        for (int second_sign : {-1, 1}) {
+          for (int side : {-1, 1}) {
+            const Linear_Expression expression(sign*(A + second_sign*B));
+            Constraint_System rows;
+            rows.set_space_dimension(3);
+            rows.insert(side*A <= 0);
+            rows.insert(expression >= interval.lower);
+            rows.insert(expression <= interval.upper);
+            Octagonal_Shape<Raw> actual(rows);
+            if (!check_literal_congruence_interval(actual, expression, interval)
+                || C_Polyhedron(actual.constraints()) != C_Polyhedron(rows))
+              return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+template <typename Raw, bool binary>
+bool
+congruence_projection_cache_and_coordinate_history() {
+  const Variable A(0), B(1);
+  for (int sign : {-1, 1}) {
+    for (int second_sign : {-1, 1}) {
+      Linear_Expression expression = binary
+        ? sign*(A + second_sign*B) : sign*A;
+      Literal_Query_Interval interval = {1, 2, 1};
+      Constraint_System rows;
+      rows.set_space_dimension(3);
+      rows.insert(expression >= interval.lower);
+      rows.insert(expression <= interval.upper);
+      if (binary)
+        rows.insert(A <= 0);
+      Octagonal_Shape<Raw> actual(rows);
+      if (!check_literal_congruence_interval(actual, expression, interval))
+        return false;
+      actual.add_space_dimensions_and_embed(1);
+      if (!check_literal_congruence_interval(actual, expression, interval))
+        return false;
+      actual.add_space_dimensions_and_project(1);
+      if (!check_literal_congruence_interval(actual, expression, interval))
+        return false;
+      actual.affine_image(A, A + 1);
+      interval.lower += sign;
+      interval.upper += sign;
+      if (!check_literal_congruence_interval(actual, expression, interval))
+        return false;
+      Partial_Function permutation;
+      permutation.insert(0, 1);
+      permutation.insert(1, 0);
+      for (dimension_type i = 2; i != actual.space_dimension(); ++i)
+        permutation.insert(i, i);
+      actual.map_space_dimensions(permutation);
+      expression = binary ? sign*(B + second_sign*A) : sign*B;
+      if (!check_literal_congruence_interval(actual, expression, interval))
+        return false;
+      std::stringstream stream;
+      actual.ascii_dump(stream);
+      Octagonal_Shape<Raw> restored;
+      if (!restored.ascii_load(stream)
+          || !check_literal_congruence_interval(restored, expression, interval)
+          || C_Polyhedron(restored.constraints())
+               != C_Polyhedron(actual.constraints()))
+        return false;
+      restored.unconstrain(B);
+      // B occurs with nonzero coefficient and is now independent of every
+      // other coordinate. The objective image is the complete real line.
+      for (int residue : {-1, 0, 1}) {
+        if (restored.relation_with((expression %= residue) / 3)
+            != Poly_Con_Relation::strictly_intersects())
+          return false;
+      }
+      restored.remove_higher_space_dimensions(2);
+      if (restored.relation_with((expression %= 1) / 5)
+            != Poly_Con_Relation::strictly_intersects() || !restored.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool
+unary_free_coordinate_positive_congruence_relations_match_literal_intervals() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = unary_free_coordinate_matrix<float>(0) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = unary_free_coordinate_matrix<double>(0) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = unary_free_coordinate_matrix<long double>(0) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return unary_free_coordinate_matrix<mpz_class>(0) && ok;
+}
+
+bool
+unary_free_coordinate_negative_congruence_relations_match_literal_intervals() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = unary_free_coordinate_matrix<float>(1) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = unary_free_coordinate_matrix<double>(1) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = unary_free_coordinate_matrix<long double>(1) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return unary_free_coordinate_matrix<mpz_class>(1) && ok;
+}
+
+bool
+unary_free_coordinate_crossing_zero_congruence_relations_match_literal_intervals() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = unary_free_coordinate_matrix<float>(2) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = unary_free_coordinate_matrix<double>(2) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = unary_free_coordinate_matrix<long double>(2) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return unary_free_coordinate_matrix<mpz_class>(2) && ok;
+}
+
+bool
+unary_free_coordinate_singleton_congruence_relations_match_literal_intervals() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = unary_free_coordinate_matrix<float>(3) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = unary_free_coordinate_matrix<double>(3) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = unary_free_coordinate_matrix<long double>(3) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return unary_free_coordinate_matrix<mpz_class>(3) && ok;
+}
+
+bool
+binary_one_sided_strip_positive_congruence_relations_match_literal_intervals() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = binary_one_sided_strip_matrix<float>(0) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = binary_one_sided_strip_matrix<double>(0) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = binary_one_sided_strip_matrix<long double>(0) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return binary_one_sided_strip_matrix<mpz_class>(0) && ok;
+}
+
+bool
+binary_one_sided_strip_negative_congruence_relations_match_literal_intervals() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = binary_one_sided_strip_matrix<float>(1) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = binary_one_sided_strip_matrix<double>(1) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = binary_one_sided_strip_matrix<long double>(1) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return binary_one_sided_strip_matrix<mpz_class>(1) && ok;
+}
+
+bool
+binary_one_sided_strip_crossing_zero_congruence_relations_match_literal_intervals() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = binary_one_sided_strip_matrix<float>(2) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = binary_one_sided_strip_matrix<double>(2) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = binary_one_sided_strip_matrix<long double>(2) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return binary_one_sided_strip_matrix<mpz_class>(2) && ok;
+}
+
+bool
+binary_one_sided_strip_singleton_congruence_relations_match_literal_intervals() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = binary_one_sided_strip_matrix<float>(3) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = binary_one_sided_strip_matrix<double>(3) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = binary_one_sided_strip_matrix<long double>(3) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return binary_one_sided_strip_matrix<mpz_class>(3) && ok;
+}
+
+bool
+unary_congruence_endpoints_survive_cache_and_coordinate_histories() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = congruence_projection_cache_and_coordinate_history<float, false>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = congruence_projection_cache_and_coordinate_history<double, false>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = congruence_projection_cache_and_coordinate_history<long double, false>() && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return congruence_projection_cache_and_coordinate_history<mpz_class, false>() && ok;
+}
+
+bool
+binary_congruence_endpoints_survive_cache_and_coordinate_histories() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = congruence_projection_cache_and_coordinate_history<float, true>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = congruence_projection_cache_and_coordinate_history<double, true>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = congruence_projection_cache_and_coordinate_history<long double, true>() && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return congruence_projection_cache_and_coordinate_history<mpz_class, true>() && ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1362,4 +1705,14 @@ BEGIN_MAIN
   DO_TEST(native_coupled_singletons_saturate_only_their_affine_layer);
   DO_TEST(native_coupled_queries_preserve_roundtrips_and_axis_permutations);
   DO_TEST(native_coupled_congruence_queries_discover_late_empty_intersections);
+  DO_TEST(unary_free_coordinate_positive_congruence_relations_match_literal_intervals);
+  DO_TEST(unary_free_coordinate_negative_congruence_relations_match_literal_intervals);
+  DO_TEST(unary_free_coordinate_crossing_zero_congruence_relations_match_literal_intervals);
+  DO_TEST(unary_free_coordinate_singleton_congruence_relations_match_literal_intervals);
+  DO_TEST(binary_one_sided_strip_positive_congruence_relations_match_literal_intervals);
+  DO_TEST(binary_one_sided_strip_negative_congruence_relations_match_literal_intervals);
+  DO_TEST(binary_one_sided_strip_crossing_zero_congruence_relations_match_literal_intervals);
+  DO_TEST(binary_one_sided_strip_singleton_congruence_relations_match_literal_intervals);
+  DO_TEST(unary_congruence_endpoints_survive_cache_and_coordinate_histories);
+  DO_TEST(binary_congruence_endpoints_survive_cache_and_coordinate_histories);
 END_MAIN
