@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <type_traits>
 #include "Coefficient_relocation.hh"
 #include <array>
+#include <vector>
 #include <cfenv>
 #include <cmath>
 #include <climits>
@@ -1592,6 +1593,196 @@ bool native_special_classification_all_requested_information() {
 
 } // namespace
 
+namespace {
+
+template <typename Raw, typename Policy>
+bool
+gmp_finite_request_mask(bool nan, bool inf, bool sign) {
+  using Number = Checked_Number<Raw, Policy>;
+  std::vector<Raw> values = {Raw(-19), Raw(-1), Raw(0), Raw(1), Raw(23)};
+  if constexpr (std::is_same<Raw, mpq_class>::value) {
+    values.push_back(Raw(-7, 3));
+    values.push_back(Raw(-1, 2));
+    values.push_back(Raw(1, 2));
+    values.push_back(Raw(7, 3));
+  }
+  for (const Raw& literal : values) {
+    Number actual;
+    if (assign_r(actual, literal, ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    const Number saved(actual);
+    const int mathematical_sign = literal < 0 ? -1 : literal > 0 ? 1 : 0;
+    const Result expected = !sign ? V_LGE : mathematical_sign < 0 ? V_LT
+      : mathematical_sign > 0 ? V_GT : V_EQ;
+    if (actual.classify(nan, inf, sign) != expected
+        || saved.classify(nan, inf, sign) != expected
+        || actual.raw_value() != literal || saved.raw_value() != literal)
+      return false;
+    // Mutating one owner must not change a saved finite GMP value.
+    if (assign_r(actual, Raw(3), ROUND_NOT_NEEDED) != V_EQ
+        || actual.raw_value() != Raw(3) || saved.raw_value() != literal
+        || saved.classify(nan, inf, sign) != expected)
+      return false;
+  }
+  return true;
+}
+
+template <typename Raw>
+bool
+gmp_finite_capability_masks(bool nan, bool inf, bool sign) {
+  return gmp_finite_request_mask<Raw, Limits_Capability_Policy<false, false>>
+      (nan, inf, sign)
+    && gmp_finite_request_mask<Raw, Limits_Capability_Policy<false, true>>
+      (nan, inf, sign)
+    && gmp_finite_request_mask<Raw, Limits_Capability_Policy<true, false>>
+      (nan, inf, sign)
+    && gmp_finite_request_mask<Raw, Factory_Extended_Policy>(nan, inf, sign);
+}
+
+bool
+gmp_finite_masks(bool nan, bool inf, bool sign) {
+  return gmp_finite_capability_masks<mpz_class>(nan, inf, sign)
+    && gmp_finite_capability_masks<mpq_class>(nan, inf, sign);
+}
+
+template <typename Raw, typename Policy>
+bool
+gmp_special_request_mask(bool nan, bool inf, bool sign) {
+  using Number = Checked_Number<Raw, Policy>;
+  // These advertised value factories return live supported special values.
+  // No payload from a failed or unrepresentable assignment is inspected.
+  std::vector<Number> values;
+  std::vector<int> kinds;
+  if constexpr (Policy::has_infinity) {
+    values.push_back(minus_infinity<Number>());
+    kinds.push_back(-1);
+    values.push_back(plus_infinity<Number>());
+    kinds.push_back(1);
+  }
+  if constexpr (Policy::has_nan) {
+    values.push_back(std::numeric_limits<Number>::quiet_NaN());
+    kinds.push_back(2);
+  }
+  for (std::size_t i = 0; i != values.size(); ++i) {
+    Number actual(values.at(i));
+    const Number saved(actual);
+    const int kind = kinds.at(i);
+    const Result full = kind == 2 ? V_NAN
+      : kind < 0 ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY;
+    const Result expected = kind == 2 ? (nan || sign ? V_NAN : V_LGE)
+      : inf ? full : !sign ? V_LGE : kind < 0 ? V_LT : V_GT;
+    if (actual.classify(nan, inf, sign) != expected
+        || saved.classify(nan, inf, sign) != expected
+        || actual.classify(true, true, true) != full)
+      return false;
+    if (assign_r(actual, Raw(7), ROUND_NOT_NEEDED) != V_EQ
+        || actual.raw_value() != Raw(7)
+        || saved.classify(nan, inf, sign) != expected
+        || saved.classify(true, true, true) != full
+        || values.at(i).classify(true, true, true) != full)
+      return false;
+  }
+  return true;
+}
+
+template <typename Raw>
+bool
+gmp_special_capability_masks(bool nan, bool inf, bool sign) {
+  return gmp_special_request_mask<Raw, Limits_Capability_Policy<false, true>>
+      (nan, inf, sign)
+    && gmp_special_request_mask<Raw, Limits_Capability_Policy<true, false>>
+      (nan, inf, sign)
+    && gmp_special_request_mask<Raw, Factory_Extended_Policy>(nan, inf, sign);
+}
+
+bool
+gmp_special_masks(bool nan, bool inf, bool sign) {
+  return gmp_special_capability_masks<mpz_class>(nan, inf, sign)
+    && gmp_special_capability_masks<mpq_class>(nan, inf, sign);
+}
+
+bool
+gmp_finite_classification_without_requested_information() {
+  return gmp_finite_masks(false, false, false);
+}
+
+bool
+gmp_finite_classification_nan_information_only() {
+  return gmp_finite_masks(true, false, false);
+}
+
+bool
+gmp_finite_classification_infinity_information_only() {
+  return gmp_finite_masks(false, true, false);
+}
+
+bool
+gmp_finite_classification_nan_and_infinity_information() {
+  return gmp_finite_masks(true, true, false);
+}
+
+bool
+gmp_finite_classification_sign_information_only() {
+  return gmp_finite_masks(false, false, true);
+}
+
+bool
+gmp_finite_classification_nan_and_sign_information() {
+  return gmp_finite_masks(true, false, true);
+}
+
+bool
+gmp_finite_classification_infinity_and_sign_information() {
+  return gmp_finite_masks(false, true, true);
+}
+
+bool
+gmp_finite_classification_all_requested_information() {
+  return gmp_finite_masks(true, true, true);
+}
+
+bool
+gmp_special_classification_without_requested_information() {
+  return gmp_special_masks(false, false, false);
+}
+
+bool
+gmp_special_classification_nan_information_only() {
+  return gmp_special_masks(true, false, false);
+}
+
+bool
+gmp_special_classification_infinity_information_only() {
+  return gmp_special_masks(false, true, false);
+}
+
+bool
+gmp_special_classification_nan_and_infinity_information() {
+  return gmp_special_masks(true, true, false);
+}
+
+bool
+gmp_special_classification_sign_information_only() {
+  return gmp_special_masks(false, false, true);
+}
+
+bool
+gmp_special_classification_nan_and_sign_information() {
+  return gmp_special_masks(true, false, true);
+}
+
+bool
+gmp_special_classification_infinity_and_sign_information() {
+  return gmp_special_masks(false, true, true);
+}
+
+bool
+gmp_special_classification_all_requested_information() {
+  return gmp_special_masks(true, true, true);
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(constant_lifetimes);
   DO_TEST(relocation_preserves_owned_coefficient_values);
@@ -1663,4 +1854,20 @@ BEGIN_MAIN
   DO_TEST(native_special_classification_nan_and_sign_information);
   DO_TEST(native_special_classification_infinity_and_sign_information);
   DO_TEST(native_special_classification_all_requested_information);
+  DO_TEST(gmp_finite_classification_without_requested_information);
+  DO_TEST(gmp_finite_classification_nan_information_only);
+  DO_TEST(gmp_finite_classification_infinity_information_only);
+  DO_TEST(gmp_finite_classification_nan_and_infinity_information);
+  DO_TEST(gmp_finite_classification_sign_information_only);
+  DO_TEST(gmp_finite_classification_nan_and_sign_information);
+  DO_TEST(gmp_finite_classification_infinity_and_sign_information);
+  DO_TEST(gmp_finite_classification_all_requested_information);
+  DO_TEST(gmp_special_classification_without_requested_information);
+  DO_TEST(gmp_special_classification_nan_information_only);
+  DO_TEST(gmp_special_classification_infinity_information_only);
+  DO_TEST(gmp_special_classification_nan_and_infinity_information);
+  DO_TEST(gmp_special_classification_sign_information_only);
+  DO_TEST(gmp_special_classification_nan_and_sign_information);
+  DO_TEST(gmp_special_classification_infinity_and_sign_information);
+  DO_TEST(gmp_special_classification_all_requested_information);
 END_MAIN
