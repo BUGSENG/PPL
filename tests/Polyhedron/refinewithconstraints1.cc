@@ -556,6 +556,36 @@ cached_closed_polyhedra_accept_individual_nnc_closed_rows() {
 
 } // namespace
 
+
+namespace {
+
+template <typename Shape>
+bool
+stored_scalar_tautologies_preserve_zero_dimensional_kind() {
+  for (Representation representation : {DENSE, SPARSE})
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE})
+      for (unsigned variant = 0; variant != 3; ++variant) {
+        Constraint_System constraints(representation);
+        if (variant == 0) constraints.insert(Linear_Expression(0) == 0);
+        else if (variant == 1) constraints.insert(Linear_Expression(1) >= 0);
+        else constraints.insert(Linear_Expression(1) > 0);
+        Shape actual(0, kind);
+        actual.refine_with_constraints(constraints);
+        if (actual != Shape(0, kind) || actual.space_dimension() != 0
+            || !actual.OK() || !constraints.OK())
+          return false;
+      }
+  return true;
+}
+
+bool
+zero_dimensional_refinement_ignores_stored_tautological_rows() {
+  return stored_scalar_tautologies_preserve_zero_dimensional_kind<C_Polyhedron>()
+    && stored_scalar_tautologies_preserve_zero_dimensional_kind<NNC_Polyhedron>();
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(empty_refinement_system_preserves_quadrant);
   DO_TEST(inconsistent_scalar_refinement_empties_halfspace);
@@ -575,4 +605,5 @@ BEGIN_MAIN
   DO_TEST(refine_pending_bounds_with_nnc_rational_equality);
   DO_TEST(repeated_nnc_equalities_reduce_affine_dimension);
   DO_TEST(cached_closed_polyhedra_accept_individual_nnc_closed_rows);
+  DO_TEST(zero_dimensional_refinement_ignores_stored_tautological_rows);
 END_MAIN
