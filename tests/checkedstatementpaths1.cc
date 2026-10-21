@@ -635,6 +635,71 @@ bool rational_unit_centering_handles_integral_and_even_denominator_points() {
   return rational_unit_centering_matrix(false);
 }
 
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+template <typename T>
+bool transparent_native_quotient_cells(unsigned scenario) {
+  if (!std::numeric_limits<T>::is_iec559
+      || !std::numeric_limits<T>::has_quiet_NaN
+      || !std::numeric_limits<T>::has_infinity)
+    return true;
+  Environment_Guard environment;
+  if (!environment.valid()) return false;
+  set_rounding_for_PPL();
+  const T nan = std::numeric_limits<T>::quiet_NaN();
+  const T infinity = std::numeric_limits<T>::infinity();
+  for (bool negative_left : {false, true})
+    for (bool negative_right : {false, true})
+      for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+        const T left = scenario == 0 ? nan : scenario == 1 ? T(3)
+          : scenario == 2 ? infinity : T(0);
+        const T right = scenario == 0 ? T(3) : scenario == 1 ? nan
+          : scenario == 2 ? infinity : T(0);
+        const T x = std::copysign(left, negative_left ? T(-1) : T(1));
+        const T y = std::copysign(right, negative_right ? T(-1) : T(1));
+        T output = T(13);
+        // Raw native destinations select the transparent native policy:
+        // IEEE NaN propagation is requested, not checked fault diagnosis.
+        // No ordered relation is asserted for the unordered result.
+        (void) idiv_assign_r(output, x, y, direction);
+        if (!std::isnan(output)) return false;
+        // Reuse the same destination after NaN. This finite integral
+        // quotient also supplies the ordinary comparison outcome.
+        if (idiv_assign_r(output, T(-6), T(2), direction) != V_EQ
+            || output != T(-3))
+          return false;
+      }
+  return true;
+}
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+bool transparent_quotient_supported_types([[maybe_unused]] unsigned scenario) {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = transparent_native_quotient_cells<float>(scenario) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = transparent_native_quotient_cells<double>(scenario) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = transparent_native_quotient_cells<long double>(scenario) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+bool transparent_native_integral_quotients_propagate_each_nan_operand() {
+  return transparent_quotient_supported_types(0)
+    && transparent_quotient_supported_types(1);
+}
+
+bool transparent_native_integral_quotients_propagate_infinity_over_infinity() {
+  return transparent_quotient_supported_types(2);
+}
+
+bool transparent_native_integral_quotients_propagate_zero_over_zero() {
+  return transparent_quotient_supported_types(3);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -668,4 +733,7 @@ BEGIN_MAIN
   DO_TEST(unsigned_native_wide_dyadic_division_preserves_directed_unit_bounds);
   DO_TEST(rational_unit_centering_preserves_exact_odd_denominator_periods);
   DO_TEST(rational_unit_centering_handles_integral_and_even_denominator_points);
+  DO_TEST(transparent_native_integral_quotients_propagate_each_nan_operand);
+  DO_TEST(transparent_native_integral_quotients_propagate_infinity_over_infinity);
+  DO_TEST(transparent_native_integral_quotients_propagate_zero_over_zero);
 END_MAIN
