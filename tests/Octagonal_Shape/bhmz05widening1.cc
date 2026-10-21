@@ -684,6 +684,135 @@ affine_dimension_growth_does_not_consume_delay_tokens() {
 
 } // namespace
 
+namespace {
+
+enum Delayed_Widening_Model {
+  TOKEN_STABLE_RECTANGLE,
+  TOKEN_STABLE_DIAMOND,
+  TOKEN_GROWING_AXIS,
+  TOKEN_GROWING_SUM,
+  TOKEN_GROWING_DIFFERENCE,
+  TOKEN_EQUALITY_FRAME
+};
+
+// Each growing model changes only the upper endpoint of one independent
+// affine coordinate, from 2/d to 3/d. A delayed call retains that endpoint;
+// the first undelayed widening drops it and retains all stable facets.
+bool
+delayed_widening_history(Delayed_Widening_Model model) {
+  for (unsigned axis : {0U, 1U}) {
+    const Variable A(axis), B(1 - axis), C(2);
+    for (int denominator : {1, 2}) {
+      for (int offset : {-3, 0, 5}) {
+        for (bool warm : {false, true}) {
+          Linear_Expression growing(A), stable(B);
+          if (model == TOKEN_STABLE_DIAMOND || model == TOKEN_GROWING_SUM) {
+            growing = A + B;
+            stable = A - B;
+          }
+          else if (model == TOKEN_GROWING_DIFFERENCE) {
+            growing = A - B;
+            stable = A + B;
+          }
+          else if (model == TOKEN_EQUALITY_FRAME) {
+            growing = C;
+            stable = B;
+          }
+          const bool unchanged = model == TOKEN_STABLE_RECTANGLE
+            || model == TOKEN_STABLE_DIAMOND;
+          Constraint_System previous_rows, current_rows, widened_rows;
+          previous_rows.insert(denominator*growing >= offset);
+          previous_rows.insert(denominator*growing <= offset + 2);
+          current_rows.insert(denominator*growing >= offset);
+          current_rows.insert(denominator*growing
+                              <= offset + (unchanged ? 2 : 3));
+          widened_rows.insert(denominator*growing >= offset);
+          if (unchanged) {
+            widened_rows.insert(denominator*growing <= offset + 2);
+          }
+          for (Constraint_System* rows : {&previous_rows, &current_rows,
+                                         &widened_rows}) {
+            rows->insert(denominator*stable >= -2);
+            rows->insert(denominator*stable <= 4);
+            if (model == TOKEN_EQUALITY_FRAME) {
+              rows->insert(A - B == 1);
+            }
+            else {
+              rows->insert(C == -1);
+            }
+          }
+          for (unsigned initial_tokens : {1U, 2U}) {
+            Octagonal_Shape<mpq_class> previous(previous_rows);
+            Octagonal_Shape<mpq_class> actual(current_rows);
+            if (warm) {
+              previous.minimized_constraints();
+              actual.minimized_constraints();
+            }
+            const C_Polyhedron old(previous_rows);
+            const C_Polyhedron current(current_rows);
+            const C_Polyhedron widened(widened_rows);
+            if (!current.contains(old)) {
+              return false;
+            }
+            unsigned tokens = initial_tokens;
+            for (unsigned step = 0; step != initial_tokens + 2; ++step) {
+              actual.BHMZ05_widening_assign(previous, &tokens);
+              const bool delayed = !unchanged && step < initial_tokens;
+              const unsigned expected_tokens = unchanged ? initial_tokens
+                : delayed ? initial_tokens - step - 1 : 0;
+              const C_Polyhedron& expected = delayed ? current : widened;
+              if (tokens != expected_tokens || !actual.OK()
+                  || C_Polyhedron(actual.constraints()) != expected
+                  || C_Polyhedron(previous.constraints()) != old) {
+                nout << "delayed widening: model=" << model << " axis=" << axis
+                     << " d=" << denominator << " offset=" << offset
+                     << " warm=" << warm << " initial=" << initial_tokens
+                     << " step=" << step << " tokens=" << tokens << '\n';
+                print_constraints(actual, "*** computed token widening ***");
+                print_constraints(expected, "*** literal token widening ***");
+                return false;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+stable_axis_boxes_do_not_spend_widening_tokens() {
+  return delayed_widening_history(TOKEN_STABLE_RECTANGLE);
+}
+
+bool
+stable_sum_difference_diamonds_do_not_spend_widening_tokens() {
+  return delayed_widening_history(TOKEN_STABLE_DIAMOND);
+}
+
+bool
+growing_unary_bounds_delay_then_widen_after_tokens_exhaust() {
+  return delayed_widening_history(TOKEN_GROWING_AXIS);
+}
+
+bool
+growing_sum_slabs_delay_then_drop_only_the_unstable_facet() {
+  return delayed_widening_history(TOKEN_GROWING_SUM);
+}
+
+bool
+growing_difference_slabs_delay_then_drop_only_the_unstable_facet() {
+  return delayed_widening_history(TOKEN_GROWING_DIFFERENCE);
+}
+
+bool
+stable_affine_equalities_survive_widening_token_exhaustion() {
+  return delayed_widening_history(TOKEN_EQUALITY_FRAME);
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(widening_keeps_stable_difference_bound);
   DO_TEST(zero_dimensional_widening_ignores_empty_history);
@@ -702,6 +831,12 @@ BEGIN_MAIN
   DO_TEST(delay_token_preserves_unstable_axis_bound);
   DO_TEST(exhausted_tokens_perform_difference_widening);
   DO_TEST(affine_dimension_growth_does_not_consume_delay_tokens);
+  DO_TEST(stable_axis_boxes_do_not_spend_widening_tokens);
+  DO_TEST(stable_sum_difference_diamonds_do_not_spend_widening_tokens);
+  DO_TEST(growing_unary_bounds_delay_then_widen_after_tokens_exhaust);
+  DO_TEST(growing_sum_slabs_delay_then_drop_only_the_unstable_facet);
+  DO_TEST(growing_difference_slabs_delay_then_drop_only_the_unstable_facet);
+  DO_TEST(stable_affine_equalities_survive_widening_token_exhaustion);
 END_MAIN
 
 
