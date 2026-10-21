@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <initializer_list>
+#include <sstream>
 
 namespace {
 
@@ -573,6 +575,264 @@ closed_positive_time_elapse_boundaries() {
     && closed_quadrant.OK() && open_quadrant.OK() && strict_rates.OK();
 }
 
+// The scalar oracle uses only endpoint order and the sign of the velocity.
+// For t>0 a nonzero positive rate makes the lower endpoint strict unless
+// zero is an admitted velocity; allowing t=0 retains the original endpoint.
+struct Elapse_Interval {
+  int lower;
+  int upper;
+  int denominator;
+  bool lower_open;
+  bool upper_open;
+};
+
+void
+add_elapse_interval(NNC_Polyhedron& p, const Elapse_Interval& i) {
+  const Variable A(0);
+  p.add_constraint(i.lower_open ? i.denominator*A > i.lower
+                               : i.denominator*A >= i.lower);
+  p.add_constraint(i.upper_open ? i.denominator*A < i.upper
+                               : i.denominator*A <= i.upper);
+}
+
+bool
+restore_elapse_history(NNC_Polyhedron& p, unsigned history) {
+  if (history == 1) {
+    (void)p.minimized_generators();
+  }
+  else if (history == 2) {
+    NNC_Polyhedron from_generators(p.generators());
+    p.m_swap(from_generators);
+  }
+  else if (history == 3) {
+    std::ostringstream out;
+    p.ascii_dump(out);
+    std::istringstream in(out.str());
+    NNC_Polyhedron restored;
+    if (!restored.ascii_load(in)) {
+      return false;
+    }
+    p.m_swap(restored);
+  }
+  return true;
+}
+
+bool
+check_literal_elapse(const Elapse_Interval& initial,
+                     const Elapse_Interval& velocity,
+                     bool positive_time, unsigned history,
+                     unsigned geometry) {
+  const Variable A(0), B(1);
+  const dimension_type dimension = geometry == 0 ? 1 : 2;
+  NNC_Polyhedron state(dimension), rates(dimension);
+  if (history == 4) {
+    // Admit genuine pending rows after minimizing a larger, valid object.
+    (void)state.minimized_generators();
+    (void)rates.minimized_generators();
+  }
+  add_elapse_interval(state, initial);
+  add_elapse_interval(rates, velocity);
+  if (geometry != 0) {
+    rates.add_constraint(B == 2*A);
+    if (geometry == 2) {
+      state.add_constraint(B == 2*A + 1);
+    }
+  }
+  if (!restore_elapse_history(state, history)
+      || !restore_elapse_history(rates, history)) {
+    return false;
+  }
+  const NNC_Polyhedron original_rates(rates);
+  NNC_Polyhedron expected(dimension);
+  if (geometry == 2) {
+    expected.add_constraint(B == 2*A + 1);
+  }
+  const bool zero_rate = velocity.lower == 0 && velocity.upper == 0;
+  const bool includes_zero
+    = (velocity.lower < 0 || (velocity.lower == 0 && !velocity.lower_open))
+      && (velocity.upper > 0 || (velocity.upper == 0 && !velocity.upper_open));
+  if (zero_rate) {
+    add_elapse_interval(expected, initial);
+  }
+  else if (velocity.lower >= 0) {
+    const bool strict = initial.lower_open || (positive_time && !includes_zero);
+    expected.add_constraint(strict ? initial.denominator*A > initial.lower
+                                   : initial.denominator*A >= initial.lower);
+  }
+  else if (velocity.upper <= 0) {
+    const bool strict = initial.upper_open || (positive_time && !includes_zero);
+    expected.add_constraint(strict ? initial.denominator*A < initial.upper
+                                   : initial.denominator*A <= initial.upper);
+  }
+  // With both velocity signs, the scalar trajectory covers the whole line.
+  if (positive_time) {
+    state.positive_time_elapse_assign(rates);
+  }
+  else {
+    state.time_elapse_assign(rates);
+  }
+  if (state != expected || rates != original_rates || !state.OK() || !rates.OK()) {
+    nout << "elapse mismatch: positive=" << positive_time
+         << " history=" << history << " geometry=" << geometry
+         << " velocity=" << velocity.lower << '/' << velocity.denominator
+         << ',' << velocity.upper << '/' << velocity.denominator
+         << " initial-open=" << initial.lower_open << ',' << initial.upper_open
+         << '\n';
+    print_constraints(state, "computed");
+    print_constraints(expected, "literal expected");
+    return false;
+  }
+  return true;
+}
+
+bool
+check_elapse_sign_family(unsigned family, bool positive_time,
+                         unsigned geometry = 0) {
+  const Elapse_Interval velocities[] = {
+    {1, 3, 2, false, false}, {0, 3, 2, true, false},
+    {0, 3, 2, false, true}, {1, 3, 2, true, true},
+    {-3, -1, 2, false, false}, {-3, 0, 2, false, true},
+    {-3, 0, 2, true, false}, {-3, -1, 2, true, true},
+    {-2, 3, 2, false, false}, {-2, 3, 2, true, true},
+    {0, 0, 1, false, false}
+  };
+  const unsigned begin[] = {0, 4, 8, 10};
+  const unsigned end[] = {4, 8, 10, 11};
+  for (unsigned i = begin[family]; i != end[family]; ++i) {
+    for (unsigned endpoints = 0; endpoints != 4; ++endpoints) {
+      const Elapse_Interval initial
+        = {-3, 4, 2, (endpoints & 1) != 0, (endpoints & 2) != 0};
+      for (unsigned history = 0; history != 5; ++history) {
+        if (!check_literal_elapse(initial, velocities[i], positive_time,
+                                 history, geometry)) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool positive_nonnegative_rates_preserve_literal_endpoint_inclusion() {
+  return check_elapse_sign_family(0, true);
+}
+
+bool positive_nonpositive_rates_preserve_literal_endpoint_inclusion() {
+  return check_elapse_sign_family(1, true);
+}
+
+bool positive_mixed_rates_cover_the_complete_scalar_line() {
+  return check_elapse_sign_family(2, true);
+}
+
+bool positive_zero_rates_retain_each_open_or_closed_endpoint() {
+  return check_elapse_sign_family(3, true);
+}
+
+bool ordinary_nonnegative_rates_retain_the_zero_time_endpoint() {
+  return check_elapse_sign_family(0, false);
+}
+
+bool ordinary_nonpositive_rates_retain_the_zero_time_endpoint() {
+  return check_elapse_sign_family(1, false);
+}
+
+bool ordinary_mixed_rates_cover_the_complete_scalar_line() {
+  return check_elapse_sign_family(2, false);
+}
+
+bool ordinary_zero_rates_retain_each_open_or_closed_endpoint() {
+  return check_elapse_sign_family(3, false);
+}
+
+bool elapse_preserves_unrestricted_transverse_coordinates() {
+  for (unsigned family = 0; family != 4; ++family) {
+    if (!check_elapse_sign_family(family, false, 1)
+        || !check_elapse_sign_family(family, true, 1)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool elapse_preserves_the_literal_affine_trajectory_invariant() {
+  for (unsigned family = 0; family != 4; ++family) {
+    if (!check_elapse_sign_family(family, false, 2)
+        || !check_elapse_sign_family(family, true, 2)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool zero_dimensional_elapse_matches_all_empty_universe_pairs() {
+  for (bool initial_empty : {false, true}) {
+    for (bool rates_empty : {false, true}) {
+      const NNC_Polyhedron rates(0, rates_empty ? EMPTY : UNIVERSE);
+      const NNC_Polyhedron expected(0, initial_empty || rates_empty
+                                      ? EMPTY : UNIVERSE);
+      for (bool positive_time : {false, true}) {
+        NNC_Polyhedron state(0, initial_empty ? EMPTY : UNIVERSE);
+        if (positive_time) {
+          state.positive_time_elapse_assign(rates);
+        }
+        else {
+          state.time_elapse_assign(rates);
+        }
+        if (state != expected || !state.OK()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+NNC_Polyhedron
+elapse_empty_history(unsigned history) {
+  const Variable A(0);
+  if (history == 0) {
+    return NNC_Polyhedron(1, EMPTY);
+  }
+  NNC_Polyhedron p(1);
+  p.add_constraint(A >= 0);
+  p.add_constraint(A <= 1);
+  if (history == 2) {
+    (void)p.minimized_generators();
+  }
+  p.add_constraint(A >= 2);
+  return p;
+}
+
+bool elapse_recognizes_genuine_pending_empty_states_and_rates() {
+  const Variable A(0);
+  NNC_Polyhedron nonempty(1);
+  nonempty.add_constraint(A == 1);
+  for (unsigned history = 0; history != 3; ++history) {
+    for (bool empty_state : {false, true}) {
+      for (bool positive_time : {false, true}) {
+        NNC_Polyhedron state = empty_state
+          ? elapse_empty_history(history) : nonempty;
+        const NNC_Polyhedron rates = empty_state
+          ? nonempty : elapse_empty_history(history);
+        if (positive_time) {
+          state.positive_time_elapse_assign(rates);
+        }
+        else {
+          state.time_elapse_assign(rates);
+        }
+        if (!state.is_empty() || !state.OK()) {
+          nout << "empty elapse mismatch: history=" << history
+               << " empty-state=" << empty_state
+               << " positive=" << positive_time << '\n';
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 
@@ -596,4 +856,16 @@ BEGIN_MAIN
   DO_TEST(zero_rate_controls_strict_endpoint);
   DO_TEST(line_velocity_affine_invariant);
   DO_TEST(closed_positive_time_elapse_boundaries);
+  DO_TEST(positive_nonnegative_rates_preserve_literal_endpoint_inclusion);
+  DO_TEST(positive_nonpositive_rates_preserve_literal_endpoint_inclusion);
+  DO_TEST(positive_mixed_rates_cover_the_complete_scalar_line);
+  DO_TEST(positive_zero_rates_retain_each_open_or_closed_endpoint);
+  DO_TEST(ordinary_nonnegative_rates_retain_the_zero_time_endpoint);
+  DO_TEST(ordinary_nonpositive_rates_retain_the_zero_time_endpoint);
+  DO_TEST(ordinary_mixed_rates_cover_the_complete_scalar_line);
+  DO_TEST(ordinary_zero_rates_retain_each_open_or_closed_endpoint);
+  DO_TEST(elapse_preserves_unrestricted_transverse_coordinates);
+  DO_TEST(elapse_preserves_the_literal_affine_trajectory_invariant);
+  DO_TEST(zero_dimensional_elapse_matches_all_empty_universe_pairs);
+  DO_TEST(elapse_recognizes_genuine_pending_empty_states_and_rates);
 END_MAIN
