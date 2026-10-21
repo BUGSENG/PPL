@@ -965,29 +965,66 @@ queued_expiration_survives_other_cancellation() {
   return queued_cancellation<false>() && queued_cancellation<true>();
 }
 
+bool
+error_message_allocation_is_interceptable(bool& interceptable) {
+  bool reported = false;
+  long remaining = 0;
+  {
+    Fail_Allocation failure(0);
+    try {
+      // This is the exact helper and input used by the failed timer stop.
+      throw_syscall_error("setitimer", EIO);
+    }
+    catch (const std::bad_alloc&) {
+      reported = true;
+    }
+    catch (const std::runtime_error&) {
+      reported = true;
+    }
+    remaining = Test_Allocation::observed_countdown();
+  }
+  interceptable = remaining == -1;
+  return check(reported && (remaining == -1 || remaining == 0),
+               "error-message allocation capability control failed");
+}
+
 template <bool Flag_Handler>
 bool
 failed_error_allocation() {
+  bool interceptable = false;
+  if (!error_message_allocation_is_interceptable(interceptable))
+    return false;
   Flag flag;
   const Flag* volatile holder = nullptr;
   new_interrupts = 0;
   std::optional<Watchdog> watchdog;
   make_optional_watchdog<Flag_Handler>(watchdog, 5, holder, flag);
   const long before = Timer::allocations();
-  bool allocation_failed = false;
+  long remaining = 0;
   {
-    // Error-message construction can itself fail. Cancellation must also
-    // remove the event and release its handler on this exception path.
+    // Error-message construction can itself fail. Some standard-library
+    // implementations do not route its allocations through our replacement
+    // observer. Both paths must remove the event and release its handler.
     Fail_Allocation failure(0);
     Timer::fail_set = true;
     watchdog.reset();
-    allocation_failed = Test_Allocation::countdown < 0;
+    remaining = Test_Allocation::observed_countdown();
   }
-  if (!check(allocation_failed, "error reporting did not attempt allocation")
+  // Record the handler lifetime before any diagnostic output can allocate.
+  const long after = Timer::allocations();
+  if (!check(remaining == -1 || remaining == 0,
+             "error reporting corrupted the one-shot allocation observer")
+      || !check(!interceptable || remaining == -1,
+                "error reporting did not consume an interceptable allocation failure")
       || !check(!Timer::fail_set, "cancellation did not attempt timer stop")
-      || !check(Timer::allocations() == before - 1,
+      || !check(after == before - 1,
                 "failed error reporting retained its handler"))
     return false;
+  if (remaining == 0)
+    std::cout << "Error-message allocations were not intercepted ("
+              << (Flag_Handler ? "flag" : "function")
+              << " handler); cancellation and handler-lifetime checks"
+                 " remain active.\n";
   Timer::fire();
   return check(new_interrupts == 0 && holder == nullptr,
                "stale expiration invoked the failed-error handler")
@@ -996,7 +1033,7 @@ failed_error_allocation() {
 }
 
 bool
-error_construction_allocation_failure_preserves_ownership() {
+error_reporting_with_allocation_failure_armed_preserves_ownership() {
   return failed_error_allocation<false>() && failed_error_allocation<true>();
 }
 
@@ -2228,7 +2265,7 @@ main(int argc, char** argv) {
     WATCHDOG_TEST_ENTRY(chained_cancellation_preserves_pending_deadlines),
     WATCHDOG_TEST_ENTRY(timer_stop_failure_during_unwinding_is_contained),
     WATCHDOG_TEST_ENTRY(queued_expiration_survives_other_cancellation),
-    WATCHDOG_TEST_ENTRY(error_construction_allocation_failure_preserves_ownership),
+    WATCHDOG_TEST_ENTRY(error_reporting_with_allocation_failure_armed_preserves_ownership),
     WATCHDOG_TEST_ENTRY(watchdog_transactions_preserve_caller_signal_mask),
     WATCHDOG_TEST_ENTRY(stale_notification_does_not_expire_replacement),
     WATCHDOG_TEST_ENTRY(delayed_stale_notification_does_not_expire_replacement),
