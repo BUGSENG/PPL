@@ -219,6 +219,94 @@ invariant_checker_rejects_false_reduction_claim() {
   return !ps.OK() && !ps.OK(true);
 }
 
+
+// A derived domain is an intended caller of the protected reduction query.
+// Unlike the diagnostic fixture above, this observer never writes flags directly.
+class Observed_Attribute_Powerset : public Powerset<FCAIBVP> {
+public:
+  bool observes_omega_reduced() const { return is_omega_reduced(); }
+};
+
+FCAIBVP literal_attribute_conjunction(unsigned mask) {
+  Variables_Set attributes;
+  for (unsigned bit = 0; bit != 3; ++bit)
+    if (mask & (1U << bit)) attributes.insert(Variable(bit));
+  return FCAIBVP(attributes);
+}
+
+bool attribute_antichain_cells(bool triples, bool check_snapshots) {
+  for (unsigned first = 0; first != 8; ++first)
+    for (unsigned second = 0; second != 8; ++second)
+      for (unsigned third = 0; third != (triples ? 8U : 1U); ++third) {
+        Observed_Attribute_Powerset current;
+        current.add_disjunct(literal_attribute_conjunction(first));
+        current.add_disjunct(literal_attribute_conjunction(second));
+        if (triples) current.add_disjunct(literal_attribute_conjunction(third));
+        const bool first_entails_second = (first & second) == second;
+        const bool second_entails_first = (first & second) == first;
+        bool expected_reduced = !first_entails_second && !second_entails_first;
+        if (triples)
+          expected_reduced = expected_reduced
+            && (first & third) != first && (first & third) != third
+            && (second & third) != second && (second & third) != third;
+        if (current.observes_omega_reduced() != expected_reduced
+            || current.size() != (triples ? 3U : 2U) || !current.OK())
+          return false;
+        const Observed_Attribute_Powerset snapshot(current);
+        unsigned expected_size = 0;
+        // Conjunction i entails j exactly when its bit set includes j.
+        // In their disjunction, retain the minimal property sets.
+        for (unsigned value = 0; value != 8; ++value) {
+          bool present = value == first || value == second
+            || (triples && value == third);
+          for (unsigned weaker = 0; weaker != 8; ++weaker)
+            if (weaker != value && (value & weaker) == weaker
+                && (weaker == first || weaker == second
+                    || (triples && weaker == third)))
+              present = false;
+          if (present) ++expected_size;
+        }
+        current.omega_reduce();
+        if (!current.observes_omega_reduced() || current.size() != expected_size
+            || !current.OK(true) || current.is_bottom()
+            || current.is_top() != (first == 0 || second == 0
+                                    || (triples && third == 0)))
+          return false;
+        for (unsigned value = 0; value != 8; ++value) {
+          bool present = value == first || value == second
+            || (triples && value == third);
+          for (unsigned weaker = 0; weaker != 8; ++weaker)
+            if (weaker != value && (value & weaker) == weaker
+                && (weaker == first || weaker == second
+                    || (triples && weaker == third)))
+              present = false;
+          unsigned matches = 0;
+          for (const FCAIBVP& disjunct : current)
+            if (disjunct == literal_attribute_conjunction(value)) ++matches;
+          if (matches != (present ? 1U : 0U)) return false;
+        }
+        if (check_snapshots) {
+          current.clear();
+          if (!current.is_bottom() || current.is_top()
+              || !current.observes_omega_reduced()
+              || snapshot.size() != (triples ? 3U : 2U)
+              || snapshot.observes_omega_reduced() != expected_reduced)
+            return false;
+        }
+      }
+  return true;
+}
+
+bool protected_reduction_queries_match_two_attribute_conjunctions() {
+  return attribute_antichain_cells(false, false);
+}
+bool protected_reduction_queries_match_three_attribute_conjunctions() {
+  return attribute_antichain_cells(true, false);
+}
+bool reduced_attribute_antichains_keep_independent_unreduced_snapshots() {
+  return attribute_antichain_cells(true, true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -228,4 +316,7 @@ BEGIN_MAIN
   DO_TEST(invariant_checker_distinguishes_permitted_bottom_disjuncts);
   DO_TEST(omega_reduction_removes_bottom_disjunct);
   DO_TEST(invariant_checker_rejects_false_reduction_claim);
+  DO_TEST(protected_reduction_queries_match_two_attribute_conjunctions);
+  DO_TEST(protected_reduction_queries_match_three_attribute_conjunctions);
+  DO_TEST(reduced_attribute_antichains_keep_independent_unreduced_snapshots);
 END_MAIN
