@@ -2285,6 +2285,155 @@ checked_native_unsigned_modulus_handles_negative_inputs_aliases_and_nan_recovery
   return supported_binary_scale_recovery(3);
 }
 
+
+// Check_Overflow_Policy deliberately leaves check_div_zero disabled. For
+// IEC559 native arithmetic, nonzero finite / signed zero is a signed infinity.
+// Debug_WRD instead requests a checked fault. Neither path divides integers.
+class Scoped_Nonstop_Quotient_Environment {
+public:
+  Scoped_Nonstop_Quotient_Environment()
+    : saved(std::fegetenv(&original) == 0), held(false) {
+    if (saved) {
+      std::fenv_t ignored;
+      held = std::feholdexcept(&ignored) == 0;
+      if (held)
+        set_rounding_for_PPL();
+    }
+  }
+  ~Scoped_Nonstop_Quotient_Environment() {
+    if (saved)
+      (void) std::fesetenv(&original);
+  }
+  bool ready() const { return held; }
+private:
+  std::fenv_t original;
+  bool saved;
+  bool held;
+};
+
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
+native_zero_quotient_policy_cells(bool negative_numerator, bool checked) {
+  if (!std::numeric_limits<T>::is_iec559
+      || !std::numeric_limits<T>::has_infinity)
+    return true;
+  Scoped_Nonstop_Quotient_Environment environment;
+  if (!environment.ready()) {
+    nout << "cannot establish a nontrapping native floating environment" << endl;
+    return true;
+  }
+  using Native = Checked_Number<T, Check_Overflow_Policy<T>>;
+  using Guarded = Checked_Number<T, Debug_WRD_Extended_Number_Policy>;
+  for (T magnitude : {T(1), T(3), T(17)})
+    for (bool negative_zero : {false, true})
+      for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+        const T numerator = negative_numerator ? -magnitude : magnitude;
+        const T denominator = std::copysign(T(0), negative_zero ? T(-1) : T(1));
+        const T saved_numerator = numerator;
+        const bool saved_zero_sign = std::signbit(denominator);
+        if (checked) {
+          Guarded output;
+          if (assign_r(output, T(13), ROUND_NOT_NEEDED) != V_EQ)
+            return false;
+          const Result status = idiv_assign_r(output, numerator, denominator,
+                                               direction);
+          if (status != V_DIV_ZERO || !is_not_a_number(output))
+            return false;
+          if (idiv_assign_r(output, T(-7), T(2), direction) != V_EQ
+              || output.raw_value() != T(-3))
+            return false;
+        }
+        else {
+          Native output;
+          if (assign_r(output, T(13), ROUND_NOT_NEEDED) != V_EQ)
+            return false;
+          const Result status = idiv_assign_r(output, numerator, denominator,
+                                               direction);
+          // The delegated quotient retains its directed relation; its
+          // infinity sign is the xor of the two finite/zero operand signs.
+          if (!result_representable(status)
+              || (result_relation(status) & VR_EQ) == 0
+              || !std::isinf(output.raw_value())
+              || std::signbit(output.raw_value())
+                   != (negative_numerator != negative_zero))
+            return false;
+          if (idiv_assign_r(output, T(7), T(-2), direction) != V_EQ
+              || output.raw_value() != T(-3))
+            return false;
+        }
+        if (numerator != saved_numerator || denominator != T(0)
+            || std::signbit(denominator) != saved_zero_sign)
+          return false;
+      }
+  return true;
+}
+
+bool native_zero_quotient_supported_types([[maybe_unused]] bool negative,
+                                          [[maybe_unused]] bool checked) {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = native_zero_quotient_policy_cells<float>(negative, checked) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = native_zero_quotient_policy_cells<double>(negative, checked) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = native_zero_quotient_policy_cells<long double>(negative, checked) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+bool native_integral_quotient_of_positive_values_respects_both_zero_signs() {
+  return native_zero_quotient_supported_types(false, false);
+}
+
+bool native_integral_quotient_of_negative_values_respects_both_zero_signs() {
+  return native_zero_quotient_supported_types(true, false);
+}
+
+bool checked_integral_quotient_faults_on_each_signed_zero_then_recovers() {
+  return native_zero_quotient_supported_types(false, true)
+    && native_zero_quotient_supported_types(true, true);
+}
+
+
+template <typename T>
+PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
+finite_integral_quotient_matrix_for() {
+  using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
+  for (int numerator = -32; numerator <= 32; ++numerator)
+    for (int denominator = -8; denominator <= 8; ++denominator) {
+      if (denominator == 0 || numerator % denominator != 0)
+        continue;
+      // Small, exactly divisible integers have no rounding error. Unlike
+      // fractional quotients these reach the finite integral-result filter.
+      const int expected = numerator / denominator;
+      for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+        Number output;
+        if (idiv_assign_r(output, T(numerator), T(denominator), direction) != V_EQ
+            || result_class(output.classify()) != VC_NORMAL
+            || output.raw_value() != T(expected))
+          return false;
+      }
+    }
+  return true;
+}
+
+bool finite_integral_quotients_match_literal_divisibility_in_every_sign() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = finite_integral_quotient_matrix_for<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = finite_integral_quotient_matrix_for<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = finite_integral_quotient_matrix_for<long double>() && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+
 } // namespace
 
 #undef PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
@@ -2352,4 +2501,8 @@ BEGIN_MAIN
   DO_TEST(checked_native_binary_division_handles_finite_aliases_and_nan_recovery);
   DO_TEST(checked_native_centered_modulus_handles_both_seams_aliases_and_nan_recovery);
   DO_TEST(checked_native_unsigned_modulus_handles_negative_inputs_aliases_and_nan_recovery);
+  DO_TEST(native_integral_quotient_of_positive_values_respects_both_zero_signs);
+  DO_TEST(native_integral_quotient_of_negative_values_respects_both_zero_signs);
+  DO_TEST(checked_integral_quotient_faults_on_each_signed_zero_then_recovers);
+  DO_TEST(finite_integral_quotients_match_literal_divisibility_in_every_sign);
 END_MAIN
