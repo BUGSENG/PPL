@@ -36,6 +36,7 @@ ac_check_gmp.m4 \
 ac_check_gnu_prolog.m4 \
 ac_check_jni.m4 \
 ac_check_sicstus_prolog.m4 \
+ac_check_strictdoc.m4 \
 ac_check_swi_prolog.m4 \
 ac_check_xsb_prolog.m4 \
 ac_clang_warning_workarounds.m4 \

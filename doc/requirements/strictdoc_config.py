@@ -1,4 +1,4 @@
-"""Standalone StrictDoc configuration; independent of the PPL build system."""
+"""StrictDoc configuration for standalone and Autotools exports."""
 
 from strictdoc.core.project_config import ProjectConfig
 

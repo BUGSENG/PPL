@@ -1056,6 +1056,9 @@ esac
 build_documentation=$enableval
 AM_CONDITIONAL(BUILD_DOCUMENTATION, test x"$build_documentation" = xyes)
 
+# Browsable requirements are optional, independently of the library build.
+PPL_CHECK_STRICTDOC([0.30.3])
+
 # Define lists of available interfaces: lowercase and blank-separated.
 non_prolog_interfaces="cxx c ocaml java"
 prolog_interfaces="ciao_prolog gnu_prolog sicstus_prolog swi_prolog xsb_prolog yap_prolog"
@@ -1829,6 +1832,7 @@ AC_CONFIG_FILES(Makefile
                 demos/ppl_pips/Makefile
                 demos/ppl_pips/examples/Makefile
                 doc/Makefile
+                doc/requirements/Makefile
                 doc/user.doxyconf-latex
                 doc/devref.doxyconf-latex
                 doc/user.doxyconf-html

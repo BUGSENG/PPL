@@ -1,0 +1,77 @@
+# Automake source file for the Parma Polyhedra Library.
+# Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+#
+# This file is part of the Parma Polyhedra Library (PPL).
+#
+# The PPL is free software; you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation; version 3 of the License only.
+#
+# The PPL is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+# FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+# License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program; if not, see <https://www.gnu.org/licenses/>.
+#
+# For the most up-to-date information see the Parma Polyhedra Library
+# site: http://bugseng.com/products/ppl/ .
+
+requirements_sources = \
+hlr/product.sdoc \
+llr/binding-infrastructure.sdoc \
+llr/bounded-differences.sdoc \
+llr/build-distribution.sdoc \
+llr/c-interface.sdoc \
+llr/command-line-tools.sdoc \
+llr/core-data-structures.sdoc \
+llr/cpp-interface.sdoc \
+llr/domain-combinations.sdoc \
+llr/domain-operations.sdoc \
+llr/domain-refinements.sdoc \
+llr/expression-analysis.sdoc \
+llr/geometric-descriptors.sdoc \
+llr/grids.sdoc \
+llr/intervals-boxes.sdoc \
+llr/java-interface.sdoc \
+llr/library-wide.sdoc \
+llr/mip-solver.sdoc \
+llr/numerics.sdoc \
+llr/ocaml-interface.sdoc \
+llr/octagons.sdoc \
+llr/pip-solver.sdoc \
+llr/polyhedra.sdoc \
+llr/prolog-interface.sdoc \
+llr/runtime.sdoc \
+llr/safety-security.sdoc \
+llr/termination-analysis.sdoc \
+model/authoring.sdoc \
+model/glossary.sdoc \
+model/validation-rules.sdoc \
+model/vocabularies.sdoc \
+schema/ppl.sgra \
+specifications/cpp/partial-function.sdoc \
+strictdoc_config.py
+
+EXTRA_DIST = $(requirements_sources) README.md specifications/README.md
+
+if HAVE_STRICTDOC
+requirements_html_index = $(abs_builddir)/export/html/index.html
+
+if BUILD_DOCUMENTATION
+all-local: $(requirements_html_index)
+endif BUILD_DOCUMENTATION
+
+html-local: $(requirements_html_index)
+
+$(requirements_html_index): $(requirements_sources) Makefile
+	rm -rf export
+	PYTHONDONTWRITEBYTECODE=1 "$(STRICTDOC)" export "$(abs_srcdir)" \
+	  --output-dir "$(abs_builddir)/export" --formats html --no-parallelization \
+	  && test -f "$@" && touch "$@" \
+	  || { rm -rf export; exit 1; }
+endif HAVE_STRICTDOC
+
+clean-local:
+	rm -rf export
