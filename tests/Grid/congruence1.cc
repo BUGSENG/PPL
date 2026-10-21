@@ -572,6 +572,126 @@ bool congruence_authentic_token_prefixes_reject_interrupted_owned_rows() {
 
 } // namespace
 
+namespace {
+
+std::vector<std::string>
+congruence_machine_tokens(const Congruence& row) {
+  std::ostringstream dump;
+  row.ascii_dump(dump);
+  std::istringstream tokenizer(dump.str());
+  std::vector<std::string> tokens;
+  for (std::string token; tokenizer >> token; ) tokens.push_back(token);
+  return tokens;
+}
+
+std::string
+join_congruence_machine_tokens(const std::vector<std::string>& tokens) {
+  std::string result;
+  for (const std::string& token : tokens) result += token + ' ';
+  return result;
+}
+
+bool
+congruence_scalar_frame(const Congruence& source, Representation destination,
+                         int literal_constant, int literal_modulus) {
+  std::ostringstream dump;
+  source.ascii_dump(dump);
+  Congruence receiver(destination);
+  std::istringstream input(dump.str() + " FRAME");
+  std::string sentinel;
+  if (!receiver.ascii_load(input) || !receiver.OK()
+      || receiver.space_dimension() != 2
+      || receiver.coefficient(Variable(0)) != 2
+      || receiver.coefficient(Variable(1)) != -3
+      || receiver.modulus() != literal_modulus
+      || (literal_modulus == 0
+          ? receiver.inhomogeneous_term() != literal_constant
+          : (receiver.inhomogeneous_term()-literal_constant) % literal_modulus != 0)
+      || receiver.is_equality() != source.is_equality()
+      || !(input >> sentinel) || sentinel != "FRAME") return false;
+  // The literal small coefficients are coprime; no scaled-row oracle is used.
+  return source.OK();
+}
+
+bool
+congruence_machine_frames_preserve_literal_signed_affine_coefficients() {
+  const Variable A(0), B(1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (int constant : {-5, 0, 5}) {
+      for (int modulus : {1, 2, 7, 31}) {
+        Linear_Expression expression(2*A-3*B+constant, representation);
+        const Congruence source = (expression %= 0) / modulus;
+        for (Representation destination : {DENSE, SPARSE}) {
+          if (!congruence_scalar_frame(source, destination, constant, modulus)) return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+congruence_equality_frames_preserve_literal_zero_moduli() {
+  const Variable A(0), B(1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (int constant : {-5, 0, 5}) {
+      Linear_Expression expression(2*A-3*B+constant, representation);
+      const Congruence source = (expression %= 0) / 0;
+      for (Representation destination : {DENSE, SPARSE}) {
+        if (!congruence_scalar_frame(source, destination, constant, 0)) return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+congruence_machine_input_rejects_wrong_modulus_markers() {
+  const Variable A(0), B(1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (int modulus : {0, 1, 7}) {
+      const Congruence source
+        = Congruence((2*A-3*B %= 5) / modulus, representation);
+      const std::vector<std::string> original = congruence_machine_tokens(source);
+      if (original.size() < 2 || original.at(original.size()-2) != "m") return false;
+      for (const std::string& bad : std::vector<std::string>{"M", "mod", "modulus", "=", "[", "]"}) {
+        std::vector<std::string> tokens(original);
+        tokens.at(tokens.size()-2) = bad;
+        Congruence rejected(representation == DENSE ? SPARSE : DENSE);
+        std::istringstream input(join_congruence_machine_tokens(tokens));
+        if (rejected.ascii_load(input)) return false;
+        // Nothing except destruction follows a failed load.
+      }
+      if (!source.OK()) return false;
+    }
+  }
+  return true;
+}
+
+bool
+congruence_machine_input_rejects_missing_or_nonnumeric_moduli() {
+  const Variable A(0), B(1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (int modulus : {0, 1, 7}) {
+      const Congruence source
+        = Congruence((2*A-3*B %= 5) / modulus, representation);
+      const std::vector<std::string> original = congruence_machine_tokens(source);
+      if (original.size() < 2 || original.at(original.size()-2) != "m") return false;
+      for (const std::string& bad : std::vector<std::string>{"", "invalid", "?", "none"}) {
+        std::vector<std::string> tokens(original);
+        tokens.back() = bad;
+        Congruence rejected(representation);
+        std::istringstream input(join_congruence_machine_tokens(tokens));
+        if (rejected.ascii_load(input)) return false;
+      }
+      if (!source.OK()) return false;
+    }
+  }
+  return true;
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(normalize_negative_inhomogeneous_residue);
   DO_TEST(normalize_positive_inhomogeneous_residue);
@@ -595,4 +715,8 @@ BEGIN_MAIN
   DO_TEST(equality_congruence_dimension_constructor_rejects_inequalities_without_mutation);
   DO_TEST(proper_congruence_text_roundtrip_preserves_rational_residue_models);
   DO_TEST(congruence_authentic_token_prefixes_reject_interrupted_owned_rows);
+  DO_TEST(congruence_machine_frames_preserve_literal_signed_affine_coefficients);
+  DO_TEST(congruence_equality_frames_preserve_literal_zero_moduli);
+  DO_TEST(congruence_machine_input_rejects_wrong_modulus_markers);
+  DO_TEST(congruence_machine_input_rejects_missing_or_nonnumeric_moduli);
 END_MAIN
