@@ -711,6 +711,136 @@ binary64_potential_boundary_preserves_exact_chain_facets() {
 }
 #endif // PPL_SUPPORTED_DOUBLE
 
+
+// Minimized native rows must preserve the exact set represented by the
+// original equalities and bounds, even when derived unary bounds round.
+template <typename Raw>
+bool
+check_component_representative_export(BD_Shape<Raw>& actual,
+                                       const Constraint_System& literal) {
+  const C_Polyhedron expected(literal);
+  const Constraint_System reduced = actual.minimized_constraints();
+  if (C_Polyhedron(reduced) != expected || !actual.OK())
+    return false;
+  for (auto omitted = reduced.begin(); omitted != reduced.end(); ++omitted) {
+    C_Polyhedron without(actual.space_dimension());
+    for (auto row = reduced.begin(); row != reduced.end(); ++row)
+      if (row != omitted)
+        without.add_constraint(*row);
+    if (without == expected)
+      return false;
+  }
+  return C_Polyhedron(actual.minimized_constraints()) == expected
+    && C_Polyhedron(actual.constraints()) == expected;
+}
+
+template <typename Raw>
+bool
+component_representative_history(unsigned history) {
+#if PPL_GMP_INTEGERS
+  const Variable A(0), B(1), C(2), D(3), E(4);
+  Coefficient h = 1;
+  mul_2exp_assign(h, h, std::numeric_limits<Raw>::is_exact
+                        ? 4 : std::numeric_limits<Raw>::digits);
+  Constraint_System input;
+  input.set_space_dimension(5);
+  const bool upper = history == 1;
+  input.insert(A-B == (upper ? -h : h));
+  input.insert(B >= (upper ? -4 : 1));
+  input.insert(B <= (upper ? -1 : 4));
+  if (history == 2 || history == 3) {
+    input.insert(C-D == -h);
+    input.insert(D >= -4);
+    input.insert(D <= -1);
+  }
+  BD_Shape<Raw> actual(input);
+  if (!check_component_representative_export(actual, input))
+    return false;
+  if (history == 3) {
+    Partial_Function reversed;
+    Constraint_System renamed;
+    renamed.set_space_dimension(5);
+    for (dimension_type i = 0; i != 5; ++i)
+      reversed.insert(i, 4-i);
+    for (auto row = input.begin(); row != input.end(); ++row) {
+      Linear_Expression expression(row->inhomogeneous_term());
+      for (dimension_type i = 0; i != 5; ++i)
+        expression += row->coefficient(Variable(i))*Variable(4-i);
+      renamed.insert(row->is_equality() ? expression == 0 : expression >= 0);
+    }
+    actual.map_space_dimensions(reversed);
+    if (!check_component_representative_export(actual, renamed))
+      return false;
+  }
+  if (history == 4) {
+    actual.unconstrain(A);
+    actual.affine_image(A, B+h);
+    if (!check_component_representative_export(actual, input))
+      return false;
+  }
+  if (history == 5) {
+    actual.add_constraint(B >= 2);
+    input.insert(B >= 2);
+    if (!check_component_representative_export(actual, input))
+      return false;
+    BD_Shape<Raw> copy(actual);
+    actual = BD_Shape<Raw>(5, EMPTY);
+    actual = copy;
+    if (!check_component_representative_export(actual, input)
+        || !check_component_representative_export(copy, input))
+      return false;
+  }
+#else
+  (void) history;
+#endif // PPL_GMP_INTEGERS
+  return true;
+}
+
+bool component_representative_supported_types(unsigned history) {
+  bool ok = component_representative_history<mpq_class>(history)
+    && component_representative_history<mpz_class>(history);
+#if PPL_SUPPORTED_FLOAT
+  ok = component_representative_history<float>(history) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = component_representative_history<double>(history) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = component_representative_history<long double>(history) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
+bool
+rounded_equality_class_export_keeps_the_tighter_later_lower_representative() {
+  return component_representative_supported_types(0);
+}
+
+bool
+reflected_equality_class_export_keeps_the_tighter_later_upper_representative() {
+  return component_representative_supported_types(1);
+}
+
+bool
+disconnected_equality_classes_select_independent_exact_endpoint_representatives() {
+  return component_representative_supported_types(2);
+}
+
+bool
+permuting_rounded_equality_classes_preserves_the_exact_reduced_set() {
+  return component_representative_supported_types(3);
+}
+
+bool
+forgetting_and_restoring_an_equality_class_rebuilds_its_endpoint_representative() {
+  return component_representative_supported_types(4);
+}
+
+bool
+tightening_and_copying_an_equality_class_invalidates_stale_reduction_choices() {
+  return component_representative_supported_types(5);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -734,4 +864,10 @@ BEGIN_MAIN
 #if PPL_SUPPORTED_DOUBLE
   DO_TEST_F64(binary64_potential_boundary_preserves_exact_chain_facets);
 #endif // PPL_SUPPORTED_DOUBLE
+  DO_TEST(rounded_equality_class_export_keeps_the_tighter_later_lower_representative);
+  DO_TEST(reflected_equality_class_export_keeps_the_tighter_later_upper_representative);
+  DO_TEST(disconnected_equality_classes_select_independent_exact_endpoint_representatives);
+  DO_TEST(permuting_rounded_equality_classes_preserves_the_exact_reduced_set);
+  DO_TEST(forgetting_and_restoring_an_equality_class_rebuilds_its_endpoint_representative);
+  DO_TEST(tightening_and_copying_an_equality_class_invalidates_stale_reduction_choices);
 END_MAIN
