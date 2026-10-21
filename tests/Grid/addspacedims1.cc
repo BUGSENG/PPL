@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <vector>
 
 // From congruences, adding to both congruences and generators.
 static bool
@@ -580,6 +581,223 @@ zero_dimension_project_composition_literal_origin() {
     && direct == staged && direct.OK() && staged.OK();
 }
 
+
+namespace {
+
+struct Dimension_Row {
+  enum Kind { POINT, PARAMETER, LINE } kind;
+  int x;
+  int y;
+  int divisor;
+};
+
+struct Dimension_Formula {
+  unsigned target;
+  int target_coefficient;
+  int other_coefficient;
+  int constant;
+  int denominator;
+};
+
+std::vector<Dimension_Row>
+dimension_model_rows(unsigned model) {
+  if (model == 0) {
+    return {{Dimension_Row::POINT, 1, 2, 6},
+            {Dimension_Row::PARAMETER, 2, 0, 6},
+            {Dimension_Row::PARAMETER, 0, 3, 6}};
+  }
+  if (model == 1) {
+    return {{Dimension_Row::POINT, -1, 3, 6},
+            {Dimension_Row::PARAMETER, 2, -2, 6},
+            {Dimension_Row::LINE, 1, 1, 1}};
+  }
+  return {{Dimension_Row::POINT, 1, -2, 6}};
+}
+
+Grid_Generator_System
+dimension_literal_rows(const std::vector<Dimension_Row>& rows,
+                       const Dimension_Formula* formula,
+                       Representation representation,
+                       unsigned extension) {
+  const Variable A(0), B(1), C(2), D(3);
+  Grid_Generator_System result;
+  for (const Dimension_Row& row : rows) {
+    int x = row.x;
+    int y = row.y;
+    int divisor = row.divisor;
+    if (formula != nullptr) {
+      const int old_target = formula->target == 0 ? x : y;
+      const int old_other = formula->target == 0 ? y : x;
+      int target = formula->target_coefficient*old_target
+        + formula->other_coefficient*old_other;
+      if (row.kind == Dimension_Row::POINT) {
+        target += formula->constant*divisor;
+      }
+      int other = formula->denominator*old_other;
+      divisor *= formula->denominator;
+      if (divisor < 0) {
+        divisor = -divisor;
+        target = -target;
+        other = -other;
+      }
+      x = formula->target == 0 ? target : other;
+      y = formula->target == 0 ? other : target;
+    }
+    Linear_Expression expression(x*A + y*B);
+    expression.set_space_dimension(extension == 3 ? 2 : 4);
+    expression.set_representation(representation);
+    if (row.kind == Dimension_Row::POINT) {
+      result.insert(grid_point(expression, divisor));
+    }
+    else if (row.kind == Dimension_Row::PARAMETER) {
+      result.insert(parameter(expression, divisor));
+    }
+    else {
+      // Multiplication of a real line direction by its nonzero common
+      // denominator changes its presentation, not the represented line.
+      result.insert(grid_line(expression));
+    }
+  }
+  if (extension == 0 || extension == 2) {
+    result.insert(grid_line(C));
+  }
+  if (extension == 0) {
+    result.insert(grid_line(D));
+  }
+  return result;
+}
+
+// The oracle applies the literal rational map to each row numerator. A point
+// contributes the affine constant, a parameter or real line does not. New
+// embedded coordinates are independent real lines; projected ones stay zero.
+bool
+grid_dimension_history(unsigned model, unsigned extension, bool preimage) {
+  const Variable A(0), B(1);
+  const Dimension_Formula formulas[] = {
+    {0, 2, 1, 1, 2},
+    {1, -3, 1, -2, -2},
+    {0, 1, 2, -1, 3}
+  };
+  const std::vector<Dimension_Row> rows = dimension_model_rows(model);
+  for (const Dimension_Formula& formula : formulas) {
+    Dimension_Formula expected_formula = formula;
+    if (preimage) {
+      // Inverting d*v' = a*v+b*w+e gives a*v = d*v'-b*w-e.
+      expected_formula.target_coefficient = formula.denominator;
+      expected_formula.other_coefficient = -formula.other_coefficient;
+      expected_formula.constant = -formula.constant;
+      expected_formula.denominator = formula.target_coefficient;
+    }
+    for (Representation representation : {DENSE, SPARSE}) {
+      for (unsigned history = 0; history != 4; ++history) {
+        const Grid_Generator_System seed
+          = dimension_literal_rows(rows, nullptr, representation, 3);
+        const Grid_Generator_System saved_seed(seed);
+        Grid actual(seed);
+        actual.minimized_grid_generators();
+        actual.minimized_congruences();
+        const Variable target(formula.target);
+        const Variable other(1 - formula.target);
+        const Linear_Expression expression
+          = formula.target_coefficient*target
+          + formula.other_coefficient*other + formula.constant;
+        if (preimage) {
+          actual.affine_preimage(target, expression, formula.denominator);
+        }
+        else {
+          actual.affine_image(target, expression, formula.denominator);
+        }
+        // Invertible affine updates retain both representations but clear
+        // both minimized flags. These public queries establish F/F, F/T,
+        // T/F and T/T histories before any equality query can normalize them.
+        if (history == 1 || history == 3) {
+          actual.minimized_grid_generators();
+        }
+        if (history == 2 || history == 3) {
+          actual.minimized_congruences();
+        }
+        if (extension == 0) {
+          actual.add_space_dimensions_and_embed(2);
+        }
+        else if (extension == 1) {
+          actual.add_space_dimensions_and_project(2);
+        }
+        else {
+          actual.add_space_dimensions_and_embed(1);
+          actual.add_space_dimensions_and_project(1);
+        }
+        const Grid expected(dimension_literal_rows(rows, &expected_formula,
+                                                    representation, extension));
+        if (!actual.OK() || actual.space_dimension() != 4
+            || actual != expected || !seed.is_equal_to(saved_seed)) {
+          nout << "dimension history: model=" << model
+               << " extension=" << extension << " history=" << history
+               << " preimage=" << preimage << '\n';
+          return false;
+        }
+        actual.remove_higher_space_dimensions(2);
+        const Grid recovered(dimension_literal_rows(rows, &expected_formula,
+                                                     representation, 3));
+        if (!actual.OK() || actual != recovered) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+rational_lattice_embedding_commutes_with_invertible_shears() {
+  return grid_dimension_history(0, 0, false);
+}
+
+bool
+rational_lattice_projection_appends_only_zero_coordinates() {
+  return grid_dimension_history(0, 1, false);
+}
+
+bool
+coupled_line_embedding_keeps_discrete_transverse_steps() {
+  return grid_dimension_history(1, 0, false);
+}
+
+bool
+coupled_line_projection_preserves_its_zero_extension() {
+  return grid_dimension_history(1, 1, false);
+}
+
+bool
+rational_point_embedding_adds_only_free_line_directions() {
+  return grid_dimension_history(2, 0, false);
+}
+
+bool
+rational_point_projection_remains_one_exact_point() {
+  return grid_dimension_history(2, 1, false);
+}
+
+bool
+successive_free_and_zero_extensions_keep_their_axis_roles() {
+  return grid_dimension_history(0, 2, false)
+    && grid_dimension_history(1, 2, false)
+    && grid_dimension_history(2, 2, false);
+}
+
+bool
+inverse_rational_shears_preserve_each_dimension_extension() {
+  for (unsigned model = 0; model != 3; ++model) {
+    for (unsigned extension = 0; extension != 3; ++extension) {
+      if (!grid_dimension_history(model, extension, true)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(embed_dimensions_with_both_representations_current);
   DO_TEST(embedding_dimensions_preserves_empty_grid);
@@ -602,4 +820,12 @@ BEGIN_MAIN
   DO_TEST(project_dimensions_with_minimized_generators);
   DO_TEST(zero_dimension_project_embed_empty_history);
   DO_TEST(zero_dimension_project_composition_literal_origin);
+  DO_TEST(rational_lattice_embedding_commutes_with_invertible_shears);
+  DO_TEST(rational_lattice_projection_appends_only_zero_coordinates);
+  DO_TEST(coupled_line_embedding_keeps_discrete_transverse_steps);
+  DO_TEST(coupled_line_projection_preserves_its_zero_extension);
+  DO_TEST(rational_point_embedding_adds_only_free_line_directions);
+  DO_TEST(rational_point_projection_remains_one_exact_point);
+  DO_TEST(successive_free_and_zero_extensions_keep_their_axis_roles);
+  DO_TEST(inverse_rational_shears_preserve_each_dimension_extension);
 END_MAIN
