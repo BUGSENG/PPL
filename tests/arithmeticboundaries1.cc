@@ -19,6 +19,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <vector>
+#include <type_traits>
+#include <climits>
 #include <array>
 #include <limits>
 #include <string>
@@ -373,6 +376,176 @@ bool transparent_unsigned_quotients_and_remainders_preserve_literal_identities()
 
 } // namespace
 
+namespace {
+
+template <typename Number>
+bool
+gmp_integer_conversion_observation(const Number& result, Result status,
+                                   const mpz_class& exact,
+                                   const mpz_class& minimum,
+                                   const mpz_class& maximum,
+                                   Rounding_Dir direction) {
+  if (exact >= minimum && exact <= maximum) {
+    return status == V_EQ
+      && result_class(result.classify()) == VC_NORMAL
+      && exact_integer(result.raw_value()) == exact;
+  }
+  const bool negative = exact < minimum;
+  const bool inward = negative ? round_up(direction) : round_down(direction);
+  if (inward) {
+    return status == (negative ? V_LT_INF : V_GT_SUP)
+      && result_class(result.classify()) == VC_NORMAL
+      && exact_integer(result.raw_value()) == (negative ? minimum : maximum);
+  }
+  const Result infinity = negative ? V_GT_MINUS_INFINITY : V_LT_PLUS_INFINITY;
+  if constexpr (std::numeric_limits<Number>::has_infinity) {
+    return status == infinity
+      && infinity_sign(result) == (negative ? -1 : 1);
+  }
+  else {
+    // An unrepresentable payload is not inspected before restoration.
+    return status == (infinity | V_UNREPRESENTABLE);
+  }
+}
+
+template <typename T, bool Extended, bool Extended_Source>
+bool
+gmp_integer_conversion_cells(unsigned family) {
+  using Policy = typename std::conditional<Extended, Extended_Number_Policy,
+                                           Check_Overflow_Policy<T>>::type;
+  using Number = Checked_Number<T, Policy>;
+  using Source = Checked_Number<mpz_class, Extended_Number_Policy>;
+  const mpz_class minimum = exact_integer(std::numeric_limits<Number>::min().raw_value());
+  const mpz_class maximum = exact_integer(std::numeric_limits<Number>::max().raw_value());
+  std::vector<mpz_class> inputs;
+  if (family == 0) {
+    inputs = {mpz_class(0), mpz_class(1), mpz_class(17), minimum, minimum+1,
+              maximum-1, maximum};
+    // Neighboring limb powers exercise fitting and multi-limb source storage.
+    for (unsigned exponent : {1U, unsigned(sizeof(mp_limb_t)*CHAR_BIT),
+                              unsigned(std::numeric_limits<T>::digits)}) {
+      const mpz_class power = mpz_class(1) << exponent;
+      for (const mpz_class& value : {mpz_class(power-1), power, mpz_class(power+1)}) {
+        if (value >= minimum && value <= maximum) inputs.push_back(value);
+        if (-value >= minimum && -value <= maximum) inputs.push_back(-value);
+      }
+    }
+  }
+  else if (family == 1) {
+    inputs = {minimum-1, minimum-2,
+              minimum-(mpz_class(1) << (std::numeric_limits<T>::digits+1))};
+  }
+  else {
+    inputs = {maximum+1, maximum+2,
+              maximum+(mpz_class(1) << (std::numeric_limits<T>::digits+1))};
+  }
+  for (const mpz_class& input : inputs) {
+    Source checked_source;
+    if (assign_r(checked_source, input, ROUND_NOT_NEEDED) != V_EQ) return false;
+    const mpz_class saved(input);
+    for (Rounding_Dir direction : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                                   ROUND_UP | ROUND_STRICT_RELATION}) {
+      Number result;
+      if (assign_r(result, T(7), ROUND_NOT_NEEDED) != V_EQ) return false;
+      const Result status = Extended_Source
+        ? assign_r(result, checked_source, direction)
+        : assign_r(result, input, direction);
+      if (!gmp_integer_conversion_observation(result, status, input, minimum,
+                                               maximum, direction)
+          || input != saved || checked_source.raw_value() != saved
+          || result_class(checked_source.classify()) != VC_NORMAL) return false;
+      // Restore before using any result that may have been unrepresentable.
+      if (assign_r(result, T(5), ROUND_NOT_NEEDED) != V_EQ
+          || add_assign_r(result, result, T(2), ROUND_NOT_NEEDED) != V_EQ
+          || result.raw_value() != T(7)) return false;
+    }
+  }
+  return true;
+}
+
+template <bool Extended, bool Source, unsigned Family>
+bool
+signed_gmp_integer_conversion_family() {
+  return gmp_integer_conversion_cells<signed char, Extended, Source>(Family)
+    && gmp_integer_conversion_cells<short, Extended, Source>(Family)
+    && gmp_integer_conversion_cells<int, Extended, Source>(Family)
+    && gmp_integer_conversion_cells<long, Extended, Source>(Family)
+    && gmp_integer_conversion_cells<long long, Extended, Source>(Family);
+}
+
+template <bool Extended, bool Source, unsigned Family>
+bool
+unsigned_gmp_integer_conversion_family() {
+  return gmp_integer_conversion_cells<unsigned char, Extended, Source>(Family)
+    && gmp_integer_conversion_cells<unsigned short, Extended, Source>(Family)
+    && gmp_integer_conversion_cells<unsigned int, Extended, Source>(Family)
+    && gmp_integer_conversion_cells<unsigned long, Extended, Source>(Family)
+    && gmp_integer_conversion_cells<unsigned long long, Extended, Source>(Family);
+}
+
+bool
+signed_gmp_sources_preserve_finite_native_endpoints_and_limb_seams() {
+  return signed_gmp_integer_conversion_family<false, false, 0>()
+    && signed_gmp_integer_conversion_family<false, true, 0>();
+}
+bool
+unsigned_gmp_sources_preserve_finite_native_endpoints_and_limb_seams() {
+  return unsigned_gmp_integer_conversion_family<false, false, 0>()
+    && unsigned_gmp_integer_conversion_family<false, true, 0>();
+}
+bool
+signed_gmp_sources_respect_extended_destination_finite_endpoints() {
+  return signed_gmp_integer_conversion_family<true, false, 0>()
+    && signed_gmp_integer_conversion_family<true, true, 0>();
+}
+bool
+unsigned_gmp_sources_respect_extended_destination_finite_endpoints() {
+  return unsigned_gmp_integer_conversion_family<true, false, 0>()
+    && unsigned_gmp_integer_conversion_family<true, true, 0>();
+}
+bool
+negative_gmp_overflow_has_directed_finite_signed_bounds_and_recovery() {
+  return signed_gmp_integer_conversion_family<false, false, 1>()
+    && signed_gmp_integer_conversion_family<false, true, 1>();
+}
+bool
+positive_gmp_overflow_has_directed_finite_signed_bounds_and_recovery() {
+  return signed_gmp_integer_conversion_family<false, false, 2>()
+    && signed_gmp_integer_conversion_family<false, true, 2>();
+}
+bool
+negative_gmp_overflow_has_directed_finite_unsigned_bounds_and_recovery() {
+  return unsigned_gmp_integer_conversion_family<false, false, 1>()
+    && unsigned_gmp_integer_conversion_family<false, true, 1>();
+}
+bool
+positive_gmp_overflow_has_directed_finite_unsigned_bounds_and_recovery() {
+  return unsigned_gmp_integer_conversion_family<false, false, 2>()
+    && unsigned_gmp_integer_conversion_family<false, true, 2>();
+}
+bool
+negative_gmp_overflow_selects_extended_signed_bounds_or_infinity() {
+  return signed_gmp_integer_conversion_family<true, false, 1>()
+    && signed_gmp_integer_conversion_family<true, true, 1>();
+}
+bool
+positive_gmp_overflow_selects_extended_signed_bounds_or_infinity() {
+  return signed_gmp_integer_conversion_family<true, false, 2>()
+    && signed_gmp_integer_conversion_family<true, true, 2>();
+}
+bool
+negative_gmp_overflow_selects_extended_unsigned_bounds_or_infinity() {
+  return unsigned_gmp_integer_conversion_family<true, false, 1>()
+    && unsigned_gmp_integer_conversion_family<true, true, 1>();
+}
+bool
+positive_gmp_overflow_selects_extended_unsigned_bounds_or_infinity() {
+  return unsigned_gmp_integer_conversion_family<true, false, 2>()
+    && unsigned_gmp_integer_conversion_family<true, true, 2>();
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(signed_negative_accumulated_overflow);
   DO_TEST(signed_positive_accumulated_overflow);
@@ -390,4 +563,16 @@ BEGIN_MAIN
   DO_TEST(transparent_signed_absolute_value_preserves_exact_values_and_aliases);
   DO_TEST(transparent_signed_quotients_and_remainders_preserve_literal_identities);
   DO_TEST(transparent_unsigned_quotients_and_remainders_preserve_literal_identities);
+  DO_TEST(signed_gmp_sources_preserve_finite_native_endpoints_and_limb_seams);
+  DO_TEST(unsigned_gmp_sources_preserve_finite_native_endpoints_and_limb_seams);
+  DO_TEST(signed_gmp_sources_respect_extended_destination_finite_endpoints);
+  DO_TEST(unsigned_gmp_sources_respect_extended_destination_finite_endpoints);
+  DO_TEST(negative_gmp_overflow_has_directed_finite_signed_bounds_and_recovery);
+  DO_TEST(positive_gmp_overflow_has_directed_finite_signed_bounds_and_recovery);
+  DO_TEST(negative_gmp_overflow_has_directed_finite_unsigned_bounds_and_recovery);
+  DO_TEST(positive_gmp_overflow_has_directed_finite_unsigned_bounds_and_recovery);
+  DO_TEST(negative_gmp_overflow_selects_extended_signed_bounds_or_infinity);
+  DO_TEST(positive_gmp_overflow_selects_extended_signed_bounds_or_infinity);
+  DO_TEST(negative_gmp_overflow_selects_extended_unsigned_bounds_or_infinity);
+  DO_TEST(positive_gmp_overflow_selects_extended_unsigned_bounds_or_infinity);
 END_MAIN
