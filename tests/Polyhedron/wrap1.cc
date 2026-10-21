@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <array>
 #include <initializer_list>
+#include <stdexcept>
 
 namespace {
 
@@ -919,6 +920,276 @@ guarded_modular_rewrap_and_empty_history() {
 
 } // namespace
 
+
+namespace {
+
+template <typename Run>
+bool
+wrap_boundary_fixture_with_bounded_coefficients(const Run& run) {
+#if defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS > 0 \
+  && PPL_COEFFICIENT_BITS <= 16
+  // The valid geometry can require larger intermediate coefficients. Native
+  // arithmetic cannot report their overflow, so avoid entering this fixture.
+  (void) run;
+  nout << "small native coefficients cannot safely execute this wrapping fixture"
+       << '\n';
+  return true;
+#else
+  try {
+    return run();
+  }
+  catch (const std::overflow_error& error) {
+    if (std::numeric_limits<Coefficient>::is_bounded
+        && std::numeric_limits<Coefficient>::digits <= 16) {
+      nout << "bounded coefficients overflowed this wrapping fixture: "
+           << error.what() << '\n';
+      return true;
+    }
+    throw;
+  }
+#endif // defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS > 0 && PPL_COEFFICIENT_BITS <= 16
+}
+
+template <typename Polyhedron>
+bool
+wrap_no_variables_is_identity_without_a_guard_for() {
+  const Variable A(0);
+  for (dimension_type dim : {0U, 1U, 3U})
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE})
+      for (const auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT})
+        for (const auto overflow : {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED,
+                                   OVERFLOW_IMPOSSIBLE}) {
+          Polyhedron actual(dim, kind);
+          if (dim != 0) actual.add_constraint(A >= -2);
+          const Polyhedron expected(actual);
+          const Variables_Set vars;
+          actual.wrap_assign(vars, BITS_8, representation, overflow);
+          if (!actual.OK() || actual != expected || !vars.empty()) return false;
+        }
+  return true;
+}
+
+bool
+wrapping_no_variables_without_a_guard_preserves_every_geometry() {
+  return wrap_no_variables_is_identity_without_a_guard_for<C_Polyhedron>()
+    && wrap_no_variables_is_identity_without_a_guard_for<NNC_Polyhedron>();
+}
+
+template <typename Polyhedron>
+bool
+wrap_empty_receiver_is_identity_for() {
+  const Variable A(0);
+  for (dimension_type dim : {1U, 3U})
+    for (const auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT})
+      for (const auto overflow : {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED,
+                                 OVERFLOW_IMPOSSIBLE})
+        for (bool guarded : {false, true}) {
+          Polyhedron actual(dim, EMPTY);
+          const Polyhedron expected(dim, EMPTY);
+          const Variables_Set vars(A, Variable(dim-1));
+          const Variables_Set saved_vars(vars);
+          Constraint_System guard;
+          guard.insert(A >= 0);
+          const Constraint_System saved_guard(guard);
+          actual.wrap_assign(vars, BITS_8, representation, overflow,
+                             guarded ? &guard : nullptr);
+          if (!actual.OK() || actual != expected || vars != saved_vars
+              || guard != saved_guard) return false;
+        }
+  return true;
+}
+
+bool
+wrapping_an_empty_receiver_preserves_bottom_dimension_and_inputs() {
+  return wrap_empty_receiver_is_identity_for<C_Polyhedron>()
+    && wrap_empty_receiver_is_identity_for<NNC_Polyhedron>();
+}
+
+template <typename Polyhedron>
+bool
+impossible_overflow_clips_only_the_crossed_endpoint_for(bool lower) {
+  const Variable A(0), B(1);
+  for (const auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT})
+    for (bool individually : {false, true}) {
+      const int minimum = representation == UNSIGNED ? 0 : -128;
+      const int maximum = representation == UNSIGNED ? 255 : 127;
+      const int endpoint = lower ? minimum : maximum;
+      Polyhedron actual(2);
+      actual.add_constraint(A >= endpoint-2);
+      actual.add_constraint(A <= endpoint+2);
+      actual.add_constraint(B == 7);
+      const Polyhedron source(actual);
+      Polyhedron expected(2);
+      expected.add_constraint(A >= (lower ? minimum : maximum-2));
+      expected.add_constraint(A <= (lower ? minimum+2 : maximum));
+      expected.add_constraint(B == 7);
+      const Variables_Set vars(A);
+      actual.wrap_assign(vars, BITS_8, representation, OVERFLOW_IMPOSSIBLE,
+                         nullptr, 16, individually);
+      if (!actual.OK() || actual != expected || !source.contains(actual)
+          || vars != Variables_Set(A)) return false;
+    }
+  return true;
+}
+
+bool
+impossible_overflow_keeps_the_unaffected_upper_endpoint() {
+  return wrap_boundary_fixture_with_bounded_coefficients([] {
+    return impossible_overflow_clips_only_the_crossed_endpoint_for<C_Polyhedron>(true)
+      && impossible_overflow_clips_only_the_crossed_endpoint_for<NNC_Polyhedron>(true);
+  });
+}
+
+bool
+impossible_overflow_keeps_the_unaffected_lower_endpoint() {
+  return wrap_boundary_fixture_with_bounded_coefficients([] {
+    return impossible_overflow_clips_only_the_crossed_endpoint_for<C_Polyhedron>(false)
+      && impossible_overflow_clips_only_the_crossed_endpoint_for<NNC_Polyhedron>(false);
+  });
+}
+
+template <typename Polyhedron>
+bool
+unrepresentable_quadrant_count_uses_a_bounded_fallback_for(bool guarded) {
+  // 2^(unsigned_digits+1)+1 quadrants cannot fit in unsigned. Keep this
+  // fixture bounded even when the coefficient type is configured smaller.
+  const unsigned exponent = std::numeric_limits<unsigned>::digits + 9;
+  if (std::numeric_limits<Coefficient>::is_bounded
+      && std::numeric_limits<Coefficient>::digits <= exponent+1)
+    return true;
+  const Variable A(0), B(1);
+  Coefficient limit(1);
+  mul_2exp_assign(limit, limit, exponent);
+  for (bool individually : {false, true}) {
+    Polyhedron actual(2);
+    actual.add_constraint(A >= 0);
+    actual.add_constraint(A <= limit);
+    actual.add_constraint(B == 7);
+    Polyhedron expected(2);
+    expected.add_constraint(A >= 0);
+    expected.add_constraint(A <= (guarded ? 17 : 255));
+    expected.add_constraint(B == 7);
+    Constraint_System guard;
+    guard.insert(A <= 17);
+    const Constraint_System saved_guard(guard);
+    const Variables_Set vars(A);
+    actual.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS,
+                       guarded ? &guard : nullptr, 16, individually);
+    if (!actual.OK() || actual != expected || guard != saved_guard
+        || vars != Variables_Set(A)) return false;
+  }
+  return true;
+}
+
+bool
+unrepresentable_quadrant_counts_fall_back_without_translation_enumeration() {
+  return unrepresentable_quadrant_count_uses_a_bounded_fallback_for<C_Polyhedron>(false)
+    && unrepresentable_quadrant_count_uses_a_bounded_fallback_for<NNC_Polyhedron>(false);
+}
+
+bool
+unrepresentable_quadrant_counts_retain_the_guard_and_unwrapped_frame() {
+  return unrepresentable_quadrant_count_uses_a_bounded_fallback_for<C_Polyhedron>(true)
+    && unrepresentable_quadrant_count_uses_a_bounded_fallback_for<NNC_Polyhedron>(true);
+}
+
+} // namespace
+
+
+namespace {
+
+template <typename Polyhedron>
+bool
+collective_translation_product_overflow_keeps_a_bounded_leaf_for(bool guarded) {
+  // Each factor fits unsigned, while their product exceeds its maximum.
+  // Thus the operation must fall back before enumerating the translations.
+  const unsigned exponent = std::numeric_limits<unsigned>::digits/2 + 9;
+  if (std::numeric_limits<Coefficient>::is_bounded
+      && std::numeric_limits<Coefficient>::digits <= exponent+1)
+    return true;
+  const Variable A(0), B(1), frame(2);
+  Coefficient limit(1);
+  mul_2exp_assign(limit, limit, exponent);
+  Polyhedron actual(3);
+  actual.add_constraint(A >= 0); actual.add_constraint(A <= limit);
+  actual.add_constraint(B >= 0); actual.add_constraint(B <= limit);
+  actual.add_constraint(frame == 7);
+  Constraint_System guard;
+  guard.insert(A <= 17); guard.insert(B <= 19);
+  const Constraint_System saved_guard(guard);
+  const Variables_Set vars(A, B), saved_vars(vars);
+  Polyhedron expected(3);
+  expected.add_constraint(A >= 0); expected.add_constraint(A <= (guarded ? 17 : 255));
+  expected.add_constraint(B >= 0); expected.add_constraint(B <= (guarded ? 19 : 255));
+  expected.add_constraint(frame == 7);
+  actual.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS,
+                     guarded ? &guard : nullptr,
+                     std::numeric_limits<unsigned>::max(), false);
+  return actual.OK() && actual == expected && vars == saved_vars
+    && guard == saved_guard;
+}
+
+bool
+collective_translation_product_overflow_preserves_the_unwrapped_frame() {
+  return collective_translation_product_overflow_keeps_a_bounded_leaf_for<C_Polyhedron>(false)
+    && collective_translation_product_overflow_keeps_a_bounded_leaf_for<NNC_Polyhedron>(false);
+}
+
+bool
+collective_translation_product_overflow_applies_the_guard_to_its_leaf() {
+  return collective_translation_product_overflow_keeps_a_bounded_leaf_for<C_Polyhedron>(true)
+    && collective_translation_product_overflow_keeps_a_bounded_leaf_for<NNC_Polyhedron>(true);
+}
+
+template <typename Polyhedron>
+bool
+short_nominal_guard_tracks_its_remaining_dependencies_for(bool inconsistent) {
+  const Variable A(0), B(1), C(2), frame(3);
+  Polyhedron actual(4);
+  actual.add_constraint(A >= 256); actual.add_constraint(A <= 258);
+  actual.add_constraint(B >= 256); actual.add_constraint(B <= 258);
+  actual.add_constraint(C >= 256); actual.add_constraint(C <= 257);
+  actual.add_constraint(frame == 7);
+  Constraint_System guard;
+  Constraint nominal = (A <= 1);
+  nominal.set_space_dimension(2); // Its B coefficient is zero.
+  guard.insert(nominal);
+  guard.insert(B <= 1);
+  guard.insert(A+B <= (inconsistent ? -1 : 1));
+  const Constraint_System saved_guard(guard);
+  Variables_Set vars(A, C); vars.insert(B);
+  const Variables_Set saved_vars(vars);
+  Polyhedron expected(4, inconsistent ? EMPTY : UNIVERSE);
+  if (!inconsistent) {
+    // The accepted residues form a closed triangle times [0,1].
+    expected.add_constraint(A >= 0); expected.add_constraint(B >= 0);
+    expected.add_constraint(A+B <= 1);
+    expected.add_constraint(C >= 0); expected.add_constraint(C <= 1);
+    expected.add_constraint(frame == 7);
+  }
+  actual.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS, &guard, 16, true);
+  return actual.OK() && actual == expected && vars == saved_vars
+    && guard == saved_guard;
+}
+
+bool
+short_nominal_guards_defer_only_rows_with_unwrapped_dependencies() {
+  return wrap_boundary_fixture_with_bounded_coefficients([] {
+    return short_nominal_guard_tracks_its_remaining_dependencies_for<C_Polyhedron>(false)
+      && short_nominal_guard_tracks_its_remaining_dependencies_for<NNC_Polyhedron>(false);
+  });
+}
+
+bool
+short_nominal_guards_detect_an_empty_residue_hull() {
+  return wrap_boundary_fixture_with_bounded_coefficients([] {
+    return short_nominal_guard_tracks_its_remaining_dependencies_for<C_Polyhedron>(true)
+      && short_nominal_guard_tracks_its_remaining_dependencies_for<NNC_Polyhedron>(true);
+  });
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST_F16(wrap_bounded_unsigned_relation);
   DO_TEST_F16(wrap_bounded_unsigned_relation_under_guard);
@@ -949,4 +1220,14 @@ BEGIN_MAIN
   DO_TEST_F16(translated_diagonal_modular_guard);
   DO_TEST_F16(crossing_antidiagonal_modular_guard);
   DO_TEST_F16(guarded_modular_rewrap_and_empty_history);
+  DO_TEST(wrapping_no_variables_without_a_guard_preserves_every_geometry);
+  DO_TEST(wrapping_an_empty_receiver_preserves_bottom_dimension_and_inputs);
+  DO_TEST(impossible_overflow_keeps_the_unaffected_upper_endpoint);
+  DO_TEST(impossible_overflow_keeps_the_unaffected_lower_endpoint);
+  DO_TEST(unrepresentable_quadrant_counts_fall_back_without_translation_enumeration);
+  DO_TEST(unrepresentable_quadrant_counts_retain_the_guard_and_unwrapped_frame);
+  DO_TEST(collective_translation_product_overflow_preserves_the_unwrapped_frame);
+  DO_TEST(collective_translation_product_overflow_applies_the_guard_to_its_leaf);
+  DO_TEST(short_nominal_guards_defer_only_rows_with_unwrapped_dependencies);
+  DO_TEST(short_nominal_guards_detect_an_empty_residue_hull);
 END_MAIN
