@@ -1214,6 +1214,48 @@ end condition cannot become false on valid input. This does not exclude
 earlier insertions, the empty/nonempty distinction or the generator-ranking
 decisions, which need their own outcome tests.
 
+Several other cold outcomes are constrained by their producers. In the
+BHRZ03 widening helpers, a generator can be a closure point only in NNC
+topology. The polyhedra and their generator systems have matching topology.
+Consequently, in g.is_closure_point() && !closed, the second condition
+cannot be false when it is evaluated. This applies to the closure-point
+arms in both the combining-constraints and evolving-points techniques;
+it does not exclude their point arms or the other geometric decisions.
+
+The private BD_Shape::left_one_var_refine() helper accepts only a left
+coefficient equal to the singleton +1 or -1, and a constant right operand
+or a right coefficient of the same kind. With a variable on each side,
+there are exactly four sign pairs. Earlier returns exhaust the equal or
+mixed pairs before later tests, forcing some remaining predicates. The
+two sign predicates for each coefficient are also complementary, so they
+cannot provide independent MC/DC witnesses outside those four pairs.
+Constant-right cases have the same producer restriction. Keep these
+excluded outcomes visible with the caller proof instead of inventing
+non-unit inputs for this private helper. The Octagonal_Shape filter has a
+different caller and must be assessed separately.
+
+In PIP compatibility pivot selection, rows enter the candidate map only
+when their constant term is negative. A saved cost is initialized from
+such a term, and every replacement also uses such a term. By induction,
+both saved and incoming costs are negative at the sign comparison. Their
+signs cannot differ. Ratio comparisons after this shortcut still require
+positive/negative/equal ordering cases; the invariant does not exclude
+those cases.
+
+MIP incumbent replacement is similarly constrained by earlier pruning.
+For a finite relaxation value v and an existing incumbent b, maximization
+abandons the node when v <= b, and minimization when v >= b. Thus a
+surviving integral point strictly improves the incumbent in the selected
+direction. No intervening operation changes v or b. Without an incumbent,
+replacement is unconditional. The later replacement decision therefore
+cannot be false on a valid execution, and its conditions cannot have
+MC/DC independence pairs that change that decision's result. This does
+not exclude the earlier pruning decisions or the unbounded path.
+
+Keep these precise outcomes in the raw totals and record the producer
+proofs separately. They do not justify manufacturing invalid internal
+states or changing the library merely to satisfy a coverage counter.
+
 Floating-point coverage tests must respect the library's rounding-mode
 contract. After changing the hardware mode, call set_rounding_for_PPL()
 before using PPL abstractions based on floating-point numbers, as required
