@@ -643,6 +643,127 @@ test_satisfied_non_fragment_limit() {
 
 } // namespace
 
+
+namespace {
+
+enum Duplicate_Limit_Algorithm {
+  DUPLICATE_CC76,
+  DUPLICATE_H79,
+  DUPLICATE_BHMZ05
+};
+
+// Every equality is satisfied by the whole current shape. Repeating it must
+// be harmless even after both of its directions have already been selected.
+// The independent growing coordinate widens and is cut back to the limit 9.
+bool
+duplicate_limit_history(Duplicate_Limit_Algorithm algorithm, bool binary) {
+  const Variable A(0), B(1), C(2);
+  const Variable growing(binary ? C : B);
+  const Linear_Expression stable = binary
+    ? Linear_Expression(A - B) : Linear_Expression(A);
+  for (int value : {-3, 0, 5}) {
+    for (bool warm : {false, true}) {
+      for (unsigned order = 0; order != 4; ++order) {
+        const dimension_type dimension = binary ? 3 : 2;
+        Constraint_System previous_rows;
+        previous_rows.insert(stable == value);
+        previous_rows.insert(growing >= 0);
+        previous_rows.insert(growing <= 7);
+        if (binary) {
+          previous_rows.insert(B >= -1);
+          previous_rows.insert(B <= 2);
+        }
+        Constraint_System current_rows;
+        current_rows.insert(stable == value);
+        current_rows.insert(growing >= 0);
+        current_rows.insert(growing <= 8);
+        if (binary) {
+          current_rows.insert(B >= -1);
+          current_rows.insert(B <= 2);
+        }
+        TBD_Shape previous(dimension), current(dimension);
+        previous.add_constraints(previous_rows);
+        current.add_constraints(current_rows);
+        if (warm) {
+          current.minimized_constraints();
+          previous.minimized_constraints();
+        }
+        Constraint_System limits;
+        if (order == 1 || order == 3) {
+          limits.insert(stable >= value);
+        }
+        if (order == 2 || order == 3) {
+          limits.insert(stable <= value);
+        }
+        limits.insert(stable == value);
+        limits.insert(stable == value);
+        limits.insert(growing <= 9);
+        if (algorithm == DUPLICATE_CC76) {
+          current.limited_CC76_extrapolation_assign(previous, limits);
+        }
+        else if (algorithm == DUPLICATE_H79) {
+          current.limited_H79_extrapolation_assign(previous, limits);
+        }
+        else {
+          current.limited_BHMZ05_extrapolation_assign(previous, limits);
+        }
+        C_Polyhedron expected(dimension);
+        expected.add_constraint(stable == value);
+        expected.add_constraint(growing >= 0);
+        expected.add_constraint(growing <= 9);
+        if (binary) {
+          expected.add_constraint(B >= -1);
+          expected.add_constraint(B <= 2);
+        }
+        const C_Polyhedron actual(current);
+        if (!current.OK() || actual != expected
+            || !actual.contains(C_Polyhedron(current_rows))
+            || C_Polyhedron(previous) != C_Polyhedron(previous_rows)) {
+          nout << "duplicate limit: algorithm=" << algorithm
+               << " binary=" << binary << " value=" << value
+               << " warm=" << warm << " order=" << order << '\n';
+          print_constraints(actual, "*** computed widening ***");
+          print_constraints(expected, "*** literal widening ***");
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+cc76_duplicate_unary_equalities_preserve_the_selected_limit() {
+  return duplicate_limit_history(DUPLICATE_CC76, false);
+}
+
+bool
+cc76_duplicate_difference_equalities_preserve_the_selected_limit() {
+  return duplicate_limit_history(DUPLICATE_CC76, true);
+}
+
+bool
+h79_duplicate_unary_equalities_preserve_the_selected_limit() {
+  return duplicate_limit_history(DUPLICATE_H79, false);
+}
+
+bool
+h79_duplicate_difference_equalities_preserve_the_selected_limit() {
+  return duplicate_limit_history(DUPLICATE_H79, true);
+}
+
+bool
+bhmz05_duplicate_unary_equalities_preserve_the_selected_limit() {
+  return duplicate_limit_history(DUPLICATE_BHMZ05, false);
+}
+
+bool
+bhmz05_duplicate_difference_equalities_preserve_the_selected_limit() {
+  return duplicate_limit_history(DUPLICATE_BHMZ05, true);
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(zero_dimensional_limited_extrapolation_is_identity);
   DO_TEST(fixed_axis_survives_affine_dimension_growth);
@@ -662,4 +783,10 @@ BEGIN_MAIN
   DO_TEST(partially_satisfied_equality_is_not_selected_as_limit);
   DO_TEST(equality_limit_selection_is_independent_of_row_order);
   DO_TEST(test_satisfied_non_fragment_limit);
+  DO_TEST(cc76_duplicate_unary_equalities_preserve_the_selected_limit);
+  DO_TEST(cc76_duplicate_difference_equalities_preserve_the_selected_limit);
+  DO_TEST(h79_duplicate_unary_equalities_preserve_the_selected_limit);
+  DO_TEST(h79_duplicate_difference_equalities_preserve_the_selected_limit);
+  DO_TEST(bhmz05_duplicate_unary_equalities_preserve_the_selected_limit);
+  DO_TEST(bhmz05_duplicate_difference_equalities_preserve_the_selected_limit);
 END_MAIN
