@@ -808,6 +808,92 @@ private_generator_simplification_preserves_empty_and_zero_dimensional_systems() 
 
 } // namespace
 
+
+namespace {
+
+Generator
+point_exported_from_nnc_singleton(dimension_type dim, int first) {
+  NNC_Polyhedron singleton(dim);
+  for (dimension_type i = 0; i < dim; ++i)
+    singleton.add_constraint(Variable(i) == (i == 0 ? first : 0));
+  const Generator_System& generators = singleton.generators();
+  for (auto i = generators.begin(); i != generators.end(); ++i)
+    if (i->is_point()) return *i;
+  // A nonempty singleton necessarily has a point generator.
+  throw std::logic_error("no point generator for a literal singleton");
+}
+
+bool
+closed_and_nnc_singleton_points_are_equivalent_in_both_orders() {
+  const Variable A(0);
+  for (dimension_type dim : {1U, 3U})
+    for (int coordinate : {-1, 0, 1})
+      for (Representation left : {DENSE, SPARSE})
+        for (Representation right : {DENSE, SPARSE}) {
+          Generator closed = point(coordinate*A + 0*Variable(dim-1), 1, left);
+          Generator nnc = point_exported_from_nnc_singleton(dim, coordinate);
+          nnc.set_representation(right);
+          const Generator saved_closed(closed), saved_nnc(nnc);
+          if (!closed.OK() || !nnc.OK() || !closed.is_point() || !nnc.is_point()
+              || closed.space_dimension() != dim || nnc.space_dimension() != dim
+              || !closed.is_equivalent_to(nnc) || !nnc.is_equivalent_to(closed)
+              || !closed.is_equal_to(saved_closed) || !nnc.is_equal_to(saved_nnc)) {
+            nout << "closed/NNC singleton equivalence: dim=" << dim
+                 << ", coordinate=" << coordinate << '\n';
+            return false;
+          }
+        }
+  return true;
+}
+
+bool
+generator_identity_keeps_nnc_topology_distinct_from_an_extra_coordinate() {
+  const Variable A(0), B(1);
+  for (int coordinate : {-1, 0, 1})
+    for (Representation left : {DENSE, SPARSE})
+      for (Representation right : {DENSE, SPARSE}) {
+        Generator nnc = point_exported_from_nnc_singleton(1, coordinate);
+        nnc.set_representation(left);
+        const Generator closed = point(coordinate*A + B, 1, right);
+        // These are valid points of different ambient spaces. The second
+        // coordinate of the closed point is a real coordinate, not NNC data.
+        if (!nnc.OK() || !closed.OK()
+            || nnc.space_dimension() != 1 || closed.space_dimension() != 2
+            || nnc.is_equal_to(closed) || closed.is_equal_to(nnc)
+            || nnc.is_equivalent_to(closed) || closed.is_equivalent_to(nnc))
+          return false;
+      }
+  return true;
+}
+
+bool
+ray_divisors_reject_both_orientations_without_changing_the_generator() {
+  const Variable A(0), B(1);
+  for (dimension_type dim : {1U, 3U})
+    for (int orientation : {-1, 1})
+      for (Representation representation : {DENSE, SPARSE}) {
+        const Linear_Expression direction
+          = (dim == 1 ? Linear_Expression(orientation*A)
+                      : Linear_Expression(orientation*(A-2*B) + 0*Variable(dim-1)));
+        const Generator actual = ray(direction, representation);
+        const Generator saved(actual);
+        bool rejected = false;
+        try {
+          (void) actual.divisor();
+        }
+        catch (const std::invalid_argument&) {
+          rejected = true;
+        }
+        const Generator finite = point(direction, 3, representation);
+        if (!rejected || !actual.OK() || !actual.is_ray()
+            || !actual.is_equal_to(saved) || finite.divisor() <= 0)
+          return false;
+      }
+  return true;
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(normalize_negative_point_divisor);
   DO_TEST(inconsistent_constraints_export_empty_generator_system);
@@ -836,4 +922,7 @@ BEGIN_MAIN
   DO_TEST(private_generator_simplification_removes_dependent_lines_and_zero_rays);
   DO_TEST(private_generator_simplification_preserves_a_strict_halfplane);
   DO_TEST(private_generator_simplification_preserves_empty_and_zero_dimensional_systems);
+  DO_TEST(closed_and_nnc_singleton_points_are_equivalent_in_both_orders);
+  DO_TEST(generator_identity_keeps_nnc_topology_distinct_from_an_extra_coordinate);
+  DO_TEST(ray_divisors_reject_both_orientations_without_changing_the_generator);
 END_MAIN
