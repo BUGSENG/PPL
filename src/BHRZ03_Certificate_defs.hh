@@ -72,6 +72,20 @@ public:
     Returns 1 when the growth is certified stabilizing, 0 when the examined
     certificate components are unchanged, and -1 otherwise. An unchanged
     certificate does not imply that the polyhedra are equal.
+
+    A negative result is possible on a valid containing pair. For example,
+    in three dimensions let the original polyhedron be the square pyramid
+    \f$x,y,z\geq 0,\ 2x+z\leq 2,\ 2y+z\leq 2\f$, and let \p ph be the
+    triangular prism \f$x,y\geq 0,\ x+y\leq 2,\ 0\leq z\leq 2\f$.
+    The pyramid is contained in the prism: adding its two upper bounds
+    gives \f$x+y\leq 2-z\leq 2\f$, and either upper bound gives
+    \f$z\leq 2\f$. Both have affine dimension three, no lineality and
+    five facets. The pyramid has five vertices, whereas the prism has six.
+    Their earlier certificate components agree, so the increased point count
+    gives result -1. This does not reject the inclusion; that growth step
+    simply does not certify stabilization. The H79 certificate, which does
+    not count points, reports unchanged components for this pair.
+
   */
   int compare(const Polyhedron& ph) const;
 
