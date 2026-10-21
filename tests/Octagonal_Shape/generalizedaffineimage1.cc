@@ -1055,7 +1055,8 @@ bool self_image_then_reflected_donor_cut() { return self_donor_model(9); }
 
 template <typename Raw>
 bool
-bounded_donor_support_matrix(unsigned kind, bool equality) {
+bounded_donor_support_matrix(unsigned kind, Relation_Symbol relation) {
+  const bool equality = relation == EQUAL;
   for (dimension_type target_id : {dimension_type(0), dimension_type(2)}) {
     const Variable A(target_id), B(target_id == 0 ? 1 : 0),
       C(target_id == 0 ? 2 : 1);
@@ -1085,13 +1086,13 @@ bounded_donor_support_matrix(unsigned kind, bool equality) {
                 denominator_sign*(coefficient_b*B+coefficient_c*C+2),
                 dimension_type(3), representation);
               const Linear_Expression saved_expression(expression);
-              actual.generalized_affine_image(A, equality ? EQUAL : LESS_OR_EQUAL,
+              actual.generalized_affine_image(A, relation,
                                                expression, 2*denominator_sign);
               Constraint_System expected;
               expected.set_space_dimension(3);
               // The four donor corners generate the graph; an upper image
-              // additionally has the -A ray. Its upper support is finite
-              // precisely when the normal's A coefficient is nonnegative.
+              // additionally has the -A ray, and a lower image has the +A ray.
+              // A support is finite only when it does not grow along that ray.
               for (dimension_type i = 0; i != 3; ++i) {
                 for (dimension_type j = i; j != 3; ++j) {
                   for (int sign_i : {-1, 1}) {
@@ -1100,7 +1101,9 @@ bounded_donor_support_matrix(unsigned kind, bool equality) {
                         continue;
                       const int coefficient_a = (i == A.id() ? sign_i : 0)
                         + (j != i && j == A.id() ? sign_j : 0);
-                      if (!equality && coefficient_a < 0)
+                      if ((relation == LESS_OR_EQUAL && coefficient_a < 0)
+                          || (relation == GREATER_OR_EQUAL
+                              && coefficient_a > 0))
                         continue;
                       Linear_Expression normal(sign_i*Variable(i));
                       if (j != i)
@@ -1150,16 +1153,17 @@ bounded_donor_support_matrix(unsigned kind, bool equality) {
 }
 
 bool bounded_donor_supported_types(unsigned kind, bool equality) {
-  bool ok = bounded_donor_support_matrix<mpq_class>(kind, equality)
-    && bounded_donor_support_matrix<mpz_class>(kind, equality);
+  const Relation_Symbol relation = equality ? EQUAL : LESS_OR_EQUAL;
+  bool ok = bounded_donor_support_matrix<mpq_class>(kind, relation)
+    && bounded_donor_support_matrix<mpz_class>(kind, relation);
 #if PPL_SUPPORTED_FLOAT
-  ok = bounded_donor_support_matrix<float>(kind, equality) && ok;
+  ok = bounded_donor_support_matrix<float>(kind, relation) && ok;
 #endif // PPL_SUPPORTED_FLOAT
 #if PPL_SUPPORTED_DOUBLE
-  ok = bounded_donor_support_matrix<double>(kind, equality) && ok;
+  ok = bounded_donor_support_matrix<double>(kind, relation) && ok;
 #endif // PPL_SUPPORTED_DOUBLE
 #if PPL_SUPPORTED_LONG_DOUBLE
-  ok = bounded_donor_support_matrix<long double>(kind, equality) && ok;
+  ok = bounded_donor_support_matrix<long double>(kind, relation) && ok;
 #endif // PPL_SUPPORTED_LONG_DOUBLE
   return ok;
 }
@@ -1202,6 +1206,204 @@ superunit_bounded_donor_affine_images_match_literal_octagonal_supports() {
 bool
 mixed_magnitude_bounded_donor_affine_images_match_literal_octagonal_supports() {
   return bounded_donor_supported_types(3, true);
+}
+
+bool
+unit_bounded_donor_lower_images_match_literal_octagonal_supports() {
+  return bounded_donor_support_matrix<mpq_class>(0, GREATER_OR_EQUAL);
+}
+
+bool
+subunit_bounded_donor_lower_images_match_literal_octagonal_supports() {
+  return bounded_donor_support_matrix<mpq_class>(1, GREATER_OR_EQUAL);
+}
+
+bool
+superunit_bounded_donor_lower_images_match_literal_octagonal_supports() {
+  return bounded_donor_support_matrix<mpq_class>(2, GREATER_OR_EQUAL);
+}
+
+bool
+mixed_magnitude_bounded_donor_lower_images_match_literal_octagonal_supports() {
+  return bounded_donor_support_matrix<mpq_class>(3, GREATER_OR_EQUAL);
+}
+
+// On a rectangular old state, substitute the affine graph into each output
+// octagonal normal. The resulting linear expression is maximized by selecting
+// an old endpoint independently for each coefficient. A missing selected
+// endpoint means that support is unbounded. The lower image also has the +A
+// output ray, independently of the old value of A.
+bool
+rectangular_lower_image_has_exact_supports(dimension_type target_id,
+                                         int self_coefficient,
+                                         int donor_coefficient,
+                                         int divisor, bool ray) {
+  const Variable A(target_id), B((target_id+1)%3), C((target_id+2)%3);
+  int lower[3], upper[3];
+  bool has_lower[] = {true, true, true};
+  bool has_upper[] = {true, true, true};
+  lower[A.id()] = -3;
+  upper[A.id()] = 7;
+  lower[B.id()] = -2;
+  upper[B.id()] = 4;
+  lower[C.id()] = -4;
+  upper[C.id()] = 2;
+  if (ray) {
+    // Retain precisely the endpoint needed to minimize the B contribution.
+    has_upper[B.id()] = donor_coefficient < 0;
+    has_lower[B.id()] = donor_coefficient > 0;
+  }
+  Constraint_System input;
+  for (dimension_type i = 0; i != 3; ++i) {
+    if (has_lower[i])
+      input.insert(Variable(i) >= lower[i]);
+    if (has_upper[i])
+      input.insert(Variable(i) <= upper[i]);
+  }
+  const Linear_Expression graph(self_coefficient*A+donor_coefficient*B+C+2);
+  Constraint_System expected;
+  for (dimension_type i = 0; i != 3; ++i) {
+    for (dimension_type j = i; j != 3; ++j) {
+      for (int sign_i : {-1, 1}) {
+        for (int sign_j : {-1, 1}) {
+          if (i == j && sign_j != 1)
+            continue;
+          Linear_Expression normal(sign_i*Variable(i));
+          if (j != i)
+            normal += sign_j*Variable(j);
+          const int target_normal = (i == A.id() ? sign_i : 0)
+            + (j != i && j == A.id() ? sign_j : 0);
+          if (target_normal > 0)
+            continue;
+          Coefficient maximum = 2*target_normal;
+          bool bounded = true;
+          for (dimension_type k = 0; k != 3; ++k) {
+            Coefficient coefficient = target_normal*graph.coefficient(Variable(k));
+            if (k != A.id())
+              coefficient += divisor*normal.coefficient(Variable(k));
+            if (coefficient > 0) {
+              if (!has_upper[k]) {
+                bounded = false;
+                break;
+              }
+              maximum += coefficient*upper[k];
+            }
+            else if (coefficient < 0) {
+              if (!has_lower[k]) {
+                bounded = false;
+                break;
+              }
+              maximum += coefficient*lower[k];
+            }
+          }
+          if (bounded)
+            expected.insert(divisor*normal <= maximum);
+        }
+      }
+    }
+  }
+  const Octagonal_Shape<mpq_class> literal(expected);
+  for (int denominator_sign : {-1, 1}) {
+    for (Representation representation : {DENSE, SPARSE}) {
+      Octagonal_Shape<mpq_class> actual(input);
+      const Linear_Expression expression(denominator_sign*graph,
+                                         dimension_type(3), representation);
+      const Linear_Expression saved_expression(expression);
+      actual.generalized_affine_image(A, GREATER_OR_EQUAL, expression,
+                                     denominator_sign*divisor);
+      if (actual != literal || !actual.OK()
+          || !expression.is_equal_to(saved_expression)
+          || expression.representation() != representation) {
+        nout << "rectangular lower image: target=" << target_id
+             << " self=" << self_coefficient << " donor=" << donor_coefficient
+             << " divisor=" << divisor << " ray=" << ray << '\n';
+        print_constraints(actual, "actual rectangular lower image");
+        print_constraints(literal, "literal rectangular support image");
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+rectangular_lower_image_matrix(bool ray, int orientation) {
+  for (dimension_type target_id : {dimension_type(0), dimension_type(1),
+                                   dimension_type(2)}) {
+    for (int magnitude : {1, 3}) {
+      for (int divisor : {2, 3}) {
+        if (ray) {
+          if (!rectangular_lower_image_has_exact_supports(
+                target_id, 0, orientation*magnitude, divisor, true))
+            return false;
+        }
+        else {
+          for (int donor : {-1, 1}) {
+            if (!rectangular_lower_image_has_exact_supports(
+                  target_id, orientation*magnitude, donor, divisor, false))
+              return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool lower_ray_lower_images_preserve_finite_binary_supports() {
+  return rectangular_lower_image_matrix(true, 1);
+}
+
+bool upper_ray_lower_images_preserve_finite_binary_supports() {
+  return rectangular_lower_image_matrix(true, -1);
+}
+
+bool positive_self_lower_images_preserve_bounded_old_coordinate_supports() {
+  return rectangular_lower_image_matrix(false, 1);
+}
+
+bool negative_self_lower_images_preserve_bounded_old_coordinate_supports() {
+  return rectangular_lower_image_matrix(false, -1);
+}
+
+template <typename Raw>
+bool
+nonrational_lower_images_retain_donor_zero_deductions() {
+  const Variable B(0);
+  for (dimension_type target_id : {dimension_type(1), dimension_type(2)}) {
+    const Variable A(target_id);
+    for (int denominator_sign : {-1, 1}) {
+      Octagonal_Shape<Raw> actual(3);
+      actual.add_constraint(A == 7);
+      actual.add_constraint(B >= -2);
+      actual.add_constraint(B <= 4);
+      actual.generalized_affine_image(A, GREATER_OR_EQUAL,
+                                     2*denominator_sign*B, denominator_sign);
+      // A >= 2B implies B-A <= -B <= 2. The donor-zero fallback
+      // must keep that bound even though A is not coordinate zero.
+      Coefficient numerator, denominator;
+      bool maximum;
+      if (!actual.OK()
+          || !actual.maximize(B-A, numerator, denominator, maximum)
+          || numerator != 2*denominator)
+        return false;
+    }
+  }
+  return true;
+}
+
+bool nonrational_lower_images_preserve_prior_donor_zero_precision() {
+  bool ok = nonrational_lower_images_retain_donor_zero_deductions<mpz_class>();
+#if PPL_SUPPORTED_FLOAT
+  ok = nonrational_lower_images_retain_donor_zero_deductions<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = nonrational_lower_images_retain_donor_zero_deductions<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = nonrational_lower_images_retain_donor_zero_deductions<long double>() && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
 }
 
 } // namespace
@@ -1253,4 +1455,13 @@ BEGIN_MAIN
   DO_TEST(subunit_bounded_donor_affine_images_match_literal_octagonal_supports);
   DO_TEST(superunit_bounded_donor_affine_images_match_literal_octagonal_supports);
   DO_TEST(mixed_magnitude_bounded_donor_affine_images_match_literal_octagonal_supports);
+  DO_TEST(unit_bounded_donor_lower_images_match_literal_octagonal_supports);
+  DO_TEST(subunit_bounded_donor_lower_images_match_literal_octagonal_supports);
+  DO_TEST(superunit_bounded_donor_lower_images_match_literal_octagonal_supports);
+  DO_TEST(mixed_magnitude_bounded_donor_lower_images_match_literal_octagonal_supports);
+  DO_TEST(lower_ray_lower_images_preserve_finite_binary_supports);
+  DO_TEST(upper_ray_lower_images_preserve_finite_binary_supports);
+  DO_TEST(positive_self_lower_images_preserve_bounded_old_coordinate_supports);
+  DO_TEST(negative_self_lower_images_preserve_bounded_old_coordinate_supports);
+  DO_TEST(nonrational_lower_images_preserve_prior_donor_zero_precision);
 END_MAIN

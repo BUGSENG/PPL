@@ -8143,7 +8143,18 @@ Octagonal_Shape<T>
         mul_2exp_assign_r(double_sum, sum, 1, ROUND_UP);
         matrix[n_var][n_var + 1] = double_sum;
         // Deduce constraints of the form `-v +/- u', where `u != v'.
-        deduce_minus_v_pm_u_bounds(var_id, pinf_index, sc_expr, sc_denom, sum);
+        // Enable the stronger cutoff only for unbounded exact rationals.
+        // With no infinite donor, pinf_index has no assigned donor index.
+        if constexpr (std::numeric_limits<coefficient_type_base>::is_exact
+                      && !std::numeric_limits<coefficient_type_base>::is_bounded
+                      && !std::numeric_limits<coefficient_type_base>::is_integer) {
+          deduce_minus_v_pm_u_bounds(var_id, w_id, sc_expr, sc_denom, sum);
+        }
+        else {
+          // Preserve the prior default cutoff without an unassigned index.
+          deduce_minus_v_pm_u_bounds(var_id, dimension_type(0),
+                                    sc_expr, sc_denom, sum);
+        }
       }
       else if (pinf_count == 1) {
         if (pinf_index != var_id) {
