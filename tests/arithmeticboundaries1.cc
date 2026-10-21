@@ -546,6 +546,90 @@ positive_gmp_overflow_selects_extended_unsigned_bounds_or_infinity() {
 
 } // namespace
 
+namespace {
+
+template <typename T>
+bool
+transparent_fused_cells(bool subtract) {
+  using Number = Checked_Number<T, Checked_Number_Transparent_Policy<T>>;
+  const mpz_class minimum = exact_integer(std::numeric_limits<T>::min());
+  const mpz_class maximum = exact_integer(std::numeric_limits<T>::max());
+  const bool signed_type = std::numeric_limits<T>::is_signed;
+  const std::array<int, 3> initial_values = signed_type
+    ? std::array<int, 3>{{-2, 0, 2}} : std::array<int, 3>{{0, 2, 7}};
+  const int lower = signed_type ? -3 : 0;
+  for (int initial : initial_values) {
+    for (int a = lower; a <= 3; ++a) {
+      for (int b = lower; b <= 3; ++b) {
+        const mpz_class product(a*b);
+        for (unsigned alias = 0; alias != 3; ++alias) {
+          const int start = alias == 1 ? a : alias == 2 ? b : initial;
+          const mpz_class exact = mpz_class(start) + (subtract ? -product : product);
+          // Both the product and final accumulator must fit. In particular,
+          // no unsigned subtraction is asked to cross below zero.
+          if (product < minimum || product > maximum
+              || exact < minimum || exact > maximum)
+            continue;
+          for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+            Number x, y, separate;
+            if (assign_r(x, T(a), ROUND_NOT_NEEDED) != V_EQ
+                || assign_r(y, T(b), ROUND_NOT_NEEDED) != V_EQ
+                || assign_r(separate, T(initial), ROUND_NOT_NEEDED) != V_EQ)
+              return false;
+            Number& output = alias == 1 ? x : alias == 2 ? y : separate;
+            const Result status = subtract
+              ? sub_mul_assign_r(output, x, y, direction)
+              : add_mul_assign_r(output, x, y, direction);
+            if (status != V_EQ || exact_integer(output.raw_value()) != exact
+                || (alias != 1 && x.raw_value() != T(a))
+                || (alias != 2 && y.raw_value() != T(b)))
+              return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool
+transparent_signed_add_multiply_preserves_exact_accumulator_aliases() {
+  return transparent_fused_cells<signed char>(false)
+    && transparent_fused_cells<short>(false)
+    && transparent_fused_cells<int>(false)
+    && transparent_fused_cells<long>(false)
+    && transparent_fused_cells<long long>(false);
+}
+
+bool
+transparent_signed_subtract_multiply_preserves_exact_accumulator_aliases() {
+  return transparent_fused_cells<signed char>(true)
+    && transparent_fused_cells<short>(true)
+    && transparent_fused_cells<int>(true)
+    && transparent_fused_cells<long>(true)
+    && transparent_fused_cells<long long>(true);
+}
+
+bool
+transparent_unsigned_add_multiply_preserves_exact_accumulator_aliases() {
+  return transparent_fused_cells<unsigned char>(false)
+    && transparent_fused_cells<unsigned short>(false)
+    && transparent_fused_cells<unsigned int>(false)
+    && transparent_fused_cells<unsigned long>(false)
+    && transparent_fused_cells<unsigned long long>(false);
+}
+
+bool
+transparent_unsigned_subtract_multiply_preserves_exact_accumulator_aliases() {
+  return transparent_fused_cells<unsigned char>(true)
+    && transparent_fused_cells<unsigned short>(true)
+    && transparent_fused_cells<unsigned int>(true)
+    && transparent_fused_cells<unsigned long>(true)
+    && transparent_fused_cells<unsigned long long>(true);
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(signed_negative_accumulated_overflow);
   DO_TEST(signed_positive_accumulated_overflow);
@@ -575,4 +659,8 @@ BEGIN_MAIN
   DO_TEST(positive_gmp_overflow_selects_extended_signed_bounds_or_infinity);
   DO_TEST(negative_gmp_overflow_selects_extended_unsigned_bounds_or_infinity);
   DO_TEST(positive_gmp_overflow_selects_extended_unsigned_bounds_or_infinity);
+  DO_TEST(transparent_signed_add_multiply_preserves_exact_accumulator_aliases);
+  DO_TEST(transparent_signed_subtract_multiply_preserves_exact_accumulator_aliases);
+  DO_TEST(transparent_unsigned_add_multiply_preserves_exact_accumulator_aliases);
+  DO_TEST(transparent_unsigned_subtract_multiply_preserves_exact_accumulator_aliases);
 END_MAIN
