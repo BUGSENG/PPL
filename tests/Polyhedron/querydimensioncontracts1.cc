@@ -175,6 +175,38 @@ equality_distinguishes_ambient_dimensions() {
 
 } // namespace
 
+
+namespace {
+
+bool
+polyhedron_equality_distinguishes_topology_even_for_the_same_closed_geometry() {
+  for (dimension_type dim : {0U, 1U, 3U})
+    for (unsigned kind = 0; kind != 3; ++kind) {
+      C_Polyhedron closed(dim, kind == 0 ? EMPTY : UNIVERSE);
+      if (kind == 2 && dim != 0)
+        for (dimension_type i = 0; i != dim; ++i)
+          closed.add_constraint(2*Variable(i) == int(i)+1);
+      const NNC_Polyhedron nnc(closed);
+      const C_Polyhedron saved_closed(closed);
+      const NNC_Polyhedron saved_nnc(nnc);
+      const Polyhedron& closed_base = closed;
+      const Polyhedron& nnc_base = nnc;
+      // This operator compares elements of the same polyhedral domain.
+      // Its documented cross-topology result is false, even when conversion
+      // between the two domains preserves every represented point.
+      if (closed_base == nnc_base || nnc_base == closed_base
+          || !(closed_base != nnc_base) || !(nnc_base != closed_base)
+          || C_Polyhedron(nnc) != saved_closed
+          || NNC_Polyhedron(closed) != saved_nnc
+          || closed != saved_closed || nnc != saved_nnc
+          || !closed.OK() || !nnc.OK())
+        return false;
+    }
+  return true;
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(maximize_rejects_outside_expression);
   DO_TEST(minimize_rejects_outside_expression);
@@ -183,4 +215,5 @@ BEGIN_MAIN
   DO_TEST(frequency_rejects_outside_expression);
   DO_TEST(typed_exact_hull_rejects_ambient_dimension_mismatch);
   DO_TEST(equality_distinguishes_ambient_dimensions);
+  DO_TEST(polyhedron_equality_distinguishes_topology_even_for_the_same_closed_geometry);
 END_MAIN
