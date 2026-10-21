@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <climits>
 #include <sstream>
 #include <vector>
+#include <array>
 
 namespace {
 
@@ -1585,6 +1586,142 @@ integer_index_memory_copy_clear_and_swap_history() {
     && integer_payload_lower_bound(assigned);
 }
 
+// The affine coordinates u,v,w below identify a tetrahedron. Its four
+// vertices are (0,0,0), (L,0,0), (0,L,0), (0,0,L), so a linear objective
+// attains its extrema on this explicit list. Auxiliary equalities embed the
+// same tetrahedron in five dimensions; they introduce no additional choices.
+using Simplex_Point = std::array<mpq_class, 5>;
+
+mpq_class
+simplex_read_coefficient(const Coefficient& value) {
+  std::ostringstream output;
+  output << value;
+  return mpq_class(output.str());
+}
+
+bool
+affine_simplex_pricing_matrix(unsigned scenario) {
+  const bool padded = (scenario & 1) != 0;
+  const bool rational = (scenario & 2) != 0;
+  const bool reflected = (scenario & 4) != 0;
+  const Variable x(0), y(padded ? 2 : 1), z(padded ? 5 : 2);
+  const Variable a(padded ? 1 : 3), b(4);
+  const dimension_type dimension = padded ? 6 : 5;
+  const int sx = reflected ? -2 : (rational ? 2 : 1);
+  const int sy = rational ? 3 : 1;
+  const int sz = reflected ? -5 : (rational ? 5 : 1);
+  const int h = scenario == 0 ? 0 : -3;
+  const int k = scenario == 0 ? 0 : 2;
+  const int l = scenario == 0 ? 0 : -1;
+  const int limit = 5;
+  const Linear_Expression u = sx*x - h;
+  const Linear_Expression v = sy*y - 2*x - k;
+  const Linear_Expression w = sz*z + 3*y - 5*x - l;
+  const Linear_Expression ea = a - 2*x + 3*z - 7;
+  const Linear_Expression eb = b + x - 2*y + z + 3;
+  std::array<Simplex_Point, 4> vertices;
+  for (unsigned i = 0; i != vertices.size(); ++i) {
+    const mpq_class pu = i == 1 ? limit : 0;
+    const mpq_class pv = i == 2 ? limit : 0;
+    const mpq_class pw = i == 3 ? limit : 0;
+    auto& point = vertices.at(i);
+    point.at(0) = (pu+h)/sx;
+    point.at(1) = (pv+2*point.at(0)+k)/sy;
+    point.at(2) = (pw-3*point.at(1)+5*point.at(0)+l)/sz;
+    point.at(3) = 2*point.at(0)-3*point.at(2)+7;
+    point.at(4) = -point.at(0)+2*point.at(1)-point.at(2)-3;
+  }
+  const std::array<std::array<int, 5>, 5> costs = {{{{1,-2,3,0,0}},
+    {{0,0,0,1,-1}}, {{-3,1,-2,2,1}}, {{0,0,0,0,0}}, {{2,-1,0,-1,2}}}};
+  const MIP_Problem::Control_Parameter_Value pricings[] = {
+    MIP_Problem::PRICING_TEXTBOOK, MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+    MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT
+  };
+  for (unsigned history = 0; history != 3; ++history) {
+    for (const auto pricing : pricings) {
+      MIP_Problem problem(dimension);
+      problem.set_control_parameter(pricing);
+      problem.add_constraint(u >= 0);
+      problem.add_constraint(v >= 0);
+      problem.add_constraint(w >= 0);
+      problem.add_constraint(u+v+w <= limit);
+      if (history != 0) {
+        problem.set_objective_function(x-2*y+3*z);
+        if (problem.solve() != OPTIMIZED_MIP_PROBLEM)
+          return false;
+      }
+      // Reverse genuinely dependent equality rows after a cached solve.
+      if (history == 2) {
+        problem.add_constraint(3*ea-2*eb == 0);
+        problem.add_constraint(eb == 0);
+        problem.add_constraint(ea == 0);
+      }
+      else {
+        problem.add_constraint(ea == 0);
+        problem.add_constraint(eb == 0);
+        problem.add_constraint(3*ea-2*eb == 0);
+      }
+      for (const auto& cost : costs) {
+        Linear_Expression objective(cost.at(0)*x+cost.at(1)*y+cost.at(2)*z
+                                    +cost.at(3)*a+cost.at(4)*b+2);
+        problem.set_objective_function(objective);
+        for (const auto mode : {MINIMIZATION, MAXIMIZATION}) {
+          mpq_class expected;
+          for (unsigned i = 0; i != vertices.size(); ++i) {
+            mpq_class value(2);
+            for (unsigned j = 0; j != 5; ++j)
+              value += cost.at(j)*vertices.at(i).at(j);
+            if (i == 0 || (mode == MINIMIZATION ? value < expected
+                                               : value > expected))
+              expected = value;
+          }
+          problem.set_optimization_mode(mode);
+          if (problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()) {
+            nout << "affine simplex status, scenario=" << scenario
+                 << " history=" << history << " pricing=" << pricing << endl;
+            return false;
+          }
+          Coefficient numerator, denominator;
+          problem.optimal_value(numerator, denominator);
+          const mpq_class den = simplex_read_coefficient(denominator);
+          if (den <= 0 || simplex_read_coefficient(numerator)/den != expected)
+            return false;
+          const Generator& optimum = problem.optimizing_point();
+          const mpq_class divisor = simplex_read_coefficient(optimum.divisor());
+          if (!optimum.is_point() || divisor <= 0)
+            return false;
+          Simplex_Point found;
+          const std::array<Variable, 5> axes = {{x,y,z,a,b}};
+          for (unsigned j = 0; j != 5; ++j)
+            found.at(j) = simplex_read_coefficient(optimum.coefficient(axes.at(j)))
+              / divisor;
+          const mpq_class fu = sx*found.at(0)-h;
+          const mpq_class fv = sy*found.at(1)-2*found.at(0)-k;
+          const mpq_class fw = sz*found.at(2)+3*found.at(1)-5*found.at(0)-l;
+          mpq_class value(2);
+          for (unsigned j = 0; j != 5; ++j)
+            value += cost.at(j)*found.at(j);
+          if (fu < 0 || fv < 0 || fw < 0 || fu+fv+fw > limit
+              || found.at(3) != 2*found.at(0)-3*found.at(2)+7
+              || found.at(4) != -found.at(0)+2*found.at(1)-found.at(2)-3
+              || value != expected)
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool affine_tetrahedron_pricing_matches_four_literal_vertices() { return affine_simplex_pricing_matrix(0); }
+bool sparse_affine_tetrahedron_retains_its_literal_vertex_extrema() { return affine_simplex_pricing_matrix(1); }
+bool rational_tetrahedron_pricing_matches_exact_vertex_extrema() { return affine_simplex_pricing_matrix(2); }
+bool sparse_rational_tetrahedron_keeps_dependent_equalities_consistent() { return affine_simplex_pricing_matrix(3); }
+bool reflected_tetrahedron_pricing_preserves_negative_coordinates() { return affine_simplex_pricing_matrix(4); }
+bool sparse_reflected_tetrahedron_preserves_cached_objective_changes() { return affine_simplex_pricing_matrix(5); }
+bool rational_reflections_keep_auxiliary_equalities_and_extrema() { return affine_simplex_pricing_matrix(6); }
+bool sparse_rational_reflections_keep_all_pricing_extrema() { return affine_simplex_pricing_matrix(7); }
+
 } // namespace
 
 BEGIN_MAIN
@@ -1641,4 +1778,12 @@ BEGIN_MAIN
   DO_TEST(memory_loaded_solved_multiprecision_history);
   DO_TEST(integer_index_payload_is_counted);
   DO_TEST(integer_index_memory_copy_clear_and_swap_history);
+  DO_TEST(affine_tetrahedron_pricing_matches_four_literal_vertices);
+  DO_TEST(sparse_affine_tetrahedron_retains_its_literal_vertex_extrema);
+  DO_TEST(rational_tetrahedron_pricing_matches_exact_vertex_extrema);
+  DO_TEST(sparse_rational_tetrahedron_keeps_dependent_equalities_consistent);
+  DO_TEST(reflected_tetrahedron_pricing_preserves_negative_coordinates);
+  DO_TEST(sparse_reflected_tetrahedron_preserves_cached_objective_changes);
+  DO_TEST(rational_reflections_keep_auxiliary_equalities_and_extrema);
+  DO_TEST(sparse_rational_reflections_keep_all_pricing_extrema);
 END_MAIN
