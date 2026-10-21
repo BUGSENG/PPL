@@ -1749,7 +1749,6 @@ PPL::Grid::simplify_using_context_assign(const Grid& y) {
         const Linear_Expression le(y_con_sys_i.expression());
         if (y_con_sys_i.is_equality()) {
           gr.refine_no_check(le == 1);
-          break;
         }
         else {
           const Coefficient& y_modulus_i = y_con_sys_i.modulus();
@@ -1761,11 +1760,14 @@ PPL::Grid::simplify_using_context_assign(const Grid& y) {
             le2 *= 2;
             gr.refine_no_check(le2 == y_modulus_i);
           }
-          break;
         }
+        m_swap(gr);
+        PPL_ASSERT(OK());
+        return false;
       }
     }
-    m_swap(gr);
+    // No separating congruence exists when the context is the universe.
+    // Preserve the empty input in that case.
     PPL_ASSERT(OK());
     return false;
   }
