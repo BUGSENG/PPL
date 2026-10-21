@@ -1,0 +1,74 @@
+[DOCUMENT]
+TITLE: Low-Level Requirements: OCaml Interface
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[LLR]
+UID: PPL-LLR-000207
+TITLE: OCaml numerical term conversion
+STATUS: DRAFT
+COMPONENT: OCAML_INTERFACE
+APPLICABILITY: IF_OCAML
+VERIFICATION_METHODS: Test, Review
+STATEMENT: >>>
+The OCaml interface shall translate its supported linear-expression, constraint and generator values into the corresponding native mathematical objects while preserving variable identities, relation meanings and representable integral coefficients. Returned representations shall denote the native results.
+<<<
+RATIONALE: Language-level representation changes must preserve the mathematical meaning of exchanged objects.
+VERIFICATION_CRITERIA: Conversion tests cover signed coefficients, several variable positions, equality and strict and non-strict inequalities, and supported generator kinds; reconstructed native objects and returned OCaml representations have the same mathematical interpretation.
+SOURCE: interfaces/OCaml/ppl_ocaml_globals.mli, numerical representation types; interfaces/OCaml/ppl_ocaml_common.cc, mathematical object conversion helpers; interfaces/OCaml/tests/test1.ml.
+COMMENT: >>>
+Verification covers supported OCaml/native mathematical representations and their conversions. Independent mathematical reconstruction and conversion tests verify coordinate, coefficient and relation preservation. Coverage remains limited to representations exposed by the selected interface; [LINK: PPL-LLR-000214] governs the wider facility-preservation obligation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000007
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000208
+TITLE: OCaml native object reclamation
+STATUS: DRAFT
+COMPONENT: OCAML_INTERFACE
+APPLICABILITY: IF_OCAML
+VERIFICATION_METHODS: Test, Review
+STATEMENT: >>>
+The OCaml interface shall associate each owned native numerical object exposed by the interface, including supported domain, MIP problem and PIP problem objects, with an OCaml-managed handle whose finalization releases that native object. Borrowed views shall retain their documented ownership and validity preconditions rather than acquiring an independent owned lifetime.
+<<<
+RATIONALE: Owned native allocations must participate in the managed runtime's resource lifecycle.
+VERIFICATION_CRITERIA: >>>
+Inspect finalizers for generated domain handles and MIP and PIP problem handles. Exercise their normal owned lifetimes, including repeated creation and collection of unreachable handles, and confirm that cleanup releases their native allocations without deleting a still-live independent object. For borrowed domain and solver views, including PIP solution-tree nodes, review owner-lifetime and mutation-invalidation preconditions and verify that view cleanup does not release the owner's native allocation. Coordinate these cases with the permitted library lifecycle transitions in [LINK: PPL-LLR-000131].
+<<<
+SOURCE: >>>
+interfaces/OCaml/ppl_interface_generator_ocaml_cc_code.m4, custom operations; interfaces/OCaml/ppl_interface_generator_ocaml_hh_code.m4, owned domain finalizers; interfaces/OCaml/ppl_ocaml_common.cc, owned MIP and PIP problem finalizers and borrowed tree-node wrappers.
+<<<
+COMMENT: >>>
+Verification covers owned OCaml domain and solver handles, their finalizers and borrowed-view validity. Normal-lifetime checks, allocation-sensitive lifecycle checks and finalizer inspection verify cleanup and owner separation. Finalization timing is controlled by the OCaml runtime; prompt reclamation at a particular program point is not promised. Failure cleanup is governed by [LINK: PPL-LLR-000133].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000007
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000209
+TITLE: OCaml boundary error translation
+STATUS: DRAFT
+COMPONENT: OCAML_INTERFACE
+APPLICABILITY: IF_OCAML
+VERIFICATION_METHODS: Test, Review
+STATEMENT: >>>
+The OCaml interface shall report every native failure designated by its supported failure model through the OCaml exception mechanism, including invalid-argument, arithmetic-overflow, allocation-failure and supported timeout conditions. Native C++ exceptions raised by supported operations shall be contained at the OCaml runtime boundary rather than escaping to the caller.
+<<<
+RATIONALE: OCaml callers must be able to handle library failures without depending on the native language's exception machinery.
+VERIFICATION_CRITERIA: >>>
+Exercise the supported failure categories and confirm their declared OCaml exceptions, including invalid arguments, domain and size errors, checked-coefficient overflow, allocation failure and supported interruptions. Inspect native exception containment and cleanup of resources acquired before a host-runtime error is raised.
+<<<
+SOURCE: interfaces/OCaml/ppl_ocaml_common_defs.hh, exception translation; interfaces/OCaml/ppl_ocaml_globals.ml, exception registration; interfaces/OCaml/ppl_ocaml_globals.mli, exposed exception declarations.
+COMMENT: >>>
+Verification covers the OCaml failure model, host exception mapping and native exception containment. Failure-category tests and inspection of conversion and boundary cleanup provide evidence. Timeout cases apply only where the corresponding facility is supported; binding-owned timeout state is governed by [LINK: PPL-LLR-000439]. Resource cleanup is governed by [LINK: PPL-LLR-000133].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000007
+  ROLE: Refines

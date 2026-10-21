@@ -1,0 +1,160 @@
+[DOCUMENT]
+TITLE: Convex polyhedra
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[LLR]
+UID: PPL-LLR-000031
+TITLE: Closed and non-necessarily-closed polyhedra
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+The polyhedral domains shall distinguish rational topologically closed convex polyhedra from rational convex polyhedra that may exclude boundary points; strict inequalities and closure points shall retain their boundary-membership meaning in the latter domain.
+<<<
+RATIONALE: >>>
+Closing a set can introduce states that were excluded by a strict constraint. The distinction is mathematical rather than a storage choice.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check open and closed half-spaces, partially open bounded sets, isolated boundary points and empty/universe cases. Confirm that representation changes do not silently close a nonclosed set.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ05FAC | whole work (background)
+<<<
+SOURCE: >>>
+doc/definitions.dox: Topologies and Topological-compatibility; Rational Polyhedra.
+src/C_Polyhedron_defs.hh: closed polyhedra.
+src/NNC_Polyhedron_defs.hh: non-necessarily-closed polyhedra.
+<<<
+COMMENT: >>>
+Verification covers closed and non-necessarily-closed polyhedron value types and boundary semantics. Related obligations: [LINK: PPL-LLR-000425].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000032
+TITLE: Equivalent polyhedral representations
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+Assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions,
+for a successfully represented rational polyhedron, conversion between its constraint description and its generator description shall preserve the represented set, including emptiness, affine equalities and excluded boundary points.
+<<<
+RATIONALE: >>>
+Users may select either description; their geometric meaning must remain independent of which representation is currently materialized or minimized.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive small constraint and generator descriptions independently and check equality after conversion in both directions. Include redundant descriptors, lower-dimensional sets, unbounded directions and nonincluded closure points.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ05FAC | whole work (background)
+<<<
+SOURCE: >>>
+doc/definitions.dox: Constraint Description; Generator Description; Rational Polyhedra.
+src/Polyhedron_defs.hh: constraint and generator representations.
+src/Polyhedron_conversion_templates.hh: representation conversion.
+<<<
+COMMENT: >>>
+Verification covers polyhedral constraint/generator conversion and representation access. Related obligations: [LINK: PPL-LLR-000303], [LINK: PPL-LLR-000420].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000033
+TITLE: Polyhedral intersection and hull
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+Assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions,
+for dimension- and topology-compatible polyhedra, a successful intersection shall denote their set intersection and a successful convex polyhedral hull shall denote the least polyhedron of that topology containing both input sets.
+<<<
+RATIONALE: >>>
+These are the meet and join operations of the selected polyhedral domain. The hull is not generally the set-theoretic union.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare intersections with combined independent constraints. Establish candidate hulls from independent geometric arguments and check containment and minimality on finite examples, including disjoint inputs, lower-dimensional inputs and nonclosed boundaries.
+<<<
+SOURCE: >>>
+doc/definitions.dox: Intersection and Convex Polyhedral Hull.
+src/Polyhedron_defs.hh: intersection and upper-bound contracts.
+<<<
+COMMENT: >>>
+Verification covers polyhedral intersection and hull operations. Related obligations: [LINK: PPL-LLR-000424].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000034
+TITLE: Rational affine transformations of polyhedra
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+Assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions,
+for a valid deterministic rational affine transformation, successful polyhedral image and inverse-image operations shall denote, respectively, the exact image and exact inverse image of the input polyhedron under that transformation.
+<<<
+RATIONALE: >>>
+Assignments and backward analysis require a precise distinction between transporting states forward and selecting their preimages.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive transformed constraints or generators independently for invertible maps, projections, constant assignments and maps preserving lower-dimensional sets. Include strict boundaries and every supported coefficient configuration in which the calculation completes.
+<<<
+SOURCE: >>>
+doc/definitions.dox: Images and Preimages of Affine Transfer Relations; Single-Update Affine Functions.
+src/Polyhedron_defs.hh: affine image and preimage contracts.
+<<<
+COMMENT: >>>
+Verification covers polyhedral affine-image and inverse-image operations, retaining this exactness requirement. Related obligations: [LINK: PPL-LLR-000422].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000035
+TITLE: Polyhedral widening guarantees
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+PPL shall provide widening facilities for its supported polyhedral domains. Assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions, a supported widening shall contain its input polyhedra and shall stabilize its prescribed iteration on ascending sequences satisfying the stated inclusion and finite-delay conditions.
+<<<
+RATIONALE: >>>
+Improved precision and finite delay must preserve the convergence purpose of widening.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check inclusion at each step of independently described ascending sequences and review the mathematical convergence argument for each advertised algorithm. Include finite delayed iterations, changes of redundant representation and lower-dimensional sequences.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHRZ05SCP | whole work (background)
+<<<
+SOURCE: >>>
+doc/definitions.dox: Widening Operators; Widening with Tokens.
+src/Polyhedron_defs.hh: widening contracts.
+src/Polyhedron_widenings.cc: supported widening algorithms.
+<<<
+COMMENT: >>>
+Verification covers polyhedral widening operations, algorithm selection and convergence preconditions. Related obligations: [LINK: PPL-LLR-000430].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines

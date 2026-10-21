@@ -29,7 +29,8 @@ ppl_c.m4
 m4macros = \
 ac_check_ciao.m4 \
 ac_check_classpath.m4 \
-ac_check_cxx17.m4 \
+ac_check_c18.m4 \
+ac_check_cxx20.m4 \
 ac_check_fpu_control.m4 \
 ac_check_gmp.m4 \
 ac_check_gnu_prolog.m4 \

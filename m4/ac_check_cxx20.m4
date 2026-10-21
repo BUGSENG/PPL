@@ -1,4 +1,4 @@
-dnl Require an explicitly selected C++17 language mode.
+dnl Require an explicitly selected C++20 language mode.
 dnl Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 dnl
 dnl This file is part of the Parma Polyhedra Library (PPL).
@@ -18,46 +18,43 @@ dnl
 dnl For the most up-to-date information see the Parma Polyhedra Library
 dnl site: http://bugseng.com/products/ppl/ .
 
-AC_DEFUN([PPL_REQUIRE_CXX17],
+AC_DEFUN([PPL_REQUIRE_CXX20],
 [
 AC_LANG_PUSH(C++)
-AC_MSG_CHECKING([for an option that selects C++17])
-ppl_cxx17_save_CXXFLAGS="$CXXFLAGS"
-ppl_cxx17_works=no
-for ppl_cxx17_flag in -std=c++17 -std=gnu++17 -std=c++1z -std=gnu++1z -qlanglvl=extended1z
+AC_MSG_CHECKING([for an option that selects C++20])
+ppl_cxx20_save_CXXFLAGS="$CXXFLAGS"
+ppl_cxx20_works=no
+for ppl_cxx20_flag in -std=c++20 -std=gnu++20 -std=c++2a -std=gnu++2a
 do
   # Keep the selected standard after user-supplied language options.
-  CXXFLAGS="$ppl_cxx17_save_CXXFLAGS $ppl_cxx17_flag"
+  CXXFLAGS="$ppl_cxx20_save_CXXFLAGS $ppl_cxx20_flag"
   AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
-#if __cplusplus != 201703L
-#error C++17 language mode is required
+#if __cplusplus != 202002L
+#error C++20 language mode is required
 #endif
 
-template <typename... T>
-constexpr int ppl_cxx17_sum(T... args) {
-  return (0 + ... + args);
+template <typename T>
+concept ppl_cxx20_addable = requires(T value) { value + value; };
+
+consteval int ppl_cxx20_sum(int first, int second) {
+  return first + second;
 }
 
-struct ppl_cxx17_pair {
-  int first;
-  int second;
-};
+static_assert(ppl_cxx20_addable<int>);
+static_assert(ppl_cxx20_sum(1, 2) == 3);
 
 int main() {
-  auto [first, second] = ppl_cxx17_pair{1, 2};
-  if constexpr (ppl_cxx17_sum(1, 2) == 3)
-    return first + second - 3;
-  return 1;
+  return ppl_cxx20_sum(1, 2) - 3;
 }
-]])], [ppl_cxx17_works=yes; break])
+]])], [ppl_cxx20_works=yes; break])
 done
-if test x"$ppl_cxx17_works" != xyes
+if test x"$ppl_cxx20_works" != xyes
 then
-  CXXFLAGS="$ppl_cxx17_save_CXXFLAGS"
+  CXXFLAGS="$ppl_cxx20_save_CXXFLAGS"
   AC_MSG_RESULT([no])
-  AC_MSG_ERROR([a compiler supporting C++17 is required; cannot select C++17 with the supplied CXX, CXXFLAGS and CPPFLAGS (see config.log)])
+  AC_MSG_ERROR([a compiler supporting C++20 is required; cannot select C++20 with the supplied CXX, CXXFLAGS and CPPFLAGS (see config.log)])
 fi
-AC_MSG_RESULT([$ppl_cxx17_flag])
+AC_MSG_RESULT([$ppl_cxx20_flag])
 
 # Keep the existing public feature macro for clients of ppl-config.h.
 AC_DEFINE([HAVE_CXX11], [],

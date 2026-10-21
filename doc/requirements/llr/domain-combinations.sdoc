@@ -1,0 +1,199 @@
+[DOCUMENT]
+TITLE: Finite disjunctions and domain combinations
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[LLR]
+UID: PPL-LLR-000071
+TITLE: Disjunctive meaning of finite powersets
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+A supported finite pointset powerset shall denote the union of the sets represented by its disjuncts; an empty disjunct collection shall denote the empty set.
+<<<
+RATIONALE: >>>
+Explicit finite disjunction can retain distinctions that the hull of a base domain would lose.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independently described disjoint and overlapping base-domain sets to check powerset membership. Include empty collections, empty disjuncts, duplicate disjuncts and a disjunct denoting the universe.
+<<<
+BIBLIOGRAPHY: >>>
+Bagnara98SCP | whole work (background)
+BagnaraHZ06STTT | whole work (background)
+BagnaraHZ06STTTerratum | Whole erratum; corrected figures for the journal article.
+<<<
+SOURCE: >>>
+doc/definitions.dox: The Powerset Construction; The Powerset Domain; The Pointset Powerset Domain.
+src/Pointset_Powerset_defs.hh: pointset powerset meaning.
+<<<
+COMMENT: >>>
+Verification covers finite pointset-powerset value types and disjunctive construction. Related obligations: [LINK: PPL-LLR-000429].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000072
+TITLE: Meaning-preserving removal of redundant disjuncts
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+Removing empty disjuncts or disjuncts contained in another disjunct shall preserve the represented union; deferred removal of such redundancies shall not change the powerset's mathematical meaning.
+<<<
+RATIONALE: >>>
+The implementation may retain redundant storage, so mathematical identity must not depend on an immediate canonical representation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare unions before and after reduction using independent membership or geometric-equality checks. Include repeated disjuncts, chains of containment, empty disjuncts and different insertion orders.
+<<<
+BIBLIOGRAPHY: >>>
+Bagnara98SCP | whole work (background)
+<<<
+SOURCE: >>>
+doc/definitions.dox: The Powerset Domain and lazy Omega-reduction.
+src/Powerset_defs.hh: nonredundancy and reduction.
+src/Pointset_Powerset_defs.hh: reduction operations.
+<<<
+COMMENT: >>>
+Verification covers powerset reduction and representation maintenance. Related obligations: [LINK: PPL-LLR-000303].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000073
+TITLE: Meaning of geometric powerset comparisons
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+Geometric coverage and geometric equality of powersets shall be defined on their represented unions, independently of the disjunct decomposition. For valid inputs satisfying the operation's stated computational-arithmetic preconditions, including those governing all intermediate calculations, a successfully completed powerset comparison advertised as geometric coverage or geometric equality shall compare those represented unions, without requiring a matching disjunct decomposition or componentwise equality.
+<<<
+RATIONALE: >>>
+The same set can have different finite decompositions, and structural entailment need not capture geometric coverage.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independently equivalent unions with different decompositions, overlapping disjuncts and redundant elements. Include cases where a union covers another disjunct although no single member covers it.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ06STTT | whole work (background)
+BagnaraHZ06STTTerratum | Whole erratum; corrected figures for the journal article.
+<<<
+SOURCE: >>>
+src/Pointset_Powerset_defs.hh: geometric coverage and equality.
+doc/definitions.dox: Geometric Comparisons.
+<<<
+COMMENT: >>>
+Verification covers powerset geometric comparison operations and their decision scope. Related obligations: [LINK: PPL-LLR-000302], [LINK: PPL-LLR-000431].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000074
+TITLE: Intersection meaning of product domains
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+For supported component domains describing the same ambient space, their product shall denote the intersection of the component sets. For valid inputs satisfying the operation's stated computational-arithmetic preconditions, including those governing all intermediate calculations, a successfully completed application of a supported reduction policy shall preserve that intersection. A policy may perform no reduction or may exchange information between components.
+<<<
+RATIONALE: >>>
+Reduction improves available information without changing the product's concretization. Componentwise query success alone need not prove a fact about the entire intersection.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently derive intersections for supported component pairs and check them before and after each reduction policy. Include disjoint nonempty components, equalities derivable through information exchange and a policy that performs no reduction.
+<<<
+BIBLIOGRAPHY: >>>
+CousotC79 | whole work (background)
+<<<
+SOURCE: >>>
+src/Partially_Reduced_Product_defs.hh: concretization, reduction policies and query limitations.
+src/Partially_Reduced_Product_templates.hh: reduction behavior.
+<<<
+COMMENT: >>>
+Verification covers product value types, reduction policies and intersection-preservation guarantees. Related obligations: [LINK: PPL-LLR-000430], [LINK: PPL-LLR-000432].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000429
+TITLE: Lifted operations on finite pointset powersets
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide disjunctive union and supported lifted intersection, refinement and transfer operations for finite pointset powersets. Disjunctive union shall denote exact union. Under their arithmetic preconditions, lifted results shall be sound for the represented input unions and shall satisfy the applicable base-domain precision guarantees; exact lifted intersection or transfer shall be provided where the supported base operation is exact.
+<<<
+RATIONALE: >>>
+The union interpretation of stored disjuncts must be retained by operations, not only by construction and redundant-element removal.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently distribute intersection and supported transfers over small disjunct collections and compare represented unions. Check exact disjunctive union, empty collections, overlapping disjuncts and base domains with approximate operations. Distinguish exact disjunction from optional collapse or cardinality control that enlarges a union.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ06STTT | Whole work (background on finite powerset operations).
+BagnaraHZ06STTTerratum | Whole erratum (corrected figures for the journal article).
+<<<
+SOURCE: >>>
+doc/definitions.dox: Meet and Upper Bound on Powerset Domains; The Pointset Powerset Domain.
+src/Pointset_Powerset_defs.hh: intersection, refinement, transfer and collapse.
+src/Powerset_defs.hh: disjunctive upper bounds.
+<<<
+COMMENT: >>>
+Verification covers powerset union, lifted operations and any explicitly selected collapse or precision controls. Related obligations: [LINK: PPL-LLR-000071], [LINK: PPL-LLR-000072], [LINK: PPL-LLR-000421], [LINK: PPL-LLR-000422], [LINK: PPL-LLR-000301].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000430
+TITLE: Compound extrapolation and finite convergence
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide its supported powerset and product extrapolation facilities with a sound upper-bound relation under their arithmetic and iteration preconditions. A compound extrapolation shall be claimed as a widening only for combinations of base-domain operations, convergence certificates, reduction policies and iteration histories for which finite stabilization is established. Componentwise widening or sound enlargement alone shall not establish that compound convergence guarantee.
+<<<
+RATIONALE: >>>
+A powerset certificate must match its base widening, and information-sharing product reduction can restore constraints discarded by component widenings.
+<<<
+VERIFICATION_CRITERIA: >>>
+Review the convergence argument for each claimed compound widening and the applicability of its certificate, reduction policy and history. Check upper-bound inclusion during representative iterations, including disjunct collapse and finite delays. Include sharing-reduction examples that fail to stabilize and confirm they are classified as extrapolation rather than used as evidence for an unsupported widening claim.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ06STTT | Whole work (background on powerset widening methodologies).
+BagnaraHZ06STTTerratum | Whole erratum (corrected figures for the journal article).
+<<<
+SOURCE: >>>
+src/Pointset_Powerset_defs.hh: finite convergence certificate requirements and extrapolation.
+src/Partially_Reduced_Product_defs.hh: direct/smash convergence, information-sharing reduction limits and separate history.
+doc/definitions.dox: Certificate-Based Widenings.
+<<<
+COMMENT: >>>
+Verification covers compound extrapolation and widening operations, certificates, reduction and history preconditions. Related obligations: [LINK: PPL-LLR-000024], [LINK: PPL-LLR-000035], [LINK: PPL-LLR-000054], [LINK: PPL-LLR-000065], [LINK: PPL-LLR-000074], [LINK: PPL-LLR-000433], [LINK: PPL-LLR-000301].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines

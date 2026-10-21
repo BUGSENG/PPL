@@ -1,0 +1,132 @@
+[DOCUMENT]
+TITLE: Abstract expression analysis
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[LLR]
+UID: PPL-LLR-000081
+TITLE: Identity of modeled numeric types
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+A modeled numeric type shall preserve the distinctions relevant to expression meaning: integer width, integer representation and integer overflow interpretation, or the selected floating-point format; modeling a width shall not imply that the host provides a native arithmetic type of that width.
+<<<
+RATIONALE: >>>
+Analyzed machine arithmetic and arithmetic used to represent its abstraction are separate concepts. The modeled integer-width vocabulary includes 128 bits independently of native storage support.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check that each admitted modeled type retains its defining attributes and that distinct admitted attributes remain distinguishable. Include the 128-bit modeled width on hosts both with and without native 128-bit capability, without inferring additional coefficient or scalar support.
+<<<
+SOURCE: >>>
+src/Concrete_Expression_defs.hh: modeled numeric type attributes.
+src/Concrete_Expression_types.hh: concrete expression type vocabulary.
+src/globals_types.hh: bounded integer widths, representations, overflow interpretations and floating-point formats.
+<<<
+COMMENT: >>>
+Verification covers modeled numeric-type descriptors and their width, representation and overflow attributes. Related obligations: [LINK: PPL-LLR-000428].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000004
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000082
+TITLE: Sound successful floating-point linearization
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+Assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions,
+for a supported floating-point expression and a valid abstract store, a successful linearization shall overapproximate every value of the modeled expression consistent with that store, including rounding error of the modeled format.
+<<<
+RATIONALE: >>>
+A real-arithmetic algebraic transformation alone is insufficient to approximate machine floating-point evaluation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare enclosures with independently evaluated concrete expressions over finite operand sets and independently derived error bounds. Include cancellation, changes of analyzed format and expressions whose exact real result differs from their floating-point result.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | whole work (background)
+Mine05th | whole work (background)
+<<<
+SOURCE: >>>
+doc/definitions.dox: Analysis of Floating Point Computations; Linear Forms with Interval Coefficients.
+src/Floating_Point_Expression_defs.hh: successful linearization meaning.
+src/linearize.hh: expression linearization.
+<<<
+COMMENT: >>>
+Verification covers floating-point expression linearization and its abstract-store preconditions. Related obligations: [LINK: PPL-LLR-000422], [LINK: PPL-LLR-000301].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000004
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000083
+TITLE: Explicit failure of unsupported expression approximation
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+When an expression approximation cannot establish a sound result in its promised representation for the supplied valid inputs, it shall report failure rather than report an unsound approximation as successful.
+<<<
+RATIONALE: >>>
+Some valid concrete expressions cannot be enclosed by the selected finite linear form, including cases involving overflowing bounds or division intervals that contain zero.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exercise valid cases where a finite sound linearization is unavailable, including documented bound-overflow and division cases. Check the failure classification independently and ensure failed outputs are not interpreted as established enclosures.
+<<<
+SOURCE: >>>
+doc/definitions.dox: Linear Forms with Interval Coefficients, linearization failure conditions.
+src/Floating_Point_Expression_defs.hh: linearization success and failure.
+src/Division_Floating_Point_Expression_templates.hh: division approximation.
+src/linearize.hh: failure propagation.
+<<<
+COMMENT: >>>
+Verification covers expression-approximation success and failure outcomes. Related obligations: [LINK: PPL-LLR-000301].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000004
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000084
+TITLE: Conservative arithmetic on interval linear forms
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis
+STATEMENT: >>>
+Assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions,
+successful addition, subtraction and supported scalar multiplication or division of interval linear forms shall enclose the corresponding real-arithmetic combinations of all coefficient and variable values admitted by the input forms.
+<<<
+RATIONALE: >>>
+Expression abstraction composes interval operations; its algebra must preserve enclosure even before modeled floating-point rounding error is added.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive coefficient intervals independently using exact rational arithmetic and compare form evaluation over selected variable valuations. Include negative scalars, uncertain signs, inexact coefficient arithmetic and admissible division ranges.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | whole work (background)
+Mine05th | whole work (background)
+<<<
+SOURCE: >>>
+doc/definitions.dox: Linear Forms with Interval Coefficients.
+src/Linear_Form_defs.hh: algebraic operations on linear forms.
+src/Linear_Form_templates.hh: coefficient-wise interval calculations.
+<<<
+COMMENT: >>>
+Verification covers interval-linear-form arithmetic and its enclosure guarantees. Related obligations: [LINK: PPL-LLR-000023], [LINK: PPL-LLR-000301].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000004
+  ROLE: Refines

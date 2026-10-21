@@ -1,0 +1,174 @@
+[DOCUMENT]
+TITLE: Coordinate composition, narrowing and reloadable representations
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[LLR]
+UID: PPL-LLR-000443
+TITLE: Dimension-preserving coordinate forgetting
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide dimension-preserving forgetting of selected coordinates for its supported pointset domains. Under the operation's arithmetic preconditions, a completed result shall contain every valuation obtained by arbitrarily changing those coordinates in an input point, while preserving the ambient dimension and the identities of the retained coordinates. Each supported domain and profile shall define its exactness or other precision guarantee.
+<<<
+RATIONALE: >>>
+Forgetting coordinate values existentially while retaining their positions is a different operation from removing dimensions, remapping coordinates or assigning zero values.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive cylindrifications independently by existentially eliminating the selected values and restoring unconstrained positions. Include no selected coordinates, all coordinates, coupled retained coordinates, empty sets, zero-dimensional inputs and unbounded sets. Check ambient dimension and coordinate order. Check equality where the assessed domain and profile promise exactness and containment otherwise.
+<<<
+SOURCE: >>>
+Local research on the merged PPL source:
+doc/definitions.dox: Cylindrification Operator.
+src/Polyhedron_defs.hh and src/Grid_defs.hh: dimension-preserving unconstraining.
+src/Box_defs.hh, src/BD_Shape_defs.hh and src/Octagonal_Shape_defs.hh: supported forgetting operations.
+src/Pointset_Powerset_defs.hh and src/Partially_Reduced_Product_defs.hh: lifted forgetting.
+<<<
+COMMENT: >>>
+Verification covers coordinate-forgetting operations, including valid coordinate selections, retained dimension, concrete cylindrification and per-domain precision. Verification combines independent mathematical projection models with operation tests and checks of supported profiles. Related obligations: [LINK: PPL-LLR-000011], [LINK: PPL-LLR-000417], [LINK: PPL-LLR-000419], [LINK: PPL-LLR-000301], [LINK: PPL-LLR-000442].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000009
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000444
+TITLE: Concatenation, coordinate expansion and folding
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide its supported ordered concatenation, coordinate expansion and coordinate folding facilities. The concrete meaning of concatenation shall be the Cartesian product with the first operand's coordinates preceding the second operand's coordinates. Expansion shall mean reproducing the selected coordinate's admissible relationships with retained coordinates according to the declared replica semantics; equality with the original coordinate shall be required only when implied by those semantics and the input. Folding shall have the concrete meaning of combining the alternatives obtained by choosing the destination or a folded coordinate for the destination value and removing the folded coordinates. For valid inputs satisfying the operation's stated computational-arithmetic preconditions, including those governing all intermediate calculations, a successfully completed concatenation shall denote that Cartesian product exactly. Under those same conditions, successfully completed expansion and folding results shall contain their concrete coordinate-transformation results and satisfy the domain's declared exactness or precision guarantee.
+<<<
+RATIONALE: >>>
+These operations compose or summarize coordinate information. Unconstrained extension and injective remapping alone do not define their semantics.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive ordered Cartesian products independently, including empty operands, zero-dimensional operands and operands using different numbers of coordinates. For expansion, assess one and multiple replicas, no added replicas and inputs permitting different values for the original and a replica; check the declared relationships among replicas and retained coordinates. For folding, independently form the alternatives for the original destination and each folded coordinate before taking the required domain enclosure. Include empty folding selections, coordinate reordering after removal, coupled coordinates and invalid selections according to the declared validation contract. Check exactness only where promised.
+<<<
+BIBLIOGRAPHY: >>>
+GopanDMDRS04 | Whole work (background on numerical domains with summarized dimensions).
+<<<
+SOURCE: >>>
+Local research on the merged PPL source:
+doc/definitions.dox: Concatenating Polyhedra; Expanding One Dimension of the Vector Space to Multiple Dimensions; Folding Multiple Dimensions of the Vector Space into One Dimension.
+src/Polyhedron_chdims.cc and src/Grid_chdims.cc: expansion and folding.
+src/Box_defs.hh and src/Box_templates.hh: Cartesian concatenation and coordinate folding.
+src/BD_Shape_templates.hh and src/Octagonal_Shape_templates.hh: expansion and folding precision.
+src/Pointset_Powerset_defs.hh and src/Partially_Reduced_Product_defs.hh: lifted coordinate composition.
+<<<
+COMMENT: >>>
+Verification covers concatenation, expansion and folding, including coordinate placement, replica relationships, destination selection, dimensional changes and supported precision. Mathematical models and tests shall follow each declared concrete transformation rather than equating expansion with equal-value assignment or folding with an injective remapping. Related obligations: [LINK: PPL-LLR-000418], [LINK: PPL-LLR-000419], [LINK: PPL-LLR-000301], [LINK: PPL-LLR-000442].
+
+The cited conference publication provides background on summarized dimensions.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000009
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000445
+TITLE: Narrowing and descending precision recovery
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide narrowing facilities for the supported box, bounded-difference and octagonal profiles. In a declared narrowing context with compatible dimensions and the current element contained in the previous element, and assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions, a completed result shall contain the current element and be contained in the previous element, while restoring precision according to the selected narrowing method. The supported profiles and descending-iteration conditions of the guarantees shall be stated. A finite-stabilization guarantee shall apply only to operator, profile and iteration combinations for which it is established.
+<<<
+RATIONALE: >>>
+Narrowing recovers precision during descending iteration after extrapolation. It must preserve the current approximation and respect the previous approximation, while its convergence claims depend on the actual operator and iteration discipline.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently check both inclusions for valid ordered operands, including equal operands, empty and zero-dimensional cases, finite and infinite bounds and bounds restored after extrapolation. Assess boxes with each admitted endpoint policy separately, including changed openness at a restored finite bound. Verify the method's stated precision restoration and review any finite-stabilization argument under its exact profile and descending-iteration assumptions. Exercise representative descending recurrences without treating observed stabilization as a proof for every configuration.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Whole work (journal background on weakly relational domains and their operators).
+CousotC76 | Whole work (background on the original widening and narrowing framework).
+<<<
+SOURCE: >>>
+Local research on the merged PPL source:
+src/Box_defs.hh and src/Box_templates.hh: CC76 narrowing, descending operand order and endpoint updates.
+src/BD_Shape_defs.hh and src/BD_Shape_templates.hh: narrowing after extrapolation and closure handling.
+src/Octagonal_Shape_defs.hh and src/Octagonal_Shape_templates.hh: narrowing and restored bounds.
+tests/Box/cc76narrowing1.cc, tests/BD_Shape/cc76narrowing1.cc and tests/Octagonal_Shape/cc76narrowing1.cc: narrowing regressions.
+<<<
+COMMENT: >>>
+Verification covers supported narrowing operations. Verification includes operand order, admissible profiles, precision restoration, closure assumptions and the scope of convergence guarantees. Related obligations: [LINK: PPL-LLR-000024], [LINK: PPL-LLR-000054], [LINK: PPL-LLR-000065], [LINK: PPL-LLR-000301], [LINK: PPL-LLR-000442].
+
+CC76 box narrowing restores complete finite boundaries, including openness; previous infinite endpoints retain the current endpoints. Containment and convergence analysis are distinct.
+
+The journal reference provides background on weakly relational operators; the earlier conference reference describes the original framework.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000446
+TITLE: Reloadable textual representations
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide reloadable textual representations for its supported numerical domain, geometric descriptor and solver facilities. Under the declared format-compatibility, arithmetic, resource and destination-state preconditions, successfully loading a complete representation produced by the corresponding facility shall preserve its mathematical meaning, dimensions and relevant problem settings. The contracts shall identify the supported representation scope and the outcomes for malformed or unsupported input.
+<<<
+RATIONALE: >>>
+Reloadable representations support reproduction and continued use of numerical objects and problems. A human-readable display alone does not establish that an object or its problem settings can be restored.
+<<<
+VERIFICATION_CRITERIA: >>>
+Round-trip representative descriptors, primitive and compound domain objects and solver problems through the supported text representation and an admissible destination state. Compare mathematical meaning and dimensions independently; check descriptor kinds and coordinate identity, domain emptiness and boundary information, and solver constraints, objective direction, integer or parameter selections, context and relevant control settings as applicable. Include unsolved, incrementally modified and solved problems, with result access assessed according to the restored state contract. Exercise truncated, malformed, unsupported and numerically unrepresentable inputs against their declared outcomes, and check any promised post-failure state without assuming rollback.
+<<<
+SOURCE: >>>
+Local research on the merged PPL source:
+doc/definitions.dox: Generic Operations on Semantic Geometric Descriptors, ASCII input and output.
+src/Interval_defs.hh, src/Box_defs.hh, src/Polyhedron_defs.hh, src/Grid_defs.hh, src/BD_Shape_defs.hh and src/Octagonal_Shape_defs.hh: reloadable domain representations.
+src/Linear_Expression_defs.hh, src/Constraint_defs.hh, src/Congruence_defs.hh, src/Generator_defs.hh and src/Grid_Generator_defs.hh: reloadable descriptor representations.
+src/Pointset_Powerset_defs.hh and src/Partially_Reduced_Product_defs.hh: compound representations.
+src/MIP_Problem_defs.hh and src/MIP_Problem.cc: mixed-integer problem representation and settings.
+src/PIP_Problem_defs.hh and src/PIP_Problem.cc: parametric problem, context, control settings and solution representation.
+<<<
+COMMENT: >>>
+Verification covers text export and reload operations for each supported type and exposed facility. Verification includes compatible producer and consumer formats, destination-state preconditions, preserved semantic fields, success and malformed-input outcomes, and post-failure validity guarantees. Related obligations: [LINK: PPL-LLR-000011], [LINK: PPL-LLR-000071], [LINK: PPL-LLR-000074], [LINK: PPL-LLR-000101], [LINK: PPL-LLR-000104], [LINK: PPL-LLR-000111], [LINK: PPL-LLR-000114], [LINK: PPL-LLR-000303], [LINK: PPL-LLR-000442].
+
+Format compatibility and failure-state guarantees are specified per facility. Format guarantees do not impose universal cross-version compatibility, identical internal storage, or rollback after every failed load.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000005
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000009
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: PPL-HLR-000011
+  ROLE: Refines

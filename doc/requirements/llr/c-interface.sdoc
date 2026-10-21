@@ -1,0 +1,70 @@
+[DOCUMENT]
+TITLE: Low-Level Requirements: C Interface
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[LLR]
+UID: PPL-LLR-000201
+TITLE: Explicit C library lifecycle
+STATUS: DRAFT
+COMPONENT: C_INTERFACE
+APPLICABILITY: IF_C
+VERIFICATION_METHODS: Test, Review
+STATEMENT: >>>
+The C interface shall provide explicit initialization and finalization of library state. Repeated initialization without an intervening finalization, and repeated finalization without an intervening initialization, shall report an invalid lifecycle request.
+<<<
+RATIONALE: C clients need an explicit lifecycle for resources managed by the native library.
+VERIFICATION_CRITERIA: A valid initialization and finalization sequence succeeds; a duplicate request in each state reports the documented invalid-argument outcome; reinitialization after finalization succeeds.
+SOURCE: interfaces/C/ppl_c_header.h, Library Initialization and Finalization; interfaces/C/ppl_c_implementation_common.cc, library lifecycle operations.
+COMMENT: >>>
+Verification covers C library lifecycle entry points and their state-dependent outcomes. Sequence tests and inspection verify initialization ownership and duplicate-request reporting. Use of other operations outside their documented initialization preconditions is not required to be detected by this requirement. Thread-entry obligations are allocated separately by [LINK: PPL-LLR-000438].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000007
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000202
+TITLE: C object ownership and borrowed access
+STATUS: DRAFT
+COMPONENT: C_INTERFACE
+APPLICABILITY: IF_C
+VERIFICATION_METHODS: Test, Review
+STATEMENT: >>>
+The C interface shall distinguish caller-owned objects from borrowed access to an existing object's contents. Creating an owned object shall establish a separate lifetime, whereas obtaining a borrowed handle shall not transfer ownership or extend the owner's lifetime.
+<<<
+RATIONALE: Handle values alone do not express ownership, and copying a handle must not be mistaken for copying its object.
+VERIFICATION_CRITERIA: Creation, copying and deletion tests establish independent lifetimes for owned copies; accessor tests establish that borrowed results describe the owner's contents; documentation states the owner-lifetime and invalidation preconditions for borrowed results.
+SOURCE: interfaces/C/ppl_c_header.h, Handle Ownership and Lifetimes; interfaces/C/ppl_interface_generator_c_h_code.m4, borrowed-system and owned-system accessors.
+COMMENT: >>>
+Verification covers owned creation, copying, deletion, borrowed access and invalidation contracts. Ownership tests and inspection verify separate owned lifetimes and valid borrowing. Automatic detection of stale handles, double deletion or violations of borrowed-access preconditions is not required. Failure cleanup is governed by [LINK: PPL-LLR-000133].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000007
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000203
+TITLE: C boundary error reporting
+STATUS: DRAFT
+COMPONENT: C_INTERFACE
+APPLICABILITY: IF_C
+VERIFICATION_METHODS: Test, Review
+STATEMENT: >>>
+The C interface shall report every failure designated by its supported failure model through the corresponding negative error status and invoke the installed error handler with the error category and a textual description. Native C++ exceptions raised by supported operations shall be contained at the C language boundary rather than escaping to the caller.
+<<<
+RATIONALE: C clients require observable error reporting without reliance on C++ exception handling.
+VERIFICATION_CRITERIA: >>>
+Exercise the supported failure categories, including invalid arguments, domain and size errors, allocation failure, checked-coefficient overflow, and supported interruptions. Check status categories and handler notifications independently of their descriptions, distinguish successful mathematical results from failures, and inspect exception containment and output-validity rules at the boundary.
+<<<
+SOURCE: interfaces/C/ppl_c_header.h, Error Handling; interfaces/C/ppl_c_implementation_common_defs.hh, exception-to-error translation; interfaces/C/ppl_c_implementation_common.cc, error-handler management.
+COMMENT: >>>
+Verification covers C status categories, handler invocation, output validity and native exception containment. Category-specific tests and inspection of the boundary translation paths provide evidence. Arithmetic-overflow cases apply when checked bounded coefficients are selected. The handler's description need only remain valid during its invocation. Resource cleanup is governed by [LINK: PPL-LLR-000133].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000007
+  ROLE: Refines

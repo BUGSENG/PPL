@@ -1,0 +1,185 @@
+[GRAMMAR]
+ELEMENTS:
+- TAG: SECTION
+  PROPERTIES:
+    IS_COMPOSITE: True
+    PREFIX: None
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+- TAG: TEXT
+  PROPERTIES:
+    IS_COMPOSITE: False
+    PREFIX: None
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: BIBLIOGRAPHY
+    TYPE: String
+    REQUIRED: False
+- TAG: HLR
+  PROPERTIES:
+    IS_COMPOSITE: False
+    PREFIX: PPL-HLR-
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(DRAFT, IN_REVIEW, APPROVED, RETIRED)
+    REQUIRED: True
+  - TITLE: COMPONENT
+    TYPE: String
+    REQUIRED: False
+  - TITLE: APPLICABILITY
+    TYPE: Tag
+    REQUIRED: False
+  - TITLE: VERIFICATION_METHODS
+    TYPE: MultipleChoice(Test, Analysis, Inspection, Review)
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: VERIFICATION_CRITERIA
+    TYPE: String
+    REQUIRED: False
+  - TITLE: BIBLIOGRAPHY
+    TYPE: String
+    REQUIRED: False
+  - TITLE: SOURCE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: COMMENT
+    TYPE: String
+    REQUIRED: False
+- TAG: LLR
+  PROPERTIES:
+    IS_COMPOSITE: False
+    PREFIX: PPL-LLR-
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(DRAFT, IN_REVIEW, APPROVED, RETIRED)
+    REQUIRED: True
+  - TITLE: COMPONENT
+    TYPE: String
+    REQUIRED: False
+  - TITLE: APPLICABILITY
+    TYPE: Tag
+    REQUIRED: False
+  - TITLE: VERIFICATION_METHODS
+    TYPE: MultipleChoice(Test, Analysis, Inspection, Review)
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: VERIFICATION_CRITERIA
+    TYPE: String
+    REQUIRED: False
+  - TITLE: BIBLIOGRAPHY
+    TYPE: String
+    REQUIRED: False
+  - TITLE: SOURCE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: COMMENT
+    TYPE: String
+    REQUIRED: False
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+    REVERSE_ROLE: Refined by
+- TAG: SW_SPEC
+  PROPERTIES:
+    IS_COMPOSITE: False
+    PREFIX: PPL-SPEC-
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(DRAFT, IN_REVIEW, APPROVED, RETIRED)
+    REQUIRED: True
+  - TITLE: COMPONENT
+    TYPE: String
+    REQUIRED: False
+  - TITLE: APPLICABILITY
+    TYPE: Tag
+    REQUIRED: False
+  - TITLE: VERIFICATION_METHODS
+    TYPE: MultipleChoice(Test, Analysis, Inspection, Review)
+    REQUIRED: False
+  - TITLE: LANGUAGE
+    TYPE: SingleChoice(CPP, C, Java, OCaml, Prolog)
+    REQUIRED: False
+  - TITLE: VISIBILITY
+    TYPE: SingleChoice(Public, Internal)
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: INTERFACE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: VERIFICATION_CRITERIA
+    TYPE: String
+    REQUIRED: False
+  - TITLE: BIBLIOGRAPHY
+    TYPE: String
+    REQUIRED: False
+  - TITLE: SOURCE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: COMMENT
+    TYPE: String
+    REQUIRED: False
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Specifies
+    REVERSE_ROLE: Specified by

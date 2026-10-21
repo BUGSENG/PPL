@@ -20,6 +20,11 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
+/* Expose the POSIX signal, option and resource interfaces in C18 mode. */
+#ifndef _POSIX_C_SOURCE
+# define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "ppl-config.h"
 #include "ppl_c.h"
 #include <gmp.h>

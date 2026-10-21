@@ -1,0 +1,101 @@
+[DOCUMENT]
+TITLE: Low-Level Requirements: Prolog Interface
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[LLR]
+UID: PPL-LLR-000210
+TITLE: Prolog mathematical term interpretation
+STATUS: DRAFT
+COMPONENT: PROLOG_INTERFACE
+APPLICABILITY: IF_PROLOG_CIAO, IF_PROLOG_GNU, IF_PROLOG_SICSTUS, IF_PROLOG_SWI, IF_PROLOG_XSB, IF_PROLOG_YAP
+VERIFICATION_METHODS: Test, Review
+STATEMENT: >>>
+For each enabled supported Prolog system, the Prolog interface shall interpret its documented mathematical terms with the same numerical meaning. Conversion of supported linear expressions, constraints and generators shall preserve representable coefficient values, variable identities and relation meanings.
+<<<
+RATIONALE: Differences between Prolog foreign-language interfaces must not change the mathematics of the common binding.
+VERIFICATION_CRITERIA: The common conversion cases produce equivalent mathematical objects on each tested enabled engine; cases cover signed coefficients, variable positions, relation kinds and generator kinds within that engine's documented numeric limits.
+SOURCE: interfaces/Prolog/Prolog_interface_sysindep.dox, mathematical term representations; interfaces/Prolog/ppl_prolog_common_defs.hh; interfaces/Prolog/ppl_prolog_common_inlines.hh; interfaces/Prolog/ppl_prolog_common.cc.
+COMMENT: >>>
+Verification covers each supported engine's mathematical term conversion contracts. Common conversion cases and engine-specific inspection verify equal mathematical meaning within supported numeric limits. Availability of an engine adapter does not imply arbitrary-size integer support or every loading mode.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000007
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000211
+TITLE: Prolog predicate outcomes
+STATUS: DRAFT
+COMPONENT: PROLOG_INTERFACE
+APPLICABILITY: IF_PROLOG_CIAO, IF_PROLOG_GNU, IF_PROLOG_SICSTUS, IF_PROLOG_SWI, IF_PROLOG_XSB, IF_PROLOG_YAP
+VERIFICATION_METHODS: Test, Review
+STATEMENT: >>>
+The Prolog interface shall express a successful numerical query through the predicate's documented success and output bindings, and a false numerical predicate through ordinary predicate failure. Every malformed argument or native failure designated by the supported failure model shall be reported through Prolog error handling rather than being treated as a false numerical result. Native C++ exceptions raised by supported operations shall be contained at the Prolog boundary.
+<<<
+RATIONALE: Logical failure and a failure to perform a computation have different meanings to a Prolog caller.
+VERIFICATION_CRITERIA: >>>
+For each selected supported engine, check that true queries succeed, false numerical predicates fail normally, and supported malformed-argument and native-failure categories reach the declared Prolog error mechanism. Check output bindings for successful result-producing predicates, exception containment, and cleanup when output unification or error reporting fails.
+<<<
+SOURCE: interfaces/Prolog/Prolog_interface_sysindep.dox, Predicate Specifications; interfaces/Prolog/Prolog_interface_sysindep_domains.dox; interfaces/Prolog/ppl_prolog_common_defs.hh, handled error categories.
+COMMENT: >>>
+Verification covers predicate truth, output unification, supported error categories and native exception containment on each selected engine. Truth/error distinction tests and boundary-path inspection verify these contracts. Ordinary predicate failure does not imply that mutations of foreign objects are automatically undone; operation-specific failure and ownership postconditions must be specified under [LINK: PPL-LLR-000133].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000007
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000212
+TITLE: Prolog object lifetime operations
+STATUS: DRAFT
+COMPONENT: PROLOG_INTERFACE
+APPLICABILITY: IF_PROLOG_CIAO, IF_PROLOG_GNU, IF_PROLOG_SICSTUS, IF_PROLOG_SWI, IF_PROLOG_XSB, IF_PROLOG_YAP
+VERIFICATION_METHODS: Test, Review
+STATEMENT: >>>
+The Prolog interface shall provide construction, copying and deletion of owned native numerical objects exposed through handles, including supported domain, MIP problem and PIP problem objects. Copy construction shall create an independent object, and deletion shall release the owned object and invalidate access through its handles and dependent views.
+<<<
+RATIONALE: Prolog term lifetime alone does not determine the lifetime of foreign numerical objects.
+VERIFICATION_CRITERIA: >>>
+For supported domain, MIP problem and PIP problem objects, create an owned object and copy, modify one without changing the other, and delete each through its valid owned handle. Check normal-lifetime release of the corresponding native allocations. Review deletion invalidation and borrowed domain and solver views, including PIP solution-tree nodes, for their owner-lifetime and mutation-validity restrictions. Coordinate these cases with the permitted library lifecycle transitions in [LINK: PPL-LLR-000131].
+<<<
+SOURCE: >>>
+interfaces/Prolog/Prolog_interface_sysindep.dox, object handles, ownership and MIP and PIP problem construction, copying and deletion; interfaces/Prolog/Prolog_interface_sysindep_domains.dox, domain constructors, copies, deletion and iterators; interfaces/Prolog/ppl_prolog_common_defs.hh and interfaces/Prolog/ppl_prolog_common.cc, allocation ownership tracking and problem lifetime operations.
+<<<
+COMMENT: >>>
+Verification covers Prolog owned domain and solver object creation, copying, deletion and dependent-view invalidation. Normal-lifetime release checks, independent-copy tests and ownership inspection verify those contracts. Stale-handle use is outside documented preconditions; automatic stale-handle detection is not required. Prolog term collection or backtracking alone does not release an owned foreign numerical object. Library lifecycle is governed separately by [LINK: PPL-LLR-000437].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000007
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000437
+TITLE: Prolog library lifecycle
+STATUS: DRAFT
+COMPONENT: PROLOG_INTERFACE
+APPLICABILITY: IF_PROLOG_CIAO, IF_PROLOG_GNU, IF_PROLOG_SICSTUS, IF_PROLOG_SWI, IF_PROLOG_XSB, IF_PROLOG_YAP
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+Each supported Prolog adapter shall establish library initialization before supported predicate use, explicitly or automatically according to its documented loading protocol. Repeated initialization and finalization requests shall be harmless. Following finalization, only the documented lifecycle operations shall be permitted until initialization establishes a new valid period of use.
+<<<
+RATIONALE: >>>
+Supported engines differ in automatic foreign-module loading hooks, while the common Prolog interface has an idempotent lifecycle distinct from the C lifecycle protocol.
+<<<
+VERIFICATION_CRITERIA: >>>
+For each selected supported engine and loading mode, review automatic initialization and finalization hooks and exercise explicit initialization, repeated initialization, finalization, repeated finalization and reinitialization. Check the documented permitted-call state transitions without treating stale foreign-object handles as newly valid after reinitialization.
+<<<
+SOURCE: >>>
+interfaces/Prolog/Prolog_interface_sysindep.dox: Initialization and Finalization and engine-dependent loading hooks; interfaces/Prolog/ppl_prolog_common.cc: common lifecycle operations; interfaces/Prolog/Prolog_interface.dox: supported adapter documentation.
+<<<
+COMMENT: >>>
+Verification covers common Prolog lifecycle predicates and each supported adapter's automatic loading hooks. Lifecycle sequence checks and adapter inspection verify the protocol. The lifecycle protocol does not require automatic diagnosis of every operation invoked outside its lifecycle preconditions. Object ownership remains governed by [LINK: PPL-LLR-000212]; its protocol need not match the duplicate-request errors of [LINK: PPL-LLR-000201].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000007
+  ROLE: Refines
