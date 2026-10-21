@@ -1173,6 +1173,26 @@ as well as the callee counters, before adding duplicate numerical tests. Keep
 the original DA coordinates and denominators in the report.
 
 
+Some sparse simplex guards are constrained by their local producers. In
+MIP_Problem::steepest_edge_exact_entering_index(), the candidate-column
+snapshot records only working-cost coefficients with the selected nonzero
+sign. The intervening norm calculation changes the snapshot's denominators,
+not the working-cost row. Each saved index therefore still identifies the
+same nonzero cost at the final lookup. Its missing-index and zero-cost
+fallbacks cannot be selected by a valid numerical input in that call. This
+proof concerns this particular snapshot; it does not assume that arbitrary
+Sparse_Row objects never contain explicitly stored zeros.
+
+The artificial-variable interval also excludes the tableau's final sign
+column from the basis. Artificial columns are assigned consecutive indices
+in [begin_artificials,end_artificials); every other eligible basis column
+precedes that interval. A basis index satisfying the first comparison in
+erase_artificials() must therefore satisfy its upper-bound comparison too.
+Exercise dependent equalities and different basis histories, but do not
+construct an invalid basis merely to select the excluded comparison. Keep
+these cold guards in the raw coverage totals and distinguish their producer
+proofs from the remaining outcome searches.
+
 Some symbolic row-loader checks are constrained by their token producers.
 Constraint::ascii_load() selects equality exactly for the "=" token; its
 other accepted tokens select inequality. The later EQUALITY-case rejection
