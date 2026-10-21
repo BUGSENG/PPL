@@ -1016,6 +1016,8 @@ public:
 
     \param c
     The constraint. If it is not a bounded difference, it will be ignored.
+    A nonconstant strict constraint is relaxed to its non-strict counterpart.
+    An inconsistent constant constraint makes \p *this empty.
 
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p c are dimension-incompatible.
@@ -1027,8 +1029,9 @@ public:
     bounded differences  of \p *this.
 
     \param cg
-    The congruence. If it is not a bounded difference equality, it
-    will be ignored.
+    The congruence. Bounded difference equalities refine \p *this.
+    Inconsistent proper congruences make \p *this empty; other proper
+    congruences and unsupported equalities are ignored.
 
     \exception std::invalid_argument
     Thrown if \p *this and congruence \p cg are dimension-incompatible.
@@ -1041,7 +1044,9 @@ public:
 
     \param  cs
     The constraint system to be used. Constraints that are not bounded
-    differences are ignored.
+    differences are ignored. Nonconstant strict constraints are relaxed to
+    their non-strict counterparts; inconsistent constant constraints make
+    \p *this empty.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p cs are dimension-incompatible.
@@ -1054,7 +1059,8 @@ public:
 
     \param  cgs
     The congruence system to be used. Congruences that are not bounded
-    difference equalities are ignored.
+    difference equalities are ignored, except that inconsistent proper
+    congruences make \p *this empty.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p cgs are dimension-incompatible.
