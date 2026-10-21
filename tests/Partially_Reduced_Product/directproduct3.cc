@@ -314,7 +314,7 @@ exact_direct_product_join_preserves_shared_coordinate_equality() {
 
 // difference_assign()
 bool
-direct_product_difference_refines_difference_period() {
+direct_product_difference_keeps_both_exclusion_branches() {
   Variable A(0);
   Variable B(1);
 
@@ -326,11 +326,10 @@ direct_product_difference_refines_difference_period() {
   dp2.refine_with_constraint(A >= 3);
   dp2.refine_with_congruence((A - B %= 0) / 4);
 
+  // Either failing the halfspace or failing the modulus retains a point.
+  // Joining the two product alternatives gives the original product.
+  const Product known_dp(dp1);
   dp1.difference_assign(dp2);
-  Product known_dp(3);
-  known_dp.refine_with_constraint(A >= 0);
-  known_dp.refine_with_constraint(A < 3);
-  known_dp.refine_with_congruence((A - B %= 2) / 4);
 
   bool ok = (dp1 == known_dp);
 
@@ -706,7 +705,7 @@ BEGIN_MAIN
 #else
   DO_TEST(exact_direct_product_join_preserves_shared_coordinate_equality);
 #endif
-  DO_TEST(direct_product_difference_refines_difference_period);
+  DO_TEST(direct_product_difference_keeps_both_exclusion_branches);
   DO_TEST(embed_direct_product_dimensions_as_free_coordinates);
   DO_TEST(project_new_direct_product_dimensions_to_zero);
   DO_TEST(concatenate_direct_product_coordinate_frames);

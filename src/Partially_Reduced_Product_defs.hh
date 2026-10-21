@@ -331,9 +331,9 @@ public:
     \gamma(d) = \gamma_1(d_1) \inters \gamma_2(d_2).
   \f]
 
-  The operations are defined to be the result of applying the corresponding
-  operations on each of the components provided the product is already reduced
-  by the reduction method defined by \p R.
+  Most operations apply the corresponding operations to the components,
+  after applying the reduction method defined by \p R. Operations such as
+  difference_assign() combine component results as described below.
   In particular, if \p R is the <CODE>No_Reduction\<D1, D2\></CODE> class,
   then the class <CODE>Partially_Reduced_Product\<D1, D2, R\></CODE> domain
   is the direct product as defined in \ref CC79 "[CC79]".
@@ -1128,8 +1128,17 @@ public:
   bool upper_bound_assign_if_exact(const Partially_Reduced_Product& y);
 
   /*! \brief
-    Assigns to \p *this an approximation of the set-theoretic difference
-    of \p *this and \p y.
+    Assigns to \p *this an upper approximation of the set-theoretic
+    difference of \p *this and \p y.
+
+    Both operands are reduced first. The method forms two alternatives,
+    subtracting the first or the second component of \p y, and takes an
+    upper bound of the two resulting products. A known-empty alternative
+    does not contribute to the join. Component differences and the final
+    join may lose precision; exact set difference is not promised.
+    Subtraction from itself is supported and yields an empty product.
+    Mutated alternatives and joined results are marked for lazy reduction;
+    emptiness checks can apply the configured reduction policy first.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.

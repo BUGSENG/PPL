@@ -226,9 +226,38 @@ Partially_Reduced_Product<D1, D2, R>
 ::difference_assign(const Partially_Reduced_Product& y) {
   reduce();
   y.reduce();
-  d1.difference_assign(y.d1);
-  d2.difference_assign(y.d2);
+
+  if (this == &y) {
+    clear_reduced_flag();
+    d1.difference_assign(d1);
+    d2.difference_assign(d2);
+    return;
+  }
+
+  // Check dimensions before taking an empty-input shortcut. Incompatible
+  // dimensions still reach the component difference's documented exception.
+  if (space_dimension() == y.space_dimension()
+      && (is_empty() || y.is_empty())) {
+    return;
+  }
+
+  // (P1 intersect P2) \ (Q1 intersect Q2) is the UNION of
+  // ((P1 \ Q1) intersect P2) and (P1 intersect (P2 \ Q2)).
+  // Preserve the second alternative before changing the first component.
+  Partially_Reduced_Product alternative(*this);
+  alternative.clear_reduced_flag();
+  alternative.d2.difference_assign(y.d2);
   clear_reduced_flag();
+  d1.difference_assign(y.d1);
+
+  // A known-empty alternative must not contribute its nonempty component
+  // to a componentwise join, even when the policy is No_Reduction.
+  if (is_empty()) {
+    m_swap(alternative);
+  }
+  else if (!alternative.is_empty()) {
+    upper_bound_assign(alternative);
+  }
 }
 
 template <typename D1, typename D2, typename R>
