@@ -147,10 +147,62 @@ latent_empty_strict_contradiction_is_closed() {
 
 } // namespace
 
+
+namespace {
+
+bool
+closedness_tracks_pending_contradictions_recovery_and_endpoint_completion() {
+  for (Representation representation : {DENSE, SPARSE})
+    for (dimension_type dim : {1U, 3U})
+      for (dimension_type axis = 0; axis != dim; ++axis) {
+        const Variable v(axis);
+        Constraint_System initial(representation);
+        initial.insert(v >= 1);
+        initial.insert(v <= 3);
+        NNC_Polyhedron actual(initial);
+        actual.add_space_dimensions_and_embed(dim-actual.space_dimension());
+        (void) actual.minimized_constraints();
+        (void) actual.minimized_generators();
+        // These inconsistent cuts are pending on a nonempty minimized
+        // receiver. Closedness is the first query that discovers emptiness.
+        actual.add_constraint(v < 1);
+        if (!actual.is_topologically_closed() || !actual.is_empty()
+            || actual.space_dimension() != dim || !actual.OK()
+            || !actual.is_topologically_closed())
+          return false;
+        const Linear_Expression at_two = 2*v + 0*Variable(dim-1);
+        const Linear_Expression at_three = 3*v + 0*Variable(dim-1);
+        actual.add_generator(point(at_two, 1, representation));
+        NNC_Polyhedron singleton(dim);
+        for (dimension_type i = 0; i != dim; ++i)
+          singleton.add_constraint(Variable(i) == (i == axis ? 2 : 0));
+        if (!actual.is_topologically_closed() || actual != singleton)
+          return false;
+        actual.add_generator(closure_point(at_three, 1, representation));
+        NNC_Polyhedron half_open(singleton);
+        half_open.unconstrain(v);
+        half_open.add_constraint(v >= 2);
+        half_open.add_constraint(v < 3);
+        if (actual.is_topologically_closed() || actual != half_open)
+          return false;
+        actual.add_generator(point(at_three, 1, representation));
+        NNC_Polyhedron interval(singleton);
+        interval.unconstrain(v);
+        interval.add_constraint(v >= 2);
+        interval.add_constraint(v <= 3);
+        if (!actual.is_topologically_closed() || actual != interval || !actual.OK())
+          return false;
+      }
+  return true;
+}
+
+} // namespace
+
 BEGIN_MAIN
   DO_TEST(closed_empty_and_zero_universe_are_topologically_closed);
   DO_TEST(missing_interval_endpoint_is_not_closed);
   DO_TEST(redundant_closure_points_on_line_are_closed);
   DO_TEST(pending_endpoints_progressively_close_interval);
   DO_TEST(latent_empty_strict_contradiction_is_closed);
+  DO_TEST(closedness_tracks_pending_contradictions_recovery_and_endpoint_completion);
 END_MAIN
