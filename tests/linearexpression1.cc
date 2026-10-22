@@ -32,11 +32,23 @@ namespace {
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
-#define EQUIVALENT(le1, le2) (((le1) == 0) == ((le2) == 0))
+bool
+same_affine_value_and_dimension(const Linear_Expression& x,
+                                const Linear_Expression& y) {
+  if (x.space_dimension() != y.space_dimension()
+      || x.inhomogeneous_term() != y.inhomogeneous_term())
+    return false;
+  for (dimension_type i = 0; i != x.space_dimension(); ++i) {
+    if (x.coefficient(Variable(i)) != y.coefficient(Variable(i)))
+      return false;
+  }
+  return true;
+}
 
 // Test operator-=(Linear_Expression& e1, const Linear_Expression& e2):
 // in this case the dimension of e2 is strictly greater than
 // the dimension of e1.
+/*! @verifies PPL-SPEC-000077 Checks subtraction with dimension extension. */
 bool
 subtract_higher_dimensional_expression() {
   Variable A(0);
@@ -48,7 +60,7 @@ subtract_higher_dimensional_expression() {
 
   Linear_Expression known_result = A - B;
 
-  bool ok = EQUIVALENT(e1, known_result);
+  bool ok = same_affine_value_and_dimension(e1, known_result);
 
   nout << "*** known_result ***" << endl
        << known_result << endl;
@@ -56,6 +68,7 @@ subtract_higher_dimensional_expression() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000077 Checks exact affine values of addition overloads. */
 bool
 variable_and_expression_addition_overloads_agree() {
   Variable A(15);
@@ -66,26 +79,26 @@ variable_and_expression_addition_overloads_agree() {
 
   Linear_Expression known_result1 = e1 + e2;
 
-  bool ok1 = EQUIVALENT(A + B, known_result1)
-    && EQUIVALENT(B + A, known_result1)
-    && EQUIVALENT(Linear_Expression(A) + B, known_result1)
-    && EQUIVALENT(B + Linear_Expression(A), known_result1)
-    && EQUIVALENT(A + Linear_Expression(B), known_result1)
-    && EQUIVALENT(Linear_Expression(B) + A, known_result1)
-    && EQUIVALENT(Linear_Expression(B) + Linear_Expression(A), known_result1);
+  bool ok1 = same_affine_value_and_dimension(A + B, known_result1)
+    && same_affine_value_and_dimension(B + A, known_result1)
+    && same_affine_value_and_dimension(Linear_Expression(A) + B, known_result1)
+    && same_affine_value_and_dimension(B + Linear_Expression(A), known_result1)
+    && same_affine_value_and_dimension(A + Linear_Expression(B), known_result1)
+    && same_affine_value_and_dimension(Linear_Expression(B) + A, known_result1)
+    && same_affine_value_and_dimension(Linear_Expression(B) + Linear_Expression(A), known_result1);
 
   nout << "*** known_result1 ***" << endl
        << known_result1 << endl;
 
   Linear_Expression known_result2 = e1 + e1;
 
-  bool ok2 = EQUIVALENT(A + A, known_result2)
-    && EQUIVALENT(A + A, known_result2)
-    && EQUIVALENT(Linear_Expression(A) + A, known_result2)
-    && EQUIVALENT(A + Linear_Expression(A), known_result2)
-    && EQUIVALENT(A + Linear_Expression(A), known_result2)
-    && EQUIVALENT(Linear_Expression(A) + A, known_result2)
-    && EQUIVALENT(Linear_Expression(A) + Linear_Expression(A), known_result2);
+  bool ok2 = same_affine_value_and_dimension(A + A, known_result2)
+    && same_affine_value_and_dimension(A + A, known_result2)
+    && same_affine_value_and_dimension(Linear_Expression(A) + A, known_result2)
+    && same_affine_value_and_dimension(A + Linear_Expression(A), known_result2)
+    && same_affine_value_and_dimension(A + Linear_Expression(A), known_result2)
+    && same_affine_value_and_dimension(Linear_Expression(A) + A, known_result2)
+    && same_affine_value_and_dimension(Linear_Expression(A) + Linear_Expression(A), known_result2);
 
   nout << "*** known_result2 ***" << endl
        << known_result2 << endl;
@@ -93,6 +106,7 @@ variable_and_expression_addition_overloads_agree() {
   return ok1 && ok2;
 }
 
+/*! @verifies PPL-SPEC-000077 Checks exact affine values of subtraction overloads. */
 bool
 variable_and_expression_subtraction_overloads_agree() {
   Variable A(15);
@@ -103,30 +117,30 @@ variable_and_expression_subtraction_overloads_agree() {
 
   Linear_Expression known_result1 = e1 - e2;
 
-  bool ok1 = EQUIVALENT(A - B, known_result1)
-    && EQUIVALENT(Linear_Expression(A) - B, known_result1)
-    && EQUIVALENT(A - Linear_Expression(B), known_result1)
-    && EQUIVALENT(Linear_Expression(A) - Linear_Expression(B), known_result1);
+  bool ok1 = same_affine_value_and_dimension(A - B, known_result1)
+    && same_affine_value_and_dimension(Linear_Expression(A) - B, known_result1)
+    && same_affine_value_and_dimension(A - Linear_Expression(B), known_result1)
+    && same_affine_value_and_dimension(Linear_Expression(A) - Linear_Expression(B), known_result1);
 
   nout << "*** known_result1 ***" << endl
        << known_result1 << endl;
 
   Linear_Expression known_result2 = e2 - e1;
 
-  bool ok2 = EQUIVALENT(B - A, known_result2)
-    && EQUIVALENT(Linear_Expression(B) - A, known_result2)
-    && EQUIVALENT(B - Linear_Expression(A), known_result2)
-    && EQUIVALENT(Linear_Expression(B) - Linear_Expression(A), known_result2);
+  bool ok2 = same_affine_value_and_dimension(B - A, known_result2)
+    && same_affine_value_and_dimension(Linear_Expression(B) - A, known_result2)
+    && same_affine_value_and_dimension(B - Linear_Expression(A), known_result2)
+    && same_affine_value_and_dimension(Linear_Expression(B) - Linear_Expression(A), known_result2);
 
   nout << "*** known_result2 ***" << endl
        << known_result2 << endl;
 
   Linear_Expression known_result3 = e1 - e1;
 
-  bool ok3 = EQUIVALENT(A - A, known_result3)
-    && EQUIVALENT(Linear_Expression(A) - A, known_result3)
-    && EQUIVALENT(A - Linear_Expression(A), known_result3)
-    && EQUIVALENT(Linear_Expression(A) - Linear_Expression(A), known_result3);
+  bool ok3 = same_affine_value_and_dimension(A - A, known_result3)
+    && same_affine_value_and_dimension(Linear_Expression(A) - A, known_result3)
+    && same_affine_value_and_dimension(A - Linear_Expression(A), known_result3)
+    && same_affine_value_and_dimension(Linear_Expression(A) - Linear_Expression(A), known_result3);
 
   nout << "*** known_result3 ***" << endl
        << known_result3 << endl;

@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-000121 Defines numerical computed-value classes. */
 enum Result_Class {
   //! \hideinitializer Representable number result class.
   VC_NORMAL = 0U << 4,
@@ -41,6 +42,7 @@ enum Result_Class {
 };
 
 // This must be kept in sync with Relation_Symbol
+/*! @satisfies PPL-SPEC-000121 Defines exact-to-computed value relations. */
 enum Result_Relation {
   //! \hideinitializer No values satisfies the relation.
   VR_EMPTY = 0U,
@@ -70,7 +72,8 @@ enum Result_Relation {
 };
 
 //! Possible outcomes of a checked arithmetic computation.
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+    @satisfies PPL-SPEC-000121 Encodes numerical outcomes, flags and diagnostics. */
 enum Result {
   //! \hideinitializer The exact result is not comparable.
   V_EMPTY = VR_EMPTY,
@@ -161,27 +164,39 @@ enum Result {
 //! \name Functions Inspecting and/or Combining Result Values
 //@{
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000122 Composes or extracts independent numerical-result fields.
+*/
 Result operator&(Result x, Result y);
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000122 Composes or extracts independent numerical-result fields.
+*/
 Result operator|(Result x, Result y);
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000122 Composes or extracts independent numerical-result fields.
+*/
 Result operator-(Result x, Result y);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+  \brief
   Extracts the value class part of \p r (representable number,
   unrepresentable minus/plus infinity or nan).
+  @satisfies PPL-SPEC-000122 Composes or extracts independent numerical-result fields.
 */
 Result_Class result_class(Result r);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+  \brief
   Extracts the relation part of \p r.
+  @satisfies PPL-SPEC-000122 Composes or extracts independent numerical-result fields.
 */
 Result_Relation result_relation(Result r);
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000122 Composes or extracts independent numerical-result fields.
+*/
 Result result_relation_class(Result r);
 
 //@} // Functions Inspecting and/or Combining Result Values

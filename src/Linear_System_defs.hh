@@ -59,7 +59,7 @@ template <typename Row>
 class Parma_Polyhedra_Library::Linear_System {
 public:
 
-  // NOTE: `iterator' is actually a const_iterator.
+  // NOTE: iterator is actually a const_iterator.
   typedef typename Swapping_Vector<Row>::const_iterator iterator;
   typedef typename Swapping_Vector<Row>::const_iterator const_iterator;
 
@@ -339,17 +339,17 @@ public:
   */
   void insert(const Linear_System& y);
 
-  //! Adds a copy of the rows of `y' to the pending part of `*this'.
+  //! Adds a copy of the rows of \p r to the pending part of \c *this.
   void insert_pending(const Linear_System& r);
 
-  //! Adds to \p *this a the rows of `y', stealing them from `y'.
+  //! Adds the rows of \p r to \c *this, stealing them from \p r.
   /*!
     It is assumed that \p *this has no pending rows.
   */
   void insert(Linear_System& r, Recycle_Input);
 
-  //! Adds the rows of `y' to the pending part of `*this', stealing them from
-  //! `y'.
+  //! Adds the rows of \p r to the pending part of \c *this, stealing them
+  //! from \p r.
   void insert_pending(Linear_System& r, Recycle_Input);
 
   /*! \brief

@@ -38,22 +38,30 @@ AM_CPPFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
 
 include $(top_srcdir)/tests/test_driver.am
 
-TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 cstreambuf1 longdouble1 \
+TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
+  cstreambuf1 longdouble1 \
   initialization1 initialization2 expressiontype1 version1 pendinglist1 \
   variable1 variable2 variablesset1 variablesset2 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
   bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 partialfunction1 partialfunction2 \
   floatingarithmetic1 mixedboundary1 \
-  linearexpressionalias1 linearformstorage1 \
+  linearexpressionalias1 linearformstorage1 linearexpression1 \
+  linearexpressionspec1 linearexpressionbranches1 \
+  checkedint1 numberinput1 rationalnumerics1 \
+  constraintspec1 congruencespec1 numericprotocols1 integerconversionspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
-check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 cstreambuf1 longdouble1 \
+check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
+  cstreambuf1 longdouble1 \
   initialization1 initialization2 expressiontype1 version1 pendinglist1 \
   variable1 variable2 variablesset1 variablesset2 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
   bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 partialfunction1 partialfunction2 \
   floatingarithmetic1 mixedboundary1 \
-  linearexpressionalias1 linearformstorage1 \
+  linearexpressionalias1 linearformstorage1 linearexpression1 \
+  linearexpressionspec1 linearexpressionbranches1 \
+  checkedint1 numberinput1 rationalnumerics1 \
+  constraintspec1 congruencespec1 numericprotocols1 integerconversionspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
 fpu1_SOURCES = fpu1.cc
@@ -67,8 +75,8 @@ initialization2_LDADD = $(fpu1_LDADD)
 
 # Complete replacement-new/delete observations require static library binding.
 if ENABLE_STATIC
-TESTS += initialization3 initialization4
-check_PROGRAMS += initialization3 initialization4
+TESTS += initialization3 initialization4 linearexpressionfailure1
+check_PROGRAMS += initialization3 initialization4 linearexpressionfailure1
 initialization3_SOURCES = initialization3.cc
 initialization3_LDADD = $(fpu1_LDADD)
 initialization3_LDFLAGS = -static
@@ -77,6 +85,9 @@ initialization4_SOURCES = initialization3.cc initialization4.cc \
 initialization4_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_TEST_ROUNDING_FAILURE
 initialization4_LDADD = $(fpu1_LDADD)
 initialization4_LDFLAGS = -static
+linearexpressionfailure1_SOURCES = linearexpressionfailure1.cc
+linearexpressionfailure1_LDADD = $(fpu1_LDADD)
+linearexpressionfailure1_LDFLAGS = -static
 endif ENABLE_STATIC
 
 expressiontype1_SOURCES = expressiontype1.cc
@@ -96,6 +107,14 @@ coefficient1_SOURCES = coefficient1.cc
 coefficient1_LDADD = libppl_tests.a $(top_builddir)/src/libppl.la @extra_libraries@
 coefficient2_SOURCES = coefficient2.cc
 coefficient2_LDADD = $(fpu1_LDADD)
+coefficient4_SOURCES = coefficient4.cc
+coefficient4_LDADD = $(fpu1_LDADD)
+rationalnumerics1_SOURCES = rationalnumerics1.cc
+rationalnumerics1_LDADD = $(fpu1_LDADD)
+numericprotocols1_SOURCES = numericprotocols1.cc
+numericprotocols1_LDADD = $(fpu1_LDADD)
+integerconversionspec1_SOURCES = integerconversionspec1.cc
+integerconversionspec1_LDADD = $(fpu1_LDADD)
 
 version1_SOURCES = version1.cc
 version1_LDADD = $(float1_LDADD)
@@ -137,6 +156,20 @@ floatingarithmetic1_SOURCES = floatingarithmetic1.cc
 floatingarithmetic1_LDADD = $(float1_LDADD)
 mixedboundary1_SOURCES = mixedboundary1.cc
 mixedboundary1_LDADD = $(float1_LDADD)
+linearexpression1_SOURCES = linearexpression1.cc
+linearexpression1_LDADD = $(float1_LDADD)
+linearexpressionspec1_SOURCES = linearexpressionspec1.cc
+linearexpressionspec1_LDADD = $(float1_LDADD)
+linearexpressionbranches1_SOURCES = linearexpressionbranches1.cc
+linearexpressionbranches1_LDADD = $(float1_LDADD)
+constraintspec1_SOURCES = constraintspec1.cc
+constraintspec1_LDADD = $(float1_LDADD)
+congruencespec1_SOURCES = congruencespec1.cc
+congruencespec1_LDADD = $(float1_LDADD)
+checkedint1_SOURCES = checkedint1.cc
+checkedint1_LDADD = $(float1_LDADD)
+numberinput1_SOURCES = numberinput1.cc
+numberinput1_LDADD = $(float1_LDADD)
 linearexpressionalias1_SOURCES = linearexpressionalias1.cc
 linearexpressionalias1_LDADD = $(float1_LDADD)
 linearformstorage1_SOURCES = linearformstorage1.cc
@@ -168,7 +201,8 @@ Random_Number_Generator_inlines.hh \
 Random_Number_Generator_types.hh
 
 EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
-  $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc coefficient3.cc
+  $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc coefficient3.cc \
+  linearexpressionpublic1.cc constraintpublic1.cc congruencepublic1.cc
 
 if BUILD_CXX_INTERFACE
 
@@ -188,11 +222,22 @@ installcheck-local:
 	done; \
 	test -n "$$ppl_installed_library" \
 	  && test -f "$(DESTDIR)$(libdir)/$$ppl_installed_library" || exit 1; \
-	for ppl_client in partialfunction coordinates coordinates-manual coefficient; do \
+	for ppl_client in partialfunction coordinates coordinates-manual coefficient \
+	    linearexpression linearexpression-manual constraint constraint-manual \
+	    congruence congruence-manual; do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
 	    coefficient) ppl_client_source=coefficient3.cc ;; \
+	    linearexpression) ppl_client_source=linearexpressionpublic1.cc ;; \
+	    linearexpression-manual) ppl_client_source=linearexpressionpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    constraint) ppl_client_source=constraintpublic1.cc ;; \
+	    constraint-manual) ppl_client_source=constraintpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    congruence) ppl_client_source=congruencepublic1.cc ;; \
+	    congruence-manual) ppl_client_source=congruencepublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    coordinates) ppl_client_source=coordinates1.cc ;; \
 	    coordinates-manual) ppl_client_source=coordinates1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
@@ -237,7 +282,10 @@ check-ocaml-unsigned-types: ocaml_integer_conversion1
 CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
   ocaml-invalid-SIGNED.log ocaml-invalid-FLOAT.log \
   partialfunction-installed$(EXEEXT) coordinates-installed$(EXEEXT) \
-  coordinates-manual-installed$(EXEEXT) coefficient-installed$(EXEEXT)
+  coordinates-manual-installed$(EXEEXT) coefficient-installed$(EXEEXT) \
+  linearexpression-installed$(EXEEXT) linearexpression-manual-installed$(EXEEXT) \
+  constraint-installed$(EXEEXT) constraint-manual-installed$(EXEEXT) \
+  congruence-installed$(EXEEXT) congruence-manual-installed$(EXEEXT)
 
 MOSTLYCLEANFILES = variable2.dat
 

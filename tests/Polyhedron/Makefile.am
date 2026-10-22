@@ -88,7 +88,6 @@ boundedaffinepreimage1 \
 boundedbhrz03extrapolation1 \
 boundedh79extrapolation1 \
 bounds1 \
-checkedint1 \
 cnncconversion1 \
 concatenate1 \
 congruences1 \
@@ -120,7 +119,6 @@ hypercubes \
 intersection1 \
 limitedbhrz03extrapolation1 \
 limitedh79extrapolation1 \
-linearexpression1 \
 linearpartition1 \
 linearsystem1 \
 mapspacedims1 \
@@ -134,7 +132,6 @@ minconstraints1 minconstraints2 \
 mingenerators1 mingenerators2 \
 nncminimize1 nncminimize2 \
 nncpostimeelapse1 \
-numberinput1 \
 onepoint \
 permute \
 polydifference1 polydifference2 \
@@ -380,7 +377,6 @@ limitedh79extrapolation1_SOURCES = limitedh79extrapolation1.cc
 
 linearpartition1_SOURCES = linearpartition1.cc
 
-linearexpression1_SOURCES = linearexpression1.cc
 
 linearsystem1_SOURCES = linearsystem1.cc
 
@@ -405,9 +401,7 @@ minconstraints2_SOURCES = minconstraints2.cc
 mingenerators1_SOURCES = mingenerators1.cc
 mingenerators2_SOURCES = mingenerators2.cc
 
-checkedint1_SOURCES = checkedint1.cc
 
-numberinput1_SOURCES = numberinput1.cc
 
 nncminimize1_SOURCES = nncminimize1.cc \
 	nncminimize1_polyhedron_public.cc \

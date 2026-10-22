@@ -118,6 +118,8 @@ struct Native_Checked_To_Wrapper;
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000161 Adapts native conversion destinations through checked overflow policy.
+    @satisfies PPL-SPEC-000165 Enables result-returning range reports for native destinations. */
 template <typename T>
 struct Native_Checked_To_Wrapper<T, typename Enable_If<Is_Native<T>::value>::type> {
   typedef Check_Overflow_Policy<T> Policy;
@@ -313,9 +315,11 @@ public:
   operator T() const;
 
   //! Returns a reference to the underlying numeric value.
+  /*! @satisfies PPL-SPEC-000051 Exposes mutable integral coefficient storage. */
   T& raw_value();
 
   //! Returns a const reference to the underlying numeric value.
+  /*! @satisfies PPL-SPEC-000051 Exposes const integral coefficient storage. */
   const T& raw_value() const;
 
   //@} // Accessors and Conversions
@@ -493,6 +497,8 @@ typename Enable_If<Is_Native_Or_Checked<To>::value \
                    Result>::type \
  PPL_U(name)(To& to, const From& x, Rounding_Dir dir);
 
+/*! @satisfies PPL-SPEC-000091 Assigns a rational or integral source exactly to rational storage.
+    @satisfies PPL-SPEC-000092 Assigns a finite floating-point source exactly to rational storage. */
 PPL_DECLARE_FUNC1_A(assign_r)
 PPL_DECLARE_FUNC1_A(floor_assign_r)
 PPL_DECLARE_FUNC1_A(ceil_assign_r)
@@ -532,6 +538,7 @@ PPL_DECLARE_FUNC2(sub_assign_r)
 PPL_DECLARE_FUNC2(mul_assign_r)
 PPL_DECLARE_FUNC2(div_assign_r)
 PPL_DECLARE_FUNC2(idiv_assign_r)
+/*! @satisfies PPL-SPEC-000053 Computes the bounded remainder for named assignment. */
 PPL_DECLARE_FUNC2(rem_assign_r)
 PPL_DECLARE_FUNC2(gcd_assign_r)
 PPL_DECLARE_FUNC2(lcm_assign_r)
@@ -631,31 +638,41 @@ void
 trunc_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 
 //! Assigns to \p x its negation.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+  @satisfies PPL-SPEC-000052 Assigns the mathematical integer negation.
+*/
 template <typename T, typename Policy>
 void
 neg_assign(Checked_Number<T, Policy>& x);
 
 //! Assigns to \p x the negation of \p y.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+  @satisfies PPL-SPEC-000052 Assigns the mathematical integer negation.
+*/
 template <typename T, typename Policy>
 void
 neg_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 
 //! Assigns to \p x its absolute value.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+  @satisfies PPL-SPEC-000052 Assigns the mathematical integer absolute value.
+*/
 template <typename T, typename Policy>
 void
 abs_assign(Checked_Number<T, Policy>& x);
 
 //! Assigns to \p x the absolute value of \p y.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+  @satisfies PPL-SPEC-000052 Assigns the mathematical integer absolute value.
+*/
 template <typename T, typename Policy>
 void
 abs_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 
 //! Assigns to \p x the value <CODE>x + y * z</CODE>.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+  @satisfies PPL-SPEC-000056 Adds an integral product to the entry destination value.
+*/
 template <typename T, typename Policy>
 void
 add_mul_assign(Checked_Number<T, Policy>& x,
@@ -663,7 +680,9 @@ add_mul_assign(Checked_Number<T, Policy>& x,
                const Checked_Number<T, Policy>& z);
 
 //! Assigns to \p x the value <CODE>x - y * z</CODE>.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+  @satisfies PPL-SPEC-000056 Subtracts an integral product from the entry destination value.
+*/
 template <typename T, typename Policy>
 void
 sub_mul_assign(Checked_Number<T, Policy>& x,
@@ -671,7 +690,9 @@ sub_mul_assign(Checked_Number<T, Policy>& x,
                const Checked_Number<T, Policy>& z);
 
 //! Assigns to \p x the greatest common divisor of \p y and \p z.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+  @satisfies PPL-SPEC-000054 Assigns the nonnegative integral greatest common divisor.
+*/
 template <typename T, typename Policy>
 void
 gcd_assign(Checked_Number<T, Policy>& x,
@@ -682,7 +703,9 @@ gcd_assign(Checked_Number<T, Policy>& x,
   Assigns to \p x the greatest common divisor of \p y and \p z,
   setting \p s and \p t such that s*y + t*z = x = gcd(y, z).
 */
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+  @satisfies PPL-SPEC-000055 Assigns the greatest common divisor and Bezout coefficients.
+*/
 template <typename T, typename Policy>
 void
 gcdext_assign(Checked_Number<T, Policy>& x,
@@ -692,7 +715,9 @@ gcdext_assign(Checked_Number<T, Policy>& x,
               const Checked_Number<T, Policy>& z);
 
 //! Assigns to \p x the least common multiple of \p y and \p z.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+  @satisfies PPL-SPEC-000054 Assigns the nonnegative integral least common multiple.
+*/
 template <typename T, typename Policy>
 void
 lcm_assign(Checked_Number<T, Policy>& x,
@@ -721,6 +746,7 @@ div_2exp_assign(Checked_Number<T, Policy>& x,
 
   \relates Checked_Number
   The behavior is undefined if \p z does not divide \p y.
+  @satisfies PPL-SPEC-000053 Assigns the exact integral quotient.
 */
 template <typename T, typename Policy>
 void
@@ -729,7 +755,9 @@ exact_div_assign(Checked_Number<T, Policy>& x,
                  const Checked_Number<T, Policy>& z);
 
 //! Assigns to \p x the integer square root of \p y.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+  @satisfies PPL-SPEC-000057 Assigns the nonnegative floor square root.
+*/
 template <typename T, typename Policy>
 void sqrt_assign(Checked_Number<T, Policy>& x,
                  const Checked_Number<T, Policy>& y);
@@ -847,6 +875,8 @@ less_than(const T1& x, const T2& y);
   of \p x is negative, zero or positive, respectively.
 
   \relates Checked_Number
+  @satisfies PPL-SPEC-000051 Returns the sign of a finite integral coefficient.
+  @satisfies PPL-SPEC-000099 Reports the sign of a finite canonical rational.
 */
 template <typename From>
 inline typename Enable_If<Is_Native_Or_Checked<From>::value, int>::type \
@@ -857,6 +887,8 @@ sgn(const From& x);
   \p x is lower than, equal to or greater than \p y, respectively.
 
   \relates Checked_Number
+  @satisfies PPL-SPEC-000051 Compares finite integral coefficient values.
+  @satisfies PPL-SPEC-000099 Compares finite canonical rational values.
 */
 template <typename From1, typename From2>
 inline typename Enable_If<Is_Native_Or_Checked<From1>::value
@@ -1049,6 +1081,7 @@ ascii_load(std::istream& s, T& t);
 
 //@} // Input-Output Operators
 
+/*! @satisfies PPL-SPEC-000128 Maps a numerical result to its standard exception category. */
 [[noreturn]] void throw_result_exception(Result r);
 
 /*! \brief Constructs and returns a \c T from PLUS_INFINITY.

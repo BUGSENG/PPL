@@ -67,6 +67,7 @@ result_relation_class(Result r) {
   return r & (static_cast<Result>(VR_MASK) | static_cast<Result>(VC_MASK));
 }
 
+/*! @satisfies PPL-SPEC-000123 Queries the numerical overflow sign encoded by a result. */
 inline int
 result_overflow(Result r) {
   switch (result_class(r)) {
@@ -90,6 +91,7 @@ result_overflow(Result r) {
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000123 Queries the unrepresentable-storage annotation. */
 inline bool
 result_representable(Result r) {
   return (r & V_UNREPRESENTABLE) != V_UNREPRESENTABLE;

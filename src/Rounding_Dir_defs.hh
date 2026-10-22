@@ -28,7 +28,8 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 //! Rounding directions for arithmetic computations.
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+    @satisfies PPL-SPEC-000124 Defines numerical rounding requests and relation flags. */
 enum Rounding_Dir {
   /*! \hideinitializer
     Round toward \f$-\infty\f$.
@@ -70,46 +71,72 @@ enum Rounding_Dir {
 //! \name Functions Inspecting and/or Combining Rounding_Dir Values
 //@{
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000124 Composes or inspects a numerical rounding request.
+*/
 Rounding_Dir operator&(Rounding_Dir x, Rounding_Dir y);
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000124 Composes or inspects a numerical rounding request.
+*/
 Rounding_Dir operator|(Rounding_Dir x, Rounding_Dir y);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+  \brief
   Returns the inverse rounding mode of \p dir,
   <CODE>ROUND_IGNORE</CODE> being the inverse of itself.
+  @satisfies PPL-SPEC-000125 Inverts an admitted bound direction.
 */
 Rounding_Dir inverse(Rounding_Dir dir);
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000124 Composes or inspects a numerical rounding request.
+*/
 Rounding_Dir round_dir(Rounding_Dir dir);
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000124 Composes or inspects a numerical rounding request.
+*/
 bool round_down(Rounding_Dir dir);
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000124 Composes or inspects a numerical rounding request.
+*/
 bool round_up(Rounding_Dir dir);
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000124 Composes or inspects a numerical rounding request.
+*/
 bool round_ignore(Rounding_Dir dir);
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000124 Composes or inspects a numerical rounding request.
+*/
 bool round_not_needed(Rounding_Dir dir);
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000124 Composes or inspects a numerical rounding request.
+*/
 bool round_not_requested(Rounding_Dir dir);
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000124 Composes or inspects a numerical rounding request.
+*/
 bool round_direct(Rounding_Dir dir);
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000124 Composes or inspects a numerical rounding request.
+*/
 bool round_inverse(Rounding_Dir dir);
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000124 Composes or inspects a numerical rounding request.
+*/
 bool round_strict_relation(Rounding_Dir dir);
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000126 Maps an admitted bound to the configured FPU encoding.
+*/
 fpu_rounding_direction_type round_fpu_dir(Rounding_Dir dir);
 
 //@} // Functions Inspecting and/or Combining Rounding_Dir Values

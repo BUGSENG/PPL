@@ -79,6 +79,142 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000047 | Coefficient constant-stage acquisition and release |
 | PPL-SPEC-000048 | Coefficient scaling and truncated division by powers of two |
 
+## C++ integral coefficient helper operations
+
+[C++ integral coefficient helper operations](cpp/integer-helpers.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000051 | Integral coefficient representation access and sign comparison |
+| PPL-SPEC-000052 | Coefficient negation and absolute-value assignment |
+| PPL-SPEC-000053 | Coefficient remainder assignment and exact division |
+| PPL-SPEC-000054 | Coefficient greatest common divisor and least common multiple |
+| PPL-SPEC-000055 | Extended integral greatest common divisor |
+| PPL-SPEC-000056 | Integral product accumulation and subtraction |
+| PPL-SPEC-000057 | Nonnegative integer square-root assignment |
+| PPL-SPEC-000058 | Reduction of an integral coefficient pair |
+| PPL-SPEC-000059 | Integral parity, additive inverses and extremum assignment |
+
+## C++ affine linear expressions
+
+[C++ affine linear expressions](cpp/linear-expressions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000071 | Affine value, numerical prerequisites and shared zero |
+| PPL-SPEC-000072 | Zero, constant, variable and dimensioned construction |
+| PPL-SPEC-000073 | Independent assignment, destruction and swapping |
+| PPL-SPEC-000074 | Value-preserving representation selection and conversion |
+| PPL-SPEC-000075 | Ambient dimension queries and trailing-coordinate resizing |
+| PPL-SPEC-000076 | Coefficient access, replacement and zero predicates |
+| PPL-SPEC-000077 | Affine addition, subtraction and negation |
+| PPL-SPEC-000078 | Integral scalar multiplication and coefficient-wise division |
+| PPL-SPEC-000079 | Explicit scaled accumulation, combination and elimination |
+| PPL-SPEC-000080 | Coefficient normalization and sign normalization |
+| PPL-SPEC-000081 | Ordered iteration of nonzero homogeneous coefficients |
+| PPL-SPEC-000082 | Explicit coefficient-coordinate transformations |
+| PPL-SPEC-000083 | Reloadable ASCII export and replacement loading |
+| PPL-SPEC-000084 | Human-readable affine output and formatter dispatch |
+| PPL-SPEC-000085 | Invariant query and memory accounting |
+
+## C++ finite rational numerical operations
+
+[C++ finite rational numerical operations](cpp/rational-arithmetic.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000091 | Exact rational assignment from rational and integral sources |
+| PPL-SPEC-000092 | Exact rational assignment of finite native floating-point values |
+| PPL-SPEC-000093 | Exact finite rational addition, subtraction, multiplication and division |
+| PPL-SPEC-000094 | Rational sign assignments and integral-valued rounding operations |
+| PPL-SPEC-000095 | Truncated rational quotient and signed rational remainder |
+| PPL-SPEC-000096 | Exact rational operations with powers of two |
+| PPL-SPEC-000097 | Exact rational product accumulation and subtraction |
+| PPL-SPEC-000098 | Rational canonical-form inspection and coefficient component extraction |
+| PPL-SPEC-000099 | Finite rational sign, comparison and numeric classification |
+
+## C++ constraints and constraint systems
+
+[C++ constraints and constraint systems](cpp/constraints.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000101 | Constraint relation meaning and numerical prerequisites |
+| PPL-SPEC-000102 | Relational construction from affine operands |
+| PPL-SPEC-000103 | Default and shared zero-dimensional constraints |
+| PPL-SPEC-000104 | Owned constraint copying, assignment and swapping |
+| PPL-SPEC-000105 | Constraint representation conversion |
+| PPL-SPEC-000106 | Constraint dimensions and explicit coordinate transformations |
+| PPL-SPEC-000107 | Constraint kind, coefficients and borrowed expression access |
+| PPL-SPEC-000108 | Exact tautology and inconsistency classification |
+| PPL-SPEC-000109 | Semantic equivalence and exact descriptor identity |
+| PPL-SPEC-000110 | Conversion of equality congruences to constraints |
+| PPL-SPEC-000111 | Reloadable constraint representation |
+| PPL-SPEC-000112 | Readable constraint and system output |
+| PPL-SPEC-000113 | Constraint and system invariants and memory accounting |
+| PPL-SPEC-000114 | Constraint-system conjunction, construction and shared contradiction |
+| PPL-SPEC-000115 | Constraint-system owned values and representation conversion |
+| PPL-SPEC-000116 | System insertion, dimension adjustment and clearing |
+| PPL-SPEC-000117 | System emptiness and retained constraint-kind queries |
+| PPL-SPEC-000118 | Read-only forward iteration over nontrivial constraints |
+| PPL-SPEC-000119 | Reloadable constraint-system representation |
+| PPL-SPEC-000120 | Extracting equality constraints from a congruence system |
+
+## C++ numerical result and rounding protocols
+
+[C++ numerical result and rounding protocols](cpp/numeric-protocols.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000121 | Numerical result classes and relation meanings |
+| PPL-SPEC-000122 | Numerical result composition and field extraction |
+| PPL-SPEC-000123 | Overflow-sign and storage-representability result queries |
+| PPL-SPEC-000124 | Rounding-direction intent, composition and inspection |
+| PPL-SPEC-000125 | Inversion of a supported rounding bound direction |
+| PPL-SPEC-000126 | Mapping a bound direction to the platform FPU encoding |
+| PPL-SPEC-000127 | Internal no-rounding-needed request and result checking |
+| PPL-SPEC-000128 | Exception classification of numerical result codes |
+
+## C++ congruences and congruence systems
+
+[C++ congruences and congruence systems](cpp/congruences.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000141 | Affine congruence meaning and valid numerical use |
+| PPL-SPEC-000142 | Default congruence and shared zero-dimensional values |
+| PPL-SPEC-000143 | Congruence creation from affine operand differences |
+| PPL-SPEC-000144 | Equality-constraint conversion and explicit modulus construction |
+| PPL-SPEC-000145 | Owned congruence values and representation conversion |
+| PPL-SPEC-000146 | Congruence dimensions and coefficient-coordinate transformations |
+| PPL-SPEC-000147 | Borrowed congruence coefficients, modulus and expression view |
+| PPL-SPEC-000148 | Explicit modulus replacement and multiplicative modulus syntax |
+| PPL-SPEC-000149 | Scaling expression and modulus together |
+| PPL-SPEC-000150 | Sign, constant-residue and common-factor normalization |
+| PPL-SPEC-000151 | Congruence semantic equivalence |
+| PPL-SPEC-000152 | Rational affine substitution preimage of a congruence |
+| PPL-SPEC-000153 | Reloadable congruence representation |
+| PPL-SPEC-000154 | Readable congruence and system output |
+| PPL-SPEC-000155 | Congruence and system invariant and memory queries |
+| PPL-SPEC-000156 | Congruence-system meaning and construction |
+| PPL-SPEC-000157 | Owned congruence systems, storage conversion and descriptor equality |
+| PPL-SPEC-000158 | System insertion, ownership transfer and coordinate changes |
+| PPL-SPEC-000159 | Filtered system iteration, emptiness and retained row counts |
+| PPL-SPEC-000160 | Reloadable congruence-system representation |
+
+## C++ finite integral scalar conversions
+
+[C++ finite integral scalar conversions](cpp/integer-conversions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000161 | Exact conversion between native and checked integral scalars |
+| PPL-SPEC-000162 | Exact conversion from an unbounded integer to integral storage |
+| PPL-SPEC-000163 | Directed rational-to-integral conversion within range |
+| PPL-SPEC-000164 | Truncated rational-to-integral conversion and lazy relation requests |
+| PPL-SPEC-000165 | Integral scalar conversion range outcomes |
+| PPL-SPEC-000166 | Rational conversion at and beyond integral endpoints |
+
 ## Code and test traceability
 
 Use `@satisfies PPL-SPEC-...` in canonical class or member documentation and
@@ -99,7 +235,22 @@ and are enabled when static libraries are built. The installed-header client
 through `make installcheck`. Coefficient contracts are checked by
 `tests/coefficient2.cc`, with existing constant-lifetime checks in
 `tests/coefficient1.cc` and the installed-header client
-`tests/coefficient3.cc`.
+`tests/coefficient3.cc`. Integral helper operations are checked by
+`tests/coefficient4.cc`. Linear-expression contracts are checked by
+`tests/linearexpressionspec1.cc` and `tests/linearexpressionbranches1.cc`,
+the arithmetic regression suite
+`tests/linearexpression1.cc`, and the installed-header client
+`tests/linearexpressionpublic1.cc`. Static-library allocation-failure checks
+are in `tests/linearexpressionfailure1.cc`. The generic integer and numeric-input
+regressions are in `tests/checkedint1.cc` and `tests/numberinput1.cc`.
+Finite rational operations are checked by `tests/rationalnumerics1.cc`;
+result and rounding protocols are checked by `tests/numericprotocols1.cc`.
+Directed integral conversions are checked by `tests/integerconversionspec1.cc`.
+Constraint and constraint-system operations are checked by
+`tests/constraintspec1.cc` and the installed-header client
+`tests/constraintpublic1.cc`. Congruence and congruence-system operations are
+checked by `tests/congruencespec1.cc` and the installed-header client
+`tests/congruencepublic1.cc`.
 `SOURCE` fields record provenance; Doxygen generates the reverse associations
 from the annotations. Requirement definitions remain in StrictDoc.
 
@@ -119,11 +270,12 @@ from the annotations. Requirement definitions remain in StrictDoc.
    EXTRACT_STATIC = YES
    SOURCE_BROWSER = YES
    MACRO_EXPANSION = YES
+   MARKDOWN_SUPPORT = YES
    EXPAND_ONLY_PREDEF = YES
    EXPAND_AS_DEFINED = PPL_OUTPUT_DECLARATIONS PPL_OUTPUT_DEFINITIONS
    ```
 
-4. Include the declaration header, inline definitions, non-inline implementation
+4. Include the declaration header, inline and template definitions, non-inline implementation
    and associated test sources in Doxygen's `INPUT`, together with
    `src/globals_defs.hh` for the output declaration and definition macros.
    Retain the project's documentation groups and referenced manual sections.

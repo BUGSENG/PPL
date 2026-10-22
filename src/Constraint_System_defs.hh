@@ -46,6 +46,8 @@ namespace IO_Operators {
   \relates Parma_Polyhedra_Library::Constraint_System
   Writes <CODE>true</CODE> if \p cs is empty.  Otherwise, writes on
   \p s the constraints of \p cs, all in one row and separated by ", ".
+
+  @satisfies PPL-SPEC-000112
 */
 std::ostream& operator<<(std::ostream& s, const Constraint_System& cs);
 
@@ -65,7 +67,9 @@ bool operator==(const Constraint_System& x, const Constraint_System& y);
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator!=(const Constraint_System& x, const Constraint_System& y);
 
-/*! \relates Constraint_System */
+/*! \relates Constraint_System
+  @satisfies PPL-SPEC-000115
+*/
 void
 swap(Constraint_System& x, Constraint_System& y);
 
@@ -131,6 +135,8 @@ swap(Constraint_System& x, Constraint_System& y);
     will be available, where original constraints may have been
     reordered, removed (if they are trivial, duplicate or
     implied by other constraints), linearly combined, etc.
+
+  @satisfies PPL-SPEC-000114
 */
 class Parma_Polyhedra_Library::Constraint_System {
 public:
@@ -139,65 +145,85 @@ public:
   static const Representation default_representation = SPARSE;
 
   //! Default constructor: builds an empty system of constraints.
+  /*! @satisfies PPL-SPEC-000114 */
   explicit Constraint_System(Representation r = default_representation);
 
   //! Builds the singleton system containing only constraint \p c.
+  /*! @satisfies PPL-SPEC-000114 */
   explicit Constraint_System(const Constraint& c,
                              Representation r = default_representation);
 
   //! Builds a system containing copies of any equalities in \p cgs.
+  /*! @satisfies PPL-SPEC-000120 */
   explicit Constraint_System(const Congruence_System& cgs,
                              Representation r = default_representation);
 
   //! Ordinary copy constructor.
   /*!
-    \note The copy will have the same representation as `cs', to make it
-          indistinguishable from `cs'.
+    \note The copy will have the same representation as \c cs, to make it
+          indistinguishable from \c cs.
+
+    @satisfies PPL-SPEC-000115
   */
   Constraint_System(const Constraint_System& cs);
 
   //! Copy constructor with specified representation.
+  /*! @satisfies PPL-SPEC-000115 */
   Constraint_System(const Constraint_System& cs, Representation r);
 
   //! Destructor.
+  /*! @satisfies PPL-SPEC-000115 */
   ~Constraint_System();
 
   //! Assignment operator.
+  /*! @satisfies PPL-SPEC-000115 */
   Constraint_System& operator=(const Constraint_System& y);
 
   //! Returns the current representation of *this.
+  /*! @satisfies PPL-SPEC-000115 */
   Representation representation() const;
 
   /*! \brief
     Converts coefficient storage to \p r without changing the space
     dimension or the mathematical meaning of the constraints.
+
+    @satisfies PPL-SPEC-000115
   */
   void set_representation(Representation r);
 
   //! Returns the maximum space dimension a Constraint_System can handle.
+  /*! @satisfies PPL-SPEC-000116 */
   static dimension_type max_space_dimension();
 
   //! Returns the dimension of the vector space enclosing \p *this.
+  /*! @satisfies PPL-SPEC-000116 */
   dimension_type space_dimension() const;
 
   //! Sets the space dimension of the rows in the system to \p space_dim .
+  /*! @satisfies PPL-SPEC-000116 */
   void set_space_dimension(dimension_type space_dim);
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this
     contains one or more equality constraints.
+
+    @satisfies PPL-SPEC-000117
   */
   bool has_equalities() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this
     contains one or more strict inequality constraints.
+
+    @satisfies PPL-SPEC-000117
   */
   bool has_strict_inequalities() const;
 
   /*! \brief
     Inserts in \p *this a copy of the constraint \p c,
     increasing the number of space dimensions if needed.
+
+    @satisfies PPL-SPEC-000116
   */
   void insert(const Constraint& c);
 
@@ -209,17 +235,22 @@ public:
 
   /*! \brief
     Returns the singleton system containing only Constraint::zero_dim_false().
+
+    @satisfies PPL-SPEC-000114
   */
   static const Constraint_System& zero_dim_empty();
 
   typedef Constraint_System_const_iterator const_iterator;
 
   //! Returns <CODE>true</CODE> if and only if \p *this has no constraints.
+  /*! @satisfies PPL-SPEC-000117 */
   bool empty() const;
 
   /*! \brief
     Removes all the constraints from the constraint system
     and sets its space dimension to 0.
+
+    @satisfies PPL-SPEC-000116
   */
   void clear();
 
@@ -227,31 +258,50 @@ public:
     Returns the const_iterator pointing to the first constraint,
     if \p *this is not empty;
     otherwise, returns the past-the-end const_iterator.
+
+    @satisfies PPL-SPEC-000118
   */
   const_iterator begin() const;
 
   //! Returns the past-the-end const_iterator.
+  /*! @satisfies PPL-SPEC-000118 */
   const_iterator end() const;
 
   //! Checks if all the invariants are satisfied.
+  /*! @satisfies PPL-SPEC-000113 */
   bool OK() const;
 
   PPL_OUTPUT_DECLARATIONS
+
+  /*! @fn void Constraint_System::ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-000119 Writes the reloadable representation.
+  */
+  /*! @fn void Constraint_System::ascii_dump() const
+      @satisfies PPL-SPEC-000119 Writes the reloadable form to standard error.
+  */
+  /*! @fn void Constraint_System::print() const
+      @satisfies PPL-SPEC-000112 Displays the public constraint relation.
+  */
 
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+
+    @satisfies PPL-SPEC-000119
   */
   bool ascii_load(std::istream& s);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*! @satisfies PPL-SPEC-000113 */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*! @satisfies PPL-SPEC-000113 */
   memory_size_type external_memory_in_bytes() const;
 
   //! Swaps \p *this with \p y.
+  /*! @satisfies PPL-SPEC-000115 */
   void m_swap(Constraint_System& y);
 
 private:
@@ -444,8 +494,8 @@ private:
   */
   void insert_pending(Constraint& r, Recycle_Input);
 
-  //! Adds the rows of `y' to the pending part of `*this', stealing them from
-  //! `y'.
+  //! Adds the rows of \c y to the pending part of \c *this, stealing them from
+  //! \c y.
   void insert_pending(Constraint_System& r, Recycle_Input);
 
   /*! \brief
@@ -454,13 +504,13 @@ private:
   */
   void insert(Constraint& r, Recycle_Input);
 
-  //! Adds to \p *this a the rows of `y', stealing them from `y'.
+  //! Adds to \p *this a the rows of \c y, stealing them from \c y.
   /*!
     It is assumed that \p *this has no pending rows.
   */
   void insert(Constraint_System& r, Recycle_Input);
 
-  //! Adds a copy of the rows of `y' to the pending part of `*this'.
+  //! Adds a copy of the rows of \c y to the pending part of \c *this.
   void insert_pending(const Constraint_System& r);
 
   /*! \brief
@@ -586,6 +636,7 @@ for (Constraint_System::const_iterator i = cs.begin(),
 // NOTE: This is not an inner class of Constraint_System, so Constraint can
 // declare that this class is his friend without including this file
 // (the .types.hh file suffices).
+/*! @satisfies PPL-SPEC-000118 */
 class Parma_Polyhedra_Library::Constraint_System_const_iterator {
 public:
   typedef std::forward_iterator_tag iterator_category;
@@ -594,39 +645,51 @@ public:
   typedef const Constraint* pointer;
   typedef const Constraint& reference;
   //! Default constructor.
+  /*! @satisfies PPL-SPEC-000118 */
   Constraint_System_const_iterator();
 
   //! Ordinary copy constructor.
+  /*! @satisfies PPL-SPEC-000118 */
   Constraint_System_const_iterator(const Constraint_System_const_iterator& y);
 
   //! Destructor.
+  /*! @satisfies PPL-SPEC-000118 */
   ~Constraint_System_const_iterator();
 
   //! Assignment operator.
+  /*! @satisfies PPL-SPEC-000118 */
   Constraint_System_const_iterator&
   operator=(const Constraint_System_const_iterator& y);
 
   //! Dereference operator.
+  /*! @satisfies PPL-SPEC-000118 */
   const Constraint& operator*() const;
 
   //! Indirect member selector.
+  /*! @satisfies PPL-SPEC-000118 */
   const Constraint* operator->() const;
 
   //! Prefix increment operator.
+  /*! @satisfies PPL-SPEC-000118 */
   Constraint_System_const_iterator& operator++();
 
   //! Postfix increment operator.
+  /*! @satisfies PPL-SPEC-000118 */
   Constraint_System_const_iterator operator++(int);
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if
     \p *this and \p y are identical.
+
+    @satisfies PPL-SPEC-000118
   */
   bool operator==(const Constraint_System_const_iterator& y) const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if
     \p *this and \p y are different.
+
+    @satisfies PPL-SPEC-000118
   */
   bool operator!=(const Constraint_System_const_iterator& y) const;
 
@@ -640,8 +703,7 @@ private:
   const Linear_System<Constraint>* csp;
 
   //! Constructor.
-  Constraint_System_const_iterator(const Linear_System<Constraint>
-                                   ::const_iterator& iter,
+  Constraint_System_const_iterator(const Linear_System<Constraint>::const_iterator& iter,
                                    const Constraint_System& cs);
 
   //! \p *this skips to the next non-trivial constraint.

@@ -60,6 +60,7 @@ classify_mpq(const mpq_class& v, bool nan, bool inf, bool sign) {
 
 PPL_SPECIALIZE_CLASSIFY(classify_mpq, mpq_class)
 
+/*! @satisfies PPL-SPEC-000099 Recognizes that a finite canonical rational is not NaN. */
 template <typename Policy>
 inline bool
 is_nan_mpq(const mpq_class& v) {
@@ -70,6 +71,7 @@ is_nan_mpq(const mpq_class& v) {
 
 PPL_SPECIALIZE_IS_NAN(is_nan_mpq, mpq_class)
 
+/*! @satisfies PPL-SPEC-000099 Recognizes that a finite canonical rational is not minus infinity. */
 template <typename Policy>
 inline bool
 is_minf_mpq(const mpq_class& v) {
@@ -80,6 +82,7 @@ is_minf_mpq(const mpq_class& v) {
 
 PPL_SPECIALIZE_IS_MINF(is_minf_mpq, mpq_class)
 
+/*! @satisfies PPL-SPEC-000099 Recognizes that a finite canonical rational is not plus infinity. */
 template <typename Policy>
 inline bool
 is_pinf_mpq(const mpq_class& v) {
@@ -90,6 +93,7 @@ is_pinf_mpq(const mpq_class& v) {
 
 PPL_SPECIALIZE_IS_PINF(is_pinf_mpq, mpq_class)
 
+/*! @satisfies PPL-SPEC-000099 Classifies finite canonical rational integrality. */
 template <typename Policy>
 inline bool
 is_int_mpq(const mpq_class& v) {
@@ -188,6 +192,7 @@ PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, unsigned short)
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, unsigned int)
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, unsigned long)
 
+/*! @satisfies PPL-SPEC-000092 Preserves the exact value of a finite floating-point source. */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 assign_mpq_float(mpq_class& to, const From& from, const Rounding_Dir dir) {
@@ -208,6 +213,7 @@ PPL_SPECIALIZE_ASSIGN(assign_mpq_float, mpq_class, float)
 PPL_SPECIALIZE_ASSIGN(assign_mpq_float, mpq_class, double)
 PPL_SPECIALIZE_ASSIGN(assign_mpq_float, mpq_class, long double)
 
+/*! @satisfies PPL-SPEC-000091 Preserves an integral source as an exact rational. */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 assign_mpq_signed_int(mpq_class& to, const From from, Rounding_Dir) {
@@ -232,6 +238,7 @@ assign_mpq_signed_int(mpq_class& to, const From from, Rounding_Dir) {
 
 PPL_SPECIALIZE_ASSIGN(assign_mpq_signed_int, mpq_class, signed long long)
 
+/*! @satisfies PPL-SPEC-000091 Preserves an unsigned integral source as an exact rational. */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 assign_mpq_unsigned_int(mpq_class& to, const From from, Rounding_Dir) {
@@ -247,6 +254,7 @@ assign_mpq_unsigned_int(mpq_class& to, const From from, Rounding_Dir) {
 
 PPL_SPECIALIZE_ASSIGN(assign_mpq_unsigned_int, mpq_class, unsigned long long)
 
+/*! @satisfies PPL-SPEC-000094 Computes the integral floor of the rational exactly. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 floor_mpq(mpq_class& to, const mpq_class& from, Rounding_Dir) {
@@ -258,6 +266,7 @@ floor_mpq(mpq_class& to, const mpq_class& from, Rounding_Dir) {
 
 PPL_SPECIALIZE_FLOOR(floor_mpq, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000094 Computes the integral ceiling of the rational exactly. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 ceil_mpq(mpq_class& to, const mpq_class& from, Rounding_Dir) {
@@ -269,6 +278,7 @@ ceil_mpq(mpq_class& to, const mpq_class& from, Rounding_Dir) {
 
 PPL_SPECIALIZE_CEIL(ceil_mpq, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000094 Truncates the rational toward zero exactly. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 trunc_mpq(mpq_class& to, const mpq_class& from, Rounding_Dir) {
@@ -280,6 +290,7 @@ trunc_mpq(mpq_class& to, const mpq_class& from, Rounding_Dir) {
 
 PPL_SPECIALIZE_TRUNC(trunc_mpq, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000094 Negates the finite rational exactly. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 neg_mpq(mpq_class& to, const mpq_class& from, Rounding_Dir) {
@@ -289,6 +300,7 @@ neg_mpq(mpq_class& to, const mpq_class& from, Rounding_Dir) {
 
 PPL_SPECIALIZE_NEG(neg_mpq, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000093 Computes the exact finite rational sum. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 add_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
@@ -298,6 +310,7 @@ add_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_ADD(add_mpq, mpq_class, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000093 Computes the exact finite rational difference. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 sub_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
@@ -307,6 +320,7 @@ sub_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_SUB(sub_mpq, mpq_class, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000093 Computes the exact finite rational product. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 mul_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
@@ -316,6 +330,7 @@ mul_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_MUL(mul_mpq, mpq_class, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000093 Computes the exact finite rational quotient. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 div_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
@@ -328,6 +343,7 @@ div_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_DIV(div_mpq, mpq_class, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000095 Computes the truncated integral rational quotient. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 idiv_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, const Rounding_Dir dir) {
@@ -340,6 +356,7 @@ idiv_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, const Rounding_D
 
 PPL_SPECIALIZE_IDIV(idiv_mpq, mpq_class, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000095 Computes the signed rational remainder. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 rem_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
@@ -355,6 +372,7 @@ rem_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_REM(rem_mpq, mpq_class, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000096 Adds an exact integral power of two. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 add_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
@@ -368,6 +386,7 @@ add_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_mpq, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000096 Subtracts an exact integral power of two. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 sub_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
@@ -381,6 +400,7 @@ sub_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_mpq, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000096 Scales a rational by an exact power of two. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 mul_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
@@ -393,6 +413,7 @@ mul_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_mpq, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000096 Divides a rational by an exact power of two. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 div_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
@@ -405,6 +426,7 @@ div_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_mpq, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000096 Computes the centered dyadic rational residue. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 smod_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
@@ -430,6 +452,7 @@ smod_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_mpq, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000096 Computes the nonnegative dyadic rational residue. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 umod_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
@@ -443,6 +466,7 @@ umod_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_mpq, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000094 Computes the finite rational absolute value exactly. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 abs_mpq(mpq_class& to, const mpq_class& from, Rounding_Dir) {
@@ -452,6 +476,7 @@ abs_mpq(mpq_class& to, const mpq_class& from, Rounding_Dir) {
 
 PPL_SPECIALIZE_ABS(abs_mpq, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000097 Accumulates the exact rational product. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 add_mul_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y,
@@ -462,6 +487,7 @@ add_mul_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y,
 
 PPL_SPECIALIZE_ADD_MUL(add_mul_mpq, mpq_class, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000097 Subtracts the exact rational product. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 sub_mul_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y,

@@ -32,6 +32,7 @@ namespace Parma_Polyhedra_Library {
 #define DEBUG_ROUND_NOT_NEEDED
 #endif
 
+/*! @satisfies PPL-SPEC-000127 Translates a valid internal exactness request. */
 inline Rounding_Dir
 rounding_dir(const Rounding_Dir dir) {
   if (dir == ROUND_NOT_NEEDED) {
@@ -42,6 +43,7 @@ rounding_dir(const Rounding_Dir dir) {
   return dir;
 }
 
+/*! @satisfies PPL-SPEC-000127 Preserves result codes under the exactness precondition. */
 inline Result
 check_result(const Result r, const Rounding_Dir dir) {
   if (dir == ROUND_NOT_NEEDED) {

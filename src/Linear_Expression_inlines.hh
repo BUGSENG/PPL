@@ -199,6 +199,7 @@ Linear_Expression::normalize() {
   impl->normalize();
 }
 
+/*! @satisfies PPL-SPEC-000083 */
 inline void
 Linear_Expression::ascii_dump(std::ostream& s) const {
   impl->ascii_dump(s);

@@ -31,6 +31,7 @@ namespace Parma_Polyhedra_Library {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Extract the numerator and denominator components of \p from.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000098 Extracts canonical rational components into configured coefficients. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, void>::type
 numer_denom(const T& from,
@@ -48,6 +49,7 @@ div_round_up(T& to,
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Assigns to \p x the minimum between \p x and \p y.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000059 Assigns the smaller integral coefficient. */
 template <typename N>
 void
 min_assign(N& x, const N& y);
@@ -55,6 +57,7 @@ min_assign(N& x, const N& y);
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Assigns to \p x the maximum between \p x and \p y.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000059 Assigns the larger integral coefficient. */
 template <typename N>
 void
 max_assign(N& x, const N& y);
@@ -62,6 +65,7 @@ max_assign(N& x, const N& y);
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns <CODE>true</CODE> if and only if \p x is an even number.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000059 Tests integral coefficient parity. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_even(const T& x);
@@ -69,6 +73,7 @@ is_even(const T& x);
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns <CODE>true</CODE> if and only if \f$x = -y\f$.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000059 Tests the mathematical additive-inverse relation. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_additive_inverse(const T& x, const T& y);
@@ -83,6 +88,7 @@ is_additive_inverse(const T& x, const T& y);
   \p y and \p n_y.  Any other aliasing results in undefined behavior.
 */
 #endif
+/*! @satisfies PPL-SPEC-000058 Reduces an integral coefficient pair by its positive gcd. */
 void
 normalize2(Coefficient_traits::const_reference x,
            Coefficient_traits::const_reference y,
@@ -91,6 +97,7 @@ normalize2(Coefficient_traits::const_reference x,
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns <CODE>true</CODE> if and only if \p x is in canonical form.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000098 Inspects rational canonical form without modifying the source. */
 bool
 is_canonical(const mpq_class& x);
 

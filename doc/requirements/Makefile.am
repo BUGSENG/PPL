@@ -56,6 +56,13 @@ specifications/cpp/variables.sdoc \
 specifications/cpp/variables-set.sdoc \
 specifications/cpp/initialization.sdoc \
 specifications/cpp/coefficients.sdoc \
+specifications/cpp/integer-helpers.sdoc \
+specifications/cpp/linear-expressions.sdoc \
+specifications/cpp/rational-arithmetic.sdoc \
+specifications/cpp/constraints.sdoc \
+specifications/cpp/numeric-protocols.sdoc \
+specifications/cpp/congruences.sdoc \
+specifications/cpp/integer-conversions.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md

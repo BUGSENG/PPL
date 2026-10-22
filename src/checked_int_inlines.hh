@@ -90,6 +90,8 @@ struct Extended_Int {
         : (Policy::has_infinity ? 1 : 0)));
 };
 
+/*! @satisfies PPL-SPEC-000165 Reports a negative integral conversion range failure.
+    @satisfies PPL-SPEC-000166 Reports a negative rational conversion range failure. */
 template <typename Policy, typename To>
 inline Result
 set_neg_overflow_int(To& to, Rounding_Dir dir) {
@@ -106,6 +108,8 @@ set_neg_overflow_int(To& to, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000165 Reports a positive integral conversion range failure.
+    @satisfies PPL-SPEC-000166 Reports a positive rational conversion range failure. */
 template <typename Policy, typename To>
 inline Result
 set_pos_overflow_int(To& to, Rounding_Dir dir) {
@@ -142,6 +146,8 @@ round_gt_int_no_overflow(To& to, Rounding_Dir dir) {
   return V_GT;
 }
 
+/*! @satisfies PPL-SPEC-000163 Adjusts a negative rational remainder toward its integral bound.
+    @satisfies PPL-SPEC-000166 Reports a downward endpoint crossing. */
 template <typename Policy, typename To>
 inline Result
 round_lt_int(To& to, Rounding_Dir dir) {
@@ -161,6 +167,8 @@ round_lt_int(To& to, Rounding_Dir dir) {
   return V_LT;
 }
 
+/*! @satisfies PPL-SPEC-000163 Adjusts a positive rational remainder toward its integral bound.
+    @satisfies PPL-SPEC-000166 Reports an upward endpoint crossing. */
 template <typename Policy, typename To>
 inline Result
 round_gt_int(To& to, Rounding_Dir dir) {
@@ -358,6 +366,8 @@ PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, unsigned int)
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, unsigned long)
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, unsigned long long)
 
+/*! @satisfies PPL-SPEC-000161 Preserves representable signed integral values.
+    @satisfies PPL-SPEC-000165 Reports checked signed integral range outcomes. */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_signed_int_signed_int(To& to, const From from, Rounding_Dir dir) {
@@ -380,6 +390,8 @@ assign_signed_int_signed_int(To& to, const From from, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000161 Preserves representable unsigned-to-signed integral values.
+    @satisfies PPL-SPEC-000165 Reports checked unsigned-to-signed integral range outcomes. */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_signed_int_unsigned_int(To& to, const From from, Rounding_Dir dir) {
@@ -393,6 +405,8 @@ assign_signed_int_unsigned_int(To& to, const From from, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000161 Preserves representable signed-to-unsigned integral values.
+    @satisfies PPL-SPEC-000165 Reports checked signed-to-unsigned integral range outcomes. */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_unsigned_int_signed_int(To& to, const From from, Rounding_Dir dir) {
@@ -409,6 +423,8 @@ assign_unsigned_int_signed_int(To& to, const From from, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000161 Preserves representable unsigned integral values.
+    @satisfies PPL-SPEC-000165 Reports checked unsigned integral range outcomes. */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_unsigned_int_unsigned_int(To& to, const From from, Rounding_Dir dir) {
@@ -641,6 +657,8 @@ PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned long long, long double)
 #undef PPL_ASSIGN2_UNSIGNED_SIGNED
 #undef PPL_ASSIGN2_SIGNED_UNSIGNED
 
+/*! @satisfies PPL-SPEC-000162 Preserves representable unbounded integers in signed storage.
+    @satisfies PPL-SPEC-000165 Reports signed-storage range outcomes for unbounded integers. */
 template <typename To_Policy, typename From_Policy, typename To>
 inline Result
 assign_signed_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
@@ -701,6 +719,8 @@ PPL_SPECIALIZE_ASSIGN(assign_signed_int_mpz, signed int, mpz_class)
 PPL_SPECIALIZE_ASSIGN(assign_signed_int_mpz, signed long, mpz_class)
 PPL_SPECIALIZE_ASSIGN(assign_signed_int_mpz, signed long long, mpz_class)
 
+/*! @satisfies PPL-SPEC-000162 Preserves representable unbounded integers in unsigned storage.
+    @satisfies PPL-SPEC-000165 Reports unsigned-storage range outcomes for unbounded integers. */
 template <typename To_Policy, typename From_Policy, typename To>
 inline Result
 assign_unsigned_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
@@ -746,6 +766,9 @@ PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_mpz, unsigned int, mpz_class)
 PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_mpz, unsigned long, mpz_class)
 PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_mpz, unsigned long long, mpz_class)
 
+/*! @satisfies PPL-SPEC-000163 Converts rationals to directed integral bounds.
+    @satisfies PPL-SPEC-000164 Converts rationals under lazy or exactness requests.
+    @satisfies PPL-SPEC-000166 Reports rational conversion endpoint range outcomes. */
 template <typename To_Policy, typename From_Policy, typename To>
 inline Result
 assign_int_mpq(To& to, const mpq_class& from, Rounding_Dir dir) {
