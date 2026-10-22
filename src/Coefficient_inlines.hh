@@ -57,13 +57,13 @@ Coefficient_one() {
 #ifdef PPL_GMP_INTEGERS
 inline Coefficient_traits::const_reference
 Coefficient_zero() {
-  extern PPL_TLS const Coefficient* Coefficient_zero_p;
+  extern PPL_TLS constinit const Coefficient* Coefficient_zero_p;
   return *Coefficient_zero_p;
 }
 
 inline Coefficient_traits::const_reference
 Coefficient_one() {
-  extern PPL_TLS const Coefficient* Coefficient_one_p;
+  extern PPL_TLS constinit const Coefficient* Coefficient_one_p;
   PPL_ASSERT(*Coefficient_one_p != 0);
   return *Coefficient_one_p;
 }

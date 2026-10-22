@@ -2618,7 +2618,7 @@ private:
     an array, allocated with operator new[](), of
     simplify_num_saturators_size elements.
   */
-  static PPL_TLS dimension_type* simplify_num_saturators_p;
+  static PPL_TLS constinit dimension_type* simplify_num_saturators_p;
 
   /*! \brief
     Dimension of an array used by simplify().
@@ -2626,7 +2626,7 @@ private:
     Holds (between class initialization and finalization) the size of the
     array pointed to by simplify_num_saturators_p.
   */
-  static PPL_TLS size_t simplify_num_saturators_size;
+  static PPL_TLS constinit size_t simplify_num_saturators_size;
 
   template <typename Interval> friend class Parma_Polyhedra_Library::Box;
   template <typename T> friend class Parma_Polyhedra_Library::BD_Shape;

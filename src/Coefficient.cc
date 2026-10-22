@@ -35,8 +35,8 @@ Coefficient_constants_finalize() {
 #endif
 
 #ifdef PPL_GMP_INTEGERS
-PPL_TLS const Coefficient* Coefficient_zero_p = nullptr;
-PPL_TLS const Coefficient* Coefficient_one_p = nullptr;
+PPL_TLS constinit const Coefficient* Coefficient_zero_p = nullptr;
+PPL_TLS constinit const Coefficient* Coefficient_one_p = nullptr;
 
 void
 Coefficient_constants_initialize() {

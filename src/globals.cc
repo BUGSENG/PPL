@@ -32,13 +32,13 @@ Throwable::~Throwable() {
 PPL_TLS abandon_type abandon_expensive_computations(nullptr);
 
 // Initialize Weightwatch_Traits static data members.
-PPL_TLS Weightwatch_Traits::Threshold Weightwatch_Traits::weight = 0;
+PPL_TLS constinit Weightwatch_Traits::Threshold Weightwatch_Traits::weight = 0;
 // FIXME: current implementation is not thread-safe.
 void (*Weightwatch_Traits::check_function)(void) = nullptr;
 
 #ifndef NDEBUG
 
-PPL_TLS unsigned int In_Assert::count = 0;
+PPL_TLS constinit unsigned int In_Assert::count = 0;
 
 #endif
 

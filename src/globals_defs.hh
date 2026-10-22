@@ -217,7 +217,7 @@ struct Weightwatch_Traits {
   static void from_delta(Threshold& threshold, const Delta& delta);
 
   //! The current computational weight, per thread in a thread-safe build.
-  static PPL_TLS Threshold weight;
+  static PPL_TLS constinit Threshold weight;
 
   /*! \brief
     A pointer to the function that has to be called when checking
@@ -235,7 +235,7 @@ struct Weightwatch_Traits {
 class In_Assert {
 private:
   //! Nonzero during evaluation of assertions in the calling thread.
-  static PPL_TLS unsigned int count;
+  static PPL_TLS constinit unsigned int count;
 public:
   In_Assert() {
     ++count;

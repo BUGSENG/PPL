@@ -26,9 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
-PPL_TLS Minus_Infinity MINUS_INFINITY;
-PPL_TLS Plus_Infinity PLUS_INFINITY;
-PPL_TLS Not_A_Number NOT_A_NUMBER;
+PPL_TLS constinit Minus_Infinity MINUS_INFINITY;
+PPL_TLS constinit Plus_Infinity PLUS_INFINITY;
+PPL_TLS constinit Not_A_Number NOT_A_NUMBER;
 
 namespace Checked {
 
