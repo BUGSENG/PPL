@@ -358,7 +358,8 @@ PPL_SPECIALIZE_ASSIGN(assign_mpz_long_double, mpz_class, long double)
 /*! @satisfies PPL-SPEC-000262 Computes directed canonical rational integer
     bounds with weak or strict result relations.
     @satisfies PPL-SPEC-000263 Converts canonical rationals using delegated
-    or exactness requests. */
+    or exactness requests.
+    @satisfies PPL-SPEC-000527 Rounds a parsed canonical token into unbounded integer storage. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 assign_mpz_mpq(mpz_class& to, const mpq_class& from, Rounding_Dir dir) {
@@ -716,6 +717,7 @@ cmp_mp(const Type& x, const Type& y) {
 PPL_SPECIALIZE_CMP(cmp_mp, mpz_class, mpz_class)
 PPL_SPECIALIZE_CMP(cmp_mp, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000529 Uses exact ordinary unbounded integer stream insertion. */
 template <typename Policy>
 inline Result
 output_mpz(std::ostream& os, const mpz_class& from, const Numeric_Format&,

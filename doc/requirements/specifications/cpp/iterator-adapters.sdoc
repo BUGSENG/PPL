@@ -1,0 +1,601 @@
+[DOCUMENT]
+TITLE: Internal borrowed pointer and embedded-list iterator adapters
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000631
+TITLE: Pointer-adapter types and borrowed storage
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Implementation::Ptr_Iterator<P>`` shall adapt a stored object of type
+``P`` without copying, destroying or taking ownership of the elements
+to which it refers. Its five iterator type aliases shall equal the
+corresponding ``std::iterator_traits<P>`` aliases. Each selected
+operation shall require its underlying ``P`` operations and conversions
+to be well-formed and to satisfy their own range, lifetime and arithmetic
+preconditions. The underlying object shall manage any resources of ``P``
+itself; underlying exceptions shall propagate without being converted
+into a successful iterator result.
+
+For raw object pointers, the adapter shall borrow live elements of a
+live array; a one-past position shall be admitted where the corresponding
+pointer operation admits it. Element access shall require an occupied
+position. Pointer subtraction and range ordering shall require positions
+within the same array, with representable differences. The adapter shall
+impose no library numerical-initialization prerequisite.
+<<<
+INTERFACE: >>>
+Internal source header: ``Ptr_Iterator_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation``. Member signatures apply to
+``Ptr_Iterator<P>``; dependent aliases are its declared iterator types.
+
+.. code-block:: cpp
+
+   template <typename P> class Ptr_Iterator;
+   typedef typename std::iterator_traits<P>::iterator_category iterator_category;
+   typedef typename std::iterator_traits<P>::value_type value_type;
+   typedef typename std::iterator_traits<P>::difference_type difference_type;
+   typedef typename std::iterator_traits<P>::pointer pointer;
+   typedef typename std::iterator_traits<P>::reference reference;
+<<<
+RATIONALE: >>>
+Internal numerical rows need ordinary pointer-range views without transferring element ownership.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect inherited aliases; use noncopyable elements to check exact borrowed identities and a throwing pointer-object fixture to check exception propagation and completed-subobject cleanup.
+<<<
+SOURCE: >>>
+``src/Ptr_Iterator_defs.hh``; ``src/Ptr_Iterator_inlines.hh``;
+``tests/iteratoradaptersspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000632
+TITLE: Pointer-position construction, conversion and assignment
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Default construction shall value-initialize the stored ``P`` object.
+For a raw pointer this shall yield a null position, usable for copying,
+assignment and equality without element access or pointer arithmetic.
+Explicit binding shall copy the supplied underlying pointer value.
+Ordinary copying and assignment shall retain the same borrowed position.
+Converting construction from ``Ptr_Iterator<Q>`` shall initialize the
+target pointer from the source pointer when that initialization is
+supported; raw mutable-to-const conversion shall retain element identity.
+
+Destroying the adapter shall destroy its pointer object, leaving borrowed
+elements untouched. Failed construction shall release completed pointer
+subobjects. A failure of an underlying pointer operation shall retain
+that operation's own permitted state, without a stronger general rollback
+guarantee. These operations shall follow [LINK: PPL-SPEC-000631].
+<<<
+INTERFACE: >>>
+Internal source header: ``Ptr_Iterator_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation``. Member signatures apply to
+``Ptr_Iterator<P>``; dependent aliases are its declared iterator types.
+
+.. code-block:: cpp
+
+   Ptr_Iterator();
+   explicit Ptr_Iterator(const P& q);
+   template <typename Q> Ptr_Iterator(const Ptr_Iterator<Q>& q);
+   // Ordinary copy/move/assignment and destruction are implicitly declared.
+<<<
+RATIONALE: >>>
+Position copying and const conversion must preserve the referent rather than copy the referenced numerical value.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check null equality, explicit binding, independent copies, assignment, const conversion, wrapper moves and destruction; inject underlying pointer construction/copy/assignment exceptions without copying noncopyable elements.
+<<<
+SOURCE: >>>
+``src/Ptr_Iterator_defs.hh``; ``src/Ptr_Iterator_inlines.hh``;
+``tests/iteratoradaptersspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000633
+TITLE: Pointer-adapter dereference, member selection and indexing
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+At admitted element positions, dereference shall return exactly the
+reference obtained by dereferencing the stored pointer. Member selection
+shall return the stored pointer converted to the declared ``pointer``
+type. Indexing by a valid displacement :math:`m` shall return the same
+element reference as underlying indexing by :math:`m`, including negative
+displacements that remain in the live array.
+
+Element identity and cv-qualification shall follow ``P`` and its traits.
+In particular, constness of a wrapper holding a mutable raw pointer shall
+not make its referenced element const; a wrapper of a raw const pointer
+shall provide const element access. Access shall neither move the stored
+position nor copy the element. [LINK: PPL-SPEC-000631] shall apply.
+<<<
+INTERFACE: >>>
+Internal source header: ``Ptr_Iterator_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation``. Member signatures apply to
+``Ptr_Iterator<P>``; dependent aliases are its declared iterator types.
+
+.. code-block:: cpp
+
+   reference operator*() const;
+   pointer operator->() const;
+   reference operator[](difference_type m) const;
+<<<
+RATIONALE: >>>
+A numerical row view must expose the actual stored entry, with the constness selected by its pointer type.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare addresses from dereference, arrow and all valid positive/negative subscripts against independent array positions; update through mutable views and observe through const views.
+<<<
+SOURCE: >>>
+``src/Ptr_Iterator_defs.hh``; ``src/Ptr_Iterator_inlines.hh``;
+``tests/iteratoradaptersspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000634
+TITLE: Pointer-adapter single-step traversal
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Prefix increment and decrement shall advance or retreat the stored
+pointer by one admitted position and return a reference to the same
+wrapper. Postfix forms shall perform the same position change and return
+an independent wrapper holding the preceding position. Borrowed elements
+shall remain unchanged. Advancing the last array element to one-past and
+retreating one-past to the last element shall be admitted for nonempty
+ranges. Movement outside the underlying pointer's valid range shall
+remain outside [LINK: PPL-SPEC-000631].
+<<<
+INTERFACE: >>>
+Internal source header: ``Ptr_Iterator_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation``. Member signatures apply to
+``Ptr_Iterator<P>``; dependent aliases are its declared iterator types.
+
+.. code-block:: cpp
+
+   Ptr_Iterator& operator++();
+   Ptr_Iterator operator++(int);
+   Ptr_Iterator& operator--();
+   Ptr_Iterator operator--(int);
+<<<
+RATIONALE: >>>
+Forward and reverse iteration must retain the ordinary prefix/postfix distinction.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every occupied/one-past position of a finite array in both directions for mutable and const adapters, including returned wrapper identities and preceding postfix positions.
+<<<
+SOURCE: >>>
+``src/Ptr_Iterator_defs.hh``; ``src/Ptr_Iterator_inlines.hh``;
+``tests/iteratoradaptersspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000635
+TITLE: Pointer-adapter displacement and distance
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For admitted displacements :math:`m`, adding :math:`m` on either side of
+an adapter shall return a new adapter at the underlying pointer plus
+:math:`m`; subtracting :math:`m` shall return one at pointer minus
+:math:`m`. Compound displacement shall update the original position and
+return a reference to that wrapper. Nonmutating forms shall preserve
+their operand. Member distance between compatible same-type adapters
+shall equal the signed underlying pointer difference. Zero and negative
+displacements shall be admitted whenever the resulting position remains
+valid under [LINK: PPL-SPEC-000631].
+<<<
+INTERFACE: >>>
+Internal source header: ``Ptr_Iterator_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation``. Member signatures apply to
+``Ptr_Iterator<P>``; dependent aliases are its declared iterator types.
+
+.. code-block:: cpp
+
+   Ptr_Iterator& operator+=(difference_type m);
+   Ptr_Iterator& operator-=(difference_type m);
+   difference_type operator-(const Ptr_Iterator& y) const;
+   Ptr_Iterator operator+(difference_type m) const;
+   Ptr_Iterator operator-(difference_type m) const;
+   template <typename P>
+   Ptr_Iterator<P> operator+(typename Ptr_Iterator<P>::difference_type m,
+                             const Ptr_Iterator<P>& y);
+<<<
+RATIONALE: >>>
+Random-access row operations need signed coordinate displacement without changing referenced values.
+<<<
+VERIFICATION_CRITERIA: >>>
+Enumerate every pair of positions including one-past; compare both addition orders, subtraction, compound-return identities and signed distances with independent integer ordinals.
+<<<
+SOURCE: >>>
+``src/Ptr_Iterator_defs.hh``; ``src/Ptr_Iterator_inlines.hh``;
+``tests/iteratoradaptersspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000636
+TITLE: Pointer-adapter compatible comparisons and mixed distance
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Equality, inequality and the four ordering comparisons shall return the
+corresponding comparison of the stored underlying pointers. The free
+distance operation shall return their signed difference, converted to
+the left adapter's ``difference_type``. Compatible mutable/const raw
+pointer adapters shall compare and subtract without changing either
+position or the referenced elements. Range ordering and subtraction
+shall retain the same-array and representability preconditions of
+[LINK: PPL-SPEC-000631]; equality shall also admit compatible null
+positions.
+<<<
+INTERFACE: >>>
+Internal source header: ``Ptr_Iterator_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation``. Member signatures apply to
+``Ptr_Iterator<P>``; dependent aliases are its declared iterator types.
+
+.. code-block:: cpp
+
+   template <typename P, typename Q>
+   bool operator==(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
+   template <typename P, typename Q>
+   bool operator!=(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
+   template <typename P, typename Q>
+   bool operator<(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
+   template <typename P, typename Q>
+   bool operator<=(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
+   template <typename P, typename Q>
+   bool operator>(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
+   template <typename P, typename Q>
+   bool operator>=(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
+   template <typename P, typename Q>
+   typename Ptr_Iterator<P>::difference_type
+   operator-(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
+<<<
+RATIONALE: >>>
+Mutable and const views of the same row must agree on coordinate identity, order and signed separation.
+<<<
+VERIFICATION_CRITERIA: >>>
+For every pair of array positions, check all six comparisons and free distance in each mutable/const type pairing against ordinal equality/order/difference; include null equality.
+<<<
+SOURCE: >>>
+``src/Ptr_Iterator_defs.hh``; ``src/Ptr_Iterator_inlines.hh``;
+``tests/iteratoradaptersspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000637
+TITLE: Embedded-list iterator borrowing and valid linked positions
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Implementation::EList_Iterator<T>`` shall hold a borrowed
+``Doubly_Linked_Object`` position. It shall not copy or own the referenced
+element, alter its links merely by being copied/destroyed, or require
+library numerical initialization. Element access shall require the node
+to be the accessible base subobject of a live object of the corresponding
+``T`` type, respecting const qualification. Navigation shall require the
+traversed live links and endpoints to belong to a valid embedded chain.
+A chain's end sentinel shall be an admitted position for identity
+comparisons and valid reverse traversal, but not for element access.
+
+A position retained on a live node shall retain node identity across
+link changes. Later navigation shall follow the node's current valid
+links. Removing or destroying a node shall not transfer ownership to
+its iterators; clients shall not access a destroyed referent or navigate
+invalid links. No standard-library iterator concept beyond the declared
+operations shall be required of this adapter.
+<<<
+INTERFACE: >>>
+Internal source header: ``EList_Iterator_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation``. Member signatures apply to
+``EList_Iterator<T>``; dependent aliases are its declared iterator types.
+
+.. code-block:: cpp
+
+   template <typename T> class EList_Iterator;
+<<<
+RATIONALE: >>>
+Embedded list links and numerical-element ownership are separate; iterator copies must remain views of actual live nodes.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use a valid ring of noncopyable typed nodes and a sentinel, preserve object addresses across relinking, and verify later traversal follows the new links without adapter ownership effects.
+<<<
+SOURCE: >>>
+``src/EList_Iterator_defs.hh``; ``src/EList_Iterator_inlines.hh``;
+``tests/iteratoradaptersspec1.cc``.
+``src/Doubly_Linked_Object_defs.hh``; ``src/Doubly_Linked_Object_inlines.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000638
+TITLE: Embedded-list position binding and lifetime
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Default construction shall create an unbound adapter whose position
+shall be assigned before it is observed, compared, copied or navigated.
+Destruction or binding by pointer assignment shall be admitted before
+such initialization. Explicit construction or pointer assignment shall
+store the supplied node pointer, and pointer assignment shall return a
+reference to the same wrapper. Copying or assigning a bound adapter shall
+preserve its node identity independently of later changes to the source
+wrapper. Explicit null binding shall be admitted for copying and identity
+comparison, with no element access or navigation.
+
+Adapter destruction shall leave nodes and links untouched. Const element
+views shall be obtained by binding ``EList_Iterator<const T>`` to their
+node pointers. [LINK: PPL-SPEC-000637] shall apply.
+<<<
+INTERFACE: >>>
+Internal source header: ``EList_Iterator_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation``. Member signatures apply to
+``EList_Iterator<T>``; dependent aliases are its declared iterator types.
+
+.. code-block:: cpp
+
+   EList_Iterator();
+   explicit EList_Iterator(Doubly_Linked_Object* p);
+   EList_Iterator& operator=(Doubly_Linked_Object* p);
+   // Ordinary copying, assignment and destruction are implicitly declared.
+<<<
+RATIONALE: >>>
+Unbound storage needs an explicit initialization rule, while bound iterator copying must preserve the borrowed node rather than its element value.
+<<<
+VERIFICATION_CRITERIA: >>>
+Assign default-constructed storage before every read, check pointer-assignment identity, copy and assignment, explicitly null-bound equality, mutable and const node binding, and node survival after adapter destruction.
+<<<
+SOURCE: >>>
+``src/EList_Iterator_defs.hh``; ``src/EList_Iterator_inlines.hh``;
+``tests/iteratoradaptersspec1.cc``.
+``src/Doubly_Linked_Object_defs.hh``; ``src/Doubly_Linked_Object_inlines.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000639
+TITLE: Embedded-list typed element access
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For an occupied typed node admitted by [LINK: PPL-SPEC-000637], member
+selection shall return the node's ``T*`` pointer and dereference shall
+return the exact referenced ``T`` object. These operations shall preserve
+the position, object identity and embedded links. ``T`` may be const;
+such a view shall provide const object access. A mutable view shall
+observe and permit the node's ordinary value updates without copying
+or replacing the node. Sentinels, null pointers, unbound positions and
+nodes without the required ``T`` subobject shall not be dereferenced.
+<<<
+INTERFACE: >>>
+Internal source header: ``EList_Iterator_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation``. Member signatures apply to
+``EList_Iterator<T>``; dependent aliases are its declared iterator types.
+
+.. code-block:: cpp
+
+   T* operator->();
+   T& operator*();
+<<<
+RATIONALE: >>>
+Typed embedded-node access must expose the live object and preserve its qualification.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare dereference/arrow addresses with independently held node pointers for mutable and const element types; update values through mutable views and verify const views observe those updates.
+<<<
+SOURCE: >>>
+``src/EList_Iterator_defs.hh``; ``src/EList_Iterator_inlines.hh``;
+``tests/iteratoradaptersspec1.cc``.
+``src/Doubly_Linked_Object_defs.hh``; ``src/Doubly_Linked_Object_inlines.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000640
+TITLE: Embedded-list bidirectional traversal
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Prefix increment shall follow the current node's forward link and prefix
+decrement its backward link, returning a reference to the same wrapper.
+Postfix forms shall return the preceding position while applying the
+same movement to the original wrapper. Traversal shall not change any
+node's value or links. Within a valid list range, the last element shall
+advance to its sentinel and a nonempty range's sentinel shall retreat to
+its last element. Empty ranges shall require no traversal; advancing an
+end sentinel or retreating a range's first element shall not be required
+as ordinary range operations. [LINK: PPL-SPEC-000637] shall apply.
+<<<
+INTERFACE: >>>
+Internal source header: ``EList_Iterator_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation``. Member signatures apply to
+``EList_Iterator<T>``; dependent aliases are its declared iterator types.
+
+.. code-block:: cpp
+
+   EList_Iterator& operator++();
+   EList_Iterator operator++(int);
+   EList_Iterator& operator--();
+   EList_Iterator operator--(int);
+<<<
+RATIONALE: >>>
+Bidirectional list iteration must distinguish old and updated positions while following the actual embedded links.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check empty, singleton and longer ranges in both directions for mutable and const elements, every prefix return identity and postfix old position, final sentinel positions and nonempty end-to-last retreat.
+<<<
+SOURCE: >>>
+``src/EList_Iterator_defs.hh``; ``src/EList_Iterator_inlines.hh``;
+``tests/iteratoradaptersspec1.cc``.
+``src/Doubly_Linked_Object_defs.hh``; ``src/Doubly_Linked_Object_inlines.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000641
+TITLE: Embedded-list position equality
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Two bound adapters with the same ``T`` parameter shall compare equal
+exactly when their stored node pointers are equal; inequality shall be
+the negation. Copying a position, retaining it across valid relinking,
+or binding separately to the same sentinel shall preserve equality.
+Distinct live node pointers shall compare unequal, and two explicitly
+null-bound positions shall compare equal. Comparisons shall not access
+node values or links, change the wrappers or own their referents.
+Uninitialized default-constructed positions shall retain the binding
+prerequisite of [LINK: PPL-SPEC-000638].
+<<<
+INTERFACE: >>>
+Internal source header: ``EList_Iterator_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation``. Member signatures apply to
+``EList_Iterator<T>``; dependent aliases are its declared iterator types.
+
+.. code-block:: cpp
+
+   template <typename T>
+   bool operator==(const EList_Iterator<T>& x, const EList_Iterator<T>& y);
+   template <typename T>
+   bool operator!=(const EList_Iterator<T>& x, const EList_Iterator<T>& y);
+<<<
+RATIONALE: >>>
+Position identity depends on the node address rather than its value or current place in the chain.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare copies, distinct nodes, sentinels and explicit null bindings for each element qualification; retain copies across relinking and verify equal identities remain equal.
+<<<
+SOURCE: >>>
+``src/EList_Iterator_defs.hh``; ``src/EList_Iterator_inlines.hh``;
+``tests/iteratoradaptersspec1.cc``.
+``src/Doubly_Linked_Object_defs.hh``; ``src/Doubly_Linked_Object_inlines.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

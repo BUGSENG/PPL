@@ -772,7 +772,8 @@ PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_mpz, unsigned long long, mpz_class)
 
 /*! @satisfies PPL-SPEC-000163 Converts rationals to directed integral bounds.
     @satisfies PPL-SPEC-000164 Converts rationals under lazy or exactness requests.
-    @satisfies PPL-SPEC-000166 Reports rational conversion endpoint range outcomes. */
+    @satisfies PPL-SPEC-000166 Reports rational conversion endpoint range outcomes.
+    @satisfies PPL-SPEC-000527 Rounds a parsed canonical token into native integer storage. */
 template <typename To_Policy, typename From_Policy, typename To>
 inline Result
 assign_int_mpq(To& to, const mpq_class& from, Rounding_Dir dir) {
@@ -1679,6 +1680,7 @@ sub_mul_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000529 Prints character-sized values numerically. */
 template <typename Policy, typename Type>
 inline Result
 output_char(std::ostream& os, Type& from,
@@ -1687,6 +1689,7 @@ output_char(std::ostream& os, Type& from,
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000529 Uses exact ordinary integral stream insertion. */
 template <typename Policy, typename Type>
 inline Result
 output_int(std::ostream& os, Type& from, const Numeric_Format&, Rounding_Dir) {

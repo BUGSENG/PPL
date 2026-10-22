@@ -61,6 +61,7 @@ TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   floatingresiduesspec1 swappingsortspec1 scalarproductsspec1 \
   swappingvectorspec1 unboundedintegerarithmeticspec1 unboundedintegerfunctionspec1 floatingaccumulationspec1 \
   intervalinfospec1 \
+  numerictextspec1 iteratoradaptersspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
@@ -86,6 +87,7 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   floatingresiduesspec1 swappingsortspec1 scalarproductsspec1 \
   swappingvectorspec1 unboundedintegerarithmeticspec1 unboundedintegerfunctionspec1 floatingaccumulationspec1 \
   intervalinfospec1 \
+  numerictextspec1 iteratoradaptersspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
 fpu1_SOURCES = fpu1.cc
@@ -187,6 +189,10 @@ floatingaccumulationspec1_SOURCES = floatingaccumulationspec1.cc
 floatingaccumulationspec1_LDADD = $(fpu1_LDADD)
 intervalinfospec1_SOURCES = intervalinfospec1.cc
 intervalinfospec1_LDADD = $(fpu1_LDADD)
+numerictextspec1_SOURCES = numerictextspec1.cc
+numerictextspec1_LDADD = $(fpu1_LDADD)
+iteratoradaptersspec1_SOURCES = iteratoradaptersspec1.cc
+iteratoradaptersspec1_LDADD = $(fpu1_LDADD)
 bitrowspec1_SOURCES = bitrowspec1.cc
 bitrowspec1_LDADD = $(fpu1_LDADD)
 gridgeneratorbranches1_SOURCES = gridgeneratorbranches1.cc

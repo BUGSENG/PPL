@@ -1,0 +1,498 @@
+[DOCUMENT]
+TITLE: C++ mathematical numeric text input and output
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000525
+TITLE: Exact finite numeric token syntax
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For supported numeric destinations and a checked policy providing any
+required scalar traits, ``input`` shall interpret finite tokens as exact
+rational values before destination conversion. A number part shall consist
+of an optional sign immediately followed by a nonempty mantissa, optionally
+followed by an exponent. A mantissa shall contain digits, optionally a single
+point with digits on at least one side. Unprefixed digits shall be decimal;
+leading zeros shall not select octal. ``0x`` shall select radix 16, and a
+decimal radix followed by ``^^`` shall select any radix from 2 through 36.
+Letters shall denote digits 10 through 35 without case distinction; every
+mantissa digit shall be smaller than the selected radix.
+
+For radix :math:`B`, a mantissa with integer digit value :math:`M` and
+:math:`k` fractional digits shall denote :math:`M B^{-k}` before its sign
+and exponent. The exponent markers ``e`` and ``*^`` shall multiply this
+value by :math:`B^E`; the hexadecimal-only marker ``p`` shall instead
+multiply by :math:`2^E`. Exponent signs shall be optional and their digits
+shall always be decimal. A letter that is a valid mantissa digit shall take
+precedence over interpretation as an exponent marker; thus ``e`` shall be a
+digit at radix 15 or greater. The explicit marker ``*^`` shall remain
+available in every radix. An explicit exponent magnitude shall not exceed
+``LONG_MAX``; excess magnitude shall be rejected without native overflow.
+
+A slash immediately after a complete numerator part shall introduce a
+second signed part as denominator; the finite value shall be their exact
+ratio when that denominator is nonzero. Leading whitespace shall be accepted
+before either part, including after the slash, but not between a sign and
+its mantissa. A terminator outside the recognized part shall remain
+available to the stream after successful finite parsing. Type suffixes shall
+not be part of the numeric token. Resources and lexical arithmetic counters
+shall suffice for the requested token and exact value; no configured
+``Coefficient`` width shall limit its mantissa.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations in
+``Parma_Polyhedra_Library`` for the admitted numeric types:
+
+.. code-block:: cpp
+
+   Result input(To& to, std::istream& stream, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Parsing to an exact rational gives radix, fraction and exponent syntax one
+mathematical meaning before integer or floating destination rounding.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare literal exact fractions for decimal, hexadecimal and every supported
+explicit radix. Include signed numerator/denominator parts, point/exponent
+boundaries, e/p digit precedence, leading zeros, mixed radices, exponent
+cancellation and overflow rejection, and check retained terminators.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/checked.cc``; ``tests/numberinput1.cc``;
+``tests/numerictextspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000526
+TITLE: Canonical rational input and stream failure outcomes
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The destination shall be live ``mpq_class`` storage, either raw or owned by
+``Checked_Number<mpq_class, Policy>``. The policy shall provide constant
+boolean ``has_nan`` and ``has_infinity`` traits for that wrapper's input and
+lifetime operations; no rounding default or result handler shall be required
+by named rational ``input``.
+For an initially readable stream
+and a complete finite token in [LINK: PPL-SPEC-000525], ``input`` shall
+assign its exact rational value in canonical form with positive denominator
+and coprime numerator/denominator. It shall return ``V_EQ`` for every valid
+rounding request, including strict and exactness requests. Lexical negative
+zero shall become rational zero. Reusing a destination shall not retain any
+previous numerator, denominator, sign or exponent component.
+
+Successful parsing shall consume the recognized token and its leading
+whitespace, preserve any looked-ahead terminator by stream putback, and
+clear a speculative ``failbit`` caused only by successful end-of-token
+recognition at EOF. It shall retain ``eofbit`` and shall not clear a genuine
+stream failure. The stream buffer shall support the required character
+putback for successful delimiter retention. If that operation fails, input
+shall report failure through stream state rather than claim a complete
+finite value. Syntax rejection shall set ``failbit`` and return
+``V_CVT_STR_UNK`` when the stream exception mask allows return. Enabled
+stream exceptions shall propagate. A consumed prefix shall not be rolled
+back after failure; no universal unchanged-destination promise shall apply.
+The surviving destination shall remain reassignable and destructible.
+
+Case-insensitive ``inf`` with optional sign and unsigned ``nan`` shall be
+recognized as nonfinite tokens; a zero-valued denominator shall not be a
+successful finite value. Their nonfinite/undefined or unrepresentable outcome
+shall remain distinct from ``V_EQ`` finite input. This shall not promise a
+nonfinite representation in ordinary canonical ``mpq_class`` storage.
+
+Objects and streams shall be synchronized against concurrent mutation and
+resources shall suffice for parsing and exact canonicalization. No library
+initialization owner, coefficient-constant stage, FPU setup/direction,
+inexact-flag support or irrational-precision setting shall be required.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations in
+``Parma_Polyhedra_Library`` for the admitted numeric types:
+
+.. code-block:: cpp
+
+   Result input(mpq_class& to, std::istream& stream, Rounding_Dir dir);
+   Result input(Checked_Number<mpq_class, Policy>& to,
+                std::istream& stream, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Canonical token values must not depend on destination history. Numeric parsing
+and stream delivery failures need observable outcomes without an unjustified
+full rollback guarantee.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact canonical values, destination reuse, signed and zero denominators,
+lexical zero, special-token classification, sequential tokens and retained
+delimiters. Exercise EOF at each syntactic stage, prefailed streams, failed
+putback and enabled stream exception masks; recover by resetting
+stream/destination state and parse a new valid value without library
+initialization.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``src/checked_mpq_inlines.hh``; ``src/checked.cc``; ``tests/numberinput1.cc``;
+``tests/numerictextspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000527
+TITLE: Numeric text input into integral destinations
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a successfully parsed finite token of exact value :math:`q` in
+[LINK: PPL-SPEC-000525], ``input`` into each native integer or
+``Checked_Number<I, Check_Overflow_Policy<I>>`` type admitted in
+[LINK: PPL-SPEC-000163] shall apply the canonical rational conversion
+rules in [LINK: PPL-SPEC-000163], [LINK: PPL-SPEC-000164] and
+[LINK: PPL-SPEC-000166], with the same destination value, range outcome,
+result relation and exactness precondition. Input into ``mpz_class`` shall
+use [LINK: PPL-SPEC-000262] and [LINK: PPL-SPEC-000263]. In particular,
+directed requests shall use floor/ceiling and delegated integer conversion
+shall truncate toward zero; ``ROUND_NOT_NEEDED`` shall require an integral
+finite token value representable in the selected destination.
+
+Token precision shall not first be restricted to the configured coefficient
+range or to a native floating type. Named ``input`` shall return the numeric
+conversion result without automatically dispatching a policy error handler.
+The token shall remain consumed if subsequent numeric conversion reports an
+unrepresentable result. Stream behavior, source synchronization and resources
+shall follow [LINK: PPL-SPEC-000526]. Shared rational temporary pools shall
+be serialized in a build without thread-safe support; thread-safe builds
+shall use calling-thread pools. Destination and initialization prerequisites
+shall follow the corresponding conversion contracts, without requiring an
+FPU merely to parse or round a rational into integral storage.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations in
+``Parma_Polyhedra_Library`` for the admitted numeric types:
+
+.. code-block:: cpp
+
+   Result input(To& to, std::istream& stream, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Exact token parsing must precede destination rounding so large integers and
+fractions do not acquire an intermediate floating or configured-coefficient
+approximation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use exact token fractions around integer zero, signed/unsigned endpoints and
+large MPZ values. Check floor, ceiling, delegated truncation, weak/strict
+results, admitted exactness requests, out-of-range reports, consumed tokens
+and destination reuse for all native integer and checked forms in every
+coefficient configuration.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``src/checked_inlines.hh``; ``src/checked_int_inlines.hh``;
+``src/checked_mpz_inlines.hh``; ``src/checked.cc``; ``tests/numberinput1.cc``;
+``tests/numerictextspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000004
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000528
+TITLE: Numeric text input into supported native floating destinations
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a successfully parsed finite token of exact rational value :math:`q`,
+``input`` into raw or ``Checked_Number<F, Check_Overflow_Policy<F>>``
+storage shall apply the value, direction, exactness and range rules in
+[LINK: PPL-SPEC-000201], [LINK: PPL-SPEC-000202],
+[LINK: PPL-SPEC-000203], [LINK: PPL-SPEC-000204] and
+[LINK: PPL-SPEC-000205] for the corresponding configured supported native
+format. The returned relation shall compare :math:`q` with the stored
+native value. Strict requests shall retain the precision of that rational
+conversion; native token parsing shall not round through a narrower
+intermediate format or the configured coefficient type.
+
+A lexical negative-zero token shall parse as rational zero and therefore
+store positive native zero. Nonzero negative underflow shall retain the
+negative sign required by the rational conversion. Named ``input`` shall
+return its numeric outcome directly, without policy handler dispatch.
+Stream consumption/failure and temporary-pool prerequisites shall follow
+[LINK: PPL-SPEC-000527]. No library initialization owner, coefficient-constant
+stage or irrational-precision setting shall be needed, and hardware direction
+shall not change. Native format availability and any arithmetic conditions
+shall follow the cited rational conversion contracts.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations in
+``Parma_Polyhedra_Library`` for the admitted numeric types:
+
+.. code-block:: cpp
+
+   Result input(To& to, std::istream& stream, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Using the exact token rational as the floating conversion source prevents
+double rounding and distinguishes mathematical zero from a nonzero value
+underflowing to signed zero.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact dyadics, decimal fractions, half-ULP neighbors, subnormal
+endpoints and native finite-range limits with independent rational oracles.
+Cross all supported formats/raw-checked destinations, directions and strict
+statuses, verify lexical versus underflow zero signs, exactness cases and
+hardware preservation.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``src/checked_inlines.hh``; ``src/checked_float_inlines.hh``;
+``src/checked.cc``; ``tests/numberinput1.cc``; ``tests/numerictextspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000004
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000529
+TITLE: Mathematical numeric output and stream delivery status
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``output`` shall preserve a live source number and write its mathematical
+text using the supplied stream. With ordinary decimal formatting, native
+integer, ``mpz_class`` and canonical finite ``mpq_class`` sources shall use
+their exact ordinary integer/rational representation; character-sized
+integer sources shall be printed numerically rather than as glyphs.
+A native finite floating source shall be written as an exact finite decimal
+representation of its represented binary rational value, without rounding to
+the stream precision or changing hardware direction. Both zero signs shall
+be written as ``0``. Admitted native infinities and quiet NaNs shall be
+written as ``-inf``, ``+inf`` and ``nan`` respectively.
+
+Exact integer/rational output shall follow its ordinary stream formatting
+flags. Native floating mathematical output shall insert the exact decimal
+string instead of using the stream's native floating formatting. Pending
+width/fill/alignment shall act through the corresponding ordinary insertion;
+no newline shall be added. Live ``Numeric_Format`` instances shall select
+the same formatting rules. Every valid rounding request shall return
+``V_EQ`` when insertion returns, indicating no numeric approximation; it
+shall not by itself certify successful stream delivery. Stream error state
+and enabled exceptions shall follow ordinary insertion semantics, without a
+partial-output rollback promise or policy handler dispatch by named
+``output``.
+
+Resources shall suffice for exact decimal expansion and insertion; source,
+format and stream access shall be synchronized against mutation. Supported
+native formats shall satisfy their availability conditions. No library
+initialization owner, coefficient-constant stage, FPU rounding setup,
+inexact-flag support or irrational-precision setting shall be required.
+Ordinary decimal output read by compatible numeric input shall preserve the
+mathematical finite value, without promising to preserve a floating zero's
+sign or machine object representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations in
+``Parma_Polyhedra_Library`` for the admitted numeric types:
+
+.. code-block:: cpp
+
+   class Numeric_Format;
+   Result output(std::ostream& stream, const From& from,
+                 const Numeric_Format& format, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Mathematical numeric text should preserve exact values while stream delivery
+remains governed by stream state and exceptions; readable output is distinct
+from ABI-specific object-byte dumps.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact numeric strings for native integer widths, very large MPZ values,
+canonical rationals and every supported native floating format, including
+negative fractions, both zero signs and admitted specials. Round-trip finite
+mathematical values, vary flags/precision/width, preserve sources and
+hardware, and exercise returning/throwing stream-buffer failures without
+interpreting numeric EQ as stream success.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``src/Numeric_Format_defs.hh``; ``src/checked_int_inlines.hh``;
+``src/checked_mpz_inlines.hh``; ``src/checked_mpq_inlines.hh``;
+``src/checked_float_inlines.hh``; ``src/checked.cc``;
+``tests/numberinput1.cc``; ``tests/numerictextspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000530
+TITLE: Checked numeric stream policy integration
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a ``Checked_Number<T, Policy>`` instantiation whose policy provides
+``ROUND_DEFAULT_INPUT`` and ``handle_result(Result)``, input stream
+extraction shall call numeric ``input`` with that default direction and
+return the same stream reference. On a returned ``V_CVT_STR_UNK``, it shall
+set ``failbit`` and shall not dispatch that syntax result to the policy
+handler. For another returned numeric result, it shall invoke the handler
+once. Stream exceptions and exceptions raised by the handler shall propagate.
+No successful destination value shall be inferred after a failed parse or a
+handler rejection; reuse shall meet the destination's declared post-failure
+prerequisites.
+
+Output stream insertion shall require the policy handler, without requiring
+an input-default direction. It shall call numeric ``output`` with a default
+``Numeric_Format`` and ``ROUND_IGNORE``, dispatch a returned result to the
+policy handler once, and return the same output-stream reference. A stream
+exception shall propagate before a returned numeric result can be dispatched.
+The source shall remain unchanged by library formatting. Input/output
+mathematical values and stream semantics shall follow
+[LINK: PPL-SPEC-000526], [LINK: PPL-SPEC-000527],
+[LINK: PPL-SPEC-000528] and [LINK: PPL-SPEC-000529] for admitted underlying
+types. ``Check_Overflow_Policy`` alone shall not be assumed to provide these
+stream-operator policy members; the named result-returning interfaces shall
+remain governed by their own contracts.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations in
+``Parma_Polyhedra_Library`` for the admitted numeric types:
+
+.. code-block:: cpp
+
+   std::istream& operator>>(std::istream& stream,
+                            Checked_Number<T, Policy>& value);
+   std::ostream& operator<<(std::ostream& stream,
+                            const Checked_Number<T, Policy>& value);
+<<<
+RATIONALE: >>>
+Checked stream operators integrate numeric conversion with an explicit policy,
+while syntax rejection remains an ordinary stream failure rather than an
+implicit numeric success.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use policies with observable default directions and handlers. Check one
+handler invocation per returned numeric result, no handler for syntax
+rejection, exact stream-reference identity, conversion rounding, input
+recovery, source preservation, stream exception masks and handler-thrown
+exceptions. Compile named interfaces with policies that lack stream defaults
+to distinguish their supported surface.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/numberinput1.cc``; ``tests/numerictextspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies

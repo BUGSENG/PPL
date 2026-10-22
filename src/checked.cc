@@ -47,6 +47,8 @@ struct number_struct {
 };
 
 /*! \brief
+  @satisfies PPL-SPEC-000525 Recognizes radix-limited case-insensitive digits.
+
   Returns the integer value associated with the ASCII code \p c, in
   the base \p base positional number system, if there is such an
   association; returns \f$-1\f$ otherwise.
@@ -101,6 +103,8 @@ get_digit(char c, unsigned int base = 10) {
 }
 
 /*! \brief
+  @satisfies PPL-SPEC-000525 Combines signed exponent adjustments without overflow.
+
   Adds the number represented (in the modulus-and-sign representation)
   by \p b_neg and \p b_mod to the number represented by \p a_neg and
   \p a_mod, assigning the result to the latter.  Returns
@@ -128,6 +132,9 @@ sum_sign(bool& a_neg, unsigned long& a_mod,
 
 
 /*! \brief
+  @satisfies PPL-SPEC-000525 Parses a finite signed mantissa and exponent.
+  @satisfies PPL-SPEC-000526 Recognizes syntax, special tokens and stream failures.
+
   Helper function for parse_number(): reads the numerator or
   denominator part of a number from \p is into \p numer, returning the
   appropriate Result value.
@@ -380,6 +387,9 @@ parse_number_part(std::istream& is, number_struct& numer) {
 }
 
 /*! \brief
+  @satisfies PPL-SPEC-000525 Composes exact numerator and denominator tokens.
+  @satisfies PPL-SPEC-000526 Retains token terminators and parse failures.
+
   Reads a number from \p is writing it into \p numer, the numerator,
   and \p denom, the denominator; the appropriate Result value is
   returned.
@@ -428,6 +438,8 @@ parse_number(std::istream& is, number_struct& numer, number_struct& denom) {
 }
 
 
+/*! @satisfies PPL-SPEC-000525 Builds the exact token value.
+    @satisfies PPL-SPEC-000526 Canonicalizes finite input and reports stream outcomes. */
 Result
 input_mpq(mpq_class& to, std::istream& is) {
   number_struct numer_struct;
@@ -513,7 +525,8 @@ input_mpq(mpq_class& to, std::istream& is) {
   return V_EQ;
 }
 
-/* NOTE: q is overwritten! */
+/*! @satisfies PPL-SPEC-000529 Builds exact finite decimal text.
+    The temporary rational q is overwritten. */
 std::string float_mpq_to_string(mpq_class& q) {
   const mpz_ptr n = q.get_num().get_mpz_t();
   const mpz_ptr d = q.get_den().get_mpz_t();

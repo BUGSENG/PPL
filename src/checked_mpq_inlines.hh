@@ -543,6 +543,7 @@ sqrt_mpq(mpq_class& to, const mpq_class& from, const Rounding_Dir dir) {
 
 PPL_SPECIALIZE_SQRT(sqrt_mpq, mpq_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000526 Applies rational input result classification. */
 template <typename Policy>
 inline Result
 input_mpq(mpq_class& to, std::istream& is, const Rounding_Dir dir) {
@@ -561,6 +562,7 @@ input_mpq(mpq_class& to, std::istream& is, const Rounding_Dir dir) {
 
 PPL_SPECIALIZE_INPUT(input_mpq, mpq_class)
 
+/*! @satisfies PPL-SPEC-000529 Uses exact ordinary rational stream insertion. */
 template <typename Policy>
 inline Result
 output_mpq(std::ostream& os,

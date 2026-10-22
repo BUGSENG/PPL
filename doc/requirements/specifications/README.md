@@ -661,6 +661,37 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000667 | Bitset metadata copies and exchanges preserve the complete word |
 | PPL-SPEC-000668 | Metadata ASCII representation and stream failure states |
 
+## C++ mathematical numeric text input and output
+
+[C++ mathematical numeric text input and output](cpp/numeric-text.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000525 | Exact finite numeric token syntax |
+| PPL-SPEC-000526 | Canonical rational input and stream failure outcomes |
+| PPL-SPEC-000527 | Numeric text input into integral destinations |
+| PPL-SPEC-000528 | Numeric text input into supported native floating destinations |
+| PPL-SPEC-000529 | Mathematical numeric output and stream delivery status |
+| PPL-SPEC-000530 | Checked numeric stream policy integration |
+
+## Internal borrowed pointer and embedded-list iterator adapters
+
+[Internal borrowed pointer and embedded-list iterator adapters](cpp/iterator-adapters.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000631 | Pointer-adapter types and borrowed storage |
+| PPL-SPEC-000632 | Pointer-position construction, conversion and assignment |
+| PPL-SPEC-000633 | Pointer-adapter dereference, member selection and indexing |
+| PPL-SPEC-000634 | Pointer-adapter single-step traversal |
+| PPL-SPEC-000635 | Pointer-adapter displacement and distance |
+| PPL-SPEC-000636 | Pointer-adapter compatible comparisons and mixed distance |
+| PPL-SPEC-000637 | Embedded-list iterator borrowing and valid linked positions |
+| PPL-SPEC-000638 | Embedded-list position binding and lifetime |
+| PPL-SPEC-000639 | Embedded-list typed element access |
+| PPL-SPEC-000640 | Embedded-list bidirectional traversal |
+| PPL-SPEC-000641 | Embedded-list position equality |
+
 ## Code and test traceability
 
 Use `@satisfies PPL-SPEC-...` in canonical class or member documentation and
@@ -707,6 +738,10 @@ Native scalar conversions to floating point are checked by
 checked by `tests/floatingarithmeticspec1.cc`. Native and rational square roots
 and rational precision selection are checked by `tests/squarerootspec1.cc`;
 native power-of-two operations are checked by `tests/floatingdyadicspec1.cc`.
+Finite numeric text parsing, dispatch and formatting are checked by
+`tests/numerictextspec1.cc` and the existing `tests/numberinput1.cc` corpus.
+Borrowed pointer/list iterator adapters are checked without initialization by
+`tests/iteratoradaptersspec1.cc`.
 CO_Tree ownership, ordered lookup, iterators and mutation are checked by
 `tests/CO_Tree/cotreespec1.cc`, `tests/CO_Tree/cotreemutationspec1.cc` and
 the existing `cotree1` and `memory1` suites. Interval metadata and flag words

@@ -1081,7 +1081,8 @@ assign_float_mpz(T& to, const mpz_class& from, Rounding_Dir dir) {
     @satisfies PPL-SPEC-000202 Builds directed finite normal bounds for rational sources.
     @satisfies PPL-SPEC-000203 Builds rational subnormal and underflow bounds.
     @satisfies PPL-SPEC-000204 Handles delegated and exactness requests for rational conversion.
-    @satisfies PPL-SPEC-000205 Reports native floating conversion exponent range outcomes. */
+    @satisfies PPL-SPEC-000205 Reports native floating conversion exponent range outcomes.
+    @satisfies PPL-SPEC-000528 Rounds a parsed canonical token into native floating storage. */
 template <typename To_Policy, typename From_Policy, typename T>
 inline Result
 assign_float_mpq(T& to, const mpq_class& from, Rounding_Dir dir) {
@@ -1329,6 +1330,7 @@ assign_mpq_numeric_float(mpq_class& to, const long double from) {
   to.canonicalize();
 }
 
+/*! @satisfies PPL-SPEC-000529 Writes exact native decimal text and special tokens. */
 template <typename Policy, typename Type>
 inline Result
 output_float(std::ostream& os, const Type from, const Numeric_Format&,

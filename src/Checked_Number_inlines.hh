@@ -758,7 +758,7 @@ cmp(const From1& x, const From2& y) {
   }
 }
 
-/*! \relates Checked_Number */
+// Returns numeric output status separately from stream delivery.
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, Result>::type
 output(std::ostream& os, const T& x,
@@ -771,7 +771,7 @@ output(std::ostream& os, const T& x,
                       dir);
 }
 
-/*! \relates Checked_Number */
+// Dispatches a returned output result to the policy.
 template <typename T, typename Policy>
 inline std::ostream&
 operator<<(std::ostream& os, const Checked_Number<T, Policy>& x) {
@@ -779,7 +779,7 @@ operator<<(std::ostream& os, const Checked_Number<T, Policy>& x) {
   return os;
 }
 
-/*! \relates Checked_Number */
+// Returns token, conversion, and stream outcomes.
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, Result>::type
 input(T& x, std::istream& is, Rounding_Dir dir) {
@@ -790,7 +790,7 @@ input(T& x, std::istream& is, Rounding_Dir dir) {
                       dir);
 }
 
-/*! \relates Checked_Number */
+// Separates syntax failure from policy result dispatch.
 template <typename T, typename Policy>
 inline std::istream& operator>>(std::istream& is,
                                 Checked_Number<T, Policy>& x) {

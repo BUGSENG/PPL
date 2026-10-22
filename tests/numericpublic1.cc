@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include <ppl.hh>
 #include <iostream>
+#include <sstream>
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -68,6 +69,52 @@ bool rational_arithmetic() {
     && PPL::add_assign_r(result, half, third, PPL::ROUND_NOT_NEEDED) == PPL::V_EQ
     && result == mpq_class(5, 6)
     && half == mpq_class(1, 2) && third == mpq_class(1, 3);
+}
+
+struct Installed_Stream_Policy : PPL::Check_Overflow_Policy<int> {
+  static constexpr PPL::Rounding_Dir ROUND_DEFAULT_INPUT = PPL::ROUND_DOWN;
+  inline static unsigned calls = 0;
+  inline static PPL::Result last = PPL::V_EMPTY;
+  static void handle_result(PPL::Result result) { ++calls; last = result; }
+};
+/*! @verifies PPL-SPEC-000525 Checks installed exact-radix/fraction token syntax.
+    @verifies PPL-SPEC-000526 Checks installed canonical rational input and retained framing.
+    @verifies PPL-SPEC-000527 Checks installed directed integral input and unbounded token precision.
+    @verifies PPL-SPEC-000529 Checks installed mathematical rational output.
+    @verifies PPL-SPEC-000530 Checks installed checked-stream policy dispatch and syntax failure.
+*/
+bool text_interfaces() {
+  mpq_class rational;
+  std::istringstream exact("16^^A.8/2 NEXT");
+  if (PPL::input(rational, exact, PPL::ROUND_UP) != PPL::V_EQ
+      || rational != mpq_class(21,4)) return false;
+  std::string next;
+  if (!(exact >> next) || next != "NEXT") return false;
+  int integer = 0;
+  std::istringstream fraction("-7/2;");
+  if (PPL::input(integer, fraction,
+        PPL::ROUND_DOWN | PPL::ROUND_STRICT_RELATION) != PPL::V_GT
+      || integer != -4 || fraction.peek() != ';') return false;
+  const char* const digits = "1234567890123456789012345678901234567890";
+  std::istringstream large(digits); mpz_class unbounded;
+  if (PPL::input(unbounded, large, PPL::ROUND_NOT_NEEDED) != PPL::V_EQ
+      || unbounded != mpz_class(digits)) return false;
+  std::ostringstream output;
+  if (PPL::output(output, rational, PPL::Numeric_Format(), PPL::ROUND_IGNORE)
+        != PPL::V_EQ || output.str() != "21/4") return false;
+  PPL::Checked_Number<int, Installed_Stream_Policy> checked;
+  Installed_Stream_Policy::calls = 0;
+  std::istringstream checked_input("17");
+  if (&(checked_input >> checked) != &checked_input || checked.raw_value() != 17
+      || Installed_Stream_Policy::calls != 1
+      || Installed_Stream_Policy::last != PPL::V_EQ) return false;
+  std::ostringstream checked_output;
+  if (&(checked_output << checked) != &checked_output
+      || checked_output.str() != "17" || checked.raw_value() != 17
+      || Installed_Stream_Policy::calls != 2) return false;
+  std::istringstream invalid("bad");
+  invalid >> checked;
+  return invalid.fail() && Installed_Stream_Policy::calls == 2;
 }
 
 /*! @verifies PPL-SPEC-000502 Checks an installed exact rational square root.
@@ -158,11 +205,20 @@ bool unbounded_functions() {
     @verifies PPL-SPEC-000521 Checks an installed native product accumulation.
     @verifies PPL-SPEC-000522 Checks installed native product subtraction.
     @verifies PPL-SPEC-000523 Checks delegated accumulation status and exact stored values.
+    @verifies PPL-SPEC-000528 Checks installed exact floating token conversion.
+    @verifies PPL-SPEC-000529 Checks installed exact mathematical floating output.
 */
 template <typename F>
 bool floating_interfaces() {
   const mpq_class fraction(3, 2);
   F value = F(0);
+  std::istringstream token("1.5;");
+  std::ostringstream mathematical;
+  if (PPL::input(value, token, PPL::ROUND_IGNORE) != PPL::V_EQ
+      || value != F(1.5) || token.peek() != ';'
+      || PPL::output(mathematical, value, PPL::Numeric_Format(), PPL::ROUND_IGNORE)
+          != PPL::V_EQ || mathematical.str() != "1.5") return false;
+
   if (PPL::assign_r(value, fraction, PPL::ROUND_DOWN) != PPL::V_EQ
       || value != F(1.5) || PPL::is_integer(value))
     return false;
@@ -216,7 +272,8 @@ bool floating_interfaces() {
 
 int main() {
   bool result = protocols() && integral_conversions() && rational_arithmetic()
-    && rational_square_root() && unbounded_arithmetic() && unbounded_functions();
+    && rational_square_root() && unbounded_arithmetic() && unbounded_functions()
+    && text_interfaces();
 #if PPL_SUPPORTED_FLOAT
   result = result && floating_interfaces<float>();
 #endif

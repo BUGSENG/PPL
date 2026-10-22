@@ -92,6 +92,7 @@ aux_test(std::string input_string,
 }
 
 // Testing symbols.
+/*! @verifies PPL-SPEC-000526 Checks recognized special tokens and stream outcomes. */
 bool
 parse_infinity_and_nan_symbols() {
   return aux_test("inf", "+inf", "", V_EQ_PLUS_INFINITY)
@@ -106,6 +107,7 @@ parse_infinity_and_nan_symbols() {
 }
 
 // Testing symbols with trailing input and errors.
+/*! @verifies PPL-SPEC-000526 Checks recognized special tokens and stream outcomes. */
 bool
 parse_special_symbols_with_trailing_input() {
   return aux_test("nAn+", "nan", "+", V_NAN)
@@ -119,6 +121,8 @@ parse_special_symbols_with_trailing_input() {
 }
 
 // Testing integers.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 parse_integer_signs_and_whitespace() {
   return aux_test("  -  2", "nan", "  2", V_CVT_STR_UNK)
@@ -139,6 +143,8 @@ parse_integer_signs_and_whitespace() {
 }
 
 // Testing fractions.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 parse_decimal_fractions() {
   return aux_test("71.3", "713/10", "", V_EQ)
@@ -157,6 +163,8 @@ parse_decimal_fractions() {
 }
 
 // Testing exponent.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 parse_decimal_exponents() {
   return aux_test("15e1", "150", "", V_EQ)
@@ -184,6 +192,8 @@ parse_decimal_exponents() {
 }
 
 // Testing exponent size limit.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 reject_oversized_exponents() {
   std::stringstream ss;
@@ -195,6 +205,8 @@ reject_oversized_exponents() {
 }
 
 // Testing hexadecimals.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 parse_hexadecimal_integers() {
   return aux_test("0x", "nan", "", V_CVT_STR_UNK)
@@ -218,6 +230,8 @@ parse_hexadecimal_integers() {
 }
 
 // Testing hexadecimals fractions and exponents.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 parse_hexadecimal_fractions_and_exponents() {
   return
@@ -244,6 +258,8 @@ parse_hexadecimal_fractions_and_exponents() {
 }
 
 // Testing bases.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 parse_explicit_radix_integers() {
   return aux_test("3^^", "nan", "", V_CVT_STR_UNK)
@@ -265,6 +281,8 @@ parse_explicit_radix_integers() {
 }
 
 // Testing bases with fractions and exponents.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 parse_explicit_radix_fractions_and_exponents() {
   return
@@ -285,6 +303,8 @@ parse_explicit_radix_fractions_and_exponents() {
 }
 
 // Testing denominators.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 parse_zero_and_finite_denominators() {
   return aux_test("15/0", "nan", "", V_NAN)
@@ -295,6 +315,8 @@ parse_zero_and_finite_denominators() {
 }
 
 // Testing denominators with fractions and exponents.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 parse_fraction_denominator_exponents() {
   return
@@ -314,6 +336,8 @@ parse_fraction_denominator_exponents() {
 }
 
 // Testing denominators with hexadecimals and bases.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 parse_hexadecimal_and_explicit_radix_denominators() {
   return
@@ -330,6 +354,8 @@ parse_hexadecimal_and_explicit_radix_denominators() {
 #define LARGE_NUM "29382093589501594796725672938209358950159472967256372938209358950159472967256729382093589501594729672567293820935899501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729611972567293820935899501594729672567229382093589501594292729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567299382093589501594072967256729382093589501594729672567293820935895015947296725672938209358950159472967256729383333332093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567293820935895015947296725672938209358950159472967256729382093589501594729672567"
 
 // Testing a very large number.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 parse_arbitrary_precision_integer() {
   return aux_test(LARGE_NUM, LARGE_NUM, "", V_EQ);
@@ -388,6 +414,7 @@ test_floating_roundtrip() {
 
 // Floating output must keep the sign before any leading fractional zeroes,
 // and the input parser must consume precisely the resulting decimal token.
+/*! @verifies PPL-SPEC-000529 Checks numeric token or stream semantics with literal outcomes. */
 bool
 floating_decimal_roundtrip_preserves_negative_fraction_sign() {
   bool ok = true;
@@ -426,6 +453,8 @@ exact_high_base_input(const char* input_text, int numerator, int denominator,
   return true;
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 high_base_fractional_digits() {
   return exact_high_base_input("36^^a.b", 371, 36)
@@ -435,6 +464,8 @@ high_base_fractional_digits() {
     && exact_high_base_input("-36^^a.B", -371, 36);
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 high_base_explicit_fractional_exponents() {
   return exact_high_base_input("36^^a.b*^2", 13356, 1)
@@ -443,6 +474,8 @@ high_base_explicit_fractional_exponents() {
     && exact_high_base_input("32^^v.u*^1", 1022, 1);
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 exponent_letter_digit_boundary() {
   // e is an exponent marker in base14, but a digit (14) in base15.
@@ -453,6 +486,8 @@ exponent_letter_digit_boundary() {
     && exact_high_base_input("14^^1.0E+2", 196, 1);
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 binary_exponent_and_high_base_p_digit() {
   // Hexadecimal p scales by2; in base26 p is the ordinary digit25.
@@ -462,6 +497,8 @@ binary_exponent_and_high_base_p_digit() {
     && exact_high_base_input("26^^P.1*^1", 651, 1);
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 mixed_base_fraction_ratios() {
   return exact_high_base_input("36^^a.b/16^^2.8", 371, 90)
@@ -470,6 +507,8 @@ mixed_base_fraction_ratios() {
     && exact_high_base_input("27^^q.1/36^^j.k", 703, 528);
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 rational_exponent_cancellation() {
   return exact_high_base_input("36^^a.b*^3/36^^j.k*^2", 3339, 176)
@@ -478,6 +517,8 @@ rational_exponent_cancellation() {
     && exact_high_base_input("16^^1.8*^2/16^^0.8p+4", 48, 1);
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 high_base_delimiters_and_reused_destination() {
   std::istringstream stream("36^^a.b,27^^q.1;16^^1.8p2 tail");
@@ -501,6 +542,8 @@ high_base_delimiters_and_reused_destination() {
     && exact_high_base_input("27^^q.1  next", 703, 27, "  next");
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 malformed_high_base_terminators() {
   const char* const malformed[] = {
@@ -521,6 +564,8 @@ malformed_high_base_terminators() {
 
 // An optional exponent sign must be followed by at least one decimal digit.
 // Check only the error cause; the failed destination and residual are unspecified.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 signed_empty_exponents_at_eof() {
   const char* const malformed[] = {
@@ -544,6 +589,8 @@ signed_empty_exponents_at_eof() {
 }
 
 // Zero is a complete exponent digit, including after either sign.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 signed_zero_exponents_at_eof() {
   return exact_high_base_input("15e+0", 15, 1)
@@ -557,6 +604,8 @@ signed_zero_exponents_at_eof() {
 }
 
 // Exponent digits are decimal; p scales hexadecimal mantissas by2.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 signed_nonzero_exponents_at_eof() {
   return exact_high_base_input("15e+2", 1500, 1)
@@ -572,6 +621,8 @@ signed_nonzero_exponents_at_eof() {
 }
 
 // Digit priority in high bases and complete exponent delimiters are preserved.
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 signed_exponent_digits_and_delimiters() {
   return exact_high_base_input("14^^1e+2,tail", 196, 1, ",tail")
@@ -645,14 +696,17 @@ unavailable_stream_recovery(std::ios::iostate state) {
   return residual == " tail";
 }
 
+/*! @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 preexisting_fail_state_recovers() {
   return unavailable_stream_recovery(std::ios::failbit);
 }
+/*! @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 preexisting_bad_state_recovers() {
   return unavailable_stream_recovery(std::ios::badbit);
 }
+/*! @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 preexisting_eof_state_recovers() {
   return unavailable_stream_recovery(std::ios::eofbit);
@@ -676,14 +730,17 @@ truncated_parse_recovers(const char* text) {
   return residual == " tail";
 }
 
+/*! @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 empty_input_recovers() {
   return truncated_parse_recovers("");
 }
+/*! @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 whitespace_only_input_recovers() {
   return truncated_parse_recovers(" \t\n\r");
 }
+/*! @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 truncated_symbol_input_recovers() {
   for (const char* text : {"i", "in", "n", "na", "-i", "+in", ".", "+.", "-."})
@@ -692,6 +749,8 @@ truncated_symbol_input_recovers() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 rational_signed_denominator_matrix() {
   for (int numerator : {-15, 0, 15})
@@ -706,6 +765,8 @@ rational_signed_denominator_matrix() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 rational_mixed_base_signed_ratios() {
   return finite_parse_matches("-16^^f/2^^11 tail", mpq_class(-5))
@@ -714,6 +775,8 @@ rational_mixed_base_signed_ratios() {
     && finite_parse_matches("2^^1.1/0x0.8 tail", mpq_class(3));
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 rational_canonicalization_reuse_history() {
   std::stringstream stream;
@@ -737,6 +800,8 @@ rational_canonicalization_reuse_history() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 sequential_rational_tokens_preserve_delimiters() {
   std::stringstream stream(" -1/2 \t3/4\n5;tail");
@@ -791,6 +856,7 @@ directed_integer_input(bool signed_values) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes. */
 bool
 signed_native_directed_fraction_input() {
   return directed_integer_input<signed char>(true)
@@ -799,6 +865,7 @@ signed_native_directed_fraction_input() {
     && directed_integer_input<long>(true)
     && directed_integer_input<long long>(true);
 }
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes. */
 bool
 unsigned_native_directed_fraction_input() {
   return directed_integer_input<unsigned char>(false)
@@ -842,6 +909,7 @@ gmp_directed_fraction_input_case(const mpz_class& numerator,
   return true;
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes. */
 bool
 gmp_integer_directed_fraction_input() {
   for (int numerator : {-13, -6, -1, 0, 1, 6, 13})
@@ -852,6 +920,7 @@ gmp_integer_directed_fraction_input() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes. */
 bool
 gmp_large_integer_directed_fraction_input() {
   for (unsigned exponent : {140U, 256U}) {
@@ -886,6 +955,7 @@ gmp_integer_special_token_history() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes. */
 bool
 exact_integer_tokens_preserve_boundaries() {
   for (const std::string text : {"0;tail", "+7;tail", "-7;tail", "0xf;tail"}) {
@@ -906,6 +976,7 @@ exact_integer_tokens_preserve_boundaries() {
 struct Literal_Stream_Input_Policy : Extended_Number_Policy {
   static constexpr Rounding_Dir ROUND_DEFAULT_INPUT = ROUND_UP;
 };
+/*! @verifies PPL-SPEC-000530 Checks numeric token or stream semantics with literal outcomes. */
 bool checked_rational_extraction_keeps_exact_tokens_and_delimiters() {
   using Number = Checked_Number<mpq_class, Literal_Stream_Input_Policy>;
   for (const auto& sample : {
@@ -934,6 +1005,7 @@ bool checked_integer_extraction_literal_ceilings() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-000530 Checks numeric token or stream semantics with literal outcomes. */
 bool checked_integer_stream_rounding_uses_literal_positive_and_negative_ceilings() {
   return checked_integer_extraction_literal_ceilings<int>()
     && checked_integer_extraction_literal_ceilings<mpz_class>();
@@ -955,11 +1027,13 @@ bool checked_failed_extraction_then_assignment() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-000530 Checks numeric token or stream semantics with literal outcomes. */
 bool checked_stream_failbit_recovery_reinitializes_failed_destinations() {
   return checked_failed_extraction_then_assignment<mpq_class>()
     && checked_failed_extraction_then_assignment<mpz_class>()
     && checked_failed_extraction_then_assignment<int>();
 }
+/*! @verifies PPL-SPEC-000530 Checks numeric token or stream semantics with literal outcomes. */
 bool checked_rational_stream_sequences_keep_owned_snapshots_and_tail() {
   using Number = Checked_Number<mpq_class, Literal_Stream_Input_Policy>;
   std::istringstream input("1/2 -7/4 16^^f tail");
@@ -976,6 +1050,8 @@ bool checked_rational_stream_sequences_keep_owned_snapshots_and_tail() {
 }
 
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 overflowing_radix_two_exponent_is_rejected() {
   mpz_class exponent = 1;
@@ -989,6 +1065,8 @@ overflowing_radix_two_exponent_is_rejected() {
   return result == V_CVT_STR_UNK;
 }
 
+/*! @verifies PPL-SPEC-000525 Checks numeric token or stream semantics with literal outcomes.
+    @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 within_limit_high_radix_exponents_cancel() {
   const std::string exponent = std::to_string(std::numeric_limits<long>::max());
@@ -1057,6 +1135,7 @@ putback_refusal_rejects_and_recovers(const char* text, const bool exceptions) {
   return residual == ";tail";
 }
 
+/*! @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 forward_only_decimal_mantissa_reports_putback_failure() {
   return putback_refusal_rejects_and_recovers("7;tail", false)
@@ -1064,6 +1143,7 @@ forward_only_decimal_mantissa_reports_putback_failure() {
     && putback_refusal_rejects_and_recovers(".125;tail", false);
 }
 
+/*! @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 forward_only_radix_and_exponent_input_reports_putback_failure() {
   return putback_refusal_rejects_and_recovers("16^^f;tail", false)
@@ -1071,6 +1151,7 @@ forward_only_radix_and_exponent_input_reports_putback_failure() {
     && putback_refusal_rejects_and_recovers("-0x1.fp+3;tail", false);
 }
 
+/*! @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 forward_only_numeric_input_respects_the_stream_exception_mask() {
   return putback_refusal_rejects_and_recovers("7;tail", true)
@@ -1127,36 +1208,42 @@ rational_eof_exception_cells(const std::vector<Exception_Token> &cells) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 rational_integer_eof_propagates_enabled_stream_exceptions() {
   return rational_eof_exception_cells(
     {{"12", mpq_class(12)}, {"-17", mpq_class(-17)}});
 }
 
+/*! @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 rational_decimal_eof_propagates_enabled_stream_exceptions() {
   return rational_eof_exception_cells(
     {{".125", mpq_class(1, 8)}, {"-7.5", mpq_class(-15, 2)}});
 }
 
+/*! @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 rational_exponent_eof_propagates_enabled_stream_exceptions() {
   return rational_eof_exception_cells(
     {{"3e-2", mpq_class(3, 100)}, {"-7*^2", mpq_class(-700)}});
 }
 
+/*! @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 rational_radix_eof_propagates_enabled_stream_exceptions() {
   return rational_eof_exception_cells(
     {{"0x1.fp+3", mpq_class(31, 2)}, {"16^^a.8", mpq_class(21, 2)}});
 }
 
+/*! @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 rational_denominator_eof_propagates_enabled_stream_exceptions() {
   return rational_eof_exception_cells(
     {{"-12/5", mpq_class(-12, 5)}, {"0x1.f/0x2", mpq_class(31, 32)}});
 }
 
+/*! @verifies PPL-SPEC-000526 Checks numeric token or stream semantics with literal outcomes. */
 bool
 rational_syntax_rejection_obeys_failbit_exceptions_without_payload_assumptions() {
   for (const char *text : {";tail", "1/;tail", "3e+;tail", "0x;tail",

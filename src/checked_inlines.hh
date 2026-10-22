@@ -759,6 +759,8 @@ assign_nan(Type& to, Result r) {
   return r;
 }
 
+/*! @satisfies PPL-SPEC-000527 Converts the exact parsed rational into integral storage.
+    @satisfies PPL-SPEC-000528 Converts the exact parsed rational into native floating storage. */
 template <typename Policy, typename Type>
 inline Result
 input_generic(Type& to, std::istream& is, Rounding_Dir dir) {

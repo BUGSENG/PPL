@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-000529 Provides the stateless mathematical-output format argument. */
 class Numeric_Format {
 };
 

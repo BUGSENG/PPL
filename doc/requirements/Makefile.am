@@ -90,6 +90,8 @@ specifications/cpp/floating-accumulation.sdoc \
 specifications/cpp/co-tree.sdoc \
 specifications/cpp/co-tree-mutations.sdoc \
 specifications/cpp/interval-info.sdoc \
+specifications/cpp/numeric-text.sdoc \
+specifications/cpp/iterator-adapters.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

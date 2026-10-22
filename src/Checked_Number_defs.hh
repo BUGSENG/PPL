@@ -979,7 +979,8 @@ cmp(const From1& x, const From2& y);
 //! \name Input-Output Operators
 //@{
 
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000529 Writes mathematical numeric text without source mutation. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, Result>::type
 output(std::ostream& os,
@@ -988,7 +989,8 @@ output(std::ostream& os,
        Rounding_Dir dir);
 
 //! Output operator.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000530 Integrates numeric output with the checked policy. */
 template <typename T, typename Policy>
 std::ostream&
 operator<<(std::ostream& os, const Checked_Number<T, Policy>& x);
@@ -1024,6 +1026,11 @@ ascii_dump(std::ostream& s, const T& t);
   Result of the input operation.  Success, success with imprecision,
   overflow, parsing error: all possibilities are taken into account,
   checked for, and properly reported.
+
+  @satisfies PPL-SPEC-000525 Interprets finite numeric token syntax exactly.
+  @satisfies PPL-SPEC-000526 Reports rational parsing and stream outcomes.
+  @satisfies PPL-SPEC-000527 Converts parsed tokens into integral storage.
+  @satisfies PPL-SPEC-000528 Converts parsed tokens into native floating storage.
 
   This function attempts reading a (possibly extended) number from the given
   stream \p is, possibly rounding as specified by \p dir, assigning the result
@@ -1137,7 +1144,8 @@ typename Enable_If<Is_Native_Or_Checked<T>::value, Result>::type
 input(T& x, std::istream& is, Rounding_Dir dir);
 
 //! Input operator.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000530 Integrates numeric input with the checked policy. */
 template <typename T, typename Policy>
 std::istream&
 operator>>(std::istream& is, Checked_Number<T, Policy>& x);
