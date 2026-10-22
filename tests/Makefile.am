@@ -39,7 +39,8 @@ AM_CPPFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
 include $(top_srcdir)/tests/test_driver.am
 
 TESTS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
-  initialization1 expressiontype1 version1 pendinglist1 \
+  initialization1 initialization2 expressiontype1 version1 pendinglist1 \
+  variable1 variable2 variablesset1 variablesset2 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
   bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 partialfunction1 partialfunction2 \
   floatingarithmetic1 mixedboundary1 \
@@ -47,7 +48,8 @@ TESTS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 cstreambuf1 longdouble1 \
-  initialization1 expressiontype1 version1 pendinglist1 \
+  initialization1 initialization2 expressiontype1 version1 pendinglist1 \
+  variable1 variable2 variablesset1 variablesset2 \
   ocaml_integer_conversion1 ocaml_integer_conversion32 \
   bitrowprefix1 bitmatrixmemory1 dbmatrixgrowth1 partialfunction1 partialfunction2 \
   floatingarithmetic1 mixedboundary1 \
@@ -60,6 +62,18 @@ fpu1_LDADD = $(top_builddir)/src/libppl.la @extra_libraries@
 # Manual-lifetime tests must not link a helper with automatic initialization.
 initialization1_SOURCES = initialization1.cc
 initialization1_LDADD = $(fpu1_LDADD)
+initialization2_SOURCES = initialization2.cc initialization2_aux.cc
+initialization2_LDADD = $(fpu1_LDADD)
+
+# Complete replacement-new/delete observations require static library binding.
+if ENABLE_STATIC
+TESTS += initialization3
+check_PROGRAMS += initialization3
+initialization3_SOURCES = initialization3.cc
+initialization3_LDADD = $(fpu1_LDADD)
+initialization3_LDFLAGS = -static
+endif ENABLE_STATIC
+
 expressiontype1_SOURCES = expressiontype1.cc
 expressiontype1_LDADD = $(fpu1_LDADD)
 
@@ -104,6 +118,14 @@ partialfunction1_SOURCES = partialfunction1.cc
 partialfunction1_LDADD = $(float1_LDADD)
 partialfunction2_SOURCES = partialfunction2.cc
 partialfunction2_LDADD = $(float1_LDADD)
+variable1_SOURCES = variable1.cc
+variable1_LDADD = $(float1_LDADD)
+variable2_SOURCES = variable2.cc
+variable2_LDADD = $(float1_LDADD)
+variablesset1_SOURCES = variablesset1.cc
+variablesset1_LDADD = $(float1_LDADD)
+variablesset2_SOURCES = variablesset2.cc
+variablesset2_LDADD = $(float1_LDADD)
 floatingarithmetic1_SOURCES = floatingarithmetic1.cc
 floatingarithmetic1_LDADD = $(float1_LDADD)
 mixedboundary1_SOURCES = mixedboundary1.cc
@@ -139,7 +161,7 @@ Random_Number_Generator_inlines.hh \
 Random_Number_Generator_types.hh
 
 EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
-  $(top_srcdir)/test-driver partialfunction3.cc
+  $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc
 
 if BUILD_CXX_INTERFACE
 
@@ -159,16 +181,26 @@ installcheck-local:
 	done; \
 	test -n "$$ppl_installed_library" \
 	  && test -f "$(DESTDIR)$(libdir)/$$ppl_installed_library" || exit 1; \
-	$(CXX) -I"$(DESTDIR)$(includedir)" $(CPPFLAGS) @extra_includes@ \
-	  $(CXXFLAGS) $(LDFLAGS) "$(srcdir)/partialfunction3.cc" \
-	  "$(DESTDIR)$(libdir)/$$ppl_installed_library" @extra_libraries@ \
-	  -o partialfunction-installed$(EXEEXT)
-	LD_LIBRARY_PATH="$(DESTDIR)$(libdir)$${LD_LIBRARY_PATH:+:$$LD_LIBRARY_PATH}" \
-	DYLD_LIBRARY_PATH="$(DESTDIR)$(libdir)$${DYLD_LIBRARY_PATH:+:$$DYLD_LIBRARY_PATH}" \
-	LIBPATH="$(DESTDIR)$(libdir)$${LIBPATH:+:$$LIBPATH}" \
-	SHLIB_PATH="$(DESTDIR)$(libdir)$${SHLIB_PATH:+:$$SHLIB_PATH}" \
-	PATH="$(DESTDIR)$(bindir):$(DESTDIR)$(libdir):$$PATH" \
-	  ./partialfunction-installed$(EXEEXT)
+	for ppl_client in partialfunction coordinates coordinates-manual; do \
+	  ppl_client_cppflags=; \
+	  case $$ppl_client in \
+	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
+	    coordinates) ppl_client_source=coordinates1.cc ;; \
+	    coordinates-manual) ppl_client_source=coordinates1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	  esac; \
+	  $(CXX) -I"$(DESTDIR)$(includedir)" $(CPPFLAGS) @extra_includes@ \
+	    $(CXXFLAGS) $$ppl_client_cppflags $(LDFLAGS) \
+	    "$(srcdir)/$$ppl_client_source" \
+	    "$(DESTDIR)$(libdir)/$$ppl_installed_library" @extra_libraries@ \
+	    -o $$ppl_client-installed$(EXEEXT) || exit 1; \
+	  LD_LIBRARY_PATH="$(DESTDIR)$(libdir)$${LD_LIBRARY_PATH:+:$$LD_LIBRARY_PATH}" \
+	  DYLD_LIBRARY_PATH="$(DESTDIR)$(libdir)$${DYLD_LIBRARY_PATH:+:$$DYLD_LIBRARY_PATH}" \
+	  LIBPATH="$(DESTDIR)$(libdir)$${LIBPATH:+:$$LIBPATH}" \
+	  SHLIB_PATH="$(DESTDIR)$(libdir)$${SHLIB_PATH:+:$$SHLIB_PATH}" \
+	  PATH="$(DESTDIR)$(bindir):$(DESTDIR)$(libdir):$$PATH" \
+	    ./$$ppl_client-installed$(EXEEXT) || exit 1; \
+	done
 
 endif BUILD_CXX_INTERFACE
 
@@ -196,7 +228,10 @@ check-ocaml-unsigned-types: ocaml_integer_conversion1
 
 CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
   ocaml-invalid-SIGNED.log ocaml-invalid-FLOAT.log \
-  partialfunction-installed$(EXEEXT)
+  partialfunction-installed$(EXEEXT) coordinates-installed$(EXEEXT) \
+  coordinates-manual-installed$(EXEEXT)
+
+MOSTLYCLEANFILES = variable2.dat
 
 TESTS += constraintcrop1
 check_PROGRAMS += constraintcrop1

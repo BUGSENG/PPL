@@ -33,7 +33,9 @@ namespace Parma_Polyhedra_Library {
 namespace IO_Operators {
 
 //! Output operator.
-/*! \relates Parma_Polyhedra_Library::Variables_Set */
+/*! \relates Parma_Polyhedra_Library::Variables_Set
+  @satisfies PPL-SPEC-000026
+*/
 std::ostream&
 operator<<(std::ostream& s, const Variables_Set& vs);
 
@@ -42,6 +44,10 @@ operator<<(std::ostream& s, const Variables_Set& vs);
 } // namespace Parma_Polyhedra_Library
 
 //! An std::set of variables' indexes.
+/*! @satisfies PPL-SPEC-000021
+  @satisfies PPL-SPEC-000023
+  @satisfies PPL-SPEC-000025
+*/
 class Parma_Polyhedra_Library::Variables_Set
   : public std::set<dimension_type> {
 private:
@@ -49,9 +55,11 @@ private:
 
 public:
   //! Builds the empty set of variable indexes.
+  /*! @satisfies PPL-SPEC-000022 */
   Variables_Set();
 
   //! Builds the singleton set of indexes containing <CODE>v.id()</CODE>;
+  /*! @satisfies PPL-SPEC-000022 */
   explicit Variables_Set(const Variable v);
 
   /*! \brief
@@ -62,19 +70,25 @@ public:
     set of variables' indexes
     <CODE>v.id()</CODE>, <CODE>v.id()+1</CODE>, ..., <CODE>w.id()</CODE>.
     The empty set is built otherwise.
+
+    @satisfies PPL-SPEC-000022
   */
   Variables_Set(const Variable v, const Variable w);
 
   //! Returns the maximum space dimension a Variables_Set can handle.
+  /*! @satisfies PPL-SPEC-000024 */
   static dimension_type max_space_dimension();
 
   /*! \brief
     Returns the dimension of the smallest vector space enclosing all
     the variables whose indexes are in the set.
+
+    @satisfies PPL-SPEC-000024
   */
   dimension_type space_dimension() const;
 
   //! Inserts the index of variable \p v into the set.
+  /*! @satisfies PPL-SPEC-000023 */
   void insert(Variable v);
 
   // The `insert' method above overloads (instead of hiding) the
@@ -85,16 +99,21 @@ public:
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+
+    @satisfies PPL-SPEC-000028
   */
   bool ascii_load(std::istream& s);
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
+  //! Returns the estimated total size in bytes of the memory occupied by \p *this.
+  /*! @satisfies PPL-SPEC-000029 */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
+  //! Returns the estimated size in bytes of the memory managed by \p *this.
+  /*! @satisfies PPL-SPEC-000029 */
   memory_size_type external_memory_in_bytes() const;
 
   //! Checks if all the invariants are satisfied.
+  /*! @satisfies PPL-SPEC-000030 */
   bool OK() const;
 
   PPL_OUTPUT_DECLARATIONS

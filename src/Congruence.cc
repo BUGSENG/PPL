@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Constraint_defs.hh"
 #include "assertions.hh"
 #include <iostream>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -267,12 +268,13 @@ PPL_TLS const PPL::Congruence* PPL::Congruence::zero_dim_integrality_p = nullptr
 void
 PPL::Congruence::initialize() {
   PPL_ASSERT(zero_dim_false_p == nullptr);
-  zero_dim_false_p
-    = new Congruence((Linear_Expression::zero() %= Coefficient(-1)) / 0);
-
   PPL_ASSERT(zero_dim_integrality_p == nullptr);
-  zero_dim_integrality_p
-    = new Congruence(Linear_Expression::zero() %= Coefficient(-1));
+  std::unique_ptr<const Congruence> zero_dim_false(
+    new Congruence((Linear_Expression::zero() %= Coefficient(-1)) / 0));
+  std::unique_ptr<const Congruence> zero_dim_integrality(
+    new Congruence(Linear_Expression::zero() %= Coefficient(-1)));
+  zero_dim_false_p = zero_dim_false.release();
+  zero_dim_integrality_p = zero_dim_integrality.release();
 }
 
 void

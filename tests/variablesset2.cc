@@ -28,6 +28,10 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/**
+ * @verifies PPL-SPEC-000022
+ * @verifies PPL-SPEC-000023
+ */
 bool
 variable_set_range_and_insertions_form_complete_interval() {
   Variable A(0);
@@ -52,6 +56,9 @@ variable_set_range_and_insertions_form_complete_interval() {
   return v_set == known_result;
 }
 
+/**
+ * @verifies PPL-SPEC-000022
+ */
 bool
 reversed_variable_range_is_empty() {
   Variable A(0);
@@ -69,6 +76,9 @@ reversed_variable_range_is_empty() {
   return v_set.empty();
 }
 
+/**
+ * @verifies PPL-SPEC-000022
+ */
 bool
 empty_iterator_range_constructs_empty_variable_set() {
   Variable first(Variable::max_space_dimension()-1);
@@ -82,6 +92,9 @@ empty_iterator_range_constructs_empty_variable_set() {
   return v_set.empty();
 }
 
+/**
+ * @verifies PPL-SPEC-000023
+ */
 bool
 variable_set_standard_union_difference_intersection() {
   Variable A(0);
@@ -131,6 +144,9 @@ variable_set_standard_union_difference_intersection() {
 }
 
 
+/**
+ * @verifies PPL-SPEC-000024
+ */
 bool
 variable_set_space_dimension_tracks_largest_index() {
   Variable A(0);
@@ -160,6 +176,10 @@ variable_index_payload_lower_bound(dimension_type count) {
   return payload > sizeof(Variables_Set) ? payload - sizeof(Variables_Set) : 0;
 }
 
+/**
+ * @verifies PPL-SPEC-000021
+ * @verifies PPL-SPEC-000029
+ */
 bool
 variables_set_owned_memory_and_independent_copies() {
   constexpr dimension_type count = 513;
@@ -187,6 +207,10 @@ variables_set_owned_memory_and_independent_copies() {
   return donor.OK() && copy.OK();
 }
 
+/**
+ * @verifies PPL-SPEC-000025
+ * @verifies PPL-SPEC-000029
+ */
 bool
 variables_set_memory_swap_and_empty_history() {
   Variables_Set large(Variable(0), Variable(256));
@@ -211,6 +235,10 @@ variables_set_memory_swap_and_empty_history() {
 }
 
 
+/**
+ * @verifies PPL-SPEC-000014
+ * @verifies PPL-SPEC-000016
+ */
 bool
 variable_comparisons_order_valid_index_boundaries() {
   const dimension_type greatest = Variable::max_space_dimension() - 1;
@@ -229,6 +257,9 @@ variable_comparisons_order_valid_index_boundaries() {
   return true;
 }
 
+/**
+ * @verifies PPL-SPEC-000014
+ */
 bool
 variable_ordered_set_deduplicates_and_retains_extremes() {
   const dimension_type greatest = Variable::max_space_dimension() - 1;
@@ -294,6 +325,10 @@ valid_variables_frame(const std::vector<unsigned>& indices,
     && (second >> sentinel) && sentinel == "FRAME";
 }
 
+/**
+ * @verifies PPL-SPEC-000027
+ * @verifies PPL-SPEC-000028
+ */
 bool
 empty_variable_set_machine_frames_replace_a_nonempty_receiver() {
   for (const std::string& whitespace : {std::string(" "), std::string("\n"),
@@ -303,6 +338,10 @@ empty_variable_set_machine_frames_replace_a_nonempty_receiver() {
   return true;
 }
 
+/**
+ * @verifies PPL-SPEC-000027
+ * @verifies PPL-SPEC-000028
+ */
 bool
 sparse_variable_set_machine_frames_preserve_literal_indices_and_framing() {
   for (const std::vector<unsigned>& indices : {
@@ -315,6 +354,9 @@ sparse_variable_set_machine_frames_preserve_literal_indices_and_framing() {
   return true;
 }
 
+/**
+ * @verifies PPL-SPEC-000028
+ */
 bool
 variable_set_machine_input_rejects_wrong_opening_markers() {
   for (const std::string& marker : std::vector<std::string>{"variable(", "Variables(", "variables",
@@ -329,6 +371,9 @@ variable_set_machine_input_rejects_wrong_opening_markers() {
   return true;
 }
 
+/**
+ * @verifies PPL-SPEC-000028
+ */
 bool
 variable_set_machine_input_rejects_wrong_count_closers() {
   for (const std::string& closer : std::vector<std::string>{"]", "}", "(", "variables(", "end"}) {
@@ -342,6 +387,9 @@ variable_set_machine_input_rejects_wrong_count_closers() {
   return true;
 }
 
+/**
+ * @verifies PPL-SPEC-000028
+ */
 bool
 variable_set_machine_input_rejects_all_bounded_truncated_frames() {
   for (const std::vector<unsigned>& indices : {
@@ -361,6 +409,9 @@ variable_set_machine_input_rejects_all_bounded_truncated_frames() {
   return true;
 }
 
+/**
+ * @verifies PPL-SPEC-000028
+ */
 bool
 variable_set_machine_input_rejects_nonnumeric_counts_and_indices() {
   for (const std::string& bad : std::vector<std::string>{"invalid", "?", "none"}) {

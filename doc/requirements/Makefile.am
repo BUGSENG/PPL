@@ -52,6 +52,9 @@ model/validation-rules.sdoc \
 model/vocabularies.sdoc \
 schema/ppl.sgra \
 specifications/cpp/partial-function.sdoc \
+specifications/cpp/variables.sdoc \
+specifications/cpp/variables-set.sdoc \
+specifications/cpp/initialization.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md

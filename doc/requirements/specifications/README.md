@@ -21,15 +21,66 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000009 | Move construction and empty source |
 | PPL-SPEC-000010 | Move assignment and empty source |
 
+## C++ coordinate types and variables
+
+[C++ coordinate types and variables](cpp/variables.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000011 | Coordinate type and reserved dimension index |
+| PPL-SPEC-000012 | Variable value identity and lifetime operations |
+| PPL-SPEC-000013 | Variable construction, coordinate queries and bounds |
+| PPL-SPEC-000014 | Variable ordering by coordinate identity |
+| PPL-SPEC-000015 | Variable exchange and self-exchange |
+| PPL-SPEC-000016 | Variable validity and memory accounting |
+| PPL-SPEC-000017 | Active Variable formatter and initialized thread state |
+| PPL-SPEC-000018 | Variable names, formatter dispatch and output failures |
+
+## C++ coordinate selections
+
+[C++ coordinate selections](cpp/variables-set.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000021 | Public coordinate-index set and value lifecycle |
+| PPL-SPEC-000022 | Empty, singleton and inclusive-range construction |
+| PPL-SPEC-000023 | Index insertion and inherited ordered-set operations |
+| PPL-SPEC-000024 | Coordinate-set dimension and maximum dimension |
+| PPL-SPEC-000025 | Inherited set swap and element ownership |
+| PPL-SPEC-000026 | Coordinate-set diagnostic output and formatter prerequisites |
+| PPL-SPEC-000027 | Reloadable coordinate-set text export |
+| PPL-SPEC-000028 | Coordinate-set text loading and partial failure state |
+| PPL-SPEC-000029 | Coordinate-set memory estimates |
+| PPL-SPEC-000030 | Coordinate-validity checking of raw indices |
+
+## C++ library and thread initialization
+
+[C++ library and thread initialization](cpp/initialization.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000031 | Initialization owners and automatic C++ initialization |
+| PPL-SPEC-000032 | Explicit whole-library initialization and finalization |
+| PPL-SPEC-000033 | Thread initialization, default state and finalization |
+| PPL-SPEC-000034 | Rounding-state exchange during an initialized thread lifetime |
+
 ## Code and test traceability
 
 Use `@satisfies PPL-SPEC-...` in canonical class or member documentation and
 `@verifies PPL-SPEC-...` in documentation of the tests that check the described
-behavior. For coordinate maps, these annotations are in
-`src/Partial_Function_defs.hh`, `tests/partialfunction1.cc` and
-`tests/partialfunction2.cc`. The first test executable checks allocation-failure
-preservation and retry; the second checks ordinary queries, value semantics,
-printing and thread-local formatter isolation.
+behavior. Canonical implementation annotations are in the corresponding
+type and function documentation. Coordinate-map tests are in
+`tests/partialfunction1.cc`, `tests/partialfunction2.cc` and the installed-header
+client `tests/partialfunction3.cc`. Coordinate and variable tests are in
+`tests/variable1.cc`, `tests/variable2.cc`, `tests/variablesset1.cc` and
+`tests/variablesset2.cc`. Initialization tests are in
+`tests/initialization1.cc`, `tests/initialization2.cc` and
+`tests/initialization2_aux.cc`; `tests/initialization3.cc` checks rollback and
+retry after initialization failure. This allocation-failure test links
+statically and is enabled when static libraries are built. The installed-header
+client
+`tests/coordinates1.cc` exercises automatic and explicit initialization modes
+through `make installcheck`.
 `SOURCE` fields record provenance; Doxygen generates the reverse associations
 from the annotations. Requirement definitions remain in StrictDoc.
 
@@ -48,10 +99,16 @@ from the annotations. Requirement definitions remain in StrictDoc.
    EXTRACT_ANON_NSPACES = YES
    EXTRACT_STATIC = YES
    SOURCE_BROWSER = YES
+   MACRO_EXPANSION = YES
+   EXPAND_ONLY_PREDEF = YES
+   EXPAND_AS_DEFINED = PPL_OUTPUT_DECLARATIONS PPL_OUTPUT_DEFINITIONS
    ```
 
 4. Include the declaration header, inline definitions, non-inline implementation
-   and associated test sources in Doxygen's `INPUT`. Match preprocessing to the
+   and associated test sources in Doxygen's `INPUT`, together with
+   `src/globals_defs.hh` for the output declaration and definition macros.
+   Retain the project's documentation groups and referenced manual sections.
+   Match preprocessing to the
    documented configuration, including `PPL_THREAD_SAFE` for thread-safe builds
    and the selected assertion regime, then run Doxygen.
 

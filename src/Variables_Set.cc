@@ -36,7 +36,7 @@ bool
 PPL::Variables_Set::OK() const {
   for (const_iterator i = begin(), set_end = end();
        i != set_end; ++i) {
-    if (!Variable(*i).OK()) {
+    if (*i >= Variable::max_space_dimension()) {
       return false;
     }
   }
@@ -59,6 +59,7 @@ PPL::IO_Operators::operator<<(std::ostream& s, const Variables_Set& vs) {
   return s;
 }
 
+/*! @satisfies PPL-SPEC-000027 */
 void
 PPL::Variables_Set::ascii_dump(std::ostream& s) const {
   const dimension_type variables_set_size = size();
@@ -69,6 +70,12 @@ PPL::Variables_Set::ascii_dump(std::ostream& s) const {
   }
 }
 
+/*! \fn void Parma_Polyhedra_Library::Variables_Set::ascii_dump() const
+  @satisfies PPL-SPEC-000027
+*/
+/*! \fn void Parma_Polyhedra_Library::Variables_Set::print() const
+  @satisfies PPL-SPEC-000026
+*/
 PPL_OUTPUT_DEFINITIONS(Variables_Set)
 
 bool

@@ -84,6 +84,8 @@ volatile bool PPL::Watchdog::in_critical_section = false;
 
 namespace {
 
+struct sigaction previous_signal_action;
+
 // Avoid extreme kernel timer conversions by using bounded checkpoints.
 constexpr long maximum_timer_seconds = 24L * 60 * 60;
 
@@ -154,6 +156,15 @@ my_sigaction(int signum,
   if (sigaction(signum, act, old_action) != 0) {
     throw_syscall_error("sigaction");
   }
+}
+
+void
+restore_previous_signal_action() noexcept {
+  const int saved_errno = errno;
+  if (sigaction(THE_SIGNAL, &previous_signal_action, nullptr) != 0) {
+    std::terminate();
+  }
+  errno = saved_errno;
 }
 
 } // namespace
@@ -353,11 +364,49 @@ PPL::Watchdog::initialize() {
   s.sa_mask = mask;
   s.sa_flags = 0;  // Was SA_ONESHOT: why?
 
-  my_sigaction(THE_SIGNAL, &s, nullptr);
+  my_sigaction(THE_SIGNAL, &s, &previous_signal_action);
 }
 
 void
 PPL::Watchdog::finalize() {
+  const int saved_errno = errno;
+  try {
+    Signal_Mask mask;
+    assert(pending.empty());
+    const itimerval stopped_timer = {};
+    if (setitimer(THE_TIMER, &stopped_timer, nullptr) != 0) {
+      std::terminate();
+    }
+    alarm_clock_running = false;
+
+    // Discard an owned notification left pending by a cancelled timer
+    // before returning the signal to its preceding handler.
+    struct sigaction ignore = {};
+    ignore.sa_handler = SIG_IGN;
+    sigemptyset(&ignore.sa_mask);
+    if (sigaction(THE_SIGNAL, &ignore, nullptr) != 0) {
+      std::terminate();
+    }
+    restore_previous_signal_action();
+  }
+  catch (...) {
+    std::terminate();
+  }
+  errno = saved_errno;
 }
+
+namespace Parma_Polyhedra_Library {
+
+namespace Implementation {
+
+void
+rollback_watchdog_initialization() noexcept {
+  // Failed library setup has not acquired or armed the interval timer.
+  restore_previous_signal_action();
+}
+
+} // namespace Implementation
+
+} // namespace Parma_Polyhedra_Library
 
 #endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK

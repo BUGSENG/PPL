@@ -33,17 +33,23 @@ namespace Parma_Polyhedra_Library {
 namespace IO_Operators {
 
 //! Output operator.
-/*! \relates Parma_Polyhedra_Library::Variable */
+/*! \relates Parma_Polyhedra_Library::Variable
+  @satisfies PPL-SPEC-000018 Dispatches each insertion to the current formatter.
+*/
 std::ostream&
 operator<<(std::ostream& s, const Variable v);
 
 } // namespace IO_Operators
 
 //! Defines a total ordering on variables.
-/*! \relates Variable */
+/*! \relates Variable
+  @satisfies PPL-SPEC-000014 Orders variables by their coordinate identifiers.
+*/
 bool less(Variable v, Variable w);
 
-/*! \relates Variable */
+/*! \relates Variable
+  @satisfies PPL-SPEC-000015 Exchanges the two variable values.
+*/
 void
 swap(Variable& x, Variable& y);
 
@@ -51,6 +57,8 @@ swap(Variable& x, Variable& y);
 
 //! A dimension of the vector space.
 /*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000012 Exposes coordinate values and their implicit value operations.
+
   An object of the class Variable represents a dimension of the space,
   that is one of the Cartesian axes.
   Variables are used as basic blocks in order to build
@@ -63,7 +71,7 @@ swap(Variable& x, Variable& y);
   that of the considered variable; thus, if a variable has index \f$i\f$,
   its space dimension is \f$i+1\f$.
 
-  Note that the ``meaning'' of an object of the class Variable
+  Note that the meaning of an object of the class Variable
   is completely specified by the integer index provided to its
   constructor:
   be careful not to be mislead by C++ language variable names.
@@ -85,53 +93,67 @@ class Parma_Polyhedra_Library::Variable {
 public:
   //! Builds the variable corresponding to the Cartesian axis of index \p i.
   /*!
+    @satisfies PPL-SPEC-000013 Constructs an admitted index or rejects it.
+
     \exception std::length_error
-    Thrown if <CODE>i+1</CODE> exceeds
+    Thrown if \p i is not smaller than
     <CODE>Variable::max_space_dimension()</CODE>.
   */
   explicit Variable(dimension_type i);
 
   //! Returns the index of the Cartesian axis associated to the variable.
+  /*! @satisfies PPL-SPEC-000013 Reports the exact coordinate identifier. */
   dimension_type id() const;
 
   //! Returns the maximum space dimension a Variable can handle.
+  /*! @satisfies PPL-SPEC-000013 Reports the variable space-dimension limit. */
   static dimension_type max_space_dimension();
 
   //! Returns the dimension of the vector space enclosing \p *this.
   /*!
+    @satisfies PPL-SPEC-000013 Reports one more than the coordinate identifier.
+
     The returned value is <CODE>id()+1</CODE>.
   */
   dimension_type space_dimension() const;
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*! @satisfies PPL-SPEC-000016 Reports object size and owned memory. */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*! @satisfies PPL-SPEC-000016 Reports that a variable owns no external storage. */
   memory_size_type external_memory_in_bytes() const;
 
   //! Checks if all the invariants are satisfied.
+  /*! @satisfies PPL-SPEC-000016 Checks the admitted identifier range. */
   bool OK() const;
 
   //! Type of output functions.
   typedef void output_function_type(std::ostream& s, const Variable v);
 
   //! The default output function.
+  /*! @satisfies PPL-SPEC-000018 Prints the alphabetic coordinate name and suffix. */
   static void default_output_function(std::ostream& s, const Variable v);
 
   //! Sets the output function to be used for printing Variable objects.
+  /*! @satisfies PPL-SPEC-000017 Stores the active formatter pointer. */
   static void set_output_function(output_function_type* p);
 
   //! Returns the pointer to the current output function.
+  /*! @satisfies PPL-SPEC-000017 Retrieves the active formatter pointer. */
   static output_function_type* get_output_function();
 
   //! Binary predicate defining the total ordering on variables.
   /*! \ingroup PPL_CXX_interface */
   struct Compare {
     //! Returns <CODE>true</CODE> if and only if \p x comes before \p y.
+    /*! @satisfies PPL-SPEC-000014 Orders variables by their coordinate identifiers. */
     bool operator()(Variable x, Variable y) const;
   };
 
   //! Swaps *this and v.
+  /*! @satisfies PPL-SPEC-000015 Exchanges the two variable values. */
   void m_swap(Variable& v);
 
 private:

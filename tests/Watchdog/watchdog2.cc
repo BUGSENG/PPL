@@ -43,6 +43,7 @@ namespace {
 
 namespace Timer {
 itimerval value = {};
+struct sigaction signal_action = {};
 void (*handler)(int) = nullptr;
 int signum = 0;
 bool fail_get = false;
@@ -186,9 +187,14 @@ int
 action(int signal_number, const struct sigaction* next,
        struct sigaction* previous) {
   if (previous != nullptr)
-    std::memset(previous, 0, sizeof(*previous));
-  signum = signal_number;
-  handler = next->sa_handler;
+    *previous = signal_action;
+  if (next != nullptr) {
+    signal_action = *next;
+    signum = signal_number;
+    handler = next->sa_handler;
+    if (handler == SIG_IGN)
+      queued_signal = false;
+  }
   return 0;
 }
 
@@ -218,6 +224,10 @@ deliver() {
   // sigaction blocks its own signal while the handler is running.
   while (queued_signal && !in_handler && !blocked(signum)) {
     queued_signal = false;
+    if (handler == SIG_IGN)
+      continue;
+    if (handler == SIG_DFL)
+      std::abort();
     const sigset_t previous = blocked_signals;
     sigaddset(&blocked_signals, signum);
     in_handler = true;
@@ -2241,6 +2251,7 @@ retained_masked_and_deferred_chunks_preserve_expiration() {
 int
 main(int argc, char** argv) {
   sigemptyset(&Timer::blocked_signals);
+  sigemptyset(&Timer::signal_action.sa_mask);
   Watchdog::initialize();
   struct Test_Entry {
     const char* name;

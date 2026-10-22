@@ -481,7 +481,8 @@ STATEMENT: >>>
 Printing shall observe a valid map under [LINK: PPL-SPEC-000001] without
 changing its represented mapping. Calls shall require the library and calling
 thread's applicable initialization protocol to have established a valid active
-``Variable`` output function. Callers shall obey the supported thread regime and
+``Variable`` output function under [LINK: PPL-SPEC-000017] and
+[LINK: PPL-SPEC-000033]. Callers shall obey the supported thread regime and
 synchronize changes to the active formatter and access to a shared stream;
 the formatter shall not mutate the printed map during the call.
 

@@ -30,9 +30,14 @@ site: http://bugseng.com/products/ppl/ . */
 #include <exception>
 #include <iostream>
 #include <limits>
+#include <sstream>
+#ifdef PPL_THREAD_SAFE
+#include <future>
+#endif
 #include <type_traits>
 
 using namespace Parma_Polyhedra_Library;
+using namespace Parma_Polyhedra_Library::IO_Operators;
 
 namespace {
 
@@ -396,6 +401,9 @@ zero_dimensional_constants() {
     && grid_empty.OK() && grid_universe.OK();
 }
 
+/*! \brief Checks nested owners preserve initialized numerical models.
+  @verifies PPL-SPEC-000031 Checks first-owner retention through nested destruction.
+*/
 bool
 nested_initializers_preserve_live_models() {
   const Variable A(0), B(1);
@@ -451,6 +459,10 @@ thread_local_variable_name(std::ostream& stream, const Variable variable) {
   stream << "axis" << variable.id();
 }
 
+/*! \brief Checks repeated entry preserves active formatter and numerical state.
+  @verifies PPL-SPEC-000032 Checks repeated library entry does not reset active state.
+  @verifies PPL-SPEC-000033 Checks idempotent thread entry preserves active state.
+*/
 bool
 thread_initialize_preserves_active_thread_state() {
   const unsigned saved_precision = irrational_precision();
@@ -466,6 +478,8 @@ thread_initialize_preserves_active_thread_state() {
   const Coefficient* const zero = identity(Coefficient_zero());
   set_irrational_precision(96);
   Variable::set_output_function(thread_local_variable_name);
+  initialize();
+  initialize();
   thread_initialize();
   thread_initialize();
   const bool retained = irrational_precision() == 96
@@ -477,13 +491,20 @@ thread_initialize_preserves_active_thread_state() {
     && independent_projection_after_initialization();
 }
 
+/*! \brief Checks fresh state and usable models after balanced thread reentry.
+  @verifies PPL-SPEC-000033 Checks reentry establishes default formatter and precision.
+*/
 bool
 balanced_thread_lifetimes_rebuild_independent_models() {
   for (unsigned cycle = 0; cycle != 3; ++cycle) {
     // Each helper destroys all its PPL objects before the next finalization.
+    Variable::set_output_function(thread_local_variable_name);
+    set_irrational_precision(64);
     thread_finalize();
     thread_initialize();
-    if (!coefficient_and_expression_constants()
+    if (Variable::get_output_function() != Variable::default_output_function
+        || irrational_precision() != 128
+        || !coefficient_and_expression_constants()
         || !constraint_and_generator_descriptions()
         || !congruence_and_grid_generator_descriptions()
         || !strict_points_closure_points_and_rays()
@@ -494,11 +515,76 @@ balanced_thread_lifetimes_rebuild_independent_models() {
   return true;
 }
 
+#ifdef PPL_THREAD_SAFE
+void
+worker_variable_name(std::ostream& stream, const Variable variable) {
+  stream << "worker" << variable.id();
+}
+
+/*! \brief Checks explicit worker entry, reentry, exit and state isolation.
+  @verifies PPL-SPEC-000033 Checks manual worker lifetime defaults and isolation.
+  @verifies PPL-SPEC-000034 Checks rounding restoration after manual worker exit.
+*/
+bool
+manual_worker_lifetimes_isolate_state() {
+  const auto saved_output = Variable::get_output_function();
+  const unsigned saved_precision = irrational_precision();
+  Variable::set_output_function(thread_local_variable_name);
+  set_irrational_precision(96);
+  const auto work = [](unsigned precision) {
+    bool ok = true;
+    for (unsigned cycle = 0; cycle != 2; ++cycle) {
+#if PPL_CAN_CONTROL_FPU
+      if (std::fesetround(FE_DOWNWARD) != 0)
+        return false;
+      const int before = std::fegetround();
+#endif
+      thread_initialize();
+      {
+        std::ostringstream output;
+        output << Variable(26);
+        ok = Variable::get_output_function() == Variable::default_output_function
+          && irrational_precision() == 128 && output.str() == "A1"
+          && coefficient_and_expression_constants() && ok;
+#if PPL_CAN_CONTROL_FPU
+        ok = std::fegetround() == FE_UPWARD && ok;
+#endif
+        Variable::set_output_function(worker_variable_name);
+        set_irrational_precision(precision);
+        thread_initialize();
+        thread_initialize();
+        ok = Variable::get_output_function() == worker_variable_name
+          && irrational_precision() == precision && ok;
+      }
+      thread_finalize();
+#if PPL_CAN_CONTROL_FPU
+      ok = std::fegetround() == before && ok;
+#endif
+    }
+    return ok;
+  };
+  auto first = std::async(std::launch::async, work, 64U);
+  auto second = std::async(std::launch::async, work, 80U);
+  const bool first_ok = first.get();
+  const bool second_ok = second.get();
+  const bool isolated = Variable::get_output_function() == thread_local_variable_name
+    && irrational_precision() == 96;
+  Variable::set_output_function(saved_output);
+  set_irrational_precision(saved_precision);
+  return first_ok && second_ok && isolated;
+}
+#endif
+
 struct Test {
   const char* name;
   bool (*run)();
 };
 
+/*! \brief Runs a test in a fresh explicitly owned library lifetime.
+  @verifies PPL-SPEC-000031 Checks balanced complete initialization lifetimes.
+  @verifies PPL-SPEC-000032 Checks explicit acquisition and release without automatic owners.
+  @verifies PPL-SPEC-000033 Checks each fresh lifetime establishes default thread state.
+*/
 bool
 run_lifetime(const Test& test) {
 #if PPL_CAN_CONTROL_FPU
@@ -516,7 +602,8 @@ run_lifetime(const Test& test) {
     }
     else
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
-      ok = test.run();
+      ok = Variable::get_output_function() == Variable::default_output_function
+        && irrational_precision() == 128 && test.run();
   }
   catch (const std::exception& error) {
     std::cerr << test.name << ": " << error.what() << '\n';
@@ -534,15 +621,23 @@ run_lifetime(const Test& test) {
   return ok;
 }
 
+/*! \brief Checks saved rounding, repeated exchanges and final restoration.
+  @verifies PPL-SPEC-000031 Checks nested owners preserve the saved rounding lifetime.
+  @verifies PPL-SPEC-000034 Checks every standard incoming rounding direction.
+*/
 bool
 rounding_lifetimes() {
 #if PPL_CAN_CONTROL_FPU
   const fpu_rounding_direction_type original = fpu_get_rounding_direction();
-  const std::array<Rounding_Dir, 2> modes = {{ROUND_UP, ROUND_DOWN}};
+  const std::array<int, 4> modes = {{FE_TONEAREST, FE_DOWNWARD,
+                                   FE_UPWARD, FE_TOWARDZERO}};
   bool ok = true;
-  for (const Rounding_Dir mode : modes) {
-    const auto initial = round_fpu_dir(mode);
-    fpu_set_rounding_direction(initial);
+  for (const int mode : modes) {
+    if (std::fesetround(mode) != 0) {
+      ok = false;
+      continue;
+    }
+    const auto initial = fpu_get_rounding_direction();
     initialize();
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
     ok = gmp_allocation_counter_is_installed() && !allocation_counting_armed && ok;
@@ -551,11 +646,18 @@ rounding_lifetimes() {
       == round_fpu_dir(ROUND_UP);
     {
       const Init nested;
-      restore_pre_PPL_rounding();
-      ok = ok && fpu_get_rounding_direction() == initial;
-      set_rounding_for_PPL();
-      ok = ok && fpu_get_rounding_direction()
-        == round_fpu_dir(ROUND_UP);
+      for (unsigned exchange = 0; exchange != 3; ++exchange) {
+        restore_pre_PPL_rounding();
+        ok = ok && fpu_get_rounding_direction() == initial;
+        set_rounding_for_PPL();
+        ok = ok && fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP);
+#if PPL_SUPPORTED_DOUBLE
+        volatile double one = 1.0;
+        volatile double half_epsilon = std::numeric_limits<double>::epsilon() / 2;
+        const double rounded_up = one + half_epsilon;
+        ok = rounded_up > 1.0 && ok;
+#endif
+      }
     }
     ok = ok && fpu_get_rounding_direction()
       == round_fpu_dir(ROUND_UP);
@@ -582,7 +684,11 @@ main() {
   install_gmp_allocation_counter();
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   const std::array<Test, 11 + PPL_SUPPORTED_FLOAT + PPL_SUPPORTED_DOUBLE
-                          + PPL_SUPPORTED_LONG_DOUBLE> tests = {{
+                          + PPL_SUPPORTED_LONG_DOUBLE
+#ifdef PPL_THREAD_SAFE
+                          + 1
+#endif
+                          > tests = {{
     {"integer_division_allocations", integer_division_allocations},
     {"native_integer_copy_construction", native_integer_copy_construction},
 #if PPL_SUPPORTED_FLOAT
@@ -615,6 +721,10 @@ main() {
      thread_initialize_preserves_active_thread_state},
     {"balanced_thread_lifetimes_rebuild_independent_models",
      balanced_thread_lifetimes_rebuild_independent_models}
+#ifdef PPL_THREAD_SAFE
+    , {"manual_worker_lifetimes_isolate_state",
+       manual_worker_lifetimes_isolate_state}
+#endif
   }};
   bool ok = true;
   for (const Test& test : tests) {

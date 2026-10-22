@@ -41,6 +41,35 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
+namespace {
+
+// Releases a completed initialization stage unless its lifetime is committed.
+class Initialization_Stage {
+public:
+  Initialization_Stage(void (*initialize)(), void (*finalize)())
+    : finalizer(finalize) {
+    initialize();
+  }
+
+  ~Initialization_Stage() {
+    if (finalizer != nullptr) {
+      finalizer();
+    }
+  }
+
+  void release() {
+    finalizer = nullptr;
+  }
+
+  Initialization_Stage(const Initialization_Stage&) = delete;
+  Initialization_Stage& operator=(const Initialization_Stage&) = delete;
+
+private:
+  void (*finalizer)();
+};
+
+} // namespace
+
 PPL::Init::counter_type PPL::Init::count;
 
 PPL_TLS PPL::fpu_rounding_direction_type
@@ -153,6 +182,11 @@ Parma_Polyhedra_Library_thread_initializer_p;
 
 } // namespace
 
+#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
+void
+rollback_watchdog_initialization() noexcept;
+#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
+
 void
 initialize_aux() {
   if (Parma_Polyhedra_Library_initializer_p == nullptr) {
@@ -188,17 +222,29 @@ thread_finalize_aux() {
 PPL::Init::Init() {
   // Only when the first Init object is constructed...
   if (count++ == 0) {
-    // ... the GMP memory allocation functions are set, ...
-    ppl_set_GMP_memory_allocation_functions();
+    try {
+      // ... the GMP memory allocation functions are set, ...
+      ppl_set_GMP_memory_allocation_functions();
 
 #if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
-    // FIXME: current implementation is not thread-safe.
-    // ... the Watchdog subsystem is initialized, ...
-    Watchdog::Watchdog::initialize();
+      // FIXME: current implementation is not thread-safe.
+      // ... the Watchdog subsystem is initialized, ...
+      Initialization_Stage watchdog(
+        Watchdog::Watchdog::initialize,
+        Implementation::rollback_watchdog_initialization);
 #endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
 
-    // Perform thread-specific initialization.
-    Implementation::thread_initialize_aux();
+      // Perform thread-specific initialization.
+      Implementation::thread_initialize_aux();
+
+#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
+      watchdog.release();
+#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
+    }
+    catch (...) {
+      --count;
+      throw;
+    }
   }
 }
 
@@ -218,45 +264,87 @@ PPL::Init::~Init() {
 }
 
 PPL::Thread_Init::Thread_Init() {
-  // ... the default output function for Variable objects is set, ...
-  Variable::set_output_function(&Variable::default_output_function);
-  // ... the Coefficient constants are initialized, ...
-  Coefficient_constants_initialize();
-  // ... the Linear_Expression class is initialized, ...
-  Linear_Expression::initialize();
-  // ... the Constraint, Generator, Congruence, Grid_Generator,
-  // Constraint_System, Generator_System, Congruence_System,
-  // Grid_Generator_System and Polyhedron classes are initialized, ...
-  Constraint::initialize();
-  Generator::initialize();
-  Congruence::initialize();
-  Grid_Generator::initialize();
-  Constraint_System::initialize();
-  Generator_System::initialize();
-  Congruence_System::initialize();
-  Grid_Generator_System::initialize();
-  Polyhedron::initialize();
+  Variable::output_function_type* const previous_output_function
+    = Variable::get_output_function();
+  const unsigned previous_precision = irrational_precision();
 
 #if PPL_CAN_CONTROL_FPU
+  const fpu_rounding_direction_type previous_saved_rounding_direction
+    = old_rounding_direction;
+  const fpu_rounding_direction_type previous_rounding_direction
+    = fpu_get_rounding_direction();
+  bool rounding_control_started = false;
+#endif // PPL_CAN_CONTROL_FPU
 
-  // ... and the FPU rounding direction is set.
-  fpu_initialize_control_functions();
-  old_rounding_direction = fpu_get_rounding_direction();
-  fpu_set_rounding_direction(round_fpu_dir(ROUND_DIRECT));
+  try {
+    Variable::set_output_function(&Variable::default_output_function);
+
+    // Completed stages unwind in reverse dependency order on failure.
+    Initialization_Stage coefficients(Coefficient_constants_initialize,
+                                      Coefficient_constants_finalize);
+    Initialization_Stage expression(Linear_Expression::initialize,
+                                    Linear_Expression::finalize);
+    Initialization_Stage constraint(Constraint::initialize,
+                                    Constraint::finalize);
+    Initialization_Stage generator(Generator::initialize,
+                                   Generator::finalize);
+    Initialization_Stage congruence(Congruence::initialize,
+                                    Congruence::finalize);
+    Initialization_Stage grid_generator(Grid_Generator::initialize,
+                                        Grid_Generator::finalize);
+    Initialization_Stage constraint_system(Constraint_System::initialize,
+                                           Constraint_System::finalize);
+    Initialization_Stage generator_system(Generator_System::initialize,
+                                          Generator_System::finalize);
+    Initialization_Stage congruence_system(Congruence_System::initialize,
+                                           Congruence_System::finalize);
+    Initialization_Stage grid_generator_system(Grid_Generator_System::initialize,
+                                               Grid_Generator_System::finalize);
+    Initialization_Stage polyhedron(Polyhedron::initialize,
+                                    Polyhedron::finalize);
+
+#if PPL_CAN_CONTROL_FPU
+    rounding_control_started = true;
+    fpu_initialize_control_functions();
+    old_rounding_direction = previous_rounding_direction;
+    fpu_set_rounding_direction(round_fpu_dir(ROUND_DIRECT));
 
 #if defined(PPL_ARM_CAN_CONTROL_FPU) && PPL_ARM_CAN_CONTROL_FPU
-  if (ppl_test_rounding() != 0) {
-    throw std::logic_error("PPL configuration error:"
-                           " PPL_ARM_CAN_CONTROL_FPU evaluates to true,"
-                           " but rounding does not work.");
-  }
+    if (ppl_test_rounding() != 0) {
+      throw std::logic_error("PPL configuration error:"
+                             " PPL_ARM_CAN_CONTROL_FPU evaluates to true,"
+                             " but rounding does not work.");
+    }
 #endif // defined(PPL_ARM_CAN_CONTROL_FPU) && PPL_ARM_CAN_CONTROL_FPU
 
 #endif // PPL_CAN_CONTROL_FPU
 
-  // The default is chosen to have a precision greater than most
-  // precise IEC 559 floating point (112 bits of mantissa).
-  set_irrational_precision(DEFAULT_IRRATIONAL_PRECISION);
+    // The default exceeds the most precise IEC 559 mantissa (112 bits).
+    set_irrational_precision(DEFAULT_IRRATIONAL_PRECISION);
+
+    polyhedron.release();
+    grid_generator_system.release();
+    congruence_system.release();
+    generator_system.release();
+    constraint_system.release();
+    grid_generator.release();
+    congruence.release();
+    generator.release();
+    constraint.release();
+    expression.release();
+    coefficients.release();
+  }
+  catch (...) {
+#if PPL_CAN_CONTROL_FPU
+    if (rounding_control_started) {
+      fpu_set_rounding_direction(previous_rounding_direction);
+    }
+    old_rounding_direction = previous_saved_rounding_direction;
+#endif // PPL_CAN_CONTROL_FPU
+    set_irrational_precision(previous_precision);
+    Variable::set_output_function(previous_output_function);
+    throw;
+  }
 }
 
 PPL::Thread_Init::~Thread_Init() {

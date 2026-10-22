@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "math_utilities_defs.hh"
 
 #include <iostream>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 
@@ -302,12 +303,12 @@ PPL_TLS const PPL::Generator* PPL::Generator::zero_dim_closure_point_p = nullptr
 void
 PPL::Generator::initialize() {
   PPL_ASSERT(zero_dim_point_p == nullptr);
-  zero_dim_point_p
-    = new Generator(point());
-
   PPL_ASSERT(zero_dim_closure_point_p == nullptr);
-  zero_dim_closure_point_p
-    = new Generator(closure_point());
+  std::unique_ptr<const Generator> zero_dim_point(new Generator(point()));
+  std::unique_ptr<const Generator> zero_dim_closure_point(
+    new Generator(closure_point()));
+  zero_dim_point_p = zero_dim_point.release();
+  zero_dim_closure_point_p = zero_dim_closure_point.release();
 }
 
 void

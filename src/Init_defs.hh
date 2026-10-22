@@ -39,6 +39,8 @@ namespace Parma_Polyhedra_Library {
   This is performed automatically at initialization-time.  Calling
   this function is needed only if restore_pre_PPL_rounding() has been
   previously called.
+
+  @satisfies PPL-SPEC-000034 Reestablishes the configured PPL rounding direction.
 */
 void set_rounding_for_PPL();
 
@@ -54,6 +56,8 @@ void set_rounding_for_PPL();
   set_rounding_for_PPL() before using any PPL abstractions based on
   floating point numbers.
   This is performed automatically at finalization-time.
+
+  @satisfies PPL-SPEC-000034 Restores the direction saved for the active thread lifetime.
 */
 void restore_pre_PPL_rounding();
 
@@ -83,10 +87,23 @@ void thread_finalize_aux();
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 class Parma_Polyhedra_Library::Init {
 public:
-  //! Initializes the PPL.
+  /*! \brief Acquires a library initialization owner.
+
+    First-owner construction and last-owner destruction require caller
+    serialization and the same owning thread. Guards must not be copied,
+    moved or assigned.
+
+    @satisfies PPL-SPEC-000031 Acquires shared facilities on the first owner.
+  */
   Init();
 
-  //! Finalizes the PPL.
+  /*! \brief Releases a library initialization owner.
+
+    The last owner requires all dependent object cleanup and other threads'
+    PPL use and thread finalization to have completed.
+
+    @satisfies PPL-SPEC-000031 Retains shared facilities until the last owner exits.
+  */
   ~Init();
 
 private:
@@ -105,10 +122,24 @@ private:
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 class Parma_Polyhedra_Library::Thread_Init {
 public:
-  //! Initializes the PPL thread.
+  /*! \brief Establishes a PPL thread lifetime and its default state.
+
+    A library owner must remain alive. A direct guard requires that this
+    thread has no active PPL thread lifetime; guards must not be copied,
+    moved or assigned.
+
+    @satisfies PPL-SPEC-000033 Establishes thread constants, precision and formatter.
+    @satisfies PPL-SPEC-000034 Saves and establishes the configured rounding direction.
+  */
   Thread_Init();
 
-  //! Finalizes the PPL thread.
+  /*! \brief Ends the PPL thread lifetime on its owning thread.
+
+    All dependent PPL use and required owned-object cleanup must finish first.
+
+    @satisfies PPL-SPEC-000033 Releases thread-owned initialization resources.
+    @satisfies PPL-SPEC-000034 Restores the saved rounding direction.
+  */
   ~Thread_Init();
 
 private:

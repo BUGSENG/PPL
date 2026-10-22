@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "math_utilities_defs.hh"
 
 #include <iostream>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 
@@ -261,20 +262,23 @@ PPL_TLS const PPL::Constraint* PPL::Constraint::epsilon_leq_one_p = nullptr;
 void
 PPL::Constraint::initialize() {
   PPL_ASSERT(zero_dim_false_p == nullptr);
-  zero_dim_false_p
-    = new Constraint(Linear_Expression::zero() == Coefficient_one());
-
   PPL_ASSERT(zero_dim_positivity_p == nullptr);
-  zero_dim_positivity_p
-    = new Constraint(Linear_Expression::zero() <= Coefficient_one());
-
   PPL_ASSERT(epsilon_geq_zero_p == nullptr);
-  epsilon_geq_zero_p
-    = new Constraint(construct_epsilon_geq_zero());
-
   PPL_ASSERT(epsilon_leq_one_p == nullptr);
-  epsilon_leq_one_p
-    = new Constraint(Linear_Expression::zero() < Coefficient_one());
+
+  std::unique_ptr<const Constraint> zero_dim_false(
+    new Constraint(Linear_Expression::zero() == Coefficient_one()));
+  std::unique_ptr<const Constraint> zero_dim_positivity(
+    new Constraint(Linear_Expression::zero() <= Coefficient_one()));
+  std::unique_ptr<const Constraint> epsilon_geq_zero(
+    new Constraint(construct_epsilon_geq_zero()));
+  std::unique_ptr<const Constraint> epsilon_leq_one(
+    new Constraint(Linear_Expression::zero() < Coefficient_one()));
+
+  zero_dim_false_p = zero_dim_false.release();
+  zero_dim_positivity_p = zero_dim_positivity.release();
+  epsilon_geq_zero_p = epsilon_geq_zero.release();
+  epsilon_leq_one_p = epsilon_leq_one.release();
 }
 
 void

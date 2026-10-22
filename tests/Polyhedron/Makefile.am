@@ -156,15 +156,13 @@ topclosed1 \
 topclosure1 \
 unconstrain1 \
 universe1 universe2 \
-variablesset1 \
 watchdog1 \
 weightwatch1 \
 wrap1 wrap2 \
 writeconsys1 \
 writegensys1 \
 writepolyhedron1 writepolyhedron2 \
-writerelation1 \
-writevariable1
+writerelation1
 
 DERIVED_TESTS = \
 nnc_addcongruence1 \
@@ -466,8 +464,6 @@ unconstrain1_SOURCES = unconstrain1.cc
 universe1_SOURCES = universe1.cc
 universe2_SOURCES = universe2.cc
 
-variablesset1_SOURCES = variablesset1.cc
-
 watchdog1_SOURCES = watchdog1.cc
 
 weightwatch1_SOURCES = weightwatch1.cc weightwatch1_handler.cc
@@ -484,8 +480,6 @@ writepolyhedron1_SOURCES = writepolyhedron1.cc
 writepolyhedron2_SOURCES = writepolyhedron2.cc
 
 writerelation1_SOURCES = writerelation1.cc
-
-writevariable1_SOURCES = writevariable1.cc
 
 #
 # Sources and compilation flags for the derived check programs
@@ -756,8 +750,7 @@ densematrix1.dat \
 linearsystem1.dat \
 writegensys1.dat \
 writepolyhedron1.dat \
-writepolyhedron2.dat \
-writevariable1.dat
+writepolyhedron2.dat
 
 $(top_builddir)/utils/libppl_utils.a:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils libppl_utils.a

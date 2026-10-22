@@ -33,7 +33,7 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 namespace {
 
-const char* my_file = "writevariable1.dat";
+const char* my_file = "variable2.dat";
 
 void
 write_variables() {
@@ -63,6 +63,10 @@ my_output_function(std::ostream& s, const Variable v) {
 
 } // namespace
 
+/**
+ * @verifies PPL-SPEC-000017
+ * @verifies PPL-SPEC-000018
+ */
 int
 main() TRY {
   set_handlers();

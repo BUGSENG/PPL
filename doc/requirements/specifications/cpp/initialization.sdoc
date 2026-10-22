@@ -1,0 +1,370 @@
+[DOCUMENT]
+TITLE: C++ library and thread initialization
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000031
+TITLE: Initialization owners and automatic C++ initialization
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The public C++ header shall establish an initialization owner in each
+participating translation unit unless ``PPL_NO_AUTOMATIC_INITIALIZATION`` is
+defined before that translation unit first includes ``<ppl.hh>``. The first
+successfully constructed ``Init`` owner shall establish shared library
+facilities and initialize its calling thread. Additional owners shall retain
+that initialized lifetime without reinitializing its existing thread state.
+Destruction of an owner while another owner remains shall preserve the shared
+facilities. Destruction of the last owner shall finalize the owning thread and
+release shared initialization facilities.
+
+The first-owner construction and last-owner destruction shall be serialized by
+the caller and shall occur on the same thread. All other participating threads
+shall complete their PPL use and thread finalization before last-owner
+destruction. Every PPL object or borrowed view whose validity depends on the
+initialized facilities shall cease to be used, and every required owned-object
+cleanup shall finish, before those facilities are finalized. A later initialized
+lifetime shall not revive objects or views from an earlier lifetime.
+
+Explicit ``Init`` guards shall be used only within this ownership protocol.
+The number of simultaneously live owners shall remain representable by
+``unsigned int``. Callers shall not copy, move or assign ``Init`` or
+``Thread_Init`` guards.
+Automatic initialization shall not by itself initialize worker threads.
+Thread entry and exit shall follow [LINK: PPL-SPEC-000033].
+
+If first-owner construction reports a supported recoverable exception, it
+shall release resources acquired for the failed construction, restore the
+preceding variable formatter, irrational precision and rounding state, and leave
+no initialization owner contributed by the failed construction. If setup
+replaced a signal handler, failure shall restore its preceding action without
+discarding the caller's pending notifications or changing the caller's timer.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``. Initialization-owner declarations:
+
+.. code-block:: cpp
+
+   namespace Parma_Polyhedra_Library {
+     class Init {
+     public:
+       Init();
+       ~Init();
+     };
+   }
+
+The header-selection macro is ``PPL_NO_AUTOMATIC_INITIALIZATION``; it shall be
+selected consistently across participating C++ client translation units before
+their first public-header inclusion.
+<<<
+RATIONALE: >>>
+Translation-unit ownership keeps initialized facilities available during
+static and automatic object lifetimes. First/last-owner and thread-exit
+conditions make the ownership boundary and its synchronization explicit.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compile and run a public-header client with initialized objects in more than
+one translation unit, including their static construction and destruction.
+Exercise nested explicit owners and confirm that destroying an inner owner
+preserves live models, formatter selection and rounding state. Exercise repeated
+whole-library lifetimes after all dependent objects have been destroyed.
+Inspect first/last-owner transitions and configuration-dependent ownership.
+Inject supported construction failures and check acquired-resource cleanup,
+formatter, precision and rounding restoration, and absence of an owner from a
+failed construction. Check restoration of a preceding signal action and
+preservation of caller-owned timer state and pending notifications on failure.
+Review guard noncopying and serialized first/last-owner prerequisites.
+<<<
+SOURCE: >>>
+``src/initializer.hh``: per-translation-unit automatic owner.
+``src/Init_defs.hh`` and ``src/Init.cc``: initialization-owner lifetime.
+``tests/initialization1.cc``: nested owners and repeated explicit lifetimes.
+``tests/initialization2.cc`` and ``tests/initialization2_aux.cc``: automatic
+initialization across translation units.
+``tests/initialization3.cc``: first-owner failure, resource cleanup and retry.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000131
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000032
+TITLE: Explicit whole-library initialization and finalization
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+When automatic initialization is disabled by
+``PPL_NO_AUTOMATIC_INITIALIZATION`` before public-header inclusion,
+``initialize()`` shall acquire one library initialization owner on its first
+successful call without an existing explicit owner. Repeated calls while that
+owner exists shall preserve it and its active thread state, rather than acquire
+additional owners or reset the formatter, numerical constants or precision.
+``finalize()`` shall release that explicit owner. A call to ``finalize()`` shall
+require an existing explicit owner; a sequence of repeated ``initialize()``
+calls shall require only one matching ``finalize()``.
+
+The explicit owner shall obey the first/last-owner, dependent-object cleanup
+and same-thread conditions of [LINK: PPL-SPEC-000031]. After successful
+``finalize()``, a later ``initialize()`` shall establish a fresh initialized
+lifetime. Supported recoverable failure in ``initialize()`` shall release
+resources acquired for the failed owner and shall permit a later call to
+attempt initialization afresh.
+
+When the header provides automatic initialization, ``initialize()``,
+``finalize()``, ``thread_initialize()`` and ``thread_finalize()`` shall be
+no-ops; the automatic owner and explicit ``Thread_Init`` guards shall govern
+those lifetimes instead.
+<<<
+INTERFACE: >>>
+Public whole-library entry points:
+
+.. code-block:: cpp
+
+   namespace Parma_Polyhedra_Library {
+     void initialize();
+     void finalize();
+   }
+
+Their definitions are selected by the public-header initialization macro as
+described in [LINK: PPL-SPEC-000031].
+<<<
+RATIONALE: >>>
+An explicit initialization mode supports applications and bindings that own
+the library lifetime themselves. Idempotent entry and a single release avoid
+interpreting repeated requests as additional independent ownership.
+<<<
+VERIFICATION_CRITERIA: >>>
+Build a client with automatic initialization disabled and no automatically
+initializing helper translation unit. Check repeated initialization while a
+custom formatter, precision and live numerical models are present; confirm that
+one finalization ends that owned lifetime. Repeat balanced lifetimes and check
+fresh default state. Inject a first-owner allocation failure and confirm that
+a later initialization establishes usable state. In a separate automatically
+initialized client, call all four entry points while models and a custom
+formatter are live and confirm that they do not alter the active lifetime.
+<<<
+SOURCE: >>>
+``src/initializer.hh``: public entry points and macro-dependent no-ops.
+``src/Init.cc``: explicit-owner acquisition and release.
+``tests/initialization1.cc``: explicit initialization and repeated lifetimes.
+``tests/initialization2.cc``: automatic-mode no-op entry points.
+``tests/initialization3.cc``: explicit acquisition failure and successful retry.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000131
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000033
+TITLE: Thread initialization, default state and finalization
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+While a library initialization owner remains alive, each additional thread
+using PPL thread-specific facilities shall establish exactly one active thread
+initialization lifetime before those facilities are used. A directly
+constructed ``Thread_Init`` guard shall establish that lifetime and shall
+finalize it when the guard is destroyed on the same thread. A direct guard
+shall not overlap an already active PPL thread-initialization lifetime on that
+thread and shall not be copied, moved or assigned.
+
+In a client compiled with automatic initialization disabled,
+``thread_initialize()`` shall establish a thread lifetime if none is owned by
+that entry protocol. Repeated calls while that protocol owns an active lifetime
+shall preserve its constants, precision and formatter. ``thread_finalize()``
+shall require and end that protocol-owned active lifetime. Direct guards and
+these entry points shall not be mixed for the same active lifetime. The thread
+initialized by the first library owner shall have an active protocol-owned
+thread lifetime when last-owner destruction begins.
+
+Successful thread initialization shall establish the numerical constants used
+by expressions, constraints, congruences, generators, their systems and
+polyhedra, set ``irrational_precision()`` to ``128``, and select
+``Variable::default_output_function`` as the active variable formatter, as
+specified by [LINK: PPL-SPEC-000017]. When configured rounding control is
+available, it shall save and replace the calling thread's rounding direction as
+specified by [LINK: PPL-SPEC-000034]. In a thread-safe configuration these states
+shall belong to the calling thread and shall be isolated from the corresponding
+state of other initialized threads. In a configuration without thread support,
+clients shall use one initialized thread and shall not create overlapping
+thread-initialization lifetimes.
+
+Before finalization, all PPL use and required owned-object cleanup depending on
+that thread's initialized state shall finish. Finalization shall release the
+thread-owned initialization resources and restore its saved rounding direction
+when rounding control is configured. Reentry after completed finalization shall
+establish fresh default state; it shall not revive earlier objects or views.
+If thread construction reports a supported recoverable exception, resources
+acquired for the incomplete lifetime shall be released, and the preceding
+variable formatter, irrational precision and rounding state shall be restored.
+<<<
+INTERFACE: >>>
+Public thread-lifetime declarations:
+
+.. code-block:: cpp
+
+   namespace Parma_Polyhedra_Library {
+     class Thread_Init {
+     public:
+       Thread_Init();
+       ~Thread_Init();
+     };
+     void thread_initialize();
+     void thread_finalize();
+   }
+
+The entry-point functions act only when automatic initialization was disabled
+before public-header inclusion. ``Thread_Init`` guards also support worker entry
+in automatically initialized C++ clients.
+<<<
+RATIONALE: >>>
+Constants, formatter callbacks, irrational precision and saved rounding state
+must have an explicit thread lifetime. Idempotent entry preserves active state;
+reentry after cleanup deliberately establishes a new default state.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check usable numerical constants and representative expressions and domains
+within explicitly initialized thread lifetimes. Set a custom formatter and
+precision, repeat thread entry, and confirm that active state is unchanged.
+Finalize after destroying dependent objects, reenter, and confirm the default
+formatter and precision. In thread-safe configurations run two initialized
+workers while preserving distinct caller and worker state; check rounding
+restoration on worker exit and caller-state isolation. Exercise both direct
+guards and the manual entry protocol in their supported contexts. Review
+partial-construction cleanup with injected failures and object cleanup before
+thread and whole-library finalization.
+<<<
+SOURCE: >>>
+``src/Init_defs.hh`` and ``src/Init.cc``: ``Thread_Init`` and initialized state.
+``src/initializer.hh``: manual thread entry and exit.
+``src/thread_safe.hh``: configuration-dependent thread-local storage.
+``tests/initialization1.cc``: manual thread entry, reentry and worker isolation.
+``tests/initialization2.cc``: direct worker guard within an automatic lifetime.
+``tests/initialization3.cc``: manual and direct thread-entry failure and retry.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000131
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000034
+TITLE: Rounding-state exchange during an initialized thread lifetime
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+On a configured platform with floating-point rounding control, successful
+thread initialization shall save the calling thread's preceding rounding
+direction and establish upward rounding, the direction used for
+``ROUND_DIRECT`` computations. During that active thread lifetime,
+``restore_pre_PPL_rounding()`` shall restore the direction saved at thread
+initialization, and ``set_rounding_for_PPL()`` shall reestablish upward rounding.
+Repeated calls shall not replace the saved preceding direction. Normal thread
+finalization shall restore that saved direction.
+
+Each exchange shall affect only the calling thread's rounding direction in a
+thread-safe configuration. The caller shall invoke these functions within a
+valid initialized thread lifetime and shall call ``set_rounding_for_PPL()``
+before resuming PPL computations that require its rounding state after the
+preceding state has been restored or the client has otherwise changed rounding.
+The exchange shall not promise preservation or restoration of unrelated
+floating-point status flags, trap masks or other environment state.
+
+When the selected configuration has no floating-point rounding control,
+``set_rounding_for_PPL()`` and ``restore_pre_PPL_rounding()`` shall perform no
+rounding-state operation. Their presence shall not make an unsupported
+floating-point computation supported.
+<<<
+INTERFACE: >>>
+Public rounding exchange declarations:
+
+.. code-block:: cpp
+
+   namespace Parma_Polyhedra_Library {
+     void set_rounding_for_PPL();
+     void restore_pre_PPL_rounding();
+   }
+
+Availability of platform rounding control is selected by the configured
+``PPL_CAN_CONTROL_FPU`` value.
+<<<
+RATIONALE: >>>
+A client may need its own rounding direction between PPL computations.
+Saving once per thread lifetime gives restoration a stable meaning across
+repeated exchanges.
+<<<
+VERIFICATION_CRITERIA: >>>
+For every supported incoming rounding direction, initialize the thread,
+check upward rounding and a representative upward-rounded computation, exchange
+to the saved direction and back repeatedly, and confirm restoration after
+finalization. Include nested library owners to ensure that they do not replace
+the saved direction. In a thread-safe configuration check worker restoration
+and isolation from the calling thread. Compile and inspect the no-control
+configuration so that no unsupported rounding-control operation is introduced.
+Keep rounding direction checks distinct from claims about the complete
+floating-point environment.
+<<<
+SOURCE: >>>
+``src/Init_defs.hh`` and ``src/Init_inlines.hh``: rounding-exchange interface.
+``src/Init.cc``: saving, establishing and restoring thread rounding direction.
+``tests/initialization1.cc``: repeated lifetimes and direction exchanges.
+``tests/initialization2.cc``: restoration by a direct worker guard.
+``tests/initialization3.cc``: restoration after failed thread construction.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000132
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies

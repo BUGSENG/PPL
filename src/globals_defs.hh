@@ -104,6 +104,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 //! Returns a value that does not designate a valid dimension.
+/*! @satisfies PPL-SPEC-000011 Returns the reserved maximum index value. */
 dimension_type
 not_a_dimension();
 

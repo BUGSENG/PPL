@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 #ifndef PPL_NO_AUTOMATIC_INITIALIZATION
 
+/*! \brief Keeps this translation unit's automatic library owner alive.
+  @satisfies PPL-SPEC-000031 Provides automatic public-header initialization.
+*/
 static Parma_Polyhedra_Library::Init Parma_Polyhedra_Library_initializer;
 
 #else
@@ -48,7 +51,14 @@ void thread_finalize_aux();
 
 namespace Parma_Polyhedra_Library {
 
-//! Initializes the library.
+/*! \brief Acquires the explicit library initialization owner.
+
+  Repeated calls preserve an existing explicit owner and its thread state.
+  This entry point is a no-op when the public header provides automatic
+  initialization.
+
+  @satisfies PPL-SPEC-000032 Implements the configured initialization protocol.
+*/
 inline void
 initialize() {
 #ifdef PPL_NO_AUTOMATIC_INITIALIZATION
@@ -56,7 +66,14 @@ initialize() {
 #endif
 }
 
-//! Finalizes the library.
+/*! \brief Releases the explicit library initialization owner.
+
+  Manual mode requires an existing explicit owner and completed dependent cleanup.
+  This entry point is a no-op when the public header provides automatic
+  initialization.
+
+  @satisfies PPL-SPEC-000032 Implements the configured initialization protocol.
+*/
 inline void
 finalize() {
 #ifdef PPL_NO_AUTOMATIC_INITIALIZATION
@@ -64,7 +81,15 @@ finalize() {
 #endif
 }
 
-//! Initializes a thread using the library.
+/*! \brief Establishes the explicit thread initialization lifetime.
+
+  Repeated calls preserve an existing protocol-owned active thread lifetime.
+  This entry point is a no-op when the public header provides automatic
+  initialization.
+
+  @satisfies PPL-SPEC-000033 Implements the configured initialization protocol.
+  @satisfies PPL-SPEC-000032 Provides a no-op in automatic initialization mode.
+*/
 inline void
 thread_initialize() {
 #ifdef PPL_NO_AUTOMATIC_INITIALIZATION
@@ -72,7 +97,15 @@ thread_initialize() {
 #endif
 }
 
-//! Finalizes a thread using the library.
+/*! \brief Ends the explicit thread initialization lifetime.
+
+  Manual mode requires an active protocol-owned thread lifetime and completed dependent cleanup.
+  This entry point is a no-op when the public header provides automatic
+  initialization.
+
+  @satisfies PPL-SPEC-000033 Implements the configured initialization protocol.
+  @satisfies PPL-SPEC-000032 Provides a no-op in automatic initialization mode.
+*/
 inline void
 thread_finalize() {
 #ifdef PPL_NO_AUTOMATIC_INITIALIZATION

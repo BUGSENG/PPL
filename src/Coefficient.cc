@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
 #include "Coefficient_defs.hh"
+#include <memory>
 
 namespace Parma_Polyhedra_Library {
 
@@ -41,10 +42,11 @@ PPL_TLS constinit const Coefficient* Coefficient_one_p = nullptr;
 void
 Coefficient_constants_initialize() {
   PPL_ASSERT(Coefficient_zero_p == nullptr);
-  Coefficient_zero_p = new Coefficient(0);
-
   PPL_ASSERT(Coefficient_one_p == nullptr);
-  Coefficient_one_p = new Coefficient(1);
+  std::unique_ptr<const Coefficient> zero(new Coefficient(0));
+  std::unique_ptr<const Coefficient> one(new Coefficient(1));
+  Coefficient_zero_p = zero.release();
+  Coefficient_one_p = one.release();
 }
 
 void
