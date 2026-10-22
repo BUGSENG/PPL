@@ -56,6 +56,24 @@ summary of all the available configuration options, run the command
 The PPL-specific aspects of the configuration, compilation and
 installation process are discussed in the following sections.
 
+Browsable requirements are built automatically when StrictDoc version 0.30.3
+or later is available.  Configure searches PATH; to use an executable outside
+PATH, specify its path with
+
+  --with-strictdoc=/full/path/to/strictdoc
+
+The STRICTDOC environment variable can also select the executable.  If the
+tool is missing, too old or unusable, configure warns and the library build
+continues without requirements HTML.  Explicit --without-strictdoc disables
+this optional output.  The --disable-documentation option suppresses its
+automatic generation; with a suitable tool, an explicit
+
+  make -C doc/requirements html
+
+still exports the requirements.  The entry point is
+doc/requirements/export/html/index.html in the build directory.  A normal
+make clean removes the generated requirements output and caches.
+
 
 2. Using the Right Version of GMP
 ---------------------------------

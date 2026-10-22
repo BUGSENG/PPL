@@ -19,20 +19,37 @@ Language and coding baselines are defined in
 
 ## Export
 
+With StrictDoc 0.30.3 or later available, the Autotools build exports the
+requirements during `make`. The browsable entry point is
+`doc/requirements/export/html/index.html` in the build tree. Configure searches
+`PATH`; select another executable with:
+
+```sh
+/path/to/ppl/configure --with-strictdoc=/path/to/venv/bin/strictdoc
+```
+
+An absent, outdated or unusable StrictDoc disables this optional output with a
+warning. `--disable-documentation` suppresses automatic export; an explicit
+`make -C doc/requirements html` exports it when a suitable StrictDoc was found.
+`make clean` removes the generated output. All requirements sources are included
+in source distributions independently of tool availability.
+
 Documentation tool versions checked on 2026-10-21:
 
 - [StrictDoc 0.30.3](https://pypi.org/project/strictdoc/)
 - [Doxygen 1.18.0](https://www.doxygen.nl/download.html)
 
-From this directory, with StrictDoc in a separate Python environment:
+For a standalone export from this directory, with StrictDoc in a separate
+Python environment:
 
 ```sh
 strictdoc export . --output-dir /tmp/ppl-requirements-preview --formats html
 ```
 
-Keep generated output outside the source checkout. The export checks structure
-and links; apply the [validation rules](model/validation-rules.sdoc) for the
-semantic and editorial checks.
+Use an out-of-tree build or a separate standalone output directory to keep
+generated files outside the source checkout. The export checks structure and
+links; apply the [validation rules](model/validation-rules.sdoc) for the semantic
+and editorial checks.
 
 ## References
 

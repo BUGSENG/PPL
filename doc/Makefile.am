@@ -28,6 +28,8 @@ txtdir = $(docdir)
 
 DOXYGEN = doxygen
 
+SUBDIRS = requirements
+
 PDF_LICENSES = \
 agpl.pdf \
 gpl.pdf \
@@ -569,7 +571,8 @@ ppl-config.1
 
 ##### Build Targets #####
 
-# Do nothing by default.
+# Core and interface manuals are built by the explicit targets below.
+# The requirements subdirectory builds its optional HTML during make all.
 all:
 
 user-html: \
