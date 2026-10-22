@@ -83,6 +83,10 @@ specifications/cpp/relation-values.sdoc \
 specifications/cpp/floating-residues.sdoc \
 specifications/cpp/swapping-sort.sdoc \
 specifications/cpp/scalar-products.sdoc \
+specifications/cpp/swapping-vectors.sdoc \
+specifications/cpp/unbounded-integer-arithmetic.sdoc \
+specifications/cpp/unbounded-integer-functions.sdoc \
+specifications/cpp/floating-accumulation.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

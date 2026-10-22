@@ -556,6 +556,58 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000566 | Topology-selected scalar-product sign objects |
 | PPL-SPEC-000567 | Expression coefficient-range scalar products |
 
+## Internal swapping-vector row storage
+
+[Internal swapping-vector row storage](cpp/swapping-vectors.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000581 | Owned element sequence and valid swapping-vector use |
+| PPL-SPEC-000582 | Empty, default-element and fill construction |
+| PPL-SPEC-000583 | Implicit copies, moves and destruction preserve element ownership |
+| PPL-SPEC-000584 | Size, capacity, borrowed elements and iterator range |
+| PPL-SPEC-000585 | Reservation relocates by element swaps and preserves the sequence |
+| PPL-SPEC-000586 | Resizing retains the prefix and initializes added elements |
+| PPL-SPEC-000587 | Appending copies the argument value and popping removes the suffix |
+| PPL-SPEC-000588 | Single-element erase preserves survivor order and ownership |
+| PPL-SPEC-000589 | Range erase preserves the ordered complement |
+| PPL-SPEC-000590 | Clearing retains capacity and swaps exchange complete owners |
+| PPL-SPEC-000591 | Allocated-memory accounting includes spare slots and live payloads |
+| PPL-SPEC-000592 | Recoverable element-construction failures preserve surviving owners |
+
+## C++ unbounded integer named arithmetic
+
+[C++ unbounded integer named arithmetic](cpp/unbounded-integer-arithmetic.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000511 | Exact named arithmetic on unbounded integer storage |
+| PPL-SPEC-000512 | Exact unbounded integer product accumulation |
+| PPL-SPEC-000513 | Directed unbounded integer division and explicit delegated convention |
+| PPL-SPEC-000514 | Exact truncated unbounded integer quotient and remainder |
+| PPL-SPEC-000515 | Unbounded integer arithmetic with powers of two |
+| PPL-SPEC-000516 | Exact centered and nonnegative unbounded integer residues |
+
+## C++ unbounded integer divisors and square roots
+
+[C++ unbounded integer divisors and square roots](cpp/unbounded-integer-functions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000517 | Exact unbounded integer greatest common divisor and least common multiple |
+| PPL-SPEC-000518 | Exact unbounded integer Bezout coefficients |
+| PPL-SPEC-000519 | Directed unbounded integer square roots |
+
+## C++ finite native floating product accumulation
+
+[C++ finite native floating product accumulation](cpp/floating-accumulation.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000521 | Finite native floating addition of an accumulated product |
+| PPL-SPEC-000522 | Finite native floating subtraction of an accumulated product |
+| PPL-SPEC-000523 | Configured native accumulation precision and truthful result relations |
+
 ## Code and test traceability
 
 Use `@satisfies PPL-SPEC-...` in canonical class or member documentation and
@@ -602,6 +654,13 @@ Native scalar conversions to floating point are checked by
 checked by `tests/floatingarithmeticspec1.cc`. Native and rational square roots
 and rational precision selection are checked by `tests/squarerootspec1.cc`;
 native power-of-two operations are checked by `tests/floatingdyadicspec1.cc`.
+Unbounded named integer arithmetic and functions are checked by
+`tests/unboundedintegerarithmeticspec1.cc` and
+`tests/unboundedintegerfunctionspec1.cc` without initialization. Native
+floating product accumulation is checked by `tests/floatingaccumulationspec1.cc`.
+Swapping-vector ownership, resizing and erasure are checked without
+initialization by `tests/swappingvectorspec1.cc` and by the existing
+`tests/swappingvectorerase1.cc`.
 Native integer quotient, remainder and modular residues are checked by
 `tests/floatingresiduesspec1.cc`. Indirect sorting is checked without
 initialization by `tests/swappingsortspec1.cc`. Augmented scalar products
@@ -675,7 +734,10 @@ from the annotations. Requirement definitions remain in StrictDoc.
    Retain the project's documentation groups and referenced manual sections.
    Match preprocessing to the
    documented configuration, including `PPL_THREAD_SAFE` for thread-safe builds
-   and the selected assertion regime, then run Doxygen.
+   and the selected assertion regime. Match `PPL_HAVE_DECL_FMA*` and
+   `FP_FAST_FMA*` to the selected native accumulation path; inspect both the
+   fast fused and fallback variants when publishing those contracts. Then run
+   Doxygen.
 
 Doxygen appends the UID fragment and links to StrictDoc's
 `index.html#PPL-SPEC-...` resolver, so moving a specification does not change

@@ -70,6 +70,71 @@ bool rational_arithmetic() {
     && half == mpq_class(1, 2) && third == mpq_class(1, 3);
 }
 
+/*! @verifies PPL-SPEC-000502 Checks an installed exact rational square root.
+    @verifies PPL-SPEC-000503 Checks installed precision selection and restoration without explicit initialization.
+*/
+bool rational_square_root() {
+  const unsigned old = PPL::irrational_precision();
+  PPL::set_irrational_precision(4);
+  mpq_class root;
+  const bool ok = PPL::irrational_precision() == 4
+    && PPL::sqrt_assign_r(root, mpq_class(4),
+         PPL::ROUND_DOWN | PPL::ROUND_STRICT_RELATION) == PPL::V_EQ
+    && root == 2;
+  PPL::set_irrational_precision(old);
+  return ok && PPL::irrational_precision() == old;
+}
+
+/*! @verifies PPL-SPEC-000511 Checks installed unbounded named arithmetic.
+    @verifies PPL-SPEC-000512 Checks installed unbounded accumulation.
+    @verifies PPL-SPEC-000513 Checks installed directed unbounded division.
+    @verifies PPL-SPEC-000514 Checks installed truncated quotient and remainder.
+    @verifies PPL-SPEC-000515 Checks installed exact dyadic scaling and directed dyadic division.
+    @verifies PPL-SPEC-000516 Checks installed centered and nonnegative integer residues.
+*/
+bool unbounded_arithmetic() {
+  const mpz_class x(7), y(2), negative(-7);
+  mpz_class value;
+  return PPL::add_assign_r(value, x, y, PPL::ROUND_IGNORE) == PPL::V_EQ
+    && value == 9
+    && PPL::add_mul_assign_r(value, x, y, PPL::ROUND_IGNORE) == PPL::V_EQ
+    && value == 23
+    && PPL::div_assign_r(value, x, y,
+         PPL::ROUND_DOWN | PPL::ROUND_STRICT_RELATION) == PPL::V_GT
+    && value == 3
+    && PPL::idiv_assign_r(value, x, y, PPL::ROUND_IGNORE) == PPL::V_EQ
+    && value == 3
+    && PPL::rem_assign_r(value, x, y, PPL::ROUND_IGNORE) == PPL::V_EQ
+    && value == 1
+    && PPL::mul_2exp_assign_r(value, x, 4, PPL::ROUND_IGNORE) == PPL::V_EQ
+    && value == 112
+    && PPL::div_2exp_assign_r(value, x, 1,
+         PPL::ROUND_DOWN | PPL::ROUND_STRICT_RELATION) == PPL::V_GT
+    && value == 3
+    && PPL::smod_2exp_assign_r(value, x, 2, PPL::ROUND_IGNORE) == PPL::V_EQ
+    && value == -1
+    && PPL::umod_2exp_assign_r(value, negative, 2, PPL::ROUND_IGNORE) == PPL::V_EQ
+    && value == 1 && x == 7 && y == 2;
+}
+
+/*! @verifies PPL-SPEC-000517 Checks installed unbounded gcd and lcm.
+    @verifies PPL-SPEC-000518 Checks an installed extended-gcd identity.
+    @verifies PPL-SPEC-000519 Checks an installed exact directed integer root.
+*/
+bool unbounded_functions() {
+  const mpz_class x(7), y(2);
+  mpz_class value, g, left, right;
+  return PPL::gcd_assign_r(value, x, y, PPL::ROUND_IGNORE) == PPL::V_EQ
+    && value == 1
+    && PPL::lcm_assign_r(value, x, y, PPL::ROUND_IGNORE) == PPL::V_EQ
+    && value == 14
+    && PPL::gcdext_assign_r(g, left, right, x, y, PPL::ROUND_IGNORE) == PPL::V_EQ
+    && g == 1 && left*x + right*y == g
+    && PPL::sqrt_assign_r(value, mpz_class(9),
+         PPL::ROUND_DOWN | PPL::ROUND_STRICT_RELATION) == PPL::V_EQ
+    && value == 3 && x == 7 && y == 2;
+}
+
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 /*! @verifies PPL-SPEC-000201 Checks installed exact rational-to-native floating assignment.
     @verifies PPL-SPEC-000202 Checks an installed exact finite directed bound.
@@ -83,6 +148,16 @@ bool rational_arithmetic() {
     @verifies PPL-SPEC-000482 Checks installed finite multiplication.
     @verifies PPL-SPEC-000483 Checks installed finite division by a nonzero source.
     @verifies PPL-SPEC-000484 Checks delegated exact-value payloads and lazy result codes.
+    @verifies PPL-SPEC-000501 Checks an installed exact native square root.
+    @verifies PPL-SPEC-000504 Checks installed native power-of-two addition.
+    @verifies PPL-SPEC-000505 Checks installed native power-of-two scaling.
+    @verifies PPL-SPEC-000506 Checks an installed exact integer quotient.
+    @verifies PPL-SPEC-000507 Checks an installed exact truncating remainder.
+    @verifies PPL-SPEC-000508 Checks installed centered native residues.
+    @verifies PPL-SPEC-000509 Checks installed nonnegative native residues.
+    @verifies PPL-SPEC-000521 Checks an installed native product accumulation.
+    @verifies PPL-SPEC-000522 Checks installed native product subtraction.
+    @verifies PPL-SPEC-000523 Checks delegated accumulation status and exact stored values.
 */
 template <typename F>
 bool floating_interfaces() {
@@ -109,6 +184,25 @@ bool floating_interfaces() {
       || PPL::div_assign_r(value, value, F(4), PPL::ROUND_IGNORE) != PPL::V_LGE
       || value != F(1.5))
     return false;
+  if (PPL::sqrt_assign_r(value, F(4), PPL::ROUND_IGNORE) != PPL::V_LGE
+      || value != F(2)
+      || PPL::add_2exp_assign_r(value, value, 3, PPL::ROUND_IGNORE) != PPL::V_LGE
+      || value != F(10)
+      || PPL::mul_2exp_assign_r(value, value, 2, PPL::ROUND_IGNORE) != PPL::V_LGE
+      || value != F(40)
+      || PPL::add_mul_assign_r(value, F(2), F(3), PPL::ROUND_IGNORE) != PPL::V_LGE
+      || value != F(46)
+      || PPL::sub_mul_assign_r(value, F(2), F(3), PPL::ROUND_IGNORE) != PPL::V_LGE
+      || value != F(40)
+      || PPL::idiv_assign_r(value, F(8), F(2), PPL::ROUND_IGNORE) != PPL::V_EQ
+      || value != F(4)
+      || PPL::rem_assign_r(value, F(7), F(2), PPL::ROUND_IGNORE) != PPL::V_EQ
+      || value != F(1)
+      || PPL::smod_2exp_assign_r(value, F(7), 2, PPL::ROUND_IGNORE) != PPL::V_LGE
+      || value != F(-1)
+      || PPL::umod_2exp_assign_r(value, F(7), 2, PPL::ROUND_IGNORE) != PPL::V_EQ
+      || value != F(3))
+    return false;
   const PPL::Plus_Infinity plus;
   return PPL::assign_r(checked, plus, PPL::ROUND_DOWN) == PPL::V_EQ_PLUS_INFINITY
     && PPL::is_plus_infinity(checked) && !PPL::is_minus_infinity(checked)
@@ -121,7 +215,8 @@ bool floating_interfaces() {
 } // namespace
 
 int main() {
-  bool result = protocols() && integral_conversions() && rational_arithmetic();
+  bool result = protocols() && integral_conversions() && rational_arithmetic()
+    && rational_square_root() && unbounded_arithmetic() && unbounded_functions();
 #if PPL_SUPPORTED_FLOAT
   result = result && floating_interfaces<float>();
 #endif

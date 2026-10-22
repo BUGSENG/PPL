@@ -514,18 +514,24 @@ typename Enable_If<Is_Native_Or_Checked<To>::value \
     @satisfies PPL-SPEC-000345 Delegates native floating-point narrowing.
     @satisfies PPL-SPEC-000346 Converts finite native values at floating range limits. */
 PPL_DECLARE_FUNC1_A(assign_r)
-/*! @satisfies PPL-SPEC-000325 Assigns the exact finite native floor value. */
+/*! @satisfies PPL-SPEC-000325 Assigns the exact finite native floor value.
+    @satisfies PPL-SPEC-000511 Preserves an unbounded integral floor value. */
 PPL_DECLARE_FUNC1_A(floor_assign_r)
-/*! @satisfies PPL-SPEC-000325 Assigns the exact finite native ceiling value. */
+/*! @satisfies PPL-SPEC-000325 Assigns the exact finite native ceiling value.
+    @satisfies PPL-SPEC-000511 Preserves an unbounded integral ceiling value. */
 PPL_DECLARE_FUNC1_A(ceil_assign_r)
-/*! @satisfies PPL-SPEC-000325 Assigns exact finite native truncation. */
+/*! @satisfies PPL-SPEC-000325 Assigns exact finite native truncation.
+    @satisfies PPL-SPEC-000511 Preserves an unbounded integral truncation value. */
 PPL_DECLARE_FUNC1_A(trunc_assign_r)
-/*! @satisfies PPL-SPEC-000326 Assigns exact finite native negation. */
+/*! @satisfies PPL-SPEC-000326 Assigns exact finite native negation.
+    @satisfies PPL-SPEC-000511 Assigns exact unbounded integer negation. */
 PPL_DECLARE_FUNC1_A(neg_assign_r)
-/*! @satisfies PPL-SPEC-000326 Assigns the exact finite native absolute value. */
+/*! @satisfies PPL-SPEC-000326 Assigns the exact finite native absolute value.
+    @satisfies PPL-SPEC-000511 Assigns exact unbounded integer absolute value. */
 PPL_DECLARE_FUNC1_A(abs_assign_r)
 /*! @satisfies PPL-SPEC-000501 Assigns a rounded nonnegative native square root.
-    @satisfies PPL-SPEC-000502 Assigns a rational precision-grid square-root bound. */
+    @satisfies PPL-SPEC-000502 Assigns a rational precision-grid square-root bound.
+    @satisfies PPL-SPEC-000519 Assigns a directed unbounded integer root. */
 PPL_DECLARE_FUNC1_A(sqrt_assign_r)
 
 #undef PPL_DECLARE_FUNC1_A
@@ -537,17 +543,23 @@ typename Enable_If<Is_Native_Or_Checked<To>::value \
                    Result>::type \
  PPL_U(name)(To& to, const From& x, unsigned int exp, Rounding_Dir dir);
 
-/*! @satisfies PPL-SPEC-000504 Adds an exact native power of two. */
+/*! @satisfies PPL-SPEC-000504 Adds an exact native power of two.
+    @satisfies PPL-SPEC-000515 Adds an unbounded integer power of two. */
 PPL_DECLARE_FUNC1_B(add_2exp_assign_r)
-/*! @satisfies PPL-SPEC-000504 Subtracts an exact native power of two. */
+/*! @satisfies PPL-SPEC-000504 Subtracts an exact native power of two.
+    @satisfies PPL-SPEC-000515 Subtracts an unbounded integer power of two. */
 PPL_DECLARE_FUNC1_B(sub_2exp_assign_r)
-/*! @satisfies PPL-SPEC-000505 Scales by an exact native power of two. */
+/*! @satisfies PPL-SPEC-000505 Scales by an exact native power of two.
+    @satisfies PPL-SPEC-000515 Scales an unbounded integer exactly. */
 PPL_DECLARE_FUNC1_B(mul_2exp_assign_r)
-/*! @satisfies PPL-SPEC-000505 Divides by an exact native power of two. */
+/*! @satisfies PPL-SPEC-000505 Divides by an exact native power of two.
+    @satisfies PPL-SPEC-000515 Rounds unbounded integer power-of-two division. */
 PPL_DECLARE_FUNC1_B(div_2exp_assign_r)
-/*! @satisfies PPL-SPEC-000508 Assigns the exact centered native dyadic residue. */
+/*! @satisfies PPL-SPEC-000508 Assigns the exact centered native dyadic residue.
+    @satisfies PPL-SPEC-000516 Assigns the centered unbounded dyadic residue. */
 PPL_DECLARE_FUNC1_B(smod_2exp_assign_r)
-/*! @satisfies PPL-SPEC-000509 Bounds the nonnegative native dyadic residue. */
+/*! @satisfies PPL-SPEC-000509 Bounds the nonnegative native dyadic residue.
+    @satisfies PPL-SPEC-000516 Assigns the nonnegative unbounded dyadic residue. */
 PPL_DECLARE_FUNC1_B(umod_2exp_assign_r)
 
 #undef PPL_DECLARE_FUNC1_B
@@ -561,25 +573,39 @@ typename Enable_If<Is_Native_Or_Checked<To>::value \
  PPL_U(name)(To& to, const From1& x, const From2& y, Rounding_Dir dir);
 
 /*! @satisfies PPL-SPEC-000481 Assigns finite native floating-point addition.
-    @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes. */
+    @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes.
+    @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer sum. */
 PPL_DECLARE_FUNC2(add_assign_r)
 /*! @satisfies PPL-SPEC-000481 Assigns finite native floating-point subtraction.
-    @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes. */
+    @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes.
+    @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer difference. */
 PPL_DECLARE_FUNC2(sub_assign_r)
 /*! @satisfies PPL-SPEC-000482 Assigns finite native floating-point multiplication.
-    @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes. */
+    @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes.
+    @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer product. */
 PPL_DECLARE_FUNC2(mul_assign_r)
 /*! @satisfies PPL-SPEC-000483 Assigns finite native floating-point division.
-    @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes. */
+    @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes.
+    @satisfies PPL-SPEC-000513 Assigns a directed unbounded integer quotient. */
 PPL_DECLARE_FUNC2(div_assign_r)
-/*! @satisfies PPL-SPEC-000506 Rounds the exact truncated native quotient. */
+/*! @satisfies PPL-SPEC-000506 Rounds the exact truncated native quotient.
+    @satisfies PPL-SPEC-000514 Assigns the exact truncated unbounded quotient. */
 PPL_DECLARE_FUNC2(idiv_assign_r)
 /*! @satisfies PPL-SPEC-000053 Computes the bounded remainder for named assignment.
-    @satisfies PPL-SPEC-000507 Assigns the exact finite native remainder. */
+    @satisfies PPL-SPEC-000507 Assigns the exact finite native remainder.
+    @satisfies PPL-SPEC-000514 Assigns the exact signed unbounded remainder. */
 PPL_DECLARE_FUNC2(rem_assign_r)
+/*! @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded gcd. */
 PPL_DECLARE_FUNC2(gcd_assign_r)
+/*! @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded lcm. */
 PPL_DECLARE_FUNC2(lcm_assign_r)
+/*! @satisfies PPL-SPEC-000512 Accumulates an exact unbounded integer product.
+    @satisfies PPL-SPEC-000521 Bounds the complete native accumulated sum.
+    @satisfies PPL-SPEC-000523 Applies configured native accumulation precision. */
 PPL_DECLARE_FUNC2(add_mul_assign_r)
+/*! @satisfies PPL-SPEC-000512 Subtracts an exact unbounded integer product.
+    @satisfies PPL-SPEC-000522 Bounds the complete native accumulated difference.
+    @satisfies PPL-SPEC-000523 Applies configured native accumulation precision. */
 PPL_DECLARE_FUNC2(sub_mul_assign_r)
 
 #undef PPL_DECLARE_FUNC2
@@ -597,6 +623,7 @@ typename Enable_If<Is_Native_Or_Checked<To1>::value \
      const From1& x, const From2& y, \
      Rounding_Dir dir);
 
+/*! @satisfies PPL-SPEC-000518 Assigns an unbounded gcd and Bezout coefficients. */
 PPL_DECLARE_FUNC4(gcdext_assign_r)
 
 #undef PPL_DECLARE_FUNC4

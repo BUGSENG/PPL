@@ -1,0 +1,205 @@
+[DOCUMENT]
+TITLE: C++ finite native floating product accumulation
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000521
+TITLE: Finite native floating addition of an accumulated product
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The accumulator and both sources shall be live admitted same-format native
+or ``Checked_Number<F, Check_Overflow_Policy<F>>`` objects as in
+[LINK: PPL-SPEC-000484], with finite entry values :math:`z`, :math:`a` and
+:math:`b`. ``add_mul_assign_r`` shall accumulate :math:`z+ab` using the
+configured native multiply/add precision in [LINK: PPL-SPEC-000523]. Its
+rounding request, result class/relation and hardware prerequisites shall
+follow [LINK: PPL-SPEC-000523]. A directed result shall bound the exact real
+expression :math:`z+ab` in the requested direction.
+
+The accumulator may alias either source and both sources may alias each
+other, including all three arguments sharing one object. The expression
+shall use entry values for every occurrence. Distinct source objects shall
+remain unchanged. No configured coefficient range or rational
+irrational-precision setting shall restrict the calculation. Object,
+resource, synchronization and initialization conditions shall follow
+[LINK: PPL-SPEC-000523].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations for admitted
+same-format ``To``, ``Left`` and ``Right`` types:
+
+.. code-block:: cpp
+
+   Result add_mul_assign_r(To& to, const Left& x, const Right& y,
+                           Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Product accumulation needs entry-accumulator semantics and a bound on the complete real expression even when an available native implementation uses more than one rounding.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use exact dyadic rational expression oracles across source signs, cancellation, signed zeros, precision limits and subnormals. Cross all raw/checked forms and every accumulator/source alias whose entry values coincide. Check conservative directions, configured precision, statuses, source preservation and hardware state.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingaccumulationspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000522
+TITLE: Finite native floating subtraction of an accumulated product
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For finite accumulator and source entry values :math:`z`, :math:`a` and
+:math:`b` and the types/preconditions in [LINK: PPL-SPEC-000521],
+``sub_mul_assign_r`` shall accumulate :math:`z-ab` using the configured
+native multiply/add precision and rounding protocol in
+[LINK: PPL-SPEC-000523]. A directed result shall bound that exact real
+expression in the requested direction. Operand and accumulator aliases shall
+use their entry values, including all-three aliasing. Distinct sources shall
+remain unchanged; other prerequisites and preservation conditions shall
+follow [LINK: PPL-SPEC-000521].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations for admitted
+same-format ``To``, ``Left`` and ``Right`` types:
+
+.. code-block:: cpp
+
+   Result sub_mul_assign_r(To& to, const Left& x, const Right& y,
+                           Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Subtracting a product must reverse the product sign before applying the directed bound to the full accumulated expression.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent exact expressions with both product signs, cancellation, zeros, subnormal and precision-boundary inputs. Include downward cases that distinguish negation after rounding from changing the fused operation, all admitted aliases, raw/checked forms and hardware preservation.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingaccumulationspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000523
+TITLE: Configured native accumulation precision and truthful result relations
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For each supported native format, when the matching fast-FMA path is enabled
+by the configured ``PPL_HAVE_DECL_FMA*`` capability, native ``FP_FAST_FMA*``
+macro and platform support, a product accumulation shall use one final rounding
+of the exact complete expression. Otherwise, evaluation may use either a
+single contracted operation or a product rounded in ``F`` followed by an
+addition rounded in ``F``. Subtraction shall use the corresponding negated
+product. The evaluation direction at each rounded step shall be downward
+for ``ROUND_DOWN`` and upward for ``ROUND_UP``. Consequently, a two-step
+bound need not be the closest native bound on the complete expression.
+
+``ROUND_IGNORE`` shall use the caller's hardware direction at each step.
+``ROUND_NOT_NEEDED`` shall require every rounded step of the selected
+precision path to be exact and finite, and shall preserve the exact complete
+expression. ``ROUND_STRICT_RELATION`` shall not change value selection.
+Directed, strict or exactness requests shall require an upward native
+hardware direction; unflagged ``ROUND_IGNORE`` shall admit every supported
+hardware direction. Backend setup, floating-point exception and resource
+conditions, hardware preservation, live-object/synchronization requirements
+and initialization independence shall follow [LINK: PPL-SPEC-000484].
+
+For a finite result, unflagged downward/upward/delegated requests may return
+``V_GE``/``V_LE``/``V_LGE`` respectively. With strict relation requested and
+sufficient inexact information, a directed request shall distinguish equality
+from the corresponding strict inequality. A strict delegated result shall
+contain the actual comparison between the exact complete expression and the
+stored value; intermediate rounding flags shall not by themselves justify
+excluding equality. When the available information cannot establish a
+strict comparison, the returned weak relation shall retain every possible
+actual comparison. Exactness requests shall use the exactness result rules
+in [LINK: PPL-SPEC-000484]. Computed infinities shall carry their actual
+result class and relation, including an infinite directed bound caused by
+an intermediate overflow in a nonfused evaluation.
+
+Signed zeros shall follow the selected precision path. A zero product shall
+use the exclusive-or of the factor signs, inverted for subtraction. At a
+final addition, two zero summands of the same sign shall retain that sign;
+opposite signs or exact cancellation of nonzero summands shall produce
+negative zero only for downward evaluation. A nonzero exact value of a
+rounded step that underflows to zero shall retain its sign. In a two-step
+evaluation, these addition rules shall use the rounded product, including
+its zero sign, rather than the exact complete-expression sign.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations for admitted
+same-format ``To``, ``Left`` and ``Right`` types:
+
+.. code-block:: cpp
+
+   Result add_mul_assign_r(To& to, const Left& x, const Right& y,
+                           Rounding_Dir dir);
+   Result sub_mul_assign_r(To& to, const Left& x, const Right& y,
+                           Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Native multiply/add fusion is configuration dependent. Conservative complete-expression bounds remain meaningful across both paths, while sticky intermediate inexactness cannot always decide whether the final value equals that expression.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact dyadic complete-expression and staged-rounding oracles under fused and supported nonfused paths. Include a representable complete result with an inexact intermediate, both directed bounds and caller-mode delegation, nearest-even ties, signed zero, underflow/overflow, exactness preconditions and truth of every returned relation. Assess all raw/checked instantiations and hardware preservation.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingaccumulationspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

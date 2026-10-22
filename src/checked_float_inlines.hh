@@ -31,6 +31,7 @@ namespace Parma_Polyhedra_Library {
 
 namespace Checked {
 
+/*! @satisfies PPL-SPEC-000523 Selects the configured native multiply/add precision. */
 inline float
 multiply_add(float x, float y, float z) {
 #if PPL_HAVE_DECL_FMAF && defined(FP_FAST_FMAF) \
@@ -41,6 +42,7 @@ multiply_add(float x, float y, float z) {
 #endif
 }
 
+/*! @satisfies PPL-SPEC-000523 Selects the configured native multiply/add precision. */
 inline double
 multiply_add(double x, double y, double z) {
 #if PPL_HAVE_DECL_FMA && defined(FP_FAST_FMA) \
@@ -51,6 +53,7 @@ multiply_add(double x, double y, double z) {
 #endif
 }
 
+/*! @satisfies PPL-SPEC-000523 Selects the configured native multiply/add precision. */
 inline long double
 multiply_add(long double x, long double y, long double z) {
 #if PPL_HAVE_DECL_FMAL && defined(FP_FAST_FMAL) \
@@ -316,7 +319,8 @@ round_gt_float(To& to, Rounding_Dir dir) {
     @satisfies PPL-SPEC-000504 Prepares additive power-of-two inexact status.
     @satisfies PPL-SPEC-000505 Prepares scaling power-of-two inexact status.
     @satisfies PPL-SPEC-000508 Prepares centered-residue relation precision.
-    @satisfies PPL-SPEC-000509 Prepares nonnegative-residue relation precision. */
+    @satisfies PPL-SPEC-000509 Prepares nonnegative-residue relation precision.
+    @satisfies PPL-SPEC-000523 Prepares native accumulation relation precision. */
 template <typename Policy>
 inline void
 prepare_inexact(Rounding_Dir dir) {
@@ -335,7 +339,8 @@ prepare_inexact(Rounding_Dir dir) {
     @satisfies PPL-SPEC-000504 Reports additive power-of-two relations.
     @satisfies PPL-SPEC-000505 Reports scaling power-of-two relations.
     @satisfies PPL-SPEC-000508 Reports centered-residue relation precision.
-    @satisfies PPL-SPEC-000509 Reports nonnegative-residue relation precision. */
+    @satisfies PPL-SPEC-000509 Reports nonnegative-residue relation precision.
+    @satisfies PPL-SPEC-000523 Reports native accumulation relation precision. */
 template <typename Policy>
 inline Result
 result_relation(Rounding_Dir dir) {
@@ -1172,6 +1177,8 @@ infinite_product_sign_float(const Type x, const Type y) {
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000521 Bounds the complete native accumulated sum.
+    @satisfies PPL-SPEC-000523 Applies native accumulation rounding and result relations. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1223,6 +1230,8 @@ add_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return result_relation<To_Policy>(dir);
 }
 
+/*! @satisfies PPL-SPEC-000522 Bounds the complete native accumulated difference.
+    @satisfies PPL-SPEC-000523 Applies native accumulation rounding and result relations. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy, typename Type>
 inline Result
 sub_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {

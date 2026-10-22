@@ -42,7 +42,8 @@ round_lt_mpz(mpz_class& to, Rounding_Dir dir) {
 }
 
 /*! @satisfies PPL-SPEC-000264 Adjusts a finite floating-point integer bound
-    from a downward integral approximation to the requested direction. */
+    from a downward integral approximation to the requested direction.
+    @satisfies PPL-SPEC-000519 Adjusts an inexact unbounded root upward. */
 template <typename Policy>
 inline Result
 round_gt_mpz(mpz_class& to, Rounding_Dir dir) {
@@ -390,10 +391,14 @@ assign_mpz_mpq(mpz_class& to, const mpq_class& from, Rounding_Dir dir) {
 
 PPL_SPECIALIZE_ASSIGN(assign_mpz_mpq, mpz_class, mpq_class)
 
+/*! @satisfies PPL-SPEC-000511 Preserves an unbounded integral floor value. */
 PPL_SPECIALIZE_FLOOR(assign_exact, mpz_class, mpz_class)
+/*! @satisfies PPL-SPEC-000511 Preserves an unbounded integral ceiling value. */
 PPL_SPECIALIZE_CEIL(assign_exact, mpz_class, mpz_class)
+/*! @satisfies PPL-SPEC-000511 Preserves an unbounded integral truncation value. */
 PPL_SPECIALIZE_TRUNC(assign_exact, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000511 Assigns exact unbounded integer negation. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 neg_mpz(mpz_class& to, const mpz_class& from, Rounding_Dir) {
@@ -403,6 +408,7 @@ neg_mpz(mpz_class& to, const mpz_class& from, Rounding_Dir) {
 
 PPL_SPECIALIZE_NEG(neg_mpz, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer sum. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 add_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
@@ -412,6 +418,7 @@ add_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_ADD(add_mpz, mpz_class, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer difference. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 sub_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
@@ -421,6 +428,7 @@ sub_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_SUB(sub_mpz, mpz_class, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer product. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 mul_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
@@ -431,7 +439,8 @@ mul_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
 PPL_SPECIALIZE_MUL(mul_mpz, mpz_class, mpz_class, mpz_class)
 
 /*! @satisfies PPL-SPEC-000502 Computes the scaled integer quotient used by
-    rational square-root precision grids. */
+    rational square-root precision grids.
+    @satisfies PPL-SPEC-000513 Assigns a directed unbounded integer quotient. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 div_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
@@ -471,6 +480,7 @@ div_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
 
 PPL_SPECIALIZE_DIV(div_mpz, mpz_class, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000514 Assigns the exact truncated unbounded quotient. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 idiv_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
@@ -486,6 +496,7 @@ idiv_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
 
 PPL_SPECIALIZE_IDIV(idiv_mpz, mpz_class, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000514 Assigns the exact signed unbounded remainder. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 rem_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
@@ -498,6 +509,7 @@ rem_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_REM(rem_mpz, mpz_class, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000515 Adds an exact unbounded power of two. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 add_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
@@ -511,6 +523,7 @@ add_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_mpz, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000515 Subtracts an exact unbounded power of two. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 sub_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
@@ -524,7 +537,8 @@ sub_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_mpz, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000502 Scales rational square-root integer intermediates. */
+/*! @satisfies PPL-SPEC-000502 Scales rational square-root integer intermediates.
+    @satisfies PPL-SPEC-000515 Multiplies an unbounded integer by a power of two. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 mul_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
@@ -535,6 +549,7 @@ mul_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_mpz, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000515 Rounds unbounded integer power-of-two division. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 div_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
@@ -566,6 +581,7 @@ div_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_mpz, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000516 Assigns the exact centered unbounded dyadic residue. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 smod_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
@@ -581,6 +597,7 @@ smod_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_mpz, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000516 Assigns the exact nonnegative unbounded dyadic residue. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 umod_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
@@ -591,6 +608,7 @@ umod_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_mpz, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer absolute value. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 abs_mpz(mpz_class& to, const mpz_class& from, Rounding_Dir) {
@@ -600,6 +618,7 @@ abs_mpz(mpz_class& to, const mpz_class& from, Rounding_Dir) {
 
 PPL_SPECIALIZE_ABS(abs_mpz, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000512 Accumulates the exact unbounded integer product. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 add_mul_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
@@ -610,6 +629,7 @@ add_mul_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
 
 PPL_SPECIALIZE_ADD_MUL(add_mul_mpz, mpz_class, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000512 Subtracts the exact unbounded integer product. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 sub_mul_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
@@ -620,6 +640,7 @@ sub_mul_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
 
 PPL_SPECIALIZE_SUB_MUL(sub_mul_mpz, mpz_class, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded greatest common divisor. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 gcd_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
@@ -629,6 +650,7 @@ gcd_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_GCD(gcd_mpz, mpz_class, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000518 Assigns the unbounded gcd and Bezout coefficients. */
 template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
           typename From1_Policy, typename From2_Policy>
 inline Result
@@ -642,6 +664,7 @@ gcdext_mpz(mpz_class& to, mpz_class& s, mpz_class& t,
 
 PPL_SPECIALIZE_GCDEXT(gcdext_mpz, mpz_class, mpz_class, mpz_class, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded least common multiple. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 lcm_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
@@ -651,7 +674,8 @@ lcm_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_LCM(lcm_mpz, mpz_class, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000502 Computes rational square-root integer grid indices. */
+/*! @satisfies PPL-SPEC-000502 Computes rational square-root integer grid indices.
+    @satisfies PPL-SPEC-000519 Computes a directed unbounded integer square root. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 sqrt_mpz(mpz_class& to, const mpz_class& from, Rounding_Dir dir) {

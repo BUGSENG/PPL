@@ -49,6 +49,8 @@ matches(const Dense_Row& row, const Literal_Row& values) {
     && row[0] == values[0] && row[1] == values[1];
 }
 
+/*! @verifies PPL-SPEC-000588 Checks prefix removal and its exact shifted successor.
+*/
 bool
 first_erase_returns_the_new_first_row() {
   Rows rows;
@@ -58,6 +60,8 @@ first_erase_returns_the_new_first_row() {
     && matches(*result, {{20, 3}}) && matches(rows[1], {{30, -5}});
 }
 
+/*! @verifies PPL-SPEC-000588 Checks ordered surviving rows and the middle continuation position.
+*/
 bool
 middle_erase_returns_the_shifted_successor() {
   Rows rows;
@@ -67,6 +71,8 @@ middle_erase_returns_the_shifted_successor() {
     && matches(rows[0], {{10, -1}}) && matches(*result, {{30, -5}});
 }
 
+/*! @verifies PPL-SPEC-000588 Checks suffix removal and returned end.
+*/
 bool
 last_erase_returns_end_and_preserves_the_prefix() {
   Rows rows;
@@ -76,6 +82,8 @@ last_erase_returns_end_and_preserves_the_prefix() {
     && matches(rows[0], {{10, -1}}) && matches(rows[1], {{20, 3}});
 }
 
+/*! @verifies PPL-SPEC-000588 Checks complete singleton removal and owner reuse.
+*/
 bool
 singleton_erase_returns_empty_end_and_allows_reuse() {
   Rows rows;
