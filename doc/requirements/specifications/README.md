@@ -76,9 +76,10 @@ client `tests/partialfunction3.cc`. Coordinate and variable tests are in
 `tests/variablesset2.cc`. Initialization tests are in
 `tests/initialization1.cc`, `tests/initialization2.cc` and
 `tests/initialization2_aux.cc`; `tests/initialization3.cc` checks rollback and
-retry after initialization failure. This allocation-failure test links
-statically and is enabled when static libraries are built. The installed-header
-client
+retry after initialization failure. The `initialization4` executable combines
+those checks with `tests/initialization4.cc` to force failure after native
+rounding initialization. Both failure-injection executables link statically
+and are enabled when static libraries are built. The installed-header client
 `tests/coordinates1.cc` exercises automatic and explicit initialization modes
 through `make installcheck`.
 `SOURCE` fields record provenance; Doxygen generates the reverse associations

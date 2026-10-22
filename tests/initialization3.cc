@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include <csignal>
 #include <initializer_list>
 #include <stdexcept>
+#ifdef PPL_TEST_ROUNDING_FAILURE
+#include "initialization_rounding_failure.hh"
+#endif
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
 #include <pthread.h>
 #include <sys/time.h>
@@ -481,6 +484,152 @@ thread_entry_failures() {
   return signal_handlers_restored();
 }
 
+#if defined(PPL_TEST_ROUNDING_FAILURE) && PPL_CAN_CONTROL_FPU
+struct Signal_Actions {
+#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+  struct sigaction alarm;
+  struct sigaction profile;
+  bool captured;
+
+  Signal_Actions()
+    : captured(sigaction(SIGALRM, nullptr, &alarm) == 0
+               && sigaction(SIGPROF, nullptr, &profile) == 0) {
+  }
+
+  bool restored() const {
+    if (!captured)
+      return false;
+    const int signals[] = {SIGALRM, SIGPROF};
+    const struct sigaction* actions[] = {&alarm, &profile};
+    for (unsigned i = 0; i != 2; ++i) {
+      struct sigaction current;
+      if (sigaction(signals[i], nullptr, &current) != 0
+          || current.sa_handler != actions[i]->sa_handler
+          || current.sa_flags != actions[i]->sa_flags)
+        return false;
+      for (int signal = 1; signal < NSIG; ++signal) {
+        if (sigismember(&current.sa_mask, signal)
+            != sigismember(&actions[i]->sa_mask, signal))
+          return false;
+      }
+    }
+    return true;
+  }
+#else
+  bool restored() const { return true; }
+#endif
+};
+
+bool
+native_rounding_failure_retry(bool direct, bool library) {
+  prepare_preceding_state();
+  const Storage before;
+  const Signal_Actions signal_actions;
+  Initialization_Test::arm_rounding_failure();
+  bool threw = false;
+  try {
+    if (library) {
+      if (direct) {
+        const Init owner;
+      }
+      else {
+        initialize();
+        finalize();
+      }
+    }
+    else if (direct) {
+      const Thread_Init owner;
+    }
+    else {
+      thread_initialize();
+      thread_finalize();
+    }
+  }
+  catch (const std::logic_error&) {
+    threw = true;
+  }
+  catch (...) {
+  }
+  // Check the failed attempt before a successful retry can replace its state.
+  const bool restored = threw
+    && Initialization_Test::rounding_failure_was_injected()
+    && preceding_state_restored() && before.restored()
+    && signal_actions.restored();
+  if (!restored) {
+    std::fprintf(stderr, "FAIL: native rounding rollback, %s %s entry\n",
+                 direct ? "direct" : "manual", library ? "library" : "thread");
+    return false;
+  }
+  bool retry_threw;
+  const bool retry = library
+    ? attempt_library_entry(direct, -1, retry_threw)
+    : attempt_thread_entry(direct, -1, retry_threw);
+  const bool ok = retry && !retry_threw && before.restored()
+    && preceding_rounding_restored() && signal_actions.restored();
+  std::printf("%s: native rounding failure/retry, %s %s entry\n",
+              ok ? "PASS" : "FAIL", direct ? "direct" : "manual",
+              library ? "library" : "thread");
+  return ok;
+}
+
+/*! \brief Checks first-owner rollback after native FPU initialization.
+  @verifies PPL-SPEC-000031 Checks late manual and direct first-owner failure releases resources.
+  @verifies PPL-SPEC-000032 Checks successful explicit entry after a late first-owner failure.
+  @verifies PPL-SPEC-000033 Checks numerical singleton cleanup after all initialization stages.
+  @verifies PPL-SPEC-000034 Checks restoration after native FPU setup changes rounding and throws.
+*/
+bool
+native_library_rounding_failures() {
+  return native_rounding_failure_retry(false, true)
+    && native_rounding_failure_retry(true, true);
+}
+
+/*! \brief Checks worker rollback after native FPU initialization.
+  @verifies PPL-SPEC-000033 Checks direct and manual thread entry can retry after late failure.
+  @verifies PPL-SPEC-000034 Checks failed native FPU setup restores the worker's preceding state.
+*/
+bool
+native_thread_rounding_failures() {
+  initialize();
+  Variable::set_output_function(active_formatter);
+  set_irrational_precision(96);
+  const Signal_Actions signal_actions;
+  bool manual = false;
+  bool direct = false;
+#ifdef PPL_THREAD_SAFE
+  std::thread worker([&manual, &direct]() {
+    bool threw;
+    if (!attempt_thread_entry(false, -1, threw) || threw)
+      return;
+    manual = native_rounding_failure_retry(false, false);
+    if (!manual)
+      return;
+    direct = native_rounding_failure_retry(true, false);
+  });
+  worker.join();
+  if (!manual || !direct)
+    return false;
+  const bool owner_usable = Variable::get_output_function() == active_formatter
+    && irrational_precision() == 96 && usable_numerical_state();
+#else
+  // Keep the library owner while replacing its single thread lifetime.
+  thread_finalize();
+  manual = native_rounding_failure_retry(false, false);
+  if (!manual)
+    return false;
+  direct = native_rounding_failure_retry(true, false);
+  if (!direct)
+    return false;
+  thread_initialize();
+  const bool owner_usable = initialized_defaults() && usable_numerical_state();
+#endif
+  const bool signals_unchanged = signal_actions.restored();
+  finalize();
+  return manual && direct && owner_usable && signals_unchanged
+    && signal_handlers_restored();
+}
+#endif // defined(PPL_TEST_ROUNDING_FAILURE) && PPL_CAN_CONTROL_FPU
+
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
 #if defined(__CYGWIN__) || defined(__gnu_hurd__) || defined(PPL_PROFILING)
 const int timer_signal = SIGALRM;
@@ -638,6 +787,10 @@ main() {
   if (!attempt_library_entry(false, -1, threw) || threw
       || !library_failure_retries(false) || !library_failure_retries(true)
       || !thread_entry_failures()
+#if defined(PPL_TEST_ROUNDING_FAILURE) && PPL_CAN_CONTROL_FPU
+      || !native_library_rounding_failures()
+      || !native_thread_rounding_failures()
+#endif
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
       || !failed_entry_preserves_caller_signal()
       || !finalization_discards_library_signal()

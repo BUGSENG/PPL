@@ -67,11 +67,16 @@ initialization2_LDADD = $(fpu1_LDADD)
 
 # Complete replacement-new/delete observations require static library binding.
 if ENABLE_STATIC
-TESTS += initialization3
-check_PROGRAMS += initialization3
+TESTS += initialization3 initialization4
+check_PROGRAMS += initialization3 initialization4
 initialization3_SOURCES = initialization3.cc
 initialization3_LDADD = $(fpu1_LDADD)
 initialization3_LDFLAGS = -static
+initialization4_SOURCES = initialization3.cc initialization4.cc \
+  initialization_rounding_failure.hh
+initialization4_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_TEST_ROUNDING_FAILURE
+initialization4_LDADD = $(fpu1_LDADD)
+initialization4_LDFLAGS = -static
 endif ENABLE_STATIC
 
 expressiontype1_SOURCES = expressiontype1.cc

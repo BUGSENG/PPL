@@ -88,6 +88,7 @@ SOURCE: >>>
 ``tests/initialization2.cc`` and ``tests/initialization2_aux.cc``: automatic
 initialization across translation units.
 ``tests/initialization3.cc``: first-owner failure, resource cleanup and retry.
+``tests/initialization4.cc``: native rounding-initialization failure fixture.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -169,6 +170,7 @@ SOURCE: >>>
 ``tests/initialization1.cc``: explicit initialization and repeated lifetimes.
 ``tests/initialization2.cc``: automatic-mode no-op entry points.
 ``tests/initialization3.cc``: explicit acquisition failure and successful retry.
+``tests/initialization4.cc``: failure after native rounding initialization.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -275,6 +277,7 @@ SOURCE: >>>
 ``tests/initialization1.cc``: manual thread entry, reentry and worker isolation.
 ``tests/initialization2.cc``: direct worker guard within an automatic lifetime.
 ``tests/initialization3.cc``: manual and direct thread-entry failure and retry.
+``tests/initialization4.cc``: failure after native thread rounding initialization.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -357,6 +360,7 @@ SOURCE: >>>
 ``tests/initialization1.cc``: repeated lifetimes and direction exchanges.
 ``tests/initialization2.cc``: restoration by a direct worker guard.
 ``tests/initialization3.cc``: restoration after failed thread construction.
+``tests/initialization4.cc``: restoration after native rounding state changes.
 <<<
 RELATIONS:
 - TYPE: Parent
