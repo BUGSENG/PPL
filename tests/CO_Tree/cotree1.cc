@@ -24,7 +24,6 @@ site: http://bugseng.com/products/ppl/ . */
 #include <map>
 #include <limits>
 
-#if PPL_USE_SPARSE_MATRIX
 
 #include "throw_on_allocation.hh"
 #include <vector>
@@ -68,6 +67,9 @@ has_empty_iterators(CO_Tree& tree) {
     && converted_begin == const_tree.cend();
 }
 
+/*! @verifies PPL-SPEC-000602 Checks empty-state observations.
+    @verifies PPL-SPEC-000609 Checks mutable and const empty ranges.
+*/
 bool
 empty_tree_has_equal_begin_and_end_iterators() {
 
@@ -79,6 +81,8 @@ empty_tree_has_equal_begin_and_end_iterators() {
   return has_empty_iterators(tree);
 }
 
+/*! @verifies PPL-SPEC-000616 Checks new positions retain explicitly stored zero coefficients.
+*/
 bool
 insert_consecutive_zero_coefficients() {
 
@@ -93,6 +97,8 @@ insert_consecutive_zero_coefficients() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000619 Checks removal of every ascending inserted key.
+*/
 bool
 ascending_insertions_support_ascending_erasures() {
 
@@ -112,6 +118,8 @@ ascending_insertions_support_ascending_erasures() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000619 Checks descending removal after ascending insertion.
+*/
 bool
 ascending_insertions_support_descending_erasures() {
 
@@ -131,6 +139,8 @@ ascending_insertions_support_descending_erasures() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000619 Checks ascending removal after descending insertion.
+*/
 bool
 descending_insertions_support_ascending_erasures() {
 
@@ -150,6 +160,8 @@ descending_insertions_support_ascending_erasures() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000619 Checks descending insertion/removal histories.
+*/
 bool
 descending_insertions_support_descending_erasures() {
 
@@ -169,6 +181,8 @@ descending_insertions_support_descending_erasures() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000619 Checks a long independent erasure permutation.
+*/
 bool
 ascending_insertions_support_permuted_erasures() {
 
@@ -1700,6 +1714,8 @@ bool permuted_insertions_support_erasures_in_the_same_order() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000619 Checks interleaved occupied and absent-key removals.
+*/
 bool
 interleave_permuted_insertions_and_absent_key_erasures() {
 
@@ -2211,6 +2227,9 @@ interleave_permuted_insertions_and_absent_key_erasures() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000618 Checks occupied/end hints during insertion.
+    @verifies PPL-SPEC-000620 Checks iterator erasure returns the following stored key.
+*/
 bool
 hinted_insertions_and_erasures_return_the_next_key() {
 
@@ -2251,6 +2270,9 @@ hinted_insertions_and_erasures_return_the_next_key() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000621 Checks removal of the sole coordinate.
+    @verifies PPL-SPEC-000622 Checks empty and nonempty suffix addition preserves preceding keys.
+*/
 bool
 increasing_a_key_suffix_preserves_the_prefix() {
 
@@ -2303,6 +2325,11 @@ increasing_a_key_suffix_preserves_the_prefix() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000605 Checks clear produces an empty reusable owner.
+    @verifies PPL-SPEC-000610 Checks const lookup after clear.
+    @verifies PPL-SPEC-000612 Checks mutable/const hinted lookup after clear.
+    @verifies PPL-SPEC-000619 Checks absent erasure after clear.
+*/
 bool
 cleared_tree_searches_and_erasures_return_end() {
 
@@ -2336,6 +2363,8 @@ cleared_tree_searches_and_erasures_return_end() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000612 Checks lower exact keys found from later hints.
+*/
 bool
 nearby_bisection_moves_to_lower_exact_keys() {
 
@@ -2371,6 +2400,9 @@ nearby_bisection_moves_to_lower_exact_keys() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000602 Checks initially empty observations.
+    @verifies PPL-SPEC-000609 Checks both empty iterator ranges.
+*/
 bool
 searching_and_erasing_an_empty_tree_is_safe() {
 
@@ -2391,6 +2423,9 @@ searching_and_erasing_an_empty_tree_is_safe() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000606 Checks swapped mutable/const positions.
+    @verifies PPL-SPEC-000607 Checks the corresponding keys and coefficients.
+*/
 bool
 swapping_mutable_and_const_iterators_preserves_values() {
 
@@ -2439,6 +2474,8 @@ swapping_mutable_and_const_iterators_preserves_values() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000608 Checks mutable/const postfix movement through ordered entries.
+*/
 bool
 postfix_iterator_steps_follow_key_order() {
 
@@ -2498,6 +2535,10 @@ postfix_iterator_steps_follow_key_order() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000603 Checks empty copying/assignment and later reuse.
+    @verifies PPL-SPEC-000605 Checks swapped and cleared empty owners.
+    @verifies PPL-SPEC-000609 Checks cached ends remain usable after owner changes.
+*/
 bool
 empty_copy_assignment_swap_and_reuse_preserve_iterator_caches() {
   CO_Tree empty;
@@ -2540,6 +2581,9 @@ empty_copy_assignment_swap_and_reuse_preserve_iterator_caches() {
   return has_empty_iterators(copy);
 }
 
+/*! @verifies PPL-SPEC-000617 Checks coefficient values through growth and compaction.
+    @verifies PPL-SPEC-000619 Checks survivor limb owners through erasure and shrinkage.
+*/
 bool
 growth_compaction_and_shrink_preserve_coefficient_limb_ownership() {
   // Exercise growth, compaction, redistribution, erasure paths and shrinking
@@ -2665,6 +2709,10 @@ is_dictionary_successor(const CO_Tree::iterator& i, const CO_Tree& tree,
     : converted != tree.end() && i.index() == e->first && *i == e->second;
 }
 
+/*! @verifies PPL-SPEC-000616 Checks default insertion against independent map values.
+    @verifies PPL-SPEC-000617 Checks explicit creation and replacement.
+    @verifies PPL-SPEC-000618 Checks hinted creation and replacement.
+*/
 bool
 dictionary_insert_overwrite_and_hints() {
   CO_Tree tree;
@@ -2690,6 +2738,9 @@ dictionary_insert_overwrite_and_hints() {
   return has_dictionary(tree, expected);
 }
 
+/*! @verifies PPL-SPEC-000619 Checks key erasure and exact strict successors.
+    @verifies PPL-SPEC-000620 Checks occupied iterator erasure and exact strict successors.
+*/
 bool
 dictionary_erase_successors_and_holes() {
   CO_Tree tree;
@@ -2716,6 +2767,10 @@ dictionary_erase_successors_and_holes() {
   return has_empty_iterators(tree);
 }
 
+/*! @verifies PPL-SPEC-000621 Checks remove/decrement coordinate histories.
+    @verifies PPL-SPEC-000622 Checks suffix-addition histories.
+    @verifies PPL-SPEC-000623 Checks fast left-gap key replacement.
+*/
 bool
 dictionary_key_shift_history() {
   CO_Tree tree;
@@ -2765,6 +2820,10 @@ is_adjacent_key(dimension_type actual, const Dictionary& expected,
   return false;
 }
 
+/*! @verifies PPL-SPEC-000610 Checks whole-tree exact/adjacent candidates.
+    @verifies PPL-SPEC-000611 Checks candidates in inclusive windows.
+    @verifies PPL-SPEC-000612 Checks valid hints retain whole-tree candidate semantics.
+*/
 bool
 dictionary_nearest_and_window_queries() {
   CO_Tree tree;
@@ -2802,6 +2861,9 @@ dictionary_nearest_and_window_queries() {
   return has_dictionary(tree, expected);
 }
 
+/*! @verifies PPL-SPEC-000617 Checks independently modeled values through growth and compaction.
+    @verifies PPL-SPEC-000619 Checks removal histories preserve every surviving association.
+*/
 bool
 dictionary_growth_and_compaction_history() {
   CO_Tree tree;
@@ -2830,6 +2892,10 @@ dictionary_growth_and_compaction_history() {
   return has_dictionary(tree, expected);
 }
 
+/*! @verifies PPL-SPEC-000603 Checks independent copied and assigned maps.
+    @verifies PPL-SPEC-000604 Checks complete and prefix counted-range copies.
+    @verifies PPL-SPEC-000605 Checks complete-owner swap and clear histories.
+*/
 bool
 dictionary_copy_swap_and_clear_history() {
   CO_Tree original;
@@ -2866,6 +2932,9 @@ dictionary_copy_swap_and_clear_history() {
 
 // Exercise self-row references across actual insertion/rebalancing rather
 // than supplying an independent coefficient object to every insert.
+/*! @verifies PPL-SPEC-000617 Checks borrowed coefficient insertion across layout changes.
+    @verifies PPL-SPEC-000618 Checks borrowed coefficients through hinted insertion.
+*/
 bool
 dictionary_alias_insertions_across_layout_changes() {
   for (dimension_type count : {2, 3, 6, 7, 14, 15, 28, 29}) {
@@ -2910,6 +2979,9 @@ dictionary_alias_insertions_across_layout_changes() {
 
 // Independent coefficient donors must remain independent of the stored value,
 // including after insertion grows the tree and after the donor is destroyed.
+/*! @verifies PPL-SPEC-000617 Checks stored values survive external argument changes/destruction.
+    @verifies PPL-SPEC-000618 Checks independent argument lifetime with hinted insertion.
+*/
 bool
 dictionary_external_coefficient_lifetimes() {
   for (dimension_type count : {0, 1, 2, 3, 6, 7, 14, 15, 28, 29}) {
@@ -2962,6 +3034,11 @@ dictionary_external_coefficient_lifetimes() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000612 Checks hinted boundary-key adjacent candidates.
+    @verifies PPL-SPEC-000621 Checks valid remove/decrement at extreme keys.
+    @verifies PPL-SPEC-000622 Checks representable boundary suffix additions.
+    @verifies PPL-SPEC-000623 Checks valid extreme-key fast shifts.
+*/
 bool
 dictionary_largest_valid_key_windows_and_shifts() {
   const dimension_type sentinel = std::numeric_limits<dimension_type>::max();
@@ -3009,6 +3086,8 @@ dictionary_largest_valid_key_windows_and_shifts() {
   return has_dictionary(tree, expected);
 }
 
+/*! @verifies PPL-SPEC-000609 Checks owner-resident mutable/const end references across mutation.
+*/
 bool
 dictionary_cached_end_references_across_mutation() {
   CO_Tree tree;
@@ -3050,6 +3129,8 @@ dictionary_cached_end_references_across_mutation() {
     && has_dictionary(other, expected);
 }
 
+/*! @verifies PPL-SPEC-000604 Checks counted increasing-key construction across capacity boundaries.
+*/
 bool
 dictionary_sequence_constructor_capacity_boundaries() {
   for (dimension_type count = 0; count <= 65; ++count) {
@@ -3108,6 +3189,8 @@ private:
   Coefficient zero_;
 };
 
+/*! @verifies PPL-SPEC-000602 Checks the advertised element-count bound against complete-tree/allocation limits.
+*/
 bool
 advertised_maximum_sequence_count() {
   Indexed_Zero_Sequence probe;
@@ -3146,6 +3229,8 @@ public:
   }
 };
 
+/*! @verifies PPL-SPEC-000614 Checks diagnostic output includes exactly the current stored pairs.
+*/
 bool
 tree_debug_dump_tracks_literal_support_after_erase() {
   CO_Tree tree;
@@ -3272,16 +3357,3 @@ BEGIN_MAIN
   DO_TEST(private_tree_iterator_comparison_tracks_actual_positions);
   DO_TEST(private_const_tree_dereference_observes_stored_coefficients);
 END_MAIN
-
-#else // !PPL_USE_SPARSE_MATRIX
-
-// A fake test to avoid compiler warnings in BEGIN_MAIN.
-bool empty_tree_has_equal_begin_and_end_iterators() {
-  return true;
-}
-
-BEGIN_MAIN
-  DO_TEST(empty_tree_has_equal_begin_and_end_iterators);
-END_MAIN
-
-#endif // !PPL_USE_SPARSE_MATRIX

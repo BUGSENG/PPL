@@ -95,6 +95,7 @@ Interval_Info_Bitset<T, Policy>::ascii_load(std::istream& s) {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Interval_Info_Null */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000663 Swaps stateless null metadata owners. */
 template <typename Policy>
 inline void
 swap(Interval_Info_Null<Policy>& x, Interval_Info_Null<Policy>& y) {
@@ -104,6 +105,7 @@ swap(Interval_Info_Null<Policy>& x, Interval_Info_Null<Policy>& y) {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Interval_Info_Bitset */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000667 Swaps complete metadata words through the owning members. */
 template <typename T, typename Policy>
 inline void
 swap(Interval_Info_Bitset<T, Policy>& x, Interval_Info_Bitset<T, Policy>& y) {

@@ -55,7 +55,9 @@ $(top_builddir)/src/libppl.la \
 
 TESTS = \
 cotree1 \
-memory1
+memory1 \
+cotreespec1 \
+cotreemutationspec1
 
 XFAIL_TESTS =
 
@@ -66,6 +68,8 @@ BUGS =
 #
 
 cotree1_SOURCES = cotree1.cc
+cotreespec1_SOURCES = cotreespec1.cc
+cotreemutationspec1_SOURCES = cotreemutationspec1.cc
 # Keep the allocation sites in the executable: some shared-library
 # linkers (including AIX) do not interpose its replacement operator new.
 memory1_SOURCES = memory1.cc $(top_srcdir)/src/CO_Tree.cc

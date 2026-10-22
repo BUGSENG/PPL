@@ -99,6 +99,7 @@ namespace Parma_Polyhedra_Library {
   representable allocation sizes.  Available memory can impose a lower limit.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000601 Owns the ordered key-to-coefficient map independently of physical holes. */
 class CO_Tree {
 
 public:
@@ -156,6 +157,7 @@ public:
     These iterators are invalidated by operations that add or remove elements
     from the tree.
   */
+  /*! @satisfies PPL-SPEC-000606 Holds a borrowed const_iterator position and its conversion/lifetime operations. */
   class const_iterator {
   private:
   public:
@@ -170,6 +172,7 @@ public:
     /*!
       This constructor takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000606 Constructs an unbound borrowed position. */
     explicit const_iterator();
 
     //! Constructs an %iterator pointing to the first element of the tree.
@@ -179,6 +182,7 @@ public:
 
       This constructor takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000609 Borrows the first entry or the empty end. */
     explicit const_iterator(const CO_Tree& tree);
 
     //! Constructs a const_iterator pointing to the i-th node of the tree.
@@ -194,6 +198,7 @@ public:
 
       This constructor takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000615 Borrows an occupied physical slot or the true end slot. */
     const_iterator(const CO_Tree& tree, dimension_type i);
 
     //! The copy constructor.
@@ -203,6 +208,7 @@ public:
 
       This constructor takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000606 Copies the complete borrowed const position. */
     const_iterator(const const_iterator& itr);
 
     //! Converts an iterator into a const_iterator.
@@ -212,6 +218,7 @@ public:
 
       This constructor takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000606 Converts a mutable position to its const view. */
     const_iterator(const iterator& itr);
 
     //! Swaps itr with *this.
@@ -221,6 +228,7 @@ public:
 
       This method takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000606 Exchanges complete borrowed const positions. */
     void m_swap(const_iterator& itr);
 
     //! Assigns \p itr to *this .
@@ -230,6 +238,7 @@ public:
 
       This method takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000606 Assigns the borrowed const position. */
     const_iterator& operator=(const const_iterator& itr);
 
     //! Assigns \p itr to *this .
@@ -239,39 +248,46 @@ public:
 
       This method takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000606 Assigns a mutable position to its const view. */
     const_iterator& operator=(const iterator& itr);
 
     //! Navigates to the next element.
     /*!
       This method takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000608 Advances to the next stored key or end. */
     const_iterator& operator++();
 
     //! Navigates to the previous element.
     /*!
       This method takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry. */
     const_iterator& operator--();
 
     //! Navigates to the next element.
     /*!
       This method takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000608 Advances while returning the preceding position. */
     const_iterator operator++(int);
 
     //! Navigates to the previous element.
     /*!
       This method takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000608 Retreats while returning the preceding position. */
     const_iterator operator--(int);
 
     //! Returns the current element.
+    /*! @satisfies PPL-SPEC-000607 Reads the coefficient at the occupied position. */
     data_type_const_reference operator*() const;
 
     //! Returns the index of the element pointed to by \c *this.
     /*!
       \returns the index of the element pointed to by \c *this.
     */
+    /*! @satisfies PPL-SPEC-000607 Reads the logical key at the occupied position. */
     dimension_type index() const;
 
     //! Compares \p *this with x .
@@ -279,6 +295,7 @@ public:
       \param x
       The %iterator that will be compared with *this.
     */
+    /*! @satisfies PPL-SPEC-000606 Compares compatible borrowed const positions. */
     bool operator==(const const_iterator& x) const;
 
     //! Compares \p *this with x .
@@ -286,6 +303,7 @@ public:
       \param x
       The %iterator that will be compared with *this.
     */
+    /*! @satisfies PPL-SPEC-000606 Negates compatible-position equality. */
     bool operator!=(const const_iterator& x) const;
 
   private:
@@ -312,6 +330,7 @@ public:
     These iterators are invalidated by operations that add or remove elements
     from the tree.
   */
+  /*! @satisfies PPL-SPEC-000606 Holds a borrowed iterator position and its conversion/lifetime operations. */
   class iterator {
   public:
 
@@ -325,6 +344,7 @@ public:
     /*!
       This constructor takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000606 Constructs an unbound borrowed position. */
     iterator();
 
     //! Constructs an %iterator pointing to first element of the tree.
@@ -334,6 +354,7 @@ public:
 
       This constructor takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000609 Borrows the first entry or the empty end. */
     explicit iterator(CO_Tree& tree);
 
     //! Constructs an %iterator pointing to the i-th node.
@@ -349,6 +370,7 @@ public:
 
       This constructor takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000615 Borrows an occupied physical slot or the true end slot. */
     iterator(CO_Tree& tree, dimension_type i);
 
     //! The constructor from a tree_iterator.
@@ -361,6 +383,7 @@ public:
 
       This constructor takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000615 Converts the live internal node position. */
     explicit iterator(const tree_iterator& itr);
 
     //! The copy constructor.
@@ -370,6 +393,7 @@ public:
 
       This constructor takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000606 Copies the complete borrowed mutable position. */
     iterator(const iterator& itr);
 
     //! Swaps itr with *this.
@@ -379,6 +403,7 @@ public:
 
       This method takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000606 Exchanges complete borrowed mutable positions. */
     void m_swap(iterator& itr);
 
     //! Assigns \p itr to *this .
@@ -388,6 +413,7 @@ public:
 
       This method takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000606 Assigns the borrowed mutable position. */
     iterator& operator=(const iterator& itr);
 
     //! Assigns \p itr to *this .
@@ -397,42 +423,50 @@ public:
 
       This method takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000615 Assigns the live internal node position. */
     iterator& operator=(const tree_iterator& itr);
 
     //! Navigates to the next element in the tree.
     /*!
       This method takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000608 Advances to the next stored key or end. */
     iterator& operator++();
 
     //! Navigates to the previous element in the tree.
     /*!
       This method takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry. */
     iterator& operator--();
 
     //! Navigates to the next element in the tree.
     /*!
       This method takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000608 Advances while returning the preceding position. */
     iterator operator++(int);
 
     //! Navigates to the previous element in the tree.
     /*!
       This method takes \f$O(1)\f$ time.
     */
+    /*! @satisfies PPL-SPEC-000608 Retreats while returning the preceding position. */
     iterator operator--(int);
 
     //! Returns the current element.
+    /*! @satisfies PPL-SPEC-000607 Borrows the occupied coefficient for direct value updates. */
     data_type& operator*();
 
     //! Returns the current element.
+    /*! @satisfies PPL-SPEC-000607 Reads the occupied coefficient through a const iterator object. */
     data_type_const_reference operator*() const;
 
     //! Returns the index of the element pointed to by \c *this.
     /*!
       \returns the index of the element pointed to by \c *this.
     */
+    /*! @satisfies PPL-SPEC-000607 Reads the logical key at the occupied position. */
     dimension_type index() const;
 
     //! Compares \p *this with x .
@@ -440,6 +474,7 @@ public:
       \param x
       The %iterator that will be compared with *this.
     */
+    /*! @satisfies PPL-SPEC-000606 Compares compatible borrowed mutable positions. */
     bool operator==(const iterator& x) const;
 
     //! Compares \p *this with x .
@@ -447,6 +482,7 @@ public:
       \param x
       The %iterator that will be compared with *this.
     */
+    /*! @satisfies PPL-SPEC-000606 Negates compatible-position equality. */
     bool operator!=(const iterator& x) const;
 
   private:
@@ -472,6 +508,7 @@ public:
   /*!
     This constructor takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000602 Constructs the empty map and its cached ends. */
   CO_Tree();
 
   //! The copy constructor.
@@ -481,6 +518,7 @@ public:
 
     This constructor takes \f$O(n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000603 Copies the complete independently owned coefficient map. */
   CO_Tree(const CO_Tree& y);
 
   //! A constructor from a sequence of \p n elements.
@@ -501,6 +539,7 @@ public:
     the construction of an empty tree followed by n insertions, that would
     take \f$O(n*\log^2 n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000604 Consumes the counted increasing-key input and cleans incomplete construction. */
   template <typename Iterator>
   CO_Tree(Iterator i, dimension_type n);
 
@@ -511,42 +550,50 @@ public:
 
     This method takes \f$O(n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000603 Replaces the target by a source-preserving copy or a reusable empty failure state. */
   CO_Tree& operator=(const CO_Tree& y);
 
   //! Removes all elements from the tree.
   /*!
     This method takes \f$O(n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000605 Releases entries and backing arrays and refreshes empty cached ends. */
   void clear();
 
   //! The destructor.
   /*!
     This destructor takes \f$O(n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000603 Releases the complete owned tree storage. */
   ~CO_Tree();
 
   //! Returns \p true if the tree has no elements.
   /*!
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000602 Reports whether no entries are stored. */
   bool empty() const;
 
   //! Returns the number of elements stored in the tree.
   /*!
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000602 Reports all stored entries including zero coefficients. */
   dimension_type size() const;
 
   //! Returns the size() of the largest possible CO_Tree.
+  /*! @satisfies PPL-SPEC-000602 Reports the supported count limit independently of key magnitude. */
   static dimension_type max_size();
 
   //! Dumps the tree to stdout, for debugging purposes.
+  /*! @satisfies PPL-SPEC-000614 Displays the current tree pairs and physical diagnostic layout. */
   void dump_tree() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
   /*!
     This method takes \f$O(n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000613 Accounts for backing arrays, sentinels and live coefficient payloads. */
   dimension_type external_memory_in_bytes() const;
 
   //! Inserts an element in the tree.
@@ -565,6 +612,9 @@ public:
 
     This method takes \f$O(\log n)\f$ time if the element already exists, and
     \f$O(\log^2 n)\f$ amortized time otherwise.
+  */
+  /*! @satisfies PPL-SPEC-000616 Retains an existing coefficient or creates an explicit zero entry.
+      @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
   iterator insert(dimension_type key);
 
@@ -591,6 +641,9 @@ public:
 
     This method takes \f$O(\log n)\f$ time if the element already exists, and
     \f$O(\log^2 n)\f$ amortized time otherwise.amortized
+  */
+  /*! @satisfies PPL-SPEC-000617 Stores the coefficient argument value from entry, including a live borrowed donor.
+      @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
   iterator insert(dimension_type key, data_type_const_reference data);
 
@@ -619,6 +672,9 @@ public:
 
     This method takes \f$O(\log n)\f$ time if the element already exists, and
     \f$O(\log^2 n)\f$ amortized time otherwise.
+  */
+  /*! @satisfies PPL-SPEC-000618 Uses a live hint without changing default-insertion semantics.
+      @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
   iterator insert(iterator itr, dimension_type key);
 
@@ -655,6 +711,9 @@ public:
     This method takes \f$O(\log n)\f$ time if the element already exists,
     and \f$O(\log^2 n)\f$ amortized time otherwise.
   */
+  /*! @satisfies PPL-SPEC-000618 Uses a live hint without changing explicit-value insertion semantics.
+      @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
+  */
   iterator insert(iterator itr, dimension_type key,
                   data_type_const_reference data);
 
@@ -671,6 +730,9 @@ public:
     This method takes \f$O(\log n)\f$ time if the element already exists,
     and \f$O(\log^2 n)\f$ amortized time otherwise.
   */
+  /*! @satisfies PPL-SPEC-000619 Removes a stored key and returns its strict remaining successor.
+      @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
+  */
   iterator erase(dimension_type key);
 
   //! Erases the element pointed to by \p itr from the tree.
@@ -686,6 +748,9 @@ public:
     This method takes \f$O(\log n)\f$ time if the element already exists, and
     \f$O(\log^2 n)\f$ amortized time otherwise.
   */
+  /*! @satisfies PPL-SPEC-000620 Removes the occupied entry and returns its strict remaining successor.
+      @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
+  */
   iterator erase(iterator itr);
 
   /*!
@@ -700,6 +765,9 @@ public:
     This method takes \f$O(k+\log^2 n)\f$ expected time, where k is the number
     of elements with keys greater than \p key.
   */
+  /*! @satisfies PPL-SPEC-000621 Removes the selected coordinate and decrements every later stored key.
+      @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
+  */
   void erase_element_and_shift_left(dimension_type key);
 
   //! Adds \p n to all keys greater than or equal to \p key.
@@ -713,6 +781,8 @@ public:
     This method takes \f$O(k+\log n)\f$ expected time, where k is the number
     of elements with keys greater than or equal to \p key.
   */
+  /*! @satisfies PPL-SPEC-000622 Adds the coordinate offset to the selected suffix while retaining live positions.
+  */
   void increase_keys_from(dimension_type key, dimension_type n);
 
   //! Sets to \p i the key of *itr. Assumes that i<=itr.index() and that there
@@ -721,6 +791,8 @@ public:
     All existing iterators remain valid.
 
     This method takes \f$O(1)\f$ time.
+  */
+  /*! @satisfies PPL-SPEC-000623 Replaces one key within its empty left gap while retaining all live positions.
   */
   void fast_shift(dimension_type i, iterator itr);
 
@@ -733,12 +805,14 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000605 Exchanges complete owners while refreshing each cached end. */
   void m_swap(CO_Tree& x);
 
   //! Returns an iterator that points at the first element.
   /*!
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000609 Returns the first mutable entry or empty end. */
   iterator begin();
 
   //! Returns an iterator that points after the last element.
@@ -750,18 +824,22 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000609 Returns the owner-stable mutable cached end object. */
   const iterator& end();
 
   //! Equivalent to cbegin().
+  /*! @satisfies PPL-SPEC-000609 Returns the first const entry or empty end. */
   const_iterator begin() const;
 
   //! Equivalent to cend().
+  /*! @satisfies PPL-SPEC-000609 Returns the owner-stable const cached end object. */
   const const_iterator& end() const;
 
   //! Returns a const_iterator that points at the first element.
   /*!
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000609 Returns the first const entry or empty end. */
   const_iterator cbegin() const;
 
   //! Returns a const_iterator that points after the last element.
@@ -773,6 +851,7 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000609 Returns the same owner-stable const cached end object. */
   const const_iterator& cend() const;
 
   //! Searches an element with key \p key using bisection.
@@ -787,6 +866,7 @@ public:
 
     This method takes \f$O(\log n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000610 Returns an exact key or an adjacent mutable candidate. */
   iterator bisect(dimension_type key);
 
   //! Searches an element with key \p key using bisection.
@@ -801,6 +881,7 @@ public:
 
     This method takes \f$O(\log n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000610 Returns an exact key or an adjacent const candidate. */
   const_iterator bisect(dimension_type key) const;
 
   //! Searches an element with key \p key in [first, last] using bisection.
@@ -825,6 +906,7 @@ public:
 
     This method takes \f$O(\log(last - first + 1))\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000611 Searches the nonempty inclusive occupied-entry window. */
   iterator bisect_in(iterator first, iterator last, dimension_type key);
 
   //! Searches an element with key \p key in [first, last] using bisection.
@@ -849,6 +931,7 @@ public:
 
     This method takes \f$O(\log(last - first + 1))\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000611 Searches the nonempty inclusive const-entry window. */
   const_iterator bisect_in(const_iterator first, const_iterator last,
                            dimension_type key) const;
 
@@ -870,6 +953,7 @@ public:
     This method takes \f$O(\log n)\f$ time. If the distance between the
     returned position and \p hint is \f$O(1)\f$ it takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000612 Uses any live hint while retaining the whole-tree candidate guarantee. */
   iterator bisect_near(iterator hint, dimension_type key);
 
   //! Searches an element with key \p key near \p hint.
@@ -890,6 +974,7 @@ public:
     This method takes \f$O(\log n)\f$ time. If the distance between the
     returned position and \p hint is \f$O(1)\f$ it takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000612 Uses any live const hint while retaining the whole-tree candidate guarantee. */
   const_iterator bisect_near(const_iterator hint, dimension_type key) const;
 
 private:
@@ -1555,18 +1640,21 @@ private:
 //! Swaps \p x with \p y.
 /*! \relates CO_Tree */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000605 Exchanges complete coefficient-map owners. */
 void swap(CO_Tree& x, CO_Tree& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Swaps \p x with \p y.
 /*! \relates CO_Tree::const_iterator */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000606 Exchanges complete borrowed const positions. */
 void swap(CO_Tree::const_iterator& x, CO_Tree::const_iterator& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Swaps \p x with \p y.
 /*! \relates CO_Tree::iterator */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000606 Exchanges complete borrowed mutable positions. */
 void swap(CO_Tree::iterator& x, CO_Tree::iterator& y);
 
 } // namespace Parma_Polyhedra_Library

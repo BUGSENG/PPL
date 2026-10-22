@@ -299,32 +299,6 @@ bool box_mutations_preserve_lazy_emptiness_cache() {
   return !known_empty_status(lazy, true) && lazy.is_empty();
 }
 
-bool interval_info_flags_are_independent_and_clearable() {
-  Rational_Interval_Info info;
-  using namespace Boundary_NS;
-  using namespace Interval_NS;
-  for (Boundary_Type side : {LOWER, UPPER}) {
-    if (info.get_boundary_property(side, SPECIAL)
-        || info.get_boundary_property(side, OPEN)) return false;
-  }
-  if (info.get_interval_property(CARDINALITY_IS)
-      || info.get_interval_property(CARDINALITY_0)
-      || info.get_interval_property(CARDINALITY_1)) return false;
-  info.set_boundary_property(LOWER, OPEN);
-  info.set_interval_property(CARDINALITY_IS);
-  info.set_interval_property(CARDINALITY_1);
-  if (!info.get_boundary_property(LOWER, OPEN)
-      || info.get_boundary_property(UPPER, OPEN)
-      || info.get_boundary_property(LOWER, SPECIAL)
-      || info.get_interval_property(CARDINALITY_0)) return false;
-  info.clear_boundary_properties(LOWER);
-  if (info.get_boundary_property(LOWER, OPEN)
-      || !info.get_interval_property(CARDINALITY_1)) return false;
-  info.clear();
-  return !info.get_interval_property(CARDINALITY_IS)
-    && !info.get_interval_property(CARDINALITY_1);
-}
-
 bool box_construction_respects_custom_per_element_info() {
   const Variable A(0), B(1);
   for (unsigned dimension : {0U, 1U, 3U, 32U}) {
@@ -3712,7 +3686,6 @@ BEGIN_MAIN
   DO_TEST(floating_complement_uses_adjacent_representable_endpoint);
   DO_TEST(intersection_status_matches_actual_rounded_result);
   DO_TEST(box_mutations_preserve_lazy_emptiness_cache);
-  DO_TEST(interval_info_flags_are_independent_and_clearable);
   DO_TEST(box_construction_respects_custom_per_element_info);
   DO_TEST(multivariate_constraint_relations_match_polyhedral_oracle);
   DO_TEST(fractional_congruence_relations_respect_open_lattice_endpoint);

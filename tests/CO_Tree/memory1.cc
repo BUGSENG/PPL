@@ -22,7 +22,6 @@ site: http://bugseng.com/products/ppl/ . */
 #include "throw_on_allocation.hh"
 #include <array>
 
-#if PPL_USE_SPARSE_MATRIX
 
 namespace {
 
@@ -34,6 +33,8 @@ is_expected_singleton(const CO_Tree& tree) {
   return ++i == tree.end();
 }
 
+/*! @verifies PPL-SPEC-000603 Checks cleanup, source preservation and retry after each copy backing allocation fails.
+*/
 bool
 copy_allocation_failures_preserve_the_source_and_allow_retry() {
   CO_Tree source;
@@ -69,6 +70,8 @@ copy_allocation_failures_preserve_the_source_and_allow_retry() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000603 Checks reusable empty assignment failure states and later successful retry.
+*/
 bool
 assignment_allocation_failures_leave_a_reusable_empty_target() {
   CO_Tree source;
@@ -110,6 +113,8 @@ assignment_allocation_failures_leave_a_reusable_empty_target() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000624 Checks both growth/shrink array failures preserve values and limb owners before retry.
+*/
 bool
 resize_allocation_failures_preserve_values_and_limb_ownership() {
   // Both growth and shrinking allocate the two new backing arrays before
@@ -256,6 +261,8 @@ private:
   dimension_type failure_;
 };
 
+/*! @verifies PPL-SPEC-000604 Checks cleanup after key, dereference and advancement exceptions in counted input.
+*/
 bool
 range_construction_releases_allocations_after_iterator_exceptions() {
   std::array<Coefficient, 7> values = {{5, -7, 11, -13, 17, -19, 23}};
@@ -311,12 +318,3 @@ BEGIN_MAIN
   DO_TEST(resize_allocation_failures_preserve_values_and_limb_ownership);
   DO_TEST(range_construction_releases_allocations_after_iterator_exceptions);
 END_MAIN
-
-#else
-
-int
-main() {
-  return 0;
-}
-
-#endif

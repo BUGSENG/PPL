@@ -28,6 +28,7 @@ namespace Parma_Polyhedra_Library {
 
 namespace Boundary_NS {
 
+/*! @satisfies PPL-SPEC-000661 Identifies endpoint properties with Boolean default and unsupported values. */
 struct Property {
   enum Type {
     SPECIAL_,
@@ -45,11 +46,13 @@ struct Property {
 static const Property SPECIAL(Property::SPECIAL_);
 static const Property OPEN(Property::OPEN_);
 
+/*! @satisfies PPL-SPEC-000661 Identifies lower and upper sides by their bound-rounding encodings. */
 enum Boundary_Type {
   LOWER = ROUND_DOWN,
   UPPER = ROUND_UP
 };
 
+/*! @satisfies PPL-SPEC-000661 Selects the bound direction and optional strict-relation request without changing the FPU. */
 inline Rounding_Dir
 round_dir_check(const Boundary_Type t, const bool check = false) {
   if (check) {

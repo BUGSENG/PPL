@@ -1,0 +1,861 @@
+[DOCUMENT]
+TITLE: Internal coefficient-tree ownership, traversal and lookup
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000601
+TITLE: Ordered coefficient-map values and valid tree use
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``CO_Tree`` shall own a finite map from distinct ``dimension_type`` keys
+to ``Coefficient`` values. Stored keys shall be strictly ordered and shall
+exclude ``not_a_dimension()``. A stored zero coefficient shall remain a
+stored map entry. Physical array positions and holes shall not change
+the map's key/value associations.
+
+Calls shall require live valid owners, admitted keys/counts and supported
+nonoverflowing capacity calculations, with sufficient resources. Selected
+coefficient values and operations shall satisfy the configured arithmetic
+profile's prerequisites. Library initialization shall be active where
+coefficient constants or scratch storage are used, and synchronization
+shall follow [LINK: PPL-SPEC-000033]. Recoverable failures shall not be
+successful map results. Failed construction shall release resources of
+the incomplete owner; failure-state guarantees shall follow the selected
+member, without a universal rollback promise.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree`` or its
+indicated nested iterator type.
+
+.. code-block:: cpp
+
+   class CO_Tree;
+<<<
+RATIONALE: >>>
+Sparse numerical storage must preserve explicit key/value associations independently of the cache-oblivious array layout.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare complete ordered maps with independent integer dictionaries, including explicitly stored zeros and extreme valid keys, through valid lifetime and lookup histories.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
+``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000602
+TITLE: Empty construction, entry counts and supported count limit
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Default construction shall produce an empty map with zero managed
+storage and equal begin/end positions. ``empty()`` shall report exactly
+whether no entries are stored, and ``size()`` their number, including
+stored zeros. ``max_size()`` shall report the supported element-count
+limit accounting for complete-tree capacities, density calculations and
+representable backing allocations; it shall not limit key magnitude to
+that count or promise that allocating the maximum is feasible.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree`` or its
+indicated nested iterator type.
+
+.. code-block:: cpp
+
+   CO_Tree();
+   bool empty() const;
+   dimension_type size() const;
+   static dimension_type max_size();
+<<<
+RATIONALE: >>>
+Element count, sparse key magnitude and practical allocation availability are separate limits.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check empty/populated counts and zeros, sparse keys near the reserved maximum, and refusal of the first allocation at the advertised maximum without overflowing its capacity arithmetic.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
+``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000603
+TITLE: Independent copying, assignment and destruction
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Copy construction and assignment shall preserve the source map and
+produce independently owned coefficient objects and backing arrays.
+Copies shall remain usable after source mutation or destruction.
+Assignment shall admit self-assignment and return its target. Copying
+an rvalue through these copy interfaces shall preserve its source.
+Destruction shall release all live coefficients and both backing arrays.
+
+Recoverable copy-construction failure shall preserve the source and
+release the incomplete copy's resources. A recoverable assignment failure
+may discard the target's preceding contents, but shall leave a valid
+empty reusable target and preserve the source.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree`` or its
+indicated nested iterator type.
+
+.. code-block:: cpp
+
+   CO_Tree(const CO_Tree& y);
+   CO_Tree& operator=(const CO_Tree& y);
+   ~CO_Tree();
+<<<
+RATIONALE: >>>
+Tree copies need separate value ownership, while destructive replacement assignment has an explicit empty-target failure state.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent populated/empty copies and assignments, self-assignment, source destruction, rvalue copying, multi-limb owners where available and both backing-allocation failures followed by retry.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
+``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000604
+TITLE: Construction from a counted increasing-key input sequence
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a count not exceeding ``max_size()``, sequence construction shall
+consume exactly that many entries from the input position. The sequence
+shall provide coefficient values by dereference and their keys through
+``index()``; keys shall be valid and strictly increasing. The new map
+shall contain exactly those key/value pairs, including zero values, as
+independently owned coefficient copies. No following input position shall be dereferenced or have its key
+requested. Count zero shall produce an empty map without dereferencing or
+advancing the input.
+
+If allocation, key access, dereference, coefficient construction or input
+advancement reports a recoverable exception, the incomplete tree shall
+release both backing arrays and every coefficient already constructed.
+The caller's input state shall follow its iterator's own copy and failure
+semantics; restoring a consumed input position shall not be promised.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree`` or its
+indicated nested iterator type.
+
+.. code-block:: cpp
+
+   template <typename Iterator>
+   CO_Tree(Iterator i, dimension_type n);
+<<<
+RATIONALE: >>>
+Counted sparse ranges provide efficient construction and must clean partial ownership even when the input iterator reports a failure.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare every prefix of independent increasing-key sequences, include zero count and growth boundaries, and throw at each key/dereference/advance step after partial coefficient acquisition.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
+``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000605
+TITLE: Clearing and swapping complete tree owners
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Clearing shall destroy all entries and release backing storage, producing
+an empty reusable tree. Member and free swaps shall exchange complete
+maps and owned allocations and admit self-swap. Both resulting owners
+shall remain valid and independently usable. Their cached end-iterator
+objects shall retain their owner identities and be refreshed for their
+new maps; ordinary entry iterators and coefficient borrows shall be
+reacquired after an ownership exchange.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree`` or its
+indicated nested iterator type.
+
+.. code-block:: cpp
+
+   void clear();
+   void m_swap(CO_Tree& x);
+   void swap(CO_Tree& x, CO_Tree& y);
+<<<
+RATIONALE: >>>
+Tree ownership includes coefficient storage and cached end positions, which must remain consistent after replacement.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check all empty/populated owner combinations, exchanged maps and storage counts, self-swaps and clear/rebuild histories using retained references to each owner’s cached end objects.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
+``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000606
+TITLE: Iterator ownership, copying, const conversion and equality
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Tree iterators shall borrow positions in their owner. Copies and
+assignments shall preserve the borrowed position; assignment shall
+return its target and admit self-assignment. Mutable iterators shall
+convert or assign to const iterators without changing the position or
+entry. Member and free iterator swaps shall exchange their complete
+borrowed positions and admit self-swap, including positions in distinct
+live owners.
+
+Within one owner, equality shall report the same position and inequality
+its negation. Comparisons shall require live compatible positions; copied
+end values shall remain subject to ordinary structural invalidation.
+Default construction shall create an unbound iterator usable for copying,
+assignment, swapping and destruction, but not entry access or navigation
+before a live position is assigned. Iterators and coefficient references
+shall not outlive their owner or be used after a structural operation
+that invalidates them.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree`` or its
+indicated nested iterator type.
+
+.. code-block:: cpp
+
+   class CO_Tree::iterator;
+   class CO_Tree::const_iterator;
+   iterator();
+   explicit const_iterator();
+   iterator(const iterator& itr);
+   const_iterator(const const_iterator& itr);
+   const_iterator(const iterator& itr);
+   iterator& iterator::operator=(const iterator& itr);
+   const_iterator& const_iterator::operator=(const const_iterator& itr);
+   const_iterator& const_iterator::operator=(const iterator& itr);
+   void iterator::m_swap(iterator& itr);
+   void const_iterator::m_swap(const_iterator& itr);
+   bool iterator::operator==(const iterator& x) const;
+   bool iterator::operator!=(const iterator& x) const;
+   bool const_iterator::operator==(const const_iterator& x) const;
+   bool const_iterator::operator!=(const const_iterator& x) const;
+   void swap(CO_Tree::iterator& x, CO_Tree::iterator& y);
+   void swap(CO_Tree::const_iterator& x, CO_Tree::const_iterator& y);
+<<<
+RATIONALE: >>>
+Borrowed iterator values need complete position and lifetime semantics independently of coefficient ownership.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check copied/assigned mutable and const positions, unbound-to-bound assignment, same/different positions, cross-owner iterator swaps and self-swaps without using invalidated positions.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
+``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000607
+TITLE: Iterator key and coefficient access
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+At a dereferenceable occupied position, ``index()`` shall return the
+stored key and dereference shall return its associated coefficient value.
+A nonconst mutable iterator shall provide a mutable coefficient reference;
+const iterator access shall use ``Coefficient_traits::const_reference``.
+These operations shall require an occupied entry, rather than an end or
+unbound iterator.
+
+Changing the coefficient through a live mutable reference shall update
+exactly that key's mapped value without changing keys, count, other
+entries or iterator positions. Assigning zero shall retain the entry.
+The new coefficient shall satisfy the configured profile's value and
+arithmetic prerequisites.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree`` or its
+indicated nested iterator type.
+
+.. code-block:: cpp
+
+   dimension_type iterator::index() const;
+   dimension_type const_iterator::index() const;
+   Coefficient& iterator::operator*();
+   Coefficient_traits::const_reference iterator::operator*() const;
+   Coefficient_traits::const_reference const_iterator::operator*() const;
+<<<
+RATIONALE: >>>
+Sparse coefficient updates must preserve key identity and the stored-zero distinction.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare all key/value pairs through mutable, const mutable-iterator and const-iterator access; update each value and zero through live borrows while retaining other iterator positions.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
+``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000608
+TITLE: Bidirectional iterator movement follows stored-key order
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Increment of a dereferenceable iterator shall reach the next greater
+stored key or the owner's end after the last entry. Decrement shall
+require a preceding occupied entry and reach the next smaller stored
+key; decrementing end shall be admitted exactly for a nonempty owner.
+Physical holes shall be skipped. Prefix forms shall return the updated
+iterator by reference; postfix forms shall return its preceding value
+while advancing the original. These rules shall apply to mutable and
+const iterators, with no increment of end or decrement before begin.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree`` or its
+indicated nested iterator type.
+
+.. code-block:: cpp
+
+   iterator& iterator::operator++();
+   iterator& iterator::operator--();
+   iterator iterator::operator++(int);
+   iterator iterator::operator--(int);
+   const_iterator& const_iterator::operator++();
+   const_iterator& const_iterator::operator--();
+   const_iterator const_iterator::operator++(int);
+   const_iterator const_iterator::operator--(int);
+<<<
+RATIONALE: >>>
+Ordered traversal must expose every stored coefficient exactly once without exposing physical holes.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare complete forward/backward key sequences and prefix/postfix return positions over sparse layouts, singleton maps, and nonempty end decrements.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
+``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000609
+TITLE: Begin positions and owner-stable cached end references
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Mutable and const begin construction and access shall point to the
+least stored key, or the corresponding end for an empty map. ``cbegin()``
+shall equal const ``begin()``. End access shall return references to
+owner-resident cached end objects; const ``end()`` and ``cend()`` shall
+refer to the same const cached object.
+
+References to these cached end objects shall remain valid throughout the
+owner's lifetime and observe updated end positions after structural
+changes, assignment, clearing and member/free owner swaps. This special
+reference guarantee shall not extend to copies of an end iterator or to
+ordinary entry iterators.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree`` or its
+indicated nested iterator type.
+
+.. code-block:: cpp
+
+   explicit iterator(CO_Tree& tree);
+   explicit const_iterator(const CO_Tree& tree);
+   iterator begin();
+   const iterator& end();
+   const_iterator begin() const;
+   const const_iterator& end() const;
+   const_iterator cbegin() const;
+   const const_iterator& cend() const;
+<<<
+RATIONALE: >>>
+Cached ends support traversal loops across tree storage replacement without retaining stale copied sentinels.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check begin construction/access and the identity of cached end references across insertion growth, erase/shrink, clear, copy assignment and swaps, reacquiring ordinary iterators after each structural change.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
+``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000610
+TITLE: Whole-tree bisection returns an exact key or an adjacent entry
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Whole-tree bisection shall return end for an empty map. For a nonempty
+map it shall return the exact requested key when present. For an absent
+key it shall return either the immediate stored predecessor or the
+immediate stored successor, choosing the available extreme when the
+query lies outside stored keys. It shall not return end for a nonempty
+map or promise the ``lower_bound`` choice. Every ``dimension_type`` query
+shall be admitted, including the reserved value as an absent query.
+Mutable and const overloads shall preserve all entries and return
+positions with the corresponding mutability.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree`` or its
+indicated nested iterator type.
+
+.. code-block:: cpp
+
+   iterator bisect(dimension_type key);
+   const_iterator bisect(dimension_type key) const;
+<<<
+RATIONALE: >>>
+Tree insertion and sparse lookups use a neighboring candidate rather than a lower-bound/end convention.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare every present and absent query against independent predecessor/successor sets for many sparse maps, including empty maps, both extremes, stored zeros and the maximum query value.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
+``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000611
+TITLE: Closed-window bisection confines its candidate to that window
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Window bisection shall require an ordered nonempty closed iterator
+range ``[first, last]`` in the same live tree, with both endpoints
+occupied. It shall search only that window. A present key in the window
+shall be returned exactly; an absent key shall yield an immediate
+predecessor or successor within that window, using its available endpoint
+when the query lies outside the window's key interval. A singleton
+window shall always return its sole entry. The map and both endpoints
+shall be preserved.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree`` or its
+indicated nested iterator type.
+
+.. code-block:: cpp
+
+   iterator bisect_in(iterator first, iterator last, dimension_type key);
+   const_iterator bisect_in(const_iterator first, const_iterator last,
+                            dimension_type key) const;
+<<<
+RATIONALE: >>>
+Internal sparse operations need bounded searches whose inclusive last endpoint differs from conventional half-open ranges.
+<<<
+VERIFICATION_CRITERIA: >>>
+Enumerate every closed window in small sparse maps and all inside/outside queries; compare candidates with an independent submap and include singleton windows and exact endpoints.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
+``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000612
+TITLE: Hinted bisection retains whole-tree lookup meaning
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Hinted bisection shall admit any current valid iterator of its tree as
+hint, including end. It shall satisfy the exact-key, adjacent-absent-key
+and empty-map guarantees of [LINK: PPL-SPEC-000610] over the whole tree,
+regardless of the hint's location. It shall preserve the map and hint.
+The hint may affect search strategy and the permitted choice between two
+adjacent absent-key candidates; it shall not restrict the search window.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree`` or its
+indicated nested iterator type.
+
+.. code-block:: cpp
+
+   iterator bisect_near(iterator hint, dimension_type key);
+   const_iterator bisect_near(const_iterator hint, dimension_type key) const;
+<<<
+RATIONALE: >>>
+Locality hints are search aids and cannot exclude a valid exact key elsewhere in the tree.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every occupied/end hint against all queries in independent sparse dictionaries, including searches far above/below the hint and empty-map end hints.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
+``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000613
+TITLE: Managed storage counts backing arrays and live coefficient payloads
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+External-memory accounting shall return zero for a tree with no backing
+arrays. Otherwise it shall count the complete reserved key-array payload,
+including its two sentinel slots, the coefficient-array payload,
+including its unused leading slot, and the external storage of every
+live coefficient. Unoccupied coefficient slots shall not add coefficient
+payload. This shall describe owned allocated payload, excluding
+allocator bookkeeping, and preserve the map and all current iterators.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree`` or its
+indicated nested iterator type.
+
+.. code-block:: cpp
+
+   dimension_type external_memory_in_bytes() const;
+<<<
+RATIONALE: >>>
+Sparse tree storage includes physical holes and sentinels as well as the coefficients visible during traversal.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently calculate reserved-array sizes and live coefficient allocation payloads across sparse layouts, multi-limb values where supported, copies, clear and ownership exchanges.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
+``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000614
+TITLE: Diagnostic tree output reflects current stored pairs
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``dump_tree()`` shall write a diagnostic representation to ``std::cout``
+without changing the tree. For an empty map it shall emit ``(empty tree)``
+followed by a newline. For a nonempty tree the output shall identify all
+current stored key/coefficient pairs and may include physical-layout
+information and holes. A removed key/value pair shall not be reported as
+a live entry. This diagnostic representation shall not establish a
+reloadable serialization format.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree`` or its
+indicated nested iterator type.
+
+.. code-block:: cpp
+
+   void dump_tree() const;
+<<<
+RATIONALE: >>>
+Internal diagnostics must describe current sparse contents without being mistaken for an interchange encoding.
+<<<
+VERIFICATION_CRITERIA: >>>
+Capture empty and populated output, match current pairs after removal and value replacement, and compare unchanged complete maps before and after output.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
+``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000615
+TITLE: Physical-slot iterator construction preserves the selected live position
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Iterator construction from a tree and physical slot shall require a
+currently occupied slot or that tree's designated past-the-end slot.
+The argument shall denote a physical array slot, not a map key or an
+ordinal in the logical traversal. The resulting iterator shall borrow
+that same live position, with mutable/const access as selected.
+
+The tree's internal conversion from its live private node iterator to
+an ordinary mutable iterator, by construction or assignment, shall
+preserve the occupied node's key/value position. Such conversions shall
+require a valid occupied private node and shall not extend private
+node-layout access to clients without the corresponding access rights.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree`` or its
+indicated nested iterator type.
+
+.. code-block:: cpp
+
+   iterator(CO_Tree& tree, dimension_type i);
+   const_iterator(const CO_Tree& tree, dimension_type i);
+   explicit iterator(const tree_iterator& itr);
+   iterator& iterator::operator=(const tree_iterator& itr);
+<<<
+RATIONALE: >>>
+Logical keys and physical DFS slots are different coordinates; the internal bridge must retain the selected stored entry.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use permitted internal test access to obtain occupied slot identifiers and the true end slot, construct matching ordinary iterators, and check private-node conversions without manufacturing invalid slots.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
+``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

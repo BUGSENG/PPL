@@ -87,6 +87,9 @@ specifications/cpp/swapping-vectors.sdoc \
 specifications/cpp/unbounded-integer-arithmetic.sdoc \
 specifications/cpp/unbounded-integer-functions.sdoc \
 specifications/cpp/floating-accumulation.sdoc \
+specifications/cpp/co-tree.sdoc \
+specifications/cpp/co-tree-mutations.sdoc \
+specifications/cpp/interval-info.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

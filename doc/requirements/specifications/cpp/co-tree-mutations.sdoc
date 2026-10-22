@@ -1,0 +1,493 @@
+[DOCUMENT]
+TITLE: Internal coefficient-tree insertion, removal and coordinate changes
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000616
+TITLE: Default-value insertion retains an existing coefficient
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Under [LINK: PPL-SPEC-000601], insertion of a valid key without an
+explicit value shall preserve an existing entry's coefficient and return
+its exact position. If the key is absent, it shall add one explicitly
+stored zero coefficient and return the new entry. Every other association
+shall be preserved. A new entry shall require the resulting count to be
+within ``max_size()``. The library coefficient-zero constant shall be
+available where this form uses it. Ordinary entry iterators shall be
+reacquired after the call, except for its returned position; cached end
+references shall retain [LINK: PPL-SPEC-000609].
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree``;
+``iterator`` and ``data_type_const_reference`` are its nested types.
+
+.. code-block:: cpp
+
+   iterator insert(dimension_type key);
+<<<
+RATIONALE: >>>
+Ensuring that a sparse position exists differs from overwriting a coefficient with a supplied value.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check absent and present keys across independent finite maps, including nonzero/zero existing values, sparse extremes, empty maps and capacity growth.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree.cc``; ``tests/CO_Tree/cotreemutationspec1.cc``;
+``tests/CO_Tree/cotree1.cc``; ``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000617
+TITLE: Explicit insertion and replacement capture the argument value
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Insertion with an explicit coefficient shall set the requested key to
+the argument's value on entry, creating the entry if absent or replacing
+its prior coefficient if present. The returned iterator shall denote
+that exact key and stored value. Every other association shall be
+preserved; zero shall remain an explicitly stored entry. A new entry
+shall require its resulting count to fit ``max_size()``.
+
+The argument may be an independent coefficient or a live coefficient
+borrowed from this tree, including the replaced entry. Its entry value
+shall be retained across rebalancing and backing-array relocation.
+No argument reference shall be retained by the stored coefficient.
+Clients shall reacquire ordinary iterators after insertion and shall not
+reuse old coefficient borrows after a new entry can invalidate them.
+Cached end references shall retain [LINK: PPL-SPEC-000609].
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree``;
+``iterator`` and ``data_type_const_reference`` are its nested types.
+
+.. code-block:: cpp
+
+   iterator insert(dimension_type key, data_type_const_reference data);
+<<<
+RATIONALE: >>>
+Sparse numerical updates need value copying even when a donor belongs to the target owner and insertion changes its layout.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare insertion/overwrite maps for independent arguments, every donor/receiver combination in small maps, and borrowed arguments across real capacity/rebalancing boundaries; check source destruction and multi-limb values where supported.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree.cc``; ``tests/CO_Tree/cotreemutationspec1.cc``;
+``tests/CO_Tree/cotree1.cc``; ``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000618
+TITLE: Hinted insertion preserves the unhinted map result
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Both hinted insertion forms shall admit any current valid iterator of
+the same tree, including end, as their hint. The hint shall not affect
+whether an entry is created or replaced, the returned key, or any
+resulting key/coefficient association. The default form shall satisfy
+[LINK: PPL-SPEC-000616] and the explicit-value form
+[LINK: PPL-SPEC-000617], including borrowed coefficient arguments. The
+hint shall be used only while valid within the call; clients shall
+reacquire ordinary iterators after return.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree``;
+``iterator`` and ``data_type_const_reference`` are its nested types.
+
+.. code-block:: cpp
+
+   iterator insert(iterator itr, dimension_type key);
+   iterator insert(iterator itr, dimension_type key, data_type_const_reference data);
+<<<
+RATIONALE: >>>
+Locality hints can improve the search strategy but cannot alter coefficient-map semantics.
+<<<
+VERIFICATION_CRITERIA: >>>
+For every occupied/end hint in small maps, compare default and explicit-value results with an independent dictionary, including near/far keys, overwrite, aliasing and empty-map end hints.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree.cc``; ``tests/CO_Tree/cotreemutationspec1.cc``;
+``tests/CO_Tree/cotree1.cc``; ``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000619
+TITLE: Erasure by key returns the strict successor
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Erasure by a valid key shall remove exactly that entry when present
+and otherwise preserve the map. It shall return the least remaining
+stored key strictly greater than the argument, or end if none exists.
+An empty tree shall return end. The reserved key value shall remain
+outside this mutation's key precondition even though it is an admitted
+absent lookup query. All surviving key/coefficient associations shall be
+preserved, including explicitly stored zeros. Ordinary iterators shall
+be reacquired after the call; cached end references shall remain valid.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree``;
+``iterator`` and ``data_type_const_reference`` are its nested types.
+
+.. code-block:: cpp
+
+   iterator erase(dimension_type key);
+<<<
+RATIONALE: >>>
+A sparse erasure’s continuation is a strict successor even when the requested key was absent.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare present/absent erasures against independent dictionaries and upper-bound successors, including both extremes, singleton/empty results, holes, compaction and backing shrinkage.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree.cc``; ``tests/CO_Tree/cotreemutationspec1.cc``;
+``tests/CO_Tree/cotree1.cc``; ``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000620
+TITLE: Erasure by occupied iterator removes exactly its entry
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Iterator erasure shall require a live occupied iterator from its target
+tree, rather than end. It shall remove exactly that iterator's entry and
+return the least remaining stored key greater than the removed key, or
+end if none exists. Every surviving association shall be preserved.
+Other ordinary iterators and coefficient references shall be reacquired
+after this structural mutation; the returned position and cached end
+references shall remain usable.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree``;
+``iterator`` and ``data_type_const_reference`` are its nested types.
+
+.. code-block:: cpp
+
+   iterator erase(iterator itr);
+<<<
+RATIONALE: >>>
+Removing a known occupied position must retain its successor meaning despite rebalancing or shrinking storage.
+<<<
+VERIFICATION_CRITERIA: >>>
+Erase every occupied position in small maps, compare all survivors and the returned successor, and include first/last/singleton removal and later reuse.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree.cc``; ``tests/CO_Tree/cotreemutationspec1.cc``;
+``tests/CO_Tree/cotree1.cc``; ``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000621
+TITLE: Coordinate removal shifts precisely the greater stored keys
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Coordinate removal shall admit a valid key :math:`k`, remove its entry
+if present, and map every stored key :math:`q>k` to :math:`q-1` without
+changing its coefficient. Every key below :math:`k` shall retain its key
+and value. This shall also apply when :math:`k` is absent and to an empty
+map. The result shall contain exactly the transformed ordered map,
+including all surviving explicitly stored zeros. Ordinary iterators and
+coefficient references shall be reacquired; cached ends shall retain
+[LINK: PPL-SPEC-000609].
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree``;
+``iterator`` and ``data_type_const_reference`` are its nested types.
+
+.. code-block:: cpp
+
+   void erase_element_and_shift_left(dimension_type key);
+<<<
+RATIONALE: >>>
+Forgetting one coefficient-vector coordinate must shift later coordinates even if the removed coordinate had no stored entry.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compute an independent remove-and-decrement key transform for present/absent coordinates, zero and extreme valid keys, empty maps, stored zeros and repeated histories.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree.cc``; ``tests/CO_Tree/cotreemutationspec1.cc``;
+``tests/CO_Tree/cotree1.cc``; ``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000145
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000622
+TITLE: Positive coordinate insertion shifts the complete selected suffix
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For threshold :math:`k` and nonnegative amount :math:`n`, the operation
+shall map each stored key :math:`q\geq k` to :math:`q+n` and preserve its
+coefficient; all keys below :math:`k` shall remain unchanged. Every
+actually transformed key shall remain a valid representable key,
+excluding the reserved value. If no key is affected, any representable
+threshold and amount shall be admitted without evaluating an overflowing
+key sum. Amount zero shall preserve the map.
+
+The operation shall retain the entry count, coefficient ownership,
+physical positions and current entry iterators. Existing iterators shall
+observe the transformed keys and unchanged coefficients. Cached ends
+shall remain valid.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree``;
+``iterator`` and ``data_type_const_reference`` are its nested types.
+
+.. code-block:: cpp
+
+   void increase_keys_from(dimension_type key, dimension_type n);
+<<<
+RATIONALE: >>>
+Inserting coordinate positions must retain all suffix coefficient associations and avoid imposing artificial limits on unaffected sparse ranges.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent threshold/addition maps, all valid small amounts, zero, empty/unaffected suffixes and near-reserved key boundaries; check live iterators and coefficient addresses without using overflowing transforms.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree.cc``; ``tests/CO_Tree/cotreemutationspec1.cc``;
+``tests/CO_Tree/cotree1.cc``; ``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000145
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000623
+TITLE: Fast leftward key replacement preserves occupied positions
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Fast shifting shall require an occupied iterator at key :math:`q`, a
+valid key :math:`i\leq q`, and no other stored key in :math:`[i,q)`.
+It shall replace exactly :math:`q` by :math:`i`, retaining its coefficient
+and every unrelated association. Choosing :math:`i=q` shall be admitted.
+All current entry iterators and coefficient references shall remain
+valid; the selected iterator shall observe its new key at the same
+physical position. The map shall retain its entry count and owned
+storage, with no coefficient copying or allocation needed for the key
+replacement.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree``;
+``iterator`` and ``data_type_const_reference`` are its nested types.
+
+.. code-block:: cpp
+
+   void fast_shift(dimension_type i, iterator itr);
+<<<
+RATIONALE: >>>
+An order-preserving key correction can retain live iterator positions when the required gap is already empty.
+<<<
+VERIFICATION_CRITERIA: >>>
+Enumerate valid gap endpoints for every selected entry, compare independent single-key transforms, and retain all iterators/coefficient addresses across no-op and leftward replacements near zero and the reserved maximum.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree.cc``; ``tests/CO_Tree/cotreemutationspec1.cc``;
+``tests/CO_Tree/cotree1.cc``; ``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000145
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000624
+TITLE: Backing-array allocation failure preserves the prior map
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+When insertion or erasure requires replacement backing arrays, a
+recoverable failure allocating either replacement array shall preserve
+the prior complete map and its coefficient ownership, release incomplete
+replacement storage and retain valid cached ends. No insertion, removal
+or coordinate transformation shall be reported as a successful result
+when its required backing allocation fails. A retry with sufficient
+resources shall remain possible.
+
+This guarantee shall cover ordinary and hinted insertion, occupied/key
+erasure and erase-and-shift operations when they trigger a backing
+replacement. It shall not promise ordinary recovery after a fatal GMP
+allocation failure or after violation of a member's valid-input
+preconditions.
+<<<
+INTERFACE: >>>
+Internal source header: ``CO_Tree_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``CO_Tree``;
+``iterator`` and ``data_type_const_reference`` are its nested types.
+
+.. code-block:: cpp
+
+   iterator insert(dimension_type key);
+   iterator insert(dimension_type key, data_type_const_reference data);
+   iterator insert(iterator itr, dimension_type key);
+   iterator insert(iterator itr, dimension_type key, data_type_const_reference data);
+   iterator erase(dimension_type key);
+   iterator erase(iterator itr);
+   void erase_element_and_shift_left(dimension_type key);
+<<<
+RATIONALE: >>>
+Relocation must not consume old coefficient owners until both replacement arrays are available.
+<<<
+VERIFICATION_CRITERIA: >>>
+Force growth and shrinkage and fail each replacement-array allocation for every applicable interface, preserving dictionary values and multi-limb owner identities; then retry and check the independent successful mutation.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
+``src/CO_Tree.cc``; ``tests/CO_Tree/cotreemutationspec1.cc``;
+``tests/CO_Tree/cotree1.cc``; ``tests/CO_Tree/memory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000145
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

@@ -608,6 +608,59 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000522 | Finite native floating subtraction of an accumulated product |
 | PPL-SPEC-000523 | Configured native accumulation precision and truthful result relations |
 
+## Internal coefficient-tree ownership, traversal and lookup
+
+[Internal coefficient-tree ownership, traversal and lookup](cpp/co-tree.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000601 | Ordered coefficient-map values and valid tree use |
+| PPL-SPEC-000602 | Empty construction, entry counts and supported count limit |
+| PPL-SPEC-000603 | Independent copying, assignment and destruction |
+| PPL-SPEC-000604 | Construction from a counted increasing-key input sequence |
+| PPL-SPEC-000605 | Clearing and swapping complete tree owners |
+| PPL-SPEC-000606 | Iterator ownership, copying, const conversion and equality |
+| PPL-SPEC-000607 | Iterator key and coefficient access |
+| PPL-SPEC-000608 | Bidirectional iterator movement follows stored-key order |
+| PPL-SPEC-000609 | Begin positions and owner-stable cached end references |
+| PPL-SPEC-000610 | Whole-tree bisection returns an exact key or an adjacent entry |
+| PPL-SPEC-000611 | Closed-window bisection confines its candidate to that window |
+| PPL-SPEC-000612 | Hinted bisection retains whole-tree lookup meaning |
+| PPL-SPEC-000613 | Managed storage counts backing arrays and live coefficient payloads |
+| PPL-SPEC-000614 | Diagnostic tree output reflects current stored pairs |
+| PPL-SPEC-000615 | Physical-slot iterator construction preserves the selected live position |
+
+## Internal coefficient-tree insertion, removal and coordinate changes
+
+[Internal coefficient-tree insertion, removal and coordinate changes](cpp/co-tree-mutations.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000616 | Default-value insertion retains an existing coefficient |
+| PPL-SPEC-000617 | Explicit insertion and replacement capture the argument value |
+| PPL-SPEC-000618 | Hinted insertion preserves the unhinted map result |
+| PPL-SPEC-000619 | Erasure by key returns the strict successor |
+| PPL-SPEC-000620 | Erasure by occupied iterator removes exactly its entry |
+| PPL-SPEC-000621 | Coordinate removal shifts precisely the greater stored keys |
+| PPL-SPEC-000622 | Positive coordinate insertion shifts the complete selected suffix |
+| PPL-SPEC-000623 | Fast leftward key replacement preserves occupied positions |
+| PPL-SPEC-000624 | Backing-array allocation failure preserves the prior map |
+
+## Internal interval metadata and flag storage
+
+[Internal interval metadata and flag storage](cpp/interval-info.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000661 | Boundary sides and interval metadata property keys |
+| PPL-SPEC-000662 | Bounded unsigned flag-word updates preserve unrelated bits |
+| PPL-SPEC-000663 | Stateless interval metadata reports unsupported properties |
+| PPL-SPEC-000664 | Shared openness view retains a separate Boolean value |
+| PPL-SPEC-000665 | Policy-selected metadata layout and cleared construction |
+| PPL-SPEC-000666 | Independent endpoint and cardinality flag updates |
+| PPL-SPEC-000667 | Bitset metadata copies and exchanges preserve the complete word |
+| PPL-SPEC-000668 | Metadata ASCII representation and stream failure states |
+
 ## Code and test traceability
 
 Use `@satisfies PPL-SPEC-...` in canonical class or member documentation and
@@ -654,6 +707,10 @@ Native scalar conversions to floating point are checked by
 checked by `tests/floatingarithmeticspec1.cc`. Native and rational square roots
 and rational precision selection are checked by `tests/squarerootspec1.cc`;
 native power-of-two operations are checked by `tests/floatingdyadicspec1.cc`.
+CO_Tree ownership, ordered lookup, iterators and mutation are checked by
+`tests/CO_Tree/cotreespec1.cc`, `tests/CO_Tree/cotreemutationspec1.cc` and
+the existing `cotree1` and `memory1` suites. Interval metadata and flag words
+are checked without initialization by `tests/intervalinfospec1.cc`.
 Unbounded named integer arithmetic and functions are checked by
 `tests/unboundedintegerarithmeticspec1.cc` and
 `tests/unboundedintegerfunctionspec1.cc` without initialization. Native
