@@ -545,7 +545,9 @@ PPL_DECLARE_FUNC1_B(sub_2exp_assign_r)
 PPL_DECLARE_FUNC1_B(mul_2exp_assign_r)
 /*! @satisfies PPL-SPEC-000505 Divides by an exact native power of two. */
 PPL_DECLARE_FUNC1_B(div_2exp_assign_r)
+/*! @satisfies PPL-SPEC-000508 Assigns the exact centered native dyadic residue. */
 PPL_DECLARE_FUNC1_B(smod_2exp_assign_r)
+/*! @satisfies PPL-SPEC-000509 Bounds the nonnegative native dyadic residue. */
 PPL_DECLARE_FUNC1_B(umod_2exp_assign_r)
 
 #undef PPL_DECLARE_FUNC1_B
@@ -570,8 +572,10 @@ PPL_DECLARE_FUNC2(mul_assign_r)
 /*! @satisfies PPL-SPEC-000483 Assigns finite native floating-point division.
     @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes. */
 PPL_DECLARE_FUNC2(div_assign_r)
+/*! @satisfies PPL-SPEC-000506 Rounds the exact truncated native quotient. */
 PPL_DECLARE_FUNC2(idiv_assign_r)
-/*! @satisfies PPL-SPEC-000053 Computes the bounded remainder for named assignment. */
+/*! @satisfies PPL-SPEC-000053 Computes the bounded remainder for named assignment.
+    @satisfies PPL-SPEC-000507 Assigns the exact finite native remainder. */
 PPL_DECLARE_FUNC2(rem_assign_r)
 PPL_DECLARE_FUNC2(gcd_assign_r)
 PPL_DECLARE_FUNC2(lcm_assign_r)

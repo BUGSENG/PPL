@@ -58,6 +58,7 @@ TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   floatingarithmeticspec1 linearsystemalgorithmsspec1 linearsystembranches1 \
   squarerootspec1 floatingdyadicspec1 \
   bitmatrixspec1 relationvaluesspec1 \
+  floatingresiduesspec1 swappingsortspec1 scalarproductsspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
@@ -80,6 +81,7 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   floatingarithmeticspec1 linearsystemalgorithmsspec1 linearsystembranches1 \
   squarerootspec1 floatingdyadicspec1 \
   bitmatrixspec1 relationvaluesspec1 \
+  floatingresiduesspec1 swappingsortspec1 scalarproductsspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
 fpu1_SOURCES = fpu1.cc
@@ -165,6 +167,12 @@ bitmatrixspec1_SOURCES = bitmatrixspec1.cc
 bitmatrixspec1_LDADD = $(fpu1_LDADD)
 relationvaluesspec1_SOURCES = relationvaluesspec1.cc
 relationvaluesspec1_LDADD = $(fpu1_LDADD)
+floatingresiduesspec1_SOURCES = floatingresiduesspec1.cc
+floatingresiduesspec1_LDADD = $(fpu1_LDADD)
+swappingsortspec1_SOURCES = swappingsortspec1.cc
+swappingsortspec1_LDADD = $(fpu1_LDADD)
+scalarproductsspec1_SOURCES = scalarproductsspec1.cc
+scalarproductsspec1_LDADD = $(float1_LDADD)
 bitrowspec1_SOURCES = bitrowspec1.cc
 bitrowspec1_LDADD = $(fpu1_LDADD)
 gridgeneratorbranches1_SOURCES = gridgeneratorbranches1.cc

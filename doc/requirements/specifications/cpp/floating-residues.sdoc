@@ -1,0 +1,298 @@
+[DOCUMENT]
+TITLE: C++ finite native floating quotient and residues
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000506
+TITLE: Truncated native floating quotient before storage rounding
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The source and destination types shall be the admitted same-format native or
+``Checked_Number<F, Check_Overflow_Policy<F>>`` types in
+[LINK: PPL-SPEC-000484]. Both sources shall be finite, with represented values
+:math:`a` and :math:`b`, and :math:`b\ne0`. Let
+:math:`n=\operatorname{trunc}(a/b)`, where truncation is toward zero in exact
+real arithmetic. ``idiv_assign_r`` shall round and store :math:`n` in ``F``;
+it shall not substitute truncation of an already rounded real quotient.
+
+``ROUND_DOWN`` shall select the greatest representable value not exceeding
+:math:`n`; ``ROUND_UP`` shall select the least representable value not less
+than :math:`n`, with admitted infinite endpoints as in
+[LINK: PPL-SPEC-000205]. For :math:`n` in the finite native range, ``ROUND_IGNORE`` shall round
+:math:`n` toward zero, independently of the caller's hardware direction.
+Outside that range, it shall follow the explicit delegated overflow
+value-selection rules in [LINK: PPL-SPEC-000205], including their signed
+infinite endpoints. ``ROUND_NOT_NEEDED`` shall
+require :math:`n` to be finite and exactly representable in ``F``. Adding
+``ROUND_STRICT_RELATION`` shall retain the same value-selection rules.
+For a finite result, the returned relation shall be ``V_EQ``, ``V_GT`` or
+``V_LT`` according as :math:`n` is equal to, greater than or less than the
+stored value. Infinite endpoints shall carry their actual result class and
+relation. A zero result shall have the exclusive-or of the source signs.
+
+The native hardware direction shall be upward, except that an exactly
+representable integral real quotient :math:`a/b` shall require no particular
+hardware direction. The operation shall preserve the hardware direction.
+Native backend setup, live-object and source/destination alias rules,
+exception conditions and initialization independence shall follow
+[LINK: PPL-SPEC-000484]. The operands may alias each other. Distinct source
+objects shall remain unchanged. Resources for exact integer/rational
+temporaries shall be available, and their temporary pools shall be serialized
+in a build without thread-safe support. Neither the configured coefficient
+range nor irrational-precision settings shall restrict the quotient.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations for admitted
+same-format ``To``, ``Left`` and ``Right`` types:
+
+.. code-block:: cpp
+
+   Result idiv_assign_r(To& to, const Left& left, const Right& right,
+                        Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Truncating an approximate real quotient can cross an integer boundary. The
+integer quotient must be established before any unavoidable destination
+precision loss, including when the mathematical quotient exceeds the native
+format's consecutive-integer range.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use exact dyadic source extraction and an independent integer quotient oracle.
+Check all source signs, signed zero, rounded quotients adjacent to integer
+boundaries, consecutive-integer precision limits, exact large quotients and
+inexact large integer storage. Exercise direct, strict, delegated and admitted
+exactness requests, finite/infinite range endpoints, raw/checked combinations,
+operand and destination aliases, source preservation and hardware direction.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``;
+``src/Checked_Number_defs.hh`` and ``src/Checked_Number_inlines.hh``;
+``tests/floatingresiduesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000507
+TITLE: Exact truncating remainder of finite native floating values
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For the finite same-format source/destination types and nonzero divisor in
+[LINK: PPL-SPEC-000506], ``rem_assign_r`` shall assign exactly
+:math:`r=a-\operatorname{trunc}(a/b)b`. It shall satisfy
+:math:`|r|<|b|`; a nonzero remainder shall have the sign of :math:`a` and a
+zero remainder shall retain the first source's sign. The reconstruction
+identity shall use the mathematical truncated quotient, even when that
+integer is not exactly representable in ``F``.
+
+All four valid rounding directions, with or without
+``ROUND_STRICT_RELATION``, shall return ``V_EQ`` and the same exact value.
+No particular hardware direction or inexact-flag support shall be required;
+the hardware direction shall remain unchanged. Native backend availability,
+object validity, source/destination and source/source aliases, source
+preservation, initialization independence and exception conditions shall
+follow [LINK: PPL-SPEC-000506], without its upward-direction or exact-temporary
+resource prerequisites. No irrational-precision setting or coefficient range
+shall affect the remainder.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations for admitted
+same-format ``To``, ``Left`` and ``Right`` types:
+
+.. code-block:: cpp
+
+   Result rem_assign_r(To& to, const Left& left, const Right& right,
+                       Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Finite binary floating values admit an exact truncating remainder even when
+their integer quotient is too large to store exactly in the same format.
+Explicit signs and reconstruction semantics distinguish this operation from
+nearest-integer remainder conventions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare with exact dyadic dividend reconstruction for every source sign
+combination, exact and inexact division, signed zero, subnormal operands and
+extreme quotient magnitudes. Exercise all eight requests under every available
+hardware direction, raw/checked forms, all admitted aliases and exact result
+classification without relying on the native quotient operation as the oracle.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingresiduesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000508
+TITLE: Exact centered native residue modulo a power of two
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The source/destination types shall be as in [LINK: PPL-SPEC-000504], with
+finite source value :math:`a` and an admitted exponent :math:`e`; let
+:math:`m=2^e`. ``smod_2exp_assign_r`` shall assign the unique value
+:math:`s\in[-m/2,m/2)` congruent to :math:`a` modulo an integer multiple of
+:math:`m`. This residue shall be exactly representable in ``F``. If it is
+zero, its native sign shall equal the source's sign. In particular the
+positive half-modulus shall map to the negative half-modulus.
+
+Let :math:`r=a-\operatorname{trunc}(a/m)m`. When
+:math:`-m/2\le r<m/2`, the result shall be ``V_EQ`` for every valid request.
+Otherwise, relation precision shall follow the native addition/subtraction
+protocol in [LINK: PPL-SPEC-000484], with an exact mathematical result:
+ordinary downward/upward requests may report ``V_GE``/``V_LE``, delegated
+requests may report ``V_LGE``, and strict requests shall report equality when
+inexact information is available. Admitted exactness requests shall preserve
+the exact value and follow that protocol's exactness rules.
+
+No particular hardware direction shall be required for these exact
+calculations. The operation shall preserve the hardware direction. Native
+backend setup, object validity, synchronization, destination/source aliases,
+source preservation, initialization independence and floating-point exception
+conditions shall follow [LINK: PPL-SPEC-000484]. No bounded coefficient
+intermediate or irrational-precision setting shall limit the result.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations for admitted
+same-format ``To`` and ``From`` types:
+
+.. code-block:: cpp
+
+   Result smod_2exp_assign_r(To& to, const From& from, unsigned exp,
+                             Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Centered modular reduction needs a precise choice at the half-modulus boundary.
+The power-of-two modulus and exact cancellation permit the centered residue
+without approximation, including for nonintegral native inputs.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use exact rational modular reduction at zero, both half-modulus boundaries and
+their immediate neighbors, exact modulus multiples, subnormals and large
+magnitudes. Cover both adjustment branches and the unadjusted branch, exponent
+limits, all available hardware directions, relation precision, exactness
+requests, signed zeros and raw/checked aliases.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingresiduesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000509
+TITLE: Rounded nonnegative native residue modulo a power of two
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For the source/destination types, finite source value :math:`a` and admitted
+power-of-two modulus :math:`m` in [LINK: PPL-SPEC-000508],
+``umod_2exp_assign_r`` shall compute the unique mathematical residue
+:math:`u\in[0,m)` congruent to :math:`a` modulo an integer multiple of
+:math:`m`. Let :math:`r=a-\operatorname{trunc}(a/m)m`.
+
+When :math:`r\ge0`, the operation shall store :math:`r` exactly and return
+``V_EQ`` for every valid request, without a hardware-direction prerequisite.
+When :math:`r<0`, it shall round and store :math:`r+m` using the value,
+relation-precision, hardware-direction and exactness rules for native addition
+in [LINK: PPL-SPEC-000484]. The returned relation shall compare the exact
+mathematical :math:`u` with the stored value. A directed upward or delegated
+bound may equal :math:`m` when :math:`u` is not representable; the rounded
+value shall not be reduced again. ``ROUND_NOT_NEEDED`` shall require
+:math:`u` to be exactly representable. If the mathematical residue is zero,
+the stored zero shall retain the source sign.
+
+The operation shall preserve the hardware direction. Backend setup, live
+objects, synchronization, aliases, source preservation, initialization
+independence and floating-point exception conditions shall follow
+[LINK: PPL-SPEC-000484]. No coefficient-range limit or irrational-precision
+setting shall restrict the calculation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations for admitted
+same-format ``To`` and ``From`` types:
+
+.. code-block:: cpp
+
+   Result umod_2exp_assign_r(To& to, const From& from, unsigned exp,
+                             Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+For a negative tiny source, the nonnegative residue can lie immediately below
+the modulus without being representable. Directed rounding must bound that
+mathematical residue and may therefore reach the modulus itself.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare with independent exact rational residues for both source signs,
+modulus multiples, half-modulus neighbors, negative subnormals and very large
+inputs. Check directed and delegated endpoint selection, strict and weak
+relations, admitted exactness requests, exponent limits, signed zeros,
+source/destination aliases, raw/checked forms and hardware preservation.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingresiduesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

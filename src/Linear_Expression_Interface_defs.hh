@@ -470,6 +470,7 @@ public:
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Sets results to the sum of (*this)[i]*y[i], for each i in [start,end).
+  /*! @satisfies PPL-SPEC-000567 Computes the exact sum or sign over the admitted coefficient range. */
   virtual void
   scalar_product_assign(Coefficient& result,
                         const Linear_Expression_Interface& y,
@@ -480,6 +481,7 @@ public:
   // Linear_Expression.
   //! Computes the sign of the sum of (*this)[i]*y[i],
   //! for each i in [start,end).
+  /*! @satisfies PPL-SPEC-000567 Computes the exact sum or sign over the admitted coefficient range. */
   virtual int
   scalar_product_sign(const Linear_Expression_Interface& y,
                       dimension_type start, dimension_type end) const = 0;

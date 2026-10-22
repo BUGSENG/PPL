@@ -314,7 +314,9 @@ round_gt_float(To& to, Rounding_Dir dir) {
     @satisfies PPL-SPEC-000484 Prepares native binary arithmetic inexact status.
     @satisfies PPL-SPEC-000501 Prepares native square-root inexact status.
     @satisfies PPL-SPEC-000504 Prepares additive power-of-two inexact status.
-    @satisfies PPL-SPEC-000505 Prepares scaling power-of-two inexact status. */
+    @satisfies PPL-SPEC-000505 Prepares scaling power-of-two inexact status.
+    @satisfies PPL-SPEC-000508 Prepares centered-residue relation precision.
+    @satisfies PPL-SPEC-000509 Prepares nonnegative-residue relation precision. */
 template <typename Policy>
 inline void
 prepare_inexact(Rounding_Dir dir) {
@@ -331,7 +333,9 @@ prepare_inexact(Rounding_Dir dir) {
     @satisfies PPL-SPEC-000484 Reports native binary arithmetic relations.
     @satisfies PPL-SPEC-000501 Reports native square-root relations.
     @satisfies PPL-SPEC-000504 Reports additive power-of-two relations.
-    @satisfies PPL-SPEC-000505 Reports scaling power-of-two relations. */
+    @satisfies PPL-SPEC-000505 Reports scaling power-of-two relations.
+    @satisfies PPL-SPEC-000508 Reports centered-residue relation precision.
+    @satisfies PPL-SPEC-000509 Reports nonnegative-residue relation precision. */
 template <typename Policy>
 inline Result
 result_relation(Rounding_Dir dir) {
@@ -476,7 +480,8 @@ ceil_float(Type& to, const Type from, Rounding_Dir) {
   return V_EQ;
 }
 
-/*! @satisfies PPL-SPEC-000325 Computes exact finite truncation toward zero. */
+/*! @satisfies PPL-SPEC-000325 Computes exact finite truncation toward zero.
+    @satisfies PPL-SPEC-000506 Truncates a finite native quotient candidate. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 trunc_float(Type& to, const Type from, Rounding_Dir dir) {
@@ -647,6 +652,7 @@ template <typename From>
 inline void
 assign_mpq_numeric_float(mpq_class& to, const From from);
 
+/*! @satisfies PPL-SPEC-000506 Establishes the exact truncated quotient at integer boundaries. */
 // The operands are finite, y is nonzero, and temp is integral or overflowed.
 // The wrapper has already truncated temp into to, so to equals temp.
 // Keep ambiguous quotients out of the wrapper to preserve fast-path inlining
@@ -710,6 +716,7 @@ idiv_float_integral(Type& to, const Type x, const Type y, Type temp,
     (to, integer, dir);
 }
 
+/*! @satisfies PPL-SPEC-000506 Dispatches finite native integer quotient paths. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -741,6 +748,9 @@ idiv_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return round_up(dir) ? V_LE : V_GE;
 }
 
+/*! @satisfies PPL-SPEC-000507 Computes the exact truncating native remainder.
+    @satisfies PPL-SPEC-000508 Computes the initial centered-residue remainder.
+    @satisfies PPL-SPEC-000509 Computes the initial nonnegative-residue remainder. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -823,6 +833,7 @@ div_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
                                             dir);
 }
 
+/*! @satisfies PPL-SPEC-000508 Centers the exact finite native dyadic residue. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 smod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
@@ -845,6 +856,7 @@ smod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000509 Rounds the nonnegative finite native dyadic residue. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 umod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
@@ -1013,7 +1025,8 @@ set_pos_overflow_float(T& to, Rounding_Dir dir) {
 /*! @satisfies PPL-SPEC-000201 Converts exactly representable finite integers to supported native floating storage.
     @satisfies PPL-SPEC-000202 Builds directed finite normal bounds for integer sources.
     @satisfies PPL-SPEC-000204 Handles delegated and exactness requests for integer conversion.
-    @satisfies PPL-SPEC-000205 Reports native floating conversion exponent range outcomes. */
+    @satisfies PPL-SPEC-000205 Reports native floating conversion exponent range outcomes.
+    @satisfies PPL-SPEC-000506 Rounds the exact large native integer quotient. */
 template <typename To_Policy, typename From_Policy, typename T>
 inline Result
 assign_float_mpz(T& to, const mpz_class& from, Rounding_Dir dir) {
@@ -1258,12 +1271,14 @@ sub_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return result_relation<To_Policy>(dir);
 }
 
+/*! @satisfies PPL-SPEC-000506 Extracts an exact rational native quotient operand. */
 template <typename From>
 inline void
 assign_mpq_numeric_float(mpq_class& to, const From from) {
   to = from;
 }
 
+/*! @satisfies PPL-SPEC-000506 Extracts an exact rational long-double quotient operand. */
 template <>
 inline void
 assign_mpq_numeric_float(mpq_class& to, const long double from) {

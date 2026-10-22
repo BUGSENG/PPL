@@ -80,6 +80,9 @@ specifications/cpp/bit-matrices.sdoc \
 specifications/cpp/floating-arithmetic.sdoc \
 specifications/cpp/square-roots.sdoc \
 specifications/cpp/relation-values.sdoc \
+specifications/cpp/floating-residues.sdoc \
+specifications/cpp/swapping-sort.sdoc \
+specifications/cpp/scalar-products.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

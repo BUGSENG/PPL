@@ -954,10 +954,12 @@ private:
                          dimension_type start, dimension_type end) const;
 
   //! Sets results to the sum of (*this)[i]*y[i], for each i.
+  /*! @satisfies PPL-SPEC-000567 Computes the exact sum or sign over the admitted coefficient range. */
   void scalar_product_assign(Coefficient& result,
                              const Linear_Expression& y) const;
 
   //! Sets results to the sum of (*this)[i]*y[i], for each i in [start,end).
+  /*! @satisfies PPL-SPEC-000567 Computes the exact sum or sign over the admitted coefficient range. */
   void scalar_product_assign(Coefficient& result, const Linear_Expression& y,
                              dimension_type start, dimension_type end) const;
 

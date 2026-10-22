@@ -518,6 +518,44 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000549 | Generator-relation flag encoding and validity |
 | PPL-SPEC-000550 | Generator-relation textual output and stream failures |
 
+## C++ finite native floating quotient and residues
+
+[C++ finite native floating quotient and residues](cpp/floating-residues.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000506 | Truncated native floating quotient before storage rounding |
+| PPL-SPEC-000507 | Exact truncating remainder of finite native floating values |
+| PPL-SPEC-000508 | Exact centered native residue modulo a power of two |
+| PPL-SPEC-000509 | Rounded nonnegative native residue modulo a power of two |
+
+## Internal indirect sorting and ownership-preserving swaps
+
+[Internal indirect sorting and ownership-preserving swaps](cpp/swapping-sort.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000531 | Borrowed offset adapter for ordering comparisons |
+| PPL-SPEC-000532 | Borrowed offset adapter for equality comparisons |
+| PPL-SPEC-000533 | Single-container indexed swapping |
+| PPL-SPEC-000534 | Paired indexed swaps preserve associations |
+| PPL-SPEC-000535 | Indirect sorting establishes a distinct prefix without resizing |
+| PPL-SPEC-000536 | Indirect-sort failure and cooperative interruption states |
+
+## Internal augmented scalar products
+
+[Internal augmented scalar products](cpp/scalar-products.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000561 | Augmented coefficient products and numerical prerequisites |
+| PPL-SPEC-000562 | Full expression and polyhedral descriptor products |
+| PPL-SPEC-000563 | Grid products exclude the hidden parameter divisor |
+| PPL-SPEC-000564 | Reduced products omit the first epsilon slot |
+| PPL-SPEC-000565 | Homogeneous products omit constants and grid metadata |
+| PPL-SPEC-000566 | Topology-selected scalar-product sign objects |
+| PPL-SPEC-000567 | Expression coefficient-range scalar products |
+
 ## Code and test traceability
 
 Use `@satisfies PPL-SPEC-...` in canonical class or member documentation and
@@ -564,6 +602,11 @@ Native scalar conversions to floating point are checked by
 checked by `tests/floatingarithmeticspec1.cc`. Native and rational square roots
 and rational precision selection are checked by `tests/squarerootspec1.cc`;
 native power-of-two operations are checked by `tests/floatingdyadicspec1.cc`.
+Native integer quotient, remainder and modular residues are checked by
+`tests/floatingresiduesspec1.cc`. Indirect sorting is checked without
+initialization by `tests/swappingsortspec1.cc`. Augmented scalar products
+are checked by `tests/scalarproductsspec1.cc`; expression backend range
+products are also checked by `tests/linearexpression1.cc`.
 Internal geometric-row systems are
 checked by `tests/linearsystemspec1.cc` and `tests/linearsystem1.cc`; equality,
 line and saturation capabilities are checked by `tests/linearsystemalgorithmsspec1.cc`;
@@ -607,6 +650,7 @@ from the annotations. Requirement definitions remain in StrictDoc.
    GENERATE_REQUIREMENTS = YES
    EXTRACT_ANON_NSPACES = YES
    EXTRACT_STATIC = YES
+   EXTRACT_PRIVATE = YES
    SOURCE_BROWSER = YES
    MACRO_EXPANSION = YES
    MARKDOWN_SUPPORT = YES
@@ -622,7 +666,9 @@ from the annotations. Requirement definitions remain in StrictDoc.
 4. Include the declaration header, inline and template definitions, non-inline implementation
    and associated test sources in Doxygen's `INPUT`, together with
    `src/globals_defs.hh` for the output declaration and definition macros.
-   The numerical declaration/definition macros must expand so their annotations
+   Enable private-member extraction for internal helper contracts so both
+   directions of those trace links are published. The numerical
+   declaration/definition macros must expand so their annotations
    attach to the generated functions. `PPL_U(x)=x` matches the generated
    configuration header. Check that numerical wrapper links name functions
    such as `assign_r` and `add_assign_r`, rather than macro placeholders.
