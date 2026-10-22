@@ -37,6 +37,7 @@ typedef mpz_class GMP_Integer;
 template <>
 struct Coefficient_traits_template<GMP_Integer> {
   //! The type used for references to const unbounded integers.
+  /*! @satisfies PPL-SPEC-000041 Provides the reference-returning GMP coefficient trait. */
   typedef const GMP_Integer& const_reference;
 };
 

@@ -55,6 +55,7 @@ specifications/cpp/partial-function.sdoc \
 specifications/cpp/variables.sdoc \
 specifications/cpp/variables-set.sdoc \
 specifications/cpp/initialization.sdoc \
+specifications/cpp/coefficients.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md

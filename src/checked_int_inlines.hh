@@ -465,6 +465,7 @@ PPL_ASSIGN_UNSIGNED(unsigned long)
 PPL_ASSIGN_UNSIGNED(unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+PPL_ASSIGN2_SIGNED_SIGNED(char, signed char)
 PPL_ASSIGN2_SIGNED_SIGNED(char, signed short)
 PPL_ASSIGN2_SIGNED_SIGNED(char, signed int)
 PPL_ASSIGN2_SIGNED_SIGNED(char, signed long)
@@ -481,6 +482,7 @@ PPL_ASSIGN2_SIGNED_SIGNED(signed int, signed long)
 PPL_ASSIGN2_SIGNED_SIGNED(signed int, signed long long)
 PPL_ASSIGN2_SIGNED_SIGNED(signed long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+PPL_ASSIGN2_UNSIGNED_UNSIGNED(char, unsigned char)
 PPL_ASSIGN2_UNSIGNED_UNSIGNED(char, unsigned short)
 PPL_ASSIGN2_UNSIGNED_UNSIGNED(char, unsigned int)
 PPL_ASSIGN2_UNSIGNED_UNSIGNED(char, unsigned long)
@@ -1439,7 +1441,8 @@ mul_2exp_signed_int(Type& to, const Type x, unsigned int exp,
                     Rounding_Dir dir) {
   if (x < 0) {
     if (!To_Policy::check_overflow) {
-      to = static_cast<Type>(x * (Type(1) << exp));
+      typedef typename C_Integer<Type>::other_type UType;
+      to = static_cast<Type>(static_cast<UType>(x) << exp);
       return V_EQ;
     }
     if (exp >= sizeof_to_bits(sizeof(Type))) {

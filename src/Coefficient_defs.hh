@@ -37,20 +37,20 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Initializes the Coefficient constants.
-#endif
+/*! @satisfies PPL-SPEC-000047 Establishes the thread's coefficient constants. */
 void Coefficient_constants_initialize();
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Finalizes the Coefficient constants.
-#endif
+/*! @satisfies PPL-SPEC-000047 Releases the thread's coefficient constants. */
 void Coefficient_constants_finalize();
 
-//! Returns a const reference to a Coefficient with value 0.
+//! Returns the coefficient zero through the configured return trait.
+/*! @satisfies PPL-SPEC-000046 Provides the coefficient zero and its configured lifetime. */
 Coefficient_traits::const_reference Coefficient_zero();
 
-//! Returns a const reference to a Coefficient with value 1.
+//! Returns the coefficient one through the configured return trait.
+/*! @satisfies PPL-SPEC-000046 Provides the coefficient one and its configured lifetime. */
 Coefficient_traits::const_reference Coefficient_one();
 
 } // namespace Parma_Polyhedra_Library

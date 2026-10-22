@@ -64,6 +64,21 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000033 | Thread initialization, default state and finalization |
 | PPL-SPEC-000034 | Rounding-state exchange during an initialized thread lifetime |
 
+## C++ integral coefficients
+
+[C++ integral coefficients](cpp/coefficients.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000041 | Configured integral coefficient type and return trait |
+| PPL-SPEC-000042 | Finite coefficient construction, copying and comparison |
+| PPL-SPEC-000043 | Exact ordinary integral coefficient arithmetic |
+| PPL-SPEC-000044 | Coefficient quotient and remainder with truncation toward zero |
+| PPL-SPEC-000045 | Checked coefficient overflow and result-policy dispatch |
+| PPL-SPEC-000046 | Coefficient zero and one constant access |
+| PPL-SPEC-000047 | Coefficient constant-stage acquisition and release |
+| PPL-SPEC-000048 | Coefficient scaling and truncated division by powers of two |
+
 ## Code and test traceability
 
 Use `@satisfies PPL-SPEC-...` in canonical class or member documentation and
@@ -81,7 +96,10 @@ those checks with `tests/initialization4.cc` to force failure after native
 rounding initialization. Both failure-injection executables link statically
 and are enabled when static libraries are built. The installed-header client
 `tests/coordinates1.cc` exercises automatic and explicit initialization modes
-through `make installcheck`.
+through `make installcheck`. Coefficient contracts are checked by
+`tests/coefficient2.cc`, with existing constant-lifetime checks in
+`tests/coefficient1.cc` and the installed-header client
+`tests/coefficient3.cc`.
 `SOURCE` fields record provenance; Doxygen generates the reverse associations
 from the annotations. Requirement definitions remain in StrictDoc.
 

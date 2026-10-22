@@ -101,6 +101,8 @@ struct Bounded_Integer_Coefficient_Policy {
   /*! \brief
     Handles \p r: called by all constructors, operators and functions that
     do not return a Result value.
+
+    @satisfies PPL-SPEC-000045 Reports checked-coefficient overflow and invalid results.
   */
   static void handle_result(Result r);
 };
@@ -112,6 +114,7 @@ struct Bounded_Integer_Coefficient_Policy {
 template <typename Policy>
 struct Coefficient_traits_template<Checked_Number<int8_t, Policy> > {
   //! The type used for references to const 8 bit checked integers.
+  /*! @satisfies PPL-SPEC-000041 Provides the value-returning 8-bit coefficient trait. */
   typedef Checked_Number<int8_t, Policy> const_reference;
 };
 
@@ -122,6 +125,7 @@ struct Coefficient_traits_template<Checked_Number<int8_t, Policy> > {
 template <typename Policy>
 struct Coefficient_traits_template<Checked_Number<int16_t, Policy> > {
   //! The type used for references to const 16 bit checked integers.
+  /*! @satisfies PPL-SPEC-000041 Provides the value-returning 16-bit coefficient trait. */
   typedef Checked_Number<int16_t, Policy> const_reference;
 };
 
@@ -132,6 +136,7 @@ struct Coefficient_traits_template<Checked_Number<int16_t, Policy> > {
 template <typename Policy>
 struct Coefficient_traits_template<Checked_Number<int32_t, Policy> > {
   //! The type used for references to const 32 bit checked integers.
+  /*! @satisfies PPL-SPEC-000041 Provides the value-returning 32-bit coefficient trait. */
   typedef Checked_Number<int32_t, Policy> const_reference;
 };
 
@@ -142,6 +147,7 @@ struct Coefficient_traits_template<Checked_Number<int32_t, Policy> > {
 template <typename Policy>
 struct Coefficient_traits_template<Checked_Number<int64_t, Policy> > {
   //! The type used for references to const 64 bit checked integers.
+  /*! @satisfies PPL-SPEC-000041 Provides the reference-returning 64-bit coefficient trait. */
   typedef const Checked_Number<int64_t, Policy>& const_reference;
 };
 
@@ -153,6 +159,12 @@ namespace Parma_Polyhedra_Library {
 
 //! An alias for easily naming the type of PPL coefficients.
 /*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000041 Selects the configured integral coefficient type.
+  @satisfies PPL-SPEC-000042 Provides coefficient value operations through the selected type.
+  @satisfies PPL-SPEC-000043 Provides coefficient arithmetic through the selected type.
+  @satisfies PPL-SPEC-000044 Provides coefficient quotient and remainder operations through the selected type.
+  @satisfies PPL-SPEC-000048 Provides dyadic coefficient multiplication and division through the selected type.
+
   Objects of type Coefficient are used to implement the integral valued
   coefficients occurring in linear expressions, constraints, generators,
   intervals, bounding boxes and so on.  Depending on the chosen
@@ -175,6 +187,7 @@ typedef PPL_COEFFICIENT_TYPE Coefficient;
 //! An alias for easily naming the coefficient traits.
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000041 Exposes the selected coefficient return trait. */
 typedef Coefficient_traits_template<Coefficient> Coefficient_traits;
 
 } // namespace Parma_Polyhedra_Library

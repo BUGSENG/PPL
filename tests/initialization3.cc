@@ -39,6 +39,13 @@ site: http://bugseng.com/products/ppl/ . */
 
 using namespace Parma_Polyhedra_Library;
 
+#ifdef PPL_GMP_INTEGERS
+namespace Parma_Polyhedra_Library {
+extern PPL_TLS const Coefficient* Coefficient_zero_p;
+extern PPL_TLS const Coefficient* Coefficient_one_p;
+}
+#endif
+
 #if PPL_CAN_CONTROL_FPU \
   && defined(PPL_ARM_CAN_CONTROL_FPU) && PPL_ARM_CAN_CONTROL_FPU
 namespace Parma_Polyhedra_Library {
@@ -174,6 +181,15 @@ bool
 preceding_rounding_restored() {
 #if PPL_CAN_CONTROL_FPU
   return fpu_get_rounding_direction() == round_fpu_dir(ROUND_DOWN);
+#else
+  return true;
+#endif
+}
+
+bool
+coefficient_stage_unpublished() {
+#ifdef PPL_GMP_INTEGERS
+  return Coefficient_zero_p == nullptr && Coefficient_one_p == nullptr;
 #else
   return true;
 #endif
@@ -327,6 +343,7 @@ attempt_library_entry(bool direct, long failure, bool& threw) {
   @verifies PPL-SPEC-000032 Checks failed explicit entry leaves no owner and permits retry.
   @verifies PPL-SPEC-000033 Checks cleanup of partially constructed numerical state.
   @verifies PPL-SPEC-000034 Checks rounding restoration across failed and balanced lifetimes.
+  @verifies PPL-SPEC-000047 Checks coefficient-stage acquisition rollback and retry.
 */
 bool
 library_failure_retries(bool direct) {
@@ -339,7 +356,8 @@ library_failure_retries(bool direct) {
                    direct, failure);
       return false;
     }
-    if (threw && !preceding_state_restored()) {
+    if (threw && (!preceding_state_restored()
+                  || !coefficient_stage_unpublished())) {
       std::fprintf(stderr, "library state not restored: direct=%d,"
                    " allocation=%ld\n", direct, failure);
       return false;
@@ -413,6 +431,7 @@ attempt_thread_entry(bool direct, long failure, bool& threw) {
 /*! \brief Checks manual and direct thread entry after each allocation failure.
   @verifies PPL-SPEC-000033 Checks partial-state cleanup, retry and idempotent thread entry.
   @verifies PPL-SPEC-000034 Checks worker rounding restoration after failure and cleanup.
+  @verifies PPL-SPEC-000047 Checks coefficient-stage cleanup during failed thread entry.
 */
 bool
 thread_failure_retries(bool direct) {
@@ -425,7 +444,8 @@ thread_failure_retries(bool direct) {
                    direct, failure);
       return false;
     }
-    if (threw && !preceding_state_restored()) {
+    if (threw && (!preceding_state_restored()
+                  || !coefficient_stage_unpublished())) {
       std::fprintf(stderr, "thread state not restored: direct=%d,"
                    " allocation=%ld\n", direct, failure);
       return false;
@@ -553,7 +573,8 @@ native_rounding_failure_retry(bool direct, bool library) {
   // Check the failed attempt before a successful retry can replace its state.
   const bool restored = threw
     && Initialization_Test::rounding_failure_was_injected()
-    && preceding_state_restored() && before.restored()
+    && preceding_state_restored() && coefficient_stage_unpublished()
+    && before.restored()
     && signal_actions.restored();
   if (!restored) {
     std::fprintf(stderr, "FAIL: native rounding rollback, %s %s entry\n",

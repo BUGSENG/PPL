@@ -68,6 +68,8 @@ static_assert(std::is_same<Coefficient_traits_template<
 
 #endif
 
+/*! @verifies PPL-SPEC-000046 Checks constant values, repeated borrowed
+    reference identity and independence of coefficient value copies. */
 bool
 constant_lifetimes() {
   // Use the actual return trait: copies for small coefficients, references

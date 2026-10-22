@@ -94,12 +94,16 @@ void sub_mul_assign(GMP_Integer& x,
                     const GMP_Integer& y, const GMP_Integer& z);
 
 //! Assigns to \p x the value \f$ y \cdot 2^\mathtt{exp} \f$.
-/*! \relates GMP_Integer */
+/*! \relates GMP_Integer
+  @satisfies PPL-SPEC-000048 Multiplies an integer coefficient by a power of two.
+*/
 void mul_2exp_assign(GMP_Integer& x, const GMP_Integer& y, unsigned int exp);
 
 //! Assigns to \p x the integer quotient of \f$ y / 2^\mathtt{exp} \f$,
 //! truncated toward zero.
-/*! \relates GMP_Integer */
+/*! \relates GMP_Integer
+  @satisfies PPL-SPEC-000048 Divides an integer coefficient by a power of two with truncation toward zero.
+*/
 void div_2exp_assign(GMP_Integer& x, const GMP_Integer& y, unsigned int exp);
 
 /*! \brief
