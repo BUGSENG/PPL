@@ -79,6 +79,8 @@ forward_history() {
   return cursor == row.end() && *borrowed == -14 && matches(constant, changed);
 }
 
+/*! @verifies PPL-SPEC-000655 Checks exact random-access element identities and live const views.
+*/
 bool
 forward_ranges_write_exact_values_and_keep_live_const_views() {
   return forward_history<int>() && forward_history<mpz_class>()
@@ -133,6 +135,8 @@ arithmetic_history() {
   return matches(constant, initial);
 }
 
+/*! @verifies PPL-SPEC-000655 Checks every valid row offset and mixed mutable/const comparison and distance.
+*/
 bool
 in_array_offsets_order_and_mixed_view_differences() {
   return arithmetic_history<int>() && arithmetic_history<mpz_class>()
@@ -175,6 +179,8 @@ backward_history() {
   return reverse == reverse_end && matches(constant, initial);
 }
 
+/*! @verifies PPL-SPEC-000655 Checks backward and reverse ranges against independently supplied values.
+*/
 bool
 backward_and_reverse_ranges_match_literal_order() {
   return backward_history<int>() && backward_history<mpz_class>()
@@ -211,6 +217,8 @@ algorithm_history() {
   return matches(row, sorted) && matrix.OK();
 }
 
+/*! @verifies PPL-SPEC-000655 Checks standard range permutations and independent copied snapshots.
+*/
 bool
 standard_algorithms_preserve_literal_permutations_and_owned_snapshots() {
   return algorithm_history<int>() && algorithm_history<mpz_class>()

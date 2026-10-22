@@ -1,0 +1,356 @@
+[DOCUMENT]
+TITLE: C++ finite checked scalar objects
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000556
+TITLE: Finite checked scalar storage and copying
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For ``T`` drawn from the eleven standard native integer types,
+``mpz_class``, ``mpq_class`` or a configured supported native floating
+format, ``Checked_Number<T, Policy>`` shall own one scalar value. Its policy
+shall admit that scalar's representation and the operations used below.
+Finite rational storage shall be canonical, with positive denominator.
+
+Default construction shall produce finite mathematical zero. Native floating
+zero shall initially have positive sign. Same-type copy construction and copy
+assignment shall preserve the source value, including a finite native
+floating zero's sign. The copied object's storage shall be independent of
+the source: changing or destroying one shall not change or invalidate the
+other. Same-object copy assignment shall preserve the value and return a
+reference to that object. Distinct-object copy assignment shall return a
+reference to the destination and preserve the source. Copying shall not invoke
+a policy conversion handler or require a rounding default.
+
+A default-constructed or copied object shall be live, assignable and
+destructible. Copying shall require sufficient resources for the underlying
+scalar copy. Sources and existing assignment destinations shall be live; callers shall
+synchronize access overlapping modification of either object. No library
+initialization, coefficient constants or FPU rounding setup shall be required.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Checked_Number<T, Policy>``:
+
+.. code-block:: cpp
+
+   Checked_Number();
+   Checked_Number(const Checked_Number& source);
+   Checked_Number& operator=(const Checked_Number& source);
+<<<
+RATIONALE: >>>
+An owned scalar copy permits independently mutable numerical objects without changing the selected policy or invoking a numerical conversion.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check zero initialization, same-object assignment, distinct-object copy and
+assignment for all admitted scalar families and supported policies. Modify
+and destroy sources after copying, including large unbounded integers and
+nonintegral rationals, and confirm independent retained values. Cover native
+floating negative zero and boundary values. Use a recording policy to confirm
+that no handler or rounding default is consulted.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/checkedscalarsspec1.cc``; ``tests/numericpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000557
+TITLE: Finite checked scalar converting construction and assignment
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Finite value-converting ``Checked_Number<T, Policy>`` constructors shall
+convert their admitted native, unbounded integer, rational or checked scalar
+source with the numerical meaning and preconditions of the corresponding
+``assign_r`` operation. An explicit direction shall select that conversion;
+a constructor without a direction shall use
+``Policy::ROUND_DEFAULT_CONSTRUCTOR``. A C-string constructor shall use the
+numeric input meaning of [LINK: PPL-SPEC-000525] through
+[LINK: PPL-SPEC-000528], with that explicit or default constructor direction.
+The string shall point to an accessible null-terminated token.
+
+After conversion returns a ``Result``, construction shall pass it once to
+``Policy::handle_result``. On normal handler return, the new object's stored
+value and any destination-value limitations shall be those of the conversion
+result. Handler exceptions shall propagate; a constructor that throws shall
+not produce a usable object. Numerical source objects shall remain unchanged.
+
+Assignment from an admitted source of a different checked type or from a
+native, unbounded integer or rational source shall use ``assign_r`` with
+``Policy::ROUND_DEFAULT_OPERATOR``. It shall pass the result once to the
+handler and, on normal handler return, return a reference to the destination.
+Same-type copy assignment shall instead follow [LINK: PPL-SPEC-000556].
+A handler that throws shall not imply rollback of an assignment; guarantees
+for the surviving destination shall follow the numerical operation involved.
+
+Required policy members shall follow [LINK: PPL-SPEC-000551]. A finite
+source shall be admissible to its policy and the destination conversion;
+``ROUND_NOT_NEEDED`` shall retain its exactness and intermediate-operation
+preconditions. Source lifetimes, resources, synchronization, shared-temporary
+serialization and any FPU prerequisites shall be those of the corresponding
+conversion or input contract. No additional library initialization shall be
+required by the wrapper.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; representative admitted members of
+``Parma_Polyhedra_Library::Checked_Number<T, Policy>``:
+
+.. code-block:: cpp
+
+   Checked_Number(int source, Rounding_Dir dir);
+   Checked_Number(int source);
+   Checked_Number(const mpz_class& source, Rounding_Dir dir);
+   Checked_Number(const mpq_class& source, Rounding_Dir dir);
+   Checked_Number(const char* source, Rounding_Dir dir);
+   Checked_Number(const char* source);
+   template <typename From, typename From_Policy>
+   Checked_Number(const Checked_Number<From, From_Policy>& source,
+                  Rounding_Dir dir);
+   template <typename From, typename From_Policy>
+   explicit Checked_Number(const Checked_Number<From, From_Policy>& source);
+   template <typename From>
+   Checked_Number& operator=(const From& source);
+
+The corresponding admitted scalar constructor overloads shall include the
+remaining standard native integer types, configured supported native floating
+formats and default-direction unbounded integer and rational forms.
+<<<
+RATIONALE: >>>
+The wrapper shall preserve the numerical contract of explicit conversions
+while adding the selected rounding default and result handling.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare exact finite constructor and assignment values with literal integer
+and rational oracles across all admitted scalar destinations and representative
+native, GMP and checked sources. Include distinct source/destination policies,
+explicit and differing default directions, fractional input to integral
+storage, numeric strings and handler exceptions. Verify handler call counts,
+returned references, source preservation and independence after later mutation.
+Use the existing conversion contracts for range and inexactness outcomes.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/checkedscalarsspec1.cc``; ``tests/numericpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000558
+TITLE: Checked scalar storage references and value conversion
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a live finite ``Checked_Number<T, Policy>`` admitted by
+[LINK: PPL-SPEC-000556], mutable ``raw_value()`` and the corresponding free
+``raw_value`` shall return references to the same owned ``T`` object.
+Their const overloads shall return const references to that object without
+copying or changing its value. A reference shall remain associated with the
+same storage object until its owner is destroyed; changing the owned value
+shall not rebind it. Callers that modify raw storage shall maintain its
+representation and policy prerequisites, including canonical rational form.
+
+Where ``Policy::convertible`` is true, conversion to ``T`` shall return an
+independent value copy, preserving the finite value and native floating zero
+sign. Altering that copy shall not alter the checked object. Raw access and
+this value conversion shall not invoke a result handler or numerical rounding.
+The policy restrictions of [LINK: PPL-SPEC-000551] shall apply to underlying
+value conversion. No initialization or FPU rounding setup shall be required;
+callers shall synchronize access overlapping modification of the owner.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members and related functions in PPL:
+
+.. code-block:: cpp
+
+   T& Checked_Number<T, Policy>::raw_value();
+   const T& Checked_Number<T, Policy>::raw_value() const;
+   Checked_Number<T, Policy>::operator T() const;
+   template <typename T, typename Policy>
+   T& raw_value(Checked_Number<T, Policy>& source);
+   template <typename T, typename Policy>
+   const T& raw_value(const Checked_Number<T, Policy>& source);
+<<<
+RATIONALE: >>>
+Direct storage access permits common numerical adapters to operate on the
+owned scalar, while permitted value conversion preserves ownership.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact reference types and address identity of all four raw access
+forms. Retain references across assignments and swaps, mutate through each
+mutable reference and confirm the checked value changes. For convertible
+policies, mutate converted copies and confirm independence, including GMP
+allocation and native floating negative zero. Confirm no handler calls and
+unchanged FPU rounding state.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/checkedscalarsspec1.cc``; ``tests/numericpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000559
+TITLE: Checked scalar value swap
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For live ``Checked_Number<T, Policy>`` objects with the same scalar type and
+policy and finite admitted values, ``swap(x, y)`` shall exchange their stored values, including native
+floating zero signs. Policies shall remain the template policies of their
+respective objects. Same-object swap shall preserve the value. Existing raw
+references shall continue to refer to their original owned storage objects
+and shall observe the exchanged values.
+
+Swap shall not perform numerical conversion, consult a rounding default or
+invoke a result handler. It shall require the scalar's swap resources and
+representation prerequisites, and shall preserve both objects' assignability
+and destructibility on successful return. Callers shall synchronize access
+overlapping modification of either object. No initialized library state or
+FPU rounding setup shall be required.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; related function in PPL:
+
+.. code-block:: cpp
+
+   template <typename T, typename Policy>
+   void swap(Checked_Number<T, Policy>& x,
+             Checked_Number<T, Policy>& y);
+<<<
+RATIONALE: >>>
+Exchanging owned numerical values shall not introduce an additional
+rounding or result-handling decision.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exchange distinct positive, negative, zero, boundary and dynamically
+allocated scalar values. Test same-object swap, repeated swap, retained raw
+references, independent later mutation and native floating signed zero.
+Use policies without rounding defaults or handlers and a recording policy
+to verify that swap requires neither facility.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/checkedscalarsspec1.cc``; ``tests/numericpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000560
+TITLE: Checked scalar memory-size inspection
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a live finite checked scalar admitted by [LINK: PPL-SPEC-000556],
+``external_memory_in_bytes(x)`` shall report the same memory-size metric as
+that query applied to the owned scalar ``x.raw_value()``.
+``total_memory_in_bytes(x)`` shall likewise report the corresponding owned
+scalar's total-size metric. For native integer and supported native floating
+storage, external size shall be zero and total size shall be ``sizeof(T)``.
+For GMP integer and rational storage, the metric shall include the owned
+scalar's allocated limb storage according to the underlying memory queries.
+It shall describe allocated storage, rather than only significant digits.
+
+Both queries shall preserve the object and any retained raw references and
+shall neither invoke policy handlers nor perform numerical rounding. Results
+shall fit ``memory_size_type``. Callers shall synchronize inspection with
+modification of the inspected object. No library initialization or FPU
+rounding setup shall be required.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; related functions in PPL:
+
+.. code-block:: cpp
+
+   template <typename T, typename Policy>
+   memory_size_type total_memory_in_bytes(const Checked_Number<T, Policy>& x);
+   template <typename T, typename Policy>
+   memory_size_type external_memory_in_bytes(const Checked_Number<T, Policy>& x);
+<<<
+RATIONALE: >>>
+The numerical wrapper shall expose the storage metric of its owned scalar
+without adding a separate allocation or changing the represented value.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact native sizes and zero external allocation for every standard
+integer and supported floating type. For GMP integers and rationals, compare
+wrapper and owned-scalar metrics before and after growing both numerator and
+denominator storage, copying and swapping. Confirm total size includes the
+scalar object and its external allocation, preserved numerical values and
+references, and absence of policy handling or rounding changes.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/checkedscalarsspec1.cc``; ``tests/numericpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

@@ -92,6 +92,12 @@ specifications/cpp/co-tree-mutations.sdoc \
 specifications/cpp/interval-info.sdoc \
 specifications/cpp/numeric-text.sdoc \
 specifications/cpp/iterator-adapters.sdoc \
+specifications/cpp/embedded-lists.sdoc \
+specifications/cpp/db-rows.sdoc \
+specifications/cpp/box-status.sdoc \
+specifications/cpp/interval-cutoffs.sdoc \
+specifications/cpp/numeric-policies.sdoc \
+specifications/cpp/checked-scalars.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

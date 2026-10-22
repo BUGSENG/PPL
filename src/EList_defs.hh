@@ -30,56 +30,71 @@ site: http://bugseng.com/products/ppl/ . */
   A simple kind of embedded list (i.e., a doubly linked objects
   where the links are embedded in the objects themselves).
 */
+/*! @satisfies PPL-SPEC-000642 Owns heap nodes in an embedded ring with a distinct stable sentinel. */
 template <typename T>
 class Parma_Polyhedra_Library::Implementation::EList
   : private Doubly_Linked_Object {
 public:
   //! A const iterator to traverse the list.
+  /*! @satisfies PPL-SPEC-000649 Provides a const element range over the same embedded nodes. */
   typedef EList_Iterator<const T> const_iterator;
 
   //! A non-const iterator to traverse the list.
+  /*! @satisfies PPL-SPEC-000649 Provides a mutable element range over the embedded nodes. */
   typedef EList_Iterator<T> iterator;
 
   //! Constructs an empty list.
+  /*! @satisfies PPL-SPEC-000646 Constructs an empty owner and self-linked sentinel. */
   EList();
 
   //! Destructs the list and all the elements in it.
+  /*! @satisfies PPL-SPEC-000646 Removes and deletes every node still owned by this list. */
   ~EList();
 
   //! Pushes \p obj to the front of the list.
+  /*! @satisfies PPL-SPEC-000647 Takes ownership of an unlinked donor at the front. */
   void push_front(T& obj);
 
   //! Pushes \p obj to the back of the list.
+  /*! @satisfies PPL-SPEC-000647 Takes ownership of an unlinked donor at the back. */
   void push_back(T& obj);
 
   /*! \brief
     Inserts \p obj just before \p position and returns an iterator
     that points to the inserted object.
   */
+  /*! @satisfies PPL-SPEC-000647 Takes ownership of an unlinked donor immediately before the current position. */
   iterator insert(iterator position, T& obj);
 
   /*! \brief
     Removes the element pointed to by \p position, returning
     an iterator pointing to the next element, if any, or end(), otherwise.
   */
+  /*! @satisfies PPL-SPEC-000648 Removes membership without deleting the node and returns its following position. */
   iterator erase(iterator position);
 
   //! Returns <CODE>true</CODE> if and only if the list is empty.
+  /*! @satisfies PPL-SPEC-000649 Reports whether the sentinel range has no nodes. */
   bool empty() const;
 
   //! Returns an iterator pointing to the beginning of the list.
+  /*! @satisfies PPL-SPEC-000649 Returns the first mutable node or this owner sentinel. */
   iterator begin();
 
   //! Returns an iterator pointing one past the last element in the list.
+  /*! @satisfies PPL-SPEC-000649 Returns this owner sentinel position. */
   iterator end();
 
   //! Returns a const iterator pointing to the beginning of the list.
+  /*! @satisfies PPL-SPEC-000649 Returns the first const node or this owner sentinel. */
   const_iterator begin() const;
 
   //! Returns a const iterator pointing one past the last element in the list.
+  /*! @satisfies PPL-SPEC-000649 Returns this owner sentinel as a const element position. */
   const_iterator end() const;
 
   //! Checks if all the invariants are satisfied.
+  /*! @satisfies PPL-SPEC-000650 Checks node hooks in order until the first false result or the end. */
   bool OK() const;
 };
 

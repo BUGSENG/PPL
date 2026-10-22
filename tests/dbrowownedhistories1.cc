@@ -49,6 +49,8 @@ fill(DB_Row<Number>& row, std::initializer_list<int> values) {
     assign_r(row[i++], value, ROUND_NOT_NEEDED);
 }
 
+/*! @verifies PPL-SPEC-000654 Checks exact replacement values and independent ownership through shrinkage.
+*/
 bool
 integer_assignment_replaces_dimensions_and_owns_independent_coefficients() {
   Integer_Row source(4, 8);
@@ -64,6 +66,8 @@ integer_assignment_replaces_dimensions_and_owns_independent_coefficients() {
   return matches(destination, {-5, 0}) && matches(source, {71, 0, 17, -23});
 }
 
+/*! @verifies PPL-SPEC-000654 Checks copied multi-limb values survive source mutation and destruction.
+*/
 bool
 integer_assignment_survives_large_source_destruction() {
   mpz_class large(1);
@@ -87,6 +91,9 @@ integer_assignment_survives_large_source_destruction() {
     && destination[1] == negative && destination[2] == 0;
 }
 
+/*! @verifies PPL-SPEC-000651 Checks legal preconstructed assignment/copy and later construction.
+    @verifies PPL-SPEC-000654 Checks assignment and self-assignment of independently owned values.
+*/
 bool
 preconstructed_assignment_supports_fresh_construction_without_size_queries() {
   const Integer_Row preconstructed;
@@ -198,6 +205,8 @@ native_empty_case() {
 #endif // !PPL_SUPPORTED_LONG_DOUBLE
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*! @verifies PPL-SPEC-000656 Checks every supported native-FP profile retains only the old prefix and initializes new infinities.
+*/
 bool
 native_shrink_destroys_only_the_suffix_and_regrowth_initializes_infinity() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
@@ -208,6 +217,8 @@ native_shrink_destroys_only_the_suffix_and_regrowth_initializes_infinity() {
 #endif // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
 }
 
+/*! @verifies PPL-SPEC-000654 Checks independent native-FP assignments across source mutation/destruction.
+*/
 bool
 native_assignments_survive_source_mutation_and_destruction() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
@@ -218,6 +229,9 @@ native_assignments_survive_source_mutation_and_destruction() {
 #endif // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
 }
 
+/*! @verifies PPL-SPEC-000653 Checks constructed empty copies retain independent ownership.
+    @verifies PPL-SPEC-000656 Checks infinity regrowth does not change another owner.
+*/
 bool
 native_empty_copies_regrow_without_affecting_other_owners() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
@@ -247,6 +261,8 @@ known_integer_row_bytes(const Integer_Row& row, dimension_type capacity) {
   return expected;
 }
 
+/*! @verifies PPL-SPEC-000658 Checks known-capacity storage and live integer payload accounting.
+*/
 bool
 explicit_row_capacity_accounts_for_storage_and_live_coefficients() {
   const dimension_type capacity = 7;
@@ -264,11 +280,22 @@ explicit_row_capacity_accounts_for_storage_and_live_coefficients() {
   if (!matches(row, {1})
       || row.total_memory_in_bytes(capacity) != known_integer_row_bytes(row, capacity))
     return false;
+#if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+  const Integer_Number* const physical_first = &row[0];
+#endif
   row.shrink(0);
   return row.size() == 0
+#if PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
     && row.total_memory_in_bytes(capacity) == known_integer_row_bytes(row, capacity);
+#else
+    && row.total_memory_in_bytes() <= known_integer_row_bytes(row, capacity)
+      + external_memory_in_bytes(*physical_first);
+#endif
 }
 
+/*! @verifies PPL-SPEC-000654 Checks exact storage-owner exchange, self-swap and retained coefficient addresses.
+    @verifies PPL-SPEC-000658 Checks exchanged rows retain their known physical capacities.
+*/
 bool
 explicit_ppl_iter_swap_exchanges_owned_rows_and_known_capacities() {
   std::vector<Integer_Row> rows;

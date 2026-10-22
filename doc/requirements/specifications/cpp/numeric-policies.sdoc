@@ -1,0 +1,380 @@
+[DOCUMENT]
+TITLE: C++ numerical policies and operation capabilities
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000551
+TITLE: Operation-specific numerical policy capabilities
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Checked_Number<T, Policy>`` shall obtain numerical checks, special-value
+capabilities, rounding defaults and result handling from the members of
+``Policy`` required by the selected operation. Availability of one operation
+shall not require policy members used only by another operation.
+
+Default construction, same-type copying and raw storage access shall not
+require a rounding default or ``handle_result``. A named result-returning
+operation with an explicit ``Rounding_Dir`` shall return its ``Result``
+without invoking a policy handler; its scalar backend's relevant checking
+and special-value traits shall still be required. Named rational ``input``
+shall admit the two-trait policy specified by [LINK: PPL-SPEC-000526].
+
+A value-converting constructor with an explicit direction shall invoke the
+destination policy's ``handle_result`` for the conversion result without
+requiring a rounding default. The corresponding constructor without a
+direction shall use ``ROUND_DEFAULT_CONSTRUCTOR`` and that handler.
+Overloaded arithmetic operators shall use ``ROUND_DEFAULT_OPERATOR``;
+named assignment functions that omit a direction, such as
+``div_2exp_assign``, shall use ``ROUND_DEFAULT_FUNCTION``. Each shall pass
+the numerical result to ``handle_result`` after its numerical operation.
+Handler exceptions shall propagate. Same-type copy assignment shall copy
+storage without invoking a conversion handler.
+
+Checked stream operators shall have the capability and dispatch rules of
+[LINK: PPL-SPEC-000530]: input uses ``ROUND_DEFAULT_INPUT`` and a handler;
+output uses ``ROUND_IGNORE`` and a handler. Neither shall require
+``ROUND_DEFAULT_OUTPUT``. Availability of the underlying implicit conversion
+to ``T`` shall require a policy that provides true ``convertible``.
+Operation-specific numerical, aliasing, resource and synchronization
+preconditions shall continue to apply. Policy constants and direct policy
+handlers shall require no library initialization or FPU rounding setup.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations in PPL:
+
+.. code-block:: cpp
+
+   template <typename T, typename Policy> class Checked_Number;
+   Checked_Number();
+   Checked_Number(const Checked_Number& source);
+   Checked_Number(int source, Rounding_Dir dir);
+   Checked_Number(int source);
+   Checked_Number(const mpq_class& source, Rounding_Dir dir);
+   Checked_Number(const mpq_class& source);
+   Checked_Number& operator=(const Checked_Number& source);
+   T& raw_value();
+   const T& raw_value() const;
+   operator T() const;
+
+The value-converting constructors above shall represent the admitted integer
+and rational source forms. Named numerical operations, arithmetic operators
+and stream operators shall retain their
+separate interface contracts; a policy shall provide the members those
+operations require.
+<<<
+RATIONALE: >>>
+Result-returning calls permit callers to inspect outcomes directly. Rounding
+defaults and automatic result handling are additional capabilities needed by
+specific convenience interfaces, rather than prerequisites for all checked
+storage.
+<<<
+VERIFICATION_CRITERIA: >>>
+Instantiate checked storage and named result-returning calls with policies
+having no rounding defaults or handler. Exercise a handler-only policy with
+an explicit-direction constructor. Use distinct constructor, operator and
+function defaults with a recording handler to check directed fractional
+results and exactly one handler call. Confirm raw access, same-type copying
+and named result-returning calls do not invoke the handler, and that handler
+exceptions propagate. Inspect template dependencies and conversion-member
+requirements without calling an unsupported interface.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/numericpoliciesspec1.cc``; ``tests/numericpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000552
+TITLE: Transparent numerical policy
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For supported scalar ``T``, ``Checked_Number_Transparent_Policy<T>`` shall
+provide the following constant boolean traits:
+
+* ``check_overflow``, ``check_inf_add_inf``, ``check_inf_sub_inf``,
+  ``check_inf_mul_zero``, ``check_div_zero``, ``check_inf_div_inf``,
+  ``check_inf_mod`` and ``check_sqrt_neg`` shall be false.
+* ``has_nan`` shall equal ``std::numeric_limits<T>::has_quiet_NaN``;
+  ``has_infinity`` shall equal ``std::numeric_limits<T>::has_infinity``.
+* ``convertible`` shall be true; ``check_fpu_inexact`` and
+  ``check_fpu_nan_result`` shall be false.
+
+Its ``ROUND_DEFAULT_CONSTRUCTOR``, ``ROUND_DEFAULT_OPERATOR``,
+``ROUND_DEFAULT_FUNCTION``, ``ROUND_DEFAULT_INPUT`` and
+``ROUND_DEFAULT_OUTPUT`` shall each equal ``ROUND_NATIVE``.
+``handle_result(r)`` shall return without throwing or changing observable
+state for every admitted ``Result`` code, including diagnostics and
+unrepresentability flags. It shall not convert a diagnostic into a successful
+numerical outcome. Numerical operations shall retain their own valid-input,
+representability and rounding preconditions; disabled checks shall not
+promise defined native arithmetic outside those preconditions.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; policy in PPL:
+
+.. code-block:: cpp
+
+   template <typename T> struct Checked_Number_Transparent_Policy;
+   static void handle_result(Result result);
+
+The named traits and rounding defaults shall be constant policy members.
+<<<
+RATIONALE: >>>
+A transparent policy supplies ordinary native defaults while leaving
+numerical failures to the caller and the underlying operation's contract.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every named trait and rounding default for all native integer types,
+supported native floating formats, ``mpz_class`` and ``mpq_class``. Pass
+all named result codes, with and without the unrepresentability flag, to the
+handler and confirm normal return and preserved rounding state. Exercise
+valid finite checked construction, arithmetic, named functions, conversion
+and streams using this policy without library initialization.
+<<<
+SOURCE: >>>
+``src/checked_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/numericpoliciesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000553
+TITLE: Result-returning overflow-checking policy
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For supported scalar ``T``, ``Check_Overflow_Policy<T>`` shall provide true
+``check_overflow``, ``convertible``, ``check_fpu_inexact`` and
+``check_fpu_nan_result``. Its ``check_inf_add_inf``, ``check_inf_sub_inf``,
+``check_inf_mul_zero``, ``check_div_zero``, ``check_inf_div_inf``,
+``check_inf_mod`` and ``check_sqrt_neg`` shall be false. ``has_nan`` shall
+equal ``std::numeric_limits<T>::has_quiet_NaN`` and ``has_infinity`` shall
+equal ``std::numeric_limits<T>::has_infinity``.
+
+The policy shall provide no ``ROUND_DEFAULT_CONSTRUCTOR``,
+``ROUND_DEFAULT_OPERATOR``, ``ROUND_DEFAULT_FUNCTION``,
+``ROUND_DEFAULT_INPUT``, ``ROUND_DEFAULT_OUTPUT`` or ``handle_result``.
+Checked storage using this policy shall support default construction, raw
+access and applicable explicit-direction result-returning calls under
+[LINK: PPL-SPEC-000551]. Those calls shall expose overflow and other
+outcomes through ``Result`` according to their individual contracts.
+Automatic handler dispatch shall require a policy that additionally
+provides a handler; convenience interfaces using defaults shall additionally
+require those defaults. Enabling overflow checks shall not enable the seven
+separate invalid-operation checks listed above.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; policy in PPL:
+
+.. code-block:: cpp
+
+   template <typename T> struct Check_Overflow_Policy;
+
+The named boolean traits shall be constant policy members.
+<<<
+RATIONALE: >>>
+A caller that inspects numerical result codes needs checking capabilities
+without an imposed exception policy or implicit rounding choice.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check the trait values and absence of all defaults and the handler for each
+supported scalar family. Compile and run default-constructed checked storage
+with explicit-direction named operations, including representable values and
+bounded range overflow. Compare result classes and overflow flags with the
+corresponding conversion contracts without invoking an unavailable generic
+constructor, arithmetic operator or stream interface.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``tests/numericpoliciesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000554
+TITLE: Extended numerical policy and NaN-class handler
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Extended_Number_Policy`` shall provide true ``check_overflow``,
+``has_nan``, ``has_infinity``, ``check_fpu_inexact`` and
+``check_fpu_nan_result``. Its ``check_inf_add_inf``, ``check_inf_sub_inf``,
+``check_inf_mul_zero``, ``check_div_zero``, ``check_inf_div_inf``,
+``check_inf_mod`` and ``check_sqrt_neg`` shall be false. It shall provide no
+``convertible`` member and none of the five rounding defaults listed in
+[LINK: PPL-SPEC-000553]. In particular, supplying this policy shall not
+enable an implicit conversion to the underlying scalar type.
+
+For admitted ``Result`` codes, ``handle_result(r)`` shall invoke
+``throw_result_exception(r)`` exactly when ``result_class(r) == VC_NAN``,
+with the exception categories specified by [LINK: PPL-SPEC-000128]. For
+every other class it shall return without throwing, including infinity,
+bounded-overflow and unrepresentability flags. Those other outcomes shall
+retain their original numerical meanings; normal return from this handler
+shall not imply successful exact arithmetic or representability.
+
+The special-value capability traits shall enable supported extended
+representations in the selected scalar backend; they shall not promise that
+every native storage type can physically encode all such representations.
+The disabled invalid-operation checks shall retain the underlying
+operation's preconditions.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; policy in PPL:
+
+.. code-block:: cpp
+
+   struct Extended_Number_Policy;
+   static void handle_result(Result result);
+
+The named boolean traits shall be constant policy members.
+<<<
+RATIONALE: >>>
+Extended storage capability and automatic exception handling are distinct.
+The handler rejects NaN-class results while allowing callers to use extended
+infinities under their numerical contracts.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every trait, absence of conversion permission and absence of rounding
+defaults. Use a literal expected class/exception table for named result
+codes, both with and without unrepresentability. Confirm that only NaN-class
+codes reach the exception mapper and that other classes return unchanged,
+including bounded-overflow results. Exercise explicit-direction checked
+construction with this handler and finite valid operands.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/numericpoliciesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000555
+TITLE: Bounded integer coefficient policy configuration
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, COEFF_CHECKED_I8, COEFF_CHECKED_I16, COEFF_CHECKED_I32, COEFF_CHECKED_I64, COEFF_NATIVE_I8, COEFF_NATIVE_I16, COEFF_NATIVE_I32, COEFF_NATIVE_I64
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+In bounded integer coefficient configurations,
+``Bounded_Integer_Coefficient_Policy`` shall provide true ``check_overflow``,
+``convertible`` and ``check_fpu_nan_result``. Its ``has_nan``,
+``has_infinity`` and ``check_fpu_inexact`` shall be false, as shall
+``check_inf_add_inf``, ``check_inf_sub_inf``, ``check_inf_mul_zero``,
+``check_div_zero``, ``check_inf_div_inf``, ``check_inf_mod`` and
+``check_sqrt_neg``. Each of the five rounding defaults listed in
+[LINK: PPL-SPEC-000552] shall equal ``ROUND_NATIVE``.
+
+In checked bounded coefficient configurations, ``handle_result(r)`` shall
+invoke ``throw_result_exception(r)`` exactly when ``result_overflow(r)``
+is true or ``result_class(r) == VC_NAN``, with the categories of
+[LINK: PPL-SPEC-000128]. Otherwise it shall return without throwing.
+The overflow query shall have the code-sensitive meaning specified by
+[LINK: PPL-SPEC-000123], including its treatment of annotated normal-class
+codes and class-based infinity signs.
+Checked coefficient operations shall retain the failure guarantees of
+[LINK: PPL-SPEC-000045]. In unchecked native coefficient configurations,
+the policy's declaration shall not confer checked arithmetic behavior on
+the configured native ``Coefficient`` type or promise a linkable handler
+implementation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; policy in PPL for bounded configurations:
+
+.. code-block:: cpp
+
+   struct Bounded_Integer_Coefficient_Policy;
+   static void handle_result(Result result);
+
+The named boolean traits and rounding defaults shall be constant policy
+members. Direct handler calls shall be admitted only in checked bounded
+coefficient configurations.
+<<<
+RATIONALE: >>>
+The configured coefficient profile determines the arithmetic and handler
+that are available. A policy declaration shared with native profiles shall
+not imply overflow protection for those native coefficients.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check all traits and five defaults in every checked and unchecked bounded
+profile. In checked profiles, pass ordinary relations, infinities, bounded
+overflow and NaN-class diagnostics to the handler, with and without the
+unrepresentability flag. Confirm the selected exception categories and
+ordinary return paths. Compile GMP configurations without referring to this
+bounded-only declaration, and do not call its handler in native profiles.
+<<<
+SOURCE: >>>
+``src/Coefficient_types.hh``; ``src/Coefficient_inlines.hh``;
+``tests/numericpoliciesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000002
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

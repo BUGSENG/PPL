@@ -33,6 +33,8 @@ namespace Parma_Polyhedra_Library {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000554 Supplies extended-value capabilities and
+    NaN-class result handling without implicit conversion permission. */
 struct Extended_Number_Policy {
   const_bool_nodef(check_overflow, true);
   const_bool_nodef(check_inf_add_inf, false);
@@ -57,6 +59,8 @@ struct Extended_Number_Policy {
   // ROUND_DEFAULT_INPUT is intentionally not defined.
   // ROUND_DEFAULT_OUTPUT is intentionally not defined.
 
+  /*! @satisfies PPL-SPEC-000554 Dispatches NaN-class outcomes to the
+      numerical exception mapper. */
   static void handle_result(Result r);
 };
 
@@ -64,6 +68,8 @@ struct Extended_Number_Policy {
 //! A policy checking for overflows.
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000553 Supplies checks for result-returning
+    operations without defaults or automatic result handling. */
 template <typename T>
 struct Check_Overflow_Policy {
   const_bool_nodef(check_overflow, true);
@@ -161,10 +167,11 @@ struct Is_Native_Or_Checked
 //! A wrapper for numeric types implementing a given policy.
 /*! \ingroup PPL_CXX_interface
   The wrapper and related functions implement an interface which is common
-  to all kinds of coefficient types, therefore allowing for a uniform
-  coding style. This class also implements the policy encoded by the
-  second template parameter. The default policy is to perform the detection
-  of overflow errors.
+  to the supported scalar types. The second template parameter explicitly
+  selects the checking, rounding and result-handling policy.
+  @satisfies PPL-SPEC-000551 Requires only the policy capabilities used by
+  each selected operation.
+  @satisfies PPL-SPEC-000556 Owns independently copyable finite scalar storage.
 */
 template <typename T, typename Policy>
 class Checked_Number {
@@ -174,134 +181,214 @@ public:
   //@{
 
   //! Default constructor.
+  /*! @satisfies PPL-SPEC-000556 Initializes owned scalar storage to zero.
+      @satisfies PPL-SPEC-000551 Requires no rounding default or handler. */
   Checked_Number();
 
   //! Copy constructor.
+  /*! @satisfies PPL-SPEC-000556 Copies finite scalar ownership independently.
+      @satisfies PPL-SPEC-000551 Copies without conversion-handler dispatch. */
   Checked_Number(const Checked_Number& y);
 
   //! Direct initialization from a Checked_Number and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   template <typename From, typename From_Policy>
   Checked_Number(const Checked_Number<From, From_Policy>& y, Rounding_Dir dir);
 
   //! Direct initialization from a plain char and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(char y, Rounding_Dir dir);
 
   //! Direct initialization from a signed char and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(signed char y, Rounding_Dir dir);
 
   //! Direct initialization from a signed short and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(signed short y, Rounding_Dir dir);
 
   //! Direct initialization from a signed int and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(signed int y, Rounding_Dir dir);
 
   //! Direct initialization from a signed long and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(signed long y, Rounding_Dir dir);
 
   //! Direct initialization from a signed long long and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(signed long long y, Rounding_Dir dir);
 
   //! Direct initialization from an unsigned char and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(unsigned char y, Rounding_Dir dir);
 
   //! Direct initialization from an unsigned short and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(unsigned short y, Rounding_Dir dir);
 
   //! Direct initialization from an unsigned int and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(unsigned int y, Rounding_Dir dir);
 
   //! Direct initialization from an unsigned long and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(unsigned long y, Rounding_Dir dir);
 
   //! Direct initialization from an unsigned long long and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(unsigned long long y, Rounding_Dir dir);
 
 #if PPL_SUPPORTED_FLOAT
   //! Direct initialization from a float and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(float y, Rounding_Dir dir);
 #endif
 
 #if PPL_SUPPORTED_DOUBLE
   //! Direct initialization from a double and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(double y, Rounding_Dir dir);
 #endif
 
 #if PPL_SUPPORTED_LONG_DOUBLE
   //! Direct initialization from a long double and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(long double y, Rounding_Dir dir);
 #endif
 
   //! Direct initialization from a rational and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(const mpq_class& y, Rounding_Dir dir);
 
   //! Direct initialization from an unbounded integer and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(const mpz_class& y, Rounding_Dir dir);
 
   //! Direct initialization from a C string and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(const char* y, Rounding_Dir dir);
 
   //! Direct initialization from special and rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   template <typename From>
   Checked_Number(const From&, Rounding_Dir dir,
                  typename Enable_If<Is_Special<From>::value, bool>::type
                  ignored = false);
 
   //! Direct initialization from a Checked_Number, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   template <typename From, typename From_Policy>
   explicit Checked_Number(const Checked_Number<From, From_Policy>& y);
 
   //! Direct initialization from a plain char, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(char y);
 
   //! Direct initialization from a signed char, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(signed char y);
 
   //! Direct initialization from a signed short, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(signed short y);
 
   //! Direct initialization from a signed int, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(signed int y);
 
   //! Direct initialization from a signed long, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(signed long y);
 
   //! Direct initialization from a signed long long, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(signed long long y);
 
   //! Direct initialization from an unsigned char, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(unsigned char y);
 
   //! Direct initialization from an unsigned short, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(unsigned short y);
 
   //! Direct initialization from an unsigned int, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(unsigned int y);
 
   //! Direct initialization from an unsigned long, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(unsigned long y);
 
   //! Direct initialization from an unsigned long long, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(unsigned long long y);
 
   //! Direct initialization from a float, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(float y);
 
   //! Direct initialization from a double, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(double y);
 
   //! Direct initialization from a long double, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(long double y);
 
   //! Direct initialization from a rational, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(const mpq_class& y);
 
   //! Direct initialization from an unbounded integer, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(const mpz_class& y);
 
   //! Direct initialization from a C string, default rounding mode.
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   Checked_Number(const char* y);
 
   //! Direct initialization from special, default rounding mode
+  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
+      the result through the selected constructor policy. */
   template <typename From>
   Checked_Number(const From&, typename Enable_If<Is_Special<From>::value, bool>::type ignored = false);
 
@@ -312,14 +399,18 @@ public:
   //@{
 
   //! Conversion operator: returns a copy of the underlying numeric value.
+  /*! @satisfies PPL-SPEC-000558 Returns an independent scalar copy when the
+      policy permits conversion. */
   operator T() const;
 
   //! Returns a reference to the underlying numeric value.
-  /*! @satisfies PPL-SPEC-000051 Exposes mutable integral coefficient storage. */
+  /*! @satisfies PPL-SPEC-000051 Exposes mutable integral coefficient storage.
+      @satisfies PPL-SPEC-000558 Returns the owned mutable scalar by reference. */
   T& raw_value();
 
   //! Returns a const reference to the underlying numeric value.
-  /*! @satisfies PPL-SPEC-000051 Exposes const integral coefficient storage. */
+  /*! @satisfies PPL-SPEC-000051 Exposes const integral coefficient storage.
+      @satisfies PPL-SPEC-000558 Returns the owned const scalar by reference. */
   const T& raw_value() const;
 
   //@} // Accessors and Conversions
@@ -344,9 +435,12 @@ public:
   //@{
 
   //! Assignment operator.
+  /*! @satisfies PPL-SPEC-000556 Copies scalar ownership, including self-assignment. */
   Checked_Number& operator=(const Checked_Number& y);
 
   //! Assignment operator.
+  /*! @satisfies PPL-SPEC-000557 Assigns a converted finite value using the
+      operator rounding default and result handler. */
   template <typename From>
   Checked_Number& operator=(const From& y);
 
@@ -637,13 +731,15 @@ PPL_DECLARE_FUNC4(gcdext_assign_r)
 //@{
 
 //! Returns the total size in bytes of the memory occupied by \p x.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000560 Reports the owned scalar total-size metric. */
 template <typename T, typename Policy>
 memory_size_type
 total_memory_in_bytes(const Checked_Number<T, Policy>& x);
 
 //! Returns the size in bytes of the memory managed by \p x.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000560 Reports the owned scalar allocation metric. */
 template <typename T, typename Policy>
 memory_size_type
 external_memory_in_bytes(const Checked_Number<T, Policy>& x);
@@ -1198,7 +1294,8 @@ T
 not_a_number();
 
 //! Swaps \p x with \p y.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000559 Exchanges stored values without conversion. */
 template <typename T, typename Policy>
 void swap(Checked_Number<T, Policy>& x, Checked_Number<T, Policy>& y);
 

@@ -73,6 +73,7 @@ bool rational_arithmetic() {
 
 struct Installed_Stream_Policy : PPL::Check_Overflow_Policy<int> {
   static constexpr PPL::Rounding_Dir ROUND_DEFAULT_INPUT = PPL::ROUND_DOWN;
+  static constexpr PPL::Rounding_Dir ROUND_DEFAULT_OPERATOR = PPL::ROUND_NOT_NEEDED;
   inline static unsigned calls = 0;
   inline static PPL::Result last = PPL::V_EMPTY;
   static void handle_result(PPL::Result result) { ++calls; last = result; }
@@ -115,6 +116,46 @@ bool text_interfaces() {
   std::istringstream invalid("bad");
   invalid >> checked;
   return invalid.fail() && Installed_Stream_Policy::calls == 2;
+}
+
+/*! @verifies PPL-SPEC-000551 Checks installed policy-independent storage operations and explicit conversion handling.
+    @verifies PPL-SPEC-000556 Checks installed zero initialization and independent copies.
+    @verifies PPL-SPEC-000557 Checks installed converting construction and assignment handling.
+    @verifies PPL-SPEC-000558 Checks installed raw references and independent value conversion.
+    @verifies PPL-SPEC-000559 Checks installed value swap and retained storage references.
+    @verifies PPL-SPEC-000560 Checks installed native storage-size queries.
+*/
+bool scalar_objects() {
+  using Number = PPL::Checked_Number<int, Installed_Stream_Policy>;
+  Installed_Stream_Policy::calls = 0;
+  Number first;
+  if (first.raw_value() != 0 || Installed_Stream_Policy::calls != 0)
+    return false;
+  first.raw_value() = 7;
+  Number second(first);
+  int& retained = PPL::raw_value(first);
+  const Number& source = first;
+  if (&PPL::raw_value(source) != &retained || &second.raw_value() == &retained)
+    return false;
+  second.raw_value() = -3;
+  PPL::swap(first, second);
+  const int converted = first;
+  if (&first.raw_value() != &retained || retained != -3
+      || converted != -3 || second.raw_value() != 7
+      || PPL::external_memory_in_bytes(first) != 0
+      || PPL::total_memory_in_bytes(first) != sizeof(int)
+      || Installed_Stream_Policy::calls != 0)
+    return false;
+  Number third(17, PPL::ROUND_NOT_NEEDED);
+  if (third.raw_value() != 17 || Installed_Stream_Policy::calls != 1
+      || Installed_Stream_Policy::last != PPL::V_EQ)
+    return false;
+  if (&(third = first) != &third || third.raw_value() != -3
+      || Installed_Stream_Policy::calls != 1)
+    return false;
+  return &(third = 11) == &third && third.raw_value() == 11
+    && first.raw_value() == -3 && Installed_Stream_Policy::calls == 2
+    && Installed_Stream_Policy::last == PPL::V_EQ;
 }
 
 /*! @verifies PPL-SPEC-000502 Checks an installed exact rational square root.
@@ -273,7 +314,7 @@ bool floating_interfaces() {
 int main() {
   bool result = protocols() && integral_conversions() && rational_arithmetic()
     && rational_square_root() && unbounded_arithmetic() && unbounded_functions()
-    && text_interfaces();
+    && text_interfaces() && scalar_objects();
 #if PPL_SUPPORTED_FLOAT
   result = result && floating_interfaces<float>();
 #endif

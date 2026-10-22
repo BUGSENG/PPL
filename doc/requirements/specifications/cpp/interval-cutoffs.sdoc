@@ -1,0 +1,386 @@
+[DOCUMENT]
+TITLE: Internal interval result flags and cutoff values
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000681
+TITLE: Interval result possibilities and status-flag set operations
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``I_Result`` shall encode possible result shapes using independent bits:
+``I_EMPTY = 1``, ``I_SINGLETON = 2``, ``I_SOME = 4`` for a nonsingleton
+non-universe result, and ``I_UNIVERSE = 8``. ``I_NOT_EMPTY`` shall be their
+three nonempty alternatives, ``I_ANY`` all four alternatives,
+``I_NOT_UNIVERSE`` the first three and ``I_NOT_DEGENERATE`` the singleton
+and nonsingleton non-universe alternatives. A set shape bit shall mean that
+shape remains possible, not that every named possibility is established.
+
+Independent status bits shall be ``I_EXACT = 16``, ``I_INEXACT = 32``,
+``I_CHANGED = 64``, ``I_UNCHANGED = 128`` and ``I_SINGULARITIES = 256``.
+They shall mean definite exactness, definite inexactness, definite set change,
+definite absence of set change, and undefined combinations of operand values,
+respectively. Their absence shall not establish the corresponding opposite
+claim. The operation producing a result shall determine which claims it
+establishes.
+
+For bit sets :math:`A,B` within these nine positions, ``a | b`` shall encode
+:math:`A\cup B`, ``a & b`` shall encode :math:`A\cap B`, and ``a - b``
+shall encode :math:`A\setminus B`. These operators shall not reconcile
+logically conflicting claims or mutate their operands. They shall require
+no numerical or library initialization.
+<<<
+INTERFACE: >>>
+Internal helper header: ``intervals_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to the selected holder/constraint.
+
+.. code-block:: cpp
+
+   enum I_Result {
+     I_EMPTY = 1U, I_SINGLETON = 2U, I_SOME = 4U, I_UNIVERSE = 8U,
+     I_NOT_EMPTY = I_SINGLETON | I_SOME | I_UNIVERSE,
+     I_ANY = I_EMPTY | I_NOT_EMPTY,
+     I_NOT_UNIVERSE = I_EMPTY | I_SINGLETON | I_SOME,
+     I_NOT_DEGENERATE = I_SINGLETON | I_SOME,
+     I_EXACT = 16, I_INEXACT = 32, I_CHANGED = 64,
+     I_UNCHANGED = 128, I_SINGULARITIES = 256
+   };
+   I_Result operator|(I_Result a, I_Result b);
+   I_Result operator&(I_Result a, I_Result b);
+   I_Result operator-(I_Result a, I_Result b);
+<<<
+RATIONALE: >>>
+Shape alternatives and definite status claims occupy separate fields; composition must preserve their literal set-of-bits meaning.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every named encoding and every pair of nine-bit sets against independent Boolean-vector union, intersection and difference oracles.
+<<<
+SOURCE: >>>
+``src/intervals_defs.hh``; ``tests/intervalcutoffspec1.cc``;
+``tests/Box/interval1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000682
+TITLE: Cutoff value storage and explicit borrowing criteria
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Use_By_Ref<Use_Slow_Copy, T>::value`` shall equal
+``Slow_Copy<T>::value``; ``By_Value`` shall select false and ``By_Ref`` true.
+For owned storage, ``Val_Or_Ref<T, Criteria>`` shall contain a distinct
+``T`` object, use ``T`` as both ``Arg_Type`` and ``Return_Type``, and default
+construct that value with ``T()``. Construction, assignment and ``set`` shall
+copy the supplied value using ``T``'s ordinary operations. ``get`` and the
+conversion operator shall return its current value by value.
+
+For borrowed storage, ``Arg_Type`` shall be ``T&`` and ``Return_Type``
+``const T&``. Default construction shall leave the holder unbound; no read or
+value conversion shall be permitted before binding. Construction, assignment
+and ``set`` from a mutable lvalue shall bind its identity; the overload with
+a ``const T&`` and Boolean argument shall bind that same const object's
+identity. The Boolean argument's value shall not change storage or request
+a snapshot. ``get`` and conversion shall expose the live bound object as a
+const reference, reflecting subsequent valid donor changes.
+
+Implicit copying/assignment of a holder shall preserve its owned value or
+borrowed identity according to the selected criterion. Assignment from an
+argument shall return the holder. Borrowed donors shall outlive every use
+of their values; copying an unbound holder shall not bind it. All referenced
+objects shall remain live and access shall be synchronized against mutation.
+The selected ``T`` operations, representability and resource prerequisites
+shall hold; their exceptions shall propagate without a universal rollback
+promise. Storage alone shall require no library, coefficient-constant or FPU
+initialization beyond any prerequisites imposed by the selected ``T``.
+<<<
+INTERFACE: >>>
+Internal helper header: ``intervals_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to the selected holder/constraint.
+
+.. code-block:: cpp
+
+   struct Use_Slow_Copy;
+   struct By_Value;
+   struct By_Ref;
+   template <typename Criteria, typename T> struct Use_By_Ref;
+   template <typename T, typename Criteria = Use_Slow_Copy, typename Enable = void>
+   class Val_Or_Ref;
+   // Owned specialization: Arg_Type = T, Return_Type = T.
+   Val_Or_Ref();
+   explicit Val_Or_Ref(T value, bool ignored = false);
+   Val_Or_Ref& operator=(T value);
+   void set(T value, bool ignored = false);
+   T get() const;
+   operator T() const;
+   // Borrowed specialization: Arg_Type = T&, Return_Type = const T&.
+   Val_Or_Ref();
+   explicit Val_Or_Ref(T& value);
+   Val_Or_Ref(const T& value, bool acknowledge_borrow);
+   Val_Or_Ref& operator=(T& value);
+   void set(T& value);
+   void set(const T& value, bool acknowledge_borrow);
+   const T& get() const;
+   operator const T&() const;
+<<<
+RATIONALE: >>>
+A cutoff snapshot and a borrowed view have different lifetime and mutation semantics even when their initial mathematical values are equal.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check criteria and type aliases, default owned value and unbound rebinding, owned copy independence/lifetime, mutable and const identity, both Boolean acknowledgments and subsequent donor mutation.
+<<<
+SOURCE: >>>
+``src/intervals_defs.hh``; ``tests/intervalcutoffspec1.cc``;
+``tests/Box/interval1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000683
+TITLE: Interval-constraint relation adapter preserves supported relation codes
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``I_Constraint_Rel`` constructed from a supported ``Relation_Symbol``
+shall preserve its numerical relation encoding: equality, strict/nonstrict
+less, strict/nonstrict greater and disequality shall correspond to
+``V_EQ``, ``V_LT``, ``V_LE``, ``V_GT``, ``V_GE`` and ``V_NE``.
+Construction from ``Result`` shall require a defined result code satisfying
+``result_relation_class(result) == result``; it shall retain that code
+unchanged. Codes with unrelated status fields shall not meet that
+precondition.
+
+Its public ``rel`` member and conversion to ``Result`` shall return the
+stored code; ordinary copying and assignment shall retain it independently.
+No cutoff value or numerical initialization shall be required. Interpreting
+that relation with a cutoff shall follow the selected constraint operation's
+supported relation/class prerequisites.
+<<<
+INTERFACE: >>>
+Internal helper header: ``intervals_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to the selected holder/constraint.
+
+.. code-block:: cpp
+
+   struct I_Constraint_Rel {
+     Result rel;
+     I_Constraint_Rel(Result result);
+     I_Constraint_Rel(Relation_Symbol symbol);
+     operator Result() const;
+   };
+<<<
+RATIONALE: >>>
+Relation symbols and numerical relation/class codes need one explicit bridge without accidentally treating unrelated status flags as a cutoff relation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check all six symbol mappings and the defined projection-valid finite/infinite codes, copied values and conversion results without initialization.
+<<<
+SOURCE: >>>
+``src/intervals_defs.hh``; ``tests/intervalcutoffspec1.cc``;
+``tests/Box/interval1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000684
+TITLE: Interval constraints retain relation and cutoff ownership
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``I_Constraint<T, Criteria, extended>`` shall combine a relation code with
+the cutoff holder selected in [LINK: PPL-SPEC-000682]. Default construction
+shall set ``rel()`` to ``V_LGE``; its owned cutoff shall have ``T()``'s value
+and its borrowed cutoff shall remain unbound until set. ``value()`` shall
+follow the holder's value/reference return type and lifetime rules; an
+unbound borrowed default shall admit relation inspection but not cutoff
+access.
+
+Construction from a relation and cutoff shall retain that relation and
+store or borrow the cutoff according to the criterion. ``set`` shall replace
+the relation and update/rebind the cutoff by those same rules. The Boolean
+acknowledgment shall not force a copy, regardless of its value. Admitted
+converting overloads shall apply ordinary ``T`` construction/assignment
+under the source type's valid conversion and representability conditions.
+``extended`` shall not change the ownership or relation/value access behavior
+specified here.
+
+Implicit copies and assignments shall retain the relation and the selected
+owned value or borrowed identity. Owned copies shall survive donor scope and
+mutate independently; borrowed copies shall retain their donor's lifetime
+obligation. Self-assignment shall preserve the pair. Underlying value
+exceptions shall propagate; a failed ``set`` may already have replaced the
+relation and shall not promise atomic replacement of the pair. The type
+shall derive from ``I_Constraint_Common`` and ``I_Constraint_Base`` for the
+supported interval-constraint dispatch. Other prerequisites shall follow
+[LINK: PPL-SPEC-000682] and [LINK: PPL-SPEC-000683].
+<<<
+INTERFACE: >>>
+Internal helper header: ``intervals_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to the selected holder/constraint.
+
+.. code-block:: cpp
+
+   class I_Constraint_Base;
+   template <typename Derived> class I_Constraint_Common;
+   template <typename T, typename Criteria = Use_Slow_Copy, bool extended = false>
+   class I_Constraint;
+   explicit I_Constraint();
+   I_Constraint(I_Constraint_Rel relation, Arg_Type value);
+   I_Constraint(I_Constraint_Rel relation, const T& value, bool acknowledge_borrow);
+   template <typename U> I_Constraint(I_Constraint_Rel relation, const U& value);
+   void set(I_Constraint_Rel relation, Arg_Type value);
+   void set(I_Constraint_Rel relation, const T& value, bool acknowledge_borrow);
+   template <typename U> void set(I_Constraint_Rel relation, const U& value);
+   Return_Type value() const;
+   Result rel() const;
+<<<
+RATIONALE: >>>
+A relation/cutoff pair must retain its selected ownership through copying and rebinding, and failed value assignment must not imply an atomic pair update.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check defaults, owned/borrowed pairs, conversions, both acknowledgment values, implicit/self assignment, donor identity and scope; inject an observable value-assignment failure and assess the retained relation/value state.
+<<<
+SOURCE: >>>
+``src/intervals_defs.hh``; ``tests/intervalcutoffspec1.cc``;
+``tests/Box/interval1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000685
+TITLE: Interval-constraint factories preserve explicit storage selection
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The two-argument ``i_constraint(relation, value)`` overloads shall return
+``I_Constraint<T, Use_Slow_Copy, false>`` using the default storage trait.
+For a borrowed cutoff, the unacknowledged overload shall require a mutable
+lvalue; borrowing a const cutoff shall require the explicit Boolean argument.
+For an owned cutoff, mutable or const input shall be copied.
+
+Overloads with an explicit criterion object shall return
+``I_Constraint<T, Criteria, false>`` and use that criterion, overriding the
+slow-copy trait. ``By_Value`` shall therefore retain an independent snapshot
+even for an expensive type, and ``By_Ref`` shall retain live reference
+identity even for a cheap type. The Boolean overload shall acknowledge const
+borrowing without changing ownership when true or false. A criterion object
+shall select a type; its own lifetime shall not become the cutoff lifetime.
+The retained relation and cutoff, exception behavior and valid-use conditions
+shall follow [LINK: PPL-SPEC-000684].
+<<<
+INTERFACE: >>>
+Internal helper header: ``intervals_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to the selected holder/constraint.
+
+.. code-block:: cpp
+
+   template <typename T>
+   I_Constraint<T> i_constraint(I_Constraint_Rel relation, const T& value);
+   template <typename T>
+   I_Constraint<T> i_constraint(I_Constraint_Rel relation, T& value);
+   template <typename T>
+   I_Constraint<T> i_constraint(I_Constraint_Rel relation, const T& value, bool acknowledge);
+   template <typename T, typename Criteria>
+   I_Constraint<T, Criteria> i_constraint(I_Constraint_Rel relation,
+                                        const T& value, const Criteria& criterion);
+   template <typename T, typename Criteria>
+   I_Constraint<T, Criteria> i_constraint(I_Constraint_Rel relation,
+                                        T& value, const Criteria& criterion);
+   template <typename T, typename Criteria>
+   I_Constraint<T, Criteria> i_constraint(I_Constraint_Rel relation,
+                                        const T& value, bool acknowledge,
+                                        const Criteria& criterion);
+<<<
+RATIONALE: >>>
+Explicit storage criteria must propagate to the returned constraint type rather than silently reverting to the default ownership trait.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check type deduction and retained relations/values for cheap native and expensive rational cutoffs, explicit criteria overriding both defaults, mutable/const donors and acknowledged borrowing; retain interval-integration tests with their interval owner suite.
+<<<
+SOURCE: >>>
+``src/intervals_defs.hh``; ``tests/intervalcutoffspec1.cc``;
+``tests/Box/interval1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

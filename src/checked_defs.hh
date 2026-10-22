@@ -618,6 +618,8 @@ extern PPL_TLS constinit Not_A_Number NOT_A_NUMBER;
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000552 Supplies transparent checks, native rounding
+    defaults and a no-op result handler. */
 template <typename T>
 struct Checked_Number_Transparent_Policy {
   //! Do not check for overflowed result.
@@ -695,6 +697,7 @@ struct Checked_Number_Transparent_Policy {
   /*! \brief
     Handles \p r: called by all constructors, operators and functions that
     do not return a Result value.
+    @satisfies PPL-SPEC-000552 Accepts result codes without automatic failure.
   */
   static void handle_result(Result r);
 };

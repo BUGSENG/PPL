@@ -148,6 +148,8 @@ const char no = '-';
 const char separator = ' ';
 
 /*! \relates Parma_Polyhedra_Library::Box::Status
+  @satisfies PPL-SPEC-000675 Matches the signed keyword and updates its Boolean only on success.
+
   Reads a keyword and its associated on/off flag from \p s.
   Returns <CODE>true</CODE> if the operation is successful,
   returns <CODE>false</CODE> otherwise.

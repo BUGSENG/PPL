@@ -40,37 +40,60 @@ site: http://bugseng.com/products/ppl/ . */
 */
 class Status;
 
+/*! @satisfies PPL-SPEC-000671 Owns cached claims and preserves them through independent value operations. */
 class Status {
   friend struct Box_Status_Test_Access;
 
 public:
+  /*! @satisfies PPL-SPEC-000671 Initializes all cached claims to false. */
   //! By default Status is the empty set of assertion.
   Status();
 
+  /*! @satisfies PPL-SPEC-000671 Copies the cached claims into an independent owner. */
   //! Ordinary copy constructor.
   Status(const Status& y);
 
+  /*! @satisfies PPL-SPEC-000671 Replaces claims while admitting self-assignment. */
   //! Assignment operator.
   Status& operator=(const Status& y) = default;
 
   //! \name Test, remove or add an individual assertion from the conjunction.
   //@{
+  /*! @satisfies PPL-SPEC-000672 Queries or changes exactly the selected cached claims. */
   bool test_empty_up_to_date() const;
+  /*! @satisfies PPL-SPEC-000672 Queries or changes exactly the selected cached claims. */
   void reset_empty_up_to_date();
+  /*! @satisfies PPL-SPEC-000672 Queries or changes exactly the selected cached claims. */
   void set_empty_up_to_date();
 
+  /*! @satisfies PPL-SPEC-000672 Queries or changes exactly the selected cached claims. */
   bool test_empty() const;
+  /*! @satisfies PPL-SPEC-000672 Queries or changes exactly the selected cached claims. */
   void reset_empty();
+  /*! @satisfies PPL-SPEC-000672 Queries or changes exactly the selected cached claims. */
   void set_empty();
 
+  /*! @satisfies PPL-SPEC-000672 Queries or changes exactly the selected cached claims. */
   bool test_universe() const;
+  /*! @satisfies PPL-SPEC-000672 Queries or changes exactly the selected cached claims. */
   void reset_universe();
+  /*! @satisfies PPL-SPEC-000672 Queries or changes exactly the selected cached claims. */
   void set_universe();
   //@}
 
+  /*! @satisfies PPL-SPEC-000673 Rejects exactly current emptiness together with universality. */
   //! Checks if all the invariants are satisfied.
   bool OK() const;
 
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-000674 Writes the ASCII status fields to standard error.
+  */
+  /*! @fn void ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-000674 Writes the cached claims in signed field order.
+  */
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-000674 Reports that no user-level output operator is defined.
+  */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
@@ -78,6 +101,7 @@ public:
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
   */
+  /*! @satisfies PPL-SPEC-000675 Loads signed status fields with the declared prefix failure state. */
   bool ascii_load(std::istream& s);
 
 private:
@@ -96,15 +120,19 @@ private:
   flags_t flags;
 
   //! Check whether <EM>all</EM> bits in \p mask are set.
+  /*! @satisfies PPL-SPEC-000672 Queries or changes exactly the selected cached claims. */
   bool test_all(flags_t mask) const;
 
   //! Check whether <EM>at least one</EM> bit in \p mask is set.
+  /*! @satisfies PPL-SPEC-000672 Queries or changes exactly the selected cached claims. */
   bool test_any(flags_t mask) const;
 
   //! Set the bits in \p mask.
+  /*! @satisfies PPL-SPEC-000672 Queries or changes exactly the selected cached claims. */
   void set(flags_t mask);
 
   //! Reset the bits in \p mask.
+  /*! @satisfies PPL-SPEC-000672 Queries or changes exactly the selected cached claims. */
   void reset(flags_t mask);
 };
 

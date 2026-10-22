@@ -413,6 +413,7 @@ struct Recycle_Input {
       std::cerr << *this;                                               \
     }
 
+/*! @satisfies PPL-SPEC-000674 Supplies the nested box status ASCII-to-cerr forwarding and fallback print diagnostic. */
 #define PPL_OUTPUT_TEMPLATE_DEFINITIONS_ASCII_ONLY(type_symbol, class_prefix) \
   template <typename type_symbol>                                       \
   void                                                                  \

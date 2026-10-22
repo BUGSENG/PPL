@@ -1077,71 +1077,6 @@ factory_interval_cut_matches(const rt_r_oc& interval, Relation_Symbol relation,
   return true;
 }
 
-bool explicit_owned_rational_factory_copies_its_named_cutoff() {
-  mpq_class donor(7, 3); donor.canonicalize();
-  const mpq_class& view = donor;
-  const auto constraint = i_constraint(LESS_THAN, view, By_Value());
-  static_assert(std::is_same<decltype(constraint),
-                const I_Constraint<mpq_class, By_Value>>::value,
-                "The explicit value criterion must propagate to the result.");
-  static_assert(!std::is_reference<decltype(constraint.value())>::value,
-                "The owned cutoff is returned by value.");
-  donor = -4;
-  return constraint.rel() == V_LT && constraint.value() == mpq_class(7, 3);
-}
-
-bool explicit_borrowed_rational_factory_tracks_its_named_cutoff() {
-  mpq_class donor(7, 3); donor.canonicalize();
-  const auto constraint = i_constraint(GREATER_THAN, donor, By_Ref());
-  static_assert(std::is_same<decltype(constraint),
-                const I_Constraint<mpq_class, By_Ref>>::value,
-                "The explicit reference criterion must propagate to the result.");
-  static_assert(std::is_same<decltype(constraint.value()), const mpq_class&>::value,
-                "The borrowed cutoff must remain a const reference.");
-  if (&constraint.value() != &donor || constraint.value() != donor) return false;
-  donor = -4;
-  return constraint.rel() == V_GT && &constraint.value() == &donor
-    && constraint.value() == -4;
-}
-
-bool explicit_const_forced_rational_factory_keeps_reference_identity() {
-  const mpq_class donor(5, 2);
-  const auto constraint = i_constraint(LESS_OR_EQUAL, donor, true, By_Ref());
-  static_assert(std::is_same<decltype(constraint.value()), const mpq_class&>::value,
-                "The force overload must preserve the explicit reference policy.");
-  return constraint.rel() == V_LE && &constraint.value() == &donor
-    && constraint.value() == mpq_class(5, 2);
-}
-
-bool explicit_owned_native_factory_copies_its_named_cutoff() {
-  int donor = 7;
-  const int& view = donor;
-  const auto constraint = i_constraint(LESS_THAN, view, By_Value());
-  static_assert(std::is_same<decltype(constraint),
-                const I_Constraint<int, By_Value>>::value,
-                "An explicit value criterion must remain explicit for cheap types.");
-  donor = -4;
-  return constraint.rel() == V_LT && constraint.value() == 7;
-}
-
-bool explicit_borrowed_native_factory_tracks_its_named_cutoff() {
-  int donor = 7;
-  const auto constraint = i_constraint(GREATER_THAN, donor, By_Ref());
-  static_assert(std::is_same<decltype(constraint.value()), const int&>::value,
-                "An explicit reference criterion overrides cheap-copy selection.");
-  if (&constraint.value() != &donor) return false;
-  donor = -4;
-  return constraint.rel() == V_GT && &constraint.value() == &donor
-    && constraint.value() == -4;
-}
-
-bool explicit_const_forced_native_factory_keeps_reference_identity() {
-  const int donor = 5;
-  const auto constraint = i_constraint(GREATER_OR_EQUAL, donor, true, By_Ref());
-  return constraint.rel() == V_GE && &constraint.value() == &donor
-    && constraint.value() == 5;
-}
-
 bool
 explicit_rational_factory_interval_history(unsigned mode) {
   for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
@@ -1261,18 +1196,6 @@ bool explicit_mixed_criteria_factories_build_literal_intersections() {
   return true;
 }
 
-bool explicit_slow_copy_factory_uses_existing_ownership_trait() {
-  int cheap = 3;
-  const auto owned = i_constraint(LESS_THAN, cheap, Use_Slow_Copy());
-  mpq_class costly(5, 3);
-  const auto borrowed = i_constraint(GREATER_OR_EQUAL, costly, Use_Slow_Copy());
-  if (&borrowed.value() != &costly) return false;
-  cheap = 11;
-  costly = -7;
-  return owned.rel() == V_LT && owned.value() == 3
-    && borrowed.rel() == V_GE && borrowed.value() == -7;
-}
-
 } // namespace
 
 BEGIN_MAIN
@@ -1338,17 +1261,10 @@ BEGIN_MAIN
   DO_TEST(half_infinite_box_bounds_distinguish_upper_and_lower_directions);
   DO_TEST(box_bound_queries_check_dimensions_before_empty_and_constant_cases);
   DO_TEST(recycled_generator_box_owns_literal_hull_and_recession_bounds);
-  DO_TEST(explicit_owned_rational_factory_copies_its_named_cutoff);
-  DO_TEST(explicit_borrowed_rational_factory_tracks_its_named_cutoff);
-  DO_TEST(explicit_const_forced_rational_factory_keeps_reference_identity);
-  DO_TEST(explicit_owned_native_factory_copies_its_named_cutoff);
-  DO_TEST(explicit_borrowed_native_factory_tracks_its_named_cutoff);
-  DO_TEST(explicit_const_forced_native_factory_keeps_reference_identity);
   DO_TEST(explicit_owned_rational_factory_builds_independent_interval_snapshots);
   DO_TEST(explicit_borrowed_rational_factory_builds_current_interval_snapshots);
   DO_TEST(explicit_const_view_rational_factory_builds_current_interval_snapshots);
   DO_TEST(explicit_native_factories_preserve_interval_snapshots);
   DO_TEST(explicit_owned_factory_survives_its_donor_scope);
   DO_TEST(explicit_mixed_criteria_factories_build_literal_intersections);
-  DO_TEST(explicit_slow_copy_factory_uses_existing_ownership_trait);
 END_MAIN

@@ -24,7 +24,9 @@ PURPOSE. */
 namespace Parma_Polyhedra_Library {
 
 //! A policy for checked bounded integer coefficients.
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+    @satisfies PPL-SPEC-000555 Supplies bounded coefficient policy traits
+    and native rounding defaults in bounded configurations. */
 struct Bounded_Integer_Coefficient_Policy {
   //! Check for overflowed result.
   const_bool_nodef(check_overflow, true);
@@ -103,6 +105,8 @@ struct Bounded_Integer_Coefficient_Policy {
     do not return a Result value.
 
     @satisfies PPL-SPEC-000045 Reports checked-coefficient overflow and invalid results.
+    @satisfies PPL-SPEC-000555 Dispatches overflow and NaN-class outcomes
+    in checked bounded configurations.
   */
   static void handle_result(Result r);
 };

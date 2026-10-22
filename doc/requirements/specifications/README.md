@@ -692,6 +692,87 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000640 | Embedded-list bidirectional traversal |
 | PPL-SPEC-000641 | Embedded-list position equality |
 
+## Internal embedded chain and owning-list interfaces
+
+[Internal embedded chain and owning-list interfaces](cpp/embedded-lists.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000642 | Embedded chain identity, links and ownership prerequisites |
+| PPL-SPEC-000643 | Embedded-node construction and link initialization |
+| PPL-SPEC-000644 | Insertion before and after a live embedded position |
+| PPL-SPEC-000645 | Embedded-node erasure and automatic unlink on destruction |
+| PPL-SPEC-000646 | Empty owning-list construction and remaining-node destruction |
+| PPL-SPEC-000647 | Owning-list front, back and positional insertion |
+| PPL-SPEC-000648 | Owning-list removal returns successor and node ownership |
+| PPL-SPEC-000649 | Owning-list empty queries and borrowed range endpoints |
+| PPL-SPEC-000650 | Owning-list node validity hooks |
+
+## Internal extended-number row storage
+
+[Internal extended-number row storage](cpp/db-rows.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000651 | Extended-number row meaning and construction states |
+| PPL-SPEC-000652 | Allocation and positive-infinity row construction |
+| PPL-SPEC-000653 | Independent row copies and enlarged copies |
+| PPL-SPEC-000654 | Row assignment and ownership-preserving swaps |
+| PPL-SPEC-000655 | Row sizes, supported limits, coefficient ranges and equality |
+| PPL-SPEC-000656 | Within-capacity expansion and suffix destruction |
+| PPL-SPEC-000657 | Pointwise upward conversion of extended-number rows |
+| PPL-SPEC-000658 | Row storage and live-payload memory accounting |
+| PPL-SPEC-000659 | Constructed-row validity checks and diagnostic metadata |
+| PPL-SPEC-000660 | Row construction cleanup and recoverable failure states |
+
+## Internal Box cached-status assertions
+
+[Internal Box cached-status assertions](cpp/box-status.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000671 | Box cached claims and independent status ownership |
+| PPL-SPEC-000672 | Independent cached-status bit updates and queries |
+| PPL-SPEC-000673 | Status consistency query and diagnostic |
+| PPL-SPEC-000674 | Status ASCII export preserves cached claims |
+| PPL-SPEC-000675 | Status ASCII loading and partial rejection state |
+
+## Internal interval result flags and cutoff values
+
+[Internal interval result flags and cutoff values](cpp/interval-cutoffs.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000681 | Interval result possibilities and status-flag set operations |
+| PPL-SPEC-000682 | Cutoff value storage and explicit borrowing criteria |
+| PPL-SPEC-000683 | Interval-constraint relation adapter preserves supported relation codes |
+| PPL-SPEC-000684 | Interval constraints retain relation and cutoff ownership |
+| PPL-SPEC-000685 | Interval-constraint factories preserve explicit storage selection |
+
+## C++ numerical policies and operation capabilities
+
+[C++ numerical policies and operation capabilities](cpp/numeric-policies.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000551 | Operation-specific numerical policy capabilities |
+| PPL-SPEC-000552 | Transparent numerical policy |
+| PPL-SPEC-000553 | Result-returning overflow-checking policy |
+| PPL-SPEC-000554 | Extended numerical policy and NaN-class handler |
+| PPL-SPEC-000555 | Bounded integer coefficient policy configuration |
+
+## C++ finite checked scalar objects
+
+[C++ finite checked scalar objects](cpp/checked-scalars.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000556 | Finite checked scalar storage and copying |
+| PPL-SPEC-000557 | Finite checked scalar converting construction and assignment |
+| PPL-SPEC-000558 | Checked scalar storage references and value conversion |
+| PPL-SPEC-000559 | Checked scalar value swap |
+| PPL-SPEC-000560 | Checked scalar memory-size inspection |
+
 ## Code and test traceability
 
 Use `@satisfies PPL-SPEC-...` in canonical class or member documentation and
@@ -738,6 +819,19 @@ Native scalar conversions to floating point are checked by
 checked by `tests/floatingarithmeticspec1.cc`. Native and rational square roots
 and rational precision selection are checked by `tests/squarerootspec1.cc`;
 native power-of-two operations are checked by `tests/floatingdyadicspec1.cc`.
+Numerical policy traits, capability requirements and result handlers are
+checked by `tests/numericpoliciesspec1.cc`; finite checked-scalar lifetime,
+conversion, raw access, swap and memory are checked by
+`tests/checkedscalarsspec1.cc`, both without initialization.
+Embedded-node lists are checked without initialization by
+`tests/embeddedlistsspec1.cc` and `tests/embeddedlistlegacy1.cc`; pending-event
+client cases remain in `tests/pendinglist1.cc`. DB_Row storage is checked by
+`tests/dbrowspec1.cc`, `tests/dbrowlegacy1.cc` and its existing iterator,
+allocation and owned-history suites. Internal Box status is checked without
+initialization by `tests/boxstatusspec1.cc`; public Box reload histories remain
+in `tests/Box/loadstatus1.cc`. Interval result flags and cutoff storage are
+checked without initialization by `tests/intervalcutoffspec1.cc`; interval
+geometry cases remain in `tests/Box/interval1.cc`.
 Finite numeric text parsing, dispatch and formatting are checked by
 `tests/numerictextspec1.cc` and the existing `tests/numberinput1.cc` corpus.
 Borrowed pointer/list iterator adapters are checked without initialization by
@@ -842,3 +936,10 @@ destinations under the [traceability validation rules](../model/validation-rules
 Doxygen's satisfied and verified indicators report associations, not execution
 results or acceptance of verification evidence. See the
 [Doxygen requirements manual](https://www.doxygen.nl/manual/requirements.html).
+
+Doxygen must parse in-class `*_idefs.hh` fragments through their owning
+headers, while retaining the fragments for source browsing. Parsing such a
+fragment as an independent input can create a second, incorrectly scoped
+class. Expand `PPL_OUTPUT_TEMPLATE_DEFINITIONS_ASCII_ONLY` for template output
+helpers. Trace the shared macro body as well as the concrete declaration when
+a method is generated by that macro.

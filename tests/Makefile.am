@@ -62,6 +62,8 @@ TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   swappingvectorspec1 unboundedintegerarithmeticspec1 unboundedintegerfunctionspec1 floatingaccumulationspec1 \
   intervalinfospec1 \
   numerictextspec1 iteratoradaptersspec1 \
+  embeddedlistsspec1 embeddedlistlegacy1 dbrowspec1 dbrowlegacy1 boxstatusspec1 intervalcutoffspec1 \
+  numericpoliciesspec1 checkedscalarsspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
@@ -88,6 +90,8 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   swappingvectorspec1 unboundedintegerarithmeticspec1 unboundedintegerfunctionspec1 floatingaccumulationspec1 \
   intervalinfospec1 \
   numerictextspec1 iteratoradaptersspec1 \
+  embeddedlistsspec1 embeddedlistlegacy1 dbrowspec1 dbrowlegacy1 boxstatusspec1 intervalcutoffspec1 \
+  numericpoliciesspec1 checkedscalarsspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
 fpu1_SOURCES = fpu1.cc
@@ -193,6 +197,22 @@ numerictextspec1_SOURCES = numerictextspec1.cc
 numerictextspec1_LDADD = $(fpu1_LDADD)
 iteratoradaptersspec1_SOURCES = iteratoradaptersspec1.cc
 iteratoradaptersspec1_LDADD = $(fpu1_LDADD)
+embeddedlistsspec1_SOURCES = embeddedlistsspec1.cc
+embeddedlistsspec1_LDADD = $(fpu1_LDADD)
+embeddedlistlegacy1_SOURCES = embeddedlistlegacy1.cc
+embeddedlistlegacy1_LDADD = $(fpu1_LDADD)
+dbrowspec1_SOURCES = dbrowspec1.cc
+dbrowspec1_LDADD = $(float1_LDADD)
+dbrowlegacy1_SOURCES = dbrowlegacy1.cc
+dbrowlegacy1_LDADD = $(float1_LDADD)
+boxstatusspec1_SOURCES = boxstatusspec1.cc
+boxstatusspec1_LDADD = $(fpu1_LDADD)
+intervalcutoffspec1_SOURCES = intervalcutoffspec1.cc
+intervalcutoffspec1_LDADD = $(fpu1_LDADD)
+numericpoliciesspec1_SOURCES = numericpoliciesspec1.cc
+numericpoliciesspec1_LDADD = $(fpu1_LDADD)
+checkedscalarsspec1_SOURCES = checkedscalarsspec1.cc
+checkedscalarsspec1_LDADD = $(fpu1_LDADD)
 bitrowspec1_SOURCES = bitrowspec1.cc
 bitrowspec1_LDADD = $(fpu1_LDADD)
 gridgeneratorbranches1_SOURCES = gridgeneratorbranches1.cc

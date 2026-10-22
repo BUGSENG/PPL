@@ -32,6 +32,7 @@ namespace Parma_Polyhedra_Library {
 //! The result of an operation on intervals.
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000681 Defines independent shape possibilities and definite operation-status flags. */
 enum I_Result {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! \hideinitializer Result may be empty.
@@ -89,18 +90,21 @@ enum I_Result {
   I_SINGULARITIES = 256
 };
 
+/*! @satisfies PPL-SPEC-000681 Combines interval-result bit sets with the declared set operation. */
 inline I_Result
 operator|(I_Result a, I_Result b) {
   return static_cast<I_Result>(static_cast<unsigned>(a)
                                | static_cast<unsigned>(b));
 }
 
+/*! @satisfies PPL-SPEC-000681 Combines interval-result bit sets with the declared set operation. */
 inline I_Result
 operator&(I_Result a, I_Result b) {
   return static_cast<I_Result>(static_cast<unsigned>(a)
                                & static_cast<unsigned>(b));
 }
 
+/*! @satisfies PPL-SPEC-000681 Combines interval-result bit sets with the declared set operation. */
 inline I_Result
 operator-(I_Result a, I_Result b) {
     return static_cast<I_Result>(static_cast<unsigned>(a)
@@ -111,6 +115,7 @@ template <typename Criteria, typename T>
 struct Use_By_Ref;
 
 //! Borrows when Slow_Copy<T>::value is true, and owns a copy otherwise.
+/*! @satisfies PPL-SPEC-000682 Selects cutoff ownership through the corresponding copy/reference criterion. */
 struct Use_Slow_Copy {};
 template <typename T>
 struct Use_By_Ref<Use_Slow_Copy, T>
@@ -118,6 +123,7 @@ struct Use_By_Ref<Use_Slow_Copy, T>
 };
 
 //! Stores an owned snapshot of the cutoff value.
+/*! @satisfies PPL-SPEC-000682 Selects cutoff ownership through the corresponding copy/reference criterion. */
 struct By_Value {};
 template <typename T>
 struct Use_By_Ref<By_Value, T>
@@ -125,6 +131,7 @@ struct Use_By_Ref<By_Value, T>
 };
 
 //! Borrows the cutoff, which must remain alive throughout every constraint use.
+/*! @satisfies PPL-SPEC-000682 Selects cutoff ownership through the corresponding copy/reference criterion. */
 struct By_Ref {};
 template <typename T>
 struct Use_By_Ref<By_Ref, T>
@@ -134,6 +141,7 @@ struct Use_By_Ref<By_Ref, T>
 template <typename T, typename Criteria = Use_Slow_Copy, typename Enable = void>
 class Val_Or_Ref;
 
+/*! @satisfies PPL-SPEC-000682 Retains an owned value or borrowed identity, including implicit copies and assignments. */
 template <typename T, typename Criteria>
 class Val_Or_Ref<T, Criteria,
                  typename Enable_If<!Use_By_Ref<Criteria, T>::value>::type> {
@@ -141,27 +149,34 @@ class Val_Or_Ref<T, Criteria,
 public:
   typedef T Arg_Type;
   typedef T Return_Type;
+  /*! @satisfies PPL-SPEC-000682 Preserves the selected holder ownership and value-access rules. */
   Val_Or_Ref()
     : value() {
   }
+  /*! @satisfies PPL-SPEC-000682 Preserves the selected holder ownership and value-access rules. */
   explicit Val_Or_Ref(Arg_Type v, bool = false)
     : value(v) {
   }
+  /*! @satisfies PPL-SPEC-000682 Preserves the selected holder ownership and value-access rules. */
   Val_Or_Ref& operator=(Arg_Type v) {
     value = v;
     return *this;
   }
+  /*! @satisfies PPL-SPEC-000682 Preserves the selected holder ownership and value-access rules. */
   void set(Arg_Type v, bool = false) {
     value = v;
   }
+  /*! @satisfies PPL-SPEC-000682 Preserves the selected holder ownership and value-access rules. */
   Return_Type get() const {
     return value;
   }
+  /*! @satisfies PPL-SPEC-000682 Preserves the selected holder ownership and value-access rules. */
   operator Return_Type() const {
     return get();
   }
 };
 
+/*! @satisfies PPL-SPEC-000682 Retains an owned value or borrowed identity, including implicit copies and assignments. */
 template <typename T, typename Criteria>
 class Val_Or_Ref<T, Criteria,
                  typename Enable_If<Use_By_Ref<Criteria, T>::value>::type> {
@@ -169,36 +184,46 @@ class Val_Or_Ref<T, Criteria,
 public:
   typedef T& Arg_Type;
   typedef const T& Return_Type;
+  /*! @satisfies PPL-SPEC-000682 Preserves the selected holder ownership and value-access rules. */
   Val_Or_Ref()
     : ptr(nullptr) {
   }
+  /*! @satisfies PPL-SPEC-000682 Preserves the selected holder ownership and value-access rules. */
   explicit Val_Or_Ref(Arg_Type v)
     : ptr(&v) {
   }
+  /*! @satisfies PPL-SPEC-000682 Preserves the selected holder ownership and value-access rules. */
   Val_Or_Ref(const T& v, bool)
     : ptr(&v) {
   }
+  /*! @satisfies PPL-SPEC-000682 Preserves the selected holder ownership and value-access rules. */
   Val_Or_Ref& operator=(Arg_Type v) {
     ptr = &v;
     return *this;
   }
+  /*! @satisfies PPL-SPEC-000682 Preserves the selected holder ownership and value-access rules. */
   void set(Arg_Type v) {
     ptr = &v;
   }
+  /*! @satisfies PPL-SPEC-000682 Preserves the selected holder ownership and value-access rules. */
   void set(const T& v, bool) {
     ptr = &v;
   }
+  /*! @satisfies PPL-SPEC-000682 Preserves the selected holder ownership and value-access rules. */
   Return_Type get() const {
     return *ptr;
   }
+  /*! @satisfies PPL-SPEC-000682 Preserves the selected holder ownership and value-access rules. */
   operator Return_Type() const {
     return get();
   }
 };
 
+/*! @satisfies PPL-SPEC-000684 Marks types accepted by interval-constraint dispatch. */
 class I_Constraint_Base {
 };
 
+/*! @satisfies PPL-SPEC-000684 Supplies the common interval-constraint dispatch base. */
 template <typename Derived>
 class I_Constraint_Common : public I_Constraint_Base {
 public:
@@ -383,20 +408,25 @@ public:
   }
 };
 
+/*! @satisfies PPL-SPEC-000683 Retains a projection-valid numerical relation/class code or a supported relation symbol. */
 struct I_Constraint_Rel {
   Result rel;
+  /*! @satisfies PPL-SPEC-000683 Preserves the supported relation code without adding unrelated status fields. */
   I_Constraint_Rel(Result r)
     : rel(r) {
     PPL_ASSERT(result_relation_class(r) == r);
   }
+  /*! @satisfies PPL-SPEC-000683 Preserves the supported relation code without adding unrelated status fields. */
   I_Constraint_Rel(Relation_Symbol r)
     : rel(static_cast<Result>(r)) {
   }
+  /*! @satisfies PPL-SPEC-000683 Preserves the supported relation code without adding unrelated status fields. */
   operator Result() const {
     return rel;
   }
 };
 
+/*! @satisfies PPL-SPEC-000684 Retains a relation with the selected cutoff ownership through construction, copying and updates. */
 template <typename T, typename Val_Or_Ref_Criteria = Use_Slow_Copy,
           bool extended = false>
 class I_Constraint
@@ -409,42 +439,53 @@ class I_Constraint
   Val_Ref value_;
 public:
   typedef T value_type;
+  /*! @satisfies PPL-SPEC-000684 Preserves the relation/cutoff pair under its selected ownership and exception rules. */
   explicit I_Constraint()
     : rel_(V_LGE) {
   }
+  /*! @satisfies PPL-SPEC-000684 Preserves the relation/cutoff pair under its selected ownership and exception rules. */
   I_Constraint(I_Constraint_Rel r, Arg_Type v)
     : rel_(r), value_(v) {
   }
+  /*! @satisfies PPL-SPEC-000684 Preserves the relation/cutoff pair under its selected ownership and exception rules. */
   I_Constraint(I_Constraint_Rel r, const T& v, bool force)
     : rel_(r), value_(v, force) {
   }
   template <typename U>
+  /*! @satisfies PPL-SPEC-000684 Preserves the relation/cutoff pair under its selected ownership and exception rules. */
   I_Constraint(I_Constraint_Rel r, const U& v)
     : rel_(r), value_(v) {
   }
+  /*! @satisfies PPL-SPEC-000684 Replaces the relation before updating the owned or borrowed cutoff. */
   void set(I_Constraint_Rel r, Arg_Type v) {
     rel_ =  r;
     value_.set(v);
   }
+  /*! @satisfies PPL-SPEC-000684 Replaces the relation and acknowledges const borrowing without forcing a copy. */
   void set(I_Constraint_Rel r, const T& v, bool force) {
     rel_ =  r;
     value_.set(v, force);
   }
+  /*! @satisfies PPL-SPEC-000684 Preserves the relation/cutoff pair under its selected ownership and exception rules. */
   template <typename U>
   void set(I_Constraint_Rel r, const U& v) {
     rel_ = r;
     value_.set(v);
   }
+  /*! @satisfies PPL-SPEC-000684 Preserves the relation/cutoff pair under its selected ownership and exception rules. */
   Return_Type value() const {
     return value_;
   }
+  /*! @satisfies PPL-SPEC-000684 Preserves the relation/cutoff pair under its selected ownership and exception rules. */
   Result rel() const {
     return rel_;
   }
 };
 
 //! Constructs an interval constraint using the default cutoff storage policy.
-/*! A cutoff for which Slow_Copy<T>::value is false is copied. A cutoff for
+/*! @satisfies PPL-SPEC-000685 Preserves default storage selection in the returned constraint.
+
+    A cutoff for which Slow_Copy<T>::value is false is copied. A cutoff for
     which it is true is borrowed: the two-argument overload accepts a mutable
     lvalue; borrowing a const cutoff requires the explicit bool argument.
 
@@ -460,24 +501,28 @@ i_constraint(I_Constraint_Rel rel, const T& v) {
   return I_Constraint<T>(rel, v);
 }
 
+/*! @satisfies PPL-SPEC-000685 Constructs the declared constraint type while preserving default or explicit cutoff storage. */
 template <typename T>
 inline I_Constraint<T>
 i_constraint(I_Constraint_Rel rel, const T& v, bool force) {
   return I_Constraint<T>(rel, v, force);
 }
 
+/*! @satisfies PPL-SPEC-000685 Constructs the declared constraint type while preserving default or explicit cutoff storage. */
 template <typename T>
 inline I_Constraint<T>
 i_constraint(I_Constraint_Rel rel, T& v) {
   return I_Constraint<T>(rel, v);
 }
 
+/*! @satisfies PPL-SPEC-000685 Constructs the declared constraint type while preserving default or explicit cutoff storage. */
 template <typename T, typename Val_Or_Ref_Criteria>
 inline I_Constraint<T, Val_Or_Ref_Criteria>
 i_constraint(I_Constraint_Rel rel, const T& v, const Val_Or_Ref_Criteria&) {
   return I_Constraint<T, Val_Or_Ref_Criteria>(rel, v);
 }
 
+/*! @satisfies PPL-SPEC-000685 Constructs the declared constraint type while preserving default or explicit cutoff storage. */
 template <typename T, typename Val_Or_Ref_Criteria>
 inline I_Constraint<T, Val_Or_Ref_Criteria>
 i_constraint(I_Constraint_Rel rel, const T& v, bool force,
@@ -485,6 +530,7 @@ i_constraint(I_Constraint_Rel rel, const T& v, bool force,
   return I_Constraint<T, Val_Or_Ref_Criteria>(rel, v, force);
 }
 
+/*! @satisfies PPL-SPEC-000685 Constructs the declared constraint type while preserving default or explicit cutoff storage. */
 template <typename T, typename Val_Or_Ref_Criteria>
 inline I_Constraint<T, Val_Or_Ref_Criteria>
 i_constraint(I_Constraint_Rel rel, T& v, const Val_Or_Ref_Criteria&) {

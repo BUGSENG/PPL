@@ -27,24 +27,31 @@ site: http://bugseng.com/products/ppl/ . */
 #include "EList_Iterator_types.hh"
 
 //! A (base) class for doubly linked objects.
+/*! @satisfies PPL-SPEC-000642 Maintains embedded reciprocal chain links at stable node addresses. */
 class Parma_Polyhedra_Library::Implementation::Doubly_Linked_Object {
 public:
   //! Default constructor.
+  /*! @satisfies PPL-SPEC-000643 Creates unbound link storage for binding before linked use or destruction. */
   Doubly_Linked_Object();
 
   //! Creates a chain element with forward link \p f and backward link \p b.
+  /*! @satisfies PPL-SPEC-000643 Stores the supplied forward/backward links without updating neighboring objects. */
   Doubly_Linked_Object(Doubly_Linked_Object* f, Doubly_Linked_Object* b);
 
   //! Inserts \p y before \p *this.
+  /*! @satisfies PPL-SPEC-000644 Links an unlinked donor immediately before this live chain position. */
   void insert_before(Doubly_Linked_Object& y);
 
   //! Inserts \p y after \p *this.
+  /*! @satisfies PPL-SPEC-000644 Links an unlinked donor immediately after this live chain position. */
   void insert_after(Doubly_Linked_Object& y);
 
   //! Erases \p *this from the chain and returns a pointer to the next element.
+  /*! @satisfies PPL-SPEC-000645 Unlinks this node and returns its former successor. */
   Doubly_Linked_Object* erase();
 
   //! Erases \p *this from the chain.
+  /*! @satisfies PPL-SPEC-000645 Removes this node without destroying neighboring payloads. */
   ~Doubly_Linked_Object();
 
 private:

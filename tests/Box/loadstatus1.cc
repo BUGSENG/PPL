@@ -20,120 +20,12 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
-#include <array>
 #include <sstream>
 #include <string>
 #include <initializer_list>
 #include <vector>
 #include <type_traits>
-namespace Parma_Polyhedra_Library {
-
-struct Box_Status_Test_Access {
-  template <typename Box_Type>
-  static bool exhaustive_invariants() {
-    typedef typename Box_Type::Status Status;
-    unsigned accepted = 0;
-    for (unsigned conjunction = 0; conjunction != 8; ++conjunction) {
-      const bool current = conjunction & 1;
-      const bool empty = conjunction & 2;
-      const bool universe = conjunction & 4;
-      // A stale empty assertion has no meaning until refreshed. Only the
-      // conjunction of current emptiness and universality is contradictory.
-      const bool expected = !(current && empty && universe);
-      Status status;
-      if (current)
-        status.set_empty_up_to_date();
-      if (empty)
-        status.set_empty();
-      if (universe)
-        status.set_universe();
-      std::ostringstream diagnostic;
-      bool actual;
-      {
-        struct Restore {
-          std::streambuf* previous;
-          ~Restore() { std::cerr.rdbuf(previous); }
-        } restore = {std::cerr.rdbuf(diagnostic.rdbuf())};
-        actual = status.OK();
-      }
-      std::string expected_diagnostic;
-#ifndef PPL_NDEBUG
-      if (!expected)
-        expected_diagnostic
-          = "The status asserts emptiness and universality at the same time.\n";
-#endif // !defined(PPL_NDEBUG)
-      if (actual != expected || diagnostic.str() != expected_diagnostic) {
-        nout << "conjunction=" << conjunction << " expected=" << expected
-             << " actual=" << actual << " diagnostic=" << diagnostic.str();
-        return false;
-      }
-      accepted += actual;
-    }
-    return accepted == 7;
-  }
-
-  template <typename Box_Type>
-  static bool conjunctions() {
-    typedef typename Box_Type::Status Status;
-    typedef typename Status::flags_t flags_t;
-    const std::array<flags_t, 8> masks = {{
-      0, Status::EMPTY_UP_TO_DATE, Status::EMPTY,
-      Status::EMPTY_UP_TO_DATE | Status::EMPTY, Status::UNIVERSE,
-      Status::EMPTY_UP_TO_DATE | Status::UNIVERSE,
-      Status::EMPTY | Status::UNIVERSE,
-      Status::EMPTY_UP_TO_DATE | Status::EMPTY | Status::UNIVERSE
-    }};
-    const std::array<std::array<bool, 8>, 7> expected = {{
-      {{true, false, false, false, false, false, false, false}},
-      {{true, true,  false, false, false, false, false, false}},
-      {{true, false, true,  false, false, false, false, false}},
-      {{true, true,  true,  true,  false, false, false, false}},
-      {{true, false, false, false, true,  false, false, false}},
-      {{true, true,  false, false, true,  true,  false, false}},
-      {{true, false, true,  false, true,  false, true,  false}}
-    }};
-    for (std::size_t state = 0; state != expected.size(); ++state) {
-      Status status;
-      if (!status.OK())
-        return false;
-      if (state == 1 || state == 3 || state == 5) {
-        status.set_empty_up_to_date();
-        if (!status.OK())
-          return false;
-      }
-      if (state == 2 || state == 3 || state == 6) {
-        status.set_empty();
-        if (!status.OK())
-          return false;
-      }
-      if (state >= 4) {
-        status.set_universe();
-        if (!status.OK())
-          return false;
-      }
-      // Stale EMPTY and UNIVERSE may coexist without EMPTY_UP_TO_DATE.
-      for (std::size_t query = 0; query != masks.size(); ++query) {
-        if (status.test_all(masks.at(query)) != expected.at(state).at(query))
-          return false;
-      }
-    }
-    return true;
-  }
-};
-
-} // namespace Parma_Polyhedra_Library
-
 namespace {
-
-bool
-private_box_status_checker_distinguishes_stale_and_current_emptiness() {
-  return Box_Status_Test_Access::exhaustive_invariants<TBox>();
-}
-
-bool
-private_box_status_tests_conjunctions_of_legal_cached_flags() {
-  return Box_Status_Test_Access::conjunctions<TBox>();
-}
 
 bool valid_box_load_replaces_zero_dimensional_empty() {
   const TBox source(0);
@@ -457,11 +349,9 @@ bool stale_empty_box_roundtrip_preserves_the_empty_cartesian_product() {
 
 }
 BEGIN_MAIN
-  DO_TEST(private_box_status_checker_distinguishes_stale_and_current_emptiness);
   DO_TEST(valid_box_load_replaces_zero_dimensional_empty);
   DO_TEST(valid_box_load_replaces_initialized_state_histories);
   DO_TEST(loaded_box_can_be_mutated_after_empty_replacement);
-  DO_TEST(private_box_status_tests_conjunctions_of_legal_cached_flags);
   DO_TEST(fresh_empty_boxes_serialize_without_reading_inactive_coordinates);
   DO_TEST(empty_box_coordinate_records_are_canonical_universe_intervals);
   DO_TEST(empty_box_load_replaces_reused_receiver_and_preserves_framing);

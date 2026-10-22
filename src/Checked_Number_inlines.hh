@@ -276,14 +276,16 @@ Checked_Number<T, Policy>::raw_value() const {
   return v;
 }
 
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000558 Returns the same const owned scalar reference. */
 template <typename T, typename Policy>
 inline const T&
 raw_value(const Checked_Number<T, Policy>& x) {
   return x.raw_value();
 }
 
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000558 Returns the same mutable owned scalar reference. */
 template <typename T, typename Policy>
 inline T&
 raw_value(Checked_Number<T, Policy>& x) {
@@ -320,14 +322,14 @@ is_plus_infinity(const Checked_Number<T, Policy>& x) {
   return Checked::is_pinf<Policy>(x.raw_value());
 }
 
-/*! \relates Checked_Number */
+// Reports the owned scalar total-size metric.
 template <typename T, typename Policy>
 inline memory_size_type
 total_memory_in_bytes(const Checked_Number<T, Policy>& x) {
   return total_memory_in_bytes(x.raw_value());
 }
 
-/*! \relates Checked_Number */
+// Reports the owned scalar allocation metric.
 template <typename T, typename Policy>
 inline memory_size_type
 external_memory_in_bytes(const Checked_Number<T, Policy>& x) {
@@ -822,7 +824,7 @@ not_a_number() {
   return NOT_A_NUMBER;
 }
 
-/*! \relates Checked_Number */
+// Exchanges owned scalar values without numerical conversion.
 template <typename T, typename Policy>
 inline void
 swap(Checked_Number<T, Policy>& x, Checked_Number<T, Policy>& y) {
