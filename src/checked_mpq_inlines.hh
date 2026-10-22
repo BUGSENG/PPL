@@ -500,6 +500,8 @@ PPL_SPECIALIZE_SUB_MUL(sub_mul_mpq, mpq_class, mpq_class, mpq_class)
 
 extern PPL_TLS unsigned irrational_precision;
 
+/*! @satisfies PPL-SPEC-000502 Computes rational square-root bounds on the
+    selected dyadic or reciprocal precision grid. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 sqrt_mpq(mpq_class& to, const mpq_class& from, const Rounding_Dir dir) {
@@ -574,13 +576,16 @@ PPL_SPECIALIZE_OUTPUT(output_mpq, mpq_class)
 } // namespace Checked
 
 //! Returns the precision parameter used for irrational calculations.
+/*! @satisfies PPL-SPEC-000503 Reads the calling context's rational precision. */
 inline unsigned
 irrational_precision() {
   return Checked::irrational_precision;
 }
 
 //! Sets the precision parameter used for irrational calculations.
-/*! The lesser between numerator and denominator is limited to 2**\p p.
+/*! The lesser between numerator and denominator is limited to \f$2^p\f$.
+
+  @satisfies PPL-SPEC-000503 Validates and sets rational irrational precision.
 
   If \p p is less than or equal to <CODE>INT_MAX</CODE>, sets the
   precision parameter used for irrational calculations to \p p.

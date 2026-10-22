@@ -100,6 +100,8 @@ bool check_memory(const Bit_Matrix& matrix, const char* label,
     && matrix.OK();
 }
 
+/*! @verifies PPL-SPEC-000473 Checks exact vector-allocation payload and row-limb ownership through growth, copies, shrinkage and clear.
+*/
 bool exercise_memory() {
   bool ok = true;
   // Record the actual allocation payload: no assumption that vector

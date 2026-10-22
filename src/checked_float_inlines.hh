@@ -311,7 +311,10 @@ round_gt_float(To& to, Rounding_Dir dir) {
     @satisfies PPL-SPEC-000342 Prepares strict delegated integral conversion status.
     @satisfies PPL-SPEC-000344 Prepares strict native narrowing status.
     @satisfies PPL-SPEC-000345 Prepares strict delegated native narrowing status.
-    @satisfies PPL-SPEC-000484 Prepares native binary arithmetic inexact status. */
+    @satisfies PPL-SPEC-000484 Prepares native binary arithmetic inexact status.
+    @satisfies PPL-SPEC-000501 Prepares native square-root inexact status.
+    @satisfies PPL-SPEC-000504 Prepares additive power-of-two inexact status.
+    @satisfies PPL-SPEC-000505 Prepares scaling power-of-two inexact status. */
 template <typename Policy>
 inline void
 prepare_inexact(Rounding_Dir dir) {
@@ -325,7 +328,10 @@ prepare_inexact(Rounding_Dir dir) {
     @satisfies PPL-SPEC-000342 Reports delegated integral conversion relations.
     @satisfies PPL-SPEC-000344 Reports native narrowing relations.
     @satisfies PPL-SPEC-000345 Reports delegated native narrowing relations.
-    @satisfies PPL-SPEC-000484 Reports native binary arithmetic relations. */
+    @satisfies PPL-SPEC-000484 Reports native binary arithmetic relations.
+    @satisfies PPL-SPEC-000501 Reports native square-root relations.
+    @satisfies PPL-SPEC-000504 Reports additive power-of-two relations.
+    @satisfies PPL-SPEC-000505 Reports scaling power-of-two relations. */
 template <typename Policy>
 inline Result
 result_relation(Rounding_Dir dir) {
@@ -757,6 +763,7 @@ struct Float_2exp {
   const_bool_nodef(has_infinity, false);
 };
 
+/*! @satisfies PPL-SPEC-000504 Adds an exactly represented native power of two. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 add_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
@@ -771,6 +778,7 @@ add_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
                                             dir);
 }
 
+/*! @satisfies PPL-SPEC-000504 Subtracts an exactly represented native power of two. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 sub_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
@@ -785,6 +793,7 @@ sub_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
                                             dir);
 }
 
+/*! @satisfies PPL-SPEC-000505 Multiplies by an exact positive native power of two. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 mul_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
@@ -799,6 +808,7 @@ mul_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
                                             dir);
 }
 
+/*! @satisfies PPL-SPEC-000505 Divides by an exact positive native power of two. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 div_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
@@ -864,6 +874,7 @@ abs_float(Type& to, const Type from, Rounding_Dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000501 Computes a rounded nonnegative native square root. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 sqrt_float(Type& to, const Type from, Rounding_Dir dir) {

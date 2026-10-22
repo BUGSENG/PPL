@@ -1,0 +1,234 @@
+[DOCUMENT]
+TITLE: C++ native and rational square roots and irrational precision
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000501
+TITLE: Directed and delegated square root of a finite native value
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The source and destination shall be configured native ``F`` or
+``Checked_Number<F, Check_Overflow_Policy<F>>`` types with the same
+floating-point format, as in [LINK: PPL-SPEC-000484]. The source shall be
+finite and nonnegative, including either signed zero, with represented
+value :math:`a`. ``sqrt_assign_r`` shall compute the nonnegative real
+:math:`\sqrt a`.
+
+``ROUND_DOWN`` shall assign its greatest representable lower bound and
+``ROUND_UP`` its least representable upper bound. ``ROUND_IGNORE`` shall
+use the current hardware direction, including nearest-even midpoint
+selection. Exactly representable roots shall preserve their values. A zero
+root shall retain the source zero's sign. Every computed result for this
+source domain shall be finite and have class ``VC_NORMAL``, without
+``V_UNREPRESENTABLE``.
+
+Weak, strict, delegated and no-rounding-needed result relations shall follow
+[LINK: PPL-SPEC-000484], with exactness relative to :math:`\sqrt a`.
+A no-rounding-needed request shall require that root to be exactly
+representable. Directed, strict and no-rounding-needed requests shall require
+upward hardware rounding; unflagged delegated requests shall admit every
+current hardware direction. Calls shall preserve the current direction.
+Source/destination aliases, source preservation, object validity,
+synchronization, native backend setup, initialization independence and
+floating-point exception conditions shall follow
+[LINK: PPL-SPEC-000484].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiation for admitted
+same-format ``To`` and ``From`` types:
+
+.. code-block:: cpp
+
+   Result sqrt_assign_r(To& to, const From& from, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+A square-root bound can be checked exactly by squaring its nonnegative
+endpoints. Finite nonnegative native inputs need no artificial coefficient-
+range restriction.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare squared result and adjacent-native-value bounds with exact rational
+source values for zero, perfect squares, nonsquares, precision boundaries,
+subnormals, normal minima and finite maxima. Check all admitted raw/checked
+forms, directed/delegated/strict statuses, nearest selection, valid exactness
+requests, signed zeros, self/raw aliases and hardware-state preservation.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/squarerootspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000502
+TITLE: Finite rational square root at the selected irrational precision
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, SCALAR_MPQ
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The source and destination shall be ``mpq_class``. The source shall be
+finite, canonical and nonnegative, with value :math:`a`; canonical form shall
+follow [LINK: PPL-SPEC-000091]. Let :math:`p` be the current precision in
+[LINK: PPL-SPEC-000503] and :math:`S=2^p`. Zero shall produce canonical zero
+and ``V_EQ`` for every supported direction/strict flag.
+
+For :math:`a>1`, the downward result shall be
+:math:`\lfloor S\sqrt a\rfloor/S` and the upward result
+:math:`\lceil S\sqrt a\rceil/S`.
+For :math:`0<a\le1`, the downward result shall be
+:math:`S/\lceil S/\sqrt a\rceil` and the upward result
+:math:`S/\lfloor S/\sqrt a\rfloor`. Results shall be canonical, nonnegative
+rationals with the lesser of numerator and denominator no greater than
+:math:`S`. Without the strict flag the downward relation shall be ``V_GE``
+and the upward relation ``V_LE``. With the flag, exactness shall give
+``V_EQ``, a strict lower bound ``V_GT`` and a strict upper bound ``V_LT``.
+
+``ROUND_IGNORE`` shall produce one of these two precision-grid bounds and
+return a relation containing the actual comparison of :math:`\sqrt a`
+with the result. With a strict flag it shall determine ``V_EQ``, ``V_GT``
+or ``V_LT``. ``ROUND_NOT_NEEDED`` shall require an exact root on the selected
+grid: :math:`S\sqrt a` shall be an integer for :math:`a>1`, or
+:math:`S/\sqrt a` an integer for :math:`0<a\le1`. It shall return that exact
+root, with ``V_EQ`` in an assertion-enabled build and permitted lazy
+``V_LGE`` in a build defining ``NDEBUG``; a strict exactness request shall
+return ``V_EQ``.
+
+Source and destination may be the same object. Source numerator/denominator
+references borrowed by the caller shall not be used across a modifying call.
+A source with distinct storage shall remain unchanged. The destination shall
+be live and assignable. Resource availability shall limit unbounded
+intermediates. No FPU direction, library/thread initialization object or
+coefficient-constant stage shall be required. Hardware direction shall remain
+unchanged. The precision shall remain stable throughout the call. Non-thread-safe
+configurations shall serialize shared precision and lazy temporary-pool use;
+thread-safe configurations shall use the calling thread's precision and pools.
+Object access shall be synchronized against concurrent mutation.
+The ``_r`` interface shall return its result without policy-handler dispatch.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiation:
+
+.. code-block:: cpp
+
+   Result sqrt_assign_r(mpq_class& to, const mpq_class& from,
+                        Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+A selected rational precision defines a finite grid for square-root
+approximation while preserving sound directed bounds both above and below one.
+The result relation must describe the final root approximation rather than an
+intermediate integer division.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent integer/rational squared comparisons and grid-index searches
+for zero, one, perfect/nonperfect rational squares and values above/below one,
+at precision0 and increasing finite precisions. Check canonical bounds,
+numerator/denominator limits, weak/strict/delegated relations, valid selected-
+grid exactness requests, source/self-alias preservation, precision stability
+and FPU independence in every coefficient profile.
+<<<
+SOURCE: >>>
+``src/checked_mpq_inlines.hh``; ``src/checked_mpz_inlines.hh``;
+``src/checked.cc``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/squarerootspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000503
+TITLE: Selection and ownership of irrational rational precision
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``irrational_precision()`` shall return the current unsigned precision
+parameter. ``set_irrational_precision(p)`` shall accept every value from
+zero through ``INT_MAX`` and make subsequent reads return :math:`p`.
+For a value greater than ``INT_MAX``, it shall throw ``std::invalid_argument``
+and leave the previous precision unchanged.
+
+The selected value shall be the square-root precision in
+[LINK: PPL-SPEC-000502]. In a thread-safe configuration, each thread shall
+own its parameter independently; in a non-thread-safe configuration, callers
+shall serialize reads, writes and calculations using the shared parameter.
+Clients shall keep the parameter stable throughout each dependent numerical
+call. Initialized thread lifetimes shall establish the default described in
+[LINK: PPL-SPEC-000033]. These accessors themselves shall require no library
+or thread initialization owner, coefficient-constant stage or FPU setup, and
+shall preserve hardware rounding direction.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; PPL interfaces:
+
+.. code-block:: cpp
+
+   unsigned irrational_precision();
+   void set_irrational_precision(unsigned p);
+<<<
+RATIONALE: >>>
+Precision is an explicit numerical parameter, with a defined range and
+ownership rule. Changing it must neither silently truncate the requested value
+nor disturb unrelated native rounding state.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check zero, ordinary values and INT_MAX, then reject larger unsigned values
+with exactly std::invalid_argument and unchanged stored precision. Restore the
+caller parameter after testing. In thread-safe configurations, verify isolated
+values in independent workers without explicit initialization owners; serialize
+all non-thread-safe tests. Preserve hardware direction and exercise no-FPU
+configurations.
+<<<
+SOURCE: >>>
+``src/checked_mpq_inlines.hh``; ``src/checked.cc``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/squarerootspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

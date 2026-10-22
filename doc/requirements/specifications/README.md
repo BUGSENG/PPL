@@ -450,6 +450,25 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000483 | Finite native floating-point division by a nonzero value |
 | PPL-SPEC-000484 | Rounding, result classes and state for finite native binary arithmetic |
 
+## C++ native and rational square roots
+
+[C++ native and rational square roots](cpp/square-roots.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000501 | Directed and delegated square root of a finite native value |
+| PPL-SPEC-000502 | Finite rational square root at the selected irrational precision |
+| PPL-SPEC-000503 | Selection and ownership of irrational rational precision |
+
+## C++ finite native operations with powers of two
+
+[C++ finite native operations with powers of two](cpp/floating-dyadics.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000504 | Finite native addition and subtraction of a power of two |
+| PPL-SPEC-000505 | Finite native multiplication and division by a power of two |
+
 ## Internal C++ equality, line and saturation algorithms
 
 [Internal C++ equality, line and saturation algorithms](cpp/linear-system-algorithms.sdoc):
@@ -461,6 +480,43 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000427 | Simplification of equality and line subsystems |
 | PPL-SPEC-000428 | Sorting rows together with their saturation records |
 | PPL-SPEC-000429 | Adding processed rows for new coordinate axes |
+
+## Internal rectangular bit matrices
+
+[Internal rectangular bit matrices](cpp/bit-matrices.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000461 | Rectangular Boolean values and valid internal use |
+| PPL-SPEC-000462 | Empty and explicitly shaped construction and extent queries |
+| PPL-SPEC-000463 | Owned copies, assignment, exchange and lifetime |
+| PPL-SPEC-000464 | Borrowed indexed row access |
+| PPL-SPEC-000465 | General resizing preserves the common rectangle |
+| PPL-SPEC-000466 | Trailing removal and clearing |
+| PPL-SPEC-000467 | Transposition and transposed assignment |
+| PPL-SPEC-000468 | Row sorting and duplicate elimination |
+| PPL-SPEC-000469 | Membership in a sorted row sequence |
+| PPL-SPEC-000470 | Recycled row insertion transfers ownership |
+| PPL-SPEC-000471 | Matrix equality includes both extents and all entries |
+| PPL-SPEC-000472 | ASCII representation and loading |
+| PPL-SPEC-000473 | Invariant, ordering and allocated-memory queries |
+
+## C++ geometric relation assertion values
+
+[C++ geometric relation assertion values](cpp/relation-values.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000541 | Constraint-relation assertion values and named factories |
+| PPL-SPEC-000542 | Constraint-relation value copying and lifetime |
+| PPL-SPEC-000543 | Constraint-relation conjunction, subtraction and implication |
+| PPL-SPEC-000544 | Constraint-relation flag encoding and validity |
+| PPL-SPEC-000545 | Constraint-relation textual output and stream failures |
+| PPL-SPEC-000546 | Generator-relation assertion values and named factories |
+| PPL-SPEC-000547 | Generator-relation value copying and lifetime |
+| PPL-SPEC-000548 | Generator-relation conjunction, subtraction and implication |
+| PPL-SPEC-000549 | Generator-relation flag encoding and validity |
+| PPL-SPEC-000550 | Generator-relation textual output and stream failures |
 
 ## Code and test traceability
 
@@ -505,11 +561,18 @@ classification and special values are checked by `tests/floatingclassificationsp
 finite unary operations and comparisons are checked by `tests/floatingunaryspec1.cc`.
 Native scalar conversions to floating point are checked by
 `tests/nativefloatingconversionspec1.cc`; finite native binary arithmetic is
-checked by `tests/floatingarithmeticspec1.cc`. Internal geometric-row systems are
+checked by `tests/floatingarithmeticspec1.cc`. Native and rational square roots
+and rational precision selection are checked by `tests/squarerootspec1.cc`;
+native power-of-two operations are checked by `tests/floatingdyadicspec1.cc`.
+Internal geometric-row systems are
 checked by `tests/linearsystemspec1.cc` and `tests/linearsystem1.cc`; equality,
 line and saturation capabilities are checked by `tests/linearsystemalgorithmsspec1.cc`;
 additional sequence, topology, pending-row and reload histories are checked by
-`tests/linearsystembranches1.cc`. Bit-row
+`tests/linearsystembranches1.cc`. Bit matrices are checked by `tests/bitmatrixspec1.cc` without initialization,
+`tests/matrix1.cc` and `tests/bitmatrixmemory1.cc`. Public relation values are
+checked by `tests/relationvaluesspec1.cc` through the public header without
+automatic initialization. Domain-specific geometric relation checks remain in
+`tests/Polyhedron/writerelation1.cc`. Bit-row
 contracts are checked by `tests/bitrowspec1.cc` without explicit initialization
 and by `tests/bitrowprefix1.cc`.
 Additional row iterator, callback, combination and reload histories are checked

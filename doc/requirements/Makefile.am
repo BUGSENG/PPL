@@ -76,7 +76,11 @@ specifications/cpp/native-floating-conversions.sdoc \
 specifications/cpp/linear-systems.sdoc \
 specifications/cpp/linear-system-algorithms.sdoc \
 specifications/cpp/bit-rows.sdoc \
+specifications/cpp/bit-matrices.sdoc \
 specifications/cpp/floating-arithmetic.sdoc \
+specifications/cpp/square-roots.sdoc \
+specifications/cpp/relation-values.sdoc \
+specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md

@@ -1,0 +1,709 @@
+[DOCUMENT]
+TITLE: Internal rectangular bit matrices
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000461
+TITLE: Rectangular Boolean values and valid internal use
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Bit_Matrix`` shall own a rectangular Boolean array :math:`B` with
+:math:`r` rows and :math:`c` columns. Its stored row :math:`i` shall represent
+exactly :math:`\{j\mid 0\leq j<c\land B_{ij}\}` under
+[LINK: PPL-SPEC-000441]. Set bits outside the declared column range shall
+violate the matrix invariant, even though the corresponding ``Bit_Row``
+value alone is valid.
+
+Operations shall require live valid objects and indices, counts and
+capacity calculations within their supported representable and storage
+limits, with sufficient resources. Callers shall prevent concurrent
+access conflicting with mutation. No library or thread initialization
+object or coefficient-constant stage shall be required. Allocation or
+interruption failure shall not constitute a successful matrix result.
+Failed C++ construction shall release resources owned by its incomplete
+object. Surviving owners shall remain destructible; rollback shall apply
+only where the individual contract promises it. Ordinary allocation-failure
+recovery shall not be promised for fatal GMP allocation failure.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Matrix``.
+
+.. code-block:: cpp
+
+   class Bit_Matrix;
+<<<
+RATIONALE: >>>
+Incidence and saturation matrices need explicit coordinate meaning and width invariants independent of the configured coefficient type.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare all entries and both extents with independent Boolean arrays, exercise row-width checks, preserve separate lifetimes, and run without initialization in threaded and non-thread-safe configurations. Inject observable C++ allocation failures during construction.
+<<<
+SOURCE: >>>
+``src/Bit_Matrix_defs.hh``; ``src/Bit_Matrix_inlines.hh``;
+``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``;
+``tests/matrix1.cc``; ``tests/bitmatrixmemory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000143
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000142
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000462
+TITLE: Empty and explicitly shaped construction and extent queries
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Default construction shall produce shape :math:`0\times0`.
+Construction with row and column counts shall produce that exact shape
+with every entry false, including shapes with zero rows or zero columns.
+``num_rows()`` and ``num_columns()`` shall return the corresponding
+extents without mutation. ``max_num_rows()`` shall report the row-vector
+storage limit; it shall not promise that every shape up to that row count
+is practically allocatable or impose an independent column bound.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Matrix``.
+
+.. code-block:: cpp
+
+   Bit_Matrix();
+   Bit_Matrix(dimension_type n_rows, dimension_type n_columns);
+   static dimension_type max_num_rows();
+   dimension_type num_rows() const;
+   dimension_type num_columns() const;
+<<<
+RATIONALE: >>>
+An empty collection of rows and a collection of empty rows have different shapes that transposition must retain.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check zero, one and rectangular extents, zero initialization, the reported row limit and preservation of column count when the row count is zero.
+<<<
+SOURCE: >>>
+``src/Bit_Matrix_defs.hh``; ``src/Bit_Matrix_inlines.hh``;
+``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``;
+``tests/matrix1.cc``; ``tests/bitmatrixmemory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000143
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000463
+TITLE: Owned copies, assignment, exchange and lifetime
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Copy construction and assignment shall preserve both source extents and
+all entries while establishing independent storage. Assignment shall
+return its target and admit self-assignment. A copy shall remain usable
+after source mutation or destruction. Copying an rvalue through these
+copy interfaces shall preserve its source. Destruction shall release the
+row-vector storage and the bit storage owned by its rows.
+
+Member and free swaps shall exchange complete shapes and row contents,
+including storage ownership, and admit self-swap. The resulting owners
+shall remain independent.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Matrix``.
+
+.. code-block:: cpp
+
+   Bit_Matrix(const Bit_Matrix& y);
+   Bit_Matrix& operator=(const Bit_Matrix& y);
+   ~Bit_Matrix();
+   void m_swap(Bit_Matrix& y);
+   void swap(Bit_Matrix& x, Bit_Matrix& y);
+<<<
+RATIONALE: >>>
+Copied saturation data and temporary transposition results require separate ownership without accidental sharing.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check copy and assignment for empty, zero-width and populated shapes, self-assignment, source destruction, rvalue copying, independent mutations, self/member/free swaps and observable copy-construction allocation failure.
+<<<
+SOURCE: >>>
+``src/Bit_Matrix_defs.hh``; ``src/Bit_Matrix_inlines.hh``;
+``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``;
+``tests/matrix1.cc``; ``tests/bitmatrixmemory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000143
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000464
+TITLE: Borrowed indexed row access
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For :math:`0\leq i<r`, indexed access shall return a borrowed reference to
+stored row :math:`i`, with a const reference for a const matrix. Mutating
+that row shall affect exactly its represented entries. Callers shall
+retain no reference across owner destruction or a matrix operation that
+can replace, reallocate, remove or reorder its row storage. Before using
+other matrix operations, callers shall ensure that every set position in
+a mutated row is below the current column count; the validity query may
+inspect a live row that violates this width condition.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Matrix``.
+
+.. code-block:: cpp
+
+   Bit_Row& operator[](dimension_type k);
+   const Bit_Row& operator[](dimension_type k) const;
+<<<
+RATIONALE: >>>
+Algorithms update incidence rows directly, so borrowing and responsibility for the enclosing width must be explicit.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare const and mutable views with literal row sets, modify independent rows across limb boundaries, and check that an out-of-width insertion is detected before restoring the width invariant.
+<<<
+SOURCE: >>>
+``src/Bit_Matrix_defs.hh``; ``src/Bit_Matrix_inlines.hh``;
+``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``;
+``tests/matrix1.cc``; ``tests/bitmatrixmemory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000143
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000465
+TITLE: General resizing preserves the common rectangle
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+A successful ``resize(r2, c2)`` shall establish shape
+:math:`r_2\times c_2`. For each coordinate retained in both the old and new
+rectangles it shall preserve the previous entry. Every newly introduced
+entry shall be false. Removed rows and columns shall be discarded, so
+later growth shall not restore their former true values. The operation
+shall admit unchanged extents and all combinations of zero extents.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Matrix``.
+
+.. code-block:: cpp
+
+   void resize(dimension_type new_n_rows, dimension_type new_n_columns);
+<<<
+RATIONALE: >>>
+Growth and truncation must preserve coordinate associations rather than the incidental GMP capacity of retained rows.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare complete Boolean arrays through all small shape pairs and larger limb-boundary histories, including simultaneous row growth and column shrinkage, retained vector capacity and reallocation.
+<<<
+SOURCE: >>>
+``src/Bit_Matrix_defs.hh``; ``src/Bit_Matrix_inlines.hh``;
+``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``;
+``tests/matrix1.cc``; ``tests/bitmatrixmemory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000143
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000466
+TITLE: Trailing removal and clearing
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+With a count no greater than the row count, trailing-row removal shall
+discard exactly that suffix and preserve all retained entries and the
+column count. With a count no greater than the column count, trailing-column
+removal shall decrease the width by that count and preserve the row
+count and remaining entries. This column operation shall require all
+removed columns to be false; it shall not replace the bit-clearing
+semantics of general resizing. Both removals shall admit a zero count.
+
+``clear()`` shall release row-vector and owned bit storage and establish
+shape :math:`0\times0`, from which ordinary construction by mutation shall
+remain possible.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Matrix``.
+
+.. code-block:: cpp
+
+   void remove_trailing_rows(dimension_type n);
+   void remove_trailing_columns(dimension_type n);
+   void clear();
+<<<
+RATIONALE: >>>
+Cheap removal of already-zero columns has a stronger caller precondition than truncating arbitrary columns.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check zero, partial and complete suffix removal with valid zero columns, preserve retained entries, and verify clear/rebuild histories and zero managed storage after clear.
+<<<
+SOURCE: >>>
+``src/Bit_Matrix_defs.hh``; ``src/Bit_Matrix_inlines.hh``;
+``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``;
+``tests/matrix1.cc``; ``tests/bitmatrixmemory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000143
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000467
+TITLE: Transposition and transposed assignment
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Transposition of a shape :math:`r\times c` shall produce shape
+:math:`c\times r` and satisfy :math:`B'_{ji}=B_{ij}` at every original
+coordinate. Transposed assignment shall replace its target with the
+transpose of the source, preserving a distinct source. It shall also
+admit the source being its target. A recoverable failure before the
+replacement is installed shall preserve the target. Zero extents shall
+be exchanged exactly, and transposing twice shall restore the original
+shape and entries.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Matrix``.
+
+.. code-block:: cpp
+
+   void transpose();
+   void transpose_assign(const Bit_Matrix& y);
+<<<
+RATIONALE: >>>
+Transposition exchanges incidence coordinates and needs a complete temporary owner for safe replacement and self-aliasing.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check rectangular, square, empty-row and empty-column shapes, individual true coordinates across limb boundaries, double transpose, distinct/source-target aliases and observable allocation failure before replacement.
+<<<
+SOURCE: >>>
+``src/Bit_Matrix_defs.hh``; ``src/Bit_Matrix_inlines.hh``;
+``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``;
+``tests/matrix1.cc``; ``tests/bitmatrixmemory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000143
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000468
+TITLE: Row sorting and duplicate elimination
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+A successful ``sort_rows()`` shall preserve the column count and replace
+the row sequence by its distinct row values in increasing ``Bit_Row``
+comparison order, as defined by [LINK: PPL-SPEC-000448]. At the least
+position where two row values differ, the row without that bit shall
+precede the row with it. Sorting shall preserve each retained row's
+complete bit set, admit zero or one row, and be idempotent. Sorting shall
+not preserve former row-index associations.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Matrix``.
+
+.. code-block:: cpp
+
+   void sort_rows();
+<<<
+RATIONALE: >>>
+Sorted row sets support exact binary search; bit-set order differs from comparison of binary integers.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use an independent Boolean lexicographic comparator, compare the complete distinct sequence across permutations and duplicates, and include zero-column, one-row and empty matrices.
+<<<
+SOURCE: >>>
+``src/Bit_Matrix_defs.hh``; ``src/Bit_Matrix_inlines.hh``;
+``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``;
+``tests/matrix1.cc``; ``tests/bitmatrixmemory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000143
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000142
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000469
+TITLE: Membership in a sorted row sequence
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Given a matrix whose row sequence is actually nondecreasing under the
+order in [LINK: PPL-SPEC-000468], ``sorted_contains(row)`` shall return
+true exactly when one stored row has the same finite set of true
+positions as the query. It shall preserve the matrix and query and admit
+a query borrowed from the matrix. A query may contain positions beyond
+the matrix width, in which case it cannot equal a valid stored row. An
+empty matrix shall report absence.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Matrix``.
+
+.. code-block:: cpp
+
+   bool sorted_contains(const Bit_Row& row) const;
+<<<
+RATIONALE: >>>
+Binary search requires actual sortedness rather than an unrecorded intention to sort.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every small candidate row against an independent set of stored rows, duplicate sorted inputs, empty matrices, borrowed queries and absent high-position queries.
+<<<
+SOURCE: >>>
+``src/Bit_Matrix_defs.hh``; ``src/Bit_Matrix_inlines.hh``;
+``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``;
+``tests/matrix1.cc``; ``tests/bitmatrixmemory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000143
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000142
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000470
+TITLE: Recycled row insertion transfers ownership
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+A successful recycled-row insertion shall append the donor's previous
+bit set and preserve all earlier rows and the column count. The donor
+shall be a separate live row, not borrowed from the target matrix, with
+all set positions below the matrix width. The resulting row count shall
+fit the row-storage limit. After successful return the caller shall use
+the donor only for destruction; the appended row shall own its storage
+independently of that destruction.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Matrix``.
+
+.. code-block:: cpp
+
+   void add_recycled_row(Bit_Row& row);
+<<<
+RATIONALE: >>>
+Explicit ownership transfer avoids copying bit storage while retaining the matrix-width invariant.
+<<<
+VERIFICATION_CRITERIA: >>>
+Append external empty and populated donors through repeated capacity growth and reuse, destroy each donor, and compare all earlier and appended rows with independent literal arrays.
+<<<
+SOURCE: >>>
+``src/Bit_Matrix_defs.hh``; ``src/Bit_Matrix_inlines.hh``;
+``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``;
+``tests/matrix1.cc``; ``tests/bitmatrixmemory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000143
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000142
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000471
+TITLE: Matrix equality includes both extents and all entries
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Equality shall return true exactly when both row and column counts
+agree and every corresponding entry agrees. Inequality shall be its
+logical negation. The result shall ignore unused allocated capacity and
+admit aliases. Distinct zero-row widths and distinct zero-column row
+counts shall remain unequal.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Matrix``.
+
+.. code-block:: cpp
+
+   bool operator==(const Bit_Matrix& x, const Bit_Matrix& y);
+   bool operator!=(const Bit_Matrix& x, const Bit_Matrix& y);
+<<<
+RATIONALE: >>>
+Finite bit-set rows alone cannot distinguish different declared rectangular shapes.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare equal values reached through different allocation histories, every shape mismatch, individual entry changes and self-comparisons.
+<<<
+SOURCE: >>>
+``src/Bit_Matrix_defs.hh``; ``src/Bit_Matrix_inlines.hh``;
+``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``;
+``tests/matrix1.cc``; ``tests/bitmatrixmemory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000143
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000472
+TITLE: ASCII representation and loading
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+With decimal numeric formatting and numeric Boolean output selected on
+the stream, ASCII output shall emit the decimal row count, ``x`` and decimal column
+count, followed in row-major order by each entry as ``0`` or ``1``.
+Whitespace shall separate these tokens; each row shall have its own
+output line. No-argument output shall use the library diagnostic-output
+destination ``std::cerr``. ``print()`` shall emit a diagnostic to
+``std::cerr`` identifying that no user-level output operator is defined
+for ``Bit_Matrix``.
+
+With decimal numeric input formatting, admissible dimensions and
+resources, loading shall read the shape
+header and exactly that many integer entry tokens, replace the target's
+complete shape and entries, and return true. Zero entry tokens shall
+denote false and nonzero integer tokens true. Invalid header tokens,
+invalid integer tokens or premature end of input shall return false;
+the target shall remain a live valid matrix, without a promise to
+preserve its preceding shape or entries. Tokens following a complete
+representation shall remain available to the caller. Successful dump/load
+round trips shall preserve both extents and every entry.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Matrix``.
+
+.. code-block:: cpp
+
+   void ascii_dump(std::ostream& s) const;
+   void ascii_dump() const;
+   void print() const;
+   bool ascii_load(std::istream& s);
+<<<
+RATIONALE: >>>
+Reloadable matrix data needs explicit shape, Boolean interpretation and failure-state rules.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact dump tokens and lines, round trips of zero and rectangular shapes, replacement of old true bits by false, nonzero integer entry interpretation, trailing tokens, each malformed header category and truncation at every token boundary.
+<<<
+SOURCE: >>>
+``src/Bit_Matrix_defs.hh``; ``src/Bit_Matrix_inlines.hh``;
+``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``;
+``tests/matrix1.cc``; ``tests/bitmatrixmemory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000143
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000473
+TITLE: Invariant, ordering and allocated-memory queries
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For live rows with valid bit-row storage, ``OK()`` shall return true
+exactly when every row is valid and no row has a set position at or
+beyond the declared column count. In builds with assertions enabled,
+``check_sorted()`` shall return true exactly when the stored rows are
+nondecreasing under their comparison order; duplicates shall be allowed.
+
+External memory shall equal the allocated row-vector capacity in bytes
+plus the external memory owned by each live bit row. Total memory shall
+add ``sizeof(Bit_Matrix)``. These queries shall describe allocated
+storage, including unused capacity retained after shrinkage, and shall
+preserve the matrix.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Matrix``.
+
+.. code-block:: cpp
+
+   bool OK() const;
+   #ifndef NDEBUG
+   bool check_sorted() const;
+   #endif
+   memory_size_type external_memory_in_bytes() const;
+   memory_size_type total_memory_in_bytes() const;
+<<<
+RATIONALE: >>>
+Validity, sortedness and allocated capacity are distinct properties that algorithms and storage diagnostics inspect.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check valid and temporarily out-of-width rows, all adjacent-order outcomes and duplicates, memory identities and row-storage lower bounds through growth and shrinkage; compare exact row-vector payload with the allocation recorder in bitmatrixmemory1.
+<<<
+SOURCE: >>>
+``src/Bit_Matrix_defs.hh``; ``src/Bit_Matrix_inlines.hh``;
+``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``;
+``tests/matrix1.cc``; ``tests/bitmatrixmemory1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000143
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

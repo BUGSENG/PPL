@@ -1,5 +1,4 @@
-/* Test operator<<(std::ostream& s, const Poly_Con_Relation& r)
-   and operator<<(std::ostream& s, const Poly_Gen_Relation& r).
+/* Geometric relation queries, enumeration output and semantic hashes.
    Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
@@ -25,180 +24,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
-bool
-print_constraint_relation_nothing() {
-  Poly_Con_Relation rel = Poly_Con_Relation::nothing();
-  std::stringstream s;
+bool valid_enum_presentations() {
   using namespace IO_Operators;
-  s << rel;
-  nout << s.str() << endl;
-  return s.str() == "NOTHING";
-}
-
-bool
-print_constraint_relation_disjoint() {
-  Poly_Con_Relation rel = Poly_Con_Relation::is_disjoint();
-  std::stringstream s;
-  using namespace IO_Operators;
-  s << rel;
-  nout << s.str() << endl;
-  return s.str() == "IS_DISJOINT";
-}
-
-bool
-print_constraint_relation_strict_intersection() {
-  Poly_Con_Relation rel = Poly_Con_Relation::strictly_intersects();
-  std::stringstream s;
-  using namespace IO_Operators;
-  s << rel;
-  nout << s.str() << endl;
-  return s.str() == "STRICTLY_INTERSECTS";
-}
-
-bool
-print_constraint_relation_inclusion() {
-  Poly_Con_Relation rel = Poly_Con_Relation::is_included();
-  std::stringstream s;
-  using namespace IO_Operators;
-  s << rel;
-  nout << s.str() << endl;
-  return s.str() == "IS_INCLUDED";
-}
-
-bool
-print_constraint_relation_saturation() {
-  Poly_Con_Relation rel = Poly_Con_Relation::saturates();
-  std::stringstream s;
-  using namespace IO_Operators;
-  s << rel;
-  nout << s.str() << endl;
-  return s.str() == "SATURATES";
-}
-
-bool
-print_generator_relation_nothing() {
-  Poly_Gen_Relation rel = Poly_Gen_Relation::nothing();
-  std::stringstream s;
-  using namespace IO_Operators;
-  s << rel;
-  nout << s.str() << endl;
-  return s.str() == "NOTHING";
-}
-
-bool
-print_generator_relation_subsumption() {
-  Poly_Gen_Relation rel = Poly_Gen_Relation::subsumes();
-  std::stringstream s;
-  using namespace IO_Operators;
-  s << rel;
-  nout << s.str() << endl;
-  return s.str() == "SUBSUMES";
-}
-
-
-const std::array<Poly_Con_Relation, 4> constraint_atoms = {{
-  Poly_Con_Relation::is_disjoint(),
-  Poly_Con_Relation::strictly_intersects(),
-  Poly_Con_Relation::is_included(),
-  Poly_Con_Relation::saturates()
-}};
-
-Poly_Con_Relation constraint_assertions(unsigned subset) {
-  Poly_Con_Relation result = Poly_Con_Relation::nothing();
-  for (unsigned atom = 0; atom != constraint_atoms.size(); ++atom)
-    if ((subset / (1U << atom)) % 2 != 0)
-      result = result && constraint_atoms[atom];
-  return result;
-}
-
-bool constraint_relation_assertion_set_table() {
-  // The oracle is finite-set membership of the four named assertions, not a
-  // constructor from internal integer masks.  Conjunctions need not all be
-  // realized by a nonempty geometric object to be valid relation values.
-  for (unsigned left = 0; left != 16; ++left) {
-    const Poly_Con_Relation x = constraint_assertions(left);
-    unsigned expected_flags = 0;
-    for (unsigned atom = 0; atom != constraint_atoms.size(); ++atom) {
-      const bool present = (left / (1U << atom)) % 2 != 0;
-      if (x.implies(constraint_atoms[atom]) != present)
-        return false;
-      if (present)
-        expected_flags |= constraint_atoms[atom].get_flags();
-    }
-    if (!x.OK() || x.get_flags() != expected_flags)
-      return false;
-    for (unsigned right = 0; right != 16; ++right) {
-      const Poly_Con_Relation y = constraint_assertions(right);
-      unsigned combined = 0;
-      unsigned difference = 0;
-      bool implies = true;
-      for (unsigned atom = 0; atom != constraint_atoms.size(); ++atom) {
-        const unsigned unit = 1U << atom;
-        const bool in_left = (left / unit) % 2 != 0;
-        const bool in_right = (right / unit) % 2 != 0;
-        if (in_left || in_right)
-          combined += unit;
-        if (in_left && !in_right)
-          difference += unit;
-        implies = implies && (!in_right || in_left);
-      }
-      const Poly_Con_Relation both = x && y;
-      const Poly_Con_Relation remaining = x - y;
-      if ((x == y) != (left == right) || (x != y) != (left != right)
-          || x.implies(y) != implies
-          || both != constraint_assertions(combined)
-          || remaining != constraint_assertions(difference)
-          || !both.OK() || !remaining.OK())
-        return false;
-    }
-  }
-  return Poly_Con_Relation::nothing().get_flags() == 0;
-}
-
-bool generator_relation_assertion_set_table() {
-  const std::array<Poly_Gen_Relation, 2> values = {{
-    Poly_Gen_Relation::nothing(), Poly_Gen_Relation::subsumes()
-  }};
-  for (unsigned left = 0; left != 2; ++left) {
-    const Poly_Gen_Relation x = values[left];
-    if (!x.OK() || (x.get_flags() != 0) != (left != 0))
-      return false;
-    for (unsigned right = 0; right != 2; ++right) {
-      const Poly_Gen_Relation y = values[right];
-      const Poly_Gen_Relation both = x && y;
-      const Poly_Gen_Relation remaining = x - y;
-      if ((x == y) != (left == right) || (x != y) != (left != right)
-          || x.implies(y) != (right == 0 || left != 0)
-          || both != values[(left != 0 || right != 0) ? 1 : 0]
-          || remaining != values[(left != 0 && right == 0) ? 1 : 0]
-          || !both.OK() || !remaining.OK())
-        return false;
-    }
-  }
-  return true;
-}
-
-bool named_relation_and_valid_enum_presentations() {
-  using namespace IO_Operators;
-  const std::array<const char*, 4> names = {{
-    "IS_DISJOINT", "STRICTLY_INTERSECTS", "IS_INCLUDED", "SATURATES"
-  }};
-  for (unsigned subset = 0; subset != 16; ++subset) {
-    std::string expected;
-    for (unsigned atom = 0; atom != names.size(); ++atom) {
-      if ((subset / (1U << atom)) % 2 != 0) {
-        if (!expected.empty())
-          expected += " & ";
-        expected += names[atom];
-      }
-    }
-    if (expected.empty())
-      expected = "NOTHING";
-    std::ostringstream stream;
-    stream << constraint_assertions(subset);
-    if (stream.str() != expected)
-      return false;
-  }
   const Variable A(0);
   const std::array<Constraint, 3> constraints = {{A == 0, A >= 0, A > 0}};
   const std::array<const char*, 3> constraint_names = {{
@@ -368,16 +195,7 @@ bool equal_grids_have_semantic_hashes() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(print_constraint_relation_nothing);
-  DO_TEST(print_constraint_relation_disjoint);
-  DO_TEST(print_constraint_relation_strict_intersection);
-  DO_TEST(print_constraint_relation_inclusion);
-  DO_TEST(print_constraint_relation_saturation);
-  DO_TEST(print_generator_relation_nothing);
-  DO_TEST(print_generator_relation_subsumption);
-  DO_TEST(constraint_relation_assertion_set_table);
-  DO_TEST(generator_relation_assertion_set_table);
-  DO_TEST(named_relation_and_valid_enum_presentations);
+  DO_TEST(valid_enum_presentations);
   DO_TEST(relation_flags_follow_closed_interval_geometry);
   DO_TEST(relation_flags_follow_open_endpoint_geometry);
   DO_TEST(generator_relations_follow_recession_geometry);

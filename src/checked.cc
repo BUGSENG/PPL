@@ -33,6 +33,8 @@ PPL_TLS constinit Not_A_Number NOT_A_NUMBER;
 namespace Checked {
 
 //! Holds the precision parameter used for irrational calculations.
+/*! @satisfies PPL-SPEC-000503 Stores the configured shared or per-thread
+    rational precision parameter. */
 PPL_TLS unsigned irrational_precision;
 
 struct number_struct {

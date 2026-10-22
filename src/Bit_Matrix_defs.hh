@@ -32,7 +32,9 @@ namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Swaps \p x with \p y.
-/*! \relates Bit_Matrix */
+/*! \relatesalso Bit_Matrix
+    @satisfies PPL-SPEC-000463 Exchanges complete matrix owners.
+*/
 void swap(Bit_Matrix& x, Bit_Matrix& y);
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 
@@ -40,53 +42,70 @@ void swap(Bit_Matrix& x, Bit_Matrix& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! A matrix of bits.
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+    @satisfies PPL-SPEC-000461 Stores independent Boolean rows with an explicit rectangular width.
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 class Parma_Polyhedra_Library::Bit_Matrix {
 public:
   //! Default constructor.
+  /*! @satisfies PPL-SPEC-000462 Constructs the empty rectangular value. */
   Bit_Matrix();
 
   //! Construct a bit matrix with \p n_rows rows and \p n_columns columns.
+  /*! @satisfies PPL-SPEC-000462 Constructs the specified shape with false entries. */
   Bit_Matrix(dimension_type n_rows, dimension_type n_columns);
 
   //! Copy constructor.
+  /*! @satisfies PPL-SPEC-000463 Copies both extents and independently owned rows. */
   Bit_Matrix(const Bit_Matrix& y);
 
   //! Destructor.
+  /*! @satisfies PPL-SPEC-000463 Releases row-vector and owned bit storage. */
   ~Bit_Matrix();
 
   //! Assignment operator.
+  /*! @satisfies PPL-SPEC-000463 Copies the complete rectangular value into its target. */
   Bit_Matrix& operator=(const Bit_Matrix& y);
 
   //! Swaps \p *this with \p y.
+  /*! @satisfies PPL-SPEC-000463 Exchanges complete shapes and storage ownership. */
   void m_swap(Bit_Matrix& y);
 
   //! Subscript operator.
+  /*! @satisfies PPL-SPEC-000464 Borrows a stored row whose set bits must respect the matrix width. */
   Bit_Row& operator[](dimension_type k);
 
   //! Constant subscript operator.
+  /*! @satisfies PPL-SPEC-000464 Borrows a const stored row. */
   const Bit_Row& operator[](dimension_type k) const;
 
   //! Clears the matrix deallocating all its rows.
+  /*! @satisfies PPL-SPEC-000466 Releases row storage and establishes zero rows and columns. */
   void clear();
 
   //! Transposes the matrix.
+  /*! @satisfies PPL-SPEC-000467 Exchanges row and column coordinates using an independent temporary. */
   void transpose();
 
   //! Makes \p *this a transposed copy of \p y.
+  /*! @satisfies PPL-SPEC-000467 Installs a transposed copy, including self-aliasing. */
   void transpose_assign(const Bit_Matrix& y);
 
   //! Returns the maximum number of rows of a Bit_Matrix.
+  /*! @satisfies PPL-SPEC-000462 Reports the row-vector storage limit. */
   static dimension_type max_num_rows();
 
   //! Returns the number of columns of \p *this.
+  /*! @satisfies PPL-SPEC-000462 Reports the declared column extent. */
   dimension_type num_columns() const;
 
   //! Returns the number of rows of \p *this.
+  /*! @satisfies PPL-SPEC-000462 Reports the stored row extent. */
   dimension_type num_rows() const;
 
   //! Sorts the rows and removes duplicates.
+  /*! @satisfies PPL-SPEC-000468 Sorts by least-differing-bit order and removes equal row values. */
   void sort_rows();
 
   //! Looks for \p row in \p *this, which is assumed to be sorted.
@@ -100,6 +119,7 @@ public:
     Given a sorted bit matrix (this ensures better efficiency),
     tells whether it contains the given row.
   */
+  /*! @satisfies PPL-SPEC-000469 Searches an actually sorted row sequence for an exact bit-set value. */
   bool sorted_contains(const Bit_Row& row) const;
 
   //! Adds \p row to \p *this.
@@ -109,9 +129,11 @@ public:
 
     The only thing that can be done with \p row upon return is destruction.
   */
+  /*! @satisfies PPL-SPEC-000470 Transfers an external width-compatible donor into the appended row. */
   void add_recycled_row(Bit_Row& row);
 
   //! Removes the last \p n rows.
+  /*! @satisfies PPL-SPEC-000466 Drops the specified trailing rows. */
   void remove_trailing_rows(dimension_type n);
 
   //! Removes the last \p n columns.
@@ -119,14 +141,26 @@ public:
     The last \p n columns of the matrix are all made of zeros.
     If such an assumption is not met, the behavior is undefined.
   */
+  /*! @satisfies PPL-SPEC-000466 Drops already-zero trailing columns. */
   void remove_trailing_columns(dimension_type n);
 
   //! Resizes the matrix copying the old contents.
+  /*! @satisfies PPL-SPEC-000465 Preserves the common rectangle and initializes introduced entries to false. */
   void resize(dimension_type new_n_rows, dimension_type new_n_columns);
 
   //! Checks if all the invariants are satisfied.
+  /*! @satisfies PPL-SPEC-000473 Checks row validity and the declared-width invariant. */
   bool OK() const;
 
+  /*! @fn void ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-000472 Emits the complete rectangular ASCII value.
+  */
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-000472 Emits ASCII to the diagnostic stream.
+  */
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-000472 Reports the absence of a user-level output operator.
+  */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
@@ -134,16 +168,20 @@ public:
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
   */
+  /*! @satisfies PPL-SPEC-000472 Loads shape and row-major integer truth values. */
   bool ascii_load(std::istream& s);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*! @satisfies PPL-SPEC-000473 Adds the matrix object to its allocated external storage. */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*! @satisfies PPL-SPEC-000473 Accounts for vector capacity and each owned row allocation. */
   memory_size_type external_memory_in_bytes() const;
 
 #ifndef NDEBUG
   //! Checks whether \p *this is sorted. It does NOT check for duplicates.
+  /*! @satisfies PPL-SPEC-000473 Checks nondecreasing row order while admitting duplicates. */
   bool check_sorted() const;
 #endif
 
@@ -168,13 +206,17 @@ namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are equal.
-/*! \relates Bit_Matrix */
+/*! \relatesalso Bit_Matrix
+    @satisfies PPL-SPEC-000471 Compares both extents and every corresponding row value.
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator==(const Bit_Matrix& x, const Bit_Matrix& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are not equal.
-/*! \relates Bit_Matrix */
+/*! \relatesalso Bit_Matrix
+    @satisfies PPL-SPEC-000471 Negates complete rectangular equality.
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator!=(const Bit_Matrix& x, const Bit_Matrix& y);
 

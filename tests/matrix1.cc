@@ -637,6 +637,8 @@ Bit_Row matrix_bit_mask(unsigned mask) {
   return row;
 }
 
+/*! @verifies PPL-SPEC-000467 Checks complete rectangular coordinates, both zero extents and transposed self-assignment.
+*/
 bool bit_matrix_rectangular_transposition_preserves_literals() {
   for (dimension_type nrows : {0U, 1U, 5U}) {
     for (dimension_type ncols : std::array<dimension_type, 4>{{0, 1, 2,
@@ -667,6 +669,9 @@ bool bit_matrix_rectangular_transposition_preserves_literals() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000465 Checks truncation, false introduced coordinates and retained limb-boundary values.
+    @verifies PPL-SPEC-000466 Checks permitted trailing row and zero-column removals.
+*/
 bool bit_matrix_resize_and_trailing_zero_columns() {
   Bit_Matrix matrix(3, 2 * GMP_NUMB_BITS + 4);
   matrix[0].set(0);
@@ -695,6 +700,8 @@ bool bit_matrix_resize_and_trailing_zero_columns() {
   return matrix.OK() && matrix.num_rows() == 0 && matrix.num_columns() == 0;
 }
 
+/*! @verifies PPL-SPEC-000470 Checks transferred row ownership and every earlier value through repeated growth.
+*/
 bool bit_matrix_recycles_rows_through_repeated_growth() {
   Bit_Matrix matrix(0, 2 * GMP_NUMB_BITS + 8);
   for (dimension_type i = 0; i != 33; ++i) {
@@ -711,6 +718,9 @@ bool bit_matrix_recycles_rows_through_repeated_growth() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000468 Checks explicit least-differing-bit row order, duplicates and repeated sorting.
+    @verifies PPL-SPEC-000469 Checks stored values and an absent high-position query.
+*/
 bool bit_matrix_sort_unique_and_lookup_follow_literal_order() {
   Bit_Matrix matrix(0, 3);
   for (unsigned mask : {7U, 0U, 3U, 5U, 2U, 4U, 1U, 6U, 3U, 7U, 0U}) {
@@ -744,6 +754,8 @@ bool bit_matrix_sort_unique_and_lookup_follow_literal_order() {
   return empty.OK() && singleton.OK() && singleton.num_rows() == 1;
 }
 
+/*! @verifies PPL-SPEC-000472 Checks replacement of prior true entries, exact output tokens and retained trailing input.
+*/
 bool bit_matrix_ascii_round_trip_replaces_old_bits() {
   Bit_Matrix matrix(3, 3);
   matrix[0].set_until(3);
@@ -800,6 +812,9 @@ fill_bit_matrix_pattern(Bit_Matrix& matrix) {
   }
 }
 
+/*! @verifies PPL-SPEC-000463 Checks independent copy/assignment and complete ownership swaps.
+    @verifies PPL-SPEC-000471 Checks preserved values after copying and swapping.
+*/
 bool
 bit_matrix_copy_assignment_and_swap_keep_independent_storage() {
   const dimension_type ncols = 2 * GMP_NUMB_BITS + 8;
@@ -828,6 +843,9 @@ bit_matrix_copy_assignment_and_swap_keep_independent_storage() {
   return bit_matrix_has_pattern(original, 37, ncols);
 }
 
+/*! @verifies PPL-SPEC-000462 Checks zero extents independently.
+    @verifies PPL-SPEC-000463 Checks replacement assignment for empty and populated shapes.
+*/
 bool
 bit_matrix_assignment_replaces_empty_and_nonempty_shapes() {
   const std::array<std::array<dimension_type, 2>, 5> dimensions
@@ -846,6 +864,8 @@ bit_matrix_assignment_replaces_empty_and_nonempty_shapes() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000472 Checks malformed/truncated loads and live clear/reuse after rejection.
+*/
 bool
 bit_matrix_ascii_rejection_allows_clear_and_reuse() {
   const std::array<const char*, 8> invalid
@@ -875,6 +895,9 @@ bit_matrix_ascii_rejection_allows_clear_and_reuse() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000466 Checks clear and rebuilding after zero-column storage histories.
+    @verifies PPL-SPEC-000468 Checks sorting and duplicate collapse at zero width.
+*/
 bool
 bit_matrix_zero_column_sort_and_rebuild() {
   for (dimension_type nrows : {0U, 1U, 17U, 33U}) {
@@ -1167,6 +1190,9 @@ matrix_checks_recycled_row_preconditions() {
 // domain. Each row remains a valid nonnegative GMP bit set. Only the
 // matrix's declared-width condition is temporarily false, and OK() is the
 // only matrix operation used until the offending bits have been removed.
+/*! @verifies PPL-SPEC-000464 Checks restoration of borrowed rows before further matrix operations.
+    @verifies PPL-SPEC-000473 Checks every subset of out-of-width rows and valid restored states.
+*/
 bool
 bit_matrix_checker_matches_declared_width_after_public_row_mutations() {
   for (dimension_type width : {dimension_type(0), dimension_type(1),

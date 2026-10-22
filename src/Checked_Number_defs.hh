@@ -524,6 +524,8 @@ PPL_DECLARE_FUNC1_A(trunc_assign_r)
 PPL_DECLARE_FUNC1_A(neg_assign_r)
 /*! @satisfies PPL-SPEC-000326 Assigns the exact finite native absolute value. */
 PPL_DECLARE_FUNC1_A(abs_assign_r)
+/*! @satisfies PPL-SPEC-000501 Assigns a rounded nonnegative native square root.
+    @satisfies PPL-SPEC-000502 Assigns a rational precision-grid square-root bound. */
 PPL_DECLARE_FUNC1_A(sqrt_assign_r)
 
 #undef PPL_DECLARE_FUNC1_A
@@ -535,9 +537,13 @@ typename Enable_If<Is_Native_Or_Checked<To>::value \
                    Result>::type \
  PPL_U(name)(To& to, const From& x, unsigned int exp, Rounding_Dir dir);
 
+/*! @satisfies PPL-SPEC-000504 Adds an exact native power of two. */
 PPL_DECLARE_FUNC1_B(add_2exp_assign_r)
+/*! @satisfies PPL-SPEC-000504 Subtracts an exact native power of two. */
 PPL_DECLARE_FUNC1_B(sub_2exp_assign_r)
+/*! @satisfies PPL-SPEC-000505 Scales by an exact native power of two. */
 PPL_DECLARE_FUNC1_B(mul_2exp_assign_r)
+/*! @satisfies PPL-SPEC-000505 Divides by an exact native power of two. */
 PPL_DECLARE_FUNC1_B(div_2exp_assign_r)
 PPL_DECLARE_FUNC1_B(smod_2exp_assign_r)
 PPL_DECLARE_FUNC1_B(umod_2exp_assign_r)

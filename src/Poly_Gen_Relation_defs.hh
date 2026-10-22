@@ -31,15 +31,21 @@ namespace Parma_Polyhedra_Library {
 // Put them in the namespace here to declare them friend later.
 
 //! True if and only if \p x and \p y are logically equivalent.
-/*! \relates Poly_Gen_Relation */
+/*! \relates Poly_Gen_Relation
+    @satisfies PPL-SPEC-000548 Implements the finite assertion-set algebra.
+*/
 bool operator==(const Poly_Gen_Relation& x, const Poly_Gen_Relation& y);
 
 //! True if and only if \p x and \p y are not logically equivalent.
-/*! \relates Poly_Gen_Relation */
+/*! \relates Poly_Gen_Relation
+    @satisfies PPL-SPEC-000548 Implements the finite assertion-set algebra.
+*/
 bool operator!=(const Poly_Gen_Relation& x, const Poly_Gen_Relation& y);
 
 //! Yields the logical conjunction of \p x and \p y.
-/*! \relates Poly_Gen_Relation */
+/*! \relates Poly_Gen_Relation
+    @satisfies PPL-SPEC-000548 Implements the finite assertion-set algebra.
+*/
 Poly_Gen_Relation operator&&(const Poly_Gen_Relation& x,
                              const Poly_Gen_Relation& y);
 
@@ -48,6 +54,8 @@ Poly_Gen_Relation operator&&(const Poly_Gen_Relation& x,
   that are not in \p y.
 
   \relates Poly_Gen_Relation
+
+    @satisfies PPL-SPEC-000548 Implements the finite assertion-set algebra.
 */
 Poly_Gen_Relation operator-(const Poly_Gen_Relation& x,
                             const Poly_Gen_Relation& y);
@@ -56,6 +64,7 @@ namespace IO_Operators {
 
 //! Output operator.
 /*! \relates Parma_Polyhedra_Library::Poly_Gen_Relation */
+/*! @satisfies PPL-SPEC-000550 Emits named assertions through the caller stream. */
 std::ostream& operator<<(std::ostream& s, const Poly_Gen_Relation& r);
 
 } // namespace IO_Operators
@@ -67,6 +76,8 @@ std::ostream& operator<<(std::ostream& s, const Poly_Gen_Relation& r);
 /*! \ingroup PPL_CXX_interface
   This class implements conjunctions of assertions on the relation
   between a polyhedron and a generator.
+  @satisfies PPL-SPEC-000546 Represents finite sets of named relation assertions.
+  @satisfies PPL-SPEC-000547 Copies and destroys independent relation values.
 */
 class Parma_Polyhedra_Library::Poly_Gen_Relation {
 private:
@@ -114,21 +125,35 @@ public:
     interfaces.
   */
 #endif
+/*! @satisfies PPL-SPEC-000549 Exposes the stable assertion mask. */
   flags_t get_flags() const;
 
 public:
   //! The assertion that says nothing.
+/*! @satisfies PPL-SPEC-000546 Constructs its named assertion set. */
   static Poly_Gen_Relation nothing();
 
   //! Adding the generator would not change the polyhedron.
+/*! @satisfies PPL-SPEC-000546 Constructs its named assertion set. */
   static Poly_Gen_Relation subsumes();
 
+  /*! @fn void ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-000550 Emits the relation assertion names.
+  */
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-000550 Emits the relation assertion names.
+  */
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-000550 Emits the relation assertion names.
+  */
   PPL_OUTPUT_DECLARATIONS
 
   //! True if and only if \p *this implies \p y.
+/*! @satisfies PPL-SPEC-000548 Tests containment of the requested assertions. */
   bool implies(const Poly_Gen_Relation& y) const;
 
   //! Checks if all the invariants are satisfied.
+/*! @satisfies PPL-SPEC-000549 Accepts live assertion-algebra values. */
   bool OK() const;
 };
 

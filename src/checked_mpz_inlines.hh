@@ -430,6 +430,8 @@ mul_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_MUL(mul_mpz, mpz_class, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000502 Computes the scaled integer quotient used by
+    rational square-root precision grids. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 div_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
@@ -522,6 +524,7 @@ sub_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_mpz, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000502 Scales rational square-root integer intermediates. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 mul_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
@@ -648,6 +651,7 @@ lcm_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_LCM(lcm_mpz, mpz_class, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000502 Computes rational square-root integer grid indices. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 sqrt_mpz(mpz_class& to, const mpz_class& from, Rounding_Dir dir) {

@@ -1,0 +1,145 @@
+[DOCUMENT]
+TITLE: C++ finite native operations with powers of two
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000504
+TITLE: Finite native addition and subtraction of a power of two
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The source and destination shall have the admitted same-format native or
+``Checked_Number<F, Check_Overflow_Policy<F>>`` types in
+[LINK: PPL-SPEC-000484]. The source shall be finite with represented value
+:math:`a`. The exponent :math:`e` shall be less than
+``CHAR_BIT * sizeof(unsigned long long)``, and :math:`2^e` shall be exactly
+representable and finite in ``F``.
+
+``add_2exp_assign_r`` shall compute :math:`a+2^e` and ``sub_2exp_assign_r``
+shall compute :math:`a-2^e`. They shall assign the corresponding rounded
+value and return the result class/relation in [LINK: PPL-SPEC-000484].
+The power-of-two operand shall introduce no intermediate conversion error.
+Zero-result signs shall follow the addition/subtraction rules in
+[LINK: PPL-SPEC-000481] with a positive second operand :math:`2^e`.
+
+Source/destination aliases, source preservation, object validity,
+synchronization, direction and exactness prerequisites, native backend
+setup, initialization independence and floating-point exception conditions
+shall follow [LINK: PPL-SPEC-000484]. Neither the source value nor the
+exponent shall be converted through the configured coefficient type.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations for admitted
+same-format ``To`` and ``From`` types:
+
+.. code-block:: cpp
+
+   Result add_2exp_assign_r(To& to, const From& from,
+                              unsigned exp, Rounding_Dir dir);
+   Result sub_2exp_assign_r(To& to, const From& from,
+                              unsigned exp, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Adding an exactly represented power of two avoids an unintended source-constant
+approximation while retaining the ordinary native rounding and range rules.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exponent zero, significand-neighbor exponents and the largest admitted
+exponent with exact integer/dyadic rational oracles. Include cancellation to
+signed zero, subnormals, precision-loss cases and finite range endpoints. Cross
+raw/checked forms, directed/delegated/strict statuses, nearest-even selection,
+aliases and hardware-state preservation.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingdyadicspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000505
+TITLE: Finite native multiplication and division by a power of two
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For the source/destination types, finite source value :math:`a` and
+exponent preconditions in [LINK: PPL-SPEC-000504], ``mul_2exp_assign_r``
+shall compute :math:`a2^e` and ``div_2exp_assign_r`` shall compute
+:math:`a/2^e`. They shall assign the rounded value and return the result
+class/relation in [LINK: PPL-SPEC-000484]. The positive power-of-two operand
+shall be exact and nonzero. A zero result, including one caused by
+underflow, shall retain the source sign.
+
+A power-of-two scale shall not promise exactness when exponent-range or
+subnormal precision limits require approximation. Exponent zero shall
+preserve the represented source value; its status precision shall still
+follow the native binary arithmetic protocol. Source aliases, source
+preservation, object validity, synchronization, direction and exactness
+prerequisites, native backend setup, initialization independence and
+floating-point exception conditions shall follow
+[LINK: PPL-SPEC-000484]. No bounded coefficient intermediate shall limit
+the native format's value range.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations for admitted
+same-format ``To`` and ``From`` types:
+
+.. code-block:: cpp
+
+   Result mul_2exp_assign_r(To& to, const From& from,
+                              unsigned exp, Rounding_Dir dir);
+   Result div_2exp_assign_r(To& to, const From& from,
+                              unsigned exp, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Binary scaling is exact while the shifted significand fits the destination
+format, but underflow and range crossings still require explicit conservative
+outcomes.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use exact dyadic scaling oracles at exponent zero, precision boundaries and the
+largest admitted exponent. Exercise exact powers, signed zeros,
+normal/subnormal transitions, half-subnormal underflow, large finite magnitudes
+and inward range endpoints for raw/checked forms. Check tight rounded values,
+weak/strict/delegated statuses, aliases, source preservation and hardware
+direction.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingdyadicspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
