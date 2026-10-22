@@ -34,14 +34,6 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
-class Coefficient_Constants {
-public:
-  Coefficient_Constants() { Coefficient_constants_initialize(); }
-  ~Coefficient_Constants() { Coefficient_constants_finalize(); }
-  Coefficient_Constants(const Coefficient_Constants&) = delete;
-  Coefficient_Constants& operator=(const Coefficient_Constants&) = delete;
-};
-
 const std::array<Rounding_Dir, 8> directions{{
   ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
   ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
@@ -132,6 +124,7 @@ exact_assignments() {
   return true;
 }
 
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 template <typename Float>
 bool
 floating_type_assignments() {
@@ -197,14 +190,25 @@ finite_floating_assignments() {
   for (int state : states) {
     if (std::fesetround(state) != 0)
       continue;
-    if (!floating_type_assignments<float>()
-        || !floating_type_assignments<double>()
-        || !floating_type_assignments<long double>()
-        || std::fegetround() != state)
+#if PPL_SUPPORTED_FLOAT
+    if (!floating_type_assignments<float>())
+      return false;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+    if (!floating_type_assignments<double>())
+      return false;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+    if (!floating_type_assignments<long double>())
+      return false;
+#endif
+    if (std::fegetround() != state)
       return false;
   }
   return true;
 }
+
+#endif
 
 using Binary_Operation = Result (*)(mpq_class&, const mpq_class&,
                                     const mpq_class&, Rounding_Dir);
@@ -551,10 +555,11 @@ struct Test {
 
 int
 main() {
-  const Coefficient_Constants constants;
   const Test tests[] = {
     {"exact_assignments", exact_assignments},
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
     {"finite_floating_assignments", finite_floating_assignments},
+#endif
     {"binary_arithmetic", binary_arithmetic},
     {"signs_and_integral_rounding", signs_and_integral_rounding},
     {"quotients_and_remainders", quotients_and_remainders},

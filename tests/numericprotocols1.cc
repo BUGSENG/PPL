@@ -199,7 +199,9 @@ rounding_directions() {
                 && ROUND_INVERSE == ROUND_DOWN);
   static_assert(std::is_same<decltype(round_dir(ROUND_DOWN)),
                              Rounding_Dir>::value);
+#if PPL_CAN_CONTROL_FPU
   const auto saved = fpu_get_rounding_direction();
+#endif
   for (const Direction& item : base_directions) {
     for (bool strict : {false, true}) {
       const Rounding_Dir value = strict ? item.value | ROUND_STRICT_RELATION
@@ -219,8 +221,13 @@ rounding_directions() {
       }
     }
   }
-  return ROUND_CHECK == (ROUND_UP | ROUND_STRICT_RELATION)
-    && fpu_get_rounding_direction() == saved;
+  if (ROUND_CHECK != (ROUND_UP | ROUND_STRICT_RELATION))
+    return false;
+#if PPL_CAN_CONTROL_FPU
+  return fpu_get_rounding_direction() == saved;
+#else
+  return true;
+#endif
 }
 
 /*! @verifies PPL-SPEC-000125 Checks inverse direction values,
@@ -229,7 +236,9 @@ bool
 inverse_directions() {
   const Rounding_Dir inputs[] = {ROUND_DOWN, ROUND_UP, ROUND_IGNORE};
   const Rounding_Dir outputs[] = {ROUND_UP, ROUND_DOWN, ROUND_IGNORE};
+#if PPL_CAN_CONTROL_FPU
   const auto saved = fpu_get_rounding_direction();
+#endif
   for (unsigned i = 0; i != 3; ++i) {
     for (bool strict : {false, true}) {
       const Rounding_Dir input = strict ? inputs[i] | ROUND_STRICT_RELATION
@@ -240,7 +249,11 @@ inverse_directions() {
         return false;
     }
   }
+#if PPL_CAN_CONTROL_FPU
   return fpu_get_rounding_direction() == saved;
+#else
+  return true;
+#endif
 }
 
 #if PPL_CAN_CONTROL_FPU

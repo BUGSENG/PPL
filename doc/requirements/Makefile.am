@@ -63,6 +63,12 @@ specifications/cpp/constraints.sdoc \
 specifications/cpp/numeric-protocols.sdoc \
 specifications/cpp/congruences.sdoc \
 specifications/cpp/integer-conversions.sdoc \
+specifications/cpp/generators.sdoc \
+specifications/cpp/floating-conversions.sdoc \
+specifications/cpp/grid-generators.sdoc \
+specifications/cpp/floating-to-integer.sdoc \
+specifications/cpp/unbounded-integer-conversions.sdoc \
+specifications/cpp/row-storage.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md

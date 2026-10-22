@@ -1,0 +1,274 @@
+[DOCUMENT]
+TITLE: C++ finite native floating-to-integral conversion
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000241
+TITLE: Supported finite native floating-to-integral scalar conversion
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The source shall be a finite ``float``, ``double`` or ``long double`` whose
+corresponding configured ``PPL_SUPPORTED_FLOAT``, ``PPL_SUPPORTED_DOUBLE``
+or ``PPL_SUPPORTED_LONG_DOUBLE`` is nonzero. Its mathematical value shall
+be the exact represented binary value, without a decimal approximation.
+A destination shall be one of the eleven native integral types or
+``Checked_Number<T, Check_Overflow_Policy<T>>`` types in
+[LINK: PPL-SPEC-000161]. Native destinations shall use that overflow policy
+through their ``_r`` adapter and shall reserve no payload for infinity or NaN.
+
+For an integral source value representable in the destination, ``assign_r``
+shall assign that exact integer. Either sign of native floating-point zero
+shall produce integer zero. Directed ``ROUND_DOWN`` and ``ROUND_UP``
+requests, with or without a strict flag, shall return ``V_EQ`` for these
+exact inputs. Delegated and no-rounding-needed classifications shall follow
+[LINK: PPL-SPEC-000243].
+
+The destination shall be a live assignable object and a distinct source shall
+remain unchanged. Callers shall prevent concurrent access to an object while
+another operation modifies it. No library initialization object, thread
+initialization or coefficient-constant stage shall be required. A directed
+request on a nonintegral source shall require the hardware rounding mode to
+be upward, as established by the rounding protocol in
+[LINK: PPL-SPEC-000034]; exact integral inputs shall not require a particular
+mode. Every call shall preserve the current hardware rounding direction.
+The ``_r`` interface shall return ``Result`` without policy-handler dispatch
+or automatic numeric overflow exceptions. Unavailable source types shall not
+be instantiated.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective PPL template instantiation for the
+admitted source and destination types:
+
+.. code-block:: cpp
+
+   Result assign_r(To& to, const From& from, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+An integral scalar conversion depends on the represented source value and destination policy. Exact inputs do not require a floating approximation, while the nonintegral directed kernel has an explicit hardware-rounding prerequisite.
+<<<
+VERIFICATION_CRITERIA: >>>
+For every configured native floating source and all native/checked destination types, check zero, both signs and representable integral endpoints using an independent significand/power-of-two oracle. Require directed V_EQ and exact values under every supported hardware mode, preserve sources and direction state, and compile unavailable configurations without source-type instantiations.
+<<<
+SOURCE: >>>
+``src/checked_int_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingtointegerspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000004
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000242
+TITLE: Directed finite floating-to-integral rounding within range
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a finite source value :math:`a` and admitted source/destination types
+from [LINK: PPL-SPEC-000241], ``ROUND_DOWN`` shall assign
+:math:`\lfloor a\rfloor` and ``ROUND_UP`` shall assign
+:math:`\lceil a\rceil` whenever that requested integer is representable.
+A nonintegral source shall require the upward hardware rounding mode in
+[LINK: PPL-SPEC-000241]. An optional ``ROUND_STRICT_RELATION`` flag shall
+not change the mathematical result.
+
+A nonintegral downward result shall return ``V_GT`` and a nonintegral
+upward result shall return ``V_LT``, with exact-to-computed orientation from
+[LINK: PPL-SPEC-000121]. An integral source shall return ``V_EQ``.
+A source just outside the destination's integer endpoints whose requested
+rounded integer is an endpoint shall produce that ordinary definite relation,
+without an integer-range-overflow annotation. This shall include upward
+rounding of a negative proper fraction to unsigned zero.
+
+Out-of-range rounded integers shall follow [LINK: PPL-SPEC-000244]. Source,
+object-synchronization, lifetime and hardware-mode preservation shall follow
+[LINK: PPL-SPEC-000241].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective PPL template instantiation for the
+admitted source and destination types:
+
+.. code-block:: cpp
+
+   Result assign_r(To& to, const From& from, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+A conversion selects the requested integer bound. The original floating value may lie beyond an integer endpoint even though the requested bound is a valid endpoint, so source range and rounded-result range must be distinguished.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use exact dyadic proper and improper fractions of both signs and verify floor/ceiling with an independent integer quotient/remainder oracle. Cover strict and nonstrict requests, interior integers and adjacent fractions at every destination endpoint, including inward rounding from outside and unsigned zero. Preserve upward hardware mode and distinct sources.
+<<<
+SOURCE: >>>
+``src/checked_int_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingtointegerspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000004
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000243
+TITLE: Delegated floating-to-integral truncation and exactness requests
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For admitted source and destination types in [LINK: PPL-SPEC-000241],
+``ROUND_IGNORE`` shall assign :math:`\operatorname{trunc}(a)` toward zero
+when that integer is representable. With no strict flag, the successful
+conversion shall return ``V_LGE`` for integral and nonintegral source values.
+No particular current hardware direction shall be required for this
+truncating request.
+
+``ROUND_NOT_NEEDED`` shall require an exact integral source value
+representable in the destination. For that valid request, the integer value
+shall be preserved under any current hardware rounding direction. Without a
+strict flag, its result shall be ``V_EQ`` in an assertion-enabled build and
+may be lazy ``V_LGE`` in a build defining ``NDEBUG``, following the internal
+request translation in [LINK: PPL-SPEC-000127].
+
+With ``ROUND_STRICT_RELATION``, a delegated request shall determine the
+definite relation: ``V_GT`` for a positive inexact source truncated toward
+zero, ``V_LT`` for a negative inexact source, and ``V_EQ`` for an integral
+source. A strict no-rounding-needed request shall retain its exact integral
+precondition and return ``V_EQ``. Range failures under delegated requests
+shall follow [LINK: PPL-SPEC-000244]. Object validity, source preservation
+and hardware-direction preservation shall follow [LINK: PPL-SPEC-000241].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective PPL template instantiation for the
+admitted source and destination types:
+
+.. code-block:: cpp
+
+   Result assign_r(To& to, const From& from, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Truncation and relation precision are separate requests. A lazily classified exact payload must not be confused with a determined equality relation, and strict requests must resolve that distinction.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check signed dyadic truncation under ignore requests with documented V_LGE results, exact no-rounding-needed inputs in both build modes and all hardware states, and definite relations for each strict form. Include zero, proper fractions, endpoint-adjacent inputs, both destination forms and preservation of sources and hardware direction.
+<<<
+SOURCE: >>>
+``src/checked_int_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingtointegerspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000004
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000244
+TITLE: Floating-to-integral range detection and reusable destinations
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For the admitted types and valid hardware prerequisites in
+[LINK: PPL-SPEC-000241], let :math:`q` be the requested floor, ceiling or
+truncated integer defined by [LINK: PPL-SPEC-000242] and
+[LINK: PPL-SPEC-000243]. If :math:`q` lies below the destination minimum,
+``ROUND_UP`` shall store that minimum and return ``V_LT_INF``;
+``ROUND_DOWN`` or ``ROUND_IGNORE`` shall return
+``V_GT_MINUS_INFINITY | V_UNREPRESENTABLE``. If :math:`q` lies above the
+maximum, ``ROUND_DOWN`` shall store that maximum and return ``V_GT_SUP``;
+``ROUND_UP`` or ``ROUND_IGNORE`` shall return
+``V_LT_PLUS_INFINITY | V_UNREPRESENTABLE``. An optional strict flag shall
+not change these range outcomes.
+
+A requested integer within range shall follow the ordinary classifications
+of [LINK: PPL-SPEC-000242] and [LINK: PPL-SPEC-000243]. Checking range shall
+not itself require an undefined native floating-to-integer cast, including
+when a floating source format cannot represent the destination's maximum
+integer exactly. A failed range request shall not report a wrapped integer
+as successful. An unrepresentable result shall leave the destination
+assignable and destructible without a payload-value guarantee.
+``ROUND_NOT_NEEDED`` shall exclude out-of-range inputs. These result codes
+shall be returned directly without automatic policy exception dispatch.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective PPL template instantiation for the
+admitted source and destination types:
+
+.. code-block:: cpp
+
+   Result assign_r(To& to, const From& from, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Safe conversion must guard the actual requested integer range before any narrowing native cast. A finite source can exceed a destination bound even when the source format rounds that bound to a different floating value.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use unbounded dyadic oracles for every signed/unsigned endpoint and neighboring representable floating values. Include the largest source-representable integer inside each destination, the first outside it, large finite source maxima and negative values targeting unsigned storage. Require exact range codes, inward endpoints, outward flags, reusable outputs and no undefined-behavior sanitizer findings under valid hardware modes.
+<<<
+SOURCE: >>>
+``src/checked_int_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingtointegerspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000002
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000004
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

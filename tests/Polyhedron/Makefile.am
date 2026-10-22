@@ -95,7 +95,6 @@ constrains1 \
 constraints1 \
 contains1 contains2 \
 containsintegerpoint1 \
-denserow1 \
 disjoint1 disjoint2 \
 dropsomenonintegerpoints1 dropsomenonintegerpoints2 \
 dualhypercubes \
@@ -120,9 +119,7 @@ intersection1 \
 limitedbhrz03extrapolation1 \
 limitedh79extrapolation1 \
 linearpartition1 \
-linearsystem1 \
 mapspacedims1 \
-matrix1 \
 max_min1 \
 maxspacedim1 \
 mc91 \
@@ -146,7 +143,6 @@ relations1 relations2 relations3 \
 removespacedims1 removespacedims2 \
 simplifyusingcontext1 simplifyusingcontext2 \
 smm1 \
-sparserow1 \
 termination1 termination2 \
 timeelapse1 timeelapse2 \
 topclosed1 \
@@ -305,11 +301,6 @@ contains2_SOURCES = contains2.cc
 
 containsintegerpoint1_SOURCES = containsintegerpoint1.cc
 
-# Keep the allocation site in the executable for linkers that do not
-# interpose its replacement operator new in a shared library (including AIX).
-denserow1_SOURCES = denserow1.cc denserow1_dense_row.cc
-denserow1_CPPFLAGS = $(AM_CPPFLAGS)
-
 disjoint1_SOURCES = disjoint1.cc
 disjoint2_SOURCES = disjoint2.cc
 
@@ -364,8 +355,8 @@ intersection1_SOURCES = intersection1.cc
 
 simplifyusingcontext1_SOURCES = simplifyusingcontext1.cc
 
-# Keep both exception scopes and their allocation sites in this executable,
-# as for denserow1 above.
+# Compile allocation sites directly so replacement-new observes both
+# exception scopes in this executable.
 simplifyusingcontext2_SOURCES = simplifyusingcontext2.cc \
 	simplifyusingcontext2_polyhedron_public.cc \
 	simplifyusingcontext2_mip_problem.cc
@@ -378,12 +369,7 @@ limitedh79extrapolation1_SOURCES = limitedh79extrapolation1.cc
 linearpartition1_SOURCES = linearpartition1.cc
 
 
-linearsystem1_SOURCES = linearsystem1.cc
-
 mapspacedims1_SOURCES = mapspacedims1.cc
-
-matrix1_SOURCES = matrix1.cc denserow1_dense_row.cc
-matrix1_CPPFLAGS = $(AM_CPPFLAGS)
 
 max_min1_SOURCES = max_min1.cc
 
@@ -440,8 +426,6 @@ removespacedims1_SOURCES = removespacedims1.cc
 removespacedims2_SOURCES = removespacedims2.cc
 
 smm1_SOURCES = smm1.cc
-
-sparserow1_SOURCES = sparserow1.cc
 
 termination1_SOURCES = termination1.cc
 termination2_SOURCES = termination2.cc
@@ -740,8 +724,6 @@ ascii_dump_load2.dat \
 ascii_dump_load3.dat \
 nnc_ascii_dump_load1.dat \
 nnc_ascii_dump_load2.dat \
-densematrix1.dat \
-linearsystem1.dat \
 writegensys1.dat \
 writepolyhedron1.dat \
 writepolyhedron2.dat

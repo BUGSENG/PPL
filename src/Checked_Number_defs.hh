@@ -498,7 +498,8 @@ typename Enable_If<Is_Native_Or_Checked<To>::value \
  PPL_U(name)(To& to, const From& x, Rounding_Dir dir);
 
 /*! @satisfies PPL-SPEC-000091 Assigns a rational or integral source exactly to rational storage.
-    @satisfies PPL-SPEC-000092 Assigns a finite floating-point source exactly to rational storage. */
+    @satisfies PPL-SPEC-000092 Assigns a finite floating-point source exactly to rational storage.
+    @satisfies PPL-SPEC-000261 Assigns native or unbounded integer sources exactly to mpz storage. */
 PPL_DECLARE_FUNC1_A(assign_r)
 PPL_DECLARE_FUNC1_A(floor_assign_r)
 PPL_DECLARE_FUNC1_A(ceil_assign_r)

@@ -53,6 +53,10 @@ site: http://bugseng.com/products/ppl/ . */
   \see CO_Tree
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000281
+    @satisfies PPL-SPEC-000284
+    @satisfies PPL-SPEC-000285
+*/
 class Parma_Polyhedra_Library::Sparse_Row {
 
 public:
@@ -80,6 +84,7 @@ public:
 
     This constructor takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000283 */
   explicit Sparse_Row(dimension_type n = 0);
 
   //! Constructs a row with the specified size.
@@ -94,6 +99,7 @@ public:
 
     This constructor takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000283 */
   Sparse_Row(dimension_type n, dimension_type capacity);
 
   //! Copy constructor with specified capacity.
@@ -101,12 +107,14 @@ public:
     It is assumed that \p capacity is greater than or equal to
     the size of \p y.
   */
+  /*! @satisfies PPL-SPEC-000284 */
   Sparse_Row(const Sparse_Row& y, dimension_type capacity);
 
   //! Copy constructor with specified size and capacity.
   /*!
     It is assumed that \p sz is less than or equal to \p capacity.
   */
+  /*! @satisfies PPL-SPEC-000284 */
   Sparse_Row(const Sparse_Row& y, dimension_type sz, dimension_type capacity);
 
   //! Constructor from a Dense_Row.
@@ -117,14 +125,17 @@ public:
     This constructor takes \f$O(n)\f$ time. Note that constructing of a row of
     zeroes and then inserting n elements costs \f$O(n*\log^2 n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000284 */
   explicit Sparse_Row(const Dense_Row& row);
 
   //! Copy constructor from a Dense_Row with specified size and capacity.
   /*!
     It is assumed that \p sz is less than or equal to \p capacity.
   */
+  /*! @satisfies PPL-SPEC-000284 */
   Sparse_Row(const Dense_Row& y, dimension_type sz, dimension_type capacity);
 
+  /*! @satisfies PPL-SPEC-000285 */
   Sparse_Row& operator=(const Dense_Row& row);
 
   //! Swaps *this and x.
@@ -134,12 +145,14 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000285 */
   void m_swap(Sparse_Row& x);
 
   //! Returns the size of the row.
   /*!
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000283 */
   dimension_type size() const;
 
   //! Returns the number of elements explicitly stored in the row.
@@ -148,6 +161,7 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000283 */
   dimension_type num_stored_elements() const;
 
   //! Resizes the row to the specified size.
@@ -159,6 +173,7 @@ public:
     row and removing the trailing k elements.
     It takes \f$O(1)\f$ time when enlarging the row.
   */
+  /*! @satisfies PPL-SPEC-000287 */
   void resize(dimension_type n);
 
   //! Resizes the row to size \p n.
@@ -171,6 +186,7 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000287 */
   void expand_within_capacity(dimension_type n);
 
   //! Resizes the row to size \p n.
@@ -184,6 +200,7 @@ public:
     This method takes \f$O(k*\log^2 n)\f$ amortized time where k is the number
     of removed elements.
   */
+  /*! @satisfies PPL-SPEC-000287 */
   void shrink(dimension_type n);
 
   /*!
@@ -200,6 +217,7 @@ public:
     This method takes \f$O(k+\log^2 n)\f$ amortized time, where k is the
     number of elements with index greater than i.
   */
+  /*! @satisfies PPL-SPEC-000294 */
   void delete_element_and_shift(dimension_type i);
 
   //! Adds \p n zeroes before index \p i.
@@ -221,12 +239,14 @@ public:
     the number of elements with index greater than or equal to \p i and
     \f$m\f$ the number of stored elements.
   */
+  /*! @satisfies PPL-SPEC-000294 */
   void add_zeroes_and_shift(dimension_type n, dimension_type i);
 
   //! Returns an %iterator that points at the first stored element.
   /*!
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000290 */
   iterator begin();
 
   //! Returns an %iterator that points after the last stored element.
@@ -241,6 +261,7 @@ public:
   const iterator& end();
 
   //! Equivalent to <CODE>cbegin()</CODE>.
+  /*! @satisfies PPL-SPEC-000290 */
   const_iterator begin() const;
 
   //! Equivalent to <CODE>cend()</CODE>.
@@ -250,6 +271,7 @@ public:
   /*!
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000290 */
   const_iterator cbegin() const;
 
   //! Returns an %iterator that points after the last element.
@@ -264,12 +286,14 @@ public:
   const const_iterator& cend() const;
 
   //! Returns the size() of the largest possible Sparse_Row.
+  /*! @satisfies PPL-SPEC-000283 */
   static dimension_type max_size();
 
   //! Resets all the elements of this row.
   /*!
     This method takes \f$O(n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000293 */
   void clear();
 
   //! Gets a reference to the i-th element.
@@ -288,12 +312,14 @@ public:
     This method takes \f$O(\log n)\f$ amortized time when there is already an
     element with index \p i, and \f$O(\log^2 n)\f$ otherwise.
   */
+  /*! @satisfies PPL-SPEC-000288 */
   Coefficient& operator[](dimension_type i);
 
   //! Equivalent to <CODE>get(i)</CODE>, provided for convenience.
   /*!
     This method takes \f$O(\log n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000288 */
   Coefficient_traits::const_reference operator[](dimension_type i) const;
 
   //! Gets the i-th element in the sequence.
@@ -306,6 +332,7 @@ public:
 
     This method takes \f$O(\log n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000288 */
   Coefficient_traits::const_reference get(dimension_type i) const;
 
   //! Looks for an element with index i.
@@ -318,6 +345,7 @@ public:
 
     This method takes \f$O(\log n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000291 */
   iterator find(dimension_type i);
 
   //! Looks for an element with index i.
@@ -336,6 +364,7 @@ public:
     If the distance between \p itr and the searched position is \f$O(1)\f$,
     this method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000291 */
   iterator find(iterator itr, dimension_type i);
 
   //! Looks for an element with index i.
@@ -348,6 +377,7 @@ public:
 
     This method takes \f$O(\log n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000291 */
   const_iterator find(dimension_type i) const;
 
   //! Looks for an element with index i.
@@ -366,6 +396,7 @@ public:
     If the distance between \p itr and the searched position is \f$O(1)\f$,
     this method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000291 */
   const_iterator find(const_iterator itr, dimension_type i) const;
 
   //! Lower bound of index i.
@@ -382,6 +413,7 @@ public:
 
     This method takes \f$O(\log n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000291 */
   iterator lower_bound(dimension_type i);
 
   //! Lower bound of index i.
@@ -404,6 +436,7 @@ public:
     If the distance between \p itr and the searched position is \f$O(1)\f$,
     this method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000291 */
   iterator lower_bound(iterator itr, dimension_type i);
 
   //! Lower bound of index i.
@@ -421,6 +454,7 @@ public:
 
     This method takes \f$O(\log n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000291 */
   const_iterator lower_bound(dimension_type i) const;
 
   //! Lower bound of index i.
@@ -443,6 +477,7 @@ public:
     If the distance between \p itr and the searched position is \f$O(1)\f$,
     this method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000291 */
   const_iterator lower_bound(const_iterator itr, dimension_type i) const;
 
   //! Equivalent to <CODE>(*this)[i] = x; find(i)</CODE>, but faster.
@@ -460,6 +495,7 @@ public:
 
     This method takes \f$O(\log^2 n)\f$ amortized time.
   */
+  /*! @satisfies PPL-SPEC-000292 */
   iterator insert(dimension_type i, Coefficient_traits::const_reference x);
 
   //! Equivalent to <CODE>(*this)[i] = x; find(i)</CODE>, but faster.
@@ -483,6 +519,7 @@ public:
     between \p itr and the searched position is \f$O(1)\f$ and the row already
     contains an element with this index, this method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000292 */
   iterator insert(iterator itr, dimension_type i,
                   Coefficient_traits::const_reference x);
 
@@ -498,6 +535,7 @@ public:
 
     This method takes \f$O(\log^2 n)\f$ amortized time.
   */
+  /*! @satisfies PPL-SPEC-000292 */
   iterator insert(dimension_type i);
 
   //! Equivalent to <CODE>(*this)[i]; find(i)</CODE>, but faster.
@@ -518,6 +556,7 @@ public:
     between \p itr and the searched position is \f$O(1)\f$ and the row already
     contains an element with this index, this method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000292 */
   iterator insert(iterator itr, dimension_type i);
 
   //! Swaps the i-th element with the j-th element.
@@ -532,6 +571,7 @@ public:
 
     This method takes \f$O(\log^2 n)\f$ amortized time.
   */
+  /*! @satisfies PPL-SPEC-000295 */
   void swap_coefficients(dimension_type i, dimension_type j);
 
   //! Equivalent to swap(i,itr.index()), but it assumes that
@@ -542,6 +582,7 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000295 */
   void fast_swap(dimension_type i, iterator itr);
 
   //! Swaps the element pointed to by i with the element pointed to by j.
@@ -554,6 +595,7 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000295 */
   void swap_coefficients(iterator i, iterator j);
 
   //! Resets to zero the value pointed to by i.
@@ -569,6 +611,7 @@ public:
 
     This method takes \f$O(\log^2 n)\f$ amortized time.
   */
+  /*! @satisfies PPL-SPEC-000293 */
   iterator reset(iterator i);
 
   //! Resets to zero the values in the range [first,last).
@@ -587,6 +630,7 @@ public:
     This method takes \f$O(k*\log^2 n)\f$ amortized time, where k is the
     number of elements in [first,last).
   */
+  /*! @satisfies PPL-SPEC-000293 */
   iterator reset(iterator first, iterator last);
 
   //! Resets to zero the i-th element.
@@ -601,6 +645,7 @@ public:
 
     This method takes \f$O(\log^2 n)\f$ amortized time.
   */
+  /*! @satisfies PPL-SPEC-000293 */
   void reset(dimension_type i);
 
   //! Resets to zero the elements with index greater than or equal to i.
@@ -616,6 +661,7 @@ public:
     This method takes \f$O(k*\log^2 n)\f$ amortized time, where k is the
     number of elements with index greater than or equal to i.
   */
+  /*! @satisfies PPL-SPEC-000293 */
   void reset_after(dimension_type i);
 
   //! Normalizes the modulo of coefficients so that they are mutually prime.
@@ -625,6 +671,7 @@ public:
 
     This method takes \f$O(n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000296 */
   void normalize();
 
   //! Calls g(x[i],y[i]), for each i.
@@ -650,6 +697,7 @@ public:
     \see combine_needs_second
     \see combine
   */
+  /*! @satisfies PPL-SPEC-000297 */
   template <typename Func1, typename Func2>
   void combine_needs_first(const Sparse_Row& y,
                            const Func1& f, const Func2& g);
@@ -678,6 +726,7 @@ public:
     \see combine_needs_first
     \see combine
   */
+  /*! @satisfies PPL-SPEC-000297 */
   template <typename Func1, typename Func2>
   void combine_needs_second(const Sparse_Row& y,
                             const Func1& g, const Func2& h);
@@ -710,6 +759,7 @@ public:
     \see combine_needs_first
     \see combine_needs_second
   */
+  /*! @satisfies PPL-SPEC-000297 */
   template <typename Func1, typename Func2, typename Func3>
   void combine(const Sparse_Row& y,
                const Func1& f, const Func2& g, const Func3& h);
@@ -739,6 +789,7 @@ public:
     \see combine_needs_second
     \see combine
   */
+  /*! @satisfies PPL-SPEC-000298 */
   void linear_combine(const Sparse_Row& y,
                       Coefficient_traits::const_reference coeff1,
                       Coefficient_traits::const_reference coeff2);
@@ -749,6 +800,7 @@ public:
     This method, unlike the other linear_combine() method, detects when
     coeff1==1 and/or coeff2==1 or coeff2==-1 in order to save some work.
   */
+  /*! @satisfies PPL-SPEC-000299 */
   void linear_combine(const Sparse_Row& y,
                       Coefficient_traits::const_reference c1,
                       Coefficient_traits::const_reference c2,
@@ -756,17 +808,31 @@ public:
 
   PPL_OUTPUT_DECLARATIONS
 
+  /*! @fn void Sparse_Row::ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-000302 Writes the reloadable coefficient row.
+  */
+
+  /*! @fn void Sparse_Row::ascii_dump() const
+      @satisfies PPL-SPEC-000302 Writes the reloadable row to standard error.
+  */
+
+  /*! @fn void Sparse_Row::print() const
+      @satisfies PPL-SPEC-000302 Writes the ASCII row representation.
+  */
+
   //! Loads the row from an ASCII representation generated using ascii_dump().
   /*!
     \param s
     The stream from which the ASCII representation will be loaded.
   */
+  /*! @satisfies PPL-SPEC-000302 */
   bool ascii_load(std::istream& s);
 
   //! Returns the size in bytes of the memory managed by \p *this.
   /*!
     This method takes \f$O(n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000303 */
   memory_size_type external_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
@@ -778,12 +844,14 @@ public:
     \param capacity
     This parameter is ignored.
   */
+  /*! @satisfies PPL-SPEC-000303 */
   memory_size_type external_memory_in_bytes(dimension_type capacity) const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
   /*!
     This method takes \f$O(n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000303 */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
@@ -795,9 +863,11 @@ public:
     \param capacity
     This parameter is ignored.
   */
+  /*! @satisfies PPL-SPEC-000303 */
   memory_size_type total_memory_in_bytes(dimension_type capacity) const;
 
   //! Checks the invariant.
+  /*! @satisfies PPL-SPEC-000303 */
   bool OK() const;
 
   //! Checks the invariant.
@@ -807,6 +877,7 @@ public:
     \param capacity
     This parameter is ignored.
   */
+  /*! @satisfies PPL-SPEC-000303 */
   bool OK(dimension_type capacity) const;
 
 private:
@@ -825,40 +896,50 @@ namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Swaps \p x with \p y.
-/*! \relates Sparse_Row */
+/*! \relatesalso Sparse_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000285 */
 void swap(Parma_Polyhedra_Library::Sparse_Row& x,
           Parma_Polyhedra_Library::Sparse_Row& y);
 
+/*! @satisfies PPL-SPEC-000285 */
 void swap(Parma_Polyhedra_Library::Sparse_Row& x,
           Parma_Polyhedra_Library::Dense_Row& y);
 
+/*! @satisfies PPL-SPEC-000285 */
 void swap(Parma_Polyhedra_Library::Dense_Row& x,
           Parma_Polyhedra_Library::Sparse_Row& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are equal.
-/*! \relates Sparse_Row */
+/*! \relatesalso Sparse_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000300 */
 bool operator==(const Sparse_Row& x, const Sparse_Row& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are different.
-/*! \relates Sparse_Row */
+/*! \relatesalso Sparse_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000300 */
 bool operator!=(const Sparse_Row& x, const Sparse_Row& y);
 
+/*! @satisfies PPL-SPEC-000300 */
 bool operator==(const Dense_Row& x, const Sparse_Row& y);
+/*! @satisfies PPL-SPEC-000300 */
 bool operator!=(const Dense_Row& x, const Sparse_Row& y);
 
+/*! @satisfies PPL-SPEC-000300 */
 bool operator==(const Sparse_Row& x, const Dense_Row& y);
+/*! @satisfies PPL-SPEC-000300 */
 bool operator!=(const Sparse_Row& x, const Dense_Row& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>,
 //! for each i in [start, end).
-/*! \relates Sparse_Row */
+/*! \relatesalso Sparse_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000298 */
 void linear_combine(Sparse_Row& x, const Dense_Row& y,
                     Coefficient_traits::const_reference coeff1,
                     Coefficient_traits::const_reference coeff2);
@@ -866,11 +947,12 @@ void linear_combine(Sparse_Row& x, const Dense_Row& y,
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>,
 //! for each i in [start, end).
-/*! \relates Sparse_Row
+/*! \relatesalso Sparse_Row
   This function detects when coeff1==1 and/or coeff2==1 or coeff2==-1 in
   order to save some work.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000299 */
 void linear_combine(Sparse_Row& x, const Dense_Row& y,
                     Coefficient_traits::const_reference c1,
                     Coefficient_traits::const_reference c2,
@@ -879,8 +961,9 @@ void linear_combine(Sparse_Row& x, const Dense_Row& y,
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>,
 //! for each i in [start, end).
-/*! \relates Sparse_Row */
+/*! \relatesalso Sparse_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000298 */
 void linear_combine(Dense_Row& x, const Sparse_Row& y,
                     Coefficient_traits::const_reference coeff1,
                     Coefficient_traits::const_reference coeff2);
@@ -888,11 +971,12 @@ void linear_combine(Dense_Row& x, const Sparse_Row& y,
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>,
 //! for each i in [start, end).
-/*! \relates Sparse_Row
+/*! \relatesalso Sparse_Row
   This function detects when coeff1==1 and/or coeff2==1 or coeff2==-1 in
   order to save some work.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000299 */
 void linear_combine(Dense_Row& x, const Sparse_Row& y,
                     Coefficient_traits::const_reference c1,
                     Coefficient_traits::const_reference c2,
@@ -901,8 +985,9 @@ void linear_combine(Dense_Row& x, const Sparse_Row& y,
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>,
 //! for each i in [start, end).
-/*! \relates Sparse_Row */
+/*! \relatesalso Sparse_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000298 */
 void linear_combine(Sparse_Row& x, const Sparse_Row& y,
                     Coefficient_traits::const_reference coeff1,
                     Coefficient_traits::const_reference coeff2);
@@ -910,11 +995,12 @@ void linear_combine(Sparse_Row& x, const Sparse_Row& y,
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>,
 //! for each i in [start, end).
-/*! \relates Sparse_Row
+/*! \relatesalso Sparse_Row
   This function detects when coeff1==1 and/or coeff2==1 or coeff2==-1 in
   order to save some work.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000299 */
 void linear_combine(Sparse_Row& x, const Sparse_Row& y,
                     Coefficient_traits::const_reference c1,
                     Coefficient_traits::const_reference c2,

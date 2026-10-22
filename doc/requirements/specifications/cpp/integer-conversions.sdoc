@@ -34,9 +34,10 @@ through their ``_r`` adapter. Out-of-range outcomes shall follow
 The returned ``Result`` shall report the conversion directly; the ``_r``
 operation shall not invoke the destination policy's ``handle_result`` . The
 destination shall be live and assignable. A distinct source shall remain
-unchanged. Initialization and synchronization shall follow
-[LINK: PPL-SPEC-000033] and [LINK: PPL-SPEC-000042] . Available resources shall
-limit temporary integer storage.
+unchanged. Callers shall synchronize access overlapping modification of an argument
+object. No library initialization object, thread initialization or
+coefficient-constant stage shall be required. Available resources shall limit
+temporary integer storage.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; effective PPL template instantiation:
@@ -97,9 +98,10 @@ The four base directions in [LINK: PPL-SPEC-000124] , with or without the strict
 flag, shall not change the exact value or classification. Out-of-range outcomes
 shall follow [LINK: PPL-SPEC-000165] . The ``_r`` conversion shall return its
 result directly without policy-handler dispatch. The destination shall be live
-and assignable. A distinct source shall remain unchanged. Initialization and
-synchronization shall follow [LINK: PPL-SPEC-000033] and [LINK: PPL-SPEC-000042]
-. Available resources shall limit temporary integer storage.
+and assignable. A distinct source shall remain unchanged. Callers shall synchronize access overlapping modification of an argument
+object. No library initialization object, thread initialization or
+coefficient-constant stage shall be required. Available resources shall limit
+temporary integer storage.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; effective PPL template instantiation:
@@ -164,9 +166,12 @@ classifications.
 Out-of-range outcomes for either destination form shall follow
 [LINK: PPL-SPEC-000166] . This conversion shall return ``Result`` without
 policy-handler dispatch. The destination shall be live and assignable. A
-distinct source shall remain unchanged. Initialization and synchronization shall
-follow [LINK: PPL-SPEC-000033] and [LINK: PPL-SPEC-000042] . Available resources
-shall limit temporary integer storage.
+distinct source shall remain unchanged. Callers shall synchronize access overlapping modification of an argument
+object. No library initialization object, thread initialization or
+coefficient-constant stage shall be required. Available resources shall limit
+temporary integer storage. Rational-source conversions shall use thread-local
+temporary storage in a thread-safe build; callers shall serialize those
+conversions across threads in a non-thread-safe build.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; effective PPL template instantiation:
@@ -243,9 +248,12 @@ flag.
 Truncation range failures under ``ROUND_IGNORE`` shall follow
 [LINK: PPL-SPEC-000166] . The returned result shall not cause automatic
 policy-handler dispatch. The destination shall be live and assignable. A
-distinct source shall remain unchanged. Initialization and synchronization shall
-follow [LINK: PPL-SPEC-000033] and [LINK: PPL-SPEC-000042] . Available resources
-shall limit temporary integer storage.
+distinct source shall remain unchanged. Callers shall synchronize access overlapping modification of an argument
+object. No library initialization object, thread initialization or
+coefficient-constant stage shall be required. Available resources shall limit
+temporary integer storage. Rational-source conversions shall use thread-local
+temporary storage in a thread-safe build; callers shall serialize those
+conversions across threads in a non-thread-safe build.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; effective PPL template instantiation:
@@ -317,9 +325,10 @@ shall require an exact representable result and shall therefore exclude these
 out-of-range requests, with or without a strict flag. These guarantees shall not
 extend to a ``Checked_Number`` destination whose policy disables overflow
 checking. The destination shall be live and assignable. A distinct source shall
-remain unchanged. Initialization and synchronization shall follow
-[LINK: PPL-SPEC-000033] and [LINK: PPL-SPEC-000042] . Available resources shall
-limit temporary integer storage.
+remain unchanged. Callers shall synchronize access overlapping modification of an argument
+object. No library initialization object, thread initialization or
+coefficient-constant stage shall be required. Available resources shall limit
+temporary integer storage.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; effective PPL template instantiation:
@@ -397,9 +406,12 @@ value promise. ``ROUND_NOT_NEEDED`` shall admit only exact representable integer
 results. A ``Checked_Number`` destination whose policy disables overflow
 checking shall remain outside this range-detection guarantee. The destination
 shall be live and assignable. A distinct source shall remain unchanged.
-Initialization and synchronization shall follow [LINK: PPL-SPEC-000033] and
-[LINK: PPL-SPEC-000042] . Available resources shall limit temporary integer
-storage.
+Callers shall synchronize access overlapping modification of an argument
+object. No library initialization object, thread initialization or
+coefficient-constant stage shall be required. Available resources shall limit
+temporary integer storage. Rational-source conversions shall use thread-local
+temporary storage in a thread-safe build; callers shall serialize those
+conversions across threads in a non-thread-safe build.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; effective PPL template instantiation:

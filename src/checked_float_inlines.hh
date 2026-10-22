@@ -269,6 +269,10 @@ succ_float(T& v) {
   v = f.value();
 }
 
+/*! @satisfies PPL-SPEC-000202 Adjusts an inexact normal bound for a negative source.
+    @satisfies PPL-SPEC-000203 Adjusts negative subnormal and tiny rational bounds.
+    @satisfies PPL-SPEC-000204 Retains the definite relation for a negative delegated conversion.
+    @satisfies PPL-SPEC-000205 Adjusts a negative finite endpoint toward its requested bound. */
 template <typename Policy, typename To>
 inline Result
 round_lt_float(To& to, Rounding_Dir dir) {
@@ -279,6 +283,10 @@ round_lt_float(To& to, Rounding_Dir dir) {
   return V_LT;
 }
 
+/*! @satisfies PPL-SPEC-000202 Adjusts an inexact normal bound for a positive source.
+    @satisfies PPL-SPEC-000203 Adjusts positive subnormal and tiny rational bounds.
+    @satisfies PPL-SPEC-000204 Retains the definite relation for a positive delegated conversion.
+    @satisfies PPL-SPEC-000205 Adjusts a positive finite endpoint toward its requested bound. */
 template <typename Policy, typename To>
 inline Result
 round_gt_float(To& to, Rounding_Dir dir) {
@@ -897,6 +905,7 @@ assign_float_int(To& to, const From from, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000205 Reports negative exponent range failure with the requested inward or outward bound. */
 template <typename Policy, typename T>
 inline Result
 set_neg_overflow_float(T& to, Rounding_Dir dir) {
@@ -918,6 +927,7 @@ set_neg_overflow_float(T& to, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000205 Reports positive exponent range failure with the requested inward or outward bound. */
 template <typename Policy, typename T>
 inline Result
 set_pos_overflow_float(T& to, Rounding_Dir dir) {
@@ -939,6 +949,10 @@ set_pos_overflow_float(T& to, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000201 Converts exactly representable finite integers to supported native floating storage.
+    @satisfies PPL-SPEC-000202 Builds directed finite normal bounds for integer sources.
+    @satisfies PPL-SPEC-000204 Handles delegated and exactness requests for integer conversion.
+    @satisfies PPL-SPEC-000205 Reports native floating conversion exponent range outcomes. */
 template <typename To_Policy, typename From_Policy, typename T>
 inline Result
 assign_float_mpz(T& to, const mpz_class& from, Rounding_Dir dir) {
@@ -984,6 +998,11 @@ assign_float_mpz(T& to, const mpz_class& from, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000201 Converts exactly representable canonical rationals to supported native floating storage.
+    @satisfies PPL-SPEC-000202 Builds directed finite normal bounds for rational sources.
+    @satisfies PPL-SPEC-000203 Builds rational subnormal and underflow bounds.
+    @satisfies PPL-SPEC-000204 Handles delegated and exactness requests for rational conversion.
+    @satisfies PPL-SPEC-000205 Reports native floating conversion exponent range outcomes. */
 template <typename To_Policy, typename From_Policy, typename T>
 inline Result
 assign_float_mpq(T& to, const mpq_class& from, Rounding_Dir dir) {

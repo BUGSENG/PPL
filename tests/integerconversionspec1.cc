@@ -32,14 +32,6 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
-class Coefficient_Constants {
-public:
-  Coefficient_Constants() { Coefficient_constants_initialize(); }
-  ~Coefficient_Constants() { Coefficient_constants_finalize(); }
-  Coefficient_Constants(const Coefficient_Constants&) = delete;
-  Coefficient_Constants& operator=(const Coefficient_Constants&) = delete;
-};
-
 template <typename T>
 using Checked_Integer = Checked_Number<T, Check_Overflow_Policy<T>>;
 
@@ -500,7 +492,6 @@ struct Test {
 
 int
 main() {
-  const Coefficient_Constants constants;
   const Test tests[] = {
     {"native_and_checked_integral_values", native_and_checked_integral_values},
     {"unbounded_integer_values", unbounded_integer_values},

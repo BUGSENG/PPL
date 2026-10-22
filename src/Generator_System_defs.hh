@@ -42,6 +42,8 @@ namespace IO_Operators {
   \relates Parma_Polyhedra_Library::Generator_System
   Writes <CODE>false</CODE> if \p gs is empty.  Otherwise, writes on
   \p s the generators of \p gs, all in one row and separated by ", ".
+
+  @satisfies PPL-SPEC-000193
 */
 std::ostream& operator<<(std::ostream& s, const Generator_System& gs);
 
@@ -61,7 +63,9 @@ bool operator==(const Generator_System& x, const Generator_System& y);
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator!=(const Generator_System& x, const Generator_System& y);
 
-/*! \relates Generator_System */
+/*! \relates Generator_System
+  @satisfies PPL-SPEC-000196
+*/
 void
 swap(Generator_System& x, Generator_System& y);
 
@@ -182,6 +186,8 @@ swap(Generator_System& x, Generator_System& y);
     in general, only an <EM>equivalent</EM> generator system
     will be available, where original generators may have been
     reordered, removed (if they are duplicate or redundant), etc.
+
+  @satisfies PPL-SPEC-000195
 */
 class Parma_Polyhedra_Library::Generator_System {
 public:
@@ -190,58 +196,76 @@ public:
   static const Representation default_representation = SPARSE;
 
   //! Default constructor: builds an empty system of generators.
+  /*! @satisfies PPL-SPEC-000195 */
   Generator_System(Representation r = default_representation);
 
   //! Builds the singleton system containing only generator \p g.
+  /*! @satisfies PPL-SPEC-000195 */
   explicit Generator_System(const Generator& g,
                             Representation r = default_representation);
 
   //! Ordinary copy constructor.
-  //! The new Generator_System will have the same representation as `gs'.
+  //! The new Generator_System will have the same representation as \c gs.
+  /*! @satisfies PPL-SPEC-000196 */
   Generator_System(const Generator_System& gs);
 
   //! Copy constructor with specified representation.
+  /*! @satisfies PPL-SPEC-000196 */
   Generator_System(const Generator_System& gs, Representation r);
 
   //! Destructor.
+  /*! @satisfies PPL-SPEC-000196 */
   ~Generator_System();
 
   //! Assignment operator.
+  /*! @satisfies PPL-SPEC-000196 */
   Generator_System& operator=(const Generator_System& y);
 
   //! Returns the current representation of *this.
+  /*! @satisfies PPL-SPEC-000196 */
   Representation representation() const;
 
   /*! \brief
     Converts coefficient storage to \p r without changing the space
     dimension or the mathematical meaning of the generators.
+
+    @satisfies PPL-SPEC-000196
   */
   void set_representation(Representation r);
 
   //! Returns the maximum space dimension a Generator_System can handle.
+  /*! @satisfies PPL-SPEC-000198 */
   static dimension_type max_space_dimension();
 
   //! Returns the dimension of the vector space enclosing \p *this.
+  /*! @satisfies PPL-SPEC-000198 */
   dimension_type space_dimension() const;
 
   //! Sets the space dimension of the rows in the system to \p space_dim .
+  /*! @satisfies PPL-SPEC-000198 */
   void set_space_dimension(dimension_type space_dim);
 
   /*! \brief
     Removes all the generators from the generator system
     and sets its space dimension to 0.
+
+    @satisfies PPL-SPEC-000198
   */
   void clear();
 
   /*! \brief
     Inserts in \p *this a copy of the generator \p g,
     increasing the number of space dimensions if needed.
+
+    @satisfies PPL-SPEC-000197
   */
   void insert(const Generator& g);
 
   /*! \brief
     Inserts in \p *this the generator \p g, stealing its contents and
     increasing the number of space dimensions if needed.
+
+    @satisfies PPL-SPEC-000197
   */
   void insert(Generator& g, Recycle_Input);
 
@@ -253,28 +277,45 @@ public:
 
   /*! \brief
     Returns the singleton system containing only Generator::zero_dim_point().
+
+    @satisfies PPL-SPEC-000195
   */
   static const Generator_System& zero_dim_univ();
 
   typedef Generator_System_const_iterator const_iterator;
 
   //! Returns <CODE>true</CODE> if and only if \p *this has no generators.
+  /*! @satisfies PPL-SPEC-000198 */
   bool empty() const;
 
   /*! \brief
     Returns the const_iterator pointing to the first generator,
     if \p *this is not empty;
     otherwise, returns the past-the-end const_iterator.
+
+    @satisfies PPL-SPEC-000199
   */
   const_iterator begin() const;
 
   //! Returns the past-the-end const_iterator.
+  /*! @satisfies PPL-SPEC-000199 */
   const_iterator end() const;
 
   //! Checks if all the invariants are satisfied.
+  /*! @satisfies PPL-SPEC-000194 */
   bool OK() const;
 
   PPL_OUTPUT_DECLARATIONS
+
+  /*! @fn void Generator_System::ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-000200 Writes the reloadable representation.
+  */
+  /*! @fn void Generator_System::ascii_dump() const
+      @satisfies PPL-SPEC-000200 Writes the reloadable form to standard error.
+  */
+  /*! @fn void Generator_System::print() const
+      @satisfies PPL-SPEC-000193 Displays the generator system.
+  */
 
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
@@ -284,16 +325,21 @@ public:
     Resizes the matrix of generators using the numbers of rows and columns
     read from \p s, then initializes the coordinates of each generator
     and its type reading the contents from \p s.
+
+    @satisfies PPL-SPEC-000200
   */
   bool ascii_load(std::istream& s);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*! @satisfies PPL-SPEC-000194 */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*! @satisfies PPL-SPEC-000194 */
   memory_size_type external_memory_in_bytes() const;
 
   //! Swaps \p *this with \p y.
+  /*! @satisfies PPL-SPEC-000196 */
   void m_swap(Generator_System& y);
 
 private:
@@ -469,7 +515,7 @@ private:
   */
   void insert(const Generator_System& y);
 
-  //! Adds a copy of the rows of `y' to the pending part of `*this'.
+  //! Adds a copy of the rows of \c y to the pending part of \c *this.
   void insert_pending(const Generator_System& r);
 
   /*! \brief
@@ -661,6 +707,8 @@ for (Generator_System::const_iterator i = gs.begin(),
 const Generator_System& gs = ph.generators();
 copy(gs.begin(), gs.end(), ostream_iterator<Generator>(cout, "\n"));
     \endcode
+
+  @satisfies PPL-SPEC-000199
 */
 class Parma_Polyhedra_Library::Generator_System_const_iterator {
 public:
@@ -670,38 +718,50 @@ public:
   typedef const Generator* pointer;
   typedef const Generator& reference;
   //! Default constructor.
+  /*! @satisfies PPL-SPEC-000199 */
   Generator_System_const_iterator();
 
   //! Ordinary copy constructor.
+  /*! @satisfies PPL-SPEC-000199 */
   Generator_System_const_iterator(const Generator_System_const_iterator& y);
 
   //! Destructor.
+  /*! @satisfies PPL-SPEC-000199 */
   ~Generator_System_const_iterator();
 
   //! Assignment operator.
+  /*! @satisfies PPL-SPEC-000199 */
   Generator_System_const_iterator& operator=(const Generator_System_const_iterator& y);
 
   //! Dereference operator.
+  /*! @satisfies PPL-SPEC-000199 */
   const Generator& operator*() const;
 
   //! Indirect member selector.
+  /*! @satisfies PPL-SPEC-000199 */
   const Generator* operator->() const;
 
   //! Prefix increment operator.
+  /*! @satisfies PPL-SPEC-000199 */
   Generator_System_const_iterator& operator++();
 
   //! Postfix increment operator.
+  /*! @satisfies PPL-SPEC-000199 */
   Generator_System_const_iterator operator++(int);
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if
     \p *this and \p y are identical.
+
+    @satisfies PPL-SPEC-000199
   */
   bool operator==(const Generator_System_const_iterator& y) const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if
     \p *this and \p y are different.
+
+    @satisfies PPL-SPEC-000199
   */
   bool operator!=(const Generator_System_const_iterator& y) const;
 

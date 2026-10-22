@@ -1,4 +1,4 @@
-/* Test the Sparse_Matrix class.
+/* Test the Sparse_Row class.
    Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
@@ -22,8 +22,6 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <sstream>
 #include <initializer_list>
-
-#if PPL_USE_SPARSE_MATRIX
 
 #include <vector>
 #include <array>
@@ -1049,6 +1047,9 @@ row_whole_combination_empty_destination() {
     && check_sparse_values(y, {-2, 0, 5, 0});
 }
 
+/*! Checks valid constrained key relocation preserves its live iterator.
+    @verifies PPL-SPEC-000295 Checks valid constrained key relocation preserves its live iterator.
+*/
 bool
 row_fast_swap_preserves_live_coefficient_iterators() {
   Sparse_Row row = literal_sparse_row({0, 2, 0, 0, -5, 0, 0, 11, 0});
@@ -1077,6 +1078,9 @@ row_fast_swap_preserves_live_coefficient_iterators() {
     && check_sparse_values(row, {11, 0, 0, -5, 0, 0, 0, 2, 0});
 }
 
+/*! Checks sparse stored zeroes survive ASCII replacement.
+    @verifies PPL-SPEC-000302 Checks sparse stored zeroes survive ASCII replacement.
+*/
 bool
 sparse_ascii_replacement_retains_explicit_zeroes() {
   Sparse_Row row = literal_sparse_row({7, 0, -3, 0, 0, 11});
@@ -1101,6 +1105,9 @@ sparse_ascii_replacement_retains_explicit_zeroes() {
   return true;
 }
 
+/*! Checks lookup/hint results through storage reorganization.
+    @verifies PPL-SPEC-000291 Checks lookup/hint results through storage reorganization.
+*/
 bool
 sparse_hinted_queries_through_growth_and_compaction() {
   // Deliberately cross several tree allocation/rebalancing sizes and then
@@ -1160,6 +1167,9 @@ sparse_hinted_queries_through_growth_and_compaction() {
   return check_queries();
 }
 
+/*! Checks coordinate association across tree size changes.
+    @verifies PPL-SPEC-000294 Checks coordinate association across tree size changes.
+*/
 bool
 sparse_zero_shift_and_full_delete_at_tree_size_boundaries() {
   for (dimension_type size : {dimension_type(1), dimension_type(7),
@@ -1397,6 +1407,9 @@ sparse_default_const_cursor_accepts_live_assignment_and_swap() {
     && check_row_values(view, {0, 5, 0, -7, 0, 0, 11});
 }
 
+/*! Checks live owner identity of cached end references.
+    @verifies PPL-SPEC-000290 Checks live owner identity of cached end references.
+*/
 bool
 sparse_cached_end_references_follow_only_their_live_owner() {
   Sparse_Row donor = literal_sparse_row({0, 5, 0, -7, 0, 0, 11, 0});
@@ -1442,6 +1455,9 @@ struct Sparse_Storage_Zero {
   }
 };
 
+/*! Checks support-aware product cancellation and right suffixes.
+    @verifies PPL-SPEC-000297 Checks support-aware product cancellation and right suffixes.
+*/
 bool
 sparse_first_support_product_erases_zero_right_tail() {
   Sparse_Row left = literal_sparse_row({0, 2, 0, 0, -5, 0, 0, 7});
@@ -1452,6 +1468,9 @@ sparse_first_support_product_erases_zero_right_tail() {
     && check_row_values(right, {0, -3, 0, 0, 0, 0, 0, 0});
 }
 
+/*! Checks callback algebra on unmatched left suffixes.
+    @verifies PPL-SPEC-000297 Checks callback algebra on unmatched left suffixes.
+*/
 bool
 sparse_general_product_erases_unmatched_left_suffix() {
   Sparse_Row left = literal_sparse_row({0, 2, 0, 0, -5, 0, 0, 7});
@@ -1462,6 +1481,9 @@ sparse_general_product_erases_unmatched_left_suffix() {
     && check_row_values(right, {0, -3, 0, 0, 0, 0, 0, 0});
 }
 
+/*! Checks callback algebra on unmatched right suffixes.
+    @verifies PPL-SPEC-000297 Checks callback algebra on unmatched right suffixes.
+*/
 bool
 sparse_general_product_erases_unmatched_right_suffix() {
   Sparse_Row left = literal_sparse_row({0, 2, 0, 0, 0, 0, 0, 0});
@@ -1531,16 +1553,3 @@ BEGIN_MAIN
   DO_TEST(sparse_general_product_erases_unmatched_right_suffix);
   DO_TEST(sparse_general_product_of_disjoint_supports_is_zero);
 END_MAIN
-
-#else // !PPL_USE_SPARSE_MATRIX
-
-// A dummy test to avoid compiler warnings in BEGIN_MAIN.
-bool sparse_row_resize_changes_logical_dimension() {
-  return true;
-}
-
-BEGIN_MAIN
-  DO_TEST(sparse_row_resize_changes_logical_dimension);
-END_MAIN
-
-#endif // !PPL_USE_SPARSE_MATRIX

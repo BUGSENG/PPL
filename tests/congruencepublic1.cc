@@ -30,26 +30,26 @@ namespace PPL = Parma_Polyhedra_Library;
 namespace {
 
 /*! Checks installed congruence and conjunction interfaces.
-    @verifies PPL-SPEC-000141 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000142 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000143 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000144 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000145 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000146 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000147 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000148 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000149 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000150 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000151 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000152 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000153 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000154 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000155 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000156 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000157 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000158 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000159 Checks installed congruence interfaces.
-    @verifies PPL-SPEC-000160 Checks installed congruence interfaces.
+    @verifies PPL-SPEC-000141 Checks public congruence kinds and affine fields.
+    @verifies PPL-SPEC-000142 Checks public defaults and shared constant classifications.
+    @verifies PPL-SPEC-000143 Checks public congruence construction syntax.
+    @verifies PPL-SPEC-000144 Checks conversion of equality constraints to congruences.
+    @verifies PPL-SPEC-000145 Checks owned copies, assignment and storage conversion.
+    @verifies PPL-SPEC-000146 Checks public dimension and coordinate transformations.
+    @verifies PPL-SPEC-000147 Checks coefficient, modulus and expression-view access.
+    @verifies PPL-SPEC-000148 Checks explicit modulus replacement and signed factors.
+    @verifies PPL-SPEC-000149 Checks common scaling of expression and modulus.
+    @verifies PPL-SPEC-000150 Checks the normalization interfaces.
+    @verifies PPL-SPEC-000151 Checks equivalent copies after public reload.
+    @verifies PPL-SPEC-000152 Checks rational affine-preimage entry points.
+    @verifies PPL-SPEC-000153 Checks generator-independent congruence ASCII reload.
+    @verifies PPL-SPEC-000154 Checks human-readable congruence output.
+    @verifies PPL-SPEC-000155 Checks invariant and memory-accounting queries.
+    @verifies PPL-SPEC-000156 Checks system construction and equality extraction.
+    @verifies PPL-SPEC-000157 Checks independent system copies, assignment and swaps.
+    @verifies PPL-SPEC-000158 Checks system insertion, dimensions and clearing.
+    @verifies PPL-SPEC-000159 Checks kind counts, emptiness and read-only iteration.
+    @verifies PPL-SPEC-000160 Checks public congruence-system ASCII reload.
 */
 bool
 public_congruence_interface() {

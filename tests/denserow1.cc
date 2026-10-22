@@ -65,6 +65,9 @@ has_capacity(const Dense_Row& row, dimension_type expected) {
     == expected * sizeof(Coefficient) + coefficient_memory;
 }
 
+/*! Checks cross-storage replacement, ownership and capacity reuse.
+    @verifies PPL-SPEC-000285 Checks cross-storage replacement, ownership and capacity reuse.
+*/
 bool
 assign_sparse_row_reuses_or_grows_dense_capacity() {
   struct Assignment {
@@ -126,6 +129,10 @@ assign_sparse_row_reuses_or_grows_dense_capacity() {
   return true;
 }
 
+/*! Checks allocation failure leaves row owners intact.
+    @verifies PPL-SPEC-000285 Checks allocation failure leaves row owners intact.
+    @verifies PPL-SPEC-000281 Checks source and surviving target storage on failure.
+*/
 bool
 sparse_to_dense_allocation_failure_preserves_rows() {
   // Fail the C++ backing allocation; no GMP allocation hook is involved.
@@ -233,11 +240,17 @@ test_resizes(bool same_capacity) {
   return true;
 }
 
+/*! Checks explicit capacity/size histories.
+    @verifies PPL-SPEC-000286 Checks explicit capacity/size histories.
+*/
 bool
 resize_dense_rows_with_allocation_success() {
   return test_resizes(true);
 }
 
+/*! Checks recoverable allocation-failure target states.
+    @verifies PPL-SPEC-000286 Checks recoverable allocation-failure target states.
+*/
 bool
 resize_dense_rows_with_allocation_failure() {
   return test_resizes(false);
@@ -394,6 +407,10 @@ empty_sparse_to_dense_constructor() {
   return actual.size() == 0 && actual.OK()
     && source.size() == 0 && source.OK();
 }
+/*! Checks empty row construction and storage capacity.
+    @verifies PPL-SPEC-000282 Checks empty row construction and storage capacity.
+    @verifies PPL-SPEC-000284 Checks empty owning copies.
+*/
 bool
 dense_empty_copy_with_zero_capacity() {
   const Dense_Row source;
@@ -624,6 +641,9 @@ checked_row_preconstruction_copy_assignment_and_reuse() {
     && is_plus_infinity(received[0]) && is_plus_infinity(received[1]);
 }
 
+/*! Checks literal positive-GCD vector quotients.
+    @verifies PPL-SPEC-000296 Checks literal positive-GCD vector quotients.
+*/
 bool
 dense_normalization_literal_gcd_cases() {
   struct Case {
@@ -743,6 +763,9 @@ dense_ascii_replacement_and_trailing_input() {
   return true;
 }
 
+/*! Checks rejected incomplete input and later successful replacement.
+    @verifies PPL-SPEC-000301 Checks rejected incomplete input and later successful replacement.
+*/
 bool
 dense_ascii_incomplete_input_and_retry() {
   const std::vector<std::string> incomplete = {
@@ -1167,6 +1190,9 @@ dense_hinted_access_and_const_iterator_conversion() {
     && has_values(row, scaled_literal_row({{2, 7, 11, 5, -4}}));
 }
 
+/*! Checks storage-accounting identities and size invariants.
+    @verifies PPL-SPEC-000303 Checks storage-accounting identities and size invariants.
+*/
 bool
 dense_known_capacity_memory_lower_bounds_and_size_checks() {
   Dense_Row empty(0, 0);
@@ -1303,6 +1329,9 @@ dense_capacity_copy_literal_coefficients() {
   return true;
 }
 
+/*! Checks owned coefficients outlive their copied source.
+    @verifies PPL-SPEC-000284 Checks owned coefficients outlive their copied source.
+*/
 bool
 dense_capacity_copy_outlives_source() {
   Dense_Row copied = [] {
@@ -1503,6 +1532,9 @@ dense_default_const_iterator_slots_bind_before_use() {
     && has_values(row, original);
 }
 
+/*! Checks failed capacity-copy cleanup and donor preservation.
+    @verifies PPL-SPEC-000284 Checks failed capacity-copy cleanup and donor preservation.
+*/
 bool
 dense_capacity_copy_allocation_failure_preserves_donor() {
   Dense_Row donor(5, 8);

@@ -21,4 +21,4 @@ site: http://bugseng.com/products/ppl/ . */
 // Some linkers do not interpose the executable's replacement operator new
 // in a shared library.  Compile the unchanged implementation here so that
 // the row tests can inject allocation failures on those platforms too.
-#include "../../src/Dense_Row.cc"
+#include "../src/Dense_Row.cc"

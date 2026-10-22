@@ -48,7 +48,11 @@ TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   linearexpressionalias1 linearformstorage1 linearexpression1 \
   linearexpressionspec1 linearexpressionbranches1 \
   checkedint1 numberinput1 rationalnumerics1 \
-  constraintspec1 congruencespec1 numericprotocols1 integerconversionspec1 \
+  denserow1 sparserow1 matrix1 linearsystem1 \
+  constraintspec1 congruencespec1 generatorspec1 generatorbranches1 \
+  gridgeneratorspec1 numericprotocols1 integerconversionspec1 \
+  floatingconversionspec1 floatingtointegerspec1 \
+  unboundedintegerconversionspec1 rowstoragespec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
@@ -61,7 +65,11 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   linearexpressionalias1 linearformstorage1 linearexpression1 \
   linearexpressionspec1 linearexpressionbranches1 \
   checkedint1 numberinput1 rationalnumerics1 \
-  constraintspec1 congruencespec1 numericprotocols1 integerconversionspec1 \
+  denserow1 sparserow1 matrix1 linearsystem1 \
+  constraintspec1 congruencespec1 generatorspec1 generatorbranches1 \
+  gridgeneratorspec1 numericprotocols1 integerconversionspec1 \
+  floatingconversionspec1 floatingtointegerspec1 \
+  unboundedintegerconversionspec1 rowstoragespec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
 fpu1_SOURCES = fpu1.cc
@@ -115,6 +123,14 @@ numericprotocols1_SOURCES = numericprotocols1.cc
 numericprotocols1_LDADD = $(fpu1_LDADD)
 integerconversionspec1_SOURCES = integerconversionspec1.cc
 integerconversionspec1_LDADD = $(fpu1_LDADD)
+floatingconversionspec1_SOURCES = floatingconversionspec1.cc
+floatingconversionspec1_LDADD = $(fpu1_LDADD)
+floatingtointegerspec1_SOURCES = floatingtointegerspec1.cc
+floatingtointegerspec1_LDADD = $(fpu1_LDADD)
+unboundedintegerconversionspec1_SOURCES = unboundedintegerconversionspec1.cc
+unboundedintegerconversionspec1_LDADD = $(fpu1_LDADD)
+rowstoragespec1_SOURCES = rowstoragespec1.cc
+rowstoragespec1_LDADD = $(float1_LDADD)
 
 version1_SOURCES = version1.cc
 version1_LDADD = $(float1_LDADD)
@@ -156,6 +172,18 @@ floatingarithmetic1_SOURCES = floatingarithmetic1.cc
 floatingarithmetic1_LDADD = $(float1_LDADD)
 mixedboundary1_SOURCES = mixedboundary1.cc
 mixedboundary1_LDADD = $(float1_LDADD)
+# Keep replacement-new allocation sites bound inside each executable.
+denserow1_SOURCES = denserow1.cc denserow1_dense_row.cc
+denserow1_CPPFLAGS = $(AM_CPPFLAGS)
+denserow1_LDADD = $(float1_LDADD)
+sparserow1_SOURCES = sparserow1.cc
+sparserow1_LDADD = $(float1_LDADD)
+matrix1_SOURCES = matrix1.cc denserow1_dense_row.cc
+matrix1_CPPFLAGS = $(AM_CPPFLAGS)
+matrix1_LDADD = $(float1_LDADD)
+linearsystem1_SOURCES = linearsystem1.cc
+linearsystem1_LDADD = $(float1_LDADD)
+
 linearexpression1_SOURCES = linearexpression1.cc
 linearexpression1_LDADD = $(float1_LDADD)
 linearexpressionspec1_SOURCES = linearexpressionspec1.cc
@@ -166,6 +194,12 @@ constraintspec1_SOURCES = constraintspec1.cc
 constraintspec1_LDADD = $(float1_LDADD)
 congruencespec1_SOURCES = congruencespec1.cc
 congruencespec1_LDADD = $(float1_LDADD)
+generatorspec1_SOURCES = generatorspec1.cc
+generatorspec1_LDADD = $(float1_LDADD)
+generatorbranches1_SOURCES = generatorbranches1.cc
+generatorbranches1_LDADD = $(float1_LDADD)
+gridgeneratorspec1_SOURCES = gridgeneratorspec1.cc
+gridgeneratorspec1_LDADD = $(float1_LDADD)
 checkedint1_SOURCES = checkedint1.cc
 checkedint1_LDADD = $(float1_LDADD)
 numberinput1_SOURCES = numberinput1.cc
@@ -202,7 +236,8 @@ Random_Number_Generator_types.hh
 
 EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
   $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc coefficient3.cc \
-  linearexpressionpublic1.cc constraintpublic1.cc congruencepublic1.cc
+  linearexpressionpublic1.cc constraintpublic1.cc congruencepublic1.cc \
+  generatorpublic1.cc gridgeneratorpublic1.cc
 
 if BUILD_CXX_INTERFACE
 
@@ -224,7 +259,8 @@ installcheck-local:
 	  && test -f "$(DESTDIR)$(libdir)/$$ppl_installed_library" || exit 1; \
 	for ppl_client in partialfunction coordinates coordinates-manual coefficient \
 	    linearexpression linearexpression-manual constraint constraint-manual \
-	    congruence congruence-manual; do \
+	    congruence congruence-manual generator generator-manual \
+	    gridgenerator gridgenerator-manual; do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
@@ -237,6 +273,12 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    congruence) ppl_client_source=congruencepublic1.cc ;; \
 	    congruence-manual) ppl_client_source=congruencepublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    generator) ppl_client_source=generatorpublic1.cc ;; \
+	    generator-manual) ppl_client_source=generatorpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    gridgenerator) ppl_client_source=gridgeneratorpublic1.cc ;; \
+	    gridgenerator-manual) ppl_client_source=gridgeneratorpublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    coordinates) ppl_client_source=coordinates1.cc ;; \
 	    coordinates-manual) ppl_client_source=coordinates1.cc; \
@@ -285,9 +327,11 @@ CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
   coordinates-manual-installed$(EXEEXT) coefficient-installed$(EXEEXT) \
   linearexpression-installed$(EXEEXT) linearexpression-manual-installed$(EXEEXT) \
   constraint-installed$(EXEEXT) constraint-manual-installed$(EXEEXT) \
-  congruence-installed$(EXEEXT) congruence-manual-installed$(EXEEXT)
+  congruence-installed$(EXEEXT) congruence-manual-installed$(EXEEXT) \
+  generator-installed$(EXEEXT) generator-manual-installed$(EXEEXT) \
+  gridgenerator-installed$(EXEEXT) gridgenerator-manual-installed$(EXEEXT)
 
-MOSTLYCLEANFILES = variable2.dat
+MOSTLYCLEANFILES = variable2.dat densematrix1.dat linearsystem1.dat
 
 TESTS += constraintcrop1
 check_PROGRAMS += constraintcrop1

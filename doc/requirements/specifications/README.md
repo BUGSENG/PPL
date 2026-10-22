@@ -215,6 +215,125 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000165 | Integral scalar conversion range outcomes |
 | PPL-SPEC-000166 | Rational conversion at and beyond integral endpoints |
 
+## C++ generators and generator systems
+
+[C++ generators and generator systems](cpp/generators.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000181 | Generator kinds and numerical prerequisites |
+| PPL-SPEC-000182 | Construction of nonzero lines and rays |
+| PPL-SPEC-000183 | Construction of rational points and closure points |
+| PPL-SPEC-000184 | Default generator and shared zero-dimensional origins |
+| PPL-SPEC-000185 | Owned generator copying, assignment and swapping |
+| PPL-SPEC-000186 | Generator representation conversion |
+| PPL-SPEC-000187 | Generator dimensions and dimensioned copying |
+| PPL-SPEC-000188 | Generator coordinate permutation and zero insertion |
+| PPL-SPEC-000189 | Removing generator coordinates and collapsed directions |
+| PPL-SPEC-000190 | Generator type, coefficients, divisor and borrowed expression |
+| PPL-SPEC-000191 | Geometric equivalence and stored generator identity |
+| PPL-SPEC-000192 | Reloadable generator representation |
+| PPL-SPEC-000193 | Readable generator, type and system output |
+| PPL-SPEC-000194 | Generator and system invariants and memory accounting |
+| PPL-SPEC-000195 | Generator-system hull meaning and construction |
+| PPL-SPEC-000196 | Owned generator systems and storage conversion |
+| PPL-SPEC-000197 | Generator insertion and coefficient ownership transfer |
+| PPL-SPEC-000198 | System dimensions, coordinate truncation and container emptiness |
+| PPL-SPEC-000199 | Read-only forward iteration over public generators |
+| PPL-SPEC-000200 | Reloadable generator-system representation |
+
+## C++ finite integer and rational conversion to native floating point
+
+[C++ finite integer and rational conversion to native floating point](cpp/floating-conversions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000201 | Supported exact integer and rational conversion to native floating storage |
+| PPL-SPEC-000202 | Directed conversion to adjacent finite normal floating-point bounds |
+| PPL-SPEC-000203 | Directed conversion in the subnormal and underflow range |
+| PPL-SPEC-000204 | Delegated and exactness requests for floating-point conversion |
+| PPL-SPEC-000205 | Floating conversion overflow thresholds and computed-value classes |
+
+## C++ grid generators and grid-generator systems
+
+[C++ grid generators and grid-generator systems](cpp/grid-generators.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000221 | Grid-generator values and integer versus continuous displacement |
+| PPL-SPEC-000222 | Construction of nonzero grid-line directions |
+| PPL-SPEC-000223 | Exact rational parameter construction including zero steps |
+| PPL-SPEC-000224 | Rational grid-point construction, defaults and shared origin |
+| PPL-SPEC-000225 | Owned grid-generator copying, assignment and swaps |
+| PPL-SPEC-000226 | Grid-generator storage conversion |
+| PPL-SPEC-000227 | Grid-generator dimensions and coordinate removal |
+| PPL-SPEC-000228 | Grid-generator coordinate permutation and zero insertion |
+| PPL-SPEC-000229 | Grid-generator kind, coefficient, divisor and expression queries |
+| PPL-SPEC-000230 | Explicit replacement of a rational generator divisor |
+| PPL-SPEC-000231 | Value-preserving scaling to a common positive divisor |
+| PPL-SPEC-000232 | Grid-generator equivalence and stored identity |
+| PPL-SPEC-000233 | Reloadable grid-generator representation |
+| PPL-SPEC-000234 | Readable grid-generator, kind and system output |
+| PPL-SPEC-000235 | Grid-generator-system integer-affine span and construction |
+| PPL-SPEC-000236 | Owned grid-generator systems and representation comparison |
+| PPL-SPEC-000237 | Grid-generator insertion, zero steps and ownership transfer |
+| PPL-SPEC-000238 | System dimensions, row-kind counts and read-only iteration |
+| PPL-SPEC-000239 | Grid-generator and system invariants and memory queries |
+| PPL-SPEC-000240 | Reloadable grid-generator-system representation |
+
+## C++ finite native floating-to-integral conversion
+
+[C++ finite native floating-to-integral conversion](cpp/floating-to-integer.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000241 | Supported finite native floating-to-integral scalar conversion |
+| PPL-SPEC-000242 | Directed finite floating-to-integral rounding within range |
+| PPL-SPEC-000243 | Delegated floating-to-integral truncation and exactness requests |
+| PPL-SPEC-000244 | Floating-to-integral range detection and reusable destinations |
+
+## C++ finite scalar conversions to unbounded integer storage
+
+[C++ finite scalar conversions to unbounded integer storage](cpp/unbounded-integer-conversions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000261 | Exact native integral and unbounded integer assignment to mpz storage |
+| PPL-SPEC-000262 | Directed canonical rational conversion to an unbounded integer |
+| PPL-SPEC-000263 | Delegated and exactness rational conversion to an unbounded integer |
+| PPL-SPEC-000264 | Directed finite native floating-point conversion to mpz storage |
+| PPL-SPEC-000265 | Delegated finite floating-point conversion and exactness into mpz storage |
+
+## Internal C++ coefficient rows
+
+[Internal C++ coefficient rows](cpp/row-storage.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000281 | Internal coefficient-row values and valid use |
+| PPL-SPEC-000282 | Dense zero construction, size and reserved capacity |
+| PPL-SPEC-000283 | Sparse zero construction and storage limits |
+| PPL-SPEC-000284 | Owning row copies, sized copies and storage conversion |
+| PPL-SPEC-000285 | Row assignment, whole-row swaps and destruction |
+| PPL-SPEC-000286 | Dense resizing and reuse of reserved storage |
+| PPL-SPEC-000287 | Sparse resizing and removal of trailing stored positions |
+| PPL-SPEC-000288 | Indexed coefficient access and borrowed values |
+| PPL-SPEC-000289 | Dense row iterator positions and bidirectional traversal |
+| PPL-SPEC-000290 | Sparse stored-entry traversal and cached end references |
+| PPL-SPEC-000291 | Indexed row search, lower bounds and hint independence |
+| PPL-SPEC-000292 | Insertion and replacement with argument-value independence |
+| PPL-SPEC-000293 | Reset and clear preserve logical size |
+| PPL-SPEC-000294 | Coordinate insertion and deletion preserve coefficient association |
+| PPL-SPEC-000295 | Coefficient swaps and constrained sparse key relocation |
+| PPL-SPEC-000296 | GCD normalization of raw coefficient vectors |
+| PPL-SPEC-000297 | Support-aware callback combinations |
+| PPL-SPEC-000298 | Whole-row linear combinations across row storage |
+| PPL-SPEC-000299 | Range-limited linear combinations preserve outside coordinates |
+| PPL-SPEC-000300 | Row equality compares complete logical vectors |
+| PPL-SPEC-000301 | Dense-row ASCII export and reload |
+| PPL-SPEC-000302 | Sparse-row ASCII export, stored entries and validation |
+| PPL-SPEC-000303 | Row invariants and memory-accounting queries |
+
 ## Code and test traceability
 
 Use `@satisfies PPL-SPEC-...` in canonical class or member documentation and
@@ -246,11 +365,23 @@ regressions are in `tests/checkedint1.cc` and `tests/numberinput1.cc`.
 Finite rational operations are checked by `tests/rationalnumerics1.cc`;
 result and rounding protocols are checked by `tests/numericprotocols1.cc`.
 Directed integral conversions are checked by `tests/integerconversionspec1.cc`.
+Integer and rational conversion to native floating point is checked by
+`tests/floatingconversionspec1.cc`; the reverse conversion to integral
+storage is checked by `tests/floatingtointegerspec1.cc`. Conversions to
+unbounded integer storage are checked by `tests/unboundedintegerconversionspec1.cc`.
+Raw dense and sparse coefficient rows are checked by `tests/rowstoragespec1.cc`,
+`tests/denserow1.cc` and `tests/sparserow1.cc`. Matrix and linear-system
+regressions are in `tests/matrix1.cc` and `tests/linearsystem1.cc`.
 Constraint and constraint-system operations are checked by
 `tests/constraintspec1.cc` and the installed-header client
 `tests/constraintpublic1.cc`. Congruence and congruence-system operations are
 checked by `tests/congruencespec1.cc` and the installed-header client
-`tests/congruencepublic1.cc`.
+`tests/congruencepublic1.cc`. Generator and generator-system operations are
+checked by `tests/generatorspec1.cc` and the installed-header client
+`tests/generatorpublic1.cc`. Additional generator branches are checked by
+`tests/generatorbranches1.cc`. Grid generators and their systems are checked
+by `tests/gridgeneratorspec1.cc` and the installed-header client
+`tests/gridgeneratorpublic1.cc`.
 `SOURCE` fields record provenance; Doxygen generates the reverse associations
 from the annotations. Requirement definitions remain in StrictDoc.
 

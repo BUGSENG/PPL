@@ -1,0 +1,332 @@
+[DOCUMENT]
+TITLE: C++ finite scalar conversion to unbounded integer storage
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000261
+TITLE: Exact native integral and unbounded integer assignment to mpz storage
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, SCALAR_MPZ
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``assign_r`` shall admit every native integral source type and
+``Checked_Number<T, Check_Overflow_Policy<T>>`` source type in
+[LINK: PPL-SPEC-000161], as well as a finite ``mpz_class`` source.
+The destination shall be ``mpz_class`` independently of the configured
+``Coefficient`` alias. For each admitted source integer it shall assign the
+exact value and return ``V_EQ`` under all four base directions in
+[LINK: PPL-SPEC-000124], with or without the strict-relation flag.
+This shall include all native signed and unsigned endpoints. An ``mpz_class``
+source may be the destination itself, preserving its entry integer value.
+
+The destination shall be live and assignable. A distinct source shall remain
+unchanged, and later destination mutation shall not affect a distinct source.
+Callers shall prevent concurrent access to an object while another operation
+modifies it. No library initialization object, thread initialization or
+coefficient-constant stage shall be required. This operation shall impose no
+fixed-width integer range bound; available resources shall limit storage.
+It shall return the conversion ``Result`` without policy-handler dispatch.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective PPL template instantiation for the
+admitted source types:
+
+.. code-block:: cpp
+
+   Result assign_r(mpz_class& to, const From& from, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+An unbounded integer destination remains available even when the global coefficient alias is bounded. Embedding native endpoints must not pass through a narrower coefficient value.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check all eleven native types and their checked wrappers at zero, both signs and full signed/unsigned endpoints. Check multi-limb mpz assignment, self-aliasing, independent copying and every direction/strict flag with exact status. Run in every global coefficient profile without initialization stages.
+<<<
+SOURCE: >>>
+``src/checked_mpz_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/unboundedintegerconversionspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000004
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000262
+TITLE: Directed canonical rational conversion to an unbounded integer
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, SCALAR_MPZ
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a finite canonical ``mpq_class`` source with value :math:`a`,
+``assign_r`` into ``mpz_class`` with base direction ``ROUND_DOWN`` shall
+assign :math:`\lfloor a\rfloor`; base ``ROUND_UP`` shall assign
+:math:`\lceil a\rceil`. Rational canonical form shall follow
+[LINK: PPL-SPEC-000091]. The destination shall not designate the source
+rational's numerator or denominator object or overlap their storage.
+There shall be no fixed-width integer range bound.
+
+Without ``ROUND_STRICT_RELATION``, the downward request shall return
+``V_GE`` and the upward request ``V_LE``. These shall permit equality and
+shall not promise that an integral source has been classified as exact.
+With that flag, an integral source shall return ``V_EQ``; a nonintegral
+source shall return ``V_GT`` downward and ``V_LT`` upward, with the relation
+orientation in [LINK: PPL-SPEC-000121].
+
+No particular current hardware rounding direction shall be required and the
+current direction shall remain unchanged. Object validity, synchronization,
+source preservation, initialization independence and resource conditions
+shall follow [LINK: PPL-SPEC-000261]. This conversion shall require no shared
+temporary pool.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective PPL template instantiation for the
+admitted source types:
+
+.. code-block:: cpp
+
+   Result assign_r(mpz_class& to, const From& from, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+A rational quotient can be rounded exactly using integer numerator and denominator operations. A weak result relation is a deliberate classification unless strict relation determination was requested.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use literal signed quotients and independent unbounded quotient/remainder calculations for exact integers, proper fractions, halves and large numerator/denominator values. Require the documented weak classifications without strict flags and definite classifications with them. Repeat under all hardware modes, preserving canonical source components.
+<<<
+SOURCE: >>>
+``src/checked_mpz_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/unboundedintegerconversionspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000004
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000263
+TITLE: Delegated and exactness rational conversion to an unbounded integer
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, SCALAR_MPZ
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a finite canonical ``mpq_class`` source with value :math:`a`,
+``ROUND_IGNORE`` shall assign :math:`\operatorname{trunc}(a)` toward zero
+to the ``mpz_class`` destination. Without a strict flag it shall return
+``V_LGE``. ``ROUND_NOT_NEEDED`` shall require an integral canonical source,
+whose denominator is one, and shall assign that exact integer. Without a
+strict flag it shall return ``V_EQ`` in an assertion-enabled build and may
+return lazy ``V_LGE`` in a build defining ``NDEBUG``, following
+[LINK: PPL-SPEC-000127].
+
+With ``ROUND_STRICT_RELATION``, the delegated conversion shall report the
+definite relation: ``V_GT`` for a positive nonintegral source, ``V_LT`` for
+a negative nonintegral source, and ``V_EQ`` for an integral source. A strict
+no-rounding-needed request shall retain the integral-source precondition
+and return ``V_EQ``.
+
+Object, synchronization, source-preservation, resource and initialization
+conditions shall follow [LINK: PPL-SPEC-000261]. The rational-component
+nonaliasing condition in [LINK: PPL-SPEC-000262] shall apply. No particular hardware
+rounding direction or shared temporary pool shall be required. The hardware
+direction shall remain unchanged and no fixed-width range limit shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective PPL template instantiation for the
+admitted source types:
+
+.. code-block:: cpp
+
+   Result assign_r(mpz_class& to, const From& from, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+A delegated result may be lazy while still holding the correct truncated integer. An exactness request has an integral-source precondition, and a strict request resolves the otherwise weak relation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check signed truncation using exact numerator/denominator answers, integral no-rounding-needed inputs in both build modes, and definite relations for strict delegated and exactness requests. Exercise large values, zero and proper fractions under all hardware modes without initialization stages.
+<<<
+SOURCE: >>>
+``src/checked_mpz_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/unboundedintegerconversionspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000004
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000264
+TITLE: Directed finite native floating-point conversion to mpz storage
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, SCALAR_MPZ, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The source shall be a finite ``float``, ``double`` or ``long double`` whose
+corresponding ``PPL_SUPPORTED_FLOAT``, ``PPL_SUPPORTED_DOUBLE`` or
+``PPL_SUPPORTED_LONG_DOUBLE`` is nonzero. Its meaning shall be the exact
+represented binary value :math:`a`. ``ROUND_DOWN`` shall assign
+:math:`\lfloor a\rfloor` to ``mpz_class`` and ``ROUND_UP`` shall assign
+:math:`\lceil a\rceil`, with no fixed-width integer range restriction.
+
+For ``float`` and ``double``, a nonintegral source shall require the hardware
+rounding direction to be upward. An integral source shall return ``V_EQ``;
+a nonintegral downward result shall return ``V_GT`` and an upward result
+``V_LT``, with or without the strict-relation flag. Exact integral inputs
+shall not require a particular current hardware direction.
+
+For ``long double``, no particular hardware direction shall be required.
+Without the strict flag the downward request shall return ``V_GE`` and the
+upward request ``V_LE``. With the flag it shall return ``V_EQ`` for an
+integral source, ``V_GT`` for an inexact downward result and ``V_LT`` for an
+inexact upward result. This classification shall follow the exact rational
+route in [LINK: PPL-SPEC-000262], including when the native ``long double``
+format has the same precision as ``double``.
+
+Object validity, source preservation, resource limits and initialization
+independence shall follow [LINK: PPL-SPEC-000261]. Current hardware rounding
+direction shall be preserved. The ``long double`` route shall use a lazily
+owned rational temporary; in a non-thread-safe configuration, concurrent
+calls sharing that temporary machinery shall be serialized, even on distinct
+argument objects. In a thread-safe configuration its pool shall belong to
+the calling thread. Unavailable native source types shall not be instantiated.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective PPL template instantiation for the
+admitted source types:
+
+.. code-block:: cpp
+
+   Result assign_r(mpz_class& to, const From& from, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+All finite floating-point values have exact dyadic rational meanings and therefore admit unbounded integer bounds. Different native source routes may expose different relation precision without changing the integer result.
+<<<
+VERIFICATION_CRITERIA: >>>
+For each configured source format, derive exact significand/power-of-two oracles for positive and negative fractions, subnormals, precision boundaries and finite maxima. Check strict and nonstrict result classifications separately for float/double versus long double. Use upward hardware direction for nonintegral float/double and every hardware direction for the rational long-double route; preserve source values and direction state.
+<<<
+SOURCE: >>>
+``src/checked_mpz_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/unboundedintegerconversionspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000004
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000265
+TITLE: Delegated finite floating-point conversion and exactness into mpz storage
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, SCALAR_MPZ, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For the configured finite source types in [LINK: PPL-SPEC-000264],
+``ROUND_IGNORE`` shall assign :math:`\operatorname{trunc}(a)` toward zero
+to ``mpz_class``. Without a strict flag it shall return ``V_LGE``.
+``ROUND_NOT_NEEDED`` shall require the represented source value to be an
+integer and shall assign that exact value. Without a strict flag it shall
+return ``V_EQ`` in an assertion-enabled build and may return lazy ``V_LGE``
+in a build defining ``NDEBUG``, following [LINK: PPL-SPEC-000127].
+
+With ``ROUND_STRICT_RELATION``, delegated conversion shall determine
+``V_GT`` for a positive nonintegral source, ``V_LT`` for a negative
+nonintegral source, and ``V_EQ`` for an integral source. A strict
+no-rounding-needed request shall retain its integral-source precondition
+and return ``V_EQ``.
+
+These requests shall require no particular current hardware rounding
+direction and shall preserve that direction. Object validity, source
+preservation, initialization independence, resource limits, availability and
+long-double temporary-pool ownership shall follow
+[LINK: PPL-SPEC-000264]. No finite source shall overflow a fixed integer
+range or be classified as an infinite result merely because the selected
+global coefficient profile is bounded.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective PPL template instantiation for the
+admitted source types:
+
+.. code-block:: cpp
+
+   Result assign_r(mpz_class& to, const From& from, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+An unbounded integer conversion avoids an artificial coefficient-width range failure. Delegated truncation and a strict relation request remain distinct guarantees for every native floating-point source route.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact and nonintegral signed dyadic values, zero, subnormals, native finite maxima and values beyond every bounded coefficient width. Verify lazy unflagged truncation, both build modes for exactness requests, definite strict relations, source preservation and unchanged hardware direction under all supported modes.
+<<<
+SOURCE: >>>
+``src/checked_mpz_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/unboundedintegerconversionspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000004
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

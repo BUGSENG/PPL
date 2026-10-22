@@ -1,0 +1,1344 @@
+[DOCUMENT]
+TITLE: Internal dense and sparse coefficient-row storage
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000281
+TITLE: Internal coefficient-row values and valid use
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Dense_Row`` and ``Sparse_Row`` shall represent a finite coefficient vector
+:math:`(a_0,\ldots,a_{n-1})` with independently declared logical size :math:`n`.
+Size zero shall be valid. A row shall impose no mandatory constant or hidden
+coordinate. The affine expression interpretation shall instead belong to
+[LINK: PPL-SPEC-000071]. Dense storage shall retain every logical position;
+sparse storage shall permit implicit and explicitly stored zeroes with the
+same coefficient value, while exposing the stored-position distinction.
+
+Operations shall require live valid rows, admitted sizes and indices, active
+library initialization where coefficient constants or scratch storage are
+used, and synchronization under [LINK: PPL-SPEC-000033]. Successful arithmetic
+shall require all evaluated coefficient steps/results to be representable in
+the selected profile. Allocation/numerical exceptions may propagate. Failed
+construction shall release resources owned by the incomplete row; unchanged
+sources shall survive failure. A modified target shall remain destructible,
+without a universal rollback guarantee.
+<<<
+INTERFACE: >>>
+Internal source headers: ``Dense_Row_defs.hh`` and ``Sparse_Row_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   class Dense_Row;
+   class Sparse_Row;
+<<<
+RATIONALE: >>>
+Raw coefficient storage must preserve vector indices without importing geometric descriptor conventions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check literal vectors, zero-sized rows, stored/implicit zeroes and profile-dependent arithmetic prerequisites. Inspect ownership, initialization and mutation contexts.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``; ``tests/denserow1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000282
+TITLE: Dense zero construction, size and reserved capacity
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Default construction shall create a zero-sized row. Sized construction shall
+create exactly the requested number of zero coefficients. Construction with
+explicit capacity shall require ``size <= capacity <= max_size()`` and reserve
+that capacity without making additional logical coefficients. The size-only
+form shall initially reserve its requested size. ``max_size()`` shall return
+``numeric_limits<size_t>::max() / sizeof(Coefficient)``; resource availability
+shall remain a separate condition from this reported limit.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   Dense_Row();
+   Dense_Row(dimension_type size);
+   Dense_Row(dimension_type size, dimension_type capacity);
+   static dimension_type Dense_Row::max_size();
+   dimension_type Dense_Row::size() const;
+<<<
+RATIONALE: >>>
+Reserved capacity is storage for later growth, rather than additional vector entries.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check default, zero-sized reserved and nonzero rows; infer specified capacity through memory accounting and growth within capacity without infeasible allocations.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``; ``tests/denserow1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000283
+TITLE: Sparse zero construction and storage limits
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Sparse construction shall retain the requested logical size, initially with
+no stored entries. The compatibility capacity argument shall be ignored.
+``size()`` shall report logical size and ``num_stored_elements()`` shall count
+stored positions, including explicitly stored zeroes. ``max_size()`` shall
+return ``CO_Tree::max_size()``, the supported number of stored elements;
+logical extent and admissible dimension keys shall remain distinct from
+that storage count.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   explicit Sparse_Row(dimension_type size = 0);
+   Sparse_Row(dimension_type size, dimension_type capacity);
+   dimension_type Sparse_Row::size() const;
+   dimension_type Sparse_Row::num_stored_elements() const;
+   static dimension_type Sparse_Row::max_size();
+<<<
+RATIONALE: >>>
+Sparse vectors can carry a large zero extent while storing no coefficients.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check logical-size independence from stored counts, ignored capacity, empty iteration and safe large logical zero extents.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000284
+TITLE: Owning row copies, sized copies and storage conversion
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Ordinary row copies shall preserve size and every coefficient, own independent
+storage and survive source mutation/destruction. Dense copies shall retain
+source capacity unless supplied another admitted capacity. A copy with
+specified size/capacity shall retain the common source prefix, discard removed
+positions and zero-extend added positions. Explicit dense capacity shall be
+at least result size; sparse compatibility capacity shall be ignored.
+Cross-storage construction shall preserve that same complete coefficient
+vector. Dense-to-sparse construction may omit zero entries; sparse-to-dense
+construction shall materialize implicit zeroes. Rvalue forms selecting copy
+constructors shall retain the source value.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   Dense_Row(const Dense_Row& y);
+   Dense_Row(const Dense_Row& y, dimension_type capacity);
+   Dense_Row(const Dense_Row& y, dimension_type size, dimension_type capacity);
+   explicit Dense_Row(const Sparse_Row& y);
+   Dense_Row(const Sparse_Row& y, dimension_type size, dimension_type capacity);
+   Sparse_Row(const Sparse_Row& y); // Implicitly declared.
+   Sparse_Row(const Sparse_Row& y, dimension_type capacity);
+   Sparse_Row(const Sparse_Row& y, dimension_type size, dimension_type capacity);
+   explicit Sparse_Row(const Dense_Row& y);
+   Sparse_Row(const Dense_Row& y, dimension_type size, dimension_type capacity);
+<<<
+RATIONALE: >>>
+Copying and representation changes must preserve values independently of the source owner.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check all copy forms with shorter/equal/longer sizes, explicit stored zeroes, source destruction, source mutation and both storage directions; inject recoverable backing-allocation failure.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``; ``tests/denserow1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000285
+TITLE: Row assignment, whole-row swaps and destruction
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Successful assignment shall replace the complete vector, return the target,
+preserve its distinct source and admit self-assignment. Cross-storage assignment
+shall preserve values while retaining the target's row type. Copies shall
+remain independently mutable. Whole-row swaps shall exchange full vectors,
+including their sizes and owned storage; mixed dense/sparse swaps shall convert
+storage while exchanging vector values. Self-swaps shall retain value.
+``iter_swap`` for two vector positions shall swap the owning dense rows.
+Destruction shall release owned coefficient and backing storage.
+
+Replacement allocation failure shall preserve the source; target-state
+guarantees shall follow [LINK: PPL-SPEC-000281].
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   Dense_Row& Dense_Row::operator=(const Dense_Row& y);
+   Dense_Row& Dense_Row::operator=(const Sparse_Row& y);
+   Sparse_Row& Sparse_Row::operator=(const Sparse_Row& y); // Implicitly declared.
+   Sparse_Row& Sparse_Row::operator=(const Dense_Row& y);
+   void Dense_Row::m_swap(Dense_Row& y);
+   void Sparse_Row::m_swap(Sparse_Row& y);
+   void swap(Dense_Row& x, Dense_Row& y);
+   void swap(Sparse_Row& x, Sparse_Row& y);
+   void swap(Dense_Row& x, Sparse_Row& y);
+   void swap(Sparse_Row& x, Dense_Row& y);
+   void iter_swap(std::vector<Dense_Row>::iterator x, std::vector<Dense_Row>::iterator y);
+   Dense_Row::~Dense_Row();
+   Sparse_Row::~Sparse_Row(); // Implicitly declared.
+<<<
+RATIONALE: >>>
+Replacing or exchanging vector owners must not make coefficient values depend on another row lifetime.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check chained/self/rvalue assignments, empty and different-sized sources, swaps in every storage pairing, vector iter_swap and destruction independence. Exercise allocation-failure paths.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``; ``tests/denserow1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000286
+TITLE: Dense resizing and reuse of reserved storage
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Resizing shall retain the common prefix, discard removed coefficients and
+initialize newly introduced coefficients to zero. Removed values shall not
+reappear after regrowth. ``resize(n)`` shall retain current capacity when
+sufficient, otherwise grow it to ``n``. ``resize(n,c)`` shall require admitted
+``n <= c`` and set capacity exactly ``c``; zero capacity shall release backing
+storage. ``shrink(n)`` shall require ``n <= size()`` and retain capacity.
+``expand_within_capacity(n)`` shall require ``size() <= n <= capacity`` and
+add zeroes without replacing backing storage. Position changes/reallocation
+shall invalidate affected borrowed references and iterators.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   void Dense_Row::resize(dimension_type n);
+   void Dense_Row::resize(dimension_type n, dimension_type capacity);
+   void Dense_Row::shrink(dimension_type n);
+   void Dense_Row::expand_within_capacity(dimension_type n);
+<<<
+RATIONALE: >>>
+Logical growth, logical removal and backing-capacity changes have different effects on storage ownership.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check all size/capacity relations, empty reserved rows, prefix preservation, removal/regrowth zeroes and reference stability when no storage replacement or relocation occurs.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``; ``tests/denserow1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000287
+TITLE: Sparse resizing and removal of trailing stored positions
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Sparse resizing shall retain the common coefficient prefix, erase stored
+entries outside a shortened extent and zero-extend an enlarged extent without
+materializing the new zeroes. ``shrink(n)`` shall require ``n <= size()``;
+``expand_within_capacity(n)`` shall require ``size() <= n`` and need no
+reserved-capacity argument. Size zero shall erase all stored entries.
+Changing logical extent shall not change values at retained coordinates.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   void Sparse_Row::resize(dimension_type n);
+   void Sparse_Row::shrink(dimension_type n);
+   void Sparse_Row::expand_within_capacity(dimension_type n);
+<<<
+RATIONALE: >>>
+Sparse extent changes must not retain unreachable coefficients or turn zero extent into a stored-entry count.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check shrink to interior, exact stored-key boundaries and zero; grow again and confirm removed coefficients do not reappear, including explicitly stored zeroes.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000288
+TITLE: Indexed coefficient access and borrowed values
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Indexed access and ``get(i)`` shall require ``i < size()`` and return the
+coefficient at that position. Const access shall not materialize missing
+sparse entries. Mutable dense access shall borrow the owned coefficient;
+mutable sparse access shall retain an existing stored coefficient or insert
+a stored zero and return its mutable reference. Mutating that reference shall
+update only its indexed value. A reference to an absent sparse value shall
+borrow the library zero constant and require its lifetime.
+
+Borrowed references shall not outlive their owners or the documented storage
+invalidation of an operation. Sparse insertion/removal or reorganization may
+invalidate previously borrowed entries and iterators. Values must be copied
+before an operation that can invalidate their reference, except where entry
+argument capture is explicitly specified.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   Coefficient& Dense_Row::operator[](dimension_type i);
+   Coefficient_traits::const_reference Dense_Row::operator[](dimension_type i) const;
+   Coefficient_traits::const_reference Dense_Row::get(dimension_type i) const;
+   Coefficient& Sparse_Row::operator[](dimension_type i);
+   Coefficient_traits::const_reference Sparse_Row::operator[](dimension_type i) const;
+   Coefficient_traits::const_reference Sparse_Row::get(dimension_type i) const;
+<<<
+RATIONALE: >>>
+Logical zero access can be allocation-free even though mutable access needs an addressable coefficient owner.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare const reads and mutable updates with independent vectors; check stored counts and owner-address identity, plus copied values across later mutation.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000289
+TITLE: Dense row iterator positions and bidirectional traversal
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Dense iterators shall enumerate every index in increasing order, including
+zero-valued positions; ``end()`` shall have index ``size()``. Valid dereference
+shall borrow the corresponding coefficient; mutable dereference shall permit
+updating it. Increment/decrement shall require valid next/previous positions.
+Prefix shall return the advanced iterator by reference; postfix shall return
+the entry-position copy. Const conversion and copied/assigned iterator positions
+shall preserve owner and index. Equality shall compare owner and index.
+Defaults shall admit copying, assignment, destruction and ``OK()`` before
+assignment to a live position. Iterators shall not outlive their row.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   class Dense_Row::iterator;
+   class Dense_Row::const_iterator;
+   Dense_Row::iterator Dense_Row::begin();
+   Dense_Row::iterator Dense_Row::end();
+   Dense_Row::const_iterator Dense_Row::begin() const;
+   Dense_Row::const_iterator Dense_Row::end() const;
+
+   Dense_Row::iterator::iterator();
+   Dense_Row::iterator::iterator(Dense_Row& row, dimension_type i);
+   dimension_type Dense_Row::iterator::index() const;
+   Coefficient_traits::const_reference Dense_Row::iterator::operator*() const;
+   Dense_Row::iterator& Dense_Row::iterator::operator++();
+   Dense_Row::iterator Dense_Row::iterator::operator++(int);
+   Dense_Row::iterator& Dense_Row::iterator::operator--();
+   Dense_Row::iterator Dense_Row::iterator::operator--(int);
+   bool Dense_Row::iterator::operator==(const iterator& y) const;
+   bool Dense_Row::iterator::operator!=(const iterator& y) const;
+   bool Dense_Row::iterator::OK() const;
+   Dense_Row::const_iterator::const_iterator();
+   Dense_Row::const_iterator::const_iterator(const Dense_Row& row, dimension_type i);
+   dimension_type Dense_Row::const_iterator::index() const;
+   Coefficient_traits::const_reference Dense_Row::const_iterator::operator*() const;
+   Dense_Row::const_iterator& Dense_Row::const_iterator::operator++();
+   Dense_Row::const_iterator Dense_Row::const_iterator::operator++(int);
+   Dense_Row::const_iterator& Dense_Row::const_iterator::operator--();
+   Dense_Row::const_iterator Dense_Row::const_iterator::operator--(int);
+   bool Dense_Row::const_iterator::operator==(const const_iterator& y) const;
+   bool Dense_Row::const_iterator::operator!=(const const_iterator& y) const;
+   bool Dense_Row::const_iterator::OK() const;
+   Coefficient& Dense_Row::iterator::operator*();
+   Dense_Row::iterator::operator const_iterator() const;
+<<<
+RATIONALE: >>>
+Dense traversal represents positions rather than nonzero support.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check zero-sized and mixed rows, forward/reverse standard traversal, index/value associations, mutable/const copies and conversions, defaults and prefix/postfix return identity.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000290
+TITLE: Sparse stored-entry traversal and cached end references
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Sparse iterators shall enumerate exactly stored entries in increasing index
+order, including explicitly stored zeroes. Implicit zeroes shall not appear.
+Dereference and ``index()`` shall report the stored coefficient and its key;
+mutable dereference shall permit replacement without changing the key.
+Bidirectional traversal and const conversion shall follow ``CO_Tree`` iterator
+contracts. A referenced ``end()``/``cend()`` sentinel shall belong to its live
+row and remain updated by mutations, while copied iterator values shall obey
+operation-specific invalidation. Swapping rows shall not transfer ownership
+of a cached reference to an end sentinel. No sentinel shall be dereferenced.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   typedef CO_Tree::iterator Sparse_Row::iterator;
+   typedef CO_Tree::const_iterator Sparse_Row::const_iterator;
+   Sparse_Row::iterator Sparse_Row::begin();
+   const Sparse_Row::iterator& Sparse_Row::end();
+   Sparse_Row::const_iterator Sparse_Row::begin() const;
+   const Sparse_Row::const_iterator& Sparse_Row::end() const;
+   Sparse_Row::const_iterator Sparse_Row::cbegin() const;
+   const Sparse_Row::const_iterator& Sparse_Row::cend() const;
+<<<
+RATIONALE: >>>
+Stored support differs from the logical vector and can change while a row-owned end sentinel remains observable.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check implicit/explicit zero distinction, increasing keys, copied positions, reverse traversal and cached end references after insertion, reset, clear and row swaps.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``; ``tests/sparserow1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000291
+TITLE: Indexed row search, lower bounds and hint independence
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``find(i)`` shall require an in-size index. Dense rows shall return its
+position even when zero; sparse rows shall return the stored entry if present
+and ``end()`` otherwise. ``lower_bound(i)`` shall admit ``i <= size()`` and
+return the first dense/stored sparse position with index at least ``i``, or
+``end()`` if none. A hint shall be a valid position or end sentinel for the
+same unchanged row and shall not affect the result. Const and mutable forms
+shall agree; searches shall not materialize sparse zeroes.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   Dense_Row::iterator Dense_Row::find(dimension_type i);
+   Dense_Row::const_iterator Dense_Row::find(dimension_type i) const;
+   Dense_Row::iterator Dense_Row::find(iterator hint, dimension_type i);
+   Dense_Row::const_iterator Dense_Row::find(const_iterator hint, dimension_type i) const;
+   Dense_Row::iterator Dense_Row::lower_bound(dimension_type i);
+   Dense_Row::const_iterator Dense_Row::lower_bound(dimension_type i) const;
+   Dense_Row::iterator Dense_Row::lower_bound(iterator hint, dimension_type i);
+   Dense_Row::const_iterator Dense_Row::lower_bound(const_iterator hint, dimension_type i) const;
+   Sparse_Row::iterator Sparse_Row::find(dimension_type i);
+   Sparse_Row::const_iterator Sparse_Row::find(dimension_type i) const;
+   Sparse_Row::iterator Sparse_Row::find(iterator hint, dimension_type i);
+   Sparse_Row::const_iterator Sparse_Row::find(const_iterator hint, dimension_type i) const;
+   Sparse_Row::iterator Sparse_Row::lower_bound(dimension_type i);
+   Sparse_Row::const_iterator Sparse_Row::lower_bound(dimension_type i) const;
+   Sparse_Row::iterator Sparse_Row::lower_bound(iterator hint, dimension_type i);
+   Sparse_Row::const_iterator Sparse_Row::lower_bound(const_iterator hint, dimension_type i) const;
+<<<
+RATIONALE: >>>
+Hints may improve search cost but cannot change the selected index or materialize a coefficient.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare every valid target index and every live hint with an independent stored-key list; include holes, explicit zeroes, empty rows and lower_bound(size()).
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``; ``tests/sparserow1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000292
+TITLE: Insertion and replacement with argument-value independence
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Insertion shall require ``i < size()`` and return the indexed position. An
+explicit value shall replace that coefficient using its entry value, including
+when borrowed from another entry of the same row. No duplicate key shall be
+created. A value-free insertion shall retain an existing value, or create a
+stored zero in a missing sparse position. Dense value-free insertion shall
+return the existing logical slot unchanged. Hints shall have the validity and
+result-independence specified by [LINK: PPL-SPEC-000291]. Sparse insertions may
+reorganize storage and invalidate earlier borrowed positions.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   Dense_Row::iterator Dense_Row::insert(dimension_type i, Coefficient_traits::const_reference x);
+   Dense_Row::iterator Dense_Row::insert(iterator hint, dimension_type i, Coefficient_traits::const_reference x);
+   Dense_Row::iterator Dense_Row::insert(dimension_type i);
+   Dense_Row::iterator Dense_Row::insert(iterator hint, dimension_type i);
+   Sparse_Row::iterator Sparse_Row::insert(dimension_type i, Coefficient_traits::const_reference x);
+   Sparse_Row::iterator Sparse_Row::insert(iterator hint, dimension_type i, Coefficient_traits::const_reference x);
+   Sparse_Row::iterator Sparse_Row::insert(dimension_type i);
+   Sparse_Row::iterator Sparse_Row::insert(iterator hint, dimension_type i);
+<<<
+RATIONALE: >>>
+Inserting from a borrowed coefficient must preserve its value through storage growth or replacement.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check new/existing keys, zero/nonzero replacement, all hints, self-entry and other-entry arguments, including sparse growth and storage reorganization.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000293
+TITLE: Reset and clear preserve logical size
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``clear()`` shall set every logical coefficient to zero while retaining size;
+sparse clear shall remove every stored entry. Indexed reset shall zero the
+chosen in-size coefficient, removing its sparse entry if any. Dense range
+reset shall require ``first <= last <= size()`` and change exactly that
+half-open range. Dense iterator reset shall zero its live slot and return the
+following logical slot. Sparse iterator reset shall erase its stored slot and
+return the following stored slot; an iterator range shall erase exactly its
+stored half-open interval and return the first retained successor.
+``Sparse_Row::reset_after(i)`` shall require ``i < size()`` and remove every
+stored position at or after ``i``. Empty ranges shall be admitted.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   void Dense_Row::clear();
+   void Sparse_Row::clear();
+   void Dense_Row::reset(dimension_type i);
+   void Sparse_Row::reset(dimension_type i);
+   void Dense_Row::reset(dimension_type first, dimension_type last);
+   Dense_Row::iterator Dense_Row::reset(iterator i);
+   Sparse_Row::iterator Sparse_Row::reset(iterator i);
+   Sparse_Row::iterator Sparse_Row::reset(iterator first, iterator last);
+   void Sparse_Row::reset_after(dimension_type i);
+<<<
+RATIONALE: >>>
+Resetting a coefficient changes value and support, while retaining the row extent.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare every dense reset window and sparse stored-iterator window with independent vector/key models, checking returned successors, prefix/suffix preservation and unchanged logical size.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000294
+TITLE: Coordinate insertion and deletion preserve coefficient association
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``add_zeroes_and_shift(n,i)`` shall require ``i <= size()`` and admitted
+nonoverflowing result size/keys. It shall insert ``n`` zero positions before
+``i`` and shift every old position at or after ``i`` upward by ``n``. Zero
+insertion shall preserve the vector. ``delete_element_and_shift(i)`` shall
+require ``i < size()``, remove just that coefficient and shift all later
+indices down by one. Dense deletion shall retain capacity. Implicit sparse
+zeroes shall stay implicit unless already explicitly represented.
+Dense shifts/deletions and sparse deletions shall invalidate prior iterators.
+Sparse insertion of zero positions shall preserve stored-entry iterator values
+and update affected indices, retaining their coefficient association.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   void Dense_Row::add_zeroes_and_shift(dimension_type n, dimension_type i);
+   void Sparse_Row::add_zeroes_and_shift(dimension_type n, dimension_type i);
+   void Dense_Row::delete_element_and_shift(dimension_type i);
+   void Sparse_Row::delete_element_and_shift(dimension_type i);
+<<<
+RATIONALE: >>>
+Coordinate renumbering must move the coefficient associated with each surviving position.
+<<<
+VERIFICATION_CRITERIA: >>>
+Enumerate front/interior/end insertion and all deletion indices against literal vector insertion/erase, including empty rows, holes, stored zeroes, spare dense capacity and sparse iterator index updates.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``; ``tests/sparserow1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000145
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000295
+TITLE: Coefficient swaps and constrained sparse key relocation
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Indexed swaps shall require two in-size indices and exchange exactly their
+coefficient values, including implicit sparse zeroes. Iterator swaps shall
+require two live dereferenceable positions of the same row and exchange their
+values without exchanging their keys. Self-swaps shall retain value.
+Sparse ``fast_swap(i,pos)`` shall require an in-size index and
+``lower_bound(i) == pos != end()``; it shall move that stored entry to ``i``,
+leaving its previous position implicitly zero. Its iterator shall remain
+valid and report the new index, and unrelated entries shall be retained.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   void Dense_Row::swap_coefficients(dimension_type i, dimension_type j);
+   void Sparse_Row::swap_coefficients(dimension_type i, dimension_type j);
+   void Dense_Row::swap_coefficients(iterator i, iterator j);
+   void Sparse_Row::swap_coefficients(iterator i, iterator j);
+   void Sparse_Row::fast_swap(dimension_type i, iterator pos);
+<<<
+RATIONALE: >>>
+Exchanging coefficient values differs from relocating a stored sparse key into an empty preceding interval.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check all indexed swaps across holes and stored zeroes, iterator swaps, self-swaps and valid fast relocations with unchanged intervening keys and live iterator association.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``; ``tests/sparserow1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000145
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000296
+TITLE: GCD normalization of raw coefficient vectors
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a nonzero row, ``normalize()`` shall divide every coefficient by the
+positive greatest common divisor of all coefficient magnitudes. All-zero
+rows, including empty rows, shall be unchanged. Size and coefficient signs
+shall be retained. A common sign shall not be reversed. This operation shall
+change vector value when the common divisor exceeds one; it shall not be a
+representation-only operation. Numerical prerequisites shall follow
+[LINK: PPL-SPEC-000281].
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   void Dense_Row::normalize();
+   void Sparse_Row::normalize();
+<<<
+RATIONALE: >>>
+Removing a positive common factor preserves proportional relations but does not preserve a raw affine vector value.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent integer GCD division with leading/trailing zeroes, mixed signs, common factors, relatively prime entries, negative-only entries, explicit sparse zeroes and size zero.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``; ``tests/denserow1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000001
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000297
+TITLE: Support-aware callback combinations
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For equal-sized rows and pointwise callback functions obeying the following
+identities, combination shall produce the vector obtained by applying
+``g(x[i],y[i])`` to each entry. Callbacks shall not mutate another row position,
+its structure, their source argument or external state on which another
+callback result depends; invocation count/order shall not be promised.
+For ``combine_needs_first``, ``g(0,b)`` shall leave zero unchanged and
+``f(a)`` shall equal ``g(a,0)``. For ``combine_needs_second``, ``g(a,0)`` shall
+leave ``a`` unchanged and ``h(0,b)`` shall equal ``g(0,b)``. For general
+``combine``, ``g(0,0)`` shall leave zero unchanged, with both ``f``/``h``
+identities. Exact final values shall be independent of stored zeroes and
+storage type. Self-operand calls shall use each position's entry value as
+both operands. Sparse result zeroes may remain stored or be removed.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   template <typename F, typename G>
+   void Dense_Row::combine_needs_first(const Dense_Row& y, const F& f, const G& g);
+   template <typename G, typename H>
+   void Dense_Row::combine_needs_second(const Dense_Row& y, const G& g, const H& h);
+   template <typename F, typename G, typename H>
+   void Dense_Row::combine(const Dense_Row& y, const F& f, const G& g, const H& h);
+
+   template <typename F, typename G>
+   void Sparse_Row::combine_needs_first(const Sparse_Row& y, const F& f, const G& g);
+   template <typename G, typename H>
+   void Sparse_Row::combine_needs_second(const Sparse_Row& y, const G& g, const H& h);
+   template <typename F, typename G, typename H>
+   void Sparse_Row::combine(const Sparse_Row& y, const F& f, const G& g, const H& h);
+<<<
+RATIONALE: >>>
+Sparse evaluation can omit zero cases only when the callback algebra makes those omissions equivalent.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare product, sum and signed difference callbacks with independent entry-value vectors; include disjoint/matching supports, zero cancellation, self operands and explicit stored zeroes.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``; ``tests/sparserow1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000001
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000298
+TITLE: Whole-row linear combinations across row storage
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+With nonzero scalar coefficients ``c1`` and ``c2``, whole-row combination
+shall assign :math:`x_i := c_1 x_i + c_2 y_i` from entry values. Dense/dense
+member or free forms shall require equal logical sizes. Sparse/sparse forms
+shall require distinct rows of equal size. Mixed-storage free forms shall
+require ``x.size() >= y.size()`` and treat absent trailing source coordinates
+as zero. Target size shall be retained and distinct source values preserved.
+Dense self-operand calls shall use each position's entry value for both
+operands. Scalars shall remain live and independent of coefficients modified
+by the operation. Numerical/failure prerequisites shall follow
+[LINK: PPL-SPEC-000281].
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   void Dense_Row::linear_combine(const Dense_Row& y,
+     Coefficient_traits::const_reference c1, Coefficient_traits::const_reference c2);
+   void Sparse_Row::linear_combine(const Sparse_Row& y,
+     Coefficient_traits::const_reference c1, Coefficient_traits::const_reference c2);
+   void linear_combine(Dense_Row& x, const Dense_Row& y,
+     Coefficient_traits::const_reference c1, Coefficient_traits::const_reference c2);
+   void linear_combine(Dense_Row& x, const Sparse_Row& y,
+     Coefficient_traits::const_reference c1, Coefficient_traits::const_reference c2);
+   void linear_combine(Sparse_Row& x, const Dense_Row& y,
+     Coefficient_traits::const_reference c1, Coefficient_traits::const_reference c2);
+   void linear_combine(Sparse_Row& x, const Sparse_Row& y,
+     Coefficient_traits::const_reference c1, Coefficient_traits::const_reference c2);
+<<<
+RATIONALE: >>>
+A storage-specific optimization must compute the same exact coefficient combination over the declared vector extent.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare every storage pairing and scalar optimization case with independent integer vectors, including cancellation, sparse tails, empty rows, mixed unequal extents and dense self operands.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000001
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000299
+TITLE: Range-limited linear combinations preserve outside coordinates
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Range combination shall require ``start <= end`` within both logical sizes,
+nonzero scalars and the operand/scalar independence conditions of
+[LINK: PPL-SPEC-000298]. It shall assign
+:math:`x_i := c_1 x_i + c_2 y_i` from entry values exactly for
+:math:`start \le i < end`, leaving every other target coordinate unchanged.
+Empty windows shall preserve the complete vector. Storage pairing and
+optimized scalar cases shall not change that result.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   void Dense_Row::linear_combine(const Dense_Row& y,
+     Coefficient_traits::const_reference c1, Coefficient_traits::const_reference c2, dimension_type start, dimension_type end);
+   void Sparse_Row::linear_combine(const Sparse_Row& y,
+     Coefficient_traits::const_reference c1, Coefficient_traits::const_reference c2, dimension_type start, dimension_type end);
+   void linear_combine(Dense_Row& x, const Dense_Row& y,
+     Coefficient_traits::const_reference c1, Coefficient_traits::const_reference c2, dimension_type start, dimension_type end);
+   void linear_combine(Dense_Row& x, const Sparse_Row& y,
+     Coefficient_traits::const_reference c1, Coefficient_traits::const_reference c2, dimension_type start, dimension_type end);
+   void linear_combine(Sparse_Row& x, const Dense_Row& y,
+     Coefficient_traits::const_reference c1, Coefficient_traits::const_reference c2, dimension_type start, dimension_type end);
+   void linear_combine(Sparse_Row& x, const Sparse_Row& y,
+     Coefficient_traits::const_reference c1, Coefficient_traits::const_reference c2, dimension_type start, dimension_type end);
+<<<
+RATIONALE: >>>
+Range updates are reusable storage operations whose prefix and suffix are independently meaningful.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare all windows of small literal vectors for all four storage pairings and scalar cases; include empty windows, cancellation, boundary stored entries and distinct outer tails.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000001
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000300
+TITLE: Row equality compares complete logical vectors
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Equality shall return true exactly when logical sizes and all corresponding
+coefficient values agree. Dense/sparse pairing, allocation capacity and
+explicit versus implicit sparse zeroes shall not affect equality. Inequality
+shall be its Boolean negation. Equality shall preserve both operands and
+shall not equate rows merely because one has additional trailing zeroes.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   bool operator==(const Dense_Row& x, const Dense_Row& y);
+   bool operator!=(const Dense_Row& x, const Dense_Row& y);
+   bool operator==(const Dense_Row& x, const Sparse_Row& y);
+   bool operator!=(const Dense_Row& x, const Sparse_Row& y);
+   bool operator==(const Sparse_Row& x, const Dense_Row& y);
+   bool operator!=(const Sparse_Row& x, const Dense_Row& y);
+   bool operator==(const Sparse_Row& x, const Sparse_Row& y);
+   bool operator!=(const Sparse_Row& x, const Sparse_Row& y);
+<<<
+RATIONALE: >>>
+Raw vector equality includes its extent while excluding representation details.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check all storage pairings, explicit zeroes, changed entries, extra zero extent, differing dense capacities, self comparison and empty rows.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000301
+TITLE: Dense-row ASCII export and reload
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``ascii_dump(s)`` shall emit the logical size followed by all coefficients in
+index order, using ``size n a0 ...`` syntax and a terminating newline.
+``ascii_load(s)`` shall accept a complete compatible representation with an
+admitted size and representable coefficients, replace size/values and return
+true. Size zero shall be admitted. A malformed keyword, missing size or
+missing/malformed coefficient shall return false; trailing input shall be
+left for subsequent parsing. No rollback shall be promised after failure;
+owned resources and surviving target destruction shall follow
+[LINK: PPL-SPEC-000281]. The zero-argument dump and print forms shall write
+this representation to the designated diagnostic stream.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   void Dense_Row::ascii_dump(std::ostream& s) const;
+   void Dense_Row::ascii_dump() const;
+   bool Dense_Row::ascii_load(std::istream& s);
+   void Dense_Row::print() const;
+<<<
+RATIONALE: >>>
+Raw-row reload must restore every logical coefficient, including explicit dense zeroes and extent.
+<<<
+VERIFICATION_CRITERIA: >>>
+Round-trip independent vectors and size zero through replacement targets; check exact format, malformed/truncated tokens, retry after failure and preserved trailing input.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``; ``tests/denserow1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000302
+TITLE: Sparse-row ASCII export, stored entries and validation
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Sparse ASCII export shall report logical size, stored-element count and
+ascending indexed coefficients, including explicitly stored zeroes, in
+``size n elements k [ i ]= a ...`` syntax with a terminating newline.
+Loading a complete compatible representation shall replace logical extent
+and stored entries and return true. Size zero with zero stored entries shall
+be valid. A malformed/missing keyword, count, index or coefficient, or an
+index outside the declared logical extent, shall report false rather than
+successful construction of an invalid row. Trailing input shall remain
+available. No rollback shall be promised on failure; target ownership shall
+follow [LINK: PPL-SPEC-000281]. Diagnostic dump/print forms shall use this
+reloadable representation.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   void Sparse_Row::ascii_dump(std::ostream& s) const;
+   void Sparse_Row::ascii_dump() const;
+   bool Sparse_Row::ascii_load(std::istream& s);
+   void Sparse_Row::print() const;
+<<<
+RATIONALE: >>>
+A sparse loader must preserve both extent and indexed coefficient associations without admitting keys outside the vector.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check round-trip stored zeroes, holes, count/size zero, exact syntax, malformed and truncated fields, out-of-extent keys, failure retry and trailing input.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``; ``tests/sparserow1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000303
+TITLE: Row invariants and memory-accounting queries
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``OK()`` shall report satisfaction of row structural invariants without
+changing values. Dense invariants shall include ``size <= capacity <= max_size()``
+and backing-storage consistency; ``OK(n)`` shall additionally compare logical
+size with ``n``. Sparse invariants shall require every stored index below
+logical size; its compatibility ``OK(capacity)`` shall ignore that argument.
+
+Memory queries shall return nonnegative accounting estimates without changing
+values. For both row types, total shall equal ``sizeof(row) + external``.
+Dense external accounting shall include actual reserved coefficient slots and
+external storage owned by live coefficients. Sparse external accounting shall
+follow its coefficient tree. Compatibility capacity arguments shall not change
+the reported current storage; neither query shall promise exact allocator
+bookkeeping or available memory.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   bool Dense_Row::OK() const;
+   bool Dense_Row::OK(dimension_type n) const;
+   memory_size_type Dense_Row::external_memory_in_bytes() const;
+   memory_size_type Dense_Row::external_memory_in_bytes(dimension_type capacity) const;
+   memory_size_type Dense_Row::total_memory_in_bytes() const;
+   memory_size_type Dense_Row::total_memory_in_bytes(dimension_type capacity) const;
+
+   bool Sparse_Row::OK() const;
+   bool Sparse_Row::OK(dimension_type n) const;
+   memory_size_type Sparse_Row::external_memory_in_bytes() const;
+   memory_size_type Sparse_Row::external_memory_in_bytes(dimension_type capacity) const;
+   memory_size_type Sparse_Row::total_memory_in_bytes() const;
+   memory_size_type Sparse_Row::total_memory_in_bytes(dimension_type capacity) const;
+<<<
+RATIONALE: >>>
+Current storage accounting and structural validity are observable checks rather than estimates of future allocation success.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check accounting identities for empty/reserved/populated rows and coefficient limbs, ignored compatibility capacity, matching dense size checks and unchanged values through const queries.
+<<<
+SOURCE: >>>
+``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
+``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
+``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
+``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
+``tests/rowstoragespec1.cc``; ``tests/denserow1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000144
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

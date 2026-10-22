@@ -29,6 +29,8 @@ namespace Parma_Polyhedra_Library {
 
 namespace Checked {
 
+/*! @satisfies PPL-SPEC-000264 Adjusts a finite floating-point integer bound
+    from an upward integral approximation to the requested direction. */
 template <typename Policy>
 inline Result
 round_lt_mpz(mpz_class& to, Rounding_Dir dir) {
@@ -39,6 +41,8 @@ round_lt_mpz(mpz_class& to, Rounding_Dir dir) {
   return V_LT;
 }
 
+/*! @satisfies PPL-SPEC-000264 Adjusts a finite floating-point integer bound
+    from a downward integral approximation to the requested direction. */
 template <typename Policy>
 inline Result
 round_gt_mpz(mpz_class& to, Rounding_Dir dir) {
@@ -242,6 +246,8 @@ PPL_SPECIALIZE_ASSIGN(assign_exact, mpz_class, unsigned short)
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpz_class, unsigned int)
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpz_class, unsigned long)
 
+/*! @satisfies PPL-SPEC-000261 Embeds signed long long values in unbounded
+    integer storage without a narrower intermediate coefficient value. */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 assign_mpz_signed_int(mpz_class& to, const From from, Rounding_Dir) {
@@ -265,6 +271,8 @@ assign_mpz_signed_int(mpz_class& to, const From from, Rounding_Dir) {
 
 PPL_SPECIALIZE_ASSIGN(assign_mpz_signed_int, mpz_class, signed long long)
 
+/*! @satisfies PPL-SPEC-000261 Embeds unsigned long long values in unbounded
+    integer storage without a narrower intermediate coefficient value. */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 assign_mpz_unsigned_int(mpz_class& to, const From from, Rounding_Dir) {
@@ -279,6 +287,9 @@ assign_mpz_unsigned_int(mpz_class& to, const From from, Rounding_Dir) {
 
 PPL_SPECIALIZE_ASSIGN(assign_mpz_unsigned_int, mpz_class, unsigned long long)
 
+/*! @satisfies PPL-SPEC-000264 Computes finite float and double integer bounds.
+    @satisfies PPL-SPEC-000265 Converts finite float and double values using
+    delegated or exactness requests. */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 assign_mpz_float(mpz_class& to, const From from, Rounding_Dir dir) {
@@ -319,6 +330,10 @@ assign_mpz_float(mpz_class& to, const From from, Rounding_Dir dir) {
 PPL_SPECIALIZE_ASSIGN(assign_mpz_float, mpz_class, float)
 PPL_SPECIALIZE_ASSIGN(assign_mpz_float, mpz_class, double)
 
+/*! @satisfies PPL-SPEC-000264 Computes finite long-double integer bounds
+    through the exact rational source value.
+    @satisfies PPL-SPEC-000265 Converts finite long-double values using
+    delegated or exactness requests. */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 assign_mpz_long_double(mpz_class& to, const From& from, Rounding_Dir dir) {
@@ -339,6 +354,10 @@ assign_mpz_long_double(mpz_class& to, const From& from, Rounding_Dir dir) {
 
 PPL_SPECIALIZE_ASSIGN(assign_mpz_long_double, mpz_class, long double)
 
+/*! @satisfies PPL-SPEC-000262 Computes directed canonical rational integer
+    bounds with weak or strict result relations.
+    @satisfies PPL-SPEC-000263 Converts canonical rationals using delegated
+    or exactness requests. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 assign_mpz_mpq(mpz_class& to, const mpq_class& from, Rounding_Dir dir) {

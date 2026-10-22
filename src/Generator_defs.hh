@@ -90,13 +90,17 @@ int compare(const Generator& x, const Generator& y);
 namespace IO_Operators {
 
 //! Output operator.
-/*! \relates Parma_Polyhedra_Library::Generator */
+/*! \relates Parma_Polyhedra_Library::Generator
+  @satisfies PPL-SPEC-000193
+*/
 std::ostream& operator<<(std::ostream& s, const Generator& g);
 
 } // namespace IO_Operators
 
 //! Swaps \p x with \p y.
-/*! \relates Generator */
+/*! \relates Generator
+  @satisfies PPL-SPEC-000185
+*/
 void swap(Generator& x, Generator& y);
 
 } // namespace Parma_Polyhedra_Library
@@ -126,8 +130,8 @@ void swap(Generator& x, Generator& y);
   \f$P\f$ even points of \f$\cP\f$ that are <EM>not</EM> vertices
   of \f$\cP\f$.
   This situation is even more frequent when working with NNC polyhedra
-  and it is the reason why we prefer to use the word `point'
-  where other libraries use the word `vertex'.
+  and it is the reason why we prefer to use the word \c point
+  where other libraries use the word \c vertex.
 
   \par How to build a generator.
   Each type of generator is built by applying the corresponding
@@ -279,6 +283,8 @@ void swap(Generator& x, Generator& y);
   When working with (closure) points, be careful not to confuse
   the notion of <EM>coefficient</EM> with the notion of <EM>coordinate</EM>:
   these are equivalent only when the divisor of the (closure) point is 1.
+
+  @satisfies PPL-SPEC-000181
 */
 class Parma_Polyhedra_Library::Generator {
 public:
@@ -296,6 +302,8 @@ public:
     \exception std::invalid_argument
     Thrown if the homogeneous part of \p e represents the origin of
     the vector space.
+
+    @satisfies PPL-SPEC-000182
   */
   static Generator line(const Linear_Expression& e,
                         Representation r = default_representation);
@@ -305,6 +313,8 @@ public:
     \exception std::invalid_argument
     Thrown if the homogeneous part of \p e represents the origin of
     the vector space.
+
+    @satisfies PPL-SPEC-000182
   */
   static Generator ray(const Linear_Expression& e,
                        Representation r = default_representation);
@@ -316,6 +326,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p d is zero.
+
+    @satisfies PPL-SPEC-000183
   */
   static Generator point(const Linear_Expression& e
                          = Linear_Expression::zero(),
@@ -324,13 +336,16 @@ public:
                          Representation r = default_representation);
 
   //! Returns the origin.
+  /*! @satisfies PPL-SPEC-000183 */
   static Generator point(Representation r);
 
   //! Returns the point at \p e.
+  /*! @satisfies PPL-SPEC-000183 */
   static Generator point(const Linear_Expression& e,
                          Representation r);
 
   //! Constructs the point at the origin.
+  /*! @satisfies PPL-SPEC-000184 */
   explicit Generator(Representation r = default_representation);
 
   //! Returns the closure point at \p e / \p d.
@@ -340,6 +355,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p d is zero.
+
+    @satisfies PPL-SPEC-000183
   */
   static Generator
   closure_point(const Linear_Expression& e = Linear_Expression::zero(),
@@ -347,50 +364,64 @@ public:
                 Representation r = default_representation);
 
   //! Returns the closure point at the origin.
+  /*! @satisfies PPL-SPEC-000183 */
   static Generator
   closure_point(Representation r);
 
   //! Returns the closure point at \p e.
+  /*! @satisfies PPL-SPEC-000183 */
   static Generator
   closure_point(const Linear_Expression& e, Representation r);
 
   //! Ordinary copy constructor.
   //! The representation of the new Generator will be the same as g.
+  /*! @satisfies PPL-SPEC-000185 */
   Generator(const Generator& g);
 
   //! Copy constructor with given representation.
+  /*! @satisfies PPL-SPEC-000185 */
   Generator(const Generator& g, Representation r);
 
   //! Copy constructor with given space dimension.
   //! The representation of the new Generator will be the same as g.
+  /*! @satisfies PPL-SPEC-000187 */
   Generator(const Generator& g, dimension_type space_dim);
 
   //! Copy constructor with given representation and space dimension.
+  /*! @satisfies PPL-SPEC-000187 */
   Generator(const Generator& g, dimension_type space_dim, Representation r);
 
   //! Destructor.
+  /*! @satisfies PPL-SPEC-000185 */
   ~Generator();
 
   //! Assignment operator.
+  /*! @satisfies PPL-SPEC-000185 */
   Generator& operator=(const Generator& g);
 
   //! Returns the current representation of *this.
+  /*! @satisfies PPL-SPEC-000186 */
   Representation representation() const;
 
   //! Converts *this to the specified representation.
+  /*! @satisfies PPL-SPEC-000186 */
   void set_representation(Representation r);
 
   //! Returns the maximum space dimension a Generator can handle.
+  /*! @satisfies PPL-SPEC-000187 */
   static dimension_type max_space_dimension();
 
   //! Returns the dimension of the vector space enclosing \p *this.
+  /*! @satisfies PPL-SPEC-000187 */
   dimension_type space_dimension() const;
 
   //! Sets the dimension of the vector space enclosing \p *this to
   //! \p space_dim .
+  /*! @satisfies PPL-SPEC-000187 */
   void set_space_dimension(dimension_type space_dim);
 
   //! Swaps the coefficients of the variables \p v1 and \p v2 .
+  /*! @satisfies PPL-SPEC-000188 */
   void swap_space_dimensions(Variable v1, Variable v2);
 
   //! Removes all the specified dimensions from the generator.
@@ -402,6 +433,8 @@ public:
     If all dimensions with nonzero coefficients are removed from a ray or a
     line, it is changed into a point and this method returns \p false .
     Otherwise, it returns \p true .
+
+    @satisfies PPL-SPEC-000189
   */
   bool remove_space_dimensions(const Variables_Set& vars);
 
@@ -416,11 +449,14 @@ public:
     For example, the permutation
     \f$ \{ x_1 \mapsto x_2, x_2 \mapsto x_3, x_3 \mapsto x_1 \}\f$ can be
     represented by the vector containing \f$ x_1, x_2, x_3 \f$.
+
+    @satisfies PPL-SPEC-000188
   */
   void permute_space_dimensions(const std::vector<Variable>& cycle);
 
   //! Shift by \p n positions the coefficients of variables, starting from
   //! the coefficient of \p v. This increases the space dimension by \p n.
+  /*! @satisfies PPL-SPEC-000188 */
   void shift_space_dimensions(Variable v, dimension_type n);
 
   //! The generator type.
@@ -436,23 +472,29 @@ public:
   };
 
   //! Returns the generator type of \p *this.
+  /*! @satisfies PPL-SPEC-000190 */
   Type type() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is a line.
+  /*! @satisfies PPL-SPEC-000190 */
   bool is_line() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is a ray.
+  /*! @satisfies PPL-SPEC-000190 */
   bool is_ray() const;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! Returns <CODE>true</CODE> if and only if \p *this is a line or a ray.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+  /*! @satisfies PPL-SPEC-000190 */
   bool is_line_or_ray() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is a point.
+  /*! @satisfies PPL-SPEC-000190 */
   bool is_point() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is a closure point.
+  /*! @satisfies PPL-SPEC-000190 */
   bool is_closure_point() const;
 
   //! Returns the coefficient of \p v in \p *this.
@@ -460,6 +502,8 @@ public:
     \exception std::invalid_argument
     Thrown if the index of \p v is greater than or equal to the
     space dimension of \p *this.
+
+    @satisfies PPL-SPEC-000190
   */
   Coefficient_traits::const_reference coefficient(Variable v) const;
 
@@ -467,6 +511,8 @@ public:
   /*!
     \exception std::invalid_argument
     Thrown if \p *this is neither a point nor a closure point.
+
+    @satisfies PPL-SPEC-000190
   */
   Coefficient_traits::const_reference divisor() const;
 
@@ -477,21 +523,27 @@ public:
   static void finalize();
 
   //! Returns the origin of the zero-dimensional space \f$\Rset^0\f$.
+  /*! @satisfies PPL-SPEC-000184 */
   static const Generator& zero_dim_point();
 
   /*! \brief
     Returns, as a closure point,
     the origin of the zero-dimensional space \f$\Rset^0\f$.
+
+    @satisfies PPL-SPEC-000184
   */
   static const Generator& zero_dim_closure_point();
 
   /*! \brief
     Returns a lower bound to the total size in bytes of the memory
     occupied by \p *this.
+
+    @satisfies PPL-SPEC-000194
   */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*! @satisfies PPL-SPEC-000194 */
   memory_size_type external_memory_in_bytes() const;
 
   /*! \brief
@@ -499,35 +551,54 @@ public:
     are equivalent generators.
 
     Generators having different space dimensions are not equivalent.
+
+    @satisfies PPL-SPEC-000191
   */
   bool is_equivalent_to(const Generator& y) const;
 
   //! Returns <CODE>true</CODE> if \p *this is identical to \p y.
   /*!
-    This is faster than is_equivalent_to(), but it may return `false' even
+    This is faster than is_equivalent_to(), but it may return \c false even
     for equivalent generators.
+
+    @satisfies PPL-SPEC-000191
   */
   bool is_equal_to(const Generator& y) const;
 
   //! Checks if all the invariants are satisfied.
+  /*! @satisfies PPL-SPEC-000194 */
   bool OK() const;
 
   PPL_OUTPUT_DECLARATIONS
+
+  /*! @fn void Generator::ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-000192 Writes the reloadable representation.
+  */
+  /*! @fn void Generator::ascii_dump() const
+      @satisfies PPL-SPEC-000192 Writes the reloadable form to standard error.
+  */
+  /*! @fn void Generator::print() const
+      @satisfies PPL-SPEC-000193 Displays the generator.
+  */
 
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+
+    @satisfies PPL-SPEC-000192
   */
   bool ascii_load(std::istream& s);
 
   //! Swaps \p *this with \p y.
+  /*! @satisfies PPL-SPEC-000185 */
   void m_swap(Generator& y);
 
   //! The type of the (adapted) internal expression.
   typedef Expression_Hide_Last<Expression_Hide_Inhomo<Linear_Expression> >
   expr_type;
   //! Partial read access to the (adapted) internal expression.
+  /*! @satisfies PPL-SPEC-000190 */
   expr_type expression() const;
 
 private:
@@ -728,7 +799,7 @@ private:
   // Keep that algebra internal instead of exposing partially normalized
   // generator mutation through the public interface.
   friend class Parma_Polyhedra_Library::Polyhedron;
-  // This is for access to Linear_Expression in `insert'.
+  // This is for access to Linear_Expression in \c insert.
   friend class Parma_Polyhedra_Library::Grid_Generator_System;
   friend class Parma_Polyhedra_Library::MIP_Problem;
   friend class Parma_Polyhedra_Library::Grid;
@@ -745,12 +816,16 @@ private:
 namespace Parma_Polyhedra_Library {
 
 //! Shorthand for Generator::line(const Linear_Expression& e, Representation r).
-/*! \relates Generator */
+/*! \relates Generator
+  @satisfies PPL-SPEC-000182
+*/
 Generator line(const Linear_Expression& e,
                Representation r = Generator::default_representation);
 
 //! Shorthand for Generator::ray(const Linear_Expression& e, Representation r).
-/*! \relates Generator */
+/*! \relates Generator
+  @satisfies PPL-SPEC-000182
+*/
 Generator ray(const Linear_Expression& e,
               Representation r = Generator::default_representation);
 
@@ -759,6 +834,8 @@ Generator ray(const Linear_Expression& e,
   Generator::point(const Linear_Expression& e, Coefficient_traits::const_reference d, Representation r).
 
   \relates Generator
+
+  @satisfies PPL-SPEC-000183
 */
 Generator
 point(const Linear_Expression& e = Linear_Expression::zero(),
@@ -766,7 +843,9 @@ point(const Linear_Expression& e = Linear_Expression::zero(),
       Representation r = Generator::default_representation);
 
 //! Shorthand for Generator::point(Representation r).
-/*! \relates Generator */
+/*! \relates Generator
+  @satisfies PPL-SPEC-000183
+*/
 Generator
 point(Representation r);
 
@@ -775,6 +854,8 @@ point(Representation r);
   Generator::point(const Linear_Expression& e, Representation r).
 
   \relates Generator
+
+  @satisfies PPL-SPEC-000183
 */
 Generator
 point(const Linear_Expression& e, Representation r);
@@ -784,6 +865,8 @@ point(const Linear_Expression& e, Representation r);
   Generator::closure_point(const Linear_Expression& e, Coefficient_traits::const_reference d, Representation r).
 
   \relates Generator
+
+  @satisfies PPL-SPEC-000183
 */
 Generator
 closure_point(const Linear_Expression& e = Linear_Expression::zero(),
@@ -791,7 +874,9 @@ closure_point(const Linear_Expression& e = Linear_Expression::zero(),
               Representation r = Generator::default_representation);
 
 //! Shorthand for Generator::closure_point(Representation r).
-/*! \relates Generator */
+/*! \relates Generator
+  @satisfies PPL-SPEC-000183
+*/
 Generator
 closure_point(Representation r);
 
@@ -800,16 +885,22 @@ closure_point(Representation r);
   Generator::closure_point(const Linear_Expression& e, Representation r).
 
   \relates Generator
+
+  @satisfies PPL-SPEC-000183
 */
 Generator
 closure_point(const Linear_Expression& e, Representation r);
 
 //! Returns <CODE>true</CODE> if and only if \p x is equivalent to \p y.
-/*! \relates Generator */
+/*! \relates Generator
+  @satisfies PPL-SPEC-000191
+*/
 bool operator==(const Generator& x, const Generator& y);
 
 //! Returns <CODE>true</CODE> if and only if \p x is not equivalent to \p y.
-/*! \relates Generator */
+/*! \relates Generator
+  @satisfies PPL-SPEC-000191
+*/
 bool operator!=(const Generator& x, const Generator& y);
 
 //! Computes the rectilinear (or Manhattan) distance between \p x and \p y.
@@ -1013,7 +1104,9 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 namespace IO_Operators {
 
 //! Output operator.
-/*! \relates Parma_Polyhedra_Library::Generator */
+/*! \relates Parma_Polyhedra_Library::Generator
+  @satisfies PPL-SPEC-000193
+*/
 std::ostream& operator<<(std::ostream& s, const Generator::Type& t);
 
 } // namespace IO_Operators

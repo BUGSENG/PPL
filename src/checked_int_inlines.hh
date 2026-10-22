@@ -555,6 +555,10 @@ PPL_ASSIGN2_SIGNED_UNSIGNED(signed long, unsigned long)
 PPL_ASSIGN2_SIGNED_UNSIGNED(signed long, unsigned long long)
 PPL_ASSIGN2_SIGNED_UNSIGNED(signed long long, unsigned long long)
 
+/*! @satisfies PPL-SPEC-000241 Converts configured finite native floating sources to integral storage.
+    @satisfies PPL-SPEC-000242 Converts a finite native source to its directed integral bound.
+    @satisfies PPL-SPEC-000243 Handles delegated and exactness requests for native floating conversion.
+    @satisfies PPL-SPEC-000244 Reports native floating-to-integral range outcomes before narrowing. */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_int_float(To& to, const From from, Rounding_Dir dir) {

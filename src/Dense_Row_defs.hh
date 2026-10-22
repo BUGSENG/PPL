@@ -37,20 +37,24 @@ site: http://bugseng.com/products/ppl/ . */
 //! A finite sequence of coefficients.
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000281 */
 class Parma_Polyhedra_Library::Dense_Row {
 public:
   class iterator;
   class const_iterator;
 
   //! Constructs an empty row.
+  /*! @satisfies PPL-SPEC-000282 */
   Dense_Row();
 
+  /*! @satisfies PPL-SPEC-000284 */
   explicit Dense_Row(const Sparse_Row& row);
 
   //! Tight constructor: resizing may require reallocation.
   /*!
     Constructs a row with size and capacity \p sz.
   */
+  /*! @satisfies PPL-SPEC-000282 */
   Dense_Row(dimension_type sz);
 
   //! Sizing constructor with capacity.
@@ -64,9 +68,11 @@ public:
     The row that is constructed has storage for \p capacity elements,
     \p sz of which are default-constructed now.
   */
+  /*! @satisfies PPL-SPEC-000282 */
   Dense_Row(dimension_type sz, dimension_type capacity);
 
   //! Ordinary copy constructor.
+  /*! @satisfies PPL-SPEC-000284 */
   Dense_Row(const Dense_Row& y);
 
   //! Copy constructor with specified capacity.
@@ -74,39 +80,49 @@ public:
     It is assumed that \p capacity is greater than or equal to
     the size of \p y.
   */
+  /*! @satisfies PPL-SPEC-000284 */
   Dense_Row(const Dense_Row& y, dimension_type capacity);
 
   //! Copy constructor with specified size and capacity.
   /*!
     It is assumed that \p sz is less than or equal to \p capacity.
   */
+  /*! @satisfies PPL-SPEC-000284 */
   Dense_Row(const Dense_Row& y, dimension_type sz, dimension_type capacity);
 
   //! Copy constructor with specified size and capacity from a Sparse_Row.
   /*!
     It is assumed that \p sz is less than or equal to \p capacity.
   */
+  /*! @satisfies PPL-SPEC-000284 */
   Dense_Row(const Sparse_Row& y, dimension_type sz, dimension_type capacity);
 
   //! Destructor.
+  /*! @satisfies PPL-SPEC-000285 */
   ~Dense_Row();
 
   //! Assignment operator.
+  /*! @satisfies PPL-SPEC-000285 */
   Dense_Row& operator=(const Dense_Row& y);
 
   //! Assignment operator.
+  /*! @satisfies PPL-SPEC-000285 */
   Dense_Row& operator=(const Sparse_Row& y);
 
   //! Swaps \p *this with \p y.
+  /*! @satisfies PPL-SPEC-000285 */
   void m_swap(Dense_Row& y);
 
   //! Resizes the row to \p sz.
+  /*! @satisfies PPL-SPEC-000286 */
   void resize(dimension_type sz);
 
   //! Resizes the row to \p sz, with capacity \p capacity.
+  /*! @satisfies PPL-SPEC-000286 */
   void resize(dimension_type sz, dimension_type capacity);
 
   //! Resets all the elements of this row.
+  /*! @satisfies PPL-SPEC-000293 */
   void clear();
 
   //! Adds \p n zeroes before index \p i.
@@ -122,6 +138,7 @@ public:
 
     Existing iterators are invalidated.
   */
+  /*! @satisfies PPL-SPEC-000294 */
   void add_zeroes_and_shift(dimension_type n, dimension_type i);
 
   //! Removes the element at index \p i and shifts later elements to the left.
@@ -131,6 +148,7 @@ public:
     The existing coefficient storage is reused.
     Existing iterators are invalidated.
   */
+  /*! @satisfies PPL-SPEC-000294 */
   void delete_element_and_shift(dimension_type i);
 
   //! Expands the row to size \p new_size.
@@ -140,6 +158,7 @@ public:
     It is assumed that \p new_size is between the current size
     and capacity of the row.
   */
+  /*! @satisfies PPL-SPEC-000286 */
   void expand_within_capacity(dimension_type new_size);
 
   //! Shrinks the row by erasing elements at the end.
@@ -148,20 +167,25 @@ public:
     from position \p new_size to the end.
     It is assumed that \p new_size is not greater than the current size.
   */
+  /*! @satisfies PPL-SPEC-000286 */
   void shrink(dimension_type new_size);
 
   //! Returns the size() of the largest possible Dense_Row.
+  /*! @satisfies PPL-SPEC-000282 */
   static dimension_type max_size();
 
   //! Gives the number of coefficients currently in use.
+  /*! @satisfies PPL-SPEC-000282 */
   dimension_type size() const;
 
   //! \name Subscript operators
   //@{
   //! Returns a reference to the element of the row indexed by \p k.
+  /*! @satisfies PPL-SPEC-000288 */
   Coefficient& operator[](dimension_type k);
 
   //! Returns a constant reference to the element of the row indexed by \p k.
+  /*! @satisfies PPL-SPEC-000288 */
   Coefficient_traits::const_reference operator[](dimension_type k) const;
   //@} // Subscript operators
 
@@ -170,73 +194,96 @@ public:
     Computes the Greatest Common Divisor (GCD) among the elements of
     the row and normalizes them by the GCD itself.
   */
+  /*! @satisfies PPL-SPEC-000296 */
   void normalize();
 
   //! Swaps the i-th element with the j-th element.
   //! Provided for compatibility with Sparse_Row
+  /*! @satisfies PPL-SPEC-000295 */
   void swap_coefficients(dimension_type i, dimension_type j);
 
   //! Swaps the element pointed to by i with the element pointed to by j.
   //! Provided for compatibility with Sparse_Row
+  /*! @satisfies PPL-SPEC-000295 */
   void swap_coefficients(iterator i, iterator j);
 
+  /*! @satisfies PPL-SPEC-000289 */
   iterator begin();
+  /*! @satisfies PPL-SPEC-000289 */
   const_iterator begin() const;
 
+  /*! @satisfies PPL-SPEC-000289 */
   iterator end();
+  /*! @satisfies PPL-SPEC-000289 */
   const_iterator end() const;
 
   //! Resets the i-th element to 0.
   //! Provided for compatibility with Sparse_Row
+  /*! @satisfies PPL-SPEC-000293 */
   void reset(dimension_type i);
 
   //! Resets the elements [first,last) to 0.
   //! Provided for compatibility with Sparse_Row
+  /*! @satisfies PPL-SPEC-000293 */
   void reset(dimension_type first, dimension_type last);
 
   //! Resets the element pointed to by itr to 0.
   //! Provided for compatibility with Sparse_Row.
+  /*! @satisfies PPL-SPEC-000293 */
   iterator reset(iterator itr);
 
   //! Gets the i-th element.
   //! Provided for compatibility with Sparse_Row.
+  /*! @satisfies PPL-SPEC-000288 */
   Coefficient_traits::const_reference get(dimension_type i) const;
 
   //! Provided for compatibility with Sparse_Row.
+  /*! @satisfies PPL-SPEC-000291 */
   iterator find(dimension_type i);
 
   //! Provided for compatibility with Sparse_Row.
+  /*! @satisfies PPL-SPEC-000291 */
   const_iterator find(dimension_type i) const;
 
   //! Provided for compatibility with Sparse_Row.
+  /*! @satisfies PPL-SPEC-000291 */
   iterator find(iterator itr, dimension_type i);
 
   //! Provided for compatibility with Sparse_Row.
+  /*! @satisfies PPL-SPEC-000291 */
   const_iterator find(const_iterator itr, dimension_type i) const;
 
   //! Provided for compatibility with Sparse_Row.
+  /*! @satisfies PPL-SPEC-000291 */
   iterator lower_bound(dimension_type i);
 
   //! Provided for compatibility with Sparse_Row.
+  /*! @satisfies PPL-SPEC-000291 */
   const_iterator lower_bound(dimension_type i) const;
 
   //! Provided for compatibility with Sparse_Row.
+  /*! @satisfies PPL-SPEC-000291 */
   iterator lower_bound(iterator itr, dimension_type i);
 
   //! Provided for compatibility with Sparse_Row.
+  /*! @satisfies PPL-SPEC-000291 */
   const_iterator lower_bound(const_iterator itr, dimension_type i) const;
 
   //! Provided for compatibility with Sparse_Row.
+  /*! @satisfies PPL-SPEC-000292 */
   iterator insert(dimension_type i, Coefficient_traits::const_reference x);
 
   //! Provided for compatibility with Sparse_Row.
+  /*! @satisfies PPL-SPEC-000292 */
   iterator insert(dimension_type i);
 
   //! Provided for compatibility with Sparse_Row.
+  /*! @satisfies PPL-SPEC-000292 */
   iterator insert(iterator itr, dimension_type i,
                        Coefficient_traits::const_reference x);
 
   //! Provided for compatibility with Sparse_Row.
+  /*! @satisfies PPL-SPEC-000292 */
   iterator insert(iterator itr, dimension_type i);
 
   //! Calls g(x[i],y[i]), for each i.
@@ -262,6 +309,7 @@ public:
     \see combine_needs_second
     \see combine
   */
+  /*! @satisfies PPL-SPEC-000297 */
   template <typename Func1, typename Func2>
   void combine_needs_first(const Dense_Row& y,
                            const Func1& f, const Func2& g);
@@ -290,6 +338,7 @@ public:
     \see combine_needs_first
     \see combine
   */
+  /*! @satisfies PPL-SPEC-000297 */
   template <typename Func1, typename Func2>
   void combine_needs_second(const Dense_Row& y,
                             const Func1& g, const Func2& h);
@@ -322,6 +371,7 @@ public:
     \see combine_needs_first
     \see combine_needs_second
   */
+  /*! @satisfies PPL-SPEC-000297 */
   template <typename Func1, typename Func2, typename Func3>
   void combine(const Dense_Row& y,
                const Func1& f, const Func2& g, const Func3& h);
@@ -346,6 +396,7 @@ public:
     \see combine_needs_second
     \see combine
   */
+  /*! @satisfies PPL-SPEC-000298 */
   void linear_combine(const Dense_Row& y,
                       Coefficient_traits::const_reference coeff1,
                       Coefficient_traits::const_reference coeff2);
@@ -358,6 +409,7 @@ public:
 
     coeff1 and coeff2 must not be 0.
   */
+  /*! @satisfies PPL-SPEC-000299 */
   void linear_combine(const Dense_Row& y,
                       Coefficient_traits::const_reference c1,
                       Coefficient_traits::const_reference c2,
@@ -365,44 +417,63 @@ public:
 
   PPL_OUTPUT_DECLARATIONS
 
+  /*! @fn void Dense_Row::ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-000301 Writes the reloadable coefficient row.
+  */
+
+  /*! @fn void Dense_Row::ascii_dump() const
+      @satisfies PPL-SPEC-000301 Writes the reloadable row to standard error.
+  */
+
+  /*! @fn void Dense_Row::print() const
+      @satisfies PPL-SPEC-000301 Writes the ASCII row representation.
+  */
+
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
   */
+  /*! @satisfies PPL-SPEC-000301 */
   bool ascii_load(std::istream& s);
 
   /*! \brief
     Returns a lower bound to the total size in bytes of the memory
     occupied by \p *this.
   */
+  /*! @satisfies PPL-SPEC-000303 */
   memory_size_type total_memory_in_bytes() const;
 
   /*! \brief
     Returns a lower bound to the size in bytes of the memory
     managed by \p *this.
   */
+  /*! @satisfies PPL-SPEC-000303 */
   memory_size_type external_memory_in_bytes() const;
 
   /*! \brief
     Returns the total size in bytes of the memory occupied by \p *this,
     provided the capacity of \p *this is given by \p capacity.
   */
+  /*! @satisfies PPL-SPEC-000303 */
   memory_size_type total_memory_in_bytes(dimension_type capacity) const;
 
   /*! \brief
     Returns the size in bytes of the memory managed by \p *this,
     provided the capacity of \p *this is given by \p capacity.
   */
+  /*! @satisfies PPL-SPEC-000303 */
   memory_size_type external_memory_in_bytes(dimension_type capacity) const;
 
   //! Checks if all the invariants are satisfied.
+  /*! @satisfies PPL-SPEC-000303 */
   bool OK() const;
 
   /*! \brief
     Checks if all the invariants are satisfied and that the actual
     size matches the value provided as argument.
   */
+  /*! @satisfies PPL-SPEC-000303 */
   bool OK(dimension_type row_size) const;
 
 private:
@@ -436,6 +507,7 @@ private:
   dimension_type capacity() const;
 };
 
+/*! @satisfies PPL-SPEC-000289 */
 class Parma_Polyhedra_Library::Dense_Row::iterator {
 public:
 
@@ -445,10 +517,14 @@ public:
   typedef value_type* pointer;
   typedef value_type& reference;
 
+  /*! @satisfies PPL-SPEC-000289 */
   iterator();
+  /*! @satisfies PPL-SPEC-000289 */
   iterator(Dense_Row& r, dimension_type i);
 
+  /*! @satisfies PPL-SPEC-000289 */
   Coefficient& operator*();
+  /*! @satisfies PPL-SPEC-000289 */
   Coefficient_traits::const_reference operator*() const;
 
   //! Returns the index of the element pointed to by \c *this.
@@ -458,19 +534,28 @@ public:
 
     \returns the index of the element pointed to by \c *this.
   */
+  /*! @satisfies PPL-SPEC-000289 */
   dimension_type index() const;
 
+  /*! @satisfies PPL-SPEC-000289 */
   iterator& operator++();
+  /*! @satisfies PPL-SPEC-000289 */
   iterator operator++(int);
 
+  /*! @satisfies PPL-SPEC-000289 */
   iterator& operator--();
+  /*! @satisfies PPL-SPEC-000289 */
   iterator operator--(int);
 
+  /*! @satisfies PPL-SPEC-000289 */
   bool operator==(const iterator& x) const;
+  /*! @satisfies PPL-SPEC-000289 */
   bool operator!=(const iterator& x) const;
 
+  /*! @satisfies PPL-SPEC-000289 */
   operator const_iterator() const;
 
+  /*! @satisfies PPL-SPEC-000289 */
   bool OK() const;
 
 private:
@@ -478,6 +563,7 @@ private:
   dimension_type idx;
 };
 
+/*! @satisfies PPL-SPEC-000289 */
 class Parma_Polyhedra_Library::Dense_Row::const_iterator {
 public:
 
@@ -487,9 +573,12 @@ public:
   typedef value_type* pointer;
   typedef Coefficient_traits::const_reference reference;
 
+  /*! @satisfies PPL-SPEC-000289 */
   const_iterator();
+  /*! @satisfies PPL-SPEC-000289 */
   const_iterator(const Dense_Row& r, dimension_type i);
 
+  /*! @satisfies PPL-SPEC-000289 */
   Coefficient_traits::const_reference operator*() const;
 
   //! Returns the index of the element pointed to by \c *this.
@@ -499,17 +588,25 @@ public:
 
     \returns the index of the element pointed to by \c *this.
   */
+  /*! @satisfies PPL-SPEC-000289 */
   dimension_type index() const;
 
+  /*! @satisfies PPL-SPEC-000289 */
   const_iterator& operator++();
+  /*! @satisfies PPL-SPEC-000289 */
   const_iterator operator++(int);
 
+  /*! @satisfies PPL-SPEC-000289 */
   const_iterator& operator--();
+  /*! @satisfies PPL-SPEC-000289 */
   const_iterator operator--(int);
 
+  /*! @satisfies PPL-SPEC-000289 */
   bool operator==(const const_iterator& x) const;
+  /*! @satisfies PPL-SPEC-000289 */
   bool operator!=(const const_iterator& x) const;
 
+  /*! @satisfies PPL-SPEC-000289 */
   bool OK() const;
 
 private:
@@ -524,12 +621,14 @@ namespace Parma_Polyhedra_Library {
 //! Swaps \p x with \p y.
 /*! \relates Dense_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000285 */
 void swap(Dense_Row& x, Dense_Row& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Swaps objects referred by \p x and \p y.
 /*! \relates Dense_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000285 */
 void iter_swap(std::vector<Dense_Row>::iterator x,
                std::vector<Dense_Row>::iterator y);
 
@@ -537,17 +636,20 @@ void iter_swap(std::vector<Dense_Row>::iterator x,
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are equal.
 /*! \relates Dense_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000300 */
 bool operator==(const Dense_Row& x, const Dense_Row& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are different.
 /*! \relates Dense_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000300 */
 bool operator!=(const Dense_Row& x, const Dense_Row& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Dense_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000298 */
 void linear_combine(Dense_Row& x, const Dense_Row& y,
                     Coefficient_traits::const_reference coeff1,
                     Coefficient_traits::const_reference coeff2);
@@ -557,6 +659,7 @@ void linear_combine(Dense_Row& x, const Dense_Row& y,
 //! for each i in [start, end).
 /*! \relates Dense_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000299 */
 void linear_combine(Dense_Row& x, const Dense_Row& y,
                     Coefficient_traits::const_reference c1,
                     Coefficient_traits::const_reference c2,

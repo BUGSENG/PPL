@@ -31,11 +31,11 @@ value or result classification.
 Rational sources shall be finite canonical ``mpq_class`` objects: the
 denominator shall be positive, and numerator and denominator shall be
 coprime; zero shall be represented as ``0/1``. The destination shall be a live
-rational object. Distinct sources shall remain unchanged. The initialized-thread
-protocol of [LINK: PPL-SPEC-000033] and object synchronization of
-[LINK: PPL-SPEC-000042] shall apply. Available resources shall limit
-computation; no fixed coefficient-width bound shall be imposed on rational
-arithmetic itself.
+rational object. Distinct sources shall remain unchanged. Callers shall
+synchronize access overlapping modification of an argument object. No
+library initialization object, thread initialization or coefficient-constant
+stage shall be required. Available resources shall limit computation; no
+fixed coefficient-width bound shall be imposed on rational arithmetic itself.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; effective PPL template instantiations
@@ -77,12 +77,14 @@ UID: PPL-SPEC-000092
 TITLE: Exact rational assignment of finite native floating-point values
 STATUS: DRAFT
 COMPONENT: NUMERICS
-APPLICABILITY: IF_CPP, SCALAR_MPQ
+APPLICABILITY: IF_CPP, SCALAR_MPQ, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-For a finite source of type ``float``, ``double`` or ``long double``,
+For a finite source of type ``float``, ``double`` or ``long double`` whose
+corresponding ``PPL_SUPPORTED_FLOAT``, ``PPL_SUPPORTED_DOUBLE`` or
+``PPL_SUPPORTED_LONG_DOUBLE`` macro is nonzero,
 ``assign_r(to, from, dir)`` shall assign its exact mathematical value as a
 canonical rational and return ``V_EQ``. This shall include signed zero,
 subnormal values where supported, and the finite endpoints of the source
@@ -96,8 +98,7 @@ value or status. The current floating-point rounding direction shall not
 change the exact rational value. Nonfinite inputs and numeric policies for
 encoded special rationals shall be outside this finite-value contract.
 
-The destination shall be a live rational object. Initialization,
-synchronization and resource prerequisites shall follow
+The destination shall be a live rational object. Synchronization and resource prerequisites shall follow
 [LINK: PPL-SPEC-000091]. The floating-point source shall remain unchanged.
 <<<
 INTERFACE: >>>
@@ -157,7 +158,7 @@ The two sources may be the same object. The directions ``ROUND_DOWN``,
 ``ROUND_STRICT_RELATION`` flag, shall not change the exact value or status.
 A transparent rational policy shall not promise rejection of a zero divisor.
 
-Canonical operands, initialization, synchronization and resource
+Canonical operands, synchronization and resource
 prerequisites shall follow [LINK: PPL-SPEC-000091]. The destination shall be
 a live rational object and may be any source; the operation shall use every
 operand's entry value. Distinct sources shall remain unchanged.
@@ -225,7 +226,7 @@ shall not assert that this rounded integer equals the original source.
 with an optional ``ROUND_STRICT_RELATION`` flag, shall leave the specified
 operation result and status unchanged.
 
-Canonical operands, initialization, synchronization and resource
+Canonical operands, synchronization and resource
 prerequisites shall follow [LINK: PPL-SPEC-000091]. The destination shall be
 a live rational object and may be any source; the operation shall use every
 operand's entry value. Distinct sources shall remain unchanged.
@@ -292,10 +293,14 @@ The two sources may be the same object. The directions ``ROUND_DOWN``,
 remainder conventions or the returned exact status. A zero-divisor rejection
 guarantee shall not be inferred from this contract.
 
-Canonical operands, initialization, synchronization and resource
+Canonical operands, synchronization and resource
 prerequisites shall follow [LINK: PPL-SPEC-000091]. The destination shall be
 a live rational object and may be any source; the operation shall use every
 operand's entry value. Distinct sources shall remain unchanged.
+
+With a non-thread-safe build, calls to ``rem_assign_r`` shall not overlap
+PPL arithmetic in another thread. A thread-safe build shall provide
+independent temporary storage for each thread.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; effective PPL template instantiations
@@ -362,10 +367,14 @@ width. ``ROUND_DOWN``, ``ROUND_UP``, ``ROUND_IGNORE`` and
 ``ROUND_NOT_NEEDED``, with an optional ``ROUND_STRICT_RELATION`` flag,
 shall not change these exact results.
 
-Canonical operands, initialization, synchronization and resource
+Canonical operands, synchronization and resource
 prerequisites shall follow [LINK: PPL-SPEC-000091]. The destination shall be
 a live rational object and may be any source; the operation shall use every
 operand's entry value. Distinct sources shall remain unchanged.
+
+With a non-thread-safe build, calls to ``add_2exp_assign_r`` or
+``sub_2exp_assign_r`` shall not overlap PPL arithmetic in another thread. A
+thread-safe build shall provide independent temporary storage for each thread.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; effective PPL template instantiations
@@ -428,7 +437,7 @@ with an optional ``ROUND_STRICT_RELATION`` flag, shall not change the exact
 value or status. There shall be no bounded coefficient intermediate-range
 restriction on these rational operations.
 
-Canonical operands, initialization, synchronization and resource
+Canonical operands, synchronization and resource
 prerequisites shall follow [LINK: PPL-SPEC-000091]. The destination shall be
 a live rational object and may be any source; the operation shall use every
 operand's entry value. Distinct sources shall remain unchanged.
@@ -494,8 +503,11 @@ satisfy that range condition. Checked component overflow shall report
 ``std::overflow_error`` and retain the surviving-output guarantee of
 [LINK: PPL-SPEC-000045]; an earlier output assignment need not be rolled back.
 
-The initialized-thread and synchronization prerequisites of
-[LINK: PPL-SPEC-000033] and [LINK: PPL-SPEC-000042] shall apply. Available
+No library initialization object, thread initialization or coefficient-
+constant stage shall be required. Callers shall synchronize overlapping
+modifications of argument objects and serialize these temporary-storage
+operations across threads in a non-thread-safe build. A thread-safe build
+shall provide independent temporary storage for each thread. Available
 resources shall limit temporary rational storage.
 <<<
 INTERFACE: >>>
@@ -552,7 +564,7 @@ return ``bool`` and shall preserve the operands. They shall not give a
 finite rational value an infinity merely because an associated bounded
 coefficient profile cannot hold its numerator or denominator.
 
-Canonical inputs, initialization, synchronization and resource prerequisites
+Canonical inputs, synchronization and resource prerequisites
 shall follow [LINK: PPL-SPEC-000091].
 <<<
 INTERFACE: >>>
