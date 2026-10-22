@@ -38,6 +38,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! Checks dense rectangular ASCII round trips across zero extents.
+    @verifies PPL-SPEC-000374 Checks dense rectangular ASCII round trips across zero extents.
+*/
 bool
 randomized_dense_matrix_serialization_roundtrip() {
   Variable A(0);
@@ -76,6 +79,10 @@ randomized_dense_matrix_serialization_roundtrip() {
   return true;
 }
 
+/*! Checks sparse shape resize.
+    @verifies PPL-SPEC-000365 Checks sparse shape resize.
+    @verifies PPL-SPEC-000366 Checks appended zero row and column counts.
+*/
 bool
 sparse_matrix_resize_adds_zero_rows_and_columns() {
 
@@ -106,6 +113,9 @@ sparse_matrix_resize_adds_zero_rows_and_columns() {
   return true;
 }
 
+/*! Checks nonzero-index disjoint cycle orientation and column zero.
+    @verifies PPL-SPEC-000371 Checks nonzero-index disjoint cycle orientation and column zero.
+*/
 bool
 sparse_matrix_permutation_cycles() {
 
@@ -178,6 +188,9 @@ sparse_matrix_permutation_cycles() {
   return true;
 }
 
+/*! Checks exchanged owning shapes and values.
+    @verifies PPL-SPEC-000363 Checks exchanged owning shapes and values.
+*/
 bool
 sparse_matrix_swap_exchanges_dimensions_and_storage() {
   Matrix<Sparse_Row> large(2,5);
@@ -210,6 +223,9 @@ sparse_matrix_swap_exchanges_dimensions_and_storage() {
   return true;
 }
 
+/*! Checks forward/reverse row positions and borrowed values.
+    @verifies PPL-SPEC-000372 Checks forward/reverse row positions and borrowed values.
+*/
 bool
 sparse_matrix_iterators_visit_rows_in_order() {
 
@@ -261,6 +277,9 @@ sparse_matrix_iterators_visit_rows_in_order() {
   return true;
 }
 
+/*! Checks copying an external row without value dependence.
+    @verifies PPL-SPEC-000367 Checks copying an external row without value dependence.
+*/
 bool
 append_sparse_matrix_row_copy() {
 
@@ -531,6 +550,9 @@ dense_row_allocation_failures_preserve_owned_prefix() {
   return true;
 }
 
+/*! Checks column erasure preserves coefficient ownership.
+    @verifies PPL-SPEC-000370 Checks column erasure preserves coefficient ownership.
+*/
 bool
 dense_matrix_column_removal_reuses_owned_coefficients() {
   Matrix<Dense_Row> dense(3, 5);
@@ -961,11 +983,17 @@ external_recycled_rows() {
   return true;
 }
 
+/*! Checks independent dense donors, transferred storage and zero source.
+    @verifies PPL-SPEC-000368 Checks independent dense donors, transferred storage and zero source.
+*/
 bool
 matrix_recycles_external_dense_rows() {
   return external_recycled_rows<Dense_Row>();
 }
 
+/*! Checks independent sparse donors, transferred storage and zero source.
+    @verifies PPL-SPEC-000368 Checks independent sparse donors, transferred storage and zero source.
+*/
 bool
 matrix_recycles_external_sparse_rows() {
   return external_recycled_rows<Sparse_Row>();
@@ -1018,6 +1046,9 @@ copied_self_rows() {
   return true;
 }
 
+/*! Checks target-borrowed source capture before storage growth.
+    @verifies PPL-SPEC-000367 Checks target-borrowed source capture before storage growth.
+*/
 bool
 matrix_copies_its_own_rows_before_growth() {
   return copied_self_rows<Dense_Row>() && copied_self_rows<Sparse_Row>();
@@ -1118,6 +1149,9 @@ recycling_contract_assertions() {
 
 #endif // !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
 
+/*! Checks assertion-enabled rejected donor aliases and mismatched widths.
+    @verifies PPL-SPEC-000368 Checks assertion-enabled rejected donor aliases and mismatched widths.
+*/
 bool
 matrix_checks_recycled_row_preconditions() {
 #if !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))

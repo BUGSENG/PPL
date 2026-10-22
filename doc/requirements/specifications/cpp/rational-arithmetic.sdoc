@@ -56,7 +56,8 @@ VERIFICATION_CRITERIA: >>>
 Check exact status, canonical numerator/denominator and source preservation for all native source types, endpoint values, a multi-limb integer, rational self-copy and distinct copies. Repeat supported directions with and without strict relation, and reassign after earlier destination contents.
 <<<
 SOURCE: >>>
-``src/checked_mpq_inlines.hh``; ``src/Checked_Number_defs.hh`` and ``src/Checked_Number_inlines.hh``; ``tests/rationalnumerics1.cc``.
+``src/checked_mpq_inlines.hh``; ``src/Checked_Number_defs.hh`` and ``src/Checked_Number_inlines.hh``; ``tests/rationalnumerics1.cc``;
+``tests/numericpublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -186,7 +187,8 @@ VERIFICATION_CRITERIA: >>>
 Check literal reduced fractions and independent cross-product identities for both signs, zero and cancellation. Exercise distinct output, each input alias and all-same inputs, respecting nonzero division. Verify exact status and canonical output under every supported direction, with multi-limb inputs in all coefficient configurations.
 <<<
 SOURCE: >>>
-``src/checked_mpq_inlines.hh``; ``src/Checked_Number_defs.hh`` and ``src/Checked_Number_inlines.hh``; ``tests/rationalnumerics1.cc``.
+``src/checked_mpq_inlines.hh``; ``src/Checked_Number_defs.hh`` and ``src/Checked_Number_inlines.hh``; ``tests/rationalnumerics1.cc``;
+``tests/numericpublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

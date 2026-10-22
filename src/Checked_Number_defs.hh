@@ -336,6 +336,7 @@ public:
       if \p inf is <CODE>true</CODE>;
     - the sign of \p *this,
       if \p sign is <CODE>true</CODE>.
+    @satisfies PPL-SPEC-000322 Classifies admitted native floating-point values.
   */
   Result classify(bool nan = true, bool inf = true, bool sign = true) const;
 
@@ -445,27 +446,32 @@ private:
 template <typename T, typename P>
 struct Slow_Copy<Checked_Number<T, P> > : public Bool<Slow_Copy<T>::value> {};
 
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000321 Recognizes native floating-point NaNs. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_not_a_number(const T& x);
 
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000321 Recognizes native negative infinity. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_minus_infinity(const T& x);
 
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000321 Recognizes native positive infinity. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_plus_infinity(const T& x);
 
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000321 Returns the sign of a native floating-point infinity. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, int>::type
 infinity_sign(const T& x);
 
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000323 Recognizes finite native floating-point integrality. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_integer(const T& x);
@@ -475,7 +481,8 @@ template <typename To, typename From>
 typename Enable_If<Is_Native_Or_Checked<To>::value && Is_Special<From>::value, Result>::type
 construct(To& to, const From& x, Rounding_Dir dir);
 
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000324 Assigns a typed marker to native floating-point storage. */
 template <typename To, typename From>
 typename Enable_If<Is_Native_Or_Checked<To>::value && Is_Special<From>::value, Result>::type
 assign_r(To& to, const From& x, Rounding_Dir dir);
@@ -501,10 +508,15 @@ typename Enable_If<Is_Native_Or_Checked<To>::value \
     @satisfies PPL-SPEC-000092 Assigns a finite floating-point source exactly to rational storage.
     @satisfies PPL-SPEC-000261 Assigns native or unbounded integer sources exactly to mpz storage. */
 PPL_DECLARE_FUNC1_A(assign_r)
+/*! @satisfies PPL-SPEC-000325 Assigns the exact finite native floor value. */
 PPL_DECLARE_FUNC1_A(floor_assign_r)
+/*! @satisfies PPL-SPEC-000325 Assigns the exact finite native ceiling value. */
 PPL_DECLARE_FUNC1_A(ceil_assign_r)
+/*! @satisfies PPL-SPEC-000325 Assigns exact finite native truncation. */
 PPL_DECLARE_FUNC1_A(trunc_assign_r)
+/*! @satisfies PPL-SPEC-000326 Assigns exact finite native negation. */
 PPL_DECLARE_FUNC1_A(neg_assign_r)
+/*! @satisfies PPL-SPEC-000326 Assigns the exact finite native absolute value. */
 PPL_DECLARE_FUNC1_A(abs_assign_r)
 PPL_DECLARE_FUNC1_A(sqrt_assign_r)
 
@@ -770,7 +782,8 @@ void sqrt_assign(Checked_Number<T, Policy>& x,
 //@{
 
 //! Equality operator.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -779,7 +792,8 @@ typename Enable_If<Is_Native_Or_Checked<T1>::value
                    bool>::type
 operator==(const T1& x, const T2& y);
 
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -787,7 +801,8 @@ inline typename Enable_If<Is_Native_Or_Checked<T1>::value
 equal(const T1& x, const T2& y);
 
 //! Disequality operator.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -796,7 +811,8 @@ typename Enable_If<Is_Native_Or_Checked<T1>::value
                    bool>::type
 operator!=(const T1& x, const T2& y);
 
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -804,7 +820,8 @@ inline typename Enable_If<Is_Native_Or_Checked<T1>::value
 not_equal(const T1& x, const T2& y);
 
 //! Greater than or equal to operator.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -813,7 +830,8 @@ typename Enable_If<Is_Native_Or_Checked<T1>::value
                    bool>::type
 operator>=(const T1& x, const T2& y);
 
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -821,7 +839,8 @@ inline typename Enable_If<Is_Native_Or_Checked<T1>::value
 greater_or_equal(const T1& x, const T2& y);
 
 //! Greater than operator.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -830,7 +849,8 @@ typename Enable_If<Is_Native_Or_Checked<T1>::value
                    bool>::type
 operator>(const T1& x, const T2& y);
 
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -838,7 +858,8 @@ inline typename Enable_If<Is_Native_Or_Checked<T1>::value
 greater_than(const T1& x, const T2& y);
 
 //! Less than or equal to operator.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -847,7 +868,8 @@ typename Enable_If<Is_Native_Or_Checked<T1>::value
                    bool>::type
 operator<=(const T1& x, const T2& y);
 
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -855,7 +877,8 @@ inline typename Enable_If<Is_Native_Or_Checked<T1>::value
 less_or_equal(const T1& x, const T2& y);
 
 //! Less than operator.
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -864,7 +887,8 @@ typename Enable_If<Is_Native_Or_Checked<T1>::value
                    bool>::type
 operator<(const T1& x, const T2& y);
 
-/*! \relates Checked_Number */
+/*! \relates Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -878,6 +902,7 @@ less_than(const T1& x, const T2& y);
   \relates Checked_Number
   @satisfies PPL-SPEC-000051 Returns the sign of a finite integral coefficient.
   @satisfies PPL-SPEC-000099 Reports the sign of a finite canonical rational.
+  @satisfies PPL-SPEC-000327 Reports the sign of a finite native floating-point value.
 */
 template <typename From>
 inline typename Enable_If<Is_Native_Or_Checked<From>::value, int>::type \
@@ -890,6 +915,7 @@ sgn(const From& x);
   \relates Checked_Number
   @satisfies PPL-SPEC-000051 Compares finite integral coefficient values.
   @satisfies PPL-SPEC-000099 Compares finite canonical rational values.
+  @satisfies PPL-SPEC-000328 Compares finite native floating-point values.
 */
 template <typename From1, typename From2>
 inline typename Enable_If<Is_Native_Or_Checked<From1>::value

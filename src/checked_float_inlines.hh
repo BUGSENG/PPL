@@ -144,6 +144,8 @@ inline void
 limit_precision(const long double&) {
 }
 
+/*! @satisfies PPL-SPEC-000322 Selectively classifies native floating-point
+    NaNs, infinities and signs. */
 template <typename Policy, typename T>
 inline Result
 classify_float(const T v, bool nan, bool inf, bool sign) {
@@ -177,6 +179,7 @@ classify_float(const T v, bool nan, bool inf, bool sign) {
   return V_LGE;
 }
 
+/*! @satisfies PPL-SPEC-000321 Recognizes a native floating-point NaN. */
 template <typename Policy, typename T>
 inline bool
 is_nan_float(const T v) {
@@ -190,6 +193,7 @@ is_inf_float(const T v) {
   Float<T> f(v);
   return CHECK_P(Policy::has_infinity, (f.u.binary.inf_sign() != 0));
 }
+/*! @satisfies PPL-SPEC-000321 Recognizes native negative infinity. */
 template <typename Policy, typename T>
 inline bool
 is_minf_float(const T v) {
@@ -197,6 +201,7 @@ is_minf_float(const T v) {
   return CHECK_P(Policy::has_infinity, (f.u.binary.inf_sign() < 0));
 }
 
+/*! @satisfies PPL-SPEC-000321 Recognizes native positive infinity. */
 template <typename Policy, typename T>
 inline bool
 is_pinf_float(const T v) {
@@ -205,12 +210,16 @@ is_pinf_float(const T v) {
 }
 
 
+/*! @satisfies PPL-SPEC-000323 Recognizes finite integral native values
+    and rejects quiet NaNs. */
 template <typename Policy, typename T>
 inline bool
 is_int_float(const T v) {
   return round_to_integer(v) == v;
 }
 
+/*! @satisfies PPL-SPEC-000324 Stores native floating-point special values
+    with their result classifications. */
 template <typename Policy, typename T>
 inline Result
 assign_special_float(T& v, Result_Class c, Rounding_Dir) {
@@ -390,6 +399,7 @@ assign_float_float(To& to, const From from, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000325 Computes the exact finite floor value. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 floor_float(Type& to, const Type from, Rounding_Dir) {
@@ -415,6 +425,7 @@ floor_float(Type& to, const Type from, Rounding_Dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000325 Computes the exact finite ceiling value. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 ceil_float(Type& to, const Type from, Rounding_Dir) {
@@ -440,6 +451,7 @@ ceil_float(Type& to, const Type from, Rounding_Dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000325 Computes exact finite truncation toward zero. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 trunc_float(Type& to, const Type from, Rounding_Dir dir) {
@@ -454,6 +466,7 @@ trunc_float(Type& to, const Type from, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000326 Assigns exact finite native negation. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 neg_float(Type& to, const Type from, Rounding_Dir) {
@@ -813,6 +826,7 @@ umod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000326 Assigns the exact finite native absolute value. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 abs_float(Type& to, const Type from, Rounding_Dir) {
@@ -847,6 +861,7 @@ sqrt_float(Type& to, const Type from, Rounding_Dir dir) {
   return result_relation<To_Policy>(dir);
 }
 
+/*! @satisfies PPL-SPEC-000327 Determines the sign of a finite native value. */
 template <typename Policy, typename Type>
 inline Result_Relation
 sgn_float(const Type x) {
@@ -862,6 +877,7 @@ sgn_float(const Type x) {
   return VR_EMPTY;
 }
 
+/*! @satisfies PPL-SPEC-000328 Orders finite native floating-point values. */
 template <typename Policy1, typename Policy2, typename Type>
 inline Result_Relation
 cmp_float(const Type x, const Type y) {

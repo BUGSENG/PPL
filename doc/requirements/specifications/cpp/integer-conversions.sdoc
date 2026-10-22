@@ -62,7 +62,8 @@ endpoints with unbounded integer values.
 <<<
 SOURCE: >>>
 ``src/checked_int_inlines.hh`` ; ``src/Checked_Number_defs.hh`` and
-``src/Checked_Number_inlines.hh`` ; ``tests/integerconversionspec1.cc`` .
+``src/Checked_Number_inlines.hh`` ; ``tests/integerconversionspec1.cc`` ;
+``tests/numericpublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -124,7 +125,8 @@ preservation. Include native types as wide as long long and unsigned long long.
 <<<
 SOURCE: >>>
 ``src/checked_int_inlines.hh`` ; ``src/Checked_Number_defs.hh`` and
-``src/Checked_Number_inlines.hh`` ; ``tests/integerconversionspec1.cc`` .
+``src/Checked_Number_inlines.hh`` ; ``tests/integerconversionspec1.cc`` ;
+``tests/numericpublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

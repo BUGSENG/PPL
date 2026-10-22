@@ -334,6 +334,50 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000302 | Sparse-row ASCII export, stored entries and validation |
 | PPL-SPEC-000303 | Row invariants and memory-accounting queries |
 
+## C++ native floating-point classification and special values
+
+[C++ native floating-point classification and special values](cpp/floating-classification.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000321 | Native floating-point NaN and infinity predicates |
+| PPL-SPEC-000322 | Selective classification of native floating-point checked values |
+| PPL-SPEC-000323 | Finite native floating-point integrality and quiet-NaN rejection |
+| PPL-SPEC-000324 | Typed special-value assignment to native floating-point storage |
+
+## Internal C++ coefficient matrices
+
+[Internal C++ coefficient matrices](cpp/matrices.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000361 | Internal rectangular coefficient matrices and valid use |
+| PPL-SPEC-000362 | Zero-filled square and rectangular matrix construction |
+| PPL-SPEC-000363 | Owning matrix copies, assignment and whole-matrix swaps |
+| PPL-SPEC-000364 | Matrix shape, row capacity and reservation |
+| PPL-SPEC-000365 | Matrix resizing, prefix preservation and clear |
+| PPL-SPEC-000366 | Appending zero rows and columns |
+| PPL-SPEC-000367 | Copy-appending a row with source independence |
+| PPL-SPEC-000368 | Recycling an external row into a matrix |
+| PPL-SPEC-000369 | Removing contiguous or trailing matrix rows |
+| PPL-SPEC-000370 | Inserting and removing matrix columns |
+| PPL-SPEC-000371 | Column swaps and encoded nonzero-index permutation cycles |
+| PPL-SPEC-000372 | Borrowed matrix rows and row-sequence iterators |
+| PPL-SPEC-000373 | Matrix equality includes both dimensions and every entry |
+| PPL-SPEC-000374 | Matrix ASCII reload validates rectangular row sizes |
+| PPL-SPEC-000375 | Matrix rectangularity inspection and memory accounting |
+
+## C++ finite native floating-point unary operations and comparisons
+
+[C++ finite native floating-point unary operations and comparisons](cpp/floating-unary.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000325 | Finite native floating-point floor, ceiling and truncation |
+| PPL-SPEC-000326 | Exact finite native floating-point negation and absolute value |
+| PPL-SPEC-000327 | Sign of a finite native floating-point value |
+| PPL-SPEC-000328 | Ordered comparison of finite native floating-point values |
+
 ## Code and test traceability
 
 Use `@satisfies PPL-SPEC-...` in canonical class or member documentation and
@@ -371,7 +415,15 @@ storage is checked by `tests/floatingtointegerspec1.cc`. Conversions to
 unbounded integer storage are checked by `tests/unboundedintegerconversionspec1.cc`.
 Raw dense and sparse coefficient rows are checked by `tests/rowstoragespec1.cc`,
 `tests/denserow1.cc` and `tests/sparserow1.cc`. Matrix and linear-system
-regressions are in `tests/matrix1.cc` and `tests/linearsystem1.cc`.
+regressions are in `tests/matrix1.cc` and `tests/linearsystem1.cc`. Matrix
+contracts are checked by `tests/matrixspec1.cc`. Native floating-point
+classification and special values are checked by `tests/floatingclassificationspec1.cc`;
+finite unary operations and comparisons are checked by `tests/floatingunaryspec1.cc`.
+Additional row iterator, callback, combination and reload histories are checked
+by `tests/rowstoragebranches1.cc`.
+The installed-header client `tests/numericpublic1.cc` checks numerical interfaces
+with automatic initialization enabled and disabled, without acquiring explicit
+initialization for operations that do not require it.
 Constraint and constraint-system operations are checked by
 `tests/constraintspec1.cc` and the installed-header client
 `tests/constraintpublic1.cc`. Congruence and congruence-system operations are

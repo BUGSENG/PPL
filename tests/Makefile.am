@@ -53,6 +53,7 @@ TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   gridgeneratorspec1 numericprotocols1 integerconversionspec1 \
   floatingconversionspec1 floatingtointegerspec1 \
   unboundedintegerconversionspec1 rowstoragespec1 \
+  floatingclassificationspec1 floatingunaryspec1 matrixspec1 rowstoragebranches1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
@@ -70,6 +71,7 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   gridgeneratorspec1 numericprotocols1 integerconversionspec1 \
   floatingconversionspec1 floatingtointegerspec1 \
   unboundedintegerconversionspec1 rowstoragespec1 \
+  floatingclassificationspec1 floatingunaryspec1 matrixspec1 rowstoragebranches1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
 fpu1_SOURCES = fpu1.cc
@@ -131,6 +133,14 @@ unboundedintegerconversionspec1_SOURCES = unboundedintegerconversionspec1.cc
 unboundedintegerconversionspec1_LDADD = $(fpu1_LDADD)
 rowstoragespec1_SOURCES = rowstoragespec1.cc
 rowstoragespec1_LDADD = $(float1_LDADD)
+floatingclassificationspec1_SOURCES = floatingclassificationspec1.cc
+floatingclassificationspec1_LDADD = $(fpu1_LDADD)
+floatingunaryspec1_SOURCES = floatingunaryspec1.cc
+floatingunaryspec1_LDADD = $(fpu1_LDADD)
+rowstoragebranches1_SOURCES = rowstoragebranches1.cc
+rowstoragebranches1_LDADD = $(float1_LDADD)
+matrixspec1_SOURCES = matrixspec1.cc
+matrixspec1_LDADD = $(float1_LDADD)
 
 version1_SOURCES = version1.cc
 version1_LDADD = $(float1_LDADD)
@@ -237,7 +247,7 @@ Random_Number_Generator_types.hh
 EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
   $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc coefficient3.cc \
   linearexpressionpublic1.cc constraintpublic1.cc congruencepublic1.cc \
-  generatorpublic1.cc gridgeneratorpublic1.cc
+  generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc
 
 if BUILD_CXX_INTERFACE
 
@@ -260,7 +270,7 @@ installcheck-local:
 	for ppl_client in partialfunction coordinates coordinates-manual coefficient \
 	    linearexpression linearexpression-manual constraint constraint-manual \
 	    congruence congruence-manual generator generator-manual \
-	    gridgenerator gridgenerator-manual; do \
+	    gridgenerator gridgenerator-manual numeric numeric-manual; do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
@@ -279,6 +289,9 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    gridgenerator) ppl_client_source=gridgeneratorpublic1.cc ;; \
 	    gridgenerator-manual) ppl_client_source=gridgeneratorpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    numeric) ppl_client_source=numericpublic1.cc ;; \
+	    numeric-manual) ppl_client_source=numericpublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    coordinates) ppl_client_source=coordinates1.cc ;; \
 	    coordinates-manual) ppl_client_source=coordinates1.cc; \
@@ -329,7 +342,8 @@ CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
   constraint-installed$(EXEEXT) constraint-manual-installed$(EXEEXT) \
   congruence-installed$(EXEEXT) congruence-manual-installed$(EXEEXT) \
   generator-installed$(EXEEXT) generator-manual-installed$(EXEEXT) \
-  gridgenerator-installed$(EXEEXT) gridgenerator-manual-installed$(EXEEXT)
+  gridgenerator-installed$(EXEEXT) gridgenerator-manual-installed$(EXEEXT) \
+  numeric-installed$(EXEEXT) numeric-manual-installed$(EXEEXT)
 
 MOSTLYCLEANFILES = variable2.dat densematrix1.dat linearsystem1.dat
 

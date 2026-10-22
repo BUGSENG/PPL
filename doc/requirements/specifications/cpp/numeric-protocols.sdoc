@@ -150,7 +150,8 @@ VERIFICATION_CRITERIA: >>>
 Exhaustively combine the named results and flags, compare operations with unsigned bit-set oracles and preserve input values. Enumerate every class/relation combination with and without storage/overflow flags; verify exact return types and that diagnostic payloads are removed from extracted fields.
 <<<
 SOURCE: >>>
-``src/Result_defs.hh`` and ``src/Result_inlines.hh``; ``tests/numericprotocols1.cc``.
+``src/Result_defs.hh`` and ``src/Result_inlines.hh``; ``tests/numericprotocols1.cc``;
+``tests/numericpublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -282,7 +283,8 @@ VERIFICATION_CRITERIA: >>>
 Exhaust all four supported base directions with and without the strict flag. Check every predicate against a literal truth table, bitwise composition and exact return types; test both short-circuit conditions of round_not_requested. Preserve the hardware state across pure enum operations.
 <<<
 SOURCE: >>>
-``src/Rounding_Dir_defs.hh`` and ``src/Rounding_Dir_inlines.hh``; ``tests/numericprotocols1.cc``.
+``src/Rounding_Dir_defs.hh`` and ``src/Rounding_Dir_inlines.hh``; ``tests/numericprotocols1.cc``;
+``tests/numericpublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -29,8 +29,10 @@ site: http://bugseng.com/products/ppl/ . */
 #include <ostream>
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! A sparse matrix of Coefficient.
+//! A rectangular matrix of coefficients.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000361
+    @satisfies PPL-SPEC-000363 */
 template <typename Row>
 class Parma_Polyhedra_Library::Matrix {
 
@@ -38,10 +40,12 @@ public:
   typedef typename Swapping_Vector<Row>::iterator iterator;
   typedef typename Swapping_Vector<Row>::const_iterator const_iterator;
 
-  //! Returns the maximum number of rows of a Sparse_Matrix.
+  //! Returns the maximum number of rows of this matrix.
+  /*! @satisfies PPL-SPEC-000364 */
   static dimension_type max_num_rows();
 
-  //! Returns the maximum number of columns of a Sparse_Matrix.
+  //! Returns the reported maximum number of columns for its row type.
+  /*! @satisfies PPL-SPEC-000364 */
   static dimension_type max_num_columns();
 
   /*!
@@ -53,6 +57,7 @@ public:
 
     This method takes \f$O(n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000362 */
   explicit Matrix(dimension_type n = 0);
 
   /*!
@@ -67,6 +72,7 @@ public:
 
     This method takes \f$O(n)\f$ time, where n is \p num_rows.
   */
+  /*! @satisfies PPL-SPEC-000362 */
   Matrix(dimension_type num_rows, dimension_type num_columns);
 
   //! Swaps (*this) with x.
@@ -77,22 +83,26 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000363 */
   void m_swap(Matrix& x);
 
   //! Returns the number of rows in the matrix.
   /*!
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000364 */
   dimension_type num_rows() const;
 
   //! Returns the number of columns in the matrix.
   /*!
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000364 */
   dimension_type num_columns() const;
 
   // TODO: Check if this can be removed.
   //! Returns the capacity of the row vector.
+  /*! @satisfies PPL-SPEC-000364 */
   dimension_type capacity() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this has no rows.
@@ -104,13 +114,16 @@ public:
     classes Constraint_System and Congruence_System (which have a
     different semantics).
   */
+  /*! @satisfies PPL-SPEC-000364 */
   bool has_no_rows() const;
 
   //! Equivalent to resize(n, n).
+  /*! @satisfies PPL-SPEC-000365 */
   void resize(dimension_type n);
 
   // TODO: Check if this can become private.
   //! Reserves space for at least \p n rows.
+  /*! @satisfies PPL-SPEC-000364 */
   void reserve_rows(dimension_type n);
 
   //! Resizes this matrix to the specified dimensions.
@@ -141,6 +154,7 @@ public:
     number of rows, k is the number of elements that have to be removed and c
     is the number of columns.
   */
+  /*! @satisfies PPL-SPEC-000365 */
   void resize(dimension_type num_rows, dimension_type num_columns);
 
   //! Adds \p n rows and \p m columns of zeroes to the matrix.
@@ -159,6 +173,7 @@ public:
     This method takes \f$O(r)\f$ time, where r is the number of the matrix's
     rows after the operation.
   */
+  /*! @satisfies PPL-SPEC-000366 */
   void add_zero_rows_and_columns(dimension_type n, dimension_type m);
 
   //! Adds to the matrix \p n rows of zeroes.
@@ -173,6 +188,7 @@ public:
     This method takes \f$O(k)\f$ amortized time, where k is the number of the
     new rows.
   */
+  /*! @satisfies PPL-SPEC-000366 */
   void add_zero_rows(dimension_type n);
 
   //! Adds a copy of the row \p x at the end of the matrix.
@@ -186,6 +202,7 @@ public:
     This method takes \f$O(n)\f$ amortized time, where n is the numer of
     elements stored in \p x.
   */
+  /*! @satisfies PPL-SPEC-000367 */
   void add_row(const Row& x);
 
   //! Adds the row \p y to the matrix.
@@ -203,6 +220,7 @@ public:
     \f$\genfrac{(}{)}{0pt}{}{M}{y}\f$.
     The matrix is expanded avoiding reallocation whenever possible.
   */
+  /*! @satisfies PPL-SPEC-000368 */
   void add_recycled_row(Row& y);
 
   /*! \brief
@@ -217,8 +235,10 @@ public:
     of elements stored in the removed rows and n is the number of removed
     rows.
   */
+  /*! @satisfies PPL-SPEC-000369 */
   void remove_trailing_rows(dimension_type n);
 
+  /*! @satisfies PPL-SPEC-000369 */
   void remove_rows(iterator first, iterator last);
 
   //! Permutes the columns of the matrix.
@@ -251,9 +271,11 @@ public:
     The first column of the matrix, having index zero, is never involved
     in a permutation.
   */
+  /*! @satisfies PPL-SPEC-000371 */
   void permute_columns(const std::vector<dimension_type>& cycles);
 
   //! Swaps the columns having indexes \p i and \p j.
+  /*! @satisfies PPL-SPEC-000371 */
   void swap_columns(dimension_type i,  dimension_type j);
 
   //! Adds \p n columns of zeroes to the matrix.
@@ -267,6 +289,7 @@ public:
     This method takes \f$O(r)\f$ amortized time, where r is the numer of the
     matrix's rows.
   */
+  /*! @satisfies PPL-SPEC-000366 */
   void add_zero_columns(dimension_type n);
 
   //! Adds \p n columns of non-stored zeroes to the matrix before column i.
@@ -288,6 +311,7 @@ public:
     number of elements that must be shifted, r is the number of the rows and c
     is the number of the columns.
   */
+  /*! @satisfies PPL-SPEC-000370 */
   void add_zero_columns(dimension_type n, dimension_type i);
 
   //! Removes the i-th from the matrix, shifting other columns to the left.
@@ -306,6 +330,7 @@ public:
     number of rows, c is the number of columns and i is the parameter passed
     to this method.
   */
+  /*! @satisfies PPL-SPEC-000370 */
   void remove_column(dimension_type i);
 
   //! Shrinks the matrix by removing its \p n trailing columns.
@@ -324,33 +349,39 @@ public:
     of rows, c the number of columns and n the parameter passed to this
     method.
   */
+  /*! @satisfies PPL-SPEC-000370 */
   void remove_trailing_columns(dimension_type n);
 
   //! Equivalent to resize(0,0).
+  /*! @satisfies PPL-SPEC-000365 */
   void clear();
 
   //! Returns an %iterator pointing to the first row.
   /*!
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000372 */
   iterator begin();
 
   //! Returns an %iterator pointing after the last row.
   /*!
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000372 */
   iterator end();
 
   //! Returns an %iterator pointing to the first row.
   /*!
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000372 */
   const_iterator begin() const;
 
   //! Returns an %iterator pointing after the last row.
   /*!
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000372 */
   const_iterator end() const;
 
   //! Returns a reference to the i-th row.
@@ -360,6 +391,7 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000372 */
   Row& operator[](dimension_type i);
 
   //! Returns a const reference to the i-th row.
@@ -369,6 +401,7 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000372 */
   const Row& operator[](dimension_type i) const;
 
   //! Loads the row from an ASCII representation generated using ascii_dump().
@@ -378,15 +411,29 @@ public:
 
     This method takes \f$O(n*\log n)\f$ time.
   */
+  /*! @satisfies PPL-SPEC-000374 */
   bool ascii_load(std::istream& s);
 
   PPL_OUTPUT_DECLARATIONS
+
+  /*! @fn void ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-000374 Writes the rectangular matrix and row encodings.
+  */
+
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-000374 Writes the reloadable matrix to standard error.
+  */
+
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-000374 Writes the ASCII matrix representation.
+  */
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
   /*!
     This method is \f$O(r+k)\f$, where r is the number of rows and k is the
     number of elements stored in the matrix.
   */
+  /*! @satisfies PPL-SPEC-000375 */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
@@ -394,9 +441,11 @@ public:
     This method is \f$O(r+k)\f$, where r is the number of rows and k is the
     number of elements stored in the matrix.
   */
+  /*! @satisfies PPL-SPEC-000375 */
   memory_size_type external_memory_in_bytes() const;
 
   //! Checks if all the invariants are satisfied.
+  /*! @satisfies PPL-SPEC-000375 */
   bool OK() const;
 
 private:
@@ -412,6 +461,7 @@ namespace Parma_Polyhedra_Library {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Matrix */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000363 */
 template <typename Row>
 void swap(Matrix<Row>& x, Matrix<Row>& y);
 
@@ -419,6 +469,7 @@ void swap(Matrix<Row>& x, Matrix<Row>& y);
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are identical.
 /*! \relates Matrix */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000373 */
 template <typename Row>
 bool operator==(const Matrix<Row>& x, const Matrix<Row>& y);
 
@@ -426,6 +477,7 @@ bool operator==(const Matrix<Row>& x, const Matrix<Row>& y);
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are different.
 /*! \relates Matrix */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000373 */
 template <typename Row>
 bool operator!=(const Matrix<Row>& x, const Matrix<Row>& y);
 

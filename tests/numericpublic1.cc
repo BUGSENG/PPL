@@ -1,0 +1,124 @@
+/* Installed public numerical interfaces.
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include <ppl.hh>
+#include <iostream>
+
+namespace PPL = Parma_Polyhedra_Library;
+
+namespace {
+
+/*! @verifies PPL-SPEC-000122 Checks installed Result field extraction.
+    @verifies PPL-SPEC-000124 Checks installed rounding-direction composition.
+*/
+bool protocols() {
+  const PPL::Rounding_Dir down = PPL::ROUND_DOWN | PPL::ROUND_STRICT_RELATION;
+  return PPL::result_class(PPL::V_GT_MINUS_INFINITY) == PPL::VC_MINUS_INFINITY
+    && PPL::result_relation(PPL::V_GT_MINUS_INFINITY) == PPL::VR_GT
+    && PPL::round_down(down) && !PPL::round_up(down);
+}
+
+/*! @verifies PPL-SPEC-000161 Checks installed native/checked integral assignment.
+    @verifies PPL-SPEC-000162 Checks installed unbounded-to-native assignment.
+    @verifies PPL-SPEC-000261 Checks installed native-to-unbounded assignment.
+    @verifies PPL-SPEC-000262 Checks installed directed rational-to-unbounded bounds.
+*/
+bool integral_conversions() {
+  PPL::Checked_Number<int, PPL::Check_Overflow_Policy<int>> checked;
+  mpz_class integer(0);
+  const mpq_class fraction(-7, 2);
+  if (PPL::assign_r(checked, -17L, PPL::ROUND_NOT_NEEDED) != PPL::V_EQ
+      || checked.raw_value() != -17
+      || PPL::assign_r(integer, checked, PPL::ROUND_NOT_NEEDED) != PPL::V_EQ
+      || integer != -17)
+    return false;
+  int native = 0;
+  return PPL::assign_r(native, integer, PPL::ROUND_NOT_NEEDED) == PPL::V_EQ
+    && native == -17
+    && PPL::assign_r(integer, fraction,
+         PPL::ROUND_DOWN | PPL::ROUND_STRICT_RELATION) == PPL::V_GT
+    && integer == -4 && fraction == mpq_class(-7, 2);
+}
+
+/*! @verifies PPL-SPEC-000091 Checks installed exact rational assignment.
+    @verifies PPL-SPEC-000093 Checks installed rational arithmetic.
+*/
+bool rational_arithmetic() {
+  const mpq_class half(1, 2), third(1, 3);
+  mpq_class result;
+  return PPL::assign_r(result, -3, PPL::ROUND_NOT_NEEDED) == PPL::V_EQ
+    && result == -3
+    && PPL::add_assign_r(result, half, third, PPL::ROUND_NOT_NEEDED) == PPL::V_EQ
+    && result == mpq_class(5, 6)
+    && half == mpq_class(1, 2) && third == mpq_class(1, 3);
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*! @verifies PPL-SPEC-000201 Checks installed exact rational-to-native floating assignment.
+    @verifies PPL-SPEC-000202 Checks an installed exact finite directed bound.
+    @verifies PPL-SPEC-000241 Checks installed finite floating-to-integral assignment.
+    @verifies PPL-SPEC-000243 Checks installed truncation toward zero.
+    @verifies PPL-SPEC-000321 Checks installed native/checked infinity predicates.
+    @verifies PPL-SPEC-000322 Checks installed selective checked-value classification.
+    @verifies PPL-SPEC-000323 Checks installed finite integrality queries.
+    @verifies PPL-SPEC-000324 Checks installed typed infinity assignment.
+*/
+template <typename F>
+bool floating_interfaces() {
+  const mpq_class fraction(3, 2);
+  F value = F(0);
+  if (PPL::assign_r(value, fraction, PPL::ROUND_DOWN) != PPL::V_EQ
+      || value != F(1.5) || PPL::is_integer(value))
+    return false;
+  int truncated = 0;
+  if (PPL::assign_r(truncated, value, PPL::ROUND_IGNORE) != PPL::V_LGE
+      || truncated != 1 || fraction != mpq_class(3, 2))
+    return false;
+  PPL::Checked_Number<F, PPL::Check_Overflow_Policy<F>> checked;
+  if (PPL::assign_r(checked, F(2), PPL::ROUND_NOT_NEEDED) != PPL::V_EQ
+      || checked.classify() != PPL::V_GT || !PPL::is_integer(checked)
+      || PPL::is_not_a_number(checked) || PPL::infinity_sign(checked) != 0)
+    return false;
+  const PPL::Plus_Infinity plus;
+  return PPL::assign_r(checked, plus, PPL::ROUND_DOWN) == PPL::V_EQ_PLUS_INFINITY
+    && PPL::is_plus_infinity(checked) && !PPL::is_minus_infinity(checked)
+    && PPL::infinity_sign(checked) == 1
+    && checked.classify() == PPL::V_EQ_PLUS_INFINITY
+    && checked.classify(false, false, true) == PPL::V_GT;
+}
+#endif
+
+} // namespace
+
+int main() {
+  bool result = protocols() && integral_conversions() && rational_arithmetic();
+#if PPL_SUPPORTED_FLOAT
+  result = result && floating_interfaces<float>();
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  result = result && floating_interfaces<double>();
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  result = result && floating_interfaces<long double>();
+#endif
+  if (!result)
+    std::cerr << "Installed numerical interfaces failed.\n";
+  return result ? 0 : 1;
+}

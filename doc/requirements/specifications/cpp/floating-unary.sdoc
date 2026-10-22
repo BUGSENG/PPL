@@ -1,0 +1,264 @@
+[DOCUMENT]
+TITLE: C++ finite native floating-point unary operations and ordering
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000325
+TITLE: Finite native floating-point floor, ceiling and truncation
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The source and destination shall have admitted raw or checked types in
+[LINK: PPL-SPEC-000321] with the same native storage format ``F``. The source
+shall be finite, with exact represented value :math:`a`.
+``floor_assign_r`` shall assign :math:`\lfloor a\rfloor`;
+``ceil_assign_r`` shall assign :math:`\lceil a\rceil`; and
+``trunc_assign_r`` shall assign :math:`\operatorname{trunc}(a)` toward zero.
+Each result shall be exactly representable in ``F`` and shall return
+``V_EQ`` for all four base directions in [LINK: PPL-SPEC-000124], with or
+without the strict-relation flag. This exact relation shall describe the
+specified integer-valued function, even when its value differs from the
+source. When a result is zero, it shall have the source's sign.
+
+A nonintegral source shall require the current hardware rounding direction
+to be upward. An integral source shall require no particular current
+hardware direction. Calls shall preserve that direction. A source may be
+the destination itself or designate its raw storage; the result shall be
+computed from the source's entry value. Source and destination may also
+share storage through a checked object's raw-value reference. A source with
+distinct storage shall remain unchanged. The destination shall be live and
+assignable. Object synchronization, availability, initialization independence
+and nontrapping
+floating-point conditions shall follow [LINK: PPL-SPEC-000321]. The ``_r``
+interfaces shall return the result without policy-handler dispatch.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations for admitted
+``To`` and ``From`` with the same native storage format:
+
+.. code-block:: cpp
+
+   Result floor_assign_r(To& to, const From& from, Rounding_Dir dir);
+   Result ceil_assign_r(To& to, const From& from, Rounding_Dir dir);
+   Result trunc_assign_r(To& to, const From& from, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Rounding a finite binary value to an integer-valued value in the same format
+has an exact mathematical result. Hardware prerequisites and signed-zero
+behavior remain part of the callable interface.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use exact significand/power-of-two rational oracles for positive and negative
+fractions, halves, signed zeros, subnormals, precision boundaries and finite
+maxima. Check every admitted source/destination policy combination, all
+direction/strict requests, same-object and raw-storage aliases, zero signs and
+preserved sources. Use upward hardware mode for nonintegral inputs and every
+hardware mode for integral inputs.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingunaryspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000326
+TITLE: Exact finite native floating-point negation and absolute value
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For the same-format admitted raw or checked source/destination types in
+[LINK: PPL-SPEC-000325] and a finite source with represented value
+:math:`a`, ``neg_assign_r`` shall assign :math:`-a` and ``abs_assign_r``
+shall assign :math:`|a|`. Both shall return ``V_EQ`` under all four base
+directions, with or without ``ROUND_STRICT_RELATION``. Negation shall
+reverse a zero's sign. Absolute value shall produce positive zero for
+either signed zero. All finite extrema and subnormals shall retain their
+exact magnitudes, independent of the configured global coefficient range.
+
+No particular current hardware rounding direction shall be required, and
+calls shall preserve that direction. Destination validity, source aliases,
+source preservation, synchronization, availability, initialization
+independence and floating-point exception conditions shall follow
+[LINK: PPL-SPEC-000325]. The ``_r`` interfaces shall return their result
+without policy-handler dispatch.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations for admitted
+``To`` and ``From`` with the same native storage format:
+
+.. code-block:: cpp
+
+   Result neg_assign_r(To& to, const From& from, Rounding_Dir dir);
+   Result abs_assign_r(To& to, const From& from, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+A native floating-point sign change and magnitude extraction need no bounded
+coefficient intermediate and introduce no approximation for finite operands.
+<<<
+VERIFICATION_CRITERIA: >>>
+For every configured format and admitted source/destination policy combination,
+compare exact dyadic values and sign bits at signed zeros, subnormals, ordinary
+values and finite extrema. Check all direction/strict requests, all hardware
+modes, self/raw-storage aliases and distinct-source preservation.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingunaryspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000327
+TITLE: Sign of a finite native floating-point value
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For an admitted raw or checked source type in [LINK: PPL-SPEC-000321]
+whose represented value :math:`a` is finite, ``sgn(x)`` shall return
+:math:`-1` when :math:`a<0`, zero when :math:`a=0` and :math:`1` when
+:math:`a>0`. Both signed zeros shall return zero. A negative subnormal shall
+remain negative and a positive subnormal positive.
+
+Source validity, preservation, synchronization, availability, initialization
+independence and floating-point state conditions shall follow
+[LINK: PPL-SPEC-000321]. The result shall require no arithmetic in the
+configured coefficient type and shall be independent of hardware direction.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiation for admitted
+``From``:
+
+.. code-block:: cpp
+
+   int sgn(const From& x);
+<<<
+RATIONALE: >>>
+A complete sign query must distinguish zero from nonzero native values at every
+scale without imposing an unrelated coefficient-width limit.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check signed zeros, both signs of subnormal/normal values, precision boundaries
+and finite extrema for raw and all admitted checked types. Compare with the
+exact rational sign under every hardware mode, preserving the source and
+direction.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingunaryspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000328
+TITLE: Ordered comparison of finite native floating-point values
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For admitted raw or checked operand types in [LINK: PPL-SPEC-000321]
+with the same native storage format and finite represented values
+:math:`a` and :math:`b`, ``cmp(x, y)`` shall return a negative integer exactly
+when :math:`a<b`, zero exactly when :math:`a=b` and a positive integer exactly
+when :math:`a>b`.
+
+``equal``, ``not_equal``, ``less_than``, ``less_or_equal``, ``greater_than``
+and ``greater_or_equal`` shall return the truth values of
+:math:`a=b`, :math:`a\ne b`, :math:`a<b`, :math:`a\le b`, :math:`a>b` and
+:math:`a\ge b`, respectively. The corresponding PPL operators ``==``,
+``!=``, ``<``, ``<=``, ``>`` and ``>=`` shall return those same truth values
+when at least one operand is checked. Oppositely signed zeros shall compare
+equal. The operands may designate the same object or raw storage.
+
+Both operand objects shall remain unchanged. Source validity,
+synchronization, availability, initialization independence and
+floating-point state conditions shall follow [LINK: PPL-SPEC-000321].
+Comparison shall require no bounded coefficient intermediate and no
+particular hardware rounding direction, and shall preserve that direction.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations for admitted
+``Left`` and ``Right`` with the same native storage format:
+
+.. code-block:: cpp
+
+   int cmp(const Left& x, const Right& y);
+   bool equal(const Left& x, const Right& y);
+   bool not_equal(const Left& x, const Right& y);
+   bool less_than(const Left& x, const Right& y);
+   bool less_or_equal(const Left& x, const Right& y);
+   bool greater_than(const Left& x, const Right& y);
+   bool greater_or_equal(const Left& x, const Right& y);
+
+The six comparison operators shall be available when at least one operand
+is ``Checked_Number``.
+<<<
+RATIONALE: >>>
+Clients need a total ordering for finite represented values that treats signed
+zeros equally and preserves distinctions between adjacent nonzero values.
+<<<
+VERIFICATION_CRITERIA: >>>
+Cross every admitted same-format operand-policy combination and compare ordered
+pairs against exact rational oracles. Include equal/self-aliased operands,
+oppositely signed zeros, adjacent values, subnormals, finite extrema and mixed
+signs. Check cmp sign, all six named predicates and every available checked
+comparison operator under all hardware modes, preserving both sources.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingunaryspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

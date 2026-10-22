@@ -1,0 +1,272 @@
+[DOCUMENT]
+TITLE: C++ native floating-point classification and special values
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000321
+TITLE: Native floating-point NaN and infinity predicates
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The admitted storage type ``F`` shall be a configured supported native
+``float``, ``double`` or ``long double`` as in [LINK: PPL-SPEC-000201].
+``T`` shall be ``F`` itself or ``Checked_Number<F, P>``, where ``P`` is
+``Check_Overflow_Policy<F>``, ``Checked_Number_Transparent_Policy<F>`` or
+``Extended_Number_Policy``. A source shall contain a finite value, either
+infinity or a quiet NaN of that native format.
+
+``is_not_a_number(x)`` shall be true exactly for a NaN.
+``is_minus_infinity(x)`` shall be true exactly for negative infinity, and
+``is_plus_infinity(x)`` exactly for positive infinity. ``infinity_sign(x)``
+shall return :math:`-1` for negative infinity, :math:`1` for positive
+infinity and zero otherwise, including for a NaN and either signed zero.
+These queries shall not interpret a finite endpoint or a subnormal as an
+infinity.
+
+The source shall be live and shall remain unchanged, including its zero
+sign. Concurrent access shall be prevented while another operation modifies
+it. No library initialization object, thread initialization or coefficient
+constant stage shall be required. Floating-point exceptions shall be
+nontrapping. Calls shall require no particular hardware rounding direction
+and shall preserve that direction. Floating-point exception-status flags
+shall be unspecified. Unavailable native source
+formats shall not be instantiated.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiations for admitted
+``T``:
+
+.. code-block:: cpp
+
+   bool is_not_a_number(const T& x);
+   bool is_minus_infinity(const T& x);
+   bool is_plus_infinity(const T& x);
+   int infinity_sign(const T& x);
+<<<
+RATIONALE: >>>
+Numeric clients must distinguish ordinary finite values from unordered values
+and signed infinities before choosing valid arithmetic operations.
+<<<
+VERIFICATION_CRITERIA: >>>
+For every configured format and admitted policy, independently construct finite
+signed extrema, subnormals, signed zeros, quiet NaNs of both signs and both
+infinities. Check exact Boolean/sign answers for raw and wrapped sources under
+every hardware rounding mode. Preserve sources and direction; compile
+unavailable-format configurations without their instantiations.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingclassificationspec1.cc``;
+``tests/numericpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000322
+TITLE: Selective classification of native floating-point checked values
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For ``Checked_Number<F, P>`` with the storage types, policies and source
+values in [LINK: PPL-SPEC-000321], ``classify(nan, inf, sign)`` shall return
+the following ``Result``, applying these rules in order:
+
+- For a NaN, if ``nan`` or ``sign`` is true, it shall return ``V_NAN``.
+- If ``inf`` is true, a negative infinity shall return
+  ``V_EQ_MINUS_INFINITY`` and a positive infinity ``V_EQ_PLUS_INFINITY``.
+- If ``sign`` is true, a negative value shall return ``V_LT``, a positive
+  value ``V_GT`` and either signed zero ``V_EQ``. This rule shall include
+  infinities whose infinity classification was not requested.
+- Otherwise it shall return lazy ``V_LGE``. This shall include a NaN when
+  neither NaN nor sign classification was requested.
+
+Omitting arguments shall request all three classifications. A normal
+``V_LT`` or ``V_GT`` shall characterize the value's sign relative to zero;
+it shall not describe an arithmetic rounding error. The class and relation
+fields shall have the meanings in [LINK: PPL-SPEC-000121]. Source validity,
+availability, synchronization, initialization independence and floating-point
+state conditions shall follow [LINK: PPL-SPEC-000321].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member of the admitted ``Checked_Number<F, P>``:
+
+.. code-block:: cpp
+
+   Result classify(bool nan = true, bool inf = true,
+                   bool sign = true) const;
+<<<
+RATIONALE: >>>
+Selective classification permits a caller to request only the distinctions it
+needs while retaining the special unordered meaning of NaN when its sign is
+requested.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exhaust all eight Boolean request combinations against an independent decision
+table for each admitted policy and configured format. Check positive/negative
+finite values, both zeros, subnormals, both infinities and quiet NaNs, plus the
+default all-true request. Verify exact Result codes, source preservation and
+unchanged hardware direction.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingclassificationspec1.cc``;
+``tests/numericpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000323
+TITLE: Finite native floating-point integrality and quiet-NaN rejection
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For an admitted raw or checked source type in [LINK: PPL-SPEC-000321]
+whose stored value is finite or a quiet NaN, ``is_integer(x)`` shall return
+true exactly when the source is finite and its represented binary value is
+an integer. It shall return false for a quiet NaN. Either signed zero shall
+be integral. Every finite representable value with zero fractional part
+shall be integral even when its magnitude exceeds every configured bounded
+coefficient range.
+
+The result shall not depend on the current hardware rounding direction.
+Source validity, availability, preservation, synchronization, initialization
+independence and floating-point state conditions shall follow
+[LINK: PPL-SPEC-000321].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiation for admitted
+``T``:
+
+.. code-block:: cpp
+
+   bool is_integer(const T& x);
+<<<
+RATIONALE: >>>
+Integrality is a property of the exact represented value rather than a chosen
+rounding direction or coefficient width.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare finite sources with independent significand/power-of-two rational
+oracles. Include both zeros, signed proper fractions, halves, subnormals,
+precision boundaries and finite maxima, plus quiet NaNs. Require identical
+answers under every hardware direction for raw and checked values, preserving
+source and direction.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingclassificationspec1.cc``;
+``tests/numericpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000324
+TITLE: Typed special-value assignment to native floating-point storage
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a live assignable destination of an admitted raw or checked type in
+[LINK: PPL-SPEC-000321], ``assign_r`` from ``Minus_Infinity`` shall store
+negative infinity and return ``V_EQ_MINUS_INFINITY``. Assignment from
+``Plus_Infinity`` shall store positive infinity and return
+``V_EQ_PLUS_INFINITY``. Assignment from ``Not_A_Number`` shall store a quiet
+NaN and return ``V_NAN``. These results shall be representable and shall not
+carry ``V_UNREPRESENTABLE``. The supplied marker shall remain unchanged.
+
+Infinity markers shall admit all four base directions in
+[LINK: PPL-SPEC-000124], with or without ``ROUND_STRICT_RELATION``. A NaN
+marker shall admit ``ROUND_DOWN``, ``ROUND_UP`` and ``ROUND_IGNORE``, with
+or without the strict flag. It shall not require an ordered NaN relation:
+``V_NAN`` shall retain its empty relation. The ``_r`` interface shall return
+the result without policy-handler dispatch.
+
+Callers shall prevent concurrent destination access while another operation
+modifies it. Configured-format availability, initialization independence
+and floating-point state conditions shall follow [LINK: PPL-SPEC-000321].
+The value supplied on entry in the destination shall impose no numerical
+precondition on the replacement. The stored NaN's payload and sign shall be
+unspecified.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective template instantiation for admitted
+``T`` and the three marker types ``Special``:
+
+.. code-block:: cpp
+
+   Result assign_r(T& to, const Special& marker, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Typed markers let clients assign special values without depending on a native
+bit pattern or policy-specific sentinel representation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Assign each marker to raw and admitted checked destinations for every valid
+direction/strict flag and hardware mode. Independently classify the stored
+values and signs with native facilities, require exact Result codes and
+representability, preserve marker and hardware direction, and replace
+previously finite, infinite and NaN destinations. Ensure result-returning NaN
+assignment does not dispatch a throwing extended-number policy.
+<<<
+SOURCE: >>>
+``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
+``src/Checked_Number_inlines.hh``; ``tests/floatingclassificationspec1.cc``;
+``tests/numericpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000004
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

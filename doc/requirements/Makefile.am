@@ -69,6 +69,9 @@ specifications/cpp/grid-generators.sdoc \
 specifications/cpp/floating-to-integer.sdoc \
 specifications/cpp/unbounded-integer-conversions.sdoc \
 specifications/cpp/row-storage.sdoc \
+specifications/cpp/floating-classification.sdoc \
+specifications/cpp/floating-unary.sdoc \
+specifications/cpp/matrices.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md

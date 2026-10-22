@@ -48,7 +48,8 @@ Check all eleven native types and their checked wrappers at zero, both signs and
 <<<
 SOURCE: >>>
 ``src/checked_mpz_inlines.hh``; ``src/Checked_Number_defs.hh`` and
-``src/Checked_Number_inlines.hh``; ``tests/unboundedintegerconversionspec1.cc``.
+``src/Checked_Number_inlines.hh``; ``tests/unboundedintegerconversionspec1.cc``;
+``tests/numericpublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -111,7 +112,8 @@ Use literal signed quotients and independent unbounded quotient/remainder calcul
 <<<
 SOURCE: >>>
 ``src/checked_mpz_inlines.hh``; ``src/Checked_Number_defs.hh`` and
-``src/Checked_Number_inlines.hh``; ``tests/unboundedintegerconversionspec1.cc``.
+``src/Checked_Number_inlines.hh``; ``tests/unboundedintegerconversionspec1.cc``;
+``tests/numericpublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

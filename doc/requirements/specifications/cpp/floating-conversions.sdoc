@@ -62,7 +62,8 @@ Check zero, both signs, exact significand powers of two, maximum finite values, 
 <<<
 SOURCE: >>>
 ``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
-``src/Checked_Number_inlines.hh``; ``tests/floatingconversionspec1.cc``.
+``src/Checked_Number_inlines.hh``; ``tests/floatingconversionspec1.cc``;
+``tests/numericpublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -122,7 +123,8 @@ Construct exact rational quarter, half and three-quarter points between independ
 <<<
 SOURCE: >>>
 ``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
-``src/Checked_Number_inlines.hh``; ``tests/floatingconversionspec1.cc``.
+``src/Checked_Number_inlines.hh``; ``tests/floatingconversionspec1.cc``;
+``tests/numericpublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -524,7 +524,8 @@ SOURCE: >>>
 ``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
 ``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
 ``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
-``tests/rowstoragespec1.cc``.
+``tests/rowstoragespec1.cc``;
+``tests/rowstoragebranches1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -939,9 +940,11 @@ VISIBILITY: Internal
 STATEMENT: >>>
 For equal-sized rows and pointwise callback functions obeying the following
 identities, combination shall produce the vector obtained by applying
-``g(x[i],y[i])`` to each entry. Callbacks shall not mutate another row position,
-its structure, their source argument or external state on which another
-callback result depends; invocation count/order shall not be promised.
+``g(x[i],y[i])`` to each entry. Callbacks shall modify only their first
+coefficient argument; they shall not change another row position, row structure
+or external state on which another callback result depends. They shall admit
+aliased first/source arguments for self-operand calls. Invocation count/order
+shall not be promised.
 For ``combine_needs_first``, ``g(0,b)`` shall leave zero unchanged and
 ``f(a)`` shall equal ``g(a,0)``. For ``combine_needs_second``, ``g(a,0)`` shall
 leave ``a`` unchanged and ``h(0,b)`` shall equal ``g(0,b)``. For general
@@ -978,7 +981,8 @@ SOURCE: >>>
 ``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
 ``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
 ``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
-``tests/rowstoragespec1.cc``; ``tests/sparserow1.cc``.
+``tests/rowstoragespec1.cc``; ``tests/sparserow1.cc``;
+``tests/rowstoragebranches1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1039,7 +1043,8 @@ SOURCE: >>>
 ``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
 ``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
 ``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
-``tests/rowstoragespec1.cc``.
+``tests/rowstoragespec1.cc``;
+``tests/rowstoragebranches1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1259,7 +1264,8 @@ SOURCE: >>>
 ``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
 ``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
 ``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
-``tests/rowstoragespec1.cc``; ``tests/sparserow1.cc``.
+``tests/rowstoragespec1.cc``; ``tests/sparserow1.cc``;
+``tests/rowstoragebranches1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

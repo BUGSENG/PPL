@@ -58,7 +58,8 @@ For every configured native floating source and all native/checked destination t
 <<<
 SOURCE: >>>
 ``src/checked_int_inlines.hh``; ``src/Checked_Number_defs.hh`` and
-``src/Checked_Number_inlines.hh``; ``tests/floatingtointegerspec1.cc``.
+``src/Checked_Number_inlines.hh``; ``tests/floatingtointegerspec1.cc``;
+``tests/numericpublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -187,7 +188,8 @@ Check signed dyadic truncation under ignore requests with documented V_LGE resul
 <<<
 SOURCE: >>>
 ``src/checked_int_inlines.hh``; ``src/Checked_Number_defs.hh`` and
-``src/Checked_Number_inlines.hh``; ``tests/floatingtointegerspec1.cc``.
+``src/Checked_Number_inlines.hh``; ``tests/floatingtointegerspec1.cc``;
+``tests/numericpublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
