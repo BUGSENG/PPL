@@ -26,6 +26,13 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+// Exact rational lower images recover additional donor facets.
+using Octagonal_Coefficient = TOctagonal_Shape::coefficient_type_base;
+constexpr bool exact_rational_arithmetic
+  = std::numeric_limits<Octagonal_Coefficient>::is_exact
+    && !std::numeric_limits<Octagonal_Coefficient>::is_bounded
+    && !std::numeric_limits<Octagonal_Coefficient>::is_integer;
+
 bool
 compatible_constant_lower_update_forgets_target() {
   Variable A(0);
@@ -354,6 +361,10 @@ negative_denominator_bounded_contributor_derives_lower_bound() {
   known_result.add_constraint(4*C - 4*B <= 21);
   known_result.add_constraint(3*C <= 7);
   known_result.add_constraint(5*C >= 7);
+  if constexpr (exact_rational_arithmetic) {
+    // Eliminating the updated B gives 2*B + 7*C >= 21/2; C <= 7/3.
+    known_result.add_constraint(12*(B + C) >= -7);
+  }
 
   bool ok = check_result(oct, known_result, "1.16e-5", "5.04e-6", "3.50e-6");
 

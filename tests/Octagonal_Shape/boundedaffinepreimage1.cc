@@ -21,8 +21,16 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <initializer_list>
+#include <limits>
 
 namespace {
+
+// Exact rational lower images recover additional donor facets.
+using Octagonal_Coefficient = TOctagonal_Shape::coefficient_type_base;
+constexpr bool exact_rational_arithmetic
+  = std::numeric_limits<Octagonal_Coefficient>::is_exact
+    && !std::numeric_limits<Octagonal_Coefficient>::is_bounded
+    && !std::numeric_limits<Octagonal_Coefficient>::is_integer;
 
 bool
 inverted_constant_update_interval_has_empty_preimage() {
@@ -276,7 +284,9 @@ multivariate_self_endpoint_preimage_derives_fractional_facets() {
   known_result.add_constraint(B >= 0);
   known_result.add_constraint(B <= 4);
   known_result.add_constraint(4*(B - A) <= 21);
-  known_result.add_constraint(4*(A + B) >= -5);
+  // Eliminating the updated coordinate gives 4*A + 3*B >= 7.
+  known_result.add_constraint
+    (4*(A + B) >= (exact_rational_arithmetic ? 7 : -5));
 
   oct.bounded_affine_preimage(A, Linear_Expression(2), 4*A + 3*B - 5);
 
@@ -342,6 +352,10 @@ equal_multivariate_endpoints_match_affine_preimage() {
   known_result.add_constraint(B >= 0);
   known_result.add_constraint(B <= 4);
   known_result.add_constraint(4*(A + B) <= 13);
+  if constexpr (exact_rational_arithmetic) {
+    // The common endpoint and the postcondition A >= 0 give this bound.
+    known_result.add_constraint(4*(A + B) >= 5);
+  }
   known_result.add_constraint(4*(B - A) <= 23);
 
   oct.bounded_affine_preimage(A, 4*A + 3*B - 5, 4*A + 3*B - 5);
@@ -403,6 +417,10 @@ unequal_self_slopes_preimage_bounds_both_axes() {
   known_result.add_constraint(B >= 0);
   known_result.add_constraint(4*B <= 11);
   known_result.add_constraint(4*(A + B) <= 13);
+  if constexpr (exact_rational_arithmetic) {
+    // The upper endpoint must be nonnegative, and B >= 0.
+    known_result.add_constraint(2*(A - B) >= 1);
+  }
 
   oct.bounded_affine_preimage(A, 4*A + 3*B - 5, 2*A - 5*B - 1);
 
