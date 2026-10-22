@@ -79,6 +79,10 @@ bool rational_arithmetic() {
     @verifies PPL-SPEC-000322 Checks installed selective checked-value classification.
     @verifies PPL-SPEC-000323 Checks installed finite integrality queries.
     @verifies PPL-SPEC-000324 Checks installed typed infinity assignment.
+    @verifies PPL-SPEC-000481 Checks installed finite add/sub result-returning interfaces.
+    @verifies PPL-SPEC-000482 Checks installed finite multiplication.
+    @verifies PPL-SPEC-000483 Checks installed finite division by a nonzero source.
+    @verifies PPL-SPEC-000484 Checks delegated exact-value payloads and lazy result codes.
 */
 template <typename F>
 bool floating_interfaces() {
@@ -95,6 +99,15 @@ bool floating_interfaces() {
   if (PPL::assign_r(checked, F(2), PPL::ROUND_NOT_NEEDED) != PPL::V_EQ
       || checked.classify() != PPL::V_GT || !PPL::is_integer(checked)
       || PPL::is_not_a_number(checked) || PPL::infinity_sign(checked) != 0)
+    return false;
+  if (PPL::add_assign_r(value, F(1.5), F(2.5), PPL::ROUND_IGNORE) != PPL::V_LGE
+      || value != F(4)
+      || PPL::sub_assign_r(value, value, F(1), PPL::ROUND_IGNORE) != PPL::V_LGE
+      || value != F(3)
+      || PPL::mul_assign_r(value, value, F(2), PPL::ROUND_IGNORE) != PPL::V_LGE
+      || value != F(6)
+      || PPL::div_assign_r(value, value, F(4), PPL::ROUND_IGNORE) != PPL::V_LGE
+      || value != F(1.5))
     return false;
   const PPL::Plus_Infinity plus;
   return PPL::assign_r(checked, plus, PPL::ROUND_DOWN) == PPL::V_EQ_PLUS_INFINITY

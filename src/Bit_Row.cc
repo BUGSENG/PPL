@@ -183,7 +183,7 @@ PPL::Bit_Row::set_until(unsigned long k) {
   }
 }
 
-/*! \relates Parma_Polyhedra_Library::Bit_Row */
+/*! \relatesalso Parma_Polyhedra_Library::Bit_Row */
 int
 PPL::compare(const Bit_Row& x, const Bit_Row& y) {
   const mp_size_t x_size = x.vec->_mp_size;
@@ -210,7 +210,7 @@ PPL::compare(const Bit_Row& x, const Bit_Row& y) {
   return (x_size == y_size) ? 0 : ((x_size > y_size) ? 1 : -1);
 }
 
-/*! \relates Parma_Polyhedra_Library::Bit_Row */
+/*! \relatesalso Parma_Polyhedra_Library::Bit_Row */
 bool
 PPL::subset_or_equal(const Bit_Row& x, const Bit_Row& y) {
   mp_size_t x_size = x.vec->_mp_size;
@@ -233,7 +233,7 @@ PPL::subset_or_equal(const Bit_Row& x, const Bit_Row& y) {
   return true;
 }
 
-/*! \relates Parma_Polyhedra_Library::Bit_Row */
+/*! \relatesalso Parma_Polyhedra_Library::Bit_Row */
 bool
 PPL::subset_or_equal(const Bit_Row& x, const Bit_Row& y,
                      bool& strict_subset) {
@@ -281,7 +281,7 @@ PPL::subset_or_equal(const Bit_Row& x, const Bit_Row& y,
   return true;
 }
 
-/*! \relates Parma_Polyhedra_Library::Bit_Row */
+/*! \relatesalso Parma_Polyhedra_Library::Bit_Row */
 bool
 PPL::strict_subset(const Bit_Row& x, const Bit_Row& y) {
   mp_size_t x_size = x.vec->_mp_size;
@@ -310,7 +310,7 @@ PPL::strict_subset(const Bit_Row& x, const Bit_Row& y) {
   return different;
 }
 
-/*! \relates Bit_Row */
+/*! \relatesalso Bit_Row */
 bool
 PPL::operator==(const Bit_Row& x, const Bit_Row& y) {
   const mp_size_t x_vec_size = x.vec->_mp_size;
@@ -325,7 +325,7 @@ PPL::operator==(const Bit_Row& x, const Bit_Row& y) {
   return mpn_cmp(x.vec->_mp_d, y.vec->_mp_d, x_vec_size) == 0;
 }
 
-/*! \relates Bit_Row */
+/*! \relatesalso Bit_Row */
 bool
 PPL::operator!=(const Bit_Row& x, const Bit_Row& y) {
   const mp_size_t x_vec_size = x.vec->_mp_size;

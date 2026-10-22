@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <vector>
 
 namespace {
+/*! @verifies PPL-SPEC-000444 Checks prefix and high bits. */
 bool prefix_and_high_bits() {
   const unsigned long limb = GMP_NUMB_BITS;
   for (unsigned long k : {0UL, 1UL, limb-1, limb, limb+1,
@@ -49,6 +50,7 @@ bool prefix_and_high_bits() {
   return row.first() == ULONG_MAX;
 }
 
+/*! @verifies PPL-SPEC-000444 Checks repeated growth. */
 bool repeated_growth() {
   Bit_Row actual, expected;
   for (unsigned long k = 1; k <= 1025; k += 7) {
@@ -64,6 +66,7 @@ bool repeated_growth() {
   return actual == expected;
 }
 
+/*! @verifies PPL-SPEC-000446 Checks empty prev after positive position. */
 bool empty_prev_after_positive_position() {
   Bit_Row row;
   // The set is empty, so no bit can occur before a positive position.
@@ -73,6 +76,7 @@ bool empty_prev_after_positive_position() {
   return result == ULONG_MAX;
 }
 
+/*! @verifies PPL-SPEC-000446 Checks populated prev at limb boundaries. */
 bool populated_prev_at_limb_boundaries() {
   const unsigned long limb = GMP_NUMB_BITS;
   Bit_Row row;
@@ -88,6 +92,7 @@ bool populated_prev_at_limb_boundaries() {
     && row.prev(2*limb+1) == 2*limb;
 }
 
+/*! @verifies PPL-SPEC-000446 Checks next after maximum position. */
 bool next_after_maximum_position() {
   Bit_Row row;
   row.set(0);
@@ -100,6 +105,7 @@ bool next_after_maximum_position() {
   return result == ULONG_MAX;
 }
 
+/*! @verifies PPL-SPEC-000446 Checks queries near maximum position. */
 bool queries_near_maximum_position() {
   const unsigned long limb = GMP_NUMB_BITS;
   Bit_Row row;
@@ -132,6 +138,7 @@ Bit_Row make_mask(unsigned mask) {
   return row;
 }
 
+/*! @verifies PPL-SPEC-000445 Checks bit row boolean algebra across limbs. */
 bool bit_row_boolean_algebra_across_limbs() {
   for (unsigned x = 0; x != 16; ++x) {
     const Bit_Row left = make_mask(x);
@@ -153,6 +160,8 @@ bool bit_row_boolean_algebra_across_limbs() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000447 Checks bit row relations follow literal set masks.
+    @verifies PPL-SPEC-000448 Checks bit row relations follow literal set masks. */
 bool bit_row_relations_follow_literal_set_masks() {
   for (unsigned x = 0; x != 16; ++x) {
     const Bit_Row left = make_mask(x);
@@ -180,6 +189,8 @@ bool bit_row_relations_follow_literal_set_masks() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000443 Checks bit row queries follow literal positions.
+    @verifies PPL-SPEC-000446 Checks bit row queries follow literal positions. */
 bool bit_row_queries_follow_literal_positions() {
   for (unsigned mask = 0; mask != 16; ++mask) {
     const Bit_Row row = make_mask(mask);
@@ -218,6 +229,7 @@ bool bit_row_queries_follow_literal_positions() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000444 Checks bit row clear boundaries preserve lower bits. */
 bool bit_row_clear_boundaries_preserve_lower_bits() {
   for (unsigned mask = 0; mask != 16; ++mask) {
     for (unsigned long boundary : {0UL, 1UL, GMP_NUMB_BITS - 1UL,
@@ -292,6 +304,8 @@ bool unsigned_long_long_word_scans() {
   return all_word_scan_boundaries<unsigned long long>();
 }
 
+/*! @verifies PPL-SPEC-000442 Checks bit row copy assignment and storage independence.
+    @verifies PPL-SPEC-000450 Checks bit row copy assignment and storage independence. */
 bool bit_row_copy_assignment_and_storage_independence() {
   const unsigned long limb = GMP_NUMB_BITS;
   const std::array<unsigned long, 5> bits
@@ -334,6 +348,7 @@ bool bit_row_copy_assignment_and_storage_independence() {
     && copy.count_ones() == 5 && original.OK() && copy.OK() && assigned.OK();
 }
 
+/*! @verifies PPL-SPEC-000449 Checks vector bit row exchange preserves owned sets. */
 bool vector_bit_row_exchange_preserves_owned_sets() {
   for (unsigned left = 0; left != 16; ++left) {
     for (unsigned right = 0; right != 16; ++right) {
@@ -538,6 +553,7 @@ low_mask_bit_row_model() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000444 Checks low masks agree with owned bit row prefixes. */
 bool low_masks_agree_with_owned_bit_row_prefixes() {
   return low_mask_bit_row_model<unsigned int>()
     && low_mask_bit_row_model<unsigned long>()

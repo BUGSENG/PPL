@@ -148,7 +148,7 @@ Check both representations, constants of each sign, variables including a nonlea
 SOURCE: >>>
 ``src/Linear_Expression_defs.hh``; ``src/Linear_Expression_inlines.hh``;
 ``src/Linear_Expression.cc``; ``src/Linear_Expression_Impl_inlines.hh``;
-``src/Linear_Expression_Impl_templates.hh``; ``src/Linear_Expression_templates.hh``; ``tests/linearexpressionspec1.cc``; ``tests/linearexpressionfailure1.cc``; ``tests/linearexpressionbranches1.cc``.
+``src/Linear_Expression_Impl_templates.hh``; ``tests/linearexpressionspec1.cc``; ``tests/linearexpressionfailure1.cc``; ``tests/linearexpressionbranches1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

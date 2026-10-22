@@ -54,6 +54,8 @@ TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   floatingconversionspec1 floatingtointegerspec1 \
   unboundedintegerconversionspec1 rowstoragespec1 \
   floatingclassificationspec1 floatingunaryspec1 matrixspec1 rowstoragebranches1 \
+  nativefloatingconversionspec1 linearsystemspec1 bitrowspec1 gridgeneratorbranches1 \
+  floatingarithmeticspec1 linearsystemalgorithmsspec1 linearsystembranches1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
@@ -72,6 +74,8 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   floatingconversionspec1 floatingtointegerspec1 \
   unboundedintegerconversionspec1 rowstoragespec1 \
   floatingclassificationspec1 floatingunaryspec1 matrixspec1 rowstoragebranches1 \
+  nativefloatingconversionspec1 linearsystemspec1 bitrowspec1 gridgeneratorbranches1 \
+  floatingarithmeticspec1 linearsystemalgorithmsspec1 linearsystembranches1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
 fpu1_SOURCES = fpu1.cc
@@ -139,6 +143,20 @@ floatingunaryspec1_SOURCES = floatingunaryspec1.cc
 floatingunaryspec1_LDADD = $(fpu1_LDADD)
 rowstoragebranches1_SOURCES = rowstoragebranches1.cc
 rowstoragebranches1_LDADD = $(float1_LDADD)
+nativefloatingconversionspec1_SOURCES = nativefloatingconversionspec1.cc
+nativefloatingconversionspec1_LDADD = $(fpu1_LDADD)
+floatingarithmeticspec1_SOURCES = floatingarithmeticspec1.cc
+floatingarithmeticspec1_LDADD = $(fpu1_LDADD)
+linearsystemspec1_SOURCES = linearsystemspec1.cc
+linearsystemspec1_LDADD = $(float1_LDADD)
+linearsystemalgorithmsspec1_SOURCES = linearsystemalgorithmsspec1.cc
+linearsystemalgorithmsspec1_LDADD = $(float1_LDADD)
+linearsystembranches1_SOURCES = linearsystembranches1.cc
+linearsystembranches1_LDADD = $(float1_LDADD)
+bitrowspec1_SOURCES = bitrowspec1.cc
+bitrowspec1_LDADD = $(fpu1_LDADD)
+gridgeneratorbranches1_SOURCES = gridgeneratorbranches1.cc
+gridgeneratorbranches1_LDADD = $(float1_LDADD)
 matrixspec1_SOURCES = matrixspec1.cc
 matrixspec1_LDADD = $(float1_LDADD)
 

@@ -216,13 +216,13 @@ last_one(const unsigned long long ull) {
 
 } // namespace Implementation
 
-/*! \relates Bit_Row */
+/*! \relatesalso Bit_Row */
 inline void
 swap(Bit_Row& x, Bit_Row& y) {
   x.m_swap(y);
 }
 
-/*! \relates Bit_Row */
+/*! \relatesalso Bit_Row */
 inline void
 iter_swap(const std::vector<Bit_Row>::iterator x,
           const std::vector<Bit_Row>::iterator y) {

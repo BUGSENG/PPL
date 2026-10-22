@@ -442,7 +442,8 @@ SOURCE: >>>
 ``src/Grid_Generator_defs.hh``; ``src/Grid_Generator_inlines.hh``;
 ``src/Grid_Generator.cc``; ``src/Grid_Generator_System_defs.hh``;
 ``src/Grid_Generator_System_inlines.hh``; ``src/Grid_Generator_System.cc``;
-``tests/gridgeneratorspec1.cc``.
+``tests/gridgeneratorspec1.cc``;
+``tests/gridgeneratorbranches1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -738,7 +739,8 @@ SOURCE: >>>
 ``src/Grid_Generator_defs.hh``; ``src/Grid_Generator_inlines.hh``;
 ``src/Grid_Generator.cc``; ``src/Grid_Generator_System_defs.hh``;
 ``src/Grid_Generator_System_inlines.hh``; ``src/Grid_Generator_System.cc``;
-``tests/gridgeneratorspec1.cc``.
+``tests/gridgeneratorspec1.cc``;
+``tests/gridgeneratorbranches1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -797,7 +799,8 @@ SOURCE: >>>
 ``src/Grid_Generator_defs.hh``; ``src/Grid_Generator_inlines.hh``;
 ``src/Grid_Generator.cc``; ``src/Grid_Generator_System_defs.hh``;
 ``src/Grid_Generator_System_inlines.hh``; ``src/Grid_Generator_System.cc``;
-``tests/gridgeneratorspec1.cc``.
+``tests/gridgeneratorspec1.cc``;
+``tests/gridgeneratorbranches1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -865,7 +868,8 @@ SOURCE: >>>
 ``src/Grid_Generator_defs.hh``; ``src/Grid_Generator_inlines.hh``;
 ``src/Grid_Generator.cc``; ``src/Grid_Generator_System_defs.hh``;
 ``src/Grid_Generator_System_inlines.hh``; ``src/Grid_Generator_System.cc``;
-``tests/gridgeneratorspec1.cc``.
+``tests/gridgeneratorspec1.cc``;
+``tests/gridgeneratorbranches1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -931,7 +935,8 @@ SOURCE: >>>
 ``src/Grid_Generator_defs.hh``; ``src/Grid_Generator_inlines.hh``;
 ``src/Grid_Generator.cc``; ``src/Grid_Generator_System_defs.hh``;
 ``src/Grid_Generator_System_inlines.hh``; ``src/Grid_Generator_System.cc``;
-``tests/gridgeneratorspec1.cc``.
+``tests/gridgeneratorspec1.cc``;
+``tests/gridgeneratorbranches1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1074,7 +1079,8 @@ SOURCE: >>>
 ``src/Grid_Generator_defs.hh``; ``src/Grid_Generator_inlines.hh``;
 ``src/Grid_Generator.cc``; ``src/Grid_Generator_System_defs.hh``;
 ``src/Grid_Generator_System_inlines.hh``; ``src/Grid_Generator_System.cc``;
-``tests/gridgeneratorspec1.cc``.
+``tests/gridgeneratorspec1.cc``;
+``tests/gridgeneratorbranches1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1157,7 +1163,8 @@ SOURCE: >>>
 ``src/Grid_Generator_defs.hh``; ``src/Grid_Generator_inlines.hh``;
 ``src/Grid_Generator.cc``; ``src/Grid_Generator_System_defs.hh``;
 ``src/Grid_Generator_System_inlines.hh``; ``src/Grid_Generator_System.cc``;
-``tests/gridgeneratorspec1.cc``.
+``tests/gridgeneratorspec1.cc``;
+``tests/gridgeneratorbranches1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1264,7 +1271,8 @@ SOURCE: >>>
 ``src/Grid_Generator_defs.hh``; ``src/Grid_Generator_inlines.hh``;
 ``src/Grid_Generator.cc``; ``src/Grid_Generator_System_defs.hh``;
 ``src/Grid_Generator_System_inlines.hh``; ``src/Grid_Generator_System.cc``;
-``tests/gridgeneratorspec1.cc``.
+``tests/gridgeneratorspec1.cc``;
+``tests/gridgeneratorbranches1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

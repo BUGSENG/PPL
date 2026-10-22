@@ -1,0 +1,519 @@
+[DOCUMENT]
+TITLE: Internal finite bit-set rows
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000441
+TITLE: Finite bit-set row values and valid use
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Bit_Row`` shall represent a finite set :math:`S` of nonnegative bit
+positions, independently of the configured ``Coefficient`` type. It shall
+have no declared matrix width: an unset position beyond the highest stored
+position shall remain absent. ``ULONG_MAX`` shall be reserved as the
+absence indication for traversal, rather than an inserted member.
+
+Operations shall require live valid objects and sufficient resources, with
+mutating positions/counts within the supported GMP storage limits and
+nonoverflowing capacity calculations. Callers shall prevent concurrent
+access to a row while another operation modifies it. No library or thread
+initialization object or coefficient-constant stage shall be required.
+Storage allocation failure shall not be a successful set result. Failed
+C++ construction shall release resources owned by its incomplete object;
+ordinary allocation-failure recovery shall not be promised for a fatal GMP
+allocation failure. Successfully constructed owners shall remain independently
+destructible.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Row_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Row``.
+
+.. code-block:: cpp
+
+   class Bit_Row;
+<<<
+RATIONALE: >>>
+Incidence and saturation data need exact finite-set meaning without depending on coefficient width or an enclosing matrix shape.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check literal sets and empty values across limb boundaries, preserve distinct owners, and run without initialization in threaded and non-thread-safe configurations.
+<<<
+SOURCE: >>>
+``src/Bit_Row_defs.hh``; ``src/Bit_Row_inlines.hh``; ``src/Bit_Row.cc``;
+``tests/bitrowprefix1.cc``; ``tests/bitrowspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000142
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000442
+TITLE: Empty construction, owned copying and bit-row lifetime
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Default construction shall represent the empty set. Copy construction and
+assignment shall preserve the source set and establish independent owned
+storage. Assignment shall return its target and admit self-assignment.
+Copies shall remain usable after source mutation or destruction. Destruction
+shall release the GMP storage owned by the row. Copying an rvalue through
+these copy interfaces shall not change its source.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Row_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Row``.
+
+.. code-block:: cpp
+
+   Bit_Row();
+   Bit_Row(const Bit_Row& y);
+   Bit_Row& operator=(const Bit_Row& y);
+   ~Bit_Row();
+<<<
+RATIONALE: >>>
+Owned bit storage must not be shared accidentally between matrices or temporary algorithm results.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check empty/populated copies and assignments, self-assignment, source destruction, rvalue copying and independent high-position mutations.
+<<<
+SOURCE: >>>
+``src/Bit_Row_defs.hh``; ``src/Bit_Row_inlines.hh``; ``src/Bit_Row.cc``;
+``tests/bitrowprefix1.cc``; ``tests/bitrowspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000142
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000443
+TITLE: Individual bit membership, insertion and removal
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For any admitted position :math:`k`, ``set(k)`` shall replace :math:`S`
+by :math:`S\cup\{k\}` and ``clear(k)`` by :math:`S\setminus\{k\}`.
+Repeating either operation shall be idempotent and preserve every other
+membership. ``operator[](k)`` shall return true exactly when :math:`k\in S`.
+Membership queries shall admit every ``unsigned long`` argument, including
+``ULONG_MAX``, and shall not grow storage merely to inspect an absent high
+position. Querying shall preserve the row.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Row_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Row``.
+
+.. code-block:: cpp
+
+   bool operator[](unsigned long k) const;
+   void set(unsigned long k);
+   void clear(unsigned long k);
+<<<
+RATIONALE: >>>
+Bit-level updates must preserve every unrelated incidence relation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare membership and updates with an independent set, including repeated insertion/removal, first/last positions, sparse high bits and maximum unsigned queries without huge allocations.
+<<<
+SOURCE: >>>
+``src/Bit_Row_defs.hh``; ``src/Bit_Row_inlines.hh``; ``src/Bit_Row.cc``;
+``tests/bitrowprefix1.cc``; ``tests/bitrowspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000142
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000444
+TITLE: Bit prefixes, suffix removal and complete clearing
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``set_until(k)`` shall replace :math:`S` by
+:math:`S\cup\{i\mid 0\le i<k\}`, retaining all entry members at or above
+:math:`k`. ``clear_from(k)`` shall replace :math:`S` by
+:math:`\{i\in S\mid i<k\}`. ``clear()`` shall replace :math:`S` by the
+empty set. Setting a zero-length prefix shall do nothing; clearing from zero
+shall remove every member. Repeating these operations shall be idempotent.
+Mutation limits and resource conditions shall follow [LINK: PPL-SPEC-000441].
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Row_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Row``.
+
+.. code-block:: cpp
+
+   void set_until(unsigned long k);
+   void clear_from(unsigned long k);
+   void clear();
+<<<
+RATIONALE: >>>
+Prefix operations update a specified index range while preserving the complementary range.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check zero, exact limb boundaries, adjacent positions and repeated growth/shrink histories against explicit set insertion/removal, retaining distant members outside updated prefixes.
+<<<
+SOURCE: >>>
+``src/Bit_Row_defs.hh``; ``src/Bit_Row_inlines.hh``; ``src/Bit_Row.cc``;
+``tests/bitrowprefix1.cc``; ``tests/bitrowspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000142
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000445
+TITLE: Set union, intersection and difference with aliased operands
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The two-source constructor shall represent :math:`Y\cup Z`.
+``union_assign(x,y)``, ``intersection_assign(x,y)`` and
+``difference_assign(x,y)`` shall replace the target by :math:`X\cup Y`,
+:math:`X\cap Y` and :math:`X\setminus Y`, respectively, using both operand
+sets on entry. Either or both operands may designate the target, including
+all-three-equal calls. A distinct source shall remain unchanged.
+
+Difference shall use a lazily owned unbounded-integer temporary. In a
+non-thread-safe configuration, calls shall be serialized against other PPL
+arithmetic sharing that temporary machinery, even on distinct row objects.
+In a thread-safe configuration the pool shall belong to the calling thread.
+No explicit initialization shall be required for this temporary ownership.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Row_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Row``.
+
+.. code-block:: cpp
+
+   Bit_Row(const Bit_Row& y, const Bit_Row& z);
+   void union_assign(const Bit_Row& x, const Bit_Row& y);
+   void intersection_assign(const Bit_Row& x, const Bit_Row& y);
+   void difference_assign(const Bit_Row& x, const Bit_Row& y);
+<<<
+RATIONALE: >>>
+Algorithms reuse bit rows as operands and targets; storage reuse must preserve entry-value set algebra.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exhaust independent small set masks spread over several limbs for distinct and aliased targets, both source orders, equal operands, empty/nonempty size asymmetry and unchanged distinct sources.
+<<<
+SOURCE: >>>
+``src/Bit_Row_defs.hh``; ``src/Bit_Row_inlines.hh``; ``src/Bit_Row.cc``;
+``tests/bitrowprefix1.cc``; ``tests/bitrowspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000142
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000446
+TITLE: Ordered bit traversal, cardinality and absence
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``first()`` and ``last()`` shall return the minimum and maximum members
+of :math:`S`, respectively. ``next(p)`` shall return the least member
+strictly greater than :math:`p`; ``prev(p)`` shall return the greatest member
+strictly less than :math:`p`. Each shall return ``ULONG_MAX`` when no such
+member exists. The position arguments shall admit the full ``unsigned long``
+range: ``next(ULONG_MAX)`` and ``prev(0)`` shall report absence, while
+``prev(ULONG_MAX)`` shall return the last member of a nonempty row.
+
+``count_ones()`` shall return :math:`|S|`, and ``empty()`` shall be true
+exactly for the empty set. These queries shall preserve the row and shall
+not allocate storage merely to inspect high positions.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Row_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Row``.
+
+.. code-block:: cpp
+
+   unsigned long first() const;
+   unsigned long last() const;
+   unsigned long next(unsigned long position) const;
+   unsigned long prev(unsigned long position) const;
+   unsigned long count_ones() const;
+   bool empty() const;
+<<<
+RATIONALE: >>>
+Strict predecessor/successor semantics and a reserved absence value make sparse incidence enumeration unambiguous.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare complete ascending/descending enumerations, cardinality and all local query positions with an independent ordered set; include empty sets, internal zero limbs, exact limb boundaries and maximum unsigned queries.
+<<<
+SOURCE: >>>
+``src/Bit_Row_defs.hh``; ``src/Bit_Row_inlines.hh``; ``src/Bit_Row.cc``;
+``tests/bitrowprefix1.cc``; ``tests/bitrowspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000142
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000447
+TITLE: Bit-set equality and inclusion predicates
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``operator==`` shall be true exactly when the operand sets are equal;
+``operator!=`` shall be its negation. Both ``subset_or_equal`` forms shall
+return true exactly for :math:`X\subseteq Y`. On a true result, the output
+``strict_subset`` shall be true exactly for :math:`X\subsetneq Y`; its value
+after a false result shall be unspecified. The separate ``strict_subset``
+function shall return true exactly for proper inclusion. All row operands
+shall remain unchanged, and they may designate the same object.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Row_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Row``.
+
+.. code-block:: cpp
+
+   bool operator==(const Bit_Row& x, const Bit_Row& y);
+   bool operator!=(const Bit_Row& x, const Bit_Row& y);
+   bool subset_or_equal(const Bit_Row& x, const Bit_Row& y);
+   bool subset_or_equal(const Bit_Row& x, const Bit_Row& y, bool& strict_subset);
+   bool strict_subset(const Bit_Row& x, const Bit_Row& y);
+<<<
+RATIONALE: >>>
+Set inclusion supplies a different relation from the total ordering used for row sorting.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exhaust pairs of literal set masks with equal/unequal limb extents, proper inclusion, incomparable sets, both initial strict-output values and self operands; inspect the strict-output value only when inclusion succeeds.
+<<<
+SOURCE: >>>
+``src/Bit_Row_defs.hh``; ``src/Bit_Row_inlines.hh``; ``src/Bit_Row.cc``;
+``tests/bitrowprefix1.cc``; ``tests/bitrowspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000142
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000448
+TITLE: Least-significant differing-position total order
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``compare(x,y)`` shall return zero for equal sets. Otherwise, let
+:math:`k=\min(X\mathbin{\triangle}Y)` be the smallest position whose
+membership differs. It shall return :math:`1` when :math:`k\in X` and
+:math:`-1` when :math:`k\in Y`. The result shall define a total order in
+which a proper subset precedes its superset. It shall compare membership
+starting at the least significant differing position, including when that
+order differs from comparing the sets' binary integers numerically.
+Both operands shall remain unchanged and may designate the same row.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Row_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Row``.
+
+.. code-block:: cpp
+
+   int compare(const Bit_Row& x, const Bit_Row& y);
+<<<
+RATIONALE: >>>
+A precise row ordering supports deterministic sorting while retaining the inclusion-order extension property.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use an independent ascending symmetric-difference oracle, exact return codes, all small mask pairs and triples for order properties, high-limb differences and a low-bit-versus-higher-bit example that distinguishes integer ordering.
+<<<
+SOURCE: >>>
+``src/Bit_Row_defs.hh``; ``src/Bit_Row_inlines.hh``; ``src/Bit_Row.cc``;
+``tests/bitrowprefix1.cc``; ``tests/bitrowspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000142
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000449
+TITLE: Bit-row owner exchange and vector element exchange
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Member/free swaps shall exchange the complete represented sets and their
+owned storage without changing either owner object's identity. Self-swap
+shall preserve its value. ``iter_swap`` shall exchange the rows at two valid
+iterators into live ``std::vector<Bit_Row>`` objects, including equal
+iterators, and shall preserve all other vector elements and vector shape.
+The vector iterators shall remain valid when they were valid on entry.
+Subsequent mutation and destruction of an exchanged row shall remain
+independent of every other row.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Row_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Row``.
+
+.. code-block:: cpp
+
+   void Bit_Row::m_swap(Bit_Row& y);
+   void swap(Bit_Row& x, Bit_Row& y);
+   void iter_swap(std::vector<Bit_Row>::iterator x,
+                  std::vector<Bit_Row>::iterator y);
+<<<
+RATIONALE: >>>
+Row permutation must transfer owners rather than leave shared or dangling bit storage.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check empty/nonempty/differently allocated swaps, self swaps, vector exchanges and cross-vector exchanges, then mutate exchanged owners and verify unrelated rows and vector positions.
+<<<
+SOURCE: >>>
+``src/Bit_Row_defs.hh``; ``src/Bit_Row_inlines.hh``; ``src/Bit_Row.cc``;
+``tests/bitrowprefix1.cc``; ``tests/bitrowspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000142
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000450
+TITLE: Bit-row validity and allocated-memory accounting
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a valid row, ``OK()`` shall return true. The validity condition shall
+require nonnegative used-limb count no greater than allocated-limb count,
+and a nonzero highest used limb whenever any limb is used.
+``external_memory_in_bytes()`` shall report the allocated GMP limb payload
+in bytes, including spare allocated limbs. ``total_memory_in_bytes()`` shall
+return ``sizeof(Bit_Row) + external_memory_in_bytes()``. These queries shall
+preserve the row and its represented set. An empty set shall not require
+its owned allocation to have been released.
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Row_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``. Member signatures apply to ``Bit_Row``.
+
+.. code-block:: cpp
+
+   bool OK() const;
+   memory_size_type external_memory_in_bytes() const;
+   memory_size_type total_memory_in_bytes() const;
+<<<
+RATIONALE: >>>
+Logical emptiness and allocated capacity are distinct properties of an owned bit row.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check empty/populated/cleared/copied/swapped rows, exact total/external relation, a bit-position-based information-storage lower bound and invariants after every mutation history.
+<<<
+SOURCE: >>>
+``src/Bit_Row_defs.hh``; ``src/Bit_Row_inlines.hh``; ``src/Bit_Row.cc``;
+``tests/bitrowprefix1.cc``; ``tests/bitrowspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000142
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

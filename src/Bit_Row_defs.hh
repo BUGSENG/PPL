@@ -32,14 +32,16 @@ namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Swaps \p x with \p y.
-/*! \relates Bit_Row */
+/*! \relatesalso Bit_Row */
+/*! @satisfies PPL-SPEC-000449 */
 void swap(Bit_Row& x, Bit_Row& y);
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Swaps objects referred by \p x and \p y.
-/*! \relates Bit_Row */
+/*! \relatesalso Bit_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000449 */
 void
 iter_swap(std::vector<Bit_Row>::iterator x,
           std::vector<Bit_Row>::iterator y);
@@ -48,19 +50,21 @@ iter_swap(std::vector<Bit_Row>::iterator x,
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are equal.
-/*! \relates Bit_Row */
+/*! \relatesalso Bit_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000447 */
 bool operator==(const Bit_Row& x, const Bit_Row& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are not equal.
-/*! \relates Bit_Row */
+/*! \relatesalso Bit_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000447 */
 bool operator!=(const Bit_Row& x, const Bit_Row& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! The basic comparison function.
-/*! \relates Bit_Row
+/*! \relatesalso Bit_Row
   Compares \p x with \p y starting from the least significant bits.
   The ordering is total and has the following property: if \p x and \p y
   are two rows seen as sets of naturals, if \p x is a strict subset
@@ -72,12 +76,14 @@ bool operator!=(const Bit_Row& x, const Bit_Row& y);
   -  1 if \p x comes after \p y in the ordering.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000448 */
 int compare(const Bit_Row& x, const Bit_Row& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Set-theoretic inclusion test.
-/*! \relates Bit_Row */
+/*! \relatesalso Bit_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000447 */
 bool subset_or_equal(const Bit_Row& x, const Bit_Row& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -85,16 +91,18 @@ bool subset_or_equal(const Bit_Row& x, const Bit_Row& y);
   Set-theoretic inclusion test: sets \p strict_subset to a Boolean
   indicating whether the inclusion is strict or not.
 
-  \relates Bit_Row
+  \relatesalso Bit_Row
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000447 */
 bool subset_or_equal(const Bit_Row& x, const Bit_Row& y,
                      bool& strict_subset);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Set-theoretic strict inclusion test.
-/*! \relates Bit_Row */
+/*! \relatesalso Bit_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000447 */
 bool strict_subset(const Bit_Row& x, const Bit_Row& y);
 
 } // namespace Parma_Polyhedra_Library
@@ -103,54 +111,70 @@ bool strict_subset(const Bit_Row& x, const Bit_Row& y);
 //! A row in a matrix of bits.
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000441 */
 class Parma_Polyhedra_Library::Bit_Row {
 public:
   //! Default constructor.
+  /*! @satisfies PPL-SPEC-000442 */
   Bit_Row();
 
   //! Copy constructor.
+  /*! @satisfies PPL-SPEC-000442 */
   Bit_Row(const Bit_Row& y);
 
   //! Set-union constructor.
   /*!
     Constructs an object containing the set-union of \p y and \p z.
   */
+  /*! @satisfies PPL-SPEC-000445 */
   Bit_Row(const Bit_Row& y, const Bit_Row& z);
 
   //! Destructor.
+  /*! @satisfies PPL-SPEC-000442 */
   ~Bit_Row();
 
   //! Assignment operator.
+  /*! @satisfies PPL-SPEC-000442 */
   Bit_Row& operator=(const Bit_Row& y);
 
   //! Swaps \p *this with \p y.
+  /*! @satisfies PPL-SPEC-000449 */
   void m_swap(Bit_Row& y);
 
   //! Returns the truth value corresponding to the bit in position \p k.
+  /*! @satisfies PPL-SPEC-000443 */
   bool operator[](unsigned long k) const;
 
   //! Sets the bit in position \p k.
+  /*! @satisfies PPL-SPEC-000443 */
   void set(unsigned long k);
 
   //! Sets bits up to position \p k (excluded).
+  /*! @satisfies PPL-SPEC-000444 */
   void set_until(unsigned long k);
 
   //! Clears the bit in position \p k.
+  /*! @satisfies PPL-SPEC-000443 */
   void clear(unsigned long k);
 
   //! Clears bits from position \p k (included) onward.
+  /*! @satisfies PPL-SPEC-000444 */
   void clear_from(unsigned long k);
 
   //! Clears all the bits of the row.
+  /*! @satisfies PPL-SPEC-000444 */
   void clear();
 
   //! Assigns to \p *this the set-theoretic union of \p x and \p y.
+  /*! @satisfies PPL-SPEC-000445 */
   void union_assign(const Bit_Row& x, const Bit_Row& y);
 
   //! Assigns to \p *this the set-theoretic intersection of \p x and \p y.
+  /*! @satisfies PPL-SPEC-000445 */
   void intersection_assign(const Bit_Row& x, const Bit_Row& y);
 
   //! Assigns to \p *this the set-theoretic difference of \p x and \p y.
+  /*! @satisfies PPL-SPEC-000445 */
   void difference_assign(const Bit_Row& x, const Bit_Row& y);
 
 
@@ -163,36 +187,45 @@ public:
   friend bool strict_subset(const Bit_Row& x, const Bit_Row& y);
 
   //! Returns the index of the first set bit or ULONG_MAX if no bit is set.
+  /*! @satisfies PPL-SPEC-000446 */
   unsigned long first() const;
 
   /*! \brief
     Returns the index of the first set bit after \p position
     or ULONG_MAX if no bit after \p position is set.
   */
+  /*! @satisfies PPL-SPEC-000446 */
   unsigned long next(unsigned long position) const;
 
   //! Returns the index of the last set bit or ULONG_MAX if no bit is set.
+  /*! @satisfies PPL-SPEC-000446 */
   unsigned long last() const;
 
   /*! \brief
     Returns the index of the first set bit before \p position
     or ULONG_MAX if no bits before \p position is set.
   */
+  /*! @satisfies PPL-SPEC-000446 */
   unsigned long prev(unsigned long position) const;
 
   //! Returns the number of set bits in the row.
+  /*! @satisfies PPL-SPEC-000446 */
   unsigned long count_ones() const;
 
   //! Returns <CODE>true</CODE> if no bit is set in the row.
+  /*! @satisfies PPL-SPEC-000446 */
   bool empty() const;
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*! @satisfies PPL-SPEC-000450 */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*! @satisfies PPL-SPEC-000450 */
   memory_size_type external_memory_in_bytes() const;
 
   //! Checks if all the invariants are satisfied
+  /*! @satisfies PPL-SPEC-000450 */
   bool OK() const;
 
 private:

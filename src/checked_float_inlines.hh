@@ -307,6 +307,11 @@ round_gt_float(To& to, Rounding_Dir dir) {
 }
 
 
+/*! @satisfies PPL-SPEC-000341 Prepares strict native integral conversion status.
+    @satisfies PPL-SPEC-000342 Prepares strict delegated integral conversion status.
+    @satisfies PPL-SPEC-000344 Prepares strict native narrowing status.
+    @satisfies PPL-SPEC-000345 Prepares strict delegated native narrowing status.
+    @satisfies PPL-SPEC-000484 Prepares native binary arithmetic inexact status. */
 template <typename Policy>
 inline void
 prepare_inexact(Rounding_Dir dir) {
@@ -316,6 +321,11 @@ prepare_inexact(Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000341 Reports native integral directed-conversion relations.
+    @satisfies PPL-SPEC-000342 Reports delegated integral conversion relations.
+    @satisfies PPL-SPEC-000344 Reports native narrowing relations.
+    @satisfies PPL-SPEC-000345 Reports delegated native narrowing relations.
+    @satisfies PPL-SPEC-000484 Reports native binary arithmetic relations. */
 template <typename Policy>
 inline Result
 result_relation(Rounding_Dir dir) {
@@ -351,6 +361,8 @@ result_relation(Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000343 Assigns a finite native value exactly to a
+    same-size or wider native floating-point format. */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_float_float_exact(To& to, const From from, Rounding_Dir) {
@@ -361,6 +373,9 @@ assign_float_float_exact(To& to, const From from, Rounding_Dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000344 Computes native narrowing bounds and relations.
+    @satisfies PPL-SPEC-000345 Delegates native narrowing and exactness requests.
+    @satisfies PPL-SPEC-000346 Converts finite native source range crossings. */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_float_float_inexact(To& to, const From from, Rounding_Dir dir) {
@@ -388,6 +403,10 @@ assign_float_float_inexact(To& to, const From from, Rounding_Dir dir) {
   return result_relation<To_Policy>(dir);
 }
 
+/*! @satisfies PPL-SPEC-000343 Selects native exact format assignment.
+    @satisfies PPL-SPEC-000344 Selects directed native narrowing.
+    @satisfies PPL-SPEC-000345 Selects delegated native narrowing.
+    @satisfies PPL-SPEC-000346 Selects native finite-range conversion. */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_float_float(To& to, const From from, Rounding_Dir dir) {
@@ -477,6 +496,8 @@ neg_float(Type& to, const Type from, Rounding_Dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000481 Computes the rounded sum of finite native values.
+    @satisfies PPL-SPEC-000484 Applies native arithmetic rounding and result status. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -509,6 +530,8 @@ add_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return result_relation<To_Policy>(dir);
 }
 
+/*! @satisfies PPL-SPEC-000481 Computes the rounded difference of finite native values.
+    @satisfies PPL-SPEC-000484 Applies native arithmetic rounding and result status. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -541,6 +564,8 @@ sub_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return result_relation<To_Policy>(dir);
 }
 
+/*! @satisfies PPL-SPEC-000482 Computes the rounded finite native product.
+    @satisfies PPL-SPEC-000484 Applies native arithmetic rounding and result status. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -575,6 +600,8 @@ mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return result_relation<To_Policy>(dir);
 }
 
+/*! @satisfies PPL-SPEC-000483 Computes finite native division by a nonzero value.
+    @satisfies PPL-SPEC-000484 Applies native arithmetic rounding and result status. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -893,6 +920,10 @@ cmp_float(const Type x, const Type y) {
   return VR_EMPTY;
 }
 
+/*! @satisfies PPL-SPEC-000341 Converts native integers using directed rounding.
+    @satisfies PPL-SPEC-000342 Converts native integers using delegated or
+    exactness requests.
+    @satisfies PPL-SPEC-000346 Handles native integer destination-range crossings. */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_float_int_inexact(To& to, const From from, Rounding_Dir dir) {
@@ -910,6 +941,9 @@ assign_float_int_inexact(To& to, const From from, Rounding_Dir dir) {
   return result_relation<To_Policy>(dir);
 }
 
+/*! @satisfies PPL-SPEC-000341 Selects exact or directed native integer embedding.
+    @satisfies PPL-SPEC-000342 Selects delegated or exact native integer embedding.
+    @satisfies PPL-SPEC-000346 Selects native integer range conversion. */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_float_int(To& to, const From from, Rounding_Dir dir) {

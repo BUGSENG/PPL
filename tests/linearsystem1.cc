@@ -27,6 +27,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! Checks compatible constraint-row metadata and sequence reload.
+    @verifies PPL-SPEC-000423 Checks compatible constraint-row metadata and sequence reload.
+*/
 bool
 randomized_linear_system_serialization_roundtrip() {
   const char* data_file = "linearsystem1.dat";
@@ -186,6 +189,9 @@ check_sort_cancellation(unsigned num_rows, unsigned cancel_at,
   return true;
 }
 
+/*! Checks cancellation in the shared indirect sorting machinery.
+    @verifies PPL-SPEC-000419 Checks cancellation in the shared indirect sorting machinery.
+*/
 bool
 sort_cancellation_preserves_rows() {
   bool ok = true;
@@ -334,21 +340,33 @@ uniform_status_range_removals(const bool pending) {
   return true;
 }
 
+/*! Checks selected constraint pending-row multisets and boundaries.
+    @verifies PPL-SPEC-000412 Checks selected constraint pending-row multisets and boundaries.
+*/
 bool
 constraint_pending_range_removals() {
   return uniform_status_range_removals<Constraint>(true);
 }
 
+/*! Checks selected generator pending-row multisets and boundaries.
+    @verifies PPL-SPEC-000412 Checks selected generator pending-row multisets and boundaries.
+*/
 bool
 generator_pending_range_removals() {
   return uniform_status_range_removals<Generator>(true);
 }
 
+/*! Checks processed constraint removals without changing pending membership.
+    @verifies PPL-SPEC-000412 Checks processed constraint removals without changing pending membership.
+*/
 bool
 constraint_processed_range_removals() {
   return uniform_status_range_removals<Constraint>(false);
 }
 
+/*! Checks processed generator removals without changing pending membership.
+    @verifies PPL-SPEC-000412 Checks processed generator removals without changing pending membership.
+*/
 bool
 generator_processed_range_removals() {
   return uniform_status_range_removals<Generator>(false);
@@ -434,16 +452,25 @@ single_row_removal_matrix() {
   return true;
 }
 
+/*! Checks single-row constraint removal across all status partitions.
+    @verifies PPL-SPEC-000412 Checks single-row constraint removal across all status partitions.
+*/
 bool
 constraint_single_row_removal_preserves_processed_and_pending_multisets() {
   return single_row_removal_matrix<Constraint>();
 }
 
+/*! Checks single-row generator removal across all status partitions.
+    @verifies PPL-SPEC-000412 Checks single-row generator removal across all status partitions.
+*/
 bool
 generator_single_row_removal_preserves_processed_and_pending_multisets() {
   return single_row_removal_matrix<Generator>();
 }
 
+/*! Checks the relation denoted by a consistent equality-only system.
+    @verifies PPL-SPEC-000427 Checks semantic preservation of dependent consistent affine equations.
+*/
 bool
 pure_equality_simplification_preserves_the_literal_affine_space() {
   const Variable A(0), B(1), C(2);

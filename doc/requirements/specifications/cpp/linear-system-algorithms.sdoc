@@ -1,0 +1,303 @@
+[DOCUMENT]
+TITLE: Internal equality, line and saturation algorithms
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000425
+TITLE: Forward elimination and augmented equality/line rank
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Row`` shall be ``Constraint`` or ``Generator``. Valid use shall follow
+[LINK: PPL-SPEC-000401].
+
+For constraint or polyhedral-generator rows, ``gauss(k)`` shall require no
+pending rows and exactly ``k`` equality/line rows grouped at the beginning.
+It shall return the rational rank of their stored coefficient vectors,
+including ordinary constant and applicable epsilon columns. It shall retain
+the equality/line row span, choose pivots from higher columns toward lower
+columns, place an independent triangular basis in the returned-rank prefix
+and reduce the remaining equality/line rows to zero vectors. Row count and
+non-equality/non-line rows shall be retained. Constant-only independent
+equalities, including an inconsistent equality, shall participate in the rank.
+
+Dependent zero line vectors may remain as internal intermediate rows until
+removed; their owned coefficient layouts and common container metadata shall
+remain valid. Internal metadata queries, numeric-field inspection, removal
+cleanup and back substitution with zero rows outside its basis shall admit
+these intermediates. They shall not be exposed as public line descriptors. Common
+dimension, topology, storage and no-pending state shall be retained, and the
+sorted certificate shall be cleared whenever its truth is no longer established.
+All coefficient calculations shall satisfy [LINK: PPL-SPEC-000401].
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   dimension_type Linear_System<Row>::gauss(dimension_type k);
+<<<
+RATIONALE: >>>
+Forward elimination computes a basis of coefficient rows independently of whether affine equalities have a solution.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare rank and coefficient-row spans with independent exact rational elimination using the opposite pivot direction. Check basis rank, descending pivot columns, zero dependent tails, unchanged other rows and constant-pivot cases.
+<<<
+SOURCE: >>>
+``src/Linear_System_defs.hh``; ``src/Linear_System_templates.hh``;
+``src/Constraint_System_inlines.hh``; ``src/Generator_System_inlines.hh``;
+``tests/linearsystemalgorithmsspec1.cc``; ``tests/linearsystem1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000001
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000426
+TITLE: Back substitution through a triangular nonconstant basis
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Row`` shall be ``Constraint`` or ``Generator``. Valid use shall follow
+[LINK: PPL-SPEC-000401].
+
+``back_substitute(k)`` shall require no pending rows and a leading independent
+triangular equality/line basis of ``k`` rows, with nonzero pivots outside the
+ordinary constant column. Leading basis rows shall be line/equality rows,
+with pivots in strictly descending column order. Each pivot shall be eliminated
+from the other basis rows and from the remaining rows by exact linear
+combination, preserving the basis row span. Combining an inequality, ray or
+point with a basis row shall use positive scaling of that non-basis row.
+
+For constraints this shall preserve the conjunction with the equality basis;
+for generators it shall preserve the generated combinations modulo the line
+span. Residual zero direction rows may remain as redundant internal rows.
+Zero direction rows shall require internal removal cleanup before public
+descriptor use. They shall remain admitted for numeric-field inspection and
+container metadata queries under [LINK: PPL-SPEC-000401]. Shape, topology,
+storage, row count and no-pending state shall be retained;
+certificates shall remain truthful. Numerical prerequisites shall follow
+[LINK: PPL-SPEC-000401].
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   void Linear_System<Row>::back_substitute(dimension_type k);
+<<<
+RATIONALE: >>>
+A nonconstant triangular pivot permits substitution without negating an inequality or changing a one-sided generator combination.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact basis row-span preservation and independent rational constraint satisfaction, including inequalities and strict inequalities. For generators compare the line subspace and point/ray quotient coordinates, including negative pivots and zero residual directions.
+<<<
+SOURCE: >>>
+``src/Linear_System_defs.hh``; ``src/Linear_System_templates.hh``;
+``src/Constraint_System_inlines.hh``; ``src/Generator_System_inlines.hh``;
+``tests/linearsystemalgorithmsspec1.cc``; ``tests/linearsystem1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000001
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000427
+TITLE: Simplification of equality and line subsystems
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Row`` shall be ``Constraint`` or ``Generator``. Valid use shall follow
+[LINK: PPL-SPEC-000401].
+
+With no pending rows, ``simplify()`` shall establish a leading independent
+basis of the meaningful nonzero line/equality coefficient rows and
+back-substitute that basis into the remaining rows. It may remove dependent
+rows or retain them as redundant zero coefficient rows. The result shall
+preserve constraint conjunction or polyhedral-generator combinations modulo
+the line span. An inconsistent equality subsystem shall remain inconsistent
+rather than being treated as a consistent affine space. The nonzero basis
+rank shall be retained independently of the stored line/equality row count.
+
+It shall retain public dimension, topology, storage and no-pending state.
+Other rows need not be minimized for all geometric redundancy. Residual zero
+equality rows may remain as tautologies; zero direction rows shall require
+row-validity cleanup before public descriptor use. Internal numeric-field
+inspection, metadata queries and removal cleanup shall admit these intermediate
+rows. Sorted-prefix certificates shall be truthful. Numerical
+and resource prerequisites shall follow [LINK: PPL-SPEC-000401].
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   void Linear_System<Row>::simplify();
+<<<
+RATIONALE: >>>
+Partial simplification establishes the meaningful basis while permitting redundant zero storage rows and separate public direction cleanup.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare exact ranks and before/after conjunctions using independent rational valuations; compare generator line spans and quotient combinations. Check dependent equalities/lines, mixed row kinds, all-equality inputs, inconsistent equations and repeated simplification.
+<<<
+SOURCE: >>>
+``src/Linear_System_defs.hh``; ``src/Linear_System_templates.hh``;
+``src/Constraint_System_inlines.hh``; ``src/Generator_System_inlines.hh``;
+``tests/linearsystemalgorithmsspec1.cc``; ``tests/linearsystem1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000001
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000428
+TITLE: Sorting rows together with their saturation records
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Row`` shall be ``Constraint`` or ``Generator``. Valid use shall follow
+[LINK: PPL-SPEC-000401].
+
+``sort_and_remove_with_sat(sat)`` shall require a valid bit matrix with one
+row for each processed system row, in matching order. It shall sort and
+deduplicate that processed prefix by the same row predicates as
+[LINK: PPL-SPEC-000419], moving each retained bit row with its corresponding
+geometric row. On duplicate elimination it shall retain one original paired
+record; callers shall require equivalent saturation records for duplicate
+geometric rows when that equivalence is needed by the consuming algorithm.
+
+The matrix column count shall be retained and its resulting row count shall
+equal the new processed boundary. Pending rows shall remain pending with their
+multiset preserved, although their order may change. System dimensions,
+topology and storage shall be retained and the processed prefix certified
+sorted. Zero/one processed row shall be admitted.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   void Linear_System<Row>::sort_and_remove_with_sat(Bit_Matrix& sat);
+<<<
+RATIONALE: >>>
+A row permutation must preserve the association with the incidence information consumed by later numerical algorithms.
+<<<
+VERIFICATION_CRITERIA: >>>
+Associate independent label-derived bit sets with rows, then check retained pairs through sorting/deduplication, empty/one-row prefixes and pending suffixes. Verify exact prefix/matrix dimensions and unchanged saturation columns.
+<<<
+SOURCE: >>>
+``src/Linear_System_defs.hh``; ``src/Linear_System_templates.hh``;
+``src/Constraint_System_inlines.hh``; ``src/Generator_System_inlines.hh``;
+``tests/linearsystemalgorithmsspec1.cc``; ``tests/linearsystem1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000001
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000429
+TITLE: Adding processed rows for new coordinate axes
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Row`` shall be ``Constraint`` or ``Generator``. Valid use shall follow
+[LINK: PPL-SPEC-000401].
+
+For a positive admitted ``n``, ``add_universe_rows_and_space_dimensions(n)``
+shall append ``n`` zero-extended public coordinates to old rows and introduce
+``n`` leading processed line/equality rows spanning exactly the new coordinate
+axes. Each new row shall have one positive unit coefficient at a distinct
+new axis, with all other public and ordinary constant coefficients zero.
+No new row shall add a supporting included point or a nonzero epsilon term.
+
+Old rows shall retain their order, values at old coordinates and pending
+status. Row count, dimension and processed boundary shall each increase by
+``n``; topology and storage shall be retained and hidden epsilon fields shall
+remain hidden at the new layout location. Empty initial row collections shall
+be admitted. Certificates shall remain truthful. For constraints the new
+equalities fix the new coordinates to zero; for generators the new lines
+supply arbitrary real displacement in them.
+<<<
+INTERFACE: >>>
+.. code-block:: cpp
+
+   void Linear_System<Row>::add_universe_rows_and_space_dimensions(dimension_type n);
+<<<
+RATIONALE: >>>
+The same new-axis row construction supplies equations or line directions according to its row type.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check new-axis unit vectors as an independent multiset, preserved old rows/pending status and relocated epsilon fields in both topologies. Include one/multiple added axes, empty initial collections and existing processed/pending rows.
+<<<
+SOURCE: >>>
+``src/Linear_System_defs.hh``; ``src/Linear_System_templates.hh``;
+``src/Constraint_System_inlines.hh``; ``src/Generator_System_inlines.hh``;
+``tests/linearsystemalgorithmsspec1.cc``; ``tests/linearsystem1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000001
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

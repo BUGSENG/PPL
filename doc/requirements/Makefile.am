@@ -72,6 +72,11 @@ specifications/cpp/row-storage.sdoc \
 specifications/cpp/floating-classification.sdoc \
 specifications/cpp/floating-unary.sdoc \
 specifications/cpp/matrices.sdoc \
+specifications/cpp/native-floating-conversions.sdoc \
+specifications/cpp/linear-systems.sdoc \
+specifications/cpp/linear-system-algorithms.sdoc \
+specifications/cpp/bit-rows.sdoc \
+specifications/cpp/floating-arithmetic.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md

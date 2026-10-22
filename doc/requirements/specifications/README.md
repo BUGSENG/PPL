@@ -378,6 +378,90 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000327 | Sign of a finite native floating-point value |
 | PPL-SPEC-000328 | Ordered comparison of finite native floating-point values |
 
+## C++ native scalar conversions to floating point
+
+[C++ native scalar conversions to floating point](cpp/native-floating-conversions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000341 | Directed native integral conversion to native floating-point storage |
+| PPL-SPEC-000342 | Delegated and exactness native integral conversion to native floating point |
+| PPL-SPEC-000343 | Exact native floating-point assignment to the same or a wider native format |
+| PPL-SPEC-000344 | Directed narrowing between finite native floating-point formats |
+| PPL-SPEC-000345 | Delegated and exactness native floating-point narrowing |
+| PPL-SPEC-000346 | Range limits in conversion of finite native scalars to floating point |
+
+## Internal C++ geometric-row systems
+
+[Internal C++ geometric-row systems](cpp/linear-systems.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000401 | Internal geometric-row sequences and valid bookkeeping |
+| PPL-SPEC-000402 | Empty system construction with explicit topology and dimension |
+| PPL-SPEC-000403 | Owning copies with explicit pending-row policy |
+| PPL-SPEC-000404 | Assignment, swaps and lifecycle of linear-system owners |
+| PPL-SPEC-000405 | Row representation conversion |
+| PPL-SPEC-000406 | System extent, row access and read-only traversal |
+| PPL-SPEC-000407 | Pending-boundary queries and explicit status changes |
+| PPL-SPEC-000408 | Sorted-prefix certificates and actual ordering inspection |
+| PPL-SPEC-000409 | Inserting a processed row with dimension alignment |
+| PPL-SPEC-000410 | Appending pending rows without certifying their order |
+| PPL-SPEC-000411 | Copying and recycling whole system row sequences |
+| PPL-SPEC-000412 | Removing individual, trailing and same-status row ranges |
+| PPL-SPEC-000413 | Ordered-index row removal preserves survivor sequence |
+| PPL-SPEC-000414 | System dimension changes and coordinate removal |
+| PPL-SPEC-000415 | Shared coordinate swaps, cycles and zero insertion |
+| PPL-SPEC-000416 | Topology queries and hidden-epsilon layout conversion |
+| PPL-SPEC-000417 | Reinterpreting a coordinate as the epsilon field and back |
+| PPL-SPEC-000418 | Row-wise normalization and certificate invalidation |
+| PPL-SPEC-000419 | Sorting processed prefixes or single-status row windows |
+| PPL-SPEC-000420 | Pending-row sorting and duplicates already in the prefix |
+| PPL-SPEC-000421 | Merging sorted processed systems |
+| PPL-SPEC-000422 | Internal sequence equality and bookkeeping scope |
+| PPL-SPEC-000423 | Reloadable linear-system metadata and row sequences |
+| PPL-SPEC-000424 | Linear-system invariants, accounting and clear state |
+
+## Internal C++ finite bit-set rows
+
+[Internal C++ finite bit-set rows](cpp/bit-rows.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000441 | Finite bit-set row values and valid use |
+| PPL-SPEC-000442 | Empty construction, owned copying and bit-row lifetime |
+| PPL-SPEC-000443 | Individual bit membership, insertion and removal |
+| PPL-SPEC-000444 | Bit prefixes, suffix removal and complete clearing |
+| PPL-SPEC-000445 | Set union, intersection and difference with aliased operands |
+| PPL-SPEC-000446 | Ordered bit traversal, cardinality and absence |
+| PPL-SPEC-000447 | Bit-set equality and inclusion predicates |
+| PPL-SPEC-000448 | Least-significant differing-position total order |
+| PPL-SPEC-000449 | Bit-row owner exchange and vector element exchange |
+| PPL-SPEC-000450 | Bit-row validity and allocated-memory accounting |
+
+## C++ finite native floating-point binary arithmetic
+
+[C++ finite native floating-point binary arithmetic](cpp/floating-arithmetic.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000481 | Finite native floating-point addition and subtraction |
+| PPL-SPEC-000482 | Finite native floating-point multiplication |
+| PPL-SPEC-000483 | Finite native floating-point division by a nonzero value |
+| PPL-SPEC-000484 | Rounding, result classes and state for finite native binary arithmetic |
+
+## Internal C++ equality, line and saturation algorithms
+
+[Internal C++ equality, line and saturation algorithms](cpp/linear-system-algorithms.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000425 | Forward elimination and augmented equality/line rank |
+| PPL-SPEC-000426 | Back substitution through a triangular nonconstant basis |
+| PPL-SPEC-000427 | Simplification of equality and line subsystems |
+| PPL-SPEC-000428 | Sorting rows together with their saturation records |
+| PPL-SPEC-000429 | Adding processed rows for new coordinate axes |
+
 ## Code and test traceability
 
 Use `@satisfies PPL-SPEC-...` in canonical class or member documentation and
@@ -419,6 +503,15 @@ regressions are in `tests/matrix1.cc` and `tests/linearsystem1.cc`. Matrix
 contracts are checked by `tests/matrixspec1.cc`. Native floating-point
 classification and special values are checked by `tests/floatingclassificationspec1.cc`;
 finite unary operations and comparisons are checked by `tests/floatingunaryspec1.cc`.
+Native scalar conversions to floating point are checked by
+`tests/nativefloatingconversionspec1.cc`; finite native binary arithmetic is
+checked by `tests/floatingarithmeticspec1.cc`. Internal geometric-row systems are
+checked by `tests/linearsystemspec1.cc` and `tests/linearsystem1.cc`; equality,
+line and saturation capabilities are checked by `tests/linearsystemalgorithmsspec1.cc`;
+additional sequence, topology, pending-row and reload histories are checked by
+`tests/linearsystembranches1.cc`. Bit-row
+contracts are checked by `tests/bitrowspec1.cc` without explicit initialization
+and by `tests/bitrowprefix1.cc`.
 Additional row iterator, callback, combination and reload histories are checked
 by `tests/rowstoragebranches1.cc`.
 The installed-header client `tests/numericpublic1.cc` checks numerical interfaces
@@ -432,7 +525,7 @@ checked by `tests/congruencespec1.cc` and the installed-header client
 checked by `tests/generatorspec1.cc` and the installed-header client
 `tests/generatorpublic1.cc`. Additional generator branches are checked by
 `tests/generatorbranches1.cc`. Grid generators and their systems are checked
-by `tests/gridgeneratorspec1.cc` and the installed-header client
+by `tests/gridgeneratorspec1.cc`, `tests/gridgeneratorbranches1.cc` and the installed-header client
 `tests/gridgeneratorpublic1.cc`.
 `SOURCE` fields record provenance; Doxygen generates the reverse associations
 from the annotations. Requirement definitions remain in StrictDoc.
@@ -455,12 +548,21 @@ from the annotations. Requirement definitions remain in StrictDoc.
    MACRO_EXPANSION = YES
    MARKDOWN_SUPPORT = YES
    EXPAND_ONLY_PREDEF = YES
-   EXPAND_AS_DEFINED = PPL_OUTPUT_DECLARATIONS PPL_OUTPUT_DEFINITIONS
+   EXPAND_AS_DEFINED = PPL_OUTPUT_DECLARATIONS PPL_OUTPUT_DEFINITIONS \
+                       PPL_DECLARE_FUNC1_A PPL_DECLARE_FUNC1_B \
+                       PPL_DECLARE_FUNC2 PPL_DECLARE_FUNC4 \
+                       PPL_DEFINE_FUNC1_A PPL_DEFINE_FUNC1_B \
+                       PPL_DEFINE_FUNC2 PPL_DEFINE_FUNC4
+   PREDEFINED += "PPL_U(x)=x"
    ```
 
 4. Include the declaration header, inline and template definitions, non-inline implementation
    and associated test sources in Doxygen's `INPUT`, together with
    `src/globals_defs.hh` for the output declaration and definition macros.
+   The numerical declaration/definition macros must expand so their annotations
+   attach to the generated functions. `PPL_U(x)=x` matches the generated
+   configuration header. Check that numerical wrapper links name functions
+   such as `assign_r` and `add_assign_r`, rather than macro placeholders.
    Retain the project's documentation groups and referenced manual sections.
    Match preprocessing to the
    documented configuration, including `PPL_THREAD_SAFE` for thread-safe builds

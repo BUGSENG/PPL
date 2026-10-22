@@ -506,7 +506,13 @@ typename Enable_If<Is_Native_Or_Checked<To>::value \
 
 /*! @satisfies PPL-SPEC-000091 Assigns a rational or integral source exactly to rational storage.
     @satisfies PPL-SPEC-000092 Assigns a finite floating-point source exactly to rational storage.
-    @satisfies PPL-SPEC-000261 Assigns native or unbounded integer sources exactly to mpz storage. */
+    @satisfies PPL-SPEC-000261 Assigns native or unbounded integer sources exactly to mpz storage.
+    @satisfies PPL-SPEC-000341 Converts native integral sources to floating storage.
+    @satisfies PPL-SPEC-000342 Delegates native integral floating conversions.
+    @satisfies PPL-SPEC-000343 Assigns exact same-format or widening native values.
+    @satisfies PPL-SPEC-000344 Computes directed native narrowing bounds.
+    @satisfies PPL-SPEC-000345 Delegates native floating-point narrowing.
+    @satisfies PPL-SPEC-000346 Converts finite native values at floating range limits. */
 PPL_DECLARE_FUNC1_A(assign_r)
 /*! @satisfies PPL-SPEC-000325 Assigns the exact finite native floor value. */
 PPL_DECLARE_FUNC1_A(floor_assign_r)
@@ -546,9 +552,17 @@ typename Enable_If<Is_Native_Or_Checked<To>::value \
                    Result>::type \
  PPL_U(name)(To& to, const From1& x, const From2& y, Rounding_Dir dir);
 
+/*! @satisfies PPL-SPEC-000481 Assigns finite native floating-point addition.
+    @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes. */
 PPL_DECLARE_FUNC2(add_assign_r)
+/*! @satisfies PPL-SPEC-000481 Assigns finite native floating-point subtraction.
+    @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes. */
 PPL_DECLARE_FUNC2(sub_assign_r)
+/*! @satisfies PPL-SPEC-000482 Assigns finite native floating-point multiplication.
+    @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes. */
 PPL_DECLARE_FUNC2(mul_assign_r)
+/*! @satisfies PPL-SPEC-000483 Assigns finite native floating-point division.
+    @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes. */
 PPL_DECLARE_FUNC2(div_assign_r)
 PPL_DECLARE_FUNC2(idiv_assign_r)
 /*! @satisfies PPL-SPEC-000053 Computes the bounded remainder for named assignment. */
