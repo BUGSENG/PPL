@@ -26,8 +26,10 @@ Software specifications define interface contracts and link to LLRs using
 Use `@satisfies PPL-SPEC-...` in canonical class or member documentation and
 `@verifies PPL-SPEC-...` in documentation of the tests that check the described
 behavior. For coordinate maps, these annotations are in
-`src/Partial_Function_defs.hh`, `tests/Grid/mapspacedims1.cc` and
-`tests/partialfunction1.cc`.
+`src/Partial_Function_defs.hh`, `tests/partialfunction1.cc` and
+`tests/partialfunction2.cc`. The first test executable checks allocation-failure
+preservation and retry; the second checks ordinary queries, value semantics,
+printing and thread-local formatter isolation.
 `SOURCE` fields record provenance; Doxygen generates the reverse associations
 from the annotations. Requirement definitions remain in StrictDoc.
 

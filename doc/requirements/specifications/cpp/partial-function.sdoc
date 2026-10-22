@@ -67,7 +67,7 @@ SOURCE: >>>
 ``src/Partial_Function_defs.hh``: public type and member declarations.
 ``src/globals_types.hh`` and ``src/globals_inlines.hh``: ``dimension_type`` and reserved index.
 ``src/Makefile.am``: ``Partial_Function`` headers in generated public ``ppl.hh``.
-``tests/Grid/mapspacedims1.cc``: direct finite-map query and copying scenarios.
+``tests/partialfunction2.cc``: direct finite-map query and copying scenarios.
 <<<
 COMMENT: >>>
 Map storage uses dimension indices independently of configured coefficient
@@ -121,7 +121,7 @@ selected construction path actually acquires resources that can fail.
 <<<
 SOURCE: >>>
 ``src/Partial_Function_defs.hh`` and ``src/Partial_Function_inlines.hh``: default constructor.
-``tests/Grid/mapspacedims1.cc``: ``partial_function_empty_queries_preserve_output``.
+``tests/partialfunction2.cc``: ``partial_function_empty_queries_preserve_output``.
 <<<
 COMMENT: >>>
 The constructor's private maximum-image bookkeeping is not an observable
@@ -195,7 +195,7 @@ of duplicate or reserved indices or attempting infeasible huge allocations.
 SOURCE: >>>
 ``src/Partial_Function_defs.hh``: insertion preconditions and invalid-call scope.
 ``src/Partial_Function_inlines.hh``: insertion and rollback of codomain bookkeeping.
-``tests/Grid/mapspacedims1.cc``: ``partial_function_sparse_growth_preserves_holes_and_maximum``.
+``tests/partialfunction2.cc``: ``partial_function_sparse_growth_preserves_holes_and_maximum``.
 ``tests/partialfunction1.cc``: allocation-failure preservation and retry.
 ``doc/definitions.dox``: general public exception-safety description.
 <<<
@@ -253,8 +253,8 @@ Compare the map before and after queries using an independent pair collection.
 <<<
 SOURCE: >>>
 ``src/Partial_Function_defs.hh`` and ``src/Partial_Function_inlines.hh``: ``maps``.
-``tests/Grid/mapspacedims1.cc``: ``partial_function_empty_queries_preserve_output`` and ``partial_function_sparse_growth_preserves_holes_and_maximum``.
-``tests/Grid/mapspacedims1.cc``: ``partial_function_aliased_lookup_and_zero_image``.
+``tests/partialfunction2.cc``: ``partial_function_empty_queries_preserve_output`` and ``partial_function_sparse_growth_preserves_holes_and_maximum``.
+``tests/partialfunction2.cc``: ``partial_function_aliased_lookup_and_zero_image``.
 <<<
 COMMENT: >>>
 Lookup is a complete membership-and-image query. It performs no numerical
@@ -307,7 +307,7 @@ failed insertions and copy assignments.
 <<<
 SOURCE: >>>
 ``src/Partial_Function_defs.hh`` and ``src/Partial_Function_inlines.hh``: ``has_empty_codomain``.
-``tests/Grid/mapspacedims1.cc``: ``partial_function_empty_queries_preserve_output`` and ``partial_function_sparse_growth_preserves_holes_and_maximum``.
+``tests/partialfunction2.cc``: ``partial_function_empty_queries_preserve_output`` and ``partial_function_sparse_growth_preserves_holes_and_maximum``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -359,7 +359,7 @@ image range does not require an infeasible storage allocation.
 <<<
 SOURCE: >>>
 ``src/Partial_Function_defs.hh`` and ``src/Partial_Function_inlines.hh``: ``max_in_codomain``.
-``tests/Grid/mapspacedims1.cc``: ``partial_function_empty_queries_preserve_output`` and ``partial_function_sparse_growth_preserves_holes_and_maximum``.
+``tests/partialfunction2.cc``: ``partial_function_empty_queries_preserve_output`` and ``partial_function_sparse_growth_preserves_holes_and_maximum``.
 <<<
 COMMENT: >>>
 The empty-query exception and the absence outcome of ``maps`` are distinct
@@ -431,8 +431,8 @@ preservation, target queries and successful retry after failed assignment.
 SOURCE: >>>
 ``src/Partial_Function_defs.hh``: copy members, implicit destructor and owned containers.
 ``src/Partial_Function_inlines.hh``: copy assignment and representation exchange.
-``tests/Grid/mapspacedims1.cc``: copy-construction, lvalue-assignment and self-copy-assignment portions of ``partial_function_copies_and_assignment_have_independent_storage``.
-``tests/Grid/mapspacedims1.cc``: ``partial_function_copy_assignment_returns_its_target``.
+``tests/partialfunction2.cc``: copy-construction, lvalue-assignment and self-copy-assignment portions of ``partial_function_copies_and_assignment_have_independent_storage``.
+``tests/partialfunction2.cc``: ``partial_function_copy_assignment_returns_its_target``.
 ``tests/partialfunction1.cc``: copy construction and assignment under allocation failure.
 ``doc/definitions.dox``: general public exception-safety description.
 <<<
@@ -522,8 +522,8 @@ SOURCE: >>>
 ``src/Partial_Function.cc``: ``print`` ordering, separator, empty flush and ``Variable`` construction.
 ``src/Variable_inlines.hh`` and ``src/Variable.cc``: accepted ``Variable`` identifiers and active output function.
 ``src/Init.cc`` and ``src/Init_inlines.hh``: initialization of applicable ``Variable`` formatting state.
-``tests/Grid/mapspacedims1.cc``: empty and default-name output checks in the direct ``Partial_Function`` scenarios.
-``tests/Grid/mapspacedims1.cc``: ``partial_function_empty_print_flushes``, ``partial_function_print_uses_current_variable_formatter``, ``partial_function_print_honors_stream_formatting``, ``partial_function_print_failures_preserve_map_and_formatter_state`` and ``partial_function_print_keeps_thread_formatters_independent``.
+``tests/partialfunction2.cc``: empty and default-name output checks in the direct ``Partial_Function`` scenarios.
+``tests/partialfunction2.cc``: ``partial_function_empty_print_flushes``, ``partial_function_print_uses_current_variable_formatter``, ``partial_function_print_honors_stream_formatting``, ``partial_function_print_failures_preserve_map_and_formatter_state`` and ``partial_function_print_keeps_thread_formatters_independent``.
 <<<
 COMMENT: >>>
 Diagnostic output has no reloadability or cross-version stability guarantee.
@@ -600,7 +600,7 @@ codomain container, against the configured containers' construction traits.
 <<<
 SOURCE: >>>
 ``src/Partial_Function_defs.hh`` and ``src/Partial_Function_inlines.hh``: move constructor and representation exchange.
-``tests/Grid/mapspacedims1.cc``: ``partial_function_move_construction_transfers_and_empties_source``.
+``tests/partialfunction2.cc``: ``partial_function_move_construction_transfers_and_empties_source``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -660,7 +660,7 @@ inspect clearing and representation exchange for absence of allocation.
 <<<
 SOURCE: >>>
 ``src/Partial_Function_defs.hh`` and ``src/Partial_Function_inlines.hh``: move assignment and representation exchange.
-``tests/Grid/mapspacedims1.cc``: ``partial_function_move_assignment_replaces_and_empties_source``.
+``tests/partialfunction2.cc``: ``partial_function_move_assignment_replaces_and_empties_source``.
 <<<
 RELATIONS:
 - TYPE: Parent
