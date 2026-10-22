@@ -296,9 +296,9 @@ protected:
 };
 
 /*! \brief
-  Checks the empty-map newline and flush independently of stored characters.
+  Checks empty-map formatting, newline and flush.
 
-  @verifies PPL-SPEC-000008 Checks empty output and its required flush.
+  @verifies PPL-SPEC-000008 Checks default and padded empty output and flush.
 */
 bool
 partial_function_empty_print_flushes() {
@@ -306,7 +306,17 @@ partial_function_empty_print_flushes() {
   Flush_Counting_Buffer buffer;
   std::ostream output(&buffer);
   f.print(output);
-  return output.good() && buffer.str() == "empty\n" && buffer.flush_count == 1;
+  if (!output.good() || buffer.str() != "empty\n" || buffer.flush_count != 1)
+    return false;
+  Flush_Counting_Buffer padded_buffer;
+  std::ostream padded_output(&padded_buffer);
+  padded_output << std::right << std::setfill('_') << std::setw(8);
+  f.print(padded_output);
+  return padded_output.good() && padded_buffer.str() == "___empty\n"
+    && padded_buffer.flush_count == 1 && padded_output.width() == 0
+    && padded_output.fill() == '_'
+    && (padded_output.flags() & std::ios_base::adjustfield)
+       == std::ios_base::right;
 }
 
 /*! \brief

@@ -28,8 +28,8 @@ range and from the coordinate limits of numerical objects consuming a map.
 In particular, the insertion range shall not be narrowed to the smaller
 range accepted by ``Variable`` formatting.
 
-Member calls shall require a live, valid map. Successful moves between distinct
-objects shall leave the source as a valid empty map, as defined by
+Operations on existing objects shall require live, valid maps. Successful moves
+between distinct objects shall leave the source as a valid empty map, as defined by
 [LINK: PPL-SPEC-000009] and [LINK: PPL-SPEC-000010]. Within the library's
 supported thread-use contexts, callers shall prevent unsynchronized mutation
 of an instance while another call observes, copies or prints it, and shall
@@ -68,6 +68,7 @@ SOURCE: >>>
 ``src/globals_types.hh`` and ``src/globals_inlines.hh``: ``dimension_type`` and reserved index.
 ``src/Makefile.am``: ``Partial_Function`` headers in generated public ``ppl.hh``.
 ``tests/partialfunction2.cc``: direct finite-map query and copying scenarios.
+``tests/partialfunction3.cc``: installed-public-header C++20 client.
 <<<
 COMMENT: >>>
 Map storage uses dimension indices independently of configured coefficient
@@ -187,7 +188,11 @@ and zero as an image. After every successful insertion compare all stored
 pairs, absent lookups, emptiness and the largest image against the oracle.
 For available assertion regimes, inject failures at each actual allocation
 stage and verify exception propagation, preservation of the original pairs,
-emptiness and maximum, and successful retry of the same insertion. Inspect
+absence of the proposed source, emptiness and maximum before retrying the same
+insertion. Check storage-capacity rejection with ``std::length_error`` using a
+source whose required extent exceeds the configured container's maximum size,
+without attempting a huge allocation; verify unchanged state and subsequent
+valid insertion. Inspect
 rollback and owned-resource cleanup. Review precondition enforcement
 separately without requiring release-build rejection
 of duplicate or reserved indices or attempting infeasible huge allocations.
@@ -197,6 +202,7 @@ SOURCE: >>>
 ``src/Partial_Function_inlines.hh``: insertion and rollback of codomain bookkeeping.
 ``tests/partialfunction2.cc``: ``partial_function_sparse_growth_preserves_holes_and_maximum``.
 ``tests/partialfunction1.cc``: allocation-failure preservation and retry.
+``tests/partialfunction1.cc``: ``capacity_rejection_preserves_and_reuses_the_map``.
 ``doc/definitions.dox``: general public exception-safety description.
 <<<
 RELATIONS:
@@ -211,6 +217,9 @@ RELATIONS:
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
   ROLE: Specifies
 
 [SW_SPEC]
@@ -271,6 +280,9 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-000005
@@ -318,6 +330,9 @@ RELATIONS:
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
   ROLE: Specifies
 
 [SW_SPEC]
@@ -378,6 +393,9 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-000007
@@ -389,10 +407,11 @@ VERIFICATION_METHODS: Test, Analysis, Inspection, Review
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-For valid source and target maps under [LINK: PPL-SPEC-000001], successful
-copy construction shall create a distinct value with exactly the source's
-mapping, and successful copy assignment shall replace the target's old map
-with exactly that mapping. Subsequent valid insertion into either distinct
+Copy construction shall require a live, valid source map under
+[LINK: PPL-SPEC-000001]. Successful copy construction shall create a distinct
+value with exactly the source's mapping. Copy assignment shall require live,
+valid source and target maps and, on success, shall replace the target's old map
+with exactly the source's mapping. Subsequent valid insertion into either distinct
 value shall not change the other's mapping. Successful self-copy-assignment
 shall preserve the map. Successful copy assignment shall return a reference
 to its target, including self-copy-assignment.
@@ -426,7 +445,9 @@ rather than treating an assignment from a temporary as a copy test. Check
 returned-reference identity for ordinary and self-copy-assignment, and check
 chained copy assignments. Inspect member ownership and construction cleanup.
 Inject failures at actual copy-allocation stages, checking source and target
-preservation, target queries and successful retry after failed assignment.
+preservation before retry. After failed assignment, check the target over the
+union of the old target's and source's positions, including absence at positions
+that belonged only to the source. Check successful retry after failed assignment.
 <<<
 SOURCE: >>>
 ``src/Partial_Function_defs.hh``: copy members, implicit destructor and owned containers.
@@ -508,7 +529,8 @@ Stream failure can occur after earlier output, leaving partial output.
 VERIFICATION_CRITERIA: >>>
 Check empty output including flush, and independently derive the ordered
 pair sequence for sparse maps. Check default formatting and configured field
-width, fill and integer formatting without assuming format-independent bytes.
+width and fill for both empty and nonempty maps, and integer formatting for
+nonempty maps, without assuming format-independent bytes.
 Exercise the default and a custom ``Variable``
 formatter under the applicable initialization/thread protocol, including a
 callback that changes the formatter for subsequent writes. With a small
@@ -595,12 +617,17 @@ absent-output preservation and the defined empty maximum-query exception.
 Insert into the source after transfer and check independence from the
 destination. Inspect member construction and representation exchange, including
 cleanup and source preservation if an actual empty-storage allocation fails.
+Compare allocation observations during move construction with those for
+default construction of the same configured empty storage, and check both empty
+and nonempty sources. Inject failures at any observed empty-storage allocation
+stage and check source preservation.
 Check the exception specification in configurations with and without the debug
 codomain container, against the configured containers' construction traits.
 <<<
 SOURCE: >>>
 ``src/Partial_Function_defs.hh`` and ``src/Partial_Function_inlines.hh``: move constructor and representation exchange.
 ``tests/partialfunction2.cc``: ``partial_function_move_construction_transfers_and_empties_source``.
+``tests/partialfunction1.cc``: ``move_construction_allocates_only_for_empty_storage``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -656,11 +683,14 @@ both objects with valid insertions and queries, including a source that
 receives storage previously owned by the target. Check self-move-assignment
 through a reference alias and chained assignments whose selected overloads
 are move assignments. Check the nonthrowing exception specification and
-inspect clearing and representation exchange for absence of allocation.
+arm allocation failure during assignment to check absence of allocation,
+including self-assignment and empty and nonempty source/target combinations.
+Inspect clearing and representation exchange.
 <<<
 SOURCE: >>>
 ``src/Partial_Function_defs.hh`` and ``src/Partial_Function_inlines.hh``: move assignment and representation exchange.
 ``tests/partialfunction2.cc``: ``partial_function_move_assignment_replaces_and_empties_source``.
+``tests/partialfunction1.cc``: ``move_assignment_does_not_allocate``.
 <<<
 RELATIONS:
 - TYPE: Parent

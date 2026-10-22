@@ -139,7 +139,38 @@ Random_Number_Generator_inlines.hh \
 Random_Number_Generator_types.hh
 
 EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
-  $(top_srcdir)/test-driver
+  $(top_srcdir)/test-driver partialfunction3.cc
+
+if BUILD_CXX_INTERFACE
+
+installcheck-local:
+	test -f "$(DESTDIR)$(includedir)/ppl.hh"
+	@ppl_installed_libraries=`$(SED) -n \
+	  "s/^library_names='\(.*\)'$$/\1/p" \
+	  "$(DESTDIR)$(libdir)/libppl.la"` || exit 1; \
+	if test -z "$$ppl_installed_libraries"; then \
+	  ppl_installed_libraries=`$(SED) -n \
+	    "s/^old_library='\(.*\)'$$/\1/p" \
+	    "$(DESTDIR)$(libdir)/libppl.la"` || exit 1; \
+	fi; \
+	ppl_installed_library=; \
+	for ppl_library_name in $$ppl_installed_libraries; do \
+	  ppl_installed_library=$$ppl_library_name; \
+	done; \
+	test -n "$$ppl_installed_library" \
+	  && test -f "$(DESTDIR)$(libdir)/$$ppl_installed_library" || exit 1; \
+	$(CXX) -I"$(DESTDIR)$(includedir)" $(CPPFLAGS) @extra_includes@ \
+	  $(CXXFLAGS) $(LDFLAGS) "$(srcdir)/partialfunction3.cc" \
+	  "$(DESTDIR)$(libdir)/$$ppl_installed_library" @extra_libraries@ \
+	  -o partialfunction-installed$(EXEEXT)
+	LD_LIBRARY_PATH="$(DESTDIR)$(libdir)$${LD_LIBRARY_PATH:+:$$LD_LIBRARY_PATH}" \
+	DYLD_LIBRARY_PATH="$(DESTDIR)$(libdir)$${DYLD_LIBRARY_PATH:+:$$DYLD_LIBRARY_PATH}" \
+	LIBPATH="$(DESTDIR)$(libdir)$${LIBPATH:+:$$LIBPATH}" \
+	SHLIB_PATH="$(DESTDIR)$(libdir)$${SHLIB_PATH:+:$$SHLIB_PATH}" \
+	PATH="$(DESTDIR)$(bindir):$(DESTDIR)$(libdir):$$PATH" \
+	  ./partialfunction-installed$(EXEEXT)
+
+endif BUILD_CXX_INTERFACE
 
 # Bad template arguments must be rejected even in release builds.  Build
 # the valid harness first so an unrelated setup error cannot pass this check.
@@ -164,7 +195,8 @@ check-ocaml-unsigned-types: ocaml_integer_conversion1
 	done
 
 CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
-  ocaml-invalid-SIGNED.log ocaml-invalid-FLOAT.log
+  ocaml-invalid-SIGNED.log ocaml-invalid-FLOAT.log \
+  partialfunction-installed$(EXEEXT)
 
 TESTS += constraintcrop1
 check_PROGRAMS += constraintcrop1
