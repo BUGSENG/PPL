@@ -859,12 +859,13 @@ values and a positive slot count not exceeding the supported storage limit,
 ``ascii_load(s)`` shall return ``true`` and replace the expression with the
 encoded coefficients and dimension, retaining its destination representation.
 The slot count shall include the constant slot, so zero shall be rejected
-with ``false``. A missing or incorrect ``size`` token, missing count, malformed
+with ``false`` before resizing, preserving the destination expression.
+A missing or incorrect ``size`` token, missing count, malformed
 coefficient or truncated coefficient sequence shall yield ``false``. Trailing
 input after the indicated coefficient count shall remain available to the
 caller. The contract shall not promise a stable cross-version wire format.
 
-Reported load failure may change the destination. It shall remain destructible
+Other reported load failures may change the destination. It shall remain destructible
 and may be replaced by a subsequent complete valid load; no rollback is
 promised. Allocation and configured numerical failures may propagate through
 their documented exception channels.
@@ -880,7 +881,7 @@ RATIONALE: >>>
 A reloadable expression carries its ambient dimension and constant term, while storage choice belongs to the destination. An empty coefficient sequence cannot encode an affine expression.
 <<<
 VERIFICATION_CRITERIA: >>>
-Round-trip constants, gaps, trailing zeros and modified expressions through all dense/sparse producer and consumer pairs. Compare literal coefficient vectors and rational evaluations. Check exact token order, trailing-input preservation, malformed headers/counts/coefficients, truncation and zero-slot rejection. After failure exercise destruction and complete replacement, without assuming unchanged state.
+Round-trip constants, gaps, trailing zeros and modified expressions through all dense/sparse producer and consumer pairs. Compare literal coefficient vectors and rational evaluations. Check exact token order, trailing-input preservation, malformed headers/counts/coefficients and truncation. Verify that zero-slot rejection preserves coefficients, dimension and representation. After other failures exercise destruction and complete replacement, without assuming unchanged state.
 <<<
 SOURCE: >>>
 ``src/Linear_Expression_defs.hh``; ``src/Linear_Expression_inlines.hh``;

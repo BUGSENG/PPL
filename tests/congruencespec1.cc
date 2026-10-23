@@ -515,6 +515,36 @@ reloadable_congruences_and_systems() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000153 Checks expression rejection before modulus
+    parsing and complete replacement after early and later failures. */
+bool
+failed_expression_stops_congruence_reload() {
+  for (Representation r : representations) {
+    for (const char* prefix : {"nonsense", "size 0"}) {
+      Congruence target = congruence(Terms{-1, 2}, 3, r);
+      std::istringstream input(std::string(prefix) + " m 2 trailing");
+      if (target.ascii_load(input)) return false;
+      std::string marker, modulus, trailing;
+      if (!(input >> marker >> modulus >> trailing) || marker != "m"
+          || modulus != "2" || trailing != "trailing") return false;
+      std::istringstream good("size 2 -1 2 m 3");
+      if (!target.ascii_load(good) || target.representation() != r
+          || !matches_fields(target, Terms{-1, 2}, 3)) return false;
+    }
+    for (const char* invalid : {"size 2 bad 2 m 3",
+                                "size 2 -1 2 m bad"}) {
+      Congruence target(r);
+      std::istringstream input(invalid);
+      if (target.ascii_load(input)) return false;
+      // Failure can leave partial fields. Inspect only after full replacement.
+      std::istringstream good("size 2 -1 2 m 3");
+      if (!target.ascii_load(good) || target.representation() != r
+          || !matches_fields(target, Terms{-1, 2}, 3)) return false;
+    }
+  }
+  return true;
+}
+
 void
 indexed_formatter(std::ostream& stream, Variable v) { stream << 'v' << v.id(); }
 class Coordinate_Formatter {
@@ -572,4 +602,5 @@ BEGIN_MAIN
   DO_TEST(congruence_system_values_and_iterators);
   DO_TEST(reloadable_congruences_and_systems);
   DO_TEST(congruence_output_and_diagnostics);
+  DO_TEST(failed_expression_stops_congruence_reload);
 END_MAIN

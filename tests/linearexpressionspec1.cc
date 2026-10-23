@@ -314,13 +314,15 @@ addition_subtraction_and_negation() {
         update = e;
         if (&(update -= update) != &update || !matches(update, Terms(a.size(), 0)))
           return false;
-        const Variable oversized(Linear_Expression::max_space_dimension());
-        for (bool add : {false, true}) {
-          update = e;
-          try { if (add) update += oversized; else update -= oversized; return false; }
-          catch (const std::length_error&) {}
-          if (!matches(update, a))
-            return false;
+        if (Linear_Expression::max_space_dimension() < Variable::max_space_dimension()) {
+          const Variable oversized(Linear_Expression::max_space_dimension());
+          for (bool add : {false, true}) {
+            update = e;
+            try { if (add) update += oversized; else update -= oversized; return false; }
+            catch (const std::length_error&) {}
+            if (!matches(update, a))
+              return false;
+          }
         }
       }
   return matches(x + y, combine(xt, 1, yt, 1))
@@ -560,6 +562,19 @@ reloadable_affine_coefficients() {
         if (!target.ascii_load(input) || !matches(target, terms)
             || target.representation() != consumer || !(input >> trailing)
             || trailing != "trailing")
+          return false;
+      }
+  for (Representation r : representations)
+    for (const Terms& terms : {Terms{5}, Terms{0, 0, 0}, Terms{-7, 0, 2, -3, 0}})
+      for (const char* zero_row : {"size 0", "size 0 trailing", "size 0 9 8"}) {
+        Linear_Expression target = expression(terms, r);
+        std::istringstream input(zero_row);
+        if (target.ascii_load(input) || target.representation() != r
+            || !matches(target, terms))
+          return false;
+        std::istringstream replacement("size 3 -4 2 0");
+        if (!target.ascii_load(replacement) || target.representation() != r
+            || !matches(target, Terms{-4, 2, 0}))
           return false;
       }
   for (Representation r : representations)

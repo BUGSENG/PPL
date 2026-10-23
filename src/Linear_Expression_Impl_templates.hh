@@ -1390,6 +1390,7 @@ Linear_Expression_Impl<Row>::ascii_dump(std::ostream& s) const {
   }
 }
 
+/*! @satisfies PPL-SPEC-000083 */
 template <typename Row>
 bool
 Linear_Expression_Impl<Row>::ascii_load(std::istream& s) {
@@ -1404,6 +1405,10 @@ Linear_Expression_Impl<Row>::ascii_load(std::istream& s) {
 
   dimension_type new_size;
   if (!(s >> new_size)) {
+    return false;
+  }
+
+  if (new_size == 0) {
     return false;
   }
 

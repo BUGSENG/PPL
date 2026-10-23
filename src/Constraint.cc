@@ -332,7 +332,9 @@ PPL::Constraint::ascii_load(std::istream& s) {
   std::string str;
   std::string str2;
 
-  expr.ascii_load(s);
+  if (!expr.ascii_load(s)) {
+    return false;
+  }
 
   if (!(s >> str)) {
     return false;
