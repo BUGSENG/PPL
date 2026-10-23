@@ -1794,12 +1794,50 @@ unbounded_unit_assignments_preserve_literal_recession_geometry() {
   return checked == 96;
 }
 
+bool
+octagonal_refine_negated_coordinate_against_positive_interval_2d() {
+  Variable A(0);
+  Variable B(1);
+
+  FP_Octagonal_Shape bd1(2);
+  bd1.add_constraint(A <= 2);
+  bd1.add_constraint(A - B <= 3);
+  bd1.add_constraint(B <= 2);
+  FP_Octagonal_Shape known_result(bd1);
+  FP_Interval tmp(static_cast<FP_Interval::boundary_type>(3.5));
+  tmp.join_assign(6);
+  FP_Linear_Form l1(tmp);
+  FP_Linear_Form l2(-A);
+  tmp.lower() = static_cast<FP_Interval::boundary_type>(-2.5);
+  tmp.upper() = 0;
+  l2 += tmp;
+  bd1.refine_with_linear_form_inequality(l1, l2);
+  print_constraints(bd1, "*** [3.5, 6] <= [-2.5, 0] - A ***");
+
+  known_result.add_constraint(2*A <= -7);
+  print_constraints(known_result, "*** known_result ***");
+
+  bool ok1 = (bd1 == known_result);
+
+  bd1.refine_with_linear_form_inequality(l2, l1);
+  print_constraints(bd1, "*** [-2.5, 0] - A <= [3.5, 6] ***");
+
+  known_result.add_constraint(2*(-A) <= 17);
+  print_constraints(known_result, "*** known_result2 ***");
+
+  bool ok2 = (bd1 == known_result);
+
+  return ok1 && ok2;
+
+}
+
 } //namespace
 
 BEGIN_MAIN
   DO_TEST(octagonal_linear_form_refinement_dimension_and_empty_cases);
   DO_TEST(octagonal_refine_shifted_coordinate_against_interval);
   DO_TEST(octagonal_refine_negated_coordinate_against_positive_interval);
+  DO_TEST(octagonal_refine_negated_coordinate_against_positive_interval_2d);
   DO_TEST(octagonal_refine_difference_with_interval_offsets);
   DO_TEST(octagonal_refine_coordinate_sum_via_opposite_sign_forms);
   DO_TEST(octagonal_refine_negated_sum_via_mixed_sign_forms);

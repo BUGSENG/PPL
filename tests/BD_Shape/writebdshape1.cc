@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001137 Checks literal ordered unary and difference presentation. */
 bool
 format_ordered_unary_and_difference_constraints() {
   Variable x(0);
@@ -76,6 +77,7 @@ format_ordered_unary_and_difference_constraints() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001137 Checks literal empty/universe presentation in zero and positive dimensions. */
 bool
 format_empty_and_universe_in_all_dimensions() {
   std::stringstream s;

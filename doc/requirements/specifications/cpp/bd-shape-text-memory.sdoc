@@ -1,0 +1,510 @@
+[DOCUMENT]
+TITLE: C++ bounded-difference text, memory and invariant queries
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001137
+TITLE: Human-readable bounded-difference presentation
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Stream insertion shall write ``true`` for a universe shape and ``false``
+for an empty shape, including their zero-dimensional forms. Otherwise it
+shall list unary and coordinate-difference constraints in the upper
+triangular pair order of coordinates :math:`0,\ldots,n`, with index
+:math:`0` denoting the constant origin. Two opposite finite bounds that are
+additive inverses shall be displayed as one equality; other finite sides
+shall be displayed as non-strict inequalities. Positive-infinite sides
+shall not be displayed. Consecutive constraints shall be separated by
+``", "`` and no ambient-dimension header shall be inserted.
+
+A unary equality shall use ``variable = value``; an upper or lower unary
+bound shall use ``variable <= value`` or ``variable >= value``. Difference
+constraints shall use the orientation giving the selected nonnegative
+constant where available, retaining the corresponding relation and value.
+Variable names shall follow the active formatter and its live-callback
+prerequisites in [LINK: PPL-SPEC-000017] and [LINK: PPL-SPEC-000018].
+Bound values shall follow the admitted mathematical numeric stream output
+of [LINK: PPL-SPEC-000529] and [LINK: PPL-SPEC-000530].
+
+Insertion shall return the supplied stream reference without adding a
+newline or explicitly flushing it. ``print()`` shall deliver the same
+presentation to the current ``std::cerr``. Display shall preserve the
+represented set and dimension; its const classification may refresh
+representation caches. Stream and formatter failures shall retain their
+applicable state, exception-mask and partial-output behavior. Rendering
+callbacks shall not mutate or invalidate traversed source objects.
+
+The selected representation, numerical runtime and synchronization
+prerequisites of [LINK: PPL-SPEC-001056] shall hold.
+The borrowed stream and any output callback environment shall remain
+live throughout the call. Recoverable resource exceptions may propagate;
+discarded owned temporaries shall be released.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+Member signatures apply to ``BD_Shape<T>`` except the indicated free operator
+and destination capabilities.
+
+.. code-block:: cpp
+
+   namespace IO_Operators {
+     template <typename T>
+     std::ostream& operator<<(std::ostream& stream, const BD_Shape<T>& value);
+   }
+   // Member of BD_Shape<T>:
+   void print() const;
+<<<
+RATIONALE: >>>
+A readable constraint list must retain relation directions, variable identities and mathematical values while remaining distinct from a reloadable record.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check literal ordered strings for universe/empty, unary and difference equalities, both inequality orientations/signs, infinite sides, zero constants, custom formatters and source/cache histories. Verify stream identity, no newline, stderr forwarding, locale/formatting, failed output buffers and throwing formatters.
+<<<
+SOURCE: >>>
+``src/BD_Shape_defs.hh``;
+``src/BD_Shape_inlines.hh``;
+``src/BD_Shape_templates.hh``;
+``doc/definitions.dox``;
+``tests/bdshapefiltertextpublic1.cc``;
+``src/BDS_Status_idefs.hh``;
+``src/BDS_Status_inlines.hh``;
+``src/DB_Matrix_defs.hh``;
+``src/DB_Matrix_templates.hh``;
+``src/Bit_Matrix_defs.hh``;
+``src/Bit_Matrix.cc``;
+``src/globals_defs.hh``;
+``tests/bdshapetextspec1.cc``;
+``tests/bdshapefiltersoracle.hh``;
+``tests/bdshapeaffineoracle.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/boxallocationfixture.hh``;
+``tests/BD_Shape/ascii_dump_load1.cc``;
+``tests/BD_Shape/writebdshape1.cc``;
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001138
+TITLE: Reloadable bounded-difference record export
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a valid admitted source, ``ascii_dump(stream)`` shall write its status
+fields, a newline, its square difference-bound matrix record, a newline,
+and its redundancy-bit matrix record of [LINK: PPL-SPEC-000472]. Status fields shall identify the
+stored ``ZE``, ``EM``, ``SPC`` and ``SPR`` conditions in that order, using
+``+`` or ``-`` prefixes. The bound-matrix dimension shall be one greater
+than the ambient dimension, including zero-dimensional shapes. A stored
+redundancy record may be inactive when reduction is not certified.
+
+The matrix payload and mathematical numeric formatting shall follow
+[LINK: PPL-SPEC-000761], including exact finite native decimal values and
+admitted positive infinities. Compatible status, matrix, numeric policy,
+locale and version conventions shall retain enough information for
+[LINK: PPL-SPEC-001139] to restore the same mathematical set and ambient
+dimension. Neither native object bytes nor a floating zero sign is part
+of this mathematical round-trip guarantee.
+
+Export shall preserve the source value and ownership without requiring an
+initial emptiness, closure or reduction query. ``ascii_dump()`` shall send
+the same record to the current ``std::cerr``. Output failure shall follow
+the stream's selected state and exception behavior, retaining partial
+output and without certifying successful delivery.
+
+The selected representation, numerical runtime and synchronization
+prerequisites of [LINK: PPL-SPEC-001056] shall hold.
+The borrowed stream and any output callback environment shall remain
+live throughout the call. Recoverable resource exceptions may propagate;
+discarded owned temporaries shall be released.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+Member signatures apply to ``BD_Shape<T>`` except the indicated free operator
+and destination capabilities.
+
+.. code-block:: cpp
+
+   void ascii_dump(std::ostream& stream) const;
+   void ascii_dump() const;
+<<<
+RATIONALE: >>>
+A complete stored record includes dimension, numerical constraints and the status needed for continued use, not only a human-readable constraint list.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect independent status/size/row framing for empty, universe and correlated shapes in unclosed, closed and reduced states. Round-trip exact rational/integer/native records, signed zeros and infinities, verify source preservation, concatenation/suffixes and stderr forwarding, and test output failures without assuming transactional delivery.
+<<<
+SOURCE: >>>
+``src/BD_Shape_defs.hh``;
+``src/BD_Shape_inlines.hh``;
+``src/BD_Shape_templates.hh``;
+``doc/definitions.dox``;
+``tests/bdshapefiltertextpublic1.cc``;
+``src/BDS_Status_idefs.hh``;
+``src/BDS_Status_inlines.hh``;
+``src/DB_Matrix_defs.hh``;
+``src/DB_Matrix_templates.hh``;
+``src/Bit_Matrix_defs.hh``;
+``src/Bit_Matrix.cc``;
+``src/globals_defs.hh``;
+``tests/bdshapetextspec1.cc``;
+``tests/bdshapefiltersoracle.hh``;
+``tests/bdshapeaffineoracle.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/boxallocationfixture.hh``;
+``tests/BD_Shape/ascii_dump_load1.cc``;
+``tests/BD_Shape/writebdshape1.cc``;
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001139
+TITLE: Compatible bounded-difference record loading and failure state
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a complete valid record of [LINK: PPL-SPEC-001138] under compatible
+representation, numeric formatting, profile, locale and resource conditions,
+``ascii_load(stream)`` shall return ``true`` and replace any valid receiver
+by the recorded ambient dimension and mathematical set. The previous
+receiver's dimension, emptiness and cache flags shall not affect the result.
+All serialized status conditions shall replace their previous conditions.
+One complete record shall be consumed while a following record or suffix
+remains available after permitted separating whitespace.
+
+Status-word rejection, a truncated or rejected bound matrix, or a truncated
+or rejected redundancy matrix shall return ``false`` when the component
+extractions return normally. Numerical payload rejection shall retain
+[LINK: PPL-SPEC-000762]. Stream masks, numerical policy and recoverable
+resource exceptions shall retain their own propagation channels. Successful
+records shall satisfy the representation and selected-cache invariants
+needed for subsequent valid use; an accepted parse shall not install an
+inconsistent or non-indexable matrix/status combination as a successful
+shape.
+
+Rounded or bounded coefficient profiles may discard serialized reduction
+certification and recheck a serialized closed feasibility cache, preserving
+the stored matrix's exact represented set. This cache repair shall not
+alter the semantic meaning or ambient dimension of a compatible record.
+
+A false return or exception may leave replaced status or partially loaded
+matrices. It shall not promise rollback or a complete mathematical value.
+The receiver shall retain safely destructible ownership and may be replaced
+by a complete valid assignment before semantic queries or operations
+requiring a valid shape. Consumed input shall not be restored, and the
+library shall not take ownership of the stream.
+
+The selected representation, numerical runtime and synchronization
+prerequisites of [LINK: PPL-SPEC-001056] shall hold.
+The borrowed stream and any output callback environment shall remain
+live throughout the call. Recoverable resource exceptions may propagate;
+discarded owned temporaries shall be released.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+Member signatures apply to ``BD_Shape<T>`` except the indicated free operator
+and destination capabilities.
+
+.. code-block:: cpp
+
+   bool ascii_load(std::istream& stream);
+<<<
+RATIONALE: >>>
+Successful reload must establish the recorded value independently of prior receiver state, while partial input failure has an explicitly weaker guarantee.
+<<<
+VERIFICATION_CRITERIA: >>>
+Load producer records into receivers of different dimensions, empty/nonempty and cache states; check exact independent set/dimension equality and suffix framing. Exercise each truncated/malformed status and component boundary, forbidden/inexact numeric values, safe structurally inconsistent records, configured stream exceptions and allocation frontiers. Reassign after failed loads before semantic queries; verify destruction and reuse.
+<<<
+SOURCE: >>>
+``src/BD_Shape_defs.hh``;
+``src/BD_Shape_inlines.hh``;
+``src/BD_Shape_templates.hh``;
+``doc/definitions.dox``;
+``tests/bdshapefiltertextpublic1.cc``;
+``src/BDS_Status_idefs.hh``;
+``src/BDS_Status_inlines.hh``;
+``src/DB_Matrix_defs.hh``;
+``src/DB_Matrix_templates.hh``;
+``src/Bit_Matrix_defs.hh``;
+``src/Bit_Matrix.cc``;
+``src/globals_defs.hh``;
+``tests/bdshapetextspec1.cc``;
+``tests/bdshapefiltersoracle.hh``;
+``tests/bdshapeaffineoracle.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/boxallocationfixture.hh``;
+``tests/BD_Shape/ascii_dump_load1.cc``;
+``tests/BD_Shape/writebdshape1.cc``;
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001140
+TITLE: Owned bounded-difference memory accounting
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``external_memory_in_bytes()`` shall report the owned external storage of
+the difference-bound matrix plus that of the redundancy-bit matrix, counting
+live selected coefficient payloads and retained capacities according to
+[LINK: PPL-SPEC-000764] and [LINK: PPL-SPEC-000473]. Logically empty
+or currently inactive cache content shall not make owned allocated storage
+disappear from the count. Independently owned runtime temporaries, other
+objects and allocator bookkeeping shall be excluded.
+
+``total_memory_in_bytes()`` shall equal ``sizeof(BD_Shape<T>)`` plus the
+external count. Sizes shall be those of the selected build/profile and the
+sum shall fit ``memory_size_type``. The selected live coefficient and bit-row
+memory hooks shall be well-formed. Both queries shall preserve the source
+set, dimension, caches, ownership and lifetimes.
+
+The selected representation, numerical runtime and synchronization
+prerequisites of [LINK: PPL-SPEC-001056] shall hold.
+Live owned storage shall remain unchanged during either query.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+Member signatures apply to ``BD_Shape<T>`` except the indicated free operator
+and destination capabilities.
+
+.. code-block:: cpp
+
+   memory_size_type external_memory_in_bytes() const;
+   memory_size_type total_memory_in_bytes() const;
+<<<
+RATIONALE: >>>
+Storage retained by matrices and caches can exceed that suggested by the mathematical dimension or emptiness of the current value.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare total/external identity and independent owned-allocation observations for native matrices without a reduction cache; separately account for live rational coefficient and bit-row payloads. Cover copies, assignment, exchange, growth/removal, empty values and retained cache capacities without counting allocator metadata or shared scratch.
+<<<
+SOURCE: >>>
+``src/BD_Shape_defs.hh``;
+``src/BD_Shape_inlines.hh``;
+``src/BD_Shape_templates.hh``;
+``doc/definitions.dox``;
+``tests/bdshapefiltertextpublic1.cc``;
+``src/BDS_Status_idefs.hh``;
+``src/BDS_Status_inlines.hh``;
+``src/DB_Matrix_defs.hh``;
+``src/DB_Matrix_templates.hh``;
+``src/Bit_Matrix_defs.hh``;
+``src/Bit_Matrix.cc``;
+``src/globals_defs.hh``;
+``tests/bdshapetextspec1.cc``;
+``tests/bdshapefiltersoracle.hh``;
+``tests/bdshapeaffineoracle.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/boxallocationfixture.hh``;
+``tests/BD_Shape/ascii_dump_load1.cc``;
+``tests/BD_Shape/writebdshape1.cc``;
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001141
+TITLE: Bounded-difference representation invariant query
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a live, well-owned and safely indexable representation whose selected
+scalar operations are admitted, ``OK()`` shall check the matrix's storage
+and coefficient validity and the status-condition compatibility. Certified
+empty representations shall retain their inactive-geometric-data admission.
+A nonempty representation shall reject a stored negative-infinite bound or
+a diagonal entry other than positive infinity.
+
+For exact unbounded coefficient profiles, certified closure shall be checked
+against recomputation and certified reduction against the corresponding
+canonical reduction mask, including rejection of an essential positive-
+infinite edge. Rounded or bounded profiles shall use the selected exact
+graph semantic invariant for a certified reduction, without requiring
+floating closure to be idempotent. A violation of a checked invariant shall
+return ``false``; passing those checks shall return ``true``. The query
+shall preserve the receiver's represented set, dimension and ownership.
+
+The query may copy matrices, recompute derived data in temporary objects,
+and report resource or numerical exceptions through their selected channels.
+Debug builds may emit invariant-failure diagnostics to ``std::cerr``; no
+fixed diagnostic wording is part of the result. A true result is not an
+emptiness, semantic equality or minimal-storage answer. The query shall not
+be a corruption scanner for arbitrary pointers, broken object lifetimes or
+non-indexable fabricated storage.
+
+The selected representation, numerical runtime and synchronization
+prerequisites of [LINK: PPL-SPEC-001056] shall hold.
+Discarded owned query temporaries shall be released on reported failure.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+Member signatures apply to ``BD_Shape<T>`` except the indicated free operator
+and destination capabilities.
+
+.. code-block:: cpp
+
+   bool OK() const;
+<<<
+RATIONALE: >>>
+Representation checks need to distinguish valid rounded caches from exact canonical forms and remain separate from mathematical property queries.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check true on ordinary public histories across supported profiles. Using the existing friend fixture, create safe owned invariant negatives for selected status conditions, non-infinite diagonals, forbidden bounds and incoherent closure/reduction caches, then restore valid ownership before reuse. Observe source preservation and allowed diagnostics/exceptions; do not fabricate unsafe pointers or out-of-range storage.
+<<<
+SOURCE: >>>
+``src/BD_Shape_defs.hh``;
+``src/BD_Shape_inlines.hh``;
+``src/BD_Shape_templates.hh``;
+``doc/definitions.dox``;
+``tests/bdshapefiltertextpublic1.cc``;
+``src/BDS_Status_idefs.hh``;
+``src/BDS_Status_inlines.hh``;
+``src/DB_Matrix_defs.hh``;
+``src/DB_Matrix_templates.hh``;
+``src/Bit_Matrix_defs.hh``;
+``src/Bit_Matrix.cc``;
+``src/globals_defs.hh``;
+``tests/bdshapetextspec1.cc``;
+``tests/bdshapefiltersoracle.hh``;
+``tests/bdshapeaffineoracle.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/boxallocationfixture.hh``;
+``tests/BD_Shape/ascii_dump_load1.cc``;
+``tests/BD_Shape/writebdshape1.cc``;
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000052
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

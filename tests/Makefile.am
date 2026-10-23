@@ -385,7 +385,8 @@ EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
   wrappingpublic1.cc boxconversionspublic1.cc boxdistancespublic1.cc \
   bdshapevaluespublic1.cc bdshapeconversionspublic1.cc \
   bdshapeoperationspublic1.cc bdshapecoordinatespublic1.cc \
-  bdshapeaffinepublic1.cc bdshapeconvergencepublic1.cc
+  bdshapeaffinepublic1.cc bdshapeconvergencepublic1.cc \
+  bdshapeevolutionpublic1.cc bdshapefiltertextpublic1.cc
 
 if BUILD_CXX_INTERFACE
 
@@ -422,7 +423,9 @@ installcheck-local:
 	    bdshapeoperations bdshapeoperations-manual \
 	    bdshapecoordinates bdshapecoordinates-manual \
 	    bdshapeaffine bdshapeaffine-manual \
-	    bdshapeconvergence bdshapeconvergence-manual; do \
+	    bdshapeconvergence bdshapeconvergence-manual \
+	    bdshapeevolution bdshapeevolution-manual \
+	    bdshapefiltertext bdshapefiltertext-manual; do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
@@ -501,6 +504,12 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    bdshapeconvergence) ppl_client_source=bdshapeconvergencepublic1.cc ;; \
 	    bdshapeconvergence-manual) ppl_client_source=bdshapeconvergencepublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    bdshapeevolution) ppl_client_source=bdshapeevolutionpublic1.cc ;; \
+	    bdshapeevolution-manual) ppl_client_source=bdshapeevolutionpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    bdshapefiltertext) ppl_client_source=bdshapefiltertextpublic1.cc ;; \
+	    bdshapefiltertext-manual) ppl_client_source=bdshapefiltertextpublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    coordinates) ppl_client_source=coordinates1.cc ;; \
 	    coordinates-manual) ppl_client_source=coordinates1.cc; \
@@ -1182,3 +1191,50 @@ CLEANFILES += bdshapeaffine-installed$(EXEEXT) \
   bdshapeaffine-manual-installed$(EXEEXT) \
   bdshapeconvergence-installed$(EXEEXT) \
   bdshapeconvergence-manual-installed$(EXEEXT)
+
+CLEANFILES += bdshapeevolution-installed$(EXEEXT) \
+  bdshapeevolution-manual-installed$(EXEEXT) \
+  bdshapefiltertext-installed$(EXEEXT) \
+  bdshapefiltertext-manual-installed$(EXEEXT)
+
+TESTS += bdshapeevolutionspec1 bdshapeevolutionfailure1
+check_PROGRAMS += bdshapeevolutionspec1 bdshapeevolutionfailure1
+bdshapeevolutionspec1_SOURCES = \
+  bdshapeevolutionspec1.cc bdshapeconvergenceoracle.hh \
+  bdshapeconversionoracle.hh bdshapeevolutionoracle.hh \
+  bdshapeoperationoracle.hh bdshapevalueoracle.hh \
+  boxqueryoracle.hh boxrefinementoracle.hh \
+  boxsetoracle.hh wrappingoracle.hh
+bdshapeevolutionspec1_LDADD = $(float1_LDADD)
+bdshapeevolutionfailure1_SOURCES = \
+  bdshapeevolutionfailure1.cc bdshapeconvergenceoracle.hh \
+  bdshapeconversionoracle.hh bdshapeevolutionoracle.hh \
+  bdshapeoperationoracle.hh bdshapevalueoracle.hh \
+  boxallocationfixture.hh boxqueryoracle.hh \
+  boxrefinementoracle.hh boxsetoracle.hh \
+  wrappingoracle.hh
+bdshapeevolutionfailure1_LDADD = $(float1_LDADD)
+
+TESTS += bdshapefiltersspec1 bdshapefiltersfailure1
+check_PROGRAMS += bdshapefiltersspec1 bdshapefiltersfailure1
+bdshapefiltersspec1_SOURCES = \
+  bdshapefiltersspec1.cc bdshapeaffineoracle.hh \
+  bdshapeconversionoracle.hh bdshapefiltersoracle.hh \
+  bdshapevalueoracle.hh boxrefinementoracle.hh \
+  boxsetoracle.hh
+bdshapefiltersspec1_LDADD = $(float1_LDADD)
+bdshapefiltersfailure1_SOURCES = \
+  bdshapefiltersfailure1.cc bdshapeaffineoracle.hh \
+  bdshapeconversionoracle.hh bdshapefiltersoracle.hh \
+  bdshapevalueoracle.hh boxallocationfixture.hh \
+  boxrefinementoracle.hh boxsetoracle.hh
+bdshapefiltersfailure1_LDADD = $(float1_LDADD)
+
+TESTS += bdshapetextspec1
+check_PROGRAMS += bdshapetextspec1
+bdshapetextspec1_SOURCES = \
+  bdshapetextspec1.cc bdshapeaffineoracle.hh \
+  bdshapeconversionoracle.hh bdshapefiltersoracle.hh \
+  bdshapevalueoracle.hh boxallocationfixture.hh \
+  boxrefinementoracle.hh boxsetoracle.hh
+bdshapetextspec1_LDADD = $(float1_LDADD)

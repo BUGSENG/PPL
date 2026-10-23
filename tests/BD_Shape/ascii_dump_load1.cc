@@ -182,17 +182,20 @@ struct BD_Shape_Status_Test_Access {
 
 namespace {
 
+/*! @verifies PPL-SPEC-001141 Checks the status-component invariant used by the shape invariant query. */
 bool
 private_bd_status_checker_enforces_exclusivity_and_reduction_implication() {
   return BD_Shape_Status_Test_Access::exhaustive_invariants<TBD_Shape>();
 }
 
 
+/*! @verifies PPL-SPEC-001141 Checks legal status combinations accepted by the invariant prerequisite. */
 bool
 private_bd_status_tests_conjunctions_of_legal_flags() {
   return BD_Shape_Status_Test_Access::conjunctions<TBD_Shape>();
 }
 
+/*! @verifies PPL-SPEC-001141 Checks that valid status transitions preserve the invariant prerequisite. */
 bool
 private_bd_status_zero_dimensional_reset_preserves_other_states() {
   return BD_Shape_Status_Test_Access
@@ -202,6 +205,7 @@ private_bd_status_zero_dimensional_reset_preserves_other_states() {
 
 const char* my_file = "ascii_dump_load1.dat";
 
+/*! @verifies PPL-SPEC-001139 Checks rejection of a corrupted status word. */
 bool
 reject_corrupted_empty_status_token() {
 
@@ -236,6 +240,7 @@ reject_corrupted_empty_status_token() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001139 Checks rejection of a corrupted zero-dimension status word. */
 bool
 reject_corrupted_zero_dimension_status_token() {
 
@@ -270,6 +275,7 @@ reject_corrupted_zero_dimension_status_token() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001139 Checks rejection of a corrupted closure status word. */
 bool
 reject_corrupted_shortest_path_status_token() {
 
@@ -304,6 +310,7 @@ reject_corrupted_shortest_path_status_token() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001139 Checks rejection of a malformed numeric matrix token. */
 bool
 reject_malformed_infinite_matrix_entry() {
 
@@ -338,6 +345,7 @@ reject_malformed_infinite_matrix_entry() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001139 Checks rejection of malformed component framing. */
 bool
 reject_extra_matrix_payload_after_infinity() {
 
@@ -375,6 +383,8 @@ reject_extra_matrix_payload_after_infinity() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001138
+    @verifies PPL-SPEC-001139 Checks mathematical round-trip of a difference-shape producer record. */
 bool
 roundtrip_difference_shape_dump() {
   Variable A(0);
@@ -403,6 +413,9 @@ roundtrip_difference_shape_dump() {
 }
 
 
+/*! @verifies PPL-SPEC-001138
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001141 Checks producer records, selected cache repair and valid continued use. */
 bool
 loaded_large_equality_chain_recomputes_reduction_cache() {
   typedef TBD_Shape::coefficient_type N;
@@ -444,6 +457,8 @@ loaded_large_equality_chain_recomputes_reduction_cache() {
 }
 
 
+/*! @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001141 Checks native legacy cache repair and invariant-valid subsequent exports. */
 bool
 legacy_float_reduction_mask_preserves_essential_equality() {
 #if PPL_SUPPORTED_FLOAT
@@ -502,6 +517,8 @@ check_legacy_empty_cache(const char* dump, const Constraint_System& input) {
     && projected.OK();
 }
 
+/*! @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001141 Checks feasibility certification of legacy rounded records. */
 bool
 legacy_feasibility_cache_rechecks_negative_cycles() {
   // These are unmodified dumps produced through the public is_empty() and
@@ -547,6 +564,8 @@ legacy_feasibility_cache_rechecks_negative_cycles() {
 }
 
 
+/*! @verifies PPL-SPEC-001138
+    @verifies PPL-SPEC-001139 Checks signed exact fractional producer records. */
 bool
 roundtrip_signed_fractional_singletons() {
   typedef TBD_Shape::coefficient_type N;
@@ -589,6 +608,7 @@ roundtrip_signed_fractional_singletons() {
 // The final record is a bit matrix. Complete-token truncations within that
 // record cannot describe the original complete dump; no failed receiver is
 // queried, since ascii_load does not promise to preserve its old value.
+/*! @verifies PPL-SPEC-001139 Checks truncated component rejection and replacement by a valid record. */
 bool
 truncated_redundancy_records_are_rejected_and_fresh_load_recovers() {
   const Variable A(0), B(1);
@@ -649,6 +669,7 @@ truncated_redundancy_records_are_rejected_and_fresh_load_recovers() {
 // Derive each malformed prefix from a complete dump written by the public
 // API. A failed receiver is only destroyed. The independently specified sets
 // are checked with fresh receivers, so no post-failure guarantee is assumed.
+/*! @verifies PPL-SPEC-001139 Checks every required status word and lexical rejection. */
 bool
 bd_status_records_reject_each_missing_or_malformed_required_word() {
   const std::array<const char*, 4> names = {{"ZE", "EM", "SPC", "SPR"}};

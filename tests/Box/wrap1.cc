@@ -523,6 +523,76 @@ bool wrapping_no_variables_obeys_constant_guards() {
   return true;
 }
 
+bool
+generic_box_fallback_preserves_the_guard_after_queued_bounds() {
+  const Variable A(0), B(1);
+  for (const int limit : {0, 3, 10, 127, 255}) {
+    Rational_Box initial(2), expected(2);
+    for (const Variable x : {A, B}) {
+      initial.add_constraint(x >= 0);
+      initial.add_constraint(x <= 256);
+      expected.add_constraint(x >= 0);
+      expected.add_constraint(x <= 255);
+    }
+    const Rational_Box source(initial);
+    Rational_Box actual(source);
+    Constraint_System guard;
+    guard.insert(A + B <= limit);
+    const Constraint_System saved_guard(guard);
+    const Variables_Set variables(A, B);
+    const Variables_Set saved_variables(variables);
+
+    // A is queued; B makes the collective product exceed 3. In the retained
+    // leaf, the first guard sees two unbounded coordinates. Bounding A before
+    // the second guard derives B <= limit; B's bounds are added afterwards.
+    expected.add_constraint(B <= limit);
+    Implementation::wrap_assign(actual, variables, BITS_8, UNSIGNED,
+                                OVERFLOW_WRAPS, &guard, 3, false,
+                                "Rational_Box generic guard control");
+    print_constraints(actual, "*** generic fallback with guard ***");
+    print_constraints(expected, "*** guard-order oracle ***");
+    if (!actual.OK() || actual != expected || !source.OK()
+        || source != initial || guard != saved_guard
+        || variables != saved_variables)
+      return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001043 */
+bool
+public_box_specialized_wrapping_is_an_unchanged_control() {
+  const Variable A(0), B(1);
+  for (const int limit : {0, 3, 10, 127, 255}) {
+    Rational_Box initial(2), expected(2);
+    for (const Variable x : {A, B}) {
+      initial.add_constraint(x >= 0);
+      initial.add_constraint(x <= 256);
+      expected.add_constraint(x >= 0);
+      expected.add_constraint(x <= 255);
+    }
+    const Rational_Box source(initial);
+    Rational_Box actual(source);
+    Constraint_System guard;
+    guard.insert(A + B <= limit);
+    const Constraint_System saved_guard(guard);
+    const Variables_Set variables(A, B);
+    const Variables_Set saved_variables(variables);
+
+    // The public Box member uses its specialized implementation. Its interval
+    // guard extraction ignores this two-variable constraint, independently of
+    // the generic implementation exercised by the preceding control.
+    actual.wrap_assign(variables, BITS_8, UNSIGNED, OVERFLOW_WRAPS,
+                       &guard, 3, false);
+    print_constraints(actual, "*** specialized Box wrapping control ***");
+    if (!actual.OK() || actual != expected || !source.OK()
+        || source != initial || guard != saved_guard
+        || variables != saved_variables)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -538,4 +608,6 @@ BEGIN_MAIN
   DO_TEST_F8(byte_ignored_precision_parameters);
   DO_TEST(wrapping_rejects_dimensions_outside_the_box);
   DO_TEST(wrapping_no_variables_obeys_constant_guards);
+  DO_TEST_F8(generic_box_fallback_preserves_the_guard_after_queued_bounds);
+  DO_TEST_F8(public_box_specialized_wrapping_is_an_unchanged_control);
 END_MAIN

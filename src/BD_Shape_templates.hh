@@ -5082,6 +5082,9 @@ void BD_Shape<T>
 }
 
 template <typename T>
+/*! \brief Refines a shape by an interval linear-form inequality.
+    @satisfies PPL-SPEC-001133
+*/
 template <typename Interval_Info>
 void BD_Shape<T>::refine_with_linear_form_inequality(
                    const Linear_Form< Interval<T, Interval_Info> >& left,
@@ -5182,6 +5185,9 @@ void BD_Shape<T>::refine_with_linear_form_inequality(
 } // end of refine_with_linear_form_inequality
 
 template <typename T>
+/*! \brief Restricts a destination through its unary-bound callback protocol.
+    @satisfies PPL-SPEC-001136
+*/
 template <typename U>
 void
 BD_Shape<T>
@@ -5225,6 +5231,9 @@ BD_Shape<T>
 }
 
 template <typename T>
+/*! \brief Refines a constant compared with a unit-coordinate form.
+    @satisfies PPL-SPEC-001133
+*/
 template <typename Interval_Info>
 void
 BD_Shape<T>::left_inhomogeneous_refine(const dimension_type& right_t,
@@ -5263,6 +5272,9 @@ BD_Shape<T>::left_inhomogeneous_refine(const dimension_type& right_t,
 
 
 template <typename T>
+/*! \brief Refines a unit-coordinate comparison with constant or unit forms.
+    @satisfies PPL-SPEC-001133
+*/
 template <typename Interval_Info>
 void
 BD_Shape<T>
@@ -5415,6 +5427,9 @@ BD_Shape<T>
 }
 
 template <typename T>
+/*! \brief Derives unary and difference bounds from general interval forms.
+    @satisfies PPL-SPEC-001133
+*/
 template <typename Interval_Info>
 void
 BD_Shape<T>
@@ -5534,6 +5549,7 @@ BD_Shape<T>
 
 /*! \brief Computes an outward upper bound for an interval linear form on the shape.
     @satisfies PPL-SPEC-001119
+    @satisfies PPL-SPEC-001133
 */
 template <typename T>
 template <typename Interval_Info>
@@ -7995,7 +8011,10 @@ BD_Shape<T>::drop_some_non_integer_points(const Variables_Set& vars,
   PPL_ASSERT(OK());
 }
 
-/*! \relates Parma_Polyhedra_Library::BD_Shape */
+/*! \relates Parma_Polyhedra_Library::BD_Shape
+    \brief Writes the readable bounded-difference constraint list.
+    @satisfies PPL-SPEC-001137
+*/
 template <typename T>
 std::ostream&
 IO_Operators::operator<<(std::ostream& s, const BD_Shape<T>& bds) {
@@ -8114,6 +8133,9 @@ IO_Operators::operator<<(std::ostream& s, const BD_Shape<T>& bds) {
   return s;
 }
 
+/*! \brief Writes the status, difference matrix and reduction record.
+    @satisfies PPL-SPEC-001138
+*/
 template <typename T>
 void
 BD_Shape<T>::ascii_dump(std::ostream& s) const {
@@ -8126,6 +8148,9 @@ BD_Shape<T>::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_TEMPLATE_DEFINITIONS(T, BD_Shape<T>)
 
+/*! \brief Loads a compatible shape representation from a stream.
+    @satisfies PPL-SPEC-001139
+*/
 template <typename T>
 bool
 BD_Shape<T>::ascii_load(std::istream& s) {
@@ -8155,6 +8180,9 @@ BD_Shape<T>::ascii_load(std::istream& s) {
   return true;
 }
 
+/*! \brief Reports the external storage owned by the shape.
+    @satisfies PPL-SPEC-001140
+*/
 template <typename T>
 memory_size_type
 BD_Shape<T>::external_memory_in_bytes() const {
@@ -8162,6 +8190,9 @@ BD_Shape<T>::external_memory_in_bytes() const {
     + redundancy_dbm.external_memory_in_bytes();
 }
 
+/*! \brief Checks owned representation and certified cache invariants.
+    @satisfies PPL-SPEC-001141
+*/
 template <typename T>
 bool
 BD_Shape<T>::OK() const {

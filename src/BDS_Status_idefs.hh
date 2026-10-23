@@ -74,12 +74,16 @@ public:
   //! Checks if all the invariants are satisfied.
   bool OK() const;
 
+  /*! @fn void ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-001138
+  */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+    @satisfies PPL-SPEC-001139
   */
   bool ascii_load(std::istream& s);
 

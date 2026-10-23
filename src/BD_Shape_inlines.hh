@@ -882,6 +882,9 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
   PPL_ASSERT(OK());
 }
 
+/*! \brief Reports the object and its owned external storage.
+    @satisfies PPL-SPEC-001140
+*/
 template <typename T>
 inline memory_size_type
 BD_Shape<T>::total_memory_in_bytes() const {
@@ -895,6 +898,9 @@ BD_Shape<T>::hash_code() const {
 }
 
 template <typename T>
+/*! \brief Refines by the selected comparison of interval linear forms.
+    @satisfies PPL-SPEC-001134
+*/
 template <typename Interval_Info>
 inline void
 BD_Shape<T>::generalized_refine_with_linear_form_inequality(
@@ -923,6 +929,9 @@ BD_Shape<T>::generalized_refine_with_linear_form_inequality(
 }
 
 template <typename T>
+/*! \brief Intersects a floating interval store with the shape projection.
+    @satisfies PPL-SPEC-001135
+*/
 template <typename Interval_Info>
 inline void
 BD_Shape<T>
@@ -938,6 +947,8 @@ BD_Shape<T>
   store.intersection_assign(Box<FP_Interval_Type>(*this));
 }
 
+/*! @satisfies PPL-SPEC-001129 Forms an integer-coordinate bound by downward rounding.
+    @satisfies PPL-SPEC-001130 Forms selected-coordinate integer bounds by downward rounding. */
 template <typename T>
 inline void
 BD_Shape<T>::drop_some_non_integer_points_helper(N& elem) {

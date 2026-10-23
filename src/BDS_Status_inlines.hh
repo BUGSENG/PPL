@@ -212,6 +212,9 @@ get_field(std::istream& s, const char* const keyword, bool& positive) {
 
 } // namespace Implementation
 
+/*! \brief Writes the serialized shape-status assertions.
+    @satisfies PPL-SPEC-001138
+*/
 template <typename T>
 void
 BD_Shape<T>::Status::ascii_dump(std::ostream& s) const {
@@ -225,6 +228,9 @@ BD_Shape<T>::Status::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_TEMPLATE_DEFINITIONS_ASCII_ONLY(T, BD_Shape<T>::Status)
 
+/*! \brief Reads the serialized shape-status assertions.
+    @satisfies PPL-SPEC-001139
+*/
 template <typename T>
 bool
 BD_Shape<T>::Status::ascii_load(std::istream& s) {

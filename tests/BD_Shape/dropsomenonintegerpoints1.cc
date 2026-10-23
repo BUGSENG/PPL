@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001129 Checks integral refinement rounds fractional lower and difference bounds. */
 bool
 integral_refinement_rounds_fractional_lower_and_difference_bounds() {
   Variable A(0);
@@ -50,6 +51,7 @@ integral_refinement_rounds_fractional_lower_and_difference_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001129 Checks integral refinement preserves degenerate shapes. */
 bool
 integral_refinement_preserves_degenerate_shapes() {
   BD_Shape<mpq_class> bds1;
@@ -79,6 +81,7 @@ integral_refinement_preserves_degenerate_shapes() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001129 Checks integral refinement preserves nonnegative equality ray. */
 bool
 integral_refinement_preserves_nonnegative_equality_ray() {
   Variable A(0);
@@ -101,6 +104,7 @@ integral_refinement_preserves_nonnegative_equality_ray() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001129 Checks integral refinement keeps existing integer equalities. */
 bool
 integral_refinement_keeps_existing_integer_equalities() {
   Variable A(0);
@@ -125,6 +129,7 @@ integral_refinement_keeps_existing_integer_equalities() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001129 Checks fractional fixed coordinate has no integer points. */
 bool
 fractional_fixed_coordinate_has_no_integer_points() {
   Variable A(0);
@@ -146,6 +151,7 @@ fractional_fixed_coordinate_has_no_integer_points() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001129 Checks integral refinement rounds fractional upper bounds. */
 bool
 integral_refinement_rounds_fractional_upper_bounds() {
   Variable A(0);
@@ -172,6 +178,7 @@ integral_refinement_rounds_fractional_upper_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001130 Checks selected axis refinement leaves other fractional bounds. */
 bool
 selected_axis_refinement_leaves_other_fractional_bounds() {
   Variable A(0);
@@ -202,6 +209,7 @@ selected_axis_refinement_leaves_other_fractional_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001130 Checks selected axis refinement preserves empty and universe. */
 bool
 selected_axis_refinement_preserves_empty_and_universe() {
   Variable A(0);
@@ -230,6 +238,7 @@ selected_axis_refinement_preserves_empty_and_universe() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001130 Checks single integral axis preserves fractional difference equality. */
 bool
 single_integral_axis_preserves_fractional_difference_equality() {
   Variable A(0);
@@ -255,6 +264,7 @@ single_integral_axis_preserves_fractional_difference_equality() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001130 Checks selected integral axis preserves existing equality. */
 bool
 selected_integral_axis_preserves_existing_equality() {
   Variable A(0);
@@ -282,6 +292,7 @@ selected_integral_axis_preserves_existing_equality() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001130 Checks integral refinement of other axis preserves fractional singleton. */
 bool
 integral_refinement_of_other_axis_preserves_fractional_singleton() {
   Variable A(0);
@@ -307,6 +318,7 @@ integral_refinement_of_other_axis_preserves_fractional_singleton() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001130 Checks selected axis refinement rounds only its upper bound. */
 bool
 selected_axis_refinement_rounds_only_its_upper_bound() {
   Variable A(0);
@@ -389,6 +401,7 @@ literal_pair_hull(const int lower, const int upper, const int offset) {
   return hull;
 }
 
+/*! @verifies PPL-SPEC-001130 Checks selected nonadjacent pair with fractional middle. */
 bool
 selected_nonadjacent_pair_with_fractional_middle() {
   const Variable A(0), C(2);
@@ -401,6 +414,7 @@ selected_nonadjacent_pair_with_fractional_middle() {
                                           "nonadjacent integral pair");
 }
 
+/*! @verifies PPL-SPEC-001130 Checks selected negative difference strip and phase. */
 bool
 selected_negative_difference_strip_and_phase() {
   const Variable A(0), B(1), C(2);
@@ -438,6 +452,7 @@ selected_negative_difference_strip_and_phase() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001130 Checks selected single coordinate versus joint pair. */
 bool
 selected_single_coordinate_versus_joint_pair() {
   const Variable A(0), B(1);
@@ -473,6 +488,7 @@ selected_single_coordinate_versus_joint_pair() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001130 Checks selected disjoint steps then joint history. */
 bool
 selected_disjoint_steps_then_joint_history() {
   const Variable A(0), C(2);
@@ -504,6 +520,7 @@ selected_disjoint_steps_then_joint_history() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001130 Checks selected pair after cached closure and new cut. */
 bool
 selected_pair_after_cached_closure_and_new_cut() {
   const Variable A(0), C(2);
@@ -518,6 +535,7 @@ selected_pair_after_cached_closure_and_new_cut() {
                                           "closed cache followed by dyadic cut");
 }
 
+/*! @verifies PPL-SPEC-001130 Checks selected pair after fractional translations. */
 bool
 selected_pair_after_fractional_translations() {
   const Variable A(0), B(1), C(2);
@@ -543,6 +561,7 @@ selected_pair_after_fractional_translations() {
                                         "dyadic translation integral phase");
 }
 
+/*! @verifies PPL-SPEC-001130 Checks selected pair then middle projection. */
 bool
 selected_pair_then_middle_projection() {
   const Variable A(0), B(1), C(2);
@@ -577,6 +596,7 @@ selected_pair_then_middle_projection() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001130 Checks selected pair via fractional intermediate path. */
 bool
 selected_pair_via_fractional_intermediate_path() {
   const Variable A(0), B(1), C(2);
@@ -611,6 +631,7 @@ selected_pair_via_fractional_intermediate_path() {
 namespace {
 typedef TBD_Shape Configured_Integer_Drop_Shape;
 typedef BD_Shape<mpq_class> Exact_Integer_Drop_Shape;
+/*! @verifies PPL-SPEC-001130 Checks selected unary integer hull retains the fractional unselected frame. */
 bool
 selected_unary_integer_hull_retains_the_fractional_unselected_frame() {
   const Variable A(0),B(1),C(2);
@@ -633,6 +654,7 @@ selected_unary_integer_hull_retains_the_fractional_unselected_frame() {
   else envelope.add_constraint(2*B==1);
   return envelope.contains(actual) && (std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer || actual==integer_hull);
 }
+/*! @verifies PPL-SPEC-001130 Checks joint integer difference rounding keeps the unselected fractional axis. */
 bool
 joint_integer_difference_rounding_keeps_the_unselected_fractional_axis() {
   const Variable A(0),B(1),C(2);
@@ -656,6 +678,7 @@ joint_integer_difference_rounding_keeps_the_unselected_fractional_axis() {
   else expected.add_constraint(2*B==1);
   return Exact_Integer_Drop_Shape(input)==expected && input.OK();
 }
+/*! @verifies PPL-SPEC-001130 Checks unbounded selected integer axes cannot tighten their convex hull. */
 bool
 unbounded_selected_integer_axes_cannot_tighten_their_convex_hull() {
   const Variable A(0),B(1),C(2);
@@ -671,6 +694,8 @@ unbounded_selected_integer_axes_cannot_tighten_their_convex_hull() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001129 Checks fractional selected singletons and all axis rounding keep the lattice contract.
+    @verifies PPL-SPEC-001130 Checks fractional selected singletons and all axis rounding keep the lattice contract. */
 bool
 fractional_selected_singletons_and_all_axis_rounding_keep_the_lattice_contract() {
   const Variable A(0),B(1);
@@ -692,6 +717,8 @@ fractional_selected_singletons_and_all_axis_rounding_keep_the_lattice_contract()
   if (!actual.contains(integer_hull) || !bounded.OK())return false;
   return std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer || actual==integer_hull;
 }
+/*! @verifies PPL-SPEC-001129 Checks integer drop dimension rejections precede policy and empty shortcuts.
+    @verifies PPL-SPEC-001130 Checks integer drop dimension rejections precede policy and empty shortcuts. */
 bool
 integer_drop_dimension_rejections_precede_policy_and_empty_shortcuts() {
   for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {

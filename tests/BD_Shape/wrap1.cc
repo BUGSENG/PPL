@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001131 Checks unsigned byte wrap preserves difference enclosure. */
 bool
 unsigned_byte_wrap_preserves_difference_enclosure() {
   Variable x(0);
@@ -68,6 +69,7 @@ unsigned_byte_wrap_preserves_difference_enclosure() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001131 Checks wrapped value guard tightens residue difference bounds. */
 bool
 wrapped_value_guard_tightens_residue_difference_bounds() {
   Variable x(0);
@@ -161,6 +163,7 @@ check_collective_wrap(dimension_type dim, unsigned threshold,
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001131 Checks collective wrap threshold. */
 bool
 collective_wrap_threshold() {
   typedef TBD_Shape PSET;
@@ -223,6 +226,7 @@ check_wrap_geometry(const C_Polyhedron& initial,
     && (guard == nullptr || *guard == saved_guard);
 }
 
+/*! @verifies PPL-SPEC-001131 Checks signed positive translation. */
 bool
 signed_positive_translation() {
   if (!new_wrap_range_supported())
@@ -244,6 +248,7 @@ signed_positive_translation() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001131 Checks signed negative translation. */
 bool
 signed_negative_translation() {
   if (!new_wrap_range_supported())
@@ -265,6 +270,7 @@ signed_negative_translation() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001131 Checks signed positive boundary hull. */
 bool
 signed_positive_boundary_hull() {
   if (!new_wrap_range_supported())
@@ -289,6 +295,7 @@ signed_positive_boundary_hull() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001131 Checks signed negative boundary hull. */
 bool
 signed_negative_boundary_hull() {
   if (!new_wrap_range_supported())
@@ -313,6 +320,7 @@ signed_negative_boundary_hull() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001131 Checks unsigned negative translation. */
 bool
 unsigned_negative_translation() {
   if (!new_wrap_range_supported())
@@ -334,6 +342,7 @@ unsigned_negative_translation() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001131 Checks unbounded lower wrapping. */
 bool
 unbounded_lower_wrapping() {
   if (!new_wrap_range_supported())
@@ -354,6 +363,7 @@ unbounded_lower_wrapping() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001131 Checks unbounded upper projection. */
 bool
 unbounded_upper_projection() {
   if (!new_wrap_range_supported())
@@ -374,6 +384,7 @@ unbounded_upper_projection() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001131 Checks undefined overflow projection. */
 bool
 undefined_overflow_projection() {
   if (!new_wrap_range_supported())
@@ -396,6 +407,7 @@ undefined_overflow_projection() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001131 Checks impossible overflow refinement. */
 bool
 impossible_overflow_refinement() {
   if (!new_wrap_range_supported())
@@ -417,6 +429,7 @@ impossible_overflow_refinement() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001131 Checks individual guarded diagonal hull. */
 bool
 individual_guarded_diagonal_hull() {
   if (!new_wrap_range_supported())
@@ -438,6 +451,7 @@ individual_guarded_diagonal_hull() {
                              OVERFLOW_WRAPS, expected, &guard, 16, true);
 }
 
+/*! @verifies PPL-SPEC-001131 Checks collective guarded offset hull. */
 bool
 collective_guarded_offset_hull() {
   if (!new_wrap_range_supported())
@@ -459,6 +473,7 @@ collective_guarded_offset_hull() {
                              OVERFLOW_WRAPS, expected, &guard, 4, false);
 }
 
+/*! @verifies PPL-SPEC-001131 Checks single range fallback projection. */
 bool
 single_range_fallback_projection() {
   if (!new_wrap_range_supported())
@@ -542,75 +557,6 @@ collective_wrap_respects_the_same_sparse_guard_dependencies() {
     Octagonal_Shape<mpq_class>>(false)
     && sparse_wrap_guards_wait_for_their_nonzero_coordinates<
     C_Polyhedron>(false);
-}
-
-bool
-generic_box_fallback_preserves_the_guard_after_queued_bounds() {
-  const Variable A(0), B(1);
-  for (const int limit : {0, 3, 10, 127, 255}) {
-    Rational_Box initial(2), expected(2);
-    for (const Variable x : {A, B}) {
-      initial.add_constraint(x >= 0);
-      initial.add_constraint(x <= 256);
-      expected.add_constraint(x >= 0);
-      expected.add_constraint(x <= 255);
-    }
-    const Rational_Box source(initial);
-    Rational_Box actual(source);
-    Constraint_System guard;
-    guard.insert(A + B <= limit);
-    const Constraint_System saved_guard(guard);
-    const Variables_Set variables(A, B);
-    const Variables_Set saved_variables(variables);
-
-    // A is queued; B makes the collective product exceed 3. In the retained
-    // leaf, the first guard sees two unbounded coordinates. Bounding A before
-    // the second guard derives B <= limit; B's bounds are added afterwards.
-    expected.add_constraint(B <= limit);
-    Implementation::wrap_assign(actual, variables, BITS_8, UNSIGNED,
-                                OVERFLOW_WRAPS, &guard, 3, false,
-                                "Rational_Box generic guard control");
-    print_constraints(actual, "*** generic fallback with guard ***");
-    print_constraints(expected, "*** guard-order oracle ***");
-    if (!actual.OK() || actual != expected || !source.OK()
-        || source != initial || guard != saved_guard
-        || variables != saved_variables)
-      return false;
-  }
-  return true;
-}
-
-bool
-public_box_specialized_wrapping_is_an_unchanged_control() {
-  const Variable A(0), B(1);
-  for (const int limit : {0, 3, 10, 127, 255}) {
-    Rational_Box initial(2), expected(2);
-    for (const Variable x : {A, B}) {
-      initial.add_constraint(x >= 0);
-      initial.add_constraint(x <= 256);
-      expected.add_constraint(x >= 0);
-      expected.add_constraint(x <= 255);
-    }
-    const Rational_Box source(initial);
-    Rational_Box actual(source);
-    Constraint_System guard;
-    guard.insert(A + B <= limit);
-    const Constraint_System saved_guard(guard);
-    const Variables_Set variables(A, B);
-    const Variables_Set saved_variables(variables);
-
-    // The public Box member uses its specialized implementation. Its interval
-    // guard extraction ignores this two-variable constraint, independently of
-    // the generic implementation exercised by the preceding control.
-    actual.wrap_assign(variables, BITS_8, UNSIGNED, OVERFLOW_WRAPS,
-                       &guard, 3, false);
-    print_constraints(actual, "*** specialized Box wrapping control ***");
-    if (!actual.OK() || actual != expected || !source.OK()
-        || source != initial || guard != saved_guard
-        || variables != saved_variables)
-      return false;
-  }
-  return true;
 }
 
 // Forward every numerical operation to a real domain. Count only the joins
@@ -913,8 +859,6 @@ BEGIN_MAIN
   DO_TEST(single_range_fallback_projection);
   DO_TEST_F8(individual_wrap_respects_sparse_and_padded_guard_dependencies);
   DO_TEST_F8(collective_wrap_respects_the_same_sparse_guard_dependencies);
-  DO_TEST_F8(generic_box_fallback_preserves_the_guard_after_queued_bounds);
-  DO_TEST_F8(public_box_specialized_wrapping_is_an_unchanged_control);
   DO_TEST_F8(fallback_work_is_bounded_on_real_numerical_domains);
   DO_TEST_F8(below_threshold_retains_all_necessary_collective_leaves);
   DO_TEST(empty_variable_wrapping_without_a_guard_preserves_each_domain);

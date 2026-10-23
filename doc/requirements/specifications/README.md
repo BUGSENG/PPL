@@ -1766,6 +1766,41 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001126 | Polyhedral standard widening of bounded-difference values |
 | PPL-SPEC-001127 | Polyhedral limited extrapolation of bounded-difference values |
 
+## C++ bounded-difference evolution and integer restrictions
+
+[C++ bounded-difference evolution and integer restrictions](cpp/bd-shape-evolution-and-integer-restrictions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001128 | Bounded-difference time evolution by nonnegative rates |
+| PPL-SPEC-001129 | Integer-point restriction on every bounded-difference coordinate |
+| PPL-SPEC-001130 | Selected-coordinate integer restriction of bounded-difference values |
+| PPL-SPEC-001131 | Bounded-integer wrapping and guarded evolution of difference shapes |
+| PPL-SPEC-001132 | Topological closure identity for bounded-difference values |
+
+## C++ bounded-difference interval refinement and export
+
+[C++ bounded-difference interval refinement and export](cpp/bd-shape-interval-refinement.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001133 | Conservative interval-linear-form inequality refinement |
+| PPL-SPEC-001134 | Generalized interval-linear-form comparisons |
+| PPL-SPEC-001135 | Refinement of a floating interval abstract store |
+| PPL-SPEC-001136 | Export of unary constraints through a destination protocol |
+
+## C++ bounded-difference text, memory and invariants
+
+[C++ bounded-difference text, memory and invariants](cpp/bd-shape-text-memory.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001137 | Human-readable bounded-difference presentation |
+| PPL-SPEC-001138 | Reloadable bounded-difference record export |
+| PPL-SPEC-001139 | Compatible bounded-difference record loading and failure state |
+| PPL-SPEC-001140 | Owned bounded-difference memory accounting |
+| PPL-SPEC-001141 | Bounded-difference representation invariant query |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

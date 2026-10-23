@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001128 Checks empty state or rate shape makes time elapse empty. */
 bool
 empty_state_or_rate_shape_makes_time_elapse_empty() {
   TBD_Shape bds1(2, EMPTY);
@@ -49,6 +50,7 @@ empty_state_or_rate_shape_makes_time_elapse_empty() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001128 Checks nonnegative rates preserve nonnegative orthant. */
 bool
 nonnegative_rates_preserve_nonnegative_orthant() {
   Variable x(0);
@@ -79,6 +81,7 @@ nonnegative_rates_preserve_nonnegative_orthant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001128 Checks unconstrained rate axis removes its bounds. */
 bool
 unconstrained_rate_axis_removes_its_bounds() {
   Variable x(0);
@@ -108,6 +111,7 @@ unconstrained_rate_axis_removes_its_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001128 Checks rates of both signs remove upper bounds. */
 bool
 rates_of_both_signs_remove_upper_bounds() {
   Variable x(0);
@@ -135,6 +139,7 @@ rates_of_both_signs_remove_upper_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001128 Checks time elapse preserves hidden emptiness. */
 bool
 time_elapse_preserves_hidden_emptiness() {
   Variable x(0);
@@ -169,6 +174,7 @@ time_elapse_preserves_hidden_emptiness() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001128 Checks reject dimension incompatible rate shape. */
 bool
 reject_dimension_incompatible_rate_shape() {
   Variable x(0);
@@ -193,6 +199,7 @@ reject_dimension_incompatible_rate_shape() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001128 Checks bounded positive rates preserve difference upper bound. */
 bool
 bounded_positive_rates_preserve_difference_upper_bound() {
   Variable x(0);

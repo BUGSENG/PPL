@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Tests trivial cases.
+/*! @verifies PPL-SPEC-001133 */
 bool
 bd_linear_form_refinement_dimension_and_empty_cases() {
   Variable A(0);
@@ -65,6 +66,7 @@ bd_linear_form_refinement_dimension_and_empty_cases() {
 }
 
 // Tests [-1, 2] <= [-4, -1] + A and [-4, -1] + A <= [-1, 2].
+/*! @verifies PPL-SPEC-001133 */
 bool
 bd_refine_shifted_coordinate_against_interval() {
   Variable A(0);
@@ -103,16 +105,17 @@ bd_refine_shifted_coordinate_against_interval() {
 }
 
 // Tests [3.5, 6] <= [-2.5, 0] - A and [-2.5, 0] - A <= [3.5, 6].
+/*! @verifies PPL-SPEC-001133 */
 bool
 bd_refine_negated_coordinate_against_positive_interval() {
   Variable A(0);
   Variable B(1);
 
-  FP_Octagonal_Shape bd1(2);
+  FP_BD_Shape bd1(2);
   bd1.add_constraint(A <= 2);
   bd1.add_constraint(A - B <= 3);
   bd1.add_constraint(B <= 2);
-  FP_Octagonal_Shape known_result(bd1);
+  FP_BD_Shape known_result(bd1);
   FP_Interval tmp(static_cast<FP_Interval::boundary_type>(3.5));
   tmp.join_assign(6);
   FP_Linear_Form l1(tmp);
@@ -141,6 +144,7 @@ bd_refine_negated_coordinate_against_positive_interval() {
 }
 
 // Tests [-0.5, 1] + A <= [2.5, 5] + B and [2.5, 5] + B <= [-0.5, 1] + A.
+/*! @verifies PPL-SPEC-001133 */
 bool
 bd_refine_difference_with_interval_offsets() {
   Variable A(0);
@@ -180,6 +184,7 @@ bd_refine_difference_with_interval_offsets() {
 }
 
 // Tests [1, 3] + A <= [4, 4] - B and [4, 4] - B <= [1, 3] + A.
+/*! @verifies PPL-SPEC-001133 */
 bool
 bd_refine_coordinate_sum_via_opposite_sign_forms() {
   Variable A(0);
@@ -218,6 +223,7 @@ bd_refine_coordinate_sum_via_opposite_sign_forms() {
 }
 
 // Tests [1, 4] - A <= [-2, -2] + B and [-2, -2] + B <= [1, 4] - A.
+/*! @verifies PPL-SPEC-001133 */
 bool
 bd_refine_negated_sum_via_mixed_sign_forms() {
   Variable A(0);
@@ -256,6 +262,7 @@ bd_refine_negated_sum_via_mixed_sign_forms() {
 }
 
 // Tests [-3, -0.5] - A <= [-2, -1] - B and [-2, -1] - B <= [-3, -0.5] - A.
+/*! @verifies PPL-SPEC-001133 */
 bool
 bd_refine_reversed_difference_with_negative_offsets() {
   Variable A(0);
@@ -295,6 +302,7 @@ bd_refine_reversed_difference_with_negative_offsets() {
 }
 
 // Tests [1, 3] * B <= [-1.5, 0] * A.
+/*! @verifies PPL-SPEC-001133 */
 bool
 bd_refine_uncertain_scaled_coordinates() {
   Variable A(0);
@@ -325,6 +333,7 @@ bd_refine_uncertain_scaled_coordinates() {
 
 // Tests [0.25, 0.5] * A + [-2, -1] * B <= [-7, -2]
 // and   [-7, -2] <= [0.25, 0.5] * A + [-2, -1] * B.
+/*! @verifies PPL-SPEC-001133 */
 bool
 bd_refine_fractional_combination_against_negative_interval() {
   Variable A(0);
@@ -366,6 +375,7 @@ bd_refine_fractional_combination_against_negative_interval() {
 }
 
 // Tests [-5, -1] * A <= [2, 3] * B + [0.5, 1].
+/*! @verifies PPL-SPEC-001133 */
 bool
 bd_refine_negative_coefficient_interval_against_positive_term() {
   Variable A(0);
@@ -403,6 +413,7 @@ bd_refine_negative_coefficient_interval_against_positive_term() {
 }
 
 // Tests Octagonal_Shape<T>::refine_fp_interval_abstract_store.
+/*! @verifies PPL-SPEC-001135 */
 bool
 bd_refine_interval_store_from_unary_bounds() {
   Variable A(0);
@@ -447,6 +458,7 @@ bd_refine_interval_store_from_unary_bounds() {
 }
 
 // Tests - A <= [-1, 0] and [0, 1] <= A.
+/*! @verifies PPL-SPEC-001133 */
 bool
 bd_refine_negated_coordinate_against_unit_interval() {
   Variable A(0);
@@ -481,6 +493,7 @@ bd_refine_negated_coordinate_against_unit_interval() {
 }
 
 // Tests  A <= - B + [-1, 0] and - B + [-1, 0] <= A.
+/*! @verifies PPL-SPEC-001133 */
 bool
 bd_refine_coordinate_against_negated_other_with_interval_offset() {
   Variable A(0);
@@ -517,6 +530,7 @@ bd_refine_coordinate_against_negated_other_with_interval_offset() {
 }
 
 // Tests  A <= - A + [-1, 0] and - A + [0, 1] <= A.
+/*! @verifies PPL-SPEC-001133 */
 bool
 bd_refine_coordinate_against_negated_self() {
   Variable A(0);
@@ -588,6 +602,7 @@ check_general_unary_refinement(const Variable v, bool lower) {
     && left == saved_left && right == saved_right;
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 general_refine_unary_bounds() {
   // D is the highest active coordinate; preceding A/B/C coefficients vanish.
@@ -658,6 +673,7 @@ check_multi_right_refinement(bool constant_left, bool reflected) {
     && left == saved_left && right == saved_right;
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 multi_right_refinement() {
   bool ok = check_multi_right_refinement(false, false);
@@ -668,6 +684,7 @@ multi_right_refinement() {
 }
 
 // In [0,2], 4<=2*A forces A=2; all coefficients and bounds are exact.
+/*! @verifies PPL-SPEC-001133 */
 bool
 constant_left_nonunit_refinement() {
   const Variable A(0);
@@ -725,6 +742,7 @@ check_sparse_interval_filter(const C_Polyhedron& initial,
     && left == saved_left && right == saved_right;
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 upper_only_left_coefficient() {
   const Variable A(0), D(3);
@@ -743,6 +761,7 @@ upper_only_left_coefficient() {
   return check_sparse_interval_filter(input, left, right, expected);
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 upper_only_right_coefficient() {
   const Variable A(0), D(3);
@@ -764,6 +783,7 @@ upper_only_right_coefficient() {
 
 
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 sparse_left_pair_filter() {
   const Variable A(0), B(1), C(2), D(3);
@@ -786,6 +806,7 @@ sparse_left_pair_filter() {
   return check_sparse_interval_filter(input, left, right, expected);
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 sparse_right_pair_filter() {
   const Variable A(0), B(1), C(2), D(3);
@@ -808,6 +829,7 @@ sparse_right_pair_filter() {
   return check_sparse_interval_filter(input, left, right, expected);
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 independent_interval_cancellation() {
   const Variable A(0), B(1), C(2), D(3);
@@ -831,6 +853,7 @@ independent_interval_cancellation() {
   return check_sparse_interval_filter(input, left, right, expected);
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 sequential_sparse_interval_filters() {
   const Variable A(0), B(1), C(2), D(3);
@@ -866,6 +889,7 @@ sequential_sparse_interval_filters() {
     && left.OK() && right.OK() && second_left.OK() && second_right.OK();
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 upper_only_right_pair_coefficient() {
   const Variable A(0), B(1), C(2), D(3);
@@ -888,6 +912,7 @@ upper_only_right_pair_coefficient() {
   return check_sparse_interval_filter(input, left, right, expected);
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 upper_only_two_right_variables() {
   const Variable A(0), B(1), C(2), D(3);
@@ -1000,6 +1025,7 @@ check_signed_unit_filter(const C_Polyhedron& domain,
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 same_coordinate_opposite_unit_cutoffs() {
   const Variable D(3);
@@ -1013,6 +1039,7 @@ same_coordinate_opposite_unit_cutoffs() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 distinct_positive_negative_unit_filter() {
   const Variable A(0), D(3);
@@ -1022,6 +1049,7 @@ distinct_positive_negative_unit_filter() {
                                   unit_filter_form(D, -1, 2), exact);
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 distinct_negative_positive_unit_filter() {
   const Variable A(0), D(3);
@@ -1031,6 +1059,7 @@ distinct_negative_positive_unit_filter() {
                                   unit_filter_form(A, 1, 2), exact);
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 same_sign_sparse_one_sided_filter() {
   const Variable A(0), D(3);
@@ -1045,6 +1074,7 @@ same_sign_sparse_one_sided_filter() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 unit_sum_with_one_unbounded_donor() {
   const Variable A(0), D(3);
@@ -1063,6 +1093,7 @@ unit_sum_with_one_unbounded_donor() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 negative_interval_coefficient_coordinate_quadrants() {
   const Variable A(0), D(3);
@@ -1079,6 +1110,7 @@ negative_interval_coefficient_coordinate_quadrants() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 alternating_unit_filter_strip_history() {
   const Variable A(0), D(3);
@@ -1356,6 +1388,7 @@ dispatch_check_filter(Dispatch_Interval left_coefficient,
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 singleton_linear_filter_dispatch_matrix() {
   unsigned checked = 0, excluded_empty = 0;
@@ -1383,6 +1416,7 @@ singleton_linear_filter_dispatch_matrix() {
   return checked + excluded_empty == 300;
 }
 
+/*! @verifies PPL-SPEC-001133 */
 bool
 interval_linear_filter_dispatch_matrix() {
   const Dispatch_Interval coefficients[]
@@ -1406,6 +1440,7 @@ interval_linear_filter_dispatch_matrix() {
   return checked == 200 && excluded_empty == 0;
 }
 
+/*! @verifies PPL-SPEC-001119 */
 bool
 affine_form_assignment_dispatch_matrix() {
   const Dispatch_Interval coefficients[]
@@ -1457,6 +1492,7 @@ affine_form_assignment_dispatch_matrix() {
   return checked == 512;
 }
 
+/*! @verifies PPL-SPEC-001119 */
 bool
 sequential_linear_filters_assignments_and_store_queries() {
   const Dispatch_Interval intervals[] = {{-1, 0}, {0, 1}, {-1, 1}};
@@ -1514,6 +1550,7 @@ sequential_linear_filters_assignments_and_store_queries() {
 // Half-strips, a line-times-segment and a quadrant carry literal recession
 // generators. Transforming each endpoint/ray with each coefficient endpoint
 // gives exact affine images before the domain's representational approximation.
+/*! @verifies PPL-SPEC-001119 */
 bool
 unbounded_unit_assignments_preserve_literal_recession_geometry() {
   const Dispatch_Interval constants[]

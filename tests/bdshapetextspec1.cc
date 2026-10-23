@@ -1,0 +1,803 @@
+/* Bounded-difference presentation, records, owned memory and invariants.
+   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include "ppl_test.hh"
+#include "boxallocationfixture.hh"
+#include "bdshapefiltersoracle.hh"
+#include <array>
+#include <cstdint>
+#include <locale>
+#include <optional>
+#include <sstream>
+#include <streambuf>
+#include <string>
+#include <type_traits>
+#include <vector>
+
+namespace Parma_Polyhedra_Library {
+struct BD_Shape_Status_Test_Access {
+  template <typename T>
+  static bool dump_preserves(const BD_Shape<T> &value, std::string &text) {
+    const auto matrix = value.dbm;
+    const auto mask = value.redundancy_dbm;
+    const auto flags = value.status.flags;
+    std::ostringstream out;
+    value.ascii_dump(out);
+    text = out.str();
+    return value.dbm == matrix && value.redundancy_dbm == mask &&
+           value.status.flags == flags;
+  }
+
+  template <typename T>
+  static std::array<bool, 4> status_bits(const BD_Shape<T> &value) {
+    const auto flags = value.status.flags;
+    using Status = typename BD_Shape<T>::Status;
+    return {{flags == 0, (flags & Status::EMPTY) != 0,
+             (flags & Status::SHORTEST_PATH_CLOSED) != 0,
+             (flags & Status::SHORTEST_PATH_REDUCED) != 0}};
+  }
+
+  template <typename T> static bool memory_preserves(const BD_Shape<T> &value) {
+    const auto matrix = value.dbm;
+    const auto mask = value.redundancy_dbm;
+    const auto flags = value.status.flags;
+    const auto external = value.external_memory_in_bytes();
+    return value.total_memory_in_bytes() == sizeof(value) + external &&
+           value.dbm == matrix && value.redundancy_dbm == mask &&
+           value.status.flags == flags;
+  }
+
+  template <typename T>
+  static memory_size_type selected_payload(const BD_Shape<T> &value) {
+    memory_size_type bytes = 0;
+    if constexpr (std::is_same<T, mpq_class>::value) {
+      for (dimension_type i = 0; i < value.dbm.num_rows(); ++i)
+        for (dimension_type j = 0; j < value.dbm.num_rows(); ++j) {
+          const auto raw = value.dbm[i][j].raw_value().get_mpq_t();
+          bytes += (raw->_mp_num._mp_alloc + raw->_mp_den._mp_alloc) *
+                   sizeof(mp_limb_t);
+        }
+    }
+    if constexpr (std::is_same<T, mpz_class>::value) {
+      for (dimension_type i = 0; i < value.dbm.num_rows(); ++i)
+        for (dimension_type j = 0; j < value.dbm.num_rows(); ++j)
+          bytes += value.dbm[i][j].raw_value().get_mpz_t()->_mp_alloc *
+                   sizeof(mp_limb_t);
+    }
+    // The public Bit_Row hook has its own established storage contract.
+    // C++ row/vector storage is observed independently by executable new.
+    for (dimension_type i = 0; i < value.redundancy_dbm.num_rows(); ++i)
+      bytes += value.redundancy_dbm[i].external_memory_in_bytes();
+    return bytes;
+  }
+
+  template <typename T> static bool invariant_negatives() {
+    BD_Shape<T> value(2);
+    const auto diagonal = value.dbm[0][0];
+    assign_r(value.dbm[0][0], 0, ROUND_NOT_NEEDED);
+    if (value.OK())
+      return false;
+    value.dbm[0][0] = diagonal;
+    const auto edge = value.dbm[0][1];
+    assign_r(value.dbm[0][1], MINUS_INFINITY, ROUND_NOT_NEEDED);
+    if (value.OK())
+      return false;
+    value.dbm[0][1] = edge;
+    const auto flags = value.status.flags;
+    value.status.flags = BD_Shape<T>::Status::SHORTEST_PATH_REDUCED;
+    if (value.OK())
+      return false;
+    value.status.flags = flags;
+    return value.OK();
+  }
+
+  template <typename T>
+  static bool rounded_cache_negative() {
+    const Variable a(0), b(1);
+    BD_Shape<T> value(2);
+    value.add_constraint(a <= 1);
+    value.add_constraint(b - a == 1);
+    (void)value.minimized_constraints();
+    for (dimension_type i = 0; i < 3; ++i)
+      for (dimension_type j = 0; j < 3; ++j)
+        if (!is_plus_infinity(value.dbm[i][j])
+            && !value.redundancy_dbm[i][j]) {
+          value.redundancy_dbm[i].set(j);
+          const bool rejected = !value.OK();
+          value.redundancy_dbm[i].clear(j);
+          return rejected && value.OK();
+        }
+    return false;
+  }
+
+  template <typename T>
+  static bool invalid_coefficient_negative() {
+    BD_Shape<T> value(1);
+    const auto saved = value.dbm[0][1];
+    value.dbm[0][1].raw_value() = std::numeric_limits<T>::quiet_NaN();
+    const bool rejected = !value.OK();
+    value.dbm[0][1] = saved;
+    return rejected && value.OK();
+  }
+
+  static bool exact_cache_negatives() {
+    const Variable a(0), b(1);
+    BD_Shape<mpq_class> value(2);
+    value.add_constraint(a <= 1);
+    value.add_constraint(b - a <= 1);
+    (void)value.is_empty();
+    const auto implied = value.dbm[0][2];
+    assign_r(value.dbm[0][2], PLUS_INFINITY, ROUND_NOT_NEEDED);
+    if (value.OK())
+      return false;
+    value.dbm[0][2] = implied;
+    (void)value.minimized_constraints();
+    const bool diagonal = value.redundancy_dbm[0][0];
+    value.redundancy_dbm[0].clear(0);
+    if (value.OK())
+      return false;
+    if (diagonal)
+      value.redundancy_dbm[0].set(0);
+    else
+      value.redundancy_dbm[0].clear(0);
+    const bool finite = value.redundancy_dbm[0][1];
+    if (finite)
+      value.redundancy_dbm[0].clear(1);
+    else
+      value.redundancy_dbm[0].set(1);
+    if (value.OK())
+      return false;
+    if (finite)
+      value.redundancy_dbm[0].set(1);
+    else
+      value.redundancy_dbm[0].clear(1);
+    return value.OK();
+  }
+};
+} // namespace Parma_Polyhedra_Library
+
+namespace {
+using namespace Parma_Polyhedra_Library::IO_Operators;
+namespace C = BD_Shape_Conversion_Oracle;
+namespace F = BD_Shape_Filters_Oracle;
+namespace V = BD_Shape_Value_Oracle;
+using Access = Parma_Polyhedra_Library::BD_Shape_Status_Test_Access;
+using Rows = std::vector<C::Linear>;
+struct Model {
+  unsigned n;
+  Rows rows;
+  bool forced_empty = false;
+};
+const std::vector<Model> &models() {
+  static const std::vector<Model> result{
+      {0, {}},
+      {0, {}, true},
+      {1, {}},
+      {2, {}},
+      {2, {}, true},
+      {1, {{{1}, 2, 1}, {{-1}, 3, 1}}},
+      {2, {{{1, 0}, 1, 1}, {{-1, 0}, 2, 1}, {{1, -1}, 1, 0}}},
+      {3, {{{1, -1, 0}, -1, 1}, {{0, 1, -1}, -2, 0}}},
+      {2, {{{1, 0}, -1, 1}, {{-1, 0}, 0, 1}}}};
+  return result;
+}
+C::Halfspaces expected(const Model &m) {
+  auto rows = V::halfspaces(m.n, m.rows);
+  if (m.forced_empty)
+    rows.push_back({std::vector<mpq_class>(m.n), -1, false});
+  return rows;
+}
+template <typename T> BD_Shape<T> shape(const Model &m, unsigned history = 0) {
+  BD_Shape<T> result(m.n, m.forced_empty ? EMPTY : UNIVERSE);
+  if (!m.forced_empty)
+    result.add_constraints(V::constraints(m.n, m.rows));
+  if (history >= 1)
+    (void)result.is_empty();
+  if (history >= 2)
+    (void)result.minimized_constraints();
+  return result;
+}
+template <typename T> bool matches(const BD_Shape<T> &value, const Model &m) {
+  return value.space_dimension() == m.n && value.OK() &&
+         F::equal(m.n, F::observe(value), expected(m));
+}
+template <typename T> std::string record(const BD_Shape<T> &value) {
+  std::ostringstream out;
+  value.ascii_dump(out);
+  return out.str();
+}
+struct Formatter_Guard {
+  Variable::output_function_type *saved = Variable::get_output_function();
+  ~Formatter_Guard() {
+    Variable::set_output_function(saved);
+  }
+};
+void coordinate_formatter(std::ostream &stream, Variable v) {
+  stream << "axis_" << v.id();
+}
+struct Format_Error {};
+void throwing_formatter(std::ostream &stream, Variable) {
+  stream << "prefix";
+  throw Format_Error();
+}
+struct Cerr_Guard {
+  std::streambuf *saved;
+  explicit Cerr_Guard(std::streambuf *buffer) : saved(std::cerr.rdbuf(buffer)) {
+  }
+  ~Cerr_Guard() {
+    std::cerr.rdbuf(saved);
+  }
+};
+struct Stream_Error {};
+class Limited_Output : public std::streambuf {
+  std::size_t remaining_;
+  bool throwing_;
+  std::string text_;
+  int_type overflow(int_type c) override {
+    if (traits_type::eq_int_type(c, traits_type::eof()))
+      return traits_type::not_eof(c);
+    if (remaining_ == 0) {
+      if (throwing_)
+        throw Stream_Error();
+      return traits_type::eof();
+    }
+    --remaining_;
+    text_.push_back(traits_type::to_char_type(c));
+    return c;
+  }
+  std::streamsize xsputn(const char *s, std::streamsize n) override {
+    std::streamsize used = 0;
+    while (used < n &&
+           !traits_type::eq_int_type(
+               overflow(traits_type::to_int_type(s[used])), traits_type::eof()))
+      ++used;
+    return used;
+  }
+  int sync() override {
+    ++sync_calls;
+    return 0;
+  }
+
+public:
+  unsigned sync_calls = 0;
+  Limited_Output(std::size_t count, bool throwing)
+      : remaining_(count), throwing_(throwing) {
+  }
+  const std::string &text() const {
+    return text_;
+  }
+};
+class Throw_Input : public std::streambuf {
+  int_type underflow() override {
+    throw Stream_Error();
+  }
+};
+
+/*! @verifies PPL-SPEC-001137 Checks literal pair ordering, equality orientation,
+ * unary signs, selected formatters, stream identity and unflushed output. */
+bool readable_literals() {
+  Formatter_Guard restore;
+  Variable::set_output_function(Variable::default_output_function);
+  const std::vector<std::pair<Model, std::string>> cases{
+      {{0, {}}, "true"},
+      {{2, {}}, "true"},
+      {{0, {}, true}, "false"},
+      {{2, {}, true}, "false"},
+      {{1, {{{1}, -2, 0}}}, "A = 2"},
+      {{1, {{{1}, 2, 1}, {{-1}, 3, 1}}}, "A >= -2, A <= 3"},
+      {{1, {{{-1}, -1, 1}}}, "A <= -1"},
+      {{1, {{{1}, -2, 1}}}, "A >= 2"},
+      {{2, {{{-1, 1}, -2, 0}}}, "B - A = 2"},
+      {{2, {{{-1, 1}, 2, 0}}}, "A - B = 2"},
+      {{2, {{{-1, 1}, 0, 0}}}, "B - A = 0"},
+      {{2, {{{-1, 1}, 2, 1}, {{1, -1}, 3, 1}}}, "A - B <= 2, B - A <= 3"},
+      {{2, {{{-1, 1}, -2, 1}}}, "B - A >= 2"},
+      {{2, {{{1, -1}, -2, 1}}}, "A - B >= 2"},
+      {{1, {{{3}, -1, 0}}}, "A = 1/3"}};
+  for (const auto &item : cases) {
+    auto value = shape<mpq_class>(item.first);
+    std::ostringstream out;
+    if (&(out << value) != &out || out.str() != item.second ||
+        !matches(value, item.first))
+      return false;
+    Limited_Output buffer(4096, false);
+    std::ostream observed(&buffer);
+    observed << value;
+    if (buffer.text() != item.second || buffer.sync_calls != 0)
+      return false;
+    std::ostringstream diagnostic;
+    {
+      Cerr_Guard redirect(diagnostic.rdbuf());
+      value.print();
+    }
+    if (diagnostic.str() != item.second)
+      return false;
+  }
+  Variable::set_output_function(coordinate_formatter);
+  auto custom = shape<mpq_class>({2, {{{1, -1}, 2, 0}}});
+  std::ostringstream out;
+  out << custom;
+  if (out.str() != "axis_1 - axis_0 = 2")
+    return false;
+  Variable::set_output_function(Variable::default_output_function);
+  auto native = shape<std::int32_t>({1, {{{1}, -10, 1}, {{-1}, 15, 1}}});
+  std::ostringstream hex;
+  hex << std::hex << std::showbase;
+  const auto flags = hex.flags();
+  hex << native;
+  return hex.str() == "A >= 0xa, A <= 0xf" && hex.flags() == flags;
+}
+
+/*! @verifies PPL-SPEC-001137
+ * @verifies PPL-SPEC-001138 Checks partial delivery, exception masks,
+ * escaping formatter failures, source preservation and stderr wrappers. */
+bool output_failures_and_wrappers() {
+  Formatter_Guard restore;
+  Variable::set_output_function(Variable::default_output_function);
+  const Model model{1, {{{1}, 2, 1}, {{-1}, 3, 1}}};
+  auto value = shape<mpq_class>(model);
+  std::ostringstream readable;
+  readable << value;
+  const auto text = record(value);
+  std::ostringstream diagnostic;
+  {
+    Cerr_Guard redirect(diagnostic.rdbuf());
+    value.ascii_dump();
+  }
+  if (diagnostic.str() != text)
+    return false;
+  for (bool machine : {false, true})
+    for (bool throwing : {false, true})
+      for (bool exceptions : {false, true}) {
+        Limited_Output buffer(7, throwing);
+        std::ostream out(&buffer);
+        if (exceptions)
+          out.exceptions(std::ios::badbit);
+        bool caught = false;
+        try {
+          if (machine)
+            value.ascii_dump(out);
+          else
+            out << value;
+        } catch (const Stream_Error &) {
+          caught = throwing && exceptions;
+        } catch (const std::ios_base::failure &) {
+          caught = !throwing && exceptions;
+        }
+        const std::string &complete = machine ? text : readable.str();
+        if (caught != exceptions || !out.bad() ||
+            buffer.text() != complete.substr(0, 7) || !matches(value, model))
+          return false;
+      }
+  Variable::set_output_function(throwing_formatter);
+  std::ostringstream partial;
+  bool caught = false;
+  try {
+    partial << value;
+  } catch (const Format_Error &) {
+    caught = true;
+  }
+  return caught && partial.str() == "prefix" && matches(value, model);
+}
+
+struct Parsed_Record {
+  std::array<std::string, 4> status;
+  unsigned matrix_size;
+  std::vector<std::string> bounds;
+  unsigned mask_rows, mask_columns;
+  std::vector<int> mask;
+};
+bool parse_record(const std::string &text, Parsed_Record &out) {
+  std::istringstream in(text);
+  for (auto &word : out.status)
+    if (!(in >> word))
+      return false;
+  if (!(in >> out.matrix_size))
+    return false;
+  out.bounds.resize(out.matrix_size * out.matrix_size);
+  for (auto &word : out.bounds)
+    if (!(in >> word))
+      return false;
+  std::string cross;
+  if (!(in >> out.mask_rows >> cross >> out.mask_columns) || cross != "x")
+    return false;
+  out.mask.resize(out.mask_rows * out.mask_columns);
+  for (auto &bit : out.mask)
+    if (!(in >> bit) || (bit != 0 && bit != 1))
+      return false;
+  in >> std::ws;
+  return in.eof();
+}
+/*! @verifies PPL-SPEC-001138 Checks literal status/matrix framing before
+ * classification and independent mathematical constraints after decoding. */
+bool record_framing() {
+  for (const auto &model : models())
+    for (unsigned history : {0U, 1U, 2U}) {
+      auto value = shape<mpq_class>(model, history);
+      std::string text;
+      if (!Access::dump_preserves(value, text))
+        return false;
+      Parsed_Record parsed;
+      if (!parse_record(text, parsed) || parsed.matrix_size != model.n + 1)
+        return false;
+      for (unsigned i = 0; i < 4; ++i) {
+        static const char *labels[] = {"ZE", "EM", "SPC", "SPR"};
+        if (parsed.status[i].substr(1) != labels[i] ||
+            parsed.status[i][0] != (Access::status_bits(value)[i] ? '+' : '-'))
+          return false;
+      }
+      for (unsigned i = 0; i <= model.n; ++i)
+        if (parsed.status[1] != "+EM" &&
+            parsed.bounds[i * (model.n + 2)] != "+inf")
+          return false;
+      if (!matches(value, model))
+        return false;
+    }
+  const std::string literal =
+      "-ZE -EM  +SPC -SPR \n2 \n+inf 3 \n2 +inf \n\n0 x 0\n";
+  const Model interval{1, {{{1}, 2, 1}, {{-1}, 3, 1}}};
+  auto value = shape<mpq_class>(interval);
+  (void)value.is_empty();
+  if (record(value) != literal)
+    return false;
+  BD_Shape<mpq_class> loaded(0);
+  std::istringstream input(literal);
+  return loaded.ascii_load(input) && matches(loaded, interval);
+}
+
+template <typename T> bool roundtrips() {
+  for (const auto &model : models())
+    for (unsigned history : {0U, 1U, 2U}) {
+      auto source = shape<T>(model, history);
+      const auto text = record(source);
+      for (unsigned prior : {0U, 1U, 4U}) {
+        BD_Shape<T> target(prior);
+        if (prior)
+          target.add_constraint(Variable(0) <= 9);
+        std::istringstream input(text + text + "tail");
+        if (!target.ascii_load(input) || !matches(target, model) ||
+            !target.ascii_load(input) || !matches(target, model))
+          return false;
+        std::string tail;
+        if (!(input >> tail) || tail != "tail" || !matches(source, model))
+          return false;
+      }
+    }
+  return true;
+}
+/*! @verifies PPL-SPEC-001138
+ * @verifies PPL-SPEC-001139 Checks exact compatible records, concatenation,
+ * suffixes and complete replacement of prior nonempty dimensions/caches. */
+bool compatible_roundtrips() {
+  return roundtrips<mpq_class>() && roundtrips<mpz_class>() &&
+         roundtrips<std::int32_t>();
+}
+
+/*! @verifies PPL-SPEC-001139 Checks lexical component failures and stream
+ * propagation with complete valid replacement before any semantic query. */
+bool record_failures_and_reuse() {
+  const Model model{2, {{{1, 0}, 2, 1}, {{-1, 0}, 3, 1}, {{1, -1}, 1, 0}}};
+  const auto source = shape<mpq_class>(model, 2);
+  const std::string good = record(source);
+  std::vector<std::string> bad{"", "wrong", "+ZE", "+ZE -EM", "+ZE -EM +SPC"};
+  for (const std::string label : {"ZE", "EM", "SPC", "SPR"}) {
+    auto text = good;
+    const auto pos = text.find(label);
+    text.replace(pos, label.size(), "bad");
+    bad.push_back(text);
+  }
+  const auto matrix = good.find('\n') + 1;
+  auto text = good;
+  text.replace(matrix, text.find(' ', matrix) - matrix, "bad");
+  bad.push_back(text);
+  const auto cross = good.find(" x ");
+  text = good;
+  text.replace(cross + 1, 1, "bad");
+  bad.push_back(text);
+  // Every token-boundary prefix lacks at least one required component field.
+  std::istringstream words(good);
+  std::string word, prefix;
+  while (words >> word) {
+    if (!prefix.empty())
+      bad.push_back(prefix);
+    prefix += word + ' ';
+  }
+  for (const auto &rejected : bad) {
+    BD_Shape<mpq_class> target(1);
+    std::istringstream input(rejected);
+    if (target.ascii_load(input))
+      return false;
+    target = source;
+    if (!matches(target, model))
+      return false;
+    input.clear();
+    input.str(good + "tail");
+    if (!target.ascii_load(input) || !matches(target, model))
+      return false;
+  }
+  for (bool exceptions : {false, true}) {
+    Throw_Input ordinary_buffer;
+    std::istream ordinary(&ordinary_buffer);
+    Throw_Input buffer;
+    std::istream input(&buffer);
+    if (exceptions) {
+      ordinary.exceptions(std::ios::badbit);
+      input.exceptions(std::ios::badbit);
+    }
+    bool expected_exception = false, caught = false;
+    try {
+      ordinary >> word;
+    } catch (const Stream_Error &) {
+      expected_exception = true;
+    }
+    BD_Shape<mpq_class> target(0);
+    try {
+      if (target.ascii_load(input))
+        return false;
+    } catch (const Stream_Error &) {
+      caught = true;
+    }
+    if (caught != expected_exception || input.rdstate() != ordinary.rdstate())
+      return false;
+    target = source;
+    if (!matches(target, model))
+      return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001139 Checks an escaped matrix allocation failure,
+ * destructible partial ownership, source preservation and valid replacement. */
+bool loader_allocation_failure() {
+  const Model model{2, {{{1, 0}, 2, 1}, {{-1, 0}, 3, 1}, {{1, -1}, 1, 0}}};
+  const auto source = shape<mpq_class>(model, 1);
+  const std::string text = record(source);
+  if (Box_Allocation::live_bytes() != 0)
+    return false;
+  {
+    BD_Shape<mpq_class> target(0);
+    std::istringstream input(text);
+    bool caught = false;
+    {
+      Box_Allocation::Observe observed;
+      Box_Allocation::fail_after = 0;
+      try {
+        (void)target.ascii_load(input);
+      } catch (const std::bad_alloc &) {
+        caught = true;
+      }
+      Box_Allocation::fail_after = -1;
+    }
+    if (!caught)
+      return false;
+    target = source;
+    if (!matches(target, model) || !matches(source, model))
+      return false;
+  }
+  return !Box_Allocation::exhausted && Box_Allocation::live_bytes() == 0;
+}
+
+template <typename T> bool memory_profile() {
+  const Variable a(0);
+  const Constraint_System cs =
+      V::constraints(2, {{{1, 0}, 2, 1}, {{-1, 0}, 3, 1}, {{1, -1}, 1, 0}});
+  // Populate unrelated reusable arithmetic temporaries before observation.
+  {
+    BD_Shape<T> warm(cs);
+    warm.add_space_dimensions_and_embed(4);
+    (void)warm.minimized_constraints();
+    warm.remove_higher_space_dimensions(2);
+  }
+  if (Box_Allocation::live_bytes() != 0)
+    return false;
+  {
+    std::optional<BD_Shape<T>> owner;
+    {
+      Box_Allocation::Observe observe;
+      owner.emplace(cs);
+    }
+    auto &value = *owner;
+    auto exact = [&]() {
+      const memory_size_type external = value.external_memory_in_bytes();
+      return external == Box_Allocation::live_bytes() +
+                             Access::selected_payload(value) &&
+             Access::memory_preserves(value);
+    };
+    if (!exact())
+      return false;
+    {
+      Box_Allocation::Observe observe;
+      (void)value.minimized_constraints();
+    }
+    if (!exact())
+      return false;
+    {
+      std::optional<BD_Shape<T>> copied;
+      {
+        Box_Allocation::Observe observe;
+        copied.emplace(value);
+      }
+      auto both = [&]() {
+        return value.external_memory_in_bytes() +
+                       copied->external_memory_in_bytes() ==
+                   Box_Allocation::live_bytes() +
+                       Access::selected_payload(value) +
+                       Access::selected_payload(*copied) &&
+               Access::memory_preserves(value) &&
+               Access::memory_preserves(*copied);
+      };
+      if (!both())
+        return false;
+      {
+        Box_Allocation::Observe observe;
+        copied->add_space_dimensions_and_embed(1);
+      }
+      if (!both())
+        return false;
+      value.m_swap(*copied);
+      if (!both())
+        return false;
+    }
+    if (!exact())
+      return false;
+    {
+      Box_Allocation::Observe observe;
+      value.add_space_dimensions_and_embed(3);
+    }
+    if (!exact())
+      return false;
+    {
+      Box_Allocation::Observe observe;
+      value.remove_higher_space_dimensions(2);
+    }
+    if (!exact())
+      return false;
+    {
+      Box_Allocation::Observe observe;
+      value.add_constraint(a >= 9);
+    }
+    if (!value.is_empty() || !exact())
+      return false;
+  }
+  return !Box_Allocation::exhausted && Box_Allocation::live_bytes() == 0;
+}
+/*! @verifies PPL-SPEC-001140 Checks observed owned C++ allocations, live GMP
+ * limbs, delegated bit-row payloads, retained capacities and total identity. */
+bool owned_memory() {
+  return memory_profile<std::int32_t>() && memory_profile<mpq_class>() &&
+         memory_profile<mpz_class>();
+}
+
+/*! @verifies PPL-SPEC-001141 Checks public valid histories and safe owned
+ * coefficient/status/cache negatives, restoring storage before reuse. */
+bool owned_invariant_checks() {
+  for (const auto &model : models())
+    for (unsigned history : {0U, 1U, 2U}) {
+      auto value = shape<mpq_class>(model, history);
+      if (!value.OK() || !matches(value, model))
+        return false;
+    }
+  std::ostringstream diagnostics;
+  Cerr_Guard redirect(diagnostics.rdbuf());
+  return Access::invariant_negatives<mpq_class>() &&
+         Access::invariant_negatives<mpz_class>() &&
+         Access::invariant_negatives<std::int32_t>() &&
+         Access::exact_cache_negatives();
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+struct Rounding_Scope {
+  fpu_rounding_control_word_type saved;
+  Rounding_Scope()
+      : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
+  }
+  ~Rounding_Scope() {
+    fpu_restore_rounding_direction(saved);
+  }
+};
+template <typename T> bool native_profile() {
+  Rounding_Scope rounding;
+  if (!roundtrips<T>() || !memory_profile<T>())
+    return false;
+  std::ostringstream diagnostics;
+  Cerr_Guard redirect(diagnostics.rdbuf());
+  return Access::invariant_negatives<T>() &&
+         fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP);
+}
+#endif
+/*! @verifies PPL-SPEC-001138
+ * @verifies PPL-SPEC-001139
+ * @verifies PPL-SPEC-001140
+ * @verifies PPL-SPEC-001141 Checks native finite/infinite records and owned
+ * storage under saved/restored caller-UP; generic groups remain active NoFP. */
+bool native_records_and_invariants() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = ok && native_profile<float>();
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  ok = ok && native_profile<double>();
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = ok && native_profile<long double>();
+#endif
+  return ok;
+}
+/*! @verifies PPL-SPEC-001137
+    @verifies PPL-SPEC-001141 Checks later-clause separators and safely restored
+ * invalid rounded reduction and native coefficient states. */
+bool additional_presentation_and_invariant_states() {
+  Formatter_Guard restore;
+  Variable::set_output_function(Variable::default_output_function);
+  std::ostringstream diagnostics;
+  Cerr_Guard redirect(diagnostics.rdbuf());
+  bool okay = Access::rounded_cache_negative<std::int32_t>();
+#if PPL_SUPPORTED_FLOAT
+  {
+    Rounding_Scope rounding;
+    okay = Access::rounded_cache_negative<float>() &&
+           Access::invalid_coefficient_negative<float>() &&
+           fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP) && okay;
+  }
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  {
+    Rounding_Scope rounding;
+    okay = Access::rounded_cache_negative<double>() &&
+           Access::invalid_coefficient_negative<double>() &&
+           fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP) && okay;
+  }
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  {
+    Rounding_Scope rounding;
+    okay = Access::rounded_cache_negative<long double>() &&
+           Access::invalid_coefficient_negative<long double>() &&
+           fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP) && okay;
+  }
+#endif
+  const std::vector<std::pair<Model, std::string>> cases{
+      {{2, {{{1, 0}, -1, 0}, {{0, 1}, -2, 0}}}, "A = 1, B = 2"},
+      {{2, {{{1, 0}, -1, 1}, {{0, 1}, -2, 1}}}, "A >= 1, B >= 2"}};
+  for (const auto &item : cases) {
+    const auto value = shape<mpq_class>(item.first);
+    std::ostringstream out;
+    out << value;
+    if (out.str() != item.second || !matches(value, item.first)) {
+      return false;
+    }
+  }
+  return okay;
+}
+} // namespace
+
+BEGIN_MAIN
+DO_TEST(readable_literals);
+DO_TEST(output_failures_and_wrappers);
+DO_TEST(record_framing);
+DO_TEST(compatible_roundtrips);
+DO_TEST(record_failures_and_reuse);
+DO_TEST(loader_allocation_failure);
+DO_TEST(owned_memory);
+DO_TEST(owned_invariant_checks);
+DO_TEST(native_records_and_invariants);
+DO_TEST(additional_presentation_and_invariant_states);
+END_MAIN
