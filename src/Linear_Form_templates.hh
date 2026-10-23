@@ -334,9 +334,10 @@ operator-=(Linear_Form<C>& f, const Variable v) {
 template <typename C>
 Linear_Form<C>&
 operator*=(Linear_Form<C>& f, const C& n) {
+  const C scalar(n);
   dimension_type f_size = f.size();
   for (dimension_type i = f_size; i-- > 0; ) {
-    f[i] *= n;
+    f[i] *= scalar;
   }
   return f;
 }
@@ -345,9 +346,10 @@ operator*=(Linear_Form<C>& f, const C& n) {
 template <typename C>
 Linear_Form<C>&
 operator/=(Linear_Form<C>& f, const C& n) {
+  const C scalar(n);
   dimension_type f_size = f.size();
   for (dimension_type i = f_size; i-- > 0; ) {
-    f[i] /= n;
+    f[i] /= scalar;
   }
   return f;
 }
