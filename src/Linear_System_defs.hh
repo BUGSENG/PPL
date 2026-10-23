@@ -635,7 +635,6 @@ namespace Parma_Polyhedra_Library {
 //! Swaps \p x with \p y.
 /*! \relates Linear_System */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000404 */
 template <typename Row>
 void swap(Parma_Polyhedra_Library::Linear_System<Row>& x,
           Parma_Polyhedra_Library::Linear_System<Row>& y);

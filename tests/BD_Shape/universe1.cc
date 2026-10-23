@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 constrained_shape_is_not_universe() {
   Variable x(0);
@@ -42,6 +43,7 @@ constrained_shape_is_not_universe() {
   return !universe;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 unconstrained_positive_dimension_is_universe() {
   TBD_Shape bds(4);
@@ -54,6 +56,7 @@ unconstrained_positive_dimension_is_universe() {
   return universe;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 unconstrained_zero_dimension_is_universe() {
   TBD_Shape bds(0);
@@ -66,6 +69,7 @@ unconstrained_zero_dimension_is_universe() {
   return universe;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 empty_shape_is_not_universe() {
   TBD_Shape bds(20, EMPTY);

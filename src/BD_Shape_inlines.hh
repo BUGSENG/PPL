@@ -444,7 +444,9 @@ inline void
 BD_Shape<T>::topological_closure_assign() {
 }
 
-/*! \relates BD_Shape */
+/*! \relates BD_Shape
+  @satisfies PPL-SPEC-001066
+  */
 template <typename T>
 inline bool
 operator==(const BD_Shape<T>& x, const BD_Shape<T>& y) {
@@ -481,7 +483,9 @@ operator==(const BD_Shape<T>& x, const BD_Shape<T>& y) {
   return x.dbm == y.dbm;
 }
 
-/*! \relates BD_Shape */
+/*! \relates BD_Shape
+  @satisfies PPL-SPEC-001066
+  */
 template <typename T>
 inline bool
 operator!=(const BD_Shape<T>& x, const BD_Shape<T>& y) {
@@ -945,7 +949,9 @@ BD_Shape<T>::drop_some_non_integer_points_helper(N& elem) {
   }
 }
 
-/*! \relates BD_Shape */
+/*! \relates BD_Shape
+  @satisfies PPL-SPEC-001060
+  */
 template <typename T>
 inline void
 swap(BD_Shape<T>& x, BD_Shape<T>& y) {

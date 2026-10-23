@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 roundtrip_zero_dimensional_empty_constraints() {
   TBD_Shape bds1(0, EMPTY);
@@ -42,6 +43,7 @@ roundtrip_zero_dimensional_empty_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 roundtrip_zero_dimensional_universe_constraints() {
   TBD_Shape bds1(0, UNIVERSE);
@@ -60,6 +62,7 @@ roundtrip_zero_dimensional_universe_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 roundtrip_closed_difference_constraints() {
   Variable A(0);
@@ -88,6 +91,7 @@ roundtrip_closed_difference_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 roundtrip_difference_equality_constraints() {
   Variable A(0);
@@ -114,6 +118,7 @@ roundtrip_difference_equality_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 inconsistent_constant_equality_is_empty() {
 
@@ -132,6 +137,7 @@ inconsistent_constant_equality_is_empty() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 refinement_closes_strict_difference_bounds_and_ignores_nonrepresentable_row() {
   Variable A(0);
@@ -159,6 +165,7 @@ refinement_closes_strict_difference_bounds_and_ignores_nonrepresentable_row() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 system_refinement_keeps_representable_difference_rows() {
   Variable A(0);
@@ -213,6 +220,7 @@ refinement_truth_literal(dimension_type dim, Degenerate_Element kind) {
   return expected;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 constant_equality_refinement_obeys_zero_and_nonzero_truth() {
   for (dimension_type dim : {0U, 3U})
@@ -229,6 +237,7 @@ constant_equality_refinement_obeys_zero_and_nonzero_truth() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 constant_nonstrict_refinement_obeys_negative_zero_and_positive_truth() {
   for (dimension_type dim : {0U, 3U})
@@ -245,6 +254,7 @@ constant_nonstrict_refinement_obeys_negative_zero_and_positive_truth() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 constant_strict_refinement_obeys_negative_zero_and_positive_truth() {
   for (dimension_type dim : {0U, 3U})
@@ -261,6 +271,7 @@ constant_strict_refinement_obeys_negative_zero_and_positive_truth() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 scaled_difference_equalities_refine_both_orientations_after_closure() {
   const Variable A(0), B(2), untouched(1);
@@ -288,6 +299,7 @@ scaled_difference_equalities_refine_both_orientations_after_closure() {
 
 namespace {
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 unary_equality_refinement_completes_only_the_missing_orientation() {
   const Variable target(2), untouched(1);
@@ -311,6 +323,7 @@ unary_equality_refinement_completes_only_the_missing_orientation() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 incompatible_equality_refinements_preserve_bottom_and_dimension() {
   const Variable A(0), B(2), untouched(1);
@@ -330,6 +343,7 @@ incompatible_equality_refinements_preserve_bottom_and_dimension() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 bulk_constraint_refinement_matches_closed_literals_and_owns_its_rows() {
   const Variable A(0), B(2), untouched(1);
@@ -356,6 +370,7 @@ bulk_constraint_refinement_matches_closed_literals_and_owns_its_rows() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 proper_congruence_refinement_ignores_periodicity_but_detects_false_constants() {
   const Variable A(0), B(2);
@@ -379,6 +394,7 @@ proper_congruence_refinement_ignores_periodicity_but_detects_false_constants() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 zero_modulus_refinement_keeps_supported_equalities_and_ignores_other_forms() {
   const Variable A(0), B(2), untouched(1);
@@ -400,6 +416,7 @@ zero_modulus_refinement_keeps_supported_equalities_and_ignores_other_forms() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 bulk_congruence_refinement_retains_owned_equalities_and_stops_at_bottom() {
   const Variable A(0), B(2), untouched(1);
@@ -429,6 +446,7 @@ bulk_congruence_refinement_retains_owned_equalities_and_stops_at_bottom() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 refinement_dimension_errors_precede_empty_shortcuts_and_allow_recovery() {
   for (dimension_type dim : {0U, 3U})
@@ -467,6 +485,7 @@ refinement_dimension_errors_precede_empty_shortcuts_and_allow_recovery() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 empty_bulk_refinements_preserve_geometry_across_closure_and_copy_histories() {
   const Variable A(0), B(2), untouched(1);

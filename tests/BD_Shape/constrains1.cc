@@ -39,6 +39,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 detect_constrained_axes_after_refinement() {
   Variable A(0);
@@ -86,6 +87,7 @@ detect_constrained_axes_after_refinement() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 empty_shape_constrains_every_axis() {
   Variable A(0);
@@ -103,6 +105,7 @@ empty_shape_constrains_every_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 reject_axis_outside_zero_dimensional_shape() {
   Variable A(0);
@@ -123,6 +126,7 @@ reject_axis_outside_zero_dimensional_shape() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 redundant_unary_bounds_constrain_only_their_axis() {
   Variable A(0);
@@ -140,6 +144,7 @@ redundant_unary_bounds_constrain_only_their_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 unconstraining_fixed_axis_removes_its_constraint() {
   Variable A(0);
@@ -158,6 +163,7 @@ unconstraining_fixed_axis_removes_its_constraint() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 difference_constraint_constrains_both_axes() {
   Variable A(0);
@@ -179,6 +185,7 @@ difference_constraint_constrains_both_axes() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 negative_difference_cycle_constrains_all_axes() {
   Variable A(0);
@@ -198,6 +205,7 @@ negative_difference_cycle_constrains_all_axes() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 contradictory_shifted_difference_constrains_all_axes() {
   Variable A(0);

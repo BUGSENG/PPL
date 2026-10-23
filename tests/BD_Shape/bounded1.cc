@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 unary_halfspace_is_unbounded() {
   Variable x(0);
@@ -36,6 +37,7 @@ unary_halfspace_is_unbounded() {
   return !bds.is_bounded();
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 square_is_bounded() {
   Variable x(0);
@@ -53,6 +55,7 @@ square_is_bounded() {
   return bds.is_bounded();
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 zero_dimensional_universe_is_bounded() {
   // This is a universal, zero-dimensional BDS.
@@ -63,6 +66,7 @@ zero_dimensional_universe_is_bounded() {
   return bds.is_bounded();
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 inconsistent_zero_dimensional_shape_is_bounded() {
   // This is an empty, zero-dimensional BDS.
@@ -74,6 +78,7 @@ inconsistent_zero_dimensional_shape_is_bounded() {
   return bds.is_bounded();
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 empty_shape_is_bounded() {
   // This is an empty BDS.

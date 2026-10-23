@@ -377,7 +377,8 @@ Sparse_Row::total_memory_in_bytes(dimension_type /* capacity */) const {
 }
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates Sparse_Row */
+/*! \relates Sparse_Row
+    @satisfies PPL-SPEC-000285 Exchanges complete sparse row owners. */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 inline void
 swap(Sparse_Row& x, Sparse_Row& y) {

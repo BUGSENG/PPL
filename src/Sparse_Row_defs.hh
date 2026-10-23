@@ -898,7 +898,6 @@ namespace Parma_Polyhedra_Library {
 //! Swaps \p x with \p y.
 /*! \relatesalso Sparse_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000285 */
 void swap(Parma_Polyhedra_Library::Sparse_Row& x,
           Parma_Polyhedra_Library::Sparse_Row& y);
 

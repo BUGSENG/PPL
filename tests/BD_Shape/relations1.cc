@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 empty_shape_has_all_constraint_relation_flags() {
   Variable A(0);
@@ -42,6 +43,7 @@ empty_shape_has_all_constraint_relation_flags() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 separated_unary_halfspaces_are_disjoint() {
   // Variable x(0);
@@ -63,6 +65,7 @@ separated_unary_halfspaces_are_disjoint() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 overlapping_unary_halfspaces_strictly_intersect() {
   // Variable x(0);
@@ -85,6 +88,7 @@ overlapping_unary_halfspaces_strictly_intersect() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 stronger_lower_bound_implies_weaker_halfspace() {
   // Variable x(0);
@@ -107,6 +111,7 @@ stronger_lower_bound_implies_weaker_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 fixed_coordinate_saturates_closed_halfspace() {
   Variable x(0);
@@ -129,6 +134,7 @@ fixed_coordinate_saturates_closed_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 fixed_coordinate_saturates_equality_among_other_bounds() {
   Variable x(0);
@@ -154,6 +160,7 @@ fixed_coordinate_saturates_equality_among_other_bounds() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 lower_halfspace_is_disjoint_from_external_equality() {
   Variable x(0);
@@ -178,6 +185,7 @@ lower_halfspace_is_disjoint_from_external_equality() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 upper_halfspace_crosses_interior_equality() {
   Variable x(0);
@@ -202,6 +210,7 @@ upper_halfspace_crosses_interior_equality() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 negated_unary_halfspace_crosses_upper_bounded_axis() {
   Variable x(0);
@@ -226,6 +235,7 @@ negated_unary_halfspace_crosses_upper_bounded_axis() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 zero_dimensional_universe_saturates_tautological_inequality() {
   // The zero-dim universe BDS.
@@ -242,6 +252,7 @@ zero_dimensional_universe_saturates_tautological_inequality() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 zero_dimensional_universe_rejects_false_inequality() {
   // The zero-dim universe BDS.
@@ -257,6 +268,7 @@ zero_dimensional_universe_rejects_false_inequality() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 zero_dimensional_universe_implies_strictly_positive_constant() {
   // The zero-dim universe BDS.
@@ -272,6 +284,7 @@ zero_dimensional_universe_implies_strictly_positive_constant() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 boundary_singleton_saturates_and_excludes_strict_halfspace() {
   Variable x(0);
@@ -294,6 +307,7 @@ boundary_singleton_saturates_and_excludes_strict_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 fixed_axis_with_other_bounds_excludes_strict_boundary() {
   Variable x(0);
@@ -319,6 +333,7 @@ fixed_axis_with_other_bounds_excludes_strict_boundary() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 lower_halfline_touches_opposite_closed_halfspace() {
   Variable x(0);
@@ -339,6 +354,7 @@ lower_halfline_touches_opposite_closed_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 upper_bound_excludes_strictly_larger_values() {
   Variable x(0);
@@ -362,6 +378,7 @@ upper_bound_excludes_strictly_larger_values() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 stronger_upper_bound_implies_negated_lower_form() {
   Variable x(0);
@@ -385,6 +402,7 @@ stronger_upper_bound_implies_negated_lower_form() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 positive_dimensional_shape_implies_constant_tautology() {
   Variable A(0);
@@ -404,6 +422,7 @@ positive_dimensional_shape_implies_constant_tautology() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001069 */
 bool
 empty_shape_subsumes_no_point() {
   // We verify that a generator is not subsumed by an empty BDS.
@@ -424,6 +443,7 @@ empty_shape_subsumes_no_point() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001069 */
 bool
 zero_dimensional_universe_subsumes_empty_tuple_point() {
   // We verify that a zero-dimensional generator is subsumed
@@ -577,21 +597,25 @@ constant_relation_matrix(unsigned kind, bool empty) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 constant_equalities_use_literal_truth_and_zero_saturation() {
   return constant_relation_matrix(0, false);
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 constant_weak_inequalities_use_literal_truth_and_zero_saturation() {
   return constant_relation_matrix(1, false);
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 constant_strict_inequalities_separate_saturation_from_inclusion() {
   return constant_relation_matrix(2, false);
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 empty_shapes_satisfy_every_constant_constraint_relation() {
   return constant_relation_matrix(0, true)

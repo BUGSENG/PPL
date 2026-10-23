@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 reject_constraint_relation_outside_space() {
   Variable A(0);
@@ -49,6 +50,7 @@ reject_constraint_relation_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 non_difference_halfspace_strictly_intersects() {
   Variable A(0);
@@ -65,6 +67,7 @@ non_difference_halfspace_strictly_intersects() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001069 */
 bool
 reject_generator_relation_outside_space() {
   Variable A(0);
@@ -91,6 +94,7 @@ reject_generator_relation_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 negative_singleton_excludes_zero_hyperplane() {
   Variable A(0);
@@ -109,6 +113,7 @@ negative_singleton_excludes_zero_hyperplane() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 negative_singleton_excludes_nonnegative_halfspace() {
   Variable A(0);
@@ -127,6 +132,7 @@ negative_singleton_excludes_nonnegative_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 negative_singleton_excludes_smaller_upper_halfspace() {
   Variable A(0);
@@ -145,6 +151,7 @@ negative_singleton_excludes_smaller_upper_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 negative_singleton_saturates_its_equality() {
   Variable A(0);
@@ -164,6 +171,7 @@ negative_singleton_saturates_its_equality() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 offset_difference_line_excludes_zero_difference() {
   Variable A(0);
@@ -183,6 +191,7 @@ offset_difference_line_excludes_zero_difference() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 negative_difference_line_excludes_nonnegative_difference() {
   Variable A(0);
@@ -202,6 +211,7 @@ negative_difference_line_excludes_nonnegative_difference() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 negative_difference_line_excludes_smaller_difference() {
   Variable A(0);
@@ -221,6 +231,7 @@ negative_difference_line_excludes_smaller_difference() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 offset_difference_line_saturates_its_equality() {
   Variable A(0);
@@ -241,6 +252,7 @@ offset_difference_line_saturates_its_equality() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 offset_difference_line_excludes_parallel_equality() {
   Variable A(0);
@@ -260,6 +272,7 @@ offset_difference_line_excludes_parallel_equality() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001069 */
 bool
 hidden_empty_shape_does_not_subsume_origin() {
   // A 1D empty BDS that is not in minimal form and the point is the origin.
@@ -282,6 +295,7 @@ hidden_empty_shape_does_not_subsume_origin() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001069 */
 bool
 nonzero_singleton_does_not_subsume_origin() {
   // A single point does not subsume another (different) point.
@@ -303,6 +317,7 @@ nonzero_singleton_does_not_subsume_origin() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001069 */
 bool
 singleton_does_not_subsume_distinct_fractional_point() {
   // A single point does not subsume another (different) point.
@@ -324,6 +339,7 @@ singleton_does_not_subsume_distinct_fractional_point() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 unit_interval_strictly_intersects_fractional_equality() {
   // A single point does not subsume another (different) point.
@@ -346,6 +362,7 @@ unit_interval_strictly_intersects_fractional_equality() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 unit_interval_excludes_false_constant_equality() {
   Variable A(0);
@@ -367,6 +384,7 @@ unit_interval_excludes_false_constant_equality() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001068 */
 bool
 unit_interval_intersects_integer_congruence() {
   Variable A(0);
@@ -388,6 +406,7 @@ unit_interval_intersects_integer_congruence() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001068 */
 bool
 bounded_difference_region_intersects_lattice_layer() {
   Variable A(0);
@@ -412,6 +431,7 @@ bounded_difference_region_intersects_lattice_layer() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001068 */
 bool
 bounded_difference_region_excludes_external_lattice_layer() {
   Variable A(0);
@@ -469,6 +489,7 @@ check_congruence_interval(int lower, int upper, unsigned denominator,
   return reference_ok && result == expected && actual.OK();
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 fixed_unary_and_difference_values_saturate_lattice_hyperplanes() {
   const Poly_Con_Relation included = Poly_Con_Relation::is_included()
@@ -487,6 +508,7 @@ fixed_unary_and_difference_values_saturate_lattice_hyperplanes() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 lattice_relation_distinguishes_touching_and_between_intervals() {
   const Poly_Con_Relation disjoint = Poly_Con_Relation::is_disjoint();
@@ -517,6 +539,7 @@ lattice_relation_distinguishes_touching_and_between_intervals() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001068 */
 bool
 congruence_relations_handle_degenerate_and_dimension_cases() {
   const Variable A(0), B(1);
@@ -580,6 +603,7 @@ check_cached_congruence(const Constraint_System& cs,
   return oracle_ok && geometry_ok && result == expected;
 }
 
+/*! @verifies PPL-SPEC-001068 */
 bool
 large_difference_chains_use_exact_congruence_values() {
   typedef TBD_Shape::coefficient_type Coeff;
@@ -661,6 +685,7 @@ check_congruence_projection(const char* label, const Constraint_System& cs,
     && result == expected;
 }
 
+/*! @verifies PPL-SPEC-001068 */
 bool
 unbounded_objectives_still_require_global_feasibility() {
   const Variable A(0), B(1), C(2), D(3), E(4);

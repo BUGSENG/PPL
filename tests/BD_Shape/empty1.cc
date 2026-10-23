@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 negative_pair_cycle_is_empty() {
   Variable x(0);
@@ -55,6 +56,7 @@ negative_pair_cycle_is_empty() {
 
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 negative_difference_sum_detects_emptiness() {
   Variable x(0);
@@ -88,6 +90,7 @@ negative_difference_sum_detects_emptiness() {
   return !empty1 && empty;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 detect_empty_multi_axis_constraint_graph() {
   Variable x1(0);
@@ -139,6 +142,7 @@ detect_empty_multi_axis_constraint_graph() {
   return !empty1 && empty;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 fixed_axis_and_one_sided_difference_are_nonempty() {
   Variable A(0);
@@ -161,6 +165,7 @@ fixed_axis_and_one_sided_difference_are_nonempty() {
   return !empty;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 large_cycle_bounds_remain_feasible() {
   Variable x1(0);
@@ -207,6 +212,7 @@ check_feasibility(TBD_Shape& actual, const C_Polyhedron& expected) {
     && actual.OK();
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 tiny_contradiction_in_equalities_survives_rounding() {
   const Variable A(0), B(1), C(2), D(3);
@@ -246,6 +252,7 @@ tiny_contradiction_in_equalities_survives_rounding() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 negative_cycle_survives_bounded_intermediate_overflow() {
   const Variable A(0), B(1), C(2), D(3);
@@ -286,6 +293,7 @@ negative_cycle_survives_bounded_intermediate_overflow() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 affine_preimage_detects_hidden_negative_cycle() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -334,6 +342,7 @@ affine_preimage_detects_hidden_negative_cycle() {
 }
 
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 widely_separated_narrow_intervals_remain_feasible() {
   const Variable A(0), B(1);

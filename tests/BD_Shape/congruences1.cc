@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 contradictory_constant_congruence_roundtrips_emptiness() {
   Variable A(0);
@@ -51,6 +52,7 @@ contradictory_constant_congruence_roundtrips_emptiness() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 empty_shape_congruences_preserve_dimension() {
   TBD_Shape bds1(3, EMPTY);
@@ -69,6 +71,7 @@ empty_shape_congruences_preserve_dimension() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 fixed_coordinate_roundtrips_through_added_congruences() {
   Variable x(0);
@@ -93,6 +96,7 @@ fixed_coordinate_roundtrips_through_added_congruences() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 empty_zero_dimensional_congruences_report_dimension() {
   TBD_Shape bds1(0, EMPTY);
@@ -115,6 +119,7 @@ empty_zero_dimensional_congruences_report_dimension() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 zero_dimensional_universe_congruences_roundtrip() {
   TBD_Shape bds1(0);
@@ -133,6 +138,7 @@ zero_dimensional_universe_congruences_roundtrip() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 inconsistent_equalities_roundtrip_as_empty_congruences() {
   Variable x(0);
@@ -158,6 +164,7 @@ inconsistent_equalities_roundtrip_as_empty_congruences() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 adding_empty_zero_dimensional_congruences_preserves_emptiness() {
   TBD_Shape bds1(0, EMPTY);
@@ -178,6 +185,7 @@ adding_empty_zero_dimensional_congruences_preserves_emptiness() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 proper_congruences_do_not_alter_equality_hull() {
   Variable x(0);
@@ -212,6 +220,7 @@ empty_graph_query_relation() {
     && Poly_Con_Relation::saturates();
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 exact_mip_congruence_queries_respect_empty_sets() {
   using Implementation::Shape_Congruence_Queries::mip_relation;
@@ -234,6 +243,7 @@ exact_mip_congruence_queries_respect_empty_sets() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 exact_mip_congruence_queries_match_literal_intervals() {
   using Implementation::Shape_Congruence_Queries::mip_relation;
@@ -299,6 +309,7 @@ query_exact_difference_graph(const Exact_Query_Graph& graph) {
     graph.size(), bound, 1, 0, 1, Coefficient(1), Coefficient(0), Coefficient(2));
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 exact_graph_congruence_queries_detect_all_negative_components() {
   for (bool disconnected : {false, true}) {
@@ -326,6 +337,7 @@ exact_graph_congruence_queries_detect_all_negative_components() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 exact_graph_congruence_queries_match_rational_endpoint_cells() {
   for (int lower : {-4, -3, -2, -1, 0, 1, 2, 3, 4}) {

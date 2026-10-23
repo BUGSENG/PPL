@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001057 */
 bool
 storage_width_orders_maximum_dimensions() {
   nout << BD_Shape<signed char>::max_space_dimension() << " (signed char)"

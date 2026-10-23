@@ -28,6 +28,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 minimization_merges_opposing_bounds_and_derived_endpoint() {
   Variable A(0);
@@ -67,6 +68,7 @@ minimization_merges_opposing_bounds_and_derived_endpoint() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 zero_dimensional_universe_has_no_minimized_constraints() {
   TBD_Shape bds(0, UNIVERSE);
@@ -114,6 +116,7 @@ check_chain_exports(const Constraint_System& input) {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 equality_chain_export_avoids_rounded_offset_sum() {
   Variable A(0);
@@ -139,6 +142,7 @@ equality_chain_export_avoids_rounded_offset_sum() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 anchored_equality_export_preserves_binary_edge() {
   Variable A(0);
@@ -219,6 +223,7 @@ native_chain_constants(Coefficient& large, Coefficient& small) {
   }
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 native_equality_reduction_handles_permuted_leaders() {
   Coefficient large, small;
@@ -246,6 +251,7 @@ native_equality_reduction_handles_permuted_leaders() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 native_reduction_distinguishes_zero_and_negative_cycles() {
   Coefficient large, small;
@@ -270,6 +276,7 @@ native_reduction_distinguishes_zero_and_negative_cycles() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 native_reduction_preserves_tight_fractional_inequalities() {
   typedef TBD_Shape::coefficient_type N;
@@ -302,6 +309,7 @@ native_reduction_preserves_tight_fractional_inequalities() {
   return check_native_reduction(5, mixed) && ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 projected_tiny_contradiction_invalidates_equality_forest() {
   typedef TBD_Shape::coefficient_type N;
@@ -321,6 +329,7 @@ projected_tiny_contradiction_invalidates_equality_forest() {
   return check_native_reduction(actual, C_Polyhedron(3, EMPTY));
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 mutation_invalidates_cached_native_reduction() {
   bool ok = true;
@@ -434,6 +443,7 @@ check_basis_strip(const Coefficient& numerator,
                                 basis_strip_polygon(numerator, denominator));
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 smallest_dyadic_strip_preserves_all_vertices() {
   Coefficient numerator, denominator;
@@ -445,6 +455,7 @@ smallest_dyadic_strip_preserves_all_vertices() {
   return check_basis_strip(numerator, denominator);
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 dyadic_strip_reduction_crosses_finite_scale_boundary() {
   typedef TBD_Shape::coefficient_type_base Base;
@@ -469,6 +480,7 @@ dyadic_strip_reduction_crosses_finite_scale_boundary() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 wide_equality_offset_preserves_unbounded_strip_hull() {
   const Variable A(0), B(1), C(2);
@@ -491,6 +503,7 @@ wide_equality_offset_preserves_unbounded_strip_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 mixed_scale_equality_classes_preserve_literal_polygon() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -522,6 +535,7 @@ mixed_scale_equality_classes_preserve_literal_polygon() {
   return check_native_reduction(actual, expected);
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 large_cancelling_cycle_offsets_preserve_triangle() {
   typedef TBD_Shape::coefficient_type_base Base;
@@ -553,6 +567,7 @@ large_cancelling_cycle_offsets_preserve_triangle() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 projection_preserves_dyadic_equality_class_bounds() {
   const Variable A(0), B(1), C(2), D(3);
@@ -581,6 +596,7 @@ projection_preserves_dyadic_equality_class_bounds() {
   return check_native_reduction(actual, expected) && ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 cut_and_complementary_hull_rebuild_original_strip() {
   const Variable A(0), B(1), C(2);
@@ -611,6 +627,7 @@ cut_and_complementary_hull_rebuild_original_strip() {
     && donor == donor_snapshot && donor.OK() && ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 tight_dyadic_cycle_becomes_empty_after_edge_tightening() {
   const Variable A(0), B(1), C(2);
@@ -637,6 +654,7 @@ tight_dyadic_cycle_becomes_empty_after_edge_tightening() {
 #if PPL_SUPPORTED_DOUBLE
 // This fixture concerns the binary64 scaling limit. Other native formats
 // retain the target's ordinary coefficient-independent minimization groups.
+/*! @verifies PPL-SPEC-001064 */
 bool
 binary64_potential_boundary_preserves_exact_chain_facets() {
   if constexpr (std::numeric_limits<double>::radix != 2
@@ -811,31 +829,37 @@ bool component_representative_supported_types(unsigned history) {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 rounded_equality_class_export_keeps_the_tighter_later_lower_representative() {
   return component_representative_supported_types(0);
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 reflected_equality_class_export_keeps_the_tighter_later_upper_representative() {
   return component_representative_supported_types(1);
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 disconnected_equality_classes_select_independent_exact_endpoint_representatives() {
   return component_representative_supported_types(2);
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 permuting_rounded_equality_classes_preserves_the_exact_reduced_set() {
   return component_representative_supported_types(3);
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 forgetting_and_restoring_an_equality_class_rebuilds_its_endpoint_representative() {
   return component_representative_supported_types(4);
 }
 
+/*! @verifies PPL-SPEC-001064 */
 bool
 tightening_and_copying_an_equality_class_invalidates_stale_reduction_choices() {
   return component_representative_supported_types(5);

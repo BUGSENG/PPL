@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 perpendicular_offset_segments_are_disjoint() {
   Variable A(0);
@@ -46,6 +47,7 @@ perpendicular_offset_segments_are_disjoint() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 universe_intersects_nonempty_shape() {
   Variable A(0);
@@ -66,6 +68,7 @@ universe_intersects_nonempty_shape() {
   return !disjoint;
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 negative_cycle_shape_is_disjoint_from_bounded_shape() {
   Variable x1(0);
@@ -97,6 +100,7 @@ negative_cycle_shape_is_disjoint_from_bounded_shape() {
   return disjoint;
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 reject_disjointness_between_different_dimensions() {
   Variable x(0);
@@ -123,6 +127,7 @@ reject_disjointness_between_different_dimensions() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 empty_left_operand_is_disjoint() {
   Variable A(0);
@@ -141,6 +146,7 @@ empty_left_operand_is_disjoint() {
   return disjoint;
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 empty_right_operand_is_disjoint() {
   Variable A(0);
@@ -160,6 +166,7 @@ empty_right_operand_is_disjoint() {
   return disjoint;
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 different_parallel_hyperplanes_are_disjoint() {
   Variable A(0);

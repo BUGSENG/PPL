@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 single_difference_equality_reduces_affine_dimension() {
   Variable x(0);
@@ -49,6 +50,7 @@ single_difference_equality_reduces_affine_dimension() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 independent_difference_equalities_reduce_affine_dimension() {
   Variable A(0);
@@ -79,6 +81,7 @@ independent_difference_equalities_reduce_affine_dimension() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 fixed_axis_and_difference_classes_determine_rank() {
   Variable A(0);
@@ -109,6 +112,7 @@ fixed_axis_and_difference_classes_determine_rank() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 opposing_cycle_bounds_force_zero_affine_dimension() {
   Variable A(0);
@@ -134,6 +138,7 @@ opposing_cycle_bounds_force_zero_affine_dimension() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 empty_shape_has_zero_affine_dimension() {
   TBD_Shape bds(2, EMPTY);
@@ -153,6 +158,7 @@ empty_shape_has_zero_affine_dimension() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 universe_has_full_affine_dimension() {
   TBD_Shape bds(2);
@@ -172,6 +178,7 @@ universe_has_full_affine_dimension() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 offset_equality_with_free_axes_reduces_rank_once() {
   Variable A(0);
@@ -198,6 +205,7 @@ offset_equality_with_free_axes_reduces_rank_once() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 fixed_coordinates_and_offset_equality_combine_ranks() {
   Variable A(0);
@@ -226,6 +234,7 @@ fixed_coordinates_and_offset_equality_combine_ranks() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 singleton_has_zero_affine_dimension() {
   Variable A(0);
@@ -250,6 +259,7 @@ singleton_has_zero_affine_dimension() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 inconsistent_difference_bounds_have_zero_affine_dimension() {
   Variable A(0);
@@ -275,6 +285,7 @@ inconsistent_difference_bounds_have_zero_affine_dimension() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 zero_dimensional_universe_has_zero_affine_dimension() {
   TBD_Shape bds(0, UNIVERSE);
@@ -340,6 +351,7 @@ equality_chain_constants(Coefficient& large, Coefficient& small) {
   small = bounded_integer ? large : Coefficient(1);
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 large_equality_chains_preserve_exact_rank_across_permutations() {
   Coefficient large, small;
@@ -364,6 +376,7 @@ large_equality_chains_preserve_exact_rank_across_permutations() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 anchored_and_partial_equality_classes_preserve_rank() {
   Coefficient large, small;
@@ -391,6 +404,7 @@ anchored_and_partial_equality_classes_preserve_rank() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 zero_and_negative_cycles_determine_equality_hull() {
   Coefficient large, small;
@@ -425,6 +439,7 @@ zero_and_negative_cycles_determine_equality_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 degenerate_and_small_equality_hulls_have_expected_rank() {
   Constraint_System none;
@@ -452,6 +467,7 @@ degenerate_and_small_equality_hulls_have_expected_rank() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 large_fixed_coordinates_distinguish_singletons_and_emptiness() {
   Coefficient large, small;
@@ -498,6 +514,7 @@ large_fixed_coordinates_distinguish_singletons_and_emptiness() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 projected_tiny_contradiction_exports_empty_equality_hull() {
   typedef TBD_Shape::coefficient_type Coeff;
@@ -523,6 +540,7 @@ projected_tiny_contradiction_exports_empty_equality_hull() {
     && alias_hull.is_empty() && actual.OK();
 }
 
+/*! @verifies PPL-SPEC-001063 */
 bool
 bounded_equality_ray_preserves_rank_near_coefficient_limit() {
   Coefficient large, small;

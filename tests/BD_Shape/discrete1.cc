@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 bounded_difference_with_free_axis_is_not_discrete() {
   Variable x(0);
@@ -41,6 +42,7 @@ bounded_difference_with_free_axis_is_not_discrete() {
   return !ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 two_difference_equalities_leave_continuous_directions() {
   Variable A(0);
@@ -63,6 +65,7 @@ two_difference_equalities_leave_continuous_directions() {
   return !ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 fixed_axis_does_not_make_partial_equalities_discrete() {
   Variable A(0);
@@ -85,6 +88,7 @@ fixed_axis_does_not_make_partial_equalities_discrete() {
   return !ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 opposing_difference_bounds_force_singleton() {
   Variable A(0);
@@ -102,6 +106,7 @@ opposing_difference_bounds_force_singleton() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 empty_shape_is_discrete() {
   TBD_Shape bds(2, EMPTY);
@@ -113,6 +118,7 @@ empty_shape_is_discrete() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 positive_dimensional_universe_is_not_discrete() {
   TBD_Shape bds(2);
@@ -124,6 +130,7 @@ positive_dimensional_universe_is_not_discrete() {
   return !ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 one_difference_equality_leaves_continuous_directions() {
   Variable A(0);
@@ -142,6 +149,7 @@ one_difference_equality_leaves_continuous_directions() {
   return !ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 partially_fixed_shape_is_not_discrete() {
   Variable A(0);
@@ -162,6 +170,7 @@ partially_fixed_shape_is_not_discrete() {
   return !ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 fully_fixed_shape_is_discrete() {
   Variable A(0);
@@ -178,6 +187,7 @@ fully_fixed_shape_is_discrete() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 inconsistent_unary_and_difference_bounds_are_discrete() {
   Variable A(0);

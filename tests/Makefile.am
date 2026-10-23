@@ -382,7 +382,8 @@ EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
   generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc thresholdwatcherpublic1.cc watchdogpublic1.cc \
   linearformpublic1.cc boxpublic1.cc expressionpublic1.cc ownedexpressionpublic1.cc boxaffinepublic1.cc boxqueriespublic1.cc \
   boxconvergencepublic1.cc boxnormalizationpublic1.cc \
-  wrappingpublic1.cc boxconversionspublic1.cc boxdistancespublic1.cc
+  wrappingpublic1.cc boxconversionspublic1.cc boxdistancespublic1.cc \
+  bdshapevaluespublic1.cc
 
 if BUILD_CXX_INTERFACE
 
@@ -413,7 +414,8 @@ installcheck-local:
 	    boxconvergence boxconvergence-manual \
 	    boxnormalization boxnormalization-manual \
 	    wrapping wrapping-manual boxconversions boxconversions-manual \
-	    boxdistances boxdistances-manual; do \
+	    boxdistances boxdistances-manual \
+	    bdshapevalues bdshapevalues-manual; do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
@@ -474,6 +476,9 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    boxdistances) ppl_client_source=boxdistancespublic1.cc ;; \
 	    boxdistances-manual) ppl_client_source=boxdistancespublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    bdshapevalues) ppl_client_source=bdshapevaluespublic1.cc ;; \
+	    bdshapevalues-manual) ppl_client_source=bdshapevaluespublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    coordinates) ppl_client_source=coordinates1.cc ;; \
 	    coordinates-manual) ppl_client_source=coordinates1.cc; \
@@ -1072,3 +1077,11 @@ TESTS += intervalboundariesspec1
 check_PROGRAMS += intervalboundariesspec1
 intervalboundariesspec1_SOURCES = intervalboundariesspec1.cc intervalboundaryoracle.hh
 intervalboundariesspec1_LDADD = $(float1_LDADD)
+
+TESTS += bdshapevaluesspec1
+check_PROGRAMS += bdshapevaluesspec1
+bdshapevaluesspec1_SOURCES = bdshapevaluesspec1.cc bdshapevalueoracle.hh \
+  boxrefinementoracle.hh boxsetoracle.hh boxallocationfixture.hh
+bdshapevaluesspec1_LDADD = $(float1_LDADD)
+CLEANFILES += bdshapevalues-installed$(EXEEXT) \
+  bdshapevalues-manual-installed$(EXEEXT)

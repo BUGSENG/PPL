@@ -27,6 +27,7 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace {
 
 // Universe and empty bd shape.
+/*! @verifies PPL-SPEC-001071 */
 bool
 universe_and_empty_shape_have_no_variable_frequency() {
   Variable A(0);
@@ -56,6 +57,7 @@ universe_and_empty_shape_have_no_variable_frequency() {
 }
 
 // 0-dimension polyhedra.
+/*! @verifies PPL-SPEC-001071 */
 bool
 constant_frequency_on_zero_dimensional_universe() {
   TBD_Shape bds1(0);
@@ -85,6 +87,7 @@ constant_frequency_on_zero_dimensional_universe() {
 }
 
 // Non-relational test.
+/*! @verifies PPL-SPEC-001071 */
 bool
 fixed_zero_coordinate_has_zero_frequency() {
   Variable A(0);
@@ -105,6 +108,7 @@ fixed_zero_coordinate_has_zero_frequency() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001071 */
 bool
 lower_halfspace_has_no_discrete_frequency() {
   Variable A(0);
@@ -125,6 +129,7 @@ lower_halfspace_has_no_discrete_frequency() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001071 */
 bool
 bounded_difference_halfspace_has_no_variable_frequency() {
   Variable A(0);
@@ -146,6 +151,7 @@ bounded_difference_halfspace_has_no_variable_frequency() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001071 */
 bool
 singleton_expression_has_constant_zero_value() {
   Variable A(0);
@@ -168,6 +174,7 @@ singleton_expression_has_constant_zero_value() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001071 */
 bool
 bounded_axis_minus_free_axis_has_no_frequency() {
   Variable A(0);
@@ -189,6 +196,7 @@ bounded_axis_minus_free_axis_has_no_frequency() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001071 */
 bool
 difference_equality_and_fixed_axis_make_constant_expression() {
   Variable A(0);
@@ -214,6 +222,7 @@ difference_equality_and_fixed_axis_make_constant_expression() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001071 */
 bool
 fractional_difference_frequency_reflects_coefficient_rounding() {
   Variable A(0);
@@ -244,6 +253,7 @@ fractional_difference_frequency_reflects_coefficient_rounding() {
 }
 
 // Non-relational test of an empty bd_shape in 1-dimension.
+/*! @verifies PPL-SPEC-001071 */
 bool
 contradictory_bounds_have_no_frequency() {
   Variable A(0);
@@ -290,6 +300,7 @@ constant_frequency_diagonal_rows() {
   return rows;
 }
 
+/*! @verifies PPL-SPEC-001071 */
 bool
 constant_frequency_distinguishes_empty_and_unique_zero_dimensional_points() {
   for (dimension_type dim : {0U, 1U, 3U}) {
@@ -312,6 +323,7 @@ constant_frequency_distinguishes_empty_and_unique_zero_dimensional_points() {
                                         Linear_Expression(11), false, 0);
 }
 
+/*! @verifies PPL-SPEC-001071 */
 bool
 mixed_affine_frequencies_are_constant_on_a_free_diagonal() {
   const Variable A(0), B(1), C(2);
@@ -329,6 +341,7 @@ mixed_affine_frequencies_are_constant_on_a_free_diagonal() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001071 */
 bool
 frequency_cache_history_tracks_released_and_renumbered_coordinates() {
   const Variable A(0), B(1), C(2);
@@ -366,6 +379,7 @@ frequency_cache_history_tracks_released_and_renumbered_coordinates() {
                                         Linear_Expression(-7), false, 0);
 }
 
+/*! @verifies PPL-SPEC-001071 */
 bool
 constant_frequency_rejects_declared_dimension_mismatch() {
   for (dimension_type dim : {0U, 1U, 3U}) {

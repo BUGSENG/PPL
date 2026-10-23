@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 nonempty_shape_contains_negative_cycle_empty_shape() {
   Variable x(0);
@@ -51,6 +52,7 @@ nonempty_shape_contains_negative_cycle_empty_shape() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 zero_dimensional_universe_contains_empty_shape() {
   TBD_Shape bds1;
@@ -69,6 +71,7 @@ zero_dimensional_universe_contains_empty_shape() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 empty_shape_contains_empty_shape() {
   TBD_Shape bds1(0, EMPTY);
@@ -87,6 +90,7 @@ empty_shape_contains_empty_shape() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 reject_containment_between_different_dimensions() {
   Variable x(0);
@@ -113,6 +117,7 @@ reject_containment_between_different_dimensions() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 redundant_difference_preserves_containment() {
   Variable A(0);
@@ -143,6 +148,7 @@ redundant_difference_preserves_containment() {
   return contained;
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 looser_difference_bound_prevents_containment() {
   Variable A(0);
@@ -170,6 +176,7 @@ looser_difference_bound_prevents_containment() {
   return !contained;
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 empty_shape_does_not_contain_universe() {
   TBD_Shape bds1(3, EMPTY);
@@ -188,6 +195,7 @@ empty_shape_does_not_contain_universe() {
   return !contained;
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 strict_relational_segment() {
   Variable A(0);
@@ -204,6 +212,7 @@ strict_relational_segment() {
     && outer.contains(inner) && !inner.contains(outer);
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 strict_equal_presentations() {
   Variable A(0);
@@ -220,6 +229,7 @@ strict_equal_presentations() {
     && chain.contains(redundant) && redundant.contains(chain);
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 strict_incomparable_triangles() {
   Variable A(0);
@@ -237,6 +247,7 @@ strict_incomparable_triangles() {
     && !below.contains(above) && !above.contains(below);
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 strict_disjoint_affine_lines() {
   Variable A(0);
@@ -251,6 +262,7 @@ strict_disjoint_affine_lines() {
     && !diagonal.contains(parallel) && !parallel.contains(diagonal);
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 strict_triangle_and_face() {
   Variable A(0);
@@ -266,6 +278,7 @@ strict_triangle_and_face() {
     && triangle.contains(face) && !face.contains(triangle);
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 strict_closure_history() {
   Variable A(0);
@@ -287,6 +300,7 @@ strict_closure_history() {
     && !inner.strictly_contains(outer);
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 strict_pending_negative_cycle() {
   Variable A(0);
@@ -308,6 +322,7 @@ strict_pending_negative_cycle() {
     && !latent.strictly_contains(nonempty);
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 strict_empty_and_self() {
   Variable A(0);
@@ -322,6 +337,7 @@ strict_empty_and_self() {
     && !universe.strictly_contains(universe);
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 strict_zero_dimensional_sets() {
   TBD_Shape universe(0);
@@ -331,6 +347,7 @@ strict_zero_dimensional_sets() {
     && !universe.strictly_contains(universe) && !empty.strictly_contains(empty);
 }
 
+/*! @verifies PPL-SPEC-001066 */
 bool
 strict_dimension_exceptions() {
   Variable A(0);

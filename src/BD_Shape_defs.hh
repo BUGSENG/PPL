@@ -70,7 +70,8 @@ operator<<(std::ostream& s, const BD_Shape<T>& bds);
 } // namespace IO_Operators
 
 //! Swaps \p x with \p y.
-/*! \relates BD_Shape */
+/*! \relates BD_Shape
+  */
 template <typename T>
 void swap(BD_Shape<T>& x, BD_Shape<T>& y);
 
@@ -78,7 +79,7 @@ void swap(BD_Shape<T>& x, BD_Shape<T>& y);
 /*! \relates BD_Shape
   Note that \p x and \p y may be dimension-incompatible shapes:
   in this case, the value <CODE>false</CODE> is returned.
-*/
+  */
 template <typename T>
 bool operator==(const BD_Shape<T>& x, const BD_Shape<T>& y);
 
@@ -86,7 +87,7 @@ bool operator==(const BD_Shape<T>& x, const BD_Shape<T>& y);
 /*! \relates BD_Shape
   Note that \p x and \p y may be dimension-incompatible shapes:
   in this case, the value <CODE>true</CODE> is returned.
-*/
+  */
 template <typename T>
 bool operator!=(const BD_Shape<T>& x, const BD_Shape<T>& y);
 
@@ -410,7 +411,8 @@ void compute_leader_indices(const std::vector<dimension_type>& predecessor,
     cs.insert(3*z - y <= 1);    // 9
     BD_Shape<T> bd(cs);
   \endcode
-*/
+  @satisfies PPL-SPEC-001056
+  */
 template <typename T>
 class Parma_Polyhedra_Library::BD_Shape {
 private:
@@ -426,24 +428,29 @@ private:
 
 public:
   //! The numeric base type upon which bounded differences are built.
+  //! @satisfies PPL-SPEC-001056
   typedef T coefficient_type_base;
 
   /*! \brief
     The (extended) numeric type of the inhomogeneous term of the
     inequalities defining a BDS.
+    @satisfies PPL-SPEC-001056
   */
   typedef N coefficient_type;
 
   //! Returns the maximum space dimension that a BDS can handle.
+  //! @satisfies PPL-SPEC-001057
   static dimension_type max_space_dimension();
 
   /*! \brief
     Returns \c false indicating that this domain cannot recycle constraints.
+    @satisfies PPL-SPEC-001061
   */
   static bool can_recycle_constraint_systems();
 
   /*! \brief
     Returns \c false indicating that this domain cannot recycle congruences.
+    @satisfies PPL-SPEC-001062
   */
   static bool can_recycle_congruence_systems();
 
@@ -457,6 +464,7 @@ public:
 
     \param kind
     Specifies whether the universe or the empty BDS has to be built.
+    @satisfies PPL-SPEC-001057
   */
   explicit BD_Shape(dimension_type num_dimensions = 0,
                     Degenerate_Element kind = UNIVERSE);
@@ -464,6 +472,7 @@ public:
   //! Ordinary copy constructor.
   /*!
     The complexity argument is ignored.
+    @satisfies PPL-SPEC-001058
   */
   BD_Shape(const BD_Shape& y,
            Complexity_Class complexity = ANY_COMPLEXITY);
@@ -471,6 +480,7 @@ public:
   //! Builds a conservative, upward approximation of \p y.
   /*!
     The complexity argument is ignored.
+    @satisfies PPL-SPEC-001059
   */
   template <typename U>
   explicit BD_Shape(const BD_Shape<U>& y,
@@ -486,6 +496,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p cs contains a constraint which is not optimally supported
     by the BD shape domain.
+    @satisfies PPL-SPEC-001061
   */
   explicit BD_Shape(const Constraint_System& cs);
 
@@ -499,6 +510,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p cgs contains congruences which are not optimally
     supported by the BD shape domain.
+    @satisfies PPL-SPEC-001062
   */
   explicit BD_Shape(const Congruence_System& cgs);
 
@@ -592,16 +604,19 @@ public:
   /*! \brief
     The assignment operator
     (\p *this and \p y can be dimension-incompatible).
+    @satisfies PPL-SPEC-001058
   */
   BD_Shape& operator=(const BD_Shape& y);
 
   /*! \brief
     Swaps \p *this with \p y
     (\p *this and \p y can be dimension-incompatible).
+    @satisfies PPL-SPEC-001060
   */
   void m_swap(BD_Shape& y);
 
   //! Destructor.
+  //! @satisfies PPL-SPEC-001058
   ~BD_Shape();
 
   //@} Constructors, Assignment, Swap and Destructor
@@ -610,27 +625,33 @@ public:
   //@{
 
   //! Returns the dimension of the vector space enclosing \p *this.
+  //! @satisfies PPL-SPEC-001063
   dimension_type space_dimension() const;
 
   /*! \brief
     Returns \f$0\f$, if \p *this is empty; otherwise, returns the
     \ref Affine_Independence_and_Affine_Dimension "affine dimension"
     of \p *this.
+    @satisfies PPL-SPEC-001063
   */
   dimension_type affine_dimension() const;
 
   //! Returns a system of constraints defining \p *this.
+  //! @satisfies PPL-SPEC-001064
   Constraint_System constraints() const;
 
   //! Returns a minimized system of constraints defining \p *this.
+  //! @satisfies PPL-SPEC-001064
   Constraint_System minimized_constraints() const;
 
   //! Returns a system of (equality) congruences satisfied by \p *this.
+  //! @satisfies PPL-SPEC-001064
   Congruence_System congruences() const;
 
   /*! \brief
     Returns a minimal system of (equality) congruences
     satisfied by \p *this with the same affine dimension as \p *this.
+    @satisfies PPL-SPEC-001064
   */
   Congruence_System minimized_congruences() const;
 
@@ -640,6 +661,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
+    @satisfies PPL-SPEC-001070
   */
   bool bounds_from_above(const Linear_Expression& expr) const;
 
@@ -649,6 +671,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
+    @satisfies PPL-SPEC-001070
   */
   bool bounds_from_below(const Linear_Expression& expr) const;
 
@@ -686,6 +709,7 @@ public:
     The \p maximum flag refers to attainment of the actual supremum,
     not necessarily of its approximation. The overload returning a witness
     optimizes the represented constraint system using exact arithmetic.
+    @satisfies PPL-SPEC-001070
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum) const;
@@ -717,6 +741,7 @@ public:
     If \p *this is empty or \p expr is not bounded from above,
     <CODE>false</CODE> is returned and \p sup_n, \p sup_d, \p maximum
     and \p g are left untouched.
+    @satisfies PPL-SPEC-001070
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum,
@@ -756,6 +781,7 @@ public:
     The \p minimum flag refers to attainment of the actual infimum,
     not necessarily of its approximation. The overload returning a witness
     optimizes the represented constraint system using exact arithmetic.
+    @satisfies PPL-SPEC-001070
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum) const;
@@ -787,6 +813,7 @@ public:
     If \p *this is empty or \p expr is not bounded from below,
     <CODE>false</CODE> is returned and \p inf_n, \p inf_d, \p minimum
     and \p g are left untouched.
+    @satisfies PPL-SPEC-001070
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum,
@@ -819,6 +846,7 @@ public:
 
     If <CODE>false</CODE> is returned, then \p freq_n, \p freq_d,
     \p val_n and \p val_d are left untouched.
+    @satisfies PPL-SPEC-001071
   */
   bool frequency(const Linear_Expression& expr,
                  Coefficient& freq_n, Coefficient& freq_d,
@@ -828,6 +856,7 @@ public:
   /*!
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001066
   */
   bool contains(const BD_Shape& y) const;
 
@@ -840,6 +869,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001066
   */
   bool strictly_contains(const BD_Shape& y) const;
 
@@ -848,6 +878,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p x and \p y are topology-incompatible or
     dimension-incompatible.
+    @satisfies PPL-SPEC-001066
   */
   bool is_disjoint_from(const BD_Shape& y) const;
 
@@ -855,6 +886,7 @@ public:
   /*!
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p c are dimension-incompatible.
+    @satisfies PPL-SPEC-001067
   */
   Poly_Con_Relation relation_with(const Constraint& c) const;
 
@@ -862,6 +894,7 @@ public:
   /*!
     \exception std::invalid_argument
     Thrown if \p *this and congruence \p cg are dimension-incompatible.
+    @satisfies PPL-SPEC-001068
   */
   Poly_Con_Relation relation_with(const Congruence& cg) const;
 
@@ -869,30 +902,37 @@ public:
   /*!
     \exception std::invalid_argument
     Thrown if \p *this and generator \p g are dimension-incompatible.
+    @satisfies PPL-SPEC-001069
   */
   Poly_Gen_Relation relation_with(const Generator& g) const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is an empty BDS.
+  //! @satisfies PPL-SPEC-001065
   bool is_empty() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is a universe BDS.
+  //! @satisfies PPL-SPEC-001065
   bool is_universe() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is discrete.
+  //! @satisfies PPL-SPEC-001065
   bool is_discrete() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this
     is a topologically closed subset of the vector space.
+    @satisfies PPL-SPEC-001065
   */
   bool is_topologically_closed() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is a bounded BDS.
+  //! @satisfies PPL-SPEC-001065
   bool is_bounded() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this
     contains at least one integer point.
+    @satisfies PPL-SPEC-001065
   */
   bool contains_integer_point() const;
 
@@ -902,6 +942,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
+    @satisfies PPL-SPEC-001065
   */
   bool constrains(Variable var) const;
 
@@ -1995,6 +2036,7 @@ public:
 
     If \p x and \p y are such that <CODE>x == y</CODE>,
     then <CODE>x.hash_code() == y.hash_code()</CODE>.
+    @satisfies PPL-SPEC-001066
   */
   int32_t hash_code() const;
 

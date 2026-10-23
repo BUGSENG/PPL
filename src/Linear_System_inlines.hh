@@ -702,7 +702,8 @@ Linear_System<Row>::Unique_Compare
   return container[base_index + i].is_equal_to(container[base_index + j]);
 }
 
-/*! \relates Linear_System */
+/*! \relates Linear_System
+    @satisfies PPL-SPEC-000404 Exchanges complete linear-system owners. */
 template <typename Row>
 inline void
 swap(Linear_System<Row>& x, Linear_System<Row>& y) {

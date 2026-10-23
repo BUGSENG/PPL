@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 integral_coefficients_round_fractional_bounds_to_include_integers() {
   Variable x(0);
@@ -48,6 +49,7 @@ integral_coefficients_round_fractional_bounds_to_include_integers() {
   return contains;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 rational_coefficients_preserve_integer_free_interval() {
   Variable x(0);
@@ -73,6 +75,7 @@ rational_coefficients_preserve_integer_free_interval() {
   return !contains;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 integer_feasibility_reflects_coefficient_rounding() {
   Variable x(0);
@@ -101,6 +104,7 @@ integer_feasibility_reflects_coefficient_rounding() {
   return std::numeric_limits<T>::is_integer ? contains : !contains;
 }
 
+/*! @verifies PPL-SPEC-001065 */
 bool
 unbounded_rational_difference_contains_integer_points() {
   Variable x(0);

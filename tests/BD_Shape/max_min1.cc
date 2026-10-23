@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 universe_nonconstant_objective_is_unbounded() {
   Variable x1(0);
@@ -48,6 +49,7 @@ universe_nonconstant_objective_is_unbounded() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 empty_shape_has_no_optimum() {
   Variable x1(0);
@@ -71,6 +73,7 @@ empty_shape_has_no_optimum() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 zero_dimensional_zero_objective_has_point_witness() {
 
@@ -113,6 +116,7 @@ zero_dimensional_zero_objective_has_point_witness() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 nonnegative_sum_has_attained_minimum() {
   Variable A(0);
@@ -149,6 +153,7 @@ nonnegative_sum_has_attained_minimum() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 nonpositive_difference_has_attained_maximum() {
   Variable A(0);
@@ -186,6 +191,7 @@ nonpositive_difference_has_attained_maximum() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 nonpositive_three_axis_expression_has_attained_maximum() {
   Variable A(0);
@@ -223,6 +229,7 @@ nonpositive_three_axis_expression_has_attained_maximum() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 weighted_difference_sum_has_attained_maximum() {
   Variable A(0);
@@ -263,6 +270,7 @@ weighted_difference_sum_has_attained_maximum() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 weighted_difference_sum_has_attained_minimum() {
   Variable A(0);
@@ -303,6 +311,7 @@ weighted_difference_sum_has_attained_minimum() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 inconsistent_shape_has_no_objective_extrema() {
   Variable A(0);
@@ -330,6 +339,7 @@ inconsistent_shape_has_no_objective_extrema() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 constant_objective_has_equal_attained_extrema() {
   Variable A(0);
@@ -380,6 +390,7 @@ constant_objective_has_equal_attained_extrema() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 reject_minimum_expression_outside_space() {
   Variable x(0);
@@ -411,6 +422,7 @@ reject_minimum_expression_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 reject_maximum_expression_outside_space() {
   Variable x(0);
@@ -442,6 +454,7 @@ reject_maximum_expression_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 optimize_coordinate_with_negative_constant() {
   Variable A(0);
@@ -482,6 +495,7 @@ optimize_coordinate_with_negative_constant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 optimize_coordinate_with_positive_constant() {
   Variable A(0);
@@ -522,6 +536,7 @@ optimize_coordinate_with_positive_constant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 optimize_negated_coordinate_with_positive_constant() {
   Variable A(0);
@@ -560,6 +575,7 @@ optimize_negated_coordinate_with_positive_constant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 optimize_negated_coordinate_with_negative_constant() {
   Variable A(0);
@@ -598,6 +614,7 @@ optimize_negated_coordinate_with_negative_constant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 optimize_difference_with_negative_constant() {
   Variable A(0);
@@ -638,6 +655,7 @@ optimize_difference_with_negative_constant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 optimize_difference_with_positive_constant() {
   Variable A(0);
@@ -678,6 +696,7 @@ optimize_difference_with_positive_constant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 optimize_reversed_difference_with_positive_constant() {
   Variable A(0);
@@ -716,6 +735,7 @@ optimize_reversed_difference_with_positive_constant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 optimize_reversed_difference_with_negative_constant() {
   Variable A(0);
@@ -818,6 +838,7 @@ constant_query_diagonal_rows() {
   return rows;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 zero_dimensional_universe_has_every_constant_extremum() {
   const TBD_Shape shape(0);
@@ -829,6 +850,7 @@ zero_dimensional_universe_has_every_constant_extremum() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 constant_extrema_fail_on_empty_histories_without_changing_outputs() {
   for (dimension_type dim : {0U, 1U, 3U}) {
@@ -852,6 +874,7 @@ constant_extrema_fail_on_empty_histories_without_changing_outputs() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 unbounded_diagonal_has_attained_constant_affine_objectives() {
   const Variable A(0), B(1), C(2);
@@ -870,6 +893,7 @@ unbounded_diagonal_has_attained_constant_affine_objectives() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 constant_extrema_survive_free_projection_and_recovery_histories() {
   const Variable A(0), B(1), C(2);
@@ -903,6 +927,7 @@ constant_extrema_survive_free_projection_and_recovery_histories() {
                                      Linear_Expression(-7), true, -7);
 }
 
+/*! @verifies PPL-SPEC-001070 */
 bool
 constant_extrema_reject_declared_dimension_mismatch() {
   for (dimension_type dim : {0U, 1U, 3U}) {

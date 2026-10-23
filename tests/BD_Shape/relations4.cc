@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 positive_coordinate_sum_excludes_negative_upper_halfspace() {
   Variable A(0);
@@ -47,6 +48,7 @@ positive_coordinate_sum_excludes_negative_upper_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 positive_coordinate_sum_implies_nonnegative_halfspace() {
   Variable A(0);
@@ -70,6 +72,7 @@ positive_coordinate_sum_implies_nonnegative_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 positive_coordinate_sum_excludes_zero_equality() {
   Variable A(0);
@@ -93,6 +96,7 @@ positive_coordinate_sum_excludes_zero_equality() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 signed_coordinate_sum_crosses_zero_equality() {
   Variable A(0);
@@ -116,6 +120,7 @@ signed_coordinate_sum_crosses_zero_equality() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 mixed_weight_objective_crosses_halfspace() {
   Variable A(0);
@@ -139,6 +144,7 @@ mixed_weight_objective_crosses_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 positive_weight_objective_crosses_equality() {
   Variable A(0);
@@ -162,6 +168,7 @@ positive_weight_objective_crosses_equality() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 weighted_upper_bounds_exclude_strict_external_halfspace() {
   Variable A(0);
@@ -185,6 +192,7 @@ weighted_upper_bounds_exclude_strict_external_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 weighted_upper_bounds_exclude_closed_external_halfspace() {
   Variable A(0);
@@ -208,6 +216,7 @@ weighted_upper_bounds_exclude_closed_external_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 rectangle_sum_implies_strictly_weaker_lower_bound() {
   Variable A(0);
@@ -256,6 +265,7 @@ bool
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 rectangle_sum_implies_attained_lower_bound() {
   Variable A(0);
@@ -280,6 +290,7 @@ rectangle_sum_implies_attained_lower_bound() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 singleton_sum_saturates_closed_boundary() {
   Variable A(0);
@@ -305,6 +316,7 @@ singleton_sum_saturates_closed_boundary() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 rectangle_corner_touches_sum_lower_halfspace() {
   Variable A(0);
@@ -329,6 +341,7 @@ rectangle_corner_touches_sum_lower_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 rectangle_sum_excludes_larger_lower_halfspace() {
   Variable A(0);
@@ -353,6 +366,7 @@ rectangle_sum_excludes_larger_lower_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 fixed_difference_objective_saturates_excluded_strict_boundary() {
   Variable A(0);
@@ -374,6 +388,7 @@ fixed_difference_objective_saturates_excluded_strict_boundary() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 upper_bounded_objective_excludes_strictly_larger_threshold() {
   Variable A(0);
@@ -393,6 +408,7 @@ upper_bounded_objective_excludes_strictly_larger_threshold() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 lower_bounded_objective_excludes_strictly_smaller_threshold() {
   Variable A(0);
@@ -413,6 +429,7 @@ lower_bounded_objective_excludes_strictly_smaller_threshold() {
 }
 
 
+/*! @verifies PPL-SPEC-001068 */
 bool
 proper_congruence_functional_relations() {
   const Variable A(0);
@@ -487,6 +504,7 @@ proper_congruence_functional_relations() {
 }
 
 
+/*! @verifies PPL-SPEC-001067 */
 bool
 correlated_polygon_boundary_relations() {
   const Variable A(0);
@@ -537,6 +555,7 @@ correlated_polygon_boundary_relations() {
 }
 
 
+/*! @verifies PPL-SPEC-001069 */
 bool
 wedge_and_strip_generator_relations() {
   const Variable A(0);
