@@ -382,7 +382,7 @@ EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
   generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc thresholdwatcherpublic1.cc watchdogpublic1.cc \
   linearformpublic1.cc boxpublic1.cc expressionpublic1.cc ownedexpressionpublic1.cc boxaffinepublic1.cc boxqueriespublic1.cc \
   boxconvergencepublic1.cc boxnormalizationpublic1.cc \
-  wrappingpublic1.cc boxconversionspublic1.cc
+  wrappingpublic1.cc boxconversionspublic1.cc boxdistancespublic1.cc
 
 if BUILD_CXX_INTERFACE
 
@@ -412,7 +412,8 @@ installcheck-local:
 	    boxaffine boxaffine-manual boxqueries boxqueries-manual \
 	    boxconvergence boxconvergence-manual \
 	    boxnormalization boxnormalization-manual \
-	    wrapping wrapping-manual boxconversions boxconversions-manual; do \
+	    wrapping wrapping-manual boxconversions boxconversions-manual \
+	    boxdistances boxdistances-manual; do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
@@ -470,6 +471,9 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    boxconversions) ppl_client_source=boxconversionspublic1.cc ;; \
 	    boxconversions-manual) ppl_client_source=boxconversionspublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    boxdistances) ppl_client_source=boxdistancespublic1.cc ;; \
+	    boxdistances-manual) ppl_client_source=boxdistancespublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    coordinates) ppl_client_source=coordinates1.cc ;; \
 	    coordinates-manual) ppl_client_source=coordinates1.cc; \
@@ -1055,3 +1059,11 @@ wrappingspec1_LDADD = $(float1_LDADD)
 boxconversionsspec1_SOURCES = boxconversionsspec1.cc boxconversionoracle.hh \
   boxrefinementoracle.hh boxallocationfixture.hh
 boxconversionsspec1_LDADD = $(float1_LDADD)
+
+TESTS += boxdistancesspec1
+check_PROGRAMS += boxdistancesspec1
+boxdistancesspec1_SOURCES = boxdistancesspec1.cc boxdistanceoracle.hh \
+  boxqueryoracle.hh boxrefinementoracle.hh
+boxdistancesspec1_LDADD = $(float1_LDADD)
+CLEANFILES += boxdistances-installed$(EXEEXT) \
+  boxdistances-manual-installed$(EXEEXT)

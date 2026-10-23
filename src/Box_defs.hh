@@ -98,6 +98,8 @@ std::ostream& operator<<(std::ostream& s, const Box<ITV>& box);
 
   All computations are performed using variables of type
   <CODE>Checked_Number\<To, Extended_Number_Policy\></CODE>.
+  Compares both lower and upper endpoint descriptions, ignoring openness.
+  @satisfies PPL-SPEC-001052
 */
 template <typename To, typename ITV>
 bool
@@ -116,6 +118,8 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
   All computations are performed using variables of type
   <CODE>Checked_Number\<Temp, Extended_Number_Policy\></CODE>.
+  Compares both lower and upper endpoint descriptions, ignoring openness.
+  @satisfies PPL-SPEC-001052
 */
 template <typename Temp, typename To, typename ITV>
 bool
@@ -134,6 +138,8 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
   All computations are performed using the temporary variables
   \p tmp0, \p tmp1 and \p tmp2.
+  Compares both lower and upper endpoint descriptions, ignoring openness.
+  @satisfies PPL-SPEC-001052
 */
 template <typename Temp, typename To, typename ITV>
 bool
@@ -155,6 +161,8 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
   All computations are performed using variables of type
   <CODE>Checked_Number\<To, Extended_Number_Policy\></CODE>.
+  Compares both lower and upper endpoint descriptions, ignoring openness.
+  @satisfies PPL-SPEC-001053
 */
 template <typename To, typename ITV>
 bool
@@ -173,6 +181,8 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
   All computations are performed using variables of type
   <CODE>Checked_Number\<Temp, Extended_Number_Policy\></CODE>.
+  Compares both lower and upper endpoint descriptions, ignoring openness.
+  @satisfies PPL-SPEC-001053
 */
 template <typename Temp, typename To, typename ITV>
 bool
@@ -191,6 +201,8 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
   All computations are performed using the temporary variables
   \p tmp0, \p tmp1 and \p tmp2.
+  Compares both lower and upper endpoint descriptions, ignoring openness.
+  @satisfies PPL-SPEC-001053
 */
 template <typename Temp, typename To, typename ITV>
 bool
@@ -212,6 +224,8 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
   All computations are performed using variables of type
   <CODE>Checked_Number\<To, Extended_Number_Policy\></CODE>.
+  Compares both lower and upper endpoint descriptions, ignoring openness.
+  @satisfies PPL-SPEC-001054
 */
 template <typename To, typename ITV>
 bool
@@ -230,6 +244,8 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
   All computations are performed using variables of type
   <CODE>Checked_Number\<Temp, Extended_Number_Policy\></CODE>.
+  Compares both lower and upper endpoint descriptions, ignoring openness.
+  @satisfies PPL-SPEC-001054
 */
 template <typename Temp, typename To, typename ITV>
 bool
@@ -248,6 +264,8 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
   All computations are performed using the temporary variables
   \p tmp0, \p tmp1 and \p tmp2.
+  Compares both lower and upper endpoint descriptions, ignoring openness.
+  @satisfies PPL-SPEC-001054
 */
 template <typename Temp, typename To, typename ITV>
 bool
@@ -262,6 +280,7 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Box
   Helper function for computing distances.
+  @satisfies PPL-SPEC-001055
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Specialization,

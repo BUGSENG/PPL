@@ -4689,7 +4689,8 @@ Box<ITV>::throw_invalid_argument(const char* method, const char* reason) {
 }
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates Box */
+/*! \relates Box
+    @satisfies PPL-SPEC-001055 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Specialization,
           typename Temp, typename To, typename ITV>

@@ -1096,36 +1096,42 @@ check_box_metric(const Rational_Box& x, const Rational_Box& y, bool defined,
   return ok && x == saved_x && y == saved_y && x.OK() && y.OK();
 }
 
+/*! @verifies PPL-SPEC-001055 */
 bool
 box_metric_incompatible_dimensions() {
   return check_box_metric(Rational_Box(1), Rational_Box(2),
                           false, false, 0, 0, 0);
 }
 
+/*! @verifies PPL-SPEC-001055 */
 bool
 box_metric_zero_dimensional_universes() {
   return check_box_metric(Rational_Box(0), Rational_Box(0),
                           true, false, 0, 0, 0);
 }
 
+/*! @verifies PPL-SPEC-001055 */
 bool
 box_metric_zero_dimensional_empty_sets() {
   return check_box_metric(Rational_Box(0, EMPTY), Rational_Box(0, EMPTY),
                           true, false, 0, 0, 0);
 }
 
+/*! @verifies PPL-SPEC-001055 */
 bool
 box_metric_zero_dimensional_empty_and_universe() {
   return check_box_metric(Rational_Box(0, EMPTY), Rational_Box(0),
                           true, true, 0, 0, 0);
 }
 
+/*! @verifies PPL-SPEC-001055 */
 bool
 box_metric_positive_dimensional_empty_sets() {
   return check_box_metric(Rational_Box(3, EMPTY), Rational_Box(3, EMPTY),
                           true, false, 0, 0, 0);
 }
 
+/*! @verifies PPL-SPEC-001055 */
 bool
 box_metric_positive_dimensional_empty_and_bounded() {
   const Variable A(0), B(1);
@@ -1134,6 +1140,10 @@ box_metric_positive_dimensional_empty_and_bounded() {
                           true, true, 0, 0, 0);
 }
 
+/*! @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055 */
 bool
 box_metric_matching_lower_half_lines() {
   const Variable A(0);
@@ -1142,6 +1152,10 @@ box_metric_matching_lower_half_lines() {
                           true, false, 3, 9, 3);
 }
 
+/*! @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055 */
 bool
 box_metric_matching_upper_half_lines() {
   const Variable A(0);
@@ -1150,6 +1164,7 @@ box_metric_matching_upper_half_lines() {
                           true, false, 4, 16, 4);
 }
 
+/*! @verifies PPL-SPEC-001055 */
 bool
 box_metric_mismatched_lower_infinity() {
   const Variable A(0);
@@ -1157,6 +1172,7 @@ box_metric_mismatched_lower_infinity() {
                           metric_box(1, {A <= 1}), true, true, 0, 0, 0);
 }
 
+/*! @verifies PPL-SPEC-001055 */
 bool
 box_metric_mismatched_upper_infinity() {
   const Variable A(0);
@@ -1164,6 +1180,7 @@ box_metric_mismatched_upper_infinity() {
                           metric_box(1, {A >= 0}), true, true, 0, 0, 0);
 }
 
+/*! @verifies PPL-SPEC-001055 */
 bool
 box_metric_opposing_half_lines() {
   const Variable A(0);
@@ -1171,6 +1188,10 @@ box_metric_opposing_half_lines() {
                           true, true, 0, 0, 0);
 }
 
+/*! @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055 */
 bool
 box_metric_pythagorean_endpoint_differences() {
   const Variable A(0);
@@ -1180,6 +1201,10 @@ box_metric_pythagorean_endpoint_differences() {
                           true, false, 7, 25, 4);
 }
 
+/*! @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055 */
 bool
 box_metric_dyadic_three_coordinate_differences() {
   const Variable A(0), B(1), C(2);
@@ -1193,6 +1218,10 @@ box_metric_dyadic_three_coordinate_differences() {
                           mpq_class(5, 2), mpq_class(9, 4), 1);
 }
 
+/*! @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055 */
 bool
 box_metric_equal_numerical_open_and_closed_bounds() {
   const Variable A(0);
@@ -1202,6 +1231,10 @@ box_metric_equal_numerical_open_and_closed_bounds() {
                           true, false, 0, 0, 0);
 }
 
+/*! @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055 */
 bool
 box_metric_common_free_coordinate() {
   const Variable A(0), C(2);
@@ -1214,6 +1247,8 @@ box_metric_common_free_coordinate() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001055 */
 bool
 box_metric_irrational_euclidean_bracketing() {
   const Metric_Precision_Guard precision;

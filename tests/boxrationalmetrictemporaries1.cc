@@ -85,6 +85,10 @@ finite_metrics(const Rational_Box& x, const Rational_Box& y,
   return x.OK() && y.OK() && x == saved_x && y == saved_y;
 }
 
+/*! @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055 */
 bool
 integer_endpoints_form_a_three_four_five_triangle() {
   const Variable A(0);
@@ -97,6 +101,10 @@ integer_endpoints_form_a_three_four_five_triangle() {
   return finite_metrics(x, y, 7, 5, 4);
 }
 
+/*! @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055 */
 bool
 exact_dyadic_metrics_keep_a_shared_rational_frame() {
   const Variable A(0), B(1);
@@ -113,6 +121,10 @@ exact_dyadic_metrics_keep_a_shared_rational_frame() {
   return finite_metrics(x, y, mpq_class(7, 4), mpq_class(5, 4), 1);
 }
 
+/*! @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055 */
 bool
 multiple_coordinates_form_a_three_four_twelve_thirteen_norm() {
   const Variable A(0), B(1);
@@ -128,6 +140,10 @@ multiple_coordinates_form_a_three_four_twelve_thirteen_norm() {
   return finite_metrics(x, y, 19, 13, 12);
 }
 
+/*! @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055 */
 bool
 negative_endpoints_keep_symmetric_metrics_and_owned_sources() {
   const Variable A(0);
@@ -144,6 +160,10 @@ negative_endpoints_keep_symmetric_metrics_and_owned_sources() {
     && finite_metrics(saved_x, saved_y, 7, 5, 4);
 }
 
+/*! @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055 */
 bool
 matching_unbounded_faces_leave_only_the_finite_endpoint_difference() {
   const Variable A(0);
@@ -154,6 +174,7 @@ matching_unbounded_faces_leave_only_the_finite_endpoint_difference() {
   return finite_metrics(x, y, 5, 5, 5);
 }
 
+/*! @verifies PPL-SPEC-001055 */
 bool
 reused_rational_workspaces_handle_infinity_empty_and_rejected_dimensions() {
   const Variable A(0);
@@ -179,8 +200,8 @@ reused_rational_workspaces_handle_infinity_empty_and_rejected_dimensions() {
       if (metric(norm, result, zero, bounded, dir,
                  running, first, second))
         return false;
-      // A rejected operation makes no promise about its result. A later
-      // valid call must replace it, using the same separate workspaces.
+      // A later valid call must replace the result using the same
+      // separate workspaces.
       if (!metric(norm, result, bounded, bounded, dir,
                   running, first, second)
           || infinity_sign(result) != 0 || is_not_a_number(result)

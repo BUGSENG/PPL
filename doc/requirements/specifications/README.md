@@ -1622,6 +1622,17 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001050 | Cartesian enclosure of a rational grid |
 | PPL-SPEC-001051 | Box conversion from partially reduced products |
 
+## C++ distances between Box endpoint descriptions
+
+[C++ distances between Box endpoint descriptions](cpp/box-endpoint-distances.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001052 | Rectilinear distance between Box endpoint tuples |
+| PPL-SPEC-001053 | Euclidean distance between Box endpoint tuples |
+| PPL-SPEC-001054 | Maximum-coordinate distance between Box endpoint tuples |
+| PPL-SPEC-001055 | Box endpoint-distance domain, workspaces and dispatch |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the
