@@ -1363,6 +1363,44 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-000959 | Exact ordinary box classification |
 | PPL-SPEC-000960 | Box set relations, dimension-sensitive equality and compatible hashes |
 
+## C++ checked scalar named functions
+
+[C++ checked scalar named functions](cpp/checked-named-functions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000907 | Checked named unary functions and function policy |
+| PPL-SPEC-000908 | Checked named remainder and exact quotient |
+| PPL-SPEC-000909 | Checked integral divisor functions and Bezout outputs |
+| PPL-SPEC-000910 | Checked named product accumulation |
+| PPL-SPEC-000911 | Checked named scaling by powers of two |
+| PPL-SPEC-000912 | Checked named nonnegative square root |
+
+## C++ finite scalar selection and numerical utility predicates
+
+[C++ finite scalar selection and numerical utility predicates](cpp/scalar-utilities.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000913 | Finite same-type minimum and maximum assignment |
+| PPL-SPEC-000914 | Finite parity and additive-inverse predicates |
+| PPL-SPEC-000915 | Native low-bit mask construction |
+
+## C++ box coordinate transformations
+
+[C++ box coordinate transformations](cpp/box-coordinates.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000961 | Dimension-preserving box coordinate forgetting |
+| PPL-SPEC-000962 | Unrestricted and zero-fixed box coordinate extension |
+| PPL-SPEC-000963 | Ordered Cartesian box concatenation |
+| PPL-SPEC-000964 | Selected-coordinate box projection and compaction |
+| PPL-SPEC-000965 | Trailing-coordinate box projection |
+| PPL-SPEC-000966 | Injective partial box coordinate remapping |
+| PPL-SPEC-000967 | Box coordinate expansion and replica precision |
+| PPL-SPEC-000968 | Box coordinate folding and interval enclosure |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

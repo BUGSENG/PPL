@@ -736,6 +736,9 @@ PPL_DEFINE_ASSIGN_FUN3_3(sub_mul_assign, sub_mul_assign_r)
 
 PPL_DEFINE_ASSIGN_FUN3_3(rem_assign, rem_assign_r)
 
+/*! @fn void Parma_Polyhedra_Library::rem_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y, const Checked_Number<T, Policy>& z)
+    @satisfies PPL-SPEC-000908 Reports the finite remainder through the function result policy. */
+
 PPL_DEFINE_ASSIGN_FUN3_3(gcd_assign, gcd_assign_r)
 
 PPL_DEFINE_ASSIGN_FUN5_5(gcdext_assign, gcdext_assign_r)

@@ -934,3 +934,12 @@ intervalcodecspec1_SOURCES = intervalcodecspec1.cc inactiveboundcodec.hh
 intervalcodecspec1_LDADD = $(float1_LDADD)
 boxvaluesspec1_SOURCES = boxvaluesspec1.cc
 boxvaluesspec1_LDADD = $(fpu1_LDADD)
+
+TESTS += checkednamedfunctionsspec1 scalarutilitiesspec1 boxcoordinatesspec1
+check_PROGRAMS += checkednamedfunctionsspec1 scalarutilitiesspec1 boxcoordinatesspec1
+checkednamedfunctionsspec1_SOURCES = checkednamedfunctionsspec1.cc
+checkednamedfunctionsspec1_LDADD = $(fpu1_LDADD)
+scalarutilitiesspec1_SOURCES = scalarutilitiesspec1.cc
+scalarutilitiesspec1_LDADD = $(fpu1_LDADD)
+boxcoordinatesspec1_SOURCES = boxcoordinatesspec1.cc
+boxcoordinatesspec1_LDADD = $(float1_LDADD)

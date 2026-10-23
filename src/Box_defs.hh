@@ -1006,6 +1006,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
+    @satisfies PPL-SPEC-000961
   */
   void unconstrain(Variable var);
 
@@ -1020,6 +1021,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with one of the
     Variable objects contained in \p vars.
+    @satisfies PPL-SPEC-000961
   */
   void unconstrain(const Variables_Set& vars);
 
@@ -1533,6 +1535,7 @@ public:
         (x, y)^\transpose \in \cB
       \,\bigr\}.
     \f]
+    @satisfies PPL-SPEC-000962
   */
   void add_space_dimensions_and_embed(dimension_type m);
 
@@ -1556,6 +1559,7 @@ public:
         (x, y)^\transpose \in \cB
       \,\bigr\}.
     \f]
+    @satisfies PPL-SPEC-000962
   */
   void add_space_dimensions_and_project(dimension_type m);
 
@@ -1581,6 +1585,7 @@ public:
     dimension of \p *this by adding \p y.space_dimension() new
     dimensions; then adds to the system of constraints of \p *this a
     renamed-apart version of the constraints of \p y.
+    @satisfies PPL-SPEC-000963
   */
   void concatenate_assign(const Box& y);
 
@@ -1592,6 +1597,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with one of the Variable
     objects contained in \p vars.
+    @satisfies PPL-SPEC-000964
   */
   void remove_space_dimensions(const Variables_Set& vars);
 
@@ -1602,6 +1608,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p new_dimension is greater than the space dimension
     of \p *this.
+    @satisfies PPL-SPEC-000965
   */
   void remove_higher_space_dimensions(dimension_type new_dimension);
 
@@ -1641,6 +1648,7 @@ public:
     function with the properties described in the
     \ref Mapping_the_Dimensions_of_the_Vector_Space
     "specification of the mapping operator".
+    @satisfies PPL-SPEC-000966
   */
   template <typename Partial_Function>
   void map_space_dimensions(const Partial_Function& pfunc);
@@ -1665,6 +1673,7 @@ public:
     then the \f$k\f$-th space dimension is
     \ref expand_space_dimension "expanded" to \p m new space dimensions
     \f$n\f$, \f$n+1\f$, \f$\dots\f$, \f$n+m-1\f$.
+    @satisfies PPL-SPEC-000967
   */
   void expand_space_dimension(Variable var, dimension_type m);
 
@@ -1690,6 +1699,7 @@ public:
     of \p vars, then the space dimensions corresponding to
     variables in \p vars are \ref fold_space_dimensions "folded"
     into the \f$k\f$-th space dimension.
+    @satisfies PPL-SPEC-000968
   */
   void fold_space_dimensions(const Variables_Set& vars, Variable dest);
 

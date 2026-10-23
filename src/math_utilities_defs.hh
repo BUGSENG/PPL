@@ -49,7 +49,8 @@ div_round_up(T& to,
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Assigns to \p x the minimum between \p x and \p y.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000059 Assigns the smaller integral coefficient. */
+/*! @satisfies PPL-SPEC-000059 Assigns the smaller integral coefficient.
+    @satisfies PPL-SPEC-000913 Selects the finite minimum with receiver-preserving ties. */
 template <typename N>
 void
 min_assign(N& x, const N& y);
@@ -57,7 +58,8 @@ min_assign(N& x, const N& y);
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Assigns to \p x the maximum between \p x and \p y.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000059 Assigns the larger integral coefficient. */
+/*! @satisfies PPL-SPEC-000059 Assigns the larger integral coefficient.
+    @satisfies PPL-SPEC-000913 Selects the finite maximum with receiver-preserving ties. */
 template <typename N>
 void
 max_assign(N& x, const N& y);
@@ -65,7 +67,8 @@ max_assign(N& x, const N& y);
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns <CODE>true</CODE> if and only if \p x is an even number.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000059 Tests integral coefficient parity. */
+/*! @satisfies PPL-SPEC-000059 Tests integral coefficient parity.
+    @satisfies PPL-SPEC-000914 Tests finite scalar membership in the even integers. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_even(const T& x);
@@ -73,7 +76,8 @@ is_even(const T& x);
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns <CODE>true</CODE> if and only if \f$x = -y\f$.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000059 Tests the mathematical additive-inverse relation. */
+/*! @satisfies PPL-SPEC-000059 Tests the mathematical additive-inverse relation.
+    @satisfies PPL-SPEC-000914 Tests finite mathematical additive inverses without range restrictions. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_additive_inverse(const T& x, const T& y);
@@ -104,6 +108,7 @@ is_canonical(const mpq_class& x);
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns a mask for the lowest \p n bits,
 #endif
+/*! @satisfies PPL-SPEC-000915 Constructs the admitted nonnegative low-bit mask. */
 template <typename T>
 T
 low_bits_mask(unsigned n);

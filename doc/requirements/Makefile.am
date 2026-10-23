@@ -134,6 +134,9 @@ specifications/cpp/interval-arithmetic.sdoc \
 specifications/cpp/checked-arithmetic-operators.sdoc \
 specifications/cpp/linear-forms.sdoc \
 specifications/cpp/box-values.sdoc \
+specifications/cpp/checked-named-functions.sdoc \
+specifications/cpp/scalar-utilities.sdoc \
+specifications/cpp/box-coordinates.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

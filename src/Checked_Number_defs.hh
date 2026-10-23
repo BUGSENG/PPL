@@ -819,37 +819,43 @@ Checked_Number<T, Policy>
 operator-(const Checked_Number<T, Policy>& x);
 
 //! Assigns to \p x largest integral value not greater than \p x.
-/*! \relates Parma_Polyhedra_Library::Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+*/
 template <typename T, typename Policy>
 void
 floor_assign(Checked_Number<T, Policy>& x);
 
 //! Assigns to \p x largest integral value not greater than \p y.
-/*! \relates Parma_Polyhedra_Library::Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+*/
 template <typename T, typename Policy>
 void
 floor_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 
 //! Assigns to \p x smallest integral value not less than \p x.
-/*! \relates Parma_Polyhedra_Library::Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+*/
 template <typename T, typename Policy>
 void
 ceil_assign(Checked_Number<T, Policy>& x);
 
 //! Assigns to \p x smallest integral value not less than \p y.
-/*! \relates Parma_Polyhedra_Library::Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+*/
 template <typename T, typename Policy>
 void
 ceil_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 
 //! Round \p x to the nearest integer not larger in absolute value.
-/*! \relates Parma_Polyhedra_Library::Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+*/
 template <typename T, typename Policy>
 void
 trunc_assign(Checked_Number<T, Policy>& x);
 
 //! Assigns to \p x the value of \p y rounded to the nearest integer not larger in absolute value.
-/*! \relates Parma_Polyhedra_Library::Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+*/
 template <typename T, typename Policy>
 void
 trunc_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
@@ -857,6 +863,7 @@ trunc_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 //! Assigns to \p x its negation.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000052 Assigns the mathematical integer negation.
+  @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
 */
 template <typename T, typename Policy>
 void
@@ -865,6 +872,7 @@ neg_assign(Checked_Number<T, Policy>& x);
 //! Assigns to \p x the negation of \p y.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000052 Assigns the mathematical integer negation.
+  @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
 */
 template <typename T, typename Policy>
 void
@@ -873,6 +881,7 @@ neg_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 //! Assigns to \p x its absolute value.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000052 Assigns the mathematical integer absolute value.
+  @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
 */
 template <typename T, typename Policy>
 void
@@ -881,6 +890,7 @@ abs_assign(Checked_Number<T, Policy>& x);
 //! Assigns to \p x the absolute value of \p y.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000052 Assigns the mathematical integer absolute value.
+  @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
 */
 template <typename T, typename Policy>
 void
@@ -889,6 +899,7 @@ abs_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 //! Assigns to \p x the value <CODE>x + y * z</CODE>.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000056 Adds an integral product to the entry destination value.
+  @satisfies PPL-SPEC-000910 Accumulates the product using the function result policy.
 */
 template <typename T, typename Policy>
 void
@@ -899,6 +910,7 @@ add_mul_assign(Checked_Number<T, Policy>& x,
 //! Assigns to \p x the value <CODE>x - y * z</CODE>.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000056 Subtracts an integral product from the entry destination value.
+  @satisfies PPL-SPEC-000910 Subtracts the product using the function result policy.
 */
 template <typename T, typename Policy>
 void
@@ -909,6 +921,7 @@ sub_mul_assign(Checked_Number<T, Policy>& x,
 //! Assigns to \p x the greatest common divisor of \p y and \p z.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000054 Assigns the nonnegative integral greatest common divisor.
+  @satisfies PPL-SPEC-000909 Applies the integral divisor function through one result-policy decision.
 */
 template <typename T, typename Policy>
 void
@@ -922,6 +935,7 @@ gcd_assign(Checked_Number<T, Policy>& x,
 */
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000055 Assigns the greatest common divisor and Bezout coefficients.
+  @satisfies PPL-SPEC-000909 Reports the completed Bezout outputs through one result-policy decision.
 */
 template <typename T, typename Policy>
 void
@@ -934,6 +948,7 @@ gcdext_assign(Checked_Number<T, Policy>& x,
 //! Assigns to \p x the least common multiple of \p y and \p z.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000054 Assigns the nonnegative integral least common multiple.
+  @satisfies PPL-SPEC-000909 Applies the integral divisor function through one result-policy decision.
 */
 template <typename T, typename Policy>
 void
@@ -942,7 +957,8 @@ lcm_assign(Checked_Number<T, Policy>& x,
            const Checked_Number<T, Policy>& z);
 
 //! Assigns to \p x the value \f$ y \cdot 2^\mathtt{exp} \f$.
-/*! \relates Parma_Polyhedra_Library::Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number   @satisfies PPL-SPEC-000911 Scales by a power of two using the function result policy.
+*/
 template <typename T, typename Policy>
 void
 mul_2exp_assign(Checked_Number<T, Policy>& x,
@@ -950,7 +966,8 @@ mul_2exp_assign(Checked_Number<T, Policy>& x,
                 unsigned int exp);
 
 //! Assigns to \p x the value \f$ y / 2^\mathtt{exp} \f$.
-/*! \relates Parma_Polyhedra_Library::Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number   @satisfies PPL-SPEC-000911 Divides by a power of two using the function result policy.
+*/
 template <typename T, typename Policy>
 void
 div_2exp_assign(Checked_Number<T, Policy>& x,
@@ -964,6 +981,7 @@ div_2exp_assign(Checked_Number<T, Policy>& x,
   \relates Parma_Polyhedra_Library::Checked_Number
   The behavior is undefined if \p z does not divide \p y.
   @satisfies PPL-SPEC-000053 Assigns the exact integral quotient.
+  @satisfies PPL-SPEC-000908 Reports the exact quotient through one result-policy decision.
 */
 template <typename T, typename Policy>
 void
@@ -974,6 +992,7 @@ exact_div_assign(Checked_Number<T, Policy>& x,
 //! Assigns to \p x the integer square root of \p y.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000057 Assigns the nonnegative floor square root.
+  @satisfies PPL-SPEC-000912 Reports the nonnegative root through the function result policy.
 */
 template <typename T, typename Policy>
 void sqrt_assign(Checked_Number<T, Policy>& x,

@@ -60,6 +60,45 @@ bool public_values() {
     &&assigned.contains(source)&&!assigned.strictly_contains(source)
     &&!assigned.is_disjoint_from(source)&&source.hash_code()==assigned.hash_code();
 }
+/*! @verifies PPL-SPEC-000961
+    @verifies PPL-SPEC-000962
+    @verifies PPL-SPEC-000963
+    @verifies PPL-SPEC-000964
+    @verifies PPL-SPEC-000965
+    @verifies PPL-SPEC-000966
+    @verifies PPL-SPEC-000967
+    @verifies PPL-SPEC-000968 Checks public coordinate transformations against literal factors.
+*/
+bool coordinate_transformations() {
+  const PPL::Variable a(0),b(1),c(2),d(3);
+  PPL::Rational_Box x(2);
+  x.set_interval(a,PPL::Rational_Interval(2));
+  x.set_interval(b,PPL::Rational_Interval(5));
+  x.unconstrain(b);
+  if(!x.get_interval(b).is_universe()||x.get_interval(a).lower()!=2)return false;
+  x.add_space_dimensions_and_project(1);
+  x.add_space_dimensions_and_embed(1);
+  if(!x.get_interval(c).is_singleton()||x.get_interval(c).lower()!=0
+      ||!x.get_interval(d).is_universe())return false;
+  PPL::Variables_Set removed(b);removed.insert(d);
+  x.remove_space_dimensions(removed);x.remove_higher_space_dimensions(1);
+  if(x.space_dimension()!=1||x.get_interval(a).lower()!=2)return false;
+  x.add_space_dimensions_and_project(1);
+  PPL::Partial_Function permutation;permutation.insert(0,1);permutation.insert(1,0);
+  x.map_space_dimensions(permutation);x.expand_space_dimension(b,2);
+  if(x.space_dimension()!=4||x.get_interval(a).lower()!=0
+      ||x.get_interval(b).lower()!=2||x.get_interval(c).lower()!=2
+      ||x.get_interval(d).lower()!=2)return false;
+  PPL::Variables_Set folded(c);folded.insert(d);x.fold_space_dimensions(folded,a);
+  PPL::Rational_Box suffix(1);suffix.set_interval(a,PPL::Rational_Interval(9));
+  x.concatenate_assign(suffix);
+  return x.space_dimension()==3&&x.get_interval(a).lower()==0
+    &&x.get_interval(a).upper()==2&&!x.get_interval(a).lower_is_open()
+    &&!x.get_interval(a).upper_is_open()&&x.get_interval(b).is_singleton()
+    &&x.get_interval(b).lower()==2&&x.get_interval(c).is_singleton()
+    &&x.get_interval(c).lower()==9&&suffix.space_dimension()==1
+    &&suffix.get_interval(a).lower()==9;
+}
 /*! @verifies PPL-SPEC-000957
     @verifies PPL-SPEC-000958
     @verifies PPL-SPEC-000959 Checks invalid-coordinate outcomes with the required live initialized context.
@@ -77,5 +116,5 @@ int main() {
 #ifdef PPL_BOX_MANUAL_INITIALIZATION
   PPL::Init initialized;
 #endif
-  return initialized_coordinate_validation()?0:1;
+  return coordinate_transformations()&&initialized_coordinate_validation()?0:1;
 }
