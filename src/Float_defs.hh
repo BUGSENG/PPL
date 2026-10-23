@@ -375,7 +375,8 @@ public:
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 unsigned int msb_position(unsigned long long v);
 
-/*! \brief
+/*! @satisfies PPL-SPEC-000986
+  \brief
   An abstract class to be implemented by an external analyzer such
   as ECLAIR in order to provide to the PPL the necessary information
   for performing the analysis of floating point computations.
@@ -393,13 +394,16 @@ unsigned int msb_position(unsigned long long v);
   - The class template parameter \p Target specifies the implementation
   of Concrete_Expression to be used.
   - The class template parameter \p FP_Interval_Type represents the type
-  of the intervals used in the abstract domain. The interval bounds
-  should have a floating point type.
+  of the intervals used in the abstract domain. Its interval operations
+  must support the selected analysis. Oracle queries alone also admit exact
+  rational intervals; numerical linearization retains its own boundary-type
+  prerequisites.
 */
 template <typename Target, typename FP_Interval_Type>
 class FP_Oracle {
 public:
-  /*! \brief
+  /*! @satisfies PPL-SPEC-000986
+  \brief
     Asks the external analyzer for an interval that correctly
     approximates the floating point entity referenced by \p dim.
     Result is stored into \p result.
@@ -410,7 +414,8 @@ public:
   virtual bool get_interval(dimension_type dim, FP_Interval_Type& result) const
     = 0;
 
-  /*! \brief
+  /*! @satisfies PPL-SPEC-000986
+  \brief
     Asks the external analyzer for an interval that correctly
     approximates the value of floating point constant \p expr.
     Result is stored into \p result.
@@ -422,7 +427,8 @@ public:
                const Floating_Point_Constant<Target>& expr,
                      FP_Interval_Type& result) const = 0;
 
-  /*! \brief
+  /*! @satisfies PPL-SPEC-000986
+  \brief
     Asks the external analyzer for an interval that correctly approximates
     the value of \p expr, which must be of integer type.
     Result is stored into \p result.
@@ -433,7 +439,8 @@ public:
   virtual bool get_integer_expr_value(const Concrete_Expression<Target>& expr,
                                       FP_Interval_Type& result) const = 0;
 
-  /*! \brief
+  /*! @satisfies PPL-SPEC-000987
+  \brief
     Asks the external analyzer for the possible space dimensions that
     are associated to the approximable reference \p expr.
     Result is stored into \p result.
@@ -503,8 +510,10 @@ struct Floating_Point_Error_Parameters<float_ibm_double> {
   \par Template type parameters
 
   - The class template parameter \p FP_Interval_Type represents the type
-  of the intervals used in the abstract domain. The interval bounds
-  should have a floating point type.
+  of the intervals used in the abstract domain. Its interval operations
+  must support the selected analysis. Oracle queries alone also admit exact
+  rational intervals; numerical linearization retains its own boundary-type
+  prerequisites.
 
   \param analyzed_format The floating point format used by the analyzed
   program: IEEE754_HALF, IEEE754_SINGLE, IEEE754_DOUBLE, IEEE754_QUAD,
@@ -525,7 +534,8 @@ template <typename FP_Interval_Type>
 const FP_Interval_Type&
 compute_absolute_error(Floating_Point_Format analyzed_format);
 
-/*! \brief \relates Linear_Form
+/*! @satisfies PPL-SPEC-000988
+  \brief \relates Linear_Form
   Discards all linear forms containing variable \p var from the
   linear form abstract store \p lf_store.
 */
@@ -535,7 +545,8 @@ discard_occurrences(std::map<dimension_type,
                              Linear_Form<FP_Interval_Type> >& lf_store,
                     Variable var);
 
-/*! \brief \relates Linear_Form
+/*! @satisfies PPL-SPEC-000989
+  \brief \relates Linear_Form
   Assigns the linear form \p lf to \p var in the linear form abstract
   store \p lf_store, then discards all occurrences of \p var from it.
 */
@@ -546,7 +557,8 @@ affine_form_image(std::map<dimension_type,
                   Variable var,
                   const Linear_Form<FP_Interval_Type>& lf);
 
-/*! \brief \relates Linear_Form
+/*! @satisfies PPL-SPEC-000990
+  \brief \relates Linear_Form
   Discards from \p ls1 all linear forms except those that are equal
   to the form associated to the same variable in \p ls2.
 */

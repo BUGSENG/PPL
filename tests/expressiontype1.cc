@@ -57,6 +57,7 @@ matches_floating(const Concrete_Expression_Type& type,
     && type.floating_point_format() == format && type.OK();
 }
 
+/*! @verifies PPL-SPEC-000981 */
 bool
 bounded_integer_metadata() {
   for (const auto width : widths) {
@@ -75,6 +76,7 @@ bounded_integer_metadata() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000982 */
 bool
 floating_format_metadata() {
   // Metadata does not require host support for these arithmetic formats.
@@ -90,6 +92,7 @@ floating_format_metadata() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000983 */
 bool
 assignment_replaces_the_discriminator() {
   for (const auto format : formats) {
@@ -115,6 +118,7 @@ assignment_replaces_the_discriminator() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000983 */
 bool
 copied_values_are_independent() {
   const auto original = Concrete_Expression_Type::bounded_integer(
@@ -141,6 +145,7 @@ copied_values_are_independent() {
 // value inside an enumeration's C++ value range is valid to construct.  Feed
 // it through the public factory and inspect only the returned value's OK()
 // predicate; do not use it to construct or evaluate a concrete expression.
+/*! @verifies PPL-SPEC-000983 */
 bool
 unnamed_integer_widths_fail_the_invariant_check() {
   // The largest named width is 128, so values from 0 through 255 are in
@@ -158,6 +163,7 @@ unnamed_integer_widths_fail_the_invariant_check() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000983 */
 bool
 unnamed_integer_overflow_fails_the_invariant_check() {
   // The named values are 0, 1 and 2; 3 is in the enumeration's value range.
@@ -167,6 +173,7 @@ unnamed_integer_overflow_fails_the_invariant_check() {
   return !type.OK() && !copy.OK();
 }
 
+/*! @verifies PPL-SPEC-000983 */
 bool
 unnamed_floating_format_fails_the_invariant_check() {
   // The seven named values are 0 through 6; 7 is in the value range.

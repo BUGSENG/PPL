@@ -137,6 +137,10 @@ specifications/cpp/box-values.sdoc \
 specifications/cpp/checked-named-functions.sdoc \
 specifications/cpp/scalar-utilities.sdoc \
 specifications/cpp/box-coordinates.sdoc \
+specifications/cpp/concrete-expressions.sdoc \
+specifications/cpp/expression-stores.sdoc \
+specifications/cpp/checked-special-factories.sdoc \
+specifications/cpp/numeric-inexact-selection.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

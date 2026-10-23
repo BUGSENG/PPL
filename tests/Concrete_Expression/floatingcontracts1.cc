@@ -419,6 +419,7 @@ bool midpoint_preconditions() {
     && polyhedral_preconditions<NNC_Polyhedron>();
 }
 
+/*! @verifies PPL-SPEC-000990 Checks both operand orders, sparse high keys and self/empty joins. */
 bool complete_store_join() {
   const Variable x(0), y(1), z(2);
   FP_Linear_Form_Abstract_Store left, right;

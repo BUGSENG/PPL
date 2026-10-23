@@ -1,0 +1,88 @@
+[DOCUMENT]
+TITLE: C++ checked special-value factories
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000916
+TITLE: Checked typed special-value factory results
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Let ``N`` be an admitted ``Checked_Number<T, Policy>`` marker-construction
+instantiation from [LINK: PPL-SPEC-000848]. ``plus_infinity<N>()``,
+``minus_infinity<N>()`` and ``not_a_number<N>()`` shall construct and
+return an independently owned ``N`` from, respectively, ``PLUS_INFINITY``,
+``MINUS_INFINITY`` and ``NOT_A_NUMBER``. The return type shall be exactly
+``N``. Admission shall require that the corresponding typed marker can
+implicitly construct ``N``; these factory instantiations shall have the
+same scalar availability and policy capability conditions as that constructor.
+
+Each call shall use ``Policy::ROUND_DEFAULT_CONSTRUCTOR`` and deliver the
+marker-construction ``Result`` exactly once to ``Policy::handle_result``.
+No operator/function rounding default, additional conversion or return-copy
+handler decision shall be required. Copy elision shall not affect this
+count. Special payloads, finite fallback endpoints, unsupported-result
+meaning and valid reuse shall follow [LINK: PPL-SPEC-000848] and its
+underlying marker contracts. A returned object after handler acceptance
+shall remain live, assignable and destructible; acceptance alone shall not
+promise a represented answer for an unsupported construction.
+
+A handler exception shall propagate, and no result object shall be
+delivered. Normal cleanup shall preserve the owned-storage guarantees in
+[LINK: PPL-SPEC-000850]. Exception classification supplied by
+``Extended_Number_Policy::handle_result`` shall retain
+[LINK: PPL-SPEC-000128]; an available NaN representation shall not
+prevent a policy from rejecting its construction result.
+
+No existing numeric object shall be modified. The typed marker objects
+shall remain unchanged. Resource, scalar/policy, synchronization and backend
+conditions shall follow the corresponding marker constructor. No extra
+library initialization or coefficient-constant stage shall be required.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; function-template instantiations in
+``Parma_Polyhedra_Library`` for admitted checked ``N``:
+
+.. code-block:: cpp
+
+   template <typename N>
+   N plus_infinity();
+
+   template <typename N>
+   N minus_infinity();
+
+   template <typename N>
+   N not_a_number();
+<<<
+RATIONALE: >>>
+Special-value factories select the marker constructor already provided by
+the checked scalar policy and add ownership of the returned value.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact return types, all three markers across admitted native/GMP and
+configured floating storage, constructor-default directions and one handler
+call. Use policies without operator/function defaults, both infinity/NaN
+support choices, independent later result mutation and return-copy elision
+disabled. Check policy exceptions, cleanup and valid returned-object reuse
+without inspecting unsupported payloads.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/checkedspecialfactoriesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

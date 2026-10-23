@@ -1379,6 +1379,7 @@ ascii_load(std::istream& s, T& t);
 
   For Checked_Number, the selected policy's default constructor rounding
   and result handler apply, including its compile-time restrictions.
+  @satisfies PPL-SPEC-000916 Constructs the returned checked special through its constructor policy.
 */
 template <typename T>
 T
@@ -1387,6 +1388,7 @@ plus_infinity();
 /*! \brief Constructs and returns a \c T from MINUS_INFINITY.
 
   The conversion and policy requirements are the same as for plus_infinity().
+  @satisfies PPL-SPEC-000916 Constructs the returned checked special through its constructor policy.
 */
 template <typename T>
 T
@@ -1397,6 +1399,7 @@ minus_infinity();
   For Checked_Number, the selected policy's default constructor rounding
   and result handler apply. Extended_Number_Policy::handle_result() throws
   for a NaN result even though that policy provides a NaN representation.
+  @satisfies PPL-SPEC-000916 Constructs the returned checked special through its constructor policy.
 */
 template <typename T>
 T
@@ -1408,12 +1411,15 @@ not_a_number();
 template <typename T, typename Policy>
 void swap(Checked_Number<T, Policy>& x, Checked_Number<T, Policy>& y);
 
+/*! @satisfies PPL-SPEC-000917 Forwards the underlying floating-related type constant. */
 template <typename T, typename Policy>
 struct FPU_Related<Checked_Number<T, Policy> > : public FPU_Related<T> {};
 
+/*! @satisfies PPL-SPEC-000917 Selectively resets native inexact state by scalar type. */
 template <typename T>
 void maybe_reset_fpu_inexact();
 
+/*! @satisfies PPL-SPEC-000917 Selectively queries native inexact state by scalar type. */
 template <typename T>
 int maybe_check_fpu_inexact();
 

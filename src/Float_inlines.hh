@@ -579,6 +579,7 @@ Float<double>::value() {
 #endif
 
 #if PPL_SUPPORTED_LONG_DOUBLE
+/// @cond PPL_NATIVE_FLOAT_INLINE_DEFINITIONS
 inline
 Float<long double>::Float() {
 }
@@ -592,6 +593,7 @@ inline long double
 Float<long double>::value() {
   return u.number;
 }
+/// @endcond
 #endif
 
 } // namespace Parma_Polyhedra_Library

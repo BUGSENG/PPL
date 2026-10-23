@@ -1401,6 +1401,46 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-000967 | Box coordinate expansion and replica precision |
 | PPL-SPEC-000968 | Box coordinate folding and interval enclosure |
 
+## C++ concrete-expression types, target adapters and oracles
+
+[C++ concrete-expression types, target adapters and oracles](cpp/concrete-expressions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000981 | Modeled bounded-integer type identity |
+| PPL-SPEC-000982 | Modeled floating-point format identity |
+| PPL-SPEC-000983 | Type-descriptor copying and validity diagnostics |
+| PPL-SPEC-000984 | Target-specific concrete-expression adapter protocol |
+| PPL-SPEC-000985 | Checked-kind concrete adapter access |
+| PPL-SPEC-000986 | Oracle interval and expression-value queries |
+| PPL-SPEC-000987 | Oracle reference-to-coordinate associations |
+
+## C++ affine-expression stores
+
+[C++ affine-expression stores](cpp/expression-stores.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000988 | Dependency invalidation |
+| PPL-SPEC-000989 | Affine assignment and dependency invalidation |
+| PPL-SPEC-000990 | Common-binding affine-store join |
+
+## C++ checked special-value factories
+
+[C++ checked special-value factories](cpp/checked-special-factories.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000916 | Checked typed special-value factory results |
+
+## C++ numerical type-directed inexact-state selection
+
+[C++ numerical type-directed inexact-state selection](cpp/numeric-inexact-selection.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000917 | Floating-related traits and conditional inexact state access |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the
@@ -1443,10 +1483,16 @@ from the annotations. Requirement definitions remain in StrictDoc.
    Retain the project's documentation groups and referenced manual sections.
    Match preprocessing to the
    documented configuration, including `PPL_THREAD_SAFE` for thread-safe builds
-   and the selected assertion regime. Match `PPL_HAVE_DECL_FMA*` and
+   and the selected assertion regime. Match the native binary-format
+   definitions and ``PPL_CXX_*_BINARY_FORMAT`` selections to the selected
+   compiler ABI. Match `PPL_HAVE_DECL_FMA*` and
    `FP_FAST_FMA*` to the selected native accumulation path; inspect both the
    fast fused and fallback variants when publishing those contracts. Then run
    Doxygen.
+
+Keep `PPL_NATIVE_FLOAT_INLINE_DEFINITIONS` outside `ENABLED_SECTIONS`.
+Extract the native `Float<long double>` declarations and retain its inline
+definitions in the source browser.
 
 Doxygen appends the UID fragment and links to StrictDoc's
 `index.html#PPL-SPEC-...` resolver, so moving a specification does not change

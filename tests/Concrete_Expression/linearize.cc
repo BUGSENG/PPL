@@ -474,6 +474,9 @@ floating_expression_helpers() {
 }
 
 // Joining stores keeps equal forms as well as equal variable associations.
+/*! @verifies PPL-SPEC-000988
+    @verifies PPL-SPEC-000989
+    @verifies PPL-SPEC-000990 */
 bool
 linear_form_store_helpers() {
   const Variable A(0);

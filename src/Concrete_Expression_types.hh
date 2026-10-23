@@ -65,7 +65,8 @@ class Approximable_Reference;
 
 class Concrete_Expression_Type;
 
-/*! \brief
+/*! @satisfies PPL-SPEC-000984
+  \brief
   Encodes the kind of concrete expression.
 
   The values should be defined by the particular instance
@@ -77,7 +78,8 @@ class Concrete_Expression_Type;
 */
 typedef int Concrete_Expression_Kind;
 
-/*! \brief
+/*! @satisfies PPL-SPEC-000984
+  \brief
   Encodes a binary operator of concrete expressions.
 
   The values should be uniquely defined by the particular instance and
@@ -85,11 +87,12 @@ typedef int Concrete_Expression_Kind;
 */
 typedef int Concrete_Expression_BOP;
 
-/*! \brief
+/*! @satisfies PPL-SPEC-000984
+  \brief
   Encodes a unary operator of concrete expressions.
 
   The values should be uniquely defined by the particular instance and
-  named: PLUS, MINUS, BNOT.
+  named: UPLUS, UMINUS, BNOT.
 */
 typedef int Concrete_Expression_UOP;
 

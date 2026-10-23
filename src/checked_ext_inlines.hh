@@ -24,9 +24,13 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-000917 Classifies primary-template scalar types as unrelated to native floating state. */
 template <typename T> struct FPU_Related : public False {};
+/*! @satisfies PPL-SPEC-000917 Identifies the unqualified native float type. */
 template <> struct FPU_Related<float> : public True {};
+/*! @satisfies PPL-SPEC-000917 Identifies the unqualified native double type. */
 template <> struct FPU_Related<double> : public True {};
+/*! @satisfies PPL-SPEC-000917 Identifies the unqualified native long double type. */
 template <> struct FPU_Related<long double> : public True {};
 
 namespace Checked {

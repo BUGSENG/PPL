@@ -380,7 +380,7 @@ EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
   $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc coefficient3.cc \
   linearexpressionpublic1.cc constraintpublic1.cc congruencepublic1.cc \
   generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc thresholdwatcherpublic1.cc watchdogpublic1.cc \
-  linearformpublic1.cc boxpublic1.cc
+  linearformpublic1.cc boxpublic1.cc expressionpublic1.cc
 
 if BUILD_CXX_INTERFACE
 
@@ -405,7 +405,7 @@ installcheck-local:
 	    congruence congruence-manual generator generator-manual \
 	    gridgenerator gridgenerator-manual numeric numeric-manual \
 	    thresholdwatcher thresholdwatcher-manual watchdog watchdog-manual \
-	    linearform linearform-manual box box-manual; do \
+	    linearform linearform-manual box box-manual expression expression-manual; do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
@@ -439,6 +439,9 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    box) ppl_client_source=boxpublic1.cc ;; \
 	    box-manual) ppl_client_source=boxpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    expression) ppl_client_source=expressionpublic1.cc ;; \
+	    expression-manual) ppl_client_source=expressionpublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    coordinates) ppl_client_source=coordinates1.cc ;; \
 	    coordinates-manual) ppl_client_source=coordinates1.cc; \
@@ -494,7 +497,8 @@ CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
   thresholdwatcher-installed$(EXEEXT) thresholdwatcher-manual-installed$(EXEEXT) \
   watchdog-installed$(EXEEXT) watchdog-manual-installed$(EXEEXT) \
   linearform-installed$(EXEEXT) linearform-manual-installed$(EXEEXT) \
-  box-installed$(EXEEXT) box-manual-installed$(EXEEXT)
+  box-installed$(EXEEXT) box-manual-installed$(EXEEXT) \
+  expression-installed$(EXEEXT) expression-manual-installed$(EXEEXT)
 
 MOSTLYCLEANFILES = variable2.dat densematrix1.dat linearsystem1.dat
 
@@ -943,3 +947,17 @@ scalarutilitiesspec1_SOURCES = scalarutilitiesspec1.cc
 scalarutilitiesspec1_LDADD = $(fpu1_LDADD)
 boxcoordinatesspec1_SOURCES = boxcoordinatesspec1.cc
 boxcoordinatesspec1_LDADD = $(float1_LDADD)
+
+TESTS += expressionprotocolsspec1 expressionstoresspec1
+check_PROGRAMS += expressionprotocolsspec1 expressionstoresspec1
+expressionprotocolsspec1_SOURCES = expressionprotocolsspec1.cc expressionprotocolfixture.hh
+expressionprotocolsspec1_LDADD = $(fpu1_LDADD)
+expressionstoresspec1_SOURCES = expressionstoresspec1.cc
+expressionstoresspec1_LDADD = $(fpu1_LDADD)
+
+TESTS += checkedspecialfactoriesspec1 numericinexactselectionspec1
+check_PROGRAMS += checkedspecialfactoriesspec1 numericinexactselectionspec1
+checkedspecialfactoriesspec1_SOURCES = checkedspecialfactoriesspec1.cc
+checkedspecialfactoriesspec1_LDADD = $(fpu1_LDADD)
+numericinexactselectionspec1_SOURCES = numericinexactselectionspec1.cc
+numericinexactselectionspec1_LDADD = $(fpu1_LDADD)
