@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001035 Checks retention at an exact default stop point. */
 bool
 cc76_widening_retains_next_default_stop_point() {
   Variable x(0);
@@ -50,6 +51,7 @@ cc76_widening_retains_next_default_stop_point() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001035 Checks wrapper agreement at a default threshold. */
 bool
 default_widening_matches_cc76_stop_point_behavior() {
   Variable x(0);
@@ -77,6 +79,7 @@ default_widening_matches_cc76_stop_point_behavior() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001034 Checks unbounded extension when an explicit threshold range is empty. */
 bool
 empty_stop_point_range_drops_unstable_endpoint() {
   typedef TBox::interval_type::boundary_type tbt;
@@ -122,6 +125,7 @@ check_token_result(const Box_Type& actual, const Rational_Box& expected,
     && tokens == expected_tokens;
 }
 
+/*! @verifies PPL-SPEC-001035 Checks one delayed upper escape followed by token exhaustion. */
 bool
 upper_escape_delay_then_widen() {
   const Variable A(0);
@@ -145,6 +149,7 @@ upper_escape_delay_then_widen() {
   return precondition && previous == saved_previous && ok;
 }
 
+/*! @verifies PPL-SPEC-001035 Checks two delayed lower escapes and subsequent widening. */
 bool
 lower_escape_two_token_budget() {
   const Variable A(0);
@@ -170,6 +175,7 @@ lower_escape_two_token_budget() {
   return precondition && previous == saved_previous && ok;
 }
 
+/*! @verifies PPL-SPEC-001035 Checks that simultaneous losses on several axes spend one token. */
 bool
 opposing_axes_share_one_token() {
   const Variable A(0), B(1), C(2);
@@ -199,6 +205,7 @@ opposing_axes_share_one_token() {
   return precondition && previous == saved_previous && ok;
 }
 
+/*! @verifies PPL-SPEC-001035 Checks that exact threshold growth and stable calls preserve tokens. */
 bool
 exact_stop_point_growth_keeps_budget() {
   const Variable A(0), B(1);
@@ -222,6 +229,7 @@ exact_stop_point_growth_keeps_budget() {
   return precondition && previous == saved_previous && ok;
 }
 
+/*! @verifies PPL-SPEC-001035 Checks an ascending join history with delayed precision loss. */
 bool
 stable_iteration_then_join_escape() {
   const Variable A(0);
@@ -253,6 +261,7 @@ stable_iteration_then_join_escape() {
   return first_precondition && next_precondition && ok;
 }
 
+/*! @verifies PPL-SPEC-001035 Checks exact empty-donor and universe calls without token consumption. */
 bool
 empty_donor_and_universe_do_not_spend() {
   const Variable A(0), B(1);

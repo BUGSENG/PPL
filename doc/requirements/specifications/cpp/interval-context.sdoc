@@ -18,8 +18,9 @@ For nonempty intervals with the previous set :math:`Y` contained in the
 receiving current set :math:`X`, ``CC76_widening_assign(y,first,last)``
 shall replace the receiver by an interval containing :math:`X` and
 :math:`Y`. This interface shall use the same boundary/information type for
-both operands. The iterator range shall be finite, readable, sorted in
-nondecreasing numerical order and stable throughout the call; its finite
+both operands. The range shall use readable, multipass bidirectional
+iterators. It shall be finite, sorted in nondecreasing numerical order and
+stable throughout the call; its finite
 threshold values shall be exactly representable by the boundary type.
 Duplicate thresholds and an empty range shall be permitted. The range shall
 not alias endpoint storage changed by the operation.
@@ -69,7 +70,12 @@ RATIONALE: >>>
 A widening needs both an upper-bound property and a finite-stabilization argument under its actual operand order and threshold discipline.
 <<<
 VERIFICATION_CRITERIA: >>>
-Enumerate nested ordinary rational intervals, open/closed endpoints, rays, sorted threshold sets with duplicates, exact threshold hits and exhaustion. Check independent predecessor/successor threshold choices, both inclusions, unchanged source/range and self-aliasing. Exercise ascending recurrences and separately inspect the finite-threshold convergence argument.
+Enumerate nested ordinary rational intervals, open/closed endpoints, rays,
+sorted threshold sets with duplicates, exact threshold hits and exhaustion.
+Check independent predecessor/successor threshold choices, both inclusions,
+unchanged source/range and self-aliasing. Exercise pointer, vector and
+bidirectional-list ranges, ascending recurrences and separately inspect the
+finite-threshold convergence argument.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraHZ08SCP | Section 2 (journal background on PPL widening and convergence).
@@ -77,7 +83,9 @@ CousotC76 | Whole work (original widening framework).
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_templates.hh``;
-``tests/intervalcontextspec1.cc``; ``tests/Box/intervalcontracts1.cc``.
+``tests/intervalcontextspec1.cc``; ``tests/Box/intervalcontracts1.cc``;
+``tests/boxconvergencespec1.cc``; ``tests/boxconvergenceoracle.hh``;
+``tests/boxsetoracle.hh``; ``tests/boxconvergencepublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

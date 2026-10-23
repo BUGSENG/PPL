@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001036 Checks zero-dimensional identity. */
 bool
 zero_dimensional_limited_extrapolation_is_identity() {
   TBox box1(0);
@@ -44,6 +45,7 @@ zero_dimensional_limited_extrapolation_is_identity() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001036 Checks a stable coordinate while other factors widen. */
 bool
 fixed_axis_survives_affine_dimension_growth() {
   Variable A(0);
@@ -75,6 +77,7 @@ fixed_axis_survives_affine_dimension_growth() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001036 Checks default thresholds combined with satisfied limits. */
 bool
 default_stop_point_and_limit_bound_both_axes() {
   Variable x(0);
@@ -113,6 +116,7 @@ default_stop_point_and_limit_bound_both_axes() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001036 Checks a satisfied unary limit on an expanding coordinate. */
 bool
 satisfied_unary_limit_caps_expanding_axis() {
   Variable A(0);
@@ -149,6 +153,7 @@ satisfied_unary_limit_caps_expanding_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001036 Checks identity when the previous operand is empty. */
 bool
 empty_history_ignores_unsatisfied_limits() {
   Variable x(0);
@@ -181,6 +186,7 @@ empty_history_ignores_unsatisfied_limits() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001036 Checks preservation of empty operands. */
 bool
 limited_extrapolation_of_empty_boxes_stays_empty() {
   Variable x(0);
@@ -209,6 +215,7 @@ limited_extrapolation_of_empty_boxes_stays_empty() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001036 Checks dimension rejection. */
 bool
 reject_limited_extrapolation_between_different_dimensions() {
   Variable y(1);
@@ -235,6 +242,7 @@ reject_limited_extrapolation_between_different_dimensions() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001036 Checks rejection of an oversized limiting system. */
 bool
 reject_limit_system_outside_space() {
   Variable x(0);

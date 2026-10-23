@@ -1366,10 +1366,13 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001039
   */
   void time_elapse_assign(const Box& y);
 
-  //! Assigns to \p *this its topological closure.
+  /*! \brief Assigns to \p *this its topological closure.
+    @satisfies PPL-SPEC-001038
+  */
   void topological_closure_assign();
 
   /*! \brief
@@ -1430,6 +1433,7 @@ public:
     \note
     Currently there is no optimality guarantee, not even if
     \p complexity is <CODE>ANY_COMPLEXITY</CODE>.
+    @satisfies PPL-SPEC-001040
   */
   void drop_some_non_integer_points(Complexity_Class complexity
                                     = ANY_COMPLEXITY);
@@ -1448,6 +1452,7 @@ public:
     \note
     Currently there is no optimality guarantee, not even if
     \p complexity is <CODE>ANY_COMPLEXITY</CODE>.
+    @satisfies PPL-SPEC-001040
   */
   void drop_some_non_integer_points(const Variables_Set& vars,
                                     Complexity_Class complexity
@@ -1467,6 +1472,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001035
   */
   template <typename T>
   typename Enable_If<Is_Same<T, Box>::value
@@ -1489,6 +1495,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001034
   */
   template <typename T, typename Iterator>
   typename Enable_If<Is_Same<T, Box>::value
@@ -1497,7 +1504,9 @@ public:
   CC76_widening_assign(const T& y,
                        Iterator first, Iterator last);
 
-  //! Same as CC76_widening_assign(y, tp).
+  /*! Same as CC76_widening_assign(y, tp).
+      @satisfies PPL-SPEC-001035
+  */
   void widening_assign(const Box& y, unsigned* tp = nullptr);
 
   /*! \brief
@@ -1519,6 +1528,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this, \p y and \p cs are dimension-incompatible or
     if \p cs contains a strict inequality.
+    @satisfies PPL-SPEC-001036
   */
   void limited_CC76_extrapolation_assign(const Box& y,
                                          const Constraint_System& cs,
@@ -1546,6 +1556,7 @@ public:
     (in the <EM>decreasing</EM> iteration sequence). Hence, the call
     <CODE>x.CC76_narrowing_assign(y)</CODE> will assign to \p x
     the result of the computation \f$\mathtt{y} \Delta \mathtt{x}\f$.
+    @satisfies PPL-SPEC-001037
   */
   template <typename T>
   typename Enable_If<Is_Same<T, Box>::value

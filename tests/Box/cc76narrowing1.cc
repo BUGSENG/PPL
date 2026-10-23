@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 narrowing_replaces_finite_endpoints_from_larger_operand() {
   Variable x(0);
@@ -58,6 +59,7 @@ narrowing_replaces_finite_endpoints_from_larger_operand() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 narrowing_keeps_unbounded_operand_coordinates() {
   Variable x(0);
@@ -91,6 +93,7 @@ narrowing_keeps_unbounded_operand_coordinates() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 narrowing_preserves_hidden_empty_receiver() {
   Variable x(0);
@@ -120,6 +123,7 @@ narrowing_preserves_hidden_empty_receiver() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 narrowing_of_two_inconsistent_shapes_is_empty() {
   Variable x(0);
@@ -150,6 +154,7 @@ narrowing_of_two_inconsistent_shapes_is_empty() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 narrowing_zero_dimensional_empty_receiver() {
   TBox box1;
@@ -168,6 +173,7 @@ narrowing_zero_dimensional_empty_receiver() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 reject_narrowing_between_different_dimensions() {
   Variable y(1);
@@ -319,31 +325,37 @@ stable_narrowing_history(Stable_Narrowing_Model model) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 identical_finite_narrowing_endpoints_preserve_the_entire_box() {
   return stable_narrowing_history(NARROW_IDENTICAL_FINITE);
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 narrowing_restores_a_finite_upper_endpoint_beside_a_stable_lower() {
   return stable_narrowing_history(NARROW_STABLE_LOWER);
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 narrowing_restores_a_finite_lower_endpoint_beside_a_stable_upper() {
   return stable_narrowing_history(NARROW_STABLE_UPPER);
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 infinite_previous_endpoints_keep_the_stronger_current_halfline() {
   return stable_narrowing_history(NARROW_PREVIOUS_INFINITE);
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 narrowing_preserves_shared_open_endpoints_at_stable_values() {
   return stable_narrowing_history(NARROW_SHARED_OPEN_ENDPOINTS);
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 self_aliased_finite_narrowing_is_idempotent() {
   return stable_narrowing_history(NARROW_SELF_ALIAS);
@@ -487,41 +499,49 @@ complete_narrowing_history(Complete_Narrowing_Model model) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 finite_previous_open_upper_bound_is_restored_as_open() {
   return complete_narrowing_history(COMPLETE_OPEN_UPPER);
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 finite_previous_open_lower_bound_is_restored_as_open() {
   return complete_narrowing_history(COMPLETE_OPEN_LOWER);
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 both_previous_open_bounds_survive_signed_rational_frames() {
   return complete_narrowing_history(COMPLETE_OPEN_BOTH);
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 previous_closed_bounds_replace_receiver_openness_when_values_change() {
   return complete_narrowing_history(COMPLETE_CLOSED_PREVIOUS);
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 numerically_equal_previous_closed_bounds_replace_receiver_openness() {
   return complete_narrowing_history(COMPLETE_EQUAL_NUMERIC_VALUES);
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 mixed_infinite_previous_endpoints_keep_only_the_current_finite_bound() {
   return complete_narrowing_history(COMPLETE_MIXED_INFINITIES);
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 self_aliased_complete_boundary_narrowing_preserves_all_properties() {
   return complete_narrowing_history(COMPLETE_SELF_ALIAS);
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 complete_boundary_narrowing_preserves_empty_and_zero_dimensional_sets() {
   for (dimension_type dimension : {0U, 1U, 3U}) {
@@ -540,6 +560,7 @@ complete_boundary_narrowing_preserves_empty_and_zero_dimensional_sets() {
   return point.OK() && !point.is_empty() && point.space_dimension() == 0;
 }
 
+/*! @verifies PPL-SPEC-001037 */
 bool
 complete_boundary_selection_stabilizes_a_monotone_decreasing_iteration() {
   const Variable A(0);

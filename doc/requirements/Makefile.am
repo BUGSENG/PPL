@@ -152,6 +152,8 @@ specifications/cpp/owning-floating-expressions.sdoc \
 specifications/cpp/floating-format-errors.sdoc \
 specifications/cpp/box-affine-transfers.sdoc \
 specifications/cpp/box-representations-and-queries.sdoc \
+specifications/cpp/box-convergence.sdoc \
+specifications/cpp/box-normalization-and-time.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

@@ -380,7 +380,8 @@ EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
   $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc coefficient3.cc \
   linearexpressionpublic1.cc constraintpublic1.cc congruencepublic1.cc \
   generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc thresholdwatcherpublic1.cc watchdogpublic1.cc \
-  linearformpublic1.cc boxpublic1.cc expressionpublic1.cc ownedexpressionpublic1.cc boxaffinepublic1.cc boxqueriespublic1.cc
+  linearformpublic1.cc boxpublic1.cc expressionpublic1.cc ownedexpressionpublic1.cc boxaffinepublic1.cc boxqueriespublic1.cc \
+  boxconvergencepublic1.cc boxnormalizationpublic1.cc
 
 if BUILD_CXX_INTERFACE
 
@@ -407,7 +408,9 @@ installcheck-local:
 	    thresholdwatcher thresholdwatcher-manual watchdog watchdog-manual \
 	    linearform linearform-manual box box-manual expression expression-manual \
 	    ownedexpression ownedexpression-manual \
-	    boxaffine boxaffine-manual boxqueries boxqueries-manual; do \
+	    boxaffine boxaffine-manual boxqueries boxqueries-manual \
+	    boxconvergence boxconvergence-manual \
+	    boxnormalization boxnormalization-manual; do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
@@ -453,6 +456,12 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    boxqueries) ppl_client_source=boxqueriespublic1.cc ;; \
 	    boxqueries-manual) ppl_client_source=boxqueriespublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    boxconvergence) ppl_client_source=boxconvergencepublic1.cc ;; \
+	    boxconvergence-manual) ppl_client_source=boxconvergencepublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    boxnormalization) ppl_client_source=boxnormalizationpublic1.cc ;; \
+	    boxnormalization-manual) ppl_client_source=boxnormalizationpublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    coordinates) ppl_client_source=coordinates1.cc ;; \
 	    coordinates-manual) ppl_client_source=coordinates1.cc; \
@@ -1020,3 +1029,12 @@ boxaffinetransfersspec1_LDADD = $(float1_LDADD)
 boxqueriesspec1_SOURCES = boxqueriesspec1.cc boxqueryoracle.hh \
   boxrefinementoracle.hh boxallocationfixture.hh
 boxqueriesspec1_LDADD = $(float1_LDADD)
+
+TESTS += boxconvergencespec1 boxnormalizationandtimespec1
+check_PROGRAMS += boxconvergencespec1 boxnormalizationandtimespec1
+boxconvergencespec1_SOURCES = boxconvergencespec1.cc boxconvergenceoracle.hh \
+  boxsetoracle.hh
+boxconvergencespec1_LDADD = $(float1_LDADD)
+boxnormalizationandtimespec1_SOURCES = boxnormalizationandtimespec1.cc \
+  boxnormalizationoracle.hh boxqueryoracle.hh boxrefinementoracle.hh
+boxnormalizationandtimespec1_LDADD = $(float1_LDADD)

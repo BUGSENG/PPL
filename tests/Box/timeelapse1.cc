@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001039 */
 bool
 empty_state_or_rate_box_makes_time_elapse_empty() {
   TBox box1(2, EMPTY);
@@ -49,6 +50,7 @@ empty_state_or_rate_box_makes_time_elapse_empty() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001039 */
 bool
 nonnegative_rates_preserve_nonnegative_orthant() {
   Variable x(0);
@@ -79,6 +81,7 @@ nonnegative_rates_preserve_nonnegative_orthant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001039 */
 bool
 unconstrained_rate_axis_removes_its_bounds() {
   Variable x(0);
@@ -108,6 +111,7 @@ unconstrained_rate_axis_removes_its_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001039 */
 bool
 rates_of_both_signs_remove_upper_bounds() {
   Variable x(0);
@@ -135,6 +139,7 @@ rates_of_both_signs_remove_upper_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001039 */
 bool
 time_elapse_preserves_hidden_emptiness() {
   Variable x(0);
@@ -169,6 +174,7 @@ time_elapse_preserves_hidden_emptiness() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001039 */
 bool
 reject_dimension_incompatible_rate_box() {
   Variable x(0);
@@ -208,6 +214,7 @@ check_finite_velocity_hull(Box_Type& state, const Box_Type& velocity,
     && represented.contains(time_zero);
 }
 
+/*! @verifies PPL-SPEC-001039 */
 bool
 finite_negative_velocity_with_fixed_frame() {
   const Variable A(0), B(1), C(2);
@@ -229,6 +236,7 @@ finite_negative_velocity_with_fixed_frame() {
   return check_finite_velocity_hull(state, velocity, hull);
 }
 
+/*! @verifies PPL-SPEC-001039 */
 bool
 finite_dyadic_positive_velocity() {
   const Variable A(0), B(1);
@@ -245,6 +253,7 @@ finite_dyadic_positive_velocity() {
   return check_finite_velocity_hull(state, velocity, hull);
 }
 
+/*! @verifies PPL-SPEC-001039 */
 bool
 zero_velocity_preserves_open_dyadic_frame() {
   const Variable A(0), B(1);
@@ -263,6 +272,7 @@ zero_velocity_preserves_open_dyadic_frame() {
   return check_finite_velocity_hull(state, velocity, hull);
 }
 
+/*! @verifies PPL-SPEC-001039 */
 bool
 mixed_finite_velocity_signs() {
   const Variable A(0), B(1);
@@ -280,6 +290,7 @@ mixed_finite_velocity_signs() {
   return check_finite_velocity_hull(state, velocity, hull);
 }
 
+/*! @verifies PPL-SPEC-001039 */
 bool
 velocity_touching_zero_preserves_finite_endpoint_policy() {
   const Variable A(0), B(1);
@@ -298,6 +309,7 @@ velocity_touching_zero_preserves_finite_endpoint_policy() {
   return check_finite_velocity_hull(state, velocity, hull);
 }
 
+/*! @verifies PPL-SPEC-001039 */
 bool
 opposing_velocity_history_preserves_unused_coordinates() {
   const Variable A(0), B(1), C(2);
@@ -339,6 +351,7 @@ TBox time_box_literal_frame(bool open_lower,bool open_upper) {
   result.add_constraint(open_upper ? 2*A<5 : 2*A<=5);
   result.add_constraint(B==1);result.add_constraint(C==5);return result;
 }
+/*! @verifies PPL-SPEC-001039 */
 bool unbounded_velocity_tails_preserve_only_the_uncrossable_initial_extreme() {
   const Variable A(0),B(1),C(2);
   for (bool open_lower : {false,true}) for (bool open_upper : {false,true})
@@ -355,6 +368,7 @@ bool unbounded_velocity_tails_preserve_only_the_uncrossable_initial_extreme() {
     }
   return true;
 }
+/*! @verifies PPL-SPEC-001039 */
 bool independent_unbounded_rate_signs_keep_the_fixed_coordinate() {
   const Variable A(0),B(1),C(2);
   for (bool open : {false,true}) {
@@ -371,6 +385,7 @@ bool independent_unbounded_rate_signs_keep_the_fixed_coordinate() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001039 */
 bool unconstrained_velocity_on_one_axis_keeps_the_other_closed_and_open_bounds() {
   const Variable A(0),B(1),C(2);
   for (bool open_lower : {false,true}) for (bool open_upper : {false,true}) {
@@ -384,6 +399,7 @@ bool unconstrained_velocity_on_one_axis_keeps_the_other_closed_and_open_bounds()
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001039 */
 bool box_time_elapse_zero_dimension_empty_products_and_rejections_follow_literal_sets() {
   for (Degenerate_Element left : {EMPTY,UNIVERSE}) for (Degenerate_Element right : {EMPTY,UNIVERSE}) {
     TBox input(0,left);const TBox velocity(0,right);input.time_elapse_assign(velocity);

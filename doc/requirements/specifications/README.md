@@ -1576,6 +1576,27 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001032 | Affine boundedness, extrema and witnesses on boxes |
 | PPL-SPEC-001033 | Detection of constant affine values and zero frequency |
 
+## C++ box widening, limiting constraints and narrowing
+
+[C++ box widening, limiting constraints and narrowing](cpp/box-convergence.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001034 | Threshold box widening and finite stabilization |
+| PPL-SPEC-001035 | Default box widening and precision-sensitive delay tokens |
+| PPL-SPEC-001036 | Box extrapolation with selected limiting constraints |
+| PPL-SPEC-001037 | Box narrowing with complete previous-boundary retention |
+
+## C++ box closure, time progression and integer-point normalization
+
+[C++ box closure, time progression and integer-point normalization](cpp/box-normalization-and-time.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001038 | Exact topological closure of boxes |
+| PPL-SPEC-001039 | Least box enclosure of nonnegative real-time progression |
+| PPL-SPEC-001040 | Selected-coordinate integer-point normalization of boxes |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

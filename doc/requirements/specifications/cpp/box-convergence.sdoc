@@ -1,0 +1,412 @@
+[DOCUMENT]
+TITLE: C++ box widening, limiting constraints and narrowing
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001034
+TITLE: Threshold box widening and finite stabilization
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For compatible boxes of one fixed interval profile, let :math:`Y` be the
+argument's entry value and :math:`X` the receiver's entry value, with
+:math:`Y\subseteq X`. The iterator overload of ``CC76_widening_assign`` shall
+apply the threshold interval rule of [LINK: PPL-SPEC-000721] independently to
+every coordinate. It shall contain both input sets. An empty argument shall
+leave the receiver's represented set unchanged. Empty and universe in zero
+dimensions shall retain their distinct meanings. Self-aliasing shall preserve
+the represented set.
+
+For nonempty operands, a finite lower boundary moving numerically down from
+the previous factor shall move to the greatest threshold not above the current
+boundary, or become unbounded when no such threshold exists. A finite upper
+boundary moving numerically up shall move to the least threshold not below it,
+or become unbounded when no such threshold exists. Exact threshold hits, other
+finite boundaries and already unbounded boundaries shall retain the current
+factor's boundary. A finite threshold replacement shall retain the current
+endpoint's openness.
+
+The range shall use readable, multipass bidirectional iterators. It shall be
+finite, sorted in nondecreasing numerical order and stable throughout the
+call, with finite thresholds exactly representable in the boundary type. Empty
+ranges and duplicate values shall be admitted. The range shall not alias
+storage modified by the call. The numerical and policy conditions of
+[LINK: PPL-SPEC-000721] shall apply.
+
+For a fixed dimension, interval policy and finite threshold range, the
+ascending recurrence shall first enclose the preceding widened result and the
+next input, then widen that enclosure against the preceding widened result.
+This recurrence shall stabilize after finitely many changes: each coordinate
+has only finitely many threshold/carrier boundaries to visit, and endpoint
+membership can weaken only finitely often. All comparisons and assignments
+shall satisfy the selected arithmetic profile's prerequisites.
+
+Unequal box dimensions shall throw ``std::invalid_argument`` before receiver
+modification, including empty and zero-dimensional cases. Containment of the
+previous argument in the current receiver shall remain a caller precondition.
+The box validity, lifetime, synchronization and numerical prerequisites of
+[LINK: PPL-SPEC-000951] shall apply. A distinct argument and the threshold
+range shall retain their values. The enabled overload shall require the exact
+same ``Box<ITV>`` type and an interval type derived from ``Interval_Base``.
+Resource or numerical failures shall retain their underlying operation's
+guarantees; whole-operation rollback shall not be promised.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   template <typename T, typename Iterator>
+   typename Enable_If<Is_Same<T, Box>::value
+     && Is_Same_Or_Derived<Interval_Base, ITV>::value, void>::type
+   CC76_widening_assign(const T& y, Iterator first, Iterator last);
+<<<
+RATIONALE: >>>
+A Cartesian widening needs a sound coordinate rule and a finite endpoint
+progression under its actual operand order.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently enumerate nested products with strict/closed endpoints, rays,
+zero-dimensional values and classified/lazy emptiness. Compute
+predecessor/successor thresholds from mathematical sets, including exact hits,
+duplicate thresholds and empty ranges. Exercise pointer, vector and
+bidirectional-list iterators, self-aliasing, unchanged inputs and ranges,
+dimensional rejection and ascending recurrences. Inspect the finite-coordinate
+convergence argument separately from sample iterations.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ08SCP | Section 2, Widening (PDF page index 4, zero-based).
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/Interval_defs.hh``; ``src/Interval_templates.hh``;
+``tests/boxconvergencespec1.cc``; ``tests/boxconvergenceoracle.hh``;
+``tests/boxsetoracle.hh``; ``tests/boxconvergencepublic1.cc``;
+``tests/Box/cc76widening.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000024
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001035
+TITLE: Default box widening and precision-sensitive delay tokens
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``CC76_widening_assign(y,tp)`` shall use the threshold rule of
+[LINK: PPL-SPEC-001034] with the fixed ordered values :math:`-2,-1,0,1,2`. The
+selected boundary type shall represent those values exactly.
+``widening_assign(y,tp)`` shall have the same behavior. Receiver and argument
+shall have the same dimension, and the argument's entry set shall be contained
+in the receiver's entry set.
+
+With a null token pointer or a zero counter, the receiver shall become the
+default threshold-widened value. With a positive counter, the receiver's
+represented set shall remain its entry set. The counter shall decrease by
+exactly one if the corresponding undelayed widening would strictly enlarge
+that set; otherwise it shall retain its value. Tokens shall not be consumed
+merely because the operation was called. The counter shall be a live,
+separately owned writable ``unsigned`` object, with access synchronized
+against other users.
+
+A fixed finite initial token budget, without replenishment during the
+ascending recurrence, shall preserve the finite-stabilization guarantee of
+[LINK: PPL-SPEC-001034]. Each delayed precision loss can consume at most one
+available token; after exhaustion the ordinary widening shall apply. Calls
+whose undelayed result is exact shall not require a token.
+
+Both entry sets, dimension checking, enabled interval type, source
+preservation, self-aliasing and exceptional-operation conditions shall follow
+[LINK: PPL-SPEC-001034]. Dimension mismatch shall be rejected before changing
+the receiver or counter. The result shall not depend on sharing default
+stop-point objects across callers. Underlying resource or numerical exceptions
+shall not imply a transaction over receiver and counter.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   template <typename T>
+   typename Enable_If<Is_Same<T, Box>::value
+     && Is_Same_Or_Derived<Interval_Base, ITV>::value, void>::type
+   CC76_widening_assign(const T& y, unsigned* tp = nullptr);
+
+   void widening_assign(const Box& y, unsigned* tp = nullptr);
+<<<
+RATIONALE: >>>
+A delay budget should preserve precision when widening would lose it, while
+keeping the number of postponed losses finite.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare the default overload and wrapper with an independent five-threshold
+model. Check null, zero, one and larger budgets; exact versus strictly
+enlarging results; repeated calls; empty and zero-dimensional cases;
+self-aliasing and source preservation. Verify counter changes and ascending
+histories through budget exhaustion, including arbitrarily many exact calls.
+Check mismatch rejection before counter replacement.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHRZ05SCP | Section 7, widening with tokens (PDF page index 29, zero-based).
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/Interval_defs.hh``; ``src/Interval_templates.hh``;
+``tests/boxconvergencespec1.cc``; ``tests/boxconvergenceoracle.hh``;
+``tests/boxsetoracle.hh``; ``tests/boxconvergencepublic1.cc``;
+``tests/Box/cc76widening.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000024
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001036
+TITLE: Box extrapolation with selected limiting constraints
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``limited_CC76_extrapolation_assign(y,cs,tp)`` shall require the previous
+argument's entry set :math:`Y` to be contained in the receiver's entry set
+:math:`X`. The boxes shall have equal ambient dimensions, and the constraint
+system's dimension shall not exceed them. Strict inequalities in the supplied
+system shall throw ``std::invalid_argument``, including on empty or
+zero-dimensional operands. Dimension and strictness errors shall be rejected
+before receiver or token modification.
+
+For nonempty positive-dimensional inputs, limiting constraints shall be
+selected from the entry receiver. A nontrivial constraint concerning only one
+coordinate shall be selected exactly when every point of :math:`X` satisfies
+it. Constant constraints and constraints involving multiple coordinates shall
+be ignored. Redundant or differently scaled rows shall not change the
+mathematical selection rule.
+
+Let :math:`L` be the least box of the selected profile enclosing the
+conjunction of the selected coordinate constraints. Let :math:`W` be the
+result of the default delayed widening specified by [LINK: PPL-SPEC-001035],
+computed from the entry operands and counter. The result shall denote
+:math:`W\cap L`, under the same-profile intersection contract of
+[LINK: PPL-SPEC-000976]. It shall contain :math:`X` and :math:`Y` and be
+contained in :math:`W`. Under exact rational endpoint arithmetic, the selected
+constraints shall hold exactly. Under outward endpoint conversion, their box
+representation shall follow [LINK: PPL-SPEC-001016]; original bounds need not
+all remain exact after that conversion.
+
+An empty previous argument, empty receiver or zero-dimensional receiver shall
+retain the current represented set and leave the counter unchanged. A distinct
+box argument and the supplied constraint system shall retain their values.
+Self-aliasing of the box operands shall be admitted.
+
+With a fixed finite limiting system, fixed profile and dimension, exact
+admitted comparisons/conversions and a finite token budget without
+replenishment, the prescribed ascending recurrence shall stabilize. Selected
+bounds can only be lost as the receiver grows; each coordinate can visit only
+the finite threshold/limiting boundary set and its unbounded extents.
+Arbitrarily changing limiting systems shall have no general finite-convergence
+guarantee.
+
+The validity, lifetime, synchronization, numeric and enabled interval-type
+prerequisites of [LINK: PPL-SPEC-001035] shall apply. Constraint descriptors
+and diagnostic reporting shall retain the initialized-context prerequisites of
+[LINK: PPL-SPEC-000031] and [LINK: PPL-SPEC-000033]. Numerical and resource
+exceptions may propagate without whole-operation rollback.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void limited_CC76_extrapolation_assign(const Box& y,
+     const Constraint_System& cs, unsigned* tp = nullptr);
+<<<
+RATIONALE: >>>
+A fixed set of satisfied coordinate limits can recover precision discarded by
+widening while preserving both input sets.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently select satisfied unary constraints from exact entry products,
+construct their coordinate enclosure and intersect it with the independently
+modeled delayed widening. Include equalities, scaled rows, ignored
+relational/constant constraints, violated limits, repeated limits, inexact
+endpoint conversions and token changes. Check fixed-limit ascending
+recurrences and the finite candidate-bound argument. Check input preservation,
+aliasing, classified/lazy empty states, zero dimensions and rejection of
+dimension or strictness errors before mutation.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHRZ05SCP | Section 7, fixed finite limiting constraints and convergence caveat (PDF page index 30, zero-based).
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/Interval_defs.hh``; ``src/Interval_templates.hh``;
+``tests/boxconvergencespec1.cc``; ``tests/boxconvergenceoracle.hh``;
+``tests/boxsetoracle.hh``; ``tests/boxconvergencepublic1.cc``;
+``tests/Box/limitedcc76extrapolation1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000024
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001037
+TITLE: Box narrowing with complete previous-boundary retention
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For equal-dimensional boxes, let :math:`X` be the receiver's entry set and
+:math:`Y` the previous argument's entry set, with :math:`X\subseteq Y`.
+``CC76_narrowing_assign(y)`` shall replace the receiver by a box :math:`Z`
+with :math:`X\subseteq Z\subseteq Y`.
+
+For nonempty positive-dimensional inputs, each finite previous lower boundary
+shall be retained in the result, including its exact value and openness. A
+previous unbounded lower boundary shall leave the current lower boundary
+unchanged. The corresponding rule shall apply to upper boundaries. Where both
+current and previous boundaries are finite, the complete previous boundary
+shall be retained; endpoint membership shall not be copied from the current
+factor when it differs from that previous boundary.
+
+An empty current set shall remain empty. If the previous set is empty, the
+containment precondition makes the current set empty as well. Zero-dimensional
+values shall retain their represented set. A distinct argument shall retain
+its set and dimension. Self-aliasing shall preserve the receiver's represented
+set.
+
+For a fixed dimension and interval policy, a descending recurrence shall
+supply a current set contained in the preceding narrowed result and narrow it
+against that preceding result. This recurrence shall stabilize after finitely
+many changes: a previous finite boundary remains fixed, and a previous
+unbounded boundary can become finite at most once. Reaching the empty set
+shall terminate further set changes. The selected endpoint comparisons and
+assignments shall meet their numerical prerequisites.
+
+Dimension mismatch shall throw ``std::invalid_argument`` before receiver
+modification, including empty and zero-dimensional cases. Nesting shall remain
+a caller precondition. The enabled overload shall require the exact same
+``Box<ITV>`` type and an interval type derived from ``Interval_Base``. The
+validity, lifetime, synchronization and numerical conditions of
+[LINK: PPL-SPEC-000951] shall apply. Diagnostic reporting shall retain its
+initialized-context prerequisites. Numerical or resource exceptions shall
+follow the underlying operation's guarantees without a general rollback
+promise.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   template <typename T>
+   typename Enable_If<Is_Same<T, Box>::value
+     && Is_Same_Or_Derived<Interval_Base, ITV>::value, void>::type
+   CC76_narrowing_assign(const T& y);
+<<<
+RATIONALE: >>>
+Recovering a finite bound from a previously unbounded approximation must
+preserve the complete boundary of every already finite previous constraint.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently choose complete boundary descriptors from nested rational
+products. Cover every open/closed equality case, strict and unequal finite
+endpoints, all combinations of unbounded sides, singleton factors, empty/lazy
+states, zero dimensions and self-aliasing. Check both inclusions, source
+preservation, dimension rejection before mutation, descending histories and
+finite-boundary stabilization. Reuse the open-endpoint regression histories as
+well as fresh independently enumerated cases.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/Interval_defs.hh``; ``src/Interval_templates.hh``;
+``tests/boxconvergencespec1.cc``; ``tests/boxconvergenceoracle.hh``;
+``tests/boxsetoracle.hh``; ``tests/boxconvergencepublic1.cc``;
+``tests/Box/cc76narrowing1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000445
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
