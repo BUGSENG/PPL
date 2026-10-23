@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-000980 */
 bool
 disjoint_translated_square_needs_one_separating_halfspace() {
   Variable x(0);
@@ -52,6 +53,7 @@ disjoint_translated_square_needs_one_separating_halfspace() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000980 */
 bool
 disjoint_shifted_rectangle_forgets_nonseparating_coordinate() {
   Variable x(0);
@@ -84,6 +86,7 @@ disjoint_shifted_rectangle_forgets_nonseparating_coordinate() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000980 */
 bool
 stronger_interval_context_removes_all_input_bounds() {
   Variable x(0);
@@ -114,6 +117,7 @@ stronger_interval_context_removes_all_input_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000980 */
 bool
 context_removes_implied_rectangle_and_fixed_axis_bounds() {
   Variable i(0);
@@ -149,6 +153,7 @@ context_removes_implied_rectangle_and_fixed_axis_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000980 */
 bool
 context_keeps_only_missing_direction_of_fixed_coordinate() {
   Variable i(0);
@@ -181,6 +186,7 @@ context_keeps_only_missing_direction_of_fixed_coordinate() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000980 */
 bool
 context_removes_shared_fixed_and_lower_bounded_axes() {
   Variable A(0);
@@ -210,6 +216,7 @@ context_removes_shared_fixed_and_lower_bounded_axes() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000980 */
 bool
 empty_zero_dimensional_input_stays_empty_against_universe() {
   TBox box1(0, EMPTY);
@@ -230,6 +237,7 @@ empty_zero_dimensional_input_stays_empty_against_universe() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000980 */
 bool
 universe_input_needs_no_context_constraints() {
   Variable A(0);
@@ -254,6 +262,7 @@ universe_input_needs_no_context_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000980 */
 bool
 weaker_context_removes_only_shared_fixed_coordinate() {
   Variable i(0);
@@ -314,6 +323,7 @@ check_context(const TBox& input, const TBox& context,
     && (!expected || simplified == NNC_Polyhedron(*expected));
 }
 
+/*! @verifies PPL-SPEC-000980 */
 bool
 separator_search_handles_every_coordinate_position() {
   // Every other coordinate overlaps but retains a bound until the
@@ -347,6 +357,7 @@ separator_search_handles_every_coordinate_position() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000980 */
 bool
 degenerate_and_self_alias_contexts_preserve_meet() {
   // Empty and zero-dimensional operands use earlier paths: the index fix
@@ -372,6 +383,7 @@ degenerate_and_self_alias_contexts_preserve_meet() {
   return check_context(context, context, nullptr, true);
 }
 
+/*! @verifies PPL-SPEC-000980 */
 bool
 empty_input_expands_to_maximal_disjoint_halfline() {
   // Enlarge an empty input in a bounded context by retaining only a maximal
@@ -399,6 +411,7 @@ bool context_result_has_the_literal_meet(const TBox& source,const TBox& context,
   return meet==literal && simplified.contains(original) && context==saved_context
     && (maybe_intersects || literal.is_empty()) && actual.OK();
 }
+/*! @verifies PPL-SPEC-000980 */
 bool context_contact_faces_preserve_literal_empty_or_singleton_intersections() {
   for (dimension_type axis : {0U,1U,2U})
     for (bool left_open : {false,true}) for (bool right_open : {false,true}) {
@@ -414,6 +427,7 @@ bool context_contact_faces_preserve_literal_empty_or_singleton_intersections() {
     }
   return true;
 }
+/*! @verifies PPL-SPEC-000980 */
 bool context_strict_overlapping_frames_keep_each_independently_derived_bound() {
   const Variable A(0),B(1),C(2);
   for (bool source_open : {false,true}) for (bool context_open : {false,true}) {
@@ -429,6 +443,7 @@ bool context_strict_overlapping_frames_keep_each_independently_derived_bound() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-000980 */
 bool empty_box_context_simplification_searches_past_free_axes_and_stays_disjoint() {
   for (dimension_type constrained : {0U,1U,2U}) for (bool lower : {false,true})
     for (bool open : {false,true}) {
@@ -442,6 +457,7 @@ bool empty_box_context_simplification_searches_past_free_axes_and_stays_disjoint
     }
   return true;
 }
+/*! @verifies PPL-SPEC-000980 */
 bool context_dimension_rejection_preserves_inputs_and_valid_meet_followups() {
   const Variable A(0);
   for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {

@@ -980,3 +980,14 @@ scalarcomponentsspec1_SOURCES = scalarcomponentsspec1.cc
 scalarcomponentsspec1_LDADD = $(fpu1_LDADD)
 extendedorderingspec1_SOURCES = extendedorderingspec1.cc
 extendedorderingspec1_LDADD = $(fpu1_LDADD)
+
+TESTS += boxsetoperationsspec1
+check_PROGRAMS += boxsetoperationsspec1
+boxsetoperationsspec1_SOURCES = boxsetoperationsspec1.cc boxsetoracle.hh
+boxsetoperationsspec1_LDADD = $(fpu1_LDADD)
+
+TESTS += boxrefinementspec1
+check_PROGRAMS += boxrefinementspec1
+boxrefinementspec1_SOURCES = boxrefinementspec1.cc boxrefinementoracle.hh \
+  boxallocationfixture.hh
+boxrefinementspec1_LDADD = $(float1_LDADD)

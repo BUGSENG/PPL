@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 hull_keeps_only_shared_coordinate_bounds() {
   Variable x1(0);
@@ -57,6 +58,7 @@ hull_keeps_only_shared_coordinate_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 hull_of_unbounded_rectangle_drops_missing_endpoints() {
   Variable x(0);
@@ -88,6 +90,7 @@ hull_of_unbounded_rectangle_drops_missing_endpoints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 hull_with_empty_right_operand_preserves_box() {
   Variable x(0);
@@ -117,6 +120,7 @@ hull_with_empty_right_operand_preserves_box() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 hull_combines_lower_and_upper_coordinate_endpoints() {
   Variable A(0);
@@ -150,6 +154,7 @@ hull_combines_lower_and_upper_coordinate_endpoints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 reject_hull_between_different_dimensions() {
   TBox box1(12);
@@ -170,6 +175,7 @@ reject_hull_between_different_dimensions() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 empty_receiver_hull_copies_nonempty_operand() {
   Variable A(0);
@@ -196,6 +202,7 @@ empty_receiver_hull_copies_nonempty_operand() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 hull_with_universe_removes_finite_bound() {
   Variable x1(0);
@@ -213,6 +220,7 @@ hull_with_universe_removes_finite_bound() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 hull_after_affine_image_ignores_contradictory_operand() {
   Variable A(0);
@@ -321,6 +329,7 @@ hull_endpoint_matrix(const char* xl, const char* xu,
   return true;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 rational_hull_closed_endpoint_extrema() {
   const std::array<mpq_class, 5> cuts{{mpq_class(-3), hull_literal("-1/2"),
@@ -336,30 +345,36 @@ rational_hull_closed_endpoint_extrema() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool rational_hull_tied_open_endpoints() {
   return hull_endpoint_matrix("-3/2", "7/3", "-3/2", "7/3");
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool rational_hull_nested_open_intervals() {
   return hull_endpoint_matrix("-5/2", "9/2", "-1/3", "7/3")
     && hull_endpoint_matrix("-1/3", "7/3", "-5/2", "9/2");
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool rational_hull_overlapping_open_intervals() {
   return hull_endpoint_matrix("-5/2", "7/3", "-1/3", "9/2")
     && hull_endpoint_matrix("-1/3", "9/2", "-5/2", "7/3");
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool rational_hull_disjoint_intervals_fill_the_gap() {
   return hull_endpoint_matrix("-5/2", "-1/3", "7/3", "9/2")
     && hull_endpoint_matrix("7/3", "9/2", "-5/2", "-1/3");
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool rational_hull_meeting_open_intervals() {
   return hull_endpoint_matrix("-5/2", "7/3", "7/3", "9/2")
     && hull_endpoint_matrix("7/3", "9/2", "-5/2", "7/3");
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 rational_hull_two_scalar_sources() {
   const std::array<mpq_class, 5> values{{mpq_class(-7), hull_literal("-1/3"),
@@ -401,10 +416,12 @@ hull_scalar_interval_check(bool scalar_first) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool rational_hull_scalar_interval_operand_orders() {
   return hull_scalar_interval_check(true) && hull_scalar_interval_check(false);
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 rational_hull_empty_identities() {
   const Rational_Hull empty(EMPTY);
@@ -423,6 +440,7 @@ rational_hull_empty_identities() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 rational_hull_lower_unbounded_sources() {
   for (bool xo : {false, true}) {
@@ -451,6 +469,7 @@ rational_hull_lower_unbounded_sources() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 rational_hull_upper_unbounded_sources() {
   for (bool xo : {false, true}) {
@@ -479,6 +498,7 @@ rational_hull_upper_unbounded_sources() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 rational_hull_universe_absorption() {
   const mpq_class left_end(-3), right_start(7);
@@ -499,6 +519,7 @@ rational_hull_universe_absorption() {
     && right.lower() == right_start;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 rational_hull_overwrites_unrelated_destination_states() {
   for (unsigned seed = 0; seed != 5; ++seed)
@@ -511,6 +532,7 @@ rational_hull_overwrites_unrelated_destination_states() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 rational_hull_retains_owned_results_after_donor_changes() {
   Rational_Hull result(UNIVERSE);
@@ -529,6 +551,7 @@ rational_hull_retains_owned_results_after_donor_changes() {
   return hull_matches(result, lower, upper, true, true);
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 rational_hull_three_source_associativity() {
   for (unsigned flags = 0; flags != 64; ++flags) {
@@ -552,6 +575,7 @@ rational_hull_three_source_associativity() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool
 rational_hull_large_bounds_and_owned_memory() {
   mpz_class power(1);
@@ -719,6 +743,7 @@ bool difference_distinct_source_case(const Difference_Interval_Model& x_model,
   return true;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool rational_difference_retains_both_surviving_outer_endpoints() {
   for (unsigned seed = 0; seed != 4; ++seed)
     if (!difference_distinct_source_case<Rational_Hull>(
@@ -727,6 +752,7 @@ bool rational_difference_retains_both_surviving_outer_endpoints() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool rational_difference_atom_partition_matches_finite_endpoint_matrix() {
   const std::array<int, 3> cuts{{-2, 0, 2}};
   for (std::size_t a = 0; a != cuts.size(); ++a)
@@ -743,6 +769,7 @@ bool rational_difference_atom_partition_matches_finite_endpoint_matrix() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool rational_difference_clipped_faces_complement_endpoint_attainment() {
   for (unsigned flags = 0; flags != 16; ++flags) {
     const auto x = difference_finite_model(-2, 4, (flags & 1U) != 0,
@@ -756,6 +783,7 @@ bool rational_difference_clipped_faces_complement_endpoint_attainment() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool rational_difference_interior_holes_keep_original_open_extrema() {
   for (unsigned flags = 0; flags != 16; ++flags) {
     const auto x = difference_finite_model(-3, 5, (flags & 1U) != 0,
@@ -770,6 +798,7 @@ bool rational_difference_interior_holes_keep_original_open_extrema() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool rational_difference_empty_disjoint_and_covering_records_replace_destination() {
   const auto empty = difference_finite_model(1, 0);
   const auto x = difference_finite_model(-2, 4, true, false);
@@ -801,6 +830,7 @@ std::array<Difference_Interval_Model, 7> difference_unbounded_models() {
            difference_finite_model(-1, 1), difference_finite_model(1, 0)}};
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool rational_difference_unbounded_atoms_keep_infinity_and_open_cut_metadata() {
   const auto models = difference_unbounded_models();
   for (const auto& x : models)
@@ -811,6 +841,7 @@ bool rational_difference_unbounded_atoms_keep_infinity_and_open_cut_metadata() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool rational_difference_scalar_and_interval_sources_use_literal_sets() {
   const auto interval_model = difference_finite_model(-2, 2);
   const Rational_Hull interval = difference_model_interval<Rational_Hull>(interval_model);
@@ -827,6 +858,7 @@ bool rational_difference_scalar_and_interval_sources_use_literal_sets() {
   return difference_matches_model(interval, interval_model);
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool rational_difference_large_output_owns_required_bound_storage() {
   mpz_class magnitude(1);
   magnitude <<= 512;
@@ -849,6 +881,7 @@ bool rational_difference_large_output_owns_required_bound_storage() {
   return difference_matches_model(sibling, x_model);
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool stock_difference_exact_dyadic_policies_preserve_literal_finite_hulls() {
   for (unsigned flags = 0; flags != 16; ++flags) {
     const auto x = difference_finite_model(-2, 4, (flags & 1U) != 0,
@@ -873,6 +906,7 @@ bool stock_difference_exact_dyadic_policies_preserve_literal_finite_hulls() {
     && difference_distinct_source_case<BOX_INSTANCE>(x, lower_clip, 3);
 }
 
+/*! @verifies PPL-SPEC-000977 */
 bool stock_difference_unbounded_policies_retain_complementary_faces() {
   const auto models = difference_unbounded_models();
   for (const auto& x : models)

@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-000973 */
 bool
 zero_dimensional_universe_saturates_false_strict_zero_constraint() {
   // The zero-dim universe BDS.
@@ -40,6 +41,7 @@ zero_dimensional_universe_saturates_false_strict_zero_constraint() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000973 */
 bool
 zero_dimensional_universe_is_disjoint_from_false_strict_constant() {
   // The zero-dim universe box.
@@ -55,6 +57,7 @@ zero_dimensional_universe_is_disjoint_from_false_strict_constant() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000973 */
 bool
 zero_dimensional_universe_implies_true_strict_constant() {
   // The zero-dim universe box.
@@ -70,6 +73,7 @@ zero_dimensional_universe_implies_true_strict_constant() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000973 */
 bool
 hidden_empty_shape_has_all_strict_constraint_flags() {
   // An empty box.
@@ -91,6 +95,7 @@ hidden_empty_shape_has_all_strict_constraint_flags() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000973 */
 bool
 boundary_hyperplane_saturates_excluded_strict_halfspace() {
   Variable A(0);
@@ -110,6 +115,7 @@ boundary_hyperplane_saturates_excluded_strict_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000973 */
 bool
 separated_equality_is_disjoint_from_strict_halfspace() {
   Variable A(0);
@@ -128,6 +134,7 @@ separated_equality_is_disjoint_from_strict_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000973 */
 bool
 upper_bounded_axis_crosses_strict_lower_halfspace() {
   Variable A(0);
@@ -148,6 +155,7 @@ upper_bounded_axis_crosses_strict_lower_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000973 */
 bool
 lower_bounded_region_crosses_stricter_relation() {
   Variable A(0);
@@ -170,6 +178,7 @@ lower_bounded_region_crosses_stricter_relation() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000973 */
 bool
 positive_axis_bound_implies_strict_halfspace() {
   Variable A(0);
@@ -192,6 +201,7 @@ positive_axis_bound_implies_strict_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000973 */
 bool
 negative_axis_bound_excludes_positive_strict_relation() {
   Variable A(0);
@@ -214,6 +224,7 @@ negative_axis_bound_excludes_positive_strict_relation() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000973 */
 bool
 nonempty_shape_saturates_constant_nonstrict_equality() {
   Variable A(0);
@@ -233,6 +244,7 @@ nonempty_shape_saturates_constant_nonstrict_equality() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000973 */
 bool
 nonempty_shape_saturates_false_strict_constant() {
   Variable A(0);
@@ -254,6 +266,7 @@ nonempty_shape_saturates_false_strict_constant() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000973 */
 bool
 nonempty_shape_saturates_constant_equality() {
   Variable A(0);
@@ -277,6 +290,7 @@ nonempty_shape_saturates_constant_equality() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000975 */
 bool
 points_on_wrong_sides_of_fixed_relation_are_not_subsumed() {
   Variable A(0);
@@ -298,6 +312,7 @@ points_on_wrong_sides_of_fixed_relation_are_not_subsumed() {
   return rel1 == known_result && rel2 == known_result;
 }
 
+/*! @verifies PPL-SPEC-000975 */
 bool
 negative_ray_is_not_subsumed_by_nonnegative_halfspace() {
   Variable A(0);
@@ -316,6 +331,7 @@ negative_ray_is_not_subsumed_by_nonnegative_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000975 */
 bool
 axis_line_is_not_subsumed_by_nonnegative_halfspace() {
   Variable A(0);
@@ -334,6 +350,7 @@ axis_line_is_not_subsumed_by_nonnegative_halfspace() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000975 */
 bool
 external_closure_point_is_not_subsumed_by_origin() {
   Variable A(0);
@@ -354,6 +371,7 @@ external_closure_point_is_not_subsumed_by_origin() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000975 */
 bool
 diagonal_ray_violates_fixed_coordinate() {
   Variable A(0);
@@ -374,6 +392,7 @@ diagonal_ray_violates_fixed_coordinate() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000975 */
 bool
 external_point_violates_equality_hyperplane() {
   // The system of constraints of the box contains only
@@ -394,6 +413,7 @@ external_point_violates_equality_hyperplane() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000973 */
 bool
 strict_relation_checks_nonfirst_coordinate() {
   // The relation is on a variable (B) other than the first.
@@ -470,6 +490,7 @@ check_literal_generator_box(dimension_type dim,
 }
 
 // Closed dyadic corners include points; rational points beyond them do not.
+/*! @verifies PPL-SPEC-000973 */
 bool
 closed_dyadic_corner_generators() {
   const Variable A(0), B(1);
@@ -484,6 +505,7 @@ closed_dyadic_corner_generators() {
 }
 
 // Open faces exclude their points but contain their limiting closure points.
+/*! @verifies PPL-SPEC-000973 */
 bool
 open_faces_point_and_closure_generators() {
   const Variable A(0), B(1);
@@ -499,6 +521,7 @@ open_faces_point_and_closure_generators() {
 }
 
 // A fixed third coordinate must still hold at mixed open and closed corners.
+/*! @verifies PPL-SPEC-000973 */
 bool
 mixed_open_corner_and_singleton_generators() {
   const Variable A(0), B(1), C(2);
@@ -514,6 +537,7 @@ mixed_open_corner_and_singleton_generators() {
 }
 
 // Directions must lead towards the unbounded side in every active coordinate.
+/*! @verifies PPL-SPEC-000973 */
 bool
 opposing_halfline_ray_generators() {
   const Variable A(0), B(1);
@@ -527,6 +551,7 @@ opposing_halfline_ray_generators() {
 }
 
 // Openness does not change recession signs; a singleton forbids motion.
+/*! @verifies PPL-SPEC-000973 */
 bool
 strict_halfline_and_singleton_ray_generators() {
   const Variable A(0), B(1), C(2);
@@ -539,6 +564,7 @@ strict_halfline_and_singleton_ray_generators() {
 }
 
 // A bounded coordinate with zero direction does not obstruct free lineality.
+/*! @verifies PPL-SPEC-000973 */
 bool
 free_coordinate_line_generators() {
   const Variable A(0), B(1), C(2);
@@ -550,6 +576,7 @@ free_coordinate_line_generators() {
 }
 
 // Infinite interval bounds impose no finite cutoff, but the remaining sides do.
+/*! @verifies PPL-SPEC-000973 */
 bool
 unbounded_point_coordinate_generators() {
   const Variable A(0), B(1), C(2);
@@ -563,6 +590,7 @@ unbounded_point_coordinate_generators() {
 }
 
 // Empty sets subsume no generator; R^0 subsumes its point and closure point.
+/*! @verifies PPL-SPEC-000973 */
 bool
 empty_and_zero_dimension_generator_relations() {
   const Variable A(0), B(1);
@@ -587,6 +615,7 @@ empty_and_zero_dimension_generator_relations() {
 
 // A shorter generator is zero in omitted coordinates. The origin is not in
 // the singleton A=1, whether supplied as a point or as a closure point.
+/*! @verifies PPL-SPEC-000975 */
 bool
 short_origin_generator_rejection() {
   const Variable A(0);
@@ -603,6 +632,7 @@ short_origin_generator_rejection() {
 
 // The shorter point has coordinates (1,0,0), excluded by C>=1.
 // Explicitly zero-extending it must leave the answer unchanged.
+/*! @verifies PPL-SPEC-000975 */
 bool
 short_point_constrained_suffix_rejection() {
   const Variable A(0), C(2);
@@ -619,6 +649,7 @@ short_point_constrained_suffix_rejection() {
 }
 
 // Omitted zero coordinates are also admissible on closed singleton faces.
+/*! @verifies PPL-SPEC-000975 */
 bool
 short_generator_closed_zero_suffix_acceptance() {
   const Variable A(0), B(1), C(2);
@@ -650,6 +681,7 @@ short_generator_closed_zero_suffix_acceptance() {
 
 // On an omitted open face at zero, a point is outside but its closure point
 // is a limit. Moving either face beyond zero excludes both generators.
+/*! @verifies PPL-SPEC-000975 */
 bool
 short_generator_open_and_excluded_zero_suffix() {
   const Variable A(0), C(2);

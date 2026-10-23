@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 fixed_axis_with_free_axis_intersects_proper_congruence() {
   Variable A(0);
@@ -42,6 +43,7 @@ fixed_axis_with_free_axis_intersects_proper_congruence() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 closed_square_crosses_equality_congruence() {
   Variable A(0);
@@ -66,6 +68,7 @@ closed_square_crosses_equality_congruence() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 nonnegative_square_excludes_negative_equality_congruence() {
   Variable A(0);
@@ -90,6 +93,7 @@ nonnegative_square_excludes_negative_equality_congruence() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 open_coordinate_excludes_maximal_sum_equality() {
   Variable A(0);
@@ -114,6 +118,7 @@ open_coordinate_excludes_maximal_sum_equality() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 singleton_sum_saturates_periodic_congruence() {
   Variable A(0);
@@ -139,6 +144,7 @@ singleton_sum_saturates_periodic_congruence() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 false_constant_congruence_is_disjoint_from_universe() {
 
@@ -156,6 +162,7 @@ false_constant_congruence_is_disjoint_from_universe() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 empty_box_has_all_congruence_relation_flags() {
   Variable A(0);
@@ -176,6 +183,7 @@ empty_box_has_all_congruence_relation_flags() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 open_fractional_objective_intersects_interior_lattice_value() {
   Variable A(0);
@@ -203,6 +211,7 @@ open_fractional_objective_intersects_interior_lattice_value() {
     && rel == NNC_Polyhedron(box).relation_with(2*B - 3*A %= 1);
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 zero_dimensional_universe_saturates_equality_congruence() {
   // The zero-dim universe box.
@@ -221,6 +230,7 @@ zero_dimensional_universe_saturates_equality_congruence() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 odd_singleton_sum_excludes_even_lattice() {
   Variable A(0);
@@ -242,6 +252,7 @@ odd_singleton_sum_excludes_even_lattice() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 bounded_sum_between_lattice_layers_is_disjoint() {
   Variable A(0);
@@ -265,6 +276,7 @@ bounded_sum_between_lattice_layers_is_disjoint() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 interval_endpoint_touches_shifted_lattice_layer() {
   Variable A(0);
@@ -287,6 +299,7 @@ interval_endpoint_touches_shifted_lattice_layer() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 shifted_lattice_singleton_is_included_and_saturates() {
   Variable A(0);
@@ -309,6 +322,7 @@ shifted_lattice_singleton_is_included_and_saturates() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 negative_weight_objective_lies_between_lattice_layers() {
   Variable A(0);
@@ -331,6 +345,7 @@ negative_weight_objective_lies_between_lattice_layers() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 bounded_sum_touches_positive_residue_layer() {
   Variable A(0);
@@ -353,6 +368,7 @@ bounded_sum_touches_positive_residue_layer() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 large_equivalent_residue_preserves_intersection_relation() {
   Variable A(0);
@@ -375,6 +391,7 @@ large_equivalent_residue_preserves_intersection_relation() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 rational_coordinate_sum_crosses_lattice_layer() {
   Variable A(0);
@@ -399,6 +416,7 @@ rational_coordinate_sum_crosses_lattice_layer() {
 }
 
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 rational_coordinate_sum_misses_widely_spaced_lattice() {
   Variable A(0);
@@ -422,6 +440,7 @@ rational_coordinate_sum_misses_widely_spaced_lattice() {
   return rel == known_result;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 reject_congruence_relation_outside_space() {
   Variable A(0);
@@ -444,6 +463,7 @@ reject_congruence_relation_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 zero_dimensional_empty_box_has_all_congruence_flags() {
   // The zero-dim empty box.
@@ -488,6 +508,7 @@ check_literal_box_congruence_relation(const TBox& box,
     && NNC_Polyhedron(box) == literal;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 unbounded_box_affine_images_meet_every_proper_residue() {
   const Variable A(0), B(1);
@@ -510,6 +531,7 @@ unbounded_box_affine_images_meet_every_proper_residue() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 positive_mixed_box_forms_match_literal_residue_witnesses() {
   const Variable A(0), B(1);
@@ -534,6 +556,7 @@ positive_mixed_box_forms_match_literal_residue_witnesses() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 open_box_affine_endpoints_exclude_only_their_residue_levels() {
   const Variable A(0), B(1);
@@ -564,6 +587,7 @@ open_box_affine_endpoints_exclude_only_their_residue_levels() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 constant_box_residues_have_zero_dimensional_and_singleton_oracles() {
   const Variable A(0), B(1), C(2);
@@ -604,6 +628,7 @@ constant_box_residues_have_zero_dimensional_and_singleton_oracles() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 box_congruence_dimension_rejections_precede_empty_and_tautology_checks() {
   for (dimension_type dim : {0U, 1U, 3U}) {
@@ -632,6 +657,7 @@ box_congruence_dimension_rejections_precede_empty_and_tautology_checks() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 box_residue_queries_follow_release_projection_and_empty_assignment() {
   const Variable A(0), B(1), C(2);
@@ -688,6 +714,7 @@ literal_residue_meets_doubled_interval(int lower_twice, int upper_twice,
   return false;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 negative_mixed_box_forms_match_literal_residue_witnesses() {
   const Variable A(0), B(1);
@@ -713,6 +740,7 @@ negative_mixed_box_forms_match_literal_residue_witnesses() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 translated_signed_box_forms_have_the_same_residue_oracle() {
   const Variable A(0), B(1);
@@ -744,6 +772,7 @@ translated_signed_box_forms_have_the_same_residue_oracle() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 negative_integral_box_endpoints_keep_the_next_residue_level() {
   const Variable A(0);
@@ -773,6 +802,7 @@ negative_integral_box_endpoints_keep_the_next_residue_level() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 negative_fractional_box_endpoints_round_before_residue_selection() {
   const Variable A(0);
@@ -802,6 +832,7 @@ negative_fractional_box_endpoints_round_before_residue_selection() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 singleton_box_residue_levels_keep_inclusion_and_saturation_flags() {
   const Variable A(0);
@@ -825,6 +856,7 @@ singleton_box_residue_levels_keep_inclusion_and_saturation_flags() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 box_residue_selection_does_not_narrow_a_coefficient_sum() {
   const Variable A(0);
@@ -850,6 +882,7 @@ box_residue_selection_does_not_narrow_a_coefficient_sum() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 box_residue_selection_does_not_negate_a_bounded_minimum() {
   const Variable A(0);
@@ -863,6 +896,7 @@ box_residue_selection_does_not_negate_a_bounded_minimum() {
     && box.OK() && box.get_interval(A) == interval;
 }
 
+/*! @verifies PPL-SPEC-000974 */
 bool
 box_residue_queries_accept_bounds_beyond_the_coefficient_range() {
   const Variable A(0);

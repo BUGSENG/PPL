@@ -146,6 +146,8 @@ specifications/cpp/expression-linearization.sdoc \
 specifications/cpp/coefficient-quotient-conversion.sdoc \
 specifications/cpp/scalar-coefficient-components.sdoc \
 specifications/cpp/extended-scalar-ordering.sdoc \
+specifications/cpp/box-set-operations.sdoc \
+specifications/cpp/box-refinement.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

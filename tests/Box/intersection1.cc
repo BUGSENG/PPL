@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-000976 */
 bool
 intersect_complementary_unary_bounds() {
   Variable x(0);
@@ -50,6 +51,7 @@ intersect_complementary_unary_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool
 intersect_bounds_with_extra_free_coordinate() {
   Variable x(0);
@@ -78,6 +80,7 @@ intersect_bounds_with_extra_free_coordinate() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool
 intersect_rectangles_and_tighten_existing_bounds() {
   Variable x(0);
@@ -112,6 +115,7 @@ intersect_rectangles_and_tighten_existing_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool
 intersection_with_empty_left_operand_is_empty() {
   Variable x(0);
@@ -142,6 +146,7 @@ intersection_with_empty_left_operand_is_empty() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool
 intersection_with_empty_right_operand_is_empty() {
   Variable x(0);
@@ -172,6 +177,7 @@ intersection_with_empty_right_operand_is_empty() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool
 intersect_zero_dimensional_universes() {
   TBox box1;
@@ -191,6 +197,7 @@ intersect_zero_dimensional_universes() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool
 universe_intersection_copies_constraints() {
   Variable x(0);
@@ -217,6 +224,7 @@ universe_intersection_copies_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool
 intersection_from_unconstrained_receiver_preserves_operand() {
   Variable x(0);
@@ -242,6 +250,7 @@ intersection_from_unconstrained_receiver_preserves_operand() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool
 reject_intersection_with_larger_dimension() {
   Variable x(0);
@@ -266,6 +275,7 @@ reject_intersection_with_larger_dimension() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool
 reject_intersection_of_incompatible_universes() {
   TBox box1(7);
@@ -286,6 +296,7 @@ reject_intersection_of_incompatible_universes() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool
 empty_shape_intersection_universe_stays_empty() {
   TBox box1(3, EMPTY);
@@ -305,6 +316,7 @@ empty_shape_intersection_universe_stays_empty() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool
 universe_intersection_empty_shape_becomes_empty() {
   TBox box1(3);
@@ -324,6 +336,7 @@ universe_intersection_empty_shape_becomes_empty() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool
 open_interval_excludes_boundary_singleton() {
   Variable x(0);
@@ -353,6 +366,7 @@ open_interval_excludes_boundary_singleton() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool
 boundary_intersection_updates_cached_emptiness() {
   Variable x(0);
@@ -382,6 +396,7 @@ boundary_intersection_updates_cached_emptiness() {
 
   return ok;
 }
+/*! @verifies PPL-SPEC-000976 */
 bool
 nonempty_intersection_updates_cached_emptiness() {
   Variable x(0);
@@ -420,6 +435,7 @@ nonempty_intersection_updates_cached_emptiness() {
 
 
 
+/*! @verifies PPL-SPEC-000976 */
 bool cartesian_meets_resolve_independent_open_endpoint_ties() {
   const Variable A(0), B(1), C(2);
   for (unsigned mask = 0; mask != 16; ++mask) {
@@ -447,6 +463,7 @@ bool cartesian_meets_resolve_independent_open_endpoint_ties() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool cartesian_contact_faces_exist_exactly_when_both_endpoints_are_attained() {
   const Variable A(0), B(1);
   for (bool left_open : {false, true}) {
@@ -474,6 +491,7 @@ bool cartesian_contact_faces_exist_exactly_when_both_endpoints_are_attained() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool cartesian_meets_preserve_deferred_empty_left_and_right_factors() {
   const Variable A(0), B(1);
   for (bool empty_left : {false, true}) {
@@ -508,6 +526,7 @@ bool cartesian_meets_preserve_deferred_empty_left_and_right_factors() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000976 */
 bool cartesian_meet_results_remain_owned_under_commutation_and_replacement() {
   const Variable A(0), B(1), C(2);
   TBox saved(0), reversed(0);

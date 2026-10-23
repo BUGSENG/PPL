@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-000978 */
 bool
 zero_dimensional_exact_hulls_handle_all_degenerate_pairs() {
   TBox box_empty(0, EMPTY);
@@ -59,6 +60,7 @@ zero_dimensional_exact_hulls_handle_all_degenerate_pairs() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000978 */
 bool
 separated_rectangles_reject_exact_hull() {
   Variable x(0);
@@ -90,6 +92,7 @@ separated_rectangles_reject_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000978 */
 bool
 touching_rectangles_have_exact_hull() {
   Variable x(0);
@@ -125,6 +128,7 @@ touching_rectangles_have_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000978 */
 bool
 contained_singleton_has_exact_hull() {
   Variable x(0);
@@ -154,6 +158,7 @@ contained_singleton_has_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000978 */
 bool
 separated_horizontal_components_reject_exact_hull() {
   Variable x(0);
@@ -182,6 +187,7 @@ separated_horizontal_components_reject_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000978 */
 bool
 crossing_coordinate_lines_reject_exact_hull() {
   Variable x(0);
@@ -207,6 +213,7 @@ crossing_coordinate_lines_reject_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000978 */
 bool
 opposite_overlapping_halflines_have_universe_hull() {
   Variable x(0);
@@ -232,6 +239,7 @@ opposite_overlapping_halflines_have_universe_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000978 */
 bool
 cross_shaped_union_rejects_exact_box_hull() {
   Variable x(0);
@@ -263,6 +271,7 @@ cross_shaped_union_rejects_exact_box_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000978 */
 bool
 partially_overlapping_rectangles_reject_exact_box_hull() {
   Variable x(0);
@@ -298,6 +307,7 @@ partially_overlapping_rectangles_reject_exact_box_hull() {
 
 
 namespace {
+/*! @verifies PPL-SPEC-000978 */
 bool overlapping_open_slabs_have_literal_exact_product_unions() {
   for (dimension_type axis : {0U,1U,2U})
     for (bool left_open : {false,true}) for (bool right_open : {false,true})
@@ -316,6 +326,7 @@ bool overlapping_open_slabs_have_literal_exact_product_unions() {
       }
   return true;
 }
+/*! @verifies PPL-SPEC-000978 */
 bool product_slabs_with_crossed_coordinate_growth_keep_the_missing_corner() {
   const Variable A(0),B(1);
   for (bool reverse : {false,true}) {
@@ -337,6 +348,7 @@ bool product_slabs_with_crossed_coordinate_growth_keep_the_missing_corner() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-000978 */
 bool separated_and_overlapping_open_unbounded_tails_have_literal_union_decisions() {
   const Variable A(0),B(1);
   TBox negative(3),positive(3),overlapping(3),expected(3);
@@ -348,6 +360,7 @@ bool separated_and_overlapping_open_unbounded_tails_have_literal_union_decisions
   if (!overlapping.upper_bound_assign_if_exact(positive))return false;
   return overlapping==expected && positive==saved_positive && overlapping.OK();
 }
+/*! @verifies PPL-SPEC-000978 */
 bool exact_box_union_rejections_precede_empty_shortcuts_and_allow_recovery() {
   for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
     TBox actual(dim,kind);const TBox before(actual),wrong(dim+1,EMPTY);

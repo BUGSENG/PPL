@@ -1492,6 +1492,33 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | --- | --- |
 | PPL-SPEC-000920 | Infinity ordering and unordered scalar predicates |
 
+## C++ box geometric relations and set operations
+
+[C++ box geometric relations and set operations](cpp/box-set-operations.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000973 | Box relations with linear constraints |
+| PPL-SPEC-000974 | Box relations with linear congruences |
+| PPL-SPEC-000975 | Box subsumption of geometric generators |
+| PPL-SPEC-000976 | Cartesian box intersection |
+| PPL-SPEC-000977 | Least same-profile box upper bound |
+| PPL-SPEC-000978 | Conditional exact union of boxes |
+| PPL-SPEC-000979 | Same-profile abstract box difference |
+| PPL-SPEC-000980 | Context-preserving box simplification |
+
+## C++ box constraint and congruence refinement
+
+[C++ box constraint and congruence refinement](cpp/box-refinement.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001016 | Addition of optimally supported box constraints |
+| PPL-SPEC-001017 | Addition of optimally supported box congruences |
+| PPL-SPEC-001018 | Conservative box refinement by linear constraints |
+| PPL-SPEC-001019 | Conservative box refinement by linear congruences |
+| PPL-SPEC-001020 | Controlled box constraint propagation |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

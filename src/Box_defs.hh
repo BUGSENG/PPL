@@ -314,11 +314,13 @@ public:
 
   /*! \brief
     Returns false indicating that this domain does not recycle constraints
+    @satisfies PPL-SPEC-001016
   */
   static bool can_recycle_constraint_systems();
 
   /*! \brief
     Returns false indicating that this domain does not recycle congruences
+    @satisfies PPL-SPEC-001017
   */
   static bool can_recycle_congruence_systems();
 
@@ -596,6 +598,7 @@ public:
   /*!
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p c are dimension-incompatible.
+    @satisfies PPL-SPEC-000973
   */
   Poly_Con_Relation relation_with(const Constraint& c) const;
 
@@ -603,6 +606,7 @@ public:
   /*!
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p cg are dimension-incompatible.
+    @satisfies PPL-SPEC-000974
   */
   Poly_Con_Relation relation_with(const Congruence& cg) const;
 
@@ -610,6 +614,7 @@ public:
   /*!
     \exception std::invalid_argument
     Thrown if \p *this and generator \p g are dimension-incompatible.
+    @satisfies PPL-SPEC-000975
   */
   Poly_Gen_Relation relation_with(const Generator& g) const;
 
@@ -829,6 +834,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p c are dimension-incompatible,
     or \p c is not optimally supported by the Box domain.
+    @satisfies PPL-SPEC-001016
   */
   void add_constraint(const Constraint& c);
 
@@ -843,6 +849,7 @@ public:
     Thrown if \p *this and \p cs are dimension-incompatible,
     or \p cs contains a constraint which is not optimally supported
     by the box domain.
+    @satisfies PPL-SPEC-001016
   */
   void add_constraints(const Constraint_System& cs);
 
@@ -861,6 +868,7 @@ public:
     \warning
     The only assumption that can be made on \p cs upon successful or
     exceptional return is that it can be safely destroyed.
+    @satisfies PPL-SPEC-001016
   */
   void add_recycled_constraints(Constraint_System& cs);
 
@@ -873,6 +881,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and congruence \p cg are dimension-incompatible,
     or \p cg is not optimally supported by the box domain.
+    @satisfies PPL-SPEC-001017
   */
   void add_congruence(const Congruence& cg);
 
@@ -886,6 +895,7 @@ public:
     Thrown if \p *this and \p cgs are dimension-incompatible,
     or \p cgs contains a congruence which is not optimally supported
     by the box domain.
+    @satisfies PPL-SPEC-001017
   */
   void add_congruences(const Congruence_System& cgs);
 
@@ -904,6 +914,7 @@ public:
     \warning
     The only assumption that can be made on \p cgs upon successful or
     exceptional return is that it can be safely destroyed.
+    @satisfies PPL-SPEC-001017
   */
   void add_recycled_congruences(Congruence_System& cgs);
 
@@ -915,6 +926,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p c are dimension-incompatible.
+    @satisfies PPL-SPEC-001018
   */
   void refine_with_constraint(const Constraint& c);
 
@@ -936,6 +948,7 @@ public:
     order is needed, the user should consider calling the method
     <code>refine_with_constraint(const Constraint& c)</code> inside
     an appropriate looping construct.
+    @satisfies PPL-SPEC-001018
   */
   void refine_with_constraints(const Constraint_System& cs);
 
@@ -947,6 +960,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p cg are dimension-incompatible.
+    @satisfies PPL-SPEC-001019
   */
   void refine_with_congruence(const Congruence& cg);
 
@@ -958,6 +972,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p cgs are dimension-incompatible.
+    @satisfies PPL-SPEC-001019
   */
   void refine_with_congruences(const Congruence_System& cgs);
 
@@ -969,6 +984,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p c are dimension-incompatible.
+    @satisfies PPL-SPEC-001020
   */
   void propagate_constraint(const Constraint& c);
 
@@ -995,6 +1011,7 @@ public:
 
     \warning
     This method may lead to non-termination if \p max_iterations is 0.
+    @satisfies PPL-SPEC-001020
   */
   void propagate_constraints(const Constraint_System& cs,
                              dimension_type max_iterations = 0);
@@ -1031,6 +1048,7 @@ public:
   /*!
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-000976
   */
   void intersection_assign(const Box& y);
 
@@ -1040,6 +1058,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-000977
   */
   void upper_bound_assign(const Box& y);
 
@@ -1050,6 +1069,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-000978
   */
   bool upper_bound_assign_if_exact(const Box& y);
 
@@ -1058,6 +1078,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-000979
   */
   void difference_assign(const Box& y);
 
@@ -1068,6 +1089,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-000980
   */
   bool simplify_using_context_assign(const Box& y);
 
@@ -2342,6 +2364,7 @@ namespace Parma_Polyhedra_Library {
   <CODE>denom * Variable(0) relsym numer</CODE>
   where relsym is  <CODE>==</CODE>,  <CODE>></CODE> or  <CODE>>=</CODE>
   depending on the <CODE>constraint_type</CODE>.
+  @satisfies PPL-SPEC-000973
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename ITV>

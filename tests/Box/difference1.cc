@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Difference of an empty with a non-empty box.
+/*! @verifies PPL-SPEC-000979 */
 bool
 empty_left_difference_stays_empty() {
   Variable A(0);
@@ -56,6 +57,7 @@ empty_left_difference_stays_empty() {
 }
 
 // Difference of a non-empty with an empty box.
+/*! @verifies PPL-SPEC-000979 */
 bool
 subtracting_empty_box_preserves_box() {
   Variable A(0);
@@ -84,6 +86,7 @@ subtracting_empty_box_preserves_box() {
 }
 
 // Both universe.
+/*! @verifies PPL-SPEC-000979 */
 bool
 zero_dimensional_universe_minus_itself_is_empty() {
   TBox box1;
@@ -106,6 +109,7 @@ zero_dimensional_universe_minus_itself_is_empty() {
 }
 
 // Intersecting rectangles; difference leaves the original box unchanged.
+/*! @verifies PPL-SPEC-000979 */
 bool
 partial_rectangle_difference_preserves_bounding_box() {
   Variable x(0);
@@ -143,6 +147,7 @@ partial_rectangle_difference_preserves_bounding_box() {
 
 // Both are rectangles, second strictly included in first;
 // so the first box is unchanged.
+/*! @verifies PPL-SPEC-000979 */
 bool
 subtracting_contradictory_rectangle_preserves_box() {
   Variable x(0);
@@ -175,6 +180,7 @@ subtracting_contradictory_rectangle_preserves_box() {
 }
 
 // Both rectangles; original box unchanged.
+/*! @verifies PPL-SPEC-000979 */
 bool
 subtracting_covering_rectangle_is_empty() {
   Variable x(0);
@@ -207,6 +213,7 @@ subtracting_covering_rectangle_is_empty() {
 }
 
 // Unbounded boxes in 3D; original box is unchanged.
+/*! @verifies PPL-SPEC-000979 */
 bool
 subtracting_partial_boundary_preserves_box() {
   Variable x(0);
@@ -243,6 +250,7 @@ subtracting_partial_boundary_preserves_box() {
 }
 
 // Both closed rectangles; the difference makes the first strictly smaller.
+/*! @verifies PPL-SPEC-000979 */
 bool
 subtracting_adjacent_closed_rectangle_opens_endpoint() {
   Variable A(0);
@@ -280,6 +288,7 @@ subtracting_adjacent_closed_rectangle_opens_endpoint() {
 }
 
 // Both rectangles; difference removes an open section of the original box.
+/*! @verifies PPL-SPEC-000979 */
 bool
 subtracting_open_side_keeps_closed_endpoint() {
   Variable A(0);
@@ -317,6 +326,7 @@ subtracting_open_side_keeps_closed_endpoint() {
 }
 
 // Both rectangles; difference removes a closed section of the original box.
+/*! @verifies PPL-SPEC-000979 */
 bool
 subtracting_closed_side_opens_endpoint() {
   Variable A(0);
@@ -354,6 +364,7 @@ subtracting_closed_side_opens_endpoint() {
 }
 
 // Both empty.
+/*! @verifies PPL-SPEC-000979 */
 bool
 difference_of_empty_boxes_is_empty() {
   Variable A(0);
@@ -381,6 +392,7 @@ difference_of_empty_boxes_is_empty() {
 }
 
 // Find difference of a rectangle and a boundary edge.
+/*! @verifies PPL-SPEC-000979 */
 bool
 subtracting_full_boundary_edge_opens_endpoint() {
   Variable A(0);
@@ -417,6 +429,7 @@ subtracting_full_boundary_edge_opens_endpoint() {
 }
 
 // Different number of dimensions.
+/*! @verifies PPL-SPEC-000979 */
 bool
 reject_difference_between_different_dimensions() {
   TBox box1(3);
@@ -439,6 +452,7 @@ reject_difference_between_different_dimensions() {
 
 // Difference of 2 closed half spaces, where the second is
 // strictly contained in the first.
+/*! @verifies PPL-SPEC-000979 */
 bool
 subtracting_nested_halfspace_creates_open_strip() {
   Variable A(0);
@@ -467,6 +481,7 @@ subtracting_nested_halfspace_creates_open_strip() {
 }
 
 // Both universe.
+/*! @verifies PPL-SPEC-000979 */
 bool
 positive_dimensional_universe_minus_itself_is_empty() {
   Variable A(0);
@@ -492,6 +507,7 @@ positive_dimensional_universe_minus_itself_is_empty() {
 }
 
 
+/*! @verifies PPL-SPEC-000979 */
 bool cartesian_slab_differences_have_literal_complementary_open_faces() {
   const Variable A(0), B(1), C(2);
   for (bool upper_slab : {false, true}) {
@@ -526,6 +542,7 @@ bool cartesian_slab_differences_have_literal_complementary_open_faces() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000979 */
 bool removing_cartesian_boundary_faces_preserves_all_other_real_fibers() {
   for (dimension_type axis = 0; axis < 3; ++axis) {
     for (bool upper_face : {false, true}) {
@@ -546,6 +563,7 @@ bool removing_cartesian_boundary_faces_preserves_all_other_real_fibers() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000979 */
 bool cartesian_differences_respect_deferred_empty_operands_and_scalar_sets() {
   const Variable A(0), B(1);
   TBox original(2);
@@ -574,6 +592,7 @@ bool cartesian_differences_respect_deferred_empty_operands_and_scalar_sets() {
   return scalar.is_empty() && scalar.space_dimension() == 0 && scalar.OK();
 }
 
+/*! @verifies PPL-SPEC-000979 */
 bool cartesian_difference_results_survive_both_operand_owners() {
   const Variable A(0), B(1), C(2);
   TBox saved(0), sibling(0);

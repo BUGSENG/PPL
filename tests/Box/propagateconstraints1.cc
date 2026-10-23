@@ -30,6 +30,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 propagation_detects_inconsistent_strict_relational_system() {
   Variable A(0);
@@ -55,6 +56,7 @@ propagation_detects_inconsistent_strict_relational_system() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 nonnegative_flow_network_detects_capacity_contradiction() {
   Variable A(0);
@@ -159,6 +161,7 @@ nonnegative_flow_network_detects_capacity_contradiction() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 bounded_flow_network_detects_inconsistent_demand() {
   Variable A(0);
@@ -207,6 +210,7 @@ bounded_flow_network_detects_inconsistent_demand() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 constant_constraint_propagation() {
   const Variable A(0);
@@ -365,6 +369,7 @@ bounded_propagation_history(const char* policy) {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 bounded_constraint_propagation() {
   const bool canonical = bounded_propagation_history<Rational_Box>("canonical");
@@ -448,6 +453,7 @@ mixed_contradiction_propagation(const char* policy) {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 mixed_system_contradictions() {
   const bool canonical
@@ -543,6 +549,7 @@ propagation_power_of_two(unsigned int exponent) {
   return result;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 sparse_signed_constraint_projection() {
   const Variable A(0);
@@ -560,6 +567,7 @@ sparse_signed_constraint_projection() {
                                              projection, "sparse signed cut");
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 open_equality_endpoint_projection() {
   const Variable A(0);
@@ -581,6 +589,7 @@ open_equality_endpoint_projection() {
   return positive && negative;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 one_infinite_donor_equality() {
   const Variable A(0);
@@ -600,6 +609,7 @@ one_infinite_donor_equality() {
                                              "opposite infinite donors");
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 strict_tangent_inconsistency() {
   const Variable A(0);
@@ -615,6 +625,7 @@ strict_tangent_inconsistency() {
                                              "strict tangent contradiction");
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 oversized_constant_inequalities() {
   const Variable A(0);
@@ -634,6 +645,7 @@ oversized_constant_inequalities() {
   return positive && negative;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 oversized_constant_equality() {
   const Variable A(0);
@@ -651,6 +663,7 @@ oversized_constant_equality() {
                                              "oversized equality constant");
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 oversized_signed_coefficient_equalities() {
   const Variable A(0);
@@ -691,6 +704,7 @@ oversized_signed_coefficient_equalities() {
   return positive && opposite_sign && negative_target;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 finite_coefficient_product_overflow() {
   const Variable A(0);
@@ -820,21 +834,25 @@ all_native_finite_product_overflow(unsigned model) {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 native_opposite_sign_segment_product_overflow() {
   return all_native_finite_product_overflow(0);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 native_positive_diagonal_product_overflow() {
   return all_native_finite_product_overflow(1);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 native_negative_diagonal_product_overflow() {
   return all_native_finite_product_overflow(2);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 native_negative_pivots_product_overflow() {
   return all_native_finite_product_overflow(3);
@@ -851,16 +869,19 @@ integer_finite_product_overflow(unsigned model) {
 #endif // PPL_COEFFICIENT_BITS == 0
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 integer_opposite_sign_segment_product_overflow() {
   return integer_finite_product_overflow(0);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 integer_positive_diagonal_product_overflow() {
   return integer_finite_product_overflow(1);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 integer_negative_diagonal_product_overflow() {
   return integer_finite_product_overflow(2);
@@ -937,11 +958,13 @@ integer_unknown_product_overflow(bool positive) {
 #endif // PPL_COEFFICIENT_BITS == 0
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 integer_unknown_negative_product_overflow() {
   return integer_unknown_product_overflow(false);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 integer_unknown_positive_product_overflow() {
   return integer_unknown_product_overflow(true);
@@ -1113,56 +1136,67 @@ native_integer_boundary_guard(unsigned model) {
 #endif // PPL_COEFFICIENT_BITS == 0
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 unsigned_upper_donor_positive_target_positive_donor() {
   return native_integer_boundary_guard(0);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 unsigned_upper_donor_positive_target_negative_donor() {
   return native_integer_boundary_guard(1);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 unsigned_upper_donor_negative_target_positive_donor() {
   return native_integer_boundary_guard(2);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 unsigned_upper_donor_negative_target_negative_donor() {
   return native_integer_boundary_guard(3);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 signed_minimum_constant_positive_targets() {
   return native_integer_boundary_guard(4);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 signed_minimum_constant_negative_target() {
   return native_integer_boundary_guard(5);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 unsigned_minimum_quotient_upper_overflow_nonstrict() {
   return native_integer_boundary_guard(6);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 unsigned_minimum_quotient_upper_overflow_strict() {
   return native_integer_boundary_guard(7);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 unsigned_minimum_quotient_upper_overflow_equality() {
   return native_integer_boundary_guard(8);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 signed_negative_coefficient_beyond_temporary_range() {
   return native_integer_boundary_guard(9);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 unsigned_negative_constant_beyond_temporary_range() {
   return native_integer_boundary_guard(10);
@@ -1234,6 +1268,7 @@ check_finite_rounding_pair(const Rational_Box& input, const Constraint& c,
   return rational && configured;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 finite_rounded_negative_quotient() {
   const Variable A(0), B(1);
@@ -1249,6 +1284,7 @@ finite_rounded_negative_quotient() {
                                     "finite negative quotient");
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 finite_rounded_positive_quotient() {
   const Variable A(0), B(1);
@@ -1264,6 +1300,7 @@ finite_rounded_positive_quotient() {
                                     "finite positive quotient");
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 finite_positive_coefficient_negative_donor() {
   const Variable A(0), B(1);
@@ -1277,6 +1314,7 @@ finite_positive_coefficient_negative_donor() {
                                     "positive coefficient, negative donor");
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 finite_negative_coefficient_positive_donor() {
   const Variable A(0), B(1);
@@ -1402,30 +1440,35 @@ check_finite_signed_numerator(int target_sign, int numerator_sign,
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 finite_positive_target_positive_numerator() {
   return check_finite_signed_numerator(1, 1,
                                        "positive target/positive numerator");
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 finite_positive_target_negative_numerator() {
   return check_finite_signed_numerator(1, -1,
                                        "positive target/negative numerator");
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 finite_negative_target_positive_numerator() {
   return check_finite_signed_numerator(-1, 1,
                                        "negative target/positive numerator");
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 finite_negative_target_negative_numerator() {
   return check_finite_signed_numerator(-1, -1,
                                        "negative target/negative numerator");
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 finite_zero_numerator_target_signs() {
   const Variable donor(0), target(1), unused(2);
@@ -1450,6 +1493,7 @@ finite_zero_numerator_target_signs() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 finite_open_zero_donor_endpoint_limits() {
   const Variable donor(0), target(1), unused(2);
@@ -1589,6 +1633,7 @@ make_unit_propagation_chain(dimension_type edges, dimension_type anchor,
   }
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 long_chain_budget_boundaries() {
   bool ok = true;
@@ -1605,6 +1650,7 @@ long_chain_budget_boundaries() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 long_chain_reversed_dependencies() {
   Constraint_System rows;
@@ -1614,6 +1660,7 @@ long_chain_reversed_dependencies() {
                                       "reversed unit chain", 20);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 long_chain_interior_anchor() {
   Constraint_System rows;
@@ -1624,6 +1671,7 @@ long_chain_interior_anchor() {
                                       "interior anchor", 1);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 long_chain_two_anchor_intersection() {
   Constraint_System rows;
@@ -1644,6 +1692,7 @@ long_chain_two_anchor_intersection() {
                                       "two endpoint anchors", 1);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 long_chain_seeded_equality_segment() {
   Constraint_System rows;
@@ -1664,6 +1713,7 @@ long_chain_seeded_equality_segment() {
                                       "seeded equality segment", 1, true);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 long_chain_alternating_signs() {
   Constraint_System rows;
@@ -1688,6 +1738,7 @@ long_chain_alternating_signs() {
                                       "alternating signs", 1, true);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 long_chain_dyadic_contraction() {
   Constraint_System rows;
@@ -1709,6 +1760,7 @@ long_chain_dyadic_contraction() {
                                       "dyadic contraction", 1, true);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 long_chain_disconnected_components() {
   Constraint_System rows;
@@ -1736,6 +1788,7 @@ long_chain_disconnected_components() {
                                       "disconnected anchored and free parts", 1, true);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 long_chain_open_endpoint_hulls() {
   Constraint_System rows;
@@ -1757,6 +1810,7 @@ long_chain_open_endpoint_hulls() {
                                       "open endpoint limits", 1);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 long_chain_distant_contradiction() {
   Constraint_System rows;
@@ -1769,6 +1823,7 @@ long_chain_distant_contradiction() {
                                       "distant contradictory anchor", 1);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 long_chain_polynomial_constructor_enclosure() {
   bool ok = true;
@@ -1806,6 +1861,7 @@ long_chain_polynomial_constructor_enclosure() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 long_chain_cached_and_pending_constructor() {
   Constraint_System rows;
@@ -1903,16 +1959,19 @@ unsigned_lower_donor_projection(unsigned model) {
 #endif // PPL_COEFFICIENT_BITS == 0
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 unsigned_lower_donors_cross_the_temporary_limit() {
   return unsigned_lower_donor_projection(0);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 unsigned_mixed_sum_preserves_all_coordinate_projections() {
   return unsigned_lower_donor_projection(1);
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool
 unsigned_negative_pivot_reads_a_high_lower_donor_first() {
   return unsigned_lower_donor_projection(2);
@@ -1954,6 +2013,7 @@ bool three_term_oversized_negative_donor(bool exact_output) {
 #endif // PPL_COEFFICIENT_BITS == 0
 }
 
+/*! @verifies PPL-SPEC-001020 */
 bool three_term_equality_preserves_the_segment_after_donor_conversion_overflow() {
   if (!three_term_oversized_negative_donor<Rational_Box>(true))
     return false;

@@ -99,6 +99,79 @@ bool coordinate_transformations() {
     &&x.get_interval(c).lower()==9&&suffix.space_dimension()==1
     &&suffix.get_interval(a).lower()==9;
 }
+/*! @verifies PPL-SPEC-000973
+    @verifies PPL-SPEC-000974
+    @verifies PPL-SPEC-000975
+    @verifies PPL-SPEC-000976
+    @verifies PPL-SPEC-000977
+    @verifies PPL-SPEC-000978
+    @verifies PPL-SPEC-000979
+    @verifies PPL-SPEC-000980 Checks the public geometric relations and set-operation chain against literal real intervals.
+*/
+bool geometric_set_operations() {
+  const PPL::Variable a(0);
+  PPL::Rational_Interval left;left.build(PPL::i_constraint(PPL::GREATER_OR_EQUAL,0),
+                                        PPL::i_constraint(PPL::LESS_OR_EQUAL,2));
+  PPL::Rational_Interval right;right.build(PPL::i_constraint(PPL::GREATER_OR_EQUAL,1),
+                                          PPL::i_constraint(PPL::LESS_OR_EQUAL,3));
+  PPL::Rational_Box x(1),y(1);x.set_interval(a,left);y.set_interval(a,right);
+  if(x.relation_with(a>=0)!=PPL::Poly_Con_Relation::is_included()
+      ||x.relation_with((a%=0)/2)!=PPL::Poly_Con_Relation::strictly_intersects()
+      ||x.relation_with(PPL::point(a))!=PPL::Poly_Gen_Relation::subsumes())return false;
+  PPL::Rational_Box meet=x;meet.intersection_assign(y);
+  if(meet.get_interval(a).lower()!=1||meet.get_interval(a).upper()!=2)return false;
+  PPL::Rational_Box hull=x;hull.upper_bound_assign(y);
+  if(hull.get_interval(a).lower()!=0||hull.get_interval(a).upper()!=3)return false;
+  PPL::Rational_Box exact=x;
+  if(!exact.upper_bound_assign_if_exact(y)||exact!=hull)return false;
+  PPL::Rational_Box difference=x;difference.difference_assign(y);
+  if(difference.get_interval(a).lower()!=0||difference.get_interval(a).upper()!=1
+      ||!difference.get_interval(a).upper_is_open())return false;
+  PPL::Rational_Box simplified=x;simplified.simplify_using_context_assign(y);
+  simplified.intersection_assign(y);
+  return simplified==meet&&y.get_interval(a).lower()==1&&y.get_interval(a).upper()==3;
+}
+/*! @verifies PPL-SPEC-001016
+    @verifies PPL-SPEC-001017
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001019
+    @verifies PPL-SPEC-001020 Checks initialized public refinement and finite-pass propagation against literal bounds.
+*/
+bool constraint_refinement() {
+  const PPL::Variable x(0),y(1);
+  if(PPL::Rational_Box::can_recycle_constraint_systems()
+      ||PPL::Rational_Box::can_recycle_congruence_systems())return false;
+  PPL::Rational_Box value(2);value.add_constraint(x>=0);
+  PPL::Constraint_System bounds;bounds.insert(x<=4);bounds.insert(y>=0);bounds.insert(y<=4);
+  value.add_constraints(bounds);
+  PPL::Constraint_System recycled;recycled.insert(x>=1);value.add_recycled_constraints(recycled);
+  value.add_congruence((x%=2)/0);
+  PPL::Congruence_System equalities;equalities.insert((y%=3)/0);value.add_congruences(equalities);
+  PPL::Congruence_System recycled_equalities;
+  recycled_equalities.insert((PPL::Linear_Expression(0)%=0)/1);
+  value.add_recycled_congruences(recycled_equalities);
+  if(value.get_interval(x).lower()!=2||value.get_interval(x).upper()!=2
+      ||value.get_interval(y).lower()!=3||value.get_interval(y).upper()!=3)return false;
+  PPL::Rational_Box refined(2);refined.add_constraints(bounds);refined.add_constraint(x>=0);
+  refined.refine_with_constraint(x+y==2);
+  if(refined.get_interval(x).upper()!=2||refined.get_interval(y).upper()!=2)return false;
+  PPL::Constraint_System linear;linear.insert(x>=1);refined.refine_with_constraints(linear);
+  refined.refine_with_congruence((y%=1)/0);
+  PPL::Congruence_System congruences;congruences.insert((x+y%=2)/0);
+  refined.refine_with_congruences(congruences);
+  if(refined.get_interval(x).lower()!=1||refined.get_interval(x).upper()!=1
+      ||refined.get_interval(y).lower()!=1||refined.get_interval(y).upper()!=1)return false;
+  PPL::Rational_Interval initial;initial.build(PPL::i_constraint(PPL::GREATER_OR_EQUAL,0),
+                                             PPL::i_constraint(PPL::LESS_OR_EQUAL,8));
+  PPL::Rational_Box propagated(2);propagated.set_interval(x,initial);propagated.set_interval(y,initial);
+  propagated.propagate_constraint(2*x-y<=0);
+  if(propagated.get_interval(x).upper()!=4)return false;
+  PPL::Constraint_System one_pass;one_pass.insert(2*y-x<=0);
+  propagated.propagate_constraints(one_pass,1);
+  return propagated.get_interval(x).lower()==0&&propagated.get_interval(x).upper()==4
+    &&propagated.get_interval(y).lower()==0&&propagated.get_interval(y).upper()==2
+    &&propagated.OK();
+}
 /*! @verifies PPL-SPEC-000957
     @verifies PPL-SPEC-000958
     @verifies PPL-SPEC-000959 Checks invalid-coordinate outcomes with the required live initialized context.
@@ -116,5 +189,6 @@ int main() {
 #ifdef PPL_BOX_MANUAL_INITIALIZATION
   PPL::Init initialized;
 #endif
-  return coordinate_transformations()&&initialized_coordinate_validation()?0:1;
+  return coordinate_transformations()&&initialized_coordinate_validation()
+    &&geometric_set_operations()&&constraint_refinement()?0:1;
 }

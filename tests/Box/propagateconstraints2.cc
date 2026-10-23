@@ -351,6 +351,7 @@ propagate_edges(Box<T>& box, const Edge* edges, unsigned n) {
 
 } // namespace
 
+/*! @verifies PPL-SPEC-001020 */
 static bool hawaii_network_propagation_encloses_rational_reference() {
   Rational_Box qbox1(126);
 
@@ -394,6 +395,7 @@ static bool hawaii_network_propagation_encloses_rational_reference() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 static bool upper_bounded_small_graph_propagation_is_sound() {
   Rational_Box qbox1(3);
 
@@ -420,6 +422,7 @@ static bool upper_bounded_small_graph_propagation_is_sound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001020 */
 static bool lower_bounded_small_graph_propagation_is_sound() {
   Rational_Box qbox1(3);
 
@@ -447,6 +450,7 @@ static bool lower_bounded_small_graph_propagation_is_sound() {
 }
 
 template <typename F>
+/*! @verifies PPL-SPEC-001020 */
 bool negative_coefficient_propagation_rounds_upper_bound_outward() {
   const Variable x(0), y(1);
   mpq_class epsilon;
