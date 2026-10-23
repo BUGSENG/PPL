@@ -48,6 +48,26 @@ BD_Shape<T>::max_space_dimension() {
                   DB_Matrix<N>::max_num_columns() - 1);
 }
 
+/*! @satisfies PPL-SPEC-001057
+    @satisfies PPL-SPEC-001059
+    @satisfies PPL-SPEC-001061
+    @satisfies PPL-SPEC-001062
+    @satisfies PPL-SPEC-001072
+    @satisfies PPL-SPEC-001073
+    @satisfies PPL-SPEC-001074
+    @satisfies PPL-SPEC-001075
+    @satisfies PPL-SPEC-001076
+*/
+template <typename T>
+inline dimension_type
+BD_Shape<T>::checked_space_dimension(const dimension_type d,
+                                    const char* method) {
+  return check_space_dimension_overflow(d, max_space_dimension(),
+                                       "PPL::BD_Shape::", method,
+                                       "space dimension exceeds the maximum "
+                                       "allowed space dimension");
+}
+
 template <typename T>
 inline bool
 BD_Shape<T>::marked_zero_dim_univ() const {
@@ -112,7 +132,8 @@ template <typename T>
 inline
 BD_Shape<T>::BD_Shape(const dimension_type num_dimensions,
                       const Degenerate_Element kind)
-  : dbm(num_dimensions + 1), status(), redundancy_dbm() {
+  : dbm(checked_space_dimension(num_dimensions, "BD_Shape(n, k)") + 1),
+    status(), redundancy_dbm() {
   if (kind == EMPTY) {
     set_empty();
   }
@@ -140,7 +161,8 @@ inline
 BD_Shape<T>::BD_Shape(const BD_Shape<U>& y, Complexity_Class)
   // For maximum precision, enforce shortest-path closure
   // before copying the DB matrix.
-  : dbm((y.shortest_path_closure_assign(), y.dbm)),
+  : dbm((checked_space_dimension(y.space_dimension(), "BD_Shape(y, cmpl)"),
+         y.shortest_path_closure_assign(), y.dbm)),
     status(),
     redundancy_dbm() {
   // TODO: handle flags properly, possibly taking special cases into account.
@@ -287,7 +309,8 @@ BD_Shape<T>::can_recycle_congruence_systems() {
 template <typename T>
 inline
 BD_Shape<T>::BD_Shape(const Constraint_System& cs)
-  : dbm(cs.space_dimension() + 1), status(), redundancy_dbm() {
+  : dbm(checked_space_dimension(cs.space_dimension(), "BD_Shape(cs)") + 1),
+    status(), redundancy_dbm() {
   if (cs.space_dimension() > 0) {
     // A (non zero-dim) universe BDS is shortest-path closed.
     set_shortest_path_closed();
@@ -300,7 +323,9 @@ template <typename Interval>
 inline
 BD_Shape<T>::BD_Shape(const Box<Interval>& box,
                       Complexity_Class)
-  : dbm(box.space_dimension() + 1), status(), redundancy_dbm() {
+  : dbm(checked_space_dimension(box.space_dimension(),
+                                 "BD_Shape(box, cmpl)") + 1),
+    status(), redundancy_dbm() {
   // Check emptiness for maximum precision.
   if (box.is_empty()) {
     set_empty();
@@ -316,7 +341,9 @@ template <typename T>
 inline
 BD_Shape<T>::BD_Shape(const Grid& grid,
                       Complexity_Class)
-  : dbm(grid.space_dimension() + 1), status(), redundancy_dbm() {
+  : dbm(checked_space_dimension(grid.space_dimension(),
+                                 "BD_Shape(grid, cmpl)") + 1),
+    status(), redundancy_dbm() {
   if (grid.space_dimension() > 0) {
     // A (non zero-dim) universe BDS is shortest-path closed.
     set_shortest_path_closed();
@@ -330,7 +357,9 @@ template <typename U>
 inline
 BD_Shape<T>::BD_Shape(const Octagonal_Shape<U>& os,
                       Complexity_Class)
-  : dbm(os.space_dimension() + 1), status(), redundancy_dbm() {
+  : dbm(checked_space_dimension(os.space_dimension(),
+                                 "BD_Shape(os, cmpl)") + 1),
+    status(), redundancy_dbm() {
   // Check for emptiness for maximum precision.
   if (os.is_empty()) {
     set_empty();

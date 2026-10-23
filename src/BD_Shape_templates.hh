@@ -50,7 +50,7 @@ namespace Parma_Polyhedra_Library {
 
 template <typename T>
 BD_Shape<T>::BD_Shape(const Congruence_System& cgs)
-  : dbm(cgs.space_dimension() + 1),
+  : dbm(checked_space_dimension(cgs.space_dimension(), "BD_Shape(cgs)") + 1),
     status(),
     redundancy_dbm() {
   add_congruences(cgs);
@@ -58,7 +58,8 @@ BD_Shape<T>::BD_Shape(const Congruence_System& cgs)
 
 template <typename T>
 BD_Shape<T>::BD_Shape(const Generator_System& gs)
-  : dbm(gs.space_dimension() + 1), status(), redundancy_dbm() {
+  : dbm(checked_space_dimension(gs.space_dimension(), "BD_Shape(gs)") + 1),
+    status(), redundancy_dbm() {
   const Generator_System::const_iterator gs_begin = gs.begin();
   const Generator_System::const_iterator gs_end = gs.end();
   if (gs_begin == gs_end) {
@@ -207,7 +208,8 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
 template <typename T>
 BD_Shape<T>::BD_Shape(const Polyhedron& ph, const Complexity_Class complexity)
   : dbm(), status(), redundancy_dbm() {
-  const dimension_type num_dimensions = ph.space_dimension();
+  const dimension_type num_dimensions
+    = checked_space_dimension(ph.space_dimension(), "BD_Shape(ph, cmpl)");
 
   if (ph.marked_empty()) {
     *this = BD_Shape<T>(num_dimensions, EMPTY);
@@ -909,6 +911,12 @@ BD_Shape<T>::concatenate_assign(const BD_Shape& y) {
 
   const dimension_type x_space_dim = x.space_dimension();
   const dimension_type y_space_dim = y.space_dimension();
+
+  check_space_dimension_overflow(y_space_dim,
+                                 max_space_dimension() - x_space_dim,
+                                 "PPL::BD_Shape::", "concatenate_assign(y)",
+                                 "concatenation exceeds the maximum "
+                                 "allowed space dimension");
 
   // If `y' is an empty 0-dim space bounded difference shape,
   // let `*this' become empty.
@@ -3185,6 +3193,11 @@ BD_Shape<T>::simplify_using_context_assign(const BD_Shape& y) {
 template <typename T>
 void
 BD_Shape<T>::add_space_dimensions_and_embed(const dimension_type m) {
+  check_space_dimension_overflow(m, max_space_dimension() - space_dimension(),
+                                 "PPL::BD_Shape::",
+                                 "add_space_dimensions_and_embed(m)",
+                                 "adding m new space dimensions exceeds "
+                                 "the maximum allowed space dimension");
   // Adding no dimensions is a no-op.
   if (m == 0) {
     return;
@@ -3214,6 +3227,11 @@ BD_Shape<T>::add_space_dimensions_and_embed(const dimension_type m) {
 template <typename T>
 void
 BD_Shape<T>::add_space_dimensions_and_project(const dimension_type m) {
+  check_space_dimension_overflow(m, max_space_dimension() - space_dimension(),
+                                 "PPL::BD_Shape::",
+                                 "add_space_dimensions_and_project(m)",
+                                 "adding m new space dimensions exceeds "
+                                 "the maximum allowed space dimension");
   // Adding no dimensions is a no-op.
   if (m == 0) {
     return;

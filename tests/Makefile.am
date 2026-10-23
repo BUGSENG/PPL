@@ -19,6 +19,8 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: http://bugseng.com/products/ppl/ .
 
+AUTOMAKE_OPTIONS = subdir-objects
+
 SUBDIRS = \
 . \
 Concrete_Expression \
@@ -1345,4 +1347,15 @@ octagonalshapeoperationsfailure1_SOURCES = \
   boxallocationfixture.hh
 octagonalshapeoperationsfailure1_LDADD = $(fpu1_LDADD)
 octagonalshapeoperationsfailure1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+if ENABLE_STATIC
+TESTS += bdshapedimensionlimits1 octagonalshapedimensionlimits1
+check_PROGRAMS += bdshapedimensionlimits1 octagonalshapedimensionlimits1
+bdshapedimensionlimits1_SOURCES = BD_Shape/dimensionlimits1.cc
+bdshapedimensionlimits1_LDADD = $(fpu1_LDADD)
+bdshapedimensionlimits1_LDFLAGS = -static
+octagonalshapedimensionlimits1_SOURCES = Octagonal_Shape/dimensionlimits1.cc
+octagonalshapedimensionlimits1_LDADD = $(fpu1_LDADD)
+octagonalshapedimensionlimits1_LDFLAGS = -static
 endif ENABLE_STATIC

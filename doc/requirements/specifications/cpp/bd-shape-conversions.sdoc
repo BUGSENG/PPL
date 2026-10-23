@@ -86,7 +86,8 @@ SOURCE: >>>
 ``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
 ``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
 ``tests/boxallocationfixture.hh``; ``tests/bdshapeconversionspublic1.cc``;
-``tests/BD_Shape/fromgensys1.cc``.
+``tests/BD_Shape/fromgensys1.cc``;
+``tests/BD_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -195,7 +196,8 @@ SOURCE: >>>
 ``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
 ``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
 ``tests/boxallocationfixture.hh``; ``tests/bdshapeconversionspublic1.cc``;
-``tests/BD_Shape/frompolyhedron1.cc``.
+``tests/BD_Shape/frompolyhedron1.cc``;
+``tests/BD_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -299,7 +301,8 @@ SOURCE: >>>
 ``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
 ``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
 ``tests/boxallocationfixture.hh``; ``tests/bdshapeconversionspublic1.cc``;
-``tests/BD_Shape/frombox1.cc``.
+``tests/BD_Shape/frombox1.cc``;
+``tests/BD_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -410,7 +413,8 @@ SOURCE: >>>
 ``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
 ``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
 ``tests/boxallocationfixture.hh``; ``tests/bdshapeconversionspublic1.cc``;
-``tests/BD_Shape/fromgrid1.cc``.
+``tests/BD_Shape/fromgrid1.cc``;
+``tests/BD_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -519,7 +523,8 @@ SOURCE: >>>
 ``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
 ``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
 ``tests/boxallocationfixture.hh``; ``tests/bdshapeconversionspublic1.cc``;
-``tests/BD_Shape/fromoctagonalshape1.cc``.
+``tests/BD_Shape/fromoctagonalshape1.cc``;
+``tests/BD_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

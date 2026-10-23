@@ -104,7 +104,8 @@ SOURCE: >>>
 ``tests/octagonalshapevalueoracle.hh``; ``tests/bdshapeconversionoracle.hh``;
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxsetoracle.hh``; ``tests/octagonalshapeconversionspublic1.cc``;
-``tests/Octagonal_Shape/fromgensys1.cc``.
+``tests/Octagonal_Shape/fromgensys1.cc``;
+``tests/Octagonal_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -233,7 +234,8 @@ SOURCE: >>>
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxsetoracle.hh``; ``tests/octagonalshapeconversionspublic1.cc``;
 ``src/Polyhedron_defs.hh``; ``src/MIP_Problem_defs.hh``;
-``tests/Octagonal_Shape/frompolyhedron1.cc``.
+``tests/Octagonal_Shape/frompolyhedron1.cc``;
+``tests/Octagonal_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -363,7 +365,8 @@ SOURCE: >>>
 ``tests/octagonalshapevalueoracle.hh``; ``tests/bdshapeconversionoracle.hh``;
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxsetoracle.hh``; ``tests/octagonalshapeconversionspublic1.cc``;
-``src/Box_defs.hh``; ``tests/Octagonal_Shape/frombox1.cc``.
+``src/Box_defs.hh``; ``tests/Octagonal_Shape/frombox1.cc``;
+``tests/Octagonal_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -495,7 +498,8 @@ SOURCE: >>>
 ``tests/octagonalshapevalueoracle.hh``; ``tests/bdshapeconversionoracle.hh``;
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxsetoracle.hh``; ``tests/octagonalshapeconversionspublic1.cc``;
-``src/Grid_defs.hh``; ``tests/Octagonal_Shape/fromgrid1.cc``.
+``src/Grid_defs.hh``; ``tests/Octagonal_Shape/fromgrid1.cc``;
+``tests/Octagonal_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -623,7 +627,8 @@ SOURCE: >>>
 ``tests/octagonalshapevalueoracle.hh``; ``tests/bdshapeconversionoracle.hh``;
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxsetoracle.hh``; ``tests/octagonalshapeconversionspublic1.cc``;
-``src/BD_Shape_defs.hh``; ``tests/Octagonal_Shape/frombdshape1.cc``.
+``src/BD_Shape_defs.hh``; ``tests/Octagonal_Shape/frombdshape1.cc``;
+``tests/Octagonal_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -464,6 +464,9 @@ public:
 
     \param kind
     Specifies whether the universe or the empty BDS has to be built.
+
+    \exception std::length_error
+    Thrown if \p num_dimensions exceeds the maximum allowed space dimension.
     @satisfies PPL-SPEC-001057
   */
   explicit BD_Shape(dimension_type num_dimensions = 0,
@@ -480,6 +483,10 @@ public:
   //! Builds a conservative, upward approximation of \p y.
   /*!
     The complexity argument is ignored.
+
+    \exception std::length_error
+    Thrown if the space dimension of \p y exceeds the maximum
+    allowed space dimension.
     @satisfies PPL-SPEC-001059
   */
   template <typename U>
@@ -496,6 +503,10 @@ public:
     \exception std::invalid_argument
     Thrown if \p cs contains a constraint which is not optimally supported
     by the BD shape domain.
+
+    \exception std::length_error
+    Thrown if the space dimension of \p cs exceeds the maximum
+    allowed space dimension.
     @satisfies PPL-SPEC-001061
   */
   explicit BD_Shape(const Constraint_System& cs);
@@ -510,6 +521,10 @@ public:
     \exception std::invalid_argument
     Thrown if \p cgs contains congruences which are not optimally
     supported by the BD shape domain.
+
+    \exception std::length_error
+    Thrown if the space dimension of \p cgs exceeds the maximum
+    allowed space dimension.
     @satisfies PPL-SPEC-001062
   */
   explicit BD_Shape(const Congruence_System& cgs);
@@ -529,6 +544,10 @@ public:
 
     \exception std::invalid_argument
     Thrown if the system of generators is not empty but has no points.
+
+    \exception std::length_error
+    Thrown if the space dimension of \p gs exceeds the maximum
+    allowed space dimension.
     @satisfies PPL-SPEC-001072
   */
   explicit BD_Shape(const Generator_System& gs);
@@ -539,6 +558,10 @@ public:
     does not exceed the one specified by \p complexity.  If
     \p complexity is \p ANY_COMPLEXITY, then the BDS built is the
     smallest one containing \p ph.
+
+    \exception std::length_error
+    Thrown if the space dimension of \p ph exceeds the maximum
+    allowed space dimension.
     @satisfies PPL-SPEC-001073
   */
   explicit BD_Shape(const Polyhedron& ph,
@@ -1905,6 +1928,9 @@ public:
         (x, y)^\transpose \in \cB
       \,\bigr\}.
     \f]
+    \exception std::length_error
+    Thrown if adding \p m dimensions exceeds the maximum allowed
+    space dimension.
     @satisfies PPL-SPEC-001102
   */
   void add_space_dimensions_and_embed(dimension_type m);
@@ -1929,6 +1955,9 @@ public:
         (x, y)^\transpose \in \cB
       \,\bigr\}.
     \f]
+    \exception std::length_error
+    Thrown if adding \p m dimensions exceeds the maximum allowed
+    space dimension.
     @satisfies PPL-SPEC-001103
   */
   void add_space_dimensions_and_project(dimension_type m);
@@ -2137,6 +2166,10 @@ private:
 
   template <typename U> friend class Parma_Polyhedra_Library::BD_Shape;
   template <typename Interval> friend class Parma_Polyhedra_Library::Box;
+
+  //! Checks a dimension before allocating storage or normalizing a source.
+  static dimension_type checked_space_dimension(dimension_type d,
+                                                const char* method);
 
   //! The matrix representing the system of bounded differences.
   DB_Matrix<N> dbm;
