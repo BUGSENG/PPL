@@ -125,7 +125,9 @@ operator+(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   return x;
 }
 
-/*! \relates Linear_Expression */
+/*! \relates Linear_Expression
+    @satisfies PPL-SPEC-000077
+*/
 inline Linear_Expression
 operator+(const Linear_Expression& e, const Variable v) {
   Linear_Expression x = e;
@@ -141,7 +143,9 @@ operator-(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   return x;
 }
 
-/*! \relates Linear_Expression */
+/*! \relates Linear_Expression
+    @satisfies PPL-SPEC-000077
+*/
 inline Linear_Expression
 operator-(const Variable v, const Variable w) {
   const dimension_type v_space_dim = v.space_dimension();
@@ -235,7 +239,9 @@ operator+(const Linear_Expression& e1, const Linear_Expression& e2) {
   }
 }
 
-/*! \relates Linear_Expression */
+/*! \relates Linear_Expression
+    @satisfies PPL-SPEC-000077
+*/
 inline Linear_Expression
 operator+(const Variable v, const Linear_Expression& e) {
   return e + v;
@@ -248,7 +254,9 @@ operator+(Coefficient_traits::const_reference n,
   return e + n;
 }
 
-/*! \relates Linear_Expression */
+/*! \relates Linear_Expression
+    @satisfies PPL-SPEC-000077
+*/
 inline Linear_Expression
 operator+(const Variable v, const Variable w) {
   const dimension_type v_space_dim = v.space_dimension();
@@ -296,7 +304,9 @@ operator-(const Linear_Expression& e1, const Linear_Expression& e2) {
   }
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+    @satisfies PPL-SPEC-000077
+*/
 inline Linear_Expression
 operator-(const Variable v, const Linear_Expression& e) {
   Linear_Expression result(e, std::max(v.space_dimension(), e.space_dimension()));
@@ -305,7 +315,9 @@ operator-(const Variable v, const Linear_Expression& e) {
   return result;
 }
 
-/*! \relates Linear_Expression */
+/*! \relates Linear_Expression
+    @satisfies PPL-SPEC-000077
+*/
 inline Linear_Expression
 operator-(const Linear_Expression& e, const Variable v) {
   Linear_Expression result(e, std::max(v.space_dimension(), e.space_dimension()));
@@ -337,7 +349,9 @@ operator+=(Linear_Expression& e1, const Linear_Expression& e2) {
   return e1;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+    @satisfies PPL-SPEC-000077
+*/
 inline Linear_Expression&
 operator+=(Linear_Expression& e, const Variable v) {
   *e.impl += v;
@@ -351,7 +365,9 @@ operator-=(Linear_Expression& e1, const Linear_Expression& e2) {
   return e1;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+    @satisfies PPL-SPEC-000077
+*/
 inline Linear_Expression&
 operator-=(Linear_Expression& e, const Variable v) {
   *e.impl -= v;
@@ -378,7 +394,9 @@ neg_assign(Linear_Expression& e) {
   e.impl->negate();
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+    @satisfies PPL-SPEC-000079
+*/
 inline Linear_Expression&
 add_mul_assign(Linear_Expression& e,
                Coefficient_traits::const_reference n,
@@ -387,7 +405,9 @@ add_mul_assign(Linear_Expression& e,
   return e;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+    @satisfies PPL-SPEC-000079
+*/
 inline Linear_Expression&
 sub_mul_assign(Linear_Expression& e,
                     Coefficient_traits::const_reference n,

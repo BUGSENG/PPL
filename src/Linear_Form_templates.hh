@@ -117,7 +117,9 @@ operator+(const Linear_Form<C>& f1, const Linear_Form<C>& f2) {
   return r;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000930
+*/
 template <typename C>
 Linear_Form<C>
 operator+(const Variable v, const Linear_Form<C>& f) {
@@ -192,7 +194,9 @@ operator-(const Linear_Form<C>& f1, const Linear_Form<C>& f2) {
   }
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000930
+*/
 template <typename C>
 Linear_Form<C>
 operator-(const Variable v, const Linear_Form<C>& f) {
@@ -214,7 +218,9 @@ operator-(const Variable v, const Linear_Form<C>& f) {
   return r;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000930
+*/
 template <typename C>
 Linear_Form<C>
 operator-(const Linear_Form<C>& f, const Variable v) {
@@ -271,7 +277,9 @@ operator+=(Linear_Form<C>& f1, const Linear_Form<C>& f2) {
   return f1;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000930
+*/
 template <typename C>
 Linear_Form<C>&
 operator+=(Linear_Form<C>& f, const Variable v) {
@@ -303,7 +311,9 @@ operator-=(Linear_Form<C>& f1, const Linear_Form<C>& f2) {
   return f1;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000930
+*/
 template <typename C>
 Linear_Form<C>&
 operator-=(Linear_Form<C>& f, const Variable v) {

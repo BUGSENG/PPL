@@ -159,6 +159,7 @@ OR_Matrix<T>::any_row_iterator<U>
     i(y.i) {
 }
 
+/*! @satisfies PPL-SPEC-000780 */
 template <typename T>
 template <typename U>
 template <typename V>
@@ -697,7 +698,10 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates OR_Matrix */
+/*! \relates OR_Matrix
+    @satisfies PPL-SPEC-000796
+    @satisfies PPL-SPEC-000799
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 inline bool
@@ -717,7 +721,10 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 }
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates OR_Matrix */
+/*! \relates OR_Matrix
+    @satisfies PPL-SPEC-000797
+    @satisfies PPL-SPEC-000799
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 inline bool
@@ -737,7 +744,10 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 }
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates OR_Matrix */
+/*! \relates OR_Matrix
+    @satisfies PPL-SPEC-000798
+    @satisfies PPL-SPEC-000799
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 inline bool

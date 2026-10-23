@@ -532,7 +532,9 @@ swap(Dense_Row& x, Dense_Row& y) {
   x.m_swap(y);
 }
 
-/*! \relates Dense_Row */
+/*! \relates Dense_Row
+    @satisfies PPL-SPEC-000285
+*/
 inline void
 iter_swap(const std::vector<Dense_Row>::iterator x,
           const std::vector<Dense_Row>::iterator y) {

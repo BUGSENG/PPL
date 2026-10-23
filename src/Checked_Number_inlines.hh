@@ -501,6 +501,8 @@ Checked_Number<T, Policy>::operator=(const Checked_Number<T, Policy>& y) {
   Checked::copy<Policy, Policy>(v, y.raw_value());
   return *this;
 }
+/*! @satisfies PPL-SPEC-000557
+    @satisfies PPL-SPEC-000848 */
 template <typename T, typename Policy>
 template <typename From>
 inline Checked_Number<T, Policy>&

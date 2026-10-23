@@ -142,7 +142,9 @@ operator+(const Linear_Form<C>& f, const C& n) {
   return n + f;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000930
+*/
 template <typename C>
 inline Linear_Form<C>
 operator+(const Linear_Form<C>& f, const Variable v) {
@@ -158,7 +160,9 @@ operator-(const Linear_Form<C>& f, const C& n) {
   return result;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000923
+*/
 template <typename C>
 inline Linear_Form<C>
 operator-(const Variable v, const Variable w) {

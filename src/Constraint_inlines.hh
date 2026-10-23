@@ -401,7 +401,9 @@ operator>=(const Linear_Expression& e1, const Linear_Expression& e2) {
   return Constraint(diff, Constraint::NONSTRICT_INEQUALITY, NECESSARILY_CLOSED);
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+    @satisfies PPL-SPEC-000102
+*/
 inline Constraint
 operator>=(const Variable v1, const Variable v2) {
   Linear_Expression diff(Constraint::default_representation);
@@ -426,7 +428,9 @@ operator>(const Linear_Expression& e1, const Linear_Expression& e2) {
   return c;
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+    @satisfies PPL-SPEC-000102
+*/
 inline Constraint
 operator>(const Variable v1, const Variable v2) {
   Linear_Expression diff(Constraint::default_representation);
@@ -511,7 +515,9 @@ operator<=(const Linear_Expression& e1, const Linear_Expression& e2) {
   return e2 >= e1;
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+    @satisfies PPL-SPEC-000102
+*/
 inline Constraint
 operator<=(const Variable v1, const Variable v2) {
   return v2 >= v1;
@@ -535,7 +541,9 @@ operator<(const Linear_Expression& e1, const Linear_Expression& e2) {
   return e2 > e1;
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+    @satisfies PPL-SPEC-000102
+*/
 inline Constraint
 operator<(const Variable v1, const Variable v2) {
   return v2 > v1;

@@ -71,7 +71,9 @@ Variable::get_output_function() {
   return current_output_function;
 }
 
-/*! \relates Variable */
+/*! \relates Variable
+    @satisfies PPL-SPEC-000014
+*/
 inline bool
 less(const Variable v, const Variable w) {
   return v.id() < w.id();

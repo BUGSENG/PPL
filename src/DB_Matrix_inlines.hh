@@ -261,7 +261,10 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 }
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates DB_Matrix */
+/*! \relates DB_Matrix
+    @satisfies PPL-SPEC-000767
+    @satisfies PPL-SPEC-000770
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 inline bool
@@ -282,7 +285,10 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates DB_Matrix */
+/*! \relates DB_Matrix
+    @satisfies PPL-SPEC-000768
+    @satisfies PPL-SPEC-000770
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 inline bool
@@ -302,7 +308,10 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 }
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates DB_Matrix */
+/*! \relates DB_Matrix
+    @satisfies PPL-SPEC-000769
+    @satisfies PPL-SPEC-000770
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 inline bool
