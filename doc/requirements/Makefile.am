@@ -159,7 +159,9 @@ specifications/cpp/box-conversions.sdoc \
 specifications/cpp/box-endpoint-distances.sdoc \
 specifications/cpp/interval-boundaries.sdoc \
 specifications/cpp/interval-boundary-updates.sdoc \
+specifications/cpp/interval-boundary-arithmetic.sdoc \
 specifications/cpp/bd-shape-values.sdoc \
+specifications/cpp/bd-shape-conversions.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

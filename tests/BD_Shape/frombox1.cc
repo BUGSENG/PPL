@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Universe box.
+/*! @verifies PPL-SPEC-001074 */
 bool
 convert_box_universe() {
   Rational_Box box(2);
@@ -40,6 +41,7 @@ convert_box_universe() {
 }
 
 // A 2D box which is a line parallel to the x axis.
+/*! @verifies PPL-SPEC-001074 */
 bool
 convert_fractional_horizontal_line() {
   Variable B(1);
@@ -60,6 +62,7 @@ convert_fractional_horizontal_line() {
 }
 
 // A 2D box that is a point, with divisors.
+/*! @verifies PPL-SPEC-001074 */
 bool
 convert_fractional_singleton() {
   Variable A(0);
@@ -84,6 +87,7 @@ convert_fractional_singleton() {
 }
 
 // A 3D box which is a 2D plane.
+/*! @verifies PPL-SPEC-001074 */
 bool
 convert_fixed_coordinate_plane() {
   Variable A(0);
@@ -106,6 +110,7 @@ convert_fixed_coordinate_plane() {
 }
 
 // Zero-dimensional box.
+/*! @verifies PPL-SPEC-001074 */
 bool
 convert_zero_dimensional_universe() {
   Rational_Box box(0);
@@ -122,6 +127,7 @@ convert_zero_dimensional_universe() {
 }
 
 // Empty box in 2D.
+/*! @verifies PPL-SPEC-001074 */
 bool
 convert_empty_positive_dimensional_box() {
   Rational_Box box(2);
@@ -139,6 +145,7 @@ convert_empty_positive_dimensional_box() {
 }
 
 // A 4D box containing a single 3D space.
+/*! @verifies PPL-SPEC-001074 */
 bool
 convert_fixed_coordinate_hyperplane() {
   Variable A(0);
@@ -162,6 +169,7 @@ convert_fixed_coordinate_hyperplane() {
 }
 
 // Unit square.
+/*! @verifies PPL-SPEC-001074 */
 bool
 convert_unit_square() {
   Variable A(0);
@@ -189,6 +197,7 @@ convert_unit_square() {
 }
 
 // Simple box with divisor and an interval bounded only from below.
+/*! @verifies PPL-SPEC-001074 */
 bool
 convert_fractional_axis_with_lower_halfline() {
   Variable A(0);
@@ -212,6 +221,7 @@ convert_fractional_axis_with_lower_halfline() {
 }
 
 // Box with a dimension bounded only from above.
+/*! @verifies PPL-SPEC-001074 */
 bool
 convert_fractional_axis_with_upper_halfline() {
   Variable A(0);
@@ -236,6 +246,7 @@ convert_fractional_axis_with_upper_halfline() {
 
 // A box having a dimension with an open bound, where
 // the open bound makes the box empty.
+/*! @verifies PPL-SPEC-001074 */
 bool
 convert_box_with_contradictory_coordinate() {
   Variable A(0);
@@ -258,6 +269,7 @@ convert_box_with_contradictory_coordinate() {
 }
 
 // Zero-dimensional empty box.
+/*! @verifies PPL-SPEC-001074 */
 bool
 convert_zero_dimensional_empty_box() {
   Rational_Box box(0);
@@ -275,6 +287,7 @@ convert_zero_dimensional_empty_box() {
 }
 
 // A box from a higher dimension.
+/*! @verifies PPL-SPEC-001074 */
 bool
 convert_high_dimensional_fractional_singleton() {
   Variable A(0);
@@ -309,6 +322,7 @@ convert_high_dimensional_fractional_singleton() {
 
 // A box having a dimension with an open bound, where
 // the open bound does not make the box empty.
+/*! @verifies PPL-SPEC-001074 */
 bool
 convert_consistent_fixed_and_lower_bounded_axes() {
   Variable A(0);
@@ -333,6 +347,7 @@ convert_consistent_fixed_and_lower_bounded_axes() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001074 */
 bool
 detect_empty_box_before_conversion() {
   Variable A(0);
@@ -385,6 +400,7 @@ bool open_box_product_closure_model() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001074 */
 bool strict_box_products_have_literal_closed_corners() {
   return open_box_product_closure_model<Rational_Interval>()
     && open_box_product_closure_model<rt_r_oc>();
@@ -414,6 +430,7 @@ bool signed_box_rays_model() {
     }
   return true;
 }
+/*! @verifies PPL-SPEC-001074 */
 bool mixed_box_rays_and_free_axes_keep_signed_integer_bounds() {
   return signed_box_rays_model<Rational_Interval>()
     && signed_box_rays_model<rt_r_oc>();
@@ -439,6 +456,7 @@ bool latent_box_empty_conversion_model() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001074 */
 bool empty_open_touching_box_is_not_replaced_by_its_endpoint() {
   return latent_box_empty_conversion_model<Rational_Interval>()
     && latent_box_empty_conversion_model<rt_r_oc>();
@@ -472,6 +490,7 @@ bool owned_box_conversion_model() {
   TBD_Shape cut(expected); cut.add_constraint(A <= 0);
   return owned.OK() && copied.OK() && owned == cut && copied == expected;
 }
+/*! @verifies PPL-SPEC-001074 */
 bool box_conversion_results_own_bounds_after_donor_edits_and_destruction() {
   return owned_box_conversion_model<Rational_Interval>()
     && owned_box_conversion_model<rt_r_oc>();

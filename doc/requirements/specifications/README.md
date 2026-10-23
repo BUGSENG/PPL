@@ -1656,6 +1656,17 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001084 | Opposite-side complement and additive inversion of boundaries |
 | PPL-SPEC-001085 | Minimum and maximum selection of interval boundary cuts |
 
+## Internal interval boundary arithmetic
+
+[Internal interval boundary arithmetic](cpp/interval-boundary-arithmetic.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001086 | Outward endpoint addition and subtraction |
+| PPL-SPEC-001087 | Outward endpoint products and zero attainment |
+| PPL-SPEC-001088 | Outward endpoint quotients and zero-limit candidates |
+| PPL-SPEC-001089 | Outward endpoint residues modulo powers of two |
+
 ## C++ bounded-difference values and foundational queries
 
 [C++ bounded-difference values and foundational queries](cpp/bd-shape-values.sdoc):
@@ -1678,6 +1689,18 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001069 | Subsumption of geometric generators by bounded-difference values |
 | PPL-SPEC-001070 | Affine boundedness, extrema and witnesses on bounded-difference values |
 | PPL-SPEC-001071 | Constant affine values and zero frequency on bounded-difference sets |
+
+## C++ bounded-difference geometric conversions
+
+[C++ bounded-difference geometric conversions](cpp/bd-shape-conversions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001072 | Closed bounded-difference support hull of geometric generators |
+| PPL-SPEC-001073 | Complexity-sensitive bounded-difference conversion from polyhedra |
+| PPL-SPEC-001074 | Best bounded-difference enclosure of Cartesian boxes |
+| PPL-SPEC-001075 | Best bounded-difference enclosure of rational grids |
+| PPL-SPEC-001076 | Best bounded-difference enclosure of octagonal shapes |
 
 ## Doxygen publication
 

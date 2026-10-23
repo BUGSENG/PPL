@@ -529,6 +529,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if the system of generators is not empty but has no points.
+    @satisfies PPL-SPEC-001072
   */
   explicit BD_Shape(const Generator_System& gs);
 
@@ -538,6 +539,7 @@ public:
     does not exceed the one specified by \p complexity.  If
     \p complexity is \p ANY_COMPLEXITY, then the BDS built is the
     smallest one containing \p ph.
+    @satisfies PPL-SPEC-001073
   */
   explicit BD_Shape(const Polyhedron& ph,
                     Complexity_Class complexity = ANY_COMPLEXITY);
@@ -557,6 +559,7 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p box exceeds the maximum
     allowed space dimension.
+    @satisfies PPL-SPEC-001074
   */
   template <typename Interval>
   explicit BD_Shape(const Box<Interval>& box,
@@ -577,6 +580,7 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p grid exceeds the maximum
     allowed space dimension.
+    @satisfies PPL-SPEC-001075
   */
   explicit BD_Shape(const Grid& grid,
                     Complexity_Class complexity = ANY_COMPLEXITY);
@@ -596,6 +600,7 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p os exceeds the maximum
     allowed space dimension.
+    @satisfies PPL-SPEC-001076
   */
   template <typename U>
   explicit BD_Shape(const Octagonal_Shape<U>& os,

@@ -1,5 +1,4 @@
-/* Test C_Polyhedron::C_Polyhedron(const Grid&)
-   and NNC_Polyhedron::NNC_Polyhedron(const Grid&).
+/* Test BD_Shape::BD_Shape(const Grid&).
    Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
@@ -26,6 +25,7 @@ namespace {
 
 // Constructs the polyhedron { x - y == 0, y - z == 0 }
 // from a grid with the same equalities but 1 extra congruence.
+/*! @verifies PPL-SPEC-001075 */
 bool
 convert_grid_equalities_ignoring_proper_congruence() {
   Variable x(0);
@@ -53,6 +53,7 @@ convert_grid_equalities_ignoring_proper_congruence() {
 }
 
 // The grid is the xy plane.
+/*! @verifies PPL-SPEC-001075 */
 bool
 convert_grid_universe() {
   Grid gr(2);
@@ -70,6 +71,7 @@ convert_grid_universe() {
 }
 
 // This grid is unbounded.
+/*! @verifies PPL-SPEC-001075 */
 bool
 proper_congruences_without_equalities_give_universe() {
   Variable x(0);
@@ -93,6 +95,7 @@ proper_congruences_without_equalities_give_universe() {
 }
 
 // A zero-dimensional grid.
+/*! @verifies PPL-SPEC-001075 */
 bool
 convert_zero_dimensional_grid_universe() {
   Grid gr(0);
@@ -110,6 +113,7 @@ convert_zero_dimensional_grid_universe() {
 }
 
 // An empty closed grid in 2D.
+/*! @verifies PPL-SPEC-001075 */
 bool
 convert_empty_positive_dimensional_grid() {
   Grid gr(2, EMPTY);
@@ -127,6 +131,7 @@ convert_empty_positive_dimensional_grid() {
 }
 
 // A single point.
+/*! @verifies PPL-SPEC-001075 */
 bool
 convert_fixed_grid_axes_with_free_coordinate() {
   Variable x(0);
@@ -152,6 +157,7 @@ convert_fixed_grid_axes_with_free_coordinate() {
 }
 
 // A zero-dimensional empty grid.
+/*! @verifies PPL-SPEC-001075 */
 bool
 convert_zero_dimensional_empty_grid() {
   Grid gr(0, EMPTY);
@@ -169,6 +175,7 @@ convert_zero_dimensional_empty_grid() {
 }
 
 // The grid is the xy plane.
+/*! @verifies PPL-SPEC-001075 */
 bool
 construct_from_universe_grid_constraints() {
   Grid gr(2);
@@ -187,6 +194,7 @@ construct_from_universe_grid_constraints() {
 }
 
 // An empty grid, but not known to be so (yet).
+/*! @verifies PPL-SPEC-001075 */
 bool
 detect_inconsistent_grid_congruences_before_conversion() {
   Variable A(0);
@@ -219,6 +227,7 @@ bool grid_literal_policy_hull(const Grid& source, const TBD_Shape& expected) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001075 */
 bool signed_lattice_chain_has_literal_unbounded_affine_hull() {
   const Variable A(0), B(1), C(2), D(3);
   Grid_Generator_System generators;
@@ -237,6 +246,7 @@ bool signed_lattice_chain_has_literal_unbounded_affine_hull() {
   return grid_literal_policy_hull(source, expected) && source == saved;
 }
 
+/*! @verifies PPL-SPEC-001075 */
 bool independent_lattice_parameters_drop_only_discrete_spacing() {
   const Variable A(0), B(1), C(2), D(3);
   Grid_Generator_System generators;
@@ -259,6 +269,7 @@ bool independent_lattice_parameters_drop_only_discrete_spacing() {
     && actual.relation_with(point(missing)).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*! @verifies PPL-SPEC-001075 */
 bool congruence_cache_and_singleton_cut_leave_owned_affine_hulls() {
   const Variable A(0), B(1), C(2), D(3);
   Grid source(4);
@@ -283,6 +294,7 @@ bool congruence_cache_and_singleton_cut_leave_owned_affine_hulls() {
   return grid_literal_policy_hull(source, singleton) && owned == expected;
 }
 
+/*! @verifies PPL-SPEC-001075 */
 bool permuted_lattice_axes_and_donor_lifetime_keep_literal_equalities() {
   const Variable A(0), B(1), C(2), D(3);
   TBD_Shape owned(4, EMPTY), expected(4);

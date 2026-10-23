@@ -660,6 +660,7 @@ neg_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
+/*! @satisfies PPL-SPEC-001086 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 add_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -689,6 +690,7 @@ add_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
+/*! @satisfies PPL-SPEC-001086 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 sub_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -714,6 +716,7 @@ sub_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
+/*! @satisfies PPL-SPEC-001087 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 mul_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -739,6 +742,7 @@ mul_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
+/*! @satisfies PPL-SPEC-001087 */
 template <typename To, typename To_Info>
 inline Result
 set_zero(const Boundary_Type to_type, To& to, To_Info& to_info, bool should_shrink) {
@@ -747,6 +751,7 @@ set_zero(const Boundary_Type to_type, To& to, To_Info& to_info, bool should_shri
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
+/*! @satisfies PPL-SPEC-001087 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 mul_assign_z(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -770,6 +775,7 @@ mul_assign_z(const Boundary_Type to_type, To& to, To_Info& to_info,
   return set_zero(to_type, to, to_info, should_shrink);
 }
 
+/*! @satisfies PPL-SPEC-001088 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 div_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -794,6 +800,7 @@ div_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
 }
 
 
+/*! @satisfies PPL-SPEC-001088 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 div_assign_z(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -816,6 +823,7 @@ div_assign_z(const Boundary_Type to_type, To& to, To_Info& to_info,
   }
 }
 
+/*! @satisfies PPL-SPEC-001089 */
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 umod_2exp_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -833,6 +841,7 @@ umod_2exp_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
+/*! @satisfies PPL-SPEC-001089 */
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 smod_2exp_assign(const Boundary_Type to_type, To& to, To_Info& to_info,

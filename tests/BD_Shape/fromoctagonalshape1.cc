@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001076 */
 bool
 octagonal_sum_bounds_imply_unary_difference_hull() {
   Variable A(0);
@@ -50,6 +51,7 @@ octagonal_sum_bounds_imply_unary_difference_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001076 */
 bool
 inconsistent_octagonal_sum_bounds_give_empty_shape() {
   Variable A(0);
@@ -74,6 +76,7 @@ inconsistent_octagonal_sum_bounds_give_empty_shape() {
 
 // Both zero-dimensional abstract values are represented exactly by conversion;
 // a subsequent embedding must preserve whether the unique point exists.
+/*! @verifies PPL-SPEC-001076 */
 bool
 zero_dimensional_octagonal_conversion_preserves_the_unique_point_or_empty_set() {
   for (Degenerate_Element kind : {UNIVERSE, EMPTY}) {
@@ -145,16 +148,19 @@ bool signed_triangle_supported_types(unsigned history) {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001076 */
 bool
 signed_octagonal_triangles_convert_to_their_literal_difference_hulls() {
   return signed_triangle_supported_types(0);
 }
 
+/*! @verifies PPL-SPEC-001076 */
 bool
 minimizing_the_octagonal_source_preserves_its_difference_conversion() {
   return signed_triangle_supported_types(1);
 }
 
+/*! @verifies PPL-SPEC-001076 */
 bool
 clipping_an_octagonal_source_refreshes_its_difference_conversion() {
   return signed_triangle_supported_types(2);

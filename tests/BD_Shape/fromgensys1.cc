@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001072 */
 bool
 empty_generator_system_constructs_empty_shape() {
   Generator_System gs;
@@ -37,6 +38,7 @@ empty_generator_system_constructs_empty_shape() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001072 */
 bool
 reject_closure_points_without_included_point() {
   Variable V(10);
@@ -58,6 +60,7 @@ reject_closure_points_without_included_point() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001072 */
 bool
 reject_rays_without_included_point() {
   Variable V(10);
@@ -79,6 +82,7 @@ reject_rays_without_included_point() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001072 */
 bool
 derive_difference_bounds_from_points_and_ray() {
   Variable A(0);
@@ -110,6 +114,7 @@ derive_difference_bounds_from_points_and_ray() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001072 */
 bool
 derive_difference_hull_from_polyhedral_generators() {
   Variable A(0);
@@ -164,6 +169,7 @@ matches_generator_hull(const Generator_System& gs,
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001072 */
 bool
 test_relational_point_extrema() {
   const Variable A(0), B(1), C(2);
@@ -189,6 +195,7 @@ test_relational_point_extrema() {
   return matches_generator_hull(gs, expected);
 }
 
+/*! @verifies PPL-SPEC-001072 */
 bool
 test_equal_direction_line_kernel() {
   const Variable A(0), B(1), C(2);
@@ -204,6 +211,7 @@ test_equal_direction_line_kernel() {
   return matches_generator_hull(gs, expected);
 }
 
+/*! @verifies PPL-SPEC-001072 */
 bool
 test_opposite_direction_line_kernel() {
   const Variable A(0), B(1), C(2);
@@ -218,6 +226,7 @@ test_opposite_direction_line_kernel() {
   return matches_generator_hull(gs, expected);
 }
 
+/*! @verifies PPL-SPEC-001072 */
 bool
 test_signed_recession_bounds() {
   const Variable A(0), B(1), C(2);
@@ -242,6 +251,7 @@ test_signed_recession_bounds() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001072 */
 bool
 test_unequal_speed_ray_supports() {
   const Variable A(0), B(1), C(2);
@@ -282,6 +292,7 @@ test_unequal_speed_ray_supports() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001072 */
 bool
 test_opposing_and_independent_rays() {
   const Variable A(0), B(1), C(2);
@@ -307,6 +318,7 @@ test_opposing_and_independent_rays() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001072 */
 bool
 test_closure_point_relational_extrema() {
   const Variable A(0), B(1);
@@ -328,6 +340,7 @@ test_closure_point_relational_extrema() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001072 */
 bool
 test_ambient_empty_and_zero_dimensions() {
   Generator_System empty;
@@ -340,6 +353,7 @@ test_ambient_empty_and_zero_dimensions() {
   return matches_generator_hull(origin, BD_Shape<mpq_class>(0, UNIVERSE));
 }
 
+/*! @verifies PPL-SPEC-001072 */
 bool
 test_nonempty_system_requires_actual_point() {
   const Variable A(0), F(5);
@@ -369,6 +383,7 @@ test_nonempty_system_requires_actual_point() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001072 */
 bool
 test_sparse_relational_frame() {
   const Variable A(0), C(2), F(5);

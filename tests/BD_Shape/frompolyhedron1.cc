@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001073 */
 bool
 simplex_and_generator_conversions_agree_on_rational_hull() {
   Variable A(0);
@@ -75,6 +76,7 @@ check_constructor_hull(const Polyhedron& source,
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001073 */
 bool
 constructor_zero_dimension() {
   return check_constructor_hull(C_Polyhedron(0, UNIVERSE),
@@ -87,6 +89,7 @@ constructor_zero_dimension() {
                               Rational_BD_Shape(0, EMPTY));
 }
 
+/*! @verifies PPL-SPEC-001073 */
 bool
 constructor_fractional_strip() {
   const Variable A(0), B(1);
@@ -99,6 +102,7 @@ constructor_fractional_strip() {
   return check_constructor_hull(source, expected);
 }
 
+/*! @verifies PPL-SPEC-001073 */
 bool
 constructor_nnc_triangle_closure() {
   const Variable A(0), B(1);
@@ -120,6 +124,7 @@ constructor_nnc_triangle_closure() {
     && polynomial.contains(expected);
 }
 
+/*! @verifies PPL-SPEC-001073 */
 bool
 constructor_inconsistent_simplex() {
   const Variable A(0), B(1);
@@ -133,6 +138,7 @@ constructor_inconsistent_simplex() {
   return simplex.is_empty() && unrestricted.is_empty();
 }
 
+/*! @verifies PPL-SPEC-001073 */
 bool
 constructor_diagonal_ray() {
   const Variable A(0), B(1);
@@ -146,6 +152,7 @@ constructor_diagonal_ray() {
   return check_constructor_hull(source, expected);
 }
 
+/*! @verifies PPL-SPEC-001073 */
 bool
 constructor_cached_bounds() {
   const Variable A(0), B(1);
@@ -164,6 +171,7 @@ constructor_cached_bounds() {
   return check_constructor_hull(source, expected) && ok;
 }
 
+/*! @verifies PPL-SPEC-001073 */
 bool
 constructor_nnc_mixed_slice() {
   const Variable A(0), B(1);
@@ -197,6 +205,7 @@ bool literal_policy_hulls(const Polyhedron& source,
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001073 */
 bool typed_explicit_false_constraint_system_keeps_ambient_dimension() {
   const Variable A(0), B(1);
   Constraint_System constraints;
@@ -212,6 +221,7 @@ bool typed_explicit_false_constraint_system_keeps_ambient_dimension() {
     && literal_policy_hulls(nnc, expected) && constraints.OK();
 }
 
+/*! @verifies PPL-SPEC-001073 */
 bool typed_zero_and_positive_dimensional_conversions_keep_origin_and_embedding_distinct() {
   const Variable A(0), B(1), C(2);
   // A fresh positive-dimensional universe has minimized constraints before
@@ -242,6 +252,7 @@ bool typed_zero_and_positive_dimensional_conversions_keep_origin_and_embedding_d
   return true;
 }
 
+/*! @verifies PPL-SPEC-001073 */
 bool typed_strict_relational_chain_has_literal_closed_hull() {
   const Variable A(0), B(1), C(2);
   NNC_Polyhedron source(4);
@@ -259,6 +270,7 @@ bool typed_strict_relational_chain_has_literal_closed_hull() {
   return literal_policy_hulls(source, expected);
 }
 
+/*! @verifies PPL-SPEC-001073 */
 bool typed_coupled_rows_distinguish_optimal_and_polynomial_hulls() {
   const Variable A(0), B(1), C(2);
   C_Polyhedron source(4);
@@ -276,6 +288,7 @@ bool typed_coupled_rows_distinguish_optimal_and_polynomial_hulls() {
   return literal_policy_hulls(source, expected, false);
 }
 
+/*! @verifies PPL-SPEC-001073 */
 bool typed_generator_ray_and_lineality_have_literal_signed_hull() {
   const Variable A(0), B(1), C(2), D(3);
   Generator_System generators;
@@ -290,6 +303,7 @@ bool typed_generator_ray_and_lineality_have_literal_signed_hull() {
   return literal_policy_hulls(source, expected) && generators.OK();
 }
 
+/*! @verifies PPL-SPEC-001073 */
 bool typed_nnc_closure_point_donors_leave_owned_closed_results() {
   const Variable A(0), B(1), C(2), D(3);
   TBD_Shape expected(4);
@@ -322,6 +336,7 @@ bool typed_nnc_closure_point_donors_leave_owned_closed_results() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001073 */
 bool typed_cache_and_cut_histories_preserve_preconversion_values() {
   const Variable A(0), B(1), C(2);
   Constraint_System rows;
@@ -347,6 +362,7 @@ bool typed_cache_and_cut_histories_preserve_preconversion_values() {
   return literal_policy_hulls(source, cut) && saved == expected && source.OK();
 }
 
+/*! @verifies PPL-SPEC-001073 */
 bool typed_opposite_sign_slice_uses_the_documented_domain_hull() {
   const Variable A(0), B(1);
   NNC_Polyhedron source(3);
