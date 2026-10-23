@@ -108,6 +108,7 @@ recycled_congruence_fixes_coordinate() {
 }
 
 // Box constructed from non-empty congruences; congruences().
+/*! @verifies PPL-SPEC-001031 */
 bool
 fixed_coordinate_congruences_roundtrip() {
   Variable A(0);
@@ -205,6 +206,7 @@ successive_inconsistent_equalities_make_box_empty() {
 }
 
 // Non-empty Box; minimized_congruences().
+/*! @verifies PPL-SPEC-001031 */
 bool
 minimized_congruences_preserve_fixed_coordinates() {
   Variable A(0);
@@ -230,6 +232,7 @@ minimized_congruences_preserve_fixed_coordinates() {
 }
 
 // Empty Box; minimized_congruences().
+/*! @verifies PPL-SPEC-001031 */
 bool
 minimized_congruences_preserve_emptiness() {
   Variable A(0);
@@ -256,6 +259,7 @@ minimized_congruences_preserve_emptiness() {
 }
 
 // Zero dimension universe; congruences()
+/*! @verifies PPL-SPEC-001031 */
 bool
 zero_dimensional_universe_congruences_roundtrip() {
   TBox box(0);
@@ -271,6 +275,7 @@ zero_dimensional_universe_congruences_roundtrip() {
 }
 
 // Zero dimension empty; congruences()
+/*! @verifies PPL-SPEC-001031 */
 bool
 zero_dimensional_empty_congruences_roundtrip() {
   TBox box(0, EMPTY);

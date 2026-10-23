@@ -152,6 +152,7 @@ check_scaled_coordinate(const TBox& box, int scale, int offset) {
                                 : interval.lower_is_open()));
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 universe_nonconstant_objective_is_unbounded() {
   Variable x1(0);
@@ -175,6 +176,7 @@ universe_nonconstant_objective_is_unbounded() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 empty_shape_has_no_optimum() {
   Variable x1(0);
@@ -198,6 +200,7 @@ empty_shape_has_no_optimum() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 zero_dimensional_zero_objective_has_point_witness() {
 
@@ -240,6 +243,7 @@ zero_dimensional_zero_objective_has_point_witness() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 nonnegative_sum_has_attained_minimum() {
   Variable A(0);
@@ -276,6 +280,7 @@ nonnegative_sum_has_attained_minimum() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 nonpositive_difference_has_attained_maximum() {
   Variable A(0);
@@ -312,6 +317,7 @@ nonpositive_difference_has_attained_maximum() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 nonpositive_three_axis_expression_has_attained_maximum() {
   Variable A(0);
@@ -350,6 +356,7 @@ nonpositive_three_axis_expression_has_attained_maximum() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 scaled_fractional_coordinate_ignores_open_independent_interval() {
   Variable A(0);
@@ -367,6 +374,7 @@ scaled_fractional_coordinate_ignores_open_independent_interval() {
   return check_scaled_coordinate(box, 12, 0);
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 scaled_fractional_coordinate_ignores_unbounded_independent_axis() {
   Variable A(0);
@@ -381,6 +389,7 @@ scaled_fractional_coordinate_ignores_unbounded_independent_axis() {
   return check_scaled_coordinate(box, 12, 0);
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 free_objective_coordinates_prevent_both_extrema() {
   Variable A(0);
@@ -405,6 +414,7 @@ free_objective_coordinates_prevent_both_extrema() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 constant_objective_has_equal_attained_extrema() {
   Variable A(0);
@@ -453,6 +463,7 @@ constant_objective_has_equal_attained_extrema() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 reject_minimum_expression_outside_space() {
   Variable x(0);
@@ -483,6 +494,7 @@ reject_minimum_expression_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 reject_maximum_expression_outside_space() {
   Variable x(0);
@@ -513,6 +525,7 @@ reject_maximum_expression_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 optimize_coordinate_with_negative_constant() {
   Variable A(0);
@@ -551,6 +564,7 @@ optimize_coordinate_with_negative_constant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 optimize_coordinate_with_positive_constant() {
   Variable A(0);
@@ -589,6 +603,7 @@ optimize_coordinate_with_positive_constant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 optimize_negated_coordinate_with_positive_constant() {
   Variable A(0);
@@ -627,6 +642,7 @@ optimize_negated_coordinate_with_positive_constant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 optimize_negated_coordinate_with_negative_constant() {
   Variable A(0);
@@ -665,6 +681,7 @@ optimize_negated_coordinate_with_negative_constant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 optimize_difference_with_negative_constant() {
   Variable A(0);
@@ -703,6 +720,7 @@ optimize_difference_with_negative_constant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 optimize_difference_with_positive_constant() {
   Variable A(0);
@@ -741,6 +759,7 @@ optimize_difference_with_positive_constant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 optimize_reversed_difference_with_positive_constant() {
   Variable A(0);
@@ -779,6 +798,7 @@ optimize_reversed_difference_with_positive_constant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 optimize_reversed_difference_with_negative_constant() {
   Variable A(0);
@@ -819,6 +839,7 @@ optimize_reversed_difference_with_negative_constant() {
 
 // Coordinates absent from the objective still need a feasible value in
 // the returned witness, including when their intervals exclude zero.
+/*! @verifies PPL-SPEC-001032 */
 bool
 optimization_witness_assigns_feasible_values_to_unused_coordinates() {
   Variable A(0);
@@ -930,6 +951,7 @@ check_finite_grid(const TBox& box, const Linear_Expression& expr) {
     && check_optimum(box, expr, true, maximum, maximum_included);
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 finite_corner_and_face_optima() {
   const Variable A(0), B(1);
@@ -951,6 +973,7 @@ finite_corner_and_face_optima() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 active_endpoint_openness_history() {
   const Variable A(0), B(1);
@@ -972,6 +995,7 @@ active_endpoint_openness_history() {
     && check_scaled_coordinate(box, -12, -2);
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 constant_objectives_over_open_and_unbounded_coordinates() {
   const Variable A(0), B(1), C(2);
@@ -1017,6 +1041,7 @@ check_failure_sentinels(const TBox& box, const Linear_Expression& expr) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 unbounded_objective_history_preserves_failure_outputs() {
   const Variable A(0), B(1);
@@ -1034,6 +1059,7 @@ unbounded_objective_history_preserves_failure_outputs() {
   return check_failure_sentinels(box, A - B);
 }
 
+/*! @verifies PPL-SPEC-001032 */
 bool
 empty_objective_history_preserves_failure_outputs() {
   const Variable A(0), B(1);

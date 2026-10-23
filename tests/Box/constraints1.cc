@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001031 */
 bool
 roundtrip_zero_dimensional_empty_constraints() {
   TBox box1(0, EMPTY);
@@ -41,6 +42,7 @@ roundtrip_zero_dimensional_empty_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001031 */
 bool
 roundtrip_zero_dimensional_universe_constraints() {
   TBox box1(0, UNIVERSE);
@@ -59,6 +61,7 @@ roundtrip_zero_dimensional_universe_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001031 */
 bool
 roundtrip_coordinate_bounds_after_containment_query() {
   Variable A(0);
@@ -85,6 +88,7 @@ roundtrip_coordinate_bounds_after_containment_query() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001031 */
 bool
 roundtrip_coordinate_bounds_without_prior_query() {
   Variable A(0);

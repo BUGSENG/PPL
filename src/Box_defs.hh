@@ -624,6 +624,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
+    @satisfies PPL-SPEC-001032
   */
   bool bounds_from_above(const Linear_Expression& expr) const;
 
@@ -633,6 +634,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
+    @satisfies PPL-SPEC-001032
   */
   bool bounds_from_below(const Linear_Expression& expr) const;
 
@@ -659,6 +661,7 @@ public:
     If \p *this is empty or \p expr is not bounded from above,
     <CODE>false</CODE> is returned and \p sup_n, \p sup_d
     and \p maximum are left untouched.
+    @satisfies PPL-SPEC-001032
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum) const;
@@ -690,6 +693,7 @@ public:
     If \p *this is empty or \p expr is not bounded from above,
     <CODE>false</CODE> is returned and \p sup_n, \p sup_d, \p maximum
     and \p g are left untouched.
+    @satisfies PPL-SPEC-001032
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum,
@@ -718,6 +722,7 @@ public:
     If \p *this is empty or \p expr is not bounded from below,
     <CODE>false</CODE> is returned and \p inf_n, \p inf_d
     and \p minimum are left untouched.
+    @satisfies PPL-SPEC-001032
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum) const;
@@ -749,6 +754,7 @@ public:
     If \p *this is empty or \p expr is not bounded from below,
     <CODE>false</CODE> is returned and \p inf_n, \p inf_d, \p minimum
     and \p g are left untouched.
+    @satisfies PPL-SPEC-001032
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum,
@@ -781,6 +787,7 @@ public:
 
     If <CODE>false</CODE> is returned, then \p freq_n, \p freq_d,
     \p val_n and \p val_d are left untouched.
+    @satisfies PPL-SPEC-001033
   */
   bool frequency(const Linear_Expression& expr,
                  Coefficient& freq_n, Coefficient& freq_d,
@@ -1113,6 +1120,7 @@ public:
     Thrown if \p denominator is zero or if \p expr and \p *this are
     dimension-incompatible or if \p var is not a space dimension of
     \p *this.
+    @satisfies PPL-SPEC-001021
   */
   void affine_image(Variable var,
                     const Linear_Expression& expr,
@@ -1148,6 +1156,7 @@ public:
     and between coordinates can therefore cause loss of precision.
     An empty box remains empty. Dimension checks are performed even for
     an empty box.
+    @satisfies PPL-SPEC-001029
   */
   void affine_form_image(Variable var,
                          const Linear_Form<ITV>& lf);
@@ -1171,6 +1180,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p denominator is zero or if \p expr and \p *this are
     dimension-incompatible or if \p var is not a space dimension of \p *this.
+    @satisfies PPL-SPEC-001022
   */
   void affine_preimage(Variable var,
                        const Linear_Expression& expr,
@@ -1200,6 +1210,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p denominator is zero or if \p expr and \p *this are
     dimension-incompatible or if \p var is not a space dimension of \p *this.
+    @satisfies PPL-SPEC-001023
   */
   void generalized_affine_image(Variable var,
                                 Relation_Symbol relsym,
@@ -1230,6 +1241,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p denominator is zero or if \p expr and \p *this are
     dimension-incompatible or if \p var is not a space dimension of \p *this.
+    @satisfies PPL-SPEC-001024
   */
   void
   generalized_affine_preimage(Variable var,
@@ -1255,6 +1267,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with \p lhs or \p rhs.
+    @satisfies PPL-SPEC-001025
   */
   void generalized_affine_image(const Linear_Expression& lhs,
                                 Relation_Symbol relsym,
@@ -1277,6 +1290,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with \p lhs or \p rhs.
+    @satisfies PPL-SPEC-001026
   */
   void generalized_affine_preimage(const Linear_Expression& lhs,
                                    Relation_Symbol relsym,
@@ -1306,6 +1320,7 @@ public:
     Thrown if \p denominator is zero or if \p lb_expr (resp., \p ub_expr)
     and \p *this are dimension-incompatible or if \p var is not a space
     dimension of \p *this.
+    @satisfies PPL-SPEC-001027
   */
   void bounded_affine_image(Variable var,
                             const Linear_Expression& lb_expr,
@@ -1337,6 +1352,7 @@ public:
     Thrown if \p denominator is zero or if \p lb_expr (resp., \p ub_expr)
     and \p *this are dimension-incompatible or if \p var is not a space
     dimension of \p *this.
+    @satisfies PPL-SPEC-001028
   */
   void bounded_affine_preimage(Variable var,
                                const Linear_Expression& lb_expr,
@@ -1777,6 +1793,7 @@ public:
        and if \f$n\f$ is zero then \f$d\f$ is one;
      - \p closed is set to <CODE>true</CODE> if and only if the lower
        boundary of \f$I\f$ is closed (i.e., it is included in the interval).
+    @satisfies PPL-SPEC-001030
   */
   bool has_lower_bound(Variable var,
                        Coefficient& n, Coefficient& d, bool& closed) const;
@@ -1811,20 +1828,25 @@ public:
        and if \f$n\f$ is zero then \f$d\f$ is one;
      - \p closed is set to <CODE>true</CODE> if and only if the upper
        boundary of \f$I\f$ is closed (i.e., it is included in the interval).
+    @satisfies PPL-SPEC-001030
   */
   bool has_upper_bound(Variable var,
                        Coefficient& n, Coefficient& d, bool& closed) const;
 
   //! Returns a system of constraints defining \p *this.
+  //! @satisfies PPL-SPEC-001031
   Constraint_System constraints() const;
 
   //! Returns a minimized system of constraints defining \p *this.
+  //! @satisfies PPL-SPEC-001031
   Constraint_System minimized_constraints() const;
 
   //! Returns a system of congruences approximating \p *this.
+  //! @satisfies PPL-SPEC-001031
   Congruence_System congruences() const;
 
   //! Returns a minimized system of congruences approximating \p *this.
+  //! @satisfies PPL-SPEC-001031
   Congruence_System minimized_congruences() const;
 
   //! Returns the total size in bytes of the memory occupied by \p *this.

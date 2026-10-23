@@ -529,6 +529,59 @@ bool checked_integer_temporary_ranges() {
 #endif
   return true;
 }
+
+template<typename T>
+struct Narrow_Propagation_Policy : Check_Overflow_Policy<T> {
+  static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR=ROUND_UP;
+  static void handle_result(Result r) {
+    if(result_class(r)!=VC_NORMAL)throw_result_exception(r);
+  }
+};
+
+template<typename T>
+bool checked_narrow_temporary_profile() {
+  using Number=Checked_Number<T,Narrow_Propagation_Policy<T>>;
+  using I=Interval<Number,Rational_Interval_Info>;
+  using B=Box<I>;
+#if PPL_COEFFICIENT_BITS == 0 || PPL_COEFFICIENT_BITS > 10
+  const std::vector<int> coefficients={-513,-128,-3,-1,1,2,127,129,513};
+  const std::vector<int> constants={-513,-4,-1,0,1,4,513};
+#else
+  const std::vector<int> coefficients={-3,-1,1,2};
+  const std::vector<int> constants={-4,-1,0,1,4};
+#endif
+  for(int high:{2,7}) {
+    const int lower=std::numeric_limits<T>::is_signed?-high:0;
+    Number lo,hi;raw_value(lo)=lower;raw_value(hi)=high;
+    I factor(lo);factor.join_assign(hi);
+    const Product entry{{bounded(lower,high),bounded(lower,high)},false};
+    for(int a:coefficients)for(int b:coefficients)for(int constant:constants)
+      for(unsigned relation:{0U,1U,2U}) {
+        const Linear c{{a,b},constant,relation};
+        const Constraint descriptor=constraint(c);
+        const std::string saved=record(descriptor);
+        const Product expected=exact_hull(entry,{c});
+        for(bool refine:{false,true}) {
+          B value(2);
+          value.set_interval(Variable(0),factor);
+          value.set_interval(Variable(1),factor);
+          if(refine)value.refine_with_constraint(descriptor);
+          else value.propagate_constraint(descriptor);
+          if(!value.OK()||!subset(expected,observe(value))
+              ||!subset(observe(value),entry)||record(descriptor)!=saved)
+            return false;
+        }
+      }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001020 */
+bool checked_narrow_temporary_ranges() {
+  return checked_narrow_temporary_profile<signed char>()
+    &&checked_narrow_temporary_profile<unsigned char>();
+}
 } // namespace
 BEGIN_MAIN
   DO_TEST(optimal_constraints);
@@ -546,4 +599,5 @@ BEGIN_MAIN
   DO_TEST(three_coordinate_equality_signs);
   DO_TEST(rounded_temporary_profiles);
   DO_TEST(checked_integer_temporary_ranges);
+  DO_TEST(checked_narrow_temporary_ranges);
 END_MAIN

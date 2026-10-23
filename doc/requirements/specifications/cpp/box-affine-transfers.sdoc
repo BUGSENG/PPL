@@ -1,0 +1,759 @@
+[DOCUMENT]
+TITLE: C++ box affine forward and backward transfers
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001021
+TITLE: Single-coordinate affine box image
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a valid coordinate :math:`k`, dimension-compatible affine expression
+:math:`e` and nonzero coefficient :math:`d`, ``affine_image(k,e,d)`` shall
+enclose every vector obtained from an entry point :math:`x` by replacing
+only coordinate :math:`k` with :math:`e(x)/d`. The receiving interval shall
+be the outward interval evaluation of that affine expression on the entry
+factors, including its inhomogeneous term and the sign of :math:`d`.
+Every other coordinate interval shall retain its entry represented set.
+
+With exact rational endpoint operations and supported openness, the result
+shall be the least box containing this image. Finite numerical profiles
+shall retain their delegated outward enclosures, without a general best-
+approximation claim when intermediate arithmetic is inexact. Dependencies
+between the replaced coordinate and unchanged coordinates may be lost.
+The source expression shall remain unchanged.
+
+A zero denominator, an invalid selected coordinate or an expression of
+greater ambient dimension shall throw ``std::invalid_argument`` before
+replacement, including on empty input.
+
+The receiver shall retain its ambient dimension; empty input shall remain
+empty. Const input descriptors stored separately from the receiver shall
+retain their values. A scalar argument borrowed from still-live receiver
+storage shall use its entry value. Such a borrowed view may reflect the
+resulting receiver. The numerical, initialization, lifetime and
+synchronization prerequisites in
+[LINK: PPL-SPEC-000951] shall apply. Escaping allocation and arithmetic
+exceptions shall retain their delegated guarantees without a general
+rollback promise.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void affine_image(Variable var, const Linear_Expression& expr,
+                     Coefficient_traits::const_reference denominator
+                       = Coefficient_one());
+<<<
+RATIONALE: >>>
+A single affine assignment can retain each unchanged coordinate while abstracting the newly introduced correlations into an interval product.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive rational affine ranges and endpoint attainment from independent signed sums. Check constants, self-dependence, positive/negative denominators, fractional extrema, open/unbounded factors, lazy emptiness, dimension errors, explicit/default denominator and unchanged descriptors.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxaffinetransfersspec1.cc``;
+``tests/boxaffinetransferoracle.hh``; ``tests/boxrefinementoracle.hh``;
+``tests/boxaffinepublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001022
+TITLE: Single-coordinate affine box preimage
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+With coordinate, expression and denominator admitted by
+[LINK: PPL-SPEC-001021], ``affine_preimage(k,e,d)`` shall enclose every
+vector :math:`x` whose image under :math:`x'_k=e(x)/d`, with all other
+coordinates unchanged, belongs to the entry box.
+
+When the coefficient of :math:`x_k` in :math:`e` is nonzero, the affine
+map is invertible. The result shall enclose the interval evaluation of its
+inverse on the entry box; with exact rational endpoint arithmetic and
+supported openness this shall be the least box preimage. When that
+coefficient is zero, the old value of :math:`x_k` is unconstrained by the
+assignment. The operation need not derive every additional restriction on other
+coordinates and need not compute the least box preimage, but shall retain
+every feasible predecessor. At coordinates other than the updated one,
+the result shall preserve the entry factor restrictions; feasibility
+filtering may tighten those factors. It may return empty only when no predecessor exists.
+The source expression shall remain unchanged.
+
+A zero denominator, an invalid selected coordinate or an expression of
+greater ambient dimension shall throw ``std::invalid_argument`` before
+replacement, including on empty input.
+
+The receiver shall retain its ambient dimension; empty input shall remain
+empty. Const input descriptors stored separately from the receiver shall
+retain their values. A scalar argument borrowed from still-live receiver
+storage shall use its entry value. Such a borrowed view may reflect the
+resulting receiver. The numerical, initialization, lifetime and
+synchronization prerequisites in
+[LINK: PPL-SPEC-000951] shall apply. Escaping allocation and arithmetic
+exceptions shall retain their delegated guarantees without a general
+rollback promise.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void affine_preimage(Variable var, const Linear_Expression& expr,
+                        Coefficient_traits::const_reference denominator
+                          = Coefficient_one());
+<<<
+RATIONALE: >>>
+Backward substitution requires existential predecessor semantics; an overwrite cannot retain a constraint on the previous value of its overwritten coordinate.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use exact predecessor witnesses and independent inverse maps, including positive/negative self coefficients, constants and assignments independent of the old coordinate. Check consistency versus impossibility, conservative noninvertible precision, open bounds, empty/lazy states and input rejection.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxaffinetransfersspec1.cc``;
+``tests/boxaffinetransferoracle.hh``; ``tests/boxrefinementoracle.hh``;
+``tests/boxaffinepublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001023
+TITLE: Generalized single-coordinate box image
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a valid coordinate :math:`k`, dimension-compatible affine expression
+:math:`e`, nonzero coefficient :math:`d` and admitted comparison
+:math:`\bowtie`, the variable overload of ``generalized_affine_image``
+shall enclose every :math:`z` for which an entry point :math:`x` satisfies
+:math:`z_k\bowtie e(x)/d` and :math:`z_i=x_i` for :math:`i\ne k`.
+It shall retain every other coordinate's entry factor. Equality shall have
+the behavior in [LINK: PPL-SPEC-001021]. A one-sided relation shall retain
+the required finite outer bound and remove the opposite finite bound, using
+outward approximation and supported endpoint openness. With exact rational endpoint operations and supported openness, the result
+shall be the least Cartesian box for the specified relation: the target
+factor shall use the exact required extremum and its attainment. This shall
+not promise the exact relational image or a least result under inexact
+arithmetic.
+
+The five admitted relation symbols shall be ``LESS_THAN``,
+``LESS_OR_EQUAL``, ``EQUAL``, ``GREATER_OR_EQUAL`` and ``GREATER_THAN``.
+``NOT_EQUAL`` shall throw ``std::invalid_argument``. Other relation codes
+shall be outside the admitted interface.
+
+A zero denominator, an invalid selected coordinate or an expression of
+greater ambient dimension shall throw ``std::invalid_argument`` before
+replacement, including on empty input.
+
+The receiver shall retain its ambient dimension; empty input shall remain
+empty. Const input descriptors stored separately from the receiver shall
+retain their values. A scalar argument borrowed from still-live receiver
+storage shall use its entry value. Such a borrowed view may reflect the
+resulting receiver. The numerical, initialization, lifetime and
+synchronization prerequisites in
+[LINK: PPL-SPEC-000951] shall apply. Escaping allocation and arithmetic
+exceptions shall retain their delegated guarantees without a general
+rollback promise.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void generalized_affine_image(Variable var, Relation_Symbol relsym,
+     const Linear_Expression& expr,
+     Coefficient_traits::const_reference denominator=Coefficient_one());
+<<<
+RATIONALE: >>>
+Generalized assignment describes a relation on the new value of one coordinate, while the other coordinates remain unchanged.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact rational old/new point pairs for all five admitted symbols, both denominator signs, strict endpoints, self and other-coordinate dependencies, unbounded factors, equality agreement, empty states, disequality rejection and dimension/zero-denominator errors.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxaffinetransfersspec1.cc``;
+``tests/boxaffinetransferoracle.hh``; ``tests/boxrefinementoracle.hh``;
+``tests/boxaffinepublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001024
+TITLE: Generalized single-coordinate box preimage
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For arguments and relation symbols admitted by
+[LINK: PPL-SPEC-001023], the variable overload of
+``generalized_affine_preimage`` shall enclose every predecessor :math:`x`
+for which some entry-box point :math:`z` satisfies
+:math:`z_k\bowtie e(x)/d` and :math:`z_i=x_i` for :math:`i\ne k`.
+The result shall follow existential backward semantics, including reversal
+of a comparison when algebraically dividing by a negative coefficient.
+Equality shall retain [LINK: PPL-SPEC-001022]. Noninvertible relations may
+forget predecessor information and shall not claim a least box result.
+Only infeasibility of the relation with the entry box shall permit an empty
+result. Every coordinate other than the updated one shall preserve its
+entry factor restriction; feasibility filtering may tighten that factor.
+
+The five admitted relation symbols shall be ``LESS_THAN``,
+``LESS_OR_EQUAL``, ``EQUAL``, ``GREATER_OR_EQUAL`` and ``GREATER_THAN``.
+``NOT_EQUAL`` shall throw ``std::invalid_argument``. Other relation codes
+shall be outside the admitted interface.
+
+A zero denominator, an invalid selected coordinate or an expression of
+greater ambient dimension shall throw ``std::invalid_argument`` before
+replacement, including on empty input.
+
+The receiver shall retain its ambient dimension; empty input shall remain
+empty. Const input descriptors stored separately from the receiver shall
+retain their values. A scalar argument borrowed from still-live receiver
+storage shall use its entry value. Such a borrowed view may reflect the
+resulting receiver. The numerical, initialization, lifetime and
+synchronization prerequisites in
+[LINK: PPL-SPEC-000951] shall apply. Escaping allocation and arithmetic
+exceptions shall retain their delegated guarantees without a general
+rollback promise.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void generalized_affine_preimage(Variable var, Relation_Symbol relsym,
+     const Linear_Expression& expr,
+     Coefficient_traits::const_reference denominator=Coefficient_one());
+<<<
+RATIONALE: >>>
+Backward reasoning must use the primed/unprimed relation and the sign of its coefficients, rather than simply reversing an assignment.
+<<<
+VERIFICATION_CRITERIA: >>>
+Construct independent rational predecessor/successor witnesses for all admitted relations, negative divisors and self coefficients, zero self coefficient, impossible constants, open bounds and unbounded values. Verify equality agreement and all argument rejections.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxaffinetransfersspec1.cc``;
+``tests/boxaffinetransferoracle.hh``; ``tests/boxrefinementoracle.hh``;
+``tests/boxaffinepublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001025
+TITLE: Generalized multi-coordinate box image
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For dimension-compatible affine expressions :math:`l,r` and an admitted
+comparison :math:`\bowtie`, the expression overload of
+``generalized_affine_image`` shall enclose every :math:`z` for which an
+entry point :math:`x` satisfies :math:`l(z)\bowtie r(x)`.
+For each coordinate absent from the homogeneous part of :math:`l`,
+:math:`z_i=x_i` shall additionally hold. A zero coefficient shall therefore
+leave a coordinate unchanged, irrespective of its explicit ambient dimension.
+When the left expression contains a coordinate, factors outside its nonzero
+support shall retain their entry represented sets. When the left expression
+is constant, the result may refine these unchanged factors within the entry
+box to enforce the relation.
+
+Coordinates occurring on the left are updated together. The same coordinate
+may also occur on the right, where it denotes its entry value. Exchanging
+the two expressions and reversing the comparison shall not be treated as an
+equivalent update. An enclosure may lose correlations or retain infeasible
+points; no least box result shall be promised.
+
+The five admitted relation symbols shall be ``LESS_THAN``,
+``LESS_OR_EQUAL``, ``EQUAL``, ``GREATER_OR_EQUAL`` and ``GREATER_THAN``.
+``NOT_EQUAL`` shall throw ``std::invalid_argument``. Other relation codes
+shall be outside the admitted interface.
+
+An expression of greater ambient dimension shall throw ``std::invalid_argument``
+before replacement, including on empty input.
+
+The receiver shall retain its ambient dimension; empty input shall remain
+empty. Const input descriptors shall retain their values. The numerical,
+initialization, lifetime and synchronization prerequisites in
+[LINK: PPL-SPEC-000951] shall apply. Escaping allocation and arithmetic
+exceptions shall retain their delegated guarantees without a general
+rollback promise.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void generalized_affine_image(const Linear_Expression& lhs,
+     Relation_Symbol relsym, const Linear_Expression& rhs);
+<<<
+RATIONALE: >>>
+Primed left-hand coordinates and unprimed right-hand coordinates give an asymmetric simultaneous-update relation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Enumerate independent rational old/new pairs with several left coordinates, shared and disjoint left/right coordinates, constant sides, zero coefficients, every admitted comparison and explicit dimensions. Check unchanged coordinates, sound enclosures, empty states and rejection of incompatible/disequality inputs.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxaffinetransfersspec1.cc``;
+``tests/boxaffinetransferoracle.hh``; ``tests/boxrefinementoracle.hh``;
+``tests/boxaffinepublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001026
+TITLE: Generalized multi-coordinate box preimage
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For the expression relation and admitted arguments in
+[LINK: PPL-SPEC-001025], the expression overload of
+``generalized_affine_preimage`` shall enclose every :math:`x` for which an
+entry-box point :math:`z` satisfies :math:`l(z)\bowtie r(x)` and
+:math:`z_i=x_i` at every coordinate whose coefficient in :math:`l` is zero.
+It shall use the left expression for successor values and the right
+expression for predecessor values, even when their coordinate sets overlap.
+At coordinates outside the original left expression's nonzero support, the
+result shall retain the entry factor restrictions, permitting sound tightening.
+
+The result may lose constraints during existential abstraction and need not
+be the least box preimage. It shall not exclude a feasible predecessor or
+make the result empty merely because a relational predecessor set cannot
+be represented exactly. Const descriptors shall remain unchanged.
+
+The five admitted relation symbols shall be ``LESS_THAN``,
+``LESS_OR_EQUAL``, ``EQUAL``, ``GREATER_OR_EQUAL`` and ``GREATER_THAN``.
+``NOT_EQUAL`` shall throw ``std::invalid_argument``. Other relation codes
+shall be outside the admitted interface.
+
+An expression of greater ambient dimension shall throw ``std::invalid_argument``
+before replacement, including on empty input.
+
+The receiver shall retain its ambient dimension; empty input shall remain
+empty. Const input descriptors shall retain their values. The numerical,
+initialization, lifetime and synchronization prerequisites in
+[LINK: PPL-SPEC-000951] shall apply. Escaping allocation and arithmetic
+exceptions shall retain their delegated guarantees without a general
+rollback promise.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void generalized_affine_preimage(const Linear_Expression& lhs,
+     Relation_Symbol relsym, const Linear_Expression& rhs);
+<<<
+RATIONALE: >>>
+A simultaneous relation requires existential predecessor abstraction with the original primed-coordinate convention intact.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use rational successor witnesses to check predecessor inclusion for shared/disjoint coordinate supports, constant left/right sides, all comparisons and signs, empty and unbounded boxes, preservation of input expressions and dimension/disequality rejection.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxaffinetransfersspec1.cc``;
+``tests/boxaffinetransferoracle.hh``; ``tests/boxrefinementoracle.hh``;
+``tests/boxaffinepublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001027
+TITLE: Bounded affine box image
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a valid coordinate :math:`k`, dimension-compatible affine lower and
+upper expressions :math:`l,u`, and nonzero coefficient :math:`d`,
+``bounded_affine_image`` shall enclose all successor vectors :math:`z`
+from entry points :math:`x` satisfying
+:math:`l(x)/d\le z_k\le u(x)/d` and :math:`z_i=x_i` for :math:`i\ne k`.
+A negative denominator shall keep these divided lower/upper meanings;
+it shall not silently exchange the supplied expressions.
+
+The operation may refine feasibility of the lower/upper relation before
+updating the coordinate. Inconsistent divided bounds shall admit no
+successor, while partial feasibility shall retain all feasible successors.
+Conservative refinement and interval evaluation may lose precision; no
+least box enclosure shall be promised. The supplied expressions shall retain their values. Every coordinate other than the
+updated one shall preserve its entry factor restriction; feasibility
+filtering may tighten it.
+
+With exact rational interval endpoints and two constant bound expressions,
+a nonempty input shall produce exactly the divided closed interval at the
+updated coordinate, retaining the other entry factors, when the divided
+lower bound does not exceed the divided upper bound. Reversed divided
+bounds shall produce empty. This special case shall not establish a general
+least-box guarantee for variable-dependent bounds.
+
+A zero denominator, an invalid selected coordinate or an expression of
+greater ambient dimension shall throw ``std::invalid_argument`` before
+replacement, including on empty input.
+
+The receiver shall retain its ambient dimension; empty input shall remain
+empty. Const input descriptors stored separately from the receiver shall
+retain their values. A scalar argument borrowed from still-live receiver
+storage shall use its entry value. Such a borrowed view may reflect the
+resulting receiver. The numerical, initialization, lifetime and
+synchronization prerequisites in
+[LINK: PPL-SPEC-000951] shall apply. Escaping allocation and arithmetic
+exceptions shall retain their delegated guarantees without a general
+rollback promise.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void bounded_affine_image(Variable var,
+     const Linear_Expression& lb_expr, const Linear_Expression& ub_expr,
+     Coefficient_traits::const_reference denominator=Coefficient_one());
+<<<
+RATIONALE: >>>
+Both bounds refer to the same predecessor state, so their ordering and dependencies must be retained when defining feasible successors.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent rational predecessor/successor pairs for both denominator signs, constants, affine bounds with/without the overwritten coordinate, intersecting or contradictory bounds, strict source factors, unbounded values, empty states and invalid arguments.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxaffinetransfersspec1.cc``;
+``tests/boxaffinetransferoracle.hh``; ``tests/boxrefinementoracle.hh``;
+``tests/boxaffinepublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001028
+TITLE: Bounded affine box preimage
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For the bounded affine relation and arguments in
+[LINK: PPL-SPEC-001027], ``bounded_affine_preimage`` shall enclose all
+predecessors :math:`x` for which an entry-box successor :math:`z` satisfies
+:math:`l(x)/d\le z_k\le u(x)/d` and :math:`z_i=x_i` for :math:`i\ne k`.
+Both inequalities shall constrain the same successor value. Negative
+denominators and coefficients shall retain the mathematically required
+comparison directions. The result may lose precision through existential
+abstraction and need not be the least box preimage. It shall retain every
+feasible predecessor; only an infeasible relation may yield empty.
+Coordinates other than the updated one shall preserve the entry factor
+restrictions, permitting sound tightening by feasibility filtering.
+
+With exact rational interval endpoints and two constant bound expressions,
+the result for a nonempty entry box shall be empty exactly when the divided
+closed interval is empty or has no point in common with the entry target
+factor. Otherwise, the old target coordinate shall become unconstrained and
+every other factor shall equal its entry factor. The entry factor's open
+endpoints shall govern whether a contact point is a common witness. This
+special case shall not establish a general least-box guarantee.
+
+A zero denominator, an invalid selected coordinate or an expression of
+greater ambient dimension shall throw ``std::invalid_argument`` before
+replacement, including on empty input.
+
+The receiver shall retain its ambient dimension; empty input shall remain
+empty. Const input descriptors stored separately from the receiver shall
+retain their values. A scalar argument borrowed from still-live receiver
+storage shall use its entry value. Such a borrowed view may reflect the
+resulting receiver. The numerical, initialization, lifetime and
+synchronization prerequisites in
+[LINK: PPL-SPEC-000951] shall apply. Escaping allocation and arithmetic
+exceptions shall retain their delegated guarantees without a general
+rollback promise.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void bounded_affine_preimage(Variable var,
+     const Linear_Expression& lb_expr, const Linear_Expression& ub_expr,
+     Coefficient_traits::const_reference denominator=Coefficient_one());
+<<<
+RATIONALE: >>>
+Backward bounded assignment must retain a common successor witness for its lower and upper inequalities.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check rational predecessor witnesses against an independent two-inequality model, with positive/negative denominators and coefficients, self/other dependencies, constant and inconsistent bounds, open/unbounded successor factors, empty states and rejection paths.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxaffinetransfersspec1.cc``;
+``tests/boxaffinetransferoracle.hh``; ``tests/boxrefinementoracle.hh``;
+``tests/boxaffinepublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001029
+TITLE: Interval-coefficient affine box image
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a valid coordinate :math:`k` and dimension-compatible
+``Linear_Form<ITV>`` with nonempty bounded coefficient intervals,
+``affine_form_image`` shall require a supported native floating boundary
+profile. It shall enclose every successor obtained from an entry point
+:math:`x` by replacing coordinate :math:`k` with a value of
+:math:`B+\sum_i A_i x_i`, where the constant :math:`B` and coefficients
+:math:`A_i` are chosen from the supplied form's intervals. Every other
+coordinate shall retain its entry factor.
+
+The range shall use outward interval arithmetic on the entry box, including
+the old value of the replaced coordinate wherever it occurs. Neither
+successive occurrences nor coordinate choices shall create an exactness
+claim beyond that interval enclosure. The form shall remain unchanged and
+an empty box shall remain empty. Dimension checks shall occur even for an
+empty receiver. An exact-arithmetic boundary profile shall not be an admitted
+instantiation of this floating-boundary interface.
+
+An expression of greater ambient dimension or an invalid selected
+coordinate shall throw ``std::invalid_argument``
+before replacement, including on empty input.
+
+The receiver shall retain its ambient dimension; empty input shall remain
+empty. Const input descriptors shall retain their values. The numerical,
+initialization, lifetime and synchronization prerequisites in
+[LINK: PPL-SPEC-000951] shall apply. Escaping allocation and arithmetic
+exceptions shall retain their delegated guarantees without a general
+rollback promise.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void affine_form_image(Variable var, const Linear_Form<ITV>& lf);
+<<<
+RATIONALE: >>>
+An interval linear form carries an enclosure of possible assignment expressions, whose evaluation must remain sound after projection into a Cartesian domain.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use exact rational coefficient and coordinate samples under every available native boundary format in its required initialized FPU mode, checking direction preservation. Check constant/trailing dimensions, uncertain signs and zero coefficients, self-dependence, outward non-dyadic bounds, unchanged other factors and form, empty/lazy states, dimension rejection and compile-time boundary admission.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, interval linear forms and intervalization (PDF page index 6, zero-based).
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxaffinetransfersspec1.cc``;
+``tests/boxaffinetransferoracle.hh``; ``tests/boxrefinementoracle.hh``;
+``tests/boxaffinepublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies

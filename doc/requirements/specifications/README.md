@@ -1549,6 +1549,33 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001013 | Enumeration-based cached absolute error |
 | PPL-SPEC-001014 | Finite floating-format value inclusion |
 
+## C++ box affine forward and backward transfers
+
+[C++ box affine forward and backward transfers](cpp/box-affine-transfers.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001021 | Single-coordinate affine box image |
+| PPL-SPEC-001022 | Single-coordinate affine box preimage |
+| PPL-SPEC-001023 | Generalized single-coordinate box image |
+| PPL-SPEC-001024 | Generalized single-coordinate box preimage |
+| PPL-SPEC-001025 | Generalized multi-coordinate box image |
+| PPL-SPEC-001026 | Generalized multi-coordinate box preimage |
+| PPL-SPEC-001027 | Bounded affine box image |
+| PPL-SPEC-001028 | Bounded affine box preimage |
+| PPL-SPEC-001029 | Interval-coefficient affine box image |
+
+## C++ box representations and mathematical queries
+
+[C++ box representations and mathematical queries](cpp/box-representations-and-queries.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001030 | Exact extraction of individual box boundaries |
+| PPL-SPEC-001031 | Constraint and congruence exports of box values |
+| PPL-SPEC-001032 | Affine boundedness, extrema and witnesses on boxes |
+| PPL-SPEC-001033 | Detection of constant affine values and zero frequency |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

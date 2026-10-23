@@ -957,6 +957,7 @@ bool integral_boundary_constraint_donor_and_replacement_histories() {
 }
 
 
+/*! @verifies PPL-SPEC-001032 */
 bool finite_box_bounds_select_signs_and_ignore_free_variables() {
   const Variable A(0), B(1), C(2);
   TBox input(3);
@@ -974,6 +975,7 @@ bool finite_box_bounds_select_signs_and_ignore_free_variables() {
   }
   return input == saved && input.OK();
 }
+/*! @verifies PPL-SPEC-001032 */
 bool half_infinite_box_bounds_distinguish_upper_and_lower_directions() {
   const Variable A(0), B(1), C(2);
   TBox input(3); input.add_constraint(A >= -2); input.add_constraint(B <= 5);
@@ -988,6 +990,7 @@ bool half_infinite_box_bounds_distinguish_upper_and_lower_directions() {
   return input.bounds_from_above(C) && input.bounds_from_below(C)
     && !saved.bounds_from_above(C) && saved == TBox(saved) && input.OK();
 }
+/*! @verifies PPL-SPEC-001032 */
 bool box_bound_queries_check_dimensions_before_empty_and_constant_cases() {
   for (dimension_type dim : {dimension_type(0), dimension_type(3)}) {
     for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {

@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001031 */
 bool
 minimized_constraints_merge_opposing_bounds_into_equality() {
   Variable A(0);
@@ -62,6 +63,7 @@ minimized_constraints_merge_opposing_bounds_into_equality() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001031 */
 bool
 zero_dimensional_universe_has_no_minimized_constraints() {
   TBox box(0, UNIVERSE);
@@ -93,6 +95,7 @@ dimension_type exported_constraint_count(const Constraint_System& rows) {
   dimension_type count=0;for (Constraint_System::const_iterator i=rows.begin(),end=rows.end();i!=end;++i)++count;
   return count;
 }
+/*! @verifies PPL-SPEC-001031 */
 bool minimized_exports_preserve_every_finite_endpoint_and_singleton_equality() {
   const Variable A(0),B(1);
   for (bool open_lower : {false,true}) for (bool open_upper : {false,true}) {
@@ -112,6 +115,7 @@ bool minimized_exports_preserve_every_finite_endpoint_and_singleton_equality() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001031 */
 bool minimized_unbounded_tail_exports_do_not_create_a_missing_endpoint() {
   const Variable A(0),B(1);
   for (bool lower : {false,true}) for (bool open : {false,true}) {
@@ -125,6 +129,7 @@ bool minimized_unbounded_tail_exports_do_not_create_a_missing_endpoint() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001031 */
 bool minimized_export_histories_release_cut_and_project_the_literal_frame() {
   const Variable A(0),B(1);
   TBox input(3);input.add_constraint(A>=-1);input.add_constraint(A<=2);input.add_constraint(2*B==1);
@@ -142,6 +147,7 @@ bool minimized_export_histories_release_cut_and_project_the_literal_frame() {
   return NNC_Polyhedron(third)==third_expected && third.space_dimension()==2
     && exported_constraint_count(third)==1 && input.OK();
 }
+/*! @verifies PPL-SPEC-001031 */
 bool minimized_empty_and_universe_exports_keep_their_ambient_dimension() {
   for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
     TBox input(dim,UNIVERSE);if (kind==EMPTY)input.add_constraint(Linear_Expression(0)==1);
