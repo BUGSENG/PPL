@@ -1067,3 +1067,8 @@ boxdistancesspec1_SOURCES = boxdistancesspec1.cc boxdistanceoracle.hh \
 boxdistancesspec1_LDADD = $(float1_LDADD)
 CLEANFILES += boxdistances-installed$(EXEEXT) \
   boxdistances-manual-installed$(EXEEXT)
+
+TESTS += intervalboundariesspec1
+check_PROGRAMS += intervalboundariesspec1
+intervalboundariesspec1_SOURCES = intervalboundariesspec1.cc intervalboundaryoracle.hh
+intervalboundariesspec1_LDADD = $(float1_LDADD)

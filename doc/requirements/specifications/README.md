@@ -1633,6 +1633,18 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001054 | Maximum-coordinate distance between Box endpoint tuples |
 | PPL-SPEC-001055 | Box endpoint-distance domain, workspaces and dispatch |
 
+## Internal interval boundary interpretation and ordering
+
+[Internal interval boundary interpretation and ordering](cpp/interval-boundaries.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001077 | Boundary infinity and scalar-domain extremum interpretation |
+| PPL-SPEC-001078 | Boundary openness and infinity membership interpretation |
+| PPL-SPEC-001079 | Unbounded and signed-infinity boundary assignment |
+| PPL-SPEC-001080 | Numerical sign of an interval boundary |
+| PPL-SPEC-001081 | Ordering of interval boundary cuts |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

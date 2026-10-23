@@ -63,6 +63,7 @@ round_dir_check(const Boundary_Type t, const bool check = false) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001079 */
 template <typename T, typename Info>
 inline Result
 special_set_boundary_infinity(const Boundary_Type type, T&, Info& info) {
@@ -71,12 +72,14 @@ special_set_boundary_infinity(const Boundary_Type type, T&, Info& info) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-001078 */
 template <typename T, typename Info>
 inline bool
 special_is_open(const Boundary_Type, const T&, const Info&) {
   return !Info::may_contain_infinity;
 }
 
+/*! @satisfies PPL-SPEC-001078 */
 template <typename T, typename Info>
 inline bool
 normal_is_open(const Boundary_Type type, const T& x, const Info& info) {
@@ -89,6 +92,7 @@ normal_is_open(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001078 */
 template <typename T, typename Info>
 inline bool
 is_open(const Boundary_Type type, const T& x, const Info& info) {
@@ -101,6 +105,7 @@ is_open(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001079 */
 template <typename T, typename Info>
 inline Result
 set_unbounded(const Boundary_Type type, T& x, Info& info) {
@@ -124,6 +129,7 @@ set_unbounded(const Boundary_Type type, T& x, Info& info) {
   return r;
 }
 
+/*! @satisfies PPL-SPEC-001079 */
 template <typename T, typename Info>
 inline Result
 set_minus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false) {
@@ -148,6 +154,7 @@ set_minus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false
   return r;
 }
 
+/*! @satisfies PPL-SPEC-001079 */
 template <typename T, typename Info>
 inline Result
 set_plus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false) {
@@ -172,6 +179,7 @@ set_plus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false)
   return r;
 }
 
+/*! @satisfies PPL-SPEC-001079 */
 template <typename T, typename Info>
 inline Result
 set_boundary_infinity(const Boundary_Type type, T& x, Info& info,
@@ -194,6 +202,7 @@ set_boundary_infinity(const Boundary_Type type, T& x, Info& info,
   return r;
 }
 
+/*! @satisfies PPL-SPEC-001077 */
 template <typename T, typename Info>
 inline bool
 is_domain_inf(const Boundary_Type type, const T& x, const Info& info) {
@@ -211,6 +220,7 @@ is_domain_inf(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001077 */
 template <typename T, typename Info>
 inline bool
 is_domain_sup(const Boundary_Type type, const T& x, const Info& info) {
@@ -228,6 +238,7 @@ is_domain_sup(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001077 */
 template <typename T, typename Info>
 inline bool
 normal_is_boundary_infinity(const Boundary_Type type, const T& x, const Info&) {
@@ -242,6 +253,7 @@ normal_is_boundary_infinity(const Boundary_Type type, const T& x, const Info&) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001077 */
 template <typename T, typename Info>
 inline bool
 is_boundary_infinity(const Boundary_Type type, const T& x, const Info& info) {
@@ -253,6 +265,7 @@ is_boundary_infinity(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001077 */
 template <typename T, typename Info>
 inline bool
 normal_is_reverse_infinity(const Boundary_Type type, const T& x, const Info&) {
@@ -267,6 +280,7 @@ normal_is_reverse_infinity(const Boundary_Type type, const T& x, const Info&) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001077 */
 template <typename T, typename Info>
 inline bool
 is_minus_infinity(const Boundary_Type type, const T& x, const Info& info) {
@@ -283,6 +297,7 @@ is_minus_infinity(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001077 */
 template <typename T, typename Info>
 inline bool
 is_plus_infinity(const Boundary_Type type, const T& x, const Info& info) {
@@ -299,12 +314,14 @@ is_plus_infinity(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001077 */
 template <typename T, typename Info>
 inline bool
 is_reverse_infinity(const Boundary_Type type, const T& x, const Info& info) {
   return normal_is_reverse_infinity(type, x, info);
 }
 
+/*! @satisfies PPL-SPEC-001077 */
 template <typename T, typename Info>
 inline int
 infinity_sign(const Boundary_Type type, const T& x, const Info& info) {
@@ -319,6 +336,7 @@ infinity_sign(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001078 */
 template <typename T, typename Info>
 inline bool
 is_boundary_infinity_closed(const Boundary_Type type, const T& x, const Info& info) {
@@ -327,6 +345,7 @@ is_boundary_infinity_closed(const Boundary_Type type, const T& x, const Info& in
     && is_boundary_infinity(type, x, info);
 }
 
+/*! @satisfies PPL-SPEC-001078 */
 template <typename Info>
 inline bool
 boundary_infinity_is_open(const Boundary_Type type, const Info& info) {
@@ -334,6 +353,7 @@ boundary_infinity_is_open(const Boundary_Type type, const Info& info) {
     || info.get_boundary_property(type, OPEN);
 }
 
+/*! @satisfies PPL-SPEC-001080 */
 template <typename T, typename Info>
 inline int
 sgn_b(const Boundary_Type type, const T& x, const Info& info) {
@@ -359,6 +379,7 @@ sgn(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001081 */
 template <typename T1, typename Info1, typename T2, typename Info2>
 inline bool
 eq(const Boundary_Type type1, const T1& x1, const Info1& info1,
@@ -388,6 +409,7 @@ eq(const Boundary_Type type1, const T1& x1, const Info1& info1,
   }
 }
 
+/*! @satisfies PPL-SPEC-001081 */
 template <typename T1, typename Info1, typename T2, typename Info2>
 inline bool
 lt(const Boundary_Type type1, const T1& x1, const Info1& info1,
@@ -427,6 +449,7 @@ lt(const Boundary_Type type1, const T1& x1, const Info1& info1,
   }
 }
 
+/*! @satisfies PPL-SPEC-001081 */
 template <typename T1, typename Info1, typename T2, typename Info2>
 inline bool
 gt(const Boundary_Type type1, const T1& x1, const Info1& info1,
@@ -434,6 +457,7 @@ gt(const Boundary_Type type1, const T1& x1, const Info1& info1,
   return lt(type2, x2, info2, type1, x1, info1);
 }
 
+/*! @satisfies PPL-SPEC-001081 */
 template <typename T1, typename Info1, typename T2, typename Info2>
 inline bool
 le(const Boundary_Type type1, const T1& x1, const Info1& info1,
@@ -441,6 +465,7 @@ le(const Boundary_Type type1, const T1& x1, const Info1& info1,
   return !gt(type1, x1, info1, type2, x2, info2);
 }
 
+/*! @satisfies PPL-SPEC-001081 */
 template <typename T1, typename Info1, typename T2, typename Info2>
 inline bool
 ge(const Boundary_Type type1, const T1& x1, const Info1& info1,
