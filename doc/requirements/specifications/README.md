@@ -1476,6 +1476,22 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | --- | --- |
 | PPL-SPEC-000918 | Exact coefficient ratio followed by upward scalar conversion |
 
+## C++ scalar extraction into configured coefficient components
+
+[C++ scalar extraction into configured coefficient components](cpp/scalar-coefficient-components.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000919 | Exact scalar numerator and denominator extraction |
+
+## C++ extended scalar ordering
+
+[C++ extended scalar ordering](cpp/extended-scalar-ordering.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000920 | Infinity ordering and unordered scalar predicates |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the
@@ -1503,7 +1519,8 @@ from the annotations. Requirement definitions remain in StrictDoc.
                        PPL_DEFINE_FUNC1_A PPL_DEFINE_FUNC1_B \
                        PPL_DEFINE_FUNC2 PPL_DEFINE_FUNC4 \
                        PPL_DEFINE_BINARY_OP PPL_DEFINE_BINARY_OP_ASSIGN \
-                       PPL_DEFINE_INCREMENT
+                       PPL_DEFINE_INCREMENT PPL_DEFINE_COMPARE_OP \
+                       PPL_DEFINE_COMPARE
    PREDEFINED += "PPL_U(x)=x"
    ```
 
@@ -1516,6 +1533,8 @@ from the annotations. Requirement definitions remain in StrictDoc.
    attach to the generated functions. `PPL_U(x)=x` matches the generated
    configuration header. Check that numerical wrapper links name functions
    such as `assign_r` and `add_assign_r`, rather than macro placeholders.
+   Expand `PPL_DEFINE_COMPARE_OP` and `PPL_DEFINE_COMPARE` so comparison
+   declarations link to their generated function bodies.
    Retain the project's documentation groups and referenced manual sections.
    Match preprocessing to the
    documented configuration, including `PPL_THREAD_SAFE` for thread-safe builds

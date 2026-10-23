@@ -917,7 +917,8 @@ sqrt_float(Type& to, const Type from, Rounding_Dir dir) {
   return result_relation<To_Policy>(dir);
 }
 
-/*! @satisfies PPL-SPEC-000327 Determines the sign of a finite native value. */
+/*! @satisfies PPL-SPEC-000327 Determines the sign of a finite native value.
+    @satisfies PPL-SPEC-000920 Determines native infinity signs. */
 template <typename Policy, typename Type>
 inline Result_Relation
 sgn_float(const Type x) {
@@ -933,7 +934,8 @@ sgn_float(const Type x) {
   return VR_EMPTY;
 }
 
-/*! @satisfies PPL-SPEC-000328 Orders finite native floating-point values. */
+/*! @satisfies PPL-SPEC-000328 Orders finite native floating-point values.
+    @satisfies PPL-SPEC-000920 Applies native extended ordering and unordered classification. */
 template <typename Policy1, typename Policy2, typename Type>
 inline Result_Relation
 cmp_float(const Type x, const Type y) {

@@ -1,0 +1,102 @@
+[DOCUMENT]
+TITLE: C++ extended scalar ordering
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000920
+TITLE: Infinity ordering and unordered scalar predicates
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The named Boolean comparisons in [LINK: PPL-SPEC-000575] and
+[LINK: PPL-SPEC-000576] shall admit the supported infinity and quiet-NaN
+representations of their operand types and policies. Minus infinity shall
+be less than every finite value, which shall be less than plus infinity.
+Equal-sign infinities shall compare equal; opposite-sign infinities shall
+compare unequal. Finite values shall retain those existing exact comparison
+contracts, including mixed storage and signedness.
+
+Whenever either operand is NaN, ``equal``, ``less_than``, ``less_or_equal``,
+``greater_than`` and ``greater_or_equal`` shall return ``false``;
+``not_equal`` shall return ``true``, including a NaN compared with itself.
+The corresponding six PPL operators shall have the same meanings when at
+least one operand is checked. This shall not redefine built-in operators
+between two raw native values.
+
+For operands that are finite or infinite, ``cmp`` shall return a negative,
+zero or positive ``int`` according to that extended ordering. ``sgn`` shall
+return ``-1`` for minus infinity and ``1`` for plus infinity; finite results
+shall retain their existing contract. Neither ordered ``cmp`` nor ``sgn``
+shall admit a NaN operand under this contract. No result-handler dispatch or
+constructor/operator/function rounding default shall be required.
+
+Special representations shall be admitted only under their configured
+native-format or checked-policy capabilities, following
+[LINK: PPL-SPEC-000321], [LINK: PPL-SPEC-000844],
+[LINK: PPL-SPEC-000845] and [LINK: PPL-SPEC-000848]. A reserved bit pattern
+shall retain its finite meaning in another policy that does not reserve it.
+Native floating sources shall require the corresponding configured support;
+NaN sources shall be quiet. Finite rational payloads shall remain canonical;
+admitted rational special payloads shall retain their separate representation
+contract. Objects may alias the same operand and shall remain live and
+unchanged throughout the query.
+
+Resource and synchronization prerequisites for finite comparisons shall
+retain [LINK: PPL-SPEC-000575] and [LINK: PPL-SPEC-000576]. No library/thread
+initialization, coefficient-constant stage or FPU rounding setup shall be
+required. Queries shall preserve the hardware rounding direction; floating
+exception flags shall follow the selected native comparison operations.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective PPL instantiations for the admitted
+raw or checked scalar types ``X`` and ``Y``:
+
+.. code-block:: cpp
+
+   bool equal(const X& x, const Y& y);
+   bool not_equal(const X& x, const Y& y);
+   bool less_than(const X& x, const Y& y);
+   bool less_or_equal(const X& x, const Y& y);
+   bool greater_than(const X& x, const Y& y);
+   bool greater_or_equal(const X& x, const Y& y);
+   int cmp(const X& x, const Y& y);  // Non-NaN operands.
+   int sgn(const X& x);             // Non-NaN operand.
+
+The operators ``==``, ``!=``, ``<``, ``<=``, ``>`` and ``>=`` shall be
+admitted when at least one argument is checked.
+<<<
+RATIONALE: >>>
+Extended domain bounds need mathematical infinity ordering, while NaN must
+remain unordered rather than acquire an order from its storage encoding.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use an independent finite/infinity/unordered table across native and checked
+storage, same and mixed types, both operand orders and self aliases. Check
+all six predicates/operators, ordered ``cmp`` and infinite ``sgn``, advertised
+special capabilities, different policy interpretations of identical stored
+patterns, exact return types, no handler/default dependency, unchanged source
+representations and hardware modes. Cover disabled floating support using
+the remaining admitted integral/GMP scope.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``src/checked_ext_inlines.hh``; ``src/checked_inlines.hh``;
+``src/checked_float_inlines.hh``; ``tests/extendedorderingspec1.cc``;
+``tests/numericpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

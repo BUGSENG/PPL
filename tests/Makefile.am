@@ -973,3 +973,10 @@ expressionlinearizationspec1_SOURCES = expressionlinearizationspec1.cc
 expressionlinearizationspec1_LDADD = $(fpu1_LDADD)
 coefficientquotientspec1_SOURCES = coefficientquotientspec1.cc
 coefficientquotientspec1_LDADD = $(fpu1_LDADD)
+
+TESTS += scalarcomponentsspec1 extendedorderingspec1
+check_PROGRAMS += scalarcomponentsspec1 extendedorderingspec1
+scalarcomponentsspec1_SOURCES = scalarcomponentsspec1.cc
+scalarcomponentsspec1_LDADD = $(fpu1_LDADD)
+extendedorderingspec1_SOURCES = extendedorderingspec1.cc
+extendedorderingspec1_LDADD = $(fpu1_LDADD)

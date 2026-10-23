@@ -1008,7 +1008,8 @@ void sqrt_assign(Checked_Number<T, Policy>& x,
 /*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
-    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -1020,7 +1021,8 @@ operator==(const T1& x, const T2& y);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
-    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -1031,7 +1033,8 @@ equal(const T1& x, const T2& y);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
-    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -1043,7 +1046,8 @@ operator!=(const T1& x, const T2& y);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
-    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -1054,7 +1058,8 @@ not_equal(const T1& x, const T2& y);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
-    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -1066,7 +1071,8 @@ operator>=(const T1& x, const T2& y);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
-    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -1077,7 +1083,8 @@ greater_or_equal(const T1& x, const T2& y);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
-    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -1089,7 +1096,8 @@ operator>(const T1& x, const T2& y);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
-    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -1100,7 +1108,8 @@ greater_than(const T1& x, const T2& y);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
-    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -1112,7 +1121,8 @@ operator<=(const T1& x, const T2& y);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
-    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -1123,7 +1133,8 @@ less_or_equal(const T1& x, const T2& y);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
-    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -1135,7 +1146,8 @@ operator<(const T1& x, const T2& y);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
-    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -1151,6 +1163,7 @@ less_than(const T1& x, const T2& y);
   @satisfies PPL-SPEC-000099 Reports the sign of a finite canonical rational.
   @satisfies PPL-SPEC-000327 Reports the sign of a finite native floating-point value.
   @satisfies PPL-SPEC-000575 Reports the mathematical sign of exact scalar values.
+  @satisfies PPL-SPEC-000920 Reports the sign of an admitted infinity.
 */
 template <typename From>
 inline typename Enable_If<Is_Native_Or_Checked<From>::value, int>::type \
@@ -1166,6 +1179,7 @@ sgn(const From& x);
   @satisfies PPL-SPEC-000328 Compares finite native floating-point values.
   @satisfies PPL-SPEC-000575 Orders exact integer and rational scalar values.
   @satisfies PPL-SPEC-000576 Orders mixed finite floating and exact values.
+  @satisfies PPL-SPEC-000920 Orders admitted non-NaN extended values.
 */
 template <typename From1, typename From2>
 inline typename Enable_If<Is_Native_Or_Checked<From1>::value

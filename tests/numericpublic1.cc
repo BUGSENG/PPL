@@ -342,12 +342,45 @@ bool floating_interfaces() {
 }
 #endif
 
+struct Special_Order_Policy : PPL::Check_Overflow_Policy<long> {
+  static constexpr bool has_infinity = true, has_nan = true, convertible = false;
+};
+
+/*! @verifies PPL-SPEC-000920 Checks installed infinity order, quiet unordered
+    predicates, operand history and source policies without defaults/handlers. */
+bool special_ordering() {
+  using S = PPL::Checked_Number<long, Special_Order_Policy>;
+  S lower, upper, unordered;
+  if (PPL::assign_r(lower, PPL::MINUS_INFINITY, PPL::ROUND_UP)
+        != PPL::V_EQ_MINUS_INFINITY
+      || PPL::assign_r(upper, PPL::PLUS_INFINITY, PPL::ROUND_UP)
+        != PPL::V_EQ_PLUS_INFINITY
+      || PPL::assign_r(unordered, PPL::NOT_A_NUMBER, PPL::ROUND_UP)
+        != PPL::V_NAN) return false;
+  const S copied(upper);
+  if (PPL::sgn(lower) != -1 || PPL::sgn(upper) != 1
+      || PPL::cmp(lower, upper) >= 0 || PPL::cmp(upper, copied) != 0
+      || !PPL::less_than(lower, 7) || !PPL::greater_than(upper, 7)
+      || !PPL::equal(upper, copied) || PPL::not_equal(upper, copied)
+      || PPL::equal(unordered, unordered)
+      || !PPL::not_equal(unordered, unordered)
+      || PPL::less_than(unordered, lower) || PPL::less_or_equal(upper, unordered)
+      || PPL::greater_than(unordered, upper) || PPL::greater_or_equal(lower, unordered)
+      || !(lower < upper) || !(upper == copied) || !(unordered != unordered)
+      || unordered <= upper || lower >= unordered) return false;
+  upper.raw_value() = 17;
+  return PPL::is_plus_infinity(copied) && PPL::is_minus_infinity(lower)
+    && PPL::is_not_a_number(unordered) && PPL::greater_than(copied, upper)
+    && PPL::less_or_equal(upper, copied);
+}
+
 } // namespace
 
 int main() {
   bool result = protocols() && integral_conversions() && rational_arithmetic()
     && rational_square_root() && unbounded_arithmetic() && unbounded_functions()
-    && text_interfaces() && scalar_objects() && persistence_and_ordering();
+    && text_interfaces() && scalar_objects() && persistence_and_ordering()
+    && special_ordering();
 #if PPL_SUPPORTED_FLOAT
   result = result && floating_interfaces<float>();
 #endif

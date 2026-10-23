@@ -31,7 +31,8 @@ namespace Parma_Polyhedra_Library {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Extract the numerator and denominator components of \p from.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000098 Extracts canonical rational components into configured coefficients. */
+/*! @satisfies PPL-SPEC-000098 Extracts canonical rational components into configured coefficients.
+    @satisfies PPL-SPEC-000919 Extracts exact scalar components before ordered coefficient assignments. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, void>::type
 numer_denom(const T& from,

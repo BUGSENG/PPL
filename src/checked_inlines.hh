@@ -486,7 +486,8 @@ struct Safe_Int_Comparison<T1, T2, typename Enable_If<(C_Integer<T1>::value && C
 
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
-    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering. */
+    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
+    @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
 inline typename Enable_If<(Safe_Int_Comparison<T1, T2>::value
                            || Safe_Conversion<T1, T2>::value
@@ -518,7 +519,8 @@ lt(const T1& x, const T2& y) {
   }
 }
 /*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
-    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering. */
+    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
+    @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
 inline typename Enable_If<(Safe_Int_Comparison<T1, T2>::value
                            || Safe_Conversion<T1, T2>::value
@@ -548,7 +550,8 @@ le(const T1& x, const T2& y) {
   }
 }
 /*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
-    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering. */
+    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
+    @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
 inline typename Enable_If<(Safe_Int_Comparison<T1, T2>::value
                            || Safe_Conversion<T1, T2>::value
@@ -633,7 +636,8 @@ eq(const U& x, const S& y) {
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
-    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering. */
+    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
+    @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
 inline typename Enable_If<(!Safe_Conversion<T1, T2>::value
                            && !Safe_Conversion<T2, T1>::value
@@ -661,7 +665,8 @@ eq(const T1& x, const T2& y) {
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
-    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering. */
+    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
+    @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
 inline typename Enable_If<(!Safe_Conversion<T1, T2>::value
                            && !Safe_Conversion<T2, T1>::value
@@ -685,7 +690,8 @@ lt(const T1& x, const T2& y) {
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
-    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering. */
+    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
+    @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
 inline typename
 Enable_If<(!Safe_Conversion<T1, T2>::value
@@ -756,7 +762,8 @@ eq_p(const Type1& x, const Type2& y) {
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
-    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering. */
+    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
+    @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline Result_Relation
