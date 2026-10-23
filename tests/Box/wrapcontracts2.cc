@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001043 */
 bool
 wrapping_selected_coordinates_respects_a_false_constant_guard() {
   const Variable A(0), B(1);
@@ -45,6 +46,7 @@ wrapping_selected_coordinates_respects_a_false_constant_guard() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001043 */
 bool
 wrapping_filters_true_constant_guards_before_modular_reduction() {
   const Variable A(0), B(1);
@@ -70,6 +72,7 @@ wrapping_filters_true_constant_guards_before_modular_reduction() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001043 */
 bool
 wrapping_rejects_a_guard_excluding_every_selected_coordinate_value() {
   const Variable A(0), B(1);

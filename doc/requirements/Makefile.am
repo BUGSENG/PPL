@@ -154,6 +154,8 @@ specifications/cpp/box-affine-transfers.sdoc \
 specifications/cpp/box-representations-and-queries.sdoc \
 specifications/cpp/box-convergence.sdoc \
 specifications/cpp/box-normalization-and-time.sdoc \
+specifications/cpp/bounded-integer-wrapping.sdoc \
+specifications/cpp/box-conversions.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

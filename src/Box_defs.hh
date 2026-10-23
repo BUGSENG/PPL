@@ -371,6 +371,7 @@ public:
 
     \exception std::length_error
     Thrown if the space dimension of \p cs exceeds max_space_dimension().
+    @satisfies PPL-SPEC-001044
   */
   explicit Box(const Constraint_System& cs);
 
@@ -393,6 +394,7 @@ public:
 
     \exception std::length_error
     Thrown if the space dimension of \p cs exceeds max_space_dimension().
+    @satisfies PPL-SPEC-001044
   */
   Box(const Constraint_System& cs, Recycle_Input dummy);
 
@@ -412,6 +414,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if the system of generators is not empty but has no points.
+    @satisfies PPL-SPEC-001046
   */
   explicit Box(const Generator_System& gs);
 
@@ -429,6 +432,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if the system of generators is not empty but has no points.
+    @satisfies PPL-SPEC-001046
   */
   Box(const Generator_System& gs, Recycle_Input dummy);
 
@@ -447,6 +451,7 @@ public:
 
     \exception std::length_error
     Thrown if the space dimension of \p cgs exceeds max_space_dimension().
+    @satisfies PPL-SPEC-001045
   */
   explicit Box(const Congruence_System& cgs);
 
@@ -469,6 +474,7 @@ public:
 
     \exception std::length_error
     Thrown if the space dimension of \p cgs exceeds max_space_dimension().
+    @satisfies PPL-SPEC-001045
   */
   Box(const Congruence_System& cgs, Recycle_Input dummy);
 
@@ -476,6 +482,7 @@ public:
   /*!
     Builds the smallest box containing \p bds using a polynomial algorithm.
     The \p complexity argument is ignored.
+    @satisfies PPL-SPEC-001047
   */
   template <typename T>
   explicit Box(const BD_Shape<T>& bds,
@@ -485,6 +492,7 @@ public:
   /*!
     Builds the smallest box containing \p oct using a polynomial algorithm.
     The \p complexity argument is ignored.
+    @satisfies PPL-SPEC-001048
   */
   template <typename T>
   explicit Box(const Octagonal_Shape<T>& oct,
@@ -502,6 +510,7 @@ public:
     contains \p ph, but can be wider than its smallest enclosing box.
     The propagation limit and constraint iteration order are implementation
     details, not guarantees of this constructor.
+    @satisfies PPL-SPEC-001049
   */
   explicit Box(const Polyhedron& ph,
                Complexity_Class complexity = ANY_COMPLEXITY);
@@ -510,14 +519,16 @@ public:
   /*!
     Builds the smallest box containing \p gr using a polynomial algorithm.
     The \p complexity argument is ignored.
+    @satisfies PPL-SPEC-001050
   */
   explicit Box(const Grid& gr,
                Complexity_Class complexity = POLYNOMIAL_COMPLEXITY);
 
   //! Builds a box containing the partially reduced product \p dp.
   /*!
-    Builds a box containing \p ph using algorithms whose complexity
+    Builds a box containing \p dp using algorithms whose complexity
     does not exceed the one specified by \p complexity.
+    @satisfies PPL-SPEC-001051
   */
   template <typename D1, typename D2, typename R>
   explicit Box(const Partially_Reduced_Product<D1, D2, R>& dp,
@@ -1405,6 +1416,11 @@ public:
     way can be more precise than refining the result of the wrapping
     operation with the constraints in <CODE>*cs_p</CODE>.
 
+    For the Box domain, the guard may contain relational constraints or
+    constraints mentioning unselected dimensions. When \p vars is nonempty,
+    such constraints may be ignored. When \p vars is empty, the constraints
+    in <CODE>*cs_p</CODE> conservatively refine the whole box.
+
     \param complexity_threshold
     A precision parameter which is ignored for the Box domain.
 
@@ -1414,6 +1430,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with one of the
     Variable objects contained in \p vars or with <CODE>*cs_p</CODE>.
+    @satisfies PPL-SPEC-001043
   */
   void wrap_assign(const Variables_Set& vars,
                    Bounded_Integer_Type_Width w,

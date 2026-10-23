@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001043 */
 bool
 unsigned_byte_wrap_closes_full_residue_hull() {
   Variable x(0);
@@ -56,6 +57,7 @@ unsigned_byte_wrap_closes_full_residue_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001043 */
 bool
 wrapped_value_guard_restricts_coordinate_residues() {
   Variable x(0);
@@ -90,6 +92,7 @@ wrapped_value_guard_restricts_coordinate_residues() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001043 */
 bool
 relational_wrapped_guards_preserve_coordinate_enclosure() {
   Variable x(0);
@@ -124,6 +127,7 @@ relational_wrapped_guards_preserve_coordinate_enclosure() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001043 */
 bool
 fractional_boundary_singleton_respects_wrapping_precision_envelope() {
   Variable x(0);
@@ -159,6 +163,7 @@ fractional_boundary_singleton_respects_wrapping_precision_envelope() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001043 */
 bool
 out_of_range_fractional_singleton_distinguishes_overflow_policies() {
   Variable x(0);
@@ -267,6 +272,7 @@ literal_interval_box(dimension_type dimension, Variable variable,
   return result;
 }
 
+/*! @verifies PPL-SPEC-001043 */
 bool
 byte_interval_images() {
   const Variable A(0);
@@ -304,6 +310,7 @@ byte_interval_images() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001043 */
 bool
 byte_unary_guards() {
   const Variable A(0);
@@ -347,6 +354,7 @@ byte_unary_guards() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001043 */
 bool
 byte_sparse_coordinates() {
   const Variable A(0), B(1), C(2), D(3);
@@ -384,6 +392,7 @@ byte_sparse_coordinates() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001043 */
 bool
 byte_relational_guard_enclosure() {
   const Variable A(0), B(1);
@@ -422,6 +431,7 @@ byte_relational_guard_enclosure() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001043 */
 bool
 byte_ignored_precision_parameters() {
   const Variable A(0), B(1);
@@ -453,6 +463,7 @@ byte_ignored_precision_parameters() {
 }
 
 
+/*! @verifies PPL-SPEC-001043 */
 bool wrapping_rejects_dimensions_outside_the_box() {
   const Variable x(0), y(1), outside(2);
   for (bool empty : {false, true}) {
@@ -485,6 +496,7 @@ bool wrapping_rejects_dimensions_outside_the_box() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001043 */
 bool wrapping_no_variables_obeys_constant_guards() {
   const Variable x(0), y(1);
   for (auto overflow : {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED, OVERFLOW_IMPOSSIBLE}) {

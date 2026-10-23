@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001047 */
 bool
 derive_upper_bounds_from_difference_closure() {
   Variable x(0);
@@ -49,6 +50,7 @@ derive_upper_bounds_from_difference_closure() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001047 */
 bool
 derive_both_coordinate_endpoints_from_difference_bounds() {
   Variable x(0);
@@ -80,6 +82,8 @@ derive_both_coordinate_endpoints_from_difference_bounds() {
 
 
 template <typename Shape>
+/*! @verifies PPL-SPEC-001047
+    @verifies PPL-SPEC-001048 */
 bool
 shape_box_degenerate_histories() {
   for (dimension_type dim : {0U, 1U, 3U}) {
@@ -102,12 +106,16 @@ shape_box_degenerate_histories() {
     && pending.OK() && pending.is_empty();
 }
 
+/*! @verifies PPL-SPEC-001047
+    @verifies PPL-SPEC-001048 */
 bool
 shape_box_construction_preserves_empty_and_zero_dimensional_histories() {
   return shape_box_degenerate_histories<BD_Shape<mpq_class>>()
     && shape_box_degenerate_histories<Octagonal_Shape<mpq_class>>();
 }
 
+/*! @verifies PPL-SPEC-001047
+    @verifies PPL-SPEC-001048 */
 bool
 closed_shape_conversion_uses_transitive_coordinate_bounds() {
   const Variable A(0), B(1), C(2);
@@ -139,6 +147,8 @@ closed_shape_conversion_uses_transitive_coordinate_bounds() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001047
+    @verifies PPL-SPEC-001048 */
 bool
 shape_conversion_retains_exact_dyadic_endpoints_and_free_axes() {
   const Variable A(0), B(1), C(2);
@@ -162,6 +172,7 @@ shape_conversion_retains_exact_dyadic_endpoints_and_free_axes() {
     && !from_bd.constrains(C) && !from_oct.constrains(C);
 }
 
+/*! @verifies PPL-SPEC-001047 */
 bool
 shape_conversion_forgets_correlations_without_changing_its_source() {
   const Variable A(0), B(1), C(2);

@@ -1597,6 +1597,31 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001039 | Least box enclosure of nonnegative real-time progression |
 | PPL-SPEC-001040 | Selected-coordinate integer-point normalization of boxes |
 
+## C++ bounded-integer wrapping interpretations and abstractions
+
+[C++ bounded-integer wrapping interpretations and abstractions](cpp/bounded-integer-wrapping.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001041 | Mathematical interpretation of bounded-integer wrapping attributes |
+| PPL-SPEC-001042 | Interval abstraction of wrapped integer images with refinement |
+| PPL-SPEC-001043 | Box bounded-integer wrapping, overflow choices and guard refinement |
+
+## C++ box construction from numerical-domain descriptions
+
+[C++ box construction from numerical-domain descriptions](cpp/box-conversions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001044 | Box construction from supported constraints |
+| PPL-SPEC-001045 | Box construction from supported congruences |
+| PPL-SPEC-001046 | Cartesian enclosure of a polyhedral generator system |
+| PPL-SPEC-001047 | Box conversion from bounded-difference shapes |
+| PPL-SPEC-001048 | Box conversion from octagonal shapes |
+| PPL-SPEC-001049 | Complexity-sensitive box conversion from polyhedra |
+| PPL-SPEC-001050 | Cartesian enclosure of a rational grid |
+| PPL-SPEC-001051 | Box conversion from partially reduced products |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

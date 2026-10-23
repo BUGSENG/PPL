@@ -80,6 +80,7 @@ enum Optimization_Mode {
 
   See the section on
   \ref Approximating_Bounded_Integers "approximating bounded integers".
+  @satisfies PPL-SPEC-001041
 */
 enum Bounded_Integer_Type_Width {
   //! \hideinitializer 8 bits.
@@ -104,6 +105,7 @@ enum Bounded_Integer_Type_Width {
 
   See the section on
   \ref Approximating_Bounded_Integers "approximating bounded integers".
+  @satisfies PPL-SPEC-001041
 */
 enum Bounded_Integer_Type_Representation {
   //! Unsigned binary.
@@ -122,6 +124,7 @@ enum Bounded_Integer_Type_Representation {
 
   See the section on
   \ref Approximating_Bounded_Integers "approximating bounded integers".
+  @satisfies PPL-SPEC-001041
 */
 enum Bounded_Integer_Type_Overflow {
   /*! \brief

@@ -554,13 +554,13 @@ The PPL provides a general wrapping operator that is parametric with
 respect to the set of space dimensions (variables) to be wrapped,
 the width, representation and overflow behavior of all these variables.
 An optional constraint system can, when given, improve the
-precision.  This constraint system, which must only depend on variables
-with respect to which wrapping is performed, is assumed to represent
-the conditional or looping construct guard with respect to which
-wrapping is performed.  Since wrapping requires the computation of
-upper bounds and due to non-distributivity of constraint refinement
-over upper bounds, passing a constraint system in this way can be more
-precise than refining the result of the wrapping operation afterwards.
+precision.  Unless a domain explicitly documents broader admissibility,
+this constraint system must only depend on variables with respect to
+which wrapping is performed.  It is assumed to represent the conditional
+or looping construct guard with respect to which wrapping is performed.
+Wrapping computes upper bounds, and constraint refinement does not
+distribute over upper bounds. Passing a guard directly can therefore be
+more precise than refining the wrapped abstraction afterwards.
 The general wrapping operator offered by the PPL also allows control of
 the complexity/precision ratio by means of two additional parameters:
 an unsigned integer encoding a complexity threshold, with higher values

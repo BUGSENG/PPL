@@ -1,0 +1,787 @@
+[DOCUMENT]
+TITLE: C++ box construction from numerical-domain descriptions
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001044
+TITLE: Box construction from supported constraints
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Box(cs)`` shall construct the coordinate enclosure obtained by conjoining
+the constraints in ``cs`` with a universe box of the same ambient dimension,
+using the admitted row forms and endpoint interpretation in
+[LINK: PPL-SPEC-001016]. With exact rational endpoints and supported openness,
+the result shall equal the conjunction of admitted rows. Rounded profiles
+shall preserve the specified outward endpoint enclosure, without a general
+optimality claim for inexact arithmetic. An empty system shall produce
+universe. A constant false row shall produce empty. With exact rational
+operations, every inconsistent admitted conjunction shall produce empty. Under
+inexact endpoint conversion, successive row enclosures may lose enough
+information to leave an inconsistent conjunction undetected.
+
+A non-interval row, or a nontrivial strict inequality when the selected
+interval policy cannot retain open boundaries, shall throw
+``std::invalid_argument``. Rejection shall still occur if an earlier admitted
+row already made the conjunction empty. Tautological and inconsistent constant
+rows shall retain their declared meanings.
+
+The ``Recycle_Input`` overload shall have the same result and rejection
+behavior. Its const source shall not be consumed or have its rows removed.
+
+The result shall inherit the source's ambient dimension, including when empty.
+A source dimension above ``max_space_dimension()`` shall throw
+``std::length_error`` before allocating that coordinate storage. Its
+coordinate storage shall have the independent ownership specified in
+[LINK: PPL-SPEC-000953]. Endpoint conversion shall retain the profile
+conditions in [LINK: PPL-SPEC-000954].
+
+Sources shall remain live, valid and synchronized throughout construction.
+Their represented values shall remain unchanged; logically const normalization
+may update their caches. The selected source-domain arithmetic and the target
+interval operations shall meet their range, resource, rounding and policy
+prerequisites. The numerical and runtime prerequisites in
+[LINK: PPL-SPEC-000951], and descriptor initialization in
+[LINK: PPL-SPEC-000031] and [LINK: PPL-SPEC-000033] where used, shall apply.
+Failure during construction shall release resources owned by the incompletely
+constructed box. Underlying numerical or resource exceptions may propagate.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; constructor excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   explicit Box(const Constraint_System& cs);
+   Box(const Constraint_System& cs, Recycle_Input dummy);
+<<<
+RATIONALE: >>>
+A coordinate-constraint conjunction directly describes an interval product,
+but construction must retain row admission and empty-system distinctions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use an independent rational conjunction model for unary equalities,
+weak/strict inequalities, scaled rows, contradictions, constants and zero
+dimensions. Check ordinary/recycle agreement, source value preservation,
+finite-profile outward conversion and every unsupported-row rejection,
+including after a contradiction.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxconversionsspec1.cc``; ``tests/boxconversionoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxallocationfixture.hh``;
+``tests/boxconversionspublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000013
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000420
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001045
+TITLE: Box construction from supported congruences
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Box(cgs)`` shall construct the coordinate enclosure obtained by conjoining
+the congruences in ``cgs`` with a universe box, using the admitted forms in
+[LINK: PPL-SPEC-001017]. Nontrivial unary equalities shall constrain the
+corresponding coordinate to their rational solution, with target endpoint
+conversion as declared. Tautological rows shall have no effect and
+inconsistent rows shall produce empty. An empty system shall produce universe.
+With exact rational interval endpoints, admitted equalities shall be
+represented exactly.
+
+A non-interval equality or a nontrivial proper congruence shall throw
+``std::invalid_argument``, including after an earlier row has made the
+conjunction empty. A proper congruence whose meaning is tautological or
+inconsistent shall retain that meaning instead of being rejected merely
+because its modulus is nonzero.
+
+The ``Recycle_Input`` overload shall have the same result and rejection
+behavior; its const source shall retain its rows and value.
+
+The result shall inherit the source's ambient dimension, including when empty.
+A source dimension above ``max_space_dimension()`` shall throw
+``std::length_error`` before allocating that coordinate storage. Its
+coordinate storage shall have the independent ownership specified in
+[LINK: PPL-SPEC-000953]. Endpoint conversion shall retain the profile
+conditions in [LINK: PPL-SPEC-000954].
+
+Sources shall remain live, valid and synchronized throughout construction.
+Their represented values shall remain unchanged; logically const normalization
+may update their caches. The selected source-domain arithmetic and the target
+interval operations shall meet their range, resource, rounding and policy
+prerequisites. The numerical and runtime prerequisites in
+[LINK: PPL-SPEC-000951], and descriptor initialization in
+[LINK: PPL-SPEC-000031] and [LINK: PPL-SPEC-000033] where used, shall apply.
+Failure during construction shall release resources owned by the incompletely
+constructed box. Underlying numerical or resource exceptions may propagate.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; constructor excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   explicit Box(const Congruence_System& cgs);
+   Box(const Congruence_System& cgs, Recycle_Input dummy);
+<<<
+RATIONALE: >>>
+A box can express coordinate equalities and the two constant truth values
+without representing a nontrivial periodic lattice.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent rational solutions of admitted unary equalities, fractions,
+negative scaling, contradictory coordinates, trivial proper congruences and
+zero dimensions. Compare both overloads, preserve sources and reject
+unsupported rows even after inconsistency.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxconversionsspec1.cc``; ``tests/boxconversionoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxallocationfixture.hh``;
+``tests/boxconversionspublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000014
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000420
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001046
+TITLE: Cartesian enclosure of a polyhedral generator system
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Box(gs)`` shall contain the polyhedral set generated by ``gs`` with the
+point, closure-point, ray and line meanings in [LINK: PPL-SPEC-000181] and
+[LINK: PPL-SPEC-000195]. For exact rational endpoint operations and supported
+openness, the result shall be its least Cartesian box.
+
+At a coordinate not made unbounded by directions, the finite extrema shall be
+those of the generator points and closure points. Such an extremum shall be
+included exactly when an ordinary point attains it; a closure point alone
+shall not include that endpoint. A ray with a nonzero component shall remove
+the bound in that component's sign direction. A line with a nonzero component
+shall remove both coordinate bounds. Zero components shall not change other
+factors. Inexact endpoint profiles shall provide outward enclosures of these
+coordinate ranges.
+
+An empty generator system shall produce empty with the inherited dimension. A
+nonempty system with no ordinary point shall throw ``std::invalid_argument``.
+A point in dimension zero shall generate the unique empty tuple. The
+``Recycle_Input`` overload shall have the same result, rejection and
+const-source preservation as ordinary construction.
+
+The result shall inherit the source's ambient dimension, including when empty.
+A source dimension above ``max_space_dimension()`` shall throw
+``std::length_error`` before allocating that coordinate storage. Its
+coordinate storage shall have the independent ownership specified in
+[LINK: PPL-SPEC-000953]. Endpoint conversion shall retain the profile
+conditions in [LINK: PPL-SPEC-000954].
+
+Sources shall remain live, valid and synchronized throughout construction.
+Their represented values shall remain unchanged; logically const normalization
+may update their caches. The selected source-domain arithmetic and the target
+interval operations shall meet their range, resource, rounding and policy
+prerequisites. The numerical and runtime prerequisites in
+[LINK: PPL-SPEC-000951], and descriptor initialization in
+[LINK: PPL-SPEC-000031] and [LINK: PPL-SPEC-000033] where used, shall apply.
+Failure during construction shall release resources owned by the incompletely
+constructed box. Underlying numerical or resource exceptions may propagate.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; constructor excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   explicit Box(const Generator_System& gs);
+   Box(const Generator_System& gs, Recycle_Input dummy);
+<<<
+RATIONALE: >>>
+Independent coordinate extrema give the Cartesian enclosure of a generated
+convex set, while closure points distinguish finite excluded endpoints from
+attained ones.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compute exact rational extrema and point attainment independently from raw
+point/closure-point coordinates and ray/line signs. Include fractions with
+different divisors, repeated extrema, orthogonal directions, empty and
+zero-dimensional systems, both overloads, profile conversion and rejection of
+nonempty systems without a point.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ05FAC | Section 4.1, Definition 4.2 and Theorem 4.4.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxconversionsspec1.cc``; ``tests/boxconversionoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxallocationfixture.hh``;
+``tests/boxconversionspublic1.cc``;
+``tests/Box/fromgensys1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000015
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000420
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001047
+TITLE: Box conversion from bounded-difference shapes
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Box(bds,complexity)`` shall contain the set represented by the
+bounded-difference shape. Each coordinate shall use the lower and upper unary
+bounds implied by the source constraints. Nonempty finite extrema shall be
+included, since the source carrier is topologically closed. Unbounded
+coordinates shall retain the corresponding unbounded sides. Empty and
+zero-dimensional sources shall retain their set meanings.
+
+When the source closure and target endpoint operations are exact, including
+the rational-bound profile, the result shall be the least Cartesian box
+containing the source. Inexact source closure arithmetic or target endpoint
+conversion shall retain outward containment without a general best-box
+guarantee. The selected ``Complexity_Class`` value shall not change this
+constructor's mathematical result or its polynomial closure algorithm; all
+three declared complexity values shall be admitted.
+
+The result shall inherit the source's ambient dimension, including when empty.
+A source dimension above ``max_space_dimension()`` shall throw
+``std::length_error`` before allocating that coordinate storage. Its
+coordinate storage shall have the independent ownership specified in
+[LINK: PPL-SPEC-000953]. Endpoint conversion shall retain the profile
+conditions in [LINK: PPL-SPEC-000954].
+
+Sources shall remain live, valid and synchronized throughout construction.
+Their represented values shall remain unchanged; logically const normalization
+may update their caches. The selected source-domain arithmetic and the target
+interval operations shall meet their range, resource, rounding and policy
+prerequisites. The numerical and runtime prerequisites in
+[LINK: PPL-SPEC-000951], and descriptor initialization in
+[LINK: PPL-SPEC-000031] and [LINK: PPL-SPEC-000033] where used, shall apply.
+Failure during construction shall release resources owned by the incompletely
+constructed box. Underlying numerical or resource exceptions may propagate.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; constructor excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   template <typename T>
+   explicit Box(const BD_Shape<T>& bds,
+                Complexity_Class complexity=POLYNOMIAL_COMPLEXITY);
+<<<
+RATIONALE: >>>
+Implied unary difference bounds determine the coordinate projections,
+including bounds that are absent from the original syntactic row list.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently project rational difference-constraint systems, including chains
+and cycles, to obtain coordinate extrema. Compare fresh/cached sources,
+empty/universe and zero dimensions, closure-derived bounds, every complexity
+value and target numeric profiles. Check source value preservation and
+directed finite conversion.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Section 3.1, unary zero-node encoding and transitive closure (PDF page index 5, zero-based).
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxconversionsspec1.cc``; ``tests/boxconversionoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxallocationfixture.hh``;
+``tests/boxconversionspublic1.cc``;
+``tests/Box/frombdshape1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000052
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000420
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001048
+TITLE: Box conversion from octagonal shapes
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Box(oct,complexity)`` shall contain the set represented by the octagonal
+shape. Coordinate bounds shall use the implied unary signed constraints,
+including the division by two required for bounds on ``2*x`` or ``-2*x``.
+Nonempty finite extrema shall be included; unbounded sides, empty sources and
+zero-dimensional set meanings shall be retained.
+
+When source closure arithmetic and target endpoint operations are exact,
+including the rational-bound profile, the result shall be the least Cartesian
+box containing the source. Inexact closure or endpoint arithmetic shall retain
+an outward enclosure without a general optimality promise. The three declared
+complexity values shall be admitted, and the complexity argument shall not
+change this constructor's mathematical result or its polynomial closure
+algorithm.
+
+The result shall inherit the source's ambient dimension, including when empty.
+A source dimension above ``max_space_dimension()`` shall throw
+``std::length_error`` before allocating that coordinate storage. Its
+coordinate storage shall have the independent ownership specified in
+[LINK: PPL-SPEC-000953]. Endpoint conversion shall retain the profile
+conditions in [LINK: PPL-SPEC-000954].
+
+Sources shall remain live, valid and synchronized throughout construction.
+Their represented values shall remain unchanged; logically const normalization
+may update their caches. The selected source-domain arithmetic and the target
+interval operations shall meet their range, resource, rounding and policy
+prerequisites. The numerical and runtime prerequisites in
+[LINK: PPL-SPEC-000951], and descriptor initialization in
+[LINK: PPL-SPEC-000031] and [LINK: PPL-SPEC-000033] where used, shall apply.
+Failure during construction shall release resources owned by the incompletely
+constructed box. Underlying numerical or resource exceptions may propagate.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; constructor excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   template <typename T>
+   explicit Box(const Octagonal_Shape<T>& oct,
+                Complexity_Class complexity=POLYNOMIAL_COMPLEXITY);
+<<<
+RATIONALE: >>>
+Signed-sum constraints imply unary extrema whose factor of two must be
+preserved when projecting into coordinate intervals.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent rational projection of signed-sum systems and compare every
+coordinate extremum, including half-integral bounds. Cover all sign
+combinations, implied chains, inconsistent and unbounded cases, fresh/cached
+sources, dimensions, complexity arguments and outward target profiles.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Section 4, signed forms, factor of two and strong closure (PDF page indices 9–10, zero-based).
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxconversionsspec1.cc``; ``tests/boxconversionoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxallocationfixture.hh``;
+``tests/boxconversionspublic1.cc``;
+``tests/Box/frombdshape1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000062
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000420
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001049
+TITLE: Complexity-sensitive box conversion from polyhedra
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Box(ph,complexity)`` shall contain the source polyhedron under each of
+``ANY_COMPLEXITY``, ``SIMPLEX_COMPLEXITY`` and ``POLYNOMIAL_COMPLEXITY``. The
+default shall be ``ANY_COMPLEXITY``. Other complexity codes shall be outside
+the admitted interface.
+
+With ``ANY_COMPLEXITY``, exact rational endpoint arithmetic and supported
+openness, the result shall be the least Cartesian box, including endpoint
+attainment for not necessarily closed polyhedra and exact preservation of
+emptiness. Inexact target profiles shall retain their declared outward
+enclosure.
+
+With ``SIMPLEX_COMPLEXITY`` and exact rational operations, a nonempty source
+shall have exact coordinate infima and suprema, but a finite unattained bound
+may be included. A topologically closed source shall therefore have its least
+Cartesian box in the exact rational target profile. The operation need not
+detect an empty not necessarily closed system whose closed relaxation is
+nonempty. A more precise result obtained from an already available generator
+representation shall also be admitted.
+
+With ``POLYNOMIAL_COMPLEXITY``, the constructor may use a bounded
+constraint-propagation computation. The resulting box shall remain a
+containing approximation; no general least-box, fixed-point propagation, exact
+emptiness detection or implementation-specific iteration-count guarantee shall
+be inferred. Available equivalent source representations may yield different
+allowed approximations. Each complexity option shall retain the corresponding
+declared algorithmic complexity bound.
+
+The result shall inherit the source's ambient dimension, including when empty.
+A source dimension above ``max_space_dimension()`` shall throw
+``std::length_error`` before allocating that coordinate storage. Its
+coordinate storage shall have the independent ownership specified in
+[LINK: PPL-SPEC-000953]. Endpoint conversion shall retain the profile
+conditions in [LINK: PPL-SPEC-000954].
+
+Sources shall remain live, valid and synchronized throughout construction.
+Their represented values shall remain unchanged; logically const normalization
+may update their caches. The selected source-domain arithmetic and the target
+interval operations shall meet their range, resource, rounding and policy
+prerequisites. The numerical and runtime prerequisites in
+[LINK: PPL-SPEC-000951], and descriptor initialization in
+[LINK: PPL-SPEC-000031] and [LINK: PPL-SPEC-000033] where used, shall apply.
+Failure during construction shall release resources owned by the incompletely
+constructed box. Underlying numerical or resource exceptions may propagate.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; constructor excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   explicit Box(const Polyhedron& ph,
+                Complexity_Class complexity=ANY_COMPLEXITY);
+<<<
+RATIONALE: >>>
+A conversion budget may trade optimal coordinate projections for conservative
+propagation; strict endpoint attainment additionally distinguishes open boxes
+from their closures.
+<<<
+VERIFICATION_CRITERIA: >>>
+Project independently encoded rational closed/NNC polyhedra using exact
+elimination. Require the least open box for ANY, exact finite extrema with
+optional endpoint closure for nonempty SIMPLEX inputs, and sound containment
+for POLYNOMIAL inputs. Include correlated systems, closed-relaxation-only
+feasibility, cache/representation histories, all complexity values, source
+preservation and target profile conversion.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxconversionsspec1.cc``; ``tests/boxconversionoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxallocationfixture.hh``;
+``tests/boxconversionspublic1.cc``;
+``tests/Box/frompolyhedron1.cc``; ``tests/Box/frompolyhedron2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000420
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001050
+TITLE: Cartesian enclosure of a rational grid
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Box(gr,complexity)`` shall contain the rational grid. A coordinate whose
+value is fixed throughout a nonempty grid shall be constrained to that
+rational value, with target endpoint conversion as specified. If a line or an
+integer-parameter direction varies that coordinate, its projection shall be
+unbounded in both directions. Correlations and periodic gaps shall not become
+additional Cartesian restrictions.
+
+With exact rational interval endpoints the result shall be the least Cartesian
+box of the grid. Finite inexact target profiles shall provide the outward
+coordinate enclosure. Empty grids and zero-dimensional empty/universe shall
+retain their set meanings. All three declared complexity values shall be
+admitted; the argument shall not change the mathematical result or the
+polynomial generator-based computation.
+
+The result shall inherit the source's ambient dimension, including when empty.
+A source dimension above ``max_space_dimension()`` shall throw
+``std::length_error`` before allocating that coordinate storage. Its
+coordinate storage shall have the independent ownership specified in
+[LINK: PPL-SPEC-000953]. Endpoint conversion shall retain the profile
+conditions in [LINK: PPL-SPEC-000954].
+
+Sources shall remain live, valid and synchronized throughout construction.
+Their represented values shall remain unchanged; logically const normalization
+may update their caches. The selected source-domain arithmetic and the target
+interval operations shall meet their range, resource, rounding and policy
+prerequisites. The numerical and runtime prerequisites in
+[LINK: PPL-SPEC-000951], and descriptor initialization in
+[LINK: PPL-SPEC-000031] and [LINK: PPL-SPEC-000033] where used, shall apply.
+Failure during construction shall release resources owned by the incompletely
+constructed box. Underlying numerical or resource exceptions may propagate.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; constructor excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   explicit Box(const Grid& gr,
+                Complexity_Class complexity=POLYNOMIAL_COMPLEXITY);
+<<<
+RATIONALE: >>>
+A rational grid coordinate is either fixed or ranges without a finite lower or
+upper bound; a box cannot retain periodic gaps or cross-coordinate
+congruences.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive exact coordinate projections from independent rational base points,
+real line directions and integer parameter directions. Include fractional
+fixed coordinates, non-axis-aligned generators, finite-index lattice
+correlations, redundant descriptions, fresh/cached congruence/generator
+states, empty/zero dimensions, complexity options and outward target
+conversion.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ08SCP | Section 2.4, equation (1) and parameter representation (PDF page indices 9–10, zero-based).
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxconversionsspec1.cc``; ``tests/boxconversionoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxallocationfixture.hh``;
+``tests/boxconversionspublic1.cc``;
+``tests/Box/fromgrid1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000420
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001051
+TITLE: Box conversion from partially reduced products
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Box(dp,complexity)`` shall convert each component domain of ``dp`` into the
+target box profile under the supplied admitted complexity value, then take
+their same-profile box intersection. The result shall contain every point in
+the product's represented component intersection. Each component conversion
+shall retain its own admission, numerical and complexity prerequisites.
+
+Even when both component conversions are individually least, their box
+intersection need not be the least box of the product: constraints correlating
+coordinates across components may be lost. No additional reduction or global
+optimality guarantee shall be inferred. Empty component enclosures shall yield
+empty; an empty semantic product whose separate component boxes overlap may
+yield a nonempty approximation. The default complexity value shall be
+``ANY_COMPLEXITY``.
+
+The result shall inherit the source's ambient dimension, including when empty.
+A source dimension above ``max_space_dimension()`` shall throw
+``std::length_error`` before allocating that coordinate storage. Its
+coordinate storage shall have the independent ownership specified in
+[LINK: PPL-SPEC-000953]. Endpoint conversion shall retain the profile
+conditions in [LINK: PPL-SPEC-000954].
+
+Sources shall remain live, valid and synchronized throughout construction.
+Their represented values shall remain unchanged; logically const normalization
+may update their caches. The selected source-domain arithmetic and the target
+interval operations shall meet their range, resource, rounding and policy
+prerequisites. The numerical and runtime prerequisites in
+[LINK: PPL-SPEC-000951], and descriptor initialization in
+[LINK: PPL-SPEC-000031] and [LINK: PPL-SPEC-000033] where used, shall apply.
+Failure during construction shall release resources owned by the incompletely
+constructed box. Underlying numerical or resource exceptions may propagate.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; constructor excerpts for ``Box<ITV>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   template <typename D1, typename D2, typename R>
+   explicit Box(const Partially_Reduced_Product<D1,D2,R>& dp,
+                Complexity_Class complexity=ANY_COMPLEXITY);
+<<<
+RATIONALE: >>>
+Projecting separate component sets and then intersecting coordinate enclosures
+is sound, while shared relational information can make the exact product
+projection smaller.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently construct component Cartesian enclosures and intersect them.
+Include agreeing/conflicting coordinate bounds, relational intersections
+tighter than the intersection of hulls, empty and zero-dimensional products,
+several reductions/components, all admitted complexity values and source value
+preservation.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxconversionsspec1.cc``; ``tests/boxconversionoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxallocationfixture.hh``;
+``tests/boxconversionspublic1.cc``;
+``tests/Box/frompartiallyreducedproduct1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000074
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000420
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

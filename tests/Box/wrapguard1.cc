@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <string>
 #include <initializer_list>
 namespace {
+/*! @verifies PPL-SPEC-001043 */
 bool wrap_guard_can_mention_an_unwrapped_coordinate() {
   const Variable A(0), B(1);
   TBox value(2);
@@ -35,6 +36,7 @@ bool wrap_guard_can_mention_an_unwrapped_coordinate() {
   value.wrap_assign(Variables_Set(A), BITS_8, UNSIGNED, OVERFLOW_WRAPS, &guard);
   return value.OK() && value == expected;
 }
+/*! @verifies PPL-SPEC-001043 */
 bool empty_wrap_selection_can_refine_an_existing_coordinate() {
   const Variable A(0), B(1);
   TBox value(2);
@@ -50,6 +52,7 @@ bool empty_wrap_selection_can_refine_an_existing_coordinate() {
   expected.add_constraint(B == 3);
   return value.OK() && NNC_Polyhedron(value) == expected;
 }
+/*! @verifies PPL-SPEC-001043 */
 bool wrap_guard_rejects_dimensions_outside_the_box() {
   const Variable A(0), C(2);
   TBox value(2);

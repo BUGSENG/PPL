@@ -38,6 +38,8 @@ Rational_Interval quadrant(Bounded_Integer_Type_Width width,
   return result;
 }
 
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001043 */
 bool integer_width_and_overflow_policies_preserve_exact_residue_limits() {
   const Variable A(0);
   const Variables_Set vars(A);
@@ -83,6 +85,8 @@ bool integer_width_and_overflow_policies_preserve_exact_residue_limits() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001043 */
 bool configured_interval_limits_and_empty_variable_set_are_portable() {
   const Variable A(0);
   for (auto width : {BITS_8, BITS_16, BITS_32, BITS_64}) {
@@ -283,57 +287,91 @@ wrap_small_models(unsigned family) {
   return run(UNSIGNED) && run(SIGNED_2_COMPLEMENT);
 }
 
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_native_translated_cells() {
   // The helper covers both target representations to compare shared
   // numerical cells without relying on either implementation as oracle.
   return wrap_small_models<Wrap_Native_Integer>(0);
 }
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_gmp_translated_cells() {
   return wrap_small_models<Integer_Interval>(0);
 }
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_native_discontinuity_witnesses() {
   return wrap_small_models<Wrap_Native_Integer>(1);
 }
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_gmp_discontinuity_witnesses() {
   return wrap_small_models<Integer_Interval>(1);
 }
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_native_post_image_refinements() {
   return wrap_small_models<Wrap_Native_Integer>(2);
 }
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_gmp_post_image_refinements() {
   return wrap_small_models<Integer_Interval>(2);
 }
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_native_multiple_period_witnesses() {
   return wrap_small_models<Wrap_Native_Integer>(3);
 }
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_gmp_multiple_period_witnesses() {
   return wrap_small_models<Integer_Interval>(3);
 }
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_native_period_origin_singletons() {
   return wrap_small_models<Wrap_Native_Integer>(4);
 }
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_gmp_period_origin_singletons() {
   return wrap_small_models<Integer_Interval>(4);
 }
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_native_sign_boundary_singletons() {
   return wrap_small_models<Wrap_Native_Integer>(5);
 }
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_gmp_sign_boundary_singletons() {
   return wrap_small_models<Integer_Interval>(5);
 }
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_native_unbounded_sources() {
   return wrap_small_models<Wrap_Native_Integer>(6);
 }
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_gmp_unbounded_sources() {
   return wrap_small_models<Integer_Interval>(6);
 }
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_native_empty_and_idempotent_histories() {
   return wrap_small_models<Wrap_Native_Integer>(7);
 }
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool integer_wrap_gmp_empty_and_idempotent_histories() {
   return wrap_small_models<Integer_Interval>(7);
 }
 
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool
 integer_wrap_gmp_all_width_boundary_singletons() {
   for (auto width : {BITS_8,BITS_16,BITS_32,BITS_64,BITS_128}) {
@@ -354,6 +392,8 @@ integer_wrap_gmp_all_width_boundary_singletons() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool
 integer_wrap_gmp_all_width_crossing_cells() {
   for (auto width : {BITS_8,BITS_16,BITS_32,BITS_64,BITS_128}) {
@@ -424,6 +464,8 @@ bool exact_period_integer_witnesses(const mpz_class& first,
   return true;
 }
 
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool exact_period_native_closed_integer_residue_ranges() {
   for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
     const auto refinement = wrap_integer_quadrant<Wrap_Native_Integer>(
@@ -437,6 +479,8 @@ bool exact_period_native_closed_integer_residue_ranges() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool exact_period_gmp_closed_ranges_at_every_supported_width() {
   for (auto width : {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}) {
     mpz_class period(1);
@@ -455,6 +499,8 @@ bool exact_period_gmp_closed_ranges_at_every_supported_width() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool exact_period_rational_open_endpoints_preserve_integer_witnesses() {
   for (auto width : {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}) {
     mpz_class period(1);
@@ -475,6 +521,8 @@ bool exact_period_rational_open_endpoints_preserve_integer_witnesses() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool exact_period_gmp_post_image_refinements_retain_every_residue() {
   for (auto width : {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}) {
     for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
@@ -490,6 +538,8 @@ bool exact_period_gmp_post_image_refinements_retain_every_residue() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001043 */
 bool exact_period_public_rational_box_closed_residue_ranges() {
   const Variable A(0);
   for (auto width : {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}) {
@@ -513,6 +563,8 @@ bool exact_period_public_rational_box_closed_residue_ranges() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001043 */
 bool exact_period_public_open_box_sources_keep_concrete_modular_images() {
   const Variable A(0);
   for (auto width : {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}) {
@@ -544,6 +596,8 @@ bool exact_period_public_open_box_sources_keep_concrete_modular_images() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
 bool exact_period_stock_dyadic_policy_residue_witnesses() {
   for (auto width : {BITS_8, BITS_16}) {
     for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
@@ -559,6 +613,8 @@ bool exact_period_stock_dyadic_policy_residue_witnesses() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001043 */
 bool exact_period_public_box_constraint_refinements_keep_literal_ranges() {
   const Variable A(0);
   for (auto width : {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}) {

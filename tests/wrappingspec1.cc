@@ -1,0 +1,218 @@
+/* Bounded-integer interval and Box wrapping contracts.
+   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+
+#include "ppl_test.hh"
+#include "wrappingoracle.hh"
+#include <cfenv>
+namespace {
+using namespace Wrapping_Oracle;
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
+bool all_width_residues() {
+  for(auto w:{BITS_8,BITS_16,BITS_32,BITS_64,BITS_128})for(auto r:{UNSIGNED,SIGNED_2_COMPLEMENT}) {
+    const mpz_class p=period(w),half=p/2;
+    const Axis target=machine_range(w,r);const Integer_Interval refinement=interval<Integer_Interval>(target);
+    const std::vector<mpz_class> values={-p-1,-p,-1,0,half-1,half,half+1,p-1,p,p+1,2*p+3};
+    for(const mpz_class&z:values) {
+      Integer_Interval value(z);value.wrap_assign(w,r,refinement);
+      const mpz_class expected=residue(z,w,r);
+      if(!value.OK()||!value.is_singleton()||value.lower()!=expected
+          ||!same(Product{{axis(refinement)},false},Product{{target},false}))return false;
+    }
+    Integer_Interval all(0);all.assign(UNIVERSE);all.wrap_assign(w,r,refinement);
+    if(!all.OK()||!same(Product{{axis(all)},false},Product{{target},false}))return false;
+  }
+  return true;
+}
+template<typename I>bool bounded_interval_family(bool fractional) {
+  for(auto r:{UNSIGNED,SIGNED_2_COMPLEMENT}) {
+    const Axis machine=machine_range(BITS_8,r);
+    std::vector<Axis> refinements={machine,bounded(3,19),bounded(-23,-3),bounded(257,260),bounded(-130,-126),bounded(1,0)};
+    for(int first:{-257,-1,0,126,254,257})for(int length:{0,3,255,256})
+      for(unsigned flags=0;flags<4;++flags) {
+        if(!I::info_type::store_open&&flags)continue;
+        Axis entry=bounded(first,first+length,flags&1U,flags&2U);
+        if(fractional&&length){entry.lower+=q(1,3);entry.upper-=q(1,3);}
+        for(const Axis&j:refinements) {
+          I value=interval<I>(entry);const I refinement=interval<I>(j);
+          const Axis actual_entry=axis(value),actual_j=axis(refinement),expected=integer_image(actual_entry,actual_j,r);
+          const std::string saved=record(refinement);value.wrap_assign(BITS_8,r,refinement);
+          const Axis actual=axis(value);
+          if(!value.OK()||!subset(expected,actual)||!subset(actual,actual_j)||record(refinement)!=saved)return false;
+          if(!flags&&!fractional&&subset(actual_j,machine)&&!same(Product{{expected},false},Product{{actual},false}))return false;
+        }
+      }
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
+bool bounded_integer_images() {
+  return bounded_interval_family<Integer_Interval>(false)
+    &&bounded_interval_family<Interval<int,Integer_Interval_Info>>(false)
+    &&bounded_interval_family<Interval<int,Rational_Interval_Info>>(false)
+    &&bounded_interval_family<Rational_Interval>(false)
+    &&bounded_interval_family<Rational_Interval>(true);
+}
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001042 */
+bool floating_interval_profiles() {
+  bool ok=true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  std::fenv_t saved;if(std::fegetenv(&saved)!=0||std::fesetround(FE_UPWARD)!=0)return false;
+#if PPL_SUPPORTED_FLOAT
+  ok=bounded_interval_family<Interval<float,Floating_Real_Open_Interval_Info>>(false)&&ok;
+  ok=bounded_interval_family<Interval<float,Floating_Real_Open_Interval_Info>>(true)&&ok;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  ok=bounded_interval_family<Interval<double,Floating_Real_Open_Interval_Info>>(false)&&ok;
+  ok=bounded_interval_family<Interval<double,Floating_Real_Open_Interval_Info>>(true)&&ok;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok=bounded_interval_family<Interval<long double,Floating_Real_Open_Interval_Info>>(false)&&ok;
+  ok=bounded_interval_family<Interval<long double,Floating_Real_Open_Interval_Info>>(true)&&ok;
+#endif
+  if(std::fegetround()!=FE_UPWARD)ok=false;
+  if(std::fesetenv(&saved)!=0)ok=false;
+#endif
+  return ok;
+}
+/*! @verifies PPL-SPEC-001042 */
+bool admitted_aliases_and_shapes() {
+  for(auto r:{UNSIGNED,SIGNED_2_COMPLEMENT})for(int k:{0,1,3}) {
+    Rational_Interval self(k);const I_Result result=self.wrap_assign(BITS_8,r,self);
+    if(!self.OK()||!self.is_singleton()||self.lower()!=k||!(result&I_SINGLETON))return false;
+    for(bool upper:{false,true}) {
+      Rational_Interval value(0);value.join_assign(3);
+      const mpq_class entry=upper?value.upper():value.lower();
+      value.wrap_assign(BITS_8,r,upper?value.upper():value.lower());
+      if(!value.OK()||!value.is_singleton()||value.lower()!=entry)return false;
+    }
+  }
+  Rational_Interval empty(EMPTY);const Rational_Interval outside(257);
+  if(!(empty.wrap_assign(BITS_8,UNSIGNED,outside)&I_EMPTY)||!empty.is_empty())return false;
+  Rational_Interval source(257);const I_Result result=source.wrap_assign(BITS_8,UNSIGNED,outside);
+  if(!(result&I_EMPTY)||!source.is_empty()||outside.lower()!=257)return false;
+  return true;
+}
+/*! @verifies PPL-SPEC-001041
+    @verifies PPL-SPEC-001043 */
+bool box_overflow_and_guards() {
+  const Variable a(0),b(1);const Variables_Set selected(a);
+  const std::vector<std::vector<Linear>> guards={{{{0,0},0,1}},{{{0,0},-1,1}},{{{1,0},-2,1}},
+    {{{-1,0},19,1}},{{{-1,1},0,1}},{{{0,-1},1,1}},{{{0,1},-1,1}}};
+  std::vector<Axis> sources={bounded(-1,1),bounded(254,257),bounded(-129,-126),bounded(0,0),
+    bounded(0,256),bounded(0,256,true,true),bounded(q(1,3),q(2,3)),Axis{},ray(0,true,true),bounded(1,0)};
+  for(auto r:{UNSIGNED,SIGNED_2_COMPLEMENT})for(auto overflow:{OVERFLOW_WRAPS,OVERFLOW_UNDEFINED,OVERFLOW_IMPOSSIBLE})
+    for(const Axis&entry:sources)for(unsigned g=0;g<=guards.size();++g) {
+      const std::vector<Linear> rows=g?guards[g-1]:std::vector<Linear>{};Constraint_System cs;
+      for(const Linear&row:rows)cs.insert(constraint(row));const std::string saved=record(cs),vars=record(selected);
+      Rational_Box value(2);value.set_interval(a,interval<Rational_Interval>(entry));value.set_interval(b,Rational_Interval(q(1,2)));
+      const Axis expected=concrete_box_image(entry,r,overflow,rows);
+      value.wrap_assign(selected,BITS_8,r,overflow,g?&cs:nullptr);
+      const Product actual=observe(value),required{{expected,bounded(q(1,2),q(1,2))},empty(expected)};
+      if(!value.OK()||value.space_dimension()!=2||!subset(required,actual)||record(cs)!=saved||record(selected)!=vars)return false;
+      if(!actual.forced_empty&&!same(Product{{actual.axes[1]},false},Product{{bounded(q(1,2),q(1,2))},false}))return false;
+      if(g&&guards[g-1][0].a==std::vector<int>({0,0})&&guards[g-1][0].b<0&&!value.is_empty())return false;
+    }
+  return true;
+}
+/*! @verifies PPL-SPEC-001043 */
+bool wide_limits_flags_and_validation() {
+  const Variable a(0),b(1);const Variables_Set selected(a);
+  for(auto width:{BITS_8,BITS_16,BITS_32,BITS_64,BITS_128})for(auto r:{UNSIGNED,SIGNED_2_COMPLEMENT})
+    for(auto overflow:{OVERFLOW_WRAPS,OVERFLOW_UNDEFINED,OVERFLOW_IMPOSSIBLE}) {
+      const Axis target=machine_range(width,r);Rational_Box value(1);
+      value.wrap_assign(selected,width,r,overflow);
+      if(!value.OK()||!same(observe(value),Product{{target},false}))return false;
+      const mpq_class past=target.upper+1;Rational_Box point(1);point.set_interval(a,Rational_Interval(past));
+      point.wrap_assign(selected,width,r,overflow);
+      if(overflow==OVERFLOW_WRAPS) {
+        if(!same(observe(point),Product{{bounded(target.lower,target.lower)},false}))return false;
+      } else if(overflow==OVERFLOW_IMPOSSIBLE) {if(!point.is_empty())return false;}
+      else if(!same(observe(point),Product{{target},false}))return false;
+    }
+  Rational_Box input(2);input.set_interval(a,interval<Rational_Interval>(bounded(-1,257)));input.set_interval(b,Rational_Interval(q(1,2)));
+  Constraint_System cs;cs.insert(a>=2);const Product entry=observe(input);
+  Rational_Box expected(input);expected.wrap_assign(selected,BITS_8,UNSIGNED,OVERFLOW_WRAPS,&cs);
+  for(unsigned threshold:{0U,1U,16U,~0U})for(bool individual:{false,true}) {
+    Rational_Box value(input);value.wrap_assign(selected,BITS_8,UNSIGNED,OVERFLOW_WRAPS,&cs,threshold,individual);
+    if(!same(observe(value),observe(expected)))return false;
+  }
+  const Variables_Set none;using Native=Box<Interval<int,Integer_Interval_Info>>;
+  Native native(1);native.set_interval(a,Interval<int,Integer_Interval_Info>(3));
+  native.wrap_assign(none,BITS_128,UNSIGNED,OVERFLOW_WRAPS);
+  if(!native.OK()||native.get_interval(a).lower()!=3)return false;
+  Constraint_System refine;refine.insert(a<=0);Rational_Box empty_selection(input);
+  empty_selection.wrap_assign(none,BITS_128,UNSIGNED,OVERFLOW_WRAPS,&refine);
+  Product expected_refined=entry;expected_refined.axes[0]=intersect(entry.axes[0],bounded(-1,0));
+  if(!same(observe(empty_selection),expected_refined))return false;
+  for(Degenerate_Element kind:{EMPTY,UNIVERSE})for(bool empty_vars:{false,true}) {
+    Rational_Box value(1,kind);const Product saved=observe(value);Constraint_System bad;bad.set_space_dimension(2);
+    bool caught=false;try{value.wrap_assign(empty_vars?none:selected,BITS_8,UNSIGNED,OVERFLOW_WRAPS,&bad);}
+    catch(const std::invalid_argument&){caught=true;}
+    if(!caught||!same(observe(value),saved)||value.space_dimension()!=1)return false;
+    caught=false;try{value.wrap_assign(Variables_Set(b),BITS_8,UNSIGNED,OVERFLOW_WRAPS);}
+    catch(const std::invalid_argument&){caught=true;}
+    if(!caught||!same(observe(value),saved)||value.space_dimension()!=1)return false;
+  }
+  return true;
+}
+struct Exact_Checked_Interval_Policy : Rational_Interval_Info_Policy {
+  static const bool check_inexact=true;
+};
+using Exact_Checked_Interval_Info=Interval_Info_Bitset<unsigned,Exact_Checked_Interval_Policy>;
+template<typename I>bool conservative_range_fallback(Bounded_Integer_Type_Width width,
+                                                     Bounded_Integer_Type_Representation representation) {
+  I value(0);value.join_assign(3);I refinement(0);refinement.join_assign(7);
+  const std::string saved=record(refinement);
+  (void)value.wrap_assign(width,representation,refinement);
+  return value.OK()&&subset(bounded(0,3),axis(value))&&subset(axis(value),bounded(0,7))
+    &&record(refinement)==saved;
+}
+/*! @verifies PPL-SPEC-001042 */
+bool finite_range_and_checked_information() {
+  Bounded_Integer_Type_Width native_width=BITS_8;bool admitted=true;
+  switch(std::numeric_limits<unsigned int>::digits) {
+  case 8:native_width=BITS_8;break;
+  case 16:native_width=BITS_16;break;
+  case 32:native_width=BITS_32;break;
+  case 64:native_width=BITS_64;break;
+  case 128:native_width=BITS_128;break;
+  default:admitted=false;break;
+  }
+  for(auto representation:{UNSIGNED,SIGNED_2_COMPLEMENT}) {
+    if(admitted&&!conservative_range_fallback<Interval<int,Integer_Interval_Info>>(native_width,representation))return false;
+    if(!conservative_range_fallback<Interval<mpq_class,Exact_Checked_Interval_Info>>(BITS_8,representation))return false;
+  }
+  return true;
+}
+} // namespace
+BEGIN_MAIN
+  DO_TEST(all_width_residues);
+  DO_TEST(bounded_integer_images);
+  DO_TEST(floating_interval_profiles);
+  DO_TEST(admitted_aliases_and_shapes);
+  DO_TEST(box_overflow_and_guards);
+  DO_TEST(wide_limits_flags_and_validation);
+  DO_TEST(finite_range_and_checked_information);
+END_MAIN

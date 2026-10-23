@@ -26,6 +26,7 @@ namespace {
 
 // The half-space x >= y has an unbounded projection on both coordinates.
 // Its bounding box is the xy plane - the universal polyhedron.
+/*! @verifies PPL-SPEC-001049 */
 bool
 relational_halfspace_has_universe_coordinate_hull() {
   Variable x(0);
@@ -51,6 +52,7 @@ relational_halfspace_has_universe_coordinate_hull() {
 
 // A non-bounded closed polyhedron in 2D consisting of a wedge bounded
 // by y >= 0 and x >= y.
+/*! @verifies PPL-SPEC-001049 */
 bool
 nonnegative_wedge_implies_coordinate_lower_bounds() {
   Variable x(0);
@@ -79,6 +81,7 @@ nonnegative_wedge_implies_coordinate_lower_bounds() {
 }
 
 // A bounded non-rectangular closed polyhedron in 2D.
+/*! @verifies PPL-SPEC-001049 */
 bool
 bounded_polygon_implies_fractional_coordinate_bounds() {
   Variable x(0);
@@ -110,6 +113,7 @@ bounded_polygon_implies_fractional_coordinate_bounds() {
 }
 
 // An unbounded closed polyhedron in 4D but bounded in 2D.
+/*! @verifies PPL-SPEC-001049 */
 bool
 partially_bounded_polyhedron_preserves_free_axis() {
   Variable x(1);
@@ -144,6 +148,7 @@ partially_bounded_polyhedron_preserves_free_axis() {
 }
 
 // This is the universal, 2-dimensional closed polyhedron.
+/*! @verifies PPL-SPEC-001049 */
 bool
 convert_positive_dimensional_polyhedron_universe() {
   C_Polyhedron ph(2);
@@ -165,6 +170,7 @@ convert_positive_dimensional_polyhedron_universe() {
 }
 
 // A zero-dimensional closed polyhedron.
+/*! @verifies PPL-SPEC-001049 */
 bool
 convert_zero_dimensional_polyhedron_universe() {
   C_Polyhedron ph;
@@ -186,6 +192,7 @@ convert_zero_dimensional_polyhedron_universe() {
 }
 
 // An empty closed polyhedron in 2D.
+/*! @verifies PPL-SPEC-001049 */
 bool
 convert_empty_positive_dimensional_polyhedron() {
   C_Polyhedron ph(2, EMPTY);
@@ -207,6 +214,7 @@ convert_empty_positive_dimensional_polyhedron() {
 }
 
 // A bounded polyhedron that is a single point.
+/*! @verifies PPL-SPEC-001049 */
 bool
 convert_polyhedral_singleton() {
   Variable x(0);
@@ -235,6 +243,7 @@ convert_polyhedral_singleton() {
 }
 
 // A unit square closed polyhedron.
+/*! @verifies PPL-SPEC-001049 */
 bool
 convert_unit_square_polyhedron() {
   Variable x(0);
@@ -269,6 +278,7 @@ convert_unit_square_polyhedron() {
 }
 
 // A bounded rectangular closed polyhedron;
+/*! @verifies PPL-SPEC-001049 */
 bool
 convert_rectangle_after_generator_materialization() {
   Variable x(0);
@@ -302,6 +312,7 @@ convert_rectangle_after_generator_materialization() {
 }
 
 // A bounded polyhedron having redundant constraints.
+/*! @verifies PPL-SPEC-001049 */
 bool
 redundant_polyhedral_equalities_fix_singleton() {
   Variable x(0);
@@ -332,6 +343,7 @@ redundant_polyhedral_equalities_fix_singleton() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001049 */
 bool
 simplex_and_generator_conversions_agree_on_rational_bounds() {
   Variable A(0);
@@ -364,6 +376,7 @@ simplex_and_generator_conversions_agree_on_rational_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001049 */
 bool
 convert_one_dimensional_empty_polyhedron() {
   C_Polyhedron ph(1, EMPTY);
@@ -381,6 +394,7 @@ convert_one_dimensional_empty_polyhedron() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001049 */
 bool
 large_sparse_polyhedron_enclosures_preserve_literal_witnesses() {
   Variable X01(0);
@@ -579,6 +593,7 @@ check_affine_rectangle(int upper_u, bool generator_history,
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001049 */
 bool
 affine_rectangle_pending_constraints() {
   for (bool reversed : {false, true}) {
@@ -590,6 +605,7 @@ affine_rectangle_pending_constraints() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001049 */
 bool
 affine_rectangle_generator_histories() {
   for (bool reversed : {false, true}) {
@@ -601,6 +617,7 @@ affine_rectangle_generator_histories() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001049 */
 bool
 cyclic_propagation_enclosure() {
   const Variable A(0), B(1);
@@ -630,6 +647,7 @@ cyclic_propagation_enclosure() {
     && simplex.OK() && simplex == hull && exact.OK() && exact == hull;
 }
 
+/*! @verifies PPL-SPEC-001049 */
 bool
 cyclic_pending_contradiction() {
   const Variable A(0), B(1);
@@ -656,6 +674,7 @@ cyclic_pending_contradiction() {
 // A nonredundant third-coordinate facet seeds finite lower bounds without
 // changing the least A and B values. This lets a coupled propagation cycle
 // improve its bounds until the constructor's finite pass budget ends.
+/*! @verifies PPL-SPEC-001049 */
 bool
 cyclic_finite_seed_enclosure() {
   const Variable A(0), B(1), C(2);

@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Minimized rectilinear grid.
+/*! @verifies PPL-SPEC-001050 */
 bool
 rectangular_lattice_has_universe_coordinate_hull() {
   Variable A(0);
@@ -50,6 +51,7 @@ rectangular_lattice_has_universe_coordinate_hull() {
 }
 
 // Skew grid.
+/*! @verifies PPL-SPEC-001050 */
 bool
 skew_lattice_has_universe_coordinate_hull() {
   Variable A(0);
@@ -76,6 +78,7 @@ skew_lattice_has_universe_coordinate_hull() {
 }
 
 // Skew grid, with a divisor.
+/*! @verifies PPL-SPEC-001050 */
 bool
 fractional_skew_lattice_has_universe_coordinate_hull() {
   Variable A(0);
@@ -102,6 +105,7 @@ fractional_skew_lattice_has_universe_coordinate_hull() {
 }
 
 // Grid containing a line.
+/*! @verifies PPL-SPEC-001050 */
 bool
 grid_line_and_independent_period_free_all_coordinates() {
   Variable A(0);
@@ -129,6 +133,7 @@ grid_line_and_independent_period_free_all_coordinates() {
 }
 
 // Universe grid.
+/*! @verifies PPL-SPEC-001050 */
 bool
 convert_universe_grid() {
   Grid gr(3, UNIVERSE);
@@ -149,6 +154,7 @@ convert_universe_grid() {
 }
 
 // Grid which is a single point.
+/*! @verifies PPL-SPEC-001050 */
 bool
 roundtrip_fractional_grid_singleton() {
   Variable A(0);
@@ -191,6 +197,7 @@ roundtrip_fractional_grid_singleton() {
 }
 
 // Empty grid.
+/*! @verifies PPL-SPEC-001050 */
 bool
 roundtrip_empty_grid() {
   Grid gr1(3, EMPTY);
@@ -225,6 +232,7 @@ roundtrip_empty_grid() {
 }
 
 // A grid with redundant generators.
+/*! @verifies PPL-SPEC-001050 */
 bool
 redundant_grid_generators_preserve_fixed_axis() {
   Variable A(0);
@@ -254,6 +262,7 @@ redundant_grid_generators_preserve_fixed_axis() {
 }
 
 // A grid defined by congruences.
+/*! @verifies PPL-SPEC-001050 */
 bool
 grid_equalities_fix_axis_despite_proper_congruences() {
   Variable A(0);
@@ -282,6 +291,7 @@ grid_equalities_fix_axis_despite_proper_congruences() {
 }
 
 // Grid which is a single point.
+/*! @verifies PPL-SPEC-001050 */
 bool
 roundtrip_grid_singleton_with_integral_coordinate() {
   Variable A(0);
@@ -324,6 +334,7 @@ roundtrip_grid_singleton_with_integral_coordinate() {
 }
 
 // An empty grid defined by congruences.
+/*! @verifies PPL-SPEC-001050 */
 bool
 roundtrip_inconsistent_congruence_grid() {
   Variable A(0);
@@ -363,6 +374,7 @@ roundtrip_inconsistent_congruence_grid() {
 
 // Simple grid where all the points have the same value in one of the
 // dimensions (B).
+/*! @verifies PPL-SPEC-001050 */
 bool
 grid_parameters_leave_missing_axis_fixed() {
   Variable A(0);
@@ -395,6 +407,7 @@ grid_parameters_leave_missing_axis_fixed() {
 // Simple grid, with a divisor, such that the fractions for some
 // intervals (B and C) will be reduced before being assigned to the
 // intervals.
+/*! @verifies PPL-SPEC-001050 */
 bool
 reduce_fractional_fixed_coordinates_during_grid_conversion() {
   Variable A(0);
@@ -425,6 +438,7 @@ reduce_fractional_fixed_coordinates_during_grid_conversion() {
 }
 
 // Zero dimension empty grid.
+/*! @verifies PPL-SPEC-001050 */
 bool
 convert_zero_dimensional_empty_grid() {
   Grid gr(0, EMPTY);
@@ -445,6 +459,7 @@ convert_zero_dimensional_empty_grid() {
 }
 
 // Zero dimension universe grid.
+/*! @verifies PPL-SPEC-001050 */
 bool
 convert_zero_dimensional_grid_universe() {
   Grid gr(0, UNIVERSE);
@@ -465,6 +480,7 @@ convert_zero_dimensional_grid_universe() {
 }
 
 // Simple grid, with a divisor and 2 points.
+/*! @verifies PPL-SPEC-001050 */
 bool
 distinct_fractional_grid_points_span_unbounded_axis() {
   Variable A(0);
@@ -489,6 +505,7 @@ distinct_fractional_grid_points_span_unbounded_axis() {
 }
 
 
+/*! @verifies PPL-SPEC-001050 */
 bool
 box_of_grid_degenerate_states_preserves_ambient_dimension() {
   for (dimension_type dim : {0U, 1U, 4U}) {
@@ -503,6 +520,7 @@ box_of_grid_degenerate_states_preserves_ambient_dimension() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001050 */
 bool
 box_of_a_correlated_lattice_has_free_varying_coordinates() {
   const Variable A(0), B(1), C(2);
@@ -517,6 +535,7 @@ box_of_a_correlated_lattice_has_free_varying_coordinates() {
     && !box.constrains(A) && !box.constrains(B);
 }
 
+/*! @verifies PPL-SPEC-001050 */
 bool
 box_of_lattice_and_line_directions_retains_only_fixed_coordinates() {
   const Variable A(0), B(1), C(2), D(3);
@@ -533,6 +552,7 @@ box_of_lattice_and_line_directions_retains_only_fixed_coordinates() {
     && !box.constrains(A) && !box.constrains(B) && !box.constrains(C);
 }
 
+/*! @verifies PPL-SPEC-001050 */
 bool
 dyadic_singleton_grid_box_roundtrips_without_losing_coordinates() {
   const Variable A(0), B(1), C(2);

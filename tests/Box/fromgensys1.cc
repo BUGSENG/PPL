@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 empty_generator_system_constructs_empty_box() {
   Generator_System gs;
@@ -37,6 +38,7 @@ empty_generator_system_constructs_empty_box() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 reject_closure_points_without_included_point() {
   Variable V(10);
@@ -58,6 +60,7 @@ reject_closure_points_without_included_point() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 reject_rays_without_included_point() {
   Variable V(10);
@@ -79,6 +82,7 @@ reject_rays_without_included_point() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 derive_coordinate_bounds_from_points_and_ray() {
   Variable A(0);
@@ -107,6 +111,7 @@ derive_coordinate_bounds_from_points_and_ray() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 derive_bounding_box_from_polyhedral_generators() {
   Variable A(0);
@@ -141,6 +146,7 @@ derive_bounding_box_from_polyhedral_generators() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 preserve_open_bounds_from_nnc_generators() {
   Variable A(0);
@@ -168,6 +174,7 @@ preserve_open_bounds_from_nnc_generators() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 empty_and_zero_dimensional_generators_preserve_dimension() {
   // An empty system retains its ambient dimension.  In dimension zero,
@@ -188,6 +195,7 @@ empty_and_zero_dimensional_generators_preserve_dimension() {
   return box.space_dimension() == 0 && box.is_universe() && !box.is_empty();
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 fractional_singleton_preserves_coordinate_divisors() {
   Variable A(0);
@@ -203,6 +211,7 @@ fractional_singleton_preserves_coordinate_divisors() {
   return check_result(box, expected);
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 rational_point_hull_compares_unlike_divisors() {
   Variable A(0);
@@ -227,6 +236,7 @@ rational_point_hull_compares_unlike_divisors() {
   return check_result(box, expected);
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 closure_only_extrema_produce_open_endpoints() {
   // Only closure points attain these four extrema, hence all are open.
@@ -245,6 +255,7 @@ closure_only_extrema_produce_open_endpoints() {
   return check_result(box, expected);
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 included_point_witnesses_close_selected_endpoints() {
   // Each included endpoint has a point witness, even if a closure point
@@ -265,6 +276,7 @@ included_point_witnesses_close_selected_endpoints() {
   return check_result(box, expected);
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 redundant_closure_points_do_not_open_attained_endpoints() {
   // Redundant closure points cannot open an endpoint attained by a point.
@@ -285,6 +297,7 @@ redundant_closure_points_do_not_open_attained_endpoints() {
   return check_result(box, expected);
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 positive_ray_frees_only_increasing_coordinates() {
   Variable A(0);
@@ -304,6 +317,7 @@ positive_ray_frees_only_increasing_coordinates() {
   return check_result(box, expected);
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 negative_ray_frees_only_decreasing_coordinates() {
   Variable A(0);
@@ -323,6 +337,7 @@ negative_ray_frees_only_decreasing_coordinates() {
   return check_result(box, expected);
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 distinct_opposing_rays_free_shared_coordinates() {
   // Opposite coordinate signs in distinct rays free A and B in the box,
@@ -343,6 +358,7 @@ distinct_opposing_rays_free_shared_coordinates() {
   return check_result(box, expected);
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 line_frees_only_its_nonzero_coordinates() {
   Variable A(0);
@@ -362,6 +378,7 @@ line_frees_only_its_nonzero_coordinates() {
   return check_result(box, expected);
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 mixed_generators_preserve_open_and_fixed_endpoints() {
   Variable A(0);
@@ -383,6 +400,7 @@ mixed_generators_preserve_open_and_fixed_endpoints() {
   return check_result(box, expected);
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 sparse_directions_preserve_zero_coordinates() {
   // Sparse directions leave their zero coordinates untouched.
@@ -412,6 +430,7 @@ sparse_directions_preserve_zero_coordinates() {
   return check_result(box, expected);
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 reject_pointless_lines_and_mixed_directions() {
   Variable A(0);
@@ -442,6 +461,7 @@ reject_pointless_lines_and_mixed_directions() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 different_points_can_attain_different_coordinate_endpoints() {
   // The endpoints can be attained by different points: their joint
@@ -463,6 +483,7 @@ different_points_can_attain_different_coordinate_endpoints() {
 }
 
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 box_generator_endpoints_match_interval_topology() {
   const Variable A(0), B(1);
@@ -483,6 +504,7 @@ box_generator_endpoints_match_interval_topology() {
   return box.OK() && NNC_Polyhedron(box) == literal;
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 box_generator_rays_and_lines_have_literal_one_sided_bounds() {
   const Variable A(0), B(1), C(2), D(3);
@@ -507,6 +529,7 @@ box_generator_rays_and_lines_have_literal_one_sided_bounds() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 box_rejects_nonpoint_systems_then_accepts_the_repaired_generators() {
   const Variable A(0), B(1);
@@ -538,6 +561,7 @@ box_rejects_nonpoint_systems_then_accepts_the_repaired_generators() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001046 */
 bool
 box_of_separated_points_is_the_coordinate_product_not_the_segment() {
   const Variable A(0), B(1), C(2), D(3);

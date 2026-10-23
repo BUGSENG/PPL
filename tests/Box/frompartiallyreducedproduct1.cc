@@ -27,6 +27,7 @@ typedef Domain_Product<C_Polyhedron, Grid>::Direct_Product DProduct;
 typedef Domain_Product<C_Polyhedron, Grid>::Smash_Product SProduct;
 typedef Domain_Product<C_Polyhedron, Grid>::Constraints_Product CProduct;
 
+/*! @verifies PPL-SPEC-001051 */
 bool
 direct_product_conversion_keeps_componentwise_bounds() {
   Variable A(0);
@@ -53,6 +54,7 @@ direct_product_conversion_keeps_componentwise_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001051 */
 bool
 refining_direct_product_enclosure_preserves_bounds() {
   Variable A(0);
@@ -81,6 +83,7 @@ refining_direct_product_enclosure_preserves_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001051 */
 bool
 smash_product_conversion_preserves_empty_interval_component() {
   Variable A(0);
@@ -102,6 +105,7 @@ smash_product_conversion_preserves_empty_interval_component() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001051 */
 bool
 constraint_product_detects_inconsistent_singleton_residue() {
   Variable A(0);

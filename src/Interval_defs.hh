@@ -499,6 +499,9 @@ public:
     }
   }
 
+  /*! \brief Wraps integer images within the supplied refinement.
+    @satisfies PPL-SPEC-001042
+  */
   template <typename From>
   typename Enable_If<Is_Singleton<From>::value || Is_Interval<From>::value, I_Result>::type
   wrap_assign(Bounded_Integer_Type_Width w,

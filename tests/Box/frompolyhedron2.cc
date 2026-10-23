@@ -25,6 +25,7 @@ namespace {
 
 // An unbounded NNC polyhedron in 4D but bounded in 2D
 // with strict inequality and closure points at the lower bound.
+/*! @verifies PPL-SPEC-001049 */
 bool
 strict_relational_halfspace_opens_derived_bounds() {
   Variable x(1);
@@ -61,6 +62,7 @@ strict_relational_halfspace_opens_derived_bounds() {
 
 // A bounded NNC polyhedron with strict inequalities
 // causing upper and lower bounds of the box to be open.
+/*! @verifies PPL-SPEC-001049 */
 bool
 strict_upper_bound_opens_derived_opposite_endpoint() {
   Variable x(0);
@@ -93,6 +95,7 @@ strict_upper_bound_opens_derived_opposite_endpoint() {
 }
 
 // An empty polyhedron in 2D defined using strict constraints.
+/*! @verifies PPL-SPEC-001049 */
 bool
 contradictory_strict_polyhedron_converts_to_empty_box() {
   Variable x(0);
@@ -146,6 +149,7 @@ check_strict_simplex_enclosure(const NNC_Polyhedron& source,
     && represented.contains(source);
 }
 
+/*! @verifies PPL-SPEC-001049 */
 bool
 simplex_open_affine_segment() {
   const Variable A(0), B(1);
@@ -164,6 +168,7 @@ simplex_open_affine_segment() {
   return check_strict_simplex_enclosure<TBox>(source, closure, hull);
 }
 
+/*! @verifies PPL-SPEC-001049 */
 bool
 simplex_strict_triangle() {
   const Variable A(0), B(1);
@@ -183,6 +188,7 @@ simplex_strict_triangle() {
   return check_strict_simplex_enclosure<TBox>(source, closure, hull);
 }
 
+/*! @verifies PPL-SPEC-001049 */
 bool
 simplex_mixed_open_parallelogram() {
   const Variable A(0), B(1);
@@ -204,6 +210,7 @@ simplex_mixed_open_parallelogram() {
   return check_strict_simplex_enclosure<TBox>(source, closure, hull);
 }
 
+/*! @verifies PPL-SPEC-001049 */
 bool
 simplex_dyadic_reflected_equality() {
   const Variable A(0), B(1);
@@ -222,6 +229,7 @@ simplex_dyadic_reflected_equality() {
   return check_strict_simplex_enclosure<TBox>(source, closure, hull);
 }
 
+/*! @verifies PPL-SPEC-001049 */
 bool
 simplex_lineality_and_unused_frame() {
   const Variable A(0), B(1), C(2), D(3);
@@ -243,6 +251,7 @@ simplex_lineality_and_unused_frame() {
   return check_strict_simplex_enclosure<TBox>(source, closure, hull);
 }
 
+/*! @verifies PPL-SPEC-001049 */
 bool
 simplex_strict_cut_with_opposing_ray() {
   const Variable A(0), B(1), C(2);
@@ -263,6 +272,7 @@ simplex_strict_cut_with_opposing_ray() {
   return check_strict_simplex_enclosure<TBox>(source, closure, hull);
 }
 
+/*! @verifies PPL-SPEC-001049 */
 bool
 simplex_strict_facet_with_attained_coordinate_extrema() {
   const Variable A(0), B(1);
@@ -284,6 +294,7 @@ simplex_strict_facet_with_attained_coordinate_extrema() {
   return check_strict_simplex_enclosure<TBox>(source, closure, hull);
 }
 
+/*! @verifies PPL-SPEC-001049 */
 bool
 simplex_pending_closed_contradiction_with_strict_frame() {
   const Variable A(0), B(1);
