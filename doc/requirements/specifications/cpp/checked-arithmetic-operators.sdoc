@@ -1,0 +1,444 @@
+[DOCUMENT]
+TITLE: C++ checked scalar arithmetic operators and result policies
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000903
+TITLE: Same-storage checked compound arithmetic
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Let ``N`` be ``Checked_Number<T, Policy>``, where ``T`` is one of the eleven
+native integer types, ``mpz_class``, ``mpq_class`` or a configured supported
+native floating format. The entry destination and right operand shall be
+finite admitted values. For a raw ``T`` right operand or a
+``Checked_Number<T, Other_Policy>`` right operand, the compound operators
+``+=``, ``-=``, ``*=``, ``/=`` and ``%=`` shall apply, respectively,
+``add_assign_r``, ``sub_assign_r``, ``mul_assign_r``, ``div_assign_r`` and
+``rem_assign_r`` to the destination and the right operand's entry values.
+
+The supplied direction shall be ``Policy::ROUND_DEFAULT_OPERATOR``.
+The resulting numerical ``Result`` shall be delivered exactly once to
+``Policy::handle_result``, after the numerical operation. These
+same-storage forms shall require no constructor default and shall perform
+no numerical conversion of the right operand. A distinct checked source's
+policy handler and defaults shall not be consulted. If the destination
+handler returns, each operator shall return a reference to the destination.
+
+Numerical values, result classes/relations, range outcomes and the
+corresponding domain, resource, alias and rounding prerequisites shall
+follow the underlying scalar operations:
+
+- Native integers: [LINK: PPL-SPEC-000831], [LINK: PPL-SPEC-000832],
+  [LINK: PPL-SPEC-000833] and [LINK: PPL-SPEC-000834].
+- Unbounded integers: [LINK: PPL-SPEC-000511], [LINK: PPL-SPEC-000513]
+  and [LINK: PPL-SPEC-000514].
+- Canonical rationals: [LINK: PPL-SPEC-000093] and
+  [LINK: PPL-SPEC-000095].
+- Native floating values: [LINK: PPL-SPEC-000481],
+  [LINK: PPL-SPEC-000482], [LINK: PPL-SPEC-000483],
+  [LINK: PPL-SPEC-000484] and [LINK: PPL-SPEC-000507].
+
+In particular, division/remainder shall require a nonzero divisor;
+unchecked bounded use and exactness requests shall meet their stated
+representability conditions. The direction selected by the policy shall
+be admitted for the operation. Native floating directed/strict arithmetic
+shall satisfy its upward hardware-direction/backend-setup prerequisite.
+Shared rational remainder temporaries shall satisfy their synchronization
+condition. No coefficient-constant initialization shall be required by the wrapper.
+
+The right operand may share destination storage, including through its raw
+reference, and each mathematical occurrence shall use its entry value.
+A distinct source shall remain unchanged. A handler exception shall
+propagate, leaving the destination live and reusable; its old payload need
+not be retained. Handler acceptance of an unsupported numerical outcome
+shall not promise a represented answer; an unspecified payload shall not
+be inspected before valid reuse. Object lifetime and access overlapping
+mutation shall follow [LINK: PPL-SPEC-000556]. Hardware direction and
+exception-status effects shall follow the underlying numerical operation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of an admitted
+``Parma_Polyhedra_Library::Checked_Number<T, Policy>``:
+
+.. code-block:: cpp
+
+   Checked_Number& operator+=(const T& y);
+   template <typename Other_Policy>
+   Checked_Number& operator+=(const Checked_Number<T, Other_Policy>& y);
+   Checked_Number& operator-=(const T& y);
+   template <typename Other_Policy>
+   Checked_Number& operator-=(const Checked_Number<T, Other_Policy>& y);
+   Checked_Number& operator*=(const T& y);
+   template <typename Other_Policy>
+   Checked_Number& operator*=(const Checked_Number<T, Other_Policy>& y);
+   Checked_Number& operator/=(const T& y);
+   template <typename Other_Policy>
+   Checked_Number& operator/=(const Checked_Number<T, Other_Policy>& y);
+   Checked_Number& operator%=(const T& y);
+   template <typename Other_Policy>
+   Checked_Number& operator%=(const Checked_Number<T, Other_Policy>& y);
+<<<
+RATIONALE: >>>
+Same-storage compound arithmetic needs an operator rounding choice and one
+result decision, without an unrelated source-construction policy decision.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check all five operations across scalar families, raw/same-policy/other-policy
+sources, self/raw aliases and destination reference identity. Use independent
+literal numerical outcomes, recording/throwing handlers and policies without
+constructor defaults or implicit conversion capability. Check exactly one
+operator result, selected directions, range outcomes, source preservation
+and reusable destinations after handler exceptions under valid numerical
+and hardware prerequisites.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/checkedarithmeticoperatorsspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000904
+TITLE: Same-policy checked binary arithmetic values
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For two finite ``N = Checked_Number<T, Policy>`` operands admitted by
+[LINK: PPL-SPEC-000903], binary ``+``, ``-``, ``*``, ``/`` and ``%`` shall
+produce a new ``N`` with the result of their corresponding numerical
+operation on the two entry values, in the written operand order. Both
+operands may be the same object and shall remain unchanged. The result
+shall own storage independent of both operands.
+
+The arithmetic direction shall be ``Policy::ROUND_DEFAULT_OPERATOR`` and
+its numerical ``Result`` shall be delivered exactly once to
+``Policy::handle_result``. No constructor rounding default or conversion
+handler call shall be required merely to form or return the result.
+Elision or copying on return shall not change the numerical-handler count.
+If the handler throws, its exception shall propagate and no result object
+shall be delivered; the source operands shall remain unchanged.
+
+Numerical outcome meanings, admissibility, hardware/resource prerequisites
+and accepted unsupported-result reuse shall follow
+[LINK: PPL-SPEC-000903]. Available resources shall suffice for the result
+object and underlying operation. The returned object shall be live,
+assignable and destructible.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; related function templates in
+``Parma_Polyhedra_Library`` for admitted ``T`` and ``Policy``:
+
+.. code-block:: cpp
+
+   template <typename T, typename Policy>
+   Checked_Number<T, Policy> operator+(
+       const Checked_Number<T, Policy>& x,
+       const Checked_Number<T, Policy>& y);
+   template <typename T, typename Policy>
+   Checked_Number<T, Policy> operator-(
+       const Checked_Number<T, Policy>& x,
+       const Checked_Number<T, Policy>& y);
+   template <typename T, typename Policy>
+   Checked_Number<T, Policy> operator*(
+       const Checked_Number<T, Policy>& x,
+       const Checked_Number<T, Policy>& y);
+   template <typename T, typename Policy>
+   Checked_Number<T, Policy> operator/(
+       const Checked_Number<T, Policy>& x,
+       const Checked_Number<T, Policy>& y);
+   template <typename T, typename Policy>
+   Checked_Number<T, Policy> operator%(
+       const Checked_Number<T, Policy>& x,
+       const Checked_Number<T, Policy>& y);
+<<<
+RATIONALE: >>>
+Returning an owned arithmetic value does not require reconverting an
+already selected scalar representation or consulting a constructor default.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check the exact checked result type, all five operations, identical source
+objects, preserved sources and independent later result mutation. Use a
+policy without constructor defaults and record one arithmetic-handler call,
+including with return-copy elision disabled. Check throwing-handler cleanup
+and unchanged source operands under admitted scalar/hardware conditions.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/checkedarithmeticoperatorsspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000905
+TITLE: Mixed operand conversion before checked arithmetic
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a checked ``N = Checked_Number<T, Policy>`` operand, a raw native
+operand of scalar type ``S`` shall first be converted into an ``N`` using
+``Policy::ROUND_DEFAULT_CONSTRUCTOR``. The native families here shall be
+the PPL ``Is_Native`` scalar families in [LINK: PPL-SPEC-000903], with
+configured availability for floating formats. Binary ``+``, ``-``, ``*``,
+``/`` and ``%`` shall then apply their numerical operation using
+``Policy::ROUND_DEFAULT_OPERATOR``, preserving the written operand order.
+The result type shall be ``N``. This conversion shall occur even when
+``S`` and ``T`` are the same type.
+
+A compound operator on ``N`` with a raw or checked right operand of a
+different underlying scalar type ``S`` shall likewise first construct an
+``N`` temporary from the right operand using the constructor default,
+then operate on the destination's entry value and that converted value
+using the operator default. The returned reference shall identify the
+destination. Same-storage direct compound forms shall retain
+[LINK: PPL-SPEC-000903].
+
+The constructor-conversion ``Result`` shall be delivered first to
+``Policy::handle_result``. If the handler returns, the arithmetic
+``Result`` shall then be delivered once to that handler. Each completed
+stage shall contribute one call, in that order. The conversion and
+arithmetic may use different directions and classifications. Neither stage
+shall dispatch a checked source's own policy handler. The source and
+conversion prerequisites of [LINK: PPL-SPEC-000557] shall apply. If the
+conversion handler returns, its converted value shall be finite and meet
+the chosen arithmetic's operand preconditions; unsupported conversion
+payloads shall not be admitted as further numerical operands.
+
+A conversion-handler exception shall stop before arithmetic. A compound
+destination shall then retain its entry value. An arithmetic-handler
+exception may follow destination mutation, with the live/reusable guarantee
+of [LINK: PPL-SPEC-000903]. Free binary operators shall preserve their
+original source operands in either case. Numerical answers shall describe
+the converted operand, rather than presume exact preservation of an
+inexactly converted source. Underlying result semantics, lifetime,
+resources, rounding/backend setup and synchronization prerequisites shall
+follow [LINK: PPL-SPEC-000903].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective related function declarations in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   template <typename S, typename T, typename Policy>
+   typename Enable_If<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>::type
+   operator+(const S& x, const Checked_Number<T, Policy>& y);
+
+   template <typename T, typename Policy, typename S>
+   typename Enable_If<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>::type
+   operator+(const Checked_Number<T, Policy>& x, const S& y);
+
+   template <typename S, typename T, typename Policy>
+   typename Enable_If<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>::type
+   operator-(const S& x, const Checked_Number<T, Policy>& y);
+
+   template <typename T, typename Policy, typename S>
+   typename Enable_If<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>::type
+   operator-(const Checked_Number<T, Policy>& x, const S& y);
+
+   template <typename S, typename T, typename Policy>
+   typename Enable_If<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>::type
+   operator*(const S& x, const Checked_Number<T, Policy>& y);
+
+   template <typename T, typename Policy, typename S>
+   typename Enable_If<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>::type
+   operator*(const Checked_Number<T, Policy>& x, const S& y);
+
+   template <typename S, typename T, typename Policy>
+   typename Enable_If<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>::type
+   operator/(const S& x, const Checked_Number<T, Policy>& y);
+
+   template <typename T, typename Policy, typename S>
+   typename Enable_If<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>::type
+   operator/(const Checked_Number<T, Policy>& x, const S& y);
+
+   template <typename S, typename T, typename Policy>
+   typename Enable_If<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>::type
+   operator%(const S& x, const Checked_Number<T, Policy>& y);
+
+   template <typename T, typename Policy, typename S>
+   typename Enable_If<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>::type
+   operator%(const Checked_Number<T, Policy>& x, const S& y);
+
+Within ``Checked_Number<T, Policy>``, the different-storage compound
+instantiations shall use:
+
+.. code-block:: cpp
+
+   template <typename From>
+   typename Enable_If<Is_Native_Or_Checked<From>::value,
+                      Checked_Number<T, Policy>&>::type
+   operator+=(const From& y);
+   template <typename From>
+   typename Enable_If<Is_Native_Or_Checked<From>::value,
+                      Checked_Number<T, Policy>&>::type
+   operator-=(const From& y);
+   template <typename From>
+   typename Enable_If<Is_Native_Or_Checked<From>::value,
+                      Checked_Number<T, Policy>&>::type
+   operator*=(const From& y);
+   template <typename From>
+   typename Enable_If<Is_Native_Or_Checked<From>::value,
+                      Checked_Number<T, Policy>&>::type
+   operator/=(const From& y);
+   template <typename From>
+   typename Enable_If<Is_Native_Or_Checked<From>::value,
+                      Checked_Number<T, Policy>&>::type
+   operator%=(const From& y);
+<<<
+RATIONALE: >>>
+Mixed convenience arithmetic first chooses a destination representation.
+Its conversion rounding and result decision can affect the later expression,
+so they must be distinguished from the arithmetic rounding and decision.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use exactly representable and fractional native/GMP/checked sources with
+opposite constructor/operator directions. Check both free-operator operand
+orders, same-type raw operands, different-storage compound operands,
+conversion-then-arithmetic callback sequences and literal converted-value
+answers. Throw independently at the first and second stages and check
+source preservation, compound entry preservation before arithmetic and
+reuse after arithmetic-handler rejection. Require the actual checked
+return/reference types and no source-policy handler/default dependency.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/checkedarithmeticoperatorsspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000906
+TITLE: Checked unary signs and prefix increment or decrement
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For finite ``N = Checked_Number<T, Policy>`` values admitted by
+[LINK: PPL-SPEC-000903], unary ``+`` shall return an independent copy with
+the same value, including a native floating zero's sign. It shall consult
+no rounding default and invoke no policy handler.
+
+Unary ``-`` shall return a new ``N`` whose value and numerical outcome
+follow ``neg_assign_r`` with ``Policy::ROUND_DEFAULT_OPERATOR``. Its source
+shall remain unchanged. Native integer, unbounded integer, rational and
+native floating meanings shall follow [LINK: PPL-SPEC-000836],
+[LINK: PPL-SPEC-000511], [LINK: PPL-SPEC-000094] and
+[LINK: PPL-SPEC-000326], respectively.
+
+Prefix ``++`` and ``--`` shall apply ``add_assign_r`` or ``sub_assign_r``
+to the destination's entry value and mathematical one, using the operator
+default. After handler acceptance they shall return a reference to the
+modified destination. Unary minus and each prefix operation shall deliver
+its numerical ``Result`` exactly once to ``Policy::handle_result`` and
+shall require no constructor default or extra conversion-handler call.
+
+Domain/range, admitted directions, synchronization, resources and numerical
+backend/rounding prerequisites shall follow the corresponding operation
+and [LINK: PPL-SPEC-000903]. A handler exception shall propagate; prefix
+destinations shall remain live and reusable without a rollback promise.
+Unary result ownership and throwing-handler source preservation shall
+follow [LINK: PPL-SPEC-000904].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; related function templates in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   template <typename T, typename Policy>
+   Checked_Number<T, Policy> operator+(
+       const Checked_Number<T, Policy>& x);
+
+   template <typename T, typename Policy>
+   Checked_Number<T, Policy> operator-(
+       const Checked_Number<T, Policy>& x);
+
+Members of ``Checked_Number<T, Policy>``:
+
+.. code-block:: cpp
+
+   Checked_Number& operator++();
+   Checked_Number& operator--();
+<<<
+RATIONALE: >>>
+Copying a unary positive value has different policy needs from numerical
+negation or mutation by one. Prefix updates can report their arithmetic
+outcome without constructing a converted return value.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact result/reference types, unary-copy independence and absence of
+handler/default requirements. For unary minus and prefix updates, record
+one operator result with no constructor default, check zero/sign/range and
+native floating signed zero, source preservation and returned destination
+identity. Throw at each arithmetic-handler boundary and verify the relevant
+source/live-destination guarantees under admitted hardware conditions.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/checkedarithmeticoperatorsspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

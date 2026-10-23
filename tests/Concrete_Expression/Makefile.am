@@ -58,7 +58,6 @@ affineformcontracts1 \
 floatingcontracts1 \
 legacyarithmetic1 \
 ibmroundoff1 \
-linearform1 \
 linearize \
 digitalfilters1 \
 bdshape1 \
@@ -164,8 +163,6 @@ bdshape1_SOURCES = bdshape1.cc
 bdshape2_SOURCES = bdshape2.cc
 
 digitalfilters1_SOURCES = digitalfilters1.cc
-
-linearform1_SOURCES = linearform1.cc
 
 linearize_SOURCES = linearize.cc
 

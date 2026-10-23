@@ -20,6 +20,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 namespace {
+/*! @verifies PPL-SPEC-000931
+    @verifies PPL-SPEC-000925 */
 bool
 scalar_subtraction_owns_result() {
   using Form = Linear_Form<rt_r_oc>;
@@ -38,6 +40,7 @@ scalar_subtraction_owns_result() {
          c.upper() == 4 && difference.coefficient(A).lower() == 1 &&
          difference.coefficient(A).upper() == 1;
 }
+/*! @verifies PPL-SPEC-000931 */
 bool
 borrowed_constant_survives_independent_result() {
   using Form = Linear_Form<rt_r_oc>;

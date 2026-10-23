@@ -348,7 +348,7 @@ numberinput1_SOURCES = numberinput1.cc
 numberinput1_LDADD = $(float1_LDADD)
 linearexpressionalias1_SOURCES = linearexpressionalias1.cc
 linearexpressionalias1_LDADD = $(float1_LDADD)
-linearformstorage1_SOURCES = linearformstorage1.cc
+linearformstorage1_SOURCES = linearformstorage1.cc inactiveboundcodec.hh
 linearformstorage1_LDADD = $(float1_LDADD)
 swi_coefficient_conversion1_SOURCES = swi_coefficient_conversion1.cc
 swi_coefficient_conversion1_LDADD = $(float1_LDADD)
@@ -379,7 +379,8 @@ Random_Number_Generator_types.hh
 EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
   $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc coefficient3.cc \
   linearexpressionpublic1.cc constraintpublic1.cc congruencepublic1.cc \
-  generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc thresholdwatcherpublic1.cc watchdogpublic1.cc
+  generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc thresholdwatcherpublic1.cc watchdogpublic1.cc \
+  linearformpublic1.cc boxpublic1.cc
 
 if BUILD_CXX_INTERFACE
 
@@ -403,7 +404,8 @@ installcheck-local:
 	    linearexpression linearexpression-manual constraint constraint-manual \
 	    congruence congruence-manual generator generator-manual \
 	    gridgenerator gridgenerator-manual numeric numeric-manual \
-	    thresholdwatcher thresholdwatcher-manual watchdog watchdog-manual; do \
+	    thresholdwatcher thresholdwatcher-manual watchdog watchdog-manual \
+	    linearform linearform-manual box box-manual; do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
@@ -431,6 +433,12 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    watchdog) ppl_client_source=watchdogpublic1.cc ;; \
 	    watchdog-manual) ppl_client_source=watchdogpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    linearform) ppl_client_source=linearformpublic1.cc ;; \
+	    linearform-manual) ppl_client_source=linearformpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    box) ppl_client_source=boxpublic1.cc ;; \
+	    box-manual) ppl_client_source=boxpublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    coordinates) ppl_client_source=coordinates1.cc ;; \
 	    coordinates-manual) ppl_client_source=coordinates1.cc; \
@@ -484,7 +492,9 @@ CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
   gridgenerator-installed$(EXEEXT) gridgenerator-manual-installed$(EXEEXT) \
   numeric-installed$(EXEEXT) numeric-manual-installed$(EXEEXT) \
   thresholdwatcher-installed$(EXEEXT) thresholdwatcher-manual-installed$(EXEEXT) \
-  watchdog-installed$(EXEEXT) watchdog-manual-installed$(EXEEXT)
+  watchdog-installed$(EXEEXT) watchdog-manual-installed$(EXEEXT) \
+  linearform-installed$(EXEEXT) linearform-manual-installed$(EXEEXT) \
+  box-installed$(EXEEXT) box-manual-installed$(EXEEXT)
 
 MOSTLYCLEANFILES = variable2.dat densematrix1.dat linearsystem1.dat
 
@@ -908,3 +918,19 @@ intervaltextspec1_SOURCES = intervaltextspec1.cc
 intervaltextspec1_LDADD = $(fpu1_LDADD)
 intervalarithmeticspec1_SOURCES = intervalarithmeticspec1.cc
 intervalarithmeticspec1_LDADD = $(fpu1_LDADD)
+
+TESTS += checkedarithmeticoperatorsspec1 linearformspec1 linearformlegacy1 \
+  intervalcodecspec1 boxvaluesspec1
+check_PROGRAMS += checkedarithmeticoperatorsspec1 linearformspec1 linearformlegacy1 \
+  intervalcodecspec1 boxvaluesspec1
+checkedarithmeticoperatorsspec1_SOURCES = checkedarithmeticoperatorsspec1.cc
+checkedarithmeticoperatorsspec1_LDADD = $(fpu1_LDADD)
+linearformspec1_SOURCES = linearformspec1.cc throw_on_allocation.hh
+linearformspec1_LDADD = $(float1_LDADD)
+linearformlegacy1_SOURCES = linearformlegacy1.cc \
+  Concrete_Expression/C_Expr_defs.hh Concrete_Expression/C_Expr_inlines.hh
+linearformlegacy1_LDADD = $(float1_LDADD)
+intervalcodecspec1_SOURCES = intervalcodecspec1.cc inactiveboundcodec.hh
+intervalcodecspec1_LDADD = $(float1_LDADD)
+boxvaluesspec1_SOURCES = boxvaluesspec1.cc
+boxvaluesspec1_LDADD = $(fpu1_LDADD)

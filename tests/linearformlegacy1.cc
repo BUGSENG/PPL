@@ -19,8 +19,23 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
+#include "ppl-config.h"
+#ifndef ANALYZER_FP_FORMAT
+#if PPL_SUPPORTED_FLOAT
+#define ANALYZER_FP_FORMAT float
+#define ANALYZED_FP_FORMAT IEEE754_SINGLE
+#elif PPL_SUPPORTED_DOUBLE
+#define ANALYZER_FP_FORMAT double
+#define ANALYZED_FP_FORMAT IEEE754_DOUBLE
+#elif PPL_SUPPORTED_LONG_DOUBLE
+#define ANALYZER_FP_FORMAT long_double
+#define ANALYZED_FP_FORMAT IEEE754_QUAD
+#endif
+#endif
+
+#ifdef ANALYZER_FP_FORMAT
 #include "ppl_test.hh"
-#include "C_Expr_defs.hh"
+#include "Concrete_Expression/C_Expr_defs.hh"
 #include <cmath>
 #include <initializer_list>
 #include <set>
@@ -33,6 +48,7 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 // Test operator-=(FP_Linear_Form& f1, const FP_Linear_Form& f2):
 // in this case the dimension of f2 is strictly greater than
 // the dimension of f1.
+/*! @verifies PPL-SPEC-000929 */
 bool
 subtract_higher_dimensional_linear_form() {
   Variable A(0);
@@ -55,6 +71,8 @@ subtract_higher_dimensional_linear_form() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000928
+    @verifies PPL-SPEC-000930 */
 bool
 variable_and_linear_form_addition_overloads_agree() {
   Variable A(15);
@@ -88,6 +106,8 @@ variable_and_linear_form_addition_overloads_agree() {
   return ok1 && ok2;
 }
 
+/*! @verifies PPL-SPEC-000929
+    @verifies PPL-SPEC-000930 */
 bool
 variable_and_linear_form_subtraction_overloads_agree() {
   Variable A(15);
@@ -129,6 +149,7 @@ variable_and_linear_form_subtraction_overloads_agree() {
 // Test operator+=(FP_Linear_Form& f1, const FP_Linear_Form& f2):
 // in this case the dimension of f2 is strictly greater than
 // the dimension of f1.
+/*! @verifies PPL-SPEC-000928 */
 bool
 add_higher_dimensional_linear_form() {
   Variable A(0);
@@ -151,6 +172,8 @@ add_higher_dimensional_linear_form() {
 // Test operator+=(FP_Linear_Form& f, Variable v):
 // in this case the dimension of v is strictly greater than
 // the dimension of f.
+/*! @verifies PPL-SPEC-000930
+    @verifies PPL-SPEC-000932 */
 bool
 add_variable_to_fractionally_scaled_linear_form() {
   Variable A(0);
@@ -173,6 +196,10 @@ add_variable_to_fractionally_scaled_linear_form() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000923
+    @verifies PPL-SPEC-000924
+    @verifies PPL-SPEC-000928
+    @verifies PPL-SPEC-000932 */
 bool
 construct_sparse_high_index_linear_combination() {
   Variable A(0);
@@ -196,6 +223,8 @@ construct_sparse_high_index_linear_combination() {
 }
 
 // Tests operator==(const Linear_Form<C>& x, const Linear_Form<C>& y).
+/*! @verifies PPL-SPEC-000931
+    @verifies PPL-SPEC-000934 */
 bool
 unequal_linear_forms_remain_distinct_after_constant_addition() {
   Variable A(0);
@@ -223,6 +252,9 @@ unequal_linear_forms_remain_distinct_after_constant_addition() {
 
 
 // Tests overflows of space dimension.
+/*! @verifies PPL-SPEC-000923
+    @verifies PPL-SPEC-000926
+    @verifies PPL-SPEC-000930 */
 bool
 reject_linear_form_dimension_overflow() {
   FP_Linear_Form f;
@@ -295,6 +327,7 @@ reject_linear_form_dimension_overflow() {
   return ok1 && ok2 && ok3 && ok4 && ok5 && ok6;
 }
 
+/*! @verifies PPL-SPEC-000936 */
 bool
 finite_linear_form_overflow_detection() {
   Variable A(0);
@@ -309,6 +342,9 @@ finite_linear_form_overflow_detection() {
   return ok1 && ok2 && ok3;
 }
 
+/*! @verifies PPL-SPEC-000926
+    @verifies PPL-SPEC-000928
+    @verifies PPL-SPEC-000929 */
 bool
 canceled_coefficients_preserve_declared_space_dimension() {
   Variable x5(5);
@@ -367,18 +403,21 @@ format_error_bounds(Floating_Point_Format format, int exponent) {
     && literal_coefficient(result.inhomogeneous_term(), -4*unit, 4*unit);
 }
 
+/*! @verifies PPL-SPEC-000941 */
 bool
 half_relative_error_bounds() {
   // Binary16 has 11 significant bits, hence relative error at most 2^-10.
   return format_error_bounds(IEEE754_HALF, -10);
 }
 
+/*! @verifies PPL-SPEC-000941 */
 bool
 ibm_relative_error_bounds() {
   // A six-digit hexadecimal significand has the worst relative unit 16^-5.
   return format_error_bounds(IBM_SINGLE, -20);
 }
 
+/*! @verifies PPL-SPEC-000941 */
 bool
 extended_relative_error_bounds() {
   // The Intel extended significand has 64 bits, hence relative unit 2^-63.
@@ -414,6 +453,7 @@ public:
   }
 };
 
+/*! @verifies PPL-SPEC-000940 */
 bool
 intervalize_signed_endpoints() {
   using Boundary = FP_Interval::boundary_type;
@@ -434,6 +474,7 @@ intervalize_signed_endpoints() {
     && literal_coefficient(result, Boundary(-10), Boundary(-2));
 }
 
+/*! @verifies PPL-SPEC-000940 */
 bool
 intervalize_uncertain_coefficients() {
   using Boundary = FP_Interval::boundary_type;
@@ -456,6 +497,7 @@ intervalize_uncertain_coefficients() {
     && literal_coefficient(result, Boundary(-19), Boundary(5));
 }
 
+/*! @verifies PPL-SPEC-000940 */
 bool
 intervalize_unavailable_coordinates() {
   const Variable A(0);
@@ -477,6 +519,7 @@ intervalize_unavailable_coordinates() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000933 */
 bool
 coefficientwise_signed_division() {
   using Boundary = FP_Interval::boundary_type;
@@ -503,6 +546,7 @@ coefficientwise_signed_division() {
                            Boundary(-0.5));
 }
 
+/*! @verifies PPL-SPEC-000934 */
 bool
 zero_tail_equality_histories() {
   const Variable A(0);
@@ -547,3 +591,7 @@ BEGIN_MAIN
   DO_TEST(coefficientwise_signed_division);
   DO_TEST(zero_tail_equality_histories);
 END_MAIN
+
+#else
+int main(){return 77;}
+#endif

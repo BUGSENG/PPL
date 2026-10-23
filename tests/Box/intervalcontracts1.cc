@@ -276,6 +276,9 @@ bool intersection_status_matches_actual_rounded_result() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000951
+    @verifies PPL-SPEC-000958
+    @verifies PPL-SPEC-000959 */
 bool box_mutations_preserve_lazy_emptiness_cache() {
   const Variable A(0), B(1);
   Rational_Box box(2);
@@ -302,6 +305,8 @@ bool box_mutations_preserve_lazy_emptiness_cache() {
   return !known_empty_status(lazy, true) && lazy.is_empty();
 }
 
+/*! @verifies PPL-SPEC-000951
+    @verifies PPL-SPEC-000952 */
 bool box_construction_respects_custom_per_element_info() {
   const Variable A(0), B(1);
   for (unsigned dimension : {0U, 1U, 3U, 32U}) {

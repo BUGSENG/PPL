@@ -1307,6 +1307,62 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-000732 | Ordinary interval division and zero-divisor abstraction |
 | PPL-SPEC-000733 | Ordinary interval arithmetic value operators |
 
+## C++ checked arithmetic operators
+
+[C++ checked arithmetic operators](cpp/checked-arithmetic-operators.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000903 | Same-storage checked compound arithmetic |
+| PPL-SPEC-000904 | Same-policy checked binary arithmetic values |
+| PPL-SPEC-000905 | Mixed operand conversion before checked arithmetic |
+| PPL-SPEC-000906 | Checked unary signs and prefix increment or decrement |
+
+## C++ interval linear forms
+
+[C++ interval linear forms](cpp/linear-forms.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000921 | Interval-linear-form meaning and numerical prerequisites |
+| PPL-SPEC-000922 | Zero and interval-constant construction |
+| PPL-SPEC-000923 | Variable and variable-difference construction |
+| PPL-SPEC-000924 | Conversion from integral affine expressions |
+| PPL-SPEC-000925 | Independent copying, assignment and owned lifetimes |
+| PPL-SPEC-000926 | Dimensions and borrowed coefficient access |
+| PPL-SPEC-000927 | Unary copying and coefficient-wise negation |
+| PPL-SPEC-000928 | Addition of interval linear forms |
+| PPL-SPEC-000929 | Subtraction of interval linear forms |
+| PPL-SPEC-000930 | Variable addition, subtraction and dimension extension |
+| PPL-SPEC-000931 | Interval scalar translation and reflected subtraction |
+| PPL-SPEC-000932 | Interval scalar multiplication |
+| PPL-SPEC-000933 | Division by an admitted nonzero interval scalar |
+| PPL-SPEC-000934 | Coefficient equality with implicit trailing zeros |
+| PPL-SPEC-000935 | Ownership-preserving swap |
+| PPL-SPEC-000936 | Coefficient integrity and finite-bound classification |
+| PPL-SPEC-000937 | Reloadable interval-coefficient ASCII representation |
+| PPL-SPEC-000938 | Human-readable affine composition |
+| PPL-SPEC-000939 | Owned vector and interval memory accounting |
+| PPL-SPEC-000940 | Oracle-based interval enclosure and explicit refusal |
+| PPL-SPEC-000941 | Format-specific relative-error linear form |
+
+## C++ box values and foundational queries
+
+[C++ box values and foundational queries](cpp/box-values.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000951 | Cartesian box values, coordinate identity and valid use |
+| PPL-SPEC-000952 | Dimensioned empty and universe box construction |
+| PPL-SPEC-000953 | Owned box copying, assignment and cleanup |
+| PPL-SPEC-000954 | Upward box conversion between interval profiles |
+| PPL-SPEC-000955 | Whole box exchange across different dimensions |
+| PPL-SPEC-000956 | Ambient and affine box dimension queries |
+| PPL-SPEC-000957 | Empty-aware borrowed coordinate interval access |
+| PPL-SPEC-000958 | Explicit coordinate factor replacement |
+| PPL-SPEC-000959 | Exact ordinary box classification |
+| PPL-SPEC-000960 | Box set relations, dimension-sensitive equality and compatible hashes |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the
@@ -1331,7 +1387,9 @@ from the annotations. Requirement definitions remain in StrictDoc.
                        PPL_DECLARE_FUNC1_A PPL_DECLARE_FUNC1_B \
                        PPL_DECLARE_FUNC2 PPL_DECLARE_FUNC4 \
                        PPL_DEFINE_FUNC1_A PPL_DEFINE_FUNC1_B \
-                       PPL_DEFINE_FUNC2 PPL_DEFINE_FUNC4
+                       PPL_DEFINE_FUNC2 PPL_DEFINE_FUNC4 \
+                       PPL_DEFINE_BINARY_OP PPL_DEFINE_BINARY_OP_ASSIGN \
+                       PPL_DEFINE_INCREMENT
    PREDEFINED += "PPL_U(x)=x"
    ```
 

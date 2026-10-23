@@ -164,31 +164,37 @@ all_supported_coefficients(unsigned int which) {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000938 */
 bool
 affine_constants_have_literal_separators() {
   return all_supported_coefficients(0);
 }
 
+/*! @verifies PPL-SPEC-000938 */
 bool
 nonunit_and_interval_coefficients_have_literal_products() {
   return all_supported_coefficients(1);
 }
 
+/*! @verifies PPL-SPEC-000938 */
 bool
 first_and_later_coefficient_signs_have_literal_text() {
   return all_supported_coefficients(2);
 }
 
+/*! @verifies PPL-SPEC-000938 */
 bool
 constant_and_cancelled_forms_have_literal_zero_text() {
   return all_supported_coefficients(3);
 }
 
+/*! @verifies PPL-SPEC-000938 */
 bool
 sparse_dimension_histories_skip_only_zero_coefficients() {
   return all_supported_coefficients(4);
 }
 
+/*! @verifies PPL-SPEC-000938 */
 bool
 copies_and_swaps_preserve_independent_output_values() {
   return all_supported_coefficients(5);

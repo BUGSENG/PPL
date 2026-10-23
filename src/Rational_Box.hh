@@ -30,6 +30,7 @@ namespace Parma_Polyhedra_Library {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! A box with rational, possibly open boundaries.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+//! @satisfies PPL-SPEC-000951
 typedef Box<Rational_Interval> Rational_Box;
 
 } // namespace Parma_Polyhedra_Library

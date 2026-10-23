@@ -286,7 +286,8 @@ Round-trip every ordinary endpoint topology, rays, empty/universe and finite sin
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
 ``src/Interval_templates.hh``; ``tests/intervaltextspec1.cc``;
-``tests/Box/intervalcontracts1.cc``; ``tests/intervalinfinityscalartext1.cc``.
+``tests/Box/intervalcontracts1.cc``; ``tests/intervalinfinityscalartext1.cc``;
+``tests/intervalcodecspec1.cc``; ``tests/inactiveboundcodec.hh``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -369,7 +370,8 @@ Check exact same-type record round trips and all metadata/active boundary meanin
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
 ``src/Interval_templates.hh``; ``tests/intervaltextspec1.cc``;
-``tests/Box/intervalcontracts1.cc``; ``tests/intervalinfinityscalartext1.cc``.
+``tests/Box/intervalcontracts1.cc``; ``tests/intervalinfinityscalartext1.cc``;
+``tests/intervalcodecspec1.cc``; ``tests/inactiveboundcodec.hh``.
 <<<
 RELATIONS:
 - TYPE: Parent

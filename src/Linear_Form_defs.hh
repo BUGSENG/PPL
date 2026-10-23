@@ -32,104 +32,138 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 //! Swaps \p x with \p y.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000935
+*/
 template <typename C>
 void swap(Linear_Form<C>& x, Linear_Form<C>& y);
 
 // Put them in the namespace here to declare them friend later.
 
 //! Returns the linear form \p f1 + \p f2.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000928
+*/
 template <typename C>
 Linear_Form<C>
 operator+(const Linear_Form<C>& f1, const Linear_Form<C>& f2);
 
 //! Returns the linear form \p v + \p f.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000930
+*/
 template <typename C>
 Linear_Form<C>
 operator+(Variable v, const Linear_Form<C>& f);
 
 //! Returns the linear form \p f + \p v.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000930
+*/
 template <typename C>
 Linear_Form<C>
 operator+(const Linear_Form<C>& f, Variable v);
 
 //! Returns the linear form \p n + \p f.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000931
+*/
 template <typename C>
 Linear_Form<C>
 operator+(const C& n, const Linear_Form<C>& f);
 
 //! Returns the linear form \p f + \p n.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000931
+*/
 template <typename C>
 Linear_Form<C>
 operator+(const Linear_Form<C>& f, const C& n);
 
 //! Returns the linear form \p f.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000927
+*/
 template <typename C>
 Linear_Form<C>
 operator+(const Linear_Form<C>& f);
 
 //! Returns the linear form - \p f.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000927
+*/
 template <typename C>
 Linear_Form<C>
 operator-(const Linear_Form<C>& f);
 
 //! Returns the linear form \p f1 - \p f2.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000929
+*/
 template <typename C>
 Linear_Form<C>
 operator-(const Linear_Form<C>& f1, const Linear_Form<C>& f2);
 
 //! Returns the linear form \p v - \p w.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000923
+*/
 template <typename C>
 Linear_Form<C>
 operator-(Variable v, Variable w);
 
 //! Returns the linear form \p v - \p f.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000930
+*/
 template <typename C>
 Linear_Form<C>
 operator-(Variable v, const Linear_Form<C>& f);
 
 //! Returns the linear form \p f - \p v.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000930
+*/
 template <typename C>
 Linear_Form<C>
 operator-(const Linear_Form<C>& f, Variable v);
 
 //! Returns the linear form \p n - \p f.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000931
+*/
 template <typename C>
 Linear_Form<C>
 operator-(const C& n, const Linear_Form<C>& f);
 
 //! Returns the linear form \p f - \p n.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000931
+*/
 template <typename C>
 Linear_Form<C>
 operator-(const Linear_Form<C>& f, const C& n);
 
 //! Returns the linear form \p n * \p f.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000932
+*/
 template <typename C>
 Linear_Form<C>
 operator*(const C& n, const Linear_Form<C>& f);
 
 //! Returns the linear form \p f * \p n.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000932
+*/
 template <typename C>
 Linear_Form<C>
 operator*(const Linear_Form<C>& f, const C& n);
 
-//! Returns the linear form \p f1 + \p f2 and assigns it to \p e1.
-/*! \relates Linear_Form */
+//! Returns the linear form \p f1 + \p f2 and assigns it to \p f1.
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000928
+*/
 template <typename C>
 Linear_Form<C>&
 operator+=(Linear_Form<C>& f1, const Linear_Form<C>& f2);
@@ -139,19 +173,23 @@ operator+=(Linear_Form<C>& f1, const Linear_Form<C>& f2);
   \exception std::length_error
   Thrown if the space dimension of \p v exceeds
   <CODE>Linear_Form::max_space_dimension()</CODE>.
- */
+  @satisfies PPL-SPEC-000930 */
 template <typename C>
 Linear_Form<C>&
 operator+=(Linear_Form<C>& f, Variable v);
 
 //! Returns the linear form \p f + \p n and assigns it to \p f.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000931
+*/
 template <typename C>
 Linear_Form<C>&
 operator+=(Linear_Form<C>& f, const C& n);
 
 //! Returns the linear form \p f1 - \p f2 and assigns it to \p f1.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000929
+*/
 template <typename C>
 Linear_Form<C>&
 operator-=(Linear_Form<C>& f1, const Linear_Form<C>& f2);
@@ -161,19 +199,23 @@ operator-=(Linear_Form<C>& f1, const Linear_Form<C>& f2);
   \exception std::length_error
   Thrown if the space dimension of \p v exceeds
   <CODE>Linear_Form::max_space_dimension()</CODE>.
- */
+  @satisfies PPL-SPEC-000930 */
 template <typename C>
 Linear_Form<C>&
 operator-=(Linear_Form<C>& f, Variable v);
 
 //! Returns the linear form \p f - \p n and assigns it to \p f.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000931
+*/
 template <typename C>
 Linear_Form<C>&
 operator-=(Linear_Form<C>& f, const C& n);
 
 //! Returns the linear form \p n * \p f and assigns it to \p f.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000932
+*/
 template <typename C>
 Linear_Form<C>&
 operator*=(Linear_Form<C>& f, const C& n);
@@ -183,19 +225,23 @@ operator*=(Linear_Form<C>& f, const C& n);
    \relates Linear_Form
    Performs the division of a linear form by a scalar. It is up to the user to
    ensure that division by 0 is not performed.
-*/
+ @satisfies PPL-SPEC-000933 */
 template <typename C>
 Linear_Form<C>&
 operator/=(Linear_Form<C>& f, const C& n);
 
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are equal.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000934
+*/
 template <typename C>
 bool
 operator==(const Linear_Form<C>& x, const Linear_Form<C>& y);
 
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are different.
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+    @satisfies PPL-SPEC-000934
+*/
 template <typename C>
 bool
 operator!=(const Linear_Form<C>& x, const Linear_Form<C>& y);
@@ -203,7 +249,9 @@ operator!=(const Linear_Form<C>& x, const Linear_Form<C>& y);
 namespace IO_Operators {
 
 //! Output operator.
-/*! \relates Parma_Polyhedra_Library::Linear_Form */
+/*! \relates Parma_Polyhedra_Library::Linear_Form
+    @satisfies PPL-SPEC-000938
+*/
 template <typename C>
 std::ostream& operator<<(std::ostream& s, const Linear_Form<C>& f);
 
@@ -259,23 +307,29 @@ std::ostream& operator<<(std::ostream& s, const Linear_Form<C>& f);
   Negation and addition of the constant preserve that dimension.
   Adding \c lf_x5, whose space dimension is 6, extends \c lf to
   space dimension 6.
+  @satisfies PPL-SPEC-000921
 */
 template <typename C>
 class Parma_Polyhedra_Library::Linear_Form {
 public:
-  //! Default constructor: returns a copy of Linear_Form::zero().
+  //! Builds a dimension-zero form with a singleton-zero constant.
+  /*! @satisfies PPL-SPEC-000922 */
   Linear_Form();
 
   //! Ordinary copy constructor.
+  /*! @satisfies PPL-SPEC-000925 */
   Linear_Form(const Linear_Form& f);
 
   //! Assignment operator.
+  /*! @satisfies PPL-SPEC-000925 */
   Linear_Form& operator=(const Linear_Form& f);
 
   //! Destructor.
+  /*! @satisfies PPL-SPEC-000925 */
   ~Linear_Form();
 
   //! Builds the linear form corresponding to the inhomogeneous term \p n.
+  /*! @satisfies PPL-SPEC-000922 */
   explicit Linear_Form(const C& n);
 
   //! Builds the linear form corresponding to the variable \p v.
@@ -284,36 +338,55 @@ public:
     Thrown if the space dimension of \p v exceeds
     <CODE>Linear_Form::max_space_dimension()</CODE>.
   */
+  /*! @satisfies PPL-SPEC-000923 */
   Linear_Form(Variable v);
 
   //! Builds a linear form approximating the linear expression \p e.
+  /*! @satisfies PPL-SPEC-000924 */
   Linear_Form(const Linear_Expression& e);
 
   //! Returns the maximum space dimension a Linear_Form can handle.
+  /*! @satisfies PPL-SPEC-000926 */
   static dimension_type max_space_dimension();
 
   //! Returns the dimension of the vector space enclosing \p *this.
+  /*! @satisfies PPL-SPEC-000926 */
   dimension_type space_dimension() const;
 
   //! Returns the coefficient of \p v in \p *this.
+  /*! @satisfies PPL-SPEC-000926 */
   const C& coefficient(Variable v) const;
 
   //! Returns the inhomogeneous term of \p *this.
+  /*! @satisfies PPL-SPEC-000926 */
   const C& inhomogeneous_term() const;
 
   //! Negates all the coefficients of \p *this.
+  /*! @satisfies PPL-SPEC-000927 */
   void negate();
 
   /*! \brief
     Returns a lower bound to the total size in bytes of the memory
     occupied by \p *this.
   */
+  /*! @satisfies PPL-SPEC-000939 */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*! @satisfies PPL-SPEC-000939 */
   memory_size_type external_memory_in_bytes() const;
 
   PPL_OUTPUT_DECLARATIONS
+
+  /*! @fn void ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-000937 Emits dimension and reloadable interval records.
+  */
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-000937 Emits the same machine frame on standard error.
+  */
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-000938 Displays the form on standard error.
+  */
 
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
@@ -324,12 +397,15 @@ public:
     including metadata and boundary payloads. Earlier dumps that used
     the interval display format are not accepted.
   */
+  /*! @satisfies PPL-SPEC-000937 */
   bool ascii_load(std::istream& s);
 
   //! Checks if all the invariants are satisfied.
+  /*! @satisfies PPL-SPEC-000936 */
   bool OK() const;
 
   //! Swaps \p *this with \p y.
+  /*! @satisfies PPL-SPEC-000935 */
   void m_swap(Linear_Form& y);
 
   // Floating point analysis related methods.
@@ -338,11 +414,12 @@ public:
     Verifies if the linear form overflows.
 
     \return
-    Returns <CODE>false</CODE> if all coefficients in \p lf are bounded,
+    Returns <CODE>false</CODE> if all coefficients in the form are bounded,
     <CODE>true</CODE> otherwise.
 
-    \p T must be the type of possibly unbounded quantities.
+    \p C must admit the selected boundedness classification.
   */
+  /*! @satisfies PPL-SPEC-000936 */
   bool overflows() const;
 
   /*! \brief
@@ -372,9 +449,10 @@ public:
     normalized IBM hexadecimal formats with p hexadecimal fraction digits,
     \f$u=16^{1-p}\f$ (p is 6 for short and 14 for long precision).
 
-    The result is undefined if \p T is not the type of an interval with
+    The result is undefined if \p C is not the type of an interval with
     floating point boundaries.
   */
+  /*! @satisfies PPL-SPEC-000941 */
   void relative_error(Floating_Point_Format analyzed_format,
                       Linear_Form& result) const;
 
@@ -405,9 +483,12 @@ public:
     where \f$\rho^{\#}(v)\f$ is an interval (provided by the oracle)
     that correctly approximates the value of \f$v\f$.
 
-    The result is undefined if \p C is not the type of an interval with
-    floating point boundaries.
+    The coefficient type \p C must provide supported interval operations,
+    and the oracle must return initialized intervals with the corresponding
+    numerical and representation prerequisites. Rational coefficient intervals
+    do not require a native floating-point boundary format.
   */
+  /*! @satisfies PPL-SPEC-000940 */
   template <typename Target>
   bool intervalize(const FP_Oracle<Target,C>& oracle, C& result) const;
 

@@ -1,0 +1,657 @@
+[DOCUMENT]
+TITLE: C++ box values and foundational queries
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000951
+TITLE: Cartesian box values, coordinate identity and valid use
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Box<ITV>`` shall represent a Cartesian product of its coordinate
+intervals over the ordinary real carrier. A point shall belong exactly when
+each coordinate belongs to its corresponding factor; distinct coordinates
+shall impose no additional relationships. An empty factor shall make the
+product empty. The ambient dimension shall remain part of the value even
+for an empty box. In dimension zero, universe shall contain the unique empty
+tuple and shall differ from empty. ``interval_type`` shall name ``ITV``;
+``Rational_Box`` shall select ``Rational_Interval`` factors.
+
+Selected interval operations shall be well-formed and their information
+policy shall admit the required empty, universe and endpoint values. Active
+numerical payloads shall be initialized and rational payloads canonical.
+Clients shall retain the selected endpoint operation's finite-range,
+resource, shared-temporary and caller-owned FPU prerequisites. Basic construction,
+copying, exchange and valid-coordinate factor access shall require no
+additional PPL initialization. Reporting dimension-incompatible coordinate
+arguments shall retain an initialized library/thread context under
+[LINK: PPL-SPEC-000031] and [LINK: PPL-SPEC-000033], including the live
+coefficient constants used by that reporting path. Other APIs using separately
+initialized descriptors or facilities shall retain their own prerequisites.
+
+Boxes and borrowed arguments shall remain live throughout a call. Access
+shall be synchronized against mutation; logically const queries may update
+cached information and shall be synchronized where those updates could
+overlap. Cached status shall not change the represented product. Empty boxes
+may retain inactive coordinate storage; clients shall use the public
+empty-aware coordinate access contract rather than infer meaningful factors
+from internal empty storage.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members and free functions in
+``Parma_Polyhedra_Library``, with member excerpts applying to ``Box<ITV>``:
+
+.. code-block:: cpp
+
+   template <typename ITV> class Box;
+   // Member of Box<ITV>:
+   typedef ITV interval_type;
+   typedef Box<Rational_Interval> Rational_Box;
+<<<
+RATIONALE: >>>
+A box is a dimensioned Cartesian set, so zero-dimensional universe, empty products and inactive empty storage need explicit meanings.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent Cartesian membership descriptions, empty factors and zero-dimensional empty/universe; instantiate rational and integral core value operations without automatic or explicit PPL initialization; separately check coordinate-validation outcomes under initialized library/thread context.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/Rational_Box.hh``; ``tests/boxvaluesspec1.cc``; ``tests/boxpublic1.cc``;
+``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000952
+TITLE: Dimensioned empty and universe box construction
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Box(d,kind)`` shall construct a box of ambient dimension ``d``:
+empty for ``EMPTY`` and the complete declared Cartesian carrier for
+``UNIVERSE``. Default construction shall give zero-dimensional universe.
+Each active universe factor shall have the selected interval's universe
+meaning; custom interval/information constructors shall retain their
+per-element state rather than be required to share copied identity.
+
+``max_space_dimension()`` shall return the dimension limit of this box
+profile. Construction above that limit shall throw ``std::length_error``
+before attempting coordinate storage of that size. Dimensions within the
+limit shall remain subject to actual allocation/resource availability; the
+reported limit shall not promise successful allocation. Construction shall
+not require interpreting inactive interval payloads of an empty box.
+
+The validity, synchronization, numerical and runtime prerequisites of
+[LINK: PPL-SPEC-000951] shall apply. Underlying allocation or endpoint
+failure shall retain its own guarantees; no general rollback promise shall
+be inferred.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members and free functions in
+``Parma_Polyhedra_Library``, with member excerpts applying to ``Box<ITV>``:
+
+.. code-block:: cpp
+
+   explicit Box(dimension_type d=0,Degenerate_Element kind=UNIVERSE);
+   static dimension_type max_space_dimension();
+<<<
+RATIONALE: >>>
+Construction must distinguish mathematical dimension validity from physical resource availability.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check default and explicit empty/universe construction in dimensions 0, 1, 2 and larger small cases, exact zero-dimensional meaning and above-limit rejection without allocating at the limit. Reuse custom per-element constructor regressions.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/Rational_Box.hh``; ``tests/boxvaluesspec1.cc``; ``tests/boxpublic1.cc``;
+``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000953
+TITLE: Owned box copying, assignment and cleanup
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Same-profile copying shall preserve ambient dimension and represented
+set while independently owning all mutable coordinate/metadata storage.
+The copy constructor's complexity argument shall not change that result.
+Assignment shall replace the receiving value even when dimensions differ
+and shall return the receiving object; self-assignment shall preserve its
+value. Destruction shall release owned resources without modifying other
+live values.
+
+On successful return, subsequent mutation or destruction of either owner
+shall not change the other owner's represented value. Empty and lazy cached
+states shall retain correct mathematical meaning after copying/assignment.
+
+The validity, synchronization, numerical and runtime prerequisites of
+[LINK: PPL-SPEC-000951] shall apply. Underlying allocation or endpoint
+failure shall retain its own guarantees; no general rollback promise shall
+be inferred.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members and free functions in
+``Parma_Polyhedra_Library``, with member excerpts applying to ``Box<ITV>``:
+
+.. code-block:: cpp
+
+   Box(const Box& y,Complexity_Class complexity=ANY_COMPLEXITY);
+   Box& operator=(const Box& y);
+   // The implicit destructor releases the owned coordinate representation.
+<<<
+RATIONALE: >>>
+Copying a dimensioned product must preserve meaning while retaining independent endpoint ownership.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check copy construction under each complexity argument, assignment between different dimensions, empty/nonempty/lazy states, returned identity and self-assignment. Mutate/destroy donor and receiver independently and check retained endpoint values.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/Rational_Box.hh``; ``tests/boxvaluesspec1.cc``; ``tests/boxpublic1.cc``;
+``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000954
+TITLE: Upward box conversion between interval profiles
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Construction from ``Box<Other_ITV>`` shall preserve ambient dimension
+and enclose every source point under the receiving interval policies.
+An established empty source shall give empty. For other sources the
+conversion shall use receiving coordinate enclosures rather than trust
+cached facts whose validity can change through endpoint conversion.
+With exactly representable endpoints and supported membership, it shall
+preserve the represented set exactly. Otherwise endpoint conversion or
+relaxed openness may enlarge the product. The complexity argument shall
+not change this profile-conversion result. The separate source shall remain
+unchanged and the receiving value shall own independent coordinate storage.
+
+Selected source/destination interval assignments shall be well-formed and
+satisfy their own admitted conversion prerequisites.
+
+The validity, synchronization, numerical and runtime prerequisites of
+[LINK: PPL-SPEC-000951] shall apply. Underlying allocation or endpoint
+failure shall retain its own guarantees; no general rollback promise shall
+be inferred.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members and free functions in
+``Parma_Polyhedra_Library``, with member excerpts applying to ``Box<ITV>``:
+
+.. code-block:: cpp
+
+   template <typename Other_ITV>
+   explicit Box(const Box<Other_ITV>& y,
+                Complexity_Class complexity=ANY_COMPLEXITY);
+<<<
+RATIONALE: >>>
+Interval conversion can change emptiness knowledge and boundary precision, so the target must reconstruct valid cached meaning.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact same-family profile conversions, fractional outward integral endpoints, relaxed openness, marked and lazily empty sources, empty/universe zero-dimensional values and independent ownership. Compare literal source-point containment and receiving endpoints.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/Rational_Box.hh``; ``tests/boxvaluesspec1.cc``; ``tests/boxpublic1.cc``;
+``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000420
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000955
+TITLE: Whole box exchange across different dimensions
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``m_swap(y)`` and free ``swap(x,y)`` shall exchange complete box
+values, including dimensions, coordinate ownership and cached status.
+Different dimensions and empty/nonempty states shall be permitted.
+Self-exchange shall preserve the value. References into exchanged coordinate
+storage shall follow that storage's owner; callers shall not assume a
+reference continues to identify the original logical coordinate value.
+Exchange of the standard owned coordinate sequence/status shall not perform
+per-endpoint numerical conversions or require coefficient range operations.
+
+The validity, synchronization, numerical and runtime prerequisites of
+[LINK: PPL-SPEC-000951] shall apply. Underlying allocation or endpoint
+failure shall retain its own guarantees; no general rollback promise shall
+be inferred.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members and free functions in
+``Parma_Polyhedra_Library``, with member excerpts applying to ``Box<ITV>``:
+
+.. code-block:: cpp
+
+   void m_swap(Box& y);
+   template <typename ITV> void swap(Box<ITV>& x,Box<ITV>& y);
+<<<
+RATIONALE: >>>
+Whole-owner exchange must retain dimensions and status alongside the factors.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exchange different dimensions, empty/nonempty values, universe and lazy states through both forms; check both resulting mathematical values, self-exchange and active endpoint reference ownership.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/Rational_Box.hh``; ``tests/boxvaluesspec1.cc``; ``tests/boxpublic1.cc``;
+``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000956
+TITLE: Ambient and affine box dimension queries
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``space_dimension()`` shall return the ambient coordinate count,
+including for empty boxes. ``affine_dimension()`` shall return zero for
+empty boxes; otherwise it shall equal the number of nonsingleton coordinate
+factors over the ordinary real carrier. Both empty and universe in ambient
+dimension zero shall therefore have affine dimension zero. These queries
+shall not change the represented set or ambient dimension.
+
+The validity, synchronization, numerical and runtime prerequisites of
+[LINK: PPL-SPEC-000951] shall apply. Underlying allocation or endpoint
+failure shall retain its own guarantees; no general rollback promise shall
+be inferred.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members and free functions in
+``Parma_Polyhedra_Library``, with member excerpts applying to ``Box<ITV>``:
+
+.. code-block:: cpp
+
+   dimension_type space_dimension() const;
+   dimension_type affine_dimension() const;
+<<<
+RATIONALE: >>>
+Ambient coordinate count differs from the dimension of a nonempty Cartesian set affine hull.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent factor counts over empty, singleton, mixed finite and unbounded products in dimensions 0, 1 and 2; retain ambient dimension on empty boxes and after copying/conversion.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/Rational_Box.hh``; ``tests/boxvaluesspec1.cc``; ``tests/boxpublic1.cc``;
+``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000432
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000957
+TITLE: Empty-aware borrowed coordinate interval access
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``get_interval(v)`` shall return a const interval reference for an
+existing coordinate. For a nonempty box it shall denote that coordinate's
+factor. For an empty box it shall denote an empty interval, independently
+of any inactive internal coordinate payload. Different empty queries may
+share an internal interval; clients shall not infer distinct ownership or
+identity from those references.
+
+An out-of-dimension variable shall throw ``std::invalid_argument`` before
+returning a reference, including on an empty box. A reference into an active
+factor shall require its owning coordinate storage to remain live and free
+of invalidating owner operations. A shared empty reference shall require
+its owning library/thread context to remain live. Clients shall not mutate
+through these const views.
+
+The validity, synchronization, numerical and runtime prerequisites of
+[LINK: PPL-SPEC-000951] shall apply. Underlying allocation or endpoint
+failure shall retain its own guarantees; no general rollback promise shall
+be inferred.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members and free functions in
+``Parma_Polyhedra_Library``, with member excerpts applying to ``Box<ITV>``:
+
+.. code-block:: cpp
+
+   const ITV& get_interval(Variable v) const;
+<<<
+RATIONALE: >>>
+The public factor view must hide meaningless factor storage in an empty Cartesian product.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare every active factor with literal endpoints, check shared empty denotation in all small positive dimensions, out-of-range rejection on empty/nonempty values and live borrowed-reference histories without invalidating mutations.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/Rational_Box.hh``; ``tests/boxvaluesspec1.cc``; ``tests/boxpublic1.cc``;
+``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000958
+TITLE: Explicit coordinate factor replacement
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a nonempty box, ``set_interval(v,i)`` shall replace only the
+selected factor with the supplied interval's entry value, retaining ambient
+dimension and the other factors. A resulting empty factor shall make the
+box empty. The source interval shall remain unchanged; borrowing the same
+or another active factor as the source shall be permitted without changing
+its entry value during replacement.
+
+For a one-dimensional empty box, replacing its sole factor shall establish
+that supplied one-dimensional interval, which may make the box nonempty.
+For an already empty box of dimension at least two, replacing one factor
+shall retain the empty box. An out-of-dimension variable shall throw
+``std::invalid_argument`` without replacing factors. The operation shall
+update emptiness knowledge as needed so later queries reflect the resulting
+product.
+
+The validity, synchronization, numerical and runtime prerequisites of
+[LINK: PPL-SPEC-000951] shall apply. Underlying allocation or endpoint
+failure shall retain its own guarantees; no general rollback promise shall
+be inferred.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members and free functions in
+``Parma_Polyhedra_Library``, with member excerpts applying to ``Box<ITV>``:
+
+.. code-block:: cpp
+
+   void set_interval(Variable v,const ITV& i);
+<<<
+RATIONALE: >>>
+Factor replacement is a low-level coordinate operation whose one-dimensional empty recovery and higher-dimensional empty behavior must be explicit.
+<<<
+VERIFICATION_CRITERIA: >>>
+Replace each active factor, including same/other-factor source references, preserved other coordinates and empty results. Check one-dimensional empty recovery, higher-dimensional empty retention, invalid variables and subsequent repeated classification queries.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/Rational_Box.hh``; ``tests/boxvaluesspec1.cc``; ``tests/boxpublic1.cc``;
+``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000959
+TITLE: Exact ordinary box classification
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The following Boolean queries shall report exact properties of the
+represented ordinary real Cartesian set. ``is_empty()`` shall decide
+emptiness and ``is_universe()`` equality with the ambient universe.
+``is_topologically_closed()`` shall decide topological closure;
+``is_bounded()`` shall decide boundedness; ``is_discrete()`` shall be true
+exactly for empty boxes or products of singleton factors.
+``contains_integer_point()`` shall be true exactly when the product
+contains an integer-coordinate point. In dimension zero the universe shall
+be nonempty, closed, bounded, discrete and contain the empty integer tuple;
+empty shall be closed, bounded, discrete and contain no integer point.
+
+``constrains(v)`` shall be true for empty boxes and, for a nonempty box,
+exactly when that coordinate's factor differs from universe. A variable
+outside the ambient dimension shall throw ``std::invalid_argument``.
+Queries may establish cached facts without changing the mathematical set.
+
+The validity, synchronization, numerical and runtime prerequisites of
+[LINK: PPL-SPEC-000951] shall apply. Underlying allocation or endpoint
+failure shall retain its own guarantees; no general rollback promise shall
+be inferred.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members and free functions in
+``Parma_Polyhedra_Library``, with member excerpts applying to ``Box<ITV>``:
+
+.. code-block:: cpp
+
+   bool is_empty() const;
+   bool is_universe() const;
+   bool is_topologically_closed() const;
+   bool is_bounded() const;
+   bool is_discrete() const;
+   bool contains_integer_point() const;
+   bool constrains(Variable v) const;
+<<<
+RATIONALE: >>>
+Set classification must retain exact empty and zero-dimensional conventions independently of cached evaluation order.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent factor/topology/integer-witness models over every small ordinary endpoint topology, empty and unbounded products, rational intervals with no integer witness, all coordinate positions and cached query orders. Check invalid constrains variables.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/Rational_Box.hh``; ``tests/boxvaluesspec1.cc``; ``tests/boxpublic1.cc``;
+``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000432
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000960
+TITLE: Box set relations, dimension-sensitive equality and compatible hashes
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For equal ambient dimensions, ``contains(y)`` shall decide
+:math:`Y\subseteq X`, ``strictly_contains(y)`` proper inclusion and
+``is_disjoint_from(y)`` empty intersection. Empty sets and zero-dimensional
+sets shall follow their ordinary set meanings. These methods shall throw
+``std::invalid_argument`` when ambient dimensions differ, including for
+empty operands.
+
+Free equality shall be true exactly for boxes with equal dimensions and
+equal represented sets; different dimensions shall compare unequal without
+a dimension exception. Free inequality shall negate equality. Equal boxes
+shall have equal ``hash_code()`` values; collisions between unequal boxes
+shall be permitted. Relations and hashing shall leave mathematical values
+unchanged and shall not depend on distinct cached evaluation histories.
+
+The validity, synchronization, numerical and runtime prerequisites of
+[LINK: PPL-SPEC-000951] shall apply. Underlying allocation or endpoint
+failure shall retain its own guarantees; no general rollback promise shall
+be inferred.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members and free functions in
+``Parma_Polyhedra_Library``, with member excerpts applying to ``Box<ITV>``:
+
+.. code-block:: cpp
+
+   bool contains(const Box& y) const;
+   bool strictly_contains(const Box& y) const;
+   bool is_disjoint_from(const Box& y) const;
+   int32_t hash_code() const;
+   template <typename ITV> bool operator==(const Box<ITV>& x,const Box<ITV>& y);
+   template <typename ITV> bool operator!=(const Box<ITV>& x,const Box<ITV>& y);
+<<<
+RATIONALE: >>>
+Dimension is part of box identity, while Boolean relation APIs and equality intentionally have different mismatch outcomes.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare same-dimension Cartesian inclusion/disjointness independently over empty, point, bounded, open and unbounded factors; check operand order, properness, reflexivity and cached histories. Check all dimension-mismatch outcomes and equal-value hash agreement without requiring collision freedom.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/Rational_Box.hh``; ``tests/boxvaluesspec1.cc``; ``tests/boxpublic1.cc``;
+``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000432
+  ROLE: Specifies

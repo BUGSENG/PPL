@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 namespace {
+/*! @verifies PPL-SPEC-000923 */
 bool
 exact_variable_difference_coefficients() {
   for (dimension_type a : {0U, 2U, 7U, 65U})
@@ -42,6 +43,7 @@ exact_variable_difference_coefficients() {
     }
   return true;
 }
+/*! @verifies PPL-SPEC-000923 */
 bool
 unsigned_interval_contains_negative_unit() {
   using I = Interval<unsigned int, Rational_Interval_Info>;

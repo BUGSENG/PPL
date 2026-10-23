@@ -131,6 +131,9 @@ specifications/cpp/temporary-caches.sdoc \
 specifications/cpp/interval-context.sdoc \
 specifications/cpp/interval-text.sdoc \
 specifications/cpp/interval-arithmetic.sdoc \
+specifications/cpp/checked-arithmetic-operators.sdoc \
+specifications/cpp/linear-forms.sdoc \
+specifications/cpp/box-values.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

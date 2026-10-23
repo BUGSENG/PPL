@@ -53,7 +53,9 @@ namespace Parma_Polyhedra_Library {
 struct Interval_Base;
 
 //! Swaps \p x with \p y.
-/*! \relates Box */
+/*! \relates Box
+  @satisfies PPL-SPEC-000955
+*/
 template <typename ITV>
 void swap(Box<ITV>& x, Box<ITV>& y);
 
@@ -61,7 +63,8 @@ void swap(Box<ITV>& x, Box<ITV>& y);
 /*! \relates Box
   Note that \p x and \p y may be dimension-incompatible boxes:
   in this case, the value <CODE>false</CODE> is returned.
-*/
+  @satisfies PPL-SPEC-000960
+  */
 template <typename ITV>
 bool operator==(const Box<ITV>& x, const Box<ITV>& y);
 
@@ -69,7 +72,8 @@ bool operator==(const Box<ITV>& x, const Box<ITV>& y);
 /*! \relates Box
   Note that \p x and \p y may be dimension-incompatible boxes:
   in this case, the value <CODE>true</CODE> is returned.
-*/
+  @satisfies PPL-SPEC-000960
+  */
 template <typename ITV>
 bool operator!=(const Box<ITV>& x, const Box<ITV>& y);
 
@@ -292,14 +296,18 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
   The user interface for the Box domain is meant to be as similar
   as possible to the one developed for the polyhedron class C_Polyhedron.
+  @satisfies PPL-SPEC-000951
+  @satisfies PPL-SPEC-000953
 */
 template <typename ITV>
 class Parma_Polyhedra_Library::Box {
 public:
   //! The type of intervals used to implement the box.
+  //! @satisfies PPL-SPEC-000951
   typedef ITV interval_type;
 
   //! Returns the maximum space dimension that a Box can handle.
+  //! @satisfies PPL-SPEC-000952
   static dimension_type max_space_dimension();
 
   /*! \brief
@@ -322,6 +330,7 @@ public:
 
     \param kind
     Specifies whether the universe or the empty box has to be built.
+  @satisfies PPL-SPEC-000952
   */
   explicit Box(dimension_type num_dimensions = 0,
                Degenerate_Element kind = UNIVERSE);
@@ -329,6 +338,7 @@ public:
   //! Ordinary copy constructor.
   /*!
     The complexity argument is ignored.
+  @satisfies PPL-SPEC-000953
   */
   Box(const Box& y,
       Complexity_Class complexity = ANY_COMPLEXITY);
@@ -336,6 +346,7 @@ public:
   //! Builds a conservative, upward approximation of \p y.
   /*!
     The complexity argument is ignored.
+  @satisfies PPL-SPEC-000954
   */
   template <typename Other_ITV>
   explicit Box(const Box<Other_ITV>& y,
@@ -511,12 +522,14 @@ public:
   /*! \brief
     The assignment operator
     (\p *this and \p y can be dimension-incompatible).
+  @satisfies PPL-SPEC-000953
   */
   Box& operator=(const Box& y);
 
   /*! \brief
     Swaps \p *this with \p y
     (\p *this and \p y can be dimension-incompatible).
+  @satisfies PPL-SPEC-000955
   */
   void m_swap(Box& y);
 
@@ -526,36 +539,44 @@ public:
   //@{
 
   //! Returns the dimension of the vector space enclosing \p *this.
+  //! @satisfies PPL-SPEC-000956
   dimension_type space_dimension() const;
 
   /*! \brief
     Returns \f$0\f$, if \p *this is empty; otherwise, returns the
     \ref Affine_Independence_and_Affine_Dimension "affine dimension"
     of \p *this.
+  @satisfies PPL-SPEC-000956
   */
   dimension_type affine_dimension() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is an empty box.
+  //! @satisfies PPL-SPEC-000959
   bool is_empty() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is a universe box.
+  //! @satisfies PPL-SPEC-000959
   bool is_universe() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this
     is a topologically closed subset of the vector space.
+  @satisfies PPL-SPEC-000959
   */
   bool is_topologically_closed() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is discrete.
+  //! @satisfies PPL-SPEC-000959
   bool is_discrete() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is a bounded box.
+  //! @satisfies PPL-SPEC-000959
   bool is_bounded() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this
     contains at least one integer point.
+  @satisfies PPL-SPEC-000959
   */
   bool contains_integer_point() const;
 
@@ -565,6 +586,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
+  @satisfies PPL-SPEC-000959
   */
   bool constrains(Variable var) const;
 
@@ -762,6 +784,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p x and \p y are dimension-incompatible.
+  @satisfies PPL-SPEC-000960
   */
   bool contains(const Box& y) const;
 
@@ -770,6 +793,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p x and \p y are dimension-incompatible.
+  @satisfies PPL-SPEC-000960
   */
   bool strictly_contains(const Box& y) const;
 
@@ -778,6 +802,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p x and \p y are dimension-incompatible.
+  @satisfies PPL-SPEC-000960
   */
   bool is_disjoint_from(const Box& y) const;
 
@@ -1675,6 +1700,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
+  @satisfies PPL-SPEC-000957
   */
   const ITV& get_interval(Variable var) const;
 
@@ -1683,6 +1709,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
+  @satisfies PPL-SPEC-000958
   */
   void set_interval(Variable var, const ITV& i);
 
@@ -1777,6 +1804,7 @@ public:
 
     If <CODE>x</CODE> and <CODE>y</CODE> are such that <CODE>x == y</CODE>,
     then <CODE>x.hash_code() == y.hash_code()</CODE>.
+  @satisfies PPL-SPEC-000960
   */
   int32_t hash_code() const;
 

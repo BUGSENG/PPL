@@ -453,9 +453,11 @@ public:
   Checked_Number& operator+=(const Checked_Number<T, From_Policy>& y);
 
   //! Add and assign operator.
+  /*! @satisfies PPL-SPEC-000903 Applies same-storage arithmetic and one result-policy decision. */
   Checked_Number& operator+=(const T& y);
 
   //! Add and assign operator.
+  /*! @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic. */
   template <typename From>
   typename Enable_If<Is_Native_Or_Checked<From>::value,
                      Checked_Number<T, Policy>&>::type
@@ -466,9 +468,11 @@ public:
   Checked_Number& operator-=(const Checked_Number<T, From_Policy>& y);
 
   //! Subtract and assign operator.
+  /*! @satisfies PPL-SPEC-000903 Applies same-storage arithmetic and one result-policy decision. */
   Checked_Number& operator-=(const T& y);
 
   //! Subtract and assign operator.
+  /*! @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic. */
   template <typename From>
   typename Enable_If<Is_Native_Or_Checked<From>::value,
                      Checked_Number<T, Policy>&>::type
@@ -479,9 +483,11 @@ public:
   Checked_Number& operator*=(const Checked_Number<T, From_Policy>& y);
 
   //! Multiply and assign operator.
+  /*! @satisfies PPL-SPEC-000903 Applies same-storage arithmetic and one result-policy decision. */
   Checked_Number& operator*=(const T& y);
 
   //! Multiply and assign operator.
+  /*! @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic. */
   template <typename From>
   typename Enable_If<Is_Native_Or_Checked<From>::value,
                      Checked_Number<T, Policy>&>::type
@@ -492,9 +498,11 @@ public:
   Checked_Number& operator/=(const Checked_Number<T, From_Policy>& y);
 
   //! Divide and assign operator.
+  /*! @satisfies PPL-SPEC-000903 Applies same-storage arithmetic and one result-policy decision. */
   Checked_Number& operator/=(const T& y);
 
   //! Divide and assign operator.
+  /*! @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic. */
   template <typename From>
   typename Enable_If<Is_Native_Or_Checked<From>::value,
                      Checked_Number<T, Policy>&>::type
@@ -505,9 +513,11 @@ public:
   Checked_Number& operator%=(const Checked_Number<T, From_Policy>& y);
 
   //! Compute remainder and assign operator.
+  /*! @satisfies PPL-SPEC-000903 Applies same-storage arithmetic and one result-policy decision. */
   Checked_Number& operator%=(const T& y);
 
   //! Compute remainder and assign operator.
+  /*! @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic. */
   template <typename From>
   typename Enable_If<Is_Native_Or_Checked<From>::value,
                      Checked_Number<T, Policy>& >::type
@@ -520,12 +530,14 @@ public:
   //@{
 
   //! Pre-increment operator.
+  /*! @satisfies PPL-SPEC-000906 Mutates by one using the operator result policy. */
   Checked_Number& operator++();
 
   //! Post-increment operator.
   Checked_Number  operator++(int);
 
   //! Pre-decrement operator.
+  /*! @satisfies PPL-SPEC-000906 Mutates by one using the operator result policy. */
   Checked_Number& operator--();
 
   //! Post-decrement operator.
@@ -793,13 +805,15 @@ external_memory_in_bytes(const Checked_Number<T, Policy>& x);
 //@{
 
 //! Unary plus operator.
-/*! \relates Parma_Polyhedra_Library::Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+    @satisfies PPL-SPEC-000906 Copies the value without a result-policy callback. */
 template <typename T, typename Policy>
 Checked_Number<T, Policy>
 operator+(const Checked_Number<T, Policy>& x);
 
 //! Unary minus operator.
-/*! \relates Parma_Polyhedra_Library::Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+    @satisfies PPL-SPEC-000906 Returns numerical negation using the operator result policy. */
 template <typename T, typename Policy>
 Checked_Number<T, Policy>
 operator-(const Checked_Number<T, Policy>& x);

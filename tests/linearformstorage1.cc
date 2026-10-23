@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "inactiveboundcodec.hh"
 #include <array>
 #include <limits>
 #include <sstream>
@@ -57,6 +58,8 @@ sized_zero(dimension_type dimension) {
   return Form(zero);
 }
 
+/*! @verifies PPL-SPEC-000922
+    @verifies PPL-SPEC-000926 */
 bool
 zero_storage_and_queries() {
   for (dimension_type dimension : {0U, 1U, 7U, 31U, 65U}) {
@@ -74,6 +77,8 @@ zero_storage_and_queries() {
     && has_endpoints(constant.coefficient(Variable(127)), "0", "0");
 }
 
+/*! @verifies PPL-SPEC-000928
+    @verifies PPL-SPEC-000929 */
 bool
 unequal_dimension_interval_arithmetic() {
   const Variable A(0), B(1), C(2), G(6);
@@ -114,6 +119,8 @@ unequal_dimension_interval_arithmetic() {
     && left_saved.space_dimension() == 3;
 }
 
+/*! @verifies PPL-SPEC-000930
+    @verifies PPL-SPEC-000931 */
 bool
 reflected_subtraction_and_variable_growth() {
   const Variable A(0), B(1), D(3), G(6);
@@ -141,6 +148,8 @@ reflected_subtraction_and_variable_growth() {
     && has_endpoints(extended_sum.coefficient(Variable(5)), "0", "0");
 }
 
+/*! @verifies PPL-SPEC-000932
+    @verifies PPL-SPEC-000933 */
 bool
 signed_scaling_and_exact_division() {
   const Variable A(0), D(3);
@@ -162,6 +171,8 @@ signed_scaling_and_exact_division() {
     && has_endpoints(saved.inhomogeneous_term(), "2", "5");
 }
 
+/*! @verifies PPL-SPEC-000925
+    @verifies PPL-SPEC-000935 */
 bool
 independent_copy_assignment_and_swap() {
   const Variable A(0), Last(64);
@@ -187,6 +198,8 @@ independent_copy_assignment_and_swap() {
     && has_endpoints(replacement.coefficient(Last), "3", "3");
 }
 
+/*! @verifies PPL-SPEC-000934
+    @verifies PPL-SPEC-000939 */
 bool
 zero_tail_equality_and_memory_lower_bound() {
   const Variable A(0), Last(64);
@@ -204,6 +217,7 @@ zero_tail_equality_and_memory_lower_bound() {
        == sizeof(Form) + long_form.external_memory_in_bytes();
 }
 
+/*! @verifies PPL-SPEC-000937 */
 bool
 linear_form_singleton_roundtrip() {
   for (dimension_type dimension : {0U, 1U, 7U, 65U}) {
@@ -231,6 +245,7 @@ linear_form_singleton_roundtrip() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000937 */
 bool
 linear_form_open_nonsingleton_roundtrip() {
   rt_r_oc constant, coefficient;
@@ -260,6 +275,7 @@ linear_form_open_nonsingleton_roundtrip() {
     && !actual_coefficient.lower_is_open() && actual_coefficient.upper_is_open();
 }
 
+/*! @verifies PPL-SPEC-000937 */
 bool
 linear_form_empty_and_unbounded_roundtrip() {
   for (unsigned index = 0; index != 4; ++index) {
@@ -288,6 +304,7 @@ linear_form_empty_and_unbounded_roundtrip() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000937 */
 bool
 linear_form_stream_extent_and_failed_input_reuse() {
   Form receiver(Variable(127));
@@ -345,6 +362,7 @@ linear_form_serialization_type_control() {
     && restored.inhomogeneous_term().is_universe();
 }
 
+/*! @verifies PPL-SPEC-000937 */
 bool
 linear_form_serialization_coefficient_types() {
   bool ok = linear_form_serialization_type_control<Rational_Interval>()
@@ -371,6 +389,7 @@ using Extended_Serialized_Info = Interval_Info_Bitset<unsigned int,
 using Extended_Serialized_Interval = Interval<double, Extended_Serialized_Info>;
 #endif
 
+/*! @verifies PPL-SPEC-000937 */
 bool
 linear_form_infinite_singleton_roundtrip() {
 #if PPL_SUPPORTED_DOUBLE
@@ -396,104 +415,12 @@ linear_form_infinite_singleton_roundtrip() {
   return true;
 }
 
-struct No_Serialized_Cardinality_Cache_Policy : Rational_Interval_Info_Policy {
-  static constexpr bool cache_empty = false;
-  static constexpr bool cache_singleton = false;
-};
-using No_Serialized_Cardinality_Cache_Info
-  = Interval_Info_Bitset<unsigned int, No_Serialized_Cardinality_Cache_Policy>;
 
-template <typename Type>
-bool
-has_expected_integer_interval_state(const Type& value, unsigned state) {
-  if (!value.OK()) return false;
-  if (state == 3) return value.is_empty();
-  if (value.is_empty()) return false;
-  if (state == 0) return value.is_universe();
-  if (state == 1) return !value.lower_is_boundary_infinity()
-    && value.lower() == 5 && !value.lower_is_open()
-    && value.upper_is_boundary_infinity();
-  if (state == 2) return value.lower_is_boundary_infinity()
-    && !value.upper_is_boundary_infinity() && value.upper() == 5
-    && !value.upper_is_open();
-  if (state == 4) return value.is_bounded() && value.lower() == -3
-    && value.upper() == 7 && !value.lower_is_open() && !value.upper_is_open();
-  return value.is_singleton() && value.lower() == 5 && value.upper() == 5;
-}
-
-template <typename Info>
-bool
-integer_inactive_bound_codec_control(bool form_codec) {
-  using Type = Interval<int, Info>;
-  for (unsigned initialized = 0; initialized != 2; ++initialized) {
-    for (unsigned state = 0; state != 6; ++state) {
-      // Direct UNIVERSE construction reproduces the Memcheck report.
-      // The second history gives inactive bounds defined stale values,
-      // making canonicalization independently observable without Memcheck.
-      const auto value = initialized
-        ? std::make_unique<Type>(83)
-        : std::make_unique<Type>(state == 3 ? EMPTY : UNIVERSE);
-      if (initialized) value->assign(state == 3 ? EMPTY : UNIVERSE);
-      if (state == 1) value->refine_existential(GREATER_OR_EQUAL, 5);
-      else if (state == 2) value->refine_existential(LESS_OR_EQUAL, 5);
-      else if (state == 4) {
-        value->refine_existential(GREATER_OR_EQUAL, -3);
-        value->refine_existential(LESS_OR_EQUAL, 7);
-      }
-      else if (state == 5) {
-        value->refine_existential(GREATER_OR_EQUAL, 5);
-        value->refine_existential(LESS_OR_EQUAL, 5);
-      }
-      if (!has_expected_integer_interval_state(*value, state)) return false;
-      std::ostringstream dump;
-      if (form_codec) {
-        const Linear_Form<Type> original(*value);
-        original.ascii_dump(dump);
-        Linear_Form<Type> restored(Variable(63));
-        std::istringstream input(dump.str());
-        if (!restored.ascii_load(input) || !restored.OK()
-            || restored.space_dimension() != 0
-            || !has_expected_integer_interval_state(restored.inhomogeneous_term(), state))
-          return false;
-      }
-      else {
-        value->ascii_dump(dump);
-        Type restored(0);
-        std::istringstream input(dump.str());
-        if (!restored.ascii_load(input)
-            || !has_expected_integer_interval_state(restored, state))
-          return false;
-      }
-      std::istringstream payload(dump.str());
-      if (form_codec) {
-        dimension_type dimension;
-        if (!(payload >> dimension) || dimension != 0) return false;
-      }
-      std::string info_label, info_bits, lower_label, upper_label;
-      int lower_payload, upper_payload;
-      if (!(payload >> info_label >> info_bits >> lower_label >> lower_payload
-            >> upper_label >> upper_payload)
-          || info_label != "info" || lower_label != "lower" || upper_label != "upper")
-        return false;
-      // Zero is the documented numeric placeholder for a SPECIAL bound;
-      // the flags, not the discarded raw payload, carry the infinity.
-      if (value->lower_is_boundary_infinity() && lower_payload != 0) return false;
-      if (value->upper_is_boundary_infinity() && upper_payload != 0) return false;
-    }
-  }
-  return true;
-}
-
-bool
-integer_interval_inactive_bound_serialization() {
-  return integer_inactive_bound_codec_control<Rational_Interval_Info>(false)
-    && integer_inactive_bound_codec_control<No_Serialized_Cardinality_Cache_Info>(false);
-}
-
+/*! @verifies PPL-SPEC-000937 */
 bool
 integer_linear_form_inactive_bound_serialization() {
-  return integer_inactive_bound_codec_control<Rational_Interval_Info>(true)
-    && integer_inactive_bound_codec_control<No_Serialized_Cardinality_Cache_Info>(true);
+  return PPL_Test_Inactive_Bound_Codec::integer_inactive_bound_codec_control<Rational_Interval_Info>(true)
+    && PPL_Test_Inactive_Bound_Codec::integer_inactive_bound_codec_control<PPL_Test_Inactive_Bound_Codec::No_Serialized_Cardinality_Cache_Info>(true);
 }
 
 template <typename Type>
@@ -529,6 +456,9 @@ reject_out_of_range_linear_form_dimensions() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000923
+    @verifies PPL-SPEC-000926
+    @verifies PPL-SPEC-000930 */
 bool
 linear_form_out_of_range_dimension() {
   return reject_out_of_range_linear_form_dimensions<rt_r_oc>()
@@ -606,6 +536,7 @@ literal_form_coefficients() {
            Literal_Form_Bounds("-1/2", "3/4")}};
 }
 
+/*! @verifies PPL-SPEC-000924 */
 bool rational_forms_from_expression_representations() {
   const Variable A(0), B(1), C(2);
   for (Representation representation : {DENSE, SPARSE}) {
@@ -620,6 +551,8 @@ bool rational_forms_from_expression_representations() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000928
+    @verifies PPL-SPEC-000929 */
 bool rational_form_add_subtract_endpoint_models() {
   const Literal_Form_Row left = literal_form_coefficients();
   const Literal_Form_Row right = {{
@@ -637,6 +570,7 @@ bool rational_form_add_subtract_endpoint_models() {
     && matches_literal_row(a, left) && matches_literal_row(b, right);
 }
 
+/*! @verifies PPL-SPEC-000932 */
 bool rational_form_scaling_cartesian_endpoint_models() {
   const Literal_Form_Row row = literal_form_coefficients();
   const Form source = literal_rational_form(row);
@@ -654,6 +588,7 @@ bool rational_form_scaling_cartesian_endpoint_models() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000933 */
 bool rational_form_division_nonzero_endpoint_models() {
   const Literal_Form_Row row = literal_form_coefficients();
   const Form source = literal_rational_form(row);
@@ -670,6 +605,7 @@ bool rational_form_division_nonzero_endpoint_models() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000925 */
 bool rational_form_assignment_growth_retains_snapshots() {
   const Literal_Form_Row row = literal_form_coefficients();
   Form donor = literal_rational_form(row);
@@ -684,6 +620,8 @@ bool rational_form_assignment_growth_retains_snapshots() {
     && has_endpoints(donor.inhomogeneous_term(), "1/2", "11/4");
 }
 
+/*! @verifies PPL-SPEC-000927
+    @verifies PPL-SPEC-000931 */
 bool rational_form_unary_reflection_endpoint_models() {
   const Literal_Form_Row row = literal_form_coefficients();
   const Form source = literal_rational_form(row);
@@ -712,6 +650,7 @@ bool malformed_form_header_then_complete_recovery(const std::string& malformed) 
     && receiver.space_dimension() == source.space_dimension();
 }
 
+/*! @verifies PPL-SPEC-000937 */
 bool linear_form_empty_dimension_header_recovery() {
   for (const std::string& text : {std::string(), std::string(" \t\n")})
     if (!malformed_form_header_then_complete_recovery<rt_r_oc>(text)
@@ -721,6 +660,7 @@ bool linear_form_empty_dimension_header_recovery() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000937 */
 bool linear_form_nonnumeric_dimension_header_recovery() {
   for (const std::string& text : {std::string("dimension"), std::string("? 3")})
     if (!malformed_form_header_then_complete_recovery<rt_r_oc>(text)
@@ -730,6 +670,7 @@ bool linear_form_nonnumeric_dimension_header_recovery() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000938 */
 bool linear_form_zero_and_unit_human_composition() {
   using namespace IO_Operators;
   std::ostringstream expected_zero;
@@ -867,6 +808,7 @@ bool native_form_model(unsigned mode) {
 }
 #endif // PPL_SUPPORTED_DOUBLE
 
+/*! @verifies PPL-SPEC-000940 */
 bool native_form_single_variable_corner_model() {
 #if PPL_SUPPORTED_DOUBLE
   return native_form_model(0);
@@ -874,6 +816,7 @@ bool native_form_single_variable_corner_model() {
   return true;
 #endif // PPL_SUPPORTED_DOUBLE
 }
+/*! @verifies PPL-SPEC-000940 */
 bool native_form_three_variable_corner_model() {
 #if PPL_SUPPORTED_DOUBLE
   return native_form_model(1);
@@ -881,6 +824,8 @@ bool native_form_three_variable_corner_model() {
   return true;
 #endif // PPL_SUPPORTED_DOUBLE
 }
+/*! @verifies PPL-SPEC-000925
+    @verifies PPL-SPEC-000940 */
 bool native_form_donor_copy_histories() {
 #if PPL_SUPPORTED_DOUBLE
   return native_form_model(2);
@@ -888,6 +833,7 @@ bool native_form_donor_copy_histories() {
   return true;
 #endif // PPL_SUPPORTED_DOUBLE
 }
+/*! @verifies PPL-SPEC-000940 */
 bool native_form_missing_coordinate_recovery() {
 #if PPL_SUPPORTED_DOUBLE
   return native_form_model(3);
@@ -897,6 +843,7 @@ bool native_form_missing_coordinate_recovery() {
 }
 
 
+/*! @verifies PPL-SPEC-000938 */
 bool linear_form_affine_human_composition() {
   using namespace IO_Operators;
   const Variable variable(2);
@@ -938,6 +885,7 @@ operator_scalar_cells() {
 
 
 
+/*! @verifies PPL-SPEC-000931 */
 bool rational_form_scalar_subtract_update_model() {
   const Literal_Form_Row row = literal_form_coefficients();
   for (const Literal_Form_Bounds& cell : operator_scalar_cells()) {
@@ -951,6 +899,7 @@ bool rational_form_scalar_subtract_update_model() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000931 */
 bool rational_form_scalar_update_returns_original_object() {
   for (dimension_type dimension : {0U,1U,3U,7U,65U}) {
     Form result = sized_zero(dimension);
@@ -1005,10 +954,12 @@ operator_open_scalar_update() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000931 */
 bool rational_form_scalar_update_open_endpoint_model() {
   return operator_open_scalar_update();
 }
 
+/*! @verifies PPL-SPEC-000931 */
 bool rational_form_repeated_scalar_subtractions_keep_independent_widths() {
   const Literal_Form_Row row = literal_form_coefficients();
   Form actual = literal_rational_form(row);
@@ -1023,6 +974,7 @@ bool rational_form_repeated_scalar_subtractions_keep_independent_widths() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000931 */
 bool rational_form_scalar_translation_preserves_ambient_dimension() {
   for (dimension_type dimension : {0U,1U,2U,7U,65U}) {
     Linear_Expression expression(-3);
@@ -1043,6 +995,7 @@ bool rational_form_scalar_translation_preserves_ambient_dimension() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000931 */
 bool rational_form_scalar_update_preserves_signed_coefficient_cells() {
   const Literal_Form_Row row = {{Literal_Form_Bounds("-9","-2"),
     Literal_Form_Bounds("-1","5"),Literal_Form_Bounds("3","7"),
@@ -1082,6 +1035,7 @@ operator_dimensional_matches(const Form& actual,dimension_type dimension,
   return true;
 }
 
+/*! @verifies PPL-SPEC-000935 */
 bool qualified_form_swap_transfers_distinct_dimensions() {
   for (dimension_type left : {0U,1U,7U,65U})
     for (dimension_type right : {0U,2U,8U,66U}) {
@@ -1095,6 +1049,7 @@ bool qualified_form_swap_transfers_distinct_dimensions() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000935 */
 bool qualified_form_swap_transfers_interval_constants() {
   Form a(interval("-2","5")),b(interval("1/3","7/3"));
   Parma_Polyhedra_Library::swap(a,b);
@@ -1103,6 +1058,7 @@ bool qualified_form_swap_transfers_interval_constants() {
     && has_endpoints(b.inhomogeneous_term(),"-2","5");
 }
 
+/*! @verifies PPL-SPEC-000935 */
 bool qualified_form_self_swap_preserves_literal_coefficients() {
   const Literal_Form_Row row=literal_form_coefficients();
   Form actual=literal_rational_form(row);
@@ -1110,6 +1066,7 @@ bool qualified_form_self_swap_preserves_literal_coefficients() {
   return matches_literal_row(actual,row);
 }
 
+/*! @verifies PPL-SPEC-000935 */
 bool qualified_form_swap_cycles_keep_all_owned_values() {
   Form a=operator_dimensional_source(1,-3);
   Form b=operator_dimensional_source(7,5);
@@ -1127,6 +1084,8 @@ bool qualified_form_swap_cycles_keep_all_owned_values() {
     && operator_dimensional_matches(c,0,11);
 }
 
+/*! @verifies PPL-SPEC-000925
+    @verifies PPL-SPEC-000931 */
 bool rational_form_scalar_and_source_donors_remain_independent() {
   const Literal_Form_Row row=literal_form_coefficients();
   const Literal_Form_Bounds cell("-2","4");
@@ -1174,6 +1133,7 @@ operator_integer_source() {
   return source;
 }
 
+/*! @verifies PPL-SPEC-000931 */
 bool integer_interval_form_scalar_update_model() {
   for (int lower : {-3,-1,0,2})
     for (int width : {0,2}) {
@@ -1187,6 +1147,7 @@ bool integer_interval_form_scalar_update_model() {
     }
   return true;
 }
+/*! @verifies PPL-SPEC-000935 */
 bool integer_interval_qualified_swap_retains_dimensions_and_snapshots() {
   Linear_Form<Integer_Interval> a=operator_integer_source();
   Linear_Form<Integer_Interval> b(operator_integer_cell(7,9));
@@ -1198,6 +1159,12 @@ bool integer_interval_qualified_swap_retains_dimensions_and_snapshots() {
     && operator_integer_matches(snapshot,-2,5);
 }
 
+/*! @verifies PPL-SPEC-000921
+    @verifies PPL-SPEC-000923
+    @verifies PPL-SPEC-000927
+    @verifies PPL-SPEC-000928
+    @verifies PPL-SPEC-000931
+    @verifies PPL-SPEC-000932 */
 bool linear_form_documented_interval_composition() {
   const Variable x2(2),x5(5);
   const rt_r_oc x5_coefficient=interval("2","3");
@@ -1266,6 +1233,8 @@ reject_sparse_expression_above_form_dimension_limit() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000924
+    @verifies PPL-SPEC-000926 */
 bool
 linear_form_rejects_valid_sparse_expressions_above_its_vector_limit() {
   return reject_sparse_expression_above_form_dimension_limit<rt_r_oc>()
@@ -1289,7 +1258,6 @@ BEGIN_MAIN
   DO_TEST(linear_form_stream_extent_and_failed_input_reuse);
   DO_TEST(linear_form_serialization_coefficient_types);
   DO_TEST(linear_form_infinite_singleton_roundtrip);
-  DO_TEST(integer_interval_inactive_bound_serialization);
   DO_TEST(integer_linear_form_inactive_bound_serialization);
   DO_TEST(rational_forms_from_expression_representations);
   DO_TEST(rational_form_add_subtract_endpoint_models);
