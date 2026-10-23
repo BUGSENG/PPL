@@ -51,6 +51,8 @@ namespace Parma_Polyhedra_Library {
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are identical.
 /*! \relates OR_Matrix */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000777 Compares space dimension and every stored coordinate exactly.
+*/
 template <typename T>
 bool operator==(const OR_Matrix<T>& x, const OR_Matrix<T>& y);
 
@@ -99,6 +101,8 @@ operator<<(std::ostream& s, const OR_Matrix<T>& m);
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 
+/*! @satisfies PPL-SPEC-000771 Owns the pseudo-triangular coordinate array and its coefficient lifetime.
+*/
 template <typename T>
 class Parma_Polyhedra_Library::OR_Matrix {
 private:
@@ -122,21 +126,33 @@ private:
       Ordinary copy constructor.
     */
     template <typename V>
+    /*! @satisfies PPL-SPEC-000778 Copies compatible coefficient borrowing bindings.
+    */
     Pseudo_Row(const Pseudo_Row<V>& y);
 
     //! Destructor.
+    /*! @satisfies PPL-SPEC-000778 Releases a row-view wrapper without owning coefficients.
+    */
     ~Pseudo_Row();
 
     //! Subscript operator.
+    /*! @satisfies PPL-SPEC-000779 Borrows the actual coefficient within the physical row width.
+    */
     U& operator[](dimension_type k) const;
 
     //! Default constructor: creates an invalid object that has to be assigned.
+    /*! @satisfies PPL-SPEC-000778 Creates an unbound view requiring binding before access.
+    */
     Pseudo_Row();
 
     //! Copy constructor.
+    /*! @satisfies PPL-SPEC-000778 Copies the nonowning row binding.
+    */
     Pseudo_Row(const Pseudo_Row& y) = default;
 
     //! Assignment operator.
+    /*! @satisfies PPL-SPEC-000778 Rebinds the nonowning row value.
+    */
     Pseudo_Row& operator=(const Pseudo_Row& y);
 
   private:
@@ -233,6 +249,8 @@ private:
       from row_begin() or row_end().
       When used as a matrix's endpoint, \p n_rows must equal its num_rows().
     */
+    /*! @satisfies PPL-SPEC-000780 Creates a count-only endpoint with no coefficient storage.
+    */
     any_row_iterator(dimension_type n_rows);
 
     /*! \brief
@@ -241,6 +259,8 @@ private:
 
       \p base must be the first coefficient of a live, nonempty matrix.
     */
+    /*! @satisfies PPL-SPEC-000780 Binds row zero to the first live coefficient of a nonempty matrix.
+    */
     explicit any_row_iterator(U& base);
 
     /*! \brief
@@ -248,6 +268,8 @@ private:
       from a non-const iterator.
     */
     template <typename V>
+    /*! @satisfies PPL-SPEC-000780 Copies a compatible position and independently cached row view.
+    */
     any_row_iterator(const any_row_iterator<V>& y);
 
     /*! \brief
@@ -255,6 +277,8 @@ private:
       to a const_iterator.
     */
     template <typename V>
+    /*! @satisfies PPL-SPEC-000780 Assigns compatible position and cached-view bindings.
+    */
     any_row_iterator& operator=(const any_row_iterator<V>& y);
 
     /*! \brief
@@ -263,6 +287,8 @@ private:
       The returned reference requires this cursor to remain alive and
       unchanged. Copy the view by value to retain it independently.
     */
+    /*! @satisfies PPL-SPEC-000781 Borrows the current cursor cache while it remains alive and unchanged.
+    */
     reference operator*() const;
 
     /*! \brief
@@ -270,18 +296,28 @@ private:
 
       The returned pointer requires this cursor to remain alive and unchanged.
     */
+    /*! @satisfies PPL-SPEC-000781 Borrows the current cursor cache while it remains alive and unchanged.
+    */
     pointer operator->() const;
 
     //! Prefix increment operator.
+    /*! @satisfies PPL-SPEC-000782 Advances by one physical row and returns this cursor.
+    */
     any_row_iterator& operator++();
 
     //! Postfix increment operator.
+    /*! @satisfies PPL-SPEC-000782 Advances while returning an independent old cursor.
+    */
     any_row_iterator operator++(int);
 
     //! Prefix decrement operator.
+    /*! @satisfies PPL-SPEC-000782 Retreats by one physical row and returns this cursor.
+    */
     any_row_iterator& operator--();
 
     //! Postfix decrement operator.
+    /*! @satisfies PPL-SPEC-000782 Retreats while returning an independent old cursor.
+    */
     any_row_iterator operator--(int);
 
     /*! \brief
@@ -292,62 +328,94 @@ private:
       those coefficients remain alive and unmoved, independently of this
       iterator.
     */
+    /*! @satisfies PPL-SPEC-000783 Returns the selected live row as an independent borrowing value.
+    */
     value_type operator[](difference_type m) const;
 
     //! Assignment-increment operator.
+    /*! @satisfies PPL-SPEC-000783 Changes the row position by the admitted signed displacement.
+    */
     any_row_iterator& operator+=(difference_type m);
 
     //! Assignment-increment operator for \p m of unsigned type.
+    /*! @satisfies PPL-SPEC-000783 Changes the row position by the admitted unsigned displacement.
+    */
     template <typename Unsigned>
     typename Enable_If<(static_cast<Unsigned>(-1) > 0), any_row_iterator&>::type
     operator+=(Unsigned m);
 
     //! Assignment-decrement operator.
+    /*! @satisfies PPL-SPEC-000783 Subtracts the admitted signed row displacement.
+    */
     any_row_iterator& operator-=(difference_type m);
 
     //! Returns the difference between \p *this and \p y.
+    /*! @satisfies PPL-SPEC-000784 Returns the signed row-index difference for one matrix.
+    */
     difference_type operator-(const any_row_iterator& y) const;
 
     //! Returns the sum of \p *this and \p m.
+    /*! @satisfies PPL-SPEC-000783 Returns a displaced cursor without changing this cursor.
+    */
     any_row_iterator operator+(difference_type m) const;
 
     //! Returns the sum of \p *this and \p m, for \p m of unsigned type.
+    /*! @satisfies PPL-SPEC-000783 Returns an unsigned-offset cursor without changing this cursor.
+    */
     template <typename Unsigned>
     typename Enable_If<(static_cast<Unsigned>(-1) > 0), any_row_iterator>::type
     operator+(Unsigned m) const;
 
     //! Returns the difference of \p *this and \p m.
+    /*! @satisfies PPL-SPEC-000783 Returns a signed-offset cursor without changing this cursor.
+    */
     any_row_iterator operator-(difference_type m) const;
 
     //! Returns <CODE>true</CODE> if and only if \p *this is equal to \p y.
+    /*! @satisfies PPL-SPEC-000784 Compares row indices within the same matrix.
+    */
     bool operator==(const any_row_iterator& y) const;
 
     /*! \brief
       Returns <CODE>true</CODE> if and only if \p *this
       is different from \p y.
     */
+    /*! @satisfies PPL-SPEC-000784 Compares row indices within the same matrix.
+    */
     bool operator!=(const any_row_iterator& y) const;
 
     //! Returns <CODE>true</CODE> if and only if \p *this is less than \p y.
+    /*! @satisfies PPL-SPEC-000784 Compares row indices within the same matrix.
+    */
     bool operator<(const any_row_iterator& y) const;
 
     /*! \brief
       Returns <CODE>true</CODE> if and only if \p *this is less than
       or equal to \p y.
     */
+    /*! @satisfies PPL-SPEC-000784 Compares row indices within the same matrix.
+    */
     bool operator<=(const any_row_iterator& y) const;
 
     //! Returns <CODE>true</CODE> if and only if \p *this is greater than \p y.
+    /*! @satisfies PPL-SPEC-000784 Compares row indices within the same matrix.
+    */
     bool operator>(const any_row_iterator& y) const;
 
     /*! \brief
       Returns <CODE>true</CODE> if and only if \p *this is greater than
       or equal to \p y.
     */
+    /*! @satisfies PPL-SPEC-000784 Compares row indices within the same matrix.
+    */
     bool operator>=(const any_row_iterator& y) const;
 
+    /*! @satisfies PPL-SPEC-000781 Reports the physical width formula at the current row index.
+    */
     dimension_type row_size() const;
 
+    /*! @satisfies PPL-SPEC-000781 Reports the row index without accessing coefficients.
+    */
     dimension_type index() const;
 
   private:
@@ -378,6 +446,8 @@ public:
 
 public:
   //! Returns the maximum number of rows of a OR_Matrix.
+  /*! @satisfies PPL-SPEC-000772 Reports the supported even physical row bound.
+  */
   static dimension_type max_num_rows();
 
   //! Builds a matrix with specified dimensions.
@@ -388,19 +458,33 @@ public:
     This constructor creates a matrix with \p 2*num_dimensions rows.
     Each element is initialized to plus infinity.
   */
+  /*! @satisfies PPL-SPEC-000772 Constructs the sized positive-infinite array with incomplete-owner cleanup.
+      @satisfies PPL-SPEC-000790
+  */
   OR_Matrix(dimension_type num_dimensions);
 
   //! Copy constructor.
+  /*! @satisfies PPL-SPEC-000773 Copies the exact array into independent ownership.
+      @satisfies PPL-SPEC-000790
+  */
   OR_Matrix(const OR_Matrix& y);
 
   //! Constructs a conservative approximation of \p y.
+  /*! @satisfies PPL-SPEC-000774 Converts each physical coordinate upward into independent ownership.
+      @satisfies PPL-SPEC-000790
+  */
   template <typename U>
   explicit OR_Matrix(const OR_Matrix<U>& y);
 
   //! Destructor.
+  /*! @satisfies PPL-SPEC-000772 Destroys the completed coefficient lifetimes and releases owned storage.
+      @satisfies PPL-SPEC-000790
+  */
   ~OR_Matrix();
 
   //! Assignment operator.
+  /*! @satisfies PPL-SPEC-000775 Prepares an independent row replacement before committing shape metadata.
+  */
   OR_Matrix& operator=(const OR_Matrix& y);
 
 private:
@@ -433,9 +517,13 @@ private:
 
 public:
   //! Returns the size of the row of index \p k.
+  /*! @satisfies PPL-SPEC-000777 Reports the physical row width formula.
+  */
   static dimension_type row_size(dimension_type k);
 
   //! Swaps \p *this with \p y.
+  /*! @satisfies PPL-SPEC-000776 Transfers complete row ownership and shape metadata without coefficient copying.
+  */
   void m_swap(OR_Matrix& y);
 
   //! Makes the matrix grow by adding more space dimensions.
@@ -450,6 +538,9 @@ public:
     then assigned to \p *this.
     Each new element is initialized to plus infinity.
   */
+  /*! @satisfies PPL-SPEC-000787 Preserves old coordinates and initializes new coordinates to positive infinity on success.
+      @satisfies PPL-SPEC-000790
+  */
   void grow(dimension_type new_dim);
 
   //! Makes the matrix shrink by removing the last space dimensions.
@@ -459,6 +550,8 @@ public:
 
     Erases from matrix to the end the rows with index
     greater than 2*new_dim-1.
+  */
+  /*! @satisfies PPL-SPEC-000788 Retains the new shape prefix and destroys removed logical coefficients.
   */
   void shrink(dimension_type new_dim);
 
@@ -474,12 +567,19 @@ public:
     If the new dimension is less than the old one, it erase from the matrix
     the rows having index greater than 2*new_dim-1
   */
+  /*! @satisfies PPL-SPEC-000789 Establishes the new shape without promising old-prefix values on growth.
+      @satisfies PPL-SPEC-000790
+  */
   void resize_no_copy(dimension_type new_dim);
 
   //! Returns the space-dimension of the matrix.
+  /*! @satisfies PPL-SPEC-000777 Reports the characteristic space dimension.
+  */
   dimension_type space_dimension() const;
 
   //! Returns the number of rows in the matrix.
+  /*! @satisfies PPL-SPEC-000777 Reports twice the characteristic dimension.
+  */
   dimension_type num_rows() const;
 
   //! \name Subscript operators.
@@ -490,6 +590,8 @@ public:
     Requires \p k < num_rows(); the viewed coefficients must remain alive
     and unmoved while the view is used.
   */
+  /*! @satisfies PPL-SPEC-000779 Returns the mutable borrowing row value at the selected physical index.
+  */
   row_reference_type operator[](dimension_type k);
 
   /*! \brief
@@ -498,6 +600,8 @@ public:
     Requires \p k < num_rows(); the viewed coefficients must remain alive
     and unmoved while the view is used.
   */
+  /*! @satisfies PPL-SPEC-000779 Returns the const borrowing row value at the selected physical index.
+  */
   const_row_reference_type operator[](dimension_type k) const;
   //@}
 
@@ -505,6 +609,8 @@ public:
   /*! \brief
     Returns a mutable row cursor pointing to the first row if the matrix
     is nonempty, otherwise its count-only past-the-end cursor.
+  */
+  /*! @satisfies PPL-SPEC-000785 Returns the first live row or an empty count-only endpoint.
   */
   row_iterator row_begin();
 
@@ -515,11 +621,15 @@ public:
     For an empty matrix it is count-only and must not be navigated or
     dereferenced.
   */
+  /*! @satisfies PPL-SPEC-000785 Returns the physical-row endpoint for the current shape.
+  */
   row_iterator row_end();
 
   /*! \brief
     Returns a const row cursor pointing to the first row if the matrix
     is nonempty, otherwise its count-only past-the-end cursor.
+  */
+  /*! @satisfies PPL-SPEC-000785 Returns the const first live row or an empty count-only endpoint.
   */
   const_row_iterator row_begin() const;
 
@@ -530,6 +640,8 @@ public:
     For an empty matrix it is count-only and must not be navigated or
     dereferenced.
   */
+  /*! @satisfies PPL-SPEC-000785 Returns the const physical-row endpoint for the current shape.
+  */
   const_row_iterator row_end() const;
 
   /*! \brief
@@ -537,9 +649,13 @@ public:
     if \p *this is not empty;
     otherwise, returns the past-the-end element_iterator.
   */
+  /*! @satisfies PPL-SPEC-000786 Starts the mutable physical row-major coefficient range.
+  */
   element_iterator element_begin();
 
   //! Returns the past-the-end element_iterator.
+  /*! @satisfies PPL-SPEC-000786 Ends the mutable physical row-major coefficient range.
+  */
   element_iterator element_end();
 
   /*! \brief
@@ -547,12 +663,18 @@ public:
     if \p *this is not empty;
     otherwise, returns the past-the-end const_iterator.
   */
+  /*! @satisfies PPL-SPEC-000786 Starts the const physical row-major coefficient range.
+  */
   const_element_iterator element_begin() const;
 
   //! Returns the past-the-end const element iterator.
+  /*! @satisfies PPL-SPEC-000786 Ends the const physical row-major coefficient range.
+  */
   const_element_iterator element_end() const;
 
   //! Clears the matrix deallocating all its rows.
+  /*! @satisfies PPL-SPEC-000788 Replaces the old allocation with a valid owning empty matrix.
+  */
   void clear();
 
   PPL_OUTPUT_DECLARATIONS
@@ -582,6 +704,8 @@ namespace Parma_Polyhedra_Library {
 //! Swaps \p x with \p y.
 /*! \relates OR_Matrix */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000776 Swaps complete matrix ownership and shape.
+*/
 template <typename T>
 void swap(OR_Matrix<T>& x, OR_Matrix<T>& y);
 
@@ -589,6 +713,8 @@ void swap(OR_Matrix<T>& x, OR_Matrix<T>& y);
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are different.
 /*! \relates OR_Matrix */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000777 Negates exact matrix value equality.
+*/
 template <typename T>
 bool operator!=(const OR_Matrix<T>& x, const OR_Matrix<T>& y);
 

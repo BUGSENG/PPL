@@ -87,6 +87,10 @@ infinite_metrics(const Matrix& x, const Matrix& y) {
   return x.OK() && y.OK() && x == saved_x && y == saved_y;
 }
 
+/*! @verifies PPL-SPEC-000767 Checks independent literal array metrics or the selected matrix validity condition.
+    @verifies PPL-SPEC-000768
+    @verifies PPL-SPEC-000769
+*/
 bool
 db_finite_norms_preserve_independent_copy_histories() {
   DB x(2), y(2);
@@ -136,6 +140,10 @@ shared_infinities() {
   return exact_metrics(x, y, {{7, 5, 4}});
 }
 
+/*! @verifies PPL-SPEC-000767 Checks independent literal array metrics or the selected matrix validity condition.
+    @verifies PPL-SPEC-000768
+    @verifies PPL-SPEC-000769
+*/
 bool db_shared_infinities_do_not_hide_finite_differences() { return shared_infinities<DB>(); }
 bool or_shared_infinities_do_not_hide_finite_differences() { return shared_infinities<OR>(); }
 
@@ -147,6 +155,10 @@ infinite_disagreement() {
   return infinite_metrics(x, y);
 }
 
+/*! @verifies PPL-SPEC-000767 Checks independent literal array metrics or the selected matrix validity condition.
+    @verifies PPL-SPEC-000768
+    @verifies PPL-SPEC-000769
+*/
 bool db_one_sided_infinity_has_infinite_distance() { return infinite_disagreement<DB>(); }
 bool or_one_sided_infinity_has_infinite_distance() { return infinite_disagreement<OR>(); }
 
@@ -171,6 +183,11 @@ empty_and_undefined() {
   return one.OK() && two.OK() && one == saved_one && two == saved_two;
 }
 
+/*! @verifies PPL-SPEC-000767 Checks independent literal array metrics or the selected matrix validity condition.
+    @verifies PPL-SPEC-000768
+    @verifies PPL-SPEC-000769
+    @verifies PPL-SPEC-000770
+*/
 bool db_empty_and_dimension_rejection_allow_fresh_recovery() { return empty_and_undefined<DB>(); }
 bool or_empty_and_dimension_rejection_allow_fresh_recovery() { return empty_and_undefined<OR>(); }
 
@@ -340,6 +357,8 @@ db_matrix_nan_rejection_and_restoration() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000765 Checks independent literal array metrics or the selected matrix validity condition.
+*/
 bool
 db_matrix_checker_propagates_nan_rejection_from_every_row() {
   bool ok = db_matrix_nan_rejection_and_restoration<int>()

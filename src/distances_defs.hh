@@ -25,25 +25,34 @@ site: http://bugseng.com/products/ppl/ . */
 #include "distances_types.hh"
 #include "Rounding_Dir_defs.hh"
 
+/*! @satisfies PPL-SPEC-000767 Supplies the selected entry-array distance accumulation and finalization. */
 template <typename Temp>
 struct Parma_Polyhedra_Library::Rectilinear_Distance_Specialization {
+  /*! @satisfies PPL-SPEC-000767 Adds the current absolute coordinate difference to the running distance. */
   static void combine(Temp& running, const Temp& current, Rounding_Dir dir);
 
+  /*! @satisfies PPL-SPEC-000767 Retains the completed rectilinear accumulation. */
   static void finalize(Temp&, Rounding_Dir);
 };
 
+/*! @satisfies PPL-SPEC-000768 Supplies the selected entry-array distance accumulation and finalization. */
 template <typename Temp>
 struct Parma_Polyhedra_Library::Euclidean_Distance_Specialization {
+  /*! @satisfies PPL-SPEC-000768 Adds the squared current coordinate difference to the running squared distance. */
   static void combine(Temp& running, Temp& current, Rounding_Dir dir);
 
+  /*! @satisfies PPL-SPEC-000768 Applies the requested directed square root to the accumulated squared distance. */
   static void finalize(Temp& running, Rounding_Dir dir);
 };
 
 
+/*! @satisfies PPL-SPEC-000769 Supplies the selected entry-array distance accumulation and finalization. */
 template <typename Temp>
 struct Parma_Polyhedra_Library::L_Infinity_Distance_Specialization {
+  /*! @satisfies PPL-SPEC-000769 Retains the larger running or current coordinate difference. */
   static void combine(Temp& running, const Temp& current, Rounding_Dir);
 
+  /*! @satisfies PPL-SPEC-000769 Retains the completed maximum-coordinate accumulation. */
   static void finalize(Temp&, Rounding_Dir);
 };
 

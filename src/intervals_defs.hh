@@ -227,6 +227,7 @@ class I_Constraint_Base {
 template <typename Derived>
 class I_Constraint_Common : public I_Constraint_Base {
 public:
+  /*! @satisfies PPL-SPEC-000686 Preserves the source predicate on the destination's represented carrier. */
   template <typename T>
   Result convert_real(T& to) const {
     const Derived& c = static_cast<const Derived&>(*this);
@@ -309,6 +310,7 @@ public:
     PPL_UNREACHABLE;
     return V_EMPTY;
   }
+  /*! @satisfies PPL-SPEC-000687 Produces one or two outward predicates enclosing the source real constraint. */
   template <typename T>
   Result convert_real(T& to1, Result& rel2, T& to2) const {
     const Derived& c = static_cast<const Derived&>(*this);
@@ -362,6 +364,7 @@ public:
       return V_EMPTY;
     }
   }
+  /*! @satisfies PPL-SPEC-000688 Normalizes strict and fractional cutoffs while preserving admitted integer candidates. */
   template <typename T>
   Result convert_integer(T& to) const {
     Result rel = convert_real(to);

@@ -448,6 +448,8 @@ lcm_gcd_exact(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   return mul<To_Policy, To_Policy, To_Policy>(to, to, a_y, dir);
 }
 
+/*! @satisfies PPL-SPEC-000575 Returns the exact scalar sign by comparison
+    with mathematical zero. */
 template <typename Policy, typename Type>
 inline Result_Relation
 sgn_generic(const Type& x) {
@@ -476,6 +478,8 @@ struct Safe_Int_Comparison<T1, T2, typename Enable_If<(C_Integer<T1>::value && C
 };
 
 
+/*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
+    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering. */
 template <typename T1, typename T2>
 inline typename Enable_If<(Safe_Int_Comparison<T1, T2>::value
                            || Safe_Conversion<T1, T2>::value
@@ -506,6 +510,8 @@ lt(const T1& x, const T2& y) {
     return x < y;
   }
 }
+/*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
+    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering. */
 template <typename T1, typename T2>
 inline typename Enable_If<(Safe_Int_Comparison<T1, T2>::value
                            || Safe_Conversion<T1, T2>::value
@@ -534,6 +540,8 @@ le(const T1& x, const T2& y) {
     return x <= y;
   }
 }
+/*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
+    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering. */
 template <typename T1, typename T2>
 inline typename Enable_If<(Safe_Int_Comparison<T1, T2>::value
                            || Safe_Conversion<T1, T2>::value
@@ -563,6 +571,7 @@ eq(const T1& x, const T2& y) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename S, typename U>
 inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
                            && C_Integer<U>::value
@@ -571,6 +580,7 @@ lt(const S& x, const U& y) {
   return x < 0 || static_cast<typename C_Integer<S>::other_type>(x) < y;
 }
 
+/*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename U, typename S>
 inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
                            && C_Integer<U>::value
@@ -579,6 +589,7 @@ lt(const U& x, const S& y) {
   return y >= 0 && x < static_cast<typename C_Integer<S>::other_type>(y);
 }
 
+/*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename S, typename U>
 inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
                            && C_Integer<U>::value
@@ -587,6 +598,7 @@ le(const S& x, const U& y) {
   return x < 0 || static_cast<typename C_Integer<S>::other_type>(x) <= y;
 }
 
+/*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename U, typename S>
 inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
                            && C_Integer<U>::value
@@ -595,6 +607,7 @@ le(const U& x, const S& y) {
   return y >= 0 && x <= static_cast<typename C_Integer<S>::other_type>(y);
 }
 
+/*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename S, typename U>
 inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
                            && C_Integer<U>::value
@@ -603,6 +616,7 @@ eq(const S& x, const U& y) {
   return x >= 0 && static_cast<typename C_Integer<S>::other_type>(x) == y;
 }
 
+/*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename U, typename S>
 inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
                            && C_Integer<U>::value
@@ -611,6 +625,8 @@ eq(const U& x, const S& y) {
   return y >= 0 && x == static_cast<typename C_Integer<S>::other_type>(y);
 }
 
+/*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
+    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering. */
 template <typename T1, typename T2>
 inline typename Enable_If<(!Safe_Conversion<T1, T2>::value
                            && !Safe_Conversion<T2, T1>::value
@@ -637,6 +653,8 @@ eq(const T1& x, const T2& y) {
   return r == V_EQ && x == tmp;
 }
 
+/*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
+    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering. */
 template <typename T1, typename T2>
 inline typename Enable_If<(!Safe_Conversion<T1, T2>::value
                            && !Safe_Conversion<T2, T1>::value
@@ -659,6 +677,8 @@ lt(const T1& x, const T2& y) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
+    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering. */
 template <typename T1, typename T2>
 inline typename
 Enable_If<(!Safe_Conversion<T1, T2>::value
@@ -728,6 +748,8 @@ eq_p(const Type1& x, const Type2& y) {
   return eq(x, y);
 }
 
+/*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
+    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering. */
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline Result_Relation

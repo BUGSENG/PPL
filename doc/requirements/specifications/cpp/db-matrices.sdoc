@@ -1,0 +1,1179 @@
+[DOCUMENT]
+TITLE: Internal square bound-matrix interfaces
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000751
+TITLE: Square bound-matrix values and valid ownership
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``DB_Matrix<T>`` shall own a square coordinate-indexed array of ``T``
+entries, stored as independently owned ``DB_Row<T>`` rows. Row/column
+coordinates shall determine entry identity; neither spare capacity nor
+row-owner addresses shall change represented array values. Each selected
+element operation shall retain [LINK: PPL-SPEC-000651] and its supported
+arithmetic, rounding, resource, initialization and synchronization
+prerequisites. Every admitted dimension shall fit both advertised row
+and column bounds, with representable capacity and memory calculations.
+
+Mutable row access shall not permit clients to break the matrix shape:
+callers shall retain each row's logical size and actual shared capacity
+when returning to matrix operations. Storage access/copying may carry the
+selected element type's valid extended values; operations requiring only
+finite or positive-infinite bound values shall state that scope separately.
+Borrowed rows and coefficients shall remain subject to their owner's
+lifetime and the selected mutation's invalidation rules.
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   template <typename T> class DB_Matrix;
+<<<
+RATIONALE: >>>
+A square storage interface needs exact coordinates and ownership rules without confusing raw entries with higher-level closed difference-bound shapes.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independently indexed arrays through constructed/copy/mutation histories and verify row sizes, owner independence and actual entry addresses.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000752
+TITLE: Empty and sized matrix construction and dimension limits
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Default construction shall create a zero-by-zero matrix with no logical
+rows and an empty row range. Construction with admitted dimension
+:math:`n` shall create exactly :math:`n` rows of :math:`n` entries each,
+initially positive infinity at every coordinate, including the diagonal.
+Zero dimension shall be admitted by either form. Destruction shall release
+every owned row and coefficient exactly once.
+
+``max_num_rows()`` shall report the supported row-container count bound,
+and ``max_num_columns()`` the supported ``DB_Row<T>`` count bound. Square
+construction shall require both bounds; they shall not promise enough
+available memory to realize the advertised maximum. Construction failure
+shall retain [LINK: PPL-SPEC-000766].
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   DB_Matrix();
+   explicit DB_Matrix(dimension_type n);
+   ~DB_Matrix();
+   static dimension_type max_num_rows();
+   static dimension_type max_num_columns();
+<<<
+RATIONALE: >>>
+Raw bound matrices start unconstrained at every coordinate; semantic diagonal conventions belong to their higher-level owners.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check default/sized zero matrices, every cell of several positive dimensions, row/column bound consistency and exact resource cleanup after construction failure.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000753
+TITLE: Independent matrix copy construction
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Ordinary copying shall create the same square dimension and exactly the
+source's entry values in independently owned rows. It shall preserve the
+source, and changes or destruction of either owner shall not change the
+other's entries. Physical spare capacities need not be copied exactly.
+A source supplied through an rvalue shall use ordinary copying; no
+distinct move constructor shall be required. Empty sources shall copy
+as empty matrices. Failed copying shall release the incomplete target
+and preserve the source under [LINK: PPL-SPEC-000766].
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   DB_Matrix(const DB_Matrix& y);
+<<<
+RATIONALE: >>>
+Exact array copying must preserve coordinate values independently of the storage owners and capacity choices.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent cell expectations, row/coefficient addresses, source mutation/destruction, empty sources, rvalue copying and multi-limb rational/integer values.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000754
+TITLE: Pointwise upward matrix conversion
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Cross-element-type construction shall create the same square dimension
+and an independent row at every source coordinate. Its entry conversion
+shall follow [LINK: PPL-SPEC-000657]: finite successful conversions shall
+bound the exact source upward, exact representable values shall remain
+exact, and supported extended values shall retain their meanings. The
+source shall remain unchanged; an empty source shall yield an empty
+target. Source/target policies shall admit every requested conversion
+and rounding direction, including all intermediates. Failure shall
+follow [LINK: PPL-SPEC-000766].
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   template <typename U> explicit DB_Matrix(const DB_Matrix<U>& y);
+<<<
+RATIONALE: >>>
+Changing bound representation must round outward at each actual matrix coordinate rather than change row/column associations.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare signed rational cells with independent GMP ceilings for integral targets and exact same-value conversions for rational targets, including positive infinity, empty matrices and source preservation.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000755
+TITLE: Matrix value assignment and exceptional target state
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Successful assignment shall replace the target by the source dimension
+and independently owned entry values and return the target wrapper.
+The source shall be preserved. Self-assignment shall retain all entries,
+dimension and capacity metadata without rebuilding the row container.
+
+A reported recoverable failure during assignment may leave a partially
+replaced target. Its completed objects and owned allocations shall remain
+safely destructible; no square value or coherent old/new mathematical
+result shall be claimed for that target. A complete subsequent assignment
+from a valid owner may establish a new valid value. Source state and
+temporary-resource cleanup shall retain [LINK: PPL-SPEC-000766].
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   DB_Matrix& operator=(const DB_Matrix& y);
+<<<
+RATIONALE: >>>
+Vector-of-row assignment can replace rows incrementally, so a failed value replacement needs a distinct permitted state from successful square copying.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent assignment across dimensions and source destruction, self-assignment and source preservation; inject allocation/element-copy failures and verify safe target destruction or complete replacement.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000756
+TITLE: Whole-matrix ownership exchange
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Member and free swap shall exchange the complete row containers, logical
+dimensions and associated row-capacity metadata without coefficient
+copying or allocation. Empty and nonempty matrices and self-swap shall
+be admitted. Existing borrowed row/entry objects shall retain their
+identity and values while their owning storage remains alive, with
+ownership transferred to the other wrapper. Endpoints and future queries
+shall be obtained from the appropriate resulting owner.
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   void m_swap(DB_Matrix& y);
+   template <typename T> void swap(DB_Matrix<T>& x, DB_Matrix<T>& y);
+<<<
+RATIONALE: >>>
+Swapping matrix owners must carry dimensions and capacities together with the actual numerical storage.
+<<<
+VERIFICATION_CRITERIA: >>>
+Retain row/entry addresses through empty/nonempty and self-swaps, compare complete independent arrays, and inject allocation/element-copy failures that must remain unconsumed.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000757
+TITLE: Dimensions, indexed rows and array equality
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``num_rows()`` shall return the square array dimension. Subscript at
+:math:`0\leq i<n` shall return the actual mutable or const row at index
+:math:`i`; valid coefficient access shall retain
+[LINK: PPL-SPEC-000655]. Const access shall not expose mutable entries.
+Equality shall mean equal square dimensions and pairwise equal values
+at every coordinate under the selected ``T`` comparison. Inequality
+shall negate it. Capacity, independent copies and row-owner addresses
+shall not affect that result. These queries shall not modify entries.
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   dimension_type num_rows() const;
+   DB_Row<T>& operator[](dimension_type i);
+   const DB_Row<T>& operator[](dimension_type i) const;
+   template <typename T> bool operator==(const DB_Matrix<T>& x, const DB_Matrix<T>& y);
+   template <typename T> bool operator!=(const DB_Matrix<T>& x, const DB_Matrix<T>& y);
+<<<
+RATIONALE: >>>
+Square array identity is a coordinatewise value property, independent of storage representation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every indexed row/entry address, empty dimensions, unequal dimensions, equal copies and a changed cell at each coordinate against independent arrays.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000758
+TITLE: Read-only forward row iterators
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The row iterator shall provide a read-only forward range over actual
+``DB_Row<T>`` objects. Dereference and arrow shall borrow the exact
+occupied row, preserving const qualification; prefix increment shall
+advance and return the same wrapper, and postfix shall return the prior
+position while advancing. Copies/assignment shall retain the same
+borrowed position independently; compatible position equality/inequality
+shall follow the underlying row-vector iterator.
+Its category shall be ``std::forward_iterator_tag`` and its remaining
+iterator aliases shall retain those of the underlying const row-vector
+iterator.
+
+Default construction shall value-initialize the underlying position,
+usable under its singular-position rules. Explicit construction shall
+admit a current compatible ``std::vector<DB_Row<T>>::const_iterator``.
+Array endpoints shall be queried from their owner; empty begin/end shall
+compare equal. Element access shall exclude end, and advancement shall
+stay within the live range. Clients shall reacquire row iterators after
+container-replacing or size-changing mutations.
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   class const_iterator;
+   const_iterator begin() const;
+   const_iterator end() const;
+   // Members of DB_Matrix<T>::const_iterator:
+   const_iterator();
+   explicit const_iterator(const typename std::vector<DB_Row<T>>::const_iterator& b);
+   const_iterator(const const_iterator& y);
+   const_iterator& operator=(const const_iterator& y);
+   reference operator*() const;
+   pointer operator->() const;
+   const_iterator& operator++();
+   const_iterator operator++(int);
+   bool operator==(const const_iterator& y) const;
+   bool operator!=(const const_iterator& y) const;
+<<<
+RATIONALE: >>>
+Read-only row traversal must expose real const rows, rather than temporary copies or mutable aliases.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check forward iterator traits, every row address, copied multipass positions, prefix/postfix return identities, default binding/assignment, empty ranges and an explicit adapter over an independent row vector.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000759
+TITLE: Growth preserves the old square and adds infinity coordinates
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Growth shall require an admitted new dimension at least the current
+dimension. It shall produce that new square, preserving every old
+coordinate's value in the upper-left common square and initializing
+every newly introduced row or column position to positive infinity.
+Equal-dimension growth shall preserve the existing value. Storage may
+be recycled or replaced; clients shall reacquire borrowed row/entry
+positions after a size change.
+
+A supported recoverable allocation or element-construction/copy failure
+shall preserve the old complete square value and dimension, destroy
+incomplete rows/columns, and permit a valid retry. Physical capacities
+and wrapper addresses need not remain unchanged. Common prerequisites
+shall retain [LINK: PPL-SPEC-000751].
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   void grow(dimension_type new_dimension);
+<<<
+RATIONALE: >>>
+Dimension growth extends the bound coordinate space while retaining all old associations and leaving new bounds unconstrained.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare repeated growth histories with independent upper-left/infinity models across storage capacities; enumerate allocation and coefficient failures for row-vector relocation and both recycled/new row storage, then retry.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000760
+TITLE: Discarding resize establishes the requested square
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Discarding resize shall admit any supported new dimension, including
+zero, shrinkage, equal size and growth. It shall establish the requested
+square with valid logical entries. It shall make no preservation promise
+for old entry values; callers shall initialize values they require after
+the call. Newly constructed logical positions shall initially be positive
+infinity. Storage may be recycled and clients shall reacquire borrows.
+
+A supported recoverable failure during growth preparation shall destroy
+incomplete additions and retain the old complete square value and
+dimension so that a retry remains possible. Shrinkage shall retain the
+selected element types' nonthrowing destruction prerequisite.
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   void resize_no_copy(dimension_type new_dimension);
+<<<
+RATIONALE: >>>
+Callers that discard prior values need a square resize without relying on incidental storage recycling.
+<<<
+VERIFICATION_CRITERIA: >>>
+Enumerate shrinking/equal/growing histories, initialize every desired new value independently before comparing it, and inject each growth allocation/element failure followed by retry.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000761
+TITLE: Reloadable ASCII records for admitted bound values
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+ASCII dump shall write one dimension token followed by exactly the
+row-major :math:`n^2` coefficient tokens, using whitespace separators and
+row breaks. Under compatible decimal numeric stream conventions, finite
+and positive-infinite values supported by the selected mathematical
+output/input profiles shall reload with the same mathematical matrix
+value. Numerical output shall retain [LINK: PPL-SPEC-000529] and
+[LINK: PPL-SPEC-000530]; the promise shall concern value rather than
+native object bytes or a zero sign bit.
+
+Dumping shall not modify entries or ownership. Selected payloads shall
+lie in the loader's admitted domain of [LINK: PPL-SPEC-000762] for this
+reloadability guarantee. Stream failures/exceptions shall follow their
+configured channels and shall not constitute successful publication.
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   void ascii_dump(std::ostream& s) const;
+   void ascii_dump() const;
+<<<
+RATIONALE: >>>
+Persistent textual matrix records need explicit framing and numerical value fidelity distinct from ABI byte encodings.
+<<<
+VERIFICATION_CRITERIA: >>>
+Round-trip empty, finite rational/integer/native and positive-infinite matrices, compare every independent coordinate value and confirm following-record framing without relying on object representation.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000762
+TITLE: Exact ASCII input, forbidden payloads and failure state
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+ASCII load shall read one admitted dimension and exactly its square
+count of row-major payloads. A successful load shall establish a valid
+square with exactly those mathematical finite or positive-infinite values,
+requiring exact selected-profile conversion of each token. Missing or
+malformed dimension/payload tokens, NaN, negative infinity and inexact
+payload conversions shall not yield true. Following stream content shall
+remain available after the completed record and permitted separating
+whitespace. Supported dimensions/resources and stream/numeric-policy
+prerequisites shall apply.
+
+A false parse or reported exception shall not claim an old or new complete
+mathematical value. The target shall remain safely destructible and may
+be replaced by a complete valid assignment or complete supported load;
+callers shall not rely on uncommitted partial values. Recoverable resource
+exceptions shall propagate through their configured channels.
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   bool ascii_load(std::istream& s);
+<<<
+RATIONALE: >>>
+Text input must distinguish exact admitted bounds and complete framing from partial or forbidden numerical records.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every truncated position, malformed dimensions and values, forbidden infinities/NaN and inexact integer/native conversions, exact records and concatenated frames; destroy failed targets or replace them through complete fresh input.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000763
+TITLE: Matrix presentation and diagnostic printing
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The human-readable stream operator shall write entries in row-major
+order, with spaces between entries and a row break after each row, and
+return the supplied stream. It shall omit the dimension header used by
+ASCII dump. Element text shall retain the selected mathematical output
+profile. An empty matrix shall produce no row text. ``print()`` shall
+use the matrix's configured user-level stream presentation on standard
+error. Neither operation shall change entries or ownership; stream
+failures shall retain the configured stream/error-policy behavior.
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   void print() const;
+   namespace IO_Operators {
+     template <typename T>
+     std::ostream& operator<<(std::ostream& s, const DB_Matrix<T>& x);
+   }
+<<<
+RATIONALE: >>>
+Human-readable matrix presentation and framed persistent records serve different interface purposes.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare exact independently supplied row text for empty/singleton/small matrices, stream-return identity and captured diagnostic output, retaining original cell values.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000764
+TITLE: Matrix container and coefficient memory accounting
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+External memory accounting shall include the row vector's allocated
+element capacity and each constructed row's known-capacity external
+storage/payload under [LINK: PPL-SPEC-000658]. Total memory shall add the
+matrix wrapper size. Known row-capacity metadata shall remain associated
+with the actual owned row allocations across copies, assignment, swaps,
+growth and discarding resize. Memory sums shall be representable and
+selected element memory hooks shall accurately describe their payload.
+Queries shall preserve values, ownership and lifetimes.
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   memory_size_type external_memory_in_bytes() const;
+   memory_size_type total_memory_in_bytes() const;
+<<<
+RATIONALE: >>>
+Memory estimates must include both row-owner storage and the separately allocated bound entries they manage.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check wrapper-size differences and independent row/payload sums at observable capacities, including empty matrices, grown/shrunk owners and swaps with different dimensions/capacities.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000765
+TITLE: Square-storage and row validity diagnostics
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``OK()`` shall return false if the row-vector count disagrees with the
+matrix's logical column-size metadata or a row fails its size/capacity
+and non-NaN checks of [LINK: PPL-SPEC-000659]. Otherwise those checks shall
+return true, with empty matrices admitted. Element/profile hooks and
+configured extra-debug capacity metadata shall retain their own semantics.
+The result shall describe square storage and row validity, without
+establishing higher-level shape closure or excluding every value that
+a particular matrix consumer forbids. It shall not repair invalid values
+or provide mathematical-value guarantees after a failed partial load or
+assignment.
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   bool OK() const;
+<<<
+RATIONALE: >>>
+Internal structural diagnostics must be distinguished from the stronger invariants of bounded-difference abstractions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check ordinary/empty matrices, diagnostic NaN at each cell and recovery through exact replacement, and configured size/capacity checks without using corrupted storage as a normal value.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000766
+TITLE: Incomplete matrix cleanup and operation-specific failure guarantees
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Failure during sized/copy/upward-conversion construction shall destroy
+every completed row/coefficient and release all resources acquired for
+the incomplete matrix, preserving any source matrix. Destruction shall
+safely release storage for the completed objects in every documented
+exceptional state. Assignment shall retain [LINK: PPL-SPEC-000755],
+growth and discarding resize [LINK: PPL-SPEC-000759] and
+[LINK: PPL-SPEC-000760], and input [LINK: PPL-SPEC-000762].
+
+Recoverable allocation, coefficient and stream exceptions shall not
+become successful mathematical values. The guarantees shall require
+the selected element operations to retain their supported failure states
+and nonthrowing destruction, and shall not promise recovery from fatal
+GMP allocation failure or violated caller preconditions.
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   explicit DB_Matrix(dimension_type n);
+   DB_Matrix(const DB_Matrix& y);
+   template <typename U> explicit DB_Matrix(const DB_Matrix<U>& y);
+   ~DB_Matrix();
+<<<
+RATIONALE: >>>
+Container cleanup and numerical-value rollback have distinct scopes during partial construction and mutation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inject each observable row-container/backing/coefficient construction failure, count live objects and owned storage before/after cleanup, preserve sources and retry only through the documented operation-specific state guarantees.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000767
+TITLE: Rectilinear distance between bound-entry arrays
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+With admitted workspaces and numerical prerequisites of
+[LINK: PPL-SPEC-000770], this operation shall return false for unequal
+matrix dimensions, leaving the result and workspaces unchanged. For
+equal dimensions it shall return true and assign the requested directed
+approximation of the rectilinear entry-array distance
+:math:`\sum_{i,j} d_{ij}`, where :math:`d_{ij}` is the absolute finite-value
+difference. Equal positive-infinite entries shall contribute zero;
+exactly one positive infinity at any coordinate shall make the distance
+positive infinity. Empty equal-dimensional matrices shall have distance
+zero. Negative infinities and NaN shall remain outside this metric domain.
+
+The sum shall use the selected temporary/result profiles and
+rounding direction; a successful upward result shall bound the exact
+distance above and a downward result below. Matrix coordinates shall
+retain their values except where the supplied result overlaps an entry.
+Reported numerical/resource failures shall not be true results.
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   template <typename Temp, typename To, typename T>
+   bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
+                        const DB_Matrix<T>& x, const DB_Matrix<T>& y,
+                        Rounding_Dir dir, Temp& tmp0, Temp& tmp1, Temp& tmp2);
+<<<
+RATIONALE: >>>
+Distances of raw stored bound arrays need explicit coordinate, infinity and rounding conventions independent of geometric-set distance.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independently computed rational rectilinear distances and directed bounds, symmetry, empty/dimension mismatch, shared/one-sided infinities and supported result overlaps.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000768
+TITLE: Euclidean distance between bound-entry arrays
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+With admitted workspaces and numerical prerequisites of
+    [LINK: PPL-SPEC-000770], this operation shall return false for unequal
+    matrix dimensions, leaving the result and workspaces unchanged. For
+    equal dimensions it shall return true and assign the requested directed
+    approximation of the Euclidean entry-array distance
+    :math:`\sqrt{\sum_{i,j}d_{ij}^{\,2}}`, where :math:`d_{ij}` is the absolute finite-value
+    difference. Equal positive-infinite entries shall contribute zero;
+    exactly one positive infinity at any coordinate shall make the distance
+    positive infinity. Empty equal-dimensional matrices shall have distance
+    zero. Negative infinities and NaN shall remain outside this metric domain.
+
+    The square-root of the sum of squares shall use the selected temporary/result profiles and
+    rounding direction; a successful upward result shall bound the exact
+    distance above and a downward result below. Matrix coordinates shall
+    retain their values except where the supplied result overlaps an entry.
+    Reported numerical/resource failures shall not be true results.
+
+For rational temporaries, square-root enclosure shall retain [LINK: PPL-SPEC-000502] and the calling context's precision of [LINK: PPL-SPEC-000503].
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   template <typename Temp, typename To, typename T>
+   bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
+                        const DB_Matrix<T>& x, const DB_Matrix<T>& y,
+                        Rounding_Dir dir, Temp& tmp0, Temp& tmp1, Temp& tmp2);
+<<<
+RATIONALE: >>>
+Distances of raw stored bound arrays need explicit coordinate, infinity and rounding conventions independent of geometric-set distance.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independently computed rational Euclidean distances and directed bounds, symmetry, empty/dimension mismatch, shared/one-sided infinities and supported result overlaps.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000769
+TITLE: Maximum-coordinate distance between bound-entry arrays
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+With admitted workspaces and numerical prerequisites of
+[LINK: PPL-SPEC-000770], this operation shall return false for unequal
+matrix dimensions, leaving the result and workspaces unchanged. For
+equal dimensions it shall return true and assign the requested directed
+approximation of the maximum-coordinate entry-array distance
+:math:`\max_{i,j}d_{ij}`, where :math:`d_{ij}` is the absolute finite-value
+difference. Equal positive-infinite entries shall contribute zero;
+exactly one positive infinity at any coordinate shall make the distance
+positive infinity. Empty equal-dimensional matrices shall have distance
+zero. Negative infinities and NaN shall remain outside this metric domain.
+
+The maximum shall use the selected temporary/result profiles and
+rounding direction; a successful upward result shall bound the exact
+distance above and a downward result below. Matrix coordinates shall
+retain their values except where the supplied result overlaps an entry.
+Reported numerical/resource failures shall not be true results.
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   template <typename Temp, typename To, typename T>
+   bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
+                        const DB_Matrix<T>& x, const DB_Matrix<T>& y,
+                        Rounding_Dir dir, Temp& tmp0, Temp& tmp1, Temp& tmp2);
+<<<
+RATIONALE: >>>
+Distances of raw stored bound arrays need explicit coordinate, infinity and rounding conventions independent of geometric-set distance.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independently computed rational maximum-coordinate distances and directed bounds, symmetry, empty/dimension mismatch, shared/one-sided infinities and supported result overlaps.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000770
+TITLE: Distance scratch storage, admissible overlaps and numeric conditions
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Distance calls shall require live valid square matrices, admitted finite
+or positive-infinite entries, a supported requested rounding direction,
+and temporary/result profiles supporting all conversion, subtraction,
+accumulation and finalization operations. Every intermediate bound shall
+satisfy its selected profile's representability/resource prerequisites.
+The three supplied mutable temporary objects shall be pairwise distinct
+and disjoint from matrix entry storage; their values may be overwritten.
+
+The result output may be independent, overlap any one temporary when
+types permit, or overlap one live source entry when all scratch objects
+remain independent. Result meaning shall use the matrices' values on
+entry. The same matrix may be supplied for both inputs. Unequal-dimension
+failure shall precede scratch/result modification. Other failures shall
+retain the selected numerical policies' own permitted output/scratch
+states without a general rollback guarantee. Initialization and
+synchronization shall retain [LINK: PPL-SPEC-000033] where required.
+The generic distance helper shall apply these conditions when selected
+with the library's rectilinear, Euclidean or maximum-coordinate distance
+specialization for the same temporary type.
+<<<
+INTERFACE: >>>
+Internal source header: ``DB_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``DB_Matrix<T>``
+except the indicated nested row iterator. Dependent aliases retain their
+source-declared types.
+
+.. code-block:: cpp
+
+   template <typename Specialization, typename Temp, typename To, typename T>
+   bool l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
+                            const DB_Matrix<T>& x, const DB_Matrix<T>& y,
+                            Rounding_Dir dir, Temp& tmp0, Temp& tmp1, Temp& tmp2);
+<<<
+RATIONALE: >>>
+Caller-supplied scratch storage needs actual alias and failure conditions without excluding supported result overlaps.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check result aliases to each scratch object and a source entry, identical input owners, unchanged result/workspaces on dimension mismatch and supported directions/profiles using independent exact-distance oracles.
+<<<
+SOURCE: >>>
+``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
+``src/DB_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
+``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
+``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

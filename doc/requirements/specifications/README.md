@@ -773,6 +773,90 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000559 | Checked scalar value swap |
 | PPL-SPEC-000560 | Checked scalar memory-size inspection |
 
+## Internal square bound-matrix interfaces
+
+[Internal square bound-matrix interfaces](cpp/db-matrices.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000751 | Square bound-matrix values and valid ownership |
+| PPL-SPEC-000752 | Empty and sized matrix construction and dimension limits |
+| PPL-SPEC-000753 | Independent matrix copy construction |
+| PPL-SPEC-000754 | Pointwise upward matrix conversion |
+| PPL-SPEC-000755 | Matrix value assignment and exceptional target state |
+| PPL-SPEC-000756 | Whole-matrix ownership exchange |
+| PPL-SPEC-000757 | Dimensions, indexed rows and array equality |
+| PPL-SPEC-000758 | Read-only forward row iterators |
+| PPL-SPEC-000759 | Growth preserves the old square and adds infinity coordinates |
+| PPL-SPEC-000760 | Discarding resize establishes the requested square |
+| PPL-SPEC-000761 | Reloadable ASCII records for admitted bound values |
+| PPL-SPEC-000762 | Exact ASCII input, forbidden payloads and failure state |
+| PPL-SPEC-000763 | Matrix presentation and diagnostic printing |
+| PPL-SPEC-000764 | Matrix container and coefficient memory accounting |
+| PPL-SPEC-000765 | Square-storage and row validity diagnostics |
+| PPL-SPEC-000766 | Incomplete matrix cleanup and operation-specific failure guarantees |
+| PPL-SPEC-000767 | Rectilinear distance between bound-entry arrays |
+| PPL-SPEC-000768 | Euclidean distance between bound-entry arrays |
+| PPL-SPEC-000769 | Maximum-coordinate distance between bound-entry arrays |
+| PPL-SPEC-000770 | Distance scratch storage, admissible overlaps and numeric conditions |
+
+## Internal octagonal matrix ownership and row interfaces
+
+[Internal octagonal matrix ownership and row interfaces](cpp/or-matrices.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000771 | Pseudo-triangular matrix values and physical coordinates |
+| PPL-SPEC-000772 | Sized construction, destruction and the supported row bound |
+| PPL-SPEC-000773 | Independent ordinary and rvalue copy construction |
+| PPL-SPEC-000774 | Pointwise upward representation conversion |
+| PPL-SPEC-000775 | Value assignment and assignment failure preservation |
+| PPL-SPEC-000776 | Whole-owner swap and borrowed coefficient identity |
+| PPL-SPEC-000777 | Dimension queries, row-width formula and exact array equality |
+| PPL-SPEC-000778 | Borrowing row-view construction, conversion and lifetime |
+| PPL-SPEC-000779 | Coordinate subscripting through borrowing row values |
+| PPL-SPEC-000780 | Row-cursor binding, copying and compatible const conversion |
+| PPL-SPEC-000781 | Row-cursor aliases, cached views and position queries |
+| PPL-SPEC-000782 | Row-cursor prefix and postfix traversal |
+| PPL-SPEC-000783 | Signed and unsigned row offsets and indexed view values |
+| PPL-SPEC-000784 | Row-position comparison and signed differences |
+| PPL-SPEC-000785 | Mutable and const row-range endpoints |
+| PPL-SPEC-000786 | Flattened element ranges and physical row-major order |
+| PPL-SPEC-000787 | Value-preserving dimension growth |
+| PPL-SPEC-000788 | Dimension shrinkage and complete clearing |
+| PPL-SPEC-000789 | Discarding resize and valid rebuilt shape |
+| PPL-SPEC-000790 | Incomplete-owner cleanup and mutation failure states |
+
+## C++ scalar machine ASCII persistence
+
+[C++ scalar machine ASCII persistence](cpp/scalar-ascii.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000571 | Exact scalar ASCII persistence |
+| PPL-SPEC-000572 | Finite floating scalar ASCII byte records |
+| PPL-SPEC-000573 | Finite floating scalar ASCII reload and framing |
+| PPL-SPEC-000574 | Scalar ASCII stream delivery and failure handling |
+
+## C++ finite scalar sign and ordering
+
+[C++ finite scalar sign and ordering](cpp/scalar-ordering.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000575 | Exact scalar sign and ordering |
+| PPL-SPEC-000576 | Mixed finite floating and exact scalar ordering |
+
+## Internal finite interval cutoff conversions
+
+[Internal finite interval cutoff conversions](cpp/interval-conversions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000686 | Single real cutoff conversion on the destination carrier |
+| PPL-SPEC-000687 | Paired real cutoff conversion and point enclosure |
+| PPL-SPEC-000688 | Integral cutoff normalization |
+
 ## Code and test traceability
 
 Use `@satisfies PPL-SPEC-...` in canonical class or member documentation and

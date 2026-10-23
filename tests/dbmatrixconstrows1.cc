@@ -98,6 +98,9 @@ empty_and_singleton() {
   return matches_const_rows(singleton, {{-7}});
 }
 
+/*! @verifies PPL-SPEC-000752 Checks literal row values, row/entry addresses and independent const traversal histories.
+    @verifies PPL-SPEC-000758
+*/
 bool
 empty_and_singleton_ranges() {
   return empty_and_singleton<int>() && empty_and_singleton<mpz_class>()
@@ -114,6 +117,9 @@ ordered_rows() {
   return matches_const_rows(matrix, model);
 }
 
+/*! @verifies PPL-SPEC-000757 Checks literal row values, row/entry addresses and independent const traversal histories.
+    @verifies PPL-SPEC-000758
+*/
 bool
 const_rows_are_multipass_and_preserve_cell_order() {
   return ordered_rows<int>() && ordered_rows<mpz_class>()
@@ -142,6 +148,9 @@ grown_rows() {
   return matches_const_rows(matrix, grown);
 }
 
+/*! @verifies PPL-SPEC-000758 Checks literal row values, row/entry addresses and independent const traversal histories.
+    @verifies PPL-SPEC-000759
+*/
 bool
 growth_preserves_old_cells_and_initializes_new_cells() {
   return grown_rows<int>() && grown_rows<mpz_class>()
@@ -187,6 +196,12 @@ copied_swapped_and_refilled_rows() {
     && matches_const_rows(copy, initial);
 }
 
+/*! @verifies PPL-SPEC-000753 Checks literal row values, row/entry addresses and independent const traversal histories.
+    @verifies PPL-SPEC-000755
+    @verifies PPL-SPEC-000756
+    @verifies PPL-SPEC-000758
+    @verifies PPL-SPEC-000760
+*/
 bool
 copy_swap_and_discarding_resize_create_independent_ranges() {
   return copied_swapped_and_refilled_rows<int>()

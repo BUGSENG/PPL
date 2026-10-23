@@ -44,6 +44,8 @@ ext_to_handle(const Type& x) {
     && (Policy::has_infinity || Policy::has_nan);
 }
 
+/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
+*/
 template <typename Policy, typename Type>
 inline Result_Relation
 sgn_ext(const Type& x) {
@@ -886,6 +888,9 @@ lcm_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
+    @satisfies PPL-SPEC-000576 Interprets mixed finite scalar policy representations.
+*/
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline Result_Relation
@@ -914,6 +919,9 @@ cmp_ext(const Type1& x, const Type2& y) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
+    @satisfies PPL-SPEC-000576 Interprets mixed finite scalar policy representations.
+*/
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -934,6 +942,9 @@ lt_ext(const Type1& x, const Type2& y) {
   return lt_p<Policy1, Policy2>(x, y);
 }
 
+/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
+    @satisfies PPL-SPEC-000576 Interprets mixed finite scalar policy representations.
+*/
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -941,6 +952,9 @@ gt_ext(const Type1& x, const Type2& y) {
   return lt_ext<Policy2, Policy1>(y, x);
 }
 
+/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
+    @satisfies PPL-SPEC-000576 Interprets mixed finite scalar policy representations.
+*/
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -961,6 +975,9 @@ le_ext(const Type1& x, const Type2& y) {
   return le_p<Policy1, Policy2>(x, y);
 }
 
+/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
+    @satisfies PPL-SPEC-000576 Interprets mixed finite scalar policy representations.
+*/
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -968,6 +985,9 @@ ge_ext(const Type1& x, const Type2& y) {
   return le_ext<Policy2, Policy1>(y, x);
 }
 
+/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
+    @satisfies PPL-SPEC-000576 Interprets mixed finite scalar policy representations.
+*/
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -991,6 +1011,9 @@ eq_ext(const Type1& x, const Type2& y) {
   return eq_p<Policy1, Policy2>(x, y);
 }
 
+/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
+    @satisfies PPL-SPEC-000576 Interprets mixed finite scalar policy representations.
+*/
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool

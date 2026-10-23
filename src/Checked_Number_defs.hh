@@ -540,53 +540,53 @@ private:
 template <typename T, typename P>
 struct Slow_Copy<Checked_Number<T, P> > : public Bool<Slow_Copy<T>::value> {};
 
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000321 Recognizes native floating-point NaNs. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_not_a_number(const T& x);
 
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000321 Recognizes native negative infinity. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_minus_infinity(const T& x);
 
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000321 Recognizes native positive infinity. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_plus_infinity(const T& x);
 
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000321 Returns the sign of a native floating-point infinity. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, int>::type
 infinity_sign(const T& x);
 
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000323 Recognizes finite native floating-point integrality. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_integer(const T& x);
 
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename To, typename From>
 typename Enable_If<Is_Native_Or_Checked<To>::value && Is_Special<From>::value, Result>::type
 construct(To& to, const From& x, Rounding_Dir dir);
 
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000324 Assigns a typed marker to native floating-point storage. */
 template <typename To, typename From>
 typename Enable_If<Is_Native_Or_Checked<To>::value && Is_Special<From>::value, Result>::type
 assign_r(To& to, const From& x, Rounding_Dir dir);
 
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename To>
 typename Enable_If<Is_Native_Or_Checked<To>::value, Result>::type
 assign_r(To& to, const char* x, Rounding_Dir dir);
 
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename To, typename To_Policy>
 typename Enable_If<Is_Native_Or_Checked<To>::value, Result>::type
 assign_r(To& to, char* x, Rounding_Dir dir);
@@ -731,14 +731,14 @@ PPL_DECLARE_FUNC4(gcdext_assign_r)
 //@{
 
 //! Returns the total size in bytes of the memory occupied by \p x.
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000560 Reports the owned scalar total-size metric. */
 template <typename T, typename Policy>
 memory_size_type
 total_memory_in_bytes(const Checked_Number<T, Policy>& x);
 
 //! Returns the size in bytes of the memory managed by \p x.
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000560 Reports the owned scalar allocation metric. */
 template <typename T, typename Policy>
 memory_size_type
@@ -750,55 +750,55 @@ external_memory_in_bytes(const Checked_Number<T, Policy>& x);
 //@{
 
 //! Unary plus operator.
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename T, typename Policy>
 Checked_Number<T, Policy>
 operator+(const Checked_Number<T, Policy>& x);
 
 //! Unary minus operator.
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename T, typename Policy>
 Checked_Number<T, Policy>
 operator-(const Checked_Number<T, Policy>& x);
 
 //! Assigns to \p x largest integral value not greater than \p x.
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename T, typename Policy>
 void
 floor_assign(Checked_Number<T, Policy>& x);
 
 //! Assigns to \p x largest integral value not greater than \p y.
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename T, typename Policy>
 void
 floor_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 
 //! Assigns to \p x smallest integral value not less than \p x.
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename T, typename Policy>
 void
 ceil_assign(Checked_Number<T, Policy>& x);
 
 //! Assigns to \p x smallest integral value not less than \p y.
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename T, typename Policy>
 void
 ceil_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 
 //! Round \p x to the nearest integer not larger in absolute value.
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename T, typename Policy>
 void
 trunc_assign(Checked_Number<T, Policy>& x);
 
 //! Assigns to \p x the value of \p y rounded to the nearest integer not larger in absolute value.
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename T, typename Policy>
 void
 trunc_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 
 //! Assigns to \p x its negation.
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000052 Assigns the mathematical integer negation.
 */
 template <typename T, typename Policy>
@@ -806,7 +806,7 @@ void
 neg_assign(Checked_Number<T, Policy>& x);
 
 //! Assigns to \p x the negation of \p y.
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000052 Assigns the mathematical integer negation.
 */
 template <typename T, typename Policy>
@@ -814,7 +814,7 @@ void
 neg_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 
 //! Assigns to \p x its absolute value.
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000052 Assigns the mathematical integer absolute value.
 */
 template <typename T, typename Policy>
@@ -822,7 +822,7 @@ void
 abs_assign(Checked_Number<T, Policy>& x);
 
 //! Assigns to \p x the absolute value of \p y.
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000052 Assigns the mathematical integer absolute value.
 */
 template <typename T, typename Policy>
@@ -830,7 +830,7 @@ void
 abs_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 
 //! Assigns to \p x the value <CODE>x + y * z</CODE>.
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000056 Adds an integral product to the entry destination value.
 */
 template <typename T, typename Policy>
@@ -840,7 +840,7 @@ add_mul_assign(Checked_Number<T, Policy>& x,
                const Checked_Number<T, Policy>& z);
 
 //! Assigns to \p x the value <CODE>x - y * z</CODE>.
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000056 Subtracts an integral product from the entry destination value.
 */
 template <typename T, typename Policy>
@@ -850,7 +850,7 @@ sub_mul_assign(Checked_Number<T, Policy>& x,
                const Checked_Number<T, Policy>& z);
 
 //! Assigns to \p x the greatest common divisor of \p y and \p z.
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000054 Assigns the nonnegative integral greatest common divisor.
 */
 template <typename T, typename Policy>
@@ -863,7 +863,7 @@ gcd_assign(Checked_Number<T, Policy>& x,
   Assigns to \p x the greatest common divisor of \p y and \p z,
   setting \p s and \p t such that s*y + t*z = x = gcd(y, z).
 */
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000055 Assigns the greatest common divisor and Bezout coefficients.
 */
 template <typename T, typename Policy>
@@ -875,7 +875,7 @@ gcdext_assign(Checked_Number<T, Policy>& x,
               const Checked_Number<T, Policy>& z);
 
 //! Assigns to \p x the least common multiple of \p y and \p z.
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000054 Assigns the nonnegative integral least common multiple.
 */
 template <typename T, typename Policy>
@@ -885,7 +885,7 @@ lcm_assign(Checked_Number<T, Policy>& x,
            const Checked_Number<T, Policy>& z);
 
 //! Assigns to \p x the value \f$ y \cdot 2^\mathtt{exp} \f$.
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename T, typename Policy>
 void
 mul_2exp_assign(Checked_Number<T, Policy>& x,
@@ -893,7 +893,7 @@ mul_2exp_assign(Checked_Number<T, Policy>& x,
                 unsigned int exp);
 
 //! Assigns to \p x the value \f$ y / 2^\mathtt{exp} \f$.
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename T, typename Policy>
 void
 div_2exp_assign(Checked_Number<T, Policy>& x,
@@ -904,7 +904,7 @@ div_2exp_assign(Checked_Number<T, Policy>& x,
   If \p z divides \p y, assigns to \p x the quotient of the integer
   division of \p y and \p z.
 
-  \relates Checked_Number
+  \relates Parma_Polyhedra_Library::Checked_Number
   The behavior is undefined if \p z does not divide \p y.
   @satisfies PPL-SPEC-000053 Assigns the exact integral quotient.
 */
@@ -915,7 +915,7 @@ exact_div_assign(Checked_Number<T, Policy>& x,
                  const Checked_Number<T, Policy>& z);
 
 //! Assigns to \p x the integer square root of \p y.
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000057 Assigns the nonnegative floor square root.
 */
 template <typename T, typename Policy>
@@ -929,8 +929,10 @@ void sqrt_assign(Checked_Number<T, Policy>& x,
 //@{
 
 //! Equality operator.
-/*! \relates Checked_Number
-    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
+    @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -939,8 +941,10 @@ typename Enable_If<Is_Native_Or_Checked<T1>::value
                    bool>::type
 operator==(const T1& x, const T2& y);
 
-/*! \relates Checked_Number
-    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
+    @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -948,8 +952,10 @@ inline typename Enable_If<Is_Native_Or_Checked<T1>::value
 equal(const T1& x, const T2& y);
 
 //! Disequality operator.
-/*! \relates Checked_Number
-    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
+    @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -958,8 +964,10 @@ typename Enable_If<Is_Native_Or_Checked<T1>::value
                    bool>::type
 operator!=(const T1& x, const T2& y);
 
-/*! \relates Checked_Number
-    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
+    @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -967,8 +975,10 @@ inline typename Enable_If<Is_Native_Or_Checked<T1>::value
 not_equal(const T1& x, const T2& y);
 
 //! Greater than or equal to operator.
-/*! \relates Checked_Number
-    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
+    @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -977,8 +987,10 @@ typename Enable_If<Is_Native_Or_Checked<T1>::value
                    bool>::type
 operator>=(const T1& x, const T2& y);
 
-/*! \relates Checked_Number
-    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
+    @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -986,8 +998,10 @@ inline typename Enable_If<Is_Native_Or_Checked<T1>::value
 greater_or_equal(const T1& x, const T2& y);
 
 //! Greater than operator.
-/*! \relates Checked_Number
-    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
+    @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -996,8 +1010,10 @@ typename Enable_If<Is_Native_Or_Checked<T1>::value
                    bool>::type
 operator>(const T1& x, const T2& y);
 
-/*! \relates Checked_Number
-    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
+    @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -1005,8 +1021,10 @@ inline typename Enable_If<Is_Native_Or_Checked<T1>::value
 greater_than(const T1& x, const T2& y);
 
 //! Less than or equal to operator.
-/*! \relates Checked_Number
-    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
+    @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -1015,8 +1033,10 @@ typename Enable_If<Is_Native_Or_Checked<T1>::value
                    bool>::type
 operator<=(const T1& x, const T2& y);
 
-/*! \relates Checked_Number
-    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
+    @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -1024,8 +1044,10 @@ inline typename Enable_If<Is_Native_Or_Checked<T1>::value
 less_or_equal(const T1& x, const T2& y);
 
 //! Less than operator.
-/*! \relates Checked_Number
-    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
+    @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
 template <typename T1, typename T2>
 inline
 typename Enable_If<Is_Native_Or_Checked<T1>::value
@@ -1034,8 +1056,10 @@ typename Enable_If<Is_Native_Or_Checked<T1>::value
                    bool>::type
 operator<(const T1& x, const T2& y);
 
-/*! \relates Checked_Number
-    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands. */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+    @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
+    @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
+    @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values. */
 template <typename T1, typename T2>
 inline typename Enable_If<Is_Native_Or_Checked<T1>::value
                           && Is_Native_Or_Checked<T2>::value,
@@ -1046,10 +1070,11 @@ less_than(const T1& x, const T2& y);
   Returns \f$-1\f$, \f$0\f$ or \f$1\f$ depending on whether the value
   of \p x is negative, zero or positive, respectively.
 
-  \relates Checked_Number
+  \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000051 Returns the sign of a finite integral coefficient.
   @satisfies PPL-SPEC-000099 Reports the sign of a finite canonical rational.
   @satisfies PPL-SPEC-000327 Reports the sign of a finite native floating-point value.
+  @satisfies PPL-SPEC-000575 Reports the mathematical sign of exact scalar values.
 */
 template <typename From>
 inline typename Enable_If<Is_Native_Or_Checked<From>::value, int>::type \
@@ -1059,10 +1084,12 @@ sgn(const From& x);
   Returns a negative, zero or positive value depending on whether
   \p x is lower than, equal to or greater than \p y, respectively.
 
-  \relates Checked_Number
+  \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000051 Compares finite integral coefficient values.
   @satisfies PPL-SPEC-000099 Compares finite canonical rational values.
   @satisfies PPL-SPEC-000328 Compares finite native floating-point values.
+  @satisfies PPL-SPEC-000575 Orders exact integer and rational scalar values.
+  @satisfies PPL-SPEC-000576 Orders mixed finite floating and exact values.
 */
 template <typename From1, typename From2>
 inline typename Enable_If<Is_Native_Or_Checked<From1>::value
@@ -1075,7 +1102,7 @@ cmp(const From1& x, const From2& y);
 //! \name Input-Output Operators
 //@{
 
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000529 Writes mathematical numeric text without source mutation. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, Result>::type
@@ -1085,7 +1112,7 @@ output(std::ostream& os,
        Rounding_Dir dir);
 
 //! Output operator.
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000530 Integrates numeric output with the checked policy. */
 template <typename T, typename Policy>
 std::ostream&
@@ -1099,7 +1126,10 @@ operator<<(std::ostream& os, const Checked_Number<T, Policy>& x);
   hexadecimal object bytes followed by a parenthesized readable value.
   The latter is a machine format for the same number type and ABI;
   use output() for mathematical text.
-  \relates Checked_Number
+  \relates Parma_Polyhedra_Library::Checked_Number
+  @satisfies PPL-SPEC-000571 Emits exact scalar persistence records.
+  @satisfies PPL-SPEC-000572 Emits byte-authoritative finite floating records.
+  @satisfies PPL-SPEC-000574 Uses ordinary output stream delivery semantics.
 */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, void>::type
@@ -1107,7 +1137,7 @@ ascii_dump(std::ostream& s, const T& t);
 
 //! Input function.
 /*!
-  \relates Checked_Number
+  \relates Parma_Polyhedra_Library::Checked_Number
 
   \param is
   Input stream to read from;
@@ -1240,7 +1270,7 @@ typename Enable_If<Is_Native_Or_Checked<T>::value, Result>::type
 input(T& x, std::istream& is, Rounding_Dir dir);
 
 //! Input operator.
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000530 Integrates numeric input with the checked policy. */
 template <typename T, typename Policy>
 std::istream&
@@ -1255,7 +1285,10 @@ operator>>(std::istream& is, Checked_Number<T, Policy>& x);
 
   Returns false if the record cannot be read. The destination and stream
   may already have been modified on failure; rollback is not guaranteed.
-  \relates Checked_Number
+  \relates Parma_Polyhedra_Library::Checked_Number
+  @satisfies PPL-SPEC-000571 Reloads compatible exact scalar records.
+  @satisfies PPL-SPEC-000573 Decodes finite floating byte records and framing.
+  @satisfies PPL-SPEC-000574 Reports extraction failures and permits reset/retry.
 */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
@@ -1294,7 +1327,7 @@ T
 not_a_number();
 
 //! Swaps \p x with \p y.
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000559 Exchanges stored values without conversion. */
 template <typename T, typename Policy>
 void swap(Checked_Number<T, Policy>& x, Checked_Number<T, Policy>& y);

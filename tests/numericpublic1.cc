@@ -158,6 +158,28 @@ bool scalar_objects() {
     && Installed_Stream_Policy::last == PPL::V_EQ;
 }
 
+/*! @verifies PPL-SPEC-000571 Checks installed exact scalar ASCII records.
+    @verifies PPL-SPEC-000574 Checks installed scalar record stream delivery and framing.
+    @verifies PPL-SPEC-000575 Checks installed exact scalar comparisons and sign.
+*/
+bool persistence_and_ordering() {
+  const mpq_class value(3, 2);
+  const mpz_class integer(2);
+  std::ostringstream output;
+  PPL::ascii_dump(output, value);
+  if (output.str() != "3/2") return false;
+  mpq_class restored;
+  std::istringstream input(output.str() + " NEXT");
+  if (!PPL::ascii_load(input, restored) || restored != value) return false;
+  std::string next;
+  return (input >> next) && next == "NEXT"
+    && PPL::cmp(value, integer) < 0
+    && PPL::sgn(value) == 1
+    && PPL::less_than(value, integer) && PPL::less_or_equal(value, integer)
+    && !PPL::greater_than(value, integer) && !PPL::greater_or_equal(value, integer)
+    && !PPL::equal(value, integer) && PPL::not_equal(value, integer);
+}
+
 /*! @verifies PPL-SPEC-000502 Checks an installed exact rational square root.
     @verifies PPL-SPEC-000503 Checks installed precision selection and restoration without explicit initialization.
 */
@@ -248,6 +270,9 @@ bool unbounded_functions() {
     @verifies PPL-SPEC-000523 Checks delegated accumulation status and exact stored values.
     @verifies PPL-SPEC-000528 Checks installed exact floating token conversion.
     @verifies PPL-SPEC-000529 Checks installed exact mathematical floating output.
+    @verifies PPL-SPEC-000572 Checks installed finite floating byte-record output.
+    @verifies PPL-SPEC-000573 Checks installed finite floating byte-record reload.
+    @verifies PPL-SPEC-000576 Checks installed mixed floating/rational comparison.
 */
 template <typename F>
 bool floating_interfaces() {
@@ -255,6 +280,14 @@ bool floating_interfaces() {
   F value = F(0);
   std::istringstream token("1.5;");
   std::ostringstream mathematical;
+  std::ostringstream record;
+  PPL::ascii_dump(record, F(1.5));
+  std::istringstream reload(record.str());
+  F restored = F(0);
+  if (!PPL::ascii_load(reload, restored) || restored != F(1.5)
+      || PPL::cmp(restored, fraction) != 0
+      || !PPL::equal(restored, fraction) || PPL::not_equal(restored, fraction))
+    return false;
   if (PPL::input(value, token, PPL::ROUND_IGNORE) != PPL::V_EQ
       || value != F(1.5) || token.peek() != ';'
       || PPL::output(mathematical, value, PPL::Numeric_Format(), PPL::ROUND_IGNORE)
@@ -314,7 +347,7 @@ bool floating_interfaces() {
 int main() {
   bool result = protocols() && integral_conversions() && rational_arithmetic()
     && rational_square_root() && unbounded_arithmetic() && unbounded_functions()
-    && text_interfaces() && scalar_objects();
+    && text_interfaces() && scalar_objects() && persistence_and_ordering();
 #if PPL_SUPPORTED_FLOAT
   result = result && floating_interfaces<float>();
 #endif

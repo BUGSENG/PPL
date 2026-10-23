@@ -642,6 +642,8 @@ bidirectional_stream_ascii_round_trip(const T& expected) {
   return ascii_load(stream, actual) && actual == expected;
 }
 
+/*! @verifies PPL-SPEC-000571 Checks exact integer ASCII round trips.
+    @verifies PPL-SPEC-000574 Checks a bidirectional stream as producer and consumer. */
 bool
 signed_integer_ascii_load_accepts_bidirectional_streams() {
   return bidirectional_stream_ascii_round_trip<int>(-23)
@@ -650,6 +652,9 @@ signed_integer_ascii_load_accepts_bidirectional_streams() {
 }
 
 #if PPL_SUPPORTED_DOUBLE
+/*! @verifies PPL-SPEC-000572 Checks finite native floating ASCII production.
+    @verifies PPL-SPEC-000573 Checks compatible finite floating ASCII reload.
+    @verifies PPL-SPEC-000574 Checks bidirectional stream persistence. */
 bool
 finite_double_ascii_load_accepts_bidirectional_streams() {
   return bidirectional_stream_ascii_round_trip<double>(-1.25)

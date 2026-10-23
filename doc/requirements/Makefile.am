@@ -98,6 +98,11 @@ specifications/cpp/box-status.sdoc \
 specifications/cpp/interval-cutoffs.sdoc \
 specifications/cpp/numeric-policies.sdoc \
 specifications/cpp/checked-scalars.sdoc \
+specifications/cpp/db-matrices.sdoc \
+specifications/cpp/or-matrices.sdoc \
+specifications/cpp/scalar-ascii.sdoc \
+specifications/cpp/scalar-ordering.sdoc \
+specifications/cpp/interval-conversions.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

@@ -20,60 +20,12 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include "throw_on_allocation.hh"
+#include "dbrow_throwing_number.hh"
 #include <sstream>
 #include <array>
 #include <string>
 
 namespace {
-// A row copy can throw even when the matrix allocation already succeeded.
-class Throwing_Number
-  : public Checked_Number<int, Extended_Number_Policy> {
-  using Base = Checked_Number<int, Extended_Number_Policy>;
-  static void check_construction() {
-    if (remaining_constructions == 0)
-      throw std::runtime_error("coefficient construction failure");
-    if (remaining_constructions > 0)
-      --remaining_constructions;
-  }
-  static void check_copy() {
-    if (remaining_copies == 0)
-      throw std::runtime_error("coefficient copy failure");
-    if (remaining_copies > 0)
-      --remaining_copies;
-  }
-public:
-  static int remaining_constructions;
-  static int remaining_copies;
-  static unsigned live;
-  [[maybe_unused]] Throwing_Number() : Base() { ++live; }
-  Throwing_Number(const Plus_Infinity& value, Rounding_Dir dir)
-    : Base(value, dir) {
-    check_construction();
-    ++live;
-  }
-  Throwing_Number(const Throwing_Number& other) : Base(other) {
-    check_copy();
-    ++live;
-  }
-  [[maybe_unused]] Throwing_Number& operator=(const Throwing_Number& other) {
-    check_copy();
-    Base::operator=(static_cast<const Base&>(other));
-    return *this;
-  }
-  ~Throwing_Number() { --live; }
-
-  // Without zero-length arrays, a row's first object is preconstructed.
-  // Assigning its initial infinity must consume the same failure point
-  // as constructing each logical coefficient in the other layout.
-  friend Result assign_r(Throwing_Number& to, const Plus_Infinity& value,
-                         const Rounding_Dir dir) {
-    check_construction();
-    return Parma_Polyhedra_Library::assign_r(static_cast<Base&>(to), value, dir);
-  }
-};
-int Throwing_Number::remaining_constructions = -1;
-int Throwing_Number::remaining_copies = -1;
-unsigned Throwing_Number::live = 0;
 
 template <typename T>
 bool repeated_growth() {
@@ -102,6 +54,10 @@ bool repeated_growth() {
   return matrix.OK();
 }
 
+/*! @verifies PPL-SPEC-000751 Checks exact upper-left cells and newly infinite coordinates across numeric representations.
+    @verifies PPL-SPEC-000752
+    @verifies PPL-SPEC-000759
+*/
 bool growth_values() {
   bool result = repeated_growth<mpq_class>() && repeated_growth<mpz_class>()
     && repeated_growth<int>();
@@ -163,6 +119,9 @@ bool allocation_failures(const dimension_type old_size,
   return reached_success && failed >= min_failures;
 }
 
+/*! @verifies PPL-SPEC-000759 Checks rollback, allocation balance and retry while row-container capacity is retained.
+    @verifies PPL-SPEC-000766
+*/
 bool in_place_allocation_failures() {
   // Growing from an empty matrix leaves room for more row objects.
   // Exercise failure in both the first and a later newly appended row.
@@ -170,16 +129,25 @@ bool in_place_allocation_failures() {
     && allocation_failures(1, 3, true, false, 2);
 }
 
+/*! @verifies PPL-SPEC-000759 Checks rollback and retry when the owning row container needs replacement.
+    @verifies PPL-SPEC-000766
+*/
 bool row_vector_allocation_failures() {
   // Direct construction has spare columns but no spare row objects.
   return allocation_failures(1, 3, false, false, 3);
 }
 
+/*! @verifies PPL-SPEC-000759 Checks replacement-growth allocation failure before value mutation.
+    @verifies PPL-SPEC-000766
+*/
 bool allocation_failures() {
   // Exhausting column capacity must allocate and copy the entire matrix.
   return allocation_failures(4, 19, false, false, 19);
 }
 
+/*! @verifies PPL-SPEC-000760 Checks discarding-resize allocation failure and successful retry.
+    @verifies PPL-SPEC-000766
+*/
 bool resize_allocation_failures() {
   return allocation_failures(1, 2, true, true, 1, true)
     && allocation_failures(1, 3, true, true, 2)
@@ -250,6 +218,9 @@ bool coefficient_construction_failures(const dimension_type old_size,
   return true;
 }
 
+/*! @verifies PPL-SPEC-000759 Checks every newly constructed coefficient failure and cleanup in existing and appended rows.
+    @verifies PPL-SPEC-000766
+*/
 bool coefficient_construction_failures() {
   for (dimension_type size : {1U, 2U})
     if (!coefficient_construction_failures(size, true, false)
@@ -260,6 +231,10 @@ bool coefficient_construction_failures() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000753 Checks source preservation and cleanup when copying rows into replacement storage fails.
+    @verifies PPL-SPEC-000759
+    @verifies PPL-SPEC-000766
+*/
 bool coefficient_copy_failures() {
   for (int step = 0; step < 16; ++step) {
     {
@@ -290,156 +265,9 @@ bool coefficient_copy_failures() {
   return true;
 }
 
-class Swap_Only_Control {
-  const long previous_allocation_countdown;
-  const int previous_copy_countdown;
-public:
-  Swap_Only_Control()
-    : previous_allocation_countdown(Test_Allocation::countdown),
-      previous_copy_countdown(Throwing_Number::remaining_copies) {
-    Test_Allocation::countdown = 0;
-    Throwing_Number::remaining_copies = 0;
-  }
-  ~Swap_Only_Control() {
-    Test_Allocation::countdown = previous_allocation_countdown;
-    Throwing_Number::remaining_copies = previous_copy_countdown;
-  }
-};
 
-bool
-swap_without_coefficient_copies_or_allocations(DB_Row<Throwing_Number>& x,
-                                              DB_Row<Throwing_Number>& y) {
-  const unsigned live_before = Throwing_Number::live;
-  const long allocations_before = Test_Allocation::outstanding;
-  try {
-    Swap_Only_Control control;
-    x.m_swap(y);
-  }
-  catch (...) {
-    return false;
-  }
-  return Throwing_Number::live == live_before
-    && Test_Allocation::outstanding == allocations_before;
-}
-
-bool
-row_swap_into_preconstructed_destination() {
-  const unsigned live_before = Throwing_Number::live;
-  const long allocations_before = Test_Allocation::outstanding;
-  {
-    DB_Row<Throwing_Number> recipient;
-    const Throwing_Number* transferred = nullptr;
-    long owned_allocations;
-    {
-      DB_Row<Throwing_Number> source(2);
-      source[0].raw_value() = 2;
-      source[1].raw_value() = -3;
-      transferred = &source[0];
-      owned_allocations = Test_Allocation::outstanding;
-      if (!swap_without_coefficient_copies_or_allocations(recipient, source)
-          || recipient.size() != 2 || &recipient[0] != transferred
-          || recipient[0].raw_value() != 2
-          || recipient[1].raw_value() != -3 || !recipient.OK(2, 2))
-        return false;
-      // The source is preconstructed: do not query its size or coefficients.
-    }
-    if (recipient.size() != 2 || &recipient[0] != transferred
-        || recipient[0].raw_value() != 2 || recipient[1].raw_value() != -3
-        || Throwing_Number::live != live_before + 2
-        || Test_Allocation::outstanding != owned_allocations)
-      return false;
-  }
-  return Throwing_Number::live == live_before
-    && Test_Allocation::outstanding == allocations_before;
-}
-
-bool
-row_swap_occupied_and_self() {
-  const unsigned live_before = Throwing_Number::live;
-  const long allocations_before = Test_Allocation::outstanding;
-  {
-    DB_Row<Throwing_Number> survivor(3);
-    survivor[0].raw_value() = 2;
-    survivor[1].raw_value() = -3;
-    survivor[2].raw_value() = 5;
-    const Throwing_Number* retained = nullptr;
-    {
-      DB_Row<Throwing_Number> other(2);
-      other[0].raw_value() = 7;
-      other[1].raw_value() = 11;
-      const Throwing_Number* original_survivor = &survivor[0];
-      retained = &other[0];
-      if (!swap_without_coefficient_copies_or_allocations(survivor, other)
-          || survivor.size() != 2 || other.size() != 3
-          || &survivor[0] != retained || &other[0] != original_survivor
-          || survivor[0].raw_value() != 7 || survivor[1].raw_value() != 11
-          || other[0].raw_value() != 2 || other[1].raw_value() != -3
-          || other[2].raw_value() != 5
-          || !survivor.OK(2, 2) || !other.OK(3, 3)
-          || !swap_without_coefficient_copies_or_allocations(survivor, survivor)
-          || &survivor[0] != retained || survivor.size() != 2
-          || survivor[0].raw_value() != 7 || survivor[1].raw_value() != 11)
-        return false;
-    }
-    if (survivor.size() != 2 || &survivor[0] != retained
-        || survivor[0].raw_value() != 7 || survivor[1].raw_value() != 11
-        || Throwing_Number::live != live_before + 2
-        || Test_Allocation::outstanding != allocations_before + 1)
-      return false;
-  }
-  return Throwing_Number::live == live_before
-    && Test_Allocation::outstanding == allocations_before;
-}
-
-bool
-row_swap_reconstructs_donor() {
-  const unsigned live_before = Throwing_Number::live;
-  const long allocations_before = Test_Allocation::outstanding;
-  {
-    DB_Row<Throwing_Number> recipient;
-    DB_Row<Throwing_Number> donor(2);
-    donor[0].raw_value() = 2;
-    donor[1].raw_value() = -3;
-    const Throwing_Number* transferred = &donor[0];
-    if (!swap_without_coefficient_copies_or_allocations(recipient, donor))
-      return false;
-    // Reconstruct the preconstructed donor before accessing it again.
-    donor.construct(3);
-    donor[0].raw_value() = 7;
-    donor[1].raw_value() = 11;
-    donor[2].raw_value() = 13;
-    if (recipient.size() != 2 || &recipient[0] != transferred
-        || recipient[0].raw_value() != 2 || recipient[1].raw_value() != -3
-        || donor.size() != 3 || &donor[0] == transferred
-        || donor[0].raw_value() != 7 || donor[1].raw_value() != 11
-        || donor[2].raw_value() != 13
-        || !recipient.OK(2, 2) || !donor.OK(3, 3)
-        || Throwing_Number::live != live_before + 5
-        || Test_Allocation::outstanding != allocations_before + 2)
-      return false;
-  }
-  return Throwing_Number::live == live_before
-    && Test_Allocation::outstanding == allocations_before;
-}
-
-bool
-row_equality_compares_length_before_coefficients() {
-  using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
-  DB_Row<Number> empty(0), one(1), two(2);
-  assign_r(one[0], 3, ROUND_NOT_NEEDED);
-  assign_r(two[0], 3, ROUND_NOT_NEEDED);
-  assign_r(two[1], -5, ROUND_NOT_NEEDED);
-  const DB_Row<Number> copy(two);
-  // A common prefix does not make vectors of different lengths equal.
-  if (empty == one || one == empty || one == two || two == one
-      || two != copy || !empty.OK(0, 0) || !one.OK(1, 1)
-      || !two.OK(2, 2) || !copy.OK(2, 2))
-    return false;
-  assign_r(two[1], 7, ROUND_NOT_NEEDED);
-  return two != copy && copy[0] == 3 && copy[1] == -5
-    && one[0] == 3;
-}
-
+/*! @verifies PPL-SPEC-000762 Checks rejected headers and complete valid-load recovery.
+*/
 bool
 matrix_text_rejects_missing_dimension_and_allows_fresh_recovery() {
   using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
@@ -472,6 +300,8 @@ matches_literal_rational_db(const Text_DB_Matrix& matrix) {
     && matrix[1][1] == mpq_class(11, 13);
 }
 
+/*! @verifies PPL-SPEC-000762 Checks every incomplete or forbidden scalar position without observing failed values.
+*/
 bool
 db_text_rejects_each_incomplete_or_forbidden_payload_position() {
   const std::array<const char*, 4> payload = {{"1/3", "-5/7", "+inf", "11/13"}};
@@ -504,6 +334,9 @@ db_text_rejects_each_incomplete_or_forbidden_payload_position() {
   return fresh.ascii_load(complete) && matches_literal_rational_db(fresh);
 }
 
+/*! @verifies PPL-SPEC-000761 Checks exact rational/infinity frames, empty records and the following token.
+    @verifies PPL-SPEC-000762
+*/
 bool
 db_text_rational_and_infinite_records_preserve_the_next_frame() {
   Text_DB_Matrix empty(3), rational(0), singleton(2);
@@ -517,6 +350,10 @@ db_text_rational_and_infinite_records_preserve_the_next_frame() {
   return bool(input >> frame) && frame == "FRAME";
 }
 
+/*! @verifies PPL-SPEC-000753 Checks independent loaded values across assignment and destruction.
+    @verifies PPL-SPEC-000755
+    @verifies PPL-SPEC-000762
+*/
 bool
 db_loaded_rationals_own_coefficients_across_replacement_and_destruction() {
   Text_DB_Matrix survivor(0);
@@ -553,10 +390,6 @@ BEGIN_MAIN
   DO_TEST(resize_allocation_failures);
   DO_TEST(coefficient_construction_failures);
   DO_TEST(coefficient_copy_failures);
-  DO_TEST(row_swap_into_preconstructed_destination);
-  DO_TEST(row_swap_occupied_and_self);
-  DO_TEST(row_swap_reconstructs_donor);
-  DO_TEST(row_equality_compares_length_before_coefficients);
   DO_TEST(matrix_text_rejects_missing_dimension_and_allows_fresh_recovery);
   DO_TEST(db_text_rejects_each_incomplete_or_forbidden_payload_position);
   DO_TEST(db_text_rational_and_infinite_records_preserve_the_next_frame);

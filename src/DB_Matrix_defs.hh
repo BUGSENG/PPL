@@ -39,6 +39,7 @@ namespace IO_Operators {
 //! Output operator.
 /*! \relates Parma_Polyhedra_Library::DB_Matrix */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000763 Writes unframed mathematical row presentation and returns the supplied stream. */
 template <typename T>
 std::ostream&
 operator<<(std::ostream& s, const DB_Matrix<T>& c);
@@ -56,41 +57,63 @@ operator<<(std::ostream& s, const DB_Matrix<T>& c);
   Each DB_Matrix<T> object can be viewed as a multiset of DB_Row<T>.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000751 Owns a square coordinate-indexed array of bound entries. */
 template <typename T>
 class Parma_Polyhedra_Library::DB_Matrix {
 public:
   //! Returns the maximum number of rows a DB_Matrix can handle.
+  /*! @satisfies PPL-SPEC-000752 Reports the row-container count limit.
+  */
   static dimension_type max_num_rows();
 
   //! Returns the maximum number of columns a DB_Matrix can handle.
+  /*! @satisfies PPL-SPEC-000752 Reports the coefficient-row count limit.
+  */
   static dimension_type max_num_columns();
 
   //! Builds an empty matrix.
   /*!
     DB_Rows' size and capacity are initialized to \f$0\f$.
   */
+  /*! @satisfies PPL-SPEC-000752 Constructs an empty square owner.
+  */
   DB_Matrix();
 
   //! Builds a square matrix having the specified dimension.
+  /*! @satisfies PPL-SPEC-000752 Constructs every square coordinate as positive infinity.
+      @satisfies PPL-SPEC-000766 Releases incomplete matrix resources if construction fails.
+  */
   explicit DB_Matrix(dimension_type n_rows);
 
   //! Copy constructor.
+  /*! @satisfies PPL-SPEC-000753 Copies all coordinate values into independently owned rows.
+      @satisfies PPL-SPEC-000766 Cleans every completed row if copying fails.
+  */
   DB_Matrix(const DB_Matrix& y);
 
   //! Constructs a conservative approximation of \p y.
+  /*! @satisfies PPL-SPEC-000754 Constructs independent coordinatewise upward-converted bounds.
+      @satisfies PPL-SPEC-000766 Cleans every completed row if conversion construction fails.
+  */
   template <typename U>
   explicit DB_Matrix(const DB_Matrix<U>& y);
 
   //! Destructor.
+  /*! @satisfies PPL-SPEC-000752 Destroys every remaining owned row and coefficient.
+      @satisfies PPL-SPEC-000766 Releases every completed object in the permitted exceptional states.
+  */
   ~DB_Matrix();
 
   //! Assignment operator.
+  /*! @satisfies PPL-SPEC-000755 Replaces the square value on success and preserves ownership for cleanup on failure.
+  */
   DB_Matrix& operator=(const DB_Matrix& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! A read-only iterator over the rows of the matrix.
   /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+  /*! @satisfies PPL-SPEC-000758 Borrows read-only forward positions on the actual row objects. */
   class const_iterator {
   private:
     typedef typename std::vector<DB_Row<T> >::const_iterator Iter;
@@ -106,42 +129,52 @@ public:
     typedef typename std::iterator_traits<Iter>::reference reference;
 
     //! Default constructor.
+    /*! @satisfies PPL-SPEC-000758 Value-initializes the underlying singular row position. */
     const_iterator();
 
     /*! \brief
       Builds a const iterator on the matrix starting from
       an iterator \p b on the elements of the vector \p rows.
     */
+    /*! @satisfies PPL-SPEC-000758 Copies the supplied compatible row-vector position. */
     explicit const_iterator(const Iter& b);
 
     //! Ordinary copy constructor.
+    /*! @satisfies PPL-SPEC-000758 Copies the borrowed row position. */
     const_iterator(const const_iterator& y);
 
     //! Assignment operator.
+    /*! @satisfies PPL-SPEC-000758 Assigns the borrowed row position. */
     const_iterator& operator=(const const_iterator& y);
 
     //! Dereference operator.
+    /*! @satisfies PPL-SPEC-000758 Borrows the exact occupied const row. */
     reference operator*() const;
 
     //! Indirect member selector.
+    /*! @satisfies PPL-SPEC-000758 Returns the exact occupied const row pointer. */
     pointer operator->() const;
 
     //! Prefix increment operator.
+    /*! @satisfies PPL-SPEC-000758 Advances to the following row and returns this wrapper. */
     const_iterator& operator++();
 
     //! Postfix increment operator.
+    /*! @satisfies PPL-SPEC-000758 Advances while returning the preceding row position. */
     const_iterator operator++(int);
 
     /*! \brief
       Returns <CODE>true</CODE> if and only if
       \p *this and \p y are identical.
     */
+    /*! @satisfies PPL-SPEC-000758 Compares compatible row-position identity. */
     bool operator==(const const_iterator& y) const;
 
     /*! \brief
       Returns <CODE>true</CODE> if and only if
       \p *this and \p y are different.
     */
+    /*! @satisfies PPL-SPEC-000758 Negates compatible row-position equality. */
     bool operator!=(const const_iterator& y) const;
   };
 
@@ -150,9 +183,13 @@ public:
     if \p *this is not empty;
     otherwise, returns the past-the-end const_iterator.
   */
+  /*! @satisfies PPL-SPEC-000758 Returns the first read-only row position or empty end.
+  */
   const_iterator begin() const;
 
   //! Returns the past-the-end const_iterator.
+  /*! @satisfies PPL-SPEC-000758 Returns the one-past read-only row position.
+  */
   const_iterator end() const;
 
 private:
@@ -172,6 +209,8 @@ private:
 
 public:
   //! Swaps \p *this with \p y.
+  /*! @satisfies PPL-SPEC-000756 Exchanges complete owners together with logical dimensions and capacities.
+  */
   void m_swap(DB_Matrix& y);
 
   //! Makes the matrix grow by adding more rows and more columns.
@@ -183,6 +222,8 @@ public:
     The contents of the old matrix are copied in the upper, left-hand
     corner of the new matrix, which is then assigned to \p *this.
   */
+  /*! @satisfies PPL-SPEC-000759 Preserves the old square and introduces positive-infinite new coordinates.
+  */
   void grow(dimension_type new_n_rows);
 
   //! Resizes the matrix without worrying about the old contents.
@@ -193,36 +234,65 @@ public:
     A new matrix, with the specified dimension, is created without copying
     the content of the old matrix and assigned to \p *this.
   */
+  /*! @satisfies PPL-SPEC-000760 Establishes the requested square without promising old cell values.
+  */
   void resize_no_copy(dimension_type new_n_rows);
 
   //! Returns the number of rows in the matrix.
+  /*! @satisfies PPL-SPEC-000757 Returns the square dimension.
+  */
   dimension_type num_rows() const;
 
   //! \name Subscript operators.
   //@{
   //! Returns a reference to the \p k-th row of the matrix.
+  /*! @satisfies PPL-SPEC-000757 Borrows the actual indexed mutable row.
+  */
   DB_Row<T>& operator[](dimension_type k);
 
   //! Returns a constant reference to the \p k-th row of the matrix.
+  /*! @satisfies PPL-SPEC-000757 Borrows the actual indexed const row.
+  */
   const DB_Row<T>& operator[](dimension_type k) const;
   //@}
 
   PPL_OUTPUT_DECLARATIONS
+
+  /*! @fn void ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-000761 Writes the dimension and exact row-major bound tokens.
+  */
+
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-000761 Writes the framed bound record to the configured diagnostic stream.
+  */
+
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-000763 Displays the matrix using its user-level row presentation.
+  */
+
 
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
   */
+  /*! @satisfies PPL-SPEC-000762 Loads one complete exact finite/positive-infinite bound record.
+  */
   bool ascii_load(std::istream& s);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*! @satisfies PPL-SPEC-000764 Accounts for the wrapper and complete owned row storage.
+  */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*! @satisfies PPL-SPEC-000764 Accounts for row-vector capacity and each known-capacity row allocation.
+  */
   memory_size_type external_memory_in_bytes() const;
 
   //! Checks if all the invariants are satisfied.
+  /*! @satisfies PPL-SPEC-000765 Checks square storage metadata and every row validity outcome.
+  */
   bool OK() const;
 };
 
@@ -232,6 +302,7 @@ namespace Parma_Polyhedra_Library {
 //! Swaps \p x with \p y.
 /*! \relates DB_Matrix */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000756 Exchanges complete matrix owners. */
 template <typename T>
 void swap(DB_Matrix<T>& x, DB_Matrix<T>& y);
 
@@ -239,6 +310,7 @@ void swap(DB_Matrix<T>& x, DB_Matrix<T>& y);
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are identical.
 /*! \relates DB_Matrix */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000757 Compares dimensions and every coordinate value. */
 template <typename T>
 bool operator==(const DB_Matrix<T>& x, const DB_Matrix<T>& y);
 
@@ -246,6 +318,7 @@ bool operator==(const DB_Matrix<T>& x, const DB_Matrix<T>& y);
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are different.
 /*! \relates DB_Matrix */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000757 Negates coordinatewise matrix equality. */
 template <typename T>
 bool operator!=(const DB_Matrix<T>& x, const DB_Matrix<T>& y);
 
@@ -262,6 +335,9 @@ bool operator!=(const DB_Matrix<T>& x, const DB_Matrix<T>& y);
   \p tmp0, \p tmp1 and \p tmp2.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000767 Computes the directed rectilinear distance of stored bound arrays.
+    @satisfies PPL-SPEC-000770 Uses the admitted scratch and result-overlap protocol.
+*/
 template <typename Temp, typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  const DB_Matrix<T>& x,
@@ -284,6 +360,9 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \p tmp0, \p tmp1 and \p tmp2.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000768 Computes the directed Euclidean distance of stored bound arrays.
+    @satisfies PPL-SPEC-000770 Uses the admitted scratch and result-overlap protocol.
+*/
 template <typename Temp, typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                const DB_Matrix<T>& x,
@@ -306,6 +385,9 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \p tmp0, \p tmp1 and \p tmp2.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000769 Computes the directed maximum-coordinate distance of stored bound arrays.
+    @satisfies PPL-SPEC-000770 Uses the admitted scratch and result-overlap protocol.
+*/
 template <typename Temp, typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                 const DB_Matrix<T>& x,

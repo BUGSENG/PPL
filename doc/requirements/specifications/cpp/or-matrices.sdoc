@@ -1,0 +1,1151 @@
+[DOCUMENT]
+TITLE: Internal octagonal matrix ownership and row interfaces
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000771
+TITLE: Pseudo-triangular matrix values and physical coordinates
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``OR_Matrix<T>`` shall own a pseudo-triangular array with a nonnegative
+space dimension :math:`n`, exactly :math:`2n` physical rows, and row width
+:math:`w(k)=2(\lfloor k/2\rfloor+1)` for :math:`0\leq k<2n`.
+Its stored entries shall be exactly the pairs :math:`(k,j)` with
+:math:`0\leq j<w(k)`; their total count shall be :math:`2n(n+1)`.
+Coordinate identity and value shall be independent of spare capacity.
+Physical access shall require these coordinates; entries outside this
+pseudo-triangle shall not be supplied by the raw storage interface.
+
+The selected ``T`` shall satisfy [LINK: PPL-SPEC-000651] for the element
+operations actually used, including its arithmetic, initialization,
+resource and synchronization prerequisites. Admitted dimensions and
+cursor displacements shall fit the advertised row bound and all selected
+size, offset, capacity and signed-displacement calculations. Borrowed
+objects shall require their coefficients to remain alive and unmoved.
+Only successful operations on valid objects shall reestablish the full
+matrix value; reported failures shall retain [LINK: PPL-SPEC-000790].
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   template <typename T> class OR_Matrix;
+<<<
+RATIONALE: >>>
+Octagonal storage needs an exact physical coordinate domain without assigning higher-level closure, diagonal or implicit symmetric-entry semantics to its raw container.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent ragged arrays and actual coordinate addresses through empty, nonempty, copy and dimension-change histories.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000772
+TITLE: Sized construction, destruction and the supported row bound
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Construction with admitted space dimension :math:`n` shall create the
+shape of [LINK: PPL-SPEC-000771] and initialize every stored entry to
+positive infinity, including every stored diagonal entry. Zero dimension
+shall create an empty owning matrix with no rows or logical entries.
+No public default constructor shall be supplied. Destruction shall
+release the owned storage and each physically live coefficient exactly
+once. Failed construction shall retain [LINK: PPL-SPEC-000790].
+
+``max_num_rows()`` shall report an even supported physical row-count
+bound. For admitted dimensions, twice the dimension shall not exceed
+that bound, and the corresponding stored count shall fit the supported
+``DB_Row<T>`` size. The bound shall not guarantee available resources
+for constructing an object of that size.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   OR_Matrix(dimension_type n);
+   ~OR_Matrix();
+   static dimension_type max_num_rows();
+<<<
+RATIONALE: >>>
+Raw octagonal storage begins with unconstrained bounds; geometric owners establish any separate diagonal or closure invariants.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check zero and several positive dimensions, every stored infinity, even row bounds against independent integer size calculations and owned-resource cleanup.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000773
+TITLE: Independent ordinary and rvalue copy construction
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Ordinary copy construction shall create the same space dimension and
+stored entry values in independently owned coefficients. It shall
+preserve its source. Mutation or destruction of either completed owner
+shall not change the other owner. Physical spare capacity need not be
+copied exactly. An rvalue source shall retain this ordinary copying
+contract; no distinct move constructor shall be required. Empty matrices
+shall copy as empty matrices. Failure shall preserve the source and
+release the incomplete target under [LINK: PPL-SPEC-000790].
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   OR_Matrix(const OR_Matrix& y);
+<<<
+RATIONALE: >>>
+Copying must preserve values and coordinate associations independently of the storage allocation and source value category.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check ordinary and rvalue copies of empty and populated matrices, all entry addresses, source mutation/destruction, and large exact rational payloads.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000774
+TITLE: Pointwise upward representation conversion
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Cross-element-type construction shall create an independently owned
+matrix of the source space dimension. Each physical coordinate shall
+follow the upward conversion of [LINK: PPL-SPEC-000657]: finite results
+shall bound the exact source upward, exactly representable values shall
+remain exact, and supported extended values shall retain their meanings.
+The source shall remain unchanged. Empty sources shall produce empty
+targets. Selected source/target profiles shall admit the conversions and
+all required intermediates. Failure shall retain
+[LINK: PPL-SPEC-000790].
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   template <typename U> explicit OR_Matrix(const OR_Matrix<U>& y);
+<<<
+RATIONALE: >>>
+Changing the representation of stored bounds requires directed conversion at every actual pseudo-triangular coordinate.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent GMP ceilings for signed rational-to-integral conversion at every physical coordinate, exact rational conversions, infinities, empty matrices and source preservation.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000775
+TITLE: Value assignment and assignment failure preservation
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Successful assignment shall replace the target by the source space
+dimension and independently owned physical entry values, preserve its
+source, and return the target wrapper. Self-assignment shall preserve
+its dimension and values; it need not preserve allocation addresses or
+spare capacity. Rvalue assignment shall retain the ordinary copying
+contract. A supported recoverable allocation or coefficient-copy failure
+while preparing the replacement shall preserve the completed target and
+source values, release the incomplete replacement, and permit retry.
+Successful replacement shall invalidate borrows to the replaced storage.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   OR_Matrix& operator=(const OR_Matrix& y);
+<<<
+RATIONALE: >>>
+The owned row is replaced before the dimension metadata is committed, so assignment provides a value-preserving preparation failure guarantee.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exercise every source/target dimension pair, self- and rvalue assignment, independence, preparation allocation/copy failures and successful retry.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000776
+TITLE: Whole-owner swap and borrowed coefficient identity
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Member and free swap shall exchange the entire owning storage,
+space dimension and capacity metadata. They shall preserve every entry
+value and coordinate within its transferred owner without copying,
+allocating or destroying coefficients. Existing coefficient references
+and copied row views shall keep referring to the same live coefficients
+now owned by the other matrix. Self-swap shall preserve the owner.
+Callers shall associate any retained cursor with the transferred shape
+and storage rather than reuse it with the other allocation.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   void m_swap(OR_Matrix& y);
+   template <typename T> void swap(OR_Matrix<T>& x, OR_Matrix<T>& y);
+<<<
+RATIONALE: >>>
+Owning-container exchange must transfer shape together with coefficients and distinguish storage identity from wrapper identity.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check empty/nonempty and unequal dimensions, exact entry addresses, retained value views, self-swap and absence of element copies or allocations.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000777
+TITLE: Dimension queries, row-width formula and exact array equality
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``space_dimension()`` shall return the current characteristic
+parameter :math:`n`; ``num_rows()`` shall return :math:`2n`.
+``row_size(k)`` shall return :math:`2(\lfloor k/2\rfloor+1)` whenever
+its index and result arithmetic are representable. The formula may
+also be queried for a count-only endpoint without dereferencing it.
+
+Equality shall hold exactly when both matrices have the same space
+dimension and equal values at every stored coordinate. Inequality shall
+be its negation. Different dimensions shall compare unequal regardless
+of their common-prefix entries. Equality shall not modify either input.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   dimension_type space_dimension() const;
+   dimension_type num_rows() const;
+   static dimension_type row_size(dimension_type k);
+   template <typename T> bool operator==(const OR_Matrix<T>& x,
+                                         const OR_Matrix<T>& y);
+   template <typename T> bool operator!=(const OR_Matrix<T>& x,
+                                         const OR_Matrix<T>& y);
+<<<
+RATIONALE: >>>
+Physical row shape and exact entry equality must remain observable without depending on the implementation cache or allocation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every row-width pair and endpoint formula, all small dimension pairs, and an independent change at each stored coordinate.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000778
+TITLE: Borrowing row-view construction, conversion and lifetime
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+A ``row_reference_type`` shall be a value view borrowing one physical
+row of mutable ``T`` coefficients. ``const_row_reference_type`` shall
+borrow const coefficients. Copy construction and ordinary assignment
+shall copy the binding without copying coefficients or allocating.
+The declared compatible converting constructor shall permit mutable-to-
+const view construction and its use for compatible assignment.
+View destruction shall leave the coefficients unchanged.
+
+A default-constructed view shall be unbound and shall require assignment
+of a valid view before coefficient access. A bound copied view shall
+remain independent of the cursor cache from which it was obtained, while
+the borrowed coefficients remain alive and unmoved. Constness of the
+view wrapper alone shall preserve its selected coefficient type.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   using row_reference_type = Pseudo_Row<T>;
+   using const_row_reference_type = Pseudo_Row<const T>;
+   // The following members apply to the nested Pseudo_Row<U> type.
+   Pseudo_Row();
+   Pseudo_Row(const Pseudo_Row& y) = default;
+   template <typename V> Pseudo_Row(const Pseudo_Row<V>& y);
+   Pseudo_Row& operator=(const Pseudo_Row& y);
+   ~Pseudo_Row();
+<<<
+RATIONALE: >>>
+A lightweight row value must expose nonowning binding and constness without pretending to own the coefficients or a cursor cache.
+<<<
+VERIFICATION_CRITERIA: >>>
+Bind default views by assignment; check copy/converting construction and compatible assignment, mutable const-wrapper access, unchanged addresses and use after cursor destruction.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000779
+TITLE: Coordinate subscripting through borrowing row values
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Matrix subscripting at live physical row :math:`k` shall return a
+borrowing value view of that row. Subscript :math:`j` on a bound view
+shall return the actual coefficient reference at :math:`(k,j)` and
+require :math:`0\leq j<w(k)`. Mutable coefficient views shall permit
+updates through const view wrappers; const coefficient views shall
+provide read-only references. The operations shall not copy or allocate
+coefficients, and views shall retain [LINK: PPL-SPEC-000778].
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   row_reference_type operator[](dimension_type k);
+   const_row_reference_type operator[](dimension_type k) const;
+   // The following member applies to the nested Pseudo_Row<U> type.
+   U& operator[](dimension_type j) const;
+<<<
+RATIONALE: >>>
+Row-value and flat storage access must select the same actual coefficient at every admitted physical coordinate.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare actual references with independent flattened offsets, exercise all mutable cells and verify const-reference types and retained copied views.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000780
+TITLE: Row-cursor binding, copying and compatible const conversion
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+A storage-backed row cursor constructed from the first coefficient of
+a live nonempty matrix shall denote row zero. Count-only construction
+shall record the supplied row count for comparisons and index/width
+queries without binding matrix storage; such a cursor shall not be
+navigated or dereferenced. A count-only matrix endpoint shall have the
+matrix's current physical row count.
+
+Copy construction and assignment shall reproduce the position and a
+separate cached row view without coefficient copying or allocation.
+Compatible mutable-to-const construction and assignment shall be
+supported. All storage-backed cursors shall retain the single-allocation
+lifetime and valid-position conditions of [LINK: PPL-SPEC-000771].
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   // Members apply to the nested any_row_iterator<U> type.
+   any_row_iterator(dimension_type n_rows);
+   explicit any_row_iterator(U& base);
+   template <typename V> any_row_iterator(const any_row_iterator<V>& y);
+   template <typename V> any_row_iterator& operator=(const any_row_iterator<V>& y);
+<<<
+RATIONALE: >>>
+An endpoint carrying only an index and a cursor carrying live storage have different admissible operations.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check explicit storage binding, zero/nonzero count-only queries, ordinary copies/assignments and mutable-to-const copies/assignments at every live and end position.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000781
+TITLE: Row-cursor aliases, cached views and position queries
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Row-cursor aliases shall retain the declared types below. The category
+shall support the library's member-operation dispatch; these declarations
+shall not promise the complete standard-library iterator requirements.
+In particular, ``std::reverse_iterator`` shall not be an admitted adapter
+for this cached-reference cursor.
+
+At a live position, dereference and arrow shall borrow the cached row
+view inside that cursor. The returned reference/pointer shall require
+that cursor to remain alive and unchanged. Copying the view by value
+shall create an independent borrowing value under
+[LINK: PPL-SPEC-000778], including a copy made within the full expression
+of a temporary cursor. Cursor ``index()`` shall return its row index;
+``row_size()`` shall return the width formula for that index. Endpoints
+shall support these queries without coefficient access.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   // Aliases and members apply to any_row_iterator<U>.
+   using iterator_category = std::random_access_iterator_tag;
+   using value_type = Pseudo_Row<U>;
+   using difference_type = long;
+   using pointer = const Pseudo_Row<U>*;
+   using reference = const Pseudo_Row<U>&;
+   reference operator*() const;
+   pointer operator->() const;
+   dimension_type index() const;
+   dimension_type row_size() const;
+<<<
+RATIONALE: >>>
+Cached row references have the cursor lifetime, while copied row values have only the underlying coefficient lifetime.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact alias/reference types, arrow/dereference cache identity, independent cursor caches, copied values retained after cursor movement/destruction and endpoint queries.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000782
+TITLE: Row-cursor prefix and postfix traversal
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For storage-backed cursors, increment and decrement shall change the
+row index by exactly one and bind the corresponding physical row or
+past-the-end position. Navigation shall stay in the same matrix's closed
+begin/end position interval. Prefix shall return the updated cursor by
+reference; postfix shall return an independent copy of the old cursor.
+Returned old live positions shall remain usable while their coefficients
+remain live and unmoved. Past-the-end shall not be dereferenced.
+Both even/odd row-width transitions shall retain exact coordinate
+associations.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   // Members apply to any_row_iterator<U>.
+   any_row_iterator& operator++();
+   any_row_iterator operator++(int);
+   any_row_iterator& operator--();
+   any_row_iterator operator--(int);
+<<<
+RATIONALE: >>>
+Pseudo-triangular row widths change in pairs, so stepping must preserve both cursor position and old postfix cache bindings.
+<<<
+VERIFICATION_CRITERIA: >>>
+Traverse every row in both directions for mutable/const cursors, check prefix identity and old postfix views, and compare all entries with an independent ragged array.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000783
+TITLE: Signed and unsigned row offsets and indexed view values
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a storage-backed cursor at row index :math:`k`, admitted offset
+:math:`m` shall produce index :math:`k+m` in the same matrix's closed
+begin/end interval. Signed addition/subtraction and the declared unsigned
+addition overloads shall agree on common nonnegative offsets. Compound
+updates shall return the modified cursor; value-returning operations
+shall preserve their source. Selected signed displacement calculations,
+including negation, shall be representable.
+
+Indexed cursor access shall require the offset position to be a live
+row and return that row's borrowing view by value. This value shall
+remain independent of the source cursor's cached view and lifetime,
+subject to the coefficient lifetime conditions.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   // Members apply to any_row_iterator<U>.
+   any_row_iterator& operator+=(difference_type m);
+   template <typename Unsigned>
+     typename Enable_If<(static_cast<Unsigned>(-1)>0), any_row_iterator&>::type
+     operator+=(Unsigned m);
+   any_row_iterator& operator-=(difference_type m);
+   any_row_iterator operator+(difference_type m) const;
+   template <typename Unsigned>
+     typename Enable_If<(static_cast<Unsigned>(-1)>0), any_row_iterator>::type
+     operator+(Unsigned m) const;
+   any_row_iterator operator-(difference_type m) const;
+   value_type operator[](difference_type m) const;
+<<<
+RATIONALE: >>>
+Random row displacement must use physical row offsets correctly for both signed directions and width-parity transitions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every pair of source/destination positions for small dimensions, signed negative/positive/zero and unsigned offsets, indexed value lifetime and source preservation.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000784
+TITLE: Row-position comparison and signed differences
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Comparison and difference shall require positions of the same live
+matrix, using compatible const conversion where required by the declared
+member signatures. The six comparisons shall have exactly the ordering
+of the row indices. Cursor difference shall return the mathematical
+signed difference of the two indices when representable in
+``difference_type``. Empty count-only begin/end positions may be
+compared and subtracted without navigating or dereferencing them.
+No coefficient value shall affect these results.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   // Members apply to any_row_iterator<U>.
+   difference_type operator-(const any_row_iterator& y) const;
+   bool operator==(const any_row_iterator& y) const;
+   bool operator!=(const any_row_iterator& y) const;
+   bool operator<(const any_row_iterator& y) const;
+   bool operator<=(const any_row_iterator& y) const;
+   bool operator>(const any_row_iterator& y) const;
+   bool operator>=(const any_row_iterator& y) const;
+<<<
+RATIONALE: >>>
+Row positions need the same exact order and signed distance independently of coefficients and proxy-cache addresses.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare all ordered pairs including endpoints against independent integer indices, both difference signs, identical positions and empty ranges.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000785
+TITLE: Mutable and const row-range endpoints
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a nonempty matrix, row begin/end shall return storage-backed cursors
+at indices zero and ``num_rows()``. They shall delimit exactly the live
+physical rows and permit supported forward/backward member navigation.
+For an empty matrix, both shall return equal count-only endpoints of
+index zero; they shall not be navigated or dereferenced.
+Const overloads shall return read-only coefficient cursors. Shape changes
+shall require obtaining new endpoints before traversing the new shape;
+coefficient borrows shall retain their own lifetime rules.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   row_iterator row_begin();
+   row_iterator row_end();
+   const_row_iterator row_begin() const;
+   const_row_iterator row_end() const;
+<<<
+RATIONALE: >>>
+Empty row ranges must avoid manufacturing references to nonexistent storage, while nonempty ends must support reverse member traversal.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check mutable/const begin/end for all small dimensions, exact row count/widths, reverse traversal from nonempty ends and fresh ranges after clear and resizing.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000786
+TITLE: Flattened element ranges and physical row-major order
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Element begin/end shall delimit exactly the live stored coefficients
+in increasing physical row order and increasing column order within
+each row. Mutable and const overloads shall retain the corresponding
+``DB_Row<T>`` pointer-iterator contracts of [LINK: PPL-SPEC-000655] and
+[LINK: PPL-SPEC-000631]. A zero-dimensional matrix shall have an empty
+valid element range. For every live coordinate, the flat coefficient
+reference shall be identical to matrix/row-view subscripting at that
+coordinate. Shape/owner changes shall retain the actual coefficient
+lifetime and invalidation rules.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   using element_iterator = DB_Row<T>::iterator;
+   using const_element_iterator = DB_Row<T>::const_iterator;
+   element_iterator element_begin();
+   element_iterator element_end();
+   const_element_iterator element_begin() const;
+   const_element_iterator element_end() const;
+<<<
+RATIONALE: >>>
+Flat numeric algorithms and row-based algorithms must visit exactly the same physical entries in a shared deterministic order.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare flattened values and actual addresses with independent ragged-prefix offsets, mutate through both access forms, and check empty/const ranges.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000787
+TITLE: Value-preserving dimension growth
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``grow(new_dim)`` shall require an admitted dimension no smaller than
+the current dimension. On success it shall produce the new shape,
+preserve every old stored coordinate exactly and initialize every newly
+introduced coordinate to positive infinity. Growth to the current
+dimension shall preserve the values and existing coefficient objects.
+Successful growth may replace storage; retained views shall be usable
+only while their actual coefficients remain alive and unmoved.
+Reported failure shall retain [LINK: PPL-SPEC-000790].
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   void grow(dimension_type new_dim);
+<<<
+RATIONALE: >>>
+Adding octagonal dimensions extends the pseudo-triangle as a physical prefix and must not change earlier coordinate values.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent ragged-array histories across fresh and retained capacity, repeated equal dimensions, zero starts and several reallocations.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000788
+TITLE: Dimension shrinkage and complete clearing
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``shrink(new_dim)`` shall require an admitted dimension no greater
+than the current dimension. It shall preserve exactly the physical
+prefix of rows belonging to the new shape, destroy removed logical
+coefficients, and set the new dimension. Removed values shall not
+reappear after later successful growth. Equal-dimension shrinkage shall
+preserve the existing values and coefficient objects.
+
+``clear()`` shall release the old owned storage and replace the matrix
+by a valid zero-dimensional owning matrix. It shall be safe on an
+already empty matrix and permit subsequent construction by growth or
+assignment. Clearing shall invalidate old coefficient borrows.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   void shrink(dimension_type new_dim);
+   void clear();
+<<<
+RATIONALE: >>>
+Removing dimensions must discard their values and lifetimes while preserving the retained physical prefix and reusable empty state.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every smaller dimension, retained addresses and values, element destruction counts, repeated clear and regrowth with new infinities.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000789
+TITLE: Discarding resize and valid rebuilt shape
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``resize_no_copy(new_dim)`` shall accept every admitted dimension.
+On success it shall establish the corresponding valid shape. Shrinking
+shall retain the prefix behavior of [LINK: PPL-SPEC-000788]. Equal-
+dimension calls shall preserve the existing coefficient objects and
+values. Growing shall initialize all newly introduced coordinates to
+positive infinity; no old-prefix value preservation shall be required
+by this interface. A client needing that preservation shall use
+[LINK: PPL-SPEC-000787]. Failure shall retain
+[LINK: PPL-SPEC-000790].
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   void resize_no_copy(dimension_type new_dim);
+<<<
+RATIONALE: >>>
+Rebuilding storage may avoid copying old bounds, while newly introduced coordinates and the resulting physical shape still require definite values.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exercise shrink, equal-size, in-capacity growth and replacement growth; check shape/new infinities and refill old entries before later value comparisons.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000790
+TITLE: Incomplete-owner cleanup and mutation failure states
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Failed sized/copy/upward construction shall release storage and destroy
+every completed coefficient of the incomplete matrix, preserving any
+source owner. Assignment preparation failure shall retain the stronger
+value-preserving guarantee of [LINK: PPL-SPEC-000775].
+
+A reported recoverable failure during growth or discarding resize may
+leave a partially extended or partially transferred target without a
+coherent full matrix shape. Its completed coefficients and owned storage
+shall remain safely destructible and replaceable by a complete successful
+assignment or clearing operation. No ordinary matrix access or traversal
+shall be required before such replacement. A failure before mutation,
+including failure to allocate replacement backing storage, shall preserve
+the old completed value. Resources owned by a discarded incomplete
+replacement shall be released.
+
+These guarantees shall require selected element operations to retain
+their own documented exceptional states and nonthrowing destruction.
+They shall not require recovery from fatal GMP allocation failure or
+caller-precondition violations, or classify reported failure as a
+successful numerical value.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; member signatures apply to ``OR_Matrix<T>``
+unless an indicated nested type or free function owns the declaration.
+Nested aliases retain their source-declared dependent types.
+
+.. code-block:: cpp
+
+   OR_Matrix(dimension_type n);
+   OR_Matrix(const OR_Matrix& y);
+   template <typename U> explicit OR_Matrix(const OR_Matrix<U>& y);
+   OR_Matrix& operator=(const OR_Matrix& y);
+   void grow(dimension_type n);
+   void resize_no_copy(dimension_type n);
+   ~OR_Matrix();
+<<<
+RATIONALE: >>>
+Raw single-row ownership supports safe cleanup after partial coefficient construction without implying value rollback for every resizing path.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inject backing allocation, infinity construction, copy and assignment failures; count completed objects/resources, preserve sources, retry assignment and replace partially extended objects before ordinary access.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

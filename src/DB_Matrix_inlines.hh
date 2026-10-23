@@ -202,6 +202,11 @@ DB_Matrix<T>::operator=(const DB_Matrix& y) {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates DB_Matrix */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000767 Accumulates coordinate differences with the rectilinear specialization.
+    @satisfies PPL-SPEC-000768 Accumulates coordinate differences with the Euclidean specialization.
+    @satisfies PPL-SPEC-000769 Accumulates coordinate differences with the maximum specialization.
+    @satisfies PPL-SPEC-000770 Applies the admitted dimension, scratch and result protocol.
+*/
 template <typename Specialization, typename Temp, typename To, typename T>
 inline bool
 l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,

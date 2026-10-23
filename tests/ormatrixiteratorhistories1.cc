@@ -102,6 +102,11 @@ order_laws(const Cursor& begin) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000781 Checks all row-position orderings and physical widths for mutable and const cursors.
+    @verifies PPL-SPEC-000783
+    @verifies PPL-SPEC-000784
+    @verifies PPL-SPEC-000785
+*/
 bool
 mutable_and_const_orders_match_all_live_row_and_endpoint_indices() {
   Matrix matrix(3);
@@ -128,6 +133,9 @@ backward_history(const Cursor& begin, const Cursor& end) {
   return cursor == begin;
 }
 
+/*! @verifies PPL-SPEC-000782 Checks backward endpoint traversal and independent old postfix row views.
+    @verifies PPL-SPEC-000785
+*/
 bool
 postfix_decrement_returns_the_old_cursor_across_every_row_width_pair() {
   Matrix matrix(3);
@@ -138,6 +146,11 @@ postfix_decrement_returns_the_old_cursor_across_every_row_width_pair() {
     && matches(matrix, initial);
 }
 
+/*! @verifies PPL-SPEC-000778 Checks actual writable old-row bindings and independent cursor caches.
+    @verifies PPL-SPEC-000779
+    @verifies PPL-SPEC-000781
+    @verifies PPL-SPEC-000782
+*/
 bool
 returned_mutable_cursor_writes_its_old_row_without_retargeting_other_caches() {
   Matrix matrix(3);
@@ -192,6 +205,11 @@ new_rows_are_infinite(const Matrix& matrix, dimension_type first_row) {
   return matrix.OK();
 }
 
+/*! @verifies PPL-SPEC-000773 Checks reusable empty ranges, new infinities and surviving independent source copies.
+    @verifies PPL-SPEC-000785
+    @verifies PPL-SPEC-000787
+    @verifies PPL-SPEC-000788
+*/
 bool
 clear_and_regrowth_release_old_views_and_preserve_independent_values() {
   Matrix matrix(3);
@@ -285,6 +303,9 @@ capacity_integer_roots_preserve_the_upper_bounded_word_neighbors() {
   return Parma_Polyhedra_Library::isqrt(largest) == 65535;
 }
 
+/*! @verifies PPL-SPEC-000787 Checks no-op dimensions and every preserved/new physical coordinate.
+    @verifies PPL-SPEC-000789
+*/
 bool
 equal_dimension_growth_preserves_every_live_triangular_cell() {
   for (dimension_type dimension = 0; dimension != 9; ++dimension) {

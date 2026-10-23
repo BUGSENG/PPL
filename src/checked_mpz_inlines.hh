@@ -697,6 +697,7 @@ sqrt_mpz(mpz_class& to, const mpz_class& from, Rounding_Dir dir) {
 
 PPL_SPECIALIZE_SQRT(sqrt_mpz, mpz_class, mpz_class)
 
+/*! @satisfies PPL-SPEC-000575 Returns the mathematical sign of GMP values. */
 template <typename Policy, typename Type>
 inline Result_Relation
 sgn_mp(const Type& x) {
@@ -707,6 +708,7 @@ sgn_mp(const Type& x) {
 PPL_SPECIALIZE_SGN(sgn_mp, mpz_class)
 PPL_SPECIALIZE_SGN(sgn_mp, mpq_class)
 
+/*! @satisfies PPL-SPEC-000575 Compares exact GMP integer or rational values. */
 template <typename Policy1, typename Policy2, typename Type>
 inline Result_Relation
 cmp_mp(const Type& x, const Type& y) {

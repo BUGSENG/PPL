@@ -276,7 +276,7 @@ Checked_Number<T, Policy>::raw_value() const {
   return v;
 }
 
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000558 Returns the same const owned scalar reference. */
 template <typename T, typename Policy>
 inline const T&
@@ -284,7 +284,7 @@ raw_value(const Checked_Number<T, Policy>& x) {
   return x.raw_value();
 }
 
-/*! \relates Checked_Number
+/*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000558 Returns the same mutable owned scalar reference. */
 template <typename T, typename Policy>
 inline T&
@@ -337,7 +337,7 @@ external_memory_in_bytes(const Checked_Number<T, Policy>& x) {
 }
 
 
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename To>
 inline typename Enable_If<Is_Native_Or_Checked<To>::value, Result>::type
 assign_r(To& to, const char* x, Rounding_Dir dir) {
@@ -616,14 +616,14 @@ PPL_DEFINE_COMPARE(less_than, lt_ext)
 
 #undef PPL_DEFINE_COMPARE
 
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename T, typename Policy>
 inline Checked_Number<T, Policy>
 operator+(const Checked_Number<T, Policy>& x) {
   return x;
 }
 
-/*! \relates Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename T, typename Policy>
 inline Checked_Number<T, Policy>
 operator-(const Checked_Number<T, Policy>& x) {
@@ -718,7 +718,7 @@ exact_div_assign(Checked_Number<T, Policy>& x,
   Policy::handle_result(div_assign_r(x, y, z, ROUND_NOT_NEEDED));
 }
 
-/*! \relates Checked_Number */
+// Returns the scalar sign without policy-handler dispatch.
 template <typename From>
 inline typename Enable_If<Is_Native_Or_Checked<From>::value, int>::type
 sgn(const From& x) {
@@ -737,7 +737,7 @@ sgn(const From& x) {
   }
 }
 
-/*! \relates Checked_Number */
+// Returns mathematical scalar ordering without policy-handler dispatch.
 template <typename From1, typename From2>
 inline typename Enable_If<Is_Native_Or_Checked<From1>::value
                           && Is_Native_Or_Checked<From2>::value,

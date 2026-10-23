@@ -64,6 +64,7 @@ TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   numerictextspec1 iteratoradaptersspec1 \
   embeddedlistsspec1 embeddedlistlegacy1 dbrowspec1 dbrowlegacy1 boxstatusspec1 intervalcutoffspec1 \
   numericpoliciesspec1 checkedscalarsspec1 \
+  dbmatrixspec1 ormatrixspec1 dbrowswaplegacy1 scalarasciispec1 scalarorderingspec1 intervalconversionspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
@@ -92,6 +93,7 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   numerictextspec1 iteratoradaptersspec1 \
   embeddedlistsspec1 embeddedlistlegacy1 dbrowspec1 dbrowlegacy1 boxstatusspec1 intervalcutoffspec1 \
   numericpoliciesspec1 checkedscalarsspec1 \
+  dbmatrixspec1 ormatrixspec1 dbrowswaplegacy1 scalarasciispec1 scalarorderingspec1 intervalconversionspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
 fpu1_SOURCES = fpu1.cc
@@ -213,6 +215,18 @@ numericpoliciesspec1_SOURCES = numericpoliciesspec1.cc
 numericpoliciesspec1_LDADD = $(fpu1_LDADD)
 checkedscalarsspec1_SOURCES = checkedscalarsspec1.cc
 checkedscalarsspec1_LDADD = $(fpu1_LDADD)
+dbmatrixspec1_SOURCES = dbmatrixspec1.cc
+dbmatrixspec1_LDADD = $(float1_LDADD)
+ormatrixspec1_SOURCES = ormatrixspec1.cc
+ormatrixspec1_LDADD = $(float1_LDADD)
+dbrowswaplegacy1_SOURCES = dbrowswaplegacy1.cc dbrow_throwing_number.hh
+dbrowswaplegacy1_LDADD = $(float1_LDADD)
+scalarasciispec1_SOURCES = scalarasciispec1.cc
+scalarasciispec1_LDADD = $(fpu1_LDADD)
+scalarorderingspec1_SOURCES = scalarorderingspec1.cc
+scalarorderingspec1_LDADD = $(fpu1_LDADD)
+intervalconversionspec1_SOURCES = intervalconversionspec1.cc
+intervalconversionspec1_LDADD = $(fpu1_LDADD)
 bitrowspec1_SOURCES = bitrowspec1.cc
 bitrowspec1_LDADD = $(fpu1_LDADD)
 gridgeneratorbranches1_SOURCES = gridgeneratorbranches1.cc
@@ -242,7 +256,7 @@ bitrowprefix1_SOURCES = bitrowprefix1.cc
 bitrowprefix1_LDADD = $(float1_LDADD)
 bitmatrixmemory1_SOURCES = bitmatrixmemory1.cc bitmatrixmemory1_impl.cc
 bitmatrixmemory1_LDADD = $(float1_LDADD)
-dbmatrixgrowth1_SOURCES = dbmatrixgrowth1.cc
+dbmatrixgrowth1_SOURCES = dbmatrixgrowth1.cc dbrow_throwing_number.hh
 dbmatrixgrowth1_LDADD = $(float1_LDADD)
 partialfunction1_SOURCES = partialfunction1.cc
 partialfunction1_LDADD = $(float1_LDADD)
