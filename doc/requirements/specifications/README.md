@@ -977,6 +977,80 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000835 | Native integer floor, ceiling and truncation identity |
 | PPL-SPEC-000836 | Native integer negation and absolute value |
 
+## C++ interval assignment and set operations
+
+[C++ interval assignment and set operations](cpp/interval-sets.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000711 | Interval assignment and directed enclosure |
+| PPL-SPEC-000712 | Interval hull assignment |
+| PPL-SPEC-000713 | Geometric interval union gap decision |
+| PPL-SPEC-000714 | Interval intersection assignment |
+| PPL-SPEC-000715 | Interval enclosure of set difference |
+
+## C++ quantified interval relation refinement
+
+[C++ quantified interval relation refinement](cpp/interval-refinement.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000716 | Existential interval relation refinement |
+| PPL-SPEC-000717 | Universal interval relation refinement |
+
+## C++ same-storage native integer dyadic arithmetic
+
+[C++ same-storage native integer dyadic arithmetic](cpp/native-integer-dyadics.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000837 | Native integer arithmetic with exact powers of two |
+| PPL-SPEC-000838 | Directed native integer division by powers of two |
+| PPL-SPEC-000839 | Centered and nonnegative native integer dyadic residues |
+
+## C++ same-storage native integer number-theoretic functions
+
+[C++ same-storage native integer number-theoretic functions](cpp/native-integer-functions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000840 | Directed native integer square-root assignment |
+| PPL-SPEC-000841 | Native integer greatest common divisor and least common multiple |
+
+## Generic threshold-watcher notification interfaces
+
+[Generic threshold-watcher notification interfaces](cpp/threshold-watchers.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000851 | Generic threshold-watcher traits and admitted value protocol |
+| PPL-SPEC-000852 | Flag-notification watcher construction |
+| PPL-SPEC-000853 | Function-notification watcher construction |
+| PPL-SPEC-000854 | Threshold conversion and already-reached rejection |
+| PPL-SPEC-000855 | Shared per-trait event ordering and multiplicity |
+| PPL-SPEC-000856 | Published checking function and empty-queue transitions |
+| PPL-SPEC-000857 | Due-event dispatch and successful expiration |
+| PPL-SPEC-000858 | Action exceptions and partially completed dispatch |
+| PPL-SPEC-000859 | Watcher destruction, cancellation and handler ownership |
+| PPL-SPEC-000860 | Construction failure cleanup and existing-event preservation |
+| PPL-SPEC-000861 | Noncopyable watcher lifetime identity |
+| PPL-SPEC-000862 | Watcher notification lifetimes and exclusive use |
+
+## Computational-weight and cooperative-abandonment interfaces
+
+[Computational-weight and cooperative-abandonment interfaces](cpp/weightwatch.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000863 | Computational-weight value and current-state binding |
+| PPL-SPEC-000864 | Exact scaled-weight conversion and representability |
+| PPL-SPEC-000865 | Absolute threshold formation and modular aliases |
+| PPL-SPEC-000866 | Strict circular ordering of computational weights |
+| PPL-SPEC-000867 | Computational-weight instrumentation outside profiling mode |
+| PPL-SPEC-000868 | Assertion-scope instrumentation suppression |
+| PPL-SPEC-000869 | Caller-owned abandonment request and exception object |
+| PPL-SPEC-000870 | Cooperative abandonment checkpoint ordering and propagation |
+
 ## Code and test traceability
 
 Use `@satisfies PPL-SPEC-...` in canonical class or member documentation and

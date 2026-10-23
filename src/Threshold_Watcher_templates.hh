@@ -54,6 +54,8 @@ Threshold_Watcher<Traits>::~Threshold_Watcher() {
   delete &handler;
 }
 
+/*! @satisfies PPL-SPEC-000857
+    @satisfies PPL-SPEC-000858 Obtains one current binding and retains a throwing event while completed prefixes stay expired. */
 template <typename Traits>
 void
 Threshold_Watcher<Traits>::check() {

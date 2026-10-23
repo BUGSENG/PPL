@@ -298,6 +298,7 @@ abs_generic(To& to, const From& from, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000841 Computes the native integer gcd or lcm. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From>
 inline void
@@ -317,6 +318,7 @@ gcd_exact_no_abs(To& to, const From& x, const From& y) {
   to = w_x;
 }
 
+/*! @satisfies PPL-SPEC-000841 Computes the native integer gcd or lcm. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -421,6 +423,7 @@ gcdext_exact(To1& to, To2& s, To3& t, const From1& x, const From2& y,
 #undef PPL_MATCH_GMP_GCDEXT
 }
 
+/*! @satisfies PPL-SPEC-000841 Computes the native integer gcd or lcm. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result

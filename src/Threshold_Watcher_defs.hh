@@ -47,17 +47,28 @@ site: http://bugseng.com/products/ppl/ . */
   thread that constructed it; other threads must not use the PPL during
   this interval.
 */
+/*! @satisfies PPL-SPEC-000851
+    @satisfies PPL-SPEC-000855
+    @satisfies PPL-SPEC-000861
+    @satisfies PPL-SPEC-000862 Defines the trait protocol, shared queue and stable exclusive-use lifetimes. */
 template <typename Traits>
 class Parma_Polyhedra_Library::Threshold_Watcher {
 public:
+  /*! @satisfies PPL-SPEC-000852
+      @satisfies PPL-SPEC-000854
+      @satisfies PPL-SPEC-000860 Binds a flag notification and validates/registers its threshold with handler ownership cleanup. */
   template <typename Flag_Base, typename Flag>
   Threshold_Watcher(const typename Traits::Delta& delta,
                     const Flag_Base* volatile& holder,
                     Flag& flag);
 
+  /*! @satisfies PPL-SPEC-000853
+      @satisfies PPL-SPEC-000854
+      @satisfies PPL-SPEC-000860 Binds a function notification and validates/registers its threshold with handler ownership cleanup. */
   Threshold_Watcher(const typename Traits::Delta& delta,
                     void (*function)());
 
+  /*! @satisfies PPL-SPEC-000859 Cancels an unexpired event and deletes the owned handler. */
   ~Threshold_Watcher();
 
 private:
@@ -78,16 +89,23 @@ private:
   };
   static Initialize init;
 
+  /*! @satisfies PPL-SPEC-000855
+    @satisfies PPL-SPEC-000856
+    @satisfies PPL-SPEC-000860 Registers the event before publishing the checking hook. */
   // Handle the addition of a new threshold.
   static typename TW_Pending_List::iterator
   add_threshold(typename Traits::Threshold threshold,
                 const TW_Handler& handler,
                 bool& expired_flag);
 
+  /*! @satisfies PPL-SPEC-000856
+    @satisfies PPL-SPEC-000859 Clears the checking hook exactly when the final event is removed. */
   // Handle the removal of a threshold.
   static typename TW_Pending_List::iterator
   remove_threshold(typename TW_Pending_List::iterator position);
 
+  /*! @satisfies PPL-SPEC-000857
+      @satisfies PPL-SPEC-000858 Notifies due events before marking/removing them; propagates action failures. */
   //! Check threshold reaching.
   static void check();
 

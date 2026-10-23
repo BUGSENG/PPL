@@ -44,16 +44,19 @@ hash_code_from_dimension(dimension_type dim) {
   return static_cast<int32_t>(dim);
 }
 
+/*! @satisfies PPL-SPEC-000863 Returns the live configured counter by const reference. */
 inline const Weightwatch_Traits::Threshold&
 Weightwatch_Traits::get() {
   return weight;
 }
 
+/*! @satisfies PPL-SPEC-000866 Implements the circular comparison used by computational-weight watchers. */
 inline bool
 Weightwatch_Traits::less_than(const Threshold& a, const Threshold& b) {
   return b - a < (1ULL << (sizeof_to_bits(sizeof(Threshold)) - 1));
 }
 
+/*! @satisfies PPL-SPEC-000864 Rejects unrepresentable nonzero scaling and accepts zero at every scale. */
 inline Weightwatch_Traits::Delta
 Weightwatch_Traits::compute_delta(unsigned long unscaled, unsigned scale) {
   if (unscaled == 0) {
@@ -68,11 +71,14 @@ Weightwatch_Traits::compute_delta(unsigned long unscaled, unsigned scale) {
   return static_cast<Delta>(unscaled) << scale;
 }
 
+/*! @satisfies PPL-SPEC-000865 Evaluates the unsigned sum before assigning its possibly aliased output. */
 inline void
 Weightwatch_Traits::from_delta(Threshold& threshold, const Delta& delta) {
   threshold = weight + delta;
 }
 
+/*! @satisfies PPL-SPEC-000868
+    @satisfies PPL-SPEC-000870 Skips assertions, dispatches the current hook, then reads the borrowed request. */
 inline void
 maybe_abandon() {
 #ifndef NDEBUG

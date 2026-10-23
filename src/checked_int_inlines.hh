@@ -1333,6 +1333,7 @@ rem_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000838 Rounds native integer division by a power of two. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 div_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
@@ -1359,6 +1360,7 @@ div_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   }
 }
 
+/*! @satisfies PPL-SPEC-000838 Rounds native integer division by a power of two. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 div_2exp_signed_int(Type& to, const Type x, unsigned int exp,
@@ -1407,6 +1409,7 @@ div_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   }
 }
 
+/*! @satisfies PPL-SPEC-000837 Computes native integer dyadic arithmetic with range outcomes. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 add_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
@@ -1422,6 +1425,7 @@ add_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   return add_unsigned_int<To_Policy, From_Policy, void>(to, x, n, dir);
 }
 
+/*! @satisfies PPL-SPEC-000837 Computes native integer dyadic arithmetic with range outcomes. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 add_2exp_signed_int(Type& to, const Type x, unsigned int exp,
@@ -1443,6 +1447,7 @@ add_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   }
 }
 
+/*! @satisfies PPL-SPEC-000837 Computes native integer dyadic arithmetic with range outcomes. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 sub_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
@@ -1458,6 +1463,7 @@ sub_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   return sub_unsigned_int<To_Policy, From_Policy, void>(to, x, n, dir);
 }
 
+/*! @satisfies PPL-SPEC-000837 Computes native integer dyadic arithmetic with range outcomes. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 sub_2exp_signed_int(Type& to, const Type x, unsigned int exp,
@@ -1479,6 +1485,7 @@ sub_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   }
 }
 
+/*! @satisfies PPL-SPEC-000837 Computes native integer dyadic arithmetic with range outcomes. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 mul_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
@@ -1501,6 +1508,7 @@ mul_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000837 Computes native integer dyadic arithmetic with range outcomes. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 mul_2exp_signed_int(Type& to, const Type x, unsigned int exp,
@@ -1549,6 +1557,7 @@ mul_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000839 Computes a native integer dyadic residue. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 smod_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
@@ -1572,6 +1581,7 @@ smod_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000839 Computes a native integer dyadic residue. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 smod_2exp_signed_int(Type& to, const Type x, unsigned int exp,
@@ -1590,6 +1600,7 @@ smod_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000839 Computes a native integer dyadic residue. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 umod_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
@@ -1603,6 +1614,7 @@ umod_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000839 Computes a native integer dyadic residue. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 umod_2exp_signed_int(Type& to, const Type x, unsigned int exp,
@@ -1623,6 +1635,7 @@ umod_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000840 Computes the native integer square root and rounding outcome. */
 template <typename Type>
 inline void
 isqrt_rem(Type& q, Type& r, const Type from) {
@@ -1639,6 +1652,7 @@ isqrt_rem(Type& q, Type& r, const Type from) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000840 Computes the native integer square root and rounding outcome. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 sqrt_unsigned_int(Type& to, const Type from, Rounding_Dir dir) {
@@ -1653,6 +1667,7 @@ sqrt_unsigned_int(Type& to, const Type from, Rounding_Dir dir) {
   return round_gt_int<To_Policy>(to, dir);
 }
 
+/*! @satisfies PPL-SPEC-000840 Computes the native integer square root and rounding outcome. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 sqrt_signed_int(Type& to, const Type from, Rounding_Dir dir) {

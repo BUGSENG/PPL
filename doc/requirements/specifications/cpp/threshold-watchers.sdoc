@@ -1,0 +1,670 @@
+[DOCUMENT]
+TITLE: Generic threshold-watcher notification interfaces
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000851
+TITLE: Generic threshold-watcher traits and admitted value protocol
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Threshold_Watcher<Traits>`` shall use the selected trait's ``Threshold``
+and ``Delta`` types, current-value provider ``get()``, nonthrowing strict
+comparison ``less_than`` and conversion ``from_delta``. ``Threshold``
+shall be default constructible, have nonthrowing copy construction,
+assignment and destruction, and satisfy its own value/resource needs.
+``get()`` shall produce a value/reference bindable to a const threshold
+reference for the duration of a check. Conversion shall assign the
+selected absolute threshold from the supplied delta. Default construction,
+current-value provision and conversion may report exceptions.
+
+The comparison shall provide a coherent strict order over the admitted
+current/pending domain, including false on equal values. The trait shall
+provide a writable ``check_function`` slot of type ``void (*)()``,
+initially null with no pending events and owned by the watcher protocol
+while events remain. This generic mechanism shall require no timer
+availability or global PPL initialization beyond its selected traits'
+needs. Thread/lifetime conditions shall retain [LINK: PPL-SPEC-000862].
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header:
+``Threshold_Watcher_defs.hh``. The template belongs to
+``Parma_Polyhedra_Library``. Member excerpts apply to
+``Threshold_Watcher<Traits>``; hook expressions describe the required
+trait-owned callback-slot protocol.
+
+.. code-block:: cpp
+
+   template <typename Traits> class Threshold_Watcher;
+<<<
+RATIONALE: >>>
+The generic watcher needs exact trait operations and failure/lifetime conditions independently of the computational-weight backend.
+<<<
+VERIFICATION_CRITERIA: >>>
+Instantiate independent strict-order traits, including nondefault delta types, throwing threshold-default/get/conversion operations and no PPL initialization.
+<<<
+SOURCE: >>>
+``src/Threshold_Watcher_defs.hh``; ``src/Threshold_Watcher_inlines.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Pending_List_defs.hh``;
+``tests/thresholdwatcherspec1.cc``; ``tests/thresholdwatcherlegacy1.cc``;
+``tests/thresholdwatcherlegacy1_handler.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000852
+TITLE: Flag-notification watcher construction
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Successful flag-form construction shall own one handler bound to the
+supplied holder and flag under [LINK: PPL-SPEC-000816] and
+[LINK: PPL-SPEC-000817], compute/validate the event threshold under
+[LINK: PPL-SPEC-000854], and register exactly one pending event.
+Construction shall not install the flag or query its priority merely
+to register the event. The holder/flag shall remain borrowed notification
+objects. Failure shall retain [LINK: PPL-SPEC-000860].
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header:
+``Threshold_Watcher_defs.hh``. The template belongs to
+``Parma_Polyhedra_Library``. Member excerpts apply to
+``Threshold_Watcher<Traits>``; hook expressions describe the required
+trait-owned callback-slot protocol.
+
+.. code-block:: cpp
+
+   template <typename Flag_Base, typename Flag>
+   Threshold_Watcher(const typename Traits::Delta& delta,
+                     const Flag_Base* volatile& holder, Flag& flag);
+<<<
+RATIONALE: >>>
+Flag notification registration and actual priority-based installation occur at different times.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check initial holder/priority state, exact-deadline notification, cancellation, shared flags, callback isolation and construction failures.
+<<<
+SOURCE: >>>
+``src/Threshold_Watcher_defs.hh``; ``src/Threshold_Watcher_inlines.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Pending_List_defs.hh``;
+``tests/thresholdwatcherspec1.cc``; ``tests/thresholdwatcherlegacy1.cc``;
+``tests/thresholdwatcherlegacy1_handler.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000853
+TITLE: Function-notification watcher construction
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Successful function-form construction shall own one handler retaining
+the supplied callback under [LINK: PPL-SPEC-000818] and
+[LINK: PPL-SPEC-000819], compute/validate its threshold under
+[LINK: PPL-SPEC-000854], and register exactly one pending event.
+The callback shall be live and nonnull when its event can dispatch.
+Construction shall not invoke it. Failure shall retain
+[LINK: PPL-SPEC-000860].
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header:
+``Threshold_Watcher_defs.hh``. The template belongs to
+``Parma_Polyhedra_Library``. Member excerpts apply to
+``Threshold_Watcher<Traits>``; hook expressions describe the required
+trait-owned callback-slot protocol.
+
+.. code-block:: cpp
+
+   Threshold_Watcher(const typename Traits::Delta& delta, void (*function)());
+<<<
+RATIONALE: >>>
+Registering a callback must preserve its identity without executing the notification prematurely.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use distinct callbacks and before/equal/after threshold checks, cancellation and failure/retry histories with exact invocation counts.
+<<<
+SOURCE: >>>
+``src/Threshold_Watcher_defs.hh``; ``src/Threshold_Watcher_inlines.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Pending_List_defs.hh``;
+``tests/thresholdwatcherspec1.cc``; ``tests/thresholdwatcherlegacy1.cc``;
+``tests/thresholdwatcherlegacy1_handler.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000854
+TITLE: Threshold conversion and already-reached rejection
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Construction shall default-construct a local threshold, invoke the
+selected ``from_delta`` conversion, then obtain the current value and
+accept the result only if the current value is strictly before that
+threshold under the admitted comparison. A converted threshold equal
+to or before the current value shall throw ``std::invalid_argument``
+and shall not register an event. Exceptions from default construction,
+conversion or current-value provision shall propagate with
+[LINK: PPL-SPEC-000860]. The generic watcher shall not infer another
+numeric interpretation of a user-defined delta or absolute threshold.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header:
+``Threshold_Watcher_defs.hh``. The template belongs to
+``Parma_Polyhedra_Library``. Member excerpts apply to
+``Threshold_Watcher<Traits>``; hook expressions describe the required
+trait-owned callback-slot protocol.
+
+.. code-block:: cpp
+
+   template <typename Traits> class Threshold_Watcher;
+   // Both constructors apply Traits::from_delta, Traits::get and
+   // Traits::less_than under the trait protocol above.
+<<<
+RATIONALE: >>>
+An already reached threshold must be rejected before it becomes an active event, regardless of how the trait expresses deltas.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check future/equal/past conversions, zero deltas for additive traits, conversion order and each supported pre-registration exception.
+<<<
+SOURCE: >>>
+``src/Threshold_Watcher_defs.hh``; ``src/Threshold_Watcher_inlines.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Pending_List_defs.hh``;
+``tests/thresholdwatcherspec1.cc``; ``tests/thresholdwatcherlegacy1.cc``;
+``tests/thresholdwatcherlegacy1_handler.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000855
+TITLE: Shared per-trait event ordering and multiplicity
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+All live watchers of one trait shall share its pending queue. Each
+successful construction shall add one event, preserving all existing
+watchers and nondecreasing threshold order under
+[LINK: PPL-SPEC-000807]. Equivalent future thresholds shall be admitted
+as distinct events; no relative dispatch order among equivalent events
+shall be required. Different trait instantiations shall have independent
+queues and hook slots. Registration shall not dispatch existing events.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header:
+``Threshold_Watcher_defs.hh``. The template belongs to
+``Parma_Polyhedra_Library``. Member excerpts apply to
+``Threshold_Watcher<Traits>``; hook expressions describe the required
+trait-owned callback-slot protocol.
+
+.. code-block:: cpp
+
+   template <typename Traits> class Threshold_Watcher;
+<<<
+RATIONALE: >>>
+Multiple pending events need independent identities even when their thresholds agree.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare distinct/equivalent threshold sets with an independent event model, interleave trait instantiations and preserve existing events through insert/cancel histories.
+<<<
+SOURCE: >>>
+``src/Threshold_Watcher_defs.hh``; ``src/Threshold_Watcher_inlines.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Pending_List_defs.hh``;
+``tests/thresholdwatcherspec1.cc``; ``tests/thresholdwatcherlegacy1.cc``;
+``tests/thresholdwatcherlegacy1_handler.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000856
+TITLE: Published checking function and empty-queue transitions
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+After successful event registration, the trait's ``check_function``
+slot shall point to that instantiation's checking action. It shall remain
+published while any event is pending and become null when the final
+pending event is canceled or successfully dispatched. Failed construction
+shall preserve the previous slot value under
+[LINK: PPL-SPEC-000860]. Clients shall invoke a published hook only while
+its queue remains nonempty under the exclusive-use protocol; retaining
+an old nonnull pointer shall not authorize calling an emptied queue.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header:
+``Threshold_Watcher_defs.hh``. The template belongs to
+``Parma_Polyhedra_Library``. Member excerpts apply to
+``Threshold_Watcher<Traits>``; hook expressions describe the required
+trait-owned callback-slot protocol.
+
+.. code-block:: cpp
+
+   // Trait protocol: call Traits::check_function() only while its
+   // published void (*)() slot is nonnull and remains current.
+<<<
+RATIONALE: >>>
+A null hook prevents checkpoint dispatch from entering an empty queue.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check null/non-null transitions after every registration, cancel, failure and expiration, including previously captured pointer identity while events remain.
+<<<
+SOURCE: >>>
+``src/Threshold_Watcher_defs.hh``; ``src/Threshold_Watcher_inlines.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Pending_List_defs.hh``;
+``tests/thresholdwatcherspec1.cc``; ``tests/thresholdwatcherlegacy1.cc``;
+``tests/thresholdwatcherlegacy1_handler.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000857
+TITLE: Due-event dispatch and successful expiration
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+A published check shall obtain the current object from one ``get()``
+call and inspect pending events in threshold order. While that observed
+current object is not strictly before the first pending threshold, it
+shall invoke the event's bound action. Only after that action returns
+normally shall it mark the watcher expired and remove its pending event.
+Thus an event exactly at the current threshold shall be due. Processing
+shall stop at the first future event or an empty queue, retaining
+[LINK: PPL-SPEC-000856].
+
+If a trait returns a reference to mutable current state, later comparisons
+in the same dispatch shall observe any admitted serial changes to that
+object; a value returned by ``get()`` shall instead remain the retained
+value for that check. This mechanism shall not promise elapsed-time
+notification or invoke the current-value provider separately per event.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header:
+``Threshold_Watcher_defs.hh``. The template belongs to
+``Parma_Polyhedra_Library``. Member excerpts apply to
+``Threshold_Watcher<Traits>``; hook expressions describe the required
+trait-owned callback-slot protocol.
+
+.. code-block:: cpp
+
+   // Invoke the currently published Traits::check_function hook.
+<<<
+RATIONALE: >>>
+Expiration must follow successful notification and use the selected current-value binding semantics.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check before/equal/after and several due events, exact action counts, retained future events, one get call, and reference/value provider behavior after a callback advances current state.
+<<<
+SOURCE: >>>
+``src/Threshold_Watcher_defs.hh``; ``src/Threshold_Watcher_inlines.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Pending_List_defs.hh``;
+``tests/thresholdwatcherspec1.cc``; ``tests/thresholdwatcherlegacy1.cc``;
+``tests/thresholdwatcherlegacy1_handler.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000858
+TITLE: Action exceptions and partially completed dispatch
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+If a notification action throws, dispatch shall propagate that
+exception without marking or removing the throwing event. Earlier
+events already notified successfully shall remain expired and removed;
+later events shall remain pending. The throwing event's callback effects
+shall not be rolled back. A later admitted check may invoke it again,
+or destruction may cancel it. The queue and published hook shall remain
+consistent with the events still pending, and no handler shall leak.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header:
+``Threshold_Watcher_defs.hh``. The template belongs to
+``Parma_Polyhedra_Library``. Member excerpts apply to
+``Threshold_Watcher<Traits>``; hook expressions describe the required
+trait-owned callback-slot protocol.
+
+.. code-block:: cpp
+
+   // Exception outcome of the currently published checking hook.
+<<<
+RATIONALE: >>>
+Cooperative notification may throw to return control while preserving which events have actually completed.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use a distinct prefix, throwing middle callback and later event; check exception identity/effects, pending hook, retry and cancellation without duplicate notification of the completed prefix.
+<<<
+SOURCE: >>>
+``src/Threshold_Watcher_defs.hh``; ``src/Threshold_Watcher_inlines.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Pending_List_defs.hh``;
+``tests/thresholdwatcherspec1.cc``; ``tests/thresholdwatcherlegacy1.cc``;
+``tests/thresholdwatcherlegacy1_handler.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000859
+TITLE: Watcher destruction, cancellation and handler ownership
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Destruction of an unexpired watcher shall cancel its pending event;
+destruction of an already expired watcher shall not remove another event
+or notify again. Both shall destroy the watcher-owned handler exactly
+once. Cancellation shall not invoke the handler or modify external flag
+objects, and shall retain the active/free queue ownership of
+[LINK: PPL-SPEC-000809]. Destruction shall retain the admitted nonthrowing
+trait operations and exclusive-use conditions.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header:
+``Threshold_Watcher_defs.hh``. The template belongs to
+``Parma_Polyhedra_Library``. Member excerpts apply to
+``Threshold_Watcher<Traits>``; hook expressions describe the required
+trait-owned callback-slot protocol.
+
+.. code-block:: cpp
+
+   ~Threshold_Watcher();
+<<<
+RATIONALE: >>>
+The watcher owns its action wrapper, while cancellation and completed-expiration cleanup have different queue effects.
+<<<
+VERIFICATION_CRITERIA: >>>
+Cancel first/middle/last and sole events, destroy expired watchers in several orders, count handler/storage lifetimes and retain unrelated events.
+<<<
+SOURCE: >>>
+``src/Threshold_Watcher_defs.hh``; ``src/Threshold_Watcher_inlines.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Pending_List_defs.hh``;
+``tests/thresholdwatcherspec1.cc``; ``tests/thresholdwatcherlegacy1.cc``;
+``tests/thresholdwatcherlegacy1_handler.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000860
+TITLE: Construction failure cleanup and existing-event preservation
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+A reported failure while allocating the handler, default-constructing
+or converting a threshold, obtaining current state, rejecting an already
+reached threshold, or allocating its pending node shall release the
+incomplete watcher-owned handler and any temporary resources acquired
+for that construction. It shall preserve all previously pending watchers,
+their notification state and the previously published checking hook.
+The same trait instantiation shall permit later successful construction
+and dispatch/cancellation. The nonthrowing copy/assignment/destruction/
+comparison prerequisites shall remain those of
+[LINK: PPL-SPEC-000851].
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header:
+``Threshold_Watcher_defs.hh``. The template belongs to
+``Parma_Polyhedra_Library``. Member excerpts apply to
+``Threshold_Watcher<Traits>``; hook expressions describe the required
+trait-owned callback-slot protocol.
+
+.. code-block:: cpp
+
+   template <typename Flag_Base, typename Flag>
+   Threshold_Watcher(const typename Traits::Delta& delta,
+                     const Flag_Base* volatile& holder, Flag& flag);
+   Threshold_Watcher(const typename Traits::Delta& delta, void (*function)());
+<<<
+RATIONALE: >>>
+All pre-registration failure paths must relinquish the newly allocated handler without disturbing existing event owners.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inject each observable allocation and supported threshold-default/get/conversion failure for both constructor forms, preserve existing event identities/hook/flags and retry.
+<<<
+SOURCE: >>>
+``src/Threshold_Watcher_defs.hh``; ``src/Threshold_Watcher_inlines.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Pending_List_defs.hh``;
+``tests/thresholdwatcherspec1.cc``; ``tests/thresholdwatcherlegacy1.cc``;
+``tests/thresholdwatcherlegacy1_handler.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000861
+TITLE: Noncopyable watcher lifetime identity
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+A watcher shall retain one lifetime identity for its expired flag,
+handler and pending position. Copy construction and assignment shall be
+inaccessible; no public move construction/assignment or default
+construction shall be supplied. Clients shall keep its address and
+lifetime stable while an event can reference that state. Separate
+watcher objects shall be constructed through their own notification
+constructors.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header:
+``Threshold_Watcher_defs.hh``. The template belongs to
+``Parma_Polyhedra_Library``. Member excerpts apply to
+``Threshold_Watcher<Traits>``; hook expressions describe the required
+trait-owned callback-slot protocol.
+
+.. code-block:: cpp
+
+   template <typename Traits> class Threshold_Watcher;
+   // Public construction is limited to the two notification forms above.
+<<<
+RATIONALE: >>>
+Memberwise copying would duplicate a queue position and references to one watcher's expiration state.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check public construction/copy/move traits and independent event ownership of separately constructed watchers.
+<<<
+SOURCE: >>>
+``src/Threshold_Watcher_defs.hh``; ``src/Threshold_Watcher_inlines.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Pending_List_defs.hh``;
+``tests/thresholdwatcherspec1.cc``; ``tests/thresholdwatcherlegacy1.cc``;
+``tests/thresholdwatcherlegacy1_handler.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000862
+TITLE: Watcher notification lifetimes and exclusive use
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Construction, destruction and checks for one trait's shared queue shall
+not overlap concurrently or reenter that queue's dispatch. Notification
+actions shall retain the valid handler/flag/function bindings of
+[LINK: PPL-SPEC-000815], [LINK: PPL-SPEC-000816],
+[LINK: PPL-SPEC-000817], [LINK: PPL-SPEC-000818] and
+[LINK: PPL-SPEC-000819] and shall not
+destroy a watcher whose handler or expiration state is being accessed.
+The trait's current-value result shall remain valid through its use.
+Clients shall not replace the shared hook while events remain.
+
+For ``Weightwatch_Traits``, all watcher operations and PPL computations
+while any such watcher exists shall take place in its constructing
+thread; other threads shall not use the PPL in that interval. Other
+traits shall retain their own shared-state synchronization requirements.
+A library configured for thread safety shall not remove these queue
+ownership restrictions.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header:
+``Threshold_Watcher_defs.hh``. The template belongs to
+``Parma_Polyhedra_Library``. Member excerpts apply to
+``Threshold_Watcher<Traits>``; hook expressions describe the required
+trait-owned callback-slot protocol.
+
+.. code-block:: cpp
+
+   template <typename Traits> class Threshold_Watcher;
+<<<
+RATIONALE: >>>
+Queue state, callback execution and borrowed watcher fields must remain live under the shared single-owner protocol.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect actual queue/handler accesses and thread restrictions; exercise admitted serial construction/check/destruction and trait isolation without racing or destroying executing actions.
+<<<
+SOURCE: >>>
+``src/Threshold_Watcher_defs.hh``; ``src/Threshold_Watcher_inlines.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Pending_List_defs.hh``;
+``tests/thresholdwatcherspec1.cc``; ``tests/thresholdwatcherlegacy1.cc``;
+``tests/thresholdwatcherlegacy1_handler.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies

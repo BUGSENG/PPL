@@ -89,6 +89,7 @@ public:
 
   typedef Interval_NS::Property Property;
 
+  /*! @satisfies PPL-SPEC-000711 Assigns the source set through the receiving endpoint policy. */
   template <typename T>
   typename Enable_If<Is_Singleton<T>::value || Is_Interval<T>::value, Interval&>::type
   operator=(const T& x) {
@@ -320,6 +321,7 @@ public:
     return intersect_assign(x);
   }
 
+  /*! @satisfies PPL-SPEC-000711 Establishes the selected empty or universe value. */
   I_Result assign(Degenerate_Element e) {
     I_Result r;
     info().clear();
@@ -343,6 +345,7 @@ public:
     return r;
   }
 
+  /*! @satisfies PPL-SPEC-000711 Assigns an admitted included infinity singleton. */
   template <typename From>
   typename Enable_If<Is_Special<From>::value, I_Result>::type
   assign(const From&) {
@@ -368,6 +371,7 @@ public:
     return combine(rl, ru);
   }
 
+  /*! @satisfies PPL-SPEC-000711 Establishes the interval between admitted included infinities. */
   I_Result set_infinities() {
     info().clear();
     Result rl = Boundary_NS::set_minus_infinity(LOWER, lower(), info());
@@ -651,6 +655,7 @@ public:
   is_disjoint_from(const T& y) const;
 
 
+  /*! @satisfies PPL-SPEC-000711 Converts interval or singleton endpoints outward. */
   template <typename From>
   typename Enable_If<Is_Singleton<From>::value
                      || Is_Interval<From>::value, I_Result>::type
@@ -664,6 +669,7 @@ public:
     This geometric test does not certify exact endpoint conversion between
     different boundary or information policies.
   */
+  /*! @satisfies PPL-SPEC-000713 Decides geometric union gaps independently of endpoint conversion. */
   template <typename Type>
   typename Enable_If<Is_Singleton<Type>::value
                      || Is_Interval<Type>::value, bool>::type
@@ -674,6 +680,7 @@ public:
     Endpoint conversion and openness follow this interval's \c Boundary
     and \c Info policies.
   */
+  /*! @satisfies PPL-SPEC-000712 Computes an outward interval hull from operand entry values. */
   template <typename From>
   typename Enable_If<Is_Singleton<From>::value
                      || Is_Interval<From>::value, I_Result>::type
@@ -684,6 +691,7 @@ public:
     Endpoint conversion and openness follow this interval's \c Boundary
     and \c Info policies.
   */
+  /*! @satisfies PPL-SPEC-000712 Computes an outward interval hull from operand entry values. */
   template <typename From1, typename From2>
   typename Enable_If<((Is_Singleton<From1>::value
                        || Is_Interval<From1>::value)
@@ -692,12 +700,14 @@ public:
   join_assign(const From1& x, const From2& y);
 
   //! Intersects with \p x, returning I_EMPTY or I_NOT_EMPTY for the result.
+  /*! @satisfies PPL-SPEC-000714 Intersects operand sets with endpoint membership and reports emptiness. */
   template <typename From>
   typename Enable_If<Is_Singleton<From>::value
                      || Is_Interval<From>::value, I_Result>::type
   intersect_assign(const From& x);
 
   //! Intersects \p x with \p y, returning I_EMPTY or I_NOT_EMPTY for the result.
+  /*! @satisfies PPL-SPEC-000714 Intersects operand sets with endpoint membership and reports emptiness. */
   template <typename From1, typename From2>
   typename Enable_If<((Is_Singleton<From1>::value
                        || Is_Interval<From1>::value)
@@ -709,6 +719,7 @@ public:
     Assigns to \p *this the smallest interval containing the set-theoretic
     difference of \p *this and \p x.
   */
+  /*! @satisfies PPL-SPEC-000715 Encloses literal set difference with an interval hull. */
   template <typename From>
   typename Enable_If<Is_Singleton<From>::value
                      || Is_Interval<From>::value, I_Result>::type
@@ -718,6 +729,7 @@ public:
     Assigns to \p *this the smallest interval containing the set-theoretic
     difference of \p x and \p y.
   */
+  /*! @satisfies PPL-SPEC-000715 Encloses literal set difference with an interval hull. */
   template <typename From1, typename From2>
   typename Enable_If<((Is_Singleton<From1>::value
                        || Is_Interval<From1>::value)
@@ -777,8 +789,9 @@ public:
       \,\}.
     \f]
     \return
-    ???
+    Logical interval shape and status claims under the I_Result protocol.
   */
+  /*! @satisfies PPL-SPEC-000716 Filters receiving values by an existential relation with the witness entry set. */
   template <typename From>
   typename Enable_If<Is_Singleton<From>::value
                      || Is_Interval<From>::value, I_Result>::type
@@ -797,8 +810,9 @@ public:
       \,\}.
     \f]
     \return
-    ???
+    Logical interval shape and status claims under the I_Result protocol.
   */
+  /*! @satisfies PPL-SPEC-000717 Filters receiving values by a universal relation with the witness entry set. */
   template <typename From>
   typename Enable_If<Is_Singleton<From>::value
                      || Is_Interval<From>::value, I_Result>::type

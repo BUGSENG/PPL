@@ -64,15 +64,18 @@ site: http://bugseng.com/products/ppl/ . */
 
 #else // !PPL_PROFILE_ADD_WEIGHT
 
+/*! @satisfies PPL-SPEC-000867 */
 #define WEIGHT_BEGIN()                          \
   do {                                          \
   } while (false)
 
+/*! @satisfies PPL-SPEC-000867 */
 #define WEIGHT_ADD(delta)                       \
   do {                                          \
     Weightwatch_Traits::weight += (delta);      \
   } while (false)
 
+/*! @satisfies PPL-SPEC-000867 */
 #define WEIGHT_ADD_MUL(delta, factor)                   \
   do {                                                  \
     Weightwatch_Traits::weight += (delta)*(factor);     \
@@ -82,8 +85,10 @@ site: http://bugseng.com/products/ppl/ . */
 
 #else // !defined(NDEBUG)
 
+/*! @satisfies PPL-SPEC-000867 */
 #define WEIGHT_BEGIN()
 
+/*! @satisfies PPL-SPEC-000867 */
 #define WEIGHT_ADD(delta)                       \
   do {                                          \
     if (!In_Assert::asserting()) {              \
@@ -91,6 +96,7 @@ site: http://bugseng.com/products/ppl/ . */
     }                                           \
   } while (false)
 
+/*! @satisfies PPL-SPEC-000867 */
 #define WEIGHT_ADD_MUL(delta, factor)                   \
   do {                                                  \
     if (!In_Assert::asserting()) {                      \
@@ -178,6 +184,8 @@ compute_capacity(dimension_type requested_size,
   interval.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000863
+    @satisfies PPL-SPEC-000866 Supplies the computational-weight backend and its admitted circular ordering domain. */
 struct Weightwatch_Traits {
   //! The type used to specify thresholds for computational weight.
   typedef unsigned long long Threshold;
@@ -190,9 +198,11 @@ struct Weightwatch_Traits {
     In a thread-safe build, the returned reference denotes the calling
     thread's weight. Use it only in that thread, before the thread exits.
   */
+  /*! @satisfies PPL-SPEC-000863 Borrows the configured current computational-weight counter. */
   static const Threshold& get();
 
   //! Compares the two weights \p a and \p b.
+  /*! @satisfies PPL-SPEC-000866 Compares circularly ordered computational weights. */
   static bool less_than(const Threshold& a, const Threshold& b);
 
   //! Computes a \c Delta value from \p unscaled and \p scale.
@@ -212,9 +222,11 @@ struct Weightwatch_Traits {
     \exception std::invalid_argument
     Thrown if the scaled value cannot be represented by \c Delta.
   */
+  /*! @satisfies PPL-SPEC-000864 Converts a scaled increment with exact representability checks. */
   static Delta compute_delta(unsigned long unscaled, unsigned scale);
 
   //! Sets \p threshold to be \p delta units bigger than the current weight.
+  /*! @satisfies PPL-SPEC-000865 Forms the modular absolute threshold. */
   static void from_delta(Threshold& threshold, const Delta& delta);
 
   //! The current computational weight, per thread in a thread-safe build.
@@ -233,6 +245,7 @@ struct Weightwatch_Traits {
 
 #ifndef NDEBUG
 
+/*! @satisfies PPL-SPEC-000868 Suppresses instrumentation and abandonment within balanced diagnostic scopes. */
 class In_Assert {
 private:
   //! Nonzero during evaluation of assertions in the calling thread.
@@ -258,6 +271,7 @@ public:
   willing to provide a polynomial upper bound to the time spent
   by any invocation of a library operator.
 */
+/*! @satisfies PPL-SPEC-000869 Provides a caller-owned polymorphic interruption action and virtual cleanup. */
 class Throwable {
 public:
   Throwable() = default;
@@ -300,6 +314,7 @@ typedef const Throwable* volatile abandon_type;
   never assigns to it.  In particular, it does not zero it again when
   the exception is thrown: it is the client's responsibility to do so.
 */
+/*! @satisfies PPL-SPEC-000869 Retains a borrowed persistent request in the configured thread-specific slot. */
 extern PPL_TLS abandon_type abandon_expensive_computations;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -310,6 +325,8 @@ extern PPL_TLS abandon_type abandon_expensive_computations;
   \relates Throwable
 */
 #endif
+/*! @satisfies PPL-SPEC-000868
+    @satisfies PPL-SPEC-000870 Checks thresholds before the current caller request outside assertion evaluation. */
 void
 maybe_abandon();
 

@@ -1,0 +1,155 @@
+[DOCUMENT]
+TITLE: C++ same-storage native integer number-theoretic functions
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000840
+TITLE: Directed native integer square-root assignment
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For the eleven standard native integer storage types and same-storage
+raw/checked forms in [LINK: PPL-SPEC-000831], a finite nonnegative source
+:math:`x` shall be admitted by ``sqrt_assign_r``. ``ROUND_DOWN`` shall
+store :math:`\lfloor\sqrt{x}\rfloor`; ``ROUND_UP`` shall store
+:math:`\lceil\sqrt{x}\rceil`. ``ROUND_IGNORE`` shall use the floor
+convention. The result shall be finite and representable, including when
+forming its mathematical square or its successor's square would exceed
+native storage.
+
+The returned relation shall contain the exact nonnegative real square root's
+ordering relative to the stored integer. With ``ROUND_STRICT_RELATION`` it
+shall identify exactly equality, strict greater-than or strict less-than
+through ``V_EQ``, ``V_GT`` or ``V_LT``. ``ROUND_NOT_NEEDED`` shall require
+a perfect-square source, store its exact integer root and return a relation
+admitting equality; its strict form shall return ``V_EQ``. Zero and one
+shall have their exact roots. No negative-input rejection guarantee shall
+be inferred from the nonnegative domain.
+
+The source and destination may be the same object; distinct sources shall
+remain unchanged. Calls shall require no rounding default, policy handler,
+floating-point conversion, FPU setup, irrational-precision setting or
+library initialization. They shall not invoke a result handler and shall
+preserve hardware direction. Live-object and synchronization prerequisites
+shall follow [LINK: PPL-SPEC-000831].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective instantiations in
+``Parma_Polyhedra_Library`` for admitted argument types:
+
+.. code-block:: cpp
+
+   Result sqrt_assign_r(To& to, const From& source, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+An integer root can be computed and checked exactly without an inexact
+floating conversion or a native-width square used as an oracle.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent unbounded integer root/remainder oracles and both root
+inequalities, every nonnegative eight-bit input, all native storage types,
+large perfect squares and their neighbors, finite maxima, raw/checked forms
+and source aliases. Check each admitted rounding/exactness request, result
+relation, unchanged sources and hardware direction without initialization.
+<<<
+SOURCE: >>>
+``src/checked_int_inlines.hh``; ``src/checked_inlines.hh``;
+``src/checked_ext_inlines.hh``; ``src/Checked_Number_defs.hh``;
+``src/Checked_Number_inlines.hh``; ``tests/nativeintegerfunctionspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000841
+TITLE: Native integer greatest common divisor and least common multiple
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For the same-storage finite entry operands and prerequisites in
+[LINK: PPL-SPEC-000831], ``gcd_assign_r`` shall assign the nonnegative
+integer :math:`g=\gcd(a,b)`. Two zero sources shall give zero; one zero
+source shall give the other source's absolute value. ``lcm_assign_r``
+shall give zero when either source is zero, without requiring a
+representable absolute value of the other source. Otherwise it shall assign
+the positive integer :math:`|a/g|\,|b|`.
+
+For a finite representable result, each operation shall return ``V_EQ``
+for every valid rounding request, including a strict flag. With overflow
+checking enabled, a nonnegative exact result outside the selected policy's
+finite interval shall have the positive-range outcome of
+[LINK: PPL-SPEC-000834]. Checked acquisition of a nonrepresentable source
+absolute value during a nonzero least-common-multiple calculation shall
+have that same positive-range outcome; no wrapped magnitude shall be a
+successful finite answer. If checking is disabled, the result and each
+needed source absolute value or native arithmetic intermediate shall be
+finite and representable. ``ROUND_NOT_NEEDED`` shall require
+representability of the selected operation and its necessary intermediates.
+
+The destination may alias either source, the sources may share an object,
+and all three arguments may be the same object. Every mathematical operand
+shall mean its entry value. Distinct sources shall remain unchanged. Calls
+shall require no rounding defaults or result handlers and shall invoke no
+handler, including on a range outcome. Object lifetime, synchronization,
+initialization, hardware-direction preservation and output reusability after
+an unrepresentable result shall follow [LINK: PPL-SPEC-000831] and
+[LINK: PPL-SPEC-000834].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective instantiations in
+``Parma_Polyhedra_Library`` for admitted argument types:
+
+.. code-block:: cpp
+
+   Result gcd_assign_r(To& to, const X& x, const Y& y, Rounding_Dir dir);
+   Result lcm_assign_r(To& to, const X& x, const Y& y, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Number-theoretic results have nonnegative mathematical meanings independent
+of source signs. Zero multiples and a representable remainder sequence
+need not acquire an unrepresentable signed minimum magnitude.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare all source signs, zeros, common factors, coprime inputs and finite
+endpoints with independent unbounded gcd/lcm oracles. Check every standard
+native type, reservation policy, valid request, source/output alias and
+raw/checked argument position. Assess nonrepresentable nonnegative results
+and checked absolute-value acquisition with literal range codes, no handler
+dispatch, preserved distinct sources and reusable outputs.
+<<<
+SOURCE: >>>
+``src/checked_int_inlines.hh``; ``src/checked_inlines.hh``;
+``src/checked_ext_inlines.hh``; ``src/Checked_Number_defs.hh``;
+``src/Checked_Number_inlines.hh``; ``tests/nativeintegerfunctionspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

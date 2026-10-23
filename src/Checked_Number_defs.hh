@@ -630,7 +630,8 @@ PPL_DECLARE_FUNC1_A(neg_assign_r)
 PPL_DECLARE_FUNC1_A(abs_assign_r)
 /*! @satisfies PPL-SPEC-000501 Assigns a rounded nonnegative native square root.
     @satisfies PPL-SPEC-000502 Assigns a rational precision-grid square-root bound.
-    @satisfies PPL-SPEC-000519 Assigns a directed unbounded integer root. */
+    @satisfies PPL-SPEC-000519 Assigns a directed unbounded integer root.
+    @satisfies PPL-SPEC-000840 Assigns a directed same-storage native integer square root. */
 PPL_DECLARE_FUNC1_A(sqrt_assign_r)
 
 #undef PPL_DECLARE_FUNC1_A
@@ -643,22 +644,28 @@ typename Enable_If<Is_Native_Or_Checked<To>::value \
  PPL_U(name)(To& to, const From& x, unsigned int exp, Rounding_Dir dir);
 
 /*! @satisfies PPL-SPEC-000504 Adds an exact native power of two.
-    @satisfies PPL-SPEC-000515 Adds an unbounded integer power of two. */
+    @satisfies PPL-SPEC-000515 Adds an unbounded integer power of two.
+    @satisfies PPL-SPEC-000837 Assigns same-storage native integer dyadic arithmetic. */
 PPL_DECLARE_FUNC1_B(add_2exp_assign_r)
 /*! @satisfies PPL-SPEC-000504 Subtracts an exact native power of two.
-    @satisfies PPL-SPEC-000515 Subtracts an unbounded integer power of two. */
+    @satisfies PPL-SPEC-000515 Subtracts an unbounded integer power of two.
+    @satisfies PPL-SPEC-000837 Assigns same-storage native integer dyadic arithmetic. */
 PPL_DECLARE_FUNC1_B(sub_2exp_assign_r)
 /*! @satisfies PPL-SPEC-000505 Scales by an exact native power of two.
-    @satisfies PPL-SPEC-000515 Scales an unbounded integer exactly. */
+    @satisfies PPL-SPEC-000515 Scales an unbounded integer exactly.
+    @satisfies PPL-SPEC-000837 Assigns same-storage native integer dyadic arithmetic. */
 PPL_DECLARE_FUNC1_B(mul_2exp_assign_r)
 /*! @satisfies PPL-SPEC-000505 Divides by an exact native power of two.
-    @satisfies PPL-SPEC-000515 Rounds unbounded integer power-of-two division. */
+    @satisfies PPL-SPEC-000515 Rounds unbounded integer power-of-two division.
+    @satisfies PPL-SPEC-000838 Assigns a directed same-storage native integer dyadic quotient. */
 PPL_DECLARE_FUNC1_B(div_2exp_assign_r)
 /*! @satisfies PPL-SPEC-000508 Assigns the exact centered native dyadic residue.
-    @satisfies PPL-SPEC-000516 Assigns the centered unbounded dyadic residue. */
+    @satisfies PPL-SPEC-000516 Assigns the centered unbounded dyadic residue.
+    @satisfies PPL-SPEC-000839 Assigns a same-storage native integer dyadic residue. */
 PPL_DECLARE_FUNC1_B(smod_2exp_assign_r)
 /*! @satisfies PPL-SPEC-000509 Bounds the nonnegative native dyadic residue.
-    @satisfies PPL-SPEC-000516 Assigns the nonnegative unbounded dyadic residue. */
+    @satisfies PPL-SPEC-000516 Assigns the nonnegative unbounded dyadic residue.
+    @satisfies PPL-SPEC-000839 Assigns a same-storage native integer dyadic residue. */
 PPL_DECLARE_FUNC1_B(umod_2exp_assign_r)
 
 #undef PPL_DECLARE_FUNC1_B
@@ -705,9 +712,11 @@ PPL_DECLARE_FUNC2(idiv_assign_r)
     @satisfies PPL-SPEC-000514 Assigns the exact signed unbounded remainder.
     @satisfies PPL-SPEC-000833 Assigns an exact native integer truncated quotient or remainder. */
 PPL_DECLARE_FUNC2(rem_assign_r)
-/*! @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded gcd. */
+/*! @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded gcd.
+    @satisfies PPL-SPEC-000841 Assigns a same-storage native integer gcd or lcm. */
 PPL_DECLARE_FUNC2(gcd_assign_r)
-/*! @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded lcm. */
+/*! @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded lcm.
+    @satisfies PPL-SPEC-000841 Assigns a same-storage native integer gcd or lcm. */
 PPL_DECLARE_FUNC2(lcm_assign_r)
 /*! @satisfies PPL-SPEC-000512 Accumulates an exact unbounded integer product.
     @satisfies PPL-SPEC-000521 Bounds the complete native accumulated sum.

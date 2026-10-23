@@ -1,0 +1,421 @@
+[DOCUMENT]
+TITLE: Computational-weight and cooperative-abandonment interfaces
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000863
+TITLE: Computational-weight value and current-state binding
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Weightwatch_Traits::Threshold`` and ``Delta`` shall denote
+``unsigned long long``. The computational-weight counter shall initially
+be zero and ``get()`` shall return a const reference to its current
+counter, without copying or allocating. The returned reference shall
+observe later admitted serial updates. In a thread-safe configuration,
+that counter/reference shall belong to the calling thread and shall not
+be used after that thread exits or from another thread. The checking
+slot shall be shared and initially null, retaining the watcher-owned
+protocol in [LINK: PPL-SPEC-000856] and its exclusive-use conditions.
+<<<
+INTERFACE: >>>
+Defining C++ headers: ``globals_defs.hh`` and ``globals_inlines.hh``.
+Names belong to ``Parma_Polyhedra_Library`` unless a macro is shown.
+Computational-weight watchers retain [LINK: PPL-SPEC-000862].
+
+.. code-block:: cpp
+
+   struct Weightwatch_Traits {
+     using Threshold = unsigned long long;
+     using Delta = unsigned long long;
+     static const Threshold& get();
+     static Threshold weight; // Thread-local in a thread-safe build.
+     static void (*check_function)();
+   };
+<<<
+RATIONALE: >>>
+A stable current-state reference and a shared event hook have different lifetime and synchronization requirements.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact types, reference identity and serial updates; inspect initial/thread-local declarations and check the single-owner queue protocol.
+<<<
+SOURCE: >>>
+``src/globals_defs.hh``; ``src/globals_inlines.hh``; ``src/globals.cc``;
+``src/thread_safe.hh``; ``tests/weightwatchspec1.cc``;
+``tests/weightwatchlegacy1.cc``; ``tests/Polyhedron/weightwatch1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000864
+TITLE: Exact scaled-weight conversion and representability
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``compute_delta(u, s)`` shall return the exact integer
+:math:`u 2^s` when that result is representable in ``Delta``.
+For ``u == 0`` it shall return zero for every ``unsigned`` scale.
+For nonzero ``u``, an excessive shift or a scaled result larger than
+``Delta``'s maximum shall throw ``std::invalid_argument`` rather than
+wrap. The function shall not change the current counter or checking
+slot. Returning a zero delta shall not imply that an already reached
+watcher threshold is admissible under [LINK: PPL-SPEC-000854].
+<<<
+INTERFACE: >>>
+Defining C++ headers: ``globals_defs.hh`` and ``globals_inlines.hh``.
+Names belong to ``Parma_Polyhedra_Library`` unless a macro is shown.
+Computational-weight watchers retain [LINK: PPL-SPEC-000862].
+
+.. code-block:: cpp
+
+   static Delta compute_delta(unsigned long unscaled, unsigned scale);
+<<<
+RATIONALE: >>>
+Scaling must distinguish exact increments from an unrepresentable user request independently of watcher registration.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare against arbitrary-precision shifts over zero, all bit boundaries and maximum inputs; reject each excessive nonzero scale and overflow and preserve backend state.
+<<<
+SOURCE: >>>
+``src/globals_defs.hh``; ``src/globals_inlines.hh``; ``src/globals.cc``;
+``src/thread_safe.hh``; ``tests/weightwatchspec1.cc``;
+``tests/weightwatchlegacy1.cc``; ``tests/Polyhedron/weightwatch1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000865
+TITLE: Absolute threshold formation and modular aliases
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``from_delta(out, d)`` shall assign the unsigned modular sum of the
+current weight and the supplied delta to ``out``. It shall admit ``out``
+aliasing the delta object or the current counter and evaluate the sum
+from their values before assignment. It shall neither register an event
+nor invoke a notification. This arithmetic conversion shall not itself
+validate whether the result is future under
+[LINK: PPL-SPEC-000866]; watcher construction shall perform that check
+under [LINK: PPL-SPEC-000854].
+<<<
+INTERFACE: >>>
+Defining C++ headers: ``globals_defs.hh`` and ``globals_inlines.hh``.
+Names belong to ``Parma_Polyhedra_Library`` unless a macro is shown.
+Computational-weight watchers retain [LINK: PPL-SPEC-000862].
+
+.. code-block:: cpp
+
+   static void from_delta(Threshold& threshold, const Delta& delta);
+<<<
+RATIONALE: >>>
+Threshold formation uses defined unsigned wraparound and must retain legitimate input/output aliases.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare ordinary and wrapping sums against exact-integer modular arithmetic; cover independent output, output/delta alias, output/current alias and all-three aliases without dispatch.
+<<<
+SOURCE: >>>
+``src/globals_defs.hh``; ``src/globals_inlines.hh``; ``src/globals.cc``;
+``src/thread_safe.hh``; ``tests/weightwatchspec1.cc``;
+``tests/weightwatchlegacy1.cc``; ``tests/Polyhedron/weightwatch1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000866
+TITLE: Strict circular ordering of computational weights
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Let :math:`N` be the number of value bits in ``Threshold`` and let
+:math:`d` be the unsigned modular difference of :math:`b` and :math:`a`,
+in :math:`[0,2^N)`. ``less_than(a, b)`` shall return true
+exactly when :math:`0 < d < 2^{N-1}`. Equal weights shall compare false;
+values separated by exactly a half-range shall not acquire an arbitrary
+orientation. An admitted queue/check history shall keep its current and
+pending thresholds within a common circular interval shorter than a
+half-range so that this comparison gives the coherent strict ordering
+required by [LINK: PPL-SPEC-000851]. The function shall not allocate,
+notify or change its operands/backend state.
+<<<
+INTERFACE: >>>
+Defining C++ headers: ``globals_defs.hh`` and ``globals_inlines.hh``.
+Names belong to ``Parma_Polyhedra_Library`` unless a macro is shown.
+Computational-weight watchers retain [LINK: PPL-SPEC-000862].
+
+.. code-block:: cpp
+
+   static bool less_than(const Threshold& a, const Threshold& b);
+<<<
+RATIONALE: >>>
+A modular counter needs a strict unambiguous local order, including equality, to support duplicate deadlines and exact-threshold dispatch.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare equal, unequal, wrapping and half-range boundaries against an independent modular-distance oracle; verify duplicate future deadlines, zero-delta rejection and exact-deadline dispatch through the generic watcher.
+<<<
+SOURCE: >>>
+``src/globals_defs.hh``; ``src/globals_inlines.hh``; ``src/globals.cc``;
+``src/thread_safe.hh``; ``tests/weightwatchspec1.cc``;
+``tests/weightwatchlegacy1.cc``; ``tests/Polyhedron/weightwatch1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000867
+TITLE: Computational-weight instrumentation outside profiling mode
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+In the normal computational-weight configuration
+(``PPL_PROFILE_ADD_WEIGHT == 0``), ``WEIGHT_BEGIN()`` shall not change
+the counter. Outside the assertion suppression of
+[LINK: PPL-SPEC-000868], ``WEIGHT_ADD(d)`` shall add the value of its
+supplied expression and ``WEIGHT_ADD_MUL(d, f)`` shall add the product
+of the values of both supplied expressions. Each supplied expression
+shall be evaluated once; the caller shall supply arithmetic expressions
+with defined evaluation, conversion and multiplication. Accumulation
+shall retain unsigned modular arithmetic and shall not itself dispatch
+pending notifications. The same admitted expressions shall have the
+same mathematical effect in assertion and nonassertion builds.
+
+An explicitly enabled release-build ``Weight_Profiler`` configuration
+shall retain its separate profiling protocol rather than this direct
+counter-accumulation interface.
+<<<
+INTERFACE: >>>
+Defining C++ headers: ``globals_defs.hh`` and ``globals_inlines.hh``.
+Names belong to ``Parma_Polyhedra_Library`` unless a macro is shown.
+Computational-weight watchers retain [LINK: PPL-SPEC-000862].
+
+.. code-block:: cpp
+
+   WEIGHT_BEGIN();
+   WEIGHT_ADD(delta);
+   WEIGHT_ADD_MUL(delta, factor);
+<<<
+RATIONALE: >>>
+The counter must reflect instrumented arithmetic independently of ordinary build diagnostics, while the optional profiler has a separate role.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check direct and product increments against modular integer arithmetic, compound expressions, argument evaluation counts, wrapping boundaries, no implicit dispatch and assertion suppression in both build modes.
+<<<
+SOURCE: >>>
+``src/globals_defs.hh``; ``src/globals_inlines.hh``; ``src/globals.cc``;
+``src/thread_safe.hh``; ``tests/weightwatchspec1.cc``;
+``tests/weightwatchlegacy1.cc``; ``tests/Polyhedron/weightwatch1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000868
+TITLE: Assertion-scope instrumentation suppression
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+In builds without ``NDEBUG``, ``In_Assert`` shall maintain a nesting
+count in the calling thread (or the sole configured global context).
+Its construction shall enter assertion evaluation and destruction shall
+leave it. ``asserting()`` shall be true exactly while that count is
+nonzero. Balanced nested scopes, including exception unwinding, shall
+restore the previous state. During such a scope, computational-weight
+increment macros shall neither increment the counter nor evaluate their
+increment expressions, and ``maybe_abandon()`` shall return without
+checking thresholds or caller-owned requests. Clients shall retain
+properly nested, noncopied guard lifetimes. ``In_Assert`` shall not be
+required to exist in builds with ``NDEBUG``.
+<<<
+INTERFACE: >>>
+Defining C++ headers: ``globals_defs.hh`` and ``globals_inlines.hh``.
+Names belong to ``Parma_Polyhedra_Library`` unless a macro is shown.
+Computational-weight watchers retain [LINK: PPL-SPEC-000862].
+
+.. code-block:: cpp
+
+   #ifndef NDEBUG
+   class In_Assert {
+   public:
+     In_Assert();
+     ~In_Assert();
+     static bool asserting();
+   };
+   #endif
+<<<
+RATIONALE: >>>
+Diagnostic assertions must not add computational work or trigger cooperative interruption themselves.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check nested scopes, suppressed expression side effects, held callbacks/requests and restoration after normal exit and exception unwinding; inspect configured thread-local storage.
+<<<
+SOURCE: >>>
+``src/globals_defs.hh``; ``src/globals_inlines.hh``; ``src/globals.cc``;
+``src/thread_safe.hh``; ``tests/weightwatchspec1.cc``;
+``tests/weightwatchlegacy1.cc``; ``tests/Polyhedron/weightwatch1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000869
+TITLE: Caller-owned abandonment request and exception object
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Throwable`` shall provide a const virtual ``throw_me()`` action and
+virtual destruction. ``abandon_expensive_computations`` shall initially
+be null and shall retain a borrowed pointer to a caller-owned live
+``Throwable``. The client shall keep the request object alive through
+all admitted reads/actions, publish it under the configured synchronization
+and execution-context rules, and clear/replace the slot before ending
+that lifetime. The library shall not own/delete the object or clear a
+request after invoking it. In a thread-safe configuration the request
+slot shall be thread-local and atomic; the ordinary configuration shall
+use its declared volatile pointer protocol. Cross-thread publication
+shall target the intended live slot under the caller's synchronization;
+thread-local storage shall not turn a write to another thread's own slot
+into a request for the computing thread.
+<<<
+INTERFACE: >>>
+Defining C++ headers: ``globals_defs.hh`` and ``globals_inlines.hh``.
+Names belong to ``Parma_Polyhedra_Library`` unless a macro is shown.
+Computational-weight watchers retain [LINK: PPL-SPEC-000862].
+
+.. code-block:: cpp
+
+   class Throwable {
+   public:
+     virtual void throw_me() const = 0;
+     virtual ~Throwable();
+   };
+   extern abandon_type abandon_expensive_computations;
+<<<
+RATIONALE: >>>
+Cooperative interruption borrows a client-supplied exception mechanism with explicit persistence and lifetime ownership.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check derived const dispatch, virtual destruction, retained object lifetime and request identity through normal-returning and throwing actions; inspect atomic/thread-local versus volatile declarations.
+<<<
+SOURCE: >>>
+``src/globals_defs.hh``; ``src/globals_inlines.hh``; ``src/globals.cc``;
+``src/thread_safe.hh``; ``tests/weightwatchspec1.cc``;
+``tests/weightwatchlegacy1.cc``; ``tests/Polyhedron/weightwatch1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000870
+TITLE: Cooperative abandonment checkpoint ordering and propagation
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Outside [LINK: PPL-SPEC-000868], ``maybe_abandon()`` shall first
+invoke the nonnull computational-weight checking hook. If that action
+returns, it shall read the current caller-owned abandonment slot and
+invoke a nonnull object's const ``throw_me()`` action. This later read
+shall observe admitted serial request changes made by the hook. A
+throwing hook shall propagate its exception and prevent the later action
+for that invocation; a throwing request action shall likewise propagate.
+Neither path shall clear a request, undo callback effects or take
+ownership of its object. A null hook/request shall be skipped. The
+checkpoint shall not promise a fixed elapsed-time interruption bound.
+<<<
+INTERFACE: >>>
+Defining C++ headers: ``globals_defs.hh`` and ``globals_inlines.hh``.
+Names belong to ``Parma_Polyhedra_Library`` unless a macro is shown.
+Computational-weight watchers retain [LINK: PPL-SPEC-000862].
+
+.. code-block:: cpp
+
+   void maybe_abandon();
+<<<
+RATIONALE: >>>
+Threshold handling precedes the current client request, and interruption effects must remain visible for retry or explicit cancellation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use exact event logs for null/present hook/request combinations, hook publication/clearing of requests, normal/throwing actions, persistent requests and assertion suppression; verify propagated exception identity and action order.
+<<<
+SOURCE: >>>
+``src/globals_defs.hh``; ``src/globals_inlines.hh``; ``src/globals.cc``;
+``src/thread_safe.hh``; ``tests/weightwatchspec1.cc``;
+``tests/weightwatchlegacy1.cc``; ``tests/Polyhedron/weightwatch1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies

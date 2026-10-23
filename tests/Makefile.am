@@ -66,6 +66,7 @@ TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   numericpoliciesspec1 checkedscalarsspec1 \
   dbmatrixspec1 ormatrixspec1 dbrowswaplegacy1 scalarasciispec1 scalarorderingspec1 intervalconversionspec1 \
   numericlimitsspec1 ormatrixoperationsspec1 pendinglistspec1 handlerspec1 timespec1 timedeathlegacy1 intervalvaluesspec1 intervalintegerspec1 nativeintegerarithmeticspec1 nativeintegerunaryspec1 \
+  intervalsetsspec1 intervalrefinementspec1 nativeintegerdyadicspec1 nativeintegerfunctionspec1 thresholdwatcherspec1 thresholdwatcherlegacy1 weightwatchspec1 weightwatchlegacy1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
@@ -96,6 +97,7 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   numericpoliciesspec1 checkedscalarsspec1 \
   dbmatrixspec1 ormatrixspec1 dbrowswaplegacy1 scalarasciispec1 scalarorderingspec1 intervalconversionspec1 \
   numericlimitsspec1 ormatrixoperationsspec1 pendinglistspec1 handlerspec1 timespec1 timedeathlegacy1 intervalvaluesspec1 intervalintegerspec1 nativeintegerarithmeticspec1 nativeintegerunaryspec1 \
+  intervalsetsspec1 intervalrefinementspec1 nativeintegerdyadicspec1 nativeintegerfunctionspec1 thresholdwatcherspec1 thresholdwatcherlegacy1 weightwatchspec1 weightwatchlegacy1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
 fpu1_SOURCES = fpu1.cc
@@ -249,6 +251,22 @@ nativeintegerarithmeticspec1_SOURCES = nativeintegerarithmeticspec1.cc
 nativeintegerarithmeticspec1_LDADD = $(fpu1_LDADD)
 nativeintegerunaryspec1_SOURCES = nativeintegerunaryspec1.cc
 nativeintegerunaryspec1_LDADD = $(fpu1_LDADD)
+intervalsetsspec1_SOURCES = intervalsetsspec1.cc
+intervalsetsspec1_LDADD = $(fpu1_LDADD)
+intervalrefinementspec1_SOURCES = intervalrefinementspec1.cc
+intervalrefinementspec1_LDADD = $(fpu1_LDADD)
+nativeintegerdyadicspec1_SOURCES = nativeintegerdyadicspec1.cc
+nativeintegerdyadicspec1_LDADD = $(fpu1_LDADD)
+nativeintegerfunctionspec1_SOURCES = nativeintegerfunctionspec1.cc
+nativeintegerfunctionspec1_LDADD = $(fpu1_LDADD)
+thresholdwatcherspec1_SOURCES = thresholdwatcherspec1.cc thresholdwatcherlegacy1_handler.cc
+thresholdwatcherspec1_LDADD = $(float1_LDADD)
+thresholdwatcherlegacy1_SOURCES = thresholdwatcherlegacy1.cc thresholdwatcherlegacy1_handler.cc
+thresholdwatcherlegacy1_LDADD = $(float1_LDADD)
+weightwatchspec1_SOURCES = weightwatchspec1.cc
+weightwatchspec1_LDADD = $(float1_LDADD)
+weightwatchlegacy1_SOURCES = weightwatchlegacy1.cc
+weightwatchlegacy1_LDADD = $(float1_LDADD)
 bitrowspec1_SOURCES = bitrowspec1.cc
 bitrowspec1_LDADD = $(fpu1_LDADD)
 gridgeneratorbranches1_SOURCES = gridgeneratorbranches1.cc
@@ -361,7 +379,7 @@ Random_Number_Generator_types.hh
 EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
   $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc coefficient3.cc \
   linearexpressionpublic1.cc constraintpublic1.cc congruencepublic1.cc \
-  generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc
+  generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc thresholdwatcherpublic1.cc
 
 if BUILD_CXX_INTERFACE
 
@@ -384,7 +402,8 @@ installcheck-local:
 	for ppl_client in partialfunction coordinates coordinates-manual coefficient \
 	    linearexpression linearexpression-manual constraint constraint-manual \
 	    congruence congruence-manual generator generator-manual \
-	    gridgenerator gridgenerator-manual numeric numeric-manual; do \
+	    gridgenerator gridgenerator-manual numeric numeric-manual \
+	    thresholdwatcher thresholdwatcher-manual; do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
@@ -406,6 +425,9 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    numeric) ppl_client_source=numericpublic1.cc ;; \
 	    numeric-manual) ppl_client_source=numericpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    thresholdwatcher) ppl_client_source=thresholdwatcherpublic1.cc ;; \
+	    thresholdwatcher-manual) ppl_client_source=thresholdwatcherpublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    coordinates) ppl_client_source=coordinates1.cc ;; \
 	    coordinates-manual) ppl_client_source=coordinates1.cc; \
@@ -457,7 +479,8 @@ CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
   congruence-installed$(EXEEXT) congruence-manual-installed$(EXEEXT) \
   generator-installed$(EXEEXT) generator-manual-installed$(EXEEXT) \
   gridgenerator-installed$(EXEEXT) gridgenerator-manual-installed$(EXEEXT) \
-  numeric-installed$(EXEEXT) numeric-manual-installed$(EXEEXT)
+  numeric-installed$(EXEEXT) numeric-manual-installed$(EXEEXT) \
+  thresholdwatcher-installed$(EXEEXT) thresholdwatcher-manual-installed$(EXEEXT)
 
 MOSTLYCLEANFILES = variable2.dat densematrix1.dat linearsystem1.dat
 

@@ -21,4 +21,4 @@ site: http://bugseng.com/products/ppl/ . */
 // A shared library's virtual deleting destructor need not call the test's
 // replacement operator delete. Keep the unchanged handler implementation and
 // its vtables in this executable so allocation-balance checks observe both ends.
-#include "../../src/Handler.cc"
+#include "../src/Handler.cc"

@@ -695,6 +695,7 @@ rem_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000837 Delegates finite native integer dyadic addition. */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -717,6 +718,7 @@ add_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000837 Delegates finite native integer dyadic subtraction. */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -739,6 +741,7 @@ sub_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000837 Delegates finite native integer dyadic scaling. */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -761,6 +764,7 @@ mul_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000838 Delegates finite native integer dyadic division. */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -783,6 +787,7 @@ div_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000839 Delegates finite native integer centered residues. */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -803,6 +808,7 @@ smod_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000839 Delegates finite native integer nonnegative residues. */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -823,6 +829,7 @@ umod_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000840 Delegates finite native integer square roots. */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -845,6 +852,7 @@ sqrt_ext(To& to, const From& x, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000841 Delegates finite native integer gcd calculation. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -888,6 +896,7 @@ gcdext_ext(To1& to, To2& s, To3& t, const From1& x, const From2& y,
   }
 }
 
+/*! @satisfies PPL-SPEC-000841 Delegates finite native integer lcm calculation. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result

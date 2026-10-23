@@ -3391,22 +3391,28 @@ extended_interval_quantifier_matrix(Relation_Symbol relation, bool universal) {
 bool existential_disequality_distinguishes_singleton_witnesses() {
   return extended_interval_quantifier_matrix(NOT_EQUAL, false);
 }
+/*! @verifies PPL-SPEC-000717 */
 bool universal_strict_less_matches_infimum_attainment() {
   return extended_interval_quantifier_matrix(LESS_THAN, true);
 }
+/*! @verifies PPL-SPEC-000717 */
 bool universal_weak_less_matches_infimum_attainment() {
   return extended_interval_quantifier_matrix(LESS_OR_EQUAL, true);
 }
+/*! @verifies PPL-SPEC-000717 */
 bool universal_strict_greater_matches_supremum_attainment() {
   return extended_interval_quantifier_matrix(GREATER_THAN, true);
 }
+/*! @verifies PPL-SPEC-000717 */
 bool universal_weak_greater_matches_supremum_attainment() {
   return extended_interval_quantifier_matrix(GREATER_OR_EQUAL, true);
 }
+/*! @verifies PPL-SPEC-000717 */
 bool universal_equality_requires_a_singleton_witness_set() {
   return extended_interval_quantifier_matrix(EQUAL, true);
 }
 
+/*! @verifies PPL-SPEC-000711 */
 bool
 assignment_preserves_open_and_closed_infinite_endpoints() {
   for (const bool lower : {false, true}) {
@@ -3487,31 +3493,40 @@ extended_interval_set_matrix(unsigned operation) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000712 */
 bool extended_interval_hulls_match_endpoint_and_cell_unions() {
   return extended_interval_set_matrix(0);
 }
+/*! @verifies PPL-SPEC-000714 */
 bool extended_interval_intersections_match_endpoint_and_cell_meets() {
   return extended_interval_set_matrix(1);
 }
+/*! @verifies PPL-SPEC-000715 */
 bool extended_interval_differences_match_hulls_of_literal_set_differences() {
   return extended_interval_set_matrix(2);
 }
 
+/*! @verifies PPL-SPEC-000716 */
 bool existential_strict_less_matches_supremum_attainment() {
   return extended_interval_quantifier_matrix(LESS_THAN, false);
 }
+/*! @verifies PPL-SPEC-000716 */
 bool existential_weak_less_matches_supremum_attainment() {
   return extended_interval_quantifier_matrix(LESS_OR_EQUAL, false);
 }
+/*! @verifies PPL-SPEC-000716 */
 bool existential_strict_greater_matches_infimum_attainment() {
   return extended_interval_quantifier_matrix(GREATER_THAN, false);
 }
+/*! @verifies PPL-SPEC-000716 */
 bool existential_weak_greater_matches_infimum_attainment() {
   return extended_interval_quantifier_matrix(GREATER_OR_EQUAL, false);
 }
+/*! @verifies PPL-SPEC-000716 */
 bool existential_equality_matches_set_intersection() {
   return extended_interval_quantifier_matrix(EQUAL, false);
 }
+/*! @verifies PPL-SPEC-000717 */
 bool universal_disequality_matches_hulls_of_set_differences() {
   return extended_interval_quantifier_matrix(NOT_EQUAL, true);
 }
@@ -3544,16 +3559,19 @@ restricted_joinability_endpoint_matrix(bool unbounded) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000713 */
 bool
 restricted_finite_joinability_matches_gap_free_endpoint_unions() {
   return restricted_joinability_endpoint_matrix(false);
 }
 
+/*! @verifies PPL-SPEC-000713 */
 bool
 restricted_unbounded_joinability_matches_gap_free_endpoint_unions() {
   return restricted_joinability_endpoint_matrix(true);
 }
 
+/*! @verifies PPL-SPEC-000713 */
 bool
 restricted_geometric_joinability_is_not_an_endpoint_conversion_certificate() {
   Native_Integer left(EMPTY);
@@ -3598,6 +3616,7 @@ violate_restricted_joinability_contract(unsigned which) {
   (void) receiver.can_be_exactly_joined_to(argument);
 }
 
+/*! @verifies PPL-SPEC-000713 */
 bool
 restricted_joinability_assertions() {
   for (unsigned which = 0; which != 6; ++which) {

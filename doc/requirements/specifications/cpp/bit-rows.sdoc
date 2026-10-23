@@ -380,7 +380,7 @@ LANGUAGE: CPP
 VISIBILITY: Internal
 STATEMENT: >>>
 ``compare(x,y)`` shall return zero for equal sets. Otherwise, let
-:math:`k=\min(X\mathbin{\triangle}Y)` be the smallest position whose
+:math:`k=\min(X \triangle Y)` be the smallest position whose
 membership differs. It shall return :math:`1` when :math:`k\in X` and
 :math:`-1` when :math:`k\in Y`. The result shall define a total order in
 which a proper subset precedes its superset. It shall compare membership

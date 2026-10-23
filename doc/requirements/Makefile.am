@@ -112,6 +112,12 @@ specifications/cpp/interval-values.sdoc \
 specifications/cpp/interval-integer-points.sdoc \
 specifications/cpp/native-integer-arithmetic.sdoc \
 specifications/cpp/native-integer-unary.sdoc \
+specifications/cpp/interval-sets.sdoc \
+specifications/cpp/interval-refinement.sdoc \
+specifications/cpp/native-integer-dyadics.sdoc \
+specifications/cpp/native-integer-functions.sdoc \
+specifications/cpp/threshold-watchers.sdoc \
+specifications/cpp/weightwatch.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 
