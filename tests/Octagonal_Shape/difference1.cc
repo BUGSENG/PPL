@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 empty_left_difference_stays_empty() {
   Variable A(0);
@@ -56,6 +59,9 @@ empty_left_difference_stays_empty() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 zero_dimensional_universe_minus_itself_is_empty() {
   TOctagonal_Shape oct1(0);
@@ -75,6 +81,9 @@ zero_dimensional_universe_minus_itself_is_empty() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 subtracting_interior_point_preserves_interval_hull() {
   Variable A(0);
@@ -103,6 +112,9 @@ subtracting_interior_point_preserves_interval_hull() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 reject_difference_between_different_dimensions() {
   TOctagonal_Shape oc1(3);
@@ -124,6 +136,9 @@ reject_difference_between_different_dimensions() {
   return false;
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 subtracting_empty_octagon_preserves_constraints() {
   Variable A(0);
@@ -151,6 +166,9 @@ subtracting_empty_octagon_preserves_constraints() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 subtracting_origin_from_itself_is_empty() {
   Variable A(0);
@@ -185,6 +203,9 @@ subtracting_origin_from_itself_is_empty() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 subtracting_covering_sum_halfspace_is_empty() {
   Variable A(0);
@@ -214,6 +235,9 @@ subtracting_covering_sum_halfspace_is_empty() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 subtracting_sum_strip_tightens_closed_sum_bound() {
   Variable A(0);
@@ -252,6 +276,9 @@ check_exact_result(const TOctagonal_Shape& computed, const Octagonal_Shape<mpq_c
 }
 
 // Write e for A + B.  The third coordinate remains independent of e.
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 equality_complement_positive_side() {
   Variable A(0);
@@ -276,6 +303,9 @@ equality_complement_positive_side() {
   return check_exact_result(x, expected) && x.OK();
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 equality_complement_negative_side() {
   Variable A(0);
@@ -300,6 +330,9 @@ equality_complement_negative_side() {
   return check_exact_result(x, expected) && x.OK();
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 equality_boundary_requires_closed_hull() {
   Variable A(0);
@@ -323,6 +356,9 @@ equality_boundary_requires_closed_hull() {
   return check_exact_result(x, expected) && x.OK();
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 overlapping_relational_strips() {
   Variable A(0);
@@ -346,6 +382,9 @@ overlapping_relational_strips() {
   return check_exact_result(x, expected) && x.OK();
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 receiver_in_removed_hyperplane() {
   Variable A(0);
@@ -365,6 +404,9 @@ receiver_in_removed_hyperplane() {
   return check_exact_result(x, expected) && x.OK();
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 disjoint_parallel_affine_frames() {
   Variable A(0);
@@ -387,6 +429,9 @@ disjoint_parallel_affine_frames() {
   return check_exact_result(x, expected) && x.OK();
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 removed_inner_diamond_requires_convex_hull() {
   Variable A(0);
@@ -413,6 +458,9 @@ removed_inner_diamond_requires_convex_hull() {
   return check_exact_result(x, expected) && x.OK();
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 contradictory_subtrahend_cache_histories() {
   Variable A(0);
@@ -450,6 +498,9 @@ contradictory_subtrahend_cache_histories() {
     && x_pending.OK() && x_observed.OK();
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 zero_dimensional_difference_table() {
   // R^0 consists of one point.  There are exactly two represented sets.
@@ -472,6 +523,9 @@ zero_dimensional_difference_table() {
     && uu.OK() && ue.OK() && eu.OK() && ee.OK();
 }
 
+/*!
+    @verifies PPL-SPEC-001175
+*/
 bool
 dimension_rejection_preserves_operands() {
   // Incompatible dimensions must be rejected before empty-set shortcuts.

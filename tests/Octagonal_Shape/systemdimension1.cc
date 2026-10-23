@@ -21,6 +21,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <initializer_list>
 namespace {
+/*!
+    @verifies PPL-SPEC-001167
+*/
 bool
 oversized_empty_constraint_systems_are_rejected() {
   bool all = true;
@@ -45,6 +48,9 @@ oversized_empty_constraint_systems_are_rejected() {
       }
   return all;
 }
+/*!
+    @verifies PPL-SPEC-001168
+*/
 bool
 oversized_empty_congruence_systems_are_rejected() {
   bool all = true;

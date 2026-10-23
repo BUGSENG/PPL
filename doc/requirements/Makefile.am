@@ -172,6 +172,8 @@ specifications/cpp/bd-shape-text-memory.sdoc \
 specifications/cpp/bd-shape-distances.sdoc \
 specifications/cpp/octagonal-shape-values.sdoc \
 specifications/cpp/octagonal-shape-conversions.sdoc \
+specifications/cpp/octagonal-shape-refinement.sdoc \
+specifications/cpp/octagonal-shape-set-operations.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

@@ -28,6 +28,7 @@ namespace {
 /*!
     @verifies PPL-SPEC-001152
     @verifies PPL-SPEC-001154
+    @verifies PPL-SPEC-001168
 */
 bool
 inconsistent_equality_congruence_round_trip_preserves_emptiness() {
@@ -80,6 +81,7 @@ explicit_empty_congruences_round_trip_preserves_dimension() {
 
 /*!
     @verifies PPL-SPEC-001154
+    @verifies PPL-SPEC-001168
 */
 bool
 fixed_coordinate_round_trips_through_exported_congruences() {
@@ -152,6 +154,9 @@ zero_dimensional_universe_round_trips_through_congruences() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001170
+*/
 bool
 proper_congruence_refinement_retains_only_equality_information() {
   Variable x(0);
@@ -180,6 +185,7 @@ proper_congruence_refinement_retains_only_equality_information() {
 
 /*!
     @verifies PPL-SPEC-001154
+    @verifies PPL-SPEC-001170
 */
 bool
 sum_equality_round_trips_through_refined_congruences() {
@@ -387,6 +393,7 @@ bool octagonal_recycled_equalities_outlive_donors_in_closed_segment() {
 }
 /*!
     @verifies PPL-SPEC-001148
+    @verifies PPL-SPEC-001168
 */
 bool octagonal_recycled_contradiction_and_assignment_keep_closed_empty_states() {
   const Variable A(0), B(1);

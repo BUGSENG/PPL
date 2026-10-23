@@ -27,6 +27,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 zero_dimensional_exact_hulls_handle_all_degenerate_pairs() {
   TOctagonal_Shape octs_empty(0, EMPTY);
@@ -63,6 +66,9 @@ zero_dimensional_exact_hulls_handle_all_degenerate_pairs() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 separated_rectangles_reject_exact_hull() {
   Variable x(0);
@@ -94,6 +100,9 @@ separated_rectangles_reject_exact_hull() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 touching_rectangles_have_exact_hull() {
   Variable x(0);
@@ -129,6 +138,9 @@ touching_rectangles_have_exact_hull() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 contained_singleton_has_exact_hull() {
   Variable x(0);
@@ -158,6 +170,9 @@ contained_singleton_has_exact_hull() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 separated_horizontal_components_reject_exact_hull() {
   Variable x(0);
@@ -186,6 +201,9 @@ separated_horizontal_components_reject_exact_hull() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 crossing_lines_reject_exact_hull() {
   Variable x(0);
@@ -211,6 +229,9 @@ crossing_lines_reject_exact_hull() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 incomparable_halfspaces_reject_exact_hull() {
   Variable x(0);
@@ -236,6 +257,9 @@ incomparable_halfspaces_reject_exact_hull() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 opposite_difference_halfspaces_cover_universe() {
   Variable x(0);
@@ -261,6 +285,9 @@ opposite_difference_halfspaces_cover_universe() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 complementary_difference_cuts_restore_exact_hull() {
   Variable x(0);
@@ -304,6 +331,9 @@ complementary_difference_cuts_restore_exact_hull() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 complementary_four_axis_cuts_restore_exact_hull() {
   Variable x(0);
@@ -337,6 +367,9 @@ complementary_four_axis_cuts_restore_exact_hull() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 high_dimensional_cubes_have_exact_overlap_hull() {
   //  const dimension_type dim = 200;
@@ -372,6 +405,9 @@ high_dimensional_cubes_have_exact_overlap_hull() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 adjacent_integer_pieces_fill_difference_cut() {
   Variable x(0);
@@ -472,6 +508,9 @@ check_continuous_join(const char* label, const Constraint_System& left_cs,
     && left_donor.OK() && right_donor.OK();
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_diagonal_slabs() {
   const Variable A(0), B(1), C(2);
@@ -495,6 +534,9 @@ join_diagonal_slabs() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_affine_tied_halfspaces() {
   const Variable A(0), B(1), C(2);
@@ -517,6 +559,9 @@ join_affine_tied_halfspaces() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_parallel_sheets_leave_middle() {
   const Variable A(0), B(1), C(2);
@@ -535,6 +580,9 @@ join_parallel_sheets_leave_middle() {
                                right_cs, hull_cs, false);
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_corner_triangles_leave_middle() {
   const Variable A(0), B(1), C(2), D(3);
@@ -556,6 +604,9 @@ join_corner_triangles_leave_middle() {
                                right_cs, hull_cs, false);
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_different_unary_cuts_cover_sum_frame() {
   const Variable A(0), B(1), C(2);
@@ -583,6 +634,9 @@ join_different_unary_cuts_cover_sum_frame() {
 
 // These frames imply a weighted sum of the two cuts, without imposing a
 // finite upper bound on their ordinary sum. Their two halves cover the frame.
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 weighted_cover_lower_unary() {
   const Variable A(3), B(0), C(2), D(1);
@@ -598,6 +652,9 @@ weighted_cover_lower_unary() {
                                right_cs, hull_cs, true);
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 weighted_cover_first_upper_unary() {
   const Variable A(3), B(0), C(2), D(1);
@@ -613,6 +670,9 @@ weighted_cover_first_upper_unary() {
                                right_cs, hull_cs, true);
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 weighted_cover_second_upper_unary() {
   const Variable A(3), B(0), C(2), D(1);
@@ -652,6 +712,9 @@ check_literal_join(const char* label, const Constraint_System& left_cs,
     && left_donor.OK() && right_donor.OK();
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_unbounded_sum_cover() {
   const Variable A(1), B(0);
@@ -670,6 +733,9 @@ join_unbounded_sum_cover() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_unbounded_sum_gap() {
   const Variable A(1), B(0);
@@ -689,6 +755,9 @@ join_unbounded_sum_gap() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_affine_line_cover() {
   const Variable A(2), B(0), C(1);
@@ -703,6 +772,9 @@ join_affine_line_cover() {
   return check_literal_join("affine line cover", left, right, hull, true);
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_affine_line_gap() {
   const Variable A(2), B(0), C(1);
@@ -717,6 +789,9 @@ join_affine_line_gap() {
   return check_literal_join("affine line gap", left, right, hull, false);
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_reflected_independent_halfspaces() {
   const Variable A(1), B(0);
@@ -736,6 +811,9 @@ join_reflected_independent_halfspaces() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_affine_cycle_containment() {
   const Variable A(2), B(0), C(1);
@@ -753,6 +831,9 @@ join_affine_cycle_containment() {
                             true);
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_translated_weighted_cover() {
   const Variable A(3), B(0), C(2), D(1);
@@ -769,6 +850,9 @@ join_translated_weighted_cover() {
                             true);
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_translated_weighted_gap() {
   const Variable A(3), B(0), C(2), D(1);
@@ -868,11 +952,17 @@ join_bound_overflow(bool capped) {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_unbounded_rhs_overflow() {
   return join_bound_overflow(false);
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_finite_rhs_overflow() {
   return join_bound_overflow(true);
@@ -914,6 +1004,9 @@ join_finite_rounding_gap_for() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_finite_rounding_gap() {
   bool ok = true;
@@ -1021,17 +1114,26 @@ join_large_difference_cover(bool overflow) {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_large_equal_sum_cover() {
   return join_large_difference_cover(true);
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_finite_equal_sum_cover() {
   return join_large_difference_cover(false);
 }
 
 // Dimension compatibility is checked even for zero-dimensional and empty sets.
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_dimension_error_preserves_sets() {
   for (dimension_type left_dim : {0U, 1U, 3U}) {
@@ -1056,6 +1158,9 @@ join_dimension_error_preserves_sets() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_positive_dimensional_empty_identity() {
   const Variable A(0), B(1), C(2);
@@ -1088,6 +1193,9 @@ join_positive_dimensional_empty_identity() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_self_alias_preserves_set() {
   const Variable A(0), B(1), C(2);
@@ -1112,6 +1220,9 @@ join_self_alias_preserves_set() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001173
+*/
 bool
 join_failed_gap_then_exact_recovery() {
   const Variable A(0), B(1), C(2);

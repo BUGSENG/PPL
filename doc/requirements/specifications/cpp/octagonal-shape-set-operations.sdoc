@@ -1,0 +1,710 @@
+[DOCUMENT]
+TITLE: C++ octagonal set operations
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001171
+TITLE: Exact intersection of compatible octagonal values
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For entry receiver :math:`X` and source :math:`Y`,
+``intersection_assign(y)`` shall replace the receiver by the exact real set
+:math:`X\cap Y`. This equality shall hold for every admitted numeric
+profile under its numerical prerequisites, including integral bound storage
+with half-integral real points.
+
+The operands shall have equal ambient dimensions; a mismatch shall throw
+``std::invalid_argument`` before changing either represented set. Empty,
+universe, lower-dimensional and zero-dimensional values shall be admitted.
+Self-aliasing shall use the entry value for both operands. A distinct
+``y`` shall preserve its entry represented set on normal return. Logically const normalization may
+change caches
+without changing the source set. The receiver shall own its result
+independently of a distinct source's later mutation or destruction.
+
+The valid-use, numerical-profile, initialization, supported native floating
+runtime and synchronization prerequisites in [LINK: PPL-SPEC-001146] shall
+apply. All operands shall remain live and valid during
+the call. The implementation shall respect the preconditions of its selected
+numerical policies in intermediate operations on admitted inputs. The ambient
+dimension and coordinate identities shall be preserved.
+
+Declared numerical, allocation and cooperative-abandonment exceptions may
+propagate. Temporary resources acquired by the operation shall be released
+on exceptional return. After these exceptions the receiver shall remain safely
+destructible; its entry represented set need not be preserved.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of ``Octagonal_Shape<T>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void intersection_assign(const Octagonal_Shape& y);
+<<<
+RATIONALE: >>>
+The conjunction of two finite octagonal systems is itself octagonal.
+Intersection therefore has an exact set meaning even when ordinary rounded
+upper bounds have weaker precision guarantees.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently conjoin raw signed halfspaces and use exact rational
+elimination to compare represented sets. Include correlated equalities,
+contradictory signed cycles, half-integral points under integer storage,
+unbounded/empty/universe/zero-dimensional values, aliases, independent source
+lifetime, dimension errors and late representation normalization.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Section 4, Definition 4 and Definition 5, coherent signed-normal encoding and rational strong closure.
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``;
+``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``;
+``src/Octagonal_Shape.cc``;
+``tests/octagonalshapeoperationsspec1.cc``;
+``tests/octagonalshapeoperationoracle.hh``;
+``tests/octagonalshapevalueoracle.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/octagonalshapeoperationspublic1.cc``;
+``tests/Octagonal_Shape/intersection1.cc``;
+``tests/octagonalshapeoperationsfailure1.cc``;
+``tests/boxallocationfixture.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000063
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000062
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001172
+TITLE: Conservative and exact-arithmetic octagonal upper bounds
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For entry receiver :math:`X` and source :math:`Y`,
+``upper_bound_assign(y)`` shall produce an octagonal value :math:`R`
+satisfying :math:`X\cup Y\subseteq R`.
+
+When the arithmetic used for normalization and rational strong closure is
+exact, including unbounded rational-bound profiles, :math:`R` shall be the
+least octagonal enclosure of :math:`X\cup Y`. For each admitted octagonal
+normal :math:`a`, its finite support shall then be
+:math:`\max(\sup_{x\in X}a\cdot x,\sup_{y\in Y}a\cdot y)`, with the
+doubled unary encoding and unbounded supports interpreted as in
+[LINK: PPL-SPEC-001146]. When arithmetic rounds, a less precise containing
+octagon shall be permitted. An integer boundary type alone shall not imply
+exact rational strong closure, because half-sums can be inexact.
+
+Self-union and union with an empty operand shall retain their mathematical
+identity meanings; union with universe shall give universe. These cases
+shall preserve the real carrier even for integral bound storage.
+
+The operands shall have equal ambient dimensions; a mismatch shall throw
+``std::invalid_argument`` before changing either represented set. Empty,
+universe, lower-dimensional and zero-dimensional values shall be admitted.
+Self-aliasing shall use the entry value for both operands. A distinct
+``y`` shall preserve its entry represented set on normal return. Logically const normalization may
+change caches
+without changing the source set. The receiver shall own its result
+independently of a distinct source's later mutation or destruction.
+
+The valid-use, numerical-profile, initialization, supported native floating
+runtime and synchronization prerequisites in [LINK: PPL-SPEC-001146] shall
+apply. All operands shall remain live and valid during
+the call. The implementation shall respect the preconditions of its selected
+numerical policies in intermediate operations on admitted inputs. The ambient
+dimension and coordinate identities shall be preserved.
+
+Declared numerical, allocation and cooperative-abandonment exceptions may
+propagate. Temporary resources acquired by the operation shall be released
+on exceptional return. After these exceptions the receiver shall remain safely
+destructible; its entry represented set need not be preserved.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of ``Octagonal_Shape<T>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void upper_bound_assign(const Octagonal_Shape& y);
+<<<
+RATIONALE: >>>
+The signed-normal hull is obtained from supports of the whole input sets.
+Rounded graph normalization can lose precision, so conservative containment
+and the exact-arithmetic least enclosure are separate promises.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compute supports with exact rational elimination over each entry set, then
+take maxima for all signed primitive normals. Require the least enclosure for
+exact arithmetic and containment for rounded profiles. Include opposite-sign
+relations, disjoint/lower-dimensional inputs, rays, half-integral points,
+closure histories, all identity cases, aliases and dimension rejection.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Section 4, Definition 4 and Definition 5, coherent signed-normal encoding and rational strong closure.
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``;
+``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``;
+``src/Octagonal_Shape.cc``;
+``tests/octagonalshapeoperationsspec1.cc``;
+``tests/octagonalshapeoperationoracle.hh``;
+``tests/octagonalshapevalueoracle.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/octagonalshapeoperationspublic1.cc``;
+``tests/Octagonal_Shape/upperbound1.cc``;
+``tests/octagonalshapeoperationsfailure1.cc``;
+``tests/boxallocationfixture.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000063
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000062
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001173
+TITLE: Certified real set-theoretic union of octagonal values
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``upper_bound_assign_if_exact(y)`` shall return ``true`` only when it replaces
+the receiver by the exact real union :math:`X\cup Y` of the entry sets.
+On ``false``, the receiver's represented set shall remain :math:`X`; internal
+normalization of either argument may still occur.
+
+With ``mpq_class`` boundaries, the decision shall be complete: it shall return
+``true`` if and only if :math:`X\cup Y` is an octagonal set. Other supported
+profiles may return ``false`` when rounded computation cannot certify
+exactness, even when the union is octagonal. This includes rational
+half-sum rounding with ``mpz_class`` boundaries. Such an inconclusive
+``false`` shall not assert that a non-octagonal union has been found.
+
+Successful union shall retain every real point of either input, rather than
+only its integer points. No success result may fill a missing real point.
+
+The operands shall have equal ambient dimensions; a mismatch shall throw
+``std::invalid_argument`` before changing either represented set. Empty,
+universe, lower-dimensional and zero-dimensional values shall be admitted.
+Self-aliasing shall use the entry value for both operands. A distinct
+``y`` shall preserve its entry represented set on normal return, including a
+Boolean ``false`` return. Logically const normalization may change caches
+without changing the source set. The receiver shall own its result
+independently of a distinct source's later mutation or destruction.
+
+The valid-use, numerical-profile, initialization, supported native floating
+runtime and synchronization prerequisites in [LINK: PPL-SPEC-001146] shall
+apply. All operands shall remain live and valid during
+the call. The implementation shall respect the preconditions of its selected
+numerical policies in intermediate operations on admitted inputs. The ambient
+dimension and coordinate identities shall be preserved.
+
+Declared numerical, allocation and cooperative-abandonment exceptions may
+propagate. Temporary resources acquired by the operation shall be released
+on exceptional return. After these exceptions the receiver shall remain safely
+destructible; its entry represented set need not be preserved.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of ``Octagonal_Shape<T>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   bool upper_bound_assign_if_exact(const Octagonal_Shape& y);
+<<<
+RATIONALE: >>>
+A least octagonal upper bound can fill a genuine gap. A successful exact-join
+certificate must exclude that possibility, while incomplete arithmetic may
+legitimately fail to produce a certificate.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive exact signed-support hulls and decide whether each point of the hull
+belongs to at least one entry set by independent strict-complement
+feasibility. Require complete decisions for unbounded rational profiles,
+exact real-union equality on every success and entry-set preservation on
+false. Include touching and separated intervals, signed relational slices,
+rays, half-integral integer-bound inputs, aliases, empty/zero dimensions and
+range-sensitive rounded certificates.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ10CGTA | Section 6.2, Theorem 6.3, exact join detection for rational octagonal shapes.
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``;
+``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``;
+``src/Octagonal_Shape.cc``;
+``tests/octagonalshapeoperationsspec1.cc``;
+``tests/octagonalshapeoperationoracle.hh``;
+``tests/octagonalshapevalueoracle.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/octagonalshapeoperationspublic1.cc``;
+``tests/Octagonal_Shape/upperboundifexact1.cc``;
+``tests/octagonalshapeoperationsfailure1.cc``;
+``tests/boxallocationfixture.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000063
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000431
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000302
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000062
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001174
+TITLE: Exact integer-point unions of octagonal values
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``integer_upper_bound_assign_if_exact(y)`` shall be available when ``T`` is a
+supported integral boundary type. Let :math:`I=(X\cup Y)\cap\mathbb Z^n`
+for the entry real sets :math:`X,Y`, and let :math:`H(I)` be their integer
+upper bound: the smallest rational octagonal set containing :math:`I`.
+The call shall return ``true`` if and only if
+:math:`H(I)\cap\mathbb Z^n=I`; on ``true`` it shall replace the receiver
+by that integer upper bound. On ``false`` it shall preserve the receiver's
+entry represented set. Cache normalization shall not count as a set change.
+
+Exactness shall concern integer valuations. The result may include
+nonintegral points absent from both operands and may remove fractional
+portions of the entry real sets. For example, the integer union of real
+singletons at zero and one shall have integer upper bound :math:`[0,1]`.
+A nonempty half-integral real input may contain no integer point; if neither
+operand has an integer point, the integer upper bound shall be empty and the
+decision shall be ``true``. Integer storage shall continue to have the real
+carrier in [LINK: PPL-SPEC-001146].
+
+The operands shall have equal ambient dimensions; a mismatch shall throw
+``std::invalid_argument`` before changing either represented set. Empty,
+universe, lower-dimensional and zero-dimensional values shall be admitted.
+Self-aliasing shall use the entry value for both operands. A distinct
+``y`` shall preserve its entry represented set on normal return, including a
+Boolean ``false`` return. Logically const normalization may change caches
+without changing the source set. The receiver shall own its result
+independently of a distinct source's later mutation or destruction.
+
+The valid-use, numerical-profile, initialization, supported native floating
+runtime and synchronization prerequisites in [LINK: PPL-SPEC-001146] shall
+apply. All operands shall remain live and valid during
+the call. The implementation shall respect the preconditions of its selected
+numerical policies in intermediate operations on admitted inputs. The ambient
+dimension and coordinate identities shall be preserved.
+
+Declared numerical, allocation and cooperative-abandonment exceptions may
+propagate. Temporary resources acquired by the operation shall be released
+on exceptional return. After these exceptions the receiver shall remain safely
+destructible; its entry represented set need not be preserved.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of ``Octagonal_Shape<T>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   bool integer_upper_bound_assign_if_exact(const Octagonal_Shape& y);
+<<<
+RATIONALE: >>>
+Integer octagonal exactness differs from exact real union. Tightening unary
+parity removes fractional-only states without discarding any input integer
+point, and permits integer-exact unions that are not convex real unions.
+<<<
+VERIFICATION_CRITERIA: >>>
+For independently bounded examples enumerate every integer valuation in
+proved finite boxes, build the rational signed-support hull of the two
+integer sets, and enumerate every integer point of that candidate hull.
+Compare the exactness Boolean, required success hull and false preservation.
+Use analytic integer lattice models for selected unbounded cases. Include
+half-integral real singletons, odd unary bounds, empty integer hulls,
+real-inexact/integer-exact joins, aliases and all supported integral profiles.
+Reject nonintegral template instantiations through a meaningful capability
+check.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ10CGTA | Section 6.3, Definition 6.6 and Theorem 6.8, tight closure and exact integer-octagonal joins.
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``;
+``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``;
+``src/Octagonal_Shape.cc``;
+``tests/octagonalshapeoperationsspec1.cc``;
+``tests/octagonalshapeoperationoracle.hh``;
+``tests/octagonalshapevalueoracle.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/octagonalshapeoperationspublic1.cc``;
+``tests/Octagonal_Shape/integerupperboundifexact1.cc``;
+``tests/octagonalshapeoperationsfailure1.cc``;
+``tests/boxallocationfixture.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000064
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000431
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000302
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000062
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001175
+TITLE: Least closed octagonal abstraction of subtraction
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``difference_assign(y)`` shall replace the receiver by the least closed
+target-profile octagonal enclosure of the concrete real difference
+:math:`X\setminus Y` of the entry sets. It shall retain every point of
+:math:`X` absent from :math:`Y`. Its precision shall concern the whole
+relational sets.
+
+For each encoded octagonal normal, the result shall impose the strongest
+bound expressible in the target profile that is valid on the concrete
+difference. Finite support suprema shall be computed with their exact
+boundary meaning before outward target rounding, including doubled unary
+bounds. Closing a strict complement may retain boundary points removed by
+subtraction, and a convex enclosure may fill a gap between surviving pieces.
+For example, removing :math:`x_0+x_1=0` from
+:math:`0\leq x_0+x_1\leq2` shall leave the same closed octagonal enclosure.
+The result shall not be required to be disjoint from :math:`Y`.
+
+Self-subtraction and subtraction of universe shall give empty. Subtraction
+of empty shall preserve the entry set. An empty receiver shall remain empty.
+
+The operands shall have equal ambient dimensions; a mismatch shall throw
+``std::invalid_argument`` before changing either represented set. Empty,
+universe, lower-dimensional and zero-dimensional values shall be admitted.
+Self-aliasing shall use the entry value for both operands. A distinct
+``y`` shall preserve its entry represented set on normal return. Logically const normalization may
+change caches
+without changing the source set. The receiver shall own its result
+independently of a distinct source's later mutation or destruction.
+
+The valid-use, numerical-profile, initialization, supported native floating
+runtime and synchronization prerequisites in [LINK: PPL-SPEC-001146] shall
+apply. All operands shall remain live and valid during
+the call. The implementation shall respect the preconditions of its selected
+numerical policies in intermediate operations on admitted inputs. The ambient
+dimension and coordinate identities shall be preserved.
+
+Declared numerical, allocation and cooperative-abandonment exceptions may
+propagate. Temporary resources acquired by the operation shall be released
+on exceptional return. After these exceptions the receiver shall remain safely
+destructible; its entry represented set need not be preserved.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of ``Octagonal_Shape<T>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void difference_assign(const Octagonal_Shape& y);
+<<<
+RATIONALE: >>>
+Strict complements and disjunctions generally leave the closed convex
+octagonal domain. Least closed abstraction retains precise supports while
+allowing removed boundary points and gaps to be filled.
+<<<
+VERIFICATION_CRITERIA: >>>
+Represent the concrete difference as strict-complement branches of the
+second operand. Use independent rational elimination for branch feasibility
+and all signed support suprema, then outward-round the resulting primitive
+bounds. Verify the least target-profile hull, not just containment. Include
+interior removals, an equality, a boundary face, signed lower-dimensional
+sets, fractional witnesses, unbounded/empty/universe/zero-dimensional cases,
+self subtraction, source preservation and dimension errors.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Section 4, Definition 4 and Definition 5, coherent signed-normal encoding and rational strong closure.
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``;
+``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``;
+``src/Octagonal_Shape.cc``;
+``tests/octagonalshapeoperationsspec1.cc``;
+``tests/octagonalshapeoperationoracle.hh``;
+``tests/octagonalshapevalueoracle.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/octagonalshapeoperationspublic1.cc``;
+``tests/Octagonal_Shape/difference1.cc``;
+``doc/definitions.dox``;
+``tests/octagonalshapeoperationsfailure1.cc``;
+``tests/boxallocationfixture.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000424
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000062
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001176
+TITLE: Meet-preserving octagonal simplification in a context
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``simplify_using_context_assign(y)`` shall replace entry receiver :math:`X`
+by an octagonal simplification :math:`R` using entry context :math:`Y`,
+satisfying
+
+.. math::
+
+   R\cap Y=X\cap Y.
+
+The cardinality of a minimized constraint representation of :math:`R` shall
+not exceed that of :math:`X`. An unchanged receiver shall be an admitted
+result; strict progress shall not be required on every call. The Boolean
+result shall satisfy: ``false`` implies the entry intersection is empty.
+A ``true`` return need not certify nonemptiness.
+
+For self-aliasing, the context shall mean the entry receiver, so the
+meet-preservation equation shall be :math:`R\cap X=X`. A distinct context
+shall preserve its entry denotation. Empty/disjoint contexts, empty receivers
+and zero-dimensional values shall be admitted.
+
+The operands shall have equal ambient dimensions; a mismatch shall throw
+``std::invalid_argument`` before changing either represented set. Empty,
+universe, lower-dimensional and zero-dimensional values shall be admitted.
+Self-aliasing shall use the entry value for both operands. A distinct
+``y`` shall preserve its entry represented set on normal return, including a
+Boolean ``false`` return. Logically const normalization may change caches
+without changing the source set. The receiver shall own its result
+independently of a distinct source's later mutation or destruction.
+
+The valid-use, numerical-profile, initialization, supported native floating
+runtime and synchronization prerequisites in [LINK: PPL-SPEC-001146] shall
+apply. All operands shall remain live and valid during
+the call. The implementation shall respect the preconditions of its selected
+numerical policies in intermediate operations on admitted inputs. The ambient
+dimension and coordinate identities shall be preserved.
+
+Declared numerical, allocation and cooperative-abandonment exceptions may
+propagate. Temporary resources acquired by the operation shall be released
+on exceptional return. After these exceptions the receiver shall remain safely
+destructible; its entry represented set need not be preserved.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of ``Octagonal_Shape<T>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   bool simplify_using_context_assign(const Octagonal_Shape& y);
+<<<
+RATIONALE: >>>
+The caller needs exactly the behavior observable in the supplied context.
+A reduction in the minimum representation size is a simplification measure;
+intersection preservation alone does not specify the receiver's outside
+context points.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently conjoin entry and result halfspaces with the unchanged context
+and compare their real denotations using rational elimination. For compact
+cases derive minimum octagonal representation counts from affine rank and
+independent signed supporting faces. Check cardinality nonincrease and
+false-result implication without requiring progress or equating true with
+nonempty. Include disjoint/empty/universe contexts, self alias, relational
+equalities, rounded half-sum cases, unchanged sources and dimension errors.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Section 4, Definition 4 and Definition 5, coherent signed-normal encoding and rational strong closure.
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``;
+``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``;
+``src/Octagonal_Shape.cc``;
+``tests/octagonalshapeoperationsspec1.cc``;
+``tests/octagonalshapeoperationoracle.hh``;
+``tests/octagonalshapevalueoracle.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/octagonalshapeoperationspublic1.cc``;
+``tests/Octagonal_Shape/simplifyusingcontext1.cc``;
+``doc/definitions.dox``;
+``tests/octagonalshapeoperationsfailure1.cc``;
+``tests/boxallocationfixture.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000426
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000302
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000062
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

@@ -330,6 +330,9 @@ difference_equality_round_trips_with_a_negative_sum_bound() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001167
+*/
 bool
 inconsistent_constant_equality_empties_the_zero_dimensional_universe() {
 
@@ -348,6 +351,9 @@ inconsistent_constant_equality_empties_the_zero_dimensional_universe() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001169
+*/
 bool
 single_strict_refinements_close_octagonal_relations_and_ignore_nonoctagonal_ones() {
   Variable A(0);
@@ -372,6 +378,9 @@ single_strict_refinements_close_octagonal_relations_and_ignore_nonoctagonal_ones
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001169
+*/
 bool
 strict_constraint_system_refinement_closes_octagonal_relations() {
   Variable A(0);
@@ -404,6 +413,8 @@ strict_constraint_system_refinement_closes_octagonal_relations() {
 /*!
     @verifies PPL-SPEC-001151
     @verifies PPL-SPEC-001154
+    @verifies PPL-SPEC-001167
+    @verifies PPL-SPEC-001169
 */
 bool
 all_signed_octagonal_rows_round_trip_and_match_polyhedra() {
@@ -482,6 +493,7 @@ admission_base(dimension_type dim, Degenerate_Element kind) {
 /*!
     @verifies PPL-SPEC-001151
     @verifies PPL-SPEC-001154
+    @verifies PPL-SPEC-001167
 */
 bool
 octagonal_constraint_system_paths_match_literal_generators() {
@@ -505,6 +517,9 @@ octagonal_constraint_system_paths_match_literal_generators() {
     && NNC_Polyhedron(source) == expected;
 }
 
+/*!
+    @verifies PPL-SPEC-001167
+*/
 bool
 octagonal_unsupported_constraint_forms_reject_before_empty_shortcuts() {
   const Variable A(0), B(1), C(2);
@@ -525,6 +540,9 @@ octagonal_unsupported_constraint_forms_reject_before_empty_shortcuts() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001167
+*/
 bool
 octagonal_strict_constants_and_nontrivial_boundaries_obey_admission() {
   const Variable A(0);
@@ -556,6 +574,9 @@ octagonal_strict_constants_and_nontrivial_boundaries_obey_admission() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001168
+*/
 bool
 octagonal_proper_congruences_require_truth_or_inconsistency() {
   const Variable A(0), B(1);
@@ -582,6 +603,10 @@ octagonal_proper_congruences_require_truth_or_inconsistency() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001167
+    @verifies PPL-SPEC-001168
+*/
 bool
 octagonal_dimension_guards_check_oversized_constants_and_visible_rows() {
   for (dimension_type dim : {0U,3U})
@@ -645,6 +670,9 @@ refinement_truth_literal(dimension_type dim, Degenerate_Element kind) {
   return expected;
 }
 
+/*!
+    @verifies PPL-SPEC-001169
+*/
 bool
 constant_equality_refinement_obeys_zero_and_nonzero_truth() {
   for (dimension_type dim : {0U, 3U})
@@ -661,6 +689,9 @@ constant_equality_refinement_obeys_zero_and_nonzero_truth() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001169
+*/
 bool
 constant_nonstrict_refinement_obeys_negative_zero_and_positive_truth() {
   for (dimension_type dim : {0U, 3U})
@@ -677,6 +708,9 @@ constant_nonstrict_refinement_obeys_negative_zero_and_positive_truth() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001169
+*/
 bool
 constant_strict_refinement_obeys_negative_zero_and_positive_truth() {
   for (dimension_type dim : {0U, 3U})
@@ -693,6 +727,9 @@ constant_strict_refinement_obeys_negative_zero_and_positive_truth() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001169
+*/
 bool
 scaled_difference_equalities_refine_both_orientations_after_closure() {
   const Variable A(0), B(2), untouched(1);
@@ -720,6 +757,9 @@ scaled_difference_equalities_refine_both_orientations_after_closure() {
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001169
+*/
 bool
 unary_equality_refinement_completes_only_the_missing_orientation() {
   const Variable target(2), untouched(1);
@@ -743,6 +783,9 @@ unary_equality_refinement_completes_only_the_missing_orientation() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001169
+*/
 bool
 incompatible_equality_refinements_preserve_bottom_and_dimension() {
   const Variable A(0), B(2), untouched(1);
@@ -762,6 +805,9 @@ incompatible_equality_refinements_preserve_bottom_and_dimension() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001169
+*/
 bool
 bulk_constraint_refinement_matches_closed_literals_and_owns_its_rows() {
   const Variable A(0), B(2), untouched(1);
@@ -788,6 +834,9 @@ bulk_constraint_refinement_matches_closed_literals_and_owns_its_rows() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001170
+*/
 bool
 proper_congruence_refinement_ignores_periodicity_but_detects_false_constants() {
   const Variable A(0), B(2);
@@ -811,6 +860,9 @@ proper_congruence_refinement_ignores_periodicity_but_detects_false_constants() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001170
+*/
 bool
 zero_modulus_refinement_keeps_supported_equalities_and_ignores_other_forms() {
   const Variable A(0), B(2), untouched(1);
@@ -832,6 +884,9 @@ zero_modulus_refinement_keeps_supported_equalities_and_ignores_other_forms() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001170
+*/
 bool
 bulk_congruence_refinement_retains_owned_equalities_and_stops_at_bottom() {
   const Variable A(0), B(2), untouched(1);
@@ -861,6 +916,10 @@ bulk_congruence_refinement_retains_owned_equalities_and_stops_at_bottom() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001169
+    @verifies PPL-SPEC-001170
+*/
 bool
 refinement_dimension_errors_precede_empty_shortcuts_and_allow_recovery() {
   for (dimension_type dim : {0U, 3U})
@@ -899,6 +958,10 @@ refinement_dimension_errors_precede_empty_shortcuts_and_allow_recovery() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001169
+    @verifies PPL-SPEC-001170
+*/
 bool
 empty_bulk_refinements_preserve_geometry_across_closure_and_copy_histories() {
   const Variable A(0), B(2), untouched(1);

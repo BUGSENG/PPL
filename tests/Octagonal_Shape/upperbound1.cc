@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001172
+*/
 bool
 hull_keeps_shared_difference_bound() {
   Variable x1(0);
@@ -52,6 +55,9 @@ hull_keeps_shared_difference_bound() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001172
+*/
 bool
 hull_keeps_shared_sum_lower_bound() {
   Variable x1(0);
@@ -81,6 +87,9 @@ hull_keeps_shared_sum_lower_bound() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001172
+*/
 bool
 hull_keeps_shared_unary_and_difference_upper_bounds() {
   Variable x1(0);
@@ -116,6 +125,9 @@ hull_keeps_shared_unary_and_difference_upper_bounds() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001172
+*/
 bool
 hull_joins_sum_constraints_and_fixed_coordinate() {
   Variable x1(0);
@@ -150,6 +162,9 @@ hull_joins_sum_constraints_and_fixed_coordinate() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001172
+*/
 bool
 empty_receiver_hull_copies_nonempty_octagon() {
   Variable A(0);
@@ -182,6 +197,9 @@ empty_receiver_hull_copies_nonempty_octagon() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001172
+*/
 bool
 hull_ignores_hidden_empty_operand() {
   Variable A(0);
@@ -219,6 +237,9 @@ hull_ignores_hidden_empty_operand() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001172
+*/
 bool
 zero_dimensional_universe_hull_is_identity() {
   TOctagonal_Shape oct1(0, EMPTY);
@@ -238,6 +259,9 @@ zero_dimensional_universe_hull_is_identity() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001172
+*/
 bool
 universe_hull_remains_universe() {
   TOctagonal_Shape oct1(8);
@@ -257,6 +281,9 @@ universe_hull_remains_universe() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001172
+*/
 bool
 hull_of_sum_halfspaces_retains_unary_bound() {
   Variable x1(0);
@@ -288,6 +315,9 @@ hull_of_sum_halfspaces_retains_unary_bound() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001172
+*/
 bool
 reject_hull_with_smaller_dimension() {
   TOctagonal_Shape oc1(12);
@@ -310,6 +340,9 @@ reject_hull_with_smaller_dimension() {
 }
 
 // CHEKME: is this a duplication of reject_hull_with_smaller_dimension?
+/*!
+    @verifies PPL-SPEC-001172
+*/
 bool
 reject_hull_with_larger_dimension() {
   Variable x(0);
@@ -336,6 +369,9 @@ reject_hull_with_larger_dimension() {
   return false;
 }
 
+/*!
+    @verifies PPL-SPEC-001172
+*/
 bool
 repeated_sum_and_fixed_coordinate_hull_is_consistent() {
   Variable x1(0);

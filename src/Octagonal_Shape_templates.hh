@@ -411,6 +411,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
 
 /*! Normalizes supported primitive constraints used by system construction.
     @satisfies PPL-SPEC-001151
+    @satisfies PPL-SPEC-001167
 */
 template <typename T>
 void
@@ -505,6 +506,7 @@ Octagonal_Shape<T>::add_constraint(const Constraint& c) {
 
 /*! Applies supported equality and constant-congruence construction rules.
     @satisfies PPL-SPEC-001152
+    @satisfies PPL-SPEC-001168
 */
 template <typename T>
 void
@@ -948,6 +950,9 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
   PPL_ASSERT(OK());
 }
 
+/*! Applies supported constraint refinement, including strict relaxation.
+    @satisfies PPL-SPEC-001169
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::refine_no_check(const Constraint& c) {
@@ -1948,6 +1953,9 @@ Octagonal_Shape<T>::is_rounded_reduction_valid(
   return true;
 }
 
+/*! Preserves a context meet while simplifying rounded octagonal bounds.
+    @satisfies PPL-SPEC-001176
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::rounded_simplify_using_context_assign(
@@ -3997,6 +4005,9 @@ Octagonal_Shape<T>::tight_coherence_would_make_empty() const {
   return false;
 }
 
+/*! Computes the integer-point tight closure used by exact integer unions.
+    @satisfies PPL-SPEC-001174
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::tight_closure_assign() {
@@ -4972,6 +4983,8 @@ Octagonal_Shape<T>
   }
 }
 
+/*! @satisfies PPL-SPEC-001172
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::upper_bound_assign(const Octagonal_Shape& y) {
@@ -5003,6 +5016,8 @@ Octagonal_Shape<T>::upper_bound_assign(const Octagonal_Shape& y) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001175
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::difference_assign(const Octagonal_Shape& y) {
@@ -5072,6 +5087,8 @@ Octagonal_Shape<T>::difference_assign(const Octagonal_Shape& y) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001176
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
@@ -5571,6 +5588,8 @@ Octagonal_Shape<T>::map_space_dimensions(const Partial_Function& pfunc) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001171
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::intersection_assign(const Octagonal_Shape& y) {
@@ -9419,6 +9438,8 @@ Octagonal_Shape<T>::fold_space_dimensions(const Variables_Set& vars,
   remove_space_dimensions(vars);
 }
 
+/*! @satisfies PPL-SPEC-001173
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::upper_bound_assign_if_exact(const Octagonal_Shape& y) {
@@ -9640,6 +9661,8 @@ Octagonal_Shape<T>::upper_bound_assign_if_exact(const Octagonal_Shape& y) {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001174
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>

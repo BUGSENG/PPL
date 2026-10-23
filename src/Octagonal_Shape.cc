@@ -29,6 +29,10 @@ namespace PPL = Parma_Polyhedra_Library;
     Extracts signed coordinates and doubles a unary constant.
     @satisfies PPL-SPEC-001151
     @satisfies PPL-SPEC-001152
+    @satisfies PPL-SPEC-001167
+    @satisfies PPL-SPEC-001168
+    @satisfies PPL-SPEC-001169
+    @satisfies PPL-SPEC-001170
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool

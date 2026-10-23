@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001171
+*/
 bool
 intersection_keeps_the_tighter_unary_sum_and_difference_bounds() {
   Variable x(0);
@@ -58,6 +61,9 @@ intersection_keeps_the_tighter_unary_sum_and_difference_bounds() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001171
+*/
 bool
 intersection_combines_relations_across_three_coordinates() {
   Variable A(0);
@@ -97,6 +103,9 @@ intersection_combines_relations_across_three_coordinates() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001171
+*/
 bool
 strong_closure_tightens_a_unary_bound_after_intersection() {
   Variable A(0);
@@ -132,6 +141,9 @@ strong_closure_tightens_a_unary_bound_after_intersection() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001171
+*/
 bool
 empty_left_operand_makes_intersection_empty() {
   Variable A(0);
@@ -162,6 +174,9 @@ empty_left_operand_makes_intersection_empty() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001171
+*/
 bool
 zero_dimensional_empty_intersect_universe_is_empty() {
   TOctagonal_Shape oc1(0, EMPTY);
@@ -181,6 +196,9 @@ zero_dimensional_empty_intersect_universe_is_empty() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001171
+*/
 bool
 zero_dimensional_universes_intersect_to_universe() {
   TOctagonal_Shape oc1;
@@ -200,6 +218,9 @@ zero_dimensional_universes_intersect_to_universe() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001171
+*/
 bool
 intersection_rejects_incompatible_dimensions() {
   Variable x(0);
@@ -226,6 +247,9 @@ intersection_rejects_incompatible_dimensions() {
   return false;
 }
 
+/*!
+    @verifies PPL-SPEC-001171
+*/
 bool
 empty_right_operand_makes_intersection_empty() {
   Variable A(0);
@@ -254,6 +278,9 @@ empty_right_operand_makes_intersection_empty() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001171
+*/
 bool
 intersection_replaces_weaker_sum_and_difference_bounds() {
   Variable A(0);

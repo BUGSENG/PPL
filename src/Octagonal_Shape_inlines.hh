@@ -503,6 +503,7 @@ Octagonal_Shape<T>
 
 /*! Applies the dimensioned constraint-system rows used by construction.
     @satisfies PPL-SPEC-001151
+    @satisfies PPL-SPEC-001167
 */
 template <typename T>
 inline void
@@ -516,12 +517,16 @@ Octagonal_Shape<T>::add_constraints(const Constraint_System& cs) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001167
+*/
 template <typename T>
 inline void
 Octagonal_Shape<T>::add_recycled_constraints(Constraint_System& cs) {
   add_constraints(cs);
 }
 
+/*! @satisfies PPL-SPEC-001168
+*/
 template <typename T>
 inline void
 Octagonal_Shape<T>::add_recycled_congruences(Congruence_System& cgs) {
@@ -530,6 +535,7 @@ Octagonal_Shape<T>::add_recycled_congruences(Congruence_System& cgs) {
 
 /*! Applies the dimensioned congruence-system rows used by construction.
     @satisfies PPL-SPEC-001152
+    @satisfies PPL-SPEC-001168
 */
 template <typename T>
 inline void
@@ -543,6 +549,8 @@ Octagonal_Shape<T>::add_congruences(const Congruence_System& cgs) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001169
+*/
 template <typename T>
 inline void
 Octagonal_Shape<T>::refine_with_constraint(const Constraint& c) {
@@ -556,6 +564,8 @@ Octagonal_Shape<T>::refine_with_constraint(const Constraint& c) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001169
+*/
 template <typename T>
 inline void
 Octagonal_Shape<T>::refine_with_constraints(const Constraint_System& cs) {
@@ -571,6 +581,8 @@ Octagonal_Shape<T>::refine_with_constraints(const Constraint_System& cs) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001170
+*/
 template <typename T>
 inline void
 Octagonal_Shape<T>::refine_with_congruence(const Congruence& cg) {
@@ -584,6 +596,8 @@ Octagonal_Shape<T>::refine_with_congruence(const Congruence& cg) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001170
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::refine_with_congruences(const Congruence_System& cgs) {
@@ -599,6 +613,9 @@ Octagonal_Shape<T>::refine_with_congruences(const Congruence_System& cgs) {
   }
 }
 
+/*! Applies supported congruence equalities and constant-congruence refinement.
+    @satisfies PPL-SPEC-001170
+*/
 template <typename T>
 inline void
 Octagonal_Shape<T>::refine_no_check(const Congruence& cg) {

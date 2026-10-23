@@ -47,6 +47,9 @@ check_context_simplification(TOctagonal_Shape x, const TOctagonal_Shape& y,
     && (result || expected.is_empty());
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 disjoint_translated_square_needs_one_separating_halfspace() {
   Variable x(0);
@@ -76,6 +79,9 @@ disjoint_translated_square_needs_one_separating_halfspace() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 disjoint_diagonal_translation_retains_heuristic_upper_bounds() {
   Variable x(0);
@@ -110,6 +116,9 @@ disjoint_diagonal_translation_retains_heuristic_upper_bounds() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 stronger_interval_context_removes_all_input_bounds() {
   Variable x(0);
@@ -140,6 +149,9 @@ stronger_interval_context_removes_all_input_bounds() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 context_removes_implied_rectangle_and_fixed_axis_bounds() {
   Variable i(0);
@@ -175,6 +187,9 @@ context_removes_implied_rectangle_and_fixed_axis_bounds() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 sum_equality_context_needs_only_one_missing_halfspace() {
   Variable i(0);
@@ -209,6 +224,9 @@ sum_equality_context_needs_only_one_missing_halfspace() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 context_supplies_fixed_axis_and_implied_lower_bound() {
   Variable A(0);
@@ -238,6 +256,9 @@ context_supplies_fixed_axis_and_implied_lower_bound() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 empty_zero_dimensional_input_stays_empty_against_universe() {
   TOctagonal_Shape oct1(0, EMPTY);
@@ -258,6 +279,9 @@ empty_zero_dimensional_input_stays_empty_against_universe() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 universe_input_needs_no_context_constraints() {
   Variable A(0);
@@ -282,6 +306,9 @@ universe_input_needs_no_context_constraints() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 sum_separating_context_removes_redundant_coordinate_bound() {
   Variable i(0);
@@ -316,6 +343,9 @@ sum_separating_context_removes_redundant_coordinate_bound() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 nonnegative_context_reduces_origin_to_upper_halfspaces() {
   Variable A(0);
@@ -346,6 +376,9 @@ nonnegative_context_reduces_origin_to_upper_halfspaces() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 context_simplification_handles_containment_and_empty_pairs() {
   const Variable A(0);
@@ -366,6 +399,9 @@ context_simplification_handles_containment_and_empty_pairs() {
     && check_context_simplification(empty, empty);
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 degenerate_self_alias_contexts_preserve_meet() {
   for (dimension_type dim = 0; dim != 2; ++dim) {
@@ -383,6 +419,9 @@ degenerate_self_alias_contexts_preserve_meet() {
     && check_context_simplification(universe, universe);
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 empty_input_finds_unary_difference_or_sum_separator() {
   const Variable A(0);
@@ -406,6 +445,9 @@ empty_input_finds_unary_difference_or_sum_separator() {
   return check_context_simplification(TOctagonal_Shape(2, EMPTY), TOctagonal_Shape(2));
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 finite_extrema_limit_representable_empty_input_separators() {
   const Variable A(0);
@@ -454,6 +496,9 @@ finite_extrema_limit_representable_empty_input_separators() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 unsigned_bounds_cannot_represent_negative_separator() {
   // A finite positive unsigned bound has no finite negative opposite.
@@ -469,6 +514,9 @@ unsigned_bounds_cannot_represent_negative_separator() {
   return !result && x.is_empty() && x.OK() && context == saved_context;
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 universe_context_retains_signed_coherent_facets() {
   // Both signs of unary and binary bounds exercise the stored matrix
@@ -496,6 +544,9 @@ universe_context_retains_signed_coherent_facets() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 universe_context_retains_both_equality_directions() {
   // With the universe as context, the exact intersection is the input:
@@ -513,6 +564,9 @@ universe_context_retains_both_equality_directions() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 independent_signed_equality_classes_process_implied_directions() {
   const Variable A(0);
@@ -541,6 +595,9 @@ independent_signed_equality_classes_process_implied_directions() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 dimension_mismatch_preserves_both_operands() {
   const Variable A(0);
@@ -566,6 +623,9 @@ dimension_mismatch_preserves_both_operands() {
 }
 
 
+/*!
+    @verifies PPL-SPEC-001176
+*/
 bool
 half_integer_trapezoid_context() {
   const Variable A(0);

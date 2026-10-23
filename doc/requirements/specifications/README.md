@@ -1847,6 +1847,30 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001165 | Best octagonal enclosure of rational grids |
 | PPL-SPEC-001166 | Best octagonal enclosure of bounded-difference shapes |
 
+## C++ octagonal descriptor addition and refinement
+
+[C++ octagonal descriptor addition and refinement](cpp/octagonal-shape-refinement.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001167 | Addition of supported octagonal constraints |
+| PPL-SPEC-001168 | Addition of supported octagonal congruences |
+| PPL-SPEC-001169 | Conservative refinement by linear constraints |
+| PPL-SPEC-001170 | Conservative refinement by congruences |
+
+## C++ octagonal set operations
+
+[C++ octagonal set operations](cpp/octagonal-shape-set-operations.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001171 | Exact intersection of compatible octagonal values |
+| PPL-SPEC-001172 | Conservative and exact-arithmetic octagonal upper bounds |
+| PPL-SPEC-001173 | Certified real set-theoretic union of octagonal values |
+| PPL-SPEC-001174 | Exact integer-point unions of octagonal values |
+| PPL-SPEC-001175 | Least closed octagonal abstraction of subtraction |
+| PPL-SPEC-001176 | Meet-preserving octagonal simplification in a context |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the
