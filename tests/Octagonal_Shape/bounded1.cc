@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 unary_halfspace_is_unbounded() {
   Variable x(0);
@@ -36,6 +39,9 @@ unary_halfspace_is_unbounded() {
   return !oct.is_bounded();
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 square_is_bounded() {
   Variable x(0);
@@ -53,6 +59,9 @@ square_is_bounded() {
   return oct.is_bounded();
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 zero_dimensional_universe_is_bounded() {
   // This is a universal, zero-dimensional OS.
@@ -63,6 +72,9 @@ zero_dimensional_universe_is_bounded() {
   return oct.is_bounded();
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 inconsistent_zero_dimensional_octagon_is_bounded() {
   // This is an empty, zero-dimensional OS.
@@ -74,6 +86,9 @@ inconsistent_zero_dimensional_octagon_is_bounded() {
   return oct.is_bounded();
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 positive_dimensional_empty_octagon_is_bounded() {
   // This is an empty OS.
@@ -84,6 +99,9 @@ positive_dimensional_empty_octagon_is_bounded() {
   return oct.is_bounded();
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 bounded_sum_and_difference_form_a_bounded_diamond() {
   Variable x(0);
@@ -100,6 +118,9 @@ bounded_sum_and_difference_form_a_bounded_diamond() {
   return oct.is_bounded();
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 unary_and_sum_bounds_imply_boundedness() {
   Variable x(0);

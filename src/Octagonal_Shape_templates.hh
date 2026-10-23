@@ -407,6 +407,9 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
   PPL_ASSERT(OK());
 }
 
+/*! Normalizes supported primitive constraints used by system construction.
+    @satisfies PPL-SPEC-001151
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::add_constraint(const Constraint& c) {
@@ -498,6 +501,9 @@ Octagonal_Shape<T>::add_constraint(const Constraint& c) {
   PPL_ASSERT(OK());
 }
 
+/*! Applies supported equality and constant-congruence construction rules.
+    @satisfies PPL-SPEC-001152
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::add_congruence(const Congruence& cg) {
@@ -1017,6 +1023,10 @@ Octagonal_Shape<T>::refine_no_check(const Constraint& c) {
   PPL_ASSERT(OK());
 }
 
+/*! Certifies when unary restrictions completely determine the represented set.
+    @satisfies PPL-SPEC-001153
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::native_box_certificate() const {
@@ -1063,6 +1073,9 @@ Octagonal_Shape<T>::native_box_certificate() const {
   return true;
 }
 
+/*! Certifies an interior candidate against exact signed-coordinate constraints.
+    @satisfies PPL-SPEC-001153
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::native_quarter_grid_certificate(
@@ -1171,6 +1184,9 @@ Octagonal_Shape<T>::native_quarter_grid_certificate(
   return false;
 }
 
+/*! Certifies full affine dimension from a strict interior point.
+    @satisfies PPL-SPEC-001153
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::native_interior_certificate() const {
@@ -1283,6 +1299,10 @@ Octagonal_Shape<T>::native_interior_certificate() const {
   return true;
 }
 
+/*! Certifies complete signed equality classes for affine analysis and reduction.
+    @satisfies PPL-SPEC-001153
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::native_affine_certificate(
@@ -1343,6 +1363,9 @@ Octagonal_Shape<T>::native_affine_certificate(
   return true;
 }
 
+/*! Certifies exact closure inequalities before selecting a reduced basis.
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::native_exact_closure_certificate() const {
@@ -1400,6 +1423,10 @@ Octagonal_Shape<T>::native_exact_closure_certificate() const {
   return true;
 }
 
+/*! Finds exact tight-edge equality components for the represented real set.
+    @satisfies PPL-SPEC-001153
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 void
 Octagonal_Shape<T>
@@ -1518,6 +1545,10 @@ Octagonal_Shape<T>
   }
 }
 
+/*! Certifies independent complementary equality forests and their affine rank.
+    @satisfies PPL-SPEC-001153
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::native_affine_forest_certificate(
@@ -1609,6 +1640,10 @@ Octagonal_Shape<T>::native_affine_forest_certificate(
   return true;
 }
 
+/*! Computes the affine dimension and optional equality basis of rounded bounds.
+    @satisfies PPL-SPEC-001153
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 dimension_type
 Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
@@ -1750,6 +1785,9 @@ Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
   return free_coordinates;
 }
 
+/*! Tests exact implication from retained coherent rows before redundancy deletion.
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::rounded_entry_implied(
@@ -1837,6 +1875,9 @@ Octagonal_Shape<T>::rounded_entry_implied(
   return candidate <= bound;
 }
 
+/*! Selects an irredundant defining subset using exact implication tests.
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::compute_rounded_non_redundant_entries(
@@ -1963,6 +2004,9 @@ Octagonal_Shape<T>::rounded_simplify_using_context_assign(
   return true;
 }
 
+/*!
+    @satisfies PPL-SPEC-001153
+*/
 template <typename T>
 dimension_type
 Octagonal_Shape<T>::affine_dimension() const {
@@ -2003,6 +2047,9 @@ Octagonal_Shape<T>::affine_dimension() const {
   return affine_dim;
 }
 
+/*!
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 Congruence_System
 Octagonal_Shape<T>::minimized_congruences() const {
@@ -2154,6 +2201,9 @@ Octagonal_Shape<T>::concatenate_assign(const Octagonal_Shape& y) {
   PPL_ASSERT(OK());
 }
 
+/*!
+    @satisfies PPL-SPEC-001156
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::contains(const Octagonal_Shape& y) const {
@@ -2195,6 +2245,9 @@ Octagonal_Shape<T>::contains(const Octagonal_Shape& y) const {
   return true;
 }
 
+/*!
+    @satisfies PPL-SPEC-001156
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::is_disjoint_from(const Octagonal_Shape& y) const {
@@ -2253,6 +2306,9 @@ Octagonal_Shape<T>::is_disjoint_from(const Octagonal_Shape& y) const {
   return false;
 }
 
+/*!
+    @satisfies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::is_universe() const {
@@ -2280,6 +2336,9 @@ Octagonal_Shape<T>::is_universe() const {
   return true;
 }
 
+/*!
+    @satisfies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::is_bounded() const {
@@ -2306,6 +2365,9 @@ Octagonal_Shape<T>::is_bounded() const {
   return true;
 }
 
+/*!
+    @satisfies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::contains_integer_point() const {
@@ -2361,6 +2423,9 @@ Octagonal_Shape<T>::contains_integer_point() const {
   return !oct_z.tight_coherence_would_make_empty();
 }
 
+/*!
+    @satisfies PPL-SPEC-001161
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::frequency(const Linear_Expression& expr,
@@ -2516,6 +2581,9 @@ Octagonal_Shape<T>::frequency(const Linear_Expression& expr,
   return true;
 }
 
+/*!
+    @satisfies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::constrains(const Variable var) const {
@@ -2642,6 +2710,9 @@ Octagonal_Shape<T>::is_strongly_reduced() const {
   return true;
 }
 
+/*! Decides directional boundedness of an affine objective.
+    @satisfies PPL-SPEC-001160
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::bounds(const Linear_Expression& expr,
@@ -2689,6 +2760,9 @@ Octagonal_Shape<T>::bounds(const Linear_Expression& expr,
   }
 }
 
+/*! Computes the declared exact or outward bound without a witness.
+    @satisfies PPL-SPEC-001160
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::max_min(const Linear_Expression& expr,
@@ -2843,6 +2917,9 @@ Octagonal_Shape<T>::max_min(const Linear_Expression& expr,
   }
 }
 
+/*! Computes an exact extremum and a member attaining it.
+    @satisfies PPL-SPEC-001160
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::max_min(const Linear_Expression& expr,
@@ -2901,6 +2978,9 @@ Octagonal_Shape<T>::max_min(const Linear_Expression& expr,
   return false;
 }
 
+/*!
+    @satisfies PPL-SPEC-001158
+*/
 template <typename T>
 Poly_Con_Relation
 Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
@@ -3096,6 +3176,9 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
   return Poly_Con_Relation::strictly_intersects();
 }
 
+/*!
+    @satisfies PPL-SPEC-001157
+*/
 template <typename T>
 Poly_Con_Relation
 Octagonal_Shape<T>::relation_with(const Constraint& c) const {
@@ -3379,6 +3462,9 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
   return Poly_Con_Relation::strictly_intersects();
 }
 
+/*!
+    @satisfies PPL-SPEC-001159
+*/
 template <typename T>
 Poly_Gen_Relation
 Octagonal_Shape<T>::relation_with(const Generator& g) const {
@@ -3673,6 +3759,9 @@ Octagonal_Shape<T>::relation_with(const Generator& g) const {
   return Poly_Gen_Relation::subsumes();
 }
 
+/*! Derives outward coherent closure bounds while preserving the real set.
+    @satisfies PPL-SPEC-001146
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::strong_closure_assign() const {
@@ -3825,6 +3914,9 @@ Octagonal_Shape<T>::strong_closure_assign() const {
   x.set_strongly_closed();
 }
 
+/*! Checks exact feasibility when rounded closure cannot certify consistency.
+    @satisfies PPL-SPEC-001146
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::check_rounded_feasibility() {
@@ -3844,6 +3936,9 @@ Octagonal_Shape<T>::check_rounded_feasibility() {
   }
 }
 
+/*! Combines doubled unary bounds into outward signed binary bounds.
+    @satisfies PPL-SPEC-001146
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::strong_coherence_assign() {
@@ -3877,6 +3972,9 @@ Octagonal_Shape<T>::strong_coherence_assign() {
   }
 }
 
+/*! Decides integer feasibility from doubled unary bounds after strong closure.
+    @satisfies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::tight_coherence_would_make_empty() const {
@@ -4083,6 +4181,9 @@ Octagonal_Shape<T>
   x.set_strongly_closed();
 }
 
+/*! Builds signed zero-equivalence cycles for defining-row selection.
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 void
 Octagonal_Shape<T>
@@ -4115,6 +4216,10 @@ Octagonal_Shape<T>
   }
 }
 
+/*! Finds signed zero-equivalence class leaders for affine dimension and equalities.
+    @satisfies PPL-SPEC-001153
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 void
 Octagonal_Shape<T>
@@ -4149,6 +4254,9 @@ Octagonal_Shape<T>
   }
 }
 
+/*! Classifies complementary equality cycles for defining-row selection.
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 void
 Octagonal_Shape<T>
@@ -4179,6 +4287,9 @@ Octagonal_Shape<T>
   }
 }
 
+/*! Removes redundant bounds while retaining the represented real set.
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::strong_reduction_assign() const {
@@ -4230,6 +4341,9 @@ Octagonal_Shape<T>::strong_reduction_assign() const {
 #endif
 }
 
+/*! Certifies a defining irredundant subset without relying on rounded equality.
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 Octagonal_Shape<T>::native_strict_reduction_certificate(
@@ -4680,6 +4794,9 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
   return true;
 }
 
+/*! Selects defining entries through exact or certified rounded reduction.
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 void
 Octagonal_Shape<T>
@@ -9029,6 +9146,9 @@ Octagonal_Shape<T>::bounded_affine_preimage(const Variable var,
   remove_higher_space_dimensions(space_dim-1);
 }
 
+/*!
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 Constraint_System
 Octagonal_Shape<T>::constraints() const {

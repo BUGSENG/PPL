@@ -90,6 +90,9 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim)
   PPL_ASSERT(OK());
 }
 
+/*! Owns temporary constraint copies for exact octagonal objective optimization.
+    @satisfies PPL-SPEC-001160
+*/
 PPL::MIP_Problem::MIP_Problem(const dimension_type dim,
                               const Constraint_System& cs,
                               const Linear_Expression& obj,

@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 constant_and_empty_set_queries_are_bounded() {
   Variable A(0);
@@ -40,6 +43,9 @@ constant_and_empty_set_queries_are_bounded() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 nonnegative_sum_is_only_lower_bounded() {
   Variable A(0);
@@ -57,6 +63,9 @@ nonnegative_sum_is_only_lower_bounded() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 nonpositive_difference_is_only_upper_bounded() {
   Variable A(0);
@@ -75,6 +84,9 @@ nonpositive_difference_is_only_upper_bounded() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 unary_plus_difference_expression_is_only_upper_bounded() {
   Variable A(0);
@@ -93,6 +105,9 @@ unary_plus_difference_expression_is_only_upper_bounded() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 weighted_sum_of_differences_is_only_upper_bounded() {
   Variable A(0);
@@ -114,6 +129,9 @@ weighted_sum_of_differences_is_only_upper_bounded() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 weighted_sum_of_differences_is_only_lower_bounded() {
   Variable A(0);
@@ -135,6 +153,9 @@ weighted_sum_of_differences_is_only_lower_bounded() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 inconsistent_difference_bounds_make_every_expression_bounded() {
   Variable A(0);
@@ -157,6 +178,9 @@ inconsistent_difference_bounds_make_every_expression_bounded() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 constant_expression_is_bounded_both_ways() {
   Variable A(0);
@@ -178,6 +202,9 @@ constant_expression_is_bounded_both_ways() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 lower_bound_query_rejects_an_out_of_space_expression() {
   Variable x(0);
@@ -203,6 +230,9 @@ lower_bound_query_rejects_an_out_of_space_expression() {
   return false;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 upper_bound_query_rejects_an_out_of_space_expression() {
   Variable x(0);
@@ -228,6 +258,9 @@ upper_bound_query_rejects_an_out_of_space_expression() {
   return false;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 universe_difference_is_unbounded_both_ways() {
   Variable A(0);
@@ -243,6 +276,9 @@ universe_difference_is_unbounded_both_ways() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 universe_sum_is_unbounded_both_ways() {
   Variable A(0);
@@ -258,6 +294,9 @@ universe_sum_is_unbounded_both_ways() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 universe_three_coordinate_sum_is_unbounded_both_ways() {
   Variable A(0);
@@ -274,6 +313,9 @@ universe_three_coordinate_sum_is_unbounded_both_ways() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 universe_negative_three_coordinate_sum_is_unbounded_both_ways() {
   Variable A(0);

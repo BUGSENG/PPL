@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 integral_coefficients_approximate_a_fractional_interval_with_integer_points() {
   Variable x(0);
@@ -49,6 +52,9 @@ integral_coefficients_approximate_a_fractional_interval_with_integer_points() {
   return contains;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 rational_fractional_interval_contains_no_integer_point() {
   Variable x(0);
@@ -73,6 +79,9 @@ rational_fractional_interval_contains_no_integer_point() {
   return !contains;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 integer_feasibility_reflects_the_selected_coefficient_approximation() {
   Variable x(0);
@@ -101,6 +110,9 @@ integer_feasibility_reflects_the_selected_coefficient_approximation() {
   return std::numeric_limits<T>::is_integer ? contains : !contains;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 unbounded_rational_difference_strip_contains_integer_points() {
   Variable x(0);
@@ -126,6 +138,9 @@ unbounded_rational_difference_strip_contains_integer_points() {
   return contains;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 inconsistent_integral_bounds_contain_no_integer_point() {
   Variable x(0);
@@ -153,6 +168,9 @@ inconsistent_integral_bounds_contain_no_integer_point() {
   return !contains;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 projecting_a_nonempty_octagon_to_zero_dimensions_keeps_an_integer_point() {
   Variable x(0);
@@ -187,6 +205,9 @@ projecting_a_nonempty_octagon_to_zero_dimensions_keeps_an_integer_point() {
   return contains;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 sum_and_difference_equalities_require_matching_parity() {
@@ -225,6 +246,9 @@ sum_and_difference_equalities_require_matching_parity() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 bounded_strip_integer_feasibility_matches_exhaustive_enumeration() {
   const Variable x(0);
@@ -268,6 +292,9 @@ bounded_strip_integer_feasibility_matches_exhaustive_enumeration() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 universe_empty_and_odd_unary_bounds_have_expected_integer_feasibility() {
@@ -409,18 +436,30 @@ three_pair_sum_cycles(unsigned mode) {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool three_cycle_integral_singletons() {
   return three_pair_sum_cycles(0);
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool three_cycle_half_integral_obstructions() {
   return three_pair_sum_cycles(1);
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool three_cycle_pending_inconsistent_cut() {
   return three_pair_sum_cycles(2);
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool three_cycle_nonadjacent_coordinate_order() {
   return three_pair_sum_cycles(3);
 }

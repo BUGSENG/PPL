@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 one_difference_equality_leaves_a_nondiscrete_plane() {
   Variable x(0);
@@ -41,6 +44,9 @@ one_difference_equality_leaves_a_nondiscrete_plane() {
   return !ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 two_independent_difference_equalities_leave_a_nondiscrete_set() {
   Variable A(0);
@@ -63,6 +69,9 @@ two_independent_difference_equalities_leave_a_nondiscrete_set() {
   return !ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 fixing_one_linked_coordinate_still_leaves_continuous_freedom() {
   Variable A(0);
@@ -85,6 +94,9 @@ fixing_one_linked_coordinate_still_leaves_continuous_freedom() {
   return !ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 implicitly_fixed_point_is_discrete() {
   Variable A(0);
@@ -102,6 +114,9 @@ implicitly_fixed_point_is_discrete() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 empty_octagon_is_discrete() {
   TOctagonal_Shape oct(2, EMPTY);
@@ -113,6 +128,9 @@ empty_octagon_is_discrete() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 positive_dimensional_universe_is_not_discrete() {
   TOctagonal_Shape oct(2);
@@ -124,6 +142,9 @@ positive_dimensional_universe_is_not_discrete() {
   return !ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 nonadjacent_equality_leaves_continuous_coordinates() {
   Variable A(0);
@@ -142,6 +163,9 @@ nonadjacent_equality_leaves_continuous_coordinates() {
   return !ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 two_fixed_coordinates_and_a_difference_leave_continuous_freedom() {
   Variable A(0);
@@ -162,6 +186,9 @@ two_fixed_coordinates_and_a_difference_leave_continuous_freedom() {
   return !ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 explicit_fixed_point_is_discrete() {
   Variable A(0);
@@ -178,6 +205,9 @@ explicit_fixed_point_is_discrete() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 inconsistent_bounds_are_discrete() {
   Variable A(0);

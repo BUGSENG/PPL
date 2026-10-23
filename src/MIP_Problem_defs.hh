@@ -516,7 +516,7 @@ private:
   //! The working cost function.
   working_cost_type working_cost;
 
-  //! A map between the variables of `input_cs' and `tableau'.
+  //! A map between the variables of \c input_cs and \c tableau.
   /*!
     Contains all the pairs (i, j) such that mapping[i].first encodes the index
     of the column in the tableau where input_cs[i] is stored; if
@@ -582,7 +582,7 @@ private:
   */
   dimension_type inherited_constraints;
 
-  //! The first index of `input_cs' containing a pending constraint.
+  //! The first index of \c input_cs containing a pending constraint.
   dimension_type first_pending_constraint;
 
   //! The objective function to be optimized.
@@ -784,7 +784,7 @@ private:
     and <CODE>0</CODE> is returned.
 
     To compute the entering_index, the steepest edge algorithm chooses
-    the index `j' such that \f$\frac{d_{j}}{\|\Delta x^{j} \|}\f$ is the
+    the index \f$j\f$ such that \f$\frac{d_{j}}{\|\Delta x^{j} \|}\f$ is the
     largest in absolute value, where
     \f[
       \|\Delta x^{j} \|
@@ -793,11 +793,11 @@ private:
           \right)^{\frac{1}{2}}.
     \f]
     Recall that, due to the exact integer implementation of the algorithm,
-    our tableau does not contain the ``real'' \f$\alpha\f$ values, but these
+    our tableau does not contain the "real" \f$\alpha\f$ values, but these
     can be computed dividing the value of the coefficient by the value of
     the variable in base. Obviously the result may not be an integer, so
     we will proceed in another way: we compute the lcm of all the variables
-    in base to get the good ``weight'' of each Coefficient of the tableau.
+    in base to get the good "weight" of each Coefficient of the tableau.
   */
   dimension_type steepest_edge_exact_entering_index() const;
 
@@ -894,7 +894,7 @@ private:
     Encodes the evaluated value of the provisional optimum point found.
 
     \param incumbent_solution_point
-    If the method returns `OPTIMIZED', this will contain the optimality point.
+    If the method returns \c OPTIMIZED, this will contain the optimality point.
 
     \param mip
     The problem that has to be solved.
@@ -944,7 +944,7 @@ private:
 
     \param branching_index
     If \c false is returned, this will encode the non-integral variable
-    index on which the `branch and bound' algorithm should be applied.
+    index on which the branch and bound algorithm should be applied.
   */
   static bool choose_branching_variable(const MIP_Problem& mip,
                                         const Variables_Set& i_vars,

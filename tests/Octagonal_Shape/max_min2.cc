@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 optimize_positive_scaled_coordinate_with_negative_offset() {
   Variable A(0);
@@ -63,6 +66,9 @@ optimize_positive_scaled_coordinate_with_negative_offset() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 optimize_negative_scaled_coordinate_with_negative_offset() {
   Variable A(0);
@@ -102,6 +108,9 @@ optimize_negative_scaled_coordinate_with_negative_offset() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 optimize_negative_scaled_coordinate_with_positive_offset() {
   Variable A(0);
@@ -141,6 +150,9 @@ optimize_negative_scaled_coordinate_with_positive_offset() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 optimize_positive_scaled_coordinate_with_positive_offset() {
   Variable A(0);
@@ -179,6 +191,9 @@ optimize_positive_scaled_coordinate_with_positive_offset() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 nonnegative_halfline_has_attained_minimum_only() {
   Variable A(0);
@@ -213,6 +228,9 @@ nonnegative_halfline_has_attained_minimum_only() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 nonpositive_halfline_has_attained_maximum_only() {
   Variable A(0);
@@ -248,6 +266,9 @@ nonpositive_halfline_has_attained_maximum_only() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 weighted_fractional_objective_returns_exact_optimal_points() {
   Variable A(0);
@@ -380,6 +401,9 @@ large_objective_coefficient() {
   return k+1;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 large_signed_objective_coefficients_preserve_cancellation() {
   const Coefficient k = large_objective_coefficient();
@@ -396,6 +420,9 @@ large_signed_objective_coefficients_preserve_cancellation() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 large_objective_constants_are_converted_exactly() {
   const Coefficient k = large_objective_coefficient();
@@ -407,6 +434,9 @@ large_objective_constants_are_converted_exactly() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001160
+*/
 bool
 doubled_unary_matrix_bounds_preserve_half_integral_optima() {
   const Coefficient k = large_objective_coefficient();

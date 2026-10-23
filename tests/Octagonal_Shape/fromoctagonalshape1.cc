@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001148
+*/
 bool
 direct_copy_construction_preserves_octagonal_constraints() {
   Variable A(0);
@@ -48,6 +51,9 @@ direct_copy_construction_preserves_octagonal_constraints() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001148
+*/
 bool
 copy_initialization_preserves_octagonal_constraints() {
   Variable A(0);
@@ -72,6 +78,9 @@ copy_initialization_preserves_octagonal_constraints() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001148
+*/
 bool
 assignment_replaces_the_previous_space_dimension() {
   Variable A(0);
@@ -97,6 +106,9 @@ assignment_replaces_the_previous_space_dimension() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001149
+*/
 bool
 rational_conversion_preserves_octagonal_constraints() {
   Variable A(0);

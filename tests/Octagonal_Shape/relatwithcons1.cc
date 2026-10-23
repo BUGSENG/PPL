@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 zero_dimensional_empty_octagon_has_all_constraint_flags() {
   Variable A(0);
@@ -44,6 +47,9 @@ zero_dimensional_empty_octagon_has_all_constraint_flags() {
  return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 separated_unary_halfspaces_are_disjoint() {
   Variable x(0);
@@ -68,6 +74,9 @@ separated_unary_halfspaces_are_disjoint() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 overlapping_unary_halfspaces_strictly_intersect() {
   Variable x(0);
@@ -93,6 +102,9 @@ overlapping_unary_halfspaces_strictly_intersect() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 difference_line_crosses_sum_equality() {
   Variable x(0);
@@ -117,6 +129,9 @@ difference_line_crosses_sum_equality() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 sum_and_difference_closure_implies_sum_halfspace() {
   Variable x(0);
@@ -146,6 +161,9 @@ sum_and_difference_closure_implies_sum_halfspace() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 lower_bounded_axis_excludes_external_equality() {
   Variable x(0);
@@ -173,6 +191,9 @@ lower_bounded_axis_excludes_external_equality() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 nonempty_octagon_excludes_false_constant_constraint() {
   Variable A(0);
@@ -197,6 +218,9 @@ nonempty_octagon_excludes_false_constant_constraint() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 fixed_axis_saturates_excluded_strict_halfspace() {
   Variable x(0);
@@ -341,6 +365,9 @@ sparse_high_dimensional_octagon_crosses_large_axis_bound() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 negative_difference_interval_excludes_positive_equality() {
   Variable A(0);
@@ -364,6 +391,9 @@ negative_difference_interval_excludes_positive_equality() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 zero_dimensional_universe_saturates_tautological_inequality() {
   // The zero-dim universe octagon.
@@ -382,6 +412,9 @@ zero_dimensional_universe_saturates_tautological_inequality() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 zero_dimensional_universe_excludes_false_inequality() {
   // The zero-dim universe octagon.
@@ -399,6 +432,9 @@ zero_dimensional_universe_excludes_false_inequality() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 zero_dimensional_universe_implies_positive_constant() {
   // The zero-dim universe octagon.
@@ -416,6 +452,9 @@ zero_dimensional_universe_implies_positive_constant() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 positive_dimensional_empty_octagon_has_all_constraint_flags() {
   Variable A(0);
@@ -437,6 +476,9 @@ positive_dimensional_empty_octagon_has_all_constraint_flags() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 sum_equality_saturates_closed_lower_halfspace() {
   Variable A(0);
@@ -457,6 +499,9 @@ sum_equality_saturates_closed_lower_halfspace() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 sum_upper_halfspace_crosses_closed_lower_halfspace() {
   Variable A(0);
@@ -476,6 +521,9 @@ sum_upper_halfspace_crosses_closed_lower_halfspace() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 triangle_implies_weaker_sum_upper_bound() {
   Variable A(0);
@@ -499,6 +547,9 @@ triangle_implies_weaker_sum_upper_bound() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 triangle_implies_attained_sum_lower_bound() {
   Variable A(0);
@@ -522,6 +573,9 @@ triangle_implies_attained_sum_lower_bound() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 triangle_touches_difference_lower_halfspace() {
   Variable A(0);
@@ -545,6 +599,9 @@ triangle_touches_difference_lower_halfspace() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 negative_difference_interval_excludes_strict_positive_bound() {
   Variable A(0);
@@ -609,6 +666,9 @@ bool check_literal_scalar_relations(const TOctagonal_Shape& source,
     }
   return source.OK() && source == saved;
 }
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool positive_dimensional_constant_constraints_obey_vacuous_and_literal_truth() {
   const Variable A(0), B(1), D(3);
   TOctagonal_Shape universe(4), slice(4), empty(4, EMPTY);
@@ -629,6 +689,9 @@ bool positive_dimensional_constant_constraints_obey_vacuous_and_literal_truth() 
   }
   return universe.is_universe() && !slice.is_empty() && empty.is_empty();
 }
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool finite_binary_strips_distinguish_strict_boundary_disjointness() {
   const Variable A(0), B(1), D(3);
   TOctagonal_Shape source(4);
@@ -638,6 +701,9 @@ bool finite_binary_strips_distinguish_strict_boundary_disjointness() {
   // exactly at an endpoint exclude that face rather than its hyperplane.
   return check_literal_scalar_relations(source, A + B, true, -2, true, 3);
 }
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool three_term_functional_has_literal_box_vertex_extrema() {
   const Variable A(0), B(1), C(2);
   TOctagonal_Shape source(4);
@@ -648,6 +714,9 @@ bool three_term_functional_has_literal_box_vertex_extrema() {
   return check_literal_scalar_relations(source, 2*A + 3*B - C,
                                          true, -3, true, 12);
 }
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool three_term_functionals_distinguish_two_real_rays_and_free_support() {
   const Variable A(0), B(1), C(2);
   TOctagonal_Shape lower_ray(4), upper_ray(4), all(4);
@@ -702,21 +771,33 @@ constant_relation_matrix(unsigned kind, bool empty) {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 constant_equalities_use_literal_truth_and_zero_saturation() {
   return constant_relation_matrix(0, false);
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 constant_weak_inequalities_use_literal_truth_and_zero_saturation() {
   return constant_relation_matrix(1, false);
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 constant_strict_inequalities_separate_saturation_from_inclusion() {
   return constant_relation_matrix(2, false);
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 empty_shapes_satisfy_every_constant_constraint_relation() {
   return constant_relation_matrix(0, true)

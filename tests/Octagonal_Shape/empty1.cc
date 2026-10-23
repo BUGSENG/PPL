@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 explicit_empty_and_universe_have_opposite_emptiness() {
   Variable A(0);
@@ -45,6 +48,9 @@ explicit_empty_and_universe_have_opposite_emptiness() {
   return empty1 && !empty2;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 compatible_unary_and_difference_bounds_are_nonempty() {
   Variable A(0);
@@ -67,6 +73,9 @@ compatible_unary_and_difference_bounds_are_nonempty() {
   return !empty;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 negative_difference_cycle_distinguishes_inconsistent_and_feasible_systems() {
   Variable A(0);
@@ -160,6 +169,9 @@ check_empty_set(TOctagonal_Shape& oct,
   return empty == expected_empty && same_set && repeated;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 scaled_four_edge_cycles_match_exact_polyhedral_feasibility() {
   bool ok = true;
@@ -176,6 +188,9 @@ scaled_four_edge_cycles_match_exact_polyhedral_feasibility() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 refining_a_cached_feasible_cycle_detects_inconsistency() {
   const Variable C(2), D(3);
@@ -190,6 +205,9 @@ refining_a_cached_feasible_cycle_detects_inconsistency() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 transforming_an_inconsistent_cycle_preserves_emptiness() {
   const Variable A(0);
@@ -222,6 +240,9 @@ transforming_an_inconsistent_cycle_preserves_emptiness() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 incremental_affine_closure_preserves_exact_cycle_feasibility() {
   const Variable C(2), D(3), E(4);
@@ -243,6 +264,9 @@ incremental_affine_closure_preserves_exact_cycle_feasibility() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 bounded_integer_overflow_does_not_hide_an_inconsistent_cycle() {
   using Coeff = TOctagonal_Shape::coefficient_type;
@@ -270,6 +294,9 @@ bounded_integer_overflow_does_not_hide_an_inconsistent_cycle() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 serialized_cached_float_cycles_preserve_exact_feasibility() {
   using Coeff = TOctagonal_Shape::coefficient_type;

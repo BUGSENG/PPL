@@ -153,27 +153,51 @@ bool extreme_reduction_case(unsigned family) {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool extreme_negative_difference() {
   return extreme_reduction_case<TOctagonal_Shape>(1);
 }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool extreme_negative_sum() {
   return extreme_reduction_case<TOctagonal_Shape>(2);
 }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool extreme_positive_difference() {
   return extreme_reduction_case<TOctagonal_Shape>(3);
 }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool extreme_translated_band() {
   return extreme_reduction_case<TOctagonal_Shape>(4);
 }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool extreme_disconnected_dyadic_scales() {
   return extreme_reduction_case<TOctagonal_Shape>(5);
 }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool extreme_negative_chain() {
   return extreme_reduction_case<TOctagonal_Shape>(6);
 }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool extreme_crossing_bands() {
   return extreme_reduction_case<TOctagonal_Shape>(7);
 }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool extreme_reduced_then_clipped() {
   return extreme_reduction_case<TOctagonal_Shape>(8);
 }

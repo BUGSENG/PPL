@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 one_equality_in_three_coordinates_has_affine_dimension_two() {
   Variable x(0);
@@ -52,6 +55,9 @@ one_equality_in_three_coordinates_has_affine_dimension_two() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 two_independent_equalities_in_five_coordinates_have_rank_two() {
   Variable A(0);
@@ -82,6 +88,9 @@ two_independent_equalities_in_five_coordinates_have_rank_two() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 fixed_coordinate_adds_rank_to_two_independent_equalities() {
   Variable A(0);
@@ -112,6 +121,9 @@ fixed_coordinate_adds_rank_to_two_independent_equalities() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 implicit_singleton_has_affine_dimension_zero() {
   Variable A(0);
@@ -137,6 +149,9 @@ implicit_singleton_has_affine_dimension_zero() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 empty_octagon_has_affine_dimension_zero() {
   TOctagonal_Shape oct(2, EMPTY);
@@ -156,6 +171,9 @@ empty_octagon_has_affine_dimension_zero() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 universe_has_full_affine_dimension() {
   TOctagonal_Shape oct(2);
@@ -175,6 +193,9 @@ universe_has_full_affine_dimension() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 equality_between_nonadjacent_coordinates_reduces_affine_dimension() {
   Variable A(0);
@@ -201,6 +222,9 @@ equality_between_nonadjacent_coordinates_reduces_affine_dimension() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 two_fixed_coordinates_and_one_difference_equality_reduce_dimension() {
   Variable A(0);
@@ -229,6 +253,9 @@ two_fixed_coordinates_and_one_difference_equality_reduce_dimension() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 explicit_singleton_has_affine_dimension_zero() {
   Variable A(0);
@@ -253,6 +280,9 @@ explicit_singleton_has_affine_dimension_zero() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 inconsistent_bounds_have_affine_dimension_zero() {
   Variable A(0);
@@ -278,6 +308,9 @@ inconsistent_bounds_have_affine_dimension_zero() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 zero_dimensional_universe_has_affine_dimension_zero() {
   TOctagonal_Shape oct(0, UNIVERSE);
@@ -308,6 +341,9 @@ check_signed_affine_dimension(const TOctagonal_Shape& source,
     && C_Polyhedron(source) == literal && source == saved;
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 signed_chain_and_free_tail() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -322,6 +358,9 @@ signed_chain_and_free_tail() {
   return check_signed_affine_dimension(source, literal, 2);
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 two_free_signed_classes() {
   const Variable A(0), B(1), C(2), D(3), E(4), F(5);
@@ -337,6 +376,9 @@ two_free_signed_classes() {
   return check_signed_affine_dimension(source, literal, 3);
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 signed_class_with_two_fixed_coordinates() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -351,6 +393,9 @@ signed_class_with_two_fixed_coordinates() {
   return check_signed_affine_dimension(source, literal, 1);
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 anchored_reflected_class() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -365,6 +410,9 @@ anchored_reflected_class() {
   return check_signed_affine_dimension(source, literal, 2);
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 sparse_signed_class_and_free_axes() {
   const Variable A(0), B(1), C(2), D(3), E(4), F(5), G(6);
@@ -381,6 +429,9 @@ sparse_signed_class_and_free_axes() {
   return check_signed_affine_dimension(source, literal, 4);
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 coupled_equality_class_slab() {
   const Variable A(0), B(1), C(2), D(3), E(4), F(5);
@@ -398,6 +449,9 @@ coupled_equality_class_slab() {
   return check_signed_affine_dimension(source, literal, 3);
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 queried_class_then_fixed_dimension() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -559,6 +613,9 @@ binary128_affine_geometry(Binary128_Affine_Geometry geometry) {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 binary128_signed_quarter_rectangles_preserve_affine_hulls() {
 #if PPL_SUPPORTED_LONG_DOUBLE
@@ -568,6 +625,9 @@ binary128_signed_quarter_rectangles_preserve_affine_hulls() {
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 binary128_thin_signed_intervals_preserve_affine_hulls() {
 #if PPL_SUPPORTED_LONG_DOUBLE
@@ -577,6 +637,9 @@ binary128_thin_signed_intervals_preserve_affine_hulls() {
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 binary128_triangle_midpoints_preserve_full_affine_dimension() {
 #if PPL_SUPPORTED_LONG_DOUBLE
@@ -586,6 +649,9 @@ binary128_triangle_midpoints_preserve_full_affine_dimension() {
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 binary128_bounded_intervals_cross_the_quarter_candidate_range() {
 #if PPL_SUPPORTED_LONG_DOUBLE

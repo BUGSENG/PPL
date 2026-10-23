@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001147
+*/
 bool
 coefficient_storage_width_orders_maximum_space_dimensions() {
   nout << Octagonal_Shape<signed char>::max_space_dimension()

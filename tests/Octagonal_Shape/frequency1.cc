@@ -27,6 +27,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace {
 
 // Universe and empty bd shape.
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 universe_and_empty_have_no_variable_frequency() {
   Variable A(0);
@@ -52,6 +55,9 @@ universe_and_empty_have_no_variable_frequency() {
 }
 
 // 0-dimension polyhedra.
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 zero_dimensional_constant_has_zero_frequency_only_in_universe() {
   TOctagonal_Shape os1(0);
@@ -76,6 +82,9 @@ zero_dimensional_constant_has_zero_frequency_only_in_universe() {
 }
 
 // Non-relational test.
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 fixed_zero_coordinate_has_zero_frequency_and_value() {
   Variable A(0);
@@ -94,6 +103,9 @@ fixed_zero_coordinate_has_zero_frequency_and_value() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 varying_halfline_coordinate_has_no_frequency() {
   Variable A(0);
@@ -112,6 +124,9 @@ varying_halfline_coordinate_has_no_frequency() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 varying_coordinate_with_a_difference_bound_has_no_frequency() {
   Variable A(0);
@@ -131,6 +146,9 @@ varying_coordinate_with_a_difference_bound_has_no_frequency() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 fixed_fractional_sum_has_zero_frequency_and_negative_half_value() {
   Variable A(0);
@@ -152,6 +170,9 @@ fixed_fractional_sum_has_zero_frequency_and_negative_half_value() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 free_coordinate_prevents_a_difference_frequency() {
   Variable A(0);
@@ -195,6 +216,9 @@ difference_and_fixed_coordinate_determine_a_constant_expression() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 repeat_difference_and_fixed_coordinate_frequency_fixture() {
   Variable A(0);
@@ -219,6 +243,9 @@ repeat_difference_and_fixed_coordinate_frequency_fixture() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 sum_and_fixed_coordinate_determine_a_constant_expression() {
   Variable A(0);
@@ -243,6 +270,9 @@ sum_and_fixed_coordinate_determine_a_constant_expression() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 opposite_equalities_cancel_a_weighted_expression_to_negative_two() {
   Variable A(0);
@@ -267,6 +297,9 @@ opposite_equalities_cancel_a_weighted_expression_to_negative_two() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 linked_difference_and_sum_equalities_determine_value_four() {
   Variable A(0);
@@ -291,6 +324,9 @@ linked_difference_and_sum_equalities_determine_value_four() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 fractional_difference_frequency_reflects_coefficient_approximation() {
   Variable A(0);
@@ -322,6 +358,9 @@ fractional_difference_frequency_reflects_coefficient_approximation() {
 }
 
 // Test of an empty octagonal_shape in 1-dimension.
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 inconsistent_unary_bounds_have_no_frequency() {
   Variable A(0);
@@ -368,6 +407,9 @@ constant_frequency_diagonal_rows() {
   return rows;
 }
 
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 constant_frequency_distinguishes_empty_and_unique_zero_dimensional_points() {
   for (dimension_type dim : {0U, 1U, 3U}) {
@@ -390,6 +432,9 @@ constant_frequency_distinguishes_empty_and_unique_zero_dimensional_points() {
                                         Linear_Expression(11), false, 0);
 }
 
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 mixed_affine_frequencies_are_constant_on_a_free_diagonal() {
   const Variable A(0), B(1), C(2);
@@ -407,6 +452,9 @@ mixed_affine_frequencies_are_constant_on_a_free_diagonal() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 frequency_cache_history_tracks_released_and_renumbered_coordinates() {
   const Variable A(0), B(1), C(2);
@@ -444,6 +492,9 @@ frequency_cache_history_tracks_released_and_renumbered_coordinates() {
                                         Linear_Expression(-7), false, 0);
 }
 
+/*!
+    @verifies PPL-SPEC-001161
+*/
 bool
 constant_frequency_rejects_declared_dimension_mismatch() {
   for (dimension_type dim : {0U, 1U, 3U}) {

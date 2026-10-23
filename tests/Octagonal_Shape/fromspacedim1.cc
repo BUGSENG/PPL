@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001147
+*/
 bool
 construct_zero_dimensional_empty_octagon() {
   TOctagonal_Shape oc(0, EMPTY);
@@ -34,6 +37,9 @@ construct_zero_dimensional_empty_octagon() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001147
+*/
 bool
 construct_zero_dimensional_universe() {
   TOctagonal_Shape oc(0, UNIVERSE);
@@ -45,6 +51,9 @@ construct_zero_dimensional_universe() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001147
+*/
 bool
 construct_positive_dimensional_empty_octagon() {
   TOctagonal_Shape oc(4, EMPTY);
@@ -56,6 +65,9 @@ construct_positive_dimensional_empty_octagon() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001147
+*/
 bool
 construct_positive_dimensional_universe() {
   TOctagonal_Shape oc(4, UNIVERSE);
@@ -67,6 +79,9 @@ construct_positive_dimensional_universe() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 contradictory_bounds_preserve_ambient_dimension() {
   Variable A(0);
@@ -88,6 +103,9 @@ contradictory_bounds_preserve_ambient_dimension() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001153
+*/
 bool
 bounded_box_preserves_ambient_dimension() {
   Variable A(0);

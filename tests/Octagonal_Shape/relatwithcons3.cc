@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 positive_weighted_sum_implies_attained_lower_bound() {
   Variable A(0);
@@ -49,6 +52,9 @@ positive_weighted_sum_implies_attained_lower_bound() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 positive_weighted_sum_excludes_zero_equality() {
   Variable A(0);
@@ -72,6 +78,9 @@ positive_weighted_sum_excludes_zero_equality() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 signed_weighted_sum_crosses_zero_equality() {
   Variable A(0);
@@ -95,6 +104,9 @@ signed_weighted_sum_crosses_zero_equality() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 mixed_weight_objective_crosses_halfspace() {
   Variable A(0);
@@ -118,6 +130,9 @@ mixed_weight_objective_crosses_halfspace() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 positive_weight_objective_crosses_lower_halfspace() {
   Variable A(0);
@@ -141,6 +156,9 @@ positive_weight_objective_crosses_lower_halfspace() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 positive_weight_objective_crosses_equality() {
   Variable A(0);
@@ -164,6 +182,9 @@ positive_weight_objective_crosses_equality() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 weighted_upper_bounds_cross_intermediate_lower_halfspace() {
   Variable A(0);
@@ -188,6 +209,9 @@ weighted_upper_bounds_cross_intermediate_lower_halfspace() {
 }
 
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 rectangle_weighted_sum_implies_strictly_weaker_lower_bound() {
   Variable A(0);
@@ -212,6 +236,9 @@ rectangle_weighted_sum_implies_strictly_weaker_lower_bound() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
   rectangle_weighted_sum_excludes_smaller_equality() {
   Variable A(0);
@@ -236,6 +263,9 @@ bool
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 rectangle_weighted_sum_implies_attained_lower_bound() {
   Variable A(0);
@@ -260,6 +290,9 @@ rectangle_weighted_sum_implies_attained_lower_bound() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 singleton_weighted_difference_saturates_closed_boundary() {
   Variable A(0);
@@ -285,6 +318,9 @@ singleton_weighted_difference_saturates_closed_boundary() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 rectangle_corner_touches_weighted_sum_lower_halfspace() {
   Variable A(0);
@@ -309,6 +345,9 @@ rectangle_corner_touches_weighted_sum_lower_halfspace() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 rectangle_weighted_sum_excludes_larger_lower_halfspace() {
   Variable A(0);
@@ -333,6 +372,9 @@ rectangle_weighted_sum_excludes_larger_lower_halfspace() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 fixed_difference_objective_saturates_excluded_strict_boundary() {
   Variable A(0);
@@ -354,6 +396,9 @@ fixed_difference_objective_saturates_excluded_strict_boundary() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 upper_bounded_objective_excludes_strictly_larger_threshold() {
   Variable A(0);
@@ -373,6 +418,9 @@ upper_bounded_objective_excludes_strictly_larger_threshold() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 lower_bounded_objective_excludes_strictly_smaller_threshold() {
   Variable A(0);
@@ -392,6 +440,9 @@ lower_bounded_objective_excludes_strictly_smaller_threshold() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 lower_bounded_fractional_region_intersects_lattice() {
   Variable A(0);
@@ -414,6 +465,9 @@ lower_bounded_fractional_region_intersects_lattice() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 bounded_coordinate_sum_misses_periodic_layer() {
   Variable A(0);
@@ -438,6 +492,9 @@ bounded_coordinate_sum_misses_periodic_layer() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 upper_bounded_fractional_region_intersects_lattice() {
   Variable A(0);
@@ -460,6 +517,9 @@ upper_bounded_fractional_region_intersects_lattice() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 bounded_difference_region_intersects_shifted_lattice() {
   Variable A(0);
@@ -517,6 +577,9 @@ check_congruence_interval(int lower, int upper, unsigned denominator,
   return reference_ok && result == expected && actual.OK();
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 fixed_unary_and_difference_values_saturate_lattice_hyperplanes() {
   const Poly_Con_Relation included = Poly_Con_Relation::is_included()
@@ -535,6 +598,9 @@ fixed_unary_and_difference_values_saturate_lattice_hyperplanes() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 lattice_relation_distinguishes_touching_and_between_intervals() {
   const Poly_Con_Relation disjoint = Poly_Con_Relation::is_disjoint();
@@ -565,6 +631,9 @@ lattice_relation_distinguishes_touching_and_between_intervals() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 congruence_relations_handle_degenerate_and_dimension_cases() {
   const Variable A(0), B(1);
@@ -628,6 +697,9 @@ check_cached_congruence(const Constraint_System& cs,
   return oracle_ok && geometry_ok && result == expected;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 large_difference_chains_use_exact_congruence_values() {
   typedef TOctagonal_Shape::coefficient_type Coeff;
@@ -670,6 +742,9 @@ large_difference_chains_use_exact_congruence_values() {
 }
 
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 doubled_unary_bounds_preserve_half_integral_lattice_relations() {
   const Variable A(0), B(1);
@@ -701,6 +776,9 @@ doubled_unary_bounds_preserve_half_integral_lattice_relations() {
 }
 
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 rounded_negative_cycle_has_empty_congruence_relations() {
   typedef TOctagonal_Shape::coefficient_type Coeff;
@@ -786,6 +864,9 @@ check_congruence_projection(const char* label, const Constraint_System& cs,
     && result == expected;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -1017,6 +1098,9 @@ check_integer_cached_congruence(const char* label,
     && actual.OK();
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 integer_storage_congruence_relations_survive_public_mutations() {
   // This group exercises integer storage even in the default rational build.
@@ -1121,6 +1205,9 @@ integer_storage_congruence_relations_survive_public_mutations() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 negative_high_index_coefficient_normalizes_half_integral_difference() {
   typedef TOctagonal_Shape::coefficient_type Coeff;
@@ -1295,31 +1382,49 @@ native_strip_all_formats(Native_Strip_Query kind) {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 native_coupled_strips_keep_exact_congruence_endpoints_after_certificate_overflow() {
   return native_strip_all_formats(NATIVE_STRIP_ENDPOINTS);
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 native_translated_strips_preserve_the_congruence_phase() {
   return native_strip_all_formats(NATIVE_STRIP_SHIFTED_PHASE);
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 native_coupled_strips_reject_layers_beyond_both_closed_endpoints() {
   return native_strip_all_formats(NATIVE_STRIP_GAP);
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 native_coupled_singletons_saturate_only_their_affine_layer() {
   return native_strip_all_formats(NATIVE_STRIP_SINGLE_LAYER);
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 native_coupled_queries_preserve_roundtrips_and_axis_permutations() {
   return native_strip_all_formats(NATIVE_STRIP_ROUNDTRIP_PERMUTATION);
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 native_coupled_congruence_queries_discover_late_empty_intersections() {
   return native_strip_all_formats(NATIVE_STRIP_LATE_EMPTY);
@@ -1517,6 +1622,9 @@ congruence_projection_cache_and_coordinate_history() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 unary_free_coordinate_positive_congruence_relations_match_literal_intervals() {
   bool ok = true;
@@ -1532,6 +1640,9 @@ unary_free_coordinate_positive_congruence_relations_match_literal_intervals() {
   return unary_free_coordinate_matrix<mpz_class>(0) && ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 unary_free_coordinate_negative_congruence_relations_match_literal_intervals() {
   bool ok = true;
@@ -1547,6 +1658,9 @@ unary_free_coordinate_negative_congruence_relations_match_literal_intervals() {
   return unary_free_coordinate_matrix<mpz_class>(1) && ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 unary_free_coordinate_crossing_zero_congruence_relations_match_literal_intervals() {
   bool ok = true;
@@ -1562,6 +1676,9 @@ unary_free_coordinate_crossing_zero_congruence_relations_match_literal_intervals
   return unary_free_coordinate_matrix<mpz_class>(2) && ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 unary_free_coordinate_singleton_congruence_relations_match_literal_intervals() {
   bool ok = true;
@@ -1577,6 +1694,9 @@ unary_free_coordinate_singleton_congruence_relations_match_literal_intervals() {
   return unary_free_coordinate_matrix<mpz_class>(3) && ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 binary_one_sided_strip_positive_congruence_relations_match_literal_intervals() {
   bool ok = true;
@@ -1592,6 +1712,9 @@ binary_one_sided_strip_positive_congruence_relations_match_literal_intervals() {
   return binary_one_sided_strip_matrix<mpz_class>(0) && ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 binary_one_sided_strip_negative_congruence_relations_match_literal_intervals() {
   bool ok = true;
@@ -1607,6 +1730,9 @@ binary_one_sided_strip_negative_congruence_relations_match_literal_intervals() {
   return binary_one_sided_strip_matrix<mpz_class>(1) && ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 binary_one_sided_strip_crossing_zero_congruence_relations_match_literal_intervals() {
   bool ok = true;
@@ -1622,6 +1748,9 @@ binary_one_sided_strip_crossing_zero_congruence_relations_match_literal_interval
   return binary_one_sided_strip_matrix<mpz_class>(2) && ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 binary_one_sided_strip_singleton_congruence_relations_match_literal_intervals() {
   bool ok = true;
@@ -1637,6 +1766,9 @@ binary_one_sided_strip_singleton_congruence_relations_match_literal_intervals() 
   return binary_one_sided_strip_matrix<mpz_class>(3) && ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 unary_congruence_endpoints_survive_cache_and_coordinate_histories() {
   bool ok = true;
@@ -1652,6 +1784,9 @@ unary_congruence_endpoints_survive_cache_and_coordinate_histories() {
   return congruence_projection_cache_and_coordinate_history<mpz_class, false>() && ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 binary_congruence_endpoints_survive_cache_and_coordinate_histories() {
   bool ok = true;

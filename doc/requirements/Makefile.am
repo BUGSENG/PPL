@@ -170,10 +170,12 @@ specifications/cpp/bd-shape-evolution-and-integer-restrictions.sdoc \
 specifications/cpp/bd-shape-interval-refinement.sdoc \
 specifications/cpp/bd-shape-text-memory.sdoc \
 specifications/cpp/bd-shape-distances.sdoc \
+specifications/cpp/octagonal-shape-values.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 
-EXTRA_DIST = $(requirements_sources) README.md specifications/README.md
+EXTRA_DIST = $(requirements_sources) README.md specifications/README.md \
+doxygen_test_filter.py
 
 if HAVE_STRICTDOC
 requirements_html_index = $(abs_builddir)/export/html/index.html

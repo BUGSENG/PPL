@@ -25,7 +25,11 @@ site: http://bugseng.com/products/ppl/ . */
 namespace PPL = Parma_Polyhedra_Library;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates Parma_Polyhedra_Library::Octagonal_Shape */
+/*! \relates Parma_Polyhedra_Library::Octagonal_Shape
+    Extracts signed coordinates and doubles a unary constant.
+    @satisfies PPL-SPEC-001151
+    @satisfies PPL-SPEC-001152
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool
 PPL::Octagonal_Shape_Helper

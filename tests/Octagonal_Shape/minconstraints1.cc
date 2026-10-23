@@ -28,6 +28,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 minimized_export_keeps_one_equality_and_two_essential_interval_bounds() {
   Variable A(0);
@@ -67,6 +70,9 @@ minimized_export_keeps_one_equality_and_two_essential_interval_bounds() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 minimized_singleton_export_is_irredundant_without_requiring_a_particular_basis() {
   Variable A(0);
@@ -116,6 +122,9 @@ minimized_singleton_export_is_irredundant_without_requiring_a_particular_basis()
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 zero_dimensional_universe_has_no_minimized_constraints() {
   TOctagonal_Shape oc(0, UNIVERSE);
@@ -709,41 +718,65 @@ run_all_numeric_types(unsigned group) {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 signed_equality_chains_export_an_exact_native_basis_for_every_order() {
   return run_all_numeric_types(4);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 fixed_coordinates_and_half_bounds_export_without_rounding_away_equalities() {
   return run_all_numeric_types(5);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 zero_and_negative_cycles_export_the_exact_represented_set() {
   return run_all_numeric_types(6);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 mixed_equalities_and_rounded_inequalities_export_an_irredundant_basis() {
   return run_all_numeric_types(7);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 export_caches_remain_correct_after_translation_and_refinement() {
   return run_all_numeric_types(8);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 native_reduced_bounds_preserve_context_simplification_and_widening_soundness() {
   return run_all_numeric_types(9);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 finite_intervals_and_free_coordinates_do_not_invent_equalities() {
   return run_all_numeric_types(10);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 half_integer_trapezoid_export_removes_only_implied_bounds() {
   return run_all_numeric_types(11);
@@ -1030,11 +1063,17 @@ reconstruction_pentagon_case(unsigned family, int offset = 1) {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 reconstruction_dyadic_clipped_prism() {
   return reconstruction_pentagon_case<TOctagonal_Shape>(1);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 reconstruction_word64_scale_transition() {
   bool ok = true;
@@ -1043,6 +1082,9 @@ reconstruction_word64_scale_transition() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 reconstruction_word128_scale_transition() {
   bool ok = true;
@@ -1051,36 +1093,57 @@ reconstruction_word128_scale_transition() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 reconstruction_disconnected_mixed_scale_strips() {
   return reconstruction_pentagon_case<TOctagonal_Shape>(4);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 reconstruction_active_cross_coordinate_facet() {
   return reconstruction_pentagon_case<TOctagonal_Shape>(5);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 reconstruction_reflected_permuted_pentagon() {
   return reconstruction_pentagon_case<TOctagonal_Shape>(6);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 reconstruction_hot_range_signed_prism() {
   return reconstruction_pentagon_case<TOctagonal_Shape>(7);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 reconstruction_nondyadic_facet_reconstruction() {
   return reconstruction_pentagon_case<TOctagonal_Shape>(8);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 reconstruction_reduced_then_clipped_history() {
   return reconstruction_pentagon_case<TOctagonal_Shape>(9);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 reconstruction_scaled_duplicate_reverse_insertion() {
   return reconstruction_pentagon_case<TOctagonal_Shape>(10);
@@ -1156,6 +1219,9 @@ reduction_large_dyadic_triangle() {
   }
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 reconstruction_double_large_dyadic_triangle() {
 #if PPL_SUPPORTED_DOUBLE
@@ -1338,6 +1404,9 @@ bool large_unary_half_sum(bool reversed) {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool float_midpoint_overflow() {
 #if PPL_SUPPORTED_FLOAT
   return large_midpoint<float>(false);
@@ -1345,6 +1414,9 @@ bool float_midpoint_overflow() {
   return true;
 #endif // PPL_SUPPORTED_FLOAT
 }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool double_midpoint_overflow() {
 #if PPL_SUPPORTED_DOUBLE
   return large_midpoint<double>(false);
@@ -1352,6 +1424,9 @@ bool double_midpoint_overflow() {
   return true;
 #endif // PPL_SUPPORTED_DOUBLE
 }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool long_double_midpoint_overflow() {
 #if PPL_SUPPORTED_LONG_DOUBLE
   return large_midpoint<long_double>(false);
@@ -1359,6 +1434,9 @@ bool long_double_midpoint_overflow() {
   return true;
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool double_negative_midpoint_control() {
 #if PPL_SUPPORTED_DOUBLE
   return large_midpoint<double>(true);
@@ -1369,6 +1447,9 @@ bool double_negative_midpoint_control() {
 
 // The exact long path is 2H-1, but either native grouping rounds it to 2H.
 // Its doubled exact distance fits int64_t; doubling the stored bound does not.
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 reduction_cancellation_before_original_bound_doubling() {
 #if PPL_COEFFICIENT_BITS == 0 && PPL_SUPPORTED_DOUBLE
@@ -1401,6 +1482,9 @@ reduction_cancellation_before_original_bound_doubling() {
 
 
 // Ordinary distances and their doubles fit, but a redundant doubled path does not.
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 reduction_redundant_path_overflows_only_after_distance_doubling() {
 #if PPL_COEFFICIENT_BITS == 0 && PPL_SUPPORTED_DOUBLE
@@ -1431,16 +1515,37 @@ reduction_redundant_path_overflows_only_after_distance_doubling() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool positive_path_forward() { return large_positive_path(false); }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool positive_path_reverse() { return large_positive_path(true); }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool doubled_bound_forward() { return large_doubled_bound(false); }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool doubled_bound_reverse() { return large_doubled_bound(true); }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool unary_half_sum_forward() { return large_unary_half_sum(false); }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool unary_half_sum_reverse() { return large_unary_half_sum(true); }
 
 // A tight cross-coordinate edge is visited before the large later unary
 // bound. Their half-sum can exceed the certificate word even though the
 // direct edge and the earlier unary bound can both be doubled safely.
+/*!
+    @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 reduction_large_later_unary_half_sum() {
@@ -1498,6 +1603,9 @@ reduction_large_later_unary_half_sum() {
 #endif // PPL_COEFFICIENT_BITS == 0
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 reduction_unsigned_finite_bound_matches_word_infinity_sentinel() {
 #if PPL_COEFFICIENT_BITS == 0
@@ -1570,6 +1678,9 @@ unbounded_wedge_with_overflowing_unary_half_sum() {
   return true;
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool float_unbounded_wedge_unary_half_sum_overflow() {
 #if PPL_SUPPORTED_FLOAT
   return unbounded_wedge_with_overflowing_unary_half_sum<float>();
@@ -1577,6 +1688,9 @@ bool float_unbounded_wedge_unary_half_sum_overflow() {
   return true;
 #endif // PPL_SUPPORTED_FLOAT
 }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool double_unbounded_wedge_unary_half_sum_overflow() {
 #if PPL_SUPPORTED_DOUBLE
   return unbounded_wedge_with_overflowing_unary_half_sum<double>();
@@ -1584,6 +1698,9 @@ bool double_unbounded_wedge_unary_half_sum_overflow() {
   return true;
 #endif // PPL_SUPPORTED_DOUBLE
 }
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool long_double_unbounded_wedge_unary_half_sum_overflow() {
 #if PPL_SUPPORTED_LONG_DOUBLE
   return unbounded_wedge_with_overflowing_unary_half_sum<long_double>();

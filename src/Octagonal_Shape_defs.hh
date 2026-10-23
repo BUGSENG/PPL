@@ -413,6 +413,7 @@ public:
     cs.insert(x + y + z <= 5);  // (9)
     Octagonal_Shape<T> oct(cs);
   \endcode
+  @satisfies PPL-SPEC-001146
 */
 template <typename T>
 class Parma_Polyhedra_Library::Octagonal_Shape {
@@ -430,12 +431,14 @@ private:
 public:
 
   //! The numeric base type upon which OSs are built.
+  //! @satisfies PPL-SPEC-001146
   typedef T coefficient_type_base;
 
   /*! \brief
     The (extended) numeric type of the inhomogeneous term of the
     inequalities defining an OS.
   */
+  //! @satisfies PPL-SPEC-001146
   typedef N coefficient_type;
 
   //! Returns the maximum space dimension that an OS can handle.

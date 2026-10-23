@@ -1812,6 +1812,29 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001144 | Maximum-coordinate distance of bounded-difference closed-bound tables |
 | PPL-SPEC-001145 | Bounded-difference distance normalization, boundaries and workspaces |
 
+## C++ octagonal values and foundational queries
+
+[C++ octagonal values and foundational queries](cpp/octagonal-shape-values.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001146 | Octagonal values, numerical profiles and valid use |
+| PPL-SPEC-001147 | Dimensioned empty and universe octagonal construction |
+| PPL-SPEC-001148 | Owned octagonal copying, assignment and cleanup |
+| PPL-SPEC-001149 | Outward conversion between octagonal coefficient profiles |
+| PPL-SPEC-001150 | Whole octagonal value exchange |
+| PPL-SPEC-001151 | Octagonal construction from supported constraints |
+| PPL-SPEC-001152 | Octagonal construction from supported congruences |
+| PPL-SPEC-001153 | Ambient and affine dimension of octagonal values |
+| PPL-SPEC-001154 | Owned constraint and affine-equality exports of octagonal values |
+| PPL-SPEC-001155 | Ordinary classification of octagonal values |
+| PPL-SPEC-001156 | Octagonal set relations, equality and compatible hashes |
+| PPL-SPEC-001157 | Relations between octagonal values and linear constraints |
+| PPL-SPEC-001158 | Relations between octagonal values and linear congruences |
+| PPL-SPEC-001159 | Subsumption of geometric generators by octagonal values |
+| PPL-SPEC-001160 | Affine boundedness, extrema and witnesses on octagonal values |
+| PPL-SPEC-001161 | Constant affine values and zero frequency on octagonal sets |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the
@@ -1828,6 +1851,8 @@ from the annotations. Requirement definitions remain in StrictDoc.
    EXTRACT_STATIC = YES
    EXTRACT_PRIVATE = YES
    SOURCE_BROWSER = YES
+   INPUT_FILTER = "python3 /path/to/source/doc/requirements/doxygen_test_filter.py"
+   FILTER_SOURCE_FILES = NO
    MACRO_EXPANSION = YES
    MARKDOWN_SUPPORT = YES
    EXPAND_ONLY_PREDEF = YES
@@ -1847,6 +1872,12 @@ from the annotations. Requirement definitions remain in StrictDoc.
                        PPL_DEFINE_ASSIGN_2EXP
    PREDEFINED += "PPL_U(x)=x"
    ```
+
+   The filter gives anonymous test namespaces a deterministic identity from
+   each `tests/.../*.cc` path, keeping equally named tests in different
+   translation units distinct. Other inputs pass through unchanged. Keep
+   `FILTER_SOURCE_FILES=NO` so source listings show the original text and retain
+   the original body line numbers.
 
 4. Include the declaration header, inline and template definitions, non-inline implementation
    and associated test sources in Doxygen's `INPUT`, together with

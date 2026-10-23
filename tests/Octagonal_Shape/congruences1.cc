@@ -25,6 +25,10 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001152
+    @verifies PPL-SPEC-001154
+*/
 bool
 inconsistent_equality_congruence_round_trip_preserves_emptiness() {
   Variable A(0);
@@ -52,6 +56,10 @@ inconsistent_equality_congruence_round_trip_preserves_emptiness() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001152
+    @verifies PPL-SPEC-001154
+*/
 bool
 explicit_empty_congruences_round_trip_preserves_dimension() {
   TOctagonal_Shape oct1(3, EMPTY);
@@ -70,6 +78,9 @@ explicit_empty_congruences_round_trip_preserves_dimension() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 fixed_coordinate_round_trips_through_exported_congruences() {
   Variable x(0);
@@ -94,6 +105,9 @@ fixed_coordinate_round_trips_through_exported_congruences() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 zero_dimensional_empty_congruences_preserve_emptiness() {
   TOctagonal_Shape oct1(0, EMPTY);
@@ -116,6 +130,10 @@ zero_dimensional_empty_congruences_preserve_emptiness() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001152
+    @verifies PPL-SPEC-001154
+*/
 bool
 zero_dimensional_universe_round_trips_through_congruences() {
   TOctagonal_Shape oct1(0);
@@ -160,6 +178,9 @@ proper_congruence_refinement_retains_only_equality_information() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 sum_equality_round_trips_through_refined_congruences() {
   Variable x(0);
@@ -220,6 +241,9 @@ check_signed_affine_congruences(const TOctagonal_Shape& source,
     && source == saved;
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 signed_chain_equality_congruences() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -234,6 +258,9 @@ signed_chain_equality_congruences() {
   return check_signed_affine_congruences(source, literal, 2);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 disconnected_signed_class_congruences() {
   const Variable A(0), B(1), C(2), D(3), E(4), F(5);
@@ -249,6 +276,9 @@ disconnected_signed_class_congruences() {
   return check_signed_affine_congruences(source, literal, 3);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 multiple_fixed_coordinate_congruences() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -263,6 +293,9 @@ multiple_fixed_coordinate_congruences() {
   return check_signed_affine_congruences(source, literal, 1);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 tight_cycle_equality_congruences() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -278,6 +311,9 @@ tight_cycle_equality_congruences() {
   return check_signed_affine_congruences(source, literal, 2);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 bounded_segment_affine_congruences() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -294,6 +330,9 @@ bounded_segment_affine_congruences() {
   return check_signed_affine_congruences(source, literal, 2);
 }
 
+/*!
+    @verifies PPL-SPEC-001154
+*/
 bool
 queried_class_then_fixed_congruences() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -346,6 +385,9 @@ bool octagonal_recycled_equalities_outlive_donors_in_closed_segment() {
   return C_Polyhedron(result.constraints()) == closed_ownership_literal_segment()
     && result == owned && result.hash_code() == owned.hash_code() && result.OK();
 }
+/*!
+    @verifies PPL-SPEC-001148
+*/
 bool octagonal_recycled_contradiction_and_assignment_keep_closed_empty_states() {
   const Variable A(0), B(1);
   TOctagonal_Shape result = closed_ownership_shape(2);
@@ -363,6 +405,11 @@ bool octagonal_recycled_contradiction_and_assignment_keep_closed_empty_states() 
     && C_Polyhedron(result.constraints()) == closed_ownership_literal_segment()
     && empty.OK() && result.OK();
 }
+/*!
+    @verifies PPL-SPEC-001151
+    @verifies PPL-SPEC-001152
+    @verifies PPL-SPEC-001156
+*/
 bool octagonal_recycling_capabilities_and_degenerate_closure_lifetimes() {
   if (TOctagonal_Shape::can_recycle_constraint_systems() || TOctagonal_Shape::can_recycle_congruence_systems()) return false;
   for (dimension_type dim : {dimension_type(0), dimension_type(3)})

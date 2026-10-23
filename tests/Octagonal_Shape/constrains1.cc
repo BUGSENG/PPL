@@ -39,6 +39,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 constrained_coordinates_follow_tautologies_equalities_and_unary_bounds() {
   Variable A(0);
@@ -86,6 +89,9 @@ constrained_coordinates_follow_tautologies_equalities_and_unary_bounds() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 explicitly_empty_octagon_constrains_every_coordinate() {
   Variable A(0);
@@ -103,6 +109,9 @@ explicitly_empty_octagon_constrains_every_coordinate() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 constrains_rejects_a_coordinate_outside_the_space() {
   Variable A(0);
@@ -123,6 +132,9 @@ constrains_rejects_a_coordinate_outside_the_space() {
   return false;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 repeated_unary_bounds_leave_other_coordinates_free() {
   Variable A(0);
@@ -140,6 +152,9 @@ repeated_unary_bounds_leave_other_coordinates_free() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 unconstraining_preserves_implied_bounds_on_other_coordinates() {
   Variable A(0);
@@ -161,6 +176,9 @@ unconstraining_preserves_implied_bounds_on_other_coordinates() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 difference_constraint_makes_the_second_coordinate_constrained() {
   Variable A(0);
@@ -182,6 +200,9 @@ difference_constraint_makes_the_second_coordinate_constrained() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 positive_difference_conflict_constrains_even_unmentioned_coordinates() {
   Variable A(0);
@@ -201,6 +222,9 @@ positive_difference_conflict_constrains_even_unmentioned_coordinates() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 negative_difference_conflict_constrains_even_unmentioned_coordinates() {
   Variable A(0);
@@ -297,21 +321,33 @@ bool binary_dependency_supported_types([[maybe_unused]] unsigned history) {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 one_sided_binary_dependencies_follow_signed_coordinate_permutations() {
   return binary_dependency_supported_types(0);
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 forgetting_one_axis_of_a_single_binary_halfspace_frees_both_axes() {
   return binary_dependency_supported_types(1);
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 forgetting_a_fixed_axis_keeps_the_implied_bound_on_the_other_axis() {
   return binary_dependency_supported_types(2);
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 binary_conflicts_constrain_free_axes_until_assignment_restores_the_universe() {
   return binary_dependency_supported_types(3);

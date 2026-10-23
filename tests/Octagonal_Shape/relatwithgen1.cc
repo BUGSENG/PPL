@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 empty_octagon_subsumes_no_point() {
   Variable x(0);
@@ -46,6 +49,9 @@ empty_octagon_subsumes_no_point() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 zero_dimensional_universe_subsumes_empty_tuple_point() {
   TOctagonal_Shape oct;
@@ -65,6 +71,9 @@ zero_dimensional_universe_subsumes_empty_tuple_point() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 external_point_violates_fixed_axis() {
   Variable A(0);
@@ -84,6 +93,9 @@ external_point_violates_fixed_axis() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 sum_halfspace_distinguishes_opposite_axis_points() {
   Variable A(0);
@@ -110,6 +122,9 @@ sum_halfspace_distinguishes_opposite_axis_points() {
   return rel1 == known_result1 && rel2 == known_result2;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 negative_ray_violates_nonnegative_axis() {
   Variable A(0);
@@ -130,6 +145,9 @@ negative_ray_violates_nonnegative_axis() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 negative_ray_is_subsumed_by_nonpositive_axis() {
   Variable A(0);
@@ -150,6 +168,9 @@ negative_ray_is_subsumed_by_nonpositive_axis() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 axis_line_violates_nonnegative_halfspace() {
   Variable A(0);
@@ -171,6 +192,9 @@ axis_line_violates_nonnegative_halfspace() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 axis_line_violates_fixed_coordinate() {
   Variable A(0);
@@ -191,6 +215,9 @@ axis_line_violates_fixed_coordinate() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 external_closure_point_violates_unary_bounds() {
   Variable A(0);
@@ -212,6 +239,9 @@ external_closure_point_violates_unary_bounds() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 positive_diagonal_ray_violates_sum_upper_bound() {
   Variable A(0);
@@ -233,6 +263,9 @@ positive_diagonal_ray_violates_sum_upper_bound() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 negative_axis_ray_preserves_sum_and_difference_facets() {
   Variable A(0);
@@ -255,6 +288,9 @@ negative_axis_ray_preserves_sum_and_difference_facets() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 reject_generator_relation_outside_space() {
   Variable A(0);
@@ -282,6 +318,9 @@ reject_generator_relation_outside_space() {
   return false;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 axis_line_violates_one_sided_sum_facets() {
   Variable A(0);
@@ -304,6 +343,9 @@ axis_line_violates_one_sided_sum_facets() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 axis_line_violates_sum_and_difference_equalities() {
   Variable A(0);
@@ -325,6 +367,9 @@ axis_line_violates_sum_and_difference_equalities() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 coordinate_line_violates_difference_equality() {
   Variable A(0);
@@ -345,6 +390,9 @@ coordinate_line_violates_difference_equality() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 interior_point_satisfies_difference_halfspace() {
   Variable A(0);
@@ -365,6 +413,9 @@ interior_point_satisfies_difference_halfspace() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 external_point_violates_difference_halfspace() {
   Variable A(0);
@@ -385,6 +436,9 @@ external_point_violates_difference_halfspace() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 oblique_line_violates_difference_halfspace() {
   Variable A(0);
@@ -405,6 +459,9 @@ oblique_line_violates_difference_halfspace() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 axis_line_violates_coordinate_upper_bound() {
   Variable A(0);
@@ -425,6 +482,9 @@ axis_line_violates_coordinate_upper_bound() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 hidden_empty_octagon_does_not_subsume_origin() {
   // A 1D empty shape that is not in minimal form and the point is the origin.
@@ -447,6 +507,9 @@ hidden_empty_octagon_does_not_subsume_origin() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 nonzero_singleton_does_not_subsume_origin() {
   // A single point does not subsume another (different) point.
@@ -492,6 +555,9 @@ check_relational_generator(const Constraint_System& cs,
     && reference.relation_with(g) == expected && actual.OK();
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 sum_equality_generators() {
   const Variable A(0), B(1), C(2);
@@ -514,6 +580,9 @@ sum_equality_generators() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 oriented_halfspace_generators() {
   const Variable A(0), B(1);
@@ -541,6 +610,9 @@ oriented_halfspace_generators() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool
 sum_strip_generators() {
   const Variable A(0), B(1);
@@ -569,6 +641,9 @@ bool literal_generator_relation(const TOctagonal_Shape& source,
   return source.relation_with(generator) == expected
     && generator.is_equivalent_to(saved) && generator.OK();
 }
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool coupled_equalities_require_every_generator_to_preserve_both_invariants() {
   const Variable A(0), B(1), C(2), D(3);
   TOctagonal_Shape source(4);
@@ -587,6 +662,9 @@ bool coupled_equalities_require_every_generator_to_preserve_both_invariants() {
     && literal_generator_relation(source, ray(-D), true)
     && source == saved;
 }
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool bounded_box_faces_accept_only_free_axis_recession_generators() {
   const Variable A(0), B(1), C(2), D(3);
   TOctagonal_Shape source(4);
@@ -604,6 +682,9 @@ bool bounded_box_faces_accept_only_free_axis_recession_generators() {
     && literal_generator_relation(source, line(C - D), true)
     && literal_generator_relation(source, ray(-C + D), true);
 }
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool signed_wedge_tangent_cone_separates_rays_from_lines() {
   const Variable A(0), B(1), C(2), D(3);
   TOctagonal_Shape source(4);
@@ -624,6 +705,9 @@ bool signed_wedge_tangent_cone_separates_rays_from_lines() {
     && literal_generator_relation(source, line(B), false)
     && literal_generator_relation(source, line(D), true);
 }
+/*!
+    @verifies PPL-SPEC-001159
+*/
 bool large_rational_generators_compare_exactly_against_integer_affine_faces() {
   const Variable A(0), B(1);
   Coefficient divisor(1); divisor <<= 100; divisor += 1;

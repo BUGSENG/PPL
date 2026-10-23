@@ -52,6 +52,9 @@ coherent_index(const dimension_type i) {
 
 } // namespace Implementation
 
+/*!
+    @satisfies PPL-SPEC-001147
+*/
 template <typename T>
 inline dimension_type
 Octagonal_Shape<T>::max_space_dimension() {
@@ -100,6 +103,9 @@ Octagonal_Shape<T>::reset_strongly_closed() {
   status.reset_strongly_closed();
 }
 
+/*!
+    @satisfies PPL-SPEC-001147
+*/
 template <typename T>
 inline
 Octagonal_Shape<T>::Octagonal_Shape(const dimension_type num_dimensions,
@@ -115,12 +121,18 @@ Octagonal_Shape<T>::Octagonal_Shape(const dimension_type num_dimensions,
   PPL_ASSERT(OK());
 }
 
+/*!
+    @satisfies PPL-SPEC-001148
+*/
 template <typename T>
 inline
 Octagonal_Shape<T>::Octagonal_Shape(const Octagonal_Shape& y, Complexity_Class)
   : matrix(y.matrix), space_dim(y.space_dim), status(y.status) {
 }
 
+/*!
+    @satisfies PPL-SPEC-001149
+*/
 template <typename T>
 template <typename U>
 inline
@@ -140,6 +152,9 @@ Octagonal_Shape<T>::Octagonal_Shape(const Octagonal_Shape<U>& y,
   }
 }
 
+/*!
+    @satisfies PPL-SPEC-001151
+*/
 template <typename T>
 inline
 Octagonal_Shape<T>::Octagonal_Shape(const Constraint_System& cs)
@@ -153,6 +168,9 @@ Octagonal_Shape<T>::Octagonal_Shape(const Constraint_System& cs)
   add_constraints(cs);
 }
 
+/*!
+    @satisfies PPL-SPEC-001152
+*/
 template <typename T>
 inline
 Octagonal_Shape<T>::Octagonal_Shape(const Congruence_System& cgs)
@@ -219,12 +237,18 @@ Octagonal_Shape<T>::Octagonal_Shape(const BD_Shape<U>& bd,
   }
 }
 
+/*!
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 inline Congruence_System
 Octagonal_Shape<T>::congruences() const {
   return minimized_congruences();
 }
 
+/*!
+    @satisfies PPL-SPEC-001148
+*/
 template <typename T>
 inline Octagonal_Shape<T>&
 Octagonal_Shape<T>::operator=(const Octagonal_Shape& y) {
@@ -234,11 +258,17 @@ Octagonal_Shape<T>::operator=(const Octagonal_Shape& y) {
   return *this;
 }
 
+/*!
+    @satisfies PPL-SPEC-001148
+*/
 template <typename T>
 inline
 Octagonal_Shape<T>::~Octagonal_Shape() {
 }
 
+/*!
+    @satisfies PPL-SPEC-001150
+*/
 template <typename T>
 inline void
 Octagonal_Shape<T>::m_swap(Octagonal_Shape& y) {
@@ -248,18 +278,27 @@ Octagonal_Shape<T>::m_swap(Octagonal_Shape& y) {
   swap(status, y.status);
 }
 
+/*!
+    @satisfies PPL-SPEC-001153
+*/
 template <typename T>
 inline dimension_type
 Octagonal_Shape<T>::space_dimension() const {
   return space_dim;
 }
 
+/*!
+    @satisfies PPL-SPEC-001155
+*/
 template <typename T>
 inline bool
 Octagonal_Shape<T>::is_discrete() const {
   return affine_dimension() == 0;
 }
 
+/*!
+    @satisfies PPL-SPEC-001155
+*/
 template <typename T>
 inline bool
 Octagonal_Shape<T>::is_empty() const {
@@ -267,18 +306,27 @@ Octagonal_Shape<T>::is_empty() const {
   return marked_empty();
 }
 
+/*!
+    @satisfies PPL-SPEC-001160
+*/
 template <typename T>
 inline bool
 Octagonal_Shape<T>::bounds_from_above(const Linear_Expression& expr) const {
   return bounds(expr, true);
 }
 
+/*!
+    @satisfies PPL-SPEC-001160
+*/
 template <typename T>
 inline bool
 Octagonal_Shape<T>::bounds_from_below(const Linear_Expression& expr) const {
   return bounds(expr, false);
 }
 
+/*!
+    @satisfies PPL-SPEC-001160
+*/
 template <typename T>
 inline bool
 Octagonal_Shape<T>::maximize(const Linear_Expression& expr,
@@ -287,6 +335,9 @@ Octagonal_Shape<T>::maximize(const Linear_Expression& expr,
   return max_min(expr, true, sup_n, sup_d, maximum);
 }
 
+/*!
+    @satisfies PPL-SPEC-001160
+*/
 template <typename T>
 inline bool
 Octagonal_Shape<T>::maximize(const Linear_Expression& expr,
@@ -296,6 +347,9 @@ Octagonal_Shape<T>::maximize(const Linear_Expression& expr,
   return max_min(expr, true, sup_n, sup_d, maximum, g);
 }
 
+/*!
+    @satisfies PPL-SPEC-001160
+*/
 template <typename T>
 inline bool
 Octagonal_Shape<T>::minimize(const Linear_Expression& expr,
@@ -304,6 +358,9 @@ Octagonal_Shape<T>::minimize(const Linear_Expression& expr,
   return max_min(expr, false, inf_n, inf_d, minimum);
 }
 
+/*!
+    @satisfies PPL-SPEC-001160
+*/
 template <typename T>
 inline bool
 Octagonal_Shape<T>::minimize(const Linear_Expression& expr,
@@ -313,6 +370,9 @@ Octagonal_Shape<T>::minimize(const Linear_Expression& expr,
   return max_min(expr, false, inf_n, inf_d, minimum, g);
 }
 
+/*!
+    @satisfies PPL-SPEC-001155
+*/
 template <typename T>
 inline bool
 Octagonal_Shape<T>::is_topologically_closed() const {
@@ -324,7 +384,9 @@ inline void
 Octagonal_Shape<T>::topological_closure_assign() {
 }
 
-/*! \relates Octagonal_Shape */
+/*! \relates Octagonal_Shape
+    @satisfies PPL-SPEC-001156
+*/
 template <typename T>
 inline bool
 operator==(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y) {
@@ -356,7 +418,9 @@ operator==(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y) {
   return x.matrix == y.matrix;
 }
 
-/*! \relates Octagonal_Shape */
+/*! \relates Octagonal_Shape
+    @satisfies PPL-SPEC-001156
+*/
 template <typename T>
 inline bool
 operator!=(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y) {
@@ -385,6 +449,9 @@ Octagonal_Shape<T>::matrix_at(const dimension_type i,
     : matrix[coherent_index(j)][coherent_index(i)];
 }
 
+/*!
+    @satisfies PPL-SPEC-001154
+*/
 template <typename T>
 inline Constraint_System
 Octagonal_Shape<T>::minimized_constraints() const {
@@ -431,6 +498,9 @@ Octagonal_Shape<T>
   add_octagonal_constraint(i, j, k);
 }
 
+/*! Applies the dimensioned constraint-system rows used by construction.
+    @satisfies PPL-SPEC-001151
+*/
 template <typename T>
 inline void
 Octagonal_Shape<T>::add_constraints(const Constraint_System& cs) {
@@ -455,6 +525,9 @@ Octagonal_Shape<T>::add_recycled_congruences(Congruence_System& cgs) {
   add_congruences(cgs);
 }
 
+/*! Applies the dimensioned congruence-system rows used by construction.
+    @satisfies PPL-SPEC-001152
+*/
 template <typename T>
 inline void
 Octagonal_Shape<T>::add_congruences(const Congruence_System& cgs) {
@@ -542,12 +615,18 @@ Octagonal_Shape<T>::refine_no_check(const Congruence& cg) {
   refine_no_check(c);
 }
 
+/*!
+    @satisfies PPL-SPEC-001151
+*/
 template <typename T>
 inline bool
 Octagonal_Shape<T>::can_recycle_constraint_systems() {
   return false;
 }
 
+/*!
+    @satisfies PPL-SPEC-001152
+*/
 template <typename T>
 inline bool
 Octagonal_Shape<T>::can_recycle_congruence_systems() {
@@ -638,6 +717,9 @@ Octagonal_Shape<T>::time_elapse_assign(const Octagonal_Shape& y) {
   PPL_ASSERT(OK());
 }
 
+/*!
+    @satisfies PPL-SPEC-001156
+*/
 template <typename T>
 inline bool
 Octagonal_Shape<T>::strictly_contains(const Octagonal_Shape& y) const {
@@ -905,6 +987,9 @@ Octagonal_Shape<T>::total_memory_in_bytes() const {
   return sizeof(*this) + external_memory_in_bytes();
 }
 
+/*!
+    @satisfies PPL-SPEC-001156
+*/
 template <typename T>
 inline int32_t
 Octagonal_Shape<T>::hash_code() const {
@@ -924,7 +1009,9 @@ Octagonal_Shape<T>::drop_some_non_integer_points_helper(N& elem) {
   }
 }
 
-/*! \relates Octagonal_Shape */
+/*! \relates Octagonal_Shape
+    @satisfies PPL-SPEC-001150
+*/
 template <typename T>
 inline void
 swap(Octagonal_Shape<T>& x, Octagonal_Shape<T>& y) {

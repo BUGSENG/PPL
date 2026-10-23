@@ -26,6 +26,10 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001151
+    @verifies PPL-SPEC-001154
+*/
 bool
 exporting_an_inconsistent_octagon_preserves_emptiness() {
   Variable A(0);
@@ -49,6 +53,10 @@ exporting_an_inconsistent_octagon_preserves_emptiness() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001151
+    @verifies PPL-SPEC-001154
+*/
 bool
 exporting_an_explicitly_empty_octagon_preserves_dimension() {
   TOctagonal_Shape oct1(3, EMPTY);
@@ -67,6 +75,10 @@ exporting_an_explicitly_empty_octagon_preserves_dimension() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001151
+    @verifies PPL-SPEC-001154
+*/
 bool
 constraint_round_trip_preserves_unary_and_binary_relations() {
   Variable x(0);
@@ -94,6 +106,10 @@ constraint_round_trip_preserves_unary_and_binary_relations() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001151
+    @verifies PPL-SPEC-001154
+*/
 bool
 zero_dimensional_empty_constraints_preserve_emptiness() {
   TOctagonal_Shape oct1(0, EMPTY);
@@ -113,6 +129,10 @@ zero_dimensional_empty_constraints_preserve_emptiness() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001151
+    @verifies PPL-SPEC-001154
+*/
 bool
 zero_dimensional_universe_round_trips_through_constraints() {
   TOctagonal_Shape oct1(0);
@@ -131,6 +151,10 @@ zero_dimensional_universe_round_trips_through_constraints() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001151
+    @verifies PPL-SPEC-001154
+*/
 bool
 positive_orthant_round_trips_through_constraints() {
   Variable A(0);
@@ -155,6 +179,10 @@ positive_orthant_round_trips_through_constraints() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001151
+    @verifies PPL-SPEC-001154
+*/
 bool
 fixed_coordinate_and_halfline_round_trip_through_constraints() {
   Variable A(0);
@@ -179,6 +207,10 @@ fixed_coordinate_and_halfline_round_trip_through_constraints() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001151
+    @verifies PPL-SPEC-001154
+*/
 bool
 sum_equality_round_trips_with_a_unary_bound() {
   Variable A(0);
@@ -203,6 +235,10 @@ sum_equality_round_trips_with_a_unary_bound() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001151
+    @verifies PPL-SPEC-001154
+*/
 bool
 difference_equality_round_trips_with_a_sum_bound() {
   Variable A(0);
@@ -229,6 +265,10 @@ difference_equality_round_trips_with_a_sum_bound() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001151
+    @verifies PPL-SPEC-001154
+*/
 bool
 constraint_round_trip_preserves_linked_equalities_and_bounds() {
   Variable A(0);
@@ -260,6 +300,10 @@ constraint_round_trip_preserves_linked_equalities_and_bounds() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001151
+    @verifies PPL-SPEC-001154
+*/
 bool
 difference_equality_round_trips_with_a_negative_sum_bound() {
   Variable A(0);
@@ -357,6 +401,10 @@ strict_constraint_system_refinement_closes_octagonal_relations() {
 
 // Binary extraction must keep its signed indices in the stored coherent
 // matrix half regardless of coefficient signs or input variable order.
+/*!
+    @verifies PPL-SPEC-001151
+    @verifies PPL-SPEC-001154
+*/
 bool
 all_signed_octagonal_rows_round_trip_and_match_polyhedra() {
   const Variable A(0), C(2);
@@ -431,6 +479,10 @@ admission_base(dimension_type dim, Degenerate_Element kind) {
   return actual;
 }
 
+/*!
+    @verifies PPL-SPEC-001151
+    @verifies PPL-SPEC-001154
+*/
 bool
 octagonal_constraint_system_paths_match_literal_generators() {
   const Variable A(0), B(1), C(2);

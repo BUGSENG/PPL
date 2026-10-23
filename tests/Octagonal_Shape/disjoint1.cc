@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001156
+*/
 bool
 positive_segments_on_distinct_axes_are_disjoint() {
   Variable A(0);
@@ -46,6 +49,9 @@ positive_segments_on_distinct_axes_are_disjoint() {
   return disjoint;
 }
 
+/*!
+    @verifies PPL-SPEC-001156
+*/
 bool
 incompatible_sum_and_unary_bounds_are_disjoint() {
   Variable A(0);
@@ -69,6 +75,9 @@ incompatible_sum_and_unary_bounds_are_disjoint() {
   return disjoint;
 }
 
+/*!
+    @verifies PPL-SPEC-001156
+*/
 bool
 empty_left_operand_is_disjoint() {
   Variable A(0);
@@ -87,6 +96,9 @@ empty_left_operand_is_disjoint() {
   return disjoint;
 }
 
+/*!
+    @verifies PPL-SPEC-001156
+*/
 bool
 opposite_rays_with_a_shared_endpoint_are_not_disjoint() {
   Variable A(0);
@@ -112,6 +124,9 @@ opposite_rays_with_a_shared_endpoint_are_not_disjoint() {
   return !disjoint;
 }
 
+/*!
+    @verifies PPL-SPEC-001156
+*/
 bool
 empty_right_operand_is_disjoint() {
   Variable A(0);
@@ -131,6 +146,9 @@ empty_right_operand_is_disjoint() {
   return disjoint;
 }
 
+/*!
+    @verifies PPL-SPEC-001156
+*/
 bool
 disjointness_rejects_incompatible_dimensions() {
   Variable x(0);
@@ -157,6 +175,9 @@ disjointness_rejects_incompatible_dimensions() {
   return false;
 }
 
+/*!
+    @verifies PPL-SPEC-001156
+*/
 bool
 distinct_parallel_hyperplanes_are_disjoint() {
   Variable A(0);

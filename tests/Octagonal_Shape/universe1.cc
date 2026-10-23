@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 inconsistent_difference_bounds_are_not_universe() {
   Variable x(0);
@@ -42,6 +45,9 @@ inconsistent_difference_bounds_are_not_universe() {
   return !universe;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 unconstrained_positive_dimension_is_universe() {
   TOctagonal_Shape oc(4);
@@ -54,6 +60,9 @@ unconstrained_positive_dimension_is_universe() {
   return universe;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 a_bounded_pair_with_a_free_coordinate_is_not_universe() {
   Variable x(0);
@@ -73,6 +82,9 @@ a_bounded_pair_with_a_free_coordinate_is_not_universe() {
   return !universe;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 unconstrained_zero_dimension_is_universe() {
   TOctagonal_Shape oc(0);
@@ -85,6 +97,9 @@ unconstrained_zero_dimension_is_universe() {
   return universe;
 }
 
+/*!
+    @verifies PPL-SPEC-001155
+*/
 bool
 explicitly_empty_octagon_is_not_universe() {
   //  Variable x(0);

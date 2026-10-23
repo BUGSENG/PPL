@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 zero_dimensional_universe_saturates_false_strict_zero_constraint() {
   // The zero-dim universe octagon.
@@ -41,6 +44,9 @@ zero_dimensional_universe_saturates_false_strict_zero_constraint() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 zero_dimensional_universe_excludes_false_strict_constant() {
   // The zero-dim universe octagon.
@@ -58,6 +64,9 @@ zero_dimensional_universe_excludes_false_strict_constant() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 zero_dimensional_universe_implies_true_strict_constant() {
   // The zero-dim universe octagon.
@@ -75,6 +84,9 @@ zero_dimensional_universe_implies_true_strict_constant() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 empty_octagon_has_all_strict_constraint_flags() {
   Variable A(0);
@@ -96,6 +108,9 @@ empty_octagon_has_all_strict_constraint_flags() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 sum_equality_saturates_excluded_strict_halfspace() {
   Variable A(0);
@@ -116,6 +131,9 @@ sum_equality_saturates_excluded_strict_halfspace() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 separated_sum_equality_excludes_strict_halfspace() {
   Variable A(0);
@@ -135,6 +153,9 @@ separated_sum_equality_excludes_strict_halfspace() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 triangle_implies_weaker_strict_sum_upper_bound() {
   Variable A(0);
@@ -158,6 +179,9 @@ triangle_implies_weaker_strict_sum_upper_bound() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 triangle_crosses_strict_sum_lower_bound() {
   Variable A(0);
@@ -181,6 +205,9 @@ triangle_crosses_strict_sum_lower_bound() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 triangle_excludes_strict_difference_above_maximum() {
   Variable A(0);
@@ -204,6 +231,9 @@ triangle_excludes_strict_difference_above_maximum() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 nonempty_octagon_saturates_constant_nonstrict_equality() {
   Variable A(0);
@@ -224,6 +254,9 @@ nonempty_octagon_saturates_constant_nonstrict_equality() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 nonempty_octagon_saturates_false_strict_constant() {
   Variable A(0);
@@ -246,6 +279,9 @@ nonempty_octagon_saturates_false_strict_constant() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 nonempty_octagon_saturates_constant_equality() {
   Variable A(0);
@@ -270,6 +306,9 @@ nonempty_octagon_saturates_constant_equality() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 halfspace_implies_positive_constant_tautology() {
   Variable A(0);
@@ -289,6 +328,9 @@ halfspace_implies_positive_constant_tautology() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 reject_constraint_relation_outside_space() {
   Variable A(0);
@@ -316,6 +358,9 @@ reject_constraint_relation_outside_space() {
   return false;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 sum_equality_with_other_bounds_saturates_itself() {
   Variable A(0);
@@ -343,6 +388,9 @@ sum_equality_with_other_bounds_saturates_itself() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 negative_singleton_excludes_zero_equality() {
   Variable A(0);
@@ -361,6 +409,9 @@ negative_singleton_excludes_zero_equality() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 unit_interval_crosses_fractional_equality() {
   // A single point does not subsume another (different) point.
@@ -383,6 +434,9 @@ unit_interval_crosses_fractional_equality() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 unit_interval_excludes_false_constant_equality() {
   Variable A(0);
@@ -404,6 +458,9 @@ unit_interval_excludes_false_constant_equality() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 unit_interval_intersects_integer_congruence() {
   Variable A(0);
@@ -425,6 +482,9 @@ unit_interval_intersects_integer_congruence() {
   return rel == known_result;
 }
 
+/*!
+    @verifies PPL-SPEC-001158
+*/
 bool
 unbounded_difference_region_intersects_periodic_layer() {
   Variable A(0);
@@ -604,6 +664,9 @@ check_weighted_case(bool has_lower, int lower, bool has_upper, int upper,
                               nonstrict, strict, equality, shift);
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 weighted_lower_positive_ray() {
   const Poly_Con_Relation included = Poly_Con_Relation::is_included();
@@ -612,6 +675,9 @@ weighted_lower_positive_ray() {
                              included, included, disjoint);
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 weighted_lower_boundary_ray() {
   const Poly_Con_Relation included = Poly_Con_Relation::is_included();
@@ -620,6 +686,9 @@ weighted_lower_boundary_ray() {
                              included, intersects, intersects);
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 weighted_lower_crossing_ray() {
   const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
@@ -627,6 +696,9 @@ weighted_lower_crossing_ray() {
                              intersects, intersects, intersects);
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 weighted_upper_crossing_ray() {
   const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
@@ -634,6 +706,9 @@ weighted_upper_crossing_ray() {
                              intersects, intersects, intersects);
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 weighted_upper_boundary_ray() {
   const Poly_Con_Relation intersects = Poly_Con_Relation::strictly_intersects();
@@ -642,6 +717,9 @@ weighted_upper_boundary_ray() {
                              intersects, disjoint, intersects);
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 weighted_upper_negative_ray() {
   const Poly_Con_Relation disjoint = Poly_Con_Relation::is_disjoint();
@@ -649,6 +727,9 @@ weighted_upper_negative_ray() {
                              disjoint, disjoint, disjoint);
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 weighted_positive_segment_and_shift() {
   const Poly_Con_Relation included = Poly_Con_Relation::is_included();
@@ -661,6 +742,9 @@ weighted_positive_segment_and_shift() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 weighted_lower_boundary_segment() {
   const Poly_Con_Relation included = Poly_Con_Relation::is_included();
@@ -672,6 +756,9 @@ weighted_lower_boundary_segment() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 weighted_upper_boundary_segment() {
   const Poly_Con_Relation disjoint = Poly_Con_Relation::is_disjoint();
@@ -683,6 +770,9 @@ weighted_upper_boundary_segment() {
   return ok;
 }
 
+/*!
+    @verifies PPL-SPEC-001157
+*/
 bool
 weighted_cached_constraint_history() {
   const Variable B(1);
